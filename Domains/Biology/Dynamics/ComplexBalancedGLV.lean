@@ -16,6 +16,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Topology.Order.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import MathlibExt.Dynamics.PolynomialNetworks.RealExponent
 import Domains.Biology.Dynamics.ComplexBalanced
 import Domains.Biology.Dynamics.DeficiencyZero.Integration
 import Domains.Biology.Dynamics.DeficiencyZero.RankIdentities
@@ -47,18 +48,24 @@ exactly one of them, and it attracts every positive solution in that manifold. T
 `{x > 0 | log x - log x₀ ∈ D S}`. A positive complex-balanced state exists for every choice of
 weights exactly when `G` is weakly reversible and has deficiency zero. For deficiency zero
 without weak reversibility there is no positive steady state and no periodic positive solution.
-(After Rojas La Luz, Craciun and Yu.)
+(After Rojas La Luz, Yu and Craciun.)
 
 ## Main definitions
 
 * `EGraph n V`: an E-graph in `ℝⁿ` with vertex type `V`.
-* `EGraph.field G κ x`: the function `f_(G,κ)`.
+* `EGraph.network G`: the reaction network with real exponents of `G`, one reaction `yᵢ → yⱼ` per
+  edge. Its mass-action field (`RealExponentNetwork.massActionField`) with rates `κ` is the
+  function `f_(G,κ)`, and its stoichiometric subspace and weak reversibility
+  (`RealExponentNetwork.stoichiometricSubspace`, `RealExponentNetwork.IsWeaklyReversible`) are
+  those of `G`.
 * `EGraph.glvField G κ d x`: the vector field `D diag(x) f_(G,κ)(x)`, `D = diag(d)`.
-* `EGraph.stoichiometricSubspace`, `EGraph.IsComplexBalanced`, `EGraph.IsWeaklyReversible`,
-  `EGraph.deficiency`.
+* `EGraph.IsComplexBalanced`, `EGraph.deficiency`.
 
 ## Main results
 
+* `hasDerivAt_exp_iff_polyexponential`: in the coordinates `ξ = log x`, the generalized
+  Lotka–Volterra system (scaled by `D`) is the polyexponential system
+  `dξ/dt = D ∑ κᵢⱼ e^{⟨yᵢ, ξ⟩} (yⱼ - yᵢ)`.
 * `globalStability`: the steady states, their complex balance, one steady state in each
   compatibility manifold attracting the positive solutions there, and the same for the scaled
   systems with the invariant sets `exp(log x₀ + D S)`.
@@ -94,7 +101,7 @@ without weak reversibility there is no positive steady state and no periodic pos
 
 ## References
 
-* D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
+* D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
   balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
   numbering of arXiv:2412.13367 (the version read).
 -/
@@ -105,6 +112,7 @@ namespace Domains.Biology.Dynamics.ComplexBalancedGLV
 
 open Finset Filter Topology
 open MathlibExt.Biology.Dynamics.ComplexBalanced
+open MathlibExt.Biology.Dynamics (RealExponentNetwork)
 
 variable {n : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -112,11 +120,10 @@ variable {n : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
 are points of `ℝⁿ`: an injective position map `V → ℝⁿ`, which places the vertices at distinct
 points `yᵢ`, and a finite set of edges `(i, j) ∈ V × V` with no self-loops `(i, i)`.
 
-Source: introduced here, for the Euclidean embedded graphs of D. Rojas La Luz, G. Craciun and P. Y.
-Yu, *Generalized Lotka–Volterra systems and complex balanced polyexponential systems*, SIAM Journal
-on Applied Mathematics 86 (2026) 371–388; numbering of arXiv:2412.13367 (the version read),
-Definition 2.1, which is stated there for a finite set of vertices `V ⊂ ℝⁿ`; every result below
-takes `V` finite. -/
+Source: introduced here, for the Euclidean embedded graphs of D. Rojas La Luz, P. Y. Yu and G.
+Craciun, *Generalized Lotka–Volterra systems and complex balanced polyexponential systems*, SIAM
+Journal on Applied Mathematics 86 (2026) 371–388; numbering of arXiv:2412.13367 (the version read),
+Definition 2.1, which is stated there for a finite set of vertices `V ⊂ ℝⁿ`. -/
 structure EGraph (n : ℕ) (V : Type*) where
   /-- The position of each vertex in `ℝⁿ`. -/
   vertex : V → Fin n → ℝ
@@ -129,50 +136,74 @@ namespace EGraph
 
 variable (G : EGraph n V)
 
-/-- **The generalized-polynomial field of an E-graph.** For an E-graph `G` with vertex positions
-`yᵢ`, edge weights `κ : V × V → ℝ` and `x ∈ ℝⁿ`,
-`G.field κ x = ∑_{(i, j) ∈ E} κᵢⱼ x^{yᵢ} (yⱼ - yᵢ)`, where `x^{yᵢ} = ∏ₖ xₖ ^ (yᵢ)ₖ` is a product of
-real powers: for `xₖ > 0`, `xₖ ^ a = exp (a log xₖ)`.
+/-- **Real-exponent reaction network of an E-graph.** For an E-graph `G` with vertex positions
+`yᵢ`, `G.network` is the reaction network on the species `1, …, n` with one reaction for each
+edge `(i, j)` of `G`, turning the source complex `yᵢ` into the product complex `yⱼ`.
 
-Source: introduced here, for the function `f_(G,κ)` of D. Rojas La Luz, G. Craciun and P. Y. Yu,
-*Generalized Lotka–Volterra systems and complex balanced polyexponential systems*, SIAM Journal
-on Applied Mathematics 86 (2026) 371–388; numbering of arXiv:2412.13367 (the version read),
-Definition 2.2, which is stated there for positive edge weights and `x` in the positive orthant.
--/
-noncomputable def field (κ : V × V → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
-  ∑ e ∈ G.edges, (κ e * ∏ k, x k ^ G.vertex e.1 k) • (G.vertex e.2 - G.vertex e.1)
+Source: introduced here, for the reading of E-graphs as reaction networks in D. Rojas La Luz,
+P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex balanced polyexponential
+systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388; numbering of arXiv:2412.13367
+(the version read), Section 2: by Remark 2.3, the function `f_(G,κ)` of Definition 2.2 is the
+right-hand side of the mass-action system of this network, and the stoichiometric subspace
+(Definition 2.5) and weak reversibility (after Definition 2.1) are those of reaction network
+theory. -/
+def network : RealExponentNetwork (Fin n) G.edges where
+  src e := G.vertex e.1.1
+  prod e := G.vertex e.1.2
+
+-- `f_(G,κ)`: the mass-action field of `G.network`, with rate `κ e` on the reaction of edge `e`.
+private noncomputable def field (κ : V × V → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
+  G.network.massActionField (fun e => κ e.1) x
+
+omit [Fintype V] [DecidableEq V] in
+private lemma field_eq_sum (κ : V × V → ℝ) (x : Fin n → ℝ) :
+    G.field κ x =
+      ∑ e ∈ G.edges, (κ e * ∏ k, x k ^ G.vertex e.1 k) • (G.vertex e.2 - G.vertex e.1) := by
+  simp only [field, RealExponentNetwork.massActionField, RealExponentNetwork.reactionVector,
+    network]
+  exact Finset.sum_coe_sort G.edges
+    (fun e => (κ e * ∏ k, x k ^ G.vertex e.1 k) • (G.vertex e.2 - G.vertex e.1))
+
+omit [Fintype V] [DecidableEq V] in
+private lemma network_stoichiometricSubspace :
+    G.network.stoichiometricSubspace =
+      Submodule.span ℝ ((fun e : V × V => G.vertex e.2 - G.vertex e.1) '' (G.edges : Set (V × V)))
+    := by
+  simp only [RealExponentNetwork.stoichiometricSubspace, network]
+  congr 1
+  ext v
+  simp [RealExponentNetwork.reactionVector]
 
 /-- **Generalized Lotka–Volterra field, scaled by a diagonal matrix.** For an E-graph `G`, edge
 weights `κ`, a vector `d ∈ ℝⁿ` and `x ∈ ℝⁿ`, `G.glvField κ d x` is the vector with coordinates
-`dₖ xₖ (G.field κ x)ₖ`, that is, `D diag(x) f_(G,κ)(x)` with `D = diag(d)`. For `d = 1` it is the
-generalized Lotka–Volterra system `dx/dt = diag(x) f_(G,κ)(x)` generated by `(G, κ)`.
+`dₖ xₖ f_(G,κ)(x)ₖ`, that is, `D diag(x) f_(G,κ)(x)` with `D = diag(d)`, where
+`f_(G,κ)(x) = ∑_{(i, j) ∈ E} κᵢⱼ x^{yᵢ} (yⱼ - yᵢ)`, with `yᵢ` the vertex positions, is the
+mass-action field of `G.network` with rate `κᵢⱼ` on the reaction of the edge `(i, j)`. Here
+`x^{yᵢ} = ∏ₖ xₖ ^ (yᵢ)ₖ` is a product of real powers: `t ^ a = exp (a log t)` for `t > 0`,
+`0 ^ 0 = 1`, `0 ^ a = 0` for `a ≠ 0`, and `(-t) ^ a = t ^ a cos (a π)` for `t > 0`. For `d = 1`
+it is the generalized Lotka–Volterra system `dx/dt = diag(x) f_(G,κ)(x)` generated by `(G, κ)`.
 
 Source: introduced here, for the generalized Lotka–Volterra system generated by `(G, κ)` and its
-scaled form `dx/dt = D diag(x) f_(G,κ)(x)` in D. Rojas La Luz, G. Craciun and P. Y. Yu,
+scaled form `dx/dt = D diag(x) f_(G,κ)(x)` in D. Rojas La Luz, P. Y. Yu and G. Craciun,
 *Generalized Lotka–Volterra systems and complex balanced polyexponential systems*, SIAM Journal
 on Applied Mathematics 86 (2026) 371–388; numbering of arXiv:2412.13367 (the version read),
 Definition 2.2 and Theorem 4.9, which are stated there on the positive orthant, for positive edge
 weights and positive diagonal matrices `D`. -/
 noncomputable def glvField (κ : V × V → ℝ) (d x : Fin n → ℝ) : Fin n → ℝ :=
-  fun k => d k * x k * G.field κ x k
+  fun k => d k * x k * G.network.massActionField (fun e => κ e.1) x k
 
-/-- **Stoichiometric subspace of an E-graph.** For an E-graph `G` with vertex positions `yᵢ`,
-`G.stoichiometricSubspace` is the span of the edge vectors `yⱼ - yᵢ`, `(i, j) ∈ E`.
-
-Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
-balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
-numbering of arXiv:2412.13367 (the version read), Definition 2.5, which spans the vectors
-`yᵢ - yⱼ`; they span the same subspace. -/
-def stoichiometricSubspace : Submodule ℝ (Fin n → ℝ) :=
-  Submodule.span ℝ ((fun e : V × V => G.vertex e.2 - G.vertex e.1) '' (G.edges : Set (V × V)))
+omit [Fintype V] [DecidableEq V] in
+private lemma glvField_apply (κ : V × V → ℝ) (d x : Fin n → ℝ) (k : Fin n) :
+    G.glvField κ d x k = d k * x k * G.field κ x k := rfl
 
 /-- **Complex-balanced state.** For an E-graph `G` with vertex positions `yᵢ`, edge weights `κ`
 and `x ∈ ℝⁿ`, `G.IsComplexBalanced κ x` holds when at every vertex `i` the outflow equals the
-inflow: `∑_{(i, j) ∈ E} κᵢⱼ x^{yᵢ} = ∑_{(j, i) ∈ E} κⱼᵢ x^{yⱼ}`, with `x^y = ∏ₖ xₖ ^ yₖ` as in
-`EGraph.field`.
+inflow: `∑_{(i, j) ∈ E} κᵢⱼ x^{yᵢ} = ∑_{(j, i) ∈ E} κⱼᵢ x^{yⱼ}`, where `x^y = ∏ₖ xₖ ^ yₖ` is a
+product of real powers: `t ^ a = exp (a log t)` for `t > 0`, `0 ^ 0 = 1`, `0 ^ a = 0` for `a ≠ 0`,
+and `(-t) ^ a = t ^ a cos (a π)` for `t > 0`.
 
-Source: introduced here, for the complex balanced steady states of D. Rojas La Luz, G. Craciun and
-P. Y. Yu, *Generalized Lotka–Volterra systems and complex balanced polyexponential systems*, SIAM
+Source: introduced here, for the complex balanced steady states of D. Rojas La Luz, P. Y. Yu and G.
+Craciun, *Generalized Lotka–Volterra systems and complex balanced polyexponential systems*, SIAM
 Journal on Applied Mathematics 86 (2026) 371–388; numbering of arXiv:2412.13367 (the version read),
 Definition 4.3, Equation (12), which is stated there for positive edge weights and `x` in the
 positive orthant. -/
@@ -180,27 +211,46 @@ def IsComplexBalanced (κ : V × V → ℝ) (x : Fin n → ℝ) : Prop :=
   ∀ v, ∑ e ∈ G.edges.filter (fun e => e.1 = v), κ e * ∏ k, x k ^ G.vertex e.1 k =
     ∑ e ∈ G.edges.filter (fun e => e.2 = v), κ e * ∏ k, x k ^ G.vertex e.1 k
 
-/-- **Weakly reversible E-graph.** An E-graph is weakly reversible when every edge `(i, j)` lies
-on a directed cycle: there is a directed path of edges from `j` back to `i`.
-
-Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
-balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
-numbering of arXiv:2412.13367 (the version read), Section 2, after Definition 2.1. -/
-def IsWeaklyReversible : Prop :=
+-- Every edge `(i, j)` lies on a directed cycle of `G`: a directed path of edges leads from `j`
+-- back to `i`.
+private def IsWR : Prop :=
   ∀ e ∈ G.edges, Relation.ReflTransGen (fun u v => (u, v) ∈ G.edges) e.2 e.1
+
+omit [Fintype V] [DecidableEq V] in
+-- With injective positions, weak reversibility of the network is that of the edges.
+private lemma network_isWeaklyReversible_iff : G.network.IsWeaklyReversible ↔ G.IsWR := by
+  constructor
+  · intro h e he
+    have key : ∀ y y' : Fin n → ℝ, Relation.ReflTransGen G.network.Reacts y y' →
+        ∀ u v, y = G.vertex u → y' = G.vertex v →
+          Relation.ReflTransGen (fun a b => (a, b) ∈ G.edges) u v := by
+      intro y y' hyy'
+      induction hyy' using Relation.ReflTransGen.head_induction_on with
+      | refl =>
+        intro u v hu hv
+        rw [G.vertex_injective (hu.symm.trans hv)]
+      | head hstep _ ih =>
+        intro u v hu hv
+        obtain ⟨r, hra, hrb⟩ := hstep
+        have hu' : r.1.1 = u := G.vertex_injective (hra.trans hu)
+        exact Relation.ReflTransGen.head (hu' ▸ r.2) (ih r.1.2 v hrb.symm hv)
+    exact key _ _ (h ⟨e, he⟩) e.2 e.1 rfl rfl
+  · intro h r
+    exact (h r.1 r.2).lift G.vertex (fun a b hab => ⟨⟨(a, b), hab⟩, rfl, rfl⟩)
 
 /-- **Deficiency of an E-graph.** For an E-graph `G` with `m` vertices, `G.deficiency` is
 `δ = m - ℓ - dim S`, where `ℓ` is the number of connected components of the undirected graph on
 the vertices in which `i ≠ j` are adjacent when `(i, j)` or `(j, i)` is an edge, and `S` is the
-stoichiometric subspace.
+stoichiometric subspace of `G.network`, the span of the edge vectors `yⱼ - yᵢ` (with `yᵢ` the
+vertex positions).
 
-Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
+Source: D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
 numbering of arXiv:2412.13367 (the version read), Definition 2.6. -/
 noncomputable def deficiency : ℤ :=
   (Fintype.card V : ℤ) -
     Nat.card (SimpleGraph.fromRel fun u v : V => (u, v) ∈ G.edges).ConnectedComponent -
-    Module.finrank ℝ G.stoichiometricSubspace
+    Module.finrank ℝ G.network.stoichiometricSubspace
 
 end EGraph
 
@@ -246,7 +296,7 @@ private lemma sum_aux_smul_vertex (κ : V × V → ℝ) (x : Fin n → ℝ) :
     ∑ v, G.aux.massActionField (fun r => κ r.1) (G.mono x) v • G.vertex v = G.field κ x := by
   simp only [aux_massActionField, Finset.sum_smul]
   rw [Finset.sum_comm]
-  rw [field, ← Finset.sum_coe_sort G.edges]
+  rw [field_eq_sum, ← Finset.sum_coe_sort G.edges]
   refine Finset.sum_congr rfl fun r _ => ?_
   simp only [mul_smul, ← Finset.smul_sum, sub_smul, Finset.sum_sub_distrib, Pi.single_apply,
     ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, mono]
@@ -321,9 +371,9 @@ private lemma aux_orth_iff (u : V → ℝ) :
 
 omit [Fintype V] [DecidableEq V] in
 private lemma orth_iff (w : Fin n → ℝ) :
-    (∀ v ∈ G.stoichiometricSubspace, w ⬝ᵥ v = 0) ↔
+    (∀ v ∈ G.network.stoichiometricSubspace, w ⬝ᵥ v = 0) ↔
       ∀ e ∈ G.edges, w ⬝ᵥ (G.vertex e.2 - G.vertex e.1) = 0 := by
-  rw [stoichiometricSubspace, forall_mem_span_image]
+  rw [network_stoichiometricSubspace, forall_mem_span_image]
   simp only [Finset.mem_coe]
 
 omit [Fintype V] [DecidableEq V] in
@@ -415,7 +465,8 @@ include hκ hxs hcb
 -- The auxiliary field vanishes at `x^{yᵢ}` exactly when `log z - log x*` is orthogonal to `S`.
 private lemma aux_field_eq_zero_iff {z : Fin n → ℝ} (hz : ∀ k, 0 < z k) :
     G.aux.massActionField (fun r => κ r.1) (G.mono z) = 0 ↔
-      ∀ v ∈ G.stoichiometricSubspace, (fun k => Real.log (z k) - Real.log (xs k)) ⬝ᵥ v = 0 := by
+      ∀ v ∈ G.network.stoichiometricSubspace,
+        (fun k => Real.log (z k) - Real.log (xs k)) ⬝ᵥ v = 0 := by
   have hk : ∀ r : G.edges, 0 < κ r.1 := fun r => hκ r.1 r.2
   have hcbaux := (isComplexBalanced_aux_iff κ xs).2 hcb
   have hset := Set.ext_iff.1 (G.aux.positiveEquilibria_eq hk (G.mono_pos hxs) hcbaux) (G.mono z)
@@ -451,7 +502,8 @@ omit [Fintype V] in
 /-- The positive steady states: `f(z) = 0` exactly when `log z - log x*` is orthogonal to `S`. -/
 private lemma field_eq_zero_iff [Finite V] {z : Fin n → ℝ} (hz : ∀ k, 0 < z k) :
     G.field κ z = 0 ↔
-      ∀ v ∈ G.stoichiometricSubspace, (fun k => Real.log (z k) - Real.log (xs k)) ⬝ᵥ v = 0 := by
+      ∀ v ∈ G.network.stoichiometricSubspace,
+        (fun k => Real.log (z k) - Real.log (xs k)) ⬝ᵥ v = 0 := by
   have := Fintype.ofFinite V
   exact (field_eq_zero_iff_aux hκ hxs hcb hz).trans (aux_field_eq_zero_iff hκ hxs hcb hz)
 
@@ -501,7 +553,7 @@ private lemma field_exp (κ : V × V → ℝ) (ξ : Fin n → ℝ) :
     G.field κ (fun j => Real.exp (ξ j)) =
       ∑ e ∈ G.edges, (κ e * Real.exp (∑ k, G.vertex e.1 k * ξ k)) •
         (G.vertex e.2 - G.vertex e.1) := by
-  simp only [field]
+  rw [field_eq_sum]
   refine Finset.sum_congr rfl fun e _ => ?_
   congr 2
   rw [Real.exp_sum]
@@ -520,19 +572,20 @@ private lemma contDiff_xiField (κ : V × V → ℝ) (d : Fin n → ℝ) :
 
 omit [Fintype V] [DecidableEq V] in
 private lemma field_mem (κ : V × V → ℝ) (x : Fin n → ℝ) :
-    G.field κ x ∈ G.stoichiometricSubspace :=
-  Submodule.sum_mem _ fun e he => Submodule.smul_mem _ _ (Submodule.subset_span ⟨e, he, rfl⟩)
+    G.field κ x ∈ G.network.stoichiometricSubspace := by
+  rw [field_eq_sum, network_stoichiometricSubspace]
+  exact Submodule.sum_mem _ fun e he => Submodule.smul_mem _ _ (Submodule.subset_span ⟨e, he, rfl⟩)
 
 omit [Fintype V] [DecidableEq V] in
 private lemma xiField_mem (κ : V × V → ℝ) (d ξ : Fin n → ℝ) :
-    G.xiField κ d ξ ∈ G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) :=
+    G.xiField κ d ξ ∈ G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) :=
   ⟨_, field_mem κ _, rfl⟩
 
 omit [Fintype V] [DecidableEq V] in
 -- Solutions in logarithmic coordinates stay in their translate of `D S`.
 private lemma sub_mem_of_solution {d : Fin n → ℝ} {ξ : ℝ → Fin n → ℝ}
     (hξ : ∀ t, 0 ≤ t → HasDerivAt ξ (G.xiField κ d (ξ t)) t) {t : ℝ} (ht : 0 ≤ t) :
-    ξ t - ξ 0 ∈ G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) := by
+    ξ t - ξ 0 ∈ G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) := by
   rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
   intro ℓ hℓ
   rw [Submodule.mem_dualAnnihilator] at hℓ
@@ -767,11 +820,11 @@ omit [Fintype V] in
 private lemma tendsto_of_solution [Finite V] {xs : Fin n → ℝ} (hxs : ∀ k, 0 < xs k)
     (hcb : G.IsComplexBalanced κ xs) {d : Fin n → ℝ} (hd : ∀ k, 0 < d k)
     {ξ : ℝ → Fin n → ℝ} (hξ : ∀ t, 0 ≤ t → HasDerivAt ξ (G.xiField κ d (ξ t)) t)
-    {ζ : Fin n → ℝ} (hζ₁ : ζ - ξ 0 ∈ G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d))
-    (hζ₂ : ∀ v ∈ G.stoichiometricSubspace, (ζ - fun k => Real.log (xs k)) ⬝ᵥ v = 0) :
+    {ζ : Fin n → ℝ} (hζ₁ : ζ - ξ 0 ∈ G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d))
+    (hζ₂ : ∀ v ∈ G.network.stoichiometricSubspace, (ζ - fun k => Real.log (xs k)) ⬝ᵥ v = 0) :
     Tendsto ξ atTop (𝓝 ζ) := by
   have := Fintype.ofFinite V
-  set DS := G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) with hDS
+  set DS := G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) with hDS
   set z : Fin n → ℝ := fun k => Real.exp (ζ k) with hzdef
   have hz : ∀ k, 0 < z k := fun k => Real.exp_pos _
   have hlogzk : ∀ k, Real.log (z k) = ζ k := fun k => Real.log_exp _
@@ -834,7 +887,7 @@ private lemma tendsto_of_solution [Finite V] {xs : Fin n → ℝ} (hxs : ∀ k, 
     have hfη := (field_dotProduct_eq_zero_iff hκ hz hcbz hpos).1 hη0'
     have horth := (field_eq_zero_iff hκ hxs hcb hpos).1 hfη
     simp only [Real.log_exp] at horth
-    obtain ⟨ζ', -, huniq⟩ := existsUnique_scaled hd G.stoichiometricSubspace (ξ 0)
+    obtain ⟨ζ', -, huniq⟩ := existsUnique_scaled hd G.network.stoichiometricSubspace (ξ 0)
       (fun k => Real.log (xs k))
     have h1 := huniq η ⟨hηK.1, horth⟩
     have h2 := huniq ζ ⟨hζ₁, hζ₂⟩
@@ -855,7 +908,7 @@ private lemma log_solution {d : Fin n → ℝ} {x : ℝ → Fin n → ℝ}
   refine hasDerivAt_pi.2 fun k => ?_
   have := (hasDerivAt_pi.1 hd k).log (hpos k).ne'
   convert this using 1
-  simp only [xiField, glvField, hexp]
+  simp only [xiField, glvField_apply, hexp]
   field_simp [(hpos k).ne']
 
 omit [Fintype V] [DecidableEq V] hκ in
@@ -868,7 +921,7 @@ private lemma exp_solution {d : Fin n → ℝ} {ξ : ℝ → Fin n → ℝ}
   refine ⟨fun k => Real.exp_pos _, hasDerivAt_pi.2 fun k => ?_⟩
   have := (hasDerivAt_pi.1 (hξ t ht) k).exp
   convert this using 1
-  simp only [glvField, xiField]
+  simp only [glvField_apply, xiField]
   ring
 
 omit [Fintype V] in
@@ -922,14 +975,54 @@ end Dynamics
 
 end EGraph
 
+/-! ### The polyexponential form -/
+
+omit [Fintype V] [DecidableEq V] in
+open EGraph in
+/-- **The polyexponential form of a generalized Lotka–Volterra system.** Let `G` be an E-graph
+with vertex positions `yᵢ`, `κ` edge weights, `d ∈ ℝⁿ`, `ξ : ℝ → ℝⁿ` and `t : ℝ`. The curve
+`x(s) = e^{ξ(s)}` (taken coordinatewise) satisfies `dx/dt = D diag(x) f_(G,κ)(x)` at `t`, with
+`D = diag(d)` and `f_(G,κ)` the mass-action field of `G.network`, exactly when `ξ` satisfies the
+polyexponential system `dξ/dt = D ∑_{(i, j) ∈ E} κᵢⱼ e^{⟨yᵢ, ξ⟩} (yⱼ - yᵢ)` at `t`.
+
+Source: D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
+balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
+numbering of arXiv:2412.13367 (the version read), Definition 3.1 and Remark 3.2 (the change of
+variables `ξ = log x`) for `d = 1`, and the proof of Theorem 4.9, item 1, for the scaled system. -/
+theorem hasDerivAt_exp_iff_polyexponential (G : EGraph n V) (κ : V × V → ℝ) (d : Fin n → ℝ)
+    (ξ : ℝ → Fin n → ℝ) (t : ℝ) :
+    HasDerivAt (fun s k => Real.exp (ξ s k)) (G.glvField κ d (fun k => Real.exp (ξ t k))) t ↔
+      HasDerivAt ξ (fun k => d k * ∑ e ∈ G.edges,
+        κ e * Real.exp (∑ j, G.vertex e.1 j * ξ t j) * (G.vertex e.2 k - G.vertex e.1 k)) t := by
+  have hf : ∀ k, G.glvField κ d (fun k => Real.exp (ξ t k)) k = Real.exp (ξ t k) * (d k *
+      ∑ e ∈ G.edges, κ e * Real.exp (∑ j, G.vertex e.1 j * ξ t j) *
+        (G.vertex e.2 k - G.vertex e.1 k)) := by
+    intro k
+    rw [glvField_apply, field_exp]
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply]
+    ring
+  constructor
+  · intro h
+    refine hasDerivAt_pi.2 fun k => ?_
+    have hk := (hasDerivAt_pi.1 h k).log (Real.exp_pos _).ne'
+    have hfun : (fun s => Real.log (Real.exp (ξ s k))) = fun s => ξ s k :=
+      funext fun s => Real.log_exp _
+    rw [hfun, hf k, mul_div_cancel_left₀ _ (Real.exp_pos _).ne'] at hk
+    exact hk
+  · intro h
+    refine hasDerivAt_pi.2 fun k => ?_
+    rw [hf k]
+    exact (hasDerivAt_pi.1 h k).exp
+
 /-! ### The theorems -/
 
 omit [Fintype V] in
 open EGraph in
 /-- **Global stability of complex-balanced generalized Lotka–Volterra systems.** Let `G` be an
-E-graph in `ℝⁿ` with vertex positions `yᵢ`, stoichiometric subspace `S` and edge weights
-`κᵢⱼ > 0` on its edges, and suppose that the generalized Lotka–Volterra system
-`dx/dt = diag(x) f_(G,κ)(x)` has a positive complex-balanced state `x*`. Write `log x` for the
+E-graph in `ℝⁿ` with vertex positions `yᵢ` and edge weights `κᵢⱼ > 0` on its edges, let `S` be
+the stoichiometric subspace of `G.network` (the span of the edge vectors `yⱼ - yᵢ`), and suppose
+that the generalized Lotka–Volterra system `dx/dt = diag(x) f_(G,κ)(x)`, with `f_(G,κ)` the
+mass-action field of `G.network`, has a positive complex-balanced state `x*`. Write `log x` for the
 vector `(log xₖ)ₖ`, `S⊥` for the vectors orthogonal to `S` (for the dot product) and, for a
 positive vector `d`, `D S` for the set of vectors `(dₖ sₖ)ₖ` with `s ∈ S`.
 
@@ -947,18 +1040,19 @@ positive vector `d`, `D S` for the set of vectors `(dₖ sₖ)ₖ` with `s ∈ S
    steady state `z`; there is a positive solution of the scaled system on `[0, ∞)` from `x₀`, and
    every positive solution on `[0, ∞)` from `x₀` stays in that set and tends to `z`.
 
-Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
+Source: D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
 numbering of arXiv:2412.13367 (the version read): Theorem 4.6 for items 1 to 3 (its items 1 to 3
 and the global attraction stated in its item 4) and Theorem 4.9 for item 4 (its items 1 and 2 and
-the global stability stated in its item 3). Derived here: the existence of the solutions; the
-stability in items 2 and 4, from the Lyapunov functions of Theorem 4.6 item 4 and Theorem 4.9
-item 3; and in item 4 that a positive steady state of the unscaled system is one of the scaled
-system (Theorem 4.9 states the other inclusion). -/
+the global stability stated in its item 3, where globally stable means attracting every solution
+in the invariant set, Section 3.1). Derived here: the existence of the solutions; the stability in
+items 2 and 4, from the Lyapunov functions of Theorem 4.6 item 4 and Theorem 4.9 item 3; and in
+item 4 that a positive steady state of the unscaled system is one of the scaled system
+(Theorem 4.9 states the other inclusion). -/
 theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ : ∀ e ∈ G.edges, 0 < κ e)
     {xstar : Fin n → ℝ} (hxstar : ∀ k, 0 < xstar k) (hcb : G.IsComplexBalanced κ xstar) :
     (∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
-      (G.glvField κ 1 z = 0 ↔ ∀ v ∈ G.stoichiometricSubspace,
+      (G.glvField κ 1 z = 0 ↔ ∀ v ∈ G.network.stoichiometricSubspace,
         (fun k => Real.log (z k) - Real.log (xstar k)) ⬝ᵥ v = 0)) ∧
     (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z = 0 →
       G.IsComplexBalanced κ z ∧ ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → Fin n → ℝ,
@@ -966,14 +1060,14 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
         dist (x 0) z < δ → ∀ t, 0 ≤ t → dist (x t) z < ε) ∧
     (∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
       (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
-        (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.stoichiometricSubspace ∧
+        (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.network.stoichiometricSubspace ∧
         G.glvField κ 1 z = 0) ∧
       (∃ x : ℝ → Fin n → ℝ, x 0 = x₀ ∧
         ∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) ∧
       ∀ x : ℝ → Fin n → ℝ, x 0 = x₀ →
         (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) →
         ∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
-          (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.stoichiometricSubspace →
+          (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.network.stoichiometricSubspace →
           G.glvField κ 1 z = 0 → Tendsto x atTop (𝓝 z)) ∧
     ∀ d : Fin n → ℝ, (∀ k, 0 < d k) →
       (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → (G.glvField κ d z = 0 ↔ G.glvField κ 1 z = 0)) ∧
@@ -984,17 +1078,17 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
       ∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
         (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
           (fun k => Real.log (z k) - Real.log (x₀ k)) ∈
-            G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) ∧
+            G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) ∧
           G.glvField κ d z = 0) ∧
         (∃ x : ℝ → Fin n → ℝ, x 0 = x₀ ∧
           ∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ d (x t)) t) ∧
         ∀ x : ℝ → Fin n → ℝ, x 0 = x₀ →
           (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ d (x t)) t) →
           (∀ t, 0 ≤ t → (fun k => Real.log (x t k) - Real.log (x₀ k)) ∈
-            G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d)) ∧
+            G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d)) ∧
           ∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
             (fun k => Real.log (z k) - Real.log (x₀ k)) ∈
-              G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) →
+              G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) →
             G.glvField κ d z = 0 → Tendsto x atTop (𝓝 z) := by
   have := Fintype.ofFinite V
   -- the steady states of the scaled system are those of `f`
@@ -1005,42 +1099,42 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
     · intro h
       funext k
       have := congrFun h k
-      simp only [glvField, Pi.zero_apply] at this
+      simp only [glvField_apply, Pi.zero_apply] at this
       exact (mul_eq_zero.1 this).resolve_left (mul_pos (hd k) (hz k)).ne'
     · intro h
       funext k
-      simp [glvField, h]
+      simp [glvField_apply, h]
   have hone : ∀ k, (0 : ℝ) < (1 : Fin n → ℝ) k := fun k => one_pos
-  have hmap1 : G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ (1 : Fin n → ℝ)) =
-      G.stoichiometricSubspace := by
+  have hmap1 : G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ (1 : Fin n → ℝ)) =
+      G.network.stoichiometricSubspace := by
     rw [LinearMap.mulLeft_one, Submodule.map_id]
   -- the scaled statement
   have hscaled : ∀ d : Fin n → ℝ, (∀ k, 0 < d k) → ∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
       (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
         (fun k => Real.log (z k) - Real.log (x₀ k)) ∈
-          G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) ∧
+          G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) ∧
         G.glvField κ d z = 0) ∧
       (∃ x : ℝ → Fin n → ℝ, x 0 = x₀ ∧
         ∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ d (x t)) t) ∧
       ∀ x : ℝ → Fin n → ℝ, x 0 = x₀ →
         (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ d (x t)) t) →
         (∀ t, 0 ≤ t → (fun k => Real.log (x t k) - Real.log (x₀ k)) ∈
-          G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d)) ∧
+          G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d)) ∧
         ∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
           (fun k => Real.log (z k) - Real.log (x₀ k)) ∈
-            G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) →
+            G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) →
           G.glvField κ d z = 0 → Tendsto x atTop (𝓝 z) := by
     intro d hd x₀ hx₀
     set ξ₀ : Fin n → ℝ := fun k => Real.log (x₀ k) with hξ₀
     set ξs : Fin n → ℝ := fun k => Real.log (xstar k) with hξs
     -- a positive state `z` in the set: `log z - ξ₀ ∈ D S`, and steady iff `log z - ξs ⊥ S`
     have hsteady : ∀ z : Fin n → ℝ, (∀ k, 0 < z k) → (G.glvField κ d z = 0 ↔
-        ∀ v ∈ G.stoichiometricSubspace, ((fun k => Real.log (z k)) - ξs) ⬝ᵥ v = 0) := by
+        ∀ v ∈ G.network.stoichiometricSubspace, ((fun k => Real.log (z k)) - ξs) ⬝ᵥ v = 0) := by
       intro z hz
       rw [hglv d hd z hz, field_eq_zero_iff hκ hxstar hcb hz]
       rfl
     refine ⟨?_, ?_, fun x hx0 hx => ?_⟩
-    · obtain ⟨ζ, ⟨hζ₁, hζ₂⟩, huniq⟩ := existsUnique_scaled hd G.stoichiometricSubspace ξ₀ ξs
+    · obtain ⟨ζ, ⟨hζ₁, hζ₂⟩, huniq⟩ := existsUnique_scaled hd G.network.stoichiometricSubspace ξ₀ ξs
       refine ⟨fun k => Real.exp (ζ k), ⟨fun k => Real.exp_pos _, ?_, ?_⟩, ?_⟩
       · convert hζ₁ using 1
         funext k
@@ -1065,7 +1159,7 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
         funext k
         simp [hx0]
       · have hz₁' : (fun k => Real.log (z k)) - (fun k => Real.log (x 0 k)) ∈
-            G.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) := by
+            G.network.stoichiometricSubspace.map (LinearMap.mulLeft ℝ d) := by
           convert hz₁ using 1
           funext k
           simp [hx0]
@@ -1137,8 +1231,8 @@ private lemma aux_stoich_eq :
   exact exists_congr fun r => by rw [aux_vec_eq]
 
 private lemma stoichiometricSubspace_eq_map :
-    G.stoichiometricSubspace = G.aux.stoichiometricSubspace.map G.compMap := by
-  rw [aux_stoich_eq, Submodule.map_span, stoichiometricSubspace]
+    G.network.stoichiometricSubspace = G.aux.stoichiometricSubspace.map G.compMap := by
+  rw [aux_stoich_eq, Submodule.map_span, network_stoichiometricSubspace]
   congr 1
   ext w
   constructor
@@ -1230,7 +1324,7 @@ private lemma aux_deficiency [Finite V] : G.aux.deficiency = 0 := by
     exact absurd hc h
 
 omit [Fintype V] in
-private lemma aux_isWeaklyReversible_iff : G.aux.IsWeaklyReversible ↔ G.IsWeaklyReversible := by
+private lemma aux_isWR_iff : G.aux.IsWeaklyReversible ↔ G.IsWR := by
   constructor
   · intro h e he
     have hpath := h ⟨e, he⟩
@@ -1253,6 +1347,11 @@ private lemma aux_isWeaklyReversible_iff : G.aux.IsWeaklyReversible ↔ G.IsWeak
   · intro h r
     exact (h r.1 r.2).lift (fun u => (Pi.single u 1 : V → ℕ))
       (fun a b hab => ⟨⟨(a, b), hab⟩, rfl, rfl⟩)
+
+omit [Fintype V] in
+private lemma aux_isWeaklyReversible_iff :
+    G.aux.IsWeaklyReversible ↔ G.network.IsWeaklyReversible :=
+  G.aux_isWR_iff.trans G.network_isWeaklyReversible_iff.symm
 
 variable {κ : V × V → ℝ}
 
@@ -1371,7 +1470,7 @@ private lemma aux_field_eq_zero_of_field (hδ : G.deficiency = 0) (κ : V × V �
 
 omit [DecidableEq V] in
 -- Deficiency zero without weak reversibility: `f` has no positive zero, for any positive weights.
-private lemma field_ne_zero (hδ : G.deficiency = 0) (hwr : ¬ G.IsWeaklyReversible)
+private lemma field_ne_zero (hδ : G.deficiency = 0) (hwr : ¬ G.network.IsWeaklyReversible)
     (hκ : ∀ e ∈ G.edges, 0 < κ e) {x : Fin n → ℝ} (hx : ∀ k, 0 < x k) : G.field κ x ≠ 0 := by
   classical
   intro hf
@@ -1383,7 +1482,7 @@ private lemma field_ne_zero (hδ : G.deficiency = 0) (hwr : ¬ G.IsWeaklyReversi
 omit [DecidableEq V] in
 -- Deficiency zero without weak reversibility: no positive periodic solution. Integrating
 -- `d(log x)/dt = f(x)` over a period gives positive weights `αᵢⱼ` with `∑ αᵢⱼ (yⱼ - yᵢ) = 0`.
-private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.IsWeaklyReversible)
+private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.network.IsWeaklyReversible)
     (hκ : ∀ e ∈ G.edges, 0 < κ e) {x : ℝ → Fin n → ℝ} {T : ℝ} (hT : 0 < T)
     (hx : ∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t)
     (hper : ∀ t, 0 ≤ t → x (t + T) = x t) : False := by
@@ -1420,7 +1519,7 @@ private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.IsWeaklyReversib
       have e : (fun t => G.field κ (x t) k) = fun t => ∑ e ∈ G.edges,
           κ e * (∏ j, x t j ^ G.vertex e.1 j) * (G.vertex e.2 k - G.vertex e.1 k) := by
         funext t
-        simp [field, Finset.sum_apply, mul_assoc]
+        simp [field_eq_sum, Finset.sum_apply, mul_assoc]
       rw [e]
       exact continuousOn_finsetSum _ fun e _ => (hcont e).mul continuousOn_const
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hfc.intervalIntegrable,
@@ -1432,10 +1531,11 @@ private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.IsWeaklyReversib
     have e : (fun t => G.field κ (x t) k) = fun t => ∑ e ∈ G.edges,
         κ e * (∏ j, x t j ^ G.vertex e.1 j) * (G.vertex e.2 k - G.vertex e.1 k) := by
       funext t
-      simp [field, Finset.sum_apply, mul_assoc]
+      simp [field_eq_sum, Finset.sum_apply, mul_assoc]
     rw [e, intervalIntegral.integral_finsetSum] at h
     · simp only [intervalIntegral.integral_mul_const] at h
-      simp only [field, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply, Real.one_rpow,
+      simp only [field_eq_sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply,
+        Real.one_rpow,
         Finset.prod_const_one, mul_one, Pi.zero_apply, hα]
       exact h
     · intro e _
@@ -1443,7 +1543,7 @@ private lemma not_periodic (hδ : G.deficiency = 0) (hwr : ¬ G.IsWeaklyReversib
   exact field_ne_zero hδ hwr hαpos (fun _ => one_pos) hfield1
 
 -- Deficiency `δ > 0` for a weakly reversible E-graph: weights with no complex-balanced state.
-private lemma exists_weights_not_complexBalanced (hwr : G.IsWeaklyReversible)
+private lemma exists_weights_not_complexBalanced (hwr : G.network.IsWeaklyReversible)
     (hker : LinearMap.ker G.compMap ⊓ G.aux.stoichiometricSubspace ≠ ⊥) :
     ∃ κ : V × V → ℝ, (∀ e ∈ G.edges, 0 < κ e) ∧
       ¬ ∃ x : Fin n → ℝ, (∀ k, 0 < x k) ∧ G.IsComplexBalanced κ x := by
@@ -1496,18 +1596,20 @@ end EGraph
 open EGraph in
 /-- **Complex balance for every choice of weights.** An E-graph `G` has, for every choice of
 positive edge weights `κ`, a positive complex-balanced state of the generalized Lotka–Volterra
-system generated by `(G, κ)` exactly when `G` is weakly reversible and has deficiency zero.
+system generated by `(G, κ)` exactly when `G` is weakly reversible (`G.network` is: for every
+edge `(i, j)` there is a directed path of reactions of `G.network` from `yⱼ` back to `yᵢ`, with
+`yᵢ` the vertex positions) and has deficiency zero.
 
-Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
+Source: D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
 numbering of arXiv:2412.13367 (the version read), Theorem 4.7. -/
 theorem forall_exists_isComplexBalanced_iff {G : EGraph n V} :
     (∀ κ : V × V → ℝ, (∀ e ∈ G.edges, 0 < κ e) →
       ∃ x : Fin n → ℝ, (∀ k, 0 < x k) ∧ G.IsComplexBalanced κ x) ↔
-      G.IsWeaklyReversible ∧ G.deficiency = 0 := by
+      G.network.IsWeaklyReversible ∧ G.deficiency = 0 := by
   constructor
   · intro h
-    have hwr : G.IsWeaklyReversible := by
+    have hwr : G.network.IsWeaklyReversible := by
       by_contra hwr
       obtain ⟨x, hx, hcbx⟩ := h (fun _ => 1) (fun _ _ => one_pos)
       have hk : ∀ r : G.edges, (0 : ℝ) < (fun _ : V × V => (1 : ℝ)) r.1 := fun _ => one_pos
@@ -1534,9 +1636,12 @@ theorem forall_exists_isComplexBalanced_iff {G : EGraph n V} :
     simpa [Real.log_exp] using hξ e he
 
 open EGraph in
-/-- **Deficiency zero.** Let `G` be an E-graph of deficiency zero, with stoichiometric subspace
-`S`, and `κ` positive edge weights; consider the generalized Lotka–Volterra system
-`dx/dt = diag(x) f_(G,κ)(x)`.
+/-- **Deficiency zero.** Let `G` be an E-graph of deficiency zero, with vertex positions `yᵢ`, let
+`S` be the stoichiometric subspace of `G.network` (the span of the edge vectors `yⱼ - yᵢ`), let
+`κ` be positive edge weights, and consider the generalized Lotka–Volterra system
+`dx/dt = diag(x) f_(G,κ)(x)`, with `f_(G,κ)` the mass-action field of `G.network`. Call `G` weakly
+reversible when `G.network` is: for every edge `(i, j)` there is a directed path of reactions of
+`G.network` from `yⱼ` back to `yᵢ`.
 
 1. If `G` is weakly reversible, then for every positive `x₀` the compatibility manifold of `x₀`
    (the positive `x` with `log x - log x₀ ∈ S`) contains exactly one positive steady state `z`;
@@ -1547,16 +1652,18 @@ open EGraph in
 2. If `G` is not weakly reversible, the system has no positive steady state and no positive
    solution on `[0, ∞)` that is periodic with a positive period.
 
-Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
+Source: D. Rojas La Luz, P. Y. Yu and G. Craciun, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
-numbering of arXiv:2412.13367 (the version read), Theorem 4.8 and the remark after it (a positive
-steady state is complex balanced and globally stable within its compatibility manifold); for
-item 1, the existence of the solutions is derived here. -/
+numbering of arXiv:2412.13367 (the version read), Theorem 4.8, with its last sentence (a positive
+steady state is complex balanced and globally stable within its compatibility manifold), where
+globally stable means attracting every solution in the manifold (Section 3.1). Derived here, in
+item 1: the stability, from the Lyapunov function of Theorem 4.6 item 4, and the existence of the
+solutions. -/
 theorem deficiencyZero {G : EGraph n V} (hδ : G.deficiency = 0) {κ : V × V → ℝ}
     (hκ : ∀ e ∈ G.edges, 0 < κ e) :
-    (G.IsWeaklyReversible → ∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
+    (G.network.IsWeaklyReversible → ∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
       (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
-        (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.stoichiometricSubspace ∧
+        (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.network.stoichiometricSubspace ∧
         G.glvField κ 1 z = 0) ∧
       (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z = 0 →
         G.IsComplexBalanced κ z ∧ ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → Fin n → ℝ,
@@ -1567,9 +1674,9 @@ theorem deficiencyZero {G : EGraph n V} (hδ : G.deficiency = 0) {κ : V × V �
       ∀ x : ℝ → Fin n → ℝ, x 0 = x₀ →
         (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) →
         ∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
-          (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.stoichiometricSubspace →
+          (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.network.stoichiometricSubspace →
           G.glvField κ 1 z = 0 → Tendsto x atTop (𝓝 z)) ∧
-    (¬ G.IsWeaklyReversible →
+    (¬ G.network.IsWeaklyReversible →
       (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z ≠ 0) ∧
       ∀ (x : ℝ → Fin n → ℝ) (T : ℝ), 0 < T →
         (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) →
@@ -1583,7 +1690,7 @@ theorem deficiencyZero {G : EGraph n V} (hδ : G.deficiency = 0) {κ : V × V �
   · have hf : G.field κ z = 0 := by
       funext k
       have := congrFun hz0 k
-      simp only [glvField, Pi.one_apply, one_mul, Pi.zero_apply] at this
+      simp only [glvField_apply, Pi.one_apply, one_mul, Pi.zero_apply] at this
       exact (mul_eq_zero.1 this).resolve_left (hz k).ne'
     exact field_ne_zero hδ hwr hκ hz hf
 
