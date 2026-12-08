@@ -24,6 +24,7 @@ which is a rational polyhedron by Minkowski–Weyl with recession cone $\operato
 
 ## Depends on
 
+- [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
 - [Rational polyhedron](polyhedra-and-cones-basic-definitions/is-rational-polyhedron.md)
 - [Recession cone](polyhedra-and-cones-basic-definitions/recession-cone.md)
 
