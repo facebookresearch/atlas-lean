@@ -94946,6 +94946,7 @@
 "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.realRootedTrigPolynomialIntegralLeFour": "ce5b035dfae4b2b4",
 "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.realRootedTrigPolynomialIntegralLeFour_holds": "5e15d766334dbc8e",
 "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.trigPoly": "caf69eb6ccbf7c5e",
+"MathlibExt.Analysis.RichardsonCenteredDifferenceWanted.richardson_extrapolation_centered_difference": "ffa1dfc769cd1fc0",
 "MathlibExt.Analysis.RieszBrothersWanted.Analysis.riesz_brothers_theorem": "b49deec0aa602b54",
 "MathlibExt.Analysis.RisingSunWanted.Analysis.RisingSun.HasRisingSunDecomposition": "aa217621db917f11",
 "MathlibExt.Analysis.RisingSunWanted.Analysis.RisingSun.HasRisingSunProperty": "5a8e67d94f3c4a52",
