@@ -73,4 +73,90 @@ private def recursiveBody : Expr := .app (.var 1) (.var 0)
 example : Step (.fix recursiveBody) (.lam (.app (.fix recursiveBody) (.var 0))) :=
   Step.ctx .hole HeadStep.fix
 
+-- A context around a term can yield `tt` only when its hole is the whole expression.
+private theorem eq_tt_of_fill_eq_tt {E : ECtx} {M : Expr} (h : E.fill M = .tt) : M = .tt := by
+  cases E with
+  | hole => exact h
+  | appL => simp [ECtx.fill] at h
+  | appR => simp [ECtx.fill] at h
+  | ite => simp [ECtx.fill] at h
+
+-- Only the guard is an evaluation position; neither branch is active before selection.
+private theorem ite_true_step_target {yes no target : Expr}
+    (h : Step (.ite .tt yes no) target) : target = yes := by
+  generalize hsource : Expr.ite .tt yes no = source at h
+  cases h with
+  | @ctx E M N hhead =>
+    cases E with
+    | hole =>
+      cases hhead with
+      | beta => simp [ECtx.fill] at hsource
+      | iteTrue =>
+        exact congrArg (fun e : Expr => match e with
+          | .ite _ t _ => t
+          | _ => .unit) hsource.symm
+      | iteFalse => simp [ECtx.fill] at hsource
+      | fix => simp [ECtx.fill] at hsource
+    | appL => simp [ECtx.fill] at hsource
+    | appR => simp [ECtx.fill] at hsource
+    | ite E a b =>
+      have htest : E.fill M = .tt :=
+        congrArg (fun e : Expr => match e with
+          | .ite c _ _ => c
+          | _ => .unit) hsource.symm
+      have hm : M = .tt := eq_tt_of_fill_eq_tt htest
+      subst M
+      cases hhead
+  | fail E =>
+    cases E with
+    | hole => simp [ECtx.fill] at hsource
+    | appL => simp [ECtx.fill] at hsource
+    | appR => simp [ECtx.fill] at hsource
+    | ite E a b =>
+      have htest : E.fill .fail = .tt :=
+        congrArg (fun e : Expr => match e with
+          | .ite c _ _ => c
+          | _ => .unit) hsource.symm
+      cases (eq_tt_of_fill_eq_tt htest)
+
+private def twoStepFailure : {M : Expr // IsProgram M} :=
+  ⟨.ite .tt (.ite .tt .fail .unit) .unit,
+    ⟨.unit, HasType.ite .tt (HasType.ite .tt .fail .unit) .unit⟩⟩
+
+-- Two steps suffice, but neither zero nor one step reaches failure.
+example : twoStepFailure.val ≠ .fail ∧ ¬ Step twoStepFailure.val .fail ∧
+    (∃ mid, Step twoStepFailure.val mid ∧ Step mid .fail) ∧
+    twoStepFailure ∈ reachabilityProblem.1 := by
+  have first : Step twoStepFailure.val (.ite .tt .fail .unit) := Step.ctx .hole HeadStep.iteTrue
+  have second : Step (.ite .tt .fail .unit) .fail := Step.ctx .hole HeadStep.iteTrue
+  refine ⟨?_, ?_, ⟨_, first, second⟩, ?_⟩
+  · intro h
+    change Expr.ite .tt (.ite .tt .fail .unit) .unit = Expr.fail at h
+    cases h
+  · intro h
+    change Step (.ite .tt (.ite .tt .fail .unit) .unit) .fail at h
+    have heq : Expr.fail = .ite .tt .fail .unit := ite_true_step_target h
+    cases heq
+  · exact (reachabilityProblem.property twoStepFailure).2
+      (Relation.ReflTransGen.head first (Relation.ReflTransGen.single second))
+
+private def untakenFailure : {M : Expr // IsProgram M} :=
+  ⟨.ite .tt .unit .fail, ⟨.unit, HasType.ite .tt .unit .fail⟩⟩
+
+-- The failure in the untaken branch is not reachable; the sole reduct is terminal.
+example : Step untakenFailure.val .unit ∧ (∀ N, ¬ Step .unit N) ∧
+    untakenFailure ∉ reachabilityProblem.1 := by
+  refine ⟨Step.ctx .hole HeadStep.iteTrue, fun _ h => unit_cannot_step h, ?_⟩
+  intro h
+  have hsteps : Steps untakenFailure.val .fail := (reachabilityProblem.property untakenFailure).1 h
+  rcases Relation.ReflTransGen.cases_head hsteps with heq | ⟨mid, first, rest⟩
+  · change Expr.ite .tt .unit .fail = Expr.fail at heq
+    cases heq
+  · change Step (.ite .tt .unit .fail) mid at first
+    have hmid := ite_true_step_target first
+    subst mid
+    rcases Relation.ReflTransGen.cases_head rest with heq | ⟨_, hstep, _⟩
+    · cases heq
+    · exact unit_cannot_step hstep
+
 end Cslib.Languages.LambdaCalculus.BooleanPCF
