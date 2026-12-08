@@ -62,16 +62,16 @@ open Finset
 /-! ### Instances and panels -/
 
 /-- **Panel selection instance.** A panel selection instance with pool `Person` and features
-`Feature`, both finite types, consists of a panel size `k`, the set `N_f ⊆ Person` of the people
-having feature `f` (`featureSet f`) for each feature `f`, and a lower quota `ℓ_f` (`lower f`) and
-an upper quota `u_f` (`upper f`), natural numbers, for each feature `f`. It is required to have
+`Feature` consists of a panel size `k`, the set `N_f ⊆ Person` of the people having feature `f`
+(`featureSet f`) for each feature `f`, and a lower quota `ℓ_f` (`lower f`) and an upper quota `u_f`
+(`upper f`), natural numbers, for each feature `f`. It is required to have
 at least one panel: a set `P` of `k` people with `ℓ_f ≤ |P ∩ N_f| ≤ u_f` for every feature `f`.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
 Central), "Algorithmic framework", "Definitions", and Supplementary Information, Section 2 (the
 version read: the Supplementary Information file of the published article), where the pool is
-`N = {1, …, n}`. -/
+`N = {1, …, n}` and the features form a finite set. -/
 structure PanelInstance (Person Feature : Type*) [DecidableEq Person] where
   /-- The panel size `k`. -/
   k : ℕ
@@ -125,22 +125,21 @@ variable {Person Feature : Type*} [Fintype Person] [DecidableEq Person] [Fintype
 /-- **Selection algorithm.** A selection algorithm outputs a random panel on every instance; it is
 represented by its output distributions: for every panel selection instance `I` with pool
 `Person` and features `Feature`, a probability distribution `A I` on the panels of `I`, the
-distribution of the panel that the algorithm outputs on `I`. The source's selection algorithms
-take every instance as input; here they take every instance with pool `Person` and features
-`Feature`, one pair of finite types at a time.
+distribution of the panel that the algorithm outputs on `I`.
 
-Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
-selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
-Central), "Algorithmic framework", "Definitions", and Supplementary Information, Section 2 (the
-version read: the Supplementary Information file of the published article). -/
+Source: introduced here, for the selection algorithms of B. Flanigan, P. Gölz, A. Gupta, B. Hennig
+and A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596 (2021)
+548–552 (the version read: the copy in PubMed Central), "Algorithmic framework", "Definitions", and
+Supplementary Information, Section 2 (the version read: the Supplementary Information file of the
+published article), which are stated there as algorithms that take every instance as input. -/
 def SelectionAlgorithm (Person Feature : Type*) [DecidableEq Person] : Type _ :=
   (I : PanelInstance Person Feature) → PMF I.Panel
 
 /-- **Selection probability.** For a probability distribution `D` on the panels of a panel
 selection instance, the selection probability of a person `i` is the probability that `i`
 belongs to a panel drawn from `D`. For a selection algorithm `A` and an instance `I`, the
-selection probability of `i` is `selectionProbability (A I) i`, and the map
-`i ↦ selectionProbability (A I) i` is the probability allocation of `A` on `I`.
+selection probability of `i` is that of the output distribution `A I`, and these probabilities,
+one for each person, form the probability allocation of `A` on `I`.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
@@ -153,8 +152,8 @@ noncomputable def selectionProbability {I : PanelInstance Person Feature} (D : P
 /-- **Probability allocation.** A function `p : Person → ℝ` is a probability allocation of a panel
 selection instance `I` if it maps each person to their selection probability under some
 probability distribution on the panels of `I`. The output distribution `A I` of a selection
-algorithm `A` is such a distribution, with probability allocation
-`i ↦ selectionProbability (A I) i`.
+algorithm `A` is such a distribution, and the selection probabilities under it form the
+probability allocation of `A` on `I`.
 
 Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
 selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
@@ -172,9 +171,7 @@ noncomputable def SelectionAlgorithm.allocation (A : SelectionAlgorithm Person F
 
 /-- **Fairness measure.** A fairness measure assigns to each panel selection instance `I` with pool
 `Person` and features `Feature` a function from the probability allocations of `I` to
-`ℝ ∪ {-∞}`, written `WithBot ℝ` with `⊥` for `-∞`; larger values mean fairer allocations. The
-source's fairness measures range over all instances; here they range over the instances with pool
-`Person` and features `Feature`, one pair of finite types at a time.
+`ℝ ∪ {-∞}`; larger values mean fairer allocations.
 
 Source: introduced here, for functions on the probability allocations of each instance, after
 B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for selecting
@@ -190,13 +187,12 @@ def FairnessMeasure (Person Feature : Type*) [Fintype Person] [DecidableEq Perso
 /-- **Optimal selection algorithm.** A selection algorithm `A` is optimal for a fairness measure
 `F` if on every panel selection instance `I` with pool `Person` and features `Feature`, the
 probability allocation of `A` scores, under the function `F I`, at least as high as the
-probability allocation of any other selection algorithm. The source's optimality ranges over all
-instances; here it ranges over the instances with pool `Person` and features `Feature`, one pair
-of finite types at a time.
+probability allocation of any other selection algorithm.
 
-Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
-selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
-Central), "Algorithmic framework", "Definitions". -/
+Source: introduced here, for the optimal selection algorithms of B. Flanigan, P. Gölz, A. Gupta,
+B. Hennig and A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596
+(2021) 548–552 (the version read: the copy in PubMed Central), "Algorithmic framework",
+"Definitions", which are stated there for all instances at once. -/
 def IsOptimal (F : FairnessMeasure Person Feature) (A : SelectionAlgorithm Person Feature) :
     Prop :=
   ∀ (I : PanelInstance Person Feature) (B : SelectionAlgorithm Person Feature),
@@ -207,9 +203,10 @@ def IsOptimal (F : FairnessMeasure Person Feature) (A : SelectionAlgorithm Perso
 /-- **Sorted allocation.** The sorted allocation of `p : Person → ℝ` is the list of the values
 `p i`, one for each person `i`, sorted in increasing order, with repetitions.
 
-Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
-selecting citizens' assemblies", Nature 596 (2021) 548–552, Supplementary Information, Section 9
-(the version read: the Supplementary Information file of the published article). -/
+Source: introduced here, for the sorted allocations of B. Flanigan, P. Gölz, A. Gupta, B. Hennig
+and A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596 (2021)
+548–552, Supplementary Information, Section 9 (the version read: the Supplementary Information
+file of the published article), which are stated there for probability allocations. -/
 noncomputable def sortedAllocation (p : Person → ℝ) : List ℝ :=
   (univ.val.map p).sort (· ≤ ·)
 
@@ -217,10 +214,11 @@ noncomputable def sortedAllocation (p : Person → ℝ) : List ℝ :=
 `p` in the leximin order: the sorted allocation of `p` (the values `p i` sorted in increasing
 order) equals that of `q` or precedes it in the lexicographic order of lists.
 
-Source: B. Flanigan, P. Gölz, A. Gupta, B. Hennig and A. D. Procaccia, "Fair algorithms for
-selecting citizens' assemblies", Nature 596 (2021) 548–552 (the version read: the copy in PubMed
-Central), "Deployable selection algorithm", and Supplementary Information, Section 9 (the version
-read: the Supplementary Information file of the published article). -/
+Source: introduced here, for the leximin order of B. Flanigan, P. Gölz, A. Gupta, B. Hennig and
+A. D. Procaccia, "Fair algorithms for selecting citizens' assemblies", Nature 596 (2021) 548–552
+(the version read: the copy in PubMed Central), "Deployable selection algorithm", and
+Supplementary Information, Section 9 (the version read: the Supplementary Information file of the
+published article), which is stated there for probability allocations. -/
 def LeximinLE (p q : Person → ℝ) : Prop :=
   sortedAllocation p = sortedAllocation q ∨
     List.Lex (· < ·) (sortedAllocation p) (sortedAllocation q)
