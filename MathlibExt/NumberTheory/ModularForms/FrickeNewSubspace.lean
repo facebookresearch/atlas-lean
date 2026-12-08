@@ -44,8 +44,7 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   (https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), by the page
   numbers printed there: (2.6), p. 14, p. 15, §2.3 and Corollary 2.9, p. 17 (the Hecke
   operators, the new subspace `S₂^new(N)` and the action of the Hecke algebra on it), and
-  (2.12), pp. 17–18 (the involution `w_N` of `S₂^new(N)`, which is `-W_N` once its printed
-  argument is corrected).
+  (2.12), pp. 17–18 (the involution `w_N` of `S₂^new(N)`).
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1,
   pp. 95–96: the stability of the old and new subspaces under the `T_p`, `p ∤ N` (after
   Definitions 11.1.2 and 11.1.6).
@@ -310,8 +309,7 @@ theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0
 
 Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS 101, AMS, 2004, author's
 version, the sentence containing (2.12), pp. 17–18, which defines the involution `w_N` on
-`S₂^new(N)`, the orthogonal complement of the oldforms for the Petersson product (p. 17);
-there `w_N = -W_N` once its printed argument `-1/(Nτ²)` is corrected to `-1/(Nτ)`. -/
+`S₂^new(N)`, the orthogonal complement of the oldforms for the Petersson product (p. 17). -/
 theorem fricke_mem_newSubmoduleGamma0 [NeZero N] {f : CuspForm (Gamma0 N) 2}
     (hf : f ∈ newSubmoduleGamma0 N 2) : fricke N 2 f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
   rw [← petersson_fricke_left]
