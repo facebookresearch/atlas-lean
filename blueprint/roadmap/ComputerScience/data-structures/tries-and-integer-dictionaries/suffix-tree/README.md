@@ -14,6 +14,8 @@
 - [Infixes are prefixes of suffixes](is-infix-iff-exists-is-prefix-drop.md)
 - [Suffix-tree search finds exactly the prefixes of suffixes](has-prefix-suffix-tree-iff-exists.md)
 - [Suffix-tree search finds exactly the infixes](has-prefix-suffix-tree-iff-is-infix.md)
+- [Is Essential](is-essential.md)
+- [Right Language](right-language.md)
 - [State](state.md)
 - [Root](root.md)
 - [Automaton](automaton.md)
