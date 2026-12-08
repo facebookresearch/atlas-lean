@@ -68,8 +68,7 @@ proliferation exactly. The founder law is already a probability measure, as in t
 E. Ventre, A. Forrow, N. Gadhiwala, P. Chakraborty, O. Angel and G. Schiebinger,
 "Trajectory inference for a branching SDE model of cell differentiation via lineage tracing",
 Journal of Mathematical Biology 92(5) (2026), 68, DOI 10.1007/s00285-026-02375-5,
-Section 3.2, Corollary 6 and its proof, Section 5 (bias under death and subsampling,
-Proposition 9). -/
+Section 3.2, Corollary 6 and its proof. -/
 public theorem_wanted generation_reweighting_removes_proliferation
     (g : ℕ) (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (μ₀ : Measure (State g)) [IsProbabilityMeasure μ₀]
