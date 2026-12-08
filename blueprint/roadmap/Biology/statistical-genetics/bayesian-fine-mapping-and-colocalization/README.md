@@ -93,6 +93,7 @@
 - [EMStep](emstep.md)
 - [Without Annotation Fit](without-annotation-fit.md)
 - [Annotation LRT](annotation-lrt.md)
+- [PAINTOR annotation-informed fine-mapping across independent loci](paintor-model-properties.md)
 - [PAINTOR: annotation-informed fine-mapping of causal variants across loci](paintor-annotation-informed-fine-mapping.md)
 - [Polygenic localization](polygenic-localization.md)
 - [Functionally informed eQTL fine-mapping](functionally-informed-eqtl-fine-mapping/README.md)

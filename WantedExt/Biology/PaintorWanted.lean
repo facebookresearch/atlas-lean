@@ -25,12 +25,17 @@ noncomputable def configurations (m cap : ℕ) : Finset (Fin m → Bool) := by
   classical
   exact Finset.univ.filter fun C => (Finset.univ.filter fun i => C i = true).card ≤ cap
 
-/-- Annotation coefficients use `none` for the intercept and `some k` for annotation `k`. -/
+/-- Prior probability that SNP i is causal under the logistic annotation model: Real.sigmoid (γ
+none + ∑ k, γ (some k) * (if a i k then 1 else 0)), that is 1 / (1 + exp (-(γ₀ + ∑ₖ γₖ aᵢₖ))), where
+γ none is the intercept, γ (some k) the effect of annotation k, and a i k (read as 1 or 0) says
+whether SNP i carries annotation k. -/
 noncomputable def inclusionPrior {m K : ℕ} (a : Fin m → Fin K → Bool)
     (γ : Option (Fin K) → ℝ) (i : Fin m) : ℝ :=
   Real.sigmoid (γ none + ∑ k, γ (some k) * (if a i k then 1 else 0))
 
-/-- Independent Bernoulli prior on the full configuration space, before truncation. -/
+/-- Prior mass of the binary configuration C: the product over SNPs i of inclusionPrior a γ i if C i
+is true and 1 - inclusionPrior a γ i otherwise (independent Bernoulli causal indicators),
+defined on all configurations, before any cap and without renormalisation. -/
 noncomputable def configurationPrior {m K : ℕ} (a : Fin m → Fin K → Bool)
     (γ : Option (Fin K) → ℝ) (C : Fin m → Bool) : ℝ :=
   ∏ i, if C i then inclusionPrior a γ i else 1 - inclusionPrior a γ i
@@ -40,18 +45,25 @@ noncomputable def conditionalMean {m : ℕ} (Sigma : Matrix (Fin m) (Fin m) ℝ)
     (effects : Fin m → ℝ) (C : Fin m → Bool) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun i => ∑ l, Sigma i l * (effects l * (if C l then 1 else 0))
 
-/-- The conditional Gaussian observation law of a locus. -/
+/-- Law of the Z-score vector of one locus given the configuration C: the multivariate Gaussian with
+mean conditionalMean Sigma effects C = Sigma (effects ∘ C) and covariance matrix Sigma
+(Mathlib's multivariateGaussian, the point mass at the mean when Sigma is not positive
+semidefinite). -/
 noncomputable def conditionalLaw {m : ℕ} (Sigma : Matrix (Fin m) (Fin m) ℝ)
     (effects : Fin m → ℝ) (C : Fin m → Bool) : Measure (EuclideanSpace ℝ (Fin m)) :=
   multivariateGaussian (conditionalMean Sigma effects C) Sigma
 
-/-- Capped marginal likelihood at the observed Z-scores of one locus. -/
+/-- Capped evidence of one locus at the observed Z-scores Z: ∑ C ∈ configurations m cap, f C Z *
+configurationPrior a γ C, the sum over the configurations with at most cap causal SNPs of f C Z
+times the prior mass of C; it is the capped marginal likelihood when f C is the density of the
+Z-scores given C. -/
 noncomputable def evidence {m K : ℕ} (a : Fin m → Fin K → Bool)
     (f : (Fin m → Bool) → EuclideanSpace ℝ (Fin m) → ℝ)
     (Z : EuclideanSpace ℝ (Fin m)) (cap : ℕ) (γ : Option (Fin K) → ℝ) : ℝ :=
   ∑ C ∈ configurations m cap, f C Z * configurationPrior a γ C
 
-/-- Posterior mass on capped configurations; configurations outside the cap have zero mass. -/
+/-- Posterior mass of the configuration C: f C Z * configurationPrior a γ C / evidence a f Z cap γ
+if C has at most cap causal SNPs, and 0 otherwise (with x / 0 = 0). -/
 noncomputable def configurationPosterior {m K : ℕ} (a : Fin m → Fin K → Bool)
     (f : (Fin m → Bool) → EuclideanSpace ℝ (Fin m) → ℝ)
     (Z : EuclideanSpace ℝ (Fin m)) (cap : ℕ) (γ : Option (Fin K) → ℝ)
@@ -60,7 +72,8 @@ noncomputable def configurationPosterior {m K : ℕ} (a : Fin m → Fin K → Bo
   exact if C ∈ configurations m cap then
     f C Z * configurationPrior a γ C / evidence a f Z cap γ else 0
 
-/-- Posterior probability that a particular SNP is causal. -/
+/-- Posterior inclusion probability of SNP i: the sum of configurationPosterior a f Z cap γ C over
+the configurations C with at most cap causal SNPs in which SNP i is causal (C i = true). -/
 noncomputable def inclusionPosterior {m K : ℕ} (a : Fin m → Fin K → Bool)
     (f : (Fin m → Bool) → EuclideanSpace ℝ (Fin m) → ℝ)
     (Z : EuclideanSpace ℝ (Fin m)) (cap : ℕ) (γ : Option (Fin K) → ℝ) (i : Fin m) : ℝ := by
@@ -75,7 +88,10 @@ noncomputable def likelihood {J K : ℕ} {m : Fin J → ℕ}
     (Z : ∀ j, EuclideanSpace ℝ (Fin (m j))) (cap : ℕ) (γ : Option (Fin K) → ℝ) : ℝ :=
   ∏ j, evidence (a j) (f j) (Z j) cap γ
 
-/-- EM M-step objective, with the E-step posterior weights frozen at `γold`. -/
+/-- EM M-step objective in γ, with the E-step posterior weights frozen at γold: ∑ j, ∑ C ∈
+configurations (m j) cap, configurationPosterior (a j) (f j) (Z j) cap γold C * log
+(configurationPrior (a j) γ C), the posterior-weighted log prior mass summed over loci and
+capped configurations. -/
 noncomputable def emObjective {J K : ℕ} {m : Fin J → ℕ}
     (a : ∀ j, Fin (m j) → Fin K → Bool)
     (f : ∀ j, (Fin (m j) → Bool) → EuclideanSpace ℝ (Fin (m j)) → ℝ)
@@ -118,13 +134,17 @@ noncomputable def annotationLRT {J K : ℕ} {m : Fin J → ℕ}
 
 /-- **PAINTOR annotation-informed fine-mapping across independent loci.** The binary annotation
 prior is logistic and factors independently across SNPs; the conditional Z-score law is
-`N(Sigma (effects ∘ C), Sigma)`. The capped locus sums, their product likelihood,
-normalized configuration
-posteriors, and SNP inclusion posteriors are defined above. The EM objective is concave in the
-new annotation coefficients with the old posterior weights fixed. An exact M-step maximizes
-this objective; maximum-likelihood fits and annotation-deletion fits are represented by
-`MaximumLikelihoodFit`, `EMStep`, and `WithoutAnnotationFit`. Annotation significance uses
-twice the fitted log-likelihood ratio, with the remaining coefficients refitted under the null.
+`N(Sigma (effects ∘ C), Sigma)`. The capped locus sums, their product likelihood, normalized
+configuration posteriors, and SNP inclusion posteriors are defined above. For every coefficient
+vector γ and locus j: the inclusion prior equals 1 / (1 + exp (-(γ none + ∑ k, γ (some k) * (if
+a j i k then 1 else 0)))) and the prior masses of all binary configurations sum to 1; the
+likelihood and each locus evidence are positive, the configuration posteriors sum to 1 over the
+capped configurations, and each inclusion posterior lies in [0, 1]. The EM objective is concave
+in the new annotation coefficients with the old posterior weights fixed. An exact M-step
+maximizes this objective; maximum-likelihood fits and annotation-deletion fits are represented
+by `MaximumLikelihoodFit`, `EMStep`, and `WithoutAnnotationFit`. For a maximum-likelihood fit
+γfull and a fit γnull without annotation k (the remaining coefficients refitted), annotationLRT
+is nonnegative and equals 2 log (likelihood γfull / likelihood γnull).
 
 The density formulation assumes positive-semidefinite LD matrices with unit diagonal and a
 continuous, strictly positive Gaussian density `f`; this specifies the nonsingular observation
@@ -135,8 +155,12 @@ Finite attained fits are hypotheses of the likelihood-ratio clause, not existenc
 
 Source: G. Kichaev et al., "Integrating functional data to prioritize causal variants in
 statistical fine-mapping studies", PLoS Genetics 10 (2014), e1004722,
-https://doi.org/10.1371/journal.pgen.1004722, Methods, "PAINTOR probabilistic model"
-(Equations 1–5), "Model fitting", and "Measuring enrichment significance". -/
+https://doi.org/10.1371/journal.pgen.1004722, Methods, "PAINTOR probabilistic model" (Equations
+1–5), "Model fitting", and "Measuring enrichment significance". Kichaev et al. sum over all
+causal indicator vectors and "restrict the total number of potential causal variants at each
+locus to three or less in practice" (Methods, PAINTOR probabilistic model). The source does not
+prove the normalisation, positivity and range clauses or the nonnegativity of the
+likelihood-ratio statistic. -/
 public theorem_wanted paintor_model_properties (J K : ℕ) (m : Fin J → ℕ)
     (Sigma : ∀ j, Matrix (Fin (m j)) (Fin (m j)) ℝ) (effects : ∀ j, Fin (m j) → ℝ)
     (a : ∀ j, Fin (m j) → Fin K → Bool) (Z : ∀ j, EuclideanSpace ℝ (Fin (m j)))
