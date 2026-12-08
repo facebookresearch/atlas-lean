@@ -28,11 +28,6 @@ self-loop, and with `t = s - 2` the single factor of `paWeight` has denominator 
 numerator `d(vᵢ)` for an old target `vᵢ` and `0 + 1` for the arriving vertex `Fin.last _`
 (whose intermediate degree is `0` before its edge is added).
 
-Definition item 2 (block identification): `P 0` with `m` loops is the merge of `G_1⁽ᵐ⁾`, and
-merging block `j` of `G_1⁽ᵐᵗ⁾` gives exactly this sequential law `paWeight`, because a
-block's summed degree is the merged vertex's intermediate degree and `2 * (m * t + j) - 1`
-equals `2 * E + 1` (as in van der Hofstad, Section 8.2).
-
 Sources: A.-L. Barabási and R. Albert, "Emergence of scaling in random networks", _Science_
 286 (1999), no. 5439, 509–512; B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, "The
 degree sequence of a scale-free random graph process", _Random Structures & Algorithms_ 18
@@ -135,11 +130,6 @@ Definition item 1 (`m = 1` base process): with `m = 1`, `P 0` is one vertex with
 self-loop, and with `t = s - 2` the single factor of `paWeight` has denominator `2 * s - 1`,
 numerator `d(vᵢ)` for an old target `vᵢ` and `0 + 1` for the arriving vertex `Fin.last _`
 (whose intermediate degree is `0` before its edge is added).
-
-Definition item 2 (block identification): `P 0` with `m` loops is the merge of `G_1⁽ᵐ⁾`, and
-merging block `j` of `G_1⁽ᵐᵗ⁾` gives exactly this sequential law `paWeight`, because a
-block's summed degree is the merged vertex's intermediate degree and `2 * (m * t + j) - 1`
-equals `2 * E + 1` (as in van der Hofstad, Section 8.2).
 
 Sources: A.-L. Barabási and R. Albert, "Emergence of scaling in random networks", _Science_
 286 (1999), no. 5439, 509–512; B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, "The
