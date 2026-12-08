@@ -1,3 +1,4 @@
 # Sampling Variance
 
-The covariance sandwich for the scalar GLS estimator.
+The GLS sampling variance `(B V Bᵀ)₀₀` of the scalar estimate, where `B` is the GLS matrix of
+the one-column design `w` under `V`.

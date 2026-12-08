@@ -1,3 +1,4 @@
 # Benchmark Multiplier
 
-The multiplier obtained by using the unrelated-regression variance benchmark `1/N`.
+The ESS multiplier with the unrelated-regression sampling variance replaced by the benchmark
+`1/N`, where `N` is the number of individuals: `(1/N) / samplingVariance V w`.

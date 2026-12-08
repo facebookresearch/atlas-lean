@@ -8,7 +8,6 @@ The power of a linear mixed model (LMM) association test, relative to ordinary l
 - [Ess Multiplier](ess-multiplier.md)
 - [Effective Sample Size](effective-sample-size.md)
 - [Benchmark Multiplier](benchmark-multiplier.md)
-- [Wald Noncentrality](wald-noncentrality.md)
 - [Noncentral Chi Square One](noncentral-chi-square-one.md)
 - [Effective sample size multiplier of a mixed-model association test](ess-multiplier-of-a-mixed-model-association-test.md)
 - [Effective sample size multiplier for families of equally related members](ess-multiplier-for-families-of-equally-related-members.md)
