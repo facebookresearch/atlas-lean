@@ -8,7 +8,9 @@ Moreover, conditional on observing $X = Y$, the probability that the shared call
 
 $$\Pr(X = t \mid X = Y) = \frac{(1 - e_x)(1 - e_y)}{(1 - e_x)(1 - e_y) + e_x e_y / 3}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Phred quality score and base-call error probability](phred-quality-score-and-base-call-error-probability.md)
 
