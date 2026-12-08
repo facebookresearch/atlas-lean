@@ -19,7 +19,7 @@ For $M \ge 1$ the initial probabilities sum to $1$, and the transition row of an
 
 ## Remarks
 
-**The source's version.** The source writes (Methods, "The Localized Haplotype-Cluster Model"): "Unlike models with fixed numbers of clusters at each locus, the localized haplotype-cluster model is flexible and can vary the number of clusters at each locus to model the data."
+**The source's claims beyond the statement above.** The source writes (Methods, "The Localized Haplotype-Cluster Model"): "Unlike models with fixed numbers of clusters at each locus, the localized haplotype-cluster model is flexible and can vary the number of clusters at each locus to model the data."
 
 ## Sources
 
