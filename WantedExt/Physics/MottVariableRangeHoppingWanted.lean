@@ -17,7 +17,8 @@ public import Mathlib.Order.Filter.Extr
 
 namespace WantedExt.Physics
 
-/-- Mott's three-dimensional variable-range hopping estimate, stated as the exact optimization
+/-- **Optimal hop radius in Mott's three-dimensional hopping model.**
+Mott's three-dimensional variable-range hopping estimate, stated as the exact optimization
 of its idealized model.
 
 The model takes a localization length `ξ > 0`, a constant density of states `N > 0` near the
@@ -47,11 +48,8 @@ are specific to the estimate rather than universal experimental prefactors.
 Sources. P. A. Lee, *8.512 Theory of Solids II*, MIT OpenCourseWare (Spring 2009), Lecture 8,
 "Mott's Variable Range Hopping", pp. 1–2, Eqs. (5)–(9),
 https://ocw.mit.edu/courses/8-512-theory-of-solids-ii-spring-2009/9466f80d96d2a7c69af5e72b69d78539_MIT8_512s09_lec08.pdf.
-Remarks (experimental context, not asserted): G. Skorupskii et al., *Annals of the New York
-Academy of Sciences* 1518, 226–230 (2022), https://doi.org/10.1111/nyas.14906, the 3D Mott fit
-of pellet conductivity; L. S. Xie, G. Skorupskii and M. Dincă, *Chemical Reviews* 120,
-8536–8580 (2020), §3.2.1.1, https://doi.org/10.1021/acs.chemrev.9b00766, thin-film transport
-with Mott variable-range hopping behaviour below 200 K. -/
+For experimental background, see Skorupskii et al. (2022), https://doi.org/10.1111/nyas.14906,
+and Xie et al. (2020), §3.2.1.1, https://doi.org/10.1021/acs.chemrev.9b00766. -/
 public theorem_wanted mott_variable_range_hopping :
     ∃ cR cT : ℝ, 0 < cR ∧ 0 < cT ∧
       ∀ (ξ N k Gstar : ℝ) (hξ : 0 < ξ) (hN : 0 < N) (hk : 0 < k),
