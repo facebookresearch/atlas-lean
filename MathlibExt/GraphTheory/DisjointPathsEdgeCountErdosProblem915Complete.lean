@@ -1235,19 +1235,13 @@ private lemma double_count_tree (G T : SimpleGraph V) [DecidableRel G.Adj] [Deci
 
 end MaderEdgeDisjoint
 
-/--
-Resolved true (edge-disjoint reading): Mader proved that a graph on `N` vertices with more than
-`(m/2)(N - 1) - (e_0 + ⋯ + e_{m-2})/2` edges, `e_r` the number of vertices of degree at most `r`,
-has two vertices joined by `m` edge-disjoint paths; erdosproblems.com/915 records that this confirms
-the conjecture (`ℓ_m(N) = ⌊m(N - 1)/2⌋ + 1`). Source: T. F. Bloom, Erdős Problems, Problem #915,
-https://www.erdosproblems.com/915 (status SOLVED); resolution: W. Mader, Ein Extremalproblem des
-Zusammenhangs von Graphen, Math. Z. (1973), 223-231; J. L. Leonard, On a conjecture of Bollobás and
-Erdős, Period. Math. Hungar. (1973), 281-284, erdosproblems.com/915: Mader proved that a graph on n
-vertices with more than (m/2)(n - 1) - (e_0(G)+⋯+e_{m-2}(G))/2 edges has two vertices joined by m
-edge-disjoint paths, 'this confirms (and is stronger than) the conjecture'; Leonard disproved the
-vertex-disjoint conjecture for m = 5 with an explicit counterexample with 57 vertices and 141 edges,
-and Mader disproved it for all m ≥ 6, https://www.erdosproblems.com/915.
--/
+/-- **Erdős Problem 915, edge-disjoint reading, holds.** For all natural numbers $m \ge 2$ and
+$n \ge 1$, every simple graph on $\{0, \dots, n(m-1)\}$ with exactly $1 + n\binom{m}{2}$ edges has
+two distinct vertices joined by $m$ paths, no two of which share an edge.
+
+Source: T. F. Bloom, Erdős Problems, Problem 915, https://www.erdosproblems.com/915 (status
+SOLVED); it follows from W. Mader, Ein Extremalproblem des Zusammenhangs von Graphen, Math. Z.
+(1973), 223–231. -/
 public theorem edgeDisjointPathsFromEdgeCount_holds : edgeDisjointPathsFromEdgeCount := by
   classical
   intro m n hm hn G hcard
@@ -1750,19 +1744,14 @@ private lemma ceGraph_no_16_paths (u v : V0) (huv : u ≠ v)
 
 end Counterexample
 
-/--
-Resolved false (internally vertex-disjoint reading): Leonard gave a graph with `57 = 1 + 14 · 4`
-vertices and `141 = 1 + 14 · C(5, 2)` edges in which no two vertices are joined by `5` internally
-disjoint paths (`m = 5`, `n = 14`), and Mader disproved the conjecture for every `m ≥ 6`. Source: T.
-F. Bloom, Erdős Problems, Problem #915, https://www.erdosproblems.com/915 (status SOLVED);
-resolution: W. Mader, Ein Extremalproblem des Zusammenhangs von Graphen, Math. Z. (1973), 223-231;
-J. L. Leonard, On a conjecture of Bollobás and Erdős, Period. Math. Hungar. (1973), 281-284,
-erdosproblems.com/915: Mader proved that a graph on n vertices with more than (m/2)(n - 1) -
-(e_0(G)+⋯+e_{m-2}(G))/2 edges has two vertices joined by m edge-disjoint paths, 'this confirms (and
-is stronger than) the conjecture'; Leonard disproved the vertex-disjoint conjecture for m = 5 with
-an explicit counterexample with 57 vertices and 141 edges, and Mader disproved it for all m ≥ 6,
-https://www.erdosproblems.com/915.
--/
+/-- **Erdős Problem 915, internally disjoint reading, fails.** It is not the case that for all
+natural numbers $m \ge 2$ and $n \ge 1$, every simple graph on $\{0, \dots, n(m-1)\}$ with exactly
+$1 + n\binom{m}{2}$ edges has two distinct vertices joined by $m$ distinct paths, no two of which
+share a vertex other than their endpoints.
+
+Source: T. F. Bloom, Erdős Problems, Problem 915, https://www.erdosproblems.com/915 (status
+SOLVED), crediting J. L. Leonard, On a conjecture of Bollobás and Erdős, Period. Math. Hungar.
+(1973), 281–284 (for $m = 5$) and W. Mader, as above (for every $m \ge 6$). -/
 public theorem internallyDisjointPathsFromEdgeCount_refuted :
     ¬ internallyDisjointPathsFromEdgeCount := by
   classical
