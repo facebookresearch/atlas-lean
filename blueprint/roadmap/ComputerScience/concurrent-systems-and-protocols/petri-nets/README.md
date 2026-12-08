@@ -3,11 +3,6 @@
 Place/transition Petri nets and vector addition systems: reachability, boundedness and liveness, the coverability tree, the complexity of covering, boundedness and reachability, linear-algebraic invariants, and the structure theory of state machines, marked graphs and free-choice nets.
 
 - [Place/transition Petri nets](place-transition-petri-nets.md)
-- [Reachability Set](reachability-set.md)
-- [Firing Sequences](firing-sequences.md)
-- [Reachability Graph](reachability-graph.md)
-- [Reachability Problem](reachability-problem.md)
-- [Reachability set and reachability graph](reachability-characterization.md)
 - [Reachability set and reachability graph](reachability-set-and-reachability-graph.md)
 - [Boundedness and safeness of Petri nets](boundedness-and-safeness.md)
 - [Liveness and deadlock-freedom of Petri nets](liveness-and-deadlock-freedom.md)
