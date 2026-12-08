@@ -13,7 +13,7 @@ Different definitions of the Shapley value of a taxon in the phylogenetic-divers
 - [Phylogenetic-diversity game](pd-game.md)
 - [Modified Shapley Value](modified-shapley-value.md)
 - [Leaf Labels](leaf-labels.md)
-- [Well Formed](well-formed-2.md)
+- [Well-formed four-taxon tree](well-formed-2.md)
 - [Edge Cuts](edge-cuts.md)
 - [Rooted Game](rooted-game.md)
 - [Unrooted Game](unrooted-game.md)
