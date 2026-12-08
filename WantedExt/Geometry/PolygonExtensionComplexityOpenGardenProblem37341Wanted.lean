@@ -30,7 +30,7 @@ namespace MathlibExt.Geometry.PolygonExtensionComplexityOpenGardenProblem37341Wa
 /-!
 Source: Open Problem Garden, Extension complexity of (convex) polygons (node 37341; posted by DOT),
 http://www.openproblemgarden.org/op/extension_complexity_of_convex_polygons. UnsolvedMath record
-UM-00003100 (`OPG-37341`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003100 (`OPG-37341`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Extension complexity is taken in the form Shitov states (Introduction, citing Yannakakis): the least
 number of inequalities in a representation `{y | a i ⬝ᵥ y ≤ b i}` of a polytope (bounded) that is
