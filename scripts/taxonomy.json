@@ -31484,6 +31484,7 @@
   "WantedExt/Economics/AsymmetricLaplaceWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/BilinearFlowSurplusWanted": {"to": "Economics/labor-and-distribution", "title": "Single-index representation of multidimensional types"},
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
