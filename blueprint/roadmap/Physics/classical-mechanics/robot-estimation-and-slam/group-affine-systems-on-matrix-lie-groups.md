@@ -10,8 +10,6 @@ Let $G \subseteq \mathrm{GL}_N(\mathbb{R})$ be a matrix Lie group with identity 
     f_u(\chi_1 \chi_2) = f_u(\chi_1)\chi_2 + \chi_1 f_u(\chi_2) - \chi_1 f_u(I)\chi_2.
     $$
 
-    Examples include rigid-body kinematics on $\mathrm{SE}(3)$ and inertial-navigation / SLAM kinematics on the extended pose group $\mathrm{SE}_k(3)$ (coupling $R \in \mathrm{SO}(3)$, velocity $v \in \mathbb{R}^3$, position $p \in \mathbb{R}^3$, and static landmarks $p_1, \dots, p_{k-2} \in \mathbb{R}^3$).
-
 2. **Left- and right-invariant estimation errors.** Between a true trajectory $\chi_t \in G$ and an estimated trajectory $\hat\chi_t \in G$, the **left-invariant error** $\eta_t^L \in G$ and **right-invariant error** $\eta_t^R \in G$ are defined by
 
     $$
