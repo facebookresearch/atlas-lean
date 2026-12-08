@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.UniformSPPLinearStability
+public import Domains.Biology.PatternFormation.UniformSPPLinearStability
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 public import Mathlib.Order.Bounds.Basic
