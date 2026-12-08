@@ -92,11 +92,14 @@ the chosen normalized joint `+1` eigenvector of all `K_a`. The vectors `Z^μ |G�
 of `K_a` on the vector labelled by `μ` is `(-1) ^ μ_a`. Finiteness `|V| = n` is built in by
 indexing the qubits by `Fin n`.
 
-Sources: M. Hein, J. Eisert and H. J. Briegel, *Multiparty entanglement in graph states*,
-Phys. Rev. A 69 (2004), 062311, arXiv:quant-ph/0307130, Section II, equations (6)-(7) and the
-Ising-interaction (controlled-`Z`) description of `|G⟩`; M. Van den Nest, J. Dehaene and
-B. De Moor, *Graphical description of the action of local Clifford transformations on graph
-states*, Phys. Rev. A 69 (2004), 022316, arXiv:quant-ph/0308151, Section II. -/
+Source: M. Hein, J. Eisert and H. J. Briegel, *Multiparty entanglement in graph states*, Phys. Rev.
+A 69 (2004), 062311, [arXiv:quant-ph/0307130](https://arxiv.org/abs/quant-ph/0307130), §II.B,
+equations (5)–(10) and the text following (7) on the joint eigenbasis.
+
+Source: M. Van den Nest, J. Dehaene and B. De Moor, *Graphical description of the action of local
+Clifford transformations on graph states*, Phys. Rev. A 69 (2004), 022316,
+[arXiv:quant-ph/0308151](https://arxiv.org/abs/quant-ph/0308151), §§II.A–B (stabilizer generators
+and column convention). -/
 theorem_wanted graphState_stabilizer {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (∀ a, (graphTableau G).row a = ⟨0, Pi.single a 1, fun b => if G.Adj a b then 1 else 0⟩)
       ∧ (∀ a, graphCorr G a * graphCorr G a = 1)
