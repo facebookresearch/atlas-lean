@@ -20,13 +20,16 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 @[expose] public section
 
-namespace MathlibExt.Economics.OnTheJobSearchWanted
+namespace WantedExt.Economics.OnTheJobSearchWanted
 
 open MeasureTheory Set Function
 
 /-- **On-the-job search with a given wage distribution.** Wanted construction of employment
-values `E`, unemployment value `U`, and filled-job values `J` satisfying the three Bellman
-conditions below. Workers have mass one; firms have Lebesgue mass `v` and wage schedule `W`.
+values `E`, unemployment value `U`, and filled-job values `J` such that, for every
+`w ∈ [wMin, wMax]`, `r E(w) = w + s (U - E(w)) + λ ∫ max (E(w') - E(w)) 0 dμ(w')` and
+`r J(w) = x - w - (s + λ (1 - F(w⁻))) J(w)`, and `r U = z + λ ∫ max (E(w') - U) 0 dμ(w')`,
+where `F(w⁻)` is `leftLim F w`. Workers have mass one; firms have Lebesgue mass `v` and wage
+schedule `W`.
 The wage law `μ` is the pushforward of normalized Lebesgue measure on `[0, v]`, and `F` is its
 CDF. Thus contacts sample firms uniformly, independently of their wage and employment size.
 
@@ -67,4 +70,4 @@ public def_wanted onTheJobSearchValues
       (∀ w ∈ Icc wMin wMax,
         r * J w = x - w - (s + lam * (1 - leftLim F w)) * J w)}
 
-end MathlibExt.Economics.OnTheJobSearchWanted
+end WantedExt.Economics.OnTheJobSearchWanted
