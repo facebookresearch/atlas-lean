@@ -27702,7 +27702,7 @@
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/ExtensiveFormGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
   "WantedExt/GameTheory/FairConnectionGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
-  "WantedExt/GameTheory/HiddenActionPrincipalAgentWanted": {"to": "GameTheory/mechanism-design", "title": "Contracts and Rational Cryptography"},
+  "Domains/Economics/HiddenActionPrincipalAgent": {"to": "GameTheory/mechanism-design", "title": "Contracts and Rational Cryptography"},
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU games"},
   "WantedExt/GameTheory/LocalSwapInequalityWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/MarginalVectorsCoreConvexWanted": {"to": "GameTheory/cooperative-games", "title": "Shapley value"},
