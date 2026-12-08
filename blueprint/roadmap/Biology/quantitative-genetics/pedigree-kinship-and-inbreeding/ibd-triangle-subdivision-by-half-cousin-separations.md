@@ -19,7 +19,8 @@ $$\kappa = f_1 f_2\, v_{m,n} + f_1 \bar f_2\, v_{m,n+1} + \bar f_1 f_2\, v_{m+1,
 ## Proof depends on
 
 - [Double half cousins with inbred founders realize every admissible IBD point](double-half-cousins-realize-admissible-ibd-coefficients.md)
-- [Every kinship coefficient is realized by half cousins with an inbred founder](half-cousin-kinship-with-inbred-founder.md)
+- [Inbred-founder half cousins realize any kinship](inbred-founder-half-cousins-realize-any-kinship.md)
+- [Stationary inbreeding for half cousins](stationary-inbreeding-for-half-cousins.md)
 
 ## Expansion
 

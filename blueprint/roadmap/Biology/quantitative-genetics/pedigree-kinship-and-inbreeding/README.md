@@ -67,6 +67,7 @@
 - [Wright's path formula for the inbreeding coefficient](inbreeding-eq-sum-paths.md)
 - [Double half cousins with inbred founders realize every admissible IBD point](double-half-cousins-realize-admissible-ibd-coefficients.md)
 - [Generalized kinship boundary values for inbred founders](generalized-kinship-boundary-values-for-inbred-founders.md)
-- [Every kinship coefficient is realized by half cousins with an inbred founder](half-cousin-kinship-with-inbred-founder.md)
+- [Inbred-founder half cousins realize any kinship](inbred-founder-half-cousins-realize-any-kinship.md)
+- [Stationary inbreeding for half cousins](stationary-inbreeding-for-half-cousins.md)
 - [Subdivision of the admissible IBD region by double-half-cousin separations](ibd-triangle-subdivision-by-half-cousin-separations.md)
 - [Ancestor counts under nth-cousin mating and n-anacci numbers](ancestor-counts-under-nth-cousin-mating-and-n-anacci-numbers.md)
