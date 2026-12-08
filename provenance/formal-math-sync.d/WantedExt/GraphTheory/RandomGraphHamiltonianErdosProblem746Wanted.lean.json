@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RandomGraphHamiltonianErdosProblem746Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5e6bf8d0a42f7bfcd6745f06928e6e630458f303a8a685145cbce2a7c71ededd", "rationale": "ATLAS-side docstring edit not in formal-math: the hamiltonianProportion docstring states the value 0 when there are more edges than vertex pairs (division by zero) and that Mathlib's IsHamiltonian counts the single-vertex graph as Hamiltonian. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cb018a2644b5a3ad63ee6e248606294921d24007812b3a69be37946ec149cff1"}
+  ]
+}

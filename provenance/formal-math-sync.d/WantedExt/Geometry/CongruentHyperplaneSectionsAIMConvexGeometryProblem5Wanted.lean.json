@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/CongruentHyperplaneSectionsAIMConvexGeometryProblem5Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e2d244155745d1d52c5c17d28d085feb392627f4981316afbdd73895852363d9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "41f008a5e34abaab19cc0a0dd9bcb1266d4d4e86f78e420be9aa4c6839f2af42"}
+  ]
+}

@@ -23,6 +23,9 @@ import Mathlib.Tactic.Ring
 
 In a simple rank-three matroid of non-negative total weight, the non-negative points
 are connected by non-negative lines.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `OWR-2090-021`), CC BY 4.0.
 -/
 
 @[expose] public section

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/OrderedGroupThreeClassesEmbeddingKourovka11Problem68.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3fd86ebf185ab1b2b0434d6c668e59c4b3b6fe8fbcced39aba5a46306cd3afd", "rationale": "Moved from WantedExt/GroupTheory/OrderedGroupThreeClassesEmbeddingKourovka11Problem68Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: Move and prove the Problem 5.4 refutation here under its existing qualified name, sharing the square-root obstruction with the proof of Problem 11.68. Also: Export the square-root obstruction used by both refutations and keep the detailed citation locator in the module references. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
