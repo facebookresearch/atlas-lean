@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Algebra.CharP.Algebra
+import Mathlib.Algebra.Polynomial.SpecificDegree
 
 /-!
 # Wiedemann towers of binary fields
@@ -367,26 +368,10 @@ private theorem isField_succ (n : ℕ) (hF : IsField (Tower n))
     (hQ : ∀ r : Tower n, (quadratic (stage n)).eval r ≠ 0) :
     IsField (Tower (n + 1)) := by
   let _ : Field (Tower n) := hF.toField
-  have hmonic : (quadratic (stage n)).Monic := quadratic_monic n
-  have hp1 : quadratic (stage n) ≠ 1 := by
-    intro h
-    have h2 := congrArg Polynomial.natDegree h
-    rw [quadratic_natDegree n, Polynomial.natDegree_one] at h2
-    exact absurd h2 (by decide)
   have hirr : Irreducible (quadratic (stage n)) := by
-    rw [hmonic.irreducible_iff_lt_natDegree_lt hp1, quadratic_natDegree n]
-    intro q hqm hdeg hdiv
-    rw [Finset.mem_Ioc] at hdeg
-    norm_num at hdeg
-    have hq1 : q.natDegree = 1 := by omega
-    obtain ⟨r, hr⟩ := hdiv
-    have hqX : q = Polynomial.X + Polynomial.C (q.coeff 0) := hqm.eq_X_add_C hq1
-    have hq0 : q.eval (-q.coeff 0) = 0 := by
-      rw [hqX]
-      simp
-    have hroot : (quadratic (stage n)).eval (-q.coeff 0) = 0 := by
-      rw [hr, Polynomial.eval_mul, hq0, zero_mul]
-    exact hQ _ hroot
+    refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot ?_ (fun x hx => hQ x hx)
+    rw [quadratic_natDegree n]
+    decide
   have : Fact (Irreducible (quadratic (stage n))) := ⟨hirr⟩
   change IsField (AdjoinRoot (quadratic (stage n)))
   exact Field.toIsField _
