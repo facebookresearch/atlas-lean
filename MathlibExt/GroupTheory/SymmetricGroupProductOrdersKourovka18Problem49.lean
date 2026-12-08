@@ -29,7 +29,7 @@ cycles while keeping the product order.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.49 (S.
-Kohl). UnsolvedMath record UM-00701478 (`KOU-18.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Kohl). UnsolvedMath record UM-00701478 (`KOU-18.49`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Sₙ = Equiv.Perm (Fin n)`; for `n ≤ 3` there are no admissible `a, b, c`, and natural subtraction
 matches `n - 2` there.

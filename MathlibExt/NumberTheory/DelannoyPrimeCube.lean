@@ -69,6 +69,32 @@ private theorem squareSum_succ (p j : ℕ) :
     squareSum p (j + 1) = squareSum p j + frac p (j + 1) ^ 2 := by
   simp [squareSum, sum_range_succ, frac, mul_add, mul_pow]
 
+/-- For all `p`, `k` and `j`, the product `frac p k * squareSum p j` vanishes in `ZMod (p ^ 3)`,
+since it is a multiple of `p ^ 3`. -/
+private theorem frac_mul_squareSum (p k j : ℕ) : frac p k * squareSum p j = 0 := by
+  unfold frac squareSum
+  linear_combination ((k : R p)⁻¹ * ∑ i ∈ range j, ((i + 1 : ℕ) : R p)⁻¹ ^ 2) * cube_zero p
+
+/-- For a prime `p` and `j + 1 < p`, dividing the recurrence
+`(n + 1) * C(n, j) = C(n + 1, j + 1) * (j + 1)` by the unit `j + 1` of `ZMod (p ^ 3)` gives
+`C(p, j + 1) = frac p (j + 1) * C(p - 1, j)` and
+`C(p + j + 1, j + 1) = (1 + frac p (j + 1)) * C(p + j, j)`. -/
+private theorem choose_succ_frac {p : ℕ} (hp : p.Prime) (j : ℕ) (hj : j + 1 < p) :
+    (p.choose (j + 1) : R p) = frac p (j + 1) * ((p - 1).choose j : R p) ∧
+      ((p + j + 1).choose (j + 1) : R p) = (1 + frac p (j + 1)) * ((p + j).choose j : R p) := by
+  have hu := unit_of_lt hp (k := j + 1) (by omega) hj
+  have hrec (n : ℕ) : ((n + 1).choose (j + 1) : R p) =
+      ((n + 1 : ℕ) : R p) * ((j + 1 : ℕ) : R p)⁻¹ * (n.choose j : R p) := by
+    apply hu.mul_right_cancel
+    rw [mul_right_comm _ _ ((j + 1 : ℕ) : R p), mul_assoc ((n + 1 : ℕ) : R p),
+      ZMod.inv_mul_of_unit _ hu, mul_one]
+    exact_mod_cast congrArg (Nat.cast : ℕ → R p) (Nat.add_one_mul_choose_eq n j).symm
+  constructor
+  · simpa only [frac, Nat.sub_add_cancel hp.pos] using hrec (p - 1)
+  · rw [hrec (p + j), show ((p + j + 1 : ℕ) : R p) = p + ((j + 1 : ℕ) : R p) by push_cast; ring,
+      add_mul, ZMod.mul_inv_of_unit _ hu, add_comm]
+    rfl
+
 -- The common factor in the two binomial sums gains a factor 1 - (p/k)² at each step.
 private theorem paired_choose {p : ℕ} (hp : p.Prime) (j : ℕ) (hj : j < p) :
     ((p - 1).choose j : R p) * ((p + j).choose j : R p) =
@@ -76,32 +102,14 @@ private theorem paired_choose {p : ℕ} (hp : p.Prime) (j : ℕ) (hj : j < p) :
   induction j with
   | zero => simp [squareSum]
   | succ j ih =>
-    have hjp : j < p := by omega
-    let k := j + 1
-    have hu := unit_of_lt hp (k := k) (by omega) hj
-    have ha := congrArg (Nat.cast : ℕ → R p) (Nat.choose_succ_right_eq (p - 1) j)
-    have hb := congrArg (Nat.cast : ℕ → R p) (Nat.add_one_mul_choose_eq (p + j) j)
-    simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-      Nat.cast_sub (show j ≤ p - 1 by omega), Nat.cast_sub hp.pos] at ha hb
-    change ((p - 1).choose k : R p) * (((p + j + 1).choose k : ℕ) : R p) = _
-    apply (hu.mul hu).mul_right_cancel
-    calc
-      _ = (((p - 1).choose k : R p) * k) * (((p + j + 1).choose k : R p) * k) := by ring
-      _ = ((p - 1).choose j : R p) * ((p + j).choose j : R p) *
-          ((p : R p) - k) * (p + k) := by
-        dsimp [k]
-        push_cast
-        rw [ha, ← hb]
-        ring
-      _ = _ := by
-        rw [ih hjp, squareSum_succ, pow_succ (-1 : R p)]
-        have hx := frac_mul hp (k := k) (by omega) hj
-        change _ = (-1) ^ j * -1 * (1 - (squareSum p j + frac p k ^ 2)) * (↑k * ↑k)
-        have hx2 := congrArg (fun z : R p => z ^ 2) hx
-        rw [mul_pow] at hx2
-        unfold squareSum
-        linear_combination -((-1 : R p) ^ j) * hx2 -
-          (-1 : R p) ^ j * p * (∑ i ∈ range j, ((i + 1 : ℕ) : R p)⁻¹ ^ 2) * cube_zero p
+    obtain ⟨hA, hB⟩ := choose_succ_frac hp j hj
+    -- Pascal's rule `C(p, j + 1) = C(p - 1, j) + C(p - 1, j + 1)`.
+    have hP := congrArg (Nat.cast : ℕ → R p) (Nat.choose_succ_succ' (p - 1) j)
+    rw [Nat.sub_add_cancel hp.pos, Nat.cast_add] at hP
+    rw [← add_assoc, hB, squareSum_succ, pow_succ (-1 : R p)]
+    linear_combination (1 + frac p (j + 1)) * ((p + j).choose j : R p) * (hA - hP) +
+      (frac p (j + 1) ^ 2 - 1) * ih (by omega) -
+      (-1 : R p) ^ j * frac p (j + 1) * frac_mul_squareSum p (j + 1) j
 
 private theorem central_twice (p : ℕ) (hp : 0 < p) :
     (2 * p).choose p = 2 * (2 * p - 1).choose (p - 1) := by
@@ -128,37 +136,20 @@ private theorem interior_terms {p : ℕ} (hp : p.Prime) (j : ℕ) (hj : j + 1 < 
         (-1) ^ j * frac p (j + 1) ∧
       (p.choose (j + 1) : R p) * ((p + (j + 1)).choose p : R p) =
         (-1) ^ j * (frac p (j + 1) + frac p (j + 1) ^ 2) := by
-  let k := j + 1
-  have hu := unit_of_lt hp (k := k) (by omega) hj
-  have hx := frac_mul hp (k := k) (by omega) hj
-  have hA : (p.choose k : R p) = frac p k * ((p - 1).choose j : R p) := by
-    apply hu.mul_right_cancel
-    rw [mul_right_comm (frac p k), hx]
-    exact_mod_cast congrArg (Nat.cast : ℕ → R p) (show p * (p - 1).choose j = p.choose k * k by
-      simpa [k, Nat.sub_add_cancel hp.pos] using Nat.add_one_mul_choose_eq (p - 1) j).symm
-  have hB : ((p + k).choose p : R p) = (1 + frac p k) * ((p + j).choose j : R p) := by
-    rw [Nat.choose_symm_add]
-    apply hu.mul_right_cancel
-    rw [mul_right_comm (1 + _), add_mul, one_mul, hx, add_comm (k : R p)]
-    exact_mod_cast congrArg (Nat.cast : ℕ → R p) (Nat.add_one_mul_choose_eq (p + j) j).symm
-  have hC : ((p + j).choose (p - 1) : R p) = frac p k * ((p + j).choose j : R p) := by
-    rw [Nat.choose_symm_of_eq_add (show p + j = (p - 1) + k by omega)]
-    apply hu.mul_right_cancel
-    rw [mul_right_comm (frac p k), hx, mul_comm (p : R p)]
-    exact_mod_cast congrArg (Nat.cast : ℕ → R p)
-      (show (p + j).choose k * k = (p + j).choose j * p by
-      simpa [k] using Nat.choose_succ_right_eq (p + j) j)
+  obtain ⟨hA, hB⟩ := choose_succ_frac hp j hj
+  -- Pascal's rule `C(p + j + 1, j + 1) = C(p + j, j) + C(p + j, j + 1)` turns `hB` into `hC`.
+  have hC : ((p + j).choose (p - 1) : R p) = frac p (j + 1) * ((p + j).choose j : R p) := by
+    have hP := congrArg (Nat.cast : ℕ → R p) (Nat.choose_succ_succ' (p + j) j)
+    rw [Nat.cast_add] at hP
+    rw [Nat.choose_symm_of_eq_add (show p + j = (p - 1) + (j + 1) by omega)]
+    linear_combination hB - hP
   have hpair := paired_choose hp j (by omega)
-  have hzero : frac p k * squareSum p j = 0 := by
-    unfold frac squareSum
-    linear_combination ((k : R p)⁻¹ * ∑ i ∈ range j, ((i + 1 : ℕ) : R p)⁻¹ ^ 2) * cube_zero p
+  have hzero := frac_mul_squareSum p (j + 1) j
   constructor
   · rw [hC, mul_left_comm, hpair]
     linear_combination -(-1 : R p) ^ j * hzero
-  · change (p.choose k : R p) * ((p + k).choose p : R p) = _
-    rw [hA, hB, mul_mul_mul_comm, hpair]
-    change _ = (-1) ^ j * (frac p k + frac p k ^ 2)
-    linear_combination -(-1 : R p) ^ j * (1 + frac p k) * hzero
+  · rw [hA, Nat.choose_symm_add, ← add_assoc, hB, mul_mul_mul_comm, hpair]
+    linear_combination -(-1 : R p) ^ j * (1 + frac p (j + 1)) * hzero
 
 private theorem entry_reverse (p a b : ℕ) :
     (MetaMathlibExt.ordinaryRiordanPascalLikeMatrix (a + b) a 1 : R p) =

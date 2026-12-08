@@ -23,3 +23,19 @@
 
 - [Existence of a free-disposal equilibrium](exists-is-free-disposal-equilibrium.md)
 - [Existence of market-clearing positive prices](exists-excess-demand-eq-zero.md)
+
+## Competitive equilibrium from a Marshallian demand selection
+
+- [Is Marshallian Demand orthant iff](is-marshallian-demand-orthant-iff.md)
+- [Dot Product eq dot Product of is Marshallian Demand](dot-product-eq-dot-product-of-is-marshal.md)
+- [Dot Product endowment nonneg of is Marshallian Demand](dot-product-endowment-nonneg-of-is-marsh.md)
+- [To Demand Form](to-demand-form.md)
+- [Excess Demand to Demand Form](excess-demand-to-demand-form.md)
+- [Bridge from free disposal to Walrasian equilibrium](is-walrasian-equilibrium-of-is-free-disp.md)
+- [Existence of competitive equilibrium from a Marshallian selection](exists-is-walrasian-equilibrium-of-is-ma.md)
+- [Existence at strictly positive prices with exact clearing](exists-pos-is-walrasian-equilibrium-of-i.md)
+- [Existence of an efficient competitive equilibrium](exists-is-walrasian-equilibrium-is-paret.md)
+## Economies with production
+- [Variational inequalities and Walrasian equilibrium](variational-inequalities-and-walrasian-equilibrium/README.md)
+## Economies with discontinuous preferences
+- [Walrasian equilibrium with discontinuous preferences](walrasian-equilibrium-with-discontinuous-preferences/README.md)
