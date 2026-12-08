@@ -28266,6 +28266,7 @@
   "WantedExt/ComputerScience/TorusLWESamplesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "WantedExt/ComputerScience/TotallyAsynchronousIterationModelWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
   "WantedExt/ComputerScience/TreapExpectedDepthWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
+  "WantedExt/ComputerScience/TreapExpectedHeightWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
   "WantedExt/ComputerScience/TreeSwapWanted": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Fast Swap Regret and Correlated Equilibria"},
   "WantedExt/ComputerScience/UnclonableEncryptionWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/ComputerScience/UndirectedMinimumRatioCycleWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
