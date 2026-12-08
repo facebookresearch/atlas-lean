@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.TriangleFreeDiameterTwoCompletionErdosProblem61
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #618, https://www.erdosproblems.com/618 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006954 (`EP-618`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006954 (`EP-618`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Diameter `2` is read as diameter at most `2` (any two distinct vertices adjacent or with a common
 neighbour). The `o(·)` statement is stated uniformly: for every `ε > 0` there is `δ > 0` such that
