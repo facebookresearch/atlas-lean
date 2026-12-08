@@ -1,6 +1,6 @@
 # Change-of-variables formula for semimartingales with jumps
 
-Let $X$ be a [semimartingale](semimartingales-with-jumps/semimartingale.md) and $F \in C^2(\mathbb R)$. Then, almost surely, for all $t \ge 0$,
+Let $X$ be a [semimartingale](semimartingales-with-jumps/semimartingale.md) and $F \in C^2(\mathbb R)$. Then, for every $t \ge 0$, almost surely,
 
 $$F(X_t) - F(X_0) = \int_{(0, t]} F'(X_{s-})\, dX_s + \frac12 \int_{(0, t]} F''(X_{s-})\, d[X]^c_s + \sum_{0 < s \le t} \bigl(F(X_s) - F(X_{s-}) - F'(X_{s-})\,\Delta X_s\bigr),$$
 

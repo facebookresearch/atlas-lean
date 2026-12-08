@@ -4,7 +4,7 @@ Let $X$ be a [spectrally negative Lévy process](spectrally-negative-levy-proces
 
 $$\psi(\lambda) = \gamma\lambda + \tfrac{\sigma^2}{2}\lambda^2 + \int_{(-\infty,0)} (e^{\lambda y} - 1 - \lambda y \mathbf 1_{\{|y| \le 1\}})\,\nu(dy).$$
 
-For a [sufficiently smooth](../../../Economics/actuarial-mathematics/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md) function $f$ and a point $x > 0$ at which the integral below converges absolutely, put
+For a [sufficiently smooth](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md) function $f$ and a point $x > 0$ at which the integral below converges absolutely, put
 
 $$\Gamma f(x) = \gamma f'(x) + \frac{\sigma^2}{2} f''(x) + \int_{(-\infty, 0)} \bigl(f(x + y) - f(x) - f'(x)\, y\, \mathbf 1_{\{|y| \le 1\}}\bigr)\, \nu(dy),$$
 
@@ -13,7 +13,7 @@ where the term $\tfrac{\sigma^2}{2} f''(x)$ is read as $0$ when $\sigma = 0$ (th
 ## Depends on
 
 - [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md): the triple $(\gamma, \sigma, \nu)$.
-- [Sufficiently smooth functions for a spectrally negative Lévy process](../../../Economics/actuarial-mathematics/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md): the domain.
+- [Sufficiently smooth functions for a spectrally negative Lévy process](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md): the domain.
 
 ## Proof depends on
 

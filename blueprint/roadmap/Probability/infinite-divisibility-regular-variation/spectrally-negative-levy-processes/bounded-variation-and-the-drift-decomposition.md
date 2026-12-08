@@ -7,10 +7,13 @@ $$\psi(\beta) = \delta\beta - \int_{(-\infty, 0)} \bigl(1 - e^{\beta x}\bigr)\, 
 ## Depends on
 
 - [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md): $X$, its triple and $\psi$.
+- [Subordinators and the Lévy–Khintchine Laplace exponent](../levy-processes-and-functional-limits/subordinators-and-laplace-exponent.md): pure jump subordinator.
+- [Function of bounded variation on a set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md): bounded variation.
 
 ## Proof depends on
 
 - [Exponential moments of a spectrally negative Lévy process](exponential-moments-of-a-spectrally-negative-levy-process.md): $\psi$ is the exponent of $E[e^{\beta X_t}]$, which the decomposition evaluates.
+- [Sample-path variation of Lévy processes](../levy-processes-and-functional-limits/variation-and-activity-classification-of-levy-paths.md): general path-variation criterion.
 
 ## Sources
 
