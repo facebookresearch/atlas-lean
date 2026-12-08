@@ -110,8 +110,8 @@ private theorem exists_forall_bundle_ge_maximinShare (w : ι → γ → ℝ) (i 
   rw [← hA]
   exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
 
--- `n μ_i ≤ v_i(M)`, for `n` agents. `maximinShare_le_sum_div_card` of #25761 states this; it
--- replaces this copy once it merges.
+-- `n μ_i ≤ v_i(M)`, for `n` agents. `card_mul_maximinShare_le` of #25761 states exactly this
+-- (and `maximinShare_le_sum_div_card` its divided form); it replaces this copy once it merges.
 private theorem card_mul_maximinShare_le_sum (w : ι → γ → ℝ) (i : ι) :
     (Fintype.card ι : ℝ) * maximinShare w i ≤ ∑ g, w i g := by
   obtain ⟨A, hA⟩ := exists_forall_bundle_ge_maximinShare w i
@@ -192,7 +192,7 @@ def nineGoodsValues : Fin 3 → Fin 9 → ℕ :=
   ![![1, 16, 23, 26, 4, 10, 12, 19, 9], ![1, 16, 22, 26, 4, 9, 13, 20, 9],
     ![1, 15, 23, 25, 4, 10, 13, 20, 9]]
 
-/-- **Three agents and nine goods with no maximin share allocation.** Arrange nine goods
+/-- **Feige, Sapir and Tauber's instance of three agents and nine goods.** Arrange nine goods
 $e_1, \dots, e_9$ in a $3 \times 3$ matrix, row by row, as the goods $0, \dots, 8$. Agent $0$, the
 row agent, values the three rows at $(1, 16, 23)$, $(26, 4, 10)$ and $(12, 19, 9)$; agent $1$, the
 column agent, at $(1, 16, 22)$, $(26, 4, 9)$ and $(13, 20, 9)$; and agent $2$, the unbalanced agent,
@@ -325,7 +325,7 @@ theorem exists_maximinShare_allocation_of_shared_valuation {ι : Type u} {γ : T
 /-- **Three agents and nine goods with no maximin share allocation.** Let agent $i$ value each set
 $S$ of goods additively, at $v_i(S) = \sum_{g \in S} v_i(g)$, and let $\mu_i$ be her maximin
 share: the maximum, over all allocations of the goods to the agents, of the smallest value $v_i(S)$
-of a bundle $S$ of the allocation. In the instance `nineGoodsValuation` of three agents and nine
+of a bundle $S$ of the allocation. In Feige, Sapir and Tauber's instance of three agents and nine
 goods:
 1. every value is nonnegative;
 2. every agent's maximin share is $40$;
