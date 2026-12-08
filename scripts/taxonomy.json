@@ -25705,6 +25705,7 @@
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
   "WantedExt/Biology/ConjugatePoissonGammaWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ConnectomeLaplacianWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
+  "WantedExt/Biology/ConsensusNMFWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ConsistentGroupIsoformWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/ConstrainedAlleleSpecificCopyNumberFactorizationWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "WantedExt/Biology/ConstrainedAllocationFluxBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Enzyme cost and proteome allocation"},

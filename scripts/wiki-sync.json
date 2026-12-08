@@ -190289,6 +190289,8 @@
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.conflictFreeRowSplits_eq_minimumUncoveringBranchings": "5504431e2025e7a9",
 "WantedExt.Biology.ConjugatePoissonGammaWanted.conjugate_poisson_gamma_subject_likelihood": "b8b518605c47c196",
 "WantedExt.Biology.ConjugatePoissonGammaWanted.subjectLikelihoodClosedForm": "fef9fa79a6692ba3",
+"WantedExt.Biology.ConsensusNMFWanted.Result": "225e4f2cfc1b7c61",
+"WantedExt.Biology.ConsensusNMFWanted.consensusNMF": "0727f33e3bb7e77e",
 "WantedExt.Biology.ConservationFullJacobianWanted.conservation_fullJacobian_singular": "da1846c9c4a6b314",
 "WantedExt.Biology.ConservationFullJacobianWanted.unscaledElasticity": "f48e0c002474d23d",
 "WantedExt.Biology.ConsistentGroupIsoformWanted.ReadIndex": "2599ec1ff0dda4f3",
