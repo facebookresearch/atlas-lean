@@ -25130,6 +25130,7 @@
   "WantedExt/Analysis/OperatorTheory/UnilateralShiftCharacterizationWanted": {"to": "Analysis/operator-theory/shift-toeplitz-hankel", "title": "Unilateral shift"},
   "WantedExt/Analysis/Optimization/FletcherReevesWanted": {"to": "Analysis/numerical-analysis", "title": "Nonlinear conjugate gradient methods"},
   "WantedExt/Analysis/Optimization/TrustRegionWanted": {"to": "Analysis/numerical-analysis", "title": "Trust-region methods"},
+  "WantedExt/Analysis/PDE/EllipticOptimalitySystemWanted": {"to": "Analysis/partial-differential-equations", "title": "Optimality system for linear-quadratic elliptic optimal control"},
   "WantedExt/Analysis/PDE/EllipticRegularityWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of elliptic equations"},
   "WantedExt/Analysis/PDE/FriedrichsSymmetricHyperbolicWanted": {"to": "Analysis/partial-differential-equations", "title": "Riemann problem for hyperbolic systems"},
   "WantedExt/Analysis/PDE/LaplaceMeanValueWanted": {"to": "Analysis/potential-theory", "title": "Maximum principle for harmonic functions"},

@@ -94566,6 +94566,7 @@
 "MathlibExt.Analysis.PDE.EllipticOptimalControl.elliptic_optimality_system": "c43c5117212cd664",
 "MathlibExt.Analysis.PDE.EllipticOptimalControl.trackingCost": "da9c52f4958a0f0a",
 "MathlibExt.Analysis.PDE.EllipticOptimalControl.trackingCost_apply": "7e17382808601b98",
+"MathlibExt.Analysis.PDE.EllipticOptimalitySystemWanted.elliptic_optimality_system": "499f9302dd28bebc",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.IsTestFunctionOn": "bf7497661a2593fd",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.IsWeakPartialDerivOn": "2cb245e222ff9e48",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.IsWeakSolutionOn": "d4969101a1294db6",
