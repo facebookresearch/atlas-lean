@@ -190680,6 +190680,7 @@
 "WantedExt.Biology.KmerCompositionalDiversityWanted.maxKmerEntropy": "f0a107d5ced183d0",
 "WantedExt.Biology.KmerCompositionalDiversityWanted.poolEntropy": "c02703b9e979fe11",
 "WantedExt.Biology.KmerCompositionalDiversityWanted.relativeDiversity": "59b440fd387ff00b",
+"WantedExt.Biology.KosambiMapFunctionWanted.kosambiMapFunction": "569c660f9b74cd5e",
 "WantedExt.Biology.LaminarPatternsWanted.contactWeight": "33ff19cb00387f67",
 "WantedExt.Biology.LaminarPatternsWanted.exists_laminar_steadyState": "2bb039523f6f9adf",
 "WantedExt.Biology.LaminarPatternsWanted.laminarState": "26e343db855c4bf1",
