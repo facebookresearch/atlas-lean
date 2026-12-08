@@ -50,8 +50,10 @@ noncomputable def yuleLaw (X : Finset ℕ) : RootedBinaryTree X → ℝ :=
 /-- A real-valued index on unordered rooted binary trees. -/
 def TreeIndex := (X : Finset ℕ) → RootedBinaryTree X → ℝ
 
-/-- A shape index is unchanged by relabeling and is recursive with symmetric toll `f`.
-Isomorphism invariance is encoded by the unordered tree quotient. -/
+/-- A tree index `I` is recursive with symmetric toll `f` when it is unchanged by relabeling the
+leaves along any injective map of labels, `f(a, b) = f(b, a)` for all `a, b`, and for trees `l` and
+`r` on disjoint nonempty label sets `X` and `Y`, the tree joining them at a new root has index
+`I(l) + I(r) + f(|X|, |Y|)`. -/
 def IsRecursive (I : TreeIndex) (f : ℕ → ℕ → ℝ) : Prop :=
   (∀ (X : Finset ℕ) (e : ℕ ↪ ℕ) (t : RootedBinaryTree X),
     I (X.map e) (RootedBinaryTree.relabel e t) = I X t) ∧
@@ -86,8 +88,9 @@ The source's invariance under isomorphisms and leaf relabelings is encoded by th
 and `IsRecursive`; finiteness makes all moments finite without integrability assumptions.
 
 Source: Gabriel Cardona, Arnau Mir and Francesc Rosselló, "Exact formulas for the variance of
-several balance indices under the Yule model" (2012), equation (1), Lemma 1, Lemma 3 and
-Corollary 1, https://doi.org/10.48550/arXiv.1202.6573. -/
+several balance indices under the Yule model" (2012), equation (1), Lemma 1 (which states the
+splitting rule for a subset of `{1, …, n}` and its complement), Lemma 3 and Corollary 1,
+https://doi.org/10.48550/arXiv.1202.6573. -/
 public theorem_wanted yule_secondMoment_recursion :
     (∀ (X : Finset ℕ) (_hX : X.Nonempty),
       (∀ t : RootedBinaryTree X, 0 ≤ yuleLaw X t) ∧
