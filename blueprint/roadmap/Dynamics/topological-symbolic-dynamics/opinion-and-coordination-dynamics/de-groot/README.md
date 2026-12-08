@@ -1,4 +1,4 @@
-# De Groot
+# DeGroot opinion dynamics and consensus
 
 - [DeGroot opinion dynamics](degroot-opinion.md)
 - [Degroot Opinion zero](degroot-opinion-zero.md)
