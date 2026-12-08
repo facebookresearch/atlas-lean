@@ -27,10 +27,10 @@ Elimination is either a single exponential with positive half-life or a mixture 
 exponentials, with second-component fraction in the closed interval `[0, 1]`.
 
 The initial concentration is `C₀`, and `C(t)` is the causal integral of `S(z) * E(t - z)` plus
-`C(0) * E(t)`. The initial term accounts for hormone present at the first sample. It is exact
-for one-compartment elimination; for two compartments it assumes that all initial hormone
-came from one instantaneous secretion event at time zero, with component amounts
-`(1 - f₂) * C₀` and `f₂ * C₀`. Interval integrability records the ordinary finite-interval
+`C(0) * E(t)`. The source remarks that this initial term is exact for one-compartment
+elimination and that, for two compartments, it assumes all initial hormone came from one
+instantaneous secretion event at time zero; this declaration does not state or prove that
+remark. Interval integrability records the ordinary finite-interval
 integrability of these continuous formulas. Finiteness and the stated parameter domains
 are the model conditions adopted here.
 
