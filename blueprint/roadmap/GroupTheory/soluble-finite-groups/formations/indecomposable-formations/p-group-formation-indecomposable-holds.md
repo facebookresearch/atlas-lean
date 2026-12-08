@@ -1,4 +1,4 @@
-# The formation of finite $p$-groups is indecomposable
+# Kourovka 10.72 on indecomposability of the formation of finite $p$-groups, as a statement
 
 For every prime $p$, the class
 $\mathfrak{N}_p$ of all finite $p$-groups is not the Gaschütz product $\mathfrak{F} \circ
