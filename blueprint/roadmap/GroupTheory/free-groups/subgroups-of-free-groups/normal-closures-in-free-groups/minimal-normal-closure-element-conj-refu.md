@@ -1,4 +1,4 @@
-# Negative answer to Kourovka 11.82 on shortest elements of normal closures
+# Negation of Kourovka 11.82 on shortest elements of normal closures, as a statement
 
 There are a free
 group $F$, an element $r \ne 1$ of $F$, and a nontrivial element $s$ of the normal closure $R$ of
