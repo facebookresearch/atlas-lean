@@ -16,4 +16,8 @@ established the upper bound by Gaussian interpolation.
 - [Random perceptrons](random-perceptrons/README.md)
 
 - [Poisson-diluted Ising energy and conditional cavity weights](poisson-diluted-ising-law.md)
+- [Is Order Parameter](is-order-parameter.md)
+- [Increment Filtration](increment-filtration.md)
+- [Is Admissible Control](is-admissible-control.md)
+- [Control Payoff](control-payoff.md)
 - [Zero-temperature SK Brownian control value](zero-temperature-sk-control-model.md)
