@@ -21,7 +21,8 @@ namespace WantedExt.Physics
 open Matrix
 open scoped BigOperators Matrix
 
-/-- Three-dimensional spacecraft dynamics with a finite array of at least three axisymmetric
+/-- **Dynamics of a spacecraft with a reaction-wheel array.**
+Three-dimensional spacecraft dynamics with a finite array of at least three axisymmetric
 reaction wheels. The constant unit body axes are the columns of `Aw`; `Js` excludes the positive
 axial rotor inertias, and `h` is axial rotor momentum relative to inertial space.
 
