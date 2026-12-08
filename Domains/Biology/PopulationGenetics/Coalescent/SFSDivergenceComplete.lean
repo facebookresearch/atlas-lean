@@ -1273,7 +1273,8 @@ private lemma bottleneck_epsilon_le_sizeFn {I J : ℕ} (F : BottleneckFamily I J
 /-- Equation (16) and the denominator estimate in the proof of Theorem 3: for any members
 `x, y` of the family and every `n ≥ 2`, with `Lₙ = totalLength` and `H_{n-1} = tajimaA1 n`,
 `Lₙ(y) − Lₙ(x) ≤ 2 J δ exp(−τ_B/ε) H_{n-1}` and `Lₙ(x) ≥ 2 ε H_{n-1}`. The same harmonic factor
-appears in both bounds. -/
+appears in both bounds. The source fixes equal durations for the older epochs (§3.2); the first
+inequality for an arbitrary increasing grid is derived here. -/
 theorem bottleneck_length_bounds {I J : ℕ} (F : BottleneckFamily I J) (x y : Fin J → Bool)
     {n : ℕ} (hn : 2 ≤ n) :
     totalLength (F.history y).sizeFn n - totalLength (F.history x).sizeFn n ≤
@@ -1387,7 +1388,9 @@ private lemma admissible_update_point {η : ℝ → ℝ} (hη : Admissible η) {
 /-- Theorem 3, equation (12): if every size of member `x` at times `t ≥ start I` is at most
 every size of member `y` at times `u ≥ start I`, the cut included, then for every `n ≥ 2`,
 `D(qˣ ‖ qʸ) ≤ J (δ/ε) exp(−τ_B/ε)`, with `D = siteDivergence` from the one-site law of `x` to
-that of `y`, `ε` the bottleneck size and `τ_B` its duration. The bound does not depend on `n`. -/
+that of `y`, `ε` the bottleneck size and `τ_B` its duration. The bound does not depend on `n`.
+The source fixes equal durations for the older epochs (§3.2); the bound for an arbitrary
+increasing grid is derived here. -/
 theorem klDiv_siteLaw_bottleneck_le {I J : ℕ} (F : BottleneckFamily I J)
     (x y : Fin J → Bool)
     (htail : ∀ t ≥ F.start I, ∀ u ≥ F.start I, (F.history x).sizeFn t ≤ (F.history y).sizeFn u) :
