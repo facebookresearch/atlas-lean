@@ -42,4 +42,4 @@ A complete expansion splits this theorem into: (1) flattening the fluid domain $
 ## Sources
 
 - T. Alazard, N. Burq, and C. Zuily, *On the Cauchy problem for gravity water waves*, Invent. Math. 198(1) (2014), 71–163, Sections 3–4, [DOI:10.1007/s00222-014-0498-z](https://doi.org/10.1007/s00222-014-0498-z).
-- T. Alazard and G. Métivier, *Paralinearization of the Dirichlet to Neumann operator, and regularity of three-dimensional water waves*, Commun. Partial Differ. Equ. 34(12) (2009), 1632–1704, [DOI:10.1080/03605300903296744](https://doi.org/10.1080/03605300903296744).
+- T. Alazard and G. Métivier, *Paralinearization of the Dirichlet to Neumann operator, and regularity of three-dimensional water waves*, Commun. Partial Differ. Equ. 34 (2009), 1632–1704, [DOI:10.1080/03605300903296736](https://doi.org/10.1080/03605300903296736).
