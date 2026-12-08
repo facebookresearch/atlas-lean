@@ -1,3 +1,4 @@
 # Compartment Rhs
 
-The mass and age vector field on the product of pool masses and mean ages.
+The vector field of the joint mass and mean-age system at time `t`:
+`(z, v) ↦ (B t z + s t, A(t, z) v + 1)`, where `A(t, z) = meanAgeMatrix B s t z`.

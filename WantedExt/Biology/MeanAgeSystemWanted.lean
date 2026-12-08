@@ -27,20 +27,24 @@ noncomputable def meanAge {d : ℕ} (p : Fin d → ℝ → ℝ → ℝ)
     (x : ℝ → Fin d → ℝ) (t : ℝ) : Fin d → ℝ :=
   fun i => (∫ a in Ioi 0, a * p i a t) / x t i
 
-/-- The coefficient matrix of the mean-age equation; division is by the receiving pool mass. -/
+/-- The coefficient matrix `A(t, z)` of the mean-age equation `ā' = A ā + 1`: the off-diagonal entry
+`(i, j)` is `B t i j * z j / z i` and the diagonal entry `(i, i)` is
+`(-s t i - ∑ k ≠ i, B t i k * z k) / z i` (division by the receiving pool mass `z i`). -/
 noncomputable def meanAgeMatrix {d : ℕ} (B : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (s : ℝ → Fin d → ℝ) (t : ℝ) (z : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   fun i j => if i = j then
     (-s t i - ∑ k ∈ Finset.univ.erase i, B t i k * z k) / z i
   else B t i j * z j / z i
 
-/-- The mass and age vector field on the product of pool masses and mean ages. -/
+/-- The vector field of the joint mass and mean-age system at time `t`:
+`(z, v) ↦ (B t z + s t, A(t, z) v + 1)`, where `A(t, z) = meanAgeMatrix B s t z`. -/
 noncomputable def compartmentRhs {d : ℕ} (B : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (s : ℝ → Fin d → ℝ) (t : ℝ) (z v : Fin d → ℝ) :
     (Fin d → ℝ) × (Fin d → ℝ) :=
   (B t *ᵥ z + s t, meanAgeMatrix B s t z *ᵥ v + fun _ => 1)
 
-/-- Column loss rates and the age density of material leaving the system. -/
+/-- The loss rate of pool `j` at time `t`, the rate at which material leaves the system from pool
+`j`: minus the `j`-th column sum of `B t`, `-∑ i, B t i j`. -/
 noncomputable def lossRate {d : ℕ} (B : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (t : ℝ) (j : Fin d) : ℝ := -∑ i, B t i j
 
@@ -55,13 +59,15 @@ noncomputable def transitTime {d : ℕ} (B : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (p : Fin d → ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (∫ a in Ioi 0, a * exitDensity B p a t) / ∫ a in Ioi 0, exitDensity B p a t
 
-/-- **Mean age system of a nonautonomous compartmental system.** For bounded continuous
-compartment coefficients and nonnegative inputs on `(t₀, ∞)`, a positive mass solution and
-its age densities have the componentwise mean-age ODE and the equivalent matrix ODE.
-Their joint evolution is a skew product: its mass component is independent of age, and
-its age component has a linear homogeneous part for a prescribed mass trajectory.
-In particular, differences of age solutions satisfy the homogeneous linear ODE.
-The mean of the outgoing age distribution is the loss-flux-weighted mean of the pool ages.
+/-- **Mean age system of a nonautonomous compartmental system.** For `B(t)` bounded and continuous
+on `(t₀, ∞)` with `b_ii(t) < 0`, `b_ij(t) ≥ 0` for `i ≠ j` and column sums `∑ i, b_ij(t) ≤ 0`, and
+inputs `s(t) ≥ 0` bounded and continuous on `(t₀, ∞)`, a positive solution `x` of
+`x' = B(t) x + s(t)` and its age densities `p_i(·, t) ≥ 0`, integrable with total mass `x_i(t)`,
+have the componentwise mean-age ODE and the equivalent matrix ODE. Their joint evolution is a skew
+product: its mass component is independent of age, and its age component has a linear homogeneous
+part for a prescribed mass trajectory. In particular, differences of age solutions satisfy the
+homogeneous linear ODE. The mean of the outgoing age distribution is the loss-flux-weighted mean of
+the pool ages.
 
 The McKendrick–von Foerster equation is imposed in its weak age formulation `htransport`,
 using compactly supported continuously differentiable probes. The boundary value is
