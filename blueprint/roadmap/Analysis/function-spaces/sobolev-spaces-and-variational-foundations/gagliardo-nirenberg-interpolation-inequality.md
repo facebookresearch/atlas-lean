@@ -14,7 +14,7 @@ $$
 \|D^j u\|_{L^p(\mathbb{R}^n)} \le C \|D^m u\|_{L^r(\mathbb{R}^n)}^\theta \|u\|_{L^q(\mathbb{R}^n)}^{1-\theta}.
 $$
 
-Special cases recover the whole-space Gagliardo–Nirenberg–Sobolev inequality ($j=0, m=1, \theta=1, 1 \le r < n$), Ladyzhenskaya's inequality in 2D ($n=2, j=0, m=1, p=4, q=r=2, \theta=1/2$) and 3D ($n=3, p=4, q=r=2, \theta=3/4$), and Agmon's inequality.
+The page assumes $u \in W^{m,r}(\mathbb{R}^n)$ and states only the range $1 \le p \le \infty$; Nirenberg's theorem needs only $D^m u \in L^r$ and also covers Hölder norms.
 
 ## Depends on
 
