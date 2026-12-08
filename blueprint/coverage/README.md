@@ -35,7 +35,7 @@ subject even when its source module belongs to a different code library.
 Application-specific models. **Implemented examples** below name their current
 source modules; planned destinations are listed separately when added.
 
-- [The copy ratio is affine in the copy number](../roadmap/Biology/cancer-genomics/tumour-purity-ploidy-and-copy-ratio-algebra/copy-ratio-eq-slope-mul-add-intercept.md),
+- [The copy ratio is affine in the copy number](../roadmap/Biology/cancer-genomics/purity-ploidy-and-copy-number/tumour-purity-ploidy-and-copy-ratio-algebra/copy-ratio-eq-slope-mul-add-intercept.md),
   in `Domains/Biology/CancerGenomics/Absolute.lean`.
 
 **Planned application models:**

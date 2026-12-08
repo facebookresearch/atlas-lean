@@ -12,8 +12,8 @@ The sign split doubles the trait dimension but keeps every factor nonnegative, s
 
 Statement prerequisites:
 
-- [Reconstruction matrix in nonnegative matrix factorization](../../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md)
-- [Relevance update in ARD-NMF](../../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/relevance.md)
+- [Reconstruction matrix in nonnegative matrix factorization](../../../../../cancer-genomics/somatic-mutation-detection-and-signatures/mutational-signatures-and-bayesian-nmf/recon.md)
+- [Relevance update in ARD-NMF](../../../../../cancer-genomics/somatic-mutation-detection-and-signatures/mutational-signatures-and-bayesian-nmf/relevance.md)
 
 ## Sources
 

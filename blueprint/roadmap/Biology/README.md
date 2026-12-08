@@ -61,7 +61,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 ### Population, inference and dynamics
 
 - [Bioinformatics](bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md): Count splitting for inference on latent variables.
-- [Statistical cancer genomics](cancer-genomics/cancer-genomics-reading-guide.md): Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies.
+- [Statistical cancer genomics](cancer-genomics/purity-ploidy-and-copy-number/cancer-genomics-reading-guide.md): Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies.
 - [Coalescent theory](coalescent-theory/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md): A pairwise coalescence hazard is not necessarily a population size.
 - [Conservation genetics](conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
 - [Detecting selection](detecting-selection/selection-from-allele-frequency-time-series/detecting-selection-reading-guide.md): Selection estimates depend on what the frequency record observes.
