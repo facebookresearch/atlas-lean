@@ -65,11 +65,13 @@ for every `W` there is `ε = ±1` with `alSlash W 2 ⇑f = ε • ⇑f`; if `Q =
 `fricke N 2 f = ε • f`, so `ε` is then the Fricke eigenvalue of `f`, in the convention of
 `CuspForm.IsGamma0Newform.fricke_eigenvalue`.
 
-Sources: C. Delaunay, *Critical and ramification points of the modular parametrization of an
+Source: C. Delaunay, *Critical and ramification points of the modular parametrization of an
 elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for `f ∣ W_Q = ±f`
 for every `Q ∣ N` with `gcd(Q, N/Q) = 1`, there for the newform `f` of weight two on `Γ₀(N)`
 attached to an elliptic curve over `ℚ` of conductor `N` (p. 110), and p. 114, for the matrix
-`!![Q x, y; N z, Q w]` of `W_Q`, of determinant `Q`; H. Darmon, *Rational points on modular
+`!![Q x, y; N z, Q w]` of `W_Q`, of determinant `Q`.
+
+Source: H. Darmon, *Rational points on modular
 elliptic curves*, CBMS Regional Conference Series in Mathematics 101, AMS, 2004, author's
 version, (2.12) and (2.13), pp. 17–18, for the case `Q = N` and every newform of level `N`
 ("`w_N(f) = εf`, where `ε = ±1`"; Darmon's `w_N` is `-(f ∣₂ W_N)`, so his `ε` is the negative of
