@@ -40,12 +40,11 @@ public noncomputable def radiativeLifetime {I : Type*} [Fintype I]
 excited molecular entity decaying by first-order processes with rate constants `k i ≥ 0`, `i` in
 a finite type `I` generalizing `1, ..., m`,
 whose sum `K = ∑ i, k i` is positive, has lifetime `τ = 1 / K`. A population prepared
-with `c0 > 0` and obeying `HasDerivAt c (-K * c t) t` for `0 ≤ t` with `c 0 = c0` is
-`Chemistry.Kinetics.firstOrderSol c0 K` there (`Chemistry.Kinetics.firstOrderSol_unique`);
-then `c τ = c0 / e` with `e = Real.exp 1`, and the half-life is
+with `c0 > 0` and obeying `HasDerivAt c (-K * c t) t` for `0 ≤ t` with `c 0 = c0` satisfies
+`c τ = c0 / e` with `e = Real.exp 1`, and the half-life is
 `Chemistry.Kinetics.halfLife .firstOrder K c0 = τ * Real.log 2 = Real.log 2 / K`, with
 `c (τ * Real.log 2) = c0 / 2` (`Chemistry.Kinetics.firstOrderSol_halfLife` at `A0 = c0`,
-`k = K`), and that halving time is unique.
+`k = K`), and that halving time is unique among nonnegative times.
 
 If the radiative channels `S` sum to `Kr = ∑ i ∈ S, k i > 0`, the radiative lifetime is
 `τ₀ = 1 / Kr`, the lifetime the state would have if those were its only channels; then
@@ -67,7 +66,8 @@ with its mathematical definition and its notes on non-first-order decay and on h
 and entry “radiative lifetime, s”, p. 411, which takes the sum over radiative steps when
 there is more than one; table of symbols, rows “lifetime” (p. 448: `τ = 1/∑ i, k i`, unit s)
 and “radiative lifetime” and “rate constant for radiative step” (p. 452: `τ₀ = 1/k_r` in s,
-`k_r` in `s⁻¹`). -/
+`k_r` in `s⁻¹`). The cited entries do not prove uniqueness of the nonnegative halving time
+or the radiative-lifetime inequality and its equality criterion. -/
 public theorem_wanted excitedStateLifetime_firstOrder
     {I : Type*} [Fintype I]
     (k : I → ℝ) (hk : ∀ i, 0 ≤ k i)

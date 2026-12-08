@@ -8,9 +8,7 @@ $$
 
 The lifetime is meaningful when $\sum_i k_i > 0$; when the sum is $0$, in particular with no decay channel, the division convention gives $0$. The quantities are numerical values in consistently chosen units, $\mathrm{s}^{-1}$ for each $k_i$ and seconds for $\tau$.
 
-## Expansion
-
-The decay of a prepared population to $c(0)/e$ at $t = \tau$, the half-life $\tau \ln 2$, and the comparison with the radiative lifetime are stated separately: [First-order decay and radiative comparison for the lifetime of an excited state](excited-state-lifetime-first-order.md).
+See also: [First-order decay and radiative comparison for the lifetime of an excited state](excited-state-lifetime-first-order.md).
 
 ## Sources
 
