@@ -193687,6 +193687,8 @@
 "WantedExt.GameTheory.PartialEFXAllocationWanted.additive_efx_iff": "9f3e0aa008346ee8",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.partialEFXPredicate": "ff4010d24da94d66",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.unallocatedPool": "f9db8dca208bcb69",
+"WantedExt.GameTheory.gameWithIncompleteInformation": "6f0390f63af5d38f",
+"WantedExt.GameTheory.indirectMechanism": "0f9da405e449f9c3",
 "WantedExt.Geometry.LinearProgrammingValueDifferentiabilityWanted.lp_optimal_dual_eq_gradient_and_unique": "c5c85478ae7eb509",
 "WantedExt.Geometry.MixtilinearTouchChordWanted.incenter_eq_midpoint_mixtilinear_touch_chord": "dca248bffbfa322f",
 "WantedExt.Geometry.OrderedUnorderedUnitDistancesWanted.ordered_unit_distance_count": "be0935f5045fc1bf",
