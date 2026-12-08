@@ -13,10 +13,11 @@ public import Domains.Biology.PopulationGenetics.InteractingTrajectories.Algorit
 /-!
 # Computing all slope functions
 
-This module defines the algorithm of Corollary 3.4 of Friedl, Nemkin and Tóbiás for the slope
-functions `t ↦ v_i(t)` (`allSlopes`). It runs the residency computation, then walks, for each
-trajectory `i` in order of birth, the residencies from the one containing its birth time: on the
-residency of the half-line `P`, the trajectory has slope `b_i - b_P` and relative height
+This module defines an algorithm for the slope functions `t ↦ v_i(t)` (`allSlopes`), introduced here
+for Corollary 3.4 of Friedl, Nemkin and Tóbiás, which states that they can be computed in time
+`O(kn)` when the initial slopes are in `{1, …, k}`. It runs the residency computation, then walks,
+for each trajectory `i` in order of birth, the residencies from the one containing its birth time:
+on the residency of the half-line `P`, the trajectory has slope `b_i - b_P` and relative height
 `ℓ_i - ℓ_P + 1`, which is linear there, so its death time in that residency, if any, is a zero of a
 linear function. A pointer to the residency of the birth time moves forward across the trajectories,
 since their birth times increase. The source's Section 5.2 instead merges the residency array with
@@ -101,9 +102,10 @@ the start of the next residency, or there is none, record `(d, 0)` and stop; oth
 next residency, if there is one. The `i`-th list holds the breakpoints of the trajectory `i`.
 Nothing else is counted.
 
-Source: introduced here, for the algorithm of Friedl, Nemkin and Tóbiás (Random Structures &
-Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Corollary 3.4 and Section 5.2;
-numbering of arXiv:2502.11561v4 (the version read)), which is described there in words. -/
+Source: introduced here, for the `O(kn)` computation of the slope functions of Friedl, Nemkin and
+Tóbiás (Random Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087,
+Corollary 3.4; numbering of arXiv:2502.11561v4 (the version read)), which is stated there as the
+existence of such an algorithm. -/
 noncomputable def allSlopes (β : List (ℝ × ℝ)) : TimeM ℕ (List (List (ℝ × ℝ))) := do
   let r ← residencies β
   match r.1.toList with

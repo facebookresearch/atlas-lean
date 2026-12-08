@@ -148,14 +148,14 @@ noncomputable def vstar (S : State) (τ' : ℝ) : ℝ :=
 noncomputable def dies (S : State) (τ' : ℝ) : Finset ℕ :=
   S.aliveSet.filter fun i => S.slope i < 0 ∧ movedHeight S τ' i = 0
 
-/-- **Step of the event-driven system of interacting trajectories.** From the state `S` at the time
-`τ`, move every alive index `i` (born and not dead) linearly to the height
-`x_i = h_i + v_i (τ' - τ)` at the time `τ'`, and keep the height of every other index. The state at
-`τ'` is then:
+/-- **Step of the event-driven system of interacting trajectories.** From a state at the time `τ`,
+in which the indices `1, …, b` are born, move every alive index `i` (born and not dead) linearly to
+the height `x_i = h_i + v_i (τ' - τ)` at the time `τ'`, and keep the height of every other index.
+The state at `τ'` is then:
 
-* if `S.born < n` and `max τ (t (S.born + 1)) = τ'`, the index `S.born + 1` is born, with height `0`
-  and slope `a (S.born + 1)`;
-* the alive indices with a negative slope and `x_i = 0` join `dead`, with slope `0`;
+* if `b < n` and `max(τ, t_{b+1}) = τ'`, the index `b + 1` is born, with height `0` and slope
+  `a_{b+1}`;
+* the alive indices with a negative slope and `x_i = 0` die, with slope `0`;
 * if some alive index with a positive slope has `x_i = 1`, let `v*` be the largest slope of the
   alive indices with `x_i = 1`; every alive index with `0 < x_i ≤ 1` has its slope reduced by `v*`;
 * every other height is `x_i`, and every other slope is unchanged.
@@ -187,9 +187,9 @@ noncomputable def advance (S : State) : State :=
 /-- **Run of the event-driven system of interacting trajectories.** The state after `m` steps from
 the initial state, at the time `0`, in which the index `0` has height `1`, every other index height
 `0`, every slope is `0`, nothing is born and nothing is dead. Each step goes to the least of: the
-next birth time `max τ (t (born + 1))` when `born < n`; the times `τ + (1 - h_i) / v_i` of the alive
-indices with `v_i > 0`; the times `τ + h_i / (-v_i)` of the alive indices with `v_i < 0`. When there
-is no such time, the state is left unchanged.
+next birth time `max(τ, t_{b+1})` when the indices `1, …, b` are born and `b < n`; the times
+`τ + (1 - h_i) / v_i` of the alive indices with `v_i > 0`; the times `τ + h_i / (-v_i)` of the alive
+indices with `v_i < 0`. When there is no such time, the state is left unchanged.
 
 Source: introduced here, for the system of interacting trajectories of Friedl, Nemkin and Tóbiás
 (Random Structures & Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.1;
@@ -288,9 +288,9 @@ noncomputable def changeJump (m : ℕ) : ℝ :=
   | none => 0
 
 /-- **Resident fitness of interacting trajectories.** The resident fitness `f(s)`: the sum, over the
-steps of the run that end in the last of the states `0, …, 3 n + 2` whose time is at most `s`, of
-the reduction `v*` of each step at which some alive index with a positive slope reaches height `1`,
-and `0` for the other steps.
+steps of the run up to the last of the states `0, …, 3 n + 2` whose time is at most `s`, of the
+reduction `v*` of each step at which some alive index with a positive slope reaches height `1`, and
+`0` for the other steps.
 
 Source: introduced here, for the resident fitness of Friedl, Nemkin and Tóbiás (Random Structures &
 Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Definition 2.2, Equation (6);

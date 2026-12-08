@@ -282,8 +282,8 @@ The source states this for non-degenerate ordered inputs; here every ordered inp
 (derived here).
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, proof of Corollary 3.4; numbering of arXiv:2502.11561v4 (the
-version read). -/
+https://doi.org/10.1002/rsa.70087, proof of Corollary 3.4 (Section 4.3); numbering of
+arXiv:2502.11561v4 (the version read). -/
 theorem card_kinks_le (ht : IsOrderedInput n t a) {k : ℕ}
     (hk : ∀ i, 1 ≤ i → i ≤ n → ∃ m : ℕ, 1 ≤ m ∧ m ≤ k ∧ a i = m) {i : ℕ} (hi : i ≤ n)
     (F : Finset ℝ) (hF : ∀ r ∈ F, IsResidentChangeTime n t a r ∧ 0 < height n t a i r) :

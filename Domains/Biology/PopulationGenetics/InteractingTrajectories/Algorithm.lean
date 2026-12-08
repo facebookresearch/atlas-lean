@@ -15,13 +15,17 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Computing the resident type in linear time
+# Computing the resident type at declared cost `3 n + 2`
 
-This module proves Theorem 3.3 of Friedl, Nemkin and Tóbiás: the resident type `t ↦ ϱ(t)` of a
-finite ordered input of size `n` is computed in time `Θ(n)` (`residentType_linear_time`).
+This module states Theorem 3.3 of Friedl, Nemkin and Tóbiás in the form that declared costs allow
+(`residentType_linear_time`): the residency computation has declared cost at most `3 n + 2` and
+computes the resident type `t ↦ ϱ(t)` of every finite ordered input of size `n`, and for every
+`n ≥ 1` some input of size `n` needs a residency list of at least `n` entries. Declared `TimeM`
+costs are annotations under a cost model, not a machine's running time, so the source's `Θ(n)` is
+not stated as such.
 
-The residency computation (`residencies`, Algorithm 1 of the source) processes the births in order.
-It keeps an array `HL` of half-lines `(t_i, p_i, b_i, y_i)` and an array `R` of residencies
+The residency computation (`residencies`, for Algorithm 1 of the source) processes the births in
+order. It keeps an array `HL` of half-lines `(t_i, p_i, b_i, y_i)` and an array `R` of residencies
 `(s_j, m_j)`: the half-line `m_j` is on top of the upper envelope from the time `s_j` until the next
 residency starts. For each birth `(t_i, a_i)` a forward search moves a pointer to the residency
 containing `t_i`, whose half-line `p_i` is the parent; the new half-line starts one below it with
@@ -133,9 +137,10 @@ through `L` and `M` meet at a time `x < s`, remove that residency, one unit per 
 otherwise append the residency `(x, i)` and stop. One unit is also charged per birth, and nothing
 else is counted. The result is the residency array and the half-line array.
 
-Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, Algorithm 1; numbering of arXiv:2502.11561v4 (the version read).
--/
+Source: introduced here, for Algorithm 1 of Friedl, Nemkin and Tóbiás (Random Structures &
+Algorithms 69 (2026) e70087, https://doi.org/10.1002/rsa.70087, Section 4.2, Algorithm 1; numbering
+of arXiv:2502.11561v4 (the version read)), which is stated there as pseudocode for a nondegenerate
+ordered input, without a cost model. -/
 noncomputable def residencies (β : List (ℝ × ℝ)) : TimeM ℕ (Array (ℝ × ℕ) × Array HalfLine) :=
   residencyLoop #[default] #[(0, 0)] 0 β
 
@@ -192,13 +197,18 @@ private theorem residencyLoop_time : ∀ (HL : Array HalfLine) (R : Array (ℝ �
     have h3 := residencyLoop_time (HL.push M) b.ret f.ret rest
     omega
 
-/-- **The residency computation for interacting trajectories runs in linear time.** For every list
-of `n` births, the residency computation has declared cost at most `3 n + 2` under its cost model:
-one unit per birth, per forward move and per removed residency.
+/-- **The residency computation for interacting trajectories has declared cost at most `3 n + 2`.**
+For every list of `n` births, the residency computation has declared cost at most `3 n + 2` under
+its cost model: one unit per birth, per forward move and per removed residency.
+
+The cost model is chosen here, and the bound `3 n + 2` is derived here.
+
+Source's version: the proof of Theorem 3.3 states that Algorithm 1 has runtime `O(n)`, since both of
+its searches pass each half-line at most once.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, proof of Theorem 3.3 (the runtime `O(n)` of Algorithm 1);
-numbering of arXiv:2502.11561v4 (the version read). -/
+https://doi.org/10.1002/rsa.70087, proof of Theorem 3.3 (Section 4.2); numbering of
+arXiv:2502.11561v4 (the version read). -/
 theorem residencies_time_le (β : List (ℝ × ℝ)) : (residencies β).time ≤ 3 * β.length + 2 := by
   have := residencyLoop_time #[default] #[(0, 0)] 0 β
   simp only [List.size_toArray, List.length_cons, List.length_nil] at this
@@ -935,8 +945,8 @@ private theorem residency_length_ge (n : ℕ) (L : List (ℝ × ℕ))
   rw [Nat.card_Icc, Nat.add_sub_cancel] at this
   exact this.trans ((List.toFinset_card_le _).trans (by simp))
 
-/-- **The resident type of interacting trajectories is computed in time `Θ(n)`.** The following
-hold:
+/-- **Computing the resident type of interacting trajectories at declared cost at most `3 n + 2`.**
+The following hold:
 
 * on every list of `n` births, the residency computation has declared cost at most `3 n + 2` under
   its cost model (one unit per birth, per forward move and per removed residency);
@@ -945,11 +955,16 @@ hold:
 * for every `n ≥ 1`, some ordered non-degenerate input of size `n` has the property that every
   residency list whose lookup at every `s ≥ 0` is `ϱ(s)` has at least `n` entries.
 
-The last clause is an output-size lower bound.
+The last clause is an output-size lower bound. The cost model is chosen here; the bound `3 n + 2`,
+and the correctness on every ordered input, not only on non-degenerate ones, are derived here.
+
+Source's version: Theorem 3.3 states that the algorithmic complexity of finding `t ↦ ϱ(t)`, `t ≥ 0`,
+for any finite, nondegenerate, ordered input of size `n` is `Θ(n)`. Its proof gives Algorithm 1, of
+runtime `O(n)`, and derives the lower bound from the size of the output, `Ω(n)` in the worst case.
 
 Source: Friedl, Nemkin and Tóbiás, Random Structures & Algorithms 69 (2026) e70087,
-https://doi.org/10.1002/rsa.70087, Theorem 3.3 and its proof; numbering of arXiv:2502.11561v4 (the
-version read). -/
+https://doi.org/10.1002/rsa.70087, Theorem 3.3 and its proof (Section 4.2, Algorithm 1); numbering
+of arXiv:2502.11561v4 (the version read). -/
 theorem residentType_linear_time :
     (∀ β : List (ℝ × ℝ), (residencies β).time ≤ 3 * β.length + 2) ∧
     (∀ β : List (ℝ × ℝ), IsOrderedInput β.length (inT β) (inA β) → ∀ s, 0 ≤ s →
