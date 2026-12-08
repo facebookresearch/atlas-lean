@@ -1,10 +1,9 @@
-# Conjecture holds
+# Erdős Problem 1125, as a statement
 
-Resolved true: Maintained page states the exact problem and the affirmative resolution with the
-1984 Colloq. Math. reference. Polarity check: a nonincreasing f satisfying the inequality must
-be constant, so 'monotonic' here is equivalent to Lean's Monotone (nondecreasing); no endpoint
-issue (h > 0 strict, all x real). This records external mathematics; no external Lean proof was
-replayed or imported by this migration. Source: Erdős Problems #1125,
-https://www.erdosproblems.com/1125; Erdős Problems #1125 discussion thread,
-https://www.erdosproblems.com/forum/thread/1125. Moved from
-`OpenConjectures/Analysis/ErdosProblem1125`.
+A real function `f` with
+`2 f(x) ≤ f(x + h) + f(x + 2h)` for every real `x` and every `h > 0` is monotone (nondecreasing).
+
+Erdős Problem 1125 (listed as "proved (Lean)" in teorth/erdosproblems, data/problems.yaml at
+commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 8 December 2026). erdosproblems.com/1125
+(page last edited 30 December 2025, read via a cached copy of 29 November 2026) states: "This was
+solved by Laczkovich [La84]."
