@@ -2,7 +2,7 @@
 
 A decision problem on the natural numbers is in $\Sigma^1_1$ if it asks for the existence of an infinite binary sequence satisfying an arithmetical condition.
 
-**Definition.** A decision problem $P : \mathbb{N} \to \{0, 1\}$ is in $\Sigma^1_1$ if there is an arithmetical relation $R$ such that $P(n) = 1$ exactly when there is $f \in 2^{\mathbb{N}}$ with $R^f(n)$, where $R^f$ is the relation $R$ with $f$ given as an oracle (Definition 6 of the source). A problem is *$\Sigma^1_1$-hard* if every problem in $\Sigma^1_1$ many-one reduces to it, and *$\Sigma^1_1$-complete* if moreover it is in $\Sigma^1_1$. These are many-one reductions, as in the theorems that use this page; the hierarchy page defines hardness with injective computable reductions.
+**Definition.** A decision problem $P : \mathbb{N} \to \{0, 1\}$ is in $\Sigma^1_1$ if there is an arithmetical relation $R$ such that $P(n) = 1$ exactly when there is $f \in 2^{\mathbb{N}}$ with $R^f(n)$, where $R^f$ is the relation $R$ with $f$ given as an oracle (Definition 6 of the source). A problem is *$\Sigma^1_1$-hard* if every problem in $\Sigma^1_1$ many-one reduces to it, and *$\Sigma^1_1$-complete* if moreover it is in $\Sigma^1_1$. These are many-one reductions, as in the theorems that use this page; the page on the [analytical hierarchy](analytical-hierarchy/analytical-hierarchy.md) defines hardness with injective computable reductions.
 
 ## Depends on
 
