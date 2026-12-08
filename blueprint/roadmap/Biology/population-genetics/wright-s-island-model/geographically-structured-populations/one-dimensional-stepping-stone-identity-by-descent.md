@@ -17,10 +17,6 @@ Then for every $x \in \mathbb Z$
 
 $$\phi(x) = \frac{\lambda_2^{|x|}}{1 + 4N\mu + 4N\nu(1 - \lambda_2)}.$$
 
-## Proof depends on
-
-- [Closed form for linear recurrences with distinct characteristic roots](../../../../Algebra/algebraic-identities/binet-formulas-for-linear-recurrences/exists-unique-eq-sum-pow-of-injective.md)
-
 ## Remarks
 
 In Durrett's discrete-time stepping-stone model, in each generation an individual of colony $x$ mutates to a new
@@ -77,6 +73,10 @@ The following are derived here, not stated in the sources.
   $\lambda_2 = 1$, $\mu = 0$.
 - Numerically, for $(\mu, \nu, N)$ = (0.00001, 0.1, 10), (0.01, 0.5, 3), (0.3, 0.9, 1) and (0.5, 1, 100), the
   displayed $\phi$ satisfies both equations for $|x| < 30$ to within $10^{-15}$.
+
+Proof prerequisites:
+
+- [Closed form for linear recurrences with distinct characteristic roots](../../../../Algebra/algebraic-identities/binet-formulas-for-linear-recurrences/exists-unique-eq-sum-pow-of-injective.md)
 
 ## Sources
 
