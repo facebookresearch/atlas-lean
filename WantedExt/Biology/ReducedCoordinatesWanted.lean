@@ -30,7 +30,8 @@ def IsConservedPoolPresentation {M R : Type*} [Fintype M] [Fintype R]
     LinearIndependent ℝ L.row ∧
     Submodule.span ℝ (Set.range L.row) = LinearMap.ker N.transpose.mulVecLin
 
-/-- **Reduced coordinates for conserved pools.** For a finite real stoichiometric matrix
+/-- **Reduced stoichiometric matrix and coordinates of a conservation class, as a statement.**
+For a finite real stoichiometric matrix
 of rank `q` with `p = |M| - q`, every conserved-pool presentation gives a unique reduced
 matrix of rank `q`. Conservation relations annihilate the stoichiometric subspace, which
 is exactly their common kernel. For every reference concentration `s_ref`, reduced
@@ -44,9 +45,9 @@ map with no pools when `p = 0`.
 The dynamic clause is stated on every closed interval `[a, b]`, with `a ≤ b` and the ODE
 holding almost everywhere with respect to Lebesgue measure. Concentrations range over
 all of `ℝ^M`; no positivity or nonempty-index assumption is imposed. Smallbone et al. build
-the link matrix from the linearly independent rows of `N ε'` and report Reder's stoichiometric
-version `N = L' N_r'`, with `N_r'` the linearly independent rows of `N`; here `B` is any basis
-of `im N` and `L` any basis of the left kernel.
+their link matrix, which plays the role of `B`, from the linearly independent rows of `N ε'`
+and report Reder's stoichiometric version `N = L' N_r'`, with `N_r'` the linearly independent
+rows of `N`; here `B` is any basis of `im N` and `L` any basis of the left kernel.
 
 Source: K. Smallbone, E. Simeonidis, N. Swainston and P. Mendes,
 "Towards a genome-scale kinetic model of cellular metabolism", BMC Systems Biology 4

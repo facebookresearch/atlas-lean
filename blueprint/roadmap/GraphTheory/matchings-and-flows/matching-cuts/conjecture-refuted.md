@@ -1,4 +1,4 @@
-# Negative answer to the matching cut and girth question
+# Negation of the matching cut and girth question, as a statement
 
 It is not the case that for
 every real number $d$ there is a natural number $g$ such that every simple graph on a finite
