@@ -27856,6 +27856,7 @@
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
   "WantedExt/ComputerScience/MarkovLogicNetworkWanted": {"to": "ComputerScience/machine-learning/markov-properties-and-structure-learning", "title": "Statistical relational learning and lifted inference", "folder": "statistical-relational-learning-and-lifted-inference"},
   "WantedExt/ComputerScience/MaxTwoSatSemidefiniteRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
+  "WantedExt/ComputerScience/MaximalMunchLexingWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Lexing and parsing"},
   "WantedExt/ComputerScience/MaximumAdjacencyOrderingWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Deterministic Global Minimum Cuts"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/MerkleStateExtractionWanted": {"to": "ComputerScience/cryptography/hash-functions", "title": "Hash constructions and idealized models"},
