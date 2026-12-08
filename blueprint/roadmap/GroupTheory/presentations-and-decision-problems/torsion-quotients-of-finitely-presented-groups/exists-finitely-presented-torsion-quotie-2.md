@@ -1,4 +1,4 @@
-# Torsion quotients of finitely presented groups need not be finitely presented
+# Kourovka Problem 19.24 (torsion quotients of finitely presented groups), as a statement
 
 There exists
 a finitely presented group $G$ such that $G / \mathrm{Tor}(G)$ is not finitely presented, where

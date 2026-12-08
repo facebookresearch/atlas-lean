@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.EgyptianFractionDenominatorBoundErdosProblem30
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #305, https://www.erdosproblems.com/305 (status
 PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 38. UnsolvedMath record UM-30006817 (`EP-305`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 38. UnsolvedMath record UM-30006817 (`EP-305`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `D(a, b)` is the least `N` admitting a representation with all denominators at most `N`, which is
 the least possible largest denominator; representations exist for every positive rational. `(log
