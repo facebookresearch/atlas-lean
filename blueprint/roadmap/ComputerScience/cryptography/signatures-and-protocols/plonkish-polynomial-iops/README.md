@@ -1,9 +1,7 @@
 # Plonkish Arithmetization and Polynomial IOPs
 
-- [Equality polynomial](eq-poly.md)
 - [Equality polynomial (evaluation)](equality-poly.md)
 - [Boolean vectors in the field](bool-vec.md)
-- [Multilinear extension of an `F`-valued Boolean function](multilinear-ext-f.md)
 - [One layer of the equality table](eq-table-step.md)
 - [Equality table](eq-table.md)
 - [One counted layer of the equality table](eq-table-step-counted.md)
