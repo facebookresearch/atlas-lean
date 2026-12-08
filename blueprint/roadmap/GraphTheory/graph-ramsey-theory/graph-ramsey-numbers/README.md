@@ -14,7 +14,7 @@
 - [Erdős Problem 800 on linear Ramsey numbers](conjecture-2.md)
 - [Alon's theorem on linear Ramsey numbers](conjecture-holds-2.md)
 - [Superlinear threshold for triangle-good graphs (Erdős Problem 1182)](triangle-goodness-superlinear-threshold.md)
-- [No superlinear threshold for triangle-good graphs (Erdős Problem 1182)](triangle-goodness-superlinear-threshold-2.md)
+- [Negation of the last question of Erdős Problem 1182, as a statement](triangle-goodness-superlinear-threshold-2.md)
 - [Erdős's lower bound for diagonal Ramsey numbers (existence form)](exists-not-is-contained-of-choose-mul-lt.md)
 - [Erdős's bound: the Ramsey property fails](not-classical-ramsey-of-choose-mul-lt.md)
 - [Erdős's lower bound for diagonal Ramsey numbers](lt-of-classical-ramsey-of-choose-mul-lt.md)

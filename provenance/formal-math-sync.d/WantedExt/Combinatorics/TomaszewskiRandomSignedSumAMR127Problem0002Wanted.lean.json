@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/TomaszewskiRandomSignedSumAMR127Problem0002Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6789c40248581ae070bb2bfa5264efe6dbcf1ed021cdcf27b81b09b5570b65cf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7c1bfeffa4c482a4219ca54f171520f7bb91123bfcb5073ab09c63b1749d3aad"}
+  ]
+}

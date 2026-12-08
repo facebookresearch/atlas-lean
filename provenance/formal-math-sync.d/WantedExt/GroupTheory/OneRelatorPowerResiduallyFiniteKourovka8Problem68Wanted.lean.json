@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OneRelatorPowerResiduallyFiniteKourovka8Problem68Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "173a8527101f4423cee0adace2610c78e079631249680e03811436f23b946f58", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fd820eb9be27213668ab857302eca2350d778a630cf83d545a4b1bf5a3780fe2"}
+  ]
+}
