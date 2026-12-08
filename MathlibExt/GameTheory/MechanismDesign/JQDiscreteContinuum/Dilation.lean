@@ -36,8 +36,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open AnonymousPricingConstant
 
-/-- One buyer: if `F((1 + ε) p) ≤ F*(p) ≤ 1` and `F((1 + ε) p) > 0`, the dilated buyer's potential
-at `p` is at most the original potential at `(1 + ε) p`. -/
+/-- One buyer: for `ε ≥ 0`, `p ≥ 0`, and `0 < F ≤ Fs ≤ 1`, the dilated buyer's potential
+`pricingPotential (fun _ => Fs) p` is at most `pricingPotential (fun _ => F) ((1 + ε) * p)`. -/
 theorem pricingPotential_le_dilate {ε p F Fs : ℝ} (hε : 0 ≤ ε) (hp : 0 ≤ p) (hF0 : 0 < F)
     (hFFs : F ≤ Fs) (hFs1 : Fs ≤ 1) :
     pricingPotential (fun _ => Fs) p ≤ pricingPotential (fun _ => F) ((1 + ε) * p) := by
@@ -49,17 +49,18 @@ theorem pricingPotential_le_dilate {ε p F Fs : ℝ} (hε : 0 ≤ ε) (hp : 0 �
   simp only [pricingPotential]
   exact Real.log_le_log (by nlinarith [mul_nonneg hp h2]) (by linarith)
 
-/-- The total potential of an instance at `p`. -/
+/-- The sum `∑ i ∈ s, pricingPotential (fun _ => F i p) p` of buyer `i`'s `pricingPotential` at
+`p` using its left CDF value `F i p`. -/
 noncomputable def totalPotential {ι : Type*} (s : Finset ι) (F : ι → ℝ → ℝ) (p : ℝ) : ℝ :=
   ∑ i ∈ s, pricingPotential (fun _ => F i p) p
 
 variable {ι : Type*} {s : Finset ι} {F Fs : ι → ℝ → ℝ} {ε : ℝ}
 
-/-- **Inequality (31) and the support facts from the input instance.** Assume: (C2) for the
-input, `∑ Ψ(x, F_i(x)) ≤ R(x)` for `x > 1`; positive CDF values `F_i(x) > 0` for `x > 1`; the
-dilation comparison `F_i((1 + ε) p) ≤ F_i*(p) ≤ 1` for `p > 1` (Fact 6.2); and `F_i* = 1` above
-`u* = R⁻¹(ε)`. Then the total potential `Ψ*` of `{F_i*}` satisfies (31) on `(1, u*]`, is
-nonnegative at `u*`, and vanishes above `u*`. -/
+/-- **Inequality (31) and the support facts from the input instance.** Assume `ε > 0`,
+constraint (C2) for the input (`totalPotential s F x ≤ R x` for `x > 1`), positive CDF values `F
+i x > 0` for `x > 1`, the dilation comparison `F i ((1 + ε) * p) ≤ Fs i p ≤ 1` for `p > 1` (Fact
+6.2), and `Fs i p = 1` above `u* = R⁻¹(ε)`. Then `totalPotential s Fs` satisfies (31) on `(1,
+u*]`, is nonnegative at `u*`, and vanishes above `u*`. -/
 theorem ineq31_of_dilation (hε : 0 < ε) (hC2 : ∀ x, 1 < x → totalPotential s F x ≤ R x)
     (hF0 : ∀ i ∈ s, ∀ x, 1 < x → 0 < F i x)
     (hdil : ∀ i ∈ s, ∀ p, 1 < p → F i ((1 + ε) * p) ≤ Fs i p ∧ Fs i p ≤ 1)
@@ -79,9 +80,14 @@ theorem ineq31_of_dilation (hε : 0 < ε) (hC2 : ∀ x, 1 < x → totalPotential
       (hdil i hi _ hu).2
   · exact Finset.sum_eq_zero fun i hi => by rw [htop i hi p hp, pricingPotential_const_one]
 
-/-- **Lemma 13 and hybrid feasibility for the actual dilated instance.** Under the hypotheses of
-`ineq31_of_dilation` and `ε < 1`: `ε²/16 ≤ δ* ≤ ε/2`, `u* < γ* ≤ 33/ε²`, and `Cont(γ*) ∪ {F*}`
-satisfies constraint (C2) at every price `p > 1`. -/
+/-- **Dilation cutoff bounds and hybrid feasibility.** Under `0 < ε < 1` and the hypotheses of
+`ineq31_of_dilation`: `ε²/16 ≤ δ* ≤ ε/2`, `u* < γ* ≤ 33/ε²`, and `Cont(γ*) ∪ {Fs}` satisfies
+constraint (C2) at every price `p > 1`.
+
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§5.1, Lemma 13 (Appendix E.1) states `ε²/32 ≤ δ* ≤ ε/2` and `u* ≤ γ* ≤ 33/ε²`; the stronger
+bounds `ε²/16 ≤ δ*` and `u* < γ*` proved here come from `slackParam_ge` and `uStar_lt_gammaStar`
+in `Preprocessing.lean`. -/
 theorem lemma13_of_dilation (hε0 : 0 < ε) (hε1 : ε < 1)
     (hC2 : ∀ x, 1 < x → totalPotential s F x ≤ R x) (hF0 : ∀ i ∈ s, ∀ x, 1 < x → 0 < F i x)
     (hdil : ∀ i ∈ s, ∀ p, 1 < p → F i ((1 + ε) * p) ≤ Fs i p ∧ Fs i p ≤ 1)
