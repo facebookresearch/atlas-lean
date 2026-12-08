@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/EngelElementSimpleGroupKourovka16Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "129b2c6f8cfc78e9a8a6cb64f67ce27526909ccc9c6ead1897dbc1fed72bfae0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "038c447a390ebe81bdab63e1c79810f3481fd1349d09403115ca21b2c0c1ed0e"}
+  ]
+}
