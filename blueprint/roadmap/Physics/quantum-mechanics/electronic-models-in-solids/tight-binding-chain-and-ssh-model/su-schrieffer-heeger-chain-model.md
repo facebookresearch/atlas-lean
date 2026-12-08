@@ -28,7 +28,7 @@ Because $h_0(k) = h(k) - \varepsilon_0 I_2$ has zero diagonal, it obeys the chir
 
 ## Context
 
-Canonical prototype of Peierls dimerization in polyacetylene and one-dimensional symmetry-protected topological insulators. Setting $t_1 = t_2 = t$ restores single-site translational invariance by $a$.
+Model of Peierls dimerization in polyacetylene and of one-dimensional symmetry-protected topological insulators. Setting $t_1 = t_2 = t$ restores single-site translational invariance by $a$.
 
 ## Depends on
 
