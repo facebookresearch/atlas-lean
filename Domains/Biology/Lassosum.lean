@@ -367,7 +367,8 @@ values. The constant in the LASSO representation is independent of `β`.
 Source: T. S. H. Mak, R. M. Porsch, S. W. Choi, X. Zhou and P. C. Sham,
 "Polygenic scores via penalized regression on summary statistics", Genetic Epidemiology
 41 (2017), 469–480, https://doi.org/10.1002/gepi.22050, equations (1)–(8) and the accompanying
-proof in the preprint version. -/
+proof in the preprint version. The strict convexity of the summary objective and its unique
+global minimizer are derived here. -/
 public theorem lassosum_summary_statistics
     {n m p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (Xr : Matrix (Fin m) (Fin p) ℝ) (r : Fin p → ℝ) (lam s : ℝ)

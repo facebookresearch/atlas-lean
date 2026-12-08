@@ -23,4 +23,4 @@ Take $W = R_s^{1/2}$ and $v = R_s^{-1/2} r$; then $\lVert v - W\beta\rVert^2 = v
 
 ## Sources
 
-- T. S. H. Mak, R. M. Porsch, S. W. Choi, X. Zhou and P. C. Sham, "Polygenic scores via penalized regression on summary statistics", *Genetic Epidemiology* 41 (2017), 469–480, <https://doi.org/10.1002/gepi.22050>. Equations (1)–(8) and the accompanying proof, as numbered in the preprint version that was read.
+- T. S. H. Mak, R. M. Porsch, S. W. Choi, X. Zhou and P. C. Sham, "Polygenic scores via penalized regression on summary statistics", *Genetic Epidemiology* 41 (2017), 469–480, <https://doi.org/10.1002/gepi.22050>. Equations (1)–(8) and the accompanying proof, as numbered in the preprint version that was read. The strict convexity of the summary objective and its unique global minimizer are derived here.
