@@ -1,4 +1,6 @@
-# Obligate cheaters drive a public-good chemostat to washout
+# Obligate cheaters drive a chemostat to washout
+
+This page asks what happens in a chemostat when cooperators make an extracellular enzyme, a public good that turns an unprocessed nutrient into a processed one, and obligate cheaters are present from the start. The cheaters consume the processed nutrient but make no enzyme.
 
 **Model.** In a chemostat with dilution rate $D(t)$ and inflow concentration $S_0(t)$ of an unprocessed
 nutrient $S$, an extracellular enzyme $E$ converts $S$ into a processed nutrient $P$ at rate $G(E, S)$. A
@@ -17,17 +19,15 @@ $$\begin{aligned}
 (H2) $D$ and $S_0$ are continuous, with $0 < \underline{D} \le D(t) \le \overline{D}$ and
 $0 < \underline{S}_0 \le S_0(t) \le \overline{S}_0$ for all $t \ge 0$.
 
-**Theorem (tragedy of the commons).** Under (H1) and (H2), if $X_2(0) > 0$ then
-
-$$\bigl(P(t), E(t), X_1(t), X_2(t)\bigr) \to (0, 0, 0, 0) \quad (t \to \infty):$$
-
-cheaters take over and the whole population, cheaters included, washes out. The conclusion persists
-when the enzymatic step goes through intermediate enzyme-substrate complexes
-$S + E \rightleftharpoons C \to P + E$ with mass-action rates.
+**Theorem.** (Tragedy of the commons.) Under (H1) and (H2), if $X_2(0) > 0$ then $\bigl(P(t), E(t), X_1(t), X_2(t)\bigr) \to (0, 0, 0, 0)$ as $t \to \infty$: cheaters take over and the whole population, cheaters included, washes out.
 
 ## Depends on
 
 - [Chemostat equilibria and the washout threshold](../../../chemostat/chemostat-equilibria-and-washout.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
@@ -44,5 +44,5 @@ balance alone.
 ## Sources
 
 - M. Schuster, E. Foxall, D. Finch, H. Smith, P. De Leenheer, "Tragedy of the commons in the
-  chemostat", PLoS ONE 12 (2017) e0186119, Eqs. 1-11 and Theorem 1 (proofs in S1 and S2 Appendices),
+  chemostat", PLoS ONE 12 (2017) e0186119, Theorem 1 (proof in S1 Appendix),
   <https://doi.org/10.1371/journal.pone.0186119> (PMC5737893).
