@@ -57,7 +57,7 @@ Public helpers: `maximinShare_le_restrictedMaximinShare_of_mem_Icc_iff` and
   goods: improvements and generalizations*, Proceedings of the 2018 ACM Conference on Economics
   and Computation (EC 2018); numbering of arXiv:1704.00222v3 (the version read).
 * U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-  arXiv:2104.04977v2 (the version read).
+  WINE 2021; numbering of arXiv:2104.04977v2 (the version read).
 -/
 
 @[expose] public section
@@ -78,7 +78,8 @@ private theorem mem_bundle_iff' {γ : Type*} [Fintype γ] (A : γ → ι) (l : �
 
 -- Some allocation gives agent `i` at least `maximinShare v i` from every bundle: an optimal
 -- partition for `i`. It is private, under its own name, so as not to clash with a public
--- statement of the same fact.
+-- statement of the same fact: `exists_forall_maximinShare_le` of #25761 states it and replaces
+-- this copy once it merges.
 private theorem exists_forall_maximinShare_le_bundleValue [Fintype ι] [Nonempty ι] {γ : Type*}
     [Fintype γ]
     [DecidableEq γ] (v : ι → γ → ℝ) (i : ι) :
@@ -361,8 +362,8 @@ Section 2.1.3, Definition 1, and Section 3.1, Lemma 4 with its proof, for the bu
 and $S_3$. For $S = \{g_1\}$ also M. Ghodsi, M. HajiAghayi, M. Seddighin, S. Seddighin and H. Yami,
 *Fair allocation of indivisible goods: improvements and generalizations*, EC 2018; numbering of
 arXiv:1704.00222v3 (the version read): the proof of Lemma 3.1 (Appendix B); and U. Feige,
-A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, arXiv:2104.04977v2
-(the version read): Proposition 9. -/
+A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, WINE 2021;
+numbering of arXiv:2104.04977v2 (the version read): Proposition 9. -/
 theorem maximinShare_le_restrictedMaximinShare_and_alphaMMS [Nonempty ι] {m : ℕ}
     (v : ι → Fin m → ℝ) (hv : ∀ k g, 0 ≤ v k g) (hord : ∀ k, Antitone (v k))
     (X : Fin m → ι) (i : ι)
