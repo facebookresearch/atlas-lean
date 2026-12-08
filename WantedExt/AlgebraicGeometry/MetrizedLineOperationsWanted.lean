@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.CompletedFibreIsomorphism
 public import MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
 public import MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights
 
@@ -39,9 +40,6 @@ public def_wanted lineDual (K : Type) [Field K] (X : Over (Spec (.of K))) (L : X
 
 variable (K : Type) [NormedField K] (X : Over (Spec (.of K)))
   (L M : X.left.Modules)
-
-/-- The actual algebraic line isomorphism has its unique native completed-fibre map. -/
-public def_wanted lineFibreIso (e : L ≅ M) : FibreIso K X L M e
 
 /-- Construct the actual tensor fibre isomorphism from its native local-section tensor map. -/
 public def_wanted lineTensorFibre (hL : IsLineBundle L) (hM : IsLineBundle M) :

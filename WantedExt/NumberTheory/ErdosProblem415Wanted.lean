@@ -25,7 +25,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem415Wanted
 
-/-! Source record `EP-415` (Erdős Problems), statement frozen from
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-415`), CC BY 4.0 (Erdős Problems), statement frozen from
 https://www.erdosproblems.com/415. The first question (a positive leading
 constant) was answered negatively: the cited page records the
 Pollack–Pomerance–Treviño [PPT13] asymptotic with an extra iterated-log

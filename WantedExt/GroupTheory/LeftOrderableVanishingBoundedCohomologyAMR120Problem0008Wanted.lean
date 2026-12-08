@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.LeftOrderableVanishingBoundedCohomologyAMR120Pr
 Source: A. Navas, Group actions on 1-manifolds: a list of very concrete open questions, Proceedings
 of the International Congress of Mathematicians 2018, Vol. 2, World Scientific (2018), 2029-2056,
 arXiv:1712.06462, Question 8. UnsolvedMath record UM-00800294 (`AMR-120-0008`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H²_b(G; ℝ) = 0` is stated with inhomogeneous cochains and trivial coefficients: every bounded `c :
 G → G → ℝ` with `c h k - c (g h) k + c g (h k) - c g h = 0` is `f h - f (g h) + f g` for a bounded
