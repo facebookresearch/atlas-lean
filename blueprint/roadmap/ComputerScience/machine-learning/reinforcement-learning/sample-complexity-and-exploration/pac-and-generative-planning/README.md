@@ -24,6 +24,8 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 
 ## Planning with a generative model
 
+- [Is Generative Model](is-generative-model.md)
+- [Generative Sample Complexity](generative-sample-complexity.md)
 - [Generative model of an MDP](generative-model-of-an-mdp.md)
 - [Bellman equation for the return variance](bellman-equation-for-the-return-variance.md)
 - [Total-variance bound](total-variance-bound.md)
