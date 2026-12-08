@@ -13,5 +13,6 @@ Populations of synthetic genetic oscillators coupled through quorum sensing are 
 - [Noise Filtering](noise-filtering.md)
 - [Certified Levels](certified-levels.md)
 - [Filtering Levels](filtering-levels.md)
+- [Hamilton–Jacobi sufficient condition for oscillator synchronization noise filtering](hamilton-jacobi-noise-filtering.md)
 - [Hamilton–Jacobi inequality for H-infinity noise filtering of oscillator synchronization](hamilton-jacobi-inequality-for-h-infinity-noise-filtering-of-oscillator-synchronization.md)
 - [Stochastic synchronization of genetic oscillators](stochastic-synchronization-of-genetic-oscillators/README.md)
