@@ -820,7 +820,8 @@ frequency never equals $y$). Then:
     $$E_p[T_x \mid T_x < T_0] =
     2\Bigl(\frac{1 - x}{x}\log(1 - x) - \frac{1 - p}{p}\log(1 - p)\Bigr),$$
 
-    that is, $4N$ times the bracket in generations;
+    which, with time read in units of $2N$ generations, is the source's $4N$ times the bracket in
+    generations;
 
 4. as $p \downarrow 0$ it tends to $2\bigl(1 + \frac{1 - x}{x}\log(1 - x)\bigr)$: for every
     family of probability measures $P_p$, filtrations and processes $X^p$ on one measurable space,
