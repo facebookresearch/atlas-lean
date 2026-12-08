@@ -23,8 +23,14 @@ is $\neg\Diamond sw$; the already remembered branch needs no reversal.
 
 ## Expansion
 
-State the structural constraints that give a unique switch successor and prevent worlds from sharing a switch, and link the induction invariant for the changed relation in Theorem 5.3.2.
+The thesis gives the proof of Theorem 5.3.2 only in outline (p. 63). State the structural
+facts that give each simulated world a unique switch successor and prevent two worlds from
+sharing a switch. For the induction invariant relating the memory to the reversed edges,
+adapt the argument in DALI §4, “Local Swap,” Definition 12, Proposition 5 and the proof of
+Lemma 6 (pp. 12–13). That argument uses a one-letter translation and inputs in proper normal
+form, unlike the thesis's two-letter translation.
 
 ## Sources
 
 - R. A. Fervari, *Relation-Changing Modal Logics*, accepted PhD thesis, Universidad Nacional de Córdoba, 2014 ([thesis PDF](https://meals-project.eu/sites/default/files/thesis_0.pdf)): §5.3, Definition 5.3.1 and Theorems 5.3.2–5.3.3, pp. 61–63.
+- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Undecidability of Relation-Changing Modal Logics,” *Dynamic Logic: New Trends and Applications* (DALI 2017), LNCS 10669, 2018, pp. 1–16, <https://doi.org/10.1007/978-3-319-73579-5_1> ([published chapter](https://www.informatik.uni-bremen.de/tdki/research/papers/2017/dali17.pdf)): §4, “Local Swap,” Definition 12, Proposition 5 and proof of Lemma 6, pp. 12–13 (one-letter translation).
