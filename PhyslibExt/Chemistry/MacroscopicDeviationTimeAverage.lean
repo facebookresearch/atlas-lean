@@ -30,8 +30,8 @@ unequal index pairs.
 ## Main results
 
 `PhyslibExt.Physics.timeAverage_macroscopicDeviation_of_noResonances` proves both time-average
-limits and their uniform bound. Its private helpers are
-`PhyslibExt.Physics.timeAverage_cexp`, `PhyslibExt.Physics.timeAverage_fourier`,
+limits and bounds the mean-square deviation uniformly over normalized initial states. Its private
+helpers are `PhyslibExt.Physics.timeAverage_cexp`, `PhyslibExt.Physics.timeAverage_fourier`,
 `PhyslibExt.Physics.exp_mulVec_eigenvector`, `PhyslibExt.Physics.evolution_expansion`,
 `PhyslibExt.Physics.projection_norm_sq`, `PhyslibExt.Physics.expectation_expansion`,
 `PhyslibExt.Physics.phase_product`, `PhyslibExt.Physics.finite_deviation_bound`,
