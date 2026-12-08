@@ -25352,6 +25352,7 @@
   "WantedExt/Biology/ConstrainedAlleleSpecificCopyNumberFactorizationWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "WantedExt/Biology/ConstrainedAllocationFluxBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Enzyme cost and proteome allocation"},
   "WantedExt/Biology/ContinuousWagnerWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "WantedExt/Biology/ConvexColoringRecursionWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/CooperativeParasiteInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/CooptimalTranscriptAbundanceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/CoralCalcificationWanted": {"to": "Biology/pattern-formation", "title": "Reaction–diffusion on concentration-dependent growing domains"},
