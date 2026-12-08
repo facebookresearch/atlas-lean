@@ -368,15 +368,15 @@ theorem eq_of_score_eq_zero {U : E → E} {H : E → E →L[ℝ] E} {H₀inv : E
   have : e = 0 := by nlinarith
   exact sub_eq_zero.1 (norm_eq_zero.1 this)
 
-/-- **Local convergence of Fisher scoring / IRLS for a canonical GLM.** For a canonical link the
-derivative of the score `U` is minus the Fisher information, `U' = -I`, so the Fisher-scoring
-equations `I x (T x - x) = U x` (for IRLS: the weighted normal equations
-`Xᵀ W X (β' - β) = Xᵀ (y - μ)`) are the Newton equations. Let `b` be a root of `U`, let `I` be
-`L`-Lipschitz on `ball b r`, and let `I₀inv` be a left inverse of `I b` with `‖I₀inv‖ ≤ M`. If
-`ε ≤ r`, `2 M L ε ≤ 1` and `T` solves the Fisher-scoring equations on `ball b ε`, then from every
-`β₀ ∈ ball b ε` the iterates stay in `ball b ε`, satisfy
-`‖T^[n+1] β₀ - b‖ ≤ M L ‖T^[n] β₀ - b‖²`, `‖T^[n+1] β₀ - b‖ ≤ 1/2 ‖T^[n] β₀ - b‖` and
-`‖T^[n] β₀ - b‖ ≤ (1/2)^n ‖β₀ - b‖`, and converge to `b`. -/
+/-- **Local convergence of Fisher scoring.** Let $E$ be a real normed space, $U : E \to E$ with
+$U(b) = 0$ and derivative $-I(x)$ at every $x \in B(b, r)$, with $\|I(x) - I(y)\| \le L\|x - y\|$
+there, $I(b)$ having a left inverse of norm at most $M$, $\varepsilon \le r$ and
+$2ML\varepsilon \le 1$. If $T$ solves the Fisher-scoring equations $I(x)(T(x) - x) = U(x)$ on
+$B(b, \varepsilon)$, then from every $\beta_0 \in B(b, \varepsilon)$ the iterates stay in
+$B(b, \varepsilon)$, satisfy $\|\beta_{n+1} - b\| \le ML\|\beta_n - b\|^2$,
+$\|\beta_{n+1} - b\| \le \frac12\|\beta_n - b\|$ and $\|\beta_n - b\| \le 2^{-n}\|\beta_0 - b\|$,
+and converge to $b$. The companion result `irlsStep_fisherScoring_eq` gives that for a canonical
+generalized linear model the iteratively reweighted least-squares step solves these equations. -/
 theorem fisherScoring_local_convergence {U : E → E} {I : E → E →L[ℝ] E} {I₀inv : E →L[ℝ] E}
     {T : E → E} {b β₀ : E} {r ε M L : ℝ} (hb : U b = 0)
     (hU : ∀ x ∈ ball b r, HasFDerivAt U (-I x) x)

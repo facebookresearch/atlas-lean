@@ -272,8 +272,9 @@ theorem holmRejections_untreated {α : ℝ} (hα : 0 ≤ α) :
   simp only [holmRejections, hidx, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
   norm_num [hα]
 
-/-- **Holm error control fails without positivity**: in the example the probability that Holm
-rejects a causal null is `1`, whatever the level `α ≥ 0`; for `α < 1` this exceeds `α`. -/
+/-- **Holm error control fails without positivity.** On a one-point space with nobody treated and
+potential outcomes $Y_0 = Y_1 = 1$ for a single endpoint (a causal null), with the constant p-value
+$0$, Holm at any level $\alpha \ge 0$ rejects the causal null with probability $1$. -/
 theorem measure_holm_familywiseError_untreated {α : ℝ} (hα : 0 ≤ α) :
     Measure.dirac () {_ω : Unit | (holmRejections α (fun _ => (0 : ℝ)) ∩
       ateNulls (Measure.dirac ()) untreatedOutcome untreatedOutcome).Nonempty} = 1 := by
