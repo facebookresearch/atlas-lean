@@ -24,4 +24,5 @@ The random-cluster (Fortuin–Kasteleyn) model and its Edwards–Sokal coupling 
 - [FKLaw Construction](fklaw-construction.md)
 - [Rooted Map FKLaw](rooted-map-fklaw.md)
 - [Vertex Metric Law](vertex-metric-law.md)
+- [Rooted Map FK weight vertex Metric Law](rooted-map-fk-weight-vertex-metric-law.md)
 - [Rooted-map FK weight and vertex metric law](fk-rooted-map-metric-law.md)
