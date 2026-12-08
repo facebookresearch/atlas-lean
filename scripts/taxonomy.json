@@ -31070,6 +31070,7 @@
   "WantedExt/GroupTheory/CountableAbelianCenterFinitelyPresentedKourovka5Problem47Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/CountableAbelianVerbalSubgroupKourovka8Problem18Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Verbal subgroups of relatively free groups"},
   "WantedExt/GroupTheory/CountableFamilyGeneratingVarietiesKourovka4Problem47Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Generation of varieties of groups"},
+  "WantedExt/GroupTheory/CountableFolnerCriterionWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Abelian subgroups of p-groups"},
   "WantedExt/GroupTheory/CyclicOrIndexTwoOfSquareNormalizedSumWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "WantedExt/GroupTheory/DPiGroupExtensionKourovka3Problem62Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Hall π-subgroups"},
