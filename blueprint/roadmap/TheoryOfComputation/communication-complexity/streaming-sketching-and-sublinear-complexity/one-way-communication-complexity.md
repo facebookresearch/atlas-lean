@@ -8,12 +8,14 @@ Let $X$ and $Y$ be finite nonempty sets and let $f : \mathcal{D} \to \{0,1\}$ be
 
 For $0 \le \varepsilon < 1/2$, a *public-coin one-way randomized protocol* of cost $c$ is a finitely supported probability distribution over deterministic one-way protocols of cost at most $c$ whose error probability on every promise input $(x, y) \in \mathcal{D}$ is at most $\varepsilon$. The *one-way randomized communication complexity* $R_{\varepsilon}^{\to}(f)$ is the minimum cost of such a protocol.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
 - [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
 - [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
