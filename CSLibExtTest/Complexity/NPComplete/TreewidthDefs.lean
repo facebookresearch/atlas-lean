@@ -66,7 +66,7 @@ example : treewidthDec (bitEncode (path 1)) = true := by
   simp [treewidthDec, bitDecode_bitEncode, hw, hf]
 
 /-- A tree decomposition of a graph with an edge needs a bag containing both endpoints: the
-single bag `{0, 1}` covers the path's vertices but not the edge `{1, 2}`. -/
+single bag `{0, 1}` contains both endpoints of the edge `{0, 1}` but not of the edge `{1, 2}`. -/
 example : ¬ IsTreeDecomposition (Graph (path 1)) (⊥ : SimpleGraph (Fin 1)) ![{0, 1}] := by
   rintro ⟨-, -, h, -⟩
   obtain ⟨x, -, hx⟩ := h 1 2 ((path_adj 1 1 2).2 (by decide))
