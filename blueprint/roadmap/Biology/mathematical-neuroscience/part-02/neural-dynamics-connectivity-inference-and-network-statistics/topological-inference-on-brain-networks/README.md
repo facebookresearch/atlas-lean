@@ -7,4 +7,8 @@ A complete graph on a fixed set of nodes with distinct positive edge weights can
 - [Betti Curve](betti-curve.md)
 - [Graph filtration of a weighted complete graph](graph-filtration-of-a-weighted-complete-graph.md)
 - [Monotonicity of Betti numbers along a graph filtration](monotonicity-of-betti-numbers-along-a-graph-filtration.md)
+- [Ks Levels](ks-levels.md)
+- [Ks Diff](ks-diff.md)
+- [Ks Values](ks-values.md)
+- [Ks Distance](ks-distance.md)
 - [Kolmogorov–Smirnov distance between Betti curves of two graph filtrations](kolmogorov-smirnov-test-on-betti-curves-of-a-graph-filtration.md)
