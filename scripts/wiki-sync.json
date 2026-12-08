@@ -131792,6 +131792,7 @@
 "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.sum_conv": "4a7e33d8fbb024a9",
 "MathlibExt.RepresentationTheory.NoDivisibleSubgroupsModuloFGWanted.no_divisible_subgroups_modulo_fg": "135c97316052a7f2",
 "MathlibExt.RepresentationTheory.RestrictionThroughShapiroWanted.map_subtype_eq_map_unit_comp_coindIso": "a402ec480e329f39",
+"MathlibExt.RepresentationTheory.TateRestrictionCorestrictionWanted.restriction_corestriction": "bef3c5ab97537890",
 "MathlibExt.RepresentationTheory.TateShapiroWanted.shapiro": "bf5782ed41db52a1",
 "MathlibExt.RingTheory.AdicCompletionMaps.Map": "389044be2d265ea9",
 "MathlibExt.RingTheory.AdicCompletionMaps.Map.ext": "65477e5fd020e9aa",
