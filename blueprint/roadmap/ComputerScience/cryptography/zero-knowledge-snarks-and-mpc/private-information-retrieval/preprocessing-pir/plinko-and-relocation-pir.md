@@ -11,7 +11,7 @@ The invertible PRF computes the preimage set of an index directly instead of sca
 - [Client-preprocessing single-server PIR](client-preprocessing-pir.md)
 - [PRF advantage](../../../pseudorandomness-and-block-ciphers/pseudorandom-functions/prf-advantage.md)
 - [PRP advantage](../../../pseudorandomness-and-block-ciphers/pseudorandom-permutations/prp-advantage.md)
-- [One-way functions exist](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 
 ## Proof depends on
 

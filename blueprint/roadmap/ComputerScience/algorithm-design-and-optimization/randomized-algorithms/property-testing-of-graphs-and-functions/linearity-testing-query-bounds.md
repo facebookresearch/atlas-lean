@@ -8,14 +8,14 @@ BLR soundness gives rejection probability at least the distance $\varepsilon$ pe
 
 ## Depends on
 
-- [Blum–Luby–Rubinfeld linearity test](../../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/blr-test.md)
-- [Relative Hamming distance on the Boolean cube](../../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/bool-dist.md)
+- [Blum–Luby–Rubinfeld linearity test](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/blum-luby-rubinfeld-linearity-test/blr-test.md)
+- [Relative Hamming distance on the Boolean cube](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/blum-luby-rubinfeld-linearity-test/bool-dist.md)
 - [Binary decision tree](../../../../Combinatorics/boolean-functions/osss-inequality-for-decision-trees/decision-tree.md)
 
 ## Proof depends on
 
-- [Acceptance probability of the BLR test in Fourier form](../../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/blr-accept-prob-eq.md)
-- [Independent repetition multiplies acceptance probabilities](../../../../TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/independent-repetition-of-local-tests.md)
+- [Acceptance probability of the BLR test in Fourier form](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/blum-luby-rubinfeld-linearity-test/blr-accept-prob-eq.md)
+- [Independent repetition multiplies acceptance probabilities](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/pcp-verifiers-and-local-tests/independent-repetition-of-local-tests.md)
 
 ## Sources
 

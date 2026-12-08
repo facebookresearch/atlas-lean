@@ -22,7 +22,7 @@ Write $\|\Pi x\|_2^2 - \|x\|_2^2 = \frac{1}{s}\sum_{r}\sum_{i \ne j} \eta_{r,i}\
 
 - [Omega(eps^-2 log(1/delta)) lower bounds for distinct elements and Johnson-Lindenstrauss with failure probability delta](../optimal-distinct-elements-and-lp-sampling/distinct-elements-lower-bound-with-failure-probability.md)
 - [Khintchine inequality](../../../../../Probability/concentration-inequalities/khintchine-inequality.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 

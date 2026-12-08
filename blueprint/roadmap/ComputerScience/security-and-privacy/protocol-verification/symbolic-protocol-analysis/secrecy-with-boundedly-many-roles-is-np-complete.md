@@ -1,16 +1,16 @@
 # Secrecy with boundedly many role instances is NP-complete
 
 **Theorem (Durgin, Lincoln, Mitchell and Scedrov).** For [restricted protocol theories](restricted-protocol-theories-and-secrecy-problems.md), the secrecy problem $S_{\mathrm{role}b}$, in which the
-number $r$ of role instances and the fact size $k$ are given in unary while the number of nonces is unbounded, is [NP-complete](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md).
+number $r$ of role instances and the fact size $k$ are given in unary while the number of nonces is unbounded, is [NP-complete](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md).
 
 ## Depends on
 
 - [Restricted protocol theories and their secrecy problems](restricted-protocol-theories-and-secrecy-problems.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [3SAT is NP-hard](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Sources
 

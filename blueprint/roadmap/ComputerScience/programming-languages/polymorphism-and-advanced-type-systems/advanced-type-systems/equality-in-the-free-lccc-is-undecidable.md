@@ -14,7 +14,7 @@ The authors show that the category of contexts of the type theory with extension
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

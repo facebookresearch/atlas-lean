@@ -7,13 +7,13 @@ It is undecidable whether some parameter valuation makes a parametric timed auto
 ## Depends on
 
 - [Timed opacity of parametric timed automata](timed-opacity-of-parametric-timed-automata.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed.md)
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed.md)
+- [Two-counter machines are universal](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

@@ -13,8 +13,8 @@ By cut elimination a proof of $\forall x\,\exists y\,\varphi$ can be assumed fre
 ## Depends on
 
 - [Buss's bounded arithmetic theories $S^i_2$ and $T^i_2$](buss-theories-s2i-and-t2i.md)
-- [The class $\Sigma_k^p$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sigma-k.md)
-- [Polynomial time with an oracle](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
+- [The class $\Sigma_k^p$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/sigma-k.md)
+- [Polynomial time with an oracle](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/pwith-oracle.md)
 
 ## Proof depends on
 

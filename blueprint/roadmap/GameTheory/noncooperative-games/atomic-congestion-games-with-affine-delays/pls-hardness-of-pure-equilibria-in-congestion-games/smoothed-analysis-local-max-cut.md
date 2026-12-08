@@ -8,7 +8,7 @@ Each improving flip increases the cut weight by a linear combination of edge wei
 
 ## Depends on
 
-- [MAX-CUT as an optimization problem](../../../../TheoryOfComputation/pcp-and-inapproximability/inapproximability-of-max-cut/max-cut.md)
+- [MAX-CUT as an optimization problem](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/inapproximability-of-max-cut/max-cut.md)
 - [Smoothed complexity](../../../../ComputerScience/algorithmic-models-and-classical-problems/distribution-sorting-and-searching/algorithm-analysis-models/smoothed-complexity.md)
 
 ## Proof depends on

@@ -17,11 +17,11 @@ When $U$ is finite the system is finite-state and the problem is decidable; the 
 - [Relational schema](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/relational-schema.md)
 - [Database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/instance.md)
 - [Active domain of a database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/active-domain.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

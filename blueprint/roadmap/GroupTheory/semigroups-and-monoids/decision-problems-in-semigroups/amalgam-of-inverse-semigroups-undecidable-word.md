@@ -15,12 +15,12 @@ This contrasts with amalgamated free products of finite inverse semigroups, whos
 ## Depends on
 
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Green's relation $\mathcal{R}$](../../../TheoryOfComputation/regular-languages/syntactic-monoids/green-s-relations/greens-r.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Green's relation $\mathcal{R}$](../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/green-s-relations/greens-r.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

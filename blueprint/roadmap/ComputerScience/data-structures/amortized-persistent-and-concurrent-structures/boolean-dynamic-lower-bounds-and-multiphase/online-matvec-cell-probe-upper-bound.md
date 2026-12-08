@@ -9,7 +9,7 @@ By the Henzinger–Krinninger–Nanongkai–Saranurak reduction, an $Mv$ query r
 ## Depends on
 
 - [Succinct Boolean matrix-vector multiplication](succinct-boolean-matvec-problem.md)
-- [The online matrix-vector multiplication conjecture](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
+- [The online matrix-vector multiplication conjecture](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
 - [The cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md)
 
 ## Sources

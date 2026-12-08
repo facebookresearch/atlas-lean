@@ -30,14 +30,14 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Depends on
 
 - [Quantum Fourier transform matrix](../../QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix.md)
-- [Encoded 2-local quantum gate](../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/qgate.md)
-- [Well-formed quantum gate](../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
-- [Polynomial-time computable functions](../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Encoded 2-local quantum gate](../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate.md)
+- [Well-formed quantum gate](../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate-well-formed.md)
+- [Polynomial-time computable functions](../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 
-- [Exactly unitary Gaussian-rational approximations of 1- and 2-qubit gates](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/exactly-unitary-gaussian-rational-approximations-of-1-and-2.md)
-- [Polynomial-time uniform generator of gate approximants](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/polynomial-time-uniform-generator-of-gate-approximants.md)
+- [Exactly unitary Gaussian-rational approximations of 1- and 2-qubit gates](../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/exactly-unitary-gaussian-rational-approximations-of-1-and-2.md)
+- [Polynomial-time uniform generator of gate approximants](../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/polynomial-time-uniform-generator-of-gate-approximants.md)
 
 ## Sources
 

@@ -13,8 +13,8 @@ $q'_j$ maps to $h(q_i^+)$.
 ## Depends on
 
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
-- [The universal levels of the polynomial hierarchy](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pi-k.md)
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [The universal levels of the polynomial hierarchy](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pi-k.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md)
 
 ## Proof depends on

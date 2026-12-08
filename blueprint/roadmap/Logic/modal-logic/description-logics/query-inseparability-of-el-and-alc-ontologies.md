@@ -18,7 +18,7 @@ By contrast, inseparability between $\mathcal{ALC}$ KBs becomes decidable, and 2
 - [TBox](../alc-description-logic/tbox.md)
 - [ABox](../alc-description-logic/abox.md)
 - [Consistent](../alc-description-logic/consistent.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

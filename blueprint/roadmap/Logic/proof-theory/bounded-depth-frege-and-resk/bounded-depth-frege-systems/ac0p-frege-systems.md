@@ -18,7 +18,7 @@ where $i-1$ is taken modulo $p$ and $\Gamma$ is a possibly empty sequence of for
 
 ## Expansion
 
-The circuit analogue is $\mathrm{AC}^0[p]$, for which Razborov and Smolensky proved strong lower bounds (see [Smolensky's theorem](../../../../TheoryOfComputation/circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)). The source records that adapting the Razborov-Smolensky method to $LK_d(MOD_p)$ had not produced lower bounds: known results concern related systems, such as [bounded-depth Frege with counting axioms](../modular-counting-principles/counting-axioms-modulo-m.md), and Krajíček's paper instead [reduces lower bounds for these systems to a search-tree hardness question](../modular-counting-principles/ac0p-frege-lower-bounds-from-search-trees.md).
+The circuit analogue is $\mathrm{AC}^0[p]$, for which Razborov and Smolensky proved strong lower bounds (see [Smolensky's theorem](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)). The source records that adapting the Razborov-Smolensky method to $LK_d(MOD_p)$ had not produced lower bounds: known results concern related systems, such as [bounded-depth Frege with counting axioms](../modular-counting-principles/counting-axioms-modulo-m.md), and Krajíček's paper instead [reduces lower bounds for these systems to a search-tree hardness question](../modular-counting-principles/ac0p-frege-lower-bounds-from-search-trees.md).
 
 ## Depends on
 

@@ -23,7 +23,7 @@ The key ingredient is closure under reductions: the classes of constraint langua
 - [CNF formula](../../../propositional-logic/conjunctive-normal-form/cnf.md)
 - [Resolution refutation](../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 - [Width of a derivation](../../../propositional-logic/resolution-size-and-width/derivation-width.md)
-- [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
+- [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/finite-templates-and-csp-of-a.md)
 
 ## Proof depends on
 

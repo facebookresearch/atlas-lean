@@ -9,13 +9,13 @@ The same encoding shows that no algorithm takes an interpreted word-hyperbolic s
 ## Depends on
 
 - [Multiplication-preserving maps and group homomorphisms](../group-homomorphism.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Context-free languages](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 
 ## Proof depends on
 
-- [Universality of context-free grammars reduces from the Post correspondence problem](../../../TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/many-one-reducible-not-pcp-univ.md)
-- [Regularity of context-free languages is undecidable](../../../TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
+- [Universality of context-free grammars reduces from the Post correspondence problem](../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/universality-problem-for-context-free-grammars/many-one-reducible-not-pcp-univ.md)
+- [Regularity of context-free languages is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
 
 ## Expansion
 

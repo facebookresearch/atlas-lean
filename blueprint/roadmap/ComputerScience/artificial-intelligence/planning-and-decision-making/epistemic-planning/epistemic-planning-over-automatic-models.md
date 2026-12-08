@@ -7,11 +7,11 @@ When the initial state may be an infinite S5 model given by an automatic present
 ## Depends on
 
 - [The epistemic planning problem](epistemic-planning-problem.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Rule 110 is computationally universal](../../../../TheoryOfComputation/equivalence-of-models/cellular-automata/rule-110-is-computationally-universal.md)
+- [Rule 110 is computationally universal](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/part-02/rule-110-is-computationally-universal.md)
 
 ## Expansion
 

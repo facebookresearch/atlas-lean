@@ -14,7 +14,7 @@
 
 ## Proof depends on
 
-- [STEINER TREE is NP-complete](../../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-np-complete.md)
+- [STEINER TREE is NP-complete](../../../../../../TheoryOfComputation/np-hard-graph-problems/steiner-trees-and-network-flows/steiner-tree/steiner-tree-np-complete.md)
 
 ## Expansion
 

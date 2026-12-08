@@ -9,7 +9,7 @@ On the planted branch $H'$ is injective, so a uniform input there has no second 
 ## Depends on
 
 - [Second-preimage resistance](second-preimage-resistance.md)
-- [One-way function families](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [One-way function families](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 
 ## Sources
 

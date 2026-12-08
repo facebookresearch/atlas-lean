@@ -10,8 +10,8 @@ The cut constraint for $S=\{u,v\}$ implies $x_{uv} \le 1$. The indicator vector 
 
 ## Depends on
 
-- [Symmetric TSP instances](../../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-instance.md)
-- [Length of a tour in the symmetric TSP](../../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tour-length.md)
+- [Symmetric TSP instances](../../../../../../TheoryOfComputation/np-hard-graph-problems/tsp-and-vehicle-routing/traveling-salesperson-problem/tsp-instance.md)
+- [Length of a tour in the symmetric TSP](../../../../../../TheoryOfComputation/np-hard-graph-problems/tsp-and-vehicle-routing/traveling-salesperson-problem/tour-length.md)
 - [Cut capacity](../../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/cut-capacity.md)
 
 ## Proof depends on

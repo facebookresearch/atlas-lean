@@ -1,14 +1,14 @@
 # Integer emptiness of polyhedra is coNP-hard
 
-The problem of deciding, given $B \in \mathbb{Z}^{m \times n}$ and $b \in \mathbb{Z}^m$, whether the polyhedron $\{x : Bx \le b\}$ contains no integer point is [coNP](../../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)-hard. It remains coNP-hard for bounded polyhedra whose integer points lie in $\{0, 1\}^n$, by the reduction from satisfiability of a CNF formula in which each variable is bounded by $0$ and $1$ and each clause becomes one inequality.
+The problem of deciding, given $B \in \mathbb{Z}^{m \times n}$ and $b \in \mathbb{Z}^m$, whether the polyhedron $\{x : Bx \le b\}$ contains no integer point is [coNP](../../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)-hard. It remains coNP-hard for bounded polyhedra whose integer points lie in $\{0, 1\}^n$, by the reduction from satisfiability of a CNF formula in which each variable is bounded by $0$ and $1$ and each clause becomes one inequality.
 
 ## Depends on
 
-- [The class coNP](../../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)
+- [The class coNP](../../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)
 
 ## Proof depends on
 
-- [Unsatisfiability is coNP-complete](../../../../../../TheoryOfComputation/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
+- [Unsatisfiability is coNP-complete](../../../../../../TheoryOfComputation/structural-complexity/completeness-beyond-np/unsatisfiability/unsat-conp-complete.md)
 
 ## Sources
 

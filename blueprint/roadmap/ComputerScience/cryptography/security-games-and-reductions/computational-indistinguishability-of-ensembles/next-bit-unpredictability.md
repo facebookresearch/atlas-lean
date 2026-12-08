@@ -9,7 +9,7 @@ $G$ is *unpredictable* if for every probabilistic polynomial-time predictor $P$ 
 ## Depends on
 
 - [Probabilistic polynomial-time Turing machines](../asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
-- [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
+- [Negligible functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/negligible.md)
 
 ## Sources
 

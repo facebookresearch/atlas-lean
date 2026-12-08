@@ -17,7 +17,7 @@ A polynomial-time algorithm producing tautologies hard for $P$ exists iff $P$ is
 ## Depends on
 
 - [Cook–Reckhow propositional proof systems](../../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
-- [One-way permutation families](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-one-way-permutation.md)
+- [One-way permutation families](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-permutation.md)
 
 ## Proof depends on
 

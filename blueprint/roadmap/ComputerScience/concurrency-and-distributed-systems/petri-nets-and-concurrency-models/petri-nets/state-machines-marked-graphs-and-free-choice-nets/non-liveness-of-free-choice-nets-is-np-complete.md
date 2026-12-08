@@ -6,7 +6,7 @@ The problem that asks, given a net $(N, M_0)$ that is [extended free-choice](ext
 
 - [Extended free-choice nets](extended-free-choice-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../part-01/liveness-and-deadlock-freedom.md)
-- [NP-complete decision problems](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 - [Connected and strongly connected nets](connected-and-strongly-connected-nets.md)
 - [Siphons and traps](../part-02/siphons-and-traps.md)
 
@@ -14,7 +14,7 @@ The problem that asks, given a net $(N, M_0)$ that is [extended free-choice](ext
 
 - [The siphon–trap property implies liveness for free-choice nets](siphon-trap-property-implies-liveness-for-free-choice-nets.md)
 - [Live free-choice nets have the siphon–trap property](live-free-choice-nets-have-the-siphon-trap-property.md)
-- [Cook–Levin theorem: SAT is NP-complete](../../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
 
 ## Sources
 

@@ -15,20 +15,20 @@ Given one propositional SCI formula, deciding whether some interpretation design
 
 ## Expansion
 
-**Derived corollary: propositional SCI validity is coNP-complete.** This is a consequence of the satisfiability theorem, not a second theorem stated in §3.3. For a well-formed $F$, non-validity of $F$ is equivalent to satisfiability of $\neg F$. Non-validity thus belongs to NP; on malformed input (a no-instance of validity), accept immediately. By the [definition of coNP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md), validity belongs to coNP.
+**Derived corollary: propositional SCI validity is coNP-complete.** This is a consequence of the satisfiability theorem, not a second theorem stated in §3.3. For a well-formed $F$, non-validity of $F$ is equivalent to satisfiability of $\neg F$. Non-validity thus belongs to NP; on malformed input (a no-instance of validity), accept immediately. By the [definition of coNP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md), validity belongs to coNP.
 
 For hardness reduce the complement of SCI satisfiability to validity: map a well-formed $F$ to $\neg F$, which is valid exactly when $F$ is unsatisfiable. Map a malformed string, which also belongs to the complement, to the fixed valid formula $p\to p$. Parsing is polynomial and negation adds only one node. No complexity claim here concerns propositional quantification or modal SCI.
 
 ## Depends on
 
 - [SCI formulas and denotations](sci-denotations.md)
-- [Cook–Levin: SAT is NP-complete](../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [Cook–Levin: SAT is NP-complete](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
 
 ## Proof depends on
 
 - [Signed tableaux and branch models](sci-signed-tableaux.md)
 - [Conservativity on the classical language](sci-conservativity.md)
-- [Cook–Levin: SAT is NP-complete](../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [Cook–Levin: SAT is NP-complete](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
 
 ## Sources
 

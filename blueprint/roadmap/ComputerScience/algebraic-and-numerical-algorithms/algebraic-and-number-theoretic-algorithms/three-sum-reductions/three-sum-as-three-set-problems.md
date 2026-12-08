@@ -8,7 +8,7 @@ Classify a solution by how many of its three values coincide: three equal values
 
 ## Depends on
 
-- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
+- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
 
 ## Sources
 

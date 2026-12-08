@@ -16,7 +16,7 @@ Dynamize the $\ell_1$-oblivious routing built from sparse neighborhood covers at
 
 ## Depends on
 
-- [Dynamic graph problems](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
+- [Dynamic graph problems](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 - [Undirected minimum-ratio cycle problem with gradients and lengths](../almost-linear-flow-interior-point-method/undirected-min-ratio-cycle-problem.md)
 
 ## Proof depends on

@@ -9,7 +9,7 @@ Under a uniform random cut each non-loop edge is cut with probability $1/2$; app
 ## Depends on
 
 - [Approximation algorithms and approximation ratios](../../lp-based-approximation/part-01/approximation-algorithms-and-approximation-ratios.md)
-- [The word-RAM model](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

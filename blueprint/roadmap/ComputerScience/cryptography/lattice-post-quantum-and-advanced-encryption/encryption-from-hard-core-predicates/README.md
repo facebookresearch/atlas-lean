@@ -49,6 +49,6 @@ needs a resource-bounded class of predictors.
 - [Semantic security and indistinguishability](../../security-games-and-reductions/semantic-security-and-indistinguishability/README.md): the security notions achieved.
 - [Goldwasser–Micali encryption](../../public-key-encryption-and-key-exchange/goldwasser-micali-encryption/README.md): the original
   probabilistic encryption scheme, from quadratic residuosity.
-- [Goldreich–Levin theorem](../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/goldreich-levin-theorem/README.md):
+- [Goldreich–Levin theorem](../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/goldreich-levin-theorem/README.md):
   the hard-core predicate that every one-way permutation has.
 - [RSA cryptosystem](../../public-key-encryption-and-key-exchange/rsa-cryptosystem/README.md): a candidate trapdoor permutation.

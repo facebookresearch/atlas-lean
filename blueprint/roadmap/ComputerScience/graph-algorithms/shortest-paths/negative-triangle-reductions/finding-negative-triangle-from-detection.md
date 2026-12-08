@@ -13,7 +13,7 @@ Halve each part and run the detector on the eight induced subgraphs; recurse int
 ## Depends on
 
 - [Negative triangles in tripartite weighted graphs](negative-triangle.md)
-- [Fine-grained reductions](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/fine-grained-reductions.md)
+- [Fine-grained reductions](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/fine-grained-reductions.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ $\alpha \le 1$ ([at $\theta = \pi$](gw-constant-le-one.md)).
 
 ## Background
 
-- [MAX-CUT has no PTAS unless P = NP](../../../../TheoryOfComputation/pcp-and-inapproximability/inapproximability-of-max-cut/max-cut-no-ptas.md):
+- [MAX-CUT has no PTAS unless P = NP](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/inapproximability-of-max-cut/max-cut-no-ptas.md):
   the unconditional hardness side of the same problem.
 
 ## Related topics

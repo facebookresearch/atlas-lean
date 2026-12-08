@@ -14,7 +14,7 @@ From an instance $(w_1, \dots, w_n), (w'_1, \dots, w'_n)$ of Post's corresponden
 
 ## Informally uses
 
-- [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Sources
 

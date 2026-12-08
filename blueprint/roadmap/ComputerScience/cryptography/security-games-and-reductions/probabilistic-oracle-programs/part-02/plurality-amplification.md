@@ -8,7 +8,7 @@ The plurality differs from $a$ only if $a$ occurs in at most half of the runs. T
 
 ## Depends on
 
-- [Error reduction for BPP](../../../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-probabilistic-classes-rp-and-bpp/error-reduction-for-bpp.md)
+- [Error reduction for BPP](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/bounded-error-probabilistic-classes-rp-and-bpp/error-reduction-for-bpp.md)
 
 ## Proof depends on
 

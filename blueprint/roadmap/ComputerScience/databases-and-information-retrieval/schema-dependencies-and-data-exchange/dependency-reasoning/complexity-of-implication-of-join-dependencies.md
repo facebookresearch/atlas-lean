@@ -13,7 +13,7 @@ proofs credited in that book's bibliographic notes for Chapter 8 and cites them 
 ## Depends on
 
 - [Join dependencies and multivalued dependencies](../dependencies-and-the-chase/multivalued-and-join-dependencies/join-dependencies-and-multivalued-dependencies.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 - [Functional dependency](../functional-dependencies/fd.md)
 - [A functional dependency holds in a relation](../functional-dependencies/holds-in.md)
 

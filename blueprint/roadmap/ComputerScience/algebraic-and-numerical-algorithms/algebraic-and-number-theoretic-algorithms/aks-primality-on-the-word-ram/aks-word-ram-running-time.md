@@ -10,16 +10,16 @@ Correctness is the AKS theorem. The search for $r$ stops at some $r \le \max\{3,
 
 ## Depends on
 
-- [PRIMES is in P](../../../../TheoryOfComputation/polynomial-time-problems/aks-primality-test/primes-in-p.md)
+- [PRIMES is in P](../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/aks-primality-test/primes-in-p.md)
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 - [Multiplicative order modulo $n$](../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 - [Perfect-power detection by integer roots](perfect-power-detection.md)
 - [Arithmetic in the ring of polynomials modulo X^r - 1 and n](arithmetic-modulo-x-r-minus-one.md)
 
 ## Proof depends on
 
-- [PRIMES is in P](../../../../TheoryOfComputation/polynomial-time-problems/aks-primality-test/primes-in-p.md)
+- [PRIMES is in P](../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/aks-primality-test/primes-in-p.md)
 - [Existence of a small modulus of large order](small-modulus-of-large-order.md)
 - [Polynomial Fermat congruence characterizes primes](polynomial-fermat-congruence.md)
 - [Perfect-power detection by integer roots](perfect-power-detection.md)

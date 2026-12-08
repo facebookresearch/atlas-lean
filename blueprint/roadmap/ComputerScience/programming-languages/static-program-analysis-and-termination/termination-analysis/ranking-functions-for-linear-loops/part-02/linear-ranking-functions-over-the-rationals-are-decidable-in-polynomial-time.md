@@ -5,13 +5,13 @@ The problem $\mathrm{LinRF}(\mathbb{Q})$, whether a rational multipath [linear-c
 ## Depends on
 
 - [Linear ranking functions](linear-ranking-functions.md)
-- [The complexity class P](../../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 - [Linear-constraint loops](linear-constraint-loops.md)
 
 ## Proof depends on
 
 - [Podelski–Rybalchenko certificates for linear ranking functions](podelski-rybalchenko-certificates-for-linear-ranking-functions.md)
-- [Linear programming is in P (Khachiyan)](../../../../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md)
+- [Linear programming is in P (Khachiyan)](../../../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/linear-programming-feasibility/lp-in-p.md)
 
 ## Sources
 

@@ -11,7 +11,7 @@ The dynamic program over pairs of suffixes therefore computes $d(x, y)$ and an o
 ## Depends on
 
 - [Edit distance under general letter costs](general-cost-edit-distance.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

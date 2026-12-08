@@ -10,12 +10,12 @@ and optimal strategies are computable in polynomial time by linear programming.
 
 This node states a precise result. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
 
-- Proof prerequisite: an optimal solution of a feasible, bounded linear program with rational data is computable in time polynomial in its bit size (Khachiyan's ellipsoid method with the standard bit-size bounds); [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md) states only the feasibility decision.
+- Proof prerequisite: an optimal solution of a feasible, bounded linear program with rational data is computable in time polynomial in its bit size (Khachiyan's ellipsoid method with the standard bit-size bounds); [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/linear-programming-feasibility/lp-in-p.md) states only the feasibility decision.
 
 ## Proof depends on
 
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
-- [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md)
+- [Linear programming is in P (Khachiyan)](../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/linear-programming-feasibility/lp-in-p.md)
 
 ## Related topics
 

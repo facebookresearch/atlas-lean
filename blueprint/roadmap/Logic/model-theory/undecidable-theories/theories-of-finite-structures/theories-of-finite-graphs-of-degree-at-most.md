@@ -17,7 +17,7 @@ The first-order theory of the class of finite graphs of vertex-degree at most 3,
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

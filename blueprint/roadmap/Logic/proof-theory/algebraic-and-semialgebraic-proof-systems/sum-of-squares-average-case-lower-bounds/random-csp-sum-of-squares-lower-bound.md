@@ -33,7 +33,7 @@ In particular constant-degree, hence polynomial-time, SoS needs $\tilde{\Omega}(
 ## Depends on
 
 - [Sums-of-Squares proof system](../sums-of-squares-proof-system.md)
-- [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
+- [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/finite-templates-and-csp-of-a.md)
 
 ## Proof depends on
 

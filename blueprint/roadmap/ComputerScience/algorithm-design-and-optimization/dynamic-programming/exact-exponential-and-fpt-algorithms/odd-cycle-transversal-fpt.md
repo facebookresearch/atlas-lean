@@ -8,8 +8,8 @@ Iterative compression over $n$ vertices, at most $3^{k+1}$ guesses per compressi
 
 ## Depends on
 
-- [Odd cycle transversal instances](../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/odd-cycle-transversal/odd-cycle-transversal-instance.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [Odd cycle transversal instances](../../../../TheoryOfComputation/np-hard-graph-problems/feedback-sets-and-graph-editing/odd-cycle-transversal/odd-cycle-transversal-instance.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

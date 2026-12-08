@@ -14,9 +14,9 @@ More generally, the theory of the lattice of effectively open sets is *hereditar
 
 ## Depends on
 
-- [Standard enumeration of the recursively enumerable sets](../../../../TheoryOfComputation/degrees-and-hierarchies/productive-creative-simple-and-immune-sets/enum-re.md)
+- [Standard enumeration of the recursively enumerable sets](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/productive-creative-simple-and-immune-sets/enum-re.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

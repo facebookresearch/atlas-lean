@@ -6,7 +6,7 @@ $$
 s=(q+x)\bmod 8,\qquad D=M(r,0,M(e,s,q)).
 $$
 
-Start the circuit and the recurrence at any common word and give both machines any finite sequence of inputs. At each rising edge, take that edge as time $0$ and write $d(t)$ for the word on the register's data pins. Assume $d(0)=D$ as computed above. Also assume the [capture check at the receiving register](../../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md) with zero clock uncertainty: for nonnegative setup and hold times, $d(t)=d(0)$ whenever $-t_{setup}\le t<t_{hold}$. Then the register outputs, including the initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
+Start the circuit and the recurrence at any common word and give both machines any finite sequence of inputs. At each rising edge, take that edge as time $0$ and write $d(t)$ for the word on the register's data pins. Assume $d(0)=D$ as computed above. Also assume the [capture check at the receiving register](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md) with zero clock uncertainty: for nonnegative setup and hold times, $d(t)=d(0)$ whenever $-t_{setup}\le t<t_{hold}$. Then the register outputs, including the initial word, equal the states of the [accumulator instruction recurrence](accumulator-instruction-step.md) at every edge. This is equality of sampled words, not of continuous-time waveforms.
 
 ## Wire the feedback before tracing it
 
@@ -42,17 +42,17 @@ The observed words are **0, 6, 6, 3, 0**. On the add-five edge an unbounded inte
 
 - [Instruction step of a three-bit accumulator](accumulator-instruction-step.md)
 - [A rising-edge register with reset and enable](reset-enable-register.md)
-- [Capture check at the receiving register](../../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
-- [Static two-path multiplexer function](../../../../TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
-- [Ripple-carry adder](../../../../TheoryOfComputation/circuit-complexity/ripple-carry-adder/ripple-carry-adder.md)
+- [Capture check at the receiving register](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
+- [Static two-path multiplexer function](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
+- [Ripple-carry adder](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/ripple-carry-adder/ripple-carry-adder.md)
 
 ## Proof depends on
 
 - [Instruction step of a three-bit accumulator](accumulator-instruction-step.md)
 - [A rising-edge register with reset and enable](reset-enable-register.md)
-- [Capture check at the receiving register](../../../../TheoryOfComputation/circuit-complexity/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
-- [Static two-path multiplexer function](../../../../TheoryOfComputation/circuit-complexity/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
-- [Sum bits of the ripple-carry adder](../../../../TheoryOfComputation/circuit-complexity/ripple-carry-adder/ripple-carry-adder-sum.md)
+- [Capture check at the receiving register](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/boolean-circuits/contamination-delays-and-hold-time-certificates/capture-met.md)
+- [Static two-path multiplexer function](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/mux-function.md)
+- [Sum bits of the ripple-carry adder](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/ripple-carry-adder/ripple-carry-adder-sum.md)
 
 ## Sources
 

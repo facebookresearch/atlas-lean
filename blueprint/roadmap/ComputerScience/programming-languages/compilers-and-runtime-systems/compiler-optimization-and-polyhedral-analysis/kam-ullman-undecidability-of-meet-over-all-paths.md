@@ -25,7 +25,7 @@ Reduce from the *Modified Post Correspondence Problem* (MPCP) over a decimal dig
 ## Proof depends on
 
 - [The meet-over-all-paths solution versus the fixed-point solution](../../static-program-analysis-and-termination/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)
-- [MPCP is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
+- [MPCP is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
 
 ## Sources
 

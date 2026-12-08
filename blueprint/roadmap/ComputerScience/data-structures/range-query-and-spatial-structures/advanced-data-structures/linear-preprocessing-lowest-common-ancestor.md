@@ -5,7 +5,7 @@ Let $T$ be a rooted ordered tree with $n\ge1$ vertices numbered $0,\ldots,n-1$, 
 ## Depends on
 
 - [Rooted ordered tree](../../disjoint-sets-and-dynamic-trees/euler-tour-tree/tree.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

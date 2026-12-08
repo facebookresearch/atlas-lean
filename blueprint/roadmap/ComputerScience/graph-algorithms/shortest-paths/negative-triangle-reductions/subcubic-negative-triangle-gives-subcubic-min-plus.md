@@ -16,8 +16,8 @@ Compose the three steps: finding by halving, APNT by blocking with block size $s
 
 - [Negative triangles in tripartite weighted graphs](negative-triangle.md)
 - [Min-plus matrix powers give shortest path weights with at most $r$ edges](../all-pairs-shortest-paths-by-min-plus-products/matrix-pow-edge-bounded.md)
-- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
-- [Fine-grained reductions](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/fine-grained-reductions.md)
+- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
+- [Fine-grained reductions](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/fine-grained-reductions.md)
 
 ## Proof depends on
 

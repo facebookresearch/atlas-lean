@@ -5,7 +5,7 @@ For words over the integer alphabet $\{0, \dots, \sigma - 1\}$, there is a deter
 ## Depends on
 
 - [Burrows–Wheeler transform](../burrows-wheeler-transform-and-fm-index/bwt.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

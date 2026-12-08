@@ -119,7 +119,7 @@ Project: solve a two-dimensional Poisson problem and a convection–diffusion pr
 Outcomes: transform a symmetric positive definite system by a symmetric positive definite preconditioner without losing symmetry; predict the effect of a preconditioner from the spectrum of $M^{-1}A$; use Jacobi, SSOR and incomplete Cholesky preconditioners; explain fill-in in sparse elimination and why ordering matters.
 
 - [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md).
-- The NP-completeness of [minimum fill-in](../../TheoryOfComputation/np-completeness/graph-covering-and-domination/minimum-fill-in/README.md), which is why sparse direct solvers order heuristically.
+- The NP-completeness of [minimum fill-in](../../TheoryOfComputation/np-hard-graph-problems/feedback-sets-and-graph-editing/minimum-fill-in/README.md), which is why sparse direct solvers order heuristically.
 - [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
 
 Project: precondition CG for a variable-coefficient diffusion matrix by Jacobi and by incomplete Cholesky; plot the spectra of $M^{-1}A$ and the iteration counts against the grid size.

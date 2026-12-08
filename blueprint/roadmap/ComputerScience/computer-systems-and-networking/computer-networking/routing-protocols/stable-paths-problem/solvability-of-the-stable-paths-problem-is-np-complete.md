@@ -9,7 +9,7 @@ Deciding whether an instance of the [stable paths problem](../../../../../GameTh
 ## Proof depends on
 
 - [Absence of dispute wheels guarantees a unique stable assignment and convergence](../../../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/interdomain-routing-games/absence-of-dispute-wheels-guarantees-a-unique-stable-assignment-and-convergence.md): DISAGREE has two solutions and BAD GADGET none.
-- [3-SAT is NP-hard](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md): the source problem of the reduction.
+- [3-SAT is NP-hard](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md): the source problem of the reduction.
 
 ## Sources
 

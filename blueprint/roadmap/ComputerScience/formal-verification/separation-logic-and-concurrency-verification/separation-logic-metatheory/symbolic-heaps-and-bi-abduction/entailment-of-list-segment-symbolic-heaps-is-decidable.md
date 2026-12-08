@@ -5,7 +5,7 @@ Validity of an entailment $\Pi \mid \Sigma \vdash \Pi' \mid \Sigma'$ between [sy
 ## Depends on
 
 - [Symbolic heaps with list segments](symbolic-heaps-with-list-segments.md)
-- [The class coNP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)
+- [The class coNP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)
 
 ## Proof depends on
 

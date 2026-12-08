@@ -8,7 +8,7 @@ Every seed gives a feasible set of at most $k$ centers, and for every certificat
 
 ## Depends on
 
-- [Native finite-alphabet TM2 machine step, input and output](../../../../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Native finite-alphabet TM2 machine step, input and output](../../../../../TheoryOfComputation/models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/finite-alphabet-tm2-binary-abi.md)
 - Capped integral metric input with exact-size anchor, deterministic nearest-center assignment, comparison certificate, unary precision and finite seed law.
 
 ## Expansion

@@ -18,7 +18,7 @@ Following Razborov's corruption argument for disjointness, sample a random parti
 
 ## Proof depends on
 
-- [Randomized communication complexity of disjointness](../../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/rand-complexity-disj-fn-ge.md)
+- [Randomized communication complexity of disjointness](../../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/rand-complexity-disj-fn-ge.md)
 
 ## Sources
 

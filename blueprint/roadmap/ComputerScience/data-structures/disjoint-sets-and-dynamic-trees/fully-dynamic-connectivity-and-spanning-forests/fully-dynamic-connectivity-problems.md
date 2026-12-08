@@ -10,10 +10,10 @@ Costs are measured on the word RAM with words of $\Theta(\log n)$ bits, per oper
 
 ## Depends on
 
-- [Dynamic graph problems](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
+- [Dynamic graph problems](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 - [Spanning forest of an input graph](../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/is-spanning-forest.md)
 - [Connected components via union-find](../disjoint-set-data-structure/connected-components.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

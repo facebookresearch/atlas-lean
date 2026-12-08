@@ -19,7 +19,7 @@ The $\Omega(\log n)$ term holds already for constant-factor approximation and fo
 
 ## Proof depends on
 
-- [Yao's minimax principle for communication complexity](../../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
+- [Yao's minimax principle for communication complexity](../../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
 
 ## Sources
 

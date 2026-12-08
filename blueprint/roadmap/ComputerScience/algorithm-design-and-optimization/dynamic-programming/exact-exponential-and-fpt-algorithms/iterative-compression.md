@@ -8,7 +8,7 @@ $G_{i+1} - (X_i \cup \{v_{i+1}\}) = G_i - X_i \in \Pi$. If $X$ is a solution for
 
 ## Depends on
 
-- [Odd cycle transversal instances](../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/odd-cycle-transversal/odd-cycle-transversal-instance.md)
+- [Odd cycle transversal instances](../../../../TheoryOfComputation/np-hard-graph-problems/feedback-sets-and-graph-editing/odd-cycle-transversal/odd-cycle-transversal-instance.md)
 
 ## Sources
 

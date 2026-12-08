@@ -9,18 +9,18 @@ For an $n$-qubit pure state $|\psi\rangle$ the following are equivalent:
 4. $|\psi\rangle$ is determined, up to a global phase, by the group of Pauli operators that stabilize it.
 
 States with these properties are exactly the
-[stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md).
+[stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md).
 
 ## Depends on
 
 - [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
 
 ## Proof depends on
 
 - [Canonical form of Clifford circuits](canonical-form-of-clifford-circuits.md)
-- [Stabilizer measurement rule](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-measurement-rule.md)
+- [Stabilizer measurement rule](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-measurement-rule.md)
 - [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md)
 
 ## Sources

@@ -11,11 +11,11 @@ The same paper proves reachability PSPACE-complete for transfer $\mathbb{Z}$-VAS
 ## Depends on
 
 - [Vector addition systems](../../../part-02/vector-addition-systems.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable over the binary alphabet](../../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [The Post correspondence problem is undecidable over the binary alphabet](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 
 ## Expansion
 

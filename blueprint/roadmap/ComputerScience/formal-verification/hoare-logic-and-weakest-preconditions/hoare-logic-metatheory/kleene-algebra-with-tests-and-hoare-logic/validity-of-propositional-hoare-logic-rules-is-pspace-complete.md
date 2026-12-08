@@ -5,7 +5,7 @@ Deciding whether a rule of propositional Hoare logic, from premises $\{b_1\}\, p
 ## Depends on
 
 - [Kleene algebras with tests](kleene-algebras-with-tests.md)
-- [Polynomial space for decision problems](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 

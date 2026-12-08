@@ -12,11 +12,11 @@ At level $j$ with mean cell size $\lambda = |S|/2^j$, pairwise independence and 
 
 ## Depends on
 
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Proof depends on
 
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ Conventions: the dimension $n$ is fixed and the complex is the input. Since the 
 - [Integral singular homology](../../algebraic-topology/homology-cohomology/hurewicz-theorem/integral-homology.md)
 - [Homeomorphism](../../topological-spaces/homeomorphism.md)
 - [Triangulable closed manifold](../triangulation-conjecture/triangulable.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

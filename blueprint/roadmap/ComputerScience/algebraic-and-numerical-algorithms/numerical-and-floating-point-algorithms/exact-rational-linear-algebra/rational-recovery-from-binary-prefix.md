@@ -9,7 +9,7 @@ Two distinct fractions with denominators at most $N$ differ by at least $1/N^2$,
 ## Depends on
 
 - [Continued fractions recover the fraction in Shor's algorithm](../../../quantum-algorithms/shor-s-order-finding-algorithm/exists-convergent-eq-of-abs-sub-le.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 

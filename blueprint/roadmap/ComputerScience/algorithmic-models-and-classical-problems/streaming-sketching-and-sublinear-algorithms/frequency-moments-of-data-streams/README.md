@@ -60,6 +60,6 @@ the public coin of a communication protocol (see [the model](streaming-algorithm
 ## Related topics
 
 - [Median-of-means amplification](../../../../Probability/concentration-inequalities/median-of-means-amplification/README.md): the median trick that turns the constant-probability estimate into a high-probability one.
-- [Randomized communication protocols](../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/README.md): the disjointness lower bound from which the space lower bounds follow, the memory content being the message.
+- [Randomized communication protocols](../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/README.md): the disjointness lower bound from which the space lower bounds follow, the memory content being the message.
 - [MinHash and Jaccard similarity](../minhash-and-jaccard-similarity/README.md): another small-space randomized summary of a set, estimating similarity instead of moments.
 - [Universal hashing](../../../data-structures/hashing/universal-hashing/README.md): limited-independence hash families of the kind that supply the random signs.

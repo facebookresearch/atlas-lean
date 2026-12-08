@@ -13,7 +13,7 @@ The reduction uses one fixed CQ with four variables. In description-logic terms,
 - [Fluted fragment](fluted-fragment.md)
 - [Two-variable guarded fragment](two-variable-guarded-fragment.md)
 - [Answers of a conjunctive query](../../../../ComputerScience/databases-and-information-retrieval/conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

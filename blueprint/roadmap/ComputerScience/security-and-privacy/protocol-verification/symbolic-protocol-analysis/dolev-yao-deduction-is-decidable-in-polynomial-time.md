@@ -8,7 +8,7 @@ The system is local, and with its seven rules one saturation round only tries ea
 ## Depends on
 
 - [Dolev–Yao terms and intruder deduction](dolev-yao-terms-and-deduction.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 

@@ -10,7 +10,7 @@ The height lemma shows the starting offset is already a common prefix; the runni
 
 - [Suffix array](../../../data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
 - [The LCP array](../../../data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

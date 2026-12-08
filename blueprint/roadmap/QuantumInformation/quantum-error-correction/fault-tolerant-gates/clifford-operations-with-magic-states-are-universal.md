@@ -22,7 +22,7 @@ Pauli operator.
 
 - [Magic-state injection](magic-state-injection.md)
 - [Clifford plus $T$ is universal](../universal-gate-sets/clifford-plus-t-is-universal.md)
-- [Gottesman–Knill theorem](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md)
+- [Gottesman–Knill theorem](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md)
 
 ## Sources
 

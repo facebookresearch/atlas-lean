@@ -17,12 +17,12 @@ Case (a) of Corollary 16, with a single second-order variable and first-order va
 ## Depends on
 
 - [Second-order unification problems](second-order-unification-problems.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - Levy and Veanes, Theorem 14 and Corollary 15: a machine-acceptance encoding followed by a fixed universal-machine instance. Section 4 supplies the prescribed variable and occurrence transformations. A bare undecidable machine predicate does not give this bounded equation family.
-- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 
 ## Expansion
 

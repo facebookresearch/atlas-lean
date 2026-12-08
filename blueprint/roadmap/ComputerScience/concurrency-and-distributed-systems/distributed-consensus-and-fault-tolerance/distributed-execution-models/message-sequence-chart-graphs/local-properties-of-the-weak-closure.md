@@ -12,7 +12,7 @@ The property is fixed and the graph is the input. By contrast, checking LTL prop
 
 - [MSC graphs](msc-graphs.md)
 - [Weak closure and weak realizability of sets of MSCs](weak-closure-and-weak-realizability.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

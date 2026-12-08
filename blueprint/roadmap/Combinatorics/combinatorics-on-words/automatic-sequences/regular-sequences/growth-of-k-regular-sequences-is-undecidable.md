@@ -18,11 +18,11 @@ Every $k$-regular sequence over $\mathbb A$ is $O(n^\sigma)$ for some $\sigma\ge
 - [$k$-regular sequence](is-kregular-sequence.md)
 - [$k$-regular sequences over a ring](k-regular-sequences-over-a-ring.md)
 - [Bounded sequences](../../../../Analysis/sequences-and-series/summability/permanent-summability-methods/is-bounded.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
 ## Expansion
 

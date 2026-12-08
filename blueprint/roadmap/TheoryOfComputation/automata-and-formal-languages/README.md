@@ -1,0 +1,13 @@
+# Automata and formal languages
+
+Finite automata and regular languages, minimization and algebraic language theory, context-free and context-sensitive grammars and pushdown automata, automata on infinite words and infinite games, decision procedures for automata and word equations, and tree, weighted and data automata.
+
+- [Automata and regular expressions](regular-languages-and-finite-automata/README.md)
+- [Automaton minimization](automaton-minimization-and-algebraic-theory/README.md)
+- [Grammars, parsing and pushdown automata](context-free-grammars-and-parsing/README.md)
+- [Closure properties and pumping lemmas](context-free-closure-pumping-and-extensions/README.md)
+- [Context-sensitive languages](context-sensitive-and-chomsky-hierarchy/README.md)
+- [Automata on infinite words and infinite games](omega-automata-and-timed-models/README.md)
+- [Infinite games and reactive synthesis](infinite-games-and-reactive-synthesis/README.md)
+- [Decision procedures for automata, grammars and word equations](automata-decision-procedures-and-word-equations/README.md)
+- [Tree, weighted and data automata](tree-weighted-and-data-automata/README.md)

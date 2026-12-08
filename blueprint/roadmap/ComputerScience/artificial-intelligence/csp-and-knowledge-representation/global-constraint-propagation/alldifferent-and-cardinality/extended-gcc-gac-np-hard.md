@@ -13,14 +13,14 @@ When each value may occur only a number of times drawn from an arbitrary given s
 
 - [Global cardinality constraint and its value network](global-cardinality-constraint.md): the interval version being generalized.
 - [Decision problems of generalized arc consistency](../part-01/gac-reasoning-problems.md): GACSupport and GACDomain, and hardness under polynomial-time Turing reductions (Turing-NP-hardness).
-- [NP-complete decision problems](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md): the completeness notion of the first claim.
-- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in the completeness claim.
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): NP-completeness and NP-hardness.
-- [The complexity class P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md): the conclusion unless P $=$ NP.
+- [NP-complete decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md): the completeness notion of the first claim.
+- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in the completeness claim.
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): NP-completeness and NP-hardness.
+- [The complexity class P](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md): the conclusion unless P $=$ NP.
 
 ## Proof depends on
 
-- [Cook–Levin theorem: SAT is NP-complete](../../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md): the reduction is from SAT, satisfiability of encoded CNF formulas.
+- [Cook–Levin theorem: SAT is NP-complete](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md): the reduction is from SAT, satisfiability of encoded CNF formulas.
 - [Intractability transfers between the GAC decision problems](../part-01/gac-intractability-transfer.md): NP-hardness of NoGACWipeOut gives NP-hardness of GACSupport and GACDomain.
 
 ## Expansion

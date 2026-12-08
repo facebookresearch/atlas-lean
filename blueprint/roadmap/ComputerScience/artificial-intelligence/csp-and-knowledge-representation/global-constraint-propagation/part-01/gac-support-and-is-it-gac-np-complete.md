@@ -5,7 +5,7 @@ Deciding whether one value has a support on a global constraint, and deciding wh
 Let GACSupport and IsItGAC be the [decision problems of generalized arc consistency](gac-reasoning-problems.md), posed for a constraint type with encoded instances and one uniform polynomial-time evaluation algorithm, as on that page. The two concrete types below have polynomial-time recognizable encodings.
 
 1. For every such constraint type $\mathcal C$ whose set of valid encodings is decidable in polynomial time, GACSupport($\mathcal C$) and IsItGAC($\mathcal C$) belong to NP. (For a type whose valid encodings are only promised, the same certificates place the problems in the promise version of NP; ordinary NP membership can fail, because deciding validity may itself be hard.)
-2. Let $\mathcal C_{\to}$ be the type whose instances are encoded by a CNF formula $\varphi$ over Boolean variables $x_1,\dots,x_m$; the scope is $(X,x_1,\dots,x_m)$, all value labels are true and false, and the allowed tuples are those satisfying $X\to\varphi$. Then GACSupport($\mathcal C_{\to}$) is [NP-complete](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md), NP-hardness holding under polynomial-time many-one reductions.
+2. Let $\mathcal C_{\to}$ be the type whose instances are encoded by a CNF formula $\varphi$ over Boolean variables $x_1,\dots,x_m$; the scope is $(X,x_1,\dots,x_m)$, all value labels are true and false, and the allowed tuples are those satisfying $X\to\varphi$. Then GACSupport($\mathcal C_{\to}$) is [NP-complete](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md), NP-hardness holding under polynomial-time many-one reductions.
 3. Let $\mathcal C_{2}$ be the type whose instances are encoded by a number $n\ge1$ of variables and a binary relation on $\{r,g,b\}$ for each pair of distinct variables; a tuple is allowed when every pair of its entries lies in the corresponding relation (one global constraint of arity $n$, not $\binom n2$ separate binary constraints). Then IsItGAC($\mathcal C_{2}$) is NP-complete, NP-hardness holding under polynomial-time many-one reductions.
 
 IsItGAC on $\mathcal C_2$ asks whether a single global constraint is GAC on its domains; it is not the feasibility problem of a binary CSP, though the reduction below uses the same encoding of colourability.
@@ -13,14 +13,14 @@ IsItGAC on $\mathcal C_2$ asks whether a single global constraint is GAC on its 
 ## Depends on
 
 - [Decision problems of generalized arc consistency](gac-reasoning-problems.md): the problems GACSupport and IsItGAC and the encoding model.
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): membership in item 1.
-- [NP-complete decision problems](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md): the completeness notion.
-- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in items 2 and 3.
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): membership in item 1.
+- [NP-complete decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md): the completeness notion.
+- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in items 2 and 3.
 
 ## Proof depends on
 
-- [Cook–Levin theorem: SAT is NP-complete](../../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md): SAT, satisfiability of encoded CNF formulas of any clause width, is NP-hard; used in item 2.
-- [3-COLOR is NP-complete](../../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-3-coloring/part-09/col3-dec-np-complete.md): graph 3-colourability is NP-hard; used in item 3.
+- [Cook–Levin theorem: SAT is NP-complete](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md): SAT, satisfiability of encoded CNF formulas of any clause width, is NP-hard; used in item 2.
+- [3-COLOR is NP-complete](../../../../../TheoryOfComputation/np-hard-graph-problems/vertex-and-list-coloring/graph-3-coloring/part-09/col3-dec-np-complete.md): graph 3-colourability is NP-hard; used in item 3.
 
 ## Expansion
 

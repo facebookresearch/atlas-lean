@@ -15,8 +15,8 @@ with $(s, h) \models \mathtt{emp}$ iff $h$ is empty; $x = y$ iff $s(x) = s(y)$; 
 The paper also notes that the set of satisfiable formulas is not recursively enumerable either, and derives undecidability for $\mathrm{SL}(\ast, -\!\!\ast)$ extended with atoms expressing $\mathtt{reach}(x, y) = 2$ and $\mathtt{reach}(x, y) = 3$. In contrast, it shows that $\mathrm{SL}(\ast, \mathtt{reach}^+)$ and variants are PSPACE-complete.
 
 ## Depends on
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

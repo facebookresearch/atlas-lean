@@ -11,11 +11,11 @@ Huet and Lucchesi proved this independently, and Goldfarb later lowered the orde
 ## Depends on
 
 - [Higher-order unification and its order](higher-order-unification-and-its-order.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [MPCP is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
+- [MPCP is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
 
 ## Expansion
 

@@ -11,7 +11,7 @@ The decision version of the [spill everywhere problem](the-spill-everywhere-prob
 
 ## Proof depends on
 
-- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
+- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/set-covering-packing-and-matching/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
 
 ## Expansion
 

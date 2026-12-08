@@ -1,6 +1,6 @@
 # The number of stabilizer states
 
-The number of $n$-qubit [stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md),
+The number of $n$-qubit [stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md),
 counted as states up to global phase, is
 
 $$N_n = 2^n \prod_{k=0}^{n-1} \big( 2^{n-k} + 1 \big) = 2^{(1/2 + o(1)) n^2} .$$
@@ -13,7 +13,7 @@ generating sets. For example $N_1 = 6$, the states $|0\rangle, |1\rangle, |\pm\r
 
 ## Depends on
 
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 
 ## Proof depends on
 

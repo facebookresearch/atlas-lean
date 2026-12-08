@@ -8,7 +8,7 @@ Edmonds' Theorem 2 identifies each entry with a minor, and expanding the determi
 
 ## Depends on
 
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 

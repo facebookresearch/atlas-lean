@@ -9,7 +9,7 @@ The perfect matching game of a hypergraph asks two players, each given a vertex,
 
 A perfect classical strategy for $PM_G$ exists if and only if $G$ has a perfect [matching](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/strong-matchings-and-covers-in-hypergraphs/is-matching.md), a set of pairwise disjoint hyperedges covering $V$ (Theorem 3.9 of the source). For a graph the hyperedges are its edges.
 
-**Quantum perfect matching.** $G$ has a *quantum perfect matching* when $PM_G$ has a perfect [quantum strategy](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md): finite-dimensional Hilbert spaces $\mathcal{H}_A$, $\mathcal{H}_B$, a state $\psi \in \mathcal{H}_A \otimes \mathcal{H}_B$ and projective measurements for each question, winning with probability 1.
+**Quantum perfect matching.** $G$ has a *quantum perfect matching* when $PM_G$ has a perfect [quantum strategy](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md): finite-dimensional Hilbert spaces $\mathcal{H}_A$, $\mathcal{H}_B$, a state $\psi \in \mathcal{H}_A \otimes \mathcal{H}_B$ and projective measurements for each question, winning with probability 1.
 
 The source also states that quantum perfect matching of hypergraphs is undecidable (Theorem 6.11); its proof applies to hypergraphs the characterization of Theorem 6.4, which is proved for graphs and fails for hypergraphs. The hypergraphs on $\{1, 2, 3\}$ with edge sets $\{\{1,2,3\}, \{1,2\}\}$ and $\{\{1,2\}, \{2,3\}\}$ have the same line graph $K_2$, but only the first has a perfect matching: in the second, questions $1$ and $3$ force the intersecting answers $\{1,2\}$ and $\{2,3\}$, so not even a quantum strategy wins.
 
@@ -17,8 +17,8 @@ The source also states that quantum perfect matching of hypergraphs is undecidab
 
 - [Hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/erd-s-faber-lov-sz-conjecture/hypergraph.md)
 - [Matching in a hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/strong-matchings-and-covers-in-hypergraphs/is-matching.md)
-- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
-- [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md)
+- [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [Synchronous two-prover games](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md)
 
 ## Proof depends on
 

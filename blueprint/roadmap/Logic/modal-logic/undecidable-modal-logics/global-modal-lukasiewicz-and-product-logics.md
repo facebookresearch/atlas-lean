@@ -10,7 +10,7 @@ Whether these consequence relations are $\Pi^0_2$-complete, like the tautologies
 
 ## Depends on
 
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Kripke model](../kripke-semantics/kripke-model.md)
 
 ## Proof depends on

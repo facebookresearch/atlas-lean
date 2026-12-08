@@ -18,7 +18,7 @@ Both bounds come from augmented indexing over an alphabet $U$ of size $\Theta(1/
 ## Proof depends on
 
 - [Distinct elements needs Omega(1/eps^2 + log n) bits with constant failure probability](distinct-elements-space-lower-bound.md)
-- [Yao's minimax principle for communication complexity](../../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
+- [Yao's minimax principle for communication complexity](../../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
 
 ## Sources
 

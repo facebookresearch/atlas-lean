@@ -40,4 +40,4 @@
 - [Branch guard and product law of raw-band edit approximation](raw-band-branch-and-randomness-model.md)
 - [Answer, work, and footprint of the raw-band edit model](raw-band-answer-work-and-footprint.md)
 
-The conditional lower bound for edit distance under the Strong Exponential Time Hypothesis is [in fine-grained complexity](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/edit-distance-has-no-strongly-subquadratic.md).
+The conditional lower bound for edit distance under the Strong Exponential Time Hypothesis is [in fine-grained complexity](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/edit-distance-has-no-strongly-subquadratic.md).

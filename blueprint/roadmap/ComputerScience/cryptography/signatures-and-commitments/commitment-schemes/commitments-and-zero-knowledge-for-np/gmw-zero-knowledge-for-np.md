@@ -9,12 +9,12 @@ Nonuniform one-way functions give nonuniform pseudorandom generators and hence N
 ## Depends on
 
 - [Auxiliary-input computational zero knowledge](auxiliary-input-zero-knowledge.md)
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
-- [One-way function families](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [One-way function families](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 
 ## Proof depends on
 
-- [Nonuniform one-way functions yield nonuniform pseudorandom generators](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudoentropy-pairs-and-holenstein-construction/nonuniform-one-way-functions-yield-nonuniform-prgs.md)
+- [Nonuniform one-way functions yield nonuniform pseudorandom generators](../../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/pseudoentropy-pairs-and-holenstein-construction/nonuniform-one-way-functions-yield-nonuniform-prgs.md)
 - [Naor's commitment is computationally hiding and statistically binding](naor-commitment-security.md)
 - [Zero knowledge of the graph 3-coloring protocol](../../../zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/zero-knowledge-of-the-graph-3-coloring-protocol.md)
 - [Soundness of the graph 3-coloring protocol](../../../zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/soundness-of-the-graph-3-coloring-protocol.md)

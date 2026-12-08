@@ -13,7 +13,7 @@ The signature is part of the input in clause 1, and in clause 2 consists of unar
 
 - [Mints hierarchy of implicational-universal formulas](mints-hierarchy-of-implicational-universal.md)
 - [Natural deduction for intuitionistic first-order logic](../natural-deduction-for-intuitionistic-first-order-logic.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

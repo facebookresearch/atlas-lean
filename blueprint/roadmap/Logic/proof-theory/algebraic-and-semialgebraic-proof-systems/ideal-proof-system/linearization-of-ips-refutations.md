@@ -17,7 +17,7 @@ Write $C = \sum_{\vec{a} > \vec{0}} C_{\vec{a}}(\vec{x}) \vec{y}^{\vec{a}}$, usi
 
 - [Ideal Proof System](ideal-proof-system.md)
 - [Linear and circuit-restricted Ideal Proof Systems](linear-and-restricted-ideal-proof-systems.md)
-- [Polynomial-time computable functions](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Polynomial-time computable functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 

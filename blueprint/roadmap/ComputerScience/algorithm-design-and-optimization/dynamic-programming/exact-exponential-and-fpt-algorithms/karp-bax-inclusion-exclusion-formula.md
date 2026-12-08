@@ -14,7 +14,7 @@ A walk of $n$ vertices is a Hamiltonian path exactly when it visits every vertex
 
 ## Depends on
 
-- [HAMILTONIAN PATH (UNDIRECTED) as a decision problem](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/undirected-hamiltonian-path/hamiltonian-path-undirected-dec.md)
+- [HAMILTONIAN PATH (UNDIRECTED) as a decision problem](../../../../TheoryOfComputation/np-hard-graph-problems/hamiltonian-paths/undirected-hamiltonian-path/hamiltonian-path-undirected-dec.md)
 
 ## Sources
 

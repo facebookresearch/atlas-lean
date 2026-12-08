@@ -13,9 +13,9 @@ Consequently, Turing-NP-hardness of MaxGAC or of IsItGAC implies Turing-NP-hardn
 ## Depends on
 
 - [Decision problems of generalized arc consistency](gac-reasoning-problems.md): the five problems, the encoding model, Turing reductions and Turing-NP-hardness.
-- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the many-one reductions in item 3.
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): NP-hardness.
-- [The complexity class P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md): polynomial-time solvability and the conclusion unless P $=$ NP.
+- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the many-one reductions in item 3.
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): NP-hardness.
+- [The complexity class P](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md): polynomial-time solvability and the conclusion unless P $=$ NP.
 
 ## Proof depends on
 

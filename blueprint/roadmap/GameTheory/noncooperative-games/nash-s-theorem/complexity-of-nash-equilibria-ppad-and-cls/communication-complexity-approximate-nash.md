@@ -11,7 +11,7 @@ Start from a query lower bound for an End-of-Line-type search problem and lift i
 - [Mixed Nash equilibrium](../is-mixed-nash.md)
 - [Nash equilibrium of a bimatrix game](../../bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash.md)
 - [Correlated equilibrium](../../correlated-equilibria/is-correlated-eq.md)
-- [Randomized communication complexity](../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/rand-complexity.md)
+- [Randomized communication complexity](../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/rand-complexity.md)
 
 ## Proof depends on
 

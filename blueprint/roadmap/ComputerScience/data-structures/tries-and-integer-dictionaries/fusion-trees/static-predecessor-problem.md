@@ -4,7 +4,7 @@ Given a set $K$ of $n$ distinct $w$-bit keys, a *predecessor structure* answers,
 
 ## Depends on
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

@@ -19,8 +19,8 @@ P-completeness of the general circuit value problem does not by itself give hard
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](datalog-programs-and-the-immediate-consequence-operator.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
-- [Log-space many-one reductions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space-red.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
+- [Log-space many-one reductions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/log-space-red.md)
 
 ## Proof depends on
 
@@ -28,7 +28,7 @@ P-completeness of the general circuit value problem does not by itself give hard
 
 ## Related topics
 
-- [The Circuit Value Problem is P-complete](../../../../TheoryOfComputation/completeness-other-classes/circuit-value-problem/cvp-p-complete.md)
+- [The Circuit Value Problem is P-complete](../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/circuit-value-problem/cvp-p-complete.md)
 
 ## Sources
 

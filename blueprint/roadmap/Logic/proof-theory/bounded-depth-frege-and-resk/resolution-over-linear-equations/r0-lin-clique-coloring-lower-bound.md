@@ -12,7 +12,7 @@ R$^0$(lin) has polynomial upper bounds on interpolant circuits, and its refutati
 
 ## Expansion
 
-The set of assignments satisfying an R$^0$(lin)-line with $N$ variables has communication complexity $O(\log N)$ in the Karchmer-Wigderson-style task of Krajíček's interpolation theorem, because an R$^0$(lin)-line is a constant number of blocks of equations sharing one linear form with constant coefficients, plus one clause, and the players can evaluate each block by exchanging the values of their partial sums of that form. Krajíček's semantic interpolation then gives separating circuits of size $(m+n)2^{O(\log N)}$. For the lower bounds, a refutation with low-communication lines yields, by Bonet-Pitassi-Raz, a monotone circuit of size $m\cdot2^{3\zeta+1}$ computing a clique separator, and the [Alon-Boppana monotone lower bound](../../../../TheoryOfComputation/circuit-complexity/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md) for clique separators gives the stated sizes. The clique-coloring formulas are the standard hard instances for feasible interpolation, as in resolution and cutting planes.
+The set of assignments satisfying an R$^0$(lin)-line with $N$ variables has communication complexity $O(\log N)$ in the Karchmer-Wigderson-style task of Krajíček's interpolation theorem, because an R$^0$(lin)-line is a constant number of blocks of equations sharing one linear form with constant coefficients, plus one clause, and the players can evaluate each block by exchanging the values of their partial sums of that form. Krajíček's semantic interpolation then gives separating circuits of size $(m+n)2^{O(\log N)}$. For the lower bounds, a refutation with low-communication lines yields, by Bonet-Pitassi-Raz, a monotone circuit of size $m\cdot2^{3\zeta+1}$ computing a clique separator, and the [Alon-Boppana monotone lower bound](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md) for clique separators gives the stated sizes. The clique-coloring formulas are the standard hard instances for feasible interpolation, as in resolution and cutting planes.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ The set of assignments satisfying an R$^0$(lin)-line with $N$ variables has comm
 
 ## Proof depends on
 
-- [Alon–Boppana monotone clique lower bound](../../../../TheoryOfComputation/circuit-complexity/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md)
+- [Alon–Boppana monotone clique lower bound](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md)
 
 ## Sources
 

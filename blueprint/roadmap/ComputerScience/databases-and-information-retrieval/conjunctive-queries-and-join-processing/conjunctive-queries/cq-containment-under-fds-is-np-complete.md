@@ -14,7 +14,7 @@ of conjunctive queries by taking $\Sigma$ empty.
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 - [Functional dependency](../../schema-dependencies-and-data-exchange/functional-dependencies/fd.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 - [A functional dependency holds in a relation](../../schema-dependencies-and-data-exchange/functional-dependencies/holds-in.md)
 
 ## Proof depends on
@@ -25,7 +25,7 @@ of conjunctive queries by taking $\Sigma$ empty.
 - [The chase for functional dependencies runs in polynomial time](../../schema-dependencies-and-data-exchange/dependency-reasoning/chase-for-functional-and-inclusion-dependencies/the-fd-chase-runs-in-polynomial-time.md)
 - [Universality of the chase for functional dependencies](../../schema-dependencies-and-data-exchange/dependency-reasoning/chase-for-functional-and-inclusion-dependencies/universality-of-the-fd-chase.md)
 - [Homomorphism theorem for conjunctive queries with constants](cores-and-minimization/homomorphism-theorem-for-conjunctive-queries-with-constants.md)
-- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/not-yet-classified/part-01/part-10/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
+- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/database-design-and-query-hardness/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
 
 ## Sources
 

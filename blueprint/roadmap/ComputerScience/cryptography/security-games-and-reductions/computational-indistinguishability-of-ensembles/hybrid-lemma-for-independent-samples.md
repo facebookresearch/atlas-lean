@@ -13,7 +13,7 @@ Define hybrids $H_i$ whose first $i$ coordinates come from $Y$ and the rest from
 ## Depends on
 
 - [Computational indistinguishability of distribution ensembles](computational-indistinguishability-of-ensembles.md)
-- [Samplable distributions](../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/samplable.md)
+- [Samplable distributions](../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/samplable.md)
 
 ## Proof depends on
 

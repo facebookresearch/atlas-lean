@@ -5,7 +5,7 @@ There is a deterministic word-RAM program that, given an $n$-vertex weighted mul
 ## Depends on
 
 - [Correctness of the Stoer-Wagner minimum cut algorithm](stoer-wagner-correctness.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

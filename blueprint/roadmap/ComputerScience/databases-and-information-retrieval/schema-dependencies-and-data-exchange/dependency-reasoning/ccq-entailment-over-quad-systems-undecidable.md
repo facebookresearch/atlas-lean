@@ -18,11 +18,11 @@ The proof reduces from non-emptiness of the intersection of the languages of two
 
 - [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Tuple- and equality-generating dependencies and the chase](../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Whether two context-free languages intersect is undecidable](../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-overlap.md)
+- [Whether two context-free languages intersect is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-overlap.md)
 
 ## Expansion
 

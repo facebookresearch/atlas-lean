@@ -15,7 +15,7 @@ that of $e$ that is the identity on constants and maps output tuple to output tu
 ## Depends on
 
 - [Relational algebra queries](../../relational-model-and-query-languages/relational-algebra/expr.md)
-- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

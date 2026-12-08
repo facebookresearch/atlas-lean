@@ -9,7 +9,7 @@
 ## Depends on
 
 - [Private information retrieval schemes](../part-02/pir-schemes.md)
-- [Locally decodable codes and smooth decoders](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/locally-decodable-codes/locally-decodable-codes-and-smooth-decoders.md)
+- [Locally decodable codes and smooth decoders](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/locally-decodable-codes/locally-decodable-codes-and-smooth-decoders.md)
 
 ## Sources
 

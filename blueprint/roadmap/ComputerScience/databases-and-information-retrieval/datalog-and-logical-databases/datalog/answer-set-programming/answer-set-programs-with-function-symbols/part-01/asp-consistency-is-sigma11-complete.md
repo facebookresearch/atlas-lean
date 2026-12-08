@@ -9,7 +9,7 @@ The source recalls that this completeness was proved earlier by Marek, Nerode an
 ## Depends on
 
 - [Answer sets of normal programs with function symbols](answer-sets-of-normal-programs.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ Reactive synthesis was already known to be undecidable on finite and on infinite
 ## Depends on
 
 - [Metric temporal logic](metric-temporal-logic.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

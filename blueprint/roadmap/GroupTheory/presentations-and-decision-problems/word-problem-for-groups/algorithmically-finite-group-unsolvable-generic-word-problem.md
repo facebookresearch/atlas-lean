@@ -11,8 +11,8 @@ Infinite computably presented algorithmically finite groups (Dehn monsters) exis
 - [Solvable word problem](word-problem-solvable.md)
 - [Group](../../group-basics/group.md)
 - [Recursively presented group](../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

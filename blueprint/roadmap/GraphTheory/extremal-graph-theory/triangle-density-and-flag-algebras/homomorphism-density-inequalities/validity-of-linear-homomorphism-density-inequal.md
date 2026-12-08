@@ -24,11 +24,11 @@ Since products of homomorphism densities are densities of disjoint unions, the s
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Homomorphism density](../../../random-graphs/graph-limits/hom-density.md)
 - [Edge weight of a simple graph](../../../random-graphs/graph-limits/adj-weight.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
 ## Expansion
 

@@ -4,8 +4,8 @@
 
 ## Depends on
 
-- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 - [Metric cost function](../../../../algorithm-design-and-optimization/approximation-algorithms/double-tree-approximation-for-metric-tsp/is-metric-cost.md)
 - [Approximation algorithms and approximation ratios](../../../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-01/approximation-algorithms-and-approximation-ratios.md)
 

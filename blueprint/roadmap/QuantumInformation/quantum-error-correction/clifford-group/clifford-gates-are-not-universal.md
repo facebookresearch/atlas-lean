@@ -14,7 +14,7 @@ operator is a scalar.
 
 ## Depends on
 
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 - [Universal gate set](../universal-gate-sets/universal-gate-set.md)
 
 ## Proof depends on
@@ -24,7 +24,7 @@ operator is a scalar.
 
 ## Related topics
 
-- [Gottesman–Knill theorem](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md)
+- [Gottesman–Knill theorem](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md)
 
 ## Sources
 

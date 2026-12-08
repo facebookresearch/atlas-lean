@@ -8,7 +8,7 @@ Members have density above $1/2$, a margin of $\varepsilon/2$ above the threshol
 
 ## Depends on
 
-- [Local test on a proof string](../../../../TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/local-test-on-a-proof-string.md)
+- [Local test on a proof string](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/pcp-verifiers-and-local-tests/local-test-on-a-proof-string.md)
 
 ## Sources
 

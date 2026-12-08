@@ -9,7 +9,7 @@ There are $O(n)$ calls to `canonize`. Each whole edge it consumes deletes a none
 ## Depends on
 
 - [Unmarked compressed suffix tree](unmarked-compressed-suffix-tree.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

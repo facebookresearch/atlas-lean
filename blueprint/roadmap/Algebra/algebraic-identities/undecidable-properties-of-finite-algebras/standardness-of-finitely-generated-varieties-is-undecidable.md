@@ -28,7 +28,7 @@ Clause 2 answers Problem 9.3 of Clark, Davey, Freese and Jackson. Their Problem 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Inverse limit as compatible tuples](../../../Topology/general-topology/inverse-limits-of-topological-spaces/carrier.md)
 - [Congruences of an algebra](congruences-of-an-algebra.md)
-- [Predicates decidable by a single-tape Turing machine](../../../TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/single-tape-decidable.md)
+- [Predicates decidable by a single-tape Turing machine](../../../TheoryOfComputation/models-of-computation-and-computability/turing-machines/decidable-and-recognizable-predicates-on-single/single-tape-decidable.md)
 
 ## Proof depends on
 

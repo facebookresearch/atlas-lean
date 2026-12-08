@@ -17,7 +17,7 @@ Combine the operation count of Dijkstra's algorithm with the Fredman-Tarjan amor
 - [Dijkstra's algorithm in priority-queue operations](dijkstra-priority-queue-operation-count.md)
 - [Decrease-key in a Fibonacci heap](../../../data-structures/heaps-and-priority-queues/fibonacci-heap/decrease-key.md)
 - [Compressed-sparse-row encoding of a directed graph](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/word-ram-integer-algorithms/compressed-sparse-row-graph-encoding.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

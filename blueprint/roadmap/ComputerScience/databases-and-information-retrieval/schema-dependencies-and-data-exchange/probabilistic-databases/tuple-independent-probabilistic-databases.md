@@ -17,7 +17,7 @@ it are $\#P$-hardness results.
 ## Depends on
 
 - [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [The counting class $\#P$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [The counting class $\#P$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md)
 
 ## Sources
 

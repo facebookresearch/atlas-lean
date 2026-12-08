@@ -15,13 +15,13 @@ A constant-factor estimator run in parallel selects a subsampling level at which
 ## Depends on
 
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
-- [The word-RAM model](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
 - [Constant-factor estimation of the number of distinct elements](../../streaming-and-memory-hierarchy-models/part-01/constant-factor-estimation-of-the-number-of.md)
 - [Universal hash family](../../../../data-structures/hashing/universal-hashing/is-universal.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 - [Chebyshev's inequality](../../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Sources

@@ -7,12 +7,12 @@ Deciding whether a CTL* state formula is true in a given state of a finite Kripk
 - [State formulas of CTL$^{\ast}$](../ctl/ctl-state-and-path-formulas/state-formula.md)
 - [Satisfaction of CTL$^{\ast}$ state formulas](../ctl/ctl-state-and-path-formulas/state-sat.md)
 - [Serial transition systems](../computation-tree-logic/serial.md)
-- [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 
 - [Model checking CTL* by reduction to LTL](model-checking-ctl-by-reduction-to-ltl.md)
-- [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../TheoryOfComputation/completeness-other-classes/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
+- [Satisfiability, validity and model checking of LTL are PSPACE-complete](../../../TheoryOfComputation/structural-complexity/completeness-beyond-np/satisfiability-and-model-checking-for-linear-tem/ltl-pspace-complete.md)
 
 ## Sources
 

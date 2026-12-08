@@ -8,7 +8,7 @@ Approximate each gate within $\varepsilon/T$ by Solovay-Kitaev; errors of approx
 
 ## Depends on
 
-- [BQP](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 - [Dense inverse-closed gate sets and epsilon-nets in SU(d)](dense-gate-sets-and-epsilon-nets.md)
 
 ## Proof depends on

@@ -18,7 +18,7 @@ Both parts use semantic characterizations of refutations restricted to a fixed s
 
 - [Polynomial calculus](../polynomial-calculus.md)
 - [Sums-of-Squares proof system](../sums-of-squares-proof-system.md)
-- [Polynomial-time computable functions](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Polynomial-time computable functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 

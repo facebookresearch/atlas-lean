@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 The two side lengths of each rectangle and the two allowed axis-aligned orientations.
 

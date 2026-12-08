@@ -10,12 +10,12 @@ A polynomial bound lets a nondeterministic machine guess a short proof word and 
 
 - [Cook–Reckhow propositional proof systems](cookreckhow-propositional-proof-systems.md)
 - [Polynomial bounds on proof length in symbols](polynomial-bounds-on-proof-word-length.md)
-- [The class NP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
-- [The class coNP](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)
+- [The class NP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [The class coNP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)
 
 ## Proof depends on
 
-- [coNP-completeness of UNSAT](../../../TheoryOfComputation/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
+- [coNP-completeness of UNSAT](../../../TheoryOfComputation/structural-complexity/completeness-beyond-np/unsatisfiability/unsat-conp-complete.md)
 
 ## Sources
 

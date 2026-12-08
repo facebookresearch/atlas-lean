@@ -7,7 +7,7 @@ Deciding whether a finite set of existential rules has only finite fair restrict
 ## Depends on
 
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

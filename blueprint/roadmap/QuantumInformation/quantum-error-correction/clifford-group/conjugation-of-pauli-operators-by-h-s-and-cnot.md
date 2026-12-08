@@ -16,7 +16,7 @@ or $4 \times 4$ matrix computation; conjugation is multiplicative, which gives t
 ## Depends on
 
 - [Unitary evolution and elementary gates](../../quantum-foundations/unitary-evolution-and-elementary-gates.md)
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 
 ## Sources
 

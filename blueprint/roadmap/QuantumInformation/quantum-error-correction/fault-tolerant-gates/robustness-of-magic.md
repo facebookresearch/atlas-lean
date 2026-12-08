@@ -1,7 +1,7 @@
 # Robustness of magic
 
 Let $\mathcal{S}_n = \{\sigma_i\}$ be the finite set of density operators of the pure $n$-qubit
-[stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md).
+[stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md).
 The *robustness of magic* of an $n$-qubit [state](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 $\rho$ is
 
@@ -16,12 +16,12 @@ and submultiplicative, $\mathcal{R}(\rho_1 \otimes \rho_2) \le \mathcal{R}(\rho_
 
 ## Depends on
 
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 
 ## Proof depends on
 
-- [Stabilizer measurement rule](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-measurement-rule.md): each branch of a Pauli measurement on a stabilizer state is a stabilizer state
+- [Stabilizer measurement rule](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-measurement-rule.md): each branch of a Pauli measurement on a stabilizer state is a stabilizer state
 
 ## Sources
 

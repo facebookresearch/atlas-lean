@@ -14,11 +14,11 @@ The vocabulary and the views are part of the input. For unary conjunctive$^{\mat
 - [First-order queries over unary conjunctive views](first-order-unary-conjunctive-view-queries.md)
 - [Conjunctive queries with inequalities](../../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-with-inequalities.md)
 - [Datalog programs and the immediate consequence operator](../../datalog-and-logical-databases/datalog/datalog-programs-and-the-immediate-consequence-operator.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

@@ -13,7 +13,7 @@ without addressing individual qubits.
 ## Depends on
 
 - [Color code](color-code.md)
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 - [Transversal gate](../fault-tolerant-gates/transversal-gate.md)
 
 ## Proof depends on

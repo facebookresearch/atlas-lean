@@ -20,7 +20,7 @@ The contraction rules are *non-local*: the two copies of ${!}^s A$ need not be a
 
 ## Depends on
 
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
+- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md)
 
 ## Proof depends on
 

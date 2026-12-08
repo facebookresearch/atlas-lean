@@ -13,7 +13,7 @@ of SFT presentations of the empty subshift. It is *decidable* when some algorith
 ## Depends on
 
 - [Subshifts of finite type on a finitely generated group](subshifts-of-finite-type-on-groups.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

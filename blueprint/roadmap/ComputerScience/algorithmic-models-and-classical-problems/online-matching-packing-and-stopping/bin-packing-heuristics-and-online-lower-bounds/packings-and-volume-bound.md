@@ -4,7 +4,7 @@ An instance of bin packing is a list $\ell$ of item sizes $a_i \in \mathbb{N}$ a
 
 ## Depends on
 
-- [Bin packing instances](../../../../TheoryOfComputation/np-completeness/number-and-packing-problems/bin-packing/bin-packing-instance.md)
+- [Bin packing instances](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/bin-packing-and-integer-programming/bin-packing/bin-packing-instance.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ The same argument gives undecidability of the first-order theory of each of the 
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Subfield](../../../Algebra/rings-and-fields/subfield.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

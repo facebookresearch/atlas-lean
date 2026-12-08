@@ -7,7 +7,7 @@ Boolean PCF extended with dynamically allocated references holding Booleans has 
 ## Depends on
 
 - [Boolean PCF and its reachability problem](boolean-pcf-and-its-reachability-problem.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

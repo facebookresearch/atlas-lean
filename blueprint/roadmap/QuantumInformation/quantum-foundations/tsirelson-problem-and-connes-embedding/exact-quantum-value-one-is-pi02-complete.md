@@ -8,7 +8,7 @@ $$
 \omega_q(G) = \sup_{S} \omega(G, S),
 $$
 
-the supremum of the winning probability over finite-dimensional strategies $S$, which in finite dimension coincide with [tensor-product strategies](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md). The *exact $q$-value problem* asks, given $G$, whether $\omega_q(G) = 1$. The class $\Pi^0_2$ is defined on the page on the [arithmetical classes](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md).
+the supremum of the winning probability over finite-dimensional strategies $S$, which in finite dimension coincide with [tensor-product strategies](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md). The *exact $q$-value problem* asks, given $G$, whether $\omega_q(G) = 1$. The class $\Pi^0_2$ is defined on the page on the [arithmetical classes](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md).
 
 **Theorem (Mousavi–Nezhadi–Yuen).** The problem of deciding whether $\omega_q(G) = 1$ for nonlocal games $G$ is complete for $\Pi^0_2$ (Theorem 1.1 of the source; membership in $\Pi^0_2$ is Lemma 6.8).
 
@@ -17,15 +17,15 @@ The value $\omega_q(G) = 1$ need not be attained by any finite-dimensional strat
 ## Depends on
 
 - [Two-player nonlocal games: classical and entangled values](../two-player-nonlocal-games-classical-and-entangled-values.md)
-- [Entangled strategies and the entangled value of a game](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
-- [The arithmetical class Pi_n](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Halting of a code on an input](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md)
-- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Entangled strategies and the entangled value of a game](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [The arithmetical class Pi_n](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Halting of a code on an input](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/halts.md)
+- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 
 ## Proof depends on
 
-- [Approximating the entangled value of a nonlocal game is undecidable](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
+- [Approximating the entangled value of a nonlocal game is undecidable](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
 
 ## Expansion
 

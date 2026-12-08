@@ -9,8 +9,8 @@ Reduce from a PLS-complete circuit local search problem (Flip for Boolean circui
 ## Depends on
 
 - [PLS reduction and tight PLS reduction](pls-reduction-and-tight-reduction.md)
-- [MAX-CUT as an optimization problem](../../../../TheoryOfComputation/pcp-and-inapproximability/inapproximability-of-max-cut/max-cut.md)
-- [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [MAX-CUT as an optimization problem](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/inapproximability-of-max-cut/max-cut.md)
+- [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/structural-complexity/search-problems-and-tfnp/total-search-problems/the-class-pls-of-polynomial-local-search.md)
 
 ## Sources
 

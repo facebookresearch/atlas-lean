@@ -14,7 +14,7 @@ Hardy field functions include all logarithmico-exponential functions. Presburger
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Subfield](../../../../Algebra/rings-and-fields/subfield.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

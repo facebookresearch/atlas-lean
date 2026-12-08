@@ -1,6 +1,6 @@
 # Logic programs
 
-Finite ground normal logic programs under the stable model semantics: models and the immediate-consequence operator, supported models and the Clark completion, the basic properties of stable models, tight programs, for which stable models are the supported models, and splitting. The Gelfond–Lifschitz reduct and stable models themselves are defined with [stable model existence](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/README.md).
+Finite ground normal logic programs under the stable model semantics: models and the immediate-consequence operator, supported models and the Clark completion, the basic properties of stable models, tight programs, for which stable models are the supported models, and splitting. The Gelfond–Lifschitz reduct and stable models themselves are defined with [stable model existence](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/README.md).
 
 - [Normal logic program](normal-logic-program.md)
 - [Models of a normal logic program](models-of-a-normal-logic-program.md)

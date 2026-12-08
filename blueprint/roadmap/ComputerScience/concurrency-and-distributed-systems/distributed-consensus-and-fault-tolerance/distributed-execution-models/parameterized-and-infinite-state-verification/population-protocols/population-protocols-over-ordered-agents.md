@@ -10,12 +10,12 @@ For classical population protocols $\mathrm{PP}[\emptyset]$, being a decider is 
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../../../../../TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
+- [The Post correspondence problem is undecidable](../../../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../../../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
 
 ## Expansion
 

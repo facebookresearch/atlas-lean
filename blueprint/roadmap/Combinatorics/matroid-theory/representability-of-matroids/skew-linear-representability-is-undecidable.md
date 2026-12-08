@@ -17,7 +17,7 @@ Problems 1 and 2 remain undecidable when the input is restricted to connected ma
 
 - [Matroids](matroids-given-by-rank-functions.md)
 - [Representations of matroids over division rings](representations-of-matroids-over-division-rings.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

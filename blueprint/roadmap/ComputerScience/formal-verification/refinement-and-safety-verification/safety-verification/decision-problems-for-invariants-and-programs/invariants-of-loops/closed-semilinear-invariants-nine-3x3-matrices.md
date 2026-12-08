@@ -9,7 +9,7 @@ The number of matrices ($9$) and the dimension ($3$) are fixed; only the entries
 ## Depends on
 
 - [Semilinear invariant problem](semilinear-invariant-problem.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

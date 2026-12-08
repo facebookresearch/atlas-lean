@@ -16,7 +16,7 @@ Either all accepting runs are consistent with one PCP table, in which case accep
 
 - [Succinct arguments from probabilistically checkable proofs](../succinct-arguments-from-probabilistically.md)
 - [Existential soundness of Merkle inclusion proofs](../../../hash-functions-and-random-oracles/merkle-trees/verify-sound.md)
-- [Probabilistically checkable proofs](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 - [The collision experiment](../../../hash-functions-and-random-oracles/birthday-bound/collision-game.md)
 
 ## Sources

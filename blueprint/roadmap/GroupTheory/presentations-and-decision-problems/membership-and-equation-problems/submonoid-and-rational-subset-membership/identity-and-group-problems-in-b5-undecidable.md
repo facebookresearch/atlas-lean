@@ -12,7 +12,7 @@ The braids, given as words in the generators, are the input; the number of stran
 
 - [Group](../../../group-basics/group.md)
 - [Braid group on n strands](../../braid-and-artin/endomorphisms-of-braid-groups/braid-group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ The polynomial bound uses DAG representations of terms. The restriction to a cla
 ## Depends on
 
 - [Frames and static equivalence](frames-and-static-equivalence.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Sources
 

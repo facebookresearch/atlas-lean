@@ -10,7 +10,7 @@ $1 - \prod_a \big(1 - p(R(a, a))\big)$ is computable in polynomial time.
 
 - [Tuple-independent probabilistic databases and query probability](tuple-independent-probabilistic-databases.md)
 - [Hierarchical conjunctive queries](hierarchical-conjunctive-queries.md)
-- [$\#P$-complete functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-pcomplete.md)
+- [$\#P$-complete functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/sharp-pcomplete.md)
 - [Minimizations and cores of conjunctive queries](../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
 
 ## Proof depends on

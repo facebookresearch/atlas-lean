@@ -6,17 +6,17 @@ No algorithm decides, given a finite partially observed Markov chain, an atomic 
 
 **Theorem (van der Meyden and Patra).** It is undecidable, given a PO-DTMC $M$ with rational initial and transition probabilities (the reduction from probabilistic automata with rational transition probabilities produces such chains), an atomic proposition $p$ and a rational $c$, whether $M \models^{\mathrm{spr}} \mathrm{EF}\,(\Pr_i(p) > c)$ (Theorem 10 of arXiv:1511.03003v1).
 
-This contrasts with decidable cases for temporal operators of finite reach under perfect recall. The same paper also shows two undecidability results for extensions of the probabilistic monadic logic of order of Beauquier, Rabinovich and Slissenko, which is decidable except for a set of parameters of arbitrarily small measure and is close to the clock semantics: in the weak monadic logic of order with probability and knowledge, model checking a PO-DTMC is undecidable for formulas with linear combinations of probability terms and second-order quantification into the scope of probability operators (Theorem 11), and there is a fixed PO-DTMC with $4$ states for which model checking mixed-time polynomial atomic probability formulas $\exists t_1 \cdots t_n\, \bigl(f(\Pr(p_1(t_{j_1})), \dots, \Pr(p_m(t_{j_m}))) = 0\bigr)$, with $f$ a rational polynomial, is undecidable (Theorem 12), by a reduction from Hilbert's tenth problem through the [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md).
+This contrasts with decidable cases for temporal operators of finite reach under perfect recall. The same paper also shows two undecidability results for extensions of the probabilistic monadic logic of order of Beauquier, Rabinovich and Slissenko, which is decidable except for a set of parameters of arbitrarily small measure and is close to the clock semantics: in the weak monadic logic of order with probability and knowledge, model checking a PO-DTMC is undecidable for formulas with linear combinations of probability terms and second-order quantification into the scope of probability operators (Theorem 11), and there is a fixed PO-DTMC with $4$ states for which model checking mixed-time polynomial atomic probability formulas $\exists t_1 \cdots t_n\, \bigl(f(\Pr(p_1(t_{j_1})), \dots, \Pr(p_m(t_{j_m}))) = 0\bigr)$, with $f$ a rational polynomial, is undecidable (Theorem 12), by a reduction from Hilbert's tenth problem through the [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md).
 
 ## Depends on
 
 - [Discrete-time Markov chains](../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [Knowledge in runs of a distributed system](knowledge-in-runs-of-a-distributed-system.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
 
 ## Expansion
 

@@ -10,8 +10,8 @@ For three or more players, Daskalakis, Goldberg and Papadimitriou reduce End-of-
 
 - [Mixed Nash equilibrium](../is-mixed-nash.md)
 - [Nash equilibrium of a bimatrix game](../../bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash.md)
-- [The class TFNP](../../../../TheoryOfComputation/complexity-classes/total-search-problems/tfnp.md)
-- [END-OF-THE-LINE is total](../../../../TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
+- [The class TFNP](../../../../TheoryOfComputation/structural-complexity/search-problems-and-tfnp/total-search-problems/tfnp.md)
+- [END-OF-THE-LINE is total](../../../../TheoryOfComputation/structural-complexity/search-problems-and-tfnp/ppad-and-the-end-of-the-line-problem/exists-solution.md)
 
 ## Proof depends on
 

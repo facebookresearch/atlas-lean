@@ -6,7 +6,7 @@ There is a deterministic word-RAM program that, given a CNF formula $\varphi$ ov
 
 - [Compressed-sparse-row encoding of a directed graph](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/word-ram-integer-algorithms/compressed-sparse-row-graph-encoding.md)
 - [Implication graph as a finite directed graph](../../../../Logic/propositional-logic/2-satisfiability/implication-graph.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

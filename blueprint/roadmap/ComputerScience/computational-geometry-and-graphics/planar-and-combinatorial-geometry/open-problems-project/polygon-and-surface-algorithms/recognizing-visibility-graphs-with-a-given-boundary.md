@@ -6,7 +6,7 @@
 
 - [Simple polygons](../../polygons-and-triangulations/part-02/simple-polygons.md)
 - [Graph with a Hamiltonian cycle](../../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md)
-- [The complexity class P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 

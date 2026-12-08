@@ -16,7 +16,7 @@ derivations over a database of labelled edges follow the parse trees of the gram
 
 ## Proof depends on
 
-- [Inclusion of context-free languages is undecidable](../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-language-le.md)
+- [Inclusion of context-free languages is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-language-le.md)
 
 ## Sources
 

@@ -15,8 +15,8 @@ The source converts a low-coefficient stabbing planes refutation of the polytope
 - [The stabbing planes proof system](../../stabbing-planes-and-semi-algebraic-branching/stabbing-planes-system.md)
 - [Cutting planes equal facelike stabbing planes](cutting-planes-equal-facelike-stabbing-planes.md)
 - [Automatable proof systems](../../automatability-of-proof-systems/automatable-proof-system.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
-- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

@@ -15,11 +15,11 @@ The frames $\mathfrak{H}_k$ (successor chain on $k$ with a spy point) and $k$-fa
 ## Depends on
 
 - [Delta-products of modal logics](delta-products-of-modal-logics.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 - [δ-products with a K component are undecidable](delta-products-with-a-k-component-are.md)
 
 ## Expansion

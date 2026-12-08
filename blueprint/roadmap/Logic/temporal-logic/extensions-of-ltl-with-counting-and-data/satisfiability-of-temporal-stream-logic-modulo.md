@@ -9,14 +9,14 @@ Here the formula is the input, and the cells and symbols are those occurring in 
 ## Depends on
 
 - [Temporal stream logic modulo theories](temporal-stream-logic-modulo-theories.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 
 ## Proof depends on
 
-- [Totality is not recognizable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-recognizable-total.md)
-- [Totality is not co-recognizable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
+- [Totality is not recognizable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/totality-problem-for-programs/not-tm2-recognizable-total.md)
+- [Totality is not co-recognizable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
 
 ## Expansion
 

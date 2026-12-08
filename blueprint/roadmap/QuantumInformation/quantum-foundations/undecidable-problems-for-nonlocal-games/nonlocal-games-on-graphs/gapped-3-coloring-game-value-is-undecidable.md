@@ -9,11 +9,11 @@ The two models give the same value, since $C_{qa}^s(n, m)$ is the closure of $C_
 ## Depends on
 
 - [Synchronous values of the 3-coloring game](synchronous-values-of-the-3-coloring-game.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Approximating the entangled value of a nonlocal game is undecidable](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
+- [Approximating the entangled value of a nonlocal game is undecidable](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/entangled-value-is-uncomputable.md)
 
 ## Expansion
 

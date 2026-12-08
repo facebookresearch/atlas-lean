@@ -10,7 +10,7 @@ Since an edge whose endpoints share no sampled color is never monochromatic unde
 
 ## Depends on
 
-- [The LIST COLORING decision problem](../../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/list-coloring/list-coloring-dec.md)
+- [The LIST COLORING decision problem](../../../../../TheoryOfComputation/np-hard-graph-problems/vertex-and-list-coloring/list-coloring/list-coloring-dec.md)
 
 ## Sources
 

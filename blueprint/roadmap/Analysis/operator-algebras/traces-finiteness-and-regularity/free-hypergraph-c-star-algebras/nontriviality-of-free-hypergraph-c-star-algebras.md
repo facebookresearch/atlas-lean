@@ -4,16 +4,16 @@ No algorithm decides, given a finite hypergraph, whether its free hypergraph C*-
 
 **Theorem (Fritz).** There is no algorithm to determine, for a given finite hypergraph $H$, whether $C^*(H) = 0$.
 
-The algebra $C^*(H)$ is nonzero exactly when $H$ has a quantum representation on some nonzero Hilbert space. The problem remains undecidable when every edge of $H$ has at most $3$ vertices, a result of Atserias, Kolaitis and Severini. The set of $H$ with $C^*(H) = 0$ is semi-decidable, and the halting problem reduces to the problem (through the word problem for groups), so it has the [Turing degree](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md) of the [halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/halting-set.md). Its commutative analogue asks whether some set of vertices meets every edge in exactly one vertex; for finite hypergraphs it is a Boolean satisfiability problem, hence decidable, and it is [NP-complete](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md), by the NP-completeness of 1-in-3-SAT, as the source notes. As a problem on finite set systems it is the [exact hitting set problem](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-hitting-set/exact-hitting-set-np-complete.md).
+The algebra $C^*(H)$ is nonzero exactly when $H$ has a quantum representation on some nonzero Hilbert space. The problem remains undecidable when every edge of $H$ has at most $3$ vertices, a result of Atserias, Kolaitis and Severini. The set of $H$ with $C^*(H) = 0$ is semi-decidable, and the halting problem reduces to the problem (through the word problem for groups), so it has the [Turing degree](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md) of the [halting set](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-reducibility/halting-set.md). Its commutative analogue asks whether some set of vertices meets every edge in exactly one vertex; for finite hypergraphs it is a Boolean satisfiability problem, hence decidable, and it is [NP-complete](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md), by the NP-completeness of 1-in-3-SAT, as the source notes. As a problem on finite set systems it is the [exact hitting set problem](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/set-covering-packing-and-matching/exact-hitting-set/exact-hitting-set-np-complete.md).
 
 ## Depends on
 
 - [Free hypergraph C*-algebras](free-hypergraph-c-star-algebra.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Turing degree of a predicate](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
-- [Halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/halting-set.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Turing degree of a predicate](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
+- [Halting set](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-reducibility/halting-set.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

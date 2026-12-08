@@ -13,8 +13,8 @@ Build a network of $\sqrt n$ long paths of length $\sqrt n$ joined by a shallow 
 
 ## Proof depends on
 
-- [Randomized communication complexity of disjointness](../../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/rand-complexity-disj-fn-ge.md)
-- [Deterministic communication complexity of equality](../../../../../TheoryOfComputation/communication-complexity/deterministic-communication-protocols/comm-complexity-eq-fn.md)
+- [Randomized communication complexity of disjointness](../../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/rand-complexity-disj-fn-ge.md)
+- [Deterministic communication complexity of equality](../../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/deterministic-communication-protocols/comm-complexity-eq-fn.md)
 
 ## Sources
 

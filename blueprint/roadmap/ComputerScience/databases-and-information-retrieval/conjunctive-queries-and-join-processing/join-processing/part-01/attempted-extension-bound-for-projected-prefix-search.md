@@ -16,7 +16,7 @@ enumerator.
 ## Depends on
 
 - [Projected CQ prefix enumeration and correctness](../part-03/projected-cq-prefix-enumeration-and-correctness.md)
-- [The word-RAM model](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

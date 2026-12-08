@@ -32,14 +32,14 @@ The source does not fix a syntax for the general class of randomized programs, a
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Probabilistic programs with a run-time model](../../../formal-verification/hoare-logic-and-weakest-preconditions/expected-run-time-calculus/probabilistic-programs-with-a-run-time-model.md)
 - [Operational Markov decision process of a probabilistic program](../../../formal-verification/hoare-logic-and-weakest-preconditions/expected-run-time-calculus/operational-markov-decision-process-of-a-probabilistic-program.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Two-counter machines are universal](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

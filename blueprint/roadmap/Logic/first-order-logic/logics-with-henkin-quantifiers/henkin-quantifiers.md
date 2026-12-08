@@ -14,7 +14,7 @@ is true iff there are functions $f_1, \dots, f_k$ on $M$ such that $M \models \f
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ Let $\mathbb{F}$ be a field and $n \ge 1$. A function $f : \mathbb{F}^n \to \mat
 
 ## Depends on
 
-- [Multilinear extension of a Boolean function](../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
+- [Multilinear extension of a Boolean function](../../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources
 

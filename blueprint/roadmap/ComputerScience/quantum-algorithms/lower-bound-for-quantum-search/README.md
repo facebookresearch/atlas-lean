@@ -19,4 +19,4 @@ that is $\Omega(\sqrt N)$ queries. Grover's algorithm attains this order.
 
 ## Related topics
 
-- [Bounded-error quantum polynomial time (BQP)](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/README.md): Bennett et al. use the bound to show that, relative to a random oracle, NP is not contained in BQTime$(o(2^{n/2}))$.
+- [Bounded-error quantum polynomial time (BQP)](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/README.md): Bennett et al. use the bound to show that, relative to a random oracle, NP is not contained in BQTime$(o(2^{n/2}))$.

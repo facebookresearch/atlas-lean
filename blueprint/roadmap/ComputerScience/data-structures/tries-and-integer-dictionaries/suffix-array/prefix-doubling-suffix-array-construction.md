@@ -3,7 +3,7 @@
 Let $T = t_0 t_1 \cdots t_{n-1}$ be a string of length $n \ge 1$ over the alphabet
 $\{0, 1, \dots, n\}$ whose last symbol $t_{n-1}$ is smaller than each of its other symbols. Then
 the [suffix array](suffix-array.md) of $T$ can be computed in $O(n \log n)$ time on a
-[word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+[word RAM](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 by prefix doubling, which sorts the cyclic substrings of $T$ of lengths
 $1, 2, 4, \dots, 2^{\lceil \log_2 n \rceil}$ in $\lceil \log_2 n \rceil + 1$ rounds of $O(n)$
 time each.
@@ -26,7 +26,7 @@ the order of the suffixes, so the final order is the suffix array.
 ## Depends on
 
 - [Suffix array](suffix-array.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

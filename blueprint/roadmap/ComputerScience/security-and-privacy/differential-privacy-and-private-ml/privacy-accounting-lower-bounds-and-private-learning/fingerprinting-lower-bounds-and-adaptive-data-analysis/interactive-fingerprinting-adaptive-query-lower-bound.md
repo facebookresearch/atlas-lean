@@ -8,7 +8,7 @@ The analyst runs an **interactive fingerprinting code**: it adaptively issues qu
 
 ## Depends on
 
-- [One-way functions exist](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 
 ## Proof depends on
 

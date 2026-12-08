@@ -9,11 +9,11 @@ The extended version of the conference paper reduces from the Post correspondenc
 ## Depends on
 
 - [TO-security for intransitive information flow policies](to-security-for-intransitive-policies.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 
 ## Expansion
 

@@ -12,11 +12,11 @@ Accordance for deadlock freedom and for responsiveness is decidable when a bound
 
 - [Place/transition Petri nets](../../../part-01/place-transition-petri-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../../../part-01/liveness-and-deadlock-freedom.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

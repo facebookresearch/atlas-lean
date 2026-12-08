@@ -26,7 +26,7 @@ For $\log f$ strictly concave down and $R(n)$ eventually $\le 1-\epsilon$ or $\g
 
 ## Depends on
 
-- [$\#P$-complete functions](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-pcomplete.md)
+- [$\#P$-complete functions](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/sharp-pcomplete.md)
 
 ## Expansion
 

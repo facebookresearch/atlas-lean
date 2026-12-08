@@ -10,8 +10,8 @@ Let $\mathcal C$ be a constraint type with encoded instances and a uniform polyn
 
 - [Generalized arc consistency](generalized-arc-consistency.md): GAC and the GAC closure.
 - [Decision problems of generalized arc consistency](../part-01/gac-reasoning-problems.md): the problems GACDomain and NoGACWipeOut, the encoding model, and Turing-NP-hardness and NP-hardness.
-- [The complexity class P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md): the hypothesis P $\ne$ NP.
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): the hypothesis P $\ne$ NP.
+- [The complexity class P](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md): the hypothesis P $\ne$ NP.
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): the hypothesis P $\ne$ NP.
 
 ## Proof depends on
 

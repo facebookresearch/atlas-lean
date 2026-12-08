@@ -18,7 +18,7 @@ For finite automata the same property is PSPACE-complete, by the same paper.
 
 - [Place/transition Petri nets](../../../part-01/place-transition-petri-nets.md)
 - [Reachability set and reachability graph](../../../part-01/reachability-set-and-reachability-graph.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

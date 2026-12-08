@@ -10,7 +10,7 @@ Zero a table of $n$ flags, scan the input, and for each $a_i$ test and set flag 
 
 ## Depends on
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 - [Randomized word RAM](randomized-word-ram.md)
 
 ## Sources

@@ -5,7 +5,7 @@ Let a nonempty array have $m$ entries in a total order, with constant-time acces
 ## Depends on
 
 - [Sparse table](../sparse-table/sparse-table.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

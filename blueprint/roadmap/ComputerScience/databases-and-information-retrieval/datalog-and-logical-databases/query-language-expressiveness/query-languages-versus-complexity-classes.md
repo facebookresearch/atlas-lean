@@ -17,7 +17,7 @@ A sound expansion has separate pages for:
 2. **Finite-structure framework.** Quantifiers range over the universe and partial fixed points are total
    (empty on non-stabilization). Over finite structures with a built-in linear order,
    LFP $=$ IFP $=$ PTIME (10.12, 10.14; for ordered graphs this is the
-   [Immerman–Vardi theorem](../../../../TheoryOfComputation/descriptive-complexity/immerman-vardi-theorem/immerman-vardi.md))
+   [Immerman–Vardi theorem](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory-and-descriptive-complexity/immerman-vardi-theorem/immerman-vardi.md))
    and PFP $=$ PSPACE (10.15); and LFP $=$ PFP if and only if PTIME $=$
    PSPACE, with the ordered and unordered clauses of 11.26–11.27.
 3. **Inflationary versus stratified semantics** are distinct: stratified Datalog with negation expresses

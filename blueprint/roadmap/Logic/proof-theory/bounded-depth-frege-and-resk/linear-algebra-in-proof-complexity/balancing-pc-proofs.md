@@ -15,12 +15,12 @@ For a circuit $F$ of syntactic degree $d$, let $[F]$ denote the balanced circuit
 
 ## Expansion
 
-The proof mirrors [Valiant-Skyum-Berkowitz-Rackoff depth reduction](../../../../TheoryOfComputation/algebraic-complexity/depth-reduction-and-chasms/vsbr-depth-reduction.md) inside the proof system. Each circuit in the proof is replaced by its balanced version $[F]$, whose nodes compute partial derivative polynomials $\partial_wF_v$, and a main simulation lemma shows that every proof step between unbalanced circuits becomes a short derivation between balanced ones; homogenization first bounds the syntactic degree of all circuits in the proof by $d$. Unfolding a depth-$D$ circuit of size $S$ into a formula costs $S^{O(D)}$, which gives the quasipolynomial $\mathbb P_f$ simulation. In particular polynomial-size $\mathbb P_c$ proofs of identities of polynomial syntactic degree collapse to polynomial-size $O(\log^2n)$-depth proofs, which is what makes the [determinant proofs](determinant-identities-pc-proofs.md) shallow.
+The proof mirrors [Valiant-Skyum-Berkowitz-Rackoff depth reduction](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/depth-reduction-and-chasms/vsbr-depth-reduction.md) inside the proof system. Each circuit in the proof is replaced by its balanced version $[F]$, whose nodes compute partial derivative polynomials $\partial_wF_v$, and a main simulation lemma shows that every proof step between unbalanced circuits becomes a short derivation between balanced ones; homogenization first bounds the syntactic degree of all circuits in the proof by $d$. Unfolding a depth-$D$ circuit of size $S$ into a formula costs $S^{O(D)}$, which gives the quasipolynomial $\mathbb P_f$ simulation. In particular polynomial-size $\mathbb P_c$ proofs of identities of polynomial syntactic degree collapse to polynomial-size $O(\log^2n)$-depth proofs, which is what makes the [determinant proofs](determinant-identities-pc-proofs.md) shallow.
 
 ## Depends on
 
 - [Arithmetic proof systems for polynomial identities](arithmetic-proof-systems.md)
-- [Valiant–Skyum–Berkowitz–Rackoff depth reduction](../../../../TheoryOfComputation/algebraic-complexity/depth-reduction-and-chasms/vsbr-depth-reduction.md)
+- [Valiant–Skyum–Berkowitz–Rackoff depth reduction](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/depth-reduction-and-chasms/vsbr-depth-reduction.md)
 
 ## Proof depends on
 

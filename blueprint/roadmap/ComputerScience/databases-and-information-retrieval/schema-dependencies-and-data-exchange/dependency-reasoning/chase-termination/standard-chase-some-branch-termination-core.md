@@ -10,8 +10,8 @@ In the notation of the page on restricted chase sequences, $\mathsf{CT}^{\mathsf
 
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
-- [The arithmetical class Πₙ](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The arithmetical class Πₙ](../../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

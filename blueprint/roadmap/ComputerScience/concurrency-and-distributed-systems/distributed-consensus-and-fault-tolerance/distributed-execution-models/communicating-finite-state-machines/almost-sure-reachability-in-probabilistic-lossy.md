@@ -13,7 +13,7 @@ The loss probability $\lambda$ and the weights are part of the input; as finite 
 ## Depends on
 
 - [Lossy channel systems](lossy-channel-systems.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

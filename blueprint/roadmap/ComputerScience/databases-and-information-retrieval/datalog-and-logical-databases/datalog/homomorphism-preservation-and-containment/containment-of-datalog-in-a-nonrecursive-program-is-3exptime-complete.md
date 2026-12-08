@@ -11,7 +11,7 @@ nonrecursive program into a union of conjunctive queries, which can be exponenti
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
-- [The class EXPSPACE](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ The implication from collision resistance is stated, for polynomial-time unkeyed
 ## Depends on
 
 - [Collision resistance](../../idealized-models-and-hardness-assumptions/collision-resistant-and-target-collision-resista/collision-resistant.md)
-- [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
+- [Negligible functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/negligible.md)
 
 ## Sources
 

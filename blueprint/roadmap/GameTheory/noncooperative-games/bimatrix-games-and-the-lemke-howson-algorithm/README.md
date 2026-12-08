@@ -29,6 +29,6 @@ A bimatrix game is a two-player game given by a payoff matrix for each player. T
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): existence of equilibria in every finite game, proved from Brouwer's theorem; Lemke–Howson gives a combinatorial proof for two players.
-- [PPAD and the END-OF-THE-LINE problem](../../../TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/README.md): the complexity class abstracted from the Lemke–Howson argument; computing an approximate equilibrium of a bimatrix game is complete for it (Chen and Deng; Daskalakis, Goldberg and Papadimitriou 2009, Theorem 6.1).
+- [PPAD and the END-OF-THE-LINE problem](../../../TheoryOfComputation/structural-complexity/search-problems-and-tfnp/ppad-and-the-end-of-the-line-problem/README.md): the complexity class abstracted from the Lemke–Howson argument; computing an approximate equilibrium of a bimatrix game is complete for it (Chen and Deng; Daskalakis, Goldberg and Papadimitriou 2009, Theorem 6.1).
 - [Von Neumann's minimax theorem](../von-neumann-s-minimax-theorem/README.md): the zero-sum case, solvable by linear programming.
 - [Correlated equilibria](../correlated-equilibria/README.md): in a nondegenerate two-player game the Nash equilibria are vertices of the correlated-equilibrium polytope (Papadimitriou, *Algorithmic Game Theory*, Theorem 2.5).

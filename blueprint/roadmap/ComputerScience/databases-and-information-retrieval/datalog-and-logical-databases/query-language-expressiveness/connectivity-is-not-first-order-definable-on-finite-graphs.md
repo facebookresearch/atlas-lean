@@ -10,7 +10,7 @@ algebra expression computes the transitive closure of a binary relation on all f
 ## Proof depends on
 
 - [Codd's theorem: safe-range calculus equals relational algebra](../../relational-model-and-query-languages/relational-calculus/codd-s-theorem-safe-range-calculus-equals-relational-algebra.md)
-- [Ehrenfeucht–Fraïssé theorem](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
+- [Ehrenfeucht–Fraïssé theorem](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory-and-descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
 
 ## Sources
 

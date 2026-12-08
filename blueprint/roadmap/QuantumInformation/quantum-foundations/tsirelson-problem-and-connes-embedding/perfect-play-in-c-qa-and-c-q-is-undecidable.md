@@ -2,7 +2,7 @@
 
 It is undecidable whether a linear system game has a perfect strategy in the closure $C_{qa}$ of the finite-dimensional quantum correlations, and also whether it has a perfect strategy in the finite-dimensional set $C_q$ itself.
 
-A [linear system game](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/linear-constraint-system-games.md) is built from a binary linear system $Ax = b$ over $\mathbb{Z}_2$. For a set $C_t$ of [quantum correlations](quantum-correlation-sets-q-qs-qa-qc.md), $t \in \{q, qa, qc\}$, the game has a *perfect strategy in $C_t$* if some correlation in $C_t$ wins it with probability $1$.
+A [linear system game](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/linear-constraint-system-games.md) is built from a binary linear system $Ax = b$ over $\mathbb{Z}_2$. For a set $C_t$ of [quantum correlations](quantum-correlation-sets-q-qs-qa-qc.md), $t \in \{q, qa, qc\}$, the game has a *perfect strategy in $C_t$* if some correlation in $C_t$ wins it with probability $1$.
 
 **Theorem (Slofstra).**
 
@@ -13,14 +13,14 @@ Here the input is the linear system; in clause 1 it is drawn from a fixed comput
 
 ## Depends on
 
-- [Linear constraint system games and operator solutions](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/linear-constraint-system-games.md)
+- [Linear constraint system games and operator solutions](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/linear-constraint-system-games.md)
 - [Quantum correlation sets C_q, C_qs, C_qa and C_qc](quantum-correlation-sets-q-qs-qa-qc.md)
-- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Cleve–Mittal: finite-dimensional operator solutions give perfect strategies](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/operator-solutions-give-perfect-strategies.md)
+- [Cleve–Mittal: finite-dimensional operator solutions give perfect strategies](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/operator-solutions-give-perfect-strategies.md)
 
 ## Expansion
 

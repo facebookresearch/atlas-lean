@@ -4,7 +4,7 @@ In the *succinct Boolean matrix-vector multiplication* problem, an $n \times n$ 
 
 ## Depends on
 
-- [The online matrix-vector multiplication conjecture](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
+- [The online matrix-vector multiplication conjecture](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
 - [Static cell-probe structure with space $S$ and query time $t$](../cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
 
 ## Sources

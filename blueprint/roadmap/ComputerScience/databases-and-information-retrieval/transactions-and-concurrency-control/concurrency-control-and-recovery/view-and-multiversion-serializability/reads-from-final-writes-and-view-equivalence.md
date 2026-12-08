@@ -6,12 +6,12 @@ Let $S$ be a finite schedule of read operations $r_i[x]$ and write operations $w
 
 - **Reads-from relation.** Transaction $T_j$ *reads $x$ from* $T_i$ in $S$ ($i \ne j$), written $(T_i, x, T_j) \in \mathrm{RF}(S)$, if $w_i[x]$ precedes $r_j[x]$ in $\hat{S}$ and no other write $w_k[x]$ occurs strictly between $w_i[x]$ and $r_j[x]$.
 - **Final writes.** Transaction $T_i$ performs the *final write* of $x$ in $S$ if $(T_i, x, T_\infty) \in \mathrm{RF}(S)$ (equivalently, $w_i[x]$ is the last write to $x$ in $\hat{S}$).
-- **View equivalence and view serializability.** Two schedules $S_1, S_2$ over the same set of operations are *view equivalent*, written $S_1 \equiv_v S_2$, if $\mathrm{RF}(S_1) = \mathrm{RF}(S_2)$ (capturing identical initial reads, identical inter-transaction reads-from pairs, and identical final writes). A schedule $S$ is *view serializable* ($S \in \mathrm{VSR}$) if it is view equivalent to some [serial schedule](../../conflict-serializability/is-serial.md) over $\mathcal{T}$ (matching [view serializability feasibility](../../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/view-serializability/view-serializability-feasible.md)).
+- **View equivalence and view serializability.** Two schedules $S_1, S_2$ over the same set of operations are *view equivalent*, written $S_1 \equiv_v S_2$, if $\mathrm{RF}(S_1) = \mathrm{RF}(S_2)$ (capturing identical initial reads, identical inter-transaction reads-from pairs, and identical final writes). A schedule $S$ is *view serializable* ($S \in \mathrm{VSR}$) if it is view equivalent to some [serial schedule](../../conflict-serializability/is-serial.md) over $\mathcal{T}$ (matching [view serializability feasibility](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/concurrency-protection-and-code-generation/view-serializability/view-serializability-feasible.md)).
 
 ## Depends on
 
 - [Serial schedule](../../conflict-serializability/is-serial.md)
-- [View Serializability Feasible](../../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/view-serializability/view-serializability-feasible.md)
+- [View Serializability Feasible](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/concurrency-protection-and-code-generation/view-serializability/view-serializability-feasible.md)
 
 ## Proof depends on
 

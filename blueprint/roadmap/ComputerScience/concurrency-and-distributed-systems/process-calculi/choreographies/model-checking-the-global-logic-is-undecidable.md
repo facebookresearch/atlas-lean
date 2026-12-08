@@ -16,12 +16,12 @@ is meant to hold iff the instance has a solution. Its encoding has a gap at inte
 
 - [The global calculus of choreographies](global-calculus.md)
 - [The global logic for choreographies](global-logic-for-choreographies.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
-- [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
+- [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
 
 ## Expansion
 

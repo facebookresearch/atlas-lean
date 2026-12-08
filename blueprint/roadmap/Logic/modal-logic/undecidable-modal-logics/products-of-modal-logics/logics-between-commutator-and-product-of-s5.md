@@ -16,11 +16,11 @@ The logic $\mathbf{S5}^n$ does not even have the finite model property for $n \g
 
 - [products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
 - [Extra axioms of S5](../../normal-modal-logics/s5.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The uniform word problem for Thue systems is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-thue-wp.md)
+- [The uniform word problem for Thue systems is undecidable](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-thue-wp.md)
 
 ## Expansion
 

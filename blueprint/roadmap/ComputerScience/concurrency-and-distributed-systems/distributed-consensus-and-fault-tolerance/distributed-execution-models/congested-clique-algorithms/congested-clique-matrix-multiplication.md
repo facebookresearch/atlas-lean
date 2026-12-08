@@ -9,7 +9,7 @@ Fix $\eta > 0$ and a bilinear algorithm multiplying $q \times q$ matrices with $
 ## Depends on
 
 - [The congested clique model](the-congested-clique-model.md)
-- [Matrix multiplication exponent](../../../../../TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/matrix-multiplication-exponent.md)
+- [Matrix multiplication exponent](../../../../../TheoryOfComputation/circuit-and-algebraic-complexity/bilinear-and-tensor-complexity/matrix-multiplication-exponent/matrix-multiplication-exponent.md)
 
 ## Proof depends on
 

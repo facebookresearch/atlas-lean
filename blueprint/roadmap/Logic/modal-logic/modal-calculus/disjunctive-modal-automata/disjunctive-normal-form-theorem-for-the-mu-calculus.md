@@ -14,7 +14,7 @@ On labelled binary trees, where every state has exactly one $l$-transition and o
 
 ## Proof depends on
 
-- [Safra–Piterman determinization of Büchi automata: state bound](../../../../TheoryOfComputation/omega-automata-and-games/parity-automata/safra-piterman-determinization-of-b-chi-automata/safra-piterman-wanted.md)
+- [Safra–Piterman determinization of Büchi automata: state bound](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/parity-automata/safra-piterman-determinization-of-b-chi-automata/safra-piterman-wanted.md)
 - [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
 
 ## Expansion

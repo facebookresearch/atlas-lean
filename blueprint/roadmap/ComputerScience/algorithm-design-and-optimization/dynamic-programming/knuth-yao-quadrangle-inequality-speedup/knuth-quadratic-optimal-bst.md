@@ -10,7 +10,7 @@ Correctness is root monotonicity; for each length $d \ge 2$, $\sum_{i=0}^{n-d} (
 
 - [The quadrangle inequality and monotonicity on intervals](quadrangle-inequality.md)
 - [Optimal binary search tree procedure](../optimal-binary-search-tree/optimal-bst.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

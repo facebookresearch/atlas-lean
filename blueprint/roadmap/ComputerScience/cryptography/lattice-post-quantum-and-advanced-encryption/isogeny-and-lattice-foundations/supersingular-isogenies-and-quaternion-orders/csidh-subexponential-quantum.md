@@ -12,7 +12,7 @@ Define $f_0(g)=g\star E$ and $f_1(g)=g\star E'$; then $f_1(g)=f_0(g[\mathfrak{a}
 
 ## Proof depends on
 
-- [BQP](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 
 ## Sources
 

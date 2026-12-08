@@ -10,8 +10,8 @@ In contrast, control-state reachability for senescent GTRS is Ackermann-complete
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Bottom-up finite tree automata](../../../../../../TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Bottom-up finite tree automata](../../../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
 
 ## Proof depends on
 

@@ -14,13 +14,13 @@ The proof reduces nonemptiness of the intersection of two context-free languages
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../../../TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
-- [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Chomsky normal form theorem](../../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/exists-chomsky-normal-form.md)
+- [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
+- [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Chomsky normal form theorem](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/exists-chomsky-normal-form.md)
 
 ## Sources
 

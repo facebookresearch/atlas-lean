@@ -15,7 +15,7 @@ CAP reduces to cactus augmentation (CacAP). Following Basavaraju et al., a CacAP
 ## Proof depends on
 
 - [Augmenting odd edge-connectivity reduces to tree augmentation](odd-cap-reduces-to-tap.md)
-- [Steiner tree instances](../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-instance.md)
+- [Steiner tree instances](../../../../../TheoryOfComputation/np-hard-graph-problems/steiner-trees-and-network-flows/steiner-tree/steiner-tree-instance.md)
 
 ## Sources
 

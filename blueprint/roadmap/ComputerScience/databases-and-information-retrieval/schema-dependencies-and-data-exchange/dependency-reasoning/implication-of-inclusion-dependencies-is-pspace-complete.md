@@ -22,8 +22,8 @@ acceptance problem and for the reduction, and links them under `## Proof depends
 ## Depends on
 
 - [Satisfaction of an inclusion dependency](../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
-- [Polynomial space for decision problems](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial space for decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [Syntax of an inclusion dependency](../dependencies-and-the-chase/ind.md)
 - [Finite implication of dependencies](../dependencies-and-the-chase/finitely-implies.md)
 - [Unrestricted implication of dependencies](../dependencies-and-the-chase/implies.md)

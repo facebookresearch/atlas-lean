@@ -23,7 +23,7 @@ $$J(U,U_1,U_2) = \sum_{p=1}^m\sum_{i=1}^{n_1}\Big|u^{(1)}_{p,i} - \sum_{\ell:\pi
 
 ## Proof depends on
 
-- [3-PARTITION is NP-complete](../../../../TheoryOfComputation/np-completeness/number-and-packing-problems/3-partition-problem/three-partition-np-complete.md)
+- [3-PARTITION is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/subset-sum-partition-and-knapsack/3-partition-problem/three-partition-np-complete.md)
 - [Edmonds-Karp computes a maximum flow and a minimum cut](../../../../ComputerScience/graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
 
 ## Expansion

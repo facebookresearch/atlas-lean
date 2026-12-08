@@ -8,7 +8,7 @@ Shortcut $\tau$ to a cycle through $O$ only; its edges split into two perfect ma
 
 ## Depends on
 
-- [Symmetric TSP as a decision problem](../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-dec.md)
+- [Symmetric TSP as a decision problem](../../../../../TheoryOfComputation/np-hard-graph-problems/tsp-and-vehicle-routing/traveling-salesperson-problem/tsp-dec.md)
 - [Perfect matching](../../../../../GraphTheory/matchings-and-flows/stable-marriage-problem/perfect-matching.md)
 
 ## Sources

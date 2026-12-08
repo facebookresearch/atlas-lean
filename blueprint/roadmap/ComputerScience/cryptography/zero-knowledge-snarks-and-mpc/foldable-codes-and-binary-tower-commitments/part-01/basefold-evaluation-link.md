@@ -9,7 +9,7 @@ Each fold replaces the message $(m_0,m_1)$ by $m_0+rm_1$, which is substituting 
 ## Depends on
 
 - [Foldable linear codes](foldable-linear-code.md)
-- [Multilinear extension of a Boolean function](../../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
+- [Multilinear extension of a Boolean function](../../../../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources
 

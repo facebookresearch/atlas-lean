@@ -5,7 +5,7 @@ letter. Given the [suffix array](../suffix-array/suffix-array.md) and the
 [LCP array](../suffix-array/lcp-array.md) of $T$, the suffix tree of $T$, that is, the compacted
 trie of the suffixes of $T$ with the children of each node ordered by the first letters of their
 edges, can be built with the letter depth of each internal node in $O(|T|)$ time on a
-[word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md).
+[word RAM](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md).
 Its internal nodes form the [Cartesian tree](../../binary-search-trees-and-balanced-trees/cartesian-tree/build.md) of the
 LCP array in which each node holds all the minima of its range rather than one, the letter depth
 of an internal node is the LCP value it holds, and its leaves are the entries of the suffix array,
@@ -26,7 +26,7 @@ leaves gives the suffix tree. Such a Cartesian tree is built in linear time.
 - [Suffix array](../suffix-array/suffix-array.md)
 - [The LCP array](../suffix-array/lcp-array.md)
 - [Cartesian tree of a list](../../binary-search-trees-and-balanced-trees/cartesian-tree/build.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Background
 

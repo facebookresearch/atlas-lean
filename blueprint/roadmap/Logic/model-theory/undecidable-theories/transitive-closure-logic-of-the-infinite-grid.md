@@ -12,9 +12,9 @@ In contrast, the $\mathrm{FO(TC)}^1_{(1)}$-theory of $\mathcal{G}$, parameters a
 
 ## Depends on
 
-- [Formulas of first-order logic with transitive closure](../../../TheoryOfComputation/descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md)
+- [Formulas of first-order logic with transitive closure](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory-and-descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md)
 - [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

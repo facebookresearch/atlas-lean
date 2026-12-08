@@ -50,6 +50,6 @@ A variant of the simple-graph protocol above, on **every** Boolean adjacency fun
   sequential repetition and the rewinding simulator.
 - [Zero-knowledge proof of quadratic residuosity](../zero-knowledge-proof-of-quadratic-residuosity/README.md):
   the earlier protocol of Goldwasser, Micali and Rackoff, of the same shape.
-- [Graph isomorphism and Arthur–Merlin proofs](../../../../TheoryOfComputation/randomized-and-quantum-complexity/graph-isomorphism-and-arthur-merlin-proofs/README.md):
+- [Graph isomorphism and Arthur–Merlin proofs](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/graph-isomorphism-and-arthur-merlin-proofs/README.md):
   the complexity of graph isomorphism; graph non-isomorphism has a two-message private-coin
   interactive proof (Goldreich, Micali and Wigderson, Theorem 1), hence lies in $\mathsf{AM}$.

@@ -17,14 +17,14 @@ The source also proves that it is undecidable whether $X_q=[0,1]^d$, with the sa
 ## Depends on
 
 - [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Attractor of an iterated function system](../hausdorff-dimension-of-self-similar-sets/is-attractor.md)
 - [Multigraphs with loops and parallel edges](../../../GraphTheory/algebraic-graph-theory/part-01/cycle-continuous-maps/fgraph.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The Post correspondence problem is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Expansion
 

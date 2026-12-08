@@ -2,21 +2,21 @@
 
 **Theorem (Rusinowitch and Turuani).** For protocols with a fixed finite number of sessions, deciding whether there is an
 [attack](protocol-insecurity-with-finitely-many-sessions.md), that is, whether the Dolev–Yao intruder can derive the secret, is
-[NP-complete](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md). This holds with no bound on the size of messages and with composed, not only atomic, symmetric keys.
+[NP-complete](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md). This holds with no bound on the size of messages and with composed, not only atomic, symmetric keys.
 
 The input size is the DAG size $n$ of the protocol steps together with the intruder's initial knowledge $S_0$. Membership in
-[NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md) rests on a small-witness bound: some attack substitutes for each variable a message of DAG size polynomial in $n$, so an attack
+[NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md) rests on a small-witness bound: some attack substitutes for each variable a message of DAG size polynomial in $n$, so an attack
 can be guessed and checked in polynomial time. The original proof of that bound for normal attacks has a gap; Liang and Verma identify it and prove a corrected
-bound, so the membership argument is theirs. Hardness is by reduction from [3-SAT](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md).
+bound, so the membership argument is theirs. Hardness is by reduction from [3-SAT](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md).
 
 ## Depends on
 
 - [Protocol insecurity with finitely many sessions](protocol-insecurity-with-finitely-many-sessions.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [3SAT is NP-hard](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Sources
 

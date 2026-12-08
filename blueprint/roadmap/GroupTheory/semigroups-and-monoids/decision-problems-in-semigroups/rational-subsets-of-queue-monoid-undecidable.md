@@ -17,12 +17,12 @@ By contrast, the uniform membership problem for rational subsets of $\mathcal{Q}
 
 - [Monoid of queue actions](monoid-of-queue-actions.md)
 - [Rational subset membership problem](../../presentations-and-decision-problems/membership-and-equation-problems/submonoid-and-rational-subset-membership/rational-subset-membership-problem.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [The complexity class NL](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nl.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The complexity class NL](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nl.md)
 
 ## Proof depends on
 
-- [Undecidable problems for rational relations](../../../TheoryOfComputation/regular-languages/automata-and-expressions/rational-relations-and-transductions/undecidable-problems-for-rational-relations.md)
+- [Undecidable problems for rational relations](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-02/undecidable-problems-for-rational-relations.md)
 
 ## Expansion
 

@@ -13,12 +13,12 @@ Measured by the number of variables in all axioms, three is minimal: no undecida
 - [Propositional calculi with modus ponens and substitution](propositional-calculi-with-modus-ponens-and.md)
 - [Kripke models for intuitionistic propositional logic](../intuitionistic-propositional-logic/kripke-models-for-ipc.md)
 - [Natural deduction for intuitionistic propositional logic](../intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Two-counter machines are universal](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Kripke soundness of intuitionistic propositional logic](../intuitionistic-propositional-logic/kripke-soundness-of-ipc.md)
 
 ## Expansion

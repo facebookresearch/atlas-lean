@@ -9,7 +9,7 @@ By (ii), $\sigma\cdot\langle \mathrm{snd}, a\rangle$ is an index of the identity
 ## Depends on
 
 - [Partial combinatory algebra](partial-combinatory-algebra.md)
-- [Parametrized s-m-n theorem](../../../../TheoryOfComputation/computability/exists-computable-code.md)
+- [Parametrized s-m-n theorem](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/exists-computable-code.md)
 
 ## Sources
 

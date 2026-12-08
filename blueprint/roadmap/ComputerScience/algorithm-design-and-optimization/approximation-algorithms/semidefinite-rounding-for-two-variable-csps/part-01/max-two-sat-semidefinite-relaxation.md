@@ -4,7 +4,7 @@ For a weighted 2-CNF formula on variables $x_1, \dots, x_n$, introduce a referen
 
 ## Depends on
 
-- [MAX-2SAT instances](../../../../../TheoryOfComputation/np-completeness/satisfiability/maximum-2-satisfiability/max-two-sat-instance.md)
+- [MAX-2SAT instances](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/max-sat-circuits-and-tautology/maximum-2-satisfiability/max-two-sat-instance.md)
 - [The Goemans–Williamson constant](../../goemans-williamson-max-cut-algorithm/gw-constant.md)
 
 ## Sources

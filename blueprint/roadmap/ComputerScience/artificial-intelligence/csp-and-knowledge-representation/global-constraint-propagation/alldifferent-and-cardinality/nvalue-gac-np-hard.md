@@ -12,14 +12,14 @@ The count is part of each instance: the reduction sets $D(N)=\{n\}$ for a formul
 
 - [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md): the special case $N=n$.
 - [Decision problems of generalized arc consistency](../part-01/gac-reasoning-problems.md): NoGACWipeOut, GACSupport and GACDomain, and hardness under polynomial-time Turing reductions (Turing-NP-hardness).
-- [NP-complete decision problems](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md): the completeness notion of the first claim.
-- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in the completeness claim.
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): NP-completeness and NP-hardness.
-- [The complexity class P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md): the conclusion unless P $=$ NP.
+- [NP-complete decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md): the completeness notion of the first claim.
+- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reductions in the completeness claim.
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): NP-completeness and NP-hardness.
+- [The complexity class P](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md): the conclusion unless P $=$ NP.
 
 ## Proof depends on
 
-- [3SAT is NP-complete](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md): the reduction is from 3SAT.
+- [3SAT is NP-complete](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-complete.md): the reduction is from 3SAT.
 - [Intractability transfers between the GAC decision problems](../part-01/gac-intractability-transfer.md): hardness of NoGACWipeOut gives hardness of GACSupport and GACDomain.
 
 ## Expansion

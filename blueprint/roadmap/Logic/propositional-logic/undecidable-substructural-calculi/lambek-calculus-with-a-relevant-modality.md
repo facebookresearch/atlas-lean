@@ -18,7 +18,7 @@ The system was introduced by Morrill and Valentín as a conservative fragment of
 
 Statement prerequisites:
 
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
+- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md)
 
 ## Sources
 

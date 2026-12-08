@@ -5,7 +5,7 @@ There are deterministic word-RAM programs that, given a directed graph with $n$ 
 ## Depends on
 
 - [Compressed-sparse-row encoding of a directed graph](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/word-ram-integer-algorithms/compressed-sparse-row-graph-encoding.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

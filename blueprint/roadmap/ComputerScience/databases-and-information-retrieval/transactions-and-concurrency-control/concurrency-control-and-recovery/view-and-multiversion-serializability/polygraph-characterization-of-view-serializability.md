@@ -12,7 +12,7 @@ Given a finite schedule $S$ over committed standard transactions $\mathcal{T}$ (
   - if $T_j = T_\infty$, add the fixed arc $(T_k, T_i)$ (since $T_k$ cannot follow $T_\infty$);
   - otherwise add the bipole $(T_i, T_j, T_k) \in C$ (requiring $T_k$ to come either before $T_i$ or after $T_j$).
 
-**Theorem (Papadimitriou, 1979).** A finite schedule $S$ of standard transactions is [view serializable](reads-from-final-writes-and-view-equivalence.md) if and only if its polygraph $P(S)$ is acyclic. (Testing polygraph acyclicity—and hence [view serializability](../../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/view-serializability/view-serializability-np-complete.md)—is NP-complete.)
+**Theorem (Papadimitriou, 1979).** A finite schedule $S$ of standard transactions is [view serializable](reads-from-final-writes-and-view-equivalence.md) if and only if its polygraph $P(S)$ is acyclic. (Testing polygraph acyclicity—and hence [view serializability](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/concurrency-protection-and-code-generation/view-serializability/view-serializability-np-complete.md)—is NP-complete.)
 
 ## Proof sketch
 
@@ -21,7 +21,7 @@ A total order $\pi$ on $\mathcal{T}$ (extended with $T_0$ first and $T_\infty$ l
 ## Depends on
 
 - [Reads-from relation, final writes, and view equivalence of schedules](reads-from-final-writes-and-view-equivalence.md)
-- [VIEW SERIALIZABILITY is NP-complete](../../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/view-serializability/view-serializability-np-complete.md)
+- [VIEW SERIALIZABILITY is NP-complete](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/concurrency-protection-and-code-generation/view-serializability/view-serializability-np-complete.md)
 
 ## Proof depends on
 

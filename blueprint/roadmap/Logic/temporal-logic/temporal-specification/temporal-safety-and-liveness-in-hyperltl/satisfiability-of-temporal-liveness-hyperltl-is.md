@@ -11,7 +11,7 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 ## Depends on
 
 - [Temporal liveness HyperLTL formulas](temporal-liveness-hyperltl-formulas.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md)
 
 ## Proof depends on

@@ -4,19 +4,19 @@ No algorithm decides, given a finite hypergraph, whether its free hypergraph C*-
 
 **Theorem (Fritz).** There is no algorithm to determine, for a given finite hypergraph $H$, whether $C^*(H)$ has a tracial state.
 
-A tracial state is a positive linear functional $\tau$ with $\tau(1) = 1$ and $\tau(ab) = \tau(ba)$ for all $a, b$. If $C^*(H)$ has no tracial state, a hierarchy of semidefinite programs of Klep and Povh detects this, so the complement of the problem is semi-decidable; since the halting problem reduces to the problem (through Slofstra's theorem for binary constraint systems), it has the [Turing degree](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md) of the [halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/halting-set.md).
+A tracial state is a positive linear functional $\tau$ with $\tau(1) = 1$ and $\tau(ab) = \tau(ba)$ for all $a, b$. If $C^*(H)$ has no tracial state, a hierarchy of semidefinite programs of Klep and Povh detects this, so the complement of the problem is semi-decidable; since the halting problem reduces to the problem (through Slofstra's theorem for binary constraint systems), it has the [Turing degree](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md) of the [halting set](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-reducibility/halting-set.md).
 
 ## Depends on
 
 - [Free hypergraph C*-algebras](free-hypergraph-c-star-algebra.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Turing degree of a predicate](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
-- [Halting set](../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/halting-set.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Turing degree of a predicate](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
+- [Halting set](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-reducibility/halting-set.md)
 
 ## Proof depends on
 
-- [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
+- [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
 
 ## Expansion
 

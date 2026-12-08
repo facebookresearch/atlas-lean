@@ -15,11 +15,11 @@ For HyperLTL, single-trace satisfiability coincides with LTL satisfiability and 
 ## Depends on
 
 - [HyperLTL](../hyperltl.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 
 ## Expansion
 

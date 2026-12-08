@@ -10,7 +10,7 @@ and let $k$ be smaller than the number of atoms in the body of $Q$. Each of the 
 ## Depends on
 
 - [Rewritings of conjunctive queries using views](rewritings-of-conjunctive-queries-using-views.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
@@ -18,7 +18,7 @@ and let $k$ be smaller than the number of atoms in the body of $Q$. Each of the 
 - [Locally minimal complete rewritings have at most as many atoms as the query](complete-rewritings-have-at-most-as-many-atoms-as-the-query.md)
 - [Chandra-Merlin containment criterion](../../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md)
 - [A query has a rewriting using a view exactly when its Boolean projection is contained in the view's](existence-of-a-rewriting-using-a-view.md)
-- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/not-yet-classified/part-01/part-10/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
+- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/database-design-and-query-hardness/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
 
 ## Sources
 

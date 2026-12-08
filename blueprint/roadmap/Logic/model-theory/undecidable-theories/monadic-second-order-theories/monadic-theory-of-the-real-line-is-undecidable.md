@@ -13,7 +13,7 @@ The source states that the continuum hypothesis can be weakened to the hypothesi
 
 - [Monadic second-order theory of linear orders](monadic-second-order-theory-of-linear-orders.md)
 - [Continuum hypothesis](../../../../SetTheory/cardinal-arithmetic/continuum-hypothesis/continuum-hypothesis.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

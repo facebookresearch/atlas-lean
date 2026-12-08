@@ -19,11 +19,11 @@ Finite and unrestricted entailment differ: the SHOIF knowledge base with $\mathr
 - [Concept](../alc-description-logic/concept.md)
 - [Interpretation](../alc-description-logic/interpretation.md)
 - [Answers of a conjunctive query](../../../ComputerScience/databases-and-information-retrieval/conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable over the binary alphabet](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [The Post correspondence problem is undecidable over the binary alphabet](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 
 ## Expansion
 

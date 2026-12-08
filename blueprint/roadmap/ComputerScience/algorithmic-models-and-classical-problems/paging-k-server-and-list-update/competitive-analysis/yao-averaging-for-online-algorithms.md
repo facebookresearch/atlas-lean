@@ -12,7 +12,7 @@ Averaging the finite-sum hypothesis over the distribution of deterministic strat
 
 ## Proof depends on
 
-- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 

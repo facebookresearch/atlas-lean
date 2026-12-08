@@ -7,7 +7,7 @@ A priced timed automaton is $\mathcal{A} = (Q, q_0, X, E, \mathrm{Inv}, (\mathrm
 ## Depends on
 
 - [Clock regions of timed automata](clock-regions-of-timed-automata.md)
-- [Timed Büchi automata and timed regular languages](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-buchi-automata.md)
+- [Timed Büchi automata and timed regular languages](../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/timed-automata/part-02/timed-buchi-automata.md)
 
 ## Proof depends on
 

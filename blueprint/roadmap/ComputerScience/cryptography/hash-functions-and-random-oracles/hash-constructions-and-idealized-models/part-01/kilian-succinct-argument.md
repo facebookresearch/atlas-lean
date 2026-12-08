@@ -9,7 +9,7 @@ By multi-opening extraction, an efficient prover is bound to a single proof tabl
 ## Depends on
 
 - [Interactive arguments](../../../zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/interactive-arguments.md)
-- [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../../TheoryOfComputation/pcp-and-inapproximability/pcp-theorem.md)
+- [The PCP theorem: NP = PCP(O(log n), O(1))](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/pcp-constructions/pcp-theorem.md)
 - [Merkle root](../../merkle-trees/root.md)
 
 ## Proof depends on

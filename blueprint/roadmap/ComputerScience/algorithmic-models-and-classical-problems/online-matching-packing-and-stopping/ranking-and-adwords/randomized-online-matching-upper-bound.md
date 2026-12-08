@@ -22,7 +22,7 @@ Explicit additive constant: given the harmonic bound $n - s(H_n - H_s)$ for ever
 ## Proof depends on
 
 - [Harmonic upper bound for deterministic algorithms on permuted triangular instances](harmonic-bound-triangular-instances.md)
-- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 

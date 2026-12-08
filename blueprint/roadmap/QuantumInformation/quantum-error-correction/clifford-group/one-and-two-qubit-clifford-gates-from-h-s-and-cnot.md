@@ -1,6 +1,6 @@
 # One- and two-qubit Clifford gates are products of $H$, $S$ and CNOT
 
-Every one-qubit [Clifford unitary](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+Every one-qubit [Clifford unitary](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 is, up to a global phase, a product of Hadamard gates $H$ and phase gates $S = \operatorname{diag}(1, i)$: conjugation by
 $H$ exchanges $X$ and $Z$, conjugation by $S$ exchanges $X$ and $Y$ up to sign, and together they induce every permutation
 of $X, Y, Z$ with every compatible choice of signs. Every two-qubit Clifford unitary is, up to a global phase, a product of
@@ -14,7 +14,7 @@ allowed by the commutation relations; a unitary is fixed up to phase by these im
 
 ## Depends on
 
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 
 ## Proof depends on
 

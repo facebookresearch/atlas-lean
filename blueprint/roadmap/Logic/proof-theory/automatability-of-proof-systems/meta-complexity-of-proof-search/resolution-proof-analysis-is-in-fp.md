@@ -15,7 +15,7 @@ First check that $\pi$ refutes $\mathrm{Ref}_s(\varphi)$. A greedy deterministic
 ## Depends on
 
 - [The Proof Analysis Problem PAP and analyzable proof systems](proof-analysis-problem.md)
-- [Levin reductions (witness-preserving many-one reductions)](../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/cryptographic-meta-complexity/limits-of-np-hardness/levin-reductions.md)
+- [Levin reductions (witness-preserving many-one reductions)](../../../../TheoryOfComputation/structural-complexity/meta-complexity/cryptographic-meta-complexity/limits-of-np-hardness/levin-reductions.md)
 
 ## Proof depends on
 

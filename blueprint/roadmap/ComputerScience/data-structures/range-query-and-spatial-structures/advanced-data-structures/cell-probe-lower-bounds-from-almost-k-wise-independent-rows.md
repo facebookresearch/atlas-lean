@@ -29,7 +29,7 @@ The query algorithm, run on a memory array of $S$ cells, is a circuit from $\Sig
 
 ## Proof depends on
 
-- [Certifying remote points for circuits of decision trees](../../../../TheoryOfComputation/circuit-complexity/range-avoidance-and-near-maximum-lower-bounds/certifying-remote-points-for-decision-tree-circuits.md)
+- [Certifying remote points for circuits of decision trees](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/range-avoidance-and-near-maximum-lower-bounds/certifying-remote-points-for-decision-tree-circuits.md)
 
 ## Sources
 

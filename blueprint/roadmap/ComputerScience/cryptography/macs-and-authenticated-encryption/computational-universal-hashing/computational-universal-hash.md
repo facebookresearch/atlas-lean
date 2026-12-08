@@ -5,7 +5,7 @@ A keyed hash family $H$ with a secret uniform key is a *computational universal 
 ## Depends on
 
 - [Universal hash family](../../../data-structures/hashing/universal-hashing/is-universal.md)
-- [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
+- [Negligible functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/negligible.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ Conventions: the type is part of the input, and isomorphic algebras are counted 
 - [Algebras of a finite type](algebras-of-a-finite-type.md)
 - [Equational consequence and E-algebras](../../../Logic/first-order-logic/equational-logic/equational-consequence-and-e-algebras.md)
 - [Varieties of algebras](varieties-of-algebras.md)
-- [Predicates decidable by a single-tape Turing machine](../../../TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/single-tape-decidable.md)
+- [Predicates decidable by a single-tape Turing machine](../../../TheoryOfComputation/models-of-computation-and-computability/turing-machines/decidable-and-recognizable-predicates-on-single/single-tape-decidable.md)
 
 ## Proof depends on
 

@@ -11,11 +11,11 @@ A cutting planes refutation of $F'$ of length $s$ yields, for the partition of t
 ## Depends on
 
 - [Resolution refutation](../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
-- [Composed functions, gadgets and lifting theorems](../../../TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/composed-function-lifting.md)
+- [Composed functions, gadgets and lifting theorems](../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/part-01/composed-function-lifting.md)
 
 ## Proof depends on
 
-- [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](../../../TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/ggks-dag-lifting.md)
+- [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/part-02/ggks-dag-lifting.md)
 
 ## Sources
 

@@ -15,7 +15,7 @@ The IOPP folds the committed word $d$ times with verifier challenges and checks 
 
 - [Folding a foldable encoding computes a multilinear evaluation](basefold-evaluation-link.md)
 - [Reed–Solomon codes on smooth multiplicative domains are foldable](../part-02/rs-is-foldable.md)
-- [The sum-check protocol](../../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [The sum-check protocol](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/the-sum-check-protocol.md)
 
 ## Sources
 

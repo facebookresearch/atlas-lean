@@ -8,13 +8,13 @@ In the *cell-probe model*, memory is a total map from the fixed set of cell addr
 
 Each executed read or write adds one probe, including repeated accesses to the same cell and writes of the value already stored there. No other computation is charged. Addresses and word width are independent parameters: an address need not fit in a word. With no cells there are no addresses to probe; with zero-bit words each cell has only one possible value.
 
-For comparison, a word-RAM instruction accesses only a bounded number of cells, so an operation taking $t$ word-RAM instructions uses $O(t)$ probes at the same word width. This is the basis for transferring lower bounds on probes to time in the [word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md), under the corresponding memory assumptions.
+For comparison, a word-RAM instruction accesses only a bounded number of cells, so an operation taking $t$ word-RAM instructions uses $O(t)$ probes at the same word width. This is the basis for transferring lower bounds on probes to time in the [word RAM](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md), under the corresponding memory assumptions.
 
 A data structure that stores addresses inside cells must choose a word wide enough to hold them.
 
 ## Background
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

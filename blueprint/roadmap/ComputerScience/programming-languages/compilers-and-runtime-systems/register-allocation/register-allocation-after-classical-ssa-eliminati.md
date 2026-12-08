@@ -8,7 +8,7 @@ where $C$ ranges over integer constants and every statement $S$ of the body is $
 
 **Theorem.** The [core register allocation problem](interference-graphs.md), with the number $K$ of registers part of the input, is NP-complete for simple post-SSA programs.
 
-The proof reduces the coloring problem for [circular-arc graphs](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-coloring-variants/circular-arc-coloring-np-complete.md), given by their representation $V$ as a set of arcs $(d, u)$ with integer endpoints, $\min(V)$ being the smallest endpoint used: when $\min(V) > K$, $V$ is $K$-colorable if and only if an associated *SSA-circular* graph $F(V, K)$ is, and an SSA-circular graph $Y$ is $K$-colorable if and only if the core register allocation problem has a solution for an associated simple post-SSA program $H(Y, K)$ with $K + 1$ registers. The result holds whatever the order in which the copies are inserted. So, although register allocation is polynomial for [strict SSA programs](optimal-coloring-of-ssa-interference-graphs.md), translating to SSA form, allocating registers and then eliminating SSA classically does not give a polynomial algorithm unless P = NP.
+The proof reduces the coloring problem for [circular-arc graphs](../../../../TheoryOfComputation/np-hard-graph-problems/vertex-and-list-coloring/graph-coloring-variants/circular-arc-coloring-np-complete.md), given by their representation $V$ as a set of arcs $(d, u)$ with integer endpoints, $\min(V)$ being the smallest endpoint used: when $\min(V) > K$, $V$ is $K$-colorable if and only if an associated *SSA-circular* graph $F(V, K)$ is, and an SSA-circular graph $Y$ is $K$-colorable if and only if the core register allocation problem has a solution for an associated simple post-SSA program $H(Y, K)$ with $K + 1$ registers. The result holds whatever the order in which the copies are inserted. So, although register allocation is polynomial for [strict SSA programs](optimal-coloring-of-ssa-interference-graphs.md), translating to SSA form, allocating registers and then eliminating SSA classically does not give a polynomial algorithm unless P = NP.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ The proof reduces the coloring problem for [circular-arc graphs](../../../../The
 
 ## Proof depends on
 
-- [CIRCULAR-ARC GRAPH COLORING is NP-complete](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-coloring-variants/circular-arc-coloring-np-complete.md)
+- [CIRCULAR-ARC GRAPH COLORING is NP-complete](../../../../TheoryOfComputation/np-hard-graph-problems/vertex-and-list-coloring/graph-coloring-variants/circular-arc-coloring-np-complete.md)
 
 ## Sources
 

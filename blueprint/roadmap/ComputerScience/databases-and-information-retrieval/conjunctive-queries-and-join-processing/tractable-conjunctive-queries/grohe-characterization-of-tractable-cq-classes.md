@@ -26,9 +26,9 @@ equivalence (Grohe, Theorem 3.1, credited there to Dalmau, Kolaitis and Vardi).
 
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
 - [Minimizations and cores of conjunctive queries](../conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
-- [Fixed-parameter tractable problems](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt.md)
-- [The level $\mathrm{W}(t)$ of the W-hierarchy](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/wlevel.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [Fixed-parameter tractable problems](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-complexity/fpt.md)
+- [The level $\mathrm{W}(t)$ of the W-hierarchy](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-complexity/wlevel.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 

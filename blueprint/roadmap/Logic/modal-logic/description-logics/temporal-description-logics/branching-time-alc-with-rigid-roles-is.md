@@ -17,7 +17,7 @@ The same paper shows that concept subsumption with respect to general TBoxes is 
 - [Concept](../../alc-description-logic/concept.md)
 - [Interpretation](../../alc-description-logic/interpretation.md)
 - [CTL formulas](../../../temporal-logic/computation-tree-logic/formula.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

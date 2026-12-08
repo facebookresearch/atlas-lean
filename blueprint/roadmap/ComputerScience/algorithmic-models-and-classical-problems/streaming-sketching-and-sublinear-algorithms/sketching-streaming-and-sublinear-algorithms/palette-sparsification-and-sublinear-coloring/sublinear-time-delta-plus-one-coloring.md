@@ -13,7 +13,7 @@ If $\Delta \le \sqrt{n}$, read the whole graph with $O(n\Delta) = O(n\sqrt{n})$ 
 
 - [Assadi-Chen-Khanna palette sparsification theorem for (Delta + 1)-coloring](palette-sparsification-theorem-delta-plus-one.md)
 - [The conflict graph of palette sparsification has O(n log^2 n) edges](conflict-graph-has-quasilinear-size.md)
-- [Yao's minimax principle](../../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 

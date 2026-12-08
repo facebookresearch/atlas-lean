@@ -7,7 +7,7 @@ $$K_a = X_a \prod_{b \in N_a} Z_b$$
 
 is an element of the $n$-qubit [Pauli group](pauli-group-on-n-qubits.md).
 The $K_a$ commute pairwise and are independent, so they generate a stabilizer group of order $2^n$; the *graph state*
-$|G\rangle$ is its [stabilizer state](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md),
+$|G\rangle$ is its [stabilizer state](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md),
 the joint $+1$ eigenvector of all $K_a$. Equivalently
 $|G\rangle = \prod_{\{a, b\} \in E} CZ_{ab}\, |+\rangle^{\otimes n}$, where $CZ_{ab}$ is the controlled-$Z$ gate on qubits
 $a, b$. The other joint eigenvectors of the $K_a$ are $Z$-flips of $|G\rangle$ and together form a basis. The stabilizer
@@ -16,7 +16,7 @@ De Moor write the generators as columns, $\Gamma$ stacked above $I$.
 
 ## Depends on
 
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 
 ## Sources

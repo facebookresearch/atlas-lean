@@ -10,7 +10,7 @@ The case of a non-abelian free group $F$ of finite rank is Corollary 4.2, and fo
 
 - [Generalized Post correspondence problem for a group](generalized-post-correspondence-problem-for-a-group.md)
 - [Group](../../../group-basics/group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Every stabilizer state is local-Clifford equivalent to a graph state
 
-For every $n$-qubit [stabilizer state](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+For every $n$-qubit [stabilizer state](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 $|\psi\rangle$ there are a [graph state](graph-state.md) $|G\rangle$ on $n$ vertices and one-qubit Clifford unitaries
 $U_1, \dots, U_n$ with $|\psi\rangle = (U_1 \otimes \cdots \otimes U_n) |G\rangle$ up to a global phase. Proof: write the
 stabilizer generators as the columns of a $2n \times n$ matrix $\binom{Z}{X}$; a local Clifford operation,
@@ -12,8 +12,8 @@ $Z' X'^{-1}$ with zero diagonal.
 ## Depends on
 
 - [Graph state](graph-state.md)
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 
 ## Proof depends on
 

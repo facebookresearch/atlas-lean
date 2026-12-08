@@ -20,7 +20,7 @@ Run an online learning algorithm (matrix multiplicative weights over density mat
 
 - [Gentle measurement lemma](gentle-measurement-lemma-for-shadow-tomography.md)
 - [Fuchs–van de Graaf inequalities](../fuchsvan-de-graaf-inequalities.md)
-- [Regret bound for the matrix multiplicative weights update](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/quantum-interactive-proofs-in-polynomial-space/matrix-multiplicative-weights-regret-bound.md)
+- [Regret bound for the matrix multiplicative weights update](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/quantum-interactive-proofs-in-polynomial-space/matrix-multiplicative-weights-regret-bound.md)
 
 ## Sources
 

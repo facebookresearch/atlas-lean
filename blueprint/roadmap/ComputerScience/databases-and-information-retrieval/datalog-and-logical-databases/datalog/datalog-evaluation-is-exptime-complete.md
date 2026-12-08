@@ -16,8 +16,8 @@ largest arity of a relation name of $\Pi$; hardness is by a polynomial-time enco
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](datalog-programs-and-the-immediate-consequence-operator.md)
-- [The class EXP](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/exp.md)
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [The class EXP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/exp.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 

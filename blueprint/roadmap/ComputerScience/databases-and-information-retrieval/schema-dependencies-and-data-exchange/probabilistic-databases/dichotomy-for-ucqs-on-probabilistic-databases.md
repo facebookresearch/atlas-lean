@@ -17,8 +17,8 @@ immediately unsafe queries that define unsafe queries (the source's Definitions 
 ## Depends on
 
 - [Tuple-independent probabilistic databases and query probability](tuple-independent-probabilistic-databases.md)
-- [$\#P$-complete functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-pcomplete.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [$\#P$-complete functions](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/sharp-pcomplete.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 - [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../../relational-model-and-query-languages/relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
 
 ## Proof depends on

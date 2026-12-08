@@ -7,7 +7,7 @@ Let $V$ be a PCP verifier and let $h$ (for the Merkle tree) and $H$ (for Fiat–
 - [Succinct arguments from probabilistically checkable proofs](../succinct-arguments-from-probabilistically.md)
 - [The random oracle model](../../../lattice-post-quantum-and-advanced-encryption/random-oracle-constructions/the-random-oracle-model.md)
 - [Merkle root](../../../hash-functions-and-random-oracles/merkle-trees/root.md)
-- [Probabilistically checkable proofs](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 
 ## Sources
 

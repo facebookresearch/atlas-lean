@@ -8,7 +8,7 @@ free variables, each once; queries with constants in atoms are not covered.
 
 **Theorem.** Fix $\varepsilon > 0$ and a self-join free conjunctive query $\varphi$ that is not
 [q-hierarchical](q-hierarchical-conjunctive-queries.md). Unless the
-[OMv conjecture](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
+[OMv conjecture](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
 fails, no dynamic algorithm with arbitrary preprocessing time and update time $O(n^{1-\varepsilon})$ enumerates $\varphi(D)$ with
 delay $O(n^{1-\varepsilon})$. Together with the [upper bound](q-hierarchical-cqs-can-be-maintained-under-updates.md) this gives a
 dichotomy for self-join free conjunctive queries.
@@ -17,7 +17,7 @@ dichotomy for self-join free conjunctive queries.
 
 - [Enumeration with linear preprocessing and constant delay](enumeration-with-linear-preprocessing-and-constant-delay.md)
 - [Q-hierarchical conjunctive queries](q-hierarchical-conjunctive-queries.md)
-- [The online matrix-vector multiplication conjecture](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
+- [The online matrix-vector multiplication conjecture](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
 - [Q-hierarchical conjunctive queries can be maintained under updates](q-hierarchical-cqs-can-be-maintained-under-updates.md)
 
 ## Proof depends on

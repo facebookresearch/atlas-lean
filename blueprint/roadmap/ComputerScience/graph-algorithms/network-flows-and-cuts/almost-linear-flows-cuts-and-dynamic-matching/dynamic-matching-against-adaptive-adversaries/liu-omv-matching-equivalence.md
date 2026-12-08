@@ -8,7 +8,7 @@ In one direction, OMv instances are encoded as bipartite graphs whose approximat
 
 ## Depends on
 
-- [The online matrix-vector multiplication conjecture](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
+- [The online matrix-vector multiplication conjecture](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-online-matrix-vector-multiplication.md)
 - [Fully dynamic alpha-approximate maximum matching and its value version](dynamic-approximate-matching-problem.md)
 
 ## Proof depends on

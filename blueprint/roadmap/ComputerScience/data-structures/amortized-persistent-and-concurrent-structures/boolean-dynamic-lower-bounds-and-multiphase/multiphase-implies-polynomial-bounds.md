@@ -10,8 +10,8 @@ Each reduction encodes $S_1, \dots, S_k$ in the Phase I preprocessing, applies $
 
 - [Multiphase conjecture](multiphase-conjecture.md)
 - [Pătraşcu's multiphase problem](multiphase-problem.md)
-- [Dynamic graph problems](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
-- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
+- [Dynamic graph problems](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
+- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ This fragment differs from [simple second-order unification with one second-orde
 ## Depends on
 
 - [Second-order unification problems](second-order-unification-problems.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

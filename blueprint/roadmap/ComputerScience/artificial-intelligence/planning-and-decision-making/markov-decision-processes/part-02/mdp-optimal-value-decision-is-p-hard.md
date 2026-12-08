@@ -34,7 +34,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Proof depends on
 
-- [The Circuit Value Problem is P-complete](../../../../../TheoryOfComputation/completeness-other-classes/circuit-value-problem/cvp-p-complete.md)
+- [The Circuit Value Problem is P-complete](../../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/circuit-value-problem/cvp-p-complete.md)
 
 ## Sources
 

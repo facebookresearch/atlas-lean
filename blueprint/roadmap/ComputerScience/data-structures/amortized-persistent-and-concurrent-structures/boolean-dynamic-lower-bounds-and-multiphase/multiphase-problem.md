@@ -5,7 +5,7 @@ Let $f : \{0,1\}^n \times \{0,1\}^n \to \{0,1\}$. In the *multiphase problem* fo
 ## Depends on
 
 - [Amortized update and query cost of a dynamic cell-probe structure](../dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)
-- [Set intersection function](../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/disj-fn.md)
+- [Set intersection function](../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/disj-fn.md)
 
 ## Sources
 

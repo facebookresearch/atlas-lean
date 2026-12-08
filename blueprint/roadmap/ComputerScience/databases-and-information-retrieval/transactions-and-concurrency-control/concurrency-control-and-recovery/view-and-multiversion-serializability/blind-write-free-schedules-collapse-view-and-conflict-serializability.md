@@ -4,7 +4,7 @@ A transaction performs a blind write when it writes a data item without having p
 
 A schedule $S$ over committed standard transactions $\mathcal{T}$ is *without blind writes* (also called *restricted* or *read-before-write*) if for every write operation $w_i[x]$ in $S$, the same transaction $T_i$ executes a read $r_i[x]$ before $w_i[x]$ in $S$.
 
-**Theorem (Blind-Write Collapse).** If a schedule $S$ has no blind writes, then $S$ is [view serializable](reads-from-final-writes-and-view-equivalence.md) if and only if $S$ is [conflict serializable](../../conflict-serializability/conflict-serializable.md). (In contrast, with blind writes allowed, deciding view serializability is [NP-complete](../../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/view-serializability/view-serializability-np-complete.md).)
+**Theorem (Blind-Write Collapse).** If a schedule $S$ has no blind writes, then $S$ is [view serializable](reads-from-final-writes-and-view-equivalence.md) if and only if $S$ is [conflict serializable](../../conflict-serializability/conflict-serializable.md). (In contrast, with blind writes allowed, deciding view serializability is [NP-complete](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/concurrency-protection-and-code-generation/view-serializability/view-serializability-np-complete.md).)
 
 ## Proof sketch
 

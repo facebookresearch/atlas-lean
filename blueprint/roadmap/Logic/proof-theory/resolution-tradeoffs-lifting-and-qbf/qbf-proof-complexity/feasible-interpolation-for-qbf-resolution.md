@@ -19,13 +19,13 @@ From a proof $\pi$ build a circuit $C_\pi$ on the DAG of $\pi$: leaves from $A$ 
 
 - [Q-resolution and its long-distance and universal variants](q-resolution-calculi.md)
 - [Expansion-based QBF calculi: universal expansion resolution, IR-calc and IRM-calc](expansion-based-qbf-calculi.md)
-- [Monotone circuits](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-monotone-circuit.md)
-- [The clique function CLIQUE(n, s) on adjacency-matrix bits](../../../../TheoryOfComputation/circuit-complexity/monotone-circuit-lower-bound-for-clique/clique-of-size.md)
+- [Monotone circuits](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-monotone-circuit.md)
+- [The clique function CLIQUE(n, s) on adjacency-matrix bits](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/monotone-circuit-lower-bound-for-clique/clique-of-size.md)
 
 ## Proof depends on
 
 - [Interpolants from resolution refutations](../../../propositional-logic/proof-certificates/interpolants-from-resolution-refutations.md)
-- [Alon-Boppana monotone clique lower bound](../../../../TheoryOfComputation/circuit-complexity/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md)
+- [Alon-Boppana monotone clique lower bound](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/monotone-circuit-lower-bound-for-clique/alon-boppana-monotone-clique.md)
 
 ## Sources
 

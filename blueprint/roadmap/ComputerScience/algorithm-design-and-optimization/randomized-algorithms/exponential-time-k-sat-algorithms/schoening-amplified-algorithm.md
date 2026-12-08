@@ -17,7 +17,7 @@ Trials are independent, so the failure probability is $(1 - p_{k,n})^R \le e^{-p
 - [Schöning's random-walk trial](schoening-random-walk-trial.md)
 - [Randomized word RAM](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/word-ram-integer-algorithms/randomized-word-ram.md)
 - [Multiword counters on the word RAM](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/word-ram-integer-algorithms/multiword-counter.md)
-- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Proof depends on
 

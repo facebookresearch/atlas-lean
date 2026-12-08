@@ -13,14 +13,14 @@ For the class of all finite groups the undecidability was proved by Slobodskoi. 
 
 - [Group](../../group-basics/group.md)
 - [Abelian group](../../group-basics/abelian-group.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Varieties of groups](../axiomatizable-classes-of-groups/is-variety.md)
 - [The first-order language of groups](../../../Logic/model-theory/first-order-language-of-groups/group-language.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

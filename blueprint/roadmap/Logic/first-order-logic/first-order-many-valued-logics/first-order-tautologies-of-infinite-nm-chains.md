@@ -15,8 +15,8 @@ The source fixes a countable language (Section 2.3 and Remark 3) without stating
 
 - [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md)
 - [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

@@ -16,7 +16,7 @@ For $x \ne y$, $Ax = Ay$ iff $A(x - y) = 0$, which happens with probability $2^{
 
 - [The Count-Min sketch](../streaming-and-memory-hierarchy-models/part-02/the-count-min-sketch.md)
 - [Frequency of an element in a stream](../frequency-moments-of-data-streams/freq.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../TheoryOfComputation/counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Proof depends on
 

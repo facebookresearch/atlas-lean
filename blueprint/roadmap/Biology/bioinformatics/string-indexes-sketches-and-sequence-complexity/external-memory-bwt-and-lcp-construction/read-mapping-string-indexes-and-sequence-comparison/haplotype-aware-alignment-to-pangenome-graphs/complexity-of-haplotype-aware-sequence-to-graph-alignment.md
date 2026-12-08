@@ -18,12 +18,12 @@ unless the Strong Exponential Time Hypothesis (SETH) is false.
 
 - [The Li–Stephens copying model](../../../../../population-structure/li-stephens-haplotype-copying-model/hmm.md)
 - [Edit distance algorithm](../../../../../../ComputerScience/algorithmic-models-and-classical-problems/string-matching-and-edit-distance/edit-distance/edit-distance.md)
-- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Proof depends on
 
-- [SETH implies the Orthogonal Vectors hypothesis](../../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/seth-implies-the-orthogonal-vectors-hypothesis.md)
-- [Edit distance has no strongly subquadratic algorithm unless SETH fails](../../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/edit-distance-has-no-strongly-subquadratic.md)
+- [SETH implies the Orthogonal Vectors hypothesis](../../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/seth-implies-the-orthogonal-vectors-hypothesis.md)
+- [Edit distance has no strongly subquadratic algorithm unless SETH fails](../../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/edit-distance-has-no-strongly-subquadratic.md)
 
 ## Expansion
 

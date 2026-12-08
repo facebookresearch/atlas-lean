@@ -5,7 +5,7 @@ Assume the strong exponential time hypothesis, in the form that for no $\delta >
 ## Depends on
 
 - [Fréchet distance of curves](frechet-distance-of-curves.md)
-- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Expansion
 

@@ -9,7 +9,7 @@ A *spill-over representation* stores a value as some memory bits plus a *spill* 
 ## Depends on
 
 - [Succinct rank with a probe budget](succinct-rank-tradeoff-problem.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

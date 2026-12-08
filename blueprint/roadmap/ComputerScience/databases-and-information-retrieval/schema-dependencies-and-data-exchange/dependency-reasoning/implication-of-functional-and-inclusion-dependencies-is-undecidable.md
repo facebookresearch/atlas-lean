@@ -1,6 +1,6 @@
 # Finite and unrestricted implication of functional and inclusion dependencies are undecidable
 
-Fix a countably infinite value domain. Given a finite schema $S$, a finite set $F$ of [functional and inclusion dependencies](../dependencies-and-the-chase/dependency.md) on $S$, and a dependency $\sigma$ on $S$, no algorithm [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) whether $F$ [finitely implies](../dependencies-and-the-chase/finitely-implies.md) $\sigma$. With the same input convention, no algorithm decides whether $F$ [implies](../dependencies-and-the-chase/implies.md) $\sigma$ without restriction. In both problems $S$ is part of the input.
+Fix a countably infinite value domain. Given a finite schema $S$, a finite set $F$ of [functional and inclusion dependencies](../dependencies-and-the-chase/dependency.md) on $S$, and a dependency $\sigma$ on $S$, no algorithm [decides](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md) whether $F$ [finitely implies](../dependencies-and-the-chase/finitely-implies.md) $\sigma$. With the same input convention, no algorithm decides whether $F$ [implies](../dependencies-and-the-chase/implies.md) $\sigma$ without restriction. In both problems $S$ is part of the input.
 
 ## Proof outline
 
@@ -13,13 +13,13 @@ A uniform reduction sends a finite list of word equations and a proposed equatio
 - [Satisfaction of a schema dependency](../dependencies-and-the-chase/holds-in-2.md)
 - [Finite implication of dependencies](../dependencies-and-the-chase/finitely-implies.md)
 - [Unrestricted implication of dependencies](../dependencies-and-the-chase/implies.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Word consequences over all monoids and over finite monoids](../dependencies-and-the-chase/implication-proofs/monoid-word-consequences.md)
 - [Reduction from monoid word consequences to mixed implication](../dependencies-and-the-chase/implication-proofs/monoid-to-mixed-implication.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -15,7 +15,7 @@ The refined cover is a natural tool for VAS with one zero test on the first comp
 ## Depends on
 
 - [Vector addition systems](../../../part-02/vector-addition-systems.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

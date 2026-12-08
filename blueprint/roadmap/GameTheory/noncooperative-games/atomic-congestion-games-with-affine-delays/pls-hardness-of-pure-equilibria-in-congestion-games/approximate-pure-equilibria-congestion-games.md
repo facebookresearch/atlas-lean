@@ -11,7 +11,7 @@ For symmetric games, every $\varepsilon$-move by the player with largest relativ
 - [Congestion game](../../potential-games/congestion-game.md)
 - [PLS reduction and tight PLS reduction](pls-reduction-and-tight-reduction.md)
 - [Pure Nash equilibrium](../../potential-games/is-pure-nash.md)
-- [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/structural-complexity/search-problems-and-tfnp/total-search-problems/the-class-pls-of-polynomial-local-search.md)
 
 ## Proof depends on
 

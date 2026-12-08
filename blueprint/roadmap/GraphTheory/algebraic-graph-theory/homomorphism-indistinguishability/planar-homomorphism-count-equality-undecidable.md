@@ -14,7 +14,7 @@ By a theorem of Lovász, counts from all graphs $K$ determine $G$ up to isomorph
 
 - [Finite simple graph](../../planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Straight-line planar graph](../../planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

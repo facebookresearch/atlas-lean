@@ -6,7 +6,7 @@ A program $P$ on input $x$ (stored in the first $|x|$ cells, all other cells zer
 
 ## Depends on
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 - [Las Vegas and Monte Carlo algorithms](../../../algorithm-design-and-optimization/randomized-algorithms/probabilistic-analysis-tools/part-02/las-vegas-and-monte-carlo-algorithms.md)
 
 ## Sources

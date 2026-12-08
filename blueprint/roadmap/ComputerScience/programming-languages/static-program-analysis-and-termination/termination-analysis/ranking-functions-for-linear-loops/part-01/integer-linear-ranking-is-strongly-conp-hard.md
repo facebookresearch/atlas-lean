@@ -9,7 +9,7 @@ over variables $x \in \mathbb{Z}^n$, $z \in \mathbb{Z}^m$ has a linear ranking f
 ## Depends on
 
 - [Linear ranking functions](../part-02/linear-ranking-functions.md)
-- [The class coNP](../../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/co-np.md)
+- [The class coNP](../../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)
 - [Linear-constraint loops](../part-02/linear-constraint-loops.md)
 
 ## Proof depends on

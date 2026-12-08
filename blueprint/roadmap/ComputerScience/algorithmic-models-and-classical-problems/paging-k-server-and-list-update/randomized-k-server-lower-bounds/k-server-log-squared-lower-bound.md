@@ -13,7 +13,7 @@ Bubeck, Coester and Rabani work with the position of the hole (the point without
 ## Proof depends on
 
 - [k-server on $k+1$ points is a metrical task system](k-server-on-k-plus-one-points.md)
-- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 

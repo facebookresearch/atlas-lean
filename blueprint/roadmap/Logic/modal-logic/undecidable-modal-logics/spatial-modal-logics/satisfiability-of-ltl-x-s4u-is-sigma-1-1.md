@@ -16,7 +16,7 @@ For the full language with past operators, the journal paper states that satisfi
 - [Nat Satisfiable](../nat-satisfiable.md)
 - [In Fragment](../in-fragment-2.md)
 - [Finite State](../finite-state.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

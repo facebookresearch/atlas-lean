@@ -12,7 +12,7 @@ matrices, so $W$ commutes with every matrix and is a scalar; being unitary, $W =
 ## Depends on
 
 - [Pauli operator $X^a Z^b$ on $n$ qubits](../css-codes/pauli.md)
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 
 ## Proof depends on
 

@@ -13,14 +13,14 @@ containing query is comparison-free, which the cited proof uses, and links it un
 ## Depends on
 
 - [Rewritings of conjunctive queries using views](rewritings-of-conjunctive-queries-using-views.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
-- [The universal levels of the polynomial hierarchy](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pi-k.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
+- [The universal levels of the polynomial hierarchy](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pi-k.md)
 
 ## Proof depends on
 
 - [A query has a rewriting using a view exactly when its Boolean projection is contained in the view's](existence-of-a-rewriting-using-a-view.md)
 - [Chandra-Merlin containment criterion](../../conjunctive-queries-and-join-processing/conjunctive-queries/conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md)
-- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/not-yet-classified/part-01/part-10/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
+- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/database-design-and-query-hardness/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
 - [Containment of conjunctive queries with inequalities is Π2p-complete](../../conjunctive-queries-and-join-processing/conjunctive-queries/containment-of-cqs-with-inequalities-is-pi2p-complete.md)
 
 ## Sources

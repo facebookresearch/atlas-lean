@@ -10,8 +10,8 @@ Related results, each stated on its own page for a nonempty, substring-free list
 
 - [Largest overlap of two lists](string-overlap-and-merge/overlap.md)
 - [Merge along the overlap](string-overlap-and-merge/merge.md)
-- [L-reductions](../../../../TheoryOfComputation/pcp-and-inapproximability/approximability-of-max-3sat/lreduces.md)
-- [MAXSNP problems](../../../../TheoryOfComputation/pcp-and-inapproximability/approximability-of-max-3sat/maxsnpproblem.md)
+- [L-reductions](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/approximability-of-max-3sat/lreduces.md)
+- [MAXSNP problems](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/approximability-of-max-3sat/maxsnpproblem.md)
 
 ## Expansion
 

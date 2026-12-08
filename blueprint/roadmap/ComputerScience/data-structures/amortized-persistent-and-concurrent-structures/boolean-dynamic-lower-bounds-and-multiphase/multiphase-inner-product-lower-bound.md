@@ -13,7 +13,7 @@ Ko introduces a $2.5$-round *multiphase communication game* that augments the us
 
 ## Proof depends on
 
-- [Distributional communication complexity](../../../../TheoryOfComputation/communication-complexity/randomized-communication-protocols/dist-complexity.md)
+- [Distributional communication complexity](../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-communication-protocols/dist-complexity.md)
 
 ## Sources
 

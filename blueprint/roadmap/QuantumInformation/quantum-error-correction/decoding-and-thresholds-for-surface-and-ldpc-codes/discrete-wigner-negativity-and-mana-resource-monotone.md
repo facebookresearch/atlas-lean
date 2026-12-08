@@ -31,7 +31,7 @@ For odd $d$, the phase-point operators satisfy $\operatorname{Tr}(A_{\mathbf{u}}
 
 ## Proof depends on
 
-- [Gottesman–Knill theorem](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md)
+- [Gottesman–Knill theorem](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/gottesmanknill-theorem.md)
 
 ## Sources
 

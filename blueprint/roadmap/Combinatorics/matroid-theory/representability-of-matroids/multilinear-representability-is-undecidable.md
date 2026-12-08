@@ -13,7 +13,7 @@ Only the matroid is the input; the field is fixed in advance. By contrast, over 
 - [Matroids](matroids-given-by-rank-functions.md)
 - [Multilinear matroids](multilinear-matroids.md)
 - [Has CArrangement Representation](has-carrangement-representation.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on

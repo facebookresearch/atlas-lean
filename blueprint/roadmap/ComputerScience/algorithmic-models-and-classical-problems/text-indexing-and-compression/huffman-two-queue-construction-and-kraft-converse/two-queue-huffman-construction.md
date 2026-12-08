@@ -9,7 +9,7 @@ If merges $m_1, m_2$ are created in this order then $w(m_1) \le w(m_2)$, since $
 ## Depends on
 
 - [Huffman's algorithm](../../../../InformationTheory/source-coding/huffman-coding/huffman.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

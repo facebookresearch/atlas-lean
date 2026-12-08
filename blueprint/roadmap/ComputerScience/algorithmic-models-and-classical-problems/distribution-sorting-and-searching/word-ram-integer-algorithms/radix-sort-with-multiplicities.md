@@ -10,7 +10,7 @@ Sort stably by least significant digit first in base $\Theta(n)$ (counting sort 
 
 - [Run-length multiplicity encoding of a multiset](run-length-multiplicity-encoding.md)
 - [Counting sort](../counting-sort/counting-sort.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

@@ -18,7 +18,7 @@ A sound expansion has separate pages for:
 ## Depends on
 
 - [Semi-algebraic motion planning instances and input size](semi-algebraic-motion-planning-instances-and-input-size.md)
-- [Polynomial space for decision problems](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Sources
 

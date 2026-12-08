@@ -4,13 +4,13 @@
 [hierarchical](../../schema-dependencies-and-data-exchange/probabilistic-databases/hierarchical-conjunctive-queries.md), then the [Shapley value](shapley-value-of-a-database-fact.md)
 $\mathrm{Shapley}(D, q, f)$ can be computed in time polynomial in $D$, given $D$ and an endogenous fact $f$. Otherwise the problem
 is $\mathrm{FP}^{\#\mathrm{P}}$-complete: as hard as every function computable in polynomial time with a
-[$\#\mathrm{P}$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-p.md) oracle.
+[$\#\mathrm{P}$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md) oracle.
 
 ## Depends on
 
 - [Shapley value of a database fact](shapley-value-of-a-database-fact.md)
 - [Hierarchical conjunctive queries](../../schema-dependencies-and-data-exchange/probabilistic-databases/hierarchical-conjunctive-queries.md)
-- [The counting class $\#P$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [The counting class $\#P$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md)
 
 ## Proof depends on
 

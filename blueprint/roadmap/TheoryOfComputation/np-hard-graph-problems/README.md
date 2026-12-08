@@ -1,0 +1,27 @@
+# NP-hard graph and network problems
+
+Catalog of NP-complete and NP-hard problems on graphs and networks (Garey–Johnson A1–A2): independent sets, cliques, domination, coloring, cuts, width/layouts, Hamiltonian paths/cycles, subgraph isomorphism, spanning/Steiner trees and routing.
+
+- [Independent sets, cliques and bicliques](independent-sets-and-cliques/README.md)
+- [Dominating sets on graph classes](dominating-sets/README.md)
+- [Identifying codes, metric dimension and propagation](identifying-codes-and-graph-propagation/README.md)
+- [Feedback sets and graph modification](feedback-sets-and-graph-editing/README.md)
+- [Constrained matchings, covers and graph kernels](matchings-covers-and-kernels/README.md)
+- [Vertex, list and acyclic coloring](vertex-and-list-coloring/README.md)
+- [Edge coloring, labelings and homomorphisms](edge-coloring-and-homomorphisms/README.md)
+- [Graph cuts and bisection](graph-cuts-and-bisection/README.md)
+- [Graph clustering and bipartite subgraphs](graph-clustering-and-bipartite-cuts/README.md)
+- [Graph partitioning and decompositions](graph-partitioning-and-decompositions/README.md)
+- [Graph width and elimination parameters](graph-width-parameters/README.md)
+- [Bandwidth, linear layouts and grid embeddings](linear-layouts-and-grid-embeddings/README.md)
+- [Hamiltonian cycles on graph classes](hamiltonian-cycles/README.md)
+- [Hamiltonian paths on graph classes](hamiltonian-paths/README.md)
+- [Longest paths, cycles and disjoint paths](paths-cycles-and-disjoint-paths/README.md)
+- [Subgraph isomorphism and common subgraphs](subgraph-isomorphism-and-common-subgraphs/README.md)
+- [Graph minors, homeomorphism and edge subgraphs](graph-minors-and-edge-subgraphs/README.md)
+- [Graph recognition, planarity and embeddings](graph-recognition-and-embeddings/README.md)
+- [Constrained spanning trees and branchings](constrained-spanning-trees/README.md)
+- [Steiner trees, spanners and flow subgraphs](steiner-trees-and-network-flows/README.md)
+- [Traveling salesperson and vehicle routing](tsp-and-vehicle-routing/README.md)
+- [Connectivity augmentation and network design](connectivity-and-network-design/README.md)
+- [Arc routing and constrained shortest paths](arc-routing-and-constrained-shortest-paths/README.md)

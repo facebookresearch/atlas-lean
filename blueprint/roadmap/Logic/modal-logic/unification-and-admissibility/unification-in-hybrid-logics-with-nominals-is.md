@@ -11,11 +11,11 @@ The proof uses the second box $\Box_h$; the source does not discuss the case of 
 - [Hybrid logics with two boxes and nominals](hybrid-logics-with-two-boxes-and-nominals.md)
 - [Unification problem for a modal logic](unification-problem-for-a-modal-logic.md)
 - [Admissibility problem for inference rules](admissibility-problem-for-inference-rules.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

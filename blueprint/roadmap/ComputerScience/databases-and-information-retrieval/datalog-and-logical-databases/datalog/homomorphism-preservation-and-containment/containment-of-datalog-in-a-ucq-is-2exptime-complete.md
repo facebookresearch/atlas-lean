@@ -12,8 +12,8 @@ its expansion trees and reduces containment to containment of tree automata of e
 
 - [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
 - [Containment of unions of conjunctive queries](../../../conjunctive-queries-and-join-processing/conjunctive-queries/cores-and-minimization/containment-of-unions-of-conjunctive-queries.md)
-- [The class EXPSPACE](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/expspace.md)
-- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [The class EXPSPACE](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
+- [Polynomial-time many-one reduction](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 

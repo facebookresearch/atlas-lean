@@ -10,8 +10,8 @@ every argument of every atom is a variable, as in Chaudhuri and Vardi (§2.1).
 
 - [Answers of a conjunctive query](../../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
-- [The class EXP](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/exp.md)
-- [NP-complete decision problems](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [The class EXP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/exp.md)
+- [NP-complete decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 - [Containment of a conjunctive query in a Datalog query via the canonical database](containment-of-a-cq-in-a-datalog-query-via-the-canonical-database.md)
 
 ## Proof depends on

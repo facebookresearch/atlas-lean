@@ -24,7 +24,7 @@ A symmetric $p$-stable distribution $\mathcal{D}_p$ ($0 < p \le 2$; Cauchy for $
 ## Proof depends on
 
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
-- [Nisan's generator fools space-bounded computation](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/space-bounded-and-small-bias-generators/nisan-generator-fools-space-bounded-computation.md)
+- [Nisan's generator fools space-bounded computation](../../../../../TheoryOfComputation/pseudorandomness/pseudorandom-generators-and-derandomization/space-bounded-and-small-bias-generators/nisan-generator-fools-space-bounded-computation.md)
 - [Two-sided Hoeffding inequality for Bernoulli sums](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
 - [The median lies in an interval holding a strict majority](../../../../../Probability/concentration-inequalities/median-of-means-amplification/sample-median-mem-icc.md)
 

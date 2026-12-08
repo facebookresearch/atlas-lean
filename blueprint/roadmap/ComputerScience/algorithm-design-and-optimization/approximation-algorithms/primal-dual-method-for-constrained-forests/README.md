@@ -25,5 +25,5 @@ paper extend it (for example §4, where the algorithm also returns a vertex set)
   the primal–dual (pricing) method on its simplest example.
 - [Linear programming](../../../../Geometry/convex-geometry/linear-programming/README.md): the relaxation
   and its dual.
-- [Steiner tree](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/README.md):
+- [Steiner tree](../../../../TheoryOfComputation/np-hard-graph-problems/steiner-trees-and-network-flows/steiner-tree/README.md):
   NP-completeness of a special case.

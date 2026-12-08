@@ -19,7 +19,7 @@ example $R(x, y), R(y, z), R(z, x), R(u, u)$, whose core is $R(u, u)$.
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Minimizations and cores of conjunctive queries](../conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
 - [Characterizations of acyclic database schemas](../join-processing/part-01/characterizations-of-acyclic-database-schemas.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 - [The k-consistency procedure for Boolean conjunctive queries](k-consistency-procedure.md)
 
 ## Proof depends on

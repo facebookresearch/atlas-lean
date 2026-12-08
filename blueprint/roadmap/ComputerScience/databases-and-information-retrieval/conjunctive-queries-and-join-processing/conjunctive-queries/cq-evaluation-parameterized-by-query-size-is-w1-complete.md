@@ -14,12 +14,12 @@ $\exists x_1 \cdots \exists x_k \bigwedge_i \mathrm{Node}(x_i) \wedge \bigwedge_
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Parameterized problems](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/param-problem.md)
-- [FPT-reductions](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fptreduces.md)
+- [Parameterized problems](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-complexity/param-problem.md)
+- [FPT-reductions](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-complexity/fptreduces.md)
 
 ## Proof depends on
 
-- [Parameterized complexity: FPT and W(1)-completeness of Clique](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
+- [Parameterized complexity: FPT and W(1)-completeness of Clique](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-complexity/parameterized-clique-w1-complete.md)
 
 ## Sources
 

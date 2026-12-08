@@ -13,8 +13,8 @@ Expand $\mathbb{E}[F(x)F(y)F(z)F(x\oplus y\oplus z)]$ in the Fourier basis; orth
 ## Depends on
 
 - [Fourier coefficient on the Boolean cube](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-fourier-coeff.md)
-- [Relative Hamming distance on the Boolean cube](../../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/bool-dist.md)
-- [Blum–Luby–Rubinfeld linearity test](../../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/blr-test.md)
+- [Relative Hamming distance on the Boolean cube](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/blum-luby-rubinfeld-linearity-test/bool-dist.md)
+- [Blum–Luby–Rubinfeld linearity test](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/blum-luby-rubinfeld-linearity-test/blr-test.md)
 
 ## Proof depends on
 

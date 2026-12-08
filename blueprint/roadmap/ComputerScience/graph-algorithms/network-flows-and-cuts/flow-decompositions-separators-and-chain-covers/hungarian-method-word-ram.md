@@ -9,7 +9,7 @@ Grow one alternating tree per row; maintaining for each unused column the minimu
 ## Depends on
 
 - [Correctness of the Hungarian algorithm](../../spanning-trees-and-matchings/auction-algorithm-for-assignment/hungarian-algorithm.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

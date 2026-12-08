@@ -9,7 +9,7 @@ Completeness uses $g$; soundness uses that $f$ maps non-members to non-members; 
 ## Depends on
 
 - [Auxiliary-input computational zero knowledge](auxiliary-input-zero-knowledge.md)
-- [The complexity class NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Sources
 

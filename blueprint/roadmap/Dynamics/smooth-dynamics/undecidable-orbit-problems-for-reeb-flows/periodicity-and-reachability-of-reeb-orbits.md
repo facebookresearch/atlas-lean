@@ -17,11 +17,11 @@ Turing complete Reeb flows exist on every contact three-manifold (Theorem 3.3 of
 - [Vector fields with a closed orbit](../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/has-closed-reeb-orbit.md)
 - [Contact condition for a one-form](../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/is-contact-form3.md)
 - [Integral curves](../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/is-integral-curve.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 

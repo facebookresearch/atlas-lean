@@ -8,9 +8,9 @@ Cases (i) and (ii) of the three-set decomposition are decided by sorting; if one
 
 ## Depends on
 
-- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
+- [The 3SUM, APSP and Orthogonal Vectors hypotheses](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
 - [Convolution-3SUM](convolution-three-sum.md)
-- [Fine-grained reductions](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/fine-grained-reductions.md)
+- [Fine-grained reductions](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/fine-grained-reductions.md)
 
 ## Proof depends on
 

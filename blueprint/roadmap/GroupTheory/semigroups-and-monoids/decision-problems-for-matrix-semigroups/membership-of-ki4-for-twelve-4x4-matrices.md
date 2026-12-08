@@ -11,7 +11,7 @@ The result strengthens one of Bell and Potapov, whose proof used $30$ generators
 ## Depends on
 
 - [Membership problem for matrix semigroups](matrix-semigroup-membership-problem.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -2,7 +2,7 @@
 
 For every constraint language on the hard side of the CSP dichotomy (no weak near-unanimity polymorphism, which makes its classical satisfiability problem NP-complete) that is not two-variable falsifiable, or is Boolean, or is 3-coloring, the succinct entangled gap problem with perfect completeness and some constant soundness is RE-complete; the explicit version is undecidable.
 
-**Theorem (Culf and Mastel).** Let $\Gamma$ be a set of constraints over $\mathbb Z_k$, in the sense of [constraint system games and entangled CSPs](constraint-system-games-and-entangled-csps.md), and let $\mathbb A_\Gamma$ be the [finite template](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md) on $\mathbb Z_k$ with one relation $C \subseteq \mathbb Z_k^{V}$ for each constraint $(V, C) \in \Gamma$, the variables of $V$ taken in a fixed order, so that $\mathrm{CSP}(\Gamma)_{1,1}$ is $\mathrm{CSP}(\mathbb A_\Gamma)$. Suppose that $\mathbb A_\Gamma$ has no [weak near-unanimity](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/wnu-taylor-siggers-cyclic-operations.md) [polymorphism](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md); for Boolean $\Gamma$ this says that none of the constant maps $0$ and $1$, $\wedge$, $\vee$, majority and minority preserves every constraint of $\Gamma$ (Theorems 4.7 and 4.10 of the source). This makes $\mathrm{CSP}(\Gamma)_{1,1}$ NP-complete, and it is equivalent to NP-completeness if $\mathsf P \ne \mathsf{NP}$. Suppose moreover that one of the following holds:
+**Theorem (Culf and Mastel).** Let $\Gamma$ be a set of constraints over $\mathbb Z_k$, in the sense of [constraint system games and entangled CSPs](constraint-system-games-and-entangled-csps.md), and let $\mathbb A_\Gamma$ be the [finite template](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/finite-templates-and-csp-of-a.md) on $\mathbb Z_k$ with one relation $C \subseteq \mathbb Z_k^{V}$ for each constraint $(V, C) \in \Gamma$, the variables of $V$ taken in a fixed order, so that $\mathrm{CSP}(\Gamma)_{1,1}$ is $\mathrm{CSP}(\mathbb A_\Gamma)$. Suppose that $\mathbb A_\Gamma$ has no [weak near-unanimity](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/wnu-taylor-siggers-cyclic-operations.md) [polymorphism](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/polymorphism-clone-of-a-finite-structure.md); for Boolean $\Gamma$ this says that none of the constant maps $0$ and $1$, $\wedge$, $\vee$, majority and minority preserves every constraint of $\Gamma$ (Theorems 4.7 and 4.10 of the source). This makes $\mathrm{CSP}(\Gamma)_{1,1}$ NP-complete, and it is equivalent to NP-completeness if $\mathsf P \ne \mathsf{NP}$. Suppose moreover that one of the following holds:
 
 1. $\Gamma$ is not TVF;
 2. $\Gamma$ is Boolean ($k = 2$);
@@ -15,18 +15,18 @@ The source states the theorem with the hypothesis that $\mathrm{CSP}(\Gamma)_{1,
 ## Depends on
 
 - [Constraint system games and entangled constraint satisfaction problems](constraint-system-games-and-entangled-csps.md)
-- [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
-- [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/wnu-taylor-siggers-cyclic-operations.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/finite-templates-and-csp-of-a.md)
+- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/polymorphism-clone-of-a-finite-structure.md)
+- [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/wnu-taylor-siggers-cyclic-operations.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
-- [MIP* is contained in RE](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
-- [Bulatov and Zhuk: the CSP dichotomy theorem for finite templates](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/bulatov-zhuk-csp-dichotomy-theorem.md)
+- [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
+- [MIP* is contained in RE](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
+- [Bulatov and Zhuk: the CSP dichotomy theorem for finite templates](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/bulatov-zhuk-csp-dichotomy-theorem.md)
 
 ## Expansion
 

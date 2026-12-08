@@ -19,8 +19,8 @@ By contrast, existential model checking of OCA, and of OCA with succinct updates
 ## Depends on
 
 - [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [The complexity class NEXP](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The complexity class NEXP](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Proof depends on
 

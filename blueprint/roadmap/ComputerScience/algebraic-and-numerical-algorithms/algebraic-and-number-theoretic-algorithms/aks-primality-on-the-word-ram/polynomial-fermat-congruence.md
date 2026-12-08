@@ -16,7 +16,7 @@ The coefficient of $X^i$ for $0 < i < n$ is $\binom{n}{i} a^{n-i}$. If $n$ is pr
 
 Statement prerequisites:
 
-- [The primality decision problem](../../../../TheoryOfComputation/polynomial-time-problems/aks-primality-test/primes-dec.md)
+- [The primality decision problem](../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/aks-primality-test/primes-dec.md)
 
 ## Sources
 

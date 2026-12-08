@@ -8,7 +8,7 @@ Each phase is one breadth-first layering and one iterative depth-first augmentat
 
 ## Depends on
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 - [Compressed-sparse-row encoding of a directed graph](../../../algorithmic-models-and-classical-problems/distribution-sorting-and-searching/word-ram-integer-algorithms/compressed-sparse-row-graph-encoding.md)
 
 ## Proof depends on

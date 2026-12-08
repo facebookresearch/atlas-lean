@@ -5,7 +5,7 @@ In the *quantum random oracle model (QROM)*, a uniformly random function $H:\{0,
 ## Depends on
 
 - [The random oracle model](../../lattice-post-quantum-and-advanced-encryption/random-oracle-constructions/the-random-oracle-model.md)
-- [BQP](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 
 ## Sources
 

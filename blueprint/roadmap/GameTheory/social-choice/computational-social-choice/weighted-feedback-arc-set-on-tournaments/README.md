@@ -4,7 +4,7 @@ Given nonnegative weights on the two orientations of every pair of items whose s
 
 ## Idea
 
-Ranking players after a round-robin tournament, or aggregating several rankings into one, both ask for an order that disagrees with as little pairwise evidence as possible. Kenyon-Mathieu and Schudy phrase both as one weighted problem, where the lower bound $b$ on $w_{xy} + w_{yx}$ keeps every pair informative. Their polynomial-time approximation scheme (Theorem 1) is not stated here. For the decision problem on unweighted tournaments, see [LINEAR ORDERING (TOURNAMENTS) is NP-complete](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/linear-ordering-of-tournaments/linear-ordering-tournament-np-complete.md); for the voting-rule objective, see the [Kemeny score](../../voting-rules-and-majority-relations/voting-rules/kemeny-score.md).
+Ranking players after a round-robin tournament, or aggregating several rankings into one, both ask for an order that disagrees with as little pairwise evidence as possible. Kenyon-Mathieu and Schudy phrase both as one weighted problem, where the lower bound $b$ on $w_{xy} + w_{yx}$ keeps every pair informative. Their polynomial-time approximation scheme (Theorem 1) is not stated here. For the decision problem on unweighted tournaments, see [LINEAR ORDERING (TOURNAMENTS) is NP-complete](../../../../TheoryOfComputation/np-hard-graph-problems/linear-layouts-and-grid-embeddings/linear-ordering-of-tournaments/linear-ordering-tournament-np-complete.md); for the voting-rule objective, see the [Kemeny score](../../voting-rules-and-majority-relations/voting-rules/kemeny-score.md).
 
 ## Statements
 

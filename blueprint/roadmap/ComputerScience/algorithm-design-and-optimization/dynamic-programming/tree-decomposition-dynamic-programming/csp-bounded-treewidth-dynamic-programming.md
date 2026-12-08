@@ -10,7 +10,7 @@ Leaf: one empty assignment. Introduce: check the constraints whose scope contain
 
 - [Nice tree decompositions](nice-tree-decomposition.md)
 - [Solution of a binary CSP within given domains](../../../artificial-intelligence/csp-and-knowledge-representation/ac-3-algorithm/is-solution.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

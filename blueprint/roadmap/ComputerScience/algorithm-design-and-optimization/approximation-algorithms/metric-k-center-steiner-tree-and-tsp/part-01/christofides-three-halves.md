@@ -8,7 +8,7 @@ $d(T) \le \mathrm{OPT}$ since deleting an edge of an optimal tour gives a spanni
 
 ## Depends on
 
-- [Symmetric TSP as a decision problem](../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-dec.md)
+- [Symmetric TSP as a decision problem](../../../../../TheoryOfComputation/np-hard-graph-problems/tsp-and-vehicle-routing/traveling-salesperson-problem/tsp-dec.md)
 - [The APPROX-TSP-TOUR algorithm](../../double-tree-approximation-for-metric-tsp/approx-tsptour.md)
 
 ## Proof depends on

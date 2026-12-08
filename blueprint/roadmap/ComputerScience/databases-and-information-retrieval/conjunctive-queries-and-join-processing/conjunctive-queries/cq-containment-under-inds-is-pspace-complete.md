@@ -15,8 +15,8 @@ $R = \{0\}$ and $S = \emptyset$.
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 - [Satisfaction of an inclusion dependency](../../schema-dependencies-and-data-exchange/dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
-- [Polynomial space for decision problems](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial space for decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [Syntax of an inclusion dependency](../../schema-dependencies-and-data-exchange/dependencies-and-the-chase/ind.md)
 
 ## Proof depends on

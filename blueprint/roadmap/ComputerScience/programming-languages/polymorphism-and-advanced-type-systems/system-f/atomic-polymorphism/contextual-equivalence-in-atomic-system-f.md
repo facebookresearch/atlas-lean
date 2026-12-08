@@ -12,7 +12,7 @@ In System F the two congruences coincide, but in $\mathrm{F}_{\mathrm{at}}$ they
 
 - [Scoped types of pure System F](../scoped-pure-system-f/ty.md)
 - [Extrinsic typing of pure System F terms](../the-five-typing-rules-of-pure-system-f/typing.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

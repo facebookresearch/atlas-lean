@@ -9,11 +9,11 @@ Consider the function mapping randomness to an obfuscation of the constant-zero 
 ## Depends on
 
 - [Indistinguishability and virtual black-box obfuscation](../../program-obfuscation/indistinguishability-and-virtual-black-box.md)
-- [One-way functions exist](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 
 ## Proof depends on
 
-- [One-way functions imply P ≠ NP](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/owf-implies-p-ne-np.md)
+- [One-way functions imply P ≠ NP](../../../../../TheoryOfComputation/pseudorandomness/complexity-foundations-of-cryptography/one-way-function-transformations/owf-implies-p-ne-np.md)
 
 ## Sources
 

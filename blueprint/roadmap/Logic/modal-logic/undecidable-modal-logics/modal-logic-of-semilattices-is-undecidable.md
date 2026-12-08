@@ -12,7 +12,7 @@ The same holds for the logic [$\mathbf{AK}_2$](ak2.md) $\oplus (p \circ q) \to (
 - [Associative frames](is-associative.md)
 - [AK2](ak2.md)
 - [Boolean Semigroup](boolean-semigroup.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

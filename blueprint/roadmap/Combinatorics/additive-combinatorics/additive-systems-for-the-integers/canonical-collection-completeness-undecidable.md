@@ -12,16 +12,16 @@ The source also gives a canonical collection whose completeness is equivalent to
 
 ## Depends on
 
-- [Fractran programs and their ordered step function](../../../TheoryOfComputation/computability/generalized-collatz-problem/fractran-programs.md)
+- [Fractran programs and their ordered step function](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/generalized-collatz-problem/fractran-programs.md)
 - [Canonical collections for the integers](canonical-collections-for-the-integers.md)
 - [Additive systems for a commutative monoid](additive-systems-for-a-commutative-monoid.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Completeness of the collection is equivalent to completeness of its indexed places](is-additive-system-collection-iff.md)
 - [Completeness of the indexed places is equivalent to every integer trajectory reaching zero](is-additive-system-iff.md)
-- [Uniform halting of Fractran programs is $\Pi^0_2$-complete](../../../TheoryOfComputation/computability/generalized-collatz-problem/uniform-halting-of-fractran-programs-is-pi02.md)
+- [Uniform halting of Fractran programs is $\Pi^0_2$-complete](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/generalized-collatz-problem/uniform-halting-of-fractran-programs-is-pi02.md)
 
 ## Expansion
 

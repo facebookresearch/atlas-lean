@@ -14,11 +14,11 @@ The same paper shows that, for DCDSs with deterministic services, verification i
 - [Database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/instance.md)
 - [Active domain of a database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/active-domain.md)
 - [Relational calculus and domain independence](../../../../databases-and-information-retrieval/relational-model-and-query-languages/relational-calculus/relational-calculus-and-domain-independence.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

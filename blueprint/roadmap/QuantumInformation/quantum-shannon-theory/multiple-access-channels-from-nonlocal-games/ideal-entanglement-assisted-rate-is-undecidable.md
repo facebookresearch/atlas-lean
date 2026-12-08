@@ -10,14 +10,14 @@ $$
 
 Let $N_{G_{\mathrm{LS}}}$ be the [multiple access channel of this game](multiple-access-channel-of-a-nonlocal-game.md). It is undecidable to determine, given $A$ and $b$, whether the rate pair $(\log m, \log n)$ belongs to the [entanglement-assisted achievable rate region](entanglement-assisted-rate-region-of-a-multiple-access-channel.md) $\mathcal{C}^{(1)}_{\mathrm{EA}}(N_{G_{\mathrm{LS}}})$ (Proposition 8 of the source).
 
-Every question pair is asked: Alice receives an equation $i$ and answers a full assignment $y$ satisfying it, Bob receives a variable $j$ and answers a bit, and they win automatically when $x_j$ does not occur in equation $i$. This is the game of Appendix D of the source; the Cleve–Mittal game on [linear constraint system games](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/linear-constraint-system-games.md) instead lets Alice answer only the variables of her equation and asks only pairs with $j \in V_i$. The region $\mathcal{C}^{(1)}_{\mathrm{EA}}$ is the union over all finite local dimensions $d$, not its closure. For the particular game of Slofstra and Vidick, the source shows that the $d$-assisted regions come arbitrarily close to $(\log m, \log n)$ as $d \to \infty$ but never contain it for finite $d$ (Propositions 5 and 6 and Corollary 7 of the source).
+Every question pair is asked: Alice receives an equation $i$ and answers a full assignment $y$ satisfying it, Bob receives a variable $j$ and answers a bit, and they win automatically when $x_j$ does not occur in equation $i$. This is the game of Appendix D of the source; the Cleve–Mittal game on [linear constraint system games](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/linear-constraint-system-games.md) instead lets Alice answer only the variables of her equation and asks only pairs with $j \in V_i$. The region $\mathcal{C}^{(1)}_{\mathrm{EA}}$ is the union over all finite local dimensions $d$, not its closure. For the particular game of Slofstra and Vidick, the source shows that the $d$-assisted regions come arbitrarily close to $(\log m, \log n)$ as $d \to \infty$ but never contain it for finite $d$ (Propositions 5 and 6 and Corollary 7 of the source).
 
 ## Depends on
 
 - [Multiple access channel of a nonlocal game](multiple-access-channel-of-a-nonlocal-game.md)
 - [Entanglement-assisted rate region of a multiple access channel](entanglement-assisted-rate-region-of-a-multiple-access-channel.md)
 - [Two-player nonlocal games: classical and entangled values](../../quantum-foundations/two-player-nonlocal-games-classical-and-entangled-values.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

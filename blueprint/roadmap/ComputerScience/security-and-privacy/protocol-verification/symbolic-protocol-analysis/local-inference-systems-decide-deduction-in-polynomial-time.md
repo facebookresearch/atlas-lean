@@ -6,7 +6,7 @@ there is a proof tree of $S \vdash_{\mathcal I} t$ all of whose labels lie in $\
 **Theorem.** Let $\mathcal I$ be a local inference system for which one saturation round is computable in polynomial time: given finite sets of terms $S'$ and
 $U$, the set $\{u \in U \mid S' \vdash^1_{\mathcal I} u\}$ of terms of $U$ obtained from $S'$ by one rule application is computable in time polynomial in the sizes of $S'$
 and $U$. Then the intruder deduction
-problem for $\mathcal I$ is decidable in polynomial time: it is in [P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md).
+problem for $\mathcal I$ is decidable in polynomial time: it is in [P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md).
 
 The algorithm sets $S_0 = S$ and $S_{i+1} = S_i \cup (\{u \mid S_i \vdash^1_{\mathcal I} u\} \cap \mathrm{st}(S \cup \{t\}))$, stops at a fixed point, reached after at most
 $|\mathrm{st}(S \cup \{t\})|$ rounds, and checks whether $t$ was reached; locality makes it correct. Locality alone does not suffice: for a noncomputable set $K$ of
@@ -15,7 +15,7 @@ naturals, the rules $a / b_n$ for $n \in K$ form a local system with an undecida
 ## Depends on
 
 - [Dolev–Yao terms and intruder deduction](dolev-yao-terms-and-deduction.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ Then $Q$ has a [linear ranking function](linear-ranking-functions.md) if and onl
 ## Proof depends on
 
 - [Farkas' lemma for inequality systems](../../../../../../Geometry/convex-geometry/linear-programming/exists-nonneg-mul-vec-le-iff.md)
-- [Linear programming is in P (Khachiyan)](../../../../../../TheoryOfComputation/polynomial-time-problems/linear-programming-feasibility/lp-in-p.md)
+- [Linear programming is in P (Khachiyan)](../../../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/linear-programming-feasibility/lp-in-p.md)
 
 ## Sources
 

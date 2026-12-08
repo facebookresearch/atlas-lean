@@ -11,7 +11,7 @@ This page becomes ready once these prerequisites are stated and checked:
 ## Depends on
 
 - [Size-change graphs and size-change termination](size-change-graphs.md)
-- [Polynomial space for decision problems](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 

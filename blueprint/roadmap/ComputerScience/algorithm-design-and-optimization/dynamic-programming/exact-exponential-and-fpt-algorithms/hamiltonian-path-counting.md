@@ -8,8 +8,8 @@ Enumerate subsets $S$ by bitmask, compute $w(S)$ by $n - 1$ matrix-vector produc
 
 ## Depends on
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
-- [HAMILTONIAN PATH (UNDIRECTED) as a decision problem](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/undirected-hamiltonian-path/hamiltonian-path-undirected-dec.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [HAMILTONIAN PATH (UNDIRECTED) as a decision problem](../../../../TheoryOfComputation/np-hard-graph-problems/hamiltonian-paths/undirected-hamiltonian-path/hamiltonian-path-undirected-dec.md)
 
 ## Proof depends on
 

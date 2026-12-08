@@ -17,7 +17,7 @@ Replicability to privacy: draw $k_1 = O(\log(1/\beta))$ random seeds and, for ea
 - [Replicable algorithms with shared randomness](../../../replicable-learning/replicable-algorithms-with-shared-seed.md)
 - [Differential privacy](../../../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
 - [Public-key encryption scheme](../../../../../cryptography/security-games-and-reductions/generic-security-games/pkescheme.md)
-- [One-way function families](../../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [One-way function families](../../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 
 ## Proof depends on
 

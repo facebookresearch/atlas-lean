@@ -12,7 +12,7 @@ Since $q$ is prime and $q>2b$, the $2b-1$ values $-(b-1),\dots,b-1$ are distinct
 
 ## Proof depends on
 
-- [The sum-check protocol](../../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [The sum-check protocol](../../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/the-sum-check-protocol.md)
 - [Zero-check reduction to sum-check via the equality polynomial](../../plonkish-polynomial-iops/zerocheck-reduction.md)
 
 ## Sources

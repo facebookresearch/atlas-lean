@@ -74,9 +74,9 @@ class of languages with interactive proofs appears in $\mathsf{IP} = \mathsf{PSP
   the first zero-knowledge proof (Goldwasser, Micali and Rackoff), built on these tools.
 - [Schnorr identification scheme](../../signatures-and-commitments/schnorr-identification-scheme/README.md): the scheme whose
   Sigma-protocol form is in the last section.
-- [Goldwasser–Sipser theorem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/goldwasser-sipser-theorem/README.md):
+- [Goldwasser–Sipser theorem](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/goldwasser-sipser-theorem/README.md):
   private coins add no power to interactive proofs.
-- [IP = PSPACE (Shamir)](../../../../TheoryOfComputation/randomized-and-quantum-complexity/ip-eq-pspace.md): the
+- [IP = PSPACE (Shamir)](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/ip-eq-pspace.md): the
   power of interactive proofs with polynomially many rounds.
 - [Semantic security and indistinguishability](../../security-games-and-reductions/semantic-security-and-indistinguishability/README.md):
   semantic security compares an adversary with a simulator that sees no ciphertext, the same

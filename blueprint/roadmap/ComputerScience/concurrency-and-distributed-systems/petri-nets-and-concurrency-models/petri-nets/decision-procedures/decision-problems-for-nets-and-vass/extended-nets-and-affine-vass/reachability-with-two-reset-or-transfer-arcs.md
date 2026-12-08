@@ -17,7 +17,7 @@ Reset Petri nets were introduced by Araki and Kasami. Since reachability is deci
 ## Depends on
 
 - [Place/transition Petri nets](../../../part-01/place-transition-petri-nets.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

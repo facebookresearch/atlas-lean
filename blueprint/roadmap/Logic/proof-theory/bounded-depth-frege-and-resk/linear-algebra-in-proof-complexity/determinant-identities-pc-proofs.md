@@ -28,7 +28,7 @@ The proof follows the oblivious route to Berkowitz-type formulas, but inside the
 ## Proof depends on
 
 - [Balancing of Pc proofs and quasipolynomial simulation by Pf](balancing-pc-proofs.md)
-- [Homogenization and division elimination for arithmetic circuits](../../../../TheoryOfComputation/algebraic-complexity/depth-reduction-and-chasms/homogenization-lemma.md)
+- [Homogenization and division elimination for arithmetic circuits](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/depth-reduction-and-chasms/homogenization-lemma.md)
 
 ## Sources
 

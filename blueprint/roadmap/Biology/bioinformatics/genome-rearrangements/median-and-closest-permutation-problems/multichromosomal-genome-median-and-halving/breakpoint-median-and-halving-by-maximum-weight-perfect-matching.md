@@ -19,7 +19,7 @@ so a maximum-weight perfect matching is an optimal genome.
 
 ## Proof depends on
 
-- [General matching is in P (Edmonds' blossom algorithm)](../../../../../TheoryOfComputation/polynomial-time-problems/matching-in-general-graphs/matching-in-p.md)
+- [General matching is in P (Edmonds' blossom algorithm)](../../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/matching-in-general-graphs/matching-in-p.md)
 
 ## Expansion
 

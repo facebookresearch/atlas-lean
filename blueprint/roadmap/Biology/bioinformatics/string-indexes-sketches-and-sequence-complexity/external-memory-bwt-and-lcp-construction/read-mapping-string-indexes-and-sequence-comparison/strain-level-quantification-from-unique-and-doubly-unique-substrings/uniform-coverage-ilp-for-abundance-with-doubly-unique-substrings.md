@@ -18,7 +18,7 @@ Dropping the coverage terms and asking only for the smallest set of genomes that
 
 ## Proof depends on
 
-- [VERTEX-COVER (exact size $k$) is NP-hard](../../../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-hard.md)
+- [VERTEX-COVER (exact size $k$) is NP-hard](../../../../../../TheoryOfComputation/np-hard-graph-problems/independent-sets-and-cliques/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-hard.md)
 
 ## Expansion
 

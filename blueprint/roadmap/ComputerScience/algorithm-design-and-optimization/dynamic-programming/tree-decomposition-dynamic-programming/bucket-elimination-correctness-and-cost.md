@@ -13,7 +13,7 @@ Distributivity: the sum over $x_i$ commutes with every factor not containing $x_
 ## Proof depends on
 
 - [Variable elimination computes the partition function](../../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/partition-eq.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

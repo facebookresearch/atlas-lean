@@ -18,12 +18,12 @@ space, which gives the upper bound of
 
 - [The chase for inclusion dependencies](the-chase-for-inclusion-dependencies.md)
 - [Unrestricted implication of inclusion dependencies via the chase](unrestricted-implication-of-inds-via-the-chase.md)
-- [The complexity class NPSPACE](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/npspace.md)
-- [Polynomial space for decision problems](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The complexity class NPSPACE](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/npspace.md)
+- [Polynomial space for decision problems](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 
-- [Savitch's theorem: NPSPACE = PSPACE](../../../../../TheoryOfComputation/complexity-classes/savitch.md)
+- [Savitch's theorem: NPSPACE = PSPACE](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Sources
 

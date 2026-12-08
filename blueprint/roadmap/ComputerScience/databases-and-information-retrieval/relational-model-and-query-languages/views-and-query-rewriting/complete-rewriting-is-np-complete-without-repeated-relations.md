@@ -8,12 +8,12 @@ by reduction from exact cover by 3-sets.
 ## Depends on
 
 - [Rewritings of conjunctive queries using views](rewritings-of-conjunctive-queries-using-views.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [Finding small and complete rewritings of conjunctive queries is NP-complete](finding-small-and-complete-rewritings-is-np-complete.md)
-- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
+- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/set-covering-packing-and-matching/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
 
 ## Sources
 

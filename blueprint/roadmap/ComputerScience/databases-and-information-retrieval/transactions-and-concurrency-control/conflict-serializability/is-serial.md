@@ -6,4 +6,4 @@ operation of $j$ in $s$ occurs before every operation of $i$ in $s$.
 
 ## Related topics
 
-- [Serial histories of read-write transactions](../../../../TheoryOfComputation/np-completeness/databases-and-concurrency/serializability-of-database-histories/is-serial.md): serial histories of two-step read-write transactions, in the serializability problem for database histories.
+- [Serial histories of read-write transactions](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/concurrency-protection-and-code-generation/serializability-of-database-histories/is-serial.md): serial histories of two-step read-write transactions, in the serializability problem for database histories.

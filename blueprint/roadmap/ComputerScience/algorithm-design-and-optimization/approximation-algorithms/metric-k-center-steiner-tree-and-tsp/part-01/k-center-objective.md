@@ -4,7 +4,7 @@ Given a finite set $V$ with a distance $d : V \times V \to \mathbb{R}_{\ge 0}$ a
 
 ## Depends on
 
-- [k-center instances](../../../../../TheoryOfComputation/np-completeness/set-systems-and-location/nonmetric-k-center/kcenter-instance.md)
+- [k-center instances](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/facility-location-and-assignment/nonmetric-k-center/kcenter-instance.md)
 
 ## Sources
 

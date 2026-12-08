@@ -2,7 +2,7 @@
 
 Multiprover interactive proofs with commuting-operator entanglement capture exactly coRE: deciding, for a nonlocal game promised to have commuting-operator value $1$ or at most $1/2$, which case holds is coRE-complete and hence undecidable.
 
-For a two-player one-round nonlocal game $\mathcal{G}$, the *commuting-operator value* $\omega^{co}(\mathcal{G})$ is the supremum of the winning probability over [commuting-operator strategies](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/commuting-operator-strategies-and-value.md). The *commuting operator value problem* is the promise problem with yes-instances $\{\mathcal{G} : \omega^{co}(\mathcal{G}) = 1\}$ and no-instances $\{\mathcal{G} : \omega^{co}(\mathcal{G}) \le 1/2\}$ (Definition 6.2 of the source; its introduction writes $< 1/2$ informally), with games given by a polynomial-time verifier. $\mathrm{MIP}^{co}$ is the class of languages with a two-prover one-round interactive proof in which the provers share commuting-operator entanglement; it is complete, under polynomial-time reductions, for the commuting operator value problem.
+For a two-player one-round nonlocal game $\mathcal{G}$, the *commuting-operator value* $\omega^{co}(\mathcal{G})$ is the supremum of the winning probability over [commuting-operator strategies](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/commuting-operator-strategies-and-value.md). The *commuting operator value problem* is the promise problem with yes-instances $\{\mathcal{G} : \omega^{co}(\mathcal{G}) = 1\}$ and no-instances $\{\mathcal{G} : \omega^{co}(\mathcal{G}) \le 1/2\}$ (Definition 6.2 of the source; its introduction writes $< 1/2$ informally), with games given by a polynomial-time verifier. $\mathrm{MIP}^{co}$ is the class of languages with a two-prover one-round interactive proof in which the provers share commuting-operator entanglement; it is complete, under polynomial-time reductions, for the commuting operator value problem.
 
 **Theorem (Lin).** $\mathrm{MIP}^{co} = \mathrm{coRE}$ (Theorem 1.1 of the source). Equivalently, the commuting operator value problem is $\mathrm{coRE}$-complete; in particular it is undecidable.
 
@@ -10,17 +10,17 @@ The inclusion $\mathrm{MIP}^{co} \subseteq \mathrm{coRE}$ follows from the conve
 
 ## Depends on
 
-- [Commuting-operator strategies and value](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/commuting-operator-strategies-and-value.md)
+- [Commuting-operator strategies and value](../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/commuting-operator-strategies-and-value.md)
 - [Two-player nonlocal games: classical and entangled values](../../../QuantumInformation/quantum-foundations/two-player-nonlocal-games-classical-and-entangled-values.md)
-- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Polynomial-time reduction between promise problems](../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Co-recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Polynomial-time reduction between promise problems](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The NPA semidefinite hierarchy converges to the commuting-operator value](npa-hierarchy-converges-to-commuting-operator-value.md)
-- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 

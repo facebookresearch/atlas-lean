@@ -16,7 +16,7 @@ The set $C$ is part of the input and must be given finitely. In the reduction (T
 
 - [Reachability set and reachability graph](../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/reachability-set-and-reachability-graph.md)
 - [Place/transition Petri nets](../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/place-transition-petri-nets.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

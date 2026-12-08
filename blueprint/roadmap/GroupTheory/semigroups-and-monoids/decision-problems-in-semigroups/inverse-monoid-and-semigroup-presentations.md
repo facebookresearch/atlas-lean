@@ -14,7 +14,7 @@ The word problem for a presentation with finite $A$ is the decision problem: giv
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Group](../../group-basics/group.md)
 
 ## Proof depends on

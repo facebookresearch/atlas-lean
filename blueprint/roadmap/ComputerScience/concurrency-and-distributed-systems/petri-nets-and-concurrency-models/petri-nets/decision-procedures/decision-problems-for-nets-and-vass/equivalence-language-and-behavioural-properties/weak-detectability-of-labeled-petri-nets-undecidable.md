@@ -12,7 +12,7 @@ The same paper shows that strong detectability is decidable for labeled Petri ne
 
 - [Liveness and deadlock-freedom of Petri nets](../../../part-01/liveness-and-deadlock-freedom.md)
 - [Place/transition Petri nets](../../../part-01/place-transition-petri-nets.md)
-- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

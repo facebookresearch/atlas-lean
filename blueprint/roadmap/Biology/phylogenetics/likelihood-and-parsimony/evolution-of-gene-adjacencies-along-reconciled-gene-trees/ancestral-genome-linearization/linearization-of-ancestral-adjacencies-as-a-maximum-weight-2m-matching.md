@@ -34,9 +34,9 @@ NP-completeness is defined for decision problems.
 
 ## Proof depends on
 
-- [General matching is in P (Edmonds' blossom algorithm)](../../../../../TheoryOfComputation/polynomial-time-problems/matching-in-general-graphs/matching-in-p.md)
+- [General matching is in P (Edmonds' blossom algorithm)](../../../../../TheoryOfComputation/structural-complexity/tractable-problems-and-p-completeness/matching-in-general-graphs/matching-in-p.md)
 - [Euler circuits in connected even graphs](../../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/exists-is-eulerian.md)
-- [TRAVELING SALESPERSON (SYMMETRIC) is NP-complete](../../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/traveling-salesperson-problem/tsp-np-complete.md)
+- [TRAVELING SALESPERSON (SYMMETRIC) is NP-complete](../../../../../TheoryOfComputation/np-hard-graph-problems/tsp-and-vehicle-routing/traveling-salesperson-problem/tsp-np-complete.md)
 
 ## Expansion
 
