@@ -16,7 +16,8 @@ $$
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [Rational polyhedron](is-rational-polyhedron.md)
+- [Recession cone](recession-cone.md)
 - [Encoding size of a linear program](../../../Geometry/convex-geometry/polynomial-time-linear-programming/encoding-size-of-a-linear-program.md)
 
 ## Proof depends on

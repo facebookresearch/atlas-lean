@@ -24,11 +24,13 @@ which is a rational polyhedron by Minkowski–Weyl with recession cone $\operato
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [Rational polyhedron](is-rational-polyhedron.md)
+- [Recession cone](recession-cone.md)
 
 ## Proof depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [Rational polyhedron](is-rational-polyhedron.md)
+- [Recession cone](recession-cone.md)
 - [Minkowski–Weyl decomposition theorem for polyhedra](minkowski-weyl-polyhedron-decomposition.md)
 
 ## Sources

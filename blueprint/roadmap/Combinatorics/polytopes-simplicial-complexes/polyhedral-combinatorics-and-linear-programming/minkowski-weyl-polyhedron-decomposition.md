@@ -19,11 +19,17 @@ Homogenize $P$ to the cone $C(P) \subseteq \mathbb{R}^{n+1}$ defined by $A x - b
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [H-polyhedron](h-polyhedron.md)
+- [Polytope](is-polytope.md)
+- [Finitely generated cone](fg-cone.md)
+- [Recession cone](recession-cone.md)
+- [Rational polyhedron](is-rational-polyhedron.md)
 
 ## Proof depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [H-polyhedron](h-polyhedron.md)
+- [Finitely generated cone](fg-cone.md)
+- [Recession cone](recession-cone.md)
 - [Farkas–Minkowski–Weyl theorem for cones](farkas-minkowski-weyl-cone-theorem.md)
 
 ## Sources
