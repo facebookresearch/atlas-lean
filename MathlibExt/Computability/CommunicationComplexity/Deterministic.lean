@@ -122,54 +122,31 @@ theorem transcript_mem_leaves (p : Protocol X Y) (x : X) (y : Y) :
   | bob g p₀ p₁ h₀ h₁ =>
     cases hg : g y <;> simp [transcript, leaves, hg, h₀, h₁]
 
+/-- **Transcript equality, crossed and evaluated.** If the runs on `(x, y)` and `(x', y')` have
+the same transcript, then the run on the crossed pair `(x, y')` has that transcript too, and the
+runs on `(x, y)` and `(x', y')` have the same output. -/
+private theorem transcript_cross_and_eval_eq (p : Protocol X Y) {x x' : X} {y y' : Y}
+    (h : p.transcript x y = p.transcript x' y') :
+    p.transcript x y' = p.transcript x y ∧ p.eval x y = p.eval x' y' := by
+  induction p with
+  | output b => exact ⟨rfl, rfl⟩
+  | alice f p₀ p₁ h₀ h₁ | bob f p₀ p₁ h₀ h₁ =>
+    simp only [transcript, List.cons.injEq] at h
+    obtain ⟨hf, ht⟩ := h
+    rw [← hf] at ht
+    split at ht <;> simp_all [transcript, eval]
+
 /-- **The output is determined by the transcript.** Two runs with the same transcript end at
 the same leaf, so they produce the same output. -/
 theorem eval_eq_of_transcript_eq (p : Protocol X Y) {x x' : X} {y y' : Y}
-    (h : p.transcript x y = p.transcript x' y') : p.eval x y = p.eval x' y' := by
-  induction p with
-  | output b => rfl
-  | alice f p₀ p₁ h₀ h₁ =>
-    simp only [transcript, List.cons.injEq] at h
-    obtain ⟨hf, ht⟩ := h
-    simp only [eval, ← hf]
-    rw [← hf] at ht
-    cases hfx : f x <;> simp only [hfx, Bool.false_eq_true, ↓reduceIte] at ht ⊢
-    · exact h₀ ht
-    · exact h₁ ht
-  | bob g p₀ p₁ h₀ h₁ =>
-    simp only [transcript, List.cons.injEq] at h
-    obtain ⟨hg, ht⟩ := h
-    simp only [eval, ← hg]
-    rw [← hg] at ht
-    cases hgy : g y <;> simp only [hgy, Bool.false_eq_true, ↓reduceIte] at ht ⊢
-    · exact h₀ ht
-    · exact h₁ ht
+    (h : p.transcript x y = p.transcript x' y') : p.eval x y = p.eval x' y' :=
+  (p.transcript_cross_and_eval_eq h).2
 
 /-- **Crossing property of transcripts.** If the runs on `(x, y)` and `(x', y')` have the same
 transcript, then so does the run on the crossed pair `(x, y')`. -/
 theorem transcript_cross (p : Protocol X Y) {x x' : X} {y y' : Y}
-    (h : p.transcript x y = p.transcript x' y') : p.transcript x y' = p.transcript x y := by
-  induction p with
-  | output b => rfl
-  | alice f p₀ p₁ h₀ h₁ =>
-    simp only [transcript, List.cons.injEq] at h
-    obtain ⟨hf, ht⟩ := h
-    simp only [transcript]
-    congr 1
-    rw [← hf] at ht
-    cases hfx : f x <;> simp only [hfx, Bool.false_eq_true, ↓reduceIte] at ht ⊢
-    · exact h₀ ht
-    · exact h₁ ht
-  | bob g p₀ p₁ h₀ h₁ =>
-    simp only [transcript, List.cons.injEq] at h
-    obtain ⟨hg, ht⟩ := h
-    simp only [transcript]
-    rw [← hg]
-    congr 1
-    rw [← hg] at ht
-    cases hgy : g y <;> simp only [hgy, Bool.false_eq_true, ↓reduceIte] at ht ⊢
-    · exact h₀ ht
-    · exact h₁ ht
+    (h : p.transcript x y = p.transcript x' y') : p.transcript x y' = p.transcript x y :=
+  (p.transcript_cross_and_eval_eq h).1
 
 /-- **Rectangle lemma.** The inputs on which a protocol follows a given path `π` form a
 combinatorial rectangle `A × B`, with `A` the inputs of Alice that reach `π` against some input
@@ -276,29 +253,34 @@ def bobReveal [DecidableEq Y] : List Y → (Y → Protocol X Y) → Protocol X Y
   | [], _ => output false
   | b :: l, k => bob (fun y => decide (y = b)) (bobReveal l k) (k b)
 
+/-- Suppose `Z` has decidable equality. Fix a list-indexed family of protocols `R`, a
+continuation `k`, a candidate `z`, and inputs `(x, y)`. If for every `a` and `l` the output of
+`R (a :: l)` on `(x, y)` equals the output of `k a` when `z = a` and that of `R l` otherwise,
+then for every `l` containing `z`, `R l` and `k z` have the same output on `(x, y)`. -/
+private theorem eval_eq_of_mem_of_reveal {Z : Type*} [DecidableEq Z] (R : List Z → Protocol X Y)
+    (k : Z → Protocol X Y) {z : Z} (x : X) (y : Y)
+    (hR : ∀ a l, (R (a :: l)).eval x y = if z = a then (k a).eval x y else (R l).eval x y)
+    {l : List Z} (hz : z ∈ l) : (R l).eval x y = (k z).eval x y := by
+  induction l with
+  | nil => simp at hz
+  | cons a l ih =>
+    rw [hR]
+    by_cases h : z = a
+    · simp [h]
+    · simp only [h, ↓reduceIte]
+      exact ih ((List.mem_cons.1 hz).resolve_left h)
+
 /-- **Alice reveals her input.** If `x` is in the candidate list, the run of `aliceReveal l k`
 on `(x, y)` ends as the run of `k x` does. -/
 theorem eval_aliceReveal [DecidableEq X] (l : List X) (k : X → Protocol X Y) {x : X}
-    (hx : x ∈ l) (y : Y) : (aliceReveal l k).eval x y = (k x).eval x y := by
-  induction l with
-  | nil => simp at hx
-  | cons a l ih =>
-    by_cases h : x = a
-    · subst h; simp [aliceReveal, eval]
-    · simp only [aliceReveal, eval, h, decide_false, Bool.false_eq_true, ↓reduceIte]
-      exact ih (by simpa [h] using hx)
+    (hx : x ∈ l) (y : Y) : (aliceReveal l k).eval x y = (k x).eval x y :=
+  eval_eq_of_mem_of_reveal (aliceReveal · k) k x y (fun a l => by simp [aliceReveal, eval]) hx
 
 /-- **Bob reveals his input.** If `y` is in the candidate list, the run of `bobReveal l k` on
 `(x, y)` ends as the run of `k y` does. -/
 theorem eval_bobReveal [DecidableEq Y] (l : List Y) (k : Y → Protocol X Y) (x : X) {y : Y}
-    (hy : y ∈ l) : (bobReveal l k).eval x y = (k y).eval x y := by
-  induction l with
-  | nil => simp at hy
-  | cons b l ih =>
-    by_cases h : y = b
-    · subst h; simp [bobReveal, eval]
-    · simp only [bobReveal, eval, h, decide_false, Bool.false_eq_true, ↓reduceIte]
-      exact ih (by simpa [h] using hy)
+    (hy : y ∈ l) : (bobReveal l k).eval x y = (k y).eval x y :=
+  eval_eq_of_mem_of_reveal (bobReveal · k) k x y (fun b l => by simp [bobReveal, eval]) hy
 
 /-- **Every function on finite inputs has a protocol**: Alice reveals `x`, then Bob reveals
 `y`, and the leaf reached is labelled `f x y`. -/
