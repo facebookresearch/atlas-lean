@@ -13,14 +13,12 @@ Equivalently, $N(t)$ is a linear continuous-time birth–death process on $\math
 
 2. **Population homeostasis (criticality):** The model is **homeostatic (critical)** when $r_+ = r_- = r > 0$, so that the expected stem-cell count $\mathbb{E}[N(t)] = N(0) e^{(r_+ - r_-)\lambda t}$ remains constant in time despite stochastic fate choices at the single-cell level.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kendall's law of the linear birth–death process](../../../../Probability/branching-processes/linear-birth-death-process/prob.md)
 - [Mean population size of the linear birth–death process](../../../../Probability/branching-processes/linear-birth-death-process/has-sum-mul-prob.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
