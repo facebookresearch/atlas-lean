@@ -26,14 +26,6 @@ The exponent $\gamma$ sets the shape of the secretion response: $\gamma=1$ gives
 
 The model's glucose equation lumps insulin-dependent uptake and insulin-dependent hepatic output into one bilinear term, and its zero-order term $T_{gh}/V_g$ is the net of constant hepatic output and insulin-independent (mainly brain) uptake. Its source compares four variants, with or without a first-order glucose elimination term $-K_{xg}G$ and with or without a delay in insulin action, and selects this one, without either, by the Akaike criterion on its data set; that model selection is an empirical finding about the fitted data, not part of the definition.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The two steady-state relations and the insulin-sensitivity computation are the source's.
