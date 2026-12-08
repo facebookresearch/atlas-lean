@@ -6,12 +6,16 @@
 What is new comes from the diff between `--base` (default: the merge base of `--head` and `--main`) and `--head`
 (default HEAD): the theorems and lemmas that the branch adds to MathlibExt, CSLibExt, PhyslibExt or Domains, or whose
 statement (without comments) or applicable `variable` binders it changes, its new `theorem_wanted` statements, and the
-planned pages it adds or whose statement it changes. A page is matched by its article id (a moved page keeps its id),
-and is planned when its row in blueprint/links/ credits no existing declaration (docs/BLUEPRINT.md: a page's own
-declaration is its Lean link to this project with role `states`, or its only such link when none has a role). What
+planned pages it adds or whose statement it changes. A statement is compared and shown with its string and character
+literals as written. A page is matched by its article id (a moved page keeps its id), and is planned when its row in
+blueprint/links/ credits no existing declaration (docs/BLUEPRINT.md: a page's own declaration is its Lean link to this
+project with role `states`, or its only such link when none has a role, or the one declaration that the module and name
+an earlier sync wrote give; a row is about a page only when its subject names that one page whole). A declaration a
+page holds back has no page, and the hold is shown with it. What
 is available comes from the tip of `--main` (default origin/main), the branch the pull request targets, without what
 the branch deletes. Both revisions are printed. A branch with more than `--max-targets` targets (default 200) is
-refused before the library is read, and a changed file over 1 MiB is skipped.
+refused before the library is read, and again once pages' owners are resolved, and a changed file over 1 MiB at either
+revision is skipped unread.
 
 For each declaration it retrieves the 10 nearest proved theorems and lemmas of the four libraries and `theorem_wanted`
 statements, at most 5 of them private, up to 5 public theorems of the modules the new file imports directly, taken in
@@ -34,12 +38,13 @@ atlas-duplicate-check skill says. With `--judge CMD`, a command with no tools, n
 run once per target that has candidates, four at a time, in an empty temporary directory with only PATH, HOME, the
 locale and the variables `--judge-env` names, with the rubric and that target's section on standard input but for the
 rubric's "What to report" section, for at most `--judge-timeout` seconds (default 1800). Its program and any argument
-naming an existing file are made absolute first. It must print exactly one valid assessment per candidate, as the rubric
-asks; a target whose answer is incomplete after one retry, or that times out, is reported as not judged, and Ctrl-C,
-SIGTERM or SIGHUP stops the judges and writes the report of what was judged. report.md then lists the level-3 overlaps
-with the judge's reason, quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate:
-the exit status is 0 whatever is found, 2 for a usage or Git error, existing output files or too many targets, and 1
-when a target could not be judged.
+naming an existing file are made absolute first. The empty directory and the short environment keep the checkout and
+other credentials out of its way; they are no filesystem or network isolation, which is the caller's to arrange. It must
+print exactly one valid assessment per candidate, with a reason, as the rubric asks; a target whose answer is incomplete
+after one retry, or that times out, is reported as not judged, and Ctrl-C, SIGTERM or SIGHUP stops the judges and writes
+the report of what was judged. report.md then lists the level-3 overlaps with the judge's reason, quoted and cut to 300
+characters, and the rubric's suggested action. Nothing here is a gate: the exit status is 0 whatever is found, 2 for a
+usage or Git error, existing output files or too many targets, and 1 when a target could not be judged.
 """
 from __future__ import annotations
 
@@ -94,8 +99,16 @@ PRIVATE_ACTION = ("Make one copy public, use it in both places and delete the ot
 PROVE_WANTED = ("Prove the wanted statement itself, keeping its name and its page: a proof takes the place of the "
                 "wanted statement it moves")
 UNPROVED = "Keep it: the existing statement is not proved, so there is nothing to cite"
-GRAPH_LINE = ("Name the page's article id on the pull request's `Graph:` line, so that the batch links the page rather "
-              "than giving the declaration a second page")
+GRAPH_LINE = ("Name the page's article id on the pull request's `Graph:` line: the batch links a planned page only "
+              "when that line names it, and otherwise gives the declaration a second page; naming it does not make "
+              "the batch link it")
+EQUIVALENT = ("Check the two statements clause by clause. Link only if the declaration states the page's main result "
+              "exactly and records its prerequisites; otherwise keep the page planned and record the verified "
+              "relationship")
+PAGE_EQUIVALENT = ("Check the two statements clause by clause: if they state the same result, act as for `exact`; "
+                   "otherwise keep both, listing one under the other's `## Proof depends on` when its proof uses it")
+HOLD = ("Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair "
+        "first")
 PAGE_TWICE = ("The declaration already has a page, so two pages state one result: retire one of them with a "
               "move-ledger row (`replaced_by`), as One page per result says")
 GRAPH_LINE_PART = ("Name the page on the `Graph:` line only if the declaration states it, alone or with others; "
@@ -111,6 +124,11 @@ WANTED_PRIVATE = ("Do not add the wanted statement, as the theorem proves it: ma
                   "planned page the wanted statement would state to it if the theorem states it exactly, or else "
                   "prove the statement from it in a library module")
 WANTED_KEEP = "Keep the wanted statement: the existing result does not prove it"
+WANTED_EQUIVALENT = ("Do not add the wanted statement, as the theorem proves it (once public, if it is private to "
+                     "another file). For a planned page the wanted statement would state, check the two statements "
+                     "clause by clause: act as for `exact` only if the theorem states the page's main result exactly "
+                     "and records its prerequisites; otherwise keep the page planned and record the verified "
+                     "relationship")
 WANTED_STRONGER = ("Do not add the wanted statement: prove the statement from the theorem in a library module, or keep "
                    "its page planned with the theorem as a counterpart with relation `stronger`")
 WANTED_PAGE = ("In this pull request, link the planned page's row to the wanted statement, keeping its article id, so "
@@ -138,7 +156,7 @@ PAGE_STRONGER_THEOREM = "Keep it, and record the theorem as a counterpart with r
 PAGE_SHARED = "Keep both; if one page's proof uses the shared fact, list the other under `## Proof depends on`"
 PAGE_SHARED_THEOREM = "Keep it, and record the theorem as a counterpart with relation `variant`"
 ACTIONS = [*ACTION.values(), PRIVATE_ACTION, PROVE_WANTED, UNPROVED, PAGE_TWICE, GRAPH_LINE, GRAPH_LINE_PART,
-           WANTED_PAGED,
+           EQUIVALENT, PAGE_EQUIVALENT, HOLD, WANTED_EQUIVALENT, WANTED_PAGED,
            WANTED_UNPAGED, SECOND_WANTED, WANTED_PRIVATE, WANTED_KEEP, WANTED_STRONGER, WANTED_PAGE, CHANGED,
            OTHER_LIBRARY, PAGE_SAME, PAGE_SAME_EDITED, PAGE_SAME_UNPAGED, PAGE_WEAKER, PAGE_WEAKER_EDITED,
            PAGE_WEAKER_THEOREM, PAGE_STRONGER, PAGE_STRONGER_THEOREM, PAGE_SHARED, PAGE_SHARED_THEOREM]
@@ -196,6 +214,14 @@ def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:
     return out
 
 
+def blob_sizes(rev: str, paths: list[str]) -> dict[str, int]:
+    """{path: size in bytes} at rev, through one `git cat-file --batch-check`; a path missing at rev is left out."""
+    paths = usable(paths)
+    lines = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch-check"], input="".join(
+        f"{rev}:{p}\n" for p in paths).encode(), capture_output=True, check=True).stdout.decode().splitlines()
+    return {p: int(line.split()[2]) for p, line in zip(paths, lines) if not line.endswith(" missing")}
+
+
 def tree_files(rev: str, *prefixes: str) -> list[str]:
     return usable([p for p in git("ls-tree", "-r", "--name-only", "-z", rev, "--", *prefixes).split("\0") if p])
 
@@ -224,10 +250,10 @@ STRING = re.compile(r'"(?:\\.|[^"\\])*"', re.S)
 CHAR = re.compile(r"'(?:\\.|[^'\\])'")
 
 
-def mask(text: str) -> tuple[str, str, dict[int, str]]:
+def mask(text: str) -> tuple[str, str, dict[int, str], list[tuple[int, int]]]:
     """The text with comments, strings and character literals blanked (newlines kept), the text with only comments
-    blanked, and the docstrings by the line on which each one ends."""
-    code, clean, docs, i, n, line, counted = [], [], {}, 0, len(text), 0, 0
+    blanked, the docstrings by the line on which each one ends, and where each string or character literal is."""
+    code, clean, docs, literals, i, n, line, counted = [], [], {}, [], 0, len(text), 0, 0
     while True:
         match = LEXEME.search(text, i)
         if not match:
@@ -265,8 +291,35 @@ def mask(text: str) -> tuple[str, str, dict[int, str]]:
         blank = re.sub(r"[^\n]", " ", text[start:end])
         code.append(blank)
         clean.append(blank if comment else text[start:end])
+        if not comment:
+            literals.append((start, end))
         i = end
-    return "".join(code), "".join(clean), docs
+    return "".join(code), "".join(clean), docs, literals
+
+
+def squeezed(text: str, literals: list[tuple[int, int]], start: int, end: int) -> tuple[str, str]:
+    """text[start:end] as shown, its layout kept but blank lines, trailing spaces and runs of spaces after the
+    indentation dropped, and as compared, all its whitespace squeezed: both outside the literals only, which stay as
+    written (`"a  b"` is no `"a b"`)."""
+    k = bisect.bisect_left(literals, (start,))
+    inside = []
+    while k < len(literals) and literals[k][0] < end:
+        inside.append(literals[k])
+        k += 1
+    if not inside:
+        part = text[start:end]
+        return "\n".join(re.sub(r"(?<=\S)\s{2,}", " ", line.rstrip()) for line in part.split("\n")
+                         if line.strip()), " ".join(part.split())
+    pieces, held, i = [], [], start
+    mark = next(chr(c) for c in range(0xE000, 0xF900) if chr(c) not in text[start:end])  # a character not in it
+    for a, b in inside:
+        pieces += [text[i:a], f"{mark}{len(held)}{mark}"]
+        held.append(text[a:b])
+        i = b
+    part = "".join(pieces) + text[i:end]
+    hole = re.compile(f"{mark}(\\d+){mark}")
+    shown = "\n".join(re.sub(r"(?<=\S)\s{2,}", " ", line.rstrip()) for line in part.split("\n") if line.strip())
+    return tuple(hole.sub(lambda m: held[int(m.group(1))], form) for form in (shown, " ".join(part.split())))
 
 
 PROOF_TOKEN = re.compile(r"[(\[{⦃⟨]|[)\]}⦄⟩]|:=|\swhere\b|\n *\| |(?<![\w.'])(?:let|letI|have|haveI|match|with)\b")
@@ -432,7 +485,7 @@ def declarations(text: str, path: str) -> list[dict]:
     """The declarations of one Lean file, named by their namespaces as Lean 4 scopes them (one scope per name
     component), private when marked so or, in a `module` file, when neither marked `public` nor in a `public
     section`, each with its statement without comments and the `variable` binder groups in scope that it uses."""
-    code, clean, docs = mask(text)
+    code, clean, docs, literals = mask(text)
     lines = code.split("\n")
     offsets = [0]
     for line in lines:
@@ -487,14 +540,14 @@ def declarations(text: str, path: str) -> list[dict]:
             [scope[0] for scope in scopes if scope[0]] + [name])
         doc_line = k if k in docs else next((d for d in range(k - 1, -1, -1) if d in docs or (
             lines[d].strip() and d not in in_attribute)), None)
-        statement = "\n".join(re.sub(r"(?<=\S)\s{2,}", " ", line.rstrip())  # comments gone, layout kept
-                              for line in plain[first:stop].split("\n") if line.strip())
+        statement, compared = squeezed(clean, literals, offsets[k] + first, offsets[k] + stop)  # comments gone
         if groups is None:
             groups = file_groups + [g for scope in scopes for g in scope[2]]
             maps = binder_maps(groups)
         out.append({"name": full, "kind": kind, "private": "private" in mods or ("public" not in mods and not public),
                     "module": module, "file": path, "line": k + 1 + body.count("\n", 0, first),
-                    "statement": statement, "variables": " ".join(applicable(groups, statement, maps)),
+                    "statement": statement, "compared": compared,
+                    "variables": " ".join(applicable(groups, statement, maps)),
                     "docstring": docs.get(doc_line, "") if doc_line in docs else "",
                     "proof": body[stop:len(body.rstrip())], "complete": not re.search(r"\b(sorry|admit)\b", body)})
     return out
@@ -515,7 +568,7 @@ def library_rows(items: list[tuple[str, str]]) -> tuple[list[tuple[dict, dict]],
         for d in declarations(text, path):
             names[d["name"]] = d["kind"]
             if is_library(d):
-                d = {k: v for k, v in d.items() if k not in ("proof", "complete")}
+                d = {k: v for k, v in d.items() if k not in ("proof", "complete", "compared")}
                 out.append((d, {f: tokens(d[f]) for f in Library.FIELDS}))
     return out, names
 
@@ -544,7 +597,8 @@ DEFINITIONS = KINDS - {"theorem", "lemma"} | {"def_wanted"}
 END_TYPES = {"pdf", "latex", "html", "lean", "generic"}
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}  # blueprint/links/_defaults.json, which a test compares
-NO_ROW = {"id": None, "state": "planned", "name": None, "kind": None, "not_ready": False, "held": False, "others": []}
+NO_ROW = {"id": None, "state": "planned", "name": None, "kind": None, "not_ready": False, "held": False,
+          "held_name": None, "others": []}
 STATEMENT_SECTIONS = {"statement", "definition", "setting"}
 PREREQUISITES = {"depends on", "proof depends on", "informally uses"}
 LINK_TARGET = re.compile(r"\]\(\s*(?:<([^<>\n]*)>|([^\s()<>]+))")
@@ -626,17 +680,50 @@ def prerequisites(path: str, text: str) -> set[str]:
             for target in prerequisite_targets(text) if "://" not in target and target.split("#")[0].endswith(".md")}
 
 
-def is_project(uri) -> bool:
-    """Whether a Lean link's uri, read from blueprint/links/, names this repository's root."""
+def local(uri) -> str | None:
+    """The path a relative reference in blueprint/links/ names from the repository's root, percent-decoded and without
+    its query or fragment, as Autoform reads it (autoform_cli.annotations._local); None for any other value."""
     if not isinstance(uri, str) or not uri:
-        return False
+        return None
     try:
         split = urllib.parse.urlsplit(uri)
     except ValueError:
-        return False
+        return None
     path = urllib.parse.unquote(split.path)
-    return not (split.scheme or split.netloc or not path or "\\" in path) and posixpath.normpath(
-        posixpath.join("blueprint/links", path)) == "."
+    if split.scheme or split.netloc or not path or "\\" in path:
+        return None
+    return posixpath.normpath(posixpath.join("blueprint/links", path))
+
+
+def is_project(uri) -> bool:
+    """Whether a Lean link's uri, read from blueprint/links/, names this repository's root."""
+    return local(uri) == "."
+
+
+def subject_page(row: dict) -> str | None:
+    """The page a row is about, as sync_wiki.read_subject finds it: its subject's ends must name exactly one Markdown
+    file below blueprint/roadmap/, and one of them all of it, with no query, fragment or location; otherwise None."""
+    pages: dict[str, bool] = {}
+    subjects = row.get("subject")
+    for end in subjects if isinstance(subjects, list) else []:
+        uri = end.get("uri") if isinstance(end, dict) else None
+        page = local(uri)
+        if page and page.startswith(ROADMAP) and page.endswith(".md"):
+            split = urllib.parse.urlsplit(uri)
+            pages[page] = pages.get(page, False) or not (split.query or split.fragment or "location" in end)
+    return next(iter(pages)) if len(pages) == 1 and any(pages.values()) else None
+
+
+def module_file(module: str) -> str:
+    return "/".join(module.split(".")) + ".lean"
+
+
+def legacy_name(module: str, name: str, names_in) -> str | None:
+    """sync_wiki.legacy_lean_name: the one declaration of the module's file, whose names `names_in(file)` gives, whose
+    last name component is the name's; None when there is none or more than one."""
+    last = name.split(".")[-1]
+    found = list(dict.fromkeys(n for n in names_in(module_file(module)) if n.split(".")[-1] == last))
+    return found[0] if len(found) == 1 else None
 
 
 def row_state(row: dict) -> dict:
@@ -646,7 +733,8 @@ def row_state(row: dict) -> dict:
     for a row flagged as Mathlib's, "other" for a row whose Lean links credit nothing (several, or stated elsewhere),
     and "planned" for a row with no such link; any other link is a reference. With the kind it records, whether it
     is a node still to expand or holds a declaration back, and the declarations it lists as duplicates or holds back
-    ("others"), which have its page. A value of the wrong type raises TypeError, AttributeError or ValueError. A row
+    ("others"), which have its page, but not the one it holds back ("held_name"), which has none. A legacy row's name
+    is resolved by page_rows. A value of the wrong type raises TypeError, AttributeError or ValueError. A row
     whose only Lean link is an unflagged Mathlib reference reads as planned, as for sync_wiki.page_owner, where
     graph_batch.page_state sees a Lean link; main has none."""
     extensions = row.get("extensions", {})
@@ -671,8 +759,8 @@ def row_state(row: dict) -> dict:
     held, listed = own.get("held"), own.get("duplicates")
     out = {"id": row.get("id"), "kind": own.get("kind") if own.get("kind") in KINDS else None,
            "not_ready": bool(autoform.get("not_ready")), "held": "held" in own, "state": "planned", "name": None,
-           "others": [n for n in (listed if isinstance(listed, list) else []) if isinstance(n, str) and n]
-           + ([held["declaration"]] if isinstance(held, dict) and isinstance(held.get("declaration"), str) else [])}
+           "held_name": held["declaration"] if isinstance(held, dict) and isinstance(held.get("declaration"), str)
+           else None, "others": [n for n in (listed if isinstance(listed, list) else []) if isinstance(n, str) and n]}
     states = list(dict.fromkeys(n for n, role in ours if role == "states"))
     names = list(dict.fromkeys(n for n, _ in ours))
     if autoform.get("mathlib") is True:
@@ -683,8 +771,9 @@ def row_state(row: dict) -> dict:
         out.update(state="atlas", name=names[0])
     elif ours or elsewhere:
         out["state"] = "other"
-    elif not row.get("object") and isinstance(own.get("module"), str) and isinstance(own.get("name"), str):
-        out.update(state="legacy", name=own["name"])
+    elif not row.get("object") and isinstance(own.get("module"), str) and isinstance(own.get("name"), str) and \
+            "held" not in own:
+        out.update(state="legacy", name=own["name"], module=own["module"])
     return out
 
 
@@ -694,8 +783,9 @@ def is_exposition(row: dict) -> bool:
 
 
 def page_rows(rev: str) -> dict[str, dict]:
-    """{page path: row_state(row)} for the rows of blueprint/links/ at rev; a subject with a query or a fragment
-    names only part of a page and is left out, and a malformed row is skipped with a message."""
+    """{page path: row_state(row)} for the rows of blueprint/links/ at rev that are about one page (subject_page), a
+    legacy row with the declaration its module and name give at rev, or none; a malformed row is skipped with a
+    message."""
     out = {}
     for file, text in read_blobs(rev, [p for p in tree_files(rev, "blueprint/links") if p.endswith(".jsonl")]).items():
         for number, line in enumerate(text.splitlines(), 1):
@@ -705,14 +795,17 @@ def page_rows(rev: str) -> dict[str, dict]:
                 row = json.loads(line)
                 if row.get("id") is not None and not isinstance(row["id"], str):
                     raise TypeError("id")
-                state = row_state(row)
-                pages = [posixpath.normpath("blueprint/" + urllib.parse.unquote(subject["uri"][3:]))
-                         for subject in row.get("subject", []) if subject.get("uri", "").startswith("../")
-                         and not set(subject["uri"]) & {"?", "#"}]
+                state, page = row_state(row), subject_page(row)
             except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
                 warn(f"skipping the malformed row {quoted(file)}, line {number}, at {rev[:12]}")
                 continue
-            out.update(dict.fromkeys(pages, state))
+            if page:
+                out[page] = state
+    legacy = {p: r for p, r in out.items() if r["state"] == "legacy"}
+    texts = read_blobs(rev, list({module_file(r["module"]) for r in legacy.values()}))
+    found = {f: [d["name"] for d in declarations(t, f)] for f, t in texts.items()}
+    for p, r in legacy.items():
+        out[p] = dict(r, name=legacy_name(r["module"], r["name"], lambda f: found.get(f, [])))
     return out
 
 
@@ -847,14 +940,14 @@ class TooManyTargets(Exception):
 
 
 def changed_texts(base: str, head: str, paths: list[str]) -> tuple[dict[str, str], dict[str, str]]:
-    """The changed files at base and at head, without a file that is larger than MAX_BYTES at either."""
-    old, new = read_blobs(base, paths), read_blobs(head, paths)
+    """The changed files at base and at head, without a file that is larger than MAX_BYTES at either, which is not
+    read."""
+    old, new = blob_sizes(base, paths), blob_sizes(head, paths)
     for p in paths:
-        if max(len(old.get(p, "").encode()), len(new.get(p, "").encode())) > MAX_BYTES:
+        if max(old.get(p, 0), new.get(p, 0)) > MAX_BYTES:
             warn(f"skipping {quoted(p)}: larger than {MAX_BYTES} bytes")
-            old.pop(p, None)
-            new.pop(p, None)
-    return old, new
+    small = [p for p in paths if max(old.get(p, 0), new.get(p, 0)) <= MAX_BYTES]
+    return read_blobs(base, small), read_blobs(head, small)
 
 
 def branch(base: str, head: str, library: str, max_targets: int | None = None) -> dict:
@@ -868,7 +961,7 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
     imported = {p: imports(t) for p, t in new.items()}
 
     def shape(d: dict) -> tuple[str, str, str]:
-        return d["name"], normal(d["statement"]), normal(d["variables"])
+        return d["name"], d["compared"], normal(d["variables"])
     moved = {shape(d) for k, d in before.items() if d["private"] and k not in after}  # a private one in a moved file
     targets = [dict(d, imports=imported[d["file"]], base_file=before[key(d)]["file"] if key(d) in before else None)
                for d in after.values() if is_target(d) and (key(d) not in before or shape(before[key(d)]) != shape(d))
@@ -900,7 +993,7 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
         raise TooManyTargets(len(targets) + len(unlinked))
     if not targets and not page_targets:
         return {"targets": [], "page_targets": [], "deleted_pages": set(), "deleted_ids": set(), "page_of": {},
-                "library": Library([], [], [])}
+                "held_on": {}, "library": Library([], [], [])}
 
     files = [p for p in tree_files(library, *LIBRARIES, "WantedExt") if p.endswith(".lean")]
     items = list(read_blobs(library, files).items())
@@ -911,16 +1004,21 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
             kinds.update(chunk_kinds)
     names = set(kinds) - {k[0] for k in deleted} | {k[0] for k in after}  # the declarations at head, nearly
     theorems = [r[0] for r in rows]
-    # A row that names a declaration that exists credits it; one that names nothing that exists credits nothing.
-    page_targets = [t for t in page_targets if not (t["state"] in ("atlas", "legacy") and t["name"] in names)]
+    # A row that names a declaration that exists credits it; one that names nothing that exists credits nothing. A
+    # legacy row's name is the declaration page_rows found at head, if any.
+    page_targets = [t for t in page_targets if not (t["state"] == "atlas" and t["name"] in names or
+                                                    t["state"] == "legacy" and t["name"])]
+    if max_targets is not None and len(targets) + len(page_targets) > max_targets:
+        raise TooManyTargets(len(targets) + len(page_targets))
 
     # The pages of the target branch: a theorem's own page, and the pages shown as candidates: the planned ones,
     # and for a page target also those of definitions, wanted statements and Mathlib, but no exposition.
     rows_library = page_rows(library)
-    page_of = {name: (p, r["id"]) for p, r in rows_library.items()  # a duplicate or a held declaration has the
-               for name in ([r["name"]] if r["state"] in ("atlas", "legacy") else []) + r["others"]}  # listing page
+    page_of = {name: (p, r["id"]) for p, r in rows_library.items()  # a duplicate has the listing page
+               for name in ([r["name"]] if r["state"] in ("atlas", "legacy") and r["name"] else []) + r["others"]}
+    held_on = {r["held_name"]: (p, r["id"]) for p, r in rows_library.items() if r["held_name"]}  # no page
     for d in theorems + targets:
-        d["page"] = page_of.get(d["name"])
+        d["page"], d["held_on"] = page_of.get(d["name"]), held_on.get(d["name"])
     shown_theorems = {d["name"] for d in theorems if d["kind"] != "theorem_wanted" and not d["private"]}
     def in_pool(p: str) -> bool:
         row = rows_library.get(p)
@@ -937,7 +1035,8 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
         pages.append(dict(row, path=p, statement=statement_of(text), declaration_kind=kinds.get(row["name"] or ""),
                           group="definition" if kind in DEFINITIONS else "result"))
     return {"targets": targets, "page_targets": page_targets, "deleted_pages": deleted_pages,
-            "deleted_ids": deleted_ids, "page_of": page_of, "library": Library(theorems, pages, [r[1] for r in rows]),
+            "deleted_ids": deleted_ids, "page_of": page_of, "held_on": held_on,
+            "library": Library(theorems, pages, [r[1] for r in rows]),
             "library_rev": library}
 
 
@@ -1049,7 +1148,7 @@ def page_kind(page: dict) -> str:
         notes = [f"records the kind {page['kind']}" if page["kind"] else "", "a node still to expand"
                  if page["not_ready"] else "", "holds a declaration back" if page["held"] else ""]
         return ", ".join(["planned page (no Lean link)"] + [n for n in notes if n])
-    if page["state"] in ("atlas", "legacy"):
+    if page["state"] in ("atlas", "legacy") and page["name"]:
         return f"page of the {page.get('declaration_kind') or 'declaration'} {page['name']}"
     if page["state"] == "mathlib":
         return f"page of Mathlib's {page['name'] or 'declaration'}"
@@ -1067,6 +1166,8 @@ def unit(label: str, item: dict) -> str:
                   "file": item["file"], "line": item["line"], "docstring": clip(item["docstring"], 1000)}
         if "page" in item:
             fields["page"] = f"{item['page'][0]} ({item['page'][1]})" if item["page"] else "none"
+        if item.get("held_on"):
+            fields["held back by"] = f"{item['held_on'][0]} ({item['held_on'][1]})"
         if item.get("variables"):
             fields["context from variable"] = clip(item["variables"], 1000)
         fields["statement"] = clip(item["statement"], 2000)
@@ -1092,7 +1193,8 @@ def section(n: int, query: dict) -> str:
 
 
 def checked(assessments: list, labels: list[str]) -> list[dict]:
-    """The assessments if they are exactly one valid assessment for each label shown; ValueError otherwise."""
+    """The assessments if they are exactly one valid assessment, with a reason, for each label shown; ValueError
+    otherwise."""
     seen = Counter()
     for a in assessments:
         if not isinstance(a, dict) or a.get("candidate") not in labels:
@@ -1101,6 +1203,8 @@ def checked(assessments: list, labels: list[str]) -> list[dict]:
         if not (relation in RELATIONS and type(level) is int and ((relation in OVERLAP and level in (2, 3)) or (
                 relation, level) in (("unrelated", 0), ("related", 1), ("uncertain", 2)))):
             raise ValueError(f"an invalid assessment of {a['candidate']}")
+        if not (isinstance(a.get("reason"), str) and a["reason"].strip()):
+            raise ValueError(f"an assessment of {a['candidate']} with no reason")
         seen[a["candidate"]] += 1
     missing, repeated = [c for c in labels if not seen[c]], [c for c in labels if seen[c] > 1]
     if missing or repeated:
@@ -1192,31 +1296,45 @@ def judge(command: str, prompt: str, labels: list[str], env: tuple[str, ...] = (
 
 def action(target: dict, candidate: dict, relation: str) -> str:
     """The rubric's suggested action for an overlap of a target with a candidate, checked in the order of the rubric's
-    table: page targets, `theorem_wanted` targets, then declarations."""
-    same = relation in ("exact", "equivalent")
+    table: page targets, `theorem_wanted` targets, then declarations. A hold (a page holding a declaration back) is no
+    page credit, and `equivalent` is no licence to link a page."""
+    same, page = relation in ("exact", "equivalent"), "path" in candidate
+    held = candidate["held"] if page else candidate.get("held_on")
     if "path" in target:
         edited = target["old_path"] is not None
-        if "path" in candidate:
+        if (target["held"] or held) and relation in ("exact", "equivalent", "target_from_candidate"):
+            return HOLD
+        if relation == "equivalent":
+            return PAGE_EQUIVALENT if page or candidate.get("page") else EQUIVALENT
+        if page:
             return {"target_from_candidate": PAGE_WEAKER_EDITED if edited else PAGE_WEAKER,
                     "candidate_from_target": PAGE_STRONGER, "shared_core": PAGE_SHARED}.get(
                 relation, PAGE_SAME_EDITED if edited else PAGE_SAME)
-        if same:
+        if relation == "exact":
             return (PAGE_SAME_EDITED if edited else PAGE_SAME) if candidate.get("page") else PAGE_SAME_UNPAGED
         return {"target_from_candidate": PAGE_WEAKER_THEOREM, "candidate_from_target": PAGE_STRONGER_THEOREM,
                 "shared_core": PAGE_SHARED_THEOREM}[relation]
     elsewhere = candidate.get("private") and candidate.get("file") != target["file"]
     if target["kind"] == "theorem_wanted":
-        if "path" in candidate:
-            return WANTED_PAGE if same else WANTED_KEEP
+        if held and same:
+            return HOLD
+        if page:
+            return (WANTED_PAGE if relation == "exact" else EQUIVALENT) if same else WANTED_KEEP
         if candidate["kind"] == "theorem_wanted":
             return SECOND_WANTED if same else WANTED_KEEP
-        if elsewhere and (same or relation == "target_from_candidate"):
+        if relation == "equivalent":
+            return WANTED_EQUIVALENT
+        if elsewhere and relation in ("exact", "target_from_candidate"):
             return WANTED_PRIVATE
-        if same:
+        if relation == "exact":
             return WANTED_PAGED if candidate.get("page") else WANTED_UNPAGED
         return WANTED_STRONGER if relation == "target_from_candidate" else WANTED_KEEP
-    if "path" in candidate:
-        return (PAGE_TWICE if target.get("page") else GRAPH_LINE) if same else GRAPH_LINE_PART
+    if page:
+        if held or target.get("held_on"):
+            return HOLD
+        if same and target.get("page"):
+            return PAGE_TWICE if relation == "exact" else PAGE_EQUIVALENT
+        return (GRAPH_LINE if relation == "exact" else EQUIVALENT) if same else GRAPH_LINE_PART
     if candidate["kind"] == "theorem_wanted":
         return PROVE_WANTED if same or relation == "candidate_from_target" else UNPROVED
     if elsewhere and relation != "shared_core":
@@ -1232,8 +1350,11 @@ def action(target: dict, candidate: dict, relation: str) -> str:
 def describe(item: dict) -> str:
     """A theorem with its file and its page, or a page with its article id, for the report."""
     if "path" in item:
-        return f"page {quoted(item['path'])} ({quoted(item['id'] or 'no id')})"
+        held = "; holds a declaration back" if item.get("held") else ""
+        return f"page {quoted(item['path'])} ({quoted(item['id'] or 'no id')}{held})"
     page = f"page {quoted(item['page'][0])} ({quoted(item['page'][1])})" if item.get("page") else "no page"
+    if item.get("held_on"):
+        page += f", held back by {quoted(item['held_on'][0])} ({quoted(item['held_on'][1])})"
     return (f"{quoted(item['name'])} ({'private, ' if item['private'] else ''}{quoted(item['file'])}, line "
             f"{item['line']}; {page})")
 
@@ -1241,7 +1362,7 @@ def describe(item: dict) -> str:
 def finding(query: dict, a: dict) -> str:
     """One level-3 overlap, labeled as in the packet (T is the target) so that the judge's reason reads."""
     c = shown(query)[int(a["candidate"][1:]) - 1]
-    reason = quoted(normal(a["reason"] if isinstance(a.get("reason"), str) else "")[:300])
+    reason = quoted(normal(a["reason"])[:300])
     return (f"- {a['candidate']}, {describe(c)}: {a['relation']}. Reason given: {reason}. Suggested action: "
             f"{action(query['target'], c, a['relation'])}.")
 

@@ -87,6 +87,15 @@ class DeclarationsTest(unittest.TestCase):
         self.assertEqual(d["name"], "A.lift_id")
         self.assertEqual(d["statement"], "theorem lift_id.{u} {α : Type u} (a : α) : id a = a")
 
+    def test_string_literals_are_kept_as_written(self):
+        text = 'theorem lit  :  ("a  b" : String).length = 4 ∧ \'\t\' ≠ \' \' := by\n  decide\n'
+        d = dc.declarations(text, "MathlibExt/L.lean")[0]
+        self.assertEqual(d["statement"], 'theorem lit : ("a  b" : String).length = 4 ∧ \'\t\' ≠ \' \'')
+        self.assertEqual(d["compared"], d["statement"])
+        two = dc.declarations('theorem lit :\n    ("a\n  b" : String).length = 4 := rfl\n', "MathlibExt/L.lean")[0]
+        self.assertEqual(two["statement"], 'theorem lit :\n    ("a\n  b" : String).length = 4')
+        self.assertEqual(two["compared"], 'theorem lit : ("a\n  b" : String).length = 4')
+
     def test_statement_with_let(self):
         text = "theorem t (n : ℕ) :\n    let m := n + 1\n    m > n := by\n  simp\n"
         self.assertEqual(dc.declarations(text, "Domains/T.lean")[0]["statement"],
@@ -117,16 +126,34 @@ class RubricTest(unittest.TestCase):
             self.assertEqual(dc.action(target, candidate, relation), expected)
             generic = dc.ACTION[relation]
             self.assertLess(order.index(expected), order.index(generic))
+        # A hold, and a declaration's own page, come before the rows of the same target they would otherwise fall
+        # under.
+        rows = [line.split(" | ") for line in rubric.splitlines() if line.startswith("| A ")]
+
+        def row(kind: str, act: str) -> int:
+            return next(k for k, r in enumerate(rows) if r[0][2:].startswith(kind) and r[-1].rstrip(" |") == act)
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        holding, wanted = dict(page, held=True), dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
+        for kind, target, candidate, relation, expected, later in [
+                ("A `theorem_wanted`", wanted, holding, "exact", dc.HOLD, dc.WANTED_PAGE),
+                ("A declaration", theorem, holding, "exact", dc.HOLD, dc.GRAPH_LINE),
+                ("A page", page, holding, "exact", dc.HOLD, dc.PAGE_SAME),
+                ("A declaration", dict(theorem, page=("p", "af")), page, "equivalent", dc.PAGE_EQUIVALENT,
+                 dc.EQUIVALENT),
+                ("A `theorem_wanted`", wanted, dict(theorem, private=True, file="MathlibExt/B.lean"), "equivalent",
+                 dc.WANTED_EQUIVALENT, dc.WANTED_PRIVATE)]:
+            self.assertEqual(dc.action(target, candidate, relation), expected)
+            self.assertLess(row(kind, expected), row(kind, later))
 
     def test_actions_follow_the_graph_rules(self):
         theorem = {"kind": "theorem", "file": "MathlibExt/A.lean", "private": False}
         paged = dict(theorem, page=("blueprint/roadmap/A/t.md", "af_t"))
         unpaged = dict(theorem, page=None)
         wanted = dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
-        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None}
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
         edited = dict(page, old_path=page["path"])
         self.assertEqual(dc.action(page, page, "exact"), dc.PAGE_SAME)
-        self.assertEqual(dc.action(edited, page, "equivalent"), dc.PAGE_SAME_EDITED)
+        self.assertEqual(dc.action(edited, page, "exact"), dc.PAGE_SAME_EDITED)
         self.assertEqual(dc.action(page, paged, "exact"), dc.PAGE_SAME)
         self.assertEqual(dc.action(page, unpaged, "exact"), dc.PAGE_SAME_UNPAGED)
         self.assertEqual(dc.action(page, unpaged, "candidate_from_target"), dc.PAGE_STRONGER_THEOREM)
@@ -136,7 +163,7 @@ class RubricTest(unittest.TestCase):
         self.assertEqual(dc.action(theorem, wanted, "candidate_from_target"), dc.PROVE_WANTED)
         self.assertEqual(dc.action(theorem, wanted, "target_from_candidate"), dc.UNPROVED)
         self.assertEqual(dc.action(wanted, paged, "exact"), dc.WANTED_PAGED)
-        self.assertEqual(dc.action(wanted, unpaged, "equivalent"), dc.WANTED_UNPAGED)
+        self.assertEqual(dc.action(wanted, unpaged, "exact"), dc.WANTED_UNPAGED)
         elsewhere = dict(paged, private=True, file="MathlibExt/B.lean")
         self.assertEqual(dc.action(wanted, elsewhere, "target_from_candidate"), dc.WANTED_PRIVATE)
         self.assertEqual(dc.action(dict(theorem, page=paged["page"]), page, "exact"), dc.PAGE_TWICE)
@@ -147,6 +174,43 @@ class RubricTest(unittest.TestCase):
         self.assertEqual(dc.action(wanted, page, "shared_core"), dc.WANTED_KEEP)
         self.assertEqual(dc.action(edited, page, "target_from_candidate"), dc.PAGE_WEAKER_EDITED)
         self.assertEqual(dc.action(page, page, "target_from_candidate"), dc.PAGE_WEAKER)
+
+    def test_equivalent_is_no_link(self):
+        theorem = {"kind": "theorem", "file": "MathlibExt/A.lean", "private": False, "page": None}
+        paged = dict(theorem, page=("blueprint/roadmap/A/t.md", "af_t"))
+        wanted = dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        self.assertEqual(dc.action(theorem, page, "equivalent"), dc.EQUIVALENT)
+        self.assertEqual(dc.action(wanted, page, "equivalent"), dc.EQUIVALENT)
+        self.assertEqual(dc.action(page, theorem, "equivalent"), dc.EQUIVALENT)
+        self.assertEqual(dc.action(page, page, "equivalent"), dc.PAGE_EQUIVALENT)
+        self.assertEqual(dc.action(page, paged, "equivalent"), dc.PAGE_EQUIVALENT)
+        self.assertEqual(dc.action(paged, page, "equivalent"), dc.PAGE_EQUIVALENT)
+        self.assertEqual(dc.action(wanted, paged, "equivalent"), dc.WANTED_EQUIVALENT)
+        self.assertEqual(dc.action(wanted, dict(theorem, private=True, file="MathlibExt/B.lean"), "equivalent"),
+                         dc.WANTED_EQUIVALENT)
+        # Between declarations, equivalence is still a citation.
+        self.assertEqual(dc.action(dict(theorem, file="MathlibExt/X.lean"), theorem, "equivalent"),
+                         dc.ACTION["equivalent"])
+        self.assertIn("does not make the batch link it", dc.GRAPH_LINE)
+
+    def test_a_hold_is_no_page(self):
+        theorem = {"kind": "theorem", "file": "MathlibExt/A.lean", "private": False, "page": None}
+        held_theorem = dict(theorem, held_on=("blueprint/roadmap/A/h.md", "af_h"))
+        wanted = dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        holding = dict(page, held=True)
+        for target, candidate, relation in [(wanted, held_theorem, "exact"), (wanted, holding, "exact"),
+                                            (wanted, holding, "equivalent"), (theorem, holding, "exact"),
+                                            (theorem, holding, "shared_core"), (held_theorem, page, "exact"),
+                                            (page, held_theorem, "exact"), (page, holding, "target_from_candidate"),
+                                            (holding, page, "exact")]:
+            with self.subTest(target=target, candidate=candidate, relation=relation):
+                self.assertEqual(dc.action(target, candidate, relation), dc.HOLD)
+        # A hold does not change what a declaration does with a theorem, or a counterpart record.
+        self.assertEqual(dc.action(dict(theorem, file="MathlibExt/X.lean"), held_theorem, "exact"),
+                         dc.ACTION["exact"])
+        self.assertEqual(dc.action(page, held_theorem, "candidate_from_target"), dc.PAGE_STRONGER_THEOREM)
 
     def test_private_action_is_for_copies_only(self):
         target = {"kind": "theorem", "file": "MathlibExt/A.lean"}
@@ -467,7 +531,7 @@ class PagesTest(unittest.TestCase):
         defaults = json.loads((dc.ROOT / "blueprint/links/_defaults.json").read_text(encoding="utf-8"))
         self.assertEqual(defaults, dc.DEFAULTS)
 
-    def test_duplicates_and_held_declarations_have_the_listing_page(self):
+    def test_duplicates_have_the_listing_page_and_holds_none(self):
         repo = Repo(self)
         repo.write("MathlibExt/D.lean", "theorem own : True := trivial\ntheorem twin : True := trivial\n"
                    "theorem held : True := trivial\n")
@@ -482,10 +546,57 @@ class PagesTest(unittest.TestCase):
         repo.checkout("-b", "topic")
         repo.write("blueprint/roadmap/A/new.md", "# New\n\nTrue holds again.\n")
         head = repo.commit("topic")
-        pages = {d["name"]: d["page"] for d in dc.branch(fork, head, fork)["library"].theorems}
-        self.assertEqual(pages, {"own": ("blueprint/roadmap/A/own.md", "af_own"),
-                                 "twin": ("blueprint/roadmap/A/own.md", "af_own"),
-                                 "held": ("blueprint/roadmap/A/held.md", "af_held")})
+        theorems = dc.branch(fork, head, fork)["library"].theorems
+        self.assertEqual({d["name"]: d["page"] for d in theorems}, {"own": ("blueprint/roadmap/A/own.md", "af_own"),
+                                                                   "twin": ("blueprint/roadmap/A/own.md", "af_own"),
+                                                                   "held": None})
+        self.assertEqual({d["name"]: d["held_on"] for d in theorems},
+                         {"own": None, "twin": None, "held": ("blueprint/roadmap/A/held.md", "af_held")})
+        held = next(d for d in theorems if d["name"] == "held")
+        self.assertIn('held back by "blueprint/roadmap/A/held.md"', dc.describe(held))
+        self.assertIn('"held back by": "blueprint/roadmap/A/held.md (af_held)"', dc.unit("C1", held))
+
+    def test_a_row_names_its_whole_page_only(self):
+        whole = {"type": "generic", "uri": "../roadmap/A/p.md"}
+        cases = [([whole], "blueprint/roadmap/A/p.md"),
+                 ([whole, {"type": "generic", "uri": "../roadmap/A/p.md#proof"}], "blueprint/roadmap/A/p.md"),
+                 ([{"type": "generic", "uri": "../roadmap/A/p%2Dq.md"}], "blueprint/roadmap/A/p-q.md"),
+                 ([whole, {"type": "generic", "uri": "../roadmap/A/q.md"}], None),
+                 ([dict(whole, location={"line": 3})], None), ([{"type": "generic", "uri": "../roadmap/A/p.md?x"}],
+                                                                None),
+                 ([{"type": "generic", "uri": "../elsewhere/p.md"}], None), ([{"uri": 7}], None), ([], None)]
+        for subject, page in cases:
+            with self.subTest(subject=subject):
+                self.assertEqual(dc.subject_page({"subject": subject}), page)
+
+    def test_a_legacy_row_names_one_declaration_of_its_module_or_none(self):
+        names = {"MathlibExt/M.lean": ["N.t", "N.u"], "MathlibExt/Two.lean": ["A.t", "B.t"], "MathlibExt/R.lean": ["t"]}
+        def names_in(file):
+            return names.get(file, [])
+        self.assertEqual(dc.legacy_name("MathlibExt.M", "t", names_in), "N.t")
+        self.assertEqual(dc.legacy_name("MathlibExt.M", "Old.t", names_in), "N.t")
+        self.assertIsNone(dc.legacy_name("MathlibExt.Two", "t", names_in))
+        self.assertIsNone(dc.legacy_name("MathlibExt.M", "v", names_in))
+        # In a branch: the row's module decides, and an unresolved row credits nothing, so its page is a target.
+        repo = Repo(self)
+        repo.write("MathlibExt/M.lean", "namespace N\ntheorem t : True := trivial\nend N\n")
+        repo.write("MathlibExt/R.lean", "theorem t : True := trivial\n")
+        repo.write("blueprint/roadmap/A/a.md", "# A\n\nTrue holds.\n")
+        repo.write("blueprint/roadmap/A/b.md", "# B\n\nTrue holds here.\n")
+        legacy = [json.loads(link_row(p, f"af_{p[2]}")) for p in ("A/a.md", "A/b.md")]
+        legacy[0]["extensions"] = {"org.atlas-wiki": {"module": "MathlibExt.M", "name": "t"}}
+        legacy[1]["extensions"] = {"org.atlas-wiki": {"module": "MathlibExt.Gone", "name": "t"}}
+        repo.write("blueprint/links/A.jsonl", "".join(json.dumps(r) + "\n" for r in legacy))
+        fork = repo.commit("base")
+        repo.checkout("-b", "topic")
+        repo.write("blueprint/roadmap/A/a.md", "# A\n\nTrue holds, always.\n")
+        repo.write("blueprint/roadmap/A/b.md", "# B\n\nTrue holds here, always.\n")
+        head = repo.commit("topic")
+        b = dc.branch(fork, head, fork)
+        self.assertEqual([t["path"] for t in b["page_targets"]], ["blueprint/roadmap/A/b.md"])
+        self.assertEqual(b["page_of"], {"N.t": ("blueprint/roadmap/A/a.md", "af_a")})
+        self.assertEqual({d["name"]: d["page"] for d in b["library"].theorems},
+                         {"N.t": ("blueprint/roadmap/A/a.md", "af_a"), "t": None})
 
     def test_the_branchs_other_pages_are_no_candidates(self):
         repo = Repo(self)
@@ -642,6 +753,21 @@ class UntrustedInputTest(unittest.TestCase):
         self.assertEqual(b["targets"], [])
         self.assertIn('skipping "MathlibExt/Old.lean": larger than 1000 bytes', err.getvalue())
 
+    def test_a_literal_only_edit_is_a_target_shown_as_written(self):
+        self.topic({"MathlibExt/Lit.lean": 'theorem lit : ("a  b" : String).length ≥ 1 := by decide\n'}, "add")
+        before = dc.git("rev-parse", "topic").strip()
+        self.topic({"MathlibExt/Lit.lean": 'theorem lit : ("a   b" : String).length ≥ 1 := by decide\n'}, "edit")
+        b = dc.branch(before, dc.git("rev-parse", "topic").strip(), self.main)
+        self.assertEqual([t["name"] for t in b["targets"]], ["lit"])
+        status, _ = self.run_main("out")
+        self.assertEqual(status, 0)
+        packet = (self.dir / "out" / "packet.md").read_text()
+        self.assertIn('theorem lit : (\\"a   b\\" : String).length ≥ 1', packet)
+        # Layout outside the literal is no change.
+        self.topic({"MathlibExt/Lit.lean": 'theorem lit :  ("a   b" : String).length ≥ 1 := by\n  decide\n'}, "layout")
+        layout = dc.branch(dc.git("rev-parse", "topic~1").strip(), dc.git("rev-parse", "topic").strip(), self.main)
+        self.assertEqual(layout["targets"], [])
+
     def test_comments_do_not_hide_the_duplicate(self):
         # A proof comment names the existing theorem, and a comment-only edit touches its statement.
         self.topic({"MathlibExt/New.lean": "import MathlibExt.Old\ntheorem rotate_card (n : ℕ) : card (finRotate n) "
@@ -696,7 +822,9 @@ class UntrustedInputTest(unittest.TestCase):
                 self.topic({"blueprint/links/x.jsonl": row + "\n"}, f"row {n}")
                 status, err = self.run_main(f"out{n}")
                 self.assertEqual(status, 0)
-                if "//[" not in row:  # a uri that is no URL names no project: a reference, not an error
+                # A uri that is no URL names no project, a reference; a subject naming no page is a row about no
+                # page (sync_wiki.read_subject): neither is an error.
+                if "//[" not in row and '"uri": 7' not in row:
                     self.assertIn('skipping the malformed row "blueprint/links/x.jsonl", line 1', err)
 
     def test_report_lines_cannot_be_forged(self):
@@ -766,6 +894,16 @@ class UntrustedInputTest(unittest.TestCase):
             status, err = self.run_main("out", "--max-targets", "4")
         self.assertEqual(status, 2)
         self.assertIn("5 targets, more than --max-targets 4", err)
+
+    def test_too_many_targets_after_resolving_owners(self):
+        rows = "".join(link_row(f"A/m{k}.md", f"af_m{k}", {"location": {"declaration": f"Missing.t{k}"}, "role":
+                                                           "states"}) for k in range(2))
+        self.topic({"blueprint/roadmap/A/m0.md": "# M0\n\nOne statement.\n",
+                    "blueprint/roadmap/A/m1.md": "# M1\n\nAnother statement.\n", "blueprint/links/m.jsonl": rows})
+        status, err = self.run_main("out", "--max-targets", "1", "--judge", self.judge("print('{}')\n"))
+        self.assertEqual(status, 2)
+        self.assertIn("2 targets, more than --max-targets 1", err)
+        self.assertFalse((self.dir / "out" / "packet.md").exists())
 
     def test_linear_time_on_large_input(self):
         page = "blueprint/roadmap/A/p.md"
@@ -1073,6 +1211,12 @@ class JudgeRulesTest(unittest.TestCase):
             print(json.dumps(obj()))
         elif mode == "draft":
             print("Draft:", json.dumps(obj("unrelated", 0)), "Final:", json.dumps(obj()))
+        elif mode == "no_reason":
+            answer = obj("related", 1)
+            del answer["assessments"][0]["reason"]
+            print(json.dumps(answer))
+        elif mode in ("blank_reason", "number_reason"):
+            print(json.dumps(obj("related", 1, {"reason": " \\n" if mode == "blank_reason" else 3})))
         else:
             print(json.dumps(obj()))
         """)
@@ -1105,6 +1249,15 @@ class JudgeRulesTest(unittest.TestCase):
                 status, report, calls, _ = self.run_mode(mode)
                 self.assertEqual((status, calls), (0, 3))
                 self.assertIn('exact. Reason given: "Same statement."', report)
+
+    def test_every_assessment_needs_a_reason(self):
+        for mode in ("no_reason", "blank_reason", "number_reason"):
+            with self.subTest(mode):
+                status, report, calls, _ = self.run_mode(mode)
+                self.assertEqual(status, 1)
+                self.assertEqual(calls, 6)  # each of the three targets, and its retry
+                self.assertIn("Not judged", report)
+                self.assertNotIn("No level-3 overlap", report)
 
     def test_the_last_answer_is_read(self):
         status, report, calls, _ = self.run_mode("draft")
@@ -1272,6 +1425,35 @@ class MirrorTest(unittest.TestCase):
                 self.assertEqual(state["state"], expected)
                 if owner == "atlas":
                     self.assertEqual(state["name"], name)
+
+    def test_subjects_match_sync_wiki(self):
+        import sync_wiki
+        whole = {"type": "generic", "uri": "../roadmap/A/p.md"}
+        subjects = [[whole], [whole, {"type": "generic", "uri": "../roadmap/A/p.md#x"}],
+                    [whole, {"type": "generic", "uri": "../roadmap/A/q.md"}], [dict(whole, location={"line": 1})],
+                    [{"type": "generic", "uri": "../roadmap/A/p.md?x=1"}], [{"type": "generic", "uri": "../x/p.md"}],
+                    [{"type": "generic", "uri": "../roadmap/A/p%2Dq.md"}], [{"uri": 7}], [], [whole, whole]]
+        for subject in subjects:
+            with self.subTest(subject=subject):
+                page, _ = sync_wiki.read_subject({"subject": subject, "id": "af_x"})
+                expected = Path(os.path.relpath(page, dc.ROOT)).as_posix() if page else None
+                self.assertEqual(dc.subject_page({"subject": subject}), expected)
+
+    def test_legacy_owners_match_sync_wiki(self):
+        import types
+        import sync_wiki
+        files = {"MathlibExt/M.lean": "namespace N\ntheorem t : True := trivial\ntheorem u : True := trivial\nend N\n",
+                 "MathlibExt/Two.lean": "namespace A\ntheorem t : True := trivial\nend A\n"
+                                        "namespace B\ntheorem t : True := trivial\nend B\n",
+                 "MathlibExt/R.lean": "theorem t : True := trivial\n"}
+        found = {f: [d["name"] for d in dc.declarations(text, f)] for f, text in files.items()}
+        index = types.SimpleNamespace(declarations={n: types.SimpleNamespace(path=f) for f, ns in found.items()
+                                                    for n in ns})
+        for module, name in [("MathlibExt.M", "t"), ("MathlibExt.M", "Old.u"), ("MathlibExt.Two", "t"),
+                             ("MathlibExt.R", "t"), ("MathlibExt.M", "v"), ("MathlibExt.Gone", "t")]:
+            with self.subTest(module=module, name=name):
+                self.assertEqual(dc.legacy_name(module, name, lambda f: found.get(f, [])),
+                                 sync_wiki.legacy_lean_name({"module": module, "name": name}, index))
 
 
 class SelectionTest(unittest.TestCase):

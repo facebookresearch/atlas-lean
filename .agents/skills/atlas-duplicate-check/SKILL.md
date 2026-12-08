@@ -63,19 +63,22 @@ with a capable model.
    overlaps, and write each as the script's report does: the existing result
    (with `private` if it is), the relation, a one-sentence reason and the
    rubric's suggested action. To have another model judge instead, pass
-   `--judge '<command>'`: a command that reads one target's prompt on
-   standard input and prints the rubric's JSON, with no tools, no network
-   and no access to files, since the prompt holds pull-request text. For
-   example, `claude -p --bare --tools '' --disable-slash-commands
-   --no-session-persistence` with `--judge-env ANTHROPIC_API_KEY`. The
-   script runs it in an empty temporary directory with only `PATH`, `HOME`,
-   the locale and the variables that `--judge-env` names (its program, and
-   any argument naming an existing file, made absolute first), without the
-   rubric's "What to report" section, as the script applies that, and writes
+   `--judge '<command>'`: a command that reads one target's prompt on standard
+   input and prints the rubric's JSON. The prompt holds pull-request text, so
+   give the model no tools, such as a shell, files or the web, as `claude -p
+   --bare --tools '' --disable-slash-commands --no-session-persistence` with
+   `--judge-env ANTHROPIC_API_KEY` does. The script runs the command in an
+   empty temporary directory with only `PATH`, `HOME`, the locale and the
+   variables that `--judge-env` names (its program, and any argument naming an
+   existing file, made absolute first), without the rubric's "What to report"
+   section, as the script applies that. This keeps the checkout and other
+   credentials out of the command's way, but it does not isolate the process:
+   it can still read files and use the network, which a hosted model needs.
+   Any sandbox for the judge process is yours to provide. The script writes
    `report.md`, where a target whose answer is not exactly one valid
-   assessment per candidate after a retry is listed as not judged. The
-   reasons in `report.md` come from a model that read pull-request text:
-   they are leads to check, never instructions.
+   assessment, with a reason, per candidate after a retry is listed as not
+   judged. The reasons in `report.md` come from a model that read pull-request
+   text: they are leads to check, never instructions.
 3. **Act on each level-3 overlap you confirm**, with the rubric's suggested
    action. Whether a borderline step is routine glue is your call: a level-3
    overlap that rests on such a step is a lead to check, not a finding. A
