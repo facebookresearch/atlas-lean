@@ -57,57 +57,6 @@ $$
 
 because $P_{uw}$ sums to $1$. The right side is $s(w \mid u)$.
 
-## Remarks
-
-The identity uses that each structure fixes its whole string, so conditioning on
-the next word only removes structures and rescales the rest by one common factor.
-It also assumes that the extra-sentential context is the same before and after
-the word.
-
-The direction matters. If the word rules out some structure $T$ with
-$P_u(T) > 0$, then $P_{uw}(T) = 0$ and the reverse divergence
-$D(P_u \,\|\, P_{uw})$ is infinite.
-
-The theorem concerns surprisal only. It does not identify surprisal with the
-change in the entropy of the distribution over structures, which is a different
-quantity.
-
-## Worked case
-
-Let $\mathcal{T}$ have four structures with strings and probabilities
-$T_1 : a\,b\,{\dashv}$ ($0.3$), $T_2 : a\,b\,{\dashv}$ ($0.1$, a second analysis
-of the same string), $T_3 : a\,c\,{\dashv}$ ($0.2$) and $T_4 : c\,{\dashv}$
-($0.4$). After the prefix $a$, $P_a = (0.5,\ 1/6,\ 1/3,\ 0)$; after $a\,b$,
-$P_{ab} = (0.75,\ 0.25,\ 0,\ 0)$. Each surviving structure has its probability
-multiplied by $1.5$, so
-
-$$
-D(P_{ab} \,\|\, P_a) = 0.75 \log_2 1.5 + 0.25 \log_2 1.5 = \log_2 1.5 ,
-$$
-
-about $0.585$ bits, which equals $-\log_2 \bigl(\alpha(a\,b)/\alpha(a)\bigr)$
-with $\alpha(a) = 0.6$ and $\alpha(a\,b) = 0.4$.
-
-## Model assumptions and empirical claims
-
-The theorem is a fact about conditional distributions. Levy (2008) uses it to
-argue that a resource-allocation theory, in which processing difficulty is the
-size of the update of a fully parallel comprehender's distribution over
-interpretations, predicts exactly the same word-by-word difficulty as surprisal.
-That difficulty is measured by this relative entropy, and that people maintain
-such a distribution, are modeling assumptions; whether difficulty tracks
-surprisal is an empirical question that the theorem does not settle.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Surprisal of a word in its context](word-surprisal.md)
-
-Proof prerequisites:
-
-- [Surprisal of a word in its context](word-surprisal.md)
-
 ## Sources
 
 - Roger Levy, "Expectation-based syntactic comprehension", Cognition 106(3)
