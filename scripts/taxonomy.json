@@ -2557,6 +2557,7 @@
   "WantedExt/Physics/SymmetricTwoStateDecayWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/TangentPointRotationCurveWanted": {"to": "Physics/classical-mechanics/gravitation-and-orbits", "title": "Gravitation and orbits"},
   "WantedExt/Physics/TemperatureIntervalsWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Heat integration"},
+  "WantedExt/Physics/ThermodynamicLegendreTransformsWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Macroscopic second law, Legendre potentials and Maxwell relations", "folder": "macroscopic-second-law-and-potentials"},
   "WantedExt/Physics/TranslationInvariantNearestNeighbourHamiltoniansWanted": {"to": "Physics/quantum-mechanics", "title": "Undecidable problems in quantum physics"},
   "WantedExt/Physics/TwistorIncidenceWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Twistor geometry"},
   "WantedExt/Physics/TwoLevelParamagnetWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
