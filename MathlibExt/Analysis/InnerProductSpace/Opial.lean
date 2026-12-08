@@ -92,6 +92,21 @@ theorem bddAbove_norm_of_weakly_tendsto (u : ℕ → E) (x : E)
   rw [← hn]
   exact hC' n
 
+omit [CompleteSpace E] in
+/-- Let `u` be a sequence in the inner-product space `E` over `𝕜` such that
+`f (u n)` tends to `f x` for every continuous `𝕜`-linear functional `f`. Then
+for every point `z` the squared distances `‖u n - z‖ ^ 2` are bounded above. -/
+private theorem bddAbove_sq_norm_sub_of_weakly_tendsto (u : ℕ → E) (x : E)
+    (hw : ∀ f : E →L[𝕜] 𝕜, Tendsto (fun n => f (u n)) atTop (𝓝 (f x)))
+    (z : E) :
+    BddAbove (Set.range fun n => ‖u n - z‖ ^ 2) := by
+  obtain ⟨C, hC⟩ := bddAbove_norm_of_weakly_tendsto u x hw
+  refine ⟨(C + ‖z‖) ^ 2, ?_⟩
+  rintro _ ⟨n, rfl⟩
+  have h1 : ‖u n - z‖ ≤ C + ‖z‖ :=
+    le_trans (norm_sub_le _ _) (by have := hC ⟨n, rfl⟩; linarith)
+  exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+
 /-- The cross term in the squared-norm identity tends to `0` under weak
 convergence, via the Fréchet–Riesz representation of the functional
 `z ↦ ⟪x - y, z⟫`. -/
@@ -169,13 +184,7 @@ theorem opial_liminf_sq (u : ℕ → E) (x y : E) (hxy : x ≠ y)
     (hw : ∀ f : E →L[𝕜] 𝕜, Tendsto (fun n => f (u n)) atTop (𝓝 (f x))) :
     liminf (fun n => ‖u n - x‖ ^ 2) atTop < liminf (fun n => ‖u n - y‖ ^ 2) atTop := by
   have ha : ∀ n, 0 ≤ ‖u n - x‖ ^ 2 := fun n => sq_nonneg _
-  have hbdd : BddAbove (Set.range fun n => ‖u n - x‖ ^ 2) := by
-    obtain ⟨C, hC⟩ := bddAbove_norm_of_weakly_tendsto u x hw
-    refine ⟨(C + ‖x‖) ^ 2, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    have h1 : ‖u n - x‖ ≤ C + ‖x‖ :=
-      le_trans (norm_sub_le _ _) (by have := hC ⟨n, rfl⟩; linarith)
-    exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+  have hbdd := bddAbove_sq_norm_sub_of_weakly_tendsto u x hw x
   have hb : ∀ n, ‖u n - y‖ ^ 2 =
       ‖u n - x‖ ^ 2 + ‖x - y‖ ^ 2 + (2 * RCLike.re ⟪u n - x, x - y⟫_𝕜) := by
     intro n
@@ -201,42 +210,23 @@ theorem opial_liminf (u : ℕ → E) (x y : E) (hxy : x ≠ y)
     (hw : ∀ f : E →L[𝕜] 𝕜, Tendsto (fun n => f (u n)) atTop (𝓝 (f x))) :
     liminf (fun n => ‖u n - x‖) atTop < liminf (fun n => ‖u n - y‖) atTop := by
   have hsq := opial_liminf_sq u x y hxy hw
-  have hbound : ∀ z : E, BddAbove (Set.range fun n => ‖u n - z‖ ^ 2) := by
-    intro z
-    obtain ⟨C, hC⟩ := bddAbove_norm_of_weakly_tendsto u x hw
-    refine ⟨(C + ‖z‖) ^ 2, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    have h1 : ‖u n - z‖ ≤ C + ‖z‖ :=
-      le_trans (norm_sub_le _ _) (by have := hC ⟨n, rfl⟩; linarith)
-    exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+  have hcob : ∀ z : E, IsCoboundedUnder (fun x1 x2 => x1 ≥ x2) atTop
+      (fun n => ‖u n - z‖ ^ 2) := fun z =>
+    (bddAbove_sq_norm_sub_of_weakly_tendsto u x hw z).isBoundedUnder_of_range.isCoboundedUnder_ge
   have hroot : ∀ z : E,
       Real.sqrt (liminf (fun n => ‖u n - z‖ ^ 2) atTop) =
         liminf (fun n => ‖u n - z‖) atTop := by
     intro z
-    obtain ⟨M, hM⟩ := hbound z
-    have hbdd' : IsBoundedUnder (fun x1 x2 => x1 ≤ x2) atTop
-        (fun n => ‖u n - z‖ ^ 2) :=
-      isBoundedUnder_of ⟨M, fun n => hM ⟨n, rfl⟩⟩
-    have hcob : IsCoboundedUnder (fun x1 x2 => x1 ≥ x2) atTop
-        (fun n => ‖u n - z‖ ^ 2) :=
-      hbdd'.isCoboundedUnder_ge
     have hbelo : IsBoundedUnder (fun x1 x2 => x1 ≥ x2) atTop
         (fun n => ‖u n - z‖ ^ 2) :=
       isBoundedUnder_of ⟨0, fun n => sq_nonneg _⟩
     have hmap := Real.sqrt_monotone.map_liminf_of_continuousAt
-      (fun n => ‖u n - z‖ ^ 2) Real.continuous_sqrt.continuousAt hcob hbelo
+      (fun n => ‖u n - z‖ ^ 2) Real.continuous_sqrt.continuousAt (hcob z) hbelo
     rw [hmap]
     exact Filter.liminf_congr (Filter.Eventually.of_forall fun n => by
       rw [Function.comp_apply, Real.sqrt_sq (norm_nonneg _)])
-  have hsq_nonneg : 0 ≤ liminf (fun n => ‖u n - x‖ ^ 2) atTop := by
-    obtain ⟨M, hM⟩ := hbound x
-    have hbdd' : IsBoundedUnder (fun x1 x2 => x1 ≤ x2) atTop
-        (fun n => ‖u n - x‖ ^ 2) :=
-      isBoundedUnder_of ⟨M, fun n => hM ⟨n, rfl⟩⟩
-    have hcob : IsCoboundedUnder (fun x1 x2 => x1 ≥ x2) atTop
-        (fun n => ‖u n - x‖ ^ 2) :=
-      hbdd'.isCoboundedUnder_ge
-    exact le_liminf_of_le hcob (Filter.Eventually.of_forall fun n => sq_nonneg _)
+  have hsq_nonneg : 0 ≤ liminf (fun n => ‖u n - x‖ ^ 2) atTop :=
+    le_liminf_of_le (hcob x) (Filter.Eventually.of_forall fun n => sq_nonneg _)
   rw [← hroot x, ← hroot y]
   exact Real.sqrt_lt_sqrt hsq_nonneg hsq
 
