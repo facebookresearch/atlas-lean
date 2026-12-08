@@ -22,9 +22,8 @@ namespace WantedExt.Probability.LogarithmicPotential
 For `ℓ(w) = log |z - w|`, this is `∫ ℓ⁻ - ∫ ℓ⁺`, with `log 0 = -∞`.
 This is defined for every measure `μ`: when both `∫ ℓ⁻` and `∫ ℓ⁺` are infinite,
 the value is `-∞` (`⊥`) by the `EReal` subtraction convention `⊤ - ⊤ = ⊥`
-(`EReal.sub_top`). Under the probability and logarithmic-moment hypotheses of
-`logarithmicPotential_locallyIntegrable`, `∫ ℓ⁺` is finite, so this ambiguous case
-does not occur and the difference takes values in `(-∞, +∞]`. -/
+(`EReal.sub_top`). See `logarithmicPotential_locallyIntegrable` for probability measures
+with finite logarithmic moment. -/
 public noncomputable def logarithmicPotential (μ : Measure ℂ) (z : ℂ) : EReal :=
   let ℓ : ℂ → EReal := fun w => ENNReal.log (ENNReal.ofReal ‖z - w‖)
   ((∫⁻ w, (-ℓ w).toENNReal ∂μ) : EReal) - ((∫⁻ w, (ℓ w).toENNReal ∂μ) : EReal)
