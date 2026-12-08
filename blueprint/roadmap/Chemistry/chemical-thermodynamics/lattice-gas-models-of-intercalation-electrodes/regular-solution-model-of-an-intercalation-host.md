@@ -10,9 +10,7 @@ free energy per site, after removing a reference term linear in $x$, as
 $$g(x)=\Omega\,x(1-x)+k_BT\big[x\ln x+(1-x)\ln(1-x)\big]\qquad(0\ln0=0),$$
 
 whose entropic part is $-T$ times the ideal mixing entropy of particles and vacancies per site (the binary mixing
-entropy with the molar $R$ replaced by $k_B$ per site). The convention $0\ln0=0$ extends $g$ to $[0,1]$; $\mu$ below is
-defined only on $(0,1)$. On $(0,1)$
-the chemical potential of an intercalated particle (relative to its standard value) is
+entropy with the molar $R$ replaced by $k_B$ per site). The entropy identity for the displayed free energy holds algebraically for every real $x$ if the logarithm is read as $\ln|u|$ for $u\ne0$, with value $0$ at $u=0$. Only $x\in[0,1]$ represents a filling fraction. On this interval $g$ is continuous and $g(0)=g(1)=0$. The formula for $\mu$ below is total with this logarithm and division by zero set to zero; it represents the relative chemical potential only on $0<x<1$, where
 
 $$\mu(x)=g'(x)=\Omega(1-2x)+k_BT\ln\frac{x}{1-x}=\Omega(1-2x)+2k_BT\operatorname{artanh}(2x-1).$$
 
