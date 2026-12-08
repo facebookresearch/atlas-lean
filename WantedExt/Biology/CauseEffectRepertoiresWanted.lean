@@ -78,7 +78,7 @@ def causeWeight {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
 (Albantakis et al. 2019, Eq. (4)): its value at the past state `x` of `X` is
 `causeWeight q r K X Y y x` (the product, over the nodes `i` in `Y`, of the single-node cause
 repertoires `causeNode q r K X i (y i) x`) divided by the sum of `causeWeight q r K X Y y z` over
-all states `z` of `X`; when that sum is 0, the value is 0. -/
+all states `z` of `X`. -/
 def cause {m n : ℕ} (q : Fin m → ℕ) (r : Fin n → ℕ)
     (K : NodeKernel q r) (X : Finset (Fin m)) (Y : Finset (Fin n))
     (y : State r Y) (x : State q X) : ℝ :=
