@@ -7,11 +7,13 @@ The *firm–worker game* is the transferable-utility game on the firm and the $n
 
 In the *Stole–Zwiebel game*, the firm bargains with the workers one at a time in a fixed order. Each session follows the alternating-offer protocol with breakdown probability $q$ after each rejection. A breakdown removes that worker permanently and erases all earlier agreements, and the game ends when the firm has agreed with every remaining worker. In the *Rolodex game*, each session allows one offer and one counteroffer, a worker who rejects a counteroffer moves to the end of the queue, and a breakdown restarts the whole process. Payoffs are taken in the limit $q \to 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers and a transferable-utility game; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
