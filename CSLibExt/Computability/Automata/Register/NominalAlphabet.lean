@@ -30,8 +30,8 @@ absence of guessing; the automata are semantic, not register automata with guard
 
 ## Main results
 
-* `NominalNFA.leftQuotient_accepts`: a left quotient of the accepted language is the union of the
-  languages of the finitely many states reached.
+* `NominalNFA.exists_finset_leftQuotient`: a left quotient of the accepted language is a finite
+  union of languages accepted from single states.
 * `NominalNFA.stateFS`: the language of a state, as a finitely supported set of words supported by
   the support of the state.
 * `exists_orbitFinite_dfa_of_nominalNFA_compl`: if a language and its complement are accepted by
@@ -96,7 +96,8 @@ theorem wordSet_injective : Function.Injective (wordSet (α := α)) := by
   ext w
   exact congrArg (fun K => (⟨w⟩ : NomWord α) ∈ K) h |>.to_iff
 
-/-- The words of an equivariant language form an invariant set. -/
+/-- Permuting the words of the left quotient at `v` gives the words of the left quotient at the
+permuted prefix `v.map (g • ·)`. -/
 theorem smul_wordSet_leftQuotient {L : Language α} (hL : IsEquivariantLanguage G L) (g : G)
     (v : List α) : g • wordSet (L.leftQuotient v) = wordSet (L.leftQuotient (v.map (g • ·))) := by
   ext w
@@ -138,10 +139,11 @@ end NominalWords
 
 /-! ### Equivariant finitely branching automata -/
 
-/-- An equivariant, orbit-finite, finitely branching nondeterministic automaton over a nominal
-alphabet: a Mathlib `NFA` whose initial states, accepting states and transitions are invariant
-under `Equiv.Perm Atom`, whose state space has finitely many orbits, and which has finitely many
-initial states and finitely many successors of each state on each letter. -/
+/-- An equivariant, orbit-finite nondeterministic automaton with finite initial and successor sets:
+a Mathlib `NFA` over types `α` and `Q` equipped with `Equiv.Perm Atom`-actions (without yet
+assuming finite supports) whose initial states, accepting states and transitions are invariant,
+whose state space has finitely many orbits, and which has finitely many initial states and finitely
+many successors of each state on each letter. -/
 structure NominalNFA (Atom : Type*) (α : Type u) (Q : Type v) [MulAction (Equiv.Perm Atom) α]
     [MulAction (Equiv.Perm Atom) Q] extends NFA α Q where
   /-- The initial states are invariant. -/
@@ -164,27 +166,6 @@ section Generic
 
 variable {α : Type u} {Q : Type v}
 
-/-- In any automaton, the states reached from a set `T` are the states reached from its members. -/
-theorem mem_evalFrom_iff (A : NFA α Q) (T : Set Q) (w : List α) (q' : Q) :
-    q' ∈ A.evalFrom T w ↔ ∃ q ∈ T, q' ∈ A.evalFrom {q} w := by
-  induction w generalizing T with
-  | nil => simp [NFA.evalFrom_nil]
-  | cons a w ih =>
-    rw [NFA.evalFrom_cons, ih]
-    constructor
-    · rintro ⟨p, hp, hq'⟩
-      obtain ⟨t, ht, hpt⟩ := NFA.mem_stepSet.mp hp
-      refine ⟨t, ht, ?_⟩
-      rw [NFA.evalFrom_cons, ih]
-      exact ⟨p, NFA.mem_stepSet.mpr ⟨t, rfl, hpt⟩, hq'⟩
-    · rintro ⟨t, ht, h⟩
-      rw [NFA.evalFrom_cons, ih] at h
-      obtain ⟨p, hp, hq'⟩ := h
-      obtain ⟨t', ht', hpt⟩ := NFA.mem_stepSet.mp hp
-      rw [Set.mem_singleton_iff] at ht'
-      subst ht'
-      exact ⟨p, NFA.mem_stepSet.mpr ⟨t', ht, hpt⟩, hq'⟩
-
 /-- In a finitely branching automaton, finitely many states are reached from a finite set. -/
 theorem evalFrom_finite (A : NFA α Q) (hstep : ∀ q a, (A.step q a).Finite) {T : Set Q}
     (hT : T.Finite) (w : List α) : (A.evalFrom T w).Finite := by
@@ -194,21 +175,17 @@ theorem evalFrom_finite (A : NFA α Q) (hstep : ∀ q a, (A.step q a).Finite) {T
     rw [NFA.evalFrom_cons]
     exact ih (Set.Finite.biUnion hT fun q _ => hstep q a)
 
-/-- The language accepted from a single state. -/
-def stateLang (A : NFA α Q) (q : Q) : Language α :=
-  {w | ∃ q' ∈ A.accept, q' ∈ A.evalFrom {q} w}
-
-/-- A left quotient of the accepted language is the union of the languages of the states reached.
--/
+/-- A left quotient of the accepted language is the union of `A.acceptsFrom {q}` over the states
+`q` reached along `u`. -/
 theorem mem_leftQuotient_accepts (A : NFA α Q) (u w : List α) :
-    w ∈ A.accepts.leftQuotient u ↔ ∃ q ∈ A.evalFrom A.start u, w ∈ stateLang A q := by
+    w ∈ A.accepts.leftQuotient u ↔ ∃ q ∈ A.evalFrom A.start u, w ∈ A.acceptsFrom {q} := by
   rw [Language.mem_leftQuotient, NFA.mem_accepts, NFA.evalFrom_append]
   constructor
   · rintro ⟨q', hacc, hq'⟩
-    obtain ⟨q, hq, hq'q⟩ := (mem_evalFrom_iff A _ w q').mp hq'
+    obtain ⟨q, hq, hq'q⟩ := NFA.mem_evalFrom_iff_exists.mp hq'
     exact ⟨q, hq, q', hacc, hq'q⟩
   · rintro ⟨q, hq, q', hacc, hq'q⟩
-    exact ⟨q', hacc, (mem_evalFrom_iff A _ w q').mpr ⟨q, hq, hq'q⟩⟩
+    exact ⟨q', hacc, NFA.mem_evalFrom_iff_exists.mpr ⟨q, hq, hq'q⟩⟩
 
 end Generic
 
@@ -257,7 +234,7 @@ theorem isEquivariantLanguage_accepts : IsEquivariantLanguage (Equiv.Perm Atom) 
     exact ⟨π • q, (A.accept_equivariant π q).mpr hacc, q, hq, rfl⟩
 
 theorem mem_stateLang_smul (π : Equiv.Perm Atom) (q : Q) (w : List α) :
-    w ∈ stateLang A.toNFA (π • q) ↔ w.map (π⁻¹ • ·) ∈ stateLang A.toNFA q := by
+    w ∈ A.toNFA.acceptsFrom {π • q} ↔ w.map (π⁻¹ • ·) ∈ A.toNFA.acceptsFrom {q} := by
   have hw : w = (w.map (π⁻¹ • ·)).map (π • ·) := by
     simp [List.map_map, Function.comp_def]
   have hs : ({π • q} : Set Q) = (π • ·) '' {q} := (Set.image_singleton).symm
@@ -272,10 +249,10 @@ theorem mem_stateLang_smul (π : Equiv.Perm Atom) (q : Q) (w : List α) :
     exact ⟨y, hy, rfl⟩
 
 theorem smul_wordSet_stateLang (π : Equiv.Perm Atom) (q : Q) :
-    π • wordSet (stateLang A.toNFA q) = wordSet (stateLang A.toNFA (π • q)) := by
+    π • wordSet (A.toNFA.acceptsFrom {q}) = wordSet (A.toNFA.acceptsFrom {π • q}) := by
   ext w
   rw [Set.mem_smul_set_iff_inv_smul_mem]
-  change (w.toList.map (π⁻¹ • ·)) ∈ stateLang A.toNFA q ↔ w.toList ∈ stateLang A.toNFA (π • q)
+  change (w.toList.map (π⁻¹ • ·)) ∈ A.toNFA.acceptsFrom {q} ↔ w.toList ∈ A.toNFA.acceptsFrom {π • q}
   rw [mem_stateLang_smul]
 
 variable [DecidableEq Atom] [Infinite Atom] [PermNominalSet Atom Q]
@@ -283,7 +260,7 @@ variable [DecidableEq Atom] [Infinite Atom] [PermNominalSet Atom Q]
 /-- The language of a state, as a finitely supported set of words: it is supported by the support
 of the state. -/
 noncomputable def stateFS (q : Q) : FSSet Atom (NomWord α) where
-  carrier := wordSet (stateLang A.toNFA q)
+  carrier := wordSet (A.toNFA.acceptsFrom {q})
   finiteSupport := ⟨permSupp (Atom := Atom) q, fun π hπ => by
     have hq : π • q = q := permSupp_supports (Atom := Atom) q π hπ
     rw [smul_wordSet_stateLang, hq]⟩
@@ -297,7 +274,7 @@ theorem card_permSupp_stateFS_le (q : Q) :
   apply permSupp_subset
   rw [FSSet.supports_iff_carrier]
   intro π hπ
-  change π • wordSet (stateLang A.toNFA q) = wordSet (stateLang A.toNFA q)
+  change π • wordSet (A.toNFA.acceptsFrom {q}) = wordSet (A.toNFA.acceptsFrom {q})
   rw [smul_wordSet_stateLang, permSupp_supports (Atom := Atom) q π hπ]
 
 /-- Orbit-finiteness of the states bounds the size of their least supports. -/
@@ -439,15 +416,17 @@ variable {Atom : Type*} [DecidableEq Atom] [Infinite Atom] {α : Type u}
   [MulAction (Equiv.Perm Atom) Q₂] [PermNominalSet Atom Q₂]
 
 omit [DecidableEq Atom] [Infinite Atom] [PermNominalSet Atom α] in
-/-- A left quotient of the accepted language is a finite union of state languages. -/
+/-- For a `NominalNFA` (which has finitely many initial states and finitely many successors per
+state and letter), every left quotient of its accepted language is a finite union of single-state
+accepted languages `C.toNFA.acceptsFrom {q}`. -/
 theorem NominalNFA.exists_finset_leftQuotient {Q : Type v} [MulAction (Equiv.Perm Atom) Q]
     (C : NominalNFA Atom α Q) (v : List α) :
     ∃ 𝒰 : Finset (Set (NomWord α)),
-      (∀ K ∈ 𝒰, ∃ q, K = wordSet (NominalNFA.stateLang C.toNFA q)) ∧
+      (∀ K ∈ 𝒰, ∃ q, K = wordSet (C.toNFA.acceptsFrom {q})) ∧
         ⋃ K ∈ 𝒰, K = wordSet (C.accepts.leftQuotient v) := by
   classical
   have hfin := NominalNFA.evalFrom_finite C.toNFA C.step_finite C.start_finite v
-  refine ⟨hfin.toFinset.image fun q => wordSet (NominalNFA.stateLang C.toNFA q), ?_, ?_⟩
+  refine ⟨hfin.toFinset.image fun q => wordSet (C.toNFA.acceptsFrom {q}), ?_, ?_⟩
   · intro K hK
     obtain ⟨q, -, rfl⟩ := Finset.mem_image.mp hK
     exact ⟨q, rfl⟩
@@ -461,9 +440,13 @@ theorem NominalNFA.exists_finset_leftQuotient {Q : Type v} [MulAction (Equiv.Per
     · rintro ⟨q, hq, hw⟩
       exact ⟨_, ⟨q, hq, rfl⟩, hw⟩
 
-/-- **Theorem 1 over nominal alphabets, orbit bound** (Section 9 of Klin, Lasota, and Toruńczyk,
-FoSSaCS 2021, in semantic form): if `A` and `B` accept complementary languages, then the Nerode
-classes of `L(A)` have at most `splitOrbitBound l d` orbits. -/
+/-- **Orbit-finiteness of Nerode classes over nominal alphabets.** Over infinite equality atoms and
+a finitely supported input alphabet `α`, if `A` and `B` are equivariant NFAs with finitely
+supported, orbit-finite state spaces, finitely many initial states, and finitely many successors
+per state and letter, and `B` accepts the complement of `A.accepts`, then the Nerode classes of
+`A.accepts` have finitely many orbits. Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021)
+treats orbit-finite input alphabets; the extension to arbitrary nominal alphabets is derived
+here. -/
 theorem hasAtMostOrbits_nomNerodeClass (A : NominalNFA Atom α Q₁) (B : NominalNFA Atom α Q₂)
     (hB : B.accepts = A.acceptsᶜ) :
     ∃ N, HasAtMostOrbits (Equiv.Perm Atom)
@@ -544,11 +527,13 @@ theorem hasAtMostOrbits_nomNerodeClass (A : NominalNFA Atom α Q₁) (B : Nomina
   exact ⟨_, hSplitsOrb.of_injOn htoSplit_eqv htoSplit_maps htoSplit_inj
     (fun _ _ _ => Set.mem_univ _)⟩
 
-/-- **Theorem 1 over nominal alphabets** (Section 9 of Klin, Lasota, and Toruńczyk, FoSSaCS 2021,
-in semantic form, over equality atoms): if a language over a nominal alphabet and its complement
-are accepted by equivariant, orbit-finite, finitely branching nondeterministic automata, then the
-language is accepted by a deterministic automaton whose state space is orbit-finite and whose
-initial state, transitions and acceptance are equivariant. -/
+/-- **Semantic deterministic collapse over nominal alphabets.** Over infinite equality atoms and a
+finitely supported input alphabet `α`, if a language and its complement are accepted by equivariant
+NFAs `A` and `B` with finitely supported, orbit-finite state spaces, finitely many initial states,
+and finitely many successors per state and letter, then the language is accepted by a `DFA` whose
+state space is orbit-finite and whose initial state, transitions and acceptance are equivariant.
+Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) states this remark for orbit-finite input
+alphabets; the extension to arbitrary nominal alphabets is derived here. -/
 theorem exists_orbitFinite_dfa_of_nominalNFA_compl (A : NominalNFA Atom α Q₁)
     (B : NominalNFA Atom α Q₂) (hB : B.accepts = A.acceptsᶜ) :
     ∃ (Q : Type u) (_ : MulAction (Equiv.Perm Atom) Q) (D : DFA α Q),
