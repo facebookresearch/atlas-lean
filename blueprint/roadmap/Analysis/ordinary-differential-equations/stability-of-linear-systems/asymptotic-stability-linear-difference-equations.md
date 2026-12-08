@@ -1,16 +1,25 @@
 # Exponential stability of linear difference equations
 
-Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $A \in \mathbb{K}^{n \times n}$ and fix any norm on $\mathbb{K}^{n \times n}$. The following are equivalent:
+Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $A \in \mathbb{K}^{n \times n}$ with $n \ge 0$, and fix any norm $\|\cdot\|$ on the real vector space $\mathbb{K}^{n \times n}$. The following are equivalent:
 
-1. every complex eigenvalue of $A$ has modulus less than $1$ ($A$ is **convergent**, or discrete-time Hurwitz, also called a Schur matrix);
+1. every complex eigenvalue of $A$ has modulus less than $1$;
 2. there are $M > 0$ and $0 \le r < 1$ with $\|A^k\| \le M r^k$ for every $k \ge 0$;
-3. $A^k x \to 0$ as $k \to \infty$ for every $x \in \mathbb{K}^n$; equivalently, every solution of $\xi(t + 1) = A \xi(t)$ tends to $0$.
+3. $A^k x \to 0$ as $k \to \infty$ for every $x \in \mathbb{K}^n$;
+4. every solution of $\xi(k + 1) = A \xi(k)$ tends to $0$.
 
-Condition 2 does not depend on the norm, since all norms on $\mathbb{K}^{n \times n}$ are equivalent. Moreover, in condition 2 any $r$ strictly between the largest eigenvalue modulus and $1$ can be used.
+Moreover, condition 2 holds for one norm on $\mathbb{K}^{n \times n}$ if and only if it holds for every norm, and when condition 1 holds, every $r$ with $0 < r < 1$ that exceeds the modulus of every eigenvalue of $A$ admits an $M > 0$ with $\|A^k\| \le M r^k$ for every $k \ge 0$.
 
-Sontag's proof of 1 $\Leftrightarrow$ 3: by the Jordan form, for $k \ge n$ each entry of $A^k$ is a finite linear combination of terms $c\, k^i \lambda^k$ with $\lambda$ a nonzero eigenvalue of $A$ and $i < n$ (Jordan blocks for the eigenvalue $0$ are nilpotent and contribute nothing once $k \ge n$); these tend to $0$ under condition 1, and indeed are $O(r^k)$ for every $r$ larger than all $|\lambda|$, which gives 1 $\Rightarrow$ 2. Conversely, if $|\lambda| \ge 1$ for an eigenvalue $\lambda$ with eigenvector $v$, then $A^k v = \lambda^k v$ does not tend to $0$, and for real $A$ its real or imaginary part is a real solution that does not. Finally 2 $\Rightarrow$ 3 is immediate.
+## Remarks
 
-## Proof depends on
+**The source's claims beyond the statement above.**
+
+> The complex matrix $A$ is said to be […] convergent or discrete-time Hurwitz if all of its eigenvalues have magnitude less than 1.
+
+— E. D. Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Definition C.5.2, p. 492.
+
+## Expansion
+
+Proof prerequisites:
 
 - [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): the entries of $A^k$ as combinations of $k^i \lambda^k$.
 

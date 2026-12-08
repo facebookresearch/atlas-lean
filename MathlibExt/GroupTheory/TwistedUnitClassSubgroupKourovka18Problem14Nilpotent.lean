@@ -31,7 +31,8 @@ odd primes. Nicotera's counterexample uses the restricted direct product.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.14 (V. G. Bardakov, M. V. Neshchadim, T.
-R. Nasybullov). UnsolvedMath record UM-00701443 (`KOU-18.14`), dataset ulamai/UnsolvedMath v1.8.0.
+R. Nasybullov). UnsolvedMath record UM-00701443 (`KOU-18.14`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `g^φ` is the image `φ g`, so `[e]_φ` is the range of `g ↦ g⁻¹ φ(g)`; "is a subgroup" means it is the
 carrier of some `Subgroup G`. The conjecture has two assertions, stated as two targets (nilpotency
@@ -633,8 +634,8 @@ end twistedUnitClassesSubgroupsImpliesNilpotent_refuted
 
 open twistedUnitClassesSubgroupsImpliesNilpotent_refuted in
 /--
-**Negative answer to the nilpotency assertion of Kourovka Problem 18.14.** There is a group $G$
-that is not nilpotent although, for every automorphism $\varphi$ of $G$, the twisted conjugacy
+**Negation of the nilpotency assertion of Kourovka Problem 18.14, as a statement.** There is a group
+$G$ that is not nilpotent although, for every automorphism $\varphi$ of $G$, the twisted conjugacy
 class of the identity $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\}$ is a subgroup of $G$.
 
 Nicotera's Corollary 3.1 gives such an infinite group, a restricted direct product of the finite

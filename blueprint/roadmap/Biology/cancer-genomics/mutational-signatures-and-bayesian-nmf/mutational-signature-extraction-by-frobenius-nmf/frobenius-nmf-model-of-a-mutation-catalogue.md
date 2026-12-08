@@ -6,7 +6,9 @@ $$\min_{W \in \mathbb{R}_{\ge 0}^{N \times k},\ H \in \mathbb{R}_{\ge 0}^{k \tim
 
 where column $j$ of $W$ is the $j$-th mutational signature, a non-negative profile over the $N$ mutation classes, row $j$ of $H$ gives the exposure of each sample to that signature, and $U$ is the residual. The reconstruction $\widehat{A} = WH$ satisfies $\widehat{A}_{nm} = \sum_{j=1}^{k} W_{nj} H_{jm}$, so each sample's catalogue is modelled as a non-negative mixture of the same $k$ signatures.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Objective of nonnegative matrix factorization](../../../../ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/objective.md)
 

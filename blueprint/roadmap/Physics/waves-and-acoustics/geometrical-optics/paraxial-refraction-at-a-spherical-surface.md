@@ -8,17 +8,13 @@ $$\frac{n_1}{s} + \frac{n_2}{s'_0} = \frac{n_2-n_1}{R};$$
 
 if $P = 0$ the refracted rays become parallel to the axis as $h\to0$. A negative $s'_0$ means a virtual image on the incoming side. The paraxial transverse magnification is $-n_1s'_0/(n_2s)$, and the focal lengths are $f' = n_2R/(n_2-n_1)$ (object at infinity) and $f = n_1R/(n_2-n_1)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Snell's law from stationary travel time](../../../EarthScience/solid-earth-geophysics/seismic-travel-times-and-snell-s-law/snell-from-stationary.md)
-
 ## Expansion
 
 Snell's law is the stationarity of travel time with speeds $c/n_i$, the principle of least time. At height $h$ the normal makes angle $\varphi$ with $\sin\varphi = h/R$; to first order in $h$ the incidence angle is $h/s + h/R$ and the refraction angle $h/R - h/s'$, so $n_1(1/s+1/R) = n_2(1/R-1/s')$ up to $O(h^2)$, which is the stated relation in the limit.
+
+Proof prerequisites:
+
+- [Snell's law from stationary travel time](../../../EarthScience/solid-earth-geophysics/seismic-travel-times-and-snell-s-law/snell-from-stationary.md)
 
 ## Sources
 
