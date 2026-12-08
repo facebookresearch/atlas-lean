@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.PeriodicSelfCentralizingAbelianFrobeniusKourovk
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.96 (A. I. Sozutov). UnsolvedMath record
-UM-00701754 (`KOU-20.96`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701754 (`KOU-20.96`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Frobenius groups are those of Kourovka Problem 6.53 (`IsFrobeniusGroup F H` of
 `FrobeniusGroupShared` for some kernel `F` and complement `H`), the definition that Sozutov's

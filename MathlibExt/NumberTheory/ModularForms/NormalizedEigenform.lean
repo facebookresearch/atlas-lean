@@ -24,7 +24,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -50,7 +50,7 @@ import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
 import MathlibExt.LinearAlgebra.Eigenspace.CommonEigenvector
 import MathlibExt.NumberTheory.ModularForms.HeckeAlgebra
 import MathlibExt.NumberTheory.ModularForms.HeckeOperator.CoeffCommute
-import MathlibExt.NumberTheory.ModularForms.QCoeffExt
+public import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 
@@ -153,15 +153,6 @@ public theorem qCoeff_zero {N : ℕ} {k : ℤ} (f : CuspForm (CongruenceSubgroup
     ModularFormClass.qCoeff f 0 = 0 :=
   CuspFormClass.qExpansion_coeff_zero f one_pos
     (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 N)
-
-/-- The `q`-expansion coefficients of a cusp form on `Γ₀(N)` are linear in the form
-with respect to scalar multiplication. -/
-public theorem qCoeff_smul {N : ℕ} {k : ℤ} (c : ℂ)
-    (f : CuspForm (CongruenceSubgroup.Gamma0 N) k) (n : ℕ) :
-    ModularFormClass.qCoeff ⇑(c • f) n = c * ModularFormClass.qCoeff ⇑f n := by
-  unfold ModularFormClass.qCoeff
-  rw [FunLike.coe_smul, ModularForm.qExpansion_smul one_pos
-    (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 N) c f, map_smul, smul_eq_mul]
 
 private theorem qCoeff_add {N : ℕ} {k : ℤ} (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k)
     (n : ℕ) :

@@ -8,6 +8,7 @@ Statistical methods for genome-wide association studies, heritability estimation
 - [Gene constraint scores (pLI and LOEUF)](gene-constraint-scores-pli-and-loeuf/README.md)
 - [Genomic prediction from summary statistics](genomic-prediction-from-summary-statistics/README.md)
 - [GREML and Haseman–Elston estimation of SNP heritability](greml-and-haseman-elston-estimation-of-snp-herit/README.md)
+- [Logit-linear mixed models for selection scans](logit-linear-mixed-models-for-selection-scans/README.md)
 - [Mendelian randomization](mendelian-randomization/README.md)
 - [Posterior of the heterozygous selection coefficient](posterior-of-the-heterozygous-selection-coeffici/README.md)
 - [Sum of Single Effects (SuSiE) regression](sum-of-single-effects-susie/README.md)

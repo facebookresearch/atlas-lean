@@ -29,7 +29,7 @@ namespace MathlibExt.Algebra.BirkhoffMarkovDegreeAIMComputationProblem16Wanted
 /-!
 Source: AIM workshop Computational algebraic statistics, problem list,
 https://aimath.org/WWN/compalgstat/compalgstat.pdf, Problem 1. UnsolvedMath record UM-20001178
-(`AIM-COMPUTATION-0016`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-COMPUTATION-0016`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The toric ideal is the kernel of `K[p(σ) : σ ∈ S_p] → K[ψ_{jk}]`, `p(σ) ↦ ∏_j ψ_{j σ(j)}`, over an
 arbitrary field `K` (as in Yamaguchi, Ogawa and Takemura). A binomial of degree `≤ d` is `x^u - x^v`

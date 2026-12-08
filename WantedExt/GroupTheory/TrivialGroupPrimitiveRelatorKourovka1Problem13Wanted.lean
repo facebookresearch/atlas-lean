@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.TrivialGroupPrimitiveRelatorKourovka1Problem13W
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.13 (J.
 Stallings; M. D. Greendlinger). UnsolvedMath record UM-00700011 (`KOU-1.13`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite presentation is `⟨x₁, …, xₙ | r₁, …, rₘ⟩` with relators `r : Fin m → FreeGroup (Fin n)`. A
 primitive element of `Fₙ` is a member of some free basis. At least one generator is required: with
