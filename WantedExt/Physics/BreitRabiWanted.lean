@@ -33,18 +33,18 @@ the lowering matrix. Thus `dot` is `I_z J_z + (I₊ J₋ + I₋ J₊)/2 = I · J
 `H B = A I · J + μ B (gJ J_z - gI I_z)`. The negative nuclear Zeeman convention gives
 `x B = (gJ + gI) μ B / Δ`, with `Δ = A (I + 1/2)`.
 
-The eigenspaces of `F_z = I_z + J_z` give a unique decomposition into discrete magnetic
-blocks. The endpoint blocks have dimension one and the stretched energies. The interior
-block at `m = -I + 1/2 + k` has ordered basis `|m - 1/2, +1/2⟩`, `|m + 1/2, -1/2⟩`
-and exactly the two displayed Breit–Rabi energies; together the blocks exhaust the spectrum.
-The signs label the branches with zero-field total spin `F = I ± 1/2`, without asserting
-that total spin remains a good quantum number at nonzero field.
-
-Weak-field linear splitting is stated by the zero-field energies and their derivatives.
-In the Paschen–Back limit `|x| → ∞`, the radical has the stated signed asymptotic, and
-the normalized traceless block approaches `sign(x) * diag(1, -1)` entrywise: its mixing
-vanishes in the product basis. These limits use `x` itself, so no restriction on `gJ + gI`
-is imposed on the arbitrary-field spectrum.
+The eigenspaces of `F_z = I_z + J_z` form a direct sum of invariant blocks. For `s ∈ {+1, −1}`, the
+stretched block `m = s*(I + 1/2)` is one-dimensional, with energy
+`I*Δ/(2*I+1) + s*μ*B*(gJ/2 − I*gI)`. For `m = −I + 1/2, …, I − 1/2`, the ordered product basis is
+`|m − 1/2, +1/2⟩`, `|m + 1/2, −1/2⟩`. Write `r_m(t) = sqrt(1 + 4*m*t/(2*I+1) + t^2)`. The two
+energies are `E_s(B) = −Δ/(2*(2*I+1)) − gI*μ*m*B + s*Δ*r_m(x B)/2`, with `E_−(B) < E_+(B)`; together
+with the stretched energies these exhaust the spectrum. The signs label the upper and lower energy
+branches, not a total-spin measurement at nonzero field. At zero field `r_m(0) = 1`, so
+`E_s(0) = −Δ/(2*(2*I+1)) + s*Δ/2`; the derivative with respect to `B` there is
+`(−gI + s*(gJ+gI)/(2*I+1))*μ*m`. As `|t| → ∞`, `r_m(t) − |t| − 2*m*sign(t)/(2*I+1) → 0`. In the
+normalized traceless block, the first diagonal entry minus `sign(t)` and the off-diagonal entry both
+tend to zero. These limits use the dimensionless parameter `t` itself and do not require
+`gJ + gI ≠ 0`.
 
 Source: the supplied Breit–Rabi statement, citing G. Breit and I. I. Rabi,
 “Measurement of Nuclear Spin”, Physical Review 38 (1931), 2082–2083,
