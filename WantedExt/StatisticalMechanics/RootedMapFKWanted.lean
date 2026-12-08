@@ -129,7 +129,13 @@ public def MeasuredIsometric {m : ℕ} (X Y : VertexSpace m) : Prop :=
 public abbrev MeasuredSpace (m : ℕ) := Quot (MeasuredIsometric (m := m))
 
 open Classical in
-/-- The finite FK law, full-map metrics and observation, with their defining equations. -/
+/-- An FK law construction at `m, q`: every planar map on `2m` darts has `m` edge orbits and a
+connected full graph; a metric on its vertices realises the full graph's distances; the uniform
+dart PMF gives mass `1/(2m)` to each dart and so mass equal to its incident-dart count divided by
+`2m` to each vertex; the partition function is positive; the law gives each decorated rooted-map
+class represented by `D` mass equal to its FK weight divided by the partition function; and the
+observation sends the class of `D` to the measured-isometry class of its full map with that
+induced vertex mass. -/
 public structure FKLawConstruction (m : ℕ) (q : ℝ) where
   edgeCount : ∀ M : PlanarMap m, Nat.card (Edge M.val) = m
   connected : ∀ M : PlanarMap m, (fullGraph M.val).Connected
@@ -152,12 +158,15 @@ public structure FKLawConstruction (m : ℕ) (q : ℝ) where
     observe (rootedClass D) =
       Quot.mk _ (⟨D.1, uniformDartLaw.map (vertex D.1.val)⟩ : VertexSpace m)
 
-/-- The normalized FK probability mass function on decorated rooted-map classes. -/
+/-- Given an FK law construction `L`, its law on decorated rooted-map classes: the mass of a
+class represented by `D` is its FK weight divided by the partition function. -/
 public def rootedMapFKLaw {m : ℕ} {q : ℝ} (L : FKLawConstruction m q) :
     PMF (Catalogue m) :=
   L.law
 
-/-- The FK law pushed forward to measured vertex spaces. -/
+/-- Given an FK law construction `L`, the pushforward of its decorated rooted-map law by
+`L.observe`: the measured-isometry class with full-map vertex distances and uniform dart mass
+pushed to the vertices. -/
 public def vertexMetricLaw {m : ℕ} {q : ℝ} (L : FKLawConstruction m q) :
     PMF (MeasuredSpace m) :=
   (rootedMapFKLaw L).map L.observe
