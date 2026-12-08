@@ -15,12 +15,12 @@ These loci are independent of the coordinate used to measure height.
 
 ## Depends on
 
-- [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md)
+- [Height of a formal group law](../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md)
 - [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md)
 
 ## Proof depends on
 
-- [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md), for invariance under coordinate change.
+- [Height of a formal group law](../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md), for invariance under coordinate change.
 - [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md), for the $p$-series coefficients modulo the lower height ideal.
 
 ## Sources

@@ -11,7 +11,7 @@
 - [Minimal-order triple intersections and the Fitting subgroup (Kourovka 20.122(a), (c))](minimal-order-intersections-in-fitting.md)
 - [Inclusion-minimal triple intersections and the Fitting subgroup (Kourovka 20.122(b), (c))](inclusion-minimal-intersections-in-fitti.md)
 - [Minimal-order triple intersections need not lie in the Fitting subgroup](minimal-order-intersections-in-fitting-r.md)
-- [Inclusion-minimal triple intersections need not lie in the Fitting subgroup](inclusion-minimal-intersections-in-fitti-2.md)
+- [Negation of Kourovka 20.122(b), (c) on inclusion-minimal triple intersections, as a statement](inclusion-minimal-intersections-in-fitti-2.md)
 - [Nilpotent injector](is-nilpotent-injector.md)
 - [Kourovka Problem 19.37(a)](nilpotent-injector-bounded-conjugates.md)
 - [Kourovka Problem 19.37(b)](nilpotent-injector-three-conjugates.md)

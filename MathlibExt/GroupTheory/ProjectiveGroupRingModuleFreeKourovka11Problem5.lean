@@ -60,7 +60,7 @@ def projectiveWithTwoIndependentFree : Prop :=
     Module.Free (MonoidAlgebra k G) P
 
 /--
-**Artamonov's freeness question has a negative answer.** It is not the case that for every
+**Negation of Artamonov's freeness question, as a statement.** It is not the case that for every
 commutative ring $k$, every torsion-free almost polycyclic group $G$ (no element $g \ne 1$ of $G$
 has finite order) and every finitely generated projective module $P$ over the group ring $kG$
 containing two elements that are linearly independent over $kG$, the module $P$ is free over $kG$.
