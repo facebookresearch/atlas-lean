@@ -119,8 +119,8 @@ private theorem scalar_of_comm_all (n : ℕ) (W : MQ n)
   · simp [Matrix.scalar_apply, Matrix.smul_apply, smul_eq_mul, hij]
   · simp [Matrix.scalar_apply, Matrix.smul_apply, smul_eq_mul, hij]
 
-/-- A complex number with `star d * d = 1` is `exp (I * θ)` for a real `θ`, via the
-norm-one polar form. -/
+/-- A complex number with `star d * d = 1` is `exp (I * θ)` for a real `θ`, via
+`Complex.norm_eq_one_iff`. -/
 private theorem phase_of_unit_scalar (d : ℂ) (h : star d * d = 1) :
     ∃ θ : ℝ, d = Complex.exp (Complex.I * (θ : ℂ)) := by
   have hnorm : ‖d‖ * ‖d‖ = 1 := by
@@ -128,10 +128,9 @@ private theorem phase_of_unit_scalar (d : ℂ) (h : star d * d = 1) :
     simpa [norm_mul, norm_star] using h2
   have hnn : 0 ≤ ‖d‖ := norm_nonneg _
   have h1 : ‖d‖ = 1 := by nlinarith [sq_nonneg (‖d‖ - 1), hnorm, hnn]
-  refine ⟨Complex.arg d, ?_⟩
-  have hpolar := Complex.norm_mul_exp_arg_mul_I d
-  rw [h1, Complex.ofReal_one, one_mul, mul_comm _ Complex.I] at hpolar
-  exact hpolar.symm
+  obtain ⟨θ, hθ⟩ := (Complex.norm_eq_one_iff _).mp h1
+  refine ⟨θ, ?_⟩
+  rw [← hθ, mul_comm (θ : ℂ) Complex.I]
 
 /-- The identity Pauli operator: `X ^ 0 Z ^ 0 = 1`. -/
 private theorem pauliXZ_zero_zero (n : ℕ) :
