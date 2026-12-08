@@ -28872,6 +28872,7 @@
   "WantedExt/Physics/ParallaxDistanceWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
   "WantedExt/Physics/ParallelPlateCapacitanceWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/ParaxialRefractionWanted": {"to": "Physics/waves-and-acoustics", "title": "Geometrical optics"},
+  "WantedExt/Physics/PerpendicularAxisTheoremWanted": {"to": "Physics/classical-mechanics/rigid-bodies-and-mechanisms", "title": "Moments of inertia and rolling"},
   "WantedExt/Physics/PhotopeakEnergyResolutionWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/PitotStaticSpeedWanted": {"to": "Physics/fluid-mechanics", "title": "Bernoulli's theorem along a streamline"},
   "WantedExt/Probability/AngularSynchronizationPowerMethodAMR27Problem1001Wanted": {"to": "Probability/high-dimensional-probability", "title": "Angular synchronization"},
