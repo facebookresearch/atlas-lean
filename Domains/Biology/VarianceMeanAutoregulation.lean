@@ -423,11 +423,8 @@ private theorem pair_nonpos (f g P : ℕ → ℝ) (hP_nonneg : ∀ n, 0 ≤ P n)
 
 /-- A summable nonnegative family summing to zero vanishes everywhere. -/
 private theorem allzero_of_nonneg (F : ℕ × ℕ → ℝ) (sF : Summable F)
-    (hsign : ∀ p, 0 ≤ F p) (hT : ∑' p, F p = 0) : ∀ p, F p = 0 := by
-  intro p
-  have hle : F p ≤ ∑' q, F q := sF.le_tsum p (fun q _ => hsign q)
-  rw [hT] at hle
-  exact le_antisymm hle (hsign p)
+    (hsign : ∀ p, 0 ≤ F p) (hT : ∑' p, F p = 0) : ∀ p, F p = 0 :=
+  fun p => congrFun ((hasSum_zero_iff_of_nonneg hsign).mp (hT ▸ sF.hasSum)) p
 
 /-- A summable nonpositive family summing to zero vanishes everywhere. -/
 private theorem allzero_of_nonpos (F : ℕ × ℕ → ℝ) (sF : Summable F)

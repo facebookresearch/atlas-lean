@@ -22,8 +22,11 @@ Three finitely supported instances exercise the main theorem: a two-point law wi
 `VMR = 1 / 3` and nonincreasing relative growth rate (sub-Poisson case), a four-point law
 with `VMR = 58 / 45` and non-monotone relative growth rate (super-Poisson case), and a
 three-point law with `VMR = 1` where the relative growth rate rises and then falls (both
-autoregulation signs at different levels). Two corollaries derive strict super- and
-sub-Poisson conclusions from strict monotonicity somewhere.
+autoregulation signs at different levels). An infinitely supported geometric law with
+`VMR = 2` exercises nondecreasing growth, its equality case and positive autoregulation.
+An infinitely supported Poisson law with constant growth exercises both unit-VMR equality
+cases. Two corollaries derive strict super- and sub-Poisson conclusions from strict
+monotonicity somewhere.
 
 Source: Y. Wang and S. He, "Inference on autoregulation in gene expression with
 variance-to-mean ratio", Journal of Mathematical Biology (2023), single-gene
@@ -525,6 +528,249 @@ example : (∃ n, relGrowth fC gC (n + 1) < relGrowth fC gC (n + 2)) ∧
 example : relGrowth fC gC 1 < relGrowth fC gC 2 ∧
     relGrowth fC gC 3 < relGrowth fC gC 2 := by
   norm_num [relGrowth, fC, gC]
+
+/-- Birth rates for the geometric law: `h n = n / 2`. -/
+private noncomputable def fD : ℕ → ℝ := fun n => (n : ℝ) / 2
+/-- Unit degradation rates for the geometric law. -/
+private noncomputable def gD : ℕ → ℝ := fun _ => 1
+/-- Geometric law with parameter `1 / 2`, positive at every count. -/
+private noncomputable def PD : ℕ → ℝ := fun n => (1 / 2 : ℝ) ^ n / 2
+
+private theorem hD_pos (n : ℕ) : 0 < PD n :=
+  div_pos (pow_pos (by norm_num) n) (by norm_num)
+
+private theorem hD_weight : Summable (fun n : ℕ => ((n : ℝ) ^ 2 + 1) * PD n) := by
+  apply summable_of_sum_range_le (c := 4) (fun n => mul_nonneg (by positivity) (hD_pos n).le)
+  intro n
+  have h : ∀ k : ℕ, (∑ i ∈ Finset.range k, ((i : ℝ) ^ 2 + 1) * PD i) +
+      ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 4) * (1 / 2 : ℝ) ^ k = 4 := by
+    intro k
+    induction k with
+    | zero => norm_num
+    | succ k ih =>
+      have step : ((k : ℝ) ^ 2 + 1) * PD k +
+          (((k + 1 : ℕ) : ℝ) ^ 2 + 2 * ((k + 1 : ℕ) : ℝ) + 4) *
+            (1 / 2 : ℝ) ^ (k + 1) =
+          ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 4) * (1 / 2 : ℝ) ^ k := by
+        simp only [PD, pow_succ, Nat.cast_add, Nat.cast_one]
+        ring
+      rw [Finset.sum_range_succ, add_assoc, step]
+      exact ih
+  have ht : 0 ≤ ((n : ℝ) ^ 2 + 2 * (n : ℝ) + 4) * (1 / 2 : ℝ) ^ n := by
+    positivity
+  linarith [h n]
+
+private theorem hD_summable : Summable PD :=
+  Summable.of_nonneg_of_le (fun n => (hD_pos n).le)
+    (fun n => by nlinarith [sq_nonneg (n : ℝ), (hD_pos n).le]) hD_weight
+
+private theorem hD_Mean : Summable (fun n : ℕ => (n : ℝ) * PD n) := by
+  apply Summable.of_nonneg_of_le (fun n => mul_nonneg (Nat.cast_nonneg n) (hD_pos n).le)
+    _ hD_weight
+  intro n
+  nlinarith [sq_nonneg ((n : ℝ) - 1 / 2), hD_pos n]
+
+private theorem hD_Second : Summable (fun n : ℕ => (n : ℝ) ^ 2 * PD n) :=
+  Summable.of_nonneg_of_le (fun n => mul_nonneg (sq_nonneg _) (hD_pos n).le)
+    (fun n => by nlinarith [hD_pos n]) hD_weight
+
+private theorem hD_step (n : ℕ) : PD (n + 1) = PD n / 2 := by
+  simp only [PD, pow_succ]
+  ring
+
+private theorem hD_sum : ∑' n, PD n = 1 := by
+  have h := hD_summable.sum_add_tsum_nat_add 1
+  simp only [Finset.sum_range_one, PD, pow_zero] at h
+  have ht : (∑' n, PD (n + 1)) = (∑' n, PD n) / 2 := by
+    simp only [hD_step, tsum_div_const]
+  change 1 / 2 + (∑' n, PD (n + 1)) = ∑' n, PD n at h
+  rw [ht] at h
+  linarith
+
+private theorem hD_mean : statMean PD = 1 := by
+  have h := hD_Mean.sum_add_tsum_nat_add 1
+  simp only [Finset.sum_range_one, Nat.cast_zero, zero_mul, zero_add] at h
+  have ht : (∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * PD (n + 1)) =
+      (statMean PD + 1) / 2 := by
+    simp only [hD_step, Nat.cast_add, Nat.cast_one]
+    calc
+      _ = ∑' n : ℕ, ((n : ℝ) * PD n + PD n) / 2 :=
+        tsum_congr (fun n => by ring)
+      _ = (statMean PD + 1) / 2 := by
+        rw [tsum_div_const, hD_Mean.tsum_add hD_summable, hD_sum]
+        rfl
+  rw [ht] at h
+  change (statMean PD + 1) / 2 = statMean PD at h
+  linarith
+
+private theorem hD_second : (∑' n : ℕ, (n : ℝ) ^ 2 * PD n) = 3 := by
+  have h := hD_Second.sum_add_tsum_nat_add 1
+  simp only [Finset.sum_range_one, Nat.cast_zero, zero_pow (by decide : 2 ≠ 0),
+    zero_mul, zero_add] at h
+  have ht : (∑' n : ℕ, ((n + 1 : ℕ) : ℝ) ^ 2 * PD (n + 1)) =
+      ((∑' n : ℕ, (n : ℝ) ^ 2 * PD n) + 3) / 2 := by
+    simp only [hD_step, Nat.cast_add, Nat.cast_one]
+    calc
+      _ = ∑' n : ℕ, ((n : ℝ) ^ 2 * PD n + 2 * ((n : ℝ) * PD n) + PD n) / 2 :=
+        tsum_congr (fun n => by ring)
+      _ = ((∑' n : ℕ, (n : ℝ) ^ 2 * PD n) + 3) / 2 := by
+        rw [tsum_div_const, (hD_Second.add (hD_Mean.mul_left 2)).tsum_add hD_summable,
+          hD_Second.tsum_add (hD_Mean.mul_left 2), tsum_mul_left, hD_sum]
+        change (_ + 2 * statMean PD + 1) / 2 = (_ + 3) / 2
+        rw [hD_mean]
+        ring
+  rw [ht] at h
+  linarith
+
+private theorem hD_var : statVariance PD = 2 := by
+  change (∑' n : ℕ, ((n : ℝ) - statMean PD) ^ 2 * PD n) = 2
+  rw [hD_mean]
+  calc
+    _ = ∑' n : ℕ, ((n : ℝ) ^ 2 * PD n - 2 * ((n : ℝ) * PD n) + PD n) :=
+      tsum_congr (fun n => by ring)
+    _ = 2 := by
+      rw [(hD_Second.sub (hD_Mean.mul_left 2)).tsum_add hD_summable,
+        hD_Second.tsum_sub (hD_Mean.mul_left 2), tsum_mul_left, hD_second, hD_sum]
+      change 3 - 2 * statMean PD + 1 = 2
+      rw [hD_mean]
+      norm_num
+
+private theorem hD_vmr : vmr PD = 2 := by
+  simp [vmr, hD_mean, hD_var]
+
+private theorem hD_bal (n : ℕ) : PD (n + 1) =
+    PD n * relGrowth fD gD (n + 1) / ((n + 1 : ℕ) : ℝ) := by
+  have hn : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  rw [hD_step]
+  simp only [relGrowth, fD, gD, div_one]
+  field_simp
+
+private theorem hD_nondec (n : ℕ) :
+    relGrowth fD gD (n + 1) ≤ relGrowth fD gD (n + 2) := by
+  simp only [relGrowth, fD, gD, div_one, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+  linarith
+
+private theorem hD_notconst : ¬∃ c, ∀ n, relGrowth fD gD (n + 1) = c := by
+  intro ⟨c, hc⟩
+  have h0 := hc 0
+  have h1 := hc 1
+  norm_num [relGrowth, fD, gD] at h0 h1
+  linarith
+
+private theorem hD_conclusions : 1 ≤ vmr PD ∧
+    (vmr PD = 1 ↔ ∃ c, ∀ n, relGrowth fD gD (n + 1) = c) ∧
+    (1 < vmr PD → ∃ n, relGrowth fD gD (n + 1) < relGrowth fD gD (n + 2)) := by
+  have h := vmr_autoregulation fD gD PD (fun n => by norm_num [gD])
+    (fun n => by simp only [fD]; positivity) (by norm_num [fD]) (fun n => (hD_pos n).le)
+    hD_sum hD_bal hD_Mean hD_Second
+  exact ⟨h.1 hD_nondec, h.2.2.1 hD_nondec, h.2.2.2.2.1⟩
+
+/-- The geometric law has infinite support. -/
+example : ∀ n, 0 < PD n := hD_pos
+/-- The geometric law has mean one, variance two and variance-to-mean ratio two. -/
+example : statMean PD = 1 ∧ statVariance PD = 2 ∧ vmr PD = 2 :=
+  ⟨hD_mean, hD_var, hD_vmr⟩
+/-- The geometric law satisfies the nondecreasing-growth bound. -/
+example : 1 ≤ vmr PD := hD_conclusions.1
+/-- Nonconstant nondecreasing growth rules out unit variance-to-mean ratio. -/
+example : vmr PD ≠ 1 := mt hD_conclusions.2.1.mp hD_notconst
+/-- The nondecreasing bound and equality case imply strict super-Poisson behavior. -/
+example : 1 < vmr PD :=
+  lt_of_le_of_ne hD_conclusions.1 (Ne.symm (mt hD_conclusions.2.1.mp hD_notconst))
+/-- The super-Poisson geometric law has positive autoregulation. -/
+example : ∃ n, relGrowth fD gD (n + 1) < relGrowth fD gD (n + 2) :=
+  hD_conclusions.2.2 (by rw [hD_vmr]; norm_num)
+
+/-- Constant unit birth rates for the Poisson law. -/
+private noncomputable def fE : ℕ → ℝ := fun _ => 1
+/-- Constant unit degradation rates for the Poisson law. -/
+private noncomputable def gE : ℕ → ℝ := fun _ => 1
+/-- Unnormalized weights of the Poisson law with parameter one. -/
+private noncomputable def QE : ℕ → ℝ := fun n => 1 / (n.factorial : ℝ)
+/-- Poisson law with parameter one, normalized by its reciprocal-factorial sum. -/
+private noncomputable def PE : ℕ → ℝ := fun n => QE n / ∑' k, QE k
+
+private theorem hE_Qpos (n : ℕ) : 0 < QE n :=
+  one_div_pos.mpr (Nat.cast_pos.mpr (Nat.factorial_pos n))
+
+private theorem hE_Qstep (n : ℕ) : QE (n + 1) = QE n / ((n + 1 : ℕ) : ℝ) := by
+  simp only [QE, Nat.factorial_succ, Nat.cast_mul]
+  ring
+
+private theorem hE_Qsummable : Summable QE := by
+  apply Summable.of_nonneg_of_le (fun n => (hE_Qpos n).le) _ (hD_summable.mul_left 4)
+  intro n
+  induction n with
+  | zero => norm_num [QE, PD]
+  | succ n ih =>
+    by_cases hn : n = 0
+    · subst n
+      norm_num [QE, PD]
+    · have htwo : (2 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ n + 1)
+      rw [hE_Qstep, hD_step]
+      calc
+        _ ≤ QE n / 2 := div_le_div_of_nonneg_left (hE_Qpos n).le (by norm_num) htwo
+        _ ≤ 4 * PD n / 2 := div_le_div_of_nonneg_right ih (by norm_num)
+        _ = _ := by ring
+
+private theorem hE_QMean : Summable (fun n : ℕ => (n : ℝ) * QE n) := by
+  apply (summable_nat_add_iff 1).mp
+  convert hE_Qsummable using 1
+  ext n
+  have hn : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  rw [hE_Qstep]
+  field_simp
+
+private theorem hE_QSecond : Summable (fun n : ℕ => (n : ℝ) ^ 2 * QE n) := by
+  apply (summable_nat_add_iff 1).mp
+  convert hE_QMean.add hE_Qsummable using 1
+  ext n
+  have hn : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+  rw [hE_Qstep]
+  simp only [Nat.cast_add, Nat.cast_one] at hn ⊢
+  field_simp
+
+private theorem hE_total_pos : 0 < ∑' n, QE n := by
+  have h := hE_Qsummable.le_tsum 0 (fun n _ => (hE_Qpos n).le)
+  have h0 : QE 0 = 1 := by norm_num [QE]
+  rw [h0] at h
+  exact zero_lt_one.trans_le h
+
+private theorem hE_pos (n : ℕ) : 0 < PE n := div_pos (hE_Qpos n) hE_total_pos
+
+private theorem hE_sum : ∑' n, PE n = 1 := by
+  simp only [PE, tsum_div_const]
+  exact div_self hE_total_pos.ne'
+
+private theorem hE_Mean : Summable (fun n : ℕ => (n : ℝ) * PE n) := by
+  simpa only [PE, mul_div_assoc] using hE_QMean.div_const (∑' k, QE k)
+
+private theorem hE_Second : Summable (fun n : ℕ => (n : ℝ) ^ 2 * PE n) := by
+  simpa only [PE, mul_div_assoc] using hE_QSecond.div_const (∑' k, QE k)
+
+private theorem hE_bal (n : ℕ) : PE (n + 1) =
+    PE n * relGrowth fE gE (n + 1) / ((n + 1 : ℕ) : ℝ) := by
+  simp only [PE, hE_Qstep, relGrowth, fE, gE, div_one, mul_one]
+  ring
+
+private theorem hE_const : ∃ c, ∀ n, relGrowth fE gE (n + 1) = c :=
+  ⟨1, fun n => by simp [relGrowth, fE, gE]⟩
+
+private theorem hE_equalities :
+    (vmr PE = 1 ↔ ∃ c, ∀ n, relGrowth fE gE (n + 1) = c) ∧
+    (vmr PE = 1 ↔ ∃ c, ∀ n, relGrowth fE gE (n + 1) = c) := by
+  have h := vmr_autoregulation fE gE PE (fun n => by norm_num [gE])
+    (fun n => by norm_num [fE]) (by norm_num [fE]) (fun n => (hE_pos n).le)
+    hE_sum hE_bal hE_Mean hE_Second
+  exact ⟨h.2.2.1 (fun n => by simp [relGrowth, fE, gE]),
+    h.2.2.2.1 (fun n => by simp [relGrowth, fE, gE])⟩
+
+/-- The Poisson law has infinite support. -/
+example : ∀ n, 0 < PE n := hE_pos
+/-- Constant growth gives unit variance-to-mean ratio through the nondecreasing case. -/
+example : vmr PE = 1 := hE_equalities.1.mpr hE_const
+/-- Constant growth gives unit variance-to-mean ratio through the nonincreasing case. -/
+example : vmr PE = 1 := hE_equalities.2.mpr hE_const
 
 /-- Strict super-Poisson conclusion from a strict increase under nondecreasing growth. -/
 private theorem vmr_gt_one_of_nondec (f g P : ℕ → ℝ)
