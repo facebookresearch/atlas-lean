@@ -21,8 +21,7 @@ p-systems.** Let `E` be a finite ground set and `M : Fin k → Matroid α` a fam
 matroids, all with ground set `↑E`. Then the family of sets contained in `E` and independent
 in every `M i` is a `k`-system on `E` in the sense of `Finset.IsPSystem`: it contains `∅`, is
 closed under subsets, and any two members maximal within one `Y ⊆ E` have sizes within a
-factor of `k`. The case `k = 1` says every matroid is a `1`-system. The hypothesis `1 ≤ k` is
-from the source; the `k = 0` bound would be false.
+factor of `k`. The case `k = 1` says every matroid is a `1`-system.
 
 More generally, for an independence family `𝓘` on `E` (containing `∅`, closed under subsets,
 contained in `E`) and `p ≥ 1`, `E.IsPSystem 𝓘 p` holds if and only if every independent set
