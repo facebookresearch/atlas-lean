@@ -28382,6 +28382,7 @@
   "WantedExt/ComputerScience/OwickiGriesSoundnessWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/PaletteSparsificationWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/ParsingExpressionGrammarsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Lexing and parsing"},
+  "WantedExt/ComputerScience/PartialCorrectnessCharacterizationsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic metatheory"},
   "WantedExt/ComputerScience/PartiallyPersistentLinkedStructuresWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Advanced data structures"},
   "WantedExt/ComputerScience/PatternAvoidanceWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Pattern-Avoiding Access in Binary Search Trees", "folder": "pattern-avoiding-bst-access"},
   "WantedExt/ComputerScience/PerTokenPerplexityWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
