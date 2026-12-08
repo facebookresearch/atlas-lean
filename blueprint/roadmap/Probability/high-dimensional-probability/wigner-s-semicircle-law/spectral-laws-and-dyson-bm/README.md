@@ -8,6 +8,7 @@ Stieltjes-transform analysis of global spectral limits (Wigner semicircle, March
 - [Wigner's semicircle law via the Stieltjes transform and Schur complement](semicircle-law-via-stieltjes-transform.md)
 - [Marchenko–Pastur distribution and its Stieltjes transform](marchenko-pastur-distribution.md)
 - [Marchenko–Pastur theorem for sample covariance matrices](marchenko-pastur-law-for-sample-covariance.md)
+- [Logarithmic Potential](logarithmic-potential.md)
 - [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
 - [The logarithmic potential recovers its measure](laplacian-of-the-logarithmic-potential.md)
 - [Girko's Hermitization identity](girko-hermitization-identity.md)
