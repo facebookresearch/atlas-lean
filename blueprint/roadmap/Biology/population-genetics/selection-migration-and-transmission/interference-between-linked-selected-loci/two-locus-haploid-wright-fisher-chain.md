@@ -27,13 +27,6 @@ Wright–Fisher chain is the resulting sequence of censuses, a random sequence o
 chromosomes with total $2N$. The ranges $-2 < s_j, s_k < 2$ and $0 \le r_{jk} \le 1$ are added here; Barton and
 Otto call $1 \pm s_j/2$ and $1 \pm s_k/2$ relative fitnesses and $r_{jk}$ a recombination rate (p. 2356).
 
-## Depends on
-
-- [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-- [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
-- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
-
 ## Remarks
 
 The life cycle, the fitnesses, the census and the sampling are those of Barton and Otto's two-locus model, which
@@ -95,6 +88,13 @@ The following are derived here, not stated in the sources.
   given the whole history of the chain the number of $P_j$ at the next census is $\mathrm{Bin}(2N, p_j)$, the row of
   the [neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md) $P_{2N}$ at the
   current number of $P_j$, and likewise for $P_k$. The two counts need not be independent of one another.
+
+Statement prerequisites:
+
+- [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
 
 ## Sources
 
