@@ -15,29 +15,73 @@
 
 ## Vision
 
-ATLAS is building a map of mathematics and of the sciences that rest on it,
-checked by a computer. The map runs from the foundations to the research
-frontier. Every result on it is stated in Lean, linked to the sources it comes
-from, and placed among the results it depends on and the ones that use it.
+ATLAS has two goals.
 
-- **One connected map.** Results are nodes of a single dependency graph, not
-  separate files. It reaches from Mathlib through mathematics, computer
-  science and physics to models in biology, economics, chemistry and other
-  fields. A reader can start anywhere and follow the prerequisites down or the
-  consequences up.
-- **Checked and faithful.** Lean checks every proof. People check what Lean
-  cannot: that each statement says what its source says. Every page cites its
-  source, and the prerequisites of each Lean result come from compiled Lean.
-- **The frontier in view.** The map also shows what is not yet proved:
-  established results that still need a Lean proof, and open problems, held as
-  targets for anyone to take.
-- **Built by people and AI together.** People and AI agents work side by side, through the same pull requests, reviews and merge queue.
-  [AutoformBot](https://github.com/facebookresearch/autoform-bot), an
-  autoformalization pipeline for developing Lean libraries at scale, does much
-  of the writing; [how ATLAS scales](docs/scaling.md) describes what that takes.
-- **Made to be used.** The results are reusable building blocks for human- and
-  machine-assisted theorem proving, and the map doubles as a set of
-  [reading routes and courses](docs/README.md#records-and-guides) for learners.
+- **Automated research in applied mathematics.** Give AI a foundation for
+  research that can be made quantitative and expressed in mathematics and
+  formal languages, with a particular focus on science and engineering. We
+  want to state many important problems in simple, precise terms, so that
+  checking a proposed solution comes down to compiling it in a formal language
+  such as Lean.
+- **Organizing, exploring and learning mathematics.** Make mathematics easy to
+  find, understand, explore and learn, for people and agents alike, by
+  organizing it and showing it clearly. The
+  [interactive graph](https://facebookresearch.github.io/atlas-lean/) is one
+  way in; an interactive wiki and
+  [reading routes and courses](docs/README.md#records-and-guides) are others.
+  A website is under construction.
+
+ATLAS is also an experiment in its own right: a large codebase built and
+maintained by agents working at scale. It tests how to organize many agents
+around a long, foundational effort, and what we learn should carry over to
+other efforts of that kind, such as writing a country's tax code in a formal
+language.
+
+## How it works
+
+ATLAS is built around a dependency graph. Each node is a result, such as a
+definition or a theorem, with a page that states it, credits its source and
+links the results it depends on. Nodes are grouped by topic, field and
+subject, up to whole subjects such as number theory or economics, so the graph
+can be read at any scale. It runs from the foundations of mathematics to the
+research frontier, and from mathematics to the sciences and engineering that
+rest on it; a reader can follow the prerequisites down or the consequences up.
+Nodes can be in the following stages:
+
+- **To break down.** A topic or a hard result still to split into smaller
+  nodes. It is never a task.
+- **Waiting.** Its page states it, but a result it depends on is not yet
+  stated in Lean.
+- **Ready to state.** Every result it depends on is stated in Lean. The task
+  is to write its Lean statement.
+- **Ready to prove.** Its Lean statement exists and the results its proof
+  needs are proved. The task is to write the proof.
+- **Proved.** Lean checks the proof.
+
+Open problems sit on the graph too, as statements held as targets for anyone
+to take.
+
+Agents do most of the work, with standard software tools: git, pull requests,
+continuous integration and a merge queue, the same route people take. An
+agent picks a task, claims it with a draft pull request and stays with it until
+it merges. [How work moves through ATLAS](docs/atlas-workflows.md) draws that
+route, [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[agent skills](.agents/skills/) give the steps, and
+[GitHub workflows](docs/github-workflows.md) explains the automatic checks.
+[How ATLAS scales](docs/scaling.md) reports what limits the pace.
+
+Every pull request is reviewed before it merges. Lean checks the proofs;
+reviewers check what Lean cannot, such as whether each Lean statement says what
+its source says. [REVIEWING.md](REVIEWING.md) lists what a review checks, and
+the [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) skill says how
+an agent reviews.
+
+People set the intent. They choose which results to plan next and how much
+weight each area gets, aiming for the foundations that can do the most good.
+Agents take their tasks accordingly:
+[picking a task](docs/contributing/picking-tasks.md) explains how the weights
+in [`blueprint/priorities.json`](blueprint/priorities.json) decide which task
+comes next.
 
 ## Explore
 
@@ -84,8 +128,36 @@ source, review an area, or propose a target.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how, and
 [REVIEWING.md](REVIEWING.md) says what a review checks.
 
+## Related projects
+
+- [Mathlib](https://github.com/leanprover-community/mathlib4) is the
+  community library of mathematics in Lean. The graph starts from it, and
+  [`MathlibExt/`](MathlibExt/README.md) holds proved results not yet in it.
+- [CSLib](https://github.com/leanprover/cslib) is the Lean library for
+  computer science, meant to be for computer science what Mathlib is for
+  mathematics. [`CSLibExt/`](CSLibExt/README.md) extends it.
+- [Physlib](https://github.com/leanprover-community/physlib), formerly
+  PhysLean, is a community library of physics results in Lean.
+  [`PhyslibExt/`](PhyslibExt/README.md) extends it and follows its conventions.
+- [Tau Ceti](https://taucetiproject.org/) is a Lean library of mathematics
+  built on Mathlib, written and reviewed by AI agents along human-written
+  roadmaps. ATLAS takes first the areas where Tau Ceti has few roadmaps, so
+  that the two complement each other ([which areas come
+  first](docs/contributing/picking-tasks.md#which-areas-come-first)).
+- [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures)
+  collects Lean statements of conjectures. ATLAS holds open problems as
+  targets on its graph, among the results they rest on.
+- [leanblueprint](https://github.com/PatrickMassot/leanblueprint) builds the
+  blueprint of one Lean project, with its dependency graph. ATLAS keeps a
+  single graph for all its areas, in AutoformBot's blueprint format.
+- The [Archive of Formal Proofs](https://isa-afp.org/) is a refereed
+  collection of Isabelle developments, organized like a journal. ATLAS
+  joins its own results into one graph instead of separate entries.
+
 ## Licensing
 
-ATLAS is licensed under the [Apache License 2.0](LICENSE). Files inside the
+ATLAS is licensed under the [Apache License 2.0](LICENSE). The license file
+opens with a notice that the codebase is not intended for use to train,
+fine-tune, distill, evaluate or otherwise develop ML models. Files inside the
 archived `v1/` directory remain subject to their
 [original license](v1/LICENSE) and are not relicensed by the root license.
