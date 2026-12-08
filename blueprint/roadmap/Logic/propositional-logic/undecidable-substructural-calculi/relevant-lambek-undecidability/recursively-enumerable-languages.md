@@ -1,6 +1,6 @@
 # Buszkowski rule extensions describe recursively enumerable languages
 
-**Theorem (Kanovich, Kuznetsov and Scedrov).** Let $M$ be a [recursively enumerable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md) language over an alphabet $\Sigma$. Suppose $M$ does not contain the empty word, $\Sigma \subseteq \mathrm{Var}$ and $\mathrm{Var}\setminus\Sigma$ is infinite. Then there is a finite set $\mathcal R_M$ of [Buszkowski rules](buszkowski-rule-extensions.md) and an $s \in \mathrm{Var}$ such that, for every word $a_1\cdots a_n$ over $\Sigma$,
+**Theorem (Kanovich, Kuznetsov and Scedrov).** Let $M$ be a [recursively enumerable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md) language over a finite alphabet $\Sigma$. Suppose $M$ does not contain the empty word, $\Sigma \subseteq \mathrm{Var}$ and $\mathrm{Var}\setminus\Sigma$ is infinite. Then there is a finite set $\mathcal R_M$ of [Buszkowski rules](buszkowski-rule-extensions.md) and an $s \in \mathrm{Var}$ such that, for every word $a_1\cdots a_n$ over $\Sigma$,
 
 $$
 a_1\cdots a_n\in M \quad\Longleftrightarrow\quad
