@@ -1,9 +1,9 @@
-# Bogolyubov's Problem 183 has a negative answer
+# Negation of Bogolyubov's Problem 183, as a statement to prove
 
-Bogolyubov's linearization claim is false:
-there are $n \in \mathbb{N}$ and a compact, connected, locally connected topological group $G$
-acting continuously on $\mathbb{R}^n$ such that for no homeomorphism $\varphi$ of $\mathbb{R}^n$
-is every map $\varphi \circ g \circ \varphi^{-1}$, for $g \in G$, linear.
+The statement that it is not the case that for every $n \in \mathbb{N}$ and every compact,
+connected, locally connected topological group $G$ acting continuously on $\mathbb{R}^n$ there is a
+homeomorphism $\varphi$ of $\mathbb{R}^n$ such that every map $\varphi \circ g \circ \varphi^{-1}$,
+for $g \in G$, is linear.
 
 ## Sources
 
