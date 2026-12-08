@@ -14,7 +14,7 @@ public import Mathlib.Data.List.TakeDrop
 
 /-! # Infinite Littlestone trees -/
 
-public section
+@[expose] public section
 
 namespace Cslib.MachineLearning.Littlestone
 
