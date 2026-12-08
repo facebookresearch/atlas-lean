@@ -10,7 +10,7 @@ $$
 \Lambda(z) = \frac{p_Y(z)}{p_X(z)} = \exp\!\left(\frac{\langle \delta, z - x \rangle - \frac{1}{2}\|\delta\|_2^2}{\sigma^2}\right)
 $$
 
-is a strictly increasing function of the scalar projection $T(z) = \langle \delta / \|\delta\|_2,\, (z - x) / \sigma \rangle$. Consequently, for any $p_A \in (0, 1)$, the halfspace $H = \{z \in \mathbb{R}^d : T(z) \le \Phi^{-1}(p_A)\}$ satisfies $\Pr(X \in H) = p_A$, $\Pr(Y \in H) = \Phi(\Phi^{-1}(p_A) - \|\delta\|_2 / \sigma)$, and uniquely attains the Neyman–Pearson minimum among all measurable $h : \mathbb{R}^d \to [0, 1]$ with $\mathbb{E}[h(X)] \ge p_A$:
+is a strictly increasing function of the scalar projection $T(z) = \langle \delta / \|\delta\|_2,\, (z - x) / \sigma \rangle$. Consequently, for any $p_A \in (0, 1)$, the halfspace $H = \{z \in \mathbb{R}^d : T(z) \le \Phi^{-1}(p_A)\}$ satisfies $\Pr(X \in H) = p_A$, $\Pr(Y \in H) = \Phi(\Phi^{-1}(p_A) - \|\delta\|_2 / \sigma)$, and attains the Neyman–Pearson minimum among all measurable $h : \mathbb{R}^d \to [0, 1]$ with $\mathbb{E}[h(X)] \ge p_A$:
 
 $$
 \mathbb{E}[h(Y)] \ge \Pr(Y \in H) = \Phi\!\left(\Phi^{-1}(p_A) - \frac{\|\delta\|_2}{\sigma}\right).
@@ -19,7 +19,7 @@ $$
 Applying this to $h = \mathbf{1}_{f = a}$ for a measurable classifier $f : \mathbb{R}^d \to Y$ with $\Pr(f(X) = a) \ge p_A > 1/2$ yields the deterministic certified radius $R = \sigma \Phi^{-1}(p_A)$ (Theorem 1, linked below).
 
 
-2. **Exact tightness of the certified radius (Theorem 2).** For any $p_A \in (1/2, 1)$ and any perturbation $\delta \in \mathbb{R}^d$ with $\|\delta\|_2 > \sigma \Phi^{-1}(p_A)$, the binary linear halfspace base classifier $f_H(z) = a$ for $z \in H$ and $f_H(z) = b \ne a$ for $z \notin H$ achieves $\Pr(f_H(X) = a) = p_A$ at $x$ yet satisfies $\Pr(f_H(Y) = a) = \Phi(\Phi^{-1}(p_A) - \|\delta\|_2 / \sigma) < 1/2$, flipping the smoothed prediction to $b$ at $x + \delta$. Hence no certified $\ell_2$ radius strictly larger than $\sigma \Phi^{-1}(p_A)$ can hold uniformly over base classifiers with top probability $p_A$ (and analogously for the two-class radius $\frac{\sigma}{2}(\Phi^{-1}(p_A) - \Phi^{-1}(p_B))$).
+2. **Exact tightness of the certified radius (Theorem 2).** For any $p_A \in (1/2, 1)$ and any perturbation $\delta \in \mathbb{R}^d$ with $\|\delta\|_2 > \sigma \Phi^{-1}(p_A)$, the binary linear halfspace base classifier $f_H(z) = a$ for $z \in H$ and $f_H(z) = b \ne a$ for $z \notin H$ achieves $\Pr(f_H(X) = a) = p_A$ at $x$ yet satisfies $\Pr(f_H(Y) = a) = \Phi(\Phi^{-1}(p_A) - \|\delta\|_2 / \sigma) < 1/2$, flipping the smoothed prediction to $b$ at $x + \delta$. Hence no certified $\ell_2$ radius strictly larger than $\sigma \Phi^{-1}(p_A)$ can hold uniformly over base classifiers with top probability $p_A$ (and, when $p_A + p_B \le 1$, analogously for the radius $\frac{\sigma}{2}(\Phi^{-1}(p_A) - \Phi^{-1}(p_B))$ with runner-up bound $p_B$; Theorem 2).
 
 **Proof of (1).** Set $c_0 = \exp\bigl(\frac{\|\delta\|_2}{\sigma} \Phi^{-1}(p_A) - \frac{\|\delta\|_2^2}{2\sigma^2}\bigr) > 0$, so $H = \{z : \Lambda(z) \le c_0\}$. On $H^c$, $h - \mathbf{1}_H = h \ge 0$ and $\Lambda > c_0$; on $H$, $h - \mathbf{1}_H = h - 1 \le 0$ and $\Lambda \le c_0$. Thus $(h(z) - \mathbf{1}_H(z))(\Lambda(z) - c_0) \ge 0$ everywhere. Integrating against $p_X(z)\,dz$ gives $\mathbb{E}[h(Y)] - \Pr(Y \in H) \ge c_0 (\mathbb{E}[h(X)] - \Pr(X \in H)) \ge 0$, and $T(X) \sim \mathcal{N}(0, 1)$, $T(Y) \sim \mathcal{N}(\|\delta\|_2 / \sigma, 1)$ give the exact probabilities.
 

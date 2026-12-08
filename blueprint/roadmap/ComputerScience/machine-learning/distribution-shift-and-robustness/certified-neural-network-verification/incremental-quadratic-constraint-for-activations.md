@@ -1,8 +1,8 @@
 # Diagonal incremental quadratic constraint for coordinatewise slope-restricted activations
 
-For a vector activation $\phi : \mathbb{R}^N \to \mathbb{R}^N$ that is coordinatewise slope-restricted on $[\alpha, \beta]$, every nonnegative diagonal multiplier matrix $T = \operatorname{diag}(\lambda_1, \dots, \lambda_N) \succeq 0$ defines a valid incremental quadratic constraint.
+For a vector activation $\phi : \mathbb{R}^N \to \mathbb{R}^N$ that applies one scalar function, slope-restricted on $[\alpha, \beta]$, to every coordinate, every nonnegative diagonal multiplier matrix $T = \operatorname{diag}(\lambda_1, \dots, \lambda_N) \succeq 0$ defines a valid incremental quadratic constraint.
 
-Let $N \ge 1$ and $0 \le \alpha \le \beta < \infty$, let $\phi : \mathbb{R}^N \to \mathbb{R}^N$ apply scalar activations $\phi_1, \dots, \phi_N$ coordinatewise where each $\phi_i$ is slope-restricted on $[\alpha, \beta]$, and let $T = \operatorname{diag}(\lambda_1, \dots, \lambda_N)$ with $\lambda_i \ge 0$ for all $i \in \{1, \dots, N\}$.
+Let $N \ge 1$ and $0 \le \alpha < \beta < \infty$, let $\varphi : \mathbb{R} \to \mathbb{R}$ be slope-restricted on $[\alpha, \beta]$, let $\phi(x) = (\varphi(x_1), \dots, \varphi(x_N))$, and let $T = \operatorname{diag}(\lambda_1, \dots, \lambda_N)$ with $\lambda_i \ge 0$ for all $i \in \{1, \dots, N\}$.
 
 Then for all $x, y \in \mathbb{R}^N$,
 
@@ -10,7 +10,7 @@ $$
 \begin{bmatrix} x - y \\ \phi(x) - \phi(y) \end{bmatrix}^\top \begin{bmatrix} -2\alpha\beta\, T & (\alpha + \beta)\, T \\ (\alpha + \beta)\, T & -2\, T \end{bmatrix} \begin{bmatrix} x - y \\ \phi(x) - \phi(y) \end{bmatrix} \ge 0.
 $$
 
-**Proof.** Expanding the block quadratic form gives $2 \sum_{i=1}^{N} \lambda_i \bigl(\phi_i(x_i) - \phi_i(y_i) - \alpha(x_i - y_i)\bigr)\bigl(\beta(x_i - y_i) - (\phi_i(x_i) - \phi_i(y_i))\bigr)$. Each summand is nonnegative because $\lambda_i \ge 0$ and $\phi_i$ is slope-restricted on $[\alpha, \beta]$.
+**Proof.** Expanding the block quadratic form gives $2 \sum_{i=1}^{N} \lambda_i \bigl(\varphi(x_i) - \varphi(y_i) - \alpha(x_i - y_i)\bigr)\bigl(\beta(x_i - y_i) - (\varphi(x_i) - \varphi(y_i))\bigr)$. Each summand is nonnegative because $\lambda_i \ge 0$ and $\varphi$ is slope-restricted on $[\alpha, \beta]$.
 
 ## Depends on
 

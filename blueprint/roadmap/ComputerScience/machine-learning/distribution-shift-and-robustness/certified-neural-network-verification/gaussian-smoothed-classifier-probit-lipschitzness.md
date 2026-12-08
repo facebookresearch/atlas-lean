@@ -10,13 +10,13 @@ $$
 
 Suppose $f$ is not almost everywhere $0$ and not almost everywhere $1$, so that $P_\sigma f(x) \in (0, 1)$ for every $x \in \mathbb{R}^d$.
 
-Then the function $x \mapsto \Phi^{-1}(P_\sigma f(x))$ is smooth and globally $(1 / \sigma)$-Lipschitz with respect to the Euclidean norm:
+Then the function $x \mapsto \Phi^{-1}(P_\sigma f(x))$ is globally $(1 / \sigma)$-Lipschitz with respect to the Euclidean norm:
 
 $$
 \bigl|\Phi^{-1}(P_\sigma f(x + \delta)) - \Phi^{-1}(P_\sigma f(x))\bigr| \le \frac{\|\delta\|_2}{\sigma} \qquad \text{for all } x, \delta \in \mathbb{R}^d,
 $$
 
-equivalently $\|\nabla_x \Phi^{-1}(P_\sigma f(x))\|_2 \le \frac{1}{\sigma}$ everywhere. Combining this with the margin condition $\Phi^{-1}(p_a(x)) > 0$ immediately recovers the certified $\ell_2$ radius $\sigma \Phi^{-1}(p_a(x))$ (and $\frac{\sigma}{2}(\Phi^{-1}(p_a(x)) - \Phi^{-1}(p_b(x)))$ across classes).
+Combining this with the margin condition $\Phi^{-1}(p_a(x)) > 0$ immediately recovers the certified $\ell_2$ radius $\sigma \Phi^{-1}(p_a(x))$ (and $\frac{\sigma}{2}(\Phi^{-1}(p_a(x)) - \Phi^{-1}(p_b(x)))$ across classes).
 
 **Proof.** Applying the shifted-Gaussian Neyman–Pearson lower bound to $h = f$ gives $P_\sigma f(x + \delta) \ge \Phi(\Phi^{-1}(P_\sigma f(x)) - \|\delta\|_2 / \sigma)$; since $\Phi^{-1}$ is strictly increasing on $(0, 1)$, $\Phi^{-1}(P_\sigma f(x + \delta)) \ge \Phi^{-1}(P_\sigma f(x)) - \|\delta\|_2 / \sigma$. Swapping $x$ and $x + \delta$ yields the reverse inequality.
 
