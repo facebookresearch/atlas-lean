@@ -18,7 +18,7 @@ public import Domains.Biology.GLMPhylogeographicDiffusion
 
 namespace WantedExt.Biology.GLMPhylogeographicDiffusionWanted
 
-open MeasureTheory ProbabilityTheory
+open ProbabilityTheory
 open MathlibExt.Biology.Phylogenetics.SubstitutionModels
 open scoped BigOperators
 
