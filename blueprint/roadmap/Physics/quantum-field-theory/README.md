@@ -4,6 +4,9 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 
 - [Quantum field theory foundations: the free real scalar field in a box](free-scalar-field/README.md)
 - [Dirac quantization of magnetic charge](dirac-monopole-charge-quantization.md)
+- [Closed String Oscillators](closed-string-oscillators.md)
+- [Closed String Oscillator Degeneracy](closed-string-oscillator-degeneracy.md)
+- [Closed String Vector Oscillator](closed-string-vector-oscillator.md)
 - [T-duality of the compactified closed string spectrum](t-duality-of-the-compactified-closed-string.md)
 - [Partons and quantum chromodynamics](partons-and-quantum-chromodynamics/README.md)
 - [Quantum electrodynamics](quantum-electrodynamics/README.md)
