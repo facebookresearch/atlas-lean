@@ -27956,6 +27956,7 @@
   "WantedExt/Geometry/WeitzenbockWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Extremal points and inequalities"},
   "WantedExt/GraphTheory/AMR11Problem33Wanted": {"to": "Probability/random-walks", "title": "Return probabilities of random walks on Cayley graphs"},
   "WantedExt/GraphTheory/BalancedSubgraphLogDensityErdosProblem803Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Balanced subgraphs"},
+  "WantedExt/GraphTheory/BarabasiAlbertWanted": {"to": "GraphTheory/social-networks", "title": "Complex network structure, robustness, and cascades"},
   "WantedExt/GraphTheory/BipartiteMinDegreeTuranErdosProblem147Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán numbers of bipartite graphs"},
   "WantedExt/GraphTheory/BipartitePlusLowDegreeErdosProblem613Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Bipartite subgraphs and max cut"},
   "WantedExt/GraphTheory/BipartiteSubgraphEdwardsExcessErdosProblem127Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Bipartite subgraphs and max cut"},
