@@ -9,7 +9,7 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Universal instability of infinite-dimensional frame phase retrieval](infinite-dimensional-phase-retrieval-instability.md)
 - [Disconnected-component overlap bound and Cheeger instability](disconnected-spectrogram-cheeger-instability.md)
 - [Global uniqueness of continuous Gaussian Gabor phase retrieval](gabor-phase-retrieval-uniqueness-on-phase-space.md)
-- [Two-pulse Gaussian STFT and Bargmann–Fock representation](two-pulse-gaussian-stft-explicit-formula.md)
+- [Two-pulse Gaussian STFT and its constant quotient separation](two-pulse-gaussian-stft-explicit-formula.md)
 - [Super-exponential instability of two-pulse Gabor phase retrieval](two-pulse-gaussian-stft-instability.md)
 - [Non-uniqueness of single-window STFT phase retrieval on all lattices](gabor-phase-retrieval-non-uniqueness-on-lattices.md)
 - [Lattice uniqueness for compactly supported and multi-window Gabor phase retrieval](gabor-phase-retrieval-uniqueness-on-restricted-lattices.md)
