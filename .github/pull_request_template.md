@@ -18,8 +18,9 @@ and before the merge, unless it takes declarations only of modules that
 folder's, all in one place. A Lean pull request fixes by hand each linked page
 whose declaration's statement it changes, or whose link it points at a successor
 that states something else, and the page's item on its folder page when the fix
-changes its title. CONTRIBUTING.md ("Say how a pull request touches the graph")
-gives the details. Name each ready task it takes on a `Tasks: af_…` line.
+changes its title. docs/contributing/working.md ("Say how a pull request touches the graph")
+and docs/contributing/graph-in-pull-requests.md give the details. Name each
+ready task it takes on a `Tasks: af_…` line.
 -->
 Graph:
 
