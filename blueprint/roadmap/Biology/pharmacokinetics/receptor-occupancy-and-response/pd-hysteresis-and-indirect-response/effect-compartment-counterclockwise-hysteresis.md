@@ -16,14 +16,12 @@ $$e^{k_{e0} t} h(t) = \int_{t_e}^t e^{k_{e0} s}\bigl(-\dot{C}_p(s)\bigr)\,ds \ge
 
 so $h(t) > 0$ for all $t > t_e$, proving (1). For (2), if $c \in [C_p(t_e), C_{\max})$ then $t_1 < t_{\max} < t_2 \le t_e$ and $C_e$ is strictly increasing on $[0, t_e]$, so $C_e(t_1) < C_e(t_2)$; if $c \in (0, C_p(t_e))$ then $t_1 < t_e < t_2$, so $C_e(t_1) < C_p(t_1) = c = C_p(t_2) < C_e(t_2)$. Strict monotonicity of $E$ yields $E(C_e(t_1)) < E(C_e(t_2))$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Effect-compartment concentration](../../pharmacodynamic-response-models/effect-conc.md)
 - [For a positive increment the response is strictly increasing](../../pharmacodynamic-response-models/response-strict-mono-on.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Effect-compartment concentration](../../pharmacodynamic-response-models/effect-conc.md)
 - [The effect concentration solves the lag equation](../../pharmacodynamic-response-models/has-deriv-at-effect-conc.md)
