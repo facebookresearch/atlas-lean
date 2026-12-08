@@ -81,8 +81,8 @@ def runBackwardSearch {α : Type*} [LinearOrder α] (E : List (WithBot α × ℕ
       (base + runRank E c r.1, base + runRank E c r.2)
 
 /-- **Correctness of the run-length FM-index.** For a finite text `t` over a linearly ordered
-alphabet, let `r = runCount t` be the number of runs of `bwt t` (sentinel included). The transform is
-stored as its run letters and run lengths (`runEncode`), with rank structures over the run
+alphabet, let `r = runCount t` be the number of runs of `bwt t` (sentinel included). The transform
+is stored as its run letters and run lengths (`runEncode`), with rank structures over the run
 heads (`runStartPositions`, `headRank`): the encoding and the run-start directory each hold
 one entry per run (`r` entries each). A rank query `rank_c(BWT, j)` is answered from the
 stored encoding alone (`runRank` over `runEncode (bwt t)`): it locates the run containing
