@@ -1,3 +1,4 @@
 # Least Squares Loss
 
-Tissue-specific least-squares loss, weighted by the positive sample counts.
+Least-squares loss summed over the tissues: `∑ i, ‖Y i - X i B·i‖² / (2 * N i)`, the
+squared Euclidean residual of tissue `i` divided by twice its sample count `N i`.
