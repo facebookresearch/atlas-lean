@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy
-public import Domains.Biology.CancerGenomics.TwoPhaseSharpInterface
 
 @[expose] public section
 
@@ -20,8 +19,9 @@ open MeasureTheory MetaMathlibExt
 open Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy
 open scoped ContDiff
 
-/-- Smooth fourth-order phase and species mobilities, allowing coupling between spatial
-directions, as in Garcke–Lam–Nürnberg–Sitka, arXiv:1701.06656v1, Section 2.6. -/
+/-- Smooth fourth-order phase and species mobility tensors, allowing coupling between spatial
+directions, as in Garcke–Lam–Nürnberg–Sitka, arXiv:1701.06656v1, Section 2.3, (2.31); no sign
+condition and no summation condition (2.31) is imposed. -/
 structure TensorMobilities (L M d : ℕ) where
   C : (Fin L → ℝ) → (Fin M → ℝ) → Fin L → Fin d → Fin L → Fin d → ℝ
   D : (Fin L → ℝ) → (Fin M → ℝ) → Fin M → Fin d → Fin M → Fin d → ℝ
@@ -43,8 +43,9 @@ noncomputable def tensorSpeciesFlux {L M d : ℕ} (P : Model L M d)
   fun m k => ∑ l, ∑ n,
     R.D (X.φ t x) (X.σ t x) m k l n * spatialGrad (speciesPot P X t) x l n
 
-/-- Smooth fields satisfying the simplex constraint and system (2.35), with both transport
-equations using fourth-order mobilities. The matrix mobilities in `P` are unused. -/
+/-- Smooth fields on `ℝ × ℝᵈ` satisfying, at every `(t, x) ∈ I × Ω`, the simplex constraint and
+system (2.35), with both transport equations using fourth-order mobilities. The matrix mobilities
+in `P` are unused. -/
 structure IsTensorSmoothSolution {L M d : ℕ} (P : Model L M d)
     (R : TensorMobilities L M d) (X : State L M d) (I : Set ℝ)
     (Ω : Set (Fin d → ℝ)) : Prop where
@@ -82,7 +83,7 @@ noncomputable def tensorDissipation {L M d : ℕ} (P : Model L M d)
     (∑ k, X.v t x k ^ 2) / P.K
 
 /-- Energy flux with the fourth-order mobility fluxes and the projected gradient-energy term,
-as in the boundary integrands of Theorem 2.1 and equations (2.36), (2.38)–(2.40). -/
+as in equations (2.36), (2.38)–(2.40). -/
 noncomputable def tensorEnergyFlux {L M d : ℕ} (P : Model L M d)
     (R : TensorMobilities L M d) (X : State L M d) (t : ℝ) (x : Fin d → ℝ) :
     Fin d → ℝ :=
@@ -113,21 +114,9 @@ is zero at every time, the energy is antitone provided the full mobility quadrat
 are nonnegative. Phase positivity is required only on matrices whose every column is tangent
 to the Gibbs simplex; species positivity is required on all species-gradient matrices.
 
-The sharp-interface discussion is formal matched asymptotics for `A = β / ε` and `B = β * ε`,
-with no triple junctions, rather than a convergence assertion. For the two-phase, one-nutrient
-specialization, `twoPhaseState`, `productPotential`, `twoPhaseGradientEnergy`,
-`twoPhaseChemicalEnergy` and `twoPhaseMobility` retain the normalization of (2.44)–(2.46):
-`a = |∇φ₁|² + |∇φ₂|²`, `Ψ = 4φ₁²φ₂²`, `N = χσ * σ² / 2 + 2χφ * σ * φ₁`, and
-`m = 4m₁m₂ / (m₁ + m₂)`. In this scalar-mobility specialization the seven interface conditions
-(3.38) are represented by `IsTwoPhaseSharpInterface`, with jumps tumour minus host, normal
-pointing into tumour, `TwoPhaseTrace.μ = (μ₂ - μ₁) / 2`, and
-`surfaceTension = 2 * √2 / 3`. These include the Young–Laplace pressure jump and both
-normal-velocity laws, complemented by the formal bulk equations (3.37). The existing
-matrix-based multiphase jump API does not encode arbitrary fourth-order mobilities.
-
 Source: H. Garcke, K. F. Lam, R. Nürnberg and E. Sitka, "A multiphase Cahn–Hilliard–Darcy
-model for tumour growth with necrosis", arXiv:1701.06656v1 (2017), Theorem 2.1, its proof,
-Remark 2.1 and Section 3.3, https://doi.org/10.48550/arXiv.1701.06656. -/
+model for tumour growth with necrosis", arXiv:1701.06656v1 (2017), Theorem 2.1, its proof and
+Remark 2.1, https://doi.org/10.48550/arXiv.1701.06656. -/
 public theorem_wanted hasDerivAt_freeEnergy_and_antitoneOn
     {L M d : ℕ} (P : Model L M d) (R : TensorMobilities L M d) (X : State L M d)
     {I : Set ℝ} {Ω : Set (Fin d → ℝ)} (hI : IsOpen I) (hΩ : IsOpen Ω)
