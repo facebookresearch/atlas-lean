@@ -18,18 +18,12 @@ $$
 
 with learning rate $\eta>0$, halts once $\mathcal{L}(s_t)\le-m+\varepsilon$ for a chosen tolerance $\varepsilon$ (a condition that may never be met on noisy data), and outputs the integer in $(s_t-\frac12,s_t+\frac12]$.
 
-## Remarks
+## Expansion
 
-The update is gradient descent on $\mathcal{L}$, since $\mathcal{L}'(s)=-\frac{2\pi}{p}\sum_ia_i\sin(y_i-\frac{2\pi}{p}a_is)$. On noiseless data with all $a_i\in\{0,\dots,p-1\}$ the authors plot the loss for several primes and observe a deep valley at the secret with oscillations of decreasing size elsewhere; that shape is an observation for those examples. They report that the method, as implemented, does not consistently improve on exhaustive search; this is an experimental result, not a hardness theorem.
-
-## Depends on
+Statement prerequisites:
 
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
