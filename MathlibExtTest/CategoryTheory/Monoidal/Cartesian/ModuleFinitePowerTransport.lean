@@ -223,4 +223,40 @@ example : emptyBackward true = token ∧ emptyBackward false = token := by
   rw [emptyBackward_eq]
   exact ⟨rfl, rfl⟩
 
+private def appendUnit : Type ⥤ Type where
+  obj X := X × PUnit
+  map f := ↾fun p ↦ (f p.1, p.2)
+
+private def terminalCoordinate (X : Type) : X ≅ X × PUnit where
+  hom := ↾fun x ↦ (x, PUnit.unit)
+  inv := ↾Prod.fst
+  hom_inv_id := rfl
+  inv_hom_id := ConcreteCategory.hom_ext _ _ (fun ⟨_, ⟨⟩⟩ ↦ rfl)
+
+private def carrierEquiv : Type ≌ Type where
+  functor := appendUnit
+  inverse := 𝟭 Type
+  unitIso := NatIso.ofComponents terminalCoordinate (fun _ ↦ rfl)
+  counitIso := NatIso.ofComponents (fun X ↦ (terminalCoordinate X).symm) (fun _ ↦ rfl)
+  functor_unitIso_comp _ := ConcreteCategory.hom_ext _ _ (fun ⟨_, ⟨⟩⟩ ↦ rfl)
+
+private abbrev E := carrierEquiv.functor
+private noncomputable local instance : E.Monoidal := Functor.Monoidal.ofChosenFiniteProducts E
+
+private noncomputable abbrev image := E.mapModuleObj R
+private noncomputable abbrev equivalenceComparison := mapPowerIso E R Z terminalZ 2
+
+-- The inverse starts at an independently supplied power of the transported module.
+private noncomputable def movedInput : (power (image.obj A) (image.obj Z) 2).X :=
+  (((23 : ℤ), PUnit.unit), (((-31 : ℤ), PUnit.unit), (token, PUnit.unit)))
+
+private noncomputable def recoveredAt (i : Fin 2) : ℤ × PUnit :=
+  E.map (projection A Z 2 i).hom ((equivalenceComparison.inv.app A).hom movedInput)
+
+example : recoveredAt 0 = (23, PUnit.unit) ∧ recoveredAt 1 = (-31, PUnit.unit) := by
+  have read (i : Fin 2) : recoveredAt i =
+      (projection (image.obj A) (image.obj Z) 2 i).hom movedInput :=
+    ConcreteCategory.congr_hom (mapPowerIso_inv_projection E R Z terminalZ 2 A i) movedInput
+  exact ⟨(read 0).trans rfl, (read 1).trans rfl⟩
+
 end ModuleFinitePowerTransportTest
