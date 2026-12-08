@@ -29,7 +29,10 @@ abbrev Census (N : ℕ) := {c : Bool × Bool → ℕ // ∑ g, c g = 2 * N}
 noncomputable def censusFreq (N : ℕ) (c : Census N) (g : Bool × Bool) : ℝ :=
   (c.val g : ℝ) / (2 * N : ℕ)
 
-/-- The two locus-specific relative fitnesses multiply between loci. -/
+/-- Two-locus haploid fitness, multiplicative between loci: allele `P` (`true`) has relative
+fitness `1 + sj / 2` at the first locus and `1 + sk / 2` at the second, allele `Q` (`false`) has
+`1 - sj / 2` and `1 - sk / 2`, and a chromosome's fitness is the product of its two locus
+fitnesses. -/
 noncomputable def haploidFitness (sj sk : ℝ) (g : Bool × Bool) : ℝ :=
   (if g.1 then 1 + sj / 2 else 1 - sj / 2) *
     (if g.2 then 1 + sk / 2 else 1 - sk / 2)
