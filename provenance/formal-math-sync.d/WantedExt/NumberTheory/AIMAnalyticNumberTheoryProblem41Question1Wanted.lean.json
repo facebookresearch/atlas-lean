@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/AIMAnalyticNumberTheoryProblem41Question1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf16a39c098ba4b02e2667ffcf7fc2ea9c1c274ea6e7ced263fbd0994ed39eb9", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)", "upstream_sha256": "56189012efa2dddd7fb4a9e51805c1a5532c648e78917983ebb74147c3dd46ef"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DistinctSubsetSumsReciprocalErdosProblem350Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2bc502ae5bf947a7c09d21b8aa3176869203fc72d9b93aff139886f8454b15ef", "rationale": "Move the Erdős Problem 350 statement and its predicates to MathlibExt with the same names and statements, and publicly re-export the proved module. Also: Restore the original source and context note verbatim. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3b3ae0a617f8bb694fdb20fa2254abd87978284e0f00166ddf53cc8cfe24c2c4"}
+  ]
+}
