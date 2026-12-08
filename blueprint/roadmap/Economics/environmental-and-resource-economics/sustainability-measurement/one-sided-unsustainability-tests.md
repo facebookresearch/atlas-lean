@@ -26,14 +26,6 @@ shows $H^\ast(t)/\rho = \int_t^\infty U(C^\ast(s))e^{-\rho(s-t)}\, ds$, the maxi
 
 The tests are one-sided: positive net investment or rising green NNP does not imply sustainability.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. C. V. Pezzey, "One-sided sustainability tests with amenities, and changes in technology, trade and population", *Journal of Environmental Economics and Management* 48(1):613–631, 2004, <https://doi.org/10.1016/j.jeem.2003.10.002>; published version hosted by the author: Section 2.1 (the economy, problem (1), Hamiltonian (2) and relation (3), prices (4)–(6), green NNP (7) and relation (8), from Asheim and Weitzman), Section 2.2 (definitions (9)–(10), Proposition 1 with its extra assumption, result (11) and proof (12)–(14), and the first comment on one-sidedness).
