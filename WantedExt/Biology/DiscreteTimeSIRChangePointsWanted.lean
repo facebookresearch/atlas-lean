@@ -23,7 +23,10 @@ open scoped ENNReal
 
 namespace WantedExt.Biology.DiscreteTimeSIRChangePointsWanted
 
-/-- Transmission regimes and parameters estimated from daily reports, with time in days. -/
+/-- Parameters of the model, with time in days: `n + 1` spreading rates `rates 0, …, rates n`,
+change-point times `times i` and ramp durations `durations i` for `i < n`, the recovery rate
+`recovery`, the reporting delay `delay`, the noise scale `noise`, the initial number of infected
+`infected0`, the weekly amplitude `weekend` and the weekly phase `phase`. -/
 structure Params (n : ℕ) where
   rates : Fin (n + 1) → ℝ
   times : Fin n → ℝ
@@ -35,16 +38,25 @@ structure Params (n : ℕ) where
   weekend : ℝ
   phase : ℝ
 
-/-- Progress through a linear transition window centered at `center`. -/
+/-- `ramp c Δ t = max 0 (min 1 ((t - (c - Δ / 2)) / Δ))`: for `Δ > 0` it is `0` up to `c - Δ / 2`,
+rises linearly to `1` at `c + Δ / 2` and stays `1`; with `x / 0 = 0` it is `0` everywhere when
+`Δ = 0`. -/
 noncomputable def ramp (center duration t : ℝ) : ℝ :=
   max 0 (min 1 ((t - (center - duration / 2)) / duration))
 
-/-- Superposition of centered linear changes, including when transition windows overlap. -/
+/-- The joined spreading rate
+`rates 0 + ∑_{i < n} (rates (i + 1) - rates i) * ramp (times i) (durations i) t`: each change moves
+the rate from `rates i` to `rates (i + 1)` over a window of length `durations i` centred at
+`times i`, and changes whose windows overlap are added. -/
 noncomputable def transmission (n : ℕ) (p : Params n) (t : ℝ) : ℝ :=
   p.rates 0 + ∑ i, (p.rates i.succ - p.rates i.castSucc) *
     ramp (p.times i) (p.durations i) t
 
-/-- Initial compartment counts in a closed population and epidemiological parameters. -/
+/-- An input: a number `n` of change points, parameters `Params n`, a population `N > 0` and initial
+counts `S₀, I₀, R₀ ≥ 0` with `S₀ + I₀ + R₀ = N` (`I₀` is `params.infected0`), positive rates,
+strictly increasing change-point times, positive durations, a joined rate
+`transmission n params t > 0` for every `t`, recovery rate `μ > 0`, delay `D ≥ 0`, noise `σ > 0` and
+weekly amplitude in `[0, 1]`. -/
 structure Input where
   changes : ℕ
   params : Params changes
@@ -63,42 +75,61 @@ structure Input where
   noise_pos : 0 < params.noise
   weekend_mem : params.weekend ∈ Set.Icc (0 : ℝ) 1
 
-/-- The weekly reporting multiplier `1 - f(t)`. -/
+/-- The weekly reporting multiplier `1 - f(t)`, where
+`f(t) = (1 - f_w) (1 - |sin (π t / 7 - Φ_w / 2)|)` with `f_w` the input's weekly amplitude and `Φ_w`
+its weekly phase. -/
 noncomputable def weekly (a : Input) (t : ℝ) : ℝ :=
   1 - (1 - a.params.weekend) *
     (1 - |sin (π / 7 * t - a.params.phase / 2)|)
 
-/-- Linear interpolation of incidence recorded on days `k + 1`. Before day `1`, the first
-simulated incidence is held constant; no independent prehistory is supplied. -/
+/-- Linear interpolation of a sequence `daily` recorded on days `k + 1`: `daily 0` for `t ≤ 1`, and
+otherwise `(1 - w) daily k + w daily (k + 1)` with `k = ⌊t - 1⌋` and `w = t - 1 - k`. Before day
+`1`, the first value is held constant; no independent prehistory is supplied. -/
 noncomputable def dailyAt (daily : ℕ → ℝ) (t : ℝ) : ℝ :=
   if t ≤ 1 then daily 0 else
     let k := Nat.floor (t - 1)
     let weight := t - 1 - (k : ℝ)
     (1 - weight) * daily k + weight * daily (k + 1)
 
-/-- Observations start on day `start + 1`. -/
+/-- The `i`-th observation day `start + i + 1`, as a real number; observations start on day
+`start + 1`. -/
 def observationDay (start i : ℕ) : ℝ :=
   (start + i + 1 : ℕ)
 
-/-- The affine image of the existing standardized Student law with four degrees of freedom. -/
+/-- The law of `mean + scale * Z` for `Z` with Student's `t` law with four degrees of freedom
+(`studentTMeasure 4`, density `(3/8) (1 + z² / 4)^(-5/2)`): the image of that law under
+`z ↦ mean + scale * z`. -/
 noncomputable def studentTReportLaw (mean scale : ℝ) : Measure ℝ :=
   (studentTMeasure 4).map (fun z => mean + scale * z)
 
-/-- The Student-`t₄` report density for positive modeled reports and positive noise. -/
+/-- The Student-`t₄` report density with location `mean` and scale `s = noise * √mean`,
+`3 / (8 s) * (1 + ((observation - mean) / s)² / 4)^(-5/2)`, when `mean > 0` and `noise > 0`, and `0`
+otherwise. -/
 noncomputable def reportLikelihood (mean noise observation : ℝ) : ℝ≥0∞ :=
   if 0 < mean ∧ 0 < noise then
     ENNReal.ofReal (3 / (8 * (noise * sqrt mean)) *
       (1 + ((observation - mean) / (noise * sqrt mean)) ^ 2 / 4) ^ (-(5 : ℝ) / 2))
   else 0
 
-/-- The product likelihood for the observation window beginning on day `start + 1`. -/
+/-- The product likelihood of `m` observations `observed i` on the days `start + i + 1`, `i < m`:
+the product over `i` of `reportLikelihood (reports a (start + i + 1)) σ (observed i)`, with `σ` the
+input's noise. -/
 noncomputable def windowLikelihood (reports : Input → ℝ → ℝ) (a : Input)
     (start m : ℕ) (observed : Fin m → ℝ) : ℝ≥0∞ :=
   ∏ i : Fin m, reportLikelihood (reports a (observationDay start i.val))
     a.params.noise (observed i)
 
-/-- Discrete SIR dynamics, their continuous constant-rate prerequisite, delayed reporting,
-and the observation and inference laws. `incidence a k` is the new incidence on day `k + 1`. -/
+/-- The model's objects and laws, with time in days. Counts `S_k`, `I_k`, `R_k` start from the
+input's initial counts; the incidence `incidence a k = λ(k) S_k I_k / N` is the new incidence on day
+`k + 1`, with the joined rate `λ` read at day `k`; the removals are `μ I_k`; the Euler updates are
+`S_{k+1} = S_k - incidence a k`, `R_{k+1} = R_k + μ I_k`, `I_{k+1} = I_k + incidence a k - μ I_k`;
+and `S_k + I_k + R_k = N`. Base functions solve the SIR system with rate `rates 0`, recovery rate
+`μ` and population `N` (`SIR.IsSolution`) from the same counts. The unmodulated reports are
+`dailyAt (incidence a) (t - D)` and the reports are `weekly a t` times them. The report, observation
+and posterior fields and the five property fields (linearised growth, delay locality, the two
+turning fields and the transient dip) hold under the hypotheses stated in the docstring of
+`discreteTimeSIRModel`. The observations, the posterior and the base functions for `t < 0` are not
+constrained outside those hypotheses. -/
 structure Model where
   susceptible : Input → ℕ → ℝ
   infected : Input → ℕ → ℝ
@@ -208,27 +239,38 @@ linear interpolation, holding the first simulated incidence constant before day 
 All observation laws and posterior factors use days `start + i + 1 > D`; for estimated delays,
 the start condition holds for prior-almost-every parameter. No observation uses free prehistory.
 
-The continuous constant-rate base reuses `SIR.IsSolution`. In a single regime, every trajectory
-solving the linearized equation with the given initial value has the stated exponential form
-and derivative signs. Delay locality follows from equal initial data, recovery and transmission
-histories; equality of modulated reports also requires equal weekly parameters. Subcritical
-transmission decreases active infections on the physical compartment domain. New incidence
-and unmodulated reports decrease under a non-increasing subcritical intervention rate, including
-the settled constant regime; allowing that rate to rise can invalidate incidence monotonicity.
-The decline in unmodulated reports starts at the corresponding incidence day plus `D`.
-Weekly modulation can obscure this decline. Euler positivity is a turning hypothesis, not
-a consequence of positive rates. An abrupt ramp can give a transient incidence dip on a
-physical trajectory despite transmission remaining above recovery throughout.
+The continuous constant-rate base reuses `SIR.IsSolution`: for every input, functions solving the
+SIR system with rate `rates 0`, recovery rate `μ` and population `N` on `t ≥ 0`, starting from the
+input's counts. With no change point, every `f` with `f 0 = I₀` and `f' t = (rates 0 - μ) f t` for
+`t ≥ 0` equals `I₀ exp ((rates 0 - μ) t)` for `t ≥ 0`, and when `I₀ > 0` its derivative at such `t`
+is positive exactly when `μ < rates 0` and negative exactly when `rates 0 < μ`. Delay locality: for
+two inputs with equal population, initial counts, recovery rate and delay `D` whose joined rates
+agree on every day `k < cutoff`, the unmodulated reports agree at every `t` with
+`D < t < cutoff + D`, and so do the reports when the weekly amplitudes and phases also agree. If
+from day `cutoff` on the joined rate is below `μ` and `0 ≤ S_k ≤ N`, `0 < I_k`, then `I_{k+1} < I_k`
+for every `k ≥ cutoff`. If from day `cutoff` on the joined rate is below `μ` and non-increasing, and
+`0 < S_k`, `0 < I_k`, `0 ≤ R_k`, then the incidence decreases strictly from day `cutoff` on and the
+unmodulated reports decrease strictly on `[cutoff + 1 + D, ∞)`. Some input with one change point,
+joined rate above `μ` at all times, and a ramp of duration below `1` that is `0` on some day `k` and
+`1` on day `k + 1` has `0 < S_j`, `0 < I_j`, `0 ≤ R_j` for `j ≤ k + 3` and `incidence a (k + 1)`
+below both `incidence a k` and `incidence a (k + 2)`.
 
-Density and variance conclusions require `C > 0`; `σ > 0` is part of `Input`. Zero scale
-has no Lebesgue density. Posterior normalization requires a measurable likelihood and finite,
-positive evidence. Similarity of gradual-ramp curves and limited influence of outliers are
-qualitative interpretations, without a specified quantitative bound.
+At every time `t > D` with positive modelled report `C`, the report law (location `C`, scale `σ √C`)
+has density `reportLikelihood C σ` and variance `2 σ² C`. For a window whose first day `start + 1`
+exceeds `D`, with positive modelled reports on its days, the observations have the product of these
+laws, their coordinates are independent, and their joint law has density `windowLikelihood`. For a
+probability prior under which almost every parameter satisfies these window conditions, with a
+measurable likelihood and evidence in `(0, ∞)`, the posterior is the prior with density likelihood
+divided by evidence.
 
-Source: J. Dehning, J. Zierenberg, F. P. Spitzner, M. Wibral, J. P. Neto, M. Wilczek and
-V. Priesemann, "Inferring change points in the spread of COVID-19 reveals the effectiveness
-of interventions", Science 369 (2020), eabb9789, Materials and Methods, Eqs. (1)–(5) and
-the likelihood specification, https://doi.org/10.1126/science.abb9789. -/
+Source: J. Dehning, J. Zierenberg, F. P. Spitzner, M. Wibral, J. P. Neto, M. Wilczek and V.
+Priesemann, "Inferring change points in the spread of COVID-19 reveals the effectiveness of
+interventions", Science 369 (2020), eabb9789, Materials and Methods, Eqs. (1)–(5) and the likelihood
+specification, and, for the transient dip, the caption of Fig. 2C and the section "Magnitude and
+timing of interventions matter for the mitigation of the outbreak",
+https://doi.org/10.1126/science.abb9789. The source does not prove the left-endpoint, interpolation
+and superposition conventions, delay locality, the turning statements in the form given here, or the
+variance `2 σ² C`; it states that the variance is proportional to the mean. -/
 def_wanted discreteTimeSIRModel : Model
 
 end WantedExt.Biology.DiscreteTimeSIRChangePointsWanted
