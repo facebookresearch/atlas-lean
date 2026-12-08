@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.EgyptianLeastStartBoundErdosProblem294Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #294, https://www.erdosproblems.com/294 (status
-PROVED). UnsolvedMath record UM-30006810 (`EP-294`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006810 (`EP-294`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The estimate is stated as the bounds recorded as the solution (up to `(log log N)^{O(1)}`):
 `N / ((log N)(log log N)³ (log log log N)^K) ≪ t(N) ≪ N / log N` for some constant `K`, with `≪` as

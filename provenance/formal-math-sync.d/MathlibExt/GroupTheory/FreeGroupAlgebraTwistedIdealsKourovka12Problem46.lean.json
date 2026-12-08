@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeGroupAlgebraTwistedIdealsKourovka12Problem46.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "daa4663a7976c61ddf5bae2235928add59ecf346e126f9a09abe1e65d9895912", "rationale": "Moved from WantedExt/GroupTheory/FreeGroupAlgebraTwistedIdealsKourovka12Problem46Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FreeGroupAlgebraTwistedIdealsKourovka12Problem46Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
