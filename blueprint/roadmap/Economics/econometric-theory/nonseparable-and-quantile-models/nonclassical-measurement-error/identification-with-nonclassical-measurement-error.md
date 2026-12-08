@@ -6,7 +6,7 @@ $$
 f_{yx \mid z}(y, x \mid z) = \int_{\mathcal{X}^*} f_{y \mid x^*}(y \mid x^*)\, f_{x \mid x^*}(x \mid x^*)\, f_{x^* \mid z}(x^* \mid z)\, dx^* \qquad (y \in \mathcal{Y},\ x \in \mathcal{X},\ z \in \mathcal{Z})
 $$
 
-has a unique solution $(f_{y \mid x^*}, f_{x \mid x^*}, f_{x^* \mid z})$ among triples of conditional densities, where two solutions that differ only on a set of probability zero count as the same. Likewise the equation
+has a unique solution $(f_{y \mid x^*}, f_{x \mid x^*}, f_{x^* \mid z})$ among triples of conditional densities that satisfy Assumptions 1–5, where two solutions that differ only on a set of probability zero count as the same. Likewise the equation
 
 $$
 f_{yxz}(y, x, z) = \int_{\mathcal{X}^*} f_{yx^*}(y, x^*)\, f_{x \mid x^*}(x \mid x^*)\, f_{z \mid x^*}(z \mid x^*)\, dx^*

@@ -24,14 +24,14 @@ over $\pi \in \mathbb R^K$ on the event $M_N$ that a maximizer exists, and any m
     V = E[(\tau(X) - \tau^*)^2 + \sigma_1^2(X)/p^*(X) + \sigma_0^2(X)/(1 - p^*(X))],
     $$
 
-    the [variance of the efficient influence function](variance-of-the-efficient-influence-function-for-the-ate.md).
+    the variance given by [Hahn's variance formula](../../../../Probability/causal-inference/hahn-variance/variance-aipw-score.md) (since $\psi + \alpha = \psi_{\mathrm{AIPW}} - \tau^*$).
 
 This page states parts (i) and (ii) of the source's Theorem 1, reading its $K = N^\nu$ as $\lceil N^\nu \rceil$; the source's efficiency statement, part (iii), is not stated here.
 
 ## Depends on
 
 - [Treatment effects under unconfoundedness and weighting estimators](treatment-effects-under-unconfoundedness-and-weighting-estimators.md)
-- [Variance of the efficient influence function for the average treatment effect](variance-of-the-efficient-influence-function-for-the-ate.md)
+- [Hahn's variance formula](../../../../Probability/causal-inference/hahn-variance/variance-aipw-score.md)
 
 ## Proof depends on
 

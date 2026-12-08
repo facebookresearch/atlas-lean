@@ -7,10 +7,8 @@ In the [RD model](taylor-smoothness-class-and-linear-rd-estimators.md), let $\ha
 1. If $\hat L$ is unbiased for every piecewise polynomial $q$, that is $\sum_i w(x_i) q(x_i) = Lq$ for every $q \in \mathcal F_{\mathrm{RDT},p}(0)$, then
 
     $$
-    \overline{\mathrm{bias}}_{\mathcal F}(\hat L) = -\underline{\mathrm{bias}}_{\mathcal F}(\hat L) = C \sum_{i=1}^n |w(x_i)|\, |x_i|^p,
+    \overline{\mathrm{bias}}_{\mathcal F}(\hat L) = -\underline{\mathrm{bias}}_{\mathcal F}(\hat L) = C \sum_{i=1}^n |w(x_i)|\, |x_i|^p.
     $$
-
-    and both extremes are attained.
 
 2. Otherwise $\overline{\mathrm{bias}}_{\mathcal F}(\hat L) = +\infty$ and $\underline{\mathrm{bias}}_{\mathcal F}(\hat L) = -\infty$.
 

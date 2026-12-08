@@ -1,6 +1,6 @@
 # Rates for Lasso and post-Lasso with non-Gaussian, heteroscedastic errors
 
-*Setting.* For each $n$, observations $(x_i, d_i)$, $i = 1, \dots, n$, are independent, not necessarily identically distributed, and follow the first-stage regressions $d_{il} = D_l(x_i) + v_{il}$, $E[v_{il} \mid x_i] = 0$, $l = 1, \dots, k_e$, of [sparse models for optimal instruments](sparse-optimal-instruments-and-lasso.md), with $p = p_n$ technical instruments $f_i$, sparsity $s = s_n$, and $k_e = k_{e,n}$ allowed to depend on $n$. Write $\bar E[g_i] = n^{-1}\sum_{i=1}^n E[g_i]$, $\tilde d_{il} = d_{il} - \bar E[d_{il}]$, $\|g_i\|_{2,n} = (E_n g_i^2)^{1/2}$,
+*Setting.* For each $n$, observations $(x_i, d_i)$, $i = 1, \dots, n$, are independent, not necessarily identically distributed, and follow the first-stage regressions $d_{il} = D_l(x_i) + v_{il}$, $E[v_{il} \mid x_i] = 0$, $l = 1, \dots, k_e$, of [sparse models for optimal instruments](sparse-optimal-instruments-and-lasso.md), with $p = p_n$ technical instruments $f_i$, sparsity $s = s_n$, and a fixed number $k_e$ of endogenous variables. Write $\bar E[g_i] = n^{-1}\sum_{i=1}^n E[g_i]$, $\tilde d_{il} = d_{il} - \bar E[d_{il}]$, $\|g_i\|_{2,n} = (E_n g_i^2)^{1/2}$,
 
 $$
 \hat\Upsilon^0_l = \operatorname{diag}(\hat\gamma^0_{l1}, \dots, \hat\gamma^0_{lp})

@@ -6,7 +6,7 @@ $$
 \int |m(x'', \varepsilon) - m(x', \varepsilon)|\, f(\varepsilon \mid x')\, d\varepsilon < \infty
 $$
 
-and $E|y| < \infty$ given $(x, z)$ for these values. (The common-support condition is implicit in the source, which evaluates $E(y \mid x'', z)$ at every $z$ in the support given $x'$; it is stated here because without it the right side is undefined, for instance when $z = x$.)
+and $E|y| < \infty$ given $(x, z)$ for these values. (The page assumes this common-support condition; the source evaluates $E(y \mid x'', z)$ at every $z$ in the support given $x'$ without stating it.)
 
 **Theorem.**
 
@@ -14,7 +14,7 @@ $$
 \beta(x'', x') = \int \bigl[E(y \mid x'', z) - E(y \mid x', z)\bigr]\, f(z \mid x')\, dz .
 $$
 
-Holding $z$ fixed holds the distribution of the unobservables fixed, so the difference $E(y \mid x'', z) - E(y \mid x', z)$ is a structural effect, and averaging it over the distribution of $z$ among units at $x'$ recovers the average effect for those units. The source also states a derivative version, $\beta(x) = \int E_x(y \mid x, z) f(z \mid x)\, dz$; differentiating under the integral sign needs a locally integrable envelope for $m_x$ beyond the source's stated conditions, and that version is not stated here.
+Holding $z$ fixed holds the distribution of the unobservables fixed, so the difference $E(y \mid x'', z) - E(y \mid x', z)$ is a structural effect, and averaging it over the distribution of $z$ among units at $x'$ recovers the average effect for those units. The source also states a derivative version, $\beta(x) = \int E_x(y \mid x, z) f(z \mid x)\, dz$ (its equation (2.4)); that version is not stated here.
 
 ## Depends on
 

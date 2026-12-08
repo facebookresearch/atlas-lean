@@ -1,6 +1,6 @@
 # Asymptotic representation theorem for weakly identified GMM
 
-In the [weakly identified GMM setting](weakly-identified-gmm-and-its-gaussian-process-experiment.md), let $\Theta \subseteq \mathbb R^p$, and for each score $f \in \mathcal T(P_0)$ let a sequence of laws $P_{n,f}$ on $\mathcal X$ satisfying the differentiability condition of that page be given, with $X_1, \dots, X_n$ independent with law $P_{n,f}$. Let $\mathcal H^\perp$ be the null space of the linear map $f \mapsto E_{P_0}[f(X)\phi(X, \cdot)]$ on $\mathcal T(P_0)$ and $\mathcal H^*$ its orthogonal complement in $\mathcal T(P_0)$ for the inner product of $L^2(P_0)$; write $f = f^* + f^\perp$ for the corresponding decomposition of a score, and
+In the [weakly identified GMM setting](weakly-identified-gmm-and-its-gaussian-process-experiment.md), for each score $f \in \mathcal T(P_0)$ let a sequence of laws $P_{n,f}$ on $\mathcal X$ satisfying the differentiability condition of that page be given, with $X_1, \dots, X_n$ independent with law $P_{n,f}$. Let $\mathcal H^\perp$ be the null space of the linear map $f \mapsto E_{P_0}[f(X)\phi(X, \cdot)]$ on $\mathcal T(P_0)$ and $\mathcal H^*$ its orthogonal complement in $\mathcal T(P_0)$ for the inner product of $L^2(P_0)$; write $f = f^* + f^\perp$ for the corresponding decomposition of a score, and
 
 $$
 \mathcal H^*_{\theta^*} = \{ f^* \in \mathcal H^* : E_{P_0}[f^*(X)\phi(X, \theta^*)] = 0 \}.

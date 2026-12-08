@@ -16,7 +16,6 @@ Knowing the propensity score is information in the form of conditional moment re
 
 - [Weighting by a series logit estimate of the propensity score: asymptotic normality for the average treatment effect](efficient-ate-estimation-with-estimated-propensity-score.md)
 - [Treatment effects under unconfoundedness and weighting estimators](treatment-effects-under-unconfoundedness-and-weighting-estimators.md): the estimands, assumptions and estimators
-- [Variance of the efficient influence function for the average treatment effect](variance-of-the-efficient-influence-function-for-the-ate.md)
 - [The average effect on the treated is the weighted average effect with propensity weights](average-effect-on-the-treated-as-a-weighted-average-effect.md)
 - [Weighted average treatment effects: weighting by a series logit estimate of the propensity score](weighted-average-treatment-effects-and-their-efficiency-bound.md)
 - [True versus estimated weights for a mean with outcomes missing at random](true-versus-estimated-weights-for-a-mean-with-missing-outcomes.md)

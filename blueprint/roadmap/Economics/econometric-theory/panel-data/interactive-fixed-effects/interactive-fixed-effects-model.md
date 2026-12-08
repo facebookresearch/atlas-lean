@@ -30,14 +30,17 @@ $$
 - **B** $E\|F_t\|^4 \le M$ with $T^{-1}\sum_t F_tF_t' \to \Sigma_F > 0$ in probability; $E\|\lambda_i\|^4 \le M$ with $\Lambda'\Lambda/N \to \Sigma_\Lambda > 0$ in probability.
 - **C** Weak serial and cross-sectional dependence and heteroskedasticity:
   - $E\varepsilon_{it} = 0$ and $E|\varepsilon_{it}|^8 \le M$;
-  - $$
+  - for all $i, j, t, s$,
+
+    $$
     |E\varepsilon_{it}\varepsilon_{js}| \le \min\{\bar\sigma_{ij}, \tau_{ts}\},
     $$
 
     where $N^{-1}\sum_{i,j}\bar\sigma_{ij}$, $T^{-1}\sum_{t,s}\tau_{ts}$ and $(NT)^{-1}\sum_{i,j,t,s}|E\varepsilon_{it}\varepsilon_{js}|$ are at most $M$;
 
   - the largest eigenvalue of $E\varepsilon_i\varepsilon_i'$ is bounded uniformly;
-  - fourth-moment bounds on centered cross-products (the source's C(iii)–(iv)).
+  - for every $(t, s)$, $E\bigl|N^{-1/2}\sum_{i=1}^N [\varepsilon_{is}\varepsilon_{it} - E(\varepsilon_{is}\varepsilon_{it})]\bigr|^4 \le M$;
+  - $T^{-2}N^{-1}\sum_{t,s,u,v}\sum_{i,j}|\operatorname{cov}(\varepsilon_{it}\varepsilon_{is}, \varepsilon_{ju}\varepsilon_{jv})| \le M$ and $T^{-1}N^{-2}\sum_{t,s}\sum_{i,j,k,\ell}|\operatorname{cov}(\varepsilon_{it}\varepsilon_{jt}, \varepsilon_{ks}\varepsilon_{\ell s})| \le M$.
 - **D** $\varepsilon_{it}$ is independent of $X_{js}$, $\lambda_j$ and $F_s$ for all $i, t, j, s$.
 
 ## Depends on
