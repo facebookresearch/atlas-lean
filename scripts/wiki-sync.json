@@ -120768,6 +120768,7 @@
 "MathlibExt.Logic.SumsOfSquaresProofSystemWanted.MultiplierBoundRefutation": "a98bb23f73274723",
 "MathlibExt.Logic.SumsOfSquaresProofSystemWanted.sosCertificateModel": "483cad6768d9771c",
 "MathlibExt.Logic.SumsOfSquaresProofSystemWanted.sosCertificateModel_holds": "64e0fd8fba9cee95",
+"MathlibExt.Logic.SupportedModelsFixedPointsWanted.supportedModels_fixedPoints": "f9d5e71e95169230",
 "MathlibExt.Logic.SupportedModelsWanted.IsSupported": "19907db9e17cc55e",
 "MathlibExt.Logic.SupportedModelsWanted.IsSupportedModel": "08c603b9e3744d44",
 "MathlibExt.Logic.SupportedModelsWanted.supportedModels_selfLoop": "9fb3ed75e95e591a",
