@@ -12,11 +12,11 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Process.Adapted
 
 /-!
-# The law of a real process started at `x`
+# A measure on shifted real paths
 
-`levyProcessLaw` is the law $P_x$ of the shifted process $x + X$ under `P`, a measure on the path
-space $\mathbb{R}_{\ge 0} \to \mathbb{R}$. The Lévy processes of
-`WantedExt.Probability.LevyProcessWanted` use it for $P_x$ and $E_x$.
+For a measure $P$ on a measurable space $\Omega$, a family of real functions
+$X_t$ on $\Omega$ indexed by $t\geq 0$, and $x\in\mathbb R$, `levyProcessLaw X P x`
+applies `Measure.map` to $P$ and the path map $\omega\mapsto(t\mapsto x+X_t(\omega))$.
 -/
 
 @[expose] public section
