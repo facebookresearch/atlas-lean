@@ -15,14 +15,6 @@ The page does not cover regulation, the enzyme's iron, the regeneration of the p
 
 Tayeb, Mir and Alatawi (2026) state that phenylalanine hydroxylase (PAH) normally converts phenylalanine to tyrosine (section 1, Introduction).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 1.14.16.1, phenylalanine 4-monooxygenase, L-phenylalanine + a 5,6,7,8-tetrahydropteridine + O2 = L-tyrosine + a 4a-hydroxy-5,6,7,8-tetrahydropteridine, <https://iubmb.qmul.ac.uk/enzyme/EC1/14/16/1.html>.
