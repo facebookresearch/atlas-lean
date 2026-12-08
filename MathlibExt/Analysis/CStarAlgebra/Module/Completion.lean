@@ -160,14 +160,8 @@ For x, y ∈ Ē, conjugating their extended inner product exchanges the two argu
 -/
 theorem completionInnerSL_star (x y : UniformSpace.Completion E) :
     star (completionInnerSL (A := A) x y) = completionInnerSL (A := A) y x := by
-  have hc := continuous_completionInnerSL (A := A) (E := E)
-  have hs : Continuous fun p : UniformSpace.Completion E × UniformSpace.Completion E =>
-      star (completionInnerSL (A := A) p.1 p.2) :=
-    continuous_star.comp hc
-  have ht : Continuous fun p : UniformSpace.Completion E × UniformSpace.Completion E =>
-      completionInnerSL (A := A) p.2 p.1 :=
-    hc.comp (continuous_snd.prodMk continuous_fst)
-  refine UniformSpace.Completion.induction_on₂ x y (isClosed_eq hs ht) ?_
+  refine UniformSpace.Completion.induction_on₂ x y
+    (isClosed_eq (by fun_prop) (by fun_prop)) ?_
   intro u v
   rw [completionInnerSL_apply_coe_coe, completionInnerSL_apply_coe_coe]
   exact CStarModule.star_inner u v
@@ -181,12 +175,8 @@ For x ∈ Ē, the extended inner product ⟨x, x⟩ is nonnegative in A.
 -/
 theorem completionInnerSL_self_nonneg (x : UniformSpace.Completion E) :
     0 ≤ completionInnerSL (A := A) x x := by
-  have hc : Continuous fun y : UniformSpace.Completion E =>
-      completionInnerSL (A := A) y y :=
-    (continuous_completionInnerSL (A := A) (E := E)).comp
-      (continuous_id.prodMk continuous_id)
   refine UniformSpace.Completion.induction_on x
-    ((CStarAlgebra.isClosed_nonneg (A := A)).preimage hc) ?_
+    ((CStarAlgebra.isClosed_nonneg (A := A)).preimage (by fun_prop)) ?_
   intro u
   rw [completionInnerSL_apply_coe_coe]
   exact CStarModule.inner_self_nonneg
@@ -200,13 +190,8 @@ For x ∈ Ē, the completion norm satisfies ‖x‖ = sqrt(‖⟨x, x⟩‖).
 -/
 theorem norm_completion_eq_sqrt_norm_completionInnerSL (x : UniformSpace.Completion E) :
     ‖x‖ = √‖completionInnerSL (A := A) x x‖ := by
-  have hc : Continuous fun y : UniformSpace.Completion E =>
-      completionInnerSL (A := A) y y :=
-    (continuous_completionInnerSL (A := A) (E := E)).comp
-      (continuous_id.prodMk continuous_id)
   refine UniformSpace.Completion.induction_on x
-    (isClosed_eq continuous_norm
-      (Real.continuous_sqrt.comp (continuous_norm.comp hc))) ?_
+    (isClosed_eq (by fun_prop) (by fun_prop)) ?_
   intro u
   rw [completionInnerSL_apply_coe_coe, UniformSpace.Completion.norm_coe]
   exact CStarModule.norm_eq_sqrt_norm_inner_self (A := A) u
@@ -237,14 +222,8 @@ For x, y ∈ Ē and a ∈ A, the extended inner product satisfies ⟨x, a • y�
 -/
 theorem completionInnerSL_coeff_smul_right (a : A) (x y : UniformSpace.Completion E) :
     completionInnerSL (A := A) x (a • y) = a * completionInnerSL (A := A) x y := by
-  have hc := continuous_completionInnerSL (A := A) (E := E)
-  have hl : Continuous fun p : UniformSpace.Completion E × UniformSpace.Completion E =>
-      completionInnerSL (A := A) p.1 (a • p.2) :=
-    hc.comp (continuous_fst.prodMk ((continuous_const_smul a).comp continuous_snd))
-  have hr : Continuous fun p : UniformSpace.Completion E × UniformSpace.Completion E =>
-      a * completionInnerSL (A := A) p.1 p.2 :=
-    continuous_const.mul hc
-  refine UniformSpace.Completion.induction_on₂ x y (isClosed_eq hl hr) ?_
+  refine UniformSpace.Completion.induction_on₂ x y
+    (isClosed_eq (by fun_prop) (by fun_prop)) ?_
   intro u v
   rw [← coe_completion_coeff_smul a v,
     completionInnerSL_apply_coe_coe, completionInnerSL_apply_coe_coe]
