@@ -19,15 +19,30 @@ For $k=0$, $V\equiv1$ and the statement is the martingale property of $f(X_t)-f(
 - [Conditional expectation](../../foundations/conditional-expectation/README.md)
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
+## Proof
+
+Fix a finite horizon $T$. Write $F_r=f(X_r)$, $G_r=Lf(X_r)$, and $H_r=k(X_r)V_r$. The adapted càdlàg process $X$ is jointly measurable, so the Borel test functions composed with $X$ are jointly measurable as well. The functions in the martingale problem are bounded, and $V_r\leq\exp(T\|k\|_\infty)$ for $0\leq r\leq T$. Thus the integrands below are bounded on finite time intervals. The process $V$ is absolutely continuous, with
+
+$$V_t=V_s-\int_s^tH_r\,dr.$$
+
+For $0\leq s\leq t\leq T$ and $B\in\mathcal F_s$, the product increment is
+
+$$F_tV_t-F_sV_s=V_s(F_t-F_s)-\int_s^tH_rF_t\,dr.$$
+
+Since $\mathbf1_B V_s$ is bounded and $\mathcal F_s$-measurable, the martingale identity replaces the first term in expectation against $\mathbf1_B$ by $\mathbb E[\mathbf1_B V_s\int_s^tG_u\,du]$. For the second term, $\mathbf1_BH_r$ is bounded and $\mathcal F_r$-measurable for $s\leq r\leq t$. Applying the same identity at $r$ gives
+
+$$\mathbb E[\mathbf1_BH_rF_t]=\mathbb E\!\left[\mathbf1_BH_r\left(F_r+\int_r^tG_u\,du\right)\right].$$
+
+Fubini on the triangle $s\leq r\leq u\leq t$ combines the two terms involving $G_u$: its coefficient is $V_s-\int_s^uH_r\,dr=V_u$. The other term is $-H_uF_u$, giving the displayed fixed-time identity. The compensated product is adapted and integrable, so this identity for every $B\in\mathcal F_s$ proves the martingale property. No right-continuity of the test process $f(X)$ is used.
+
+### Constant discount
+
+For a constant potential $k\equiv\lambda$, $V_t=e^{-\lambda t}$. The compensation is $\int_0^t e^{-\lambda r}(Lf-\lambda f)(X_r)\,dr$. This is the fixed-discount formula in Ethier and Kurtz, Chapter 4, Lemma 3.2, equation (3.5), with the initial value subtracted here. It is not a change of measure.
+
 ## Expansion
 
-A full proof page must establish the displayed identity:
-
-- Write $V_t=V_s-\int_s^tk(X_r)V_r\,dr$, so $f(X_t)V_t-f(X_s)V_s=V_s\bigl(f(X_t)-f(X_s)\bigr)-\int_s^tf(X_t)k(X_r)V_r\,dr$.
-- In the first term, $\mathbf 1_BV_s$ is bounded and $\mathcal F_s$-measurable, so the martingale identity gives $\mathbb E\bigl[\mathbf 1_BV_s\int_s^tLf(X_u)\,du\bigr]$.
-- In the second term, condition on $\mathcal F_r$ for each $r$: $\mathbb E[f(X_t)\mid\mathcal F_r]=f(X_r)+\mathbb E\bigl[\int_r^tLf(X_u)\,du\bigm|\mathcal F_r\bigr]$; Fubini over $s\le r\le u\le t$ and $V_s-V_u=\int_s^uk(X_r)V_r\,dr$ combine the two terms into the right-hand side.
-- The case $k=0$.
+Keep the integrating factor identity separate from the fixed-time martingale argument when breaking down this proof. The constant-discount formula does not replace the argument for a state-dependent potential.
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), <https://doi.org/10.1002/9780470316658>, Ch. 4, Sec. 3 (the martingales $f(X_t)\exp(-\int_0^t\cdots)$).
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), <https://doi.org/10.1002/9780470316658>, Chapter 2, Problem 22 (p. 92), for the fixed-time product calculation with measurable adapted processes and no right-continuity assumption on the martingale. Chapter 4, Lemma 3.2, equation (3.5) (pp. 174–175), states the constant-discount formula.
