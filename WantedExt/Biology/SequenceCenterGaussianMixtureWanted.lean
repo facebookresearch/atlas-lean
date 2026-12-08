@@ -57,7 +57,7 @@ noncomputable def jointPosterior {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → 
       (paramPosterior D x n γ α β L U).map (Sigma.mk n))
 
 /-- Conditional label law given the parameters and observations: the product of the
-existing responsibilities, written as complete-data likelihood divided by mixture likelihood. -/
+responsibilities, written as complete-data likelihood divided by mixture likelihood. -/
 noncomputable def conditionalLabels {X : Type*} {N : ℕ} (D : X → X → ℝ)
     (x : Fin N → X) (s : State N) : Measure (Fin N → Fin (s.1 + 1)) :=
   Measure.count.withDensity fun z =>
@@ -119,15 +119,18 @@ noncomputable def otuState {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → X → 
     (burnin : ℕ) : Option (State N) :=
   ((samples.drop burnin).map parameters).argmax (posteriorScore r D x γ α β L U)
 
-/-- `Q`, `B`, `G`, `K` are Markov kernels; `a` is measurable with `a s t ≤ 1`;
+/-- Posterior-targeting birth–death sampling with proposal `Q`, acceptance probability `a`, accepted
+birth/death kernel `B`, fixed-count update `G` and complete iteration `K`: `Q`, `B`, `G`, `K`
+are Markov kernels; `a` is measurable with `a s t ≤ 1`;
 `B s = (Q s).withDensity (a s) + (1 - ∫⁻ t, a s t ∂Q s) • dirac s`; `K = G ∘ₖ B`; `K` leaves
-`augmentedPosterior` invariant; from every sampler state with valid parameters, `K ^ n`
-converges to `augmentedPosterior` in total variation; and for every such `s`: `Q s`-almost every
-`t` is valid, has the same count or satisfies `IsBirthAt s i t` or `IsBirthAt t i s` for some
-`i`, and has `0 < a s t`; `G s`-almost every `t` is valid with the same count; `K s`-almost
-every `t` is valid with `IsMove s t`; every unused index `i` has
-`0 < Q s {t | IsBirthAt s i t}`; if `s` has at least two clusters,
-`0 < Q s {t | ∃ i, IsBirthAt t i s}`; and for unused `i`, `j`,
+`augmentedPosterior` invariant; and from every sampler state with valid parameters, `K ^ n`
+converges to `augmentedPosterior` in total variation.
+
+Moreover, for every sampler state `s` with valid parameters: `Q s`-almost every `t` is valid,
+has the same count or satisfies `IsBirthAt s i t` or `IsBirthAt t i s` for some `i`, and has
+`0 < a s t`; `G s`-almost every `t` is valid with the same count; `K s`-almost every `t` is
+valid with `IsMove s t`; every unused index `i` has `0 < Q s {t | IsBirthAt s i t}`; if `s` has
+at least two clusters, `0 < Q s {t | ∃ i, IsBirthAt t i s}`; and for unused `i`, `j`,
 `assignedDensity D x s j ≤ assignedDensity D x s i` implies
 `Q s {t | IsBirthAt s i t} ≤ Q s {t | IsBirthAt s j t}`. -/
 def IsSampler {X : Type*} {N : ℕ} (r : ℝ≥0) (D : X → X → ℝ) (x : Fin N → X)
@@ -171,7 +174,7 @@ have zero posterior mass. Positive hyperparameters and `0 < L < U` ensure normal
 The requested data are a birth/death proposal `Q`, its accepted transition `B`, a fixed-count
 update kernel `G`, and the complete iteration `K = G ∘ₖ B`, satisfying `IsSampler`. The
 sampler records the current labels and targets `augmentedPosterior`, whose conditional label
-law uses the existing responsibilities; its parameter marginal is `jointPosterior`. Birth
+law uses the responsibilities; its parameter marginal is `jointPosterior`. Birth
 mass is nonincreasing in the density at each sequence's assigned center with its assigned
 cluster's variance, rather than ordered by raw distance across different clusters. The
 birth/death stage preserves existing centers when adding a proposed center, while the
