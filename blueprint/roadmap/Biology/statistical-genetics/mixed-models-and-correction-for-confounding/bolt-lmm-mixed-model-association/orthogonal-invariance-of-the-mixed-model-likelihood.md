@@ -1,6 +1,6 @@
 # Orthogonal invariance of the linear mixed model likelihood
 
-**Model.** For $n$ individuals let $y \in \mathbb{R}^n$ be a phenotype vector, $X$ an $n \times p$ covariate matrix, and $H$ the $n \times m$ matrix of standardized genotypes, $H_{ij} = (G_{ij} - 2\pi_j)/\sqrt{2\pi_j(1 - \pi_j)}$. With genetic relationship matrix $K = \tfrac1m H H^\top$ and variance components $\sigma_g^2, \sigma_e^2 > 0$, the association model for SNP $j$ is
+**Model.** For $n$ individuals let $y \in \mathbb{R}^n$ be a phenotype vector, $X$ an $n \times p$ covariate matrix, and $H$ a real $n \times m$ matrix (in the source, the standardized genotypes $H_{ij} = (G_{ij} - 2\pi_j)/\sqrt{2\pi_j(1 - \pi_j)}$). With genetic relationship matrix $K = \tfrac1m H H^\top$ and variance components $\sigma_g^2, \sigma_e^2 > 0$, the association model for SNP $j$ is
 
 $$y = X\alpha + h_j \beta_j + e, \qquad \mathrm{Var}(e) = V = K\sigma_g^2 + I\sigma_e^2,$$
 
@@ -14,7 +14,9 @@ $$-2 \log \ell(\alpha, \beta_j, \sigma_g^2, \sigma_e^2) = (y - X\alpha - h_j\bet
 2. $\mathrm{Var}(z) = P V P^\top = (P K P^\top)\sigma_g^2 + I \sigma_e^2$, so $z$ follows the same mixed model with the same $\sigma_g^2$, $\sigma_e^2$ and heritability $h^2 = \sigma_g^2/(\sigma_g^2 + \sigma_e^2)$;
 3. the log-likelihood of $(z, W, F)$ under the transformed model equals that of $(y, X, H)$ at every parameter value.
 
-Hence maximum-likelihood and REML estimates, likelihood-ratio and Wald tests and their p-values are identical on the transformed data. The same holds for ridge regression, LASSO and Henderson's mixed-model equations.
+## Remarks
+
+The source's claims beyond the statement above. Mott et al. (2020), "Orthogonal transformations": "Hence, all inferences about the parameters based on the likelihood are unaffected by the transformation. In particular, they yield identical maximum likelihood parameter estimates and *P*-values for likelihood-based tests of significance." Mott et al. (2020), "Generalizations": "analyses that are unaffected by orthogonal transformation include the estimation of parameters by ridge regression, Least Absolute Shrinkage and Selection Operator (LASSO), or by Henderson’s mixed model equations."
 
 ## Proof sketch
 

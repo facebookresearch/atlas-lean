@@ -17,8 +17,9 @@ namespace WantedExt.Biology.OrthogonalMixedModelLikelihoodWanted
 
 open Matrix MathlibExt.Biology.StatisticalGenetics.BOLTLMM
 
-/-- The mixed model after transforming individual coordinates by `P`, with genetic
-relationship matrix `P K Pᵀ` and the original variance components. -/
+/-- For a mixed model with relationship matrix `K` and any real `n × n` matrix `P`, the mixed
+model after transforming individual coordinates by `P`, with genetic relationship matrix
+`P K Pᵀ` and the original variance components. -/
 noncomputable def transformedModel {n : ℕ} (M : Model n)
     (P : Matrix (Fin n) (Fin n) ℝ) : Model n where
   K := P * M.K * Pᵀ
@@ -31,8 +32,8 @@ noncomputable def transformedModel {n : ℕ} (M : Model n)
   σe2_pos := M.σe2_pos
 
 /-- **Orthogonal invariance of the linear mixed model likelihood.** For a phenotype `y`,
-covariates `X` and standardized genotype matrix `H` on `n > 0` individuals and `m > 0` SNPs,
-let `K = (1 / m) H Hᵀ` and take positive genetic and environmental variances. For every
+covariates `X` and a real genotype matrix `H` (standardized in the source) on `n > 0`
+individuals and `m > 0` SNPs, let `K = (1 / m) H Hᵀ` and take positive genetic and environmental variances. For every
 orthogonal `P`, the transformed data `z = P y`, `W = P X`, `F = P H` have the same SNP Gram
 matrix, relationship matrix `P K Pᵀ` and phenotypic covariance `P V Pᵀ`. The transformed
 model keeps both variance components and their heritability ratio, and has the same marginal
