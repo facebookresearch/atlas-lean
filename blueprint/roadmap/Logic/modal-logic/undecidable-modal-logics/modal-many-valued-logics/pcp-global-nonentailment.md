@@ -1,6 +1,6 @@
 # Post correspondence reduces to global modal nonconsequence
 
-Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no uniform contraction bound. For a Post correspondence instance $P$ over positive base-$s$ numerals, as in the encoding definition, the assignment $P\mapsto(\Gamma_P,\varphi_P)$ is computable and uses only the variables $x,y,z$. The following are equivalent:
+Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no uniform contraction bound. For any numerical Post correspondence instance $P$ as in the encoding definition, the assignment $P\mapsto(\Gamma_P,\varphi_P)$ is computable and uses only the variables $x,y,z$. The following are equivalent:
 
 1. $P$ has a nonempty solution.
 2. $\Gamma_P\nvdash_{K_{\mathsf A}}\varphi_P$.
@@ -11,7 +11,7 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 - [Classes with no uniform contraction bound](unbounded-noncontractivity.md)
 - [Three-variable modal encoding of a Post correspondence instance](pcp-modal-encoding.md)
-- [PCP solution](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/is-solution.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Global consequence in many-valued Kripke models](global-consequence.md)
 - [Finite successor-path frames](successor-path-frames.md)
 
@@ -19,12 +19,11 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 - [A PCP solution gives a finite path countermodel](solution-gives-path-countermodel.md)
 - [For the PCP encoding, a finite successor path suffices](path-countermodel.md)
-- [The PCP word variables agree at a countermodel root](root-variables-agree.md)
 - [Reading PCP word codes from a path countermodel](path-countermodel-reads-pcp-words.md)
 
 ## Expansion
 
-Record the computability of the encoding as an explicit prerequisite: the base-$s$ lengths and numerical exponents must give an effective construction of the finite formula syntax. Record the inclusion of safe finite path models in the finite-world class and of that class in the unrestricted class for the two immediate implications.
+Record the computability of the encoding as an explicit prerequisite: the base-$s$ lengths and numerical exponents must give an effective construction of the finite formula syntax. Record the inclusion of safe finite path models in the finite-world class and of that class in the unrestricted class for the two immediate implications. A good expansion establishes the power representation and root agreement used to read a solution from a countermodel (Corollaries 3.5 and 3.7) for the instances and models used in the reduction.
 
 ## Sources
 

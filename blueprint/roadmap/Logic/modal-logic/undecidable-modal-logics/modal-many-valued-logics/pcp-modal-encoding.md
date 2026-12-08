@@ -1,6 +1,10 @@
 # Three-variable modal encoding of a Post correspondence instance
 
-Write $P=((x_i,y_i))_{i=1}^n$ for a nonempty list of pairs of words coded as positive base-$s$ numerals, $s\ge2$. Use their ordinary positional digits (no leading zero), let $\lVert t\rVert_s$ be the length of the digit word for $t$, and let $a\smallfrown b$ denote digit-word concatenation encoded by $a s^{\lVert b\rVert_s}+b$. A solution is a nonempty sequence of tile indices whose two concatenations agree.
+An instance of the Post correspondence problem is a list $P=((x_i,y_i))_{i=1}^n$ of pairs of numbers in a base $s\ge2$. For numbers $a,b$ in base $s$, their concatenation is $a\smallfrown b=a s^{\lVert b\rVert}+b$, where $\lVert b\rVert$ is the number of digits of $b$ in base $s$. A solution is a nonempty sequence of indices $i_1,\ldots,i_k$ with $1\le i_j\le n$ and
+
+$$
+x_{i_1}\mathbin{\smallfrown}\cdots\mathbin{\smallfrown}x_{i_k}=y_{i_1}\mathbin{\smallfrown}\cdots\mathbin{\smallfrown}y_{i_k}.
+$$
 
 Use distinct propositional variables $x,y,z$, separate from the numerical tile entries $x_i,y_i$. The finite set $\Gamma_P$ consists of the following formulas:
 
@@ -9,16 +13,14 @@ Use distinct propositional variables $x,y,z$, separate from the numerical tile e
 3. the single disjunction below.
 
 $$
-\bigvee_{i=1}^{n}\left((x\leftrightarrow((\square x)^{s^{\lVert x_i\rVert_s}}z^{x_i}))\wedge(y\leftrightarrow((\square y)^{s^{\lVert y_i\rVert_s}}z^{y_i}))\right).
+\bigvee_{i=1}^{n}\left((x\leftrightarrow((\square x)^{s^{\lVert x_i\rVert}}z^{x_i}))\wedge(y\leftrightarrow((\square y)^{s^{\lVert y_i\rVert}}z^{y_i}))\right).
 $$
 
-The conclusion formula is $\varphi_P=(x\leftrightarrow y)^2\to((x\to xz)\vee z)$. All formula powers are products, with power zero denoting $1$; the powers of the integer base $s$ are natural-number exponents indexing those products.
+The conclusion formula is $\varphi_P=(x\leftrightarrow y)^2\to((x\to xz)\vee z)$. Formula powers denote monoidal products; powers of the base $s$ in the exponents are ordinary numerical powers.
 
 ## Depends on
 
 - [Many-valued modal formula](modal-formula.md)
-- [The Post correspondence problem](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp.md)
-- [Base-$k$ expansion](../../../../NumberTheory/digits-numeration/numeration-automatic/cobham-s-theorems-on-recognizable-sets/base-digits.md)
 
 ## Proof depends on
 

@@ -6,7 +6,7 @@ $$
 (\{0,1,\ldots,k\},\{(i,i+1): 0\le i<k\}),\qquad k\in\mathbb N.
 $$
 
-The relation is immediate successor, not its transitive closure. It is not transitive for $k\ge2$.
+The relation is immediate successor, not its transitive closure.
 
 ## Depends on
 

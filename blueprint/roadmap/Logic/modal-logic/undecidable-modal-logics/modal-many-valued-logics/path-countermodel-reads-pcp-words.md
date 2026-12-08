@@ -1,6 +1,6 @@
 # Reading PCP word codes from a path countermodel
 
-Fix $(\Gamma_P,\varphi_P)$ and $\mathsf A$ as in §3. Let a safe $A$-Kripke model, $A\in\mathsf A$, consist of $k\ge1$ worlds $u_1,\ldots,u_k$ with exactly the edges $u_{j+1}Ru_j$ for $1\le j<k$. Suppose $M\models\Gamma_P$ and $e(u_k,\varphi_P)<1$. For $a=e(u_k,z)$ there exist tile indices $i_1,\ldots,i_k\in\{1,\ldots,n\}$ such that for each $1\le j\le k$,
+Let $P$ be a numerical Post correspondence instance, and let $(\Gamma_P,\varphi_P)$ be its three-variable modal encoding. Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no uniform contraction bound. Let a safe $A$-Kripke model, $A\in\mathsf A$, consist of $k\ge1$ worlds $u_1,\ldots,u_k$ with exactly the edges $u_{j+1}Ru_j$ for $1\le j<k$. Suppose $M\models\Gamma_P$ and $e(u_k,\varphi_P)<1$. For $a=e(u_k,z)$ there exist tile indices $i_1,\ldots,i_k\in\{1,\ldots,n\}$ such that for each $1\le j\le k$,
 
 $$
 e(u_j,x)=a^{x_{i_1}\mathbin{\smallfrown}\cdots\mathbin{\smallfrown}x_{i_j}},\qquad

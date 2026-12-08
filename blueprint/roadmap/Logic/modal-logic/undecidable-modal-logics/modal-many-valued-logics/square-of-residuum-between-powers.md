@@ -1,6 +1,6 @@
 # Squared residuum between distinct powers
 
-Let $A\in\mathsf A$ for the class $\mathsf A$ of §3. If $m,n\in\mathbb N$, $m>n$, and $a\in A$ satisfies $a^{m+1}<a^m$, then
+Let $A\in\mathsf A$, where $\mathsf A$ is a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no uniform contraction bound. If $m,n\in\mathbb N$, $m>n$, and $a\in A$ satisfies $a^{m+1}<a^m$, then
 
 $$
 (a^n\to a^m)^2\le a.
