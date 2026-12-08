@@ -192,10 +192,9 @@ theorem prod_virtualCDF_active {ι : Type*} (s : Finset ι) (ρ : ι → ℝ →
 
 /-- For buyer `rr i` concave and continuous on `[0, 1]` with `rr i 0 = 0`, `1 < vv i ≤ ub`, `lam
 > 0`, `(valueLaw (rr i)).real (Iio p) < 1` on `(0, ub)`, `odds (rr i) p = p / lam` on `(0, vv
-i]`, strict monopoly on `(vv i, ub)`, `0 < d i`, and `d i ≤ buyerPotC (rr i) (vv i) q` for all
-`q < ub`: in all three branches (`vv i < ub`, `vv i = ub` with `d i < buyerPot`, and retirement
-`d i = buyerPot`), every `p ∈ (0, ub]` satisfies `buyerPot (innerCurveEq rr vv d ub i) p =
-buyerPot (rr i) p - d i`. -/
+i]`, `p / (1 + odds (rr i) p) < vv i / (1 + vv i / lam)` for `p ∈ (vv i, ub)`, `0 < d i`, and `d
+i ≤ buyerPotC (rr i) (vv i) q` for all `q < ub`: every `p ∈ (0, ub]` satisfies `buyerPot
+(innerCurveEq rr vv d ub i) p = buyerPot (rr i) p - d i`. -/
 theorem innerCurveEq_decrement {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {lam ub : ℝ} {i : ℕ}
     (hr : ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ContinuousOn (rr i) (Icc 0 1)) (hr0 : rr i 0 = 0)
     (hv1 : 1 < vv i) (hvub : vv i ≤ ub) (hlam : 0 < lam)
