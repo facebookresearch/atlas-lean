@@ -22,8 +22,9 @@ namespace Cslib.LogicProgramming.NormalProgram.Wanted
 /-- **Tight finite ground normal programs.** A tightness predicate, characterized by the
 existence of one natural-valued level mapping shared by all rules: every positive body atom
 has strictly smaller level than its rule's head. Negative bodies are unrestricted, and the
-atom type need not be finite or inhabited. Since a normal program has finitely many rules
-with finite bodies, natural-valued levels suffice in place of ordinal-valued levels.
+atom type need not be finite or inhabited.
+Lifschitz's level mapping is ordinal-valued (§2.5, p. 15); this finite-program definition
+uses natural-valued levels.
 
 Sources: V. Lifschitz, "Foundations of logic programming", in G. Brewka (ed.),
 *Principles of Knowledge Representation*, CSLI Publications, 1996, Section 3.2,
