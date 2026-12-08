@@ -1,8 +1,10 @@
 # Fermat's rule for convex functions
 
-Let $X$ be a real normed space and $f : X \to (-\infty, \infty]$ a convex function, finite at $x$. Then $x$ minimizes $f$ over $X$ if and only if $0 \in \partial f(x)$: taking $x^* = 0$ in the definition of the subdifferential says exactly that $f(y) \ge f(x)$ for all $y$.
+Let $X$ be a real normed space and $f : X \to [-\infty, \infty]$ a function finite at $x$, that is, $f(x) \ne -\infty$ and $f(x) \ne +\infty$. Then $x$ minimizes $f$ over $X$ if and only if $0 \in \partial f(x)$: taking $x^* = 0$ in the definition of the subdifferential says exactly that $f(y) \ge f(x)$ for all $y$. No convexity is needed; a convex function $f : X \to (-\infty, \infty]$ finite at $x$ is a special case.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Subdifferential of a convex function](convex-subdifferential.md)
 

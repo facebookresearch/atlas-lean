@@ -4,4 +4,6 @@ Two elementary models separate the routes by which a treated tumour becomes resi
 
 - [Biexponential model of sensitive and pre-existing resistant cells](biexponential-model-of-sensitive-and-pre-existing-resistant-cells.md)
 - [Nadir, relapse and identifiability of the biexponential model](total-size-spec.md)
+- [Birth-count estimate `B(T)`](birth-count.md)
+- [Acquisition probability `R(T)`](acquisition-prob.md)
 - [Probability of acquiring resistance in a growing drug-tolerant population](probability-of-acquiring-resistance-in-a-growing-drug-tolerant-population.md)

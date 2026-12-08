@@ -11,12 +11,14 @@ where $C_1, C_2, \dots$ are independent copies of $C$, independent of $(T_i)$. I
 1. The number of secondary cases produced by the $n$ index cases is negative binomial with mean $n R_0$ and dispersion $n k$.
 2. The combined epidemic goes extinct with probability $q^n$, where $q$ is the least $s \in [0, 1]$ with $(1 + (R_0/k)(1 - s))^{-k} = s$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Negative-binomial offspring distribution](../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
 - [Negative-binomial extinction probability is the least fixed point](../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/is-least-extinction-prob-nb-offspring.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Generating function of the negative-binomial law in closed form](../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/pgf-nb-offspring.md)
 - [Convolution of negative binomial laws with a common $p$](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial-splitting/sum-neg-binomial-pmf-mul.md)
