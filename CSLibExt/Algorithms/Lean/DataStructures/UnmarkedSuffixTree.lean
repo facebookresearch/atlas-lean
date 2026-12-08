@@ -24,8 +24,9 @@ Background: E. Ukkonen, *On-line construction of suffix trees*, Algorithmica 14 
 
 namespace Cslib.Algorithms.Lean.SuffixTree
 
-/-- Inclusive interval substring `T[l..r]`, that is `T.extract l (r + 1)`: empty when
-`r + 1 ≤ l` or `T.length ≤ l`, and cut off at the end of `T` when `T.length ≤ r`. -/
+/-- For a list `T` and positions `l` and `r`, the inclusive interval substring $T[l..r]$, that is
+$\mathrm{extract}\ T\ l\ (r + 1)$: empty when $r + 1 \le l$ or $\mathrm{length}\ T \le l$, and cut
+off at the end of `T` when $\mathrm{length}\ T \le r$. -/
 def intervalSub {α : Type*} (T : List α) (l r : ℕ) : List α :=
   T.extract l (r + 1)
 
@@ -43,9 +44,9 @@ def IsLeaf {α : Type*} (T : List α) (s : SuffixTrie.State T) : Prop :=
 def IsExplicit {α : Type*} (T : List α) (s : SuffixTrie.State T) : Prop :=
   s = SuffixTrie.root T ∨ IsBranching T s ∨ IsLeaf T s
 
-/-- A compressed edge from explicit `s` to explicit `t` labelled by `T[l..r]` with
-`l ≤ r < T.length`: a maximal nonempty path, so every strict intermediate prefix lands on an
-implicit state. -/
+/-- For a list `T`, trie states `s` and `t`, and positions `l` and `r`: a compressed edge from
+explicit `s` to explicit `t` labelled by $T[l..r]$ with $l \le r < \mathrm{length}\ T$: a maximal
+nonempty path, so every strict intermediate prefix lands on an implicit state. -/
 def IsEdge {α : Type*} (T : List α) (s t : SuffixTrie.State T) (l r : ℕ) : Prop :=
   IsExplicit T s ∧ IsExplicit T t ∧ l ≤ r ∧ r < T.length ∧
     t.val = s.val ++ intervalSub T l r ∧
@@ -58,8 +59,9 @@ def TreeSuffixLink {α : Type*} (T : List α) (s t : SuffixTrie.State T) : Prop 
   (IsBranching T s ∨ s = SuffixTrie.root T) ∧ IsExplicit T t ∧
     SuffixTrie.SuffixLink T s t
 
-/-- A reference pair for `p`: an explicit ancestor `s` and an interval spelling the
-remaining path, allowing an empty interval; a nonempty interval has `r < T.length`. -/
+/-- For a list `T`, trie states `s` and `p`, and positions `l` and `r`: a reference pair for `p`,
+that is, an explicit ancestor `s` and an interval $T[l..r]$ spelling the remaining path, allowing an
+empty interval; a nonempty interval has $r < \mathrm{length}\ T$. -/
 def IsRefPair {α : Type*} (T : List α) (s : SuffixTrie.State T) (l r : ℕ)
     (p : SuffixTrie.State T) : Prop :=
   IsExplicit T s ∧ p.val = s.val ++ intervalSub T l r ∧ (l ≤ r → r < T.length)
