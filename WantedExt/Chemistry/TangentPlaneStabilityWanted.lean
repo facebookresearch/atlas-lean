@@ -21,11 +21,11 @@ namespace WantedExt.Chemistry
 /-- At fixed temperature and pressure, let `g` be the finite, real-valued molar Gibbs energy
 of one phase model, neglecting interfacial energy. The closed composition simplex `S` includes
 boundary compositions. Strictly positive component amounts `n` give a relative-interior feed
-`z = moleFraction n`; every relative-interior composition is represented by taking `n = z`.
+`z = moleFraction n`.
 
 The hypothesis `hdiff` requires differentiability only within the affine hull `∑ i, w i = 1`.
 The ambient functional `L` represents its derivative on zero-sum directions; its values on
-other directions are immaterial. Such a representative exists in finite dimensions.
+other directions are immaterial.
 
 The tangent-plane distance is `D_z(w) = g w - g z - L (w - z)`. Nonnegativity at every `w ∈ S`,
 expressed by `IsSupportingGradient`, is equivalent to every finite material-balanced split
