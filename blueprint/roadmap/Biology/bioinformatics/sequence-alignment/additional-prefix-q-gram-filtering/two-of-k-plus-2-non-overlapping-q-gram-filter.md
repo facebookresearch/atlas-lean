@@ -12,9 +12,9 @@ which is contained in the classical candidate set of any $k+1$ of the $q$-grams.
 
 ## Expansion
 
-Because the $q$-grams do not overlap, each mismatch destroys at most one of them, so with at most $k$ mismatches at least $(k+2)-k=2$ of them occur unchanged at the aligned position. Equivalently, applying the $k+1$ pigeonhole filter to each of the $k+2$ subsets of size $k+1$ and intersecting the results loses nothing; distributivity, absorption and idempotence of set operations turn that intersection of unions into the union of pairwise intersections. The extra $q$-gram costs one more list lookup but removes positions supported by a single seed, which dominate the candidates in repetitive regions. Insertions and deletions shift later $q$-grams relative to the read, so the edit-distance version needs adjusted normalization.
+Because the $q$-grams do not overlap, each mismatch destroys at most one of them, so with at most $k$ mismatches at least $(k+2)-k=2$ of them occur unchanged at the aligned position. Equivalently, applying the $k+1$ pigeonhole filter to each of the $k+2$ subsets of size $k+1$ and intersecting the results loses nothing; distributivity, absorption and idempotence of set operations turn that intersection of unions into the union of pairwise intersections. The extra $q$-gram costs one more list lookup but removes positions supported by a single seed. Insertions and deletions shift later $q$-grams relative to the read, so the edit-distance version needs adjusted normalization.
 
-## Depends on
+Statement prerequisites:
 
 - [q-gram (seed) filtering lemma for approximate matching](../q-gram-filtering-lemma-for-approximate-matching.md)
 
