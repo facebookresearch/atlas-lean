@@ -4,7 +4,7 @@ Let $s$ be a labelled transition system with inputs $L_I$ and outputs $L_U$ and 
 
 ## Depends on
 
-- [Reachability in a labelled transition system is transitive](../../../../process-calculi/labelled-transition-systems/trans.md)
+- [Reachability in a labelled transition system is transitive](../../../../concurrency-and-distributed-systems/behavioral-equivalence-and-transition-systems/labelled-transition-systems/trans.md)
 
 ## Sources
 

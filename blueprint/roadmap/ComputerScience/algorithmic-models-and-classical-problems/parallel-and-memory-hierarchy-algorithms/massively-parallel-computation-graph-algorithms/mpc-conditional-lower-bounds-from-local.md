@@ -10,13 +10,13 @@ The LOCAL lower bound gives two graphs whose radius-$t$ neighbourhoods of a node
 
 - [The massively parallel computation model](massively-parallel-computation-model.md)
 - [The one-cycle versus two-cycle conjecture](one-cycle-versus-two-cycle-conjecture.md)
-- [The LOCAL model](../../../concurrent-systems-and-protocols/distributed-execution-models/the-local-model.md)
-- [Deterministic and randomized LOCAL complexity of an LCL problem](../../../concurrent-systems-and-protocols/local-distributed-algorithms/lcl-problems-and-the-locality-landscape/lcl-deterministic-randomized-complexity.md)
+- [The LOCAL model](../../../concurrency-and-distributed-systems/distributed-consensus-and-fault-tolerance/distributed-execution-models/part-02/the-local-model.md)
+- [Deterministic and randomized LOCAL complexity of an LCL problem](../../../concurrency-and-distributed-systems/distributed-graph-algorithms/local-distributed-algorithms/lcl-problems-and-the-locality-landscape/lcl-deterministic-randomized-complexity.md)
 
 ## Proof depends on
 
-- [Randomized MIS requires Omega(sqrt(log n / log log n)) rounds](../../../concurrent-systems-and-protocols/local-distributed-algorithms/lcl-problems-and-the-locality-landscape/randomized-mis-near-logarithmic-lower-bound.md)
-- [Locality lower bound for approximating minimum vertex cover](../../../concurrent-systems-and-protocols/local-distributed-algorithms/deterministic-colouring-and-mis-in-local-and-congest/kmw-vertex-cover-lower-bound.md)
+- [Randomized MIS requires Omega(sqrt(log n / log log n)) rounds](../../../concurrency-and-distributed-systems/distributed-graph-algorithms/local-distributed-algorithms/lcl-problems-and-the-locality-landscape/randomized-mis-near-logarithmic-lower-bound.md)
+- [Locality lower bound for approximating minimum vertex cover](../../../concurrency-and-distributed-systems/distributed-graph-algorithms/local-distributed-algorithms/deterministic-colouring-and-mis-in-local-and-congest/kmw-vertex-cover-lower-bound.md)
 
 ## Sources
 

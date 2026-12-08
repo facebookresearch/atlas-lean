@@ -2,7 +2,7 @@
 
 A partially observed system is critically observable when every observation tells whether the current state is critical. For labeled Petri nets with an infinite and co-infinite set of critical markings this is undecidable, while it is decidable when the set of critical markings is finite or co-finite.
 
-**Setting (Masopust).** A *labeled Petri net* $G = (N, M_0, \Sigma, \ell)$ is a [Petri net](../../../../concurrent-systems-and-protocols/petri-nets/place-transition-petri-nets.md) $(N, M_0)$ with a labeling $\ell : T \to \Sigma \cup \{\varepsilon\}$ of its transitions; transitions labeled $\varepsilon$ are unobservable. Its language $L(G)$ is the set of labels $\ell(\sigma)$ of firing sequences $\sigma$ from $M_0$, $R(G)$ is its set of reachable markings, and for $w \in L(G)$, $R(G, w)$ is the set of markings reached by firing sequences with label $w$. For a set $C$ of *critical markings*, $G$ is *critically observable* with respect to $C$ if for every $w \in L(G)$,
+**Setting (Masopust).** A *labeled Petri net* $G = (N, M_0, \Sigma, \ell)$ is a [Petri net](../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/place-transition-petri-nets.md) $(N, M_0)$ with a labeling $\ell : T \to \Sigma \cup \{\varepsilon\}$ of its transitions; transitions labeled $\varepsilon$ are unobservable. Its language $L(G)$ is the set of labels $\ell(\sigma)$ of firing sequences $\sigma$ from $M_0$, $R(G)$ is its set of reachable markings, and for $w \in L(G)$, $R(G, w)$ is the set of markings reached by firing sequences with label $w$. For a set $C$ of *critical markings*, $G$ is *critically observable* with respect to $C$ if for every $w \in L(G)$,
 
 $$
 R(G, w) \subseteq C \quad \text{or} \quad R(G, w) \subseteq R(G) \setminus C .
@@ -14,13 +14,13 @@ The set $C$ is part of the input and must be given finitely. In the reduction (T
 
 ## Depends on
 
-- [Reachability set and reachability graph](../../../../concurrent-systems-and-protocols/petri-nets/reachability-set-and-reachability-graph.md)
-- [Place/transition Petri nets](../../../../concurrent-systems-and-protocols/petri-nets/place-transition-petri-nets.md)
+- [Reachability set and reachability graph](../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/reachability-set-and-reachability-graph.md)
+- [Place/transition Petri nets](../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/place-transition-petri-nets.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Inclusion of reachability sets of Petri nets is undecidable](../../../../concurrent-systems-and-protocols/petri-nets/decision-procedures/decision-problems-for-nets-and-vass/equivalence-language-and-behavioural-properties/reachability-set-inclusion-is-undecidable.md)
+- [Inclusion of reachability sets of Petri nets is undecidable](../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/decision-procedures/decision-problems-for-nets-and-vass/equivalence-language-and-behavioural-properties/reachability-set-inclusion-is-undecidable.md)
 
 ## Expansion
 

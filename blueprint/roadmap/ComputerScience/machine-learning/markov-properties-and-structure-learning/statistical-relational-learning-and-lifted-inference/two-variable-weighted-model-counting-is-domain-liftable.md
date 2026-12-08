@@ -12,7 +12,7 @@ The result extends to the two-variable fragment with counting quantifiers $\exis
 
 $$\mathrm{FOMC}(\Phi, n) = 2^{2n + n^2} - \sum_{k=0}^{n} \sum_{l=0}^{n} \binom{n}{k}\binom{n}{l}\, 2^{\,n^2 - kl}.$$
 
-The subtracted sum counts the worlds in which no $S$-edge joins the $k$ elements of $R$ to the $l$ elements of $T$. With tuple-dependent probabilities, the same Boolean query is [#P-hard](../../../databases/probabilistic-databases/the-query-h0-is-sharp-p-hard.md) (Dalvi and Suciu, Proposition 5.2).
+The subtracted sum counts the worlds in which no $S$-edge joins the $k$ elements of $R$ to the $l$ elements of $T$. With tuple-dependent probabilities, the same Boolean query is [#P-hard](../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/probabilistic-databases/the-query-h0-is-sharp-p-hard.md) (Dalvi and Suciu, Proposition 5.2).
 
 The [three-variable hardness theorem](a-three-variable-sentence-with-sharp-p1-complete-model-count.md) gives a boundary for the domain-polynomial guarantee. The [introduction to two-variable logic](../../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md) uses only unary and binary predicates; here the fixed relational vocabulary may also include higher arities.
 

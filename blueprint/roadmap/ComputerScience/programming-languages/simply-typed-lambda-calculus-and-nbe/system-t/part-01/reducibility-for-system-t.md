@@ -26,7 +26,7 @@ not arise.
 
 ## Proof depends on
 
-- [Kőnig's lemma for inverse systems](../../../../process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): with the reduction sequences of length $i$ as the $i$-th level, a strongly normalizing term has a maximal reduction length
+- [Kőnig's lemma for inverse systems](../../../../concurrency-and-distributed-systems/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): with the reduction sequences of length $i$ as the $i$-th level, a strongly normalizing term has a maximal reduction length
 - [Church–Rosser property of System T](church-rosser-property-of-system-t.md)
 
 ## Sources

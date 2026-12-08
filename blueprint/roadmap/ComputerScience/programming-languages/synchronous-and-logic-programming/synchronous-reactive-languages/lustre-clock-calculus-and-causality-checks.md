@@ -25,7 +25,7 @@ After all nodes are expanded in place, a program passing these checks compiles t
 ## Depends on
 
 - [Lustre: flows, clocks and temporal operators](lustre-flows-clocks-and-temporal-operators.md)
-- [The Kahn principle](../../../concurrent-systems-and-protocols/kahn-process-networks/kahn-principle.md)
+- [The Kahn principle](../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/kahn-process-networks/kahn-principle.md)
 
 ## Proof depends on
 

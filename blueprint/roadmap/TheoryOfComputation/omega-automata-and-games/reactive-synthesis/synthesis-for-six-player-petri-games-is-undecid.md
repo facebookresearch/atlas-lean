@@ -21,7 +21,7 @@ For comparison, the same paper shows that synthesis for two-player Petri games w
 
 ## Depends on
 
-- [Place/transition Petri nets](../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../ComputerScience/concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/place-transition-petri-nets.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

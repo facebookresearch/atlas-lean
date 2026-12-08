@@ -18,7 +18,7 @@ The identity $\mathbb{E}[s_i s_j] = 0$ for $i \ne j$ is the only property of the
 
 ## Depends on
 
-- [Bag relations and bag relational algebra](../../../databases/bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
+- [Bag relations and bag relational algebra](../../../databases-and-information-retrieval/relational-model-and-query-languages/bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ Specify the database coverage, document types, snapshot and citing-publication w
 
 An invented citing work U contains two mentions of A. One index records `U → print-17`; another records `U → scan-42`. Under the [catalog crosswalk](records-and-works.md) both observations map to `(U,A)`. They give A one citing work even if more mention or provenance rows arrive. Counting rows before and after deduplication answers different questions.
 
-Use [set projection](../../../ComputerScience/databases/relational-algebra/project.md) on the resolved rows to keep only source and target keys. Start the count from the target list, not just the resulting pairs, or uncited works will disappear. Compare [document frequency](../../../ComputerScience/databases/information-retrieval/df.md): it counts *documents containing a term*, not the number of times the term occurs. Here the distinct objects are *works citing a target*, not search results.
+Use [set projection](../../../ComputerScience/databases-and-information-retrieval/relational-model-and-query-languages/relational-algebra/project.md) on the resolved rows to keep only source and target keys. Start the count from the target list, not just the resulting pairs, or uncited works will disappear. Compare [document frequency](../../../ComputerScience/databases-and-information-retrieval/information-retrieval/information-retrieval/df.md): it counts *documents containing a term*, not the number of times the term occurs. Here the distinct objects are *works citing a target*, not search results.
 
 ## Depends on
 

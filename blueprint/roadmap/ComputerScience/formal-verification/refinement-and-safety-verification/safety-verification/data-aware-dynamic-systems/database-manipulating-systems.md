@@ -16,10 +16,10 @@ Runs start from $\langle I_0, \emptyset \rangle$; as in the source, a run is an 
 
 ## Depends on
 
-- [Relational schema](../../../../databases/dependencies-and-the-chase/relational-schema.md)
-- [Database instance](../../../../databases/dependencies-and-the-chase/instance.md)
-- [Active domain of a database instance](../../../../databases/dependencies-and-the-chase/active-domain.md)
-- [Relational calculus and domain independence](../../../../databases/relational-calculus/relational-calculus-and-domain-independence.md)
+- [Relational schema](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/relational-schema.md)
+- [Database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/instance.md)
+- [Active domain of a database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/active-domain.md)
+- [Relational calculus and domain independence](../../../../databases-and-information-retrieval/relational-model-and-query-languages/relational-calculus/relational-calculus-and-domain-independence.md)
 
 ## Proof depends on
 

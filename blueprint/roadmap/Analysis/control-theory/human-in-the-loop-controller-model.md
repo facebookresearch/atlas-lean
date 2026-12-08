@@ -18,7 +18,7 @@ model of people beyond the stated assumptions is part of the definition.
 
 ## Related topics
 
-- [Interactive device state machines](../../ComputerScience/computer-systems/human-computer-interaction/interactive-device-state-machines.md)
+- [Interactive device state machines](../../ComputerScience/human-computer-interaction/formal-usability-and-mode-confusion/interactive-device-state-machines.md)
 
 ## Sources
 

@@ -16,11 +16,11 @@ Equivalently one may specify $S$ by an existential Presburger formula: the finit
 
 - [Restricted classes of word equations](../../word-equations-with-length/restricted-classes-of-word-equations.md)
 - [Length constraints and their semantics](../../word-equations-with-length/length-and-regular-constraints.md)
-- [Semilinear sets and Presburger descriptions](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/semilinear-sets-are-the-presburger-definable-sets.md)
+- [Semilinear sets and Presburger descriptions](../../../../ComputerScience/concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/decision-procedures/semilinear-sets-are-the-presburger-definable-sets.md)
 
 ## Proof depends on
 
-- [Semilinear sets and Presburger descriptions](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/semilinear-sets-are-the-presburger-definable-sets.md)
+- [Semilinear sets and Presburger descriptions](../../../../ComputerScience/concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/decision-procedures/semilinear-sets-are-the-presburger-definable-sets.md)
 
 ## Expansion
 
