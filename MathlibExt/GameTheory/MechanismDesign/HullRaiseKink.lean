@@ -28,9 +28,9 @@ quantile `a`.
   (`HasDerivWithinAt F d (Ioi β) β`), `F < 1` above `β` and `∑ᵢ rᵢ(0) < 1`, some raised intercept
   `c > r_k(0)` keeps `F ≤ 1` on `(1, ∞)` and the raised curve has the shape of Lemma 2.
   The case `b = 0` (an atom of buyer `k` at `β`) is not covered.
-* `exists_interceptHull_feasible_or_tail` (the case split): if buyer `k` sells at `β`
-  (`sellQuantile r_k β > 0`) and `r_k(0) < r_k(a)`, then either the first bullet gives a feasible
-  raise, or `r_k` is affine on `[0, sellQuantile r_k β]` and its value law has the tail form
+* `exists_interceptHull_feasible_or_tail` (one-buyer alternative): if buyer `k` sells at `β`
+  (`sellQuantile r_k β > 0`) and `r_k(0) < r_k(a)`, then either a feasible intercept raise exists
+  (from the non-affine branch), or the affine branch of the proof yields the tail form
   `Pr[v < p] = 1 - r_k(0)/(p - m)` at every price `p > β`.
 
 The proofs rewrite receipts as `p (1 - ∏ᵢ (1 - sellQuantile rᵢ p))` (`expectedAnonymousRevenue_eq`,
@@ -45,40 +45,6 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-private lemma receipt_eq {N : ℕ} (rr : Fin N → ℝ → ℝ) (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i))
-    (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1)) (h0 : ∀ i, 0 ≤ rr i 0) (p : ℝ) :
-    ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (rr i)) =
-      p * (1 - ∏ i, (1 - sellQuantile (rr i) p)) := by
-  rw [expectedAnonymousRevenue_eq]
-  congr 2
-  exact Finset.prod_congr rfl fun i _ => valueLaw_real_Iio (hr i) (hc i) (h0 i) p
-
-/-- Replacing one buyer's curve changes the receipt by the change of that buyer's selling
-probability, weighted by the others' refusal probabilities. -/
-private lemma receipt_update_sub {N : ℕ} (rr : Fin N → ℝ → ℝ)
-    (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
-    (h0 : ∀ i, 0 ≤ rr i 0) (k : Fin N) (f : ℝ → ℝ) (hf : ConcaveOn ℝ (Icc 0 1) f)
-    (hfc : ContinuousOn f (Icc 0 1)) (hf0 : 0 ≤ f 0) (p : ℝ) :
-    ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (Function.update rr k f i)) -
-        ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (rr i)) =
-      p * (∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (rr i) p)) *
-        (sellQuantile f p - sellQuantile (rr k) p) := by
-  have hu : ∀ i, ConcaveOn ℝ (Icc 0 1) (Function.update rr k f i) ∧
-      ContinuousOn (Function.update rr k f i) (Icc 0 1) ∧ 0 ≤ Function.update rr k f i 0 := by
-    intro i
-    by_cases hik : i = k
-    · subst hik; simp only [Function.update_self]; exact ⟨hf, hfc, hf0⟩
-    · simp only [Function.update_of_ne hik]; exact ⟨hr i, hc i, h0 i⟩
-  rw [receipt_eq _ (fun i => (hu i).1) (fun i => (hu i).2.1) (fun i => (hu i).2.2),
-    receipt_eq rr hr hc h0,
-    ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
-    ← Finset.mul_prod_erase Finset.univ (fun i => 1 - sellQuantile (rr i) p) (Finset.mem_univ k)]
-  have : ∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (Function.update rr k f i) p) =
-      ∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (rr i) p) :=
-    Finset.prod_congr rfl fun i hi => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
-  rw [this, Function.update_self]
-  ring
-
 private lemma prod_erase_mem {N : ℕ} (rr : Fin N → ℝ → ℝ) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ rr i 0) (k : Fin N) (p : ℝ) :
     ∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (rr i) p) ∈ Icc (0 : ℝ) 1 :=
@@ -86,19 +52,22 @@ private lemma prod_erase_mem {N : ℕ} (rr : Fin N → ℝ → ℝ) (hc : ∀ i,
     Finset.prod_le_one₀ (fun i _ => by linarith [(sellQuantile_mem (hc i) (h0 i) p).1.2])
       (fun i _ => by linarith [(sellQuantile_mem (hc i) (h0 i) p).1.1])⟩
 
-/-- **Case I.1, second bullet (feasible intercept raise at a kink).** Let `rr : Fin N → ℝ → ℝ`
-be curves concave and continuous on `[0, 1]` with `rr i 0 ≥ 0`, and write `F(p) = ∫ v,
-anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (rr i))`. Suppose buyer `k` has the Lemma 2
-shape with `0 < a < 1` (monotone on `[0, a]`, linear `(rr k a) * (1 - q) / (1 - a)` on `[a, 1]`,
-with `rr k 0 < rr k a`), is affine `rr k q = b + m * q` on `[0, Q]` for `Q ∈ (0, 1)` and `b >
-0`, satisfies `β * Q = b + m * Q` for `β > 1`, and has a kink `rightSlope (rr k) Q < m`. If `F ≤
-1` on `(1, ∞)`, `F(β) = 1`, `HasDerivWithinAt F d (Ioi β) β` with `d < 0`, `F < 1` on `(β, ∞)`,
-and `∑ i, rr i 0 < 1`, then there exists `c > rr k 0` such that replacing `rr k` with
-`interceptHull (rr k) c` preserves `F ≤ 1` on `(1, ∞)` and preserves concavity, continuity,
-nonnegative intercept, and the Lemma 2 shape.
+/-- **Feasible intercept raise at a specified positive-intercept kink.** Let `rr : Fin N → ℝ →
+ℝ` be curves concave and continuous on `[0, 1]` with `rr i 0 ≥ 0`, and write `F(p) = ∫ v,
+anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (rr i))`. Suppose buyer `k` has `0 < a < 1`
+with `rr k` monotone on `[0, a]`, `rr k q = rr k a * (1 - q) / (1 - a)` on `[a, 1]`, and `rr k 0
+< rr k a`; is affine `rr k q = b + m * q` on `[0, Q]` for `Q ∈ (0, 1)` and `b > 0`; satisfies `β
+* Q = b + m * Q` for `β > 1`; and has a kink `rightSlope (rr k) Q < m`. If `F ≤ 1` on `(1, ∞)`,
+`F(β) = 1`, `HasDerivWithinAt F d (Ioi β) β` with `d < 0`, `F < 1` on `(β, ∞)`, and `∑ i, rr i 0
+< 1`, then there exists `c > rr k 0` such that replacing `rr k` with `interceptHull (rr k) c`
+preserves `F ≤ 1` on `(1, ∞)` and preserves concavity, continuity, nonnegative intercept, and
+monotonicity on `[0, a]` and the same linear-tail formula on `[a, 1]` for the raised curve.
 
-Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
-arXiv:1811.00763v1, §4.3, Case I.1 (second bullet). -/
+Inspired by Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of
+Anonymous Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Case I.1,
+second bullet. The finite-price sufficient condition for a specified buyer with positive
+intercept is derived here; it does not cover the zero-intercept case or assert preservation of
+optimal-auction revenue. -/
 theorem exists_interceptHull_feasible_of_kink {N : ℕ} {rr : Fin N → ℝ → ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ rr i 0) {k : Fin N} {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
@@ -122,12 +91,8 @@ theorem exists_interceptHull_feasible_of_kink {N : ℕ} {rr : Fin N → ℝ → 
       ∀ q ∈ Icc a 1, interceptHull (rr k) c q = interceptHull (rr k) c a * (1 - q) / (1 - a) := by
   have hQ0 : Q ≠ 0 := hQ.1.ne'
   have hr0 : rr k 0 = b := by rw [haff 0 ⟨le_rfl, hQ.1.le⟩]; ring
-  have hmβ : m < β := by
-    have : β = m + b / Q := by
-      have : b / Q = β - m := by rw [div_eq_iff hQ0]; linarith
-      linarith
-    rw [this]; have := div_pos hb hQ.1; linarith
   have hbQ : b / Q = β - m := by rw [div_eq_iff hQ0]; linarith
+  have hmβ : m < β := by linarith [div_pos hb hQ.1]
   -- the right derivative gives a linear margin on `(β, β + δ₁)`
   have hslope := hder.limsup_slope_le (show d < d / 2 by linarith)
   rw [show Ioi β \ {β} = Ioi β by ext; simp] at hslope
@@ -233,7 +198,8 @@ theorem exists_interceptHull_feasible_of_kink {N : ℕ} {rr : Fin N → ℝ → 
             hlin hQ (hint hΔ) hq) hsell
       · rw [Function.update_of_ne hik]
     · -- prices in `(β, v₁]`: first-order estimate
-      have hdiff := receipt_update_sub rr hr hc h0 k (interceptHull (rr k) (rr k 0 + Δ))
+      have hdiff := integral_anonymousReceipt_update_sub rr hr hc h0 k
+        (interceptHull (rr k) (rr k 0 + Δ))
         (concaveOn_interceptHull (hc k))
         (continuousOn_interceptHull (hr k) (hc k) (h0 k) ha0 ha1 hmono hlin hQ (by linarith [hΔ.1])
           (hint hΔ))
@@ -295,17 +261,21 @@ theorem exists_interceptHull_feasible_of_kink {N : ℕ} {rr : Fin N → ℝ → 
   rwa [hRgood hΔ] at this
 
 
-/-- **The case split of Case I.1.** Let `rr : Fin N → ℝ → ℝ` be curves concave and continuous on
-`[0, 1]` with `rr i 0 ≥ 0`, and write `F(p) = ∫ v, anonymousReceipt p v ∂Measure.pi (fun i =>
-valueLaw (rr i))`. Suppose buyer `k` has the Lemma 2 shape with `0 < a < 1` (monotone on `[0,
-a]`, linear `(rr k a) * (1 - q) / (1 - a)` on `[a, 1]`) and `rr k 0 < rr k a`, and sells at `β >
-1` (`0 < sellQuantile (rr k) β`). If `F ≤ 1` on `(1, ∞)`, `F < 1` on `(β, ∞)`, and `∑ i, rr i 0
-< 1`, then either there exists `c > rr k 0` whose intercept hull `interceptHull (rr k) c`
-preserves `F ≤ 1` on `(1, ∞)` and the Lemma 2 curve properties, or there exists `m : ℝ` such
-that `(valueLaw (rr k)).real (Iio p) = 1 - rr k 0 / (p - m)` for every `p > β`.
+/-- **A feasible intercept raise or a left-CDF tail for one buyer.** Let `rr : Fin N → ℝ → ℝ` be
+curves concave and continuous on `[0, 1]` with `rr i 0 ≥ 0`, and write `F(p) = ∫ v,
+anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (rr i))`. Suppose buyer `k` has `0 < a < 1`
+with `rr k` monotone on `[0, a]`, `rr k q = rr k a * (1 - q) / (1 - a)` on `[a, 1]`, and `rr k 0
+< rr k a`, and sells at `β > 1` (`0 < sellQuantile (rr k) β`). If `F ≤ 1` on `(1, ∞)`, `F < 1`
+on `(β, ∞)`, and `∑ i, rr i 0 < 1`, then either there exists `c > rr k 0` whose intercept hull
+`interceptHull (rr k) c` preserves `F ≤ 1` on `(1, ∞)`, concavity, continuity, nonnegative
+intercept, monotonicity on `[0, a]`, and the same linear-tail formula on `[a, 1]`, or there
+exists `m : ℝ` such that `(valueLaw (rr k)).real (Iio p) = 1 - rr k 0 / (p - m)` for every `p >
+β`.
 
-Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
-arXiv:1811.00763v1, §4.3, Case I.1 and Definition 2. -/
+Inspired by Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of
+Anonymous Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Case I.1 and
+Definition 2. This one-buyer alternative is derived here. Its tail formula has no `m > 1`
+requirement and is not the paper's criticality condition. -/
 theorem exists_interceptHull_feasible_or_tail {N : ℕ} {rr : Fin N → ℝ → ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ rr i 0) {k : Fin N} {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
@@ -329,36 +299,13 @@ theorem exists_interceptHull_feasible_or_tail {N : ℕ} {rr : Fin N → ℝ → 
     right
     refine ⟨m, fun p hp => ?_⟩
     rw [valueLaw_real_Iio (hr k) (hc k) (h0 k)]
-    -- `β Q = r Q` when `Q < 1`, and `β ≤ r 1 / 1` otherwise; use the affine form at `Q`
+    have hQlt : Q < 1 := lt_of_le_of_ne hQmem.1.2 fun hQ1 => by
+      have h1 : rr k Q = 0 := by rw [hQ1, hlin 1 ⟨ha1.le, le_rfl⟩]; ring
+      have h2 : β * Q = β := by rw [hQ1, mul_one]
+      linarith [hQmem.2]
     have hβQ : β * Q = rr k 0 + m * Q := by
       rw [← hm Q ⟨hQ0.le, le_rfl⟩]
-      refine le_antisymm hQmem.2 ?_
-      -- if `β Q < r Q`, nearby larger quantiles still sell, contradicting maximality
-      by_contra hlt
-      push Not at hlt
-      rcases eq_or_lt_of_le hQmem.1.2 with hQ1 | hQ1
-      · -- `Q = 1`: then `r 1 = 0` and `β · 1 < 0` is impossible
-        have hQ1' : Q = 1 := hQ1
-        have h1 : rr k Q = 0 := by rw [hQ1', hlin 1 ⟨ha1.le, le_rfl⟩]; ring
-        have h2 : β * Q = β := by rw [hQ1', mul_one]
-        linarith
-      · have hcont : ContinuousWithinAt (fun q => rr k q - β * q) (Icc 0 1) Q :=
-          ((hc k) Q hQmem.1).sub (continuousWithinAt_const.mul continuousWithinAt_id)
-        have hpos : 0 < rr k Q - β * Q := by linarith
-        have hev : ∀ᶠ q in 𝓝[Icc 0 1] Q, 0 < rr k q - β * q := hcont.eventually (lt_mem_nhds hpos)
-        rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
-        obtain ⟨ε, hε, hεq⟩ := hev
-        set x := min (Q + ε / 2) 1
-        have hxQ : Q < x := lt_min (by linarith) hQ1
-        have hxI : x ∈ Icc (0 : ℝ) 1 := ⟨hQ0.le.trans hxQ.le, min_le_right _ _⟩
-        have hdist : dist x Q < ε := by
-          rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hxQ)]
-          have : x ≤ Q + ε / 2 := min_le_left _ _
-          linarith
-        have := hεq hdist hxI
-        have hsell : x ∈ sellSet (rr k) β := ⟨hxI, by linarith⟩
-        have h3 : x ≤ Q := le_csSup (bddAbove_sellSet β) hsell
-        linarith
+      exact mul_sellQuantile_eq (hc k) (h0 k) hQlt
     exact congrArg (fun t => 1 - t)
       (sellQuantile_eq_div_of_affine (hc k) (h0 k) rfl hQ0 hm hβQ (h0 k) hp)
   · left

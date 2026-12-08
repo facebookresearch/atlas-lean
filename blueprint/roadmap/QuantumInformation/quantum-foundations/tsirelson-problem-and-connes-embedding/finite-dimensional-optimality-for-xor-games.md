@@ -8,7 +8,7 @@ $$
 
 where $M$ ranges over the real positive semidefinite matrices indexed by $\mathcal{X} \sqcup \mathcal{Y}$ with all diagonal entries $1$, that is, over the Gram matrices of families of unit vectors $(u_x)_{x \in \mathcal{X}}$, $(v_y)_{y \in \mathcal{Y}}$, with $M_{x,y} = \langle u_x, v_y \rangle$.
 
-In particular no XOR game separates $C_{qa}$ from $C_{qc}$. Here a game separates $C_{qa}$ from $C_{qc}$ when its entangled value $\omega^*(G)$, the supremum over $C_{qa}$, is strictly smaller than its commuting-operator value $\omega^{co}(G)$, the supremum over $C_{qc}$; such a game witnesses $C_{qa} \ne C_{qc}$. So the separating games of the negative answer to Tsirelson's problem are necessarily not XOR games.
+In particular no XOR game separates $C_{qa}$ from $C_{qc}$. Here a game separates $C_{qa}$ from $C_{qc}$ when its entangled value $\omega^*(G)$, the supremum over $C_{qa}$, is strictly smaller than its commuting-operator value $\omega^{co}(G)$, the supremum over $C_{qc}$; such a game witnesses $C_{qa} \ne C_{qc}$.
 
 ## Proof sketch
 
@@ -21,8 +21,7 @@ The bias of an XOR game strategy depends only on the correlation matrix $\langle
 
 ## Proof depends on
 
-- [Classical and entangled values of the CHSH game](../the-chsh-game/classical-and-entangled-values-of-the-chsh-game.md)
-- [Tsirelson's bound is attained](../tsirelson-bound-tight.md)
+- [XOR games and Tsirelson's vector characterization](../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/xor-games-and-tsirelsons-theorem.md)
 
 ## Sources
 

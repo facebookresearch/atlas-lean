@@ -33,18 +33,16 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.HullRaiseKink
 
-private lemma concave_affine (s u : ℝ) : ConcaveOn ℝ (Icc 0 1) (fun q : ℝ => s + u * q) :=
-  ⟨convex_Icc 0 1, fun x _ y _ a b _ _ hab => le_of_eq (by
-    simp only [smul_eq_mul]
-    have : b = 1 - a := by linarith
-    subst this; ring)⟩
-
 /-- `r(q) = min (1/2 + q) (2 (1 - q))`. -/
 private noncomputable def r (q : ℝ) : ℝ := min (1 / 2 + q) (2 * (1 - q))
 
 private lemma r_concave : ConcaveOn ℝ (Icc 0 1) r := by
-  refine ((concave_affine (1 / 2) 1).inf (concave_affine 2 (-2))).congr fun q _ => ?_
-  change min (1 / 2 + 1 * q) (2 + -2 * q) = min (1 / 2 + q) (2 * (1 - q))
+  have h1 : ConcaveOn ℝ (Icc 0 1) (fun q : ℝ => (1 : ℝ) * q + 1 / 2) :=
+    ((LinearMap.mulLeft ℝ (1 : ℝ)).concaveOn (convex_Icc 0 1)).add_const (1 / 2)
+  have h2 : ConcaveOn ℝ (Icc 0 1) (fun q : ℝ => (-2 : ℝ) * q + 2) :=
+    ((LinearMap.mulLeft ℝ (-2 : ℝ)).concaveOn (convex_Icc 0 1)).add_const 2
+  refine (h1.inf h2).congr fun q _ => ?_
+  change min (1 * q + 1 / 2) (-2 * q + 2) = min (1 / 2 + q) (2 * (1 - q))
   congr 1 <;> ring
 
 private lemma r_cont : ContinuousOn r (Icc 0 1) := by unfold r; fun_prop
