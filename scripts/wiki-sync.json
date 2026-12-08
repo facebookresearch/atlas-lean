@@ -65885,6 +65885,7 @@
 "Domains.Biology.Epidemiology.YearsLivedWithDisability.integral_combinedDisability_of_iIndepFun": "d0e3099035535488",
 "Domains.Biology.Epidemiology.YearsLivedWithDisability.yld": "41bf1c44ec493534",
 "Domains.Biology.FordAlphaCherryPitchforkFordAlphaCovSign.ford_alpha_cov_sign": "a40841a554d35440",
+"Domains.Biology.IBDHaplotypeScorePair.haplotypeScorePair": "24342724c66348fd",
 "Domains.Biology.Immunology.HLAReadLikelihood.IsAlleleCall": "5972820cc94e984b",
 "Domains.Biology.Immunology.HLAReadLikelihood.ReadEnd": "ef5f2b1fc0b2ca2f",
 "Domains.Biology.Immunology.HLAReadLikelihood.ReadEnd.likelihood": "accc9d05967b6db3",
