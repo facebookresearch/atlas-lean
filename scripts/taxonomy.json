@@ -26112,7 +26112,7 @@
   "WantedExt/Biology/StandardErrorSampleSizeWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/StandardizedRiskDifferenceWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
   "WantedExt/Biology/StateConcatenationWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Parsimony $A_k$-alignments of phylogenetic trees", "folder": "parsimony-k-alignments-of-phylogenetic-trees"},
-  "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static 3,500 kcal per pound rule"},
+  "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static energy-balance estimates"},
   "WantedExt/Biology/StationaryCumulantsWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
