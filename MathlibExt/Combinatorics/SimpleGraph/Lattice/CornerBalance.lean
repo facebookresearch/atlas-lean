@@ -190,29 +190,17 @@ theorem ucDart3_turnZ : turnZ unitCell ucDart3 = -1 := by
   unfold turnZ; rw [ite_eq_right ucDart3_front_nmem, ite_eq_right ucDart3_side_nmem]
 
 theorem dartNext_ucDart0 : dartNext unitCell ucDart0 = ucDart1 := by
-  apply dart_eq_of_tail_dir
-  · rw [dartNext_left_tail unitCell ucDart0 ucDart0_front_nmem ucDart0_side_nmem,
-      ucDart0_tail, ucDart1_tail]
-  · rw [dartNext_left_dir unitCell ucDart0 ucDart0_front_nmem ucDart0_side_nmem,
-      ucDart0_travel, ucDart1_dir]
+  simpa only [ucDart0_tail, ucDart0_travel, ucDart1] using
+    dartNext_of_corner unitCell ucDart0 ucDart0_front_nmem ucDart0_side_nmem
 theorem dartNext_ucDart1 : dartNext unitCell ucDart1 = ucDart2 := by
-  apply dart_eq_of_tail_dir
-  · rw [dartNext_left_tail unitCell ucDart1 ucDart1_front_nmem ucDart1_side_nmem,
-      ucDart1_tail, ucDart2_tail]
-  · rw [dartNext_left_dir unitCell ucDart1 ucDart1_front_nmem ucDart1_side_nmem,
-      ucDart1_travel, ucDart2_dir]
+  simpa only [ucDart1_tail, ucDart1_travel, ucDart2] using
+    dartNext_of_corner unitCell ucDart1 ucDart1_front_nmem ucDart1_side_nmem
 theorem dartNext_ucDart2 : dartNext unitCell ucDart2 = ucDart3 := by
-  apply dart_eq_of_tail_dir
-  · rw [dartNext_left_tail unitCell ucDart2 ucDart2_front_nmem ucDart2_side_nmem,
-      ucDart2_tail, ucDart3_tail]
-  · rw [dartNext_left_dir unitCell ucDart2 ucDart2_front_nmem ucDart2_side_nmem,
-      ucDart2_travel, ucDart3_dir]
+  simpa only [ucDart2_tail, ucDart2_travel, ucDart3] using
+    dartNext_of_corner unitCell ucDart2 ucDart2_front_nmem ucDart2_side_nmem
 theorem dartNext_ucDart3 : dartNext unitCell ucDart3 = ucDart0 := by
-  apply dart_eq_of_tail_dir
-  · rw [dartNext_left_tail unitCell ucDart3 ucDart3_front_nmem ucDart3_side_nmem,
-      ucDart3_tail, ucDart0_tail]
-  · rw [dartNext_left_dir unitCell ucDart3 ucDart3_front_nmem ucDart3_side_nmem,
-      ucDart3_travel, ucDart0_dir]
+  simpa only [ucDart3_tail, ucDart3_travel, ucDart0] using
+    dartNext_of_corner unitCell ucDart3 ucDart3_front_nmem ucDart3_side_nmem
 
 theorem iterate_ucDart_1 : (dartNext unitCell)^[1] ucDart0 = ucDart1 := by
   rw [Function.iterate_one]; exact dartNext_ucDart0
@@ -243,16 +231,8 @@ theorem ucBase_isPeriodicPt : Function.IsPeriodicPt (dartNextSub unitCell) 4 ucB
   rw [dartNextSub_iterate_val]
   exact iterate_ucDart_4
 
-theorem ucBase_not_fixedPt : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase := by
-  intro h
-  have h2 : dartNext unitCell ucDart0 = ucDart0 := by
-    have := congrArg Subtype.val h
-    rwa [dartNextSub_val] at this
-  rw [dartNext_ucDart0] at h2
-  have hd : ucDart1.dir = ucDart0.dir := congrArg Dart.dir h2
-  rw [ucDart1_dir, ucDart0_dir] at hd
-  have := congrFun hd 0
-  simp at this
+theorem ucBase_not_fixedPt : ¬ Function.IsFixedPt (dartNextSub unitCell) ucBase :=
+  dartNextSub_ne_self unitCell ucBase
 
 theorem ucBase_not_periodic_two :
     ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBase := by
