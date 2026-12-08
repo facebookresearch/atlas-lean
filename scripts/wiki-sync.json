@@ -48283,6 +48283,7 @@
 "Cslib.Logic.S2S.theory": "0cef4f86cb8b33f9",
 "Cslib.Logic.S2S.toLabels": "7e65f1d620e22800",
 "Cslib.Logic.S2S.toLabels_eq_true": "0d22d7e1a436258b",
+"Cslib.Logic.S2SWanted.monadic_second_order_two_successors": "6ffdac42a9b03278",
 "Cslib.Logic.SahlqvistWanted.sahlqvist_correspondence": "8c602c81ec319af8",
 "Cslib.Logic.SentenceFragments.DecidesSentenceSet": "2293f6db4278f0bf",
 "Cslib.Logic.SentenceFragments.HereditarilyUndecidable": "6a38f6ff386efa93",

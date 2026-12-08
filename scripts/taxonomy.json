@@ -2481,6 +2481,7 @@
   "WantedExt/TheoryOfComputation/MSOOverWordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Logic and tree automata"},
   "WantedExt/TheoryOfComputation/MaxProductCKYWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Probabilistic context-free grammars"},
   "WantedExt/TheoryOfComputation/McNaughtonWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},
+  "WantedExt/TheoryOfComputation/MonadicSecondOrderTwoSuccessorsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/MultiTapeBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Computable predicates are decidable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/MultiTapeRecognizableBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "R.e. predicates are recognizable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/MyhillCreativeWanted": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
