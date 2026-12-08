@@ -12,7 +12,8 @@ Blum's framework reduces coloring with few colors to repeatedly making progress:
 
 ## Proof depends on
 
-- [Karger-Motwani-Sudan coloring of 3-colorable graphs by rounding vector colorings](karger-motwani-sudan-vector-coloring-rounding.md)
+- [Coloring k-colorable graphs via vector colorings](coloring-k-colorable-graphs-via-vector-colorings.md)
+- [Polynomial-time computation of vector colorings](polynomial-time-computation-of-vector-colorings.md)
 
 ## Sources
 
