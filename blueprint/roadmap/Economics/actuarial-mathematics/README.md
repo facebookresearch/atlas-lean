@@ -19,4 +19,7 @@ Mathematics of insurance and pensions: life tables and survival functions, life 
 - [Limit of the Bühlmann credibility factor](limit-of-the-buhlmann-credibility-factor.md)
 - [Chain-ladder forecast under Mack's conditional-mean assumptions](mack-chain-ladder-conditional-forecast.md)
 - [Mack's estimator of the mean squared error of prediction of the chain-ladder reserve](mack-msep-estimator.md)
+- [Ceded Loss](ceded-loss.md)
+- [Retained Loss](retained-loss.md)
+- [Stop Loss Transform](stop-loss-transform.md)
 - [Deductible, limit and coinsurance as a capped call spread](deductible-limit-and-coinsurance-layer.md)
