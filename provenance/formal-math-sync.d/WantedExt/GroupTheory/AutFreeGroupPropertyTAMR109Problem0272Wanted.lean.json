@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AutFreeGroupPropertyTAMR109Problem0272Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "91582d2eff26de57a28e177bc2bb4ee810be9d26c2b943b267469987ca6e505e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8f147148327b99629076a3f142f2f82cd847b60f1f9702d4aa1c3629d8609339"}
+  ]
+}
