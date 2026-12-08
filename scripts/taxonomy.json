@@ -2180,6 +2180,7 @@
   "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},
   "WantedExt/ComputerScience/CounterStatefulMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
   "WantedExt/ComputerScience/CovariateShiftRiskWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Target prediction loss from source covariate weights"},
+  "WantedExt/ComputerScience/CubicTimeScalingJointPathWanted": {"to": "ComputerScience/heuristic-search-and-planning/robot-motion-planning", "title": "Trajectory generation and time scaling"},
   "WantedExt/ComputerScience/CutsRespectingSpanningTreeWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/CyclicGroupFamiliesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Discrete-Logarithm and Diffie–Hellman Problems"},
   "WantedExt/ComputerScience/DAryCuckooHashingWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Random-Walk Insertion for d-ary Cuckoo Hashing", "folder": "random-walk-cuckoo-insertion"},
