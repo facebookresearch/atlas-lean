@@ -6,7 +6,7 @@ Let $M \subset \mathbb{R}^D$ be a smooth, compact, connected $m$-dimensional Rie
 
 $$\bigl|\lambda_k^{(n)} - \lambda_k\bigr| \le C_k\left(\varepsilon_n + \frac{\delta_n}{\varepsilon_n}\right), \qquad d_{TL^2}\bigl(u_k^{(n)},\, \mathcal{E}_k\bigr) \le C_k'\left(\sqrt{\varepsilon_n} + \sqrt{\frac{\delta_n}{\varepsilon_n}}\right),$$
 
-where $\mathcal{E}_k$ is the unit sphere of the continuum eigenspace for $\lambda_k$. Optimizing $\varepsilon_n \asymp \delta_n^{1/2}$ yields an eigenvalue error of $O((\log n)^{p_m/2} n^{-1/(2m)})$ via $W_\infty$ coupling, while the refined analysis of Calder–García Trillos (2022) combining pointwise concentration and variational bounds improves the eigenvalue and $L^2$-eigenvector convergence rate to $O(n^{-1/(m+4)})$ (up to logarithmic factors).
+where $\mathcal{E}_k$ is the unit sphere of the continuum eigenspace for $\lambda_k$. García Trillos–Gerlach–Hein–Slepčev (2020) state the rate $O((\log n / n)^{1/(2m)})$ for eigenvalues and eigenvectors, and the refined analysis of Calder–García Trillos (2022) combining pointwise concentration and variational bounds improves the eigenvalue and $L^2$-eigenvector convergence rate to $O(n^{-1/(m+4)})$ (up to logarithmic factors).
 
 ## Depends on
 
@@ -21,7 +21,7 @@ where $\mathcal{E}_k$ is the unit sphere of the continuum eigenspace for $\lambd
 ## Expansion
 
 To decompose this frontier quantitative spectral-convergence umbrella into formalizable leaves:
-1. Non-asymptotic $\infty$-Wasserstein transport bound $W_\infty(\mu_n, \mu) \le C (\log n)^{p_m} n^{-1/m}$ on a compact $m$-dimensional Riemannian manifold (García Trillos–Slepčev 2015).
+1. Non-asymptotic $\infty$-Wasserstein transport bound $W_\infty(\mu_n, \mu) \le C (\log n)^{p_m} n^{-1/m}$ on a compact $m$-dimensional Riemannian manifold (García Trillos–Gerlach–Hein–Slepčev 2020).
 2. Discrete-to-continuum interpolation operator $I \colon L^2(\mu_n) \to H^1(M)$ and discretization operator $P \colon L^2(\mu) \to L^2(\mu_n)$ with explicit Dirichlet-energy distortion bounds $E(I u) \le (1 + C(\varepsilon + \delta/\varepsilon)) E_{n,\varepsilon}(u)$ and $E_{n,\varepsilon}(P f) \le (1 + C(\varepsilon + \delta/\varepsilon)) E(f)$.
 3. Courant–Fischer min-max comparison translating two-sided energy distortion into eigenvalue error bounds $|\lambda_k^{(n)} - \lambda_k|$.
 4. Variational Davis–Kahan eigenspace perturbation lemma yielding $L^2(\mu_n)$ eigenspace error rates and the Calder–García Trillos (2022) concentration refinement to $O(n^{-1/(m+4)})$.

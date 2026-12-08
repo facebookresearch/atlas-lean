@@ -1,8 +1,8 @@
 # The TL² transport topology on measure–function pairs
 
-The space $TL^2(D)$ equips pairs $(\mu, f)$ consisting of a Borel probability measure $\mu$ on a bounded domain or compact metric space $(D, d)$ and a function $f \in L^2(D, \mu)$ with an optimal-transport metric comparing discrete point-cloud functions directly to continuum functions.
+The space $TL^2(D)$ equips pairs $(\mu, f)$ consisting of a Borel probability measure $\mu$ on a bounded open domain $D \subset \mathbb{R}^m$ and a function $f \in L^2(D, \mu)$ with an optimal-transport metric comparing discrete point-cloud functions directly to continuum functions.
 
-Let $(D, d)$ be a bounded open subset of $\mathbb{R}^m$ or a compact metric space (such as a compact smooth Riemannian submanifold $M \subset \mathbb{R}^D$), and let $\mathcal{P}_2(D)$ be the space of Borel probability measures on $D$ with finite second moments. Define the space of measure–function pairs
+Let $D$ be a bounded open subset of $\mathbb{R}^m$ with $d(x, y) = \|x - y\|_2$, and let $\mathcal{P}_2(D)$ be the space of Borel probability measures on $D$ with finite second moments. Define the space of measure–function pairs
 
 $$TL^2(D) = \bigl\{(\mu, f) : \mu \in \mathcal{P}_2(D),\; f \in L^2(D, \mu)\bigr\}.$$
 
@@ -10,7 +10,7 @@ For any $(\mu, f), (\nu, g) \in TL^2(D)$, define the *$TL^2$ distance* by
 
 $$d_{TL^2}\bigl((\mu, f), (\nu, g)\bigr) = \inf_{\pi \in \Pi(\mu, \nu)} \left(\int_{D \times D} \Bigl(d(x, y)^2 + |f(x) - g(y)|^2\Bigr)\,d\pi(x, y)\right)^{1/2},$$
 
-where $\Pi(\mu, \nu)$ is the set of Borel probability couplings of $\mu$ and $\nu$. Equivalently, $d_{TL^2}((\mu, f), (\nu, g))$ is the $2$-Wasserstein distance on $D \times \mathbb{R}$ between the graph pushforward measures $(\mathrm{id} \times f)_\# \mu$ and $(\mathrm{id} \times g)_\# \nu$. It defines a metric on $TL^2(D)$ that is *not* complete (its metric completion is $\mathcal{P}_2(D \times \mathbb{R})$). When $\mu_n \rightharpoonup \mu$ weakly with transport maps $T_n \colon D \to D$ satisfying $(T_n)_\# \mu = \mu_n$ and $\int_D d(x, T_n(x))^2\,d\mu(x) \to 0$, convergence $(\mu_n, f_n) \to (\mu, f)$ in $TL^2(D)$ holds if and only if $\|f_n \circ T_n - f\|_{L^2(D, \mu)} \to 0$.
+where $\Pi(\mu, \nu)$ is the set of Borel probability couplings of $\mu$ and $\nu$. Equivalently, $d_{TL^2}((\mu, f), (\nu, g))$ is the $2$-Wasserstein distance on $D \times \mathbb{R}$ between the graph pushforward measures $(\mathrm{id} \times f)_\# \mu$ and $(\mathrm{id} \times g)_\# \nu$. It defines a metric on $TL^2(D)$ that is *not* complete (its metric completion is $\mathcal{P}_2(D \times \mathbb{R})$). When $\mu$ is absolutely continuous with respect to Lebesgue measure and $\mu_n \rightharpoonup \mu$ weakly with transport maps $T_n \colon D \to D$ satisfying $(T_n)_\# \mu = \mu_n$ and $\int_D d(x, T_n(x))^2\,d\mu(x) \to 0$, convergence $(\mu_n, f_n) \to (\mu, f)$ in $TL^2(D)$ holds if and only if $\|f_n \circ T_n - f\|_{L^2(D, \mu)} \to 0$.
 
 ## Depends on
 

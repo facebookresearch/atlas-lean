@@ -13,7 +13,7 @@ $$W_{ij} = \eta\!\left(\frac{\|X_i - X_j\|_2}{\varepsilon}\right) \qquad (1 \le 
 Two canonical special cases are:
 
 - the *$\varepsilon$-neighborhood graph*, with indicator profile $\eta(r) = \mathbf{1}_{[0, 1]}(r)$ (whose unweighted edge set is the [$\varepsilon$-neighbourhood graph](../simplicial-complexes-from-point-clouds/rips-graph.md));
-- the *Gaussian kernel graph*, with profile $\eta(r) = \exp(-r^2 / 4)$ (or $\exp(-r^2 / 2)$), for which $W_{ij} = \exp(-\|X_i - X_j\|_2^2 / (4\varepsilon^2)) > 0$ for all pairs $(i, j)$ and $m_2(\eta) / m_0(\eta) = 2$.
+- the *Gaussian kernel graph*, with profile $\eta(r) = \exp(-r^2 / 4)$, for which $W_{ij} = \exp(-\|X_i - X_j\|_2^2 / (4\varepsilon^2)) > 0$ for all pairs $(i, j)$ and $m_2(\eta) / m_0(\eta) = 2$.
 
 ## Depends on
 
@@ -27,4 +27,4 @@ Two canonical special cases are:
 ## Sources
 
 - M. Belkin and P. Niyogi, [Towards a theoretical foundation for Laplacian-based manifold methods](https://doi.org/10.1016/j.jcss.2007.08.006), *Journal of Computer and System Sciences* 74 (2008), 1289–1308, §2.
-- M. Hein, J.-Y. Audibert, and U. von Luxburg, [Graph Laplacians and their convergence on random neighborhood graphs](https://www.jmlr.org/papers/v8/hein07a.html), *Journal of Machine Learning Research* 8 (2007), 1325–1370, §2.
+- M. Hein, J.-Y. Audibert, and U. von Luxburg, [Graph Laplacians and their convergence on random neighborhood graphs](https://www.jmlr.org/papers/v8/hein07a.html), *Journal of Machine Learning Research* 8 (2007), 1325–1368, §2.

@@ -1,6 +1,6 @@
 # Gamma-convergence of random geometric graph Dirichlet energies
 
-On $n$ i.i.d. samples from a continuous positive density $\rho$ on a bounded Lipschitz domain $D \subset \mathbb{R}^d$ ($d \ge 2$) or a compact embedded submanifold, the rescaled graph Dirichlet energies $\Gamma$-converge in $TL^2$ almost surely to the weighted continuum Dirichlet energy whenever $\varepsilon_n \gg (\log n)^{p_d} n^{-1/d}$.
+On $n$ i.i.d. samples from a continuous positive density $\rho$ on a bounded Lipschitz domain $D \subset \mathbb{R}^d$ ($d \ge 2$), the rescaled graph Dirichlet energies $\Gamma$-converge in $TL^2$ almost surely to the weighted continuum Dirichlet energy whenever $\varepsilon_n \gg (\log n)^{p_d} n^{-1/d}$.
 
 Let $d \ge 2$ and let $D \subset \mathbb{R}^d$ be an open, bounded, connected set with Lipschitz boundary. Let $X_1, X_2, \dots$ be i.i.d. samples from a probability measure $\nu$ on $D$ with continuous density $\rho$ bounded above and below by positive constants $0 < m \le \rho(x) \le M < +\infty$, and let $\nu_n = \frac{1}{n}\sum_{i=1}^n \delta_{X_i}$ be the empirical measure. Fix a radial kernel $\eta \colon [0, +\infty) \to [0, +\infty)$ satisfying the García Trillos–Slepčev kernel assumptions (nonincreasing, positive and continuous at $0$, finite second moment) and put
 

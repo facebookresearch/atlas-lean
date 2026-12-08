@@ -6,11 +6,11 @@ Let $M \subset \mathbb{R}^D$ be a smooth, compact, connected $m$-dimensional Rie
 
 $$(L_{n, \varepsilon_n} f)(x) = \frac{1}{(4\pi)^{m/2}\, n\, \varepsilon_n^{m+2}} \sum_{j=1}^n \exp\!\left(-\frac{\|x - X_j\|_2^2}{4\varepsilon_n^2}\right)\bigl(f(x) - f(X_j)\bigr).$$
 
-Let $f \in C^3(M)$. In Belkin–Niyogi (2008), for $t_n = \varepsilon_n^2 = n^{-1/(m + 2 + \alpha)}$ with any $\alpha > 0$ (that is, $\varepsilon_n = n^{-1/(2(m + 2 + \alpha))}$), and more generally for any bandwidth sequence satisfying $\varepsilon_n \to 0$ and $n\, \varepsilon_n^{m+2} / \log n \to +\infty$ (Hein–Audibert–von Luxburg 2007, Theorem 27, giving almost-sure convergence),
+Let $f \in C^3(M)$. In Belkin–Niyogi (2008), for $t_n = \varepsilon_n^2 = n^{-1/(m + 2 + \alpha)}$ with any $\alpha > 0$ (that is, $\varepsilon_n = n^{-1/(2(m + 2 + \alpha))}$),
 
 $$(L_{n, \varepsilon_n} f)(x) \xrightarrow{\;\mathbb{P}\;} -\frac{1}{V}\, \Delta_M f(x)$$
 
-(equivalently $+\frac{1}{V}(-\Delta_M f)(x)$ for the positive semidefinite Laplacian $-\Delta_M$, where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)). The extrinsic curvature potential $\omega(x)$ cancels identically between $f(x) G_\varepsilon(1)(x)$ and $G_\varepsilon(f)(x)$, with bias $O(\varepsilon_n)$ (or $O(\varepsilon_n^2)$ for $f \in C^4(M)$) and variance $O((n\varepsilon_n^{m+2})^{-1})$.
+(equivalently $+\frac{1}{V}(-\Delta_M f)(x)$ for the positive semidefinite Laplacian $-\Delta_M$, where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)).
 
 ## Depends on
 
@@ -25,4 +25,3 @@ $$(L_{n, \varepsilon_n} f)(x) \xrightarrow{\;\mathbb{P}\;} -\frac{1}{V}\, \Delta
 ## Sources
 
 - M. Belkin and P. Niyogi, [Towards a theoretical foundation for Laplacian-based manifold methods](https://doi.org/10.1016/j.jcss.2007.08.006), *Journal of Computer and System Sciences* 74 (2008), 1289–1308, Theorem 3.1 (p. 1296).
-- M. Hein, J.-Y. Audibert, and U. von Luxburg, [Graph Laplacians and their convergence on random neighborhood graphs](https://www.jmlr.org/papers/v8/hein07a.html), *Journal of Machine Learning Research* 8 (2007), 1325–1370, Theorem 27.
