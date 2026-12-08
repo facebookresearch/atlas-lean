@@ -46,8 +46,10 @@ and Roberts, a sending of a message.
   deliveries, and then `∑ j, hops id j` messages have been sent; with distinct identifiers it
   has then elected exactly the process with the largest identifier; `∑ j, hops id j` is at most
   `(n + 1)(n + 2)/2`, the value for decreasing identifiers; with distinct identifiers its average
-  over the arrangements of the identifiers is `(n + 1) H_{n + 1}`, and it does not change when
-  the identifiers are rotated around the ring.
+  over the arrangements of the identifiers is `(n + 1) H_{n + 1}`; it does not change when the
+  identifiers are rotated around the ring; and its average over the `n!` arrangements that put
+  the identifier of process `0` at process `0`, one for each cyclic arrangement, is also
+  `(n + 1) H_{n + 1}`.
 
 ## Implementation notes
 
@@ -73,10 +75,12 @@ variable {n : ℕ}
 
 /-! ### Ring arithmetic -/
 
+-- The value of the successor: one more, or `0` after `n`.
 theorem succ_val (k : Fin (n + 1)) :
     (succ k).val = if k.val + 1 < n + 1 then k.val + 1 else 0 := by
   unfold succ; split_ifs <;> rfl
 
+-- The value of the predecessor: one less, or `n` before `0`.
 theorem pred_val (k : Fin (n + 1)) : (pred k).val = if k.val = 0 then n else k.val - 1 := by
   unfold pred; split_ifs <;> rfl
 
@@ -90,6 +94,7 @@ theorem succ_pred (k : Fin (n + 1)) : succ (pred k) = k := by
   · simp only [h, ↓reduceIte, show k.val - 1 + 1 < n + 1 by omega]
     omega
 
+-- The predecessor undoes the successor.
 theorem pred_succ (k : Fin (n + 1)) : pred (succ k) = k := by
   have := k.isLt
   apply Fin.ext
@@ -101,35 +106,43 @@ theorem pred_succ (k : Fin (n + 1)) : pred (succ k) = k := by
     omega
 
 -- The successor as a permutation of the ring.
-def succEquiv : Fin (n + 1) ≃ Fin (n + 1) := ⟨succ, pred, pred_succ, succ_pred⟩
+private def succEquiv : Fin (n + 1) ≃ Fin (n + 1) := ⟨succ, pred, pred_succ, succ_pred⟩
 
+-- A process is at distance `0` from itself.
 theorem gap_self (j : Fin (n + 1)) : gap j j = 0 := by simp [gap]
 
+-- Another process is at a positive distance.
 theorem gap_pos {j k : Fin (n + 1)} (hk : k ≠ j) : 0 < gap j k :=
   Nat.pos_of_ne_zero fun h => hk (eq_of_gap_eq_zero h)
 
+-- A message back at its origin has travelled the whole ring.
 theorem travelled_self (j : Fin (n + 1)) : travelled j j = n + 1 := by simp [travelled]
 
+-- Away from its origin, a message has travelled the forward distance.
 theorem travelled_of_ne {j k : Fin (n + 1)} (hk : k ≠ j) : travelled j k = gap j k := by
   simp [travelled, hk]
 
+-- No message has travelled more than the whole ring.
 theorem travelled_le (j k : Fin (n + 1)) : travelled j k ≤ n + 1 := by
   unfold travelled
   split
   · exact le_rfl
   · exact (gap_le j k).trans (Nat.le_succ n)
 
+-- Every message waiting in a channel has travelled at least one link.
 theorem travelled_pos (j k : Fin (n + 1)) : 0 < travelled j k := by
   by_cases hk : k = j
   · subst hk; simp [travelled_self]
   · rw [travelled_of_ne hk]; exact gap_pos hk
 
+-- Distances do not change when both processes move one place forward.
 theorem gap_succ_succ (j k : Fin (n + 1)) : gap (succ j) (succ k) = gap j k := by
   have := j.isLt; have := k.isLt
   unfold gap
   rw [succ_val, succ_val]
   split_ifs <;> omega
 
+-- Nor do the distances travelled.
 theorem travelled_succ_succ (j k : Fin (n + 1)) :
     travelled (succ j) (succ k) = travelled j k := by
   by_cases hk : k = j
@@ -138,7 +151,8 @@ theorem travelled_succ_succ (j k : Fin (n + 1)) :
     rw [travelled_of_ne hk, travelled_of_ne this, gap_succ_succ]
 
 -- A process that is its own successor is the only process of the ring.
-theorem eq_of_succ_eq_self {k : Fin (n + 1)} (h : succ k = k) (m : Fin (n + 1)) : m = k := by
+private theorem eq_of_succ_eq_self {k : Fin (n + 1)} (h : succ k = k) (m : Fin (n + 1)) :
+    m = k := by
   have hk := k.isLt; have hm := m.isLt
   have hv := congrArg Fin.val h
   rw [succ_val] at hv
@@ -146,13 +160,13 @@ theorem eq_of_succ_eq_self {k : Fin (n + 1)} (h : succ k = k) (m : Fin (n + 1)) 
   apply Fin.ext; omega
 
 -- `gap j` takes every value `0, …, n` exactly once.
-theorem gap_bijective (j : Fin (n + 1)) :
+private theorem gap_bijective (j : Fin (n + 1)) :
     Function.Bijective fun m : Fin (n + 1) => (⟨gap j m, Nat.lt_succ_of_le (gap_le j m)⟩ :
       Fin (n + 1)) :=
   (Finite.injective_iff_bijective).mp fun m m' h => eq_of_gap_eq (by simpa using congrArg Fin.val h)
 
 -- The processes `m` with `gap j m < h` number `h`, for `h ≤ n + 1`.
-theorem card_gap_lt (j : Fin (n + 1)) {h : ℕ} (hh : h ≤ n + 1) :
+private theorem card_gap_lt (j : Fin (n + 1)) {h : ℕ} (hh : h ≤ n + 1) :
     #(univ.filter fun m : Fin (n + 1) => gap j m < h) = h := by
   let e := Equiv.ofBijective _ (gap_bijective j)
   have hc : #(univ.filter fun m : Fin (n + 1) => gap j m < h) =
@@ -176,27 +190,34 @@ theorem card_gap_lt (j : Fin (n + 1)) {h : ℕ} (hh : h ≤ n + 1) :
 /-! ### Hops of a message -/
 
 /-- **Hops of a Chang–Roberts message.** Let $\mathrm{id}$ assign a natural-number identifier to
-each process $0, \dots, n$ of the Chang–Roberts ring. The message of process $j$ travels from $j$
-along the ring until it reaches a process $k$ with $\mathrm{id}(j) \le \mathrm{id}(k)$, which
-declares itself leader if $k = j$ and discards the message otherwise. Its number of hops is the
-number of links it travels: the least distance forward from $j$ to such a process $k$, where the
-distance from $j$ to itself is $n + 1$, the whole ring. -/
+each process $0, \dots, n$ of the Chang–Roberts ring. The hops of process $j$ are the least
+distance forward from $j$ to a process $k$ with $\mathrm{id}(j) \le \mathrm{id}(k)$, where the
+distance from $j$ to itself is $n + 1$, the whole ring.
+
+Source: introduced here, for the number of passes of message $i$ in E. Chang and R. Roberts, "An
+improved algorithm for decentralized extrema-finding in circular configurations of processes",
+Communications of the ACM 22(5) (1979), 281–283, Performance Analysis, which counts them there for
+the distinct numbers $1, \dots, n$ on a circle. -/
 def hops (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) : ℕ :=
   (univ.filter fun k => ¬ id k < id j).inf' ⟨j, by simp⟩ (travelled j)
 
+-- The hops are at most the distance to any process that stops the message.
 theorem hops_le_travelled {id : Fin (n + 1) → ℕ} {j k : Fin (n + 1)} (hk : ¬ id k < id j) :
     hops id j ≤ travelled j k :=
   Finset.inf'_le _ (by simp only [mem_filter, mem_univ, true_and]; exact hk)
 
+-- Some process that stops the message is at distance exactly the hops.
 theorem exists_hops_eq (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
     ∃ k, ¬ id k < id j ∧ travelled j k = hops id j := by
   obtain ⟨k, hk, heq⟩ := Finset.exists_mem_eq_inf' (s := univ.filter fun k => ¬ id k < id j)
     ⟨j, by simp⟩ (travelled j)
   exact ⟨k, by simpa using hk, heq.symm⟩
 
+-- A message makes at most `n + 1` hops.
 theorem hops_le (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) : hops id j ≤ n + 1 :=
   (hops_le_travelled (lt_irrefl _)).trans (travelled_le j j)
 
+-- A message makes at least one hop.
 theorem one_le_hops (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) : 1 ≤ hops id j := by
   obtain ⟨k, -, heq⟩ := exists_hops_eq id j
   rw [← heq]; exact travelled_pos j k
@@ -225,11 +246,13 @@ theorem travelled_le_hops {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv id 
 /-! ### Weighted channel sums -/
 
 -- The sum of a weight over the messages of all channels.
-def chanSum (w : Fin (n + 1) → Fin (n + 1) → ℕ) (c : Fin (n + 1) → List (Fin (n + 1))) : ℕ :=
+private def chanSum (w : Fin (n + 1) → Fin (n + 1) → ℕ) (c : Fin (n + 1) → List (Fin (n + 1))) :
+    ℕ :=
   ∑ k, ((c k).map (w k)).sum
 
-theorem chanSum_update (w : Fin (n + 1) → Fin (n + 1) → ℕ) (c : Fin (n + 1) → List (Fin (n + 1)))
-    (i : Fin (n + 1)) (L : List (Fin (n + 1))) :
+-- Replacing one channel changes the sum by the difference of its terms.
+private theorem chanSum_update (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    (c : Fin (n + 1) → List (Fin (n + 1))) (i : Fin (n + 1)) (L : List (Fin (n + 1))) :
     chanSum w (Function.update c i L) + ((c i).map (w i)).sum =
       chanSum w c + (L.map (w i)).sum := by
   unfold chanSum
@@ -241,13 +264,13 @@ theorem chanSum_update (w : Fin (n + 1) → Fin (n + 1) → ℕ) (c : Fin (n + 1
   ring
 
 -- The remaining deliveries of the message of `j` waiting at `k`.
-def weight (id : Fin (n + 1) → ℕ) (k j : Fin (n + 1)) : ℕ := hops id j + 1 - travelled j k
+private def weight (id : Fin (n + 1) → ℕ) (k j : Fin (n + 1)) : ℕ := hops id j + 1 - travelled j k
 
 -- The potential of a state: the number of deliveries its messages still need.
-def potential (id : Fin (n + 1) → ℕ) (s : State n) : ℕ := chanSum (weight id) s.chan
+private def potential (id : Fin (n + 1) → ℕ) (s : State n) : ℕ := chanSum (weight id) s.chan
 
 -- The number of messages in the channels of a state.
-def inFlight (s : State n) : ℕ := chanSum (fun _ _ => 1) s.chan
+private def inFlight (s : State n) : ℕ := chanSum (fun _ _ => 1) s.chan
 
 /-- **Messages forwarded along a schedule.** Let $\mathrm{id}$ assign a natural-number identifier
 to each process $0, \dots, n$ of the Chang–Roberts ring. For a state $s$ and a list
@@ -255,7 +278,12 @@ $k_1, \dots, k_r$ of processes, this is the number of messages forwarded when, s
 the oldest message in the channel into $k_1$, then into $k_2$, and so on, is delivered: delivering
 the message of $j$ at $k$ forwards it to the successor of $k$ exactly when
 $\mathrm{id}(k) < \mathrm{id}(j)$. The count stops at the first process whose channel is empty
-at its turn. Each forwarding sends one message. -/
+at its turn. Each forwarding sends one message.
+
+Source: introduced here, for the message passes of E. Chang and R. Roberts, "An improved algorithm
+for decentralized extrema-finding in circular configurations of processes", Communications of the
+ACM 22(5) (1979), 281–283, which count there the sendings of a message (Introduction), for the
+distinct numbers $1, \dots, n$ on a circle (Performance Analysis). -/
 def sent (id : Fin (n + 1) → ℕ) : State n → List (Fin (n + 1)) → ℕ
   | _, [] => 0
   | s, k :: ks =>
@@ -263,6 +291,7 @@ def sent (id : Fin (n + 1) → ℕ) : State n → List (Fin (n + 1)) → ℕ
       | j :: _, some t => (if id k < id j then 1 else 0) + sent id t ks
       | _, _ => 0
 
+-- A delivery at `k` is possible exactly when the channel into `k` is nonempty.
 theorem deliver_eq_none_iff {id : Fin (n + 1) → ℕ} {s : State n} {k : Fin (n + 1)} :
     deliver id s k = none ↔ s.chan k = [] := by
   unfold deliver
@@ -273,7 +302,7 @@ theorem deliver_eq_none_iff {id : Fin (n + 1) → ℕ} {s : State n} {k : Fin (n
     split_ifs <;> simp
 
 -- One delivery: how the potential, the messages in flight and the forwards change.
-theorem step_counts {id : Fin (n + 1) → ℕ} {s t : State n} {k : Fin (n + 1)} (hs : Inv id s)
+private theorem step_counts {id : Fin (n + 1) → ℕ} {s t : State n} {k : Fin (n + 1)} (hs : Inv id s)
     (h : deliver id s k = some t) :
     potential id t + 1 = potential id s ∧
       ∃ j rest, s.chan k = j :: rest ∧
@@ -361,19 +390,21 @@ theorem step_counts {id : Fin (n + 1) → ℕ} {s t : State n} {k : Fin (n + 1)}
            simp only [hlt, ↓reduceIte]
            omega)
 
-theorem potential_initial (id : Fin (n + 1) → ℕ) :
+-- Initially the potential is the total of the hops.
+private theorem potential_initial (id : Fin (n + 1) → ℕ) :
     potential id (initial : State n) = ∑ j, hops id j := by
   unfold potential chanSum initial weight
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, travelled_pred,
     Nat.add_sub_cancel]
   exact Equiv.sum_comp (succEquiv.symm) (hops id)
 
-theorem inFlight_initial : inFlight (initial : State n) = n + 1 := by
+-- Initially every process's message is in flight.
+private theorem inFlight_initial : inFlight (initial : State n) = n + 1 := by
   simp [inFlight, chanSum, initial]
 
 -- Along an execution, deliveries and remaining deliveries add up to the initial potential, and
 -- deliveries plus messages in flight to the initial messages in flight plus the forwards.
-theorem counts_mtr {id : Fin (n + 1) → ℕ} {s t : State n} {ks : List (Fin (n + 1))}
+private theorem counts_mtr {id : Fin (n + 1) → ℕ} {s t : State n} {ks : List (Fin (n + 1))}
     (hm : (lts id).MTr s ks t) (hs : Inv id s) :
     ks.length + potential id t = potential id s ∧
       inFlight t + ks.length = inFlight s + sent id s ks := by
@@ -389,7 +420,8 @@ theorem counts_mtr {id : Fin (n + 1) → ℕ} {s t : State n} {ks : List (Fin (n
       rw [hsent, List.length_cons]
       omega
 
-theorem potential_eq_zero_iff {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv id s) :
+-- In a reachable state the potential vanishes exactly when every channel is empty.
+private theorem potential_eq_zero_iff {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv id s) :
     potential id s = 0 ↔ ∀ k, s.chan k = [] := by
   constructor
   · intro h k
@@ -407,7 +439,8 @@ theorem potential_eq_zero_iff {id : Fin (n + 1) → ℕ} {s : State n} (hs : Inv
   · intro h
     simp [potential, chanSum, h]
 
-theorem inFlight_eq_zero {s : State n} (h : ∀ k, s.chan k = []) : inFlight s = 0 := by
+-- With every channel empty, no message is in flight.
+private theorem inFlight_eq_zero {s : State n} (h : ∀ k, s.chan k = []) : inFlight s = 0 := by
   simp [inFlight, chanSum, h]
 
 -- From every reachable state, some execution empties every channel.
@@ -513,7 +546,7 @@ theorem hops_le_one_add_card (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
   omega
 
 -- The ordered pairs with `id m < id j` are at most half of the pairs of distinct processes.
-theorem two_mul_sum_card_lt_le (id : Fin (n + 1) → ℕ) :
+private theorem two_mul_sum_card_lt_le (id : Fin (n + 1) → ℕ) :
     2 * ∑ j, #(univ.filter fun m => id m < id j) ≤ (n + 1) * n := by
   let P : Finset (Fin (n + 1) × Fin (n + 1)) := univ.filter fun p => id p.2 < id p.1
   have hP : ∑ j, #(univ.filter fun m => id m < id j) = #P := by
@@ -541,6 +574,7 @@ theorem two_mul_sum_card_lt_le (id : Fin (n + 1) → ℕ) :
     rw [Nat.mul_succ]; omega
   omega
 
+-- The worst case: at most `(n + 1)(n + 2)/2` hops in all.
 theorem sum_hops_le (id : Fin (n + 1) → ℕ) : ∑ j, hops id j ≤ (n + 1) * (n + 2) / 2 := by
   rw [Nat.le_div_iff_mul_le (by norm_num)]
   have h1 : ∑ j, hops id j ≤ ∑ j, (1 + #(univ.filter fun m => id m < id j)) :=
@@ -549,6 +583,7 @@ theorem sum_hops_le (id : Fin (n + 1) → ℕ) : ∑ j, hops id j ≤ (n + 1) * 
   have h2 := two_mul_sum_card_lt_le id
   nlinarith
 
+-- With decreasing identifiers, the message of `j` makes `n + 1 - j` hops.
 theorem hops_decreasing (j : Fin (n + 1)) :
     hops (fun k : Fin (n + 1) => n - k.val) j = n + 1 - j.val := by
   have hj := j.isLt
@@ -574,29 +609,25 @@ theorem hops_decreasing (j : Fin (n + 1)) :
       unfold gap
       split_ifs <;> omega
 
-theorem sum_range_sub_mul_two (N : ℕ) : (∑ i ∈ range N, (N - i)) * 2 = N * (N + 1) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-      rw [sum_range_succ]
-      have : ∑ i ∈ range N, (N + 1 - i) = ∑ i ∈ range N, (N - i) + N := by
-        have h1 : ∑ i ∈ range N, (N + 1 - i) = ∑ i ∈ range N, ((N - i) + 1) :=
-          sum_congr rfl fun i hi => by rw [mem_range] at hi; omega
-        rw [h1, sum_add_distrib, sum_const, card_range, smul_eq_mul, mul_one]
-      rw [this]
-      simp only [Nat.add_sub_cancel_left]
-      nlinarith [ih]
-
+-- With decreasing identifiers, the hops add up to `(n + 1)(n + 2)/2`.
 theorem sum_hops_decreasing :
     ∑ j, hops (fun k : Fin (n + 1) => n - k.val) j = (n + 1) * (n + 2) / 2 := by
   simp only [hops_decreasing]
   rw [Fin.sum_univ_eq_sum_range (fun i => n + 1 - i) (n + 1)]
-  have := sum_range_sub_mul_two (n + 1)
-  rw [show n + 1 + 1 = n + 2 from rfl] at this
+  have hr := Finset.sum_range_reflect (fun j => j + 1) (n + 1)
+  have hc : ∑ j ∈ range (n + 1), (n + 1 - 1 - j + 1) = ∑ j ∈ range (n + 1), (n + 1 - j) :=
+    sum_congr rfl fun j hj => by rw [mem_range] at hj; omega
+  rw [hc, sum_add_distrib, sum_const, card_range, smul_eq_mul, mul_one] at hr
+  have hg := Finset.sum_range_id_mul_two (n + 1)
+  rw [hr]
+  have : (∑ i ∈ range (n + 1), i + (n + 1)) * 2 = (n + 1) * (n + 2) := by
+    rw [add_mul, hg, Nat.add_sub_cancel]; ring
   omega
 
 /-! ### The average over arrangements -/
 
+-- The message of `j` makes more than `d` hops exactly when the `d` processes after `j` all
+-- have smaller identifiers.
 theorem lt_hops_iff {ι : Fin (n + 1) → ℕ} {j : Fin (n + 1)} {d : ℕ} (hd : d ≤ n) :
     d < hops ι j ↔ ∀ m, m ≠ j → gap j m ≤ d → ι m < ι j := by
   constructor
@@ -611,7 +642,8 @@ theorem lt_hops_iff {ι : Fin (n + 1) → ℕ} {j : Fin (n + 1)} {d : ℕ} (hd :
     · rw [travelled_of_ne hkj] at heq
       exact hk (h k hkj (by omega))
 
-theorem hops_eq_card (ι : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
+-- The hops, as a count of the distances `d < n + 1` below them.
+private theorem hops_eq_card (ι : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
     hops ι j = ∑ d ∈ range (n + 1), if d < hops ι j then 1 else 0 := by
   rw [← card_filter]
   have : (range (n + 1)).filter (· < hops ι j) = range (hops ι j) := by
@@ -623,7 +655,7 @@ theorem hops_eq_card (ι : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
   rw [this, card_range]
 
 -- One arrangement in `d + 1` gives `j` the largest identifier within `d` links after `j`.
-theorem card_perm_max_window {id : Fin (n + 1) → ℕ} (hid : Function.Injective id)
+private theorem card_perm_max_window {id : Fin (n + 1) → ℕ} (hid : Function.Injective id)
     (j : Fin (n + 1)) {d : ℕ} (hd : d ≤ n) :
     #(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) =>
       ∀ m, m ≠ j → gap j m ≤ d → id (σ m) < id (σ j)) * (d + 1) = (n + 1).factorial := by
@@ -683,6 +715,7 @@ theorem card_perm_max_window {id : Fin (n + 1) → ℕ} (hid : Function.Injectiv
     exact ⟨fun h m hm hg => h m hg hm, fun h m hg hm => h m hm hg⟩
   rw [← hAj, htot, mul_comm]
 
+-- Over all arrangements, the hops of `j` add up to `(n + 1)! H_{n + 1}`.
 theorem sum_perm_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) (j : Fin (n + 1)) :
     (∑ σ : Equiv.Perm (Fin (n + 1)), (hops (id ∘ σ) j : ℚ)) =
       (n + 1).factorial * harmonic (n + 1) := by
@@ -713,6 +746,7 @@ theorem sum_perm_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) (
   field_simp
   linarith [hc']
 
+-- The average over all arrangements is `(n + 1) H_{n + 1}`.
 theorem average_sum_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) :
     (∑ σ : Equiv.Perm (Fin (n + 1)), ∑ j, (hops (id ∘ σ) j : ℚ)) / (n + 1).factorial =
       (n + 1) * harmonic (n + 1) := by
@@ -724,6 +758,7 @@ theorem average_sum_hops {id : Fin (n + 1) → ℕ} (hid : Function.Injective id
 
 /-! ### Rotations -/
 
+-- Rotating the identifiers one place moves the hops one place.
 theorem hops_comp_succ (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
     hops (id ∘ succ) j = hops id (succ j) := by
   apply le_antisymm
@@ -737,22 +772,131 @@ theorem hops_comp_succ (id : Fin (n + 1) → ℕ) (j : Fin (n + 1)) :
     refine (hops_le_travelled hk').trans_eq ?_
     rw [travelled_succ_succ, heq]
 
+-- Rotating the identifiers one place does not change the total.
 theorem sum_hops_comp_succ (id : Fin (n + 1) → ℕ) :
     ∑ j, hops (id ∘ succ) j = ∑ j, hops id j := by
   simp only [hops_comp_succ]
   exact Equiv.sum_comp succEquiv (hops id)
+
+/-! ### Cyclic arrangements -/
+
+-- `succ` applied `r ≤ n` times to `0` gives `r`.
+theorem succ_iterate_zero_val {r : ℕ} (hr : r < n + 1) :
+    (succ^[r] (0 : Fin (n + 1))).val = r := by
+  induction r with
+  | zero => rfl
+  | succ r ih =>
+      rw [Function.iterate_succ_apply', succ_val, ih (by omega)]
+      simp [hr]
+
+-- Exactly one rotation of an arrangement puts the identifier of process `0` back at process `0`.
+theorem existsUnique_rotation (σ : Equiv.Perm (Fin (n + 1))) :
+    ∃! r : Fin (n + 1), σ (succ^[r] 0) = 0 := by
+  have key : ∀ r : Fin (n + 1), succ^[r] (0 : Fin (n + 1)) = r :=
+    fun r => Fin.ext (succ_iterate_zero_val r.isLt)
+  refine ⟨σ.symm 0, ?_, fun r hr => ?_⟩
+  · change σ (succ^[(σ.symm 0 : ℕ)] 0) = 0
+    rw [key, Equiv.apply_symm_apply]
+  · have hr' : σ (succ^[(r : ℕ)] 0) = 0 := hr
+    rw [key] at hr'
+    exact σ.eq_symm_apply.mpr hr'
+
+-- Rotating one place maps the arrangements with `σ (succ c) = 0` onto those with `σ c = 0`.
+private theorem sum_fiber_succ (f : Equiv.Perm (Fin (n + 1)) → ℚ)
+    (hf : ∀ σ, f (σ * succEquiv) = f σ) (c : Fin (n + 1)) :
+    ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ (succ c) = 0), f σ =
+      ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ c = 0), f σ := by
+  refine Finset.sum_nbij' (fun σ => σ * succEquiv) (fun σ => σ * succEquiv.symm) ?_ ?_ ?_ ?_ ?_
+  · intro σ hσ
+    simp only [mem_filter, mem_univ, true_and] at hσ ⊢
+    exact hσ
+  · intro σ hσ
+    simp only [mem_filter, mem_univ, true_and] at hσ ⊢
+    change σ (pred (succ c)) = 0
+    rw [pred_succ]; exact hσ
+  · intro σ _; ext x; simp
+  · intro σ _; ext x; simp
+  · intro σ _; exact (hf σ).symm
+
+-- So a rotation-invariant sum is the same over every such fiber.
+private theorem sum_fiber_eq_zero (f : Equiv.Perm (Fin (n + 1)) → ℚ)
+    (hf : ∀ σ, f (σ * succEquiv) = f σ) (c : Fin (n + 1)) :
+    ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ c = 0), f σ =
+      ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0), f σ := by
+  obtain ⟨k, hk⟩ := c
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+      have hs : (⟨k + 1, hk⟩ : Fin (n + 1)) = succ ⟨k, by omega⟩ := by
+        apply Fin.ext; rw [succ_val]; simp [hk]
+      rw [hs, sum_fiber_succ f hf, ih]
+
+-- And the sum over all arrangements is `n + 1` times the sum over those with `σ 0 = 0`.
+private theorem sum_eq_card_mul_sum_fiber (f : Equiv.Perm (Fin (n + 1)) → ℚ)
+    (hf : ∀ σ, f (σ * succEquiv) = f σ) :
+    ∑ σ, f σ = (n + 1) *
+      ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0), f σ := by
+  rw [← Finset.sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := fun σ => σ.symm 0)
+    (fun _ _ => mem_univ _) f]
+  have : ∀ c : Fin (n + 1), ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ.symm 0 = c),
+      f σ = ∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0), f σ := by
+    intro c
+    rw [← sum_fiber_eq_zero f hf c]
+    congr 1
+    ext σ
+    simp only [mem_filter, mem_univ, true_and]
+    constructor
+    · intro h; rw [← h, Equiv.apply_symm_apply]
+    · intro h; rw [← h, Equiv.symm_apply_apply]
+  rw [sum_congr rfl fun c _ => this c, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+  push_cast; ring
+
+-- There are `n!` arrangements with `σ 0 = 0`.
+theorem card_perm_apply_zero :
+    #(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) = n.factorial := by
+  have h := sum_eq_card_mul_sum_fiber (n := n) (fun _ => (1 : ℚ)) (fun _ => rfl)
+  simp only [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul,
+    mul_one] at h
+  have : ((n + 1).factorial : ℚ) = (n + 1) * n.factorial := by
+    rw [Nat.factorial_succ]; push_cast; ring
+  rw [this] at h
+  have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
+  exact_mod_cast (mul_left_cancel₀ hn h).symm
+
+-- The average over the arrangements with `σ 0 = 0`, one per cyclic arrangement.
+theorem average_sum_hops_cyclic {id : Fin (n + 1) → ℕ} (hid : Function.Injective id) :
+    (∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0),
+      ∑ j, (hops (id ∘ σ) j : ℚ)) / n.factorial = (n + 1) * harmonic (n + 1) := by
+  have hf : ∀ σ : Equiv.Perm (Fin (n + 1)),
+      (∑ j, (hops (id ∘ ⇑(σ * (succEquiv : Equiv.Perm (Fin (n + 1))))) j : ℚ)) =
+        ∑ j, (hops (id ∘ σ) j : ℚ) := by
+    intro σ
+    have h := sum_hops_comp_succ (id ∘ σ)
+    have he : id ∘ ⇑(σ * (succEquiv : Equiv.Perm (Fin (n + 1)))) = (id ∘ σ) ∘ succ := rfl
+    rw [he]
+    exact_mod_cast h
+  have htot := sum_eq_card_mul_sum_fiber (fun σ => ∑ j, (hops (id ∘ σ) j : ℚ)) hf
+  have havg := average_sum_hops hid
+  rw [htot] at havg
+  have h1 : ((n + 1).factorial : ℚ) = (n + 1) * n.factorial := by
+    rw [Nat.factorial_succ]; push_cast; ring
+  rw [h1] at havg
+  have hn : ((n : ℚ) + 1) ≠ 0 := by positivity
+  have hfac : (n.factorial : ℚ) ≠ 0 := by positivity
+  field_simp at havg ⊢
+  linarith [havg]
 
 /-! ### Main result -/
 
 /-- **Message complexity of Chang–Roberts leader election.** Let $\mathrm{id}$ assign a
 natural-number identifier to each process $0, \dots, n$ of the Chang–Roberts ring, in which every
 process starts by sending its identifier to its successor, and let
-$M = \sum_j \mathrm{hops}(j)$, the total number of links travelled by the messages. An execution
-delivers messages along a schedule of processes, starting from the initial state; a state admits
-no delivery exactly when every channel is empty.
+$M = \sum_j \mathrm{hops}(j)$. An execution delivers messages along a schedule of processes,
+starting from the initial state.
 
-1. Every execution has at most $M$ deliveries, and every reachable state has an execution that
-   empties every channel: the algorithm terminates.
+1. A state admits no delivery exactly when every channel is empty. Every execution has at most $M$
+   deliveries, and every reachable state has an execution that empties every channel: the
+   algorithm terminates.
 2. An execution empties every channel exactly when it has $M$ deliveries. Then the messages sent,
    the $n + 1$ initial ones and the forwarded ones, number exactly $M$.
 3. If the identifiers are distinct, every execution that empties every channel has elected the
@@ -762,9 +906,12 @@ no delivery exactly when every channel is empty.
 5. If the identifiers are distinct, the average of $M$ over the $(n + 1)!$ arrangements
    $\mathrm{id} \circ \sigma$ of the identifiers on the ring is $(n + 1) H_{n + 1}$, where
    $H_m = 1 + 1/2 + \dots + 1/m$. Moreover $M$ does not change when the identifiers are rotated
-   one place along the ring, so the $n + 1$ rotations of an arrangement, which make up one cyclic
-   arrangement, have the same $M$, and the average over cyclic arrangements is also
-   $(n + 1) H_{n + 1}$.
+   one place along the ring, so the $n + 1$ rotations
+   $\mathrm{id} \circ \sigma \circ \mathrm{succ}^r$ of an arrangement, which make up one cyclic
+   arrangement, have the same $M$. Exactly one of these rotations has
+   $\sigma(\mathrm{succ}^r(0)) = 0$, that is, puts $\mathrm{id}(0)$ at process $0$; so the $n!$
+   arrangements with $\sigma(0) = 0$ stand for the cyclic arrangements, one each, and the average
+   of $M$ over them, the average over cyclic arrangements, is also $(n + 1) H_{n + 1}$.
 
 Source's version: Chang and Roberts count message passes, a pass being the sending of a message,
 for processes numbered $1, \dots, n$ on a circle. They show that only the highest number is
@@ -772,13 +919,15 @@ detected (Proposition); that processes in decreasing order make message $i$ pass
 $n(n + 1)/2$ passes in all, which they call the worst case; and that over a random arrangement of
 the numbers the expected number of passes is $n(1 + 1/2 + \dots + 1/n)$. Derived here: the
 termination; that every execution emptying every channel sends exactly $M$ messages; the bound
-$M \le (n + 1)(n + 2)/2$ for all identifiers, distinct or not; and the invariance under rotations.
+$M \le (n + 1)(n + 2)/2$ for all identifiers, distinct or not; the invariance under rotations;
+and the average over cyclic arrangements.
 
 Source: E. Chang and R. Roberts, "An improved algorithm for decentralized extrema-finding in
 circular configurations of processes", Communications of the ACM 22(5) (1979), 281–283: the
 Proposition, and in the Performance Analysis the message passes in (b) Worst Case and
 (c) Average Case. -/
 theorem changRoberts_message_complexity (id : Fin (n + 1) → ℕ) :
+    (∀ s : State n, (∀ k, deliver id s k = none) ↔ ∀ k, s.chan k = []) ∧
     (∀ ks t, (lts id).MTr initial ks t → ks.length ≤ ∑ j, hops id j) ∧
     (∀ s, Reachable id s → ∃ ks t, (lts id).MTr s ks t ∧ ∀ k, t.chan k = []) ∧
     (∀ ks t, (lts id).MTr initial ks t →
@@ -792,10 +941,18 @@ theorem changRoberts_message_complexity (id : Fin (n + 1) → ℕ) :
     (Function.Injective id →
       (∑ σ : Equiv.Perm (Fin (n + 1)), ∑ j, (hops (id ∘ σ) j : ℚ)) / (n + 1).factorial =
         (n + 1) * harmonic (n + 1)) ∧
-    ∑ j, hops (id ∘ succ) j = ∑ j, hops id j := by
-  refine ⟨fun ks t hm => ?_, fun s hs => exists_mtr_empty (inv_reachable hs),
+    ∑ j, hops (id ∘ succ) j = ∑ j, hops id j ∧
+    (∀ σ : Equiv.Perm (Fin (n + 1)), ∃! r : Fin (n + 1), σ (succ^[r] 0) = 0) ∧
+    #(univ.filter fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0) = n.factorial ∧
+    (Function.Injective id →
+      (∑ σ ∈ univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) => σ 0 = 0),
+        ∑ j, (hops (id ∘ σ) j : ℚ)) / n.factorial = (n + 1) * harmonic (n + 1)) := by
+  refine ⟨fun s => ⟨fun h k => deliver_eq_none_iff.mp (h k),
+      fun h k => deliver_eq_none_iff.mpr (h k)⟩,
+    fun ks t hm => ?_, fun s hs => exists_mtr_empty (inv_reachable hs),
     fun ks t hm => ?_, fun hid ks t hm he => ?_, sum_hops_le id, sum_hops_decreasing,
-    fun hid => average_sum_hops hid, sum_hops_comp_succ id⟩
+    fun hid => average_sum_hops hid, sum_hops_comp_succ id, existsUnique_rotation,
+    card_perm_apply_zero, fun hid => average_sum_hops_cyclic hid⟩
   · have := (counts_mtr hm (inv_initial id)).1
     rw [potential_initial] at this
     omega
