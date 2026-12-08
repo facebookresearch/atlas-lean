@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Analysis/ErdosProblem1126.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "dcb7666090c6e622e9e95b51c8cc57f3c94becd0e61b72a127eff010bd08e6d4", "rationale": "Move the statement and proved theorem from WantedExt/Analysis/ErdosProblem1126Wanted.lean, preserving their fully qualified names, types, documented source credit and docstrings. Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1126.lean` (commit 4e69891d4cf600e72107fb8a41927fa323465f5d) after the Meta header."}
+    {"path": "MathlibExt/Analysis/ErdosProblem1126.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "9e2e93fa30033b5e306f0f42d498a79841fd02f8feade8634d61def1cb4697fd", "rationale": "Move the statement and proved theorem from WantedExt/Analysis/ErdosProblem1126Wanted.lean, preserving their fully qualified names, types, documented source credit and docstrings. Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1126.lean` (commit 4e69891d4cf600e72107fb8a41927fa323465f5d) after the Meta header. Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
   ]
 }
