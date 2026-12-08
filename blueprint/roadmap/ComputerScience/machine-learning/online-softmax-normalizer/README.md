@@ -8,3 +8,4 @@
 
 - [Step](step.md)
 - [Scan](scan.md)
+- [The online normalizer computes the softmax normalizer](online-normalizer-computes-the-softmax-normalizer.md)
