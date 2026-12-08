@@ -1,5 +1,6 @@
 # Period functions and limit cycles of planar systems
 
+- [A curve turning at angular speed bounded away from zero returns to its initial ray](exists-pos-mul-eq-of-le-abs-im-div.md)
 - [The equivariant vector field iz + (z z̄)^n z^(k+1)](field.md)
 - [Global solutions of the equivariant planar vector field](is-solution.md)
 - [Periodic orbits of minimal period for the equivariant planar field](has-period.md)

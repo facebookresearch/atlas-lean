@@ -28,9 +28,15 @@ Take constant potentials $G_1=T^1$, $G_2=T^2$. The first two Gell-Mann generator
 
 The renormalization scale $\mu_R$ specifies where the renormalized coupling $\alpha_s=g_s^2/(4\pi)$ is evaluated. For a process with hard momentum scale $Q$, take $\mu_R=Q$ here. At one loop gluons contribute to antiscreening and quarks to screening. With three active flavors the gluon contribution wins: the coupling decreases as $Q$ increases. The sign and coefficient come from a quantum loop calculation, not from counting gluon components or evaluating the classical commutator.
 
+- [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
 - [Leading-order effective strong coupling](leading-order-strong-coupling.md)
+- [The one-loop coupling solves the truncated beta equation](one-loop-beta-equation.md)
+- [A positive one-loop solution determines its scale](one-loop-scale-from-solution.md)
+- [Evolving a one-loop coupling from a reference measurement](one-loop-reference-step.md)
+- [Correctness of the one-loop reference step](one-loop-reference-step-correctness.md)
+- [Ultraviolet limit of the fixed-flavor one-loop coupling](one-loop-ultraviolet-limit.md)
 
-Use the worked comparison on that page to predict what changes between $10\Lambda$ and $100\Lambda$. Then take the opposite limit, $Q\downarrow\Lambda$. Why can the same formula justify a calculation in the first case but not establish confinement in the second? [MIT 8.701, lesson 5.5](https://ocw.mit.edu/courses/8-701-introduction-to-nuclear-and-particle-physics-fall-2020/01d68c3696027c2d6090f2d49e6673b5_jC96H8qT3DQ.pdf) compares screening in QED and QCD; [Tong, §§3.1.1 and 3.1.5](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf) separates perturbative running from the physics of confinement.
+Use the worked comparison on the coupling definition page to predict what changes between $10\Lambda$ and $100\Lambda$. Then take the opposite limit, $Q\downarrow\Lambda$. Why can the same formula justify a calculation in the first case but not establish confinement in the second? [MIT 8.701, lesson 5.5](https://ocw.mit.edu/courses/8-701-introduction-to-nuclear-and-particle-physics-fall-2020/01d68c3696027c2d6090f2d49e6673b5_jC96H8qT3DQ.pdf) compares screening in QED and QCD; [Tong, §§3.1.1 and 3.1.5](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf) separates perturbative running from the physics of confinement.
 
 ## 4. Optional application: what must be fitted?
 
@@ -38,3 +44,7 @@ Use the worked comparison on that page to predict what changes between $10\Lambd
 - [Leading-logarithmic scale dependence of parton distributions](leading-log-parton-evolution.md)
 
 Read the hard-scattering model first. It combines incoming quark densities, a quark–quark scattering cross section and fragmentation into the observed hadron; the running coupling alone supplies none of those distributions. Then read the moment-evolution page: evolution relates moments at two scales **given** their values at a reference scale and an evolution matrix. Its historical four-flavor choice is separate from the three-flavor exercise. See [Field and Feynman, §IV A, Eq. (4.1), p. 2601](https://authors.library.caltech.edu/records/sh6yj-zya21) and [Feynman, Field and Fox, §III B, Eqs. (3.4)–(3.5), pp. 3324–3325](https://authors.library.caltech.edu/records/a8xmb-q6107).
+
+## Singlet and octet color components of a quark–antiquark pair
+
+- [Partons and quantum chromodynamics](singlet-octet-color-components.md)
