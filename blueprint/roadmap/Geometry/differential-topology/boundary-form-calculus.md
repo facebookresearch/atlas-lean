@@ -14,13 +14,12 @@ have the same derivative at `z`, equal to the derivative of `a` within the targe
 exterior derivative at `z` is `∑_{I,j} ∂ⱼ a_I(z) duⱼ ∧ du_I`, the derivatives taken within the
 chart's target; (9) the local representative of its exterior derivative in a smooth chart is
 that local exterior derivative; (10) the local exterior derivatives of two smooth charts agree
-at every common point once composed with the charts' derivatives; (11) at chart points with
-positive normal coordinate the local exterior derivative is the ordinary exterior derivative;
-(12) a continuous `(k + 1)`-form that agrees with `dα` at every interior point is `dα`; and
-moreover (13) at a boundary point the boundary tangent subspace has dimension `n − 1` and, in
-every smooth chart, consists of the vectors whose image has normal coordinate `0`;
-(14) at a boundary point, for vectors with normal coordinate `0` in a smooth chart, their
-images lie in the boundary tangent subspace and the trace of `α` on them is the local
-representative of `α`, equal to `∑_I a_I du_I` over the `I` avoiding the normal coordinate;
-(15) a coordinate wedge whose indices include the normal coordinate vanishes on vectors with
-normal coordinate `0`.
+at every common point once composed with the charts' derivatives; (11) at points of a smooth chart's
+target with positive normal coordinate the local exterior derivative is the ordinary exterior
+derivative; (12) a continuous $(k + 1)$-form that agrees with $d\alpha$ at every interior point is
+$d\alpha$; and moreover (13) at a boundary point the boundary tangent subspace has dimension $n - 1$
+and, in every smooth chart, consists of the vectors whose image has normal coordinate $0$; (14) at a
+boundary point, for vectors with normal coordinate $0$ in a smooth chart, their images lie in the
+boundary tangent subspace and the trace of `α` on them is the local representative of `α`, equal to
+$\sum_I a_I\,du_I$ over the `I` avoiding the normal coordinate; (15) a coordinate wedge whose
+indices include the normal coordinate vanishes on vectors with normal coordinate $0$.

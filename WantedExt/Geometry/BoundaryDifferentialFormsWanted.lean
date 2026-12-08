@@ -30,7 +30,9 @@ abbrev Form (n : ℕ) [NeZero n] (M : Type*) [TopologicalSpace M]
 abbrev Chart (n : ℕ) [NeZero n] (M : Type*) [TopologicalSpace M] :=
   OpenPartialHomeomorph M (EuclideanHalfSpace n)
 
-/-- The relative coordinate domain over a set of manifold points. -/
+/-- The chart coordinates of a set `s` of manifold points in a chart `e`: the points `z` of the
+target of the extended chart (a relatively open subset of the closed half-space in $\mathbb{R}^n$)
+whose image under the inverse extended chart lies in `s`. -/
 def chartDomain {n : ℕ} [NeZero n] {M : Type*} [TopologicalSpace M]
     (e : Chart n M) (s : Set M) : Set (EuclideanSpace ℝ (Fin n)) :=
   (e.extend (𝓡∂ n)).target ∩ (e.extend (𝓡∂ n)).symm ⁻¹' s
@@ -56,7 +58,9 @@ def coefficient {n : ℕ} [NeZero n] {M : Type*} [TopologicalSpace M]
     (e : Chart n M) (i : Fin k ↪o Fin n) (z : EuclideanSpace ℝ (Fin n)) : ℝ :=
   chartForm α e z (fun r ↦ EuclideanSpace.basisFun (Fin n) ℝ (i r))
 
-/-- Each point has an open ambient neighbourhood carrying a `C¹` extension. -/
+/-- A real function `a` on $\mathbb{R}^n$ is locally $C^1$ on a set $D \subseteq \mathbb{R}^n$ when
+each point $z \in D$ has an open neighbourhood `U` in $\mathbb{R}^n$ carrying a function that is
+$C^1$ on `U` and agrees with `a` on $D \cap U$. -/
 def LocalC1 {n : ℕ} (D : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ z ∈ D, ∃ (U : Set (EuclideanSpace ℝ (Fin n))) (f : EuclideanSpace ℝ (Fin n) → ℝ),
@@ -96,14 +100,17 @@ def exteriorDerivative {n : ℕ} [NeZero n] {M : Type*} [TopologicalSpace M]
     (extChartAt (𝓡∂ n) p p)).compContinuousLinearMap
       (mfderiv (𝓡∂ n) (𝓡 n) (extChartAt (𝓡∂ n) p) p)
 
-/-- The boundary tangent subspace is the kernel of the chart normal covector. -/
+/-- The boundary tangent subspace at a point `p` of the manifold `M`: the kernel, in the tangent
+space $T_pM$, of the differential at `p` of the normal coordinate (the first coordinate of the
+half-space) of the preferred chart at `p`. It is defined at every point of `M`. -/
 def boundaryTangent {n : ℕ} [NeZero n] {M : Type*} [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace n) M] (p : M) :
     Submodule ℝ (TangentSpace (𝓡∂ n) p) :=
   LinearMap.ker ((PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ ℝ) 0).comp
     (mfderiv (𝓡∂ n) (𝓡 n) (extChartAt (𝓡∂ n) p) p)).toLinearMap
 
-/-- Pullback by the boundary inclusion restricts all `k` arguments. -/
+/-- The trace of a `k`-form `α` at a boundary point `p`: the value of `α` at `p` restricted, in all
+`k` arguments, to the boundary tangent subspace at `p`; it is a `k`-form on that subspace. -/
 def trace {n : ℕ} [NeZero n] {M : Type*} [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace n) M] {k : ℕ} (α : Form n M k)
     (p : {p : M // (𝓡∂ n).IsBoundaryPoint p}) :
@@ -124,16 +131,15 @@ have the same derivative at `z`, equal to the derivative of `a` within the targe
 exterior derivative at `z` is `∑_{I,j} ∂ⱼ a_I(z) duⱼ ∧ du_I`, the derivatives taken within the
 chart's target; (9) the local representative of its exterior derivative in a smooth chart is
 that local exterior derivative; (10) the local exterior derivatives of two smooth charts agree
-at every common point once composed with the charts' derivatives; (11) at chart points with
-positive normal coordinate the local exterior derivative is the ordinary exterior derivative;
-(12) a continuous `(k + 1)`-form that agrees with `dα` at every interior point is `dα`; and
-moreover (13) at a boundary point the boundary tangent subspace has dimension `n − 1` and, in
-every smooth chart, consists of the vectors whose image has normal coordinate `0`;
-(14) at a boundary point, for vectors with normal coordinate `0` in a smooth chart, their
-images lie in the boundary tangent subspace and the trace of `α` on them is the local
-representative of `α`, equal to `∑_I a_I du_I` over the `I` avoiding the normal coordinate;
-(15) a coordinate wedge whose indices include the normal coordinate vanishes on vectors with
-normal coordinate `0`. -/
+at every common point once composed with the charts' derivatives; (11) at points of a smooth chart's
+target with positive normal coordinate the local exterior derivative is the ordinary exterior
+derivative; (12) a continuous $(k + 1)$-form that agrees with $d\alpha$ at every interior point is
+$d\alpha$; and moreover (13) at a boundary point the boundary tangent subspace has dimension $n - 1$
+and, in every smooth chart, consists of the vectors whose image has normal coordinate $0$; (14) at a
+boundary point, for vectors with normal coordinate $0$ in a smooth chart, their images lie in the
+boundary tangent subspace and the trace of `α` on them is the local representative of `α`, equal to
+$\sum_I a_I\,du_I$ over the `I` avoiding the normal coordinate; (15) a coordinate wedge whose
+indices include the normal coordinate vanishes on vectors with normal coordinate $0$. -/
 structure BoundaryFormCalculus (n : ℕ) [NeZero n] (M : Type*) [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace n) M] : Prop where
   expansion : ∀ (k : ℕ) (α : Form n M k) (e : Chart n M)
