@@ -13,8 +13,8 @@ import MathlibExt.GraphTheory.DisjointPathsEdgeCountErdosProblem915Complete
 /-!
 # Tests for `MathlibExt.GraphTheory.DisjointPathsEdgeCountErdosProblem915Complete`
 
-Positive tests for both public theorems (`edgeDisjointPathsFromEdgeCount_holds` on `m = 2, n = 1`
-and `m = 3, n = 1`, and `internallyDisjointPathsFromEdgeCount_refuted`), plus a sharp negative
+Positive tests for both public theorems (`edgeDisjointPathsFromEdgeCount_holds` on `m = 3, n = 2`
+and `internallyDisjointPathsFromEdgeCount_refuted`), plus a sharp negative
 boundary test showing that the edge count `1 + n * C(m, 2)` is tight: for `m = 2, n = 1`, the
 2-vertex graph `K_2` has `1 = n * C(2, 2)` edge (one less than `1 + 1 = 2`) and has NO two
 distinct vertices joined by `2` edge-disjoint paths.
@@ -24,8 +24,8 @@ namespace MathlibExtTest.GraphTheory.DisjointPathsEdgeCountErdosProblem915Comple
 
 open MathlibExt.GraphTheory.DisjointPathsEdgeCountErdosProblem915Wanted
 
-/-- Positive test for `edgeDisjointPathsFromEdgeCount_holds` at `m = 3, n = 1` (`K_3` + 1 edge is
-impossible on 3 vertices, so test `m = 3, n = 2` on `Fin 5` with `7` edges). -/
+/-- Positive test for `edgeDisjointPathsFromEdgeCount_holds` at `m = 3, n = 2` on `Fin 5` with `7`
+edges. -/
 example (G : SimpleGraph (Fin (1 + 2 * (3 - 1))))
     (hcard : G.edgeSet.ncard = 1 + 2 * (3 : ℕ).choose 2) :
     ∃ u v, u ≠ v ∧ ∃ P : Fin 3 → G.Walk u v, (∀ i, (P i).IsPath) ∧
