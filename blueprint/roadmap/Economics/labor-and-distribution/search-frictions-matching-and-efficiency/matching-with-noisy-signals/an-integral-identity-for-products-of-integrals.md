@@ -7,11 +7,13 @@ $$\int_a^b fg \int_a^b zh - \int_a^b fh \int_a^b gz = \iint_{s < t} \bigl(f(s) z
 
 where $s < t$ denotes the set $\{(s, t) \in [a, b]^2 : s < t\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the identity concerns integrals on an interval; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 The proof is a computation; it cites no outside theorem.
 
