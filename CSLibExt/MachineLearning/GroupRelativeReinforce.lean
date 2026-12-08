@@ -225,10 +225,10 @@ theorem neg_gradient_pairwiseConsistencyLoss_eq
     {Prompt Response : Type*} {d K : ℕ}
     (r : Prompt → Response → ℝ)
     (π : EuclideanSpace ℝ (Fin d) → Prompt → Response → ℝ)
-    (x : Prompt) (ys : Fin K → Response) (hK : 2 ≤ K)
+    (x : Prompt) (ys : Fin K → Response) (_hK : 2 ≤ K)
     (U : Set (EuclideanSpace ℝ (Fin d))) (hU : IsOpen U)
     (θt : EuclideanSpace ℝ (Fin d)) (hθt : θt ∈ U)
-    (hπ : ∀ i : Fin K, 0 < π θt x (ys i))
+    (_hπ : ∀ i : Fin K, 0 < π θt x (ys i))
     (hlog : ∀ i : Fin K,
       DifferentiableWithinAt ℝ (fun θ => Real.log (π θ x (ys i))) U θt)
     (τ : ℝ) (hτ : 0 < τ) :
