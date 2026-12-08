@@ -32,5 +32,5 @@ Decompose into three self-contained random-matrix sub-results:
 ## Sources
 
 - R. M. May, "Will a Large Complex System be Stable?", *Nature* 238 (1972), 413–414. <https://doi.org/10.1038/238413a0>
-- T. Tao, V. Vu, and M. Krishnapur, "Random matrices: Universality of ESDs and the circular law", *The Annals of Probability* 38(5) (2010), 2023–2065, Theorem 1.10. <https://doi.org/10.1214/10-AOP534>
+- T. Tao, V. Vu, and M. Krishnapur, "Random matrices: Universality of ESDs and the circular law", *The Annals of Probability* 38(5) (2010), 2023–2065, <https://doi.org/10.1214/10-AOP534>; Theorem 1.13 (circular law) in the preprint arXiv:0807.4898v5.
 - S. Allesina and S. Tang, "Stability criteria for complex ecosystems", *Nature* 483 (2012), 205–208. <https://doi.org/10.1038/nature10832>

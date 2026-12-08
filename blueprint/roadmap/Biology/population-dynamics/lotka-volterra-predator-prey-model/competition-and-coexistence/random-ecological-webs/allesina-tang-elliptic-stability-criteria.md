@@ -10,7 +10,7 @@ Introducing pairwise correlation $\rho = \operatorname{Corr}(A_{ij}, A_{ji}) \in
 
 $$\mathcal{E}_\rho = \left\{x + i y \in \mathbb{C} : \frac{x^2}{(1 + \rho)^2} + \frac{y^2}{(1 - \rho)^2} \le 1\right\}.$$
 
-(For $\rho = 1$ this collapses to the real semicircle $[-2, 2]$; for $\rho = -1$ it collapses to the purely imaginary interval $[-2i, 2i]$.)
+
 
 2. **Correlated stability threshold:** Under edge regularity (no outlier eigenvalues outside $\mathcal{E}_\rho$), the rightmost real part of the spectrum of $M_S$ converges in probability to $-d + (1 + \rho)\sigma\sqrt{S C}$, so local stability requires
 
