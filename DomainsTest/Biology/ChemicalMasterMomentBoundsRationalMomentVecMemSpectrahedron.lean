@@ -25,7 +25,11 @@ truncation degree two. It retains the moment equations, obtains a nonnegative fi
 moment from the coordinate-localizing matrix, and bounds the squared first moment
 by the second moment through a two-by-two principal moment matrix. A concrete
 birth/death network on the counts one and two verifies first moment three-halves,
-second moment five-halves and strictly positive variance.
+second moment five-halves and strictly positive variance. A second instance on the
+same network uses the nonconstant denominator `X 0 + C 1`, checks the degree-one
+moment equations, the normalization constraint and the semidefinite Gram
+constraints against it, and verifies the rational moments through degree two
+explicitly.
 
 ## Main results
 
@@ -307,5 +311,160 @@ private theorem two_state_stationary_moments :
   refine ⟨hbounds.1, hbounds.2.1, hbounds.2.2, h1, h2, ?_⟩
   rw [h1, h2]
   norm_num
+
+private noncomputable def twoStateDenom : MvPolynomial (Fin 1) ℝ :=
+  MvPolynomial.X 0 + MvPolynomial.C 1
+
+private noncomputable def twoStateRatNumerator (j : Fin 2) : MvPolynomial (Fin 1) ℝ :=
+  twoStateNumerator j * twoStateDenom
+
+private theorem twoState_denom_pos (x : Fin 1 → ℕ)
+    (hx : x ∈ ({countState 1, countState 2} : Set (Fin 1 → ℕ))) :
+    0 < polyEval twoStateDenom x := by
+  rcases hx with rfl | rfl <;>
+    norm_num [twoStateDenom, polyEval, countState]
+
+private theorem twoState_denom_degree : twoStateDenom.totalDegree ≤ 1 := by
+  simpa [twoStateDenom] using
+    MvPolynomial.totalDegree_add (MvPolynomial.X (0 : Fin 1)) (MvPolynomial.C (1 : ℝ))
+
+private theorem twoState_denom_eval_one :
+    polyEval twoStateDenom (countState 1) = 2 := by
+  norm_num [twoStateDenom, polyEval, countState]
+
+private theorem twoState_denom_eval_two :
+    polyEval twoStateDenom (countState 2) = 3 := by
+  norm_num [twoStateDenom, polyEval, countState]
+
+private theorem twoState_rat_numerator_degree (j : Fin 2) :
+    (twoStateRatNumerator j).totalDegree ≤ 2 := by
+  calc (twoStateRatNumerator j).totalDegree
+      ≤ (twoStateNumerator j).totalDegree + twoStateDenom.totalDegree := by
+        simpa [twoStateRatNumerator] using MvPolynomial.totalDegree_mul _ _
+    _ ≤ 2 := by
+        have h1 := twoState_numerator_degree j
+        have h2 := twoState_denom_degree
+        omega
+
+private theorem twoState_rat_rational (j : Fin 2) (x : Fin 1 → ℕ)
+    (hx : x ∈ ({countState 1, countState 2} : Set (Fin 1 → ℕ))) :
+    twoStateRate j x =
+      polyEval (twoStateRatNumerator j) x / polyEval twoStateDenom x := by
+  have hrat := twoState_rational j x hx
+  have hs_ne : polyEval twoStateDenom x ≠ 0 := ne_of_gt (twoState_denom_pos x hx)
+  have hmul : polyEval (twoStateRatNumerator j) x =
+      polyEval (twoStateNumerator j) x * polyEval twoStateDenom x := by
+    simp [twoStateRatNumerator, polyEval]
+  rw [hmul, mul_div_cancel_right₀ _ hs_ne]
+  exact hrat
+
+private theorem twoState_rat_moment_sum (β : Fin 1 → ℕ) :
+    HasSum (fun x => twoStateMass x * (monomialEval x β / polyEval twoStateDenom x))
+      ((1 / 2 : ℝ) * (monomialEval (countState 1) β / 2) +
+        (1 / 2 : ℝ) * (monomialEval (countState 2) β / 3)) := by
+  classical
+  have h := (hasSum_ite_eq (countState 1)
+    ((1 / 2 : ℝ) * (monomialEval (countState 1) β / 2))).add
+    (hasSum_ite_eq (countState 2) ((1 / 2 : ℝ) * (monomialEval (countState 2) β / 3)))
+  apply h.congr_fun
+  intro x
+  by_cases h1 : x = countState 1
+  · subst x
+    simp [twoStateMass, countState, funext_iff, twoState_denom_eval_one]
+  · by_cases h2 : x = countState 2
+    · subst x
+      simp [twoStateMass, countState, funext_iff, twoState_denom_eval_two]
+    · simp [twoStateMass, h1, h2]
+
+private theorem twoState_rat_g_degree (α : Fin 1 → ℕ) (hα : (∑ i, α i) ≤ 1) :
+    (gPoly twoStateNetwork twoStateRatNumerator α).totalDegree ≤ 2 := by
+  have ha : α 0 = 0 ∨ α 0 = 1 := by
+    have h : α 0 ≤ 1 := by simpa using hα
+    omega
+  have he (k : ℕ) (hk : α 0 = k) : α = countState k := by
+    ext i
+    have hi : i = 0 := Fin.eq_zero i
+    subst i
+    exact hk
+  rcases ha with ha | ha
+  · rw [he 0 ha]
+    simp [gPoly, countState]
+  · rw [he 1 ha]
+    have hg : gPoly twoStateNetwork twoStateRatNumerator (countState 1) =
+        MvPolynomial.C (-2) * MvPolynomial.X 0 ^ 2 +
+          MvPolynomial.C 1 * MvPolynomial.X 0 + MvPolynomial.C 3 := by
+      norm_num [gPoly, twoStateNetwork, twoStateRatNumerator, twoStateNumerator,
+        twoStateDenom, countState, stoichVec, Fin.sum_univ_two, Fin.prod_univ_one]
+      simp only [map_ofNat]
+      ring
+    rw [hg]
+    apply (MvPolynomial.totalDegree_add _ _).trans
+    apply max_le
+    · apply (MvPolynomial.totalDegree_add _ _).trans
+      apply max_le
+      · exact (MvPolynomial.totalDegree_mul (MvPolynomial.C (-2 : ℝ))
+          ((MvPolynomial.X (0 : Fin 1)) ^ 2)).trans (by norm_num)
+      · exact (MvPolynomial.totalDegree_mul _ _).trans (by norm_num)
+    · simp
+
+private theorem twoState_rat_g_support (α : Fin 1 → ℕ) (hα : (∑ i, α i) + 2 ≤ 2 + 1)
+    (β : Fin 1 → ℕ) (hβ : 2 < ∑ i, β i) :
+    polyCoeff (gPoly twoStateNetwork twoStateRatNumerator α) β = 0 := by
+  apply MvPolynomial.coeff_eq_zero_of_totalDegree_lt
+  have he : (∑ i ∈ (Finsupp.equivFunOnFinite.symm β).support,
+      (Finsupp.equivFunOnFinite.symm β) i) = ∑ i, β i := by
+    change (Finsupp.equivFunOnFinite.symm β).sum (fun _ v => v) = _
+    exact Finsupp.equivFunOnFinite_symm_sum β
+  rw [he]
+  exact (twoState_rat_g_degree α (by omega)).trans_lt hβ
+
+/-- A two-state birth/death network with nonconstant denominator `X 0 + C 1`
+satisfies the degree-one moment equations, the normalization constraint and the
+semidefinite Gram constraints, with the rational moments through degree two
+checked explicitly. -/
+private theorem two_state_rational_moments :
+    (∀ α : Fin 1 → ℕ, (∑ i, α i) ≤ 1 →
+      dotTrunc (fun β => polyCoeff (gPoly twoStateNetwork twoStateRatNumerator α) β)
+        (rationalMomentVec twoStateMass twoStateDenom) 2 = 0) ∧
+    dotTrunc (fun β => polyCoeff twoStateDenom β)
+      (rationalMomentVec twoStateMass twoStateDenom) 2 = 1 ∧
+    Matrix.PosSemidef (momentMatrix (rationalMomentVec twoStateMass twoStateDenom) 2) ∧
+    Matrix.PosSemidef (localMatrix (rationalMomentVec twoStateMass twoStateDenom) 2 0) ∧
+    rationalMomentVec twoStateMass twoStateDenom (countState 0) =
+      (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * (1 / 3) ∧
+    rationalMomentVec twoStateMass twoStateDenom (countState 1) =
+      (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * (2 / 3) ∧
+    rationalMomentVec twoStateMass twoStateDenom (countState 2) =
+      (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * (4 / 3) := by
+  let crn : StochasticCRN (Fin 1) (Fin 2) :=
+    { network := twoStateNetwork
+      propensity := twoStateRate
+      propensity_nonneg := twoState_rate_nonneg
+      propensity_eq_zero := twoState_rate_zero }
+  have hmem := rationalMomentVec_mem_spectrahedron crn {countState 1, countState 2}
+    twoStateRatNumerator twoStateDenom 2 1 2 twoStateMass twoState_closed
+    twoState_rat_rational twoState_denom_pos twoState_rat_numerator_degree
+    twoState_denom_degree (by decide)
+    twoState_stationary
+    (fun β _ => (twoState_rat_moment_sum β).summable)
+    (fun α hα => twoState_rat_g_support α hα)
+  have hm (k : ℕ) : rationalMomentVec twoStateMass twoStateDenom (countState k) =
+      (1 / 2 : ℝ) * (1 ^ k / 2) + (1 / 2) * (2 ^ k / 3) := by
+    simpa [rationalMomentVec, polyEval, monomialEval, countState] using
+      (twoState_rat_moment_sum (countState k)).tsum_eq
+  have h0 : rationalMomentVec twoStateMass twoStateDenom (countState 0) =
+      (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * (1 / 3) := by
+    rw [hm]
+    norm_num
+  have h1 : rationalMomentVec twoStateMass twoStateDenom (countState 1) =
+      (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * (2 / 3) := by
+    rw [hm]
+    norm_num
+  have h2 : rationalMomentVec twoStateMass twoStateDenom (countState 2) =
+      (1 / 2 : ℝ) * (1 / 2) + (1 / 2) * (4 / 3) := by
+    rw [hm]
+    norm_num
+  refine ⟨fun α hα => hmem.1 α (by omega), hmem.2.1, hmem.2.2.1, hmem.2.2.2 0, h0, h1,
+    h2⟩
 
 end DomainsTest.Biology.ChemicalMasterMomentBoundsRationalMomentVecMemSpectrahedron

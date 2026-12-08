@@ -25,10 +25,10 @@ public import Domains.Biology.ChemicalMasterMomentBoundsRationalMomentVecMemSpec
 /-!
 # Semidefinite-programming bounds on stationary moments of the chemical master equation
 
-The monotone moment bounds that result from outer SDP approximations of the rational moments of
-stationary CME solutions with rational propensities. `spectrahedron`, `rationalMomentVec` and
-`rationalMomentVec_mem_spectrahedron` are in
+The outer SDP approximations of the rational moments of stationary CME solutions
+with rational propensities are now in
 `Domains.Biology.ChemicalMasterMomentBoundsRationalMomentVecMemSpectrahedron`.
+This module holds the resulting monotone moment bounds.
 -/
 
 @[expose] public section
