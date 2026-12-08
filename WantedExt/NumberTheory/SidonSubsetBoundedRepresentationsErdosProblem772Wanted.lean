@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.SidonSubsetBoundedRepresentationsErdosProblem7
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #772, https://www.erdosproblems.com/772 (status
-PROVED). UnsolvedMath record UM-30007026 (`EP-772`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007026 (`EP-772`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `1_A ∗ 1_A (m)` counts ordered pairs, as a convolution (`MathlibExt`'s
 `AdditiveCombinatorics.orderedRepresentationCount`). Sidon is `MathlibExt`'s `Set.IsSidon`. Both

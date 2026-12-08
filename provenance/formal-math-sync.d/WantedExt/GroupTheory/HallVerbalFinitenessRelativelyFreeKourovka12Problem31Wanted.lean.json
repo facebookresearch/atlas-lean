@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/HallVerbalFinitenessRelativelyFreeKourovka12Problem31Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5a0511f821acf64267ff1e9d0aec17c7fd623cb9d3d4f6e8dc664537f390ed51", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0c9f98bc52b1f55c92f560d0f83d66db3c71d33b570001bbafd464a6fcfb0adc"}
+  ]
+}

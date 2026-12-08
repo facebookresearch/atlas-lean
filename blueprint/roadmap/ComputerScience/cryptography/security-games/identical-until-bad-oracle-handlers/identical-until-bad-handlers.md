@@ -7,7 +7,9 @@ Let $\Sigma$ be a state space with a distinguished set $\mathrm{Bad} \subseteq \
 
 The usual instance augments a base state with a sticky Boolean *bad flag* that a handler raises when it deviates from the other.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Adaptive oracle algorithms](../oracle-algorithms/oracle-comp.md)
 - [Running against a stateful randomized oracle](../lazy-sampling-and-the-prp-prf-switching-lemma/run-state.md)
