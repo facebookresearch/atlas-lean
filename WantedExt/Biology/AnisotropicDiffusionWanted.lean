@@ -15,8 +15,16 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 namespace WantedExt.Biology.AnisotropicDiffusionWanted
 
 /-- Signal quantities for identical cylindrical acinar airways with shared effective
-longitudinal and transverse diffusion coefficients. Angles are measured in radians from
-an airway's axis to the diffusion-sensitizing gradient. -/
+longitudinal and transverse diffusion coefficients `D_L` and `D_T` and baseline signal `S₀`.
+Angles are measured in radians from an airway's axis to the diffusion-sensitizing gradient.
+For `α ∈ [0, π]`, the apparent diffusion coefficient is
+`apparentDiffusion α = D_L * cos(α)^2 + D_T * sin(α)^2` and the orientation density is
+`orientationDensity α = sin(α) / 2`; for `b ≥ 0` and `α ∈ [0, π]`, the single-airway signal is
+`airwaySignal b α = S₀ * exp(-b * apparentDiffusion α)`; for `b ≥ 0`, the voxel signal is
+`voxelSignal b = ∫ α in 0..π, orientationDensity α * airwaySignal b α`, which equals
+`S₀ * ∫ α in 0..π, (sin(α) / 2) * exp(-b * (D_L * cos(α)^2 + D_T * sin(α)^2))`.
+The mean diffusivity is `meanDiffusivity = D_L / 3 + 2 * D_T / 3` and the anisotropy is
+`anisotropy = D_L - D_T`. The structure imposes no sign conditions on `D_L`, `D_T` or `S₀`. -/
 structure SignalModel (D_L D_T S₀ : ℝ) where
   apparentDiffusion : ℝ → ℝ
   apparentDiffusion_eq : ∀ α ∈ Set.Icc 0 Real.pi,
@@ -41,14 +49,15 @@ structure SignalModel (D_L D_T S₀ : ℝ) where
 /-- The anisotropic diffusion model of the helium-3 signal in acinar airways. Each airway
 is treated as a cylinder, with apparent longitudinal diffusion coefficient `D_L` along its
 axis and transverse coefficient `D_T` across it, satisfying `D_L > D_T > 0`. The baseline
-signal is `S₀ > 0`. The apparent diffusion coefficient at angle `α` to the gradient is
-`D_L * cos(α)^2 + D_T * sin(α)^2`, and the single-airway signal at diffusion weighting
+signal is `S₀ > 0`. The apparent diffusion coefficient at angle `α ∈ [0, π]` to the gradient
+is `D_L * cos(α)^2 + D_T * sin(α)^2`, and the single-airway signal at diffusion weighting
 `b ≥ 0` is `S₀ * exp(-b * ADC(α))`.
 
 All airways in a voxel share these effective coefficients and are uniformly oriented on
 the sphere: their polar angle has density `sin(α) / 2` on `[0, π]`. Averaging the airway
-signal against this density gives the stated voxel integral. The mean diffusivity is
-`D_L / 3 + 2 * D_T / 3`, and the anisotropy is `D_L - D_T`.
+signal against this density gives, for `b ≥ 0`, the voxel signal
+`S₀ * ∫ α in 0..π, (sin(α) / 2) * exp(-b * (D_L * cos(α)^2 + D_T * sin(α)^2))`.
+The mean diffusivity is `D_L / 3 + 2 * D_T / 3`, and the anisotropy is `D_L - D_T`.
 
 The effective voxel values `D_L` and `D_T` are estimated by fitting this family of voxel
 signals to measurements at multiple nonnegative diffusion weightings: for
