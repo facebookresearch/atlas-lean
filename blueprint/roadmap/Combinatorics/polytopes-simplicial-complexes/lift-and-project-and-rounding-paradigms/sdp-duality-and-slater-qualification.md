@@ -18,16 +18,14 @@ $$
 
 Note that unlike linear programming, without Slater's condition a feasible finite SDP can exhibit a nonzero duality gap or fail to attain its optimum.
 
-## Proof idea
+## Expansion
 
-The PSD cone $\mathbb{S}_+^n$ is closed, convex, pointed, and self-dual under the Frobenius inner product ($\langle S, X \rangle = \operatorname{tr}(S^{1/2} X S^{1/2}) \ge 0$, with equality iff $S^{1/2} X S^{1/2} = 0$, equivalently $X S = 0$). Weak duality (1) and complementary slackness (3) follow immediately from $b^\top y - \langle C, X \rangle = \langle S, X \rangle$. Part (2) is the specialization of conic strong duality under Slater's condition because the interior of $\mathbb{S}_+^n$ is the cone of strictly positive definite matrices $\mathbb{S}_{++}^n$.
-
-## Depends on
+Statement prerequisites:
 
 - [Weak duality and strong duality for conic programs](../../../Analysis/convex-analysis-and-variations/lagrange-duality/conic-duality.md)
 - [Strong duality under Slater's condition](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak duality and strong duality for conic programs](../../../Analysis/convex-analysis-and-variations/lagrange-duality/conic-duality.md)
 - [Strong duality under Slater's condition](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
