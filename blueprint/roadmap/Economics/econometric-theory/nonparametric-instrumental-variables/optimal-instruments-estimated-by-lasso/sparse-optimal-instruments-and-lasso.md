@@ -4,7 +4,7 @@
 
 *First stage.* $d_{il} = D_l(x_i) + v_{il}$ with $E[v_{il} \mid x_i] = 0$, for $l = 1, \dots, k_e$. The $p$ technical instruments are $f_i = (f_1(x_i), \dots, f_p(x_i))'$, with $p$ possibly much larger than $n$.
 
-*Condition AS (approximate sparsity).* $D_l(x_i) = f_i'\beta_{l0} + a_l(x_i)$ with $\max_l \|\beta_{l0}\|_0 \le s = o(n)$ and $\max_l (E_n a_l(x_i)^2)^{1/2} \le c_s \lesssim_P \sqrt{s/n}$.
+*Condition AS (approximate sparsity).* $D_l(x_i) = f_i'\beta_{l0} + a_l(x_i)$, $l = 1, \dots, k_e$, with $k_e$ fixed, $\max_l \|\beta_{l0}\|_0 \le s = o(n)$ and $\max_l (E_n a_l(x_i)^2)^{1/2} \le c_s \lesssim_P \sqrt{s/n}$.
 
 *Lasso and post-Lasso.* With $\hat Q_l(\beta) = E_n[(d_{il} - f_i'\beta)^2]$, the *Lasso* estimator is
 

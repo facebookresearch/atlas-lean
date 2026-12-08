@@ -12,7 +12,7 @@ Consequently, if $T$ is injective on square-integrable functions on $[0, 1]$, th
 
 **Remark (ill-posedness).** The equation $Tg = \varphi$ is a Fredholm integral equation of the first kind. If $T$ is injective and has eigenvalues $\lambda_k \neq 0$ with unit-norm eigenfunctions $e_k$ and $\lambda_k \to 0$, then the inverse of $T$ on its range is unbounded: $T^{-1}(\lambda_k e_k) = e_k$ has norm $1$ while $\lambda_k e_k$ has norm $|\lambda_k| \to 0$. The source therefore regularizes the inversion, replacing $T^{-1}$ by $(T + a_n I)^{-1}$ with a ridge parameter $a_n \downarrow 0$.
 
-The source states the identity (its equation (2.2)) as provable from the model equations and does not state integrability conditions; this page assumes $f_{XW}$ bounded and $g$ square-integrable, under which every expectation below is finite. The source also writes $g$ as $E\{E(Y \mid W)(T^{-1} f_{XW})(z, W)\}$ (its equation (2.3)). That formula requires $f_{XW}(\cdot, w)$ to lie in the range of $T$ for almost every $w$ and the exchange of $T^{-1}$, which may be unbounded, with the expectation to be justified; the source does not state these conditions, so this page does not state (2.3).
+The source states the identity (its equation (2.2)) as provable from the model equations and does not state integrability conditions; this page assumes $f_{XW}$ bounded and $g$ square-integrable, under which every expectation below is finite. The source also writes $g$ as $E\{E(Y \mid W)(T^{-1} f_{XW})(z, W)\}$ (its equation (2.3)); this page does not state that formula.
 
 ## Depends on
 

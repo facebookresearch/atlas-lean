@@ -10,7 +10,7 @@ Plugging $X_T$ into an almost everywhere continuous limiting test transfers its 
 
 - [Efficient limiting tests are asymptotically efficient among tests valid under the weak convergence assumption](efficiency-of-plug-in-limiting-tests.md)
 - [Tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md): the framework
-- [A plug-in test based on an almost everywhere continuous limiting test keeps its limiting properties](plug-in-limiting-tests-keep-their-limiting-properties.md)
+- [The plug-in efficient limiting test keeps its limiting properties](plug-in-limiting-tests-keep-their-limiting-properties.md)
 
 ## Sources
 

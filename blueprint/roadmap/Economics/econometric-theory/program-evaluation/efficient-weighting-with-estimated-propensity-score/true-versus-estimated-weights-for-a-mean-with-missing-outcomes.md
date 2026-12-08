@@ -4,7 +4,7 @@ Let $Y$ be a real outcome with $E[Y^2] < \infty$, $T \in \{0, 1\}$ the indicator
 
 **Theorem.**
 
-1. *(Influence functions.)* Put $\psi = YT/p(X) - \beta$ and $\alpha = -m(X)(T - p(X))/p(X)$. Then $E[\psi^2] = E[(v(X) + m(X)^2)/p(X)] - \beta^2$ and $E[(\psi + \alpha)^2] = E[v(X)/p(X)] + \mathrm{Var}(m(X))$, so $E[\psi^2] - E[(\psi + \alpha)^2] = E[m(X)^2(1 - p(X))/p(X)] \ge 0$. In particular, if $p \equiv 1/2$, then $E[(\psi + \alpha)^2] = 2E[v(X)] + \mathrm{Var}(m(X))$ and $E[\psi^2] = E[(\psi + \alpha)^2] + E[m(X)^2]$.
+1. *(Influence functions.)* Put $\psi = YT/p(X) - \beta$ and $\alpha = -m(X)(T - p(X))/p(X)$. Then $E[(\psi + \alpha)^2] = E[v(X)/p(X)] + \mathrm{Var}(m(X))$. If $p \equiv 1/2$, then $E[(\psi + \alpha)^2] = 2E[v(X)] + \mathrm{Var}(m(X))$ and $E[\psi^2] = E[(\psi + \alpha)^2] + E[m(X)^2]$.
 2. *(Post-stratification.)* For a sample $(T_i, X_i, T_iY_i)$, $i \le N$, with $X$ taking finitely many values, let $N_{tx}$ be the number of units with $T_i = t$ and $X_i = x$, $N_x = N_{0x} + N_{1x}$, and $\hat p(x) = N_{1x}/N_x$. If $N_{1x} \ge 1$ for every value $x$ that occurs, then
 
     $$
@@ -13,7 +13,7 @@ Let $Y$ be a real outcome with $E[Y^2] < \infty$, $T \in \{0, 1\}$ the indicator
 
     where $\bar Y_x$ is the mean of $Y_i$ over the units with $T_i = 1$ and $X_i = x$.
 
-So weighting by the estimated selection probability is the cell-weighted average of the observed means, and its influence function $\psi + \alpha$ has smaller variance than that of weighting by the true probability, by $E[m(X)^2(1 - p(X))/p(X)]$.
+So weighting by the estimated selection probability is the cell-weighted average of the observed means, and for $p \equiv 1/2$ its influence function $\psi + \alpha$ has smaller variance than that of weighting by the true probability, by $E[m(X)^2]$.
 
 **Proof.** (1.) Integrability: $1/p \le 1/\underline p$, and $E[m(X)^2] \le E[Y^2]$ because $E[(Y - m(X))^2 \mid X] \ge 0$. By taking out what is known and the assumption, $E[YT \mid X] = m(X)p(X)$ and $E[Y^2T \mid X] = (v(X) + m(X)^2)p(X)$, and integrating gives $E[YT/p(X)] = E[m(X)] = \beta$ and $E[Y^2T/p(X)^2] = E[(v(X) + m(X)^2)/p(X)]$, using $T^2 = T$. Hence
 

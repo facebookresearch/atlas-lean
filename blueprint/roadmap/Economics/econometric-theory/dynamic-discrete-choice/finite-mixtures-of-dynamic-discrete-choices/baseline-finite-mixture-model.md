@@ -1,12 +1,12 @@
 # Baseline finite mixture model of dynamic discrete choices
 
-Agents belong to one of $M$ unobserved types $m = 1, \dots, M$ with probabilities $\pi_m > 0$. Each is observed for $T$ periods, choosing $a_t \in A = \{0, 1\}$ in an observed state $x_t$ in a finite set $X$. Under the *baseline assumptions* the choice probabilities $P^m(a_t \mid x_t)$ do not depend on $t$ or on lagged $(x_{t-1}, a_{t-1})$ given $x_t$, and the state transition $f(x_t \mid x_{t-1}, a_{t-1}) > 0$ is common to all types and stationary. The distribution of a history is then
+Agents belong to one of $M$ unobserved types $m = 1, \dots, M$ with probabilities $\pi_m > 0$. Each is observed for $T$ periods, choosing $a_t \in A = \{0, 1\}$ in an observed state $x_t \in X$. Under the *baseline assumptions* the choice probabilities $P^m(a_t \mid x_t)$ do not depend on $t$ or on lagged $(x_{t-1}, a_{t-1})$ given $x_t$, and the state transition $f_t(x_t \mid \{x_\tau, a_\tau\}_{\tau=1}^{t-1}) > 0$ is common to all types. The distribution of a history is then
 
 $$
-P(\{a_t, x_t\}_{t=1}^T) = \sum_{m=1}^M \pi_m\, p^{*m}(x_1, a_1) \prod_{t=2}^T f(x_t \mid x_{t-1}, a_{t-1})\, P^m(a_t \mid x_t),
+P(\{a_t, x_t\}_{t=1}^T) = \sum_{m=1}^M \pi_m\, p^{*m}(x_1, a_1) \prod_{t=2}^T f_t(x_t \mid \{x_\tau, a_\tau\}_{\tau=1}^{t-1})\, P^m(a_t \mid x_t),
 $$
 
-with type-specific initial distributions $p^{*m}$. Because $f$ is the same for every type, summing this distribution over $a_t$ and over all periods other than $t - 1$ and $t$ gives $P(x_t \mid x_{t-1}, a_{t-1}) = f(x_t \mid x_{t-1}, a_{t-1})$ whenever $P(x_{t-1}, a_{t-1}) > 0$, so $f$ is the observed conditional law of $x_t$ given $(x_{t-1}, a_{t-1})$ at every transition of a history of positive probability. As $f > 0$, dividing by it gives the observable function
+with type-specific initial distributions $p^{*m}$. Since the transition function is nonparametrically identified directly from the observed data, it may be treated as known. As $f_t > 0$, dividing by it gives the observable function
 
 $$
 \tilde P(\{a_t, x_t\}_{t=1}^T) = \sum_{m=1}^M \pi_m\, p^{*m}(x_1, a_1) \prod_{t=2}^T P^m(a_t \mid x_t),

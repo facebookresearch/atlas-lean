@@ -26,7 +26,7 @@ Because $\hat I$ contains $\hat I_1$, a control that the treatment-equation sele
 
 ## Depends on
 
-None: the definition uses only conditional expectations, least squares and index sets; the variable selectors are inputs.
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

@@ -20,14 +20,13 @@ In the setting of [tests under a weak convergence assumption](testing-under-a-we
 
     for every $m \in \mathcal M$.
 
-So a test that beats $\hat\varphi^*_T$ in asymptotic weighted average power under some model with $X_T \to P(\theta)$ weakly must over-reject asymptotically under another such model.
 
-Part 1 is [proved on its own page](plug-in-limiting-tests-keep-their-limiting-properties.md) for any limiting test of level $\alpha$ satisfying (5) and (6).
+Part 1 is [proved on its own page](plug-in-limiting-tests-keep-their-limiting-properties.md).
 
 ## Depends on
 
 - [Tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md)
-- [A plug-in test based on an almost everywhere continuous limiting test keeps its limiting properties](plug-in-limiting-tests-keep-their-limiting-properties.md)
+- [The plug-in efficient limiting test keeps its limiting properties](plug-in-limiting-tests-keep-their-limiting-properties.md)
 
 ## Proof depends on
 
