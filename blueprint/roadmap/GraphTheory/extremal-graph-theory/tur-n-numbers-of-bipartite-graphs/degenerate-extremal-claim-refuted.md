@@ -1,4 +1,4 @@
-# Counterexample to the Erdős–Simonovits degeneracy conjecture
+# Negation of the Erdős–Simonovits degeneracy conjecture, as a statement
 
 It is not true that for
 every finite simple graph $H$ and every natural number $r \ge 1$ such that $H$ is bipartite and
@@ -8,8 +8,8 @@ graph on $n$ vertices containing no copy of $H$) is $O(n^{2 - 1/r})$ as $n \to \
 
 An internal OpenAI model constructed a connected bipartite $2$-degenerate graph $H$ with
 $\mathrm{ex}(n; H) \ge c n^{3/2 + \varepsilon}$ for all large $n$, for some constants $c > 0$ and
-$\varepsilon > 0$; erdosproblems.com/146 records the conjecture as disproved.
+$\varepsilon > 0$.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problem #146, erdosproblems.com (live page, LaTeX source and forum threads read 2026-10-22), https://www.erdosproblems.com/146; OpenAI, Ten proofs (section disproving the Erdős degeneracy conjecture), 2026, https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
+- T. F. Bloom, Erdős Problem #146, erdosproblems.com (live page, LaTeX source and forum threads read 2026-10-22), https://www.erdosproblems.com/146 (listed as "disproved (Lean)" in teorth/erdosproblems, data/problems.yaml at commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 7 December 2026); OpenAI, Ten proofs (section disproving the Erdős degeneracy conjecture), 2026, https://cdn.openai.com/pdf/ten-proofs-oai.pdf.

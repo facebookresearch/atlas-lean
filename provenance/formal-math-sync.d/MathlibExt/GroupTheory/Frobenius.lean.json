@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/Frobenius.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "800e1a24a9d55dfbfa386416ddb5ed63a6b4cb03e482fa6cce5b4a3f5d519dc8", "rationale": "Moved from WantedExt/GroupTheory/FrobeniusWanted.lean (retired row) when its theorem_wanted frobenius_kernel_isNormal was proved: same declaration name, statement and docstring, the module documentation kept with a title, summary sentence and proof outline added, the lean-eval attribution restated for the adapted portions, Batteries.Util.ProofWanted no longer imported, declaration-local linter options, and the proof with its private lemmas. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
