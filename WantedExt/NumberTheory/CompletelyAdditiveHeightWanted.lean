@@ -19,6 +19,8 @@ The statement `matula_isGreatest_level` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel`.
 The statement `canonicalSeq_averageOrder` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder`.
+The statement `canonicalSeq_planePartitionProfile_growth` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth`.
 
 A height function is a completely additive `H : ℕ → ℕ` (on positive integers) with `H(p) ≥ 1`
 for every prime `p` and only finitely many primes at each height `n ≥ 1`. Primes are indexed
@@ -42,6 +44,7 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth
 
 namespace MetaMathlibExt
 
@@ -132,36 +135,6 @@ public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHei
       Asymptotics.IsEquivalent atTop
         (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
         (fun x : ℝ => A / r * x ^ r)
-
-/-- **Growth for the plane partition profile.** Let $H_{\mathrm{seq}}$ be the canonical
-sequential realization of the profile $\pi_k = k$ for $k \ge 1$, let
-$S(x) = \sum_{p \le x} H_{\mathrm{seq}}(p)/p$ (the sum over primes $p \le x$) and
-$F(x) = \sum_{1 \le n \le x} H_{\mathrm{seq}}(n)$, and let $m(x)$ be the number of primes
-$p \le x$. Then, as $x \to \infty$ over the reals,
-$S(x) \sim 2\sqrt{2}\, \sqrt{m(x)} / \log m(x)$,
-$S(x) = \Theta\bigl(x^{1/2} / (\log x)^{3/2}\bigr)$, $F(x) = \Theta\bigl(x\, S(x)\bigr)$ and
-$F(x) = \Theta\bigl(x^{3/2} / (\log x)^{3/2}\bigr)$, where $f = \Theta(g)$ means $f = O(g)$ and
-$g = O(f)$.
-
-Here the partial sums are $k(k+1)/2 \sim k^2/2$, so this is the case $\alpha = 2$, $C = 1/2$ of
-the general growth laws.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Corollary 4 (`integers-2026-A116-cor-4`). -/
-public theorem_wanted canonicalSeq_planePartitionProfile_growth :
-    Asymptotics.IsEquivalent atTop
-        (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight (fun k => k) p : ℝ) / p)
-        (fun x : ℝ => 2 * Real.sqrt 2 *
-          (Real.sqrt (Nat.primeCounting ⌊x⌋₊) / Real.log (Nat.primeCounting ⌊x⌋₊))) ∧
-      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight (fun k => k) p : ℝ) / p) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 / 2 : ℝ) / Real.log x ^ (3 / 2 : ℝ)) ∧
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (canonicalSeqHeight (fun k => k) n : ℝ)) =Θ[atTop]
-        (fun x : ℝ => x * ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight (fun k => k) p : ℝ) / p) ∧
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (canonicalSeqHeight (fun k => k) n : ℝ)) =Θ[atTop]
-        (fun x : ℝ => x ^ (3 / 2 : ℝ) / Real.log x ^ (3 / 2 : ℝ))
 
 end
 
