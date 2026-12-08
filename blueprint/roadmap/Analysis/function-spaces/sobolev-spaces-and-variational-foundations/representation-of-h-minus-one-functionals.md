@@ -8,7 +8,7 @@ $$
 \langle f, v \rangle = \int_U f^0 v\,dx + \sum_{i=1}^n \int_U f^i \partial_i v\,dx.
 $$
 
-Moreover, the dual norm satisfies
+Moreover, with $\|v\|_{H^1(U)} = \bigl(\int_U |v|^2 + |Dv|^2\,dx\bigr)^{1/2}$ in the definition of $\|f\|_{H^{-1}(U)}$, the dual norm satisfies
 
 $$
 \|f\|_{H^{-1}(U)} = \inf \Bigl\{ \Bigl( \sum_{i=0}^n \|f^i\|_{L^2(U)}^2 \Bigr)^{1/2} : f = f^0 - \sum_{i=1}^n \partial_i f^i \text{ in } H^{-1}(U) \Bigr\},

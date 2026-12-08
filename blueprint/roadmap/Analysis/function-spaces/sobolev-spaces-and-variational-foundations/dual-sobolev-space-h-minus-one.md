@@ -5,8 +5,10 @@ The negative-order Sobolev space $H^{-1}(U)$ is the continuous dual space of the
 Let $U \subseteq \mathbb{R}^n$ be an open set. Define $H^{-1}(U) = (H^1_0(U))'$, the Banach space of all bounded linear functionals $f : H^1_0(U) \to \mathbb{R}$, with dual pairing $\langle f, v \rangle = f(v)$ for $v \in H^1_0(U)$ and norm
 
 $$
-\|f\|_{H^{-1}(U)} = \sup \bigl\{ \langle f, v \rangle : v \in H^1_0(U),\; \|v\|_{H^1(U)} \le 1 \bigr\}.
+\|f\|_{H^{-1}(U)} = \sup \bigl\{ \langle f, v \rangle : v \in H^1_0(U),\; \|v\|_{H^1(U)} \le 1 \bigr\},
 $$
+
+where $\|v\|_{H^1(U)} = \bigl(\int_U |v|^2 + |Dv|^2\,dx\bigr)^{1/2}$.
 
 Identifying $L^2(U)$ with its own dual via the $L^2$ inner product yields the Gelfand (rigged Hilbert) triple
 
@@ -23,6 +25,7 @@ with continuous and dense embeddings, where $g \in L^2(U)$ acts on $v \in H^1_0(
 
 ## Proof depends on
 
+- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](zero-boundary-sobolev-space-wkp0.md)
 - [Completeness of Sobolev spaces on open domains](completeness-of-sobolev-spaces-on-domains.md)
 - [Sobolev space $H^1_0(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
 
