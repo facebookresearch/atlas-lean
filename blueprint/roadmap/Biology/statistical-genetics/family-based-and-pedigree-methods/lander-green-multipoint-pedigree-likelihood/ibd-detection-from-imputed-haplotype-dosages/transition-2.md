@@ -1,3 +1,4 @@
-# Transition
+# Five-state IBD transition matrix
 
-Transition probabilities over a genetic distance `r` in Morgans.
+The matrix exponential
+`exp (r • generator ibdIn ibdOut ibdSwitch)`, for a genetic distance `r` in Morgans.

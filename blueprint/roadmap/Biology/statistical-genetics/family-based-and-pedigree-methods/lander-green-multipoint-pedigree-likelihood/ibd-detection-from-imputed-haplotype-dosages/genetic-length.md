@@ -1,3 +1,3 @@
 # Genetic Length
 
-Genetic length between the endpoint markers, in Morgans.
+The genetic length `pos(end) - pos(start)` of a segment, in Morgans.
