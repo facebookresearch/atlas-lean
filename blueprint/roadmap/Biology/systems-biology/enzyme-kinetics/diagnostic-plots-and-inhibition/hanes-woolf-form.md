@@ -8,11 +8,7 @@ $$\frac{s}{v(s)}=\frac{K_m}{V}+\frac{1}{V}\,s.$$
 
 The points $(s,\,s/v(s))$, $s>0$, are exactly the points of the line $y=K_m/V+x/V$ with $x>0$; it has slope $1/V$, $y$-intercept $K_m/V$ and $x$-intercept $-K_m$. Its slope and intercept are, respectively, the intercept and slope of the [double-reciprocal line](lineweaver-burk-double-reciprocal-form.md).
 
-The identity is exact for the rate law; with measured rates the substrate concentration appears on both axes and the error of $v$ is transformed, so the three straight-line forms give different estimates from the same data.
-
 ## Expansion
-
-For $s>0$, $v(s)>0$ and $s/v=(K_m+s)/V$. The comparison with the double-reciprocal line is a reading of the two equations: $K_m/V$ is the slope there and the intercept here, $1/V$ the intercept there and the slope here.
 
 Statement prerequisites:
 
