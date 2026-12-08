@@ -1,3 +1,4 @@
 # Suffix Key
 
-Two distinct terminators separate the two sets of suffixes.
+The suffix of the selected string from the zero-based offset `k`, followed by that string's
+own terminator; the two strings get distinct terminators.

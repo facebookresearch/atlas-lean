@@ -2,13 +2,6 @@
 
 Irredundant and underlying common subwords of two sequences and the alignment-free distance built on them.
 
-- [Occurs At](occurs-at.md)
-- [Common Subword](common-subword.md)
-- [Covered At](covered-at.md)
-- [Uncovered At](uncovered-at.md)
-- [Irredundant Common Subwords](irredundant-common-subwords.md)
-- [Matching Statistics](matching-statistics.md)
-- [Superposition](superposition.md)
 - [Tree Node](tree-node.md)
 - [Source String](source-string.md)
 - [Suffix Key](suffix-key.md)

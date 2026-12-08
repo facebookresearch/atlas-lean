@@ -1,3 +1,4 @@
 # Node Key
 
-The node's path; this decoder is specification data, outside extraction.
+The label of the path from the root to the node: the first `depth` letters of its sample
+suffix key.

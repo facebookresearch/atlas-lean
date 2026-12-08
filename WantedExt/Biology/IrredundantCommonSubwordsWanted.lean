@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixTree
+public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Set.Card
@@ -20,49 +21,8 @@ public import Mathlib.Data.Set.Card
 namespace WantedExt.Biology.IrredundantCommonSubwordsWanted
 
 open Cslib.Algorithms.Lean
-
-/-- A nonempty contiguous word starts at the one-based position `k` in `s`. -/
-def OccursAt {α : Type*} (s w : List α) (k : ℕ) : Prop :=
-  0 < w.length ∧ 1 ≤ k ∧ k - 1 + w.length ≤ s.length ∧
-    w <+: SuffixArray.suffix s (k - 1)
-
-/-- A nonempty word occurs in both strings, as detected by their suffix trees. -/
-def CommonSubword {α : Type*} [DecidableEq α] (s₁ s₂ w : List α) : Prop :=
-  0 < w.length ∧
-    (SuffixTree.suffixTree s₁).hasPrefix (w.map some) = true ∧
-    (SuffixTree.suffixTree s₂).hasPrefix (w.map some) = true
-
-/-- The occurrence at `k` is contained in an occurrence of a different common word. -/
-def CoveredAt {α : Type*} [DecidableEq α] (s₁ s₂ s w : List α) (k : ℕ) : Prop :=
-  ∃ v : List α, CommonSubword s₁ s₂ v ∧ v ≠ w ∧
-    ∃ p : ℕ, OccursAt s v p ∧ p ≤ k ∧ k + w.length ≤ p + v.length
-
-/-- An occurrence is not contained in any occurrence of another common word. -/
-def UncoveredAt {α : Type*} [DecidableEq α] (s₁ s₂ s w : List α) (k : ℕ) : Prop :=
-  OccursAt s w k ∧ ¬ CoveredAt s₁ s₂ s w k
-
-/-- Common words with an uncovered occurrence in at least one of the two strings. -/
-def irredundantCommonSubwords {α : Type*} [DecidableEq α] (s₁ s₂ : List α) :
-    Set (List α) :=
-  {w | CommonSubword s₁ s₂ w ∧
-    ((∃ k : ℕ, UncoveredAt s₁ s₂ s₁ w k) ∨
-      (∃ k : ℕ, UncoveredAt s₁ s₂ s₂ w k))}
-
-/-- The longest common word starting at `i`; zero if none exists or `i` is invalid. -/
-noncomputable def matchingStatistics {α : Type*} [DecidableEq α]
-    (s₁ s₂ : List α) (i : ℕ) : ℕ := by
-  classical
-  exact ((Finset.range (s₁.length + 1)).filter fun ℓ =>
-    ∃ w : List α, CommonSubword s₁ s₂ w ∧ OccursAt s₁ w i ∧ ℓ = w.length).sup id
-
-/-- Superimpose the scores `|w| - j + 1` at `k + j - 1` for every occurrence of each
-word in `W`. All possible scores lie in `0, …, |s|`; an empty maximum is zero. -/
-noncomputable def superposition {α : Type*} (s : List α) (W : Set (List α))
-    (i : ℕ) : ℕ := by
-  classical
-  exact ((Finset.range (s.length + 1)).filter fun ℓ =>
-    ∃ w ∈ W, ∃ k j : ℕ, OccursAt s w k ∧ 1 ≤ j ∧ j ≤ w.length ∧
-      k + j - 1 = i ∧ ℓ = w.length - j + 1).sup id
+open Cslib.Algorithms.Lean.StringMatching (occurrences)
+open Domains.Biology.ComputationalBiology.IrredundantCommonSubwords
 
 /-- A compact tree node. `sample` describes its path by a suffix and a depth;
 `leaf` is absent at internal nodes. Suffix offsets and node IDs are zero-based. -/
@@ -77,11 +37,13 @@ structure TreeNode where
 def sourceString {α : Type*} (s₁ s₂ : List α) (c : Bool) : List α :=
   if c then s₂ else s₁
 
-/-- Two distinct terminators separate the two sets of suffixes. -/
+/-- The suffix of the selected string from the zero-based offset `k`, followed by that string's
+own terminator; the two strings get distinct terminators. -/
 def suffixKey {α : Type*} (s₁ s₂ : List α) (c : Bool) (k : ℕ) : List (Sum α Bool) :=
   ((sourceString s₁ s₂ c).drop k).map Sum.inl ++ [Sum.inr c]
 
-/-- The node's path; this decoder is specification data, outside extraction. -/
+/-- The label of the path from the root to the node: the first `depth` letters of its sample
+suffix key. -/
 def nodeKey {α : Type*} (s₁ s₂ : List α) (v : TreeNode) : List (Sum α Bool) :=
   (suffixKey s₁ s₂ v.sample.1 v.sample.2).take v.depth
 
@@ -204,49 +166,49 @@ def extractionSpace (t : Array TreeNode) (x : ExtractionState) : ℕ :=
   6 * t.size + 2 * x.masks.size + x.best.size + x.marked.size +
     x.first.size + x.second.size + 2 * x.output.length + 16
 
-/-- The specified extraction algorithm, with a linear transition budget. -/
+/-- Runs the extraction machine from the empty state for at most `32 * (n + m + 1)`
+transitions. -/
 def extract (t : Array TreeNode) (n m : ℕ) : ExtractionState × ℕ :=
   extractionRun t n m (32 * (n + m + 1)) default
 
-/-- For finite strings, irredundancy means a nonempty common word has an uncovered
-occurrence in either string. Superimposing every irredundant word's decreasing score
-vector on every occurrence in the first string reconstructs its matching statistics.
-Any such word with an uncovered occurrence specifically in the first string is necessary.
-There are at most `s₁.length + s₂.length` irredundant words.
+/-- **Irredundant common subwords, matching statistics and their linear-time extraction.** For
+lists `s₁` and `s₂`, with positions counted from `0`: the matching statistics of `s₁` against
+`s₂` are the superimposed scores of the irredundant common subwords
+(`matchingStatistic_eq_superimposedScore`); a common subword with an occurrence in `s₁` that is
+not covered by other common subwords is irredundant and cannot be omitted
+(`superimposedScore_erase_lt_matchingStatistic`); and there are at most
+`s₁.length + s₂.length` irredundant common subwords (`card_irredundantSubwords_le`).
 
-The specified machine extracts exactly these words from any supplied compact generalized
-suffix tree. It halts within `32 * (s₁.length + s₂.length + 1)` bounded instruction blocks,
-using at most `64 * (s₁.length + s₂.length + 1)` live RAM cells at every intermediate state.
-Each block has a fixed number of word-RAM instructions; indices and arithmetic fit in
-words of logarithmic size. Output consists of unique node descriptors; materializing
-all decoded word lists is outside the bound. Tree construction is outside extraction,
-in particular the imported naive `SuffixTree.suffixTree` constructor.
-
-Positions and score indices are one-based, with `k + j - 1 = i`. Empty input strings
-are allowed and an empty maximum is zero. Tree indices and suffix offsets are zero-based.
+A compact generalized suffix tree of `s₁` and `s₂` exists, and on any such tree the specified
+extraction machine halts in phase `8` within `32 * (s₁.length + s₂.length + 1)` bounded
+instruction blocks, using at most `64 * (s₁.length + s₂.length + 1)` live RAM cells (as
+`extractionSpace` counts them) at every intermediate state. It outputs distinct node IDs of the
+tree whose words are pairwise distinct and are exactly the irredundant common subwords. Each
+block has a fixed number of instructions in the word-RAM model, with words of logarithmic size.
+Output consists of unique node descriptors; materializing all decoded word lists is outside the
+bound. Tree construction is outside extraction, in particular the imported naive
+`SuffixTree.suffixTree` constructor.
 
 Source: M. Comin and D. Verzotto, "Alignment-free phylogeny of whole genomes using underlying
-subwords", Algorithms for Molecular Biology 7 (2012), 34, Definition 1, Proposition 1
-and complexity analysis, https://doi.org/10.1186/1748-7188-7-34. -/
+subwords", Algorithms for Molecular Biology 7 (2012), 34, Definition 1, Proposition 1 and
+"Discovery of the irredundant common subwords", https://doi.org/10.1186/1748-7188-7-34. -/
 public theorem_wanted matchingStatistics_eq_superposition_and_linear_extraction
     {α : Type*} [DecidableEq α] (s₁ s₂ : List α) :
-    (∀ i : ℕ, 1 ≤ i → i ≤ s₁.length →
-      matchingStatistics s₁ s₂ i =
-        superposition s₁ (irredundantCommonSubwords s₁ s₂) i) ∧
-    (∀ w ∈ irredundantCommonSubwords s₁ s₂,
-      (∃ k : ℕ, UncoveredAt s₁ s₂ s₁ w k) →
-      ∃ i : ℕ, 1 ≤ i ∧ i ≤ s₁.length ∧
-        superposition s₁ (irredundantCommonSubwords s₁ s₂ \ {w}) i <
-          matchingStatistics s₁ s₂ i) ∧
-    (irredundantCommonSubwords s₁ s₂).Finite ∧
-    (irredundantCommonSubwords s₁ s₂).ncard ≤ s₁.length + s₂.length ∧
+    (∀ i : ℕ, matchingStatistic s₁ s₂ i =
+      superimposedScore s₁ (irredundantSubwords s₁ s₂) i) ∧
+    (∀ (w : List α) (k : ℕ), IsCommonSubword s₁ s₂ w → k ∈ occurrences w s₁ →
+      ¬ IsCovered s₁ s₂ s₁ w k →
+      w ∈ irredundantSubwords s₁ s₂ ∧
+        superimposedScore s₁ ((irredundantSubwords s₁ s₂).erase w) k <
+          matchingStatistic s₁ s₂ k) ∧
+    (irredundantSubwords s₁ s₂).card ≤ s₁.length + s₂.length ∧
     (∃ t : Array TreeNode, GeneralizedSuffixTree s₁ s₂ t) ∧
     (∀ t : Array TreeNode, GeneralizedSuffixTree s₁ s₂ t →
       let r := extract t s₁.length s₂.length
       r.1.phase = 8 ∧ r.1.output.Nodup ∧
       (∀ v ∈ r.1.output, v < t.size) ∧
       Set.InjOn (nodeWord s₁ s₂ t) {v | v ∈ r.1.output} ∧
-      (∀ w : List α, w ∈ irredundantCommonSubwords s₁ s₂ ↔
+      (∀ w : List α, w ∈ irredundantSubwords s₁ s₂ ↔
         ∃ v ∈ r.1.output, nodeWord s₁ s₂ t v = w) ∧
       r.2 ≤ 32 * (s₁.length + s₂.length + 1) ∧
       (∀ fuel : ℕ, extractionSpace t
