@@ -29,7 +29,7 @@ namespace MathlibExt.Probability.NoThreeWayMLECollapsingAIMComputationProblem22W
 
 /-!
 Source: AIM workshop Computational algebraic statistics, problem list, Conjecture 8. UnsolvedMath
-record UM-20001184 (`AIM-COMPUTATION-0022`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20001184 (`AIM-COMPUTATION-0022`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Do not exist for all collapsings' is read as 'do not exist for every collapsing to exist', i.e. the
 MLE fails to exist for some collapsing (the detection reading): this is the reading for which the

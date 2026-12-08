@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.MinimalLocalNonSubformationKourovka9Problem60Wa
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.60 (A. N.
 Skiba and L. A. Shemetkov). UnsolvedMath record UM-00700593 (`KOU-9.60`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Formations of finite groups are `FiniteGroupClass` predicates with `IsFormation` from the 13.51
 entry (closed under homomorphic images and finite subdirect products). "Local" is the shared

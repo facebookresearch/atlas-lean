@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CountableFamilyGeneratingVarietiesKourovka4Problem47Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "580592909f44c3eb299cbb4df258b983268fcb7370f04a952419d7af4a2be86f", "rationale": "Import the group laws from their proved module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1a7696b5192a90ae2440b6e1c33702d53254c075387c77bf4ef6a6fdc7edbc1d"}
+  ]
+}
