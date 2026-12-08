@@ -29,7 +29,7 @@ Statistical Package", Genetics (2014), https://doi.org/10.1534/genetics.114.1644
 
 @[expose] public section
 
-namespace WantedExt.Biology.BayesianRKHSRegressionWanted
+namespace Domains.Biology.StatisticalGenetics.BayesianRKHSRegression
 
 open Matrix MeasureTheory ProbabilityTheory Filter
 open MathlibExt.Biology.StatisticalGenetics.MixedModel
@@ -97,4 +97,4 @@ noncomputable def offDiagonalMedian {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   exact s.Nonempty ∧ s.card ≤ 2 * (s.filter (fun ij => A ij.1 ij.2 ≤ m)).card ∧
     s.card ≤ 2 * (s.filter (fun ij => m ≤ A ij.1 ij.2)).card
 
-end WantedExt.Biology.BayesianRKHSRegressionWanted
+end Domains.Biology.StatisticalGenetics.BayesianRKHSRegression

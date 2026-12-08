@@ -18,7 +18,7 @@ Small marker vectors exercise the average squared distance, the Gaussian kernel 
 and at bandwidth zero, the kernel matrix, and the off-diagonal median of a one-individual sample.
 -/
 
-open WantedExt.Biology.BayesianRKHSRegressionWanted
+open Domains.Biology.StatisticalGenetics.BayesianRKHSRegression
 
 -- Two markers: squared differences 0 and 4 average to 2.
 example : markerDistance 2 ![1, 2] ![1, 4] = 2 := by

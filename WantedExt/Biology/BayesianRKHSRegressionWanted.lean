@@ -24,6 +24,7 @@ open Matrix MeasureTheory ProbabilityTheory Filter
 open MathlibExt.Biology.StatisticalGenetics.MixedModel
 open MathlibExt.Analysis.InnerProductSpace.PositiveDefiniteKernel
 open scoped Topology
+open Domains.Biology.StatisticalGenetics.BayesianRKHSRegression
 
 /-- **Bayesian RKHS regression with a Gaussian kernel.** Let $n$ and $p \ge 1$ be natural numbers,
 let $x_1, \dots, x_n \in \mathbb R^p$ be the marker genotype vectors of $n$ individuals, and let $K
