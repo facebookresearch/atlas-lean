@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.MinAbelianNormalFiniteIndexKourovka6Problem49Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.49 (S. A.
-Chechin). UnsolvedMath record UM-00700392 (`KOU-6.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Chechin). UnsolvedMath record UM-00700392 (`KOU-6.49`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The minimal condition for abelian normal subgroups is the absence of a strictly descending sequence
 of abelian normal subgroups. The Archive's group `G` has all abelian normal subgroups satisfying the

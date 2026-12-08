@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.CohnElkiesMagicFunctionsOWR782Problem004Wanted
 /-!
 Source: A. Kumar (with H. Cohn), in Gitter und Anwendungen, Oberwolfach Reports 2 (2005), no. 1, p.
 36, DOI 10.4171/OWR/2005/01. UnsolvedMath record UM-30000163 (`OWR-782-004`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Cohn-Elkies criteria (Theorem 4 of the source abstract): a Schwartz function `f` with `f(0) =
 f̂(0) > 0`, `f(x) ≤ 0` for `|x| ≥ r` and `f̂ ≥ 0`, normalized to `f(0) = f̂(0) = 1`; `f̂(ξ) = ∫ f(x)
