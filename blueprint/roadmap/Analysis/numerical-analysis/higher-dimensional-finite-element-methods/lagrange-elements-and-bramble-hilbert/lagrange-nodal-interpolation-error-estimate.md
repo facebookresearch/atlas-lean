@@ -2,10 +2,10 @@
 
 On a shape-regular family of simplicial triangulations, the degree-$r$ Lagrange nodal interpolant achieves optimal algebraic convergence rates in every Sobolev seminorm $W^{m,p}$ whenever $W^{s,p}$ embeds continuously into continuous functions.
 
-Let $d \ge 1$, let $r \ge 1$, let $1 \le p \le \infty$, and let $s$ be an integer satisfying $1 \le s \le r + 1$ and $s > d / p$ (or $s \ge d$ when $p = 1$), so that $W^{s,p}(\hat{T}) \hookrightarrow C^0(\hat{T})$ on the reference simplex $\hat{T}$ and nodal evaluation is continuous. Let $\mathcal{T}_h$ be a shape-regular conforming simplicial triangulation of a polyhedral domain $\Omega \subset \mathbb{R}^d$ with shape constant $\sigma = \max_{T \in \mathcal{T}_h} h_T / \rho_T$ and mesh size $h = \max_{T \in \mathcal{T}_h} h_T$. Let $I_h$ denote the global degree-$r$ Lagrange nodal interpolant. Then there exists $C = C(d, r, p, \sigma) > 0$ such that for every $T \in \mathcal{T}_h$, every integer $0 \le m \le s$, and every $u \in W^{s,p}(T)$,
+Let $d \ge 1$, let $r \ge 1$, let $1 \le p \le \infty$, and let $s$ be an integer satisfying $1 \le s \le r + 1$ and $s > d / p$ (or $s \ge d$ when $p = 1$), so that $W^{s,p}(\hat{T}) \hookrightarrow C^0(\hat{T})$ on the reference simplex $\hat{T}$ and nodal evaluation is continuous. Let $\mathcal{T}_h$ be a shape-regular conforming simplicial triangulation of a polyhedral domain $\Omega \subset \mathbb{R}^d$ with shape constant $\sigma = \max_{T \in \mathcal{T}_h} h_T / \rho_T$ and mesh size $h = \max_{T \in \mathcal{T}_h} h_T$. Let $I_h$ denote the global degree-$r$ Lagrange nodal interpolant and $I_T$ the local degree-$r$ Lagrange nodal interpolant on $T$, so that $(I_h u)|_T = I_T u$ for continuous $u$. Then there exists $C = C(d, r, p, \sigma) > 0$ such that for every $T \in \mathcal{T}_h$, every integer $0 \le m \le s$, and every $u \in W^{s,p}(T)$,
 
 $$
-|u - I_h u|_{W^{m,p}(T)} \le C \, h_T^{s - m} |u|_{W^{s,p}(T)}.
+|u - I_T u|_{W^{m,p}(T)} \le C \, h_T^{s - m} |u|_{W^{s,p}(T)}.
 $$
 
 Summing the $p$-th powers over all $T \in \mathcal{T}_h$ (with $1 \le p < \infty$, or taking the maximum for $p = \infty$) yields for every $u \in W^{s,p}(\Omega)$,
