@@ -14,15 +14,15 @@ $$\Delta_I = \frac{3\mu_1\bigl(T_1 + e^{-T_1} - 1\bigr)}{3 - 2e^{-T_1}},$$
 
 which depends only on the focal branch.
 
-**Estimator.** Under a local clock ($\mu_2 = \mu_3 = \mu_1$) the expected internal length of discordant gene trees equals $\mu_1$, so with $\bar\Delta_I$ the observed matching-minus-discordant difference and $\bar L_I'$ the observed mean internal length of discordant gene trees, $\bar\delta = \bar\Delta_I / \bar L_I'$ satisfies
+**Estimator.** Under a local clock ($\mu_2 = \mu_3 = \mu_1$) the expected internal length $L_I'$ of discordant gene trees equals $\mu_1$, and for $\mu_1 > 0$ the ratio $\delta = \Delta_I / L_I'$ satisfies
 
-$$\bar\delta = \frac{3\bigl(T_1 + e^{-T_1} - 1\bigr)}{3 - 2e^{-T_1}} .$$
+$$\delta = \frac{3\bigl(T_1 + e^{-T_1} - 1\bigr)}{3 - 2e^{-T_1}} .$$
 
-Replacing $e^{-T_1}$ by $1/(1 + T_1)$ turns this into $\bar\delta (1 + 3T_1) = 3T_1^2$, whose positive root is
+For $T_1 \ge 0$, replacing $e^{-T_1}$ by $1/(1 + T_1)$ turns this equation into $\delta (1 + 3T_1) = 3T_1^2$. For $\delta \ge 0$ its unique nonnegative root is
 
-$$\hat T_1 = \frac{\bar\delta}{2} + \frac{1}{6}\sqrt{3\bar\delta(3\bar\delta + 4)},$$
+$$\hat T_1(\delta) = \frac{\delta}{2} + \frac{1}{6}\sqrt{3\delta(3\delta + 4)},$$
 
-and the SU length estimate is $\hat t_1 = \bar L_I' \, \hat T_1$ (set to a small positive value when $\bar\delta < 0$).
+which is positive exactly when $\delta > 0$. With $\bar\Delta_I$ the observed matching-minus-discordant difference, $\bar L_I' > 0$ the observed mean internal length of discordant gene trees and $\bar\delta = \bar\Delta_I / \bar L_I'$, the SU length estimate is $\hat t_1 = \bar L_I' \, \hat T_1(\bar\delta)$ when $\bar\delta \ge 0$, and a given positive fallback value when $\bar\delta < 0$.
 
 ## Expansion
 

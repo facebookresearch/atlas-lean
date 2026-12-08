@@ -23,23 +23,34 @@ namespace WantedExt.Biology.QuartetInternalLengthWanted
 
 noncomputable section
 
-/-- Independent random joining and Kingman holding times in one population. -/
+/-- Sample space of one population started with `m` lineages: a ranked history of the `m`
+lineages (the order in which pairs of lineages join), paired with holding times, one real
+number for each `k = 2, …, m` (the time spent with `k` lineages). -/
 abbrev PopulationSample (m : ℕ) := RankedHistory m × (Icc 2 m → ℝ)
 
 def populationMeasure (m : ℕ) : Measure (PopulationSample m) :=
   (randomJoining m).prod (piMeasure m)
 
-/-- Elapsed CU time after `q` mergers. Clipping changes only null sets of clock samples. -/
+/-- Coalescent-unit time elapsed after the first `q` mergers in a population started with `m`
+lineages: the sum, over `i < q`, of the holding time with `m - i` lineages clipped at `0`. -/
 def elapsed {m : ℕ} (ω : PopulationSample m) (q : ℕ) : ℝ :=
   ∑ i ∈ range q, max 0 ((KingmanTimes.ofPi m).T (m - i) ω.2)
 
-/-- `none` runs the root population until absorption; `some t` stops at its boundary. -/
+/-- Number of mergers among the `m` lineages of one population. For a population of finite
+coalescent-unit length `t`, it counts the `i < m - 1` whose elapsed time after `i + 1`
+mergers is at most `t`; for the root population, which runs until one lineage is left, it
+is `m - 1`. -/
 def mergerCount {m : ℕ} (t : Option ℝ) (ω : PopulationSample m) : ℕ :=
   match t with
   | none => m - 1
   | some t => #{i ∈ range (m - 1) | elapsed ω (i + 1) ≤ t}
 
-/-- Duration of stretch `i`, including survival after the last merger in a finite branch. -/
+/-- Duration of stretch `i` of one population started with `m` lineages, the period after its
+`i`-th merger while `m - i` lineages remain. For a population of finite coalescent-unit
+length `t`, the stretch is cut at `t`: for `i < m - 1` it is the part of that period
+before `t`, and for `i ≥ m - 1` it is the time from the `i`-th merger to `t`, or `0` if
+that is negative. For the root population it is the holding time with `m - i` lineages,
+clipped at `0`, for `i < m - 1`, and `0` otherwise. -/
 def stretchDuration {m : ℕ} (t : Option ℝ) (ω : PopulationSample m) (i : ℕ) : ℝ :=
   match t with
   | none => if i < m - 1 then max 0 ((KingmanTimes.ofPi m).T (m - i) ω.2) else 0
@@ -53,8 +64,13 @@ structure PopulationState where
   clusters : Finset (Finset (Fin 4))
   internalLength : ℝ
 
-/-- Each two-taxon lineage contributes an internal edge; suppressing a balanced root adds
-the lengths of both such lineages. -/
+/-- Runs one population from the state `s` with substitution rate `μ`, for coalescent-unit
+length `t` (until one lineage is left for the root population): the lineages of `s` merge
+in the sampled random-joining order, for each merger that happens within the population;
+the clades formed are added to the clusters; and the internal length grows by `μ` times
+the time spent by each lineage that carries exactly two of the four taxa. Each two-taxon
+lineage contributes an internal edge; suppressing a balanced root adds the lengths of both
+such lineages. -/
 def runPopulation (t : Option ℝ) (μ : ℝ) (s : PopulationState)
     (ω : PopulationSample s.lineages.length) : PopulationState where
   lineages := mergeAlong s.lineages ω.1 (mergerCount t ω)
@@ -83,7 +99,10 @@ def topologyProbability (T₁ T₂ : ℝ) (E : Finset (Finset (Fin 4)) → Prop)
   classical
   exact quartetExpectation T₁ T₂ 0 0 0 (fun s => if E s.clusters then 1 else 0)
 
-/-- Conditional mean, normalized by the probability of the same unrooted topology event. -/
+/-- Mean SU internal length of the quartet gene tree, conditional on the event `E` about its
+clusters, under `quartetExpectation` with lengths `T₁, T₂` and rates `μ₁, μ₂, μ₃`: the
+expectation of the internal length on `E`, divided by the probability of `E` (so `0` when
+that probability is `0`). -/
 def conditionalInternalMean (T₁ T₂ μ₁ μ₂ μ₃ : ℝ)
     (E : Finset (Finset (Fin 4)) → Prop) : ℝ := by
   classical
@@ -97,17 +116,24 @@ def internalDifference (T₁ T₂ μ₁ μ₂ μ₃ : ℝ) : ℝ :=
   conditionalInternalMean T₁ T₂ μ₁ μ₂ μ₃ (DisplaysSplit 0 1) -
     conditionalInternalMean T₁ T₂ μ₁ μ₂ μ₃ discordant
 
-/-- Nonnegative root of the rational approximation's estimating equation. -/
+/-- Coalescent-unit length estimate `δ / 2 + √(3δ(3δ + 4)) / 6` of the focal internal branch,
+from the ratio `δ` of the observed matching-minus-discordant internal-length difference to
+the observed mean discordant internal length (Tabatabaee, Zhang, Warnow and Mirarab 2023,
+Equation (7), used there for `δ ≥ 0`). -/
 def estimatedCU (δ : ℝ) : ℝ := δ / 2 + Real.sqrt (3 * δ * (3 * δ + 4)) / 6
 
-/-- The fallback `ε` is supplied explicitly because the source specifies no constant. -/
+/-- SU length estimate of the focal internal branch from the observed
+matching-minus-discordant internal-length difference `observedDifference` and the observed
+mean discordant internal length `observedDiscordant`: with `δ = observedDifference /
+observedDiscordant`, it is `observedDiscordant * estimatedCU δ` when `δ ≥ 0` and the given
+fallback value `ε` when `δ < 0`. -/
 def estimatedSU (observedDifference observedDiscordant ε : ℝ) : ℝ :=
   let δ := observedDifference / observedDiscordant
   if δ < 0 then ε else observedDiscordant * estimatedCU δ
 
 /-- **Matching-minus-discordant quartet internal length**, including its three focal-branch
-limits and the local-clock estimator. The finite populations have nonnegative CU lengths
-and substitution rates. Expectations are conditional on the unrooted split, pooling the two
+limits and the local-clock estimator. All CU lengths and substitution rates are nonnegative.
+Expectations are conditional on the unrooted split, pooling the two
 discordant splits; by symmetry either discordant split has the same mean.
 
 Here CU time uses effective gene-copy population size: the page's haploid `N` is the
