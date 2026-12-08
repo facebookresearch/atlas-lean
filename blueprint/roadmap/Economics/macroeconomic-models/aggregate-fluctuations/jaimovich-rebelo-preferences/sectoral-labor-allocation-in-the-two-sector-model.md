@@ -15,18 +15,7 @@ other date-$t$ choices fixed.
 
     Consequently, across two such allocations, $N^c_t$ and $N^i_t$ cannot both be strictly larger at the second.
 
-*Proof.*
-
-- *First-order condition.* A unit of consumption-sector labor raises $C_t$ by $\alpha C_t/N^c_t$, so optimality equates the marginal rate of substitution of hours for consumption with
-    $\alpha C_t/N^c_t$.
-
-- *Part 1.* With $X_t = 1$, the period utility depends on $C_t - \psi N_t^\theta$, and the marginal rate of substitution is $\theta\psi N_t^{\theta-1}$.
-- *Part 2.* With $X_t = C_t$, the period utility depends on $C_t(1 - \psi N_t^\theta)$, and the marginal rate of substitution is $C_t\theta\psi N_t^{\theta-1}/(1 - \psi N_t^\theta)$; dividing by $C_t$ gives the
-    relation. Its left side is strictly increasing in $N_t$ and its right side strictly decreasing in $N^c_t$, so a larger $N^c_t$ requires a smaller $N_t$, hence a smaller $N^i_t$. $\square$
-
-The source states these conditions in its Section III, following Christiano and Fitzgerald, to show that sectoral comovement of hours is impossible with
-KPR preferences and possible with GHH preferences; this page derives the KPR relation directly from the first-order conditions. The source's numerical
-results for intermediate $\gamma$ are not stated here.
+The source states these conditions in its Section III, following Christiano and Fitzgerald, to show that sectoral comovement of hours is impossible with KPR preferences and possible with GHH preferences. The source's numerical results for intermediate $\gamma$ are not stated here.
 
 ## Depends on
 

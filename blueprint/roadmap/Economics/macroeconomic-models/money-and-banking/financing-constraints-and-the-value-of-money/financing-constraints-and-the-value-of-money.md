@@ -1,7 +1,7 @@
 # Financing constraints and the value of money
 
 Entrepreneurs have log utility and discount factor $\beta \in (0, 1)$. With capital $k$ and labor $\ell$, an entrepreneur produces $y = Ak^\gamma\ell^{1-\gamma}$, where $0 < \gamma < 1$; capital depreciates to
-$\lambda k$, with $0 < \lambda < \beta$. A unit measure of workers has period utility $U[c' - \omega\ell'^{1+\nu}/(1+\nu)]$, where $\omega, \nu > 0$, and consumes its labor income. Each period an
+$\lambda k$, with $0 < \lambda < \beta$. A unit measure of workers has period utility $U[c' - \omega\ell'^{1+\nu}/(1+\nu)]$, where $\omega, \nu > 0$ and $U$ is increasing and strictly concave. Each period an
 entrepreneur can invest with probability $\pi \in (0, 1)$. Investment is financed by issuing equity against at most a fraction $\theta \in (0, 1)$ of new capital, and by reselling at most a fraction
 $\phi \in (0, 1)$ of equity holdings.
 
@@ -46,7 +46,7 @@ $\phi \in (0, 1)$ of equity holdings.
 
     Hence $\Phi < 0$. $\square$
 
-Part 1 was also checked numerically: solving the labor market directly for five random parameter sets reproduces $r = aK^{\alpha-1}$ to ten digits. The source states
+The source states
 part 1 as its equations (11)–(12), and part 2 in the text after Assumption 2. Its Claims 1–2, on the first-best allocation under Condition 1 and on valued money with $q > 1$ under Assumption 2, are not stated here,
 nor are the dynamic responses to liquidity and productivity shocks and the monetary policy analysis.
 

@@ -11,10 +11,10 @@ can consume but not produce.
 - Before trade, competitive banks take nominal deposits $d$ at rate $i_d$ and make nominal loans $\ell$ at rate $i$, both one-period, to be settled in the second market.
 
 **Second market.** All agents consume $x$ with utility $U(x)$, where $U' > 0$, $U'' \le 0$, $U'(0) = \infty$ and $U'(\infty) = 0$, and produce $h$ at disutility $h$. Loans are repaid and deposits
-redeemed here. The money stock grows at the gross rate $\gamma > 0$, through lump-sum transfers.
+redeemed here. The per-capita money stock grows at the gross rate $\gamma > 0$, $M = \gamma M_{-1}$, through lump-sum transfers $(\gamma - 1)M_{-1}$: $\tau_1M_{-1}$ at the start of the first market and $\tau_2M_{-1}$ in the second, with $\tau_1 + \tau_2 = \gamma - 1$ and $\tau_1 = (1 - n)\tau_b + n\tau_s$, where buyers receive $\tau_bM_{-1}$ and sellers $\tau_sM_{-1}$. Subscripts $+1$ and $-1$ mark next-period and previous-period values.
 
 **Values.** With $\phi$ the real price of money in the second market and $p$ the nominal price in the first, an agent with money $m$, loans $\ell$ and deposits $d$
-entering the second market has
+entering the second market has, with $V(m)$ the expected value of entering the first market with money $m$,
 
 $$W(m, \ell, d) = \phi\bigl[m + \tau_2M_{-1} - (1+i)\ell + (1+i_d)d\bigr] + \max_{x, m_{+1}}\bigl[U(x) - x - \phi m_{+1} + \beta V_{+1}(m_{+1})\bigr],$$
 

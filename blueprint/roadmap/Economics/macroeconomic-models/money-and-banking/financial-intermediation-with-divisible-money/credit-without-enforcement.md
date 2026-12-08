@@ -25,20 +25,10 @@ forever, and lump-sum taxes are infeasible, so $\gamma \ge 1$. Write hats for th
 
     $$\Psi(q_b, \hat q_b) = u(q_b) - u(\hat q_b) - c'(q_s)(q_b - \hat q_b) \ge 0 .$$
 
-*Proof.*
-
-- *Interest rate.* Substituting the third equation into the first gives $(\gamma - \beta)/\beta = (1-n)i + ni = i$.
-- *Deviator's consumption.* The second equation then reads $u'(\hat q_b)/c'(q_s) = 1 + i/(1-n) > 1 + i = u'(q_b)/c'(q_s)$, so $u'(\hat q_b) > u'(q_b)$ and $\hat q_b < q_b$, because $u'$ is strictly decreasing.
-- *Default gain.* By strict concavity of $u$ and $q_b > \hat q_b$,
-
-    $$u(q_b) - u(\hat q_b) > u'(q_b)(q_b - \hat q_b) = (1+i)c'(q_s)(q_b - \hat q_b) \ge c'(q_s)(q_b - \hat q_b),$$
-
-    so $\Psi > 0$, and in particular $\Psi \ge 0$. $\square$
-
 The source's Lemma 3 states $\Psi \ge 0$ and derives the formula for $\phi\bar\ell$ from the condition that a borrower prefers repaying to permanent exclusion; the proof of its Proposition 4 uses $i = (\gamma - \beta)/\beta$. The derivation of that formula and its Propositions 4–5 (existence and optimal inflation) are not stated here.
 
 The content of the source's Proposition 2 is part 4 of [monetary equilibrium with enforced credit](monetary-equilibrium-with-enforced-credit.md). Its bargaining variant (Section 4)
-and Figure 3 are also not stated. The proofs above are this page's own.
+and Figure 3 are also not stated.
 
 ## Depends on
 

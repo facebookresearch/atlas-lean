@@ -1,6 +1,6 @@
 # Monomial rules for Gaussian integrals
 
-Let $\varepsilon \sim N(0, \Sigma)$ on $\mathbb{R}^N$ with $\Sigma = \Omega\Omega^\top$, $\Omega$ invertible, and write $e_h$ for the unit vectors. For a function $G$ the *monomial rules* are
+Let $\varepsilon \sim N(0, \Sigma)$ on $\mathbb{R}^N$ with $\Sigma$ symmetric positive definite and $\Sigma = \Omega\Omega^\top$ its Cholesky decomposition ($\Omega$ lower triangular with strictly positive diagonal entries), and write $e_h$ for the unit vectors. For a function $G$ the *monomial rules* are
 
 $$M_1(G) = \frac{1}{2N}\sum_{h=1}^N\bigl[G(\sqrt N\,\Omega e_h) + G(-\sqrt N\,\Omega e_h)\bigr],$$
 

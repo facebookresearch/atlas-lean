@@ -12,20 +12,7 @@ and assume $\varphi^{n*} < u'(0)$.
 
     $$\varphi^m \to \frac{\kappa}{1 + \theta\iota},\qquad y^m \to D\Bigl(\frac{1 + \iota}{1 + \theta\iota}\kappa\Bigr) .$$
 
-*Proof.*
-
-- *Applicability.* The thresholds of the linked pages depend on $\alpha$ as
-
-    $$\varphi^n = \kappa + \frac{1 - \alpha\theta}{\alpha\theta}(\kappa - \underline\kappa),\qquad \bar\iota = \frac{1}{\alpha\theta}\cdot\frac{\kappa - \underline\kappa}{\underline\kappa} .$$
-
-    As $\alpha \to 1$, $\varphi^n$ decreases to $\varphi^{n*}$, so $\varphi^n < u'(0)$ for $\alpha$ close to $1$; under the assumptions of part 2, also $0 < \alpha\theta < 1$. For $\alpha < 1$, $\bar\iota > \bar\iota^*$, so every $\iota \in (0, \bar\iota^*]$ lies in
-    $(0, \bar\iota)$, and both linked results apply.
-
-- *Corollary 1.* Consumption is $D(\varphi^n)$ and production is $D(\varphi^n)/\alpha$. Since $u'$ is continuous and strictly decreasing, $D$ is continuous, so both converge to $D(\varphi^{n*})$.
-- *Corollary 2.* By the stationary equilibrium, $\varphi^m = \kappa/(1 + \alpha\theta\iota)$ and $y^m = D((1 + \iota)\varphi^m)$, which converge to the stated limits by continuity of $D$. Then
-    $Z_1 = (1 - \alpha)y^m \to 0$, $Z_2 = \varphi^mZ_1 \to 0$, $1/p_{it} = Z_i/M_t \to 0$ and $1/\mathcal V = 1 - \alpha \to 0$. $\square$
-
-The source states these as corollaries of its Propositions 2 and 3 without separate proofs; the proofs are this page's own. It states
+The source states these as corollaries of its Propositions 2 and 3 without separate proofs. It states
 Corollary 2 for $\iota \in [0, \bar\iota^*]$; the case $\iota = 0$, where the stationary monetary equilibrium is not unique, is not stated here. The source's discussion of
 the comparison between the two limits is not stated here.
 

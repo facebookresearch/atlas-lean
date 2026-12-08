@@ -2,7 +2,7 @@
 
 In the [credit economy with limited commitment](credit-economy-with-limited-commitment.md), let
 
-$$U^1(x, y) = \frac{x^{1-a}}{1 - a} - y,\qquad U^2(y, x) = y - \frac{x^{1+\gamma}}{1 + \gamma},\qquad 0 \le a < 1,\ \gamma > 0,\ 0 < \lambda \le 1,$$
+$$U^1(x, y) = \frac{x^{1-a}}{1 - a} - y,\qquad U^2(y, x) = y - \frac{x^{1+\gamma}}{1 + \gamma},\qquad 0 \le a < 1,\ \gamma > 0,\ (1 - a)\gamma > (1 + \gamma)a,\ 0 < \lambda \le 1,$$
 
 which satisfy the model's assumptions away from $x = 0$, where they need not be twice differentiable (nothing below uses
 derivatives there); $\lambda \le 1$ is the model's bound on the gain from diversion. Write $\kappa = \beta\pi/\lambda$ and $b = (1 - a)/(1 + \gamma)$.
@@ -24,45 +24,7 @@ derivatives there); $\lambda \le 1$ is the model's bound on the gain from divers
 
     $$1 + \frac{2 + \gamma - a}{\beta(a + \gamma)} < \frac{\pi}{\lambda} < \frac{1 - a}{a}\,\frac{1 - \beta}{\beta};$$
 
-    for $a > 0$ this interval is nonempty if and only if $\beta < [\gamma(1 - a) - a(1 + \gamma)]/(a + \gamma)$, which requires
-   $(1 - a)\gamma > (1 + \gamma)a$.
-
-*Proof.* Part 1: the condition $U^1_xx + U^1_yy = 0$ reads $x^{1-a} = y$ and type 2's condition $U^2_xx + U^2_yy = 0$ reads
-$x^{1+\gamma} = y$; so $x^* = y^* = 1$ and $h(\phi) = \phi^{1/(1+\gamma)}$, and $U^1[h(\phi), \phi] = \phi^b/(1 - a) - \phi$. The two
-branches agree at $\phi = 1$, so $f$ is continuous.
-
-Part 2: on $[1, \infty)$, $f(\phi) - \phi = \kappa a/(1 - a) - (1 - \beta)\phi$ is strictly decreasing with root
-$\phi_u = \kappa a/((1 - a)(1 - \beta))$. On $(0, 1)$, $f(\phi) = \phi$ if and only if $\phi^{1-b} = R := \kappa/((1 - a)(\kappa + 1 - \beta))$,
-and $1 - b = (a + \gamma)/(1 + \gamma) > 0$. Now $R < 1 \iff a\kappa < (1 - a)(1 - \beta) \iff \phi_u < 1$. So if $R < 1$ the only
-positive steady state is $R^{1/(1-b)} < 1$, and if $R \ge 1$ it is $\phi_u \ge 1$. The condition $a\kappa < (1 - a)(1 - \beta)$ is the
-stated one, and $R^{-1}$ is the bracket in the display.
-
-Part 3: for $0 < \phi < 1$, $f'(\phi) = \kappa\bigl(\phi^{b-1}/(1 + \gamma) - 1\bigr) + \beta$, and $\phi_s^{b-1} = 1/R$, so
-
-$$f'(\phi_s) = (1 - a)(\kappa + 1 - \beta)/(1 + \gamma) - \kappa + \beta .$$
-
-Hence $f'(\phi_s) < -1$ if and only if
-
-$$\kappa(a + \gamma) > (1 - a)(1 - \beta) + (1 + \gamma)(1 + \beta) = (2 + \gamma - a) + \beta(a + \gamma),$$
-
-which is the display.
-
-Part 4: let $g(\phi) = f(f(\phi)) - \phi$. As $b < 1$, there are $c, \phi_0 > 0$ with $f(\phi) \ge c\phi^b$ on $(0, \phi_0]$; by continuity and
-$f(0) = 0$, for small $\phi > 0$ also $f(\phi) \le \phi_0$, so $f(f(\phi)) \ge c^{1+b}\phi^{b^2} > \phi$ and $g(\phi) > 0$; and $f(\phi) > \phi$ on
-$(0, \phi_s)$, since $f - \mathrm{id}$ is positive near $0$ and has no zero there. At $\phi_s$, $g(\phi_s) = 0$ and
-$g'(\phi_s) = f'(\phi_s)^2 - 1 > 0$ by the [chain rule](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md),
-so $g < 0$ just below $\phi_s$. By the [intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-there is $\phi_1 \in (0, \phi_s)$ with $g(\phi_1) = 0$. Put $\phi_2 = f(\phi_1)$; then $f(\phi_2) = \phi_1$ and $\phi_2 > \phi_1$. If $\phi_2 \le \phi_s$,
-then $\phi_2 = \phi_s$ would give $\phi_1 = \phi_s$, and $\phi_2 < \phi_s$ would give $\phi_1 = f(\phi_2) > \phi_2$; so $\phi_2 > \phi_s$. The
-alternating sequence is nonnegative, bounded and solves $\phi_{t-1} = f(\phi_t)$, so it is an equilibrium. The parameter conditions
-combine parts 2 and 3. For $a > 0$, multiplying both ends of the interval by $a\beta(a + \gamma) > 0$ shows that it is nonempty if
-and only if
-
-$$a\beta(a + \gamma) + a(2 + \gamma - a) < (1 - a)(1 - \beta)(a + \gamma) ,$$
-
-that is,
-
-$$\beta(a + \gamma) < (1 - a)(a + \gamma) - a(2 + \gamma - a) = \gamma(1 - a) - a(1 + \gamma). \qquad\square$$
+    for $a > 0$ both conditions require $\beta < [\gamma(1 - a) - a(1 + \gamma)]/(a + \gamma)$, which is positive because $(1 - a)\gamma > (1 + \gamma)a$.
 
 ## Depends on
 

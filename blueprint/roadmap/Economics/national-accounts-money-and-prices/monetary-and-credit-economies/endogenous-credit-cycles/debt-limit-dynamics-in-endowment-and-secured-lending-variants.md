@@ -1,7 +1,6 @@
 # Debt-limit dynamics in endowment and secured-lending variants
 
-Two variants of the [credit economy with limited commitment](credit-economy-with-limited-commitment.md) keep its timing, its matching of a
-type 1 borrower with a type 2 lender each period, and its punishment: a borrower who reneges loses access to future credit with probability
+Two variants of the [credit economy with limited commitment](credit-economy-with-limited-commitment.md) keep its timing, its competitive market for short-term credit contracts between type 1 borrowers and type 2 lenders, and its punishment: a borrower who reneges loses access to future credit with probability
 $\pi \in [0, 1]$. As in that model, let $h(\phi)$ give the first-subperiod transfer that goes with the second-subperiod repayment $\phi$ under the
 lender's condition, and let $(x^*, y^*)$ be the unconstrained contract.
 
@@ -37,13 +36,6 @@ $$\phi_{t-1} = f(\phi_t) = \begin{cases}\frac{\beta\pi}{\lambda}\bigl(F(h(\phi_t
 Since $V^1_{t+1} \ge 0$ (autarky is normalized to zero), every equilibrium debt limit satisfies $\phi_t \ge C/\lambda$, so there is no equilibrium without credit when $C > 0$; with
 $C = 0$ the map is that of the baseline model. If $\pi = 0$ the constraint is $y_t \le C/\lambda$ in every period: credit is purely secured and the debt
 limit is constant.
-
-*Derivation.* In the endowment economy, reneging keeps $v(1)$ instead of $v(1 - y_t)$ and loses future credit with probability $\pi$, so repaying is
-optimal if $v(1 - y_t) + \beta V^1_{t+1} \ge v(1) + (1 - \pi)\beta V^1_{t+1}$, which is the first constraint; solving it for $y_t$ uses that $v$ is strictly
-increasing and continuous. Then $\phi_{t-1} = \beta\pi V^1_t = \beta\pi U^1(x_t, y_t) + \beta\phi_t$, and the contract is $(h(g(\phi_t)), g(\phi_t))$ when the
-constraint binds and $(x^*, y^*)$ otherwise. Differentiating $v(1 - g(\phi)) = v(1) - \phi$ gives $g'$. In the secured-lending variant the displayed
-inequality simplifies to $\lambda y_t \le C + \beta\pi V^1_{t+1}$. Then $\phi_{t-1} = C/\lambda + (\beta\pi/\lambda)(U^1_t + \beta V^1_{t+1})$ with
-$(\beta\pi/\lambda)V^1_{t+1} = \phi_t - C/\lambda$, and on repayment $c = C$, so $U^1_t = F(x_t) - y_t$. $\square$
 
 The source derives these systems by the same steps as the baseline. Its further claims are not stated here: that all the baseline results hold in the endowment economy, and, by continuity, that the results on cycles continue to hold in the
 secured-lending variant when $\pi > 0$ and $C$ is not too big. Those claims are held. The source also gives contractor and

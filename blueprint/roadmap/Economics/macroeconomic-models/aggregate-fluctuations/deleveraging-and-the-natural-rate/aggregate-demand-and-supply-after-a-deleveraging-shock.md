@@ -30,10 +30,9 @@ Monetary policy sets $i_S = \max(0, r^n_S + \phi_\pi\pi_S)$. Assume $1 - \chi_b(
 
     $$\hat Y_S = \Gamma - \frac{\chi_b}{1 - \chi_b(\mu + \kappa\gamma_D)}\hat D,\qquad \pi_S = \kappa\hat Y_S,\qquad \Gamma = \frac{A\bar r}{1 - \chi_b(\mu + \kappa\gamma_D)} > 0,$$
 
-    and $\hat Y_S < 0$ if and only if $\chi_b\hat D > A\bar r$.
+    and, when the deleveraging shock is large enough that the zero bound binds, $\hat Y_S < 0$.
 
-3. *Backward-bending demand.* At $i_S = 0$, aggregate demand slopes upward in the $(\hat Y_S, \pi_S)$ plane, $d\pi_S/d\hat Y_S = (1 - \chi_b\mu)/(\chi_b\gamma_D)$, if
-    $1 - \chi_b\mu > 0$. It is steeper than aggregate supply exactly when $1 - \chi_b\mu > \kappa\chi_b\gamma_D$.
+3. *Backward-bending demand.* At $i_S = 0$, aggregate demand slopes upward (bends backward) in the $(\hat Y_S, \pi_S)$ plane. It is steeper than aggregate supply exactly when $1 - \chi_b\mu > \kappa\chi_b\gamma_D$.
 
 4. *Flexibility.* At $i_S = 0$, the output response
 
@@ -41,16 +40,7 @@ Monetary policy sets $i_S = \max(0, r^n_S + \phi_\pi\pi_S)$. Assume $1 - \chi_b(
 
     is strictly increasing in $\kappa$.
 
-*Proof.* With $\pi_L = 0$, substitute the two consumption functions and the income equation into $\hat Y_S = \chi_s\hat C^s_S + \chi_b\hat C^b_S$:
-
-$$\hat Y_S = -\chi_s\sigma(i_S - \bar r) + \chi_b\mu\hat Y_S - \chi_s\omega^{-1}(i_S - \bar r) - \chi_b\hat D + \chi_b\gamma_D\pi_S - \chi_b\gamma_D\beta(i_S - \bar r),$$
-
-which is part 1. Setting $i_S = 0$ and $\pi_S = \kappa\hat Y_S$ gives part 2; the sign statement follows because the denominator is positive. At $i_S = 0$, part 1 is
-affine in $(\hat Y_S, \pi_S)$ with slope $(1 - \chi_b\mu)/(\chi_b\gamma_D)$, which gives part 3. Part 4 holds because the denominator decreases in $\kappa$ and stays positive. $\square$
-
-The linear equations are taken from the source (its Section V), which derives them by linearizing a model with monopolistic competition, a
-fraction of preset prices and labor choice; that derivation is not reproduced here. The source states part 4 (its paradox of flexibility) graphically.
-The proofs are this page's own.
+The linear equations are taken from the source (its Section V), which derives them by linearizing a model with monopolistic competition, a fraction of preset prices and labor choice; that derivation is not reproduced here. The source states part 4 (its paradox of flexibility) graphically.
 
 ## Depends on
 

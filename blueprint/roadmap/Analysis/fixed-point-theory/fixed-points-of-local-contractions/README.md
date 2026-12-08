@@ -12,19 +12,14 @@ uniform bound $\sup_j \beta_j < 1$ is needed.
 
 ## Idea
 
-A Bellman operator with unbounded returns is usually not a contraction for any single metric; the source's motivation
-is that on each compact piece of the state space it can contract a semidistance that looks at a slightly larger piece.
-Earlier approaches built one metric making the operator a global contraction, which forces the contraction
-coefficients to stay uniformly below one. The direct argument here works piece by piece, so the coefficients
-$\beta_j$ need no uniform bound below one. The special case $r = \mathrm{id}$ is the corrected form of an earlier
-local-contraction theorem whose original proof was faulty.
+Earlier fixed-point results for local contractions construct a metric that makes the local contraction a global contraction on a specific subspace, at the cost of contraction coefficients uniformly bounded away from one. The source proves its theorem by direct arguments that do not apply the Banach contraction theorem for a specific metric, so the coefficients $\beta_j$ may have supremum one and the family of semidistances need not be countable. Its case $r = \mathrm{id}$ (Corollary 2.1) generalizes a result first stated by Rincón-Zapatero and Rodríguez-Palmero (2003), whose proof the source reports as not correct.
 
 ## Statements
 
 - [Fixed-point theorem for local contractions](fixed-point-theorem-for-local-contractions.md)
 - [Fixed point in the closure of an orbit](fixed-point-in-the-closure-of-an-orbit.md)
 - [Local contraction with respect to a family of semidistances](local-contraction-with-respect-to-a-family-of-semidistances.md) — the definition
-- [Unique fixed point of a 0-local contraction](unique-fixed-point-of-a-zero-local-contraction.md) — the corrected global form
+- [Unique fixed point of a 0-local contraction](unique-fixed-point-of-a-zero-local-contraction.md) — the case $r = \mathrm{id}$
 
 ## Sources
 

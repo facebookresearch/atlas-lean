@@ -26,7 +26,7 @@ $$\hat Y_t = \chi_s\hat h^s_t + \chi_b\hat h^b_t = \chi_s\hat C^s_t + \chi_b\hat
 the borrower's income is $\hat I^b_t = \hat W_t + \hat h^b_t$, and pricing gives
 $\pi_t - \mathbb{E}_{t-1}\pi_t = \frac{\lambda}{1 - \lambda}\hat W_t$. Given these, with the short-run values $\hat C^s_S = -\sigma(i_S - \bar r)$:
 
-1. $\hat W_t = (\omega + \sigma^{-1})\hat Y_t - \sigma^{-1}\hat G_t$.
+1. $\hat W_t = \omega\hat Y_t + \sigma^{-1}\hat C_t$, where $\hat C_t = \chi_s\hat C^s_t + \chi_b\hat C^b_t = \hat Y_t - \hat G_t$.
 2. It holds that
 
     $$\hat I^b_S = \mu\hat Y_S - \omega^{-1}\chi_b^{-1}\chi_s(i_S - \bar r) + \sigma^{-1}\bigl[\omega^{-1}\chi_b^{-1}\chi_s - 1\bigr]\hat G_S,$$
@@ -39,32 +39,9 @@ $\pi_t - \mathbb{E}_{t-1}\pi_t = \frac{\lambda}{1 - \lambda}\hat W_t$. Given the
 
     $$\pi_t = \kappa\hat Y_t - \varphi\kappa\hat G_t + \mathbb{E}_{t-1}\pi_t ,$$
 
-    where $\kappa = \frac{\lambda}{1 - \lambda}(\omega + \sigma^{-1})$ and $\varphi = \frac{1}{1 + \omega\sigma} \in (0, 1)$.
+    where $\kappa = \frac{\lambda}{1 - \lambda}(\omega + \sigma^{-1})$ and $\varphi = \frac{1}{1 + \omega\sigma}$.
 
-*Proof.*
-
-1. Average the two labor-supply conditions with weights $\chi_s, \chi_b$:
-
-$$\hat W_t = \omega\hat Y_t + \sigma^{-1}(\chi_s\hat C^s_t + \chi_b\hat C^b_t) = \omega\hat Y_t + \sigma^{-1}(\hat Y_t - \hat G_t).$$
-
-2. From the borrower's condition, $\hat h^b_S = (\hat W_S - \sigma^{-1}\hat C^b_S)/\omega$, so
-
-    $$\hat I^b_S = (1 + \omega^{-1})\hat W_S - \sigma^{-1}\omega^{-1}\hat C^b_S .$$
-
-    Substitute part 1 and
-   $\hat C^b_S = (\hat Y_S - \hat G_S - \chi_s\hat C^s_S)/\chi_b$ with $\hat C^s_S = -\sigma(i_S - \bar r)$, and collect terms:
-
-   - the coefficient of $\hat Y_S$ is $\mu$;
-   - the coefficient of $i_S - \bar r$ is $-\omega^{-1}\chi_b^{-1}\chi_s$;
-   - the coefficient of $\hat G_S$ is
-
-$$-(1 + \omega^{-1})\sigma^{-1} + \sigma^{-1}\omega^{-1}\chi_b^{-1} = \sigma^{-1}[\omega^{-1}(\chi_b^{-1} - 1) - 1].$$
-
-3. Substitute part 1 into the pricing relation; $\varphi\kappa = \frac{\lambda}{1 - \lambda}\sigma^{-1}$ gives $\varphi = \sigma^{-1}/(\omega + \sigma^{-1})$. $\square$
-
-The source states the economy and the linearized conditions in its Appendix A–D. The steady state and the linearization of the borrower's budget
-constraint around it are in its Online Appendix and are taken as given here. Parts 1–3 are the source's equations of Sections V and VII;
-the derivation of them from the linearized conditions is this page's own.
+The source states the economy and the linearized conditions in its Appendix A–D. The steady state and the linearization of the borrower's budget constraint around it are in its Online Appendix and are taken as given here. Part 1 is from its Appendix D, part 2 is its borrower-income equation in Section VII, and part 3 is the aggregate supply relation of its Appendix D (used in Section VII).
 
 ## Depends on
 

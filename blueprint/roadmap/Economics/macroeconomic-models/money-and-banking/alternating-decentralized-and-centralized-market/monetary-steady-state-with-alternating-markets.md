@@ -6,26 +6,13 @@ quantity $q \in (0, q^*)$ satisfying the source's steady-state condition
 
 $$\frac{u'(q)}{z'(q)} = 1 + \frac{i}{\alpha\sigma} .$$
 
-1. *Full buyer power.* Suppose $\theta = 1$, so $z = c$, and $u'(0) = \infty$. For every $i > 0$ there is exactly one monetary steady state $q(i) \in (0, q^*)$. It satisfies
+1. *Full buyer power.* Suppose $\theta = 1$, so $z = c$, and, relaxing the bargaining page's smoothness of $u$ at $0$ (here $u$ is continuous on $[0, \infty)$ and twice continuously differentiable on $(0, \infty)$), $u'(q) \to \infty$ as $q \to 0^+$. For every $i > 0$ there is exactly one monetary steady state $q(i) \in (0, q^*)$. It satisfies
    $q(i) \to q^*$ as $i \to 0$.
 
 2. *Partial buyer power.* If $\theta < 1$, then $u'(q^*)/z'(q^*) < 1$. So no $i \ge 0$ makes $q^*$ satisfy the steady-state condition, and the efficient quantity is not a steady state even at the Friedman
    rule $i = 0$.
 
-*Proof.*
-
-*Part 1.* With $z = c$, the ratio $u'/c'$ is continuous and strictly decreasing on $(0, q^*]$, since $u'' < 0 \le c''$. It tends to $\infty$ at $0$ and equals $1$ at $q^*$. For $i > 0$ the right-hand side
-exceeds $1$, so there is exactly one solution in $(0, q^*)$, and it decreases as $i$ increases. As $i \to 0$ the right-hand side tends to $1$, so $q(i) \to q^*$.
-
-*Part 2.* At $q^*$, $u' = c'$, so $D = u'$ in the formula for $z'$ of the bargaining page. Then
-
-$$z'(q^*) = u'(q^*) + \frac{\theta(1-\theta)[u(q^*) - c(q^*)][c''(q^*) - u''(q^*)]}{u'(q^*)} .$$
-
-For $\theta \in (0, 1)$ the second term is positive, since $u(q^*) > c(q^*)$ and $c'' - u'' > 0$. Hence $z'(q^*) > u'(q^*)$, and $u'(q^*)/z'(q^*) < 1 \le 1 + i/(\alpha\sigma)$. $\square$
-
-The source derives the steady-state condition as its equations (19), (21) and (22), from the difference equation (18), whose derivation is held. It states the
-uniqueness for $\theta = 1$ and the failure to reach $q^*$ for $\theta < 1$ in the text. Its comparative statics in $\theta$, $\alpha$, $\sigma$ and $\beta$ are cited to a working paper and are not stated here.
-Its welfare-cost-of-inflation calibration (Section V) is held. The proofs are this page's own.
+The source derives the steady-state condition as its equations (19), (21) and (22), from the difference equation (18). It states the uniqueness for $\theta = 1$ and the failure to reach $q^*$ for $\theta < 1$ in the text. Its comparative statics in $\theta$, $\alpha$, $\sigma$ and $\beta$ are cited to a working paper and are not stated here, nor is its welfare-cost-of-inflation calibration (Section V).
 
 ## Depends on
 

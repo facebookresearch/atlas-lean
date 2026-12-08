@@ -12,7 +12,7 @@ $$V_F(x_0, R_0) = \{x \in F : d_a(x_0, x) \le R_0(a) \text{ for all } a \in A\},
 and every sequence $y_{t+1} = Ty_t$ with $y_0 \in V_F(x_0, R_0)$ converges to $x^*$.
 
 If moreover, under the hypotheses of the first part, every $x \in F$ lies in $V_F(x_0, R_0)$ for some $r_0 \in C$ satisfying (VI), then $T$ has a unique fixed
-point in $F$, and iterates from every point of $F$ converge to it.
+point in $F$, and iterates from every point of $F$ converge to it. The page assumes, in this second part as in the first, that $\Delta$ is saturated and $(E, \Delta)$ is complete; the source's Corollary 1 does not list this hypothesis.
 
 ## Depends on
 
