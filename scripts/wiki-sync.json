@@ -191571,6 +191571,8 @@
 "WantedExt.Biology.LocalCommonReactionPathWanted.localCRP_tendsto_splitCoupling": "1badf325ebeaacb9",
 "WantedExt.Biology.LocalCommonReactionPathWanted.partitionMesh": "51644b2b3376910a",
 "WantedExt.Biology.LocalCommonReactionPathWanted.splitRate": "2797c112efac66f2",
+"WantedExt.Biology.LocalGeneticCorrelationWanted.correlationEstimator": "4a53565be4c31113",
+"WantedExt.Biology.LocalGeneticCorrelationWanted.localGeneticCorrelation": "d7e1af164b8f84e8",
 "WantedExt.Biology.LocalSNPHeritabilityWanted.IsMoorePenroseInverse": "af399aab8d5c48d3",
 "WantedExt.Biology.LocalSNPHeritabilityWanted.heritabilityEstimator": "83cdf2cd0db948d3",
 "WantedExt.Biology.LocalSNPHeritabilityWanted.heritabilityVariance": "fd7e05cd15f8c916",
