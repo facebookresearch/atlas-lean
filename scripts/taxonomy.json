@@ -25322,6 +25322,7 @@
   "WantedExt/Biology/CancerGenomics/TwoTypeBirthDeathWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/TypeGraphHittingTimeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
+  "WantedExt/Biology/CapillaryBloodOxygenWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/CaseReproductionNumberWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CellECMViscoelasticWanted": {"to": "Biology/pattern-formation", "title": "Mechanochemical models of pattern formation"},
   "WantedExt/Biology/CensoredClusterLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
