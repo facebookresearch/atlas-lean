@@ -44,7 +44,11 @@ The choosing sequence of `A'` has `m` rounds. In round `k`, the agent `A' k`, wh
 (`takenAfter`, `pickAt`). Only `k` goods are taken before round `k`, so one of her `k + 1` most
 valuable goods is still there, and the good she takes is worth at least `orderedValuation v i k`
 to her (`orderedValuation_le_pickAt`). The rounds take every good once (`pickEquiv`), and the
-allocation gives each good to the agent who took it.
+allocation gives each good to the agent who took it. Ties are broken by taking the first most
+valuable good in a fixed listing of the goods left; the bounds hold for every tie-break. The cost
+of the conversion, `m(m - 1)/2` comparisons of two values, is stated by
+`Cslib.Algorithms.Lean.FairDivision.choosingSequence_ret_time` in
+`CSLibExt/Algorithms/Lean/FairDivision/ChoosingSequenceCost.lean`.
 
 ## References
 
@@ -426,8 +430,7 @@ $0, \dots, m - 1$, in which $v'_i(k)$ is the $(k + 1)$-th largest of agent $i$'s
    every agent $i$ at least $\alpha \mu_i$, its choosing-sequence allocation also gives every
    agent $i$ at least $\alpha \mu_i$.
 The choosing sequence has $m$ rounds, each of which lets one agent take a most valuable remaining
-good; `Cslib.Algorithms.Lean.FairDivision.choosingSequence_ret_time` runs it as a program that
-compares the values of two goods $m(m - 1)/2$ times, so the conversion takes polynomial time.
+good.
 
 Source's version: Bouveret and Lemaître take weights in $\mathbb{R}_+$ (Section 3) and show that
 if the ordered instance has an allocation giving every agent her maximin share, then so does the
