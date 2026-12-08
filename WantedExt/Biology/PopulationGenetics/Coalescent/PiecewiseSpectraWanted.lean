@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
 public import MathlibExt.AlgebraicGeometry.SemialgebraicSets
 public import Mathlib.Analysis.Convex.Intrinsic
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalZariskiClosure
 
 /-!
 # Geometry of spectra of piecewise-constant histories
@@ -97,14 +98,5 @@ assertion or an already proved extension of the piecewise formula. -/
 theorem_wanted general_spectrum_realization {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ)
     (hmeas : Measurable η) (hη : Admissible η) :
     occupationSpectrum n η ∈ spectrumSet n (2 * n - 1)
-
-/-- For `n ≥ 2`, `k ≥ 2`, the complex Zariski closure of the real image `coalSet n k`
-embedded coordinatewise in complex space is `monomialJoinCone n (k−1)`: the cone over the join
-of the inverse-pair-count point with the `(k−2)`-nd secant of the monomial curve (Lemma 9).
-The secant uses `k−1` points; for `n = 2` the projective image is a point. -/
-theorem_wanted coal_zariski_closure {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
-    MvPolynomial.zeroLocus ℂ (MvPolynomial.vanishingIdeal ℂ
-      ((fun v : Fin (n - 1) → ℝ => fun i => (v i : ℂ)) '' coalSet n k)) =
-        monomialJoinCone n (k - 1)
 
 end Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
