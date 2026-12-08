@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- A. Vidal, [“Undecidability and non-axiomatizability of modal many-valued logics”](https://doi.org/10.1017/jsl.2022.32), *Journal of Symbolic Logic* 87(4):1576–1605 (2022), published edition, Definition 2.3, notation and footnote 11 (p. 1583).
+- A. Vidal, [“Undecidability and non-axiomatizability of modal many-valued logics”](https://doi.org/10.1017/jsl.2022.32), *Journal of Symbolic Logic* 87(4):1576–1605 (2022), published edition, Definition 2.3, notation and footnote 11 (p. 1583); footnote 1 (p. 1577) for the two-valued accessibility relation.

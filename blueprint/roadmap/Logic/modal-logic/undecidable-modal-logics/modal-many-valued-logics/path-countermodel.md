@@ -1,6 +1,6 @@
 # For the PCP encoding, a finite successor path suffices
 
-Fix $(\Gamma_P,\varphi_P)$ and $\mathsf A$ as in §3. Then
+Let $P$ be a numerical Post correspondence instance, and let $(\Gamma_P,\varphi_P)$ be its three-variable modal encoding. Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no uniform contraction bound. Then
 
 $$
 \Gamma_P\vdash_{K_{\mathsf A}}\varphi_P
@@ -17,12 +17,11 @@ $$
 
 ## Proof depends on
 
-- [Countermodels on rooted trees](rooted-tree-countermodel.md)
-- [The root of a PCP tree countermodel has finite height](finite-root-height.md)
+- [Directed trees determine global consequence](rooted-tree-countermodel.md)
 
 ## Expansion
 
-In a finite-height tree countermodel, keep a path from the root to a terminal world. Record the preservation of $\square0$, $\square p$, and $\lozenge p$ for $p\in\{x,y,z\}$ under this restriction: at each nonterminal world, formula (1) makes the successor values of $p$ equal. These are the only modal subformulas to preserve.
+A good expansion establishes the finite-height step used in the reduction (Lemma 3.4) for the relevant instances. In a finite-height tree countermodel, keep a path from the root to a terminal world. Record the preservation of $\square0$, $\square p$, and $\lozenge p$ for $p\in\{x,y,z\}$ under this restriction: at each nonterminal world, formula (1) makes the successor values of $p$ equal. These are the only modal subformulas to preserve.
 
 ## Sources
 
