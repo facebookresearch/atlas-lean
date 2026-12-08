@@ -18,7 +18,7 @@ Derived (not stated in the cited source): the two-sided growth inequality, with 
 ## Depends on
 
 - [Stability of regularized loss minimization](../../generalization-bounds-and-concentration/stability-of-regularized-loss-minimization.md)
-- [Expected generalization gap equals replace-one stability term](../../generalization-bounds-and-concentration/algorithmic-stability/expected-generalization-gap-equals-replace-one-stability-ter.md)
+- [Expected generalization gap as a replace-one difference](../../algorithmic-stability/integral-risk-sub-empirical-risk-eq.md)
 - [Convex-Lipschitz-bounded and convex-smooth-bounded learning problems](../../pac-learning/learnability-of-convex-problems/convex-lipschitz-bounded-and-convex-smooth-bounded-learning.md)
 
 ## Proof depends on
