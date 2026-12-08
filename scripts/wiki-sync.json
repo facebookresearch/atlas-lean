@@ -187889,6 +187889,8 @@
 "WantedExt.Biology.CahnHilliardTumorGrowthWanted.energy": "d99a032160474003",
 "WantedExt.Biology.CahnHilliardTumorGrowthWanted.energyDensity": "c8ba1a7170f18e8a",
 "WantedExt.Biology.CahnHilliardTumorGrowthWanted.mass_energy_balances": "b18bfa2be17b7b05",
+"WantedExt.Biology.CalciumCyclingWanted.Parameters": "d2b2c0f8955fece1",
+"WantedExt.Biology.CalciumCyclingWanted.iteratedMap": "92086ef58547dab0",
 "WantedExt.Biology.CancerGenomics.BiasedVoterStackedLatticeWanted.radius_asymptotics": "15b31f78772d8efd",
 "WantedExt.Biology.CancerGenomics.BiasedVoterStackedLatticeWanted.survival_and_shape": "55b4924f3df44957",
 "WantedExt.Biology.CancerGenomics.BiomarkerSheddingSDEWanted.meanDetectionTime_minimal": "033fa86168ea329f",
