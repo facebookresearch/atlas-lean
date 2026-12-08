@@ -1,0 +1,8 @@
+# Sum of the products over an antidiagonal
+
+In a field `K` of characteristic zero, for
+every natural number `n`, `∑ (i, j) with i + j = n, i j = (n ^ 3 - n) / 6`.
+
+## Sources
+
+- derived here, by induction on `n`.

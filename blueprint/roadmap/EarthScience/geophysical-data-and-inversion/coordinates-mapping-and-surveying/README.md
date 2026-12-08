@@ -72,6 +72,7 @@ Ellipsoidal geodesics, datum transformations and precise grid-to-ground reductio
 - University of Texas at Tyler, [CENG 2336 Geomatics, Fall 2026](https://www.uttyler.edu/archive/syllabi/college-of-engineering/civil-and-construction-engineering-and-management/civil-engineering/fall-2026/ceng-2336-031-hazirbaba-fall-2026.pdf), course outcomes 2, 3 and 7.
 - J. P. Snyder, [*Map Projections: A Working Manual* (1987)](https://pubs.usgs.gov/publication/pp1395), §2, pp. 8–10; §3, pp. 11–19 (including auxiliary latitudes, p. 13); §§4 and 10.
 
+- [Geodetic latitude](geodetic-latitude-2.md)
 - [Degrees To Radians](degrees-to-radians.md)
 
 - [Survey Observation Offset](survey-observation-offset.md)

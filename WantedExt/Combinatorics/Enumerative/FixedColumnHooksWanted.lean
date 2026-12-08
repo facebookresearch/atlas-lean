@@ -15,6 +15,8 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.FixedFirstColumnHook
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddGenFun
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookPartOddGenFun
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddDistinctGenFunEven
 
 namespace MetaMathlibExt
 
@@ -173,52 +175,6 @@ public theorem_wanted fixedColumnHook_part_genFun (n m k : ℕ) (h : ℤ) (hm : 
           (qPochFin (X : ℚ⟦X⟧) ((s : ℤ) + k - h - m).toNat * qPochFin X (m - 1))⁻¹ *
           gaussBinom X (s + k - m) (k - m))
 
-/-- **Odd partitions with a fixed hook in a given column arising from an odd part.** Let $n$, $m$
-and $k$ be natural numbers with $1 \le m \le k$ and $k$ odd, and let $h$ be an integer with
-$h \le k - m$. Count the partitions $\lambda$ of $n$ into odd parts that have an $h$-fixed hook in
-column $m$ at some row $s$ with $\lambda_s = k$. Write $(q^2;q^2)_j = \prod_{i<j} (1 - q^{2i+2})$
-and $(q;q^2)_j = \prod_{i<j} (1 - q^{2i+1})$, write $\binom{a}{b}_{q^2}$ for the Gaussian binomial
-coefficient in $q^2$, and put $s_t = k - h - m + 1 + t$ for $t \ge 0$. If $m$ is odd, the count is
-the coefficient of $q^n$ in
-$$\sum_{t=0}^{n} \frac{q^{s_t(k+m)+m(m+h-k-1)}}{(q^2;q^2)_{s_t-1}\,(q;q^2)_{(m-1)/2}}
-\binom{t+(k-m)/2}{t}_{q^2},$$
-and if $m$ is even, it is the coefficient of $q^n$ in
-$$\sum_{t=0}^{n} \frac{q^{s_t(k+m+1)+(m+1)(h-k)+m^2-1}}{(q^2;q^2)_{s_t-1}\,(q;q^2)_{m/2}}
-\binom{t+(k-m-1)/2}{t}_{q^2}.$$
-
-Here $s_t \ge 1$, the exponents are positive, and the halves $(k-m)/2$ and $(k-m-1)/2$ are
-integers. The $t$-th term has no monomial below $q^t$, so the count is also the coefficient of
-$q^n$ in the full series over all $s = s_t \ge k - h - m + 1$; in the paper's notation the bottom
-index of the Gaussian binomial is $j = s + h - k + m - 1 = t$.
-
-Corrected reading: as printed, the Gaussian binomials are $\binom{s+h-k+(k-m)/2}{s+h-k}_{q^2}$ and
-the even-$m$ exponent is $s(k+m+1)+m(h-k+m)+h-k+1$, which is larger by $2$. Both are slips in
-reindexing $k + m - 1 \mapsto k$ the $m = 1$ formula in the paper's proof (its binomial index
-$s + h - k$ becomes $s + h - k + m - 1$, and its displayed even-$m$ exponent simplifies to the
-one stated here). As printed the statement is false: for $m = k = 3$, $h = 0$, the partition
-$(3)$ of $3$ has the $0$-fixed hook $h_{1,3} = 1$, but the printed series has no $q^3$ term (its
-first term is $q^{15}$); for $m = 2$, $k = 3$, $h = 0$ the count for $n = 6$ is $1$ and the
-printed series has no $q^6$ term.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 8 (`integers-2025-A28-thm-8`), corrected per its proof. -/
-public theorem_wanted fixedColumnHook_part_odd_genFun (n m k : ℕ) (h : ℤ) (hm : 1 ≤ m)
-    (hmk : m ≤ k) (hk : Odd k) (hh : h + m ≤ k) :
-    let oddPoch : ℕ → ℚ⟦X⟧ := fun j => ∏ i ∈ Finset.range j, (1 - X ^ (2 * i + 1))
-    (((Nat.Partition.odds n).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionRowLen p s = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ t ∈ Finset.range (n + 1),
-        let s : ℤ := k - h - m + 1 + t
-        if Odd m then
-          X ^ (s * (k + m) + m * (m + h - k - 1)).toNat *
-            (qPochFin ((X : ℚ⟦X⟧) ^ 2) (s - 1).toNat * oddPoch ((m - 1) / 2))⁻¹ *
-            gaussBinom (X ^ 2) (t + (k - m) / 2) t
-        else
-          X ^ (s * (k + m + 1) + (m + 1) * (h - k) + m ^ 2 - 1).toNat *
-            (qPochFin ((X : ℚ⟦X⟧) ^ 2) (s - 1).toNat * oddPoch (m / 2))⁻¹ *
-            gaussBinom (X ^ 2) (t + (k - m - 1) / 2) t)
-
 /-- **Fixed column hooks from a part of size $k$ in distinct partitions.** Let $n$, $m \ge 1$
 and $k \ge m$ be natural numbers and let $h$ be an integer with $h + m \le k$.
 For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
@@ -299,41 +255,6 @@ public theorem_wanted fixedColumnHook_hook_genFun (n m k : ℕ) (h : ℤ) (hm : 
         X ^ (((m : ℤ) - 1) * (2 * k - h - l) + k + l * (k - h - 1)).toNat *
           (qPochFin (X : ℚ⟦X⟧) ((k : ℤ) - h - 1).toNat * qPochFin X (m - 1))⁻¹ *
           gaussBinom X (k - 1) (l - 1))
-
-/-- **Fixed column hooks of size $k$ in odd distinct partitions, even column.** Let $n$, $m$ and
-$k \ge 1$ be natural numbers with $m \ge 1$ even, and let $h < k$ be an integer.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions $\lambda$ of $n$ into distinct odd parts that have an $h$-fixed hook in
-column $m$ at some row $r \le n$ with $h_{r,m}(\lambda) = k$ equals the coefficient of $q^n$ in
-$$
-\sum_{l} q^{k - l + (m-1)(2k-h-l) + k + l(k-h-1) + 2\binom{k-h}{2} + 2\binom{k-l}{2}}
-\frac{(-q;q^2)_{m/2}}{(q^2;q^2)_{k-h-1}} \binom{k - l + (3l-2k-2)/2}{k-l}_{q^2},
-$$
-the sum running over the even $l$ with $\lceil 2k/3 \rceil \le l \le k$, where
-$(q^2;q^2)_j = \prod_{i=1}^{j} (1 - q^{2i})$, $(-q;q^2)_j = \prod_{i=0}^{j-1} (1 + q^{2i+1})$
-and $\binom{a}{b}_{q^2}$ is the Gaussian binomial coefficient in $q^2$.
-
-On the range of summation the top index $k - l + (3l-2k-2)/2 = (l-2)/2$ is a nonnegative
-integer. Only even $m$ is stated: for odd $m$ the source prints the top index
-$k - l + (3l-2k)/2$ over odd $l$, which is not an integer.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 14 (`integers-2025-A28-thm-14`), even `m`. -/
-public theorem_wanted fixedColumnHook_hook_oddDistinct_genFun_even (n m k : ℕ) (h : ℤ)
-    (hm : 1 ≤ m) (hme : Even m) (hk : 1 ≤ k) (hh : h < k) :
-    (((Nat.Partition.odds n ∩ Nat.Partition.distincts n).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionHookLength p s m = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ l ∈ (Finset.Icc ((2 * k + 2) / 3) k).filter Even,
-        X ^ ((k : ℤ) - l + (m - 1) * (2 * k - h - l) + k + l * (k - h - 1) +
-            2 * (((k : ℤ) - h).toNat.choose 2 : ℕ) + 2 * ((k - l).choose 2 : ℕ)).toNat *
-          (∏ i ∈ Finset.range (m / 2), (1 + (X : ℚ⟦X⟧) ^ (2 * i + 1))) *
-          (qPochFin ((X : ℚ⟦X⟧) ^ 2) ((k : ℤ) - h - 1).toNat)⁻¹ *
-          gaussBinom (X ^ 2) ((k : ℤ) - l + (3 * l - 2 * k - 2) / 2).toNat (k - l))
 
 end
 

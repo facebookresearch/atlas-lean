@@ -31,6 +31,8 @@
 - [Total displacement of a Stirling permutation](stirling-total-displacement-eq.md)
 - [Number of cars with zero displacement](stirling-card-zero-displacement.md)
 - [Distinct parking spots for a Stirling permutation](spot-injective.md)
+- [Earlier of skipped](earlier-of-skipped.md)
+- [An upper bound for an earlier car's parking spot](spot-le-of-later.md)
 - [Unlucky cars of an extremely lucky Stirling permutation](extremely-lucky-unlucky-car.md)
 - [Extremely lucky Stirling permutations are determined by their displacements](extremely-lucky-eq-of-displacement-eq.md)
 - [Stirling permutations with $n$ nonzero displacements](card-stirling-displacement-nonzero-parts.md)
