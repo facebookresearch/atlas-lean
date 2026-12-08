@@ -25475,6 +25475,7 @@
   "WantedExt/Biology/GCASCAWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/GLMReparametrizationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
+  "WantedExt/Biology/GammaChiasmaWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/GeneDriveDemographicFeedbackWanted": {"to": "Biology/population-genetics", "title": "Gene drive spread with demographic feedback"},
   "WantedExt/Biology/GeneNetworkRankOneWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
