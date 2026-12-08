@@ -94,10 +94,6 @@ Under i.i.d. Bernoulli adherence in the one-compartment oral model, the single-d
 - [Large-time drug concentration under random nonadherence](large-time-drug-concentration-under-random-nonadherence.md)
 - [First and second moments of oral nonadherence concentration](first-and-second-moments-of-oral-nonadherence-concentration.md)
 
-## Remarks
-
-The excess term $\eta^{\mathrm{single}}$ need not be nonnegative: as $p \to 0$, $\varepsilon^{\mathrm{single}} \to 1$, so $\eta^{\mathrm{single}} \to 1 - (\varepsilon^{\mathrm{perf}})^2$, which is negative whenever $\varepsilon^{\mathrm{perf}} > 1$.
-
 ## Proof sketch
 
 Apply [first and second moments of oral nonadherence concentration](first-and-second-moments-of-oral-nonadherence-concentration.md) to the i.i.d. single-dose ($2 \times 2$) and double-dose ($4 \times 4$) transition matrices to obtain part 1. Substitute $\mathbb{E}[A]$, $\mathbb{E}[B]$, $\mathbb{E}[A^2]$, $\mathbb{E}[AB]$, and $\mathbb{E}[B^2]$ into the ensemble integrals for $\mu$ and $\varepsilon$ from [large-time drug concentration under random nonadherence](large-time-drug-concentration-under-random-nonadherence.md), integrate the exponential terms over $t \in [0, \tau]$, and group powers of $(1 - p)$ to obtain part 2.
