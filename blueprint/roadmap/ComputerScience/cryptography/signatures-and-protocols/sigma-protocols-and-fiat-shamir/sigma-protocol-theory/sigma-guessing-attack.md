@@ -6,7 +6,9 @@ Let $\Pi$ be special HVZK with a simulator whose outputs are always accepting. T
 
 The guessed challenge matches the uniform verifier challenge with probability $1/|C|$, and then the simulated conversation is accepting.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A Sigma protocol](../../zero-knowledge-proofs/sigma-protocol.md)
 - [Perfect special honest-verifier zero knowledge](../../zero-knowledge-proofs/special-hvzk.md)

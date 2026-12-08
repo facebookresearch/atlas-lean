@@ -8,4 +8,3 @@ Circular string matching asks for every factor of a text that equals some rotati
 - [The fragments of the doubled pattern](fragment.md)
 - [Strings within Hamming distance $k$](hamming-le.md)
 - [Fragment hits](fragment-hits.md)
-- [Fragment filtering for approximate circular string matching](fragment-filtering.md)
