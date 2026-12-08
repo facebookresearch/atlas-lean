@@ -8,6 +8,7 @@ Ruelle stability, superstability, temperedness, Van Hove domain convergence, and
 - [Outer Cube Count](outer-cube-count.md)
 - [Boundary Collar](boundary-collar.md)
 - [Van Hove Collar Criterion](van-hove-collar-criterion.md)
+- [Van Hove convergence equivalence](van-hove-convergence-equivalence.md)
 - [Van Hove convergence of bounded domains](van-hove-convergence-of-domains.md)
 - [Ruelle's theorem on existence of thermodynamic pressure](ruelle-existence-of-thermodynamic-pressure.md)
 - [Convexity and differentiability of thermodynamic pressure](thermodynamic-pressure-convexity-and-differentiability.md)
