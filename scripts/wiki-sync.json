@@ -190043,6 +190043,8 @@
 "WantedExt.Biology.FractionalDepthPileupPolishingWanted.pileup": "60690b72015c8f93",
 "WantedExt.Biology.FractionalDepthPileupPolishingWanted.polishedCall_iff": "8e2b69af5409e353",
 "WantedExt.Biology.FractionalDepthPileupPolishingWanted.trimmedToken": "9a33e2978e276fff",
+"WantedExt.Biology.FractionalRouthHurwitzWanted.IsFractionallyStable": "f57a7e39b15a2215",
+"WantedExt.Biology.FractionalRouthHurwitzWanted.fractional_routh_hurwitz_low_dim": "85d01ef65bc88877",
 "WantedExt.Biology.FrequencyDMin.frequency_counts_minimum_d": "d89b735a62c0ad09",
 "WantedExt.Biology.FrequencyDMin.minimumD": "8ef73ef7fa22729a",
 "WantedExt.Biology.FrequencyDMin.orderedD": "6b05875b3cb64bed",

@@ -25494,6 +25494,7 @@
   "WantedExt/Biology/FordAlphaCherryPitchforkWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Cherries and pitchforks under the Ford model"},
   "WantedExt/Biology/FordsAlphaModelWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/FractionalDepthPileupPolishingWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Assembly graph repeat resolution"},
+  "WantedExt/Biology/FractionalRouthHurwitzWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Stability methods for epidemic models"},
   "WantedExt/Biology/FrequencyDMinWanted": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
   "WantedExt/Biology/FunctionalConnectivityPreservingRewiringWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Degree-preserving randomization of signed directed networks", "folder": "degree-preserving-randomization-of-signed-directed-networks"},
   "WantedExt/Biology/FunnelFreeCanonicalFormWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Regularization and normalization of networks"},
