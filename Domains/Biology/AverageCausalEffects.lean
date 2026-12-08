@@ -354,8 +354,8 @@ private theorem bernoulli_overall_eq_infinitesimal {n : ℕ} (Y : Fin n → (Fin
   simp_rw [deriv_eq_expect_div Y π]
   simp_rw [div_eq_mul_inv, ← Finset.sum_mul]
 
-/-- Without interference, the indirect effect vanishes under any masses, and under masses
-summing to one the direct effect is the usual average treatment effect. -/
+/-- Without interference, under masses summing to one, the indirect effect vanishes and
+the direct effect is the usual average treatment effect. -/
 private theorem noInterference_effects {n : ℕ} (Y : Fin n → (Fin n → Bool) → ℝ)
     (hY : ∀ (i : Fin n) (w w' : Fin n → Bool), w i = w' i → Y i w = Y i w')
     (mass : (Fin n → Bool) → ℝ) (hsum : (∑ w, mass w) = 1) :
