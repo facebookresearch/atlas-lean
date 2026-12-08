@@ -1263,6 +1263,34 @@ class MoveFragmentTests(unittest.TestCase):
                 folder.symlink_to(root / "real")
             same(card_moves.read_fragments(folders["card"]), pages.read_move_fragments(folders["mathlib"]))
 
+    def test_routes_follow_subfields_at_any_depth(self):
+        # A topic in a subfield three levels below its subject has a route of five components, and one four levels
+        # below of six: the record takes rows for both, and still refuses what is no route at any depth.
+        c0 = "a" * 40
+        for index, to in (("Geometry/differential/manifolds/riemannian/weyl-law",
+                           "Geometry/differential/manifolds/riemannian/spectral/weyl-law"),
+                          ("Geometry/differential/manifolds/riemannian/spectral/weyl-law-2",
+                           "Geometry/differential/manifolds/riemannian/spectral/weyl-law")):
+            with self.subTest(index=index):
+                self.assertIsNone(pages.row_problem(move(index, c0, "topic", "Weyl law", ALPHA, to)))
+        for route in ("Geometry/differential/manifolds/riemannian/spectral/outside/x/",
+                      "Geometry/differential/../riemannian/spectral", "Geometry/differential/manifolds/Riemannian/x/y",
+                      "geometry/differential/manifolds/riemannian/spectral"):
+            with self.subTest(route=route):
+                self.assertIsNotNone(pages.route_problem(route))
+
+    def test_the_writer_writes_no_row_the_record_would_refuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Repo(Path(directory) / "repo")
+            c0 = repo.commit(START)
+            base = repo.commit(MOVED)
+            bad = [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha"),
+                   move("S/f/../alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")]
+            status, message = pages.write_moves(repo.root, "bad", bad, base)
+            self.assertEqual(status, 1)
+            self.assertIn("row 2: index:", message)
+            self.assertFalse((repo.root / pages.MOVES).exists() and any((repo.root / pages.MOVES).iterdir()))
+
     def test_the_writer_names_a_fragment_as_new_moves_does(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = Repo(Path(directory) / "repo")

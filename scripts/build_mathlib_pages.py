@@ -1179,15 +1179,15 @@ class MoveRow:
 
 
 def route_problem(route: object) -> str | None:
-    """Why ``route`` is no index route: "" or 1 to 4 components below mathlib/, the first a subject's name, each other
-    a folder name as slugify writes one, maybe numbered; so never `outside`, `.`, `..` or an empty component."""
+    """Why ``route`` is no index route: "" or one or more components below mathlib/, the first a subject's name, each
+    other a folder name as slugify writes one, maybe numbered, as many as the taxonomy's subfields nest and one for a
+    topic below them; so never `outside`, `.`, `..` or an empty component."""
     if not isinstance(route, str):
         return "not a string"
     parts = route.split("/")
-    if route and (len(parts) > 4 or not SUBJECT_PART.fullmatch(parts[0])
-                  or not all(FOLDER_PART.fullmatch(part) for part in parts[1:])):
-        return (f"{route!r} is no index route: \"\" or 1 to 4 components, the first [A-Z][A-Za-z0-9]*, the others "
-                "[a-z0-9]+(-[a-z0-9]+)*")
+    if route and (not SUBJECT_PART.fullmatch(parts[0]) or not all(FOLDER_PART.fullmatch(part) for part in parts[1:])):
+        return (f"{route!r} is no index route: \"\" or one or more components, the first [A-Z][A-Za-z0-9]*, the "
+                "others [a-z0-9]+(-[a-z0-9]+)*")
     return None
 
 
@@ -2343,6 +2343,8 @@ def write_moves(checkout: Path, slug: str, rows: list[dict], base: str, now: dat
         return 2, f"{slug!r} is no slug: [a-z0-9][a-z0-9-]*"
     if not rows:
         return 1, "no row to write: a fragment holds at least one"
+    if bad := [f"row {number}: {problem}" for number, row in enumerate(rows, 1) if (problem := row_problem(row))]:
+        return 1, "rows the record would refuse, so nothing is written: " + "; ".join(bad)
     history = History(checkout, base)
     unreadable = (f"--base {base} is no commit Git can read here: a new name sorts after every fragment of the "
                   "checkout and of that commit, so it must be read")
