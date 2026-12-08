@@ -120,7 +120,15 @@ noncomputable def mapEstimate [Nonempty α] (conc : α → ℝ) (hconc : ∀ a, 
     (n : α → ℕ) : StdSimplex ℝ α :=
   StdSimplex.normalize (fun a => n a + conc a - 1) (pseudoCount_nonneg hconc n)
 
-/-- The posterior kernel is a product of powers with the pseudo-counts as exponents. -/
+/-- **Categorical likelihood times Dirichlet kernel.** Let $\alpha$ be a finite set and
+$n : \alpha \to \mathbb{N}$ counts. For concentrations $c_a \ge 1$ and every probability vector
+$\theta$ on $\alpha$,
+
+$$\left(\prod_a \theta_a^{n(a)}\right)\left(\prod_a \theta_a^{c_a - 1}\right) =
+\prod_a \theta_a^{n(a) + c_a - 1}$$
+
+(real powers): the [likelihood](likelihood.md) of the counts times the [Dirichlet
+kernel](dirichlet-kernel.md) is a product of powers with the pseudo-counts as exponents. -/
 theorem likelihood_mul_dirichletKernel {conc : α → ℝ} (hconc : ∀ a, 1 ≤ conc a)
     (θ : StdSimplex ℝ α) (n : α → ℕ) :
     likelihood θ n * dirichletKernel conc θ = ∏ a, θ.weights a ^ ((n a : ℝ) + conc a - 1) := by
