@@ -1,0 +1,240 @@
+{
+  "schema": "homological-algebra-authored-source-binding-v1",
+  "source_origin": "Atlas-authored reusable mathematical APIs and importing clients",
+  "source_snapshot": "e7058685b2058288eb116cadfaae7ef43e1de63c",
+  "source_tree": "232e8d07757be63c460cbee1be88024fd476d8bc",
+  "source_aggregate": "effe615bb296ce28d6e872d67d44a5aa466bf3a116b0c289eced7057732f5c48",
+  "actual_public_input_commits": [
+    "ae6be507937a8ae4960cc735ee8db1e2a8707f64",
+    "1ac0d0b07c966b749554af1f2f0613bb55b613a4",
+    "f55c6a7a8b4ab9e383bc8467cf81a3a8d5ebfc6f",
+    "89f8e392a77b15d1bba9a5f8e13c21965973fda6",
+    "610aa183cf1c876022687ccdb865f9ed3f494461",
+    "070a14a7e9cbda90a0b123a6b914595181b09cb1",
+    "2d63a9670d55a45671a258463428bd2740c77b26"
+  ],
+  "canonical_reused_APIs": [
+    "ModuleCat.extendScalars",
+    "ModuleCat.extendRestrictScalarsAdj",
+    "ModuleCat.TensorRestriction.functorForMap",
+    "ModuleCat.TensorRestriction.cancellationNatIso",
+    "TensorProduct.piRightFiniteFactor",
+    "CochainComplex.sequentialHomotopyLimitCoefficientMap",
+    "HomologicalComplex.sequentialMilnorShortComplex",
+    "CategoryTheory.ShortComplex.ShortExact.mapHomologyFunctorIso_inv_comp_\u03b4_naturality"
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/FiniteProjectiveRestrictedTensorLimits.lean",
+      "module": "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveRestrictedTensorLimits",
+      "bytes": 7187,
+      "sha256": "5999754749fce1b4bb65abb6ca80ca948dbe298f490eec00abda66f9475def7a",
+      "Lean_lines": 158,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.TensorRestriction.RingHom",
+        "MathlibExt.LinearAlgebra.TensorProduct.PiFiniteFactor",
+        "Mathlib.Algebra.Category.ModuleCat.Products",
+        "Mathlib.Algebra.Category.ModuleCat.Limits",
+        "Mathlib.Algebra.Category.ModuleCat.Abelian",
+        "Mathlib.Algebra.Category.ModuleCat.EpiMono",
+        "Mathlib.Algebra.Homology.ShortComplex.ExactFunctor",
+        "Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "5f14c9ad0f0ca7b633532397b076d13ef1ad3082"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/FiniteProjectiveScalarExtension.lean",
+      "module": "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveScalarExtension",
+      "bytes": 4248,
+      "sha256": "7f1e2807ad5326f75ef0a836d602160f3e06d5fb41442f015adb3df7d363e8fa",
+      "Lean_lines": 106,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveRestrictedTensorLimits",
+        "Mathlib.CategoryTheory.Limits.Preserves.Finite"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "da1d642d42dacfa7b339051f1a6d8b4d4d3962e6"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/RestrictedTensorCancellationCompletion.lean",
+      "module": "MathlibExt.Algebra.Homology.RestrictedTensorCancellationCompletion",
+      "bytes": 4911,
+      "sha256": "eb40f35b02c5edce1d766b5692d892f18dca76a3a3e015d80c5e59213507b29a",
+      "Lean_lines": 103,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveScalarExtension",
+        "MathlibExt.Algebra.Homology.SequentialHolimCoefficientTransformation",
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "bed00082442d4215e23d97d3dc54dbef7a820650"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ScalarExtensionCompletionUnit.lean",
+      "module": "MathlibExt.Algebra.Homology.ScalarExtensionCompletionUnit",
+      "bytes": 5475,
+      "sha256": "f6922c1b3259f8fc14d9351e9900f27901c5cc965ae4c3d1db2127f51612de4a",
+      "Lean_lines": 119,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveScalarExtension",
+        "MathlibExt.Algebra.Homology.SequentialHolimCoefficientTransformation",
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality",
+        "Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "55d4ab9069ae1d62a68d32c905e224b0b9aeecd7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimCoefficientTransformation.lean",
+      "module": "MathlibExt.Algebra.Homology.SequentialHolimCoefficientTransformation",
+      "bytes": 4807,
+      "sha256": "f4aa9fd58dc823fef7cbfc5df4e60efe049f94b6ef10fa04b08610a401ead638",
+      "Lean_lines": 104,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialCompletionCoefficients",
+        "MathlibExt.Algebra.Homology.SequentialHomotopyLimitNaturality"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "865d32a5c59d9f9e824cb0d947c6b8d8a256e537"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageCoefficientNaturality.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCoefficientNaturality",
+      "bytes": 4917,
+      "sha256": "6ad72adb3e810e6debfe38b01900898ffe2b20b86de423aab4f231730a84e570",
+      "Lean_lines": 101,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCompletion",
+        "MathlibExt.Algebra.Homology.SequentialHolimCoefficientTransformation"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "2893f01356c83a1fef046913965673c279aca900"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageCompletion.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCompletion",
+      "bytes": 7779,
+      "sha256": "ac577a6d4b9fe18fad00612a3076bebeb9520c72465175f253869fc0e40d813d",
+      "Lean_lines": 159,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientSequence",
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.CompletionMilnor",
+        "Mathlib.Algebra.Homology.HomologicalComplexLimits"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "4e74267d28016d339f03afcb8882245eabb4da1d"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageMilnorCompletion.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageMilnorCompletion",
+      "bytes": 8812,
+      "sha256": "879e714a1827bf74d2c04438713a4a15d4203be0c90dbfc8b91e58f6c4308fd4",
+      "Lean_lines": 176,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCoefficientNaturality"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "b47544602b78aff3bf9753d08bfdeb054b50c372"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/FunctorImageModelNaturality.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageModelNaturality",
+      "bytes": 4764,
+      "sha256": "42677f457daa5eb851fb6ea2cf7bdd16065b9d72471431b73d36ce05276bc4f9",
+      "Lean_lines": 99,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageCoefficientNaturality"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "69ce26368a4498199f92c4b981471a4da51c929e"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DualNumberAugmentationCompletionClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.DualNumberAugmentationCompletionClients",
+      "bytes": 7508,
+      "sha256": "86a964d1dd88747115be506fcbd204d661fb0542c767083c1a473e4e13127cc8",
+      "Lean_lines": 150,
+      "written_examples": 8,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageMilnorCompletion",
+        "MathlibExt.Algebra.Homology.ScalarExtensionCompletionUnit",
+        "MathlibExtTest.Algebra.Homology.DualNumberScalarCompletionClients",
+        "MathlibExtTest.Algebra.Homology.NegativeCyclicMilnorPolynomialClients"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "18ab8412992f388e9596a0d392a3b00850493e7e"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DualNumberCancellationCompletionClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.DualNumberCancellationCompletionClients",
+      "bytes": 6535,
+      "sha256": "0d85a6e02266e6cc688f776124657c20be8dfb024b065222a243697dabc25822",
+      "Lean_lines": 134,
+      "written_examples": 7,
+      "imports": [
+        "MathlibExt.Algebra.Homology.RestrictedTensorCancellationCompletion",
+        "MathlibExtTest.Algebra.Homology.DualNumberAugmentationCompletionClients"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "074abf23334ee679b6259c2e6bf995867376bf80"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DualNumberScalarCoefficientFixture.lean",
+      "module": "MathlibExtTest.Algebra.Homology.DualNumberScalarCoefficientFixture",
+      "bytes": 6590,
+      "sha256": "06ae1d711155f257f30ebbc387d86756a8a6a93624566ba92ee68b3ed23e4970",
+      "Lean_lines": 160,
+      "written_examples": 7,
+      "imports": [
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveScalarExtension",
+        "Mathlib.Algebra.DualNumber",
+        "MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectivePi",
+        "Mathlib.RingTheory.Flat.Basic",
+        "Mathlib.RingTheory.Finiteness.Basic",
+        "Mathlib.Tactic"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "1c19fa4366aba32060f57e0012ef65fc20c39d82"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DualNumberScalarCompletionClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.DualNumberScalarCompletionClients",
+      "bytes": 8986,
+      "sha256": "a28b5743cc3dd767f042f8e8b1ce2d61fe10f91f22f2c6bd509b59480027de56",
+      "Lean_lines": 179,
+      "written_examples": 9,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.FunctorImageModelNaturality",
+        "MathlibExtTest.Algebra.Homology.DualNumberScalarCoefficientFixture",
+        "MathlibExtTest.Algebra.Homology.NegativeCyclicCompletionFixture"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "a03933f69552de88cbaa368d65df0f7637d474fe"
+    }
+  ],
+  "Source_counts": {
+    "own_Lean_lines": 1748,
+    "production_Lean_lines": 1125,
+    "client_Lean_lines": 623,
+    "production_files": 9,
+    "client_files": 4,
+    "written_client_examples": 31
+  },
+  "mathematics": "Native scalar-extension product preservation, nonflat restricted coefficients and cancellation, unit and mapped-column holim/Milnor comparisons",
+  "references": [
+    "Loday, Cyclic Homology, second edition, Sections 5.1.7 and 5.1.9"
+  ],
+  "formal_upstream_origin_for_authored_source": null,
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
