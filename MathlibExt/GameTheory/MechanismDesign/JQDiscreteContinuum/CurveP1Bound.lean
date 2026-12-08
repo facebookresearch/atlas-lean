@@ -31,20 +31,23 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open AnonymousPricingConstant RevenueCurveLaw
 
-/-- A finite family of nonnegative upper bounds for the individual virtual tails,
-with a bound on the sum of their log potentials. -/
+/-- `P1TailBudget t r p C` asserts the existence of `A : ℕ → ℝ` with `∫ x in Ioi p, (1 -
+virtualCDF (r i) x) ≤ A i` and `0 ≤ A i` for all `i ∈ t`, and `∑ i ∈ t, Real.log (1 + A i) ≤ C`. -/
 def P1TailBudget (t : Finset ℕ) (r : ℕ → ℝ → ℝ) (p C : ℝ) : Prop :=
   ∃ A : ℕ → ℝ, (∀ i ∈ t, (∫ x in Ioi p, (1 - virtualCDF (r i) x)) ≤ A i) ∧
     (∀ i ∈ t, 0 ≤ A i) ∧ ∑ i ∈ t, Real.log (1 + A i) ≤ C
 
-/-- Retain a buyer exactly when the virtual cutoff is positive and its chord is strict. -/
+/-- `prepRetained t r ε` is the subset of `i ∈ t` whose cutoff `a = virtualQuantile (r i) (1 +
+ε)` satisfies `0 < a` and `(1 + ε) * a < r i a`. -/
 noncomputable def prepRetained (t : Finset ℕ) (r : ℕ → ℝ → ℝ) (ε : ℝ) : Finset ℕ := by
   classical
   exact t.filter fun i => let a := virtualQuantile (r i) (1 + ε)
     0 < a ∧ (1 + ε) * a < r i a
 
-/-- The actual retained-family construction gives the `5ε` bound, with no
-externally selected step constants. If every buyer drops, no pass is needed. -/
+/-- For `0 < ε < 1` and curves `r i`, `i ∈ t`, concave and continuous on `[0, 1]` with `0 ≤ r i
+0` and `0 ≤ r i 1`, if `sellQuantile (r i) x < 1` and `∑ i ∈ t, buyerPot (r i) x ≤ R x` for
+every `x > 1`, and `P1TailBudget t r 2 (R 2)` and `P1TailBudget t r (Rinv ε) ε` hold, then
+`discreteP1Objective t r ≤ cStar + 5 * ε`. -/
 theorem discreteP1Objective_le_cStar_add {t : Finset ℕ} {r : ℕ → ℝ → ℝ} {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1)
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (r i))
@@ -122,8 +125,10 @@ theorem discreteP1Objective_le_cStar_add {t : Finset ℕ} {r : ℕ → ℝ → �
       (antitone_contValue (by norm_num : (1 : ℝ) ≤ 2)).trans_eq contValue_one
     exact hb.trans (add_le_add_left hterm (5 * ε))
 
-/-- The epsilon-free curve-level P1 upper bound. The tail budget at `2` is fixed;
-the budget at the moving truncation point is available for every `0 < ε < 1`. -/
+/-- For curves `r i`, `i ∈ t`, concave and continuous on `[0, 1]` with `0 ≤ r i 0` and `0 ≤ r i
+1`, if `sellQuantile (r i) x < 1` and `∑ i ∈ t, buyerPot (r i) x ≤ R x` for every `x > 1`,
+`P1TailBudget t r 2 (R 2)` holds, and `P1TailBudget t r (Rinv ε) ε` holds for every `0 < ε < 1`,
+then `discreteP1Objective t r ≤ cStar`. -/
 theorem discreteP1Objective_le_cStar {t : Finset ℕ} {r : ℕ → ℝ → ℝ}
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (r i))
     (hcont : ∀ i ∈ t, ContinuousOn (r i) (Icc 0 1))

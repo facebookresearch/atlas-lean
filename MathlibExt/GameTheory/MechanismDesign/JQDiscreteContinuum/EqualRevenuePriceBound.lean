@@ -110,7 +110,9 @@ concave continuous curves `r i` on `[0, 1]` satisfying `r i 0 ≥ 0` and `r i 1 
 (1 - ∏ i, virtualCDF (r i) x) ≤ cStar`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
-arXiv:1811.00763v1, §5 (Main Lemma 4 / Program (P1) upper bound `C*`). -/
+arXiv:1811.00763v1, §3.1 (constraint (C0) and its relaxation (C2)) and §5.1 (the upper-bound
+part of Theorem 1, for regular distributions); the statement for concave continuous curves with
+nonnegative endpoints is derived here. -/
 theorem discreteP1Objective_le_of_equalRevenue_price {n : ℕ} (r : Fin n → ℝ → ℝ)
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ r i 0) (h1 : ∀ i, 0 ≤ r i 1)

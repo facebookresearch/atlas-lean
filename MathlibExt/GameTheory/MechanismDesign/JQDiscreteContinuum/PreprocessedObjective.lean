@@ -28,8 +28,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open AnonymousPricingConstant RevenueCurveLaw
 
-/-- At a zero cutoff, the actual tailored curve vanishes on `[0,1]`, even if
-its input curve has positive intercept. -/
+/-- For `c > 0`, `r` concave on `[0, 1]` with `r(0) ≥ 0` and `r(1) ≥ 0`, `u ≥ 0`,
+`virtualQuantile r c = 0`, and `q ∈ [0, 1]`, `dilateCurve r c u (virtualQuantile r c) q = 0`. -/
 theorem dilateCurve_eq_zero_of_cutoff_zero {r : ℝ → ℝ} {c u : ℝ}
     (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1)
     (hu : 0 ≤ u) (ha : virtualQuantile r c = 0) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
@@ -38,9 +38,9 @@ theorem dilateCurve_eq_zero_of_cutoff_zero {r : ℝ → ℝ} {c u : ℝ}
     dilateCurve_zero hc hr hr0 hr1 hu le_rfl zero_lt_one]
   simp
 
-/-- The actual dilated curve has a unit price cap when its cutoff is zero or
-its cutoff chord is tight. The cutoff is the virtual quantile at `c`, not an
-arbitrary chord endpoint. -/
+/-- For `c > 0`, `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0` and `r(1) ≥ 0`, `u ≥ 1`,
+`a = virtualQuantile r c < 1`, and either `a = 0` or `r a ≤ c * a`, every `q ∈ [0, 1]` satisfies
+`dilateCurve r c u a q ≤ 1 * q`. -/
 theorem dilateCurve_le_one_cap_of_drop {r : ℝ → ℝ} {c u : ℝ}
     (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hcont : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) (hu : 1 ≤ u) (ha1 : virtualQuantile r c < 1)
@@ -75,7 +75,8 @@ theorem dilateCurve_le_one_cap_of_drop {r : ℝ → ℝ} {c u : ℝ}
     have hmul := mul_le_mul_of_nonneg_right hf (sub_nonneg.mpr hq.2)
     nlinarith only [hmul, haq]
 
-/-- Dropping the dilated buyer removes a factor one at every threshold used by P1. -/
+/-- Under the hypotheses of `dilateCurve_le_one_cap_of_drop`, for every `x > 1`, `virtualCDF
+(dilateCurve r c u (virtualQuantile r c)) x = 1`. -/
 theorem virtualCDF_dilateCurve_eq_one_of_drop {r : ℝ → ℝ} {c u x : ℝ}
     (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (hcont : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) (hu : 1 ≤ u) (ha1 : virtualQuantile r c < 1)
@@ -88,8 +89,8 @@ theorem virtualCDF_dilateCurve_eq_one_of_drop {r : ℝ → ℝ} {c u x : ℝ}
   have hcap := dilateCurve_le_one_cap_of_drop hc hr hcont hr0 hr1 hu ha1 hdrop
   exact virtualCDF_eq_one_of_gt hr' fun w hw => (htop_of_cap hr' hz hcap le_rfl w hw).trans_lt hx
 
-/-- If each omitted buyer contributes a unit CDF on the open integration domain,
-filtering the family leaves the hybrid objective exactly unchanged. -/
+/-- For finite sets `s ⊆ t` and real `γ`, if every `i ∈ t` with `i ∉ s` has `virtualCDF (r i) x
+= 1` for all `x > 1`, then `hybridP1Objective s r γ = hybridP1Objective t r γ`. -/
 theorem hybridP1Objective_eq_of_dropped_cdf_one {ι : Type*} {s t : Finset ι}
     {r : ι → ℝ → ℝ} (γ : ℝ) (hst : s ⊆ t)
     (hdrop : ∀ i ∈ t, i ∉ s → ∀ x > 1, virtualCDF (r i) x = 1) :
@@ -104,8 +105,7 @@ theorem hybridP1Objective_eq_of_dropped_cdf_one {ι : Type*} {s t : Finset ι}
     1 - hybridCDFProduct t r x * Real.exp (-Q (max x γ))
   rw [h]
 
-/-- The input's virtual integral without a continuum component. The baseline
-`2` is shared with the hybrid P1 integral. -/
+/-- `discreteP1Objective t r` is `2 + ∫ x in Ioi 1, (1 - hybridCDFProduct t r x)`. -/
 noncomputable def discreteP1Objective {ι : Type*} (t : Finset ι) (r : ι → ℝ → ℝ) : ℝ :=
   2 + ∫ x in Ioi (1 : ℝ), (1 - hybridCDFProduct t r x)
 
@@ -114,8 +114,8 @@ private theorem cdf_product_mem {ι : Type*} (s : Finset ι) (r : ι → ℝ →
   ⟨Finset.prod_nonneg (fun i _ => virtualCDF_nonneg (r i) x),
     Finset.prod_le_one₀ (fun i _ => virtualCDF_nonneg (r i) x) (fun _ _ => measureReal_le_one)⟩
 
-/-- Adding the continuum factor cannot lower the hybrid integral below the
-retained buyers' virtual integral on a bounded subinterval of its domain. -/
+/-- For a finite set `s`, curves `r i` concave and continuous on `[0, 1]` (`i ∈ s`), and reals
+`u`, `γ > 1`, `2 + ∫ x in Ioc 1 u, (1 - hybridCDFProduct s r x) ≤ hybridP1Objective s r γ`. -/
 theorem truncated_virtualObjective_le_hybrid {ι : Type*} (s : Finset ι) (r : ι → ℝ → ℝ)
     (u γ : ℝ) (hγ : 1 < γ) (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (r i))
     (hcont : ∀ i ∈ s, ContinuousOn (r i) (Icc 0 1)) :
@@ -145,7 +145,7 @@ theorem truncated_virtualObjective_le_hybrid {ι : Type*} (s : Finset ι) (r : �
   change 2 + (∫ x in Ioc (1 : ℝ) u, F x) ≤ 2 + ∫ x in Ioi (1 : ℝ), G x
   exact add_le_add_right hle 2
 
-/-- Apply the checked dilation and tail-loss bound to the actual curves, then
+/- Apply the checked dilation and tail-loss bound to the actual curves, then
 remove exactly the inactive factors. The input tail budgets are those of the
 checked preprocessing loss result (Lemma 30 and the two potential bounds). -/
 theorem discreteP1Objective_le_preprocessed_add {ι : Type*} {s t : Finset ι}
@@ -197,7 +197,7 @@ theorem discreteP1Objective_le_preprocessed_add {ι : Type*} {s t : Finset ι}
   unfold discreteP1Objective
   linarith only [hLoss, hH]
 
-/-- The loss bound combines with the actual terminal state of the heterogeneous pass.
+/- The loss bound combines with the actual terminal state of the heterogeneous pass.
 `hprep` just identifies its initial curves; it supplies no objective comparison.
 The retained set and its `GoodT` proof may come from the preprocessing adapter. -/
 theorem discreteP1Objective_le_terminal_add {t : Finset ℕ} {r : ℕ → ℝ → ℝ}
@@ -232,7 +232,7 @@ theorem discreteP1Objective_le_terminal_add {t : Finset ℕ} {r : ℕ → ℝ �
   obtain ⟨N, hN, hcount, hR, hobj⟩ := subroutine_terminal_objectiveT hm hDs S hvs hgs hκ
   exact ⟨N, hN, hcount, hR, hLoss.trans (add_le_add_left hobj (5 * ε))⟩
 
-/-- Apply the loss and terminal comparison to the checked preprocessing adapter.
+/- Apply the loss and terminal comparison to the checked preprocessing adapter.
 The retained indices are exactly those with a positive cutoff and a strict chord.
 The estimate uses the alternative share rule and concerns the virtual P1 integral. -/
 theorem discreteP1Objective_le_prepared_terminal_add {s t : Finset ℕ} {r : ℕ → ℝ → ℝ}

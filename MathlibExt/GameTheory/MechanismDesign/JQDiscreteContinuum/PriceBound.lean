@@ -27,10 +27,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open AnonymousPricingConstant RevenueCurveLaw
 
-/-- For continuous concave revenue curves with nonnegative endpoints, if no buyer sells surely
-at any price above one and the sum of buyer potentials there is at most `R`, the discrete P1
-virtual objective is at most `cStar`. The family may be empty. No maximizing price, cutoff
-regularity, separately supplied tail budgets, or lower bound on a step size is assumed. -/
+/-- For a finite set `t` and curves `r i`, `i ∈ t`, concave and continuous on `[0, 1]` with `0 ≤
+r i 0` and `0 ≤ r i 1`, if `sellQuantile (r i) p < 1` for every `i ∈ t` and `p > 1`, and `∑ i ∈
+t, buyerPot (r i) p ≤ R p` for every `p > 1`, then `discreteP1Objective t r ≤ cStar`. -/
 theorem discreteP1Objective_le_of_price_constraints (t : Finset ℕ) (r : ℕ → ℝ → ℝ)
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (r i))
     (hc : ∀ i ∈ t, ContinuousOn (r i) (Icc 0 1))
