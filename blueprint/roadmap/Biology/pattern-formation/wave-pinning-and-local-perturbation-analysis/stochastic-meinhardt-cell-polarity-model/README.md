@@ -1,3 +1,5 @@
 # Stochastic Meinhardt cell-polarity model
 
-- [Diffusivity estimation from local measurements in a stochastic Meinhardt cell-polarity model](diffusivity-estimation-from-local-measurements-in-a-stochastic-meinhardt-model.md)
+- [Well-posedness of the stochastic Meinhardt model](well-posedness-of-the-stochastic-meinhardt-model.md)
+- [Asymptotic normality of the augmented MLE](asymptotic-normality-of-the-augmented-mle.md)
+- [Confidence interval for activator diffusivity](confidence-interval-for-activator-diffusivity.md)
