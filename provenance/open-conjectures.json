@@ -4481,7 +4481,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA120424/Statement.lean",
-      "imported_sha256": "aae037c24064c64db6114805e492ddd8f3fbd7f6d8a45b059b37499202cbb57c",
+      "imported_sha256": "626211b2263b2fdf8df38b48a3aa52f66b61a426bce3e01879478df9b6f11c26",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA120424.evenTermsHalfDensity",
         "OpenConjectures.NumberTheory.OeisA120424.unitDifferencesInfinite"

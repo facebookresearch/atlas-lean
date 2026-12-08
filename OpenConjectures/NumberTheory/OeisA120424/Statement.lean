@@ -57,13 +57,14 @@ def a : ℕ → ℕ
   | 0 => 1
   | 1 => 3
   | n + 2 => f (a (n + 1)) + f (a n)
-/-- Under the source growth condition, the even-term prefix proportion tends to one half. -/
+/-- If `a n → ∞` as `n → ∞`, then the proportion of even terms among `a 0, …, a (n - 1)` tends to
+`1/2`. -/
 def evenTermsHalfDensity : Prop :=
   Filter.Tendsto a Filter.atTop Filter.atTop →
   Filter.Tendsto (fun n : ℕ => ((Finset.filter (fun k => a k % 2 = 0)
     (Finset.range n)).card : ℝ) / (n : ℝ))
     Filter.atTop (nhds (1 / 2 : ℝ))
-/-- Under the source growth condition, adjacent unit differences occur infinitely often. -/
+/-- If `a n → ∞` as `n → ∞`, then `a (n + 1)` and `a n` differ by `1` for infinitely many `n`. -/
 def unitDifferencesInfinite : Prop :=
   Filter.Tendsto a Filter.atTop Filter.atTop →
   Set.Infinite {n : ℕ | a (n + 1) = a n + 1 ∨ a n = a (n + 1) + 1}
