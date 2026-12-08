@@ -7,18 +7,34 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Probability.CDF
 public import MathlibExt.Probability.DeMoivreLaplace
-public import MathlibExt.Probability.DeMoivreLaplaceZeroOne
 public import MathlibExt.Probability.Quantile
+import Domains.Biology.StatisticalGenetics.AssociationTests.BeaconMembership
+import MathlibExt.Probability.DeMoivreLaplaceZeroOne
+
+/-!
+# The beacon likelihood-ratio test reduces to counting yes answers
+
+The likelihood ratio for independent measurable binary answers is affine in the yes count.
+This module combines the beacon likelihood and quantile theorem with the De Moivre–Laplace
+limit for answers specified by their no probability. It includes the negative-slope count
+test, exact binomial probabilities, exact quantile minimality, both normal-threshold limits,
+and the bound on the standard normal quantile at probability `0.95`.
+
+Sources: M. M. A. Aziz, R. Ghasemi, M. Waliullah and N. Mohammed, "Aftermath of Bustamante attack
+on genomic beacon service", BMC Medical Genomics 10 (Suppl. 2) (2017), Eqs. (1)–(4) and (6),
+https://doi.org/10.1186/s12920-017-0278-x; S. S. Shringarpure and C. D. Bustamante,
+"Privacy risks from genomic data-sharing beacons", American Journal of Human Genetics 97
+(2015), Material and Methods and Appendix A, https://doi.org/10.1016/j.ajhg.2015.09.010.
+-/
+
 
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
-namespace WantedExt.Biology.BeaconMembershipWanted
+namespace Domains.Biology.BeaconMembership
 
 /-- **Beacon likelihood-ratio test reduces to counting yes answers.** The measurable binary
 answers `X i` are independent under both hypotheses, with common no probabilities `D N` under
@@ -40,7 +56,7 @@ on genomic beacon service", BMC Medical Genomics 10 (Suppl. 2) (2017), Eqs. (1)�
 https://doi.org/10.1186/s12920-017-0278-x; S. S. Shringarpure and C. D. Bustamante,
 "Privacy risks from genomic data-sharing beacons", American Journal of Human Genetics 97
 (2015), Material and Methods and Appendix A, https://doi.org/10.1016/j.ajhg.2015.09.010. -/
-public theorem_wanted likelihoodRatioTest_reduces_to_yes_count
+public theorem likelihoodRatioTest_reduces_to_yes_count
     {Ω : Type*} [MeasurableSpace Ω] (P₀ P₁ : Measure Ω)
     [IsProbabilityMeasure P₀] [IsProbabilityMeasure P₁] (X : ℕ → Ω → ℝ)
     (hX : ∀ i, Measurable (X i)) (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1)
@@ -79,5 +95,15 @@ public theorem_wanted likelihoodRatioTest_reduces_to_yes_count
         atTop (𝓝 α)) ∧
     ((1.64 : ℝ) < cdfQuantile (gaussianReal 0 1) 0.95 ∧
       cdfQuantile (gaussianReal 0 1) 0.95 < 1.65)
+    := by
+  have h :=
+    Domains.Biology.StatisticalGenetics.BeaconMembership.likelihoodRatioTest_reduces_to_yes_count
+    hX h01 D N δ hind₀ hH₀ hind₁ hH₁
+  have hlikelihood := h.1 ⟨hD0, hD1⟩ ⟨hδD0, hδD1⟩
+  refine ⟨hlikelihood.1, hlikelihood.2.2, h.2.1, ?_, ?_, h.2.2.2⟩
+  · exact deMoivreLaplace_tendstoInDistribution_of_prob_zero hX h01 hind₀ hH₀ hD0 hD1
+  · intro α hα0 hα1
+    have hthreshold := h.2.2.1 α hα0 hα1
+    exact ⟨hthreshold.1, hthreshold.2 ⟨hD0, hD1⟩⟩
 
-end WantedExt.Biology.BeaconMembershipWanted
+end Domains.Biology.BeaconMembership
