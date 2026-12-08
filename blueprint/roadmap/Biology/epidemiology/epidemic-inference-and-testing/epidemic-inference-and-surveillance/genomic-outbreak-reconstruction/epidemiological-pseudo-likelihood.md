@@ -1,4 +1,4 @@
-# Epidemiological pseudo-likelihood with unobserved intermediate cases
+# Factorization of the epidemiological pseudo-likelihood and its posterior
 
 In a finite
 sampled outbreak, `α θ i` is the closest sampled ancestor, `κ θ i ≥ 1` the number of infection

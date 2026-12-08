@@ -6,7 +6,7 @@
 - [Case Factor](case-factor.md)
 - [Full Pseudo Likelihood](full-pseudo-likelihood.md)
 - [Joint Posterior](joint-posterior.md)
-- [Epidemiological pseudo-likelihood with unobserved intermediate cases](epidemiological-pseudo-likelihood.md)
+- [Factorization of the epidemiological pseudo-likelihood and its posterior](epidemiological-pseudo-likelihood.md)
 - [Epidemiological pseudo-likelihood with unobserved intermediate cases](epidemiological-pseudo-likelihood-with-unobserved-intermediate-cases.md)
 - [Transmission Divergence Law](transmission-divergence-law.md)
 - [Transmission divergence as a mixed Poisson count](transmission-divergence-as-a-mixed-poisson-count.md)
