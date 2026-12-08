@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OmegaPowerSeriesIrrationalErdosProblem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a62845379d5811ee481db952b9f4f39234afdefe9946b5ef94d63af2a2526f78", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f3b03479e78eec4213015e691ee5d84d9d2d0aeb599fec2195d03d059b473c33"}
+  ]
+}

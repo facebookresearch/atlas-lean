@@ -29,8 +29,9 @@ namespace MathlibExt.GroupTheory.KleinianLatticeSurfaceSubgroupAMR109Problem0244
 
 /-!
 Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006), Ch. 17 (A. W.
-Reid), Question 2.1. UnsolvedMath record UM-11000244 (`AMR-109-0244`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Reid), Question 2.1. UnsolvedMath record UM-11000244 (`AMR-109-0244`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `M = H³/Γ` with `Γ ≤ PSL(2, ℂ)` discrete and torsion-free (so `M` is a manifold); finite volume is
 finite covolume: some measurable fundamental domain of the left action of `Γ` on `PSL(2, ℂ)` has
