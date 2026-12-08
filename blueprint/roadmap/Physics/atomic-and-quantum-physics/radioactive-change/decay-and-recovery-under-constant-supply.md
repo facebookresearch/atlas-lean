@@ -12,25 +12,6 @@ and their activities are $\lambda N_s$ and $\lambda N_r$.
 2. For all $t_1 \le t_2$, $a\,\big(N_r(t_2) - N_r(t_1)\big) = (N_\infty - r)\,\big(N_s(t_1) - N_s(t_2)\big)$. If $a > 0$ and $r < N_\infty$, the fraction of the deficit $N_\infty - r$ regained by the parent over $[t_1, t_2]$ and the fraction of $a$ lost by the removed product over the same interval are both $e^{-\lambda t_1} - e^{-\lambda t_2}$; in particular both reach one half from $t = 0$ at the half-life $\log 2/\lambda$.
 3. If the parent held the equilibrium amount before the removal, $a + r = N_\infty$, then $N_s(t) + N_r(t) = N_\infty$ and $\lambda N_s(t) + \lambda N_r(t) = q$ for all $t$: the activity taken away reappears in the parent exactly as fast as it disappears from the removed product.
 
-The constant supply idealizes a parent whose own change is negligible on the time scale of the product. A parent changing at a rate $\lambda_1 \neq \lambda$ gives the two-member chain, whose equations are those of [first-order absorption into a compartment](../../../Biology/pharmacokinetics/first-order-oral-absorption/central-amount.md).
-
-Observations, not part of the model: in the sources a separated thorium product and the thorium it came from changed by half in about four days, decay in one and recovery in the other, after an initial two-day irregularity that the authors traced to a further product, and the recovery started from a residual activity of about a quarter that the separation did not affect.
-
-## Depends on
-
-- [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md): the equations for $N_s$ and $N_r$ are relaxation equations with zero and constant input
-- [Half-life of exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/half-life.md): the half-life in part 2
-
-## Proof depends on
-
-- [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md): the formula for $N_r$ with $P \equiv q$
-- [Relaxation with zero input is exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/amount-bolus.md): the formula for $N_s$
-- [Half-life of exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/half-life.md): $e^{-\lambda \log 2/\lambda} = 1/2$
-
-## Expansion
-
-Part 1 is the relaxation formula with $\int_0^t e^{-\lambda(t - s)} q\, ds = N_\infty (1 - e^{-\lambda t})$; uniqueness is that of linear equations. Part 2 follows from $N_r(t_2) - N_r(t_1) = (N_\infty - r)(e^{-\lambda t_1} - e^{-\lambda t_2})$ and $N_s(t_1) - N_s(t_2) = a(e^{-\lambda t_1} - e^{-\lambda t_2})$. Part 3 is the sum of the two formulas with $a = N_\infty - r$.
-
 ## Sources
 
 - E. Rutherford and F. Soddy, "The cause and nature of radioactivity. Part I", *Philosophical Magazine*, Series 6, 4 (1902), 370–396, Section IV, pp. 379–382, Eqs. (1) and (2): decay and recovery curves and the two assumptions of constant supply and geometric decay. [doi:10.1080/14786440209462856](https://doi.org/10.1080/14786440209462856)

@@ -18,22 +18,27 @@ open WantedExt.Biology.Biophysics.GouyChapmanWanted
 
 namespace WantedExt.Physics
 
-/-- Debye screening of a charged plane in a symmetric monovalent electrolyte. The bulk number
-density of each ion sign is `n₀ > 0`, the charge magnitude is `qₑ > 0`, the temperature and
-Boltzmann constant are positive, and `ε > 0` is the absolute solvent permittivity. The plane at
-zero has arbitrary surface charge `σ`; the electrolyte occupies `x ≥ 0`, while `x < 0` is
-field-free. Thus Gauss's law gives the right boundary condition `-φ'(0⁺) = σ / ε`.
+/-- **Debye screening near a charged plane.** Debye screening of a charged plane in a symmetric
+monovalent electrolyte. The bulk number density of each ion sign is `n₀ > 0`, the charge magnitude
+is `qₑ > 0`, the temperature and Boltzmann constant are positive, and `ε > 0` is the absolute
+solvent permittivity. The plane at zero has arbitrary surface charge `σ`; the electrolyte occupies
+`x ≥ 0`, while `x < 0` is field-free. The model imposes Gauss's boundary condition
+`-φ'(0⁺) = σ / ε`.
 
 The nonlinear Poisson–Boltzmann equation is `φ'' = rhs φ`, with the exponential RHS below,
-equivalently `2 qₑ n₀ / ε * sinh(qₑ φ / (k T))`. Its expansion is `φ / D² + O(φ³)` as the
-scalar potential tends to zero, where `D` is the prerequisite's Debye length. Every C² solution
-of the linearized equation on the half-line is `A exp(-x/D) + B exp(x/D)`, bounded exactly
-when `B = 0`. The bounded boundary-value problem has the displayed potential and electric
-field, unique on the half-line, and both tend to zero in the bulk. All derivatives in `Sol`
-are within `Ici 0`, so only right derivatives are required at zero.
+equivalently `2 qₑ n₀ / ε * sinh(qₑ φ / (k T))`. Its expansion is `φ / D² + O(φ³)` as the scalar
+potential tends to zero, where `D` is the prerequisite's Debye length. Every C² solution of the
+linearized equation on the half-line is `A exp(-x/D) + B exp(x/D)`, bounded exactly when `B = 0`. On
+`x ≥ 0`, the unique bounded solution with this boundary condition is `φ(x) = (σ D / ε) exp(-x/D)`,
+and its electric field is `E(x) = -φ'(x) = (σ / ε) exp(-x/D)`. Both tend to zero as `x → +∞`.
+Derivatives are taken within the half-line, so the derivative at zero is the right derivative.
 
 These are exact statements about the linearized model. The qualitative small-potential
 condition `|qₑ φ| ≪ k T` motivates the approximation; no numerical cutoff is asserted.
+
+The cited source gives the first-order equation and decaying profile with the vacuum permittivity
+as coefficient. It does not prove the cubic remainder estimate stated here; this model allows any
+positive constant solvent permittivity.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Basic Books, 2010, Section 7-4, Eqs. (7.30)–(7.39),
