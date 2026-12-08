@@ -30,7 +30,8 @@ abbrev State := LevyProkhorov (ProbabilityMeasure unitInterval)
 noncomputable instance : MeasurableSpace State := borel State
 instance : BorelSpace State := ⟨rfl⟩
 
-/-- A configuration of `m` groups, each containing `n` individuals. -/
+/-- A configuration of `m` groups of `n` individuals: a map assigning to each group `i < m` the
+number `x i ∈ {0, …, n}` of its type-G individuals. -/
 abbrev Configuration (m n : ℕ+) := Fin (m : ℕ) → Fin ((n : ℕ) + 1)
 
 /-- Type-G fraction in a group with `k` type-G individuals. -/
@@ -90,8 +91,8 @@ noncomputable def restrictPath (T : ℝ≥0) (p : CPath) : DPath T :=
 noncomputable def pairing (f : ℝ → ℝ) (ν : State) : ℝ :=
   ∫ x : unitInterval, f (x : ℝ) ∂(ν.toMeasure : Measure unitInterval)
 
-/-- The source's mutation operator, using the existing Wright–Fisher generator with
-its factor-`1/2` normalization: `A = 2 L_{-sigma/2}`. -/
+/-- The operator `A f(x) = x(1 - x)(f''(x) - σ f'(x))` on `[0, 1]`, that is `2 L_{-σ/2}` for the
+Wright–Fisher generator `L_s f(x) = x(1 - x)/2 · f''(x) + s x(1 - x) f'(x)`. -/
 noncomputable def mutation (sigma : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   2 * MathlibExt.Biology.PopulationGenetics.Diffusion.generator (-sigma / 2) f x
 
@@ -102,7 +103,10 @@ noncomputable def covariance (ν : State) (f g : ℝ → ℝ) : ℝ :=
 /-- Group fitness `V(x)=x`. -/
 def groupFitness (x : ℝ) : ℝ := x
 
-/-- Compensated test-function process with selection strength `w*θ*ρ`. -/
+/-- For a path `p` of probability measures on `[0, 1]`, an initial measure `ν₀` and a test function
+`f`, the real process
+`M_t(f) = ⟨f, p_t⟩ - ⟨f, ν₀⟩ - ∫_0^t ⟨A f, p_z⟩ dz - w θ ρ ∫_0^t (⟨f V, p_z⟩ - ⟨f, p_z⟩⟨V, p_z⟩) dz`,
+where `⟨g, ν⟩ = ∫ g dν`, `A` is the mutation operator and `V(x) = x`. -/
 noncomputable def compensated (w θ sigma ρ : ℝ) (ν₀ : State) (f : ℝ → ℝ)
     (t : ℝ≥0) (p : CPath) : ℝ :=
   pairing f (p t) - pairing f ν₀ -
@@ -110,13 +114,18 @@ noncomputable def compensated (w θ sigma ρ : ℝ) (ν₀ : State) (f : ℝ →
     w * θ * ρ *
       ∫ z in (0 : ℝ)..(t : ℝ), covariance (p (Real.toNNReal z)) f groupFitness
 
-/-- Predictable bracket with resampling rate `2*w*θ`. -/
+/-- For a path `p` of probability measures on `[0, 1]` and a test function `f`, the real process
+`2 w θ ∫_0^t (⟨f², p_z⟩ - ⟨f, p_z⟩²) dz`, where `⟨g, ν⟩ = ∫ g dν` (the bracket the Fleming–Viot
+martingale problem prescribes, resampling rate `2wθ`). -/
 noncomputable def bracket (w θ : ℝ) (f : ℝ → ℝ) (t : ℝ≥0) (p : CPath) : ℝ :=
   2 * w * θ * ∫ z in (0 : ℝ)..(t : ℝ), covariance (p (Real.toNNReal z)) f f
 
-/-- The continuous Fleming–Viot martingale problem. The bracket is specified by
-square integrability and the martingale `N² - B`, with `B` continuous, adapted,
-nondecreasing and starting at zero. Solutions are laws, so uniqueness means uniqueness in law. -/
+/-- A law `μ` on continuous paths `p : [0, ∞) → P([0, 1])` solves the continuous Fleming–Viot
+martingale problem with parameters `w, θ, σ, ρ` and initial measure `ν₀` when `p_0 = ν₀` for
+`μ`-almost every `p` and, for some filtration to which the coordinate process is adapted, for every
+`f` that is `C²` on `[0, 1]`: the compensated process `N = M(f)` has continuous paths, is square
+integrable and is a martingale, and `N² - B` is a martingale, where `B` is the bracket (adapted,
+continuous, nondecreasing, `B_0 = 0`). Solutions are laws, so uniqueness means uniqueness in law. -/
 def IsFlemingViotLaw (w θ sigma ρ : ℝ) (ν₀ : State) (μ : ProbabilityMeasure CPath) : Prop :=
   (∀ᵐ p ∂(μ : Measure CPath), p 0 = ν₀) ∧
   ∃ ℱ : Filtration ℝ≥0 (borel CPath),
@@ -137,9 +146,10 @@ For positive group and individual counts tending to infinity with `n/m → θ > 
 fixed `w > 0` (hence `w = O(1)`), nonnegative selection parameters, `s = sigma/n`,
 `r = ρ/m`, and i.i.d. initial group fractions whose common laws converge weakly to `ν₀`,
 the empirical process observed at time `n*t` converges weakly in J1 on every `[0,T]`
-to the unique continuous Fleming–Viot law. Its mutation operator is
-`x(1-x)(f''-sigma*f')`, its group fitness is `V(x)=x` with strength `w*θ*ρ`, and its
-resampling rate is `2*w*θ`. The two `Q` integrals are written exactly as covariances.
+to the unique continuous Fleming–Viot law. That the limit law is carried by continuous paths is not
+stated in the source. Its mutation operator is `x(1-x)(f''-sigma*f')`, its group fitness is `V(x)=x`
+with strength `w*θ*ρ`, and its resampling rate is `2*w*θ`. The two `Q` integrals are written exactly
+as covariances.
 
 Finite dynamics are characterized by the full jump-generator martingale problem;
 measurability, adaptation, and càdlàg paths are explicit standard process hypotheses.
