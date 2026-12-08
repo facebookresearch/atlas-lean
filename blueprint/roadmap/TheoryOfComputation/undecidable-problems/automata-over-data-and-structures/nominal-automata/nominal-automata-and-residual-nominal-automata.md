@@ -26,10 +26,10 @@ problem is undecidable, even for non-guessing automata (Bojańczyk); universalit
 
 ## Depends on
 
-- [Nominal set](../../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
-- [Least finite support of an element](../../../../ComputerScience/programming-language-semantics/nominal-sets/supp.md)
-- [Equivariant elements of a nominal set](../../../../ComputerScience/programming-language-semantics/nominal-sets/is-equivariant.md)
-- [Group of finitely supported permutations](../../../../ComputerScience/programming-language-semantics/nominal-sets/fin-perm.md)
+- [Nominal set](../../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/nominal-sets/nominal-set.md)
+- [Least finite support of an element](../../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/nominal-sets/supp.md)
+- [Equivariant elements of a nominal set](../../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/nominal-sets/is-equivariant.md)
+- [Group of finitely supported permutations](../../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/nominal-sets/fin-perm.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

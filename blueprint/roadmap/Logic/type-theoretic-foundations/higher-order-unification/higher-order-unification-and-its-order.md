@@ -2,7 +2,7 @@
 
 Higher-order unification asks whether two terms of the simply typed λ-calculus with free variables become convertible after substituting terms for the variables. Its $n$-th-order version requires the two terms and every substituted term to be of order $n$: each variable occurring in them, bound or free, has a type of order at most $n$, and each constant a type of order at most $n + 1$.
 
-**Types and order.** [Simple types](../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus/ty.md) are built from base types $\alpha$ by $A \to B$. The *order* of a type is $\operatorname{ord} \alpha = 1$ and $\operatorname{ord}(A \to B) = \max(\operatorname{ord} A + 1, \operatorname{ord} B)$. A term is *of order $n$* if all variables occurring in it, bound ones included, have types of order at most $n$ and all its constants have types of order at most $n + 1$.
+**Types and order.** [Simple types](../../../ComputerScience/programming-languages/simply-typed-lambda-calculus-and-nbe/simply-typed-lambda-calculus/ty.md) are built from base types $\alpha$ by $A \to B$. The *order* of a type is $\operatorname{ord} \alpha = 1$ and $\operatorname{ord}(A \to B) = \max(\operatorname{ord} A + 1, \operatorname{ord} B)$. A term is *of order $n$* if all variables occurring in it, bound ones included, have types of order at most $n$ and all its constants have types of order at most $n + 1$.
 
 **Problem.** An instance of *higher-order unification* is a typing context $\Gamma$ of free variables and two terms $s, t$ of the same type $A$ in the simply typed λ-calculus with constants. It is solvable if there are a context $\Delta$ and a substitution $\sigma$, assigning to each variable of $\Gamma$ a term of the same type in context $\Delta$, such that $s[\sigma]$ and $t[\sigma]$ are $\beta$-convertible (convertibility is the equivalence closure of $\beta$-reduction; $\eta$ is not included):
 
@@ -14,8 +14,8 @@ For $n \geq 1$, an instance of *$n$-th-order unification* is a context $\Gamma$ 
 
 ## Depends on
 
-- [β-reduction](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
-- [Simple types](../../../ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus/ty.md)
+- [β-reduction](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
+- [Simple types](../../../ComputerScience/programming-languages/simply-typed-lambda-calculus-and-nbe/simply-typed-lambda-calculus/ty.md)
 
 ## Proof depends on
 

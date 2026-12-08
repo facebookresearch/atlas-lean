@@ -2,7 +2,7 @@
 
 Assemblies are sets whose elements carry machine-level codes from a partial combinatory algebra; maps between them must be implemented by an element of the algebra. They are the basic building blocks of realizability toposes.
 
-Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/partial-combinatory-algebra.md) with application $a \cdot b$, and write $\mathsf i = \mathsf s \mathsf k \mathsf k$, so that $\mathsf i \cdot a = a$. Here a partial combinatory algebra is meant in the sense of the linked page, with $\mathsf s \cdot a \cdot b$ always defined and Kleene equality in the $\mathsf s$-axiom; this is the definition used by the source for assemblies.
+Let $A$ be a [partial combinatory algebra](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/partial-combinatory-algebras/partial-combinatory-algebra.md) with application $a \cdot b$, and write $\mathsf i = \mathsf s \mathsf k \mathsf k$, so that $\mathsf i \cdot a = a$. Here a partial combinatory algebra is meant in the sense of the linked page, with $\mathsf s \cdot a \cdot b$ always defined and Kleene equality in the $\mathsf s$-axiom; this is the definition used by the source for assemblies.
 
 **Definition.**
 
@@ -19,7 +19,7 @@ For the first Kleene algebra $\mathcal K_1$, whose elements are codes of partial
 
 ## Depends on
 
-- [Partial combinatory algebra](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/partial-combinatory-algebra.md)
+- [Partial combinatory algebra](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/partial-combinatory-algebras/partial-combinatory-algebra.md)
 
 ## Proof depends on
 

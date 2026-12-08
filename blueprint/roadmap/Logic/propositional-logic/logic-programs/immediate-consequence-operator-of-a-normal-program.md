@@ -1,6 +1,6 @@
 # Immediate-consequence operator of a normal program
 
-Let $P$ be a [finite ground normal logic program](normal-logic-program.md) over a set $\alpha$ of atoms. Its *immediate-consequence operator* $T_P$ maps a set $I \subseteq \alpha$ of atoms to the set of the atoms $a$ such that some rule of $P$ with head $a$ has its [body holding](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/body-holds.md) in $I$:
+Let $P$ be a [finite ground normal logic program](normal-logic-program.md) over a set $\alpha$ of atoms. Its *immediate-consequence operator* $T_P$ maps a set $I \subseteq \alpha$ of atoms to the set of the atoms $a$ such that some rule of $P$ with head $a$ has its [body holding](../../../ComputerScience/programming-languages/synchronous-and-logic-programming/effects-modules-and-logic-programming/part-01/body-holds.md) in $I$:
 
 $$T_P(I) = \{a \mid a \leftarrow b_1, \dots, b_m, \mathrm{not}\ c_1, \dots, \mathrm{not}\ c_n \in P,\ b_1, \dots, b_m \in I,\ c_1, \dots, c_n \notin I\}.$$
 

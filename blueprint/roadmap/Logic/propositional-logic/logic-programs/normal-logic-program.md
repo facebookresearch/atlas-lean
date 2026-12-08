@@ -1,6 +1,6 @@
 # Normal logic program
 
-Fix a set $\alpha$ of ground atoms. A [ground normal rule](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/ground-rule.md)
+Fix a set $\alpha$ of ground atoms. A [ground normal rule](../../../ComputerScience/programming-languages/synchronous-and-logic-programming/effects-modules-and-logic-programming/part-02/ground-rule.md)
 
 $$a \leftarrow b_1, \dots, b_m, \mathrm{not}\ c_1, \dots, \mathrm{not}\ c_n \qquad (m, n \ge 0)$$
 

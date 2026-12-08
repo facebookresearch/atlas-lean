@@ -15,6 +15,6 @@ Least and greatest fixed points of monotone and Scott-continuous maps, Kleene it
 
 ## Related topics
 
-- [Models of the untyped lambda calculus](../../ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/README.md): λ-terms interpreted in the graph model.
-- [PCF and computational adequacy](../../ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/README.md): Scott's model of a typed language with recursion.
+- [Models of the untyped lambda calculus](../../ComputerScience/programming-languages/abstract-machines-and-rewriting/models-of-the-untyped-lambda-calculus/README.md): λ-terms interpreted in the graph model.
+- [PCF and computational adequacy](../../ComputerScience/programming-languages/operational-and-denotational-semantics/pcf-and-computational-adequacy/README.md): Scott's model of a typed language with recursion.
 - [Embedding projection pairs](embedding-projection-pairs/README.md)

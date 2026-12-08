@@ -8,7 +8,7 @@ The allowance of an empty set of realizers is essential: if $p(i)$ is empty the 
 
 ## Depends on
 
-- [Partial combinatory algebra](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/partial-combinatory-algebra.md)
+- [Partial combinatory algebra](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/partial-combinatory-algebras/partial-combinatory-algebra.md)
 - [Assemblies, modest sets and partitioned assemblies](assemblies-over-a-partial-combinatory-algebra.md)
 
 ## Proof depends on

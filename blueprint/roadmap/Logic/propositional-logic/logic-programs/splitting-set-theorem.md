@@ -8,7 +8,7 @@ So a program can be solved in layers: first the bottom, then the top evaluated a
 
 ## Proof
 
-Write $B=b_U(P)$ and $T=P\setminus B$. For any set $M$ of atoms, put $X=M\cap U$ and $Y=M\setminus U$, so the [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md) is $P^M=B^X\cup T^M$: every negative body atom of $B$ is in $U$. Let $Q=e_U(T,X)^Y$. Since $X\subseteq U$ and $Y\cap U=\varnothing$, a rule of $T$ survives in $Q$ exactly when its negative body is disjoint from $M$ and its positive body meets $U$ only inside $X$, so $Q$ consists of the rules $a\leftarrow \mathit{pos}\setminus U$ for the rules $a\leftarrow \mathit{pos}$ of $T^M$ with $\mathit{pos}\cap U\subseteq X$. Let $L$ be the [least model](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md) of $P^M$.
+Write $B=b_U(P)$ and $T=P\setminus B$. For any set $M$ of atoms, put $X=M\cap U$ and $Y=M\setminus U$, so the [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md) is $P^M=B^X\cup T^M$: every negative body atom of $B$ is in $U$. Let $Q=e_U(T,X)^Y$. Since $X\subseteq U$ and $Y\cap U=\varnothing$, a rule of $T$ survives in $Q$ exactly when its negative body is disjoint from $M$ and its positive body meets $U$ only inside $X$, so $Q$ consists of the rules $a\leftarrow \mathit{pos}\setminus U$ for the rules $a\leftarrow \mathit{pos}$ of $T^M$ with $\mathit{pos}\cap U\subseteq X$. Let $L$ be the [least model](../../../ComputerScience/programming-languages/synchronous-and-logic-programming/effects-modules-and-logic-programming/part-03/least-herbrand-model-of-a-definite-logic-program.md) of $P^M$.
 
 1. $L\cap U$ is the least model of $B^X$. It is a model of $B^X$, since $B^X\subseteq P^M$ and $B^X$ has its heads in $U$. Hence the least model of $B^X$ lies in $L$. Conversely, (the least model of $B^X$) $\cup\,(L\setminus U)$ is a model of $P^M$: the rules of $B^X$ have all their atoms in $U$, and a rule of $T^M$ whose body lies in this set has its body in $L$ and its head outside $U$. So this set contains $L$.
 2. If $L\cap U=X$, then $L\setminus U$ is the least model of $Q$. It is a model of $Q$: if $\mathit{pos}\setminus U\subseteq L\setminus U$ and $\mathit{pos}\cap U\subseteq X$, then $\mathit{pos}\subseteq L$, so the head, which is outside $U$, is in $L\setminus U$. Conversely, $X\cup(\text{least model of }Q)$ is a model of $P^M$. A rule of $B^X$ whose body lies in it has its body in $X$, and $X=L\cap U$ is a model of $B^X$. A rule $a\leftarrow\mathit{pos}$ of $T^M$ whose body lies in it has $\mathit{pos}\cap U\subseteq X$, so $a\leftarrow\mathit{pos}\setminus U$ is in $Q$ and $a$ is in the least model of $Q$. So this set contains $L$.
@@ -27,7 +27,7 @@ Conversely, let $X$ be a stable model of $B$, so that $X\subseteq U$, and $Y$ a 
 ## Proof depends on
 
 - [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
-- [Least Herbrand model of a definite logic program](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
+- [Least Herbrand model of a definite logic program](../../../ComputerScience/programming-languages/synchronous-and-logic-programming/effects-modules-and-logic-programming/part-03/least-herbrand-model-of-a-definite-logic-program.md)
 
 ## Sources
 

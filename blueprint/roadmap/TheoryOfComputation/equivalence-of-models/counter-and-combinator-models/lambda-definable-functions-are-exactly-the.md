@@ -16,7 +16,7 @@ every λ-definable function is register-machine computable, hence partial recurs
 ## Depends on
 
 - [Turing computable equals recursive](../equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md)
-- [Named, de Bruijn and locally nameless lambda terms](../../../ComputerScience/type-systems-and-lambda-calculi/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
+- [Named, de Bruijn and locally nameless lambda terms](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
 
 ## Expansion
 

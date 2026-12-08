@@ -4,7 +4,7 @@ Psi-calculi are a family of process calculi, not a single calculus.
 
 Each psi-calculus is obtained by choosing three nominal datatypes (data terms, conditions and assertions) and four operators relating them; the agents then send and receive arbitrary terms over channels that are themselves terms, test conditions, and contribute assertions to their environment. The ordinary π-calculus can be represented as one instance, obtained by very degenerate choices.
 
-**Nominal datatypes.** Fix a countably infinite set $\mathcal{N}$ of names. A *nominal set* is a set with name-swapping actions $(a\ b)\cdot X$ ([transpositions](../../../programming-language-semantics/nominal-sets/swap.md)); the *support* $\mathrm{n}(X)$ is the set of names that swappings can affect ([support](../../../programming-language-semantics/nominal-sets/supp.md), [supporting sets](../../../programming-language-semantics/nominal-sets/supports.md)), and $a\#X$ ("$a$ is fresh for $X$") means $a\notin\mathrm{n}(X)$ ([freshness](../../../programming-language-semantics/nominal-sets/fresh.md)). Every element must have finite support. A function is *equivariant* if it commutes with all swappings ([equivariance](../../../programming-language-semantics/nominal-sets/is-equivariant.md)), and a *nominal datatype* is a nominal set with a set of equivariant functions. Substitutions $X[\tilde a:=\tilde Y]$ (for a duplicate-free sequence $\tilde a$ and an equally long sequence $\tilde Y$) are only required to be equivariant and to satisfy two laws: (1) if $\tilde a\subseteq\mathrm{n}(X)$ and $b\in\mathrm{n}(\tilde Y)$ then $b\in\mathrm{n}(X[\tilde a:=\tilde Y])$; (2) if $\tilde b\#X,\tilde a$ then $X[\tilde a:=\tilde Y]=((\tilde b\ \tilde a)\cdot X)[\tilde b:=\tilde Y]$.
+**Nominal datatypes.** Fix a countably infinite set $\mathcal{N}$ of names. A *nominal set* is a set with name-swapping actions $(a\ b)\cdot X$ ([transpositions](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/swap.md)); the *support* $\mathrm{n}(X)$ is the set of names that swappings can affect ([support](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/supp.md), [supporting sets](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/supports.md)), and $a\#X$ ("$a$ is fresh for $X$") means $a\notin\mathrm{n}(X)$ ([freshness](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/fresh.md)). Every element must have finite support. A function is *equivariant* if it commutes with all swappings ([equivariance](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/is-equivariant.md)), and a *nominal datatype* is a nominal set with a set of equivariant functions. Substitutions $X[\tilde a:=\tilde Y]$ (for a duplicate-free sequence $\tilde a$ and an equally long sequence $\tilde Y$) are only required to be equivariant and to satisfy two laws: (1) if $\tilde a\subseteq\mathrm{n}(X)$ and $b\in\mathrm{n}(\tilde Y)$ then $b\in\mathrm{n}(X[\tilde a:=\tilde Y])$; (2) if $\tilde b\#X,\tilde a$ then $X[\tilde a:=\tilde Y]=((\tilde b\ \tilde a)\cdot X)[\tilde b:=\tilde Y]$.
 
 **Parameters.** A psi-calculus consists of nominal datatypes $\mathbf{T}$ (terms $M,N$), $\mathbf{C}$ (conditions $\varphi$) and $\mathbf{A}$ (assertions $\Psi$), with substitution of terms for names on all three, and equivariant operators
 
@@ -26,12 +26,12 @@ where in the input $\tilde x\subseteq\mathrm{n}(N)$ is duplicate-free and binds 
 
 ## Depends on
 
-- [Nominal set](../../../programming-language-semantics/nominal-sets/nominal-set.md)
-- [Transposition of two atoms](../../../programming-language-semantics/nominal-sets/swap.md)
-- [Supporting set of atoms for an element](../../../programming-language-semantics/nominal-sets/supports.md)
-- [Least finite support of an element](../../../programming-language-semantics/nominal-sets/supp.md)
-- [Freshness of an atom for an element](../../../programming-language-semantics/nominal-sets/fresh.md)
-- [Equivariant elements of a nominal set](../../../programming-language-semantics/nominal-sets/is-equivariant.md)
+- [Nominal set](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/nominal-set.md)
+- [Transposition of two atoms](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/swap.md)
+- [Supporting set of atoms for an element](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/supports.md)
+- [Least finite support of an element](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/supp.md)
+- [Freshness of an atom for an element](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/fresh.md)
+- [Equivariant elements of a nominal set](../../../programming-languages/abstract-machines-and-rewriting/nominal-sets/is-equivariant.md)
 
 ## Proof depends on
 

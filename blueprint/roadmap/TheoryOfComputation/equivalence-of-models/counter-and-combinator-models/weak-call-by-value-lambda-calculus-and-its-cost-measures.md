@@ -12,8 +12,8 @@ For a fixed finite alphabet $\Sigma$, a function $f : \Sigma^* \to \Sigma^*$ is 
 
 ## Depends on
 
-- [Named, de Bruijn and locally nameless lambda terms](../../../ComputerScience/type-systems-and-lambda-calculi/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
-- [Beta reduction](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
+- [Named, de Bruijn and locally nameless lambda terms](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
+- [Beta reduction](../../../ComputerScience/programming-languages/abstract-machines-and-rewriting/untyped-lambda-calculus/beta-reduction-and-confluence/beta-reduction.md)
 
 ## Proof depends on
 

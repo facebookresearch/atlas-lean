@@ -14,7 +14,7 @@ Let $P$ be a [finite ground normal logic program](normal-logic-program.md). Ever
 
 - [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
 - [Stable models are minimal models](stable-models-are-minimal-models.md)
-- [Least Herbrand model of a definite logic program](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
+- [Least Herbrand model of a definite logic program](../../../ComputerScience/programming-languages/synchronous-and-logic-programming/effects-modules-and-logic-programming/part-03/least-herbrand-model-of-a-definite-logic-program.md)
 
 ## Sources
 
