@@ -79,10 +79,10 @@ stays formalization-only, since Atlas's graph must not be matched against anothe
 
 Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
 closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
-pagination, and only a task list without a commit date can be used; the open list's other pages are read only when
-GitHub's answer to the first does not say that its unauthenticated limit has too few requests left for them. Every
-request to the API sends the token when set, and a redirect away from it drops the token. Only the Python standard
-library is used.
+pagination, and only a task list without a commit date can be used: with one, the script stops before it reads
+anything from the API. The open list's other pages are then read only when GitHub's answer to the first does not
+say that its unauthenticated limit has too few requests left for them. Every request to the API sends the token when
+set, and a redirect away from it drops the token. Only the Python standard library is used.
 """
 
 from __future__ import annotations
@@ -130,6 +130,9 @@ TAIL_PAGES = 30
 LAG = timedelta(minutes=10)
 BATCH = 100
 GRAPHQL = f"{API}/graphql"
+# How to give this script a token, which it says whenever it stops for want of one.
+TOKEN_HELP = ("set GH_TOKEN or GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass "
+              "GH_TOKEN=$(gh auth token))")
 # A component of a declaration shared by at most this many tasks' declarations is specific enough to say which
 # task a short name means (see taken).
 RARE = 5
@@ -399,8 +402,7 @@ def headroom(repository: str, received: dict[str, str]) -> None:
     remaining = received.get("x-ratelimit-remaining", "")
     if all(text.isascii() and text.isdigit() for text in (pages, remaining)) and int(remaining) < int(pages):
         raise Failure(f"reading {repository}'s {pages} pages of open pull requests without a token takes up to {pages} "
-                      f"more requests, and GitHub's unauthenticated limit has {remaining} left: set GH_TOKEN or "
-                      "GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))")
+                      f"more requests, and GitHub's unauthenticated limit has {remaining} left: {TOKEN_HELP}")
 
 
 def pull_row(node: dict) -> dict:
@@ -412,12 +414,12 @@ def pull_row(node: dict) -> dict:
 
 def pull_requests(repository: str, since: str | None, token: str | None) -> list[dict]:
     """The repository's open pull requests, whatever their base, and, when *since* is a time, those merged into MAIN
-    after it."""
+    after it. Those need a token, so without one the script stops before it reads anything from the API."""
+    if since and not token:
+        raise Failure("reading the pull requests merged into main since tasks.json was computed needs a token, as "
+                      f"they come from GitHub's GraphQL API: {TOKEN_HELP}")
     found = open_pulls(repository, token)
     if since:
-        if not token:
-            raise Failure("reading the pull requests merged into main since tasks.json was computed needs a token, as "
-                          "they come from GitHub's GraphQL API: set GH_TOKEN to a GitHub token")
         cutoff = moment(since)
         now = datetime.now(timezone.utc).replace(microsecond=0)
         # Those merged and updated in the last LAG, then all those merged since the cutoff that the search shows, up
