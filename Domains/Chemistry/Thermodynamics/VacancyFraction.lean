@@ -8,15 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import PhyslibExt.Chemistry.QuantityCalculus
 
-/-! # Equilibrium vacancy fraction in the dilute regime -/
+/-!
+# Equilibrium vacancy fraction in the dilute regime
 
-namespace WantedExt.Chemistry
+The dilute equilibrium vacancy fraction and the mean vacancy count, with their closed forms.
+-/
 
-/-- The dilute equilibrium vacancy fraction for positive prefactor, formation enthalpy per
-vacancy, Boltzmann constant, and absolute temperature. -/
+namespace Domains.Chemistry.Thermodynamics.VacancyFraction
+
+/-- For positive dimensionless prefactor $A$, formation enthalpy per vacancy $H_v$, Boltzmann
+constant $k_B$, and absolute temperature $T$, the dilute equilibrium vacancy fraction is
+$A\exp(-H_v/(k_B T))$. -/
 @[expose] public noncomputable def vacancyFraction
     (A H_v k_B : ℝ) (T : Temperature)
     (hT : 0 < T.toReal) (_hA : 0 < A) (_hH_v : 0 < H_v) (_hk_B : 0 < k_B) : ℝ :=
@@ -44,13 +48,21 @@ Source: MIT OpenCourseWare, 3.091SC Introduction to Solid State Chemistry (Fall 
 Lecture Notes #6, *The Imperfect Solid State*, p. 4, equation (2); p. 6 discusses dilute vacancy
 populations. The source uses sites per mole; the same ratio applies to a positive total site count.
 -/
-public theorem_wanted equilibrium_vacancy_fraction
+public theorem equilibrium_vacancy_fraction
     (N A H_v k_B : ℝ) (T : Temperature)
     (hN : 0 < N) (hT : 0 < T.toReal) (hA : 0 < A)
     (hH_v : 0 < H_v) (hk_B : 0 < k_B) :
     vacancyFraction A H_v k_B T hT hA hH_v hk_B =
       A * Real.exp (-(H_v / (k_B * T.toReal))) ∧
     vacancyCount N A H_v k_B T hN hT hA hH_v hk_B =
-      A * N * Real.exp (-(H_v / (k_B * T.toReal)))
+      A * N * Real.exp (-(H_v / (k_B * T.toReal))) := by
+  have h : vacancyFraction A H_v k_B T hT hA hH_v hk_B =
+      A * Real.exp (-(H_v / (k_B * T.toReal))) := by
+    rw [← div_div]
+    rfl
+  refine ⟨h, ?_⟩
+  change N * vacancyFraction A H_v k_B T hT hA hH_v hk_B = _
+  rw [h]
+  ring
 
-end WantedExt.Chemistry
+end Domains.Chemistry.Thermodynamics.VacancyFraction
