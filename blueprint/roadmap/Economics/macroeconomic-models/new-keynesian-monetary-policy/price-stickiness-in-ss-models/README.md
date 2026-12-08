@@ -2,7 +2,7 @@
 
 In one-sided Ss pricing, a monetary expansion raises the aggregate price level through the extensive margin: the fraction of firms that reach the
 trigger and adjust by the full band width. With a uniform cross-section of price gaps money is exactly neutral, and in a hybrid with random
-Calvo-style adjustment the flexibility of the price level and the frequency of adjustment have closed forms that differ by the extensive margin.
+Calvo-style adjustment, to first order, the flexibility of the price level and the frequency of adjustment have closed forms, and flexibility exceeds frequency because of the extensive margin.
 
 ## Idea
 

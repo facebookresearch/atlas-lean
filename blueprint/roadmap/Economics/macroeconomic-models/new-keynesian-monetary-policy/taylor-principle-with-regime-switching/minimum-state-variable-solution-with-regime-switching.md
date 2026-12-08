@@ -9,7 +9,7 @@ with $E_t$ the expectation given information at $t$ excluding the current regime
 
 $$A = \begin{pmatrix}\alpha_1 - \rho p_{11} & -\rho p_{12}\\ -\rho p_{21} & \alpha_2 - \rho p_{22}\end{pmatrix},\qquad a^F_i = \frac{1}{\alpha_i - \rho p_{ii}} .$$
 
-Suppose the long-run Taylor principle holds in the form $\rho(M) < 1$.
+Suppose the long-run Taylor principle holds (the spectral radius of $M$ is below $1$).
 
 1. *Well-defined coefficients.* $\alpha_i > \rho p_{ii}$ for $i = 1, 2$, so $a^F_i \ge 0$.
 2. *The solution* (equations (20)–(23)). The undetermined-coefficient system $A(a_1, a_2)^\top = (1, 1)^\top$ has the solution below, and $\pi_{it} = a_ir_t$ is a bounded solution,

@@ -1,6 +1,6 @@
 # Forward guidance without common knowledge
 
-When agents' current action responds to their expectations of a future fundamental and of future aggregate actions, iterating the best responses writes
+When agents' current action responds positively to their expectations of a future fundamental and of future aggregate actions, iterating the best responses writes
 today's aggregate outcome as a weighted sum of average first- and higher-order expectations of the fundamental. The weights are positive,
 and longer horizons shift weight to higher orders; if higher-order beliefs comove less with first-order beliefs,
 news about the distant future is attenuated, increasingly with the horizon.
