@@ -9,6 +9,7 @@ Triangulations of planar point sets with empty circumcircles: edge flips, angle 
 - [Is Triangle Edge](is-triangle-edge.md)
 - [Is Triangulation](is-triangulation.md)
 - [Is Delaunay](is-delaunay.md)
+- [Existence of Delaunay triangulations](exists-delaunay-triangulation.md)
 - [Delaunay triangulation](delaunay-triangulation.md)
 - [The in-circle criterion for illegal edges](the-in-circle-criterion-for-illegal-edges.md)
 - [Delaunay's theorem on locally Delaunay triangulations](delaunay-s-theorem-on-locally-delaunay-triangulations.md)
