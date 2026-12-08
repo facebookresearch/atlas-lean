@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.CoefficientSheafDimensionModels
 public import Mathlib.Topology.Compactness.SigmaCompact
 public import MathlibExt.AlgebraicGeometry.EnhancedConvolutionSourceRequestsActualBoundedProperImageOfFiniteAmplitude
 public import MathlibExt.AlgebraicGeometry.EnhancedConvolutionSourceRequestsActualBoundedInverseImageSource
+public import MathlibExt.AlgebraicGeometry.EnhancedConvolutionSourceRequestsActualTimeSumGraphSource
 
 /-!
 # Source proofs for the actual enhanced real convolution
@@ -54,8 +55,6 @@ attribute [local instance] requestAbelianPreadditive
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Graph properness of the computed finite real sum over the actual Hausdorff base. -/
-theorem_wanted actual_time_sum_graph_source (M : TopCat.{0}) [T2Space M] : TimeSumGraphSource M
 
 variable (k : Type) [Field k] (M : TopCat.{0}) [T2Space M]
   [CompactSheafSource k M]

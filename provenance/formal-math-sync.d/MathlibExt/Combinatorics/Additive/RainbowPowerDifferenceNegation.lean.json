@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/RainbowPowerDifferenceNegation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "96f4a36e28b34577183897fac62bd1ccf3f833ee7d44c5901ff767398819f847", "rationale": "Move and prove color_neg_eq_of_rainbowFree_powDiff from WantedExt/Combinatorics/Additive/RainbowPowerDifferenceWanted.lean, preserving its name, statement and docstring. The moved docstring retains the pending ATLAS-side documentation backport. Also: Prove that the color class of zero is a singleton via a least-gap argument for maximal intervals modulo a prime, preserving the wanted name, statement and docstring. Also: Prove the singleton-fiber cardinality corollary by using zero as its witness."}
+  ]
+}

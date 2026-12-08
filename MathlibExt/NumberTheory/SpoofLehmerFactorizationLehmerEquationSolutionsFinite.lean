@@ -12,20 +12,27 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.Int.Basic
 public import Mathlib.Data.Set.Finite.Basic
+public import MathlibExt.NumberTheory.SpoofLehmerFactorization
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.List.Forall2
 import Mathlib.Order.WellQuasiOrder
 import Mathlib.Tactic.Linarith
-import MathlibExt.NumberTheory.SpoofLehmerFactorization
+import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerExponentsEqOne
 
 /-!
 # Finitely many solutions of the Lehmer equation
 
 The Lehmer equation has finitely many solutions in each fixed number of variables at least two.
+For each natural number of factors, there are also finitely many nontrivial spoof Lehmer
+factorizations, with none when there are fewer than two factors.
 
-Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26
-(2026), Article A33, Theorem 1.
+## References
+
+* Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26
+  (2026), Article A33, pp. 1–15, Theorems 1 (p. 2), 3 (p. 5) and 6 (p. 9).
+  Theorem 6's finiteness clause follows from Theorems 1 and 3; the algorithmic clause is separate.
+  <https://math.colgate.edu/~integers/aa33/aa33.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -145,5 +152,69 @@ public theorem lehmerEquation_solutions_finite (r : ℕ) (hr : 2 ≤ r) :
     refine ⟨by exact_mod_cast hpos, hp.2.1, ?_⟩
     simpa only [hk] using hp.2.2
   · exact Prod.ext hk rfl
+
+/-- **Finitely many nontrivial spoof Lehmer factorizations with $r$ factors.** For every natural
+number $r$, there are only finitely many finite multisets $F$ of pairs (base, exponent) of natural
+numbers with exactly $r$ elements such that $F$ is a nontrivial spoof $k$-Lehmer factorization for
+some integer $k$.
+
+The source also asserts that these factorizations can be computed explicitly and verifiably; that
+claim is not part of this statement.
+
+Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026),
+Article A33, Theorem 6 (`integers-2026-A33-thm-6`). -/
+public theorem spoofLehmer_finite (r : ℕ) :
+    {F : Multiset (ℕ × ℕ) | Multiset.card F = r ∧
+      (∃ k : ℤ, IsSpoofLehmer k F) ∧ ¬ IsTrivialSpoof F}.Finite := by
+  let toSpoof (p : ℤ × (Fin r → ℕ)) : Multiset (ℕ × ℕ) :=
+    (List.ofFn fun i => (p.2 i, 1) : List (ℕ × ℕ))
+  let solutions : Set (ℤ × (Fin r → ℕ)) :=
+    {p | 0 < p.1 ∧ (∀ i, 2 ≤ p.2 i) ∧
+      p.1 * ∏ i, ((p.2 i : ℤ) - 1) = ∏ i, (p.2 i : ℤ) - 1}
+  have liftSolution (F : Multiset (ℕ × ℕ)) (hcard : F.card = r) (k : ℤ)
+      (hL : IsSpoofLehmer k F) (hnt : ¬ IsTrivialSpoof F) :
+      2 ≤ r ∧ F ∈ toSpoof '' solutions := by
+    have hexp := spoofLehmer_exponents_eq_one F k hL hnt
+    obtain ⟨hr, hbase, heq⟩ :=
+      (isSpoofLehmer_nontrivial_iff_of_exponents_eq_one F k hexp).1 ⟨hL, hnt⟩
+    obtain ⟨l, rfl⟩ := Quot.exists_rep F
+    change l.length = r at hcard
+    subst r
+    let x (i : Fin l.length) := (l[i]).1
+    have hx (i : Fin l.length) : 2 ≤ x i := hbase _ (List.getElem_mem i.isLt)
+    have hk : k * ∏ i, ((x i : ℤ) - 1) = ∏ i, (x i : ℤ) - 1 := by
+      change k * ((↑l : Multiset (ℕ × ℕ)).map fun p => (p.1 : ℤ) - 1).prod =
+        ((↑l : Multiset (ℕ × ℕ)).map fun p => (p.1 : ℤ)).prod - 1 at heq
+      simp only [Multiset.map_coe, Multiset.prod_coe] at heq
+      rw [← List.ofFn_getElem_eq_map l (fun p => (p.1 : ℤ) - 1),
+        ← List.ofFn_getElem_eq_map l (fun p => (p.1 : ℤ)), List.prod_ofFn, List.prod_ofFn] at heq
+      exact heq
+    refine ⟨hr, (k, x), ⟨?_, hx, hk⟩, ?_⟩
+    · have htot : 0 < ∏ i, ((x i : ℤ) - 1) :=
+        Finset.prod_pos fun i _ => by exact_mod_cast (show 0 < (x i : ℤ) - 1 by
+          have h : (2 : ℤ) ≤ (x i : ℤ) := by exact_mod_cast hx i
+          omega)
+      have hne : (Finset.univ : Finset (Fin l.length)).Nonempty :=
+        ⟨⟨0, by change 2 ≤ l.length at hr; omega⟩, Finset.mem_univ _⟩
+      have hprod : (1 : ℤ) < ∏ i, (x i : ℤ) := by
+        simpa using Finset.prod_lt_prod_of_nonempty₀
+          (f := fun _ => (1 : ℤ)) (g := fun i => (x i : ℤ))
+          (fun _ _ => zero_lt_one) (fun i _ => by exact_mod_cast (show 1 < x i from hx i)) hne
+      exact pos_of_mul_pos_left (hk ▸ sub_pos.mpr hprod) htot.le
+    · change (↑(List.ofFn fun i => (x i, 1)) : Multiset (ℕ × ℕ)) = ↑l
+      congr 1
+      calc
+        List.ofFn (fun i => (x i, 1)) = List.ofFn (fun i : Fin l.length => l[i]) := by
+          congr 1
+          funext i
+          exact Prod.ext rfl (hexp _ (List.getElem_mem i.isLt)).symm
+        _ = l := List.ofFn_getElem
+  by_cases hr : 2 ≤ r
+  · refine ((lehmerEquation_solutions_finite r hr).image toSpoof).subset ?_
+    rintro F ⟨hcard, ⟨k, hL⟩, hnt⟩
+    exact (liftSolution F hcard k hL hnt).2
+  · refine Set.finite_empty.subset ?_
+    rintro F ⟨hcard, ⟨k, hL⟩, hnt⟩
+    exact (hr (liftSolution F hcard k hL hnt).1).elim
 
 end MetaMathlibExt

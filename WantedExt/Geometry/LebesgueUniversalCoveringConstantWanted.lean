@@ -17,6 +17,10 @@ public import Mathlib.Topology.MetricSpace.Isometry
 public import MathlibExt.Geometry.LebesgueUniversalCoveringJung
 public import MathlibExt.Geometry.LebesgueUniversalCoveringHansen
 public import MathlibExt.Geometry.LebesgueUniversalCoveringSprague
+public import MathlibExt.Geometry.LebesgueUniversalCoveringWidth
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds
 
 /-!
 # Lebesgue universal covering constant
@@ -32,64 +36,23 @@ The definitions of universal convex covers, of planar area and of the constant
 (`lebesgueUniversalCoveringConstant`), and the proved disk lower bound, are in
 `MathlibExt/Geometry/LebesgueUniversalCoveringConstant.lean`. This module imports them through
 `MathlibExt/Geometry/LebesgueUniversalCoveringJung.lean`, which proves Jung's upper bound.
+The statement of Pál's hexagon bound (`pal1920HexagonUpperBound`) is defined, and its proof
+(`pal1920HexagonUpperBound_holds`) is given, in
+`MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds.lean`,
+which this module imports.
+The statement of Pál's truncated hexagon bound (`pal1920TruncatedHexagonUpperBound`) is defined,
+and its proof (`pal1920TruncatedHexagonUpperBound_holds`) is given, in
+`MathlibExt/Geometry/LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds.lean`,
+which this module imports.
+The statement of Elekes's minimal cover existence (`elekes1994MinimalCoverExists`) is defined,
+and its proof (`elekes1994MinimalCoverExists_holds`) is given, in
+`MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds.lean`,
+which this module imports.
 -/
 
 namespace MathlibExt.Geometry.LebesgueUniversalCoveringConstantWanted
 
 @[expose] public noncomputable section
-
-/-- **Directional width.** For a planar set $K$ and a vector $u$ in the plane, the width of $K$
-in direction $u$ is $\sup_{x \in K} \langle u, x \rangle - \inf_{x \in K} \langle u, x \rangle$,
-where the supremum and infimum are taken in $\mathbb{R}$, with the convention that each is $0$
-when the set of values $\langle u, x \rangle$ is empty or unbounded on that side.
-
-It is only applied to nonempty compact $K$, where both extrema are attained. -/
-def directionalWidth (K : Set Plane) (u : Plane) : ℝ :=
-  sSup ((fun x : Plane => inner ℝ u x) '' K) -
-    sInf ((fun x : Plane => inner ℝ u x) '' K)
-
-/-- **Sets of constant width one.** A set $K$ in the Euclidean plane $\mathbb{R}^2$ has constant
-width $1$ when it is nonempty, compact and convex and, for every unit vector $u$, its width in
-direction $u$, namely $\sup_{x \in K} \langle u, x \rangle - \inf_{x \in K} \langle u, x \rangle$,
-equals $1$. -/
-def IsConstantWidthOne (K : Set Plane) : Prop :=
-  K.Nonempty ∧ IsCompact K ∧ Convex ℝ K ∧
-    ∀ u : Plane, ‖u‖ = 1 → directionalWidth K u = 1
-
-/-- **Statement of the existence of a minimal universal convex cover.** This proposition states
-that some nonempty convex set $\Omega$ in the Euclidean plane $\mathbb{R}^2$ is a universal convex
-cover, that is, for every nonempty convex set $K \subseteq \mathbb{R}^2$ of diameter $1$ some
-isometry $e$ of the plane onto itself satisfies $e(K) \subseteq \Omega$, and that the area (planar
-Lebesgue measure) of $\Omega$ equals the Lebesgue universal covering constant, the infimum of the
-areas of all universal convex covers.
-
-The existence of such a cover follows from the Blaschke selection theorem. -/
-def elekes1994MinimalCoverExists : Prop :=
-  ∃ Ω : Set Plane,
-    IsUniversalConvexCover Ω ∧
-      planarArea Ω = lebesgueUniversalCoveringConstant
-
-/-- **Covering sets of constant width one suffices (statement).** The proposition that every
-nonempty convex subset $\Omega$ of the Euclidean plane that contains a congruent copy of every
-nonempty compact convex planar set of constant width $1$ is a universal convex cover, that is,
-contains a congruent copy of every nonempty convex planar set of diameter $1$. -/
-def vrecica1981ConstantWidthOneSuffices : Prop :=
-  ∀ Ω : Set Plane,
-    Ω.Nonempty →
-      Convex ℝ Ω →
-        (∀ K : Set Plane, IsConstantWidthOne K → CoversCongruentCopy Ω K) →
-          IsUniversalConvexCover Ω
-
-/-- **Statement of Pál's hexagon bound.** The proposition that the Lebesgue universal covering
-constant is at most $\sqrt{3}/2$, the bound given by Pál's regular hexagon. -/
-def pal1920HexagonUpperBound : Prop :=
-  lebesgueUniversalCoveringConstant ≤ ENNReal.ofReal (Real.sqrt 3 / 2)
-
-/-- **Statement of Pál's truncated hexagon bound.** The proposition that the Lebesgue universal
-covering constant is at most $2 - 2/\sqrt{3}$, the bound given by Pál's truncated hexagon. -/
-def pal1920TruncatedHexagonUpperBound : Prop :=
-  lebesgueUniversalCoveringConstant ≤
-    ENNReal.ofReal (2 - 2 / Real.sqrt 3)
 
 /-- **Statement of the Baez–Bagdasaryan–Gibbs upper bound.** This is the proposition that there
 is a real number $b$ with $0.844115297128419059 \le b < 0.844115297128419060$ such that the
@@ -134,34 +97,6 @@ $0.832$.
 Brass and Sharifi obtained this bound by a rigorous computer-aided argument. -/
 def brassSharifi2005LowerBound : Prop :=
   ENNReal.ofReal 0.832 ≤ lebesgueUniversalCoveringConstant
-
-/-- **Existence of a minimal universal cover.** There is a universal convex cover $\Omega$ (a
-nonempty convex planar set containing a congruent copy of every nonempty convex planar set of
-diameter $1$) whose Lebesgue area equals the Lebesgue universal covering constant, the infimum of
-the areas of all universal convex covers.
-
-Source: Elekes, Generalized breadths, circular Cantor sets, and the least area UCC (1994). -/
-theorem_wanted elekes1994MinimalCoverExists_holds : elekes1994MinimalCoverExists
-
-/-- **Covering sets of constant width one suffices.** Let $\Omega$ be a nonempty convex subset of
-the Euclidean plane that contains a congruent copy (an image under an isometry of the plane,
-reflections allowed) of every nonempty compact convex planar set of constant width $1$. Then
-$\Omega$ contains a congruent copy of every nonempty convex planar set of diameter $1$, that is,
-$\Omega$ is a universal convex cover.
-
-Source: Vrećica, A note on sets of constant width (1981). -/
-theorem_wanted vrecica1981ConstantWidthOneSuffices_holds : vrecica1981ConstantWidthOneSuffices
-
-/-- **Pál's hexagon bound.** The Lebesgue universal covering constant is at most $\sqrt{3}/2$.
-
-Source: Pál, Über ein elementares Variationsproblem (1920), hexagon bound. -/
-theorem_wanted pal1920HexagonUpperBound_holds : pal1920HexagonUpperBound
-
-/-- **Pál's truncated hexagon bound.** The Lebesgue universal covering constant is at most
-$2 - 2/\sqrt{3}$.
-
-Source: Pál, Über ein elementares Variationsproblem (1920), truncated hexagon bound. -/
-theorem_wanted pal1920TruncatedHexagonUpperBound_holds : pal1920TruncatedHexagonUpperBound
 
 /-- **Baez–Bagdasaryan–Gibbs upper bound.** There is a real number $b$ with
 $0.844115297128419059 \le b < 0.844115297128419060$ such that the Lebesgue universal covering

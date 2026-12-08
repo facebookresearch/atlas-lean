@@ -6,7 +6,11 @@ $$
 \left( \frac{L}{L+1}\Big(1 - \frac{sR}{s-L+1}\Big),\ L \right)\text{-list decodable.}
 $$
 
-(2) A univariate multiplicity code of length $n$ and rate $R$ over $\mathbb{F}_p^s$ with distinct evaluation points is list decodable with the same parameters.
+(2) A univariate multiplicity code of length $n$ and rate $R$ over $\mathbb{F}_p^s$, of the polynomials of degree less than $k$, with distinct evaluation points and a prime $p > k$, is list decodable with the same parameters.
+
+## Remarks
+
+Chen and Zhang define the multiplicity code with Hasse derivatives (Section 1). Their Theorem 1.5 takes $k \in [n]$ and distinct points of $\mathbb F_p$, so $k \le n \le p$; its restatement, Theorem A.9, takes any positive $s$, $n$ and $k$, but its proof rests on the classical Wronskian criterion, Lemma A.5, which assumes $k < \operatorname{char}(\mathbb F_q)$, and Corollary A.10 assumes a prime $p > k$. For $\deg f < k < p$ the $j$-fold derivative of $f$ is $j!$ times its $j$-th Hasse derivative, with $j!$ invertible, for $j < p$, and both vanish for $j \ge k$, so the code of clause (2) is theirs up to scaling the entries of each block.
 
 ## Proof sketch
 
@@ -25,4 +29,4 @@ Suppose $L + 1$ distinct messages are close to a received word and consider thei
 
 ## Sources
 
-- Yeyuan Chen, Zihan Zhang, "Explicit folded Reed-Solomon and multiplicity codes achieve relaxed generalized Singleton bounds", STOC (2025); arXiv:2408.15925 (Definition 1.2, Theorems 1.3 and 1.5).
+- Yeyuan Chen, Zihan Zhang, "Explicit folded Reed-Solomon and multiplicity codes achieve relaxed generalized Singleton bounds", STOC (2025); arXiv:2408.15925 (Definition 1.2, Theorems 1.3 and 1.5; Lemma A.5, Theorem A.9 and Corollary A.10).

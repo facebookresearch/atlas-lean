@@ -16,8 +16,8 @@ with real (possibly negative or non-integer) exponents. The GLV system generated
 
 ## Depends on
 
-- [Deficiency-zero theorem, weakly reversible case](../../../../systems-biology/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
-- [Horn–Jackson inequality](../../../../systems-biology/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
+- [Deficiency-zero theorem, weakly reversible case](../../../../systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
+- [Horn–Jackson inequality](../../../../systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
 
 ## Expansion
 

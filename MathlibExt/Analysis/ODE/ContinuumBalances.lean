@@ -137,6 +137,11 @@ noncomputable def discreteBalance {n : ℕ} (Δx : {x : ℝ // 0 < x})
     (F : Fin (n + 1) → ℝ) (i : Fin n) : ℝ :=
   -(F i.succ - F i.castSucc) / Δx
 
+/-- The cell balance is the inflow minus outflow per unit width. -/
+lemma discreteBalance_apply {n : ℕ} (Δx : {x : ℝ // 0 < x})
+    (F : Fin (n + 1) → ℝ) (i : Fin n) :
+    discreteBalance Δx F i = -(F i.succ - F i.castSucc) / (Δx : ℝ) := rfl
+
 /-- **Total discrete change** (MF08.1): the sum over all cells of `discreteBalance Δx F`, the
 rate of change of the total `∑ i, c i` of the cell concentrations. -/
 noncomputable def totalDiscreteChange {n : ℕ} (Δx : {x : ℝ // 0 < x})
@@ -441,7 +446,8 @@ lemma iteratedDeriv_two_heatMode (D : ℝ) (k : ℕ+) (t x : ℝ) :
   rw [iteratedDeriv_succ, iteratedDeriv_one, h1, deriv_const_mul _ (hd x), h2, heatMode]
   ring
 
-/-- Heat modes are smooth in `(t, x)`. -/
+/-- Heat modes are real analytic in `(t, x)` on `ℝ²`, not only smooth: the conclusion is
+`ContDiff ℝ ⊤` with `⊤ = ω`. -/
 lemma contDiff_heatMode (D : ℝ) (k : ℕ+) : ContDiff ℝ ⊤ (Function.uncurry (heatMode D k)) :=
   ((contDiff_const.mul contDiff_fst).exp).mul ((dirichletSine_contDiff k).comp contDiff_snd)
 

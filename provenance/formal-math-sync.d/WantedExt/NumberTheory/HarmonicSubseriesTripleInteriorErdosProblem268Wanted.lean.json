@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/HarmonicSubseriesTripleInteriorErdosProblem268Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53898fa29a66a79460b848387f42f80dd45ece37fc052d8297663426b0bffa8e", "rationale": "Retire the wanted declaration in favor of the proved result and re-export the original definitions from the proved producer without changing their names or statements.", "upstream_sha256": "567d810dfcba6d5e73262e07b1320acb30b2fde6ee779b4bad02a719d66aa5b7"}
+  ]
+}

@@ -4,7 +4,7 @@ This node is still to be broken down: the statement is precise, but its proof an
 built on it are not.
 
 Let $R$ be a discrete valuation ring with fraction field $K$ and residue field $k$, and let $A$ be an
-[abelian variety](abelian-scheme.md) over $K$. The functor on smooth $R$-schemes
+[abelian variety](abelian-schemes/abelian-scheme.md) over $K$. The functor on smooth $R$-schemes
 
 $$S \longmapsto \operatorname{Hom}_K(S \times_{\operatorname{Spec} R} \operatorname{Spec} K,\ A)$$
 
@@ -43,7 +43,7 @@ A good expansion follows Bosch, Lütkebohmert and Raynaud and has pages for:
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties and abelian schemes
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties and abelian schemes
 
 ## Proof depends on
 

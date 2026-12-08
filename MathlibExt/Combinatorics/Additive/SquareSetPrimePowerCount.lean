@@ -15,6 +15,9 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Counting nonzero squares modulo prime powers
 
+For a prime $p$ and $r \ge 1$, the nonzero squares modulo $p^r$ split into disjoint layers
+indexed by even valuations. Counting the squares in each layer gives the prime-power count.
+
 ## References
 
 * Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
@@ -39,7 +42,7 @@ private theorem scaled_unitSquare_val {p r k : ℕ} (hp : p.Prime) (hk : 2 * k <
     {x : ZMod (p ^ r)} (hx : x ∈ ((p : ZMod (p ^ r)) ^ (2 * k)) • unitSquareSet (p ^ r)) :
     p ^ (2 * k) ∣ x.val ∧ ¬p ^ (2 * k + 1) ∣ x.val := by
   have : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  rw [Set.mem_smul_set] at hx
+  simp only [Set.mem_smul_set, mem_unitSquareSet_iff] at hx
   obtain ⟨_, ⟨u, hu, rfl⟩, rfl⟩ := hx
   let a := (u ^ 2).val
   have hcast : (a : ZMod (p ^ r)) = u ^ 2 := ZMod.natCast_zmod_val _
@@ -90,6 +93,43 @@ private theorem squareSet_eq_iUnion_scaled_unitSquares {p r : ℕ} (hp : p.Prime
     refine ⟨(p : ZMod (p ^ r)) ^ (k : ℕ) * u, ?_⟩
     rw [smul_eq_mul, mul_pow, ← pow_mul']
 
+private theorem pairwise_scaled_unitSquares {p r : ℕ} (hp : p.Prime) :
+    Pairwise (fun i j : Fin ((r + 1) / 2) =>
+      Disjoint (((p : ZMod (p ^ r)) ^ (2 * (i : ℕ))) • unitSquareSet (p ^ r))
+        (((p : ZMod (p ^ r)) ^ (2 * (j : ℕ))) • unitSquareSet (p ^ r))) := by
+  have hltDisj {i j : Fin ((r + 1) / 2)} (hij : i < j) :
+      Disjoint (((p : ZMod (p ^ r)) ^ (2 * (i : ℕ))) • unitSquareSet (p ^ r))
+        (((p : ZMod (p ^ r)) ^ (2 * (j : ℕ))) • unitSquareSet (p ^ r)) := by
+    apply Set.disjoint_left.mpr
+    intro x hi hj
+    have hv₁ := (scaled_unitSquare_val hp (show 2 * (i : ℕ) < r by omega) hi).2
+    have hv₂ := (scaled_unitSquare_val hp (show 2 * (j : ℕ) < r by omega) hj).1
+    have hlt : (i : ℕ) < (j : ℕ) := hij
+    exact hv₁ ((pow_dvd_pow p (by omega)).trans hv₂)
+  intro i j hne
+  obtain h | h := lt_or_gt_of_ne hne
+  · exact hltDisj h
+  · exact (hltDisj h).symm
+
+/-- **Decomposition of the nonzero squares modulo a prime power.** Let $p$ be a prime, let
+$r \ge 1$, and let $l = \lfloor (r - 1)/2 \rfloor$. Write $S(p^r)$ for the set of nonzero squares
+in $\mathbb{Z}_{p^r}$, $U(p^r)^2$ for the set of squares of units in $\mathbb{Z}_{p^r}$, and
+$p^{2k} U(p^r)^2 = \{p^{2k} x : x \in U(p^r)^2\}$. Then
+$$S(p^r) = \bigcup_{k=0}^{l} p^{2k} U(p^r)^2,$$
+and the sets $p^{2k} U(p^r)^2$ for $k = 0, \dots, l$ are pairwise disjoint.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Lemma 4. -/
+public theorem squareSet_primePower_decomposition (p r : ℕ) (hp : p.Prime) (hr : 0 < r) :
+    let l := (r - 1) / 2
+    let pieces : Fin (l + 1) → Set (ZMod (p ^ r)) := fun k =>
+      ((p : ZMod (p ^ r)) ^ (2 * (k : ℕ))) • unitSquareSet (p ^ r)
+    squareSet (p ^ r) = ⋃ k, pieces k ∧ Set.PairwiseDisjoint Set.univ pieces := by
+  dsimp only
+  rw [show (r - 1) / 2 + 1 = (r + 1) / 2 by omega]
+  exact ⟨squareSet_eq_iUnion_scaled_unitSquares hp hr,
+    Set.pairwise_univ.mpr (pairwise_scaled_unitSquares hp)⟩
+
 /-- **Number of nonzero squares modulo a prime power.** Let $p$ be a prime and $r \ge 1$, and write
 $S(m)$ for the set of nonzero squares and $U(m)^2$ for the set of squares of units in
 $\mathbb{Z}/m\mathbb{Z}$. If $r$ is even, then
@@ -107,18 +147,8 @@ public theorem ncard_squareSet_primePower (p r : ℕ) (hp : p.Prime) (hr : 0 < r
   have : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let pieces (k : Fin ((r + 1) / 2)) :=
     ((p : ZMod (p ^ r)) ^ (2 * (k : ℕ))) • unitSquareSet (p ^ r)
-  have hltDisj {i j : Fin ((r + 1) / 2)} (hij : i < j) : Disjoint (pieces i) (pieces j) := by
-    apply Set.disjoint_left.mpr
-    intro x hi hj
-    have hv₁ := (scaled_unitSquare_val hp (show 2 * (i : ℕ) < r by omega) hi).2
-    have hv₂ := (scaled_unitSquare_val hp (show 2 * (j : ℕ) < r by omega) hj).1
-    have hlt : (i : ℕ) < (j : ℕ) := hij
-    exact hv₁ ((pow_dvd_pow p (by omega)).trans hv₂)
-  have hdisj : Pairwise (fun i j => Disjoint (pieces i) (pieces j)) := by
-    intro i j hne
-    obtain h | h := lt_or_gt_of_ne hne
-    · exact hltDisj h
-    · exact (hltDisj h).symm
+  have hdisj : Pairwise (fun i j => Disjoint (pieces i) (pieces j)) :=
+    pairwise_scaled_unitSquares hp
   have hcount : (squareSet (p ^ r)).ncard =
       ∑ k ∈ Finset.range ((r + 1) / 2), (unitSquareSet (p ^ (r - 2 * k))).ncard := by
     calc

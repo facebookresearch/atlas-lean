@@ -1,10 +1,16 @@
-# Spherical code maximum and asymptotic rate
+# Asymptotic spherical code rate
 
-For dimension $n$ and cutoff $s$, a spherical code is a finite set of unit vectors in $\mathbb R^n$ such that any two distinct vectors have inner product at most $s$. Let $M(n,s)$ be the supremum of the sizes of these sets in $\mathbb N\cup\{\infty\}$. The real rate $R(s)$ is the limsup as $n\to\infty$ of $n^{-1}\log_2 M(n,s)$, with $M$ converted to a natural number before taking the logarithm. For $0<s<1$, positive separation makes $M(n,s)$ finite and for $n>0$ it is positive. The kissing number uses $s=1/2$.
+For a real cutoff $s$, the *asymptotic spherical code rate* is
 
-## Implementation notes
+$$
+R(s)=\limsup_{n\to\infty}\frac{\log_2 M(n,s)}{n},
+$$
 
-Use compactness of the unit sphere and positive separation to bound code size before converting out of the extended naturals. Prove the largest cardinality is attained and bridge the inner-product convention for kissing configurations.
+the limsup over natural $n$, where $M(n,s) \in \mathbb N\cup\{\infty\}$ is the [spherical code maximum](spherical-code-maximum.md), the supremum of the sizes of finite sets of unit vectors in $\mathbb R^n$ any two distinct of which have inner product at most $s$. Here $M(n,s)$ is converted to a natural number, $\infty$ becoming $0$, before taking the logarithm; the logarithm of $0$ is taken to be $0$, and so is the term at $n = 0$.
+
+## Remarks
+
+The pinned definitions (`ten-proofs`, `ComparatorChallenges/B_SphericalCodes.lean`, lines 151–163 for codes and the maximum, lines 239–244 for the rate) define the code size maximum and the rate this way. The definition makes no assertion of convergence or boundedness of the sequence. For $0<s<1$, positive separation makes $M(n,s)$ [finite](spherical-code-maximum-lt-top.md), and for $n>0$ it is [positive](spherical-code-maximum-pos.md). The kissing number uses $s=1/2$.
 
 ## Sources
 

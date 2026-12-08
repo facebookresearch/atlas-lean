@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.MeasureTheory.Function.L2Space
 public import MathlibExt.Analysis.SobolevMorrey
 
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.Normed.Operator.NormedSpace
 import MathlibExt.Analysis.PDE.WeakSolutions
 
 /-!
@@ -630,5 +631,93 @@ theorem existsUnique_weakSolution_poisson {n : ℕ} (hn : 0 < n) {U : Set (E n)}
   have hzu : z = u := hunique z hz
   rw [hzu] at hzw
   exact hzw.symm
+
+private noncomputable def poissonLoads (hU : IsOpen U) :
+    ScalarL2 U →L[ℝ] (dirichletSpace hU →L[ℝ] ℝ) :=
+  (innerSL ℝ (E := ScalarL2 U)).bilinearComp (ContinuousLinearMap.id ℝ _) (valueMap hU)
+
+private noncomputable def poissonLiftWithSpec (hn : 0 < n) (hU : IsOpen U)
+    (hUb : Bornology.IsBounded U) :
+    {S : ScalarL2 U →L[ℝ] dirichletSpace hU // ∀ f v,
+      ⟪gradientMap hU (S f), gradientMap hU v⟫ = poissonLoads hU f v} := by
+  letI : CompleteSpace (dirichletSpace hU) :=
+    Submodule.topologicalClosure.completeSpace (testGraph hU).range
+  let hC := dirichlet_coercive hn hU hUb
+  let c := Classical.choose hC
+  have hc : 0 < c := (Classical.choose_spec hC).1
+  have hP : ∀ u : dirichletSpace hU, c * ‖u‖ ^ 2 ≤ ‖gradientMap hU u‖ ^ 2 :=
+    (Classical.choose_spec hC).2
+  have hex (f : ScalarL2 U) : ∃! u : dirichletSpace hU,
+      ∀ v, ⟪gradientMap hU u, gradientMap hU v⟫ = poissonLoads hU f v :=
+    @WeakSolutions.existsUnique_weakSolution (dirichletSpace hU) (GradientL2 U)
+      inferInstance inferInstance inferInstance inferInstance inferInstance (gradientMap hU)
+      c hc hP (poissonLoads hU f)
+  let u (f : ScalarL2 U) := Classical.choose (hex f)
+  have hu (f : ScalarL2 U) : ∀ v,
+      ⟪gradientMap hU (u f), gradientMap hU v⟫ = poissonLoads hU f v :=
+    (Classical.choose_spec (hex f)).1
+  have uniq (f : ScalarL2 U) (w : dirichletSpace hU)
+      (hw : ∀ v, ⟪gradientMap hU w, gradientMap hU v⟫ = poissonLoads hU f v) :
+      w = u f := (Classical.choose_spec (hex f)).2 w hw
+  let L : ScalarL2 U →ₗ[ℝ] dirichletSpace hU :=
+    { toFun := u
+      map_add' := fun f g => (uniq (f + g) (u f + u g) fun v => by
+        simp only [map_add, inner_add_left, hu, add_apply]).symm
+      map_smul' := fun r f => (uniq (r • f) (r • u f) fun v => by
+        simp only [map_smul, real_inner_smul_left, hu, smul_apply,
+          smul_eq_mul]).symm }
+  have hload (f : ScalarL2 U) : ‖poissonLoads hU f‖ ≤ ‖valueMap hU‖ * ‖f‖ := by
+    change ‖(innerSL ℝ f).comp (valueMap hU)‖ ≤ _
+    calc
+      _ ≤ ‖innerSL ℝ f‖ * ‖valueMap hU‖ := ContinuousLinearMap.opNorm_comp_le _ _
+      _ = _ := by rw [innerSL_apply_norm, mul_comm]
+  have hbound (f : ScalarL2 U) : ‖L f‖ ≤ (‖valueMap hU‖ / c) * ‖f‖ := by
+    change ‖u f‖ ≤ _
+    calc
+      ‖u f‖ ≤ ‖poissonLoads hU f‖ / c :=
+        @WeakSolutions.norm_le_of_weakSolution (dirichletSpace hU) (GradientL2 U)
+          inferInstance inferInstance inferInstance inferInstance inferInstance (gradientMap hU)
+          c hc hP (poissonLoads hU f) (u f) (hu f)
+      _ ≤ (‖valueMap hU‖ * ‖f‖) / c := div_le_div_of_nonneg_right (hload f) hc.le
+      _ = (‖valueMap hU‖ / c) * ‖f‖ := by rw [div_mul_eq_mul_div]
+  exact ⟨L.mkContinuous _ hbound, hu⟩
+
+private noncomputable def poissonLift (hn : 0 < n) (hU : IsOpen U) (hUb : Bornology.IsBounded U) :
+    ScalarL2 U →L[ℝ] dirichletSpace hU :=
+  (poissonLiftWithSpec hn hU hUb).val
+
+private theorem poissonLift_weak (hn : 0 < n) (hU : IsOpen U) (hUb : Bornology.IsBounded U)
+    (f : ScalarL2 U) (v : dirichletSpace hU) :
+    ⟪gradientMap hU (poissonLift hn hU hUb f), gradientMap hU v⟫ = ⟪f, valueMap hU v⟫ :=
+  (poissonLiftWithSpec hn hU hUb).property f v
+
+/-- The bounded linear map on real `L²(U)` taking a load to its weak Poisson solution with
+homogeneous Dirichlet boundary data on a bounded open set in positive dimension. -/
+@[no_expose] noncomputable def poissonSolutionOperator (hn : 0 < n) (hU : IsOpen U)
+    (hUb : Bornology.IsBounded U) :
+    Lp ℝ 2 (volume.restrict U) →L[ℝ] Lp ℝ 2 (volume.restrict U) :=
+  (valueMap hU).comp (poissonLift hn hU hUb)
+
+/-- The value of the Poisson solution operator has zero Dirichlet data in the `H¹₀` sense
+and solves the weak equation with the given load. -/
+theorem poissonSolutionOperator_spec (hn : 0 < n) (hU : IsOpen U) (hUb : Bornology.IsBounded U)
+    (f : Lp ℝ 2 (volume.restrict U)) :
+    MemH10On U (poissonSolutionOperator hn hU hUb f) ∧
+      IsWeakSolutionOn U laplacianCoeff 0 0 f (poissonSolutionOperator hn hU hUb f) := by
+  let z := poissonLift hn hU hUb f
+  refine ⟨dirichlet_memH10 hU z, variational_isWeakSolution hU (Lp.memLp f) z fun v => ?_⟩
+  rw [loadMap, ContinuousLinearMap.comp_apply, Lp.toLp_coeFn]
+  exact poissonLift_weak hn hU hUb f v
+
+/-- Reciprocity for the homogeneous Dirichlet solution operator: testing the two weak
+solutions against one another interchanges the load and the solution in the `L²` pairing. -/
+theorem poissonSolutionOperator_inner (hn : 0 < n) (hU : IsOpen U)
+    (hUb : Bornology.IsBounded U) (f g : Lp ℝ 2 (volume.restrict U)) :
+    ⟪poissonSolutionOperator hn hU hUb f, g⟫ = ⟪f, poissonSolutionOperator hn hU hUb g⟫ := by
+  have hf := poissonLift_weak hn hU hUb f (poissonLift hn hU hUb g)
+  have hg := poissonLift_weak hn hU hUb g (poissonLift hn hU hUb f)
+  change ⟪valueMap hU (poissonLift hn hU hUb f), g⟫ =
+    ⟪f, valueMap hU (poissonLift hn hU hUb g)⟫
+  exact (real_inner_comm _ _).trans (hg.symm.trans ((real_inner_comm _ _).trans hf))
 
 end MathlibExt.Analysis.PDE.EllipticRegularityWanted

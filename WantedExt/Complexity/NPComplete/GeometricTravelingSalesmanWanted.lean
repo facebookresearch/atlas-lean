@@ -20,11 +20,9 @@ M. R. Garey, R. L. Graham and D. S. Johnson, "Some NP-complete geometric problem
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Algebra.Order.Floor.Semiring
+public import CSLibExt.Complexity.NPComplete.GeometricTravelingSalesmanDefs
 
 @[expose] public section
 
@@ -48,57 +46,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the points, each a pair of integer coordinates in positive/negative-part
-form, and the bound `B`. -/
-abbrev GeometricTravelingSalesmanInstance := List ((ℕ × ℕ) × (ℕ × ℕ)) × ℕ
+/-- **GEOMETRIC TRAVELING SALESMAN belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted geometricTravelingSalesman_mem_NP :
+    geometricTravelingSalesmanDec ∈ Cslib.Complexity.NP
 
-/-- The integer `p - q` encoded by the pair `(p, q)`. -/
-def toInt (z : ℕ × ℕ) : ℤ := (z.1 : ℤ) - z.2
+/-- **SAT reduces to GEOMETRIC TRAVELING SALESMAN.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The point of `Z × Z` encoded by a pair of encoded integers. -/
-def point (q : (ℕ × ℕ) × (ℕ × ℕ)) : ℤ × ℤ := (toInt q.1, toInt q.2)
-
-/-- The discretized Euclidean distance `⌈((x₁ - x₂)² + (y₁ - y₂)²)^(1/2)⌉`. -/
-noncomputable def discreteDist (p q : ℤ × ℤ) : ℕ :=
-  ⌈Real.sqrt (((p.1 - q.1) ^ 2 + (p.2 - q.2) ^ 2 : ℤ) : ℝ)⌉₊
-
-/-- The length of a tour, given as a list of point positions: the sum of the distances between
-consecutive points, including the return to the first. -/
-noncomputable def tourLength (P : List (ℤ × ℤ)) (tour : List ℕ) : ℕ :=
-  ((List.range tour.length).map fun j =>
-    discreteDist (P.getD (tour.getD j 0) (0, 0)) (P.getD (tour.getD ((j + 1) % tour.length) 0) (0, 0))).sum
-
-/-- Well-formedness of an instance: `P` is a nonempty set of distinct points, and `B` is
-positive. -/
-def WellFormed (i : GeometricTravelingSalesmanInstance) : Prop :=
-  0 < i.1.length ∧ (i.1.map point).Nodup ∧ 0 < i.2
-
-/-- Some tour of the points has length at most `B`. -/
-def GeometricTravelingSalesmanFeasible (i : GeometricTravelingSalesmanInstance) : Prop :=
-  ∃ tour : List ℕ, tour.Perm (List.range i.1.length) ∧ tourLength (i.1.map point) tour ≤ i.2
-
-open Classical in
-/-- GEOMETRIC TRAVELING SALESMAN as a decision problem over bitstrings. -/
-noncomputable def geometricTravelingSalesmanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeometricTravelingSalesmanInstance) x with
-  | some i => decide (WellFormed i ∧ GeometricTravelingSalesmanFeasible i)
-  | none => false
-
-/-- **GEOMETRIC TRAVELING SALESMAN is NP-complete.** Source: Garey and Johnson (1979),
-[ND23]; Papadimitriou (1977); Garey, Graham and Johnson (1976). -/
-public theorem_wanted geometricTravelingSalesman_npComplete :
-    geometricTravelingSalesmanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L geometricTravelingSalesmanDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND23]; Papadimitriou (1977);
+Garey, Graham and Johnson (1976). -/
+public theorem_wanted satDec_polyManyOneRed_geometricTravelingSalesman :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec geometricTravelingSalesmanDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeometricTravelingSalesman

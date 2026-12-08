@@ -569,24 +569,6 @@ private theorem finiteAutomatonMatches_endOffsets {A : Nat} (pattern text : List
       exact hm (Nat.eq_zero_of_le_zero (by simpa using h.length_le))
     simpa [finiteAutomatonMatches, patternAutomaton, hm, endOffsets, List.range'_succ, hn] using hs0
 
-private theorem matchAt_end_iff {α : Type u} (pattern text : List α) (offset : Nat) :
-    MatchAt pattern text offset ↔
-      offset + pattern.length ≤ text.length ∧
-        pattern <:+ text.take (offset + pattern.length) := by
-  constructor
-  · rintro ⟨hoffset, hp⟩
-    have hl := hp.length_le
-    simp only [List.length_drop] at hl
-    refine ⟨by omega, ?_⟩
-    rw [List.take_add, ← List.prefix_iff_eq_take.mp hp]
-    exact List.suffix_append _ _
-  · rintro ⟨hend, hs⟩
-    have he := List.suffix_iff_eq_drop.mp hs
-    have hl : (text.take (offset + pattern.length)).length = offset + pattern.length := by
-      simp [List.length_take, Nat.min_eq_left hend]
-    rw [hl, Nat.add_sub_cancel_right, List.drop_take, Nat.add_sub_cancel_left] at he
-    exact ⟨by omega, List.prefix_iff_eq_take.mpr he⟩
-
 private theorem mem_endOffsets_iff {A : Nat} (pattern text : List (Fin A)) (offset : Nat) :
     offset ∈ endOffsets pattern text 0 (text.length + 1) ↔ MatchAt pattern text offset := by
   unfold endOffsets
@@ -598,11 +580,11 @@ private theorem mem_endOffsets_iff {A : Nat} (pattern text : List (Fin A)) (offs
       simp at hij
       omega
     have hm : pattern.length ≤ i := hs.length_le.trans (List.length_take_le i text)
-    apply (matchAt_end_iff pattern text offset).mpr
+    apply (matchAt_iff_suffix_take pattern text offset).mpr
     have he' : offset + pattern.length = i := by omega
     exact ⟨by omega, by simpa [he'] using hs⟩
   · intro hm
-    obtain ⟨hend, hs⟩ := (matchAt_end_iff pattern text offset).mp hm
+    obtain ⟨hend, hs⟩ := (matchAt_iff_suffix_take pattern text offset).mp hm
     refine ⟨offset + pattern.length, ⟨?_, hs⟩, by omega⟩
     exact List.mem_range'.mpr ⟨offset + pattern.length, by omega, by simp⟩
 

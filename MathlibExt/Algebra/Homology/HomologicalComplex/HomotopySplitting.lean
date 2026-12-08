@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.Splitting
+public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitHomology
 
 /-!
 # Splittings transferred through homotopy retracts
@@ -137,5 +138,17 @@ theorem Splitting.ofHomotopyEquiv_ofZero_hom (hK : ∀ i j, K.d i j = 0)
     ((Splitting.ofZero hK).ofHomotopyEquiv e).hom i j =
       -e.homotopyInvHomId.hom i j := by
   simp only [ofHomotopyEquiv_hom, ofZero_hom, comp_zero, zero_comp, add_zero]
+
+/-- Transporting the zero splitting through a homotopy equivalence is the existing
+zero-differential homotopy-equivalence splitting, with the equivalence reversed. -/
+theorem Splitting.ofZero_ofHomotopyEquiv_eq_ofZeroDifferentialHomotopyEquiv
+    (hK : ∀ i j, K.d i j = 0) (e : HomotopyEquiv K L) :
+    (Splitting.ofZero hK).ofHomotopyEquiv e =
+      Splitting.ofZeroDifferentialHomotopyEquiv hK e.symm := by
+  apply Splitting.ext
+  intro i j
+  rw [Splitting.ofHomotopyEquiv_ofZero_hom hK e i j,
+    Splitting.ofZeroDifferentialHomotopyEquiv_hom hK e.symm i j]
+  rfl
 
 end HomologicalComplex

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GaussWantzel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c4a73e992d3133371dc7fb6a866fc00fdffc1b4b90f5e82e93e56fe34bcecfe", "rationale": "Moved from WantedExt/NumberTheory/GaussWantzelWanted.lean when the wanted statement was proved, keeping the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/GaussWantzelWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Exposed the existing power-of-two extension lemma for reuse in the constructible-degree theorem."}
+  ]
+}

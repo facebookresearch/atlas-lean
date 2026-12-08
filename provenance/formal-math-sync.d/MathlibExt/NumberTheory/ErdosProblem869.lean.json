@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem869.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c0603dd1b1a21a0220607a106aac34a64d3a21b086fa165271be38d97148f481", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: Moved from WantedExt/NumberTheory/ErdosProblem869Wanted.lean when the refutation was proved, preserving declaration names and statements. Also: the docstring of `Statement_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
