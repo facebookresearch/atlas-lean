@@ -1,6 +1,6 @@
 # Higuchi pseudo-steady-state release from a planar matrix
 
-Under Higuchi's planar pseudo-steady-state moving-front model with drug loading $A > C_s > 0$ releasing into a perfect sink, the cumulative drug released per unit area satisfies $M(t) = \sqrt{(2 A - C_s) C_s D t}$ while the dissolution front remains inside the matrix.
+Under Higuchi's planar pseudo-steady-state moving-front model in the high-loading regime ($A\gg C_s>0$), with dispersed drug particles much smaller than the slab thickness, releasing into a perfect sink, the cumulative drug released per unit area satisfies $M(t) = \sqrt{(2 A - C_s) C_s D t}$ while the dissolution front remains inside the matrix.
 
 **Setting.** Work in the planar matrix case of the [Higuchi pseudo-steady-state moving-front release model](higuchi-moving-front-release-model.md) with slab thickness $L > 0$, loading $A > C_s > 0$, diffusivity $D > 0$, and receding front $h : [0, T] \to [0, L)$ continuous on $[0, T]$ and continuously differentiable on $(0, T]$, with $h(0) = 0$ and $0 < h(t) < L$ for $t \in (0, T]$, so that $M(t) = (A - C_s/2) h(t)$ satisfies $M(0) = 0$ and $dM/dt = D C_s / h(t)$ on $(0, T]$.
 
