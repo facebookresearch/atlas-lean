@@ -56,7 +56,9 @@ point sets `𝓕(n;S)` and `𝓔(n;S)` of the system `A(S) u = (n - ℓ + 1) b`.
   alphabet of `q` letters, `|S| - |V(S)| = q ^ ℓ - q ^ (ℓ - 1)`.
 
 The quasipolynomial counts and their order of growth (Theorem 3.3 and Corollary 3.4) are stated
-in `WantedExt.Biology.ComputationalBiology.ProfileVectorsDeBruijnWanted`.
+in `WantedExt.Biology.ComputationalBiology.ProfileVectorsDeBruijnWanted`, except
+`card_closedProfiles_isThetaPrime`, which is proved in
+`Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijnCardClosedProfilesIsThetaPrime`.
 
 The Eulerian realization is proved directly: a closed walk of arcs with prescribed positive
 multiplicities is built by repeatedly splicing a returning trail into a maximal one

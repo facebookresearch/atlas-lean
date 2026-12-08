@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.InfiniteGroupPrimeOrderSubgroupsKourovka2Proble
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.73 (A. I.
 Starostin; well-known problem). UnsolvedMath record UM-00700143 (`KOU-2.73`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The trivial subgroup, of order `1`, is excluded (otherwise no nontrivial group qualifies);
 `Nat.card` of an infinite subgroup is `0`, which is not prime, so every proper nontrivial subgroup
