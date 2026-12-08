@@ -19,16 +19,6 @@ $$
 
 For $m = 0$ or $n = 0$ all three conditions hold vacuously.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-
-Proof prerequisites:
-
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-
 ## Sources
 
 - A. Ghouila-Houri, "Caractérisation des matrices totalement unimodulaires", *Comptes Rendus Hebdomadaires des Séances de l'Académie des Sciences* 254 (1962), 1192–1194, <https://gallica.bnf.fr/ark:/12148/bpt6k32062/f1250.item>
