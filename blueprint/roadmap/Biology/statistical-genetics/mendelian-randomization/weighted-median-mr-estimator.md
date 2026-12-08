@@ -8,14 +8,13 @@ weights $s_j = \sum_{k=1}^j w_k$ and the mid-point percentiles
 
 $$p_j = s_j - \frac{w_j}{2} \qquad (j = 1, \dots, J).$$
 
-Then $p_1 = w_1/2 \le 1/2$ and $p_J = 1 - w_J/2 \ge 1/2$. Let $F_w : [p_1, p_J] \to \mathbb{R}$ be the
+Let $F_w : [p_1, p_J] \to \mathbb{R}$ be the
 continuous piecewise-linear function interpolating the points $(p_j, \hat\beta_{(j)})$. The
 **weighted median Mendelian randomization estimator** (the interpolated weighted median of Bowden et al.) is
 
 $$\hat\beta_{\mathrm{WM}} = F_w(1/2).$$
 
-Tied estimates are listed in a fixed but arbitrary order. When all weights are equal
-($w_j = 1/J$), $\hat\beta_{\mathrm{WM}}$ reduces to the [simple median estimator](simple-median-mr-estimator.md).
+Tied estimates are listed in a fixed but arbitrary order. The bracketing of $1/2$ by $p_1$ and $p_J$, the interpolation properties and the reduction to the [simple median estimator](simple-median-mr-estimator.md) for equal weights are stated in [Midpoint percentiles and interpolant of the weighted median Mendelian randomization estimator](weighted-median-mrestimator-spec.md).
 
 ## Expansion
 
