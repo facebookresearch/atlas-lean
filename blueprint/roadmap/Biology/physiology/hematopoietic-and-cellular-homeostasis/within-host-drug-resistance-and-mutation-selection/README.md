@@ -12,4 +12,4 @@ Two-strain within-host viral competition with mutation and fitness costs, pre-tr
 
 - [Within-host viral dynamics](../../../epidemiology/treatment-resistance-and-immune-escape/within-host-viral-dynamics/README.md)
 - [Mutant selection window](../../../pharmacokinetics/mutant-selection-window/README.md)
-- [Resistance to combination targeted therapy](../../../cancer-genomics/controllability-of-adaptive-cancer-therapy/evolution-of-drug-resistance/resistance-to-combination-targeted-therapy/README.md)
+- [Resistance to combination targeted therapy](../../../cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/evolution-of-drug-resistance/resistance-to-combination-targeted-therapy/README.md)
