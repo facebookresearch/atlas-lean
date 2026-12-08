@@ -27,7 +27,8 @@ namespace MathlibExt.Combinatorics.OffDiagonalVanDerWaerdenGrowthAIMCombinatoric
 /-!
 Source: AIM workshop Graph Ramsey theory, problem list, https://www.overleaf.com/read/mnvcscjjysvg,
 Problem 43 (same text: AimPL, Graph Ramsey Theory, section 25, http://aimpl.org/graphramsey/1/).
-UnsolvedMath record UM-20000965 (`AIM-COMBINATORICS-0090`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-20000965 (`AIM-COMBINATORICS-0090`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 In that paragraph `W(k)` is the off-diagonal `W(k, 3)`: the bounds it quotes are those of `W(k, 3)`,
 while the diagonal `W(k) = W(k, k)` defined earlier in the section is at least `n 2ⁿ` at `k = n + 1`
