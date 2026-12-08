@@ -13,7 +13,7 @@ $$
 \end{aligned}
 $$
 
-The thresholds satisfy $\lambda_1\le\lambda_a\le\lambda_b\le\lambda_2$. The process is attractive: with the same clocks, inclusion of the initial infected sets is preserved at all times. It is also monotone in the infection rate: when $0<\lambda\le\lambda'$, use the same recovery clocks and obtain the rate-$\lambda$ infection arrows by thinning the rate-$\lambda'$ arrows. Starting from the same set, the infected set at rate $\lambda$ then stays inside the one at rate $\lambda'$.
+The thresholds satisfy $\lambda_1\le\lambda_a\le\lambda_b\le\lambda_2$. The process is attractive: with the same clocks, inclusion of the initial infected sets is preserved at all times.
 
 ## Depends on
 
