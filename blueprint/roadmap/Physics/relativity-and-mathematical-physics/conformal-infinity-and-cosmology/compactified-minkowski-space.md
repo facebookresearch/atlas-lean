@@ -17,14 +17,6 @@ a quadratic form of signature $(2,4)$, with polarization $B(X, Y) = \eta(x, y) -
 
 The group $O(2,4)$ acts on $Q$ by conformal transformations with kernel $\{\pm 1\}$; its identity component acts through $SO_0(2,4)/\{\pm 1\}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For part 1, split $\mathbb{R}^{2,4}$ orthogonally into a positive-definite plane and a negative-definite four-space; nonzero null vectors scaled so that both components have unit length form $S^1 \times S^3$, and projectivizing identifies $X$ with $-X$. Part 2: $q(\iota(x)) = 0$, and a point with $U \neq 0$ can be scaled to $U = 1$. Part 3: $d\iota = (dx, 0, 2\eta(x, dx))$, and $q(d\iota) = \eta(dx, dx)$ since the $U V$ term contributes nothing. Part 4: $B(X, (0, 0, 1)) = -U/2$, so the points of $Q$ null separated from $[0 : 0 : 1]$ are those with $U = 0$. The action of $O(2,4)$: $\pm 1$ act trivially. Conversely, let $g \in O(2,4)$ fix every point of $Q$, so $gX = \lambda_X X$ for every nonzero null $X$. If null $X, Y$ are not proportional and $B(X, Y) = 0$, then $X + Y$ is null and comparing $g(X + Y)$ with $\lambda_X X + \lambda_Y Y$ gives $\lambda_X = \lambda_Y$. If $B(X, Y) \neq 0$, then $\{X, Y\}^{\perp}$ has signature $(1, 3)$ and contains a nonzero null $Z$, so $\lambda_X = \lambda_Z = \lambda_Y$. Hence $g = \lambda \cdot 1$ on the span of the null vectors, which is all of $\mathbb{R}^{2,4}$, and $q(gX) = q(X)$ forces $\lambda = \pm 1$. Also $-1$ lies in $SO_0(2,4)$: it is a rotation by $\pi$ in each of three mutually orthogonal planes, one positive-definite and two negative-definite. Complexifying gives the Klein quadric of the [Klein correspondence](../twistor-geometry/klein-correspondence.md); the radial picture is the [conformal diagram of Minkowski space](minkowski-conformal-diagram.md).
