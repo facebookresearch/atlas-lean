@@ -20,9 +20,9 @@ and N a left R-module. In degree n+1 the interior face numbered j+1, for j∈Fin
 sends the ordered pure tensor with algebra word a to the degree-n pure tensor with
 word mergeTuple(a,j). Thus it multiplies a_j a_(j+1), retaining the displayed factor order.
 
-The proof computes the existing monad multiplication at each position in tensor-power
-coordinates and applies the existing monoidal bar face formula. It neither replaces
-the bar engine nor assumes a proposed face or coordinate comparison law.
+Tensor-power coordinates identify this face with monad multiplication at the selected
+position. The formulas apply to arbitrary coefficient modules and retain the algebra
+factor order.
 -/
 
 @[expose] public section
