@@ -10,12 +10,14 @@ $$
 
 A median leaves at least half the mass on each weak side. With no atom at the median the two strict sides each have probability $1/2$. The indicators of $D_i>m_0$ are therefore independent fair Bernoulli variables. Exactly $\binom{n}{j}$ of their $2^n$ equally likely strings have $j$ positives. Summing the masses of counts at least as far from the center as the observed count includes both tails and counts a central outcome only once. No symmetry of the differences is required.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Median of a measure on the real line](../../../distributions/distribution-functions/median-of-a-distribution/is-median.md)
 - [Binomial law as a probability measure](../../../central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Median of a measure on the real line](../../../distributions/distribution-functions/median-of-a-distribution/is-median.md)
 - [Binomial law as a probability measure](../../../central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)

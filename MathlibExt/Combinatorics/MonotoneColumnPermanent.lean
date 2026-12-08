@@ -28,7 +28,7 @@ and Wagner.
 
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 24 (Haglund–Ono–Wagner monotone column permanent conjecture). UnsolvedMath record
-UM-00801199 (`AMR-156-0025`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00801199 (`AMR-156-0025`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `per(A + xJ)` is the permanent of the matrix of polynomials `A i j + x` in `ℝ[x]`; it has degree `n`
 and leading coefficient `n!`, so it is nonzero, and "only real zeros" is `Polynomial.IsRealRooted`

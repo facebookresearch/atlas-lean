@@ -6,6 +6,10 @@ finite quotients of $G$, the long exact sequence, induced modules and Shapiro's 
 products and the Hochschild–Serre spectral sequence, the cohomology of procyclic groups, pro-$p$-groups, and Tate
 cohomology of profinite groups.
 
+- [Coefficient](coefficient.md)
+- [Evaluate](evaluate.md)
+- [Prefix Products](prefix-products.md)
+- [Cohomology Model](cohomology-model.md)
 - [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md)
 - [Cohomology as a direct limit over finite quotients](cohomology-as-a-direct-limit-over-finite-quotients.md)
 - [Cohomology commutes with direct limits](cohomology-commutes-with-direct-limits.md)
