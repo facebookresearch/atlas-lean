@@ -1,6 +1,6 @@
 # Strong eventual consistency
 
-A history of a replicated object records the local state of each replica at every snapshot, the updates it receives, and the methods it starts and completes. Every update occurrence has a unique identifier, even if two updates have identical arguments. A replica's delivered set at a snapshot contains all update identifiers it has received before that snapshot. Repeated delivery of an identifier does not change the set. A replica can count its own updates as deliveries. State equivalence is specified by the object, for example by equality of query answers, rather than by equality of the stored representations.
+A history of a replicated object records the local state of each replica at every snapshot, the updates it receives, and the methods it starts and completes. Every update occurrence has a unique identifier, even if two updates have identical arguments. A replica's delivered set at a snapshot contains all update identifiers it has received before that snapshot. Repeated delivery of an identifier does not change the set. A replica’s own updates count as deliveries at that replica. State equivalence is specified by the object, for example by equality of query answers, rather than by equality of the stored representations.
 
 The history satisfies **eventual consistency** if all three conditions hold:
 
