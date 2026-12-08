@@ -8,17 +8,13 @@ $$
 \phi''(y_2) = -u(y_2) \qquad \text{on } \mathbb{T}^1.
 $$
 
-**Theorem (Hypothesis-removal counterexample: shear-flow enhancement).** The periodic cell corrector on $\mathbb{T}^2$ is $\chi(y_1, y_2) = (\phi(y_2), 0)$, and for every finite horizon $T > 0$, as $\varepsilon \downarrow 0$ the process $(X^\varepsilon_t)_{t \in [0, T]}$ converges weakly in $C([0, T], \mathbb{R}^2)$ to $(x_0 + \sqrt{2 D_{\mathrm{eff}}}\, \bar{W}_t)_{t \in [0, T]}$ with diagonal homogenized diffusion tensor
+**Theorem (Shear-flow enhancement).** The periodic cell corrector on $\mathbb{T}^2$ is $\chi(y_1, y_2) = (\phi(y_2), 0)$, and for every finite horizon $T > 0$, as $\varepsilon \downarrow 0$ the process $(X^\varepsilon_t)_{t \in [0, T]}$ converges weakly in $C([0, T], \mathbb{R}^2)$ to $(x_0 + \sqrt{2 D_{\mathrm{eff}}}\, \bar{W}_t)_{t \in [0, T]}$ with diagonal homogenized diffusion tensor
 
 $$
 D_{\mathrm{eff}} = \begin{pmatrix} 1 + \int_0^1 \bigl(\phi'(y_2)\bigr)^2\, dy_2 & 0 \\ 0 & 1 \end{pmatrix}.
 $$
 
-Whenever $u$ is not identically zero, $\phi'$ is not identically zero and therefore $D_{\mathrm{eff}, 11} > 1$ strictly, demonstrating that the Lifson–Jackson upper bound $D_{\mathrm{eff}} \le 1$ depends essentially on reversibility. In particular, for the explicit shear profile $u(y_2) = A\cos(2\pi y_2)$ ($A \neq 0$), $\phi(y_2) = \frac{A}{4\pi^2}\cos(2\pi y_2)$ and $\phi'(y_2) = -\frac{A}{2\pi}\sin(2\pi y_2)$, giving
-
-$$
-D_{\mathrm{eff}, 11} = 1 + \frac{A^2}{8\pi^2} > 1.
-$$
+Whenever $u$ is not identically zero, $\phi'$ is not identically zero and therefore $D_{\mathrm{eff}, 11} > 1$ strictly.
 
 ## Depends on
 

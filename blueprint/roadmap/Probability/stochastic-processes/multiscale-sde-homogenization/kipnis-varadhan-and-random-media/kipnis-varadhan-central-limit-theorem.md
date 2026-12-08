@@ -18,6 +18,7 @@ Unlike Poisson-equation central limit theorems requiring $V$ in the range of $\m
 ## Depends on
 
 - [Kipnis–Varadhan resolvent approximation and martingale decomposition](resolvent-approximation-and-martingale-decomposition.md)
+- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Martingale CLT under the Lindeberg condition](../../../central-limit-theorems/mcleish-s-martingale-central-limit-theorem/tendsto-in-distribution-martingale-linde.md)
 - [Tightness plus finite-dimensional convergence gives weak convergence](../../../convergence-of-measures/weak-convergence-in-the-space-of-continuous-func/tendsto-continuous-path-of-tight-of-fins.md)
 
