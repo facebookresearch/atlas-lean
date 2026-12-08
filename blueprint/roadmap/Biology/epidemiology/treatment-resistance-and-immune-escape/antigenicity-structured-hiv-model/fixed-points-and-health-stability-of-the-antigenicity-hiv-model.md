@@ -24,7 +24,8 @@ Thus $1/\rho = a\theta/(\alpha\zeta\tau)$ plays the role of a basic reproduction
 
 ## Depends on
 
-- [Biological consistency and global existence of the antigenicity HIV model](biological-consistency-and-global-existence-of-the-antigenicity-hiv-model.md)
+- [Biological consistency of the antigenicity HIV model](biological-consistency-of-the-antigenicity-hiv-m.md)
+- [Global existence of the antigenicity HIV model](global-existence-of-the-antigenicity-hiv-model.md)
 
 ## Expansion
 
