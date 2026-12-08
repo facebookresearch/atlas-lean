@@ -24,7 +24,7 @@ by proof, for example) are proved; they are not conjectures and need no record o
   Historical status or adequacy labels from an upstream are informational and never replace the
   review. Statements that are unreviewed, refuted, degenerate or a different claim are left out.
 
-The library starts empty; each conjecture arrives in its own small pull request with its record. With
-its first Lean file, add `OpenConjectures` and `OpenConjecturesTest` to the source-diagnostic scanner
+Conjectures arrive in small, source-coherent pull requests, with one provenance record per source file
+and an individual comparison for every closed target. With the first Lean file, add `OpenConjectures` and `OpenConjecturesTest` to the source-diagnostic scanner
 roots (`.github/workflows/source-diagnostics.yml`, `scripts/test_week2_ci.py`): the scanners reject a
 root with no Lean file, and a test requires the roots once the library has one.
