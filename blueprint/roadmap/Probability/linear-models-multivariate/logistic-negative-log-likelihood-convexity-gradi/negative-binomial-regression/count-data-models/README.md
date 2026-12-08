@@ -1,7 +1,7 @@
 # Count-data models
 
 - [The condition design picks out a coefficient](condition-design-mul-vec.md)
-- [Condition design matrix](condition-design.md)
+- [Group-dummy design matrix](../../../panel-data-models/fixed-effects-panel-regression/group-dummy.md)
 - [Count laws for overdispersed counts](count-law.md)
 - [Count-matrix model with exposures](count-model.md)
 - [A sample with zero exposure carries no information](count-pmf-eq-of-library-size-eq-zero.md)
@@ -53,8 +53,6 @@
 - [Rescaling exposures and rates](rescale.md)
 - [The unitwise likelihood is a negative binomial regression](sum-log-count-pmf-eq-nb-log-lik.md)
 - [The count-matrix likelihood is summable](summable-likelihood.md)
-- [Entry marginals of the count-matrix likelihood, sum form](tsum-likelihood-entry.md)
-- [The count-matrix likelihood sums to one](tsum-likelihood.md)
 - [Parameter domain of a count-matrix model](valid-2.md)
 - [The count law with a nonnegative dispersion is valid](valid-of-dispersion.md)
 - [Rescaling by a positive factor preserves validity](valid-rescale.md)
