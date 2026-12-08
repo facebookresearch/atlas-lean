@@ -21,8 +21,7 @@ open MeasureTheory
 open WantedExt.Biology.WordSurprisalWanted
 open scoped ENNReal
 
-/-- The law over complete structures conditioned on their strings beginning with `u`.
-For a positive-mass prefix this is a probability measure. -/
+/-- The law over complete structures conditioned on their strings beginning with `u`. -/
 noncomputable def structurePrefixLaw {T V : Type*} [MeasurableSpace T]
     (P : PMF T) (y : T → List V) (u : List V) : Measure T :=
   ProbabilityTheory.cond P.toMeasure {t | u <+: y t}
