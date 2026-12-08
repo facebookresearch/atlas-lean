@@ -6,4 +6,4 @@
 - [Rowmotion on antichains](is-antichain-rowmotion.md)
 - [Type-A root poset](is-type-aroot-poset.md)
 - [Type-A rowmotion homomesy conjecture](conjecture.md)
-- [Antichain size is homomesic under type-A rowmotion](conjecture-holds.md)
+- [The type-A rowmotion homomesy conjecture, as a statement](conjecture-holds.md)
