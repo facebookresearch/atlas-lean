@@ -1,3 +1,4 @@
 # Train Size
 
-Effective training sample size for fission parameter `τ`.
+The effective training sample size `n / (1 + τ²)` for full sample size `n` and fission
+parameter `τ`.

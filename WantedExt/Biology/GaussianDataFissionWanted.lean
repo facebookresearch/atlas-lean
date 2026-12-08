@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.GenomicPrediction
+public import Domains.Biology.StatisticalGenetics.PolygenicRiskScore
 public import MathlibExt.Probability.Distributions.GaussianConditioning
 
 /-!
@@ -24,25 +25,26 @@ open MeasureTheory ProbabilityTheory Matrix WithLp
 open MathlibExt.Biology.StatisticalGenetics
 open scoped RealInnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 
-/-- The normalized full genotype Gram matrix, representing sample LD. -/
-noncomputable def normalizedLD {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) :
-    Matrix (Fin m) (Fin m) ℝ :=
-  (n : ℝ)⁻¹ • (Xᵀ * X)
-
-/-- Effective training sample size for fission parameter `τ`. -/
+/-- The effective training sample size `n / (1 + τ²)` for full sample size `n` and fission
+parameter `τ`. -/
 noncomputable def trainSize (n τ : ℝ) : ℝ := n / (1 + τ ^ 2)
 
-/-- Effective tuning sample size for fission parameter `τ`. -/
+/-- The effective tuning sample size `n * τ² / (1 + τ²)` for full sample size `n` and fission
+parameter `τ`. -/
 noncomputable def tuneSize (n τ : ℝ) : ℝ := n * τ ^ 2 / (1 + τ ^ 2)
 
-/-- The training summary vector obtained by adding a square-root LD perturbation. -/
+/-- The training summary vector `B ω + √(tuneSize n τ / (trainSize n τ * n)) • D^{1/2} (G ω)`,
+where `D^{1/2}` is `CFC.sqrt D` (the positive semidefinite square root when `D` is positive
+semidefinite). -/
 noncomputable def pseudoTrain {Ω : Type*} {m : ℕ}
     (B G : Ω → EuclideanSpace ℝ (Fin m)) (D : Matrix (Fin m) (Fin m) ℝ)
     (n τ : ℝ) (ω : Ω) : EuclideanSpace ℝ (Fin m) :=
   B ω + Real.sqrt (tuneSize n τ / (trainSize n τ * n)) •
     toEuclideanLin (CFC.sqrt D) (G ω)
 
-/-- The tuning summary vector obtained by subtracting the reciprocal perturbation. -/
+/-- The tuning summary vector `B ω - √(trainSize n τ / (tuneSize n τ * n)) • D^{1/2} (G ω)`,
+where `D^{1/2}` is `CFC.sqrt D` (the positive semidefinite square root when `D` is positive
+semidefinite). -/
 noncomputable def pseudoTune {Ω : Type*} {m : ℕ}
     (B G : Ω → EuclideanSpace ℝ (Fin m)) (D : Matrix (Fin m) (Fin m) ℝ)
     (n τ : ℝ) (ω : Ω) : EuclideanSpace ℝ (Fin m) :=
@@ -50,17 +52,18 @@ noncomputable def pseudoTune {Ω : Type*} {m : ℕ}
     toEuclideanLin (CFC.sqrt D) (G ω)
 
 /-- **Gaussian data fission and pseudo-GWAS subsampling.** Independent Gaussian vectors
-`V ~ N(μ, Σ)` and `Z ~ N(0, Σ)` give independent `V + τ Z` and `V - τ⁻¹ Z`, with
-covariances `(1 + τ²) Σ` and `(1 + τ⁻²) Σ` for `τ > 0`.
+`V ~ N(μ, Σ)` and `Z ~ N(0, Σ)` give independent `V + τ Z ~ N(μ, (1 + τ²) Σ)` and
+`V - τ⁻¹ Z ~ N(μ, (1 + τ⁻²) Σ)` for `τ > 0`.
 
 For fixed column-standardized genotypes `X`, fixed effects `β`, and measurable Gaussian
 noise `ε ~ N(0, I)`, set `y = X β + ε`. The existing single-marker least-squares estimate
-`GenomicPrediction.marginalEstimate X y` equals `Xᵀ y / n` and has law
-`N(D β, D / n)`, where `D = Xᵀ X / n`. On the product extension with a standard
+`GenomicPrediction.marginalEstimate X y` equals `Xᵀ y / n` and has law `N(D β, D / n)`, where
+`D = Xᵀ X / n` is `PolygenicRiskScore.ldMatrix X`. On the product extension with a standard
 Gaussian measure, `Bext` lifts these estimates and the second coordinate `G` supplies an
 independent draw. `pseudoTrain` and `pseudoTune` using `D` are independent with laws
-`N(D β, D / nTrain)` and `N(D β, D / nTune)`. The effective sizes are positive real
-numbers, sum to `n`, and satisfy `τ² = nTune / nTrain`; no individual partition is asserted.
+`N(D β, D / nTrain)` and `N(D β, D / nTune)`, where `nTrain = trainSize n τ = n / (1 + τ²)` and
+`nTune = tuneSize n τ = n τ² / (1 + τ²)`. The effective sizes are positive real numbers, sum to
+`n`, and satisfy `τ² = nTune / nTrain`; no individual partition is asserted.
 
 Replacing `D` by positive semidefinite reference LD `Dref` in the perturbations changes
 residual cross-covariance from zero to `(D - Dref) / n`. This is stated for every pair of
@@ -92,7 +95,7 @@ theorem_wanted gaussian_data_fission {Ω : Type*} [MeasurableSpace Ω]
       ∀ (X : Matrix (Fin n) (Fin m) ℝ), LDScore.IsStandardized X →
       ∀ (β : Fin m → ℝ) (ε : Ω → EuclideanSpace ℝ (Fin n)),
         Measurable ε → P.map ε = multivariateGaussian 0 1 →
-        let D := normalizedLD X
+        let D := PolygenicRiskScore.ldMatrix X
         let y := fun ω => X *ᵥ β + ofLp (ε ω)
         let B := fun ω => toLp 2 (GenomicPrediction.marginalEstimate X (y ω))
         let μ := toLp 2 (D *ᵥ β)
