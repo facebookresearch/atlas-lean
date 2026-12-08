@@ -179,7 +179,8 @@ theorem aug_totalCost_eq {d : ℕ}
       b x + (∑ k ∈ Finset.range n, ell k (augTraj M x k)) + ellN (augTraj M x n) := by
   simp only [augFinalLoss, augForward_fst, augForward_snd]
 
-/-- Gradient of a sum. -/
+/-- **Gradient of a sum.** For real-valued functions $f$ and $g$ on $\mathbb{R}^d$ that are
+differentiable at $x$, the gradient of $f + g$ at $x$ is $\nabla f(x) + \nabla g(x)$. -/
 theorem grad_add {d : ℕ} (f g : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d))
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
