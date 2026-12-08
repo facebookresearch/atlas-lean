@@ -1,14 +1,16 @@
 # Up to isomorphism there is exactly one nonabelian group of order pq when p divides q − 1
 
-Let $C_n$ denote a cyclic group of order $n$. Let $p < q$ be primes with $p \mid q - 1$. Then there is a nonabelian group of order $pq$, and any two nonabelian groups of order $pq$ are isomorphic. Such a group is a semidirect product $C_q \rtimes_\theta C_p$ for a nontrivial homomorphism $\theta\colon C_p \to \operatorname{Aut}(C_q)$; with generators $a$ of $C_p$ and $b$ of $C_q$ it has the presentation
+Let $C_n$ denote a cyclic group of order $n$. Let $p < q$ be primes with $p \mid q - 1$. All groups below are finite. Then there is a nonabelian group of order $pq$, and any two nonabelian groups of order $pq$ are isomorphic. Such a group is a semidirect product $C_q \rtimes_\theta C_p$ for a nontrivial homomorphism $\theta\colon C_p \to \operatorname{Aut}(C_q)$; with generators $a$ of $C_p$ and $b$ of $C_q$ it has the presentation
 
 $$
 \langle a, b \mid a^p = b^q = 1,\ aba^{-1} = b^{i} \rangle
 $$
 
-for any $i \in (\mathbb{Z}/q\mathbb{Z})^\times$ of multiplicative order $p$.
+for any $i \in (\mathbb{Z}/q\mathbb{Z})^\times$ of multiplicative order $p$, where the exponent $i$ in $b^i$ is read via its least nonnegative representative in $\mathbb{Z}/q\mathbb{Z}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the classification up to isomorphism
 
@@ -18,7 +20,7 @@ for any $i \in (\mathbb{Z}/q\mathbb{Z})^\times$ of multiplicative order $p$.
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md), for an element $i$ of multiplicative order $p$
 - [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md), for the presentation
 
-## Proof depends on
+Proof prerequisites:
 
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for $n_q \equiv 1 \pmod q$
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for $n_q \mid p$, so the Sylow $q$-subgroup $Q$ is unique
