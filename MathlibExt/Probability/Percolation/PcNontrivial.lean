@@ -351,6 +351,14 @@ theorem le_pc_of_mem_subcriticalSet {p : ℝ≥0} (hp : p ∈ subcriticalSet d) 
     p ≤ pc d :=
   le_csSup subcriticalSet_bddAbove hp
 
+/-- For `d > 0`, every density `p : ℝ≥0` with `2 * d * p < 1` lies in `subcriticalSet d`. -/
+private theorem mem_subcriticalSet_of_two_mul_lt (hd : 0 < d) {p : ℝ≥0}
+    (h : 2 * (d : ℝ≥0) * p < 1) : p ∈ subcriticalSet d := by
+  have hd1 : (1 : ℝ≥0) ≤ d := by exact_mod_cast hd
+  have hcoeff : (1 : ℝ≥0) ≤ 2 * (d : ℝ≥0) := by nlinarith [hd1]
+  have hp1 : p ≤ 1 := le_of_mul_le_of_one_le_right h.le hcoeff
+  exact mem_subcriticalSet_of_lt hd p hp1 (by exact_mod_cast h)
+
 /-- `p_c(d) > 0` for bond percolation on `ℤ^d`, `d ≥ 1` (Hammersley 1957, by counting paths;
 the proof uses `p = 1/(4d)`, and the explicit bound `p_c(d) ≥ 1/(2d)` is
 `StatMech.Percolation.one_div_two_mul_le_pc`). -/
@@ -358,17 +366,11 @@ theorem pc_pos (hd : 0 < d) : 0 < pc d := by
   have hdpos : (0 : ℝ≥0) < d := by exact_mod_cast hd
   set p : ℝ≥0 := 1 / (4 * d) with hp_def
   have hp_pos : 0 < p := by rw [hp_def]; positivity
-  have hp1 : p ≤ 1 := by
-    rw [hp_def, div_le_one (by positivity)]
-    have hd1 : (1 : ℝ≥0) ≤ d := by exact_mod_cast hd
-    nlinarith [hd1]
-  have hsmall : ((2 * d : ℝ≥0) * p : ℝ) < 1 := by
-    have h2 : (2 * (d : ℝ≥0)) * p < 1 := by
-      rw [hp_def, mul_one_div, div_lt_one (by positivity)]
-      nlinarith [hdpos]
-    exact_mod_cast h2
+  have hsmall : 2 * (d : ℝ≥0) * p < 1 := by
+    rw [hp_def, mul_one_div, div_lt_one (by positivity)]
+    nlinarith [hdpos]
   exact lt_of_lt_of_le hp_pos
-    (le_pc_of_mem_subcriticalSet (mem_subcriticalSet_of_lt hd p hp1 hsmall))
+    (le_pc_of_mem_subcriticalSet (mem_subcriticalSet_of_two_mul_lt hd hsmall))
 
 theorem pc_pos_of_two_le (hd : 2 ≤ d) : 0 < pc d :=
   pc_pos (by omega)
@@ -380,17 +382,10 @@ probability `p^n` and there are at most `(2d)^n` of them, so `θ(p) ≤ (2dp)^n 
 version of 7 October 2018, proof of Theorem 1.1). -/
 theorem one_div_two_mul_le_pc (hd : 0 < d) : 1 / (2 * (d : ℝ≥0)) ≤ pc d := by
   have hdpos : (0 : ℝ≥0) < d := by exact_mod_cast hd
-  have hd1 : (1 : ℝ≥0) ≤ d := by exact_mod_cast hd
   refine le_of_forall_lt_imp_le_of_dense fun q hq => ?_
-  have hsmall' : 2 * (d : ℝ≥0) * q < 1 := by
+  have hsmall : 2 * (d : ℝ≥0) * q < 1 := by
     rwa [lt_div_iff₀ (by positivity), mul_comm] at hq
-  have hq1 : q ≤ 1 := by
-    have : q ≤ 2 * (d : ℝ≥0) * q := by
-      calc q = 1 * q := (one_mul q).symm
-        _ ≤ 2 * (d : ℝ≥0) * q := by gcongr; nlinarith [hd1]
-    exact (this.trans hsmall'.le)
-  have hsmall : ((2 * d : ℝ≥0) * q : ℝ) < 1 := by exact_mod_cast hsmall'
-  exact le_pc_of_mem_subcriticalSet (mem_subcriticalSet_of_lt hd q hq1 hsmall)
+  exact le_pc_of_mem_subcriticalSet (mem_subcriticalSet_of_two_mul_lt hd hsmall)
 
 /-- **The critical probability is at most one.** `p_c(d) ≤ 1`, since `p_c(d)` is the supremum of
 a set of densities in `[0, 1]`. -/

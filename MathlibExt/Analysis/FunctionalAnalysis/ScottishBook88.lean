@@ -723,11 +723,15 @@ private lemma not_summable_weighted :
   linarith
 
 /--
-**Mazur's Scottish Book Problem 88 fails.** The Scottish Book Problem 88 claim is false: there is
-a real sequence $(a_n)_{n \ge 0}$ such that for every real sequence $(x_n)_{n \ge 0}$ with
-$|x_n| \le 1$ for all $n$, each series $\sum_n a_{m+n} x_n$ with $m \ge 0$ converges, as the
-limit of its partial sums, to some $L_m$, and $\sum_m |L_m| < \infty$, but $\sum_n n |a_n|$
-diverges.
+**Negation of Mazur's Scottish Book Problem 88, as a statement.** This states the negation of the
+Scottish Book Problem 88 claim, in the following form: there is a real sequence $(a_n)_{n \ge 0}$
+such that for every real sequence $(x_n)_{n \ge 0}$ with $|x_n| \le 1$ for all $n$, each series
+$\sum_n a_{m+n} x_n$ with $m \ge 0$ converges, as the limit of its partial sums, to some $L_m$, and
+$\sum_m |L_m| < \infty$, but $\sum_n n |a_n|$ diverges.
+
+As of 7 December 2026, the Lean statement `mazur88_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: S. Mazur, Problem 88 of the Scottish
 Book; negative solution as an immediate consequence of Peller (1982),

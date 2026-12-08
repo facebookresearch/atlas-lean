@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.LinearTripleSystemIndependenceErdosProblem102
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1024, https://www.erdosproblems.com/1024 (status
-SOLVED). UnsolvedMath record UM-30007131 (`EP-1024`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007131 (`EP-1024`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `f(n)` is read as the largest such size, which is finite since independent sets have at most `n`
 vertices. A linear hypergraph has edges of size `3` meeting pairwise in at most one vertex; an

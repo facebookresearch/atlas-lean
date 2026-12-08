@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.TriangleGroupConjugacySeparableKourovka9Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.2 (R. B. J.
-T. Allenby). UnsolvedMath record UM-00700537 (`KOU-9.2`), dataset ulamai/UnsolvedMath v1.8.0.
+T. Allenby). UnsolvedMath record UM-00700537 (`KOU-9.2`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `l, m, n` range over the positive integers, since the Archive's answer is unqualified, and the group
 is the presented group on `a = of 0` and `b = of 1`. For `1/l + 1/m + 1/n < 1` it is a Fuchsian
