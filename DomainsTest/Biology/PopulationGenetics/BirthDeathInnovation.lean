@@ -56,7 +56,7 @@ private theorem testSolution_isSolution :
 /-- The explicit solution converges to the equilibrium `1` in class `1`. -/
 example : Tendsto (fun t => testSolution t 1) atTop (𝓝 1) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hconv, -, -⟩ :=
-    (bdim_equilibrium (N := 2) le_rfl (ν := 2) two_pos).1 (fun _ => 1) (fun _ => 2)
+    (bdim_equilibrium_spec (N := 2) le_rfl (ν := 2) two_pos).1 (fun _ => 1) (fun _ => 2)
       (fun _ _ => one_pos) (fun _ _ => two_pos)
   have h := hconv testSolution testSolution_isSolution 1 (by simp)
   have h1 : bdimEquilibrium (fun _ => 1) (fun _ => 2) 2 1 = 1 := by norm_num [bdimEquilibrium]
@@ -68,7 +68,7 @@ example : (∃ C : ℝ, ∀ i ∈ Icc 1 2,
       bdimEquilibrium (fun j : ℕ => 2 * j) (fun j : ℕ => 1 * j) 1 i /
           ∑ j ∈ Icc 1 2, bdimEquilibrium (fun j : ℕ => 2 * j) (fun j : ℕ => 1 * j) 1 j =
         C * (i : ℝ) ^ (-(0 : ℝ))) ∧ (2 : ℝ) ≠ 1 := by
-  obtain ⟨-, hp, -, -, -⟩ := (bdim_equilibrium (N := 2) le_rfl (ν := 1) one_pos).2 2 1
+  obtain ⟨-, hp, -, -, -⟩ := (bdim_equilibrium_spec (N := 2) le_rfl (ν := 1) one_pos).2 2 1
     two_pos one_pos
   beta_reduce at hp
   refine ⟨⟨1 / 2, fun i hi => ?_⟩, by norm_num⟩
@@ -80,7 +80,7 @@ example : (∃ C : ℝ, ∀ i ∈ Icc 1 2,
 /-- The balanced simple BDIM on three classes has `p 1 = 6/11`. -/
 example : bdimEquilibrium (fun j : ℕ => 1 * j) (fun j : ℕ => 1 * j) 1 1 /
     ∑ j ∈ Icc 1 3, bdimEquilibrium (fun j : ℕ => 1 * j) (fun j : ℕ => 1 * j) 1 j = 6 / 11 := by
-  obtain ⟨-, -, hbal, -, -⟩ := (bdim_equilibrium (N := 3) (by norm_num) (ν := 1) one_pos).2 1 1
+  obtain ⟨-, -, hbal, -, -⟩ := (bdim_equilibrium_spec (N := 3) (by norm_num) (ν := 1) one_pos).2 1 1
     one_pos one_pos
   beta_reduce at hbal
   rw [hbal rfl 1 (by simp)]
