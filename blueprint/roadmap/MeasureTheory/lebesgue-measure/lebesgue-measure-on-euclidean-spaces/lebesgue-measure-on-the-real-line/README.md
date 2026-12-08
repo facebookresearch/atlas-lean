@@ -15,6 +15,7 @@ Carathéodory's criterion or approximation from outside by open sets.
 ## Statements
 
 - [Lebesgue measure on the real line](lebesgue-measure.md)
+- [Lebesgue measure of a half-open interval](lebesgue-measure-of-a-half-open-interval.md): its value on intervals of the form $(a, b]$
 
 ## Background
 

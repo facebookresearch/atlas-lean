@@ -2,21 +2,11 @@
 
 The Bohr-integration capillary gas-exchange ODE describes the axial rise of dissolved and bound gas content along a pulmonary capillary driven by Fick diffusion across the alveolar–capillary membrane.
 
-**Definition.** Parametrize a pulmonary capillary by normalized axial distance $x \in [0, 1]$ from venous entry ($x = 0$) to arterial exit ($x = 1$). Fix constant pulmonary blood flow $\dot{Q} > 0$, constant alveolar gas partial pressure $P_A > 0$, membrane diffusing capacity $D_L > 0$ (uniform along the capillary), mixed-venous gas content $C_{\bar{v}} \ge 0$ corresponding to tension $P_{\bar{v}} < P_A$, and a strictly increasing $C^1$ blood gas-dissociation law $C = \Phi(P)$ with inverse $P = \Phi^{-1}(C)$. The **Fick alveolar–capillary diffusion model** (Bohr integration equation) is the autonomous scalar ODE
+**Definition.** Let $\dot{Q}$, $D_L$, $P_A$ and $C_{\bar{v}}$ be real numbers, $s$ a set of real numbers (pressures), and $\Phi$, $\Psi$, $C$ real functions of a real variable: a blood gas-dissociation law $C = \Phi(P)$, a function $\Psi$ used as its inverse, and a content profile $C$ along normalized axial distance $x \in [0, 1]$ from venous entry ($x = 0$) to arterial exit ($x = 1$). The profile $C$ solves the **Fick alveolar–capillary diffusion model** (Bohr integration equation) when $C$ maps $[0, 1]$ into $\Phi(s)$, $C(0) = C_{\bar{v}}$, and at every $x \in [0, 1]$ the function $C$ has, within $[0, 1]$ (one-sided at the endpoints), the derivative
 
-$$\dot{Q}\,\frac{dC}{dx}(x) = D_L\,\bigl(P_A - \Phi^{-1}(C(x))\bigr), \qquad C(0) = C_{\bar{v}}, \qquad x \in [0, 1].$$
+$$\frac{dC}{dx}(x) = \frac{D_L\,\bigl(P_A - \Psi(C(x))\bigr)}{\dot{Q}},$$
 
-For a physically dissolved inert gas (or linearized uptake regime) obeying Henry's law $C = \beta P$ with constant blood solubility (capacitance coefficient) $\beta > 0$, the model reduces to the constant-coefficient linear ODE
-
-$$\beta\,\dot{Q}\,\frac{dP}{dx}(x) = D_L\,\bigl(P_A - P(x)\bigr), \qquad P(0) = P_{\bar{v}}.$$
-
-## Depends on
-
-- [Oxygen content of blood](../oxygen-content-of-blood.md)
-
-## Proof depends on
-
-None.
+with the convention $a / 0 = 0$, so that for $\dot{Q} = 0$ the derivative is $0$. The definition assumes no relation between $\Psi$ and $\Phi$ and no sign conditions on the parameters.
 
 ## Sources
 
