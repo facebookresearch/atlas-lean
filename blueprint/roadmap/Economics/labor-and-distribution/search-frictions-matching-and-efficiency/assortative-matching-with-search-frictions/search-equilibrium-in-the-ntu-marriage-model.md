@@ -16,11 +16,13 @@ A type-$x$ agent's steady-state strategy is a Borel acceptance set $A(x) \subset
 
 All sets are Borel: in a search equilibrium every acceptance set $A(x)$, opportunity set $\Omega(x)$ and matching set $M(x)$ is a Borel subset of $[0, 1]$, and $u$ is Borel measurable, so the integrals above are defined. In a search equilibrium write $A(x) = \{ y : f(x, y) \ge V(x) \}$ and $\Omega(x) = \{ y : f(y, x) \ge V(y) \}$, so that $M(x) = A(x) \cap \Omega(x)$. *Assumption 1* (monotonicity) holds when $f(x, y)$ is strictly increasing in $y$ for every $x$. Matching is *strictly positively assortative* when, for all $x_1 < x_2$ and $y_1 < y_2$, $y_1 \in M(x_2)$ and $y_2 \in M(x_1)$ imply that $y_1$ lies in the interior of $M(x_1)$ and $y_2$ in the interior of $M(x_2)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions, Borel sets and Lebesgue integrals; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
