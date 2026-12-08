@@ -58,7 +58,7 @@ namespace MathlibExt.GroupTheory.NilpotentCaminaClassUnboundedKourovka17Problem4
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.47 (S. H. Ghate, A. S. Muktibodh).
-UnsolvedMath record UM-00701349 (`KOU-17.47`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701349 (`KOU-17.47`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `[G, G]` is `commutator G` and the class is `Group.nilpotencyClass`; groups are taken in `Type`.
 -/
