@@ -147,8 +147,8 @@ Zero births are allowed: interpolation uses `0 ^ 0 = 1`, and the geometric time 
 is zero if births vanish on a set of positive measure or their logarithm has integral `-∞`.
 
 The differential inequalities are interpreted classically, with continuously differentiable
-adjoints on the nonnegative-age domain; this regularity permits differentiation of their
-time means. Floquet values use the source's relaxed definition of the Floquet eigenvalue,
+adjoints on the nonnegative-age domain.
+Floquet values use the source's relaxed definition of the Floquet eigenvalue,
 inspired by the Collatz–Wielandt characterization (Appendix A, (7), written there for a single
 renewal equation): the infimum of the levels admitting a positive periodic dual
 sub-eigenfunction, without assuming existence of eigenelements. Autonomous Perron values are
