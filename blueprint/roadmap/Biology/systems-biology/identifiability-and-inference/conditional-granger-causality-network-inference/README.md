@@ -10,3 +10,4 @@ Reconstruction of directed regulatory interactions among genes and proteins from
 - [Linear Predictor](linear-predictor.md)
 - [Is Least Squares Fit](is-least-squares-fit.md)
 - [Conditional Granger](conditional-granger.md)
+- [Conditional Granger causality of differenced series, in the time domain](conditional-granger-properties.md)
