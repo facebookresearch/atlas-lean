@@ -131,8 +131,8 @@ rungs of Pearl's hierarchy: association, intervention, counterfactual.
   the potential-outcome framework takes $Y_x(u)$ as primitive; here it is derived from the
   submodel $M_x$, and consistency becomes a theorem.
 - [Additive noise models and causal identifiability](../additive-noise-models-and-causal-identifiability/README.md):
-  restricting the structural equations to linear ones with additive non-Gaussian noise makes the
-  causal direction identifiable from observational data, while the linear Gaussian case is not.
+  conditions under which a linear additive-noise model identifies a causal direction, and why
+  observational data need not distinguish directions in the linear Gaussian setting.
 
 - [Response SCM](response-scm.md)
 
