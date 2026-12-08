@@ -106,35 +106,37 @@ def IsAccurateOn {X Y : Type*} (P : RandomizedProtocol X Y) (f : X → Y → Boo
     (D : Set (X × Y)) (ε : ℝ) : Prop :=
   ∀ x y, (x, y) ∈ D → P.error f x y ≤ ε
 
-/-- **Randomized one-way complexity `R_ε^→(f, D)`.** The least one-way cost of a
+/-- **Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$.** The least one-way cost of a
 randomized protocol supported on one-way deterministic protocols (`IsOneWayRandomized`)
 whose worst-case error on the promise domain `D` is at most `ε` (`IsAccurateOn`). It
 models non-interactive two-party communication with shared randomness, and parallels
 `randComplexity` with `randOneWayCost` in place of `RandomizedProtocol.cost`. If none
-meets the bound, the value is `0` by the convention `sInf ∅ = 0`;
+meets the bound, the value is $0$ by the convention $\operatorname{sInf} \emptyset = 0$;
 `exists_oneWay_optimal` states that under its hypotheses the infimum is attained. The
-total-function case is `D = Set.univ`.
+total-function case is $D = X \times Y$.
 
-Sources: I. Kremer, N. Nisan, and D. Ron, "On randomized one-round communication
-complexity", *Computational Complexity* 8(1):21–49, 1999, doi:10.1007/s000370050018;
-E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
-1997, Section 4.2, doi:10.1017/CBO9780511574948. -/
+Source: I. Kremer, N. Nisan, and D. Ron, "On randomized one-round communication
+complexity", *Computational Complexity* 8(1):21–49, 1999, doi:10.1007/s000370050018.
+
+Source: E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University
+Press, 1997, Section 4.2, doi:10.1017/CBO9780511574948. -/
 noncomputable def oneWayRandComplexity {X Y : Type*} (f : X → Y → Bool)
     (D : Set (X × Y)) (ε : ℝ) : ℕ :=
   sInf {c | ∃ P : RandomizedProtocol X Y,
     IsOneWayRandomized P ∧ randOneWayCost P ≤ c ∧ IsAccurateOn P f D ε}
 
 /-- **Optimal one-way protocols exist.** For finite nonempty input types, a nonempty
-promise domain `D`, and `0 ≤ ε < 1/2`, some one-way deterministic protocol computing `f`
-on `D` has one-way cost exactly `D^→(f, D)`, and some one-way randomized protocol
-`ε`-accurate on `D` has one-way cost exactly `R_ε^→(f, D)`. In particular both feasible
-sets are nonempty, so neither `sInf` above uses the `sInf ∅ = 0` fallback. The
-total-function case is `D = Set.univ`.
+promise domain `D`, and $0 \le \varepsilon < 1/2$, some one-way deterministic protocol computing `f`
+on `D` has one-way cost exactly $D^{\to}(f, D)$, and some one-way randomized protocol
+`ε`-accurate on `D` has one-way cost exactly $R_\varepsilon^{\to}(f, D)$. In particular both
+feasible sets are nonempty, so neither `sInf` above uses the $\operatorname{sInf} \emptyset = 0$
+fallback. The total-function case is $D = X \times Y$.
 
-Sources: I. Kremer, N. Nisan, and D. Ron, "On randomized one-round communication
-complexity", *Computational Complexity* 8(1):21–49, 1999, doi:10.1007/s000370050018;
-E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
-1997, Section 4.2, doi:10.1017/CBO9780511574948. -/
+Source: I. Kremer, N. Nisan, and D. Ron, "On randomized one-round communication
+complexity", *Computational Complexity* 8(1):21–49, 1999, doi:10.1007/s000370050018.
+
+Source: E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University
+Press, 1997, Section 4.2, doi:10.1017/CBO9780511574948. -/
 theorem_wanted exists_oneWay_optimal {X Y : Type*} [Finite X] [Finite Y]
     [Nonempty X] [Nonempty Y] (f : X → Y → Bool) (D : Set (X × Y))
     (hD : D.Nonempty) (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε < 1 / 2) :
