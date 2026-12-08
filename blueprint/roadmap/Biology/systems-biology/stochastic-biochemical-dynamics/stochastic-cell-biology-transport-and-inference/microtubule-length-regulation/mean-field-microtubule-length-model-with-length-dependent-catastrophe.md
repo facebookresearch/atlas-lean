@@ -6,7 +6,7 @@ $$
 \max\left(\lambda_{\min},\ \lambda_{g \to s}^\pm + \gamma L_0\, \phi\!\left(\frac{L}{L_0}\right)\right),
 $$
 
-where $L_0 > 0$ is a characteristic length, $\gamma \ge 0$ the strength of length dependence, $0 < \lambda_{\min} < \lambda^\pm_{g \to s}$, and the shape function $\phi$ is continuous, non-decreasing and locally Lipschitz on $[0, \infty)$, with $\phi(0) = -1$, $\phi(1) = 0$, $\phi'(1) = 1$ (in practice $\phi(x) = x - 1$). The mean-field system is
+where $L_0 > 0$ is a characteristic length, $\gamma \ge 0$ the strength of length dependence, $0 < \lambda_{\min} < \lambda^\pm_{g \to s}$, and the shape function $\phi$ is continuous and non-decreasing with $\phi(0) = -1$, $\phi(1) = 0$, $\phi'(1) = 1$ (in practice $\phi(x) = x - 1$). The mean-field system is
 
 $$
 \begin{aligned}
