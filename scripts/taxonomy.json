@@ -29488,7 +29488,6 @@
   "WantedExt/Physics/EddingtonBarbierWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/EddingtonLuminosityWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/EhrenfestRelationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
-  "WantedExt/Physics/EinsteinCoefficientsWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "WantedExt/Physics/EinsteinViscosityWanted": {"to": "Physics/fluid-mechanics", "title": "Filtration and sedimentation"},
   "WantedExt/Physics/ElectricDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/ElectricMagneticDeflectionWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Deflection and scattering of charged particles", "folder": "charged-particle-deflection-and-scattering"},
