@@ -145583,6 +145583,7 @@
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.selfNegation_no_stableModel": "9f464a4ebd8b1b9b",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModelExistenceDec": "0f20b634b4f0bd49",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModelExistence_mem_NP": "c2fbe7e58ad10de9",
+"MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModels_mutual_negation_zero_one": "c64392ecd0619a04",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModels_self_and_mutual_negation": "9a3e3c5267aad4c0",
 "MetaMathlibExt.Complexity.NPComplete.StableRoommatesWithTies.Blocks": "343f71bb4d1a3ac7",
 "MetaMathlibExt.Complexity.NPComplete.StableRoommatesWithTies.StableRoommatesWithTiesFeasible": "2bc97cfe8a8a0709",
