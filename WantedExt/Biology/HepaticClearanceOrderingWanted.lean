@@ -17,7 +17,7 @@ public import Mathlib.Order.Interval.Set.Basic
 
 For identical positive hepatic blood flow, unbound drug fraction and intrinsic metabolic
 clearance, the parallel-tube sinusoidal model always predicts strictly greater hepatic
-extraction and clearance than the well-stirred venous-equilibrium model, while both agree in
+clearance than the well-stirred venous-equilibrium model, while both agree in
 the low- and high-extraction limits (Pang–Rowland hepatic clearance ordering).
 
 Sources: M. Rowland, L. Z. Benet, and G. G. Graham, "Clearance concepts in
@@ -59,9 +59,9 @@ blood fraction `fu ∈ (0, 1]` and intrinsic hepatic metabolic clearance `CLint 
 model predicts `E^PT = 1 - e^{-x}` and `CL_H^PT = QH * E^PT`.
 
 1. For every `x > 0`, `0 < CL_H^WS < CL_H^PT < QH`: the parallel-tube model always predicts
-   strictly greater extraction and clearance.
-2. As `x → 0⁺`, both `CL_H^WS / (fu * CLint) = E^WS(x) / x → 1` and
-   `CL_H^PT / (fu * CLint) = E^PT(x) / x → 1` (low-extraction capacity-limited limit).
+   strictly greater clearance.
+2. As `x → 0⁺`, both `E^WS(x) / x → 1` and `E^PT(x) / x → 1` (low-extraction
+   capacity-limited limit).
 3. As `x → ∞`, both `CL_H^WS → QH` and `CL_H^PT → QH`, while the surviving-fraction ratio
    `(1 - E^PT) / (1 - E^WS) = (1 + x) * e^{-x} → 0` (high-extraction perfusion-limited
    limit).
