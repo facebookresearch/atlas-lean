@@ -3,6 +3,13 @@
 Explicit reversible-inhibition mechanisms built on the Michaelis–Menten reaction, their conserved totals, and the rate laws they yield under a stated steady-state premise, with the limits of that premise and of inferring a mechanism from a rate law.
 
 - [Competitive-inhibition mechanism](competitive-inhibition-mechanism.md)
+- [Mass-action system of the competitive-inhibition mechanism](mass-action-field-eq-rates.md)
+- [Species of the competitive-inhibition mechanism](species-2.md)
+- [Reactions of the competitive-inhibition mechanism](reaction-2.md)
+- [Competitive Inhibition](competitive-inhibition.md)
+- [Rate Constants](rate-constants.md)
+- [Solution of the competitive-inhibition system](is-solution-2.md)
+- [Substrate Dissociation](substrate-dissociation.md)
 - [Species](species.md)
 - [Reaction](reaction.md)
 - [Mixed Src](mixed-src.md)
