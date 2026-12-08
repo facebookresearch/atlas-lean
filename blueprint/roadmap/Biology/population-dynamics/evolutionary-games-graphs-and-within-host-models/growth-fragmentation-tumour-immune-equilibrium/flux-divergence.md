@@ -1,3 +1,4 @@
 # Flux Divergence
 
-Divergence in Euclidean coordinates, evaluated only on differentiable fluxes below.
+Divergence of a vector field on `ℝᵈ` in Euclidean coordinates: the trace of its derivative at
+`x`.
