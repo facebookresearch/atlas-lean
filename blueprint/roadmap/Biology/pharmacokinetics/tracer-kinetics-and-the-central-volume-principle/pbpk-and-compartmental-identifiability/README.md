@@ -2,6 +2,8 @@
 
 Perfusion-limited multi-organ PBPK mass balances, steady-state distribution volume, hepatic well-stirred versus parallel-tube clearance ordering, two-compartment mammillary structural identifiability, and Bellman–Åström Markov-parameter identifiability.
 
+- [Organ Rate](organ-rate.md)
+- [Blood Rate](blood-rate.md)
 - [Perfusion-limited physiologically-based pharmacokinetic model](perfusion-limited-pbpk-model.md)
 - [Steady-state volume of distribution in a perfusion-limited PBPK model](pbpk-steady-state-distribution-volume.md)
 - [Extraction WS](extraction-ws.md)
