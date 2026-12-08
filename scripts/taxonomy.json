@@ -25334,6 +25334,7 @@
   "WantedExt/Biology/ComputationalBiology/CommunityRecoveryLocalityWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/ComputationalBiology/ContextPairHMMConsistencyWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Pair hidden Markov models"},
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
+  "WantedExt/Biology/ConditionalGrangerWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Conditional Granger causality network inference"},
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
   "WantedExt/Biology/ConsistentGroupIsoformWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/ConstrainedAlleleSpecificCopyNumberFactorizationWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
