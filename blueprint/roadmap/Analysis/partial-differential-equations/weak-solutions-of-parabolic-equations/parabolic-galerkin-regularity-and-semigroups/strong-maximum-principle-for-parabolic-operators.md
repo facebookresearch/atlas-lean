@@ -7,8 +7,6 @@ Let $U \subseteq \mathbb{R}^n$ be a bounded, connected, open set, let $T > 0$, l
 1. If $c \equiv 0$ in $U_T$ and $u$ attains its maximum $M = \max_{\overline{U_T}} u$ at $(x_0, t_0) \in U_T$, then $u(x, t) = M$ for all $(x, t) \in U \times (0, t_0]$.
 2. If $c \ge 0$ in $U_T$ and $u$ attains a nonnegative maximum $M = \max_{\overline{U_T}} u \ge 0$ at $(x_0, t_0) \in U_T$, then $u(x, t) = M$ for all $(x, t) \in U \times (0, t_0]$.
 
-In contrast to the elliptic strong maximum principle, constancy propagates only backward in time ($t \le t_0$) and horizontally across $U$, not forward to $t > t_0$. Nirenberg's proof uses a parabolic barrier on a tilted space-time ellipsoid together with the general parabolic weak maximum principle and connectedness of $U$.
-
 ## Expansion
 
 Statement prerequisites:
