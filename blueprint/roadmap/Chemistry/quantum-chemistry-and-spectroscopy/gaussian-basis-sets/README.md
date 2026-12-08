@@ -28,3 +28,4 @@ Contracted Gaussian basis functions, the Gaussian product theorem and fully vari
 - [Spherical schwartz of is Homogeneous](spherical-schwartz-of-is-homogeneous.md)
 - [Spherical two s not differentiable](spherical-two-s-not-differentiable.md)
 - [Cartesian x sq not angular eigenvector](cartesian-x-sq-not-angular-eigenvector.md)
+- [Spherical Gaussian-type orbitals with an even radial power are Schwartz](spherical-gaussian-schwartz.md)

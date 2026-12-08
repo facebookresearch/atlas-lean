@@ -4,12 +4,6 @@ For types `α β : Type`, encoders `e_in : α → List Bool` and `e_out : β →
 
 Both designated stack alphabets have specified bijections with `Bool`. The initial stacks are empty except for the input stack, which contains `e_in(x)` converted under the inverse bijection in list order. Starting at the main label and initial state, the machine must reach the configuration with absent label, exactly `e_out(F(x))` on the output stack under its inverse bijection, all other stacks empty, and internal state equal to the initial state. The allowed bound is a single polynomial with natural coefficients evaluated at the length of the encoded input, including any seed or framing when it is part of that input. The output encoder is not a free computation performed after the halt; these exact bits must be on the stack. No conversion to a different bit model is presumed. Neither encoder is required to be injective, and the designated input and output stacks may coincide.
 
-## Expansion
-
-Statement prerequisites:
-
-- The finite stack alphabet and labelled-block transition syntax of `Turing.FinTM2`.
-
 ## Sources
 
 - [Application of the exact predicate to binary multigraph matching](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinaryMatching.lean#L57-L73)
