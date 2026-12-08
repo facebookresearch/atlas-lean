@@ -42,7 +42,7 @@ outer automorphism?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 13.23 (F. de Giovanni). UnsolvedMath record
-UM-00700941 (`KOU-13.23`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700941 (`KOU-13.23`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite normal series consists of subgroups `1 = H₀ ≤ ⋯ ≤ Hₙ = G`, each normal in `G`, here with
 infinite cyclic factors. `G` is required to be nontrivial: the trivial group has such a series (`n =
