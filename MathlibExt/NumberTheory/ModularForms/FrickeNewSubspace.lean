@@ -177,8 +177,10 @@ operator (`CuspForm.fricke`) and `T_ℓ f = Σ_{j < ℓ} f ∣ₖ !![1, j; 0, �
 Hecke operator (`CuspForm.heckeTLin`), for Mathlib's weight-`k` slash action. This holds in every
 weight `k`; in weight two this is `CuspForm.fricke_heckeTLin`.
 
-Sources: For weight two, J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed.
-(1997), online edition, §2.4, pp. 18–19; H. Darmon, *Rational points on modular elliptic curves*
+Source: For weight two, J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed.
+(1997), online edition, §2.4, pp. 18–19.
+
+Source: H. Darmon, *Rational points on modular elliptic curves*
 (2004), author's version, (2.12), pp. 17–18, for the new subspace. The other integral weights
 are derived here. No source cited here states this step. -/
 theorem fricke_heckeTLin_any_weight [NeZero N] (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
@@ -321,11 +323,15 @@ subspace of `S₂(Γ₀(N))` (`CuspForm.newSubmoduleGamma0`: the forms Petersson
 form), then so does `T_ℓ f`, where `T_ℓ f = Σ_{j < ℓ} f ∣₂ !![1, j; 0, ℓ] + f ∣₂ diag(ℓ, 1)` is the
 Hecke operator (`CuspForm.heckeTLin`).
 
-Sources: For preservation by `T_ℓ` away from the level see H. Darmon, *Rational points on modular
-elliptic curves* (2004), author's version, §2.3, Corollary 2.9, p. 17; and W. Stein, *Newforms
+Source: For preservation by `T_ℓ` away from the level see H. Darmon, *Rational points on modular
+elliptic curves* (2004), author's version, §2.3, Corollary 2.9, p. 17.
+
+Source: W. Stein, *Newforms
 and Euler Products* (2003), §11.1, after Definition 11.1.6, p. 96, at trivial character and
-weight two. For the `Γ₁(N)` version see M. Corato Zanarella, *Atkin-Lehner Theory* (2018),
-Corollary 2.6, p. 3. -/
+weight two.
+
+Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3, for the `Γ₁(N)`
+version. -/
 theorem heckeTLin_mem_newSubmoduleGamma0 [NeZero N] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     {f : CuspForm (Gamma0 N) 2} (hf : f ∈ newSubmoduleGamma0 N 2) :
     heckeTLin 2 hℓ hℓN f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
