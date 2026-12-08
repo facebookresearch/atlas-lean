@@ -48,7 +48,10 @@ it is drawn.
 urn of `MathlibExt.Probability.BlackwellMacQueen` with parameter `α > 0` and a base measure `H` on
 `Fin (m + 1)` charging every point is the Pólya urn with initial weights `aᵢ = α H({i})`.
 `card_filter_counts_eq` counts the sequences with prescribed counts; for words written as lists
-over `Fin r`, `card_wordsOfContent_eq_multinomial` gives the same count.
+over `Fin r`, `card_wordsOfContent_eq_multinomial` gives the same count. With two colours the law
+is the beta-binomial law `betaBinomialPMF`, whose mean and variance are `sum_mul_betaBinomialPMF`,
+`sum_mul_sub_one_betaBinomialPMF` and `variance_betaBinomial`; `polyaUrnReal_eq_betaBinomialPMF`
+gives it for the two-colour urn with integer numbers of balls.
 
 ## References
 
@@ -332,8 +335,9 @@ parameter `α` and base measure `H`, the vector of colour counts of the first `n
 value `k` with probability `dirichletMultinomialReal n a k`, where `aᵢ = α H({i})`.
 
 Source: derived here. S. Egozi and Y. Ram, *Prestige bias in cultural evolutionary dynamics*,
-R. Soc. Open Sci. 11 (2024) 230650, Result 3.2 and Corollary 3.2, give this law as an approximation
-for the counts of their role-model choice process, a Pólya urn. -/
+R. Soc. Open Sci. 11 (2024) 230650, Result 3.2 and Corollary 3.2, give as an approximation for the
+counts of their role-model choice process, a Pólya urn, the Dirichlet-multinomial law with
+parameter `G₁`, the first copier's choice probabilities. -/
 theorem map_counts_blackwellMacQueen (hα : 0 < α) [IsProbabilityMeasure H]
     (hH : ∀ i, 0 < H {i}) (n : ℕ) (k : Fin (m + 1) → ℕ) :
     (blackwellMacQueen α H n).map (fun s i ↦ #{j | s j = i}) {k} =

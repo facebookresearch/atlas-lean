@@ -26,7 +26,8 @@ Dirichlet–multinomial law with parameter `θ`.
 ## Main definitions
 
 * `choiceProb`: the probability `G_{i,j}` that the next copier chooses role-model `j`.
-* `choiceLaw`: the law of the sequence of choices of `n` copiers.
+* `choiceLaw`: the measure on the sequences of choices of `n` copiers, built one choice at a time;
+  for `0 < α < 1` and `β > 0` it is the law of the choice process.
 * `urnWeight`: the initial urn weights `θⱼ`.
 
 ## Main results
@@ -72,23 +73,24 @@ where `Kⱼ = #{i | xs i = j}` is its number of earlier copiers.
 
 Source: introduced here, for the influence `G_{i,j}` of S. Egozi and Y. Ram, *Prestige bias in
 cultural evolutionary dynamics*, R. Soc. Open Sci. 11 (2024) 230650, equations (2.8)–(2.10), which
-is stated there for the success-bias function `β` of equation (2.5) and for weights `α_{i,j}` and
-estimation errors `e_i` that may depend on the copier and the role-model, with the normalizing
-factor `W_i` of equation (2.10) as denominator. -/
+is stated there for the success-bias function `β` of equation (2.5), for weights `α_{i,j}`, which
+may depend on the copier and the role-model, and for estimation errors `e_i`, which may depend on
+the copier, with the normalizing factor `W_i` of equation (2.10) as denominator. -/
 noncomputable def choiceProb (α : ℝ) (β : ℝ → ℝ) (A : Fin (m + 1) → ℝ) (e : ℝ) {n : ℕ}
     (xs : Fin n → Fin (m + 1)) (j : Fin (m + 1)) : ℝ :=
   (α * β (A j + e) + (1 - α) * #{i | xs i = j}) / (α * ∑ k, β (A k + e) + (1 - α) * n)
 
-/-- **Law of prestige-biased role-model choice.** For a success-bias weight `α`, a success-bias
-function `β`, trait values `A` of `m + 1` role-models and an estimation error `e`, the measure on
-the choices `s : Fin n → Fin (m + 1)` of `n` copiers built one choice at a time: given the choices
-`xs` of the first `i` copiers, copier `i + 1` chooses role-model `j` with weight
+/-- **Measure of prestige-biased role-model choices.** For a success-bias weight `α`, a
+success-bias function `β`, trait values `A` of `m + 1` role-models and an estimation error `e`,
+the measure on the choices `s : Fin n → Fin (m + 1)` of `n` copiers built one choice at a time:
+given the choices `xs` of the first `i` copiers, copier `i + 1` chooses role-model `j` with weight
 `max (choiceProb α β A e xs j) 0`.
 
 Source: introduced here, for the role-model choice process of S. Egozi and Y. Ram, *Prestige bias
 in cultural evolutionary dynamics*, R. Soc. Open Sci. 11 (2024) 230650, equations (2.7)–(2.10),
-which is stated there for the success-bias function `β` of equation (2.5) and for weights
-`α_{i,j}` and estimation errors `e_i` that may depend on the copier and the role-model. -/
+which is stated there for the success-bias function `β` of equation (2.5), for weights `α_{i,j}`,
+which may depend on the copier and the role-model, and for estimation errors `e_i`, which may
+depend on the copier. -/
 noncomputable def choiceLaw (α : ℝ) (β : ℝ → ℝ) (A : Fin (m + 1) → ℝ) (e : ℝ) :
     (n : ℕ) → Measure (Fin n → Fin (m + 1))
   | 0 => Measure.dirac fun i ↦ i.elim0
@@ -98,11 +100,12 @@ noncomputable def choiceLaw (α : ℝ) (β : ℝ → ℝ) (A : Fin (m + 1) → �
 
 /-- **Initial urn weights of prestige-biased choice.** For a success-bias weight `α`, a
 success-bias function `β`, trait values `A` and an estimation error `e`, the weight
-`θⱼ = α / (1 - α) · β(Aⱼ + e)` of role-model `j`.
+`θⱼ = α / (1 - α) · β(Aⱼ + e)` of role-model `j`, with `x / 0` read as `0`.
 
-Source: S. Egozi and Y. Ram, *Prestige bias in cultural evolutionary dynamics*, R. Soc. Open Sci.
-11 (2024) 230650, proof of Result 3.2, the initial weight `oⱼ = α′ β(A′ⱼ)` with
-`α′ = α / (1 - α)` and `A′ⱼ = Aⱼ + e`. -/
+Source: introduced here, for the initial weight `oⱼ = α′ β(A′ⱼ)` of S. Egozi and Y. Ram,
+*Prestige bias in cultural evolutionary dynamics*, R. Soc. Open Sci. 11 (2024) 230650, proof of
+Result 3.2, which is stated there with `α′ = α / (1 - α)` and `A′ⱼ = Aⱼ + e` for the success-bias
+weight `α` of equation (2.10) and the success-bias function `β` of equation (2.5). -/
 noncomputable def urnWeight (α : ℝ) (β : ℝ → ℝ) (A : Fin (m + 1) → ℝ) (e : ℝ)
     (j : Fin (m + 1)) : ℝ :=
   α / (1 - α) * β (A j + e)
@@ -451,8 +454,10 @@ the probabilities `choiceProb α β A e`, for a success-bias weight `0 < α < 1`
 
 Source: S. Egozi and Y. Ram, *Prestige bias in cultural evolutionary dynamics*, R. Soc. Open Sci.
 11 (2024) 230650, Corollary 3.1 and equation (3.2) for the first item; the other items are derived
-here from Result 3.2 there (`choiceLaw_eq_blackwellMacQueen`), and Corollary 3.2 there gives the
-Dirichlet-multinomial law as an approximation. -/
+here from Result 3.2 there (`choiceLaw_eq_blackwellMacQueen`). Corollary 3.2 there gives, as an
+approximation, the Dirichlet-multinomial law with parameter `G₁`, the first copier's choice
+probabilities, which sum to `1`; it is not the exact law, with parameter `θ`, when `N ≥ 2` and
+`θ₀ ≠ 1`. -/
 theorem choiceLaw_counts_dirichletMultinomial {β : ℝ → ℝ} (hβ : ∀ x, 0 < β x)
     (A : Fin (m + 1) → ℝ) (e : ℝ) :
     (∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ j,
