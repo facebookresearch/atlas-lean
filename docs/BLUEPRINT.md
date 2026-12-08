@@ -1517,12 +1517,12 @@ committed where the build writes or fetches its outputs (`build/`, `site/`,
 `mathlib-graph/` and the like), and so does a `publication.json` or
 `manifest.json` anywhere, in any letter case, file or directory, which can make
 Autoform leave its directory out of the Lean source index. It also lets it run
-when the PR changes the wiki (`blueprint/`), whose pages, annotations and site
-inputs it builds and checks, or one of the two ledgers its checks compare with
-the PR's base commit, the import map `scripts/mathgraph-map.jsonl`
-([The map](mathgraph-import.md#the-map)) and the card move ledger,
-`scripts/card-moves.jsonl` and the fragments of `scripts/card-moves.d/`
-([Move ledger](cards.md#move-ledger)). Only a PR's
+when the PR changes the wiki (`blueprint/`, but modules' sidecars), whose pages,
+annotations and site inputs it builds and checks, or one of the two ledgers its
+checks compare with the PR's base commit, the import map
+`scripts/mathgraph-map.jsonl` ([The map](mathgraph-import.md#the-map)) and the
+card move ledger, `scripts/card-moves.jsonl` and the fragments of
+`scripts/card-moves.d/` ([Move ledger](cards.md#move-ledger)). Only a PR's
 build checks the wiki's moves and card retirements since that base against the
 move ledger, and fails on a Mathlib source link that disagrees with its title:
 `main`'s runs have no base commit and report such a link without failing
@@ -1531,9 +1531,10 @@ move ledger, and fails on a Mathlib source link that disagrees with its title:
 PR with more changed files outside the list, Lean files say, could hide a listed
 file after them. On any other PR, the build's jobs are skipped and
 `test the site scripts` runs the build's unit tests alone, in a few minutes, so
-that PRs that change only Lean library files, `scripts/taxonomy.json` or
-`scripts/wiki-sync.json` do not wait about 50 minutes for the build, while the
-tests that read such files still run: some check the committed taxonomy as the
+that PRs that change only Lean library files, `scripts/taxonomy.json`,
+`scripts/wiki-sync.json` or modules' sidecars (`blueprint/modules/`) do not
+wait about 50 minutes for the build, while the tests that read such files still
+run: some check the committed taxonomy as the
 wiki, the Mathlib layer's strict join and the Mathlib pages read it. A PR that
 changes only Lean library files those tests do not read, provenance and
 documentation skips them too: `scripts/ci_scope.py` lists the four Lean modules
