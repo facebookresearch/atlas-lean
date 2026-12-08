@@ -1,8 +1,8 @@
 # Logarithmic segment test for minimality
 
-Let $A,H\in\mathbb C[z_1,\ldots,z_n]$ be relatively prime, with $n\ge 1$ and $H\ne 0$. Choose a Laurent expansion of $A/H$ with nonempty open convergence domain $D=\ell^{-1}(U)$, and choose $u_0\in U$. For a point $w\in(\mathbb C\setminus\{0\})^n$ with $H(w)=0$, minimality for this expansion is equivalent to the condition
+Let $A,H\in\mathbb C[z_1,\ldots,z_n]$ be relatively prime, with $n\ge 1$ and $H\ne 0$. Choose a Laurent expansion of $A/H$ with nonempty open convergence domain $D=\ell^{-1}(U)$, where $\ell$ is the log-modulus map defined in [Log-modulus fibres](log-modulus-fibre.md), and choose $u_0\in U$. For a point $w\in(\mathbb C\setminus\{0\})^n$ with $H(w)=0$, minimality for this expansion is equivalent to the condition
 
-$$\text{for every }0<t<1,\quad H(z)\ne 0\text{ for every } z\in T_{(1-t)u_0+t\ell(w)}.$$
+$$\text{for every }0<t<1,\quad (1-t)u_0+t\ell(w)\in U.$$
 
 ## Depends on
 
