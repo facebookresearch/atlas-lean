@@ -30,51 +30,75 @@ abbrev Coordinates := Fin 2 → ℝ
 abbrev Surface := Coordinates → Space
 abbrev Tensor := Matrix (Fin 2) (Fin 2) ℝ
 
-/-- Coordinate derivative, with zero-based Cartesian or shell indices. -/
+/-- The partial derivative $\partial_i F(x)$ of $F : \mathbb R^n \to V$ at $x$: the derivative of
+$F$ at $x$ applied to the $i$-th standard basis vector ($0$ where $F$ is not differentiable at $x$).
+Indices are zero-based, Cartesian or shell. -/
 noncomputable def coordinateDeriv {n : ℕ} {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] (F : (Fin n → ℝ) → V) (i : Fin n) (x : Fin n → ℝ) : V :=
   fderiv ℝ F x (Pi.single i 1)
 
-/-- Euclidean length. -/
+/-- The Euclidean length $|x| = \sqrt{x \cdot x}$ of $x \in \mathbb R^3$. -/
 noncomputable def length (x : Space) : ℝ := Real.sqrt (dotProduct x x)
 
 /-- Positive axial unit vector; the finger travels in the opposite laboratory direction. -/
 def axial : Space := ![0, 0, 1]
 
-/-- The infinite shell's material coordinates. -/
+/-- The coordinate domain $\{(\zeta^1, \zeta^2) : \zeta^1 \in \mathbb R,\ \zeta^2 \in [0, 2\pi]\}$
+of the shell midplane (axial coordinate first, unrestricted; angular coordinate over one closed
+period). -/
 def strip : Set Coordinates := {ζ | ζ 1 ∈ Icc 0 (2 * Real.pi)}
 
-/-- Undeformed midplane, with axial coordinate first. -/
+/-- The undeformed midplane $\mathbf r(\zeta^1, \zeta^2) = (\cos\zeta^2, \sin\zeta^2, \zeta^1)$ of
+the unit-radius tube (Hazel and Heil 2003, equation (3)). -/
 noncomputable def reference : Surface := fun ζ => ![Real.cos (ζ 1), Real.sin (ζ 1), ζ 0]
 
-/-- Deformed midplane. -/
+/-- The deformed midplane $\mathbf R = \mathbf r + \mathbf v$ of a midplane displacement
+$\mathbf v$, where $\mathbf r$ is the undeformed midplane (Hazel and Heil 2003, equation (4)). -/
 noncomputable def midplane (v : Surface) : Surface := fun ζ => reference ζ + v ζ
 
-/-- Covariant metric induced by a surface. -/
+/-- The covariant metric tensor $g_{\alpha\beta} = \mathbf F_{,\alpha} \cdot \mathbf F_{,\beta}$ of
+a parametrised surface $\mathbf F$, where $\mathbf F_{,\alpha}$ is the partial derivative in the
+$\alpha$-th coordinate. -/
 noncomputable def metric (F : Surface) (ζ : Coordinates) : Tensor :=
   fun α β => dotProduct (coordinateDeriv F α ζ) (coordinateDeriv F β ζ)
 
-/-- Oriented area vector, in axial-then-circumferential tangent order. -/
+/-- The oriented area vector $\mathbf F_{,1} \times \mathbf F_{,2}$ of a parametrised surface
+$\mathbf F$ (axial tangent first, then circumferential). -/
 noncomputable def areaVector (F : Surface) (ζ : Coordinates) : Space :=
   crossProduct (coordinateDeriv F 0 ζ) (coordinateDeriv F 1 ζ)
 
-/-- Unit normal; the reference cylinder's normal points inward. -/
+/-- The unit normal $\mathbf F_{,1} \times \mathbf F_{,2} / |\mathbf F_{,1} \times \mathbf F_{,2}|$
+of a parametrised surface $\mathbf F$ (the zero vector where the two tangent vectors are parallel).
+For the undeformed cylinder, $\mathbf a_1 \times \mathbf a_2 = (-\cos\zeta^2, -\sin\zeta^2, 0)$, so
+its normal points toward the axis. -/
 noncomputable def normal (F : Surface) (ζ : Coordinates) : Space :=
   (length (areaVector F ζ))⁻¹ • areaVector F ζ
 
-/-- Covariant curvature tensor. -/
+/-- The covariant curvature tensor $b_{\alpha\beta} = \mathbf N \cdot \mathbf F_{,\alpha\beta}$ of a
+parametrised surface $\mathbf F$, where $\mathbf N$ is its unit normal and
+$\mathbf F_{,\alpha\beta}$ the second partial derivative, in the $\alpha$-th and then the $\beta$-th
+coordinate. -/
 noncomputable def curvature (F : Surface) (ζ : Coordinates) : Tensor :=
   fun α β => dotProduct (normal F ζ) (coordinateDeriv (coordinateDeriv F α) β ζ)
 
-/-- Membrane strain. -/
+/-- The membrane strain tensor $\gamma_{\alpha\beta} = \frac12 (A_{\alpha\beta} - a_{\alpha\beta})$
+of a midplane displacement $\mathbf v$, where $A_{\alpha\beta}$ and $a_{\alpha\beta}$ are the metric
+tensors of $\mathbf r + \mathbf v$ and of the undeformed midplane $\mathbf r$ (Hazel and Heil 2003,
+Section 2.2). -/
 noncomputable def strain (v : Surface) (ζ : Coordinates) : Tensor :=
   fun α β => (metric (midplane v) ζ α β - metric reference ζ α β) / 2
 
-/-- Bending strain, with the source's sign convention. -/
+/-- The bending tensor $\kappa_{\alpha\beta} = -(B_{\alpha\beta} - b_{\alpha\beta})$ of a midplane
+displacement $\mathbf v$, where $B_{\alpha\beta}$ and $b_{\alpha\beta}$ are the curvature tensors of
+$\mathbf r + \mathbf v$ and of the undeformed midplane $\mathbf r$ (sign as in Hazel and Heil 2003,
+Section 2.2). -/
 noncomputable def bending (v : Surface) (ζ : Coordinates) : Tensor :=
   fun α β => -(curvature (midplane v) ζ α β - curvature reference ζ α β)
 
-/-- The reference contravariant metric in the shell elasticity tensor. -/
+/-- The plane-stress elasticity tensor, scaled by Young's modulus, $E^{\alpha\beta\gamma\delta} =
+\frac{1}{2(1+\nu)}\bigl(a^{\alpha\gamma}a^{\beta\delta} + a^{\alpha\delta}a^{\beta\gamma} +
+\frac{2\nu}{1-\nu}\,a^{\alpha\beta}a^{\gamma\delta}\bigr)$, where $(a^{\alpha\beta})$ is the inverse
+of the undeformed midplane's metric (Hazel and Heil 2003, equation (6)). -/
 noncomputable def elasticity (ν : ℝ) (ζ : Coordinates) (α β γ δ : Fin 2) : ℝ :=
   let a := (metric reference ζ)⁻¹
   (a α γ * a β δ + a α δ * a β γ +
@@ -84,23 +108,33 @@ noncomputable def elasticity (ν : ℝ) (ζ : Coordinates) (α β γ δ : Fin 2)
 noncomputable def viscous (u : Space → Space) (i j : Fin 3) (x : Space) : ℝ :=
   coordinateDeriv (fun y => u y i) j x + coordinateDeriv (fun y => u y j) i x
 
-/-- Outward free-surface normal for a local defining function negative in the liquid. -/
+/-- The normalised gradient $\nabla\varphi(x) / |\nabla\varphi(x)|$ of
+$\varphi : \mathbb R^3 \to \mathbb R$ at $x$ (the zero vector where $\nabla\varphi(x) = 0$). The
+governing equations use it, for a local defining function of the free surface that is negative in
+the liquid, as the unit normal directed out of the liquid. -/
 noncomputable def freeNormal (φ : Space → ℝ) (x : Space) : Space :=
   let g : Space := fun i => coordinateDeriv φ i x
   (length g)⁻¹ • g
 
-/-- Sum of the principal curvatures, with the outward-liquid orientation. -/
+/-- The divergence $\sum_i \partial_i \bigl(\nabla\varphi / |\nabla\varphi|\bigr)_i(x)$ of the
+normalised gradient of $\varphi : \mathbb R^3 \to \mathbb R$ at $x$. The governing equations use it
+as the curvature of the free surface (the sum of the principal curvatures, with the normal directed
+out of the liquid); this declaration does not prove that identification. -/
 noncomputable def freeCurvature (φ : Space → ℝ) (x : Space) : ℝ :=
   ∑ i, coordinateDeriv (fun y => freeNormal φ y i) i x
 
-/-- Bending modulus used to scale the wall traction and external pressure. -/
+/-- The bending modulus $K = E\,(h/R)^3 / [12\,(1 - \nu^2)]$ for midplane radius $R$, wall thickness
+$h$, Young's modulus $E$ and Poisson's ratio $\nu$ (Hazel and Heil 2003, Section 2.2). The governing
+equations scale the wall traction and the external pressure by it. -/
 noncomputable def modulus (R h E ν : ℝ) : ℝ := E * (h / R) ^ 3 / (12 * (1 - ν ^ 2))
 
-/-- Laboratory velocity corresponding to a dimensionless moving-frame velocity. -/
+/-- The laboratory velocity $U(\mathbf u(x) - \mathbf e_3)$ of a dimensionless velocity field
+$\mathbf u$ given in the frame that moves with velocity $-U\mathbf e_3$. -/
 noncomputable def laboratoryVelocity (U : ℝ) (u : Space → Space) (x : Space) : Space :=
   U • (u x - axial)
 
-/-- Dimensional far-ahead area. -/
+/-- The dimensional area $R^2 |D|$ of a planar region $D$ given in coordinates scaled by $R$, where
+$|D|$ is its Lebesgue measure ($0$ when that measure is infinite). -/
 noncomputable def dimensionalArea (R : ℝ) (D : Set Coordinates) : ℝ :=
   R ^ 2 * volume.real D
 
@@ -108,11 +142,18 @@ noncomputable def dimensionalArea (R : ℝ) (D : Set Coordinates) : ℝ :=
 def crossSection (Ω : Set Space) (s : ℝ) : Set Coordinates :=
   {q | ![q 0, q 1, s] ∈ Ω}
 
-/-- Translationally invariant far-ahead midplane with buckled transverse section. -/
+/-- The translationally invariant surface
+$(\zeta^1, \zeta^2) \mapsto (c_1(\zeta^2), c_2(\zeta^2), \zeta^1 + z)$ swept along the axis by a
+planar curve $c$ and shifted axially by $z$. -/
 noncomputable def uniformMidplane (c : ℝ → Coordinates) (z : ℝ) : Surface :=
   fun ζ => ![c (ζ 1) 0, c (ζ 1) 1, ζ 0 + z]
 
-/-- Membrane and bending virtual-work density, with the reference area element. -/
+/-- The internal virtual-work density $\sum
+E^{\alpha\beta\gamma\delta}\bigl(\gamma_{\alpha\beta}\,\delta\gamma_{\gamma\delta} +
+\frac{1}{12}(h/R)^2\,\kappa_{\alpha\beta}\,\delta\kappa_{\gamma\delta}\bigr)\sqrt a$, summed over
+all indices, of a midplane displacement $\mathbf v$ with strain $\gamma$ and bending $\kappa$, for
+variations $\delta\gamma$ and $\delta\kappa$, where $a$ is the determinant of the undeformed
+midplane's metric (left side of Hazel and Heil 2003, equation (5)). -/
 noncomputable def elasticWork (R h ν : ℝ) (v : Surface)
     (δγ δκ : Coordinates → Tensor) (ζ : Coordinates) : ℝ :=
   (∑ α, ∑ β, ∑ γ, ∑ δ, elasticity ν ζ α β γ δ *
@@ -120,12 +161,19 @@ noncomputable def elasticWork (R h ν : ℝ) (v : Surface)
       (h / R) ^ 2 / 12 * bending v ζ α β * δκ ζ γ δ)) *
     Real.sqrt (metric reference ζ).det
 
-/-- Traction virtual-work density, with the deformed area element. -/
+/-- The external virtual-work density $(R/h)\,\mathbf f \cdot \mathbf w\,\sqrt A$ of a traction
+$\mathbf f$ per unit deformed area, for a midplane variation $\mathbf w$, where $A$ is the
+determinant of the metric of the deformed midplane $\mathbf r + \mathbf v$ (right side of Hazel and
+Heil 2003, equation (5), without its prefactor). -/
 noncomputable def tractionWork (R h : ℝ) (v f w : Surface) (ζ : Coordinates) : ℝ :=
   (R / h) * dotProduct (f ζ) (w ζ) * Real.sqrt (metric (midplane v) ζ).det
 
-/-- Periodic geometric variations with actual strain and bending derivatives and finite work
-integrals. -/
+/-- A variation $\mathbf w$ of the midplane displacement $\mathbf v$, with tensors $\delta\gamma$
+and $\delta\kappa$, is admissible when: $\mathbf w$ is $2\pi$-periodic in $\zeta^2$; $\mathbf w$ and
+its first partial derivatives are differentiable at every point of the strip; at every point of the
+strip, $\delta\gamma_{\alpha\beta}$ and $\delta\kappa_{\alpha\beta}$ are the derivatives at $t = 0$
+of the strain and bending tensors of $\mathbf v + t\mathbf w$; and the elastic and traction
+virtual-work densities are Lebesgue integrable on the strip. -/
 def Admissible (R h ν : ℝ) (v f w : Surface)
     (δγ δκ : Coordinates → Tensor) : Prop :=
   (∀ s, Function.Periodic (fun θ => w ![s, θ]) (2 * Real.pi)) ∧
