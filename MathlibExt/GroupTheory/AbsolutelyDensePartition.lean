@@ -319,7 +319,7 @@ private lemma dense_of_reflections {G : Type*} [CommGroup G] [TopologicalSpace G
     change c (e (Additive.ofMul g + (Additive.ofMul (a : G) - Additive.ofMul (b : G)))) = color
     simpa only [map_add, map_sub, v, neg_sub] using h
 
-/-- **Kourovka Problem 13.47 has a positive answer.** Every countable abelian group $G$ with only
+/-- **Kourovka Problem 13.47, as a statement.** Every countable abelian group $G$ with only
 finitely many elements of order $2$ can be partitioned into two disjoint sets $A_1$ and $A_2$ with
 $A_1 \cup A_2 = G$ such that $A_1$ and $A_2$ are both dense in every non-discrete Hausdorff group
 topology on $G$.
