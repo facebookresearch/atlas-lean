@@ -1,0 +1,25 @@
+# Uniform exponential convergence to the QSD
+
+This page concerns a multitype birth-and-death process with scale parameter $K$ that is absorbed at the origin almost surely. It asks how fast the law of the process, conditioned on non-extinction, approaches a quasi-stationary distribution, uniformly in the initial law, and on which time scale in $K$.
+
+**Model.** Let $\mathbf{B}, \mathbf{D} : \mathbb{R}_+^d \to \mathbb{R}_+^d$ be vector fields and $K > 0$ a scale parameter. The $d$-type birth-and-death process $\mathbf{N}^K(t) \in \mathbb{Z}_+^d$ jumps from $\mathbf{n}$ to $\mathbf{n} + \mathbf{e}_j$ at rate $K B_j(\mathbf{n}/K)$ and to $\mathbf{n} - \mathbf{e}_j$ at rate $K D_j(\mathbf{n}/K)$, where $\mathbf{e}_j$ is the $j$-th unit vector of $\mathbb{Z}^d$.
+
+**Hypotheses.** (H0) $\mathbf{B}, \mathbf{D}$ are locally Lipschitz with nonnegative components; (H1) $\mathbf{B}(\mathbf{x}) = 0 \iff \mathbf{D}(\mathbf{x}) = 0 \iff \mathbf{x} = 0$, and $0$ is linearly unstable for $\mathbf{B} - \mathbf{D}$; (H2) there is an interior fixed point $\mathbf{x}^* \in \operatorname{int}\mathbb{R}_+^d$ of $\mathbf{B} - \mathbf{D}$, that is $\mathbf{B}(\mathbf{x}^*) = \mathbf{D}(\mathbf{x}^*)$; (H3) for some $\beta > 0$ and $R > \|\mathbf{x}^*\|$, $\langle \mathbf{B}(\mathbf{x}) - \mathbf{D}(\mathbf{x}), \mathbf{x} - \mathbf{x}^* \rangle \le -\beta \|\mathbf{x}\| \|\mathbf{x} - \mathbf{x}^*\|^2$ for $\|\mathbf{x}\| < R$, where $\|\cdot\|$ is the Euclidean norm and $\langle \cdot, \cdot \rangle$ the scalar product; (H4) for some $L\in(0,R)$, $\sum_j x^*_j < L$ and $\mathcal{B}\big(\mathbf{x}^*, \tfrac12\min_j x^*_j\big) \subset \{\mathbf{y}\in\mathbb{R}^d_+ : |\mathbf{y}| \le L\} \subset \mathcal{B}(0,R)$, where $|\cdot|$ is the $\ell^1$ norm and $\mathcal{B}(\mathbf{x},r)$ the Euclidean ball of radius $r$ centred at $\mathbf{x}$; (H5) $\sup_{s > L} B_{\max}(s)/D_{\min}(s) < 1/2$, where $B_{\max}(s) = \sup_{|\mathbf{x}| = s} \sum_j B_j(\mathbf{x})$ and $D_{\min}(s) = \inf_{|\mathbf{x}| = s} \sum_j D_j(\mathbf{x})$; (H6) $D_{\min}$ is eventually monotone with $\int_1^\infty ds/D_{\min}(s) < \infty$; (H7) $\inf_{\mathbf{x}} \min_j D_j(\mathbf{x})/\max_\ell x_\ell > 0$; (H8) $\min_j \partial_{x_j} B_j(0) > 0$. Under these hypotheses $\mathbf{N}^K$ is absorbed at $0$ almost surely. Write $T_0$ for the absorption time and $\mathcal{D} = \mathbb{Z}_+^d \setminus \{0\}$. Write $\mathbb{P}_\mu$ for the law of $\mathbf{N}^K$ started from an initial law $\mu$, and $\|\mu - \nu\|_{TV} = \sup_{A} |\mu(A) - \nu(A)|$ for the total variation distance between probability measures on $\mathbb{Z}_+^d$.
+
+**Quasi-stationary distribution.** A quasi-stationary distribution (QSD) is a probability measure $\nu$ on $\mathcal{D}$ with $\mathbb{P}_\nu(\mathbf{N}^K(t) \in \cdot \mid t < T_0) = \nu$ for all $t \ge 0$. For a QSD $\nu$, the exponential rate of extinction $\lambda_0(K)$ is the number with $\mathbb{P}_{\nu}(T_0 > t) = e^{-\lambda_0(K) t}$ for all $t \ge 0$, so $1/\lambda_0(K)$ is the mean extinction time from $\nu$.
+
+**Theorem.** There are $K_0 > 1$, $c \in (0,1)$ and $0 < a < b$ such that for every $K \ge K_0$ there is $t_0(K) \in (a \log K, b \log K)$ and a unique probability measure $\nu_K$ on $\mathcal{D}$ with, for every initial law $\mu$ on $\mathcal{D}$ and all $t \ge 0$,
+
+$$
+\big\| \mathbb{P}_\mu\big(\mathbf{N}^K(t) \in \cdot \mid t < T_0\big) - \nu_K \big\|_{TV} \le 2 (1-c)^{\lfloor t / t_0(K) \rfloor}.
+$$
+
+In particular $\nu_K$ is the unique quasi-stationary distribution, and $\mathbb{P}_{\nu_K}(T_0 > t) = e^{-\lambda_0(K) t}$ for some $\lambda_0(K) > 0$.
+
+## Expansion
+
+The proof checks the two Champagnat–Villemonais conditions for uniform exponential convergence: (A1) a uniform Doeblin-type minorization of the conditioned law on a small set, and (A2) a comparison of survival probabilities from different starting points. Hypothesis (H3) makes $\varphi(\mathbf{n}) = \exp\big(\alpha\|\mathbf{n} - \mathbf{n}^*\|^2/K\big)$, with $\mathbf{n}^* = \lfloor K\mathbf{x}^*\rfloor$ and a small $\alpha \in (0,1/2)$, a Lyapunov function: for $K$ large and $\|\mathbf{n}\| < RK$, $\mathcal{L}_K \varphi \le \big(-\alpha\beta \tfrac{\|\mathbf{n}\|}{K} \tfrac{\|\mathbf{n} - \mathbf{n}^*\|^2}{K} + C\big) \varphi$ for a constant $C$, where $\mathcal{L}_K$ is the generator of $\mathbf{N}^K$; (H5)–(H6) bring very large populations down to $\{|\mathbf{n}| \le LK\}$ in bounded time; (H8) pushes small populations away from $0$; and a "four domains" argument shows that from any state the process enters a neighbourhood of $\mathbf{n}^*$ within time $O(\log K)$ with probability bounded below, which produces the $\log K$ mixing scale.
+
+## Sources
+
+- J.-R. Chazottes, P. Collet, S. Méléard, "On time scales and quasi-stationary distributions for multitype birth-and-death processes", arXiv:1702.05369 (2017): Theorem 3.1. <https://doi.org/10.48550/arXiv.1702.05369> Published version: Annales de l'Institut Henri Poincaré, Probabilités et Statistiques 55 (2019) 2249–2294, <https://doi.org/10.1214/18-aihp948>.
