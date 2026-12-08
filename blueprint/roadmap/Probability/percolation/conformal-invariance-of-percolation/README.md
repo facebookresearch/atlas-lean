@@ -21,6 +21,7 @@ Critical Bernoulli($1/2$) site percolation on the triangular lattice, Cardy's fo
 - [Is Exploration](is-exploration.md)
 - [Critical Law](critical-law.md)
 - [Swap Colors](swap-colors.md)
+- [Critical Site Percolation exploration](critical-site-percolation-exploration.md)
 - [Critical site percolation on the triangular lattice and exploration interface](critical-site-percolation-triangular-lattice.md)
 - [Cardy's conformal crossing formula in Carleson's coordinates](cardy-carleson-conformal-crossing-formula.md)
 - [Smirnov's theorem: conformal invariance of critical planar percolation](smirnov-cardy-formula-conformal-invariance.md)

@@ -4,13 +4,11 @@ Critical Bernoulli($1/2$) site percolation on the planar triangular lattice $\ma
 
 Let $\mathbb{T} = \mathbb{Z} + e^{i\pi/3}\mathbb{Z} \subset \mathbb{C}$ be the planar triangular lattice, whose dual faces form the hexagonal honeycomb tiling $\mathbb{H}_{\mathrm{hex}}$. **Critical site percolation** on $\mathbb{T}$ assigns independent colors $\omega(v) \in \{\mathrm{black}, \mathrm{white}\}$ with $\mathbb{P}(\omega(v) = \mathrm{black}) = 1/2$ to each vertex $v \in \mathbb{T}$ (equivalently, to each hexagonal face). Given a finite simply connected union of hexagons $\Omega_\delta \subset \delta \mathbb{H}_{\mathrm{hex}}$ with marked boundary vertices $a_\delta, b_\delta$ partitioning $\partial \Omega_\delta$ into black and white boundary arcs, the **percolation exploration interface** $\gamma_\delta$ is the unique simple edge path on $\delta \mathbb{H}_{\mathrm{hex}}$ from $a_\delta$ to $b_\delta$ that keeps black hexagons on its right and white hexagons on its left.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Bernoulli product measure on configuration space](../../random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-product-measure.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Bernoulli product measure on configuration space](../../random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-product-measure.md)
 
