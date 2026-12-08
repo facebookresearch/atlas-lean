@@ -24,6 +24,7 @@ proved via a greedy list-coloring helper for simple graphs (a private helper): t
 proved by induction on the finite set of vertices colored so far, and is applied to the line
 graph with all edges. Then `Nat.find` gives leastness.
 
+The sources give the definition; existence, the bound and the empty-edge value are derived here.
 Sources: O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
 of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
 p. 185, doi:10.1006/jctb.1997.1780; J. McDonald, "On Galvin orientations of line graphs and
@@ -138,6 +139,7 @@ graph are edge identities, so distinct edges sharing an endpoint, including para
 receive distinct colours. Looplessness is part of `EdgeIndexedMultigraph`; the vertex type
 need not be finite.
 
+The sources give the definition; existence, the bound and the empty-edge value are derived here.
 Sources: O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings
 of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1,
 p. 185, doi:10.1006/jctb.1997.1780; J. McDonald, "On Galvin orientations of line graphs and
