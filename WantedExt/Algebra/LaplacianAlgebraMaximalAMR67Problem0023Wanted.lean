@@ -26,7 +26,7 @@ namespace MathlibExt.Algebra.LaplacianAlgebraMaximalAMR67Problem0023Wanted
 /-!
 Source: F. Morgan and P. Pansu, A List of Open Problems in Differential Geometry (2018), Question 23
 (M. Radeschi, Spherical submetries). UnsolvedMath record UM-06800023 (`AMR-067-0023`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Definitions from Mendes–Radeschi (GAFA 2020; restated in the resolving paper, §1): a Laplacian
 algebra is a subalgebra `A ⊆ ℝ[V]` (unital, Mathlib `Subalgebra`) containing `r² = ∑ xᵢ²` and

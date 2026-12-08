@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.SeriesParallelDistanceExponentAMR99Problem0069W
 /-!
 Source: I. Benjamini, Euclidean vs. graph metric, in Erdős Centennial (Bolyai Soc. Math. Stud. 25,
 Springer 2013), Question 9.6, PDF p. 18. UnsolvedMath record UM-10000069 (`AMR-099-0069`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The law of the distance is built from the recursive distributional equation of the source and of
 Chen-Derrida-Duquesne-Shi (1.1), as a measure on `ℕ` (Bernoulli step `E_n = 1`, probability `p`, is

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ResiduallyTwoPrimesNotRightOrderableKourovka10Problem30.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "488ba7a52dca4c1ae74ec181fdd8c5f6a9374d7de68956abfe78d8cf2caa3b97", "rationale": "Moved from WantedExt/GroupTheory/ResiduallyTwoPrimesNotRightOrderableKourovka10Problem30Wanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/ResiduallyTwoPrimesNotRightOrderableKourovka10Problem30Wanted.lean that Formal-Math does not have yet (its backport is still owed). The proof adds four public declarations on principal congruence subgroups of GL_n(ℤ): congruenceSubgroup, mem_congruenceSubgroup_iff, isResiduallyFiniteP_congruenceSubgroup (level divisible by a prime p) and not_isRightOrderable_congruenceSubgroup (nonzero level, n = 3). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
+  ]
+}
