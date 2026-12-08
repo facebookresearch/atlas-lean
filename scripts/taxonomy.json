@@ -2170,6 +2170,7 @@
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/ButterflyWalshColumnWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Constructions: Even–Mansour, Feistel and SPN", "folder": "block-cipher-constructions"},
   "WantedExt/ComputerScience/CBCMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
+  "WantedExt/ComputerScience/CatoniLogLaplaceWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
   "WantedExt/ComputerScience/CenteredBinomialPolynomialNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/CircularQueueCacheWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
   "WantedExt/ComputerScience/CircularSecurityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
