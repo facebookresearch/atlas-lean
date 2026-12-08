@@ -246,10 +246,12 @@ private lemma summable_sum_inv_sq_mul {θ : ℝ} (hθ : 0 < θ) (η : ℝ) :
   rw [mul_right_comm]
   exact mul_le_mul_of_nonneg_right (sum_inv_sq_le hθ k) (negBinomialReal_nonneg hθ hμ k)
 
-/-- **Fisher shape information of a negative binomial count.** The expected (Fisher) shape
-information of one count with linear predictor `η`, `E[∑_{j<y} 1 / (θ + j)²] - 1 / θ + 1 / (θ + μ)`
-for `y ~ NB(θ, μ)` and `μ = e^η`: for `θ > 0`, the mean of `nbShapeObsInfo θ y η`
-(`hasSum_nbShapeObsInfo_mul_negBinomialReal`). -/
+/-- **Fisher shape information of a negative binomial count.** For a shape $\theta$ and a linear
+predictor $\eta$, the expected shape information is
+$\mathbb{E}\big[\sum_{j<Y}(\theta + j)^{-2}\big] - \frac1\theta + \frac1{\theta + \mu}$ for
+$Y \sim \mathrm{NB}(\theta, \mu)$, with $\mu = e^\eta$. Inverses of zero are read as $0^{-1} = 0$.
+The expectation is the series $\sum_k(\cdot)\,\mathrm{NB}(\theta, \mu)\{k\}$, taken as $0$ if it is
+not summable. -/
 noncomputable def nbShapeFisherInfo (θ η : ℝ) : ℝ :=
   ∑' k : ℕ, (∑ j ∈ range k, ((θ + j) ^ 2)⁻¹) * negBinomialReal θ (exp η) k - θ⁻¹ +
     (θ + exp η)⁻¹
@@ -279,11 +281,12 @@ Parameters are `(β, θ)`; matrices are indexed by `κ ⊕ Unit`, with `Sum.inl 
 
 variable {ι κ : Type*}
 
-/-- **Observed information of one negative binomial regression observation.** The observed
-information of one count `y` with covariate row `x` and linear predictor `η`:
-`[[w x xᵀ, -c x], [-c xᵀ, v]]` with `w = nbObsWeight θ y η`, `c = nbCross θ y η` and
-`v = nbShapeObsInfo θ y η`. Summed over observations it is minus the Hessian of `nbJointLogLik` for
-`θ > 0` (`hasDerivAt_nbJointScore_line`). -/
+/-- **Observed information of one negative binomial regression observation.** For a shape $\theta$,
+a covariate row $x$, a count $y$ and a linear predictor $\eta$, the observed information in
+$(\beta, \theta)$ is the block matrix
+$\begin{pmatrix}w\,xx^\top & -c\,x\\ -c\,x^\top & v\end{pmatrix}$ with $w$ the observed weight
+$\theta(y + \theta)\mu/(\theta + \mu)^2$, $c = (y - \mu)\mu/(\theta + \mu)^2$ and $v$ the observed
+shape information, with $\mu = e^\eta$. -/
 noncomputable def nbObsInfoRow (θ : ℝ) (x : κ → ℝ) (y : ℕ) (η : ℝ) :
     Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ :=
   fromBlocks (nbObsWeight θ y η • vecMulVec x x) (of fun j _ => -(nbCross θ y η * x j))

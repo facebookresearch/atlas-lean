@@ -196,8 +196,8 @@ def IsTested (q : ℝ) (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ
     (C : Finset (Fin m)) : Prop :=
   ∀ E ∈ strictAncestors T C, p E ≤ yekutieliLevel q T p E
 
-/-- **Tested families in Yekutieli’s procedure.** The family `S` is tested if every member is
-tested. -/
+/-- **Tested families in Yekutieli’s procedure.** A family $S$ is tested in Yekutieli's procedure if
+every member of $S$ is tested. -/
 def IsTestedFamily (q : ℝ) (T : Finset (Finset (Fin m))) (p : Finset (Fin m) → ℝ)
     (S : Finset (Finset (Fin m))) : Prop :=
   ∀ C ∈ S, IsTested q T p C

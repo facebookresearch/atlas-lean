@@ -85,14 +85,14 @@ open scoped Nat
 `μ = e^η`). See `log_negBinomialReal_exp`. -/
 noncomputable def nbKernel (θ y η : ℝ) : ℝ := y * η - (y + θ) * log (θ + exp η)
 
-/-- **Negative binomial score of one observation.** The score of one observation with respect to the
-linear predictor, `θ (y - μ) / (θ + μ)` with `μ = e^η`; for `θ > 0` it is `∂ nbKernel / ∂η`
-(`hasDerivAt_nbKernel`). -/
+/-- **Negative binomial score of one observation.** For a shape $\theta$, a response $y$ and a
+linear predictor $\eta$, the negative binomial score is $\theta(y - \mu)/(\theta + \mu)$ with
+$\mu = e^\eta$. For any real $\theta$; a zero denominator $\theta + \mu = 0$ gives $0$. -/
 noncomputable def nbScore (θ y η : ℝ) : ℝ := θ * (y - exp η) / (θ + exp η)
 
-/-- **Negative binomial observed-information weight.** The observed-information weight of one
-observation, `θ (y + θ) μ / (θ + μ)²` with `μ = e^η`; for `θ > 0` it is `-∂² nbKernel / ∂η²`
-(`hasDerivAt_nbScore`). It depends on the response `y`. -/
+/-- **Negative binomial observed-information weight.** For a shape $\theta$, a response $y$ and a
+linear predictor $\eta$, the observed-information weight is $\theta(y + \theta)\mu/(\theta + \mu)^2$
+with $\mu = e^\eta$; it depends on $y$. For any real $\theta$; a zero denominator gives $0$. -/
 noncomputable def nbObsWeight (θ y η : ℝ) : ℝ := θ * (y + θ) * exp η / (θ + exp η) ^ 2
 
 /-- The expected (Fisher) information weight of one observation, `θ μ / (θ + μ)` with
