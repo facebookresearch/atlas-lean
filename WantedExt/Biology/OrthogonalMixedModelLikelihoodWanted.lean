@@ -31,15 +31,15 @@ noncomputable def transformedModel {n : ℕ} (M : Model n)
   σg2_nonneg := M.σg2_nonneg
   σe2_pos := M.σe2_pos
 
-/-- **Orthogonal invariance of the linear mixed model likelihood.** For a phenotype `y`,
-covariates `X` and a real genotype matrix `H` (standardized in the source) on `n > 0`
-individuals and `m > 0` SNPs, let `K = (1 / m) H Hᵀ` and take positive genetic and environmental variances. For every
-orthogonal `P`, the transformed data `z = P y`, `W = P X`, `F = P H` have the same SNP Gram
-matrix, relationship matrix `P K Pᵀ` and phenotypic covariance `P V Pᵀ`. The transformed
-model keeps both variance components and their heritability ratio, and has the same marginal
-log-likelihood at every covariate coefficient, SNP effect and SNP index, with mean
-`X α + β hⱼ`. The model parameter `M` ranges over all admissible variance components;
-`hg` strengthens its nonnegative genetic variance to the page's strictly positive variance.
+/-- **Orthogonal invariance of the linear mixed model likelihood.** For a phenotype `y`, covariates
+`X` and a real genotype matrix `H` (standardized in the source) on `n > 0` individuals and `m > 0`
+SNPs, let `K = (1 / m) H Hᵀ` and take positive genetic and environmental variances. For every
+orthogonal `P`, the transformed data `z = P y`, `W = P X`, `F = P H` have the same SNP Gram matrix,
+relationship matrix `P K Pᵀ` and phenotypic covariance `P V Pᵀ`. The transformed model keeps both
+variance components and their heritability ratio, and has the same marginal log-likelihood at every
+covariate coefficient, SNP effect and SNP index, with mean `X α + β hⱼ`. The model parameter `M`
+ranges over all admissible variance components; `hg` strengthens its nonnegative genetic variance to
+the page's strictly positive variance.
 
 Source: R. Mott, C. Fischer, P. Prins et al., "Private genomes and public SNPs: homomorphic
 encryption of genotypes and phenotypes for shared quantitative genetics", Genetics (2020),
