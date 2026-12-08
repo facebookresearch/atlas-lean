@@ -31623,6 +31623,7 @@
   "WantedExt/Economics/ShallowLakeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Hysteresis in the shallow lake model"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/TwoLocationPlanningWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/TwoRiskBernoulliIndividualModelWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
   "WantedExt/Logic/SupercriticalTradeoffsWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs", "folder": "resolution-separations-and-supercritical-tradeoffs"},
   "WantedExt/Physics/AngularSamplingWanted": {"to": "Physics/waves-and-acoustics", "title": "Geometrical optics"},
