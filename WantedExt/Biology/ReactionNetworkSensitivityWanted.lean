@@ -138,8 +138,8 @@ propensities `λ`, output `f`, parameter value `θ`, initial state `x₀` and ho
 if `f` has polynomial growth (`hf`, Condition 2.1); each `λ k x` is `C²` near `θ` (`hA`,
 Condition 2.2(A)); `λ` and `∂λ/∂θ` have polynomial growth (`hB1`–`hB2`); and for each
 reaction there are positive `ε`, `C`, `r`, independent of the state, such that every state's
-propensity is `C²` throughout `(θ - ε, θ + ε)` and its absolute second derivative there is
-bounded by `C (1 + ‖x‖ ^ r)` (`hB3`, the finite local-supremum bound of Condition 2.2(B));
+propensity is twice differentiable throughout `(θ - ε, θ + ε)` and its absolute second derivative
+there is bounded by `C (1 + ‖x‖ ^ r)` (`hB3`, the finite local-supremum bound of Condition 2.2(B));
 reactions cannot drive counts negative (`hC`, Condition 2.2(C)); the total rate of
 population-increasing reactions grows at most linearly (`hD`, Condition 2.2(D)); and
 propensities are nonnegative rates (`hlam`, as used by the Kurtz representation (2.4));
@@ -160,7 +160,8 @@ theorem_wanted sensitivity_eq_expectation (d K : ℕ) (ζ : Fin K → Fin d → 
     (hB1 : ∀ k, polyGrowth d (fun x => lam k x θ))
     (hB2 : ∀ k, polyGrowth d (fun x => deriv (fun θ' => lam k x θ') θ))
     (hB3 : ∀ k, ∃ ε C r : ℝ, 0 < ε ∧ 0 < C ∧ 0 < r ∧
-      (∀ x, ContDiffOn ℝ 2 (lam k x) (Set.Ioo (θ - ε) (θ + ε))) ∧
+      (∀ x, DifferentiableOn ℝ (lam k x) (Set.Ioo (θ - ε) (θ + ε)) ∧
+        DifferentiableOn ℝ (deriv (lam k x)) (Set.Ioo (θ - ε) (θ + ε))) ∧
       ∀ x ξ, ξ ∈ Set.Ioo (θ - ε) (θ + ε) →
         |iteratedDeriv 2 (lam k x) ξ| ≤ C * (1 + stateNorm d x ^ r))
     (hC : ∀ k x, 0 < lam k x θ → ∀ i, 0 ≤ (x i : ℤ) + ζ k i)
