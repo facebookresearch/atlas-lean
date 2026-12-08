@@ -25386,6 +25386,7 @@
   "WantedExt/Biology/CoevolvingRockPaperScissorsWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/CoinfectionAggregationWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Slow–fast coinfection by opportunistic diseases"},
   "WantedExt/Biology/ColocPriorSensitivityWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
+  "WantedExt/Biology/CommonBranchLengthWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic diversity"},
   "WantedExt/Biology/CommunityDistanceWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic diversity"},
   "WantedExt/Biology/CompartmentalHamiltonianWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Herd-immunity equilibrium set of the SIR model"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},

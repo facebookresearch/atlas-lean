@@ -188642,6 +188642,8 @@
 "WantedExt.Biology.CoinfectionAggregationWanted.reducedField": "e62f69f7490e914b",
 "WantedExt.Biology.CoinfectionAggregationWanted.slowField": "7dd084ad91cc8134",
 "WantedExt.Biology.ColocPriorSensitivityWanted.colocPosterior_reweight": "e661d99947d815e6",
+"WantedExt.Biology.CommonBranchLengthWanted.commonBranchLength": "f3bf1a708a61aadf",
+"WantedExt.Biology.CommonBranchLengthWanted.sampleEdges": "722b2ed6420a0d8a",
 "WantedExt.Biology.CommunityDistanceWanted.communityDistance": "440e77defd74454e",
 "WantedExt.Biology.CommunityDistanceWanted.cost": "5126751ad443c3cc",
 "WantedExt.Biology.CommunityDistanceWanted.tips": "27875da84d52d81d",
