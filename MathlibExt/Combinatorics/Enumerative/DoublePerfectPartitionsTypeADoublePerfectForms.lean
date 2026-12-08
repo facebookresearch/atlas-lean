@@ -268,7 +268,7 @@ private theorem exists_factorization_of_isPerfectPartition (n : ℕ) :
         have hzβ : z ∈ β := by
           rw [hβ'def] at hzβ'
           exact Multiset.mem_of_le (Multiset.sub_le_self β _) hzβ'
-        have hzpos : 0 < z := hpos z hzβ
+        have hzpos := hpos z hzβ
         have hza : a ≤ z := Nat.le_of_dvd hzpos hdivz
         exact Nat.div_pos hza ha_pos
       have hδ : IsPerfectPartition ((n + 1) / a - 1) δ := by
