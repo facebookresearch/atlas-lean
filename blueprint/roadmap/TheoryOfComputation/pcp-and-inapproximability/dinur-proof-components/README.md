@@ -6,6 +6,7 @@
 - [Killed Run](killed-run.md)
 - [Walk Vertex](walk-vertex.md)
 - [Uniform Prob](uniform-prob.md)
+- [Powering a constraint graph along killed random walks](killed-walk-power-wanted.md)
 - [Powering a constraint graph along killed random walks](powering-along-killed-random-walks.md)
 - [From 3-SAT to constraint graphs over an eight-letter alphabet](from-3sat-to-constraint-graphs.md)
 - [Gap amplification by killed-walk powering](gap-amplification-by-killed-walk-powering.md)
