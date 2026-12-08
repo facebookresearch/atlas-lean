@@ -142,8 +142,8 @@ maximization (`optimalPolicy_spec`).
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023,
-Section 5.1, Lemma 2, with its proof in Appendix A.5 of the supplementary material, stated there
-for $\beta > 0$. -/
+Section 5.1, Definition 1 and Lemma 2, with its proof in Appendix A.5 of the supplementary
+material, stated there for the KL coefficient $\beta > 0$. -/
 theorem optimalPolicy_eq_of_rewardSetoid {r r' : X × Y → ℝ} (h : rewardSetoid X Y r r')
     (πref : X → PMF Y) (β : ℝ) : optimalPolicy r πref β = optimalPolicy r' πref β := by
   obtain ⟨f, hf⟩ := rewardSetoid_apply.1 h
@@ -375,11 +375,11 @@ $\pi_r(y \mid x) = \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x,y)/\beta} / Z(x)$. Then
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023,
 Section 4, equation (4), with its derivation in Appendix A.1 of the supplementary material
-(statements 1, 4); M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and
-R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*,
-AISTATS 2024, Appendix A.1 (the identity of statement 2 and the maximizer of statement 3, for a
-finite set). The value $-\infty$ in statement 2, the uniqueness in statement 3 and statement 5
-are introduced here. -/
+(statements 1, 3 and 4, through Gibbs' inequality); M. Gheshlaghi Azar, M. Rowland, B. Piot,
+D. Guo, D. Calandriello, M. Valko and R. Munos, *A General Theoretical Paradigm to Understand
+Learning from Human Preferences*, AISTATS 2024, Appendix A.1 (the identity of statement 2 and the
+maximizer of statement 3, for distributions on a finite set). The value $-\infty$ in
+statement 2 and statement 5 are introduced here. -/
 theorem optimalPolicy_spec (ρ : PMF X) (r : X × Y → ℝ) (πref : X → PMF Y) {β : ℝ}
     (hβ : 0 < β) :
     (∀ x, 0 < partitionFunction r πref β x) ∧
