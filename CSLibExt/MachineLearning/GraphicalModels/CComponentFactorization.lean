@@ -102,8 +102,8 @@ node is a descendant of an observed node: for every $u \in L$ and every $w \noti
 descendant of $w$.
 
 Source: J. Tian and J. Pearl, "A general identification condition for causal effects", AAAI 2002,
-https://cdn.aaai.org/AAAI/2002/AAAI02-085.pdf, p. 568: "Assuming that no U variable is a descendant
-of any V variable (called a semi-Markovian model)" (hyphen at a line break restored).
+https://cdn.aaai.org/AAAI/2002/AAAI02-085.pdf, p. 568: "Assuming that no $U$ variable is a
+descendant of any $V$ variable (called a semi-Markovian model)" (hyphen at a line break restored).
 
 Source: J. Tian and J. Pearl, "On the identification of causal effects", technical report R-290-L,
 http://ftp.cs.ucla.edu/pub/stat_ser/R290-L.pdf, Section 2: "If, in a Markovian model with unobserved
