@@ -24,14 +24,6 @@ $$
 
 with equality if and only if $p_Y = u$ almost everywhere. Since $p_Y(g(s)) = p_S(s)/g'(s)$ is continuous on $I$, equality holds if and only if $g'(s) = R_{\max} p_S(s)$ for all $s \in I$; integrating from $\inf I$ with boundary condition $\lim_{s \to \inf I} g(s) = 0$ yields $g^*(s) = R_{\max} F_S(s)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Laughlin, "A simple coding procedure enhances a neuron's information capacity," *Zeitschrift für Naturforschung C* 36(9–10) (1981), 910–912. <https://doi.org/10.1515/znc-1981-9-1040>
