@@ -15,9 +15,10 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
-/-! The page's hypotheses on the benefits give the theorem's, and two countries with logarithmic
+/-! The page's hypotheses on the benefits give the theorem's; two countries with logarithmic
 benefits `cᵢ log x` on the positive emissions, where the efficient emissions are `cᵢ / A` and the
-Nash equilibrium is `cᵢ / αᵢ`. -/
+Nash equilibrium is `cᵢ / αᵢ`; and the emissions demand of the benefit `log x`, `s ↦ 1 / s`, with
+derivative `-1 / s²`. -/
 
 open Set MathlibExt.GameTheory MathlibExt.Economics.SocialCostOfCarbon
 
@@ -102,5 +103,23 @@ example : (∀ i, (![2, 4] : Fin 2 → ℝ) i < nash i) ∧
   · refine ((main).1 _ hx).2 fun i => ?_
     rw [deriv_benefit i (hx i (mem_univ i)), globalSocialCostOfCarbon, Fin.sum_univ_two]
     fin_cases i <;> norm_num [damage]
+
+/-- The benefit `log x` on the positive emissions has `B' = x⁻¹` and `B'' = -(x²)⁻¹ < 0`; its
+emissions demand at `s > 0` is `1 / s`, with derivative `1 / B''(1 / s) = -1 / s²`. -/
+example {s : ℝ} (hs : 0 < s) :
+    emissionsDemand Real.log (Ioi 0) s = s⁻¹ ∧
+      HasDerivAt (emissionsDemand Real.log (Ioi 0)) (-(s ^ 2)⁻¹) s := by
+  have hsJ : s ∈ deriv Real.log '' Ioi 0 :=
+    ⟨s⁻¹, inv_pos.mpr hs, by rw [Real.deriv_log, inv_inv]⟩
+  obtain ⟨⟨-, -, huniq⟩, hder, -⟩ := hasDerivAt_emissionsDemand (B' := fun x => x⁻¹)
+    (B'' := fun x => -(x ^ 2)⁻¹) isOpen_Ioi (convex_Ioi 0)
+    (fun x hx => Real.hasDerivAt_log (ne_of_gt hx)) (fun x hx => hasDerivAt_inv (ne_of_gt hx))
+    (fun x hx => neg_neg_of_pos (inv_pos.mpr (pow_pos hx 2))) hsJ
+  have hd : emissionsDemand Real.log (Ioi 0) s = s⁻¹ :=
+    (huniq s⁻¹ (inv_pos.mpr hs) (by rw [Real.deriv_log, inv_inv])).symm
+  refine ⟨hd, ?_⟩
+  rw [hd] at hder
+  convert hder using 1
+  field_simp
 
 end SocialCostOfCarbonTest
