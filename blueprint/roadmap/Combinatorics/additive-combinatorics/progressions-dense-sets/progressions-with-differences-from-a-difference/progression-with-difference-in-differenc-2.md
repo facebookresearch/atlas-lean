@@ -1,4 +1,4 @@
-# Erdős Problem 1185 is false
+# Negation of Erdős Problem 1185, as a statement
 
 The following statement is false: for every real $\delta > 0$
 and every natural number $k \ge 3$ there is a natural number $m \ge 1$ such that for all
