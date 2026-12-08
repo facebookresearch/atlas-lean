@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TorsionFreeUpperCentralQuotientKourovka2Problem15Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cdc624e7279deaa1e913ead27c216c06a6d5afde1411322c8b9561d00c0d1e88", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7e34ae7e57351ddb84345fe0ae0c57ca9784673f980473483dfd632161971611"}
+  ]
+}

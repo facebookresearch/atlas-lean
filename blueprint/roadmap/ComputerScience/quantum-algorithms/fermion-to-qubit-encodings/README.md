@@ -4,6 +4,8 @@ Unitary encodings of finite fermionic occupation spaces into qubits and the corr
 
 - [Jordan–Wigner transformation](jordan-wigner-transformation.md)
 - [Bravyi–Kitaev transformation](bravyi-kitaev-transformation.md)
+- [Pauli-weight scaling of Jordan–Wigner and Bravyi–Kitaev fermion encodings](pauli-weight-scaling-of-jordan-wigner-and-bravyi-kitaev-encodings.md)
+
 
 ## Related topics
 

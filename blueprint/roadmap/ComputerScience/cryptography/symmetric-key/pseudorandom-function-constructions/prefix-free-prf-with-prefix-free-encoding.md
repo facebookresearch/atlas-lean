@@ -1,12 +1,14 @@
 # A prefix-free PRF composed with a prefix-free encoding is a variable-length PRF
 
-If $F$ is a prefix-free PRF on $X^{\le \ell}$ and $\mathrm{pf} : M \to X^{\le \ell}$ is an efficiently computable prefix-free encoding, then $F'(k, m) = F(k, \mathrm{pf}(m))$ is a PRF on $M$ against arbitrary (not necessarily prefix-free) adversaries.
+If $F$ is a PRF on $X^{\le \ell}$ secure against admissible prefix-free distinguishers, and $\mathrm{pf} : M \to X^{\le \ell}$ is a bounded prefix-free encoding such that replacing each query by its encoding preserves admissibility, then $F'(k, m) = F(k, \mathrm{pf}(m))$ is a PRF on $M$ against all admissible message distinguishers, with no prefix-free restriction on their queries.
 
 ## Proof sketch
 
 Any adversary for $F'$ becomes a prefix-free adversary for $F$ by encoding its queries, since encodings of distinct messages are never prefixes of one another; repeated messages are answered consistently.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Prefix-free encoding of messages](prefix-free-encoding.md)
 - [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)

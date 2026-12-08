@@ -21,14 +21,6 @@ At fixed density the condensed fraction is therefore $1-(T/T_c)^{3/2}$ for $T\le
 
 $$T_c=\frac{2\pi\hbar^2}{mk}\Big(\frac n{\zeta(3/2)}\Big)^{2/3}.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Strict monotonicity and the limits of the mean particle number in $\mu$ are termwise, the $\mathbf k=\mathbf 0$ term alone diverging as $\mu\to0^-$. For fixed $\mu<0$, $L^{-3}\sum_{\mathbf k}\bar n_{\mathbf k}(\mu)$ is a Riemann sum converging to $(2\pi)^{-3}\int_{\mathbb R^3}\bar n(\mathbf k)\,d\mathbf k=g_{3/2}(e^{\beta\mu})/\lambda_T^3$, by expanding $\bar n=\sum_j e^{-j\beta(\varepsilon-\mu)}$ and integrating Gaussians. For every $\mu<0$ the excited-state density $L^{-3}\sum_{\mathbf k\ne\mathbf 0}\bar n_{\mathbf k}(\mu)$ is at most its value at $\mu=0$, a Riemann sum of the integrable function $1/(e^{\beta\varepsilon}-1)$ (its singularity at $\mathbf k=\mathbf 0$ is integrable in three dimensions) converging to $\zeta(3/2)/\lambda_T^3$. Below the critical density, if $\mu_L$ approached $0$ along a subsequence, monotonicity would make the total density exceed any $g_{3/2}(z)/\lambda_T^3$ with $z<1$ in the limit, a contradiction; so $\mu_L$ stays away from $0$, $\bar n_{\mathbf 0}$ stays bounded and $\mu_L\to\mu_\infty$. At or above it, $\mu_L$ cannot stay below some $-\delta<0$ (the total density would tend to at most $g_{3/2}(e^{-\beta\delta})/\lambda_T^3<n$), the excited states hold at most $\zeta(3/2)L^3/\lambda_T^3+o(L^3)$ particles and at least that many in the limit, and the rest occupy $\mathbf k=\mathbf 0$. Ziff, Uhlenbeck and Kac give the full argument and the comparison with the canonical ensemble. Tong's Section 3.5.3 derives $g_{3/2}$, $g_{3/2}(1)=\zeta(3/2)$, $T_c$ and the condensed fraction $1-(T/T_c)^{3/2}$ by keeping the $\mathbf k=\mathbf 0$ term beside the integral, without the limit argument.
