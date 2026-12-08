@@ -7,6 +7,7 @@ Statistics of identity-by-descent segment sharing used to classify the genealogi
 - [Haplotype Length](haplotype-length.md)
 - [Haplotype Score](haplotype-score.md)
 - [IBD haplotype score and its single-haplotype criterion](haplotype-score-spec.md)
+- [IBD haplotype scores](haplotype-score-pair.md)
 - [Observation](observation.md)
 - [Sample](sample.md)
 - [Carries](carries.md)
