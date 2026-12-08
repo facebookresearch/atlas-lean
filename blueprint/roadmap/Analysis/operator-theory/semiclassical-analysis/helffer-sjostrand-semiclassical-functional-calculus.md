@@ -9,7 +9,7 @@ Let $\tilde{f} \in C_c^\infty(\mathbb{C})$ be an almost-analytic extension of $f
 1. **Integral representation:**
 
 $$
-f(P(h)) = -\frac{1}{\pi} \int_{\mathbb{C}} \bar{\partial}\tilde{f}(z) (P(h) - z)^{-1}\,dm(z),
+f(P(h)) = \frac{1}{\pi} \int_{\mathbb{C}} \bar{\partial}\tilde{f}(z) (P(h) - z)^{-1}\,dm(z),
 $$
 
 where $dm$ is two-dimensional Lebesgue measure on $\mathbb{C}$;

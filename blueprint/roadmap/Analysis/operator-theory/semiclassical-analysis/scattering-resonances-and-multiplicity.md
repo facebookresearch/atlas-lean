@@ -23,4 +23,4 @@ $$
 
 ## Sources
 
-- Semyon Dyatlov and Maciej Zworski, *Mathematical Theory of Scattering Resonances*, Graduate Studies in Mathematics 200, American Mathematical Society, 2019, Definitions 2.3 and 3.10, [DOI: 10.1090/gsm/200](https://doi.org/10.1090/gsm/200).
+- Semyon Dyatlov and Maciej Zworski, *Mathematical Theory of Scattering Resonances*, Graduate Studies in Mathematics 200, American Mathematical Society, 2019, Definition 2.3 ($n = 1$), (3.2.5)–(3.2.6) (odd $n \ge 3$) and Definition 4.6 (even $n$), [DOI: 10.1090/gsm/200](https://doi.org/10.1090/gsm/200).
