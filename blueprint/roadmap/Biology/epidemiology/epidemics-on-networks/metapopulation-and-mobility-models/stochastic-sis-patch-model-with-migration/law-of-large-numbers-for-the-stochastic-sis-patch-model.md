@@ -31,7 +31,7 @@ where $h_j \in \{-1,0,1\}^{2\ell}$ are the jump directions, $\beta_j$ the jump r
 ## Proof depends on
 
 - [Kurtz's pathwise estimate for a stochastic reaction network](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/deviation-le.md)
-- [Functional law of large numbers for the unit Poisson process](../../../../../Probability/point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Functional law of large numbers for the unit Poisson process](../../../../../Probability/point-processes/poisson-processes/uniform-law-for-scaled-poisson-counts.md)
 - [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources

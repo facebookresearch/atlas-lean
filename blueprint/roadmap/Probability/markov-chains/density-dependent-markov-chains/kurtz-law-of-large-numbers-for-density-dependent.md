@@ -17,7 +17,7 @@ Example (selection in a large Moran population): for $d=1$, $\Lambda=\{1,-1\}$, 
 
 ## Proof depends on
 
-- [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/uniform-law-for-scaled-poisson-counts.md)
 - [Gronwall inequality (integral form)](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
@@ -25,7 +25,7 @@ Example (selection in a large Moran population): for $d=1$, $\Lambda=\{1,-1\}$, 
 A full proof page must establish the following.
 
 - The decomposition $X^N_t=X^N_0+\sum_l\frac lN\tilde Y_l\bigl(N\int_0^t\beta_l(X^N_s)ds\bigr)+\int_0^tF(X^N_s)\,ds$ with the centred processes $\tilde Y_l(u)=Y_l(u)-u$.
-- Since the internal times are at most $NT\sup\beta_l$, the [functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md) makes the martingale terms tend to zero uniformly on $[0,T]$ almost surely.
+- Since the internal times are at most $NT\sup\beta_l$, the [functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/uniform-law-for-scaled-poisson-counts.md) makes the martingale terms tend to zero uniformly on $[0,T]$ almost surely.
 - Gronwall's inequality with the Lipschitz constant of $F$ then bounds $\sup_{t\le T}|X^N_t-x(t)|$ by $(|X^N_0-x_0|+\varepsilon_N)e^{\mathrm{Lip}(F)T}$ with $\varepsilon_N\to0$.
 - The Moran example: compute $F(x)=s\,x(1-x)$; the rates are given on $[0,1]$ and are extended to bounded continuous functions with Lipschitz drift outside it, which does not affect the chain started in $[0,1]$.
 

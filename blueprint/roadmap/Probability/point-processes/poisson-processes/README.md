@@ -39,7 +39,8 @@
 
 - [Compensated and exponential martingales of a Poisson process](poisson-process-martingales.md)
 - [Inhomogeneous Poisson processes by a deterministic time change](inhomogeneous-poisson-processes-by-deterministic.md)
-- [Functional law of large numbers for the unit Poisson process](functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Strong law for unit-rate Poisson counts at integer times](poisson-counts-at-integer-times.md)
+- [Functional law of large numbers for the unit Poisson process](uniform-law-for-scaled-poisson-counts.md)
 
 ## Interarrival times of a Poisson process
 
