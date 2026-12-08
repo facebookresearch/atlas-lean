@@ -25,7 +25,8 @@ namespace MathlibExt.GraphTheory.TreeRamseyBipartitionErdosProblem549Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #549, https://www.erdosproblems.com/549 (status
-DISPROVED). UnsolvedMath record UM-30006929 (`EP-549`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006929 (`EP-549`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `R(G)` is the two-colour Ramsey number, MathlibExt's `SimpleGraph.diagonalGraphRamsey`: the least
 `N` such that for every graph `R` on `Fin N` (the red edges; the blue edges form the complement
