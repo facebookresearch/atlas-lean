@@ -25,7 +25,7 @@ Terminals are SMILES characters. `none` is the start nonterminal; `some j` is `X
 There is no `X_0` nonterminal. Queue exhaustion reads a sentential form by erasure, whereas
 Mathlib's grammar language requires a fully terminal derivation.
 
-This grammar, now defined in `Domains.Chemistry.SelfiesChainGrammar`, is the chain layer of
+The grammar, now defined in `Domains.Chemistry.SelfiesChainGrammar`, is the chain layer of
 the later library grammar. Branch and ring symbols, argument
 consumption, recursion, restoration of a parent site, and deferred ring-budget updates
 are outside its alphabet and transition relation. Budgets have the meaning used by
