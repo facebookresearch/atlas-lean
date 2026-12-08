@@ -4,7 +4,8 @@
 - [Operator boundedness and a nonuniqueness gap for arbitrary Cayley generators](cayley-operator-boundedness-and-gap.md)
 - [Mean-field tails and two-point decay on nonamenable bond graphs](critical-mean-field-laws.md)
 - [No infinite critical bond or site cluster on the cubic lattice](no-critical-clusters-cubic-lattice.md)
-- [Absence of infinite critical clusters on quasi-transitive bond graphs](no-critical-infinite-cluster.md)
+- [Rootwise null events for infinite bond clusters](rootwise-null-events-for-infinite-bond-clusters.md)
+- [Critical bond percolation has no infinite cluster](critical-bond-percolation-has-no-infinite-cluster.md)
 - [Critical two-point boundedness and a coupled nonuniqueness interval](operator-threshold-and-simultaneous-nonuniqueness.md)
 
 - [Cubic bond and site percolation and their origin thresholds](cubic-bond-and-site-laws.md)

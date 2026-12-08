@@ -12,7 +12,7 @@ At the bond threshold, almost surely every bond cluster is finite. At the site t
 
 ## Proof depends on
 
-- [Absence of infinite critical clusters on quasi-transitive bond graphs](no-critical-infinite-cluster.md)
+- [Critical bond percolation has no infinite cluster](critical-bond-percolation-has-no-infinite-cluster.md)
 
 ## Expansion
 
