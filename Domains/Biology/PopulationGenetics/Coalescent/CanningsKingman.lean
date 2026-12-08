@@ -991,18 +991,29 @@ theorem sum_stepProb : ∑ η, stepProb W h η = 1 := by
   simp only [Finset.sum_ite_eq, mem_univ, ite_true]
   exact W.expect_const 1
 
+/-- One generation under the parent map `f`, classified by the number `k` of pairs of the
+`#ξ.parts ≤ N` lineages (at the children `0, …, #ξ.parts - 1`) that pick the same parent: if
+`k = 0` then `ξ` is unchanged, if `k = 1` then two blocks of `ξ` merge, and otherwise `k ≥ 2`. -/
+private theorem step_cases_collCount (f : Fin N → Fin N) :
+    (collCount (f ∘ Fin.castLE h) = 0 ∧ step ξ h f = ξ) ∨
+      (collCount (f ∘ Fin.castLE h) = 1 ∧ IsMerge ξ (step ξ h f)) ∨
+      (2 : ℝ) ≤ collCount (f ∘ Fin.castLE h) := by
+  rcases Nat.lt_or_ge (collCount (f ∘ Fin.castLE h)) 2 with hk | hk
+  · interval_cases hk' : collCount (f ∘ Fin.castLE h)
+    · exact Or.inl ⟨rfl, step_eq_self_of_injective (injective_of_collCount_eq_zero hk')⟩
+    · exact Or.inr (Or.inl ⟨rfl, isMerge_step hk'⟩)
+  · exact Or.inr (Or.inr (by exact_mod_cast hk))
+
 theorem one_sub_stepProb_self_le :
     1 - stepProb W h ξ ≤ #(lineagePairs #ξ.parts) * W.pairCoalescence := by
   have h1 : 1 - stepProb W h ξ = W.expect (fun f => 1 - if step ξ h f = ξ then (1 : ℝ) else 0) := by
     rw [W.expect_sub, W.expect_const, stepProb]
   rw [h1, ← W.expect_collCount h]
   refine W.expect_mono fun f => ?_
-  by_cases hs : step ξ h f = ξ
+  rcases step_cases_collCount h f with ⟨-, hs⟩ | ⟨hk, -⟩ | hk
   · simp [hs]
-  · have hk : collCount (f ∘ Fin.castLE h) ≠ 0 := fun hk =>
-      hs (step_eq_self_of_injective (injective_of_collCount_eq_zero hk))
-    have : (1 : ℝ) ≤ collCount (f ∘ Fin.castLE h) := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk
-    simp [hs, this]
+  · split_ifs <;> simp [hk]
+  · split_ifs <;> linarith
 
 open scoped Classical in
 theorem sum_stepProb_isMerge_ge :
@@ -1019,15 +1030,10 @@ theorem sum_stepProb_isMerge_ge :
     rw [← W.expect_sum]
     refine W.expect_mono fun f => ?_
     rw [Finset.sum_ite_eq]
-    have hnn : (0 : ℝ) ≤ if step ξ h f ∈ univ.filter (IsMerge ξ) then 1 else 0 := by
-      split_ifs <;> norm_num
-    rcases Nat.lt_or_ge (collCount (f ∘ Fin.castLE h)) 2 with hk | hk
-    · interval_cases hk' : collCount (f ∘ Fin.castLE h)
-      · simpa using hnn
-      · have hM := isMerge_step (ξ := ξ) (h := h) (f := f) hk'
-        simp [hM]
-    · have : (2 : ℝ) ≤ collCount (f ∘ Fin.castLE h) := by exact_mod_cast hk
-      nlinarith
+    rcases step_cases_collCount h f with ⟨hk, hs⟩ | ⟨hk, hM⟩ | hk
+    · simp [hk, hs, not_isMerge_self ξ]
+    · simp [hk, hM]
+    · split_ifs <;> nlinarith
   rw [W.expect_sub, h1] at hpw
   linarith
 
@@ -1061,20 +1067,11 @@ theorem stepProb_le_of_not_isMerge {η : SamplePartition n} (hM : ¬IsMerge ξ �
       (W.tripleCoalescence + W.doubleBound) := by
   refine le_trans ?_ (W.expect_collCount_sq_le h)
   refine W.expect_mono fun f => ?_
-  by_cases hs : step ξ h f = η
-  · have hk0 : collCount (f ∘ Fin.castLE h) ≠ 0 := fun hk =>
-      hne (hs.symm.trans (step_eq_self_of_injective (injective_of_collCount_eq_zero hk)))
-    have hk1 : collCount (f ∘ Fin.castLE h) ≠ 1 := fun hk => hM (hs ▸ isMerge_step hk)
-    have : (2 : ℝ) ≤ collCount (f ∘ Fin.castLE h) := by
-      exact_mod_cast (by omega : 2 ≤ collCount (f ∘ Fin.castLE h))
-    simp only [hs, ite_true]
-    nlinarith
-  · simp only [hs, ite_false]
-    have : (0 : ℝ) ≤ collCount (f ∘ Fin.castLE h) := by positivity
-    rcases Nat.eq_zero_or_pos (collCount (f ∘ Fin.castLE h)) with hk | hk
-    · simp [hk]
-    · have : (1 : ℝ) ≤ collCount (f ∘ Fin.castLE h) := by exact_mod_cast hk
-      nlinarith
+  rcases step_cases_collCount h f with ⟨hk, hs⟩ | ⟨hk, hM'⟩ | hk
+  · simp [hk, hs, hne.symm]
+  · have hs : step ξ h f ≠ η := fun hs => hM (hs ▸ hM')
+    simp [hk, hs]
+  · split_ifs <;> nlinarith
 
 open scoped Classical in
 theorem sum_stepProb_isMerge_le : ∑ η with IsMerge ξ η, stepProb W h η ≤ 1 - stepProb W h ξ := by
