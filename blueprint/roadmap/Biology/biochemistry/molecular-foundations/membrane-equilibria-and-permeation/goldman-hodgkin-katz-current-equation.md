@@ -36,9 +36,9 @@ Under the constant-field membrane ion-transport model, the steady outward electr
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
 - [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
-## Proof sketch
+## Expansion
 
-Applying part 2 of the [constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md) with $c_0 = \beta C_{\mathrm{in}}$ and $c_a = \beta C_{\mathrm{out}}$ and $P = D\beta/a$ gives $J = P\psi(w)(C_{\mathrm{in}} e^w - C_{\mathrm{out}})$. Multiplying by $z F$ gives $I(V) = P z F\,\psi(w)(C_{\mathrm{in}} e^w - C_{\mathrm{out}})$, which equals the displayed fraction for $V \neq 0$ and evaluates to $P z F(C_{\mathrm{in}} - C_{\mathrm{out}})$ at $V = 0$ since $\psi(0) = 1$, proving part 1. Since $P > 0$, $z \neq 0$, $F > 0$, and $\psi(w) > 0$ for all $w \in \mathbb{R}$ by part 1 of the lemma, $I(V) = 0 \iff C_{\mathrm{in}} e^w = C_{\mathrm{out}}$. When $C_{\mathrm{in}} = C_{\mathrm{out}} = 0$ this holds identically; when one is positive and the other is zero it never holds (as $e^w > 0$); when both are positive it is equivalent to $w = \ln(C_{\mathrm{out}}/C_{\mathrm{in}})$, i.e. $V = \frac{RT}{zF}\ln(C_{\mathrm{out}}/C_{\mathrm{in}})$, proving part 2.
+Remaining decomposition before the page can be marked ready: one page each for the current–voltage relation and for the zero-current characterization, each resting on a source whose text states it.
 
 ## Sources
 

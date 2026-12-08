@@ -24,14 +24,6 @@ $$
 c_{i,1} V_1 + c_{i,2} V_2 = M_i \qquad (i = 1, \dots, n).
 $$
 
-**Equal-volume uni-univalent specialization.** Take $V_1 = V_2 > 0$, two monovalent permeating ions $\mathrm{Na}^+$ ($z_1 = +1$) and $\mathrm{Cl}^-$ ($z_2 = -1$), $Q_1 = 0$, and a monovalent impermeant cation $\mathrm{R}^+$ in compartment 2 with $Q_2 = c_2 \ge 0$, starting from NaCl at concentration $c_1 > 0$ in compartment 1 and $\mathrm{R}^+\mathrm{Cl}^-$ at concentration $c_2$ in compartment 2 (total amounts $M_{\mathrm{Na}} = c_1 V_1$, $M_{\mathrm{Cl}} = (c_1 + c_2) V_1$). Parametrizing by the transferred NaCl concentration $\alpha \in (0, c_1)$ gives
-
-$$
-c_{\mathrm{Na},1} = c_{\mathrm{Cl},1} = c_1 - \alpha, \qquad c_{\mathrm{Na},2} = \alpha, \qquad c_{\mathrm{Cl},2} = c_2 + \alpha,
-$$
-
-which satisfies both bulk electroneutrality and mass conservation identically.
-
 ## Depends on
 
 - [Molar electrochemical potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md)
