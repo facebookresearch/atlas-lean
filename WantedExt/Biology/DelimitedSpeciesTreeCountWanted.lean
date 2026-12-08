@@ -27,19 +27,18 @@ rooted binary tree whose leaves are labelled bijectively by those blocks. -/
 def DelimitedSpeciesTree {α : Type*} [DecidableEq α] (X : Finset α) : Type _ :=
   Σ P : Finpartition X, RootedBinaryTree P.parts
 
-/-- On a nonempty finite set of `n` labelled samples, the number of delimited species trees
-is `∑ k ∈ Finset.Icc 1 n, Nat.stirlingSecond n k * (2 * k - 3)‼`.
-The existing unordered rooted-tree type has exactly one topology for one block; natural
-subtraction makes its factor `0‼ = 1`, representing the convention `(-1)!! = 1`.
-
-In particular, splitting one species of `m ≥ 1` samples into two unordered nonempty species
-has `Nat.stirlingSecond m 2 = 2 ^ (m - 1) - 1` assignments. Nonemptiness supplies the
-necessary positive-sample hypothesis. The count for 20 samples is approximately
-`6.03 × 10^23`, and splitting 25 samples gives `2^24 - 1 = 16,777,215` assignments.
+/-- **Delimited species trees on `n ≥ 1` samples are counted by a Stirling sum.**
+On a nonempty finite set of `n` labelled samples, the number of delimited species trees is
+`∑ k ∈ Finset.Icc 1 n, Nat.stirlingSecond n k * (2 * k - 3)‼`; for one block, natural
+subtraction makes the factor `0‼ = 1`, the convention `(-1)!! = 1`. Moreover, the partitions
+of the samples into two unordered nonempty species number `Nat.stirlingSecond n 2`, and
+`Nat.stirlingSecond n 2 = 2 ^ (n - 1) - 1`.
 
 Source: B. C. O'Meara, "New heuristic methods for joint species delimitation and species tree
-inference", Systematic Biology 59 (2010), 59–73, sections "Approach 1: KC delimitation" and
-"Search Strategy", https://doi.org/10.1093/sysbio/syp077. -/
+inference", Systematic Biology 59 (2010), 59–73, https://doi.org/10.1093/sysbio/syp077,
+section "Computational Complexity of the Problem", equation (2), stated there for `n ≥ 2`
+samples; the source gives the two-species split count only for 25 samples, not the closed
+form `2 ^ (n - 1) - 1`. -/
 public theorem_wanted nat_card_delimitedSpeciesTree {α : Type*} [DecidableEq α]
     (X : Finset α) (hX : X.Nonempty) :
     (Nat.card (DelimitedSpeciesTree X) =
