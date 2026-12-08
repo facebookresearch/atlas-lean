@@ -15,10 +15,6 @@ be the frequency responses of the first-order low-pass filter $1/(1 + s\tau)$ an
 
 Each item is direct complex arithmetic with $H_L = (1 - i\omega\tau)/(1 + \omega^2\tau^2)$ and $H_H = (\omega^2\tau^2 + i\omega\tau)/(1 + \omega^2\tau^2)$. For the high-pass phase with $\omega \ne 0$, note that $H_H = \omega\tau\,(\omega\tau + i)/(1 + \omega^2\tau^2)$.
 
-## Remarks
-
-Åström and Murray treat the low-pass system $G(s) = a/(s + a)$ with $a > 0$ (Section 9.6, Figure 9.14a and the straight-line approximations that follow it, p. 9-32); with $a = 1/\tau$ this is $H_L$. The source does not treat the complementary high-pass response $H_H$.
-
 ## Sources
 
-- K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021 (electronic edition v3.0i, <http://fbsbook.org>), Section 9.6, Bode plots of the first-order system $G(s) = a/(s + a)$, with breakpoint at $\omega = a$ and asymptotes for gain and phase (Figure 9.14a and the straight-line approximations that follow it, p. 9-32), here with $a = 1/\tau$.
+- K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021 (electronic edition v3.0i, <http://fbsbook.org>), Section 9.6, Bode plots of the first-order system $G(s) = a/(s + a)$, with breakpoint at $\omega = a$ and asymptotes for gain and phase (Figure 9.14a and the straight-line approximations that follow it, p. 9-32), for the low-pass example with $a > 0$, here $a = 1/\tau$.
