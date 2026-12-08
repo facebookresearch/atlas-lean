@@ -13,16 +13,16 @@ public import PhyslibExt.Engineering.Process.Drying
 namespace WantedExt.Chemistry
 
 /-- For initial net portion mass `m` and net mass `r` remaining after drying, in the same unit,
-`apparentMoisture m r = (m - r) / m`. The measurement uses `0 < m` and `0 ≤ r ≤ m`. The function is
-defined on all real inputs; its value at `m = 0` is `0` by the division convention. -/
+`apparentMoisture m r = (m - r) / m`. The measurement uses `0 < m` and `0 ≤ r ≤ m`. The function
+is defined on all real inputs; its value at `m = 0` is `0` by the division convention. -/
 public noncomputable def apparentMoisture (m r : ℝ) : ℝ :=
   (m - r) / m
 
-/-- For an initial net food portion mass `m > 0` and an analytically dried net residue
-`0 ≤ r ≤ m`, apparent wet-basis moisture is `(m - r) / m`, and the complementary
-residue fraction is `r / m`. Multiplying either fraction by `100` gives its percentage.
-Net masses subtract the empty-container tare from the gross weighings, in the same unit.
-Zero residue and zero mass loss are permitted.
+/-- **Apparent moisture and residue of a weighed food portion.** For an initial net food
+portion mass `m > 0` and an analytically dried net residue `0 ≤ r ≤ m`, apparent wet-basis
+moisture is `(m - r) / m`, and the complementary residue fraction is `r / m`. Multiplying
+either fraction by `100` gives its percentage. Net masses subtract the empty-container tare
+from the gross weighings, in the same unit. Zero residue and zero mass loss are permitted.
 
 The refinement uses an explicit additive mass balance. `mw` and `ms` are the original
 water and non-water masses; `retained`, `entered`, `escaped`, and `regained` are water
@@ -41,7 +41,10 @@ counts as residue, while escaped non-water material and reaction-formed water th
 count as apparent moisture; complementarity holds regardless of these errors.
 The statement concerns only the weighed portion.
 
-Source: D. J. McClements, Determination of Moisture and Total Solids, §§3.4.1 and 3.4.3, https://people.umass.edu/~mcclemen/581Moisture.html (drying measurements and qualitative error mechanisms only). The additive balance is a modeling assumption of this statement, not a formula from McClements. -/
+Source: D. J. McClements, Determination of Moisture and Total Solids, §§3.4.1 and 3.4.3,
+https://people.umass.edu/~mcclemen/581Moisture.html (drying measurements and qualitative error
+mechanisms only). The additive balance is a modeling assumption of this statement, not a formula
+from McClements. -/
 public theorem_wanted moisture_and_residue (m r : ℝ)
     (hm : 0 < m) (hr : 0 ≤ r) (hrm : r ≤ m) :
     let wApp := apparentMoisture m r
