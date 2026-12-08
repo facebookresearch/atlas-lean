@@ -58,6 +58,7 @@ noncomputable def firstDigitSumMultiple (n : ℕ) : ℕ :=
       let k₀ : ℕ := Nat.find h_exists
       Nat.iterate f (k₀ + 1) n)
     (fun _ => 0)
-/-- Every positive start has a nonzero return value in the divisible-iterate search. -/
+/-- The conjecture of OEIS A100800 ("No term is zero."): for every n > 0 some iterate f^[j] n with j
+≥ 1 is divisible by n, that is, firstDigitSumMultiple n ≠ 0. -/
 def digitSumMultipleExists : Prop := ∀ (n : ℕ), n ≠ 0 → firstDigitSumMultiple n ≠ 0
 end OpenConjectures.NumberTheory.OeisA100800

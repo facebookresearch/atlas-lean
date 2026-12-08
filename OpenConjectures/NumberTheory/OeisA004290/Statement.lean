@@ -44,11 +44,12 @@ The bound is restricted to positive n and positive k.
 
 @[expose] public section
 namespace OpenConjectures.NumberTheory.OeisA004290
-/-- Least positive decimal 0/1 multiple; the empty search at input zero has value zero. -/
+/-- The least positive multiple of n whose decimal digits are all 0 or 1 (OEIS A004290's a(n)); 0 at
+n = 0, where the set is empty. -/
 noncomputable def a (n : ℕ) : ℕ :=
   sInf { m : ℕ | 0 < m ∧ n ∣ m ∧ ∀ d ∈ Nat.digits 10 m, d = 0 ∨ d = 1 }
-/-- The open question about the maximality bound for decimal 0/1 multiples below a decimal power
-minus one. -/
+/-- The affirmative answer to David Radcliffe's question (OEIS A004290, 2025): for every k > 0 and
+every n with 0 < n < 10^k − 1, a n < a (10^k − 1). -/
 def binaryDigitMultipleBound : Prop :=
   ∀ (k : ℕ), 0 < k → ∀ n : ℕ, 0 < n → n < 10 ^ k - 1 → a n < a (10 ^ k - 1)
 end OpenConjectures.NumberTheory.OeisA004290

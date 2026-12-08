@@ -48,6 +48,7 @@ namespace OpenConjectures.NumberTheory.OeisA180017
 /-- Subtract the binary digit sum from the ternary digit sum in the integers. -/
 def a (n : ℕ) : ℤ :=
   Int.ofNat (Nat.digits 3 n |>.sum) - Int.ofNat (Nat.digits 2 n |>.sum)
-/-- Every integer occurs at arbitrarily late indices as a ternary–binary digit-sum difference. -/
+/-- The affirmative answer to Charles R Greathouse IV's question (OEIS A180017, 2013): every integer
+z equals a n, the ternary digit sum of n minus its binary digit sum, for infinitely many n. -/
 def digitSumDifferencesRecur : Prop := ∀ z : ℤ, Set.Infinite { n : ℕ | a n = z }
 end OpenConjectures.NumberTheory.OeisA180017

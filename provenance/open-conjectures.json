@@ -2005,7 +2005,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA004290/Statement.lean",
-      "imported_sha256": "88c359802f0c75dadd6a0da24e91fbacf174c72998598884d2252825aef6313f",
+      "imported_sha256": "e1f03f8c1436533a4da7518979b9d352ccefc4e6b768fde9eca20148217b9fef",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA004290.binaryDigitMultipleBound"
       ],
@@ -2124,7 +2124,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA083753/Statement.lean",
-      "imported_sha256": "6c6495668991b2d96f1366505164ace5cb1d975656d258b00951db792274b510",
+      "imported_sha256": "04d70c42dc009e37e22c0e11da4f86dc54064d1e542af3de52df4e00b2ebee93",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA083753.noHighPowerPalindrome"
       ],
@@ -2337,7 +2337,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA100800/Statement.lean",
-      "imported_sha256": "81c663dd609b893f4402af1f08a6345d15e5521859fdae6ae6238861f188cf78",
+      "imported_sha256": "42bc782ffe819ff46deda1d1088f560c128ee6b755755c742bf49d70c68dac1d",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA100800.digitSumMultipleExists"
       ],
@@ -3197,7 +3197,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA180017/Statement.lean",
-      "imported_sha256": "7f9ed8ef613843e51088ef3f1988098eeda9d15d3ef3bee36c86d3a525544027",
+      "imported_sha256": "55483c9679a1fdce07f1c0cf9103652734daf3e37019cde2a98600489a1392f1",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA180017.digitSumDifferencesRecur"
       ],

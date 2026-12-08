@@ -47,7 +47,8 @@ def IsDecimalPalindrome (m : ℕ) : Prop :=
 instance (m : ℕ) : Decidable (IsDecimalPalindrome m) :=
   inferInstanceAs (Decidable (Nat.digits 10 m = (Nat.digits 10 m).reverse))
 
-/-- A decimal palindrome exceeding one cannot be an integer power of exponent at least five. -/
+/-- The conjecture quoted in OEIS A083753 (David Consiglio, Jr. and Charles R Greathouse IV, 2012):
+no decimal palindrome m > 1 equals x^k for a natural x and an exponent k ≥ 5. -/
 def noHighPowerPalindrome : Prop :=
   ∀ (m k : ℕ) (_hm : 1 < m) (_hpal : IsDecimalPalindrome m) (_hk : 5 ≤ k),
     ¬ ∃ x : ℕ, m = x ^ k
