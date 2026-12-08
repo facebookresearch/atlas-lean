@@ -8,8 +8,30 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.PublicKey.BitwiseSubroutine
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.Card
+
+/-!
+# Bit-by-bit encryption of words is IND-CPA secure, with explicit reduction cost
+
+The costed run `bitwiseReductionRun` of the challenge-splicing reduction returns the
+reduction's guess when the subroutines implement the adversary and the encryption
+function (`bitwiseReductionRun_fst`, under `hChoose`, `hGuess` and `hEncrypt`), and takes
+at most `tA + ℓ * tEnc` black-box subroutine transitions (`bitwiseReductionRun_snd_le`,
+under `hA` and `hEnc`), where `tA` bounds the choosing-plus-guessing transition counts and
+`tEnc` bounds one encryption. The security transfer and the concrete advantage bound come
+from the imported `pubCPASecure_bitwiseScheme`, which assumes the explicit-coin
+representation `hE`, nonempty coin types and security `hsecure` of the bit scheme together
+with polynomially bounded word lengths and admissible reductions; this module adds the
+cost bound for each coordinate in the support
+(`pubCPASecure_bitwiseScheme_with_time`).
+
+Source: C. Gentry, "Fully Homomorphic Encryption Using Ideal Lattices", STOC 2009,
+pp. 169–178; D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography",
+version 0.6, 2023, Section 11.3.2, Theorem 11.1 and its proof.
+-/
 
 @[expose] public section
 
@@ -17,6 +39,55 @@ namespace Cslib.Crypto.PublicKey
 
 open Cslib.Crypto.Framework
 
+private theorem bitwiseReductionRun_fst {PK C R Rnd : Type*} {ℓ : ℕ}
+    (A : PubCPAAdversary (Fin ℓ → Bool) PK (Fin ℓ → C) R)
+    (encR : PK → Bool → Rnd → C) (ρ : PMF Rnd)
+    (choose : BitwiseSubroutine (PK × R) ((Fin ℓ → Bool) × (Fin ℓ → Bool)))
+    (guess : BitwiseSubroutine (PK × (Fin ℓ → C) × R) Bool)
+    (encrypt : BitwiseSubroutine (PK × Bool × Rnd) C)
+    (b : Bool)
+    (hChoose : ∀ pk r, choose.run (pk, r) = A.choose pk r)
+    (hGuess : ∀ pk cs r, guess.run (pk, cs, r) = A.guess pk cs r)
+    (hEncrypt : ∀ pk m rs, encrypt.run (pk, m, rs) = encR pk m rs)
+    (pk : PK) (r : R) (j : ℕ) (rs : Fin ℓ → Rnd) (c : C) :
+    (bitwiseReductionRun choose guess encrypt b pk r j rs c).1 =
+      (bitwiseReduction encR ρ A b).guess pk c (r, j, rs) := by
+  simp only [bitwiseReductionRun]
+  rw [hGuess]
+  simp only [bitwiseReduction]
+  congr 1
+  funext i
+  split_ifs with h
+  · rfl
+  · rw [hEncrypt, hChoose]
+
+private theorem bitwiseReductionRun_snd_le {PK C R Rnd : Type*} {ℓ : ℕ}
+    (choose : BitwiseSubroutine (PK × R) ((Fin ℓ → Bool) × (Fin ℓ → Bool)))
+    (guess : BitwiseSubroutine (PK × (Fin ℓ → C) × R) Bool)
+    (encrypt : BitwiseSubroutine (PK × Bool × Rnd) C)
+    (b : Bool) (tA tEnc : ℕ)
+    (hA : ∀ pk r cs, choose.time (pk, r) + guess.time (pk, cs, r) ≤ tA)
+    (hEnc : ∀ pk m rs, encrypt.time (pk, m, rs) ≤ tEnc)
+    (pk : PK) (r : R) (j : ℕ) (rs : Fin ℓ → Rnd) (c : C) :
+    (bitwiseReductionRun choose guess encrypt b pk r j rs c).2 ≤ tA + ℓ * tEnc := by
+  simp only [bitwiseReductionRun]
+  have hsum : (∑ i : Fin ℓ, if (i : ℕ) = j then 0 else
+      encrypt.time (pk, Bitwise.hybridWord (pick (choose.run (pk, r)) b) j i, rs i)) ≤
+      ℓ * tEnc := by
+    calc (∑ i : Fin ℓ, if (i : ℕ) = j then 0 else
+            encrypt.time (pk, Bitwise.hybridWord (pick (choose.run (pk, r)) b) j i, rs i))
+            ≤ ∑ _ : Fin ℓ, tEnc := by
+              apply Finset.sum_le_sum
+              intro i _
+              split_ifs with h
+              · exact Nat.zero_le tEnc
+              · exact hEnc _ _ _
+        _ = ℓ * tEnc := by simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+  exact add_le_add (hA pk r _) hsum
+
+-- The conclusion's `∀`-binders are used only via `intro`, which shadows the statement
+-- binders, so they are never explicitly referenced; the pinned statement keeps their names.
+set_option linter.unusedVariables false in
 /-- **Bit-by-bit encryption of words is IND-CPA secure.** Encrypt each bit
 independently under the same public key. Every adversary choosing two words after
 seeing that key has a challenge-splicing bit adversary `B` with
@@ -46,7 +117,7 @@ black-box cost convention above.
 Source: C. Gentry, "Fully Homomorphic Encryption Using Ideal Lattices", STOC 2009,
 pp. 169–178; D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography",
 version 0.6, 2023, Section 11.3.2, Theorem 11.1 and its proof. -/
-theorem_wanted pubCPASecure_bitwiseScheme_with_time
+public theorem pubCPASecure_bitwiseScheme_with_time
     {PK SK C R Rnd : ℕ → Type*} [∀ n, Nonempty (R n)] [∀ n, Nonempty (Rnd n)]
     (E : (n : ℕ) → PKEScheme Bool (PK n) (SK n) (C n)) (ℓ : ℕ → ℕ)
     (encR : (n : ℕ) → PK n → Bool → Rnd n → C n) (ρ : (n : ℕ) → PMF (Rnd n))
@@ -81,6 +152,16 @@ theorem_wanted pubCPASecure_bitwiseScheme_with_time
             B.guess pk c (r, j, rs) ∧
           (bitwiseReductionRun choose guess encrypt b pk r j rs c).2 ≤
             tA + ℓ n * tEnc
+    := by
+  have hbase := pubCPASecure_bitwiseScheme E ℓ encR ρ hE AdmA AdmB
+  refine ⟨hbase.2 hLength hAdmissible hsecure, ?_⟩
+  intro n A choose guess encrypt tA tEnc hChoose hGuess hEncrypt hA hEnc
+  obtain ⟨b, hb⟩ := hbase.1 n A
+  refine ⟨b, hb, ?_⟩
+  intro pk r j rs c _
+  exact ⟨bitwiseReductionRun_fst A (encR n) (ρ n) choose guess encrypt b
+    hChoose hGuess hEncrypt pk r j rs c,
+    bitwiseReductionRun_snd_le choose guess encrypt b tA tEnc hA hEnc pk r j rs c⟩
 
 end Cslib.Crypto.PublicKey
 
