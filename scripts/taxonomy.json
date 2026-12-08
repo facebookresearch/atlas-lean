@@ -28716,6 +28716,7 @@
   "WantedExt/GroupTheory/InvolutionOddProductCentralKourovka11Problem13Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Glauberman Z*-theorem"},
   "WantedExt/GroupTheory/IsomorphicSimpleMaximalSubgroupsKourovka18Problem115Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Conjugacy of maximal subgroups"},
   "WantedExt/GroupTheory/JustInfiniteIntermediateGrowthBranchKourovka15Problem17Wanted": {"to": "GroupTheory/geometric-group-theory/branch-and-thompson-groups", "title": "Just infinite groups"},
+  "WantedExt/GroupTheory/KazhdanPropertyTWanted": {"to": "GroupTheory/geometric-group-theory/lattices-and-rigidity", "title": "Kazhdan's property (T) and property (FH)", "folder": "kazhdan-property-t"},
   "WantedExt/GroupTheory/Kourovka21Problem38Wanted": {"to": "GroupTheory/generation", "title": "Spread of a group"},
   "WantedExt/GroupTheory/Kourovka21Problem86Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Sofic groups"},
   "WantedExt/GroupTheory/KourovkaNotebookShared": {"to": "GroupTheory/soluble-finite-groups", "title": "σ-solubility, σ-nilpotency and σ-subnormality"},
