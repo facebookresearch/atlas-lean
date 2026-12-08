@@ -8,14 +8,41 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Classical.XLinked
+
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Sex-biased single-pulse admixture: X-chromosomal and autosomal ancestry
 
 Expected ancestry from one source after a single admixture pulse with
 possibly different female and male founding contributions.
+
+From generation `1` on, autosomal ancestry is the mean of the founding
+fractions in both sexes. X-chromosomal ancestry follows X-linked transmission:
+the female deviation from the weighted mean `H̄_X` decays as `(-1/2)^t`, each
+generation's males equal the previous generation's females, and both sexes
+converge to `H̄_X`. The sex-specific founding contributions are recovered as
+`s_f = 3 * H̄_X - 2 * H_A` and `s_m = 4 * H_A - 3 * H̄_X`, so `H̄_X > H_A` holds
+exactly for a female-biased contribution.
+
+## Main results
+
+* `SexBiasedAdmixturePulseWanted.sexBiasedAdmixturePulse`: autosomal constancy
+  from generation `1` on, the X-chromosomal closed form and male-female shift,
+  convergence of both sexes, the inversion formulas, and the comparison
+  `H̄_X > H_A ↔ s_f > s_m`.
+
+## References
+
+* S. J. Micheletti, K. Bryc, S. G. Ancona Esselmann et al., "Genetic consequences
+  of the transatlantic slave trade in the Americas", American Journal of Human Genetics
+  (2020), Material and Methods (sex-bias analysis) and Table 1,
+  https://doi.org/10.1016/j.ajhg.2020.06.012.
+* A. Goldberg and N. A. Rosenberg, "Beyond 2/3 and 1/3: the complex signatures of
+  sex-biased admixture on the X chromosome", Genetics 201 (2015), 263–279,
+  https://doi.org/10.1534/genetics.115.178509.
 -/
 
 @[expose] public section
@@ -60,6 +87,36 @@ generations of X-linked transmission. -/
 noncomputable def xMaleAncestry (s_f s_m : ℝ) (t : ℕ) : ℝ :=
   (xAncestry s_f s_m t).2
 
+@[simp] private theorem autosomalStep_fst (x : ℝ × ℝ) :
+    (autosomalStep x).1 = (x.1 + x.2) / 2 := rfl
+@[simp] private theorem autosomalStep_snd (x : ℝ × ℝ) :
+    (autosomalStep x).2 = (x.1 + x.2) / 2 := rfl
+
+/-- Every positive iterate of `autosomalStep` from the founding fractions is the constant
+pair of founding means: one step already replaces both entries by the mean. -/
+private theorem autosomalStep_iterate_succ (s_f s_m : ℝ) (n : ℕ) :
+    autosomalStep^[n + 1] (s_f, s_m) = ((s_f + s_m) / 2, (s_f + s_m) / 2) := by
+  induction n with
+  | zero => rw [Function.iterate_succ_apply']; simp [autosomalStep]
+  | succ n ih =>
+      rw [Function.iterate_succ_apply', ih, Prod.ext_iff]
+      constructor <;> simp [autosomalStep]
+
+/-- Autosomal ancestry from generation `1` on is the mean of the founding fractions. -/
+private theorem autosomalAncestry_of_pos (s_f s_m : ℝ) (t : ℕ) (ht : 1 ≤ t) :
+    autosomalAncestry s_f s_m t = (s_f + s_m) / 2 := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (by omega : t ≠ 0)
+  have h := autosomalStep_iterate_succ s_f s_m n
+  rw [autosomalAncestry, autosomalPair, h]
+
+/-- The male entry of the autosomal pair from generation `1` on is the mean of the
+founding fractions. -/
+private theorem autosomalPair_snd_of_pos (s_f s_m : ℝ) (t : ℕ) (ht : 1 ≤ t) :
+    (autosomalPair s_f s_m t).2 = (s_f + s_m) / 2 := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (by omega : t ≠ 0)
+  have h := autosomalStep_iterate_succ s_f s_m n
+  rw [autosomalPair, h]
+
 /-- **Sex-biased single-pulse admixture: X-chromosomal and autosomal ancestry.**
 
 An admixed population is founded in generation `0` by one admixture event: among the
@@ -89,7 +146,7 @@ of the transatlantic slave trade in the Americas", American Journal of Human Gen
 https://doi.org/10.1016/j.ajhg.2020.06.012; A. Goldberg and N. A. Rosenberg, "Beyond 2/3
 and 1/3: the complex signatures of sex-biased admixture on the X chromosome", Genetics 201
 (2015), 263–279, https://doi.org/10.1534/genetics.115.178509. -/
-public theorem_wanted sexBiasedAdmixturePulse (s_f s_m : ℝ) :
+public theorem sexBiasedAdmixturePulse (s_f s_m : ℝ) :
     (XLinked.pbar (s_f, s_m) = (2 * s_f + s_m) / 3)
       ∧ (autosomalPair s_f s_m 0).1 = s_f
       ∧ (autosomalPair s_f s_m 0).2 = s_m
@@ -110,5 +167,26 @@ public theorem_wanted sexBiasedAdmixturePulse (s_f s_m : ℝ) :
           s_m = 4 * autosomalAncestry s_f s_m t - 3 * XLinked.pbar (s_f, s_m))
       ∧ (∀ t : ℕ, 1 ≤ t →
           (XLinked.pbar (s_f, s_m) > autosomalAncestry s_f s_m t ↔ s_f > s_m))
+    := by
+  have hpbar : XLinked.pbar (s_f, s_m) = (2 * s_f + s_m) / 3 := rfl
+  refine ⟨hpbar, rfl, rfl, ?_, rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t ht
+    exact ⟨autosomalAncestry_of_pos s_f s_m t ht, autosomalPair_snd_of_pos s_f s_m t ht⟩
+  · intro t
+    exact XLinked.fst_iterate_sub_pbar (s_f, s_m) t
+  · intro t
+    simp only [xMaleAncestry, xFemaleAncestry, xAncestry, Function.iterate_succ_apply',
+      XLinked.step_snd]
+  · exact XLinked.tendsto_fst_iterate (s_f, s_m)
+  · exact XLinked.tendsto_snd_iterate (s_f, s_m)
+  · intro t ht
+    rw [autosomalAncestry_of_pos s_f s_m t ht, hpbar]
+    ring
+  · intro t ht
+    rw [autosomalAncestry_of_pos s_f s_m t ht, hpbar]
+    ring
+  · intro t ht
+    rw [hpbar, autosomalAncestry_of_pos s_f s_m t ht]
+    constructor <;> intro h <;> linarith
 
 end WantedExt.Biology.SexBiasedAdmixturePulseWanted
