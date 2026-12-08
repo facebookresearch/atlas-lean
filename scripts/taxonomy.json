@@ -29257,6 +29257,7 @@
   "WantedExt/Physics/LarmorTheoremWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
   "WantedExt/Physics/LaueBraggWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/LeapfrogDispersionWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Numerical integration of oscillators"},
+  "WantedExt/Physics/LegendreTransformWanted": {"to": "Physics/classical-mechanics", "title": "Hamiltonian and Lagrangian mechanics"},
   "WantedExt/Physics/LiouvilleHamiltonianFlowWanted": {"to": "Physics/classical-mechanics", "title": "Hamiltonian and Lagrangian mechanics"},
   "WantedExt/Physics/LuminosityDistanceWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/MachConeWanted": {"to": "Physics/waves-and-acoustics", "title": "Sound in gases"},
