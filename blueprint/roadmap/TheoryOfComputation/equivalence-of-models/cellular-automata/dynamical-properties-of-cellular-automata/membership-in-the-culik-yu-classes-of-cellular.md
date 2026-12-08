@@ -30,10 +30,6 @@ The source notes that its results other than those on limit languages extend eas
 - [Emptiness is undecidable](../../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-decidable-empty.md)
 - [The halting problem for single-tape Turing machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
-## Expansion
-
-Part 1 reduces the emptiness problem for Turing machines with one one-way infinite tape. Since a cellular automaton has no distinguished initial configurations, every encoding of an instantaneous description, reachable or not, may appear initially; the automaton built from a machine $M$ uses three tracks so that every segment either runs a correct simulation that checks the computation from the beginning or is erased to quiescence, and all finite configurations become quiescent exactly when $M$ accepts nothing. As a by-product, it is undecidable whether a Turing machine halts from every instantaneous description (Corollary 2). Part 2 reduces this problem: valid segments simulate $M$ from any description and expand, invalid ones are erased, so every finite configuration has an ultimately periodic evolution exactly when $M$ halts from every description. Part 3 runs a simulation of $M$ beside a universal Turing machine $U$, so that the automaton is in Class Three exactly when $M$ halts on the given input. A good expansion links pages for the emptiness problem of single-tape Turing machines, for the undecidability of halting from every instantaneous description, and for universal Turing machines; the pages linked above give the halting and emptiness problems for other machine models.
-
 ## Sources
 
 - Karel Culik II and Sheng Yu, "Undecidability of CA classification schemes", *Complex Systems* 2(2), pp. 177–190, 1988; read in the open-access copy published by the journal ([PDF](https://wpmedia.wolfram.com/sites/13/2018/02/02-2-2.pdf)): the definitions of Section 2, Definitions 1–3, Theorem 5 and Corollaries 1 and 2, Theorems 8 and 9, Theorems 10 and 12, and the abstract.

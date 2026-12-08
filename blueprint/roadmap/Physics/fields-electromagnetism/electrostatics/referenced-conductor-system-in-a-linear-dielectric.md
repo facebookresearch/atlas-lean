@@ -25,13 +25,9 @@ where $\nu$ is the unit normal on $\partial K_i$ pointing out of $K_i$, so $Q_i$
 
 The reference fixes the additive constant of the potential: adding a constant to $\varphi$ violates the decay condition or the enclosure condition, so the conductor potentials, and with them $C$, are measured against the reference. Charges are free surface charges on the conductors; the dielectric carries no free charge.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Green, Art. 4, treats a homogeneous medium: of the interior and exterior potentials, "each of them will satisfy LAPLACE's equation". The tensor equation $\nabla\cdot(\epsilon\nabla\varphi)=0$ of the definition generalises this. Green, Art. 4, also refers the potential to zero at infinity, and Art. 5 refers it to zero on a surface connected to the earth.
 
 ## Expansion
 
