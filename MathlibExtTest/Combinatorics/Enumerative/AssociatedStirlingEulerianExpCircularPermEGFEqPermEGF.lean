@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpCircularPermEGFEqPermEGF
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 import Mathlib.Tactic.NormNum
 
 /-!
