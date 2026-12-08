@@ -1,6 +1,6 @@
 # Chagrov's transitive configuration frame
 
-Given a [deterministic two-register Minsky program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md#machine-and-reachability-conventions) $P$ and starting configuration $\mathfrak a$, let $\mathfrak F(P,\mathfrak a)=(W,R)$ be the following frame. Its distinct worlds are eight seed worlds $a,b,g,g_1,g_2,d,d_1,d_2$, the chain worlds $a_j^i$ for $i\in\{0,1,2\}$ and $j\in\mathbb N$, and the worlds $e(t,k,l)$ for exactly the triples $\langle t,k,l\rangle$ satisfying $P:\mathfrak a\to\langle t,k,l\rangle$.
+Given a [deterministic two-register Minsky program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) $P$ and starting configuration $\mathfrak a$, let $\mathfrak F(P,\mathfrak a)=(W,R)$ be the following frame. Its distinct worlds are eight seed worlds $a,b,g,g_1,g_2,d,d_1,d_2$, the chain worlds $a_j^i$ for $i\in\{0,1,2\}$ and $j\in\mathbb N$, and the worlds $e(t,k,l)$ for exactly the triples $\langle t,k,l\rangle$ satisfying $P:\mathfrak a\to\langle t,k,l\rangle$.
 
 The relation $R$ consists of the pairs connected by a nonempty finite path of the following directed edges:
 
@@ -13,7 +13,7 @@ The three chains encode the instruction label and the two register values. The s
 
 ## Depends on
 
-- [Minsky reachability conventions](../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Kripke model](../kripke-semantics/kripke-model.md)
 
 ## Proof depends on
