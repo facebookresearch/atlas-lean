@@ -1,6 +1,6 @@
 # Output distributions of shallow circuits do not concentrate on two distant sets
 
-Let $\rho$ be an $n$-qubit state of circuit depth $d$ and let $p$ be the distribution of the outcome of measuring all $n$ qubits in the computational basis. For all $S_1, S_2 \subseteq \{0,1\}^n$ at Hamming distance at least $D$,
+Assume $n\ge1$ and $D\in\mathbb R_{\ge0}$. Let $\rho$ be an $n$-qubit state of circuit depth $d$ and let $p$ be the distribution of the outcome of measuring all $n$ qubits in the computational basis. For all $S_1, S_2 \subseteq \{0,1\}^n$ at Hamming distance at least $D$,
 
 $$
 p(S_1)\, p(S_2) \le 4 \exp\!\left( - \frac{D^2}{2^{O(d)}\, n} \right).
