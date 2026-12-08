@@ -6,7 +6,7 @@
 - [Erdős Problem 1219: a partition relation for sums of powers of two](aleph-omega-partition-of-cardinal-sum.md)
 - [Shelah's theorem (Erdős Problem 1219)](aleph-omega-partition-of-cardinal-sum-ho.md)
 - [Erdős Problem 591](conjecture.md)
-- [Erdős Problem 591 is true](conjecture-holds.md)
+- [Erdős Problem 591, as a statement to prove](conjecture-holds.md)
 - [Ordinal partition relation](partition-rel.md)
 - [Erdős Problem 118 for ordinals](partition-ordinal-triangle-implies-cliqu.md)
 - [Erdős Problem 118 fails for ordinals](partition-ordinal-triangle-implies-cliqu-2.md)
