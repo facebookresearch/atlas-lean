@@ -1,3 +1,4 @@
-# Truncation Bias
+# Bias of a normal estimate truncated at zero
 
-Bias after replacing negative estimates by zero in the Gaussian reference model.
+For real `ψ` and `σ`, with `X` standard normal,
+`E[max (ψ + σ X) 0] − ψ`.
