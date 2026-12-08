@@ -1,14 +1,25 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua, Avocado
 module
 
 public import MathlibExt.Algebra.Homology.ElementEuler
 
-/-! # Principal quotient lengths across a finite-length cokernel
+/-!
+# Principal quotient lengths across a finite-length cokernel
 
-Multiplication has zero Euler characteristic on a finite-length module.
-Short-exact additivity then compares principal quotient lengths across an
-injection with finite-length cokernel, provided multiplication is injective
-on both original modules. No branch normalization data is assumed.
+Multiplication by an element has equal kernel and cokernel lengths on a
+finite-length module, so its Euler characteristic is zero.
+For a short exact sequence with finite-length right module, additivity
+compares the principal quotient lengths of the first two modules when
+multiplication is injective on both and the first quotient has finite length.
+Finite length of the second quotient follows from these hypotheses.
 -/
 
 @[expose] public section
@@ -19,7 +30,7 @@ namespace Module
 variable (R : Type u) [CommRing R]
 
 /-- A multiplication endomorphism of a finite-length module has equal
-actual kernel and cokernel lengths. -/
+kernel and cokernel lengths. -/
 theorem length_lsmul_kernel_eq_cokernel_of_module_length
     (M : Type v) [AddCommGroup M] [Module R M]
     (r : R) (hM : Module.length R M ≠ ⊤) :
@@ -62,9 +73,8 @@ theorem elementEulerCharacteristic_eq_zero_of_module_length
   unfold elementEulerCharacteristic
   rw [length_lsmul_kernel_eq_cokernel_of_module_length R M r hM, sub_self]
 
-/-- In an actual short exact sequence with finite-length right module,
-regular multiplication on the first two modules gives equal actual
-principal quotient lengths. Finiteness of the second quotient is derived. -/
+/-- In a short exact sequence with finite-length right module,
+regular multiplication on the first two modules gives equal principal quotient lengths. Finiteness of the second quotient is derived. -/
 theorem length_lsmul_cokernel_eq_of_shortExact
     {M₁ M₂ M₃ : Type v}
     [AddCommGroup M₁] [Module R M₁]

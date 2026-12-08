@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -7,10 +15,12 @@ public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 /-!
 # Heights of contributing principal-quotient Euler primes
 
-A nonzero-contributing prime factor of a principal quotient is minimal
-over its original principal ideal under the existing one-dimensional local
-support hypotheses. A regular generator and the principal ideal theorem
-then identify its height as one.
+Let R be a Noetherian local ring, a a non-zero-divisor, and b an element
+of the maximal ideal. Suppose R/(a) has support dimension at most one
+and admits an Euler prime decomposition for b.
+A factor whose prime does not contain b is minimal over (a).
+The principal ideal theorem gives its height at most one, while regularity
+of a gives the lower bound. Thus every such factor prime has height one.
 -/
 
 @[expose] public section
@@ -23,8 +33,8 @@ namespace Module
 
 variable (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
 
-/-- Each nonzero-contributing Euler factor of an original regular
-principal quotient has an original prime of height one. -/
+/-- Each nonzero-contributing Euler factor of a regular
+principal quotient has a prime of height one. -/
 theorem ElementEulerPrimeDecomposition.factor_prime_height_eq_one_of_principal
     {a b : R} (d : ElementEulerPrimeDecomposition R (R ⧸ Ideal.span {a}) b)
     (ha : a ∈ nonZeroDivisors R) (hb : b ∈ IsLocalRing.maximalIdeal R)

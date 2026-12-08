@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -6,11 +14,16 @@ public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Group.Action.Basic
 
 /-!
-# Complete minimal-prime Euler formulas for arbitrary original elements
+# Minimal-prime formulas for one-element Euler characteristics
 
-The original Euler operator and its finite multiplication data give a full
-sum over every actual minimal prime, with the actual localized lengths.
-Unit and nonunit cases are included for both original signed terms.
+In a Noetherian local ring whose regular module has support dimension at
+most one, finite kernel and cokernel lengths give the Euler characteristic
+as a sum over minimal primes. Each term is the localized length of the
+regular module times the principal quotient length of the prime quotient
+when the element is outside that prime, and is zero otherwise.
+
+The formula includes unit elements and gives the corresponding signed
+difference formula for any two elements with finite Euler data.
 -/
 
 @[expose] public section
@@ -45,8 +58,7 @@ private theorem minimalTerm_hasFiniteSupport
   exact Finset.mem_image.mpr ⟨f, List.mem_toFinset.mpr hf, hfp⟩
 
 open Classical in
-/-- The actual finite one-element Euler operator is the complete original
-minimal-prime quotient-length sum in a one-dimensional local coefficient ring. -/
+/-- The finite one-element Euler operator is the complete minimal-prime quotient-length sum in a one-dimensional local coefficient ring. -/
 private theorem elementEulerCharacteristic_eq_finsum_minimal_maximal
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R)
@@ -124,8 +136,8 @@ private theorem unitEuler_eq_zero
   simp
 
 open Classical in
-/-- The original Euler operator has its full minimal-prime quotient-length
-sum for every element, including all original unit cases. -/
+/-- The Euler operator has its full minimal-prime quotient-length
+sum for every element, including all unit cases. -/
 theorem elementEulerCharacteristic_eq_finsum_minimal_full
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (r : R) (hdim : Module.supportDim R R ≤ 1)
@@ -158,8 +170,8 @@ theorem elementEulerCharacteristic_eq_finsum_minimal_full
     exact elementEulerCharacteristic_eq_finsum_minimal_maximal R r hr hdim h
 
 open Classical in
-/-- Both original numerator and denominator Euler values share the complete
-minimal-prime index, with every original sign and generic multiplicity. -/
+/-- Both numerator and denominator Euler values share the complete
+minimal-prime index, with every sign and generic multiplicity. -/
 theorem elementEulerDifference_eq_finsum_minimal_full
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (a b : R)

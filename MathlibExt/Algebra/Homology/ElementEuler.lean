@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua, Avocado
 module
 
@@ -12,11 +20,15 @@ public import Mathlib.RingTheory.QuotSMulTop
 /-!
 # Euler characteristic of multiplication by one element
 
-For an element `r : R` acting on an `R`-module `M`, the two-term Euler
-characteristic is the length of the cokernel of multiplication by `r` minus
-the length of its kernel.  The module snake lemma and the six-term
-finite-length telescope show that this invariant is additive in short exact
+For an element r of a commutative ring R acting on an R-module M, assume
+that multiplication by r has both finite-length kernel and finite-length
+cokernel. Its integer Euler characteristic is the cokernel length minus
+the kernel length. The module snake lemma gives additivity in short exact
 sequences carrying the compatible scalar action.
+
+Linear and ring equivalences and surjective changes of coefficient ring
+preserve this invariant. On a prime quotient, a factor containing r
+contributes zero; otherwise its contribution is the principal quotient length.
 -/
 
 @[expose] public section

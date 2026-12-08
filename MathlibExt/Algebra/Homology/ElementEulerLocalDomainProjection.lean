@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -6,13 +14,18 @@ public import Mathlib.LinearAlgebra.Dimension.Localization
 public import Mathlib.RingTheory.Localization.Finiteness
 
 /-!
-# Full local-domain one-parameter Euler projection
+# One-parameter Euler formulas over a local domain
 
-The actual prime filtration gives the original cokernel-minus-kernel Euler
-characteristic as the true generic multiplicity times the original parameter
-quotient length. The stock localization rank theorem also computes that
-multiplicity as the original module rank. All ring and module universes remain
-independent, and torsion factors retain their actual kernel corrections.
+Let R be a Noetherian local domain of Krull dimension at most one, let M
+be a finite R-module, and let r be a nonzero element of the maximal ideal.
+When multiplication by r has finite-length kernel and cokernel, its Euler
+characteristic is the generic multiplicity of M times the length of R/rR.
+The generic multiplicity is the localized module length at the zero prime
+and equals the rank Module.finrank R M.
+
+The formula retains both kernel and cokernel terms, including torsion
+contributions. When multiplication by r is injective on M, it specializes
+to a formula for the principal quotient length.
 -/
 
 @[expose] public section
@@ -86,8 +99,7 @@ private theorem genericLength_toNat_eq_finrank
   exact (IsLocalization.finrank_eq K S hs.le).trans
     (IsLocalizedModule.finrank_eq S (LocalizedModule.mkLinearMap S M) hs.le)
 
-/-- The original full one-element Euler characteristic is the genuine
-generic multiplicity times the original parameter quotient length.
+/-- The full one-element Euler characteristic is the generic multiplicity times the parameter quotient length.
 The coefficient module may live in a different universe from the ring. -/
 theorem elementEulerCharacteristic_eq_genericLength_mul_of_localDomain
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M]
@@ -119,8 +131,7 @@ theorem elementEulerCharacteristic_eq_genericLength_mul_of_localDomain
       rw [hlocal, ENat.toNat_natCast]
       exact hsum
 
-/-- The complete one-element Euler projection can use the original
-module rank directly, by the stock localization rank theorem. -/
+/-- The complete one-element Euler projection can use the module rank directly, by the localization rank theorem. -/
 theorem elementEulerCharacteristic_eq_finrank_mul_of_localDomain
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M]
     (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R) (hr0 : r ≠ 0)
@@ -131,9 +142,9 @@ theorem elementEulerCharacteristic_eq_finrank_mul_of_localDomain
   rw [elementEulerCharacteristic_eq_genericLength_mul_of_localDomain R M r hr hr0 hdim h,
     genericLength_toNat_eq_finrank R M]
 
-/-- Genuine regular multiplication reduces the full Euler projection to
-the actual principal quotient length. No regularity of other parameters
-or of the original local domain is assumed. -/
+/-- Regular multiplication reduces the full Euler projection to
+the principal quotient length. No regularity of other parameters
+or of the local domain is assumed. -/
 theorem length_lsmul_cokernel_toNat_eq_genericLength_mul_of_localDomain
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M]
     (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R) (hr0 : r ≠ 0)
