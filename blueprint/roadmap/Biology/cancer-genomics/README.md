@@ -21,3 +21,4 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Immune extinction threshold models](immune-extinction-threshold-models/README.md)
 - [Phenotype-structured models of tumour evolution](phenotype-structured-models-of-tumour-evolution/README.md)
 - [Phenotypic switching in tumours](phenotypic-switching-in-tumours/README.md)
+- [Cancer cell fraction estimation](cancer-cell-fraction-estimation/README.md)

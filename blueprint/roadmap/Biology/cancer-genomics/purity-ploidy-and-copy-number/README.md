@@ -5,7 +5,6 @@ Bulk tumour sequencing deconvolution, purity-ploidy algebra, read-depth mixtures
 - [GISTIC permutation null for copy-number scores](gistic-permutation-null-for-copy-number-scores/README.md)
 - [Molecular timing of copy-number gains](molecular-timing-of-copy-number-gains/README.md)
 - [Tumour purity, ploidy and copy-ratio algebra](tumour-purity-ploidy-and-copy-ratio-algebra/README.md)
-- [Cancer cell fraction estimation](cancer-cell-fraction-estimation/README.md)
 - [Chromosome partition to distinct spindle poles](chromosome-partition-to-distinct-spindle-poles/README.md)
 - [Random segregation of extrachromosomal DNA](random-segregation-of-extrachromosomal-dna/README.md)
 - [Read-depth mixtures](read-depth-mixtures/README.md)
