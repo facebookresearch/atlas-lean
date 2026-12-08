@@ -50,9 +50,9 @@ measures with the discrete σ-algebra, so that all upper sets are tested
 (`isStochasticallyDominated_toMeasure_iff`).
 
 David A. Levin and Yuval Peres, *Markov Chains and Mixing Times*, 2nd ed., §22.2.2, p. 307, define
-the stochastic domination of measures on a partially ordered set by the expectations of increasing
-functions. This definition compares the masses of measurable upper sets instead, on a preordered
-set and for arbitrary measures. -/
+the stochastic domination of probability measures on a partially ordered set by the expectations of
+increasing functions. This definition compares the masses of measurable upper sets instead, on a
+preordered set and for arbitrary measures. -/
 def IsStochasticallyDominated (ν μ : Measure α) : Prop :=
   ∀ U : Set α, MeasurableSet U → IsUpperSet U → ν U ≤ μ U
 
