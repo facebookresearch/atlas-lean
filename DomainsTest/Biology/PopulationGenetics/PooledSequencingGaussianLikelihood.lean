@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.PooledSequencingGaussianLikelihood
+public import Domains.Biology.PopulationGenetics.PooledSequencingGaussianLikelihood
 
 /-!
 # Tests for the pooled-sequencing time-series model

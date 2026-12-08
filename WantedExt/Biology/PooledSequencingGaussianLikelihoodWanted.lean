@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PooledSequencingGaussianLikelihood
+public import Domains.Biology.PopulationGenetics.PooledSequencingGaussianLikelihood
 
 /-! # Gaussian approximation to pooled-sequencing time-series likelihoods -/
 
