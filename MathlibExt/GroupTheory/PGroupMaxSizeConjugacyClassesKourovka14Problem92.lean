@@ -31,8 +31,9 @@ of maximum size.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.92 (G.
-Fernández-Alcober). UnsolvedMath record UM-00701076 (`KOU-14.92`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Fernández-Alcober). UnsolvedMath record UM-00701076 (`KOU-14.92`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The question is read existentially (some odd prime `p` and some finite `p`-group), which is what the
 Archive answer "Yes, there are, for `p = 3`" settles; nothing is claimed for every odd `p`. The size
@@ -483,6 +484,13 @@ private def witnessCentralizerEquiv (x : Witness) :
 private def HasLargestClass (x : Witness) : Prop :=
   HasMinimalCentralizer x.1.1 ∧ HasMinimalCentralizer x.1.2 ∧ character x.1.1 ≠ 1
 
+/-- The order of the centralizer of `x` in the pullback, times the order of the range of the
+restricted character, is the product of the orders of the centralizers of its two components. -/
+private theorem witness_centralizer_card_mul_range (x : Witness) :
+    Nat.card (centralizer x) * Nat.card (pairCentralizerCharacter x).range =
+      Nat.card (centralizer x.1.1) * Nat.card (centralizer x.1.2) := by
+  rw [Nat.card_congr (witnessCentralizerEquiv x), Subgroup.card_ker_mul_card_range, Nat.card_prod]
+
 -- In a nonzero fiber, the restricted character is onto: the first component of x
 -- commutes with itself. The pullback centralizer has one third of the product order.
 private theorem witness_centralizer_card_of_largest {x : Witness} (hx : HasLargestClass x) :
@@ -492,27 +500,18 @@ private theorem witness_centralizer_card_of_largest {x : Witness} (hx : HasLarge
   have hy : pairCentralizerCharacter x y ≠ 1 := by
     simpa [pairCentralizerCharacter_apply, y] using hx.2.2
   have hsurj := surjective_of_character_ne_one (pairCentralizerCharacter x) hy
-  have h := Subgroup.card_ker_mul_card_of_surjective hsurj
-  rw [← Nat.card_congr (witnessCentralizerEquiv x), Nat.card_prod,
-    block_centralizer_card_of_minimal hx.1, block_centralizer_card_of_minimal hx.2.1] at h
-  change Nat.card (centralizer x) * Nat.card F = 27 * 27 at h
-  rw [Nat.card_zmod] at h
+  have h := witness_centralizer_card_mul_range x
+  simp [MonoidHom.range_eq_top.mpr hsurj, block_centralizer_card_of_minimal hx.1,
+    block_centralizer_card_of_minimal hx.2.1] at h
   omega
 
 private theorem witness_centralizer_lower_bound {x : Witness}
     (h : 2187 ≤ Nat.card (centralizer x.1.1) * Nat.card (centralizer x.1.2)) :
     729 ≤ Nat.card (centralizer x) := by
-  let f := pairCentralizerCharacter x
-  have hr := f.range.card_le_card_group
-  change Nat.card f.range ≤ Nat.card F at hr
-  rw [Nat.card_zmod] at hr
-  have hprod := Subgroup.card_ker_mul_card_range f
-  rw [Nat.card_prod] at hprod
-  have hc := calc
-    2187 ≤ Nat.card (centralizer x.1.1) * Nat.card (centralizer x.1.2) := h
-    _ = Nat.card f.ker * Nat.card f.range := hprod.symm
-    _ ≤ Nat.card f.ker * 3 := Nat.mul_le_mul_left _ hr
-  rw [← Nat.card_congr (witnessCentralizerEquiv x)] at hc
+  have hr : Nat.card (pairCentralizerCharacter x).range ≤ 3 :=
+    (pairCentralizerCharacter x).range.card_le_card_group.trans_eq (Nat.card_zmod 3)
+  have hc := Nat.mul_le_mul_left (Nat.card (centralizer x)) hr
+  rw [witness_centralizer_card_mul_range x] at hc
   omega
 
 -- In the zero fiber, two least-order factor centralizers already
@@ -522,19 +521,15 @@ private theorem witness_centralizer_card_of_not_largest {x : Witness} (hx : ¬ H
   classical
   by_cases hl : HasMinimalCentralizer x.1.1
   · by_cases hr : HasMinimalCentralizer x.1.2
-    · have hzero : character x.1.1 = 1 := by
-        by_contra h
-        exact hx ⟨hl, hr, h⟩
+    · have hzero : character x.1.1 = 1 := not_not.mp (fun h ↦ hx ⟨hl, hr, h⟩)
       have hzero' : character x.1.2 = 1 := ((mem_witness x.1).mp x.2).symm.trans hzero
-      have htop : (pairCentralizerCharacter x).ker = ⊤ := by
-        rw [MonoidHom.ker_eq_top_iff]
+      have htriv : pairCentralizerCharacter x = 1 := by
         ext y
-        rw [pairCentralizerCharacter_apply,
+        simp [pairCentralizerCharacter_apply,
           character_of_commute_of_minimal hl hzero (mem_centralizer.mp y.1.2),
           character_of_commute_of_minimal hr hzero' (mem_centralizer.mp y.2.2)]
-        simp
-      rw [Nat.card_congr (witnessCentralizerEquiv x), htop, Subgroup.card_top, Nat.card_prod,
-        block_centralizer_card_of_minimal hl, block_centralizer_card_of_minimal hr]
+      simpa [htriv, block_centralizer_card_of_minimal hl, block_centralizer_card_of_minimal hr]
+        using (witness_centralizer_card_mul_range x).ge
     · exact witness_centralizer_lower_bound
         (Nat.mul_le_mul (centralizer_card_ge _) (block_centralizer_card_of_not_minimal hr))
   · exact witness_centralizer_lower_bound

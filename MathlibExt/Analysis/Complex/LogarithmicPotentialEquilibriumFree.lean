@@ -59,7 +59,8 @@ the two distinct points $z_0$ and $z_1$.
 
 namespace MathlibExt.Analysis.LogarithmicPotentialEquilibriumFreeWanted
 
-/-! Source record `AMR-022-7078` (Problem 7.78). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-7078`), CC BY 4.0 (Problem 7.78). -/
 
 /-- **Charge sequences.** A charge sequence is an arbitrary sequence $(z_n)_{n \in \mathbb{N}}$ of
 complex numbers, read as the positions of the charges. -/
@@ -396,16 +397,29 @@ private lemma norm_deriv_prodFn_le {a : ℕ → ℂ} (ha : Summable (fun n => �
 /-! ### The refutation -/
 
 /--
-**The equilibrium-free logarithmic potential conjecture is false.** There is no charge sequence
-$(z_n)$ whose positions are pairwise distinct, which is summable ($z_n \neq 0$ for every $n$ and
-$\sum_n 1/|z_n| < \infty$), and whose field $\sum_n 1/(z - z_n)$ is nonzero at every point
-$z \in \mathbb{C}$ that is not one of the $z_n$.
+**Negation of the equilibrium-free logarithmic potential conjecture, as a statement.** There is no
+charge sequence $(z_n)$ whose positions are pairwise distinct, which is summable ($z_n \neq 0$ for
+every $n$ and $\sum_n 1/|z_n| < \infty$), and whose field $\sum_n 1/(z - z_n)$ is nonzero at every
+point $z \in \mathbb{C}$ that is not one of the $z_n$.
 
-Clunie, Eremenko and Rossi proved more: under these hypotheses the field has infinitely many
-zeros.
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
+Eremenko's note "Equilibrium points of logarithmic and Newtonian potentials" (4 April 2015)
+considers masses $a_k > 0$ at points $x_k \in \mathbb{R}^n$ under condition (1),
+$\sum_k a_k/\|x_k\|^{n-1} < \infty$, and writes that existence of equilibrium points "is known only
+in the following two cases: (i) $n \ge 2$, (2) holds, and $a_k > a$ with some $a > 0$ [1], or (ii)
+$n = 2$, (1) holds, and $a_k > a$ with some $a > 0$ [2]", where [1] is Clunie, Eremenko and Rossi
+(1993) and [2] is Eremenko, Langley and Rossi (1994).
 
 Source: J. Clunie, A. Eremenko and J. Rossi, On equilibrium points of logarithmic and
-Newtonian potentials, J. London Math. Soc. (2) 47 (1993), 309-320. Moved from
+Newtonian potentials, J. London Math. Soc. (2) 47 (1993), 309-320,
+https://doi.org/10.1112/jlms/s2-47.2.309; A. Eremenko, J. Langley and J. Rossi, On the zeros of
+meromorphic functions of the form $\sum_{k=1}^{\infty} a_k/(z - z_k)$, J. Analyse Math. 62 (1994),
+271-286, https://doi.org/10.1007/BF02835958; A. Eremenko, Equilibrium points of logarithmic and
+Newtonian potentials (4 April 2015), https://www.math.purdue.edu/~eremenko/dvi/equil.pdf (read 7
+December 2026). Moved from
 `OpenConjectures/Analysis/LogarithmicPotentialEquilibriumFree`.
 -/
 theorem conjecture_refuted : ¬ conjecture := by

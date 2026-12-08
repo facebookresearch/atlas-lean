@@ -56,3 +56,4 @@ distribution over positions.
 - [Occupied-base distances have the exponential distribution function at integers](measure-real-intermutation-distance-occu.md)
 - [`q = r` overestimates the occupancy probability](occupancy-prob-lt.md)
 - [`q = r` is a first-order approximation](tendsto-one-sub-exp-neg-div.md)
+- [Binomial sampling error of panel-based tumor mutational burden](binomial-sampling-error-2.md)
