@@ -44,8 +44,9 @@ def generator (ν lam μ : ℝ) (π : Fin 4 → ℝ)
     lam * (∑ i : Fin (x.length + 1), ∑ σ : Fin 4,
       π σ * (f (x.insertIdx i.val σ) - f x))
 
-/-- Probability transition laws of the TKF91 edge process, characterized by the
-Kolmogorov equations for its nonexplosive, linearly bounded edit rates.
+/-- Transition laws `P t x` of the TKF91 edge process, specified by three conditions: `P 0 x` is the
+point mass at `x`; `P (s + t) x = (P s x).bind (P t)` for `s, t ≥ 0`; and for `t ≥ 0`, `u ↦ P u x y`
+has derivative `generator ν lam μ π (fun z => (P t z y).toReal) x` at `t` within `[0, ∞)`.
 Source: Fan–Roch, Definition 1. -/
 structure IsTKF91 (P : ℝ → List (Fin 4) → PMF (List (Fin 4)))
     (ν lam μ : ℝ) (π : Fin 4 → ℝ) : Prop where
@@ -69,20 +70,26 @@ def firstNucleotideProb (P : ℝ → List (Fin 4) → PMF (List (Fin 4)))
 /-- Insertion-to-deletion rate ratio. -/
 def gamma (lam μ : ℝ) : ℝ := lam / μ
 
-/-- Exponential factor in the expected-length formula. -/
+/-- `beta lam μ t = Real.exp (-(μ - lam) * t)`, the exponential factor in the expected-length
+formula. -/
 def beta (lam μ t : ℝ) : ℝ := Real.exp (-(μ - lam) * t)
 
-/-- Probability that a normal link has died and left no descendant by time `t`. -/
+/-- `eta lam μ t = (1 - Real.exp ((lam - μ) * t)) / (1 - gamma lam μ * Real.exp ((lam - μ) * t))`.
+Fan–Roch read it as the probability that a normal link has died and left no descendant by time `t`.
+-/
 def eta (lam μ t : ℝ) : ℝ :=
   (1 - Real.exp ((lam - μ) * t)) / (1 - gamma lam μ * Real.exp ((lam - μ) * t))
 
-/-- Stationary-nucleotide coefficient in Fan–Roch's first-nucleotide formula. -/
+/-- `phi ν lam μ t = (1 - gamma lam μ * eta lam μ t) * (Real.exp (-μ * t) * (1 - Real.exp (-ν *
+t)) + (1 - Real.exp (-μ * t) - eta lam μ t)) / (1 - eta lam μ t)`, the coefficient of the
+stationary-nucleotide term in Fan–Roch's first-nucleotide formula. -/
 def phi (ν lam μ t : ℝ) : ℝ :=
   (1 - gamma lam μ * eta lam μ t) *
     (Real.exp (-μ * t) * (1 - Real.exp (-ν * t)) +
       (1 - Real.exp (-μ * t) - eta lam μ t)) / (1 - eta lam μ t)
 
-/-- Root-nucleotide coefficient in Fan–Roch's first-nucleotide formula. -/
+/-- `psi ν lam μ t = (1 - gamma lam μ * eta lam μ t) * Real.exp (-(μ + ν) * t)`, the coefficient of
+the root-nucleotide term in Fan–Roch's first-nucleotide formula. -/
 def psi (ν lam μ t : ℝ) : ℝ :=
   (1 - gamma lam μ * eta lam μ t) * Real.exp (-(μ + ν) * t)
 
@@ -90,7 +97,9 @@ def psi (ν lam μ t : ℝ) : ℝ :=
 def nucleotideIndicators (M : ℕ) (x : Fin M → Fin 4) : Matrix (Fin M) (Fin 4) ℝ :=
   fun i σ => if x i = σ then 1 else 0
 
-/-- Centered observations at the shifted sampling times. -/
+/-- Entry `(j, σ)` is `firstNucleotideProb P (h + t j) (List.ofFn x) σ - π σ * phi ν lam μ (h + t
+j) * (1 - eta lam μ (h + t j) ^ M) - π σ * gamma lam μ * eta lam μ (h + t j)`: the first-nucleotide
+probabilities at the shifted times minus the two stationary-nucleotide terms. -/
 def centeredObservations (P : ℝ → List (Fin 4) → PMF (List (Fin 4)))
     (ν lam μ : ℝ) (π : Fin 4 → ℝ) (h : ℝ) (M : ℕ) (t : Fin M → ℝ)
     (x : Fin M → Fin 4) : Matrix (Fin M) (Fin 4) ℝ :=
