@@ -8,7 +8,9 @@ Let $\mathcal{C} \in \{\mathsf{P}, \mathsf{ZPP}, \mathsf{BPP}\}$ and $\mathcal{D
 
 This generalizes the theorem of Gutfreund, Shaltiel and Ta-Shma that $\mathsf{P} \ne \mathsf{NP}$ yields polynomial-time refuters for SAT, and the analogous result of Dolev, Fandina and Gutfreund for $\mathsf{BPP} \ne \mathsf{NEXP}$. For classes beyond NP the refuters cannot check their own outputs, which makes the statement counterintuitive: for instance, if $\mathsf{PSPACE} \ne \mathsf{P}$ then polynomial-time algorithms print hard QBF instances for every polynomial-time algorithm claiming to solve QBF. The proofs build constant-size list-refuters, which use the assumed separation to locate an error, and then reduce the list to a single string using paddability and completeness.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Refuters and constructive separations](constructive-separation.md)
 - [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
@@ -20,10 +22,6 @@ This generalizes the theorem of Gutfreund, Shaltiel and Ta-Shma that $\mathsf{P}
 - [The class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
