@@ -25632,6 +25632,7 @@
   "WantedExt/Biology/QuinticHopfWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/RFOptimalRefinementWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "RF-optimal gene tree refinement and completion"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/RankOneMarkovLyapunovWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/RankedTreeCherriesWanted": {"to": "Biology/coalescent-theory", "title": "Cherry and pitchfork statistics of ranked trees"},
   "WantedExt/Biology/RankedTreePitchforksWanted": {"to": "Biology/coalescent-theory", "title": "Cherry and pitchfork statistics of ranked trees"},
   "WantedExt/Biology/RatioDependentPredatorPreyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
