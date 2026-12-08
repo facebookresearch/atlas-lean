@@ -1,3 +1,4 @@
 # Sigmoid eq exp ratio
 
-The logistic prevalence in the page's exponential-ratio notation.
+For every real $\omega$, $\operatorname{sigmoid}(\omega) = e^{\omega}/(1 + e^{\omega})$, where
+$\operatorname{sigmoid}(\omega) = 1/(1 + e^{-\omega})$.
