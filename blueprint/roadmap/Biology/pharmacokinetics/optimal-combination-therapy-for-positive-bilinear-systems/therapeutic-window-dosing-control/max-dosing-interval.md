@@ -1,8 +1,6 @@
 # Maximum dosing interval
 
-`τmax = (1 / k) ln (Cmax / Cmin)`, the largest interval
-admitting a maintenance dose that keeps the steady-state profile inside the prescribed
-window `[Cmin, Cmax]`.
+`τmax = (1 / k) ln (Cmax / Cmin)` for an elimination rate `k` and a prescribed window `[Cmin, Cmax]`.
 
 ## Sources
 

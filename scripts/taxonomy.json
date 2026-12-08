@@ -25640,7 +25640,7 @@
   "WantedExt/Biology/TKF91TreeWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Models, alignment and identifiability"},
   "WantedExt/Biology/TemperatureDependentReproductionNumberWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Delayed host–vector dengue model"},
   "WantedExt/Biology/TestingTemporalMonotonicityWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Partial identification of infection rates"},
-  "WantedExt/Biology/TherapeuticWindowBolusWanted": {"to": "Biology/pharmacokinetics", "title": "Optimal combination therapy for positive bilinear systems"},
+  "WantedExt/Biology/TherapeuticWindowBolusWanted": {"to": "Biology/pharmacokinetics", "title": "Optimal combination therapy for positive bilinear systems", "folder": "optimal-combination-therapy-for-positive-bilinear-systems"},
   "WantedExt/Biology/ThinnedPoissonRenewalWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Reporting-fraction bias in reproduction number estimation", "folder": "reporting-fraction-bias-in-reproduction-number-estimation"},
   "WantedExt/Biology/ThompsonSamplingVaccineAllocationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/TreeDietWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},

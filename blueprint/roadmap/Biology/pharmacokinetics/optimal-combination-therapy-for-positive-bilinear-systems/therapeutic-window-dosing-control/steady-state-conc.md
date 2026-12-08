@@ -3,9 +3,7 @@
 In a linear one-compartment periodic
 bolus schedule with volume `V`, elimination rate `k`, dosing interval `τ` and maintenance
 bolus dose `D`, the steady-state concentration over a dosing cycle `u ∈ [0, τ)` is
-`Css(u) = (D / V) / (1 - e^{-kτ}) e^{-ku}`, from the steady-state post-dose limit
-(`MathlibExt.Biology.Biophysics.CompartmentKinetics.DoseSteadyState.post_dose_tendsto`)
-and steady-state trough (`...trough_tendsto`).
+`Css(u) = (D / V) / (1 - e^{-kτ}) e^{-ku}`.
 
 ## Sources
 
