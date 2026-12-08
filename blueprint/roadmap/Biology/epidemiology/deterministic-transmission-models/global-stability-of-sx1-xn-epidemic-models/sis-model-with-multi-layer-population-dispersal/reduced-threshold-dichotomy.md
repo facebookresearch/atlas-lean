@@ -1,6 +1,3 @@
 # Reduced Threshold Dichotomy
 
-Corollary 6 for actual sink-restricted full trajectories, including transient-node inputs.
-At equilibrium the population is `π`, so only the equilibrium equations use `reducedField`.
-Stability and attraction concern the state `(p̄, x)` with evolving population. The endemic
-basin excludes exactly full states with zero infection, including at transient nodes.
+The threshold dichotomy for the sink-restricted states of the full system at the population `π`, with `μ̄ = spectralAbscissa (reducedA P π)`, states observed through `reducedObservation P` and stability and attraction relative to `reducedDomain P π`: `π` is an equilibrium of the population field and `0` a zero of `reducedField P π`; the disease-free state `(0, π)` is Lyapunov stable and attracts all of `reducedDomain P π` exactly when `μ̄ ≤ 0`, and is not Lyapunov stable when `μ̄ > 0`; a zero of `reducedField P π` with every coordinate in `(0, 1]` exists exactly when `μ̄ > 0`; and when `μ̄ > 0` such a zero `p` can be chosen with `(p, π)` Lyapunov stable and attracting exactly the states of `reducedDomain P π` whose infected fractions are not all zero. The source (Corollary 6) states the stability claims; it does not prove that such a zero forces `μ̄ > 0`.

@@ -1,3 +1,3 @@
 # Admissible
 
-Continuous-time Markov generators use the convention that `move α i j` moves `i` to `j`.
+Admissible parameters: for every class `α`, `move α` has nonnegative off-diagonal entries and zero row sums (a continuous-time Markov generator, `move α i j` being the rate from patch `i` to patch `j`), every infection rate is positive and every recovery rate is nonnegative.

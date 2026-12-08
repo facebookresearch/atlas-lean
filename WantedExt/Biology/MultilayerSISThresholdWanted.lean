@@ -28,7 +28,7 @@ structure Params (Class Patch : Type*) where
   beta : Class × Patch → ℝ
   recovery : Class × Patch → ℝ
 
-/-- Continuous-time Markov generators use the convention that `move α i j` moves `i` to `j`. -/
+/-- Admissible parameters: for every class `α`, `move α` has nonnegative off-diagonal entries and zero row sums (a continuous-time Markov generator, `move α i j` being the rate from patch `i` to patch `j`), every infection rate is positive and every recovery rate is nonnegative. -/
 def Admissible {Class Patch : Type*} [Fintype Patch] (P : Params Class Patch) : Prop :=
   (∀ α i j, i ≠ j → 0 ≤ P.move α i j) ∧
   (∀ α i, ∑ j, P.move α i j = 0) ∧
@@ -46,20 +46,20 @@ noncomputable def populationField {Class Patch : Type*} [Fintype Patch]
     (P : Params Class Patch) (x : Class × Patch → ℝ) : Class × Patch → ℝ :=
   fun a => ∑ k, P.move a.1 k a.2 * x (a.1, k)
 
-/-- The diagonal infection matrix. -/
+/-- The infection matrix `B = diag(β)`: the diagonal matrix whose entry for class `α` in patch `i` is the infection rate `P.beta (α, i)`. -/
 noncomputable def infectionMatrix {Class Patch : Type*} [DecidableEq Class] [DecidableEq Patch]
     (P : Params Class Patch) : Matrix (Class × Patch) (Class × Patch) ℝ := diagonal P.beta
 
-/-- The diagonal recovery matrix. -/
+/-- The recovery matrix `D = diag(δ)`: the diagonal matrix whose entry for class `α` in patch `i` is the recovery rate `P.recovery (α, i)`. -/
 noncomputable def recoveryMatrix {Class Patch : Type*} [DecidableEq Class] [DecidableEq Patch]
     (P : Params Class Patch) : Matrix (Class × Patch) (Class × Patch) ℝ := diagonal P.recovery
 
-/-- Within-patch mixing repeats the population-weighted block row for every receiving class. -/
+/-- The mixing matrix `F(x)`: the entry in row `(α, i)` and column `(σ, j)` is `x (σ, i) / ∑ α', x (α', i)`, the share of class `σ` in the population of patch `i`, when `j = i`, and `0` otherwise; the row does not depend on the receiving class `α`. -/
 noncomputable def mixingMatrix {Class Patch : Type*} [Fintype Class] [DecidableEq Patch]
     (x : Class × Patch → ℝ) : Matrix (Class × Patch) (Class × Patch) ℝ :=
   fun a b => if a.2 = b.2 then x b / (∑ α, x (α, a.2)) else 0
 
-/-- The block-diagonal dispersal matrix of infected fractions, with incoming movement rates. -/
+/-- The dispersal matrix `L(x)`: block diagonal over classes; in the block of class `α`, the diagonal entry of patch `i` is `∑_{k ≠ i} move α k i * x (α, k) / x (α, i)` and the entry in row `i`, column `j ≠ i` is `-move α j i * x (α, j) / x (α, i)`. -/
 noncomputable def dispersalMatrix {Class Patch : Type*} [Fintype Patch]
     [DecidableEq Class] [DecidableEq Patch] (P : Params Class Patch)
     (x : Class × Patch → ℝ) : Matrix (Class × Patch) (Class × Patch) ℝ :=
@@ -75,7 +75,7 @@ noncomputable def linearMatrix {Class Patch : Type*} [Fintype Class] [Fintype Pa
     (x : Class × Patch → ℝ) : Matrix (Class × Patch) (Class × Patch) ℝ :=
   infectionMatrix P * mixingMatrix x - recoveryMatrix P - dispersalMatrix P x
 
-/-- The coupled vector field on `(infected fractions, population counts)`. -/
+/-- The vector field on pairs `(p, x)` of infected fractions and population counts: `ṗ = (B F(x) - D - L(x)) p - diag(p) B F(x) p` and `ẋ = populationField P x`, where `B`, `D`, `F(x)` and `L(x)` are `infectionMatrix P`, `recoveryMatrix P`, `mixingMatrix x` and `dispersalMatrix P x`. -/
 noncomputable def field {Class Patch : Type*} [Fintype Class] [Fintype Patch]
     [DecidableEq Class] [DecidableEq Patch] (P : Params Class Patch)
     (z : (Class × Patch → ℝ) × (Class × Patch → ℝ)) :
@@ -83,7 +83,7 @@ noncomputable def field {Class Patch : Type*} [Fintype Class] [Fintype Patch]
   (linearMatrix P z.2 *ᵥ z.1 - diagonal z.1 *ᵥ
     ((infectionMatrix P * mixingMatrix z.2) *ᵥ z.1), populationField P z.2)
 
-/-- Population counts with the same conserved mass in each class as `π`. -/
+/-- The feasible states `(p, x)` whose population counts have, in every class `α`, the same total `∑ i, x (α, i) = ∑ i, π (α, i)` as `π`. -/
 def massDomain {Class Patch : Type*} [Fintype Patch] (π : Class × Patch → ℝ) :
     Set ((Class × Patch → ℝ) × (Class × Patch → ℝ)) :=
   {z | z ∈ feasible Class Patch ∧ ∀ α, ∑ i, z.2 (α, i) = ∑ i, π (α, i)}
@@ -113,9 +113,7 @@ def GloballyAsymptoticallyStable {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (f : E → E) (D : Set E) (e : E) : Prop :=
   e ∈ D ∧ f e = 0 ∧ Stable f D e ∧ basin f D e = D
 
-/-- The disease-free/endemic threshold dichotomy, including the exact endemic attraction region.
-The map `state` attaches the stationary population to an infection vector. The projection
-`infected` identifies the excluded disease-free face. -/
+/-- The threshold dichotomy with threshold `μ = spectralAbscissa A`, infection vectors placed in the state space by `state` and read back by `infected`: `state 0` is an equilibrium of `f`; it is globally asymptotically stable on `D` exactly when `μ ≤ 0`, and not Lyapunov stable on `D` when `μ > 0`; some `state p ∈ D` with every coordinate of `p` positive is an equilibrium exactly when `μ > 0`; and when `μ > 0` such an equilibrium can be chosen Lyapunov stable on `D` with basin the states `s ∈ D` with `infected s ≠ 0`. -/
 def ThresholdDichotomy {J E : Type*} [Fintype J] [DecidableEq J]
     [NormedAddCommGroup E] [NormedSpace ℝ E] (f : E → E) (D : Set E)
     (state : (J → ℝ) → E) (infected : E → J → ℝ) (A : Matrix J J ℝ) : Prop :=
@@ -176,13 +174,13 @@ noncomputable def reducedA {Class Patch : Type*} [Fintype Class] [Fintype Patch]
     Matrix (SinkIndex P) (SinkIndex P) ℝ :=
   reducedB P * reducedF P π - reducedD P - reducedL P π
 
-/-- The limiting sink field, used for equilibrium equations and the asymptotic residual. -/
+/-- The reduced field on sink pairs at the population `π`: `p ↦ (B̄ F̄(π) - D̄ - L̄(π)) p - diag(p) B̄ F̄(π) p`, where `B̄`, `F̄(π)`, `D̄` and `L̄(π)` are `reducedB`, `reducedF`, `reducedD` and `reducedL`. -/
 noncomputable def reducedField {Class Patch : Type*} [Fintype Class] [Fintype Patch]
     [DecidableEq Class] [DecidableEq Patch] (P : Params Class Patch) (π : Class × Patch → ℝ)
     (p : SinkIndex P → ℝ) : SinkIndex P → ℝ :=
   reducedA P π *ᵥ p - diagonal p *ᵥ ((reducedB P * reducedF P π) *ᵥ p)
 
-/-- Assumption 2: every sink component in every class has a patch with positive recovery. -/
+/-- The second part of the source's Assumption 3: every sink component in every class has a patch with positive recovery. -/
 def SinkRecovery {Class Patch : Type*} (P : Params Class Patch) : Prop :=
   ∀ α i, Sink P α i → ∃ j, Reachable P α i j ∧ Reachable P α j i ∧
     0 < P.recovery (α, j)
@@ -200,22 +198,19 @@ def reducedObservation {Class Patch : Type*} (P : Params Class Patch)
     (s : (Class × Patch → ℝ) × (Class × Patch → ℝ)) :
     (SinkIndex P → ℝ) × (Class × Patch → ℝ) := (restrict P s.1, s.2)
 
-/-- Lyapunov stability of an observed state along solutions of the original coupled field. -/
+/-- Lyapunov stability of `e` for the observed trajectories relative to `D`: for every `ε > 0` there is `η > 0` such that every forward solution `z` of `f` with `z 0 ∈ D` and `dist (observe (z 0)) e < η` has `dist (observe (z t)) e < ε` for all `t ≥ 0`. -/
 def ProjectedStable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [PseudoMetricSpace V] (f : E → E) (D : Set E) (observe : E → V) (e : V) : Prop :=
   ∀ ε > 0, ∃ η > 0, ∀ z : ℝ → E, Solution f z → z 0 ∈ D →
     dist (observe (z 0)) e < η → ∀ t, 0 ≤ t → dist (observe (z t)) e < ε
 
-/-- Initial full states whose observed trajectories converge to the specified reduced state. -/
+/-- The projected basin of `e` within `D`: the states `s ∈ D` such that every forward solution `z` of `f` with `z 0 = s` has its observed trajectory `observe (z t)` tending to `e` as `t → ∞`. -/
 def projectedBasin {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace V] (f : E → E) (D : Set E) (observe : E → V) (e : V) : Set E :=
   {s | s ∈ D ∧ ∀ z : ℝ → E, Solution f z → z 0 = s →
     Tendsto (fun t => observe (z t)) atTop (𝓝 e)}
 
-/-- Corollary 6 for actual sink-restricted full trajectories, including transient-node inputs.
-At equilibrium the population is `π`, so only the equilibrium equations use `reducedField`.
-Stability and attraction concern the state `(p̄, x)` with evolving population. The endemic
-basin excludes exactly full states with zero infection, including at transient nodes. -/
+/-- The threshold dichotomy for the sink-restricted states of the full system at the population `π`, with `μ̄ = spectralAbscissa (reducedA P π)`, states observed through `reducedObservation P` and stability and attraction relative to `reducedDomain P π`: `π` is an equilibrium of the population field and `0` a zero of `reducedField P π`; the disease-free state `(0, π)` is Lyapunov stable and attracts all of `reducedDomain P π` exactly when `μ̄ ≤ 0`, and is not Lyapunov stable when `μ̄ > 0`; a zero of `reducedField P π` with every coordinate in `(0, 1]` exists exactly when `μ̄ > 0`; and when `μ̄ > 0` such a zero `p` can be chosen with `(p, π)` Lyapunov stable and attracting exactly the states of `reducedDomain P π` whose infected fractions are not all zero. The source (Corollary 6) states the stability claims; it does not prove that such a zero forces `μ̄ > 0`. -/
 def ReducedThresholdDichotomy {Class Patch : Type*} [Fintype Class] [Fintype Patch]
     [DecidableEq Class] [DecidableEq Patch] (P : Params Class Patch)
     (π : Class × Patch → ℝ) : Prop :=
@@ -272,7 +267,10 @@ Sources: Vishal Abhishek and Vaibhav Srivastava, *SIS Epidemic Spreading under M
 Population Dispersal in Patchy Environments*, Proposition 1, Theorem 2 and Corollaries 5–6,
 arXiv:2211.00169, https://doi.org/10.48550/arXiv.2211.00169;
 IEEE Transactions on Control of Network Systems 11 (2024), 126–138,
-https://doi.org/10.1109/TCNS.2023.3272839. -/
+https://doi.org/10.1109/TCNS.2023.3272839. The source does not prove the strongly connected
+statements without its Section III assumption that every layer has a patch with positive
+recovery rate, does not state the existence of forward solutions, and does not prove that a
+positive reduced equilibrium forces a positive reduced threshold. -/
 theorem_wanted threshold_dynamics {Class Patch : Type*} [Fintype Class] [Fintype Patch]
     [Nonempty Class] [Nonempty Patch] [DecidableEq Class] [DecidableEq Patch]
     (P : Params Class Patch) (hP : Admissible P) :
