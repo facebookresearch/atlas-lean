@@ -10,7 +10,7 @@ module
 
 import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCprime
 import Mathlib.Tactic.NormNum
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 # Tests for the symmetrized binomial congruence
@@ -38,7 +38,9 @@ private theorem positive_remainder_bound : (4 : ℤ) ≤ padicValRat 5 163750 :=
     show Ring.choose (3 : ℤ) 3 = 1 from by decide,
     show Ring.choose (10 : ℤ) 5 = 252 from by decide,
     show Ring.choose (15 : ℤ) 5 = 3003 from by decide,
-    show Ring.choose (4 : ℤ) 4 = 1 from by decide] at h
+    show Ring.choose (4 : ℤ) 4 = 1 from by decide,
+    show Nat.factorial 2 = 2 from by decide,
+    show Nat.factorial 3 = 6 from by decide] at h
   exact h
 
 private theorem negative_remainder_bound : (4 : ℤ) ≤ padicValRat 5 (-5000) := by
@@ -52,7 +54,9 @@ private theorem negative_remainder_bound : (4 : ℤ) ≤ padicValRat 5 (-5000) :
     show Ring.choose (-2 : ℤ) 3 = -4 from by decide,
     show Ring.choose (10 : ℤ) 5 = 252 from by decide,
     show Ring.choose (15 : ℤ) 5 = 3003 from by decide,
-    show Ring.choose (-1 : ℤ) 4 = 1 from by decide] at h
+    show Ring.choose (-1 : ℤ) 4 = 1 from by decide,
+    show Nat.factorial 2 = 2 from by decide,
+    show Nat.factorial 3 = 6 from by decide] at h
   exact h
 
 private theorem zero_normalization_equality :
@@ -65,7 +69,9 @@ private theorem zero_normalization_equality :
   norm_num [show Ring.choose (3 : ℤ) 2 = 3 from by decide,
     show Ring.choose (1 : ℤ) 3 = 0 from by decide,
     show Ring.choose (2 : ℤ) 3 = 0 from by decide,
-    show Ring.choose (3 : ℤ) 4 = 0 from by decide] at h
+    show Ring.choose (3 : ℤ) 4 = 0 from by decide,
+    show Nat.factorial 2 = 2 from by decide,
+    show Nat.factorial 3 = 6 from by decide] at h
   have hab : a = b := sub_eq_zero.mp (by
     simpa only [sub_add_eq_sub_sub, sub_neg_eq_add, sub_add_cancel] using h)
   rw [← ha, ← hb] at hab

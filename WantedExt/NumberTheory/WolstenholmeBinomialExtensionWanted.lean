@@ -44,8 +44,8 @@ out with a strict inner range. Where the modulus is `p^{s + v_p(B)}` with an int
 `norm_sub_taylor_le_of_norm_le` is proved in
 `MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeOfNormLe`. The theorem
 `ringChoose_mul_prime_sub_congr_pow_six` is proved in
-`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix`. The theorem
-`ringChoose_mul_prime_sub_congr_cprime` is proved in
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix`. The
+theorem `ringChoose_mul_prime_sub_congr_cprime` is proved in
 `MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCprime`.
 -/
 
