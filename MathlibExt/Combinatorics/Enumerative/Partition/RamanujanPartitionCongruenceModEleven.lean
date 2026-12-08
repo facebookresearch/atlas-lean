@@ -153,15 +153,8 @@ private theorem ramanujanElevenSection_euler_eq_zero (r : ℕ)
   by_cases hn : n ≡ r [MOD 11]
   · have hn' : ¬(n ≡ 0 [MOD 11] ∨ n ≡ 1 [MOD 11] ∨ n ≡ 2 [MOD 11] ∨
         n ≡ 4 [MOD 11] ∨ n ≡ 5 [MOD 11] ∨ n ≡ 7 [MOD 11]) := by
-      intro h
-      apply hr
-      rcases h with h | h | h | h | h | h
-      · exact Or.inl (hn.symm.trans h)
-      · exact Or.inr <| Or.inl (hn.symm.trans h)
-      · exact Or.inr <| Or.inr <| Or.inl (hn.symm.trans h)
-      · exact Or.inr <| Or.inr <| Or.inr <| Or.inl (hn.symm.trans h)
-      · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inl (hn.symm.trans h)
-      · exact Or.inr <| Or.inr <| Or.inr <| Or.inr <| Or.inr (hn.symm.trans h)
+      unfold Nat.ModEq at hr hn ⊢
+      rwa [hn]
     simp [hn, ramanujanElevenEuler_coeff_eq_zero hn']
   · simp [hn]
 
@@ -506,39 +499,27 @@ private theorem ramanujanElevenJacobi_decomposition :
         ramanujanElevenJ 6 + ramanujanElevenJ 10 := by
   ext n
   simp only [ramanujanElevenJ, map_add, ramanujanElevenCoeff_section]
-  by_cases h0 : n ≡ 0 [MOD 11]
-  · have h1 : ¬n ≡ 1 [MOD 11] := fun h =>
-      (by decide : ¬0 ≡ 1 [MOD 11]) (h0.symm.trans h)
-    have h3 : ¬n ≡ 3 [MOD 11] := fun h =>
-      (by decide : ¬0 ≡ 3 [MOD 11]) (h0.symm.trans h)
-    have h6 : ¬n ≡ 6 [MOD 11] := fun h =>
-      (by decide : ¬0 ≡ 6 [MOD 11]) (h0.symm.trans h)
-    have h10 : ¬n ≡ 10 [MOD 11] := fun h =>
-      (by decide : ¬0 ≡ 10 [MOD 11]) (h0.symm.trans h)
-    simp [h0, h1, h3, h6, h10]
-  · by_cases h1 : n ≡ 1 [MOD 11]
-    · have h3 : ¬n ≡ 3 [MOD 11] := fun h =>
-        (by decide : ¬1 ≡ 3 [MOD 11]) (h1.symm.trans h)
-      have h6 : ¬n ≡ 6 [MOD 11] := fun h =>
-        (by decide : ¬1 ≡ 6 [MOD 11]) (h1.symm.trans h)
-      have h10 : ¬n ≡ 10 [MOD 11] := fun h =>
-        (by decide : ¬1 ≡ 10 [MOD 11]) (h1.symm.trans h)
-      simp [h0, h1, h3, h6, h10]
-    · by_cases h3 : n ≡ 3 [MOD 11]
-      · have h6 : ¬n ≡ 6 [MOD 11] := fun h =>
-          (by decide : ¬3 ≡ 6 [MOD 11]) (h3.symm.trans h)
-        have h10 : ¬n ≡ 10 [MOD 11] := fun h =>
-          (by decide : ¬3 ≡ 10 [MOD 11]) (h3.symm.trans h)
-        simp [h0, h1, h3, h6, h10]
-      · by_cases h6 : n ≡ 6 [MOD 11]
-        · have h10 : ¬n ≡ 10 [MOD 11] := fun h =>
-            (by decide : ¬6 ≡ 10 [MOD 11]) (h6.symm.trans h)
-          simp [h0, h1, h3, h6, h10]
-        · by_cases h10 : n ≡ 10 [MOD 11]
-          · simp [h0, h1, h3, h6, h10]
-          · have hz := ramanujanElevenJacobi_coeff_eq_zero
-              (n := n) (by tauto)
-            simp [h0, h1, h3, h6, h10, hz]
+  by_cases hn : n ≡ 0 [MOD 11] ∨ n ≡ 1 [MOD 11] ∨ n ≡ 3 [MOD 11] ∨
+      n ≡ 6 [MOD 11] ∨ n ≡ 10 [MOD 11]
+  · rcases hn with h | h | h | h | h <;>
+      simp [Nat.ModEq] at h <;> simp [Nat.ModEq, h]
+  · have hz := ramanujanElevenJacobi_coeff_eq_zero hn
+    simp only [not_or] at hn
+    simp [hn, hz]
+
+/-- Substitute the five-term residue decomposition of Jacobi's series, expand the
+resulting power, push `ramanujanElevenSection` through the sum by homogeneity, and
+reduce the coefficients modulo 11. The `CharP` fact is put in the local context
+because `reduce_mod_char!` looks for it there. -/
+local macro "ramanujanEleven_expand_sections" : tactic =>
+  `(tactic| (
+    have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
+    rw [ramanujanElevenJacobi_decomposition]
+    ring_nf
+    simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
+      ite_true, ite_false]
+    ring_nf
+    reduce_mod_char!))
 
 private noncomputable def ramanujanElevenR3 : PowerSeries (ZMod 11) :=
   ramanujanElevenJ 0 ^ 3 * ramanujanElevenJ 3 +
@@ -552,14 +533,8 @@ private noncomputable def ramanujanElevenR3 : PowerSeries (ZMod 11) :=
 private theorem ramanujanElevenR3_eq_three_mul_section :
     ramanujanElevenR3 =
       3 * ramanujanElevenSection 3 (ramanujanElevenJacobi ^ 4) := by
-  rw [ramanujanElevenJacobi_decomposition]
   unfold ramanujanElevenR3
-  have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
-  ring_nf
-  simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
-    ite_true, ite_false]
-  ring_nf
-  reduce_mod_char!
+  ramanujanEleven_expand_sections
 
 private theorem ramanujanElevenR3_eq_zero : ramanujanElevenR3 = 0 := by
   rw [ramanujanElevenR3_eq_three_mul_section,
@@ -577,14 +552,8 @@ private noncomputable def ramanujanElevenR6 : PowerSeries (ZMod 11) :=
 private theorem ramanujanElevenR6_eq_three_mul_section :
     ramanujanElevenR6 =
       3 * ramanujanElevenSection 6 (ramanujanElevenJacobi ^ 4) := by
-  rw [ramanujanElevenJacobi_decomposition]
   unfold ramanujanElevenR6
-  have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
-  ring_nf
-  simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
-    ite_true, ite_false]
-  ring_nf
-  reduce_mod_char!
+  ramanujanEleven_expand_sections
 
 private theorem ramanujanElevenR6_eq_zero : ramanujanElevenR6 = 0 := by
   rw [ramanujanElevenR6_eq_three_mul_section,
@@ -602,14 +571,8 @@ private noncomputable def ramanujanElevenR8 : PowerSeries (ZMod 11) :=
 private theorem ramanujanElevenR8_eq_three_mul_section :
     ramanujanElevenR8 =
       3 * ramanujanElevenSection 8 (ramanujanElevenJacobi ^ 4) := by
-  rw [ramanujanElevenJacobi_decomposition]
   unfold ramanujanElevenR8
-  have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
-  ring_nf
-  simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
-    ite_true, ite_false]
-  ring_nf
-  reduce_mod_char!
+  ramanujanEleven_expand_sections
 
 private theorem ramanujanElevenR8_eq_zero : ramanujanElevenR8 = 0 := by
   rw [ramanujanElevenR8_eq_three_mul_section,
@@ -627,14 +590,8 @@ private noncomputable def ramanujanElevenR9 : PowerSeries (ZMod 11) :=
 private theorem ramanujanElevenR9_eq_three_mul_section :
     ramanujanElevenR9 =
       3 * ramanujanElevenSection 9 (ramanujanElevenJacobi ^ 4) := by
-  rw [ramanujanElevenJacobi_decomposition]
   unfold ramanujanElevenR9
-  have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
-  ring_nf
-  simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
-    ite_true, ite_false]
-  ring_nf
-  reduce_mod_char!
+  ramanujanEleven_expand_sections
 
 private theorem ramanujanElevenR9_eq_zero : ramanujanElevenR9 = 0 := by
   rw [ramanujanElevenR9_eq_three_mul_section,
@@ -652,14 +609,8 @@ private noncomputable def ramanujanElevenR10 : PowerSeries (ZMod 11) :=
 private theorem ramanujanElevenR10_eq_three_mul_section :
     ramanujanElevenR10 =
       3 * ramanujanElevenSection 10 (ramanujanElevenJacobi ^ 4) := by
-  rw [ramanujanElevenJacobi_decomposition]
   unfold ramanujanElevenR10
-  have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
-  ring_nf
-  simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
-    ite_true, ite_false]
-  ring_nf
-  reduce_mod_char!
+  ramanujanEleven_expand_sections
 
 private theorem ramanujanElevenR10_eq_zero : ramanujanElevenR10 = 0 := by
   rw [ramanujanElevenR10_eq_three_mul_section,
@@ -684,26 +635,9 @@ private theorem ramanujanElevenHirschhorn_identity :
         (7 * (ramanujanElevenJ 0 * ramanujanElevenJ 1 * ramanujanElevenJ 6) +
           5 * (ramanujanElevenJ 1 * ramanujanElevenJ 3 ^ 2) +
           7 * ramanujanElevenJ 6 ^ 3) * ramanujanElevenR10 := by
-  rw [ramanujanElevenJacobi_decomposition]
   unfold ramanujanElevenR3 ramanujanElevenR6 ramanujanElevenR8
     ramanujanElevenR9 ramanujanElevenR10
-  have : CharP (PowerSeries (ZMod 11)) 11 := inferInstance
-  ring_nf
-  simp +decide only [ramanujanElevenSection_add, ramanujanElevenSection_homogeneous,
-    ite_true, ite_false]
-  ring_nf
-  have h11 : (11 : PowerSeries (ZMod 11)) = 0 := CharP.cast_eq_zero _ 11
-  have h21 : (21 : PowerSeries (ZMod 11)) = 54 := by
-    linear_combination -3 * h11
-  have h140 : (140 : PowerSeries (ZMod 11)) = 19 := by
-    linear_combination 11 * h11
-  have h210 : (210 : PowerSeries (ZMod 11)) = 56 := by
-    linear_combination 14 * h11
-  have h420 : (420 : PowerSeries (ZMod 11)) = 112 := by
-    linear_combination 28 * h11
-  have h630 : (630 : PowerSeries (ZMod 11)) = 113 := by
-    linear_combination 47 * h11
-  rw [h21, h140, h210, h420, h630]
+  ramanujanEleven_expand_sections
 
 private theorem ramanujanElevenSection_jacobi_pow_seven_eq_zero :
     ramanujanElevenSection 6 (ramanujanElevenJacobi ^ 7) = 0 := by

@@ -43,6 +43,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [CFL condition: numerical domain of dependence must contain the true one](cfl-condition-numerical-domain-of-dependence-mus/README.md)
 - [Global error bound for the periodic Yee leapfrog scheme](global-error-bound-for-the-periodic-yee-leapfrog/README.md)
 - [Checking LDL factorizations](checking-ldl-factorizations/README.md)
+- [Classical stationary splittings](classical-stationary-splittings/README.md)
 - [Ordered dot-product error bound](ordered-dot-product-error-bound/README.md)
 - [Periodic leapfrog stencil](periodic-leapfrog-stencil/README.md)
 - [Periodic staggered-grid energy stability of the leapfrog update](periodic-staggered-grid-energy-stability-of-the/README.md)
