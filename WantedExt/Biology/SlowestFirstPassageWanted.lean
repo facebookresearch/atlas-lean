@@ -35,8 +35,7 @@ noncomputable def lowerLambertW (x : ℝ) : ℝ :=
 
 /-- The reference centering: `log (AN)` for `p = 0`, and
 `p W₀ ((AN)^(1/p)/p)` or `p W₋₁ ((AN)^(1/p)/p)` for positive or negative `p`, with `W₀` the
-principal branch `MetaMathlibExt.lambertW`. For `p < 0` and `A > 0` the argument lies in
-`(-exp (-1), 0)` for all large `N`. -/
+principal branch `MetaMathlibExt.lambertW`. -/
 noncomputable def referenceCenter (A p : ℝ) (N : ℕ) : ℝ :=
   if p = 0 then log (A * N)
   else if 0 < p then p * MetaMathlibExt.lambertW ((A * N) ^ (1 / p) / p)
