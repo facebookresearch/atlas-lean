@@ -6,10 +6,6 @@ $$\mathcal{L}(g) = \Pr\{d \mid g\} = \frac{1}{m^k} \prod_{j=1}^{l} \bigl[(m - g)
 
 For different samples the likelihoods are assumed independent, so the likelihood of all data is the product over samples.
 
-## Expansion
-
-A read comes from a reference copy with probability $g/m$ and from an alternative copy with probability $(m-g)/m$. A reference base is then observed with probability $1 - \epsilon_j$ or $\epsilon_j$ respectively, giving the factor $[(m-g)\epsilon_j + g(1-\epsilon_j)]/m$; the factor for an alternative base is symmetric. Independence across reads gives the product.
-
 ## Sources
 
 - H. Li, *A statistical framework for SNP calling, mutation discovery, association mapping and population genetical parameter estimation from sequencing data*, Bioinformatics 27 (2011), 2987–2993. <https://doi.org/10.1093/bioinformatics/btr509> (PMCID: PMC3198575) Section 2.2, Equation (2); independence assumptions in Section 2.1.
