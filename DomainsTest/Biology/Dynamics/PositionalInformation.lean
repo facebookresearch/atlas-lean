@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PositionalInformation
+import Domains.Biology.Dynamics.PositionalInformation
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
 
@@ -20,9 +20,9 @@ has zero marginal density and zero information integral.
 -/
 
 open MeasureTheory
-open WantedExt.Biology.PositionalInformationWanted
+open Domains.Biology.Dynamics.PositionalInformation
 
-namespace DomainsTest.Biology.PositionalInformation
+namespace DomainsTest.Biology.Dynamics.PositionalInformation
 
 /-- A flat mean profile has zero derivative, so the positional error is `0` by convention. -/
 example (c : ℝ) (noise : ℝ → ℝ) (x : ℝ) : positionalError (fun _ => c) noise x = 0 := by
@@ -49,4 +49,4 @@ example (k : ℕ) (L : ℝ) (pCond : ℝ → (Fin k → ℝ) → ℝ) :
     densityInformation k L (fun _ => 0) pCond = 0 := by
   simp [densityInformation]
 
-end DomainsTest.Biology.PositionalInformation
+end DomainsTest.Biology.Dynamics.PositionalInformation
