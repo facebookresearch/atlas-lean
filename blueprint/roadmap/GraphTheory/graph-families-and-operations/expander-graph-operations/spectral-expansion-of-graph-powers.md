@@ -12,7 +12,8 @@ The inequality $\lambda(G^t) \le \lambda(G)^t$ holds for any operator norm since
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](spectral-expansion.md)
+- [Normalized Walk](walk-operator.md)
 - [Square of a rotation map](../zig-zag-product-and-explicit-expanders/square.md)
 
 ## Proof depends on
