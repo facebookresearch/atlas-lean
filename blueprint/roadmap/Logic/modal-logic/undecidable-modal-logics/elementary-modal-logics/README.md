@@ -8,8 +8,6 @@ Michaliszyn, Otop and Witkowski give a universal first-order frame sentence with
 - [Domino systems on square tori](square-torus-domino-tiling.md)
 - [The square-torus domino problem is undecidable](square-torus-domino-problem-is-undecidable.md)
 - [The modal grid-label formula τ₂](tau-two-grid-label-formula.md)
-- [Modal encoding of domino adjacencies](domino-adjacency-formula.md)
-- [Square-torus tilings and finite Γ₂-models](square-torus-tiling-iff-finite-gamma-two-model.md)
 - [Finite global satisfiability over Γ₂ is undecidable](gamma-two-finsat-is-undecidable.md)
 - [Quasi-tree frame](quasi-tree-frame.md)
 - [Quasi-tree model property over Γ₂](gamma-two-quasi-tree-model-property.md)
