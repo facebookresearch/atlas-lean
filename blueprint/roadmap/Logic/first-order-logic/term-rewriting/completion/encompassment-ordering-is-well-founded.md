@@ -10,12 +10,14 @@ Write $|s|$ for the total number of nodes, including variables, and $v(s)$ for t
 
 The pair $(|s|,\,|s|-v(s))$ thus decreases lexicographically along each strict step. In an infinite descending sequence the natural-number first coordinate would eventually be constant and the second would then decrease forever, which is impossible.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ranked first-order terms](../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 - [A strict part and its corresponding non-strict comparison](../../../../Order/ordered-sets/partial-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Well-ordering of the natural numbers, applied successively to two measures](../../../../Order/ordered-sets/well-ordering-naturals.md)
 

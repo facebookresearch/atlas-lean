@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.RoughNumberPrimeGapErdosProblem682Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #682, https://www.erdosproblems.com/682 (status
-PROVED). UnsolvedMath record UM-30006980 (`EP-682`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006980 (`EP-682`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Almost all" means natural density `1` (`Set.HasDensity`, MathlibExt). `p_n` is `Nat.nth Nat.Prime
 n` (indexed from `p_0 = 2`; the shift does not affect density statements) and `p(m)` is `Nat.minFac

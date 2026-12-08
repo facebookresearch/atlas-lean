@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/ErdosProblem652.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "793043c1ff8ea3032bfb978cd84ed86395b10e825fea205abcf91ba93c715b09", "rationale": "Moved from WantedExt/Geometry/ErdosProblem652Wanted.lean when Erdős Problem 652 was proved, preserving the declaration names, statements, definitions and docstrings. Also: quote Mathialagan's Theorem 3.6 and erdosproblems.com/652, pinned, and drop an unsourced sentence on Elekes's construction and the migration line. Drop the internal record tag from the module doc. Give the proved or refuted declaration a status-free bold title. Restore the UnsolvedMath dataset credit (CC BY 4.0). Use the agreed one-line UnsolvedMath dataset credit format. Also: a dated status line for the proved statement."}
+  ]
+}
