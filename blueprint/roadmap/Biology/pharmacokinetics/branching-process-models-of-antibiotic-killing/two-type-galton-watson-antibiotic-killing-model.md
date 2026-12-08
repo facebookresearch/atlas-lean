@@ -34,19 +34,6 @@ $$
 \vartheta = \mathrm{MIC} = \min\{c \ge 0 : m(c) \le 1\} = \alpha^{-1/\beta}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Related topics
-
-- [Mean total cell count in the antibiotic-killing branching model](mean-total-cell-count-in-antibiotic-killing.md) gives the exact expectation and sharp bounds for $Z_{n, 1}$.
-- [Quantitative-PCR estimation procedure for the minimal inhibitory concentration](qpcr-mic-estimation-procedure.md) defines the statistical estimators from cycle-threshold data.
-
 ## Sources
 
 - Anita Bogdanov, Péter Kevei, Máté Szalai and Dezső Virok, "Stochastic Modeling of In Vitro Bactericidal Potency", *Bulletin of Mathematical Biology* 84(1) (2022), 6, <https://doi.org/10.1007/s11538-021-00967-4>; section and equation locators verified in the authors' manuscript arXiv:2104.11525v1 (2021), Section 1 (Eq. (1)), Section 2, and Section 4, <https://doi.org/10.48550/arXiv.2104.11525>.
