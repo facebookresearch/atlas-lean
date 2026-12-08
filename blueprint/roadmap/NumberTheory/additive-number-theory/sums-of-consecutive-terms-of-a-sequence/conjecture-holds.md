@@ -1,4 +1,4 @@
-# Interval sums with unbounded representation counts (Erdős Problem 358)
+# Erdős Problem 358 (interval sums with unbounded representation counts)
 
 There is a
 strictly increasing sequence $a_0 < a_1 < a_2 < \cdots$ of positive integers such that the
@@ -7,8 +7,11 @@ $a_u + a_{u+1} + \cdots + a_v = n$ tends to infinity as $n \to \infty$.
 
 ## Remarks
 
-Tao (2026, Theorem 1.1) proved the stronger bound $f(n) \gg \log n$ for all large $n$ in his
-construction. The statement above claims only that the representation count tends to infinity.
+The source's claims beyond the statement above.
+
+> "There exists a set A of positive integers such that" $r_A(n) \gg \log n$ "for every sufficiently large integer n." (Tao, February 2026, Theorem 1.1)
+
+The source is a preprint; no published version is listed.
 
 ## Sources
 
