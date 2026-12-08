@@ -1,3 +1,4 @@
-# Constraints
+# Constraints of a pointer program
 
-Collect every operation's constraints, irrespective of control flow.
+Collect every operation's constraints, irrespective of
+control flow.

@@ -1,3 +1,4 @@
-# Dereference Cells
+# Dereference-guard cells
 
-Dereference guards retain allocation cells and variables whose address is taken.
+Dereference guards retain allocation cells and variables whose
+address is taken.

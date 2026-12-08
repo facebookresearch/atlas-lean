@@ -1,3 +1,3 @@
-# All Cells
+# Enumeration of the abstract cells
 
 Enumerate the finite abstract-cell domain.

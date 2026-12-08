@@ -1,3 +1,3 @@
-# Address Taken
+# Address-taken variables
 
-Whether `&x` occurs in the normalized program.
+Whether $\&x$ occurs in the normalized program.
