@@ -6,10 +6,6 @@ $$
 \Pr(V=v)=\frac{d_v}{\sum_{w\in W}d_w}.
 $$
 
-## Proof
-
-Choosing the edge and its endpoint is equivalent to choosing a uniform oriented edge and taking its head. There are $2|E|$ such oriented edges, and exactly $d_v$ have head $v$, one for each edge incident with $v$. Counting the oriented edges by their heads gives $\sum_{w\in W}d_w=2|E|>0$. In particular, an isolated vertex has probability zero of being selected.
-
 ## Depends on
 
 None.
