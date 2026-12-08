@@ -8,17 +8,17 @@ $$V(\xi) = \underbrace{\mathbb E_\pi\bigl[V(\xi_k)\bigr]}_{\text{individual stoc
 
 where $\mathbb E_\pi$ and $V_\pi$ are the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates; the second, between-group term vanishes in the absence of heterogeneity. In the southern fulmar application, heterogeneity explained only a small share of the variance (about 4% for age at first breeding), the rest being individual stochasticity.
 
-## Depends on
+## Expansion
+
+This is the law of total variance with the group label as conditioning variable. Since group membership is fixed for life, each group's outcome distribution is that of its own absorbing chain, so the within-group moments come from $N_k = (I - U_k)^{-1}$, and the mixture moments are $\pi$-weighted sums. Intra-cohort selection (frail groups dying first) changes the group composition with age, so the partition depends on the stage and age at which the cohort is followed.
+
+Statement prerequisites:
 
 - [Occupancy times from the fundamental matrix](occupancy-times-and-longevity-from-the-fundamental-matrix.md)
 - [Mean longevity](long-mean-longevity-mean.md)
 - [Variance of longevity](long-var-longevity-variance.md)
 - [Variances of the occupancy times](occ-var-matrix-occupancy-variance.md)
 - [Total-variance decomposition](../../../../Probability/moments/finite-conditioning-cells-tower-property-and-tot/sum-mul-sq-sub-eq-within-add-between.md)
-
-## Expansion
-
-This is the law of total variance with the group label as conditioning variable. Since group membership is fixed for life, each group's outcome distribution is that of its own absorbing chain, so the within-group moments come from $N_k = (I - U_k)^{-1}$, and the mixture moments are $\pi$-weighted sums. Intra-cohort selection (frail groups dying first) changes the group composition with age, so the partition depends on the stage and age at which the cohort is followed.
 
 ## Sources
 
