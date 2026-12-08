@@ -2419,6 +2419,7 @@
   "WantedExt/RepresentationTheory/RestrictionThroughShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Cohomology of profinite groups"},
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
+  "WantedExt/StatisticalMechanics/RootedMapFKWanted": {"to": "StatisticalMechanics/random-cluster-model", "title": "Rooted-map FK weight and vertex metric law"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
   "WantedExt/TheoryOfComputation/AbelianSandpileWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/AckermannReductionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
