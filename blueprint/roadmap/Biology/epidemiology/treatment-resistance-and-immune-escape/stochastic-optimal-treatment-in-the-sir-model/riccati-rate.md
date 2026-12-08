@@ -1,3 +1,3 @@
 # Riccati Rate
 
-The negative of half the linear Riccati coefficient.
+`riccatiRate κ σx γ = κ - (1 - 1/γ) σx`.
