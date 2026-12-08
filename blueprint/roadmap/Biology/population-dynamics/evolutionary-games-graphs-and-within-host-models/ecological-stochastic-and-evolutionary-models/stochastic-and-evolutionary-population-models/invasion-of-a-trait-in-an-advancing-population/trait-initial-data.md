@@ -1,3 +1,3 @@
 # Trait Initial Data
 
-The normalized trait density initially occupies the left half-line.
+The step initial trait density: `1 - β / γ` for `x ≤ 0` and `0` for `x > 0`.
