@@ -1,4 +1,4 @@
 # Sofic Groups
 
-- [(ALG-033) Every discrete countable group is sofic](alg-033-every-discrete-countable-group-i.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Soficity of every countable group](alg-033-every-discrete-countable-group-i.md)
+- [Negation of the conjecture that every countable group is sofic](conjecture-refuted.md)
