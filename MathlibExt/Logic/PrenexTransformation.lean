@@ -8,16 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.ModelTheory.PrenexReduction
 
 /-!
 # Prenex transformation preserves equivalence
+
+Waldmann's Theorem 3.9(i) for closed formulas, as a corollary of
+`FirstOrder.Language.PrenexFormula.realize_iff_of_prenex_reduction`.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.Logic.PrenexTransformationWanted
+namespace MathlibExt.Logic.PrenexTransformation
 
 open FirstOrder.Language
 
@@ -29,13 +31,15 @@ prenex rules and replacement under every connective and binder; its bound-index 
 keeps moved binders fresh. `IsPrenex` requires a quantifier prefix and a quantifier-free matrix.
 
 Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20, §3.5 and Theorem 3.9(i),
-pp. 55–56, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf. Nonemptiness is the
-source's convention for first-order structures and is essential for quantifier movement. -/
-public theorem_wanted prenex_transformation_preserves_equivalence
+pp. 55–56, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf. Waldmann assumes that
+first-order structures have nonempty universes. -/
+public theorem prenex_transformation_preserves_equivalence
     (L : FirstOrder.Language) (F G : PrenexFormula L Empty 0)
     (h_reduction : Relation.ReflTransGen PrenexFormula.Step F G)
-    (h_prenex : G.IsPrenex) (M : Type*) [L.Structure M] [Nonempty M] :
+    (_h_prenex : G.IsPrenex) (M : Type*) [L.Structure M] [Nonempty M] :
     F.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M) ↔
-      G.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M)
+      G.toBoundedFormula.Realize (Empty.elim : Empty → M) (Fin.elim0 : Fin 0 → M) := by
+  exact FirstOrder.Language.PrenexFormula.realize_iff_of_prenex_reduction
+    h_reduction Empty.elim Fin.elim0
 
-end MathlibExt.Logic.PrenexTransformationWanted
+end MathlibExt.Logic.PrenexTransformation
