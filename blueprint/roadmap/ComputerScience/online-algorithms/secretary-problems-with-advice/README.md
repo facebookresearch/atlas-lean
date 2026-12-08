@@ -7,3 +7,8 @@
 - [History](history.md)
 - [Admissible](admissible.md)
 - [Win Probability](win-probability.md)
+- [LP objective of the classical secretary problem](secretary-lpobjective.md)
+- [LP constraint bound of the classical secretary problem](secretary-lpbound.md)
+- [LP feasibility for the classical secretary problem:](secretary-lpfeasible.md)
+- [LP optimal value of the classical secretary problem:](secretary-lpvalue.md)
+- [Threshold hiring rule](threshold-policy.md)
