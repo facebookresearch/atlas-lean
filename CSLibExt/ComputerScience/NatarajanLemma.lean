@@ -58,7 +58,10 @@ its proof; B. K. Natarajan, "On Learning Sets and Functions",
 *Machine Learning* 4 (1989), 67–97; S. Shalev-Shwartz and S. Ben-David,
 *Understanding Machine Learning: From Theory to Algorithms*,
 Cambridge University Press, 2014, Chapter 29, for the polynomial form
-`n ^ d * k ^ (2 * d)`.
+`n ^ d * k ^ (2 * d)`. This module proves the weaker polynomial bound
+`(n + 1) ^ d * k ^ (2 * d)`. The source's form is `natarajan_lemma` in the
+imported `CSLibExt.MachineLearning.PACLearning.Natarajan` module and requires
+a nonempty sample.
 -/
 
 @[expose] public section
