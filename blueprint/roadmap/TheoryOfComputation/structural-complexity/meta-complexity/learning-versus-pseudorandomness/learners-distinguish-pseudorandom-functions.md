@@ -14,7 +14,7 @@ On a family member the comparison succeeds with probability at least $(1-\delta)
 
 ## Depends on
 
-- [Randomized membership-query learner as a family of decision trees](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/membership-query-learner.md)
+- [Randomized membership-query learner as a family of decision trees](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/membership-query-learner.md)
 
 ## Sources
 

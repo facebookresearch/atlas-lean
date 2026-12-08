@@ -9,7 +9,7 @@ The projector onto $|A\rangle$ equals $\Pi_A\cdot H^{\otimes n}\Pi_{A^{\perp}}H^
 ## Proof depends on
 
 - [Public-key quantum money and quantum lightning](public-key-quantum-money.md)
-- [Polynomial method for quantum query complexity](../../../quantum-algorithms/quantum-query-lower-bounds/polynomial-method-for-quantum-query-complexity.md)
+- [Polynomial method for quantum query complexity](../../../../TheoryOfComputation/quantum-computation/quantum-query-complexity/quantum-query-lower-bounds/polynomial-method-for-quantum-query-complexity.md)
 - [No-cloning theorem (linear form)](../../../../QuantumInformation/quantum-operations/no-cloning-linear.md)
 
 ## Sources

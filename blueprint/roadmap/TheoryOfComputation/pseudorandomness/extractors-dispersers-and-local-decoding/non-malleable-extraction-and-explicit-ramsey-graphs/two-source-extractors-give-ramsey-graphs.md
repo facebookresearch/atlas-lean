@@ -9,7 +9,7 @@ A complete or empty bipartite subgraph on $S \times T$ with $|S| = |T| = 2^k$ me
 ## Depends on
 
 - [K-Ramsey graphs and bipartite K-Ramsey graphs](ramsey-graphs-and-bipartite-ramsey-graphs.md)
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

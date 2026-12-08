@@ -12,5 +12,4 @@ Collision resistance, birthday bound, Merkle–Damgård, HMAC, Merkle trees, lat
 - [Merkle–Damgård padding](merkle-damg-rd-padding/README.md)
 - [Merkle trees](merkle-trees/README.md)
 - [Polynomial Universal Hashing](polynomial-universal-hashing/README.md)
-- [Entropy and randomness extraction](randomness-extraction/README.md)
 - [Second-Preimage and Target Collision Resistance](second-preimage-and-target-collision-resistance/README.md)

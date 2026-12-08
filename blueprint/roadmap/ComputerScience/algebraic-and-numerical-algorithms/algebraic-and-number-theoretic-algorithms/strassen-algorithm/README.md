@@ -18,4 +18,4 @@
 
 ## Related topics
 
-- [Communication lower bounds](../communication-lower-bounds/README.md): the $\Omega(n^3/\sqrt{M})$ bound there assumes every product $A(i,k)B(k,j)$ is evaluated, which Strassen's algorithm avoids.
+- [Communication lower bounds](../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/communication-lower-bounds/README.md): the $\Omega(n^3/\sqrt{M})$ bound there assumes every product $A(i,k)B(k,j)$ is evaluated, which Strassen's algorithm avoids.

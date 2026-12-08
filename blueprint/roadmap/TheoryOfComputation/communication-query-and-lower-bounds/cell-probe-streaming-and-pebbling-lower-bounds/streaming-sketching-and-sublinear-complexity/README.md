@@ -1,6 +1,6 @@
 # Streaming, Sketching, and Sublinear Complexity
 
-One-way communication complexity and the streaming space lower bounds it gives (Indexing, Gap-Hamming Distance, frequency moments, graph connectivity). The sketching algorithms and property-testing pages built on these models are under [sketching, streaming and sublinear algorithms](../../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/README.md) and [property testing of graphs and functions](../../../../ComputerScience/algorithm-design-and-optimization/randomized-algorithms/property-testing-of-graphs-and-functions/README.md).
+One-way communication complexity and the streaming space lower bounds it gives (Indexing, Gap-Hamming Distance, frequency moments, graph connectivity). The sketching algorithms and property-testing pages built on these models are under [sketching, streaming and sublinear algorithms](../../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/README.md) and [property testing of graphs and functions](../../property-testing/property-testing-of-graphs-and-functions/README.md).
 
 ## Pages
 

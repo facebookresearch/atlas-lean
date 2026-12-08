@@ -6,3 +6,4 @@ Fine-grained hypotheses, combinatorial matrix multiplication, quasipolynomial gr
 - [Graph isomorphism in quasipolynomial time](graph-isomorphism-in-quasipolynomial-time/README.md)
 - [Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication](real-hypotheses-and-combinatorial-matrix-multiplication/README.md)
 - [Tensor-network contraction](tensor-network-contraction/README.md)
+- [Reductions for 3SUM](three-sum-reductions/README.md)

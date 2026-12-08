@@ -19,7 +19,7 @@ The output equals one run's hypothesis, which is the direct-product decoder appl
 ## Proof depends on
 
 - [Nisan-Wigderson reconstruction as a membership-query weak learner (one run)](nisan-wigderson-reconstruction-weak-learner.md)
-- [Best-of-k selection boosts the confidence of a membership-query learner](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/best-of-k-confidence-boosting.md)
+- [Best-of-k selection boosts the confidence of a membership-query learner](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/best-of-k-confidence-boosting.md)
 
 ## Sources
 

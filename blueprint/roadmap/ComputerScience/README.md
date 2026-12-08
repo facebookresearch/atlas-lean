@@ -20,7 +20,7 @@ algorithms, [algebraic and numerical algorithms](algebraic-and-numerical-algorit
 [computational geometry](computational-geometry-and-graphics/README.md),
 [string algorithms](algorithmic-models-and-classical-problems/string-matching-and-edit-distance/README.md),
 [heuristic search and planning](artificial-intelligence/README.md) and
-[quantum algorithms](quantum-algorithms/README.md).
+[quantum algorithms](../TheoryOfComputation/quantum-computation/quantum-algorithms/README.md).
 [Cryptography](cryptography/README.md) proves the security of encryption, authentication,
 signature and identification schemes by reductions between games, and develops differential
 privacy. [Databases](databases-and-information-retrieval/README.md) covers relational algebra, functional dependencies and
@@ -46,7 +46,7 @@ mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 - [Algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md)
 - [Algorithm design and optimization](algorithm-design-and-optimization/README.md)
 - [Algorithmic models and classical problems](algorithmic-models-and-classical-problems/README.md)
-- [Heuristic search and planning](artificial-intelligence/README.md)
+- [Artificial intelligence](artificial-intelligence/README.md)
 - [Computational geometry and computer graphics](computational-geometry-and-graphics/README.md)
 - [Computer systems and networking](computer-systems-and-networking/README.md)
 - [Concurrency and distributed systems](concurrency-and-distributed-systems/README.md)
@@ -58,5 +58,4 @@ mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 - [Human-computer interaction](human-computer-interaction/README.md)
 - [Machine learning](machine-learning/README.md)
 - [Programming languages](programming-languages/README.md)
-- [Quantum algorithms](quantum-algorithms/README.md)
 - [Security and privacy](security-and-privacy/README.md)

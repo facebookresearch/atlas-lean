@@ -12,7 +12,7 @@ and the parameters are then universally closed. For $k = 0$ this is the paramete
 
 ## Remarks
 
-The two outer implications associate to the right. Enderton puts the base and step together as a conjunction in the antecedent. These forms are logically equivalent; they are not the same formula tree. A [separate induction instance](../decidability-of-presburger-arithmetic/induction-axiom.md) uses the ordered additive signature without multiplication.
+The two outer implications associate to the right. Enderton puts the base and step together as a conjunction in the antecedent. These forms are logically equivalent; they are not the same formula tree. A [separate induction instance](../presburger-arithmetic/decidability-of-presburger-arithmetic/induction-axiom.md) uses the ordered additive signature without multiplication.
 
 ## Sources
 

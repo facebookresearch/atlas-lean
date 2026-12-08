@@ -8,7 +8,7 @@ Pătraşcu reduces lopsided set disjointness (in a doubly blocked form) on $N$ e
 
 ## Depends on
 
-- [Static cell-probe structure with space $S$ and query time $t$](../../../../ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
+- [Static cell-probe structure with space $S$ and query time $t$](../cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
 
 ## Proof depends on
 

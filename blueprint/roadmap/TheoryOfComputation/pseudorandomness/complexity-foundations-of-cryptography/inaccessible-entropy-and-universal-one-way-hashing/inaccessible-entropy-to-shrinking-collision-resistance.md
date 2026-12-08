@@ -13,7 +13,7 @@ The input hash makes fibers of $F_2^{(j)}$ almost singletons inside the accessib
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

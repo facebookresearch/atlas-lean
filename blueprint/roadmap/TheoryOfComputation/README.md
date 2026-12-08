@@ -16,7 +16,7 @@ In [regular languages](automata-and-formal-languages/README.md), Kleene's theore
 those of regular expressions, and [minimization](automata-and-formal-languages/automaton-minimization-and-algebraic-theory/README.md) rests on the Myhill–Nerode
 theorem. [Context-free languages](automata-and-formal-languages/context-free-grammars-and-parsing/README.md) has normal forms, CYK and Earley recognizers, the
 equivalence of grammars with [pushdown automata](automata-and-formal-languages/context-free-grammars-and-parsing/README.md), and
-the pumping and Ogden lemmas, and [decision procedures](decision-procedures/README.md) decide emptiness and
+the pumping and Ogden lemmas, and [decision procedures](../ComputerScience/formal-verification/smt-and-program-synthesis/README.md) decide emptiness and
 equivalence of finite automata and emptiness of context-free grammars.
 
 [Turing machines](models-of-computation-and-computability/turing-machines/README.md), from single-tape and multi-tape machines to universal ones, compute
@@ -40,10 +40,9 @@ algorithms.
 - [Automata and formal languages](automata-and-formal-languages/README.md)
 - [Circuit and algebraic complexity](circuit-and-algebraic-complexity/README.md)
 - [Communication, query and lower-bound models](communication-query-and-lower-bounds/README.md)
-- [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
 - [Descriptive complexity](descriptive-complexity/README.md)
 - [Models of computation and computability](models-of-computation-and-computability/README.md)
-- [NP-completeness](np-hard-graph-problems/README.md)
+- [NP-hard graph and network problems](np-hard-graph-problems/README.md)
 - [NP-hard combinatorial, logic and scheduling problems](np-hard-problems-beyond-graphs/README.md)
 - [Parameterized and fine-grained complexity](parameterized-and-fine-grained-complexity/README.md)
 - [Pseudorandomness and derandomization](pseudorandomness/README.md)

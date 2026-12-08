@@ -29,13 +29,13 @@ using $m \cdot 2^a \le k/2$ and $2 + 3\log_2(m/\varepsilon) < k/2$. Since $H_\in
 ## Depends on
 
 - [Trevisan's seeded randomness extractor construction](trevisan-extractor-construction.md)
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
 - [Trevisan's seeded randomness extractor construction](trevisan-extractor-construction.md)
 - [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../../extractors-dispersers-and-local-decoding/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

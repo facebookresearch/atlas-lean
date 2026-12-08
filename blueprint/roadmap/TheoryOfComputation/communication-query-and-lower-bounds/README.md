@@ -4,4 +4,5 @@ Yao's deterministic and randomized communication complexity, lifting theorems, d
 
 - [Communication complexity](communication-complexity/README.md)
 - [Query complexity and decision trees](query-complexity-and-decision-trees/README.md)
+- [Property testing](property-testing/README.md)
 - [Cell-probe, streaming and pebbling lower bounds](cell-probe-streaming-and-pebbling-lower-bounds/README.md)

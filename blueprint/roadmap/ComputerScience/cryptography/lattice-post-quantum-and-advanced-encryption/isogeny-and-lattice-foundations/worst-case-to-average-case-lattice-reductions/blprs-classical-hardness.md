@@ -14,7 +14,7 @@ Apply Peikert's classical reduction in dimension $k=\sqrt{n}$ with modulus $Q=2^
 ## Proof depends on
 
 - [Peikert's classical reduction from GapSVP to LWE with exponential modulus](peikert-classical-reduction.md)
-- [Leftover hash lemma](../../../hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

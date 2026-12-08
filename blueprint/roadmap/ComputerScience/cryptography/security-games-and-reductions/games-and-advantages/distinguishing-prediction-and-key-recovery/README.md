@@ -6,4 +6,4 @@ Which quantity is being measured? A test outputs a world bit and is judged by it
 - [Blind-guess baseline](key-recovery-key-guessing.md)
 - [Key recovery versus PRP security for the identity blockcipher](identity-cipher-key-recovery.md)
 
-Related experiments: [conditional guessing probability](../../../hash-functions-and-random-oracles/randomness-extraction/conditional-guessing-probability-and-min-entropy.md) and [the fresh-message forgery experiment](../../../pseudorandomness-and-block-ciphers/pseudorandom-functions/mac-game.md).
+Related experiments: [conditional guessing probability](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/conditional-guessing-probability-and-min-entropy.md) and [the fresh-message forgery experiment](../../../pseudorandomness-and-block-ciphers/pseudorandom-functions/mac-game.md).

@@ -16,7 +16,7 @@ Restrict to hash lengths $i \le \log_2|f^{-1}(f(x))| + n\varphi + 3$, which carr
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 - [Goldreich–Levin list decoding of the Hadamard code with oracle access](../hard-core-predicates-and-stretch/goldreich-levin-list-decoding.md)
 
 ## Sources

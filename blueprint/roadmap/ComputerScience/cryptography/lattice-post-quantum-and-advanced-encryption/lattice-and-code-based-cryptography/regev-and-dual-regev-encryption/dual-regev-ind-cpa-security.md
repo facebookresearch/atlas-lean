@@ -14,7 +14,7 @@ By the leftover hash lemma the public key $(A, u)$ is statistically close to uni
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 - [Correctness of dual-Regev encryption](dual-regev-correctness.md)
 
 ## Sources

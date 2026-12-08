@@ -13,8 +13,8 @@ The sources leave the constants unspecified. One explicit instantiation, with $K
 ## Depends on
 
 - [Direct-product Goldreich-Levin amplification $(f^k)^{GL}$](direct-product-goldreich-levin-amplification.md)
-- [Randomized membership-query learner as a family of decision trees](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/membership-query-learner.md)
-- [Black-box reductions between membership-query learners multiply success probabilities](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/black-box-reduction-between-query-learners.md)
+- [Randomized membership-query learner as a family of decision trees](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/membership-query-learner.md)
+- [Black-box reductions between membership-query learners multiply success probabilities](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/black-box-reduction-between-query-learners.md)
 
 ## Proof depends on
 

@@ -12,7 +12,7 @@ The matrix family is $2^{-\ell}$-universal and a uniform group element has min-e
 
 ## Proof depends on
 
-- [Leftover hash lemma](../../../hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../../../../../TheoryOfComputation/pseudorandomness/extractors-dispersers-and-local-decoding/randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

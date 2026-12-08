@@ -12,4 +12,4 @@ Quantum information studies states, channels, measurement, entanglement, communi
 
 ## Related topics
 
-- [Quantum algorithms](../ComputerScience/quantum-algorithms/README.md): Grover's search and Shor's factoring algorithm, which use the quantum Fourier transform and the order-finding post-processing.
+- [Quantum algorithms](../TheoryOfComputation/quantum-computation/quantum-algorithms/README.md): Grover's search and Shor's factoring algorithm, which use the quantum Fourier transform and the order-finding post-processing.

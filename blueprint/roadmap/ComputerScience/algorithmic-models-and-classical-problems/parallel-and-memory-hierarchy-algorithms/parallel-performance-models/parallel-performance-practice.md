@@ -14,7 +14,7 @@ This page is a guide to the measurement workflow that turns the models in this f
 ## Where the mathematics lives
 
 - Scheduling and parallel time: [Work–span model and Brent's theorem](../work-span-model-and-brent-s-theorem/README.md), [PRAM and work stealing](../pram-and-work-stealing/README.md), [Parallel prefix sums](../parallel-prefix-sums/README.md).
-- Data movement: [Communication lower bounds](../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/communication-lower-bounds/README.md), [Cache-oblivious algorithms](../cache-oblivious-algorithms/README.md), [External-memory algorithms](../external-memory-algorithms/README.md).
+- Data movement: [Communication lower bounds](../../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/communication-lower-bounds/README.md), [Cache-oblivious algorithms](../cache-oblivious-algorithms/README.md), [External-memory algorithms](../external-memory-algorithms/README.md).
 - Kernels that dominate simulations: [Matrix multiplication algorithms](../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/matrix-multiplication-algorithms/README.md), [Fast Fourier transform](../../../algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms/fast-fourier-transform/README.md), [Conjugate gradient method](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md), [GMRES](../../../../LinearAlgebra/matrix-decompositions/gmres/README.md), [Stationary iterative methods](../../../../Analysis/numerical-analysis/stationary-iterative-methods/README.md).
 
 ## Sources

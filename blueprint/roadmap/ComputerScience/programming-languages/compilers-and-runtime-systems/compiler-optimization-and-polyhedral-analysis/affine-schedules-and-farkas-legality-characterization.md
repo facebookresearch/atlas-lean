@@ -26,17 +26,17 @@ holds identically for all $x \in \mathbb{R}^m$ (equivalently $c^\top = \vec{\lam
 
 ## Proof sketch
 
-If $\psi(x) = \lambda_0 + \vec{\lambda}^\top(M x + b)$ with $\lambda_0 \ge 0$ and $\vec{\lambda} \ge \vec{0}$, then every $x \in \mathcal{P}$ has $M x + b \ge 0$, so $\psi(x) \ge \lambda_0 \ge 0$. Conversely, if $\psi(x) \ge 0$ on the nonempty polyhedron $\mathcal{P}$, then the linear program $\min\{c^\top x + c_0 : M x \ge -b\}$ is feasible and bounded below by $0$; by strong linear-programming duality (equivalently, [Farkas's lemma for linear rational inequalities](../../../../TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/farkas-certificates-for-linear-rational.md)), there exists $\vec{\lambda} \ge \vec{0}$ with $M^\top \vec{\lambda} = c$ and $-b^\top \vec{\lambda} + c_0 \ge 0$. Setting $\lambda_0 = c_0 - \vec{\lambda}^\top b \ge 0$ gives the identity. Because the integer points of each convex component $\mathcal{P}_{S,T}^{(\ell)}$ lie inside its rational relaxation, the resulting linear constraint system is sound (and exact on integral polyhedra).
+If $\psi(x) = \lambda_0 + \vec{\lambda}^\top(M x + b)$ with $\lambda_0 \ge 0$ and $\vec{\lambda} \ge \vec{0}$, then every $x \in \mathcal{P}$ has $M x + b \ge 0$, so $\psi(x) \ge \lambda_0 \ge 0$. Conversely, if $\psi(x) \ge 0$ on the nonempty polyhedron $\mathcal{P}$, then the linear program $\min\{c^\top x + c_0 : M x \ge -b\}$ is feasible and bounded below by $0$; by strong linear-programming duality (equivalently, [Farkas's lemma for linear rational inequalities](../../../formal-verification/smt-and-program-synthesis/satisfiability-modulo-theories/part-02/farkas-certificates-for-linear-rational.md)), there exists $\vec{\lambda} \ge \vec{0}$ with $M^\top \vec{\lambda} = c$ and $-b^\top \vec{\lambda} + c_0 \ge 0$. Setting $\lambda_0 = c_0 - \vec{\lambda}^\top b \ge 0$ gives the identity. Because the integer points of each convex component $\mathcal{P}_{S,T}^{(\ell)}$ lie inside its rational relaxation, the resulting linear constraint system is sound (and exact on integral polyhedra).
 
 ## Depends on
 
 - [Array data dependence, dependence polyhedra, and distance vectors](array-data-dependence-and-distance-vectors.md)
-- [Farkas certificates for linear rational inequalities](../../../../TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/farkas-certificates-for-linear-rational.md)
+- [Farkas certificates for linear rational inequalities](../../../formal-verification/smt-and-program-synthesis/satisfiability-modulo-theories/part-02/farkas-certificates-for-linear-rational.md)
 
 ## Proof depends on
 
 - [Array data dependence, dependence polyhedra, and distance vectors](array-data-dependence-and-distance-vectors.md)
-- [Farkas certificates for linear rational inequalities](../../../../TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/farkas-certificates-for-linear-rational.md)
+- [Farkas certificates for linear rational inequalities](../../../formal-verification/smt-and-program-synthesis/satisfiability-modulo-theories/part-02/farkas-certificates-for-linear-rational.md)
 
 ## Sources
 

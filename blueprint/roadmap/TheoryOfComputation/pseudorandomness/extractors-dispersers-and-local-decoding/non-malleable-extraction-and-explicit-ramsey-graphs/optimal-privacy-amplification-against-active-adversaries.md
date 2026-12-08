@@ -8,12 +8,12 @@ Alice sends a uniform seed $Y$. Bob receives $Y'$, computes the MAC key $R'=\mat
 
 ## Depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Guessing probability, min-entropy and collision probability](../randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
 - [Li: seeded non-malleable extractors with asymptotically optimal seed length](seeded-non-malleable-extractors-with-optimal-seed-length.md)
-- [Leftover hash lemma](../../../../ComputerScience/cryptography/hash-functions-and-random-oracles/randomness-extraction/leftover-hash-lemma.md)
+- [Leftover hash lemma](../randomness-extraction/leftover-hash-lemma.md)
 
 ## Sources
 

@@ -20,7 +20,7 @@ The sources state the bounds only up to polynomial factors. One explicit instant
 - [Natural property](../../hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md)
 - [Nisan-Wigderson reconstruction as a membership-query weak learner (one run)](nisan-wigderson-reconstruction-weak-learner.md)
 - [Reconstruction for $(f^k)^{GL}$: a learner for the amplified class yields a learner for the class](amplification-reconstruction.md)
-- [Best-of-k selection boosts the confidence of a membership-query learner](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/learning-under-the-uniform-distribution/best-of-k-confidence-boosting.md)
+- [Best-of-k selection boosts the confidence of a membership-query learner](../../../../ComputerScience/machine-learning/pac-and-query-learning/learning-under-the-uniform-distribution/best-of-k-confidence-boosting.md)
 
 ## Sources
 
