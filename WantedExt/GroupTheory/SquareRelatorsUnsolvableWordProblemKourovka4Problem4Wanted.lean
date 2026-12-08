@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.SquareRelatorsUnsolvableWordProblemKourovka4Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.4 (S. I.
-Adian). UnsolvedMath record UM-00700215 (`KOU-4.4`), dataset ulamai/UnsolvedMath v1.8.0.
+Adian). UnsolvedMath record UM-00700215 (`KOU-4.4`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Construct" is read as existence. A finite presentation is `⟨x₁, …, xₙ | R⟩ = F_n / ⟨⟨R⟩⟩` with `R`
 a finite set of words; the word problem is the shared

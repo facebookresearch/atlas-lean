@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/GrunbaumTriangulationDualColoringOpenGardenProblem177Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f13f6e6c74c6991ebfa6faf5e2a739434c38f025d61dc6e8cfc28092c8be612e", "rationale": "ATLAS-side docstring edit not in formal-math: the IsSimpleTriangulation docstring says that the dart type need not be finite, and the DualThreeEdgeColorable docstring says that the predicate tests consecutive face darts, which is a proper colouring of the dual only for triangulations. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a1bbc94fa49d8e6be4ddb15568a3d9939e1104ed42fff93da0fbe815b569ff3d"}
+  ]
+}

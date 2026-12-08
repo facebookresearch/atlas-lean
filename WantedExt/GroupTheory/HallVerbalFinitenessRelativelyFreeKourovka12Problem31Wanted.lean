@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.HallVerbalFinitenessRelativelyFreeKourovka12Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.31 (S. V.
-Ivanov). UnsolvedMath record UM-00700850 (`KOU-12.31`), dataset ulamai/UnsolvedMath v1.8.0.
+Ivanov). UnsolvedMath record UM-00700850 (`KOU-12.31`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A relatively free group is a group with a generating family every assignment of which extends to an
 endomorphism (equivalently, a free group of the variety it generates), of arbitrary rank. A word is

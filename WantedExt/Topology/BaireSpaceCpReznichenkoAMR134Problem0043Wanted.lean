@@ -25,7 +25,7 @@ namespace MathlibExt.Topology.BaireSpaceCpReznichenkoAMR134Problem0043Wanted
 /-!
 Source: B. Tsaban, Selection principles in mathematics: A milestone of open problems, Note di
 Matematica 22 (2003/2004), arXiv:math/0312182, Problem 16.2 (M. Sakai, Question 3.6). UnsolvedMath
-record UM-00800671 (`AMR-134-0043`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00800671 (`AMR-134-0043`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The source writes `C_p(\NN)`, `\NN` being its notation for the Baire space `ℕ^ℕ` (the UnsolvedMath
 record shows `C_p(ℕ)`; `C_p(ℕ) = ℝ^ℕ` is metrizable, so that reading would be trivial). `ℕ^ℕ` is `ℕ

@@ -24,4 +24,4 @@ The exercise supplies representative band estimates and complete, simultaneous r
 
 - [Water Density](water-density.md)
 
-- [Water Equivalent Depth](water-equivalent-depth.md)
+- [Characterisation of water-equivalent depth by equal mass per area](water-equivalent-depth-2.md)
