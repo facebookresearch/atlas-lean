@@ -128,8 +128,8 @@ majority path of length at most two (including the zero-length path to itself).
 
 Candidate nonemptiness is explicit because the nonemptiness conclusion requires it.
 The strict orders in `Profile` and the odd electorate ensure that pairwise majority is a
-tournament. In a tournament, the existing wins-minus-losses `copelandScore` has the same
-maximizers as the number of pairwise victories; `winners` includes every tied maximizer.
+tournament. A Copeland winner is any candidate attaining the maximum of wins minus losses,
+including ties.
 
 Sources: N. R. Miller, "A New Solution Set for Tournaments and Majority Voting",
 American Journal of Political Science 24(1) (1980); F. Brandt, V. Conitzer, U. Endriss,
