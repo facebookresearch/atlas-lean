@@ -6,11 +6,13 @@ $$\sin\theta \le \frac{\|r\|_2}{\delta}.$$
 
 When $\lambda$ is simple, $\theta$ is the angle between $\tilde u$ and an eigenvector of $\lambda$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rayleigh form of an operator](../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/rayleigh-form.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 

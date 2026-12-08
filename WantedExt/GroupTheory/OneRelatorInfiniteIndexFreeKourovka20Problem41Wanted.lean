@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.OneRelatorInfiniteIndexFreeKourovka20Problem41W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.41 (L. Ciobanu, B. Fine, G.
-Rosenberger). UnsolvedMath record UM-00701699 (`KOU-20.41`), dataset ulamai/UnsolvedMath v1.8.0.
+Rosenberger). UnsolvedMath record UM-00701699 (`KOU-20.41`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group defined by a single defining relation is one isomorphic to `PresentedGroup {r}` for some `r
 ∈ FreeGroup (Fin n)`. Free groups are Mathlib's `IsFreeGroup`. A compact surface with boundary has a

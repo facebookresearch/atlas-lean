@@ -31,7 +31,7 @@ namespace MathlibExt.Analysis.MinimalSphericalAreaUnivalentAMR22Problem6078Wante
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.78 (Y. Avci). UnsolvedMath record UM-02306078
-(`AMR-022-6078`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-6078`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Spherical area is on the unit sphere (total area `4π`): `∫_E 4 / (1 + |w|²)²`, so the unit disc has
 area `2π`, half the sphere. The answer is stated as: every `f ∈ S` has area at least `2π`, with

@@ -362,6 +362,19 @@ lemma bcWeight_edgeSubsetFibre_eq_induced
   unfold bcWeight
   ring
 
+/-- Let `K` be a simple graph with decidable adjacency on a finite vertex type `V` with decidable
+equality. For an ambient configuration `psi` and a real-valued function `f` on ambient
+configurations, the sum of `f` over configurations agreeing with `psi` off the edges of `K` equals
+the sum over configurations `eta` of `K` of `f` evaluated at the configuration equal to `eta` on
+`K` and to `psi` elsewhere. -/
+private lemma sum_condFibre_eq_sum_edgeSubsetFibreConfig (K : SimpleGraph V)
+    [DecidableRel K.Adj] (psi : ConfigSpace (Sym2 V))
+    (f : ConfigSpace (Sym2 V) → Real) :
+    ∑ rho ∈ condFibre K.edgeFinset psi, f rho =
+      ∑ eta, f (edgeSubsetFibreConfig K psi eta) := by
+  rw [← Finset.sum_coe_sort]
+  exact (Equiv.sum_comp (edgeSubsetFibreEquiv K psi) (fun rho => f rho.1)).symm
+
 lemma edgeSubset_inducedBcZ_eq
     (K H B : SimpleGraph V) [DecidableRel K.Adj]
     [DecidableRel H.Adj] [DecidableRel B.Adj]
@@ -371,24 +384,10 @@ lemma edgeSubset_inducedBcZ_eq
         activeBCZ K (edgeSubsetInducedWiring K H B psi)
           (fun _ => p) q := by
   unfold inducedBcZ activeBCZ
-  let S := condFibre K.edgeFinset psi
-  let weight := fun rho : ConfigSpace (Sym2 V) => bcWeight H B p q rho
-  calc
-    (∑ rho ∈ S, weight rho) = ∑ rho : {rho // rho ∈ S}, weight rho :=
-      Finset.sum_subtype S (fun _ => Iff.rfl) weight
-    _ = ∑ eta, weight ((edgeSubsetFibreEquiv K psi) eta) :=
-      (Equiv.sum_comp (edgeSubsetFibreEquiv K psi)
-        (fun rho => weight rho.1)).symm
-    _ = ∑ eta, edgeSubsetExteriorEdgeFactor K H psi p *
-        activeBCWeight K (edgeSubsetInducedWiring K H B psi)
-          (fun _ => p) q eta := by
-      apply Finset.sum_congr rfl
-      intro eta _
-      exact bcWeight_edgeSubsetFibre_eq_induced
-        K H B hKH psi p q eta
-    _ = edgeSubsetExteriorEdgeFactor K H psi p *
-        ∑ eta, activeBCWeight K (edgeSubsetInducedWiring K H B psi)
-          (fun _ => p) q eta := by rw [Finset.mul_sum]
+  rw [sum_condFibre_eq_sum_edgeSubsetFibreConfig K psi (bcWeight H B p q), Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro eta _
+  exact bcWeight_edgeSubsetFibre_eq_induced K H B hKH psi p q eta
 
 /-! ## E. Conditional laws -/
 
@@ -474,11 +473,10 @@ lemma edgeSubsetFibreCondEventMass_eq_ambientSum
           (fun _ => (1 : Real)) rho *
         condBcProb H B p q K.edgeFinset psi rho := by
   classical
-  let S := condFibre K.edgeFinset psi
   let term := fun rho : ConfigSpace (Sym2 V) =>
     (restrictActive K ⁻¹' A).indicator (fun _ => (1 : Real)) rho *
       condBcProb H B p q K.edgeFinset psi rho
-  have hrestrict : (∑ rho, term rho) = ∑ rho ∈ S, term rho := by
+  have hrestrict : (∑ rho, term rho) = ∑ rho ∈ condFibre K.edgeFinset psi, term rho := by
     symm
     apply Finset.sum_subset (Finset.subset_univ _)
     intro rho _ hrho
@@ -487,35 +485,20 @@ lemma edgeSubsetFibreCondEventMass_eq_ambientSum
       exact hrho
     unfold term condBcProb
     rw [ite_eq_right hnot, mul_zero]
-  symm
-  calc
-    (∑ rho, term rho) = ∑ rho ∈ S, term rho := hrestrict
-    _ = ∑ rho : {rho // rho ∈ S}, term rho :=
-      Finset.sum_subtype S (fun _ => Iff.rfl) term
-    _ = ∑ eta, term ((edgeSubsetFibreEquiv K psi) eta) :=
-      (Equiv.sum_comp (edgeSubsetFibreEquiv K psi)
-        (fun rho => term rho.1)).symm
-    _ = edgeSubsetFibreCondEventMass K H B psi p q A := by
-      unfold edgeSubsetFibreCondEventMass term
-      apply Finset.sum_congr rfl
-      intro eta _
-      change
-        (restrictActive K ⁻¹' A).indicator (fun _ => (1 : Real))
-            (edgeSubsetFibreConfig K psi eta) *
-          condBcProb H B p q K.edgeFinset psi
-            (edgeSubsetFibreConfig K psi eta) =
-        A.indicator (fun _ => (1 : Real)) eta *
-          condBcProb H B p q K.edgeFinset psi
-            (edgeSubsetFibreConfig K psi eta)
-      by_cases heta : eta ∈ A
-      · rw [Set.indicator_of_mem heta,
-          Set.indicator_of_mem (show
-            edgeSubsetFibreConfig K psi eta ∈ restrictActive K ⁻¹' A by
-              simpa using heta)]
-      · rw [Set.indicator_of_notMem heta,
-          Set.indicator_of_notMem (show
-            edgeSubsetFibreConfig K psi eta ∉ restrictActive K ⁻¹' A by
-              simpa using heta)]
+  change _ = ∑ rho, term rho
+  rw [hrestrict, sum_condFibre_eq_sum_edgeSubsetFibreConfig K psi term]
+  unfold edgeSubsetFibreCondEventMass term
+  apply Finset.sum_congr rfl
+  intro eta _
+  by_cases heta : eta ∈ A
+  · rw [Set.indicator_of_mem heta,
+      Set.indicator_of_mem (show
+        edgeSubsetFibreConfig K psi eta ∈ restrictActive K ⁻¹' A by
+          simpa using heta)]
+  · rw [Set.indicator_of_notMem heta,
+      Set.indicator_of_notMem (show
+        edgeSubsetFibreConfig K psi eta ∉ restrictActive K ⁻¹' A by
+          simpa using heta)]
 
 end
 
