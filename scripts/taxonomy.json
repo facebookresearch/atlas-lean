@@ -28715,7 +28715,7 @@
   "WantedExt/Physics/GriffithEnergyBalanceWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/HahnSpinEchoWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/HelicalMotionWanted": {"to": "Physics/fields-electromagnetism", "title": "Charged particle motion"},
-  "WantedExt/Physics/HelmholtzOutgoingGreensWanted": {"to": "Physics/waves-and-acoustics", "title": "Acoustic Helmholtz equation and Green's-function radiation"},
+  "WantedExt/Physics/HelmholtzOutgoingGreensWanted": {"to": "Physics/waves-and-acoustics", "title": "Acoustic Helmholtz equation and Green's-function radiation", "folder": "acoustic-helmholtz-and-radiation"},
   "WantedExt/Physics/HomologyMassLuminosityWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/IsotropicElasticModuliWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/JosephsonPhaseEquationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
