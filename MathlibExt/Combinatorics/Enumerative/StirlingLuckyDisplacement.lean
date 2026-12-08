@@ -1139,9 +1139,8 @@ public theorem extremely_lucky_eq_of_displacement_eq (n : ℕ) (w w' : Fin (2 * 
     (ExtremelyLuckyDisplacement.le_of_eq_second hw' hw (fun j => (second_iff j).symm)
       (fun j hj => (eq_at_second j ((second_iff j).mp hj)).symm) i)
 
-/-- If a car is lucky, its one-based position plus its preferred spot is at most `2 * n`.
-Earlier cars preferring at most this spot must all park below it; each larger preference
-occurs only twice. -/
+/-- Let `w` be a Stirling permutation of order `n`. If car $j+1$ is lucky, then
+$(j+1) + w_j \le 2n$. -/
 public theorem stirling_lucky_position_add_pref_le {n : ℕ} {w : Fin (2 * n) → ℕ}
     (hw : IsStirlingPermutation n w) (j : Fin (2 * n)) (hj : j.val + 1 ∈ stirlingLuckySet w) :
     j.val + 1 + w j ≤ 2 * n := by
