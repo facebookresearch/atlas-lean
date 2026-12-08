@@ -6,11 +6,13 @@ $$f(x) - Q_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!} \prod_{j=0}^{n} (x - x_j).$$
 
 For $x$ not a node, the function $F(y) = f(y) - Q_n(y) - \lambda \prod_j (y - x_j)$, with $\lambda$ chosen so that $F(x) = 0$, has $n + 2$ zeros in $[a, b]$, and Rolle's theorem applied $n + 1$ times gives a zero $\xi$ of $F^{(n+1)}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Rolle's theorem](../../real-functions/differential-calculus/rolle-theorem.md)
 

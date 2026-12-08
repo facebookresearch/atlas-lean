@@ -1,3 +1,3 @@
 # Conditioning Space
 
-The intercept and the standardized genotype vectors of the already selected SNPs.
+The span of the all-ones vector and the columns of `Z` indexed by `s`.
