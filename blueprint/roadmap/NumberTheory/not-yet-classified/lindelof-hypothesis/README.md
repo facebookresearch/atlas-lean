@@ -10,7 +10,7 @@
 - [Hardy Littlewood Upper Bound](hardy-littlewood-upper-bound.md)
 - [Bourgain Upper Bound](bourgain-upper-bound.md)
 - [Zero Lower Bound](zero-lower-bound.md)
-- [Conjecture holds](conjecture-holds.md)
+- [The Lindelöf hypothesis, as a statement](conjecture-holds.md)
 - [Conjecture iff C62a eq zero holds](conjecture-iff-c62a-eq-zero-holds.md)
 - [Convexity Upper Bound holds](convexity-upper-bound-holds.md)
 - [Hardy Littlewood Upper Bound holds](hardy-littlewood-upper-bound-holds.md)
