@@ -13,8 +13,7 @@ Consider the setting of [price-payment equilibria with bankruptcy costs, fire sa
 ## Proof depends on
 
 - [Price-payment map is a monotone self-map](price-payment-map-is-a-monotone-self-map.md): $\Phi$ maps $[0, \bar p] \times [q_{\min}, q_0]$ into itself and is monotone.
-- [The greatest fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md) and [the least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md): applied to $\Phi$ on the complete lattice $\mathcal{D}$.
-- The complete-lattice property of $\mathcal{D}$ is checked on the page.
+- [The greatest fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md) and [the least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md): applied to $\Phi$ on the complete lattice $[0, \bar p] \times [q_{\min}, q_0]$, ordered componentwise.
 
 ## Sources
 

@@ -16,7 +16,7 @@ $$
 
 ## Proof depends on
 
-- The explicit solution comes from the Riccati page, linked under Depends on; the remaining steps are checked on the page.
+- The explicit solution comes from the Riccati page, linked under Depends on.
 
 ## Sources
 

@@ -10,7 +10,7 @@ Consider the setting of [price-payment equilibria with bankruptcy costs, fire sa
 
 ## Remarks
 
-Weber and Weske (2017, Lemma 3.1) state: "The function $\Phi$ is a monotone self-map on $\mathcal{D}$" for $\lambda \in [0, 1]^n$.
+Weber and Weske (2017, Lemma 3.1) state, for $\lambda \in [0, 1]^n$: "The function $\Phi$ has the following properties: (a) $\Phi$ is bounded: For all $(p, q) \in [0, \bar p] \times [q_{\min}, q_0]$: $\Phi(p, q) \ge (0, q_{\min})$ and $\Phi(p, q) \le (\bar p, q_0)$, (b) $\Phi$ is monotone: For $(p_1, q_1) \le (p_2, q_2)$: $\Phi(p_1, q_1) \le \Phi(p_2, q_2)$."
 
 ## Depends on
 
@@ -19,7 +19,7 @@ Weber and Weske (2017, Lemma 3.1) state: "The function $\Phi$ is a monotone self
 
 ## Proof depends on
 
-- Essential net worths exist, are unique and are monotone, linked under Depends on: part 2 and the function $g_i$ from its proof.
+- Essential net worths exist, are unique and are monotone, linked under Depends on: part 2.
 
 ## Sources
 
