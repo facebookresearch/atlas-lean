@@ -30,7 +30,7 @@ https://doi.org/10.1073/pnas.1315642110.
 
 @[expose] public section
 
-namespace WantedExt.Biology.PositionalInformationWanted
+namespace Domains.Biology.Dynamics.PositionalInformation
 
 open MeasureTheory
 
@@ -71,4 +71,4 @@ noncomputable def gaussianApproximation (L : ℝ) (mean noise : ℝ → ℝ) : �
   Real.logb 2 L - (1 / L) *
     ∫ x in Set.Icc 0 L, localGaussianErrorEntropy (positionalError mean noise x)
 
-end WantedExt.Biology.PositionalInformationWanted
+end Domains.Biology.Dynamics.PositionalInformation

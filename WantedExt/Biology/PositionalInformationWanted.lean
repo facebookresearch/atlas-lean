@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PositionalInformation
+public import Domains.Biology.Dynamics.PositionalInformation
 public import MathlibExt.InformationTheory.ConditionalEntropy
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -19,6 +19,8 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 @[expose] public section
 
 namespace WantedExt.Biology.PositionalInformationWanted
+
+open Domains.Biology.Dynamics.PositionalInformation
 
 open MeasureTheory
 open scoped ENNReal ContDiff
