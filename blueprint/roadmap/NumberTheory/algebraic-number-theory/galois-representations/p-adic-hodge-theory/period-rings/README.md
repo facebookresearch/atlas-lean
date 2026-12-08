@@ -66,6 +66,7 @@ The folder has pages for:
 - [Colmez's Fundamental Lemma](colmez-fundamental-lemma.md)
 - [B_e is an almost Euclidean, hence principal ideal, domain](b-e-is-a-principal-ideal-domain.md)
 - [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md)
+- [Fontaine's equivalence for Z_p-representations and étale φ-modules over O_E](fontaine-integral-phi-module-equivalence.md)
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md)
 - [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md)
 - [Purity of the graded pieces of the slope filtration](purity-of-the-graded-pieces-of-the-slope-filtration.md)
