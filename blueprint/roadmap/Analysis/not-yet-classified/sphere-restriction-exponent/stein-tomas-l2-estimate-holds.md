@@ -1,7 +1,7 @@
 # Stein Tomas L2 Estimate holds
 
-The Stein--Tomas `L²` estimate holds: the Fourier extension from the unit two-sphere is bounded from
-`L²(S²)` to `L⁴(ℝ³)`.
+The statement that the Stein--Tomas `L²` estimate holds: the Fourier extension from the unit
+two-sphere is bounded from `L²(S²)` to `L⁴(ℝ³)`.
 
 ## Sources
 

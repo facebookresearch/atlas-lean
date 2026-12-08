@@ -20,7 +20,7 @@ then `A(N) / 2 ^ f(N)` tends to infinity. For every sufficiently large interval,
 `√(N / 3)` supplies a Singer difference set whose lifts give the required lower bound.
 
 Source: T. F. Bloom, Erdős Problems, Problem #861, https://www.erdosproblems.com/861 (status
-SOLVED). UnsolvedMath record UM-30007063 (`EP-861`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007063 (`EP-861`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sidon is `MathlibExt`'s `Set.IsSidon`; `A(N)` counts all Sidon subsets, including the empty set and
 singletons. `A(N) = 2^{(1 + o(1)) f(N)}` is `log₂ A(N) / f(N) → 1`. formal-conjectures has no
@@ -42,10 +42,9 @@ private theorem sidonSubsetsUpTo_mono : Monotone sidonSubsetsUpTo := by
     (Finset.mem_powerset.mp hsub).trans (Finset.Icc_subset_Icc_right h), hSidon⟩
 
 /--
-**Erdős Problem 861, first question: positive answer.** Let $A(N)$ be the number of Sidon
-subsets of $\{1, \dots, N\}$, including the empty set and the singletons, and let $f(N)$ be the
-largest size of a Sidon subset of $\{1, \dots, N\}$. Then $A(N) / 2^{f(N)} \to \infty$ as
-$N \to \infty$.
+**Erdős Problem 861, first question, as a statement.** Let $A(N)$ be the number of Sidon subsets of
+$\{1, \dots, N\}$, including the empty set and the singletons, and let $f(N)$ be the largest size of
+a Sidon subset of $\{1, \dots, N\}$. Then $A(N) / 2^{f(N)} \to \infty$ as $N \to \infty$.
 
 Saxton and Thomason proved $A(N) \ge 2^{(1.16 + o(1)) \sqrt{N}}$ (Theorem 2.11), and
 $f(N) \sim \sqrt{N}$, so $A(N) / 2^{f(N)} \ge 2^{(0.16 + o(1)) \sqrt{N}} \to \infty$.

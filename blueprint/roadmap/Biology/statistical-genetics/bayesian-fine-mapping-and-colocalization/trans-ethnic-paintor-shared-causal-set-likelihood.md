@@ -14,12 +14,13 @@ where $\phi(\cdot\,; m, S)$ is the multivariate normal density.
 
 **Posterior.** By Bayes' theorem the posterior of a causal configuration is proportional to $\prod_p \phi(Z_{l,p}; \cdot) P(C_l; \gamma)$, and the posterior probability that SNP $j$ is causal is the sum of these posteriors over configurations with $C_{lj} = 1$.
 
-## Depends on
-
-- [Posterior inclusion probability](pip.md)
 ## Expansion
 
 The mean $\Sigma_p(\lambda_p \circ C)$ is the LD-induced NCP: a tag SNP $j$ inherits $\sum_c r_{p,jc}\lambda_{pc}$ from the causal SNPs $c$. Because allele frequencies and LD differ between populations, the same causal configuration produces different Z-score patterns, so the product over populations sharpens the posterior where LD in one population breaks a correlation present in another. The annotation effects $\gamma$ are log-odds of causality and are fitted across loci by expectation–maximization, while the NCPs are approximated from the observed Z-scores. In practice $\Sigma_p$ is regularized to be positive definite, the Z-scores are whitened by the inverse Cholesky factor, and the number of causal SNPs per locus is capped at two or three so the sum over configurations is tractable.
+
+Statement prerequisites:
+
+- [Posterior inclusion probability](pip.md)
 
 ## Sources
 
