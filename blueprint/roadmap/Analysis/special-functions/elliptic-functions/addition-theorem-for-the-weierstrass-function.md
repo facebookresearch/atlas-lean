@@ -16,11 +16,9 @@ at `0` is `0`. For a half-period `w` (`w ∉ Λ`, `2w ∈ Λ`) and `z` as in the
 the points `w'`, `z + w'` and `z - w'` stay outside `Λ` and `℘(z) ≠ ℘(w')`; both sides are continuous in `w'` there, and
 the identity holds for the `w'` near `w` with `2w' ∉ Λ`, so it holds at `w` by continuity.
 
-## Depends on
+## Expansion
 
-This node has no prerequisites.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Elliptic functions without poles are constant](elliptic-functions-without-poles-are-constant.md)
 
