@@ -15,3 +15,4 @@
 - [Funnel hashing: squared-logarithmic worst-case probes for a greedy table](funnel-hashing-bounds.md)
 - [Squared-logarithmic lower bound for greedy worst-case probes](greedy-worst-case-lower-bound.md)
 - [Refutation of Yao's worst-case conjecture](yao-conjecture-refuted.md)
+- [First Free Probe Index](first-free-probe-index.md)

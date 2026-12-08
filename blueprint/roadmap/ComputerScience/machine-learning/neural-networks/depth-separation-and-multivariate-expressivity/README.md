@@ -1,0 +1,15 @@
+# Depth separation and multivariate expressivity
+
+Multivariate expressivity bounds and depth-width tradeoffs for feedforward networks: hyperplane-arrangement upper and lower bounds on linear regions, width-bounded universal approximation, high-dimensional radial and smooth depth separations, and compositional approximation without the curse of dimensionality.
+
+- [Upper bound on linear regions of deep ReLU networks](deep-relu-linear-region-upper-bound.md)
+- [Exponential-in-depth lower bound on ReLU linear regions](deep-relu-linear-region-lower-bound.md)
+- [Width-bounded universal approximation for deep ReLU networks](width-bounded-relu-universal-approximation.md)
+- [Eldan–Shamir radial depth separation between two and three layers](radial-function-depth-separation.md)
+- [Depth-width separation for the Euclidean ball and smooth functions](smooth-function-depth-separation.md)
+- [Compositional approximation without the curse of dimensionality](hierarchical-compositional-approximation.md)
+
+## Related topics
+
+- [Depth separation for ReLU networks](../oscillation-lower-bound-for-iterated-tent-maps/depth-separation.md): univariate ReLU depth separation via iterated tent maps
+- [Finite-sample expressivity of two-layer ReLU networks](../../supervised-learning/finite-sample-expressivity-of-relu-networks/exists-relu-net-eq.md): finite-sample memorization by two-layer ReLU networks
