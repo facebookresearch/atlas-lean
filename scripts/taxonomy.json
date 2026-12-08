@@ -26329,6 +26329,7 @@
   "WantedExt/Biology/WaveletMoranWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/WeakChimerasWanted": {"to": "Biology/mathematical-neuroscience", "title": "Weak chimeras in phase oscillator networks"},
   "WantedExt/Biology/WeakEntropyTumorWanted": {"to": "Biology/population-dynamics", "title": "Phase-field models of tumor growth"},
+  "WantedExt/Biology/WeakMutationPathwayProbabilityWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/WeaklyPenalizedElasticityWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WellsRileyWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
