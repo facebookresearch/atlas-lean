@@ -22,11 +22,14 @@ open BooleanCube MeasureTheory
 open Cslib.MachineLearning.PACLearning
 open scoped BigOperators NNReal ENNReal
 
-/-- The Fourier indices of degree at most `k`. -/
+/-- For natural numbers `n, k`, the family of subsets `S ⊆ {0, …, n-1}` with `|S| ≤ k`, including
+the empty set. -/
 def lowDegreeIndices (n k : ℕ) : Finset (Finset (Fin n)) :=
   (Finset.univ : Finset (Fin n)).powerset.filter (fun S => S.card ≤ k)
 
-/-- The empirical Fourier coefficient computed from the labeled sample. -/
+/-- For `m` labelled Boolean vectors `(x_j, y_j)` and a coordinate set `S`, the coefficient is
+`m⁻¹ ∑_{j=1}^m σ(y_j) ∏_{i ∈ S} σ(x_{j,i})`, where `σ(true) = 1` and `σ(false) = -1`. It is zero
+when `m = 0`. -/
 noncomputable def empiricalCoeff (n m : ℕ) (data : LabeledSample (BoolCube n) Bool m)
     (S : Finset (Fin n)) : ℝ :=
   (∑ j : Fin m, cubeVal (data j).2 * cubeChi n S (data j).1) / (m : ℝ)
@@ -59,12 +62,15 @@ On the same event, lattice rounding recovers every Fourier coefficient, reconstr
 equals the target's sign representation, and the learner returns the target exactly.
 Thus the class is learned with error zero and failure probability at most `δ`.
 
-The final conjunct gives a uniform sample bound with constant `4`, an explicit natural
-ceiling, and at most one example of rounding overhead, expressing
-`O(4^k * (k * log (n+1) + log (1/δ)))` examples. It includes `n = 0`, where one example
-suffices, and imposes no condition `k ≤ n`.
+The final conjunct gives a sample size `m` with
+`m ≤ ⌈4 * 4^k * (k * log (n+1) + log (1/δ))⌉` and `m ≤ 4 * 4^k * (k * log (n+1) + log (1/δ)) + 1`
+for which the learner learns the class with error zero and failure probability at most `δ`,
+that is `O(1 + 4^k * (k * log (n+1) + log (1/δ)))` examples. No condition `k ≤ n` is imposed.
 
-Source: Ryan O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014.
+Source: Ryan O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014,
+§3.4, Theorem 3.36 and Exercises 1.11(b), 3.36, for exact learning and coefficient rounding.
+The explicit sample and ceiling bounds are the quantitative formulation here, not bounds
+stated in Theorem 3.36.
 -/
 public theorem_wanted exact_learning_of_fourier_degree_le (n k : ℕ) (hk : 1 ≤ k)
     (δ : ℝ≥0) (hδ0 : 0 < δ) (hδ1 : δ < 1) :
