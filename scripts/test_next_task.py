@@ -288,6 +288,83 @@ class Picking(unittest.TestCase):
         self.assertIn({"node_id": "Algebra/t1", "pull_requests": [7]}, json.loads(out)["taken_by"])
         self.assertEqual(site.open_listings, [None, "1"])
 
+    def test_more_than_thirty_pages_of_open_pull_requests_are_read(self) -> None:
+        # 3,501 open pull requests on 36 pages, more than the 30 once read: with a token GraphQL's cursor reads them
+        # all, and without one REST reads page after page until a short one.
+        pages = [[pull(100 * page + number) for number in range(100)] for page in range(1, 36)]
+        pages.append([pull(9000, body=ITEMS[0]["article_id"])])
+        every = sorted(row["number"] for rows in pages for row in rows)
+        site = Site(open_pages=pages)
+        with mock.patch.object(next_task, "request", site):
+            self.assertEqual(sorted(row["number"] for row in next_task.open_pulls(REPO, "secret")), every)
+        self.assertEqual(site.open_listings, [None] + [str(page) for page in range(1, 36)])
+        site = Site(open_pages=pages)
+        with mock.patch.object(next_task, "request", site):
+            self.assertEqual(sorted(row["number"] for row in next_task.open_pulls(REPO, None)), every)
+        self.assertEqual([url for url, _ in site.read], [f"{OPEN}{page}" for page in range(1, 37)])
+        # The claim on the last page holds its task.
+        code, out, err = run(Site(open_pages=pages), "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn({"node_id": "Algebra/t1", "pull_requests": [9000]}, json.loads(out)["taken_by"])
+
+    def test_a_partial_listing_of_open_pull_requests_stops_it(self) -> None:
+        # Past the 30 pages once read, a page that is malformed, empty while more follow, an API error, or a cursor
+        # that is missing or comes back stops the script rather than return the pull requests read so far.
+        pages = [[pull(100 * page + number) for number in range(100)] for page in range(1, 41)]
+        nodes = [Site.graphql(row) for row in pages[34]]
+        for answer in ({"pageInfo": {"endCursor": "35", "hasNextPage": True}, "nodes": None},
+                       {"pageInfo": {"endCursor": "35", "hasNextPage": True}},
+                       {"nodes": nodes},
+                       {"pageInfo": {"endCursor": "35", "hasNextPage": "yes"}, "nodes": nodes},
+                       {"pageInfo": {"endCursor": "35", "hasNextPage": True}, "nodes": []},
+                       {"pageInfo": {"endCursor": None, "hasNextPage": True}, "nodes": nodes},
+                       {"pageInfo": {"endCursor": "", "hasNextPage": True}, "nodes": nodes},
+                       {"pageInfo": {"endCursor": "5", "hasNextPage": True}, "nodes": nodes},
+                       None, "errors"):
+            site = Site(open_pages=pages)
+            listing = site.open_listing
+
+            def open_listing(sent, answer=answer, listing=listing):
+                if sent["variables"]["after"] != "34":
+                    return listing(sent)
+                if answer == "errors":
+                    return json.dumps({"errors": [{"type": "RATE_LIMITED"}]}).encode()
+                return json.dumps({"data": {"repository": {"pullRequests": answer}}}).encode()
+
+            with self.subTest(answer=answer), mock.patch.object(site, "open_listing", open_listing), \
+                    mock.patch.object(next_task, "request", site), self.assertRaises(next_task.Failure):
+                next_task.open_pulls(REPO, "secret")
+            self.assertEqual(site.open_listings, [None] + [str(page) for page in range(1, 34)])
+        # So does a malformed REST page past the 30th.
+        site = Site(open_pages=pages)
+        site.pages[f"{OPEN}35"] = b"{}"
+        with mock.patch.object(next_task, "request", site), \
+                self.assertRaisesRegex(next_task.Failure, "did not list what it should"):
+            next_task.open_pulls(REPO, None)
+
+        # A listing that never ends stops at the bound, on either path, rather than loop.
+        class Endless(Site):
+            def open_listing(self, sent):
+                at = int(sent["variables"]["after"] or 0)
+                self.open_listings.append(sent["variables"]["after"])
+                return self.pull_page([pull(at + 1)], True, str(at + 1))
+
+            def __call__(self, url, token=None, media=None, data=None):
+                if url.startswith(OPEN):
+                    self.read.append((url, token))
+                    return self.full
+                return super().__call__(url, token, media, data)
+
+            full = json.dumps(pages[0]).encode()
+
+        bound = f"on more than {next_task.OPEN_PAGES} pages of 100, more than this script reads"
+        for token in ("secret", None):
+            site = Endless()
+            with self.subTest(token=token), mock.patch.object(next_task, "request", site), \
+                    self.assertRaisesRegex(next_task.Failure, bound):
+                next_task.open_pulls(REPO, token)
+            self.assertEqual(len(site.read), next_task.OPEN_PAGES)
+
     def test_closing_an_earlier_pull_request_does_not_hide_a_later_claim(self) -> None:
         first = [pull(number) for number in range(1, 101)]
         claim = pull(101, body=ITEMS[0]["article_id"])
