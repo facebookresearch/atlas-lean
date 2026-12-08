@@ -23,7 +23,7 @@ same network, and backward cancellation on a four-vertex network.
 
 namespace MathlibExtTest.GraphTheory.FordFulkersonTermination
 
-open WantedExt.GraphTheory.FordFulkersonTermination
+open MathlibExt.GraphTheory.FordFulkersonTermination
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 
 private def capacity (a b : Fin 2) : ℝ := if a = 0 ∧ b = 1 then 2 else 0
