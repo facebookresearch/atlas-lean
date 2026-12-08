@@ -1,4 +1,4 @@
-# Inventory sequences end in short loops
+# The inventory loop conjecture, as a statement
 
 Let $a_1 < \dots < a_n$ and $b_1, \dots, b_n$ be
 positive integers, and iterate the inventory step starting from the pair of rows
@@ -7,7 +7,7 @@ increasing list of the distinct integers occurring in either row together with t
 number of times each of them occurs in the two rows combined. Then there are a natural number
 $t$ and a $p \in \{1, 2, 3\}$ such that the $(t + p)$-th iterate equals the $t$-th iterate.
 
-Resolved in the affirmative: the process is the counting (inventory) map on multisets. Bronstein
+The process is the counting (inventory) map on multisets. Bronstein
 and Fraenkel proved that every start is ultimately periodic, and the enumeration of all cycles
 (Sauerberg and Shu, re-derived by Cain and Enin) shows that every cycle has length 1, 2 or 3.
 

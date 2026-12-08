@@ -12,6 +12,14 @@ $$u^*(t)=\min\Bigl\{\max\Bigl\{0,\ \frac{(\lambda_4(t)-\lambda_1(t))\,s(t)}{2}\B
 
 where $(s,e,i,r)$ is its state and the adjoint functions solve $\dot\lambda_1=-\lambda_1(-\beta i-u)-\lambda_2\beta i-\lambda_4u$, $\dot\lambda_2=\gamma(\lambda_2-\lambda_3)$, $\dot\lambda_3=1+\beta s(\lambda_1-\lambda_2)+\mu(\lambda_3-\lambda_4)$, $\dot\lambda_4=0$, with the transversality conditions $\lambda_i(T)=0$, $i=1,\dots,4$.
 
+Moreover $\lambda_4\equiv0$, so $u^*(t)=\min\{\max\{0,-\lambda_1(t)s(t)/2\},u_{\max}\}$ for almost every $t\in[0,T]$.
+
+**Theorem (plasma-only and combined problems).** For the problem $(OC_3)$ of maximizing $J_3(p)=\int_0^T\bigl(-i(t)-p(t)^2\bigr)\,dt$ over the admissible plasma controls $p$ (with $u\equiv0$), and for the problem $(OC_5)$ of maximizing $J_5(u,p)=\int_0^T\bigl(-i(t)-u(t)^2-p(t)^2\bigr)\,dt$ over the admissible pairs, with fixed final time $T>0$, there is an optimal solution. Every optimal control of $(OC_3)$ satisfies
+
+$$p^*(t)=\min\Bigl\{\max\Bigl\{0,\ \frac{(\lambda_4(t)-\lambda_3(t))\,r(t)\,i(t)}{2}\Bigr\},\ p_{\max}\Bigr\}\quad\text{for almost every } t\in[0,T],$$
+
+where $(s,e,i,r)$ is its state and the adjoint functions solve $\dot\lambda_1=\beta i(\lambda_1-\lambda_2)$, $\dot\lambda_2=\gamma(\lambda_2-\lambda_3)$, $\dot\lambda_3=1+\beta s(\lambda_1-\lambda_2)+(\mu+p\,r)(\lambda_3-\lambda_4)$, $\dot\lambda_4=p\,i\,(\lambda_3-\lambda_4)$, with the transversality conditions $\lambda_i(T)=0$, $i=1,\dots,4$. Every optimal pair $(u^*,p^*)$ of $(OC_5)$ satisfies both projection formulas, for $u^*$ and for $p^*$, for almost every $t\in[0,T]$, with these adjoint equations but for the first, which is $\dot\lambda_1=-\lambda_1(-\beta i-u)-\lambda_2\beta i-\lambda_4u$, as in the vaccination problem.
+
 ## Remarks
 
 **The source's version.** Couras, Area, Nieto, Silva and Torres state their Theorem 1 as: "The optimal control problem $(OC_{1})$ with fixed final time $T$ admits a unique optimal solution $\left(s^{*}(\cdot),e^{*}(\cdot),i^{*}(\cdot),r^{*}(\cdot)\right)$ associated to the optimal control $u^{*}(\cdot)$ given by $u^{*}(t)=\min\left\{\max\left\{0,\frac{(\lambda_{4}(t)-\lambda_{1}(t))\,s(t)}{2}\right\},u_{\max}\right\}$ on $[0,T]$, where the adjoint functions $\lambda_{i}$ satisfy" the adjoint system above, "with the transversality conditions $\lambda_{i}(T)=0$, $i=1,\ldots,4$" (Section 3), where $(OC_1)$ maximizes $J_1$ over the admissible controls. Their proof obtains the formula from the maximality condition of the Pontryagin Maximum Principle, which "holds almost everywhere on $[0,T]$" (Section 3); the statement gives the formula for almost every $t$, see the Expansion.

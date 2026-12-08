@@ -7,4 +7,4 @@
 - [Vertex cover of a hypergraph](is-vertex-cover.md)
 - [Strongly minimal cover](is-strongly-minimal-cover.md)
 - [Aharoni's strongly minimal cover conjecture](bounded-edges-strongly-minimal-cover.md)
-- [Aharoni's strongly minimal cover conjecture is false](bounded-edges-strongly-minimal-cover-ref.md)
+- [Negation of Aharoni's strongly minimal cover conjecture, as a statement](bounded-edges-strongly-minimal-cover-ref.md)
