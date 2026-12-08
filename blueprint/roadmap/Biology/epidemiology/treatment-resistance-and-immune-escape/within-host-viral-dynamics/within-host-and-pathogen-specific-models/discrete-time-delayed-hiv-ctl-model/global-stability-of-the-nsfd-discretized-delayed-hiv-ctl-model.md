@@ -36,7 +36,7 @@ The source's claims beyond the statement above.
 
 - "Any solution $(X_n, Y_n, V_n, Z_n)$ of model (3) with initial conditions (4) is positive and ultimately bounded." (Vaz and Torres, arXiv:2205.02199v1, Lemma 1)
 - "Moreover, we show that the equilibrium points are the same of the continuous model." (Vaz and Torres, arXiv:2205.02199v1, Section 3)
-- "Clearly, $\mathcal{R}_{1}=\dfrac{\mathcal{R}_{0}(\lambda c\mu-\beta saN)}{\lambda c\mu}<\mathcal{R}_{0}.$" (Vaz and Torres, arXiv:2205.02199v1, Section 3.1)
+- "Clearly, $\mathcal{R}_{1}=\dfrac{\mathcal{R}_{0}(\lambda c\mu-\beta saN)}{\lambda c\mu}<\mathcal{R}_{0}.$" (display set inline) (Vaz and Torres, arXiv:2205.02199v1, Section 3.1)
 - "We can see from the previous relations that $E^*$ exists when $\mathcal{R}_1 < 1 < \mathcal{R}_0$ and $\overline{E}$ only exists if $\mathcal{R}_0 > \mathcal{R}_1 > 1$." (Vaz and Torres, arXiv:2205.02199v1, Section 3.1)
 
 ## Sources
