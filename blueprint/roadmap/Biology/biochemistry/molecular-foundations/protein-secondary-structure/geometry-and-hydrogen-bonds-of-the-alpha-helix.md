@@ -1,12 +1,12 @@
 # Geometry and hydrogen bonds of the α helix
 
-An α helix is a coil of the protein backbone with 3.6 residues in each turn and 5.4 Å between successive turns, stabilized by hydrogen bonds between backbone N–H and C=O groups four residues apart.
+An ideal regular α-helix model is a positive-radius circular coil of the protein backbone with 3.6 residues in each turn and 5.4 Å between successive turns, stabilized in the geometric sense specified below by hydrogen bonds between backbone N–H and C=O groups four residues apart.
 
-**Statement.** In an α helix each turn of the backbone contains $3.6$ amino-acid residues, and the distance between successive turns (the pitch) is $5.4$ Å. The helix is stabilized by hydrogen bonds between backbone N–H and C=O groups four residues apart (McMurry, *Organic Chemistry*, Section 26.9).
+**Statement.** In this ideal regular α-helix model each turn of the backbone advances the continuous residue coordinate by $3.6$, and the distance between successive turns (the pitch) is $5.4$ Å. These values are exact idealizations. The helix is stabilized, in the sense of the geometric bonding surrogate below, by hydrogen bonds between backbone N–H and C=O groups four residues apart (McMurry, _Organic Chemistry_, Section 26.9).
 
-## Context
+Lengths use the three-dimensional Euclidean metric and are measured in ångströms. Residues are indexed by all integers in the N-to-C direction, with integer residue coordinates on the circular helix and N–H donors and C=O acceptors at every residue; chain ends, defects and missing-donor exceptions are omitted. N, H and carbonyl O positions are obtained from fixed local offsets rotated and translated with the backbone.
 
-Protein structure. The first source gives the 3.6 residues per turn, the 5.4 Å per turn and the hydrogen bonds between N–H and C=O groups four residues apart. The page says nothing about which amino acids form or break helices, about bent or distorted helices, or about the 3₁₀ and π helices.
+A donor N–H at residue $j$ and carbonyl O at residue $i$ satisfy the fixed geometric bonding criterion exactly when $j=i+4$. The criterion requires an N–O distance of at most $2.8$ Å and a straight N–H···O arrangement with H strictly between distinct N and O atoms. The N–O cutoff and exact collinearity are explicit modeling conventions, rather than universal chemical criteria supplied by the cited sources. Stabilization is represented only by these bonds; no energy function or global thermodynamic stability is asserted.
 
 ## Sources
 
