@@ -22,13 +22,15 @@ namespace WantedExt.Biology.MicrotubuleLengthWanted
 open Filter Set
 open scoped Topology
 
-/-- Parameters after scaling length by `L₀` and time by `1 / λ⁺_{s→g}`.
-The indices `0` and `1` denote plus and minus ends. Speeds are divided by
-`L₀ * λ⁺_{s→g}`; all rates are divided by `λ⁺_{s→g}`. Thus `rescue 0 = 1`,
-`tubulin = T_tot / L₀`, `halfSaturation = F_{1/2} / L₀`, and
-`strength = γ * L₀ / λ⁺_{s→g}`. The characteristic length is now `ℓ₀ = 1`,
-and the source's `η⁺` and `η⁻` are `strength / catastrophe 0` and
-`strength / catastrophe 1`. -/
+/-- Parameters after scaling length by `L₀` and time by `1 / λ⁺_{s→g}`. The indices `0` and `1`
+denote plus and minus ends. Speeds are divided by `L₀ * λ⁺_{s→g}`; all rates are divided by
+`λ⁺_{s→g}`. Thus `rescue 0 = 1`, `tubulin = T_tot / L₀`, `halfSaturation = F_{1/2} / L₀`, and
+`strength = γ * L₀ / λ⁺_{s→g}`. The characteristic length is now `ℓ₀ = 1`, and the source's `η⁺` and
+`η⁻` are `strength / catastrophe 0` and `strength / catastrophe 1`. `count` is the number `N` of
+microtubules; at the end `i`, `growth i` and `shrink i` are the scaled growth and shrinkage speeds
+`v_g` and `v_s`, and `rescue i` and `catastrophe i` the scaled rates `λ_{s→g}` and `λ_{g→s}`;
+`minimumCatastrophe` is the scaled `λ_min`. The scaling follows Table 2 of Nelson, Rolls, Ciocanel
+and McKinley, Bulletin of Mathematical Biology 86 (2024), 58. -/
 structure Parameters where
   count : ℕ
   tubulin : ℝ
@@ -40,12 +42,17 @@ structure Parameters where
   minimumCatastrophe : ℝ
   strength : ℝ
 
-/-- The nondimensional mean-field vector field. A state is `(ℓ, g)` with
-`g 0 = g⁺` and `g 1 = g⁻`. The critical length is `shrink 0 * log 2`, since
-`rescue 0 = 1`. Clamping shape-function arguments at zero extends their
-nonnegative domains to the ambient real state space. On the physical box
-this is exactly the source's system. The common catastrophe floor is scaled
-by the plus-end rescue rate; the minus-end rescue rate remains in its equation. -/
+/-- The nondimensional mean-field vector field. A state is `(ℓ, g)` with `g 0 = g⁺` and `g 1 = g⁻`;
+the field sends it to `(ℓ', g')` with
+`ℓ' = (growth 0 * g 0 + growth 1 * g 1) * (tubulin - count * ℓ) / (halfSaturation + tubulin - count * ℓ) - (shrink 0 * (1 - g 0) + shrink 1 * (1 - g 1)) * ψ (max ℓ 0 / (shrink 0 * log 2))`
+and
+`g' i = (1 - g i) * rescue i - g i * max minimumCatastrophe (catastrophe i + strength * φ (max ℓ 0))`.
+The critical length is `shrink 0 * log 2`, since `rescue 0 = 1`. Clamping shape-function arguments
+at zero extends their nonnegative domains to the ambient real state space. On the physical box this
+is exactly the system (5) of Definition 3.2 of Nelson, Rolls, Ciocanel and McKinley, Bulletin of
+Mathematical Biology 86 (2024), 58, after the scaling described for `Parameters`. The common
+catastrophe floor is scaled by the plus-end rescue rate; the minus-end rescue rate remains in its
+equation. -/
 noncomputable def field (p : Parameters) (φ ψ : ℝ → ℝ)
     (x : ℝ × (Fin 2 → ℝ)) : ℝ × (Fin 2 → ℝ) :=
   ((p.growth 0 * x.2 0 + p.growth 1 * x.2 1) *
@@ -64,12 +71,15 @@ each interior initial state, its closed physical box is forward invariant
 (also for boundary initial states and solutions on finite time intervals),
 and it has exactly one interior equilibrium.
 
-The shape function `φ` is continuous and non-decreasing, and locally Lipschitz on
-[0, ∞), with `φ 0 = -1`, `φ 1 = 0`, and derivative `1` at `1`.
-The remaining assumptions on `φ` and `ψ` are those of Definitions 2.1 and 3.1.
-Here “increasing” for `ψ` is read strictly, as in the positive-shrinkage
-argument of Proposition 3.3. Local Lipschitz regularity of `φ` is required
-for uniqueness of solutions. No Weibull specialization is imposed.
+The parameters satisfy `0 < count`, `count < tubulin` (the source's `T̃ > N ℓ₀` with `ℓ₀ = 1`),
+`0 < halfSaturation`, `0 < growth i`, `0 < shrink i` and `0 < rescue i` for both ends,
+`rescue 0 = 1`, `0 < minimumCatastrophe < catastrophe i` for both ends, and `0 ≤ strength`.
+
+The shape function `φ` is continuous and non-decreasing, and locally Lipschitz on [0, ∞), with
+`φ 0 = -1`, `φ 1 = 0`, and derivative `1` at `1`. The remaining assumptions on `φ` and `ψ` are those
+of Definitions 2.1 and 3.1. Here “increasing” for `ψ` is read strictly, as in the positive-shrinkage
+argument of Proposition 3.3. The local Lipschitz condition on `φ` is an assumption of this
+statement; Definition 2.1 does not include it. No Weibull specialization is imposed.
 
 Sources: Anna C. Nelson, Melissa M. Rolls, Maria-Veronica Ciocanel, Scott A.
 McKinley, “Minimal Mechanisms of Microtubule Length Regulation in Living
