@@ -16,7 +16,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 namespace WantedExt.Biology.DiscreteSingleDelayWanted
 
-/-- Parameters of the intravenous glucose tolerance test model, with the stated restrictions. -/
+/-- Parameters of the discrete single-delay model of the intravenous glucose tolerance test: real
+numbers `G_b`, `I_b`, `V_g`, `D_g`, `K_xgI`, `T_gh`, `K_xi`, `V_i`, `T_igmax`, `G_star`, `τ_g`, `γ`
+and `I_ΔG`, with `G_b`, `I_b`, `V_g`, `D_g`, `K_xgI`, `K_xi`, `V_i`, `T_igmax`, `G_star` and `τ_g`
+positive and `0 ≤ γ`; `T_gh` and `I_ΔG` are unrestricted. -/
 structure Params where
   G_b : ℝ
   I_b : ℝ
@@ -43,11 +46,14 @@ structure Params where
   τ_g_pos : 0 < τ_g
   γ_nonneg : 0 ≤ γ
 
-/-- Glucose concentration increment from the intravenous bolus. -/
+/-- Glucose concentration increment from the intravenous bolus, `G_Δ = D_g / V_g`. -/
 noncomputable def Params.G_Δ (p : Params) : ℝ := p.D_g / p.V_g
 
-/-- Positive-glucose trajectories continuous on `[0, ∞)`, satisfying the fixed-delay equations
-with right derivatives at every nonnegative time, and the history and bolus data. -/
+/-- `IsSolution p G I`: `G t > 0` for every real `t`; `G t = G_b` for `t < 0`; `G 0 = G_b + G_Δ` and
+`I 0 = I_b + I_ΔG * G_Δ`; `G` and `I` are continuous on `[0, ∞)`; and at every `t ≥ 0` the right
+derivatives (derivatives within `[t, ∞)`) are `G' t = -K_xgI * I t * G t + T_gh / V_g` and
+`I' t = -K_xi * I t + (T_igmax / V_i) *
+((G (t - τ_g) / G_star) ^ γ / (1 + (G (t - τ_g) / G_star) ^ γ))`, with real powers. -/
 def IsSolution (p : Params) (G I : ℝ → ℝ) : Prop :=
   (∀ t : ℝ, 0 < G t) ∧
   (∀ t : ℝ, t < 0 → G t = p.G_b) ∧
