@@ -4,7 +4,7 @@ For a finite Wang tile set $T$, there exists an $\mathbf{Alt}^2$ product model i
 
 ## Proof
 
-Every $\mathbf{Alt}^2$ product model is a $\mathbf K^2$ product model. Conversely, if a $\mathbf K^2$ product model $M$ satisfies $\varphi_T$ at every world, Marx takes a submodel $M^*$ whose frame is a substructure of the frame of $M$ with commuting total accessibility functions. Then $M^*$ is an $\mathbf{Alt}^2$-model and $\varphi_T$ is true at every world of $M^*$.
+Every $\mathbf{Alt}^2$ product model is a $\mathbf K^2$ product model. Conversely, if a $\mathbf K^2$ product model $M$ satisfies $\varphi_T$ at every world, Marx takes a model $M^*$ on the same worlds as $M$, with its valuation, whose accessibility relations are commuting total functions contained in those of $M$. Then $M^*$ is an $\mathbf{Alt}^2$-model and $\varphi_T$ is true at every world of $M^*$.
 
 ## Depends on
 
