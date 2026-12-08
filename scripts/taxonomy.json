@@ -2179,6 +2179,7 @@
   "WantedExt/ComputerScience/ClosureAnalysisCubicCost": {"to": "ComputerScience/programming-language-semantics", "title": "0-CFA control-flow analysis"},
   "WantedExt/ComputerScience/ClosureAnalysisCubicWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/CoalitionCountsWanted": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
+  "WantedExt/ComputerScience/CompletenessThresholdWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/ConfusionCountsWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Bayes classifier"},
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
