@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.HopfianQuotientFullyInvariantKourovka2Problem72
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.72 (D. M.
 Smirnov; question of G. Baumslag). UnsolvedMath record UM-00700142 (`KOU-2.72`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `F = FreeGroup (Fin n)`; `V` fully invariant in `N` means `φ(V) ⊆ V` for every endomorphism `φ` of
 `N`, which makes `V` characteristic in `N` and so normal in `F`; normality of `V` is listed as a

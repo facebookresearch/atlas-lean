@@ -8,11 +8,13 @@ $$
 
 Here the division is rational. This normalization is different from both the average element order $\psi(G)/|G|$ and the cyclic comparison $\psi(G)/\psi(C_{|G|})$. The trivial group has $\sigma(C_1)=1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sum of element orders](sum-of-element-orders.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page defines the invariant.
 

@@ -12,15 +12,15 @@ $$\partial_t p - \Delta p - 2 \nabla \log n \cdot \nabla p = \bigl(r(1 - n) + 1\
 
 $$\partial_t n - \Delta n = n \Bigl[\bigl(1 - s + s(1 - p)^2\bigr)\bigl(r(1 - n) + 1\bigr) - 1\Bigr].$$
 
-At $p = 1$ the population declines to $\max\{0, 1 - s / (r(1 - s))\}$, so the drive eradicates the population when $r < s / (1 - s)$; the frequency dynamics are bistable with threshold $(2s - 1)/s$ when $s > 1/2$.
-
-## Depends on
-
-None; this page states the reaction-diffusion model directly.
+At $p = 1$ the population converges to $\max\{0, 1 - s / (r(1 - s))\}$ from every positive initial density, so the drive eradicates the population when $r < s / (1 - s)$; the frequency dynamics are bistable with threshold $(2s - 1)/s$ when $s > 1/2$.
 
 ## Expansion
 
 The source introduces the frequency form with: "Defining $n(t, x) = n_D(t, x) + n_O(t, x)$ the total population density and $p(t, x) = \frac{n_D(t, x)}{n(t, x)}$ the proportion of allele $D$, we find that the equivalent system satisfied by $(p, n)$ is" its System (3), with general birth and death rates (Section 1.3); its Section 1.6 takes "$D(n) = 1$, $B(n) = r(1 - n) + 1$". The density feedback multiplies the selection term by the wild-type birth rate $r(1 - n) + 1$, as in the source's System (10), whose frequency equation has the right-hand side $(r(1-n)+1)sp(1-p)\left(p - \frac{2s-1}{s}\right)$.
+
+Statement prerequisites:
+
+None; this page states the reaction-diffusion model directly.
 
 ## Sources
 

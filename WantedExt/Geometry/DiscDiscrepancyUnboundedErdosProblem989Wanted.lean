@@ -25,7 +25,7 @@ namespace MathlibExt.Geometry.DiscDiscrepancyUnboundedErdosProblem989Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #989, https://www.erdosproblems.com/989 (status
-SOLVED). UnsolvedMath record UM-30007112 (`EP-989`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007112 (`EP-989`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is an infinite set of points of `EuclideanSpace ℝ (Fin 2)` with finitely many points in each
 disc (otherwise `|A ∩ C|` is infinite for some disc and `f` is trivially unbounded). Circles of

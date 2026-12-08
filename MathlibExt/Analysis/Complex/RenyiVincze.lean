@@ -30,7 +30,8 @@ is a positive multiple of the exponential. The theorem `conjecture_refuted` prov
 showing that the successive coefficient ratios satisfy $(n+1)a_{n+1}/a_n = 1$.
 -/
 
-/-! Source record `AMR-022-2032__2302032`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-2032`), CC BY 4.0. -/
 
 /-!
 # Hayman Research Problems in Function Theory, Problem 2.32 — Clause list

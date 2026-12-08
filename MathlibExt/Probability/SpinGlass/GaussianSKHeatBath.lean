@@ -14,7 +14,7 @@ Portions of this file are adapted from the following files in OpenAI's `openai/m
 * `lean/ComparatorChallenges/SKBarriers.lean`: reflected couplings and the local-field site update.
 * `lean/ComparatorChallenges/SKHighTemperature.lean`: conditional variance and Rayleigh formulas.
 * `lean/ComparatorChallenges/SKRatio.lean`: mixing at a specified total variation tolerance.
-Copyright (c) OpenAI.
+The source files and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI (the repository credits its artifacts to an unnamed OpenAI model).
 Adapted portions: `symCoupling`, `energySum`, `fieldSum`, `gibbsMass`, `siteUpdate`,

@@ -13,3 +13,4 @@
 
 - [Higher-order unification](higher-order-unification/README.md)
 - [Kan filling in cubical type theories](kan-filling-in-cubical-type-theories/README.md)
+- [Voevodsky's general initiality conjecture for dependent type theories](initiality-conjecture-for-dependent-type-theories.md)
