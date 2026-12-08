@@ -9,6 +9,7 @@ A backward stochastic differential equation $Y_t = \xi + \int_t^T g(s, Y_s, Z_s)
 - [Existence and uniqueness for BSDEs with Lipschitz generators](bsde-exists-unique.md)
 - [Nonlinear Feynman–Kac formula, classical case](bsde-feynman-kac-of-classical.md)
 - [Nonlinear expectations and their BSDE representation](nonlinear-expectations-and-bsde-representation/README.md)
+- [Numerical schemes for BSDEs](numerical-schemes/README.md)
 
 ## Related topics
 
@@ -17,4 +18,3 @@ A backward stochastic differential equation $Y_t = \xi + \int_t^T g(s, Y_s, Z_s)
   g-expectations are nonlinear expectations in the sense of that topic.
 - [Martingales and optional stopping](../../martingales/README.md): a solution of a BSDE is a
   nonlinear (g-)martingale; with $g = 0$, $Y$ is the martingale $\mathbb E[\xi \mid F_t]$.
-- [Numerical schemes for BSDEs](numerical-schemes/README.md)

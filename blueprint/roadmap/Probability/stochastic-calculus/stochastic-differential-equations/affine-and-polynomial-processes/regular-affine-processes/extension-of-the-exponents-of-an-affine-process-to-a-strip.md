@@ -18,7 +18,7 @@ $P_tf_u(x) = e^{\phi(t, u) + \langle\psi(t, u), x\rangle}$ for all $x \in D$ and
 
 ## Proof depends on
 
-None among the pages here.
+- [Exponential moments of a finite measure are holomorphic on a strip](exponential-moments-of-a-finite-measure-on-a-strip.md)
 
 ## Proof outline
 

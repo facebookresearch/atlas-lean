@@ -44,10 +44,8 @@ The source obtains $\psi$ on $\mathcal Q$ from $h(x) = \Phi(t, u)^{-1}g(t, u, x)
 measurable solutions of Cauchy's equation (Aczél, *Functional Equations and their Applications*, 1966, Section 2.2). A proof must establish, as
 pages of their own:
 
-- that a Borel measurable $G : D \to \mathbb{C}$ with $G(x + \xi) = G(x)G(\xi)$ for all $x, \xi \in D$ that vanishes nowhere on $D$ is of the form $G(x) = e^{\langle x, w\rangle}$ for
-  some $w \in \mathbb{C}^d$: extend $G$ to $\mathbb{R}^d$ by $G(x - y) = G(x)/G(y)$, a measurable homomorphism into $\mathbb{C}^\times$, which is continuous and hence exponential;
-- that $h$ vanishes nowhere on $D$ for $(t, u) \in \mathcal Q$. Nonvanishing on all of $D$ is needed in the first item: a zero of $h$ at $x_0$ forces $h = 0$ only on $x_0 + D$, and
-  for $m \ge 1$, the Borel function equal to $1$ where $x_I = 0$ and to $0$ elsewhere is multiplicative on $D$, equals $1$ at $0$ and is not exponential.
+- that every nowhere-zero Borel measurable $G : D \to \mathbb{C}$ satisfying $G(x+\xi)=G(x)G(\xi)$ on $D$ has the form $G(x)=e^{\langle x,w\rangle}$ for some $w\in\mathbb{C}^d$;
+- that $h$ vanishes nowhere on $D$ for $(t,u)\in\mathcal Q$.
 
 The existing page on additive functionals measurable along curves credits a
 wanted declaration and does not supply either step.

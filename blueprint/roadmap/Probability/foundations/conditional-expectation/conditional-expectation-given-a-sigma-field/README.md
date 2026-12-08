@@ -31,4 +31,3 @@ $E(X \mid \mathcal F)$, so every version equals $X$ almost surely.
 ## Sources
 
 - R. Durrett, *Probability: Theory and Examples*, 5th ed., Section 4.1 (definition, existence and uniqueness of conditional expectation) (version read: the author's January 2019 PDF).
-- [Pull-out property of conditional expectation](cond-exp-mul-of-strongly-measurable-left.md): a factor measurable for the conditioning σ-field comes out

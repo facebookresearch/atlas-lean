@@ -28,14 +28,15 @@ real on $(p_-, p_+)$, so that $A(x)$ is real; this also depends on the branch.
 
 ## Proof depends on
 
-None among the pages here.
+- [Saddlepoint of the exponent in the Heston call-price integral](saddlepoint-of-the-heston-exponent.md)
+- [The real part of the Heston limiting function is largest on the real axis](real-part-of-the-heston-limiting-function-off-the-real-axis.md)
 
 The source proves the expansion in its Section 6. It writes the call price as an inverse Fourier transform along a horizontal contour,
 using Lee's Fourier inversion formula for calls (Lee, J. Comput. Finance 7 (2004), Theorem 5.1) and the martingale property of $e^X$
 (Keller-Ressel, Math. Finance 21 (2011), Theorem 2.5); rescales the integrand; expands the rescaled characteristic function (its
 Lemma 6.1); moves the contour through the saddlepoint $ip^*(x)$ (its Definition 6.6 and Lemma 6.7, after Bleistein and Handelsman, 1975),
 with a technical estimate (its Lemma 6.4); and expands the integral (its Proposition 6.9). It uses facts from Forde and Jacquier
-(Int. J. Theor. Appl. Finance 12 (2009)) about the explosion time of the moment generating function. These four works and the Section 6 lemmas are not linked from
+(Int. J. Theor. Appl. Finance 12 (2009)) about the explosion time of the moment generating function. These four works and the other Section 6 steps are not linked from
 this page.
 
 ## Sources
