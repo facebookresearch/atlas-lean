@@ -25195,6 +25195,7 @@
   "WantedExt/Analysis/HaymanRobertson39Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Robertson's conjecture on odd univalent functions"},
   "WantedExt/Analysis/HaymanSphericalAreaRatioWanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Spherical area and valence of meromorphic functions"},
   "WantedExt/Analysis/HeatKernelWanted": {"to": "Analysis/partial-differential-equations", "title": "Heat equation"},
+  "WantedExt/Analysis/HelmholtzLerayWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "WantedExt/Analysis/HermanProblem290Wanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Linearization of circle diffeomorphisms"},
   "WantedExt/Analysis/HessianEstimatesWanted": {"to": "Analysis/partial-differential-equations", "title": "Hessian estimates for the σ₂ equation"},
   "WantedExt/Analysis/HigherOrderBriotBouquetAMR22Problem1036Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Briot–Bouquet equations"},
