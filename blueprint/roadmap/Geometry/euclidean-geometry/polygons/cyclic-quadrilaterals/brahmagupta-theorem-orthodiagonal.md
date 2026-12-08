@@ -4,11 +4,13 @@ Let $ABCD$ be a convex quadrilateral inscribed in a circle of the Euclidean plan
 
 So in a convex orthodiagonal cyclic quadrilateral the perpendicular from the intersection of the diagonals to one side bisects the opposite side. With $M$ as origin, $A = (a, 0)$, $C = (c, 0)$, $B = (0, b)$, $D = (0, d)$, the power of the point $M$ with respect to the circle gives $|MA| \cdot |MC| = |MB| \cdot |MD|$ (Mathlib's [`EuclideanGeometry.mul_dist_eq_mul_dist_of_cospherical`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L109 "EuclideanGeometry.mul_dist_eq_mul_dist_of_cospherical")), and as $M$ lies inside both chords this is $ac = bd$ with signs, which is exactly the condition for the midpoint $(a/2, d/2)$ to lie on the line through $M$ with direction $(b, c)$ perpendicular to $BC$. This is distinct from [Brahmagupta's formula](../brahmagupta-area.md) for the area.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the pages; the statement uses only a circle, lines and midpoints.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the pages; the coordinate argument above uses the power of a point along two lines, which Mathlib proves.
 
