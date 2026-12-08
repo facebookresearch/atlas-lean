@@ -33,5 +33,5 @@ Note that conforming subspaces $V_h \subset V$ and $Q_h \subset Q$ do not automa
 
 ## Sources
 
-- [M. Fortin, An analysis of the convergence of mixed finite element methods, *RAIRO Anal. Numér.* 11 (1977), 341–354](https://doi.org/10.1051/m2an/1977110403411), Lemma 1, pp. 342–343.
+- [M. Fortin, An analysis of the convergence of mixed finite element methods, *RAIRO Anal. Numér.* 11 (1977), 341–354](https://doi.org/10.1051/m2an/1977110403411), No. 4, Lemma 4.1 and Proposition 4.1, pp. 346–349 (the sufficiency direction; the necessity direction is from Boffi, Brezzi and Fortin below).
 - [D. Boffi, F. Brezzi, and M. Fortin, *Mixed Finite Element Methods and Applications*, Springer, 2013](https://doi.org/10.1007/978-3-642-36519-5), Section 5.4.3, Proposition 5.4.3, pp. 296–298.

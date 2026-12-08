@@ -28,5 +28,5 @@ with $C$ depending only on $\|a\|$, $\|b\|$, $\alpha_h$ and $\beta_h$.
 
 ## Sources
 
-- [F. Brezzi, On the existence, uniqueness and approximation of saddle-point problems arising from Lagrangian multipliers, *RAIRO Anal. Numér.* 8 (1974), 129–151](https://doi.org/10.1051/m2an/197408R201291), Section 2, Theorem 2.1, pp. 136–139.
+- [F. Brezzi, On the existence, uniqueness and approximation of saddle-point problems arising from Lagrangian multipliers, *RAIRO Anal. Numér.* 8 (1974), 129–151](https://doi.org/10.1051/m2an/197408R201291), Section 2, Theorem 2.1 and Corollary 2.1, pp. 140–142.
 - [D. Boffi, F. Brezzi, and M. Fortin, *Mixed Finite Element Methods and Applications*, Springer, 2013](https://doi.org/10.1007/978-3-642-36519-5), Section 5.2.2, Theorem 5.2.2, pp. 278–280.

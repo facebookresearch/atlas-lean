@@ -8,7 +8,7 @@ $$
 \|u - u_N\|_{H^1(\mathbb{T})} \le C \, N^{1 - s} |u|_{H^s(\mathbb{T})} \qquad (s \ge 1).
 $$
 
-2. (**Chebyshev weighted Galerkin**) On $(-1, 1)$ with $u(\pm 1) = 0$ and Chebyshev weight $w(x) = (1 - x^2)^{-1/2}$, the weighted Dirichlet bilinear form $a_w(u, v) = \int_{-1}^1 u' (v w)'\,dx$ is continuous and coercive on $H^1_{w,0}(-1, 1)$ (since $\int_{-1}^1 u' (u w)'\,dx \ge \frac{1}{4} \int_{-1}^1 |u'|^2 w\,dx$). Consequently, by Céa's lemma and Chebyshev approximation estimates, the polynomial Galerkin solution $u_N \in \mathcal{P}_N \cap H^1_{w,0}(-1, 1)$ satisfies
+2. (**Chebyshev weighted Galerkin**) Let $w(x) = (1 - x^2)^{-1/2}$, $f \in L^2_w(-1, 1)$, and let $u \in H^1_{w,0}(-1, 1)$ solve $a_w(u, v) = \int_{-1}^{1} f v w\,dx$ for all $v \in H^1_{w,0}(-1, 1)$, with $a_w(u, v) = \int_{-1}^{1} u'(vw)'\,dx$ (the weak form of $-u'' = f$, $u(\pm 1) = 0$). The form $a_w$ is continuous and coercive on $H^1_{w,0}(-1, 1)$ ($\int_{-1}^{1} u'(uw)'\,dx \ge \frac{1}{4} \int_{-1}^{1} |u'|^2 w\,dx$). If $u_N \in \mathcal{P}_N \cap H^1_{w,0}(-1, 1)$ solves the same equation for all $v \in \mathcal{P}_N \cap H^1_{w,0}(-1, 1)$, and $u \in H^s_w(-1, 1)$ with $s \ge 1$, then
 
 $$
 \|u - u_N\|_{H^1_w(-1, 1)} \le C \, N^{1 - s} \|u\|_{H^s_w(-1, 1)} \qquad (s \ge 1).
