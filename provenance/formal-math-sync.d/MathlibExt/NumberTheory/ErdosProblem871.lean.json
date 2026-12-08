@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem871.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fd15ccb8855603ae85be36c166fd4b6d33b75f8d019073722706cab5a8cc6f2c", "rationale": "moved from WantedExt/NumberTheory/ErdosProblem871Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem871Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring of `conjecture_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
