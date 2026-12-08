@@ -52,9 +52,10 @@ open Finset Convexity
 
 open MeasureTheory ProbabilityTheory
 
-/-- A kernel causal Bayesian network on nodes `Fin n` in topological order
-(Forré TCI Def 5.15, without input nodes): each node has parents among the
-earlier nodes and a Markov kernel from its parents' values. -/
+/-- **Kernel causal Bayesian network.** A kernel causal Bayesian network on nodes `Fin n` in
+topological order (Forré TCI Def 5.15, without input nodes), node `k` taking values in a standard
+Borel space `Ω k`: each node has parents among the earlier nodes and a Markov kernel from its
+parents' values. -/
 structure KernelCBN (n : ℕ) (Ω : Fin n → Type*) [∀ i, MeasurableSpace (Ω i)]
     [∀ i, StandardBorelSpace (Ω i)] where
   /-- The parents of node `k`, among `0, …, k - 1`. -/
@@ -71,7 +72,9 @@ variable {n : ℕ} {Ω : Fin n → Type*} [∀ i, MeasurableSpace (Ω i)]
 
 instance (k : Fin n) : IsMarkovKernel (c.kernel k) := c.isMarkovKernel k
 
-/-- The values of the parents of `⟨m, h⟩` read off a prefix assignment. -/
+/-- **Parent values read off a prefix assignment.** For a node `⟨m, h⟩` of the network (so
+`h : m < n`) and an assignment `x` of values to the nodes `0, …, m - 1`, the values of the parents
+of `⟨m, h⟩` read off `x`: each parent `j` gets the value `x j`. -/
 def parentValues (m : ℕ) (h : m < n) (x : (i : Fin m) → Ω (Fin.castLE h.le i)) :
     (j : c.pa ⟨m, h⟩) → Ω (Fin.castLE (⟨m, h⟩ : Fin n).2.le j) :=
   fun j => x ⟨j.1.1, j.1.2⟩
