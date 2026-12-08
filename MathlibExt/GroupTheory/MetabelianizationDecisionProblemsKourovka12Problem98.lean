@@ -37,7 +37,8 @@ namespace MathlibExt.GroupTheory.MetabelianizationDecisionProblemsKourovka12Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.98 (V. E.
-Shpil'rain). UnsolvedMath record UM-00700915 (`KOU-12.98`), dataset ulamai/UnsolvedMath v1.8.0.
+Shpil'rain). UnsolvedMath record UM-00700915 (`KOU-12.98`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Words over `F = F(x₀, …, x_{n-1})` are coded as `List (Fin n × Bool)`, as in
 `WordProblemSolvableShared`. A recursively defined normal subgroup is a recursively enumerable one
@@ -484,10 +485,9 @@ private theorem word_of_derived (hR : IsRecursivelyEnumerable R) (hD : WordProbl
     · exact Or.inl hc
 
 /--
-**Kourovka 12.98(a) has a positive answer.** For every natural number $n$ and every recursively
-enumerable normal subgroup $R$ of the free group $F$ on $n$ generators, with commutator subgroup
-$[R, R]$, the word problem for $F / R$ is solvable if and only if the word problem for $F / [R, R]$
-is solvable.
+**Kourovka 12.98(a), as a statement.** For every natural number $n$ and every recursively enumerable
+normal subgroup $R$ of the free group $F$ on $n$ generators, with commutator subgroup $[R, R]$, the
+word problem for $F / R$ is solvable if and only if the word problem for $F / [R, R]$ is solvable.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.98 (V. E.
