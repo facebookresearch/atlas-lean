@@ -7,9 +7,23 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+# Reaction quotient and equilibrium constant
+
+Defines the reaction quotient, reaction equilibrium, and thermodynamic equilibrium constant.
+The specification proves the weighted logarithm formula, equilibrium electrical correction,
+scaling and standard-state identities, and the ion-transfer ratio and its injectivity.
+
+Source: H. DeVoe, *Thermodynamics and Chemistry*, 2nd ed., Chemistry LibreTexts edition,
+§11.8.1, Eqs. (11.8.3)–(11.8.11), for the quotient, its logarithm, the equilibrium condition
+and the exponential formula for the constant; the source does not state the scaling,
+change-of-standard-state and potential-difference clauses, which are stated here without a
+source:
+https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/11%3A_Reactions_and_Other_Chemical_Processes/11.08%3A_The_Thermodynamic_Equilibrium_Constant
+-/
 
 @[expose] public section
 
@@ -38,6 +52,34 @@ noncomputable def thermodynamicEquilibriumConstant {ι : Type*} [Fintype ι]
     (ν μ₀ : ι → ℝ) (R T : ℝ) : ℝ :=
   Real.exp (-(∑ i, ν i * μ₀ i) / (R * T))
 
+private theorem quotient_pos {ι : Type*} [Fintype ι] (ν a : ι → ℝ)
+    (ha : ∀ i, 0 < a i) : 0 < reactionQuotient ν a := by
+  exact Finset.prod_pos fun i _ ↦ Real.rpow_pos_of_pos (ha i) _
+
+private theorem quotient_log {ι : Type*} [Fintype ι] (ν a : ι → ℝ)
+    (ha : ∀ i, 0 < a i) :
+    Real.log (reactionQuotient ν a) = ∑ i, ν i * Real.log (a i) := by
+  unfold reactionQuotient
+  rw [Real.log_prod fun i _ ↦ (Real.rpow_pos_of_pos (ha i) _).ne']
+  simp_rw [Real.log_rpow (ha _)]
+
+private theorem quotient_relative {ι : Type*} [Fintype ι] (ν μ μ₀ φ : ι → ℝ)
+    (z : ι → ℤ) (R T F : ℝ) :
+    reactionQuotient ν (fun i ↦ relativeActivity (μ i) (μ₀ i) R T F (z i) (φ i)) =
+      Real.exp (((∑ i, ν i * μ i) - (∑ i, ν i * μ₀ i) -
+        F * ∑ i, ν i * (z i : ℝ) * φ i) / (R * T)) := by
+  rw [← Real.exp_log (quotient_pos ν _ fun i ↦ relativeActivity_pos ..),
+    quotient_log ν _ (fun i ↦ relativeActivity_pos ..)]
+  simp only [relativeActivity, Real.log_exp]
+  congr 1
+  simp_rw [mul_div, mul_sub]
+  simp_rw [div_eq_mul_inv]
+  rw [← Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+  congr 2
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
 /-- Reaction quotient and thermodynamic equilibrium constant for finitely many species,
 with real stoichiometric numbers, positive dimensionless relative activities, and positive
 `R`, `T` and `F`.
@@ -45,7 +87,8 @@ with real stoichiometric numbers, positive dimensionless relative activities, an
 The quotient is the product of activities to their stoichiometric powers, and its logarithm
 is the stoichiometric sum of their logarithms. Activities may depend on temperature,
 pressure, composition and reaction progress; the statement compares given activity vectors.
-Equal participating activities give equal quotients; a change in their weighted logarithmic sum changes the quotient.
+Equal participating activities give equal quotients; a change in their weighted logarithmic sum
+changes the quotient.
 
 At reaction equilibrium, charge conservation and a common electric potential for all
 participating charged species are sufficient to identify the quotient with
@@ -69,7 +112,7 @@ change-of-standard-state and potential-difference clauses, which are stated here
 source:
 https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/11%3A_Reactions_and_Other_Chemical_Processes/11.08%3A_The_Thermodynamic_Equilibrium_Constant
 -/
-theorem_wanted reactionQuotient_spec {ι : Type*} [Fintype ι]
+public theorem reactionQuotient_spec {ι : Type*} [Fintype ι]
     (ν μ₀ : ι → ℝ) (z : ι → ℤ) (R T F : ℝ)
     (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) :
     (∀ (a : ι → ℝ), (∀ i, 0 < a i) →
@@ -106,5 +149,81 @@ theorem_wanted reactionQuotient_spec {ι : Type*} [Fintype ι]
           relativeActivity μIon μStd R T F zIon φ₁ =
         Real.exp (-((zIon : ℝ) * F * (φ₂ - φ₁)) / (R * T)) ∧
       Function.Injective (fun δ : ℝ ↦ Real.exp (-((zIon : ℝ) * F * δ) / (R * T))))
+    := by
+  have hRT : R * T ≠ 0 := (mul_pos hR hT).ne'
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a ha
+    refine ⟨quotient_pos ν a ha, quotient_log ν a ha, ?_, ?_, ?_⟩
+    · intro b hb
+      rw [← quotient_log ν b hb, ← quotient_log ν a ha]
+      exact (Real.log_injOn_pos.eq_iff (quotient_pos ν b hb) (quotient_pos ν a ha)).symm
+    · intro b hb
+      unfold reactionQuotient
+      apply Finset.prod_congr rfl
+      intro i _
+      by_cases hi : ν i = 0
+      · simp [hi]
+      · rw [hb i hi]
+    · intro c _hc
+      apply Real.log_injOn_pos (quotient_pos _ a ha)
+        (Real.rpow_pos_of_pos (quotient_pos ν a ha) c)
+      rw [quotient_log _ a ha, Real.log_rpow (quotient_pos ν a ha), quotient_log ν a ha,
+        Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      ring
+  · intro μ φ a hμ
+    have hformula : reactionQuotient ν a = thermodynamicEquilibriumConstant ν μ₀ R T *
+        Real.exp (-(F * ∑ i, ν i * (z i : ℝ) * φ i) / (R * T)) := by
+      dsimp [a]
+      rw [quotient_relative, hμ, thermodynamicEquilibriumConstant, ← Real.exp_add]
+      congr 1
+      ring
+    refine ⟨hformula, ?_⟩
+    intro hz ⟨φ₀, hφ⟩
+    have helectric : (∑ i, ν i * (z i : ℝ) * φ i) = 0 := by
+      calc
+        (∑ i, ν i * (z i : ℝ) * φ i) = ∑ i, ν i * (z i : ℝ) * φ₀ := by
+          apply Finset.sum_congr rfl
+          intro i _
+          by_cases hν : ν i = 0
+          · simp [hν]
+          · by_cases hzi : z i = 0
+            · simp [hzi]
+            · rw [hφ i hν hzi]
+        _ = (∑ i, ν i * (z i : ℝ)) * φ₀ := (Finset.sum_mul ..).symm
+        _ = 0 := by rw [hz, zero_mul]
+    simpa only [helectric, mul_zero, neg_zero, zero_div, Real.exp_zero, mul_one] using
+      hformula.symm
+  · intro c _hc
+    unfold thermodynamicEquilibriumConstant
+    rw [← Real.exp_mul]
+    congr 1
+    simp_rw [mul_assoc]
+    rw [← Finset.mul_sum]
+    ring
+  · intro μ₀'
+    unfold thermodynamicEquilibriumConstant
+    rw [← Real.exp_add]
+    congr 1
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib]
+    ring
+  · intro μ φ μ₀'
+    rw [quotient_relative, quotient_relative, ← Real.exp_add]
+    congr 1
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib]
+    ring
+  · intro zIon hz μIon μStd φ₁ φ₂
+    refine ⟨?_, ?_⟩
+    · unfold relativeActivity
+      rw [← Real.exp_sub]
+      congr 1
+      ring
+    · intro δ₁ δ₂ hδ
+      have heq := Real.exp_injective hδ
+      have hzF : (zIon : ℝ) * F ≠ 0 := mul_ne_zero (Int.cast_ne_zero.mpr hz) hF.ne'
+      exact mul_left_cancel₀ hzF (neg_injective ((div_left_inj₀ hRT).mp heq))
 
 end WantedExt.Chemistry
