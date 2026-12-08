@@ -4,7 +4,9 @@ Let $P$ be a finite set of planar points with no three collinear. Draw the compl
 
 An independent set in $X(P)$ is an edge set of a plane subgraph of the fixed drawing. Consequently a proper vertex coloring of $X(P)$ is the same as a partition of the segments into crossing-free color classes, with unused colors discarded. This is not proper edge coloring of the abstract complete graph: two segments incident to the same point may use the same color. A *crossing family* is a set of pairwise properly crossing segments, so it gives a clique in $X(P)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sets with no three collinear points](../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md).
 - Line segment interiors, independent sets, cliques, and proper vertex coloring.
