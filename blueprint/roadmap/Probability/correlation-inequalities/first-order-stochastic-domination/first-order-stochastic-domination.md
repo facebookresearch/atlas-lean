@@ -7,15 +7,12 @@ measure has to be finite or normalized.
 
 ## Remarks
 
-- *The source.* Levin and Peres state: "Suppose now that $\mathcal{X}$ is a set with a partial order $\preceq$. [...] A
-  real-valued function $f$ on $\mathcal{X}$ is *increasing* if $f(x) \le f(y)$ whenever $x \preceq y$. For measures
-  $\mu$ and $\nu$ on a partially ordered set $\mathcal{X}$, $\nu$ *stochastically dominates* $\mu$, written
-  $\mu \preceq \nu$, if $E_\mu(f) \le E_\nu(f)$ for all increasing $f : \mathcal{X} \to \mathbb{R}$." (Section 22.2.2,
-  p. 307).
-- *How the page differs from the source.* The page compares the masses of measurable upper sets rather than the
-  expectations of increasing functions, on a preordered set rather than a partially ordered one, and for arbitrary
-  measures, with masses in $[0, \infty]$. It writes $\preceq_{\mathrm{st}}$ for the source's $\preceq$, with the dominated
-  measure on the left, as there.
+The source's claims beyond the statement above. Levin and Peres state: "Suppose now that $\mathcal{X}$ is a set with a
+partial order $\preceq$. We can generalize the definition of stochastic domination to probability measures $\mu$ and
+$\nu$ on $\mathcal{X}$. [...] A real-valued function $f$ on $\mathcal{X}$ is *increasing* if $f(x) \le f(y)$ whenever
+$x \preceq y$. For measures $\mu$ and $\nu$ on a partially ordered set $\mathcal{X}$, $\nu$ *stochastically dominates*
+$\mu$, written $\mu \preceq \nu$, if $E_\mu(f) \le E_\nu(f)$ for all increasing $f : \mathcal{X} \to \mathbb{R}$."
+(Section 22.2.2, p. 307).
 
 ## Sources
 
