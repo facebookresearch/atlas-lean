@@ -7,7 +7,7 @@ $$
 \leq \operatorname{area}\!\left(\bigcup_{i=1}^N D(p_i,r_i)\right).
 $$
 
-Each label keeps its own radius; the disks need not be congruent. There is no assumption of a continuous contraction in the plane. The equal-radius case answers the union-area question in TOPP 18. The companion [intersection-area comparison](intersection-area-of-disks-under-contraction.md) has the reverse inequality.
+Each label keeps its own radius; the disks need not be congruent. There is no assumption of a continuous contraction in the plane. The Open Problems Project asks the union-area question as problem 18; its entry (revised 3 Aug. 2003) records the status “Solved by K. Bezdek and R. Connelly.” The companion [intersection-area comparison](intersection-area-of-disks-under-contraction.md) has the reverse inequality.
 
 ## Depends on
 
