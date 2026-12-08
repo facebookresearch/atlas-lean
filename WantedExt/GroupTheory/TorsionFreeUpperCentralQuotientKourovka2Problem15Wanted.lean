@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.TorsionFreeUpperCentralQuotientKourovka2Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.15 (G. A.
-Karasëv). UnsolvedMath record UM-00700091 (`KOU-2.15`), dataset ulamai/UnsolvedMath v1.8.0.
+Karasëv). UnsolvedMath record UM-00700091 (`KOU-2.15`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The upper central series is Mathlib's `Subgroup.upperCentralSeries`; "nontrivial" means `Zₙ(G) ≠ G`
 and the bound means a common exponent `e ≥ 1` of `G / Zₙ(G)` (`gᵉ ∈ Zₙ(G)` for all `g`).

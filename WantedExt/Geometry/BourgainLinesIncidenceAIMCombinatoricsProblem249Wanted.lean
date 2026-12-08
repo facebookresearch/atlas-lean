@@ -26,8 +26,9 @@ namespace MathlibExt.Geometry.BourgainLinesIncidenceAIMCombinatoricsProblem249Wa
 /-!
 Source: AIM workshop Recent trends in additive combinatorics (2004), problem list collected by E.
 Croot and V. F. Lev, https://aimath.org/WWN/additivecomb/additivecomb.pdf, Problem 3.12 (J.
-Bourgain). UnsolvedMath record UM-20001124 (`AIM-COMBINATORICS-0249`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Bourgain). UnsolvedMath record UM-20001124 (`AIM-COMBINATORICS-0249`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Lines and planes are affine subspaces of `ℝ³` with direction of dimension `1` and `2`; the `n²`
 lines are distinct (a `Finset`) and `S` is finite. The hypothesis is Guth and Katz's 'no more than
