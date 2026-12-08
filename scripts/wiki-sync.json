@@ -118202,6 +118202,7 @@
 "MathlibExt.GroupTheory.DPiNormalSubgroupKourovka13Problem33Wanted.IsPiNumber": "a9bdf0c486956365",
 "MathlibExt.GroupTheory.DPiNormalSubgroupKourovka13Problem33Wanted.normalSubgroupOfDPiIsDPi": "115fceb18cda23cb",
 "MathlibExt.GroupTheory.DPiNormalSubgroupKourovka13Problem33Wanted.normalSubgroupOfDPiIsDPi_holds": "ae87562f3b6acc18",
+"MathlibExt.GroupTheory.DayFixedPointWanted.day_fixedPoint": "b83e35218ec9bb86",
 "MathlibExt.GroupTheory.DefectZeroBlockCentralizerKourovka12Problem26Wanted.HasDefectZeroBlock": "96bfc8a020decc2d",
 "MathlibExt.GroupTheory.DefectZeroBlockCentralizerKourovka12Problem26Wanted.IsPSoluble": "a029eb0fae185177",
 "MathlibExt.GroupTheory.DefectZeroBlockCentralizerKourovka12Problem26Wanted.defectZeroBlockIffPRegularCentralizer": "d0ef081fc3fd6b19",
