@@ -9,10 +9,10 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Nonlocal transport model of tumour growth](nonlocal-transport-model-of-tumour-growth/README.md)
 - [Detection power for somatic mutations](detection-power-for-somatic-mutations/README.md)
 - [Cahn–Hilliard–Darcy tumour model](cahn-hilliard-darcy-tumour-model/README.md)
+- [Cancer cell fraction estimation](cancer-cell-fraction-estimation/README.md)
 - [Chemotactic phase-field tumour control](chemotactic-phase-field-tumour-control/README.md)
 - [Stochastic free-boundary tumour control model](stochastic-free-boundary-tumour-control-model/README.md)
 - [Tumour phylogenies and clonal evolution](tumour-phylogenies-and-clonal-evolution/README.md)
-
 
 - [Age-structured microlesion model of tumour growth](age-structured-microlesion-model-of-tumour-growth/README.md)
 - [Control of the Cahn–Hilliard–Darcy tumour model](control-of-the-cahn-hilliard-darcy-tumour-model/README.md)
@@ -21,4 +21,3 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Immune extinction threshold models](immune-extinction-threshold-models/README.md)
 - [Phenotype-structured models of tumour evolution](phenotype-structured-models-of-tumour-evolution/README.md)
 - [Phenotypic switching in tumours](phenotypic-switching-in-tumours/README.md)
-- [Cancer cell fraction estimation](cancer-cell-fraction-estimation/README.md)
