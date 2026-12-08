@@ -10,6 +10,23 @@ Several senders with symmetric information simultaneously choose signals about a
 - [Sets of equilibrium outcomes are more informative than sets of collusive outcomes](sets-of-equilibrium-outcomes-are-more-informative-than-sets-of-collusive-outcomes.md)
 - [With monotone preferences individual feasibility suffices](with-monotone-preferences-individual-feasibility-suffices.md)
 - [A sender with correlated signals can add any finer information](a-sender-with-correlated-signals-can-add-any-finer-information.md)
+- [Observation Sigma](observation-sigma.md)
+- [Bayesian Signal Model](bayesian-signal-model.md)
+- [Prior](prior.md)
+- [Outcome](outcome.md)
+- [Blackwell Dominates](blackwell-dominates.md)
+- [Blackwell Strictly Dominates](blackwell-strictly-dominates.md)
+- [Profile](profile.md)
+- [Opponents Profile](opponents-profile.md)
+- [Profile Signals](profile-signals.md)
+- [Opponents Signals](opponents-signals.md)
+- [Feasible Outcomes](feasible-outcomes.md)
+- [Equilibrium Outcomes](equilibrium-outcomes.md)
+- [Collusive Outcomes](collusive-outcomes.md)
+- [Has Unique Collusive Outcome](has-unique-collusive-outcome.md)
+- [Regardless Of Preferences](regardless-of-preferences.md)
+- [Has Same Signal Access](has-same-signal-access.md)
+- [Is Blackwell Connected](is-blackwell-connected.md)
 
 ## Related topics
 
