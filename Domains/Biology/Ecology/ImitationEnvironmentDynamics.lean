@@ -113,9 +113,9 @@ in the depleted environment `n = 0` and `R₁, S₁, T₁, P₁` of the game in 
 for the focal player's strategy (cooperate, defect), columns for the co-player's.
 
 Source: introduced here, generalizing the payoff matrices of Y. Liu, L. Cao and B. Wu, "General
-non-linear imitation leads to limit cycles in eco-evolutionary dynamics", Chaos, Solitons &
-Fractals 165 (2022), 112817, numbering of arXiv:2210.10552v1 (the version read): Section 2,
-Eq. (1); the module notes give the source's version. -/
+non-linear imitation leads to limit cycles in eco-evolutionary dynamics", Chaos, Solitons & Fractals
+165 (2022), 112817, numbering of arXiv:2210.10552v1 (the version read): Section 2, Eq. (1), which
+they state for payoffs with `R₀ > T₀`, `S₀ > P₀`, `R₁ < T₁` and `S₁ < P₁`. -/
 structure Game where
   /-- Payoff of cooperation against cooperation at `n = 0`. -/
   R₀ : ℝ
@@ -149,7 +149,8 @@ def IsDominanceReversal : Prop := G.T₀ < G.R₀ ∧ G.P₀ < G.S₀ ∧ G.R₁
 `S(n) = (1 - n) S₀ + n S₁`, the first row of `A(n) = (1 - n) A₀ + n A₁`.
 
 Source: introduced here, generalizing the payoff `π_C` of Liu, Cao and Wu (2022), Section 2, the
-expression after Eq. (1); the module notes give the source's version. -/
+expression after Eq. (1), which they state for payoffs with `R₀ > T₀`, `S₀ > P₀`, `R₁ < T₁` and
+`S₁ < P₁` and states `x, n ∈ [0, 1]`. -/
 def payoffC (x n : ℝ) : ℝ :=
   ((1 - n) * G.R₀ + n * G.R₁) * x + ((1 - n) * G.S₀ + n * G.S₁) * (1 - x)
 
@@ -158,7 +159,8 @@ def payoffC (x n : ℝ) : ℝ :=
 `P(n) = (1 - n) P₀ + n P₁`, the second row of `A(n) = (1 - n) A₀ + n A₁`.
 
 Source: introduced here, generalizing the payoff `π_D` of Liu, Cao and Wu (2022), Section 2, the
-expression after Eq. (1); the module notes give the source's version. -/
+expression after Eq. (1), which they state for payoffs with `R₀ > T₀`, `S₀ > P₀`, `R₁ < T₁` and
+`S₁ < P₁` and states `x, n ∈ [0, 1]`. -/
 def payoffD (x n : ℝ) : ℝ :=
   ((1 - n) * G.T₀ + n * G.T₁) * x + ((1 - n) * G.P₀ + n * G.P₁) * (1 - x)
 
@@ -172,8 +174,10 @@ enhancement to degradation rates,
 
 with `π_C = payoffC x n` and `π_D = payoffD x n`.
 
-Source: introduced here, generalizing the imitation–environment coevolutionary model of Liu, Cao
-and Wu (2022), Section 2, Eq. (2); the module notes give the source's version. -/
+Source: introduced here, generalizing the imitation–environment coevolutionary model of Liu, Cao and
+Wu (2022), Section 2, Eq. (2), which they state for payoffs with `R₀ > T₀`, `S₀ > P₀`, `R₁ < T₁` and
+`S₁ < P₁`, states `x, n ∈ [0, 1]`, an imitation function `g` with values in `[0, 1]`, positive,
+strictly increasing and continuously differentiable, `β ≥ 0` and `ε, θ > 0`. -/
 def field (g : ℝ → ℝ) (β ε θ : ℝ) (y : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![y 0 * (1 - y 0) * (g (β * (G.payoffC (y 0) (y 1) - G.payoffD (y 0) (y 1))) -
       g (β * (G.payoffD (y 0) (y 1) - G.payoffC (y 0) (y 1)))),
@@ -185,7 +189,8 @@ def field (g : ℝ → ℝ) (β ε θ : ℝ) (y : Fin 2 → ℝ) : Fin 2 → ℝ
 read as `0`.
 
 Source: introduced here, generalizing the interior fixed point (v) of Liu, Cao and Wu (2022),
-Section 3.1; the module notes give the source's version. -/
+Section 3.1, which they state for payoffs with `R₀ > T₀`, `S₀ > P₀`, `R₁ < T₁` and `S₁ < P₁` and
+`θ > 0`. -/
 noncomputable def interiorEquilibrium (θ : ℝ) : Fin 2 → ℝ :=
   ![1 / (1 + θ), ((G.T₀ - G.R₀) + θ * (G.P₀ - G.S₀)) /
     ((G.R₁ - G.T₁ + G.T₀ - G.R₀) + θ * (G.S₁ - G.P₁ + G.P₀ - G.S₀))]

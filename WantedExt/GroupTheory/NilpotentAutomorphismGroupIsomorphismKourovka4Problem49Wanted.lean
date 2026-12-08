@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.NilpotentAutomorphismGroupIsomorphismKourovka4P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.49 (V. N.
-Remeslennikov). UnsolvedMath record UM-00700256 (`KOU-4.49`), dataset ulamai/UnsolvedMath v1.8.0.
+Remeslennikov). UnsolvedMath record UM-00700256 (`KOU-4.49`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finitely generated is `Group.FG`, nilpotent is `Group.IsNilpotent`, and `Aut G` is `MulAut G`.
 Torsion-free is written `∀ g, g ≠ 1 → ¬ IsOfFinOrder g`.

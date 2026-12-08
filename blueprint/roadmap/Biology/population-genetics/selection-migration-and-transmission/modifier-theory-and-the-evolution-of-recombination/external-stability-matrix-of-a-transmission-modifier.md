@@ -54,7 +54,9 @@ $T = \tilde T$ (p. 562). They write the selection potential as $\hat V = L/(1 - 
 $L = 1 - \hat{\bar w}/\max_i(\hat w_i)$ (Definition 1, p. 562), and show that with perfect transmission all
 haplotypes present at an equilibrium have equal marginal fitnesses (Result 1, p. 562).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Marginal fitness of an allele](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/marginal-fitness.md)
 
