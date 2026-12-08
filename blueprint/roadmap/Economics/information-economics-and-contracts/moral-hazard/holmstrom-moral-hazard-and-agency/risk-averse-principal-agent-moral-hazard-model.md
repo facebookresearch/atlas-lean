@@ -16,7 +16,7 @@ The **relaxed (first-order) program** replaces global IC by the first-order equa
 
 ## Depends on
 
-- [Expected utility of a lottery](../../choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/expected-utility.md)
+- [Expected utility of a lottery](../../../choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/expected-utility.md)
 
 ## Proof depends on
 

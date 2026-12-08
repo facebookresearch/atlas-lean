@@ -20,6 +20,4 @@ How information and incentives shape economic outcomes when parties are asymmetr
 - [Incomplete contracts and renegotiation](incomplete-contracts/README.md)
 - [Delegation](delegation/README.md)
 - [Spence signaling and equilibrium refinements](spence-signaling-and-refinements/README.md)
-- [Rothschild–Stiglitz competitive screening](rothschild-stiglitz-screening/README.md)
-- [Holmström moral hazard and limited-liability agency](holmstrom-moral-hazard-and-agency/README.md)
 - [Bibliography 2001–2026: information economics and contracts](bibliography-2001-2026-information-contracts.md)

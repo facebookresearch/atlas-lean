@@ -17,7 +17,17 @@ In this instance:
 
 ## Depends on
 
-- [Expected utility of a lottery](../../choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/expected-utility.md)
+- [Model](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/model.md)
+- [Payment](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/payment.md)
+- [Payment fin two](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/payment-fin-two.md)
+- [Agent Utility](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/agent-utility.md)
+- [Profit](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/profit.md)
+- [Limited Liability](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/limited-liability.md)
+- [Participates](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/participates.md)
+- [Best Response](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/best-response.md)
+- [Selected](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/selected.md)
+- [Is Min Pay](../../../../GameTheory/mechanism-design/hidden-action-and-observable-outcomes/is-min-pay.md)
+- [Expected utility of a lottery](../../../choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/expected-utility.md)
 
 ## Proof depends on
 

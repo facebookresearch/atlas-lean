@@ -26,7 +26,7 @@ Define two distributional conditions on $A$:
 ## Proof depends on
 
 - [Holmström risk-averse moral-hazard principal–agent problem](risk-averse-principal-agent-moral-hazard-model.md)
-- [First-order stochastic dominance raises expected utility](../../choice-and-utility/first-order-stochastic-dominance/expected-utility-le-of-first-order-domin-2.md)
+- [First-order stochastic dominance raises expected utility](../../../choice-and-utility/first-order-stochastic-dominance/expected-utility-le-of-first-order-domin-2.md)
 
 ## Expansion
 

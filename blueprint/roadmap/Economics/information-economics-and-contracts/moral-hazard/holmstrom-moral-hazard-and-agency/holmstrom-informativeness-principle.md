@@ -19,7 +19,7 @@ Augment a finite-outcome [Holmström moral-hazard problem](risk-averse-principal
 ## Proof depends on
 
 - [Holmström optimal risk-sharing rule under moral hazard](holmstrom-optimal-sharing-rule.md)
-- [Finite Jensen inequality for concave functions](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
+- [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
 
 ## Sources
 

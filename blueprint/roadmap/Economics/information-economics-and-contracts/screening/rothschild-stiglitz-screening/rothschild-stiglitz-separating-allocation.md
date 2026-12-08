@@ -25,7 +25,7 @@ Let $(W, d, u, p_L, p_H, \lambda)$ be a [Rothschild–Stiglitz insurance economy
 
 - [Non-existence of pooling equilibrium in Rothschild–Stiglitz insurance](non-existence-of-pooling-equilibrium-in-insurance.md)
 - [Single-crossing of indifference curves in the Rothschild–Stiglitz model](single-crossing-of-insurance-indifference-curves.md)
-- [Fair full insurance is optimal](../../choice-and-utility/full-insurance-at-actuarially-fair-prices/expected-utility-insured-wealth-le-full.md)
+- [Fair full insurance is optimal](../../../choice-and-utility/full-insurance-at-actuarially-fair-prices/expected-utility-insured-wealth-le-full.md)
 
 ## Sources
 
