@@ -38,7 +38,9 @@ open scoped ENNReal
 
 variable {α S : Type*} [Fintype α] [Fintype S]
 
-/-- Sum of path products for the specified letters, with a payoff at the last state. -/
+/-- Sum of path products for the specified letters, with a payoff at the last state: the empty word
+from $s$ has mass $\mathrm{last}(s)$, and the word $a w$ from $s$ has mass
+$\sum_t \mathrm{edge}(s, a, t)\,\mathrm{pathMass}(w, t)$. -/
 noncomputable def pathMass (edge : S → α → S → ℝ≥0∞) (last : S → ℝ≥0∞) :
     List α → S → ℝ≥0∞
   | [], s => last s
@@ -54,10 +56,13 @@ namespace MarkovSource
 
 variable (M : MarkovSource α S)
 
-/-- Rationality of the transition probabilities is optional in the mathematical model. -/
+/-- Every transition probability $\mathrm{row}(s)(a, t)$ is a nonnegative rational number.
+Rationality of the transition probabilities is optional in the mathematical model. -/
 def IsRational : Prop := ∀ s a t, ∃ q : ℚ≥0, M.row s (a, t) = (q : ℝ≥0∞)
 
-/-- Probability of reading a prefix, summing over every possible last state. -/
+/-- Mass of reading the prefix `w` from the initial state, summing over every possible last state:
+`pathMass` with edge weights $\mathrm{row}(s)(a, t)$ and payoff $1$ at every last state, started at
+`initial`. -/
 noncomputable def prefixMass (w : List α) : ℝ≥0∞ :=
   pathMass (fun s a t => M.row s (a, t)) (fun _ => 1) w M.initial
 
@@ -97,7 +102,9 @@ namespace StoppingSource
 
 variable (M : StoppingSource α S)
 
-/-- Rationality covers both the probabilities of emitting letters and of stopping. -/
+/-- Every entry $\mathrm{row}(s)(e)$ is a nonnegative rational number; this covers both the
+probabilities of emitting letters ($e = \mathrm{some}(a, t)$) and of stopping ($e = \mathrm{none}$).
+-/
 def IsRational : Prop := ∀ s e, ∃ q : ℚ≥0, M.row s e = (q : ℝ≥0∞)
 
 /-- First-hit mass of exactly `w`, including the final stop; not the mass of all extensions. -/
@@ -123,7 +130,8 @@ noncomputable def uniform (α : Type*) [Fintype α] : StoppingSource α Unit whe
     simp [nsmul_eq_mul, ENNReal.mul_inv_cancel])
   reachesStop s := ⟨s, .refl, by simp [PMF.ofFintype_apply]⟩
 
-/-- The extra inverse factor pays for the stop, even when `w` has no letters. -/
+/-- Under uniform letter-or-stop draws a word `w` has first-hit mass $(|\alpha| + 1)^{-(|w| + 1)}$;
+the extra inverse factor pays for the stop, even when `w` has no letters. -/
 theorem uniform_wordMass (w : List α) :
     (uniform α).wordMass w = ((Fintype.card α : ℝ≥0∞) + 1)⁻¹ ^ (w.length + 1) := by
   change pathMass _ _ w () = _

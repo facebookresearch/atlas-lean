@@ -33,9 +33,11 @@ namespace Cslib.Automata.WordProbability
 open MeasureTheory
 open scoped ENNReal
 
-/-- Extended signed expectation by positive and negative parts. As a Lebesgue expectation
-this difference is used only when the two integrals are not both infinite; the negative
-part is integrable for both word models. -/
+/-- Extended signed expectation by positive and negative parts: the difference
+$\int v^+\,d\mu - \int v^-\,d\mu$ of lower Lebesgue integrals, taken in `EReal`, where
+$v^+ = \max(v, 0)$ and $v^- = \max(-v, 0)$ take values in $[0, \infty]$. When both integrals are
+infinite this is the junk value $\top - \top = \bot$; as a Lebesgue expectation the difference is
+used only when they are not both infinite. -/
 noncomputable def signedMean {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (v : Ω → EReal) :
     EReal := (∫⁻ w, (v w).toENNReal ∂μ : ℝ≥0∞) -
     ((∫⁻ w, (-(v w)).toENNReal ∂μ : ℝ≥0∞) : EReal)

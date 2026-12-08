@@ -41,11 +41,13 @@ theorem_wanted stopping_probability (M : StoppingSource α S) : IsProbabilityMea
 of stopping from the initial state. -/
 theorem_wanted expectedLength_lt_top (M : StoppingSource α S) : M.expectedLength < ⊤
 
-/-- Linear growth of finite sums in the length prevents an infinite negative part. -/
+/-- Under a terminating source the negative part of the finite-word value has finite expectation:
+$\int \max(-\mathrm{sumValue}(w), 0)\,d\mu(w) < \infty$ for the word law $\mu$. -/
 theorem_wanted sum_negativePart_lt_top (A : WeightedNFA α Q) (M : StoppingSource α S) :
     (∫⁻ w, (-(A.sumValue w)).toENNReal ∂M.wordLaw) < ⊤
 
-/-- Remark 1: an infinite expectation requires a *positive-mass* rejected word. -/
+/-- Remark 1: the expected sum is $\top$ if and only if some word of positive first-hit mass is
+rejected by the underlying NFA. -/
 theorem_wanted sum_expectation_eq_top_iff (A : WeightedNFA α Q) (M : StoppingSource α S) :
     signedMean M.wordLaw A.sumValue = ⊤ ↔
       ∃ w, 0 < M.wordMass w ∧ w ∉ A.toNFA.accepts
@@ -70,7 +72,8 @@ variable [MeasurableSpace α] [MeasurableSingletonClass α]
 theorem_wanted nullMeasurable_limAvgValue (A : WeightedNFA α Q) (M : MarkovSource α S) :
     NullMeasurable A.limAvgValue M.wordLaw
 
-/-- Finite transition weights uniformly bound the negative part even on missing runs. -/
+/-- Under a Markov source the negative part of the infinite-word value has finite expectation for
+the completed word law $\bar\mu$: $\int \max(-\mathrm{limAvgValue}(w), 0)\,d\bar\mu(w) < \infty$. -/
 theorem_wanted limAvg_negativePart_lt_top (A : WeightedNFA α Q) (M : MarkovSource α S) :
     (∫⁻ w, (-(A.limAvgValue w)).toENNReal ∂M.wordLaw.completion) < ⊤
 
@@ -88,13 +91,16 @@ local instance (n : ℕ) : MeasurableSpace (List (Fin n)) := ⊤
 local instance (n : ℕ) : MeasurableSingletonClass (List (Fin n)) := ⟨fun _ => trivial⟩
 
 /-- Theorem 6(1). For uniform letter-or-stop draws there is an integer-weight
-sum automaton with both a transcendental CDF height at a rational threshold and
-a finite transcendental expectation. -/
+sum automaton with a transcendental CDF height at a rational threshold, and there is an
+integer-weight sum automaton with a finite transcendental expectation. -/
 theorem_wanted exists_transcendental_sum :
-    ∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
-      ∃ (r : ℚ) (d e : ℝ), Transcendental ℚ d ∧ Transcendental ℚ e ∧
+    (∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
+      ∃ (r : ℚ) (d : ℝ), Transcendental ℚ d ∧
         wordCDF (StoppingSource.uniform (Fin (k + 1))).wordLaw A.sumValue r = ENNReal.ofReal d ∧
-        0 ≤ d ∧ signedMean (StoppingSource.uniform (Fin (k + 1))).wordLaw A.sumValue = e
+        0 ≤ d) ∧
+    (∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
+      ∃ e : ℝ, Transcendental ℚ e ∧
+        signedMean (StoppingSource.uniform (Fin (k + 1))).wordLaw A.sumValue = e)
 
 /-- Theorem 6(2). Under iid uniform letters, almost every word has the *same*
 transcendental value, which is also the expectation. The mass at that value is one. -/
