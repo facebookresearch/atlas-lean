@@ -26,8 +26,8 @@ No noise model or one-level error estimate is assumed beyond the stated recurren
 
 namespace MathlibExt.QuantumInformation
 
-/-- The error after `k` levels is at most `(c * p 0) ^ (2 ^ k) / c` when every level
-has nonnegative error and the next error is at most `c` times the square of the last. -/
+/-- For $0 < c$, the error after `k` levels is at most $(c \, p(0))^{2^k} / c$ when every level has
+nonnegative error and the next error is at most `c` times the square of the last. -/
 public theorem concatenatedError_le {c : ℝ} (hc : 0 < c) {p : ℕ → ℝ}
     (hp : ∀ j, 0 ≤ p j) (hstep : ∀ j, p (j + 1) ≤ c * p j ^ 2) (k : ℕ) :
     p k ≤ (c * p 0) ^ (2 ^ k) / c := by
@@ -42,9 +42,12 @@ public theorem concatenatedError_le {c : ℝ} (hc : 0 < c) {p : ℕ → ℝ}
       _ ≤ ((c * p 0) ^ (2 ^ k)) ^ 2 := by gcongr; exact mul_nonneg hc.le (hp k)
       _ = (c * p 0) ^ (2 ^ (k + 1)) := by rw [← pow_mul, pow_succ 2 k]
 
-/-- Below threshold, this number of levels suffices to attain a positive target error.
-The logarithmic expression is used only when both scaled errors are strictly between
-zero and one, so both logarithms are negative. -/
+/-- Below threshold, the target error is reached after the stated number of levels: if $0 < c$,
+every level has nonnegative error, the next error is at most `c` times the square of the last,
+$0 < c \, p(0) < 1$ and $0 < c \, \varepsilon < 1$, then $p(k) \le \varepsilon$ whenever
+$\log_2\bigl(\log(c \, \varepsilon) / \log(c \, p(0))\bigr) \le k$. The logarithmic expression is
+used only when both scaled errors are strictly between zero and one, so both logarithms are
+negative. -/
 public theorem concatenatedError_le_of_depth {c ε : ℝ} (hc : 0 < c) {p : ℕ → ℝ}
     (hp : ∀ j, 0 ≤ p j) (hstep : ∀ j, p (j + 1) ≤ c * p j ^ 2)
     (hp₀ : 0 < c * p 0) (hp₁ : c * p 0 < 1) (hε₀ : 0 < c * ε) (hε₁ : c * ε < 1)
