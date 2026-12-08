@@ -517,6 +517,31 @@ class PackTests(unittest.TestCase):
                 errors = packing.check(self.site, out)
                 self.assertTrue(any(expected in error for error in errors), errors)
 
+    def test_check_reports_a_member_that_zlib_refuses_without_raising(self):
+        # A member with a valid gzip header whose deflate data zlib itself refuses (zlib.error): check reports it both
+        # as not the member pack writes and as not inflating to its page, and raises nothing; the command line exits 1
+        # with those error lines.
+        page, bundle = PACKED[0], "mathlib/packed-0.bin"
+        out = self.root / "zlib-member"
+        shutil.copytree(self.out, out)
+        _name, at, size, member = stored_page(out, page)
+        spoiled = zlib_breaking(member)
+        self.assertEqual((len(spoiled), spoiled[:10]), (size, member[:10]))
+        with self.assertRaises(zlib.error):
+            gzip.decompress(spoiled)
+        data = (out / bundle).read_bytes()
+        (out / bundle).write_bytes(data[:at] + spoiled + data[at + size:])
+        errors = packing.check(self.site, out)
+        self.assertIn(f"{page}: does not come back from {bundle} at {at}, {size} bytes, as the member pack writes",
+                      errors)
+        self.assertTrue(any(error.startswith(f"{page}: its member in {bundle} at {at}, {size} bytes, does not inflate "
+                                             "to the page: ") for error in errors), errors)
+        run = subprocess.run([sys.executable, str(SCRIPT), "check", str(self.site), str(out)], capture_output=True,
+                             text=True, check=False)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn(f"error: {page}: its member in {bundle} at {at}, {size} bytes, does not inflate", run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
     def test_check_fails_on_a_page_that_links_to_preloads_or_loads_a_stored_data_file(self):
         stored = "dependencies/map/data/search.json"
         cases = {
@@ -1054,6 +1079,45 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
                                                     ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
                                                     ["roadmap/H/p2.html", None, "no-cache"],
                                                     ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "no-cache"]])
+
+    # The explorer's fetch of p2 in folder H, its bundle of the deploy before in the browser's cache, with a signal that
+    # the page aborts while the loader fetches the small page again past the cache, after the stale member failed; as
+    # a browser does, a request whose signal is aborted is never sent, and fails with AbortError.
+    ABORT = SERVER + r"""
+const controller = new AbortController();
+async function browser(input, init) {
+  const request = new Request(input, init);
+  if (request.signal.aborted) throw new DOMException("This operation was aborted", "AbortError");
+  const response = await server(input, init);
+  if (request.cache === "no-cache" && request.url.endsWith(".html")) controller.abort();
+  return response;
+}
+const window = {fetch: browser};
+const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number, Uint8Array,
+  Math, location: {href: site + "index.html", hash: ""},
+  document: {baseURI: site + "index.html",
+             currentScript: {src: site + "javascripts/pages-packing.js?v=2", getAttribute: () => null}}};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
+(async () => {
+  let answer;
+  try {
+    const response = await window.fetch(site + "roadmap/H/p2.html", {signal: controller.signal});
+    answer = [response.status, await response.text()];
+  } catch (error) { answer = [error.name, error.message]; }
+  console.log(JSON.stringify({answer, calls: calls.map(call => [call[1].slice(site.length), call[5], call[6]])}));
+})();
+"""
+
+    def test_an_abort_during_the_explorer_s_retry_ends_the_fetch(self):
+        # The stale member fails its check; the page aborts while the small page is fetched again. The retried member
+        # request carries the asking request's signal, so it is never sent, and the fetch fails with AbortError.
+        size = len(packing.deflate(EQUAL["p1"]))
+        out = self.run_node(self.ABORT, "range")
+        self.assertEqual(out["answer"][0], "AbortError")
+        self.assertEqual(out["calls"], [["roadmap/H/p2.html", None, "default"],
+                                        ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
+                                        ["roadmap/H/p2.html", None, "no-cache"]])
 
     def test_after_a_deploy_a_cached_small_page_never_opens_another_page(self):
         # A deploy removed the first page of F, whose pages' members have equal sizes, and of G, whose members do not:
