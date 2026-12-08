@@ -1,3 +1,4 @@
 # Envies Pool
 
-An agent envies the pool when its value is strictly larger than its own bundle's.
+Agent `i` envies the pool when its value for the pool is strictly larger than its value for
+its own bundle: `v i (X i) < v i (unallocatedPool X)`.
