@@ -38,7 +38,14 @@ def IsFaceEmbedding (k l : ℕ) (e : Cube k → Cube l) : Prop :=
   Isometry e ∧ ∃ a : Fin l → Option Bool,
     (Finset.univ.filter fun i => a i = none).card = k ∧ Set.range e = cubeFace l a
 
-/-- Cubical charts, their face identifications, and the intrinsic Euclidean length metric. -/
+/-- A cubical complex of dimension at most `n` on the metric space `X`: cells `Cell k`, nonempty
+only for `k ≤ n`, each with a chart `chart k c : Cube k → X` that is a topological embedding; the
+charts cover `X`; charts of different cells never agree at interior points of their cubes; every
+coordinate face of a cell's cube is, through a face embedding, the chart of another cell; two charts
+that meet at a point both restrict, through face embeddings, to the chart of one common cell through
+that point; and the distance between two points is the infimum, over finite chains of points in
+which consecutive points lie in the chart of one cell, of the sum of the Euclidean distances between
+their cube coordinates. -/
 structure CubicalComplex (n : ℕ) (X : Type*) [MetricSpace X] where
   Cell : ℕ → Type
   chart : (k : ℕ) → Cell k → Cube k → X
@@ -60,7 +67,8 @@ structure CubicalComplex (n : ℕ) (X : Type*) [MetricSpace X] where
     (∀ i, chart (k i) (c i) (a i) = p i.castSucc ∧
       chart (k i) (c i) (b i) = p i.succ) ∧ L = ∑ i, dist (a i) (b i)}
 
-/-- The relative open cell in `X`. -/
+/-- The open cell of the cell `c`: the image under its chart of the interior of the unit cube
+`Cube k`. -/
 def openCell {n : ℕ} {X : Type*} [MetricSpace X] (C : CubicalComplex n X)
     (k : ℕ) (c : C.Cell k) : Set X := C.chart k c '' cubeInterior k
 
@@ -83,9 +91,13 @@ def incidenceGraph {n : ℕ} {X : Type*} [MetricSpace X] (C : CubicalComplex n X
 def sideFace (n : ℕ) (s : Fin n × Bool) : Set (Cube n) :=
   {u | u.1 s.1 = if s.2 then 1 else 0}
 
-/-- Coordinates and finite enumerations for each incidence; every incident cube occurs once.
-`identify` maps coordinates in the selected cube back to the current cube and agrees on the
-shared face. In particular, selecting the current cube is allowed. -/
+/-- Face data for a cubical complex `C`: for each top cell `c` and side `s`, a codimension-one cell
+`face c s` whose closed cell is the image under the chart of `c` of the side face `s`; for each
+codimension-one cell `f`, a positive number `degree f` and an enumeration `neighbor f` that lists
+every top cell incident to `f` exactly once; and for each `c`, `s` and index `j`, an isometry
+`identify c s j` of the unit cube that maps coordinates in the selected cube `neighbor (face c s) j`
+back to those of `c`, compatibly with the two charts on the shared side face; when the selected cube
+is `c` itself, `identify c s j` is the identity. -/
 structure FaceAtlas {n : ℕ} {X : Type*} [MetricSpace X] (C : CubicalComplex n X) where
   face : C.Cell n → Fin n × Bool → C.Cell (n - 1)
   faceImage : ∀ c s, Set.range (C.chart (n - 1) (face c s)) = C.chart n c '' sideFace n s
@@ -108,7 +120,12 @@ def FaceRecord {Y F : Type*} (t₀ : ℝ) (onFace : F → Y → Prop)
     (∀ i j : Fin r, (i : ℕ) + 1 = (j : ℕ) → f i ≠ f j) ∧
     ∀ t a, onFace a (η t) → ∃ i, τ i ≤ t ∧ a = f i ∧ ∀ j, τ j ≤ t → j ≤ i
 
-/-- A reduced crossing walk, with the isometries used to unfold its cubes into the initial cube. -/
+/-- A reduced crossing walk from the top cell `c₀`: top cells `cells 0 = c₀, …, cells steps`, each
+next cell being the top cell `choices i` that the atlas selects among those incident to the side
+face `sides i` of the current cell, with no codimension-one face crossed twice in a row; together
+with the cube isometries `frames` (the identity for `c₀`, then composed with the atlas
+identification at each crossing) that unfold each cube into the coordinates of the initial cube, and
+the sides `projected i` of the initial cube onto which the crossed side faces unfold. -/
 structure CrossingWalk {n : ℕ} {X : Type*} [MetricSpace X] (C : CubicalComplex n X)
     (A : FaceAtlas C) (c₀ : C.Cell n) where
   steps : ℕ
@@ -160,9 +177,9 @@ def crossingCylinder {n : ℕ} {X : Type*} [MetricSpace X] (C : CubicalComplex n
           (t : ℝ) < (if h : i.1 + 1 < w.steps then (τ ⟨i.1 + 1, h⟩ : ℝ) else t₀) →
           η.1 t ∈ openCell C n (w.cells i.succ)}
 
-/-- The full-mass path domain: codimension-two faces are avoided, the endpoint is in an
-open top cell, and the reduced crossing record is finite. Discarding these null exceptional
-paths does not change any endpoint probability. -/
+/-- The regular path domain: paths that avoid every cell of codimension at least two and lie in the
+crossing cylinder, with no endpoint condition, of some reduced crossing walk from `c₀`, so that
+their endpoint is in an open top cell and their reduced crossing record is finite. -/
 def RegularPath {n : ℕ} {X : Type*} [MetricSpace X]
     (C : CubicalComplex n X) (A : FaceAtlas C) (c₀ : C.Cell n)
     (t₀ : ℝ) (ht : 0 < t₀) (x₀ : X) :=
@@ -170,7 +187,7 @@ def RegularPath {n : ℕ} {X : Type*} [MetricSpace X]
     (∀ t k c u, k + 2 ≤ n → C.chart k c u ≠ η.1 t) ∧
     ∃ w : CrossingWalk C A c₀, η ∈ crossingCylinder C A c₀ t₀ ht x₀ w Set.univ}
 
-/-- Endpoint evaluation on the full-mass domain. -/
+/-- Endpoint evaluation on the regular path domain `RegularPath`. -/
 def regularEndpoint {n : ℕ} {X : Type*} [MetricSpace X]
     {C : CubicalComplex n X} {A : FaceAtlas C} {c₀ : C.Cell n}
     {t₀ : ℝ} {ht : 0 < t₀} {x₀ : X}
@@ -188,13 +205,16 @@ noncomputable def foldCoordinate (x : ℝ) : ℝ :=
   let z := x - 2 * ⌊x / 2⌋
   if z ≤ 1 then z else 2 - z
 
-/-- Uniform continuation weights along a reduced crossing walk. -/
+/-- The weight of a reduced crossing walk: the product, over its crossings, of `1 / d`, where `d` is
+the number of top cells incident to the crossed codimension-one face, the current cell included. -/
 noncomputable def crossingWeight {n : ℕ} {X : Type*} [MetricSpace X]
     {C : CubicalComplex n X} {A : FaceAtlas C} {c₀ : C.Cell n}
     (w : CrossingWalk C A c₀) : ℝ≥0∞ :=
   ∏ i, ((A.degree (A.face (w.cells i.castSucc) (w.sides i)) : ℝ≥0∞))⁻¹
 
-/-- The projected crossing cylinder in the reflected unit cube. -/
+/-- The paths `ρ : [0, t₀] → Cube n` in the unit cube whose face record on the cube's side faces is
+the walk's projected side sequence `w.projected`, whose endpoint `ρ t₀` lies in the open cube, and
+whose endpoint, carried back by the walk's last frame and its last cell's chart, lies in `U`. -/
 def projectedCylinder {n : ℕ} {X : Type*} [MetricSpace X]
     (C : CubicalComplex n X) (A : FaceAtlas C) (c₀ : C.Cell n)
     (t₀ : ℝ) (ht : 0 < t₀) (w : CrossingWalk C A c₀) (U : Set X) :
@@ -210,8 +230,14 @@ noncomputable def reflectOnce (z : ℝ) : ℝ := if z < 0 then -z else if 1 < z 
 /-- An interior cube label and closed-cube coordinates are retained even at a face. -/
 def WalkState {n : ℕ} {X : Type*} [MetricSpace X] (C : CubicalComplex n X) := C.Cell n × Cube n
 
-/-- Algorithm 1. The last input is a uniform number in `[0,1)`, used to select an incident cube.
-The unchanged-state branch makes the update total for inadmissible increments. -/
+/-- One move of Algorithm 1 of T. M. W. Nye, "Convergence of random walks to Brownian motion on
+cubical complexes" (arXiv:1508.02906): the input `(k, δ, ξ)` moves coordinate `k` of the current
+cube by `δ`. If the new coordinate stays in `[0,1]`, the cell is kept; if it leaves `[0,1]` through
+the side face `(k, 0)` or `(k, 1)` by at most one unit, the coordinate is reflected back once and
+the walk continues, through the atlas identification, in the incident top cell with index
+`⌊ξ d⌋ mod d` among the `d` top cells incident to that face, the current cell included; for `ξ`
+uniform on `[0,1)` this choice is uniform. An increment that would cross more than one face leaves
+the state unchanged, so the update is total. -/
 noncomputable def walkStep {n : ℕ} {X : Type*} [MetricSpace X]
     (C : CubicalComplex n X) (A : FaceAtlas C)
     (y : WalkState C) (input : Fin n × ℝ × ℝ) : WalkState C := by
@@ -236,7 +262,9 @@ noncomputable def runWalk {n : ℕ} {X : Type*} [MetricSpace X]
   | 0 => y₀
   | r + 1 => walkStep C A (runWalk C A y₀ input r) (input r)
 
-/-- Independent coordinate, displacement, and face-choice distributions for one move. -/
+/-- The law of one move: a coordinate uniform on `Fin n`, a displacement uniform on the open
+interval `(-√(3 t₀ / m), √(3 t₀ / m))`, and a face-choice number uniform on `[0, 1)`, independent of
+each other. -/
 noncomputable def moveMeasure (n : ℕ) (t₀ : ℝ) (m : ℕ) : Measure (Fin n × ℝ × ℝ) :=
   (uniformOn (Set.univ : Set (Fin n))).prod
     ((cond volume (Set.Ioo (-Real.sqrt (3 * t₀ / m)) (Real.sqrt (3 * t₀ / m)))).prod
@@ -247,13 +275,13 @@ The dimension is positive so that uniform coordinate selection is defined. The f
 atlas enumerates every incident cube, including the current cube. The Brownian specification
 uses Definition 5's crossing sigma algebra and its cylinder formula: independent standard real
 Brownian coordinates are folded at zero and one, then lifted with independent uniform face
-choices. Codimension-two encounters and boundary endpoints have zero mass; the path domain discards
-these exceptional paths. Endpoint measurability is required only for
+choices. The path domain discards paths that meet codimension-two faces or end on a
+codimension-one face. Endpoint measurability is required only for
 that restricted sigma algebra. For the walk, only eventually admissible indices `m > 0` with
 `sqrt (3 t₀ / m) < 1` are constrained; their increments have variance `t₀ / m`, and the endpoint
 is taken after exactly `mn` moves. Linear interpolation has the same endpoint.
 
-The conclusion concerns endpoint probability measures, with the equivalent null-boundary Borel
+The conclusion concerns endpoint probability measures, together with the null-boundary Borel
 set formulation, and imposes no curvature assumption.
 
 Sources: T. M. W. Nye, "Convergence of random walks to Brownian motion on cubical complexes"
