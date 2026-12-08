@@ -18,14 +18,12 @@ $$
 
 **Proof.** This is immediate because $\mathcal{I}_b \succ 0$ and $m I_3 \succ 0$ give a block-diagonal symmetric positive-definite matrix.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
 - [Rigid body motion, angular momentum, and Euler's equations](../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
 - [Rigid body motion, angular momentum, and Euler's equations](../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
