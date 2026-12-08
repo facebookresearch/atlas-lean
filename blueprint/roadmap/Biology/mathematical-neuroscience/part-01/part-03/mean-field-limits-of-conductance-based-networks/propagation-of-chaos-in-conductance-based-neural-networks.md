@@ -1,6 +1,6 @@
 # Propagation of chaos in conductance-based neural networks
 
-**Setting.** Let $R^{i,N} = (V^i, q^i, y^i)$, $i = 1, \dots, N$, be the states of the multi-population conductance-based network (FitzHugh–Nagumo or Hodgkin–Huxley neurons with chemical synapses) of [McKean–Vlasov equation for multi-population neural networks](mckean-vlasov-equation-for-multi-population-neural-networks.md), with white-noise or Cox–Ingersoll–Ross maximal conductances, and assume hypotheses (A1)–(A4) there, with the initial conditions of all neurons independent (and identically distributed within each population), as in the source's Hypothesis 2.1(iv); independence within each population alone does not give item 2. Let the population sizes be $N_\gamma = c_\gamma N$ with fixed proportions $c_\gamma \in (0, 1]$ ($c_1 = 1$ when $P = 1$). For each $i$ with $p(i) = \alpha$, let $\tilde R^i$ solve the mean-field equation of population $\alpha$ with the Brownian motions and initial condition of neuron $i$; the $\tilde R^i$ are independent, and $\tilde R^i$ has the law $m^\alpha$ of the unique mean-field solution of population $\alpha$.
+**Setting.** Let $R^{i,N} = (V^i, q^i, y^i)$, $i = 1, \dots, N$, be the states of the multi-population conductance-based network (FitzHugh–Nagumo or Hodgkin–Huxley neurons with chemical synapses) of [McKean–Vlasov equation for multi-population neural networks](well-posedness-of-conductance-based-networks.md), with white-noise or Cox–Ingersoll–Ross maximal conductances, and assume hypotheses (A1)–(A4) there, with the initial conditions of all neurons independent (and identically distributed within each population), as in the source's Hypothesis 2.1(iv); independence within each population alone does not give item 2. Let the population sizes be $N_\gamma = c_\gamma N$ with fixed proportions $c_\gamma \in (0, 1]$ ($c_1 = 1$ when $P = 1$). For each $i$ with $p(i) = \alpha$, let $\tilde R^i$ solve the mean-field equation of population $\alpha$ with the Brownian motions and initial condition of neuron $i$; the $\tilde R^i$ are independent, and $\tilde R^i$ has the law $m^\alpha$ of the unique mean-field solution of population $\alpha$.
 
 **Theorem.** Under (A1)–(A4) there is a constant $C$, independent of $N$, such that for every choice of one neuron $i_\alpha$ in each population $\alpha$,
 
@@ -15,7 +15,8 @@ The rate $N^{-1/2}$ for the mean squared distance is slower than the rate $N^{-1
 
 ## Depends on
 
-- [McKean–Vlasov equation for multi-population neural networks](mckean-vlasov-equation-for-multi-population-neural-networks.md)
+- [Well-posedness of conductance-based networks](well-posedness-of-conductance-based-networks.md)
+- [Well-posedness of the mean-field neuron equation](well-posedness-of-the-mean-field-neuron-equation.md)
 
 ## Expansion
 
