@@ -1050,17 +1050,8 @@ theorem transcript_tail_zero_length {C Y Database : Type*} [Fintype C]
           (fun ω => (k : ℝ) * (ε * (Real.exp ε - 1)) + t
             < totalLoss R K k d d' ω),
         (transcript R K k d ω).toReal = 0 := by
-  have hempty : Finset.univ.filter
-        (fun ω : Hist C Y k => (k : ℝ) * (ε * (Real.exp ε - 1)) + t
-          < totalLoss R K k d d' ω) = ∅ := by
-    rw [Finset.eq_empty_iff_forall_notMem]
-    intro ω hmem
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    rw [totalLoss_zero_of_zero_length R K k d d' ω hk0] at hmem
-    rw [hk0] at hmem
-    simp only [Nat.cast_zero, zero_mul, zero_add] at hmem
-    linarith
-  rw [hempty, Finset.sum_empty]
+  subst k
+  simp [not_lt_of_ge ht, fun ω => totalLoss_zero_of_zero_length R K 0 d d' ω rfl]
 
 /-- Degenerate case `ε = 0`: the strict tail event has mass zero. -/
 theorem transcript_tail_zero_budget {C Y Database : Type*} [Fintype C]
@@ -1075,18 +1066,9 @@ theorem transcript_tail_zero_budget {C Y Database : Type*} [Fintype C]
           (fun ω => (k : ℝ) * (ε * (Real.exp ε - 1)) + t
             < totalLoss R K k d d' ω),
         (transcript R K k d ω).toReal = 0 := by
-  have hempty : Finset.univ.filter
-        (fun ω : Hist C Y k => (k : ℝ) * (ε * (Real.exp ε - 1)) + t
-          < totalLoss R K k d d' ω) = ∅ := by
-    rw [Finset.eq_empty_iff_forall_notMem]
-    intro ω hmem
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-    rw [totalLoss_zero_of_zero_budget R K adj ε k d d' ω hK hε hadj hadj_symm
-      hε0] at hmem
-    rw [hε0] at hmem
-    simp only [zero_mul, mul_zero, zero_add] at hmem
-    linarith
-  rw [hempty, Finset.sum_empty]
+  subst ε
+  simp [not_lt_of_ge ht, fun ω => totalLoss_zero_of_zero_budget R K adj 0 k d d' ω
+    hK hε hadj hadj_symm rfl]
 
 /-- Degenerate case `k = 0`: the strict tail event has outer mass zero. -/
 theorem transcript_tail_outer_zero_length {C Y Database : Type*}
@@ -1097,18 +1079,8 @@ theorem transcript_tail_outer_zero_length {C Y Database : Type*}
     (transcript R K k d).toOuterMeasure
         {ω | (k : ℝ) * (ε * (Real.exp ε - 1)) + t
           < totalLoss R K k d d' ω} = 0 := by
-  have hset : {ω | (k : ℝ) * (ε * (Real.exp ε - 1)) + t
-        < totalLoss R K k d d' ω}
-      = (∅ : Set (Hist C Y k)) := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    intro hmem
-    rw [totalLoss_zero_of_zero_length R K k d d' ω hk0] at hmem
-    rw [hk0] at hmem
-    simp only [Nat.cast_zero, zero_mul, zero_add] at hmem
-    linarith
-  rw [hset]
-  simp
+  subst k
+  simp [not_lt_of_ge ht, fun ω => totalLoss_zero_of_zero_length R K 0 d d' ω rfl]
 
 /-- Degenerate case `ε = 0`: the strict tail event has outer mass zero. -/
 theorem transcript_tail_outer_zero_budget {C Y Database : Type*} [Fintype C]
@@ -1122,19 +1094,9 @@ theorem transcript_tail_outer_zero_budget {C Y Database : Type*} [Fintype C]
     (transcript R K k d).toOuterMeasure
         {ω | (k : ℝ) * (ε * (Real.exp ε - 1)) + t
           < totalLoss R K k d d' ω} = 0 := by
-  have hset : {ω | (k : ℝ) * (ε * (Real.exp ε - 1)) + t
-        < totalLoss R K k d d' ω}
-      = (∅ : Set (Hist C Y k)) := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    intro hmem
-    rw [totalLoss_zero_of_zero_budget R K adj ε k d d' ω hK hε hadj hadj_symm
-      hε0] at hmem
-    rw [hε0] at hmem
-    simp only [zero_mul, mul_zero, zero_add] at hmem
-    linarith
-  rw [hset]
-  simp
+  subst ε
+  simp [not_lt_of_ge ht, fun ω => totalLoss_zero_of_zero_budget R K adj 0 k d d' ω
+    hK hε hadj hadj_symm rfl]
 
 /- Pure-stage advanced composition.
 
@@ -1181,6 +1143,16 @@ theorem transcript_toReal_le_exp_mul_of_totalLoss_le {C Y Database : Type*}
     have hmul := mul_le_mul_of_nonneg_right hle hQpos.le
     rwa [div_mul_cancel₀ _ (ne_of_gt hQpos)] at hmul
 
+/-- For PMFs `A`, `B` on `X`, a real `E` and a point `o`, the real-mass bound
+`(A o).toReal ≤ exp E * (B o).toReal` gives `A o ≤ ofReal (exp E) * B o`. -/
+private theorem pmf_le_ofReal_exp_mul_of_toReal_le {X : Type*} (A B : PMF X)
+    (E : ℝ) (o : X) (h : (A o).toReal ≤ Real.exp E * (B o).toReal) :
+    A o ≤ ENNReal.ofReal (Real.exp E) * B o := by
+  conv_lhs => rw [← ENNReal.ofReal_toReal (A.apply_ne_top o)]
+  rw [← ENNReal.ofReal_toReal (B.apply_ne_top o),
+    ← ENNReal.ofReal_mul (Real.exp_nonneg E)]
+  exact ENNReal.ofReal_le_ofReal h
+
 /-- Approximate DP of the transcript from the tail bound.
 
 With `E` the drift-plus-deviation threshold, split each event into the good
@@ -1215,16 +1187,10 @@ theorem transcript_isApproxDP_of_tail {C Y Database : Type*} [Fintype C]
     intro ω hω
     rw [hGdef] at hω
     simp only [Set.mem_ofPred_eq] at hω
-    have h1 := transcript_toReal_le_exp_mul_of_totalLoss_le R K adj eps k d d'
-      hK hε hadj hadj' ω E hω
-    have hPfin : transcript R K k d ω ≠ ⊤ :=
-      (transcript R K k d).apply_ne_top ω
-    have hQfin : transcript R K k d' ω ≠ ⊤ :=
-      (transcript R K k d').apply_ne_top ω
-    conv_lhs => rw [← ENNReal.ofReal_toReal hPfin]
-    rw [← ENNReal.ofReal_toReal hQfin,
-      ← ENNReal.ofReal_mul (Real.exp_nonneg E)]
-    exact ENNReal.ofReal_le_ofReal h1
+    exact pmf_le_ofReal_exp_mul_of_toReal_le (transcript R K k d)
+      (transcript R K k d') E ω
+      (transcript_toReal_le_exp_mul_of_totalLoss_le R K adj eps k d d'
+        hK hε hadj hadj' ω E hω)
   have hsplit := MeasureTheory.measure_le_inter_add_sdiff
     ((transcript R K k d).toOuterMeasure) s G
   have hgood : (transcript R K k d).toOuterMeasure (s ∩ G) ≤
@@ -1425,13 +1391,8 @@ private theorem isDP_bool_of_maxDivLE_both {Y : Type*} [Fintype Y] [Nonempty Y]
     (hPQ : maxDivLE P Q eps) (hQP : maxDivLE Q P eps) :
     IsDP (fun b : Bool => if b = false then P else Q) (fun b b' => b ≠ b') eps := by
   have hconv : ∀ A B : PMF Y, maxDivLE A B eps →
-      ∀ o, A o ≤ ENNReal.ofReal (Real.exp eps) * B o := by
-    intro A B h o
-    have hAfin : A o ≠ ⊤ := (A.apply_ne_top o)
-    have hBfin : B o ≠ ⊤ := (B.apply_ne_top o)
-    conv_lhs => rw [← ENNReal.ofReal_toReal hAfin]
-    rw [← ENNReal.ofReal_toReal hBfin, ← ENNReal.ofReal_mul (Real.exp_nonneg eps)]
-    exact ENNReal.ofReal_le_ofReal (h o)
+      ∀ o, A o ≤ ENNReal.ofReal (Real.exp eps) * B o :=
+    fun A B h o => pmf_le_ofReal_exp_mul_of_toReal_le A B eps o (h o)
   refine ⟨heps, fun b b' hadj o => ?_⟩
   cases b <;> cases b'
   · exact (hadj rfl).elim
