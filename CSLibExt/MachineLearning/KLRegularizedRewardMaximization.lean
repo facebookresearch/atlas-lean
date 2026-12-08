@@ -8,13 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.KLRegularizedReward
 public import MathlibExt.InformationTheory.FiniteEntropy
 public import Mathlib.Data.EReal.Operations
 public import Mathlib.Order.Filter.Extr
 
-/-! # KL-regularized reward maximization -/
+/-!
+# KL-regularized reward maximization
+
+The KL-regularized reward objective `KLRegularizedReward.objective` in one statement: its
+per-prompt form, the finite-sum form of the divergence, the extended-real bounds and the
+absolute-continuity criterion, and the maximization problem over all policies. Each clause
+follows from the results of `CSLibExt.MachineLearning.KLRegularizedReward` and
+`InformationTheory.toReal_klDiv_toMeasure`.
+-/
 
 @[expose] public section
 
@@ -39,7 +46,7 @@ Sources: R. Rafailov et al., *Direct Preference Optimization: Your Language Mode
 Reward Model*, NeurIPS 2023, §3, equation (3), doi:10.52202/075280-2338;
 M. Gheshlaghi Azar et al., *A General Theoretical Paradigm to Understand Learning from Human
 Preferences*, AISTATS 2024, PMLR 238, §2 and §3.1.2, equation (3). -/
-theorem_wanted klRegularizedReward {X Y : Type*} [Fintype X] [Fintype Y]
+theorem klRegularizedReward {X Y : Type*} [Fintype X] [Fintype Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] (ρ : PMF X) (r : X × Y → ℝ)
     (πref : X → PMF Y) (β : ℝ) (hβ : 0 < β) (π : X → PMF Y) :
     KLRegularizedReward.objective ρ r πref β π =
@@ -62,7 +69,35 @@ theorem_wanted klRegularizedReward {X Y : Type*} [Fintype X] [Fintype Y]
     (IsMaxOn (KLRegularizedReward.objective ρ r πref β) Set.univ π ↔
       ∀ π' : X → PMF Y,
         KLRegularizedReward.objective ρ r πref β π' ≤
-          KLRegularizedReward.objective ρ r πref β π)
+          KLRegularizedReward.objective ρ r πref β π) := by
+  have hac : ∀ x, (π x).toMeasure ≪ (πref x).toMeasure ↔ ∀ y, πref x y = 0 → π x y = 0 := by
+    intro x
+    refine ⟨fun h y hy => ?_, InformationTheory.toMeasure_absolutelyContinuous⟩
+    have h1 : (πref x).toMeasure {y} = 0 := by
+      rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton y)]
+      exact hy
+    have h2 := h h1
+    rwa [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton y)] at h2
+  have hkl : ∀ x, klDiv (π x).toMeasure (πref x).toMeasure = ∞ ↔
+      ∃ y, πref x y = 0 ∧ π x y ≠ 0 := by
+    intro x
+    constructor
+    · intro h
+      by_contra hc
+      exact klDiv_ne_top (InformationTheory.toMeasure_absolutelyContinuous fun y hy =>
+        not_not.mp fun hpy => hc ⟨y, hy, hpy⟩) Integrable.of_finite h
+    · rintro ⟨y, hy, hpy⟩
+      exact klDiv_of_not_ac fun h => hpy ((hac x).1 h y hy)
+  refine ⟨rfl, ?_, ?_, hkl, KLRegularizedReward.objective_lt_top ρ r πref π hβ.le,
+    KLRegularizedReward.bot_lt_objective_iff ρ r πref π hβ, ?_, isMaxOn_univ_iff⟩
+  · intro x hx
+    rw [← EReal.coe_ennreal_toReal (klDiv_ne_top
+      (InformationTheory.toMeasure_absolutelyContinuous hx) Integrable.of_finite),
+      InformationTheory.toReal_klDiv_toMeasure hx]
+  · intro x y h
+    simp [h]
+  · rw [KLRegularizedReward.bot_lt_objective_iff ρ r πref π hβ]
+    exact forall_congr' fun x => imp_congr_right fun _ => hac x
 
 end Cslib.MachineLearning
 
