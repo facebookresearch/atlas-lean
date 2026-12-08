@@ -12,7 +12,7 @@
 - [Count Less Of](count-less-of.md)
 - [Total Length](total-length.md)
 - [Run Backward Search](run-backward-search.md)
-- [Run-length FM-index](run-length-fmindex-spec.md)
+- [Correctness of the run-length FM-index](run-length-fmindex-spec.md)
 - [Varphi Inverse](varphi-inverse.md)
 - [Cyclic predecessor and successor laws in suffix-array order](varphi-spec.md)
 - [The function $\varphi$ on text positions](phi-function.md)

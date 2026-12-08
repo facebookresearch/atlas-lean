@@ -1,4 +1,4 @@
-# Run-length FM-index
+# Correctness of the run-length FM-index
 
 For a finite text `t` over a linearly ordered alphabet, let
 `r = runCount t` be the number of runs of `bwt t` (sentinel included). The transform is
