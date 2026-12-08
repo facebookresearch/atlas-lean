@@ -16,17 +16,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Narayana's cows numbers that are not sums of two prime powers
 
-The Narayana's cows terms at indices $137042 + 718391520t$, for $t \ge 0$, are odd and satisfy
-congruences that rule out a power of two plus any other prime power, including exponent zero.
-Thus the result holds starting at the first nonnegative index of the class, and there are
-infinitely many such indices. The main result is
-`narayanaCows_not_isSumOfTwoPrimePowers_of_modEq`.
+`narayanaCows_not_isSumOfTwoPrimePowers_of_modEq` shows that infinitely many indices $k$ have a
+Narayana's cows term that is not a sum of two prime powers. In particular, every sufficiently large
+$k \equiv 137042 \pmod{718391520}$ has this property. The proof uses parity and a modular covering
+argument.
 
 ## References
 
 * Baczkowski and Keener, *Third-Order Recurrence Sequences with Infinitely Many
   Terms not Equal to the Sum of Two Prime Powers*, Journal of Integer Sequences 29 (2026),
   Article 26.2.3, Theorem 7 (`jis-2026-26.2.3-thm-7`).
+* The progression and covering arguments adapt the Lean proofs in
+  `MathlibExt.NumberTheory.PadovanInfiniteNotSumOfTwoPrimePowers`.
 -/
 
 namespace MetaMathlibExt
