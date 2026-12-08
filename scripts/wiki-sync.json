@@ -96060,7 +96060,7 @@
 "MathlibExt.Analysis.ScalarConservationLawWanted.IsIntegralWeakSolution": "4fd3671527d25582",
 "MathlibExt.Analysis.ScalarConservationLawWanted.classical_C1_solution_is_integral_weak_solution": "0d0837ef5961f965",
 "MathlibExt.Analysis.ScalarConservationLawWanted.spacetimePoint": "796febe9661e140e",
-"MathlibExt.Analysis.ScalarConservationLawWanted.spacetimeTestDomain": "203d4088288e42f8",
+"MathlibExt.Analysis.ScalarConservationLawWanted.spacetimeTestDomain": "9585d3a900f08bcc",
 "MathlibExt.Analysis.SchauderCompactImage.exists_fixedPoint": "d3cbeb198cfe20e2",
 "MathlibExt.Analysis.SchauderTychonoff.exists_fixedPoint": "3b520a34aff19a49",
 "MathlibExt.Analysis.ScottishBook124Wanted.ScottishBookProblem124Claim": "5260e7da68ae4df5",
