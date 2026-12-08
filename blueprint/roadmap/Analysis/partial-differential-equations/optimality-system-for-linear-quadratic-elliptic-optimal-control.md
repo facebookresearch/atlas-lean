@@ -30,7 +30,9 @@ over the admissible set $U_{\mathrm{ad}} = \{u \in L^2(\Omega) : u_a \le u \le u
 2. Since $J$ is convex, $u^*$ is optimal if and only if $\langle S^*(Su^* - y_\Omega) + \lambda u^*,\ u - u^* \rangle \ge 0$ for all $u \in U_{\mathrm{ad}}$. Testing the state and adjoint equations against each other shows $S^* z = \beta q$, where $-\Delta q = z$ with $q = 0$ on the boundary. Hence $S^*(Su^* - y_\Omega) = -\beta p$, and the variational inequality becomes $\int (\lambda u^* - \beta p)(u - u^*) \ge 0$. This holds if and only if, pointwise almost everywhere, $u^*(x)$ minimizes $\tfrac{\lambda}{2}v^2 - \beta(x)p(x)v$ over $[u_a(x), u_b(x)]$, which is the projection formula.
 3. Take $u_a = -\infty$ and $u_b = +\infty$ in part 2.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Existence and uniqueness of weak solutions of the abstract Poisson problem](weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
 
