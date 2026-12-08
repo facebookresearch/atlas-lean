@@ -48,9 +48,9 @@ inductive Mode where
   deriving DecidableEq
 
 /-- **States of Peterson's ring election.** The ring has processes $0, \dots, n$, and each sends
-to its successor, as in `ChangRoberts`. A state records, for each process, the FIFO channel of the
-values sent to it and not yet received, oldest first, its mode, and the number of the last phase
-it has started; it also records the number of messages sent so far.
+to its successor, as in the Chang–Roberts model. A state records, for each process, the FIFO
+channel of the values sent to it and not yet received, oldest first, its mode, and the number of
+the last phase it has started; it also records the number of messages sent so far.
 
 Source: introduced here, for the basic algorithm of G. L. Peterson, "An O(n log n) unidirectional
 algorithm for the circular extrema problem", ACM Transactions on Programming Languages and Systems
