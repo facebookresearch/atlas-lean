@@ -33,7 +33,7 @@ set_option linter.privateModule false
 namespace DomainsTest.Biology.TreeDiet
 
 open Domains.Biology.ComputationalBiology.TreeDiet
-open Domains.Biology.TreeDiet
+open WantedExt.Biology.TreeDietWanted
 
 private def testParent : Fin 2 → Fin 2 := fun i => if i = 0 then 0 else 0
 
