@@ -45,8 +45,7 @@ namespace WantedExt.Probability.FiniteSingleServerQueue
     if ((fun s => X s ω).leftLim (PoissonProcess.hittingTime A (k + 1) ω)).val < M
     then 1 else 0
 
-/-- Finite-capacity and finite-source single-server queue models, as number-in-system
-processes on `{0, …, M}` with their defining laws.
+/-- **Finite single-server queue occupancy from two prescribed Poisson clocks.**
 
 For `finiteSource = false`, `M = K` is total capacity, including the customer in service.
 Independent rate-`λ` Poisson arrival attempts are accepted precisely when the state just
@@ -67,13 +66,14 @@ specified initial state, and the clock balance equation. The transition matrix i
 `exp (t Q)`. Positive rates and almost-sure càdlàg Poisson clocks specify the usual
 exponential-clock models; any initial state is allowed.
 
-Sources: R. C. Larson and A. R. Odoni, *Urban Operations Research*, §4.6.3,
-[“One Operator, Finite Number of Lines”][capacity], figure 4.8; I. Glaropoulos,
-[*M/M/m systems with limited number of customers*][source], KTH (2012),
-exercise 6.6 and figure 1, pp. 1–2.
+Source: R. C. Larson and A. R. Odoni,
+[*Urban Operations Research*, §4.6.3, figure 4.8](https://web.mit.edu/urban_or_book/www/book/chapter4/4.6.3.html),
+for total capacity and loss without retry.
 
-[capacity]: https://web.mit.edu/urban_or_book/www/book/chapter4/4.6.3.html
-[source]: https://www.kth.se/social/upload/50a97814f2765402310e8640/chapter8.pdf#page=1 -/
+Source: I. Glaropoulos, *M/M/m systems with limited number of customers*, exercise 6.6 and
+figure 1, pp. 1–2 (KTH, 2012), as cited for the finite-source rates in
+`ProbabilityTheory.finiteSourceRateMatrix`. These references are for the queue models, not the
+construction from the two prescribed clocks. -/
 public def_wanted finiteSingleServerQueueModels {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (finiteSource : Bool) (M : ℕ)
     (arrivalRate serviceRate : ℝ≥0) (hArrivalRate : 0 < arrivalRate)
