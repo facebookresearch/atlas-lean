@@ -31,7 +31,9 @@ Each (B) statement implies each (A) statement. If the positive steady states of 
 - [Horn–Feinberg: complex balancing for every choice of rate constants](../complex-balancing-and-the-deficiency-zero-theore/exists-pos-is-complex-balanced.md)
 - [Weakly reversible reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [Deficiency of a chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
-- [Global attractor conjecture for single linkage class networks](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/global-attractor-conjecture-for-single-linkage-class-networks.md)
+- [Single linkage class mass-action persistence](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/single-linkage-class-mass-action-persistence.md)
+- [Bounded-kinetics persistence, one linkage class](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/bounded-kinetics-persistence-one-linkage-class.md)
+- [Global attractor theorem, one linkage class](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/global-attractor-theorem-one-linkage-class.md)
 - [The global attractor conjecture in dimension three](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/low-dimensional-persistence/tendsto-equilibrium-of-finrank-three.md)
 
 ## Proof depends on

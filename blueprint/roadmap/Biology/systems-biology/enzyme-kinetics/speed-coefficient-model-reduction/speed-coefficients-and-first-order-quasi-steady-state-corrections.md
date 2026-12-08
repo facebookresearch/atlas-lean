@@ -34,7 +34,9 @@ approximation. Iterating selection, elimination and validation gives a reduction
 
 ## Depends on
 
-- [Tikhonov and Anosov theorems for quasi-steady-state reduction](tikhonov-and-anosov-theorems-for-quasi-steady-state-reduction.md)
+- [Tikhonov finite-time convergence theorem](tikhonov-finite-time-convergence-theorem.md)
+- [Anosov periodic-orbit persistence theorem](anosov-periodic-orbit-persistence-theorem.md)
+- [1-parametric and Tikhonov embeddings](1-parametric-and-tikhonov-embeddings.md)
 
 ## Expansion
 
