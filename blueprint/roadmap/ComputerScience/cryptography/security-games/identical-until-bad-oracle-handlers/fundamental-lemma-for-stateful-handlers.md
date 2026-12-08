@@ -6,15 +6,13 @@ $$\Pr[A^{H_1}(\sigma_0) = (x, \sigma)] = \Pr[A^{H_2}(\sigma_0) = (x, \sigma)].$$
 
 Consequently, for every event $E$ on outputs, $\left|\Pr[A^{H_1} \in E] - \Pr[A^{H_2} \in E]\right| \le \Pr[A^{H_1} \text{ ends in a bad state}]$, and the two bad-event probabilities coincide.
 
-## Proof sketch
+## Expansion
 
-Induct on the structure of the program: a step that stays in good states has identical transition probabilities under both handlers, and once a bad state is reached it is never left, so every run ending in a good state passed only through good states. The inequality then follows from Shoup's difference lemma applied to the events "$E$ and final state good".
-
-## Depends on
+Statement prerequisites:
 
 - [Stateful oracle handlers that are identical until bad](identical-until-bad-handlers.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The difference lemma](../games-and-advantages/advantage-le-win-prob-of-eq-of-not-bad.md)
 
