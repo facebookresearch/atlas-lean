@@ -44,6 +44,9 @@ example (msgs : Fin 5 → Fin 400) :
     ((search (List.ofFn msgs)).queries mod4').length = 5 :=
   (birthdayCollisionFinder mod4' 5).1 msgs
 
+example : ((search (List.ofFn fun i : Fin 5 => i)).queries mod4small).length = 5 :=
+  (birthdayCollisionFinder mod4small 5).1 (fun i : Fin 5 => i)
+
 example : (search (List.ofFn fun i : Fin 5 => i)).run mod4small = some (0, 4) := by
   decide
 
