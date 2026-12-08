@@ -31,7 +31,7 @@ for every $\omega \in \Omega_t$ such that $\mathrm{NA}(\mathcal P_t(\omega))$ ho
 
 ## Expansion
 
-This page becomes ready once a valid joint-measurability prerequisite for $(y, \omega) \mapsto \Theta_y(\omega) \wedge m$ in $\mathcal B(\mathbb R^d) \otimes \mathcal U(\Omega_t)$ is stated and linked (Bouchard and Nutz invoke Lemma 4.12, which does not hold for arbitrary lower semicontinuous integrands on general measurable spaces).
+This page becomes ready once a joint-measurability prerequisite for $(y, \omega) \mapsto \Theta_y(\omega) \wedge m$ in $\mathcal B(\mathbb R^d) \otimes \mathcal U(\Omega_t)$ is stated and linked; the proof of Lemma 4.10 in Bouchard and Nutz takes this step from their Lemma 4.12.
 
 ## Sources
 
