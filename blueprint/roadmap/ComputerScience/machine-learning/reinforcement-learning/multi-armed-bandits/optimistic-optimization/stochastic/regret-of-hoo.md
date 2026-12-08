@@ -29,12 +29,12 @@ p. 1670), with their Assumptions A1 and A2 of Section 4.1 (pp. 1665–1666).
 *A modified statement.* The statement is modified for $n = 1$: there the source's right side is $0$, while
 $\mathbb E[R_1] = f^* - \mathbb E[f(X_1)]$ can be positive, so the bound is stated for $n \ge 2$.
 
-*The runs.* The runs are the source's run, with random tie-breaking, which is the run of HOO with random tie-breaking
-with these parameters, any point kernels and the noisy evaluations given by the Markov kernel, and every run with
-tie-breaking rules given for each round: the interaction of these noisy evaluations with a strategy whose kernels are
-those of HOO with these parameters, any tie-breaking rules and any point kernels. The constant $\gamma$ is chosen before
-the tie-breaking rules, the point kernels, the strategy and $n$, and the same $\gamma$ bounds both kinds of runs; $\log$
-is the natural logarithm. The space is nonempty, as its regions are.
+*The runs.* The runs are the source's run, with random tie-breaking, which is the
+[run of HOO with random tie-breaking](coin-run.md) with these parameters, any point kernels and the noisy evaluations
+given by the Markov kernel, and every run with tie-breaking rules given for each round: the interaction of these noisy
+evaluations with a strategy whose kernels are those of HOO with these parameters, any tie-breaking rules and any point
+kernels. The constant $\gamma$ is chosen before the tie-breaking rules, the point kernels, the strategy and $n$, and the
+same $\gamma$ bounds both kinds of runs; $\log$ is the natural logarithm. The space is nonempty, as its regions are.
 
 ## Proof
 
@@ -63,12 +63,12 @@ these rules, on the point kernels or on $n$; step 4 gives the run with random ti
 2. *Splitting the regret.* Let $H \ge 1$. Almost surely, the point of each round lies in the region of the node played
    at that round. Every node is a descendant of a node of $I_H$, belongs to $I_h$ for some $h < H$, or is a descendant
    of a node of $J_h$ for some $1 \le h \le H$ (take the first ancestor outside the sets $I$); this is used as a
-   covering only, each round being charged through that ancestor. Each node is played at most once. Points played
-   below a node of $I_H$ cost at most $4\nu_1\rho^H$ each, points played at a node of $I_h$ cost at most
-   $4\nu_1\rho^h$, and points played below a node of $J_h$ cost at most
-   $4\nu_1\rho^{h-1}$, as its parent is in $I_{h-1}$. A node of $J_h$ has $\Delta_{h,i} > 2\nu_1\rho^h$, so the bound on
-   [plays below a suboptimal node](plays-below-a-suboptimal-node-by-hoo.md) (for given tie-breaking rules, as its
-   Remarks state) gives $\mathbb E[T_{h,i}(n)] \le 8\log n/(\nu_1\rho^h)^2 + 4$. Hence
+   covering only, each round being charged through that ancestor. Each node is played at most once. Points played below
+   a node of $I_H$ cost at most $4\nu_1\rho^H$ each, points played at a node of $I_h$ cost at most $4\nu_1\rho^h$, and
+   points played below a node of $J_h$ cost at most $4\nu_1\rho^{h-1}$, as its parent is in $I_{h-1}$. A node of $J_h$
+   has $\Delta_{h,i} > 2\nu_1\rho^h$, so the bound on
+   [plays below a suboptimal node by HOO with given tie-breaking rules](../../integral-count-le.md) gives
+   $\mathbb E[T_{h,i}(n)] \le 8\log n/(\nu_1\rho^h)^2 + 4$. Hence
 
     $$
     \mathbb E[R_n] \le 4\nu_1\rho^H n + \sum_{h=0}^{H-1} 4\nu_1\rho^h \lvert I_h \rvert
@@ -87,9 +87,9 @@ these rules, on the point kernels or on $n$; step 4 gives the run with random ti
    $\mathbb E[R_n] \le \gamma\, n^{(d'+1)/(d'+2)} (\log n)^{1/(d'+2)}$ with
    $\gamma = 4\nu_1 + A(1 + 1/\log 2)\rho^{-(1+d')}$, which depends neither on $n$ nor on the tie-breaking rules or the
    point kernels.
-4. *Random tie-breaking.* Given its coins, the run with random tie-breaking is the run with the tie-breaking rules
-   that the coins give. Its pseudo-regret is bounded by $n$, and averaging over the coins the bound of step 3, whose
-   constant does not depend on these rules, gives the same bound for it.
+4. *Random tie-breaking.* Given its coins, the [run with random tie-breaking](coin-run.md) is the run with the
+   tie-breaking rules that the coins give. Its pseudo-regret is bounded by $n$, and averaging over the coins the bound
+   of step 3, whose constant does not depend on these rules, gives the same bound for it.
 
 ## Sources
 
