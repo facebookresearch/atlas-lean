@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Dynamics/ScottishBook116b.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e439c07bd86efc74d1e48698f1ad8e947d2cec7647f6d38edc95ff2caff95b12", "rationale": "Preserve the public definitions and docstrings migrated from WantedExt/Dynamics/ScottishBook116bWanted.lean and prove the arbitrary measurable-set refutation. Also: give the docstring of `scottishBook116b_refuted` a neutral bold title naming the statement."}
+  ]
+}

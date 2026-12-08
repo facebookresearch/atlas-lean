@@ -1,4 +1,4 @@
-# Stanley's Problem 20' has a negative answer
+# Negation of Stanley's Problem 20', as a statement
 
 It is not true that for every finite
 distributive lattice $L$ every complex root of the chain polynomial $C(L, t)$ is real, where

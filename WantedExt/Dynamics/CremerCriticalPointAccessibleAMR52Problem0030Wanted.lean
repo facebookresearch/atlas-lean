@@ -30,7 +30,7 @@ namespace MathlibExt.Dynamics.CremerCriticalPointAccessibleAMR52Problem0030Wante
 Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
 Problems on local connectivity, Problem 5,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300030
-(`AMR-052-0030`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-052-0030`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Julia set of `P_α` is the boundary of its filled Julia set (bounded orbits). `0` is a Cremer
 point when `α` is irrational and `P_α` is not linearizable at `0` (no holomorphic `φ` on a disc with

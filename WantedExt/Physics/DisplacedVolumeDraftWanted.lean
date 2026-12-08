@@ -17,7 +17,8 @@ open scoped NNReal
 
 namespace WantedExt.Physics
 
-/-- The displaced-volume curve of a rigid watertight hull at a fixed orientation, with height
+/-- **Displaced-volume curve of a watertight hull from its cross-sectional areas.**
+The displaced-volume curve of a rigid watertight hull at a fixed orientation, with height
 measured upward from its lowest exterior point and top height `H > 0`. The nonnegative profile
 `A` is the horizontal cross-sectional area of the entire exterior-enclosed region, including air.
 Its values outside `[0, H]` are irrelevant.

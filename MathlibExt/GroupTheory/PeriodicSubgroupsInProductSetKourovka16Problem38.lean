@@ -30,7 +30,7 @@ From `WantedExt/GroupTheory/PeriodicSubgroupsInProductSetKourovka16Problem38Want
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.38 (F. de Giovanni). UnsolvedMath record
-UM-00701230 (`KOU-16.38`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701230 (`KOU-16.38`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Soluble is `Group.IsSolvable` (finite derived length), periodic means that every element has finite
 order, and `AB` is the pointwise product of the underlying sets; `G` may be infinite.
@@ -174,7 +174,7 @@ private theorem periodic_of_square_mem_product {G : Type*} [Group G] [Group.IsSo
   simp [f, ha, h₁, hχ] at this
 
 /--
-**Subgroups inside a product of two periodic subgroups of a soluble group are periodic.** Let $G$
+**Kourovka 16.38 on subgroups inside a product of two periodic subgroups, as a statement.** Let $G$
 be a soluble group and let $A$ and $B$ be subgroups of $G$ in which every element has finite order.
 Then every subgroup $H$ of $G$ contained in the set $AB$ of all products $ab$ with $a \in A$ and
 $b \in B$ is periodic: every element of $H$ has finite order. This answers Kourovka Problem 16.38
