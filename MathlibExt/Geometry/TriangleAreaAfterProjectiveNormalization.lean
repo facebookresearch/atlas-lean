@@ -21,7 +21,7 @@ is at most `K` and `0 ≤ τ ≤ |det M|`, the area is at least `τ / (2 * K^3)`
 
 The unsigned area is the absolute value of `EuclideanGeometry.orientedTriangleArea`,
 which `EuclideanGeometry.orientedTriangleArea_eq_det` writes as a `3 × 3` determinant
-with last row `(1, 1, 1)`. Expanding both determinants (`Matrix.det_fin_three`) shows
+with last row `(1, 1, 1)`. Scaling each column (`Matrix.det_updateCol_smul`) shows
 `det M` is the product of the weights times the normalized determinant; the lower
 bound follows by cross-multiplication (`div_le_div_iff₀`) from `τ ≤ |det M|` and
 `w₁ * w₂ * w₃ ≤ K^3`.
@@ -46,8 +46,8 @@ open EuclideanGeometry
 open scoped EuclideanGeometry EuclideanSpace
 
 /-- The determinant of the homogeneous matrix `M` is the product of the weights
-times the determinant of the normalized matrix with last row `(1, 1, 1)`. Both
-determinants are expanded with `Matrix.det_fin_three`, then denominators are cleared. -/
+times the determinant of the normalized matrix with last row `(1, 1, 1)`. Each column
+is scaled with `Matrix.det_updateCol_smul`, then the scaled matrix is identified with `M`. -/
 private theorem det_homogeneous_eq_weights_mul_det_normalized
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 : ℝ)
     (hw1 : 0 < w1) (hw2 : 0 < w2) (hw3 : 0 < w3) :
@@ -58,9 +58,32 @@ private theorem det_homogeneous_eq_weights_mul_det_normalized
   have e1 : w1 ≠ 0 := ne_of_gt hw1
   have e2 : w2 ≠ 0 := ne_of_gt hw2
   have e3 : w3 ≠ 0 := ne_of_gt hw3
-  simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  field_simp
+  set N : Matrix (Fin 3) (Fin 3) ℝ :=
+    !![x1 / w1, x2 / w2, x3 / w3;
+       y1 / w1, y2 / w2, y3 / w3;
+       (1 : ℝ), 1, 1] with hN
+  set c0 : Fin 3 → ℝ := fun i => N i 0 with hc0
+  set M1 : Matrix (Fin 3) (Fin 3) ℝ := N.updateCol 0 (w1 • c0) with hM1
+  set c1 : Fin 3 → ℝ := fun i => M1 i 1 with hc1
+  set M2 : Matrix (Fin 3) (Fin 3) ℝ := M1.updateCol 1 (w2 • c1) with hM2
+  set c2 : Fin 3 → ℝ := fun i => M2 i 2 with hc2
+  set M3 : Matrix (Fin 3) (Fin 3) ℝ := M2.updateCol 2 (w3 • c2) with hM3
+  have h1 : M1.det = w1 * N.det := by
+    rw [hM1, hc0, Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
+  have h2 : M2.det = w2 * M1.det := by
+    rw [hM2, hc1, Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
+  have h3 : M3.det = w3 * M2.det := by
+    rw [hM3, hc2, Matrix.det_updateCol_smul, Matrix.updateCol_eq_self]
+  have hM3 : M3 = !![x1, x2, x3; y1, y2, y3; w1, w2, w3] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [hM3, hM2, hM1, hc2, hc1, hc0, hN,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.tail_cons, smul_eq_mul,
+        mul_div_cancel₀ _ e1, mul_div_cancel₀ _ e2, mul_div_cancel₀ _ e3,
+        Matrix.vecHead, Pi.smul_apply, mul_one]
+  rw [← hM3, h3, h2, h1]
+  ring
 
 /-- The unsigned area of the normalized triangle `p_j = (x_j / w_j, y_j / w_j)` is
 `|det M| / (2 * w₁ * w₂ * w₃)`. The area formula with last row `(1, 1, 1)` and the
@@ -83,14 +106,14 @@ private theorem abs_orientedTriangleArea_eq
   field_simp
 
 /-- Lower bound for the unsigned area: if every weight is at most `K` and
-`0 ≤ τ ≤ |det M|`, then `τ / (2 * K^3)` is at most the area. After rewriting with
+`τ ≤ |det M|`, then `τ / (2 * K^3)` is at most the area. After rewriting with
 the area formula, cross-multiplication reduces this to
 `τ ≤ |det M|` and `w₁ * w₂ * w₃ ≤ K^3`. -/
 private theorem div_le_abs_orientedTriangleArea
     (x1 y1 w1 x2 y2 w2 x3 y3 w3 K τ : ℝ)
     (hw1 : 0 < w1) (hw2 : 0 < w2) (hw3 : 0 < w3)
     (hw1K : w1 ≤ K) (hw2K : w2 ≤ K) (hw3K : w3 ≤ K)
-    (_hτ0 : 0 ≤ τ) (hτdet : τ ≤ |Matrix.det !![x1, x2, x3; y1, y2, y3; w1, w2, w3]|) :
+    (hτdet : τ ≤ |Matrix.det !![x1, x2, x3; y1, y2, y3; w1, w2, w3]|) :
     τ / (2 * K ^ 3) ≤ |orientedTriangleArea ((WithLp.toLp 2 ![x1 / w1, y1 / w1]) : ℝ²)
         ((WithLp.toLp 2 ![x2 / w2, y2 / w2]) : ℝ²)
         ((WithLp.toLp 2 ![x3 / w3, y3 / w3]) : ℝ²)| := by
@@ -141,6 +164,6 @@ public theorem triangleAreaAfterProjectiveNormalization
   exact ⟨abs_orientedTriangleArea_eq x1 y1 w1 x2 y2 w2 x3 y3 w3 hw1 hw2 hw3,
     fun K τ hw1K hw2K hw3K hτ0 hτdet =>
       div_le_abs_orientedTriangleArea x1 y1 w1 x2 y2 w2 x3 y3 w3 K τ
-        hw1 hw2 hw3 hw1K hw2K hw3K hτ0 hτdet⟩
+        hw1 hw2 hw3 hw1K hw2K hw3K hτdet⟩
 
 end MathlibExt.Geometry.TriangleAreaAfterProjectiveNormalization
