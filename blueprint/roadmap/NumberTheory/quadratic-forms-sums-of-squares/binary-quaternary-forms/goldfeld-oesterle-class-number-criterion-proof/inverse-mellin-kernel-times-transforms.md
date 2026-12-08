@@ -21,7 +21,9 @@ $|x^{-s} t_1^{-s} \cdots t_r^{-s} G(s)| = x^{-\sigma} t_1^{-\sigma} \cdots t_r^{
 $(t, y) \mapsto x^{-s} \prod_j t_j^{-s} G(s)$, $s = \sigma + iy$, is integrable for the product of $\mu_1 \otimes \cdots \otimes \mu_r$ and Lebesgue measure, and Fubini's theorem
 exchanges the two integrals: the inner integral in $y$ is $H(x t_1 \cdots t_r)$, and the inner integrals in the $t_j$ give $\prod_j \hat\mu_j(s)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Inverse Mellin transforms of products of transforms of positive measures](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md), for the setting
 
