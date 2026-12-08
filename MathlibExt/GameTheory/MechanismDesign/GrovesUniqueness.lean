@@ -456,8 +456,7 @@ Euclidean space; here they are preconnected, so possibly empty.
 
 Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in *Algorithmic
 Game Theory*, Cambridge University Press, 2007, read in the author's version, whose numbering is
-used here: §1.5.5, corollary (i) of Theorem 1.37 (p. 30), from Theorem 1.37 and the
-Vickrey–Clarke–Groves theorem. -/
+used here: §1.5.5, corollary (i) of Theorem 1.37 (p. 30). -/
 theorem exists_eq_sub_othersWelfare_of_isPreconnected (hD : ∀ i, IsPreconnected (D i))
     {f : (∀ i, D i) → A} {p : (∀ i, D i) → ι → ℝ}
     (hf : ∀ b a, ∑ i, (b i : A → ℝ) a ≤ ∑ i, (b i : A → ℝ) (f b))
