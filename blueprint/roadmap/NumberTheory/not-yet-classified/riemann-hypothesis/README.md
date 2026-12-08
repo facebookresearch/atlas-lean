@@ -2,4 +2,4 @@
 
 - [Trivial Zeros](trivial-zeros.md)
 - [Generalized riemann hypothesis](generalized-riemann-hypothesis.md)
-- [Generalized riemann hypothesis holds](generalized-riemann-hypothesis-holds.md)
+- [The Generalized Riemann Hypothesis for Dirichlet L-functions, as a statement](generalized-riemann-hypothesis-holds.md)
