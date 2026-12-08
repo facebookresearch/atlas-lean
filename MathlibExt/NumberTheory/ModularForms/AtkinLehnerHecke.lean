@@ -25,6 +25,16 @@ permutes the coset representatives of `T_ℓ`.
 
 ## References
 
+* A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970), 134–160,
+  doi:10.1007/BF01359701 (open copy:
+  https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf). Lemma 11,
+  p. 139: if `(p, m) = 1`, `q ∣ m` and `f` is on `Γ₀(m)`, then
+  `(f | T_p*) | W_q = (f | W_q) | T_p*`, for cusp forms of weight `2k ≥ 2` (their "weight `k`",
+  p. 135) and the operator `W_q` of a prime power `q^α ∥ m`, any matrix
+  `!![q^α x, y; m z, q^α w]` of determinant `q^α` ((2.3), Lemma 9, p. 139). By p. 141 the lemma
+  holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. Page 139 also states that
+  `W_{Q₁} W_{Q₂}` is some `W_Q`, `Q` the least common multiple of `Q₁` and `Q₂`, for the
+  matrices `W_Q` of p. 138, among which are the matrices of the data here.
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version, pp. 17–18: the
   involution `w_N` of (2.12) on `S₂^new(N)` commutes with the Hecke operators in `T₀`, those `T_n`
@@ -39,9 +49,11 @@ permutes the coset representatives of `T_ℓ`.
   `q` dividing `N` together generate a commutative ℚ-algebra": the case of a prime power `Q`, in
   weight two, on all of `S₂(Γ₀(N))`.
 
-None of these states the commutation on all of `S_k(Γ₀(N))` for an exact divisor `Q` that is not
-a prime power, or in a weight other than two; that is derived here. No source cited here states
-this step.
+Atkin–Lehner state the commutation for a prime power `Q` in the even weights `2k ≥ 2`, for their
+stroke, which carries `(ad - bc)^k` (p. 135). The passage from their stroke to Mathlib's
+weight-`2k` slash, which carries `(ad - bc)^(2k-1)`, the extension to an exact divisor `Q` that
+is not a prime power, by composing the `W_q` as on p. 139, and the integral weights that are odd
+or at most zero, are derived here. No source cited here states this step.
 -/
 
 @[expose] public section

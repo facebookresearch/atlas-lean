@@ -6,15 +6,7 @@ For real $a,b,A_1,A_2,\omega_1,\omega_2$,
 
 $$y = \frac{b(A_1^2+A_2^2)}{2} + aA_1\cos\omega_1t + aA_2\cos\omega_2t + \frac{bA_1^2}{2}\cos2\omega_1t + \frac{bA_2^2}{2}\cos2\omega_2t + bA_1A_2\left(\cos(\omega_1+\omega_2)t+\cos(\omega_1-\omega_2)t\right).$$
 
-If $\omega_1,\omega_2>0$ and the numbers $0,\omega_1,\omega_2,2\omega_1,2\omega_2,\omega_1+\omega_2,|\omega_1-\omega_2|$ are pairwise distinct, this is, after the terms with zero coefficient are omitted, the unique expansion of $y$ as a finite sum of cosines of distinct nonnegative frequencies with nonzero real coefficients, so each signed coefficient is the amplitude of that spectral line, and its absolute value the line's magnitude. A cubic term gives $(A\cos\omega t)^3 = \tfrac{A^3}{4}(3\cos\omega t+\cos3\omega t)$, so a symmetric (odd) nonlinearity produces only odd harmonics of a single tone.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+If $\omega_1,\omega_2>0$ and the numbers $0,\omega_1,\omega_2,2\omega_1,2\omega_2,\omega_1+\omega_2,|\omega_1-\omega_2|$ are pairwise distinct, this is, after the terms with zero coefficient are omitted, the unique expansion of $y$ as a finite sum of cosines of distinct nonnegative frequencies with nonzero real coefficients, so each signed coefficient is the amplitude of that spectral line, and its absolute value the line's magnitude. A cubic term gives $(A\cos\omega t)^3 = \tfrac{A^3}{4}(3\cos\omega t+\cos3\omega t)$. More generally, let $f:\mathbb R\to\mathbb R$ be continuous and odd, $A\in\mathbb R$, $\omega>0$, $z(t)=f(A\cos(\omega t))$, and $T=2\pi/\omega$. Then $z$ has period $T$ and $z(t+T/2)=-z(t)$. Over $[0,T]$ all sine and cosine coefficient integrals exist; the DC coefficient, every even cosine coefficient and every sine coefficient vanish.
 
 ## Expansion
 

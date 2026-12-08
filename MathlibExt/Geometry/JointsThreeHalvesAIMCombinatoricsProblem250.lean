@@ -61,8 +61,9 @@ open MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared
 /-!
 Source: AIM workshop Recent trends in additive combinatorics (2004), problem list collected by E.
 Croot and V. F. Lev, https://aimath.org/WWN/additivecomb/additivecomb.pdf, Problem 3.13 (T. Tao) and
-its remark. UnsolvedMath record UM-20001125 (`AIM-COMBINATORICS-0250`), dataset ulamai/UnsolvedMath
-v1.8.0.
+its remark. UnsolvedMath record UM-20001125 (`AIM-COMBINATORICS-0250`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Lines are affine subspaces of `ℝ³` with direction of dimension `1`, and the family is a finite set
 of distinct lines. A joint is a point on three lines of the family whose directions span `ℝ³` (three
@@ -411,7 +412,8 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
     _ ≤ P.totalDegree := natDegree_lineRestrict_le P _ _
     _ ≤ 3 * d := hdeg3
 
-/-- induction over sub-families -/
+/-- Let `L` be a finite family of lines in `ℝ³` whose joints are finitely many and fewer than
+`(d + 1)³`. Then every subfamily `L' ⊆ L` of `n` lines has at most `3 d n` joints. -/
 theorem joints_card_le (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, IsLine l) (d : ℕ)
     (hfin : ({x | IsJoint L x} : Set E3).Finite)
     (hd : ({x | IsJoint L x} : Set E3).ncard < (d + 1) ^ 3) :

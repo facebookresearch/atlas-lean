@@ -16,7 +16,6 @@ Topics added since this subject's fields were last revised.
 - [Erdos Problem1028](erdos-problem1028/README.md)
 - [Erdos Problem1128](erdos-problem1128/README.md)
 - [Erdos Problem1130](erdos-problem1130/README.md)
-- [Erdos Problem180](erdos-problem180/README.md)
 - [Erdos Problem193](erdos-problem193/README.md)
 - [Erdos Problem194](erdos-problem194/README.md)
 - [Erdos Problem543](erdos-problem543/README.md)
