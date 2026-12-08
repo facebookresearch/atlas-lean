@@ -1,3 +1,4 @@
 # Regression EM
 
-A regression block fitted by a nonempty finite run of EM; its iteration count is supplied.
+A regression block fitted by a run of some positive, finite number of generalized EM steps
+(the number of steps is part of the witness).
