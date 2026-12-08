@@ -29056,6 +29056,7 @@
   "WantedExt/Physics/CentralPressureLowerBoundWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/CircularCouetteFlowWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
+  "WantedExt/Physics/ControlLyapunovFunctionWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/DAlembertSphereWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/DarcyLawHydraulicHeadWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},

@@ -13,11 +13,13 @@ Let $D \subseteq \mathbb{R}^n$ be an open set containing the origin (taking $D =
 
 3. **Exponentially stabilizing CLF (ES-CLF).** Given constants $c_1, c_2, c_3 > 0$, a $C^1$ function $V : D \to [0, \infty)$ is an **ES-CLF** on $D$ if $c_1 \|x\|_2^2 \le V(x) \le c_2 \|x\|_2^2$ and $\inf_{u \in \mathbb{R}^m} (L_f V(x) + L_g V(x) u) \le -c_3 V(x)$ for all $x \in D$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lyapunov's direct method and Lyapunov's instability theorem](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lyapunov's direct method and Lyapunov's instability theorem](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-s-direct-method-and-lyapunov-s-instability-theorem.md)
 
