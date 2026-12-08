@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
-# NIMFA equations and their spectral epidemic threshold
+# Spectral epidemic threshold of the NIMFA equations
 
 The N-intertwined mean-field approximation (NIMFA) of SIS epidemics on a graph, stated as the
 network Levins model `LevinsNetwork.IsSolution (β • A) (fun _ => δ)`: the spectral facts about
@@ -202,7 +202,8 @@ private theorem adjMatrix_isIrreducible {V : Type*} [Fintype V]
       · exact hpos
     exact ⟨walkPath w, by rw [walkPath_length]; exact hlen⟩
 
-/-- Irreducibility depends only on the pattern of positive entries. -/
+/-- A nonnegative matrix with the same positive entries as an irreducible matrix is
+irreducible. -/
 private theorem isIrreducible_of_pos_iff {V : Type*}
     {A B : Matrix V V ℝ} (hA : A.IsIrreducible)
     (hB : ∀ i j, 0 ≤ B i j) (h : ∀ i j, 0 < B i j ↔ 0 < A i j) : B.IsIrreducible := by
