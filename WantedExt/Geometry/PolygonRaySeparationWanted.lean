@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.VerticalRayParity
-public import WantedExt.Geometry.SegmentVisibilityShared
+public import MathlibExt.Geometry.SegmentVisibilityShared
 
 /-!
 # Separation by the parity of vertical-ray crossings
