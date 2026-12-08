@@ -1636,15 +1636,30 @@ GitHub Pages publishes sites of up to 1 GB. It compresses the files it sends
 but counts the files it stores, and it serves a stored `.gz` file as
 `application/gzip`, without `Content-Encoding`, so the browser leaves it
 compressed. Its copies of the wiki job's site and of the full site therefore
-store each page under `mathlib/` and `roadmap/` gzipped, as `PAGE.gz`. At the
-page's address, a small page with the same title loads
+store each page under `mathlib/` and `roadmap/` gzipped, in a bundle of its
+folder, `packed-N.bin`: the folder's pages one gzip member after another, in
+the order of their paths, a new bundle starting where the next page would take
+one past 1 MiB. The Pages archive gives each file a 512-byte header and pads it
+to a whole block, so one bundle a folder saves both on every page. At the
+page's address, a small page with the same title names the page's bundle,
+where its member starts, its length and its last 8 bytes, the gzip trailer
+that holds the page's CRC-32 and length, and loads
 `javascripts/pages-packing.js` (`scripts/pages_packing.js`), which fetches the
-stored page, inflates it with `DecompressionStream` and opens it in place of
-the small page, at the same address and anchor. The explorer and the project
-map fetch the pages they show: the script answers their fetch of a stored page
-with the inflated page, so the other pages that run either, the home page,
-`coverage/index.html`, the standalone map `dependencies/map/index.html` and
-the pages under `sources/`, load it first in their head. The project map's
+member, asking for its bytes alone by range and cutting it from the whole
+bundle when the server sends that, checks that it is a gzip member with that
+trailer, inflates it with `DecompressionStream` and opens it in place of the
+small page, at the same address and anchor. GitHub Pages lets browsers keep a
+page for 10 minutes, so after a deploy a cached small page may name a place
+that the new bundle gives another page: when the member does not check, or
+cannot be fetched or inflated, the script fetches the small page once more,
+past the cache, and opens the page from its place then, or says why; it never
+opens another page. It also opens a small page of a copy made before bundles,
+which names its page's own `PAGE.gz` in its folder. The explorer and the
+project map fetch the pages they show: the script answers their fetch of a
+stored page with the inflated page, which it finds from the small page at the
+page's address in the same way, so the other pages that run either, the home
+page, `coverage/index.html`, the standalone map `dependencies/map/index.html`
+and the pages under `sources/`, load it first in their head. The project map's
 data under `dependencies/map/data/`, its parts, `search.json` and
 `relations.json`, and the explorer's scope and chapter data under
 `dependencies/scopes/` and `dependencies/chapters/` are stored gzipped too, as
@@ -1670,11 +1685,14 @@ python scripts/pack_pages_site.py check site-full site-pages
 
 `pack` writes the GitHub Pages copy. `check` requires every file of the site to
 come back from it byte for byte, as its copy, by inflating its stored
-copy, by removing the script tag `pack` added or by undoing the changes
-to `data_url` and `index_sha256` above, each small page to be the one
-`pack` writes, each stored data file and `publication.json` to have no plain
-copy and no page to link to, preload or load it, each `data_url` that names a
-stored data file to name its stored copy, and the copy to have no other file.
+copy or its member of its folder's bundle, by removing the script tag `pack`
+added or by undoing the changes to `data_url` and `index_sha256` above, each
+small page to be the one `pack` writes and to name its page's member, with
+its trailer, where `pack` puts it, each member to be exactly the one `pack`
+writes, each bundle to hold its members and nothing else, each stored data
+file and `publication.json` to have no plain copy and no page to link to,
+preload or load it, each `data_url` that names a stored data file to name its
+stored copy, and the copy to have no other file.
 The wiki job packs and checks its site before uploading it; the Mathlib pages
 job does the same with the full site, on pull requests too. On the full site of
 27 November 2026 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under
