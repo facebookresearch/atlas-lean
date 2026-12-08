@@ -193,8 +193,8 @@ theorem hasFDerivAt_countGEEScore {α : ℝ} (hα : 0 ≤ α) (Q : Matrix T T �
   exact (differentiableAt_countGEECoeff hα Q β z.1 s t).hasFDerivAt.fun_mul
     ((hasFDerivAt_countMean β z.1 t).const_sub (z.2 t))
 
-/-- The Jacobian of the count GEE score: a residual-weighted term minus the model-based
-information `Dᵀ V⁻¹ D`. -/
+/-- **Jacobian of the count GEE score.** For a dispersion `α ≥ 0`, the Jacobian of the count GEE
+score is a residual-weighted term minus the model-based information `Dᵀ V⁻¹ D`. -/
 theorem fderiv_countGEEScore {α : ℝ} (hα : 0 ≤ α) (Q : Matrix T T ℝ) (β : E)
     (z : (T → E) × (T → ℝ)) :
     fderiv ℝ (fun b => countGEEScore Q α b z) β =
@@ -305,9 +305,10 @@ theorem integral_sum_residual_smul_compProd_eq_zero {X : Type*} [MeasurableSpace
   rw [integral_smul_const, integral_sub (hx t).1 (integrable_const _), (hx t).2, integral_const]
   simp
 
-/-- **Unbiasedness of the count GEE.** If the log-link conditional mean is correct at `β₀`,
-`E[y_t | x] = exp ⟪x t, β₀⟫`, then the count GEE score has mean zero at `β₀`, for every
-dispersion `α` and every inverse working correlation `Q`. -/
+/-- **Unbiasedness of the count generalized estimating equation.** If the log-link conditional mean
+is correct at `β₀`, `E[y_t | x] = exp ⟪x t, β₀⟫`, and the score at `β₀` is integrable, then the
+count GEE score has mean zero at `β₀`, for every dispersion `α` and every inverse working
+correlation `Q`. -/
 theorem integral_countGEEScore_eq_zero {μx : Measure (T → E)} [SFinite μx]
     {κ : Kernel (T → E) (T → ℝ)} [IsMarkovKernel κ] (Q : Matrix T T ℝ) (α : ℝ) {β₀ : E}
     (hy : ∀ᵐ x ∂μx, ∀ t, Integrable (fun y : T → ℝ => y t) (κ x) ∧
