@@ -120580,6 +120580,7 @@
 "MathlibExt.Logic.PositiveRelevant.semilattice_valid_iff": "1ebe746dca6c5a8a",
 "MathlibExt.Logic.PositiveRelevant.setFrameLogic": "42343a3fcb9c9f0c",
 "MathlibExt.Logic.PositiveRelevant.system_inclusions": "fff4485aac47e860",
+"MathlibExt.Logic.PrenexTransformation.prenex_transformation_preserves_equivalence": "69f8ecdd7331b4b4",
 "MathlibExt.Logic.ProbabilisticHigherOrderFixpointLogicWanted.Formula": "86d33c4359694724",
 "MathlibExt.Logic.ProbabilisticHigherOrderFixpointLogicWanted.Formula.order": "47b275ab8d19d885",
 "MathlibExt.Logic.ProbabilisticHigherOrderFixpointLogicWanted.ModelCheckingInput": "60b4cca01bebb403",
