@@ -22,7 +22,8 @@ namespace WantedExt.Biology.SignChangingDiffusionWanted
 open Filter Topology
 open scoped ContDiff
 
-/-- Diffusivity for isolated and grouped agents. -/
+/-- Diffusivity of isolated (`Di`) and grouped (`Dg`) agents:
+`D(s) = Di * (1 - 4 * s + 3 * s ^ 2) + Dg * (4 * s - 3 * s ^ 2)`. -/
 def diffusivity (Di Dg s : ℝ) : ℝ :=
   Di * (1 - 4 * s + 3 * s ^ 2) + Dg * (4 * s - 3 * s ^ 2)
 
