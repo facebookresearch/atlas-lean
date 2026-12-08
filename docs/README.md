@@ -1,19 +1,31 @@
 # Documentation
 
 Notes on how ATLAS runs and how its tools work.
-[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md), at
-the root of the repository, hold the rules; these notes explain them and go
-into detail.
+[CONTRIBUTING.md](../CONTRIBUTING.md), at the root of the repository, and the
+[review guide](contributing/reviewing.md) hold the rules; these notes explain
+them and go into detail.
 
 ## How the project runs
 
-- [github-workflows.md](github-workflows.md): the automatic GitHub workflows,
-  in plain words.
+- [atlas-workflows.md](atlas-workflows.md): the diagrams of how work moves:
+  one for the life of a pull request, from pick to merge, and one for running
+  many agents.
+- [contributing/](contributing/): one guide per step of the
+  [typical workflow](../CONTRIBUTING.md#a-typical-workflow):
+  [picking work](contributing/picking-work.md),
+  [working on a pull request](contributing/working.md) with its
+  [Lean and graph details](contributing/graph-in-pull-requests.md),
+  [public references](contributing/public-references.md) and
+  [code style](contributing/code-style.md), and the
+  [review guide](contributing/reviewing.md): what a review checks.
+- [infra/](infra/): how the project's infrastructure runs:
+  [checks](infra/checks.md), [merging](infra/merging.md) and the
+  [CI guide](infra/ci.md).
 - [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain
   terms.
-- [BUMPS.md](BUMPS.md): moving to new releases of Lean, Mathlib, CSLib and
+- [version-bumps.md](version-bumps.md): moving to new releases of Lean, Mathlib, CSLib and
   Physlib.
 
 ## The graph and the website

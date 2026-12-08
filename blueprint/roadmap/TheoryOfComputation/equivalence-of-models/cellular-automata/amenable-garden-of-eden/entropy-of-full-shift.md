@@ -14,6 +14,7 @@ Every pattern on $F_n$ extends to a configuration by filling the complement with
 ## Depends on
 
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
+- [Right Følner sequences](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md)
 
 ## Proof depends on
 

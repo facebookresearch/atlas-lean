@@ -1,12 +1,14 @@
 # Bohr set in a finite abelian group
 
-A Bohr set $B(\Gamma, \rho)$ in a finite abelian group $G$ consists of all elements whose evaluations under a finite frequency set $\Gamma \subseteq \widehat{G}$ lie within $\rho$ of $0$ modulo $1$.
+A Bohr set $B(\Gamma, \rho)$ in an abelian group $G$ consists of all elements whose evaluations under a finite frequency set $\Gamma \subseteq \widehat{G}$ lie within $\rho$ of $0$ modulo $1$.
 
-Let $(G, +)$ be a finite abelian group and let $\widehat{G} = \mathrm{Hom}(G, \mathbb{R}/\mathbb{Z})$ denote its dual group of additive characters written modulo $1$. For $t \in \mathbb{R}/\mathbb{Z}$, let $\|t\|_{\mathbb{R}/\mathbb{Z}} \in [0, 1/2]$ denote the distance from $t$ to $\mathbb{Z}$.
+Let $(G, +)$ be an abelian group and let $\widehat{G} = \mathrm{Hom}(G, \mathbb{R}/\mathbb{Z})$ denote its group of additive characters written modulo $1$. For $t \in \mathbb{R}/\mathbb{Z}$, let $\|t\|_{\mathbb{R}/\mathbb{Z}} \in [0, 1/2]$ denote the distance from $t$ to $\mathbb{Z}$.
 
-Given a finite subset $\Gamma \subseteq \widehat{G}$ (the frequency set) and any real radius $\rho > 0$, the Bohr set of rank $d = |\Gamma|$ and radius $\rho$ is
+Given a finite subset $\Gamma \subseteq \widehat{G}$ (the frequency set, possibly empty) and a real radius $\rho$, the Bohr set of rank $d = |\Gamma|$ and radius $\rho$ is
 
 $$B(\Gamma, \rho) = \left\{ x \in G : \|\gamma(x)\|_{\mathbb{R}/\mathbb{Z}} \le \rho \text{ for all } \gamma \in \Gamma \right\}.$$
+
+The sources take $G$ finite and $\rho > 0$.
 
 ## Sources
 
