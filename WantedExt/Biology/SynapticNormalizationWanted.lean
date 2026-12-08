@@ -25,9 +25,9 @@ noncomputable def subtractiveField {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
   Q *ᵥ w - ((∑ i, (Q *ᵥ w) i) / (n : ℝ)) • (fun _ => 1)
 
 /-- `w` solves the subtractively normalized Hebbian ODE
-`w'(t) = τ⁻¹ • subtractiveField Q (w t)` at every time `t ≥ 0`
-(two-sided derivative, also at `t = 0`), where
-`subtractiveField Q x = Q x - ((∑ i, (Q x) i) / n) • 1`. -/
+$w'(t) = \tau^{-1} \cdot \mathrm{subtractiveField}(Q, w(t))$ at every time $t \ge 0$ (two-sided
+derivative, also at $t = 0$), where
+$\mathrm{subtractiveField}(Q, x) = Q x - \big((\sum_i (Q x)_i) / n\big) \cdot \mathbf{1}$. -/
 def IsSubtractiveSolution {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (τ : ℝ)
     (w : ℝ → Fin n → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt w (τ⁻¹ • subtractiveField Q (w t)) t
