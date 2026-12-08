@@ -193,9 +193,7 @@ private theorem kummer_D_dvd (N c k : ℕ) : (N : ℤ) ∣ kummer_D N c k := by
   intro j _
   apply dvd_mul_of_dvd_right
   have hmod := (Nat.mod_modEq (c * j) N).pow (k - 1)
-  have hdvd := hmod.dvd
-  rw [← neg_sub]
-  exact dvd_neg.mpr hdvd
+  exact_mod_cast hmod.symm.dvd
 
 private def kummer_padicBound (p : ℕ) (e : ℤ) (q : ℚ) : Prop :=
   padicNorm p q ≤ (p : ℚ) ^ (-e)
@@ -581,6 +579,12 @@ private theorem kummer_approximants_modEq {p m n t s c : ℕ} [Fact (Nat.Prime p
     exact hjPow.mul_right (c * j / p ^ s)
   exact hcPow.mul hU
 
+/-- Let `p` be prime and `a`, `b`, and `s` be natural numbers. If `a ≡ b [MOD p ^ s]`, then the
+rational number `(b : ℚ) - a` has `p`-adic norm at most `p ^ (-s)`. -/
+private theorem kummer_bound_of_modEq {p s a b : ℕ} [Fact (Nat.Prime p)]
+    (h : a ≡ b [MOD p ^ s]) : kummer_padicBound p (s : ℤ) ((b : ℚ) - a) := by
+  simpa using kummer_bound_of_pow_dvd (p := p) (s := s) h.dvd
+
 private theorem kummer_approximants_bound {p m n t s c : ℕ} [Fact (Nat.Prime p)]
     (hc : c.Coprime p) (hm : 0 < m) (hn : 0 < n)
     (hcong : m ≡ n [MOD (p - 1) * p ^ t]) :
@@ -588,14 +592,18 @@ private theorem kummer_approximants_bound {p m n t s c : ℕ} [Fact (Nat.Prime p
       ((c : ℚ) ^ (m - 1) * kummer_U p s c m -
         (c : ℚ) ^ (n - 1) * kummer_U p s c n) := by
   have hmod := kummer_approximants_modEq (s := s) hc hm hn hcong
-  have hdvd0 := hmod.dvd
-  have hdvd : (p ^ (t + 1) : ℤ) ∣
-      (c ^ (m - 1) * kummer_U p s c m : ℤ) -
-        (c ^ (n - 1) * kummer_U p s c n : ℤ) := by
-    rw [← neg_sub]
-    exact dvd_neg.mpr hdvd0
-  have hb := kummer_bound_of_pow_dvd (p := p) (s := t + 1) hdvd
-  simpa [Int.cast_sub, Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_one] using hb
+  simpa using kummer_bound_of_modEq hmod.symm
+
+/-- Let `p` be prime, let `c` and `k` be natural numbers with `0 < c`, and suppose `p` does not
+divide the natural number `c ^ k - 1`. If `((c : ℚ) ^ k - 1) * q` has `p`-adic norm at most
+`p ^ (-e)`, then so does `q`. -/
+private theorem kummer_bound_of_unit_mul {p c k : ℕ} {e : ℤ} {q : ℚ} [Fact (Nat.Prime p)]
+    (hcpos : 0 < c) (hunit : ¬p ∣ c ^ k - 1)
+    (h : kummer_padicBound p e (((c : ℚ) ^ k - 1) * q)) : kummer_padicBound p e q := by
+  have hcpow : 1 ≤ c ^ k := Nat.one_le_pow k c hcpos
+  have hunitNorm : padicNorm p ((c : ℚ) ^ k - 1) = 1 := by
+    simpa [Nat.cast_sub hcpow] using (padicNorm.nat_eq_one_iff (p := p) (c ^ k - 1)).2 hunit
+  rwa [kummer_padicBound, padicNorm.mul, hunitNorm, one_mul] at h
 
 private theorem kummer_beta_norm_le_one {p c k X : ℕ} {e : ℤ} [Fact (Nat.Prime p)]
     (hcpos : 0 < c) (hunit : ¬p ∣ c ^ k - 1) (he : 0 ≤ e)
@@ -610,18 +618,12 @@ private theorem kummer_beta_norm_le_one {p c k X : ℕ} {e : ℤ} [Fact (Nat.Pri
         (((c : ℚ) ^ k - 1) * kummer_beta p k - X) + X := by ring
     rw [heq]
     exact kummer_bound_add happrox0 hX
-  have hcpow : 1 ≤ c ^ k := Nat.one_le_pow k c hcpos
-  have hunitNorm : padicNorm p ((c : ℚ) ^ k - 1) = 1 := by
-    simpa [Nat.cast_sub hcpow] using (padicNorm.nat_eq_one_iff (p := p) (c ^ k - 1)).2 hunit
-  rw [kummer_padicBound, neg_zero, zpow_zero, padicNorm.mul, hunitNorm, one_mul] at hprod0
-  exact hprod0
+  simpa [kummer_padicBound] using kummer_bound_of_unit_mul hcpos hunit hprod0
 
 private theorem kummer_power_difference_bound {p m n t c : ℕ} [Fact (Nat.Prime p)]
     (hc : c.Coprime p) (hcong : m ≡ n [MOD (p - 1) * p ^ t]) :
     kummer_padicBound p ((t : ℤ) + 1) ((c : ℚ) ^ n - (c : ℚ) ^ m) := by
-  have hmod := kummer_pow_modEq hc hcong
-  have hb := kummer_bound_of_pow_dvd (p := p) (s := t + 1) hmod.dvd
-  simpa [Int.cast_sub, Nat.cast_pow, Nat.cast_add, Nat.cast_one] using hb
+  simpa using kummer_bound_of_modEq (kummer_pow_modEq hc hcong)
 
 private theorem kummer_beta_difference_bound {p m n t : ℕ} [Fact (Nat.Prime p)]
     (hm_dvd : ¬(p - 1) ∣ m) (hn_dvd : ¬(p - 1) ∣ n)
@@ -675,12 +677,7 @@ private theorem kummer_beta_difference_bound {p m n t : ℕ} [Fact (Nat.Prime p)
           ((c : ℚ) ^ n - (c : ℚ) ^ m) * kummer_beta p n := by ring
     rw [heq]
     exact hsum
-  have hcpow : 1 ≤ c ^ m := Nat.one_le_pow m c hcpos
-  have hunitNorm : padicNorm p ((c : ℚ) ^ m - 1) = 1 := by
-    simpa [Nat.cast_sub hcpow] using
-      (padicNorm.nat_eq_one_iff (p := p) (c ^ m - 1)).2 hmunit
-  rw [kummer_padicBound, padicNorm.mul, hunitNorm, one_mul] at htotal
-  exact htotal
+  exact kummer_bound_of_unit_mul hcpos hmunit htotal
 
 /-- **Kummer's congruence.** Let $p$ be a prime, let $B_j$ denote the $j$-th Bernoulli number,
 with $B_1 = -1/2$, and let $t$ be a natural number. Let $m$ and $n$ be natural numbers, neither

@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-16.9`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-16.9`), CC BY 4.0.
 # Computing palindromic length in free groups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 16.9 (V. G. Bardakov, V. A. Tolstykh,
