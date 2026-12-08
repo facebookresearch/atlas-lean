@@ -1,0 +1,8 @@
+# The canonical bidual map
+
+For a nontrivially normed field \(K\) and a seminormed \(K\)-space \(E\), the canonical map \(J:E\to E^{**}\) to the double strong dual is the continuous \(K\)-linear map given by \(J(x)(f)=f(x)\) for every \(x\in E\) and \(f\in E^*\).
+
+## Sources
+
+- W. B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). §2.4, canonical inclusion; Mathlib DoubleDual lines 58–74
+- The mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [NormedSpace.inclusionInDoubleDual](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/DoubleDual.lean#L58).
