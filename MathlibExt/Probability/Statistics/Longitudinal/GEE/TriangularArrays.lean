@@ -117,9 +117,8 @@ lemma le_maxClusterSize {m : ℕ → ℕ → ℕ} {n i : ℕ} (hi : i ∈ range 
 def ClusterGrowth (m : ℕ → ℕ → ℕ) : Prop :=
   Tendsto (fun n => (maxClusterSize m n : ℝ) ^ 2 / totalSize m n) atTop (𝓝 0)
 
-/-- **Balanced clusters satisfy the growth condition.** Balanced clusters of size `sₙ` satisfy the
-growth condition when `sₙ / n → 0`: cluster sizes may grow, as long as they grow slower than the
-number of clusters. -/
+/-- **Balanced clusters satisfy the growth condition.** If every cluster in row $n$ has the same
+positive size $s_n$ and $s_n/n \to 0$, the cluster sizes satisfy $M_n^2/N_n \to 0$. -/
 theorem clusterGrowth_balanced (s : ℕ → ℕ) (hs : ∀ n, 0 < s n)
     (h : Tendsto (fun n => (s n : ℝ) / n) atTop (𝓝 0)) :
     ClusterGrowth (fun n _ => s n) := by
@@ -157,8 +156,8 @@ lemma maxClusterSize_dominantSizes (k : ℕ) : maxClusterSize dominantSizes (k +
   · simpa [dominantSizes] using
       le_maxClusterSize (m := dominantSizes) (n := k + 1) (i := 0) (by simp)
 
-/-- **A dominant cluster violates the growth condition.** The dominant cluster violates the growth
-condition: `Mₙ² / Nₙ` does not tend to `0`. -/
+/-- **A dominant cluster violates the growth condition.** For the cluster sizes with cluster $0$ of
+row $n$ of size $n$ and all others of size $1$, $M_n^2/N_n \not\to 0$. -/
 theorem not_clusterGrowth_dominantSizes : ¬ ClusterGrowth dominantSizes := by
   intro h
   obtain ⟨n, hlt, hn⟩ := ((h.eventually (gt_mem_nhds one_pos)).and
@@ -333,12 +332,13 @@ theorem triangular_cluster_clt {μ : Measure Ω} [IsProbabilityMeasure μ]
   rw [e] at h
   exact h
 
-/-- **Cluster central limit theorem under the growth condition.** For rows of independent,
-measurable, mean-zero cluster scores with `|U n i| ≤ K · m n i` for some `K ≥ 0` (as in
-`triangular_cluster_clt`): if every observation carries at least `c > 0` units of variance
-(`c · m n i ≤ 𝔼[U n i²]`, e.g. independent or nonnegatively correlated residuals), clusters are
-nonempty and the largest cluster is `o(√Nₙ)` (`ClusterGrowth m`), then
-`∑_{i<n} U n i / Bₙ ⇒ N(0, 1)`. -/
+/-- **Cluster central limit theorem under the growth condition.** Let rows of cluster scores
+$U_{n,i}$, $i < n$, on a probability space be independent within rows, measurable, mean zero and
+bounded by $Km_{n,i}$ for some $K \ge 0$, with $\mathbb{E}[U_{n,i}^2] \ge c\,m_{n,i}$ for some
+$c > 0$ and nonempty clusters. If $M_n^2/N_n \to 0$, then $\sum_{i<n}U_{n,i}/B_n$ converges in
+distribution to a standard normal variable. Here $m_{n,i} \ge 1$ is the size of cluster $i$ of row
+$n$, $M_n = \max_{i<n}m_{n,i}$, $N_n = \sum_{i<n}m_{n,i}$ and
+$B_n = (\sum_{i<n}\mathbb{E}[U_{n,i}^2])^{1/2}$. -/
 theorem triangular_cluster_clt_of_growth {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) (m : ℕ → ℕ → ℕ) {K c : ℝ} (hK : 0 ≤ K) (hc : 0 < c)
     (hind : ∀ n, iIndepFun ((range n).restrict (U n)) μ)
@@ -443,10 +443,10 @@ theorem not_lindeberg_of_dominant_cluster {μ : Measure Ω} [IsProbabilityMeasur
     (gt_mem_nhds hδ)).and_frequently hdom |>.exists
   linarith
 
-/-- **A growing dominant cluster breaks the Lindeberg condition.** With sizes `dominantSizes`
-(cluster `0` of row `n` has size `n`, the rest size `1`) and measurable cluster scores with
-`𝔼[U n i²] = c · m n i` for some `c > 0`, the normalized array `U n i / Bₙ`,
-`Bₙ = √(rowVariance U μ n)`, fails the Lindeberg condition. -/
+/-- **A growing dominant cluster breaks the Lindeberg condition.** On a probability space, for the
+cluster sizes with cluster $0$ of row $n$ of size $n$ and the others of size $1$, and measurable
+square-integrable cluster scores with $\mathbb{E}[U_{n,i}^2] = c\,m_{n,i}$, $c > 0$, the normalized
+array $U_{n,i}/B_n$ fails the Lindeberg condition. -/
 theorem not_lindeberg_dominantSizes {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) {c : ℝ} (hc : 0 < c)
     (hmeas : ∀ n, ∀ i ∈ range n, Measurable (U n i))
@@ -490,9 +490,10 @@ trials, `Ψₙ(β) = ∑_{i<n} (S i - m i · g(β))`. -/
 noncomputable def binaryEE (S : ℕ → ℝ) (m : ℕ → ℕ) (n : ℕ) (β : ℝ) : ℝ :=
   ∑ i ∈ range n, (S i - m i * logisticMean β)
 
-/-- **An all-success sample has no estimating-equation root.** If every observation is a success
-(`S i = m i`) and some cluster is nonempty, the binary cluster estimating function has no zero, so
-no root-defined estimator exists. -/
+/-- **An all-success sample has no estimating-equation root.** If $S_i = m_i$ for every $i < n$ and
+$m_i > 0$ for some $i < n$, then $\sum_{i<n}(S_i - m_ig(\beta)) \ne 0$ for every $\beta$, where
+$g(\beta) = e^\beta/(1+e^\beta)$ is the logistic mean, so the binary estimating equation has no
+root. -/
 theorem binaryEE_no_root {S : ℕ → ℝ} {m : ℕ → ℕ} {n : ℕ} (hall : ∀ i ∈ range n, S i = m i)
     (hne : ∃ i ∈ range n, 0 < m i) (β : ℝ) : binaryEE S m n β ≠ 0 := by
   refine (sum_pos' (fun i hi => ?_) ?_).ne'
