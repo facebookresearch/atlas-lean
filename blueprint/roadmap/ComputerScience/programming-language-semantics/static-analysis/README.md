@@ -2,6 +2,12 @@
 
 - [One iteration of the simple work-list algorithm](step.md)
 - [Monotone frameworks and the work-list algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
+- [Operation Costs](operation-costs.md)
+- [Next State](next-state.md)
+- [Next State step](next-state-step.md)
+- [Iteration Cost](iteration-cost.md)
+- [Costed Run](costed-run.md)
+- [Reduces](reduces.md)
 - [Running time of the simple work-list algorithm](running-time-of-the-simple-work-list-algorithm.md)
 - [Live-variables analysis](live-variables-analysis.md)
 - [Classical dataflow analyses](classical-dataflow-analyses/README.md)
