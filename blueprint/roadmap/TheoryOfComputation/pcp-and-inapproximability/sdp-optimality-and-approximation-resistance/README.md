@@ -24,3 +24,4 @@
 - [Characterization of the optimum](is-greatest-optimum.md)
 - [Valued CSP cost is one minus payoff](eval-solution-to-valued-csp.md)
 - [Max-`P` value](value-of-max-p.md)
+- [Generalized CSPs with payoff functions](generalized-csp-spec.md)
