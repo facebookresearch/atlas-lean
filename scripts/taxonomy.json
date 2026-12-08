@@ -28124,6 +28124,7 @@
   "WantedExt/LinearAlgebra/Matrix/TensorGSVDWanted": {"to": "Biology/cancer-genomics", "title": "Mutational signatures and Bayesian NMF"},
   "WantedExt/LinearAlgebra/MatrixCompletionWanted": {"to": "Analysis/approximation-theory", "title": "Low-rank matrix recovery"},
   "WantedExt/LinearAlgebra/MaxMinGeneralizedEigenvalueWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Generalized eigenvalues of max and min matrices"},
+  "WantedExt/LinearAlgebra/NearestSemiOrthogonalWanted": {"to": "LinearAlgebra/matrix-decompositions", "title": "Polar decomposition"},
   "WantedExt/LinearAlgebra/PowerSumMatrixWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Newton's identities for traces of matrix powers"},
   "WantedExt/LinearAlgebra/RealJordanFormWanted": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Jordan normal form"},
   "WantedExt/LinearAlgebra/TotallyPositiveInitialMinorsWanted": {"to": "LinearAlgebra/special-matrices", "title": "Total positivity"},
