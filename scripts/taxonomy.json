@@ -24978,6 +24978,7 @@
   "WantedExt/Algebra/Polynomial/FiniteFreeAdditiveConvolutionWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Interlacing families and Ramanujan lifts"},
   "WantedExt/Algebra/PowerSeries/BinomialConvolutionRationalWanted": {"to": "Algebra/polynomials", "title": "Binomial convolutions of rational power series"},
   "WantedExt/Algebra/PowerSeries/UnifiedCatalanTypePolynomialsWanted": {"to": "Algebra/orthogonal-polynomials", "title": "Catalan-type polynomials"},
+  "WantedExt/Algebra/PrincipalCongruencesWanted": {"to": "Algebra/algebraic-identities", "title": "Undecidable properties of finite algebras"},
   "WantedExt/Algebra/RationalFunctionFareyPathWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Polynomial continued fractions and Farey paths"},
   "WantedExt/Algebra/RealZerosParityChangeBoundWanted": {"to": "Algebra/zeros-of-polynomials", "title": "Parity-change bound on real zeros"},
   "WantedExt/Algebra/SolvableByRadicalsWanted": {"to": "FieldTheory/galois-theory", "title": "Solvability by radicals"},

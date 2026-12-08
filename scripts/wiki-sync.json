@@ -80760,6 +80760,8 @@
 "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients.coeff_pos": "22595753f62a2601",
 "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients.sq_coeff_succ_le": "e34e5c789ab8636d",
 "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.kaluza_coeff_inv_bounds": "82fb804be0f273a7",
+"MathlibExt.Algebra.PrincipalCongruencesWanted.principalCongruence": "56cef0c59ee08b63",
+"MathlibExt.Algebra.PrincipalCongruencesWanted.principalCongruence_spec": "b03b2cd8879cd87c",
 "MathlibExt.Algebra.RealSubfieldCoefficients.complexAlgebra": "30c1accf64bb7342",
 "MathlibExt.Algebra.RealSubfieldCoefficients.complexEmbedding": "60ddad83a887c9a0",
 "MathlibExt.Algebra.RealZeroAmalgamation.IsRealZero": "44df3f1bfe015449",
