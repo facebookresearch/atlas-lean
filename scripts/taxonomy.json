@@ -28970,6 +28970,7 @@
   "WantedExt/Physics/GrossNetElectricityGenerationWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Civilian power-plant accounting", "folder": "power-plant-accounting"},
   "WantedExt/Physics/HahnSpinEchoWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/HelicalMotionWanted": {"to": "Physics/fields-electromagnetism", "title": "Charged particle motion"},
+  "WantedExt/Physics/HelmholtzOutgoingGreensWanted": {"to": "Physics/waves-and-acoustics", "title": "Acoustic Helmholtz equation and Green's-function radiation", "folder": "acoustic-helmholtz-and-radiation"},
   "WantedExt/Physics/HomologyMassLuminosityWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/IsotropicElasticModuliWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/JeansInstabilityWanted": {"to": "Physics/astrophysics", "title": "Galactic dynamics"},
