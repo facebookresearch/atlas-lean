@@ -20,6 +20,14 @@ The dataset $S$ satisfies one of the following three mutually exclusive geometri
 
 3. **Strict overlap.** For every nonzero $w \in \mathbb{R}^d \setminus \{0\}$, there exists an index $i \in \{1, \dots, n\}$ with $y_i \langle w, x_i \rangle < 0$ (equivalently, $0 \in \operatorname{int}(\operatorname{conv}\{z_1, \dots, z_n\})$ under $\operatorname{span}\{x_i\} = \mathbb{R}^d$).
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Background
 
 - [Hard-margin SVM and margin-based sample complexity](../../logistic-regression-and-support-vector-machines/hard-margin-svm-and-margin-based-sample-complexity.md): hard-margin SVM separator and maximum geometric margin on linearly separable data
