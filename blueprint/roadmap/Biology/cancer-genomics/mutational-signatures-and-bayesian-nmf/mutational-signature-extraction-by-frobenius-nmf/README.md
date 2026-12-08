@@ -9,4 +9,5 @@
 - [Pair Correlation](pair-correlation.md)
 - [Average Error](average-error.md)
 - [Retained](retained.md)
+- [Well-definedness of cophenetic-correlation rank selection](cophenetic-correlation-rank-selection.md)
 - [Cophenetic correlation for choosing the number of signatures](cophenetic-correlation-for-choosing-the-number-of-signatures.md)
