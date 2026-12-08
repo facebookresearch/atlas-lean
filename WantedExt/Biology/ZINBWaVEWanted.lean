@@ -23,7 +23,10 @@ open Domains.Biology.Omics.ZINBWaVE
 open MathlibExt.Probability.Causality (popVar)
 open scoped Matrix NNReal unitInterval Topology
 
-/-- Euclidean coordinates for both regression channels and the shared factors. -/
+/-- Euclidean coordinates of the model parameters: the product, in this order, of the shared factor
+matrix W (n × K), the cell-covariate coefficients β_μ and β_π (M × J each), the gene-covariate
+coefficients γ_μ and γ_π (L × n each), the loadings α_μ and α_π (K × J each) and the gene log
+inverse dispersions ζ ∈ ℝ^J. -/
 abbrev Coordinates (n J M L K : ℕ) :=
   Matrix (Fin n) (Fin K) ℝ ×
   Matrix (Fin M) (Fin J) ℝ × Matrix (Fin M) (Fin J) ℝ ×
@@ -35,7 +38,9 @@ def parameters {n J M L K : ℕ} (c : Coordinates n J M L K) : Parameters n J M 
   let (W, bm, bp, gm, gp, am, ap, z) := c
   ⟨W, ⟨bm, gm, am⟩, ⟨bp, gp, ap⟩, z⟩
 
-/-- Balanced regularization weights for nonempty cell and gene index sets. -/
+/-- Balanced regularization weights with scale ε ≥ 0 for n cells and J genes: ε/J for the
+cell-covariate coefficients β, ε/n for the gene-covariate coefficients γ, ε/n for the shared factor
+matrix W, ε/J for the loadings α, and ε for the variance of the gene log inverse dispersions ζ. -/
 def balancedWeights (n J : ℕ) (ε : ℝ≥0) : Weights :=
   ⟨ε / J, ε / n, ε / n, ε / J, ε⟩
 
