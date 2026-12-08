@@ -5,6 +5,8 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Adversarial robust risk and Lipschitz-margin certificates](adversarial-robust-risk-and-lipschitz-margin-certificates.md)
 - [H-Delta-H divergence and domain adaptation bound](h-delta-h-divergence-and-domain-adaptation-bound.md)
 - [Randomized smoothing: the certified ℓ² radius](randomized-smoothing-the-certified-radius/README.md)
+- [Heavy-tailed robust estimation](heavy-tailed-robust-estimation/README.md)
+- [Domain adaptation: the deterministic population bound](domain-adaptation-deterministic-population-bound/README.md)
 
 ## Validating a score across sites
 
