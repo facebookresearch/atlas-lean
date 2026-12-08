@@ -19,20 +19,10 @@ groups, Q 2.18 for cocompact CAT(0) spaces.
 module
 
 public import MathlibExt.Geometry.CAT0
+public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
 
 @[expose] public section
 
 namespace MathlibExt.Geometry.CATZeroSpaceShared
-
-/-- `X` is a geodesic metric space: any two points are joined by an isometric copy of
-`[0, dist x y]`. -/
-def IsGeodesicSpace (X : Type*) [MetricSpace X] : Prop :=
-  ∀ x y : X, ∃ γ : ℝ → X, γ 0 = x ∧ γ (dist x y) = y ∧
-    ∀ s ∈ Set.Icc 0 (dist x y), ∀ t ∈ Set.Icc 0 (dist x y), dist (γ s) (γ t) = |s - t|
-
-/-- `X` is a CAT(0) space: a nonempty geodesic space satisfying the Berg–Nikolaev four-point
-condition (`IsCAT0FourPoint`), which characterizes CAT(0) among geodesic spaces. -/
-def IsCATZero (X : Type*) [MetricSpace X] : Prop :=
-  Nonempty X ∧ IsGeodesicSpace X ∧ IsCAT0FourPoint X
 
 end MathlibExt.Geometry.CATZeroSpaceShared

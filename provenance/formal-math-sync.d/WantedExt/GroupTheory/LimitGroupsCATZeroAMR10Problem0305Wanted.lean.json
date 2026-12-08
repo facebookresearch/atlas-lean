@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/LimitGroupsCATZeroAMR10Problem0305Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b46b4ed91b923b68d9319037d5d6c6fdb6dd8e82d6a9e9b3aa5f1d61fde7ea12", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0d158fffdd6842ef669d635b3e5e670231dc9e8bb1097e5c6bae9c827ce11691"}
+    {"path": "WantedExt/GroupTheory/LimitGroupsCATZeroAMR10Problem0305Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5a17610a26d07c2f5d5b2550801981e1df1590129871b0b76a5f76bb3ff5134c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/Geometry/CATZeroSpaceShared.lean from MathlibExt/Geometry/CATZeroSpaceSharedDefs.lean.", "upstream_sha256": "0d158fffdd6842ef669d635b3e5e670231dc9e8bb1097e5c6bae9c827ce11691"}
   ]
 }

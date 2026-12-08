@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Geometry/CocompactCATZeroAlmostGeodesicallyCompleteAMR10Problem0218Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "844d3c942190654e65dcf096cd24fd57731d2f2e79ed65b95d21cc70a14d81f2", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ba5abd5e09f911a752a08410a189ffb8426fd927af0eb17fa704c1561525ae8c"}
+    {"path": "WantedExt/Geometry/CocompactCATZeroAlmostGeodesicallyCompleteAMR10Problem0218Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fab3619c40aa834bd2762dd5026aa5f264f04f785c909b63c59052214be4def", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/Geometry/CATZeroSpaceShared.lean from MathlibExt/Geometry/CATZeroSpaceSharedDefs.lean.", "upstream_sha256": "ba5abd5e09f911a752a08410a189ffb8426fd927af0eb17fa704c1561525ae8c"}
   ]
 }
