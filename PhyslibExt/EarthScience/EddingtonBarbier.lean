@@ -32,7 +32,9 @@ import Mathlib.Tactic.Ring
 # The Eddington–Barbier relation
 
 In a semi-infinite plane-parallel atmosphere with optical depth `t ≥ 0` increasing inward,
-the emergent intensity in direction `0 < μ ≤ 1` is the source integral
+let `S` be continuous on `Ici 0` with `|S t| ≤ C * (1 + t)` for some `C` and all `t ≥ 0`,
+and let `I` be differentiable on `Ici 0`, with a right derivative at the surface.
+For direction `0 < μ ≤ 1`, the emergent intensity is the source integral
 `I 0 = ∫ t in Ici 0, S t * exp (-t / μ) / μ`, proved from the transfer equation
 `μ * I' = I - S` by the integrating-factor identity
 `d/dt (exp (-t / μ) * I t) = -(S t * exp (-t / μ) / μ)` on `(0, ∞)` and the decay
@@ -44,6 +46,14 @@ limb-darkening quotient `I₀ ν / I₀ 1 = (a + b * ν) / (a + b)`.
 ## Main results
 
 - `WantedExt.Physics.eddington_barbier`: the Eddington–Barbier relation above.
+
+The private lemmas `WantedExt.Physics.exp_weight_le` and
+`WantedExt.Physics.integrableOn_source_mul_exp` establish convergence;
+`WantedExt.Physics.weighted_hasDerivAt` and `WantedExt.Physics.weighted_continuousOn`
+establish the integrating-factor identity. `WantedExt.Physics.base_moment_zero`,
+`WantedExt.Physics.base_moment_one`, and `WantedExt.Physics.source_integral_affine`
+evaluate the affine source integral, using `WantedExt.Physics.antideriv_one_hasDerivAt`
+and `WantedExt.Physics.antideriv_one_tendsto` for the first moment.
 
 ## References
 
@@ -64,7 +74,8 @@ namespace PhyslibExt.Physics
 open Filter MeasureTheory Set
 open scoped Topology
 
-/-- Pointwise exponential domination: for `0 < c` and `0 ≤ t`,
+/-- `WantedExt.Physics.exp_weight_le` gives pointwise exponential domination:
+for `0 < c` and `0 ≤ t`,
 `(1 + t) * exp (-c * t) ≤ (1 + 2 / c) * exp (-(c / 2) * t)`. Since `x ≤ exp x` gives
 both `1 ≤ exp ((c / 2) * t)` and `(c / 2) * t ≤ exp ((c / 2) * t)`, the combination
 `1 + t ≤ (1 + 2 / c) * exp ((c / 2) * t)` follows, and multiplying by `exp (-c * t)`
@@ -95,10 +106,11 @@ private theorem exp_weight_le (c t : ℝ) (hc : 0 < c) (ht : 0 ≤ t) :
         mul_le_mul_of_nonneg_right hkey (le_of_lt (Real.exp_pos _))
     _ = (1 + 2 / c) * Real.exp (-(c / 2) * t) := by rw [mul_assoc, hEmul]
 
-/-- Integrability of a source of at most linear growth against the exponential weight:
+/-- `WantedExt.Physics.integrableOn_source_mul_exp` gives integrability against the
+exponential weight for a source of at most linear growth:
 for `0 < ν`, a source `S` continuous on `Ici 0` with `‖S t‖ ≤ C * (1 + t)` there and
 `0 ≤ C` has `S t * exp (-t / ν) / ν` integrable on `Ici 0`. The domination is by a
-slower exponential via `exp_weight_le`. -/
+slower exponential via `WantedExt.Physics.exp_weight_le`. -/
 private theorem integrableOn_source_mul_exp (S : ℝ → ℝ) (ν C : ℝ) (hν : 0 < ν)
     (hS : ContinuousOn S (Ici 0))
     (hbound : ∀ t ∈ Ici (0 : ℝ), ‖S t‖ ≤ C * (1 + t)) (hC : 0 ≤ C) :
@@ -157,7 +169,8 @@ private theorem integrableOn_source_mul_exp (S : ℝ → ℝ) (ν C : ℝ) (hν 
     (ae_restrict_mem measurableSet_Ici).mono (fun t ht => hpoint t ht)
   exact MeasureTheory.Integrable.mono' hdomI hmeas hae
 
-/-- Product rule along a solution: for `t ∈ Ioi 0`, the weighted intensity
+/-- `WantedExt.Physics.weighted_hasDerivAt` applies the product rule along a solution:
+for `t ∈ Ioi 0`, the weighted intensity
 `F t = exp (-t / μ) * I t` has derivative `-(S t * exp (-t / μ) / μ)`, using the
 equation `μ * I' = I - S` with `I'` the derivative within `Ici 0` (which equals the
 ordinary derivative at `t > 0`). -/
@@ -187,7 +200,8 @@ private theorem weighted_hasDerivAt (S I : ℝ → ℝ) (μ : ℝ) (hμ : μ ∈
     rw [hdw]; field_simp; ring
   rw [← hval]; exact hmul
 
-/-- The weighted intensity `F t = exp (-t / μ) * I t` is continuous on `Ici 0` when `I`
+/-- `WantedExt.Physics.weighted_continuousOn` shows that the weighted intensity
+`F t = exp (-t / μ) * I t` is continuous on `Ici 0` when `I`
 is differentiable there. -/
 private theorem weighted_continuousOn (I : ℝ → ℝ) (μ : ℝ)
     (hI : DifferentiableOn ℝ I (Ici 0)) :
@@ -196,7 +210,8 @@ private theorem weighted_continuousOn (I : ℝ → ℝ) (μ : ℝ)
     Real.continuous_exp.comp (continuous_id'.neg.div_const μ)
   exact hE.continuousOn.mul hI.continuousOn
 
-/-- Derivative of the first-moment antiderivative: for `0 < ν`, the function
+/-- `WantedExt.Physics.antideriv_one_hasDerivAt` differentiates the first-moment
+antiderivative: for `0 < ν`, the function
 `F t = -((t + ν) * exp (-t / ν))` has derivative `t * exp (-t / ν) / ν` at every `x`. -/
 private theorem antideriv_one_hasDerivAt (ν x : ℝ) (hν : 0 < ν) :
     HasDerivAt (fun t => -((t + ν) * Real.exp (-t / ν)))
@@ -214,7 +229,8 @@ private theorem antideriv_one_hasDerivAt (ν x : ℝ) (hν : 0 < ν) :
     field_simp; ring
   rw [← hval]; exact hmul.neg
 
-/-- The first-moment antiderivative vanishes at infinity: for `0 < ν`,
+/-- `WantedExt.Physics.antideriv_one_tendsto` shows that the first-moment antiderivative
+vanishes at infinity: for `0 < ν`,
 `-((t + ν) * exp (-t / ν)) → 0`, since `(t + ν) * exp (-t / ν)` is `ν` times
 `((t / ν) * exp (-(t / ν)) + exp (-(t / ν)))` and both summands vanish. -/
 private theorem antideriv_one_tendsto (ν : ℝ) (hν : 0 < ν) :
@@ -239,7 +255,7 @@ private theorem antideriv_one_tendsto (ν : ℝ) (hν : 0 < ν) :
   rw [hcongr] at hlim
   simpa using hlim.neg
 
-/-- Zeroth exponential moment: for `0 < ν`,
+/-- `WantedExt.Physics.base_moment_zero` evaluates the zeroth exponential moment: for `0 < ν`,
 `∫ t in Ici 0, 1 * exp (-t / ν) / ν = 1`. -/
 private theorem base_moment_zero (ν : ℝ) (hν : 0 < ν) :
     (∫ t in Ici (0 : ℝ), (1 : ℝ) * Real.exp (-t / ν) / ν) = 1 := by
@@ -267,8 +283,11 @@ private theorem base_moment_zero (ν : ℝ) (hν : 0 < ν) :
   simp only [mul_zero, Real.exp_zero, smul_eq_mul]
   field_simp
 
-/-- First exponential moment: for `0 < ν`, `∫ t in Ici 0, t * exp (-t / ν) / ν = ν`, by
-the improper FTC with antiderivative `F t = -((t + ν) * exp (-t / ν))`. -/
+/-- `WantedExt.Physics.base_moment_one` evaluates the first exponential moment:
+for `0 < ν`, `∫ t in Ici 0, t * exp (-t / ν) / ν = ν`.
+This is the specialization of `Real.integral_rpow_mul_exp_neg_mul_Ioi` at exponent `2`
+and rate `1 / ν`, together with `Real.Gamma_two`. Here it follows from the improper FTC
+with antiderivative `F t = -((t + ν) * exp (-t / ν))`. -/
 private theorem base_moment_one (ν : ℝ) (hν : 0 < ν) :
     (∫ t in Ici (0 : ℝ), t * Real.exp (-t / ν) / ν) = ν := by
   have hν0 : ν ≠ 0 := ne_of_gt hν
@@ -299,7 +318,8 @@ private theorem base_moment_one (ν : ℝ) (hν : 0 < ν) :
   rw [integral_Ici_eq_integral_Ioi, hFTC']
   simp
 
-/-- Evaluation of the source integral for an affine source: if `S t = a + b * t` on
+/-- `WantedExt.Physics.source_integral_affine` evaluates the source integral for an affine
+source: if `S t = a + b * t` on
 `Ici 0` and `0 < ν`, then `∫ t in Ici 0, S t * exp (-t / ν) / ν = a + b * ν`, from the
 zeroth and first exponential moments. -/
 private theorem source_integral_affine (S : ℝ → ℝ) (ν a b : ℝ) (hν : 0 < ν)

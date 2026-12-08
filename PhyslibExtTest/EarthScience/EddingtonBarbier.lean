@@ -22,7 +22,7 @@ import PhyslibExt.EarthScience.EddingtonBarbier
 /-!
 # Eddington–Barbier relation checks
 
-Concrete consumers of `PhyslibExt.EarthScience.EddingtonBarbier`: the affine source
+Concrete consumers of `PhyslibExt.Physics.eddington_barbier`: the affine source
 `S t = 2 + 2 * t` in direction `μ = 1 / 2` with intensity `I t = 3 + 2 * t`, giving
 emergent intensity `3`, direction intensities `I₀ ν = 2 + 2 * ν`, flux `10 * π / 3`,
 and limb-darkening quotient `(2 + 2 * ν) / 4`.
@@ -35,7 +35,8 @@ non-degenerate: nonzero slope `b = 2`, interior direction `μ = 1 / 2`, and nonz
 
 ## ii. Key results
 
-No new definitions or results are introduced here.
+The private `PhyslibExtTest.EarthScience.EddingtonBarbier.concrete_instance` supplies
+the hypotheses and conclusions used by the concrete checks.
 
 ## iii. Table of contents
 
@@ -51,7 +52,8 @@ namespace PhyslibExtTest.EarthScience.EddingtonBarbier
 open Filter MeasureTheory Set
 open scoped Topology
 
-/-- The Eddington–Barbier relation at `S t = 2 + 2 * t`, `I t = 3 + 2 * t`,
+/-- `PhyslibExtTest.EarthScience.EddingtonBarbier.concrete_instance` applies the
+Eddington–Barbier relation at `S t = 2 + 2 * t`, `I t = 3 + 2 * t`,
 `μ = 1 / 2`: the affine source satisfies the transfer equation with
 `μ * I' = 1 = I - S`, and the weighted intensity vanishes at infinity. -/
 private theorem concrete_instance :
