@@ -12,6 +12,7 @@ convex, the expected marginal utility tomorrow then exceeds today's.
 ## Statements
 
 - [The inverse Euler equation implies a downward intertemporal wedge](the-inverse-euler-equation-implies-a-downward-intertemporal-wedge.md)
+- [The inverse Euler equation at an interior optimum of the disability insurance problem](the-inverse-euler-equation-at-an-interior-optimum-of-the-disability-insurance-problem.md): the source's result used in the proof
 - [The disability insurance problem with private disability](disability-insurance-problem-with-private-disability.md)
 
 ## Sources
