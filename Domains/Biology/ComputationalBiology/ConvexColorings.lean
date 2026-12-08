@@ -69,11 +69,12 @@ diagonal sums of Pascal's triangle give the Fibonacci number.
 ## References
 
 * N. Alexeev and M. A. Alekseyev, "Combinatorial scoring of phylogenetic networks",
-  arXiv:1602.02841 (2016), doi:10.48550/arXiv.1602.02841, Theorem 1 (Section 2.1); published
-  version: Lecture Notes in Computer Science 9797 (2016), 560-572,
+  arXiv:1602.02841v2 (2016), doi:10.48550/arXiv.1602.02841, Theorem 1 (Section 2.1); the arXiv
+  record gives the published version as Lecture Notes in Computer Science 9797 (2016), 560-572,
   doi:10.1007/978-3-319-42634-1_45.
-* M. Steel, "The complexity of reconstructing trees from qualitative characters and subtrees",
-  Journal of Classification 9 (1992), 91-116, Proposition 1.
+* M. Steel (1992), Proposition 1, as cited by Alexeev and Alekseyev (2016), arXiv:1602.02841v2,
+  Theorem 1 ("[5, Proposition 1]"; their reference [5] is "The complexity of reconstructing trees
+  from qualitative characters and subtrees", Journal of Classification 9(1) (1992), 91-116).
 -/
 
 @[expose] public section
