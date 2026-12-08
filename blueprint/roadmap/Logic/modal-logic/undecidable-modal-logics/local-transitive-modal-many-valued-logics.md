@@ -6,7 +6,7 @@ Local consequence over transitive Kripke models whose formulas take values in al
 
 **Theorem (Vidal).** For every such class $\mathsf{A}$, the problem of determining whether $\varphi$ follows locally from $\Gamma$ in $4\mathcal{K}_{\mathsf{A}}$ is undecidable, and so is the same problem in $\omega 4\mathcal{K}_{\mathsf{A}}$. Both remain undecidable for formulas in three variables (Theorem 3.1 of the source).
 
-The source also shows that local consequence of modal Łukasiewicz logic over all Kripke models is decidable, so this logic is decidable while its transitive expansion is not. Global consequence over all frames is the subject of [a separate result](global-modal-many-valued-logics.md) of the same author.
+The source also shows that local consequence of modal Łukasiewicz logic over all Kripke models is decidable, so this logic is decidable while its transitive expansion is not. Global consequence over all frames is the subject of [a separate result](modal-many-valued-logics/global-consequence-undecidable.md) of the same author.
 
 ## Depends on
 
