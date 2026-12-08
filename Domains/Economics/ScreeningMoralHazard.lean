@@ -52,18 +52,24 @@ contracts are ranked by their incentives in the same way for all types and pairs
 Outputs are indexed by `Fin N`, so contracts, the vectors `p^θ_e` and the direction `h` of
 multiplicative separability are functions `Fin N → ℝ`; the source's functions on the set of
 outputs `{x_1, …, x_N}` are these, as the outputs are distinct. The model requires only a topology
-on the efforts, for the continuity of the probabilities and costs, and no structure on the types;
-the theorem on multiplicative separability holds for every family of real vectors, as its proof
-is linear algebra: under a family ordered in terms of incentives, every payment gain vanishes on
-the kernel of a nonzero one, by splitting a contract into its positive and negative parts, and so
-is a multiple of it.
+on the efforts, for the continuity of the probabilities and costs, and no structure on the types.
+Participation, which the source's mechanisms also require, follows from limited liability and
+incentive compatibility, as the source's proof of Theorem 1 in Appendix A notes; this is
+`Mechanism.agentPayoff_nonneg`. For contracts with nonnegative payments, as in a mechanism, a bound
+on all payments is a bound on the set of contracts `{w^θ : θ ∈ Θ} ⊂ ℝ^N` in any norm, which is the
+source's boundedness. When `p^θ_e` and `p^θ_ẽ` are the output distributions of type `θ` under two
+efforts, the payment gain `paymentGain` is the change in the type's expected payment under a
+contract. The theorem on multiplicative separability holds for every family of real vectors; its
+proof is linear algebra: under a family ordered in terms of incentives, every payment gain vanishes
+on the kernel of a nonzero one, by splitting a contract into its positive and negative parts, and
+so is a multiple of it.
 
 ## References
 
 * D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*,
-  Theoretical Economics 17(3) (2022) 1357–1401, Section 2, Definition 1, Appendix A (the proof of
-  Theorem 1, equations (4)–(7)) and Appendix C (Definition 3 and Proposition 4). Read in the
-  published version, open access under CC BY-NC 4.0.
+  Theoretical Economics 17(3) (2022) 1357–1401, Section 2, Definition 1, Section 2.1 (Theorem 1),
+  Appendix A (the proof of Theorem 1, equations (4)–(7)) and Appendix C (Definition 3 and
+  Proposition 4). Read in the published version, open access under CC BY-NC 4.0.
 -/
 
 @[expose] public section
@@ -117,18 +123,20 @@ variable [TopologicalSpace E] (M : Model Θ E N)
 `w_i` on the output `x_i`, the payoff of the type-`θ` agent is
 `v^θ_e(w) = ∑_i p^θ_{e,i} w_i - c^θ_e`.
 
-Source: D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*,
-Theoretical Economics 17(3) (2022) 1357–1401, Section 2, the payoffs in (IC), and Appendix A,
-equation (4). -/
+Source: introduced here, for the agent's payoff `v^θ_e(w)` of D. Gottlieb and H. Moreira, *Simple
+contracts with adverse selection and moral hazard*, Theoretical Economics 17(3) (2022) 1357–1401,
+Section 2, the payoffs in (IC), and Appendix A, equation (4), which is stated there for their
+model, under their Assumption 1. -/
 noncomputable def agentPayoff (θ : Θ) (e : E) (w : Fin N → ℝ) : ℝ :=
   ∑ i, M.prob θ e i * w i - M.cost θ e
 
 /-- **The principal's payoff.** For a type `θ`, an effort `e` and a contract `w ∈ ℝ^N`, the
 principal's payoff from the type-`θ` agent is `u^θ_e(w) = ∑_i p^θ_{e,i} (x_i - w_i)`.
 
-Source: D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*,
-Theoretical Economics 17(3) (2022) 1357–1401, Section 2, the integrand of the principal's profit
-(1), and Appendix A, equation (5). -/
+Source: introduced here, for the principal's payoff `u^θ_e(w)` of D. Gottlieb and H. Moreira,
+*Simple contracts with adverse selection and moral hazard*, Theoretical Economics 17(3) (2022)
+1357–1401, Section 2, the integrand of the principal's profit (1), and Appendix A, equation (5),
+which is stated there for their model, under their Assumption 1. -/
 noncomputable def principalPayoff (θ : Θ) (e : E) (w : Fin N → ℝ) : ℝ :=
   ∑ i, M.prob θ e i * (M.output i - w i)
 
@@ -143,8 +151,7 @@ payoff.
 Source: introduced here, for the direct mechanisms of D. Gottlieb and H. Moreira, *Simple
 contracts with adverse selection and moral hazard*, Theoretical Economics 17(3) (2022)
 1357–1401, Section 2, which are stated there as measurable maps that satisfy (IC), (LL) and the
-participation constraint (IR); the latter follows from (IC) and (LL), as their proof of Theorem 1
-in Appendix A notes. -/
+participation constraint (IR) (see `Mechanism.agentPayoff_nonneg`). -/
 structure Mechanism [TopologicalSpace E] (M : Model Θ E N) where
   /-- The contract `w^θ` of each type. -/
   contract : Θ → Fin N → ℝ
@@ -164,9 +171,10 @@ variable [TopologicalSpace E] {M : Model Θ E N} (m : Mechanism M)
 /-- **Mechanisms that offer a single contract.** A mechanism `(w, e)` offers the single contract
 `w ∈ ℝ^N` if `w^θ = w` for every type `θ`.
 
-Source: D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*,
-Theoretical Economics 17(3) (2022) 1357–1401, Section 2.1, Theorem 1 (a mechanism "that offers a
-single contract to all types"). -/
+Source: introduced here, for the mechanisms "that offer a single contract to all types" of
+D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*,
+Theoretical Economics 17(3) (2022) 1357–1401, Section 2.1, Theorem 1, which are stated there for
+their model, under their Assumption 1. -/
 def OffersSingleContract (w : Fin N → ℝ) : Prop :=
   ∀ θ, m.contract θ = w
 
@@ -176,7 +184,7 @@ payments `w^θ_i`, that is, `sup_{θ, i} w^θ_i < ∞`.
 Source: introduced here, for the bounded sets of contracts of D. Gottlieb and H. Moreira, *Simple
 contracts with adverse selection and moral hazard*, Theoretical Economics 17(3) (2022) 1357–1401,
 Appendix A, the proof of Theorem 1, which is stated there as the boundedness of the set
-`{w^θ : θ ∈ Θ} ⊂ ℝ^N`; for contracts with nonnegative payments the two agree. -/
+`{w^θ : θ ∈ Θ} ⊂ ℝ^N`. -/
 def IsBounded : Prop :=
   ∃ B : ℝ, ∀ θ i, m.contract θ i ≤ B
 
@@ -213,9 +221,7 @@ def MultiplicativelySeparable (p : Θ → E → Fin N → ℝ) : Prop :=
 
 /-- **Payment gain of an effort switch.** For a family of vectors `p^θ_e ∈ ℝ^N`, a type `θ`,
 efforts `e` and `ẽ` and a contract `w ∈ ℝ^N`, the payment gain of moving from `ẽ` to `e` is
-`Δ^θ_{e,ẽ}(w) = ∑_i (p^θ_{e,i} - p^θ_{ẽ,i}) w_i`. When `p^θ_e` and `p^θ_ẽ` are the output
-distributions of type `θ` under the two efforts, it is the change in the type's expected payment
-under `w`.
+`Δ^θ_{e,ẽ}(w) = ∑_i (p^θ_{e,i} - p^θ_{ẽ,i}) w_i`.
 
 Source: introduced here, for the linear functionals `ϕ_{θ,e,ẽ}` of D. Gottlieb and H. Moreira,
 *Simple contracts with adverse selection and moral hazard*, Theoretical Economics 17(3) (2022)
