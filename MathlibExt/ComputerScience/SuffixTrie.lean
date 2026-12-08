@@ -21,7 +21,7 @@ For a finite input string `T`, the suffix trie has one ordinary state for each d
 contiguous substring, with the empty string at the root. Trie edges extend a label by one
 symbol exactly when the extension is a substring; accepting states are precisely the
 suffixes, so the paths accepted from the root spell precisely the suffixes. Ordinary
-suffix links delete the first symbol and every state reaches the root along them; the
+suffix links delete the first symbol and every ordinary state reaches the root along them; the
 auxiliary state is linked from the root and has an arc back for each symbol.
 
 Source: E. Ukkonen, *On-line construction of suffix trees*, Algorithmica 14
