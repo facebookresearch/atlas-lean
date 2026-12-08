@@ -51,8 +51,7 @@ inductive Formula (Atom : Type u) (Agent : Type v) (common arbitrary : Bool) whe
   | allUpdates (enabled : arbitrary = true) (φ : Formula Atom Agent common arbitrary) :
       Formula Atom Agent common arbitrary
 
-/-- A nonempty finite collection of clauses, joined with `combine`. Order, grouping and
-repetition do not change the restriction, since an arrow needs only one matching clause. -/
+/-- A nonempty finite collection of clauses, joined with `combine`. -/
 inductive Update (Atom : Type u) (Agent : Type v) (common arbitrary : Bool) where
   | clause (source : Formula Atom Agent common arbitrary) (agent : Agent)
       (target : Formula Atom Agent common arbitrary) : Update Atom Agent common arbitrary
