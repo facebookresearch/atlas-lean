@@ -35,7 +35,7 @@ Kourovka Problem 18.60 holds, proved by the linear obstruction of Muliarchyk's T
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.60 (D. V. Lytkina). UnsolvedMath record
-UM-00701489 (`KOU-18.60`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701489 (`KOU-18.60`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The target is the conjecture (non-existence), quantified over every countably infinite `V` with `v +
 v = 0`. `Aut V` is represented by subgroups of `Sym(V)` consisting of additive bijections.

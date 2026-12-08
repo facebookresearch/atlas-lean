@@ -13,13 +13,13 @@
 
 3. If $\sqrt{d_N} = o(v_N)$, then $\mathbb{P}(E_1^{(N)}) \to 1$: all hosts are eventually infected with high probability.
 
-## Depends on
-
-- [Extinction probability of a Galton–Watson process](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob.md)
-
 ## Expansion
 
 The $v_N$ offspring of an infected host spread over its $d_N$ neighbors, so the number of neighbors hit by two parasites is approximately $\mathrm{Poisson}\big(\binom{v_N}{2}/d_N\big) \approx \mathrm{Poisson}(c^2/2)$ when $v_N \approx c\sqrt{d_N}$, while single hits succeed with mean about $v_N\rho_N \to x$. Early on the graph is locally tree-like and few hosts are depleted, so the infected-host process is sandwiched between Galton–Watson processes with offspring mean close to $c^2/2 + x$; this identifies the critical spatial scale $v_N \asymp \sqrt{d_N}$ at which cooperation turns invasion from unlikely to likely. Once a polynomial number of hosts are infected, the parasite cloud is dense enough that pair hits are ubiquitous and the epidemic sweeps the graph. The model is motivated by phages that need to co-infect a bacterium to overcome CRISPR-based defence.
+
+Statement prerequisites:
+
+- [Extinction probability of a Galton–Watson process](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob.md)
 
 ## Sources
 
