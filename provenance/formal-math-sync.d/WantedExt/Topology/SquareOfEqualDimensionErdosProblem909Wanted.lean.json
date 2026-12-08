@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/SquareOfEqualDimensionErdosProblem909Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9baac8be3079d19142d5117310b1d48c110ecd123e5068c1d7543c1886e052ba", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "795eaf0712add5d8e1408959a7edf907040115213bb46a5ecfd9f17a8590d6bf"}
+  ]
+}

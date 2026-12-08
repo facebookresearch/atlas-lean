@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ebc9dc3bfe4839bb20b5c224f28578e285ac3828891e436b6c0caafa466f872", "rationale": "Moved `IsJoint` and `jointsOrderThreeHalves` from WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
