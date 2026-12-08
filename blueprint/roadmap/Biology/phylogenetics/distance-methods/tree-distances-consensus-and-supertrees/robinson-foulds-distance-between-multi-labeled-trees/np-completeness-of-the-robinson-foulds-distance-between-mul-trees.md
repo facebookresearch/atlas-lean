@@ -16,6 +16,10 @@ Statement prerequisites:
 
 - [Robinson–Foulds distance](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
+## Remarks
+
+The source's claims beyond the statement above. Chaudhary, Burleigh and Fernández-Baca (2013), Preliminaries, define a mul-tree as a pair $(T,\varphi)$: "A *phylogenetic mul-tree on X* (or *mul-tree*, for short) is a pair […] consisting of an unrooted tree $T$, whose leaf set is denoted by $\mathcal L(T)$, and where every internal vertex has degree at least three, along with a surjective map $\varphi:\mathcal L(T)\to X$." (formula elided; restated before the quote) Theorem 1: "Computing the RF distance between two mul-trees is NP-complete."
+
 ## Sources
 
 - R. Chaudhary, J. G. Burleigh and D. Fernández-Baca, "Inferring species trees from incongruent multi-copy gene trees using the Robinson-Foulds distance", *Algorithms for Molecular Biology* 8 (2013) 28, Section "Mul-trees and RF distance", Theorem 1 (proof in Additional file 1) and Theorem 2 (from the cited prior work). <https://doi.org/10.1186/1748-7188-8-28> (PMC3874668)
