@@ -2,7 +2,7 @@
 
 Let a heap $(H, \to, R)$ with roots be as in [correctness of the mark phase](correctness-of-the-mark-phase.md). A stop-the-world mark-sweep collection has two phases, with the mutator paused throughout:
 - *marking:* the mark phase marks exactly the reachable cells $\mathrm{Reach}(R)$;
-- *sweeping:* the sweep phase examines every cell of $H$, reclaims each unmarked cell onto the free list, and clears the mark of each marked cell.
+- *sweeping:* the sweep phase examines every allocated cell of $H$ exactly once, reclaims each unmarked cell onto the free list, and clears the mark of each marked cell.
 
 **Theorem.** The collection reclaims exactly the unreachable cells $H \setminus \mathrm{Reach}(R)$. Afterwards no cell is marked, and the mutator-observable heap is unchanged: the reachable cells, the successor relation restricted to them, and the roots.
 
