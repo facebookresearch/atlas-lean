@@ -4,8 +4,8 @@ It is undecidable, given a two-way deterministic finite automaton with two rever
 
 **Theorem.** Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end-markers on both sides of the input, augmented with two reversal-bounded counters (as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md), but with a two-way input head).
 
-1. It is undecidable, given $k$ and a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is [$k$-slender](../../extended-finite-automata-2/is-kslender.md), even when $L(M)$ is a subset of $a_1^* \cdots a_r^*$ for given letters $a_1, \dots, a_r$.
-2. It is undecidable, given a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is [slender](slender-languages.md), even when $L(M)$ is [letter-bounded](../../extended-finite-automata-2/is-letter-bounded.md).
+1. It is undecidable, given $k$ and a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is [$k$-slender](../is-kslender.md), even when $L(M)$ is a subset of $a_1^* \cdots a_r^*$ for given letters $a_1, \dots, a_r$.
+2. It is undecidable, given a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is [slender](slender-languages.md), even when $L(M)$ is [letter-bounded](../is-letter-bounded.md).
 
 With one counter the first problem is decidable: it is decidable, given $k$ and a $2\mathrm{DCM}(1)$ machine, whether it accepts a $k$-slender language (Theorem 35 of the source).
 
@@ -13,8 +13,8 @@ With one counter the first problem is decidable: it is decidable, given $k$ and 
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
 - [Slender languages](slender-languages.md)
-- [Is KSlender](../../extended-finite-automata-2/is-kslender.md)
-- [Is Letter Bounded](../../extended-finite-automata-2/is-letter-bounded.md)
+- [Is KSlender](../is-kslender.md)
+- [Is Letter Bounded](../is-letter-bounded.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

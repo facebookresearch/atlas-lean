@@ -7,4 +7,4 @@
 - [An asymptotic basis of order 2 admitting no bounded-gap splitting](basis-without-bounded-gap-split-holds.md)
 - [Erdős Problem 871 (splitting rich bases of order 2)](conjecture.md)
 - [Negation of the Erdős Problem 871 statement](disproved-form.md)
-- [Erdős Problem 871 is false (Larsen)](conjecture-refuted.md)
+- [Negation of Erdős Problem 871 (Larsen), as a statement](conjecture-refuted.md)

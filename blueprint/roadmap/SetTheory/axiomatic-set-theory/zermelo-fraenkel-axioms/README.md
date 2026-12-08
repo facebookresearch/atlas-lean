@@ -10,3 +10,4 @@ equivalence of Foundation with $\in$-induction.
 - [The generalized continuum hypothesis as a sentence of the language of set theory](gch-sentence.md)
 - [Foundation is equivalent to ∈-induction over ZF without Foundation](foundation-equivalent-to-epsilon-induction.md)
 - [Semantic characterization of ZF](model-zf-theory-iff.md)
+- [Choice](choice.md)

@@ -1,6 +1,6 @@
 # Upper Bound Six holds
 
-Stein's 1967 row holds: `C₄₆ ≤ 6`.
+The statement that Stein's 1967 row holds: `C₄₆ ≤ 6`.
 
 ## Sources
 
