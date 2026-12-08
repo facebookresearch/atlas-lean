@@ -15,17 +15,18 @@ public import MathlibExt.Algebra.Homology.SequentialCofinalDerivedLimit
 public import MathlibExt.Algebra.Homology.FunctorComplexReordering
 
 /-!
-# Actual native tail-holim agreement with unbounded cofinal Rlim
+# Finite-tail homotopy limits and unbounded derived limits
 
-On existing system models, the original strict-limit unit is invertible.
-The proved original tail augmentation square and native cofinal unit
-factor identify the actual product-selection holim map with the native
-unbounded Rlim reindexing map under the original realizations.
+Let C be an abelian category with enough injectives and exact countable
+products. Under the realization of an unbounded derived inverse limit
+as a sequential homotopy limit, cofinal restriction to a finite tail
+agrees with the map induced by product-coordinate selection.
 
-The existing native model resolution and actual tower-map naturality
-transfer quasi-isomorphy and the same equality to every original system
-complex. This reuses the published model engine and original operators;
-no outcome quasi-isomorphism, model or desired map equality is an input.
+For K-injective complexes of inverse systems, the invertible derived unit
+and the augmentation square identify these maps. K-injective resolutions
+and naturality extend the equality to every complex of inverse systems.
+The tail homotopy-limit map is a quasi-isomorphism, also for a tower
+presented directly as a functor to cochain complexes.
 -/
 
 @[expose] public noncomputable section
@@ -70,15 +71,15 @@ theorem model_map_quasiIso (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) [I.IsKInje
     IsIso.of_isIso_fac_left (model_agreement k I)
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _).mp inferInstance
 
-/-- Original native realizations invert the holim tower map of every
-actual cochain quasi-isomorphism. This is not a new model construction. -/
+/-- A quasi-isomorphism of complexes of inverse systems induces an isomorphism
+on their sequential homotopy limits in the derived category. -/
 theorem holim_Q_map_isIso {I J : CochainComplex (ℕᵒᵖ ⥤ C) ℤ} (f : I ⟶ J) [QuasiIso f] :
     IsIso (DerivedCategory.Q.map
       (sequentialHomotopyLimitMap (InverseSystemInjectiveModels.towerMap f))) :=
   IsIso.of_isIso_fac_left (AbelianInverseSystemDerivedLimit.realization_naturality f).symm
 
-/-- The actual native model resolution transfers the model comparison
-QI to every original unbounded system complex. -/
+/-- Restriction to a finite tail induces a quasi-isomorphism on the sequential
+homotopy limit of any unbounded complex of inverse systems. -/
 theorem map_quasiIso (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) : QuasiIso (tailMap k I) := by
   let r := UnboundedInjectiveModels.rightResolution I
   haveI : QuasiIso r.w := r.hw
@@ -96,8 +97,8 @@ theorem map_quasiIso (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) : QuasiIso (tail
   haveI : IsIso (DerivedCategory.Q.map (tailMap k I)) := IsIso.of_isIso_fac_right hn.symm
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _).mp inferInstance
 
-/-- Native original map naturality transfers the exact same equality
-through the existing model resolution, with no assumed output equality. -/
+/-- The realization of Rlim identifies cofinal restriction to a finite tail
+with the product-selection map on sequential homotopy limits. -/
 @[reassoc]
 theorem agreement (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) :
     (AbelianInverseSystemDerivedLimit.realization I).hom ≫ DerivedCategory.Q.map (tailMap k I) =
@@ -123,8 +124,8 @@ theorem agreement (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) :
     ← SequentialCofinalDerivedLimit.reindexedMap_naturality_assoc,
     model_agreement]
 
-/-- The earned inverse reordering supplies the original system complex
-of every actual tower, so the same native tail map is quasi-isomorphic. -/
+/-- For any inverse tower of cochain complexes, restriction to a finite tail
+induces a quasi-isomorphism on sequential homotopy limits. -/
 theorem map_quasiIso_tower (K : ℕᵒᵖ ⥤ CochainComplex C ℤ) :
     QuasiIso (SequentialTailNativeHolim.map k K) := by
   let I := (HomologicalComplex.FunctorComplexReordering.inverse (ComplexShape.up ℤ)).obj K

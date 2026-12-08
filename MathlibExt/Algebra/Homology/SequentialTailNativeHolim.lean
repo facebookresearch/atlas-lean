@@ -14,16 +14,17 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialTailDifference
 public import MathlibExt.Algebra.Homology.NativeKernelFiber
 
 /-!
-# The actual native shifted-cone holim map to a finite tail
+# Homotopy-limit maps to finite tails
 
-The original tail selection square is an actual morphism of the native
-product-difference arrows. The existing shifted-cone fiber functor gives
-its original holim map. Both native fiber coordinates are exactly the
-original product selection maps, including the adjacent-degree component.
+For an inverse tower of cochain complexes in an abelian category with
+countable products, the sequential homotopy limit is the shifted-cone
+fiber of the product difference map. Selection of coordinates n + k
+intertwines the difference maps of the tower and its k-th tail, giving
+a map between their homotopy limits.
 
-Native coordinate extensionality proves naturality for original tower
-maps. This file constructs the actual operator map; cofinal invariance
-and unit agreement are earned separately from the native Rlim comparison.
+In degree q, its first fiber coordinate selects the degree q product
+coordinates, and its second selects the degree q - 1 product coordinates.
+These formulas imply naturality with respect to maps of towers.
 -/
 
 @[expose] public noncomputable section
@@ -45,8 +46,8 @@ def arrow : Arrow.mk (sequentialDifference K) ⟶ Arrow.mk (sequentialDifference
   Arrow.homMk (SequentialTailDifference.selection k K) (SequentialTailDifference.selection k K)
     (SequentialTailDifference.difference_selection k K).symm
 
-/-- The original native fiber map is used without rebuilding a cone,
-product or cofinal model. -/
+/-- The map on shifted-cone fibers induced by product selection from a tower
+to its finite tail. -/
 def map : sequentialHomotopyLimit K ⟶ sequentialHomotopyLimit (tail k K) :=
   NativeKernelFiber.map (sequentialDifference K) (sequentialDifference (tail k K)) (arrow k K)
 

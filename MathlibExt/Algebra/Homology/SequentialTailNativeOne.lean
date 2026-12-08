@@ -14,18 +14,19 @@ public import MathlibExt.Algebra.Homology.SequentialTailDerivedAgreement
 public import MathlibExt.Algebra.Homology.SequentialHolimOneMaps
 
 /-!
-# Actual H1 and difference-cokernel values of native tail holim maps
+# First cohomology of finite-tail homotopy-limit maps
 
-The existing original native single-product chart identifies degree one
-of a degree-zero tower holim with its original coefficient product.
-The actual tail map selects the same later product coordinates under
-that chart. Its native homology quotient therefore has exactly the
-original tail selection as its quotient value.
+For an inverse sequence of objects in an abelian category with countable
+products, the homotopy limit of its degree-zero tower has first cohomology
+equal to the cokernel of the sequential difference map.
 
-The published native H1/difference-cokernel comparison consequently
-commutes with the actual tail map. Earned tail-holim quasi-isomorphy gives
-invertibility of the actual difference-cokernel tail map, without an
-assumed cokernel or first-derived comparison isomorphism.
+The tail map selects coordinates n + k in the degree-one product chart.
+It descends to the same selection map on difference cokernels, compatibly
+with the first-cohomology quotient projections.
+
+With enough injectives and exact countable products, the tail homotopy-limit
+map is a quasi-isomorphism, so its induced map on difference cokernels
+is an isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -75,7 +76,8 @@ theorem one_inverse_map : (NativeSequentialHolimOne.oneIso A).inv ≫ (map k A).
   simp only [Category.assoc]
   rw [one_chart, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- The actual original native quotient fixes the actual H1 map. -/
+/-- The first-cohomology quotient projection intertwines the tail map
+with product-coordinate selection. -/
 @[reassoc]
 theorem quotient_value : NativeSequentialHolimOne.π A ≫ homologyMap (map k A) 1 =
     SequentialTailDifference.selection k A ≫ NativeSequentialHolimOne.π (tail k A) := by
@@ -98,8 +100,8 @@ section Derived
 variable [EnoughInjectives C] [CountableAB4Star C]
   [HasDerivedCategory C] [HasDerivedCategory (ℕᵒᵖ ⥤ C)]
 
-/-- The same actual tail cokernel map is invertible through the earned
-native tail-holim QI and original native H1 charts. -/
+/-- Finite-tail restriction is invertible on difference cokernels because the
+corresponding homotopy-limit map is a quasi-isomorphism. -/
 instance limOneMap_isIso : IsIso (SequentialTailDifference.limOneMap k A) := by
   haveI := SequentialTailDerivedAgreement.map_quasiIso_tower k (degreeZeroTower A)
   exact IsIso.of_isIso_fac_left (concreteIso_value k A).symm

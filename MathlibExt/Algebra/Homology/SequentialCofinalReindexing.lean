@@ -17,18 +17,17 @@ public import Mathlib.CategoryTheory.Adjunction.Whiskering
 public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
-# Exact cofinal restriction and actual system-model preservation
+# Exact cofinal restriction and K-injective complexes
 
-Native adjunction whiskering turns the original index/ceiling adjunction
-into an adjunction on inverse systems. Its left functor extends a system
-by the actual ceiling indices, and its right functor restricts by the
-original cofinal indices. Pointwise native evaluation earns exactness of
-both functors.
+For a monotone cofinal map u : ℕ → ℕ, restriction of inverse systems along
+u is right adjoint to extension along its least-ceiling function.
+Both functors are additive and exact in an abelian coefficient category:
+finite limits and colimits are computed at each index.
 
-The existing additive cochain adjunction and K-injective transport theorem
-therefore preserves actual system K-injective models under cofinal
-restriction. No desired restricted model, K-injectivity conclusion or
-cofinal limit isomorphism is an input.
+The induced adjunction on cochain complexes has an exact left adjoint.
+Consequently, restriction preserves K-injective complexes of inverse
+systems. Its degree q term at index n is the original degree q term
+at index u(n).
 -/
 
 @[expose] public noncomputable section
@@ -77,8 +76,8 @@ instance restriction_additive : (restriction u (C := C)).Additive := by
 
 abbrev complexes := (restriction u (C := C)).mapHomologicalComplex (ComplexShape.up ℤ)
 
-/-- This uses the actual exact ceiling left adjoint and the original
-cochain adjunction transport, rather than a supplied output model. -/
+/-- Cofinal restriction preserves K-injective complexes because its left adjoint,
+extension along the least-ceiling function, is exact. -/
 theorem map_isKInjective (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) [I.IsKInjective] :
     ((complexes u).obj I).IsKInjective :=
   AdjointKInjectiveTransport.map_isKInjective (adjunction u) I

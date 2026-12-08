@@ -14,16 +14,17 @@ public import MathlibExt.Algebra.Homology.SequentialCofinalReindexing
 public import MathlibExt.Algebra.Homology.UnboundedRightDerivedComposition
 
 /-!
-# Original ordinary and cochain limit maps for cofinal restriction
+# Limit restriction maps along a cofinal sequence
 
-Native initial-functor limit invariance gives the original restriction
-map of chosen inverse limits. Its inverse-coordinate formulas retain the
-actual original projections at the cofinal indices. Prolonging this
-ordinary map and the native cochain composition isomorphism gives the
-actual map between strict system-complex limits.
+Let C be an abelian category with countable products, and let u : ℕ → ℕ
+be monotone and cofinal. Initiality of the induced functor on ℕᵒᵖ gives
+a natural isomorphism between the limits of an inverse system and its
+restriction along u.
 
-Each degree component is the original native limit.pre map. No output
-inverse-limit or cochain isomorphism is a mathematical hypothesis.
+The restriction map followed by the n-th projection equals the u(n)-th
+projection. Applying this construction degreewise gives a map between
+the inverse limits of complexes of inverse systems, with degree q
+component limit.pre on the degree q system.
 -/
 
 @[expose] public noncomputable section
@@ -44,8 +45,8 @@ local instance : HasLimitsOfShape ℕᵒᵖ C := AbelianCountable.hasSequentialL
 abbrev restriction := SequentialCofinalReindexing.restriction u (C := C)
 abbrev limC := lim (J := ℕᵒᵖ) (C := C)
 
-/-- The isomorphism is native initial-functor limit invariance for the
-actual original cofinal index functor. -/
+/-- The natural limit isomorphism induced by the initial functor associated
+with a monotone cofinal sequence. -/
 def ordinaryIso : restriction u (C := C) ⋙ limC (C := C) ≅ limC (C := C) :=
   Functor.Initial.limIso u.functor
 
@@ -60,8 +61,7 @@ theorem ordinary_projection (A : ℕᵒᵖ ⥤ C) (n : ℕ) :
   rw [ordinaryIso_inv_app, limit.pre_π]
   rfl
 
-/-- The actual strict cochain map uses the original ordinary
-restriction and the original cochain composition map. -/
+/-- The degreewise inverse-limit restriction map on a complex of inverse systems. -/
 def strictMap (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) :
     InverseSystemInjectiveModels.strict I ⟶ InverseSystemInjectiveModels.strict
       ((SequentialCofinalReindexing.complexes u).obj I) :=

@@ -15,18 +15,18 @@ public import MathlibExt.Algebra.Homology.SequentialHolimMilnorCoefficients
 public import MathlibExt.CategoryTheory.Limits.Shapes.ProductFunctorComparison
 
 /-!
-# Actual coefficient and Milnor maps commute with native tail restriction
+# Coefficient and Milnor maps under finite-tail restriction
 
-The original native product comparison commutes with the actual tail
-selection by its existing reindexed-product formula. Native first and
-second fiber coordinates therefore prove the original tail/coefficient
-square for the actual shifted-cone holim maps, using additivity alone.
+For abelian categories C and D with countable products and an additive
+functor Φ : C ⥤ D, the product comparison commutes with the selection
+of coordinates n + k. The induced coefficient map on sequential homotopy
+limits therefore commutes with restriction to the k-th tail.
 
-Exact coefficients and the original homology comparison give the same
-square for the actual Milnor middle map. With the full native Rlim and
-exact coefficient hypotheses, the original realizations give the Rlim
-tail/coefficient square. No completion construction or general coefficient-
-transformation engine is duplicated.
+When C and D have enough injectives and exact countable products and Φ
+is exact, the same naturality holds for the middle homology term of the
+Milnor sequence. If Φ also preserves countable products, the realization
+isomorphisms give the corresponding coefficient and tail square for
+unbounded derived limits.
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +54,8 @@ theorem product_square :
     Pi.map'_piComparison (Φ.mapHomologicalComplex (ComplexShape.up ℤ))
       (fun n : ℕ => n + k) (fun _ => 𝟙 _)
 
-/-- The two original native fiber coordinates fix the entire actual
-coefficient/tail comparison square. -/
+/-- The coefficient map on sequential homotopy limits commutes with finite-tail
+restriction, as seen in its two fiber coordinates. -/
 @[reassoc]
 theorem square :
     (Φ.mapHomologicalComplex (ComplexShape.up ℤ)).map (SequentialTailNativeHolim.map k K) ≫
@@ -85,8 +85,8 @@ section Exact
 variable [EnoughInjectives C] [CountableAB4Star C] [EnoughInjectives D] [CountableAB4Star D]
   [PreservesFiniteLimits Φ] [PreservesFiniteColimits Φ]
 
-/-- This is the original published Milnor middle coefficient map and
-the original native tail homology map, not a selected completion map. -/
+/-- For an exact coefficient functor, the middle map of the Milnor sequence
+commutes with finite-tail restriction. -/
 @[reassoc]
 theorem milnor_middle_square (q : ℤ) :
     Φ.map (homologyMap (SequentialTailNativeHolim.map k K) q) ≫
@@ -109,8 +109,8 @@ variable [EnoughInjectives C] [CountableAB4Star C] [EnoughInjectives D] [Countab
   [PreservesFiniteLimits Φ] [PreservesFiniteColimits Φ]
   [∀ (J : Type) [Countable J], PreservesLimitsOfShape (Discrete J) Φ]
 
-/-- The original Rlim realizations transfer the actual holim square
-to the same native tail and exact-coefficient maps on Rlim. -/
+/-- The derived-limit coefficient map commutes with finite-tail restriction
+under the realization isomorphisms. -/
 @[reassoc]
 theorem Rlim_square (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) :
     Φ.mapDerivedCategory.map

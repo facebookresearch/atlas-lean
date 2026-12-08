@@ -13,17 +13,16 @@ module
 public import Mathlib.Algebra.Homology.Functor
 
 /-!
-# The actual inverse of native complex/functor reordering
+# Complexes of functors and functors to complexes
 
-Native Mathlib already views a complex of functors as a functor to
-complexes. The inverse here uses the original degree evaluation functors
-and original natural differential components. Original maps are reordered
-componentwise. Identity component isomorphisms earn the equivalence with
-the existing native forward functor.
+For a category T, a category V with zero morphisms, and a complex shape c,
+complexes in the functor category T ⥤ V are equivalent to functors from T
+to complexes in V. The forward functor evaluates a complex of functors at
+each object of T; the inverse collects the degreewise evaluation functors
+and the natural transformations given by the differentials.
 
-This supplies arbitrary towers of complexes with their literal complex
-of systems. No model, augmentation or desired equivalence is an input,
-and the native forward functor is reused.
+Morphisms are reordered componentwise. The unit and counit of this
+equivalence have identity components.
 -/
 
 @[expose] public noncomputable section
@@ -67,8 +66,8 @@ def counitIso : inverse c ⋙ HomologicalComplex.complexOfFunctorsToFunctorToCom
       (fun f => by ext i; simp))
     (fun a => by ext t i; simp)
 
-/-- Both directions use original data and earned identity-component
-isomorphisms. Native `asFunctor` remains the forward functor. -/
+/-- The equivalence between complexes of functors and functors to complexes,
+with identity components in its unit and counit. -/
 def equivalence : HomologicalComplex (T ⥤ V) c ≌ (T ⥤ HomologicalComplex V c) :=
   Equivalence.mk HomologicalComplex.complexOfFunctorsToFunctorToComplex
     (inverse c) (unitIso c) (counitIso c)

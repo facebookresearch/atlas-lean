@@ -15,17 +15,16 @@ public import MathlibExt.Algebra.Homology.SequentialTailNativeOne
 public import MathlibExt.Algebra.Homology.SequentialCofinalLimitMaps
 
 /-!
-# Actual inverse-tower connecting maps commute with finite tail restriction
+# Connecting maps under finite-tail restriction
 
-The original native first-derived-limit map is obtained from the actual
-tail difference-cokernel map and the published native R1lim quotient
-isomorphisms. Its projection is the original product selection.
+In an abelian category with enough injectives and exact countable products,
+a short exact sequence of inverse systems has a connecting map from
+the limit of its third term to the first derived limit of its first term.
 
-For a short exact tower system, the original snake pullback lifts remain
-actual lifts after product selection. The existing native lift equation
-therefore proves tail naturality of the actual connecting map. No new
-snake or derived-limit engine, ML hypothesis or desired connecting square
-is introduced.
+The difference-cokernel description of R¹lim identifies its finite-tail
+map with product-coordinate selection. The limit restriction and this
+derived map commute with the connecting map after deleting a finite prefix.
+This naturality requires no Mittag-Leffler condition.
 -/
 
 @[expose] public noncomputable section
@@ -74,8 +73,8 @@ def system (S : ShortComplex (ℕᵒᵖ ⥤ C)) :=
 theorem system_shortExact (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact) :
     (system k S).ShortExact := hS.map_of_exact _
 
-/-- The existing actual snake lift equation gives the native connecting
-law for the original selected product and limit maps. -/
+/-- For a short exact sequence of inverse systems, the connecting map commutes
+with finite-tail restriction on the limit and first derived limit. -/
 @[reassoc]
 theorem connecting (S : ShortComplex (ℕᵒᵖ ⥤ C)) (hS : S.ShortExact) :
     SequentialConnecting.connecting S hS ≫ derivedMap k S.X₁ =

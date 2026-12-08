@@ -15,17 +15,20 @@ public import MathlibExt.Algebra.Homology.AdjointDerivedComposition
 public import MathlibExt.Algebra.Homology.AbelianInverseSystemDerivedLimit
 
 /-!
-# Native full unbounded Rlim invariance under cofinal restriction
+# Unbounded derived limits under cofinal restriction
 
-The original native initial-functor limit isomorphism is right-derived
-through its actual units. The exact ceiling left adjoint makes cofinal
-restriction preserve the existing system models, so the public native
-adjoint-composition comparison computes Rlim after this restriction.
+Let C be an abelian category with enough injectives and exact countable
+products, and let u : ℕ → ℕ be monotone and cofinal. Restricting inverse
+systems along u preserves their unbounded right derived limits.
 
-Exact restriction has its original native derived localization factor.
-These three earned comparisons give the actual isomorphism on the full
-unbounded derived system category. Its original unit factor is the literal
-strict limit restriction map, rather than an assumed Rlim equivalence.
+The comparison derives the ordinary limit restriction map and identifies
+derivation of the composite with restriction followed by Rlim. Restriction
+is right adjoint to exact extension along the least-ceiling function and
+preserves K-injective complexes; its derived functor agrees with exact
+restriction on the derived category.
+
+The resulting natural isomorphism commutes with the universal units.
+On a complex of inverse systems, its unit factor is degreewise limit.pre.
 -/
 
 @[expose] public noncomputable section
@@ -74,8 +77,8 @@ def exactTransport : UnboundedRightDerived.functor (restriction u (C := C)) ⋙ 
     (restriction u (C := C)).mapDerivedCategory ⋙ Rlim (C := C) :=
   isoWhiskerRight (UnboundedRightDerivedExact.comparisonIso (restriction u (C := C))) (Rlim (C := C))
 
-/-- The actual map combines the original ordinary-limit native derived
-map, earned model composition and native exact restriction factor. -/
+/-- The derived-limit comparison under cofinal restriction, obtained by deriving
+the ordinary limit map and composing the adjunction and exactness comparisons. -/
 def comparison : Rlim (C := C) ⟶ (restriction u (C := C)).mapDerivedCategory ⋙ Rlim (C := C) :=
   ordinaryDerivedMap u ≫ (compositionIso u).hom ≫ (exactTransport u).hom
 

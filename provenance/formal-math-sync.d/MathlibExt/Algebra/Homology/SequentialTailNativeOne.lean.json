@@ -4,7 +4,7 @@
       "path": "MathlibExt/Algebra/Homology/SequentialTailNativeOne.lean",
       "disposition": "diverged",
       "backport": "pending",
-      "published_sha256": "e32b7ac7a36d496fe34ea03979b3ad336cf77746b2b984ed8ad0038c5e8a116e",
+      "published_sha256": "270307d193eded9cf6ed452d10ca7ad9333ca5bfd4d22f907b7692d47bb05d0f",
       "rationale": "Retain the actual tail product-selection value in native H1 and difference-cokernel charts, earning the tail cokernel isomorphism."
     }
   ]

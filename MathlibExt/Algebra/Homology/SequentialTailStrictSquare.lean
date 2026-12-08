@@ -14,17 +14,15 @@ public import MathlibExt.Algebra.Homology.SequentialTailNativeHolim
 public import MathlibExt.Algebra.Homology.SequentialCofinalLimitMaps
 
 /-!
-# Original strict-limit and native tail-holim augmentation square
+# The inverse-limit augmentation under finite-tail restriction
 
-Every original strict-to-holim first coordinate is its original chosen
-system-limit projection; its second native fiber coordinate is zero.
-The actual tail shifted-cone map selects the original later product
-coordinates in both degrees. Native product projection tests therefore
-prove the actual strict-limit reindexing square.
+In an abelian category with countable products, the augmentation from
+the degreewise inverse limit of a complex of inverse systems to the
+homotopy limit of its associated tower commutes with finite-tail restriction.
 
-The square retains the original augmentation and chosen limit.pre map.
-It supplies the literal unit comparison for native unbounded tail Rlim
-invariance, without an assumed outcome map equality.
+Its first fiber coordinate is given by the inverse-limit projections,
+and its second is zero. Tail restriction selects coordinates n + k,
+while the map on degreewise inverse limits is limit.pre.
 -/
 
 @[expose] public noncomputable section
@@ -65,8 +63,8 @@ theorem comparison_second (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) (q : ℤ) :
   rw [SequentialStrictHolimComparison.comparison_second]
   simp only [comp_zero]
 
-/-- Actual native fiber and product coordinates earn the original tail
-augmentation square on every unbounded system complex. -/
+/-- The augmentation from the degreewise inverse limit to the sequential
+homotopy limit commutes with restriction to a finite tail. -/
 @[reassoc]
 theorem square (k : ℕ) (I : CochainComplex (ℕᵒᵖ ⥤ C) ℤ) :
     InverseSystemInjectiveModels.comparison I ≫

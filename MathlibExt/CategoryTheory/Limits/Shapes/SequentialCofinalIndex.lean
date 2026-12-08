@@ -17,17 +17,17 @@ public import Mathlib.Data.Nat.Find
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Actual cofinal sequence indices and their ceiling adjunction
+# Cofinal sequence indices and the least-ceiling adjunction
 
-A monotone cofinal natural-number map has a literal least index whose
-image reaches any given stage. Its actual order inequality earns the
-ceiling monotonicity. On inverse-sequence categories, the original index
-functor is left adjoint to the ceiling functor.
+For a monotone cofinal map u : ℕ → ℕ, define c(n) as the least index i
+such that n ≤ u(i). The equivalence c(n) ≤ i ↔ n ≤ u(i) shows that c
+is monotone and is left adjoint to u on the natural-number order.
 
-The original unit and counit are the actual order arrows. Native initiality
-then gives ordinary inverse-limit invariance. Tails and even subsequences
-are actual instances of the same index data, without a supplied initiality
-or cofinal comparison isomorphism.
+Passing to opposite categories gives u ⊣ c on ℕᵒᵖ, with unit and counit
+given by the order inequalities. Thus the inverse-sequence index functor
+associated with u is initial, so restricting an inverse sequence along u
+preserves its limit.
+The maps n ↦ n + k and n ↦ 2 * n give finite-tail and even-subsequence examples.
 -/
 
 @[expose] public noncomputable section
@@ -71,8 +71,8 @@ theorem functor_obj (n : ℕ) : u.functor.obj (op n) = op (u.index n) := rfl
 @[simp]
 theorem ceilingFunctor_obj (n : ℕ) : u.ceilingFunctor.obj (op n) = op (u.ceiling n) := rfl
 
-/-- The unit and counit are the original inverse-order arrows from the
-earned ceiling inequalities. Their triangle equations hold in the native thin category. -/
+/-- On ℕᵒᵖ, the index functor is left adjoint to the least-ceiling functor.
+The unit and counit are induced by the ceiling inequalities. -/
 def adjunction : u.functor ⊣ u.ceilingFunctor where
   unit :=
     { app n := (homOfLE ((ceiling_le_iff u (u.index (unop n)) (unop n)).mpr (le_refl _))).op

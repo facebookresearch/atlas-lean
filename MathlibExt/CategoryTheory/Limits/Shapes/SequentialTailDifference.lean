@@ -14,16 +14,14 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialCofinalIndex
 public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialLimOne
 
 /-!
-# Literal tail coordinates of the original sequential difference
+# Tail coordinates of the sequential difference map
 
-Deleting a finite prefix has the original product-coordinate selection
-map. The native standard differences commute with this same map on both
-products, since the tail preserves adjacent indices. Native cokernel
-functoriality therefore gives the actual tail map of difference cokernels.
+In a preadditive category with countable products, deleting a finite
+prefix of an inverse sequence selects coordinate n + k from its product.
+This selection intertwines the difference maps of the sequence and its tail.
 
-Every projection and quotient formula retains the original chosen
-products and operators. No cofinal cokernel map or invertibility conclusion
-is supplied as an assumption.
+When cokernels exist, selection induces a map between the cokernels of
+these differences, compatibly with their quotient projections.
 -/
 
 @[expose] public noncomputable section
@@ -56,8 +54,8 @@ theorem selection_eq_map' : selection k A =
   intro n
   simp only [selection_π, Pi.map'_comp_π, Category.comp_id]
 
-/-- The same original selection map intertwines both actual products
-of the standard difference. -/
+/-- Product-coordinate selection intertwines the sequential difference map
+with the difference map of the finite tail. -/
 @[reassoc]
 theorem difference_selection :
     sequentialDifference A ≫ selection k A = selection k A ≫ sequentialDifference (tail k A) := by

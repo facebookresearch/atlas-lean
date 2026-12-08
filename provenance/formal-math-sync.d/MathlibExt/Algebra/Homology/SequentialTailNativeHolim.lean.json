@@ -4,7 +4,7 @@
       "path": "MathlibExt/Algebra/Homology/SequentialTailNativeHolim.lean",
       "disposition": "diverged",
       "backport": "pending",
-      "published_sha256": "8ebf55642ddbcd316b98beca5059d8b4ac5f177b0fd1c82acb74e895cc6abfda",
+      "published_sha256": "54d570ebc422f4cf78b58f2859396f3c42ef04d40d2b9bce95bbb9c6a6f76dd8",
       "rationale": "Use the original native fiber arrow map for literal tail holim coordinates and naturality."
     }
   ]

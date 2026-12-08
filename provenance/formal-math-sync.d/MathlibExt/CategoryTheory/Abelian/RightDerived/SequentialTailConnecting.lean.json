@@ -4,7 +4,7 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialTailConnecting.lean",
       "disposition": "diverged",
       "backport": "pending",
-      "published_sha256": "1f04a36830cbd9d008d68672a3eb5270be106a890d6cb0649607670e19223989",
+      "published_sha256": "86e9f3539f5884f2fb06f7d3934684090ecafdd7690051f13285bd17b1433805",
       "rationale": "Use the original native snake product lifts to earn the actual finite-tail connecting law for short exact tower systems."
     }
   ]
