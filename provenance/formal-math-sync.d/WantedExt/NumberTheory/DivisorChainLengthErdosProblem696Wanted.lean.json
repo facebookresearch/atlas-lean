@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DivisorChainLengthErdosProblem696Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "daf3a1cd8ed4028267f00028100adf289cf804f2b2a4219a780149e03102cafe", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "44439f53160b2d1b2d1a74c910d11c09c90e68afe5f2f1927cf16fe6bb2adbda"}
+  ]
+}
