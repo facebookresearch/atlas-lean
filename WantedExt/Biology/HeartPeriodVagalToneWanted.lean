@@ -25,20 +25,27 @@ def IsSquareWave (A : ℝ → ℝ) : Prop :=
       ∀ t : ℝ, A t =
         if Int.fract ((t - phase) / period) < duration / period then high else low
 
-/-- Mean arterial pressure for stroke volume `V_c`, systemic resistance `R_s`, and
-heart-beat period `T_L`. -/
+/-- **Mean arterial pressure in the minimal heart-period model.**
+Mean arterial pressure `V_c * R_s / T_L` for stroke volume `V_c`, systemic resistance `R_s` and
+heart-beat period `T_L` (a quotient with zero denominator is taken as 0). Ben-Tal, Shamailov and
+Paton (2014), Section 3, take MAP = V_c R_s / T_L. -/
 noncomputable def meanArterialPressure (V_c R_s T_L : ℝ) : ℝ :=
   V_c * R_s / T_L
 
-/-- Respiratory gating of the airflow–respiratory-signal product `qA`. -/
+/-- Respiratory gating function `1 / (1 + exp (a * qA))` of the airflow–respiratory-signal product
+`qA`, with slope constant `a` (Ben-Tal, Shamailov and Paton 2014, Eq. (3)). -/
 noncomputable def respiratoryGate (a qA : ℝ) : ℝ :=
   Real.sigmoid (-(a * qA))
 
-/-- Sigmoidal baroreflex with the source's normalization `k₃ = 1/2`. -/
+/-- Sigmoidal baroreflex `1 / (1 + exp (γ * (V_c * R_s / T_L - δ))) - 1 / 2`, where
+`V_c * R_s / T_L` is the mean arterial pressure (taken as 0 when `T_L = 0`): Eq. (4) of Ben-Tal,
+Shamailov and Paton (2014) with `k₃ = 1/2`, the value of their Table 3. -/
 noncomputable def sigmoidBaroreflex (γ δ V_c R_s T_L : ℝ) : ℝ :=
   Real.sigmoid (-(γ * (meanArterialPressure V_c R_s T_L - δ))) - 1 / 2
 
-/-- The source's linearized baroreflex about `T_L = V_c * R_s / δ`. -/
+/-- Linear baroreflex `γ * δ ^ 2 / 4 * (T_L / (V_c * R_s) - 1 / δ)` (a quotient with zero
+denominator is taken as 0): Eq. (5) of Ben-Tal, Shamailov and Paton (2014), their linearization of
+the sigmoidal baroreflex about `T_L = V_c * R_s / δ`. -/
 noncomputable def linearBaroreflex (γ δ V_c R_s T_L : ℝ) : ℝ :=
   γ * δ ^ 2 / 4 * (T_L / (V_c * R_s) - 1 / δ)
 
@@ -49,14 +56,16 @@ noncomputable def baroreflex (linearized : Bool) (γ δ V_c R_s T_L : ℝ) : ℝ
 
 /-- **Minimal model of heart period and integrated cardiac vagal tone.** The requested data
 are a solution predicate with the displayed characterization, for either baroreflex choice.
-The heart period `T_L` relaxes toward the intrinsic period `T_L0`, receives vagal input
-`c₀ * C_VN`, and a constant sympathetic drive `S_M`. The integrated vagal signal `C_VN`
-relaxes toward the baseline central activity `C_VN0` and receives respiratory, lung-volume,
-and gated baroreflex inputs. All scalar parameters are constant in time.
+The rate of change of the heart period `T_L` is `-S₁ * (T_L - T_L0) + c₀ * C_VN - S_M`, with
+intrinsic period `T_L0`, vagal input `c₀ * C_VN` and constant sympathetic drive `S_M`. The rate of
+change of the integrated vagal signal `C_VN` is
+`-S₂ * (C_VN - C_VN0) - c₁ * A + c₂ * (k₂ - V_A) + c₃ * G(q * A) * B_R(T_L)`, with baseline central
+activity `C_VN0` and respiratory, lung-volume and gated baroreflex inputs. All scalar parameters
+are constant in time.
 
 The prescribed square wave `A`, lung volume `V_A`, and airflow `q` are external inputs;
-`V_A` and `q` are supplied by the earlier open-loop lung and gas-exchange model with breathing
-prescribed. This records the cardiac coupling through those inputs. The phase, duty cycle
+`V_A` and `q` are arbitrary given functions; in the source they come from an earlier open-loop lung
+and gas-exchange model with breathing prescribed. The phase, duty cycle
 and two levels of `A` are left free. State trajectories are continuous on the time domain
 `I`, and the two ODEs hold at its interior points where `A` is continuous, so no derivative
 through a square-wave switch is required. This is the piecewise classical interpretation
