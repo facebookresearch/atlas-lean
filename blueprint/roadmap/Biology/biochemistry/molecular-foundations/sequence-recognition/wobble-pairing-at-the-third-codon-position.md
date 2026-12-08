@@ -12,7 +12,7 @@ Under Crick's wobble rules, an anticodon whose first base is C or A reads one co
 | G | U, C |
 | I | U, C, A |
 
-**Statement.** $|R(\mathrm C)|=|R(\mathrm A)|=1$, $|R(\mathrm G)|=|R(\mathrm U)|=2$ and $|R(\mathrm I)|=3$.
+**Statement.** $|R(\mathrm C)|=|R(\mathrm A)|=1$, $|R(\mathrm G)|=|R(\mathrm U)|=2$ and $|R(\mathrm I)|=3$; moreover, for every $a\in\Sigma\cup\{\mathrm I\}$, $R(a)\neq\{\mathrm C\}$ and $R(a)\neq\{\mathrm A\}$.
 
 ## Expansion
 
