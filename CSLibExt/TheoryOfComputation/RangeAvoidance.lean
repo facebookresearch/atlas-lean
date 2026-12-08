@@ -25,8 +25,11 @@ lengths; a `Cslib.RangeAvoidanceWanted.CircuitClass` indexes circuit classes by 
 output count; `Cslib.RangeAvoidanceWanted.OutputsIn` says each output coordinate is computed
 by a single-output circuit in the class; `Cslib.RangeAvoidanceWanted.ValidAnswer` says an
 `m`-bit string lies outside the circuit's image; `Cslib.RangeAvoidanceWanted.classAvoid` is
-the Boolean-valued search relation for `𝒞`-Avoid under a chosen circuit encoding. The main
-result, `Cslib.RangeAvoidanceWanted.range_avoidance_total`, shows `𝒞`-Avoid has an answer on
+the Boolean-valued search relation for `𝒞`-Avoid under a chosen circuit encoding;
+`Cslib.RangeAvoidanceWanted.avoid` is its unrestricted instance; and
+`Cslib.RangeAvoidanceWanted.nc0Class` is the class of `NC⁰_k` circuits, whose every output
+depends on at most `k` inputs. The main result,
+`Cslib.RangeAvoidanceWanted.range_avoidance_total`, shows `𝒞`-Avoid has an answer on
 every valid instance: the image has at most `2 ^ n` elements while the output space has
 `2 ^ m` elements.
 
@@ -80,33 +83,33 @@ noncomputable def classAvoid {σ : Signature.{0}} (ι : Interpretation σ Bool)
     | none => false
     | some I => decide (I.n < I.m ∧ OutputsIn ι 𝒞 I.circuit ∧ ValidAnswer ι I y)
 
+/-- Avoid is the unrestricted instance of `classAvoid`. -/
+noncomputable def avoid {σ : Signature.{0}} (ι : Interpretation σ Bool)
+    [BitstringEncoding (AvoidInstance σ)] : SearchRel :=
+  classAvoid ι (fun _ _ => Set.univ)
+
+/-- For a fixed `k`, each output of an `NC⁰_k` circuit depends semantically on at most `k`
+input coordinates. The supporting set is chosen separately for each output. -/
+def nc0Class {σ : Signature.{0}} (ι : Interpretation σ Bool) (k : ℕ) : CircuitClass σ :=
+  fun n m => { C | ∀ j : Fin m, ∃ S : Finset (Fin n),
+    S.card ≤ k ∧ DependsOn (fun x => C.eval ι x j) (S : Set (Fin n)) }
+
 /-- Every stretched circuit has an answer: the image of `I.circuit.eval ι` misses some
 `m`-bit string, since there are at most `2 ^ I.n` outputs but `2 ^ I.m` such strings. -/
 private theorem exists_validAnswer {σ : Signature.{0}} (ι : Interpretation σ Bool)
     (I : AvoidInstance σ) (hstretch : I.n < I.m) :
     ∃ y : List Bool, ValidAnswer ι I y := by
   classical
-  have hcard_le : (Finset.univ.image (I.circuit.eval ι)).card
-      ≤ Fintype.card (Fin I.n → Bool) := by
-    calc (Finset.univ.image (I.circuit.eval ι)).card
-        ≤ Finset.univ.card := Finset.card_image_le
-      _ = Fintype.card (Fin I.n → Bool) := Finset.card_univ
   have hcard_lt : Fintype.card (Fin I.n → Bool) < Fintype.card (Fin I.m → Bool) := by
     simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
     exact (Nat.pow_lt_pow_iff_right (by decide)).mpr hstretch
-  obtain ⟨z, hz⟩ : ∃ z : Fin I.m → Bool, z ∉ Finset.univ.image (I.circuit.eval ι) := by
-    by_contra hcon
-    have hall : ∀ w, w ∈ Finset.univ.image (I.circuit.eval ι) := by
-      intro w
-      by_contra hw
-      exact hcon ⟨w, hw⟩
-    have hle := Finset.card_le_card (s := Finset.univ) (fun w _ => hall w)
-    rw [Finset.card_univ] at hle
-    have hlt' := lt_of_le_of_lt hle (lt_of_le_of_lt hcard_le hcard_lt)
-    exact lt_irrefl _ hlt'
-  refine ⟨List.ofFn z, List.length_ofFn, fun x hx => hz ?_⟩
-  rw [Finset.mem_image]
-  exact ⟨x, Finset.mem_univ x, List.ofFn_injective hx⟩
+  have hns : ¬ Function.Surjective (I.circuit.eval ι) := fun h =>
+    absurd (Fintype.card_le_of_surjective _ h) (not_le.mpr hcard_lt)
+  obtain ⟨z, hz⟩ : ∃ z : Fin I.m → Bool, ∀ x, I.circuit.eval ι x ≠ z := by
+    obtain ⟨z, hz⟩ := not_forall.mp hns
+    exact ⟨z, fun x hx => hz ⟨x, hx⟩⟩
+  refine ⟨List.ofFn z, List.length_ofFn, fun x hx => hz x ?_⟩
+  exact List.ofFn_injective hx
 
 /-- **Range avoidance and its circuit-class restrictions are total on valid instances.**
 Given an encoded Boolean circuit with `n < m`, whose every output bit is computed by a
