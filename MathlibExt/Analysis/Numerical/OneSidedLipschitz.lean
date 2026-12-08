@@ -48,7 +48,8 @@ def IsOneSidedLipschitz (x₀ : ℝ)
     (f : ℝ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∃ ν, OneSidedLipschitzWith ν x₀ f
 
-/-- The shifted-field formulation `OneSidedLipschitzWith`, namely
+/-- For a field $f$, a time-dependent coefficient $\nu$ and an initial time $x_0$, the shifted-field
+formulation `OneSidedLipschitzWith`, namely
 $\langle (f(x,u)-\nu(x)u)-(f(x,v)-\nu(x)v), u-v\rangle \le 0$ for all $x \ge x_0$ and all $u$, $v$,
 holds if and only if $\langle f(x,u)-f(x,v), u-v\rangle \le \nu(x)\|u-v\|^2$ for all $x \ge x_0$ and
 all $u$, $v$. -/
