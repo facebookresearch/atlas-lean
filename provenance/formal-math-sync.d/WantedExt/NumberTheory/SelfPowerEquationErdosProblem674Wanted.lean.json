@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SelfPowerEquationErdosProblem674Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "81ba2b393ae1455577579c6e2043ffd0859d8c09981d016710c20d25f58ae846", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f375e278d9fe29c498e5db79b2ca6eb50451072d97dded898b3f28e4aac54b17"}
+  ]
+}

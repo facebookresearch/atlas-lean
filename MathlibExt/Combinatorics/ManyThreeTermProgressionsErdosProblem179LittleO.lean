@@ -24,7 +24,7 @@ Plünnecke–Ruzsa controls the number of translates of the corresponding four-l
 that meet the subset, and density Hales–Jewett gives a four-term progression in one of them.
 
 Source: T. F. Bloom, Erdős Problems, Problem #179, https://www.erdosproblems.com/179 (status
-PROVED). UnsolvedMath record UM-30006752 (`EP-179`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006752 (`EP-179`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sets are finite subsets of `ℕ` (the count is translation invariant). A `k`-term progression is a
 pair `(a, d)` with `d ≥ 1` and `a + i d ∈ A` for `i < k`; for `k ≥ 2` such `a, d` are at most `max
