@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RegularSubgraphEdgeThresholdErdosProblem182Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fba4d5a675062baec573f05b5974f683859517f0c7a6ccdf82ccee0d129285de", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8960fba294382fd26af9664f8f8cca8c92e6ba0bd3679c94a2683893325b1c93"}
+  ]
+}

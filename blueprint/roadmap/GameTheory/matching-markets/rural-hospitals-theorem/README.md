@@ -40,6 +40,13 @@ A matching with singles is a partial bijection $\mu$ between the men $M$ and the
 - [With complete lists and sides of equal size, every man is matched](is-some-of-is-stable-single-of-is-comple.md)
 - [With complete lists and sides of equal size, every woman is matched](is-some-symm-of-is-stable-single-of-is-c.md)
 
+## Responsive Rural Hospitals
+
+- [Is Some assign iff of stable](is-some-assign-iff-of-stable.md)
+- [Roster card eq of stable](roster-card-eq-of-stable.md)
+- [Exists student Optimal stable](exists-student-optimal-stable.md)
+- [Roster eq of stable of lt](roster-eq-of-stable-of-lt.md)
+
 ## Related topics
 
 - [Stable marriage problem](../../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): the model without singles, with perfect matchings between sides of equal size.
