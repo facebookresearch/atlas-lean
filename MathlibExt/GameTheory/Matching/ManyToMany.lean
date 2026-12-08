@@ -20,7 +20,8 @@ matching gives each worker a set of firms and each firm a set of workers, consis
 defines the notions of stability of Echenique and Oviedo for these markets, their fixed-point
 operator on pre-matchings, and proves that its fixed points are individually rational matchings.
 
-Preferences are main's `MathlibExt.Order.StrictTotalOrder` on finite sets of partners:
+Preferences are the strict total orders of `MathlibExt.Order.StrictTotalOrder` on finite sets of
+partners:
 `(m.prefW w).lt A B` says that worker `w` strictly prefers the set of firms `A` to `B`.
 
 ## Main definitions
@@ -63,32 +64,10 @@ variable {α : Type*}
 -- Every nonempty finite family of sets has a most preferred member under a strict total order.
 theorem exists_best (P : StrictTotalOrder (Finset α)) (s : Finset (Finset α))
     (hs : s.Nonempty) : ∃ m ∈ s, ∀ x ∈ s, x ≠ m → P.lt m x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact absurd hs (by simp)
-  | insert a s ha ih =>
-    rcases s.eq_empty_or_nonempty with rfl | hne
-    · refine ⟨a, mem_insert_self _ _, fun x hx hxa => ?_⟩
-      rw [insert_empty, mem_singleton] at hx
-      exact absurd hx hxa
-    · obtain ⟨m, hm, hmax⟩ := ih hne
-      by_cases ham : a = m
-      · refine ⟨m, mem_insert_of_mem hm, fun x hx hxm => ?_⟩
-        rcases mem_insert.mp hx with rfl | hx
-        · exact absurd ham hxm
-        · exact hmax x hx hxm
-      · rcases P.total ham with hlt | hlt
-        · refine ⟨a, mem_insert_self _ _, fun x hx hxa => ?_⟩
-          rcases mem_insert.mp hx with rfl | hx
-          · exact absurd rfl hxa
-          · by_cases hxm : x = m
-            · rw [hxm]
-              exact hlt
-            · exact P.trans hlt (hmax x hx hxm)
-        · refine ⟨m, mem_insert_of_mem hm, fun x hx hxm => ?_⟩
-          rcases mem_insert.mp hx with rfl | hx
-          · exact hlt
-          · exact hmax x hx hxm
+  obtain ⟨x, hx⟩ := hs
+  obtain ⟨⟨m, hm⟩, -, hmin⟩ := WellFounded.has_min
+    (s.finite_toSet.wellFoundedOn (r := P.lt)) Set.univ ⟨⟨x, hx⟩, trivial⟩
+  exact ⟨m, hm, fun y hy hne => (P.total hne).resolve_left fun h => hmin ⟨y, hy⟩ trivial h⟩
 
 /-- **Choice from a strict preference over sets.** Let $P$ be a strict preference over the finite
 subsets of a set $X$: a strict total order, irreflexive, transitive and relating any two distinct
@@ -312,6 +291,15 @@ structure PreMatching (W F : Type*) where
 def Matching.toPreMatching {W F : Type*} (μ : Matching W F) : PreMatching W F :=
   ⟨μ.workers, μ.firms⟩
 
+-- A pre-matching is a matching exactly when `f ∈ ν(w)` if and only if `w ∈ ν(f)`.
+theorem PreMatching.exists_toPreMatching_eq_iff {W F : Type*} (ν : PreMatching W F) :
+    (∃ μ : Matching W F, μ.toPreMatching = ν) ↔ ∀ w f, f ∈ ν.firms w ↔ w ∈ ν.workers f := by
+  constructor
+  · rintro ⟨μ, rfl⟩
+    exact μ.mem_firms_iff
+  · intro h
+    exact ⟨⟨ν.firms, ν.workers, h⟩, rfl⟩
+
 namespace PreMatching
 
 variable {W F : Type*} [Fintype W] [Fintype F]
@@ -321,8 +309,8 @@ finite set $W$ and the firms a finite set $F$. The pre-matching $\nu_0$ has $\nu
 for every firm $f$ and $\nu_0(w) = F$ for every worker $w$.
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-Theoretical Economics 1 (2006), 233–273, Definition 5.1 (the published version, open access, the
-version read). -/
+Theoretical Economics 1 (2006), 233–273, Section 5.2, after Definition 5.1 (the published version,
+open access, the version read). -/
 def allFirms : PreMatching W F := ⟨fun _ => ∅, fun _ => univ⟩
 
 /-- **The starting pre-matching with every worker offered to every firm.** Let the workers form a
@@ -330,8 +318,8 @@ finite set $W$ and the firms a finite set $F$. The pre-matching $\nu_1$ has $\nu
 every firm $f$ and $\nu_1(w) = \emptyset$ for every worker $w$.
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-Theoretical Economics 1 (2006), 233–273, Definition 5.1 (the published version, open access, the
-version read). -/
+Theoretical Economics 1 (2006), 233–273, Section 5.2, after Definition 5.1 (the published version,
+open access, the version read). -/
 def allWorkers : PreMatching W F := ⟨fun _ => univ, fun _ => ∅⟩
 
 end PreMatching
@@ -392,8 +380,8 @@ $T$ from a pre-matching $\nu$; it stops at a pre-matching $\nu'$ if $T^k \nu = \
 large $k$.
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-Theoretical Economics 1 (2006), 233–273, Definition 5.1 (the published version, open access, the
-version read). -/
+Theoretical Economics 1 (2006), 233–273, Section 5.2, Definition 5.1 and the paragraph after it
+(the published version, open access, the version read). -/
 def StopsAt (ν ν' : PreMatching W F) : Prop :=
   ∃ K, ∀ k, K ≤ k → m.operator^[k] ν = ν'
 
