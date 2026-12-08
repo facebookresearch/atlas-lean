@@ -16,6 +16,7 @@ claims, not consequences of normalization alone.
 - [Optimal staffing for a loss system over finitely many server counts](optimal-staffing-for-a-loss-system.md)
 - [Staffing a loss system with a blocking target](staffing-a-loss-system-with-a-blocking-target.md)
 - [The Erlang-C delay probability and the mean wait in the M/M/s queue](erlang-c-delay-probability-and-mean-wait.md)
-- [Staffing an M/M/c queue for a waiting-time target](staffing-for-a-waiting-time-target.md)
+- [Stationary waiting-time tail in an M/M/c queue](stationary-waiting-time-tail-in-an-mm-c-queue.md)
+- [Least M/M/c staffing for a service-level target](least-mm-c-staffing-for-a-service-level.md)
 - [The Erlang C formula for a real number of servers](erlang-c-for-real-server-numbers.md)
 - [The Halfin–Whitt limit for integer and rounded server numbers](halfin-whitt-limit-for-integer-server-numbers.md)
