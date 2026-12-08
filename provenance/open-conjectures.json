@@ -191,7 +191,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/CrystalComponentsUnique/Statement.lean",
-      "imported_sha256": "779dd23b7c058d702edd4dfbeb518ed7f08161bf000b4dc5e18ece0ce1bf6787",
+      "imported_sha256": "477410704cad6e6628075cabc1f7efd2ad9cea3c7383219d880e2c9d8698c32b",
       "statements": [
         "OpenConjectures.NumberTheory.CrystalComponentsUnique.crystal_components_unique"
       ],
@@ -304,7 +304,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem1107/Statement.lean",
-      "imported_sha256": "10418ba27cd1e53dfb512ad13f5c0ebc6a2d2be19e5ef375a15e29098d5afe39",
+      "imported_sha256": "491294108451edd9354142d0ed9efc6b2c2fff734cb422ab195f02aa768017a0",
       "statements": [
         "OpenConjectures.NumberTheory.ErdosProblem1107.eventually_sum_of_few_powerful_numbers"
       ],
@@ -722,7 +722,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/MersenneDivisorSumDoublingRatio/Statement.lean",
-      "imported_sha256": "96208572fecc53edcb4b3a0ae0df96ae6e693e1046c1de5fd9f4fb1a2541c9fc",
+      "imported_sha256": "623bf533cafd80359fe27359b90d4577728fada5af7306ac98a18c41ccfd4070",
       "statements": [
         "OpenConjectures.NumberTheory.MersenneDivisorSumDoublingRatio.mersenne_divisor_sum_doubling_ratio_tends_to_infinity"
       ],

@@ -59,7 +59,8 @@ namespace OpenConjectures.NumberTheory.MersenneDivisorSumDoublingRatio
 def mersenneDivisorSum (n : ℕ) : ℕ :=
   ∑ k ∈ Finset.Icc 1 n, (2 ^ k - 1).divisors.card
 
-/-- Affirmative case of the remaining infinite-limit question for the doubling ratio. -/
+/-- The ratio `mersenneDivisorSum (2 * n) / mersenneDivisorSum n`, computed in `ℝ`, tends to `+∞` as
+`n → ∞`: the conjecture f(2n)/f(n) → ∞ of Kovač and Luca. -/
 def mersenne_divisor_sum_doubling_ratio_tends_to_infinity : Prop :=
   Filter.Tendsto (fun n : ℕ => (mersenneDivisorSum (2 * n) : ℝ) /
     (mersenneDivisorSum n : ℝ)) Filter.atTop Filter.atTop
