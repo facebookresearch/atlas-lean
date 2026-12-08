@@ -108,8 +108,10 @@ theorem coeffMatrix_strictLower (m : MediationModel) :
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [coeffMatrix]
 
-/-- **`do(X = x)` in the linear SEM gives the potential outcomes**: the surgical solution has
-`M = M_x(u)` and `Y = Y_x(u)` for the noise `u = (e 1, e 2)`. -/
+/-- **Surgery in the linear structural equation model gives the potential outcomes.** In the linear
+SEM of the mediation model (the coefficient matrix `coeffMatrix` on the nodes `X = 0`, `M = 1`,
+`Y = 2`) with noise `e : Fin 3 → ℝ`, the solution under the surgery `do(X = x)` has `M = M_x(u)` and
+`Y = Y_x(u)` for the noise `u = (e 1, e 2)`. -/
 theorem doSolve_coeffMatrix (m : MediationModel) (x : ℝ) (e : Fin 3 → ℝ) :
     LinearSEM.doSolve m.coeffMatrix 0 x e 1 = m.mediator x (e 1) ∧
       LinearSEM.doSolve m.coeffMatrix 0 x e 2 = m.potentialOutcome x (e 1) (e 2) := by
@@ -128,9 +130,11 @@ theorem doSolve_coeffMatrix (m : MediationModel) (x : ℝ) (e : Fin 3 → ℝ) :
   rw [← hsol]
   constructor <;> simp [hv]
 
-/-- **The nested counterfactual is a nested surgery with shared noise**: setting the root
-`X := x` and then `do(M = M_{x'}(u))`, with the same noise `e 1` inside `M_{x'}`, gives
-`Y = Y_{x, M_{x'}}(u)`. -/
+/-- **The nested counterfactual is a nested surgery with shared noise.** In the linear SEM of the
+mediation model (the coefficient matrix `coeffMatrix` on the nodes `X = 0`, `M = 1`, `Y = 2`) with
+noise `e : Fin 3 → ℝ`, set the root `X := x` by replacing its noise `e 0` with `x`, and then apply
+the surgery `do(M = M_{x'}(u))`, with the same noise `e 1` inside `M_{x'}(u) = a x' + e 1`. The
+solution has `Y = Y_{x, M_{x'}}(u)` for the noise `u = (e 1, e 2)`. -/
 theorem doSolve_coeffMatrix_nested (m : MediationModel) (x x' : ℝ) (e : Fin 3 → ℝ) :
     LinearSEM.doSolve m.coeffMatrix 1 (m.mediator x' (e 1)) (Function.update e 0 x) 2 =
       m.nestedOutcome x x' (e 1) (e 2) := by
@@ -169,8 +173,9 @@ theorem naturalIndirectEffect_eq (m : MediationModel) (x₀ x₁ uM uY : ℝ) :
   simp [naturalIndirectEffect, nestedOutcome, potentialOutcome, outcome, mediator]
   ring
 
-/-- Without interaction the controlled direct effect at any mediator level `mv` equals the
-natural direct effect `c' (x₁ - x₀)`. -/
+/-- **Controlled direct effect in the linear mediation model.** Without interaction the controlled
+direct effect at any mediator level `mv` is `c' (x₁ - x₀)`, the same value as the natural direct
+effect (`naturalDirectEffect_eq`). -/
 theorem controlledDirectEffect_eq (m : MediationModel) (x₀ x₁ mv uY : ℝ) :
     m.controlledDirectEffect x₀ x₁ mv uY = m.c' * (x₁ - x₀) := by
   simp [controlledDirectEffect, outcome]
