@@ -17,18 +17,6 @@ where $G^\ast$ is a conductance scale with the units of $G$ and the relation for
 numerical factor. The law is a scaling model for strongly disordered systems at low temperature, not a theorem that a
 given conductance must obey it.
 
-## Context
-
-Graduate level. Conductive MOF pellets such as Ga9(HOTP)4 have been fitted with the 3D Mott law between 100 and 290 K, and Xie et al. report Mott-type hopping below 200 K for a thin film; such fits are consistent with, but do not prove, variable-range hopping.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Minimizing $S(R) = 2R/\xi + 3/(4\pi R^3N(0)kT)$ over $R > 0$ gives $S'(R) = 2/\xi - 9/(4\pi N(0)kTR^4) = 0$, so
