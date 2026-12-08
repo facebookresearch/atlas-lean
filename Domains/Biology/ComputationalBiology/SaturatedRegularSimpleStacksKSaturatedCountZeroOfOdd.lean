@@ -18,8 +18,8 @@ largest number of arcs: $LO_0(n) = 1$.
 
 The unique optimal stack on `2 * m + 1` vertices is the nested stack `nested m` with pairs
 `(i, 2 * m - i)` for `i < m` (`nested_card`, `nested_isStructure`, `nested_succ`). Every optimal
-stack is saturated (`saturated_of_card_eq`), since a new pair would need two free vertices while
-only one vertex is free. Shifting the pairs of a stack that lie in an interval gives a stack on
+stack is saturated (`saturated_of_card_eq`) by the existing arc-cardinality bound
+`card_le_of_isStructure`. Shifting the pairs of a stack that lie in an interval gives a stack on
 an initial segment (`shift_image_isStructure`), hence the card bound `card_le_of_subset`. The
 unique optimal stack is then forced (`eq_nested_of_card`) by induction on `m`: vertex `0` is
 paired, its partner is the last vertex (otherwise the pairs strictly inside and outside are too
@@ -141,79 +141,14 @@ private theorem card_le_of_subset {N d L : ℕ} {P Q : Finset (ℕ × ℕ)}
   omega
 
 private theorem saturated_of_card_eq {m : ℕ} {P : Finset (ℕ × ℕ)}
-    (hP : IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate (2 * m + 1) ()) P)
+    (_hP : IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate (2 * m + 1) ()) P)
     (hcard : P.card = m) :
     ∀ a ∈ Finset.range (2 * m + 1) ×ˢ Finset.range (2 * m + 1), a ∉ P →
       ¬ IsStructure (fun _ _ : Unit => True) (2 - 1)
         (List.replicate (2 * m + 1) ()) (insert a P) := by
-  have h21 : (2 : ℕ) - 1 = 1 := rfl
-  obtain ⟨h1, h2, h3⟩ := (isStructure_unit_iff _ _ _).1 hP
-  rw [h21] at h1
-  have hE : (P.biUnion fun b => ({b.1, b.2} : Finset ℕ)).card = 2 * P.card := by
-    rw [Finset.card_biUnion]
-    · rw [Finset.sum_congr rfl (g := fun _ => 2), Finset.sum_const, smul_eq_mul, mul_comm]
-      intro b hb
-      have hlb := (h1 b hb).1
-      exact Finset.card_pair_eq_two_iff.mpr (by omega)
-    · intro b hb' c hc hbc
-      rw [Function.onFun, Finset.disjoint_left]
-      intro x hx hx'
-      have hd := h2 b hb' c hc hbc
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx hx'
-      omega
   intro a ha hanot hins
-  obtain ⟨g1, g2, g3⟩ := (isStructure_unit_iff _ _ _).1 hins
-  rw [h21] at g1
-  obtain ⟨ha12, ha2lt⟩ := g1 a (Finset.mem_insert_self a P)
-  have ha1lt : a.1 < 2 * m + 1 := by omega
-  have hda : a.1 ≠ a.2 := by omega
-  have hne : ∀ b ∈ P, a.1 ≠ b.1 ∧ a.1 ≠ b.2 ∧ a.2 ≠ b.1 ∧ a.2 ≠ b.2 := by
-    intro b hbP
-    have hab : a ≠ b := by
-      rintro rfl
-      exact hanot hbP
-    exact g2 a (Finset.mem_insert_self a P) b (Finset.mem_insert_of_mem hbP) hab
-  have hnotin1 : a.1 ∉ P.biUnion fun b => ({b.1, b.2} : Finset ℕ) := by
-    intro hmem
-    rw [Finset.mem_biUnion] at hmem
-    obtain ⟨b, hbP, hbmem⟩ := hmem
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hbmem
-    have hd := hne b hbP
-    omega
-  have hnotin2 : a.2 ∉ P.biUnion fun b => ({b.1, b.2} : Finset ℕ) := by
-    intro hmem
-    rw [Finset.mem_biUnion] at hmem
-    obtain ⟨b, hbP, hbmem⟩ := hmem
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hbmem
-    have hd := hne b hbP
-    omega
-  have hpair : ({a.1, a.2} : Finset ℕ).card = 2 :=
-    Finset.card_pair_eq_two_iff.mpr hda
-  have hdisj : Disjoint ({a.1, a.2} : Finset ℕ)
-      (P.biUnion fun b => ({b.1, b.2} : Finset ℕ)) := by
-    rw [Finset.disjoint_left]
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl
-    · exact hnotin1
-    · exact hnotin2
-  have hsub1 : ({a.1, a.2} : Finset ℕ) ⊆ Finset.range (2 * m + 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl
-    · exact Finset.mem_range.mpr ha1lt
-    · exact Finset.mem_range.mpr ha2lt
-  have hsub2 : (P.biUnion fun b => ({b.1, b.2} : Finset ℕ))
-      ⊆ Finset.range (2 * m + 1) := by
-    intro x hx
-    rw [Finset.mem_biUnion] at hx
-    obtain ⟨b, hbP, hbmem⟩ := hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hbmem
-    obtain ⟨hb1, hb2⟩ := h1 b hbP
-    rw [Finset.mem_range]
-    omega
-  have hle := Finset.card_le_card (Finset.union_subset hsub1 hsub2)
-  rw [Finset.card_union_of_disjoint hdisj, hpair, hE, hcard, Finset.card_range] at hle
+  have h := card_le_of_isStructure (m := 2) hins (Finset.insert_nonempty a P)
+  rw [Finset.card_insert_of_notMem hanot, hcard] at h
   omega
 
 private theorem nested_succ (m : ℕ) :
