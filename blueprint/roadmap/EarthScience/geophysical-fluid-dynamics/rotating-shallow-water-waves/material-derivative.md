@@ -1,3 +1,4 @@
-# Material Derivative
+# Material derivative on the plane
 
-The material derivative `∂ₜq + u ∂ₓq + v ∂ᵧq`.
+The material derivative
+$\partial_tq+u\,\partial_xq+v\,\partial_yq$.
