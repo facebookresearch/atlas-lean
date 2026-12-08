@@ -20,8 +20,9 @@ namespace LocalTestWanted
 
 open scoped BigOperators
 
-/-- A nonadaptive local test: the seed determines all query positions and a Boolean decision
-rule on the indexed answers. Query positions may repeat. -/
+/-- A nonadaptive local test with proof positions `P`, alphabet `Γ`, seeds `R` and query
+indices `Q` consists of a map `q : R × Q → P` and, for each seed `r`, a decision predicate
+`D_r : Γ^Q → {0, 1}`. Query positions may repeat. -/
 structure LocalTest (P Γ R Q : Type*) where
   query : R × Q → P
   decision : R → (Q → Γ) → Bool
@@ -49,7 +50,9 @@ noncomputable def uniformSeedInformation (R : Type*) [Fintype R] [Nonempty R] : 
   let μ := MeasureTheory.Measure.uniformOfFinset (Finset.univ : Finset R)
   exact -(∑ r : R, (μ {r}).toReal * Real.logb 2 (μ {r}).toReal)
 
-/-- The three-query BLR test on a binary proof, using the prerequisite's sign encoding. -/
+/-- For a binary proof `π` on the `n`-dimensional sign cube, the seed is a pair `(x, y)`.
+Query `x`, `y` and their coordinatewise product `x y`. With `s(true) = 1` and `s(false) = -1`,
+accept exactly when `s(π(x)) s(π(y)) = s(π(x y))`. -/
 noncomputable def blrLocalTest (n : ℕ) :
     LocalTest (BooleanCube.BoolCube n) Bool
       (BooleanCube.BoolCube n × BooleanCube.BoolCube n) (Fin 3) where
@@ -58,17 +61,13 @@ noncomputable def blrLocalTest (n : ℕ) :
   decision := fun _ a => decide
     (BooleanCube.cubeVal (a 0) * BooleanCube.cubeVal (a 1) = BooleanCube.cubeVal (a 2))
 
-/-- **Local test on a proof string.** For finite proof positions and alphabet, and finite
-nonempty seed and query spaces, a test accepts exactly when its decision rule accepts the
-indexed proof answers. Its uniform acceptance probability is the fraction of accepting seeds,
-its query trace has length `|Q|`, and its seed information is `log₂ |R|` bits. The randomness
-quantity is Shannon information; arbitrary finite seed spaces need not support exact sampling
-with a fixed integral number of fair bits. No nonemptiness of the proof positions or alphabet,
-or distinctness of query positions, is assumed.
-
-A nonadaptive PCP verifier on a fixed input supplies precisely `query` and `decision`.
-The binary three-query instance `blrLocalTest` has the acceptance probability used by
-`BooleanCube.blr_test`, with Boolean outputs converted by `BooleanCube.cubeVal`.
+/-- **Local test identities.** For finite proof positions and alphabet, and finite nonempty
+seed and query spaces, a test passes on a seed exactly when its decision rule accepts the
+indexed proof answers. Its uniform acceptance probability is the fraction of accepting seeds.
+The query trace has `|Q|` entries, counting repeated positions. The Shannon entropy of the
+uniform seed is `log₂ |R|` bits. The acceptance probability of `blrLocalTest` equals the BLR
+acceptance probability `BooleanCube.blrAcceptProb` of the proof with Boolean outputs converted
+by `BooleanCube.cubeVal`.
 
 Sources: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
 University Press, 2009; I. Dinur, "The PCP Theorem by Gap Amplification", *Journal of the ACM*
