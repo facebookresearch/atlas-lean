@@ -21,6 +21,7 @@ Abstract reduction systems, confluence and termination, reduction and simplifica
 - [Variable condition for the lexicographic path ordering](lpo-variable-condition.md)
 - [The lexicographic path ordering is a simplification ordering](lpo-is-a-simplification-ordering.md)
 - [The lexicographic path ordering is total on ground terms](lpo-is-total-on-ground-terms.md)
+- [Terms for Knuth–Bendix ordering](knuth-bendix-terms/README.md)
 - [Knuth–Bendix ordering](knuth-bendix-ordering.md)
 - [The Knuth–Bendix ordering is a simplification ordering](kbo-is-a-simplification-ordering.md)
 - [Knuth–Bendix completion](completion/README.md)
