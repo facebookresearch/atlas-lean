@@ -25758,6 +25758,7 @@
   "WantedExt/Biology/TransientBirthDeathOccupationWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/TreatmentEffectVariableImportanceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/TreeBalanceAxiomsWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance indices"},
+  "WantedExt/Biology/TreeChildHybridizationWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
   "WantedExt/Biology/TreeChildNetworkGrowthWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/SyntenyIndexWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
