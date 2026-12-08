@@ -531,12 +531,12 @@ private lemma different_colours_of_eventually_odd {a : ℕ → ℕ} {col : Fin 2
   exact (by decide : (0 : Fin 2) ≠ 1) (hc0.trans hc1.symm)
 
 /--
-**Smith's counterexample to Erdős Problem 1198.** There is a colouring
-$c : \mathbb{N} \to \{0, 1\}$ such that for every strictly increasing sequence
-$0 < a_0 < a_1 < \cdots$ of natural numbers, the numbers $\sum_{j < k} \prod_{i \in S_j} a_i$,
-taken over all $k \ge 1$ and all pairwise disjoint nonempty finite sets
-$S_0, \dots, S_{k-1} \subseteq \mathbb{N}$ other than those with $k = 1$ and $|S_0| = 1$, do not
-all have the same colour.
+**Negation of Erdős Problem 1198 on monochromatic sums of products, as a statement.** There is a
+colouring $c : \mathbb{N} \to \{0, 1\}$ such that for every strictly increasing sequence
+$0 < a_0 < a_1 < \cdots$ of natural numbers, the numbers $\sum_{j < k} \prod_{i \in S_j} a_i$, taken
+over all $k \ge 1$ and all pairwise disjoint nonempty finite sets
+$S_0, \dots, S_{k-1} \subseteq \mathbb{N}$ other than those with $k = 1$ and $|S_0| = 1$, do not all
+have the same colour.
 
 Smith (SIAM J. Discrete Math. 2001) constructed, for $m \ne n$, a two-cell partition of
 $\mathbb{N}$ in which no cell contains $SP_n(x) \cup SP_m(y)$ for any sequences $x$ and $y$, where
