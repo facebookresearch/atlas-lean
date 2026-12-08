@@ -10,13 +10,11 @@ For a physically dissolved inert gas (or linearized uptake regime) obeying Henry
 
 $$\beta\,\dot{Q}\,\frac{dP}{dx}(x) = D_L\,\bigl(P_A - P(x)\bigr), \qquad P(0) = P_{\bar{v}}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oxygen content of blood](../oxygen-content-of-blood.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
