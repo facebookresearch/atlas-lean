@@ -103,7 +103,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2011
 
-- [Changes in the criticality of Hopf bifurcations due to certain model reduction techniques in systems with multiple timescales](<https://doi.org/10.1186/2190-8567-1-9>). *The Journal of Mathematical Neuroscience*. Cited on the roadmap: [Quasi-steady-state elimination of fast gating variables](../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/hopf-criticality-under-slow-fast-model-reduction/quasi-steady-state-elimination-of-fast-gating-variables.md).
+- [Changes in the criticality of Hopf bifurcations due to certain model reduction techniques in systems with multiple timescales](<https://doi.org/10.1186/2190-8567-1-9>). *The Journal of Mathematical Neuroscience*. Cited on the roadmap: [Quasi-steady-state elimination of fast gating variables](../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/hopf-criticality-under-slow-fast-model-reduction/normally-hyperbolic-quasi-steady-state-reduction.md).
 - [Convergence of discrete duality finite volume schemes for the cardiac bidomain model](<https://doi.org/10.3934/nhm.2011.6.195>). *Networks & Heterogeneous Media*.
 - [Derivation of the Bidomain Equations for a Beating Heart with a General Microstructure](<https://doi.org/10.1137/090777165>). *SIAM Journal on Applied Mathematics*.
 - [Global existence and uniqueness of a three-dimensional model of cellular electrophysiology](<https://doi.org/10.3934/dcds.2011.29.1573>). *Discrete and Continuous Dynamical Systems*.

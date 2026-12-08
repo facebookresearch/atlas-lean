@@ -12,11 +12,12 @@ $$x'=f_1(x,y,z;\mu,\varepsilon),\qquad y'=f_2(x,y,z;\mu,\varepsilon),\qquad z'=\
 
 with a non-degenerate Hopf bifurcation of frequency $\omega=O(1)$ that persists as a Hopf bifurcation of the layer problem ($\varepsilon=0$, $z$ frozen). Let $l_1^c(\varepsilon)$ be the coefficient of the full system and $\hat l_1^a$ that of the layer problem.
 
-**Result.** In general $l_1^c(\varepsilon)-\hat l_1^a=O(1)$ as $\varepsilon\to0$: an $O(\varepsilon)$ slow equation can change the criticality, so the layer problem alone does not determine whether the onset of oscillations is sub- or supercritical. The discrepancy comes only from $\partial_xg,\ \partial_yg,\ \partial_x^2g,\ \partial_x\partial_yg,\ \partial_y^2g$ at the Hopf point; if these vanish, $l_1^c(\varepsilon)$ is an $O(\varepsilon)$ perturbation of $\hat l_1^a$ and the criticalities match. Likewise, a [quasi-steady-state elimination of fast gates](quasi-steady-state-elimination-of-fast-gating-variables.md) is not a centre-manifold reduction at a fast Hopf point and can flip criticality. A Hopf bifurcation of the slow reduced flow on a normally hyperbolic critical manifold is trouble free: $l_1(\varepsilon)$ is a regular perturbation of $l_1(0)$.
+**Result.** In general $l_1^c(\varepsilon)-\hat l_1^a=O(1)$ as $\varepsilon\to0$: an $O(\varepsilon)$ slow equation can change the criticality, so the layer problem alone does not determine whether the onset of oscillations is sub- or supercritical. The discrepancy comes only from $\partial_xg,\ \partial_yg,\ \partial_x^2g,\ \partial_x\partial_yg,\ \partial_y^2g$ at the Hopf point; if these vanish, $l_1^c(\varepsilon)$ is an $O(\varepsilon)$ perturbation of $\hat l_1^a$ and the criticalities match. Likewise, a [quasi-steady-state elimination of fast gates](normally-hyperbolic-quasi-steady-state-reduction.md) is not a centre-manifold reduction at a fast Hopf point and can flip criticality. A Hopf bifurcation of the slow reduced flow on a normally hyperbolic critical manifold is trouble free: $l_1(\varepsilon)$ is a regular perturbation of $l_1(0)$.
 
 ## Depends on
 
-- [Quasi-steady-state elimination of fast gating variables](quasi-steady-state-elimination-of-fast-gating-variables.md)
+- [Normally hyperbolic quasi-steady-state reduction](normally-hyperbolic-quasi-steady-state-reduction.md)
+- [Centre-manifold reduction near a simple fold](centre-manifold-reduction-near-a-simple-fold.md)
 
 ## Expansion
 

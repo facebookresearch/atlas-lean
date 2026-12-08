@@ -16,7 +16,9 @@ Models are compared by this likelihood with $\theta$ maximized or integrated out
 
 ## Depends on
 
-- [Second-moment matrix and linear decodability](second-moment-matrix-and-linear-decodability.md)
+- [Second moment determines linear decodability](second-moment-determines-linear-decodability.md)
+- [Second moment of an encoding model](second-moment-of-an-encoding-model.md)
+- [Every PSD second moment has an encoding model](every-psd-second-moment-has-an-encoding-model.md)
 
 ## Expansion
 
