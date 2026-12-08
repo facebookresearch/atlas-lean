@@ -19,13 +19,11 @@ Let $\mathcal{P}$ be a family of probability distributions on a measurable space
 
 A vector-valued functional $\psi : \mathcal{P} \to \mathbb{R}^k$ is pathwise differentiable when each coordinate $\psi_j$ is pathwise differentiable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Score function](../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/score.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
