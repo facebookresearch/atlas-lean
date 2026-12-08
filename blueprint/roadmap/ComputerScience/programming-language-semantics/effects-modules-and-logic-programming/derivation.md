@@ -1,4 +1,6 @@
-# Derivation
+# Finite SLD derivations
 
-Input clauses avoid the initial query and all previous input clauses and substitution
-variables, including variables no longer present in the current query.
+The derivations of `Q₀` from `P`, built step by step: each step
+starts from the last query (`Q₀` at first) and is a valid SLD step. Its input clause is variable
+disjoint from `Q₀` and from the input clauses and substitution variables of all earlier steps,
+including variables no longer in the current query.

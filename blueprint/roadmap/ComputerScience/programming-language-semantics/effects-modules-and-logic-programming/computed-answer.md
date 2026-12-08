@@ -1,3 +1,4 @@
-# Computed Answer
+# The computed answer substitution
 
-The composition restricted exactly to variables of the initial query.
+The composition restricted exactly to variables of the
+initial query.

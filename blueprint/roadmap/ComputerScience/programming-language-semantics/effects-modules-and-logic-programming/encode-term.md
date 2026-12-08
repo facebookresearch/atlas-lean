@@ -1,3 +1,4 @@
-# Encode Term
+# Encoding terms for unification
 
-Currying into the existing first-order unification syntax.
+A variable stays a variable, and `f(t₁, …, tₙ)` becomes the
+symbol `f` applied to the encodings of `t₁, …, tₙ` one argument at a time.

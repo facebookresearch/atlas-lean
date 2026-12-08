@@ -1,3 +1,4 @@
-# Selection Rule
+# Selection rules
 
-A selection rule can inspect the entire valid finite history.
+A selection rule chooses, for every SLD derivation of `Q₀` from `P` whose
+last query is nonempty, a position in that last query; it may depend on the whole derivation.
