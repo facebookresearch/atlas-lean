@@ -7,7 +7,8 @@ Sontag relates dynamical compensation to structural non-identifiability. If two 
 ## Depends on
 
 - [Steady-state (DC) gain of a linear system](../systems-biology/integral-feedback-and-perfect-adaptation/dc-gain.md)
-- [Identifiable bidirected-tree and directed-cycle compartmental models](../systems-biology/identifiability-and-inference/identifiability-of-linear-compartmental-models/identifiable-bidirected-tree-and-directed-cycle-compartmental-models.md)
+- [Identifiable bidirected-tree models](../systems-biology/identifiability-and-inference/identifiability-of-linear-compartmental-models/identifiable-bidirected-tree-models.md)
+- [Identifiable directed-cycle models](../systems-biology/identifiability-and-inference/identifiability-of-linear-compartmental-models/identifiable-directed-cycle-models.md)
 
 ## Sources
 
