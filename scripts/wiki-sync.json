@@ -189811,6 +189811,7 @@
 "WantedExt.Biology.HamiltonJacobiLimitWanted.successor": "65bcf65cdead7406",
 "WantedExt.Biology.HamiltonJacobiLimitWanted.tendsto_interpolated_exponents": "43936a7923638133",
 "WantedExt.Biology.HamiltonJacobiLimitWanted.trait": "accfd7c712c39db6",
+"WantedExt.Biology.HanesWoolfWanted.hanesWoolf": "3ce2232db6ddbb51",
 "WantedExt.Biology.HaplotypeAssemblyCoverageWanted.FixedSuffices": "7f80db3c0f936136",
 "WantedExt.Biology.HaplotypeAssemblyCoverageWanted.IsOptimalFixedCoverage": "27fc228c6dd6a03d",
 "WantedExt.Biology.HaplotypeAssemblyCoverageWanted.fixedObsLaw": "3e15558ebe4a285c",
