@@ -60,32 +60,9 @@ theorem jsf_unitCell_rayCount (z : Site 2) :
     jec_rayCount z (mpl_orbitLoop unitCell ucBase)
       = (if z 1 = 0 ∧ 1 ≤ z 0 then 1 else 0)
         + (if z 1 = 0 ∧ 0 ≤ z 0 then 1 else 0) := by
-  classical
   rw [jec_rayCount, jsf_unitCell_loop_edges]
-  simp only [List.countP_cons, List.countP_nil]
-  have h1 : decide (jec_rayEdge z s((![0, 0] : Site 2), ![0, -1]))
-      = decide (z 1 = 0 ∧ 1 ≤ z 0) := by
-    rw [decide_eq_decide]
-    simp only [jec_rayEdge_mk, Matrix.cons_val_zero, Matrix.cons_val_one, true_and]
-    constructor
-    · rintro ⟨h2, h3 | h4⟩ <;> omega
-    · rintro ⟨h1, h2⟩; exact ⟨by omega, by omega⟩
-  have h2 : decide (jec_rayEdge z s((![0, -1] : Site 2), ![-1, -1])) = false := by
-    simp only [decide_eq_false_iff_not, jec_rayEdge_mk, Matrix.cons_val_zero, Matrix.cons_val_one]
-    omega
-  have h3 : decide (jec_rayEdge z s((![-1, -1] : Site 2), ![-1, 0]))
-      = decide (z 1 = 0 ∧ 0 ≤ z 0) := by
-    rw [decide_eq_decide]
-    simp only [jec_rayEdge_mk, Matrix.cons_val_zero, Matrix.cons_val_one, true_and]
-    constructor
-    · rintro ⟨h2, h3 | h4⟩ <;> omega
-    · rintro ⟨h1, h2⟩; exact ⟨by omega, by omega⟩
-  have h4 : decide (jec_rayEdge z s((![-1, 0] : Site 2), ![0, 0])) = false := by
-    simp only [decide_eq_false_iff_not, jec_rayEdge_mk, Matrix.cons_val_zero, Matrix.cons_val_one]
-    omega
-  rw [h1, h2, h3, h4]
-  simp only [decide_eq_true_eq, Bool.false_eq_true, ite_false, add_zero, zero_add]
-  exact Nat.add_comm _ _
+  simp [List.countP_cons, jec_rayEdge_mk]
+  split_ifs <;> omega
 
 /-- The origin has odd ray count with respect to the unit cell loop. -/
 theorem jsf_unitCell_inside_odd (z : Site 2) (hz : z ∈ unitCell) :
