@@ -5,13 +5,7 @@ In a real Banach lattice $X$ (such as $L^p(\Omega, \mu)$ or $C(K)$), a linear su
 Let $X$ be a real Banach lattice (with lattice modulus $|x| = x \vee (-x)$ and infimum $x \wedge y$) and let $E \subseteq X$ be a linear subspace.
 
 1. **Injectivity via disjointness.** $E$ does **phase retrieval** (meaning $|f| = |g|$ for $f, g \in E$ implies $f = \pm g$) if and only if $E$ contains no pair of nonzero disjoint elements $u, v \in E \setminus \{0\}$ satisfying $|u| \wedge |v| = 0$.
-2. **Quantitative stability via almost-disjointness.** $E$ does **$C$-stable phase retrieval** ($\min(\|f - g\|_X, \|f + g\|_X) \le C \||f| - |g|\|_X$ for all $f, g \in E$, with $C \ge 1$) if and only if for all $u, v \in E$,
-
-$$
-\bigl\| |u| \wedge |v| \bigr\|_X \ge C^{-1} \min(\|u\|_X, \|v\|_X).
-$$
-
-Indeed, for any $u, v \in E$, putting $f = u + v$ and $g = u - v$ satisfies the lattice identity $||u + v| - |u - v|| = 2(|u| \wedge |v|)$, while $f - g = 2v$ and $f + g = 2u$, giving an exact equivalence between stability constants and the almost-disjointness parameter $\delta$. Taking $X = \mathbb{R}^m$ with $E = \operatorname{im}(\Phi)$ recovers the real complement property directly.
+2. **Stability via almost-disjoint pairs.** For $\varepsilon > 0$, $E$ contains *$\varepsilon$-almost disjoint pairs* if there are $f, g \in E$ with $\|f\|_X = \|g\|_X = 1$ and $\bigl\| |f| \wedge |g| \bigr\|_X < \varepsilon$. Let $C \ge 1$ and $\varepsilon > 0$. If $E$ does $C$-stable phase retrieval ($\min(\|f - g\|_X, \|f + g\|_X) \le C \||f| - |g|\|_X$ for all $f, g \in E$), then it contains no $\frac{1}{C}$-almost disjoint pairs; if $E$ contains no $\varepsilon$-almost disjoint pairs, then it does $\frac{2}{\varepsilon}$-stable phase retrieval. In particular, $E$ does stable phase retrieval if and only if it does not contain almost disjoint pairs, that is, $\varepsilon$-almost disjoint pairs for every $\varepsilon > 0$.
 
 ## Depends on
 
