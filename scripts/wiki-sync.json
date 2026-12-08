@@ -191921,6 +191921,7 @@
 "WantedExt.Biology.HLAReadLikelihoodWanted.likelihoodShareWeight": "e817106b5ffc9253",
 "WantedExt.Biology.HLAReadLikelihoodWanted.readLikelihood_fallback_and_share_second_pass": "7fab795a1ad0449a",
 "WantedExt.Biology.HLAReadLikelihoodWanted.shareLogScore": "3b1692835b5862db",
+"WantedExt.Biology.HaiMurphyLatchStateWanted.latchStateModel": "701c584b25f44cdd",
 "WantedExt.Biology.HamiltonJacobiLimitWanted.Event": "ef5a37a53525c99c",
 "WantedExt.Biology.HamiltonJacobiLimitWanted.IsLimitSolution": "ee4dd34748f80b49",
 "WantedExt.Biology.HamiltonJacobiLimitWanted.Noise": "350b1ac71b06159f",
