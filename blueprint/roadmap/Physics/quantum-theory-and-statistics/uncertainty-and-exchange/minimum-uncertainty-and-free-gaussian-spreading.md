@@ -22,17 +22,17 @@ the wavenumber density $|\widehat{\psi(t)}(k)|^2$ is independent of $t$. With mo
 
 Part 2 concerns the uncentered momentum $\int|f'|^2$ of the linked inequality, so its equality cases carry no phase; the centered form, with $\Delta p$ in place of $\big(\int |f'|^2\big)^{1/2}$, has the equality cases $C e^{-a(x - \mu)^2 + ibx}$, $b \in \mathbb R$, which are the packets of part 1.
 
-## Depends on
-
-- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): the inequality whose equality cases part 2 identifies
-
-## Proof depends on
-
-- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): its proof by integration by parts and the Cauchy–Schwarz inequality, whose equality condition $f' = -2a(x - \mu)f$ with $a > 0$ gives part 2
-
 ## Expansion
 
 Parts 1 and 3 are Gaussian integrals: Mathlib's `integral_gaussian`, `integral_cexp_quadratic` and the Fourier transform of a Gaussian, [`fourier_gaussian_pi`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gaussian/FourierTransform.lean), at the linked revision, give the moments and the evolved packet, whose exponent has the complex width $\sigma^2 + i\hbar t/(2m)$. For part 2, the linked proof writes $\int |f|^2 = -2\operatorname{Re}\int (x - \mu)\overline f f'$ and applies Cauchy–Schwarz; equality forces $f' = \lambda (x - \mu) f$ with $\lambda$ real and negative, whose Schwartz solutions are the stated Gaussians. Integrability and square-integrability of Gaussians in Physlib at the linked revision are `gaussian_integrable` and `gaussian_memHS` in [`Physlib/QuantumMechanics/HilbertSpaces/OneDimension/Gaussians.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/HilbertSpaces/OneDimension/Gaussians.lean).
+
+Statement prerequisites:
+
+- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): the inequality whose equality cases part 2 identifies
+
+Proof prerequisites:
+
+- [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md): its proof by integration by parts and the Cauchy–Schwarz inequality, whose equality condition $f' = -2a(x - \mu)f$ with $a > 0$ gives part 2
 
 ## Sources
 

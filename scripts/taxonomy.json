@@ -28849,6 +28849,7 @@
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/FiniteSquareWellWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/ForcedHarmonicOscillatorVacuumWanted": {"to": "Physics/quantum-mechanics", "title": "Harmonic oscillator eigenstates"},
+  "WantedExt/Physics/GaussianWavePacketWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Uncertainty and exchange"},
   "WantedExt/Physics/GravitationalLensMagnificationWanted": {"to": "Physics/astrophysics", "title": "Gravitational lensing"},
   "WantedExt/Physics/GrayAtmosphereEddingtonWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/GriffithEnergyBalanceWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
