@@ -1,39 +1,33 @@
 # Babuška–Brezzi theorem for saddle-point problems
 
-Let $V$ and $Q$ be real Hilbert spaces, let $a$ be a bounded bilinear form on $V \times V$ and $b$ a bounded bilinear form on $V \times Q$, and let $\ker B = \{v \in V : b(v, q) = 0 \text{ for all } q \in Q\}$. For $f \in V'$ and $g \in Q'$, consider the *saddle-point problem*: find $(u, p) \in V \times Q$ with
+Let $V$ and $Q$ be real Hilbert spaces, let $a$ be a bounded bilinear form on $V \times V$ and $b$ a bounded bilinear form on $V \times Q$, and let $\ker B = \{v \in V : b(v, q) = 0 \text{ for all } q \in Q\}$. For continuous linear functionals $f \in V'$ and $g \in Q'$, consider the *saddle-point problem*: find $(u, p) \in V \times Q$ with
 
 $$
 a(u, w) + b(w, p) = f(w) \quad \forall w \in V, \qquad b(u, q) = g(q) \quad \forall q \in Q.
 $$
 
-**Theorem (Babuška–Brezzi).** The problem is well posed for all $f$ and $g$ if and only if both of the following hold.
-1. $a$ satisfies the inf-sup conditions on the kernel: there is $\alpha > 0$ such that
+**Theorem (Babuška–Brezzi).** The problem has a unique solution $(u, p)$ for every $f$ and $g$ if and only if both of the following hold.
+1. $a$ satisfies a lower inf-sup bound and right nondegeneracy on the kernel: there is $\alpha > 0$ such that
 
     $$
-    \sup_{w \in \ker B \setminus \{0\}} \frac{a(v, w)}{\|w\|} \ge \alpha\,\|v\| \quad \text{for every } v \in \ker B \setminus \{0\},
+    \sup_{w \in \ker B,\ \|w\| \le 1} |a(v, w)| \ge \alpha\,\|v\| \quad \text{for every } v \in \ker B,
     $$
 
     and if $w \in \ker B$ has $a(v, w) = 0$ for all $v \in \ker B$, then $w = 0$.
-2. $b$ satisfies the inf-sup condition: there is $\beta > 0$ such that
+2. $b$ satisfies a lower inf-sup bound in the multiplier variable: there is $\beta > 0$ such that
 
     $$
-    \sup_{v \in V \setminus \{0\}} \frac{b(v, q)}{\|v\|} \ge \beta\,\|q\| \quad \text{for every } q \in Q \setminus \{0\}.
+    \sup_{v \in V,\ \|v\| \le 1} |b(v, q)| \ge \beta\,\|q\| \quad \text{for every } q \in Q.
     $$
 
-In that case, for any such constants $\alpha$ and $\beta$,
+This also covers the zero spaces. If $a$ is right nondegenerate on $\ker B$, then for any $\alpha > 0$ and $\beta > 0$ satisfying the lower bounds in 1 and 2, the solution exists and satisfies
 
 $$
 \|u\| \le \frac{1}{\alpha}\|f\| + \frac{1}{\beta}\Bigl(1 + \frac{\|a\|}{\alpha}\Bigr)\|g\|, \qquad
-\|p\| \le \frac{1}{\beta}\Bigl(1 + \frac{\|a\|}{\alpha}\Bigr)\|f\| + \frac{\|a\|}{\beta^2}\Bigl(1 + \frac{\|a\|}{\alpha}\Bigr)\|g\|.
+\|p\| \le \frac{1}{\beta}\Bigl(1 + \frac{\|a\|}{\alpha}\Bigr)\|f\| + \frac{\|a\|}{\beta^2}\Bigl(1 + \frac{\|a\|}{\alpha}\Bigr)\|g\|,
 $$
 
-**Proof sketch.** The problem is well posed if and only if the restriction of $a$ to $\ker B$ induces an isomorphism $\ker B \to (\ker B)'$, and the operator $B : V \to Q'$ induced by $b$ is surjective. For surjectivity, use that $B$ has closed range with $\operatorname{im}(B^*) = (\ker B)^\perp$. By the [Banach–Nečas–Babuška theorem](continuous-linear-equiv-of-bilinear-form.md), the first property is condition 1, and the second is condition 2. For the estimates, lift $g$ to some $u_g$ with $\|u_g\| \le \|g\|/\beta$, solve on $\ker B$, and then recover $p$ from the inf-sup condition for $b$.
-
-The constants depend only on $\alpha$, $\beta$ and $\|a\|$. So a family of problems is stable uniformly in its parameters when $\alpha$ and $\beta$ stay uniformly bounded away from zero and $\|a\|$ stays uniformly bounded above. That is the mechanism behind locking-free mixed methods for nearly incompressible elasticity, where a Galerkin pair must satisfy a discrete inf-sup condition uniformly in the mesh size and in the Lamé parameter.
-
-## Depends on
-
-- [Banach–Nečas–Babuška theorem](continuous-linear-equiv-of-bilinear-form.md)
+where $\|f\|$ and $\|g\|$ are dual norms and $\|a\|$ is the operator norm of $v \mapsto a(v, \cdot)$.
 
 ## Background
 
