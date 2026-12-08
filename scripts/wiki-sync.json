@@ -95610,6 +95610,7 @@
 "MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.fatouObstruction_holds": "e43420721df53438",
 "MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.rotateSet": "c0bdc1405941c265",
 "MathlibExt.Analysis.RungeWanted.ComplexAnalysis.runge": "197e913931bbb83e",
+"MathlibExt.Analysis.SchauderCompactImage.exists_fixedPoint": "d3cbeb198cfe20e2",
 "MathlibExt.Analysis.SchauderTychonoff.exists_fixedPoint": "3b520a34aff19a49",
 "MathlibExt.Analysis.ScottishBook124Wanted.ScottishBookProblem124Claim": "5260e7da68ae4df5",
 "MathlibExt.Analysis.ScottishBook124Wanted.marcinkiewicz124_holds": "e0f141d48591d883",
