@@ -7,9 +7,7 @@ $a_u + a_{u+1} + \cdots + a_v = n$ tends to infinity as $n \to \infty$.
 
 ## Remarks
 
-The source's claims beyond the statement above.
-
-> "There exists a set A of positive integers such that" $r_A(n) \gg \log n$ "for every sufficiently large integer n." (Tao, February 2026, Theorem 1.1)
+**The source's claims beyond the statement above.** "There exists a set A of positive integers such that" $r_A(n) \gg \log n$ "for every sufficiently large integer n." (Tao, February 2026, Theorem 1.1)
 
 The source is a preprint; no published version is listed.
 
