@@ -34,7 +34,8 @@ permutes the coset representatives of `T_ℓ`.
   `!![q^α x, y; m z, q^α w]` of determinant `q^α` ((2.3), Lemma 9, p. 139). By p. 141 the lemma
   holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. Page 139 also states that
   `W_{Q₁} W_{Q₂}` is some `W_Q`, `Q` the least common multiple of `Q₁` and `Q₂`, for the
-  matrices `W_Q` of p. 138, among which are the matrices of the data here.
+  matrices `W_Q` of p. 138, among which are the matrices of the data here; this is cited here
+  only for coprime `Q₁` and `Q₂`, where `Q = Q₁ Q₂`.
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version, pp. 17–18: the
   involution `w_N` of (2.12) on `S₂^new(N)` commutes with the Hecke operators in `T₀`, those `T_n`

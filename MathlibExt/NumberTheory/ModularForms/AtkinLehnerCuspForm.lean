@@ -160,8 +160,11 @@ positive level `N` (`[NeZero N]`) and an Atkin–Lehner datum `W` at an exact di
 (its matrix `W.mat = !![Q a, b; Q R, Q]`, with `N = Q R` and `Q a - R b = 1`), as a `ℂ`-linear
 map.
 
-The complex-linear endomorphism for an arbitrary exact divisor and integral weight is constructed
-here.
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, p. 138, for the matrices `W_Q = (Qx, y; mz, Qw)` in `GL⁺(2, ℤ)` with
+`det(W_Q) = Q`, `Q ∣ m` and `(Q, m/Q) = 1`, of which `W.mat` is the case `m = N`, `x = a`,
+`y = b`, `z = w = 1`, and for Lemma 8, p. 138: if `V ∈ Γ₀(m)` then `W_Q V W'_Q ∈ Γ₀(m)`,
+whence `W_Q` lies in the normalizer of `Γ₀(m)` in `GL⁺(2, ℤ)`.
 
 Source: C. Delaunay, *Critical and ramification points of the modular parametrization of an
 elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for the Atkin–Lehner
@@ -172,7 +175,8 @@ Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1
 edition, §2.4, p. 19, for a prime power `Q = q^α` exactly dividing `N`: the matrix
 `W_q = !![q^α x, y; N z, q^α w]`, with `q^α x w - (N/q^α) y z = 1`, has determinant `q^α`,
 normalizes `Γ₀(N)` modulo scalar matrices, and acts on `S₂(Γ₀(N))` by the weight-two slash of
-p. 18. -/
+p. 18; that `f ↦ f ∣[k] W` is a `ℂ`-linear map of `S_k(Γ₀(N))` for every exact divisor `Q` and
+every weight `k` is derived here. No source cited here states this step. -/
 noncomputable def atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) :
     CuspForm (Gamma0 N) k →ₗ[ℂ] CuspForm (Gamma0 N) k where
   toFun f := CuspForm.mcast rfl (CuspForm.translate f W.alGL) W.toConjAct_alGL_inv_smul.symm
