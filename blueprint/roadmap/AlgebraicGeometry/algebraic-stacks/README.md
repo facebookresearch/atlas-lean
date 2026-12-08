@@ -1,6 +1,8 @@
 # Algebraic spaces and stacks
 
-Foundations of descent theory and stacks in algebraic geometry: fpqc and fppf descent for modules, quasi-coherent sheaves, and affine or quasi-affine morphisms, categories fibered in groupoids, stackification, quotient stacks, classifying stacks, and gerbes. Derived stacks are under derived algebraic geometry.
+Classical algebraic spaces and algebraic stacks over schemes: fpqc and fppf descent, categories fibered in groupoids, algebraic spaces, Knutson's theorem and Zariski's main theorem, Deligne–Mumford and Artin stacks, inertia, Artin's algebraicity criteria, and classifying stacks. Derived stacks are under derived algebraic geometry.
 
 - [Flat topologies and descent theory](flat-descent/README.md)
 - [Categories fibered in groupoids and stacks](fibered-categories-and-stacks/README.md)
+- [Algebraic spaces](algebraic-spaces/README.md)
+- [Deligne–Mumford and Artin algebraic stacks](artin-and-deligne-mumford-stacks/README.md)
