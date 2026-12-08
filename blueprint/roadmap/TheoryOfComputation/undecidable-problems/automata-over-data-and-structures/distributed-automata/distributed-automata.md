@@ -29,7 +29,7 @@ $\delta(q_i, S_i) = q_{i+1}$ for some sets $S_i \subseteq Q$, all the $q_i$ are 
 
 ## Remarks
 
-The source's claims beyond the statement above. Kuusisto and Reiter (Section 2) phrase each problem as the existence of a witness, that is, with the opposite answer: the emptiness problem asks whether some pointed graph is accepted, and the directed-path emptiness problem asks whether some pointed directed path is accepted.
+The source's claims beyond the statement above. Kuusisto and Reiter, §2 (emptiness): “whether there is a pointed digraph $(G, v)$ that is accepted by $A$”; §2 (dipath-emptiness): “if $A$ accepts some pointed dipath”.
 
 ## Sources
 
