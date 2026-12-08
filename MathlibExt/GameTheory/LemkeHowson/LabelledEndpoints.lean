@@ -21,7 +21,8 @@ elsewhere. Hence, from any configuration representing `P.artificial`, there is a
 completely labelled configuration reachable in `P.configGraph k`, and apart from the
 artificial configuration the completely labelled configurations for `k` are odd in number.
 
-Source: Pritchard, CO 456 Notes 3 (2008), §1, proof of Claim 1 and Corollary 1.
+The abstract results here adapt the configuration-graph argument in Pritchard, CO 456 Notes 3
+(2008), §1, proof of Claim 1 and the paragraph preceding Corollary 1.
 -/
 
 namespace MathlibExt.GameTheory.LemkeHowson
@@ -51,9 +52,9 @@ private theorem not_odd_degree_of_not_isCompletelyLabeled (k : K)
 
 variable [Finite V₁] [Finite V₂]
 
-/-- **Global parity (Pritchard, Corollary 1).** For finite vertex types and a missing
-label `k`, apart from the artificial configuration, the completely labelled configurations
-for `k` are odd in number. -/
+/-- **Global parity.** Derived here for the abstract graph pair from the counting argument preceding
+Pritchard’s Corollary 1. For finite vertex types and a missing label `k`, apart from the artificial
+configuration, the completely labelled configurations for `k` are odd in number. -/
 public theorem odd_ncard_completelyLabeled_diff_artificial (k : K) :
     Odd {v : P.configurations k |
       (v : V₁ × V₂) ≠ P.artificial ∧ P.IsCompletelyLabeled (v : V₁ × V₂)}.ncard := by
@@ -89,9 +90,10 @@ public theorem odd_ncard_completelyLabeled_diff_artificial (k : K) :
     · by_contra hc
       exact P.not_odd_degree_of_not_isCompletelyLabeled k v hc hoddv
 
-/-- **Reachable endpoint (Pritchard, proof of Claim 1 and Corollary 1).** For finite
-vertex types and a missing label `k`, from any configuration representing `P.artificial`,
-there is a distinct completely labelled configuration reachable in `P.configGraph k`. -/
+/-- **Reachable endpoint.** Derived here for the abstract graph pair from the path argument in
+Pritchard’s proof of Claim 1. For finite vertex types and a missing label `k`, from any
+configuration representing `P.artificial`, there is a distinct completely labelled configuration
+reachable in `P.configGraph k`. -/
 public theorem exists_ne_reachable_completelyLabeled (k : K)
     (a : P.configurations k) (ha : (a : V₁ × V₂) = P.artificial) :
     ∃ z : P.configurations k,
