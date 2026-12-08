@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialTailNativeOne.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e32b7ac7a36d496fe34ea03979b3ad336cf77746b2b984ed8ad0038c5e8a116e",
+      "rationale": "Retain the actual tail product-selection value in native H1 and difference-cokernel charts, earning the tail cokernel isomorphism."
+    }
+  ]
+}

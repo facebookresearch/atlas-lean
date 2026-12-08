@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialTailDerivedAgreement.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5feb6c31538858fd2fefe543dc09826667dc5fb4b16b898454c0b1e789a1926c",
+      "rationale": "Identify actual native tail holim and Rlim maps through original model units, then reuse the existing resolution for all-system and all-tower tail QI."
+    }
+  ]
+}

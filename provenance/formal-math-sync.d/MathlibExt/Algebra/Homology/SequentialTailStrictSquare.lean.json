@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialTailStrictSquare.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "b91d2f428bf80076bc2b2ea68d4357efc7dc947a9b9ff860e618db7b2f0a1f17",
+      "rationale": "Earn the original strict-limit/tail-holim augmentation square through actual first/second and product projections."
+    }
+  ]
+}

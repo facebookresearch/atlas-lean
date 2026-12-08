@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialCofinalReindexing.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ef18051a91def49c7f7e70c43bc35187b56baa0de7fe867c2f745b3ac9536c20",
+      "rationale": "Use native adjunction whiskering and exact pointwise ceiling extension to preserve actual system models under cofinal restriction."
+    }
+  ]
+}

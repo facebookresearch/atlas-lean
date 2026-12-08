@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialTailCoefficientSquare.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c41c4b16490c60bb91a6e1710546ac5ce85f1f0f1206b2b782d0aab0ebded93e",
+      "rationale": "Prove the original additive coefficient/tail square and actual published Milnor middle and native exact-coefficient Rlim tail squares."
+    }
+  ]
+}

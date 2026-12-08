@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialCofinalLimitMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a0365520f6484e42f8da71f5462fc1b678b80233253b0923822aadc630bff782",
+      "rationale": "Retain the original chosen ordinary limit.pre map and its actual strict cochain degree projections under cofinal restriction."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialTailFinsuppClasses.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "77c200ad3cb1ea875b58d58283821d11c11a8e2771495149d774552edde9b7b5",
+      "rationale": "Earn nonzero distinct nonconstant F2 shift-tower cokernel and native R1lim classes from finite support of a proposed preimage."
+    }
+  ]
+}
