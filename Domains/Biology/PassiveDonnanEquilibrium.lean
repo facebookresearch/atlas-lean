@@ -199,7 +199,8 @@ private theorem delta_lt_of_pos (p : Parameters) (hCO : 4 * ceqSq p < p.O ^ 2)
   have heq : (1 - p.z j ^ 2) * p.O ^ 2 + p.z j ^ 2 * p.O ^ 2 = p.O ^ 2 := by ring
   linarith
 
-/-- When `1 - z_j² < 0`, the discriminant of the `ξ` quadratic exceeds `O_e²`. -/
+/-- When `4 C_eq² < O_e²` and `1 - z_j² < 0`, the discriminant of the `ξ` quadratic
+exceeds `O_e²`. -/
 private theorem osq_lt_delta_of_neg (p : Parameters) (hCO : 4 * ceqSq p < p.O ^ 2)
     (j : Fin 2) (ha : 1 - p.z j ^ 2 < 0) :
     p.O ^ 2 < 4 * (1 - p.z j ^ 2) * ceqSq p + p.z j ^ 2 * p.O ^ 2 := by
@@ -218,7 +219,8 @@ private theorem delta_nonneg_of_pos (p : Parameters) (hC : 0 ≤ ceqSq p)
   have h2 : (0 : ℝ) ≤ p.z j ^ 2 * p.O ^ 2 := by positivity
   linarith
 
-/-- The impermeant-solute concentration `ξ_j` is positive in both branches. -/
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y`, the
+impermeant-solute concentration `ξ_j` is positive in both branches. -/
 private theorem xi_pos (p : Parameters) (hBath : ∀ i, 0 < p.bath i) (hY : 0 < p.Y)
     (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) (j : Fin 2) : 0 < xi p j := by
   obtain ⟨hO, -, hCO⟩ := bath_facts p hBath hY hOsmolarity
@@ -247,7 +249,8 @@ private theorem xi_pos (p : Parameters) (hBath : ∀ i, 0 < p.bath i) (hY : 0 < 
         exact hΔ
       exact div_pos_of_neg_of_neg hnum ha'
 
-/-- `ξ_j` satisfies the electroneutrality quadratic
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y`, `ξ_j`
+satisfies the electroneutrality quadratic
 `(1 - z_j²) ξ_j² - 2 O_e ξ_j + (O_e² - 4 C_eq²) = 0`. -/
 private theorem quad_relation (p : Parameters) (hBath : ∀ i, 0 < p.bath i)
     (hY : 0 < p.Y) (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) (j : Fin 2) :
@@ -309,7 +312,8 @@ private theorem disc_factored (p : Parameters) (j : Fin 2)
   have hsq := Real.sq_sqrt hΔ
   linear_combination hsq
 
-/-- The common denominator `D_j = O_e + (z_j - 1) ξ_j` is positive. -/
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y`, the common
+denominator `D_j = O_e + (z_j - 1) ξ_j` is positive. -/
 private theorem denominator_pos (p : Parameters) (hBath : ∀ i, 0 < p.bath i)
     (hY : 0 < p.Y) (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) (j : Fin 2) :
     0 < denominator p j := by
@@ -636,7 +640,8 @@ private theorem ab_factor_anion (R T F b2 DA DB : ℝ) (hb2 : b2 ≠ 0)
   rw [hratio, hinv, Real.log_inv, ← mul_sub, hlog]
   ring
 
-/-- Every ion flux on every pathway vanishes at the equilibrium state. -/
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y`, every ion
+flux on every pathway vanishes at the equilibrium state. -/
 private theorem flux_zero (p : Parameters) (hBath : ∀ i, 0 < p.bath i)
     (hY : 0 < p.Y) (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) (i k : Fin 3) :
     ionFlux p (eqState p) i k = 0 := by
@@ -709,7 +714,8 @@ private theorem flux_zero (p : Parameters) (hBath : ∀ i, 0 < p.bath i)
       rw [bath_factor_anion p.R p.T p.F (p.bath 2) (denominator p 1) hb2 hDB0,
         mul_zero]
 
-/-- Each compartment has bath osmolarity at the equilibrium state. -/
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y` and `X_j > 0`,
+each compartment has bath osmolarity at the equilibrium state. -/
 private theorem osm_eq (p : Parameters) (hBath : ∀ i, 0 < p.bath i) (hY : 0 < p.Y)
     (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) (hX : ∀ j, 0 < p.X j)
     (j : Fin 2) : osmolarity p (eqState p) j = p.O := by
