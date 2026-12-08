@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FiniteModularLatticeFormationsKourovka13Problem51.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e1a8e867b5f00430a18d41e3d4ed77b2ec8d6da920264d091bf651045b519d8", "rationale": "Move the definitions and theorem from WantedExt/GroupTheory/FiniteModularLatticeFormationsKourovka13Problem51Wanted.lean when proving the nonembedding result, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FiniteModularLatticeFormationsKourovka13Problem51Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `ClassLE` from WantedExt/GroupTheory/FiniteGroupFormationShared.lean when proved, with the same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
