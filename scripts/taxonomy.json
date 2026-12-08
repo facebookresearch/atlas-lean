@@ -2488,6 +2488,7 @@
   "WantedExt/TheoryOfComputation/DifferenceLogicWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/DinurGraphPoweringWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Dinur's gap amplification"},
   "WantedExt/TheoryOfComputation/DistributedAutomataSchedulersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
+  "WantedExt/TheoryOfComputation/EnhancedTargetCollisionResistanceWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Inaccessible Entropy and Universal One-Way Hashing", "folder": "inaccessible-entropy-and-universal-one-way-hashing"},
   "WantedExt/TheoryOfComputation/EqualityCommunicationMatrixWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Equality Lower Bounds and Randomized Separation"},
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
