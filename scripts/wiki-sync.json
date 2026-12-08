@@ -190886,6 +190886,8 @@
 "WantedExt.Biology.MinimalSelectiveConcentrationWanted.resistantFrequency": "af2e32a2f9beb851",
 "WantedExt.Biology.MinimumDegreeSelectionWanted.minimumDegreeSelection_optimalityBound": "58e5ec8b5df57cf5",
 "WantedExt.Biology.MinimumDegreeSelectionWanted.roundSteps": "fd1eb6ef4dd37a04",
+"WantedExt.Biology.MinimumHammingDistanceWanted.segmentwiseHammingDist": "21a13db407805f3d",
+"WantedExt.Biology.MinimumHammingDistanceWanted.segmentwiseHammingDist_removeNth_min": "6b9050ff8c4f46f2",
 "WantedExt.Biology.MisclassifiedExposureWanted.meanDifference_ratio_eq_ppv_add_npv_sub_one": "a55aed787b8ecc3b",
 "WantedExt.Biology.MixedInhibitionWanted.IsSolution": "c5ec113493fb321b",
 "WantedExt.Biology.MixedInhibitionWanted.Reaction": "32b47daccbe01c83",
