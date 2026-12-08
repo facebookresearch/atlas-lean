@@ -1,9 +1,8 @@
-# No finite $(0,2)$-graph has chromatic number three
+# Negation of the three-chromatic (0,2)-graph conjecture, as a statement
 
 For every natural number $n$ and
 every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ in which every two distinct vertices
-have either zero or two common neighbors, the chromatic number of $G$ is not $3$. In particular,
-the three-chromatic $(0,2)$-graph conjecture is false.
+have either zero or two common neighbors, the chromatic number of $G$ is not $3$.
 
 Williamson proves the stronger statement that every finite three-colourable $(0,2)$-graph is
 bipartite (Theorem 2 of the source below).

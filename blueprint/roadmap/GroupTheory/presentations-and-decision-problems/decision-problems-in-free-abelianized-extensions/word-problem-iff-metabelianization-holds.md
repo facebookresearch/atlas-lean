@@ -1,4 +1,4 @@
-# Kourovka 12.98(a) has a positive answer
+# Kourovka 12.98(a), as a statement
 
 For every natural number $n$ and every recursively
 enumerable normal subgroup $R$ of the free group $F$ on $n$ generators, with commutator subgroup

@@ -33,7 +33,8 @@ showed. Every number that forces a `k`-term wave is at least `k³ / 32768` once 
 `k³` forces a `k`-term wave for every `k ≥ 1`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #781, https://www.erdosproblems.com/781 (status
-DISPROVED). UnsolvedMath record UM-30007031 (`EP-781`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007031 (`EP-781`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ForcesMonochromaticWave k n` says `f(k) ≤ n`; it is monotone in `n`, so `f(k) = k² - k + 1` is
 'forced at `k² - k + 1` and not at `k² - k`', and `f(k) ≍ k³` is stated through the same predicate
@@ -1001,10 +1002,10 @@ private theorem lower_bound (q : ℕ) (hq : 4 ≤ q) (k : ℕ) (hk1 : 512 * q �
 end CubicOrder
 
 /--
-**Alon–Spencer: the descending-wave number has cubic order.** For natural numbers $k$ and $n$, say
-that $n$ forces a $k$-term wave if every colouring of $\{1, \dots, n\}$ with two colours has a
-monochromatic $k$-term descending wave. There are real numbers $c > 0$ and $C$ such that for all
-sufficiently large $k$, every natural number $n$ that forces a $k$-term wave satisfies
+**Erdős Problem 781, cubic order of the wave number, as a statement.** For natural numbers $k$ and
+$n$, say that $n$ forces a $k$-term wave if every colouring of $\{1, \dots, n\}$ with two colours
+has a monochromatic $k$-term descending wave. There are real numbers $c > 0$ and $C$ such that for
+all sufficiently large $k$, every natural number $n$ that forces a $k$-term wave satisfies
 $n \ge c k^3$, and the natural number $\lfloor \max(C k^3, 0) \rfloor$ forces a $k$-term wave.
 Writing $f(k)$ for the least $n$ that forces a $k$-term wave, this says $f(k) \asymp k^3$.
 
