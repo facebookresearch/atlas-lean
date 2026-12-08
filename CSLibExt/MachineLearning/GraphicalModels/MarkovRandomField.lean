@@ -221,7 +221,9 @@ theorem globalMarkov_of_gibbsFactorization {V α : Type*} [Fintype V] [Decidable
   rw [hfg, hPQcap] at hci
   exact condIndep_of_sdiff hci
 
-/-- The global Markov property implies the local Markov property. -/
+/-- **The global Markov property implies the local one.** Let $G$ be a simple graph on finite $V$,
+let $\alpha$ be finite, and let $p : \alpha^V \to \mathbb{R}$ be a weight. If $p$ satisfies the
+global Markov property for $G$, it satisfies the local Markov property for $G$. -/
 theorem localMarkov_of_globalMarkov {V α : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ}
     (h : GlobalMarkov G p) : LocalMarkov G p := by
@@ -350,12 +352,10 @@ theorem pairwiseMarkov_of_gibbsFactorization {V α : Type*} [Fintype V] [Decidab
     (localMarkov_of_globalMarkov (globalMarkov_of_gibbsFactorization h))
 
 
-/-- Constant absorption for Gibbs factorizations: multiplying a Gibbs weight by a
-nonnegative constant gives a Gibbs weight. The constant is carried by the empty
-clique's potential, which also covers the empty clique family. Together with
-`globalMarkov_of_gibbsFactorization` this gives the Markov property for the
-normalized law `p / ∑ y, p y` whenever the total mass is positive; the zero weight
-itself is not a probability law. -/
+/-- **Gibbs factorization is preserved by nonnegative scaling.** Let $V$ be a finite set of vertices
+with decidable equality and $\alpha$ a finite set of values. If a weight
+$p : \alpha^V \to \mathbb{R}$ factorizes over the cliques of a simple graph $G$ on $V$ and
+$c \ge 0$, then $c \cdot p$ also factorizes over the cliques of $G$. -/
 theorem GibbsFactorization.const_mul {V α : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] {G : SimpleGraph V} {p : (V → α) → ℝ} {c : ℝ} (hc : 0 ≤ c)
     (h : GibbsFactorization G p) : GibbsFactorization G (fun x => c * p x) := by
