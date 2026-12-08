@@ -29,3 +29,5 @@ Directed graphs, orientations of undirected graphs, digraph colorings and tourna
 
 - [Parent-child consensus trees](parent-child-consensus-trees/README.md)
 - [Directed Expander Decompositions and Hierarchies](directed-expander-decompositions/README.md)
+
+- [Vertex-disjoint cycle packings](vertex-disjoint-cycle-packings/README.md)

@@ -11,7 +11,8 @@ The theorem and gcd argument are adapted from
 `P2M/Sol/S_Polynomial_mem_range_of_unique_common_root.lean`, lines 11-53,
 in Fermat's Last Theorem in Lean 4 at
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC. Licensed under Apache-2.0:
+Copyright 2026 Anthropic, PBC
+Licensed under Apache-2.0:
 https://www.apache.org/licenses/LICENSE-2.0
 The source was assembled by AI agents; no individual author is named.
 -/

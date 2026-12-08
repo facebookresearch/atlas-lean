@@ -27,7 +27,7 @@ namespace MathlibExt.Geometry.CocompactCATZeroAlmostGeodesicallyCompleteAMR10Pro
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 2.18 (Ross
 Geoghegan), https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record
-UM-01100218 (`AMR-010-0218`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-01100218 (`AMR-010-0218`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 CAT(0) (`IsCATZero`, `WantedExt.Geometry.CATZeroSpaceShared`, shared with Q 1.17) is a nonempty
 geodesic space with the Berg–Nikolaev four-point condition (`IsCAT0FourPoint`, MathlibExt), which
