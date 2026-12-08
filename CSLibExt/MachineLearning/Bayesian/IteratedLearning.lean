@@ -139,13 +139,17 @@ theorem predictive_posterior_roundtrip (H : Type*) [Fintype H] (D : Type*)
   simp_rw [posterior_mul_predictive H D π L]
   rw [← Finset.mul_sum, sum_pmf_eq_one (L h), mul_one]
 
-/-- The **transmission kernel** of equation (1): from `h`, draw a datum from
-`L h` and then a hypothesis from the posterior. -/
+/-- **Transmission kernel of iterated learning.** Let $H$ be a finite set of hypotheses with prior
+$\pi$, $D$ a finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis
+$h$. The transmission kernel of iterated learning moves from a hypothesis $h$ by drawing a datum
+from $L(h)$ and then a new hypothesis from the posterior given that datum. -/
 noncomputable def transmissionKernel (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (h : H) : PMF H :=
   (L h).bind (posterior H D π L)
 
-/-- Equation (1): `K(h, h') = ∑ d, L(d|h) * P(h'|d)`. -/
+/-- **Value of the transmission kernel.** Let $H$ be a finite set of hypotheses with prior $\pi$,
+$D$ a finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis $h$. The
+transmission kernel of iterated learning is $K(h, h') = \sum_d L(h)(d) P(h' \mid d)$. -/
 theorem transmissionKernel_apply (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (h h' : H) :
     transmissionKernel H D π L h h' = ∑ d, L h d * posterior H D π L d h' := by
@@ -172,8 +176,10 @@ theorem transmission_detailedBalance (H : Type*) [Fintype H] (D : Type*)
   refine Finset.sum_congr rfl fun d _ => ?_
   rw [mul_comm (posterior H D π L d h) (posterior H D π L d h')]
 
-/-- **Stationarity** (equation (2) with `p = π`): one transmission step from the
-prior stays at the prior. -/
+/-- **Stationarity of iterated Bayesian learning.** For a prior $\pi$ on a finite hypothesis set and
+likelihoods $L(\cdot \mid h)$ on a finite data set, one transmission step (draw a datum
+$d \sim L(\cdot \mid h)$, then a hypothesis from the posterior given $d$) started from $\pi$ returns
+$\pi$: $\sum_h \pi(h) K(h, h') = \pi(h')$ with $K(h, h') = \sum_d L(d \mid h) P(h' \mid d)$. -/
 theorem transmission_stationary (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) :
     π.bind (transmissionKernel H D π L) = π :=
@@ -198,9 +204,10 @@ theorem invariant_transmissionKernel (H : Type*) [Fintype H]
   Kernel.IsReversible.invariant
     (isReversible_transmissionKernel H D π L)
 
-/-- Abstract stationarity through Mathlib's `posterior_comp_self`: drawing data
-from the predictive law and then a hypothesis from the posterior returns the
-prior, so posterior-then-likelihood composition leaves the prior invariant. -/
+/-- **The prior is invariant under posterior sampling.** Let $\Omega$ be a nonempty standard Borel
+space with a finite measure $\mu$, and $\kappa$ a Markov kernel from $\Omega$ to a measurable space
+$\mathcal{X}$. Then $\mu$ is invariant under the kernel `posterior κ μ ∘ₖ κ` (likelihood first, then
+posterior): drawing data through $\kappa$ and then a parameter from the posterior returns $\mu$. -/
 theorem invariant_posterior_kernel_comp (Ω : Type*) [MeasurableSpace Ω]
     [StandardBorelSpace Ω] [Nonempty Ω] (𝓧 : Type*) [MeasurableSpace 𝓧]
     (κ : Kernel Ω 𝓧) [IsMarkovKernel κ] (μ : Measure Ω) [IsFiniteMeasure μ] :
@@ -250,10 +257,11 @@ theorem transmissionKernel_eq_prior (H : Type*) [Fintype H] (D : Type*)
       = ∑ d, π h' * q d := Finset.sum_congr rfl fun d _ => hterm d
     _ = π h' := by rw [← Finset.mul_sum, sum_pmf_eq_one q, mul_one]
 
-/-- **Disjoint likelihood supports**: under a positive prior, when no datum has
-positive likelihood under two distinct hypotheses, the posterior concentrates
-on the hypothesis that produced the datum, and the chain is the identity
-`K(h, ·) = pure h`. -/
+/-- **Disjoint likelihood supports.** Let $H$ be a finite set of hypotheses with prior $\pi$, $D$ a
+finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis $h$. Suppose
+the prior gives positive mass to every hypothesis and no datum has nonzero likelihood under two
+distinct hypotheses. Then the transmission kernel is the identity: $K(h, \cdot)$ is the point mass
+at $h$. -/
 theorem transmissionKernel_eq_pure (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (hpos : ∀ h, 0 < π h)
     (hdisj : ∀ h₁ h₂ : H, ∀ d : D, h₁ ≠ h₂ → L h₁ d ≠ 0 → L h₂ d = 0)
