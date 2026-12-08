@@ -6,6 +6,7 @@ Implicit bias of gradient flow and gradient descent on separable and non-separab
 - [Is Completely Separable](is-completely-separable.md)
 - [Is Quasi Separated](is-quasi-separated.md)
 - [Has Strict Overlap](has-strict-overlap.md)
+- [Separability trichotomy for binary data](binary-separability-trichotomy.md)
 - [Separability, quasi-separation, and strict overlap for binary data](linear-separability-and-strict-overlap.md)
 - [Albert–Anderson criterion for finite logistic-loss minimizers](logistic-loss-finite-minimizer-iff-overlap.md)
 - [Gradient flow for empirical logistic loss](gradient-flow-for-empirical-logistic-loss.md)
