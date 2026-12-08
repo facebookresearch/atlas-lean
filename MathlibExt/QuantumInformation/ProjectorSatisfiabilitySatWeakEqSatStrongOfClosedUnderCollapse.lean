@@ -82,12 +82,11 @@ private theorem eval_hom_comp {A B : Type u} {P : PartialBooleanStructure A}
       dite_eq_left (h.map_commeas hcom)] at ⊢
     exact congrArg _ (h.map_meet _ _ _).symm
 
-/-- **Weak and strong satisfiability coincide under collapse** (Proposition 3.3 of the source).
-If $\mathcal{C}$ is a class of partial Boolean algebras that is closed under collapse and does not
-contain the trivial algebra $\mathbf{1}$ (no member has $0 = 1$), then
-$\mathbf{SAT}^{\ne 0}(\mathcal{C}) = \mathbf{SAT}^{=1}(\mathcal{C})$. A partial Boolean algebra
-with $0 = 1$ has a single element, so "$\mathbf{1} \notin \mathcal{C}$" is stated as $0 \ne 1$ in
-every member.
+/-- **Weak and strong satisfiability coincide under collapse.** If a class of partial Boolean
+algebras is closed under collapse and every member has distinct zero and one, its weakly and
+strongly satisfiable propositional formulas form the same set. Dawar and Shah state Proposition 3.3
+for isomorphism-closed classes; here it suffices that the class contains a representative of each
+required collapse quotient.
 
 Source: A. Dawar and N. Shah, Complexity of satisfiability in Kochen–Specker partial Boolean
 algebras, LICS 2026, LIPIcs 380, 37:1–37:25, doi:10.4230/LIPIcs.LICS.2026.37; arXiv:2602.24164v1,
