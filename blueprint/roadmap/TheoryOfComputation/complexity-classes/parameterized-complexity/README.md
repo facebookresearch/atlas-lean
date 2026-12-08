@@ -7,6 +7,8 @@
 - [Instance compression of parametric problems](instance-compression-of-parametric-problems.md)
 - [OR-SAT is not compressible unless NP ⊆ coNP/poly](or-sat-is-not-compressible-unless-np-in-conp-poly.md)
 - [Succinct PCPs for SAT and self-compression](succinct-pcps-for-sat-and-self-compression.md)
+- [Binary CSPs for PIH](is-pihinstance.md)
+- [PIH input encoding](pih-encode.md)
 - [Parameterized Inapproximability Hypothesis](parameterized-inapproximability-hypothesis.md)
 - [ETH implies the Parameterized Inapproximability Hypothesis](eth-implies-pih.md)
 - [Encoded gates for weighted circuit satisfiability](wcgate.md)

@@ -34,7 +34,7 @@ namespace MathlibExt.GroupTheory.CarlsonThevenazConjectureOWR13681Problem015Want
 Source: J. Thévenaz (joint work with J. F. Carlson), Torsion endo-trivial modules, in Cohomology of
 Finite Groups: Interactions and Applications, Oberwolfach Reports 12 (2015), no. 24, p. 1365 ff.,
 Conjecture, DOI 10.4171/OWR/2015/24. UnsolvedMath record UM-30002881 (`OWR-13681-015`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Modules are Mathlib `Rep k G` objects; `End_k(M)` with the conjugation action is the internal hom
 `(ihom M).obj M`, `(proj)` is a projective object, `↓` is `Rep.res` along the inclusion of `N_G(S)`,
