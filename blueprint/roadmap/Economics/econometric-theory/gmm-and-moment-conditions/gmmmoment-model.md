@@ -1,10 +1,9 @@
-# GMMMoment Model
+# GMM moment model
 
-A generalized method of moments (GMM) moment model: a parameter space `Theta ⊆ ℝᵏ`
-(`k ≥ 1`), a sample space `W`, stationary ergodic observations `Wobs i = X ∘ T^[i]`
-with `T` measure-preserving and ergodic (i.i.d. is the special case of the shift on
-path space with product measure), a jointly measurable moment function `g` with
-`m ≥ k` (`m = k` is just-identified; `m > k` is overidentified), a true parameter
-`theta0` satisfying global identification, and random symmetric positive-semidefinite
-weighting matrices `wHat n` converging in probability to a deterministic symmetric
-positive-definite `wLim`.
+A generalized method of moments (GMM) moment model: a parameter space
+$\mathrm{Theta}\subseteq\mathbb{R}^k$ ($k\ge1$), a sample space `W`, stationary ergodic observations
+$\mathrm{Wobs}(i)=X\circ T^{i}$ with `T` measure-preserving and ergodic, a jointly measurable moment
+function `g` with $m\ge k$ ($m=k$ is just-identified; $m>k$ is overidentified), integrable at every
+parameter in `Theta`, a true parameter `theta0` satisfying global identification, and random
+symmetric positive-semidefinite weighting matrices $\mathrm{wHat}(n)$ converging in probability to a
+deterministic symmetric positive-definite `wLim`.

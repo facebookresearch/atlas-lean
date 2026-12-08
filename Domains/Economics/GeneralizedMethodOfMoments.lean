@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Dynamics.Ergodic.Ergodic
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -17,21 +16,34 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Order.Filter.Extr
 
+/-!
+# Generalized method of moments model and estimator
+
+The GMM moment model, its sample moment vector and quadratic criterion, and the GMM estimator as
+a minimizer of the criterion over the parameter space.
+
+Sources: Lars Peter Hansen, "Large Sample Properties of Generalized Method of
+Moments Estimators", Econometrica 50(4):1029–1054, 1982,
+doi:10.2307/1912775, Section 2 (pp. 1030–1034); Whitney K. Newey and Daniel
+McFadden, "Chapter 36: Large sample estimation and hypothesis testing", Handbook
+of Econometrics, Vol. 4, Elsevier, 1994, pp. 2111–2245,
+doi:10.1016/S1573-4412(05)80005-4, Section 1.2 (pp. 2116–2118).
+-/
+
 open MeasureTheory
 open scoped BigOperators
 
 @[expose] public section
 
-namespace MathlibExt.Economics.GeneralizedMethodOfMomentsWanted
+namespace MathlibExt.Economics.GeneralizedMethodOfMoments
 
-/-- A generalized method of moments (GMM) moment model: a parameter space `Theta ⊆ ℝᵏ`
-(`k ≥ 1`), a sample space `W`, stationary ergodic observations `Wobs i = X ∘ T^[i]`
-with `T` measure-preserving and ergodic (i.i.d. is the special case of the shift on
-path space with product measure), a jointly measurable moment function `g` with
-`m ≥ k` (`m = k` is just-identified; `m > k` is overidentified), a true parameter
-`theta0` satisfying global identification, and random symmetric positive-semidefinite
-weighting matrices `wHat n` converging in probability to a deterministic symmetric
-positive-definite `wLim`. -/
+/-- **GMM moment model.** A generalized method of moments (GMM) moment model: a parameter space
+$\mathrm{Theta}\subseteq\mathbb{R}^k$ ($k\ge1$), a sample space `W`, stationary ergodic observations
+$\mathrm{Wobs}(i)=X\circ T^{i}$ with `T` measure-preserving and ergodic, a jointly measurable moment
+function `g` with $m\ge k$ ($m=k$ is just-identified; $m>k$ is overidentified), integrable at every
+parameter in `Theta`, a true parameter `theta0` satisfying global identification, and random
+symmetric positive-semidefinite weighting matrices $\mathrm{wHat}(n)$ converging in probability to a
+deterministic symmetric positive-definite `wLim`. -/
 structure GMMMomentModel (W : Type*) [MeasurableSpace W] (Ω : Type*) [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] where
   /-- Number of parameters. -/
@@ -85,64 +97,36 @@ structure GMMMomentModel (W : Type*) [MeasurableSpace W] (Ω : Type*) [Measurabl
   hwHat_conv : ∀ p q,
     TendstoInMeasure μ (fun n ω => wHat n ω p q) Filter.atTop (fun _ => wLim p q)
 
-/-- The model is just-identified when `m = k`. -/
+/-- **Just-identified model.** The model is just-identified when $m=k$. -/
 def JustIdentified {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (M : GMMMomentModel W Ω μ) : Prop :=
   M.m = M.k
 
-/-- The model is overidentified when `m > k`. -/
+/-- **Overidentified model.** The model is overidentified when $m>k$. -/
 def Overidentified {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (M : GMMMomentModel W Ω μ) : Prop :=
   M.k < M.m
 
-/-- The sample moment vector `ḡₙ(θ) = (1/n) ∑ᵢ g(Wᵢ, θ)`. -/
+/-- **GMM sample moment.** The sample moment vector
+$\bar g_n(\theta)=\frac{1}{n}\sum_i g(W_i,\theta)$. -/
 noncomputable def gmmSampleMoment {W : Type*} [MeasurableSpace W] {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : GMMMomentModel W Ω μ) (n : ℕ) (θ : Fin M.k → ℝ) (ω : Ω) : Fin M.m → ℝ :=
   (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, M.g (M.Wobs i ω) θ
 
-/-- The GMM quadratic criterion `Q̂ₙ(θ) = ḡₙ(θ)ᵀ Ŵₙ ḡₙ(θ)`. -/
+/-- **GMM criterion.** The GMM quadratic criterion
+$\hat Q_n(\theta)=\bar g_n(\theta)^\top\hat W_n\,\bar g_n(\theta)$. -/
 noncomputable def gmmCriterion {W : Type*} [MeasurableSpace W] {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : GMMMomentModel W Ω μ) (n : ℕ) (θ : Fin M.k → ℝ) (ω : Ω) : ℝ :=
   dotProduct (gmmSampleMoment M n θ ω)
     (Matrix.mulVec (M.wHat n ω) (gmmSampleMoment M n θ ω))
 
-/-- A parameter `θ` is a GMM estimator at sample size `n` and outcome `ω` when
-`θ ∈ Θ` and it minimizes the quadratic criterion over `Θ`. The page defines the
-estimator as a minimizer and does not claim one always exists. -/
+/-- **GMM estimator.** A parameter `θ` is a GMM estimator at sample size `n` and outcome `ω` when
+$\theta\in\Theta$ and it minimizes the quadratic criterion over `Θ`. -/
 def IsGMMEstimator {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : GMMMomentModel W Ω μ) (n : ℕ) (ω : Ω) (θ : Fin M.k → ℝ) : Prop :=
   θ ∈ M.Theta ∧ IsMinOn (fun θ => gmmCriterion M n θ ω) M.Theta θ
 
-/-- **The generalized method of moments (GMM) model and estimator.**
-A GMM moment model identifies a finite-dimensional parameter `θ₀ ∈ Θ ⊆ ℝᵏ` through
-`m ≥ k` population moment restrictions `𝔼[g(Wᵢ, θ₀)] = 0`, estimated by minimizing a
-quadratic form in the sample moments. The observations are formalized as a stationary
-ergodic sequence `Wobs i = X ∘ T^[i]` with `T` measure-preserving and ergodic for `μ`
-(the page's stationary ergodic setting; i.i.d. is the special case of the shift on
-path space with product measure); `g` is totalized to all of `ℝᵏ` with joint
-measurability on `𝓦 × Θ`, integrability and identification imposed on `Θ`; Bochner
-integrals and `1 ≤ n` supply the page's implicit integrability and sample-size
-conditions; convergence in probability on the probability space is convergence in
-measure, stated entrywise since finite dimensionality makes entrywise and norm
-convergence coincide.
-
-A parameter is a GMM estimator (`IsGMMEstimator`) when it lies in `Θ` and minimizes
-the quadratic criterion `Q̂ₙ(θ) = ḡₙ(θ)ᵀ Ŵₙ ḡₙ(θ)` over `θ ∈ Θ`; the page defines the
-estimator as a minimizer and does not claim one always exists, so the construction
-takes an explicit existence hypothesis `hex`.
-
-Sources: Lars Peter Hansen, "Large Sample Properties of Generalized Method of
-Moments Estimators", Econometrica 50(4):1029–1054, 1982,
-doi:10.2307/1912775, Section 2 (pp. 1030–1034); Whitney K. Newey and Daniel
-McFadden, "Chapter 36: Large sample estimation and hypothesis testing", Handbook
-of Econometrics, Vol. 4, Elsevier, 1994, pp. 2111–2245,
-doi:10.1016/S1573-4412(05)80005-4, Section 1.2 (pp. 2116–2118). -/
-def_wanted gmmEstimator {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (M : GMMMomentModel W Ω μ) (n : ℕ)
-    (hn : 1 ≤ n) (ω : Ω) (hex : ∃ θ, IsGMMEstimator M n ω θ) :
-    { θ : Fin M.k → ℝ // IsGMMEstimator M n ω θ }
-
-end MathlibExt.Economics.GeneralizedMethodOfMomentsWanted
+end MathlibExt.Economics.GeneralizedMethodOfMoments
