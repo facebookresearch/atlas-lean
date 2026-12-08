@@ -19,7 +19,6 @@ public import Mathlib.Topology.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -502,26 +501,28 @@ private theorem linear_tendsto (D k θ : ℝ) (hD : 0 < D) (hk : 0 < k)
     Tendsto (fun j : ℝ =>
         MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j θ)
       atTop atTop := by
-  have hsqrt : 0 < √(D * k) := Real.sqrt_pos.2 (mul_pos hD hk)
   have hLam : 0 < MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k :=
     MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength_pos hD hk
-  have h1 : Tendsto (fun j : ℝ => j / √(D * k)) atTop atTop :=
-    tendsto_id.atTop_div_const hsqrt
-  have h2 : Tendsto (fun j : ℝ => j / √(D * k) / θ) atTop atTop :=
-    h1.atTop_div_const hθ
-  have h_log : Tendsto (fun j : ℝ => log (j / √(D * k) / θ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp h2
   have h_mul : Tendsto (fun j : ℝ =>
-      MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k
-        * log (j / √(D * k) / θ)) atTop atTop :=
-    h_log.const_mul_atTop hLam
+      MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k * log j)
+      atTop atTop :=
+    Real.tendsto_log_atTop.const_mul_atTop hLam
+  have h_add : Tendsto (fun j : ℝ =>
+      MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k 1 θ
+        + MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k * log j)
+      atTop atTop :=
+    Filter.tendsto_atTop_add_const_left _ _ h_mul
   have h_eq : (fun j : ℝ =>
-        MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j θ)
-      = (fun j : ℝ =>
-        MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k
-          * log (j / √(D * k) / θ)) := rfl
-  rw [h_eq]
-  exact h_mul
+        MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k 1 θ
+          + MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k * log j)
+      =ᶠ[atTop] (fun j : ℝ =>
+        MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j θ) := by
+    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with j hj
+    have h := MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition_mul
+      one_pos hD hk hθ hj
+    rw [mul_one] at h
+    exact h.symm
+  exact Filter.Tendsto.congr' h_eq h_add
 
 /-- For diffusivity `D > 0`, degradation coefficient `k > 0`, cooperativity `n > 1`, source fluxes
 `0 < j₀ < j₀'` and a threshold `0 < θ < c(0)`, where `c` is the power-law profile at flux `j₀`,
