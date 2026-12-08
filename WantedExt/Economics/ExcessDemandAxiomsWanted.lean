@@ -19,10 +19,10 @@ namespace MathlibExt.Economics.ExcessDemandAxiomsWanted
 
 open MathlibExt.Economics.ExchangeEquilibriumExistence
 
-/-- For ℓ goods, the positive price set consists of the vectors p ∈ ℝ^ℓ such that p_k > 0
-for every k. -/
-def positivePrices (ℓ : ℕ) : Set (Fin ℓ → ℝ) :=
-  {p | ∀ k, 0 < p k}
+-- The strictly positive price vectors for `ℓ` goods, the coordinatewise-positive set of
+-- `Fin ℓ → ℝ`, as local notation rather than a second public declaration of the open orthant.
+set_option quotPrecheck false in
+local notation "positivePrices" ℓ:max => ({p : Fin ℓ → ℝ | ∀ k, 0 < p k} : Set (Fin ℓ → ℝ))
 
 /-- Given a strictly positive price vector p and a real number c > 0, the rescaled price vector
 has coordinate c p_k at each good k. -/
