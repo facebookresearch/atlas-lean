@@ -28019,6 +28019,7 @@
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/ExtensiveFormGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
   "WantedExt/GameTheory/FairConnectionGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
+  "WantedExt/GameTheory/FiniteComputableGameWinnerUndecidableWanted": {"to": "GameTheory/combinatorial-games", "title": "Computability of winning strategies"},
   "WantedExt/GameTheory/GameWithIncompleteInformationWanted": {"to": "GameTheory/mechanism-design", "title": "Indirect Mechanisms and Ex-Post Implementation"},
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU Games"},
   "WantedExt/GameTheory/LocalSwapInequalityWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
