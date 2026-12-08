@@ -35,9 +35,10 @@ the losses of the earlier rounds.
   `max_j ∑ᵢ p̄(i) M i j - min_i ∑ⱼ q̄(j) M i j ≤ 4 D √(log N / T)`; hence
   `max_q min_i ∑ⱼ q(j) M i j = min_p max_j ∑ᵢ p(i) M i j` over the probability simplices, both
   optima are attained, and `p̄`, `q̄` are optimal up to `4 D √(log N / T)`.
-* `exists_selfPlay`: for every horizon the self-play has a run.
 
 ## Implementation notes
+
+The helper `exists_selfPlay` gives a run of the self-play for every horizon.
 
 Each player's rescaled losses lie in `[0, 1]`, so `polynomialWeights_regret` bounds the regret of
 each by `2 √(T log n)`; in the original units the two regrets are at most `2 D √(T log N)` each.
@@ -52,9 +53,9 @@ max_j ∑ᵢ p(i) M i j` holds for all mixed strategies, the gap bound holds for
 * A. Blum and Y. Mansour, *Learning, regret minimization, and equilibria*, in N. Nisan,
   T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
   University Press (2007), Chapter 4, Section 4.4 (the proof of the minimax theorem from
-  external-regret algorithms) and Theorem 4.6.
+  external-regret algorithms) and Theorem 4.6; read in the authors' copy.
 * Y. Freund and R. E. Schapire, *Adaptive game playing using multiplicative weights*, Games and
-  Economic Behavior 29 (1999), 79–103, Section 5.
+  Economic Behavior 29 (1999), 79–103, Section 5; read in the authors' copy.
 -/
 
 @[expose] public section
@@ -402,10 +403,11 @@ are equal, and `p̄`, `q̄` are optimal up to `ε`:
 `min_i ∑ⱼ q⋆(j) M i j - ε ≤ min_i ∑ⱼ q̄(j) M i j`.
 
 Source: Blum and Mansour (*Learning, regret minimization, and equilibria*, in *Algorithmic Game
-Theory*, Cambridge University Press, 2007, Chapter 4), Section 4.4, which proves the minimax
-theorem from the existence of external-regret algorithms, with the regret bound of Theorem 4.6;
-Freund and Schapire (Games and Economic Behavior 29, 1999), Section 5, which proves it from their
-multiplicative-weights algorithm with exponential updates; derived here: the bound
+Theory*, Cambridge University Press, 2007, Chapter 4, numbering of the authors' copy, the version
+read), Section 4.4, which proves the minimax theorem from the existence of external-regret
+algorithms, with the regret bound of Theorem 4.6; Freund and Schapire (Games and Economic
+Behavior 29, 1999, numbering of the authors' copy, the version read), Section 5, which proves it
+from their multiplicative-weights algorithm with exponential updates; derived here: the bound
 `4 D √(log N / T)` for this self-play. -/
 theorem minimax_of_selfPlay (M : I → J → ℝ) {T : ℕ} (hT : 1 ≤ T) (p : ℕ → I → ℝ)
     (q : ℕ → J → ℝ)

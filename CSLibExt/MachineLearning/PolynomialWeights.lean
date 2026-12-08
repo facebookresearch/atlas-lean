@@ -45,9 +45,10 @@ With one expert the capped rate is `0` and the regret is `0`.
 * A. Blum and Y. Mansour, *Learning, regret minimization, and equilibria*, in N. Nisan,
   T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge
   University Press (2007), Chapter 4, Section 4.3 (the Polynomial Weights algorithm and
-  Theorem 4.6).
+  Theorem 4.6); read in the authors' copy.
 * S. Arora, E. Hazan and S. Kale, *The multiplicative weights update method: a meta-algorithm and
-  applications*, Theory of Computing 8 (2012), 121–164, Figure 1 and Theorem 2.1.
+  applications*, Theory of Computing 8 (2012), 121–164, Figure 1 and Theorem 2.1; the published
+  version, open access.
 -/
 
 @[expose] public section
@@ -72,9 +73,10 @@ the algorithm plays `pₜ(i) = wₜ(i) / ∑ⱼ wₜ(j)`, read as `0` when the t
 Source: introduced here, for every real learning rate and all real losses, after the
 Polynomial Weights algorithm of Blum and Mansour (*Learning, regret minimization, and
 equilibria*, in *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 4,
-Section 4.3), which is stated there for losses in `[0, 1]`, and the Multiplicative Weights
-algorithm of Arora, Hazan and Kale (Theory of Computing 8, 2012, Figure 1), which is stated there
-for `η ≤ 1/2` and losses in `[-1, 1]`. -/
+Section 4.3, numbering of the authors' copy, the version read), which is stated there for losses
+in `[0, 1]`, and the Multiplicative Weights algorithm of Arora, Hazan and Kale (Theory of
+Computing 8, 2012, Figure 1, the published version, open access), which is stated there for
+`η ≤ 1/2` and losses in `[-1, 1]`. -/
 noncomputable def polynomialWeights (η : ℝ) (ℓ : ℕ → K → ℝ) (t : ℕ) (i : K) : ℝ :=
   weight η ℓ t i / ∑ j, weight η ℓ t j
 
@@ -225,9 +227,10 @@ the multiplicative weights (polynomial weights) algorithm with rate `η` on the 
    `η = min (√(log n / T)) (1/2)` the regret against every expert `i`,
    `∑_{t<T} ⟨pₜ, ℓₜ⟩ - ∑_{t<T} ℓₜ(i)`, is at most `2 √(T log n)`.
 
-Source: Arora, Hazan and Kale (Theory of Computing 8, 2012), Theorem 2.1 (item 1); Blum and
-Mansour (*Learning, regret minimization, and equilibria*, in *Algorithmic Game Theory*, Cambridge
-University Press, 2007, Chapter 4), Theorem 4.6 and the choice of rate after it (item 2). -/
+Source: Arora, Hazan and Kale (Theory of Computing 8, 2012, the published version, open access),
+Theorem 2.1 (item 1); Blum and Mansour (*Learning, regret minimization, and equilibria*, in
+*Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 4, numbering of the authors'
+copy, the version read), Theorem 4.6, with its capped rate (item 2). -/
 theorem polynomialWeights_regret :
     (∀ (η : ℝ) (ℓ : ℕ → K → ℝ) (T : ℕ) (i : K), 0 < η → η ≤ 1 / 2 →
         (∀ t < T, ∀ j, ℓ t j ∈ Set.Icc (-1 : ℝ) 1) →
