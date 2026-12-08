@@ -1,13 +1,8 @@
-# Köthe's conjecture is false
+# Negation of Köthe's conjecture for sums of nil left ideals
 
 There exist a ring $R$ (associative, with identity) and nil left
 ideals $I$ and $J$ of $R$ (left ideals all of whose elements are nilpotent) such that the sum
-$I + J$ is not nil.
-
-Adamczewski, Böhmler and Marczinzik (arXiv:2609.07996v1, 2026; Lean 4 machine-checked by
-Adamczewski) build, over any countable field $F$, a nil algebra $N$ such that $M_2(F1 + N)$ has
-two nil left ideals with non-nil sum. Greenfeld, King and Vendramin (arXiv:2609.15080v1) give an
-independent refutation.
+$I + J$ is not nil. The conjecture it negates, Köthe's conjecture, is posed in G. Köthe, Die Struktur der Ringe, deren Restklassenring nach dem Radikal vollständig reduzibel ist, *Math. Z.* 32 (1930), 161–186; see A. Smoktunowicz, Some results in noncommutative ring theory, *Proc. ICM Madrid 2006*, Vol. II, EMS (2006), 259–269, Section 2.
 
 ## Sources
 

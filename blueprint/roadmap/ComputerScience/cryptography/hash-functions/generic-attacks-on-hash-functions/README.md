@@ -1,6 +1,17 @@
 # Generic Attacks on Hash Functions
 
 - [Brute-force collision search](brute-force-collision-search.md)
+- [Rainbow Chain](rainbow-chain.md)
+- [Rainbow Chain Counted](rainbow-chain-counted.md)
+- [Rainbow Endpoint](rainbow-endpoint.md)
+- [Rainbow Table List](rainbow-table-list.md)
+- [Rainbow Suffix](rainbow-suffix.md)
+- [Rainbow Suffix Counted](rainbow-suffix-counted.md)
+- [Rainbow Regen Counted](rainbow-regen-counted.md)
+- [Rainbow Covered](rainbow-covered.md)
+- [Rainbow Search Result](rainbow-search-result.md)
+- [Rainbow Search](rainbow-search.md)
+- [Rainbow Precompute Evals](rainbow-precompute-evals.md)
 - [Hellman and rainbow tables for time-memory trade-off inversion](hellman-and-rainbow-tables.md)
 - [Offline dictionary attack against hashed passwords](offline-dictionary-attack.md)
 - [The birthday collision finder](birthday-collision-finder.md)

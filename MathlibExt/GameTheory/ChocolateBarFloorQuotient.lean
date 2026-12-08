@@ -119,6 +119,37 @@ private theorem binary_split_data {x z y i : ℕ}
   · have h := (Nat.div_lt_iff_lt_mul hB).mp (show x % (B * 2) / B < 1 by omega)
     simpa only [Nat.one_mul] using h
 
+private theorem and_join (i x q r : ℕ) (hr : r < 2 ^ i) :
+    x &&& (r + 2 ^ i * q) = ((x % 2 ^ i) &&& r) + 2 ^ i * ((x / 2 ^ i) &&& q) := by
+  have hb : 0 < (2 : ℕ) ^ i := Nat.two_pow_pos i
+  calc
+    _ = (x &&& (r + 2 ^ i * q)) % 2 ^ i + 2 ^ i * ((x &&& (r + 2 ^ i * q)) / 2 ^ i) :=
+      (Nat.mod_add_div _ _).symm
+    _ = _ := by
+      rw [Nat.and_mod_two_pow, Nat.and_div_two_pow, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr,
+        Nat.add_mul_div_left _ _ hb, Nat.div_eq_of_lt hr, Nat.zero_add]
+
+private def cost (m x t : ℕ) : ℕ := m * t + (x &&& t)
+
+private theorem numerator_balance (m x t : ℕ) :
+    x + (x ^^^ t) + 2 * cost m x t = t * (2 * m + 1) + 2 * x := by
+  unfold cost
+  calc
+    _ = x + ((x ^^^ t) + 2 * (x &&& t)) + 2 * (m * t) := by omega
+    _ = _ := by rw [xor_add_twice_and]; ring
+
+private theorem legal_iff (m x t : ℕ) :
+    t ≤ (x + (x ^^^ t)) / (2 * m + 1) ↔ cost m x t ≤ x := by
+  rw [Nat.le_div_iff_mul_le (by omega : 0 < 2 * m + 1)]
+  have h := numerator_balance m x t
+  omega
+
+private theorem upper_iff (m x t : ℕ) :
+    (x + (x ^^^ t)) / (2 * m + 1) < t + 1 ↔ x ≤ cost m x t + m := by
+  rw [Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * m + 1), Nat.add_mul, Nat.one_mul]
+  have h := numerator_balance m x t
+  omega
+
 /-- The strict clamp cannot go from a saturated input to a larger legal
 input when the XOR order is also strict and the divisor is 3 modulo 4. -/
 private theorem xor_strict_clamp {k x z y : ℕ} (hk : k % 4 = 3) (hzy : z < y)
@@ -126,31 +157,12 @@ private theorem xor_strict_clamp {k x z y : ℕ} (hk : k % 4 = 3) (hzy : z < y)
     z ≠ ((x ^^^ z) + x) / k := by
   intro hz
   let m : ℕ := k / 2
-  let L (t : ℕ) : ℕ := m * t + (x &&& t)
   have hm : m % 2 = 1 := by dsimp [m]; omega
   have hkform : k = 2 * m + 1 := by dsimp [m]; omega
-  have hkpos : 0 < k := by omega
-  have hmul (t : ℕ) : t * k + 2 * (x &&& t) = 2 * L t + t := by
-    dsimp [L]
-    rw [hkform]
-    ring
-  have hadd (t : ℕ) : ((x ^^^ t) + x) + 2 * (x &&& t) = 2 * x + t := by
-    have := xor_add_twice_and x t
-    omega
-  have hlegal : L y ≤ x := by
-    have h := (Nat.le_div_iff_mul_le hkpos).mp hy
-    have := hmul y
-    have := hadd y
-    omega
-  have hsat : x ≤ L z + m := by
-    have h : ((x ^^^ z) + x) < (z + 1) * k := by
-      apply (Nat.div_lt_iff_lt_mul hkpos).mp
-      rw [← hz]
-      omega
-    rw [Nat.add_mul, Nat.one_mul] at h
-    have := hmul z
-    have := hadd z
-    omega
+  rw [hkform, Nat.add_comm (x ^^^ y)] at hy
+  rw [hkform, Nat.add_comm (x ^^^ z)] at hz
+  have hlegal : cost m x y ≤ x := (legal_iff m x y).mp hy
+  have hsat : x ≤ cost m x z + m := (upper_iff m x z).mp (by rw [← hz]; omega)
   obtain ⟨i, hs, hs'⟩ := exists_binary_split y z hzy
   obtain ⟨hzlo, hyhi, hxlo⟩ := binary_split_data hs hs' hxy
   let B : ℕ := 2 ^ i
@@ -159,24 +171,19 @@ private theorem xor_strict_clamp {k x z y : ℕ} (hk : k % 4 = 3) (hzy : z < y)
   change z % D < B at hzlo
   change B ≤ y % D at hyhi
   change x % D < B at hxlo
-  -- The common prefix contributes a multiple of D to both values of L.
+  -- The common prefix contributes a multiple of D to both values of `cost m x`.
   let a : ℕ := m * (z / D) + (x / D &&& z / D)
   let A : ℕ := D * a
   have hsplit (t : ℕ) (ht : t / D = z / D) :
-      L t = A + (m * (t % D) + (x % D &&& t % D)) := by
+      cost m x t = A + (m * (t % D) + (x % D &&& t % D)) := by
     have hD : D = 2 ^ (i + 1) := by simp [D, B, pow_succ]
-    have handdiv : (x &&& t) / D = x / D &&& t / D := by
-      rw [hD]
-      exact Nat.and_div_two_pow
-    have handmod : (x &&& t) % D = x % D &&& t % D := by
-      rw [hD]
-      exact Nat.and_mod_two_pow
+    have hand := and_join (i + 1) x (t / D) (t % D) (hD ▸ Nat.mod_lt t (hD ▸ Nat.two_pow_pos _))
+    rw [← hD] at hand
     calc
-      L t = m * (D * (t / D) + t % D) +
-          (D * ((x &&& t) / D) + (x &&& t) % D) := by
-        rw [Nat.div_add_mod, Nat.div_add_mod]
+      cost m x t = m * (t % D + D * (t / D)) + (x &&& (t % D + D * (t / D))) := by
+        rw [Nat.mod_add_div, cost]
       _ = A + (m * (t % D) + (x % D &&& t % D)) := by
-        rw [handdiv, handmod, ht]
+        rw [hand, ht]
         dsimp [A, a]
         ring
   have hzsplit := hsplit z rfl
@@ -219,16 +226,6 @@ private theorem bit_split (n : ℕ) : Nat.bit (n.testBit 0) (n / 2) = n := by
   · simp [he] at ⊢
     omega
 
-private theorem and_join (i x q r : ℕ) (hr : r < 2 ^ i) :
-    x &&& (r + 2 ^ i * q) = ((x % 2 ^ i) &&& r) + 2 ^ i * ((x / 2 ^ i) &&& q) := by
-  have hb : 0 < (2 : ℕ) ^ i := Nat.two_pow_pos i
-  calc
-    _ = (x &&& (r + 2 ^ i * q)) % 2 ^ i + 2 ^ i * ((x &&& (r + 2 ^ i * q)) / 2 ^ i) :=
-      (Nat.mod_add_div _ _).symm
-    _ = _ := by
-      rw [Nat.and_mod_two_pow, Nat.and_div_two_pow, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr,
-        Nat.add_mul_div_left _ _ hb, Nat.div_eq_of_lt hr, Nat.zero_add]
-
 private theorem low_and_ones (i x : ℕ) : (x % 2 ^ i) &&& (2 ^ i - 1) = x % 2 ^ i := by
   apply Nat.eq_of_testBit_eq
   intro j
@@ -252,27 +249,6 @@ private theorem succ_odd_block (z : ℕ) : ∃ i q : ℕ, z + 1 = 2 ^ i * (2 * q
       calc
         Nat.bit true n + 1 = 2 * (n + 1) := by rw [bit_value]; rfl
         _ = 2 ^ (i + 1) * (2 * q + 1) := by rw [h, pow_succ]; ring
-
-private def cost (m x t : ℕ) : ℕ := m * t + (x &&& t)
-
-private theorem numerator_balance (m x t : ℕ) :
-    x + (x ^^^ t) + 2 * cost m x t = t * (2 * m + 1) + 2 * x := by
-  unfold cost
-  calc
-    _ = x + ((x ^^^ t) + 2 * (x &&& t)) + 2 * (m * t) := by omega
-    _ = _ := by rw [xor_add_twice_and]; ring
-
-private theorem legal_iff (m x t : ℕ) :
-    t ≤ (x + (x ^^^ t)) / (2 * m + 1) ↔ cost m x t ≤ x := by
-  rw [Nat.le_div_iff_mul_le (by omega : 0 < 2 * m + 1)]
-  have h := numerator_balance m x t
-  omega
-
-private theorem upper_iff (m x t : ℕ) :
-    (x + (x ^^^ t)) / (2 * m + 1) < t + 1 ↔ x ≤ cost m x t + m := by
-  rw [Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * m + 1), Nat.add_mul, Nat.one_mul]
-  have h := numerator_balance m x t
-  omega
 
 /-- At a legal-to-illegal transition, the quotient at the legal endpoint is that endpoint. -/
 private theorem quotient_eq_of_transition (k x z : ℕ) (hk : k % 4 = 3)
