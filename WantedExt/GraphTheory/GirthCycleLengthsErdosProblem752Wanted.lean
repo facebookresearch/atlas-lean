@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.GirthCycleLengthsErdosProblem752Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #752, https://www.erdosproblems.com/752 (status
-PROVED). UnsolvedMath record UM-30007012 (`EP-752`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007012 (`EP-752`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite with a nonempty vertex set; the implied constant may depend on the fixed `s`.
 Minimum degree `k ≥ 2` (for `k ≤ 1` a forest is allowed and has no cycles). Cycle lengths are

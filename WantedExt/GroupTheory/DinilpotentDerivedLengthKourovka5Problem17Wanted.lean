@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.DinilpotentDerivedLengthKourovka5Problem17Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.17 (O. H.
-Kegel). UnsolvedMath record UM-00700301 (`KOU-5.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Kegel). UnsolvedMath record UM-00700301 (`KOU-5.17`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Nilpotent of class at most `α`: `A.lowerCentralSeries α = ⊥` (the lower central series of `A` starts
 with `A` at index `0`). Classes "at most" and "exactly" give equivalent targets: a counterexample

@@ -25,6 +25,10 @@ public import MathlibExt.Data.Nat.ProgressionIntersection
 public import MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
 public import MathlibExt.Algebra.LocallyIntegerPolynomialDensityOne
 public import MathlibExt.Algebra.LocallyIntegerPolynomialLipIUnionIff
+public import MathlibExt.Algebra.LocallyIntegerPolynomialLipSheafCofiniteNat
+public import MathlibExt.Algebra.LocallyIntegerPolynomialLipContinuationTwoPoints
+public import MathlibExt.Algebra.LocallyIntegerPolynomialLipSheafDensityOneNat
+public import MathlibExt.Algebra.LocallyIntegerPolynomialLipSheafCofinitePrimes
 
 /-!
 # Locally integer polynomial functions
@@ -59,91 +63,6 @@ Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (
 Article A41, Corollary 2 (`integers-2025-A41-cor-2`). -/
 public theorem_wanted prime_polynomialToLIP {U : Set ℤ} (hU : U.Infinite) {p : ℤ[X]}
     (hp : Prime p) : Prime (polynomialToLIP U p)
-
-/-- **LIP continuation at two points.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and for a finite set
-$Y \subseteq \mathbb{Z}$ write $f_Y \in \mathbb{Q}[x]$ for the interpolation polynomial of $f$ on
-$Y$. For $S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer
-polynomial functions on $S$: the functions $S \to \mathbb{Z}$ whose restriction to every finite
-subset of $S$ agrees with a polynomial with integer coefficients. Let $X \subseteq \mathbb{Z}$ be
-finite and $a, b \in \mathbb{Z}$ such that $f_{X \cup \{a, b\}}$ does not have integer
-coefficients, while $f_{X \cup \{a\}}$ and $f_{X \cup \{b\}}$ both do (this forces $a \ne b$ and
-$a, b \notin X$). Put $V = \{x \in \mathbb{Z} : \gcd(x - a, a - b) = 1\}$. Then $|a - b| \ge 2$,
-and there is a function $g : \mathbb{Z} \to \mathbb{Z}$ with $g(x) = f(x)$ for all
-$x \in X \cup \{a, b\}$ whose restriction to $X \cup V \cup \{a\}$ lies in
-$\mathrm{LIP}(X \cup V \cup \{a\})$ and whose restriction to $X \cup V \cup \{b\}$ lies in
-$\mathrm{LIP}(X \cup V \cup \{b\})$.
-
-This is the form of Theorem 8 established in its proof in the source.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 8 (`integers-2025-A41-thm-8`). -/
-public theorem_wanted lip_continuation_two_points (X : Finset ℤ) (a b : ℤ) (f : ℤ → ℤ)
-    (hab : interpolationPoly (insert a (insert b X)) f ∉ Polynomial.lifts (Int.castRingHom ℚ))
-    (ha : interpolationPoly (insert a X) f ∈ Polynomial.lifts (Int.castRingHom ℚ))
-    (hb : interpolationPoly (insert b X) f ∈ Polynomial.lifts (Int.castRingHom ℚ)) :
-    2 ≤ |a - b| ∧ ∃ g : ℤ → ℤ, (∀ x ∈ insert a (insert b X), g x = f x) ∧
-      (insert a ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1})).domRestrict g ∈
-        lipSubring (insert a ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1})) ∧
-      (insert b ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1})).domRestrict g ∈
-        lipSubring (insert b ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1}))
-
-/-- **Locally integer polynomial functions on cofinite sets of positive integers.** Let
-$\mathbb{N}^+ = \{n \in \mathbb{Z} : n > 0\}$, let $U \subseteq \mathbb{N}^+$ with
-$\mathbb{N}^+ \setminus U$ finite, let $f : \mathbb{Z} \to \mathbb{Z}$, and for
-$S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the ring of locally integer polynomial (LIP)
-functions $S \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$ if and
-only if every $a \in U$ lies in some $W \subseteq U$ with $\mathbb{N}^+ \setminus W$ finite such
-that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the cofinite topology on $\mathbb{N}^+$ the nonempty open sets are the subsets with finite
-complement, so this says that a function which is LIP on an open neighbourhood of each point of
-a nonempty open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem_wanted lip_sheaf_cofinite_nat (U : Set ℤ) (hUS : U ⊆ {n | 0 < n})
-    (hU : ({n : ℤ | 0 < n} \ U).Finite) (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ ({n : ℤ | 0 < n} \ W).Finite ∧
-      W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
-
-/-- **Locally integer polynomial functions on density one sets of positive integers.** Say that
-a set $S$ of positive integers has natural density one if $\#(S \cap [1, x]) / x \to 1$ as the
-natural number $x$ tends to infinity, and write $\mathrm{LIP}(S)$ for the ring of locally
-integer polynomial (LIP) functions $S \to \mathbb{Z}$. Let $U$ be a set of positive integers of
-natural density one and let $f : \mathbb{Z} \to \mathbb{Z}$. Then the restriction of $f$ to $U$
-lies in $\mathrm{LIP}(U)$ if and only if every $a \in U$ lies in some $W \subseteq U$ of natural
-density one such that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the density one topology on the positive integers the nonempty open sets are the sets of
-natural density one, so this says that a function which is LIP on an open neighbourhood of each
-point of a nonempty open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem_wanted lip_sheaf_densityOne_nat (U : Set ℤ) (hUS : U ⊆ {n | 0 < n})
-    (hU : Tendsto (fun x : ℕ => ((U ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1))
-    (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧
-      Tendsto (fun x : ℕ => ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1) ∧
-      W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
-
-/-- **Locally integer polynomial functions on cofinite sets of primes.** Let $P$ be the set of
-positive prime numbers in $\mathbb{Z}$, let $U \subseteq P$ with $P \setminus U$ finite, let
-$f : \mathbb{Z} \to \mathbb{Z}$, and for $S \subseteq \mathbb{Z}$ write $\mathrm{LIP}(S)$ for the
-ring of locally integer polynomial (LIP) functions $S \to \mathbb{Z}$. Then the restriction of
-$f$ to $U$ lies in $\mathrm{LIP}(U)$ if and only if every $a \in U$ lies in some $W \subseteq U$
-with $P \setminus W$ finite such that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the cofinite topology on $P$ the nonempty open sets are the subsets with finite complement,
-so this says that a function which is LIP on an open neighbourhood of each point of a nonempty
-open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 5 (`integers-2025-A41-cor-5`). -/
-public theorem_wanted lip_sheaf_cofinite_primes (U : Set ℤ) (hUS : U ⊆ {p | Prime p ∧ 0 < p})
-    (hU : ({p : ℤ | Prime p ∧ 0 < p} \ U).Finite) (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧ ({p : ℤ | Prime p ∧ 0 < p} \ W).Finite ∧
-      W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
 
 
 end
