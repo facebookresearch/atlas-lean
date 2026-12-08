@@ -14,7 +14,7 @@ Functions measurable at one finite stage are dense in \(L^1(A-\infty)\). Contrac
 ## Proof depends on
 
 - [Conditional expectation contracts Bochner Lp](../conditional-expectation/conditional-expectation-contraction.md)
-- [A generating algebra approximates measurable sets in measure](../../martingale-bushes/finite-measure-algebra-approximation.md)
+- [Finite unions from a generating semiring approximate measurable sets in measure](../../martingale-bushes/finite-measure-algebra-approximation.md)
 - [Set integrals characterize Bochner conditional expectation](../conditional-expectation/bochner-conditional-expectation-characterization.md)
 - [Simple Bochner functions are dense in finite-exponent Lp](../../lp-duality/bochner-lp-simple-density.md)
 

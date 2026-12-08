@@ -14,7 +14,7 @@ Absorb \(C\) into the finite control measure \(C\) \(\mu\). For a measurable \(S
 ## Proof depends on
 
 - [Variation is the least positive norm control](../../../../../../MeasureTheory/signed-vector-measures/banach-valued-vector-measures/measure-variation/variation-minimal-control.md)
-- [A generating algebra approximates measurable sets in measure](finite-measure-algebra-approximation.md)
+- [Finite unions from a generating semiring approximate measurable sets in measure](finite-measure-algebra-approximation.md)
 - [Variation bounds every vector mass](../../../../../../MeasureTheory/signed-vector-measures/banach-valued-vector-measures/measure-variation/variation-mass-bound.md)
 
 ## Sources

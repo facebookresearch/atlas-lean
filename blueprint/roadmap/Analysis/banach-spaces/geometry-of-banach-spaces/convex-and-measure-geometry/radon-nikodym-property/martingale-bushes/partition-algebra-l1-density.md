@@ -15,7 +15,7 @@ First approximate by Bochner simple functions, then approximate their measurable
 
 ## Proof depends on
 
-- [A generating algebra approximates measurable sets in measure](finite-measure-algebra-approximation.md)
+- [Finite unions from a generating semiring approximate measurable sets in measure](finite-measure-algebra-approximation.md)
 - [Simple Bochner functions are dense in finite-exponent Lp](../lp-duality/bochner-lp-simple-density.md)
 
 ## Sources

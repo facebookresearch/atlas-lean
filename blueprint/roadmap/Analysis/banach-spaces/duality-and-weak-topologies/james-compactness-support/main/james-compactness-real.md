@@ -9,7 +9,7 @@ Compactness gives maxima of continuous functionals. Conversely failure of compac
 ## Depends on
 
 - [Continuous dual of a topological module](../../../../../Topology/topological-modules/dual-space.md)
-- [Weak topology on a normed space](../duality/weak-topology.md)
+- [The weak topology from continuous linear functionals](../duality/weak-topology.md)
 - [Convex set](../../../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
@@ -22,7 +22,7 @@ Compactness gives maxima of continuous functionals. Conversely failure of compac
 - [Convex blocks with a cluster offset and positive support growth](../convex-blocks/cluster-offset-growing-blocks.md)
 - [Positive summable weights with vanishing relative tails](../convex-blocks/rapid-positive-weights.md)
 - [Support growth constructs a nonattaining functional](../convex-blocks/growing-blocks-nonattainment.md)
-- [A continuous real function attains its maximum on a compact set](../compactness/compact-functional-attainment.md)
+- [A continuous function attains its maximum on a nonempty compact set](../compactness/compact-functional-attainment.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
-# A continuous real function attains its maximum on a compact set
+# A continuous function attains its maximum on a nonempty compact set
 
-For a topological space \(X\), a nonempty compact subset \(D\) and a function \(f\):\(X\)→\(\mathbb{R}\) continuous on \(D\), there is \(x\) in \(D\) with \(f(y)\)≤\(f(x)\) for all \(y\) in \(D\).
+Let \(X\) be a topological space and \(L\) a linearly ordered type with a topology in which every upper ray \([a,\infty)\) is closed. If \(D\subseteq X\) is nonempty and compact and \(f:X\to L\) is continuous on \(D\), there is \(x\in D\) satisfying \(f(y)\leq f(x)\) for every \(y\in D\).
 
 ## Sources
 

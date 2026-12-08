@@ -17,5 +17,4 @@ James norm-attainment characterizes reflexivity of the common closed unit ball. 
 
 ## Sources
 
-- Warren B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), no. 1, 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). Theorem 3.16 for real norm attainment; explicit deduction with the norm-preserving real-dual extension.
-- The mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`; [source module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/RCLike/Extend.lean). StrongDual.extendRCLikeₗᵢ; complete norm-preserving real-linear equivalence read.
+- G. Pisier, [*Martingales in Banach Spaces (in connection with Type and Cotype)*](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf), fixed IHP lecture edition, February 2011, Chapter 3, Remark 3.2, p. 52 (reflexivity as a real space is the same as reflexivity as a complex space).

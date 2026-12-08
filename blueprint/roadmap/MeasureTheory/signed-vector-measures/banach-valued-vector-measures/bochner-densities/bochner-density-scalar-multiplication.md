@@ -1,6 +1,6 @@
 # A Bochner density scales its vector measure
 
-Let \(E\) be a real or complex Banach space, \(\mu\) a positive measure, \(f\) an \(E\)-valued function and \(c\) a scalar. With the zero totalization of indefinite integration outside Bochner integrability, \(m_{c f}\)=\(c\) \(m_{f}\), including \(c\)=0.
+Let \(K\) be a nontrivially normed field and \(E\) a real normed space with a normed \(K\)-space structure such that the two scalar actions commute. For any measure \(\mu\), function \(f:\alpha\to E\), and \(c\in K\), the vector measures with Bochner density satisfy \(D_\mu(c\,f)=c\,D_\mu(f)\), with \(D_\mu(g)=0\) when \(g\) is not Bochner integrable.
 
 ## Sources
 

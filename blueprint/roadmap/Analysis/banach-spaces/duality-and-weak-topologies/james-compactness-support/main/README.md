@@ -9,7 +9,6 @@ The difficult direction constructs a nonattaining functional from a bidual point
 ## Statements
 
 - [James compactness theorem for real Banach spaces](james-compactness-real.md)
-- [James compactness for real and complex Banach spaces](james-compactness-real-complex.md)
 
 ## Sources
 

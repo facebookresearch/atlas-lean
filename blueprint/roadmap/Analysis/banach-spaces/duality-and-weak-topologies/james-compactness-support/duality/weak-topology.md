@@ -1,6 +1,6 @@
-# Weak topology on a normed space
+# The weak topology from continuous linear functionals
 
-For \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\) and a normed \(K\)-space \(E\), \(\sigma(E,E^{*})\) is the coarsest topology on the underlying \(E\) making every member of \(E^{*}\) continuous into \(K\).
+Let \(K\) be a commutative semiring with a topology for which addition is continuous and multiplication by each fixed element is continuous. Let \(E\) be a \(K\)-module with a given topology on its underlying additive commutative monoid. The weak space is the underlying \(E\) with the coarsest topology for which every \(K\)-linear functional \(E\to K\) that is continuous for the given topology on \(E\) remains continuous.
 
 ## Sources
 

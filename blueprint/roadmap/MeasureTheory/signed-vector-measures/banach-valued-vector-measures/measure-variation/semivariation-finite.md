@@ -1,6 +1,6 @@
 # Every norm-countably-additive vector measure has finite real semivariation
 
-For a vector measure \(m\) into a real normed space, its real semivariation satisfies \(\operatorname{sv}_{m}(A)\)≤\(b_{m}\) for every set A, where \(b_{m}\) is the canonical finite nonnegative bound. In particular \(\operatorname{sv}_{m}(\Omega)\)<∞.
+For a vector measure \(m\) into a real normed space, its real semivariation satisfies \(\operatorname{sv}_{m}(A)\)≤\(b_{m}\) for every set A, where \(b_{m}\) is the canonical finite nonnegative bound.
 
 ## Sources
 

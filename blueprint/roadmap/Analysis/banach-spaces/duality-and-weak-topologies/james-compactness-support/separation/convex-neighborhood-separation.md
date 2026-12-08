@@ -1,6 +1,6 @@
 # Convex neighborhoods separate a point and a closed convex set
 
-In a Hausdorff locally convex real topological vector space, if \(S\) is closed and convex and \(x\) is outside \(S\), there are disjoint open convex sets U,\(V\) with \(x\) in U and \(S\) contained in \(V\).
+Let \(K\) be a field with a partial order satisfying \(0\leq 1\), and let \(E\) be a locally convex \(K\)-module whose additive group is a topological abelian group. Assume multiplication by each fixed scalar is continuous on \(E\). If \(S\subseteq E\) is closed and \(K\)-convex and \(x\notin S\), there are disjoint open \(K\)-convex sets \(U,V\subseteq E\) with \(x\in U\) and \(S\subseteq V\).
 
 ## Sources
 

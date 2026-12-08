@@ -1,6 +1,6 @@
 # The canonical bidual map preserves norms
 
-For every normed \(K\)-space \(E\), \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\), the canonical \(J\) satisfies \(\lVert J(x)\rVert\)=\(\lVert x\rVert\) for every \(x\)∈\(E\); in particular it is injective.
+Let \(K\) be an \(\mathrm{RCLike}\) field and \(E\) a seminormed \(K\)-space. The canonical evaluation map \(J:E\to E^{**}\), into the double strong dual, is a \(K\)-linear isometry: \(\lVert J(x)\rVert=\lVert x\rVert\) for every \(x\in E\).
 
 ## Sources
 

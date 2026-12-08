@@ -9,7 +9,7 @@ The norm submartingale has an \(L^1\) limit \(w\). Every stationary integral on 
 ## Depends on
 
 - [Bochner-valued martingales](bochner-martingale.md)
-- [Uniform integrability for Banach-valued families](uniform-integrability-norms.md)
+- [Uniform integrability of a family of functions](uniform-integrability-norms.md)
 
 ## Proof depends on
 

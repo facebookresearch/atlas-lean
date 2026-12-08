@@ -1,6 +1,6 @@
 # The canonical bidual map
 
-For a normed \(K\)-space \(E\), \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\), define \(J\):\(E\)→\(E^{**}\) by \(J(x)(f)\)=\(f(x)\) for \(f\)∈\(E^{*}\). It is a continuous \(K\)-linear map.
+For a nontrivially normed field \(K\) and a seminormed \(K\)-space \(E\), the canonical map \(J:E\to E^{**}\) to the double strong dual is the continuous \(K\)-linear map given by \(J(x)(f)=f(x)\) for every \(x\in E\) and \(f\in E^*\).
 
 ## Sources
 

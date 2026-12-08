@@ -1,6 +1,6 @@
-# A generating algebra approximates measurable sets in measure
+# Finite unions from a generating semiring approximate measurable sets in measure
 
-For a finite positive \(\mu\) and a set algebra A generating \(\Sigma\), every measurable \(S\) and \(\varepsilon\)>0 admit \(B\)∈A with \(\mu(S symmetricDifference B)\)<\(\varepsilon\).
+Let \(\mu\) be a finite measure and \(\mathcal C\) a semiring of sets that generates the measurable structure. Suppose a countable subfamily of \(\mathcal C\) has union with \(\mu\)-null complement. For every measurable set \(S\) and every \(\varepsilon\in(0,\infty]\), there is a finite union \(B\) of members of \(\mathcal C\) such that \(\mu(B\mathbin{\triangle}S)<\varepsilon\).
 
 ## Sources
 

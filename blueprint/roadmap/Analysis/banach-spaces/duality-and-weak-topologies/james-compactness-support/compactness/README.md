@@ -1,14 +1,14 @@
 # Maximum on a compact set
 
-For a topological space \(X\), a nonempty compact subset \(D\) and a function \(f\):\(X\)→\(\mathbb{R}\) continuous on \(D\), there is \(x\) in \(D\) with \(f(y)\)≤\(f(x)\) for all \(y\) in \(D\).
+Let \(X\) be a topological space and \(L\) a linearly ordered type with a topology in which every upper ray \([a,\infty)\) is closed. If \(D\subseteq X\) is nonempty and compact and \(f:X\to L\) is continuous on \(D\), there is \(x\in D\) satisfying \(f(y)\leq f(x)\) for every \(y\in D\).
 
 ## Idea
 
-Compactness puts the supremum of a continuous real function back in its image. This is the compact-to-attainment direction of the James criterion.
+A nonempty compact image in a linear order with closed upper rays has a greatest element. For real-valued functionals this gives the compact-to-attainment direction of the James criterion.
 
 ## Statements
 
-- [A continuous real function attains its maximum on a compact set](compact-functional-attainment.md)
+- [A continuous function attains its maximum on a nonempty compact set](compact-functional-attainment.md)
 
 ## Sources
 

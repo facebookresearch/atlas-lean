@@ -9,7 +9,7 @@ The weak star closure of \(J(C)\) contains \(F\) outside \(J(E)\). Completeness 
 ## Depends on
 
 - [Continuous dual of a topological module](../../../../../Topology/topological-modules/dual-space.md)
-- [Weak topology on a normed space](../duality/weak-topology.md)
+- [The weak topology from continuous linear functionals](../duality/weak-topology.md)
 - [Weak-star topology on the continuous dual](../../../../../Topology/topological-modules/weak-star-topology.md)
 - [The canonical bidual map](../duality/canonical-bidual-map.md)
 

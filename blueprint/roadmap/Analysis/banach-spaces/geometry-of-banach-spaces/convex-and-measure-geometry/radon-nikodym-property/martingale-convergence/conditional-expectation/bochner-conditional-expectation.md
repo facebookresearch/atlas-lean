@@ -1,6 +1,6 @@
 # Conditional expectation of Bochner integrable functions
 
-Let \(E\) be a real or complex Banach space, \(P\) a probability measure and A0 a sub-\(\sigma\)-algebra. Bochner conditional expectation on \(L^1(P;E)\) is the continuous real-linear operator obtained by extending its action on integrable simple functions: \(\sum_{i}\) 1_(\(A_{i}\)) \(x_{i}\) is sent to \(\sum_{i}\) \(E\)[1_(\(A_{i}\))|A0] \(x_{i}\). The scalar conditional expectations use the same probability measure. Its values are \(L^1\) classes.
+Let \(\mu\) be a measure on \((\alpha,\Sigma)\), let \(A_0\subseteq\Sigma\) be a sub-\(\sigma\)-algebra for which the restriction of \(\mu\) to \(A_0\) is \(\sigma\)-finite, and let \(E\) be a real normed space with \(L^1(\mu;E)\) complete. Bochner conditional expectation is the continuous real-linear operator from \(L^1(\mu;E)\) to itself obtained by extending the action on integrable simple functions: \(\sum_i\mathbf{1}_{A_i}x_i\) is sent to \(\sum_i P^{(2)}_{A_0}(\mathbf{1}_{A_i})\,x_i\), where each \(A_i\) is measurable of finite measure and \(P^{(2)}_{A_0}\) is the scalar \(L^2(\mu)\) conditional expectation. The outputs are \(L^1\) classes.
 
 ## Sources
 

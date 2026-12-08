@@ -13,7 +13,7 @@ Apply the small-set \(L^1\) estimate for the one-function uniformly integrable f
 ## Proof depends on
 
 - [Norm of an integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
-- [An integrable function has small L1 indicator norm on small sets](l1-indicator-small-set-norm.md)
+- [An Lp function has small indicator seminorm on small sets](l1-indicator-small-set-norm.md)
 
 ## Sources
 

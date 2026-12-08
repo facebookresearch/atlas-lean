@@ -1,6 +1,6 @@
 # Conditional expectation commutes with real or complex scalars
 
-For \(E\) a real or complex Banach space, a positive measure \(\mu\), any scalar \(c\) and any \(E\)-valued \(f\), \(E\)[\(c\) f\(|A0]=c E[f|\)A0] \(\mu\)-almost everywhere, with the totalized construction.
+Let \(K=\mathbb{R}\) or \(\mathbb{C}\), and let \(E\) be a real Banach space also endowed with a normed \(K\)-space structure. For a measure \(\mu\), any conditioning \(\sigma\)-algebra \(A_0\) on the same set, any \(c\in K\), and any \(E\)-valued \(f\), \(E[c\,f\mid A_0]=c\,E[f\mid A_0]\) holds \(\mu\)-almost everywhere, with the totalized conditional expectation.
 
 ## Sources
 

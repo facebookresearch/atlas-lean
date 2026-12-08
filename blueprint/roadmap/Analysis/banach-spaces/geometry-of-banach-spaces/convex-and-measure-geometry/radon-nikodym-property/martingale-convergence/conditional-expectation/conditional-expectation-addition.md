@@ -1,6 +1,6 @@
 # Conditional expectation preserves addition of integrable functions
 
-For \(E\) a real Banach space, a positive measure \(\mu\) and Bochner integrable \(f\),\(g\), \(E\)[\(f\)+g\(|A0]=E[f|\)A0]+\(E\)[\(g\)|A0] \(\mu\)-almost everywhere.
+For a real Banach space \(E\), a measure \(\mu\), Bochner integrable \(E\)-valued functions \(f,g\), and any conditioning \(\sigma\)-algebra \(A_0\) on the same set, \(E[f+g\mid A_0]=E[f\mid A_0]+E[g\mid A_0]\) holds \(\mu\)-almost everywhere.
 
 ## Sources
 

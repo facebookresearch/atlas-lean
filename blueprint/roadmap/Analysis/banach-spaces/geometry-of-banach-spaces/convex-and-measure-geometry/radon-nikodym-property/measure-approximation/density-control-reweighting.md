@@ -1,6 +1,6 @@
 # Transfer a Bochner density across scalar Radon–Nikodym control
 
-Let \(\mu\),\(\nu\) be finite positive measures with \(\nu\) absolutely continuous with respect to \(\mu\), \(E\) a real or complex Banach space, and \(f\) Bochner integrable with respect to \(\nu\). Then the \(\mu\)-density vector measure of (\(d\)ν/\(d\)μ).toReal times \(f\) equals the \(\nu\)-density vector measure of \(f\). The product uses the canonical Radon–Nikodym derivative, including its zero real conversion on infinite values.
+Let \(\mu\) and \(\nu\) be measures on the same measurable space. Suppose \(\nu\) is \(\sigma\)-finite, has a Lebesgue decomposition relative to \(\mu\), and is absolutely continuous with respect to \(\mu\). Let \(E\) be a real normed space and \(f\) integrable with respect to \(\nu\). Writing \(D_\lambda(g)\) for the vector measure with Bochner density \(g\) relative to \(\lambda\), one has \(D_\mu\bigl((d\nu/d\mu)_{\mathbb R}\,f\bigr)=D_\nu(f)\). The subscript \(\mathbb R\) denotes the real conversion of the canonical extended nonnegative Radon–Nikodym derivative, which sends \(\infty\) to zero.
 
 ## Sources
 

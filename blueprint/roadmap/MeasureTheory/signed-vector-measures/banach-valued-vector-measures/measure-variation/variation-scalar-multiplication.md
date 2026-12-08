@@ -1,6 +1,6 @@
 # Variation scales by the scalar modulus
 
-Let \(E\) be a Banach space over \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\), \(m\) an \(E\)-valued vector measure, and \(c\) in \(K\). Then \(|c m|\)=\(|c|\) \(|m|\), including \(c\)=0.
+Let \(K\) be a normed field, \(E\) a normed \(K\)-space, \(m\) an \(E\)-valued vector measure, and \(c\in K\). As measures, \(\operatorname{Var}(c\,m)=\lVert c\rVert\,\operatorname{Var}(m)\), where the right side scales the variation measure by the nonnegative norm of \(c\).
 
 ## Sources
 

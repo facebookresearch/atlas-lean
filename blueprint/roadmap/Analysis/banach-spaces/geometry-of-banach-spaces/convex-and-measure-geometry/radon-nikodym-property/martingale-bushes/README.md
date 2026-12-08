@@ -18,7 +18,7 @@ Finite convex decompositions organize a nondentable set into a bounded tree. Cod
 - [Partition-simple functions are dense in Bochner L1](partition-algebra-l1-density.md)
 - [Upward cell averages converge for an existing Bochner density](upward-cell-averaging.md)
 - [A bounded separated bush produces a measure with no density](bush-vector-measure-obstruction.md)
-- [A generating algebra approximates measurable sets in measure](finite-measure-algebra-approximation.md)
+- [Finite unions from a generating semiring approximate measurable sets in measure](finite-measure-algebra-approximation.md)
 - [Separated bounded bushes have uniformly small child weights](bush-child-weight-bound.md)
 - [Fine nested interval partitions generate the Borel sigma-algebra](fine-interval-partitions-generate-borel.md)
 

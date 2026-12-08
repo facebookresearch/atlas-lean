@@ -1,6 +1,6 @@
 # The conditional expectation of the norm bounds the norm
 
-For \(E\) a real Banach space, \(\mu\) a positive measure and any \(E\)-valued \(f\), |\(|E[f|\)A0]\(\lVert \le E[\rVert\)\(f\)|\(| |\) A0] \(\mu\)-almost everywhere, with the same totalized convention.
+For a real Banach space \(E\), a measure \(\mu\), any conditioning \(\sigma\)-algebra \(A_0\) on the same set, and any \(E\)-valued \(f\), \(\lVert E[f\mid A_0]\rVert\le E[\lVert f\rVert\mid A_0]\) holds \(\mu\)-almost everywhere, with the totalized conditional expectation.
 
 ## Sources
 

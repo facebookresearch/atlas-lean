@@ -18,7 +18,7 @@ The subspace unit ball, viewed in the ambient space, is a weakly closed subset o
 - [The continuous dual of a normed space is Banach](../../../../../duality-and-weak-topologies/james-compactness-support/duality/continuous-dual-completeness.md)
 - [Hahn–Banach extension with the same norm](../../../../../duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md)
 - [The canonical bidual map preserves norms](../../../../../duality-and-weak-topologies/james-compactness-support/duality/canonical-bidual-isometry.md)
-- [A continuous real function attains its maximum on a compact set](../../../../../duality-and-weak-topologies/james-compactness-support/compactness/compact-functional-attainment.md)
+- [A continuous function attains its maximum on a nonempty compact set](../../../../../duality-and-weak-topologies/james-compactness-support/compactness/compact-functional-attainment.md)
 
 ## Sources
 

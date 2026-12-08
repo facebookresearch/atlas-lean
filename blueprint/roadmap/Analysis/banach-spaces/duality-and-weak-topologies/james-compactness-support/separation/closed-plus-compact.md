@@ -1,6 +1,6 @@
 # The sum of a closed set and a compact set is closed
 
-In a Hausdorff topological additive group, if A is closed and \(K\) is compact, then A+\(K\) is closed.
+In a topological additive group, if \(A\) is closed and \(B\) is compact, then the pointwise sum \(A+B\) is closed.
 
 ## Sources
 

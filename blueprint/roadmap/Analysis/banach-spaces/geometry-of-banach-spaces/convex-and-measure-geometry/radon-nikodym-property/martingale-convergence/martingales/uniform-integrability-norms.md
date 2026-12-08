@@ -1,6 +1,6 @@
-# Uniform integrability for Banach-valued families
+# Uniform integrability of a family of functions
 
-A family of Bochner-integrable functions with values in a real or complex Banach space on a probability space is uniformly integrable if their \(L^1\) norms are uniformly bounded and the integrals of their scalar norms are uniformly small on measurable sets of small probability.
+Let \(f_i:\alpha\to E\) be a family of functions on a measure space \((\alpha,\mu)\) with values in a normed additive commutative group, and let \(p\in[0,\infty]\). The family is uniformly integrable if \(\sup_i\operatorname{eLpNorm}_{p,\mu}(f_i)<\infty\) and, for every \(\varepsilon>0\) in \([0,\infty]\), there is \(\delta>0\) such that \(\operatorname{eLpNorm}_{p,\mu|_s}(f_i)\le\varepsilon\) for every \(i\) and every set \(s\) with \(\mu(s)\le\delta\). Here \(\operatorname{eLpNorm}\) denotes the extended \(L^p\) seminorm. The functions and the sets in this definition are not assumed measurable.
 
 ## Sources
 

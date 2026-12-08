@@ -1,6 +1,6 @@
 # Finite-dimensional subspaces of Hausdorff topological vector spaces are closed
 
-Every finite-dimensional linear subspace of a Hausdorff real or complex topological vector space, with continuous addition and scalar multiplication, is closed.
+Let \(K\) be a complete nontrivially normed field and \(E\) a Hausdorff topological abelian group with a \(K\)-module structure and jointly continuous scalar multiplication. Every finite-dimensional \(K\)-linear subspace of \(E\) is closed.
 
 ## Sources
 
