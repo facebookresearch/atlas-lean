@@ -28,11 +28,6 @@ $$p_\ast(T \mid \theta) = \prod_{i=1}^{n} \Big[ (1-\pi)^{1-s_i}
 
 If sampling is complete ($\pi = 1$) then $\omega_\ast = 0$ and $\alpha_\ast = \alpha$.
 
-## Depends on
-
-- [Negative-binomial offspring distribution](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
-- [Negative-binomial probability generating function](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pgf.md)
-
 ## Expansion
 
 A case is excluded when it is unsampled and each of its offspring is excluded, independently,
@@ -44,6 +39,11 @@ generation-time densities of its included offspring (Eq. 5). The bracketed facto
 $k$, so the sum collapses to $\alpha_\ast(d_\rho)$ (Eq. 6), and induction over subtrees gives the
 product formula (Eq. 7). Each included offspring's own subtree term replaces the factor
 $1 - \omega_\ast$ of the included-offspring probability.
+
+Statement prerequisites:
+
+- [Negative-binomial offspring distribution](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-offspring.md)
+- [Negative-binomial probability generating function](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/nb-pgf.md)
 
 ## Sources
 
