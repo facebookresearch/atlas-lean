@@ -12,3 +12,4 @@
 - [Pareto optimality via indifference](is-pareto-optimal-iff-indifferent.md)
 - [Weak preference and utility gains](to-ordinal-single-peaked-le-iff-sub-nonn.md)
 - [Strict preference and utility gains](to-ordinal-single-peaked-lt-iff-sub-pos.md)
+- [Single-peaked rules and their properties](ordinal-single-peaked-rule-characterizat.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/VarietyWithoutIndependentBasisKourovka4Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb9d8a775f14fc31b86686aa7f3a3ed5ddff2dd3c6d177e0bda8af3c5f210e2a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "47a510e7c1888ef3cc388fff0a3b45d9a538ad91c88e7f2decf199d882fa358e"}
+  ]
+}

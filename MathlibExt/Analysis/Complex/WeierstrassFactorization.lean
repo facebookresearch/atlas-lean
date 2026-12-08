@@ -89,19 +89,21 @@ private theorem wf_exists_not_mem (S : Set ℂ)
     exact Set.notMem_empty _ hymem
   · exact ⟨0, h0⟩
 
+/-- The exponential part `w ↦ exp(-logTaylor (p+1) (-w))` of the elementary factor is entire. -/
+private theorem wfElemFactor_exp_differentiable (p : ℕ) :
+    Differentiable ℂ (fun w : ℂ => Complex.exp (-(Complex.logTaylor (p + 1) (-w)))) := by
+  have hlog : Differentiable ℂ (Complex.logTaylor (p + 1)) :=
+    fun z => (Complex.hasDerivAt_logTaylor p z).differentiableAt
+  have h2 : Differentiable ℂ (fun w : ℂ => Complex.logTaylor (p + 1) (-w)) :=
+    hlog.comp differentiable_id.neg
+  exact h2.neg.cexp
+
 /-- N4a: the elementary factor is entire. -/
 private theorem wfElemFactor_differentiable (p : ℕ) : Differentiable ℂ (wfElemFactor p) := by
   unfold wfElemFactor
-  have hlog : Differentiable ℂ (Complex.logTaylor (p + 1)) :=
-    fun z => (Complex.hasDerivAt_logTaylor p z).differentiableAt
   have h1 : Differentiable ℂ (fun w : ℂ => 1 - w) :=
     Differentiable.const_sub differentiable_id 1
-  have h2 : Differentiable ℂ (fun w : ℂ => Complex.logTaylor (p + 1) (-w)) :=
-    hlog.comp differentiable_id.neg
-  have h3 : Differentiable ℂ (fun w : ℂ => -(Complex.logTaylor (p + 1) (-w))) := h2.neg
-  have h4 : Differentiable ℂ (fun w : ℂ => Complex.exp (-(Complex.logTaylor (p + 1) (-w)))) :=
-    h3.cexp
-  exact h1.mul h4
+  exact h1.mul (wfElemFactor_exp_differentiable p)
 
 /-- N4b: the elementary factor vanishes exactly at `w = 1`. -/
 private theorem wfElemFactor_eq_zero_iff (p : ℕ) (w : ℂ) :
@@ -121,16 +123,9 @@ private theorem wfElemFactor_eq_zero_iff (p : ℕ) (w : ℂ) :
 /-- N4c: the elementary factor has nonzero derivative at `w = 1`. -/
 private theorem wfElemFactor_hasDerivAt_one (p : ℕ) :
     HasDerivAt (wfElemFactor p) (-Complex.exp (-Complex.logTaylor (p + 1) (-1))) 1 := by
-  have hlog : Differentiable ℂ (Complex.logTaylor (p + 1)) :=
-    fun z => (Complex.hasDerivAt_logTaylor p z).differentiableAt
-  have h2 : Differentiable ℂ (fun w : ℂ => Complex.logTaylor (p + 1) (-w)) :=
-    hlog.comp differentiable_id.neg
-  have h3 : Differentiable ℂ (fun w : ℂ => -(Complex.logTaylor (p + 1) (-w))) := h2.neg
-  have hexp : Differentiable ℂ (fun w : ℂ => Complex.exp (-(Complex.logTaylor (p + 1) (-w)))) :=
-    h3.cexp
   have hh' : HasDerivAt (fun w : ℂ => Complex.exp (-(Complex.logTaylor (p + 1) (-w))))
       (deriv (fun w : ℂ => Complex.exp (-(Complex.logTaylor (p + 1) (-w)))) 1) 1 :=
-    hexp.differentiableAt.hasDerivAt
+    (wfElemFactor_exp_differentiable p).differentiableAt.hasDerivAt
   have hder1 : HasDerivAt (fun w : ℂ => 1 - w) (-1) (1 : ℂ) :=
     (hasDerivAt_id (1 : ℂ)).const_sub 1
   have hmul := hder1.mul hh'
@@ -450,14 +445,15 @@ private theorem wf_family_differentiable (S : Set ℂ) (c : ℂ) (e : ↥S → �
   (wfElemFactor_differentiable (e i)).comp
     ((differentiable_id.sub_const c).div_const ((i : ℂ) - c))
 
+/-- For `c ∉ S` and a point `i` of `S`, the denominator `i - c` is nonzero. -/
+private theorem wf_family_sub_ne_zero (S : Set ℂ) (c : ℂ) (hc : c ∉ S) (i : ↥S) :
+    (i : ℂ) - c ≠ 0 :=
+  sub_ne_zero.mpr (ne_of_mem_of_not_mem i.2 hc)
+
 /-- N11b: each factor vanishes exactly at its index point. -/
 private theorem wf_family_zero_iff (S : Set ℂ) (c : ℂ) (hc : c ∉ S) (e : ↥S → ℕ) (i : ↥S) (z : ℂ) :
     wfElemFactor (e i) ((z - c) / ((i : ℂ) - c)) = 0 ↔ z = (i : ℂ) := by
-  have hne : ((i : ℂ) - c) ≠ 0 := by
-    intro h
-    apply hc
-    have heq : (i : ℂ) = c := sub_eq_zero.mp h
-    exact heq ▸ i.2
+  have hne := wf_family_sub_ne_zero S c hc i
   rw [wfElemFactor_eq_zero_iff]
   constructor
   · intro h
@@ -469,11 +465,7 @@ private theorem wf_family_zero_iff (S : Set ℂ) (c : ℂ) (hc : c ∉ S) (e : �
 /-- N11c: each factor has nonzero derivative at its index point. -/
 private theorem wf_family_deriv_ne_zero (S : Set ℂ) (c : ℂ) (hc : c ∉ S) (e : ↥S → ℕ) (i : ↥S) :
     deriv (fun z => wfElemFactor (e i) ((z - c) / ((i : ℂ) - c))) (i : ℂ) ≠ 0 := by
-  have hne : ((i : ℂ) - c) ≠ 0 := by
-    intro h
-    apply hc
-    have heq : (i : ℂ) = c := sub_eq_zero.mp h
-    exact heq ▸ i.2
+  have hne := wf_family_sub_ne_zero S c hc i
   have hinner : HasDerivAt (fun z : ℂ => (z - c) / ((i : ℂ) - c))
       (1 / ((i : ℂ) - c)) (i : ℂ) := by
     have h := ((hasDerivAt_id (i : ℂ)).sub_const c).div_const ((i : ℂ) - c)

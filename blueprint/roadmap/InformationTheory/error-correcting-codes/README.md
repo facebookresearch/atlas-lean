@@ -13,6 +13,7 @@ Codes that detect or correct transmission errors, including linear codes, Hammin
 - [Code concatenation distance bound](code-concatenation-distance-bound.md)
 - [Expander code distance](expander-code-distance.md)
 - [Sipser-Spielman expander codes](sipser-spielman-expander-codes.md)
+- [Weight Enumerator](weight-enumerator.md)
 - [MacWilliams identity](macwilliams-identity.md)
 - [Dimension and distance of binary Reed–Muller codes](reed-muller-codes-dimension-and-distance.md)
 - [Local decoding of the Hadamard code](hadamard-code-local-decoding.md)
