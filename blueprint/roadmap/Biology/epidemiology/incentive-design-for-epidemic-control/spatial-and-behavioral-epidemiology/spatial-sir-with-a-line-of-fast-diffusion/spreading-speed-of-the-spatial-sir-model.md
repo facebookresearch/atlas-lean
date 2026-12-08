@@ -24,14 +24,14 @@ $$\lim_{t \to \infty} \max_{|X| \le (c_{\mathrm{SIR}} - \varepsilon) t} |v(t, X)
 
 So the epidemic invades the plane at asymptotic speed $c_{\mathrm{SIR}} = 2\sqrt{d f'(0)}$, and the final fraction infected far from the epicentre is $1 - e^{-\beta v^*}$.
 
-## Depends on
-
-- [Kolmogorov–Petrovsky–Piskunov: fronts exist at every speed $c \ge 2\sqrt{rD}$](../../../../pattern-formation/fisher-kpp-travelling-waves/exists-is-front-of-le.md)
-- [Final-size relation (Kermack–McKendrick 1927)](../../../kermack-mckendrick-sir-model/final-size.md)
-
 ## Expansion
 
 Dividing $\partial_t S = -\beta S I$ by $S$ and integrating gives $\ln(S/S_0) = -\beta v$. Adding the two equations and integrating in time gives $\partial_t v - d \Delta v + \alpha v = S_0 - S + I_0 = S_0(1 - e^{-\beta v}) + I_0$, the stated KPP equation. Because $I_0$ has compact support it does not affect the far field, where the dynamics is that of $\partial_t v = d \Delta v + f(v)$ with KPP nonlinearity; the classical Aronson–Weinberger spreading theorem then gives speed $2\sqrt{d f'(0)}$, while the stationary problem governs the behaviour on compact sets.
+
+Statement prerequisites:
+
+- [Kolmogorov–Petrovsky–Piskunov: fronts exist at every speed $c \ge 2\sqrt{rD}$](../../../../pattern-formation/fisher-kpp-travelling-waves/exists-is-front-of-le.md)
+- [Final-size relation (Kermack–McKendrick 1927)](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size.md)
 
 ## Sources
 

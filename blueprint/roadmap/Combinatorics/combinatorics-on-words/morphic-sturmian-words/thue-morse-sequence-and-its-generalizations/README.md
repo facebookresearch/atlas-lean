@@ -25,3 +25,5 @@
 - [Thue–Morse substitution](thue-morse-substitution.md)
 - [Thue–Morse blocks](thue-morse-block.md)
 - [Thue–Morse sequence](thue-morse.md)
+- [Thue–Morse at even indices](thue-morse-double.md)
+- [Thue–Morse at odd indices](thue-morse-double-add-one.md)

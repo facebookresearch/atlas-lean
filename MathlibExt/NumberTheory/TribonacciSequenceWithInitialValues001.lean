@@ -37,6 +37,17 @@ def tribonacci : ℕ → ℕ
   | 2 => 1
   | n + 3 => tribonacci (n + 2) + tribonacci (n + 1) + tribonacci n
 
+/- The three initial values, in order. -/
+theorem tribonacci_initial :
+    (tribonacci 0, tribonacci 1, tribonacci 2) = (0, 0, 1) := rfl
+
+/- The defining recurrence in forward index order. -/
+theorem tribonacci_add_three (n : ℕ) :
+    tribonacci (n + 3) = tribonacci n + tribonacci (n + 1) + tribonacci (n + 2) := by
+  calc
+    _ = tribonacci (n + 2) + tribonacci (n + 1) + tribonacci n := rfl
+    _ = _ := by ac_rfl
+
 end
 
 end MetaMathlibExt

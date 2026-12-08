@@ -133,13 +133,25 @@ theorem compensatingVariation_nonneg_of_le {ι : Type*} [Fintype ι] {u : (ι �
   unfold compensatingVariation
   linarith
 
+/-- At two goods, the cost of the constant bundle `(c, c)` at prices `p` is `(p₀ + p₁) c`. -/
+private lemma dotProduct_const_fin_two (p : Fin 2 → ℝ) (c : ℝ) :
+    p ⬝ᵥ (fun _ => c) = (p 0 + p 1) * c := by
+  rw [dotProduct, Fin.sum_univ_two, add_mul]
+
+/-- At two goods with nonnegative prices `p`, a bundle `x` with `m ≤ x₀` and `m ≤ x₁` costs at
+least `(p₀ + p₁) m`. -/
+private lemma sum_mul_le_dotProduct {p x : Fin 2 → ℝ} {m : ℝ} (hp : ∀ i, 0 ≤ p i)
+    (h0 : m ≤ x 0) (h1 : m ≤ x 1) : (p 0 + p 1) * m ≤ p ⬝ᵥ x := by
+  rw [← dotProduct_const_fin_two]
+  refine dotProduct_le_dotProduct_of_nonneg_left (fun i => ?_) hp
+  fin_cases i
+  · exact h0
+  · exact h1
+
 /-- Worked example: the expenditure function of the perfect-complements utility
 `min x₀ x₁` at positive prices is `e(p, ū) = (p₀ + p₁) ū` for `ū ≥ 0`. -/
 theorem expenditure_min {p : Fin 2 → ℝ} {ubar : ℝ} (hp : ∀ i, 0 < p i) (hu : 0 ≤ ubar) :
     expenditure (fun x => min (x 0) (x 1)) twoGoodSet p ubar = (p 0 + p 1) * ubar := by
-  have hcost : ∀ x : Fin 2 → ℝ, p ⬝ᵥ x = p 0 * x 0 + p 1 * x 1 := by
-    intro x
-    simp [dotProduct, Fin.sum_univ_two]
   have hLeast : IsLeast ((fun x => p ⬝ᵥ x)
       '' {x | x ∈ twoGoodSet ∧ ubar ≤ min (x 0) (x 1)}) ((p 0 + p 1) * ubar) := by
     constructor
@@ -150,10 +162,7 @@ theorem expenditure_min {p : Fin 2 → ℝ} {ubar : ℝ} (hp : ∀ i, 0 < p i) (
         · change ubar ≤ min ubar ubar
           exact le_min le_rfl le_rfl
       have hval : (fun x => p ⬝ᵥ x) (fun _ => ubar) = (p 0 + p 1) * ubar := by
-        change p ⬝ᵥ (fun _ => ubar) = _
-        rw [hcost]
-        show p 0 * ubar + p 1 * ubar = (p 0 + p 1) * ubar
-        ring
+        exact dotProduct_const_fin_two p ubar
       have himg : (fun x => p ⬝ᵥ x) (fun _ => ubar)
           ∈ (fun x => p ⬝ᵥ x) '' {x | x ∈ twoGoodSet ∧ ubar ≤ min (x 0) (x 1)} :=
         Set.mem_image_of_mem _ hmem
@@ -162,16 +171,8 @@ theorem expenditure_min {p : Fin 2 → ℝ} {ubar : ℝ} (hp : ∀ i, 0 < p i) (
       simp only [Set.mem_image] at hb
       obtain ⟨x, hxmem, rfl⟩ := hb
       obtain ⟨_, hxu⟩ := hxmem
-      have hx0 : ubar ≤ x 0 := le_trans hxu (min_le_left _ _)
-      have hx1 : ubar ≤ x 1 := le_trans hxu (min_le_right _ _)
-      have h0 : p 0 * ubar ≤ p 0 * x 0 :=
-        mul_le_mul_of_nonneg_left hx0 (le_of_lt (hp 0))
-      have h1 : p 1 * ubar ≤ p 1 * x 1 :=
-        mul_le_mul_of_nonneg_left hx1 (le_of_lt (hp 1))
-      change (p 0 + p 1) * ubar ≤ p ⬝ᵥ x
-      rw [hcost]
-      calc (p 0 + p 1) * ubar = p 0 * ubar + p 1 * ubar := by ring
-        _ ≤ p 0 * x 0 + p 1 * x 1 := add_le_add h0 h1
+      exact sum_mul_le_dotProduct (fun i => (hp i).le) (le_trans hxu (min_le_left _ _))
+        (le_trans hxu (min_le_right _ _))
   unfold expenditure
   exact IsLeast.csInf_eq hLeast
 
@@ -179,21 +180,9 @@ theorem expenditure_min {p : Fin 2 → ℝ} {ubar : ℝ} (hp : ∀ i, 0 < p i) (
 wealth is `v(p, w) = w / (p₀ + p₁)`. -/
 theorem indirectUtility_min {p : Fin 2 → ℝ} {w : ℝ} (hp : ∀ i, 0 < p i) (hw : 0 ≤ w) :
     indirectUtility (fun x => min (x 0) (x 1)) twoGoodSet p w = w / (p 0 + p 1) := by
-  have hs : (0:ℝ) < p 0 + p 1 := by
-    have h0 := hp 0
-    have h1 := hp 1
-    positivity
-  have hcost : ∀ x : Fin 2 → ℝ, p ⬝ᵥ x = p 0 * x 0 + p 1 * x 1 := by
-    intro x
-    simp [dotProduct, Fin.sum_univ_two]
+  have hs : (0:ℝ) < p 0 + p 1 := add_pos (hp 0) (hp 1)
   have hcostT : p ⬝ᵥ (fun _ => w / (p 0 + p 1)) = w := by
-    have h := hcost (fun _ => w / (p 0 + p 1))
-    rw [h]
-    change p 0 * (w / (p 0 + p 1)) + p 1 * (w / (p 0 + p 1)) = w
-    have hs' : p 0 + p 1 ≠ 0 := ne_of_gt hs
-    have hrw : p 0 * (w / (p 0 + p 1)) + p 1 * (w / (p 0 + p 1))
-        = (p 0 + p 1) * (w / (p 0 + p 1)) := by ring
-    rw [hrw, mul_comm, div_mul_cancel₀ _ hs']
+    rw [dotProduct_const_fin_two, mul_div_cancel₀ w hs.ne']
   have hGreat : IsGreatest ((fun x => min (x 0) (x 1)) '' budgetSet twoGoodSet p w)
       (w / (p 0 + p 1)) := by
     constructor
@@ -215,18 +204,9 @@ theorem indirectUtility_min {p : Fin 2 → ℝ} {w : ℝ} (hp : ∀ i, 0 < p i) 
       obtain ⟨x, hx, rfl⟩ := hb
       obtain ⟨_, hbud⟩ := hx
       show min (x 0) (x 1) ≤ w / (p 0 + p 1)
-      rw [hcost] at hbud
-      have hx0 : min (x 0) (x 1) ≤ x 0 := min_le_left _ _
-      have hx1 : min (x 0) (x 1) ≤ x 1 := min_le_right _ _
-      have h0 : p 0 * min (x 0) (x 1) ≤ p 0 * x 0 :=
-        mul_le_mul_of_nonneg_left hx0 (le_of_lt (hp 0))
-      have h1 : p 1 * min (x 0) (x 1) ≤ p 1 * x 1 :=
-        mul_le_mul_of_nonneg_left hx1 (le_of_lt (hp 1))
-      have hsum : (p 0 + p 1) * min (x 0) (x 1) ≤ w := by
-        calc (p 0 + p 1) * min (x 0) (x 1)
-            = p 0 * min (x 0) (x 1) + p 1 * min (x 0) (x 1) := by ring
-          _ ≤ p 0 * x 0 + p 1 * x 1 := add_le_add h0 h1
-          _ ≤ w := hbud
+      have hsum : (p 0 + p 1) * min (x 0) (x 1) ≤ w :=
+        (sum_mul_le_dotProduct (fun i => (hp i).le) (min_le_left _ _) (min_le_right _ _)).trans
+          hbud
       rw [le_div_iff₀ hs]
       calc min (x 0) (x 1) * (p 0 + p 1)
           = (p 0 + p 1) * min (x 0) (x 1) := by ring
@@ -242,20 +222,13 @@ theorem compensatingVariation_min {p₀ p₁ : Fin 2 → ℝ} {w : ℝ} (hp₀ :
       w - (p₁ 0 + p₁ 1) * (w / (p₀ 0 + p₀ 1)) := by
   have hv : indirectUtility (fun x => min (x 0) (x 1)) twoGoodSet p₀ w
       = w / (p₀ 0 + p₀ 1) := indirectUtility_min hp₀ hw
-  have hs0 : (0:ℝ) < p₀ 0 + p₀ 1 := by
-    have h0 := hp₀ 0
-    have h1 := hp₀ 1
-    positivity
+  have hs0 : (0:ℝ) < p₀ 0 + p₀ 1 := add_pos (hp₀ 0) (hp₀ 1)
   have hu0 : 0 ≤ indirectUtility (fun x => min (x 0) (x 1)) twoGoodSet p₀ w := by
     rw [hv]
     exact div_nonneg hw (le_of_lt hs0)
   have he0 : expenditure (fun x => min (x 0) (x 1)) twoGoodSet p₀
       (indirectUtility (fun x => min (x 0) (x 1)) twoGoodSet p₀ w) = w := by
-    rw [expenditure_min hp₀ hu0, hv]
-    have hs0' : p₀ 0 + p₀ 1 ≠ 0 := ne_of_gt hs0
-    calc (p₀ 0 + p₀ 1) * (w / (p₀ 0 + p₀ 1))
-        = w / (p₀ 0 + p₀ 1) * (p₀ 0 + p₀ 1) := mul_comm _ _
-      _ = w := div_mul_cancel₀ _ hs0'
+    rw [expenditure_min hp₀ hu0, hv, mul_div_cancel₀ w hs0.ne']
   have he1 : expenditure (fun x => min (x 0) (x 1)) twoGoodSet p₁
       (indirectUtility (fun x => min (x 0) (x 1)) twoGoodSet p₀ w)
       = (p₁ 0 + p₁ 1) * (w / (p₀ 0 + p₀ 1)) := by

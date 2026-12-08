@@ -26,8 +26,9 @@ namespace MathlibExt.NumberTheory.FibonacciPerfectPowersUnsolvedMathNT008Wanted
 Source: UnsolvedMath seed problem NT-008 (Are there infinitely many perfect powers in the Fibonacci
 sequence?); the classical question whether 0, 1, 8 and 144 are the only perfect powers among the
 Fibonacci numbers, as recalled in Y. Bugeaud, M. Mignotte and S. Siksek, Ann. of Math. 163 (2006),
-abstract and Section 1. UnsolvedMath record UM-00000027 (`NT-008`), dataset ulamai/UnsolvedMath
-v1.8.0.
+abstract and Section 1. UnsolvedMath record UM-00000027 (`NT-008`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A perfect power is `a ^ b` with `a > 1` and `b > 1`, the record's definition; `0 = F₀` and `1 = F₁ =
 F₂` are not of this form, so the record's list `1, 8, 144` becomes `8 = F₆ = 2 ^ 3` and `144 = F₁₂ =
@@ -36,8 +37,9 @@ whether there are infinitely many; the statement asks whether there are others b
 ones; the target answers both.
 -/
 
-/-- The record's question, with the answer "no": the only Fibonacci numbers of the form `a ^ b`
-with `a > 1` and `b > 1` are `F₆ = 8 = 2 ^ 3` and `F₁₂ = 144 = 12 ^ 2`. -/
+/-- The record's question, with the answer "no": every Fibonacci number of the form `a ^ b` with
+`a > 1` and `b > 1` is `8` or `144`. (Both occur, `F₆ = 8 = 2 ^ 3` and `F₁₂ = 144 = 12 ^ 2`, but
+that is not part of the statement.) -/
 def fibonacciPerfectPowers : Prop :=
   ∀ n a b : ℕ, 1 < a → 1 < b → Nat.fib n = a ^ b → Nat.fib n = 8 ∨ Nat.fib n = 144
 

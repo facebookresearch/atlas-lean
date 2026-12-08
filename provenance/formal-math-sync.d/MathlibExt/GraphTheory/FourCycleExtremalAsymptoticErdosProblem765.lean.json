@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/FourCycleExtremalAsymptoticErdosProblem765.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1829a849e2330c9cb3632962a3a6f7038683b4781befe6dc6926bdd0f76aec77", "rationale": "Move the definition and prove fourCycleExtremalAsymptotic_holds from WantedExt/GraphTheory/FourCycleExtremalAsymptoticErdosProblem765Wanted.lean, preserving their names, and keep the theorem docstring specific to its conclusion. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: give the docstring of `fourCycleExtremalAsymptotic_holds` a neutral bold title naming the statement. Also: add a sources line to the docstring of `fourCycleExtremalAsymptotic_holds`."}
+  ]
+}

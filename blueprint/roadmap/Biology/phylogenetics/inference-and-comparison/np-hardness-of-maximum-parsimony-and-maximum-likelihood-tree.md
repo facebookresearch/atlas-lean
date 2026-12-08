@@ -24,7 +24,7 @@ A sound expansion has separate pages for:
 
 ## Related topics
 
-- [Sankoff's algorithm computes the small-parsimony cost](../small-parsimony-problem/sankoff-eq-inf.md)
+- [Sankoff's algorithm computes the small-parsimony cost](../likelihood-and-parsimony/small-parsimony-problem/sankoff-eq-inf.md)
 
 ## Sources
 

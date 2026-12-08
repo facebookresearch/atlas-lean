@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TribonacciSequenceWithInitialValues001.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "32d54f2184ab7ab92d9f1c9d959340aa25ec20a194b24b8e9d86af7bb9ec25e3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Expose the initial values and recurrence as computation lemmas for the Tribonacci proof.", "upstream_sha256": "4241f91d938a22ce8079fc58e633123b95ac13053b47df123760bf2fc73e0a41"}
+  ]
+}

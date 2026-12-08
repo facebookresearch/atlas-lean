@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/RightQuotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d424fd2425b7b8ca5532586684faf6ebb514829067817ff22b1f1393a1644f38", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: Move the generic right quotient definition and membership lemma to CSLibExt.Computability.Languages.RightQuotient; retain the context-free closure theorem and re-export the generic API from here.", "upstream_sha256": "e5c65c5d3228b51b39e484423d37bf2b1ea04b5656fcb826c4ce997a1de722d0"}
+  ]
+}

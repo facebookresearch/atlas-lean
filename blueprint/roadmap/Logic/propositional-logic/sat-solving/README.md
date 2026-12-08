@@ -1,12 +1,21 @@
 # SAT solving
 
-- [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
+Algorithms that decide propositional satisfiability and the proof systems behind them: DPLL search with learning and its correspondence with tree-like resolution, the termination of CDCL without restarts or clause deletion within fixed finite variable and clause sets, clause learning as a proof system and its p-simulation of general resolution, blocked clauses, RAT clauses, DRAT proofs and extended resolution; and the one-half and seven-eighths bounds for MAX-SAT.
+
 - [DPLL search trees and tree-like resolution simulate each other](dpll-search-trees-and-tree-like-resolution.md)
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
 - [Certificates from abstract DPLL with learning](certificates-from-abstract-dpll-with-learning.md)
 - [DPLL with learning and restarts decides satisfiability](dpll-with-learning-and-restarts-decides-satisfiability.md)
 - [Final states of abstract DPLL with learning](final-states-of-abstract-dpll-with-learning.md)
 - [Termination of abstract DPLL with learning](termination-of-abstract-dpll-with-learning.md)
+- [Termination of CDCL without restarts or clause deletion](termination-of-cdcl-without-restarts-or-clause-d/README.md)
+- [Unit Derivable](unit-derivable.md)
+- [SATState](satstate.md)
+- [Variable Level](variable-level.md)
+- [Propagates](propagates.md)
+- [Reaches](reaches.md)
+- [Trail Properties](trail-properties.md)
+- [Conflict State](conflict-state.md)
 - [Unit resolution and SAT-solver states](unit-resolution-and-sat-solver-states.md)
 - [Conflict clauses and asserting clauses](conflict-clauses-and-asserting-clauses.md)
 - [Clause learning as a proof system](clause-learning-as-a-proof-system.md)
@@ -22,3 +31,5 @@
 - [RUP clauses have short resolution derivations](rup-clauses-have-short-resolution-derivations.md)
 - [Extended resolution polynomially simulates DRAT](extended-resolution-simulates-drat.md)
 - [Blocked clause elimination](blocked-clause-elimination.md)
+- [MAX-SAT: the one-half and seven-eighths bounds](max-sat-the-one-half-and-seven-eighths-bounds/README.md)
+- [Abstract DPLL and failing search trees](abstract-dpll-and-failing-search-trees/README.md)

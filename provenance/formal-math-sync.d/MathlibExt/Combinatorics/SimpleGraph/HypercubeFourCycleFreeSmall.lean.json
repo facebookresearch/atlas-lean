@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeSmall.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee0dc151beb22d40af6d64580842acfecdbc83a7d26b51b0f478c8ef0e9d31d3", "rationale": "Move and prove the exact values in dimensions one through six from WantedExt/Combinatorics/SimpleGraph/HypercubeFourCycleFreeWanted.lean, preserving the theorem name, statement, and source attribution. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}

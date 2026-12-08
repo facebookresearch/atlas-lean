@@ -60,7 +60,8 @@ theorem length_self_eq_of_ringEquiv
 
 /-- Finite middle length from finite ends of an exact pair.
 
-For an exact R-linear pair L → M → N, if ℓ_R(L) and ℓ_R(N) are finite, then ℓ_R(M) is finite.
+Over a commutative ring R, for an exact R-linear pair L → M → N with finite ℓ_R(L) and ℓ_R(N),
+the middle length ℓ_R(M) is finite.
 The two ranges have lengths bounded by those of L and N, and their sum is the middle length. -/
 theorem length_ne_top_of_exact
     (f : L →ₗ[R] M) (g : M →ₗ[R] N)
@@ -76,7 +77,11 @@ theorem length_ne_top_of_exact
     ne_top_of_le_ne_top hN
       (Module.length_le_of_injective g.range.subtype
         (Submodule.injective_subtype g.range))
-  rw [length_eq_range_add_range_of_exact R f g h]
+  have he : Module.length R M = Module.length R f.range + Module.length R g.range :=
+    Module.length_eq_add_of_exact f.range.subtype g.rangeRestrict
+      (Submodule.injective_subtype _) g.surjective_rangeRestrict
+      (h.rangeFactorization ⟨0, g.map_zero⟩)
+  rw [he]
   simpa only [ne_eq, ENat.add_eq_top, not_or] using And.intro hf hg
 
 section SixTerm
@@ -91,7 +96,8 @@ variable [AddCommGroup M₅] [Module R M₅]
 
 /-- Alternating length identity for a six-term exact sequence.
 
-For R-linear maps M₀ → M₁ → M₂ → M₃ → M₄ → M₅, assume the first map injective, the last
+For R-linear maps M₀ → M₁ → M₂ → M₃ → M₄ → M₅ over a commutative ring R, assume the first
+map injective, the last
 surjective and all four interior pairs exact. If M₁,M₂,M₃,M₄ have finite length, the natural
 values satisfy ℓ(M₀)−ℓ(M₁)+ℓ(M₂)−ℓ(M₃)+ℓ(M₄)−ℓ(M₅) = 0 in ℤ. The endpoint lengths are
 controlled by the injective and surjective endpoint maps. -/

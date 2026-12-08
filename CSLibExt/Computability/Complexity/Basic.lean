@@ -36,7 +36,8 @@ namespace Cslib.Complexity.PolyManyOneRed
 
 open Cslib.Complexity
 
-/-- The identity function is a canonical polynomial-time many-one reduction. -/
+/-- Every decision problem `L` reduces to itself: the identity function is a canonical
+polynomial-time many-one reduction from `L` to `L`. -/
 theorem refl (L : DecisionProblem) : PolyManyOneRed L L :=
   ⟨id, ⟨Turing.idComputableInPolyTime _⟩, fun _ => rfl⟩
 

@@ -17,7 +17,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -66,7 +66,7 @@ public theorem exists_ne_zero_forall_mul_apply_mem_adicCompletionIntegers_of_isC
         {y : FiniteAdeleRing R K | ∀ v : HeightOneSpectrum R,
           y v ∈ HeightOneSpectrum.adicCompletionIntegers K v} := by
       ext y
-      simp only [U, Set.mem_preimage, Set.mem_setOf_eq]
+      simp only [U, Set.mem_preimage, Set.mem_ofPred_eq]
     rw [hU]
     apply IsOpen.preimage (continuous_const_mul _)
     exact RestrictedProduct.isOpen_forall_mem

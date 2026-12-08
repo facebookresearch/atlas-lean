@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedTauPrimeSquare.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d34f0b30c7a3e7218a6a31a89e44db50ef52b040b4b3aa486a3dadcd6d095cc", "rationale": "Moved from WantedExt/NumberTheory/GeneralizedTauRegularPartitionWanted.lean when the prime-square-plus-one congruence was proved, keeping the same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/GeneralizedTauRegularPartitionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove the modulo 23 congruence using Frobenius and the existing pentagonal coefficient convolution."}
+  ]
+}

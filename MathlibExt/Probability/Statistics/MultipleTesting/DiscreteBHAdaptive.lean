@@ -33,13 +33,15 @@ needs no tuning parameter and no separate `π₀` estimator, and since it only d
 ## Conventions
 
 * `maxSubsetSum x r` is the largest `∑_{i ∈ S} x i` over sets `S` with `|S| ≤ r`; for nonnegative
-  `x` this is the sum of the `r` largest values, and it equals the maximum over sets of size
-  exactly `min r m` used by Döhler–Durand–Roquain.
+  `x` this is the sum of the `min r m` largest values, and it equals the maximum over sets of size
+  exactly `min r m` used by Döhler–Durand–Roquain (neither is proved here; `maxSubsetSum_eq_sum`
+  covers `m ≤ r`).
 * As in `MultipleTesting.DiscreteBH`, the null CDFs are inputs `F : Fin m → ℝ → ℝ`, the support is
   a `Finset` `A`, `0` is adjoined to the defining set as a sentinel for the empty maximum, and the
   defining inequality is written `(1/m) · (…) ≤ α k / m` so that it reads as the [DBH-SU] one with
   the full sum replaced. `adbhSUCritical α F A k` is defined by the second formula for every `k`;
-  at `k = m` it equals `τ_m` (`adbhSUCritical_self`).
+  at `k = m` it equals `τ_m` when the null CDFs are nonnegative and vanish at `0`
+  (`adbhSUCritical_self`).
 
 ## Main results
 
@@ -83,8 +85,9 @@ variable {m : ℕ}
 
 /-! ### Largest sum over a bounded number of coordinates -/
 
-/-- The largest sum `∑_{i ∈ S} x i` over sets `S` of at most `r` coordinates. For nonnegative `x`
-this is the sum of the `r` largest values of `x`. -/
+/-- **Largest sum over at most r coordinates.** For $x \in \mathbb{R}^m$ and $r \in \mathbb{N}$,
+$\Sigma_r(x)$ is the largest value of $\sum_{i \in S}x_i$ over sets $S$ of at most $r$ coordinates.
+-/
 noncomputable def maxSubsetSum (x : Fin m → ℝ) (r : ℕ) : ℝ :=
   ((Finset.univ : Finset (Fin m)).powerset.filter fun S => S.card ≤ r).sup'
     ⟨∅, by simp⟩ fun S => ∑ i ∈ S, x i
@@ -94,7 +97,9 @@ theorem sum_le_maxSubsetSum (x : Fin m → ℝ) {r : ℕ} {S : Finset (Fin m)} (
     ∑ i ∈ S, x i ≤ maxSubsetSum x r :=
   Finset.le_sup' (fun S : Finset (Fin m) => ∑ i ∈ S, x i) (by simp [hS])
 
-/-- `maxSubsetSum x r` is the least upper bound of the sums over at most `r` coordinates. -/
+/-- **Any bound on the subset sums bounds the maximal subset sum.** For $x \in \mathbb{R}^m$ and
+$r \in \mathbb{N}$, let $\Sigma_r(x) = \max\{\sum_{i \in S}x_i : |S| \le r\}$. If
+$\sum_{i \in S}x_i \le b$ for every $S$ with $|S| \le r$, then $\Sigma_r(x) \le b$. -/
 theorem maxSubsetSum_le {x : Fin m → ℝ} {r : ℕ} {b : ℝ}
     (h : ∀ S : Finset (Fin m), S.card ≤ r → ∑ i ∈ S, x i ≤ b) : maxSubsetSum x r ≤ b :=
   Finset.sup'_le _ _ fun S hS => h S (Finset.mem_filter.mp hS).2
@@ -126,17 +131,19 @@ theorem maxSubsetSum_zero (r : ℕ) : maxSubsetSum (fun _ : Fin m => (0 : ℝ)) 
 
 /-! ### The adaptive step-up FDR bound -/
 
-/-- **Adaptive step-up FDR bound with the discrete correction** (Döhler–Durand–Roquain 2018,
-Theorem 3.1, adaptive form of the second bound). For independent p-values and nondecreasing
-nonnegative critical values `c`, if each true-null p-value satisfies `μ.real {p i ≤ t} ≤ F i t`
-with `F i (c m) < 1`, and `B ≥ 0` dominates `(1/k) ∑_{i ∈ S} F i (c k) / (1 - F i (c m))` for
-`1 ≤ k ≤ m` and every set `S` of true nulls with `|S| ≤ m - k + 1`, then the step-up procedure
-rejecting `{j | p j ≤ c (stepUpIndex c p)}` has `E[FDP] ≤ B`.
+/-- **Adaptive step-up false discovery rate bound with the discrete correction.** Let
+$p_1, \dots, p_m$ be measurable, mutually independent real random variables on a probability space,
+$H_0$ the set of true nulls, and nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$;
+the step-up procedure rejects $\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each
+true-null p-value satisfies $P(p_i \le t) \le F_i(t)$ with $F_i(c_m) < 1$, and $B \ge 0$ dominates
+$\frac1k\sum_{i \in S}F_i(c_k)/(1 - F_i(c_m))$ for $1 \le k \le m$ and every set $S \subseteq H_0$
+of at most $m - k + 1$ true nulls, then the false discovery rate of the step-up procedure is at most
+$B$.
 
-The proof is that of `integral_falseDiscoveryProportion_stepUp_le`, with one extra count in the
-pointwise step: on `{p_i > c m}` the leave-one-out index equals `L + 1`, `L` the shifted step-up
-index, and at least `L` p-values are at most `c (L + 1) ≤ c m`, so at most `m - (L + 1) + 1`
-true nulls have `p_i > c m`. -/
+Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
+*Electronic Journal of Statistics* 12 (2018), 1867–1900; compare §4.1, Theorem 1, (14), second
+bound, p. 1877; their maximum uses subsets of all indices of size $m - k + 1$, and here $S$ ranges
+over subsets of $H_0$ of size at most $m - k + 1$. -/
 theorem integral_falseDiscoveryProportion_stepUp_le_adaptive {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (c : ℕ → ℝ) (hc : Monotone c)
@@ -257,9 +264,11 @@ theorem stepUpIndex_le_stepUpIndex_of_le {c c' : ℕ → ℝ} (h : ∀ k, c k �
 
 /-- The `k`-th critical value of the adaptive discrete BH procedure [A-DBH-SU] at level `α` with
 null CDFs `F` and support `A`: the largest `t ∈ A ∪ {0}` with `t ≤ τ_m` (`dbhSULastCritical`) and
-`(1/m) · maxSubsetSum (F · t / (1 - F · τ_m)) (m - k + 1) ≤ α k / m`, i.e. the sum of the
-`m - k + 1` largest corrected null CDFs is at most `α k` (`0` if no `t ∈ A` qualifies). At `k = m`
-this is `τ_m` (`adbhSUCritical_self`). -/
+`(1/m) · maxSubsetSum (F · t / (1 - F · τ_m)) (m - k + 1) ≤ α k / m`, i.e. (for `m ≥ 1`) the
+largest sum of the corrected null CDFs over at most `max (m - k) 0 + 1` coordinates is at most
+`α k` (natural subtraction truncates, so the count is `1` for every `k ≥ m`; `0` if no `t ∈ A`
+qualifies). At `k = m` this is `τ_m` when the null CDFs are nonnegative and vanish at `0`
+(`adbhSUCritical_self`). -/
 noncomputable def adbhSUCritical (α : ℝ) (F : Fin m → ℝ → ℝ) (A : Finset ℝ) (k : ℕ) : ℝ :=
   (insert 0 (A.filter fun t => t ≤ dbhSULastCritical α F A ∧
     (1 / m : ℝ) * maxSubsetSum (fun i => F i t / (1 - F i (dbhSULastCritical α F A))) (m - k + 1) ≤
@@ -285,38 +294,38 @@ theorem adbhSUCritical_le_last (k : ℕ) : adbhSUCritical α F A k ≤ dbhSULast
   · exact dbhSULastCritical_nonneg
   · exact (Finset.mem_filter.mp ht).2.1
 
-/-- For `α ≥ 0` the [A-DBH-SU] critical values are nondecreasing: raising `k` lowers the number
-`m - k + 1` of summed terms and raises the bound `α k`. -/
+/-- **Adaptive discrete critical values are nondecreasing.** Let
+$F_1, \dots, F_m : \mathbb{R} \to \mathbb{R}$ be arbitrary functions, $A$ a finite set of reals and
+$\alpha$ a level; division by zero is taken as zero. Let $\tau_m$ be the maximum of $0$ and all
+$t \in A$ with every $F_i(t) < 1$ and $\frac1m\sum_iF_i(t)/(1 - F_i(t)) \le \alpha$, and $\tau_k$
+the maximum of $0$ and all $t \in A$ with $t \le \tau_m$ and
+$\frac1m\sum_iF_i(t)/(1 - F_i(\tau_m)) \le \alpha k/m$ (the discrete Benjamini–Hochberg critical
+values). The adaptive critical value $\tilde\tau_k$ is the maximum of $0$ and all $t \in A$ with
+$t \le \tau_m$ and
+$\frac1m\Sigma_{m \mathbin{\dot-} k + 1}\big((F_i(t)/(1 - F_i(\tau_m)))_i\big) \le \alpha k/m$,
+where $\Sigma_r(x)$ is the largest value of $\sum_{i \in S}x_i$ over sets $S$ of at most $r$
+coordinates and $m \mathbin{\dot-} k + 1 = \max(m - k, 0) + 1$ uses truncated subtraction of natural
+numbers. If $\alpha \ge 0$, then $k \mapsto \tilde\tau_k$ is nondecreasing. -/
 theorem monotone_adbhSUCritical (hα : 0 ≤ α) : Monotone (adbhSUCritical α F A) := by
   intro k l hkl
-  apply Finset.max'_le
-  intro t ht
-  apply Finset.le_max'
-  simp only [Finset.mem_insert, Finset.mem_filter] at ht ⊢
-  rcases ht with rfl | ⟨htA, ht₁, ht₂⟩
-  · exact Or.inl rfl
-  · refine Or.inr ⟨htA, ht₁, le_trans ?_ (ht₂.trans ?_)⟩
-    · exact mul_le_mul_of_nonneg_left (maxSubsetSum_mono_right _ (by omega)) (by positivity)
-    · exact div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (by exact_mod_cast hkl) hα) (Nat.cast_nonneg _)
+  refine Finset.max'_subset _ (Finset.insert_subset_insert 0
+    (Finset.monotone_filter_right A fun t _ ⟨ht₁, ht₂⟩ => ⟨ht₁, le_trans ?_ (ht₂.trans ?_)⟩))
+  · exact mul_le_mul_of_nonneg_left (maxSubsetSum_mono_right _ (by omega)) (by positivity)
+  · exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast hkl) hα) (Nat.cast_nonneg _)
 
 /-- With nonnegative null CDFs vanishing at `0`, each [A-DBH-SU] critical value is at least the
-corresponding [DBH-SU] critical value: the sum of the `m - k + 1` largest terms is at most the
-full sum. -/
+corresponding [DBH-SU] critical value. -/
 theorem dbhSUCritical_le_adbhSUCritical (hFnn : ∀ i t, 0 ≤ F i t) (hF0 : ∀ i, F i 0 = 0)
     (k : ℕ) : dbhSUCritical α F A k ≤ adbhSUCritical α F A k := by
-  apply Finset.max'_le
-  intro t ht
-  apply Finset.le_max'
-  simp only [Finset.mem_insert, Finset.mem_filter] at ht ⊢
-  rcases ht with rfl | ⟨htA, ht₁, ht₂⟩
-  · exact Or.inl rfl
-  · refine Or.inr ⟨htA, ht₁, le_trans ?_ ht₂⟩
-    refine mul_le_mul_of_nonneg_left (maxSubsetSum_le_sum (fun i => ?_) _) (by positivity)
-    exact div_nonneg (hFnn _ _)
-      (sub_nonneg.mpr (lt_one_of_dbhSULastCritical (α := α) (A := A) hF0 i).le)
+  refine Finset.max'_subset _ (Finset.insert_subset_insert 0
+    (Finset.monotone_filter_right A fun t _ ⟨ht₁, ht₂⟩ => ⟨ht₁, le_trans ?_ ht₂⟩))
+  refine mul_le_mul_of_nonneg_left (maxSubsetSum_le_sum (fun i => ?_) _) (by positivity)
+  exact div_nonneg (hFnn _ _)
+    (sub_nonneg.mpr (lt_one_of_dbhSULastCritical (α := α) (A := A) hF0 i).le)
 
-/-- At `k = m` the [A-DBH-SU] critical value is `τ_m`. -/
+/-- With nonnegative null CDFs vanishing at `0`, the [A-DBH-SU] critical value at `k = m` is
+`τ_m`. -/
 theorem adbhSUCritical_self (hFnn : ∀ i t, 0 ≤ F i t) (hF0 : ∀ i, F i 0 = 0) :
     adbhSUCritical α F A m = dbhSULastCritical α F A :=
   le_antisymm (adbhSUCritical_le_last m)

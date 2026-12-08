@@ -213,20 +213,6 @@ lemma mpi_connWithin_transfer {omega omega' : ConfigSpace (Sym2 V)} {S : Set V}
       exact (show ((openSub G omega').induce S).Adj u v from hopen').reachable.trans ih
 
 omit [DecidableRel G.Adj] [Fintype V] [DecidableEq V] in
-lemma mpi_connEvent_determined_internal (S : Finset V) (o x : V) :
-    DeterminedBy (connEvent G (S : Set V) o {x}) (mpiInternalEdges (S : Set V)) := by
-  intro omega omega' hagree
-  constructor
-  · rintro ⟨ho, z, hzS, hz, hconn⟩
-    exact ⟨ho, z, hzS, hz,
-      mpi_connWithin_transfer (omega := omega) (omega' := omega') G
-        (fun e he => (hagree e he).symm) hconn⟩
-  · rintro ⟨ho, z, hzS, hz, hconn⟩
-    exact ⟨ho, z, hzS, hz,
-      mpi_connWithin_transfer (omega := omega') (omega' := omega) G
-        (fun e he => hagree e he) hconn⟩
-
-omit [DecidableRel G.Adj] [Fintype V] [DecidableEq V] in
 lemma mpi_connEventSet_determined_internal (S : Finset V) (o : V) (B : Set V) :
     DeterminedBy (connEvent G (S : Set V) o B) (mpiInternalEdges (S : Set V)) := by
   intro omega omega' hagree
@@ -239,6 +225,11 @@ lemma mpi_connEventSet_determined_internal (S : Finset V) (o : V) (B : Set V) :
     exact ⟨ho, z, hzS, hzB,
       mpi_connWithin_transfer (omega := omega') (omega' := omega) G
         (fun e he => hagree e he) hconn⟩
+
+omit [DecidableRel G.Adj] [Fintype V] [DecidableEq V] in
+lemma mpi_connEvent_determined_internal (S : Finset V) (o x : V) :
+    DeterminedBy (connEvent G (S : Set V) o {x}) (mpiInternalEdges (S : Set V)) :=
+  mpi_connEventSet_determined_internal G S o {x}
 
 omit [DecidableEq V] [DecidableRel G.Adj] in
 lemma mpi_target_not_mem_blockedSet (B : Set V) (omega : ConfigSpace (Sym2 V))
@@ -369,50 +360,66 @@ noncomputable def mpiPhi (beta : ℝ) (J : Sym2 V → ℝ)
       wprob (shk_edgeLaw beta J) (connEvent G (S : Set V) o {q.1})
 
 omit [DecidableRel G.Adj] in
+lemma mpi_wprob_eq_sum_inter_surfaces
+    (phi : Sym2 V → Bool → ℝ) (o : V) (B : Set V)
+    (C : Set (ConfigSpace (Sym2 V))) (hC : C ⊆ (mpiCrossingEvent G o B)ᶜ) :
+    wprob phi C =
+      ∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
+        wprob phi (C ∩ mpiSurfaceEvent G B S) := by
+  classical
+  unfold wprob
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro omega _
+  by_cases homega : omega ∈ C
+  · rw [Set.indicator_of_mem homega, one_mul]
+    have hncross : omega ∉ mpiCrossingEvent G o B := hC homega
+    let S0 := mpiBlockedSet G B omega
+    have hoS0 : o ∈ S0 := (mpi_not_crossing_iff_mem_blockedSet G o B omega).mp hncross
+    have hS0mem : S0 ∈ (Finset.univ.filter fun S : Finset V => o ∈ S) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hoS0⟩
+    symm
+    calc
+      (∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
+          (C ∩ mpiSurfaceEvent G B S).indicator (fun _ => (1 : ℝ)) omega *
+            pweight phi omega) =
+          (C ∩ mpiSurfaceEvent G B S0).indicator (fun _ => (1 : ℝ)) omega *
+            pweight phi omega := by
+        apply Finset.sum_eq_single S0
+        · intro S _ hSne
+          rw [Set.indicator_of_notMem]
+          · exact zero_mul _
+          · rintro ⟨_, heq⟩
+            exact hSne heq.symm
+        · exact fun hnot => False.elim (hnot hS0mem)
+      _ = pweight phi omega := by
+        have hmem : omega ∈ C ∩ mpiSurfaceEvent G B S0 :=
+          ⟨homega, show mpiBlockedSet G B omega = S0 from rfl⟩
+        rw [Set.indicator_of_mem hmem, one_mul]
+  · rw [Set.indicator_of_notMem homega, zero_mul]
+    symm
+    apply Finset.sum_eq_zero
+    intro S _
+    rw [Set.indicator_of_notMem]
+    · exact zero_mul _
+    · exact fun h => homega h.1
+
+omit [DecidableRel G.Adj] in
 lemma mpi_wprob_crossing_compl_eq_sum_surfaces
     (phi : Sym2 V → Bool → ℝ) (_hphi : ∀ e, phi e false + phi e true = 1)
     (o : V) (B : Set V) :
     wprob phi (mpiCrossingEvent G o B)ᶜ =
       ∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
         wprob phi (mpiSurfaceEvent G B S) := by
-  classical
-  unfold wprob
-  rw [Finset.sum_comm]
+  rw [mpi_wprob_eq_sum_inter_surfaces G phi o B (mpiCrossingEvent G o B)ᶜ subset_rfl]
   apply Finset.sum_congr rfl
-  intro omega _
-  by_cases hcross : omega ∈ mpiCrossingEvent G o B
-  · rw [Set.indicator_of_notMem (by simpa using hcross)]
-    rw [zero_mul]
-    symm
-    apply Finset.sum_eq_zero
-    intro S hS
-    rw [Set.indicator_of_notMem]
-    · exact zero_mul _
-    · intro hsurf
-      have hoS : o ∈ S := (Finset.mem_filter.mp hS).2
-      have hblocked : mpiBlockedSet G B omega = S := hsurf
-      have hob : o ∈ mpiBlockedSet G B omega := hblocked.symm ▸ hoS
-      exact (mpi_not_crossing_iff_mem_blockedSet G o B omega).mpr hob hcross
-  · rw [Set.indicator_of_mem (by simpa using hcross), one_mul]
-    let S0 := mpiBlockedSet G B omega
-    have hoS0 : o ∈ S0 := (mpi_not_crossing_iff_mem_blockedSet G o B omega).mp hcross
-    have hS0mem : S0 ∈ (Finset.univ.filter fun S : Finset V => o ∈ S) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hoS0⟩
-    symm
-    calc
-      (∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
-          (mpiSurfaceEvent G B S).indicator (fun _ => (1 : ℝ)) omega *
-            pweight phi omega) =
-          (mpiSurfaceEvent G B S0).indicator (fun _ => (1 : ℝ)) omega *
-            pweight phi omega := by
-        apply Finset.sum_eq_single S0
-        · intro S hSmem hSne
-          rw [Set.indicator_of_notMem]
-          · exact zero_mul _
-          · exact fun heq => hSne heq.symm
-        · exact fun hnot => False.elim (hnot hS0mem)
-      _ = pweight phi omega := by
-        rw [Set.indicator_of_mem (show omega ∈ mpiSurfaceEvent G B S0 from rfl), one_mul]
+  intro S hS
+  -- every configuration with blocked set `S ∋ o` is a non-crossing
+  have hsub : mpiSurfaceEvent G B S ⊆ (mpiCrossingEvent G o B)ᶜ := by
+    intro omega (hsurf : mpiBlockedSet G B omega = S)
+    exact (mpi_not_crossing_iff_mem_blockedSet G o B omega).mpr
+      (hsurf ▸ (Finset.mem_filter.mp hS).2)
+  rw [Set.inter_eq_right.mpr hsub]
 
 lemma mpi_wprob_compl (phi : Sym2 V → Bool → ℝ)
     (hphi : ∀ e, phi e false + phi e true = 1)
@@ -511,51 +518,6 @@ lemma mpi_conn_surface_subset_pivotalClosed (o : V) (B : Set V)
   have hclosed := mpi_boundary_edge_closed G B omega hsurf hx hy hadj
   exact ⟨hpiv, hclosed⟩
 
-omit [DecidableRel G.Adj] in
-lemma mpi_wprob_eq_sum_inter_surfaces
-    (phi : Sym2 V → Bool → ℝ) (o : V) (B : Set V)
-    (C : Set (ConfigSpace (Sym2 V))) (hC : C ⊆ (mpiCrossingEvent G o B)ᶜ) :
-    wprob phi C =
-      ∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
-        wprob phi (C ∩ mpiSurfaceEvent G B S) := by
-  classical
-  unfold wprob
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro omega _
-  by_cases homega : omega ∈ C
-  · rw [Set.indicator_of_mem homega, one_mul]
-    have hncross : omega ∉ mpiCrossingEvent G o B := hC homega
-    let S0 := mpiBlockedSet G B omega
-    have hoS0 : o ∈ S0 := (mpi_not_crossing_iff_mem_blockedSet G o B omega).mp hncross
-    have hS0mem : S0 ∈ (Finset.univ.filter fun S : Finset V => o ∈ S) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hoS0⟩
-    symm
-    calc
-      (∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
-          (C ∩ mpiSurfaceEvent G B S).indicator (fun _ => (1 : ℝ)) omega *
-            pweight phi omega) =
-          (C ∩ mpiSurfaceEvent G B S0).indicator (fun _ => (1 : ℝ)) omega *
-            pweight phi omega := by
-        apply Finset.sum_eq_single S0
-        · intro S _ hSne
-          rw [Set.indicator_of_notMem]
-          · exact zero_mul _
-          · rintro ⟨_, heq⟩
-            exact hSne heq.symm
-        · exact fun hnot => False.elim (hnot hS0mem)
-      _ = pweight phi omega := by
-        have hmem : omega ∈ C ∩ mpiSurfaceEvent G B S0 :=
-          ⟨homega, show mpiBlockedSet G B omega = S0 from rfl⟩
-        rw [Set.indicator_of_mem hmem, one_mul]
-  · rw [Set.indicator_of_notMem homega, zero_mul]
-    symm
-    apply Finset.sum_eq_zero
-    intro S _
-    rw [Set.indicator_of_notMem]
-    · exact zero_mul _
-    · exact fun h => homega h.1
-
 lemma mpi_boundaryJ_le_edgePivotal_surface (beta : ℝ) (J : Sym2 V → ℝ)
     (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
     (o : V) (B : Set V) (S : Finset V) (ho : o ∈ S) :
@@ -602,60 +564,6 @@ lemma mpi_boundaryJ_le_edgePivotal_surface (beta : ℝ) (J : Sym2 V → ℝ)
         intro e _ _
         exact mul_nonneg (hJ e)
           (wprob_nonneg (fun j b => shk_edgeLaw_nonneg beta J hbeta.le hJ j b) _)
-
-lemma mpi_surface_reassembly (beta : ℝ) (J : Sym2 V → ℝ)
-    (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
-    (o : V) (B : Set V) (m : ℝ)
-    (hm : ∀ S : Finset V, o ∈ S → m ≤ mpiPhi G beta J o S) :
-    (1 / beta) * m *
-        (1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B)) ≤
-      ∑ e ∈ G.edgeFinset, J e * wprob (shk_edgeLaw beta J)
-        (mpiPivotalClosed e (mpiCrossingEvent G o B)) := by
-  let P : Finset (Finset V) := Finset.univ.filter fun S => o ∈ S
-  have hmass : 1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B) =
-      ∑ S ∈ P, wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) := by
-    rw [← mpi_wprob_compl (shk_edgeLaw beta J) (shk_edgeLaw_sum_one beta J)]
-    exact mpi_wprob_crossing_compl_eq_sum_surfaces G
-      (shk_edgeLaw beta J) (shk_edgeLaw_sum_one beta J) o B
-  calc
-    (1 / beta) * m *
-        (1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B)) =
-      ∑ S ∈ P, (1 / beta) * m *
-        wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) := by
-          rw [hmass, Finset.mul_sum]
-    _ ≤ ∑ S ∈ P, ∑ e ∈ G.edgeFinset,
-        J e * wprob (shk_edgeLaw beta J)
-          (mpiPivotalClosed e (mpiCrossingEvent G o B) ∩ mpiSurfaceEvent G B S) := by
-      apply Finset.sum_le_sum
-      intro S hS
-      have hoS : o ∈ S := (Finset.mem_filter.mp hS).2
-      have hsurf : 0 ≤ wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) :=
-        wprob_nonneg (fun e b => shk_edgeLaw_nonneg beta J hbeta.le hJ e b) _
-      calc
-        (1 / beta) * m * wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) ≤
-          (1 / beta) * mpiPhi G beta J o S *
-            wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) := by
-              apply mul_le_mul_of_nonneg_right _ hsurf
-              exact mul_le_mul_of_nonneg_left (hm S hoS) (by positivity)
-        _ ≤ ∑ q ∈ shk_boundaryPairs G S,
-            J s(q.1, q.2) * wprob (shk_edgeLaw beta J)
-              (connEvent G (S : Set V) o {q.1} ∩ mpiSurfaceEvent G B S) :=
-          mpi_phi_surface_le_boundaryJ G beta J hbeta hJ o B S
-        _ ≤ ∑ e ∈ G.edgeFinset,
-            J e * wprob (shk_edgeLaw beta J)
-              (mpiPivotalClosed e (mpiCrossingEvent G o B) ∩ mpiSurfaceEvent G B S) :=
-          mpi_boundaryJ_le_edgePivotal_surface G beta J hbeta hJ o B S hoS
-    _ = ∑ e ∈ G.edgeFinset, J e * wprob (shk_edgeLaw beta J)
-        (mpiPivotalClosed e (mpiCrossingEvent G o B)) := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro e _
-      rw [← Finset.mul_sum]
-      congr 1
-      symm
-      exact mpi_wprob_eq_sum_inter_surfaces G (shk_edgeLaw beta J) o B
-        (mpiPivotalClosed e (mpiCrossingEvent G o B))
-        (mpi_pivotalClosed_subset_compl (isIncreasing_connEvent G Set.univ o B))
 
 lemma mpi_surface_reassembly_of_nonempty (beta : ℝ) (J : Sym2 V → ℝ)
     (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
@@ -717,6 +625,16 @@ lemma mpi_surface_reassembly_of_nonempty (beta : ℝ) (J : Sym2 V → ℝ)
       exact mpi_wprob_eq_sum_inter_surfaces G (shk_edgeLaw beta J) o B
         (mpiPivotalClosed e (mpiCrossingEvent G o B))
         (mpi_pivotalClosed_subset_compl (isIncreasing_connEvent G Set.univ o B))
+
+lemma mpi_surface_reassembly (beta : ℝ) (J : Sym2 V → ℝ)
+    (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
+    (o : V) (B : Set V) (m : ℝ)
+    (hm : ∀ S : Finset V, o ∈ S → m ≤ mpiPhi G beta J o S) :
+    (1 / beta) * m *
+        (1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B)) ≤
+      ∑ e ∈ G.edgeFinset, J e * wprob (shk_edgeLaw beta J)
+        (mpiPivotalClosed e (mpiCrossingEvent G o B)) :=
+  mpi_surface_reassembly_of_nonempty G beta J hbeta hJ o B m (fun S hoS _ => hm S hoS)
 
 /-! ## E. Russo's formula and the inequality -/
 
@@ -883,32 +801,6 @@ lemma mpi_hasDerivAt_wprob (beta : ℝ) (J : Sym2 V → ℝ)
   intro e _
   exact mpi_perEdge_beta_pivotal beta J A hA e
 
-/-- The mean-field differential inequality for inhomogeneous percolation: Russo's formula `∂_β P(o ↔
-B) = ∑_e J_e P(e closed pivotal)` and, if `φ(S) ≥ m` for all `S ∋ o`, `(m/β)(1 - P(o ↔ B)) ≤ ∂_β P(o
-↔ B)`. Reference: H. Duminil-Copin, V. Tassion, "A new proof of the sharpness of the phase
-transition for Bernoulli percolation and the Ising model", Comm. Math. Phys. 343 (2016) 725–745. -/
-lemma mpi_meanfield_perco (beta : ℝ) (J : Sym2 V → ℝ)
-    (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
-    (o : V) (B : Set V) (m : ℝ)
-    (hm : ∀ S : Finset V, o ∈ S → m ≤ mpiPhi G beta J o S) :
-    HasDerivAt
-        (fun b => wprob (shk_edgeLaw b J) (mpiCrossingEvent G o B))
-        (∑ e, J e * wprob (shk_edgeLaw beta J)
-          (mpiPivotalClosed e (mpiCrossingEvent G o B))) beta ∧
-      (1 / beta) * m *
-          (1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B)) ≤
-        ∑ e, J e * wprob (shk_edgeLaw beta J)
-          (mpiPivotalClosed e (mpiCrossingEvent G o B)) := by
-  refine ⟨mpi_hasDerivAt_wprob beta J (mpiCrossingEvent G o B)
-    (isIncreasing_connEvent G Set.univ o B), ?_⟩
-  have hs := mpi_surface_reassembly G beta J hbeta hJ o B m hm
-  apply hs.trans
-  apply Finset.sum_le_sum_of_subset_of_nonneg
-  · exact fun e he => Finset.mem_univ e
-  · intro e _ _
-    exact mul_nonneg (hJ e)
-      (wprob_nonneg (fun j b => shk_edgeLaw_nonneg beta J hbeta.le hJ j b) _)
-
 lemma mpi_meanfield_perco_of_nonempty (beta : ℝ) (J : Sym2 V → ℝ)
     (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
     (o : V) (B : Set V) (m : ℝ)
@@ -931,6 +823,24 @@ lemma mpi_meanfield_perco_of_nonempty (beta : ℝ) (J : Sym2 V → ℝ)
   · intro e _ _
     exact mul_nonneg (hJ e)
       (wprob_nonneg (fun j b => shk_edgeLaw_nonneg beta J hbeta.le hJ j b) _)
+
+/-- The mean-field differential inequality for inhomogeneous percolation: Russo's formula `∂_β P(o ↔
+B) = ∑_e J_e P(e closed pivotal)` and, if `φ(S) ≥ m` for all `S ∋ o`, `(m/β)(1 - P(o ↔ B)) ≤ ∂_β P(o
+↔ B)`. Reference: H. Duminil-Copin, V. Tassion, "A new proof of the sharpness of the phase
+transition for Bernoulli percolation and the Ising model", Comm. Math. Phys. 343 (2016) 725–745. -/
+lemma mpi_meanfield_perco (beta : ℝ) (J : Sym2 V → ℝ)
+    (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)
+    (o : V) (B : Set V) (m : ℝ)
+    (hm : ∀ S : Finset V, o ∈ S → m ≤ mpiPhi G beta J o S) :
+    HasDerivAt
+        (fun b => wprob (shk_edgeLaw b J) (mpiCrossingEvent G o B))
+        (∑ e, J e * wprob (shk_edgeLaw beta J)
+          (mpiPivotalClosed e (mpiCrossingEvent G o B))) beta ∧
+      (1 / beta) * m *
+          (1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B)) ≤
+        ∑ e, J e * wprob (shk_edgeLaw beta J)
+          (mpiPivotalClosed e (mpiCrossingEvent G o B)) :=
+  mpi_meanfield_perco_of_nonempty G beta J hbeta hJ o B m (fun S hoS _ => hm S hoS)
 
 lemma mpi_meanfield_perco_of_disjoint (beta : ℝ) (J : Sym2 V → ℝ)
     (hbeta : 0 < beta) (hJ : ∀ e, 0 ≤ J e)

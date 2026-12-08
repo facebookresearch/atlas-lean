@@ -85,39 +85,68 @@ private noncomputable def countWeight {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) (a : α) (r : ℕ) : ℝ :=
   ∑ ω : Fin N → α, if count ω a = r then sampleProb p ω else 0
 
-private theorem countWeight_zero_succ {α : Type*} [Fintype α] [DecidableEq α]
-    (N : ℕ) (p : α → ℝ) (a : α) :
-    countWeight (N + 1) p a 0 = (∑ b with b ≠ a, p b) * countWeight N p a 0 := by
+end WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
+
+namespace Domains.Biology.StatisticalGenetics.GoodTuring
+
+open Finset WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
+
+/-- For a finite species type `α` with decidable equality, an arbitrary weight function
+`p : α → ℝ`, a species `a : α` and natural numbers `N` and `r`, splitting off the first draw
+of a sample of size `N + 1`: the weight of samples with exactly `r` occurrences of `a` is
+`p a` times the weight of size-`N` samples `ω` with `1 + count ω a = r` (first draw `a`), plus
+`∑_{b ≠ a} p b` times `countWeight N p a r` (first draw not `a`). -/
+private theorem countWeight_succ_split {α : Type*} [Fintype α] [DecidableEq α]
+    (N : ℕ) (p : α → ℝ) (a : α) (r : ℕ) :
+    countWeight (N + 1) p a r =
+      p a * (∑ ω : Fin N → α, if 1 + count ω a = r then sampleProb p ω else 0) +
+        (∑ b with b ≠ a, p b) * countWeight N p a r := by
   unfold countWeight
   rw [sum_samples_succ]
   simp_rw [count_cons, sampleProb_cons]
   have h (b : α) (ω : Fin N → α) :
-      (if (if b = a then 1 else 0) + count ω a = 0 then p b * sampleProb p ω else 0) =
-      (if b ≠ a then p b else 0) * (if count ω a = 0 then sampleProb p ω else 0) := by
-    by_cases hb : b = a <;> by_cases hω : count ω a = 0 <;> simp [hb, hω]
-  simp_rw [h]
-  simp_rw [← mul_sum]
-  rw [← sum_mul]
-  simp only [sum_filter]
+      (if (if b = a then 1 else 0) + count ω a = r then p b * sampleProb p ω else 0) =
+      (if b = a then p b else 0) * (if 1 + count ω a = r then sampleProb p ω else 0) +
+      (if b ≠ a then p b else 0) * (if count ω a = r then sampleProb p ω else 0) := by
+    by_cases hb : b = a <;> simp [hb]
+  simp_rw [h, sum_add_distrib, ← mul_sum]
+  rw [← sum_mul, ← sum_mul]
+  simp [sum_filter]
+
+/-- For a finite species type `α` with decidable equality, an arbitrary weight function
+`p : α → ℝ`, an arbitrary function `g : α → ℝ` and natural numbers `N` and `r`, the
+expectation of `∑ₐ [count ω a = r] · g a` over samples `ω` of size `N`, with sample weights
+from `p`, is `∑ₐ g a * countWeight N p a r`. -/
+private theorem expect_sum_count_eq {α : Type*} [Fintype α] [DecidableEq α]
+    (N : ℕ) (p : α → ℝ) (g : α → ℝ) (r : ℕ) :
+    expect N p (fun ω => ∑ a, if count ω a = r then g a else 0) =
+      ∑ a, g a * countWeight N p a r := by
+  unfold expect countWeight
+  simp_rw [mul_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro a _
+  apply sum_congr rfl
+  intro ω _
+  by_cases h : count ω a = r <;> simp [h, mul_comm]
+
+end Domains.Biology.StatisticalGenetics.GoodTuring
+
+namespace WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
+
+open Finset Domains.Biology.StatisticalGenetics.GoodTuring
+
+private theorem countWeight_zero_succ {α : Type*} [Fintype α] [DecidableEq α]
+    (N : ℕ) (p : α → ℝ) (a : α) :
+    countWeight (N + 1) p a 0 = (∑ b with b ≠ a, p b) * countWeight N p a 0 := by
+  simp [countWeight_succ_split]
 
 private theorem countWeight_succ {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) (a : α) (r : ℕ) :
     countWeight (N + 1) p a (r + 1) =
       p a * countWeight N p a r + (∑ b with b ≠ a, p b) * countWeight N p a (r + 1) := by
-  unfold countWeight
-  rw [sum_samples_succ]
-  simp_rw [count_cons, sampleProb_cons]
-  have h (b : α) (ω : Fin N → α) :
-      (if (if b = a then 1 else 0) + count ω a = r + 1 then p b * sampleProb p ω else 0) =
-      (if b = a then p b else 0) * (if count ω a = r then sampleProb p ω else 0) +
-      (if b ≠ a then p b else 0) * (if count ω a = r + 1 then sampleProb p ω else 0) := by
-    by_cases hb : b = a
-    · have hc : 1 + count ω a = r + 1 ↔ count ω a = r := by omega
-      simp [hb, hc]
-    · simp [hb]
-  simp_rw [h, sum_add_distrib, ← mul_sum]
-  rw [← sum_mul, ← sum_mul]
-  simp [sum_filter]
+  rw [countWeight_succ_split]
+  simp [countWeight, add_comm 1]
 
 private theorem countWeight_zero {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) (a : α) :
@@ -142,38 +171,16 @@ private theorem expect_massSeen_zero {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) :
     expect N p (fun ω => massSeen p ω 0) =
       ∑ a, p a * (∑ b with b ≠ a, p b) ^ N := by
-  have hm (ω : Fin N → α) :
-      massSeen p ω 0 = ∑ a, if count ω a = 0 then p a else 0 := by
-    simp [massSeen, sum_filter]
-  unfold expect
-  simp_rw [hm, mul_sum]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro a _
-  rw [← countWeight_zero N p a]
-  unfold countWeight
-  rw [mul_sum]
-  apply sum_congr rfl
-  intro ω _
-  by_cases h : count ω a = 0 <;> simp [h, mul_comm]
+  simp [massSeen, sum_filter, expect_sum_count_eq, countWeight_zero]
 
 private theorem expect_freqOfFreq_one {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) :
     expect (N + 1) p (fun ω => (freqOfFreq ω 1 : ℝ)) =
       (N + 1) * ∑ a, p a * (∑ b with b ≠ a, p b) ^ N := by
-  have hf (ω : Fin (N + 1) → α) :
-      (freqOfFreq ω 1 : ℝ) = ∑ a, if count ω a = 1 then (1 : ℝ) else 0 := by
-    simp [freqOfFreq]
-  unfold expect
-  simp_rw [hf, mul_sum]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro a _
-  rw [← mul_assoc, ← countWeight_one N p a]
-  unfold countWeight
-  apply sum_congr rfl
-  intro ω _
-  by_cases h : count ω a = 1 <;> simp [h]
+  simp_rw [freqOfFreq, card_filter]
+  push_cast
+  rw [expect_sum_count_eq, mul_sum]
+  simp_rw [countWeight_one, one_mul, mul_assoc]
 
 /-- **The Good–Turing identity for the missing mass** (Good 1953, eq. 15 with `r = 0`, in
 total-mass form; its approximation is eq. 9): let `p` be a probability distribution on a finite
