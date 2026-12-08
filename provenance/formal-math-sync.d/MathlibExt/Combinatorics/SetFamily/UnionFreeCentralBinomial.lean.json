@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/UnionFreeCentralBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b0e1a93811a14d1cf369c837b6779efc3d477a83abb6387a21ed7df96545cf6", "rationale": "Moved from WantedExt/Combinatorics/UnionFreeFamiliesErdosProblem447Wanted.lean when the wanted bound was proved, preserving the names and statements. Also: I. t. s.  . h. e. a. d. e. r.  . k. e. e. p. s.  . t. h. e.  . r. e. c. o. r. d.  . i. d. s.  . o. f.  . t. h. e.  . r. e. t. i. r. e. d.  . w. a. n. t. e. d.  . m. o. d. u. l. e.  . W. a. n. t. e. d. E. x. t. /. C. o. m. b. i. n. a. t. o. r. i. c. s. /. U. n. i. o. n. F. r. e. e. F. a. m. i. l. i. e. s. E. r. d. o. s. P. r. o. b. l. e. m. 4. 4. 7. W. a. n. t. e. d. . l. e. a. n. . Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
