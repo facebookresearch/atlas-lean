@@ -14,7 +14,9 @@ $a, b$. The other joint eigenvectors of the $K_a$ are $Z$-flips of $|G\rangle$ a
 tableau of $|G\rangle$ is $(I \mid \Gamma)$, with $\Gamma$ the adjacency matrix, written by rows; Van den Nest, Dehaene and
 De Moor write the generators as columns, $\Gamma$ stacked above $I$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
