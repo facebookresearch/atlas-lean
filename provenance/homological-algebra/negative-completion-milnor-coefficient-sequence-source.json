@@ -1,0 +1,199 @@
+{
+  "schema": "homological-algebra-authored-source-binding-v1",
+  "source_origin": "Atlas-authored reusable mathematical APIs and importing clients",
+  "source_snapshot": "de928461303922883d128c8302233b09778ba369",
+  "source_tree": "18075f7336c989d303184c60c681e2b2e2b65b8c",
+  "source_aggregate": "4dc4b0a58167fc613fe981f4cce13c19c6132bf5338c2862f94d54bee89bd4c1",
+  "actual_public_input_commits": [
+    "1ac0d0b07c966b749554af1f2f0613bb55b613a4",
+    "f55c6a7a8b4ab9e383bc8467cf81a3a8d5ebfc6f",
+    "89f8e392a77b15d1bba9a5f8e13c21965973fda6",
+    "610aa183cf1c876022687ccdb865f9ed3f494461",
+    "070a14a7e9cbda90a0b123a6b914595181b09cb1",
+    "2d63a9670d55a45671a258463428bd2740c77b26"
+  ],
+  "canonical_reused_APIs": [
+    "ShortComplex.ShortExact.mapHomologyFunctorIso_inv_comp_\u03b4_naturality",
+    "HomologicalComplex.sequentialMilnorInjection_\u03c0",
+    "HomologicalComplex.sequentialMilnorEdge_\u03c0",
+    "HomologicalComplex.sequentialMilnorShortComplexMap",
+    "HomologicalComplex.mapHomologyFunctorIso",
+    "TensorColumnCoefficients.towerIso",
+    "TensorCompletionCoefficients.strict_limit_naturality",
+    "TensorCompletionCoefficients.comparison_naturality"
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorCoefficientEndpoints.lean",
+      "module": "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientEndpoints",
+      "bytes": 5896,
+      "sha256": "5ad9a86ce2e7f9b97b1fb8f535c171f79c16bc6f565e42cd8061fd8af89accaa",
+      "Lean_lines": 130,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientModels",
+        "MathlibExt.CategoryTheory.Limits.Shapes.SequentialLimOneCoefficientNaturality"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "861e108145f8ac8cbe00d386168e1adcf012903a"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorCoefficientFunctors.lean",
+      "module": "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientFunctors",
+      "bytes": 5698,
+      "sha256": "9a65eed6eb3c7178873515638e5e40e4f8813a40ebef3b775d28e1f22d082355",
+      "Lean_lines": 126,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality",
+        "Mathlib.CategoryTheory.ObjectProperty.FullSubcategory"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "4c198f2fa725a763e53cbb146433de3a06e28377"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorCoefficientModels.lean",
+      "module": "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientModels",
+      "bytes": 9303,
+      "sha256": "2dbe0c849fffbfa664b8d34c360d8d2d895eff8d8539b73384a77cfc994f56d7",
+      "Lean_lines": 190,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnor",
+        "MathlibExt.Algebra.Homology.SequentialCompletionCoefficients",
+        "MathlibExt.Algebra.Homology.HomologySequenceMap",
+        "Mathlib.Algebra.Homology.HomologicalComplexLimits"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "3995810a0e2fa00c79d0fb0a54d1ed57026b4faf"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorCoefficientNaturality.lean",
+      "module": "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality",
+      "bytes": 8938,
+      "sha256": "ae27b8ec987a629c036592f73295c0921de424db8a879c921f4182796165ae4a",
+      "Lean_lines": 190,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientSequence"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "01f0d037e92103ac2b5001897a779a7788843c50"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorCoefficientSequence.lean",
+      "module": "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientSequence",
+      "bytes": 7016,
+      "sha256": "5a8a086b20aaa98570c2892f717caaaf87c57a4e9817029655fce375c61a1692",
+      "Lean_lines": 150,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientEndpoints"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "dc583302da7fb39652eb7e299ba2f59d2bfae56a"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorHolimMilnorCoefficients.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorHolimMilnorCoefficients",
+      "bytes": 5749,
+      "sha256": "210dcac5c318553d6dc0502bcd062656d8e303e61e0660d7d97878c5fc16319a",
+      "Lean_lines": 121,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorMilnorCoefficients"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "2ef9aa993940a81efa85aacd0f054b22953cbcd3"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/TensorMilnorCoefficients.lean",
+      "module": "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorMilnorCoefficients",
+      "bytes": 9269,
+      "sha256": "be66e47b3a8187b22f09fe7a7440a4e8d793214c51b3e09f9eb423d41c0bfb30",
+      "Lean_lines": 180,
+      "written_examples": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality",
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.CompletionMilnor",
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorCoefficientNaturality"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "79509b8789f4a7a301ce85408ee0ff90bc766913"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/MilnorCoefficientDyadicClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.MilnorCoefficientDyadicClients",
+      "bytes": 6697,
+      "sha256": "e4bca9e7cc4f3a42ab09ef5b4e7ac210dbbadc03591ee692f57921553d9db721",
+      "Lean_lines": 138,
+      "written_examples": 4,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientNaturality",
+        "MathlibExt.Algebra.Category.ModuleCat.FiniteProjectiveLimits",
+        "MathlibExtTest.Algebra.Homology.SequentialHolimDoublingIntegers",
+        "MathlibExtTest.LinearAlgebra.TensorProduct.FiniteProjectiveProductInverseTests",
+        "Mathlib.Algebra.Homology.SingleHomology"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "487a160acd415041fd23f17ba62b02ddc3765d40"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/MilnorCoefficientFunctorClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.MilnorCoefficientFunctorClients",
+      "bytes": 6328,
+      "sha256": "816e59d696713a528cfd6a1ea19d0f3ac86276a5b298bd1e13bce39f2e63385e",
+      "Lean_lines": 130,
+      "written_examples": 5,
+      "imports": [
+        "MathlibExt.Algebra.Homology.SequentialMilnorCoefficientFunctors",
+        "MathlibExtTest.Algebra.Homology.NegativeCyclicMilnorPolynomialClients"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "cdb939fe924397cc89593e3568665d96aa9d45f9"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/MilnorCoefficientUnitProjectionClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.MilnorCoefficientUnitProjectionClients",
+      "bytes": 6070,
+      "sha256": "54c1600f8d03ca7f45517fab4c05e5569ebc8be1ca919efa2710b1b025e99e98",
+      "Lean_lines": 124,
+      "written_examples": 5,
+      "imports": [
+        "MathlibExtTest.Algebra.Homology.MilnorCoefficientFunctorClients"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "16c2e293bf61bea5ec75fc9e5293a9f35bef6ac7"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NegativeCyclicMilnorPolynomialClients.lean",
+      "module": "MathlibExtTest.Algebra.Homology.NegativeCyclicMilnorPolynomialClients",
+      "bytes": 15279,
+      "sha256": "8ed42a50dd3da0abb739028891c6f26ddebc02368932affa799b7281db49ee10",
+      "Lean_lines": 302,
+      "written_examples": 13,
+      "imports": [
+        "MathlibExt.Algebra.Homology.WeightedNegativeCyclic.TensorHolimMilnorCoefficients",
+        "MathlibExt.Algebra.Homology.ZeroDifferentialHomology",
+        "MathlibExtTest.Algebra.Homology.NegativeTensorCompletionClients"
+      ],
+      "source_origin": "Atlas-authored",
+      "blob": "d322e43f4c7629989031ea85610bd67f11709dbf"
+    }
+  ],
+  "Source_counts": {
+    "own_Lean_lines": 1781,
+    "production_Lean_lines": 1087,
+    "client_Lean_lines": 694,
+    "production_files": 7,
+    "client_files": 4,
+    "written_client_examples": 27
+  },
+  "mathematics": "Actual coefficient maps of Milnor injections and edges, natural Milnor functors, and negative-cyclic tensor/holim coefficient sequences",
+  "references": [
+    "Loday, Cyclic Homology, second edition, Section 5.1.9"
+  ],
+  "formal_upstream_origin_for_authored_source": null,
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
