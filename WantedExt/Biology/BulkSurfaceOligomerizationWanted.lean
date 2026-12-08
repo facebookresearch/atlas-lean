@@ -52,8 +52,8 @@ def outwardNormal {d : ℕ} (C : SmoothCell d) (x : Space d) : Space d :=
   gradient C.distance x
 
 /-- Laplace–Beltrami operator on the boundary, evaluated on a smooth ambient extension `g`.
-For signed distance `ρ`, this is `Δg − Hess(g)(n,n) − (Δρ) ∂ₙg`; on the boundary it depends
-only on the restriction of `g`. The sign convention is `Δ = div grad`. -/
+For signed distance `ρ`, this is `Δg − Hess(g)(n,n) − (Δρ) ∂ₙg`. The sign convention is
+`Δ = div grad`. -/
 def surfaceLaplacian {d : ℕ} (C : SmoothCell d) (g : Space d → ℝ) (x : Space d) : ℝ :=
   Laplacian.laplacian g x -
     (fderiv ℝ (fderiv ℝ g) x (outwardNormal C x)) (outwardNormal C x) -
@@ -79,12 +79,16 @@ structure Parameters (N : ℕ) where
   kg_pos : 0 < kg
   k_pos : ∀ j ∈ Finset.Icc 2 N, 0 < k j
 
-/-- Recruitment-feedback binding flux, positive from the cytosol onto the membrane. -/
+/-- Recruitment-feedback binding flux `(k₀ + k_b a_N) u − k_d a₁`, positive from the cytosol onto
+the membrane. -/
 def bindingFlux {N : ℕ} (P : Parameters N) (u a1 aN : ℝ) : ℝ :=
   (P.k0 + P.kb * aN) * u - P.kd * a1
 
-/-- Surface reaction terms for the monomer, dimer, largest oligomer, and intermediate oligomers.
-The separate dimer and largest-oligomer equations are used with `3 ≤ N`. -/
+/-- Surface reaction terms, used with `3 ≤ N` (`f` is `bindingFlux`): for the monomer
+`f − 2 k_m a₁² + 2 k₂ a₂ − k_g a₁ ∑_{l=2}^{N-1} a_l + ∑_{l=3}^{N} k_l a_l`; for the dimer
+`k_m a₁² − k_g a₁ a₂ − k₂ a₂ + k₃ a₃`; for `3 ≤ j ≤ N - 1`
+`k_g a₁ a_{j-1} − k_g a₁ a_j − k_j a_j + k_{j+1} a_{j+1}`; for the largest oligomer
+`k_g a₁ a_{N-1} − k_N a_N`. -/
 def reaction {N : ℕ} (P : Parameters N) (u : ℝ) (a : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j = 1 then
     bindingFlux P u (a 1) (a N) - 2 * P.km * a 1 ^ 2 + 2 * P.k 2 * a 2 -
@@ -98,10 +102,12 @@ def reaction {N : ℕ} (P : Parameters N) (u : ℝ) (a : ℕ → ℝ) (j : ℕ) 
     P.kg * a 1 * a (j - 1) - P.kg * a 1 * a j - P.k j * a j +
       P.k (j + 1) * a (j + 1)
 
-/-- Classical solutions in ambient-extension coordinates. They are continuous up to time zero,
-`C²` in space for positive times, and `C¹` in time with jointly continuous time derivatives on
-the compact bulk closure and membrane. The surface fields are restrictions of ambient extensions;
-no bulk evolution is imposed on those extensions. -/
+/-- Classical solutions, in ambient-extension coordinates, of `∂ₜu = D_u Δu` in the cell with
+`−D_u ∂ₙu = f(u, a₁, a_N)` on the membrane and `∂ₜa_j = D_j Δ_Γ a_j + R_j(u, a)` on the membrane for
+`1 ≤ j ≤ N`, all for `t > 0` (`f` is `bindingFlux`, `Δ_Γ` is `surfaceLaplacian`, `R_j` is
+`reaction`). They are continuous up to time zero, `C²` in space for positive times, and `C¹` in time
+with jointly continuous time derivatives on the compact bulk closure and membrane. The surface
+fields are restrictions of ambient extensions; no bulk evolution is imposed on those extensions. -/
 structure IsClassicalSolution {d N : ℕ} (C : SmoothCell d) (P : Parameters N)
     (u : ℝ → Space d → ℝ) (a : ℕ → ℝ → Space d → ℝ) : Prop where
   neighbourhood : ∃ V : Set (Space d), IsOpen V ∧ closure C.domain ⊆ V ∧
@@ -130,9 +136,11 @@ structure IsClassicalSolution {d N : ℕ} (C : SmoothCell d) (P : Parameters N)
     deriv (fun s => a j s x) t =
       P.D j * surfaceLaplacian C (a j t) x + reaction P (u t x) (fun l => a l t x) j
 
-/-- Classical solutions of the well-mixed reduced model. The cytosolic concentration evolves
-by the integrated membrane flux; the surface fields have classical ambient extensions.
-The parameter `Du` is unused in these reduced equations. -/
+/-- Classical solutions of the well-mixed reduced model: for `t > 0`,
+`|Ω| U'(t) = −∫_Γ f(U(t), a₁, a_N) ds` and `∂ₜa_j = D_j Δ_Γ a_j + R_j(U(t), a)` on the membrane for
+`1 ≤ j ≤ N` (`f` is `bindingFlux`, `Δ_Γ` is `surfaceLaplacian`, `R_j` is `reaction`); the surface
+fields have classical ambient extensions. The parameter `Du` is unused in these reduced
+equations. -/
 structure IsClassicalReducedSolution {d N : ℕ} (C : SmoothCell d) (P : Parameters N)
     (U : ℝ → ℝ) (a : ℕ → ℝ → Space d → ℝ) : Prop where
   cytosol_continuous : ContinuousOn U (Ici 0)
@@ -165,7 +173,8 @@ def totalMass {d : ℕ} (C : SmoothCell d) (N : ℕ) (u : ℝ → Space d → �
     (a : ℕ → ℝ → Space d → ℝ) (t : ℝ) : ℝ :=
   (∫ x in C.domain, u t x) + membraneMass C N a t
 
-/-- Cytosolic concentration determined nonlocally by membrane mass and conserved total mass. -/
+/-- Cytosolic concentration determined nonlocally by membrane mass and total mass:
+`|Ω|⁻¹ (M₀ − membraneMass(t))`. -/
 def closedCytosol {d : ℕ} (C : SmoothCell d) (N : ℕ)
     (a : ℕ → ℝ → Space d → ℝ) (M0 t : ℝ) : ℝ :=
   (volume C.domain).toReal⁻¹ * (M0 - membraneMass C N a t)
@@ -180,13 +189,13 @@ reaction–diffusion system on the membrane.
 
 The displayed separate dimer equation contains `a₃`, so this formulation uses `N ≥ 3`; the
 intermediate range is empty for `N = 3`. A smooth signed-distance neighbourhood represents the
-source's bounded smooth boundary. Nonempty finite positive bulk volume, finite surface area,
-and classical spatial and temporal regularity are explicit; they ensure the mass integrals
-are finite. The concentration fields are real valued with no sign restriction. Ambient extensions
-represent the boundary trace and induced Laplace–Beltrami operator. The reduced model has its own
-evolving cytosolic concentration and imposes neither the finite-diffusion bulk equation nor its
-Robin condition. This states the source's well-mixed reduction, without asserting convergence
-as cytosolic diffusivity tends to infinity.
+source's bounded smooth boundary. Nonempty finite positive bulk volume, finite surface area, and
+classical spatial and temporal regularity are explicit; they ensure the mass integrals are finite.
+The concentration fields are real valued with no sign restriction (the source takes all parameters
+and variables to be non-negative). Ambient extensions represent the boundary trace and induced
+Laplace–Beltrami operator. The reduced model has its own evolving cytosolic concentration and
+imposes neither the finite-diffusion bulk equation nor its Robin condition. This states the source's
+well-mixed reduction, without asserting convergence as cytosolic diffusivity tends to infinity.
 
 Source: L. M. Stolerman, M. Getz, S. G. Llewellyn Smith, M. Holst, P. Rangamani,
 "Stability Analysis of a Bulk–Surface Reaction Model for Membrane Protein Clustering",

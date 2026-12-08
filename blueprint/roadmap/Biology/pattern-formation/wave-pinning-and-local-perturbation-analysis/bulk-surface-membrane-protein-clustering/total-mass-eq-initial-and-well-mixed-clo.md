@@ -10,13 +10,13 @@ reaction–diffusion system on the membrane.
 
 The displayed separate dimer equation contains `a₃`, so this formulation uses `N ≥ 3`; the
 intermediate range is empty for `N = 3`. A smooth signed-distance neighbourhood represents the
-source's bounded smooth boundary. Nonempty finite positive bulk volume, finite surface area,
-and classical spatial and temporal regularity are explicit; they ensure the mass integrals
-are finite. The concentration fields are real valued with no sign restriction. Ambient extensions
-represent the boundary trace and induced Laplace–Beltrami operator. The reduced model has its own
-evolving cytosolic concentration and imposes neither the finite-diffusion bulk equation nor its
-Robin condition. This states the source's well-mixed reduction, without asserting convergence
-as cytosolic diffusivity tends to infinity.
+source's bounded smooth boundary. Nonempty finite positive bulk volume, finite surface area, and
+classical spatial and temporal regularity are explicit; they ensure the mass integrals are finite.
+The concentration fields are real valued with no sign restriction (the source takes all parameters
+and variables to be non-negative). Ambient extensions represent the boundary trace and induced
+Laplace–Beltrami operator. The reduced model has its own evolving cytosolic concentration and
+imposes neither the finite-diffusion bulk equation nor its Robin condition. This states the source's
+well-mixed reduction, without asserting convergence as cytosolic diffusivity tends to infinity.
 
 ## Sources
 
