@@ -27,10 +27,7 @@ The N-intertwined mean-field approximation (NIMFA) of SIS epidemics on a graph, 
 network Levins model `LevinsNetwork.IsSolution (β • A) (fun _ => δ)`: the spectral facts about
 its colonization matrix `β • A`.
 
-This module proves `nimfa_spectral_threshold`, which is
-`WantedExt.Biology.NIMFASpectralThresholdWanted.nimfa_spectral_threshold` (the theorem keeps
-its wanted-statement name, as the pinned interface requires; this file is the
-`Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold` module):
+This module proves `nimfa_spectral_threshold` with the pinned statement unchanged:
 for a finite connected simple undirected graph on at least two vertices with adjacency matrix
 `A`, infection rate `β > 0` and recovery rate `δ > 0`, the adjacency spectral radius `ρ` is a
 positive eigenvalue of `A` dominating every eigenvalue in real part, the NIMFA colonization
@@ -51,7 +48,7 @@ https://doi.org/10.1007/s00285-020-01542-6, Section 1 (`R₀ = ρ(S⁻¹B)` for 
 
 namespace Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
 
-open Filter Topology Matrix MathlibExt.Biology.Ecology
+open Matrix MathlibExt.Biology.Ecology
 
 /-- The spectral radius is at most `r ≥ 0` if every eigenvalue has modulus at most `r`. -/
 private theorem spectralRadius_le_ofReal {ι : Type*} [Fintype ι] [DecidableEq ι]
