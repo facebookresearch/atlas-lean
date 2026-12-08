@@ -19,7 +19,8 @@ $$R^\ast = \sigma^{-2},\qquad e_i^\ast = \lambda_i^{-1/2}\sigma^{-1}\frac{\zeta_
 
 ## Depends on
 
-- [Optimal total density of the ribosome flow model on a ring](../optimal-ribosome-density-in-ribosome-flow-models/optimal-total-density-of-the-ribosome-flow-model-on-a-ring.md)
+- [Sign of the slope of the RFMR translation rate](../optimal-ribosome-density-in-ribosome-flow-models/sign-of-the-slope-of-the-rfmr-translation-rate.md)
+- [Unique optimal total density of the RFMR](../optimal-ribosome-density-in-ribosome-flow-models/unique-optimal-total-density-of-the-rfmr.md)
 
 ## Expansion
 
