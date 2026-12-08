@@ -81,7 +81,7 @@ private theorem rem_lt (j k : ℕ) (hj : j < 2 ^ (k + 1)) :
     _ ≤ 2 ^ (k + 1) * 2 ^ (k + 1) := Nat.mul_le_mul_right _ hj1
     _ = 2 ^ (2 * k + 2) := hM.symm
 
-/-- The pairing value modulo `2 ^ (2 * k + 2)` is its low part. -/
+/-- When `j < 2 ^ (k + 1)`, the pairing value modulo `2 ^ (2 * k + 2)` is its low part. -/
 private theorem pairVal_mod (i j k : ℕ) (hj : j < 2 ^ (k + 1)) :
     (pairVal i j k) % (2 ^ (2 * k + 2)) = j * 2 ^ (k + 1) + 2 ^ k := by
   have hR : j * 2 ^ (k + 1) + 2 ^ k < 2 ^ (2 * k + 2) := rem_lt j k hj
