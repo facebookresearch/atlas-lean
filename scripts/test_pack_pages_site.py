@@ -116,6 +116,16 @@ def zlib_breaking(member: bytes) -> bytes:
     raise AssertionError("no single byte change makes zlib refuse the member")
 
 
+def tampered(page: bytes, size: int) -> bytes:
+    """The gzip member of another page than *page*, one byte changed, whose length is *size*, as pack writes members."""
+    for at in range(len(page)):
+        for byte in b"xyz":
+            other = page[:at] + bytes([byte]) + page[at + 1:]
+            if other != page and len(member := packing.deflate(other)) == size:
+                return member
+    raise AssertionError("no one-byte change keeps the member's length")
+
+
 def stored_page(out: Path, path: str) -> tuple[str, int, int, bytes]:
     """The place a small page of the copy names, and the member of its folder's bundle there, which must end with the
     trailer the place names."""
@@ -148,7 +158,9 @@ class PackTests(unittest.TestCase):
             title = re.search(r"<title>(.*)</title>", original.decode()).group(1)
             self.assertIn(f"<title>{title}</title>", small)
             src, place = re.search(r'<script src="([^"]+)" data-packed="([^"]+)"></script>', small).groups()
+            src, _, version = src.partition("?")
             self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(path), src)), packing.LOADER_PATH)
+            self.assertEqual(version, "v=2")
             self.assertEqual(place, f"packed-0.bin,{at},{size},{member[-8:].hex()}")
             self.assertEqual(small.count("<script"), 1)
             # A note that says why the page needs JavaScript, shown after two seconds, in one block of the archive.
@@ -158,7 +170,7 @@ class PackTests(unittest.TestCase):
             self.assertLessEqual(len(small.encode()), 512)
         member = packing.deflate((self.site / "mathlib/Topology/topological-spaces/index.html").read_bytes())
         # The place ends with the member's gzip trailer, its CRC-32 and length, by which the loader knows the member.
-        self.assertIn(f'src="../../../javascripts/pages-packing.js" data-packed="packed-0.bin,0,{len(member)},'
+        self.assertIn(f'src="../../../javascripts/pages-packing.js?v=2" data-packed="packed-0.bin,0,{len(member)},'
                       f'{member[-8:].hex()}"',
                       (self.out / "mathlib/Topology/topological-spaces/index.html").read_text())
         # A folder's bundle holds its pages one after another, in the order of their paths, and nothing else.
@@ -203,11 +215,31 @@ class PackTests(unittest.TestCase):
         self.assertEqual(packing.check(site, self.root / "out-tiny"), [])
         self.assertEqual(stored_page(self.root / "out-tiny", "roadmap/Big/p29.html")[:2], ("packed-29.bin", 0))
 
+    def test_every_page_loads_the_loader_by_its_versioned_address(self):
+        # The small pages and the pages that run the explorer or the map name one address of the loader, with the
+        # version of the small page's format as its query, so that a browser never pairs a new small page with an
+        # older loader it cached; check requires it, as stub and loader_tag write it.
+        self.assertEqual(packing.LOADER_VERSION, "?v=2")
+        for path in PACKED + EXPLORER:
+            self.assertEqual(re.findall(r'<script src="(?:\.\./)*javascripts/pages-packing\.js([^"]*)"',
+                                        (self.out / path).read_text()), ["?v=2"], path)
+        out = self.root / "unversioned"
+        shutil.copytree(self.out, out)
+        for path in (PACKED[0], EXPLORER[0]):
+            (out / path).write_bytes((out / path).read_bytes().replace(b"pages-packing.js?v=2", b"pages-packing.js"))
+        errors = packing.check(self.site, out)
+        self.assertIn(f"{EXPLORER[0]}: is not the site's page with {packing.LOADER_PATH} loaded first in its head",
+                      errors)
+        self.assertTrue(any(error.startswith(f"{PACKED[0]}: not the small page that opens it") for error in errors),
+                        errors)
+
     def test_other_pages_that_run_the_explorer_or_the_map_load_the_loader_before_any_other_script(self):
         for path in EXPLORER:
             original, packed = (self.site / path).read_bytes(), (self.out / path).read_bytes()
             src = re.match(rb'(?s).*?<head><script src="([^"]+)"></script>', packed).group(1).decode()
-            self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(path), src)), packing.LOADER_PATH)
+            file, _, version = src.partition("?")
+            self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(path), file)), packing.LOADER_PATH)
+            self.assertEqual(version, "v=2")
             self.assertEqual(packed.replace(f'<script src="{src}"></script>'.encode(), b"", 1), original)
             self.assertLess(packed.index(b"pages-packing.js"), packed.index(b"<script", packed.index(b"</script>")))
 
@@ -366,6 +398,13 @@ class PackTests(unittest.TestCase):
             trailer = re.search(rb',([0-9a-f]{16})"', small).group(1)
             path.write_bytes(small.replace(trailer, b"0" * 16))
 
+        def other_stream(out):
+            # A member of the same length whose deflate stream is another page's: caught by inflating it too.
+            _name, at, size, _member = stored_page(out, mathlib_page)
+            other = tampered((self.site / mathlib_page).read_bytes(), size)
+            data = (out / bundle).read_bytes()
+            (out / bundle).write_bytes(data[:at] + other + data[at + size:])
+
         def other_encoding(out):
             # The same page, with the same length and trailer, but a time stamp in the gzip header: it inflates to the
             # page, yet it is not the member pack writes.
@@ -452,6 +491,7 @@ class PackTests(unittest.TestCase):
             other_content: f"{mathlib_page}: not the small page that opens it from packed-0.bin",
             other_trailer: f"{mathlib_page}: not the small page that opens it from packed-0.bin",
             other_encoding: f"{mathlib_page}: does not come back from {bundle}",
+            other_stream: f"{mathlib_page}: its member in {bundle} at 0, ",
             missing_stored: f"{bundle}: missing", longer_bundle: f"{bundle}: has ",
             elsewhere: f"{PACKED[2]}: names packed-0.bin at 0, not where pack puts it",
             old_copy: f"{mathlib_page}.gz: not a file of the packed site",
@@ -632,6 +672,9 @@ def loader_files() -> dict[str, bytes]:
         "dependencies/other/x.json.gz": packing.deflate(b'{"other": true}'),
         **deployed("roadmap/F", EQUAL, ["p2", "p3"]), **deployed("roadmap/F", EQUAL, ["p1", "p2", "p3"], "stale:"),
         **deployed("roadmap/G", UNEQUAL, ["q2", "q3"]), **deployed("roadmap/G", UNEQUAL, ["q1", "q2", "q3"], "stale:"),
+        # H: the same deploy, but with the bundle of the deploy before in the browser's cache, and no stale small page.
+        **deployed("roadmap/H", EQUAL, ["p2", "p3"]),
+        "stale:roadmap/H/packed-0.bin": deployed("roadmap/H", EQUAL, ["p1", "p2", "p3"])["roadmap/H/packed-0.bin"],
     }
 
 
@@ -704,7 +747,7 @@ const window = {fetch: server};
 const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number,
   location: {href: site + "roadmap/index.html", hash: ""},
   document: {baseURI: site + "roadmap/index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js", getAttribute: () => null}}};
+             currentScript: {src: site + "javascripts/pages-packing.js?v=2", getAttribute: () => null}}};
 vm.createContext(context);
 const loader = fs.readFileSync(loaderPath, "utf8");
 vm.runInContext(loader, context);
@@ -778,7 +821,7 @@ const written = [], listeners = [];
 const note = {textContent: "This page is stored compressed: it opens with JavaScript.", style: {}};
 const document = {
   baseURI: site + pagePath, body: {appendChild: (node) => node},
-  currentScript: {src: site + "javascripts/pages-packing.js",
+  currentScript: {src: site + "javascripts/pages-packing.js?v=2",
                   getAttribute: (name) => name === attribute ? value : null},
   querySelector: () => note, createElement: () => ({style: {}}), addEventListener: () => {},
   open: () => written.push("open"), write: (text) => written.push(text), close: () => written.push("close"),
@@ -790,7 +833,8 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
 setTimeout(() => console.log(JSON.stringify({
   written, listeners, note: [note.textContent, note.style.visibility || null],
-  calls: calls.map(call => [call[1].slice(site.length), call[2], call[4], call[5]])})), 500);
+  calls: calls.map(call => [call[1].slice(site.length), call[2], call[4], call[5]]),
+  caches: calls.map(call => call[6])})), 500);
 """
 
     def run_node(self, script: str, *args: str) -> dict:
@@ -815,7 +859,7 @@ const window = {fetch: async (input, init) => {
 const context = {window, URL, Request, Response, TypeError, String,
   location: {href: site + "roadmap/index.html", hash: ""},
   document: {baseURI: site + "roadmap/index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js", getAttribute: () => null}}};
+             currentScript: {src: site + "javascripts/pages-packing.js?v=2", getAttribute: () => null}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
 (async () => {
@@ -875,8 +919,8 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         again = ["same-origin", False, "error", None, "no-cache", None]
         plain = ["same-origin", False, "follow", None, "default", None]
 
-        def member(url, asked):
-            return ["GET", url, "same-origin", False, "error", asked, "default", None]
+        def member(url, asked, cache="default"):
+            return ["GET", url, "same-origin", False, "error", asked, cache, None]
         self.assertEqual(out["calls"], [
             ["GET", f"{site}roadmap/Logic/index.html?v=2", *stored],
             member(f"{site}roadmap/Logic/packed-0.bin?v=2", logic),
@@ -891,7 +935,7 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
             ["GET", f"{site}roadmap/Gone/index.html", *stored],
             member(f"{site}roadmap/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}"),
             ["GET", f"{site}roadmap/Gone/index.html", *again],
-            member(f"{site}roadmap/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}"),
+            member(f"{site}roadmap/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}", "no-cache"),
             ["GET", f"{site}roadmap/missing.html", *stored],
             ["GET", f"{site}roadmap/redirected.html", *stored],
             ["GET", f"{site}roadmap/redirected.html", *again],
@@ -972,7 +1016,7 @@ const window = {fetch: server};
 const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number, Uint8Array,
   Math, location: {href: site + "index.html", hash: ""},
   document: {baseURI: site + "index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js", getAttribute: () => null}}};
+             currentScript: {src: site + "javascripts/pages-packing.js?v=2", getAttribute: () => null}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
 (async () => {
@@ -987,6 +1031,29 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
   console.log(JSON.stringify(out));
 })();
 """
+
+    def test_after_a_deploy_a_cached_bundle_never_opens_another_page(self):
+        # A deploy removed the first page of H, and the browser still caches H's bundle of the deploy before: the new
+        # small page of p2 names p2's place in the new bundle, where the cached one holds p1. The member's trailer does
+        # not check; the loader fetches the small page once more past the cache, then the member past the cache too,
+        # and opens p2. With the member's retry from the cache, it would find p1 again and give up.
+        size = len(packing.deflate(EQUAL["p1"]))
+        place = re.search(r'data-packed="([^"]+)"', loader_files()["roadmap/H/p2.html"].decode()).group(1)
+        self.assertEqual(place.split(",")[1:3], ["0", str(size)])
+        out = self.run_node(self.OPEN, "range", "roadmap/H/p2.html", "data-packed", place, "")
+        self.assertEqual(out["written"], ["open", EQUAL["p2"].decode(), "close"])
+        self.assertEqual(out["calls"], [["roadmap/H/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"],
+                                        ["roadmap/H/p2.html", "same-origin", "error", None],
+                                        ["roadmap/H/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"]])
+        self.assertEqual(out["caches"], ["default", "no-cache", "no-cache"])
+        for mode in ("range", "whole"):
+            with self.subTest(mode):
+                out = self.run_node(self.EXPLORE, mode, json.dumps(["roadmap/H/p2.html", "roadmap/H/p3.html"]))
+                self.assertEqual(out["answers"], [[200, EQUAL["p2"].decode()], [200, EQUAL["p3"].decode()]])
+                self.assertEqual(out["calls"][:4], [["roadmap/H/p2.html", None, "default"],
+                                                    ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
+                                                    ["roadmap/H/p2.html", None, "no-cache"],
+                                                    ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "no-cache"]])
 
     def test_after_a_deploy_a_cached_small_page_never_opens_another_page(self):
         # A deploy removed the first page of F, whose pages' members have equal sizes, and of G, whose members do not:
@@ -1055,7 +1122,7 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
                     self.assertEqual(out["note"], [f"This page is stored compressed and could not be opened: {why}.",
                                                    "visible"])
                 else:
-                    self.assertEqual(out, {"written": [], "listeners": [], "calls": [],
+                    self.assertEqual(out, {"written": [], "listeners": [], "calls": [], "caches": [],
                                            "note": ["This page is stored compressed: it opens with JavaScript.", None]})
 
 
