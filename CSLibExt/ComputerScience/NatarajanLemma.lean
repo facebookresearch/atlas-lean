@@ -145,7 +145,7 @@ private theorem sauerSum_le (n d : ℕ) :
   calc n.choose i ≤ n ^ i := Nat.choose_le_pow n i
     _ ≤ d.choose i * n ^ i := le_mul_of_one_le_left (Nat.zero_le _) h1
 
-/-- The binomial sum is at most the Sauer–Shelah sum times `k ^ (2 * d)`. -/
+/-- For `1 ≤ k`, the binomial sum is at most the Sauer–Shelah sum times `k ^ (2 * d)`. -/
 private theorem boundSum_le_sauerMul (k d n : ℕ) (hk : 1 ≤ k) :
     (∑ i ∈ Finset.range (d + 1), n.choose i * (k.choose 2) ^ i) ≤
       (∑ i ∈ Finset.range (d + 1), n.choose i) * k ^ (2 * d) := by
