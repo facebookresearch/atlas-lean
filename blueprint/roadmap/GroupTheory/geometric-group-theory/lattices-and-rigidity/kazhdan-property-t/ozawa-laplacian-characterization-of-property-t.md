@@ -8,8 +8,6 @@ $$
 \Delta_S^2 - \lambda \Delta_S = \sum_{i=1}^{k} \xi_i^* \xi_i \quad \text{in } \mathbb{R}[G].
 $$
 
-**Proof idea.** Property (T) is a spectral gap for $\Delta_S$ in the maximal group $C^*$-algebra; Ozawa's noncommutative Positivstellensatz turns this gap into the algebraic identity.
-
 ## Expansion
 
 Statement prerequisites:
