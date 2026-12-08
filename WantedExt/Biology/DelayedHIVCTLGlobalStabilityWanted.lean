@@ -29,7 +29,10 @@ noncomputable section
 /-- The compartments `(X, Y, V, Z)`: uninfected cells, infected cells, virus and CTLs. -/
 abbrev State := Fin 4 → ℝ
 
-/-- Parameters of the delayed HIV model with CTL response. -/
+/-- Parameters of the delayed HIV model with CTL response, nine real numbers: recruitment
+rate `λ` (`lambda`), uninfected-cell death rate `d`, infection rate `β` (`beta`), infected-cell
+death rate `a`, CTL killing rate `p`, viral burst size `N` (`burst`), viral clearance rate `μ`
+(`mu`), CTL proliferation rate `c` and CTL death rate `s`. -/
 structure Params where
   /-- Recruitment rate `λ`. -/
   lambda : ℝ
@@ -64,31 +67,41 @@ def Params.R1 (P : Params) : ℝ :=
   P.beta * P.burst * (P.lambda * P.c * P.mu - P.beta * P.s * P.a * P.burst) /
     (P.d * P.c * P.mu ^ 2)
 
-/-- The infection-free equilibrium. -/
+/-- The infection-free equilibrium `(λ / d, 0, 0, 0)`. -/
 def Params.infectionFree (P : Params) : State :=
   ![P.lambda / P.d, 0, 0, 0]
 
-/-- The immune-free infected equilibrium, biologically admissible when `R₀ > 1`. -/
+/-- The immune-free infected equilibrium
+`(μ / (β N), (β N λ - d μ) / (β N a), (β N λ - d μ) / (β μ), 0)`, biologically admissible when
+`R₀ > 1`. -/
 def Params.immuneFree (P : Params) : State :=
   ![P.mu / (P.beta * P.burst),
     (P.beta * P.burst * P.lambda - P.d * P.mu) / (P.beta * P.burst * P.a),
     (P.beta * P.burst * P.lambda - P.d * P.mu) / (P.beta * P.mu), 0]
 
-/-- The CTL-active equilibrium, used only when `R₁ > 1`. -/
+/-- The CTL-active equilibrium `(X, Y, a N Y / μ, a (R₁ - 1) / p)`, where
+`X = (λ c μ - β s a N) / (d c μ)` and `Y = s / (c X)`, used only when `R₁ > 1`. -/
 def Params.ctlActive (P : Params) : State :=
   let X := (P.lambda * P.c * P.mu - P.beta * P.s * P.a * P.burst) /
     (P.d * P.c * P.mu)
   let Y := P.s / (P.c * X)
   ![X, Y, P.a * P.burst * Y / P.mu, P.a * (P.R1 - 1) / P.p]
 
-/-- The stationary equations shared by the continuous model and its NSFD scheme. -/
+/-- The stationary equations at `e = (X, Y, V, Z)`: `λ - d X - β X V = 0`,
+`β X V - a Y - p Y Z = 0`, `a N Y - μ V = 0` and `c X Y Z - s Z = 0`, shared by the continuous
+model and its NSFD scheme. -/
 def IsEquilibrium (P : Params) (e : State) : Prop :=
   P.lambda - P.d * e 0 - P.beta * e 0 * e 2 = 0 ∧
     P.beta * e 0 * e 2 - P.a * e 1 - P.p * e 1 * e 3 = 0 ∧
     P.a * P.burst * e 1 - P.mu * e 2 = 0 ∧
     P.c * e 0 * e 1 * e 3 - P.s * e 3 = 0
 
-/-- The NSFD equations (3) for every `n ≥ 0`, with delay `τ = m φ`.
+/-- The NSFD scheme of Vaz and Torres (their equations (3)) for every `n ≥ 0`, with step `φ`
+and delay `τ = m φ`, writing `u k = (X_k, Y_k, V_k, Z_k)`:
+`(X_{n+1} - X_n) / φ = λ - d X_{n+1} - β X_{n+1} V_n`,
+`(Y_{n+1} - Y_n) / φ = β X_{n-m+1} V_{n-m} - a Y_{n+1} - p Y_{n+1} Z_n`,
+`(V_{n+1} - V_n) / φ = a N Y_{n+1} - μ V_{n+1}` and
+`(Z_{n+1} - Z_n) / φ = c X_n Y_{n+1} Z_n - s Z_{n+1}`.
 Integer indices retain the initial history; when `m = 0`, the infection term uses `X_{n+1}`. -/
 def IsSolution (P : Params) (φ : ℝ) (m : ℕ) (u : ℤ → State) : Prop :=
   ∀ n : ℕ,
