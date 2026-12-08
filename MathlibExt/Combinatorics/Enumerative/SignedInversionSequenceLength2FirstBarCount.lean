@@ -176,23 +176,29 @@ private def tailHeadEquiv (s : Bool) (m : ℕ) :
           hlt ⟨hb, lt_of_le_of_ne ha he⟩
         simp [he, hb]
 
+/-- Count words of length `n + 1` by their head: if `P (Fin.cons x e) ↔ Q x ∧ R x e` for all `x`
+and `e`, the words satisfying `P` form a finite type, `ι` is a `Fintype` and
+`E : ι ≃ {x // Q x}`, then the number of such words is `∑ a : ι, #{e // R (E a) e}`. -/
+private theorem card_cons_by_head {n : ℕ} {P : (Fin (n + 1) → Entry) → Prop}
+    {Q : Entry → Prop} {R : Entry → (Fin n → Entry) → Prop}
+    (h : ∀ x e, P (Fin.cons x e) ↔ Q x ∧ R x e) [Finite {e // P e}]
+    {ι : Type} [Fintype ι] (E : ι ≃ {x // Q x}) :
+    Nat.card {e // P e} = ∑ a : ι, Nat.card {e // R (E a).val e} := by
+  let reindex := (consEquiv P Q R h).trans (Equiv.sigmaCongrLeft E).symm
+  have := Finite.of_equiv _ reindex
+  have (c : ι) : Finite {e // R (E c).val e} :=
+    Finite.of_injective (Sigma.mk c : _ → Σ c, {e // R (E c).val e}) sigma_mk_injective
+  rw [Nat.card_congr reindex, Nat.card_sigma]
+
 private theorem tail_card_succ (s : Bool) (m n : ℕ) :
     Nat.card (Tail s m (n + 1)) =
       (m + 1) * Nat.card (Tail s m n) + ∑ a : Fin m, Nat.card (Tail s a.val n) := by
-  let splitHead := consEquiv
-    (fun e => Avoids s e ∧ ∀ i, Allowed s (m, true) (e i))
-    (Allowed s (m, true))
-    (fun x e => Avoids s e ∧ ∀ i, Allowed s (nextBound m x, true) (e i))
-    (tail_cons s m (n := n))
-  let reindex := splitHead.trans (Equiv.sigmaCongrLeft (tailHeadEquiv s m)).symm
-  let splitCases := Equiv.sumSigmaDistrib
-    (fun a => Tail s (nextBound m ((tailHeadEquiv s m) a).val) n)
   have left (a : Fin (m + 1)) : nextBound m ((tailHeadEquiv s m) (.inl a)).val = m := by
     by_cases ha : a.val = m <;> simp [nextBound, tailHeadEquiv, ha]
   have right (a : Fin m) : nextBound m ((tailHeadEquiv s m) (.inr a)).val = a.val := by
     simp [nextBound, tailHeadEquiv]
-  rw [Nat.card_congr (reindex.trans splitCases), Nat.card_sum, Nat.card_sigma, Nat.card_sigma]
-  simp [left, right]
+  rw [card_cons_by_head (tail_cons s m (n := n)) (tailHeadEquiv s m)]
+  simp [Fintype.sum_sum_type, left, right]
 
 private theorem card_word_zero (q : (Fin 0 → Entry) → Prop) (h : ∀ e, q e) :
     Nat.card {e // q e} = 1 := by
@@ -252,15 +258,8 @@ private def wordHeadEquiv (j : ℕ) :
 private theorem words_card_succ (s : Bool) (j n : ℕ) :
     Nat.card (Words s j (n + 1)) =
       (j + 1) * Nat.card (Words s (j + 1) n) + (j + 1) ^ (n + 1) := by
-  let splitHead := consEquiv (fun e => Avoids s e ∧ ∀ i, (e i).1 ≤ j + i.val)
-    (fun x => x.1 ≤ j) (wordTail s j) (word_cons s j (n := n))
-  let reindex := splitHead.trans (Equiv.sigmaCongrLeft (wordHeadEquiv j)).symm
-  let splitCases := Equiv.sumSigmaDistrib
-    (fun a => {e : Fin n → Entry // wordTail s j ((wordHeadEquiv j) a).val e})
-  let unbarredProduct := Equiv.sumCongr (Equiv.sigmaEquivProd (Fin (j + 1)) (Words s (j + 1) n))
-    (Equiv.refl (Σ a : Fin (j + 1), Tail s a.val n))
-  rw [Nat.card_congr (reindex.trans (splitCases.trans unbarredProduct)), Nat.card_sum,
-    Nat.card_prod, Nat.card_sigma, Nat.card_fin, sum_tail]
+  rw [card_cons_by_head (word_cons s j (n := n)) (wordHeadEquiv j)]
+  simp [Fintype.sum_sum_type, wordHeadEquiv, wordTail, sum_tail]
 
 private theorem words_card_factorial (s : Bool) (n j : ℕ) :
     j ! * Nat.card (Words s j n) =

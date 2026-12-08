@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OrderDivisibilityBijectionCyclicKourovka18Problem1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3a1f042980b1532ada70484701410842baf37039dfb766a270a3202d7e8c272", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5bc8752870a8183336e601ad02cdced162efbea8e5274616f568ebf7092ac4e4"}
+  ]
+}

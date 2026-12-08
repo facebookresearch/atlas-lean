@@ -80,6 +80,41 @@
 - [For m ≥ 2 and positive shared variance, naive mean variance is too low](variance-cluster-row-div-lt-mean.md)
 - [A nonempty cluster mean has variance at least the shared variance](le-variance-cluster-mean.md)
 
+## Plate effects, within-plate correlation and summation over cells
+
+- [Independent plate blocks give independent plate sums](i-indep-fun-plate-sum.md)
+- [Values on different plates are independent](indep-fun-count-of-i-indep-fun-block.md)
+- [Plate Variance nonneg](plate-variance-nonneg.md)
+- [Integral sq plate Effect](integral-sq-plate-effect.md)
+- [Integral plate Effect mul cell Bias](integral-plate-effect-mul-cell-bias.md)
+- [Integral count](integral-count.md)
+- [Within-plate covariance](covariance-count-same-plate.md)
+- [Different plates are uncorrelated](covariance-count-other-plate.md)
+- [Treating cells as independent replicates understates the variance](sum-variance-lt-variance-sum-count.md)
+- [Covariance count same Plate pos iff](covariance-count-same-plate-pos-iff.md)
+- [Cells on one plate are not independent replicates](not-indep-fun-same-plate.md)
+- [Cond Exp sum count](cond-exp-sum-count.md)
+- [Indep Fun plate Effect sum cell Bias](indep-fun-plate-effect-sum-cell-bias.md)
+- [Integral sum cell Bias](integral-sum-cell-bias.md)
+- [Variance sum cell Bias](variance-sum-cell-bias.md)
+- [Law of total variance for a sum of cells of one plate](variance-sum-count.md)
+- [The shared plate effect does not average out](mul-sq-le-variance-sum-count.md)
+- [Mul le variance count](mul-le-variance-count.md)
+- [Conditional variances add](cond-var-sum-count.md)
+- [Negative binomial cells](cond-var-sum-count-of-neg-binomial.md)
+- [Conditional coefficient of variation of a sum of cells of one plate](cond-cv2-sum-count-of-neg-binomial.md)
+- [Expected plate sum](integral-plate-sum.md)
+- [Plate sums of different plates are uncorrelated](covariance-plate-sum-of-ne.md)
+- [Unconditional plate variability](mul-sq-integral-le-variance-plate-sum.md)
+- [Dividing a plate sum by its latent bias sum](integral-plate-sum-div.md)
+- [Summation does not change the fold change](log-ratio-integral-plate-sum.md)
+- [Dividing by the latent bias sum does not change the fold change either](log-ratio-integral-plate-sum-div.md)
+- [A balanced plate-effect design is a random-intercept model](is-random-intercept-2.md)
+- [Pseudo-replication in the plate-effect model](pseudoreplication.md)
+- [Plate means are uncorrelated replicates](covariance-pseudobulk-2.md)
+- [One factor for two values](exists-cell-scale-iff.md)
+- [Tendsto cond CV2](tendsto-cond-cv2.md)
+
 ## Related topics
 
 - [Linear mixed models and BLUP](../../../Biology/quantitative-genetics/linear-mixed-models-and-blup/README.md): the Gaussian mixed model, the marginal and conditional laws of its response, and BLUP as a conditional expectation.
