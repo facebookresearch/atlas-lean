@@ -22,5 +22,6 @@ Determinant expansions and identities, determinants of special products and expo
 - [Closed-form determinants of small integer matrices](closed-form-determinants-of-small-integer-matric/README.md)
 - [Cross products under a real `3 × 3` matrix](cross-products-under-a-real-3-3-matrix/README.md)
 - [Has Deriv At det one add smul](has-deriv-at-det-one-add-smul.md)
+- [The determinant of a matrix with differentiable entries is differentiable](matrix-det.md)
 - [Has Deriv At nonsing Inv curve](has-deriv-at-nonsing-inv-curve.md)
 - [Has Deriv At log Det curve](has-deriv-at-log-det-curve.md)

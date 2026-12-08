@@ -26,6 +26,5 @@ Probability measures and laws of random variables, expected value and the change
 - [Distributional Problems, Rewinding and Forking](distributional-problems-and-rewinding/README.md)
 - [Product Spaces, Conditional Expectations and the Product Estimator](product-spaces-and-conditional-expectations/README.md)
 - [Random Embeddings, Random Orders and Samplers](random-embeddings-orders-and-samplers/README.md)
-- [Random embeddings, orders and samplers](random-embeddings-orders-and-samplers-2/README.md)
 - [Statistical Distance and Couplings](statistical-distance-and-couplings/README.md)
 - [Collision Statistics of IID Samples](collision-statistics-of-iid-samples/README.md)
