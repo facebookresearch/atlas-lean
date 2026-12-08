@@ -20,8 +20,7 @@ open Filter
 open scoped Topology
 
 /-- Notation for the firm's output `p * x * F n` at employment `n`: the aggregate
-state `p` times idiosyncratic productivity `x` times the production function `F`.
-Used in the docstring below; the declaration writes the product out. -/
+state `p` times idiosyncratic productivity `x` times the production function `F`. -/
 def firmOutput (p x : ℝ) (F : ℝ → ℝ) (n : ℝ) : ℝ :=
   p * x * F n
 
@@ -39,9 +38,7 @@ probability `f ∈ [0, 1]` and have flow value `b`; the discount factor is `β �
 and workers' bargaining power is `η ∈ (0, 1]`. A differentiable wage schedule `w`, for
 given `(p, x)`, solves the equation when
 `w n = η * (p * x * F' n - w' n * n + β * f * c / q) + (1 - η) * b` for all `n > 0`
-together with the wage-bill boundary condition `lim_{n → 0+} w n * n = 0`,
-under Stole–Zwiebel bargaining (Nash bargaining over the marginal surplus with each
-worker treated as marginal).
+together with the wage-bill boundary condition `lim_{n → 0+} w n * n = 0`.
 
 `F` and `w` are total functions on `ℝ` with every regularity and sign condition imposed
 on `(0, ∞)`; under the differentiability hypotheses `deriv` is the ordinary derivative
