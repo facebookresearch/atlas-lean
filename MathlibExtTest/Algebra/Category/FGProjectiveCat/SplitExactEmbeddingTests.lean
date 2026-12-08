@@ -163,3 +163,227 @@ example : (𝟭 (ModuleCat.{w} R)).IsExact ↔
     (C := ModuleCat.{w} R) (D := ModuleCat.{w} R) (𝟭 (ModuleCat.{w} R))
 
 end MathlibExtTest.FiniteProjectiveSplit
+
+namespace MathlibExtTest.FiniteProjectiveSplit
+
+/-!
+# Nonidentity base change of the split matrix sequence
+
+The admissible pushout of the first inclusion along right multiplication
+by `E₀₁` has the coordinates `(a,b) ↦ (a·E₀₁,b)` on the old middle term.
+The admissible pullback of the second projection has the coordinates
+`(a,b) ↦ (a,b·E₀₁)` into the old middle term. The two objects and their
+admissibility witnesses are chosen from the split exact structure's axioms.
+Their coordinate isomorphisms are proved from the respective universal
+properties, with the original complement coordinate unchanged.
+-/
+
+private abbrev pushMiddle : B ⟶ B :=
+  FGProjectiveCat.ofHom (rightE01Linear.prodMap (LinearMap.id : R →ₗ[R] R))
+
+private abbrev pullMiddle : B ⟶ B :=
+  FGProjectiveCat.ofHom ((LinearMap.id : R →ₗ[R] R).prodMap rightE01Linear)
+
+private structure AdmissiblePushoutData where
+  point : FGProjectiveCat R
+  newInclusion : A ⟶ point
+  oldMiddle : B ⟶ point
+  square : IsPushout rightE01 includeFirst newInclusion oldMiddle
+  admissible : IsAdmissibleMono newInclusion
+
+private lemma admissiblePushout_exists : Nonempty AdmissiblePushoutData := by
+  obtain ⟨P, inl, inr, h, hi⟩ := ExactCategory.admissibleMono_pushout A B includeFirst
+    (ExactCategory.isAdmissibleMono_f admissible) A rightE01
+  exact ⟨⟨P, inl, inr, h, hi⟩⟩
+
+private noncomputable def pushed : AdmissiblePushoutData :=
+  Classical.choice admissiblePushout_exists
+
+private lemma pushCoordinate_comm : rightE01 ≫ includeFirst = includeFirst ≫ pushMiddle := by
+  apply FGProjectiveCat.hom_ext
+  apply LinearMap.ext
+  intro a
+  rfl
+
+private noncomputable def pushCoordinates : pushed.point ⟶ B :=
+  pushed.square.desc includeFirst pushMiddle pushCoordinate_comm
+
+private lemma pushCoordinates_inclusion :
+    pushed.newInclusion ≫ pushCoordinates = includeFirst :=
+  pushed.square.inl_desc includeFirst pushMiddle pushCoordinate_comm
+
+private lemma pushCoordinates_middle :
+    pushed.oldMiddle ≫ pushCoordinates = pushMiddle :=
+  pushed.square.inr_desc includeFirst pushMiddle pushCoordinate_comm
+
+private abbrev pushCoordinatesInverse : B ⟶ pushed.point :=
+  retractFirst ≫ pushed.newInclusion + projectSecond ≫ includeSecond ≫ pushed.oldMiddle
+
+private lemma pushCoordinatesInverse_inclusion :
+    includeFirst ≫ pushCoordinatesInverse = pushed.newInclusion := by
+  apply FGProjectiveCat.hom_ext
+  apply LinearMap.ext
+  intro a
+  change pushed.newInclusion.hom.hom a + pushed.oldMiddle.hom.hom 0 =
+    pushed.newInclusion.hom.hom a
+  rw [map_zero, add_zero]
+
+private lemma pushCoordinatesInverse_middle :
+    pushMiddle ≫ pushCoordinatesInverse = pushed.oldMiddle := by
+  apply FGProjectiveCat.hom_ext
+  apply LinearMap.ext
+  rintro ⟨a, b⟩
+  have ha : pushed.newInclusion.hom.hom (rightE01Linear a) =
+      pushed.oldMiddle.hom.hom (a, 0) :=
+    congrArg (fun f : A ⟶ pushed.point => f.hom.hom a) pushed.square.w
+  change pushed.newInclusion.hom.hom (rightE01Linear a) +
+      pushed.oldMiddle.hom.hom (0, b) = pushed.oldMiddle.hom.hom (a, b)
+  rw [ha]
+  calc
+    _ = pushed.oldMiddle.hom.hom ((a, 0) + (0, b)) := (map_add _ _ _).symm
+    _ = pushed.oldMiddle.hom.hom (a, b) := by
+      change pushed.oldMiddle.hom.hom (a + 0, 0 + b) = pushed.oldMiddle.hom.hom (a, b)
+      rw [add_zero, zero_add]
+
+private noncomputable def pushCoordinateIso : pushed.point ≅ B where
+  hom := pushCoordinates
+  inv := pushCoordinatesInverse
+  hom_inv_id := by
+    apply pushed.square.hom_ext
+    · calc
+        _ = (pushed.newInclusion ≫ pushCoordinates) ≫ pushCoordinatesInverse :=
+          (Category.assoc _ _ _).symm
+        _ = includeFirst ≫ pushCoordinatesInverse :=
+          congrArg (fun f => f ≫ pushCoordinatesInverse) pushCoordinates_inclusion
+        _ = pushed.newInclusion := pushCoordinatesInverse_inclusion
+        _ = pushed.newInclusion ≫ 𝟙 pushed.point := (Category.comp_id _).symm
+    · calc
+        _ = (pushed.oldMiddle ≫ pushCoordinates) ≫ pushCoordinatesInverse :=
+          (Category.assoc _ _ _).symm
+        _ = pushMiddle ≫ pushCoordinatesInverse :=
+          congrArg (fun f => f ≫ pushCoordinatesInverse) pushCoordinates_middle
+        _ = pushed.oldMiddle := pushCoordinatesInverse_middle
+        _ = pushed.oldMiddle ≫ 𝟙 pushed.point := (Category.comp_id _).symm
+  inv_hom_id := by
+    apply FGProjectiveCat.hom_ext
+    apply LinearMap.ext
+    rintro ⟨a, b⟩
+    have ha : pushCoordinates.hom.hom (pushed.newInclusion.hom.hom a) = (a, 0) :=
+      congrArg (fun f : A ⟶ B => f.hom.hom a) pushCoordinates_inclusion
+    have hb : pushCoordinates.hom.hom (pushed.oldMiddle.hom.hom (0, b)) =
+        (rightE01Linear 0, b) :=
+      congrArg (fun f : B ⟶ B => f.hom.hom (0, b)) pushCoordinates_middle
+    change pushCoordinates.hom.hom (pushed.newInclusion.hom.hom a +
+      pushed.oldMiddle.hom.hom (0, b)) = (a, b)
+    rw [map_add, ha, hb, map_zero]
+    change (a + 0, 0 + b) = (a, b)
+    exact Prod.ext (add_zero _) (zero_add _)
+
+private structure AdmissiblePullbackData where
+  point : FGProjectiveCat R
+  newProjection : point ⟶ A
+  oldMiddle : point ⟶ B
+  square : IsPullback newProjection oldMiddle rightE01 projectSecond
+  admissible : IsAdmissibleEpi newProjection
+
+private lemma admissiblePullback_exists : Nonempty AdmissiblePullbackData := by
+  obtain ⟨P, fst, snd, h, hp⟩ := ExactCategory.admissibleEpi_pullback B A projectSecond
+    (ExactCategory.isAdmissibleEpi_g admissible) A rightE01
+  exact ⟨⟨P, fst, snd, h, hp⟩⟩
+
+private noncomputable def pulled : AdmissiblePullbackData :=
+  Classical.choice admissiblePullback_exists
+
+private lemma pullCoordinate_comm : projectSecond ≫ rightE01 = pullMiddle ≫ projectSecond := by
+  apply FGProjectiveCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  rfl
+
+private noncomputable def pullCoordinatesInverse : B ⟶ pulled.point :=
+  pulled.square.lift projectSecond pullMiddle pullCoordinate_comm
+
+private lemma pullCoordinatesInverse_projection :
+    pullCoordinatesInverse ≫ pulled.newProjection = projectSecond :=
+  pulled.square.lift_fst projectSecond pullMiddle pullCoordinate_comm
+
+private lemma pullCoordinatesInverse_middle :
+    pullCoordinatesInverse ≫ pulled.oldMiddle = pullMiddle :=
+  pulled.square.lift_snd projectSecond pullMiddle pullCoordinate_comm
+
+private abbrev pullCoordinates : pulled.point ⟶ B :=
+  (pulled.oldMiddle ≫ retractFirst) ≫ includeFirst + pulled.newProjection ≫ includeSecond
+
+private lemma pullCoordinates_projection :
+    pullCoordinates ≫ projectSecond = pulled.newProjection := by
+  apply FGProjectiveCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change 0 + pulled.newProjection.hom.hom x = pulled.newProjection.hom.hom x
+  exact zero_add _
+
+private lemma pullCoordinates_middle : pullCoordinates ≫ pullMiddle = pulled.oldMiddle := by
+  apply FGProjectiveCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  have hx : rightE01Linear (pulled.newProjection.hom.hom x) =
+      (pulled.oldMiddle.hom.hom x).2 :=
+    congrArg (fun f : pulled.point ⟶ A => f.hom.hom x) pulled.square.w
+  change ((pulled.oldMiddle.hom.hom x).1 + 0,
+      rightE01Linear (0 + pulled.newProjection.hom.hom x)) = pulled.oldMiddle.hom.hom x
+  rw [add_zero, zero_add]
+  exact Prod.ext rfl hx
+
+private noncomputable def pullCoordinateIso : pulled.point ≅ B where
+  hom := pullCoordinates
+  inv := pullCoordinatesInverse
+  hom_inv_id := by
+    apply pulled.square.hom_ext
+    · calc
+        _ = pullCoordinates ≫ (pullCoordinatesInverse ≫ pulled.newProjection) :=
+          Category.assoc _ _ _
+        _ = pullCoordinates ≫ projectSecond :=
+          congrArg (fun f => pullCoordinates ≫ f) pullCoordinatesInverse_projection
+        _ = pulled.newProjection := pullCoordinates_projection
+        _ = 𝟙 pulled.point ≫ pulled.newProjection := (Category.id_comp _).symm
+    · calc
+        _ = pullCoordinates ≫ (pullCoordinatesInverse ≫ pulled.oldMiddle) :=
+          Category.assoc _ _ _
+        _ = pullCoordinates ≫ pullMiddle :=
+          congrArg (fun f => pullCoordinates ≫ f) pullCoordinatesInverse_middle
+        _ = pulled.oldMiddle := pullCoordinates_middle
+        _ = 𝟙 pulled.point ≫ pulled.oldMiddle := (Category.id_comp _).symm
+  inv_hom_id := by
+    apply FGProjectiveCat.hom_ext
+    apply LinearMap.ext
+    rintro ⟨a, b⟩
+    have hp : pulled.newProjection.hom.hom (pullCoordinatesInverse.hom.hom (a, b)) = b :=
+      congrArg (fun f : B ⟶ A => f.hom.hom (a, b)) pullCoordinatesInverse_projection
+    have hm : pulled.oldMiddle.hom.hom (pullCoordinatesInverse.hom.hom (a, b)) =
+        (a, rightE01Linear b) :=
+      congrArg (fun f : B ⟶ B => f.hom.hom (a, b)) pullCoordinatesInverse_middle
+    change ((pulled.oldMiddle.hom.hom (pullCoordinatesInverse.hom.hom (a, b))).1, 0) +
+      (0, pulled.newProjection.hom.hom (pullCoordinatesInverse.hom.hom (a, b))) = (a, b)
+    rw [hm, hp]
+    change (a + 0, 0 + b) = (a, b)
+    exact Prod.ext (add_zero _) (zero_add _)
+
+example : IsAdmissibleMono pushed.newInclusion := pushed.admissible
+
+example : IsAdmissibleEpi pulled.newProjection := pulled.admissible
+
+example : (F.map (pushed.oldMiddle ≫ pushCoordinateIso.hom)).hom (e10, e00) =
+    (e11, e00) := by
+  change (pushed.oldMiddle ≫ pushCoordinates).hom.hom (e10, e00) = (e11, e00)
+  rw [pushCoordinates_middle]
+  change (e10 * e01, e00) = (e11, e00)
+  exact Prod.ext right_product rfl
+
+example : (F.map (pullCoordinateIso.inv ≫ pulled.oldMiddle)).hom (e00, e10) =
+    (e00, e11) := by
+  change (pullCoordinatesInverse ≫ pulled.oldMiddle).hom.hom (e00, e10) = (e00, e11)
+  rw [pullCoordinatesInverse_middle]
+  change (e00, e10 * e01) = (e00, e11)
+  exact Prod.ext rfl right_product
+
+end MathlibExtTest.FiniteProjectiveSplit

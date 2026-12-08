@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/ExactCategory/Split.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f5edab3c5e5db2d88f378d68a3fca600ba3dcadc3537e28348e9d494c0b62b54", "rationale": "The split Quillen exact structure on an arbitrary preadditive category with a zero object and binary biproducts is retained, with its composition, pushout/pullback and additive-functor laws. Normalize the Meta header and preserve author credit; mathematical documentation states the splitting equations and full additive-category hypotheses. The named w₁ calls use the current public split-composition API without changing data or universes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "01cc733964fdeb858e4a5eadc2f939695d1f7eaa27b61cfc11d004d261616af5"}
+  ]
+}

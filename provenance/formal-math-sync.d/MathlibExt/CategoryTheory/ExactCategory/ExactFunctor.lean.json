@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/ExactCategory/ExactFunctor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1f0ee51644eba7def190cfd99a1dafd41141e57bc1a50a0990553a7961837cdd", "rationale": "The exact-functor equivalence for canonical abelian exact structures is retained with independent source/target category universes. Normalize the Meta header and preserve author credit; mathematical documentation identifies the native finite-limit/finite-colimit and exactFunctor predicates.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0435b6fe774b794bb6aec4329efc3f01730e4dedd08dab8700578361d298e8c5"}
+  ]
+}
