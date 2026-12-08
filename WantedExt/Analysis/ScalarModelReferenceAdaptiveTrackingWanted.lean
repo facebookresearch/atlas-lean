@@ -63,26 +63,14 @@ reference `r`, every initial triple admits a unique solution on `[0, ∞)`. The 
 model state, parameter estimate and control stay bounded, and the tracking error tends
 to zero.
 
-The differential equations are read in the integral (Carathéodory) sense: trajectories are
-locally absolutely continuous and satisfy the integral equations from zero on each `[0, t]`;
-equivalently, the equations hold almost everywhere. No everywhere-differentiable solution is
-required, so jumps in the reference are allowed: if `r` jumps from `0` to `1` at time `1`
-and `xm₀ = 0`, the model trajectory has left derivative `0` and right derivative `1` at
-`t = 1`. Uniqueness concerns only nonnegative times. No convergence of the parameter
-estimate to `θ` is asserted.
+The differential equations are read in the integral (Carathéodory) sense: trajectories are locally
+absolutely continuous and satisfy the integral equations from zero on each `[0, t]`; equivalently,
+the equations hold almost everywhere. The reference may have jumps; the trajectories need not be
+differentiable at those times. Uniqueness concerns only nonnegative times. No convergence of the
+parameter estimate to `θ` is asserted.
 
-This is the bounded piecewise-continuous instance of
-`ControlTheory.scalar_model_reference_adaptive_tracking`, which asks for the same bounds,
-half-line uniqueness and error limit for the larger class of bounded locally integrable
-references; every bounded piecewise-continuous reference qualifies, and the model equations
-agree by `MathlibExt.Analysis.ODE.Caratheodory.isSolution_iff_integral`.
-
-Source: ATLAS, *Scalar model-reference adaptive tracking*,
-https://github.com/facebookresearch/atlas-lean. The page derives the adaptive law and
-Lyapunov identity and uses B. Farkas and S.-A. Wegner, *Variations on Barbălat's lemma*,
-American Mathematical Monthly 123(8) (2016), Theorem 1, https://arxiv.org/abs/1411.1611.
-The proved prerequisites are imported from `MathlibExt.Analysis.Control.Barbalat` and
-`MathlibExt.Analysis.ODE.MaximalSolution`. -/
+Source: B. Farkas and S.-A. Wegner, *Variations on Barbălat’s lemma*, American Mathematical Monthly
+123(8) (2016), https://arxiv.org/abs/1411.1611 (the convergence lemma only). -/
 theorem_wanted scalar_model_reference_adaptive_tracking
     (θ a_m γ : ℝ) (ha_m : 0 < a_m) (hγ : 0 < γ) (r : ℝ → ℝ)
     (hr : PiecewiseContinuousOnNonneg r)
