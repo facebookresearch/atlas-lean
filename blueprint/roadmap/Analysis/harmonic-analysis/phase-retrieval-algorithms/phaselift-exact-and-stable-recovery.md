@@ -13,10 +13,6 @@ $$
 
 and its leading rank-one approximation $\hat{x}$ satisfies $d_\sim(\hat{x}, x_0) \le C_0' \min\bigl(\|x_0\|_2, \frac{\|\eta\|_1}{m \|x_0\|_2}\bigr)$.
 
-## Expansion
-
-Decomposing this probabilistic recovery guarantee into elementary results requires: (i) proving the uniform $\ell_1 / \ell_2$ restricted-isometry / lower-bound property for Gaussian quadratic forms on rank-$\le 2$ Hermitian matrices via Mendelson's small-ball method or $\varepsilon$-net arguments with $m \ge c_0 n$; (ii) constructing the truncated Gaussian dual certificate $Y = m^{-1} \sum_j (|\langle a_j, u \rangle|^2 \mathbf{1}_{|\langle a_j, u \rangle| \le 3} - \beta) a_j a_j^*$ (where $u = x_0 / \|x_0\|_2$) and bounding $\|P_{T^\perp} Y\|_{\mathrm{op}}$ and $\|P_T(Y - I)\|_F$ via matrix Bernstein / sub-exponential concentration; and (iii) combining both with the deterministic dual-certificate optimality lemma and perturbation bounds for the leading eigenvector.
-
 ## Depends on
 
 - [PhaseLift matrix lifting and semidefinite relaxation](phaselift-lifting-and-sdp-relaxation.md)

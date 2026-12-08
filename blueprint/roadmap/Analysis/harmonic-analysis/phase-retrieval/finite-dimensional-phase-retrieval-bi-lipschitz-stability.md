@@ -8,10 +8,6 @@ $$
 c\,\inf_{\substack{\alpha \in \mathbb{K} \\ |\alpha| = 1}} \|x - \alpha y\|_2 \le \bigl\| |\Phi x| - |\Phi y| \bigr\|_2 \le C\,\inf_{\substack{\alpha \in \mathbb{K} \\ |\alpha| = 1}} \|x - \alpha y\|_2.
 $$
 
-Thus in finite dimensions, uniqueness and global Lipschitz stability are equivalent: restricting the signal space to a finite-dimensional frame satisfying the complement property (or complex injectivity) completely removes the infinite-dimensional instability exhibited by continuous Gabor phase retrieval.
-
-The proof uses homogeneity to restrict to the compact set $\{(x, y) \in \mathbb{K}^n \times \mathbb{K}^n : \|x\|_2^2 + \|y\|_2^2 = 1\}$: if the lower Lipschitz ratio $\||\Phi x_k| - |\Phi y_k|\|_2 / d_\sim(x_k, y_k)$ tended to $0$, passing to a convergent subsequence $(x_k, y_k) \to (x, y)$ gives either $x \not\sim y$ with $|\Phi x| = |\Phi y|$ (contradicting injectivity) or $y = \alpha x$ with a nonzero tangent direction $h = \lim (x_k - \alpha_k y_k)/\|x_k - \alpha_k y_k\|$ satisfying $\operatorname{Re}(\langle x, f_j \rangle \overline{\langle h, f_j \rangle}) = 0$ for all $j$, which in turn produces distinct points $x + ih$ or $x \pm h$ with equal magnitudes, contradicting injectivity (Bandeira–Cahill–Mixon–Nelson; Cahill–Casazza–Daubechies).
-
 ## Depends on
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
