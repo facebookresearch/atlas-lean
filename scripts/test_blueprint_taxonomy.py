@@ -224,7 +224,8 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         fields = [{"slug": "a", "subfields": [{"slug": "b", "subfields": [{"slug": "c", "subfields": [{"slug": "d"}]}]},
                                               {"slug": "e"}]},
                   {"slug": "f", "subfields": []}]
-        self.assertEqual([path for path, _ in wiki.taxonomy_folders(fields)], ["a", "a/b", "a/b/c", "a/b/c/d", "a/e", "f"])
+        self.assertEqual([path for path, _ in wiki.taxonomy_folders(fields)],
+                         ["a", "a/b", "a/b/c", "a/b/c/d", "a/e", "f"])
         # The committed taxonomy's placements are checked against the same paths (the test above), at any depth.
         taxonomy = wiki.load_taxonomy()
         for subject, entry in taxonomy["subjects"].items():

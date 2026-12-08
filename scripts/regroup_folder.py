@@ -952,7 +952,8 @@ def with_subfield(text: str, subject: str, field_slug: str, sub: dict) -> str:
                       "a subfield, so its subfields cannot be added to in place")
     edited = "\n".join(lines)
     before, after = json.loads(text), json.loads(edited)
-    dict(wiki.taxonomy_folders(before["subjects"][subject]["fields"]))[field_slug].setdefault("subfields", []).append(sub)
+    holder = dict(wiki.taxonomy_folders(before["subjects"][subject]["fields"]))[field_slug]
+    holder.setdefault("subfields", []).append(sub)
     if before != after:
         raise Refused("scripts/taxonomy.json: adding the subfield would change something else")
     return edited

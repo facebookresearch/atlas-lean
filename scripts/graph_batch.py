@@ -1199,9 +1199,9 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
     """The module, field and topic title a `Place:` line gives: `<module> -> <field>`, and ` | <topic title>` after
     them when it names the topic; ValueError if it is anything else. The module is written as scripts/taxonomy.json
     keys it, a path of Lean identifiers without `.lean`, and the field as `<subject>/<field>` or
-    `<subject>/<field>/<subfield>`, a subfield at any depth. A title is one line of at most TITLE_LIMIT printable characters, none of UNSAFE,
-    with no address (`://`), which GitHub would read as a reference, and no math the site would not show as such
-    (math_findings), as the folder pages show it.
+    `<subject>/<field>/<subfield>`, a subfield at any depth. A title is one line of at most TITLE_LIMIT printable
+    characters, none of UNSAFE, with no address (`://`), which GitHub would read as a reference, and no math the site
+    would not show as such (math_findings), as the folder pages show it.
     The error never repeats the line's text, which is untrusted."""
     match = PLACE_VALUE.fullmatch(value)
     if not match:

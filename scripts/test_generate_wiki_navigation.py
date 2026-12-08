@@ -105,7 +105,8 @@ class NavigationTests(unittest.TestCase):
         geometry = {**TAXONOMY["subjects"]["Geometry"], "fields": [differential]}
         placements = {
             "MathlibExt/Geometry/Falconer": {"to": "Geometry/differential/manifolds/riemannian", "title": "Hopf-Rinow"},
-            "MathlibExt/Geometry/Sofa": {"to": "Geometry/differential/manifolds/riemannian/spectral", "title": "Weyl law"},
+            "MathlibExt/Geometry/Sofa": {"to": "Geometry/differential/manifolds/riemannian/spectral",
+                                         "title": "Weyl law"},
         }
         taxonomy = {**TAXONOMY, "subjects": {**TAXONOMY["subjects"], "Geometry": geometry}, "placements": placements}
         targets = [_target(0), _target(1), _target(2, module="MathlibExt/Geometry/Sofa"),
@@ -122,7 +123,8 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(topic4.title, "Weyl law")
         wiki.assign_paths(tree, Path("Geometry"))
         self.assertEqual(topic4.path.parent.as_posix(), "Geometry/differential/manifolds/riemannian/spectral/weyl-law")
-        self.assertEqual(sub3.children[1].path.parent.as_posix(), "Geometry/differential/manifolds/riemannian/hopf-rinow")
+        self.assertEqual(sub3.children[1].path.parent.as_posix(),
+                         "Geometry/differential/manifolds/riemannian/hopf-rinow")
         # A path the taxonomy does not register is still refused, at any depth.
         unknown = {**taxonomy, "placements": {"MathlibExt/Geometry/Sofa": {
             "to": "Geometry/differential/manifolds/riemannian/nowhere", "title": "Weyl law"}}}
