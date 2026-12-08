@@ -187822,6 +187822,7 @@
 "WantedExt.Biology.BlahutArimotoContinuousOutputsWanted.objective": "451fd3e168f65fbc",
 "WantedExt.Biology.BlahutArimotoContinuousOutputsWanted.posterior": "255172ffd77edbec",
 "WantedExt.Biology.BlahutArimotoContinuousOutputsWanted.responseLaw": "9664703e9f5f284e",
+"WantedExt.Biology.BloodBicarbonateBufferWanted.blood_bicarbonate_buffer": "ac01082977464ad1",
 "WantedExt.Biology.BloodOxygenContentWanted.bloodOxygenContent": "9e6a61a559ec2623",
 "WantedExt.Biology.BloodOxygenContentWanted.blood_oxygen_content": "1e218df321c909f7",
 "WantedExt.Biology.BoltzmannFluxDistributionWanted.exists_boltzmannFluxDistribution": "cbf878ea6521c8bc",
