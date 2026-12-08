@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Computability/RE.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "298840623d9c5760ade80560a86f597c9b4fd2af7e3f697b219ca940143e8086", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3fc0b8e9a8511bab3d476810bd5c91fc55f6885a0c27729ccf9d998fcd24ab19"}
+  ]
+}
