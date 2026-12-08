@@ -18,7 +18,7 @@ Consider the [generalized fictitious default algorithm](generalized-fictitious-d
 
 - [Essential net worths exist, are unique and are monotone](essential-net-worths-exist-are-unique-and-monotone.md): monotonicity of $w^*$ in payments and price.
 - [Price-payment map is a monotone self-map](price-payment-map-is-a-monotone-self-map.md): $\Phi$ maps $[0, \bar p] \times [q_{\min}, q_0]$ into itself, so $(\bar p, q_0) \ge (p^+, q^+)$.
-- [Recursion for a default set converges to the greatest solution below its start](recursion-for-a-default-set-converges-to-the-greatest-solution-below-its-start.md): the recursion for each default set is non-increasing and converges to a solution of the system for $D_k$, which dominates every solution below its starting pair.
+- [Monotone recursion for a default set solves its system](recursion-for-a-default-set-converges-to-the-greatest-solution-below-its-start.md): the recursion for each default set is non-increasing and its limit solves the system for $D_k$.
 
 ## Sources
 
