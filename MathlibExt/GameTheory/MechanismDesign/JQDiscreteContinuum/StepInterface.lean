@@ -105,10 +105,10 @@ theorem strictAntiOn_div_odds {Y : ℝ → ℝ} {lam v U : ℝ} (hlam : 0 < lam)
 noncomputable def selectTop (Y : ℝ → ℝ) (d v U : ℝ) : ℝ :=
   sSup {p ∈ Ico v U | 1 < d * (1 + p / Y p)}
 
-/-- **Properties of `selectTop Y d v U`.** For `lam > 0`, `0 < v < U`, `Y` convex on `(0, U)`
-with `Y p = p / lam` on `(0, v]` and `p / lam < Y p` on `(v, U)`, `d > 0`, and `1 < d * (1 +
-lam)`, `ū = selectTop Y d v U` satisfies `v ≤ ū ≤ U`, `0 < d * p - (1 - d) * Y p` on `(0, ū)`,
-and `d * (1 + p / Y p) ≤ 1` on `(ū, U)`. -/
+/-- **Bounds on the selected cutoff and the transformed denominator.** For `lam > 0`, `0 < v <
+U`, `Y` convex on `(0, U)` with `Y p = p / lam` on `(0, v]` and `p / lam < Y p` on `(v, U)`, `d
+> 0`, and `1 < d * (1 + lam)`, `ū = selectTop Y d v U` satisfies `v ≤ ū ≤ U`, `0 < d * p - (1 -
+d) * Y p` on `(0, ū)`, and `d * (1 + p / Y p) ≤ 1` on `(ū, U)`. -/
 theorem selectTop_spec {Y : ℝ → ℝ} {lam v U d : ℝ} (hlam : 0 < lam) (hv : 0 < v)
     (hvU : v < U) (hY : ConvexOn ℝ (Ioo 0 U) Y) (hlin : ∀ p ∈ Ioc 0 v, Y p = p / lam)
     (hgt : ∀ p ∈ Ioo v U, p / lam < Y p) (hd0 : 0 < d) (hl : 1 < d * (1 + lam)) :

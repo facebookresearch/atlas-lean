@@ -248,13 +248,14 @@ theorem virtualLaw_dilateCurve_real_Iio_le (hc : 0 < c) (hr : ConcaveOn ℝ (Icc
 /-- **Preprocessing loss for any family below the dilated CDFs.** Let `0 < ε < 1` and for each
 `i ∈ s` let `D i, Ds i : ℝ → ℝ` be monotone `[0, 1]`-valued functions satisfying `Ds i x ≤ D i
 ((1 + ε) * x)` on `(1, Rinv ε]`, with integrable tails `1 - D i` on `(2, ∞)` and `(Rinv ε, ∞)`
-bounded by nonnegative `a i, b i` satisfying `∑ i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1
-+ b i) ≤ ε`. Then `(∫ x in Ioi 1, (1 - ∏ i ∈ s, D i x)) - ∫ x in Ioc 1 (Rinv ε), (1 - ∏ i ∈ s,
-Ds i x) ≤ 5 * ε`.
+whose respective integrals are bounded above by nonnegative `a i, b i` satisfying `∑ i ∈ s, log
+(1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤ ε`. Then `(∫ x in Ioi 1, (1 - ∏ i ∈ s, D i x)) -
+∫ x in Ioc 1 (Rinv ε), (1 - ∏ i ∈ s, Ds i x) ≤ 5 * ε`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.2–5.3 (preprocessing
-near-optimality; this one-sided comparison form is derived here from `preprocessing_loss_le`). -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.1, Algorithm 1, and §5.2,
+near-optimality (Lemmas 14–15); this one-sided comparison form is derived here from
+`preprocessing_loss_le`. -/
 theorem preprocessing_loss_le_of_le {ι : Type*} (s : Finset ι) {D Ds : ι → ℝ → ℝ} {a b : ι → ℝ}
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hD : ∀ i ∈ s, ∀ y, D i y ∈ Icc (0 : ℝ) 1)
     (hmono : ∀ i ∈ s, Monotone (D i)) (hDs : ∀ i ∈ s, ∀ y, Ds i y ∈ Icc (0 : ℝ) 1)
@@ -289,14 +290,15 @@ theorem preprocessing_loss_le_of_le {ι : Type*} (s : Finset ι) {D Ds : ι → 
 /-- **Preprocessing loss for the actual dilated curves.** Let `0 < ε < 1`, and for each `i ∈ s`
 let `rr i` be concave on `[0, 1]` with `rr i 1 ≥ 0` and `virtualQuantile (rr i) (1 + ε) < 1` (no
 continuity hypothesis on `rr i` is needed). Assume the virtual tails `1 - virtualCDF (rr i)` are
-integrable on `(2, ∞)` and `(Rinv ε, ∞)` with nonnegative upper bounds `a i, b i` satisfying `∑
-i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤ ε`. Then the original objective on
-`(1, ∞)` minus the truncated dilated objective on `(1, Rinv ε]` is at most `5 * ε`.
+integrable on `(2, ∞)` and `(Rinv ε, ∞)` with their respective integrals bounded above by
+nonnegative `a i, b i` satisfying `∑ i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤
+ε`. Then the original objective on `(1, ∞)` minus the truncated dilated objective on `(1, Rinv
+ε]` is at most `5 * ε`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.2–5.3 (Algorithm 1
-preprocessing loss; this curve-level corollary is derived here from
-`preprocessing_loss_le_of_le`). -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.1, Algorithm 1, and §5.2,
+near-optimality (Lemmas 14–15); this curve-level corollary is derived here from
+`preprocessing_loss_le_of_le`. -/
 theorem preprocessing_loss_dilateCurve {ι : Type*} (s : Finset ι) {rr : ι → ℝ → ℝ}
     {a b : ι → ℝ} {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i)) (hr1 : ∀ i ∈ s, 0 ≤ rr i 1)
