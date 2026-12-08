@@ -54,22 +54,21 @@ open Cslib.Nominal Cslib.Language
 /-- Size parameter of a single automaton: control states plus registers, plus one. -/
 def uraDimension (q r : ℕ) : ℕ := q + r + 1
 
-/-- The truncation bound `M` of Corollary 1 for `q` control states and `r` registers. -/
+/-- `partitionSizeBound (q * (r + 1) ^ r) r`, the bound `M` of Corollary 1 instantiated for `q`
+control states and `r` registers. -/
 def truncBound (q r : ℕ) : ℕ := partitionSizeBound (q * (r + 1) ^ r) r
 
-/-- A polynomial exponent bounding the truncation bound in terms of `uraDimension`. -/
+/-- `n + n * n + registerExponent n * n + 2 * registerExponent n + n + 3`. -/
 def truncExponent (n : ℕ) : ℕ :=
   n + n * n + registerExponent n * n + 2 * registerExponent n + n + 3
 
-/-- A polynomial exponent bounding the supports of truncated powerset states, and the number of
-registers of the derived deterministic register automaton. -/
+/-- `truncExponent n + n`. -/
 def truncRegisterExponent (n : ℕ) : ℕ := truncExponent n + n
 
-/-- A polynomial bounding the second exponent for orbits of truncated powerset states. -/
+/-- `2 * truncRegisterExponent n + 3`. -/
 def truncOrbitExponent (n : ℕ) : ℕ := 2 * truncRegisterExponent n + 3
 
-/-- A polynomial bounding the second exponent for configuration orbits of the derived
-deterministic register automaton. -/
+/-- `2 * truncRegisterExponent n + 4`. -/
 def truncDRAConfigExponent (n : ℕ) : ℕ := 2 * truncRegisterExponent n + 4
 
 /-! ### Numerical estimates -/
@@ -127,8 +126,8 @@ theorem truncBound_le (q r : ℕ) : truncBound q r ≤ 2 ^ truncExponent (uraDim
     _ = 2 ^ truncExponent n := by
       congr 1
 
-/-- **Exponential storage.** The truncation bound times the number of registers is at most
-`2 ^ truncRegisterExponent n`. -/
+/-- **Exponential storage.** The truncation bound `truncBound q r` times `r` is at most
+`2 ^ truncRegisterExponent n` for `n = q + r + 1`. -/
 theorem truncBound_mul_le (q r : ℕ) :
     truncBound q r * r ≤ 2 ^ truncRegisterExponent (uraDimension q r) := by
   have hrn : r ≤ uraDimension q r := by dsimp [uraDimension]; omega
@@ -136,8 +135,8 @@ theorem truncBound_mul_le (q r : ℕ) :
         Nat.mul_le_mul (truncBound_le q r) (hrn.trans (le_two_pow_self _))
     _ = _ := (pow_add _ _ _).symm
 
-/-- **Doubly exponential orbit count.** The orbit bound of `hasAtMostOrbits_truncState` at the
-truncation bound is at most `2 ^ (2 ^ truncOrbitExponent n)`. -/
+/-- **Doubly exponential orbit count.** `1 + (q + 1) ^ M * (M * r + 1) ^ (M * r) ≤
+2 ^ (2 ^ truncOrbitExponent n)` for `M = truncBound q r` and `n = q + r + 1`. -/
 theorem truncOrbitBound_le (q r : ℕ) :
     1 + (q + 1) ^ truncBound q r * (truncBound q r * r + 1) ^ (truncBound q r * r) ≤
       2 ^ (2 ^ truncOrbitExponent (uraDimension q r)) := by
@@ -177,8 +176,7 @@ theorem truncOrbitBound_le (q r : ℕ) :
 
 /-! ### Supports and orbits of truncated powerset states -/
 
-/-- Every truncated powerset state is supported by the at most `M * r` atoms stored in its
-configurations. -/
+/-- Every truncated powerset state is supported by some finite set of at most `M * r` atoms. -/
 theorem exists_supports_truncState (Q Atom : Type*) (r M : ℕ) (s : TruncState Q Atom r M) :
     letI := instMulActionTruncState Q Atom r M
     ∃ T : Finset Atom, T.card ≤ M * r ∧ MulAction.Supports (Equiv.Perm Atom) (T : Set Atom) s := by
@@ -246,6 +244,7 @@ theorem OrbitFiniteDA.accepts_equivariant (D : OrbitFiniteDA (Equiv.Perm Atom) A
   conv_lhs => rw [← D.accept_equivariant g]
   exact Set.smul_mem_smul_set_iff
 
+/-- Two prefixes reaching the same state of `D` have the same Myhill–Nerode class in `D.accepts`. -/
 theorem OrbitFiniteDA.mkClass_eq_of_eval_eq (D : OrbitFiniteDA (Equiv.Perm Atom) Atom S Q)
     {u v : List (S × Atom)} (h : D.eval u = D.eval v) :
     DataNerodeClass.mkClass (hL := D.accepts_equivariant) u = DataNerodeClass.mkClass v := by
@@ -363,10 +362,10 @@ theorem exists_dra_truncatedPowerset_elementary {Atom S Q : Type*} [Infinite Ato
         omega
 
 /-- **Theorem 4 automaton with Section 9 bounds.** For an unambiguous equality-register automaton
-`A` of size `n = |Q| + r + 1` whose reachable configurations all have nonempty languages, there is
-a syntactic deterministic register automaton with at most `2 ^ truncRegisterExponent n` registers
-and at most `2 ^ (2 ^ truncDRAConfigExponent n)` orbits of configurations, recognizing a
-sublanguage of `L(A)`, which is universal iff `A` is universal. -/
+`A` of size `n = Nat.card Q + r + 1` whose reachable configurations all have nonempty languages,
+there is a syntactic deterministic register automaton with a positive number of registers at most
+`2 ^ truncRegisterExponent n` and at most `2 ^ (2 ^ truncDRAConfigExponent n)` orbits of
+configurations, recognizing a sublanguage of `L(A)`, which is universal iff `A` is universal. -/
 theorem exists_dra_universal_iff_elementary {Atom S Q : Type*} [Infinite Atom] [Finite S]
     [Finite Q] {r : ℕ} (A : RegisterAutomaton (eqStructure Atom) S Q r)
     (hURA : A.IsUnambiguous)

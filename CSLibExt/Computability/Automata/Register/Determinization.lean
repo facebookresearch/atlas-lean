@@ -529,9 +529,7 @@ private theorem flatIdx_lt {M r : ℕ} (i : Fin M) (j : Fin r) : i.1 * r + j.1 <
     _ ≤ M * r := Nat.mul_le_mul_right r i.2
 
 /-- The truncated powerset state space `TruncState Q Atom r M` has at most
-`1 + (|Q| + 1) ^ M * (M * r + 1) ^ (M * r)` orbits over equality atoms: the overflow state, and an
-orbit for each choice of `M` optional control states and of an equality type of `M * r` optional
-register values. -/
+`1 + (Nat.card Q + 1) ^ M * (M * r + 1) ^ (M * r)` orbits under `Equiv.Perm Atom`. -/
 theorem hasAtMostOrbits_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (r M : ℕ) :
     letI := instMulActionTruncState Q Atom r M
     HasAtMostOrbits (Equiv.Perm Atom) (Set.univ : Set (TruncState Q Atom r M))
