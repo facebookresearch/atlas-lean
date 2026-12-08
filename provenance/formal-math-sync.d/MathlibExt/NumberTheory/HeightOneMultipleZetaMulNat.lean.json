@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HeightOneMultipleZetaMulNat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "deb2b8d4a70bf899afc5fa2d75869b2d24bb9c79bb456e0d274f8ae0d75e4a75", "rationale": "Moved from WantedExt/NumberTheory/HeightOneMultipleZetaSeriesWanted.lean when `hasSum_heightOneMultipleZeta_mul_nat_pow` was proved, and the `polyBernoulliPoly` definition from WantedExt/NumberTheory/BernoulliStirlingHarmonicWanted.lean; same names and statements. Also: Import polyBernoulliPoly from MathlibExt/NumberTheory/Bernoulli/PolyBernoulliPoly.lean. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
