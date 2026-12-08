@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.RankProduct
+public import Domains.Biology.Omics.RankProduct
 
 /-!
 # Tests for rank product counts and their integral upper bound
@@ -20,9 +20,9 @@ public import Domains.Biology.RankProduct
 
 @[expose] public section
 
-open Domains.Biology.RankProduct
+open Domains.Biology.Omics.RankProduct
 
-namespace DomainsTest.Biology.RankProduct
+namespace DomainsTest.Biology.Omics.RankProduct
 
 /-- Of the four rank pairs in `{1, 2}^2`, three have product at most `3`. -/
 theorem rankProductCount_two_two_three : rankProductCount 2 2 3 = 3 := by
@@ -44,4 +44,4 @@ theorem rankProductUpperBound_succ_half (n k : ℕ) :
     rankProductUpperBound n (k + 1) (1 / 2) = 0 := by
   norm_num [rankProductUpperBound]
 
-end DomainsTest.Biology.RankProduct
+end DomainsTest.Biology.Omics.RankProduct

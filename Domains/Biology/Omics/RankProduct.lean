@@ -31,7 +31,7 @@ vectors in `{1, …, n}^k` whose product is at most `ρ`. `rankProductUpperBound
 
 @[expose] public section
 
-namespace Domains.Biology.RankProduct
+namespace Domains.Biology.Omics.RankProduct
 
 open Finset MeasureTheory
 open scoped BigOperators
@@ -48,4 +48,4 @@ noncomputable def rankProductUpperBound (n : ℕ) : ℕ → ℝ → ℝ
           ∫ r in (1 : ℝ)..min ρ (n : ℝ), rankProductUpperBound n k (ρ / r)
       else 0
 
-end Domains.Biology.RankProduct
+end Domains.Biology.Omics.RankProduct

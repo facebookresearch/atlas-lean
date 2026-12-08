@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.RankProduct
+public import Domains.Biology.Omics.RankProduct
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Pi
@@ -22,7 +22,7 @@ public import Mathlib.Probability.UniformOn
 namespace WantedExt.Biology.RankProductIntegralBoundsWanted
 
 open Finset MeasureTheory ProbabilityTheory
-open Domains.Biology.RankProduct
+open Domains.Biology.Omics.RankProduct
 open scoped BigOperators ENNReal
 
 /-- Null distribution recursion and integral upper bound for the rank product.
