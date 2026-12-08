@@ -25,7 +25,7 @@ estimates, and T-values", Figure 2, https://doi.org/10.3389/fnins.2014.00001.
 
 @[expose] public section
 
-namespace Domains.Biology.EventRelatedFMRI
+namespace Matrix
 
 open scoped Matrix
 
@@ -55,4 +55,4 @@ public theorem contrastIdentifiable_iff_vanishes_on_kernel
       rw [Matrix.mulVec_sub, hβγ, sub_self]
     exact sub_eq_zero.mp ((dotProduct_sub c β γ).symm.trans (h (β - γ) hv))
 
-end Domains.Biology.EventRelatedFMRI
+end Matrix
