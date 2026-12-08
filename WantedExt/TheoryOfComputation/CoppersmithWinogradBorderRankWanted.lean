@@ -48,7 +48,7 @@ def HasTensorBorderRankAtMost {F : Type u} {A : Type v} {B : Type w} {C : Type x
 indexed by `Fin (q + 2)` in each factor, with coefficient array `t`. Then `T` is concise when
 each of its three flattenings has full rank `q + 2`: the matrices over `F` with entries
 `t a b c` read with rows indexed by one factor and columns by the product of the other two
-factors. Equivalently, `T` is contained in no proper subspace in any factor. -/
+factors. -/
 def IsConcise {F : Type u} [Field F] {q : ℕ}
     (T : TrilinearTensor F (Fin (q + 2)) (Fin (q + 2)) (Fin (q + 2))) : Prop :=
   let t := trilinearTensorCoefficients F _ _ _ T
@@ -59,12 +59,12 @@ def IsConcise {F : Type u} [Field F] {q : ℕ}
   Matrix.rank (fun (c : Fin (q + 2)) (ab : Fin (q + 2) × Fin (q + 2)) => t ab.1 ab.2 c) =
     q + 2
 
-/-- **The Coppersmith–Winograd tensor has border rank `q + 2`.** For every field `F` and
-every positive integer `q`, the Coppersmith–Winograd tensor `CW_q` over `F` has tensor border
-rank at most `q + 2` (it is a limit of tensors of rank `q + 2`). Moreover, no concise tensor
-in `(F^{q+2})^{⊗ 3}` has border rank less than `q + 2`: every concise trilinear tensor indexed
-by `Fin (q + 2)` in each factor has tensor border rank not at most `q + 1`. The tensor `CW_q`
-itself is concise, and in particular its tensor border rank is not at most `q + 1`.
+/-- **The Coppersmith–Winograd tensor has border rank `q + 2`.** For every field `F` and every
+positive integer `q`, the Coppersmith–Winograd tensor `CW_q` over `F` has tensor border rank at most
+`q + 2` (in the formal polynomial sense of `HasTensorBorderRankAtMost`). Moreover, no concise tensor
+in `(F^{q+2})^{⊗ 3}` has border rank less than `q + 2`: every concise trilinear tensor indexed by
+`Fin (q + 2)` in each factor has tensor border rank not at most `q + 1`. The tensor `CW_q` itself is
+concise, and in particular its tensor border rank is not at most `q + 1`.
 
 Source: D. Coppersmith and S. Winograd, *Matrix multiplication via arithmetic progressions*,
 Journal of Symbolic Computation 9 (1990), 251–280. -/
