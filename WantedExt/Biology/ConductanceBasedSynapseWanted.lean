@@ -34,7 +34,8 @@ def HyperpolarizingInhibitory (E_L E : ℝ) : Prop := E < E_L
 resting) potential `E_L` when `E = E_L`. -/
 def ShuntingInhibitory (E_L E : ℝ) : Prop := E = E_L
 
-/-- Leak plus synaptic conductance at time `t`. -/
+/-- The total membrane conductance at time `t`: the leak conductance `g_L` plus the sum of the
+`M` synaptic conductances, `g_L + ∑_k g_k(t)`. -/
 noncomputable def totalConductance (M : ℕ) (g_L : ℝ)
     (g : Fin M → ℝ → ℝ) (t : ℝ) : ℝ :=
   g_L + ∑ k, g k t
