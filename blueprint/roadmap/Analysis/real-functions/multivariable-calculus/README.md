@@ -32,5 +32,3 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - For change of oriented charts in top-form integration, see [the differential-geometry roadmap, §5.2](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1695-L1734).
 
 - [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)
-
-- [Poincare lemma for differential forms](poincare-lemma-for-differential-forms/README.md)
