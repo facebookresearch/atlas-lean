@@ -39,7 +39,7 @@ private theorem integral_pos_one (β γ : ℝ) (S I R : ℝ → ℝ)
     (hS₀ : 0 < S 0) (hI₀ : 0 < I 0) (htotal : S 0 + I 0 + R 0 = 1)
     (hgrow : (β / γ)⁻¹ < S 0) :
     0 < ∫ s in (0:ℝ)..1, I s := by
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ :=
+  obtain ⟨_, _, _, _, _, hmono, _, _, _, _, _⟩ :=
     peak_and_timeChange β γ S I R hsol hβ hγ hS₀ hI₀ htotal hgrow
   have h01 : (fun t => ∫ s in (0:ℝ)..t, I s) 0 < (fun t => ∫ s in (0:ℝ)..t, I s) 1 :=
     hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr zero_le_one) zero_lt_one
@@ -51,9 +51,9 @@ private theorem peak_below_initial (β γ : ℝ) (S I R : ℝ → ℝ)
     (hS₀ : 0 < S 0) (hI₀ : 0 < I 0) (htotal : S 0 + I 0 + R 0 = 1)
     (hgrow : (β / γ)⁻¹ < S 0) :
     ∃ tp : ℝ, 0 < tp ∧ IsMaxOn I (Ici 0) tp ∧ I tp < I 0 + S 0 := by
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ :=
+  obtain ⟨_, _, _, _, _, _, _, _, _, hex, _⟩ :=
     peak_and_timeChange β γ S I R hsol hβ hγ hS₀ hI₀ htotal hgrow
-  obtain ⟨tp, htp_pos, hmax, hS, hI, hmem, hτ, htime, hiff⟩ := hex
+  obtain ⟨tp, htp_pos, hmax, _, hI, _, _, _, _⟩ := hex
   refine ⟨tp, htp_pos, hmax, ?_⟩
   have hI' : I tp = I 0 + S 0 - (β / γ)⁻¹ * (1 + Real.log (β / γ * S 0)) := hI
   rw [hI']
@@ -72,9 +72,9 @@ private theorem maximizers_agree (β γ : ℝ) (S I R : ℝ → ℝ)
     (hS₀ : 0 < S 0) (hI₀ : 0 < I 0) (htotal : S 0 + I 0 + R 0 = 1)
     (hgrow : (β / γ)⁻¹ < S 0) (t₁ t₂ : ℝ) (ht₁ : t₁ ∈ Ici (0:ℝ)) (ht₂ : t₂ ∈ Ici (0:ℝ))
     (h1 : S t₁ = (β / γ)⁻¹) (h2 : S t₂ = (β / γ)⁻¹) : I t₁ = I t₂ := by
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ :=
+  obtain ⟨_, _, _, _, _, _, _, _, _, hex, _⟩ :=
     peak_and_timeChange β γ S I R hsol hβ hγ hS₀ hI₀ htotal hgrow
-  obtain ⟨tp, htp_pos, hmax, hS, hI, hmem, hτ, htime, hiff⟩ := hex
+  obtain ⟨_, _, _, _, _, _, _, _, hiff⟩ := hex
   have m1 : IsMaxOn I (Ici 0) t₁ := (hiff t₁ ht₁).mpr h1
   have m2 : IsMaxOn I (Ici 0) t₂ := (hiff t₂ ht₂).mpr h2
   exact le_antisymm (isMaxOn_iff.mp m2 t₁ ht₁) (isMaxOn_iff.mp m1 t₂ ht₂)
@@ -87,7 +87,7 @@ private theorem transformed_pos (β γ : ℝ) (S I R : ℝ → ℝ)
     ∀ u ∈ Ico (0:ℝ) (∫ s in Ici (0:ℝ), I s),
       0 < I 0 + S 0 * (1 - Real.exp (-β * u)) - γ * u := by
   intro u hu
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ :=
+  obtain ⟨_, _, _, _, _, _, _, _, hutime, _, _⟩ :=
     peak_and_timeChange β γ S I R hsol hβ hγ hS₀ hI₀ htotal hgrow
   exact (hutime u hu).1
 
@@ -98,7 +98,7 @@ private theorem susceptible_integrating (β γ : ℝ) (S I R : ℝ → ℝ)
     (hgrow : (β / γ)⁻¹ < S 0) :
     ∀ t ∈ Ici (0:ℝ), S t * Real.exp (β * (∫ s in (0:ℝ)..t, I s)) = S 0 := by
   intro t ht
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ :=
+  obtain ⟨_, _, _, _, _, _, _, hform, _, _, _⟩ :=
     peak_and_timeChange β γ S I R hsol hβ hγ hS₀ hI₀ htotal hgrow
   have hSt : S t = S 0 * Real.exp (-β * (∫ s in (0:ℝ)..t, I s)) := (hform t ht).2.2.1
   rw [hSt, mul_assoc, ← Real.exp_add]
@@ -115,7 +115,7 @@ private theorem peak_limit_two (S I R : ℝ → ℝ)
       atTop (𝓝 (1 - ((2:ℝ)/1)⁻¹ * (1 + Real.log ((2:ℝ)/1)))) := by
   have hfull :=
     peak_and_timeChange 2 1 S I R hsol (by norm_num) (by norm_num) hS₀ hI₀ htotal hgrow
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ := hfull
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hlimc⟩ := hfull
   have hpos : ∀ n : ℕ, 0 < (1:ℝ) - (1/4)*(1/((n:ℝ)+1)) ∧ 0 < (1:ℝ)/((n:ℝ)+1) ∧
       ((2:ℝ)/1)⁻¹ < 1 - (1/4)*(1/((n:ℝ)+1)) := by
     intro n
@@ -150,10 +150,10 @@ private theorem peak_value_two (S I R : ℝ → ℝ)
   have hI₀pos : 0 < I 0 := by rw [hI₀]; norm_num
   have htotal : S 0 + I 0 + R 0 = 1 := by rw [hS₀, hI₀, hR₀]; norm_num
   have hgrow : ((2:ℝ)/1)⁻¹ < S 0 := by rw [hS₀]; norm_num
-  obtain ⟨hInt, hEpos, hlimt, hτ0, hτd, hmono, hrange, hform, hutime, hex, hlimc⟩ :=
+  obtain ⟨_, _, _, _, _, _, _, _, _, hex, _⟩ :=
     peak_and_timeChange 2 1 S I R hsol (by norm_num) (by norm_num)
       hS₀pos hI₀pos htotal hgrow
-  obtain ⟨tp, htp_pos, hmax, hS, hI, hmem, hτ, htime, hiff⟩ := hex
+  obtain ⟨tp, htp_pos, hmax, _, hI, _, _, _, _⟩ := hex
   refine ⟨tp, htp_pos, hmax, ?_⟩
   have hI' : I tp = I 0 + S 0 - ((2:ℝ)/1)⁻¹ * (1 + Real.log (((2:ℝ)/1) * S 0)) := hI
   have hR : (2:ℝ)/1 = 2 := by norm_num
