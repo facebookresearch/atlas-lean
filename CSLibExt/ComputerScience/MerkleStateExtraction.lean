@@ -8,8 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Protocols.Commitment.MerkleVectorCommitment
+
+/-!
+# State extraction from multi-opening Merkle commitments
+
+`Cslib.Crypto.MerkleStateExtraction.extractTable` completes the accepted observations, and
+`Cslib.Crypto.MerkleStateExtraction.agrees` checks their consistency.
+`Cslib.Crypto.MerkleStateExtraction.collisionCandidate` scans conflicting openings;
+`Cslib.Crypto.MerkleStateExtraction.reduction` applies it to a prover's transcript.
+`Cslib.Crypto.MerkleStateExtraction.failureAdvantage` measures extraction failure.
+
+## Main results
+
+`Cslib.Crypto.MerkleStateExtraction.stateExtraction` proves consistency or a hash collision,
+bounds extraction failure by collision advantage, and transfers collision resistance under
+the stated reduction-admissibility hypothesis.
+
+## References
+
+D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
+Section 8.9, Theorem 8.8 (position binding and its collision reduction); J. Kilian,
+*A Note on Efficient Zero-Knowledge Proofs and Arguments*, STOC 1992. The multi-opening
+consistency and transcript extraction formulation is the consequence of position binding
+stated here.
+-/
 
 @[expose] public section
 
@@ -60,6 +83,68 @@ noncomputable def failureAdvantage {K D R : Type*} [DecidableEq D]
     let out := run k ρ
     !agrees (H.hash k) n out (extractTable (H.hash k) n default out))
 
+private theorem collision_of_conflict {D : Type*} [DecidableEq D] (H : D × D → D)
+    (n : ℕ) (default : D) (out : D × List (Fin n × D × List D))
+    (o o' : Fin n × D × List D) (ho : o ∈ out.2) (ho' : o' ∈ out.2)
+    (hi : o.1 = o'.1) (hne : o.2.1 ≠ o'.2.1)
+    (hv : MerkleTree.verify (Function.curry H) n o.1 o.2.1 o.2.2 out.1 = true)
+    (hv' : MerkleTree.verify (Function.curry H) n o'.1 o'.2.1 o'.2.2 out.1 = true) :
+    IsCollision H (collisionCandidate H n default out) := by
+  unfold collisionCandidate
+  split
+  next p hp =>
+    have h := List.find?_some hp
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨⟨hpos, hne'⟩, h₁⟩, h₂⟩ := h
+    rw [← hpos] at h₂
+    exact MerkleVectorCommitment.collision_of_openings hne' h₁ h₂
+  next hp =>
+    have hm : (o, o') ∈ out.2.flatMap (fun a => out.2.map fun b => (a, b)) :=
+      List.mem_flatMap.mpr ⟨o, ho, List.mem_map.mpr ⟨o', ho', rfl⟩⟩
+    have h := List.find?_eq_none.mp hp (o, o') hm
+    apply False.elim
+    apply h
+    simp only [Bool.and_eq_true, decide_eq_true_eq]
+    exact ⟨⟨⟨hi, hne⟩, hv⟩, hv'⟩
+
+private theorem agreement_or_collision {D : Type*} [DecidableEq D] (H : D × D → D)
+    (n : ℕ) (default : D) (out : D × List (Fin n × D × List D)) :
+    agrees H n out (extractTable H n default out) = true ∨
+      IsCollision H (collisionCandidate H n default out) := by
+  classical
+  by_cases hc : IsCollision H (collisionCandidate H n default out)
+  · exact Or.inr hc
+  · left
+    apply List.all_eq_true.mpr
+    intro o ho
+    by_cases hv : MerkleTree.verify (Function.curry H) n o.1 o.2.1 o.2.2 out.1 = true
+    · cases hf : out.2.find? (fun a => decide (a.1 = o.1) &&
+          MerkleTree.verify (Function.curry H) n a.1 a.2.1 a.2.2 out.1) with
+      | none =>
+        have h := List.find?_eq_none.mp hf o ho
+        simp [hv] at h
+      | some a =>
+        have ha := List.mem_of_find?_eq_some hf
+        have hp := List.find?_some hf
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hp
+        have heq : a.2.1 = o.2.1 := by
+          by_contra hne
+          exact hc (collision_of_conflict H n default out a o ha ho hp.1 hne hp.2 hv)
+        simp [hv, extractTable, hf, heq]
+    · simp [hv]
+
+private theorem failureAdvantage_le {K D R : Type*} [DecidableEq D]
+    (H : HashFamily K (D × D) D) (n : ℕ) (default : D) (coins : PMF R)
+    (run : K → R → D × List (Fin n × D × List D)) :
+    failureAdvantage H n default coins run ≤
+      collAdvantage H (reduction H n default coins run) := by
+  simp only [failureAdvantage, collAdvantage, collGame, reduction]
+  apply winProb_bind_map_mono
+  intro k _ ρ hf
+  rcases agreement_or_collision (H.hash k) n default (run k ρ) with ha | hc
+  · simp [ha] at hf
+  · exact decide_eq_true hc
+
 /-- **State extraction from multi-opening Merkle commitments.** Fix a polynomial `size` with
 natural coefficients, so that the table length at security parameter `s` is exactly
 `size.eval s` (hence nondecreasing in `s`), not merely polynomially bounded, and fix a
@@ -90,7 +175,7 @@ Section 8.9, Theorem 8.8 (position binding and its collision reduction); J. Kili
 *A Note on Efficient Zero-Knowledge Proofs and Arguments*, STOC 1992. The multi-opening
 consistency and transcript extraction formulation is the consequence of position binding
 stated here. -/
-theorem_wanted stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)]
+public theorem stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)]
     [∀ s, Nonempty (D s)] [∀ s, Nonempty (R s)]
     (H : (s : ℕ) → HashFamily (K s) (D s × D s) (D s))
     (size queries : Polynomial ℕ) (default : (s : ℕ) → D s)
@@ -115,6 +200,19 @@ theorem_wanted stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)
         (reduction (H s) (size.eval s) (default s) (coins s) (run s))) ∧
     NegligibleAdv (fun s =>
       failureAdvantage (H s) (size.eval s) (default s) (coins s) (run s))
+    := by
+  have _hqueries := hqueries
+  have hbound := fun s => failureAdvantage_le (H s) (size.eval s) (default s) (coins s) (run s)
+  refine ⟨?_, hbound, (hCR _ hred).mono hbound⟩
+  intro s k ρ
+  rcases agreement_or_collision ((H s).hash k) (size.eval s) (default s) (run s k ρ)
+      with ha | hc
+  · left
+    refine ⟨extractTable ((H s).hash k) (size.eval s) (default s) (run s k ρ), rfl, ?_⟩
+    intro o ho hv
+    have h := List.all_eq_true.mp ha o ho
+    simpa [hv] using h
+  · exact Or.inr hc
 
 end Cslib.Crypto.MerkleStateExtraction
 
