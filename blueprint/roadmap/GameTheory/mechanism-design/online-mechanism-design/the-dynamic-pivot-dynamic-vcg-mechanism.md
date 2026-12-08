@@ -10,7 +10,7 @@ Agent $i$'s continuation utility under the mechanism equals the total optimal co
 
 Statement prerequisites:
 
-- [Markov decision process](../../../ComputerScience/heuristic-search-and-planning/value-iteration/mdp.md)
+- [Markov decision process](../../../ComputerScience/artificial-intelligence/planning-and-decision-making/value-iteration/mdp.md)
 - [Vickrey–Clarke–Groves theorem](../vickrey-clarke-groves-mechanisms/is-incentive-compatible-groves.md)
 
 Proof prerequisites:

@@ -41,7 +41,7 @@ $$
 ## Background
 
 - [The Kalman filter gives the conditional law given the whole observation history](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/kalman-filter-is-the-full-history-posterior.md): exact Gaussian posterior special case.
-- [Recursive and batch Kalman updates agree](../../../ComputerScience/machine-learning/hidden-markov-and-kalman-laws/sequential-kalman-conditioning-over-observation/recursive-eq-batch.md): batch-vs-recursive Gaussian conditioning equivalence.
+- [Recursive and batch Kalman updates agree](../../../ComputerScience/machine-learning/probabilistic-graphical-models/sequential-kalman-conditioning-over-observation/recursive-eq-batch.md): batch-vs-recursive Gaussian conditioning equivalence.
 
 ## Sources
 

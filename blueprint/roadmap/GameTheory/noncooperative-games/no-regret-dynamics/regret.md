@@ -10,7 +10,7 @@ sequence of opponents' play.
 
 ## Background
 
-- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md): background, a no-regret algorithm; its loss bound makes the
+- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-regret/hedge-algorithm/README.md): background, a no-regret algorithm; its loss bound makes the
   average regret $O(\sqrt{\log n / T})$ with $n$ strategies.
 
 ## Sources

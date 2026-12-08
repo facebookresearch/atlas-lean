@@ -13,4 +13,4 @@ Semiseparable matrices are structured matrices whose blocks below the diagonal h
 
 ## Related topics
 
-- [Linear state-space sequence models](../../../ComputerScience/machine-learning/linear-state-space-sequence-models/README.md): the matrices by which these models act along the sequence.
+- [Linear state-space sequence models](../../../ComputerScience/machine-learning/sequence-and-graph-architectures/README.md): the matrices by which these models act along the sequence.

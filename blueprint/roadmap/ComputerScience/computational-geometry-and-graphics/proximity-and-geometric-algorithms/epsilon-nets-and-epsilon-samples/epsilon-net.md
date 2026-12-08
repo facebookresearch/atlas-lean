@@ -6,7 +6,7 @@ For $0 \le \varepsilon \le 1$, a subset $N \subseteq x$ (possibly a multiset) is
 
 ## Related topics
 
-- [Epsilon-net of a sample for a class of events](../../../machine-learning/pac-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/epsilon-net-of-a-sample.md): the corresponding notion for a class of events under a probability measure.
+- [Epsilon-net of a sample for a class of events](../../../machine-learning/pac-and-query-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/epsilon-net-of-a-sample.md): the corresponding notion for a class of events under a probability measure.
 
 ## Sources
 

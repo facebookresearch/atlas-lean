@@ -99,5 +99,5 @@ Adaptive heuristics are simple, myopic rules of behaviour for repeated games tha
 - [Correlated equilibria](../correlated-equilibria/README.md): the limit of regret matching, characterised by vanishing conditional regrets.
 - [Blackwell approachability](../blackwell-approachability/README.md): the theory behind regret-based strategies.
 - [No-regret dynamics](../no-regret-dynamics/README.md): unconditional regrets, Hannan consistency and coarse correlated equilibria.
-- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/README.md): a Hannan-consistent (no external regret) algorithm, an alternative to unconditional regret matching.
+- [Hedge algorithm](../../../ComputerScience/machine-learning/online-learning-and-regret/hedge-algorithm/README.md): a Hannan-consistent (no external regret) algorithm, an alternative to unconditional regret matching.
 - [Nash's theorem](../nash-s-theorem/README.md): the equilibria that uncoupled dynamics cannot guarantee to reach.

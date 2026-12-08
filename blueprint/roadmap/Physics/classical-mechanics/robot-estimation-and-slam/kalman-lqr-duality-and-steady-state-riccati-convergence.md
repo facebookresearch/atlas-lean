@@ -27,12 +27,12 @@ with time-varying predictor gain $L_k = F P_k^- H^\top (H P_k^- H^\top + R)^{-1}
 ## Depends on
 
 - [Kalman filter linear MMSE optimality without Gaussianity](kalman-filter-linear-mmse-optimality.md)
-- [The Riccati recursion converges to the stabilizing solution](../../../ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/riccati-recursion-converges-to-the-stabilizing-solution.md)
+- [The Riccati recursion converges to the stabilizing solution](../../../ComputerScience/machine-learning/mdp-policy-gradient-and-td-learning/linear-quadratic-regulator/riccati-recursion-converges-to-the-stabilizing-solution.md)
 
 ## Proof depends on
 
 - [Kalman filter linear MMSE optimality without Gaussianity](kalman-filter-linear-mmse-optimality.md)
-- [The Riccati recursion converges to the stabilizing solution](../../../ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/riccati-recursion-converges-to-the-stabilizing-solution.md)
+- [The Riccati recursion converges to the stabilizing solution](../../../ComputerScience/machine-learning/mdp-policy-gradient-and-td-learning/linear-quadratic-regulator/riccati-recursion-converges-to-the-stabilizing-solution.md)
 
 ## Background
 

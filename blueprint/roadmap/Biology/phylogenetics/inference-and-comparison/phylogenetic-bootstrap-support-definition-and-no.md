@@ -11,7 +11,7 @@ For a one-column alignment ($m=1$) every replicate equals $M$, so $\widehat s_B(
 ## Depends on
 
 - [Bootstrap support](../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/bootstrap-support.md)
-- [The Monte Carlo estimator is consistent](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/tendsto-mc-estimate.md)
+- [The Monte Carlo estimator is consistent](../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/monte-carlo-and-importance-sampling/tendsto-mc-estimate.md)
 
 ## Expansion
 

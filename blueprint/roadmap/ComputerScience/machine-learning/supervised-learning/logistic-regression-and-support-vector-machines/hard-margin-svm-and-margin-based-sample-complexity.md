@@ -17,7 +17,7 @@ A sound expansion has separate pages for:
 
 ## Proof depends on
 
-- [Generalization bound for norm-bounded linear predictors with Lipschitz loss](../../generalization-bounds-and-concentration/generalization-bound-for-norm-bounded-linear-predictors-with.md)
+- [Generalization bound for norm-bounded linear predictors with Lipschitz loss](../../generalization-and-concentration-bounds/rademacher-and-margin-bounds/generalization-bound-for-norm-bounded-linear-predictors-with.md)
 
 ## Related topics
 

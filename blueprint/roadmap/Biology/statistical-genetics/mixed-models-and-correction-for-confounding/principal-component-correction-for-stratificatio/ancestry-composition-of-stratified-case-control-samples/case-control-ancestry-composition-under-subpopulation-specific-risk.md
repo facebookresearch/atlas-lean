@@ -10,7 +10,7 @@ and that of the controls, $P(i \mid \bar c)$, is obtained by replacing $P(d = c 
 
 ## Depends on
 
-- [Bayes' rule for countably many hypotheses](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md): the subpopulation composition of cases and of controls
+- [Bayes' rule for countably many hypotheses](../../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/bayes-posterior-apply-singleton.md): the subpopulation composition of cases and of controls
 
 ## Expansion
 

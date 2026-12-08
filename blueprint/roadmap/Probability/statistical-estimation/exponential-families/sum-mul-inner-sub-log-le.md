@@ -16,7 +16,7 @@ This is the finite form of the variational representation (3.45), $A(\theta) = \
 ## Background
 
 - [Gibbs variational principle](../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/is-greatest-integral-sub-kl-div.md): the general statement over measures, of which this is the uniform-base-measure case on a finite set.
-- [The ELBO is a lower bound](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/elbo-le-log-evidence.md): the same inequality, read as a bound on the log evidence; mean-field inference restricts $q$ to product distributions.
+- [The ELBO is a lower bound](../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/mean-field-variational-inference/elbo-le-log-evidence.md): the same inequality, read as a bound on the log evidence; mean-field inference restricts $q$ to product distributions.
 
 ## Sources
 

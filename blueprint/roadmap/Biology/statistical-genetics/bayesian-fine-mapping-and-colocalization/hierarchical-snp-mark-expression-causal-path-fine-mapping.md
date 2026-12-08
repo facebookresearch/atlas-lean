@@ -25,7 +25,7 @@ from which credible sets of SNPs, of marks, and of whole SNP→mark→gene paths
 ## Depends on
 
 - [Credible set of variants](is-credible-set.md)
-- [Bayes posterior](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior.md): the path posterior
+- [Bayes posterior](../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/bayes-posterior.md): the path posterior
 
 ## Proof depends on
 

@@ -15,4 +15,4 @@ Generalization theory in the interpolating and overparameterized regimes: the mi
 ## Related topics
 
 - [Benign overfitting of minimum-norm interpolation in linear regression](../benign-overfitting-of-minimum-norm-interpolation-in-linear-r.md): Bartlett–Long–Lugosi–Tsigler benign-overfitting umbrella node
-- [Limits of uniform convergence for explaining deep-learning generalization](../../../generalization-bounds-and-concentration/limits-of-uniform-convergence-for-explaining-deep-learning-g.md): limits of uniform convergence for deep-learning generalization
+- [Limits of uniform convergence for explaining deep-learning generalization](../../../generalization-and-concentration-bounds/rademacher-and-margin-bounds/limits-of-uniform-convergence-for-explaining-deep-learning-g.md): limits of uniform convergence for deep-learning generalization

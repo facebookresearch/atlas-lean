@@ -13,16 +13,16 @@ Partition the sample by the pair $(y_k,h(x_k))$. Only the two off-diagonal cells
 
 ## Depends on
 
-- [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
+- [Empirical risk](../../generalization-and-concentration-bounds/rademacher-and-margin-bounds/empirical-risk.md)
 - [The 0-1 loss](zero-one-loss.md)
 - [Binary cost (decision, truth)](../../../../Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/binary-cost.md)
 
 ## Proof depends on
 
-- [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
+- [Empirical risk](../../generalization-and-concentration-bounds/rademacher-and-margin-bounds/empirical-risk.md)
 - [The 0-1 loss](zero-one-loss.md)
 - [Binary cost (decision, truth)](../../../../Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/binary-cost.md)
-- [The empirical 0-1 risk is the miscount over the sample size](../../pac-learning/risk-of-the-0-1-loss/empirical-risk-zero-one-loss-eq-miscount.md)
+- [The empirical 0-1 risk is the miscount over the sample size](../../pac-and-query-learning/risk-of-the-0-1-loss/empirical-risk-zero-one-loss-eq-miscount.md)
 
 ## Sources
 

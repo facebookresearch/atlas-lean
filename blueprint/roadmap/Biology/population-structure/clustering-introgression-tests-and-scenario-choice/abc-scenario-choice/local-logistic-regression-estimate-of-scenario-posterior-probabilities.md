@@ -16,7 +16,7 @@ with confidence intervals from the asymptotic normal law of the maximum-likeliho
 
 ## Depends on
 
-- [Local-linear regression adjustment in approximate Bayesian computation](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/rejection-sampling/abc-local-linear-regression-adjustment-beaumont.md)
+- [Local-linear regression adjustment in approximate Bayesian computation](../../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/rejection-sampling/abc-local-linear-regression-adjustment-beaumont.md)
 
 ## Expansion
 

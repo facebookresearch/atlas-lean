@@ -2,9 +2,11 @@
 
 Separation criteria and Markov properties of directed and undirected graphical models: canonical junctions, moralization, Markov random fields and the Hammersley–Clifford theorem, Markov equivalence of directed acyclic graphs, the adjacency phase of the PC algorithm, and inference in finite statistical relational models.
 
+- [Bayes Ball](bayes-ball/README.md)
 - [Canonical junctions: chain, fork and collider](canonical-junctions-chain-fork-and-collider/README.md)
 - [Hammersley–Clifford: positive Markov weights factorize over cliques](hammersley-clifford-positive-markov-weights-fact/README.md)
 - [Markov random fields: Gibbs factorization and the Markov properties](markov-random-fields-gibbs-factorization-and-the/README.md)
+- [PCOrientation](pcorientation/README.md)
 - [Poisson Markov networks](poisson-markov-networks/README.md)
 - [Statistical relational learning and lifted inference](statistical-relational-learning-and-lifted-inference/README.md)
 - [The moralization criterion for d-separation](the-moralization-criterion-for-d-separation/README.md)

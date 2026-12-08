@@ -29,7 +29,7 @@ No tuning sample with both genotypes and phenotypes is needed: the inputs are as
 - [Independent Gaussian G and E make G and G + E jointly Gaussian](../has-gaussian-law-liability.md)
 - [Calibration slope of a polygenic score](../../../genomic-prediction-from-summary-statistics/calib-slope.md)
 - [Case indicator of the threshold model](../case-ind.md): the disorder indicator $D = 1\{L > t\}$
-- [Bayes' rule for densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-ae-eq-of-mul-eq.md): the conversion formula from the class densities and the prior $\pi$
+- [Bayes' rule for densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-em/bayes-rule/posterior-ae-eq-of-mul-eq.md): the conversion formula from the class densities and the prior $\pi$
 
 ## Proof depends on
 

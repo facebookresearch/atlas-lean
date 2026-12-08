@@ -8,7 +8,7 @@ The replications need not be measurable, so neither need the event $\max_x |\hat
 
 ## Background
 
-- [Uniform deviation for a finite class](../../../machine-learning/generalization-bounds-and-concentration/finite-class-uniform-deviation.md): the same argument for a finite class of predictors evaluated on one shared sample.
+- [Uniform deviation for a finite class](../../../machine-learning/generalization-and-concentration-bounds/rademacher-and-margin-bounds/finite-class-uniform-deviation.md): the same argument for a finite class of predictors evaluated on one shared sample.
 
 ## Sources
 

@@ -18,7 +18,7 @@ A returned key consistent with the sample is a consistent hypothesis from the fi
 
 ## Proof depends on
 
-- [Union bound over a finite class (the Occam bound)](../../../ComputerScience/machine-learning/pac-learning/occam-bound-for-consistent-learners/pi-exists-bad-consistent-le.md)
+- [Union bound over a finite class (the Occam bound)](../../../ComputerScience/machine-learning/generalization-and-concentration-bounds/occam-bound-for-consistent-learners/pi-exists-bad-consistent-le.md)
 
 ## Sources
 

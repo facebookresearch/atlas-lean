@@ -21,4 +21,4 @@ Surrogate losses $\varphi$ that replace the 0-1 loss in convex risk minimization
 
 - [Bayes classifier](../bayes-classifier/README.md): the target whose sign a calibrated surrogate recovers.
 - [Cross-entropy loss](../cross-entropy-loss/README.md): the logistic loss is the binary cross-entropy written as a margin loss.
-- [AdaBoost](../../online-learning-and-boosting/adaboost/README.md): minimizes the exponential loss, a calibrated surrogate.
+- [AdaBoost](../../boosting-and-ensemble-methods/adaboost/README.md): minimizes the exponential loss, a calibrated surrogate.

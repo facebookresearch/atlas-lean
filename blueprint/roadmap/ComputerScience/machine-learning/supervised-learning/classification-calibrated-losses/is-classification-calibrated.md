@@ -5,7 +5,7 @@ A loss $\varphi : \mathbb{R} \to \mathbb{R}$ is classification-calibrated if $H^
 ## Background
 
 - [Bayes classifier](../bayes-classifier/README.md): the classifier $\operatorname{sign}(2\eta - 1)$ whose sign calibration asks the surrogate minimizer to reproduce.
-- [Rademacher complexity](../../generalization-bounds-and-concentration/rademacher-complexity/README.md): the uniform deviation bounds for the surrogate risk that calibration turns into 0-1 risk guarantees.
+- [Rademacher complexity](../../generalization-and-concentration-bounds/rademacher-complexity/README.md): the uniform deviation bounds for the surrogate risk that calibration turns into 0-1 risk guarantees.
 
 ## Sources
 

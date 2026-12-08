@@ -12,7 +12,7 @@ The deterministic algorithm simulates all $\mathcal{A}_i$ and follows them cycli
 
 ## Proof depends on
 
-- [Regret of Hedge for losses in the unit interval](../../../machine-learning/online-learning-and-boosting/hedge-algorithm/regret-le.md)
+- [Regret of Hedge for losses in the unit interval](../../../machine-learning/online-learning-and-regret/hedge-algorithm/regret-le.md)
 
 ## Sources
 

@@ -12,4 +12,4 @@ $H$ changes a vector only in the direction of $v$: it multiplies the component a
 
 ## Related topics
 
-- [Delta-rule linear attention](../../../ComputerScience/machine-learning/attention-and-low-rank-adaptation/delta-rule-linear-attention.md): products of such matrices are its state transitions.
+- [Delta-rule linear attention](../../../ComputerScience/machine-learning/sequence-and-graph-architectures/softmax-attention-basics/delta-rule-linear-attention.md): products of such matrices are its state transitions.

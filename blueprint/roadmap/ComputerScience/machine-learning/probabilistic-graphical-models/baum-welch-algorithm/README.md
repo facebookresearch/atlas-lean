@@ -30,7 +30,7 @@
 
 ## Related topics
 
-- [Expectation–maximization algorithm](../../bayesian-inference-and-sampling/expectation-maximization-algorithm/README.md): the general EM monotonicity theorem that the Baum–Welch iteration instantiates.
+- [Expectation–maximization algorithm](../../bayesian-inference-and-em/expectation-maximization-algorithm/README.md): the general EM monotonicity theorem that the Baum–Welch iteration instantiates.
 - [Hidden Markov models](../hidden-markov-models/README.md): the forward–backward recursions that compute the E-step.
 
 - [Stationary-kernel discretization for pairwise SMC hidden Markov models](pairwise-smc-hmm-psmc-discretized-tmrca-hidden-s.md)

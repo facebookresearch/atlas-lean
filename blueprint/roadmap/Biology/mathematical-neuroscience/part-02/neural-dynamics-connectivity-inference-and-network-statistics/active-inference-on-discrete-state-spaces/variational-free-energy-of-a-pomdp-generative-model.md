@@ -28,7 +28,7 @@ Both factorizations turn the logarithms into sums; grouping the $A$-terms gives 
 
 Statement prerequisites:
 
-- [Evidence lower bound of a single observation](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/elbo.md)
+- [Evidence lower bound of a single observation](../../../../../ComputerScience/machine-learning/monte-carlo-and-variational-inference/mean-field-variational-inference/elbo.md)
 - [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
 - [Dirichlet distribution](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
