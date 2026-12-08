@@ -37,8 +37,9 @@ noncomputable def totalMass (R : ℝ) (G A I : ℝ → Space → ℝ) (t : ℝ) 
       (A t (R • (y : Space)) + I t (R • (y : Space)))
       ∂(volume : Measure Space).toSphere
 
-/-- Mass conservation for the bulk-surface Cdc42 model on the ball `Ω = {‖x‖ < R}`
-with membrane `Γ = {‖x‖ = R}`, for arbitrary reaction terms `F(A,I)` and `Q(A,I,G)`.
+/-- **Mass conservation in the bulk-surface Cdc42 model.** Mass conservation for the
+bulk-surface Cdc42 model on the ball `Ω = {‖x‖ < R}` with membrane `Γ = {‖x‖ = R}`,
+for arbitrary reaction terms `F(A,I)` and `Q(A,I,G)`.
 The cytosolic species satisfies `∂t G = DG Δ G` and the outward-flux condition
 `-DG ∇G · n = Q`; the membrane species satisfy `∂t A = F + DA ΔΓ A` and
 `∂t I = -F + Q + DI ΔΓ I`. All three diffusion coefficients and the radius are
