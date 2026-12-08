@@ -1,4 +1,5 @@
 # Equality table
 
-The list of `equalityPoly r (boolVec b)` over all
-`b ∈ {0,1}^s`, computed iteratively from the coordinates of `r`.
+**Building the equality table by ordered doubling.** Start with the singleton list $[1]$. For
+each coordinate $r_i$ in input order, replace each current entry $v$, in order, by $v(1-r_i)$
+followed by $v r_i$.
