@@ -25415,6 +25415,7 @@
   "WantedExt/Biology/DeNovoEvolutionaryRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/DegradeAndFireSynchronyWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Cyclic repressor ring oscillators"},
   "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/DelayedHIVCTLGlobalStabilityWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Within-host viral dynamics"},
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DemographicRedundancyWanted": {"to": "Biology/epidemiology/fractional-spatial-and-discrete-sir-type-models", "title": "Deterministic compartmental models"},
   "WantedExt/Biology/DengueAdjointGradientWanted": {"to": "Biology/epidemiology/vector-borne-disease-models", "title": "Optimal timing of dengue vector control"},
