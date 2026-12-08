@@ -18,3 +18,5 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Elliptic pseudodifferential operators and Fredholm index](elliptic-pseudodifferential-operators/README.md)
 - [Fourier integral operators and propagation of singularities](fourier-integral-operators/README.md)
 - [Semiclassical analysis, Weyl law, quantum ergodicity, and scattering resonances](semiclassical-analysis/README.md)
+
+- [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)
