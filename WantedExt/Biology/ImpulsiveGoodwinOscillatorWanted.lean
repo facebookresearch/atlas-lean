@@ -21,7 +21,8 @@ open scoped NNReal
 
 namespace WantedExt.Biology.ImpulsiveGoodwinOscillatorWanted
 
-/-- Coordinates 0, 1 and 2 are the GnRH, LH and testosterone concentrations. -/
+/-- States of the model: functions from `Fin 3` to the nonnegative reals `ℝ≥0`;
+coordinates 0, 1 and 2 are the GnRH, LH and testosterone concentrations. -/
 def Concentrations := Fin 3 → ℝ≥0
 
 /-- Real vector coordinates for differentiation and one-sided limits. -/
