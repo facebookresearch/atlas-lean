@@ -87,28 +87,27 @@ private lemma below_endpoint_iff (F : Measure ℝ) (t : ℝ) (ht : 0 ≤ t) :
     exact lt_iSup_iff.2 ⟨⟨s, ht.trans hts.le, hs⟩,
       (ENNReal.ofReal_lt_ofReal_iff (lt_of_le_of_lt ht hts)).2 hts⟩
 
-/-- The inverse instantaneous coalescence rate (IICR) of the law `F` of an almost surely
-finite, nonnegative pairwise coalescence time is `R(t) / f(t)`, the reciprocal of the
-hazard rate `f(t) / R(t)`, on `0 ≤ t < t_*`. Here `R(t) = Pr(T₂ > t)` and `t_*` is the
-possibly infinite supremum of nonnegative times with positive survival. Absolute continuity
-identifies strict survival with the closed tail used by `hazardMeasure_withDensity`.
+/-- **Inverse instantaneous coalescence rate of a pairwise coalescence time.** Let $T_2$ be a
+nonnegative, almost surely finite coalescence time for a sample of two genes, with an absolutely
+continuous law, density $f$ and survival function $R(t)=\Pr(T_2>t)$. Let
+$t_*=\sup\{t\ge 0:R(t)>0\}$. On $0\le t<t_*$, the **inverse instantaneous coalescence rate** (IICR)
+is the reciprocal of the hazard rate $h(t)=f(t)/R(t)$:
 
-A probability law on `ℝ` encodes almost sure finiteness, and `F (Iio 0) = 0` encodes nonnegativity.
-The measurable density takes values in `[0, ∞]`. IICR is infinite when the density vanishes and
-survival is positive, and is undefined when survival vanishes. Two measurable density
-representatives of the same law give IICRs equal Lebesgue almost everywhere.
+$$\mathrm{IICR}(t)=\frac{R(t)}{f(t)}.$$
 
-The cited papers give the survival-to-density ratio and its hazard interpretation. The endpoint
-equivalence, the infinite and undefined cases under the conventions above, and almost-everywhere
-invariance under changing density representatives are derived here.
+The ratio is $+\infty$ when $f(t)=0$ and $R(t)>0$; it is not defined where $R(t)=0$. As a functional
+of the law it is defined up to almost-everywhere equality, since a density can be changed on a null
+set. For example, for $T_2=1+\mathrm{Exp}(1)$ the usual density gives an infinite IICR on $[0,1)$.
 
-Sources: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective size
-across the genome: effects on the inverse instantaneous coalescence rate (IICR) and
-implications for demographic inference under linked selection", Genetics (2022), definition
-and Equation 2, https://doi.org/10.1093/genetics/iyac008; O. Mazet, W. Rodríguez, S. Grusea,
-S. Boitard and L. Chikhi, "On the importance of being structured: instantaneous coalescence
-rates and human evolution--lessons for ancestral population size inference?", Heredity 116
-(2016), 362–371, Equations 5 and 9, https://doi.org/10.1038/hdy.2015.104. -/
+Source: S. Boitard, A. Arredondo, L. Chikhi, and O. Mazet, "Heterogeneity in effective size across
+the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications for
+demographic inference under linked selection", Genetics (2022), definition of the IICR and Equation
+2, <https://doi.org/10.1093/genetics/iyac008> (PMC8893248).
+
+Source: O. Mazet, W. Rodríguez, S. Grusea, S. Boitard, and L. Chikhi, "On the importance of being
+structured: instantaneous coalescence rates and human evolution--lessons for ancestral population
+size inference?", Heredity 116 (2016), 362–371, Equations 5 and 9,
+<https://doi.org/10.1038/hdy.2015.104>. -/
 public theorem iicr_eq_reciprocal_hazard (F : Measure ℝ) [IsProbabilityMeasure F]
     (f : ℝ → ℝ≥0∞) (hf : Measurable f) (hnonneg : F (Iio 0) = 0)
     (hdensity : volume.withDensity f = F) :

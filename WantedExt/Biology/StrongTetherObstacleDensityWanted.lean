@@ -150,34 +150,43 @@ noncomputable def noiselessApproximation {n : ℕ} (η γ : ℝ)
     γ ^ 2 / η * deriv (fun s => (Δ (fun z => r z s)) x) t +
     γ ^ 2 / η ^ 2 * quadraticCorrection r x t
 
-/-- **Quasi-static obstacle density under strong tethers.** With anchor density one,
-`r = φ ⋆ ρg`, positive friction `η`, and `γ = η / κ`, the normalized formal hierarchy
-has Gaussian leading term and potential-driven first correction. Its macroscopic density
-has the noisy expansion with remainders `O(γ² δ) + O(γ³)`. A separately assumed
-macroscopic limit as `δ → 0⁺` has the noiseless expansion and displacement-Jacobian refinement.
-All remainder estimates are pointwise in position and time. The noisy estimates use the
-product of the right-neighborhood filters at zero; the noiseless estimates use the right
-neighborhood filter in `γ`. The Gaussian formula is asserted only for `δ > 0`.
+/-- **Quasi-static obstacle density under strong tethers.** Obstacles are tethered by linear springs
+to anchor points $y$ distributed with density $\rho_A \equiv 1$. They are pushed by self-propelled
+particles (SPPs) through a smooth even interaction kernel $\phi$. The obstacle distribution
+$f(x, y, t)$ satisfies
 
-This formulation interprets the formal expansion in a class of bounded smooth forcing
-fields and Schwartz coefficient slices, with a uniform bound on the integrated remainder.
-These are explicit analytic conditions of this formulation, rather than conclusions about
-arbitrary solutions or their initial layers.
+$$ \partial_t f + \nabla_x \cdot (\tilde v f) = \frac{1}{\gamma}\, \nabla_x \cdot \big((x - y) f +
+\delta \nabla_x f\big), \qquad \tilde v = -\frac{1}{\eta} \nabla_x \bar\rho_g, \quad \bar\rho_g =
+\phi * \rho_g , $$
 
-Clause correspondence with the cited Theorem 2 and Lemma 2:
-1. `maxwellian` is `(2πδ)^(-n/2) exp(-‖z‖²/(2δ))`, and `F δ 0 x y t = Mδ(x-y)`.
-2. With `V = -r/η`, `F δ 1 x y t = Mδ(x-y) (V(x) - (Mδ ⋆ V)(y)) / δ`.
-3. `noisyApproximation` is `1 - γ(r - M(2δ) ⋆ r)/(δη) - γ² ∂t Δr/η + γ² N(r)/η²`;
-   the noisy density clause supplies the separate `O(γ²δ)` and `O(γ³)` errors.
-4. `quadraticCorrection` defines `N(r) = ((Δr)² - H(r):H(r))/2`.
-5. `noiselessApproximation` replaces the first correction by `γ Δr/η`, with error `O(γ³)`.
-6. The last clause replaces the spatial terms by `det J_Y`, where
-   `Y(x) = x + (γ/η) ∇r(x)`, retaining `-γ² ∂t Δr/η` and error `O(γ³)`.
+where $\gamma = \eta/\kappa$ is the ratio of friction to spring stiffness, $\delta$ is the scaled
+obstacle noise, and $\rho_g$ is the SPP density. Expand
+$f = f_0 + \gamma f_1 + \gamma^2 f_2 + O(\gamma^3)$, with $\int f\,dx = 1$ for each anchor.
 
-Source: P. Aceves-Sanchez, P. Degond, E. E. Keaveny, A. Manhart,
-S. Merino-Aceituno and D. Peurichard, "Large-scale dynamics of self-propelled particles
-moving through obstacles: model derivation and pattern formation", Bulletin of Mathematical
-Biology 82 (2020), 129, Theorem 2 and Lemma 2, https://doi.org/10.1007/s11538-020-00805-z. -/
+**Theorem 2 and Lemma 2.** Write $M_\delta(z) = (2\pi\delta)^{-n/2} e^{-|z|^2/(2\delta)}$. Then
+$f_0 = M_\delta(x - y)$. Because $\tilde v = \nabla V$ with $V = -\bar\rho_g/\eta$,
+
+$$ f_1(x, y) = \frac{1}{\delta} M_\delta(x - y)\big(V(x) - (M_\delta * V)(y)\big). $$
+
+Consequently the macroscopic obstacle density $\rho_f = \int f\,dy$ is
+
+$$ \rho_f = 1 - \frac{\gamma}{\delta\eta}\big[\bar\rho_g - M_{2\delta} * \bar\rho_g\big] -
+\frac{\gamma^2}{\eta}\, \partial_t \Delta_x \bar\rho_g + \frac{\gamma^2}{\eta^2} N(\bar\rho_g) +
+O(\gamma^2 \delta) + O(\gamma^3), $$
+
+with $N(\rho) = \tfrac{1}{2}\big((\Delta\rho)^2 - H(\rho) : H(\rho)\big)$, where $H$ is the Hessian.
+In the noiseless limit $\delta \to 0$,
+
+$$ \rho_f = 1 + \frac{\gamma}{\eta}\Delta_x \bar\rho_g - \frac{\gamma^2}{\eta}\partial_t \Delta_x
+\bar\rho_g + \frac{\gamma^2}{\eta^2} N(\bar\rho_g) + O(\gamma^3), $$
+
+which equals $\det J_Y - \tfrac{\gamma^2}{\eta}\partial_t \Delta_x \bar\rho_g + O(\gamma^3)$ for the
+displacement map $Y(x) = x + \tfrac{\gamma}{\eta}\nabla_x \bar\rho_g(x)$.
+
+Source: Aceves-Sanchez P, Degond P, Keaveny EE, Manhart A, Merino-Aceituno S, Peurichard D.
+Large-scale dynamics of self-propelled particles moving through obstacles: model derivation and
+pattern formation. *Bulletin of Mathematical Biology* 82 (2020) 129.
+<https://doi.org/10.1007/s11538-020-00805-z>. PMCID: PMC7519010. -/
 theorem_wanted strong_tether_obstacle_density (n : ℕ) (hn : 0 < n)
     (η : ℝ) (hη : 0 < η) (φ : Space n → ℝ) (ρg : Space n → ℝ → ℝ)
     (hφ : ContDiff ℝ ∞ φ) (hφeven : ∀ x, φ (-x) = φ x)
