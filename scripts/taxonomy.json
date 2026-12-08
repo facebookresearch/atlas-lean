@@ -25270,6 +25270,7 @@
   "WantedExt/Biology/BettiMonotonicityWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/BinaryBTSPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "WantedExt/Biology/BinnedLogScoreWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/BinomialImportationRiskWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Biochemistry/PCRObservabilityThresholdWanted": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Branching-process models of PCR amplification"},
   "WantedExt/Biology/Biophysics/AbsoluteConcentrationRobustnessExtinctionWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/Biophysics/AntitheticIntegralFeedbackWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Antithetic integral feedback"},
