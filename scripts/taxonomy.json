@@ -25975,6 +25975,7 @@
   "WantedExt/Biology/SupervisedPCAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/SupportTreeRankingWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/SuprathresholdOrnsteinUhlenbeckWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},
+  "WantedExt/Biology/SurprisalRelativeEntropyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/SurvivalOfFlattestWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/ThreeReactionJacobianOrientationWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
   "WantedExt/Biology/ThreeRegimeDosingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
