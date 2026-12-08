@@ -14,9 +14,8 @@ public import MathlibExt.Probability.Distributions.Multinomial
 public import MathlibExt.Probability.PoissonWeakConvergence
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Order.Filter.Extr
 public import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Topology.Order.LocalExtr
-import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # The two-locus frequency spectrum and its composite likelihood
