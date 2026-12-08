@@ -4,5 +4,8 @@ Tissue and cell architecture is organized at several scales: actin fibers, sarco
 
 ## Articles
 
-- [Reference limits of the co-orientational order parameter](reference-limits-of-the-co-orientational-order-parameter.md)
+- [Uncorrelated COOP is the product of the OOPs](uncorrelated-coop-is-the-product-of-the-oops.md)
+- [Noisy-correlated COOP is the ratio of the OOPs](noisy-correlated-coop-is-the-ratio-of-the-oops.md)
+- [Anti-correlated families with COOP below COOP_u](anti-correlated-families-with-coop-below-coop-u.md)
+- [Ultra-correlated families with COOP above COOP_c](ultra-correlated-families-with-coop-above-coop-c.md)
 - [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md)
