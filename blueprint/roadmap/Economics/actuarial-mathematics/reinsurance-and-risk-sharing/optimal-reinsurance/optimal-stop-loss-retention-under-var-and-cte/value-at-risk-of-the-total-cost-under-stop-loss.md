@@ -8,13 +8,15 @@ $$\mathrm{VaR}_T(d, \alpha) = \begin{cases} d + \delta(d), & 0 < d \le S_X^{-1}(
 
 In particular, for fixed $d$ the value at risk is the same for all $\alpha \in (0, S_X(d)]$, because the retained loss is bounded by $d$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stop Loss Transform](../../../capped-loss-layers/stop-loss-transform.md): stop-loss premium.
 - [Quantile function of a real measure](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): quantile of X.
 - [Value at risk at level α](../../../../asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk.md): value at risk.
 
-## Proof depends on
+Proof prerequisites:
 
 - [The quantile function as a generalized inverse of the cdf](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md): the value at risk of the retained loss X ∧ d is computed from its survival function (2.1) through the characterization Q(u) <= x iff u <= F(x).
 
