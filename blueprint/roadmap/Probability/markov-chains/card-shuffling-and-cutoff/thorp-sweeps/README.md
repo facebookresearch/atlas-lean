@@ -16,7 +16,8 @@
 - [Fiber-type dimension bound on occupied boards](fiber-type-dimension-bound-on-occupied-boards.md)
 - [Full-permutation mixing and supporting estimates for the Thorp shuffle](thorp-mixing-and-supporting-estimates.md)
 - [Weighted compatibility on balanced rectangles](weighted-row-column-compatibility.md)
-- [Uniform weighted Schatten moments of a coordinate sweep](weighted-schatten-moments.md)
+- [Uniform weighted Schatten moment bound for Thorp sweeps](uniform-weighted-schatten-moment-bound.md)
+- [Uniform Specht operator-norm bound for Thorp sweeps](uniform-specht-operator-norm-bound.md)
 
 - [Coordinate-fiber sweeps on the binary cube](binary-sweep-step-law.md)
 - [Probability of a specified sweep permutation](sweep-law-apply.md)
