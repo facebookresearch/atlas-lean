@@ -2588,6 +2588,7 @@
   "WantedExt/Physics/LookbackTimeComovingDistanceWanted": {"to": "Physics/physical-cosmology", "title": "The expanding universe", "folder": "expanding-universe"},
   "WantedExt/Physics/MacroscopicDeviationTimeAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
   "WantedExt/Physics/MagneticDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
+  "WantedExt/Physics/MaxwellHomogeneousLinearMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Rectangular waveguides"},
   "WantedExt/Physics/MeanAbsorbedDoseWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/MinimumEffortInterceptWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Minimum-effort intercept guidance is proportional navigation"},
   "WantedExt/Physics/MinkowskiConformalCompactificationWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Conformal compactification of Minkowski space"},

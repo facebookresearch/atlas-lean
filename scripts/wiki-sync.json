@@ -194652,6 +194652,8 @@
 "WantedExt.Physics.LatticeHamiltonian.spectralGap": "e91bf8f4231ff110",
 "WantedExt.Physics.LatticeHamiltonian.squareHamiltonian": "c9a0a9a2d768964c",
 "WantedExt.Physics.LatticeHamiltonian.tensorCoordinates": "b0fcd75b7d213282",
+"WantedExt.Physics.MaxwellHomogeneousLinearMedium.maxwellHomogeneousLinearMedium": "5e83ac65931788c9",
+"WantedExt.Physics.MaxwellHomogeneousLinearMedium.solvesMaxwell": "12c39441aff165ea",
 "WantedExt.Physics.Minkowski": "4aa9cee2dfd077e0",
 "WantedExt.Physics.NullSeparated": "c7bb87729d9e5b22",
 "WantedExt.Physics.O24": "e26ce9b739f7b80b",
