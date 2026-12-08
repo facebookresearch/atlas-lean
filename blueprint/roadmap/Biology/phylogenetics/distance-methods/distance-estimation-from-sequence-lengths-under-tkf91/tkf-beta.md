@@ -1,8 +1,4 @@
 # Tkf Beta
 
-The TKF91 branching parameter. For `0 < lam < μ` and `t ≥ 0`, a mortal
-link has no descendants at time `t` with probability `μ * tkfBeta lam μ t`.
-
-## Sources
-
-- Thorne, Kishino and Felsenstein (1991), equations (8)–(10).
+The TKF91 parameter β(t) = (1 - e^{-(μ - λ) t}) / (μ - λ e^{-(μ - λ) t}),
+written `tkfBeta lam μ t` and defined for all real arguments.
