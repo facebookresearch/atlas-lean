@@ -33,14 +33,18 @@ abbrev Haplotype (L : ℕ) := Fin L → Bool
 /-- Founding haplotype frequencies, with `true` denoting allele `A₁`. -/
 abbrev Founders (L : ℕ) := Haplotype L → ℝ
 
-/-- Entry `j` is the recombination fraction between loci `j` and `j + 1`. -/
+/-- Model parameters for `L` loci: an effective population size `effectiveSize : ℕ`, a selection
+coefficient `selection`, a dominance coefficient `dominance`, and `recombination : Fin (L - 1) →
+ℝ`, whose entry `j` is the recombination fraction between loci `j` and `j + 1`. -/
 structure Parameters (L : ℕ) where
   effectiveSize : ℕ
   selection : ℝ
   dominance : ℝ
   recombination : Fin (L - 1) → ℝ
 
-/-- Valid finite-population parameters for the specified founding configuration. -/
+/-- The parameters with `0 < N`, `0 < 1 + s`, `0 < 1 + h s`, every `r_k ∈ [0, 1/2]`, and `G₀ h =
+counts h / (2N)` for some haplotype counts `counts` with total `2N`, where `N`, `s`, `h` and
+`r_k` are `θ.effectiveSize`, `θ.selection`, `θ.dominance` and `θ.recombination k`. -/
 def admissibleParameters {L : ℕ} (G₀ : Founders L) : Set (Parameters L) :=
   {θ | 0 < θ.effectiveSize ∧ 0 < 1 + θ.selection ∧
     0 < 1 + θ.dominance * θ.selection ∧
@@ -76,7 +80,10 @@ noncomputable def meanFitness {L : ℕ} (θ : Parameters L) (candidate : Fin L)
     (z : Founders L) : ℝ :=
   ∑ a, ∑ b, z a * z b * fitness θ candidate a b
 
-/-- Random mating, viability selection, and recombination, before genetic drift. -/
+/-- The frequency of gamete `h` after random mating, viability selection at `candidate` and
+recombination, before drift: the sum of `z a * z b * fitness θ candidate a b * inheritanceWeight
+θ m` over the parents `a`, `b` and inheritance patterns `m` that give `h`, divided by the mean
+fitness `∑ a, ∑ b, z a * z b * fitness θ candidate a b`. -/
 noncomputable def gameteFrequencies {L : ℕ} (θ : Parameters L) (candidate : Fin L)
     (z : Founders L) (h : Haplotype L) : ℝ :=
   (∑ a, ∑ b, ∑ m : Haplotype L,
@@ -102,14 +109,16 @@ noncomputable def haplotypeHistoryLaw {L : ℕ} (θ : Parameters L) (candidate :
       (haplotypeHistoryLaw θ candidate n y).map
         (fun p m => if m = 0 then z else p (m - 1))
 
-/-- Observe the founder-initialized haplotype chain at `t`. Projection to the unit interval
-is the identity on the valid allele frequencies guaranteed in the statement. -/
+/-- The law of the `A₁` allele frequencies at the sampling times: site `(i, j)` records the
+frequency of `A₁` at locus `j` of the haplotype chain started at `G₀`, at generation `t i`,
+projected onto `[0, 1]` (the projection changes nothing on valid frequencies). -/
 noncomputable def wrightFisherPathLaw {T L : ℕ} (G₀ : Founders L) (θ : Parameters L)
     (t : Fin T → ℕ) (candidate : Fin L) : Measure (Path T L) :=
   ((haplotypeHistoryLaw θ candidate (∑ i, t i) G₀).map fun p a =>
     Set.projIcc (0 : ℝ) 1 (by norm_num) (alleleFrequency (p (t a.1)) a.2)).toMeasure
 
-/-- The fraction of gametes switching parental chromosomes between the two loci. -/
+/-- `(1 - ∏ (1 - 2 r_k)) / 2`, the product running over the adjacent intervals `k` between loci `j`
+and `v` (so `0` when `j = v`), where `r_k` is `θ.recombination k`. -/
 noncomputable def pairRecombination {L : ℕ} (θ : Parameters L) (j v : Fin L) : ℝ :=
   (1 - ∏ k : Fin (L - 1),
     if min j.val v.val ≤ k.val ∧ k.val < max j.val v.val then
@@ -119,13 +128,15 @@ noncomputable def twoLocusFounders {L : ℕ} (z : Founders L) (j v : Fin L) :
     WantedExt.Biology.DriftCorrectedHaplotypeMomentsWanted.Frequencies :=
   fun g => ∑ h, if (h j, h v) = g then z h else 0
 
-/-- The minimum only totalizes the definition outside count configurations of size `M`. -/
+/-- The number of founding copies carrying `A₁` (`true`) at locus `j`, that is `∑ h, if h j then
+counts h else 0`, capped at `M` so that it lies in `Fin (M + 1)`. -/
 noncomputable def founderAlleleCount {L : ℕ} (M : ℕ) (counts : Haplotype L → ℕ)
     (j : Fin L) : Fin (M + 1) :=
   ⟨min (∑ h, if h j then counts h else 0) M,
     Nat.lt_succ_of_le (Nat.min_le_right _ _)⟩
 
-/-- Exact neutral one-locus law for `M` gene copies, starting with `i` copies. -/
+/-- The law of the allele frequency `j / M` after `t` generations of the neutral one-locus
+Wright–Fisher chain `wrightFisher M`, started from `i` copies. -/
 noncomputable def neutralOneLocusLaw (M t : ℕ) (i : Fin (M + 1)) : Measure ℝ :=
   ∑ j : Fin (M + 1),
     ENNReal.ofReal
@@ -140,8 +151,11 @@ noncomputable def neutralTwoLocusLaw (N : ℕ) (r : ℝ) (t u : ℕ)
     (fun p => (MathlibExt.Biology.PopulationGenetics.Linkage.alleleFreqFst p.1 true,
       MathlibExt.Biology.PopulationGenetics.Linkage.alleleFreqSnd p.2 true))
 
-/-- Reverse-time queries swap both the loci and the output coordinates. Coincident loci
-use zero recombination and diagonal founding haplotypes. -/
+/-- The neutral joint law of the `A₁` frequencies at sites `a` and `b`. If `t a.1 ≤ t b.1`, it is
+`neutralTwoLocusLaw N (pairRecombination θ a.2 b.2) (t a.1) (t b.1 - t a.1)` started from the
+two-locus founding frequencies of loci `a.2`, `b.2`. Otherwise it is the same law for the
+swapped pair, with its coordinates swapped back. Coincident loci get zero recombination and
+diagonal founding haplotypes. -/
 noncomputable def neutralPairLaw {T L : ℕ} (G₀ : Founders L) (θ : Parameters L)
     (t : Fin T → ℕ) (a b : Site T L) : Measure (ℝ × ℝ) :=
   if t a.1 ≤ t b.1 then
@@ -164,7 +178,8 @@ noncomputable def latentLaw {T L : ℕ} (R : ℕ) (P : Measure (Path T L)) :
     Measure (Vector T L R) :=
   (replicateLaw R P).map frequencyVector
 
-/-- Conditional read-count law: independence applies to sequencing given the latent path. -/
+/-- Given latent frequencies `x`, the read counts are independent across coordinates, with `D a ∼
+Binomial(c a, x a)`. -/
 noncomputable def samplingLaw {T L R : ℕ} (c : Coordinate T L R → ℕ)
     (x : Coordinate T L R → unitInterval) : Measure (Coordinate T L R → ℕ) :=
   Measure.pi fun a => binomial (c a) (x a)
@@ -195,17 +210,21 @@ noncomputable def pathCovariance {T L : ℕ} (P : Measure (Path T L))
 noncomputable def gaussianMean {T L : ℕ} (R : ℕ) (P : Measure (Path T L)) : Vector T L R :=
   toLp 2 (fun a => pathMean P a.1)
 
-/-- Full covariance blocks retain different loci and generations within each replicate. -/
+/-- The matrix whose entry for two coordinates of the same replicate is `pathCovariance P` of their
+sites, and `0` for coordinates of different replicates. -/
 noncomputable def gaussianCovariance {T L : ℕ} (R : ℕ) (P : Measure (Path T L)) :
     Matrix (Coordinate T L R) (Coordinate T L R) ℝ :=
   fun a b => if a.2 = b.2 then pathCovariance P a.1 b.1 else 0
 
-/-- The unrestricted Gaussian; positive semidefinite covariance permits singular laws. -/
+/-- The multivariate Gaussian with mean `gaussianMean R P` (the path means, repeated in each
+replicate) and covariance `gaussianCovariance R P`, not restricted to the cube; it may be
+singular. -/
 noncomputable def gaussianLaw {T L : ℕ} (R : ℕ) (P : Measure (Path T L)) :
     Measure (Vector T L R) :=
   multivariateGaussian (gaussianMean R P) (gaussianCovariance R P)
 
-/-- Cube restriction is not renormalized. -/
+/-- The integral over the cube `[0, 1]^(T × L × R)` of `binomialWeight c D` against the Gaussian
+`multivariateGaussian m K`, without renormalization. -/
 noncomputable def likelihoodFromMoments {T L R : ℕ} (m : Vector T L R)
     (K : Matrix (Coordinate T L R) (Coordinate T L R) ℝ)
     (c D : Coordinate T L R → ℕ) : ℝ :=
@@ -230,11 +249,18 @@ noncomputable def observedFrequencies {T L R : ℕ}
     (c D : Coordinate T L R → ℕ) : Vector T L R :=
   toLp 2 (fun a => (D a : ℝ) / c a)
 
-/-- The integral of each binomial factor is `1 / (c + 1)`, independently of the count. -/
+/-- The product `∏ a, (c a + 1)` over all coordinates. -/
 noncomputable def coverageScale {T L R : ℕ} (c : Coordinate T L R → ℕ) : ℝ :=
   ∏ a, ((c a : ℝ) + 1)
 
-/-- Density representation and the normalized deep-coverage limit for a Gaussian likelihood. -/
+/-- If `K` is positive definite, then:
+- `multivariateGaussian m K` has Lebesgue density `densityFromMoments m K`;
+- `likelihoodFromMoments m K c D` is the integral over the cube of `binomialWeight c D` times
+  that density;
+- for positive coverages `C n` tending to infinity in every coordinate, and counts `E n ≤ C n`
+  whose frequencies `E n / C n` converge to a point `q` of the cube, `coverageScale (C n) *
+  likelihoodFromMoments m K (C n) (E n)` tends to `densityFromMoments m K q`, and its ratio to the
+  density at `E n / C n` tends to `1`. -/
 def GaussianLikelihoodProperties {T L R : ℕ} (m : Vector T L R)
     (K : Matrix (Coordinate T L R) (Coordinate T L R) ℝ)
     (c D : Coordinate T L R → ℕ) : Prop :=
@@ -252,12 +278,13 @@ def GaussianLikelihoodProperties {T L R : ℕ} (m : Vector T L R)
       Tendsto (fun n => coverageScale (C n) * likelihoodFromMoments m K (C n) (E n) /
         densityFromMoments m K (observedFrequencies (C n) (E n))) atTop (𝓝 1))
 
-/-- Supplied one-locus moments for the source's selected-case approximation. -/
+/-- The mean `∫ y, y ∂one (t a.1) a.2` of the supplied one-locus law at site `a`. -/
 noncomputable def sourceMean {T L : ℕ} (t : Fin T → ℕ)
     (one : ℕ → Fin L → Measure ℝ) (a : Site T L) : ℝ :=
   ∫ y, y ∂one (t a.1) a.2
 
-/-- Supplied two-locus moments need not be exact selected multi-locus marginals. -/
+/-- `∫ y, y.1 * y.2 ∂two (t a.1) (t b.1) a.2 b.2 - sourceMean t one a * sourceMean t one b`, the
+covariance at sites `a`, `b` computed from the supplied two-locus law and the supplied means. -/
 noncomputable def sourceCovariance {T L : ℕ} (t : Fin T → ℕ)
     (one : ℕ → Fin L → Measure ℝ)
     (two : ℕ → ℕ → Fin L → Fin L → Measure (ℝ × ℝ)) (a b : Site T L) : ℝ :=
@@ -296,7 +323,7 @@ noncomputable def selectedGaussianLikelihood {T L : ℕ} (R : ℕ) (t : Fin T �
     (c D : Coordinate T L R → ℕ) : ℝ :=
   likelihoodFromMoments (sourceGaussianMean R t one) (sourceGaussianCovariance R t one two) c D
 
-/-- Membership in the search set is required; no maximizer is asserted to exist. -/
+/-- `θ` lies in `A` and maximizes `ℓ` on `A`. -/
 def IsLikelihoodEstimate {Θ : Type*} (ℓ : Θ → ℝ) (A : Set Θ) (θ : Θ) : Prop :=
   θ ∈ A ∧ IsMaxOn ℓ A θ
 
@@ -304,7 +331,10 @@ def IsLikelihoodEstimate {Θ : Type*} (ℓ : Θ → ℝ) (A : Set Θ) (θ : Θ) 
 noncomputable def likelihoodRatioStatistic {Θ : Type*} (ℓ : Θ → ℝ) (θ₀ θ₁ : Θ) : ℝ :=
   2 * Real.log (ℓ θ₁ / ℓ θ₀)
 
-/-- Conditional estimation and nested likelihood-ratio identities for a likelihood family. -/
+/-- Two properties of `ℓ` on subsets of `admissible`:
+- `θ` is a likelihood estimate on `A` exactly when `θ ∈ A` and `ℓ ζ ≤ ℓ θ` for every `ζ ∈ A`;
+- for nested sets `A₀ ⊆ A₁` with likelihood estimates `θ₀`, `θ₁` of positive likelihood,
+  `likelihoodRatioStatistic ℓ θ₀ θ₁ = 2 (log ℓ θ₁ - log ℓ θ₀)`, and it is nonnegative. -/
 def LikelihoodInference {Θ : Type*} (ℓ : Θ → ℝ) (admissible : Set Θ) : Prop :=
   (∀ (A : Set Θ) (θ : Θ), A ⊆ admissible →
     IsLikelihoodEstimate ℓ A θ ↔ θ ∈ A ∧ ∀ ζ ∈ A, ℓ ζ ≤ ℓ θ) ∧
@@ -321,8 +351,10 @@ independent adjacent-interval switches, and multinomial sampling of `2N` gametes
 Founders are nonnegative normalized frequencies of an integer configuration of `2N`
 gametes. Positive fitnesses allow overdominance (`h > 1`). Recombination is indexed by
 the `L - 1` adjacent intervals; the pairwise fraction is
-`(1 - ∏(1 - 2r)) / 2` over the intervening intervals. This makes explicit the source's
-no-interference recombination convention. Sampling generations are strictly increasing.
+`(1 - ∏(1 - 2r)) / 2` over the intervening intervals. This no-interference convention is
+the formalization's choice: the source gives recombination fractions only within its two-
+and three-locus models. Sampling generations are strictly increasing. There is at least one
+sampling generation, locus and replicate, and every read count is at most its coverage.
 
 In the neutral case, one-site marginals are the canonical `wrightFisher (2N)` laws,
 and two-site, two-time marginals are projections of the canonical haplotype
@@ -343,7 +375,7 @@ Sequencing is independently binomial conditional on the latent path. The exact
 likelihood is a measure integral, allowing discrete finite-population laws; its
 Lebesgue-density form is conditional on such a representation. The unrestricted
 Gaussian matches the exact first two moments, retaining linkage and temporal
-covariance and iid replicate blocks; Gaussianity determines all higher moments.
+covariance and iid replicate blocks.
 Only the likelihood integral is restricted to the cube, without renormalization
 or a claim that restriction preserves moments. Singular covariance is allowed;
 an ordinary density and the deep-coverage clauses require positive definiteness.

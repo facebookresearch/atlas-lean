@@ -1,4 +1,5 @@
 # Wright Fisher Path Law
 
-Observe the founder-initialized haplotype chain at `t`. Projection to the unit interval
-is the identity on the valid allele frequencies guaranteed in the statement.
+The law of the `A₁` allele frequencies at the sampling times: site `(i, j)` records the
+frequency of `A₁` at locus `j` of the haplotype chain started at `G₀`, at generation `t i`,
+projected onto `[0, 1]` (the projection changes nothing on valid frequencies).

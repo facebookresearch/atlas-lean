@@ -6,8 +6,10 @@ independent adjacent-interval switches, and multinomial sampling of `2N` gametes
 Founders are nonnegative normalized frequencies of an integer configuration of `2N`
 gametes. Positive fitnesses allow overdominance (`h > 1`). Recombination is indexed by
 the `L - 1` adjacent intervals; the pairwise fraction is
-`(1 - ∏(1 - 2r)) / 2` over the intervening intervals. This makes explicit the source's
-no-interference recombination convention. Sampling generations are strictly increasing.
+`(1 - ∏(1 - 2r)) / 2` over the intervening intervals. This no-interference convention is
+the formalization's choice: the source gives recombination fractions only within its two-
+and three-locus models. Sampling generations are strictly increasing. There is at least one
+sampling generation, locus and replicate, and every read count is at most its coverage.
 
 In the neutral case, one-site marginals are the canonical `wrightFisher (2N)` laws,
 and two-site, two-time marginals are projections of the canonical haplotype
@@ -28,7 +30,7 @@ Sequencing is independently binomial conditional on the latent path. The exact
 likelihood is a measure integral, allowing discrete finite-population laws; its
 Lebesgue-density form is conditional on such a representation. The unrestricted
 Gaussian matches the exact first two moments, retaining linkage and temporal
-covariance and iid replicate blocks; Gaussianity determines all higher moments.
+covariance and iid replicate blocks.
 Only the likelihood integral is restricted to the cube, without renormalization
 or a claim that restriction preserves moments. Singular covariance is allowed;
 an ordinary density and the deep-coverage clauses require positive definiteness.
