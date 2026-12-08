@@ -28,4 +28,4 @@ Since $\xi$ is bilinear, the left side is $q_{kj}$. Hence $Q = \alpha\,\beta^\to
 This argument follows the source's proof: the source passes through the vanishing of all $2 \times 2$ minors of $Q$, while the factorization above reads the rank bound off directly; the source's converse prints $q_y^\top y$ for $q_y^\top(y - b)$.
 
 ## Sources
-- I. Lindenlaub and F. Postel-Vinay, "Multidimensional sorting under random search", *Journal of Political Economy* 131(12):3497–3539, 2023, <https://doi.org/10.1086/725362>: Theorem 4 (journal p. 3525) and its proof in Appendix B6 (p. 3537), and the remark after the proof on the two-dimensional case. The page adds the interior condition on the type sets, which the proof's differentiation uses, and takes real-valued indices, as on the definition page.
+- I. Lindenlaub and F. Postel-Vinay, "Multidimensional sorting under random search", *Journal of Political Economy* 131(12):3497–3539, 2023, <https://doi.org/10.1086/725362>: Theorem 4 (journal p. 3525) and its proof in Appendix B6 (p. 3537), and the remark after the proof on the two-dimensional case. The page takes real-valued indices, as on the definition page.

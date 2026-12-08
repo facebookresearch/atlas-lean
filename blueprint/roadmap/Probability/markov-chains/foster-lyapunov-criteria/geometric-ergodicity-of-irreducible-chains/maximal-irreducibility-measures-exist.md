@@ -4,7 +4,7 @@
 Let $\Phi$ be a Markov chain on $(\mathsf X, \mathcal B(\mathsf X))$, with the notation of [the definitions](irreducibility-petite-sets-and-aperiodicity.md). If $\Phi$ is $\varphi$-irreducible for some nonzero measure $\varphi$, then there is a probability measure $\psi$ on $\mathcal B(\mathsf X)$ such that:
 
 1. $\Phi$ is $\psi$-irreducible;
-2. for every measure $\varphi'$, the chain $\Phi$ is $\varphi'$-irreducible if and only if $\varphi'$ is absolutely continuous with respect to $\psi$;
+2. for every nonzero measure $\varphi'$, the chain $\Phi$ is $\varphi'$-irreducible if and only if $\varphi'$ is absolutely continuous with respect to $\psi$;
 3. if $\psi(A) = 0$, then $\psi\{y : L(y, A) > 0\} = 0$.
 
 ## Depends on
