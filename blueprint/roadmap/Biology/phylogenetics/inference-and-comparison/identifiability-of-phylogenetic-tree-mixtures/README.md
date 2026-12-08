@@ -6,4 +6,3 @@ A phylogenetic mixture model draws each site from one of several trees with thei
 - [Identifiability of latent structure models](identifiability-of-latent-structure-models/README.md)
 - [Tree-space geometry, consensus, and identifiability](tree-space-consensus-and-identifiability/README.md)
 - [Phylogenetic models, alignments, and consistency](phylogenetic-models-alignments-and-consistency/README.md)
-- [Identifiability of phylogenetic tree mixtures](reliability-matrix-conditional-mean.md)
