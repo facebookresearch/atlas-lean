@@ -31538,7 +31538,8 @@
   "WantedExt/Physics/PrincipalEhresmannConnectionsWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Principal-bundle connections and Yang–Mills theory", "folder": "principal-bundles-and-yang-mills"},
   "WantedExt/Probability/RenewalProcessesWanted": {"to": "Probability/point-processes", "title": "Renewal processes"},
   "WantedExt/Probability/SchrammCharacterizationWanted": {"to": "Probability/percolation", "title": "Schramm–Loewner evolution and phase transitions", "folder": "schramm-loewner-evolution"},
-  "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"}
+  "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
+  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",
