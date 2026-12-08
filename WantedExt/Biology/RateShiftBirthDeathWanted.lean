@@ -79,7 +79,8 @@ noncomputable def E {Regime : Type*} [MeasurableSpace Regime] (ν : Measure Regi
     (birth death : Regime → ℝ≥0) (η : ℝ≥0) (f : unitInterval) (i : Regime) (t : ℝ) : ℝ :=
   (noiseLaw ν {u | sampledGenealogy birth death η f i t u = none}).toReal
 
-/-- Extinction after drawing a fresh regime from the shift distribution. -/
+/-- Probability of no sampled descendant for a lineage that starts in a fresh regime drawn
+from the shift distribution `ν`. -/
 noncomputable def Φ {Regime : Type*} [MeasurableSpace Regime] (ν : Measure Regime)
     (birth death : Regime → ℝ≥0) (f : unitInterval) (t : ℝ) (η : ℝ≥0) : ℝ :=
   ∫ j, E ν birth death η f j t ∂ν
@@ -94,8 +95,9 @@ noncomputable def observedLaw {Regime : Type*} [MeasurableSpace Regime] (ν : Me
     ((noiseLaw ν).restrict {u | ∃ h : List ℝ, h.length = n ∧
       sampledGenealogy birth death η f i t u = some (true, h)})
 
-/-- A continuous nonnegative likelihood density of the sampled genealogy's law.
-For zero divergence ages (`n = 0`) this is the single-tip probability. For positive `n`
+/-- A continuous nonnegative likelihood density of `observedLaw`: the law of the sampled
+genealogy on samples with no shift on the observed genealogy. For zero divergence ages
+(`n = 0`) this is the probability of a single sampled tip with no shift on its lineage. For positive `n`
 it is a density with respect to the node ages, rather than the probability of an exact
 continuous-time tree. Continuity includes the boundary where a root age equals `t`. -/
 def IsLikelihood {Regime : Type*} [MeasurableSpace Regime] (ν : Measure Regime)
@@ -127,7 +129,7 @@ sampling, unequal birth and death rates give the stated negative-exponential ext
 Sources: D. L. Rabosky, J. S. Mitchell and J. Chang, "Is BAMM flawed? Theoretical and practical
 concerns in the analysis of multi-rate diversification models", Systematic Biology (2017),
 https://doi.org/10.1093/sysbio/syx037, section "Likelihoods of Rate-Shift Models", equations
-(1)–(3) and Table 2; W. P. Maddison, P. E. Midford and S. P. Otto, "Estimating a binary
+(1)–(2); W. P. Maddison, P. E. Midford and S. P. Otto, "Estimating a binary
 character's effect on speciation and extinction", Systematic Biology (2007). -/
 public theorem_wanted backward_equations {Regime : Type*} [MeasurableSpace Regime]
     (ν : Measure Regime) [IsProbabilityMeasure ν] (birth death : Regime → ℝ≥0) (η : ℝ≥0)
