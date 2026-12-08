@@ -1,4 +1,4 @@
-# Erdős Problem 755 holds (Clemen–Dumitrescu–Liu)
+# Erdős Problem 755 in dimension six
 
 Let $T_1(n)$ be the largest number of unit
 equilateral triangles spanned by a set of $n$ points in $\mathbb{R}^6$, and let $T(n)$ be the
@@ -10,4 +10,4 @@ large $n$, and $T(n)$ is asymptotically equivalent to $n^3/27$ as $n \to \infty$
 
 ## Sources
 
-- Felix Christian Clemen, Adrian Dumitrescu, and Dingyuan Liu, The number of regular simplices in higher dimensions, arXiv:2507.19841v5 (2026), Theorem 2, p. 2 (the case d = 6, k = 3), https://arxiv.org/abs/2507.19841v5. Resolved true by Clemen, Dumitrescu and Liu.
+- F. C. Clemen, A. Dumitrescu and D. Liu, arXiv:2507.19841v5 (23 October 2026), Theorem 2, p. 2 (d = 6, k = 3). The source is a preprint; no published version is listed.

@@ -1417,7 +1417,7 @@ private theorem TAnySize_ratio :
     have hpos : 0 < (n : ℝ) ^ 3 := by positivity
     exact ((div_le_iff₀ hpos).mpr hn).trans_lt (by linarith)
 
-/-- **Erdős Problem 755 holds (Clemen–Dumitrescu–Liu).** Let $T_1(n)$ be the largest number of unit
+/-- **Erdős Problem 755 in dimension six.** Let $T_1(n)$ be the largest number of unit
 equilateral triangles spanned by a set of $n$ points in $\mathbb{R}^6$, and let $T(n)$ be the
 largest number of equilateral triangles of positive side length spanned by a set of $n$ points in
 $\mathbb{R}^6$; a triangle spanned by a set is a three-element subset of it whose points are
@@ -1425,8 +1425,8 @@ pairwise at the same distance. Then there is a function $o : \mathbb{N} \to \mat
 $o(n) \to 0$ as $n \to \infty$ such that $T_1(n) \le (1/27 + o(n))\, n^3$ for all sufficiently
 large $n$, and $T(n)$ is asymptotically equivalent to $n^3/27$ as $n \to \infty$.
 
-Source: Felix Christian Clemen, Adrian Dumitrescu, and Dingyuan Liu, *The number of regular
-simplices in higher dimensions*, Theorem 2, [arXiv:2507.19841](https://arxiv.org/abs/2507.19841).
+Source: F. C. Clemen, A. Dumitrescu and D. Liu, arXiv:2507.19841v5 (23 October 2026), Theorem 2,
+p. 2 (d = 6, k = 3). The source is a preprint; no published version is listed.
 -/
 public theorem conjecture_holds : conjecture := by
   constructor

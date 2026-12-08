@@ -8,4 +8,4 @@
 - [Maximum number of unit equilateral triangles](tunit.md)
 - [Maximum number of equilateral triangles](tany-size.md)
 - [Statement of Erdős Problem 755](conjecture.md)
-- [Erdős Problem 755 holds (Clemen–Dumitrescu–Liu)](conjecture-holds.md)
+- [Erdős Problem 755 in dimension six](conjecture-holds.md)
