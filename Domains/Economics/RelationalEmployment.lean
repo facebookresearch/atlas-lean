@@ -101,12 +101,13 @@ def prob (a : Act) (i j : Level) : ℝ :=
     | .high => M.p a
     | .low => 1 - M.p a)
 
--- The upstream party's expected payoff under spot outsourcing, `(1/2)[Q_L + q(a) ΔQ] +
--- (1/2)[P_L + p(a) ΔP] - c(a)`, from the price `(Q_i + P_j) / 2`.
+-- The upstream party's payoff under spot outsourcing (the source's expected payoff),
+-- `(1/2)[Q_L + q(a) ΔQ] + (1/2)[P_L + p(a) ΔP] - c(a)`, from the price `(Q_i + P_j) / 2`.
 def uSO (a : Act) : ℝ :=
   (M.QL + M.q a * (M.QH - M.QL)) / 2 + (M.PL + M.p a * (M.PH - M.PL)) / 2 - M.c a
 
--- The downstream party's expected payoff under spot outsourcing, `(1/2) E[Q - P | a]`.
+-- The downstream party's payoff under spot outsourcing (the source's expected payoff),
+-- `(1/2)[Q_L + q(a) ΔQ] - (1/2)[P_L + p(a) ΔP]`.
 def dSO (a : Act) : ℝ :=
   (M.QL + M.q a * (M.QH - M.QL)) / 2 - (M.PL + M.p a * (M.PH - M.PL)) / 2
 
@@ -123,13 +124,15 @@ def dSE : ℝ := M.QL
 -- The total surplus under spot employment, `S_SE = Q_L`.
 def sSE : ℝ := M.QL
 
--- The upstream party's expected payoff under the relational-employment contract `(s, {b_{ij}})`,
+-- The upstream party's payoff under the relational-employment contract `(s, {b_{ij}})` (the
+-- source's expected payoff),
 -- `U_RE = s + ∑_{i,j} b_{ij} w_{ij}(a) - c(a)`.
 def uRE (b : Level → Level → ℝ) (a : Act) (s : ℝ) : ℝ :=
   s + (b .high .high * M.prob a .high .high + b .high .low * M.prob a .high .low +
     b .low .high * M.prob a .low .high + b .low .low * M.prob a .low .low) - M.c a
 
--- The downstream party's expected payoff under the relational-employment contract,
+-- The downstream party's payoff under the relational-employment contract (the source's expected
+-- payoff),
 -- `D_RE = Q_L + q(a) ΔQ - (U_RE + c(a))`.
 def dRE (b : Level → Level → ℝ) (a : Act) (s : ℝ) : ℝ :=
   M.QL + M.q a * (M.QH - M.QL) - (M.uRE b a s + M.c a)
