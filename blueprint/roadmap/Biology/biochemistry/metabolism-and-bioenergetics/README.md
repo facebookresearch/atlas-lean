@@ -19,6 +19,10 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 - [Cost of adding a glucosyl residue to glycogen](cost-of-adding-a-glucosyl-residue-to-glycogen.md)
 - [Products of cytosolic glycogen breakdown](products-of-cytosolic-glycogen-breakdown.md)
 
+## Nucleotide synthesis
+
+- [Nucleotide synthesis](nucleotide-synthesis/README.md)
+
 ## Oxidative metabolism
 
 - [Net reaction of the citric acid cycle per acetyl-CoA and per glucose](net-reaction-of-the-citric-acid-cycle.md)
