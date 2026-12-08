@@ -25,8 +25,10 @@ https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361
 The exponential estimate here also covers `x = 0`; the source's version in `SparsifyCount`
 assumes `0 < x`. The sum and its summands are represented directly using Mathlib APIs.
 
-Attribution notice: eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section

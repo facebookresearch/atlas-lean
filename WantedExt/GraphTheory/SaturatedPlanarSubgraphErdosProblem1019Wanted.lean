@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.SaturatedPlanarSubgraphErdosProblem1019Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1019, https://www.erdosproblems.com/1019 (status
-PROVED (LEAN)). UnsolvedMath record UM-30007128 (`EP-1019`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED (LEAN)). UnsolvedMath record UM-30007128 (`EP-1019`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Planarity is `MathlibExt`'s `SimpleGraph.IsPlanar` (straight-line drawings, planarity for finite
 graphs by Fáry's theorem). "Contains" means a copy: an injective vertex map carrying edges to edges.

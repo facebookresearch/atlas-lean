@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.LimitGroupsCATZeroAMR10Problem0305Wanted
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 3.5 (Z. Sela),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100305
-(`AMR-010-0305`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0305`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A limit group is a finitely generated ω-residually free group (the list's §3.1 and
 Alibegović–Bestvina's definition). A CAT(0) group acts properly discontinuously and cocompactly by

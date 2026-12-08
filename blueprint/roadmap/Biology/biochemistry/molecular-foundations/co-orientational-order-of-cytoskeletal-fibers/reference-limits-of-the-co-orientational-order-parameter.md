@@ -1,6 +1,6 @@
 # Reference limits of the co-orientational order parameter
 
-**Setting.** Let $P = \{\vec p_i\}$ and $Q = \{\vec q_i\}$ be two families of planar unit pseudo-vectors at the same sites, with orientational order parameters $\mathrm{OOP}_P$, $\mathrm{OOP}_Q$ and co-orientational order parameter $\mathrm{COOP}_{PQ}$, as in [Orientational and co-orientational order parameters](orientational-and-co-orientational-order-parameters.md). By rotation invariance take both directors along $(1, 0)$, so $\mathrm{OOP}_K = \langle \cos 2\varphi^K_i\rangle$ and $\langle \sin 2\varphi^K_i\rangle = 0$.
+**Setting.** Let $P = \{\vec p_i\}$ and $Q = \{\vec q_i\}$ be two families of planar unit pseudo-vectors at the same sites, with orientational order parameters $\mathrm{OOP}_P$, $\mathrm{OOP}_Q$ and co-orientational order parameter $\mathrm{COOP}_{PQ}$, as in [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md). By rotation invariance take both directors along $(1, 0)$, so $\mathrm{OOP}_K = \langle \cos 2\varphi^K_i\rangle$ and $\langle \sin 2\varphi^K_i\rangle = 0$.
 
 **Uncorrelated limit.** If the orientations of $P$ and $Q$ are independent, then
 
@@ -14,7 +14,7 @@ $$\mathrm{COOP}_c = \frac{\min(\mathrm{OOP}_P, \mathrm{OOP}_Q)}{\max(\mathrm{OOP
 
 ## Depends on
 
-- [Orientational and co-orientational order parameters](orientational-and-co-orientational-order-parameters.md)
+- [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md)
 
 ## Expansion
 
