@@ -49,13 +49,14 @@ at the commit in `.github/autoform-ref`; where ATLAS needs something the
 format lacks, open an AutoformBot issue rather than diverge.
 
 The rules are normative: every graph PR is held against them, by its author
-and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
+and by its reviewers
+([Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
 [Writing pages](#writing-pages),
 [Nodes still to expand](#nodes-still-to-expand),
 [Placing pages](#placing-pages) and [Cards](#cards) need a reader's judgment.
 [What the tools own](#what-the-tools-own) is the mechanical layer, and
 [Procedures](#procedures) gives the steps. How to open a graph PR is in
-[CONTRIBUTING.md](../CONTRIBUTING.md#graph-prs).
+[CONTRIBUTING.md](contributing/working.md#graph-prs).
 
 ### Writing pages
 
@@ -86,7 +87,7 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   the sync writes takes its declaration's docstring as its statement, so such a
   docstring makes no mathematical claim beyond its declaration either. A Lean
   pull request that restates a linked declaration fixes its page so
-  ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
+  ([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)).
 - **Be unambiguous.** A planned page, one with no Lean link (a held page
   included), states its result precisely enough that a reader knows exactly
   which statement is meant, and cites the source it follows. It is reviewed
@@ -342,7 +343,7 @@ tasks once `lean-facts` has run. The wiki build writes that list, with the
 commit and the Autoform pin, to `tasks.json`: the site publishes it after each
 `main` build, at <https://facebookresearch.github.io/atlas-lean/tasks.json>, and
 every build of the wiki keeps it as the `tasks` artifact. CONTRIBUTING.md says
-how to [pick a task](../CONTRIBUTING.md#picking-a-task).
+how to [pick a task](contributing/picking-work.md#picking-a-task).
 
 ### Procedures
 
@@ -566,7 +567,7 @@ Warnings:
 - "linked page not updated": a page whose declaration's statement or docstring
   the change edits while it leaves the page as it was. Check that the page
   still states what the declaration states; if not, fix it as
-  [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+  [Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)
   says. A definition's, a structure's, a class's or an inductive type's
   statement is its value, fields or constructors too, but for the proofs in
   them (a definition's value that a tactic block builds is no proof), and names
@@ -667,7 +668,7 @@ python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 A Lean pull request runs no sync: the next
 [graph-sync batch](#graph-sync-batches) runs it over all the Lean merged since
 the last batch, and so writes what each Lean pull request's own run would
-([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+([Lean pull requests and graph pull requests](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
 It makes only the edits the errors below ask for, and fixes by hand each linked
 page whose declaration it restates ([Writing pages](#writing-pages)). A graph
 pull request that changes the Lean, such as an expansion that adds wanted
@@ -702,7 +703,7 @@ relink the row to the declaration's successor and keep its article id, or, in
 a graph pull request, remove the link and keep the page as a planned page
 ([Writing pages](#writing-pages)); a Lean pull request leaves a page whose own
 declaration goes with no successor to a graph pull request
-([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)). So is a row the build refuses ([Mathlib-credited
+([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)). So is a row the build refuses ([Mathlib-credited
 pages](#mathlib-credited-pages)) that the changes add, as is a symbolic link
 among the files the run reads (the wiki, the Lean libraries, the baseline and
 the other graph files, the site configuration), since a read or write through
@@ -947,7 +948,7 @@ it.
 
 A pull request's `Graph:` line lists the article ids of the pages it proves,
 fixes or extends ([Say how a pull request touches the
-graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)), and a Lean
+graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)), and a Lean
 pull request may not link a planned page itself. `make` reads those ids after
 the merge as it reads `Place:` lines, and a line it leaves out gets a note, as
 does a merged pull request whose description it does not have. For an id that
@@ -1098,7 +1099,7 @@ nothing, and the description lists it; the ids of pages linked already, the most
 common, it lists by the pull request that names them.
 
 A batch's description has `Graph: batch` and names no issue ([Graph
-PRs](../CONTRIBUTING.md#graph-prs)). `--body FILE` writes it: the placements,
+PRs](contributing/working.md#graph-prs)). `--body FILE` writes it: the placements,
 each with where it comes from; the placements dropped; the planned pages linked,
 each with its declaration, the kind the page recorded, the declaration's own and
 the pull request whose `Graph:` line names it ("linked `af_…` (kind `k`) to
