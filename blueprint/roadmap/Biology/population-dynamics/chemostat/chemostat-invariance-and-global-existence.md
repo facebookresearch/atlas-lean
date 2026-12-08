@@ -14,9 +14,9 @@ forward invariant. By the substrate-equivalent identity $Z(t) = S_f + (Z(0) - S_
 compact set $\{X, S \ge 0,\ S + X/y \le \max(Z(0), S_f)\}$, so it cannot leave every compact set and therefore exists
 for all $t \ge 0$.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md), for $Z$
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md), for global existence

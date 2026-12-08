@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.EntireFunctionReciprocalPathIntegralErdosProblem51
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #515, https://www.erdosproblems.com/515 (status
-PROVED). UnsolvedMath record UM-30006912 (`EP-515`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006912 (`EP-515`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The path is parametrized by arc length (`γ : [0, ∞) → ℂ` with the variation of `γ` on `[s, t]` equal
 to `t - s`), so the line integral is `∫₀^∞ |f(γ t)| ^ (-λ) dt`; any locally rectifiable path to `∞`

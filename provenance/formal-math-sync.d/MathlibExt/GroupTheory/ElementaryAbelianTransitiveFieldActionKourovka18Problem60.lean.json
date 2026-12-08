@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ElementaryAbelianTransitiveFieldActionKourovka18Problem60.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3aeba1176af07255ea34ab5a8ca4079f04edb81ad5f88fe358d8e87cf2ff22a2", "rationale": "Moved from WantedExt/GroupTheory/ElementaryAbelianTransitiveFieldActionKourovka18Problem60Wanted.lean when the wanted statement was proved; same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
