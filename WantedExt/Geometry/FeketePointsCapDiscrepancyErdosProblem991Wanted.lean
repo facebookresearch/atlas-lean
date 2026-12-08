@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.FeketePointsCapDiscrepancyErdosProblem991Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #991, https://www.erdosproblems.com/991 (status
-PROVED). UnsolvedMath record UM-30007113 (`EP-991`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007113 (`EP-991`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Spherical caps and normalized area are those of Problem 988 (`sphericalCap`, `normalizedArea`,
 imported from that module). The product is taken over ordered pairs of distinct points, the square
