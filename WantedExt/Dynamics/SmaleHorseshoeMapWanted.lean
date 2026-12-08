@@ -61,8 +61,7 @@ Smale horseshoe map with horizontal strips `Hᵢ = [0, 1] × I i` and vertical s
 3. every point of `S ∖ (H₀ ∪ H₁)` is mapped strictly outside `S`, `F(S) ∩ S = V₀ ∪ V₁`, and
   `F⁻¹(S) ∩ S = H₀ ∪ H₁`.
 
-The source page also allows `F` to be a diffeomorphism onto a planar disk containing `S` rather
-than of the whole plane; this formalization takes the global reading.
+Here `F` is a diffeomorphism of the whole plane.
 
 Sources: S. Smale, "Differentiable dynamical systems", Bulletin of the American Mathematical
 Society 73 (1967), no. 6, 747–817, Section I.5 (the horseshoe diffeomorphism),

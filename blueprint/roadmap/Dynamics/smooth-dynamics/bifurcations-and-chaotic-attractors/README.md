@@ -20,7 +20,7 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 
 ## Hyperbolic chaos, SRB measures, and dimension
 
-- [Smale horseshoe map and maximal invariant set](smale-horseshoe-map.md)
+- [Affine Smale horseshoe map](smale-horseshoe-map.md)
 - [Topological conjugacy of the Smale horseshoe to the two-shift](smale-horseshoe-symbolic-conjugacy.md)
 - [Physical and Sinai–Ruelle–Bowen measures](physical-srb-measure.md)
 - [Sinai–Ruelle–Bowen theorem for Axiom A attractors](sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md)
@@ -36,8 +36,6 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md) and [Measured matrix cocycles](../../ergodic-theory/measured-matrix-cocycles/README.md)
 - [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md) and [Poincaré–Bendixson theorem](../../low-dimensional-dynamics/poincar-bendixson-theorem/README.md)
 - [Full shift and cellular automata](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md) and [Topological entropy](../../topological-symbolic-dynamics/topological-entropy/README.md)
-
-- [Affine Smale horseshoe map](is-affine-smale-horseshoe.md)
 
 - [Is Subinterval](is-subinterval.md)
 
