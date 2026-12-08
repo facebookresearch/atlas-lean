@@ -421,6 +421,30 @@ def toLTL : Safety Atom → Formula Atom
 
 end Safety
 
+/-- **Büchi intersection and union of two finite-state automata.** For Büchi automata `a1` and
+`a2` over the same alphabet whose state types are finite, there is a Büchi automaton with a finite
+state type accepting `language a1 ⊓ language a2`, and one accepting `language a1 ⊔ language a2`. -/
+private lemma exists_buchi_inf_sup {Symbol : Type*} {S1 S2 : Type} [Finite S1] [Finite S2]
+    (a1 : Buchi S1 Symbol) (a2 : Buchi S2 Symbol) :
+    (∃ (S : Type) (_ : Finite S) (a : Buchi S Symbol),
+      language a = language a1 ⊓ language a2) ∧
+    (∃ (S : Type) (_ : Finite S) (a : Buchi S Symbol),
+      language a = language a1 ⊔ language a2) := by
+  -- Package the two automata as a `Bool`-indexed family for the upstream constructions.
+  let State : Bool → Type := fun b => match b with | false => S1 | true => S2
+  let na : (i : Bool) → Cslib.Automata.NA (State i) Symbol := fun b =>
+    match b with | false => a1.toNA | true => a2.toNA
+  let acc : (i : Bool) → Set (State i) := fun b =>
+    match b with | false => a1.accept | true => a2.accept
+  have : ∀ i, Finite (State i) := fun b => match b with
+    | false => inferInstanceAs (Finite S1)
+    | true => inferInstanceAs (Finite S2)
+  refine ⟨⟨(Π i, State i) × Bool, inferInstance,
+      Buchi.mk (Buchi.interNA na acc) (Buchi.interAccept acc), ?_⟩,
+    ⟨Σ i, State i, inferInstance, Buchi.mk (iSum na) (⋃ i, Sigma.mk i '' (acc i)), ?_⟩⟩
+  · rw [Buchi.inter_language_eq, iInf_bool_eq, inf_comm]
+  · rw [Buchi.iSum_language_eq, iSup_bool_eq, sup_comm]
+
 /-- **Büchi automata for the restricted safety fragment.** Take as letters the sets of atoms,
 an atom $a$ holding at a letter $s$ iff $a \in s$. For every formula $\psi$ of the restricted
 safety fragment there is a nondeterministic Büchi automaton with finitely many states whose
@@ -440,65 +464,18 @@ theorem exists_buchi_of_safety (ψ : Safety Atom) :
   | and ψ ρ ihψ ihρ =>
     obtain ⟨S1, hfin1, a1, ha1⟩ := ihψ
     obtain ⟨S2, hfin2, a2, ha2⟩ := ihρ
-    classical
-    -- Package the two automata as a `Bool`-indexed family for the intersection.
-    let State : Bool → Type := fun b => match b with | false => S1 | true => S2
-    let na : (i : Bool) → Cslib.Automata.NA (State i) (Set Atom) := fun b =>
-      match b with | false => a1.toNA | true => a2.toNA
-    let acc : (i : Bool) → Set (State i) := fun b =>
-      match b with | false => a1.accept | true => a2.accept
-    haveI : ∀ i, Finite (State i) := fun b => match b with
-      | false => hfin1
-      | true => hfin2
-    refine ⟨(Π i, State i) × Bool, inferInstance,
-      Buchi.mk (Buchi.interNA na acc) (Buchi.interAccept acc), ?_⟩
-    have hInf : (⨅ i, language (Buchi.mk (na i) (acc i))) =
-        language a1 ⊓ language a2 := by
-      apply le_antisymm
-      · apply le_inf
-        · exact iInf_le _ false
-        · exact iInf_le _ true
-      · apply le_iInf
-        intro b
-        cases b with
-        | false => exact inf_le_left
-        | true => exact inf_le_right
-    rw [Buchi.inter_language_eq, hInf]
-    show language a1 ⊓ language a2 =
-      Word.language (fun s a => a ∈ s) (Safety.toLTL (.and ψ ρ))
-    rw [ha1, ha2]
+    obtain ⟨⟨S, hfin, a, ha⟩, -⟩ := exists_buchi_inf_sup a1 a2
+    refine ⟨S, hfin, a, ?_⟩
+    rw [ha, ha1, ha2]
     show Word.language (fun s a => a ∈ s) ψ.toLTL ⊓ Word.language (fun s a => a ∈ s) ρ.toLTL =
       Word.language (fun s a => a ∈ s) (.and ψ.toLTL ρ.toLTL)
     rw [Word.language_and]
   | or ψ ρ ihψ ihρ =>
     obtain ⟨S1, hfin1, a1, ha1⟩ := ihψ
     obtain ⟨S2, hfin2, a2, ha2⟩ := ihρ
-    classical
-    let State : Bool → Type := fun b => match b with | false => S1 | true => S2
-    let na : (i : Bool) → Cslib.Automata.NA (State i) (Set Atom) := fun b =>
-      match b with | false => a1.toNA | true => a2.toNA
-    let acc : (i : Bool) → Set (State i) := fun b =>
-      match b with | false => a1.accept | true => a2.accept
-    haveI : ∀ i, Finite (State i) := fun b => match b with
-      | false => hfin1
-      | true => hfin2
-    refine ⟨Σ i, State i, inferInstance,
-      Buchi.mk (iSum na) (⋃ i, Sigma.mk i '' (acc i)), ?_⟩
-    have hSup : (⨆ i, language (Buchi.mk (na i) (acc i))) =
-        language a1 ⊔ language a2 := by
-      apply le_antisymm
-      · apply iSup_le
-        intro b
-        cases b with
-        | false => exact le_sup_left
-        | true => exact le_sup_right
-      · apply sup_le
-        · exact le_iSup (fun i => language (Buchi.mk (na i) (acc i))) false
-        · exact le_iSup (fun i => language (Buchi.mk (na i) (acc i))) true
-    rw [Buchi.iSum_language_eq, hSup]
-    show language a1 ⊔ language a2 =
-      Word.language (fun s a => a ∈ s) (Safety.toLTL (.or ψ ρ))
-    rw [ha1, ha2]
+    obtain ⟨-, ⟨S, hfin, a, ha⟩⟩ := exists_buchi_inf_sup a1 a2
+    refine ⟨S, hfin, a, ?_⟩
+    rw [ha, ha1, ha2]
     show Word.language (fun s a => a ∈ s) ψ.toLTL ⊔ Word.language (fun s a => a ∈ s) ρ.toLTL =
       Word.language (fun s a => a ∈ s) (Formula.or ψ.toLTL ρ.toLTL)
     rw [Word.language_or]
