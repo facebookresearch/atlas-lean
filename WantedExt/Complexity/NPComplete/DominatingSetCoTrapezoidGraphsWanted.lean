@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Analysis.Convex.Hull
-public import Mathlib.Basic.Real.Basic
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphsDefs
 
 @[expose] public section
 
@@ -62,36 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The trapezoid between the lines `y = 1` and `y = 0` whose top side joins `(a, 1)` and
-`(b, 1)` and whose bottom side joins `(c, 0)` and `(d, 0)`: the convex hull of these four corners.
-No order of the endpoints is assumed; `a ≤ b` and `c ≤ d` are imposed only in `IsTrapezoidGraph`.
--/
-def trapezoid (a b c d : ℝ) : Set (ℝ × ℝ) :=
-  convexHull ℝ {(a, 1), (b, 1), (c, 0), (d, 0)}
-
-/-- `H` is a trapezoid graph: each vertex `v` has a trapezoid with top side `[a v, b v]` and
-bottom side `[c v, d v]`, and two distinct vertices are adjacent exactly when their trapezoids
-intersect. -/
-def IsTrapezoidGraph {V : Type*} (H : SimpleGraph V) : Prop :=
-  ∃ a b c d : V → ℝ, (∀ v, a v ≤ b v ∧ c v ≤ d v) ∧
-    ∀ u v, u ≠ v → (H.Adj u v ↔
-      (trapezoid (a u) (b u) (c u) (d u) ∩ trapezoid (a v) (b v) (c v) (d v)).Nonempty)
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`), the complement
-of the graph is a trapezoid graph, and `0 < K ≤ n`. -/
-def WellFormed (i : DominatingSet.DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ IsTrapezoidGraph (DominatingSet.Graph i)ᶜ ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- DOMINATING SET for co-trapezoid graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetCoTrapezoidGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSet.DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
-  | none => false
 
 /-- **DOMINATING SET for co-trapezoid graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

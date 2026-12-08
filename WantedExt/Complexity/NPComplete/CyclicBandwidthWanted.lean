@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BandwidthWanted
+public import CSLibExt.Complexity.NPComplete.CyclicBandwidthDefs
 
 @[expose] public section
 
@@ -58,30 +56,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The distance between positions `a` and `b` on a cycle of `n > 0` positions `0, …, n - 1`, the
-shorter way around. Positions are taken modulo `n`, so every pair of naturals denotes two cycle
-positions; for `a, b < n` this is `min(|a - b|, n - |a - b|)`. -/
-def cyclicDist (n a b : ℕ) : ℕ :=
-  min (Nat.dist (a % n) (b % n)) (n - Nat.dist (a % n) (b % n))
-
-/-- Well-formedness of an instance: a well-formed BANDWIDTH instance (simple edge list) with
-`0 < K ≤ n`. -/
-def WellFormed (i : BandwidthInstance) : Prop :=
-  Bandwidth.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- A circular layout in which the endpoints of every edge are at cyclic distance at most `K`. -/
-def CyclicBandwidthFeasible (i : BandwidthInstance) : Prop :=
-  ∃ perm : List ℕ, perm.Perm (List.range i.1) ∧
-    ∀ e ∈ i.2.1, cyclicDist i.1 (perm.idxOf e.1) (perm.idxOf e.2) ≤ i.2.2
-
-open Classical in
-/-- CYCLIC BANDWIDTH as a decision problem over bitstrings. -/
-noncomputable def cyclicBandwidthDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := BandwidthInstance) x with
-  | some i => decide (WellFormed i ∧ CyclicBandwidthFeasible i)
-  | none => false
 
 /-- **CYCLIC BANDWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

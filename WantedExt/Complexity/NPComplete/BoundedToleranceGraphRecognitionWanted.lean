@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ToleranceGraphRecognitionWanted
+public import CSLibExt.Complexity.NPComplete.BoundedToleranceGraphRecognitionDefs
 
 @[expose] public section
 
@@ -59,21 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The graph of the instance is a bounded tolerance graph: it has a tolerance representation
-in which every tolerance is at most the length of its vertex's interval. -/
-def BoundedToleranceGraphRecognitionFeasible (i : ToleranceGraphRecognitionInstance) : Prop :=
-  ∃ l r t : Fin i.1 → ℝ, IsToleranceRepresentation (Graph i) l r t ∧ ∀ v, t v ≤ r v - l v
-
-open Classical in
-/-- BOUNDED TOLERANCE GRAPH RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def boundedToleranceGraphRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ToleranceGraphRecognitionInstance) x with
-  | some i =>
-    decide (ToleranceGraphRecognition.WellFormed i ∧ BoundedToleranceGraphRecognitionFeasible i)
-  | none => false
 
 /-- **BOUNDED TOLERANCE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

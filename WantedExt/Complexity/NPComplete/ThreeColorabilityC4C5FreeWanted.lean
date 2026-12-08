@@ -25,12 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsWanted
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC4C5FreeDefs
 
 @[expose] public section
 
@@ -75,21 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed CHROMATIC NUMBER OF H-FREE GRAPHS instance for
-`H = C_4` (a simple edge list, a positive bound, and no induced `C_4` in the graph) whose graph
-also has no induced `C_5`, and whose bound is `K = 3`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 4) i ∧
-    ¬ (SimpleGraph.cycleGraph 5).IsIndContained (GraphColoring.Graph i) ∧ i.2.2 = 3
-
-open Classical in
-/-- 3-COLORABILITY OF (C4,C5)-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityC4C5FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **3-COLORABILITY OF (C4,C5)-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

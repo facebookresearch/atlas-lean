@@ -26,9 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ClusteringSumOfDistancesWanted
+public import CSLibExt.Complexity.NPComplete.KClusteringSumDefs
 
 @[expose] public section
 
@@ -61,25 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the parent's conditions (`Clustering.WellFormed`), distance
-`0` exactly on the diagonal, and the triangle inequality `d(x, z) ≤ d(x, y) + d(y, z)` for all
-elements `x, y, z`. -/
-def WellFormed (i : Clustering.ClusteringInstance) : Prop :=
-  Clustering.WellFormed i ∧
-    (∀ x < i.1.length, ∀ y < i.1.length, Clustering.distance i x y = 0 ↔ x = y) ∧
-    ∀ x < i.1.length, ∀ y < i.1.length, ∀ z < i.1.length,
-      Clustering.distance i x z ≤ Clustering.distance i x y + Clustering.distance i y z
-
-open Classical in
-/-- K-CLUSTERING SUM as a decision problem over bitstrings. -/
-noncomputable def kClusteringSumDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := Clustering.ClusteringInstance) x with
-  | some i => decide (WellFormed i ∧
-      ClusteringSumOfDistances.ClusteringSumOfDistancesFeasible i)
-  | none => false
 
 /-- **K-CLUSTERING SUM belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ClusterDeletionWanted
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs
 
 @[expose] public section
 
@@ -62,24 +59,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- A graph is monopolar: its vertex set splits into a stable set `A` and its complement `B`
-such that every connected component of `G[B]` is complete. -/
-def IsMonopolar {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ A : Set V, G.IsIndepSet A ∧ ClusterDeletion.IsClusterGraph (G.induce Aᶜ)
-
-/-- Well-formedness of an instance: a well-formed PARTITION INTO CLIQUES instance whose graph is
-monopolar. -/
-def MonopolarWellFormed (i : PartitionIntoCliquesInstance) : Prop :=
-  WellFormed i ∧ IsMonopolar (Graph i)
-
-open Classical in
-/-- PARTITION INTO CLIQUES on monopolar graphs as a decision problem over bitstrings. -/
-noncomputable def partitionIntoCliquesMonopolarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := PartitionIntoCliquesInstance) x with
-  | some i => decide (MonopolarWellFormed i ∧ PartitionIntoCliquesFeasible i)
-  | none => false
 
 /-- **PARTITION INTO CLIQUES on monopolar graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

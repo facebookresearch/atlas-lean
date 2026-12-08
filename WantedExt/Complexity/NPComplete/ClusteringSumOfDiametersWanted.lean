@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Lattice.Fold
-public import WantedExt.Complexity.NPComplete.ClusteringWanted
+public import CSLibExt.Complexity.NPComplete.ClusteringSumOfDiametersDefs
 
 @[expose] public section
 
@@ -58,25 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The diameter `max {d(x, y) : x, y ∈ S}` of a set `S` of elements (`0` for `S = ∅`). -/
-def diameter (i : ClusteringInstance) (S : Finset (Fin i.1.length)) : ℕ :=
-  S.sup fun x => S.sup fun y => Clustering.distance i x y
-
-/-- Some surjective assignment `c` of the `n` elements to `K` parts makes the sum, over the
-parts `Xⱼ = {x : c x = j}`, of the diameters at most `B`. -/
-def ClusteringSumOfDiametersFeasible (i : ClusteringInstance) : Prop :=
-  ∃ c : Fin i.1.length → Fin i.2.1, Function.Surjective c ∧
-    ∑ j : Fin i.2.1, diameter i (Finset.univ.filter fun x => c x = j) ≤ i.2.2
-
-open Classical in
-/-- CLUSTERING with the sum of cluster diameters as a decision problem over bitstrings. -/
-noncomputable def clusteringSumOfDiametersDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ClusteringInstance) x with
-  | some i => decide (Clustering.WellFormed i ∧ ClusteringSumOfDiametersFeasible i)
-  | none => false
 
 /-- **CLUSTERING with the sum of cluster diameters belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
