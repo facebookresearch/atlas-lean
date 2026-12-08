@@ -28965,6 +28965,7 @@
   "WantedExt/Probability/StudentTNormalTotalVariationAIMProbabilityProblem25Wanted": {"to": "Probability/distributions/continuous", "title": "Distance between Student t and normal laws"},
   "WantedExt/Probability/ThinShellBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Thin-shell conjecture"},
   "WantedExt/Probability/ThorpWeightedCompatibilityWanted": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
+  "WantedExt/Probability/TotalSumSquaresDecompositionWanted": {"to": "Probability/linear-models-multivariate", "title": "Ordinary least squares"},
   "WantedExt/Probability/TracyWidomWanted": {"to": "Probability/high-dimensional-probability", "title": "Tracy–Widom limit for Wishart matrices"},
   "WantedExt/Probability/TruncatedGaussianCopulaWanted": {"to": "Probability/statistical-estimation", "title": "The truncated–truncated Gaussian bridge"},
   "WantedExt/Probability/UniformIIDRepeatProbabilityWanted": {"to": "Probability/foundations", "title": "Collision Statistics of IID Samples"},
