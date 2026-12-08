@@ -31446,7 +31446,7 @@
   "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
   "WantedExt/Biology/OverdampedSmoluchowskiWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
-  "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static 3,500 kcal per pound rule"},
+  "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static energy-balance estimates"},
   "WantedExt/Biology/TwoDelayGlucoseInsulinWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/TwoLocusWrightFisherWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Interference between linked selected loci"},
   "WantedExt/Biology/TwoPopulationSCNWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
