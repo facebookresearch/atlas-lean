@@ -84,14 +84,6 @@ $$
 
 Part 1 is the source's statement that the social cost of carbon equals the marginal abatement cost, and part 4 is the Ramsey rule.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Dietz and F. Venmans, "Cumulative carbon emissions and economic policy: in search of general principles", *Journal of Environmental Economics and Management* 96:108–129, 2019, <https://doi.org/10.1016/j.jeem.2019.04.003>; published version (open access) hosted by the authors' institution: Section 2 (equations (2)–(10)), and Section 3, the current-value Hamiltonian and the necessary conditions (12)–(15), printed pp. 112–115.
