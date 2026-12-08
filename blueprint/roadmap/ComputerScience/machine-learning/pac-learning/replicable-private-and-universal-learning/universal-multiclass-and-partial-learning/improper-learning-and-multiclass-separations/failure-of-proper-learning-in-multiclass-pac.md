@@ -5,7 +5,7 @@ In multiclass classification, improper learning strictly separates from proper l
 For every even integer $d \ge 2$, let $X_d$ be a $d$-element domain, set $Y_d = 2^{X_d} \cup \{*\}$ (of size $2^d + 1$), define $h_A : X_d \to Y_d$ by $h_A(x) = A$ for $x \in A$ and $h_A(x) = *$ for $x \notin A$, and put $\mathcal{H}_d = \{h_A : A \subseteq X_d,\; |A| = d/2\}$. Forming a disjoint union over all even $d \ge 2$ defines $\mathcal{H}_\infty$ on $X_\infty = \bigsqcup_{d \text{ even}} X_d$ with labels $Y_\infty = \bigcup_{d \text{ even}} 2^{X_d} \cup \{*\}$. Then (Daniely–Shalev-Shwartz Theorem 1 and Appendix D.2):
 
 1. **Improper PAC learnability.** For every even $d \ge 2$ and for $d = \infty$, the improper realizable PAC sample complexity of $\mathcal{H}_d$ is $O\bigl(\frac{\log(1/\delta)}{\varepsilon}\bigr)$ (achieved by the improper learner that predicts $A$ if a non-$*$ label $A$ was observed and predicts $*$ everywhere otherwise).
-2. **Proper learning lower bound.** Every proper learning algorithm $\mathcal{A}$ for $\mathcal{H}_d$ (deterministic or randomized, outputting $\mathcal{A}(S) \in \mathcal{H}_d$) has realizable sample complexity
+2. **Proper learning lower bound.** Every proper learning algorithm $\mathcal{A}$ for $\mathcal{H}_d$ (a deterministic map of the sample with $\mathcal{A}(S) \in \mathcal{H}_d$) has realizable sample complexity
 
 $$
 m_{\mathcal{H}_d}^{\mathrm{prop}}(\varepsilon, \delta) = \Omega\left(\frac{d + \log(1/\delta)}{\varepsilon}\right),
