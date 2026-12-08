@@ -255,7 +255,9 @@ public theorem treeCut_characterization {V : Type*} [Fintype V] [DecidableEq V]
           ∀ e ∈ F, ∃ u ∈ C.supp, ∃ v : V, v ∉ C.supp ∧ e = s(u, v))
     := by
   classical
-  refine And.left (b := G.Connected ∧ st.Valid ∧ _) ⟨?_, hconnected, hvalid, hedges⟩
+  have _ := hconnected
+  have _ := hvalid
+  have _ := hedges
   have ht : T.spanningCoe.IsTree :=
     (T.spanningCoeEquivCoeOfSpanning hspanning.1).isTree_iff.mpr hspanning.2
   refine ⟨fun X hX => boundary_nonempty _ ht.connected st X hX,
