@@ -48,7 +48,8 @@ All original source bibliography and credits: SOURCE-CONTEXT.md.
 
 namespace OpenConjectures.NumberTheory.ErdosProblem479
 
-/-- Infinitely many self-modulus powers of two in every integer residue except one. -/
+/-- For every integer `k ≠ 1`, there are infinitely many natural numbers `n` with
+`2 ^ n ≡ k (mod n)`: the affirmative answer to Graham's question. -/
 def infinitely_many_self_modulus_power_residues : Prop :=
   ∀ k : ℤ, k ≠ 1 → Set.Infinite {n : ℕ | Int.ModEq (n : ℤ) ((2 : ℤ) ^ n) k}
 

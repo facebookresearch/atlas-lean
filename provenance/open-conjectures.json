@@ -580,7 +580,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem479/Statement.lean",
-      "imported_sha256": "f9c0443ef55b6a308a49c3118f96f0b5d680033199aadb126291ae83eb2fbc1f",
+      "imported_sha256": "fe6cd053d8f4e5b791bbac32b489037b7c06eaae764f24ce2d291b6891a03080",
       "statements": [
         "OpenConjectures.NumberTheory.ErdosProblem479.infinitely_many_self_modulus_power_residues"
       ],
@@ -665,7 +665,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem699/Statement.lean",
-      "imported_sha256": "081b28450541efdbbb52865ebd82bc62d3ae180c5e4bf241ed67a381d140ca49",
+      "imported_sha256": "bc8a054f8a727b59c6797ba3cb3771c59dc84950bf4df6ede2efe45a9650fe95",
       "statements": [
         "OpenConjectures.NumberTheory.ErdosProblem699.binomial_pair_common_large_prime_divisor"
       ],
@@ -738,7 +738,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem873/Statement.lean",
-      "imported_sha256": "347dd7445c91ff5189f8ccce1785b6faaee4f5058e094e4c62e910fedb1a137c",
+      "imported_sha256": "8bc2f834987129e6129f98bb263378ce11be11de29d989ee80c0ff6940e2a141",
       "statements": [
         "OpenConjectures.NumberTheory.ErdosProblem873.block_lcm_count_subpolynomial_bound"
       ],
@@ -785,7 +785,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/FactorialResidueAsymptotic/Statement.lean",
-      "imported_sha256": "409f609c6a46ef4ebbc783d0858773d8943eb26cbaa7e9b7dbfc11c91139b1fd",
+      "imported_sha256": "2d3be8912460e23d5a44e460e5e2f4298ea186e464ba099539688bcfb4efd9d6",
       "statements": [
         "OpenConjectures.NumberTheory.FactorialResidueAsymptotic.factorial_residue_density_limit"
       ],
@@ -1792,7 +1792,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ShiftedConsecutiveProductDivisibility/Statement.lean",
-      "imported_sha256": "b5d64923b64ae657696b5b072c3f374b5937d727be15356ea313f35a1d33c458",
+      "imported_sha256": "0239a74b0213dc6ad9d48baca57d1684d8b49995aaaf088e471212bb7b81c2c7",
       "statements": [
         "OpenConjectures.NumberTheory.ShiftedConsecutiveProductDivisibility.adjacent_equal_length_product_divisibility"
       ],
@@ -1849,7 +1849,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/SuranyiFactorialEquation/Statement.lean",
-      "imported_sha256": "4828228d7c637a463c484c1c4caf02b5a28a6b69eb2262d124b562bb152b4d81",
+      "imported_sha256": "cbe89b231cda07374a6b1a906817c0a8e5a21920281c56701a15d21315aafca8",
       "statements": [
         "OpenConjectures.NumberTheory.SuranyiFactorialEquation.suranyi_nontrivial_factorial_product_unique"
       ],
@@ -1917,7 +1917,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ThetaFunctionSumLowerBound/Statement.lean",
-      "imported_sha256": "3ee9fba85da186dba597b159cf96276bdcae80f06b605c0349b8bbd8fe6a6e60",
+      "imported_sha256": "4358473231dc744a6d5f20bed21e89a2be658e0483b1b0734907aec2dfaf0b6a",
       "statements": [
         "OpenConjectures.NumberTheory.ThetaFunctionSumLowerBound.prime_arithmetic_parity_sum_exceeds_modulus"
       ],

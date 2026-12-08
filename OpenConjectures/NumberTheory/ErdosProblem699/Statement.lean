@@ -48,7 +48,9 @@ All original mathematical URLs, bibliography and credits: SOURCE-CONTEXT.md.
 
 namespace OpenConjectures.NumberTheory.ErdosProblem699
 
-/-- Affirmative case of the common large-prime-divisor question for binomial coefficients. -/
+/-- For all natural numbers `n`, `i`, `j` with `1 ≤ i < j ≤ n / 2` (floor division), some prime
+`p ≥ i` divides `Nat.gcd (n.choose i) (n.choose j)`: the affirmative answer to the question of Erdős
+and Szekeres. -/
 def binomial_pair_common_large_prime_divisor : Prop :=
   ∀ n i j : ℕ, 1 ≤ i → i < j → j ≤ n / 2 →
     ∃ p : ℕ, p.Prime ∧ i ≤ p ∧ p ∣ Nat.gcd (n.choose i) (n.choose j)

@@ -47,7 +47,8 @@ Original source examples, bibliography and credits: SOURCE-CONTEXT.md.
 
 namespace OpenConjectures.NumberTheory.ShiftedConsecutiveProductDivisibility
 
-/-- Affirmative case of divisibility between adjacent positive equal-length integer blocks. -/
+/-- For every `n ≥ 1` there is `k ≥ 1` such that `n (n + 1) ⋯ (n + k - 1)` divides
+`(n + k) (n + k + 1) ⋯ (n + 2k - 1)`: the affirmative answer to the question of Erdős and Straus. -/
 def adjacent_equal_length_product_divisibility : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∃ k : ℕ, 1 ≤ k ∧
     (∏ i ∈ Finset.range k, (n + i)) ∣ (∏ i ∈ Finset.range k, (n + k + i))

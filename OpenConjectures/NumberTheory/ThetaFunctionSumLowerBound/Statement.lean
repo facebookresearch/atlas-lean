@@ -53,7 +53,8 @@ All original mathematical URLs, bibliography and credits: SOURCE-CONTEXT.md.
 
 namespace OpenConjectures.NumberTheory.ThetaFunctionSumLowerBound
 
-/-- S(h,k), the finite signed arithmetic sum from equation1.1, totalized on natural inputs. -/
+/-- `S(h, k) = ∑_{j = 1}^{k - 1} (-1) ^ (j + 1 + ⌊h j / k⌋)` in `ℤ`, equation (1.1) of the source;
+it is `0` when `k ≤ 1`. -/
 def arithmeticParitySum (h k : ℕ) : ℤ :=
   ∑ j ∈ Finset.Ico 1 k, (-1 : ℤ) ^ (j + 1 + ⌊(h * j : ℚ) / k⌋₊)
 

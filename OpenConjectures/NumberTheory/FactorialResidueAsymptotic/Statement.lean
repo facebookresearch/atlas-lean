@@ -56,7 +56,8 @@ namespace OpenConjectures.NumberTheory.FactorialResidueAsymptotic
 def factorialResidues (p : ℕ) : Finset ℕ :=
   (Finset.Ico 1 p).image fun k => k.factorial % p
 
-/-- Affirmative case of the proposed limiting proportion of factorial residues along primes. -/
+/-- As `p` tends to infinity through the primes, `(factorialResidues p).card / p` tends to
+`1 - 1 / e`: the affirmative answer to Erdős Problem 478, `|A_p| ∼ (1 - 1/e) p`. -/
 def factorial_residue_density_limit : Prop :=
   Filter.Tendsto (fun p : ℕ => ((factorialResidues p).card : ℝ) / (p : ℝ))
     (Filter.atTop ⊓ Filter.principal {p : ℕ | p.Prime})
