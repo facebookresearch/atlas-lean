@@ -15,14 +15,6 @@ The page does not cover regulation, the other enzymes of the Leloir pathway, or 
 
 Succoio et al. (2022) list galactose-1-phosphate uridylyltransferase (GALT, EC 2.7.7.12) among the four enzymes of the Leloir pathway and state that GALT converts galactose 1-phosphate into glucose 1-phosphate with the formation of UDP-galactose from UDP-glucose (section 1, Galactose Metabolism).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 2.7.7.12, UDP-glucose—hexose-1-phosphate uridylyltransferase, UDP-α-D-glucose + α-D-galactose 1-phosphate = α-D-glucose 1-phosphate + UDP-α-D-galactose, <https://iubmb.qmul.ac.uk/enzyme/EC2/7/7/12.html>.
