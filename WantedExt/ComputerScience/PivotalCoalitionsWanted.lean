@@ -44,14 +44,18 @@ with `q - wᵢ ≤ w(T) ≤ q - 1`; only entries with `x ≤ q - 1` occur. The f
 and `(0, 0, 2, 1, 0)` for the players of weights `4`, `3` and `1`; in `[3; 2, 1, 1]` the vectors
 `(0, 2, 1)` and `(0, 1, 0)`; in `[2; 1, 1, 1]` the vector `(0, 2, 0)` for every player.
 
-Sources: Staudacher et al., *Computing power indices for weighted voting games
-via dynamic programming*, Operations Research and Decisions 31(2) (2021), §2, Definition 1
-(p. 125), Example 1 (pp. 127–128), and the proof of Theorem 4 (p. 132),
-https://real.mtak.hu/138847/1/157620-20published.pdf;
-T. Matsui and Y. Matsui, *A survey of algorithms for calculating power indices
-of weighted majority games*, Journal of the Operations Research Society of
-Japan 43(1) (2000), §§2–3.1 (pp. 72–73),
-https://orsj.org/wp-content/or-archives50/pdf/e_mag/Vol.43_01_071.pdf. -/
+Source: Staudacher et al., *Computing power indices for weighted voting games via dynamic
+programming*, Operations Research and Decisions 31(2) (2021), §2, Definition 1 (p. 125),
+Example 1 (pp. 127–128), and the proof of Theorem 4 (p. 132),
+https://real.mtak.hu/138847/1/157620-20published.pdf. The proof gives the size-by-weight
+sum for positive integer weights; it does not prove the extension to zero weights. Example 1
+gives the five-player game and its critical coalitions. The three size profiles for that game
+and the profiles for the two three-player games are evaluations, not tables quoted here.
+
+Source: T. Matsui and Y. Matsui, *A survey of algorithms for calculating power indices of
+weighted majority games*, Journal of the Operations Research Society of Japan 43(1) (2000),
+§§2–3.1 (pp. 72–73), https://orsj.org/wp-content/or-archives50/pdf/e_mag/Vol.43_01_071.pdf,
+for the quota and nonnegative-integer-weight conventions. -/
 theorem_wanted pivotalCount_spec :
     (∀ (n : ℕ) (w : Fin n → ℕ) (i : Fin n),
       (∀ (q c : ℕ) (S : Finset (Fin n)),
