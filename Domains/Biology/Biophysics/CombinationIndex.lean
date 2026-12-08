@@ -19,7 +19,7 @@ The combination index of doses `x₀, x₁` at an effect `y`, relative to the si
 
 * B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex
   dose-response landscapes using an interaction potency model", Computational and Structural
-  Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equation (2).
+  Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(3).
 -/
 
 @[expose] public section
@@ -27,7 +27,11 @@ The combination index of doses `x₀, x₁` at an effect `y`, relative to the si
 namespace MathlibExt.Biology.Biophysics.CombinationIndex
 
 /-- The combination index $x_0 / X_0(y) + x_1 / X_1(y)$ of doses $x$ at effect $y$, for single-agent
-inverse doses $X_j(y)$, with the convention $x / 0 = 0$. -/
+inverse doses $X_j(y)$, with the convention $x / 0 = 0$.
+
+Source: B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex
+dose-response landscapes using an interaction potency model", Computational and Structural
+Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(3). -/
 noncomputable def combinationIndex (X : Fin 2 → ℝ → ℝ) (x : Fin 2 → ℝ) (y : ℝ) : ℝ :=
   x 0 / X 0 y + x 1 / X 1 y
 
