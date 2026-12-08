@@ -26,26 +26,6 @@ $$
 
 with the convention $-\log_b 0 = \infty$. With $b = 2$ surprisal is measured in bits.
 
-## Basic properties
-
-Since every string with prefix $u$ continues with exactly one symbol of
-$V \cup \{\dashv\}$, countable additivity gives
-
-$$
-\sum_{w \in V \cup \{\dashv\}} P(w \mid u) = 1 .
-$$
-
-Hence $s(w \mid u) = 0$ exactly when $w$ is the only possible continuation, and
-$s(w \mid u) = \infty$ exactly when $\alpha(uw) = 0$.
-
-Surprisal is additive along a string. If $\alpha(w_1 \cdots w_n) > 0$, then the
-product of the ratios $\alpha(w_1 \cdots w_i)/\alpha(w_1 \cdots w_{i-1})$ telescopes,
-and because $\alpha$ of the empty string is $1$,
-
-$$
-\sum_{i=1}^{n} s(w_i \mid w_1 \cdots w_{i-1}) = -\log_b \alpha(w_1 \cdots w_n).
-$$
-
 ## Worked case
 
 Take $V = \{a, b, c\}$ and a model that puts probability $0.4$ on $a\,b\,\dashv$,
@@ -68,13 +48,11 @@ measures track surprisal, and for which model $P$, is an empirical question; Hal
 (2016) reviews reported evidence from eye tracking, event-related potentials and
 functional MRI.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Surprisal of an outcome](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/surprisal.md) for the bit convention.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
