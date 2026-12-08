@@ -1,3 +1,4 @@
 # Posterior
 
-The joint posterior given reference expression and fixed reference genotypes.
+The posterior: the prior `P` reweighted by the Gaussian likelihood of `E` given genotypes `X`
+and normalized.
