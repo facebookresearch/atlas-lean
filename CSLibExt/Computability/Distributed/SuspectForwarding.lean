@@ -85,7 +85,7 @@ messages are sets of processes; the state of a process is its output, initially 
 computation event a process keeps its output and sends `s` to every process, itself included. When
 a process receives one message `S` from a process `q`, its output becomes `(output ∪ S) \ {q}` and
 it sends nothing; when it receives several messages at once, which a run never does, it makes this
-update for each of them in turn, in the order of `Multiset.toList`.
+update for each of them in turn, in some fixed order.
 
 Source: introduced here, for the reduction algorithm of T. D. Chandra and S. Toueg, *Unreliable
 failure detectors for reliable distributed systems*, Journal of the ACM 43(2):225–267, 1996,
@@ -144,9 +144,9 @@ structure IsRun (F : FailurePattern P) (H : History P) (C : ℕ → Config P (Se
     ∃ t' ev, t ≤ t' ∧ e t' = some ev ∧ ev.proc = r ∧ (q, S) ∈ ev.delivered
 
 /-- **The failure detector emulated by suspect forwarding.** For a failure detector `D`,
-`emulated D` is the failure detector whose histories for a failure pattern `F` are the output
-histories `fun p t => (C t).state p` of the runs of suspect forwarding for `F` and some history of
-`D` for `F`.
+`emulated D` is the failure detector whose histories for a failure pattern `F` are the histories
+that give, at each process and tick, the output of that process at that tick in a run of suspect
+forwarding for `F` and some history of `D` for `F`.
 
 Source: introduced here, for the emulated failure detector of T. D. Chandra and S. Toueg,
 *Unreliable failure detectors for reliable distributed systems*, Journal of the ACM 43(2):225–267,
@@ -475,8 +475,9 @@ private theorem mem_correct_of_step (hR : IsRun F H C e) {T t : ℕ}
   intro s hs
   exact hR.not_crashed t ev h (F.mono ht (hT _ ⟨s, hs⟩))
 
--- Chandra and Toueg's Lemma 3.1: if from some tick on a correct process `q` suspects a process `p`
--- that crashes, then from some tick on every correct process suspects `p` in its output.
+-- Chandra and Toueg's Lemma 3.1 for one receiver: if from some tick on a correct process `q`
+-- suspects a process `p` that crashes, then from some tick on the correct process `r` suspects `p`
+-- in its output.
 theorem eventually_mem_state (hR : IsRun F H C e) {p q r : P} (hp : p ∈ F.crashed)
     (hq : q ∈ F.correct) (hr : r ∈ F.correct) {T : ℕ} (hT : ∀ t, T ≤ t → p ∈ H q t) :
     ∃ T', ∀ t, T' ≤ t → p ∈ (C t).state r := by
@@ -518,8 +519,9 @@ theorem eventually_mem_state (hR : IsRun F H C e) {p q r : P} (hp : p ∈ F.cras
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le ht
   exact hall d
 
--- Chandra and Toueg's Lemma 3.3: if from some tick on no correct process suspects a correct
--- process `p`, then from some tick on no correct process suspects `p` in its output.
+-- Chandra and Toueg's Lemma 3.3 for one receiver: if from some tick on no correct process
+-- suspects a correct process `p`, then from some tick on the correct process `r` does not suspect
+-- `p` in its output.
 theorem eventually_not_mem_state (hR : IsRun F H C e) {p r : P} (hp : p ∈ F.correct)
     (hr : r ∈ F.correct) {T : ℕ} (hT : ∀ t, T ≤ t → ∀ q ∈ F.correct, p ∉ H q t) :
     ∃ T', ∀ t, T' ≤ t → p ∉ (C t).state r := by
@@ -573,9 +575,9 @@ private theorem weakCompleteness_of_strongCompleteness [Finite P] {D : Detector 
   obtain ⟨q, hq⟩ := F.exists_correct
   exact ⟨T, fun p hp => ⟨q, hq, fun t ht => hT p hp q hq t ht⟩⟩
 
-/-- **Suspect forwarding turns weak completeness into strong completeness and preserves
-accuracy.** Let `D` be a failure detector on a finite set of processes, and `emulated D` the
-failure detector emulated by suspect forwarding. Then:
+/-- **Suspect forwarding strengthens completeness and preserves accuracy.** Let `D` be a failure
+detector on a finite set of processes, and `emulated D` the failure detector emulated by suspect
+forwarding. Then:
 
 1. if `D` satisfies weak completeness, then `emulated D` satisfies strong completeness;
 2. if `D` satisfies strong accuracy, weak accuracy, eventual strong accuracy or eventual weak
@@ -657,9 +659,9 @@ respectively, and suspect forwarding turns each failure detector of `Q`, `W`, `�
 of `P`, `S`, `◇P` and `◇S`, respectively.
 
 Source's version: Chandra and Toueg state `P ≅ Q`, `S ≅ W`, `◇P ≅ ◇Q` and `◇S ≅ ◇W` for the
-equivalence of classes under reducibility; the inclusions are their trivial reduction, in which
-each process copies the output of its module (Observation 2.6.1), and the other half is their
-Theorem 3.4.
+equivalence of classes under reducibility; the inclusions stand for their trivial reduction, in
+which each process copies the output of its module (Observation 2.6.1), and the other half is
+their Theorem 3.4.
 
 Source: T. D. Chandra and S. Toueg, *Unreliable failure detectors for reliable distributed
 systems*, Journal of the ACM 43(2):225–267, 1996, Section 2.6, Observation 2.6.1, and Section 3,
@@ -711,7 +713,8 @@ private theorem mem_chan_or_received {H : History P} {C : ℕ → Config P (Set 
         · exact Or.inr ⟨t + d, ev, by omega, by omega, he, h1, h2⟩
     · exact Or.inr ⟨t', ev, h1, by omega, h3, h4, h5⟩
 
--- An enumeration of a finite nonempty type that names each element infinitely often.
+-- An enumeration of a finite nonempty type that names each element infinitely often: main's private
+-- `AsyncMessagePassing.sched` and `exists_sched_eq`, for any finite type.
 private noncomputable def enum (α : Type*) [Fintype α] [Nonempty α] (k : ℕ) : α :=
   (Fintype.equivFin α).symm ⟨k % Fintype.card α, Nat.mod_lt _ Fintype.card_pos⟩
 
@@ -785,8 +788,12 @@ end Construction
 pattern `F` on a finite set of processes and every failure detector history `H`, some
 configurations and events form a run of suspect forwarding for `F` and `H`.
 
-This is not in the source; it is derived here. It shows that the conditions on runs can be met, so
-that `emulated D` has a history for `F` whenever `D` does. -/
+It shows that the conditions on runs can be met, so that `emulated D` has a history for `F`
+whenever `D` does.
+
+Source: derived here, for the runs of T. D. Chandra and S. Toueg, *Unreliable failure detectors
+for reliable distributed systems*, Journal of the ACM 43(2):225–267, 1996, Section 2.5, which does
+not state that runs exist. -/
 theorem exists_isRun (F : FailurePattern P) (H : History P) :
     ∃ C e, IsRun F H C e := by
   classical
