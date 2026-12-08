@@ -30739,6 +30739,8 @@
   "MathlibExt/CategoryTheory/InvertiblyCopointedDistributiveLaw": {"to": "CategoryTheory/monads", "title": "Copointed endofunctors and their inverse towers"},
   "MathlibExt/CategoryTheory/Iso": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
   "MathlibExt/CategoryTheory/Iso/CappedSquares": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
+  "MathlibExt/CategoryTheory/Iso/CategoryTransport": {"to": "CategoryTheory/higher-categories", "title": "Isomorphism composition over equal category carriers"},
+  "MathlibExt/CategoryTheory/Iso/CategoryTransport/Projections": {"to": "CategoryTheory/higher-categories", "title": "Isomorphism projections over equal category carriers"},
   "MathlibExt/CategoryTheory/Iso/ReceiverType": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
   "MathlibExt/CategoryTheory/Iso/ThreeComparisons": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
   "MathlibExt/CategoryTheory/Limits/PreservesPullbacksOverMonoBaseChange": {"to": "CategoryTheory/limits-and-colimits/preservation-and-creation", "title": "Fixed-base pullback preservation along monomorphisms"},
