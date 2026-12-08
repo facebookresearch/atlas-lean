@@ -282,34 +282,6 @@ private theorem spectralRadius_map_smul_lt_one {S : Type*} [Fintype S]
     _ < 1 := ENNReal.ofReal_lt_one.mpr hp1
 
 open Classical in
-/-- Finite sums commute with `tsum`. -/
-private theorem sum_tsum_swap {S : Type*} (h : S → ℕ → ℝ)
-    (hh : ∀ j, Summable (h j)) (s : Finset S) :
-    ∑ j ∈ s, ∑' n, h j n = ∑' n, ∑ j ∈ s, h j n := by
-  induction s using Finset.induction with
-  | empty => simp only [Finset.sum_empty, tsum_zero]
-  | @insert a s ha ih =>
-    have hsum : Summable (fun n => ∑ j ∈ s, h j n) :=
-      summable_sum (s := s) (f := h) (fun j _ => hh j)
-    have hadd : HasSum (fun n => h a n + ∑ j ∈ s, h j n)
-        ((∑' n, h a n) + (∑' n, ∑ j ∈ s, h j n)) :=
-      (hh a).hasSum.add hsum.hasSum
-    have htsum : ∑' n, (h a n + ∑ j ∈ s, h j n)
-        = (∑' n, h a n) + (∑' n, ∑ j ∈ s, h j n) :=
-      hadd.tsum_eq
-    calc ∑ j ∈ insert a s, ∑' n, h j n
-        = (∑' n, h a n) + ∑ j ∈ s, ∑' n, h j n :=
-          Finset.sum_insert ha
-      _ = (∑' n, h a n) + (∑' n, ∑ j ∈ s, h j n) := by rw [ih]
-      _ = ∑' n, (h a n + ∑ j ∈ s, h j n) := htsum.symm
-      _ = ∑' n, ∑ j ∈ insert a s, h j n := by
-          have heq : (fun n => h a n + ∑ j ∈ s, h j n)
-              = (fun n => ∑ j ∈ insert a s, h j n) := by
-            funext n
-            rw [Finset.sum_insert ha]
-          rw [heq]
-
-open Classical in
 /-- Convergence of an affine iteration `y ↦ T *ᵥ y + c` when the complexified
 spectral radius of `T` is below `1`: unique fixed point, reached by the
 iteration from any starting vector. -/
@@ -336,8 +308,7 @@ private theorem affine_iter_convergence {S : Type*} [Fintype S]
       _ = ∑ j, ∑' n, T i j * (((T ^ n).mulVec c) j) :=
           Finset.sum_congr rfl (fun j _ => hmul j)
       _ = ∑' n, ∑ j, T i j * (((T ^ n).mulVec c) j) :=
-          sum_tsum_swap (fun j n => T i j * (((T ^ n).mulVec c) j))
-            (fun j => (hsumE c j).mul_left _) Finset.univ
+          (Summable.tsum_finsetSum (fun j _ => (hsumE c j).mul_left _)).symm
       _ = ∑' n, ((T ^ (n + 1)).mulVec c) i := by
           have heq : (fun n => ∑ j, T i j * (((T ^ n).mulVec c) j))
               = (fun n => ((T ^ (n + 1)).mulVec c) i) := by

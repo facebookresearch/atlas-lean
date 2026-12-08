@@ -8,19 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MultilayerPageRank
+public import Domains.Biology.MultilayerPageRank
 import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Tests for multilayer PageRank centralities
 
 Corollaries of `multicens_convergence` on a two-gene, two-tissue network with
-within-layer matrix `(1 / 2) • 1`, no between-layer edges, and damping `1 / 2`:
+weight `1 / 2` between distinct genes in each tissue and between tissues for
+each gene, and damping `1 / 2`. The supra-adjacency matrix is row stochastic:
 each of the seven centrality equations is exercised — versatility, local,
 per-layer local (second layer), global (from the local witness), layer-specific
 (from the per-layer witness), local-set (for the query set `{0}`), and
-query-set (for all query genes, from the local-set witness) — with the damping
-constants computed, plus convergence of the versatility iteration from zero.
+query-set (for `{0}`, from the local-set witness) — with the damping constants
+computed. The global solution is identified as the constant vector `5 / 12`,
+with convergence from every starting vector, and the versatility iteration
+also converges from zero.
 
 Source: T. Kumar, R. Sethuraman, S. Mitra, B. Ravindran, M. Narayanan,
 "MultiCens: Multilayer network centrality measures to uncover molecular
@@ -40,70 +43,46 @@ section TestSpectral
 attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebra
 
 private noncomputable def testA : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
-  (1/2 : ℝ) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
+  fun x y => if x.2 = y.2 ∧ x.1 ≠ y.1 then 1/2 else 0
 
-private def testC : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ := 0
+private noncomputable def testC : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
+  fun x y => if x.1 = y.1 ∧ x.2 ≠ y.2 then 1/2 else 0
 
 private theorem testA_nonneg : ∀ x y : Fin 2 × Fin 2, 0 ≤ testA x y := by
   intro x y
-  simp only [testA, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
-  split_ifs with h
-  · positivity
-  · positivity
+  simp only [testA]
+  split_ifs <;> positivity
 
 private theorem testC_nonneg : ∀ x y : Fin 2 × Fin 2, 0 ≤ testC x y := by
   intro x y
-  simp [testC]
+  simp only [testC]
+  split_ifs <;> positivity
 
 private theorem testA_block :
     ∀ x y : Fin 2 × Fin 2, x.2 ≠ y.2 → testA x y = 0 := by
   intro x y hne
-  have hxy : x ≠ y := fun h => hne (congrArg Prod.snd h)
-  simp only [testA, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
-  split_ifs with h
-  · exact absurd h hxy
-  · norm_num
+  simp [testA, hne]
 
 private theorem testC_block :
     ∀ x y : Fin 2 × Fin 2, x.2 = y.2 → testC x y = 0 := by
-  intro x y _
-  simp [testC]
+  intro x y heq
+  simp [testC, heq]
 
 private theorem test_spectral : matrixSpectralRadius (testA + testC) ≤ 1 := by
-  simp only [testA, testC, add_zero]
-  simp only [matrixSpectralRadius]
-  have hmap : (((1/2 : ℝ) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)).map
-        (algebraMap ℝ ℂ))
-      = ((algebraMap ℝ ℂ) (1/2)
-        • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) := by
-    ext i j
-    simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
-    split_ifs with h
-    · simp
-    · simp
-  rw [hmap]
-  have hc : ‖(algebraMap ℝ ℂ) (1/2)‖₊ = (1/2 : ℝ≥0) := by
-    have e : (algebraMap ℝ ℂ) (1/2) = ((1/2 : ℝ) : ℂ) := rfl
-    rw [e]
-    have hnorm : ‖((1/2 : ℝ) : ℂ)‖ = |(1/2 : ℝ)| :=
-      RCLike.norm_ofReal (1/2)
-    apply Subtype.ext
-    change ‖((1/2 : ℝ) : ℂ)‖ = ((1/2 : ℝ≥0) : ℝ)
-    rw [hnorm]
-    norm_num
-  have hX : ‖((algebraMap ℝ ℂ) (1/2)
-      • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ))‖₊
-      = (1/2 : ℝ≥0) := by
-    rw [nnNorm_smul, nnNorm_one, mul_one]
-    exact hc
-  calc spectralRadius ℂ ((algebraMap ℝ ℂ) (1/2)
-          • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ))
-        ≤ ‖((algebraMap ℝ ℂ) (1/2)
-          • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ))‖₊ :=
-          spectralRadius_le_nnNorm _
-      _ ≤ 1 := by
-          rw [hX, ← ENNReal.coe_one]
-          exact ENNReal.coe_le_coe.mpr (by norm_num)
+  have hrow : ∀ x : Fin 2 × Fin 2,
+      ∑ y, ‖((testA + testC).map (algebraMap ℝ ℂ)) x y‖₊ = 1 := by
+    intro ⟨g, t⟩
+    fin_cases g <;> fin_cases t <;>
+      norm_num [Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.map_apply,
+        Matrix.add_apply, testA, testC]
+  have hnorm : ‖(testA + testC).map (algebraMap ℝ ℂ)‖₊ = 1 := by
+    rw [Matrix.linfty_opNNNorm_def]
+    simp_rw [hrow]
+    exact Finset.sup_const
+      (Finset.univ_nonempty : (Finset.univ : Finset (Fin 2 × Fin 2)).Nonempty) (1 : ℝ≥0)
+  calc matrixSpectralRadius (testA + testC)
+      ≤ ‖(testA + testC).map (algebraMap ℝ ℂ)‖₊ := spectralRadius_le_nnNorm _
+    _ = 1 := by rw [hnorm, ENNReal.coe_one]
 
 private theorem main7 :
     (∃! x : Fin 2 × Fin 2 → ℝ,
@@ -238,17 +217,69 @@ example : ∃ s : Fin 2 × Fin 2 → ℝ,
   rw [hscalar] at hs
   exact hs
 
-/-- Query-set centrality for all query genes, from the local-set witness. -/
+/-- Query-set centrality for `{0}`, from the local-set witness. -/
 example : ∃ (s q : Fin 2 × Fin 2 → ℝ),
     q = (1/2 : ℝ) • (((testA + testC) *ᵥ q) + (testC *ᵥ s))
-      + ((1/8 : ℝ) • queryIndicator 2 2 0 Finset.univ) := by
+      + ((1/8 : ℝ) • queryIndicator 2 2 0 {0}) := by
   obtain ⟨_, _, _, _, _, hlocalset, hquery⟩ := main7
-  obtain ⟨s, ⟨hs, _⟩, _⟩ := hlocalset 0 Finset.univ
-  obtain ⟨q, ⟨hq, _⟩, _⟩ := hquery 0 Finset.univ s hs
+  obtain ⟨s, ⟨hs, _⟩, _⟩ := hlocalset 0 {0}
+  obtain ⟨q, ⟨hq, _⟩, _⟩ := hquery 0 {0} s hs
   refine ⟨s, q, ?_⟩
   have hscalar : ((1 - 1/2) / (((2 * 2 : ℕ)) : ℝ)) = (1/8 : ℝ) := by norm_num
   rw [hscalar] at hq
   exact hq
+
+/-- The global solution is `5/12` at every node, with convergence and uniqueness. -/
+public theorem global_solution :
+    let A : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
+      fun x y => if x.2 = y.2 ∧ x.1 ≠ y.1 then 1/2 else 0
+    let C : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
+      fun x y => if x.1 = y.1 ∧ x.2 ≠ y.2 then 1/2 else 0
+    (∀ y0 : Fin 2 × Fin 2 → ℝ, Filter.Tendsto
+      (fun k : ℕ => (fun y => (1/2 : ℝ) • (((A + C) *ᵥ y) +
+        (C *ᵥ (fun _ => (1/3 : ℝ)))) +
+        ((1/8 : ℝ) • allOnesVec 2 2))^[k] y0)
+      Filter.atTop (𝓝 (fun _ => (5/12 : ℝ)))) ∧
+    (∀ g : Fin 2 × Fin 2 → ℝ,
+      g = (1/2 : ℝ) • (((A + C) *ᵥ g) +
+        (C *ᵥ (fun _ => (1/3 : ℝ)))) +
+        ((1/8 : ℝ) • allOnesVec 2 2) → g = fun _ => (5/12 : ℝ)) := by
+  dsimp only
+  have hl : (fun _ : Fin 2 × Fin 2 => (1/3 : ℝ)) =
+      (1/2 : ℝ) • (testA *ᵥ (fun _ => (1/3 : ℝ))) +
+        (((1 - 1/2) / ((2 : ℕ) : ℝ)) • allOnesVec 2 2) := by
+    ext ⟨g, t⟩
+    fin_cases g <;> fin_cases t <;>
+      norm_num [Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
+        Fin.sum_univ_two, testA, allOnesVec]
+  let F : (Fin 2 × Fin 2 → ℝ) → (Fin 2 × Fin 2 → ℝ) := fun y =>
+    (1/2 : ℝ) • (((testA + testC) *ᵥ y) +
+      (testC *ᵥ (fun _ => (1/3 : ℝ)))) + ((1/8 : ℝ) • allOnesVec 2 2)
+  have hfix : F (fun _ => (5/12 : ℝ)) = fun _ => (5/12 : ℝ) := by
+    ext ⟨g, t⟩
+    fin_cases g <;> fin_cases t <;>
+      norm_num [F, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
+        Fin.sum_univ_two, Matrix.add_apply, testA, testC, allOnesVec]
+  obtain ⟨_, _, _, hglob, _, _, _⟩ := main7
+  obtain ⟨g, ⟨_, hlim⟩, _⟩ := hglob (fun _ => (1/3 : ℝ)) hl
+  have hscalar : ((1 - 1/2) / (((2 * 2 : ℕ)) : ℝ)) = (1/8 : ℝ) := by norm_num
+  rw [hscalar] at hlim
+  change ∀ y0, Filter.Tendsto (fun k : ℕ => F^[k] y0) Filter.atTop (𝓝 g) at hlim
+  have hconst : Filter.Tendsto (fun k : ℕ => F^[k] (fun _ => (5/12 : ℝ)))
+      Filter.atTop (𝓝 (fun _ => (5/12 : ℝ))) := by
+    simpa only [Function.iterate_fixed hfix] using
+      (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ =>
+        (fun _ : Fin 2 × Fin 2 => (5/12 : ℝ))) Filter.atTop
+        (𝓝 (fun _ => (5/12 : ℝ))))
+  have hg : g = fun _ => (5/12 : ℝ) := tendsto_nhds_unique (hlim _) hconst
+  rw [hg] at hlim
+  refine ⟨hlim, ?_⟩
+  intro y hy
+  have hyfix : F y = y := hy.symm
+  have hyconst : Filter.Tendsto (fun k : ℕ => F^[k] y) Filter.atTop (𝓝 y) := by
+    simpa only [Function.iterate_fixed hyfix] using
+      (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ => y) Filter.atTop (𝓝 y))
+  exact tendsto_nhds_unique hyconst (hlim y)
 
 /-- The versatility iteration converges from the zero vector. -/
 example : ∃ x : Fin 2 × Fin 2 → ℝ, Filter.Tendsto
