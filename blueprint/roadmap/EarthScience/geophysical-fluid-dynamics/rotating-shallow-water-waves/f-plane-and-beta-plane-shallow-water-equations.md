@@ -18,15 +18,13 @@ $$
 
 reducing to the [nonrotating linear shallow-water system](../linear-shallow-water-waves/shallow-water-wave-eq.md) when $f \equiv 0$, with gravity-wave speed $c = \sqrt{gH} > 0$ and, for $f_0 \neq 0$, **external Rossby radius of deformation** $L_d = c/|f_0| = \sqrt{gH}/|f_0|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear shallow-water equations imply the wave equation](../linear-shallow-water-waves/shallow-water-wave-eq.md)
 - [The shallow-water wave speed is positive and squares to g H](../linear-shallow-water-waves/shallow-water-wave-speed.md)
 - [Algebraic decomposition of the acceleration in a rotating frame](../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rotating-frames-and-the-coriolis-force/rotating-acceleration-decomposition.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
