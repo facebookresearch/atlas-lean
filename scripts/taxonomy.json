@@ -2178,7 +2178,6 @@
   "WantedExt/ComputerScience/CutsRespectingSpanningTreeWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/CyclicGroupFamiliesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Discrete-Logarithm and Diffie–Hellman Problems"},
   "WantedExt/ComputerScience/DAryCuckooHashingWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Random-Walk Insertion for d-ary Cuckoo Hashing", "folder": "random-walk-cuckoo-insertion"},
-  "WantedExt/ComputerScience/DataRefinementWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Refinement"},
   "WantedExt/ComputerScience/DecomposableLookupTablesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Offline Memory Checking and Lasso"},
   "WantedExt/ComputerScience/DeconfinedBalancingWanted": {"to": "ComputerScience/process-calculi/session-types", "title": "Balanced type configurations of deconfined global types"},
   "WantedExt/ComputerScience/DefectiveColouringWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Local distributed algorithms"},
