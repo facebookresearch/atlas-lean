@@ -105,12 +105,15 @@ open MeasureTheory ProbabilityTheory MathlibExt.Probability.Causality
 
 variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] {m : ℕ}
 
-/-- The **inverse probability weighting contrast** of an observed outcome `Y`,
-`E[1_T Y / e(X) - 1_{Tᶜ} Y / (1 - e(X))]`, where `e = propensity μ T X` is the propensity score.
-It depends on the law of the observed data `(T, X, Y)` only. `IsIPWNull` pairs its vanishing
-with integrability, so an undefined expectation is not counted as a zero observed-data null.
+/-- **Inverse-probability-weighted contrast.** For a treatment event $T$, a covariate $X$ and an
+observed outcome $Y$, let $e(x) = \mu(T \cap \{X = x\})/\mu\{X = x\}$ be the cell ratio, taken to be
+$0$ when $\mu\{X = x\} = 0$ and equal to $P(T \mid X = x)$ when $0 < \mu\{X = x\} < \infty$.
+The inverse-probability-weighted contrast is
+$\mathbb{E}\big[\mathbf 1_TY/e(X) - \mathbf 1_{T^c}Y/(1 - e(X))\big]$ (the Bochner integral, $0$
+when the integrand is not integrable). Quotients with $e(X) = 0$ or $1 - e(X) = 0$ are read as $0$.
 
-Source: the left-hand side of `integral_ipw_ate` (Horvitz & Thompson 1952; Rosenbaum 1987). -/
+Source: The left-hand side of the IPW identification of the average treatment effect (Horvitz &
+Thompson 1952; Rosenbaum 1987). -/
 noncomputable def ipwContrast (μ : Measure Ω) (T : Set Ω) (X : Ω → 𝒳) (Y : Ω → ℝ) : ℝ :=
   ∫ ω, (T.indicator (fun ω => Y ω / propensity μ T X (X ω)) ω -
       Tᶜ.indicator (fun ω => Y ω / (1 - propensity μ T X (X ω))) ω) ∂μ
@@ -273,10 +276,9 @@ theorem ipwContrast_const [IsProbabilityMeasure μ] (T : Set Ω) (Y : Ω → ℝ
         Tᶜ.indicator (fun ω => Y ω / (1 - μ.real T)) ω) ∂μ := by
   simp only [ipwContrast, propensity_const]
 
-/-- **Randomization identifies the ATE.** If the treatment indicator is independent of the
-potential outcomes `V` and the design probability satisfies `0 < P(T) < 1`, the treatment is
-strongly ignorable given the trivial covariate: independence gives exchangeability, and
-`0 < P(T) < 1` is positivity. -/
+/-- **Randomization gives strong ignorability.** On a probability space, if the treatment indicator
+$\mathbf 1_T$ is independent of the potential outcomes and $0 < P(T) < 1$, then treatment is
+strongly ignorable given a constant covariate. -/
 theorem stronglyIgnorable_of_indepFun [IsProbabilityMeasure μ] {β : Type*} [MeasurableSpace β]
     {T : Set Ω} {V : Ω → β} (hind : IndepFun (T.indicator (1 : Ω → ℝ)) V μ)
     (hT₀ : 0 < μ.real T) (hT₁ : μ.real T < 1) :
