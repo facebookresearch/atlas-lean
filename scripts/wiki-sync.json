@@ -133667,6 +133667,7 @@
 "Matrix.isSemiOrthogonal_iff": "6b1fea0a17b093e7",
 "Matrix.isSymm_prod_iff": "ea24b40afd1da59b",
 "Matrix.isSymm_symmetricNormalization": "d171d0c5ccfb9ac6",
+"Matrix.isTotallyUnimodular_iff_equicoloring": "d476427155b846a8",
 "Matrix.isUnit_add_vecMulVec_iff": "6b68e0af7dc081e6",
 "Matrix.isUnit_det_gaussSeidelPreconditioner": "655d228819cadab4",
 "Matrix.isUnit_det_jacobiPreconditioner": "3153139e65312746",

@@ -26338,6 +26338,7 @@
   "WantedExt/Combinatorics/FractionalExpectationThresholdsWanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Thresholds and expectation thresholds"},
   "WantedExt/Combinatorics/GDifferenceBasesWanted": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Difference bases"},
   "WantedExt/Combinatorics/GeneralizedTriangleTuranNumberAIMCombinatoricsProblem151Wanted": {"to": "Combinatorics/extremal-set-theory/hypergraph-turan", "title": "Turán numbers of generalized triangles"},
+  "WantedExt/Combinatorics/GhouilaHouriWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Polyhedral combinatorics and linear programming"},
   "WantedExt/Combinatorics/GolombRulersWanted": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Golomb rulers"},
   "WantedExt/Combinatorics/GoodLTCodesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Locally testable codes"},
   "WantedExt/Combinatorics/Graph/FiveColorTheoremWanted": {"to": "GraphTheory/graph-coloring", "title": "Five color theorem"},
