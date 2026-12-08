@@ -12,14 +12,6 @@ The two canonical physiological indices defined by the model are **glucose effec
 
 $$S_I = \frac{p_3}{p_2} > 0.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. N. Bergman, Y. Z. Ider, C. R. Bowden, and C. Cobelli, "Quantitative estimation of insulin sensitivity", *American Journal of Physiology-Endocrinology and Metabolism* 236(6) (1979), E667–E677, Model VI ($S_I = p_3 / p_2$), <https://doi.org/10.1152/ajpendo.1979.236.6.E667>.
