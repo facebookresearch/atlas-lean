@@ -25151,6 +25151,8 @@
 "Cslib.Algorithms.Lean.MarkovDecision.continuous_qBellman": "a55369b818505152",
 "Cslib.Algorithms.Lean.MarkovDecision.contractingWith_policyBellman_iterate": "c3c360e6933dfb36",
 "Cslib.Algorithms.Lean.MarkovDecision.detPolicy": "6806dc5e786a1fa2",
+"Cslib.Algorithms.Lean.MarkovDecision.discountedStateActionDensityRatio": "91ce1bfc1b1f50d7",
+"Cslib.Algorithms.Lean.MarkovDecision.discountedStateActionDensityRatio_return": "c806b6ec794a3c0b",
 "Cslib.Algorithms.Lean.MarkovDecision.dist_nStageValue_le": "423696c9b65863bd",
 "Cslib.Algorithms.Lean.MarkovDecision.dist_optimalValue_approximateValueIteration_le": "c0782832342afe2a",
 "Cslib.Algorithms.Lean.MarkovDecision.dist_optimalValue_le": "229398a499e039c8",

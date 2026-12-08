@@ -6,6 +6,7 @@ Estimating a policy's value and learning a good policy from a fixed batch of dat
 - [Sequential doubly robust estimator](sequential-doubly-robust-estimator.md)
 - [Unbiasedness and variance of the sequential doubly robust estimator](doubly-robust-estimator-is-unbiased.md)
 - [Cramér–Rao bound for off-policy evaluation in tree MDPs](cramer-rao-bound-for-off-policy-evaluation.md)
+- [Discounted state-action density ratio](discounted-state-action-density-ratio-2.md)
 - [Discounted state-action density ratio](discounted-state-action-density-ratio.md)
 - [Minimax weight learning](minimax-weight-learning.md)
 - [Error bound for minimax weight learning](minimax-weight-learning-error-bound.md)

@@ -27816,6 +27816,7 @@
   "WantedExt/ComputerScience/BitwiseEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "WantedExt/ComputerScience/BlockCipherUniformFamilyWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Ciphers and Strong Pseudorandom Permutations", "folder": "block-ciphers-and-strong-prps"},
   "WantedExt/ComputerScience/DijkstraTokenRingThresholdWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Consensus and agreement"},
+  "WantedExt/ComputerScience/DiscountedStateActionDensityRatioWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Offline policy evaluation and learning"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DisjunctiveStableModelsWanted": {"to": "ComputerScience/databases", "title": "Datalog"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},

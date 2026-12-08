@@ -26,18 +26,18 @@ $$
 
 so the ratio converts an average over the data into the target policy's return without using $\pi_b$ or the trajectory structure. Unlike the cumulative ratio of [trajectory-wise importance sampling](importance-sampling-estimators-for-off-policy.md), it is bounded by the overlap of the two marginal distributions, not by a product over the horizon. The ratio $d_{\pi_e,\gamma}(s)/d_{\pi_b}(s)$ of state marginals, times $\pi_e(a\mid s)/\pi_b(a\mid s)$, is the marginalized importance weight of Liu, Li, Tang and Zhou; it needs $\pi_b$, which $w_{\pi_e/\pi_b}$ does not.
 
-## Depends on
+## Expansion
+
+The identity $R_\pi=\mathbb E_{d_{\pi,\gamma}}[r]$ is the exchange of the discounted sum with the expectation: $(1-\gamma)\sum_t\gamma^t\mathbb E[r_t]=(1-\gamma)\sum_t\gamma^t\sum_{(s,a)}d_{\pi,t}(s,a)\,\bar r(s,a)$, with $\bar r$ the mean reward. Reweighting this sum from $d_{\pi_e,\gamma}$ to $d_{\pi_b}$ is valid exactly when $d_{\pi_b}$ charges every pair that $d_{\pi_e,\gamma}$ charges.
+
+Statement prerequisites:
 
 - [Discounted state-action occupancy of a row-stochastic policy](../stochastic-policies-and-discounted-occupancy/occupancy.md)
 - [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page is a definition.
-
-## Expansion
-
-The identity $R_\pi=\mathbb E_{d_{\pi,\gamma}}[r]$ is the exchange of the discounted sum with the expectation: $(1-\gamma)\sum_t\gamma^t\mathbb E[r_t]=(1-\gamma)\sum_t\gamma^t\sum_{(s,a)}d_{\pi,t}(s,a)\,\bar r(s,a)$, with $\bar r$ the mean reward. Reweighting this sum from $d_{\pi_e,\gamma}$ to $d_{\pi_b}$ is valid exactly when $d_{\pi_b}$ charges every pair that $d_{\pi_e,\gamma}$ charges.
 
 ## Sources
 
