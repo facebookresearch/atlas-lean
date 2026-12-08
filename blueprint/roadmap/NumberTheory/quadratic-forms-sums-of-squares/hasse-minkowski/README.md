@@ -22,10 +22,9 @@ The proof over $\mathbb{Q}$, given on the pages below, brings the form to diagon
 - [Hasse–Minkowski theorem for diagonal binary forms over $\mathbb{Q}$](binary-case.md): the step for two variables
 - [Hasse–Minkowski theorem for diagonal ternary forms over `ℚ`](exists-ternary-eq-zero-of-forall-local.md): the step for three variables
 - [Hasse–Minkowski theorem for diagonal quaternary forms over `ℚ`](exists-quaternary-eq-zero-of-forall-loca.md): the step for four variables
-- [Hasse–Minkowski in rank `n ≥ 5` from ranks `n - 2` and `n - 1`](exists-diagonal-eq-zero-of-rank-ge-five.md): the induction
+- [Hasse–Minkowski theorem in rank at least five, from the two ranks below](inductive-step-rank-five.md): the induction
 - [A rational number in prescribed square classes at finitely many places](exists-mem-square-class.md): used in the step for four variables
 - [Square classes in a completion of `ℚ` are open](is-open-square-class.md): used in the induction
-- [Hasse–Minkowski theorem in rank at least five, from the two ranks below](inductive-step-rank-five.md): the same induction as above, with its proof in prose
 
 ## Sources
 
