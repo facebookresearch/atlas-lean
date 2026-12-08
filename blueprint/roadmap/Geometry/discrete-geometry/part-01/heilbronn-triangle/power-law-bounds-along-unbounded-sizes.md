@@ -16,8 +16,6 @@ Proof prerequisites:
 
 ## Remarks
 
-Because $b-a>0$, $x^{b-a}$ tends to infinity as $x$ tends to infinity. Since $S$ is unbounded, choose an $n\in S$ with $n\ge N$ and $n^{b-a}>C/c$. The positive factor $n^a$ satisfies $n^{b-a}=n^b/n^a$, so $f(n)\ge c n^b>C n^a$.
-
 The source's claims beyond the statement above. For the logarithmic lower bound of Komlós, Pintz and Szemerédi, Zakharov gives the inequality “$n^{-2}\log n\lesssim\Delta(n)$” (Section 1, equation (1), left inequality). Cohen, Pohoata and Zakharov state: “For any $\varepsilon > 0$, every set of $n$ points in the unit square contains a triangle of area $\Delta \lesssim_{\varepsilon} n^{-7/6+\varepsilon}$.” (Section 1.3, Theorem 1.8.)
 
 ## Sources
