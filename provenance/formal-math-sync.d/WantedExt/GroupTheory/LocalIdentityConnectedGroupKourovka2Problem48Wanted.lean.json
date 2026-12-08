@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LocalIdentityConnectedGroupKourovka2Problem48Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "608ec17ed204dd101ca6f9708bd153ad10faae710fca87b47f42ed44b194e65e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a8bb1b95721483c20ab8ac54eca6a5b8e151458d019e7608fa35bc8fea971a44"}
+  ]
+}

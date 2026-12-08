@@ -1,7 +1,8 @@
 # Pocock-type spending function
 
-The Lan–DeMets Pocock-type spending function at level $\alpha$ is $t \mapsto \alpha\log(1 + (e - 1)t)$. It is defined for every real $t$, with $\log 0 = 0$ and $\log x = \log|x|$ for $x < 0$; for $t \in [0, 1]$ the argument lies in $[1, e]$.
+For real $\alpha$ and $t$, the Pocock-type function is
+$\alpha\log(1 + (e - 1)t)$, with $\log 0 = 0$ and $\log x = \log|x|$ for $x < 0$.
 
 ## Sources
 
-- Lan and DeMets (1983).
+- Lan and DeMets (1983), https://doi.org/10.1093/biomet/70.3.659, for the spending curve. The total-log convention is not attributed to this reference.

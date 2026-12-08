@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook7.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1f01a14378bae23330ea4c74549bff294ed5ac0d50e60934cbc6eac3bb2a04e6", "rationale": "Move the Scottish Book Problem 7 claim and refutation imported from Formal-Math, preserving their names, statements and audited docstrings. The ATLAS docstring audit and new proof await backport. Also: the docstring of `closedConvexSetsHomeomorphic_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

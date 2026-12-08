@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -87,9 +87,10 @@ private theorem exists_subset_range_of_finite_of_isDirectLimit
     hM _ (Finset.mem_image_of_mem idx (hs.mem_toFinset.mpr hr))
   exact range_mono_of_isDirectLimit f hR hle (hidx r)
 
-/-- A finitely presented algebra over a directed colimit of rings descends
-to a finite stage: some stage already carries a finitely presented model
-whose base change is the given algebra. -/
+/-- A finitely presented commutative `R`-algebra `A` over a directed colimit `R`
+of rings descends to a finite stage: some stage already carries a finitely
+presented model, a commutative `G i`-algebra `A₀`, whose base change is the
+given algebra. -/
 public theorem exists_finitePresentation_tensorProduct_algEquiv_of_isDirectLimit
     {ι : Type u} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι]
     (G : ι → Type v) [∀ i, CommRing (G i)]
