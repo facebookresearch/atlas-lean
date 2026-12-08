@@ -25,8 +25,9 @@ namespace MathlibExt.Analysis.PDE.WaveFiniteSpeedWanted
 open Set Metric MeasureTheory
 open scoped Laplacian
 
-/-- Local wave energy on the ball of radius `c * (t₀ - t)` centered at `x₀`.
-Temporal velocity is differentiated within nonnegative times, including at zero. -/
+/-- For a real scalar field $u$ on $\mathbb R^n\times\mathbb R$, the local wave energy at $t$ is
+$\tfrac12\int_{B(x_0,c(t_0-t))}(u_t(x,t)^2+c^2\lVert\nabla_x u(x,t)\rVert^2)\,dx$. Here $u_t$ is the
+time derivative taken within $[0,\infty)$, in particular the right derivative at zero. -/
 noncomputable def waveEnergy {n : ℕ} (c : ℝ)
     (u : EuclideanSpace ℝ (Fin n) × ℝ → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin n)) (t₀ t : ℝ) : ℝ :=
@@ -35,11 +36,11 @@ noncomputable def waveEnergy {n : ℕ} (c : ℝ)
       c ^ 2 * ‖gradient (fun y => u (y, t)) x‖ ^ 2
 
 /-- **Finite propagation speed and domain of dependence.** For a real `C²` solution of
-`u_tt - c² Δu = 0` on nonnegative times, with positive dimension and speed, the energy
-on each shrinking ball has a nonpositive derivative for `0 < t < t₀` and is bounded
-by its initial value for `0 ≤ t < t₀`. Zero initial displacement and velocity on
-`ball x₀ (c * t₀)` imply that the solution vanishes on the entire closed backward
-characteristic cone, including its boundary and apex.
+`u_tt - c² Δu = 0` on nonnegative times, with positive dimension, positive speed and
+apex time `t₀ > 0`, the energy on each shrinking ball has a nonpositive derivative for
+`0 < t < t₀` and is bounded by its initial value for `0 ≤ t < t₀`. Zero initial
+displacement and velocity on `ball x₀ (c * t₀)` imply that the solution vanishes on the
+entire closed backward characteristic cone, including its boundary and apex.
 
 Initial velocity uses the right derivative `derivWithin` on `Ici 0`, consistent
 with `C²` regularity on the closed time half-space. At positive times it agrees
