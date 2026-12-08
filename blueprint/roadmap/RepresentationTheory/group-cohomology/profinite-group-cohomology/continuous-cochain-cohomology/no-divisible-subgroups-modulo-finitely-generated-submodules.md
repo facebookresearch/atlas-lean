@@ -11,14 +11,16 @@ $$
 
 contains no nontrivial $\ell$-divisible subgroup.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous cohomology](continuous-cohomology.md), for $H^n_{\mathrm{cts}}(G, T)$ as a $\mathbb{Z}_\ell$-module
 - [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$
   and its topology
 - [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md), for the finitely generated $\mathbb{Z}_\ell$-modules $T$ and $Y$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Continuous cohomology](continuous-cohomology.md), for the cochain complex
   $C^\bullet_{\mathrm{cts}}(G, T) = \varprojlim_i C^\bullet(G, T/\ell^i T)$, which justifies the infinite sums of

@@ -51,6 +51,8 @@ scope.
 
 * `le_exp_mul_of_hasDerivWithinAt_Ici`: a differential inequality `u' ≤ -a u` on `[0, ∞)` gives
   `u t ≤ exp (-a t) u 0` (Grönwall).
+* `tendsto_of_hasDerivAt_mul_sub`: for `a > 0`, a solution of `u' = a (w - u)` on `[0, ∞)` tends to
+  the limit of `w`.
 * `IsIntegralCurveOn.lyapunov_le_exp`: exponential decay of `V` along the solution.
 * `IsIntegralCurveOn.norm_sub_le_of_lyapunov`: exponential decay of `‖γ t - x₀‖`.
 * `IsIntegralCurveOn.tendsto_of_lyapunov`: convergence to `x₀` when `a > 0`.
@@ -88,6 +90,65 @@ theorem le_exp_mul_of_hasDerivWithinAt_Ici {u u' : ℝ → ℝ} {a : ℝ}
     (fun x hx _r hr => ((hu x hx.1).mono (Ici_subset_Ici.2 hx.1)).liminf_right_slope_le hr)
     le_rfl (fun x hx => by simpa using hbound x hx.1) t ⟨ht, le_rfl⟩
   rwa [gronwallBound_ε0, sub_zero, mul_comm] at h
+
+/-- **Relaxation towards a convergent input.** Let `a > 0`. If `u` has derivative
+`a * (w t - u t)` at every `t ≥ 0` and `w t → L` as `t → ∞`, then `u t → L`.
+
+Source: standard; not stated in the cited references. From a time `T ≥ 0` after which
+`|w - L| < ε / 2`, the functions `u - L - ε / 2` and `L - ε / 2 - u` satisfy `v' ≤ -a v`, so they
+decay like `exp (-a (t - T))` (`le_exp_mul_of_hasDerivWithinAt_Ici`). -/
+theorem tendsto_of_hasDerivAt_mul_sub {u w : ℝ → ℝ} {a L : ℝ} (ha : 0 < a)
+    (hu : ∀ t, 0 ≤ t → HasDerivAt u (a * (w t - u t)) t) (hw : Tendsto w atTop (𝓝 L)) :
+    Tendsto u atTop (𝓝 L) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨T₁, hT₁⟩ := Metric.tendsto_atTop.1 hw (ε / 2) (by positivity)
+  set T := max T₁ 0 with hT
+  have hT0 : 0 ≤ T := le_max_right _ _
+  have hwT : ∀ s, 0 ≤ s → |w (T + s) - L| < ε / 2 := fun s hs => by
+    have := hT₁ (T + s) (by linarith [le_max_left T₁ 0])
+    rwa [Real.dist_eq] at this
+  have hderiv : ∀ s, 0 ≤ s →
+      HasDerivAt (fun s => u (T + s)) (a * (w (T + s) - u (T + s))) s :=
+    fun s hs => (hu (T + s) (by linarith)).comp_const_add T s
+  have hup : ∀ s, 0 ≤ s →
+      u (T + s) - L - ε / 2 ≤ exp (-a * s) * (u (T + 0) - L - ε / 2) := fun s hs =>
+    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => u (T + s) - L - ε / 2)
+      (u' := fun s => a * (w (T + s) - u (T + s)))
+      (fun s hs => (((hderiv s hs).sub_const L).sub_const (ε / 2)).hasDerivWithinAt)
+      (fun s hs => by
+        have h1 := (abs_lt.1 (hwT s hs)).2
+        have h2 : a * (w (T + s) - L) ≤ a * (ε / 2) := mul_le_mul_of_nonneg_left (by linarith)
+          ha.le
+        nlinarith) hs
+  have hlo : ∀ s, 0 ≤ s →
+      L - ε / 2 - u (T + s) ≤ exp (-a * s) * (L - ε / 2 - u (T + 0)) := fun s hs =>
+    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => L - ε / 2 - u (T + s))
+      (u' := fun s => -(a * (w (T + s) - u (T + s))))
+      (fun s hs => ((hderiv s hs).const_sub (L - ε / 2)).hasDerivWithinAt)
+      (fun s hs => by
+        have h1 := (abs_lt.1 (hwT s hs)).1
+        have h2 : a * (-(ε / 2)) ≤ a * (w (T + s) - L) := mul_le_mul_of_nonneg_left (by linarith)
+          ha.le
+        nlinarith) hs
+  have hexp : ∀ c : ℝ, ∀ᶠ s in atTop, exp (-a * s) * c < ε / 2 := by
+    intro c
+    have h : Tendsto (fun s : ℝ => exp (-a * s) * c) atTop (𝓝 0) := by
+      have h0 := (tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop ha)).mul_const c
+      simp only [zero_mul] at h0
+      exact h0.congr fun s => by simp [Function.comp, neg_mul]
+    exact h.eventually (gt_mem_nhds (by positivity))
+  obtain ⟨S, hS⟩ := eventually_atTop.1 ((hexp (u (T + 0) - L - ε / 2)).and
+    (hexp (L - ε / 2 - u (T + 0))))
+  refine ⟨T + max S 0, fun t ht => ?_⟩
+  have hs : 0 ≤ t - T := by linarith [le_max_right S 0]
+  have hsS : S ≤ t - T := by linarith [le_max_left S 0]
+  have h1 := hup (t - T) hs
+  have h2 := hlo (t - T) hs
+  obtain ⟨h3, h4⟩ := hS (t - T) hsS
+  rw [show T + (t - T) = t by ring] at h1 h2
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {γ : ℝ → E} {f : ℝ → E → E} {V : E → ℝ} {V' : E → E →L[ℝ] ℝ} {s : Set E} {a : ℝ}
