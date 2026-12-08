@@ -1,3 +1,3 @@
 # Mass Domain
 
-Population counts with the same conserved mass in each class as `π`.
+The feasible states `(p, x)` whose population counts have, in every class `α`, the same total `∑ i, x (α, i) = ∑ i, π (α, i)` as `π`.

@@ -1,3 +1,3 @@
 # Sink Recovery
 
-Assumption 2: every sink component in every class has a patch with positive recovery.
+The second part of the source's Assumption 3: every sink component in every class has a patch with positive recovery.
