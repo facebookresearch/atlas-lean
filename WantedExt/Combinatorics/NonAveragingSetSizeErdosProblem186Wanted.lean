@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.NonAveragingSetSizeErdosProblem186Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #186, https://www.erdosproblems.com/186 (status
-SOLVED). UnsolvedMath record UM-30006755 (`EP-186`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006755 (`EP-186`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Following Pham and Zakharov, `A` is non-averaging when no `a ∈ A` is the mean of a nonempty `S ⊆ A \
 {a}`. For sets of distinct elements this is the source's "mean of at least two elements of `A`": a
