@@ -37,6 +37,24 @@ noncomputable section
 def chapter8Entry14A (n : ℕ) (x : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..x, 1 / (1 + u ^ n)
 
+/-- Let `k b t Q : ℝ` with `4 + t * b ≠ 0`, `Q ≠ 0` and
+`(4 + t * b) ^ 2 + t ^ 2 * k ^ 2 = 16 * Q`. Then the map
+`u ↦ (1 / 10) * k * arctan (u * k / (4 + u * b))` has derivative `k ^ 2 / (40 * Q)` at `t`. -/
+private lemma hasDerivAt_arctan_piece (k b t Q : ℝ) (hd : 4 + t * b ≠ 0) (hQ : Q ≠ 0)
+    (hkQ : (4 + t * b) ^ 2 + t ^ 2 * k ^ 2 = 16 * Q) :
+    HasDerivAt (fun u : ℝ => (1 / 10 : ℝ) * k * Real.arctan (u * k / (4 + u * b)))
+      (k ^ 2 / (40 * Q)) t := by
+  have hdiv : HasDerivAt (fun u : ℝ => u * k / (4 + u * b))
+      ((1 * k * (4 + t * b) - t * k * (1 * b)) / (4 + t * b) ^ 2) t :=
+    ((hasDerivAt_id' t).mul_const k).div (((hasDerivAt_id' t).mul_const b).const_add 4) hd
+  have h1 : 1 + (t * k / (4 + t * b)) ^ 2 = 16 * Q / (4 + t * b) ^ 2 := by
+    rw [← hkQ]
+    field_simp
+  convert hdiv.arctan.const_mul ((1 / 10 : ℝ) * k) using 1
+  rw [h1]
+  field_simp
+  ring
+
 /-- **Ramanujan's closed form for $\int_0^x du/(1 + u^5)$ (Chapter 8, Entry 14(v)).** Let $x$ be
 a real number with $-1 < x < 4/(\sqrt5 + 1)$, and put $c_\pm = \sqrt{10 \pm 2\sqrt5}$ and
 $$Q(x) = \frac{1 + \tfrac12 x(\sqrt5 - 1) + x^2}{1 - \tfrac12 x(\sqrt5 + 1) + x^2}.$$
@@ -130,35 +148,39 @@ theorem ramanujan_part1_ch8_entry14_v_integral5 (x : ℝ) (hxLower : -1 < x)
   have h1u : ∀ u ∈ Set.uIcc 0 x, (0 : ℝ) < 1 + u := by
     intro u hu
     linarith [(hmem u hu).1]
-  have hDu : ∀ u ∈ Set.uIcc 0 x, (1 : ℝ) + u ^ 5 ≠ 0 := by
+  have hDu : ∀ u ∈ Set.uIcc 0 x, (0 : ℝ) < 1 + u ^ 5 := by
     intro u hu
     rw [hfact u]
-    exact ne_of_gt (mul_pos (mul_pos (h1u u hu) (hQ1 u)) (hQ2 u))
+    exact mul_pos (mul_pos (h1u u hu) (hQ1 u)) (hQ2 u)
+  -- The arctan denominators do not vanish on the interval.
+  have hneu : ∀ u ∈ Set.uIcc 0 x,
+      4 + u * (Real.sqrt 5 - 1) ≠ 0 ∧ 4 - u * (Real.sqrt 5 + 1) ≠ 0 := by
+    intro u hu
+    obtain ⟨hu1, hu2⟩ := hmem u hu
+    constructor
+    · apply ne_of_gt
+      have hpos : (0 : ℝ) < Real.sqrt 5 - 1 := by linarith
+      have hmul := mul_lt_mul_of_pos_right hu1 hpos
+      simp only [neg_mul, one_mul] at hmul
+      linarith [hs_lt_three]
+    · apply ne_of_gt
+      have hmul := mul_lt_mul_of_pos_right hu2 (by linarith : (0 : ℝ) < Real.sqrt 5 + 1)
+      rw [h4] at hmul
+      linarith
   have hInt : IntervalIntegrable (fun u : ℝ => 1 / (1 + u ^ (5 : ℕ))) volume 0 x := by
     have hg : Continuous (fun u : ℝ => (1 : ℝ) + u ^ 5) := by continuity
     exact ContinuousOn.intervalIntegrable
       (ContinuousOn.div (f := fun _ : ℝ => (1 : ℝ))
         (g := fun u : ℝ => (1 : ℝ) + u ^ 5)
-        continuousOn_const hg.continuousOn (fun u hu => hDu u hu))
+        continuousOn_const hg.continuousOn (fun u hu => (hDu u hu).ne'))
   -- Side conditions at x.
-  have h1x : (0 : ℝ) < 1 + x := by linarith
-  have hDx : (0 : ℝ) < 1 + x ^ 5 := by
-    rw [hfact x]
-    exact mul_pos (mul_pos h1x (hQ1 x)) (hQ2 x)
+  have hx : x ∈ Set.uIcc 0 x := Set.right_mem_uIcc
   have hL1 : (0 : ℝ) < (1 + x) ^ 5 / (1 + x ^ 5) :=
-    div_pos (pow_pos h1x 5) hDx
+    div_pos (pow_pos (h1u x hx) 5) (hDu x hx)
   have hL2 : (0 : ℝ) < (1 + (1 / 2 : ℝ) * x * (Real.sqrt 5 - 1) + x ^ 2) /
       (1 - (1 / 2 : ℝ) * x * (Real.sqrt 5 + 1) + x ^ 2) :=
     div_pos (hQ1 x) (hQ2 x)
-  have hne1 : 4 + x * (Real.sqrt 5 - 1) ≠ 0 := by
-    apply ne_of_gt
-    have hpos : (0 : ℝ) < Real.sqrt 5 - 1 := by linarith
-    have hmul := mul_lt_mul_of_pos_right hxLower hpos
-    simp only [neg_mul, one_mul] at hmul
-    linarith [hs_lt_three]
-  have hne2 : 4 - x * (Real.sqrt 5 + 1) ≠ 0 := by
-    apply ne_of_gt
-    linarith [hx4]
+  obtain ⟨hne1, hne2⟩ := hneu x hx
   -- Value of the antiderivative at 0.
   have hF0 : (1 / 20 : ℝ) * Real.log ((1 + 0) ^ 5 / (1 + 0 ^ 5)) +
       1 / (4 * Real.sqrt 5) *
@@ -185,15 +207,8 @@ theorem ramanujan_part1_ch8_entry14_v_integral5 (x : ℝ) (hxLower : -1 < x)
             (4 - t * (Real.sqrt 5 + 1))))
       ((fun u : ℝ => 1 / (1 + u ^ 5)) t) t := by
     intro t ht
-    have hbt := hmem t ht
-    have ht1 : (-1 : ℝ) < t := hbt.1
-    have ht2 : t < Real.sqrt 5 - 1 := hbt.2
-    have h1t : (0 : ℝ) < 1 + t := by linarith
-    have h1tne : (1 : ℝ) + t ≠ 0 := ne_of_gt h1t
-    have hDt : (0 : ℝ) < 1 + t ^ 5 := by
-      rw [hfact t]
-      exact mul_pos (mul_pos h1t (hQ1 t)) (hQ2 t)
-    have hD0ne : (1 : ℝ) + t ^ 5 ≠ 0 := ne_of_gt hDt
+    have h1tne : (1 : ℝ) + t ≠ 0 := (h1u t ht).ne'
+    have hD0ne : (1 : ℝ) + t ^ 5 ≠ 0 := (hDu t ht).ne'
     have hQ1t : (0 : ℝ) < 1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2 :=
       hQ1 t
     have hQ2t : (0 : ℝ) < 1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2 :=
@@ -207,20 +222,7 @@ theorem ramanujan_part1_ch8_entry14_v_integral5 (x : ℝ) (hxLower : -1 < x)
     have hL2ne : (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2) /
         (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2) ≠ 0 :=
       div_ne_zero hQ1ne hQ2ne
-    have hx4t : t * (Real.sqrt 5 + 1) < 4 := by
-      calc t * (Real.sqrt 5 + 1)
-          < (Real.sqrt 5 - 1) * (Real.sqrt 5 + 1) :=
-            mul_lt_mul_of_pos_right ht2 (by linarith)
-        _ = 4 := h4
-    have hd1 : (4 : ℝ) + t * (Real.sqrt 5 - 1) ≠ 0 := by
-      apply ne_of_gt
-      have hpos : (0 : ℝ) < Real.sqrt 5 - 1 := by linarith
-      have hmul := mul_lt_mul_of_pos_right ht1 hpos
-      simp only [neg_mul, one_mul] at hmul
-      linarith [hs_lt_three]
-    have hd2 : (4 : ℝ) - t * (Real.sqrt 5 + 1) ≠ 0 := by
-      apply ne_of_gt
-      linarith [hx4t]
+    obtain ⟨hd1, hd2⟩ := hneu t ht
     -- Piece A: derivative of the first log term.
     have hnum : HasDerivAt (fun u : ℝ => (1 + u) ^ 5) (5 * (1 + t) ^ 4) t := by
       have h2 : HasDerivAt ((fun x : ℝ => 1 + x) ^ 5) (5 * (1 + t) ^ 4) t := by
@@ -377,221 +379,34 @@ theorem ramanujan_part1_ch8_entry14_v_integral5 (x : ℝ) (hxLower : -1 < x)
     have hk2sq : (Real.sqrt (10 - 2 * Real.sqrt 5)) ^ 2 = 10 - 2 * Real.sqrt 5 :=
       Real.sq_sqrt (by linarith [hs_lt_three])
     -- Piece C: derivative of the first arctan term.
-    have hnum1 : HasDerivAt (fun u : ℝ => u * Real.sqrt (10 + 2 * Real.sqrt 5))
-        (Real.sqrt (10 + 2 * Real.sqrt 5)) t := by
-      simpa using (hasDerivAt_id t).mul_const (Real.sqrt (10 + 2 * Real.sqrt 5))
-    have hden1 : HasDerivAt (fun u : ℝ => 4 + u * (Real.sqrt 5 - 1))
-        (Real.sqrt 5 - 1) t := by
-      have hlin3 : HasDerivAt (fun u : ℝ => u * (Real.sqrt 5 - 1))
-          (Real.sqrt 5 - 1) t := by
-        simpa using (hasDerivAt_id t).mul_const (Real.sqrt 5 - 1)
-      exact hlin3.const_add 4
-    have hu1div : HasDerivAt
-        (fun u : ℝ => u * Real.sqrt (10 + 2 * Real.sqrt 5) /
-          (4 + u * (Real.sqrt 5 - 1)))
-        ((Real.sqrt (10 + 2 * Real.sqrt 5) * (4 + t * (Real.sqrt 5 - 1)) -
-          t * Real.sqrt (10 + 2 * Real.sqrt 5) * (Real.sqrt 5 - 1)) /
-          (4 + t * (Real.sqrt 5 - 1)) ^ 2) t :=
-      hnum1.div hden1 hd1
-    have harctan1 : HasDerivAt
-        (fun u : ℝ => Real.arctan (u * Real.sqrt (10 + 2 * Real.sqrt 5) /
-          (4 + u * (Real.sqrt 5 - 1))))
-        (1 / (1 + (t * Real.sqrt (10 + 2 * Real.sqrt 5) /
-          (4 + t * (Real.sqrt 5 - 1))) ^ 2) *
-          ((Real.sqrt (10 + 2 * Real.sqrt 5) * (4 + t * (Real.sqrt 5 - 1)) -
-            t * Real.sqrt (10 + 2 * Real.sqrt 5) * (Real.sqrt 5 - 1)) /
-            (4 + t * (Real.sqrt 5 - 1)) ^ 2)) t :=
-      hu1div.arctan
-    have hC0 : HasDerivAt
-        (fun u : ℝ => (1 / 10 : ℝ) * Real.sqrt (10 + 2 * Real.sqrt 5) *
-          Real.arctan (u * Real.sqrt (10 + 2 * Real.sqrt 5) /
-            (4 + u * (Real.sqrt 5 - 1))))
-        ((1 / 10 : ℝ) * Real.sqrt (10 + 2 * Real.sqrt 5) *
-          (1 / (1 + (t * Real.sqrt (10 + 2 * Real.sqrt 5) /
-            (4 + t * (Real.sqrt 5 - 1))) ^ 2) *
-            ((Real.sqrt (10 + 2 * Real.sqrt 5) * (4 + t * (Real.sqrt 5 - 1)) -
-              t * Real.sqrt (10 + 2 * Real.sqrt 5) * (Real.sqrt 5 - 1)) /
-              (4 + t * (Real.sqrt 5 - 1)) ^ 2))) t :=
-      harctan1.const_mul ((1 / 10 : ℝ) * Real.sqrt (10 + 2 * Real.sqrt 5))
-    -- Simplified form of the piece-C derivative.
-    have step1 : (Real.sqrt (10 + 2 * Real.sqrt 5) * (4 + t * (Real.sqrt 5 - 1)) -
-          t * Real.sqrt (10 + 2 * Real.sqrt 5) * (Real.sqrt 5 - 1)) /
-          (4 + t * (Real.sqrt 5 - 1)) ^ 2 =
-        4 * Real.sqrt (10 + 2 * Real.sqrt 5) / (4 + t * (Real.sqrt 5 - 1)) ^ 2 := by
-      congr 1
-      ring
-    have e2 : (4 + t * (Real.sqrt 5 - 1)) ^ 2 +
-        t ^ 2 * (10 + 2 * Real.sqrt 5) =
-        16 * (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2) := by
-      linear_combination t ^ 2 * hs_sq
-    have hden_eq : (1 + (t * Real.sqrt (10 + 2 * Real.sqrt 5) /
-          (4 + t * (Real.sqrt 5 - 1))) ^ 2) * ((4 + t * (Real.sqrt 5 - 1)) ^ 2) =
-        16 * (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2) := by
-      have eab : (1 + (t * Real.sqrt (10 + 2 * Real.sqrt 5) /
-          (4 + t * (Real.sqrt 5 - 1))) ^ 2) * ((4 + t * (Real.sqrt 5 - 1)) ^ 2) =
-          (4 + t * (Real.sqrt 5 - 1)) ^ 2 +
-            t ^ 2 * (Real.sqrt (10 + 2 * Real.sqrt 5)) ^ 2 := by
-        have hM : ((4 : ℝ) + t * (Real.sqrt 5 - 1)) ^ 2 ≠ 0 :=
-          pow_ne_zero 2 hd1
-        field_simp
-      rw [eab, hk1sq]
-      exact e2
-    have hu1e : (1 : ℝ) + (t * Real.sqrt (10 + 2 * Real.sqrt 5) /
-        (4 + t * (Real.sqrt 5 - 1))) ^ 2 =
-        16 * (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2) /
-          ((4 + t * (Real.sqrt 5 - 1)) ^ 2) := by
-      have hM : ((4 : ℝ) + t * (Real.sqrt 5 - 1)) ^ 2 ≠ 0 :=
-        pow_ne_zero 2 hd1
-      rw [eq_div_iff hM]
-      exact hden_eq
-    have hd3 : ((1 / 10 : ℝ) * Real.sqrt (10 + 2 * Real.sqrt 5)) *
-        (1 / (1 + (t * Real.sqrt (10 + 2 * Real.sqrt 5) /
-          (4 + t * (Real.sqrt 5 - 1))) ^ 2) *
-          ((Real.sqrt (10 + 2 * Real.sqrt 5) * (4 + t * (Real.sqrt 5 - 1)) -
-            t * Real.sqrt (10 + 2 * Real.sqrt 5) * (Real.sqrt 5 - 1)) /
-            (4 + t * (Real.sqrt 5 - 1)) ^ 2)) =
-        (5 + Real.sqrt 5) /
-          (20 * (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2)) := by
-      rw [step1, hu1e]
-      generalize hQ1e : (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2) = Q1
-      have hQ1t' : Q1 ≠ 0 := by rw [← hQ1e]; exact hQ1ne
-      have hM : ((4 : ℝ) + t * (Real.sqrt 5 - 1)) ^ 2 ≠ 0 :=
-        pow_ne_zero 2 hd1
-      have h16 : (16 : ℝ) * Q1 / ((4 + t * (Real.sqrt 5 - 1)) ^ 2) ≠ 0 :=
-        div_ne_zero (mul_ne_zero (by norm_num) hQ1t') hM
-      have hk1m : Real.sqrt (10 + 2 * Real.sqrt 5) *
-          Real.sqrt (10 + 2 * Real.sqrt 5) = 10 + 2 * Real.sqrt 5 := by
-        rw [← pow_two]
-        exact hk1sq
-      have g1 : ((1 / 10 : ℝ) * Real.sqrt (10 + 2 * Real.sqrt 5)) *
-          (1 / ((16 : ℝ) * Q1 / ((4 + t * (Real.sqrt 5 - 1)) ^ 2)) *
-            (4 * Real.sqrt (10 + 2 * Real.sqrt 5) /
-              ((4 + t * (Real.sqrt 5 - 1)) ^ 2))) =
-          (1 / 10 : ℝ) * 4 *
-            (Real.sqrt (10 + 2 * Real.sqrt 5) *
-              Real.sqrt (10 + 2 * Real.sqrt 5)) / (16 * Q1) := by
-        field_simp
-      rw [g1, hk1m]
-      field_simp
-      ring
     have hC : HasDerivAt
         (fun u : ℝ => (1 / 10 : ℝ) * Real.sqrt (10 + 2 * Real.sqrt 5) *
           Real.arctan (u * Real.sqrt (10 + 2 * Real.sqrt 5) /
             (4 + u * (Real.sqrt 5 - 1))))
         ((5 + Real.sqrt 5) /
-          (20 * (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2))) t :=
-      hd3 ▸ hC0
-    -- Piece D: derivative of the second arctan term.
-    have hnum2 : HasDerivAt (fun u : ℝ => u * Real.sqrt (10 - 2 * Real.sqrt 5))
-        (Real.sqrt (10 - 2 * Real.sqrt 5)) t := by
-      simpa using (hasDerivAt_id t).mul_const (Real.sqrt (10 - 2 * Real.sqrt 5))
-    have hden2 : HasDerivAt (fun u : ℝ => 4 - u * (Real.sqrt 5 + 1))
-        (-(Real.sqrt 5 + 1)) t := by
-      have hlin4 : HasDerivAt (fun u : ℝ => u * (Real.sqrt 5 + 1))
-          (Real.sqrt 5 + 1) t := by
-        simpa using (hasDerivAt_id t).mul_const (Real.sqrt 5 + 1)
-      have hcomb := (hasDerivAt_const t (4 : ℝ)).sub hlin4
-      have hmid : HasDerivAt
-          ((fun _ : ℝ => (4 : ℝ)) - (fun u : ℝ => u * (Real.sqrt 5 + 1)))
-          (-(Real.sqrt 5 + 1)) t := by
-        simpa using hcomb
-      exact hmid
-    have hu2div : HasDerivAt
-        (fun u : ℝ => u * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - u * (Real.sqrt 5 + 1)))
-        ((Real.sqrt (10 - 2 * Real.sqrt 5) * (4 - t * (Real.sqrt 5 + 1)) -
-          t * Real.sqrt (10 - 2 * Real.sqrt 5) * (-(Real.sqrt 5 + 1))) /
-          (4 - t * (Real.sqrt 5 + 1)) ^ 2) t :=
-      hnum2.div hden2 hd2
-    have harctan2 : HasDerivAt
-        (fun u : ℝ => Real.arctan (u * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - u * (Real.sqrt 5 + 1))))
-        (1 / (1 + (t * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - t * (Real.sqrt 5 + 1))) ^ 2) *
-          ((Real.sqrt (10 - 2 * Real.sqrt 5) * (4 - t * (Real.sqrt 5 + 1)) -
-            t * Real.sqrt (10 - 2 * Real.sqrt 5) * (-(Real.sqrt 5 + 1))) /
-            (4 - t * (Real.sqrt 5 + 1)) ^ 2)) t :=
-      hu2div.arctan
-    have hD0 : HasDerivAt
-        (fun u : ℝ => (1 / 10 : ℝ) * Real.sqrt (10 - 2 * Real.sqrt 5) *
-          Real.arctan (u * Real.sqrt (10 - 2 * Real.sqrt 5) /
-            (4 - u * (Real.sqrt 5 + 1))))
-        ((1 / 10 : ℝ) * Real.sqrt (10 - 2 * Real.sqrt 5) *
-          (1 / (1 + (t * Real.sqrt (10 - 2 * Real.sqrt 5) /
-            (4 - t * (Real.sqrt 5 + 1))) ^ 2) *
-            ((Real.sqrt (10 - 2 * Real.sqrt 5) * (4 - t * (Real.sqrt 5 + 1)) -
-              t * Real.sqrt (10 - 2 * Real.sqrt 5) * (-(Real.sqrt 5 + 1))) /
-              (4 - t * (Real.sqrt 5 + 1)) ^ 2))) t :=
-      harctan2.const_mul ((1 / 10 : ℝ) * Real.sqrt (10 - 2 * Real.sqrt 5))
-    have step1' : (Real.sqrt (10 - 2 * Real.sqrt 5) *
-          (4 - t * (Real.sqrt 5 + 1)) -
-          t * Real.sqrt (10 - 2 * Real.sqrt 5) * (-(Real.sqrt 5 + 1))) /
-          (4 - t * (Real.sqrt 5 + 1)) ^ 2 =
-        4 * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - t * (Real.sqrt 5 + 1)) ^ 2 := by
-      congr 1
-      ring
-    have e2' : (4 - t * (Real.sqrt 5 + 1)) ^ 2 +
-        t ^ 2 * (10 - 2 * Real.sqrt 5) =
-        16 * (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2) := by
-      linear_combination t ^ 2 * hs_sq
-    have hden_eq' : (1 + (t * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - t * (Real.sqrt 5 + 1))) ^ 2) * ((4 - t * (Real.sqrt 5 + 1)) ^ 2) =
-        16 * (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2) := by
-      have eab' : (1 + (t * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - t * (Real.sqrt 5 + 1))) ^ 2) * ((4 - t * (Real.sqrt 5 + 1)) ^ 2) =
-          (4 - t * (Real.sqrt 5 + 1)) ^ 2 +
-            t ^ 2 * (Real.sqrt (10 - 2 * Real.sqrt 5)) ^ 2 := by
-        have hM' : ((4 : ℝ) - t * (Real.sqrt 5 + 1)) ^ 2 ≠ 0 :=
-          pow_ne_zero 2 hd2
-        field_simp
-      rw [eab', hk2sq]
-      exact e2'
-    have hu2e : (1 : ℝ) + (t * Real.sqrt (10 - 2 * Real.sqrt 5) /
-        (4 - t * (Real.sqrt 5 + 1))) ^ 2 =
-        16 * (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2) /
-          ((4 - t * (Real.sqrt 5 + 1)) ^ 2) := by
-      have hM' : ((4 : ℝ) - t * (Real.sqrt 5 + 1)) ^ 2 ≠ 0 :=
-        pow_ne_zero 2 hd2
-      rw [eq_div_iff hM']
-      exact hden_eq'
-    have hd4 : ((1 / 10 : ℝ) * Real.sqrt (10 - 2 * Real.sqrt 5)) *
-        (1 / (1 + (t * Real.sqrt (10 - 2 * Real.sqrt 5) /
-          (4 - t * (Real.sqrt 5 + 1))) ^ 2) *
-          ((Real.sqrt (10 - 2 * Real.sqrt 5) * (4 - t * (Real.sqrt 5 + 1)) -
-            t * Real.sqrt (10 - 2 * Real.sqrt 5) * (-(Real.sqrt 5 + 1))) /
-            (4 - t * (Real.sqrt 5 + 1)) ^ 2)) =
-        (5 - Real.sqrt 5) /
-          (20 * (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2)) := by
-      rw [step1', hu2e]
-      generalize hQ2e : (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2) = Q2
-      have hQ2t' : Q2 ≠ 0 := by rw [← hQ2e]; exact hQ2ne
-      have hM' : ((4 : ℝ) - t * (Real.sqrt 5 + 1)) ^ 2 ≠ 0 :=
-        pow_ne_zero 2 hd2
-      have h16' : (16 : ℝ) * Q2 / ((4 - t * (Real.sqrt 5 + 1)) ^ 2) ≠ 0 :=
-        div_ne_zero (mul_ne_zero (by norm_num) hQ2t') hM'
-      have hk2m : Real.sqrt (10 - 2 * Real.sqrt 5) *
-          Real.sqrt (10 - 2 * Real.sqrt 5) = 10 - 2 * Real.sqrt 5 := by
-        rw [← pow_two]
-        exact hk2sq
-      have g1' : ((1 / 10 : ℝ) * Real.sqrt (10 - 2 * Real.sqrt 5)) *
-          (1 / ((16 : ℝ) * Q2 / ((4 - t * (Real.sqrt 5 + 1)) ^ 2)) *
-            (4 * Real.sqrt (10 - 2 * Real.sqrt 5) /
-              ((4 - t * (Real.sqrt 5 + 1)) ^ 2))) =
-          (1 / 10 : ℝ) * 4 *
-            (Real.sqrt (10 - 2 * Real.sqrt 5) *
-              Real.sqrt (10 - 2 * Real.sqrt 5)) / (16 * Q2) := by
-        field_simp
-      rw [g1', hk2m]
+          (20 * (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2))) t := by
+      have h := hasDerivAt_arctan_piece (Real.sqrt (10 + 2 * Real.sqrt 5))
+        (Real.sqrt 5 - 1) t (1 + (1 / 2 : ℝ) * t * (Real.sqrt 5 - 1) + t ^ 2) hd1 hQ1ne
+        (by linear_combination t ^ 2 * hk1sq + t ^ 2 * hs_sq)
+      rw [hk1sq] at h
+      convert h using 1
       field_simp
       ring
+    -- Piece D: derivative of the second arctan term.
     have hD : HasDerivAt
         (fun u : ℝ => (1 / 10 : ℝ) * Real.sqrt (10 - 2 * Real.sqrt 5) *
           Real.arctan (u * Real.sqrt (10 - 2 * Real.sqrt 5) /
             (4 - u * (Real.sqrt 5 + 1))))
         ((5 - Real.sqrt 5) /
-          (20 * (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2))) t :=
-      hd4 ▸ hD0
+          (20 * (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2))) t := by
+      have h := hasDerivAt_arctan_piece (Real.sqrt (10 - 2 * Real.sqrt 5))
+        (-(Real.sqrt 5 + 1)) t (1 - (1 / 2 : ℝ) * t * (Real.sqrt 5 + 1) + t ^ 2)
+        (by rwa [mul_neg, ← sub_eq_add_neg]) hQ2ne
+        (by linear_combination t ^ 2 * hk2sq + t ^ 2 * hs_sq)
+      simp only [mul_neg, ← sub_eq_add_neg, hk2sq] at h
+      convert h using 1
+      field_simp
+      ring
     -- Assemble the four pieces.
     have hF : HasDerivAt
         (fun t => (1 / 20 : ℝ) * Real.log ((1 + t) ^ 5 / (1 + t ^ 5)) +
