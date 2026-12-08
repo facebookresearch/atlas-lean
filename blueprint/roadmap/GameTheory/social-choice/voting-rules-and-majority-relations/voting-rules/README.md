@@ -17,6 +17,7 @@
 - [Net Preference antisymm](net-preference-antisymm.md)
 - [Kendall Tau self](kendall-tau-self.md)
 - [Kendall Tau comm](kendall-tau-comm.md)
+- [Kendall Tau eq zero iff](kendall-tau-eq-zero-iff.md)
 - [Scoring Score borda Vector](scoring-score-borda-vector.md)
 - [Exists is Kemeny Ranking](exists-is-kemeny-ranking.md)
 - [Copeland score](copeland-score.md)

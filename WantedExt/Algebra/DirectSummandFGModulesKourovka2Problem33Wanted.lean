@@ -28,7 +28,8 @@ namespace MathlibExt.Algebra.DirectSummandFGModulesKourovka2Problem33Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.33 (V. I.
-Kuz'minov). UnsolvedMath record UM-00700107 (`KOU-2.33`), dataset ulamai/UnsolvedMath v1.8.0.
+Kuz'minov). UnsolvedMath record UM-00700107 (`KOU-2.33`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Rings are associative with `1` and not necessarily commutative; Noetherian is Mathlib's
 `IsNoetherianRing` (ascending chain condition on left ideals) and modules are left modules. A direct

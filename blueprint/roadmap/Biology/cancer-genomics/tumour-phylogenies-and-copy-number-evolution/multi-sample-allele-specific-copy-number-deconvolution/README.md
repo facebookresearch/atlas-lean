@@ -8,4 +8,7 @@ Recovering clone-specific allelic copy numbers and clone proportions from severa
 - [B-allele fractional copy number of a copy-number mixture](fractional-copy-number-b.md)
 - [B-allele frequency of a copy-number mixture](b-allele-frequency.md)
 - [Identifiability of fractional copy numbers from read-depth ratios](identifiability-of-fractional-copy-numbers-from-read-depth-ratios.md)
+- [Dcacf Allele Deviation](dcacf-allele-deviation.md)
+- [Dcacf Objective](dcacf-objective.md)
+- [Dcacf Feasible](dcacf-feasible.md)
 - [Constrained allele-specific copy-number factorization](constrained-allele-specific-copy-number-factorization.md)
