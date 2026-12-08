@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.FittingHeightAutomorphismCentralizerKourovka19P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.43 (E. I. Khukhro). UnsolvedMath record
-UM-00701591 (`KOU-19.43`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701591 (`KOU-19.43`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Fitting height of a finite soluble group is the least length of a normal series with nilpotent
 factors; "at most `h`" is stated as the existence of such a series of length `h`, nilpotency of a
