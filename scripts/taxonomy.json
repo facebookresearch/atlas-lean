@@ -25621,6 +25621,7 @@
   "WantedExt/Biology/HeartPeriodVagalToneWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/HepaticClearanceOrderingWanted": {"to": "Biology/pharmacokinetics", "title": "Tracer kinetics and the central volume principle"},
   "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
+  "WantedExt/Biology/HeterogeneousSISMediaEndemicWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HeterogeneousSISMediaWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HexagonalSpringNetworkWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/HiCTADBoundaryScanWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
