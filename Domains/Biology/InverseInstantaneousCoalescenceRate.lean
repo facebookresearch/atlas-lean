@@ -17,6 +17,10 @@ Strict survival, its endpoint, and IICR for a nonnegative probability law on `�
 measurable Lebesgue density. The main theorem identifies the hazard density, reciprocal IICR,
 its infinite and undefined cases, and invariance under changes of density on a null set.
 
+The cited papers give the survival-to-density ratio and its hazard interpretation. The endpoint
+equivalence, the infinite and undefined cases under the conventions above, and almost-everywhere
+invariance under changing density representatives are derived here.
+
 Sources: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective size
 across the genome: effects on the inverse instantaneous coalescence rate (IICR) and
 implications for demographic inference under linked selection", Genetics (2022), definition
@@ -89,11 +93,14 @@ hazard rate `f(t) / R(t)`, on `0 ≤ t < t_*`. Here `R(t) = Pr(T₂ > t)` and `t
 possibly infinite supremum of nonnegative times with positive survival. Absolute continuity
 identifies strict survival with the closed tail used by `hazardMeasure_withDensity`.
 
-A probability law on `ℝ` encodes almost sure finiteness, and `F (Iio 0) = 0` encodes
-nonnegativity. The measurable density takes values in `[0, ∞]`; probability normalization
-makes it finite almost everywhere. IICR is infinite when the density vanishes and survival
-is positive, and is undefined when survival vanishes. Two measurable density representatives
-of the same law give IICRs equal Lebesgue almost everywhere.
+A probability law on `ℝ` encodes almost sure finiteness, and `F (Iio 0) = 0` encodes nonnegativity.
+The measurable density takes values in `[0, ∞]`. IICR is infinite when the density vanishes and
+survival is positive, and is undefined when survival vanishes. Two measurable density
+representatives of the same law give IICRs equal Lebesgue almost everywhere.
+
+The cited papers give the survival-to-density ratio and its hazard interpretation. The endpoint
+equivalence, the infinite and undefined cases under the conventions above, and almost-everywhere
+invariance under changing density representatives are derived here.
 
 Sources: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective size
 across the genome: effects on the inverse instantaneous coalescence rate (IICR) and
