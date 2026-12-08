@@ -10,7 +10,7 @@ A computable winning condition does not make winning effective.
 
 ## Expansion
 
-See also: [Exactly one player wins](../../../GameTheory/combinatorial-games/computability-of-winning-strategies/exactly-one-wins.md) and [Deciding the winner of a finite game is undecidable](../../../GameTheory/combinatorial-games/computability-of-winning-strategies/deciding-the-winner-of-a-finite-game-is-undecidable.md).
+See also: [Exactly one wins](../../../GameTheory/combinatorial-games/computability-of-winning-strategies/exactly-one-wins.md) and [Deciding the winner of a finite game with a computable winning function is undecidable](../../../GameTheory/combinatorial-games/computability-of-winning-strategies/deciding-the-winner-of-a-finite-game-is-undecidable.md).
 
 Proof prerequisites:
 
