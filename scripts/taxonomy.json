@@ -2403,6 +2403,7 @@
   "WantedExt/Logic/StrategyLogicImperfectInformationWanted": {"to": "Logic/temporal-logic", "title": "Strategy logic"},
   "WantedExt/Logic/StrictEncompassmentWanted": {"to": "Logic/first-order-logic", "title": "Term rewriting"},
   "WantedExt/Logic/SumOfSquaresCertificateWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
+  "WantedExt/Logic/SumsOfSquaresProofSystemWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
   "WantedExt/Logic/SupportedModelsWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/TermRewritingSystemsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/TreeIterationEqualLevelWanted": {"to": "Logic/model-theory", "title": "Undecidable theories"},
