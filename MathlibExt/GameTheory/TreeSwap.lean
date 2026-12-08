@@ -192,7 +192,7 @@ theorem treeSwapBlockSize_pos {M : ℕ} (hM : 0 < M) (d : ℕ) (k : Fin d) :
   pow_pos hM _
 
 -- `t % M ^ d` is the sum of the first `d` base-`M` digits of `t` times their place values.
-theorem mod_pow_eq_sum_digits (M t : ℕ) : ∀ d : ℕ,
+private theorem mod_pow_eq_sum_digits (M t : ℕ) : ∀ d : ℕ,
     t % M ^ d = ∑ j ∈ Finset.range d, t / M ^ j % M * M ^ j
   | 0 => by simp [Nat.mod_one]
   | d + 1 => by
@@ -201,7 +201,7 @@ theorem mod_pow_eq_sum_digits (M t : ℕ) : ∀ d : ℕ,
 
 -- The rounds before the current one in the current block: a round of a completed block of the
 -- node's window comes before round `t`.
-theorem lt_of_lt_digit {t b M j i : ℕ} (hj : j < t / b % M) (hi : i < b) :
+private theorem lt_of_lt_digit {t b M j i : ℕ} (hj : j < t / b % M) (hi : i < b) :
     t / (b * M) * (b * M) + j * b + i < t := by
   have h1 := Nat.div_add_mod' t (b * M)
   have h2 : t % (b * M) = t % b + b * (t / b % M) := Nat.mod_mul
@@ -209,11 +209,11 @@ theorem lt_of_lt_digit {t b M j i : ℕ} (hj : j < t / b % M) (hi : i < b) :
   nlinarith [Nat.zero_le (t % b)]
 
 -- A round in the block `c` of size `b` has quotient `c`.
-theorem add_div_of_lt {c b i : ℕ} (hi : i < b) : (c * b + i) / b = c :=
+private theorem add_div_of_lt {c b i : ℕ} (hi : i < b) : (c * b + i) / b = c :=
   Nat.div_eq_of_lt_le (by omega) (by nlinarith)
 
 -- Regrouping a sum over `N * b` rounds into `N` blocks of `b` rounds.
-theorem sum_range_mul_eq {α : Type*} [AddCommMonoid α] (f : ℕ → α) (b : ℕ) :
+private theorem sum_range_mul_eq {α : Type*} [AddCommMonoid α] (f : ℕ → α) (b : ℕ) :
     ∀ N : ℕ, ∑ t ∈ Finset.range (N * b), f t =
       ∑ c ∈ Finset.range N, ∑ i ∈ Finset.range b, f (c * b + i)
   | 0 => by simp
@@ -223,12 +223,12 @@ theorem sum_range_mul_eq {α : Type*} [AddCommMonoid α] (f : ℕ → α) (b : �
 
 /-! ### Distributions and averages -/
 
-theorem sum_weights_eq_one (x : Convexity.StdSimplex ℝ K) : ∑ a, x.weights a = 1 :=
+private theorem sum_weights_eq_one (x : Convexity.StdSimplex ℝ K) : ∑ a, x.weights a = 1 :=
   ((isSimplex_iff _).mp (isSimplex_weights x)).2
 
 omit [Fintype K] in
 -- The average of `b ≥ 1` loss vectors of a convex class is in the class.
-theorem avg_mem {F : Set (K → ℝ)} (hF : Convex ℝ F) {b : ℕ} (hb : 0 < b)
+private theorem avg_mem {F : Set (K → ℝ)} (hF : Convex ℝ F) {b : ℕ} (hb : 0 < b)
     (g : Fin b → K → ℝ) (hg : ∀ i, g i ∈ F) : (fun a => (∑ i, g i a) / (b : ℝ)) ∈ F := by
   have hb' : (0 : ℝ) < b := by exact_mod_cast hb
   have h : (fun a => (∑ i, g i a) / (b : ℝ)) = ∑ i, (1 / (b : ℝ)) • g i := by
@@ -257,8 +257,10 @@ noncomputable def treeSwapLearner (A : Ξ → List (K → ℝ) → Convexity.Std
         have : (0 : ℝ) < d := by exact_mod_cast hd
         exact this.ne'
       rw [← Finset.sum_div, Finset.sum_comm]
-      simp only [sum_weights_eq_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul, mul_one]
+      simp only [fun k : Fin d => ((isSimplex_iff _).mp (isSimplex_weights
+          (A (seed k (history.length / treeSwapRestartSize M d k))
+            (treeSwapFeedback M d k history)))).2,
+        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
       exact div_self hd')
 
 theorem treeSwapLearner_weights (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K)
@@ -433,23 +435,23 @@ noncomputable def treeSwap {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonempty 
 /-! ### The analysis -/
 
 -- The loss sequence, extended by zero losses after round `T`.
-noncomputable def extLoss {L : Type*} {T : ℕ} (loss : Fin T → L → ℝ) (t : ℕ) : L → ℝ :=
+private noncomputable def extLoss {L : Type*} {T : ℕ} (loss : Fin T → L → ℝ) (t : ℕ) : L → ℝ :=
   if h : t < T then loss ⟨t, h⟩ else 0
 
 -- The average of the `b` losses from round `s` on.
-noncomputable def blockAvg {L : Type*} (ℓ : ℕ → L → ℝ) (b s : ℕ) : L → ℝ :=
+private noncomputable def blockAvg {L : Type*} (ℓ : ℕ → L → ℝ) (b s : ℕ) : L → ℝ :=
   fun a => (∑ i : Fin b, ℓ (s + i) a) / (b : ℝ)
 
 -- The play of level `k` on its block `c`: the recommendation of the instance of the node `c / M`
 -- after the averages of the node's first `c % M` blocks.
-noncomputable def levelPlay (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K) (M d : ℕ)
+private noncomputable def levelPlay (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K) (M d : ℕ)
     (seed : Fin d → ℕ → Ξ) (ℓ : ℕ → K → ℝ) (k : Fin d) (c : ℕ) : K → ℝ :=
   (A (seed k (c / M)) ((List.ofFn fun j : Fin M => blockAvg ℓ (treeSwapBlockSize M d k)
     (c / M * treeSwapRestartSize M d k + j * treeSwapBlockSize M d k)).take (c % M))).weights
 
 omit [Fintype K] in
 -- The feedback of a level, when the history agrees with `ℓ`.
-theorem treeSwapFeedback_eq_take {M : ℕ} (hM : 0 < M) (d : ℕ) (k : Fin d)
+private theorem treeSwapFeedback_eq_take {M : ℕ} (hM : 0 < M) (d : ℕ) (k : Fin d)
     (history : List (K → ℝ)) (ℓ : ℕ → K → ℝ)
     (hℓ : ∀ i < history.length, history.getD i 0 = ℓ i) :
     treeSwapFeedback M d k history =
@@ -471,7 +473,7 @@ theorem treeSwapFeedback_eq_take {M : ℕ} (hM : 0 < M) (d : ℕ) (k : Fin d)
 
 -- The play of TreeSwap at round `t < T` is the mixture of the plays of the levels on their
 -- blocks of round `t`.
-theorem treeSwapLearner_take {T : ℕ} (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K)
+private theorem treeSwapLearner_take {T : ℕ} (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K)
     {M : ℕ} (hM : 0 < M) (d : ℕ) (hd : 1 ≤ d) (seed : Fin d → ℕ → Ξ) (loss : Fin T → K → ℝ)
     {t : ℕ} (ht : t < T) (a : K) :
     (treeSwapLearner A M d hd seed ((List.ofFn loss).take t)).weights a =
@@ -489,7 +491,7 @@ theorem treeSwapLearner_take {T : ℕ} (A : Ξ → List (K → ℝ) → Convexit
     simp [extLoss, List.getD_eq_getElem?_getD, hi, lt_trans hi ht]
 
 -- A distribution's average of a vector after a remapping is at least the vector's minimum.
-theorem inf'_le_sum_mul [Nonempty K] {p : K → ℝ} (hp : IsSimplex p) (X : K → ℝ)
+private theorem inf'_le_sum_mul [Nonempty K] {p : K → ℝ} (hp : IsSimplex p) (X : K → ℝ)
     (φ : K → K) : Finset.univ.inf' Finset.univ_nonempty X ≤ ∑ a, p a * X (φ a) := by
   obtain ⟨h0, h1⟩ := (isSimplex_iff p).mp hp
   calc Finset.univ.inf' Finset.univ_nonempty X =
@@ -499,8 +501,8 @@ theorem inf'_le_sum_mul [Nonempty K] {p : K → ℝ} (hp : IsSimplex p) (X : K �
         mul_le_mul_of_nonneg_left (Finset.inf'_le _ (Finset.mem_univ _)) (h0 a)
 
 -- A block sum of the losses as `b'` times the sum of the averages of its `M` sub-blocks.
-theorem sum_block_eq {L : Type*} (ℓ : ℕ → L → ℝ) {M b b' : ℕ} (hb' : 0 < b') (hb : b = b' * M)
-    (s : ℕ) (a : L) :
+private theorem sum_block_eq {L : Type*} (ℓ : ℕ → L → ℝ) {M b b' : ℕ} (hb' : 0 < b')
+    (hb : b = b' * M) (s : ℕ) (a : L) :
     ∑ i ∈ Finset.range b, ℓ (s + i) a =
       (b' : ℝ) * ∑ j : Fin M, blockAvg ℓ b' (s + j * b') a := by
   have hb'0 : (b' : ℝ) ≠ 0 := by exact_mod_cast hb'.ne'
@@ -518,7 +520,7 @@ theorem sum_block_eq {L : Type*} (ℓ : ℕ → L → ℝ) {M b b' : ℕ} (hb' :
 -- its block `c` of `b` rounds; the deeper level plays `G1 c` on its block `c` of `b'` rounds,
 -- and on the node `c` of `M` such blocks it plays the run of `A` with seed `ξ c` on their
 -- averages.
-theorem pair_bound [Nonempty K] {F : Set (K → ℝ)} (hF : Convex ℝ F)
+private theorem pair_bound [Nonempty K] {F : Set (K → ℝ)} (hF : Convex ℝ F)
     (hLoss : ∀ l ∈ F, ∀ a, l a ∈ Set.Icc (0 : ℝ) 1)
     (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K) {M b b' N0 T : ℕ} (hM : 0 < M)
     (hb' : 0 < b') (hb : b = b' * M) (hT : T ≤ N0 * b) {ε : ℝ} (hε : 0 ≤ ε)
@@ -688,7 +690,7 @@ theorem pair_bound [Nonempty K] {F : Set (K → ℝ)} (hF : Convex ℝ F)
   linarith
 
 
-theorem sum_range_pow_succ_le {M : ℕ} (hM : 2 ≤ M) :
+private theorem sum_range_pow_succ_le {M : ℕ} (hM : 2 ≤ M) :
     ∀ n : ℕ, ∑ k ∈ Finset.range n, M ^ (k + 1) ≤ 2 * M ^ n
   | 0 => by simp
   | n + 1 => by
@@ -700,7 +702,7 @@ theorem sum_range_pow_succ_le {M : ℕ} (hM : 2 ≤ M) :
     linarith
 
 -- The block sizes of all levels but the deepest sum to at most twice the largest.
-theorem sum_pow_sub_le {M : ℕ} (hM : 2 ≤ M) (n : ℕ) :
+private theorem sum_pow_sub_le {M : ℕ} (hM : 2 ≤ M) (n : ℕ) :
     ∑ k : Fin n, M ^ (n - k) ≤ 2 * M ^ n := by
   rw [Fin.sum_univ_eq_sum_range (fun k => M ^ (n - k)) n]
   have hrefl : ∑ k ∈ Finset.range n, M ^ (n - k) = ∑ k ∈ Finset.range n, M ^ (k + 1) := by
@@ -934,7 +936,9 @@ Source's version: Dagan, Daskalakis, Fishelson and Golowich state this for a cou
 actions and a class of utilities in `[0, 1]` closed under convex combinations, for a learner that
 plays distributions and whose normalized external regret over `M` rounds is at most `ε` for every
 sequence of utilities an adaptive adversary chooses; here the set of actions is finite, losses
-replace utilities, and the learner has a seed, with the bound for every seed.
+replace utilities, and the learner has a seed, with the bound for every seed, and, as TreeSwap's
+construction takes it, the learner is measurable with an expected-regret guarantee, which the
+source does not assume.
 
 Source: Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0:
 an efficient reduction for large action spaces*, STOC 2024, Theorem 1.1 (for `T = M ^ d`) and
@@ -1003,8 +1007,8 @@ theorem regretInteraction_eq_ofFn {Ξ' Ω : Type*} [Fintype K]
     simp [List.getD_eq_getElem?_getD, h1]
 
 -- The minimum over a finite set of measurable functions is measurable.
-theorem measurable_inf'_fun {δ ι : Type*} [MeasurableSpace δ] {s : Finset ι} (hs : s.Nonempty)
-    {f : ι → δ → ℝ} (hf : ∀ i ∈ s, Measurable (f i)) :
+private theorem measurable_inf'_fun {δ ι : Type*} [MeasurableSpace δ] {s : Finset ι}
+    (hs : s.Nonempty) {f : ι → δ → ℝ} (hf : ∀ i ∈ s, Measurable (f i)) :
     Measurable fun x => s.inf' hs fun i => f i x := by
   have h : (fun x => s.inf' hs fun i => f i x) = s.inf' hs f := by
     funext x
@@ -1115,9 +1119,10 @@ every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the
 on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with `q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is
 at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and `M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every law of the bank
 of seeds for the instances of `A`, TreeSwap has expected normalized swap regret at most
-`ε + 3 / d` after `T` rounds: for every adaptive adversary that chooses the loss of each round in
-`F`, measurably in its own seed, the history of play and losses and the current distribution,
-with its seed drawn from any law and independently of the bank of seeds, the swap regret
+`ε + 3 / d` after `T` rounds: `T ≥ 1`, TreeSwap's learner is measurable in the bank of seeds and
+the history, and for every adaptive adversary that chooses the loss of each round in `F`,
+measurably in its own seed, the history of play and losses and the current distribution, with
+its seed drawn from any law and independently of the bank of seeds, the swap regret
 `∑_t ∑_a p_t(a) ℓ_t(a) - min_{φ : K → K} ∑_t ∑_a p_t(a) ℓ_t(φ(a))` of the distributions `p_t`
 that TreeSwap plays and the losses `ℓ_t` over the `T` rounds, divided by `T`, is integrable with
 expectation at most `ε + 3 / d`.
