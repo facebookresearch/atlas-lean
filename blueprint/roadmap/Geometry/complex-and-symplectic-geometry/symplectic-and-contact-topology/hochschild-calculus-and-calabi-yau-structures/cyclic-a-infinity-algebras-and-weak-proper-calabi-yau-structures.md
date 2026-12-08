@@ -10,7 +10,7 @@ $$
 \langle \mu^d(a_d, \dots, a_1), a_0 \rangle = (-1)^{\|a_0\|(\sum_{j=1}^d \|a_j\|)} \langle \mu^d(a_{d-1}, \dots, a_0), a_d \rangle.
 $$
 
-2. **Weak proper (right) $n$-Calabi–Yau structure:** A **weak proper $n$-Calabi–Yau structure** on $\mathcal A$ is a linear functional $[\tau] \in HH_n(\mathcal A)^\vee = \operatorname{Hom}_{\mathbb K}(HH_n(\mathcal A), \mathbb K)$ (equivalently, a bimodule quasi-isomorphism $\mathcal A_\Delta \xrightarrow{\sim} \mathcal A_\Delta^\vee[-n]$, where $\mathcal A_\Delta^\vee(X, Y) = \hom_{\mathcal A}(X, Y)^\vee$) such that for every pair of objects $X, Y \in \operatorname{Ob}(\mathcal A)$ the induced Poincaré pairing
+2. **Weak proper (right) $n$-Calabi–Yau structure:** A **weak proper $n$-Calabi–Yau structure** on $\mathcal A$ is a linear functional $[\tau] \in HH_n(\mathcal A)^\vee = \operatorname{Hom}_{\mathbb K}(HH_n(\mathcal A), \mathbb K)$ (equivalently, a bimodule quasi-isomorphism $\mathcal A_\Delta \xrightarrow{\sim} \mathcal A_\Delta^\vee[-n]$, where $\mathcal A_\Delta^\vee(X, Y) = \hom_{\mathcal A}(Y, X)^\vee$) such that for every pair of objects $X, Y \in \operatorname{Ob}(\mathcal A)$ the induced Poincaré pairing
 
 $$
 H^k(\hom_{\mathcal A}(Y, X)) \otimes_{\mathbb K} H^{n-k}(\hom_{\mathcal A}(X, Y)) \xrightarrow{\;\mu^2\;} H^n(\hom_{\mathcal A}(X, X)) \xrightarrow{\;\tau\;} \mathbb K
