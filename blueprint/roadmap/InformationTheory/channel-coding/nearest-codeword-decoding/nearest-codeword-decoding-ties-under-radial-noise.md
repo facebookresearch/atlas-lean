@@ -6,7 +6,9 @@ Let $E : M \to \mathbb{F}_2^n$ be an encoder of a finite message set, let the me
 
 The joint mass of $(y, m')$ is $|M|^{-1}\Pr[N = y + E(m')]$, which depends only on the distance from $y$ to $E(m')$; all nearest messages share that distance. The decoder outputs one fixed element of $T(y)$, which carries a $1/|T(y)|$ share of the conditional mass.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Error probability of maximum-likelihood decoding, ties counted as errors](../random-coding-bound-and-gallager-s-exponent/ml-error-prob.md)
 

@@ -13,7 +13,6 @@
 - [Jaccard similarity test for presence–absence data](jaccard-similarity-test-for-presence-absence-data/README.md)
 - [k-mer spectrum filtering for sequence clustering](k-mer-spectrum-filtering-for-sequence-clustering/README.md)
 - [Minimal absent words](minimal-absent-words/README.md)
-- [Multicommodity-flow quasispecies reconstruction](multicommodity-flow-quasispecies-reconstruction/README.md)
 - [Ordered Jaccard index for segmental duplications](ordered-jaccard-index-for-segmental-duplications/README.md)
 - [Penalty-score taxonomic assignment](penalty-score-taxonomic-assignment/README.md)
 - [Run-block compressed BWT](run-block-compressed-bwt/README.md)
