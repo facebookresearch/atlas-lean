@@ -704,10 +704,12 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
 
 /-- **Factor two at monopoly quantiles, given per-bidder upper bounds.** Let the laws `ν i` be
 regular probability laws on `[0, ∞)`, and let `m i ∈ (0, 1]` be the largest maximizing quantile of
-bidder `i`'s revenue curve (`hmax`, `hstrict`). For a mechanism `(p, x)` with measurable
-allocations in `[0, 1]`, total allocation at most `1`, integrable payments and the per-bidder
-upper bound `hupper` (an assumed inequality, which each IC/IR reading below supplies), its
-expected revenue is at most `2 · eagerReserveRevenue (Measure.pi ν) r` with
+bidder `i`'s revenue curve (`hmax`, `hstrict`). For a mechanism `(p, x)` with measurable allocations
+in `[0, 1]`, total allocation at most `1`, integrable payments and the per-bidder upper bound
+`∫ xᵢ ≤ Rᵢ(0⁺) + ∫_{(0, 1]} Rᵢ'(q) Pᵢ(quantilePrice (ν i) q) dq`, where `Rᵢ` is bidder `i`'s revenue
+curve, `Rᵢ'` its right slope and `Pᵢ` its interim allocation (an assumed inequality; the
+incentive-compatible, individually rational variants of this theorem supply it), its expected
+revenue is at most `2 · eagerReserveRevenue (Measure.pi ν) r` with
 `r i = quantilePrice (ν i) (m i)`, the price at the largest maximizing quantile.
 
 Source version: Hartline and Roughgarden (EC 2009, §3.2, Theorem 3.7) prove that, in matroid
@@ -1281,13 +1283,15 @@ end Standard
 /-! ### Packaged: attained monopoly revenue, bounded supports -/
 
 /-- **Monopoly reserves when every monopoly revenue is attained.** For regular probability laws on
-`[0, ∞)` whose revenue curves attain their suprema on `(0, 1]`, there are reserves `r i ≥ 0`,
-each a monopoly price of bidder `i` (no posted price earns more from bidder `i` alone; the proof
-takes the price at the largest maximizing quantile), such that every mechanism of the standard
-reading earns at most `2 · eagerReserveRevenue (Measure.pi ν) r`. The same `r` serves every such
-mechanism. This packaged form supplies only the standard reading; for the other readings, apply
-`integral_sum_payment_le_two_mul_eagerReserve_of_slices`, `…_carrier` or `…_carrier_of_slices`
-to the largest maximizing quantiles from `exists_largest_maximizer`. -/
+`[0, ∞)` whose revenue curves attain their suprema on `(0, 1]`, there are reserves `r i ≥ 0`, each a
+monopoly price of bidder `i` (no posted price earns more from bidder `i` alone; the proof takes the
+price at the largest maximizing quantile), such that every feasible mechanism (measurable allocation
+probabilities in `[0, 1]` summing to at most `1`, integrable payments) that is interim incentive
+compatible and individually rational at value `0` (the standard reading) earns, under the
+independent laws `Measure.pi ν`, at most `2 · eagerReserveRevenue (Measure.pi ν) r`. The same `r`
+serves every such mechanism. This packaged form supplies only the standard reading; for the other
+readings, apply `integral_sum_payment_le_two_mul_eagerReserve_of_slices`, `…_carrier` or
+`…_carrier_of_slices` to the largest maximizing quantiles from `exists_largest_maximizer`. -/
 theorem exists_monopolyReserve_two_mul (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)]
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     (hatt : ∀ i, ∃ m₀ ∈ Ioc (0 : ℝ) 1, ∀ q ∈ Ioc (0 : ℝ) 1,
