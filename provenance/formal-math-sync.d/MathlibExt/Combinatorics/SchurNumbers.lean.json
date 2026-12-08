@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SchurNumbers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "678cbeeefad5b44ac0df8cc692f97e8e15f9553cd5e11777d5883736eae11407", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/SchurNumbersWanted.lean (the definitions schurForces and schurNumber and the statement le_schurNumber_six) when the lower bound for S(6) was proved, with the same names, statements and docstrings; upstream_sha256 is that of the old path. Also: Move the second Schur number statement here from the wanted module with its proof, preserving its name, statement and docstring. Also: Move the third Schur number statement here from the wanted module with its proof, preserving its name, statement and docstring. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit.", "upstream_sha256": "cf7e8256219f746fc6f8b000015d6fbd2f9c687003ec9e54552242df29d5a351"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/IMP/SeparationLogic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d6c4c07662a3e4db8a329c5dda39c0cd4d89d3bdadc33e29ac910c6ceb764b14", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3d0794d81233c0c90f8173fae5e865155245e71daaf7cef8e34b019cfa218486"}
+  ]
+}
