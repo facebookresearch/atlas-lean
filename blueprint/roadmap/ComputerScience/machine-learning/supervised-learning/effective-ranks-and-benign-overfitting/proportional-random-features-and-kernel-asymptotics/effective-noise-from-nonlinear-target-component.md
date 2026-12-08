@@ -10,7 +10,7 @@ $$
 \mathscr{R}_{\mathrm{nonlin}}(F_1^2, F_*^2, \tau^2) = F_*^2 + \mathscr{R}_{\mathrm{lin}}(F_1^2, \tau^2 + F_*^2).
 $$
 
-Consequently, as established in Theorem 3 and Proposition 5.1(2) for the ridgeless limit $\lambda \downarrow 0$ (where $\mathscr{V}_{\mathrm{rless}}(\zeta, \psi_2, \psi_2) = \infty$), even in noiseless regression ($\tau^2 = 0$), a strictly positive nonlinear component $F_*^2 > 0$ drives a diverging variance peak at the interpolation threshold $\psi_1 = \psi_2$.
+For the ridgeless limit, Theorem 3 gives $\lim_{\lambda \to 0} \lim_{d \to \infty} \mathbb{E}[R_{\mathrm{RF}}(f_d, X, \Theta, \lambda)] = F_1^2 \mathscr{B}_{\mathrm{rless}}(\zeta, \psi_1, \psi_2) + (\tau^2 + F_*^2) \mathscr{V}_{\mathrm{rless}}(\zeta, \psi_1, \psi_2) + F_*^2$, and Proposition 5.1(2) gives $\mathscr{B}_{\mathrm{rless}}(\zeta, \psi_2, \psi_2) = \mathscr{V}_{\mathrm{rless}}(\zeta, \psi_2, \psi_2) = \infty$ for $\zeta \in (0, \infty)$.
 
 ## Depends on
 
