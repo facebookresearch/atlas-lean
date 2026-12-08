@@ -4196,7 +4196,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA117545/Statement.lean",
-      "imported_sha256": "c4854ddd95baae74b22bc064856062b3a998ee4c931a1b12f817a35d147a9b06",
+      "imported_sha256": "4535317f4b3ef67febc9b18ec2a3528833d21af2bbd7e7af0eb2d0920fbe2686",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA117545.cyclotomicPrimeValueExists"
       ],
@@ -4269,7 +4269,7 @@
             "url": "https://oeis.org/A117545/b117545.txt"
           }
         ],
-        "comparison": "At every positive natural argument n, some positive cyclotomic index k gives a prime absolute value of Phi_k(n) evaluated in the integers. The source begins at n=1; argument zero is excluded. The least-index helper is supporting data, while the closed target is actual witness existence."
+        "comparison": "The source poses this as a question; the target is its affirmative answer. At every positive natural argument n, some positive cyclotomic index k gives a prime absolute value of Phi_k(n) evaluated in the integers. The source begins at n=1; argument zero is excluded. The least-index helper is supporting data, while the closed target is actual witness existence."
       }
     },
     {

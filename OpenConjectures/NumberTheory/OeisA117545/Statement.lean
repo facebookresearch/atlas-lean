@@ -42,6 +42,10 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 Source: https://oeis.org/A117545
 Attribution: T. D. Noe (2006).
 
+The source asks "Is a(n) defined for all n?" (%C) without proposing an answer.
+`cyclotomicPrimeValueExists` selects the affirmative answer; no answer is proved or asserted true
+here.
+
 The source starts at positive n; zero is excluded from the target.
 The least-index adapter returns zero if no admissible index exists.
 
@@ -53,7 +57,8 @@ namespace OpenConjectures.NumberTheory.OeisA117545
 /-- Least admissible positive cyclotomic index, with zero denoting an empty admissible set. -/
 noncomputable def a (n : ℕ) : ℕ :=
   sInf { k : ℕ | 0 < k ∧ (Polynomial.eval (n : ℤ) (Polynomial.cyclotomic k ℤ)).natAbs.Prime }
-/-- Each positive integer argument has a positive cyclotomic index giving prime absolute value. -/
+/-- Chosen affirmative answer to the source's question whether a(n) is defined for all n: every
+positive integer n has a positive cyclotomic index k with |Φ_k(n)| prime. -/
 def cyclotomicPrimeValueExists : Prop :=
   ∀ n : ℕ, 0 < n → ∃ k : ℕ, 0 < k ∧
     (Polynomial.eval (n : ℤ) (Polynomial.cyclotomic k ℤ)).natAbs.Prime
