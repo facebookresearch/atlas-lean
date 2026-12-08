@@ -9,7 +9,7 @@ $$\begin{aligned}
 \epsilon\dot T&=b-\kappa VT-dT,\qquad \epsilon\dot T^*=\kappa VT-qT^*,\qquad \epsilon\dot V=\eta(Z)+pT^*-cV,
 \end{aligned}$$
 
-with $0<\epsilon\ll1$ separating the fast within-host from the slow between-host time scale. Assume the transmission rates are positive, increase with viral load ($\partial_V\beta_W>0$), do not increase with prevalence ($\partial_W\beta_W\le0$ for $W=E,I$, $\beta_Z'\le0$), $\beta_E,\beta_I$ are concave, and the environmental intake satisfies $\eta(0)=0$, $\eta'\ge0$, $\eta''\le0$, $\eta'(Z)>0$ for $Z>0$.
+with $0<\epsilon\ll1$ separating the fast within-host from the slow between-host time scale, positive parameters $\Lambda,\mu,\alpha,\omega,\gamma,\delta,b,\kappa,d,q,p,c$ and $\xi_E,\xi_I\ge0$. Assume the transmission rates are positive, increase with viral load ($\partial_V\beta_W>0$), do not increase with prevalence ($\partial_W\beta_W\le0$ for $W=E,I$, $\beta_Z'\le0$), $\beta_E,\beta_I$ are concave, and the environmental intake $\eta$ is twice continuously differentiable and satisfies $\eta(0)=0$, $\eta'\ge0$, $\eta''\le0$, $\eta'(Z)>0$ for $Z>0$.
 
 **Result.** The disease-free equilibrium is $(S,E,I,R,Z,T,T^*,V)=(\Lambda/\mu,0,0,0,0,b/d,0,0)$, and the next-generation matrix gives
 
