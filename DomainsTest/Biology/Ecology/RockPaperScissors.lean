@@ -46,6 +46,33 @@ example (z : Fin 3 → ℝ) (hz : InInterior z)
       (fun i => by fin_cases i <;> norm_num) (fun i => by fin_cases i <;> norm_num)).unique
     ⟨hz, hrest⟩ ⟨rpsTest_interior, rpsTest_restPoint⟩
 
+-- The rest-point weights are `n = (6 + 3 + 1, 3 + 1 + 1, 2 + 2 + 1) = (10, 5, 5)`, and
+-- `det A = 1 - 6 = -5`.
+example : restWeight ![1, 2, 3] ![1, 1, 1] = ![10, 5, 5] := by
+  ext i
+  fin_cases i <;> norm_num [restWeight]
+
+example : (rpsMatrix ![1, 2, 3] ![1, 1, 1]).det = -5 := by
+  rw [det_rpsMatrix]
+  norm_num
+
+-- By `payoff_of_isRestPoint`, `z = n / 20` and every payoff and `zᵀ A z` equal `-5 / 20 = -1/4`.
+example : (![1 / 2, 1 / 4, 1 / 4] : Fin 3 → ℝ) =
+      (fun i => restWeight ![1, 2, 3] ![1, 1, 1] i / ∑ j, restWeight ![1, 2, 3] ![1, 1, 1] j) ∧
+    (∀ i, (rpsMatrix ![1, 2, 3] ![1, 1, 1] *ᵥ ![1 / 2, 1 / 4, 1 / 4]) i = -1 / 4) ∧
+    ![1 / 2, 1 / 4, 1 / 4] ⬝ᵥ (rpsMatrix ![1, 2, 3] ![1, 1, 1] *ᵥ ![1 / 2, 1 / 4, 1 / 4]) =
+      -1 / 4 := by
+  obtain ⟨h1, h2, h3⟩ := payoff_of_isRestPoint (a := ![1, 2, 3]) (b := ![1, 1, 1])
+    (fun i => by fin_cases i <;> norm_num) (fun i => by fin_cases i <;> norm_num)
+    rpsTest_interior rpsTest_restPoint
+  have hn : ∑ j, restWeight ![1, 2, 3] ![1, 1, 1] j = 20 := by
+    norm_num [restWeight, Fin.sum_univ_three]
+  refine ⟨h1, fun i => ?_, ?_⟩
+  · rw [h2 i, hn]
+    norm_num
+  · rw [h3, hn]
+    norm_num
+
 -- The barycenter is in the interior but is no rest point of this game: its payoffs
 -- `-1/3, -2/3, 0` differ.
 example : ¬ Replicator.IsRestPoint (fun y => rpsMatrix ![1, 2, 3] ![1, 1, 1] *ᵥ y)

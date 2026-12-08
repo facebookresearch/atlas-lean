@@ -19,6 +19,10 @@ Causal identification, interference, semiparametric estimation, survival censori
 - [Undergraduate biostatistics: from a health question to an estimate](undergraduate-biostatistics.md)
 - [Fixed-horizon event status from right-censored follow-up](fixed-horizon-event-status.md)
 
+## Learning health systems
+
+- [From a clinic dashboard to a defensible outcome comparison: undergraduate and graduate courses](learning-health-systems/README.md)
+
 ## Further mathematical reading
 
 - [Causal estimands with competing events: total effects, elimination effects and doubly robust estimation](epidemiology-reading-guide.md)

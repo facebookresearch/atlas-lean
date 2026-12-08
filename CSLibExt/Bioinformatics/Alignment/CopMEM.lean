@@ -151,6 +151,20 @@ private theorem getElem?_eq_of_take_eq {x y : List α} {n i : ℕ} (h : x.take n
     (hi : i < n) : x[i]? = y[i]? := by
   rw [← List.getElem?_take_of_lt hi, h, List.getElem?_take_of_lt hi]
 
+/-- For `s ≤ p ≤ R.length`, the first `s` letters of the reversed prefix `R[0, p)` are the window
+`R[p - s, p)` reversed. -/
+private theorem take_reverse_take {R : List α} {s p : ℕ} (hsp : s ≤ p) (hp : p ≤ R.length) :
+    (R.take p).reverse.take s = ((R.drop (p - s)).take s).reverse := by
+  rw [List.take_reverse, List.length_take, Nat.min_eq_left hp, List.drop_take,
+    Nat.sub_sub_self hsp]
+
+/-- For `i < p ≤ R.length`, the letter at position `i` of the reversed prefix `R[0, p)` is
+`R[p - 1 - i]`. -/
+private theorem getElem?_reverse_take {R : List α} {i p : ℕ} (hi : i < p) (hp : p ≤ R.length) :
+    (R.take p).reverse[i]? = R[p - 1 - i]? := by
+  rw [List.getElem?_reverse (by rw [List.length_take]; omega), List.length_take,
+    Nat.min_eq_left hp, List.getElem?_take_of_lt (by omega)]
+
 section DecidableEq
 
 variable [DecidableEq α]
@@ -196,27 +210,18 @@ theorem extendSeed_eq_of_isMaximalMatch {U : List (List α)} {R Q : List α} {L 
     extendSeed R Q K (a + t) (b + t) = (a, b, ℓ) := by
   obtain ⟨-, ha, hb, hw, hleft, hright, -, -⟩ := hmem
   have hs : lcp (R.take (a + t)).reverse (Q.take (b + t)).reverse = t := by
-    have hRl : (R.take (a + t)).length = a + t := by
-      rw [List.length_take]
-      omega
-    have hQl : (Q.take (b + t)).length = b + t := by
-      rw [List.length_take]
-      omega
     apply lcp_eq_of
-    · rw [List.length_reverse, hRl]
+    · rw [List.length_reverse, List.length_take]
       omega
-    · rw [List.length_reverse, hQl]
+    · rw [List.length_reverse, List.length_take]
       omega
     · have hwt : (R.drop a).take t = (Q.drop b).take t := by
         simpa only [Nat.add_zero] using take_drop_add_eq (u := 0) (m := t) hw (by omega)
-      rw [List.take_reverse, List.take_reverse, hRl, hQl, Nat.add_sub_cancel,
-        Nat.add_sub_cancel, List.drop_take, List.drop_take, Nat.add_sub_cancel_left,
-        Nat.add_sub_cancel_left, hwt]
-    · rw [List.length_reverse, hRl, List.length_reverse, hQl]
+      rw [take_reverse_take (by omega) (by omega), take_reverse_take (by omega) (by omega),
+        Nat.add_sub_cancel, Nat.add_sub_cancel, hwt]
+    · rw [List.length_reverse, List.length_take, List.length_reverse, List.length_take]
       intro h₁ h₂
-      rw [List.getElem?_reverse (by rw [hRl]; exact h₁),
-        List.getElem?_reverse (by rw [hQl]; exact h₂), hRl, hQl,
-        List.getElem?_take_of_lt (by omega), List.getElem?_take_of_lt (by omega)]
+      rw [getElem?_reverse_take (by omega) (by omega), getElem?_reverse_take (by omega) (by omega)]
       have ha1 : a + t - 1 - t = a - 1 := by omega
       have hb1 : b + t - 1 - t = b - 1 := by omega
       rw [ha1, hb1]
@@ -282,9 +287,8 @@ theorem isMaximalMatch_extendSeed {R Q : List α} {K p q L : ℕ} (hK : 0 < K)
   -- extension.
   have hleftw : (R.drop (p - s)).take s = (Q.drop (q - s)).take s := by
     have h := take_lcp_eq (R.take p).reverse (Q.take q).reverse
-    rw [← hs, List.take_reverse, List.take_reverse, List.reverse_inj, List.length_take,
-      List.length_take, Nat.min_eq_left (by omega), Nat.min_eq_left (by omega), List.drop_take,
-      List.drop_take, Nat.sub_sub_self hsp, Nat.sub_sub_self hsq] at h
+    rw [← hs, take_reverse_take hsp (by omega), take_reverse_take hsq (by omega),
+      List.reverse_inj] at h
     exact h
   have hrightw : (R.drop (p + K)).take e = (Q.drop (q + K)).take e := take_lcp_eq _ _
   have hsplit (S : List α) (c : ℕ) (hc : s ≤ c) :
@@ -300,11 +304,8 @@ theorem isMaximalMatch_extendSeed {R Q : List α} {K p q L : ℕ} (hK : 0 < K)
         right
         have hne := getElem?_lcp_ne (x := (R.take p).reverse) (y := (Q.take q).reverse)
           (by rw [← hs, hRl]; exact hps) (by rw [← hs, hQl]; exact hqs)
-        rw [← hs, List.getElem?_reverse (by rw [List.length_take]; omega),
-          List.getElem?_reverse (by rw [List.length_take]; omega), List.length_take,
-          List.length_take,
-          Nat.min_eq_left (by omega), Nat.min_eq_left (by omega),
-          List.getElem?_take_of_lt (by omega), List.getElem?_take_of_lt (by omega)] at hne
+        rw [← hs, getElem?_reverse_take hps (by omega),
+          getElem?_reverse_take hqs (by omega)] at hne
         rwa [show p - s - 1 = p - 1 - s by omega, show q - s - 1 = q - 1 - s by omega]
       · right
         left

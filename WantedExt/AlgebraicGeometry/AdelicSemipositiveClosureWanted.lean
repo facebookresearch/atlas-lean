@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
+public import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 
 /-!
 # Hermitian degree and semipositive completion construction requests
@@ -33,9 +34,6 @@ open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
 open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
-
-/-- The residue dictionary of a scheme-valued complex point fixes every regular evaluation. -/
-public def_wanted complexPointDictionary (Y : Over (Spec (.of ℂ))) : PointDictionary Y
 
 /-- Pull back the full model metric by its native complexified scheme and line maps. -/
 public def_wanted hermitianPullback {Y Z : Scheme.{0}} (f : Y ⟶ Z) {L : Z.Modules}

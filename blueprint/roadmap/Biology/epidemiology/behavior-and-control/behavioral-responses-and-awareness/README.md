@@ -23,3 +23,7 @@ Epidemic models in which behaviour responds to the epidemic: behavioural feedbac
 - [Upper end of the domain of the peak map of the behavioral-feedback SIR model](peak-bound.md)
 - [Susceptible fraction on the curve `R = 1` of the behavioral-feedback SIR model](susceptible-at-threshold.md)
 - [Peak map of the behavioral-feedback SIR model](peak-map.md)
+- [Vector field of the SIR model with two behavioral susceptible classes](field.md)
+- [Basic reproduction number of the SIR model with two behavioral susceptible classes](r0.md)
+- [Second transcritical bifurcation at `β̄ = β̄*`](transcritical-at-beta-star.md)
+- [Bistability: risk seekers converge to `OEE⁺`](tendsto-oee-of-pos.md)

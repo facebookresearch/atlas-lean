@@ -10,3 +10,10 @@ Bounds on how often a generic algorithm finds a discrete logarithm, in Nechaev's
 - [Generic discrete-logarithm game](generic-dlog-game.md)
 - [Generic discrete-logarithm bound, uniform encoding](generic-dlog-win-prob-le.md)
 - [Generic discrete-logarithm bound, squared form](generic-dlog-win-prob-le-sq.md)
+
+## Operation counts for prime order
+
+Two consequences of Shoup's theorem for a cyclic group of prime order $p$, with the number of group operations as the resource:
+
+- [Deterministic generic discrete logarithms need (√2 + o(1))√p group operations](deterministic-generic-dlog-operation-count.md)
+- [Monte Carlo generic discrete logarithms need (1 + o(1))√p group operations](monte-carlo-generic-dlog-operation-count.md)

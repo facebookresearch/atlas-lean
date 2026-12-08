@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.RGroupSeparableKourovka1Problem64Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.64 (P. G.
-Kontorovich). UnsolvedMath record UM-00700055 (`KOU-1.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Kontorovich). UnsolvedMath record UM-00700055 (`KOU-1.64`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 An `R`-group is a group with unique roots: `xⁿ = yⁿ` with `n ≥ 1` implies `x = y` (such groups are
 torsion-free). The group is required to be nontrivial: the trivial group is an `R`-group but is not

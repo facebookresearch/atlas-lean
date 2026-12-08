@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Differential.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "16f6a35a285223ffb3be1852f5b5960ead9ad1b82e451058888874a90e0ca29e", "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "77a07232558d45dd2cb113972d96a01d06463097b1f79fa4f5684397a81022f0"}
+  ]
+}

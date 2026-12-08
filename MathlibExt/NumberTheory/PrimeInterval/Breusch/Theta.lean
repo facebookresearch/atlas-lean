@@ -668,60 +668,15 @@ lemma exp_lt_of_pow_lt {a c : ℝ} {n m : ℕ} (ha : 0 ≤ a) (hn : n ≠ 0) (hm
 
 /-- **Lower bound for log 2.** The natural logarithm of $2$ satisfies $0.6931 < \log 2$. -/
 lemma log2_gt : (0.6931 : ℝ) < Real.log 2 := by
-  have hnat : 27182818286 ^ 6931 < 2 ^ 10000 * 10 ^ 69310 := by
-    set_option exponentiation.threshold 300000 in
-    decide
-  have hcore : (2.7182818286 : ℝ) ^ 6931 < (2 : ℝ) ^ 10000 := by
-    rw [show (2.7182818286 : ℝ) = 27182818286 / 10 ^ 10 by norm_num, div_pow]
-    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < ((10 : ℝ) ^ 10) ^ 6931)]
-    have h10 : (((10 : ℝ) ^ 10) ^ 6931) = (10 : ℝ) ^ 69310 := by
-      rw [← pow_mul]
-    rw [h10]
-    exact_mod_cast hnat
-  have h : Real.exp ((6931 : ℝ) / 10000) < (2 : ℝ) :=
-    exp_lt_of_pow_lt (by norm_num) (by norm_num) (by norm_num)
-      Real.exp_one_lt_d9 (le_of_lt (Real.exp_pos _)) hcore
-  have heq : ((6931 : ℝ) / 10000) = 0.6931 := by norm_num
-  rw [heq] at h
-  exact log_gt_of_exp_lt (by norm_num) h
+  exact lt_trans (by norm_num) Real.log_two_gt_d9
 
 /-- **Lower bound for log 5.** The natural logarithm of $5$ satisfies $1.6094 < \log 5$. -/
 lemma log5_gt : (1.6094 : ℝ) < Real.log 5 := by
-  have hnat : 27182818286 ^ 16094 < 5 ^ 10000 * 10 ^ 160940 := by
-    set_option exponentiation.threshold 300000 in
-    decide
-  have hcore : (2.7182818286 : ℝ) ^ 16094 < (5 : ℝ) ^ 10000 := by
-    rw [show (2.7182818286 : ℝ) = 27182818286 / 10 ^ 10 by norm_num, div_pow]
-    rw [div_lt_iff₀ (by positivity : (0 : ℝ) < ((10 : ℝ) ^ 10) ^ 16094)]
-    have h10 : (((10 : ℝ) ^ 10) ^ 16094) = (10 : ℝ) ^ 160940 := by
-      rw [← pow_mul]
-    rw [h10]
-    exact_mod_cast hnat
-  have h : Real.exp ((16094 : ℝ) / 10000) < (5 : ℝ) :=
-    exp_lt_of_pow_lt (by norm_num) (by norm_num) (by norm_num)
-      Real.exp_one_lt_d9 (le_of_lt (Real.exp_pos _)) hcore
-  have heq : ((16094 : ℝ) / 10000) = 1.6094 := by norm_num
-  rw [heq] at h
-  exact log_gt_of_exp_lt (by norm_num) h
+  exact lt_trans (by norm_num) Real.log_five_gt_d9
 
 /-- **Upper bound for log 3.** The natural logarithm of $3$ satisfies $\log 3 < 1.0987$. -/
 lemma log3_lt : Real.log 3 < (1.0987 : ℝ) := by
-  have hnat : 3 ^ 10000 * 10 ^ 109870 < 27182818283 ^ 10987 := by
-    set_option exponentiation.threshold 300000 in
-    decide
-  have hcore : (3 : ℝ) ^ 10000 < (2.7182818283 : ℝ) ^ 10987 := by
-    rw [show (2.7182818283 : ℝ) = 27182818283 / 10 ^ 10 by norm_num, div_pow]
-    rw [lt_div_iff₀ (by positivity : (0 : ℝ) < ((10 : ℝ) ^ 10) ^ 10987)]
-    have h10 : (((10 : ℝ) ^ 10) ^ 10987) = (10 : ℝ) ^ 109870 := by
-      rw [← pow_mul]
-    rw [h10]
-    exact_mod_cast hnat
-  have h : (3 : ℝ) < Real.exp ((10987 : ℝ) / 10000) :=
-    lt_exp_of_pow_lt (by norm_num) (by norm_num) (by norm_num)
-      Real.exp_one_gt_d9 (by norm_num) hcore
-  have heq : ((10987 : ℝ) / 10000) = 1.0987 := by norm_num
-  rw [heq] at h
-  exact log_lt_of_exp_gt (by norm_num) h
+  exact lt_trans Real.log_three_lt_d9 (by norm_num)
 
 /-- **Upper bound for log 17.** The natural logarithm of $17$ satisfies $\log 17 < 2.8333$. -/
 lemma log17_lt : Real.log 17 < (2.8333 : ℝ) := by
@@ -821,24 +776,10 @@ theorem pi_third {x : ℝ} (hx : 36 ≤ x) : (Nat.primeCounting ⌊x⌋₊ : ℝ
   push_cast at hcast
   linarith
 
--- Certified bound `log 10 < 2.4` via `10 ^ 5 < 2.7182818283 ^ 12`.
 /-- **Upper bound for log 10.** The natural logarithm of $10$ satisfies $\log 10 < 2.4$. -/
 lemma log10_lt : Real.log 10 < (2.4 : ℝ) := by
-  have hnat : (10:ℕ)^125 < 27182818283^12 := by decide
-  have hcore : (10:ℝ)^5 < (2.7182818283:ℝ)^12 := by
-    rw [show (2.7182818283:ℝ) = 27182818283/10^10 by norm_num, div_pow]
-    rw [lt_div_iff₀ (by positivity : (0:ℝ) < ((10:ℝ)^10)^12)]
-    have h10 : (((10:ℝ)^10)^12) = (10:ℝ)^120 := by rw [← pow_mul]
-    rw [h10]
-    have h125 : (10:ℝ)^5*(10:ℝ)^120 = (10:ℝ)^125 := by ring
-    rw [h125]
-    exact_mod_cast hnat
-  have h : (10:ℝ) < Real.exp ((12:ℝ)/5) :=
-    lt_exp_of_pow_lt (by norm_num) (by norm_num) (by norm_num)
-      Real.exp_one_gt_d9 (by norm_num) hcore
-  have heq : ((12:ℝ)/5) = 2.4 := by norm_num
-  rw [heq] at h
-  exact log_lt_of_exp_gt (by norm_num) h
+  rw [Real.log_ten_eq]
+  linarith [Real.log_two_lt_d9, Real.log_five_lt_d9]
 
 -- log x / √x is strictly decaying past e^2: for t > 1, the claim reduces to
 -- log t < log a * (√t - 1), which follows from log a > 2 and log √t < √t - 1.

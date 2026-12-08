@@ -17,7 +17,8 @@ This is the first half of the
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
 - [Axiom of constructibility V = L](axiom-of-constructibility.md)
-- [CH and GCH as sentences of the language of set theory](../zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The continuum hypothesis as a sentence of the language of set theory](../zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The generalized continuum hypothesis as a sentence of the language of set theory](../zermelo-fraenkel-axioms/gch-sentence.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on

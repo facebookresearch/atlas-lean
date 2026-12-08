@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionLP
@@ -42,6 +43,33 @@ theorem demand_nonempty {M : Type*} [Fintype M] (v : Finset M → ℝ) (p : M �
   obtain ⟨S, _, h⟩ := Finset.exists_max_image (Finset.univ : Finset (Finset M))
     (fun T => v T - ∑ j ∈ T, p j) Finset.univ_nonempty
   exact ⟨S, fun T => h T (Finset.mem_univ T)⟩
+
+section DemandTransformations
+
+variable {M : Type*}
+
+/-- Adding the same constant to every bundle value preserves the whole demand correspondence. -/
+theorem demand_add_const (v : Finset M → ℝ) (c : ℝ) (p : M → ℝ) :
+    demand (fun S => v S + c) p = demand v p := by
+  ext S
+  simp only [demand, Set.mem_ofPred_eq]
+  exact forall_congr' fun T => by constructor <;> intro h <;> linarith
+
+/-- Scaling every value and item price by the same positive factor preserves demand. -/
+theorem demand_smul (v : Finset M → ℝ) (p : M → ℝ) {r : ℝ} (hr : 0 < r) :
+    demand (fun S => r * v S) (fun j => r * p j) = demand v p := by
+  ext S
+  simp only [demand, Set.mem_ofPred_eq, ← Finset.mul_sum, ← mul_sub]
+  exact forall_congr' fun T =>
+    ⟨fun h => le_of_mul_le_mul_left h hr, fun h => mul_le_mul_of_nonneg_left h hr.le⟩
+
+/-- For `0 < r`, replacing every bundle value `v S` by `r * v S + c` and every item price
+`p j` by `r * p j` leaves the set of demanded bundles unchanged. -/
+theorem demand_affine (v : Finset M → ℝ) (p : M → ℝ) {r : ℝ} (hr : 0 < r) (c : ℝ) :
+    demand (fun S => r * v S + c) (fun j => r * p j) = demand v p := by
+  rw [demand_add_const (fun S => r * v S) c, demand_smul v p hr]
+
+end DemandTransformations
 
 /-- **Gross substitutes on nonnegative item prices.** Every bundle demanded before a price
 increase has some extension of its unchanged-price items among the new demanded bundles.

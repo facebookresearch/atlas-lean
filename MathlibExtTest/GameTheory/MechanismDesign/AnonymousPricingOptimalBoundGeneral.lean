@@ -28,8 +28,20 @@ bidder by acceptance at equality, any higher price sells to nobody. The corollar
 `1 ≤ 4 · 2`. Payment slices are integrable at every report `s ≥ 0`, including reports off the
 support `{1, 2}`, so the faithful corollary applies too.
 
-The last block separates raw regularity from discrete interpolation: two equally likely values
-`1` and `2` have a concave interpolated knot curve `min (2 q) 1` but are not `IsRegular`. -/
+The next block separates raw regularity from discrete interpolation: two equally likely values
+`1` and `2` have a concave interpolated knot curve `min (2 q) 1` but are not `IsRegular`.
+
+The last block holds controls for the hypotheses on the measures:
+
+* a bidder whose value is `-1` almost surely has a regular law, and a mechanism that charges `1`
+  at every negative report satisfies every other hypothesis (incentive compatibility on nonnegative
+  reports, participation at `0`, integrable slices) with revenue `1`, while every nonnegative
+  common price earns `0`: the support hypothesis `ν i (Iio 0) = 0` cannot be dropped;
+* for the same law the receipt `0` of the price `0` exceeds `2 R (1/2) = -1`, so the estimate
+  used inside the proof of `bddAbove_expectedAnonymousRevenue_of_isRegular` also needs the
+  support hypothesis;
+* under a measure of mass `2` a constant unit payment has integrable slices but interim payment
+  `2`: slice integrability alone does not make `interimPayment` an expected payment. -/
 
 open Set MeasureTheory
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
@@ -270,6 +282,97 @@ theorem interpolation_halfHalf :
   · nlinarith [mul_le_mul_of_nonneg_left hx1 ha, mul_le_mul_of_nonneg_left hy1 hb]
   · nlinarith [mul_le_mul_of_nonneg_left hx2 ha, mul_le_mul_of_nonneg_left hy2 hb]
 
+/-! ### Controls: negative support and a measure that is not normalized -/
+
+/-- One bidder whose value is `-1` almost surely. -/
+noncomputable abbrev νneg : Fin 1 → Measure ℝ := fun _ => Measure.dirac (-1)
+noncomputable abbrev μneg : Measure (Fin 1 → ℝ) := Measure.pi νneg
+
+/-- Allocate nothing; charge `1` at every negative report and nothing elsewhere. -/
+noncomputable def allocNeg (_t : Fin 1 → ℝ) (_i : Fin 1) : ℝ := 0
+noncomputable def payNeg (t : Fin 1 → ℝ) (i : Fin 1) : ℝ := if t i < 0 then 1 else 0
+
+theorem interimPayment_payNeg (i : Fin 1) (s : ℝ) :
+    interimPayment μneg payNeg i s = if s < 0 then 1 else 0 := by
+  simp [interimPayment, payNeg, Function.update_self]
+
+theorem interimAlloc_allocNeg (i : Fin 1) (s : ℝ) : interimAlloc μneg allocNeg i s = 0 := by
+  simp [interimAlloc, allocNeg]
+
+/-- **The support hypothesis cannot be dropped.** Every hypothesis of the factor-four theorems
+other than `ν i (Iio 0) = 0` holds, with `A = 0` bounding every nonnegative common price, yet the
+revenue is `1`. -/
+theorem negative_support_countermodel :
+    ¬ (∀ i, νneg i (Iio 0) = 0) ∧ (∀ i, IsRegular (νneg i)) ∧
+      (∀ i, Measurable fun t => allocNeg t i) ∧ (∀ t i, allocNeg t i ∈ Icc (0 : ℝ) 1) ∧
+      (∀ t, ∑ i, allocNeg t i ≤ 1) ∧ (∀ i, Integrable (fun t => payNeg t i) μneg) ∧
+      HasIntegrableReportSlices μneg payNeg (fun _ => Ici 0) ∧
+      (∀ i b, IsIncentiveCompatibleOn (interimAlloc μneg allocNeg i)
+        (interimPayment μneg payNeg i) 0 b) ∧
+      (∀ i, 0 ≤ truthfulUtility (interimAlloc μneg allocNeg i) (interimPayment μneg payNeg i) 0) ∧
+      (∀ r, 0 ≤ r → ∫ v, anonymousReceipt r v ∂μneg ≤ 0) ∧
+      ∫ t, ∑ i, payNeg t i ∂μneg = 1 := by
+  have hmeas : ∀ i, Measurable fun t => payNeg t i := fun i =>
+    Measurable.ite (measurableSet_lt (measurable_pi_apply i) measurable_const)
+      measurable_const measurable_const
+  refine ⟨fun h => ?_, fun _ => isRegular_dirac _, fun _ => measurable_const,
+    fun _ _ => ⟨le_rfl, zero_le_one⟩, fun _ => by simp [allocNeg], fun i => ?_, fun _ _ _ => ?_,
+    fun _ _ s hs t ht => ?_, fun _ => ?_, fun r hr => ?_, ?_⟩
+  · have h1 := h 0
+    rw [Measure.dirac_apply' _ measurableSet_Iio] at h1
+    norm_num [Set.indicator] at h1
+  · refine Integrable.of_bound (hmeas i).aestronglyMeasurable 1
+      (Filter.Eventually.of_forall fun t => ?_)
+    unfold payNeg
+    split_ifs <;> norm_num
+  · simp only [payNeg, Function.update_self]
+    exact integrable_const _
+  · have hs1 : ¬ s < 0 := not_lt.2 hs.1
+    have ht1 : ¬ t < 0 := not_lt.2 ht.1
+    simp only [truthfulUtility, interimAlloc_allocNeg, interimPayment_payNeg, ite_eq_right hs1,
+      ite_eq_right ht1]
+    norm_num
+  · simp only [truthfulUtility, interimAlloc_allocNeg, interimPayment_payNeg]
+    norm_num
+  · rw [expectedAnonymousRevenue_eq, Fin.prod_univ_one, real_Iio_dirac,
+      ite_eq_left (by linarith : (-1 : ℝ) < r)]
+    norm_num
+  · simp only [Fin.sum_univ_one]
+    have hm : Measurable fun y : ℝ => if y < 0 then (1 : ℝ) else 0 :=
+      Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
+        measurable_const
+    change ∫ t, (fun y : ℝ => if y < 0 then (1 : ℝ) else 0) (t 0) ∂μneg = 1
+    rw [integral_comp_eval (μ := νneg) hm.aestronglyMeasurable, integral_dirac]
+    norm_num
+
+/-- With the countermodel's data the factor-four conclusion fails. -/
+example : ¬ (∫ t, ∑ i, payNeg t i ∂μneg ≤ 4 * 0) := by
+  rw [negative_support_countermodel.2.2.2.2.2.2.2.2.2.2]
+  norm_num
+
+/-- For the same law, the receipt `0` of the price `0` exceeds `2 R (1/2) = -1`. -/
+example : ¬ (∫ v, anonymousReceipt 0 v ∂μneg ≤ ∑ i, 2 * revenueCurve (νneg i) (1 / 2)) := by
+  rw [expectedAnonymousRevenue_eq, zero_mul, Fin.sum_univ_one, revenueCurve,
+    quantilePrice_dirac (-1) (by norm_num) (by norm_num)]
+  norm_num
+
+/-- A measure of mass `2`. -/
+noncomputable abbrev μtwo : Measure (Fin 1 → ℝ) := Measure.dirac 0 + Measure.dirac 0
+
+/-- A constant unit payment. -/
+noncomputable def payOne (_t : Fin 1 → ℝ) (_i : Fin 1) : ℝ := 1
+
+/-- **Integrable slices under a measure of mass `2`.** Every slice of the constant unit payment is
+integrable, but its interim payment is `2`, not an expected payment. -/
+example : HasIntegrableReportSlices μtwo payOne (fun _ => Ici 0) ∧
+    ∀ s, interimPayment μtwo payOne 0 s = 2 := by
+  have hmass : μtwo.real univ = 2 := by
+    rw [measureReal_def, add_apply, measure_univ, one_add_one_eq_two,
+      ENNReal.toReal_ofNat]
+  refine ⟨fun _ _ _ => integrable_const _, fun _ => ?_⟩
+  simp only [interimPayment, payOne]
+  rw [integral_const, smul_eq_mul, mul_one, hmass]
+
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -323,5 +426,11 @@ info: '_private.MathlibExtTest.GameTheory.MechanismDesign.AnonymousPricingOptima
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms AP_sup
+
+/--
+info: '_private.MathlibExtTest.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral.0.MathlibExtTest.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral.negative_support_countermodel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms negative_support_countermodel
 
 end MathlibExtTest.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral

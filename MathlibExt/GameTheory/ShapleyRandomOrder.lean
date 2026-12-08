@@ -22,8 +22,25 @@ The game is normalized at the empty coalition; no monotonicity or submodularity 
 We count orders by their predecessor coalition: once that coalition is fixed, the players on
 its side of the specified player and the players on the other side can be ordered independently.
 
+## Main definitions
+
+* `predecessors e i`: the players arriving before `i` in the order `e`.
+* `orderPrefix e k`: the players in the first `k` positions of `e`.
+* `marginalVector v e`: each player's marginal contribution to its predecessors in `e`.
+
+## Main results
+
+* `card_orders_predecessors_eq`: `|S|! (n - 1 - |S|)!` orders give `i ∉ S` the predecessors `S`;
+  `card_orders_predecessors_eq_of_mem`: none do when `i ∈ S`.
+* `sum_marginalVector_orderPrefix`, `sum_marginalVector`: the marginal contributions along any
+  prefix of any order telescope to the prefix's worth, and in total to `v(N)`.
+* `shapleyFormula_eq_average_marginal`: Shapley's subset formula is the average of the marginal
+  contributions over all orders.
+
 ## References
 
+* Martin J. Osborne and Ariel Rubinstein, *A Course in Game Theory*, MIT Press (1994),
+  Definition 291.2 and p. 291 (orders of arrival and marginal contributions).
 * Kamal Jain and Mohammad Mahdian, “Cost Sharing,” in *Algorithmic Game Theory*, Cambridge
   University Press, 2007, pp. 385–410, §15.6.1, p. 403 (both formulas and the count).
 * Éva Tardos and Vijay V. Vazirani, “Basic Solution Concepts and Computational Issues,” in
@@ -39,18 +56,59 @@ variable {Player : Type*} [Fintype Player]
 
 private abbrev Order (Player : Type*) [Fintype Player] := Fin (Fintype.card Player) ≃ Player
 
-private def predecessors (i : Player) (e : Order Player) : Finset Player :=
+/-- **Predecessors in an order of arrival.** For an enumeration `e : Fin n ≃ Player` of the
+players, read as the order in which they arrive (`e r` is the player in position `r`), the
+predecessors of `i` are the players whose position is strictly smaller than that of `i`. This is
+the coalition `S_i(R)` of Osborne and Rubinstein, *A Course in Game Theory* (1994), p. 291, the
+set of players preceding `i` in the ordering `R`. -/
+@[expose] public def predecessors (e : Fin (Fintype.card Player) ≃ Player) (i : Player) :
+    Finset Player :=
   univ.filter fun j => e.symm j < e.symm i
 
-private theorem mem_predecessors (i j : Player) (e : Order Player) :
-    j ∈ predecessors i e ↔ e.symm j < e.symm i := by
+/-- A player precedes `i` exactly when its position is smaller than that of `i`. -/
+public theorem mem_predecessors (e : Fin (Fintype.card Player) ≃ Player) (i j : Player) :
+    j ∈ predecessors e i ↔ e.symm j < e.symm i := by
   simp [predecessors]
 
-private theorem card_predecessors (i : Player) (e : Order Player) :
-    (predecessors i e).card = (e.symm i).val := by
-  have E : ↥(predecessors i e) ≃ ↥(Iio (e.symm i)) :=
-    e.symm.subtypeEquiv fun j => (mem_predecessors i j e).trans mem_Iio.symm
+/-- No player precedes itself. -/
+public theorem notMem_predecessors_self (e : Fin (Fintype.card Player) ≃ Player) (i : Player) :
+    i ∉ predecessors e i := by
+  simp [mem_predecessors]
+
+/-- The number of predecessors of `i` is the position of `i`. -/
+public theorem card_predecessors (e : Fin (Fintype.card Player) ≃ Player) (i : Player) :
+    (predecessors e i).card = (e.symm i).val := by
+  have E : ↥(predecessors e i) ≃ ↥(Iio (e.symm i)) :=
+    e.symm.subtypeEquiv fun j => (mem_predecessors e i j).trans mem_Iio.symm
   simpa only [Fintype.card_coe, Fin.card_Iio] using Fintype.card_congr E
+
+/-- **Prefix of an order of arrival.** The players in the first `k` positions of the order `e`. -/
+@[expose] public def orderPrefix (e : Fin (Fintype.card Player) ≃ Player) (k : ℕ) :
+    Finset Player :=
+  univ.filter fun j => (e.symm j : ℕ) < k
+
+/-- A player is in the prefix of length `k` exactly when its position is below `k`. -/
+public theorem mem_orderPrefix (e : Fin (Fintype.card Player) ≃ Player) (k : ℕ) (j : Player) :
+    j ∈ orderPrefix e k ↔ (e.symm j : ℕ) < k := by
+  simp [orderPrefix]
+
+/-- The empty prefix has no players. -/
+public theorem orderPrefix_zero (e : Fin (Fintype.card Player) ≃ Player) :
+    orderPrefix e 0 = ∅ := by
+  ext j
+  simp [mem_orderPrefix]
+
+/-- A prefix at least as long as the order holds every player. -/
+public theorem orderPrefix_of_card_le (e : Fin (Fintype.card Player) ≃ Player) {k : ℕ}
+    (hk : Fintype.card Player ≤ k) : orderPrefix e k = univ := by
+  ext j
+  simpa [mem_orderPrefix] using lt_of_lt_of_le (e.symm j).isLt hk
+
+/-- The predecessors of `i` form the prefix ending just before the position of `i`. -/
+public theorem predecessors_eq_orderPrefix (e : Fin (Fintype.card Player) ≃ Player)
+    (i : Player) : predecessors e i = orderPrefix e (e.symm i) := by
+  ext j
+  rw [mem_predecessors, mem_orderPrefix, Fin.lt_def]
 
 /-- Restrict a partition-preserving equivalence to each of the two parts. -/
 private def partitionEquiv {α β : Type*} (p : α → Prop) (q : β → Prop)
@@ -77,11 +135,27 @@ private def partitionEquiv {α β : Type*} (p : α → Prop) (q : β → Prop)
 
 variable [DecidableEq Player]
 
--- The rank of `i` is forced by the size of `S`. Remove that rank and `i`, then split the
--- remaining positions and players into their predecessor and successor blocks.
-private theorem card_orders_with_predecessors (i : Player) (S : Finset Player) (hi : i ∉ S) :
-    Fintype.card {e : Order Player // predecessors i e = S} =
+/-- The prefix of length `k + 1` adds the player in position `k` to the prefix of length `k`. -/
+public theorem orderPrefix_succ (e : Fin (Fintype.card Player) ≃ Player)
+    (k : Fin (Fintype.card Player)) :
+    orderPrefix e (k.val + 1) = insert (e k) (orderPrefix e k.val) := by
+  ext j
+  have h : j = e k ↔ (e.symm j).val = k.val := by
+    rw [← Fin.ext_iff, Equiv.symm_apply_eq]
+  rw [mem_insert, mem_orderPrefix, mem_orderPrefix, h]
+  omega
+
+/-- **Number of orders with a given predecessor coalition.** For a player `i` and a coalition
+`S` with `i ∉ S` among `n` players, exactly `|S|! (n - 1 - |S|)!` orders give `i` the
+predecessors `S`: the members of `S` fill the first `|S|` positions in any order, `i` comes next,
+and the remaining players fill the rest in any order (Jain and Mahdian, “Cost Sharing,”
+*Algorithmic Game Theory* (2007), §15.6.1, p. 403). When `i ∈ S` there is no such order
+(`card_orders_predecessors_eq_of_mem`). -/
+public theorem card_orders_predecessors_eq (i : Player) (S : Finset Player) (hi : i ∉ S) :
+    Fintype.card {e : Fin (Fintype.card Player) ≃ Player // predecessors e i = S} =
       S.card.factorial * (Fintype.card Player - 1 - S.card).factorial := by
+  -- The rank of `i` is forced by the size of `S`. Remove that rank and `i`, then split the
+  -- remaining positions and players into their predecessor and successor blocks.
   classical
   have hS : S.card < Fintype.card Player := by
     simpa only [Fintype.card_coe] using Fintype.card_subtype_lt (p := fun j : Player => j ∈ S) hi
@@ -89,16 +163,16 @@ private theorem card_orders_with_predecessors (i : Player) (S : Finset Player) (
   let d := Equiv.optionSubtypeNe k
   let p : {r : Fin (Fintype.card Player) // r ≠ k} → Prop := fun r => r.val < k
   let q : {j : Player // j ≠ i} → Prop := fun j => j.val ∈ S
-  let e₁ : {e : Order Player // predecessors i e = S} ≃
+  let e₁ : {e : Order Player // predecessors e i = S} ≃
       {e : Option {r : Fin (Fintype.card Player) // r ≠ k} ≃ Player //
         e none = i ∧ ∀ r, p r ↔ e (some r) ∈ S} := by
     apply Equiv.subtypeEquiv (Equiv.equivCongr d.symm (Equiv.refl Player))
     intro e
-    change predecessors i e = S ↔ e (d none) = i ∧ ∀ r, p r ↔ e (d (some r)) ∈ S
+    change predecessors e i = S ↔ e (d none) = i ∧ ∀ r, p r ↔ e (d (some r)) ∈ S
     simp only [d, Equiv.optionSubtypeNe_none, Equiv.optionSubtypeNe_some]
     constructor
     · intro h
-      have hk : e.symm i = k := Fin.ext (by rw [← card_predecessors i e, h])
+      have hk : e.symm i = k := Fin.ext (by rw [← card_predecessors e i, h])
       refine ⟨(e.eq_symm_apply).mp hk.symm, fun r => ?_⟩
       rw [← h, mem_predecessors, e.symm_apply_apply, hk]
     · rintro ⟨hk, h⟩
@@ -141,6 +215,13 @@ private theorem card_orders_with_predecessors (i : Player) (S : Finset Player) (
   rw [Fintype.card_congr (e₁.trans (e₂.trans (partitionEquiv p q))), Fintype.card_prod,
     Fintype.card_equiv (Fintype.equivOfCardEq (hleft.trans hleft'.symm)),
     Fintype.card_equiv (Fintype.equivOfCardEq (hright.trans hright'.symm)), hleft, hright]
+
+/-- **No order makes a player its own predecessor.** If `i ∈ S`, no order gives `i` the
+predecessor coalition `S`. -/
+public theorem card_orders_predecessors_eq_of_mem (i : Player) (S : Finset Player) (hi : i ∈ S) :
+    Fintype.card {e : Fin (Fintype.card Player) ≃ Player // predecessors e i = S} = 0 := by
+  rw [Fintype.card_eq_zero_iff]
+  exact ⟨fun e => notMem_predecessors_self e.val i (by rw [e.prop]; exact hi)⟩
 
 -- Use the public telescoping identity to recover the weights in the valid range.
 private theorem weight_mul_factorial {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
@@ -187,9 +268,9 @@ public theorem shapleyFormula_eq_average_marginal (v : CoopGame Player) (i : Pla
         let P := univ.filter fun j => e.symm j < e.symm i
         v.charFun ↑(insert i P) - v.charFun ↑P) / (Fintype.card Player).factorial := by
   classical
-  let coalition (e : Order Player) := insert i (predecessors i e)
+  let coalition (e : Order Player) := insert i (predecessors e i)
   let marginal (T : Finset Player) := v.charFun ↑T - v.charFun ↑(T.erase i)
-  have hnot (e : Order Player) : i ∉ predecessors i e := by simp [mem_predecessors]
+  have hnot (e : Order Player) : i ∉ predecessors e i := by simp [mem_predecessors]
   have hcoal (e : Order Player) : coalition e ∈ univ.filter (fun T => i ∈ T) := by
     simp [coalition]
   have hm : (∑ e : Order Player,
@@ -200,17 +281,17 @@ public theorem shapleyFormula_eq_average_marginal (v : CoopGame Player) (i : Pla
   rw [hm, shapleyFormula_apply, ← sum_fiberwise_of_maps_to' (fun e _ => hcoal e), sum_div]
   refine sum_congr rfl fun T hT => ?_
   have hi : i ∈ T := (mem_filter.mp hT).2
-  have hfiber (e : Order Player) : coalition e = T ↔ predecessors i e = T.erase i := by
+  have hfiber (e : Order Player) : coalition e = T ↔ predecessors e i = T.erase i := by
     constructor
     · intro h
       simpa only [coalition, erase_insert (hnot e)] using congrArg (·.erase i) h
     · intro h
-      change insert i (predecessors i e) = T
+      change insert i (predecessors e i) = T
       rw [h, insert_erase hi]
   have hc : (univ.filter fun e : Order Player => coalition e = T).card =
       (T.card - 1).factorial * (Fintype.card Player - T.card).factorial := by
     rw [← Fintype.card_subtype, Fintype.card_congr (Equiv.subtypeEquivRight hfiber),
-      card_orders_with_predecessors i (T.erase i) (notMem_erase _ _), card_erase_of_mem hi,
+      card_orders_predecessors_eq i (T.erase i) (notMem_erase _ _), card_erase_of_mem hi,
       show Fintype.card Player - 1 - (T.card - 1) = Fintype.card Player - T.card by
         have := card_pos.mpr ⟨i, hi⟩
         omega]
@@ -218,5 +299,37 @@ public theorem shapleyFormula_eq_average_marginal (v : CoopGame Player) (i : Pla
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   rw [sum_const, nsmul_eq_mul, hc, Nat.cast_mul, mul_div_right_comm, ← weight_mul_factorial
     (card_pos.mpr ⟨i, hi⟩) (card_le_univ T), mul_div_cancel_right₀ _ hfac]
+
+/-- **Marginal vector of an order of arrival.** For a game `v` and an order `e`, each player `i`
+receives its marginal contribution `v(P ∪ {i}) - v(P)` on joining its predecessors `P`. This is
+the payoff vector `Δ_i(S_i(R))` of Osborne and Rubinstein, *A Course in Game Theory* (1994),
+p. 291, before averaging in Definition 291.2; see also Jain and Mahdian, “Cost Sharing,”
+*Algorithmic Game Theory* (2007), §15.6.1. -/
+@[expose] public noncomputable def marginalVector (v : CoopGame Player)
+    (e : Fin (Fintype.card Player) ≃ Player) (i : Player) : ℝ :=
+  v.charFun ↑(insert i (predecessors e i)) - v.charFun ↑(predecessors e i)
+
+/-- **Telescoping along a prefix.** For every order `e` and every `k ≤ n`, the marginal
+contributions of the first `k` players in `e` add up to the worth of the coalition they form. No
+monotonicity or superadditivity of `v` is needed. -/
+public theorem sum_marginalVector_orderPrefix (v : CoopGame Player)
+    (e : Fin (Fintype.card Player) ≃ Player) {k : ℕ} (hk : k ≤ Fintype.card Player) :
+    ∑ i ∈ orderPrefix e k, marginalVector v e i = v.charFun ↑(orderPrefix e k) := by
+  induction k with
+  | zero => simp [orderPrefix_zero, v.empty]
+  | succ k ih =>
+    let r : Fin (Fintype.card Player) := ⟨k, hk⟩
+    have hnot : e r ∉ orderPrefix e k := by simp [mem_orderPrefix, r]
+    have hpred : predecessors e (e r) = orderPrefix e k := by
+      simp [predecessors_eq_orderPrefix, r]
+    rw [orderPrefix_succ e r, sum_insert hnot, ih (Nat.le_of_succ_le hk), marginalVector, hpred]
+    ring
+
+/-- **Every marginal vector is efficient.** For every order `e`, the marginal contributions of
+all players add up to the worth of the grand coalition, also when there are no players. -/
+public theorem sum_marginalVector (v : CoopGame Player)
+    (e : Fin (Fintype.card Player) ≃ Player) :
+    ∑ i, marginalVector v e i = v.charFun Set.univ := by
+  simpa [orderPrefix_of_card_le e le_rfl] using sum_marginalVector_orderPrefix v e le_rfl
 
 end MathlibExt.GameTheory.ShapleyValue

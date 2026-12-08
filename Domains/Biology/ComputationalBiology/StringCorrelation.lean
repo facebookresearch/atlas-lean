@@ -85,7 +85,9 @@ noncomputable def avoidCount (A : List α) (n : ℕ) : ℕ :=
   (Finset.univ.filter fun w : Fin n → α =>
     ¬ ∃ k, Cslib.Algorithms.Lean.StringMatching.MatchAt A (List.ofFn w) k).card
 
-/-- The polynomial `c(x) = ∑_{r border of A} x^{|A| - r}` as a power series. -/
+/-- The polynomial `c(x) = ∑ x^{|A| - r}`, summed over `r ∈ corrSet A A`: the lengths
+`1 ≤ r ≤ |A|` for which the length-`r` suffix of `A` equals its length-`r` prefix (`r = |A|`
+included when `A` is nonempty), as a power series over `ℤ`. -/
 noncomputable def corrSeries (A : List α) : PowerSeries ℤ :=
   ∑ r ∈ corrSet A A, PowerSeries.X ^ (A.length - r)
 
@@ -526,8 +528,10 @@ private lemma avoidCount_eq_sum_firstCount (A : List α) (hA : A ≠ []) (n : �
 
 /-- **The avoidance generating function** (Guibas–Odlyzko, in Odlyzko 1985): for a word `A` of
 length `k ≥ 1` over an alphabet of `q = |α| ≥ 2` letters, the series `G(x) = ∑_n f(n) x^n`
-satisfies `G(x) · (x^k + (1 - q x) c(x)) = c(x)`, where `c(x) = ∑_{r border of A} x^{k-r}`;
-with `x = 1 / z` this is `F(z) = z AA_z / (1 + (z - q) AA_z)`.
+satisfies `G(x) · (x^k + (1 - q x) c(x)) = c(x)`, where `c(x) = ∑ x^{k-r}` (`corrSeries A`),
+summed over `r ∈ corrSet A A`: the lengths `1 ≤ r ≤ k` for which the length-`r` suffix of `A`
+equals its length-`r` prefix (`r = k` included); with `x = 1 / z` this is
+`F(z) = z AA_z / (1 + (z - q) AA_z)`.
 
 Source: Odlyzko (1985), presenting Guibas and Odlyzko (1981). -/
 public theorem avoidSeries_mul_eq (A : List α) (hA : A ≠ []) (_hq : 2 ≤ Fintype.card α) :
@@ -1035,7 +1039,9 @@ private lemma coe_enat_eq_tsum_indicator (x : ℕ∞) :
 /-- **Expected waiting time** (Guibas–Odlyzko, in Odlyzko 1985): for i.i.d. letters over an
 alphabet of `q = |α| ≥ 2` letters with the discrete measurable structure, each letter having
 probability `1 / q` under the probability measure `ν`, and a nonempty word `A`, the expected
-waiting time until `A` first appears is `F(q) = q AA_q = ∑_{r border of A} q^r`.
+waiting time until `A` first appears is `F(q) = q AA_q = ∑ q^r`, summed over `r ∈ corrSet A A`:
+the lengths `1 ≤ r ≤ |A|` for which the length-`r` suffix of `A` equals its length-`r` prefix
+(`r = |A|` included).
 
 Source: Odlyzko (1985), presenting Guibas and Odlyzko (1981); for every alphabet size, Peres
 (2009), Section 1.1. -/

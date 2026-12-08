@@ -16,26 +16,33 @@ import Mathlib.Tactic.Positivity
 
 /-! # Payment is at most virtual revenue in quantile space (single agent)
 
-A bidder's value has an arbitrary law `μ` on `[0, ∞)`, regular in the raw sense: the
-price-posting curve `R = revenueCurve μ` is concave on `(0, 1]` (`IsRegular μ`). Atoms,
-unbounded support and infinite mean are allowed. A single-parameter mechanism `(Q, P)` is
-incentive compatible for every type and report in `[0, ∞)`
-(`∀ b, IsIncentiveCompatibleOn Q P 0 b`), allocates `Q t ∈ [0, 1]`, gives type `0` a
-nonnegative utility, and has an integrable payment. Then
+A bidder's value has a probability law `μ` with `μ (Iio 0) = 0`, regular in the raw sense: the
+price-posting curve `R = revenueCurve μ`, `R q = q · quantilePrice μ q`, is concave on `(0, 1]`
+(`IsRegular μ`). Atoms, unbounded support and infinite mean are allowed. This is the
+revenue-quantile curve `r(q) = q · F⁻¹(1 - q)` of Jin, Lu, Tang and Xiao (§2.1 of
+arXiv:1804.00480v2), who define it for laws with a density and note that regularity is
+equivalent to its concavity; here concavity is imposed on an arbitrary law. A single-parameter
+mechanism `(Q, P)` is incentive compatible at every type and every report in `[0, ∞)`
+(`∀ b, IsIncentiveCompatibleOn Q P 0 b`), allocates `Q t ∈ [0, 1]` for `t ≥ 0`, gives type `0` a
+nonnegative truthful utility, and has a payment integrable under `μ`. Then
 
 `∫ P dμ ≤ r₀ · X₀ + ∫_{q ∈ (0, 1]} R'(q) X(q) dq`   (`integral_payment_le_virtualRevenue`),
 
-where `R' = rightSlope R` is the right derivative, `r₀ = limitAtZero R` is the limit of `R`
-at `0+` (`tendsto_limitAtZero`; positive for an equal-revenue tail), `X q` is the measure of
-the allocation levels `u ∈ (0, 1]` sold with probability more than `q`
-(`quantileAlloc`), and `X₀` the measure of the levels sold with positive probability
-(`topAlloc`, the limit of `X` at `0+`).
+where `R' = rightSlope R` is the right derivative, `r₀ = limitAtZero R` (a number defined from
+`R`; under these hypotheses it is the limit of `R` at `0+`, `tendsto_limitAtZero`), `X q` is the
+Lebesgue measure of the allocation levels `u ∈ (0, 1]` whose upper level set has probability more
+than `q` (`quantileAlloc`), and `X₀` that of the levels whose upper level set has positive
+probability (`topAlloc`). These three quantities are defined for every measure and every
+allocation, as a real mass (`levelProb`) and Lebesgue masses of levels in `(0, 1]`; under the
+hypotheses of the theorem they are probabilities and the allocation in quantile space.
+The right side bounds the expected payment of this mechanism; no optimal mechanism or optimal
+revenue is defined here.
 
 `integral_payment_le_virtualRevenue_of_le` restates the bound at the quantile's price:
 `X = Q ∘ quantilePrice μ` almost everywhere on `(0, 1]` (`quantileAlloc_ae_eq`, from
-`map_quantilePrice_restrict_Ioc`: the price of a uniform quantile has law `μ`), and `X₀ ≤ M`
-for any bound `M ≥ Q` (`topAlloc_le`), so
-`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`.
+`map_quantilePrice_restrict_Ioc`: the price of a uniform quantile has law `μ`), and `X₀ ≤ M` for
+every `M` with `Q t ≤ M` for all `t ≥ 0` (`topAlloc_le`, which needs `0 ≤ M`; here
+`M ≥ Q 0 ≥ 0`), so `∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`.
 
 ## Scope of the mechanism hypotheses
 
@@ -49,12 +56,16 @@ multi-bidder construction, not of this statement. Passing from incentive compati
 
 ## Proof
 
-No payment identity and no optimal mechanism are used. Incentive compatibility and the zero
-type's utility bound the payment by the envelope `t Q t - ∫_0^t Q`, which is a mixture over
+The proof uses the payment formula of incentive compatibility, `(hIC t).payment_formula`:
+`P t = t Q t - ∫_0^t Q - U 0` at each type `t ≥ 0`, where `U 0` is the truthful utility of
+type `0`. It does not assume an expected virtual-revenue identity or construct an optimal
+mechanism. With `U 0 ≥ 0`, the formula bounds the payment by the envelope `t Q t - ∫_0^t Q`,
+pointwise at every `t ≥ 0`, hence `μ`-almost everywhere; the envelope is a mixture over
 levels `u` of posted prices at the level cutoffs (`ExAnteRelaxation.envelope_eq_integral_cutoff`).
-By Tonelli the envelope revenue is `∫_u c u · q u du`, where `q u = μ {t | u < Q t}`. Each
-term is a posted price accepted with probability at least `q u`, so `c u q u ≤ R (q u)`
-(the raw curve majorizes posted prices). Then `R s = r₀ + ∫_0^s R'` for `s ∈ (0, 1)` and
+By Tonelli the envelope revenue is `∫_u c u · q u du`, where `q u = μ {t | u < Q t}`. At cutoff
+`c u` the acceptance probability is at least `q u`, so `c u q u ≤ R (q u)`. This compares price
+times quantile, not necessarily the whole receipt at that price.
+Then `R s = r₀ + ∫_0^s R'` for `s ∈ (0, 1)` and
 `R 1 ≤ r₀ + ∫_0^1 R'` (`RightSlopeIntegral`), and Fubini exchanges `u` and `q`.
 -/
 
@@ -68,18 +79,31 @@ open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (cutoff cutoffE cuto
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- Probability that the allocation exceeds the level `u`, for the monotone extension
-`t ↦ Q (max t 0)` of the allocation to the whole line. -/
+/-- **Mass of an upper level set.** `levelProb μ Q u = μ.real {t | u < Q (max t 0)}`, with `Q`
+extended to negative types by `t ↦ Q (max t 0)`. It is the real number `(μ S).toReal` for this set
+`S`, so it is `0` when `μ S = ∞`. When `μ` is a probability law and `S` is measurable (for
+instance when `Q` is monotone on `[0, ∞)`), it is the probability that the allocation exceeds the
+level `u`. For other measures it is a mass, not a probability: for `μ = 2 δ₀`, `Q ≡ 1` and
+`u = 1/2` it is `2`. -/
 noncomputable def levelProb (μ : Measure ℝ) (Q : ℝ → ℝ) (u : ℝ) : ℝ :=
   μ.real {t | u < Q (max t 0)}
 
-/-- **Allocation at quantile `q`.** The measure of the levels `u ∈ (0, 1]` whose level set has
-probability more than `q`: the decreasing rearrangement of the allocation in quantile space. -/
+/-- **Allocation at quantile `q`.** The Lebesgue measure of the levels `u ∈ (0, 1]` with
+`q < levelProb μ Q u`, defined for every measure and every `Q`. Only levels in `(0, 1]` are
+counted, so it lies in `[0, 1]`; it is not the rearrangement of an arbitrary allocation: for the
+probability law `δ₀` and `Q ≡ 2` it is `1`, not `2`, at every `q ∈ (0, 1)`. For a probability law
+on `[0, ∞)` and a mechanism incentive compatible at every type and report in `[0, ∞)` with
+`Q ∈ [0, 1]` there, it is `Q (quantilePrice μ q)` at almost every `q ∈ (0, 1]`; that allocation
+is nonincreasing on `(0, 1]` (`quantileAlloc_ae_eq`); this is the allocation in quantile space. -/
 noncomputable def quantileAlloc (μ : Measure ℝ) (Q : ℝ → ℝ) (q : ℝ) : ℝ :=
   (volume.restrict (Ioc (0 : ℝ) 1)).real {u | q < levelProb μ Q u}
 
-/-- The allocation at the top quantile `0+`: the measure of the levels sold with positive
-probability. -/
+/-- **Levels with positive real-valued mass.** The Lebesgue measure of the levels `u ∈ (0, 1]` with
+`0 < levelProb μ Q u`, defined for every measure and every `Q`; it lies in `[0, 1]`. A level of
+infinite mass does not count, since its real-valued mass is zero. For a probability law and
+measurable upper level sets, it measures the levels attained with positive probability. It is at
+most every
+`M ≥ 0` with `Q ≤ M` on `[0, ∞)` (`topAlloc_le`). -/
 noncomputable def topAlloc (μ : Measure ℝ) (Q : ℝ → ℝ) : ℝ :=
   (volume.restrict (Ioc (0 : ℝ) 1)).real {u | 0 < levelProb μ Q u}
 
@@ -93,8 +117,9 @@ private theorem revenueCurve_nonneg_of (h0 : μ (Iio 0) = 0) {q : ℝ}
   · rw [← h, revenueCurve, zero_mul]
   · exact mul_nonneg hq.1 (quantilePrice_nonneg h0 h hq.2)
 
-/-- The raw curve majorizes posted prices: a price `c` accepted with probability at least
-`q` earns `c q ≤ R q`. -/
+/-- If the price `c` is accepted with probability at least `q ∈ [0, 1]`, then `c q ≤ R q`. This
+bounds `c` times the quantile `q`, not the posted-price revenue `c · Pr[V ≥ c]`, which can exceed
+`R q` when `Pr[V ≥ c] > q`. -/
 theorem mul_le_revenueCurve {c q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hcq : q ≤ acceptProb μ c) :
     c * q ≤ revenueCurve μ q := by
   rcases eq_or_lt_of_le hq.1 with h | h
@@ -102,7 +127,12 @@ theorem mul_le_revenueCurve {c q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hcq : q �
   · rw [revenueCurve, mul_comm c]
     exact mul_le_mul_of_nonneg_left (le_csSup (bddAbove_setOf_le_acceptProb h) hcq) hq.1
 
-/-- The curve below its integral representation, at every `s ∈ [0, 1]`. -/
+/-- For a regular probability law on `[0, ∞)` and `s ∈ [0, 1]`,
+`R s ≤ r₀ · 1[0 < s] + ∫_0^s R'`. Both sides are `0` at `s = 0`, and they are equal for
+`0 < s < 1` (`eq_limitAtZero_add_integral`). At `s = 1` the statement is the inequality
+`le_limitAtZero_add_integral_one`, which holds for every curve that is concave and nonnegative on
+`(0, 1]`. The strict example for a general concave curve does not assert a drop for the raw
+revenue curve of a value law. -/
 theorem revenueCurve_le_representation (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {s : ℝ}
     (hs : s ∈ Icc (0 : ℝ) 1) :
     revenueCurve μ s ≤ limitAtZero (revenueCurve μ) * (if 0 < s then 1 else 0) +
@@ -118,8 +148,7 @@ theorem revenueCurve_le_representation (h0 : μ (Iio 0) = 0) (hreg : IsRegular �
 
 end Curve
 
-/-- The integral of the right derivative up to `s ∈ [0, 1]` as an integral over `(0, 1]`
-against the indicator of `q < s`. -/
+/-- For every `f` and `s ∈ [0, 1]`, `∫_0^s f = ∫_{(0, 1]} 1[q < s] f q dq`. -/
 theorem integral_rightSlope_eq_setIntegral {f : ℝ → ℝ} {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     ∫ q in (0 : ℝ)..s, f q = ∫ q in Ioc (0 : ℝ) 1, (if q < s then f q else 0) := by
   have hset : Ioc (0 : ℝ) 1 ∩ Iio s = Ioo 0 s := by
@@ -133,11 +162,13 @@ theorem integral_rightSlope_eq_setIntegral {f : ℝ → ℝ} {s : ℝ} (hs : s �
   rw [hind, setIntegral_indicator measurableSet_Iio, hset, intervalIntegral.integral_of_le hs.1,
     integral_Ioc_eq_integral_Ioo]
 
-/-- **Payment is at most virtual revenue (single agent, quantile space).** For a value law on
-`[0, ∞)` with a concave raw revenue curve `R` on `(0, 1]` and a mechanism that is incentive
-compatible for all types and reports in `[0, ∞)`, interim IR at type `0`, with allocation in
-`[0, 1]` and integrable payment,
-`∫ P dμ ≤ r₀ · X₀ + ∫_{(0, 1]} R'(q) X(q) dq`. -/
+/-- **Payment is at most virtual revenue (single agent, quantile space).** Let `μ` be a
+probability law with `μ (Iio 0) = 0` whose curve `R = revenueCurve μ` is concave on `(0, 1]`, and
+let `(Q, P)` be incentive compatible at every type and every report in `[0, ∞)`, with
+`Q t ∈ [0, 1]` for `t ≥ 0`, nonnegative truthful utility at type `0`, and `P` integrable under
+`μ`. Then `∫ P dμ ≤ r₀ · X₀ + ∫_{(0, 1]} R'(q) X(q) dq`, where `r₀ = limitAtZero R`,
+`R' = rightSlope R`, `X = quantileAlloc μ Q` and `X₀ = topAlloc μ Q`. The endpoint term `r₀ X₀`
+cannot be dropped in general. -/
 theorem integral_payment_le_virtualRevenue {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {Q P : ℝ → ℝ}
     (hIC : ∀ b, IsIncentiveCompatibleOn Q P 0 b) (hQ : ∀ t, 0 ≤ t → Q t ∈ Icc (0 : ℝ) 1)
@@ -323,7 +354,8 @@ theorem integral_payment_le_virtualRevenue {μ : Measure ℝ} [IsProbabilityMeas
 
 section Rearrangement
 
-/-- The uniform law on `(0, 1]` of an initial interval. -/
+/-- Under the uniform law on `(0, 1]`, the interval `(0, a]` has probability `a`, for
+`a ∈ [0, 1]`. -/
 theorem uniform_real_Ioc {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) :
     (volume.restrict (Ioc (0 : ℝ) 1)).real (Ioc 0 a) = a := by
   rw [measureReal_restrict_apply measurableSet_Ioc, Ioc_inter_Ioc, max_self,
@@ -340,8 +372,9 @@ theorem uniform_real_Iio {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) :
   rw [measureReal_restrict_apply measurableSet_Iio, hset, Real.volume_real_Ioo_of_le ha.1,
     sub_zero]
 
-/-- **The level rearrangement of a decreasing function is the function itself**, at every
-quantile `q ∈ (0, 1)` where `g` is continuous within `(0, 1)`. -/
+/-- **The level rearrangement of a decreasing function is the function itself.** For `g`
+antitone on `(0, 1]` with values in `[0, 1]`, the rearrangement equals `g q` at every
+`q ∈ (0, 1)` where `g` is continuous within `(0, 1)`. -/
 theorem rearrangement_eq {g : ℝ → ℝ} (hg : AntitoneOn g (Ioc 0 1))
     (hg01 : ∀ w, g w ∈ Icc (0 : ℝ) 1) {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1)
     (hc : ContinuousWithinAt g (Ioo 0 1) q) :
@@ -381,7 +414,8 @@ theorem rearrangement_eq {g : ℝ → ℝ} (hg : AntitoneOn g (Ioc 0 1))
         _ ≤ ν.real {w' | u < g w'} := measureReal_mono hsub
   rw [hset, uniform_real_Iio (hg01 q)]
 
-/-- The level rearrangement agrees with a decreasing function almost everywhere on `(0, 1]`. -/
+/-- For `g` antitone on `(0, 1]` with values in `[0, 1]`, the level rearrangement equals `g` at
+almost every point of `(0, 1]`: off the countably many discontinuities and the point `1`. -/
 theorem rearrangement_ae_eq {g : ℝ → ℝ} (hg : AntitoneOn g (Ioc 0 1))
     (hg01 : ∀ w, g w ∈ Icc (0 : ℝ) 1) :
     ∀ᵐ q ∂(volume.restrict (Ioc (0 : ℝ) 1)), (volume.restrict (Ioc (0 : ℝ) 1)).real
@@ -404,7 +438,9 @@ section Pushforward
 
 variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
 
-/-- Level probabilities in quantile space. -/
+/-- **Level probabilities in quantile space.** For a probability law with `μ (Iio 0) = 0` and
+`t ↦ Q (max t 0)` monotone, `levelProb μ Q u` is the probability that
+`u < Q (max (quantilePrice μ w) 0)` for a uniform quantile `w ∈ (0, 1]`. -/
 theorem levelProb_eq_uniform (h0 : μ (Iio 0) = 0) {Q : ℝ → ℝ}
     (hQm : Monotone fun t => Q (max t 0)) (u : ℝ) :
     levelProb μ Q u = (volume.restrict (Ioc (0 : ℝ) 1)).real
@@ -422,8 +458,10 @@ section Corollary
 
 variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
 
-/-- For an incentive-compatible mechanism, the quantile allocation is the allocation at the
-quantile's price, almost everywhere on `(0, 1]`. -/
+/-- For a probability law with `μ (Iio 0) = 0` and a mechanism incentive compatible at every
+type and report in `[0, ∞)` with `Q t ∈ [0, 1]` for `t ≥ 0`, the quantile allocation is the
+allocation at the quantile's price, `quantileAlloc μ Q q = Q (quantilePrice μ q)`, at almost every
+`q ∈ (0, 1]`. Incentive compatibility is used only through the monotonicity of `Q`. -/
 theorem quantileAlloc_ae_eq (h0 : μ (Iio 0) = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ b, IsIncentiveCompatibleOn Q P 0 b) (hQ : ∀ t, 0 ≤ t → Q t ∈ Icc (0 : ℝ) 1) :
     ∀ᵐ q ∂(volume.restrict (Ioc (0 : ℝ) 1)), quantileAlloc μ Q q = Q (quantilePrice μ q) := by
@@ -449,7 +487,8 @@ theorem quantileAlloc_ae_eq (h0 : μ (Iio 0) = 0) {Q P : ℝ → ℝ}
   rw [max_eq_left (quantilePrice_nonneg h0 hq'.1 hq'.2)]
 
 omit [IsProbabilityMeasure μ] in
-/-- The top allocation is at most any bound on the allocation. -/
+/-- If `0 ≤ M` and `Q t ≤ M` for every `t ≥ 0`, then `topAlloc μ Q ≤ M`, for every measure `μ`.
+The hypothesis `0 ≤ M` does not follow from the other one, since `Q` may be negative. -/
 theorem topAlloc_le {Q : ℝ → ℝ} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ t, 0 ≤ t → Q t ≤ M) :
     topAlloc μ Q ≤ M := by
   have hsub : {u | 0 < levelProb μ Q u} ⊆ Iio M := by
@@ -471,9 +510,12 @@ theorem topAlloc_le {Q : ℝ → ℝ} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ t, 0 �
               (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
         _ = M := by rw [Real.volume_real_Ioo_of_le hM0, sub_zero]
 
-/-- **Payment is at most virtual revenue, at the quantile's price.** Under the hypotheses of
-`integral_payment_le_virtualRevenue`, for any bound `M` on the allocation,
-`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. -/
+/-- **Payment is at most virtual revenue, at the quantile's price.** Let `μ` be a probability
+law with `μ (Iio 0) = 0` whose curve `R` is concave on `(0, 1]`, and let `(Q, P)` be incentive
+compatible at every type and every report in `[0, ∞)`, with `Q t ∈ [0, 1]` for `t ≥ 0`,
+nonnegative truthful utility at type `0`, and `P` integrable under `μ`. Then for every `M` with
+`Q t ≤ M` for all `t ≥ 0`, `∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. No
+separate sign hypothesis on `M` is needed: `M ≥ Q 0 ≥ 0`. -/
 theorem integral_payment_le_virtualRevenue_of_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     {Q P : ℝ → ℝ}
     (hIC : ∀ b, IsIncentiveCompatibleOn Q P 0 b) (hQ : ∀ t, 0 ≤ t → Q t ∈ Icc (0 : ℝ) 1)

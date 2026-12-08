@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/Analysis/Calculus/DotProductGradientTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d984c24030ae64fa085a02399ffacd3e04b9649059000845909d1a343075b62f", "rationale": "Add an example for Real.hasDerivWithinAt_dotProduct.", "upstream_sha256": "db87d99d555b992a4ca0b2c6e2f417b93a9df30eeb00a9f0d9528a6dbac2a2a8"}
+  ]
+}

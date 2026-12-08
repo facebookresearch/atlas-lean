@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.DegreeThreeCriticalCyclesErdosProblem815Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #815, https://www.erdosproblems.com/815 (status
-DISPROVED). UnsolvedMath record UM-30007047 (`EP-815`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007047 (`EP-815`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Such graphs are called degree `3`-critical. A proper induced subgraph is induced on a nonempty
 vertex set `S ≠ V`; minimum degree at most `2` means some vertex of `S` has at most two neighbors in

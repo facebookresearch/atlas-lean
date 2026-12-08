@@ -39,41 +39,10 @@ private lemma isClosed_badSet (n k : ℕ) : IsClosed (badSet n k) := by
   have htop : Filter.Tendsto φ Filter.atTop Filter.atTop := hφmono.tendsto_atTop
   have hlimφ : Filter.Tendsto (u ∘ φ) Filter.atTop (nhds f) := hlim.comp htop
   have hxφ : Filter.Tendsto (fun j => x (φ j)) Filter.atTop (nhds a) := hφlim
-  have h1 : Filter.Tendsto (fun j => u (φ j) y) Filter.atTop (nhds (f y)) := by
-    have hmain : Filter.Tendsto (fun j => dist (u (φ j) y) (f y)) Filter.atTop
-        (nhds 0) := by
-      have hle : ∀ j, ‖dist (u (φ j) y) (f y)‖ ≤ dist (u (φ j)) f := fun j => by
-        rw [Real.norm_of_nonneg dist_nonneg]
-        exact BoundedContinuousFunction.dist_coe_le_dist y
-      have e1 : Filter.Tendsto (fun j => dist (u (φ j)) f) Filter.atTop (nhds 0) := by
-        have := tendsto_iff_dist_tendsto_zero.mp hlimφ
-        simpa using this
-      exact squeeze_zero_norm hle e1
-    exact tendsto_iff_dist_tendsto_zero.mpr hmain
-  have hcont : Filter.Tendsto (fun j => f (x (φ j))) Filter.atTop (nhds (f a)) :=
-    ((BoundedContinuousFunction.continuous f).tendsto a).comp hxφ
-  have h2 : Filter.Tendsto (fun j => u (φ j) (x (φ j))) Filter.atTop (nhds (f a)) := by
-    have hmain : Filter.Tendsto (fun j => dist (u (φ j) (x (φ j))) (f a))
-        Filter.atTop (nhds 0) := by
-      have hle : ∀ j, ‖dist (u (φ j) (x (φ j))) (f a)‖ ≤
-          dist (u (φ j)) f + dist (f (x (φ j))) (f a) := fun j => by
-        rw [Real.norm_of_nonneg dist_nonneg]
-        calc dist (u (φ j) (x (φ j))) (f a)
-            ≤ dist (u (φ j) (x (φ j))) (f (x (φ j)))
-              + dist (f (x (φ j))) (f a) := dist_triangle _ _ _
-          _ ≤ dist (u (φ j)) f + dist (f (x (φ j))) (f a) :=
-              add_le_add (BoundedContinuousFunction.dist_coe_le_dist _) le_rfl
-      have e1 : Filter.Tendsto (fun j => dist (u (φ j)) f) Filter.atTop (nhds 0) := by
-        have := tendsto_iff_dist_tendsto_zero.mp hlimφ
-        simpa using this
-      have e2 : Filter.Tendsto (fun j => dist (f (x (φ j))) (f a)) Filter.atTop
-          (nhds 0) := tendsto_iff_dist_tendsto_zero.mp hcont
-      have esum := e1.add e2
-      have esum0 : Filter.Tendsto
-          (fun j => dist (u (φ j)) f + dist (f (x (φ j))) (f a)) Filter.atTop
-          (nhds 0) := by simpa using esum
-      exact squeeze_zero_norm hle esum0
-    exact tendsto_iff_dist_tendsto_zero.mpr hmain
+  have h1 : Filter.Tendsto (fun j => u (φ j) y) Filter.atTop (nhds (f y)) :=
+    hlimφ.eval_const y
+  have h2 : Filter.Tendsto (fun j => u (φ j) (x (φ j))) Filter.atTop (nhds (f a)) :=
+    hlimφ.eval hxφ
   have hLHS : Filter.Tendsto (fun j => ‖u (φ j) y - u (φ j) (x (φ j))‖) Filter.atTop
       (nhds ‖f y - f a‖) := (h1.sub h2).norm
   have hRHS : Filter.Tendsto (fun j => (n : ℝ) * ‖y - x (φ j)‖) Filter.atTop
