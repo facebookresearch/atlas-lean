@@ -190471,6 +190471,8 @@
 "WantedExt.Biology.FilamentAngleBistabilityWanted.edgeVelocity": "c4ec6eb4afc5dc6f",
 "WantedExt.Biology.FilamentAngleBistabilityWanted.filament_angle_bistability": "768451f0472ef6ef",
 "WantedExt.Biology.FilamentAngleBistabilityWanted.twistingTorque": "4ee194e5d890ddb0",
+"WantedExt.Biology.FisherStefanTravellingWavesWanted.IsFisherStefanWave": "f9e87319d5903862",
+"WantedExt.Biology.FisherStefanTravellingWavesWanted.exists_fisherStefanWave_iff": "e318ec229a3e7d55",
 "WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted.birthCount": "a5384406b47edbe0",
 "WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted.criticalFitness": "0e92bf6ed3f2cad9",
 "WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted.empiricalCDF": "b07eebb28bd6353a",

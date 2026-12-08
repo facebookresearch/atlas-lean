@@ -22,13 +22,13 @@ In the phase plane $U' = V$, $V' = -cV - U(1-U)$ (the Fisher–KPP system), $(1,
 2. Since $V^* < 0$, the wave invades ($c > 0$) iff $\kappa > 0$, recedes iff $\kappa < 0$, and is stationary iff $\kappa = 0$; numerically $c$ increases with $\kappa$.
 3. Representative pairs from the phase plane: $c = 0.25, 0.5, 0.75, 1$ for $\kappa \approx 0.5859, 1.6879, 3.9823, 9.5315$, and $c = -0.5, -1, -2, -2.99$ for $\kappa \approx -0.5387, -0.7529, -0.9036, -0.9510$. Receding waves are much steeper at the edge than invading ones.
 
-## Proof depends on
-
-- [For c² < 4rD the linearization at U = 0 has two complex roots](../fisher-kpp-travelling-waves/char-root-iff-of-sq-lt.md)
-
 ## Expansion
 
 Substituting $u = U(x - ct)$ turns the PDE into the travelling-wave ODE, and $L(t) = L_0 + ct$ turns the Stefan condition into $c = -\kappa U'(0)$. Linearizing at $(1,0)$ gives eigenvalues $\big(-c \pm \sqrt{c^2+4}\big)/2$ of opposite signs (a saddle), and at $(0,0)$ the eigenvalues $\big(-c \pm\sqrt{c^2-4}\big)/2$, whose type changes at $c = \pm2$ and $c = 0$; for $c^2 < 4$ they are the complex roots of $w^2 + cw + 1$. The truncation at $U = 0$ is what lets the model use trajectories that the Fisher–KPP problem on the whole line rejects, where [fronts exist only at or above the minimal speed](../fisher-kpp-travelling-waves/exists-is-front-iff.md): positivity is only required on $z < 0$. A finite domain $0 < x < L(t)$ is not covered by the half-line wave, whose slope never vanishes, so the Neumann condition at $x = 0$ fails for it. The source's finite-domain simulations (Figure 3 and Appendix B, with the compactly supported initial condition (7) at amplitudes $\alpha = 0.25, 0.5, 0.75, 1$) approach a travelling profile near the moving edge whose speed agrees with the half-line prediction for the given $\kappa$ and does not depend on the amplitudes tested. Inverting the map $c \mapsto \kappa(c)$ is useful because front speeds are measurable in experiments while $\kappa$ is not.
+
+Proof prerequisites:
+
+- [For c² < 4rD the linearization at U = 0 has two complex roots](../fisher-kpp-travelling-waves/char-root-iff-of-sq-lt.md)
 
 ## Sources
 
