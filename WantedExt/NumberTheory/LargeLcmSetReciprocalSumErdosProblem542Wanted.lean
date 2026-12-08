@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.LargeLcmSetReciprocalSumErdosProblem542Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #542, https://www.erdosproblems.com/542 (status
-SOLVED). UnsolvedMath record UM-30006925 (`EP-542`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006925 (`EP-542`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 In the second question the page says "do not divide any `a ∈ A`", which is trivially false (`A =
 (n/2, n]`); the intended and resolved reading is "divisible by no `a ∈ A`" (the multiples of
