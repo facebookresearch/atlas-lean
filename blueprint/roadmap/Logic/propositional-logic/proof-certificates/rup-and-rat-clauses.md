@@ -14,7 +14,9 @@ its literals.
 - Formulas are *logically equivalent* if they have the same models, and *satisfiability-equivalent* if both are satisfiable or
   both are unsatisfiable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Satisfiability of a CNF formula](../conjunctive-normal-form/cnfsat.md)
 
