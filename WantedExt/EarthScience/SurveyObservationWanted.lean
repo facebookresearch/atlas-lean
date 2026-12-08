@@ -18,10 +18,9 @@ public import Mathlib.LinearAlgebra.CrossProduct
 
 namespace WantedExt.EarthScience
 
-/-- Convert an angle in degrees to radians. -/
-public noncomputable def degreesToRadians (angle : ℝ) : ℝ := angle * (Real.pi / 180)
-
-/-- The local survey observation-to-offset map, in east, north, up coordinate order. -/
+/-- For real inputs $s,z,\alpha$, the east–north–up offset is
+$(s\sin z\sin\alpha,\ s\sin z\cos\alpha,\ s\cos z)$. For a survey observation, $s$ is slope
+distance, $z$ is measured from up and $\alpha$ clockwise from north, both in radians. -/
 public noncomputable def surveyObservationOffset (s z α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[s * Real.sin z * Real.sin α, s * Real.sin z * Real.cos α, s * Real.cos z]
 
@@ -40,7 +39,7 @@ and `A t` crossed with its derivative is negative up at every `t`: increasing az
 turns clockwise when viewed from the positive up axis towards the origin.
 
 Up is the chosen local vertical and north the declared horizontal reference. All lengths
-use one common unit. Trigonometric arguments are radians; use `degreesToRadians` for degrees.
+use one common unit. Trigonometric arguments are radians; multiply degree readings by `π / 180`.
 The horizontal distance here is local Euclidean distance and is not automatically a map-grid
 or ellipsoidal distance; field interpretation also requires reference-surface and datum context.
 
@@ -51,7 +50,8 @@ distance/angle lecture topics;
 OpenStax, *Calculus Volume 3*, §2.7, Theorem 2.16, "Converting among Spherical, Cylindrical,
 and Rectangular Coordinates",
 https://openstax.org/books/calculus-volume-3/pages/2-7-cylindrical-and-spherical-coordinates.
-This declaration records the result as a proposition; its proof is wanted. -/
+The sources give the forward coordinates and the clockwise-from-north azimuth convention; they
+do not state the moving-frame identities. -/
 public theorem_wanted surveyObservation_enu
     (b : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3)))
     (h_rightHanded : 0 < Matrix.det (fun i j : Fin 3 => b j i))
