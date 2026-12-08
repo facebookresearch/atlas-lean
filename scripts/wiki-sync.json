@@ -191087,6 +191087,8 @@
 "WantedExt.Biology.PerfectPhylogenyMixtureWanted.cloneMatrix": "f70e4560b074e8ba",
 "WantedExt.Biology.PerfectPhylogenyMixtureWanted.extFreq": "86e93764c9cb3126",
 "WantedExt.Biology.PerfectPhylogenyMixtureWanted.perfectPhylogenyMixture_iff_sumCondition": "2bfc349ccdeb2d46",
+"WantedExt.Biology.PeristimulusTimeHistogramWanted.peristimulusTimeHistogram": "7372fa717f5fb715",
+"WantedExt.Biology.PeristimulusTimeHistogramWanted.spikeCount": "1e38f793893793d6",
 "WantedExt.Biology.PerturbedLaplacianInverseWanted.IsCofactorCompletion": "ac1b65c91d9d64f2",
 "WantedExt.Biology.PerturbedLaplacianInverseWanted.IsPerturbationExtension": "5ceab67c956d572d",
 "WantedExt.Biology.PerturbedLaplacianInverseWanted.inverse_nonpos": "587a10a8a8a0ceac",
