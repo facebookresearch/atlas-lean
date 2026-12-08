@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CyclePlusTrianglesErdosProblem842Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5539c5fc3b92602814163732357caf2541841f053ca2d6123a0379485390d65a", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d4e06eda16af8480e80e5bc42cc04f27d753f1bebbae0cdcb97faa008ae4970e"}
+  ]
+}

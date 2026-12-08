@@ -864,6 +864,15 @@ private lemma dualPosFeas (A : Matrix (Fin m) (Fin n) ℝ) (c : Fin n → ℝ)
   rw [h1, h3] at h2
   exact neg_le_neg_iff.mp h2
 
+/-- Weak duality with zero objective: if `x ≥ 0` satisfies `A *ᵥ x ≤ b`, then every
+`y ≥ 0` with `Aᵀ *ᵥ y ≥ 0` satisfies `0 ≤ b ⬝ᵥ y`. -/
+private lemma nonneg_dotProduct_of_feasible (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
+    {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i) (hAx : ∀ j, (A.mulVec x) j ≤ b j)
+    {y : Fin m → ℝ} (hy : ∀ j, 0 ≤ y j) (hAty : ∀ i, 0 ≤ (Aᵀ.mulVec y) i) :
+    0 ≤ b ⬝ᵥ y := by
+  simpa using LPWeakDuality.weak_linear_programming_duality
+    A b (fun _ => 0) hx hAx hy (fun i => by simpa using hAty i)
+
 /-- Above every suboptimal value sits a dual-feasible point. -/
 private lemma dual_value_approach (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (c : Fin n → ℝ)
@@ -883,23 +892,14 @@ private lemma dual_value_approach (A : Matrix (Fin m) (Fin n) ℝ)
     by_contra hcon
     push Not at hcon
     have hα0 : α = 0 := le_antisymm hα hcon
-    have h1 : (Aᵀ.mulVec y) ⬝ᵥ xopt ≤ b ⬝ᵥ y := by
-      calc
-        (Aᵀ.mulVec y) ⬝ᵥ xopt = xopt ⬝ᵥ Aᵀ.mulVec y := dotProduct_comm _ _
-        _ = y ⬝ᵥ A.mulVec xopt := Matrix.dotProduct_transpose_mulVec A xopt y
-        _ ≤ b ⬝ᵥ y := sum_le_sum fun j _ => (mul_comm (y j) _).le.trans
-          (mul_le_mul_of_nonneg_right (hAxopt j) (hy j))
-    have h2 : (0 : ℝ) ≤ (Aᵀ.mulVec y) ⬝ᵥ xopt := by
-      change (0 : ℝ) ≤ ∑ i, (Aᵀ.mulVec y) i * xopt i
-      apply sum_nonneg
-      intro i _
+    have hAty : ∀ i, 0 ≤ (Aᵀ.mulVec y) i := by
+      intro i
       have hci := hcol i
-      rw [hα0, zero_mul, add_zero] at hci
-      exact mul_nonneg hci (hxopt i)
+      rwa [hα0, zero_mul, add_zero] at hci
     have h3 : b ⬝ᵥ y < 0 := by
       have hs := hstrict
       rwa [hα0, mul_zero, add_zero] at hs
-    linarith
+    linarith [nonneg_dotProduct_of_feasible A b hxopt hAxopt hy hAty]
   have hpos : (0 : ℝ) < -α := neg_pos.mpr hαneg
   refine ⟨(-α)⁻¹ • y, fun j => smul_nonneg (inv_nonneg.mpr hpos.le) (hy j),
     ?_, ?_⟩
@@ -992,9 +992,7 @@ theorem _root_.Matrix.exists_nonneg_mulVec_le_iff {m n : ℕ}
         0 ≤ b ⬝ᵥ y := by
   constructor
   · rintro ⟨x, hx, hAx⟩ y hy hAty
-    have h := MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality
-      A b (fun _ => 0) hx hAx hy (fun i => by simpa using hAty i)
-    simpa using h
+    exact nonneg_dotProduct_of_feasible A b hx hAx hy hAty
   · intro hdual
     by_contra hcon
     have hmem : (b, (0 : ℝ)) ∉ lpCone A (fun _ => 0) := by
@@ -1010,6 +1008,18 @@ theorem _root_.Matrix.exists_nonneg_mulVec_le_iff {m n : ℕ}
       simpa using hstrict
     have hpos := hdual y hy hAty
     linarith
+
+/-- Splitting a dot product along a stacked vector: for `u v : Fin m → ℝ` and
+`w : Fin (m + m) → ℝ`, the dot product of `Fin.append u (-v)` with `w` is `u` dotted with
+the first `m` entries of `w` minus `v` dotted with the last `m` entries of `w`. -/
+private lemma append_neg_dotProduct {m : ℕ} (u v : Fin m → ℝ) (w : Fin (m + m) → ℝ) :
+    Fin.append u (fun k => -(v k)) ⬝ᵥ w =
+      u ⬝ᵥ (fun k => w (Fin.castAdd m k)) - v ⬝ᵥ (fun k => w (Fin.natAdd m k)) := by
+  simp only [dotProduct]
+  rw [Fin.sum_univ_add]
+  simp only [Fin.append_left, Fin.append_right, neg_mul]
+  rw [Finset.sum_neg_distrib]
+  rfl
 
 /-- Farkas alternative for linear equations: for real `A` and `b`, there is
 a nonnegative `x` with `A *ᵥ x = b` iff every `y`, of any sign, with
@@ -1081,19 +1091,8 @@ theorem _root_.Matrix.exists_nonneg_mulVec_eq_iff {m n : ℕ}
       intro i
       have hsplit : ((Astack)ᵀ.mulVec y') i =
           ((Aᵀ.mulVec (fun k => y' (Fin.castAdd m k))) i -
-            (Aᵀ.mulVec (fun k => y' (Fin.natAdd m k))) i) := by
-        have h1 : ((Astack)ᵀ.mulVec y') i =
-            ((fun j => Astack j i) ⬝ᵥ y') := rfl
-        have h2 : (Aᵀ.mulVec (fun k => y' (Fin.castAdd m k))) i =
-            ((fun k => A k i) ⬝ᵥ (fun k => y' (Fin.castAdd m k))) := rfl
-        have h3 : (Aᵀ.mulVec (fun k => y' (Fin.natAdd m k))) i =
-            ((fun k => A k i) ⬝ᵥ (fun k => y' (Fin.natAdd m k))) := rfl
-        rw [h1, h2, h3]
-        simp only [dotProduct, Astack]
-        rw [Fin.sum_univ_add]
-        simp only [Fin.append_left, Fin.append_right, neg_mul]
-        rw [Finset.sum_neg_distrib]
-        rfl
+            (Aᵀ.mulVec (fun k => y' (Fin.natAdd m k))) i) :=
+        append_neg_dotProduct (fun k => A k i) (fun k => A k i) y'
       have hsub : (Aᵀ.mulVec ((fun k => y' (Fin.castAdd m k)) -
           (fun k => y' (Fin.natAdd m k)))) i =
           ((Aᵀ.mulVec (fun k => y' (Fin.castAdd m k))) i -
@@ -1107,12 +1106,8 @@ theorem _root_.Matrix.exists_nonneg_mulVec_eq_iff {m n : ℕ}
         (fun k => y' (Fin.natAdd m k))) = Bstack ⬝ᵥ y' := by
       have hsplit : Bstack ⬝ᵥ y' =
           ((b ⬝ᵥ (fun k => y' (Fin.castAdd m k))) -
-            (b ⬝ᵥ (fun k => y' (Fin.natAdd m k)))) := by
-        simp only [Bstack, dotProduct]
-        rw [Fin.sum_univ_add]
-        simp only [Fin.append_left, Fin.append_right, neg_mul]
-        rw [Finset.sum_neg_distrib]
-        rfl
+            (b ⬝ᵥ (fun k => y' (Fin.natAdd m k)))) :=
+        append_neg_dotProduct b b y'
       have hsub : b ⬝ᵥ ((fun k => y' (Fin.castAdd m k)) -
           (fun k => y' (Fin.natAdd m k))) =
           ((b ⬝ᵥ (fun k => y' (Fin.castAdd m k))) -
