@@ -83,9 +83,10 @@ given as a `Bool`-valued function, that is a strict weak order in the sense of
 `x, y` is above the other, and neither of `y, z`, then neither of `x, z`). For an order `B`,
 `B.1 x y` says that `B` ranks `x` strictly above `y`.
 
-Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
-probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
-published version on B. Grofman's UC Irvine page), Section 3. -/
+Source: introduced here, for any type `C`, after I. Tsetlin, M. Regenwetter and B. Grofman, "The
+impartial culture maximizes the probability of majority cycles", Soc. Choice Welf. 21 (2003)
+387–398 (the version read: the published version on B. Grofman's UC Irvine page), Section 3,
+which is stated there for a finite set `C` of candidates. -/
 abbrev StrictWeakOrder (C : Type*) : Type _ :=
   {r : C → C → Bool // IsStrictWeakOrder C fun x y => r x y}
 
@@ -104,14 +105,16 @@ instance {C : Type*} [Fintype C] [DecidableEq C] :
 /-! ### The probability model -/
 
 /-- **Probability of a strict preference.** Let `C = {a, b, c}` be `Fin 3`, with `a = 0`, `b = 1`
-and `c = 2`, and let `p` be a probability distribution on the strict weak orders over `C`, given
-by its values `p B`. For candidates `x` and `y`, `p_xy = prefProb p x y` is the probability that
-an order drawn from `p` ranks `x` strictly above `y`: the sum of `p B` over the orders `B` with
-`B.1 x y`.
+and `c = 2`, and let `p` be a real function on the strict weak orders over `C`. For candidates
+`x` and `y`, `p_xy = prefProb p x y` is the sum of `p B` over the orders `B` that rank `x`
+strictly above `y` (`B.1 x y`). When `p` is a probability distribution, given by its values
+`p B ≥ 0`, which sum to `1`, `p_xy` is the probability that an order drawn from `p` ranks `x`
+strictly above `y`.
 
-Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
-probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
-published version on B. Grofman's UC Irvine page), Section 3. -/
+Source: introduced here, for any real function on the strict weak orders, after I. Tsetlin,
+M. Regenwetter and B. Grofman, "The impartial culture maximizes the probability of majority
+cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the published version on
+B. Grofman's UC Irvine page), Section 3, which is stated there for a probability distribution. -/
 noncomputable def prefProb (p : StrictWeakOrder (Fin 3) → ℝ) (x y : Fin 3) : ℝ :=
   ∑ B, if B.1 x y then p B else 0
 
@@ -142,16 +145,18 @@ def HasMajorityCycle {n : ℕ} (v : Fin n → StrictWeakOrder (Fin 3)) : Prop :=
 instance {n : ℕ} : DecidablePred (HasMajorityCycle (n := n)) :=
   fun _ => inferInstanceAs (Decidable (_ ∨ _))
 
-/-- **Probability of a majority cycle.** Let `p` be a probability distribution on the strict weak
-orders over `C = {a, b, c}` (`Fin 3`), given by its values `p B`. For `n` orders drawn
-independently from `p`, `c_n = cycleProb p n` is the probability that their strict majority
-relation is a cycle (`HasMajorityCycle`): the sum of the product weights `∏_k p (v k)` over the
-profiles `v : Fin n → StrictWeakOrder (Fin 3)` whose majority relation is a cycle.
+/-- **Probability of a majority cycle.** Let `p` be a real function on the strict weak orders over
+`C = {a, b, c}` (`Fin 3`). For `n : ℕ`, `c_n = cycleProb p n` is the sum of the product weights
+`∏_k p (v k)` over the profiles `v : Fin n → StrictWeakOrder (Fin 3)` whose strict majority
+relation is a cycle (`HasMajorityCycle`). When `p` is a probability distribution, given by its
+values `p B ≥ 0`, which sum to `1`, `c_n` is the probability that the strict majority relation of
+`n` orders drawn independently from `p` is a cycle.
 
-Source: I. Tsetlin, M. Regenwetter and B. Grofman, "The impartial culture maximizes the
-probability of majority cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the
-published version on B. Grofman's UC Irvine page), Section 3, the probability whose limit is
-`P_c(p)`. -/
+Source: introduced here, for any real function on the strict weak orders, after I. Tsetlin,
+M. Regenwetter and B. Grofman, "The impartial culture maximizes the probability of majority
+cycles", Soc. Choice Welf. 21 (2003) 387–398 (the version read: the published version on
+B. Grofman's UC Irvine page), Section 3, the probability whose limit is `P_c(p)`, which is stated
+there for a probability distribution. -/
 noncomputable def cycleProb (p : StrictWeakOrder (Fin 3) → ℝ) (n : ℕ) : ℝ :=
   ∑ v : Fin n → StrictWeakOrder (Fin 3), if HasMajorityCycle v then ∏ k, p (v k) else 0
 
