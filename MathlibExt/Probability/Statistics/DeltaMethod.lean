@@ -28,9 +28,6 @@ differences converge to the constant `0`.
   `HasDerivAt g g' θ`, limit `g' * Z`.
 * `MeasureTheory.TendstoInDistribution.delta_method_of_hasStrictFDerivAt`: deterministic
   moving centres `c n → θ`, with strict differentiability controlling both moving endpoints.
-* `MeasureTheory.TendstoInDistribution.tendstoInMeasure_of_smul_sub`: if `r n → ∞` and
-  `r n • (X n - θ)` converges in distribution, then `X n → θ` in probability, step 1 of the proof
-  below.
 
 ## Proof
 
@@ -281,36 +278,5 @@ theorem TendstoInDistribution.delta_method_of_hasStrictFDerivAt {X : ι → Ω �
   · simp only [Pi.add_apply, map_smul, ← smul_add]
     congr 1
     abel
-
-end MeasureTheory
-
-namespace MeasureTheory
-
-variable {ι Ω Ω' E : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'}
-  {μ : Measure Ω} {μ' : Measure Ω'} {l : Filter ι} [IsProbabilityMeasure μ]
-  [IsProbabilityMeasure μ'] [l.IsCountablyGenerated] [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
-
-/-- **Consistency from a scaled limit in distribution.** Let `X i` live on one probability space
-and let `l` be countably generated. If `r i → ∞` along `l` and `r i • (X i - θ)` converges in
-distribution, then `X i` converges to `θ` in probability.
-
-Source: derived here. -/
-theorem TendstoInDistribution.tendstoInMeasure_of_smul_sub {X : ι → Ω → E} {Z : Ω' → E}
-    {θ : E} {r : ι → ℝ} (h : TendstoInDistribution (fun i ω ↦ r i • (X i ω - θ)) l Z (fun _ ↦ μ) μ')
-    (hr : Tendsto r l atTop) : TendstoInMeasure μ X l (fun _ ↦ θ) := by
-  have hr_pos : ∀ᶠ i in l, 0 < r i := hr.eventually_gt_atTop 0
-  have h1 : TendstoInDistribution (fun i ω ↦ (r i)⁻¹ • (r i • (X i ω - θ))) l
-      (fun _ ↦ (0 : E)) (fun _ ↦ μ) μ' :=
-    (h.smul_of_tendstoInMeasure_const
-      (tendstoInMeasure_const_of_tendsto (tendsto_inv_atTop_zero.comp hr))
-      (fun _ ↦ aemeasurable_const)).congr (fun _ ↦ ae_of_all _ fun _ ↦ rfl)
-      (ae_of_all _ fun ω ↦ zero_smul ℝ (Z ω))
-  have hXθ : TendstoInMeasure μ (fun i ω ↦ X i ω - θ) l (fun _ ↦ 0) := by
-    refine (tendstoInMeasure_of_tendstoInDistribution_const h1).congr' ?_ EventuallyEq.rfl
-    filter_upwards [hr_pos] with i hi
-    exact ae_of_all _ fun ω ↦ by simp [smul_smul, inv_mul_cancel₀ hi.ne']
-  rw [tendstoInMeasure_iff_norm] at hXθ ⊢
-  simpa using hXθ
 
 end MeasureTheory

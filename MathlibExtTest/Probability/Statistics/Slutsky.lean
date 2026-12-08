@@ -148,4 +148,15 @@ example : TendstoInMeasure (gaussianReal 0 1) (fun n ω ↦ (Yc 2 n ω, 1 / ((n 
     (fun _ ↦ ((2 : ℝ), (0 : ℝ))) :=
   (Yc_tendstoInMeasure 2).prodMk_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat
 
+/-- Consistency from a scaled limit: `(n + 1) • ((2 + (n + 1)⁻¹ ω) - 2) = ω` converges in
+distribution to `id`, so `2 + (n + 1)⁻¹ ω` tends to `2` in probability. -/
+example : TendstoInMeasure (gaussianReal 0 1) (fun (n : ℕ) (ω : ℝ) ↦ 2 + ((n : ℝ) + 1)⁻¹ * ω)
+    atTop (fun _ ↦ 2) :=
+  (id_tendstoInDistribution.congr
+    (Y := fun (n : ℕ) (ω : ℝ) ↦ ((n : ℝ) + 1) • (2 + ((n : ℝ) + 1)⁻¹ * ω - 2))
+    (fun n ↦ ae_of_all _ fun ω ↦ by
+      have : (n : ℝ) + 1 ≠ 0 := by positivity
+      simp [this]) (ae_of_all _ fun _ ↦ rfl)).tendstoInMeasure_of_smul_sub
+    (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+
 end MathlibExtTest.Probability.Statistics.Slutsky
