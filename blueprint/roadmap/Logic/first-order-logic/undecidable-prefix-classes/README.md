@@ -8,3 +8,4 @@ Classes of prenex first-order sentences, given by quantifier prefix and vocabula
 - [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective.md)
 - [Prefix Vocabulary Code injective](prefix-vocabulary-code-injective-2.md)
+- [Quantify Prefix](quantify-prefix.md)
