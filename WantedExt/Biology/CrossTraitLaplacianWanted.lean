@@ -24,9 +24,13 @@ open Cslib.MachineLearning.LeastSquares
 open MathlibExt.Probability.Statistics.GaussianGraphicalModel
 open scoped BigOperators Topology NNReal
 
-/-- Observed data for `K` individual-level traits and `M` fixed summary traits,
-all sharing `P` SNPs. `primary` labels the page's trait 1 and forces `K > 0`.
-Only the upper triangle of `individualWeight` is used. -/
+/-- Data for `K` individual-level traits and `M` summary-only traits, all sharing `P` SNPs:
+for each individual-level trait `k`, a positive sample size `n k`, an `n k × P` genotype
+matrix `design k`, responses `response k` and a fixed intercept `intercept k`; fixed
+summary effects `summary m j`; SNP-specific weights `individualWeight j k k'` between
+individual-level traits, of which only the entries with `k < k'` are used, and
+`summaryWeight k m j` between individual-level trait `k` and summary trait `m`. The index
+`primary` marks the primary trait and forces `K > 0`. -/
 structure Data (K P M : ℕ) where
   primary : Fin K
   n : Fin K → ℕ
@@ -38,9 +42,10 @@ structure Data (K P M : ℕ) where
   individualWeight : Fin P → Matrix (Fin K) (Fin K) ℝ
   summaryWeight : Fin K → Fin M → Fin P → ℝ
 
-/-- The Gaussian sampling model before observing responses: within each trait,
-errors are independent with law `N(0, σ_k²)`. No independence between traits is
-imposed. The optimization properties below hold for arbitrary observed responses. -/
+/-- The Gaussian sampling model before observing responses: for every trait `k` and individual
+`i`, almost surely `Y k i = d.intercept k + ∑ j, d.design k i j * trueEffect k j + ε k i`,
+where each error `ε k i` is measurable with law `N(0, σ_k²)` and, within each trait, the
+errors are mutually independent. No independence between traits is imposed. -/
 def IsGaussianModel {K P M : ℕ} (d : Data K P M) {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (Y ε : (k : Fin K) → Fin (d.n k) → Ω → ℝ)
@@ -50,21 +55,24 @@ def IsGaussianModel {K P M : ℕ} (d : Data K P M) {Ω : Type*}
   ∀ k i, ∀ᵐ ω ∂μ,
     Y k i ω = d.intercept k + (∑ j, d.design k i j * trueEffect k j) + ε k i ω
 
-/-- The two sparsity choices; the MCP shape parameter is positive in the
-intended parameter domain. -/
+/-- The two sparsity choices: the Lasso, and the minimax concave penalty (MCP) with a real
+shape parameter `γ`; this type does not constrain `γ` (the intended domain is `γ > 0`). -/
 inductive Sparsity where
   | lasso
   | mcp (γ : ℝ)
 
-/-- One coefficient's sparsity penalty. At `lam1 = 0`, MCP is defined to be zero,
-including through Lean's total division convention in the integrand. -/
+/-- One coefficient's sparsity penalty with tuning parameter `lam1`: the Lasso penalty `lam1 *
+|t|`, or the MCP with shape parameter `γ`, `lam1 * ∫ x in 0..|t|, max (1 - x / (γ * lam1))
+0`. At `lam1 = 0` the MCP is zero; in its integrand Lean's convention `x / 0 = 0` applies. -/
 noncomputable def coefficientPenalty (p : Sparsity) (lam1 t : ℝ) : ℝ :=
   match p with
   | .lasso => lam1 * |t|
   | .mcp γ => lam1 * ∫ x in (0 : ℝ)..|t|, max (1 - x / (γ * lam1)) 0
 
-/-- Normalized penalized regression for one trait, with fixed intercept.
-The existing unnormalized `lasso` requires parameter `2 n_k lam1`. -/
+/-- The normalized penalized regression objective of trait `k`, with its intercept held fixed:
+the residual sum of squares of `response k - intercept k` against `design k`, divided by
+`2 n_k`, plus the sparsity penalty `∑ j, coefficientPenalty p lam1 (β j)` (for the Lasso,
+`lam1 * ∑ j, |β j|`). -/
 noncomputable def traitObjective {K P M : ℕ} (d : Data K P M) (p : Sparsity)
     (lam1 : ℝ) (k : Fin K) (β : Fin P → ℝ) : ℝ :=
   match p with
@@ -75,7 +83,9 @@ noncomputable def traitObjective {K P M : ℕ} (d : Data K P M) (p : Sparsity)
       rss (d.design k) (fun i => d.response k i - d.intercept k) β /
         (2 * (d.n k : ℝ)) + ∑ j, coefficientPenalty (.mcp γ) lam1 (β j)
 
-/-- Cross-trait penalty. Each unordered distinct individual-trait pair occurs
+/-- Cross-trait penalty `lam2 / 2 * (∑ k < k', ∑ j, a j k k' * (β k j - β k' j) ^ 2 + ∑ k, ∑
+m, ∑ j, b k m j * (β k j - s m j) ^ 2)`, where `a = d.individualWeight`, `b =
+d.summaryWeight` and `s = d.summary`. Each unordered distinct individual-trait pair occurs
 once (`k < k'`); summary effects are fixed and may be absent (`M = 0`). -/
 noncomputable def crossTraitPenalty {K P M : ℕ} (d : Data K P M) (lam2 : ℝ)
     (β : Fin K → Fin P → ℝ) : ℝ :=
@@ -84,7 +94,10 @@ noncomputable def crossTraitPenalty {K P M : ℕ} (d : Data K P M) (lam2 : ℝ)
         ∑ j, d.individualWeight j k k' * (β k j - β k' j) ^ 2) +
       ∑ k, ∑ m, ∑ j, d.summaryWeight k m j * (β k j - d.summary m j) ^ 2)
 
-/-- The cross-trait penalized least-squares objective. -/
+/-- The cross-trait penalized least-squares objective: the sum over the individual-level
+traits `k` of `traitObjective d p lam1 k (β k)` (the residual sum of squares divided by `2
+n_k` plus the sparsity penalty of trait `k`'s coefficients), plus the cross-trait penalty
+`crossTraitPenalty d lam2 β`. -/
 noncomputable def objective {K P M : ℕ} (d : Data K P M) (p : Sparsity)
     (lam1 lam2 : ℝ) (β : Fin K → Fin P → ℝ) : ℝ :=
   (∑ k, traitObjective d p lam1 k (β k)) + crossTraitPenalty d lam2 β
@@ -95,8 +108,11 @@ noncomputable def estimates {K P M : ℕ} (d : Data K P M) (p : Sparsity)
     (lam1 lam2 : ℝ) : Set (Fin K → Fin P → ℝ) :=
   {β | IsMinOn (objective d p lam1 lam2) Set.univ β}
 
-/-- Symmetric SNP-specific weights on individual and summary traits, with no
-loops and no summary-to-summary edges. -/
+/-- The symmetric weight matrix at SNP `j` on the `K` individual-level and `M` summary traits:
+the entry between distinct individual-level traits `k < k'` (in either order) is
+`d.individualWeight j k k'`, the entry between individual-level trait `k` and summary
+trait `m` (in either order) is `d.summaryWeight k m j`, and the diagonal and
+summary-to-summary entries are zero. -/
 noncomputable def graphWeights {K P M : ℕ} (d : Data K P M) (j : Fin P) :
     Matrix (Fin K ⊕ Fin M) (Fin K ⊕ Fin M) ℝ :=
   fun u v => match u, v with
@@ -107,7 +123,9 @@ noncomputable def graphWeights {K P M : ℕ} (d : Data K P M) (j : Fin P) :
   | .inr m, .inl k => d.summaryWeight k m j
   | .inr _, .inr _ => 0
 
-/-- Augmented effect vector, holding summary coordinates fixed. -/
+/-- The augmented effect vector at SNP `j`, indexed by the `K` individual-level and `M`
+summary traits: its coordinate at individual-level trait `k` is `β k j`, and its
+coordinate at summary trait `m` is the fixed summary effect `d.summary m j`. -/
 def augmentedEffect {K P M : ℕ} (d : Data K P M)
     (β : Fin K → Fin P → ℝ) (j : Fin P) : Fin K ⊕ Fin M → ℝ :=
   Sum.elim (fun k => β k j) (fun m => d.summary m j)
@@ -117,15 +135,16 @@ noncomputable def laplacianEnergy {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W : Matrix ι ι ℝ) (z : ι → ℝ) : ℝ :=
   z ⬝ᵥ (diagonal (fun i => ∑ j, W i j) - W) *ᵥ z
 
-/-- The Laplacian identity from the existing Gaussian graphical-model result;
-no Leroux precision-matrix assumptions are needed for this conjunct. -/
+/-- For a symmetric real matrix `W` (`Wᵀ = W`) and every vector `z`, the weighted Laplacian
+energy `zᵀ (diag(W 1) - W) z` equals `(∑ i, ∑ j, W i j * (z i - z j) ^ 2) / 2`. -/
 theorem laplacianEnergy_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W : Matrix ι ι ℝ) (hW : Wᵀ = W) (z : ι → ℝ) :
     laplacianEnergy W z = (∑ i, ∑ j, W i j * (z i - z j) ^ 2) / 2 :=
   (dotProduct_laplacian_mulVec_and_posDef_leroux hW).1 z
 
-/-- Convexity of a normalized single-trait Lasso objective, reusing the
-existing Lasso convexity theorem with the correct rescaled parameter. -/
+/-- Convexity on all of `ℝ^P` of the normalized single-trait Lasso objective `traitObjective d
+.lasso lam1 k` (the trait's residual sum of squares divided by `2 n_k`, plus `lam1` times
+the sum of absolute coefficients), for `lam1 ≥ 0`. -/
 theorem convexOn_traitLasso {K P M : ℕ} (d : Data K P M) (lam1 : ℝ)
     (hlam1 : 0 ≤ lam1) (k : Fin K) :
     ConvexOn ℝ Set.univ (traitObjective d .lasso lam1 k) := by
