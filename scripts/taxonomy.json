@@ -26189,6 +26189,7 @@
   "WantedExt/Biology/SingleCausalProfileLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/SingleClassHBDWanted": {"to": "Biology/quantitative-genetics", "title": "Homozygosity-by-descent hidden Markov models"},
   "WantedExt/Biology/SingleInputStructuralControllabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Structural controllability with nodal dynamics"},
+  "WantedExt/Biology/SingleMarkerIBDLodWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/SinglePeakSIRWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/SingleSwitchOptimalInterventionWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
   "WantedExt/Biology/SiteModelLRTWanted": {"to": "Biology/detecting-selection", "title": "Codon model tests for positive selection"},
