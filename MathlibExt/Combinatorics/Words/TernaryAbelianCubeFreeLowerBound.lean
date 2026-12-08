@@ -872,6 +872,32 @@ private theorem ac_window_sub (ω δ : ℕ → Fin 3) (blk : ℕ → List (Fin 3
   push_cast
   ring
 
+/-- Window-difference formula. Suppose `ω` is the concatenation of the length-6 blocks
+`blk q`, and the letter counts of each `blk q` equal those of `ac_hImg (δ q)`. Then for
+`i ≤ j ≤ k` and a letter `a`, the sum over `c` of `(ac_hImg c).count a` times the change
+in the `c`-count of `δ` from the window `[i/6, j/6)` to the window `[j/6, k/6)` equals the
+change in the `a`-count of `ω` from `[i, j)` to `[j, k)`, minus the `a`-count of the
+first `i % 6` letters of `blk (i/6)`, plus twice that for `j`, minus that for `k`. -/
+private theorem ac_window_diff (ω δ : ℕ → Fin 3) (blk : ℕ → List (Fin 3))
+    (hlen : ∀ q, (blk q).length = 6)
+    (hω : ∀ q r, r < 6 → ω (6 * q + r) = (blk q).getD r 0)
+    (hM : ∀ a q, (blk q).count a = (ac_hImg (δ q)).count a)
+    (a : Fin 3) {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
+    ∑ c : Fin 3, ((ac_hImg c).count a : ℤ) *
+        ((ac_cnt δ c (j / 6) (k / 6) : ℤ) - (ac_cnt δ c (i / 6) (j / 6) : ℤ)) =
+      (ac_cnt ω a j k : ℤ) - (ac_cnt ω a i j : ℤ)
+        - (((blk (i / 6)).take (i % 6)).count a : ℤ)
+        + 2 * (((blk (j / 6)).take (j % 6)).count a : ℤ)
+        - (((blk (k / 6)).take (k % 6)).count a : ℤ) := by
+  have hr : ∀ n, n % 6 < 6 := fun n => Nat.mod_lt n (by decide)
+  have Wij := ac_window_sub ω δ blk (fun a c => (ac_hImg c).count a) hlen hω hM a
+    (i / 6) (j / 6) (i % 6) (j % 6) (hr i) (hr j) (by omega)
+  have Wjk := ac_window_sub ω δ blk (fun a c => (ac_hImg c).count a) hlen hω hM a
+    (j / 6) (k / 6) (j % 6) (k % 6) (hr j) (hr k) (by omega)
+  simp only [Nat.div_add_mod] at Wij Wjk
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  linear_combination Wij - Wjk
+
 -- Generic template desubstitution step.
 private theorem ac_descent (ω δ' : ℕ → Fin 3) (blk : ℕ → List (Fin 3))
     (ch : Bool)
@@ -924,30 +950,6 @@ private theorem ac_descent (ω δ' : ℕ → Fin 3) (blk : ℕ → List (Fin 3))
     have e : ω (6 * (i3 / 6) + i3 % 6) = t.1.2.2.2 := by rw [← hi3]; exact g3
     rw [hω _ _ hr3] at e
     exact e
-  have le01 : 6 * (i0 / 6) + i0 % 6 ≤ 6 * (i1 / 6) + i1 % 6 := by
-    rw [← hi0, ← hi1]; exact h01
-  have le12 : 6 * (i1 / 6) + i1 % 6 ≤ 6 * (i2 / 6) + i2 % 6 := by
-    rw [← hi1, ← hi2]; exact h12
-  have le23 : 6 * (i2 / 6) + i2 % 6 ≤ 6 * (i3 / 6) + i3 % 6 := by
-    rw [← hi2, ← hi3]; exact h23
-  have W01_0 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 0 (i0 / 6) (i1 / 6) (i0 % 6) (i1 % 6) hr0 hr1 le01
-  have W01_1 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 1 (i0 / 6) (i1 / 6) (i0 % 6) (i1 % 6) hr0 hr1 le01
-  have W01_2 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 2 (i0 / 6) (i1 / 6) (i0 % 6) (i1 % 6) hr0 hr1 le01
-  have W12_0 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 0 (i1 / 6) (i2 / 6) (i1 % 6) (i2 % 6) hr1 hr2 le12
-  have W12_1 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 1 (i1 / 6) (i2 / 6) (i1 % 6) (i2 % 6) hr1 hr2 le12
-  have W12_2 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 2 (i1 / 6) (i2 / 6) (i1 % 6) (i2 % 6) hr1 hr2 le12
-  have W23_0 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 0 (i2 / 6) (i3 / 6) (i2 % 6) (i3 % 6) hr2 hr3 le23
-  have W23_1 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 1 (i2 / 6) (i3 / 6) (i2 % 6) (i3 % 6) hr2 hr3 le23
-  have W23_2 := ac_window_sub ω δ' blk (fun a c => (ac_hImg c).count a)
-    hlen hω hM 2 (i2 / 6) (i3 / 6) (i2 % 6) (i3 % 6) hr2 hr3 le23
   have e1_0 : (ac_cnt ω 0 i1 i2 : ℤ) - (ac_cnt ω 0 i0 i1 : ℤ) = t.2.1.1 := by
     have h := congrArg (fun v : ℤ × ℤ × ℤ => v.1) pd1
     simpa [ac_pdiff] using h
@@ -966,200 +968,60 @@ private theorem ac_descent (ω δ' : ℕ → Fin 3) (blk : ℕ → List (Fin 3))
   have e2_2 : (ac_cnt ω 2 i2 i3 : ℤ) - (ac_cnt ω 2 i1 i2 : ℤ) = t.2.2.2.2 := by
     have h := congrArg (fun v : ℤ × ℤ × ℤ => v.2.2) pd2
     simpa [ac_pdiff] using h
-  rw [hi0, hi1, hi2] at e1_0 e1_1 e1_2
-  rw [hi1, hi2, hi3] at e2_0 e2_1 e2_2
-  have be0_0 : (ac_pre (blk (i0 / 6)) (i0 % 6)).1 =
-      (((blk (i0 / 6)).take (i0 % 6)).count 0 : ℤ) := rfl
-  have be1_0 : (ac_pre (blk (i1 / 6)) (i1 % 6)).1 =
-      (((blk (i1 / 6)).take (i1 % 6)).count 0 : ℤ) := rfl
-  have be2_0 : (ac_pre (blk (i2 / 6)) (i2 % 6)).1 =
-      (((blk (i2 / 6)).take (i2 % 6)).count 0 : ℤ) := rfl
-  have be3_0 : (ac_pre (blk (i3 / 6)) (i3 % 6)).1 =
-      (((blk (i3 / 6)).take (i3 % 6)).count 0 : ℤ) := rfl
-  have be0_1 : (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1 =
-      (((blk (i0 / 6)).take (i0 % 6)).count 1 : ℤ) := rfl
-  have be1_1 : (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1 =
-      (((blk (i1 / 6)).take (i1 % 6)).count 1 : ℤ) := rfl
-  have be2_1 : (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 =
-      (((blk (i2 / 6)).take (i2 % 6)).count 1 : ℤ) := rfl
-  have be3_1 : (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1 =
-      (((blk (i3 / 6)).take (i3 % 6)).count 1 : ℤ) := rfl
-  have be0_2 : (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2 =
-      (((blk (i0 / 6)).take (i0 % 6)).count 2 : ℤ) := rfl
-  have be1_2 : (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2 =
-      (((blk (i1 / 6)).take (i1 % 6)).count 2 : ℤ) := rfl
-  have be2_2 : (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2 =
-      (((blk (i2 / 6)).take (i2 % 6)).count 2 : ℤ) := rfl
-  have be3_2 : (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2 =
-      (((blk (i3 / 6)).take (i3 % 6)).count 2 : ℤ) := rfl
-  have bd1_0 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 =
-      (ac_cnt δ' 0 (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' 0 (i0 / 6) (i1 / 6) : ℤ) :=
-    rfl
-  have bd1_1 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 =
-      (ac_cnt δ' 1 (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' 1 (i0 / 6) (i1 / 6) : ℤ) :=
-    rfl
-  have bd1_2 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2 =
-      (ac_cnt δ' 2 (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' 2 (i0 / 6) (i1 / 6) : ℤ) :=
-    rfl
-  have bd2_0 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 =
-      (ac_cnt δ' 0 (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' 0 (i1 / 6) (i2 / 6) : ℤ) :=
-    rfl
-  have bd2_1 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 =
-      (ac_cnt δ' 1 (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' 1 (i1 / 6) (i2 / 6) : ℤ) :=
-    rfl
-  have bd2_2 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2 =
-      (ac_cnt δ' 2 (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' 2 (i1 / 6) (i2 / 6) : ℤ) :=
-    rfl
   have key10 : 4 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 +
         2 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 +
         (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
       = t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
         + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1
         - (ac_pre (blk (i2 / 6)) (i2 % 6)).1 := by
-    have ssub : (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-          ((ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)))
-        = (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-            (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ))
-          - (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-            (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      ring
-    have hSig : (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-          ((ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)))
-        = t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
-          + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-          - (ac_pre (blk (i2 / 6)) (i2 % 6)).1 := by
-      rw [ssub]
-      linear_combination -W12_0 + W01_0 + e1_0 + be0_0 - 2 * be1_0 + be2_0
-    simp only [ac_M_row0] at hSig
-    rw [← bd1_0, ← bd1_1, ← bd1_2] at hSig
-    exact hSig
+    have h := ac_window_diff ω δ' blk hlen hω hM 0 h01 h12
+    simp only [ac_M_row0, e1_0] at h
+    exact h
   have key11 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 +
         3 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 +
         (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
       = t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
         + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
         - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 := by
-    have ssub : (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-          ((ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)))
-        = (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-            (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ))
-          - (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-            (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      ring
-    have hSig : (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-          ((ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)))
-        = t.2.1.2.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.1
-          + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-          - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1 := by
-      rw [ssub]
-      linear_combination -W12_1 + W01_1 + e1_1 + be0_1 - 2 * be1_1 + be2_1
-    simp only [ac_M_row1] at hSig
-    rw [← bd1_0, ← bd1_1, ← bd1_2] at hSig
-    exact hSig
+    have h := ac_window_diff ω δ' blk hlen hω hM 1 h01 h12
+    simp only [ac_M_row1, e1_1] at h
+    exact h
   have key12 : (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).1 +
         (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.1 +
         4 * (ac_pdiff δ' (i0 / 6) (i1 / 6) (i2 / 6)).2.2
       = t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
         + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
         - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2 := by
-    have ssub : (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-          ((ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)))
-        = (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-            (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ))
-          - (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-            (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      ring
-    have hSig : (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-          ((ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ) - (ac_cnt δ' c (i0 / 6) (i1 / 6) : ℤ)))
-        = t.2.1.2.2 - (ac_pre (blk (i0 / 6)) (i0 % 6)).2.2
-          + 2 * (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-          - (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2 := by
-      rw [ssub]
-      linear_combination -W12_2 + W01_2 + e1_2 + be0_2 - 2 * be1_2 + be2_2
-    simp only [ac_M_row2] at hSig
-    rw [← bd1_0, ← bd1_1, ← bd1_2] at hSig
-    exact hSig
+    have h := ac_window_diff ω δ' blk hlen hω hM 2 h01 h12
+    simp only [ac_M_row2, e1_2] at h
+    exact h
   have key20 : 4 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 +
         2 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 +
         (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2
       = t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
         + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1
         - (ac_pre (blk (i3 / 6)) (i3 % 6)).1 := by
-    have ssub : (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-          ((ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)))
-        = (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-            (ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ))
-          - (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-            (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      ring
-    have hSig : (∑ c : Fin 3, ((ac_hImg c).count 0 : ℤ) *
-          ((ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)))
-        = t.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).1
-          + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).1
-          - (ac_pre (blk (i3 / 6)) (i3 % 6)).1 := by
-      rw [ssub]
-      linear_combination -W23_0 + W12_0 + e2_0 + be1_0 - 2 * be2_0 + be3_0
-    simp only [ac_M_row0] at hSig
-    rw [← bd2_0, ← bd2_1, ← bd2_2] at hSig
-    exact hSig
+    have h := ac_window_diff ω δ' blk hlen hω hM 0 h12 h23
+    simp only [ac_M_row0, e2_0] at h
+    exact h
   have key21 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 +
         3 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 +
         (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2
       = t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
         + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1
         - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1 := by
-    have ssub : (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-          ((ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)))
-        = (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-            (ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ))
-          - (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-            (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      ring
-    have hSig : (∑ c : Fin 3, ((ac_hImg c).count 1 : ℤ) *
-          ((ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)))
-        = t.2.2.2.1 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.1
-          + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.1
-          - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.1 := by
-      rw [ssub]
-      linear_combination -W23_1 + W12_1 + e2_1 + be1_1 - 2 * be2_1 + be3_1
-    simp only [ac_M_row1] at hSig
-    rw [← bd2_0, ← bd2_1, ← bd2_2] at hSig
-    exact hSig
+    have h := ac_window_diff ω δ' blk hlen hω hM 1 h12 h23
+    simp only [ac_M_row1, e2_1] at h
+    exact h
   have key22 : (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).1 +
         (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.1 +
         4 * (ac_pdiff δ' (i1 / 6) (i2 / 6) (i3 / 6)).2.2
       = t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
         + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
         - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2 := by
-    have ssub : (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-          ((ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)))
-        = (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-            (ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ))
-          - (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-            (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl (fun c _ => ?_)
-      ring
-    have hSig : (∑ c : Fin 3, ((ac_hImg c).count 2 : ℤ) *
-          ((ac_cnt δ' c (i2 / 6) (i3 / 6) : ℤ) - (ac_cnt δ' c (i1 / 6) (i2 / 6) : ℤ)))
-        = t.2.2.2.2 - (ac_pre (blk (i1 / 6)) (i1 % 6)).2.2
-          + 2 * (ac_pre (blk (i2 / 6)) (i2 % 6)).2.2
-          - (ac_pre (blk (i3 / 6)) (i3 % 6)).2.2 := by
-      rw [ssub]
-      linear_combination -W23_2 + W12_2 + e2_2 + be1_2 - 2 * be2_2 + be3_2
-    simp only [ac_M_row2] at hSig
-    rw [← bd2_0, ← bd2_1, ← bd2_2] at hSig
-    exact hSig
+    have h := ac_window_diff ω δ' blk hlen hω hM 2 h12 h23
+    simp only [ac_M_row2, e2_2] at h
+    exact h
   obtain ⟨n1a, n1b, n1c⟩ := ac_adj_mul key10 key11 key12
   obtain ⟨n2a, n2b, n2c⟩ := ac_adj_mul key20 key21 key22
   have hdiv : (11 * (t.2.1.1 - (ac_pre (blk (i0 / 6)) (i0 % 6)).1
@@ -1417,6 +1279,19 @@ private theorem ac_hImg_mem : ∀ a : Fin 3, ac_hImg a ∈ ac_imgs false a := by
 private theorem ac_img_memC : ∀ (c : Bool) (a : Fin 3),
     ac_img c a ∈ ac_imgs true a := by decide
 
+/-- If `ω` is the concatenation of the length-6 blocks `blk q`, then for `p < 12` the
+letter of `ω` at position `6 * Q + p` is the `p`-th letter of `blk Q ++ blk (Q + 1)`. -/
+private theorem ac_two_blocks (ω : ℕ → Fin 3) (blk : ℕ → List (Fin 3))
+    (hlen : ∀ q, (blk q).length = 6)
+    (hω : ∀ q r, r < 6 → ω (6 * q + r) = (blk q).getD r 0)
+    (Q p : ℕ) (hp : p < 12) :
+    ω (6 * Q + p) = (blk Q ++ blk (Q + 1)).getD p 0 := by
+  by_cases h6 : p < 6
+  · rw [hω Q p h6, List.getD_append _ _ _ _ (by rw [hlen]; exact h6)]
+  · have e : 6 * Q + p = 6 * (Q + 1) + (p - 6) := by omega
+    rw [e, hω (Q + 1) (p - 6) (by omega),
+      List.getD_append_right _ _ _ _ (by rw [hlen]; omega), hlen]
+
 -- Base case: span in [1,5] contradicts the base checker.
 private theorem ac_base_contra (t : ac_Tpl) (ht : ac_T.contains t = true)
     (i0 i1 i2 i3 : ℕ) (h01 : i0 ≤ i1) (h12 : i1 ≤ i2) (h23 : i2 ≤ i3)
@@ -1444,32 +1319,9 @@ private theorem ac_base_contra (t : ac_Tpl) (ht : ac_T.contains t = true)
     ac_hImg (ac_delta Q) ++ ac_hImg (ac_delta (Q + 1)) with hudef
   have hulen : u.length = 12 := by
     rw [hudef, List.length_append, ac_hImg_len, ac_hImg_len]
-  have hδu : ∀ p, p < 12 → ac_delta (6 * Q + p) = u.getD p 0 := by
-    intro p hp
-    have h1 : p < (ac_hImg (ac_delta Q) ++ ac_hImg (ac_delta (Q + 1))).length := by
-      rw [List.length_append, ac_hImg_len, ac_hImg_len]; omega
-    by_cases h6 : p < 6
-    · have e1 : ac_delta (6 * Q + p) = (ac_hImg (ac_delta Q)).getD p 0 :=
-        ac_delta_unfold Q p h6
-      have h0 : p < (ac_hImg (ac_delta Q)).length := by
-        rw [ac_hImg_len]; exact h6
-      rw [e1, hudef, List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h0]
-      exact (List.getElem_append_left h0).symm
-    · have e2 : 6 * Q + p = 6 * (Q + 1) + (p - 6) := by omega
-      have hp6 : p - 6 < 6 := by omega
-      have e3 : ac_delta (6 * (Q + 1) + (p - 6)) =
-          (ac_hImg (ac_delta (Q + 1))).getD (p - 6) 0 :=
-        ac_delta_unfold (Q + 1) (p - 6) hp6
-      have h2 : p - 6 < (ac_hImg (ac_delta (Q + 1))).length := by
-        rw [ac_hImg_len]; exact hp6
-      rw [e2, e3, hudef, List.getD_eq_getElem _ _ h1,
-        List.getD_eq_getElem _ _ h2]
-      have hle : (ac_hImg (ac_delta Q)).length ≤ p := by
-        rw [ac_hImg_len]; omega
-      have g := List.getElem_append_right (as := ac_hImg (ac_delta Q))
-        (bs := ac_hImg (ac_delta (Q + 1))) (i := p) hle (h₂ := h1)
-      simp only [ac_hImg_len] at g
-      exact g.symm
+  have hδu : ∀ p, p < 12 → ac_delta (6 * Q + p) = u.getD p 0 :=
+    ac_two_blocks ac_delta (fun q => ac_hImg (ac_delta q)) (fun q => ac_hImg_len _)
+      ac_delta_unfold Q
   have hwin : ∀ (t L : ℕ), t + L ≤ 12 → ∀ a : Fin 3,
       ac_cnt ac_delta a (6 * Q + t) (6 * Q + t + L) =
         (((u.drop t).take L).count a) := by
@@ -1720,33 +1572,9 @@ private theorem ac_omega_cubeFree (b : ℕ → Bool) (i ℓ : ℕ) (hℓ : 1 ≤
     have hωu : ∀ p, p < 12 →
         ac_omega b (6 * Q + p) =
           (ac_img (b Q) (ac_delta Q) ++
-            ac_img (b (Q + 1)) (ac_delta (Q + 1))).getD p 0 := by
-      intro p hp12
-      have h1 : p < (ac_img (b Q) (ac_delta Q) ++
-          ac_img (b (Q + 1)) (ac_delta (Q + 1))).length := by
-        rw [List.length_append, ac_img_length, ac_img_length]; omega
-      by_cases h6 : p < 6
-      · have e1 : ac_omega b (6 * Q + p) =
-            (ac_img (b Q) (ac_delta Q)).getD p 0 :=
-          ac_omega_unfold b Q p h6
-        have h0 : p < (ac_img (b Q) (ac_delta Q)).length := by
-          rw [ac_img_length]; exact h6
-        rw [e1, List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h0]
-        exact (List.getElem_append_left h0).symm
-      · have e2 : 6 * Q + p = 6 * (Q + 1) + (p - 6) := by omega
-        have hp6 : p - 6 < 6 := by omega
-        have e3 : ac_omega b (6 * (Q + 1) + (p - 6)) =
-            (ac_img (b (Q + 1)) (ac_delta (Q + 1))).getD (p - 6) 0 :=
-          ac_omega_unfold b (Q + 1) (p - 6) hp6
-        have h2 : p - 6 < (ac_img (b (Q + 1)) (ac_delta (Q + 1))).length := by
-          rw [ac_img_length]; exact hp6
-        rw [e2, e3, List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2]
-        have hle : (ac_img (b Q) (ac_delta Q)).length ≤ p := by
-          rw [ac_img_length]; omega
-        have g := List.getElem_append_right (as := ac_img (b Q) (ac_delta Q))
-          (bs := ac_img (b (Q + 1)) (ac_delta (Q + 1))) (i := p) hle (h₂ := h1)
-        simp only [ac_img_length] at g
-        exact g.symm
+            ac_img (b (Q + 1)) (ac_delta (Q + 1))).getD p 0 :=
+      ac_two_blocks (ac_omega b) (fun q => ac_img (b q) (ac_delta q))
+        (fun q => ac_img_length _ _) (ac_omega_unfold b) Q
     have g0 : ac_omega b i =
         (ac_img (b Q) (ac_delta Q) ++
           ac_img (b (Q + 1)) (ac_delta (Q + 1))).getD (i - 6 * Q) 0 := by
