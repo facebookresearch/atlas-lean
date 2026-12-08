@@ -12,7 +12,6 @@ Hierarchical shrinkage priors for genome-wide marker effects in genomic predicti
 - [The centered isotropic Gaussian on a segment](segment-gaussian.md)
 - [The BayesA/BayesB variance prior](variance-prior.md)
 - [The joint prior of a segment's variance and effects](segment-prior.md)
-- [The marker-effect prior](marker-prior.md)
 - [The residual law](residual-law.md)
 - [The genomic response](genomic-response.md)
 - [The response law given the markers](response-given-markers.md)
