@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/SmallNonplanarSubgraphErdosProblem1018Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3e0ea58bb4cd3158bf08552e8cccf63f3c085a3dd8bab94ebd7379bce87142a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "547120dbd889893c8637326676f38e23bb6eefc15ac98eaba456a2f3b3d50295"}
+  ]
+}

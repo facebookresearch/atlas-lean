@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/NonFinitelyBasedVarietiesKourovka2Problem39Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "776cf577223ba0b320cde3c3f4b76b7425e92b3ea841cc632972e1e9e7e32b00", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e411818f15b44c7c81d68f5251a51f80e75c3884d34c020faba259529e7aa31b"}
+  ]
+}
