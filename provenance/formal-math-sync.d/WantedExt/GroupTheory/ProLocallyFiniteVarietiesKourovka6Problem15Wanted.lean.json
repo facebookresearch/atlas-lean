@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProLocallyFiniteVarietiesKourovka6Problem15Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e8e73b3e33bb4417f050101eda3ca38aac2951fe46045d31b136e5ac2f5c80fc", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f998b01faffe3755bca5840457492bb918ad6bbaaca2a242e155840a3e22780e"}
+  ]
+}

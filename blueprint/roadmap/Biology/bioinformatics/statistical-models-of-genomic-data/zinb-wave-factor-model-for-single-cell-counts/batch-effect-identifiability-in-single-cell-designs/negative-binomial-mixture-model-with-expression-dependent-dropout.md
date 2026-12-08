@@ -22,9 +22,21 @@ $$\Pr(Y_{big} = y \mid k) = \big(1 - \sigma(\gamma_{b0}+\gamma_{b1}y)\big)\,f_{\
 
 - [Negative binomial mass function with size and mean](../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real.md)
 
-## Expansion
+## Related topics
 
-An observed zero is either a biological zero ($X = 0$) or a dropout of a positive count, and the dropout probability depends on the unobserved count itself, so the missingness is not at random; the sum over $x$ integrates the latent count out. Because batch effects $\nu_{bg}$ are additive on the log-mean scale while cell-type effects $\beta_{gk}$ are shared across batches, differences between two cell types are the same in every batch, which is the lever that makes batch effects estimable. Posterior sampling of $W$, $X$ and $Z$ yields cell-type clusters, batch-corrected counts and imputed dropouts.
+- [BUSseq parameters](../params.md)
+- [Log-linear mean](../log-mean.md)
+- [Mean expression](../mean.md)
+- [Joint mass of the true count and the dropout indicator](../latent-mass.md)
+- [Joint law of the true count and the dropout indicator](../latent-law.md)
+- [Logistic dropout probability](../dropout-prob.md)
+- [Observed count](../observe.md)
+- [Dropout mass](../dropout-mass.md)
+- [Observed count mass given the cell type](../observed-mass.md)
+- [Observed count mass in the model](../entry-mass.md)
+- [Cell mass](../cell-mass.md)
+- [Observed-data likelihood](../likelihood.md)
+- [Negative binomial mass in binomial-coefficient form](../neg-binomial-real-eq-choose.md)
 
 ## Sources
 
