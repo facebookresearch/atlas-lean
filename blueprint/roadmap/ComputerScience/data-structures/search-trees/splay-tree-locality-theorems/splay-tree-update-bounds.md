@@ -6,12 +6,14 @@ In a splay tree with $n$ keys and the unit-weight potential (sum of $\log_2$ sub
 
 Insertion splays the new leaf to the root after attaching it, raising the potential by $O(\log n)$ along the path; deletion splays the key and joins its subtrees by splaying the maximum of the left subtree. Each potential change is bounded using the access lemma with unit weights.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Splay operation](../splay-tree/splay.md)
 - [Splay-tree potential](../splay-tree/potential.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Access lemma for splay trees](../splay-tree/access-lemma-weighted.md)
 
