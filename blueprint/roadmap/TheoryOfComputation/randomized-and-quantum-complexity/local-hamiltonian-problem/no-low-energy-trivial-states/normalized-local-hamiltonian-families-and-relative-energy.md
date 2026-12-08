@@ -2,7 +2,9 @@
 
 A *$(k, \ell)$-local Hamiltonian* on $n$ qubits is $H = \sum_{j=1}^{m} h_j$ with $0 \preceq h_j \preceq I$, each $h_j$ acting nontrivially on at most $k$ qubits, and each qubit acted on by at most $\ell$ terms. For a state $\rho$, its *energy* is $\mathrm{Tr}(H\rho)$; $\rho$ has *relative energy* $\varepsilon$ if $\mathrm{Tr}(H\rho) \le \lambda_{\min}(H) + \varepsilon m$. The Hamiltonian is *frustration-free* if $\lambda_{\min}(H) = 0$ and *commuting* if $[h_j, h_{j'}] = 0$ for all $j, j'$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hamiltonian of a list of 2-local terms](../hamiltonian.md)
 - [Ground energy of a Hermitian matrix](../ground-energy.md)
