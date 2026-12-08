@@ -183,51 +183,16 @@ variable [LinearOrder P]
 theorem linearIndependent_f2Form :
     LinearIndependent ℝ (fun q : {q : P × P // q.1 < q.2} => f2Form q.1.1 q.1.2) := by
   classical
-  let e : P → P → ℝ := fun a => Pi.single a 1
-  let Φ : ((P → ℝ) → ℝ) →ₗ[ℝ] ({q : P × P // q.1 < q.2} → ℝ) :=
-    { toFun := fun F q => (F (e q.1.1) + F (e q.1.2) - F (e q.1.1 + e q.1.2)) / 2
-      map_add' := fun F G => by
-        funext q
-        simp only [Pi.add_apply]
-        ring
-      map_smul' := fun c F => by
-        funext q
-        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-        ring }
-  refine LinearIndependent.of_comp Φ ?_
-  convert Pi.linearIndependent_single_one {q : P × P // q.1 < q.2} ℝ using 1
-  funext r q
-  obtain ⟨⟨r1, r2⟩, hr⟩ := r
-  obtain ⟨⟨q1, q2⟩, hq⟩ := q
-  simp only at hr hq
-  simp only [Function.comp_apply, Φ, LinearMap.coe_mk, AddHom.coe_mk, f2Form, e,
-    Pi.add_apply, Pi.single_apply]
-  by_cases h1 : r1 = q1 <;> by_cases h2 : r2 = q2
-  · subst h1 h2
-    simp [hr.ne, hr.ne']
-  · have hne : (⟨(r1, r2), hr⟩ : {q : P × P // q.1 < q.2}) ≠ ⟨(q1, q2), hq⟩ := fun h =>
-      h2 (congrArg (fun z : {q : P × P // q.1 < q.2} => z.1.2) h)
-    subst h1
-    have : r2 ≠ r1 := hr.ne'
-    have : q2 ≠ r1 := hq.ne'
-    have := Ne.symm h2
-    by_cases h3 : r2 = r1 <;> by_cases h4 : r1 = q2 <;> simp_all
-  · have hne : (⟨(r1, r2), hr⟩ : {q : P × P // q.1 < q.2}) ≠ ⟨(q1, q2), hq⟩ := fun h =>
-      h1 (congrArg (fun z : {q : P × P // q.1 < q.2} => z.1.1) h)
-    subst h2
-    have : r1 ≠ r2 := hr.ne
-    have : q1 ≠ r2 := hq.ne
-    have := Ne.symm h1
-    by_cases h3 : r2 = q1 <;> by_cases h4 : r1 = r2 <;> simp_all
-  · have hne : (⟨(r1, r2), hr⟩ : {q : P × P // q.1 < q.2}) ≠ ⟨(q1, q2), hq⟩ := fun h =>
-      h1 (congrArg (fun z : {q : P × P // q.1 < q.2} => z.1.1) h)
-    by_cases h3 : r2 = q1 <;> by_cases h4 : r1 = q2
-    · subst h3 h4
-      exact absurd (hr.trans hq) (lt_irrefl _)
-    all_goals
-      have := Ne.symm h1
-      have := Ne.symm h2
-      simp_all
+  -- `F ↦ (F eᵢ + F eⱼ - F (eᵢ + eⱼ)) / 2` is `1` on `f2Form i j` and `0` on the other forms
+  refine LinearIndependent.of_pairwise_dual_eq_zero_one _ (fun q => (1 / 2 : ℝ) •
+    (.proj (Pi.single q.1.1 1) + .proj (Pi.single q.1.2 1) -
+      .proj (Pi.single q.1.1 1 + Pi.single q.1.2 1))) ?_ ?_
+  · rintro ⟨⟨q1, q2⟩, hq⟩ ⟨⟨r1, r2⟩, hr⟩ hne
+    simp only [ne_eq, Subtype.mk.injEq, Prod.mk.injEq, not_and] at hne hq hr
+    simp [f2Form, Pi.single_apply]
+    grind
+  · rintro ⟨⟨q1, q2⟩, hq⟩
+    norm_num [f2Form, hq.ne, hq.ne']
 
 /-- Patterson's `f2` basis: the forms `f2Form i j`, `i < j`, span `V_F`, i.e. every
 f-statistic is a linear combination of the `f2 Pᵢ Pⱼ`, `i < j`. -/
@@ -257,36 +222,20 @@ theorem linearIndependent_f3Form (o : P) :
     LinearIndependent ℝ
       (fun q : {q : P × P // q.1 ≤ q.2 ∧ q.1 ≠ o ∧ q.2 ≠ o} => f3Form o q.1.1 q.1.2) := by
   classical
-  let e : P → P → ℝ := fun a => Pi.single a 1
-  let Φ : ((P → ℝ) → ℝ) →ₗ[ℝ] ({q : P × P // q.1 ≤ q.2 ∧ q.1 ≠ o ∧ q.2 ≠ o} → ℝ) :=
-    { toFun := fun F q => if q.1.1 = q.1.2 then F (e q.1.1) else
-        F (e q.1.1 + e q.1.2) - F (e q.1.1) - F (e q.1.2)
-      map_add' := fun F G => by
-        funext q
-        simp only [Pi.add_apply]
-        split_ifs <;> ring
-      map_smul' := fun c F => by
-        funext q
-        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-        split_ifs <;> ring }
-  refine LinearIndependent.of_comp Φ ?_
-  convert Pi.linearIndependent_single_one {q : P × P // q.1 ≤ q.2 ∧ q.1 ≠ o ∧ q.2 ≠ o} ℝ
-    using 1
-  funext r q
-  obtain ⟨⟨r1, r2⟩, hr12, hr1, hr2⟩ := r
-  obtain ⟨⟨q1, q2⟩, hq12, hq1, hq2⟩ := q
-  simp only [Function.comp_apply, Φ, LinearMap.coe_mk, AddHom.coe_mk, f3Form, f4Form, e,
-    Pi.add_apply, Pi.single_apply, Subtype.mk.injEq, Prod.mk.injEq]
-  simp only at hq12 hq1 hq2 hr12
-  simp only [Ne.symm hq1, Ne.symm hq2, ite_false, zero_sub, zero_add, neg_mul_neg]
-  by_cases hq : q1 = q2
-  · subst hq
-    simp only [ite_true]
-    split_ifs <;> subst_vars <;> simp_all
-  · have hlt : q1 < q2 := lt_of_le_of_ne hq12 hq
-    simp only [hq, ite_false]
-    clear Φ e hr1 hr2 hq1 hq2
-    split_ifs <;> subst_vars <;> norm_num <;> first | order | simp_all
+  -- `F ↦ F eᵢ` (if `i = j`) or `F (eᵢ + eⱼ) - F eᵢ - F eⱼ` (if `i < j`) is dual to `f3Form o i j`
+  refine LinearIndependent.of_pairwise_dual_eq_zero_one _ (fun q =>
+    if q.1.1 = q.1.2 then .proj (Pi.single q.1.1 1) else
+      .proj (Pi.single q.1.1 1 + Pi.single q.1.2 1) - .proj (Pi.single q.1.1 1) -
+        .proj (Pi.single q.1.2 1)) ?_ ?_
+  · rintro ⟨⟨q1, q2⟩, hq12, hq1, hq2⟩ ⟨⟨r1, r2⟩, hr12, hr1, hr2⟩ hne
+    simp only [ne_eq, Subtype.mk.injEq, Prod.mk.injEq, not_and] at hne hq12 hq1 hq2 ⊢
+    split_ifs <;> simp [f3Form, f4Form, Pi.single_apply, Ne.symm hq1, Ne.symm hq2] <;>
+      grind
+  · rintro ⟨⟨q1, q2⟩, hq12, hq1, hq2⟩
+    simp only [ne_eq] at hq1 hq2 ⊢
+    split_ifs with h
+    · simp [f3Form, f4Form, Ne.symm hq2, h]
+    · simp [f3Form, f4Form, Ne.symm hq1, Ne.symm hq2, h, Ne.symm h]
 
 /-- Patterson's `f3` basis with base population `o`: the forms `f3Form o i j` with
 `i ≤ j`, `i ≠ o`, `j ≠ o` span `V_F`. -/

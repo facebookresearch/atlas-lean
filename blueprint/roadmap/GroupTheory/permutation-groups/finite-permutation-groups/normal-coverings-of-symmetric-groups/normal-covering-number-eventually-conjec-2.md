@@ -1,9 +1,9 @@
-# Refutation of the Bubboloni–Praeger–Spiga normal covering conjecture
+# Negation of the Bubboloni–Praeger–Spiga normal covering conjecture, as a statement
 
 It is not the case
 that there is a natural number $N$ such that, for every $n \ge N$, the normal covering number
 $\gamma(S_n)$ of the symmetric group $S_n$ equals the Bubboloni–Praeger–Spiga conjectured value
-of $n$. In other words, the conjecture fails for arbitrarily large $n$.
+of $n$.
 
 The Kourovka Archive records that A. Maróti showed the conjecture incorrect for odd $n$. His
 covering, given in Section 2 of Bubboloni–Praeger–Spiga (2020), yields
