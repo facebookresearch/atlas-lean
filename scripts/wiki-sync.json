@@ -30000,6 +30000,7 @@
 "Cslib.BernsteinVazirani.signOfBit": "332d91f9fa259604",
 "Cslib.BernsteinVazirani.sum_signOfBit_bitDot": "1a048895ff2d4d84",
 "Cslib.BernsteinVazirani.sylvesterSignMatrix": "e8e43844115e4973",
+"Cslib.BinPackingApproximationWanted.p_eq_np_of_bin_packing_approximation_lt_three_halves": "6145e95b987fe039",
 "Cslib.BinaryGrammarTerminationWanted.binary_grammar_termination_probability": "f2ac9506bb0cdae9",
 "Cslib.Bioinformatics.ADP.EvalAlgebra": "30dcf55a1ce501bb",
 "Cslib.Bioinformatics.ADP.EvalAlgebra.SatisfiesBellman": "bd35cbba699d31a4",
