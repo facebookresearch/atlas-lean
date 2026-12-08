@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/EvenFibonacciPseudoprimeGuyProblemA12cWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb67ae4c97a7e711d8ab0eab5656b64e6268740552ee4a9d3e4435c92545b6bf", "rationale": "Re-export the moved even Fibonacci pseudoprime predicate and the proved refutation from MathlibExt, keeping the source and context notes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e0f6ae7ccf2a28acc40d00c3f96a79b3c5c4832f2ac3a2191fcf46330dab6f6b"}
+  ]
+}

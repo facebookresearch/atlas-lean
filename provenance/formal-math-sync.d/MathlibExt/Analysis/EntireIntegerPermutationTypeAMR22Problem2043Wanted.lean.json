@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/EntireIntegerPermutationTypeAMR22Problem2043Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "43883af210c731433cde97cf924d546c98bccdc34383b015849e8cff68823ff6", "rationale": "Moved the definitions from WantedExt/Analysis/EntireIntegerPermutationTypeAMR22Problem2043Wanted.lean when `integerPermutationTypePi_refuted` and `positiveIntegerPermutationTypePi_refuted` were proved, preserving their names and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

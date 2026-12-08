@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ScottishBook62.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3104c1656c7a1fc7068d654a2b3aec4bf135bf94b2e30815179b1b8dbf74dd67", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: moved from WantedExt/GroupTheory/ScottishBook62Wanted.lean (retired row) when its theorem_wanted mazurUlam62_refuted was proved: same declaration names, statements and docstrings for ScottishBookProblem62Claim and mazurUlam62_refuted, the Mathlib imports the proof needs instead of Batteries.Util.ProofWanted, and the proof with lemmas on Baer's counterexample; upstream_sha256 is that of the old path Also: the docstring's bold lead is a neutral title.", "upstream_sha256": "8541696a79d90fd78e475ad8f1209bafdd0e739c1dcdb7db8d2562d1ea7ec6ae"}
+  ]
+}

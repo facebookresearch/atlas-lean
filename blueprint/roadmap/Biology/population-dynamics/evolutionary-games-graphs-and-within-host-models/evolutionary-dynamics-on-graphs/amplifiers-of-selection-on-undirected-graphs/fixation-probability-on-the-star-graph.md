@@ -10,6 +10,8 @@ Then
 
 $$\rho(r, S_N) = \frac{N-1}{N}\cdot\frac{h_l - 1}{h_c\,h_l^{\,N-1} - 1} + \frac1N\cdot\frac{h_c - 1}{h_c\,h_l^{\,N-1} - 1},$$
 
+where a mutant placed on a leaf fixes with probability $(h_l-1)/(h_c h_l^{N-1}-1)$ and one placed on the centre with probability $(h_c-1)/(h_c h_l^{N-1}-1)$.
+
 In the neutral case $r = 1$ we have $h_c = h_l = 1$ and both quotients are $0/0$; there, by symmetry of uniform placement, $\rho(1, S_N) = 1/N$, which is also the limit of the formula as $r \to 1$.
 
 For fixed $r > 1$ (the source states this approximation for advantageous mutants; for $0 < r < 1$ the ratio below does not tend to $1$, and at $r = 1$ the right-hand side is $0/0$)
@@ -18,7 +20,9 @@ $$\frac{\rho(r, S_N)}{(1 - r^{-2})/(1 - r^{-2N})} \to 1 \qquad (N \to \infty),$$
 
 that is, $\rho(r, S_N) \simeq \frac{1 - r^{-2}}{1 - r^{-2N}}$, the Clique formula with $r$ replaced by $r^2$. For fixed $r > 1$ the Star therefore amplifies selection in the large-population limit: its fixation probability tends to $1 - r^{-2}$ instead of the Clique's $1 - r^{-1}$. This depends on size: $S_2 = K_2$, so at $N = 2$ the Star does not strictly amplify, while for example $\rho(2, S_3) = 7/12 > 4/7 = \rho(2, K_3)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
 
