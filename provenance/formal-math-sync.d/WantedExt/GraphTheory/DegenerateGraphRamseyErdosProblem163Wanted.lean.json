@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/DegenerateGraphRamseyErdosProblem163Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "29381afe2eb47554adc04f38dbddcd5d1da6b7fd837871be9e8a5ed14cf37725", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0d2e2c15cac61df002c3bbef0df6b0bf400d3662bd594f42fefa859a1395ceec"}
+  ]
+}

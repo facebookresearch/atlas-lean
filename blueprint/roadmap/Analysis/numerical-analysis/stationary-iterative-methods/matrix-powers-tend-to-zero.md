@@ -4,7 +4,9 @@ Let $A$ be an $n \times n$ complex matrix with spectral radius $\rho(A) = \max\{
 
 If $Au = \lambda u$ with $\|u\|_2 = 1$ and $|\lambda| = \rho(A)$, then $|\lambda|^k = \|A^k u\|_2$, which tends to $0$ when $A^k \to 0$. Conversely, writing $A = XJX^{-1}$ in Jordan form, each Jordan block $J_i = \lambda_i I + N_i$ with $N_i$ nilpotent of index $l_i$ has $J_i^k = \sum_{j < l_i} \binom{k}{j} \lambda_i^{k-j} N_i^j$, which tends to $0$ when $|\lambda_i| < 1$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
 

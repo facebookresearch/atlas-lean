@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-13.12`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-13.12`), CC BY 4.0.
 # Finite presentability of automorphism groups of hyperbolic groups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 13.12 (O. V. Bogopolski).
