@@ -1,3 +1,3 @@
 # Effective Sample Size
 
-Effective sample size, obtained by multiplying the sample size by the ESS multiplier.
+The effective sample size: the number of individuals `N` times the ESS multiplier.

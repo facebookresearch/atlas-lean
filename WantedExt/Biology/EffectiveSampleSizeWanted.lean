@@ -16,6 +16,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.CDF
 public import Mathlib.Analysis.Matrix.PosDef
+public import WantedExt.Biology.SibPairHasemanElstonWanted
 
 @[expose] public section
 
@@ -25,71 +26,77 @@ open Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.GeneralizedLeastSquares
 open MathlibExt.Probability.Statistics.LinearModel
 open MathlibExt.Biology.StatisticalGenetics.ProximalContamination
+open WantedExt.Biology.SibPairHasemanElstonWanted (waldNoncentrality)
 
-/-- The one-column design for a fixed genotype vector. -/
+/-- The `ι × 1` design matrix whose single column is the genotype vector `w`. -/
 def genotypeDesign {ι : Type*} (w : ι → ℝ) : Matrix ι (Fin 1) ℝ :=
   fun i _ => w i
 
-/-- The scalar estimate obtained from the repository's GLS matrix. -/
+/-- The generalized least-squares estimate of the effect of the genotype vector `w` on the
+phenotype vector `y` under the covariance `V`: the single entry of
+`glsMatrix (genotypeDesign w) V *ᵥ y`. -/
 noncomputable def glsEstimate {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w y : ι → ℝ) : ℝ :=
   (glsMatrix (genotypeDesign w) V *ᵥ y) 0
 
-/-- The covariance sandwich for the scalar GLS estimator. -/
+/-- The GLS sampling variance `(B V Bᵀ)₀₀` of the scalar estimate, where `B` is the GLS matrix of
+the one-column design `w` under `V`. -/
 noncomputable def samplingVariance {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
   let B := glsMatrix (genotypeDesign w) V
   (B * V * Bᵀ) 0 0
 
-/-- The ESS multiplier as a ratio of unrelated-regression and GLS sampling variances.
-This precision comparison also defines its extension to a null effect. -/
+/-- The ESS multiplier `samplingVariance 1 w / samplingVariance V w`: the unrelated-regression
+sampling variance (identity covariance, unit residual variance) divided by the GLS sampling
+variance under `V`. -/
 noncomputable def essMultiplier {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
   samplingVariance 1 w / samplingVariance V w
 
-/-- Effective sample size, obtained by multiplying the sample size by the ESS multiplier. -/
+/-- The effective sample size: the number of individuals `N` times the ESS multiplier. -/
 noncomputable def effectiveSampleSize {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
   (Fintype.card ι : ℝ) * essMultiplier V w
 
-/-- The multiplier obtained by using the unrelated-regression variance benchmark `1/N`. -/
+/-- The ESS multiplier with the unrelated-regression sampling variance replaced by the benchmark
+`1/N`, where `N` is the number of individuals: `(1/N) / samplingVariance V w`. -/
 noncomputable def benchmarkMultiplier {ι : Type*} [Fintype ι] [DecidableEq ι]
     (V : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
   1 / ((Fintype.card ι : ℝ) * samplingVariance V w)
 
-/-- The noncentrality of a scalar Wald test in terms of its effect and sampling variance. -/
-noncomputable def waldNoncentrality (β v : ℝ) : ℝ := β ^ 2 / v
-
-/-- The noncentral chi-square law with one degree of freedom and noncentrality `λ ≥ 0`,
-represented as the square of a unit-variance Gaussian with mean `√λ`. -/
+/-- The noncentral chi-square law with one degree of freedom and noncentrality `δ`: the law of
+the square of a unit-variance Gaussian with mean `√δ`. A negative `δ` gives the central law, as
+`√δ = 0` there. -/
 noncomputable def noncentralChiSquareOne (δ : ℝ) : Measure ℝ :=
   (gaussianReal (Real.sqrt δ) 1).map (fun z : ℝ => z ^ 2)
 
-/-- **Effective sample size of a mixed-model association test.** For a nonzero fixed genotype
-and known positive definite phenotype covariance, the GLS estimate has the displayed scalar
-form, reciprocal-information variance, and a one-degree-of-freedom noncentral chi-square Wald
-law. Its noncentrality is `β²` times genotype information, and rejection above a central
-chi-square critical value has the corresponding noncentral survival probability.
+/-- **Effective sample size of a mixed-model association test.** Let `V` be a positive definite
+covariance on a nonempty finite set of `N` individuals and `w ≠ 0` a fixed genotype vector, and
+write `q = wᵀV⁻¹w`, `v` for the GLS sampling variance and `vLR` for the sampling variance with
+identity covariance. Then `q > 0` and `v = 1/q > 0`, and for every phenotype vector `y` the GLS
+estimate is `wᵀV⁻¹y / q` and the mixed-model statistic is the square of the estimate divided by
+`v`. For a phenotype `Y ∼ N(βw, V)`, with no intercept or covariates, the estimate has variance
+`v`, the statistic has the noncentral `χ²₁` law with noncentrality `β²/v = β²q` (the central
+`χ²₁` law when `β = 0`), and for `0 < α < 1` and the central `χ²₁` critical value `c` with
+`F_{χ²₁}(c) = 1 - α` the statistic exceeds `c` with probability `1 - F_{χ²₁(β²/v)}(c)`, which is
+`α` when `β = 0`; for `Y_LR ∼ N(βw, I)` the least-squares estimate has variance `vLR`.
 
-The ESS multiplier is the variance ratio, hence the ratio of noncentralities for `β ≠ 0`.
-Multiplying it by `N` gives ESS. Standardization `wᵀw = N` makes the unrelated-regression
-benchmark `1/N` exact. Otherwise the stated relative-error bound specifies how an error in
-that benchmark propagates to the multiplier; no numerical accuracy is assumed for `≈`.
-
-For square-integrable mean-zero random genotypes, the quadratic-form expectation is exactly
-the covariance trace, without coordinate independence. The trace approximation replaces
-observed benchmark information by its expectation; it does not assert concentration.
-The two spectral formulas describe this expectation for unrelated individuals and families.
-The family formula `λ/(σa² λ + σr²)` includes zero eigenvalues; the displayed nested reciprocal
-form is asserted when all eigenvalues are nonzero, as its divisions require.
-
-The finite sample law here uses known covariance; variance components estimated by REML
-and asymptotic likelihood-ratio power are not additional hypotheses of this Gaussian model.
+Further `vLR = 1/(wᵀw)`; the ESS multiplier `vLR/v` equals the ratio of the two noncentralities
+for every `β ≠ 0` and equals `q/(wᵀw)`, the effective sample size is `Nq/(wᵀw)`, and the
+benchmark multiplier is `q/N`. If `wᵀw = N`, then `vLR = 1/N`, the multiplier is `q/N` and the
+effective sample size is `q`; if `|N vLR - 1| ≤ ε` with `ε ≥ 0`, then the multiplier is within
+`ε q/N` of `q/N`. For a random genotype `W` with square-integrable, mean-zero coordinates and
+covariance matrix `S`, `E[WᵀAW] = tr(AS)` for every matrix `A`, and the benchmark multiplier of
+`W` is integrable with mean `tr(V⁻¹S)/N`. If `V = σg²G + σr²I` with `G` symmetric with
+eigenvalues `λᵢ`, then `tr(V⁻¹)/N = N⁻¹ ∑ᵢ (σg²λᵢ + σr²)⁻¹`; if `V = σa²K + σr²I` with `K`
+positive semidefinite with eigenvalues `λᵢ`, then `tr(V⁻¹K)/N = N⁻¹ ∑ᵢ λᵢ/(σa²λᵢ + σr²)`, which
+is `N⁻¹ ∑ᵢ (σa² + σr²/λᵢ)⁻¹` when every `λᵢ` is nonzero.
 
 Source: A. Ziyatdinov, J. Kim, D. Prokopenko, F. Privé, F. Laporte, P.-R. Loh, P. Kraft and
 H. Aschard, "Estimating the effective sample size in association studies of quantitative
 traits", G3: Genes, Genomes, Genetics (2021), jkab057, Methods Eqs. (1)–(4), (15)–(17),
-(22)–(25) and Results Eqs. (26)–(30), https://doi.org/10.1093/g3journal/jkab057. -/
+(22)–(25) and Results Eqs. (26)–(30), https://doi.org/10.1093/g3journal/jkab057. The source does
+not prove the relative-error bound or the form of the family trace with zero eigenvalues. -/
 public theorem_wanted effective_sample_size {ι : Type*} [Fintype ι] [DecidableEq ι]
     [Nonempty ι] (V : Matrix ι ι ℝ) (hV : V.PosDef) (w : ι → ℝ) (hw : w ≠ 0) :
     let N : ℝ := Fintype.card ι
