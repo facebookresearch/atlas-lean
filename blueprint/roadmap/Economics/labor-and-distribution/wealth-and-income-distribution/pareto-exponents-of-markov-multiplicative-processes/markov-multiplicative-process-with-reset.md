@@ -22,11 +22,13 @@ and for $z \in \mathcal I$ let $A(z)$ be the matrix with entries $\pi_{n n'}\, \
 
 Let $\mathcal I_- = \{z \in \mathcal I : \rho(A(z)) < 1\}$. In a stationary process, $p$ is the stationary distribution of $J_t$, $q_n = \sum_{n'} \pi_{n n'} (1 - \upsilon_{n n'})$ is the probability of reset from type $n$, and $r = \sum_n p_n q_n$ is the probability of reset.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of a Markov chain and matrices; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
