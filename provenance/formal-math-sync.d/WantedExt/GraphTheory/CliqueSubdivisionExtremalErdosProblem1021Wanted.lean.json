@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CliqueSubdivisionExtremalErdosProblem1021Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "649ff9cd70d1d9cb47c05d2f601a0b420d137ab338baeaa444aca705e805613a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "44ec80625368af3e87cee0769e8024af460f63afe24160992985c5ba4b51f72c"}
+  ]
+}
