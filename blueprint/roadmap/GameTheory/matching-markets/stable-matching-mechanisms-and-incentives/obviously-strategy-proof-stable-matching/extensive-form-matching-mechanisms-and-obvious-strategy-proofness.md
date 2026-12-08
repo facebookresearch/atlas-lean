@@ -15,11 +15,13 @@ A profile $\bar p$ *passes through* $n$ if, on every edge $e$ of the path from t
 
 $I$ is *obviously strategy-proof* (OSP) for a man $m$ if, for every node $n$ with $Q(n) = m$, and all profiles $\bar p$ and $\bar p'$ passing through $n$ such that $p_m$ and $p'_m$ diverge at $n$, man $m$ weakly prefers $C^I_m(\bar p)$ to $C^I_m(\bar p')$ under $p_m$. That is, his worst outcome from acting truthfully at $n$ is at least his best outcome from any deviation there. $I$ is OSP if it is OSP for every man. A matching rule is *OSP-implementable* if it equals $C^I$ for some OSP mechanism $I$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition uses only finite trees, preference lists and matchings.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
