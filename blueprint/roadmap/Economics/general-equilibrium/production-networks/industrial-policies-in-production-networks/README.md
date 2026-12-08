@@ -21,4 +21,4 @@ Distortions drive production elasticities above expenditure shares. Influence, t
 
 ## Sources
 
-- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Sections 2–5 and Appendix A. Locators are to the working paper draft of October 2017.
+- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Sections II–IV. The pages on distortion centrality accumulating upstream and in a vertical economy give locators to the October 2017 working paper; the others give the published article's.

@@ -32,7 +32,6 @@ As in [interconnections and tail comovements](interconnections-and-tail-comoveme
 
     Dividing by $1 - \rho$ gives the identity. $B$ is stochastic.
 
-    *Domar weights.* $v'^{\top} = \beta^{\top}B\mathcal L$, and $\beta^{\top}B = \beta^{\top}$ when $\beta = \frac1n\mathbf 1$, because $\mathbf 1^{\top}J = \mathbf 1^{\top}$. So $v' = v$.
 
 2. $I - \mu I = (1-\mu)I$, so $v^{\top} = \beta^{\top}/(1-\mu)$. For any $\mathcal L'$, $\mathcal L' = B\mathcal L$ holds with $B = (1-\mu)\mathcal L'$. This is nonnegative because $\mathcal L' = \sum_k\mu^kA'^k \ge 0$, and its rows sum to
 

@@ -18,7 +18,7 @@ Fix integers $d \ge 2$ and $\tilde d \ge 1$, let $n = d + (d - 1)\tilde d$, and 
 
     $$\hat v_1 = \frac{1 + (1-\alpha)(d-1)}{n}, \qquad \hat v_i = \frac{1 + (1-\alpha)(\tilde d - 1)}{n} \ (2 \le i \le d), \qquad \hat v_i = \frac{\alpha}{n} \ \text{otherwise}.$$
 
-4. The asymptotic orders of $\|v\|_2$ and $\|\hat v\|_2$ follow from the explicit influence vectors of part 3.
+4. Along such sequences, $\|v\|_2 = \Theta(1)$ and $\|\hat v\|_2 = \Theta(d/n + d^{-1/2})$.
 
 ## Depends on
 

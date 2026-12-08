@@ -31,4 +31,4 @@ A proof must:
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.2, Proposition 5.1. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 18–19.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.2, Proposition 5.1. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402), whose numbering differs from the published article; the published wording may differ. Pages 18–19. Also the published Supplementary Material, Lemma 6.

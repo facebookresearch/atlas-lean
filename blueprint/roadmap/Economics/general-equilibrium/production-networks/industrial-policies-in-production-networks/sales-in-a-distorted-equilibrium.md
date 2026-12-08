@@ -14,7 +14,7 @@ Multiplying market clearing $Q_j = Y_j + \sum_iM_{ij}$ by $P_j$ and writing $s_j
 
 $$WL = \sum_iWL_i = \sum_i\omega^L_is_i = Y\beta^{\top}(I - \Omega)^{-1}\omega^L.$$
 
-This is positive, since $\beta \ge 0$ with $\sum_j\beta_j = 1$, $(I - \Omega)^{-1} \ge I$ and $\omega^L > 0$. Dividing $s$ by $WL$ gives the formula. ∎
+This is positive, since $W > 0$ and $L > 0$. Dividing $s$ by $WL$ gives the formula. ∎
 
 ## Depends on
 
@@ -26,4 +26,4 @@ None.
 
 ## Sources
 
-- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section II.B, equation (5) and Definition 2 (pp. 1893–1894).
+- E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section II.C, the Domar weight in vector form (p. 1894).

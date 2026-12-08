@@ -2,9 +2,9 @@
 
 Consider a [distorted equilibrium](distorted-equilibrium.md) with every $Q_i > 0$, with public expenditure as in [distortion centrality and social returns](distortion-centrality-and-social-returns.md).
 
-- *(Sales subsidy.)* A subsidy $\tau_i$ per dollar of sector $i$'s revenue, financed by $E$, has social marginal return
+- *(Sales subsidy.)* A subsidy $\tau_i$ per dollar of sector $i$'s revenue, financed by cutting $G$, has social marginal return
 
-    $$SR^{\text{Sales}}_i = -\dfrac{dC/d\tau_i}{dE/d\tau_i}\Bigm|_{\tau_i = 0}.$$
+    $$SR^{\text{Sales}}_i = -\dfrac{dC/d\tau_i}{dG/d\tau_i}\Bigm|_{\tau_i = 0}.$$
 
 Suppose the perturbed equilibria are differentiable at zero.
 
@@ -23,7 +23,7 @@ Suppose the perturbed equilibria are differentiable at zero.
 
 A proof must:
 
-- for the sales subsidy, show that it scales all of sector $i$'s first-order conditions by $1 + \tau_i$, like a subsidy on every input at once, and that the resulting private return is one.
+- for the sales subsidy, show that it scales all of sector $i$'s first-order conditions by $1 + \tau_i$, like a subsidy on every input at once, and apply [distortion centrality and social returns](distortion-centrality-and-social-returns.md) to each input.
 
 ## Sources
 

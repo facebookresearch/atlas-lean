@@ -11,8 +11,6 @@ Consider a *symmetric* state: $M_i = M$, $\mu_i = \mu \ge 1$ and $z_i = 1$ for e
 
 1. The supplier centralities are all equal, and so are the consumer centralities.
 
-    $$\tilde\beta_i = \frac{1}{N\,(1 - c(1-\alpha))}, \qquad \tilde\alpha_i = \frac{d\,\alpha}{1 - d(1-\alpha)}.$$
-
 2. When $\sigma = 1$, $\tilde\alpha_i = 1$. If moreover markups are constant, then
 
     $$\dfrac{\partial\log C}{\partial\log f_i} = -\dfrac{1}{N\alpha(\varepsilon - 1)}$$
@@ -23,7 +21,7 @@ So in regular Cobb–Douglas economies the output effect of fixed-cost shocks gr
 
 **Proof.**
 
-1. Since $\Omega \ge 0$ has all row sums equal to $1 - \alpha$, $\Omega\mathbf 1 = (1-\alpha)\mathbf 1$. The equal column sums give $\mathbf 1^{\top}\Omega = (1-\alpha)\mathbf 1^{\top}$. The spectral radius of $\Omega$ is at most its maximal row sum $1 - \alpha$. So $I - c\Omega$ and $I - d\Omega$ are invertible, with convergent Neumann series, when $c(1-\alpha), d(1-\alpha) < 1$.
+1. Write $c = \tilde M^{\sigma-1}\mu^{-\sigma}$ and $d = \mu^{1-\sigma}\tilde M^{\sigma-1}$. Since $\Omega \ge 0$ has all row sums equal to $1 - \alpha$, $\Omega\mathbf 1 = (1-\alpha)\mathbf 1$. The equal column sums give $\mathbf 1^{\top}\Omega = (1-\alpha)\mathbf 1^{\top}$. The spectral radius of $\Omega$ is at most its maximal row sum $1 - \alpha$. So $I - c\Omega$ and $I - d\Omega$ are invertible, with convergent Neumann series, when $c(1-\alpha), d(1-\alpha) < 1$.
     - $\mathbf 1^{\top}(I - c\Omega) = (1 - c(1-\alpha))\mathbf 1^{\top}$, so
 
         $$\tilde\beta^{\top} = \frac1N\mathbf 1^{\top}(I - c\Omega)^{-1} = \frac{1}{N(1 - c(1-\alpha))}\mathbf 1^{\top}.$$
@@ -49,4 +47,4 @@ So in regular Cobb–Douglas economies the output effect of fixed-cost shocks gr
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.5, Definition 5.2 and Proposition 5.10. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Page 27.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Section 5.5, Definition 5.2 and Proposition 5.10. Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402), whose numbering differs from the published article; the published wording may differ. Page 27.

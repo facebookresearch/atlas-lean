@@ -25,4 +25,4 @@ A proof must:
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Appendix A, Lemmas A.2 and A.3 (the latter is the statement of [competitive networks are equivalent to reweighted household demand](competitive-networks-are-equivalent-to-reweighted-household-demand.md)). Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ, whose numbering differs from the published article. Pages 38–40.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Appendix A, Lemmas A.2 and A.3 (the latter is the statement of [competitive networks are equivalent to reweighted household demand](competitive-networks-are-equivalent-to-reweighted-household-demand.md)). Locators are to the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402), whose numbering differs from the published article; the published wording may differ. Pages 38–40.

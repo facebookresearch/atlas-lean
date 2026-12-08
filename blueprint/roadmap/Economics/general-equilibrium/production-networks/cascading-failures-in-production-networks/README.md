@@ -28,4 +28,4 @@ Love of variety and markups make the effective input-output weights depend on th
 
 ## Sources
 
-- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Sections 2–5 and Appendices A–E, the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402); the published wording may differ., whose numbering differs from the published article; and the published Supplementary Material, Appendix C.
+- D. R. Baqaee, "Cascading failures in production networks", *Econometrica* 86(5):1819–1838, 2018, <https://doi.org/10.3982/ECTA15280>: Sections 2–5 and Appendices A–E, the working paper in the Society for Economic Dynamics 2016 Meeting Papers (no. 402), whose numbering differs from the published article (the published wording may differ); and the published Supplementary Material, Appendix C.

@@ -4,7 +4,7 @@ In a [distorted equilibrium](distorted-equilibrium.md) with every $Q_i > 0$, sup
 
 **Theorem.** $\dfrac{d\ln W}{d\ln z_i} = \dfrac{d\ln C}{d\ln z_i} = \mu_i$.
 
-Without distortions $\Sigma = \Omega$ and $\mu = \gamma$, so part 1 contains Hulten's theorem for consumption.
+Without distortions $\Sigma = \Omega$ and $\mu = \gamma$, so the theorem contains Hulten's theorem for consumption.
 
 ## Depends on
 
