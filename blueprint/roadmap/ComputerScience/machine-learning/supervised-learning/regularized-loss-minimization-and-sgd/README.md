@@ -6,3 +6,4 @@
 - [Stability and oracle inequality of Tikhonov-regularized loss minimization](tikhonov-rlm-stability-and-oracle-inequality.md)
 - [Learnability by ridge regression](ridge-regression-learnability.md)
 - [Oracle inequality for Soft-SVM](soft-svm-oracle-inequality.md)
+- [Nonconvex optimization and loss landscapes](nonconvex-optimization-and-landscapes/README.md)

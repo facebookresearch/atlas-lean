@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SymmetricGroupEqualCharacterDegreesKourovka16Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.67 (A.
-Moretó). UnsolvedMath record UM-00701259 (`KOU-16.67`), dataset ulamai/UnsolvedMath v1.8.0.
+Moretó). UnsolvedMath record UM-00701259 (`KOU-16.67`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Ordinary irreducible characters of `Sₙ` correspond to equivalence classes of irreducible complex
 representations, and the degree is the dimension; so the target asks for `k` pairwise inequivalent
