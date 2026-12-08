@@ -92,7 +92,8 @@ noncomputable def varianceShare (g : ℝ → ℝ) (τ : ℝ) (A B : Set ℝ) : �
   (∫ x in A ∩ Ioo 0 1, ∫ S in B ∩ Ioi 0, g S * varianceWeight τ S x) /
     baseTotal g τ
 
-/-- The pleiotropic scaling model of Eyre-Walker, *PNAS* 107 (2010), 1752–1756,
+/-- **Shares of trait variance under the pleiotropic scaling model.** The pleiotropic scaling
+model of Eyre-Walker, *PNAS* 107 (2010), 1752–1756,
 https://doi.org/10.1073/pnas.0906182107, Model equations 1, 3, 6 and 7, Results and Discussion.
 
 A stationary diploid Wright–Fisher population has semidominant deleterious alleles with
