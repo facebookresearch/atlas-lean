@@ -12,7 +12,9 @@ If $k \ge 1$ the right side is at most $\big(\sum_{i \le d}\binom{n}{i}\big) k^{
 
 Induct on $n$ by splitting off the first point. A labeling of the remaining points that extends with $s$ labels at the new point is counted once among the tails and at least $s - 1 \le \binom{s}{2}$ times among pairs of labels; for each unordered pair of labels, the tails extending with both labels of the pair N-shatter only sets of at most $d - 1$ points, since adding the new point to such a set would give an N-shattered set of size one larger. Pascal's rule for the sum closes the induction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [N-shattering](../natarajan-dimension-and-the-natarajan-lemma/nshatters.md)
 - [Natarajan dimension at most d](../natarajan-dimension-and-the-natarajan-lemma/ndim-le.md)
