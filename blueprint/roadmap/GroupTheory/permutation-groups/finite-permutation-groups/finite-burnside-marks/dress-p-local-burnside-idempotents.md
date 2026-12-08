@@ -29,8 +29,13 @@ marks agree on idempotents.
 
 For existence, let $f$ be the indicator of one residual class. At $H$,
 choose a Sylow $p$-subgroup $P_H$ of $W_GH=N_G(H)/H$. For each $w\in P_H$
-let $K_w$ be the inverse image of $\langle w\rangle$ in $N_G(H)$. As
-$K_w/H$ is a $p$-group, $O^p(K_w)=O^p(H)$. Consequently
+let $K_w$ be the inverse image of $\langle w\rangle$ in $N_G(H)$. The
+$p$-group $K_w/H$ acts on $X^H$ with fixed points $X^{K_w}$, so the two
+marks agree modulo $p$ on every finite $G$-set and hence have the same
+kernel after reduction modulo $p$ on $A(G)$. Dress's Proposition 1(d)
+then gives $G$-conjugate residuals. Subgroup monotonicity gives
+$O^p(H)\leq O^p(K_w)$; conjugacy gives equal finite orders, so
+$O^p(K_w)=O^p(H)$. Consequently
 
 $$
 \sum_{w\in P_H} f([K_w])=|P_H|\,f([H]).
@@ -64,5 +69,5 @@ individual coordinate indicators.
 
 ## Sources
 
-- Andreas Dress, *A Characterisation of Solvable Groups*, Math. Z. 110 (1969), 213–217 — [published scan](https://gdz.p.sub.uni-goettingen.de/download/pdf/PPN266833020_0110/LOG_0032.pdf), diagonal marks (6)–(7), Proposition 1(d) and its orbit congruence, and the prime-set generalization following Proposition 2, pp. 214–217.
-- Benjamin Böhme, *Multiplicativity of the idempotent splittings of the Burnside ring and the G-sphere spectrum*, Adv. Math. 347 (2019), 904–939 — [author version](https://arxiv.org/abs/1802.01938v3), §3.1, especially Theorem 3.4.
+- Andreas Dress, *A Characterisation of Solvable Groups*, Math. Z. 110 (1969), 213–217 — [published scan](https://gdz.p.sub.uni-goettingen.de/download/pdf/PPN266833020_0110/LOG_0032.pdf), diagonal marks (6)–(7), Proposition 1(d), p. 215, for equality of mod-$p$ mark kernels if and only if the $p$-residuals are conjugate; its orbit congruence for normal $p$-extensions, p. 216; and the prime-set generalization following Proposition 2, pp. 216–217.
+- Benjamin Böhme, *Multiplicativity of the idempotent splittings of the Burnside ring and the G-sphere spectrum*, Adv. Math. 347 (2019), 904–939 — [author version](https://arxiv.org/abs/1802.01938v3), §3.1, especially Theorem 3.4, and Lemma 4.12(a) for subgroup monotonicity of the residual.

@@ -1,42 +1,28 @@
 # Mark coordinates of the $p$-local Burnside factors
 
-Let $G$ be finite, $p$ prime, and $R=A(G)_{(p)}$ with localized mark map
-$m_{(p)}$. For a $p$-perfect subgroup $L\leq G$, set
-$F_L=\{[H]:[O^p(H)]=[L]\}$, a set of $G$-conjugacy classes. The localization
-$R[(\epsilon_L^G)^{-1}]$ at the Dress idempotent identifies as a unital ring
-with $\epsilon_L^G R$, whose unit is $\epsilon_L^G$. Its mark map restricted
-to $F_L$ is injective, with image exactly
+Let $G$ be a finite group, $p$ a prime, and $R=A(G)_{(p)}$. For a $p$-perfect subgroup $L\leq G$, let $e=\epsilon_L^G$ be its Dress idempotent. The localization $R[e^{-1}]$ is canonically isomorphic to $eR$, with unit $e$. The product of the canonical localization maps
 
 $$
-\{u\in\mathbb Z_{(p)}^{F_L}:\text{ the extension of }u\text{ by zero lies in }m_{(p)}(R)\}.
+R\longrightarrow\prod_{[L]} R[(\epsilon_L^G)^{-1}]
 $$
 
-In these coordinates the localization map takes $x\in R$ to
-$(\phi_H(x))_{[H]\in F_L}$. The product of these localization maps over the
-$G$-conjugacy classes of $p$-perfect subgroups is a ring isomorphism.
+is a ring isomorphism, where $[L]$ runs over the $G$-conjugacy classes of $p$-perfect subgroups of $G$.
 
 ## Proof sketch
 
-The map $x\mapsto\epsilon_L^G x$ is surjective onto $\epsilon_L^G R$,
-with kernel $(1-\epsilon_L^G)R$. It takes $\epsilon_L^G$ to the unit of this
-ring, so the induced map on localizations sends $x/(\epsilon_L^G)^n$ to
-$\epsilon_L^G x$. Its inverse sends $\epsilon_L^G x$ to $x/1$, which is
-well defined since $\epsilon_L^G$ becomes a unit. In mark coordinates this
-projection multiplies by the indicator of $F_L$, retaining precisely those
-coordinates. Conversely,
-if the marks of $x$ vanish off $F_L$, the projection has the same marks as
-$x$ and hence equals $x$. The idempotents are orthogonal and sum to $1$ by
-their marks, so summing the factors inside $R$ inverts the product map.
+The ring map $x\mapsto ex$ sends $e$ to the unit of $eR$. Its induced map $R[e^{-1}]\to eR$ has inverse $ex\mapsto x/1$: the idempotent $e$ becomes $1$ in the localization. The Dress idempotents are pairwise orthogonal and sum to $1$, so the inverse to the product map, with factors written as $eR$, sums the components in $R$.
+
+The localized mark homomorphism gives $\phi_H(ex)=\phi_H(e)\phi_H(x)$. By the Dress mark formula this is $\phi_H(x)$ when $O^p(H)$ is conjugate to $L$ in $G$, and zero otherwise.
 
 ## Depends on
 
 - [Dress’s $p$-local Burnside idempotents](dress-p-local-burnside-idempotents.md)
-- [The mark homomorphism of finite group actions](finite-set-mark-homomorphism.md)
 
 ## Proof depends on
 
+- [The mark homomorphism of finite group actions](finite-set-mark-homomorphism.md)
 - [Induced map on localizations away from an element](../../../../RingTheory/ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md)
 
 ## Sources
 
-- Benjamin Böhme, *Multiplicativity of the idempotent splittings of the Burnside ring and the G-sphere spectrum*, Adv. Math. 347 (2019), 904–939 — [author version](https://arxiv.org/abs/1802.01938v3), Theorem 3.4, Corollary 3.7 and Remark 3.11.
+- Benjamin Böhme, *Multiplicativity of the idempotent splittings of the Burnside ring and the G-sphere spectrum*, Adv. Math. **347** (2019), 904–939 — [author version](https://arxiv.org/abs/1802.01938v3), §3.1, pp. 17–18, for $P=\{p\}$, injectivity of the localized mark map, and Theorem 3.4; §3.2, Corollary 3.7 and Remark 3.11, p. 19, for the ring product and the individual localizations.
