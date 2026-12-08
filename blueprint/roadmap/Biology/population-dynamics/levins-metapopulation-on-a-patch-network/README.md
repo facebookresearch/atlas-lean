@@ -1,5 +1,7 @@
 # Levins metapopulation on a patch network
 
+- [Metacommunity dispersal and spatial coexistence](metacommunity-dispersal/README.md)
+
 ## The model and its persistence number
 
 - [Vector field of the Levins model on a patch network](field.md)
