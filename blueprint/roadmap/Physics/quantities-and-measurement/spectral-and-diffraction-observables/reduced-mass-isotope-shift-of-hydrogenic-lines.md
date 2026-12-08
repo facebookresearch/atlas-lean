@@ -16,19 +16,19 @@ $$
 
 which exceeds $1$.
 
-The model keeps only the reduced-mass effect: fine structure, hyperfine structure and nuclear-size effects shift the lines too, but by much less. For the Balmer-alpha line, $\delta \approx 2.7 \times 10^{-4}$, a shift of about 0.18 nm.
-
-## Depends on
-
-- [Rydberg formula for inverse transition wavelengths](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/wavelength-inv-eq-rydberg-wavenumber.md)
-
-## Proof depends on
-
-- [Rydberg formula for inverse transition wavelengths](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/wavelength-inv-eq-rydberg-wavenumber.md)
+The model keeps only the reduced-mass effect.
 
 ## Expansion
 
 The Rydberg frequency $R_\nu = m k^2/(2\hbar^2 h)$ is linear in the mass, so $1/\lambda_X$ is $\mu_X$ times a factor common to both atoms and nonzero for $n_1 \ne n_2$; dividing gives part 1, and $\mu_H/\mu_D$ simplifies to the displayed ratio. The function $M \mapsto 1 + m_e/M$ is strictly decreasing, giving part 2, with the bound the limit $M_D \to \infty$. Part 3 solves $1 - \delta = (1 + m_e/M_D)/(1 + \varepsilon)$ for $m_e/M_D = \varepsilon - \delta(1 + \varepsilon)$, positive exactly under the stated bound.
+
+Statement prerequisites:
+
+- [Rydberg formula for inverse transition wavelengths](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/wavelength-inv-eq-rydberg-wavenumber.md)
+
+Proof prerequisites:
+
+- [Rydberg formula for inverse transition wavelengths](../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/wavelength-inv-eq-rydberg-wavenumber.md)
 
 ## Sources
 
