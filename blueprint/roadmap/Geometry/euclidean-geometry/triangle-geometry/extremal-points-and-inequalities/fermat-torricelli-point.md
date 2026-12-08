@@ -12,16 +12,6 @@ If instead $\angle BAC \ge 2\pi/3$, then $A$ is the only minimizer of $f$: $f(A)
 
 So the Fermat point is the geometric median of the three vertices. In the first case it is the first isogonic center, the common point of the lines joining each vertex to the apex of the equilateral triangle erected outward on the opposite side.
 
-## Expansion
-
-Statement prerequisites:
-
-None among the graph's pages: the statement uses only distances and unoriented angles, defined in its opening.
-
-Proof prerequisites:
-
-None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
-
 ## Sources
 
 - Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §§352 and 355, pp. 218–222, https://archive.org/details/bwb_P9-AFM-481.
