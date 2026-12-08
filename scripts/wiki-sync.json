@@ -103286,6 +103286,7 @@
 "MathlibExt.Combinatorics.Additive.ThreeAPFreeValuesWanted.capSet_dim_three": "bb318b9fb9b7f76b",
 "MathlibExt.Combinatorics.Additive.ThreeAPFreeValuesWanted.rothNumberNat_five_to_fourteen": "a74ac535ee75d795",
 "MathlibExt.Combinatorics.Additive.isAdditiveSystem_iff_existsUnique": "0ed9cef377f77b97",
+"MathlibExt.Combinatorics.AdditiveEnergySmallDoublingWanted.additive_energy_small_doubling_bridge": "ffdede9a3e82df53",
 "MathlibExt.Combinatorics.AffineMapIterateRepetitionErdosProblem481Wanted.affineExpand": "202caa156134ea98",
 "MathlibExt.Combinatorics.AffineMapIterateRepetitionErdosProblem481Wanted.affineIterateHasRepetition": "e426124f84c683aa",
 "MathlibExt.Combinatorics.AffineMapIterateRepetitionErdosProblem481Wanted.affineIterateHasRepetition_holds": "ceb8a11541812e54",
