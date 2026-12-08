@@ -376,7 +376,9 @@ private def avoidEquiv (n : ℕ) :
   left_inv e := Subtype.ext (decode_encodeWord 0 0 _ ((good_iff false _).mpr e.property))
   right_inv e := Subtype.ext (encode_decodeWord 0 0 _ ((good_iff true _).mpr e.property))
 
-/-- **Mansour–Safadi Theorem 15.** Write $\bar{I}_n(B)$ for the set of signed inversion
+/-- **The two five-pattern sets below differ by one bar and are Wilf-equivalent.**
+
+Write $\bar{I}_n(B)$ for the set of signed inversion
 sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
 one of $00$, $01$, $10$ with a bar over each barred letter. Then for every $n \ge 0$,
 $|\bar{I}_n(\{\bar{1}\bar{0}, \bar{0}0, \bar{0}1, 0\bar{0}, 1\bar{0}\})| =
