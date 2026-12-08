@@ -26208,6 +26208,7 @@
   "WantedExt/Biology/Ecology/TreeGrassFireWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/Ecology/TwoPatchRandomInflationWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
+  "WantedExt/Biology/EffectCompartmentHysteresisWanted": {"to": "Biology/pharmacokinetics", "title": "Receptor occupancy and response"},
   "WantedExt/Biology/EffectiveReproductionRatioWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/EffectiveSampleSizeRelevanceNetworkWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Data selection for network reverse engineering"},
   "WantedExt/Biology/EffectiveSampleSizeWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
