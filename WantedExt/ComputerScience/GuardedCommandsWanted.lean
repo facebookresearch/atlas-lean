@@ -25,8 +25,8 @@ structure Arm (Guard : Type*) (Statement : Type*) where
   head : Statement
   tail : List Statement
 
-/-- Basic statements, alternatives, and repetitions. Head-and-tail arm collections are finite
-and nonempty; selection treats them as sets, without priority or multiplicity. -/
+/-- Statements: basic statements, alternatives `if … fi` and repetitions `do … od`, each construct
+with a nonempty list of arms given as a first arm and the rest. -/
 inductive Stmt (Basic : Type*) (Guard : Type*) where
   | basic (stmt : Basic)
   | alternative (first : Arm Guard (Stmt Basic Guard))
@@ -34,14 +34,20 @@ inductive Stmt (Basic : Type*) (Guard : Type*) where
   | repetition (first : Arm Guard (Stmt Basic Guard))
       (rest : List (Arm Guard (Stmt Basic Guard)))
 
-/-- Pending statements execute in list order; normal termination returns a state, whereas
-abort returns no state. -/
+/-- Configurations: `run pending state` (the statements still to execute, in list order, from
+`state`), `done state` (normal termination in `state`), or `abort`. -/
 inductive Config (Basic : Type*) (Guard : Type*) (State : Type*) where
   | run (pending : List (Stmt Basic Guard)) (state : State)
   | done (state : State)
   | abort
 
-/-- Operational data satisfying the guarded-command selection and execution laws. -/
+/-- Operational semantics of guarded commands: a selection relation `select arms state arm` that
+holds exactly when `arm` is one of `arms` with a true guard in `state` (so it depends only on which
+arms occur), and a step relation on configurations in which a finished run moves to `done`, a basic
+statement steps by `execBasic`, an alternative aborts when every guard is false and otherwise runs
+a selected body, a repetition exits when every guard is false and otherwise runs a selected body
+and then repeats, `done` and `abort` have no steps, and a repetition that terminates properly ends
+in a state where every guard is false. -/
 structure Semantics (Basic : Type*) (Guard : Type*) (State : Type*)
     (eval : Guard → State → Bool) (execBasic : Basic → State → State → Prop) where
   select : List (Arm Guard (Stmt Basic Guard)) → State → Arm Guard (Stmt Basic Guard) → Prop
