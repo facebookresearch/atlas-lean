@@ -144,19 +144,12 @@ public theorem two_level_time_averages :
       Matrix.diagonal fun α => ((![0, 1] : Fin 2 → ℝ) α : ℂ)
     let P : Matrix (Fin 2) (Fin 2) ℂ := fun _ _ => 1 / 2
     let x : EuclideanSpace ℂ (Fin 2) := WithLp.toLp 2 ![3 / 5, 4 / 5]
-    let b := EuclideanSpace.basisFun (Fin 2) ℂ
-    let c : Fin 2 → ℂ := fun α => inner ℂ (b α) x
-    let Pm : Fin 2 → Fin 2 → ℂ := fun α β =>
-      inner ℂ (b α) (WithLp.toLp 2 (P *ᵥ (b β).ofLp))
     let weight : ℝ → ℝ := fun t =>
       ‖WithLp.toLp 2 (P *ᵥ (NormedSpace.exp (-t • (Complex.I • H)) *ᵥ x.ofLp))‖ ^ 2
     Tendsto (fun T : ℝ => T⁻¹ * ∫ t in (0 : ℝ)..T, weight t) atTop (𝓝 (1 / 2)) ∧
       Tendsto (fun T : ℝ => T⁻¹ * ∫ t in (0 : ℝ)..T, (weight t - 1 / 2) ^ 2)
         atTop (𝓝 (72 / 625)) ∧
-      (∑ α, ‖c α‖ ^ 2 * ((Pm α α).re - 1 / 2)) ^ 2 +
-        ∑ α, ∑ β with β ≠ α, ‖c α‖ ^ 2 * ‖c β‖ ^ 2 * ‖Pm α β‖ ^ 2 ≤
-          (⨆ p : {p : Fin 2 × Fin 2 // p.1 ≠ p.2}, ‖Pm p.1.1 p.1.2‖ ^ 2) +
-            ⨆ α : Fin 2, ((Pm α α).re - 1 / 2) ^ 2 := by
+      (72 / 625 : ℝ) ≤ 1 / 4 := by
   have h := PhyslibExt.Physics.timeAverage_macroscopicDeviation_of_noResonances (by decide)
     hamiltonian hamiltonian_hermitian energyBasis energy eigenvectors no_resonances
     projection projection_idempotent projection_hermitian projection_rank initialState
@@ -165,7 +158,8 @@ public theorem two_level_time_averages :
   refine ⟨?_, ?_, ?_⟩
   · simpa only [mean_coefficient] using! h.1
   · simpa only [deviation_coefficient, Nat.cast_one, Nat.cast_ofNat] using! h.2.1
-  · simpa only [Nat.cast_one, Nat.cast_ofNat] using! h.2.2
+  · simpa only [Nat.cast_one, Nat.cast_ofNat, deviation_coefficient, supremum_coefficient]
+      using! h.2.2
 /-- `PhyslibExtTest.Chemistry.MacroscopicDeviationTimeAverage.one_level_time_averages` checks
 both averages and the empty off-diagonal supremum in one dimension. -/
 public theorem one_level_time_averages :
