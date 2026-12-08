@@ -52,7 +52,7 @@ set of sites that hold mutants.
   resulting fixation probabilities, and `ρ_A^N = (1 - b̄ / ā) / (1 - (b̄ / ā)^N)` for `ā ≠ b̄`,
   `ρ_A^N = 1 / N` for `ā = b̄`.
 * `Environment.isNeutral_iff_of_homogeneous`: with homogeneous rates and `N ≥ 2`, neutrality holds
-  exactly when `ā = b̄`. For `N = 1` every environment is neutral.
+  exactly when `ā = b̄`.
 * `Environment.fixationProb_two_sites`, `Environment.swap_fixationProb_two_sites`: the fixation
   probabilities with two sites in two environments, and `Environment.isNeutral_iff_two_sites`:
   neutrality then holds exactly when `a_0 a_1 = b_0 b_1`.
@@ -66,9 +66,14 @@ The fixation probability from a set `S` is the limit of `Pⁿ(S, all sites)`, wh
 identified as the solutions of the first-step equations with boundary values `0` at the empty set
 and `1` at all sites (`Matrix.limUnder_pow_apply_eq_of_harmonic`). `ρ_{e_i,A}` is defined at one
 site of environment `i`, and `Environment.fixationProbFrom_singleton` shows that the site does not
-matter. The fixation probability depends on the environment, not only on the two mass functions:
-with two sites, `a = (1, 3)` together with `b = (2, 5)` or with `b = (5, 2)` gives the same mass
-functions but the fixation probabilities `23/60` and `17/48` (see the tests).
+matter.
+
+`Environment.isNeutral_iff_of_homogeneous` assumes `N ≥ 2`, which the source leaves out: with
+`N = 1` the single mutant already occupies the only site, both fixation probabilities equal `1`,
+and the tests check a population of one that is neutral although `ā ≠ b̄`. The fixation
+probability depends on the environment, not only on the two mass functions: with two sites,
+`a = (1, 3)` together with `b = (2, 5)` or with `b = (5, 2)` gives the same mass functions but the
+fixation probabilities `23/60` and `17/48` (see the tests).
 
 ## References
 
@@ -137,7 +142,7 @@ noncomputable def residentMass (x : ℝ) : ℝ :=
   ∑ i ∈ univ.filter (fun i => E.residentRate i = x), (E.siteCount i : ℝ) / N
 
 /-- **Mean mutant rate.** For the environment `E` with `N` sites,
-`ā = (1 / N) ∑_i N_i a_i`, the rate of a mutant on a uniformly chosen site.
+`ā = (1 / N) ∑_i N_i a_i`, the mean rate of a mutant on a uniformly chosen site.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
@@ -145,7 +150,7 @@ noncomputable def meanMutantRate : ℝ :=
   (∑ i, (E.siteCount i : ℝ) * E.mutantRate i) / N
 
 /-- **Mean resident rate.** For the environment `E` with `N` sites,
-`b̄ = (1 / N) ∑_i N_i b_i`, the rate of a resident on a uniformly chosen site.
+`b̄ = (1 / N) ∑_i N_i b_i`, the mean rate of a resident on a uniformly chosen site.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2. -/
@@ -546,7 +551,8 @@ resident placed on a uniformly chosen site of a population of mutants.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, which defines neutrality as `ρ_A^N = ρ_B^N`, the equality of the fixation probabilities
-of a randomly placed mutant and of a randomly placed resident. -/
+of a randomly placed mutant and of a randomly placed resident; the equivalence of this condition
+with `IsNeutral` for heterogeneous rates is derived here. -/
 theorem isNeutral_iff : E.IsNeutral ↔ ∑ v, E.fixationProbFrom {v} =
     ∑ v, limUnder atTop fun n => (E.transition ^ n) (univ.erase v) ∅ := by
   unfold IsNeutral
@@ -749,9 +755,7 @@ private theorem ratio_ne {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) {N : ℕ} (hN : 
 mutant rate equals the mean mutant rate `ā` and every resident rate equals the mean resident rate
 `b̄`, then the mutant type is neutral relative to the resident type exactly when `ā = b̄`.
 
-Source's version: the equivalence is stated there with no bound on `N`. For `N = 1` the single
-mutant already occupies the only site, so both fixation probabilities equal `1` and every
-environment is neutral.
+Source's version: the equivalence is stated there with no bound on `N`.
 
 Source: K. Kaveh, A. McAvoy and M. A. Nowak, Royal Society Open Science 6 (2019), 181661,
 Section 2, after Eq. (2.2). -/
