@@ -27,7 +27,9 @@ finishing a turn, a message, your timer); never wait in a loop.
 ## Agents
 
 - One author per task and one reviewer per pull request; each keeps it until
-  it merges. Never start a second agent on the same thing.
+  it merges. Never start a second agent on the same thing, except a second
+  reviewer where step 1 of [atlas-review-pr](../atlas-review-pr/SKILL.md)
+  allows one; never a second author on a task.
 - Give each agent a short prompt: the skill to follow, the task or pull
   request, and the commit you saw.
 - Agents don't start helpers of their own: model quotas and session limits
