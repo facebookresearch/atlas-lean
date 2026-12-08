@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/DigitalBinomialTheorem.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "96bbfc2cd5ef436bce117867cb7d3aad57db6b0cb614f2c25dcb52bcd6031daa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "88442e00677b2968d42469dcb311a79f2d8c57ab02139ffee947c2f02bddd0f8"}
+  ]
+}
