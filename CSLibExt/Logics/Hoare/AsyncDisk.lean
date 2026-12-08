@@ -149,7 +149,7 @@ noncomputable def model (size : ℕ) (Value : Type*) : Model size Value where
   write_spec _ _ _ := rfl
   sync_spec _ _ := rfl
   crash_spec before after := by
-    show (∀ i, CrashCell (before i) (after i)) ↔ _
+    change (∀ i, CrashCell (before i) (after i)) ↔ _
     refine forall_congr' fun i => ?_
     cases before i <;> rfl
   crashThenRecover_spec _ _ _ := Iff.rfl
