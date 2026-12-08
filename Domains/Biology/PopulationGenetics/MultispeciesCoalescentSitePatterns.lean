@@ -757,9 +757,9 @@ theorem IsIsmlEstimate.eq {x : SitePattern → ℕ} {S : RootedTriple}
   by_contra hne
   exact (ismlLikelihood_lt hx p hne).not_ge (h S p)
 
-/-- **Independent-sites likelihood selects the majority site pattern** (Zhu and Yang 2021,
-Theorem 3). Three species evolve under the multispecies coalescent with a molecular clock and
-the Jukes–Cantor model; `S` is one of the three rooted species trees.
+/-- **Cherry-pattern probabilities and the independent-sites likelihood of three-species trees.**
+(Zhu and Yang 2021, Theorem 3). Three species evolve under the multispecies coalescent with a
+molecular clock and the Jukes–Cantor model; `S` is one of the three rooted species trees.
 
 1. If the true species tree is `S`, with any parameters `p`, the site pattern in which the two
    cherry species agree is strictly more probable than each of the two other patterns in which

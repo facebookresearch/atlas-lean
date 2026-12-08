@@ -31,7 +31,7 @@
 - [Separating sets recorded by the PC adjacency phase](pc-adjacency-sepset.md)
 - [Separating sets are stored symmetrically](pc-adjacency-sepset-symm.md)
 - [For a symmetric oracle recorded sets separate both orders](pc-adjacency-sepset-of-symmetric.md)
-- [The PC adjacency phase reads only ordered queries](pc-adjacency-congr.md)
+- [Agreement on ordered queries gives the same PC adjacency result](pc-adjacency-congr.md)
 
 ## The d-separation and law oracles
 
@@ -46,8 +46,8 @@
 ## The unfaithful XOR collider
 
 - [XOR collider network](xor-net.md)
-- [Answer table of the XOR law](xor-table.md)
-- [The XOR collider has the edge from the first root to the child](xor-net-adj-zero-two.md)
+- [The empty-conditioning-set oracle on three nodes](xor-table.md)
+- [Adjacency of nodes 0 and 2 in the XOR collider](xor-net-adj-zero-two.md)
 - [The PC adjacency phase deletes every edge on the XOR table](pc-adjacency-xor-table-skeleton-adj.md)
 - [Separating sets on the XOR answer table are empty](pc-adjacency-xor-table-sepset.md)
 - [Joint law of the XOR collider](xor-net-joint-apply.md)
