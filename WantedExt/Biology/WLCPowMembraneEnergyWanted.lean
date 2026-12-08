@@ -164,8 +164,8 @@ def Energy.total (E : Energy) : ℝ := E.inPlane + E.bending + E.area + E.volume
 
 /-- **WLC–POW red-cell membrane potential energy.** For a finite nondegenerate closed embedded
 triangulated membrane, positive `kBT`, real `n > 0` with `n ≠ 1`, positive spring parameters and
-extensions `0 < lᵢ/lmᵢ < 1`, positive area/volume targets, and nonnegative penalty coefficients,
-for springs that are uniform (`Springs.Uniform`) or stress-free for the membrane
+extensions `0 < lᵢ/lmᵢ < 1`, positive area/volume targets, and nonnegative bending and penalty
+coefficients, for springs that are uniform (`Springs.Uniform`) or stress-free for the membrane
 (`Springs.StressFree`), construct the four energy components (in-plane, bending, area and volume)
 and the equilibrium-length predicate for each spring.
 The first projection contains the components; their sum is `Energy.total`. The second
