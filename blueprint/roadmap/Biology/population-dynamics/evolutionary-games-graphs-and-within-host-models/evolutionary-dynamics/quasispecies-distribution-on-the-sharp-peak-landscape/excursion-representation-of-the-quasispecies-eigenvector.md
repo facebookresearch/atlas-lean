@@ -1,14 +1,14 @@
 # Excursion representation of the quasispecies eigenvector
 
-**Setting.** Let $E$ be a finite genotype space, $f:E\to(0,\infty)$ a fitness function and $M$ a mutation matrix with all entries positive (hypothesis (H)). Stationary solutions of Eigen's quasispecies system are probability vectors $x$ with
+**Setting.** Let $E$ be a finite nonempty genotype space, $f:E\to(0,\infty)$ a fitness function and $M$ a stochastic mutation matrix (each row sums to $1$) with all entries positive (hypothesis (H)). Stationary solutions of Eigen's quasispecies system are probability vectors $x$ with
 
 $$
 x(u)\sum_{v\in E}x(v)f(v)=\sum_{v\in E}x(v)f(v)M(v,u)\qquad(u\in E).
 $$
 
-Under (H) the Perron–Frobenius theorem applied to $fM=(f(u)M(u,v))$ gives a unique such solution: the normalized left Perron eigenvector, with mean fitness equal to the Perron eigenvalue $\lambda$.
+Under (H) there is a unique such solution $x$; let $\lambda=\sum_{v\in E}x(v)f(v)$ be its mean fitness.
 
-**Theorem.** Let $(S_n)_{n\ge0}$ be the Markov chain on $E$ with transition matrix $M$, $E_w$ its law started at $w$, and $\tau_w=\inf\{n\ge1:S_n=w\}$. For any $w\in E$ the unique solution is
+**Theorem.** Let $(S_n)_{n\ge0}$ be the Markov chain on $E$ with transition matrix $M$, $E_w$ the expectation for the chain started at $w$, and $\tau_w=\inf\{n\ge1:S_n=w\}$. For any $w\in E$ the unique solution is
 
 $$
 x(u)=\frac{E_w\Bigl(\sum_{n=0}^{\tau_w-1}\mathbf 1_{\{S_n=u\}}\,\lambda^{-n}\prod_{k=0}^{n-1}f(S_k)\Bigr)}{E_w\Bigl(\sum_{n=0}^{\tau_w-1}\lambda^{-n}\prod_{k=0}^{n-1}f(S_k)\Bigr)} ,\qquad u\in E .
@@ -19,6 +19,10 @@ Taking $w=u$ gives
 $$
 x(u)=\frac{1}{E_u\Bigl(\sum_{n=0}^{\tau_u-1}\lambda^{-n}\prod_{k=0}^{n-1}f(S_k)\Bigr)} .
 $$
+
+## Remarks
+
+Cerf and Dalmau state the result for the Perron–Frobenius eigenvector of $fM=(f(u)M(u,v))$ (Section 3, Theorem 12.1 and Corollary 12.2): under (H) the unique solution $x$ is the normalized left Perron eigenvector of $fM$, and $\lambda$ in the formulas above is its Perron eigenvalue. By the Perron–Frobenius theorem these agree with the solution and the mean fitness used here.
 
 ## Expansion
 

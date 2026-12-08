@@ -100,6 +100,9 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Functors preserving homology](functors-preserving-homology/README.md)
 
 - [Derived balanced tensor hom](derived-balanced-tensor-hom.md)
+- [Component](component.md)
+- [Degree](degree.md)
+- [Pure](pure.md)
 - [Balanced tensor complex](balanced-tensor-complex.md)
 
 - [Derived Hochschild homology, Morita invariance, and excision](derived-hochschild-morita-excision.md)
