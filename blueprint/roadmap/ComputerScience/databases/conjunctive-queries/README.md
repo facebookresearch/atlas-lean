@@ -166,3 +166,5 @@
 - [Mem answers](mem-answers.md)
 
 - [Database Active Domain](database-active-domain.md)
+
+- [Answers of a conjunctive query](mem-answers-iff-database-active-domain.md)
