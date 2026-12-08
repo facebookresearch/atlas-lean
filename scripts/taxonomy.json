@@ -29628,6 +29628,7 @@
   "Domains/Biology/Biophysics/HelfrichSphereStrictStability": {"to": "Biology/biophysics", "title": "Membrane electrostatics and mechanics"},
   "Domains/Biology/Biophysics/HodgkinHuxley": {"to": "Biology/mathematical-neuroscience", "title": "Hodgkin–Huxley model"},
   "Domains/Biology/Biophysics/HodgkinHuxleyCurrent": {"to": "Biology/mathematical-neuroscience", "title": "Hodgkin–Huxley equilibria under an applied current"},
+  "Domains/Biology/Biophysics/IndirectResponse": {"to": "Biology/pharmacokinetics", "title": "Receptor occupancy and response"},
   "Domains/Biology/Biophysics/IntegrateAndFire/FirstHit": {"to": "Biology/mathematical-neuroscience", "title": "Leaky integrate-and-fire neuron"},
   "Domains/Biology/Biophysics/IntegrateAndFire/Frequency": {"to": "Biology/mathematical-neuroscience", "title": "Leaky integrate-and-fire neuron"},
   "Domains/Biology/Biophysics/IntegrateAndFire/Trajectory": {"to": "Biology/mathematical-neuroscience", "title": "Leaky integrate-and-fire neuron"},
