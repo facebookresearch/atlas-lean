@@ -1,0 +1,19 @@
+# Reduction by intermediates preserves recurrence
+
+This page concerns a stochastic reaction network whose eliminated species are intermediates, with every reaction that consumes them taken as fast. It asks whether the reduced network on the core species classifies states as transient or positive recurrent, and groups them into irreducible components, in the same way as the full network.
+
+**Setting.** A stochastic reaction network on species $\mathcal S = \mathcal S_{\mathrm{core}} \cup \mathcal U$ has $n$ species, and the $p$ species of $\mathcal S_{\mathrm{core}}$ are the core species. It is a continuous-time Markov chain on $\mathbb Z^{n}_{\ge 0}$ in which a reaction $r : y \to y'$ fires with intensity $\lambda_r(x)$ and moves the state from $x$ to $x + y' - y$. The intensities satisfy $\lambda_r(x) > 0 \iff x \ge y$ for each reaction $r : y \to y'$ (as for mass-action kinetics). A state is written $x = (z, u)$, with core part $z \in \mathbb Z^p_{\ge0}$ and $\mathcal U$-part $u$. The reactions in $\mathcal R_f$ are called fast. Assume $\mathcal R_f$ is *proper* with respect to $\mathcal U$: every species of $\mathcal U$ lies on a *fast chain*, a sequence of reactions $y_0\to y_0', y_1\to y_1',\dots,y_l\to y_l'$, the first producing $\mathcal U$ from a $\mathcal U$-free complex and the others fast, with $y_0$ and $y_l'$ free of $\mathcal U$ and the $\mathcal U$-part of $y_j$ equal to that of $y_{j-1}'\ne0$ for $j\ge1$.
+
+A *walk* $w$ through $\mathcal U$ is a fast chain $r_1, \dots, r_l$ with $l \ge 2$, whose first reaction $r_1$ is a reaction outside $\mathcal R_f$ that creates a $\mathcal U$-species from a $\mathcal U$-free reactant. Write $\xi_i = y_i' - y_i$ for the reaction vector of $r_i$ and $x_j = (z,0) + \xi_1 + \dots + \xi_j$. The walk intensity is $\Lambda_w(z) = \lambda_{r_1}(z,0) \prod_{j=2}^{l} \lambda_{r_j}(x_{j-1}) \big/ \sum_{r} \lambda_r(x_{j-1})$, where the sum runs over the fast reactions whose reactant contains the same $\mathcal U$-species as the reactant of $r_j$, and $0/0 = 0$. So $\Lambda_w$ is the entry rate times the probability of that exit route. The *reduced network* on the core species keeps the reactions in which no $\mathcal U$-species appears, with intensities $\lambda_r(z,0)$. It replaces each walk $w$ through $\mathcal U$ by a single reaction, whose net change is the core part of $\xi_1 + \dots + \xi_l$ and whose intensity is $\Lambda_w(z)$. Walks with the same net reaction add their intensities.
+
+For an irreducible component $E \subseteq \mathbb Z^n_{\ge0}$ of the full network, its projection $E_0$ is the set of core parts $z$ of the states $(z, 0) \in E$ with no $\mathcal U$-molecules. Here $\langle \cdot, \cdot \rangle$ is the standard inner product on $\mathbb R^n$.
+
+**Theorem.** If $\mathcal U$ consists of intermediate species (every complex containing a species of $\mathcal U$ is a single molecule of that species), $\mathcal R_f$ is the set of all reactions with a $\mathcal U$-species in the reactant, and the network is *sub-conservative* (some $c \in \mathbb R^n_{>0}$ has $\langle c, y' - y\rangle \le 0$ for every reaction $y \to y'$), then a state $(z, 0)$ is transient (resp. positive recurrent) for the full network iff $z$ is transient (resp. positive recurrent) for the reduced network, and irreducible components project onto irreducible components.
+
+## Expansion
+
+Recurrence classification transfers because intermediates are visited for finite, fast excursions, so embedded jump chains of the full and reduced networks agree on core states.
+
+## Sources
+
+- Linard Hoessly and Carsten Wiuf, "Fast reactions with non-interacting species in stochastic reaction networks", Mathematical Biosciences and Engineering 19 (2022), 2720–2749, <https://doi.org/10.3934/mbe.2022124>; numbering as in arXiv:2110.13235: Theorem 5.10.
