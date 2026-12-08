@@ -22,7 +22,8 @@ namespace WantedExt.LinearAlgebra.NearestSemiOrthogonalWanted
 open Matrix
 open scoped BigOperators Matrix.Norms.Frobenius
 
-/-- A thin singular value decomposition of `G`: `U` and `V` each have `min m n`
+/-- **Thin singular value decomposition of a real matrix.**
+The matrices `U` and `V` each have `min m n`
 orthonormal columns (`Uᵀ * U = 1` and `Vᵀ * V = 1`), the weights `σ` are
 nonnegative, and `G = U * diagonal σ * Vᵀ`. Columns for zero singular values are
 included; ordering the weights is unnecessary. -/
@@ -43,10 +44,11 @@ gives a distinct minimizer.
 The minimizer is unique exactly at rank `k`; then it is `Matrix.polarFactor G`.
 The dimensions may be zero.
 
-Sources: J. Bernstein and L. Newhouse, *Old Optimizer, New Norm: An Anthology*,
-arXiv:2409.20325v2, Proposition 4, equation (17), and Appendix B,
-equations (44)–(47); N. J. Higham, *Functions of Matrices: Theory and
-Computation*, SIAM (2008), Chapter 8, Theorems 8.3–8.4. -/
+Source: J. Bernstein and L. Newhouse, *Old Optimizer, New Norm: An Anthology*,
+arXiv:2409.20325v2, Proposition 4, equation (17), and Appendix B, equations (44)–(47).
+
+Source: N. J. Higham, *Functions of Matrices: Theory and Computation*,
+SIAM (2008), Chapter 8, Theorems 8.3–8.4. -/
 public theorem_wanted nearest_semi_orthogonal {m n : ℕ}
     (G : Matrix (Fin m) (Fin n) ℝ) :
     let k := min m n
