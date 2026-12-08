@@ -31,7 +31,7 @@ A fourteen-week course on information elicitation runs through five folders of t
 
 ## Study simple versus optimal mechanisms
 
-- **[Graduate course: simple versus optimal mechanisms](https://github.com/facebookresearch/atlas-lean/blob/ed1b01f54abd741cae48d2c5651fabdcaacb3421/docs/teaching/simple-versus-optimal-mechanisms/README.md).** Fifteen lessons on selling one item to bidders with independent values: how much revenue anonymous pricing, sequential posted pricing and the second-price auction with an anonymous reserve can lose against the optimal auction. Start with [Myerson's lemma](myerson-s-lemma-and-revenue-equivalence/README.md) and [optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md); the [Bulow–Klemperer theorem](single-parameter-auctions/bulow-klemperer-theorem.md) compares a known prior with one more bidder, and the last lesson takes up the open question of [triangular extremality](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md).
+- **[Graduate course: simple versus optimal mechanisms](https://github.com/facebookresearch/atlas-lean/blob/9eede7f9d04c312902aae84273942ea66a6b9087/docs/teaching/simple-versus-optimal-mechanisms/README.md).** Fifteen lessons on selling one item to bidders with independent values: how much revenue anonymous pricing, sequential posted pricing and the second-price auction with an anonymous reserve can lose against the optimal auction. Start with [Myerson's lemma](myerson-s-lemma-and-revenue-equivalence/README.md) and [optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md); the [Bulow–Klemperer theorem](single-parameter-auctions/bulow-klemperer-theorem.md) compares a known prior with one more bidder, and the last lesson takes up the open question of [triangular extremality](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md).
 
 These are teaching links. Only the prerequisites in each page's dependency sections determine the mathematical graph.
 
@@ -56,3 +56,27 @@ These are teaching links. Only the prerequisites in each page's dependency secti
 - [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
 
 - [The taxation principle](the-taxation-principle/README.md)
+
+- [Common-prior peer prediction](common-prior-peer-prediction/README.md)
+
+- [Finite bundle revenue](finite-bundle-revenue/README.md)
+
+- [Finite mechanism synthesis](finite-mechanism-synthesis/README.md)
+
+- [Finite revenue programs](finite-revenue-programs/README.md)
+
+- [Finite-support auction revenue](finite-support-auction-revenue/README.md)
+
+- [Graph item pricing](graph-item-pricing/README.md)
+
+- [Hidden action and observable outcomes](hidden-action-and-observable-outcomes/README.md)
+
+- [Lotteries over feasible allocations](lotteries-over-feasible-allocations/README.md)
+
+- [Multi-item revenue and lotteries](multi-item-revenue-and-lotteries/README.md)
+
+- [Revenue maximization with multiple items](revenue-maximization-with-multiple-items/README.md)
+
+- [Simple versus optimal mechanisms](simple-versus-optimal-mechanisms/README.md)
+
+- [Unit-demand item pricing](unit-demand-item-pricing/README.md)

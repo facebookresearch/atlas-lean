@@ -449,74 +449,21 @@ private theorem iteratedDirDeriv_eq_zero_of_not_mem_cube {Ψ : (Fin D → ℝ) �
   obtain ⟨j, hj⟩ := hx
   have hfcont : Continuous (fun y => iteratedDirDeriv k Ψ v y) :=
     (contDiff_iteratedDirDeriv hΨ k v).continuous
-  have hclosed : IsClosed {y : Fin D → ℝ | iteratedDirDeriv k Ψ v y = 0} :=
-    isClosed_eq hfcont continuous_const
   have htsupp : ∀ y ∈ tsupport Ψ, y j ∈ Set.Icc (0 : ℝ) 1 :=
     fun y hy => tsupport_subset_closedCube hsupp hy j (Set.mem_univ j)
-  have hzero_lt : ∀ y : Fin D → ℝ, y j < 0 → iteratedDirDeriv k Ψ v y = 0 := by
+  have hzero : ∀ y : Fin D → ℝ, y j ∉ Set.Icc (0 : ℝ) 1 → iteratedDirDeriv k Ψ v y = 0 := by
     intro y hy
     by_contra hne
-    have hyts : y ∈ tsupport Ψ :=
-      support_iteratedDirDeriv_subset k v (Function.mem_support.mpr hne)
-    exact absurd (htsupp y hyts).1 (by linarith)
-  have hzero_gt : ∀ y : Fin D → ℝ, (1 : ℝ) < y j → iteratedDirDeriv k Ψ v y = 0 := by
-    intro y hy
-    by_contra hne
-    have hyts : y ∈ tsupport Ψ :=
-      support_iteratedDirDeriv_subset k v (Function.mem_support.mpr hne)
-    exact absurd (htsupp y hyts).2 (by linarith)
-  have hupd : Continuous (fun t : ℝ => Function.update x j t) := by
-    rw [continuous_pi_iff]
-    intro i
-    by_cases h : i = j
-    · subst h
-      exact continuous_id.congr (fun t => (Function.update_self i t x).symm)
-    · exact continuous_const.congr (fun t => (Function.update_of_ne h t x).symm)
-  simp only [Set.mem_Ioo, not_and_or] at hj
-  rcases hj with hj | hj
-  · have hxle : x j ≤ 0 := le_of_not_gt hj
-    have hmem : x ∈ closure {y : Fin D → ℝ | y j < 0} := by
-      rw [mem_closure_iff_seq_limit]
-      refine ⟨fun n => Function.update x j (x j - (1 : ℝ)/(n+1)), fun n => ?_, ?_⟩
-      · change (Function.update x j (x j - (1 : ℝ)/(n+1))) j < 0
-        rw [Function.update_self]
-        have hpos : (0 : ℝ) < (1 : ℝ)/(n+1) := by positivity
-        linarith
-      · have hval : Filter.Tendsto (fun n : ℕ => x j - (1 : ℝ)/(n+1)) Filter.atTop (𝓝 (x j)) := by
-          have h0 : Filter.Tendsto (fun n : ℕ => (1 : ℝ)/(n+1)) Filter.atTop (𝓝 0) :=
-            tendsto_one_div_add_atTop_nhds_zero_nat
-          simpa using Filter.Tendsto.const_sub (x j) h0
-        have hlim2 : Filter.Tendsto (fun n : ℕ => Function.update x j (x j - (1 : ℝ)/((n:ℝ)+1)))
-            Filter.atTop (𝓝 x) := by
-          have h := (hupd.tendsto (x j)).comp hval
-          rw [Function.update_eq_self] at h
-          exact h
-        exact hlim2
-    have hcl : closure {y : Fin D → ℝ | y j < 0} ⊆ {y : Fin D → ℝ | iteratedDirDeriv k Ψ v y = 0} :=
-      closure_minimal (fun y hy => hzero_lt y hy) hclosed
-    exact hcl hmem
-  · have hxge : (1 : ℝ) ≤ x j := le_of_not_gt hj
-    have hmem : x ∈ closure {y : Fin D → ℝ | (1 : ℝ) < y j} := by
-      rw [mem_closure_iff_seq_limit]
-      refine ⟨fun n => Function.update x j (x j + (1 : ℝ)/(n+1)), fun n => ?_, ?_⟩
-      · change (1 : ℝ) < (Function.update x j (x j + (1 : ℝ)/(n+1))) j
-        rw [Function.update_self]
-        have hpos : (0 : ℝ) < (1 : ℝ)/(n+1) := by positivity
-        linarith
-      · have hval : Filter.Tendsto (fun n : ℕ => x j + (1 : ℝ)/(n+1)) Filter.atTop (𝓝 (x j)) := by
-          have h0 : Filter.Tendsto (fun n : ℕ => (1 : ℝ)/(n+1)) Filter.atTop (𝓝 0) :=
-            tendsto_one_div_add_atTop_nhds_zero_nat
-          simpa using Filter.Tendsto.const_add (x j) h0
-        have hlim2 : Filter.Tendsto (fun n : ℕ => Function.update x j (x j + (1 : ℝ)/((n:ℝ)+1)))
-            Filter.atTop (𝓝 x) := by
-          have h := (hupd.tendsto (x j)).comp hval
-          rw [Function.update_eq_self] at h
-          exact h
-        exact hlim2
-    have hcl : closure {y : Fin D → ℝ | (1 : ℝ) < y j}
-        ⊆ {y : Fin D → ℝ | iteratedDirDeriv k Ψ v y = 0} :=
-      closure_minimal (fun y hy => hzero_gt y hy) hclosed
-    exact hcl hmem
+    exact hy (htsupp y (support_iteratedDirDeriv_subset k v (Function.mem_support.mpr hne)))
+  -- Vary only the `j`-th coordinate of `x`: the derivative vanishes for `t ∉ [0, 1]`, hence, by
+  -- continuity, also on the closure `(0, 1)ᶜ` of that set, which contains `x j`.
+  have hclosed : IsClosed {t : ℝ | iteratedDirDeriv k Ψ v (Function.update x j t) = 0} :=
+    isClosed_eq (hfcont.comp (continuous_const.update j continuous_id)) continuous_const
+  have hcl : closure (Set.Icc (0 : ℝ) 1)ᶜ
+      ⊆ {t : ℝ | iteratedDirDeriv k Ψ v (Function.update x j t) = 0} :=
+    closure_minimal (fun t ht => hzero _ (by simpa using ht)) hclosed
+  rw [closure_compl, interior_Icc] at hcl
+  simpa using hcl hj
 
 private theorem support_iteratedDirDeriv_subset_cube {Ψ : (Fin D → ℝ) → ℂ}
     (hΨ : ContDiff ℝ ∞ Ψ)
@@ -654,6 +601,23 @@ private theorem mFourierCoeff_eq_integral_whole {Φ : (Fin D → ℝ) → ℂ} (
     have hjIoo : x j ∉ Set.Ioo (0 : ℝ) 1 := fun h => hj (Set.Ioo_subset_Ioc_self h)
     rw [hΦ0 x ⟨j, hjIoo⟩, mul_zero]))
 
+/-- For `g : ℝ → ℂ` vanishing outside `(0, 1)`, the integral over `ℝ` of
+`exp (-2 π i n t) * g t` is the `n`-th Fourier coefficient of `g` on `[0, 1]`. -/
+private theorem integral_exp_mul_eq_fourierCoeffOn (g : ℝ → ℂ) (n : ℤ)
+    (hg : ∀ t, t ∉ Set.Ioo (0 : ℝ) 1 → g t = 0) :
+    ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (n : ℂ) * (t : ℂ)) * g t
+      = fourierCoeffOn (by norm_num : (0 : ℝ) < 1) g n := by
+  have hfc := fourierCoeffOn_eq_integral g n (by norm_num : (0 : ℝ) < 1)
+  simp only [sub_zero, div_one, one_smul] at hfc
+  rw [hfc, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Set.Icc (0 : ℝ) 1)
+      (fun t ht => by rw [hg t (fun h => ht (Set.Ioo_subset_Icc_self h)), mul_zero]),
+    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  rw [fourier_coe_exp, smul_eq_mul]
+  congr 2
+  push_cast
+  ring
+
 private theorem inner_ibp {n : ℕ} {Ψ : (Fin (n + 1) → ℝ) → ℂ}
     (hΨ : ContDiff ℝ ∞ Ψ)
     (hsupp : Function.support Ψ ⊆ Set.pi Set.univ (fun _ => Set.Ioo (0 : ℝ) 1))
@@ -685,77 +649,17 @@ private theorem inner_ibp {n : ℕ} {Ψ : (Fin (n + 1) → ℝ) → ℂ}
     refine ⟨j, ?_⟩
     rw [insertCoord_apply_same]
     exact ht
-  have hφ'0 : ∀ t, t < 0 ∨ (1 : ℝ) < t → fderiv ℝ Ψ (insertCoord j t y)
+  have hφ'0 : ∀ t, t ∉ Set.Ioo (0 : ℝ) 1 → fderiv ℝ Ψ (insertCoord j t y)
       (Pi.single j (1 : ℝ)) = 0 := by
     intro t ht
     rw [fderiv_single_eq_iteratedDirDeriv_one]
     apply iteratedDirDeriv_eq_zero_of_not_mem_cube hΨ hsupp 1 (fun _ => j)
     refine ⟨j, ?_⟩
     rw [insertCoord_apply_same]
-    simp only [Set.mem_Ioo, not_and_or]
-    rcases ht with ht | ht
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  have hpt : ∀ (g : ℝ → ℂ) (t : ℝ),
-      Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ)) * g t
-        = (fourier (-(m j))) ((t : ℝ) : AddCircle ((1 : ℝ) - 0)) • g t := by
-    intro g t
-    rw [fourier_coe_exp, smul_eq_mul]
-    congr 1
-    congr 1
-    push_cast
-    ring
-  have hL : ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-        * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))
-      = fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
-          (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j) := by
-    have hfc := fourierCoeffOn_eq_integral
-      (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j)
-      (by norm_num : (0 : ℝ) < 1)
-    simp only [sub_zero, div_one, one_smul] at hfc
-    rw [hfc]
-    have h1 : ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-          * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))
-        = ∫ t in Set.Ioc (0 : ℝ) 1, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-            * (m j : ℂ) * (t : ℂ))
-            * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ)) := by
-      rw [← integral_Icc_eq_integral_Ioc]
-      exact (setIntegral_eq_integral_of_ae_compl_eq_zero
-        (Filter.Eventually.of_forall fun t ht => by
-          have ht' : t < 0 ∨ (1 : ℝ) < t := by
-            simp only [Set.mem_Icc, not_and_or] at ht
-            rcases ht with ht | ht
-            · exact Or.inl (lt_of_not_ge ht)
-            · exact Or.inr (lt_of_not_ge ht)
-          rw [hφ'0 t ht', mul_zero])).symm
-    rw [h1, ← intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1)]
-    apply intervalIntegral.integral_congr
-    intro t _
-    exact hpt (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) t
-  have hR : ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-          * Ψ (insertCoord j t y)
-      = fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
-          (fun t => Ψ (insertCoord j t y)) (m j) := by
-    have hfc := fourierCoeffOn_eq_integral (fun t => Ψ (insertCoord j t y)) (m j)
-      (by norm_num : (0 : ℝ) < 1)
-    simp only [sub_zero, div_one, one_smul] at hfc
-    rw [hfc]
-    have h1 : ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-          * Ψ (insertCoord j t y)
-        = ∫ t in Set.Ioc (0 : ℝ) 1, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-            * (m j : ℂ) * (t : ℂ)) * Ψ (insertCoord j t y) := by
-      rw [← integral_Icc_eq_integral_Ioc]
-      exact (setIntegral_eq_integral_of_ae_compl_eq_zero
-        (Filter.Eventually.of_forall fun t ht => by
-          have ht' : t ∉ Set.Ioo (0 : ℝ) 1 := by
-            intro hmem
-            exact ht (Set.Ioo_subset_Icc_self hmem)
-          rw [hφ0 t ht', mul_zero])).symm
-    rw [h1, ← intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1)]
-    apply intervalIntegral.integral_congr
-    intro t _
-    exact hpt (fun t => Ψ (insertCoord j t y)) t
-  rw [hL, hR]
+    exact ht
+  rw [integral_exp_mul_eq_fourierCoeffOn
+      (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j) hφ'0,
+    integral_exp_mul_eq_fourierCoeffOn (fun t => Ψ (insertCoord j t y)) (m j) hφ0]
   by_cases hm : m j = 0
   · have hzero : fourierCoeffOn (by norm_num : (0 : ℝ) < 1)
           (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ))) (m j) = 0 := by
@@ -813,6 +717,22 @@ private theorem inner_ibp {n : ℕ} {Ψ : (Fin (n + 1) → ℝ) → ℂ}
       exact h.symm
     rw [h3]
     ring
+
+/-- For `g : ℝ → ℂ`, the integral over `t` of the character `∏ᵢ exp (-2 π i mᵢ xᵢ)` at
+`x = insertCoord j t y`, times `g t`, is the character `∏ᵢ exp (-2 π i m (j.succAbove i) yᵢ)` of
+the remaining coordinates times `∫ t, exp (-2 π i mⱼ t) * g t`. -/
+private theorem integral_prod_exp_insertCoord_mul {n : ℕ} (m : Fin (n + 1) → ℤ)
+    (j : Fin (n + 1)) (y : Fin n → ℝ) (g : ℝ → ℂ) :
+    ∫ t : ℝ, (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
+        * ((insertCoord j t y i : ℝ) : ℂ))) * g t
+      = (∏ i : Fin n, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
+            * (m (j.succAbove i) : ℂ) * (y i : ℂ)))
+        * ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ)) * g t := by
+  rw [← integral_const_mul]
+  congr 1
+  funext t
+  rw [exp_prod_insertCoord m j t y]
+  ring
 
 /-- **Fourier coefficient of a coordinate derivative.** For `Ψ` smooth and supported in the open
 unit cube, the `m`-th Fourier coefficient of the periodisation of `∂Ψ/∂xⱼ` is `2 π i mⱼ` times
@@ -873,51 +793,10 @@ theorem mFourierCoeff_periodize_fderiv {Ψ : (Fin D → ℝ) → ℂ}
           * ∫ t : ℝ, (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
               * ((insertCoord j t y i : ℝ) : ℂ))) * Ψ (insertCoord j t y) := by
     intro y
-    have hsplit : ∀ t, (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
-          * ((insertCoord j t y i : ℝ) : ℂ)))
-        = Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-          * ∏ i : Fin n, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-              * (m (j.succAbove i) : ℂ) * (y i : ℂ)) :=
-      fun t => exp_prod_insertCoord m j t y
-    have hA : ∫ t : ℝ, (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
-          * ((insertCoord j t y i : ℝ) : ℂ))) * Ψ (insertCoord j t y)
-        = (∏ i : Fin n, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-              * (m (j.succAbove i) : ℂ) * (y i : ℂ)))
-            * ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-                * Ψ (insertCoord j t y) := by
-      rw [← integral_const_mul]
-      apply integral_congr_ae
-      apply Filter.Eventually.of_forall
-      intro t
-      change (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
-              * ((insertCoord j t y i : ℝ) : ℂ))) * Ψ (insertCoord j t y)
-          = (∏ i : Fin n, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-                * (m (j.succAbove i) : ℂ) * (y i : ℂ)))
-              * (Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-                  * Ψ (insertCoord j t y))
-      rw [hsplit t]
-      ring
-    have hB : ∫ t : ℝ, (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
-          * ((insertCoord j t y i : ℝ) : ℂ)))
-            * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j 1)
-        = (∏ i : Fin n, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-              * (m (j.succAbove i) : ℂ) * (y i : ℂ)))
-            * ∫ t : ℝ, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-                * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ)) := by
-      rw [← integral_const_mul]
-      apply integral_congr_ae
-      apply Filter.Eventually.of_forall
-      intro t
-      change (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)
-              * ((insertCoord j t y i : ℝ) : ℂ)))
-            * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j 1)
-          = (∏ i : Fin n, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I
-                * (m (j.succAbove i) : ℂ) * (y i : ℂ)))
-              * (Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m j : ℂ) * (t : ℂ))
-                  * fderiv ℝ Ψ (insertCoord j t y) (Pi.single j (1 : ℝ)))
-      rw [hsplit t]
-      ring
-    rw [hB, hA, inner_ibp hΨ hsupp j m y]
+    rw [integral_prod_exp_insertCoord_mul m j y
+        (fun t => fderiv ℝ Ψ (insertCoord j t y) (Pi.single j 1)),
+      integral_prod_exp_insertCoord_mul m j y (fun t => Ψ (insertCoord j t y)),
+      inner_ibp hΨ hsupp j m y]
     ring
   calc UnitAddTorus.mFourierCoeff (periodize (fun x => fderiv ℝ Ψ x (Pi.single j 1))) m
       = ∫ y, ∫ t : ℝ, (∏ i, Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (m i : ℂ)

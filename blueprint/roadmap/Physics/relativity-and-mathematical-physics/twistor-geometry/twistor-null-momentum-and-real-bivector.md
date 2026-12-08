@@ -14,10 +14,11 @@ $$
 ## Depends on
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
+- [Hermitian parametrisation of real Minkowski space](minkowski-hermitian-parametrisation.md)
 
 ## Proof depends on
 
-- [Twistor space and the incidence relation](twistor-space-and-incidence.md): the Hermitian model and its determinant convention.
+- [Hermitian parametrisation of real Minkowski space](minkowski-hermitian-parametrisation.md): the Hermitian model and its determinant convention.
 
 ## Expansion
 
