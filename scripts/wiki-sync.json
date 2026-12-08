@@ -107469,6 +107469,7 @@
 "MathlibExt.Economics.DeadweightLoss.exists_taxEquilibrium_path": "1fce0ba6070eaccb",
 "MathlibExt.Economics.DeadweightLoss.isTaxEquilibrium_linear": "a9f60c3dd0f96051",
 "MathlibExt.Economics.DeadweightLoss.linear_interior_regime": "87ddbfa572a3b674",
+"MathlibExt.Economics.DelegationProblemWithMoneyBurningWanted.delegationProblemWithMoneyBurning": "435068c367d6f637",
 "MathlibExt.Economics.EducationInvestment.PrefersEducation": "3e8fa76f578bb703",
 "MathlibExt.Economics.EducationInvestment.prefersEducation_iff": "3d72f772f806c2f5",
 "MathlibExt.Economics.EducationInvestment.presentValue": "3db432f967aa2a10",
