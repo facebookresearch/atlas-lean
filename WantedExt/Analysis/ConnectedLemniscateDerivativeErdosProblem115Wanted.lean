@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.ConnectedLemniscateDerivativeErdosProblem115Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #115, https://www.erdosproblems.com/115 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006728 (`EP-115`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006728 (`EP-115`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `p` is monic. The record's wording drops this normalization, but it is part of the problem: Erëmenko
 states the conjecture of Erdős proved by Erëmenko and Lempert for monic polynomials (A. Erëmenko, A
