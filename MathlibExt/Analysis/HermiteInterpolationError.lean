@@ -307,31 +307,12 @@ private theorem hermitePoly_eval_eq {n : ℕ} (y : Fin (n + 1) → ℝ) (f : ℝ
 linear factor there. -/
 private theorem sq_dvd_of_eval_deriv_eval_eq_zero {r : ℝ[X]} {a : ℝ}
     (hev : r.eval a = 0) (hdr : r.derivative.eval a = 0) : (X - C a) ^ 2 ∣ r := by
-  obtain ⟨s, hs⟩ := dvd_iff_isRoot.mpr hev
-  have hsder : r.derivative = s + (X - C a) * derivative s := by
-    rw [hs, derivative_mul]
-    simp [derivative_sub, derivative_X, derivative_C]
-  have hsev : s.eval a = 0 := by
-    have hcongr := congrArg (fun t => t.eval a) hsder
-    simp only [hdr, eval_add, eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul,
-      add_zero] at hcongr
-    exact hcongr.symm
-  obtain ⟨t, ht⟩ := dvd_iff_isRoot.mpr hsev
-  exact ⟨t, by rw [hs, ht]; ring⟩
-
-/-- The squared nodal polynomial has degree `2 * (n + 1)`. -/
-private theorem nodalSq_natDegree {n : ℕ} (y : Fin (n + 1) → ℝ) :
-    (∏ i, (X - C (y i)) ^ 2).natDegree = 2 * (n + 1) := by
-  classical
-  have hterm : ∀ i ∈ (Finset.univ : Finset (Fin (n + 1))),
-      ((X - C (y i)) ^ 2).natDegree = 2 := by
-    intro i _
-    rw [natDegree_pow, natDegree_X_sub_C, mul_one]
-  rw [natDegree_prod _ _ (fun i _ => pow_ne_zero 2 (X_sub_C_ne_zero _)),
-    Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul]
-  simp only [Nat.cast_id]
-  ring
+  by_cases hr : r = 0
+  · rw [hr]
+    exact dvd_zero _
+  · have hlt : 1 < r.rootMultiplicity a :=
+      (Polynomial.one_lt_rootMultiplicity_iff_isRoot hr).mpr ⟨hev, hdr⟩
+    exact (Polynomial.le_rootMultiplicity_iff hr).mp (by omega)
 
 /-- Any two degree-bounded polynomials matching in value and derivative at the nodes agree. -/
 private theorem hermite_unique {n : ℕ} {a b : ℝ} {f : ℝ → ℝ} (y : Fin (n + 1) → ℝ)
@@ -349,14 +330,21 @@ private theorem hermite_unique {n : ℕ} {a b : ℝ} {f : ℝ → ℝ} (y : Fin 
     apply sq_dvd_of_eval_deriv_eval_eq_zero
     · rw [eval_sub, hqv i, hpv i, sub_self]
     · rw [derivative_sub, eval_sub, hqd i, hpd i, sub_self]
-  have hprod : (∏ i, (X - C (y i)) ^ 2) ∣ q - p := by
-    refine Finset.prod_dvd_of_coprime ?_ (fun i _ => hdiv i)
-    intro i _ j _ hij
-    exact (Polynomial.pairwise_coprime_X_sub_C hy hij).pow
+  have hprod : (Lagrange.nodal Finset.univ y) ^ 2 ∣ q - p := by
+    have h : (∏ i, (X - C (y i)) ^ 2) ∣ q - p := by
+      refine Finset.prod_dvd_of_coprime ?_ (fun i _ => hdiv i)
+      intro i _ j _ hij
+      exact (Polynomial.pairwise_coprime_X_sub_C hy hij).pow
+    have hnod : (Lagrange.nodal Finset.univ y) ^ 2 = ∏ i, (X - C (y i)) ^ 2 := by
+      rw [Lagrange.nodal_eq]
+      exact (Finset.prod_pow _ _ _).symm
+    rwa [hnod]
   have hdeg := natDegree_le_of_dvd hprod hr
   have hr_le : (q - p).natDegree ≤ 2 * n + 1 :=
     (natDegree_sub_le _ _).trans (max_le hq hp)
-  rw [nodalSq_natDegree] at hdeg
+  have hnat : ((Lagrange.nodal Finset.univ y) ^ 2).natDegree = 2 * (n + 1) := by
+    rw [natDegree_pow, Lagrange.natDegree_nodal, Finset.card_univ, Fintype.card_fin]
+  rw [hnat] at hdeg
   omega
 
 /-! ## The error formula -/
@@ -374,16 +362,19 @@ private theorem hermite_error {n : ℕ} {a b : ℝ} (hab : a < b)
       (iteratedDeriv (2 * n + 2) f ξ / ((2 * n + 2).factorial : ℝ)) *
         ∏ i, (x - y i) ^ 2 := by
   classical
-  let V : ℝ[X] := ∏ i, (X - C (y i))
+  let V : ℝ[X] := Lagrange.nodal Finset.univ y
   have hV (z : ℝ) : V.eval z = ∏ i, (z - y i) := by
-    simp only [V, eval_prod, eval_sub, eval_X, eval_C]
+    change (Lagrange.nodal Finset.univ y).eval z = _
+    exact Lagrange.eval_nodal
   have hVroot (i : Fin (n + 1)) : V.eval (y i) = 0 := by
     rw [hV]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (sub_self _)
-  have hVdeg : V.natDegree = n + 1 := by simp [V]
+  have hVdeg : V.natDegree = n + 1 := by
+    change (Lagrange.nodal Finset.univ y).natDegree = _
+    rw [Lagrange.natDegree_nodal, Finset.card_univ, Fintype.card_fin]
   let W : ℝ[X] := V ^ 2
   have hW (z : ℝ) : W.eval z = ∏ i, (z - y i) ^ 2 := by
-    simp only [W, V, eval_pow, eval_prod, eval_sub, eval_X, eval_C, ← Finset.prod_pow]
+    simp only [W, eval_pow, hV, ← Finset.prod_pow]
   have hWroot (i : Fin (n + 1)) : W.eval (y i) = 0 := by
     rw [hW]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
@@ -395,8 +386,8 @@ private theorem hermite_error {n : ℕ} {a b : ℝ} (hab : a < b)
     omega
   have hWcoeff : W.coeff (2 * n + 2) = 1 := by
     have hVmonic : V.Monic := by
-      simp only [V]
-      exact Polynomial.monic_prod_X_sub_C y Finset.univ
+      change (Lagrange.nodal Finset.univ y).Monic
+      exact Lagrange.nodal_monic
     have hWmonic : W.Monic := by
       simp only [W]
       exact hVmonic.pow 2
