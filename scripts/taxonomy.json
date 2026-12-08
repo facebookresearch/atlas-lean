@@ -25832,6 +25832,7 @@
   "WantedExt/Biology/QuasiSteadyStateSlidingModesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Analytic steady states of reaction-network ODEs"},
   "WantedExt/Biology/QuasispeciesExcursionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/QuinticHopfWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
+  "WantedExt/Biology/QuotientCombinerWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Multiple testing with e-value weights"},
   "WantedExt/Biology/RFOptimalRefinementWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "RF-optimal gene tree refinement and completion"},
   "WantedExt/Biology/RNABranchingPolytopeWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA branching polytope and parametric folding"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
