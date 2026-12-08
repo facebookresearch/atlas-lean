@@ -16,9 +16,7 @@ is coherent, and a coherent sheaf whose fibres have constant dimension is locall
 
 ## Sources
 
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, 5.15, p. 25, and the proof of
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, 5.15, p. 25, and the proof of
   Proposition 7.1, p. 32.
-- J. S. Milne, *Algebraic Geometry*, course notes, version 5.10 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AG510.pdf>: Proposition 7.3 (c), p. 123, Theorem 10.9 (b),
+- J. S. Milne, *Algebraic Geometry*, course notes, version 5.10 (2008), <https://www.jmilne.org/math/CourseNotes/AG510.pdf>: Proposition 7.3 (c), p. 123, Theorem 10.9 (b),
   pp. 155–156, and Proposition 13.1, p. 189.
