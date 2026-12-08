@@ -26,3 +26,4 @@ Identity-by-descent (IBD) between haploid *Plasmodium* parasites: expected relat
 - [Count Category](count-category.md)
 - [Count Component](count-component.md)
 - [Pseudolikelihood](pseudolikelihood.md)
+- [IBD pseudolikelihood classification of haploid parasite genealogical relationships](ibd-pseudolikelihood-classification.md)

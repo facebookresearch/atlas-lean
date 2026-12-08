@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Epidemiology.HaploidParasiteRelatedness
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Probability.Distributions.Beta
@@ -21,7 +20,10 @@ namespace WantedExt.Biology.IBDPseudolikelihoodWanted
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval BigOperators
 
-/-- IBD summaries for a pair of haploid parasites with `C` chromosomes. -/
+/-- IBD summaries for a pair of haploid parasites with `C` chromosomes: `total ∈ [0,1]`, the
+genome-wide IBD fraction; for each chromosome `i < C`, `longest i ∈ [0,1]`, the longest IBD
+segment as a fraction of the chromosome, and `segments i`, the number of IBD segments (Wong et
+al. 2025, Methods). -/
 structure IBDFeatures (C : ℕ) where
   total : unitInterval
   longest : Fin C → unitInterval
@@ -36,7 +38,7 @@ structure BetaShapes where
 
 /-- Supplied simulation-fitting procedures. `kernelFit data y` is a fitted kernel at the
 training point `y`; kernels are normalized on the interior of the chromosome-fraction interval.
-The page does not prescribe a Beta estimator, kernel family, or bandwidth-selection rule. -/
+These rules do not prescribe a Beta estimator, kernel family, or bandwidth-selection rule. -/
 structure FittingRules where
   betaFit : List unitInterval → BetaShapes
   kernelFit : List unitInterval → unitInterval → ℝ → ℝ
@@ -45,7 +47,8 @@ structure FittingRules where
   kernel_mass : ∀ data y, ∫ x in Set.Ioo (0 : ℝ) 1, kernelFit data y x = 1
 
 /-- The Beta component fitted to the simulated genome-wide fractions. Mathlib chooses zero
-at both endpoints; on `(0,1)` this is the Gamma-normalized density in the source's Eq. (2). -/
+at both endpoints; on `(0,1)` this is the Gamma-normalized density of Eq. (2) of Wong et al.
+2025. -/
 noncomputable def totalComponent {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (x : unitInterval) : ℝ :=
   let shapes := fit.betaFit (samples.map IBDFeatures.total)
@@ -68,7 +71,9 @@ noncomputable def interiorKDE (fit : FittingRules) (data : List unitInterval) (x
   (data.map (fun y => fit.kernelFit data y x)).sum / data.length
 
 /-- Longest-segment likelihood relative to `δ₀ + δ₁ + volume.restrict (0,1)`:
-endpoint masses at zero and one, and the interior KDE weighted by its empirical mixing mass. -/
+endpoint masses at zero and one, and the interior KDE weighted by its empirical mixing mass.
+The interior KDE is weighted by the empirical interior fraction, so that the component
+integrates to one; Eq. (3) of Wong et al. 2025 prints `f_kde(x)` on `(0, 1)`. -/
 noncomputable def longestComponent {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (i : Fin C) (x : unitInterval) : ℝ :=
   if (x : ℝ) = 0 then endpointMass samples i 0
@@ -104,7 +109,8 @@ noncomputable def countComponent {C : ℕ} (samples : List (IBDFeatures C))
       (countCategory samples i (s.segments i) = countCategory samples i x)) : ℝ) + 1) /
     ((samples.length : ℝ) + ((seenCounts samples i).card : ℝ) + 1)
 
-/-- Product pseudolikelihood of the three IBD feature families, as in Eq. (1). -/
+/-- Product pseudolikelihood of the three IBD feature families, as in Eq. (1) of Wong et al.
+2025. -/
 noncomputable def pseudolikelihood {C : ℕ} (fit : FittingRules)
     (samples : List (IBDFeatures C)) (observed : IBDFeatures C) : ℝ :=
   totalComponent fit samples observed.total *
@@ -118,13 +124,14 @@ on each chromosome, and add-one-smoothed segment-count categories, including one
 The score is their product. Classify by any maximizing relationship, retaining all ties, and
 compare hypothesis sets by the ratio of their maximum scores.
 
-The genealogical IBD interpretation is supplied by
-`Domains.Biology.Epidemiology.HaploidParasiteRelatedness.expected_ibd_relatedness`.
-Simulation generation and the fitting rules are inputs, rather than a claimed fit or accuracy
-guarantee. Kernels are nonnegative, integrable, and normalized on `(0,1)` so that the interior
-component has its stated mixing mass. Chromosome and simulation counts are positive. Candidate
-and hypothesis sets are finite and nonempty; the denominator maximum is positive. The Beta
-component uses Mathlib's zero endpoint convention. No independence of the features is required.
+The interior KDE of the longest-segment component is weighted by the empirical interior
+fraction, so that the component integrates to one; Eq. (3) of the source prints `f_kde(x)` on
+`(0, 1)`. Simulation generation and the fitting rules are inputs, rather than a claimed fit or
+accuracy guarantee. Kernels are nonnegative, integrable, and normalized on `(0,1)` so that the
+interior component has its stated mixing mass. Chromosome and simulation counts are positive.
+Candidate and hypothesis sets are finite and nonempty; the denominator maximum is positive. The
+Beta component uses Mathlib's zero endpoint convention. No independence of the features is
+required.
 
 Source: W. Wong et al., "MalKinID: A classification model for identifying malaria parasite
 genealogical relationships using identity-by-descent", Genetics 229 (2025), iyae197,
