@@ -2,6 +2,8 @@
 
 Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin energy estimates and existence, finite speed of propagation via backward light-cone energies, and Friedrichs symmetric hyperbolic first-order systems.
 
+- [Bilinear form of the hyperbolic operator](hyperbolic-bilin.md)
+- [Distributional time derivative represented by a scalar and a flux](is-weak-time-deriv-hinv-on.md)
 - [Weak formulation of a second-order linear hyperbolic initial-boundary-value problem](weak-solution-of-second-order-hyperbolic-ibvp.md)
 - [Galerkin energy estimates, existence and uniqueness for second-order hyperbolic PDEs](hyperbolic-galerkin-energy-estimates-and-existence.md)
 - [Finite speed of propagation and domain of dependence for the wave equation](finite-speed-of-propagation-for-wave-equation.md)
