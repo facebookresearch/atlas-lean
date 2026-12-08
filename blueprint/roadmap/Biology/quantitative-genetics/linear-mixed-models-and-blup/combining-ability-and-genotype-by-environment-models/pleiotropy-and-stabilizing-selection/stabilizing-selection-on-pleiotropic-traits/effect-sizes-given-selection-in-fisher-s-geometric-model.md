@@ -1,6 +1,6 @@
 # Effect sizes given selection in Fisher's geometric model
 
-In the model of [allelic dynamics under pleiotropic stabilizing selection](allelic-dynamics-under-pleiotropic-stabilizing-selection.md), let mutation directions be isotropic, so that a mutation with selection coefficient $s$ is uniform on the sphere of radius $a=w\sqrt s$ in $\mathbb R^n$, and let $a_1$ be its effect on a focal trait. Then $\mathbb E(a_1\mid s)=0$,
+In the model of [allelic dynamics under pleiotropic stabilizing selection](gaussian-equilibrium-phenotype-distribution.md), let mutation directions be isotropic, so that a mutation with selection coefficient $s$ is uniform on the sphere of radius $a=w\sqrt s$ in $\mathbb R^n$, and let $a_1$ be its effect on a focal trait. Then $\mathbb E(a_1\mid s)=0$,
 
 $$\mathbb E(a_1^2\mid s)=\frac{a^2}{n}=\frac{w^2}{n}\,s,$$
 
@@ -24,7 +24,9 @@ The density of a coordinate of a uniform point on the sphere $S^{n-1}$ of radius
 
 ## Depends on
 
-- [Allelic dynamics under pleiotropic stabilizing selection](allelic-dynamics-under-pleiotropic-stabilizing-selection.md)
+- [Gaussian equilibrium phenotype distribution](gaussian-equilibrium-phenotype-distribution.md)
+- [Moments of allele-frequency change at a site](moments-of-allele-frequency-change-at-a-site.md)
+- [Underdominant selection coefficient of an allele](underdominant-selection-coefficient-of-an-allele.md)
 
 ## Sources
 
