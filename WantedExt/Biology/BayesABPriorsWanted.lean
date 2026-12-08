@@ -15,7 +15,7 @@ public import Domains.Biology.StatisticalGenetics.BayesABPriors
 namespace WantedExt.Biology.BayesABPriorsWanted
 
 open MeasureTheory ProbabilityTheory Matrix MetaMathlibExt
-open MathlibExt.Biology.StatisticalGenetics.BayesABPriors
+open Domains.Biology.StatisticalGenetics.BayesABPriors
 open scoped BigOperators ENNReal NNReal
 
 /-- **Distributional identities of the BayesA and BayesB priors.** There are finitely many nonempty

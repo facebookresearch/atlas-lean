@@ -23,7 +23,7 @@ public import Domains.Biology.StatisticalGenetics.BayesABPriors
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory MathlibExt.Biology.StatisticalGenetics.BayesABPriors
+open MeasureTheory ProbabilityTheory Domains.Biology.StatisticalGenetics.BayesABPriors
 open scoped BigOperators NNReal
 
 namespace DomainsTest.Biology.StatisticalGenetics.BayesABPriors
@@ -50,8 +50,8 @@ example (d : ℕ) (v : ℝ) : IsProbabilityMeasure (segmentGaussian d v) := by
 
 /-- Normalization leaves a probability measure unchanged. -/
 example (P : Measure ℝ) [IsProbabilityMeasure P] :
-    MathlibExt.Biology.StatisticalGenetics.BayesABPriors.normalize P = P := by
-  simp [MathlibExt.Biology.StatisticalGenetics.BayesABPriors.normalize]
+    Domains.Biology.StatisticalGenetics.BayesABPriors.normalize P = P := by
+  simp [Domains.Biology.StatisticalGenetics.BayesABPriors.normalize]
 
 /-- With zero genotype codes, the response is the intercept plus the residual. -/
 example (m n : ℕ) (d : Fin m → ℕ) (μ : ℝ)
