@@ -1,12 +1,14 @@
 # Super-Fréchet distribution
 
-A random variable $X$, and its distribution, is super-Fréchet if $X$ has the law of $f(Y)$, where $Y$ has the Fréchet distribution function $e^{-1/x}$ ($x > 0$) and $f \colon [0, \infty) \to [0, \infty)$ is strictly increasing and convex with $f(0) = 0$. For $X$ with essential infimum $0$ and distribution function $F$, write $g_F(x) = 1/(-\log F(x))$ for $x > 0$ with $0 < F(x) < 1$.
+A real-valued, almost everywhere measurable random variable $X$ on a probability space, and its probability distribution $\mu$, is super-Fréchet if $X$ has the law of $f(Y)$, where $Y$ is the identity random variable on $(\mathbb{R},\nu)$, $\nu$ is a probability measure with the Fréchet distribution function $e^{-1/x}$ ($x > 0$) and $0$ ($x \leq 0$), and $f \colon [0, \infty) \to [0, \infty)$ is strictly increasing and convex with $f(0) = 0$. Here $f$ is represented by a real-valued extension whose nonnegativity, strict increase, and convexity conditions are imposed only on $[0,\infty)$; equality in law includes almost everywhere measurability of $f$ with respect to $\nu$. For $X$ with essential infimum $0$, expressed as the essential infimum of the identity with respect to $\mu$ in the extended reals, and distribution function $F=\operatorname{cdf}\mu$, write $g_F(x) = 1/(-\log F(x))$ for $x > 0$ with $0 < F(x) < 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The statement uses only the probabilistic notions defined in it.
 
-## Proof depends on
+Proof prerequisites:
 
 This page gives a definition; there is no proof.
 
