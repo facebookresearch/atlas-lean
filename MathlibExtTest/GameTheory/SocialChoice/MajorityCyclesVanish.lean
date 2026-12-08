@@ -44,6 +44,13 @@ example (p : StrictWeakOrder (Fin 3) → ℝ) : cycleProb p 1 = 0 := by
   have h : ∀ v : Fin 1 → StrictWeakOrder (Fin 3), ¬ HasMajorityCycle v := by decide
   exact Finset.sum_eq_zero fun v _ => by simp [h v]
 
+-- Nor do two voters: each order adds at most `1` to the three margins of a cyclic direction,
+-- which a cycle needs to be positive. So `c_2 = 0` for every distribution, while Condorcet's
+-- profile above shows that `c_3 > 0` for a distribution charging its three orders.
+example (p : StrictWeakOrder (Fin 3) → ℝ) : cycleProb p 2 = 0 := by
+  have h : ∀ v : Fin 2 → StrictWeakOrder (Fin 3), ¬ HasMajorityCycle v := by decide +kernel
+  exact Finset.sum_eq_zero fun v _ => by simp [h v]
+
 /-! The point mass on `a > b > c`: its weak majority relation is the transitive order
 `a > b > c`, and `p_ab = 1 ≠ 0 = p_ba`, so majority cycles vanish. -/
 
