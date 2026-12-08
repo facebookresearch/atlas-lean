@@ -1,6 +1,6 @@
 # Expected admixed heterozygosity for independent, identically distributed sources
 
-In the setting of [admixed heterozygosity](admixed-heterozygosity-decomposition-and-lower-bound.md), let the source frequency vectors $p_1, \dots, p_K$ be independent and identically distributed random vectors in $\Delta^{J-1}$ (no rank condition is assumed), and fix $\gamma \in \Delta^{K-1}$. Then
+In the setting of [admixed heterozygosity](admixed-heterozygosity-as-a-quadratic-form.md), let the source frequency vectors $p_1, \dots, p_K$ be independent and identically distributed random vectors in $\Delta^{J-1}$ (no rank condition is assumed), and fix $\gamma \in \Delta^{K-1}$. Then
 
 $$\mathbb E[H_{\mathrm{adm}}(\gamma)] = \mathbb E[H_1] + \Big(1 - \sum_{k=1}^{K}\gamma_k^2\Big)\sum_{j=1}^{J}\operatorname{Var}[p_{1j}] ,$$
 
@@ -12,7 +12,8 @@ $$\mathbb E[H_k] = \Big(1 - \frac1J\Big)\Big(1 - \frac{1}{J\bar\alpha + 1}\Big),
 
 ## Depends on
 
-- [Heterozygosity of an admixed population](admixed-heterozygosity-decomposition-and-lower-bound.md)
+- [Admixed heterozygosity as a quadratic form](admixed-heterozygosity-as-a-quadratic-form.md)
+- [Pairwise FST in terms of heterozygosities](pairwise-fst-in-terms-of-heterozygosities.md)
 - [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
