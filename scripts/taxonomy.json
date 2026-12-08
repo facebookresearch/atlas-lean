@@ -2439,6 +2439,7 @@
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/StatisticalMechanics/MonotoneTrialCDFsWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Random perceptrons"},
+  "WantedExt/StatisticalMechanics/RuellePairPotentialWanted": {"to": "StatisticalMechanics/ensembles-and-thermodynamic-limit", "title": "Ruelle's thermodynamic limit and pressure"},
   "WantedExt/StatisticalMechanics/TwoLevelSitesEnergyShellCountsWanted": {"to": "StatisticalMechanics/spin-models", "title": "Computing the energy-shell counts of two-level sites"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
   "WantedExt/TheoryOfComputation/AbelianSandpileWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
