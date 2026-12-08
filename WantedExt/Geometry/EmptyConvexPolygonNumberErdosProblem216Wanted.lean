@@ -25,7 +25,8 @@ namespace MathlibExt.Geometry.EmptyConvexPolygonNumberErdosProblem216Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #216, https://www.erdosproblems.com/216 (status
-DISPROVED). UnsolvedMath record UM-30006771 (`EP-216`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006771 (`EP-216`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Point sets are in general position (no three collinear, the canonical
 `EuclideanGeometry.NonTrilinear`), as in Heule and Scheucher's statement of the problem (§1), where

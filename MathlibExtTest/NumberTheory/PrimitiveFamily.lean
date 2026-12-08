@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 The rank-excess consumer proof is adapted from
 `P2M/Sol/S_flt_regular.lean:2011-2025`, anthropics/fermats-last-theorem,
 commit 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC. Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Apache License, Version 2.0.
 The frozen NOTICE and ATTRIBUTION.md §3 credit the flt-regular project,
 Copyright (c) the flt-regular authors, also Apache License, Version 2.0:
 Alex J. Best, Christopher Birkbeck, Riccardo Brasca, Eric Rodriguez Boidi,

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/BergmanCyclicityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7848ff6e76e27c52af76f9072a34725f553f554a31c6a54ec2230e04ed465134", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "f6ed0d6bb729ee62e221c2cee70961ac2ce90c26f081e5cb9ad301efc489ad40"}
+  ]
+}

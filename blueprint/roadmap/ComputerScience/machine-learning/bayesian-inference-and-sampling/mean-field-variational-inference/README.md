@@ -40,6 +40,12 @@
 - [Error of an approximate mean-field iteration](dist-iterate-le-of-dist-le-mean-field-ma.md)
 - [Quadratic binary mean-field free energy](quadratic-binary-free-energy.md)
 
+## Finite ELBO to measure KL transport
+
+- [Canonical posterior PMF](posterior-pmf.md)
+- [Transport from the native KL formula to the canonical divergence](kl-div-to-measure-eq-of-real-kl.md)
+- [ELBO via the canonical finite KL](elbo-eq-log-evidence-sub-kl-div.md)
+
 ## Related topics
 
 - [Expectation–maximization algorithm](../expectation-maximization-algorithm/README.md): the evidence lower bound with the exact posterior, where it is tight.
