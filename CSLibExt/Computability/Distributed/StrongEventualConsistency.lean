@@ -36,9 +36,14 @@ transition relation, failure detector, or communication mechanism is part of the
 
 namespace Cslib.Distributed.Replication
 
-/-- Observations of one infinite history of a replicated object. Snapshot `t` is taken just
-before step `t`. The caller designates which replicas count as correct in this history;
-this is a run-level classification, not a momentary availability test. -/
+/-- Observations of one infinite history of a replicated object. Snapshot `t` is taken just before
+step `t`. The caller designates which replicas count as correct in this history; this is a run-level
+classification, not a momentary availability test. A history records, for each replica, its local
+payload at every snapshot, the finite batch of update-occurrence IDs delivered at each step, the
+method executions started, each identified by its replica and start step, and an optional completion
+step for each. A recorded completion must belong to a started execution and cannot precede its
+start; an execution may remain without a completion, and one may complete in the step in which it
+starts. -/
 structure History (Replica UpdateId State : Type*) where
   /-- The replicas treated as correct for this history, e.g. those that never crash. -/
   correct : Replica → Prop
@@ -109,8 +114,8 @@ def StrongEventualConsistency : Prop :=
 
 variable {H stateEq}
 
-/-- Under strong convergence, a tail of equal delivered sets is already a tail of equivalent
-states: apply strong convergence at the same tick on both sides. -/
+/-- Under strong convergence, for two correct replicas, a tail of equal delivered sets is already a
+tail of equivalent states: apply strong convergence at the same tick on both sides. -/
 theorem StrongConvergence.eventualConvergence (h : StrongConvergence H stateEq) :
     EventualConvergence H stateEq := by
   intro i j hi hj t hTail
