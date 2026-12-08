@@ -34,7 +34,8 @@ example : ProgramStep (some (.await Set.univ (.seq incr incr)), 0) (none, 2) :=
 
 -- Finite executions agree with the reflexive-transitive closure of a step.
 example :
-    Relation.ReflTransGen ProgramStep (some (.seq incr incr), 3) ((none : Option (Command Nat)), 5) :=
+    Relation.ReflTransGen ProgramStep (some (.seq incr incr), 3)
+      ((none : Option (Command Nat)), 5) :=
   programSteps_iff.mp (.tail (.tail (.refl _) (.seqDone (.basic _ 3))) (.basic _ 4))
 
 -- A parallel step advances one component and keeps the others.
