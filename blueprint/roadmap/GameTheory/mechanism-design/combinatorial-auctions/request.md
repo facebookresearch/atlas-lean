@@ -1,3 +1,3 @@
 # Request
 
-A nonempty request for goods.
+A request is a nonempty finite set of goods.
