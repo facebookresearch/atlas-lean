@@ -20,14 +20,6 @@ $$
 
 Equivalently, $|\Lambda_n| \to \infty$ and $|\partial_r \Lambda_n| / |\Lambda_n| \to 0$ for every $r > 0$. Expanding cubes $[-L_n, L_n]^d$, Euclidean balls $B(0, R_n)$, and sequences of convex domains with diverging inradius all satisfy Van Hove convergence; by contrast, thin slabs of fixed thickness $h > 0$ do not.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Ruelle, *Statistical Mechanics: Rigorous Results*, W. A. Benjamin, 1969, Chapter 2, Definition 2.1.1, [doi:10.1142/4090](https://doi.org/10.1142/4090).
