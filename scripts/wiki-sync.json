@@ -188662,6 +188662,8 @@
 "WantedExt.Biology.ContinuousWagnerWanted.rollingMean": "7dd3670c9a5bba24",
 "WantedExt.Biology.ContinuousWagnerWanted.rollingVariation": "2918b7edbf375ffb",
 "WantedExt.Biology.ContinuousWagnerWanted.trajectory": "c897b03e00639836",
+"WantedExt.Biology.ConvenienceRateLawWanted.activationFactor": "0b37ae6d47db07ee",
+"WantedExt.Biology.ConvenienceRateLawWanted.convenience_rate_law": "d2b58e7d93e43878",
 "WantedExt.Biology.CooperativeParasiteInvasionWanted.Matching": "1165349d8c617c35",
 "WantedExt.Biology.CooperativeParasiteInvasionWanted.Particle": "92766e9a9ab19ee4",
 "WantedExt.Biology.CooperativeParasiteInvasionWanted.State": "95599ab7bbe4da25",

@@ -18,14 +18,6 @@ $$
 
 The source introduces this law as a generalization of the reversible Michaelis–Menten rate law $E\,(k^{\mathrm{cat}}_+\tilde a-k^{\mathrm{cat}}_-\tilde b)/(1+\tilde a+\tilde b)$ for one substrate and one product (its Eq. (1)).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Origin of the terms.* The source derives the formula, for the bimolecular reaction $A+X\rightleftharpoons B+Y$ and by the same argument for other stoichiometries, from a random-order mechanism under three assumptions: substrates bind and products dissociate in any order; binding steps are reversible and much faster than the conversion step; and the binding energy of a reactant does not depend on which other reactants are bound. Under these assumptions the constants $k^{\mathrm M}$ are dissociation constants and each denominator term is the equilibrium amount of one enzyme complex relative to the free enzyme. The derivation is the source's motivation; the definition above does not assume a mechanism.
