@@ -17,7 +17,9 @@ Order all memory operations to a block in logical time as follows: bus transacti
 
 The total order matters. Even when a core's M copy briefly coexists in physical time with a stale S copy elsewhere, the invalidation is ordered before any read that could observe the new value.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cache coherence invariants](cache-coherence-invariants.md)
 

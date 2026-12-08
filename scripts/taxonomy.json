@@ -27981,6 +27981,7 @@
   "WantedExt/ComputerScience/MonogenicAffineIntVASSReachabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
   "WantedExt/ComputerScience/MonotonePolygonsWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/ComputerScience/MoserTardosWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Moser-Tardos Algorithmic Local Lemma"},
+  "WantedExt/ComputerScience/MsiSnoopingCoherenceWanted": {"to": "ComputerScience/computer-systems", "title": "Memory models and coherence"},
   "WantedExt/ComputerScience/MultiChallengeCPAWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Modes of Operation"},
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocols and Fiat–Shamir"},
   "WantedExt/ComputerScience/MultiaccuratePredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Multicalibration and Multiaccuracy"},
