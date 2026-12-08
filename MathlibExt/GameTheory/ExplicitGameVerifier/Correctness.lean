@@ -33,7 +33,8 @@ open LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left bilinPayoff_eq_right)
 players with finite action sets and real costs `c`, the native pure-deviation predicate
 `IsAdditiveApproxNashCost ε c σ` holds if and only if `0 ≤ ε` and every real mixed
 unilateral deviation `τ` satisfies `E_i(σ) ≤ E_i(τ, σ_{-i}) + ε` for every player `i`.
-This is the affine form of Tim Roughgarden, Lecture 20 §2. -/
+Roughgarden, CS364A Lecture 20, §2, gives the pure-deviation test for exact bimatrix Nash
+equilibrium. The additive cost version for finitely many players is derived here. -/
 public theorem isAdditiveApproxNashCost_iff_forall_mixed {ι : Type*} [Fintype ι]
     [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)] (ε : ℝ)
     (c : ι → (∀ i, S i) → ℝ) (σ : ∀ i, StdSimplex ℝ (S i)) :

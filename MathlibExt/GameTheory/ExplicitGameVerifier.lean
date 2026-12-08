@@ -30,9 +30,8 @@ namespace MathlibExt.GameTheory
 
 namespace ExplicitGame
 
-/-- **Exact rational expected payoff.** Given raw rational action weights `w`, one weight
-per pure action of each player, the expected payoff of player `p`: the sum over all
-finite pure profiles `s` of `(∏ i, w i (s i)) * payoff p s`. -/
+/-- The rational payoff sum is `∑ s, (∏ i, w i (s i)) * G.payoff p s`. It is player `p`'s
+expected payoff under independent play when each player's weights are nonnegative and sum to one. -/
 public def rationalExpectedPayoff (G : ExplicitGame)
     (w : (i : Fin G.numPlayers) → G.Strategy i → ℚ) (p : Fin G.numPlayers) : ℚ :=
   ∑ s : G.Profile, (∏ i, w i (s i)) * G.payoff p s
