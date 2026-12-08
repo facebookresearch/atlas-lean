@@ -29,16 +29,20 @@ noncomputable def weightedMutations {k : ℕ} (w l : Fin k → ℕ) : ℝ :=
 noncomputable def rho {k : ℕ} (n : ℕ) (w l : Fin k → ℕ) : ℝ :=
   weightedMutations w l / (n : ℝ)
 
-/-- Estimated variance of rho from observed link counts; this is a statistic, not a variance
-operator on random variables. -/
+/-- Estimated variance of rho from observed link counts, `(∑ i, w i ^ 2 * l i) / n ^ 2`, with
+`w i` the descendant-sample count and `l i` the mutation count of link `i`; this is a statistic,
+not a variance operator on random variables. -/
 noncomputable def estimatedRhoVariance {k : ℕ} (n : ℕ) (w l : Fin k → ℕ) : ℝ :=
   (∑ i, (w i : ℝ) ^ 2 * (l i : ℝ)) / (n : ℝ) ^ 2
 
-/-- Region-specific lineage-age estimate at mutation rate `u` per year. -/
+/-- Region-specific lineage-age estimate at mutation rate `u` per year: rho divided by the rate,
+`rho n w l / u`. -/
 noncomputable def regionTime {k : ℕ} (n : ℕ) (u : ℝ≥0) (w l : Fin k → ℕ) : ℝ :=
   rho n w l / (u : ℝ)
 
-/-- Combined lineage-age estimate from two regions typed in `n` and `m` samples. -/
+/-- Combined lineage-age estimate from two regions typed in `n` and `m` samples at mutation rates
+`u` and `v`: `(∑ i, w i * l i + ∑ i, z i * r i) / (n * u + m * v)`, the summed weighted mutation
+counts of both regions divided by `n * u + m * v`. -/
 noncomputable def pooledTime {k : ℕ} (n m : ℕ) (u v : ℝ≥0)
     (w z l r : Fin k → ℕ) : ℝ :=
   (weightedMutations w l + weightedMutations z r) /
