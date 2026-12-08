@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.GolodGroupQuotientResiduallyFiniteKourovka12Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.102 (V. P.
-Shunkov). UnsolvedMath record UM-00700918 (`KOU-12.102`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700918 (`KOU-12.102`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A Golod group (Kourovka 9.76) is the subgroup `⟨1 + x₁ + I, …, 1 + x_r + I⟩`, `r ≥ 2`, of the
 adjoint group of `F / I`, `F` the free non-unital associative algebra on `x₁, …, x_r` over a field

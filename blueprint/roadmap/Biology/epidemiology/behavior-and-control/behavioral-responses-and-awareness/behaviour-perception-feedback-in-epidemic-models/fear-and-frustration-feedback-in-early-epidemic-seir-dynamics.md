@@ -23,7 +23,7 @@ which is positive iff $0<\beta-\gamma<\gamma/\omega^*$.
 
 Without fear the linear growth rate is governed by $\beta-\gamma$. Fear saturates the effective transmission at $\beta\omega^*/(1+\omega^*)$ for large incidence, so the endemic plateau of new infections exists iff that saturated rate is below $\gamma$, i.e. $\beta-\gamma<\gamma/\omega^*$; otherwise frustration erodes distancing faster than fear can suppress transmission and the outbreak escapes. The planar Jacobian at the endemic state has negative trace and positive determinant with real eigenvalues for this direct-feedback system, which rules out oscillations; the source shows that adding delayed perception variables can instead produce damped oscillations or limit cycles, matching repeated waves.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)

@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.SquarefreeBinomialDensityErdosProblem378Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (status
-PROVED). UnsolvedMath record UM-30006845 (`EP-378`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006845 (`EP-378`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Natural density is `Set.HasDensity` (MathlibExt). The two questions are separate targets, each for
 every `r`. formal-conjectures has no statement of this problem.

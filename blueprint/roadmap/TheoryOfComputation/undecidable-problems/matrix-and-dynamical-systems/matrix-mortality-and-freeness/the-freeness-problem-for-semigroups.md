@@ -2,11 +2,9 @@
 
 The freeness problem over a semigroup is the decision problem whose instances are finite sets of its elements and whose question is whether the set is a code: distinct finite sequences of elements of the set must have distinct products.
 
-Let $S$ be a semigroup whose elements have a computable representation. A subset $X\subseteq S$ is a *code* if for all $m,n\ge1$ and $x_1,\dots,x_m,y_1,\dots,y_n\in X$, the equality $x_1x_2\cdots x_m=y_1y_2\cdots y_n$ is possible only when $m=n$ and $x_i=y_i$ for every $i$; equivalently, $X$ freely generates the subsemigroup $X^+$ and is a minimal generating set of it.
+Let $S$ be a semigroup whose elements have a computable representation. A subset $X\subseteq S$ is a *code* if for all $m,n\ge1$ and $x_1,\dots,x_m,y_1,\dots,y_n\in X$, the equality $x_1x_2\cdots x_m=y_1y_2\cdots y_n$ is possible only when $m=n$ and $x_i=y_i$ for every $i$.
 
-The *freeness problem over $S$*, $\mathrm{Free}[S]$, asks, given a finite subset $X\subseteq S$, whether $X$ is a code; for $k\ge1$, $\mathrm{Free}(k)[S]$ is its restriction to $k$-element subsets. Freeness of $X^+$ is a different question: $X^+$ is free iff some code $Y\subseteq X$ satisfies $X\subseteq Y^+$.
-
-Relevant semigroups include the free monoid $\mathbb W=\{0,1\}^*$ under concatenation, the direct product $\mathbb W\times\mathbb W$ with componentwise concatenation, and the multiplicative semigroups $\mathbb N^{d\times d}$, $\mathbb Z^{d\times d}$ and $\mathbb Q^{d\times d}$ of square matrices.
+The *freeness problem over $S$*, $\mathrm{Free}[S]$, asks, given a finite subset $X\subseteq S$, whether $X$ is a code; for every natural number $k$, $\mathrm{Free}(k)[S]$ is its restriction to $k$-element subsets. Freeness of $X^+$ is a different question: $X^+$ is free iff some code $Y\subseteq X$ satisfies $X\subseteq Y^+$.
 
 ## Depends on
 
@@ -18,7 +16,18 @@ None.
 
 ## Remarks
 
-Over a free monoid $\Sigma^*$ the freeness problem is decidable (Sardinas and Patterson), and over $\mathbb W\times\mathbb W$ it is decidable for two-element sets, since $\{x,y\}$ is not a code iff its two elements commute. For a single matrix the problem is decidable in polynomial time over $\mathbb Q^{d\times d}$. Over $\mathbb N^{3\times3}$ it is undecidable (Klarner, Birget and Satterfield, 1991).
+**The source's claims beyond the statement above.** Cassaigne and Nicolas, Section 1.1, after Definition 1.1: "Or, in other words, a subset $X$ of a semigroup $S$ is a code iff no element of $S$ has more than one factorization over $X$." Definition 1.7: "For every integer $k \ge 1$, define Free$(k)$ … as the following problem: given a $k$-element subset $X \subseteq S$, decide whether $X$ is a code." (symbol elided: $[S]$)
+
+Example 1.9: "The decidability of Free$\big[\Sigma^{\star}\big]$ for any finite alphabet $\Sigma$ was proven by Sardinas and Patterson in 1953."
+
+Example 1.10: "The $2$-element set $\left\{\mathbf{x},\mathbf{y}\right\}$ is not a code iff $x_{i}y_{i}=y_{i}x_{i}$ for every $i\in\llbracket 1,d\rrbracket$. Hence, if $\Sigma_{i}$ is finite for every $i\in\llbracket 1,d\rrbracket$ then Free$(2)\big[\Sigma_{1}^{\star}\times\Sigma_{2}^{\star}\times\dotsb\times\Sigma_{d}^{\star}\big]$ is decidable."
+
+Example 1.11: "For each integer $d\geq 1$, Free$(1)\big[\mathbb{Q}^{d\times d}\big]$ is decidable in polynomial time [35] (see also Sect. 2). However, Klarner, Birget, and Satterfield proved in 1991 that Free$\big[\mathbb{N}^{3\times 3}\big]$ is undecidable."
+
+## Related topics
+
+- [Is Code](is-code.md)
+- [Freeness Problem](freeness-problem.md)
 
 ## Sources
 
