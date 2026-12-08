@@ -20,4 +20,4 @@ $$
 
 ## Sources
 
-- M. B. Ruskai, "Another short and elementary proof of strong subadditivity of quantum entropy", Reports on Mathematical Physics 60(1):1-12, 2007, Section 2.1 (left and right multiplication), statement (II) of Section 2.2, and Section 2.4, eqs. (16)-(17).
+- M. B. Ruskai, "Another short and elementary proof of strong subadditivity of quantum entropy", Reports on Mathematical Physics 60(1):1-12, 2007, Section 2.1 (left and right multiplication), statement (II) of Section 2.2, and Section 2.4, eqs. (16)-(17). These sections give the left and right multiplication operators, the inverse quadratic form and the completion of the square. They do not give the singular-case attainment and double-sum formula in the eigenbasis form stated here.
