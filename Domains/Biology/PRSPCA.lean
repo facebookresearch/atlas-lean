@@ -464,9 +464,7 @@ the selection controls type I error, including dependent settings and ties.
 Source: B. J. Coombes, A. Ploner, S. E. Bergen et al., "A principal component approach to
 improve association testing with polygenic risk scores", Genetic Epidemiology 44 (2020),
 Methods, "Polygenic risk scores" and "PRS-PCA approach" (authors' preprint version),
-https://doi.org/10.1002/gepi.22339, PMCID PMC7722089.
-The imported `GenomicPrediction.PRSModel.accuracySq` retains its ratio-of-expectations
-meaning; this finite-sample PCA transformation introduces no new accuracy definition. -/
+https://doi.org/10.1002/gepi.22339, PMCID PMC7722089. -/
 public theorem prsPC1_representation_and_testing
     (N J K : ℕ) (hN : 2 ≤ N) (hK : 0 < K)
     (G : Matrix (Fin N) (Fin J) (Fin 3))
