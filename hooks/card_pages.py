@@ -86,6 +86,10 @@ RECEIPT_SCHEMA = "atlas-card-moves/v3"
 RECEIPT_KEYS = {"schema", "commit", "ledger_sha256", "annotations_sha256", "cards", "cards_complete", "replacements"}
 LINKS = "blueprint/links"
 LINKS_DEFAULTS = "_defaults.json"
+# The checkout's roadmap, where render reads each folder's `published` setting, and the values of that setting that
+# leave a folder out of the site, as Autoform reads them (autoform_cli/graph.py, _FALSE).
+ROADMAP = "blueprint/roadmap"
+UNPUBLISHED = frozenset({"false", "no"})
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # In the site source: render's search index, which gives every published page's route and title.
 INDEX = "dependencies/index.json"
@@ -588,8 +592,49 @@ def ancestors(address: str):
         yield address
 
 
+def published_setting(text: str) -> str | None:
+    """A folder page's `published` setting, read from its text as Autoform reads it (autoform_cli/graph.py,
+    _parse_frontmatter, _unquote_scalar and _normalize_value): in the frontmatter, the lines between a first line `---`
+    and the next line `---`, the first `published: <value>` line whose value, without quotes around it, is true, yes,
+    false or no in any case, folded; or None."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    end = next((number for number in range(1, len(lines)) if lines[number].strip() == "---"), None)
+    for line in lines[1:end] if end is not None else ():
+        key, colon, value = line.strip().partition(":")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if colon and key.strip() == "published" and value.casefold() in {"true", "yes", *UNPUBLISHED}:
+            return value.casefold()
+    return None
+
+
+def unpublished_folders(roadmap: Path) -> Callable[[str], bool]:
+    """Whether render leaves a folder out of the site: whether its folder page, or the folder page of a folder above
+    it below the roadmap, in the checkout's roadmap ``roadmap``, says `published: false` (published_setting), as
+    Autoform reads the setting (autoform_cli/graph.py, unpublished_content): in each regular folder page below the
+    roadmap, never the roadmap's own, and none in a hidden directory, which render does not read."""
+    said: dict[str, bool] = {}
+
+    def says(folder: str) -> bool:
+        if folder not in said:
+            path = roadmap / folder / "README.md"
+            try:
+                text = path.read_text(encoding="utf-8") if stat.S_ISREG(os.lstat(path).st_mode) else ""
+            except (OSError, UnicodeError):
+                text = ""
+            said[folder] = (not any(part.startswith(".") for part in folder.split("/"))
+                            and published_setting(text) in UNPUBLISHED)
+        return said[folder]
+
+    return lambda folder: any(says(above) for above in (folder, *ancestors(folder)) if above != ROOT)
+
+
 def history(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str]],
-            served: frozenset[str] = frozenset()) -> dict[tuple[str, str], str]:
+            served: frozenset[str] = frozenset(),
+            unpublished: Callable[[str], bool] = lambda folder: False) -> dict[tuple[str, str], str]:
     """Every address the ledger's history gave a statement page or a folder and the site no longer publishes, by
     kind (`page` or `folder`) and address, with the published statement or folder it leads to now.
 
@@ -628,7 +673,19 @@ def history(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str
     link to and the explorer selects; what is bound to one of ``served``, which the explorer cannot select, leads where
     the nearest folder above it whose page render publishes leads, an explorer fallback. A retired card's or
     statement's final replacement may be a folder whose own page render publishes either way; one render publishes no
-    page for, of any kind, is an error."""
+    page for, of any kind, is an error.
+
+    A folder render leaves out of the site now, as its folder page or one above it says `published: false`
+    (``unpublished``), takes no fallback route: a row of an address below it shows where that address went, not that
+    the folder had a public page, so the rows below it give it no notice, no old explorer page and no explorer rewrite.
+    It is still bound like any gone folder, so the folders below it are bound through it and the search for the gone
+    folders above it goes on: a published one above it keeps its fallback. What a folder row or a card's retirement
+    says of a folder is its route still, the ledger naming that address, and the moved and retired statements below it
+    keep their own routes, which their rows record: content-free compatibility a row asks for, not evidence the folder
+    was published, which never leads into a folder render leaves out. A move whose new address render leaves out, that
+    no later row moves on, and a retirement whose final replacement render leaves out, are errors, so that no route
+    leads to an unpublished destination. A change that unpublishes a folder whose addresses the site served is the
+    check's to refuse (scripts/cards.py, unpublished_since_base): this hook only reads the tree it builds."""
     where = {("page", node_id): node_id for node_id in pages.entries if pages.leaf(node_id)}
     found: dict[tuple[str, str], str] = {}
     # The last addresses of retired statements, which may hold their replacement in place.
@@ -695,7 +752,7 @@ def history(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str
                     source = holding[folder] = bind(source)
                     fallbacks.add(source)
                     inferred.add(folder)
-                    if folder not in claimed:
+                    if folder not in claimed and not unpublished(folder):
                         route[folder] = source
                 if holding[above] not in page_only:
                     return
@@ -735,7 +792,9 @@ def history(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str
             # page added to the folder later has none, so it gets no old address. Undone, the folder's arrival leaves
             # its new address to whatever held it before.
             _, old, new = row
-            need(new in holding, f"{LEDGER}: the folder {old} leads to {new}, which is no published folder")
+            # Bound by a fallback only, a folder render leaves out is no destination: the row would lead into it.
+            need(new in holding and (new in claimed or not unpublished(new)),
+                 f"{LEDGER}: the folder {old} leads to {new}, which is no published folder")
             release(new)
             inferred.discard(new)
             arrival = holding.pop(new)
@@ -946,23 +1005,28 @@ def served_folders(ledger: Ledger, pages: Pages, served_page: Callable[[str], bo
 
 
 def routes(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str]],
-           served_page: Callable[[str], bool]) -> tuple[dict[tuple[str, str], str], frozenset[str]]:
-    """history() of the ledger, with the folders of served_folders, and those folders: what redirects() keeps, and
-    what scripts/cards.py's check of a change says of an emptied folder whose folder page it removes."""
+           served_page: Callable[[str], bool], unpublished: Callable[[str], bool] = lambda folder: False,
+           ) -> tuple[dict[tuple[str, str], str], frozenset[str]]:
+    """history() of the ledger, with the folders of served_folders and the folders render leaves out
+    (``unpublished``), and the former: what redirects() keeps, and what scripts/cards.py's check of a change says of
+    an emptied folder whose folder page it removes."""
     served = served_folders(ledger, pages, served_page)
-    return history(ledger, pages, replacements, served), served
+    return history(ledger, pages, replacements, served, unpublished), served
 
 
-def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str]], docs: Path) -> None:
+def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str]], docs: Path,
+              unpublished: Callable[[str], bool] = lambda folder: False) -> None:
     """The redirects of the move ledger, added to ``site``, all from one resolution of its history (routes), with the
     live article each retirement ends at from ``replacements``. A folder whose folder page the site source ``docs``
     has is there (history()), and its page, which MkDocs publishes from that source, is never written over: it takes
     the old anchors of the statements that left it. A page-only folder, whose folder page holds nothing below it any
     more, has no explorer page of its own; its old explorer page, if the site source has none, leads to its page, which
     loads the explorer's rewrite table as the pages of the folders above an old address do. No explorer link is
-    rewritten for an address render publishes now, whatever holds it."""
+    rewritten for an address render publishes now, whatever holds it. A folder render leaves out of the site
+    (``unpublished``) takes no fallback route (history()), and a row whose old address lies in such a folder is no
+    evidence that a page-only folder above it had an explorer page, so it gives none an old explorer page."""
     found, served = routes(ledger, pages, replacements,
-                           lambda folder: (docs / ROOT / folder / "README.md").is_file())
+                           lambda folder: (docs / ROOT / folder / "README.md").is_file(), unpublished)
     # A statement's old route was its box on its folder's page or a page of its own, by whether it had a
     # declaration kind then; the ledger does not say which, and a statement credited or uncredited since has another
     # route now. So every old address of a statement keeps both: its old anchor and a notice at `<address>.html`.
@@ -996,8 +1060,10 @@ def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, 
             explorer = f"dependencies/scopes/{folder}.html"
             site.files[scope] = notice(explorer, href(explorer, pages[endpoint]), [])
     # A page-only folder above an address a row leaves held what left it, so render wrote its explorer page then, and
-    # writes none now: that old address leads to the folder's own page, the document that survives.
-    for folder in sorted({above for row in ledger.rows for above in ancestors(left_address(row))}):
+    # writes none now: that old address leads to the folder's own page, the document that survives. An address in a
+    # folder render leaves out made no folder above it a scope, so its row gives none an old explorer page.
+    for folder in sorted({above for row in ledger.rows if not unpublished(left_address(row))
+                          for above in ancestors(left_address(row))}):
         if folder == ROOT or pages.folder(folder) or not (pages.folder_page(folder) or folder in served):
             continue
         scope = f"dependencies/scopes/{folder}.md"
@@ -1176,7 +1242,7 @@ def assemble(root: Path, docs: Path) -> tuple[Site, str | None, str | None]:
         listed, complete, replacements = read_receipt(root, ledger)
         site = Site()
         redirects(site, read_ledger([(path, data.decode("utf-8")) for path, data in ledger]), pages, replacements,
-                  docs)
+                  docs, unpublished_folders(root / ROADMAP))
     except Exception as error:  # noqa: BLE001 - nor do the moved addresses: the site then keeps none
         return Site(), unshown or cause(error), cause(error)
     if shown is not None:
