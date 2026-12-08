@@ -18,15 +18,6 @@ and, whenever at least two distinct $\lambda_i$ have positive weight, it has the
 2. $\mathrm{IICR}(0) = \bigl(\sum_i a_i/\lambda_i\bigr)^{-1}$, the $a$-weighted harmonic mean of the $\lambda_i$;
 3. $\lim_{t\to\infty} \mathrm{IICR}(t) = \max_i \lambda_i$, regardless of the weight of the largest class.
 
-## Depends on
-
-- [Inverse instantaneous coalescence rate of a pairwise coalescence time](iicr-of-a-pairwise-coalescence-time.md)
-- [Finite pairwise coalescence-time law](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/is-pair-time-law.md)
-
-## Proof depends on
-
-None beyond the definition of the IICR listed above; the proof differentiates the mixture hazard directly, as the Expansion describes.
-
 ## Expansion
 
 **Interpretation.** Under the [variable-size panmictic waiting-time law](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md), the inverse rate of a proper pairwise time agrees with relative size almost everywhere. Reading the mixture curve that way can suggest a decline forward in time even though each mixture component has constant size. This interpretation is not needed for the mixture formula or its monotonicity.
@@ -36,6 +27,15 @@ probability of class $i$ given $T_2 \ge t$. Its derivative is $-\operatorname{Va
 $\mu_i$ have positive weight, so the hazard decreases and the IICR increases. At $t = 0$ the weights are $a_i$, and as $t \to \infty$
 they concentrate on the class with the smallest $\mu_i$, i.e. the largest $\lambda_i$. This is the classical fact that a mixture of
 exponentials has decreasing failure rate. (Boitard et al. 2022, Methods: model description and Equations 1–4. After Equation 2 the source states that this IICR is always increasing and refers to its Text S1 for the proof.)
+
+Statement prerequisites:
+
+- [Inverse instantaneous coalescence rate of a pairwise coalescence time](iicr-of-a-pairwise-coalescence-time.md)
+- [Finite pairwise coalescence-time law](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/is-pair-time-law.md)
+
+Proof prerequisites:
+
+None beyond the definition of the IICR listed above; the proof differentiates the mixture hazard directly, as the Expansion describes.
 
 ## Sources
 
