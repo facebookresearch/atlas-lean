@@ -34,9 +34,9 @@ Source: M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWar
 Spring 2014, Lecture 13, §3A (linearized Butler–Volmer current and activation resistance).
 [Lecture notes](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec13.pdf),
 [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/).
-The source writes the current as `I`; here the current density gives an area-specific resistance.
-The quadratic remainder is stated in the form furnished by Taylor's theorem with the
-Lagrange remainder. -/
+Bazant treats total current with complementary coefficients `αₐ = 1 − α` and `α_c = α`.
+The source does not prove the independent-coefficient current-density statement or its
+two-sided `O(η²)` remainder in this form. -/
 public theorem_wanted butlerVolmer_linear_response {j₀ αₐ α_c F R T : ℝ} {n : ℕ}
     (hj : 0 < j₀) (ha : 0 < αₐ) (hc : 0 < α_c) (hn : 1 ≤ n)
     (hF : 0 < F) (hR : 0 < R) (hT : 0 < T) :
