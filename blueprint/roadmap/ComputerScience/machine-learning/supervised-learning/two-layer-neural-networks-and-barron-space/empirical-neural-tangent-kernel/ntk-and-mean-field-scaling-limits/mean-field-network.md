@@ -1,4 +1,4 @@
 # Mean Field Network
 
-The mean-field network associated with a parameter measure. Its representation domain
-consists of probability measures with integrable neuron outputs at almost every input.
+For a parameter measure `μ`, `f_μ(x) = ∫ Φ(θ, x) dμ(θ)`, the real Bochner integral (zero if
+the section is not integrable).
