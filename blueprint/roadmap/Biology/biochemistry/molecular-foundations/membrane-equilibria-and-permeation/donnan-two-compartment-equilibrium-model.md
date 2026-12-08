@@ -24,18 +24,6 @@ $$
 c_{i,1} V_1 + c_{i,2} V_2 = M_i \qquad (i = 1, \dots, n).
 $$
 
-## Depends on
-
-- [Molar electrochemical potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md)
-
-## Proof depends on
-
-None.
-
-## Related topics
-
-- [Donnan membrane equilibrium](donnan-membrane-equilibrium.md) derives the multi-ion Gibbs–Donnan ratio law and the closed-form equal-volume uni-univalent salt transfer and membrane potential.
-
 ## Sources
 
 - J. Waniewski, M. Pietribiasi and L. Pstras, "Calculation of the Gibbs–Donnan factors for multi-ion solutions with non-permeating charge on both sides of a permselective membrane", *Scientific Reports* 11 (2021), 22150, <https://doi.org/10.1038/s41598-021-00899-y> (PMC8589849): section "The Gibbs–Donnan theory for multi-ion solutions", Eqs. (1)–(4) (electroneutrality, electrochemical-potential equilibrium, ideal solutions $a_i = c_i$), and section "Equilibrium distribution of permeating ions among compartments", Eq. (34) (ion mass balance).

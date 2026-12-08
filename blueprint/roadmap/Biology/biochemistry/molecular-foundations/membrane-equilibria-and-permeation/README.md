@@ -12,5 +12,4 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Solubility–diffusion permeation of small nonelectrolytes across lipid bilayers](solubility-diffusion-permeation-of-nonelectrolytes.md)
 - [Gibbs Donnan Setup](gibbs-donnan-setup.md)
 - [Two-compartment Gibbs–Donnan equilibrium](is-gibbs-donnan-equilibrium.md)
-- [Mass-balanced Gibbs–Donnan equilibrium](is-mass-balanced-gibbs-donnan-equilibriu.md)
 - [Nernst characterization of mass-balanced Gibbs–Donnan equilibrium](gibbs-donnan-equilibrium-iff-nernst.md)

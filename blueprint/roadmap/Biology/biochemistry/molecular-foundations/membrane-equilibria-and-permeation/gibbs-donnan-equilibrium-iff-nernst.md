@@ -1,15 +1,12 @@
 # Nernst characterization of mass-balanced Gibbs–Donnan equilibrium
 
-**Nernst characterization of mass-balanced Gibbs–Donnan equilibrium** (Waniewski,
+(Waniewski,
 Pietribiasi and Pstras 2021, Eqs. (3)–(4) and Eq. (34)). A configuration is a
-mass-balanced Gibbs–Donnan equilibrium exactly when both compartments are
-bulk-electroneutral, every permeating species satisfies the Nernst relation
-`φ₁ - φ₂ = nernstPotential R T zᵢ F (c₁ i) (c₂ i)` (equivalently the Boltzmann ratio
-`c₂ i / c₁ i = exp (-zᵢ F Δφ / (R T))` with `Δφ = φ₂ - φ₁`), and ion mass balance holds,
-under the model setup conditions. The unrestricted (non-mass-balanced) equilibrium is the
-instance `V₁ = V₂ = 1`, `M i = c₁ i + c₂ i`: mass balance then holds by `ring`, positivity
-of `M` by `add_pos` from concentration positivity, and projecting the first conjunct
-recovers `IsGibbsDonnanEquilibrium`.
+mass-balanced Gibbs–Donnan equilibrium exactly when the model setup conditions
+(`GibbsDonnanSetup`) hold, both compartments are bulk-electroneutral, every permeating
+species satisfies the Nernst relation `φ₁ - φ₂ = nernstPotential R T zᵢ F (c₁ i) (c₂ i)`,
+`V₁, V₂ > 0`, `M i > 0`, and ion mass balance `c₁ i * V₁ + c₂ i * V₂ = M i` holds for every
+permeating species.
 
 ## Sources
 
