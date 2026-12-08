@@ -1,18 +1,16 @@
 # Correctness of the run-length FM-index
 
-For a finite text `t` over a linearly ordered alphabet, let
-`r = runCount t` be the number of runs of `bwt t` (sentinel included). The transform is
-stored as its run letters and run lengths (`runEncode`), with rank structures over the run
+For a finite text `t` over a linearly ordered
+alphabet, let `r = runCount t` be the number of runs of `bwt t` (sentinel included). The transform
+is stored as its run letters and run lengths (`runEncode`), with rank structures over the run
 heads (`runStartPositions`, `headRank`): the encoding and the run-start directory each hold
 one entry per run (`r` entries each). A rank query `rank_c(BWT, j)` is answered from the
-stored encoding alone (`runRank` over `runEncode (bwt t)`): it locates the run containing
-`j` (the predecessor `predRunStartOf` over the run starts, derived from prefix sums of the
-stored run lengths) and adds the partial count inside that run, read from the stored run
-head. Backward search over the encoding (`runBackwardSearch`, with the `C` table
+stored encoding alone (`runRank` over `runEncode (bwt t)`). At prefix length `j = 0` the rank
+is zero. For `0 < j ≤ (bwt t).length`, the predecessor selects the run containing zero-based
+position `j - 1`. Its contribution is `j` minus its start if its head is the queried letter,
+and zero otherwise. Backward search over the encoding (`runBackwardSearch`, with the `C` table
 `countLessOf` also derived from the encoding) returns the same interval as
-`backwardSearch`. With `backwardSearch_spec` and `backwardSearch_count`, this gives the
-interval of BWT rows whose suffixes start with the current suffix of the pattern, and its
-width counts the occurrences. Indexing is zero-based with half-open intervals
+`backwardSearch`. Indexing is zero-based with half-open intervals
 `[sp, ep)`; `rank L c r` counts `c` in the first `r` letters, the one-based `BWT[1..j]`.
 Rank queries are in bounds (`r ≤ |bwt|`).
 

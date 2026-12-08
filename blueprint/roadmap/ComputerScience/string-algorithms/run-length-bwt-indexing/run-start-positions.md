@@ -1,3 +1,4 @@
 # Run Start Positions
 
-Start positions of the runs of a run-length encoding, in increasing order.
+`runStartPositions E` lists one start for each pair in `E`: the sum of the lengths of all
+earlier pairs, starting from offset zero.

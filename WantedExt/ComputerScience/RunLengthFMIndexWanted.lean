@@ -20,8 +20,8 @@ set_option autoImplicit false
 
 namespace Cslib.Bioinformatics.Indexing.BWT
 
-/-- Run-length encoding of a list as the sequence of run letters and run lengths:
-`runEncode [a, a, b] = [(a, 2), (b, 1)]` (for letters `a ≠ b`). -/
+/-- `runEncode L` lists the maximal consecutive blocks of equal letters in `L`, in order,
+recording each block as its letter paired with its length. -/
 def runEncode {α : Type*} [LinearOrder α] (L : List (WithBot α)) : List (WithBot α × ℕ) :=
   match L with
   | [] => []
@@ -38,12 +38,14 @@ def runStartPositionsAux {α : Type*} (E : List (WithBot α × ℕ)) (s : ℕ) :
   | [] => []
   | (_, n) :: E => s :: runStartPositionsAux E (s + n)
 
-/-- Start positions of the runs of a run-length encoding, in increasing order. -/
+/-- `runStartPositions E` lists one start for each pair in `E`: the sum of the lengths of all
+earlier pairs, starting from offset zero. -/
 def runStartPositions {α : Type*} (E : List (WithBot α × ℕ)) : List ℕ :=
   runStartPositionsAux E 0
 
-/-- Predecessor search over the run-start directory: the start of the run containing
-position `r - 1`, i.e. the greatest run start below `r` (`0` when there is none). -/
+/-- Predecessor search over the run-start directory: the greatest element of
+`runStartPositions E` strictly below `r`, or `0` if there is none. When `E = runEncode L` and
+`0 < r ≤ L.length`, this is the start of the run containing zero-based position `r - 1`. -/
 def predRunStartOf {α : Type*} (E : List (WithBot α × ℕ)) (r : ℕ) : ℕ :=
   ((runStartPositions E).filter (· < r)).max?.getD 0
 
@@ -53,10 +55,11 @@ def headRank {α : Type*} [LinearOrder α]
     (E : List (WithBot α × ℕ)) (c : WithBot α) (k : ℕ) : ℕ :=
   (((E.take k).filter (fun p => decide (p.1 = c))).map (·.2)).sum
 
-/-- Run-length rank on an encoding `E`: with `k` one less than the number of run starts below
-`r` (`0` if there is none), `runRank E c r` is `headRank E c k` (the occurrences of `c` in the
-first `k` runs) plus, when run `k` has letter `c`, the partial count `r - predRunStartOf E r`
-inside run `k`, the run containing position `r - 1`. -/
+/-- Run-length rank on an encoding `E`: with `k` one less than the number of run starts strictly
+below `r` (`0` if there is none), `runRank E c r` is `headRank E c k` plus
+`r - predRunStartOf E r` when `(E.getD k (⊥, 0)).1 = c`, and plus `0` otherwise. At `r = 0` it
+is zero. When `E = runEncode L` and `0 < r ≤ L.length`, pair `k` is the run containing
+zero-based position `r - 1`. -/
 def runRank {α : Type*} [LinearOrder α]
     (E : List (WithBot α × ℕ)) (c : WithBot α) (r : ℕ) : ℕ :=
   let k := ((runStartPositions E).filter (· < r)).length - 1
@@ -71,8 +74,9 @@ def countLessOf {α : Type*} [LinearOrder α] (E : List (WithBot α × ℕ)) (c 
 def totalLength {α : Type*} (E : List (WithBot α × ℕ)) : ℕ :=
   (E.map (·.2)).sum
 
-/-- FM-index backward search over the stored run-length encoding, with rank queries
-answered by `runRank` and `C` lookups by `countLessOf`. -/
+/-- FM-index backward search over a run-length encoding `E`. For the empty pattern, return
+`(0, totalLength E)`. For `c :: P`, let `(sp, ep)` be the result for `P` and let
+`b = countLessOf E c`. Return `(b + runRank E c sp, b + runRank E c ep)`. -/
 def runBackwardSearch {α : Type*} [LinearOrder α] (E : List (WithBot α × ℕ)) : List α → ℕ × ℕ
   | [] => (0, totalLength E)
   | c :: P =>
@@ -85,14 +89,12 @@ alphabet, let `r = runCount t` be the number of runs of `bwt t` (sentinel includ
 is stored as its run letters and run lengths (`runEncode`), with rank structures over the run
 heads (`runStartPositions`, `headRank`): the encoding and the run-start directory each hold
 one entry per run (`r` entries each). A rank query `rank_c(BWT, j)` is answered from the
-stored encoding alone (`runRank` over `runEncode (bwt t)`): it locates the run containing
-`j` (the predecessor `predRunStartOf` over the run starts, derived from prefix sums of the
-stored run lengths) and adds the partial count inside that run, read from the stored run
-head. Backward search over the encoding (`runBackwardSearch`, with the `C` table
+stored encoding alone (`runRank` over `runEncode (bwt t)`). At prefix length `j = 0` the rank
+is zero. For `0 < j ≤ (bwt t).length`, the predecessor selects the run containing zero-based
+position `j - 1`. Its contribution is `j` minus its start if its head is the queried letter,
+and zero otherwise. Backward search over the encoding (`runBackwardSearch`, with the `C` table
 `countLessOf` also derived from the encoding) returns the same interval as
-`backwardSearch`. With `backwardSearch_spec` and `backwardSearch_count`, this gives the
-interval of BWT rows whose suffixes start with the current suffix of the pattern, and its
-width counts the occurrences. Indexing is zero-based with half-open intervals
+`backwardSearch`. Indexing is zero-based with half-open intervals
 `[sp, ep)`; `rank L c r` counts `c` in the first `r` letters, the one-based `BWT[1..j]`.
 Rank queries are in bounds (`r ≤ |bwt|`).
 

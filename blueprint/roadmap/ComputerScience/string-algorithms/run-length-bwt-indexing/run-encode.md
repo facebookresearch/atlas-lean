@@ -1,4 +1,4 @@
 # Run Encode
 
-Run-length encoding of a list as the sequence of run letters and run lengths:
-`runEncode [a, a, b] = [(a, 2), (b, 1)]` (for letters `a ≠ b`).
+`runEncode L` lists the maximal consecutive blocks of equal letters in `L`, in order,
+recording each block as its letter paired with its length.
