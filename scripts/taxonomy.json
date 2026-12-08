@@ -25561,6 +25561,7 @@
   "WantedExt/Biology/HepaticClearanceOrderingWanted": {"to": "Biology/pharmacokinetics", "title": "Tracer kinetics and the central volume principle"},
   "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/HeterogeneousSISMediaWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/HexagonalLatticeWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/HexagonalSpringNetworkWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/HiCTADBoundaryScanWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
