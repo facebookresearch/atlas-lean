@@ -80,7 +80,7 @@ Source: M. L. A. Hujoel, S. Gazal, P.-R. Loh, N. Patterson and A. L. Price,
 association power”, Nature Genetics 52 (2020), 541–547, Results (“Overview of methods”,
 “Simulations”) and Methods (“LT-FH association statistic”),
 https://doi.org/10.1038/s41588-020-0613-6. -/
-public theorem_wanted lt_fh_association_statistic (g ε : ℕ → ℝ) (N : ℕ) :
+public theorem_wanted ltFhStat_score_test_reduction (g ε : ℕ → ℝ) (N : ℕ) :
     ltFhStat g ε N = N * sampleCorrSq g ε N ∧
     ltFhPValue g ε N = chiSquareMeasure 1 (Set.Ioi (ltFhStat g ε N)) ∧
     (0 < N →

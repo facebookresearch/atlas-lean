@@ -514,6 +514,31 @@ private lemma parentRun_processed_length_of_queue_nonempty
           omega
 
 
+/-- Suppose the state satisfies the parent invariant for the graph and source. If the state's
+distance table records $d + 1$ for a vertex, the vertex differs from the source and its recorded
+parent has distance $d$ in the same table. -/
+private lemma parentInvariant_parent_of_succ {V : Type u} [BEq V] [Hashable V]
+    (graph : DirectedAdjacency V) (source : V) (state : ParentState V)
+    (invariant : ParentInvariant graph source state) (vertex : V) (distance : Nat)
+    (found : state.core.2.2[vertex]? = some (distance + 1)) :
+    vertex ≠ source ∧ ∃ parent : V, state.parents[vertex]? = some parent ∧
+      state.core.2.2[parent]? = some distance := by
+  have nonsource : vertex ≠ source := by
+    rintro rfl
+    simp [invariant.source_zero] at found
+  refine ⟨nonsource, ?_⟩
+  cases h : state.parents[vertex]? with
+  | none =>
+      have absent := ((invariant.parent_none vertex).mp h).resolve_left nonsource
+      rw [found] at absent
+      contradiction
+  | some parent =>
+      obtain ⟨parentDistance, parentFound, childFound⟩ :=
+        invariant.parent_distance vertex parent h
+      have sameDistance := Option.some.inj (found.symm.trans childFound)
+      obtain rfl : parentDistance = distance := by omega
+      exact ⟨parent, rfl, parentFound⟩
+
 private lemma parentInvariant_steps {V : Type u} [BEq V] [Hashable V]
     (graph : DirectedAdjacency V) (source : V) (state : ParentState V)
     (invariant : ParentInvariant graph source state) (vertex : V) (distance : Nat)
@@ -536,23 +561,9 @@ private lemma parentInvariant_steps {V : Type u} [BEq V] [Hashable V]
           simp only [Option.some.injEq] at impossible
           omega
   | succ distance ih =>
-      cases h : state.parents[vertex]? with
-      | none =>
-          rcases (invariant.parent_none vertex).mp h with root | absent
-          · subst vertex
-            rw [invariant.source_zero] at found
-            simp only [Option.some.injEq] at found
-            omega
-          · rw [found] at absent
-            contradiction
-      | some parent =>
-          obtain ⟨parentDistance, parentFound, childDistance⟩ :=
-            invariant.parent_distance vertex parent h
-          have sameDistance := found.symm.trans childDistance
-          simp only [Option.some.injEq] at sameDistance
-          have eqDistance : parentDistance = distance := by omega
-          subst parentDistance
-          exact .tail source parent vertex distance (ih parent parentFound) h
+      obtain ⟨_, parent, h, parentFound⟩ :=
+        parentInvariant_parent_of_succ graph source state invariant vertex distance found
+      exact .tail source parent vertex distance (ih parent parentFound) h
 
 
 private lemma parentRun_queue_empty {V : Type u} [BEq V] [Hashable V]
@@ -717,36 +728,19 @@ private lemma parentInvariant_follow {V : Type u} [BEq V] [Hashable V] [LawfulBE
       simpa using followParents_source (fun vertex => state.parents[vertex]?)
         source fuel suffix
   | succ distance ih =>
-      have nonsource : vertex ≠ source := by
-        intro root
-        subst vertex
-        rw [invariant.source_zero] at found
-        simp only [Option.some.injEq] at found
-        omega
-      cases h : state.parents[vertex]? with
-      | none =>
-          rcases (invariant.parent_none vertex).mp h with root | absent
-          · exact False.elim (nonsource root)
-          · rw [found] at absent
-            contradiction
-      | some parent =>
-          obtain ⟨parentDistance, parentFound, childFound⟩ :=
-            invariant.parent_distance vertex parent h
-          have sameDistance := found.symm.trans childFound
-          simp only [Option.some.injEq] at sameDistance
-          have eqDistance : parentDistance = distance := by omega
-          subst parentDistance
-          cases fuel with
-          | zero => omega
-          | succ fuel =>
-              obtain ⟨initialPath, initialPathLinked, initialPathLength, recursive⟩ :=
-                ih parent parentFound fuel (by omega) (vertex :: suffix)
-              refine ⟨initialPath ++ [vertex], initialPathLinked.snoc h,
-                by simp [initialPathLength], ?_⟩
-              apply TimeM.ext
-              · simp [followParents, nonsource, h, recursive, List.append_assoc]
-              · simp [followParents, nonsource, h, recursive, Nat.mul_add, Nat.add_assoc]
-                omega
+      obtain ⟨nonsource, parent, h, parentFound⟩ :=
+        parentInvariant_parent_of_succ graph source state invariant vertex distance found
+      cases fuel with
+      | zero => omega
+      | succ fuel =>
+          obtain ⟨initialPath, initialPathLinked, initialPathLength, recursive⟩ :=
+            ih parent parentFound fuel (by omega) (vertex :: suffix)
+          refine ⟨initialPath ++ [vertex], initialPathLinked.snoc h,
+            by simp [initialPathLength], ?_⟩
+          apply TimeM.ext
+          · simp [followParents, nonsource, h, recursive, List.append_assoc]
+          · simp [followParents, nonsource, h, recursive, Nat.mul_add, Nat.add_assoc]
+            omega
 
 
 private lemma scanParents_ret_core {V : Type u} [BEq V] [Hashable V]
