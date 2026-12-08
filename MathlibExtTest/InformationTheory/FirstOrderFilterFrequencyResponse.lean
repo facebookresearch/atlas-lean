@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.InformationTheory.FirstOrderFilterFrequencyResponse
+import MathlibExt.InformationTheory.FirstOrderFilterFrequencyResponse
 
 import Mathlib.Tactic.NormNum
 
