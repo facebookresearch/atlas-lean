@@ -51246,6 +51246,7 @@
 "Cslib.MachineLearning.randomReshuffling_objective": "8da6dca52b82db78",
 "Cslib.MachineLearning.rewardSetoid": "e4cf55ca677637ef",
 "Cslib.MachineLearning.softmax": "ff721f66ff4a47cd",
+"Cslib.MachineLearning.softmax_jacobian": "57b48433c01c105f",
 "Cslib.MachineLearning.softmax_nonneg": "d848e9c718050836",
 "Cslib.MachineLearning.sum_plackettLuce": "96416c47938deacd",
 "Cslib.MachineLearning.sum_softmax": "e801e5b28137154b",
