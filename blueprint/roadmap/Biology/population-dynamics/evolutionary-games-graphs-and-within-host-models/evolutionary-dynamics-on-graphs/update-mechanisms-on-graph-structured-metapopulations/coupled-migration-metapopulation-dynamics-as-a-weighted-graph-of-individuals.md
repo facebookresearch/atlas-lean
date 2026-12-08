@@ -20,7 +20,7 @@ $$\frac{r n_i + N_i - n_i}{r n + N - n} \cdot \frac{r}{r n_i + N_i - n_i} = \fra
 
 the probability of picking that mutant from the whole population in proportion to its birth parameter: two-level selection with matching weights collapses to global selection. In step 2 a given individual of patch $j$ is replaced with probability $\lambda w_{ij} N_j / \sum_k w_{ik} N_k \cdot 1/N_j$, and a given individual of patch $i$ with probability $(1 - \lambda)/N_i$, which are the stated link weights. The reduction shows how local population sizes and the migration probability reweight the links, and why results for graphs of individuals, such as amplification by the star under Bd, need not carry over to metapopulations. Updates that mix patch-level and individual-level selection (for example MbBDD) do not reduce this way; the source classifies 16 birth-first and 16 death-first coupled updates and 16 uncoupled updates in which migration only swaps individuals between patches.
 
-## Depends on
+Statement prerequisites:
 
 - [Birth-death and death-birth fixation on regular weighted graphs](birth-death-and-death-birth-fixation-on-regular-weighted-graphs.md)
 
