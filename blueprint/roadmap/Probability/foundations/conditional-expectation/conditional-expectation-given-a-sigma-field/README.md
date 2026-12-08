@@ -20,8 +20,8 @@ $E(X \mid \mathcal F)$, so every version equals $X$ almost surely.
 - [Conditional expectation given a σ-field](conditional-expectation.md)
 - [The conditional expectation is measurable for the conditioning σ-field](strongly-measurable-cond-exp.md): a basic fact: the conditional expectation is measurable for the σ-field, as a version must be
 - [The conditional expectation has the integrals of the function over the conditioning σ-field](set-integral-cond-exp.md): a basic fact: with the previous statement, a version exists
-- [Pull-out property of conditional expectation](cond-exp-mul-of-strongly-measurable-left.md): a factor measurable for the conditioning σ-field comes out
 - [Uniqueness of the conditional expectation](ae-eq-cond-exp-of-forall-set-integral-eq.md): a basic fact: two integrable versions agree almost surely
+- [Taking out what is known](cond-exp-mul-of-strongly-measurable-left.md): a factor measurable for the conditioning σ-field comes out of the conditional expectation
 
 ## Background
 
@@ -31,3 +31,4 @@ $E(X \mid \mathcal F)$, so every version equals $X$ almost surely.
 ## Sources
 
 - R. Durrett, *Probability: Theory and Examples*, 5th ed., Section 4.1 (definition, existence and uniqueness of conditional expectation) (version read: the author's January 2019 PDF).
+- [Pull-out property of conditional expectation](cond-exp-mul-of-strongly-measurable-left.md): a factor measurable for the conditioning σ-field comes out
