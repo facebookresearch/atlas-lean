@@ -13,7 +13,7 @@ Besides the repository, the importer reads one file, a reviewed manifest, in
 which each row authorises one page. It never reads mathgraph itself, matcher
 outputs, review candidates or any other private record: the manifest is built
 from them elsewhere, and reviewed, before it is applied. A PR made with the
-importer is a graph PR ([CONTRIBUTING.md](../CONTRIBUTING.md#graph-prs)),
+importer is a graph PR ([CONTRIBUTING.md](contributing/working.md#graph-prs)),
 reviewed against the [graph rules](BLUEPRINT.md#graph-rules).
 
 ## Running it
@@ -336,7 +336,7 @@ Beyond the schema, the importer checks that:
   unlinks the page, with a warning
   ([Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages));
 - no string holds a reference the Public references check reports
-  ([CONTRIBUTING.md](../CONTRIBUTING.md#public-references)), read as file
+  ([CONTRIBUTING.md](contributing/working.md#public-references)), read as file
   contents and, for keys, stems, folders and targets, also as file names; no
   line of text is a Markdown heading, and no line of a statement, sketch or
   `prose_missing` makes a setext heading or a thematic break, any of which would
@@ -425,7 +425,7 @@ would put the page beside the card for an editor to place.
 A folder the importer makes gets a folder page as `generate_wiki` writes one:
 its title, the description of a field or subfield, and the list of its pages and
 folders, in `generate_wiki.subject_tree`'s order whatever the manifest's: a
-field's subfields first, in the taxonomy's order, then its other children, each
+field's or subfield's subfields first, in the taxonomy's order, then its other children, each
 after the siblings whose pages its pages use (`generate_wiki.dependency_order`),
 the rest by title, titles equal up to case by file name. Like `subject_tree`,
 the importer builds the new folders from their children up, so that this order
@@ -659,8 +659,9 @@ is not a required check
 it reports a map that fails these checks, but does not by itself stop a merge.
 
 Content PRs add lines to it, so it is a graph file: the
-[graph rules](BLUEPRINT.md#graph-rules) and `REVIEWING.md` list it with the
-graph paths, a pull request that changes it runs Blueprint Pages, and
+[graph rules](BLUEPRINT.md#graph-rules) and `docs/contributing/reviewing.md`
+list it with the graph paths, a pull request that changes it runs Blueprint
+Pages, and
 `.github/CODEOWNERS` gives it the owners of the wiki tooling.
 
 ## Policy
