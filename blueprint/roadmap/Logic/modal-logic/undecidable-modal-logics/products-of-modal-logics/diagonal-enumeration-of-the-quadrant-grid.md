@@ -10,6 +10,14 @@ $$
 \end{aligned}
 $$
 
+## Remarks
+
+The source's claims beyond the statement above. “$\mathrm{pair}$ is one-one and onto.” “Let $\# : \omega \times \omega \to \omega$ denote the inverse of the function $\mathrm{pair}$.” — Gabelaia et al., §5.1, p. 14, authors’ copy.
+
+Wall: “the pairs of the form $\langle 0,n\rangle$”; $\mathrm{left}_n$, “when $\mathrm{pair}(n)$ is not on the wall”: “the $\#$ of the left neighbour of $\mathrm{pair}(n)$”. — Kurucz, §3.4, p. 38, author’s copy.
+
+“For every $n < \omega$, let $\mathrm{plane}_n = \{\langle i,j\rangle \mid \#(i,j) \leq n\}$.” — Kurucz, §3.4, p. 40, author’s copy.
+
 ## Sources
 
 - D. Gabelaia, A. Kurucz, F. Wolter and M. Zakharyaschev, “Products of ‘transitive’ modal logics”, *Journal of Symbolic Logic* 70(3):993–1021, 2005, doi:10.2178/jsl/1122038925. Read in the [authors' copy](https://kuag19.github.io/homepage/prod.pdf): §5.1, pp. 14–15 (recursion, inverse, wall and left-neighbor indices; Fig. 2), and §5.3, pp. 21–22 (the regions $\mathrm{plane}_n$).
