@@ -218,8 +218,8 @@ end Semantics
 
 /-! ### The truncated powerset automaton over nonempty configurations -/
 
-/-- The explicit bound of Corollary 1 for `Q` control states and `r` registers, computed from the
-bound of Lemma 4. -/
+/-- Explicit Corollary 1 bound `partitionSizeBound (Fintype.card Q * (r + 1) ^ r) r` for `Q`
+control states and `r` registers, computed from the bound of Lemma 4. -/
 def universalBound (Q : Type*) [Fintype Q] (r : ℕ) : ℕ :=
   partitionSizeBound (Fintype.card Q * (r + 1) ^ r) r
 

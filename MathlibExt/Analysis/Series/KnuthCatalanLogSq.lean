@@ -145,67 +145,32 @@ private lemma pair_nonneg (x : ℝ) (hx : |x| ≤ 1 / 4) (k : ℕ) :
     mul_nonneg hnn (by linarith [h4])
   linarith [hside, hpos]
 
+/-- If `|x| ≤ 1 / 4` and the Catalan generating series converges at `x`, then its sum is
+positive. Grouping the terms in consecutive pairs `(2 * k, 2 * k + 1)` gives a series of
+nonnegative terms whose first pair is `1 + x ≥ 3 / 4`. -/
+private lemma catalan_tsum_pos_of_summable (x : ℝ) (hx : |x| ≤ 1 / 4)
+    (hsum : Summable (fun n => (catalan n : ℝ) * x ^ n)) :
+    0 < ∑' n, (catalan n : ℝ) * x ^ n := by
+  have hdouble : Function.Injective (fun k : ℕ => 2 * k) := mul_right_injective₀ two_ne_zero
+  have he : Summable (fun k => (catalan (2 * k) : ℝ) * x ^ (2 * k)) :=
+    hsum.comp_injective hdouble
+  have ho : Summable (fun k => (catalan (2 * k + 1) : ℝ) * x ^ (2 * k + 1)) :=
+    hsum.comp_injective ((add_left_injective 1).comp hdouble)
+  have hpair : ∑' k, ((catalan (2 * k) : ℝ) * x ^ (2 * k)
+        + (catalan (2 * k + 1) : ℝ) * x ^ (2 * k + 1))
+      = ∑' n, (catalan n : ℝ) * x ^ n :=
+    (he.hasSum.add ho.hasSum).tsum_eq.trans (he.hasSum.even_add_odd ho.hasSum).tsum_eq.symm
+  have hfirst : (0 : ℝ) < (catalan (2 * 0) : ℝ) * x ^ (2 * 0)
+      + (catalan (2 * 0 + 1) : ℝ) * x ^ (2 * 0 + 1) := by
+    simp [catalan_zero, catalan_one]
+    linarith [hx, neg_abs_le x]
+  rw [← hpair]
+  exact (he.add ho).tsum_pos (pair_nonneg x hx) 0 hfirst
+
 /-- The Catalan generating function is positive inside the radius. -/
 private lemma catalan_tsum_pos (x : ℝ) (hx : |x| < 1 / 4) :
-    0 < ∑' n, (catalan n : ℝ) * x ^ n := by
-  have hsum := summable_cat x hx
-  have hE : ∀ K, (1 : ℝ) + x ≤ ∑ n ∈ Finset.range (2 * (K + 1)), (catalan n : ℝ) * x ^ n := by
-    intro K
-    induction K with
-    | zero =>
-      have e0 : 2 * (0 + 1) = 2 := by norm_num
-      rw [e0]
-      have h2 : ∑ n ∈ Finset.range 2, (catalan n : ℝ) * x ^ n = 1 + x := by
-        rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
-        simp [catalan_zero, catalan_one]
-      rw [h2]
-    | succ K ih =>
-      have hstep : ∑ n ∈ Finset.range (2 * (K + 1)), (catalan n : ℝ) * x ^ n
-          ≤ ∑ n ∈ Finset.range (2 * (K + 1 + 1)), (catalan n : ℝ) * x ^ n := by
-        have e : 2 * (K + 1 + 1) = 2 * (K + 1) + 1 + 1 := by omega
-        rw [e, Finset.sum_range_succ, Finset.sum_range_succ]
-        have hp := pair_nonneg x (le_of_lt hx) (K + 1)
-        linarith [hp]
-      exact le_trans ih hstep
-  have hPr : ∀ N, 1 ≤ N → 1 - |x| ≤ ∑ n ∈ Finset.range N, (catalan n : ℝ) * x ^ n := by
-    intro N hN
-    have hx1 : (1 : ℝ) + x ≥ 1 - |x| := by linarith [neg_abs_le x]
-    rcases Nat.even_or_odd N with hE | hO
-    · obtain ⟨K, rfl⟩ := hE
-      have eKK : K + K = 2 * K := by omega
-      have hK : 1 ≤ K := by omega
-      obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-      have h := hE K'
-      rw [show K' + 1 + (K' + 1) = 2 * (K' + 1) by omega]
-      linarith [h, hx1]
-    · obtain ⟨K, rfl⟩ := hO
-      by_cases hK : K = 0
-      · subst hK
-        have e : 2 * 0 + 1 = 1 := by norm_num
-        rw [e, Finset.sum_range_one]
-        simp only [catalan_zero, Nat.cast_one, pow_zero, mul_one]
-        linarith [abs_nonneg x]
-      · have hK1 : 1 ≤ K := Nat.one_le_iff_ne_zero.mpr hK
-        have h1 : ∑ n ∈ Finset.range (2 * K), (catalan n : ℝ) * x ^ n
-            ≤ ∑ n ∈ Finset.range (2 * K + 1), (catalan n : ℝ) * x ^ n := by
-          rw [Finset.sum_range_succ]
-          have hnn : (0 : ℝ) ≤ (catalan (2 * K) : ℝ) * x ^ (2 * K) := by
-            apply mul_nonneg (by positivity)
-            have e : x ^ (2 * K) = (x ^ K) ^ 2 := by ring
-            rw [e]
-            exact sq_nonneg _
-          linarith [hnn]
-        obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-        have h2 := hE K'
-        linarith [h1, h2, hx1]
-  have hlim : Filter.Tendsto (fun N => ∑ n ∈ Finset.range N, (catalan n : ℝ) * x ^ n) Filter.atTop
-      (nhds (∑' n, (catalan n : ℝ) * x ^ n)) :=
-    (Summable.hasSum_iff_tendsto_nat hsum).mp hsum.hasSum
-  have hev : ∀ᶠ N in Filter.atTop, (1 : ℝ) - |x| ≤ ∑ n ∈ Finset.range N, (catalan n : ℝ) * x ^ n :=
-    Filter.eventually_atTop.mpr ⟨1, fun N hN => hPr N hN⟩
-  have hge := ge_of_tendsto hlim hev
-  have hrpos : (0 : ℝ) < 1 - |x| := by linarith [hx]
-  linarith [hge, hrpos]
+    0 < ∑' n, (catalan n : ℝ) * x ^ n :=
+  catalan_tsum_pos_of_summable x hx.le (summable_cat x hx)
 
 /-- Convolution of Catalan numbers with central binomial coefficients. -/
 private lemma conv_catalan_centralBinom (n : ℕ) :
@@ -656,70 +621,65 @@ private lemma majorant_cb_summable (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 ≤ R) :
   have hnn : (0 : ℝ) ≤ 4 * R := by positivity
   exact (summable_geometric_of_lt_one hnn h4).mul_left 2
 
-/-- Termwise derivative of the integrated b-series on a ball. -/
-private lemma H_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R)
-    (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
+/-- Termwise differentiation of an integrated power series: if `0 < R` and
+`∑ n, ‖a n * R ^ n‖` converges, then at every `y` in the open ball of radius `R` about `0` the
+series `∑ n, a n / (n + 1) * t ^ (n + 1)` has derivative `∑ n, a n * y ^ n`. -/
+private lemma hasDerivAt_integrated_series (a : ℕ → ℝ) (R : ℝ) (hR0 : 0 < R)
+    (hU : Summable (fun n => ‖a n * R ^ n‖)) (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
     HasDerivAt
-      (fun t => ∑' n, ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * t ^ (n + 1))
-      (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n) y := by
-  have hU := majorant_cb_summable R hR4 hR0.le
+      (fun t => ∑' n, (a n / ((n : ℝ) + 1)) * t ^ (n + 1))
+      (∑' n, a n * y ^ n) y := by
   have hopen : IsOpen (Metric.ball (0 : ℝ) R) := Metric.isOpen_ball
   have hconn : IsPreconnected (Metric.ball (0 : ℝ) R) := (convex_ball 0 R).isPreconnected
   have hy0 : (0 : ℝ) ∈ Metric.ball (0 : ℝ) R :=
     Metric.mem_ball.mpr (by rw [dist_self]; exact hR0)
-  have hzero : (fun n => ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (0 : ℝ) ^ (n + 1))
-      = fun _ => 0 := by
+  have hzero : (fun n => (a n / ((n : ℝ) + 1)) * (0 : ℝ) ^ (n + 1)) = fun _ => 0 := by
     funext n
     simp only [zero_pow (Nat.succ_ne_zero n), mul_zero]
-  have hS0 : Summable
-      (fun n => ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (0 : ℝ) ^ (n + 1)) := by
+  have hS0 : Summable (fun n => (a n / ((n : ℝ) + 1)) * (0 : ℝ) ^ (n + 1)) := by
     rw [hzero]
     exact summable_zero
   have hbound : ∀ n : ℕ, ∀ t ∈ Metric.ball (0 : ℝ) R,
-      ‖((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n)‖
-        ≤ 2 * ((4 : ℝ) * R) ^ n := by
+      ‖(a n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n)‖ ≤ ‖a n * R ^ n‖ := by
     intro n t ht
     have htb : |t| ≤ R := le_of_lt (by
       have h := Metric.mem_ball.mp ht
       rwa [dist_zero_right, Real.norm_eq_abs] at h)
-    have hC : (Nat.centralBinom (n + 1) : ℝ) ≤ 4 ^ (n + 1) := cb_le_four_pow_real _
-    have hnn2 : (0 : ℝ) ≤ (Nat.centralBinom (n + 1) : ℝ) / 2 := by positivity
-    have hcancel : ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n)
-        = ((Nat.centralBinom (n + 1) : ℝ) / 2) * t ^ n := by
+    have hcancel : (a n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n) = a n * t ^ n := by
       have hN : ((n : ℝ) + 1) ≠ 0 := by positivity
       field_simp
-    rw [hcancel, Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hnn2]
-    have hpow : |t| ^ n ≤ R ^ n := pow_le_pow_left₀ (abs_nonneg t) htb n
-    calc (Nat.centralBinom (n + 1) : ℝ) / 2 * |t| ^ n
-        ≤ (4 ^ (n + 1) / 2) * R ^ n := by
-          apply mul_le_mul _ hpow (pow_nonneg (abs_nonneg t) _) (by positivity)
-          linarith [hC]
-      _ = 2 * ((4 : ℝ) * R) ^ n := by ring
+    rw [hcancel, norm_mul, norm_mul, norm_pow, norm_pow, Real.norm_eq_abs t,
+      Real.norm_of_nonneg hR0.le]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg t) htb n) (norm_nonneg _)
   have hmain : HasDerivAt
-      (fun z => ∑' n, ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * z ^ (n + 1))
-      (∑' n, ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * y ^ n))
+      (fun z => ∑' n, (a n / ((n : ℝ) + 1)) * z ^ (n + 1))
+      (∑' n, (a n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * y ^ n))
       y :=
     hasDerivAt_tsum_of_isPreconnected hU hopen hconn
       (fun n t _ => by
-        have h1 := ((hasDerivAt_pow (n + 1) t).const_mul
-          ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)))
+        have h1 := ((hasDerivAt_pow (n + 1) t).const_mul (a n / ((n : ℝ) + 1)))
         have e1 : ((((n + 1 : ℕ))) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
         have e2 : n + 1 - 1 = n := by omega
         rw [e1, e2] at h1
-        have heq : ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n)
-            = ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n) :=
-          rfl
-        rwa [heq] at h1)
+        exact h1)
       (fun n t ht => hbound n t ht) hy0 hS0 hy
-  have hcongr : (∑' n, ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1))
-        * (((n : ℝ) + 1) * y ^ n))
-      = ∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n := by
+  have hcongr : (∑' n, (a n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * y ^ n))
+      = ∑' n, a n * y ^ n := by
     apply tsum_congr
     intro n
     have hN : ((n : ℝ) + 1) ≠ 0 := by positivity
     field_simp
   rw [hcongr] at hmain
   exact hmain
+
+/-- Termwise derivative of the integrated b-series on a ball. -/
+private lemma H_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R)
+    (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
+    HasDerivAt
+      (fun t => ∑' n, ((Nat.centralBinom (n + 1) : ℝ) / 2 / ((n : ℝ) + 1)) * t ^ (n + 1))
+      (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * y ^ n) y :=
+  hasDerivAt_integrated_series (fun n => (Nat.centralBinom (n + 1) : ℝ) / 2) R hR0
+    (summable_cbnorm R (by rwa [abs_of_pos hR0])) y hy
 
 /-- Cauchy product: the Catalan series times the b-series is the derivative series. -/
 private lemma S_mul_B (y : ℝ) (hy : |y| < 1 / 4) :
@@ -976,70 +936,8 @@ private lemma K_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R)
     (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
     HasDerivAt
       (fun t => ∑' n, (harmD n / ((n : ℝ) + 1)) * t ^ (n + 1))
-      (∑' n, harmD n * y ^ n) y := by
-  have hU := majorant_summable R hR4 hR0.le
-  have hopen : IsOpen (Metric.ball (0 : ℝ) R) := Metric.isOpen_ball
-  have hconn : IsPreconnected (Metric.ball (0 : ℝ) R) := (convex_ball 0 R).isPreconnected
-  have hy0 : (0 : ℝ) ∈ Metric.ball (0 : ℝ) R :=
-    Metric.mem_ball.mpr (by rw [dist_self]; exact hR0)
-  have hzero : (fun n => (harmD n / ((n : ℝ) + 1)) * (0 : ℝ) ^ (n + 1)) = fun _ => 0 := by
-    funext n
-    simp only [zero_pow (Nat.succ_ne_zero n), mul_zero]
-  have hS0 : Summable (fun n => (harmD n / ((n : ℝ) + 1)) * (0 : ℝ) ^ (n + 1)) := by
-    rw [hzero]
-    exact summable_zero
-  have hbound : ∀ n : ℕ, ∀ t ∈ Metric.ball (0 : ℝ) R,
-      ‖(harmD n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n)‖
-        ≤ ((n : ℝ) + 1) * (4 : ℝ) ^ (n + 1) * R ^ n * 5 := by
-    intro n t ht
-    have htb : |t| ≤ R := le_of_lt (by
-      have h := Metric.mem_ball.mp ht
-      rwa [dist_zero_right, Real.norm_eq_abs] at h)
-    have hDnn : 0 ≤ harmD n := by
-      simp only [harmD]
-      exact mul_nonneg (by positivity) (harmDiff_nonneg n)
-    have hcancel : (harmD n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * t ^ n)
-        = harmD n * t ^ n := by
-      have hN : ((n : ℝ) + 1) ≠ 0 := by positivity
-      field_simp
-    rw [hcancel, Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hDnn]
-    have hpow : |t| ^ n ≤ R ^ n := pow_le_pow_left₀ (abs_nonneg t) htb n
-    have hnn : (0 : ℝ) ≤ (n : ℝ) := by positivity
-    have s1 : harmD n ≤ 4 ^ (n + 1) * (n : ℝ) := by
-      simp only [harmD]
-      exact mul_le_mul (cb_le_four_pow_real _) (harmDiff_le n) (harmDiff_nonneg n) (by positivity)
-    have step1 : harmD n * |t| ^ n ≤ (4 ^ (n + 1) * (n : ℝ)) * R ^ n :=
-      mul_le_mul s1 hpow (pow_nonneg (abs_nonneg t) _) (by positivity)
-    have step2 : (4 ^ (n + 1) * (n : ℝ)) * R ^ n
-        ≤ ((n : ℝ) + 1) * 4 ^ (n + 1) * R ^ n * 5 := by
-      have e : ((n : ℝ) + 1) * 4 ^ (n + 1) * R ^ n * 5 - (4 ^ (n + 1) * (n : ℝ)) * R ^ n
-          = (4 ^ (n + 1) * R ^ n) * (((n : ℝ) + 1) * 5 - (n : ℝ)) := by ring
-      have hpos : (0 : ℝ) ≤ (4 ^ (n + 1) * R ^ n) * (((n : ℝ) + 1) * 5 - (n : ℝ)) := by
-        apply mul_nonneg
-        · exact mul_nonneg (by positivity) (pow_nonneg hR0.le n)
-        · linarith [hnn]
-      linarith [hpos]
-    linarith [step1, step2]
-  have hmain : HasDerivAt
-      (fun z => ∑' n, (harmD n / ((n : ℝ) + 1)) * z ^ (n + 1))
-      (∑' n, (harmD n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * y ^ n))
-      y :=
-    hasDerivAt_tsum_of_isPreconnected hU hopen hconn
-      (fun n t _ => by
-        have h1 := ((hasDerivAt_pow (n + 1) t).const_mul (harmD n / ((n : ℝ) + 1)))
-        have e1 : ((((n + 1 : ℕ))) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-        have e2 : n + 1 - 1 = n := by omega
-        rw [e1, e2] at h1
-        exact h1)
-      (fun n t ht => hbound n t ht) hy0 hS0 hy
-  have hcongr : (∑' n, (harmD n / ((n : ℝ) + 1)) * (((n : ℝ) + 1) * y ^ n))
-      = ∑' n, harmD n * y ^ n := by
-    apply tsum_congr
-    intro n
-    have hN : ((n : ℝ) + 1) ≠ 0 := by positivity
-    field_simp
-  rw [hcongr] at hmain
-  exact hmain
+      (∑' n, harmD n * y ^ n) y :=
+  hasDerivAt_integrated_series harmD R hR0 (summable_dnorm R (by rwa [abs_of_pos hR0])) y hy
 
 /-- Cauchy product: the H-series times the b-series is the half-d-series. -/
 private lemma H_mul_B (y : ℝ) (hy : |y| < 1 / 4) :
@@ -1479,61 +1377,8 @@ private lemma summable_Kharm_closed (t : ℝ) (ht : |t| ≤ 1 / 4) :
 
 /-- The Catalan generating function is positive on the closed disc. -/
 private lemma S_pos_closed (t : ℝ) (ht : |t| ≤ 1 / 4) :
-    0 < ∑' n, (catalan n : ℝ) * t ^ n := by
-  have hsum : Summable (fun n => (catalan n : ℝ) * t ^ n) :=
-    (summable_cat_closed t ht).of_norm
-  have hE : ∀ K, (1 : ℝ) + t ≤ ∑ n ∈ Finset.range (2 * (K + 1)), (catalan n : ℝ) * t ^ n := by
-    intro K
-    induction K with
-    | zero =>
-      have e0 : 2 * (0 + 1) = 2 := by norm_num
-      rw [e0]
-      have h2 : ∑ n ∈ Finset.range 2, (catalan n : ℝ) * t ^ n = 1 + t := by
-        rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
-        simp [catalan_zero, catalan_one]
-      rw [h2]
-    | succ K ih =>
-      have hstep : ∑ n ∈ Finset.range (2 * (K + 1)), (catalan n : ℝ) * t ^ n
-          ≤ ∑ n ∈ Finset.range (2 * (K + 1 + 1)), (catalan n : ℝ) * t ^ n := by
-        have e : 2 * (K + 1 + 1) = 2 * (K + 1) + 1 + 1 := by omega
-        rw [e, Finset.sum_range_succ, Finset.sum_range_succ]
-        have hp := pair_nonneg t ht (K + 1)
-        linarith [hp]
-      exact le_trans ih hstep
-  have hPr : ∀ N, 2 ≤ N → 1 + t ≤ ∑ n ∈ Finset.range N, (catalan n : ℝ) * t ^ n := by
-    intro N hN
-    rcases Nat.even_or_odd N with hE' | hO
-    · obtain ⟨K, rfl⟩ := hE'
-      have hK : 1 ≤ K := by omega
-      obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-      have h := hE K'
-      have e : K' + 1 + (K' + 1) = 2 * (K' + 1) := by omega
-      rw [e]
-      exact h
-    · obtain ⟨K, rfl⟩ := hO
-      have hK1 : 1 ≤ K := by omega
-      obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
-      have h1 : ∑ n ∈ Finset.range (2 * (K' + 1)), (catalan n : ℝ) * t ^ n
-          ≤ ∑ n ∈ Finset.range (2 * (K' + 1) + 1), (catalan n : ℝ) * t ^ n := by
-        rw [Finset.sum_range_succ]
-        have hnn : (0 : ℝ) ≤ (catalan (2 * (K' + 1)) : ℝ) * t ^ (2 * (K' + 1)) := by
-          apply mul_nonneg (by positivity)
-          have e : t ^ (2 * (K' + 1)) = (t ^ (K' + 1)) ^ 2 := by ring
-          rw [e]
-          exact sq_nonneg _
-        linarith [hnn]
-      have h2 := hE K'
-      linarith [h1, h2]
-  have hlim : Filter.Tendsto (fun N => ∑ n ∈ Finset.range N, (catalan n : ℝ) * t ^ n) Filter.atTop
-      (nhds (∑' n, (catalan n : ℝ) * t ^ n)) :=
-    (Summable.hasSum_iff_tendsto_nat hsum).mp hsum.hasSum
-  have hev : ∀ᶠ N in Filter.atTop, (1 : ℝ) + t ≤ ∑ n ∈ Finset.range N, (catalan n : ℝ) * t ^ n :=
-    Filter.eventually_atTop.mpr ⟨2, fun N hN => hPr N hN⟩
-  have hge := ge_of_tendsto hlim hev
-  have ht34 : (3 / 4 : ℝ) ≤ 1 + t := by
-    have hab : -|t| ≤ t := neg_abs_le t
-    linarith [ht, hab]
-  linarith [hge, ht34]
+    0 < ∑' n, (catalan n : ℝ) * t ^ n :=
+  catalan_tsum_pos_of_summable t ht (summable_cat_closed t ht).of_norm
 
 private lemma continuousOn_S_closed :
     ContinuousOn (fun t => ∑' n, (catalan n : ℝ) * t ^ n)

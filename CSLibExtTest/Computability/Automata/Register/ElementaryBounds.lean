@@ -16,6 +16,8 @@ namespace Cslib.Automata.Register.ElementaryBoundsTests
 example : detRegisterBound 0 0 = 1 := rfl
 example : detRegisterBound 1 1 = 3 := rfl
 example : detRegisterBound (pairOrbitBound 1 1 1 1) 1 = 36 := rfl
+example : registerExponent 1 = 10 := rfl
+example : configExponent 1 = 36 := rfl
 
 private def machine (b : Bool) : RegisterAutomaton (eqStructure ℕ) Unit Unit 1 where
   init := {()}

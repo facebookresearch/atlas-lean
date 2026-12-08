@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.101 (A. V.
-Vasil'ev). UnsolvedMath record UM-00701649 (`KOU-19.101`), dataset ulamai/UnsolvedMath v1.8.0.
+Vasil'ev). UnsolvedMath record UM-00701649 (`KOU-19.101`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `c`-dimension at most `k` bounds every strictly decreasing chain of centralizers `C_G(X₀) > ⋯ >
 C_G(X_m)` by `m ≤ k`; a bound for `c`-dimension exactly `k` gives one for at most `k` by taking

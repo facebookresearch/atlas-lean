@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SupersolubleOddOrderInnerAutomorphismsKourovka6
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.20 (V. D.
-Mazurov). UnsolvedMath record UM-00700367 (`KOU-6.20`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00700367 (`KOU-6.20`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Supersoluble is `IsSupersoluble` of the Kourovka 19.100 module (a normal series with cyclic
 factors). The group must be non-trivial: the trivial group has only the identity automorphism, which

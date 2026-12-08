@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/LongClusterGiantComponentAMR99Problem0044Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5cb48df2686f10171b5db0d1ab4be15fba8c9e150881c397d9a981a284766760", "rationale": "ATLAS-side docstring edit not in formal-math: the IsExpander and module docstrings note that Krivelevich, Lubetzky and Sudakov require maximum degree exactly d, here at most d; no statement or proof changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "821ffbb8727c3809793e2e2f271e8c8a2ef938d8440ff66bf19b4eb8627ec912"}
+  ]
+}
