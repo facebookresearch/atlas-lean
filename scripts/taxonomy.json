@@ -28535,6 +28535,7 @@
   "WantedExt/EarthScience/FixedAreaTallyWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Forestry and forest inventory", "folder": "forest-inventory"},
   "WantedExt/GameTheory/BinaryAdditiveValuationsWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
+  "WantedExt/GameTheory/DualDonorExchangeWanted": {"to": "GameTheory/matching-markets", "title": "Allocation through exchange cycles"},
   "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
