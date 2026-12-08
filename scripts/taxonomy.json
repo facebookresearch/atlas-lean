@@ -26093,6 +26093,7 @@
   "WantedExt/Biology/SingleInputStructuralControllabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Structural controllability with nodal dynamics"},
   "WantedExt/Biology/SinglePeakSIRWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/SingleSwitchOptimalInterventionWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
+  "WantedExt/Biology/SiteAlleleFrequencyWanted": {"to": "Biology/statistical-genetics", "title": "Genotype likelihoods from sequencing data"},
   "WantedExt/Biology/SiteModelLRTWanted": {"to": "Biology/detecting-selection", "title": "Codon model tests for positive selection"},
   "WantedExt/Biology/SizeBiasedNegativeBinomialWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/SlowPromoterPoissonMixtureWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Intrinsic and extrinsic gene expression noise"},
