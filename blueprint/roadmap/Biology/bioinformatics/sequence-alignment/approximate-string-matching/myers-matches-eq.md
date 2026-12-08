@@ -8,12 +8,14 @@ The source's algorithm rests on Lemma 1: since every vertical delta of the dynam
 matrix lies in `{-1, 0, 1}`, a column is determined by its vertical deltas, which the bit vectors
 `Pv` and `Mv` encode.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dp](dp.md)
 - [Myers Matches](myers-matches.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Deltas lie in `{-1, 0, 1}`](delta-mem.md)
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/TrivialCentreTwistedClassKourovka18Problem15.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "247f77c01d95cccf573aaef2501a022919db763b1ad30475bd3c58219b68096f", "rationale": "Moved from WantedExt/GroupTheory/TrivialCentreTwistedClassKourovka18Problem15Wanted.lean when the wanted statement was proved, keeping the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/TrivialCentreTwistedClassKourovka18Problem15Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Generalized the carrier universe of twistedUnitClass without changing its definition. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
+  ]
+}
