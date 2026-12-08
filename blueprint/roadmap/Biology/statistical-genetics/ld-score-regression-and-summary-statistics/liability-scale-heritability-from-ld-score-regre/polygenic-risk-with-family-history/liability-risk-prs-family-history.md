@@ -9,8 +9,9 @@ For every observed-relative subset, the relative moments are normalized multivar
 truncated-Gaussian integrals, and the target moments obey Pearson–Aitken selection formulas.
 The singleton refinement gives the upper- and lower-truncated normal moments explicitly.
 Missing relatives are marginalized by projecting onto retained coordinates and taking the
-corresponding covariance submatrix. Setting `a = b = c = h2`, where `h2` already denotes
-heritability squared, gives the specialization with no environmental correlation.
+corresponding covariance submatrix. Setting `a = b = c = h2` gives the matrix with rows
+`(1, V, h2/2, h2/2, h2/2)`, `(V, V, V/2, V/2, V/2)`, `(h2/2, V/2, 1, 0, h2/2)`,
+`(h2/2, V/2, 0, 1, h2/2)` and `(h2/2, V/2, h2/2, h2/2, 1)`.
 
 The risk is the upper tail of the normal distribution matching the posterior moments;
 normality of the exact posterior after threshold selection is not asserted. The offspring
