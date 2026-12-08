@@ -45,7 +45,7 @@ maps give the corrected estimate `ρHat_g / tau MHat₁ MHat₂`; its absolute v
 decrease, and equal nonzero maps give the identity correction.
 
 The positive standard deviations make explicit the nondegeneracy implicit in defining the
-correlations; nonzero regression maps alone do not suffice if a causal variance vanishes.
+correlations.
 `HasGaussianLaw` supplies almost-everywhere measurability and square integrability, including
 for each coordinate. Centering makes the stated raw second moments the within-population
 covariances. Both populations and both reference panels use the same SNP embedding `G`.
