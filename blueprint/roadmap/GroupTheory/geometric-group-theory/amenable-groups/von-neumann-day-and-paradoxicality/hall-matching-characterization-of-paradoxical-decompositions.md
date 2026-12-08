@@ -11,8 +11,6 @@ A group $G$ admits a $k$-paradoxical decomposition with translating sets $S_1, \
     \left|\bigcup_{i=1}^k A_i S_i^{-1}\right| \ge \sum_{i=1}^k |A_i|.
     $$
 
-**Proof outline** (Ershov–Golan–Sapir, proofs of Lemma 2.5 and Theorem 2.6). Given a spanning evenly colored $k$-subgraph $\Gamma'$, define $P_{i,j} = \{g \in G \mid (g, g g_{i,j}) \in E_i(\Gamma')\}$. Because every vertex has out-degree at most $1$ in total, the sets $P_{i,j}$ are pairwise disjoint; because every vertex has exactly one incoming edge of color $i$, $G = \bigsqcup_{j=1}^{n_i} P_{i,j} g_{i,j}$ for each $i$. Conversely, given a $k$-paradoxical decomposition, shrinking pieces within each color $i$ makes the union $G = \bigsqcup_{j=1}^{n_i} P_{i,j} g_{i,j}$ disjoint, and the edges $(g, g g_{i,j})$ for $g \in P_{i,j}$ form a spanning evenly colored $k$-subgraph. The combinatorial criterion (2) follows from the locally finite infinite version of Hall's marriage theorem applied to the bipartite graph between $G$ and $G \times \{1, \dots, k\}$ with edges connecting $v \in G$ to $(v s, i)$ for $s \in S_i$.
-
 ## Depends on
 
 - [k-paradoxical decomposition and the Tarski number of a group](k-paradoxical-decomposition-and-tarski-number.md)
