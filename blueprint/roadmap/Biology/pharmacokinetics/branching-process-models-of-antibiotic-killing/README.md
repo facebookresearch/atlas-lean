@@ -8,3 +8,4 @@ Stochastic two-type Galton–Watson models of bacterial growth and death under a
 - [Asymptotic normality of the total-count mean estimator](asymptotic-normality-of-total-count-mean-estimator.md)
 - [Asymptotic normality of the offspring mean estimator](asymptotic-normality-of-offspring-mean-estimator.md)
 - [Asymptotic normality of the Hill-parameter and MIC estimators](galton-watson-model-of-antibiotic-killing-and-mic-estimation.md)
+- [Data of the two-type antibiotic-killing model with their defining conditions](model-data.md)

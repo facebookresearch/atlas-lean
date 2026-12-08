@@ -35,8 +35,8 @@ Pages, by site path:
 | Path | Page |
 |---|---|
 | `mathlib/index.html` | the Mathlib pages' home: subjects with their counts |
-| `mathlib/<Subject>/[<field>/[<subfield>/]]index.html` | a subject, field or subfield of the taxonomy |
-| `mathlib/<Subject>/<field>/[<subfield>/]<topic>/index.html` | a topic with several modules |
+| `mathlib/<Subject>/[<field>/[<subfield>/...]]index.html` | a subject, field or subfield (at any depth) of the taxonomy |
+| `mathlib/<Subject>/<field>/[<subfield>/...]<topic>/index.html` | a topic with several modules |
 | `mathlib/<Module>.html` | a module, named without its `Mathlib.` prefix (`mathlib/Topology.Basic.html`) |
 | `mathlib/outside/index.html` | the modules that `mathlib_exclusions` keeps out of the taxonomy |
 | `mathlib/<route>/index.html` | a notice where an index page moved away ([Moved index pages](#moved-index-pages)) |
@@ -142,8 +142,9 @@ not an empty folder. Each line is one row:
 {"index": "Topology/old-topic", "existed_at": "<40-hex commit of main>", "kind": "topic", "title": "Old topic", "modules": ["Mathlib.A", "Mathlib.B"], "to": "Topology/new-topic"}
 ```
 
-- `index` is `""` or 1 to 4 components: the first matches `[A-Z][A-Za-z0-9]*`,
-  the others `[a-z0-9]+(-[a-z0-9]+)*`.
+- `index` is `""` or one or more components, as many as the taxonomy's
+  subfields nest and one for a topic below them: the first matches
+  `[A-Z][A-Za-z0-9]*`, the others `[a-z0-9]+(-[a-z0-9]+)*`.
 - `existed_at` is a full commit of `main`'s first-parent chain, at or after the
   commit that added these pages, where the route existed; `kind` (`topic` or
   `group`), `title` (at most 200 characters) and `modules` (sorted) describe

@@ -133,7 +133,7 @@ the six-hour limit, while `main` kept changing under it.
 
 - **What helped:** one owner per bump, a cache prepared for it in several
   rounds up to the version that is queued, and queueing it at a quiet hour
-  ([BUMPS.md](BUMPS.md)).
+  ([version-bumps.md](version-bumps.md)).
 
 ### The merge queue
 
