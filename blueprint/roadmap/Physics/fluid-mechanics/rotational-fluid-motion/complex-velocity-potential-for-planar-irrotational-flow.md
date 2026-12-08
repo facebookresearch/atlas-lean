@@ -22,21 +22,13 @@ These component identities and harmonicity hold for every primitive on every suc
 
 At nonstagnation points, where $W(z) \ne 0$, tangent directions to level curves of the **velocity potential** $\phi$ are orthogonal to tangent directions to level curves of the **stream function** $\psi$, and every $C^1$ curve along which $\psi$ is constant is tangent to $(u, v)$ (a streamline) at its nonstagnation points. Precisely, for a curve $\gamma:(a,b)\to S$ with $a<b$ and constant $\psi\circ\gamma$, its tangent satisfies $\gamma'(t)=s(u(\gamma(t))+iv(\gamma(t)))$ for some real $s$ whenever $W(\gamma(t))\ne0$.
 
-On a multiply connected exterior domain $D$, $W(z) = u - iv$ remains single-valued holomorphic while $w(z)$ can be multi-valued with period $\Gamma + i Q$ around an enclosed hole, where $\Gamma = \oint_C (u\,dx + v\,dy)$ is the circulation and $Q = \oint_C (u\,dy - v\,dx)$ is the signed enclosed volume flux. More precisely, for every $C^1$ loop $\gamma:[0,1]\to D$, oriented by increasing parameter and satisfying $\gamma(0)=\gamma(1)$, a continuation $F$ with $F(0)=0$ exists that locally agrees along $\gamma$ with holomorphic primitives on disks contained in $D$. Every such continuation has increment
+For every $C^1$ loop $\gamma:[0,1]\to D$ with $\gamma(0)=\gamma(1)$, oriented by increasing parameter, let $\Gamma=\oint_\gamma(u\,dx+v\,dy)$ and $Q=\oint_\gamma(u\,dy-v\,dx)$. A continuation is a function $F$ that agrees locally along $\gamma$ with holomorphic primitives of $W$ on disks contained in $D$. There exists one with $F(0)=0$, and every continuation has increment
 
 $$
 F(1)-F(0)=\int_0^1 W(\gamma(t))\gamma'(t)\,dt=\Gamma+iQ.
 $$
 
-Loop derivatives are taken within $[0,1]$, including one-sided endpoint derivatives. A nonzero period prevents a globally single-valued holomorphic potential. The period is purely real when $Q=0$, in particular around an impermeable source-free body when impermeability along $C$ means $u\,dy-v\,dx=0$ pointwise.
-
-## Expansion
-
-Check directly that $\partial_x u = \partial_y(-v)$ is incompressibility and $\partial_y u = -\partial_x(-v)$ is zero vorticity, so $W = u - iv$ is holomorphic by Looman–Menchoff / $C^1$ Cauchy–Riemann. Check $(u, v)\cdot\nabla\psi = u\partial_x\psi + v\partial_y\psi = 0$ so streamlines lie on level sets of $\psi$.
-
-Statement prerequisites:
-
-- [The vorticity equation of an ideal incompressible fluid](vorticity-equation-of-an-ideal-incompressible-fluid.md)
+Loop derivatives are taken within $[0,1]$, including one-sided endpoint derivatives. A nonzero period prevents a globally single-valued holomorphic potential. If $Q=0$, the period equals $\Gamma$; if $u(\gamma(t))\,\mathrm{Im}\,\gamma'(t)-v(\gamma(t))\,\mathrm{Re}\,\gamma'(t)=0$ for all $t\in[0,1]$, then $Q=0$.
 
 ## Sources
 
