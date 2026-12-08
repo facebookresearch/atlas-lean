@@ -64,7 +64,7 @@ namespace Matrix
 variable {X : Type*} [Fintype X]
 
 open Classical in
-/-- **Survival probabilities outside a set.** For a matrix `P : Matrix X X ℝ`, a set `A` of
+/-- **First-step recursion outside a set.** For a matrix `P : Matrix X X ℝ`, a set `A` of
 states and `t : ℕ`, `hittingSurvival P A t x` is `0` for `x ∈ A`, and for `x ∉ A` it is
 `hittingSurvival P A 0 x = 1` and `hittingSurvival P A (t + 1) x = ∑_y P(x, y)
 hittingSurvival P A t y`.
@@ -78,9 +78,9 @@ noncomputable def hittingSurvival (P : Matrix X X ℝ) (A : Set X) : ℕ → X �
   | 0, x => if x ∈ A then 0 else 1
   | t + 1, x => if x ∈ A then 0 else ∑ y, P x y * hittingSurvival P A t y
 
-/-- **Expected hitting time of a set.** For a matrix `P : Matrix X X ℝ`, a set `A` of states and
-a state `x`, `expectedHittingTime P A x = ∑_{t ≥ 0} hittingSurvival P A t x`, a sum of extended
-nonnegative reals (each term read through `ENNReal.ofReal`).
+/-- **Tail sum of the recursion outside a set.** For a matrix `P : Matrix X X ℝ`, a set `A` of
+states and a state `x`, `expectedHittingTime P A x = ∑_{t ≥ 0} hittingSurvival P A t x`, a sum in
+`[0, ∞]` with each term replaced by its positive part.
 
 Source: introduced here, for the expected first hitting time `E(T₀ | X₀)` of the additive drift
 theorem of J. P. Heredia, B. Trubenová, D. Sudholt and T. Paixão, *Selection limits to adaptive
@@ -92,7 +92,7 @@ noncomputable def expectedHittingTime (P : Matrix X X ℝ) (A : Set X) (x : X) :
 
 variable {P : Matrix X X ℝ} {A : Set X}
 
-/-- **Survival at time zero.** For a matrix `P`, a set `A` and `x ∉ A`,
+/-- **The recursion at time zero.** For a matrix `P`, a set `A` and `x ∉ A`,
 `hittingSurvival P A 0 x = 1`.
 
 Source: derived here, from the definition of `hittingSurvival`. -/
@@ -100,7 +100,7 @@ theorem hittingSurvival_zero_of_notMem {x : X} (hx : x ∉ A) : hittingSurvival 
   classical
   simp [hittingSurvival, hx]
 
-/-- **First-step recursion of survival.** For a matrix `P`, a set `A`, `x ∉ A` and `t : ℕ`,
+/-- **The recursion step.** For a matrix `P`, a set `A`, `x ∉ A` and `t : ℕ`,
 `hittingSurvival P A (t + 1) x = ∑_y P(x, y) hittingSurvival P A t y`.
 
 Source: derived here, from the definition of `hittingSurvival`. -/
@@ -109,7 +109,7 @@ theorem hittingSurvival_succ_of_notMem {x : X} (hx : x ∉ A) (t : ℕ) :
   classical
   simp [hittingSurvival, hx]
 
-/-- **No survival from inside the set.** For a matrix `P`, a set `A` and `x ∈ A`,
+/-- **The recursion vanishes on the set.** For a matrix `P`, a set `A` and `x ∈ A`,
 `hittingSurvival P A t x = 0` for every `t`.
 
 Source: derived here, from the definition of `hittingSurvival`. -/
@@ -117,8 +117,8 @@ theorem hittingSurvival_of_mem {x : X} (hx : x ∈ A) (t : ℕ) : hittingSurviva
   classical
   cases t <;> simp [hittingSurvival, hx]
 
-/-- **Survival probabilities are nonnegative.** For a matrix `P` with nonnegative entries and a
-set `A`, `0 ≤ hittingSurvival P A t x` for every `t` and `x`.
+/-- **The recursion is nonnegative for a nonnegative matrix.** For a matrix `P` with
+nonnegative entries and a set `A`, `0 ≤ hittingSurvival P A t x` for every `t` and `x`.
 
 Source: derived here, by induction on `t`. -/
 theorem hittingSurvival_nonneg (hP : ∀ x y, 0 ≤ P x y) (t : ℕ) (x : X) :
@@ -135,8 +135,8 @@ theorem hittingSurvival_nonneg (hP : ∀ x y, 0 ≤ P x y) (t : ℕ) (x : X) :
     · rw [hittingSurvival_succ_of_notMem hx]
       exact Finset.sum_nonneg fun y _ => mul_nonneg (hP x y) (ih y)
 
-/-- **Survival probabilities are at most `1`.** For a stochastic matrix `P` and a set `A`,
-`hittingSurvival P A t x ≤ 1` for every `t` and `x`.
+/-- **The recursion is at most `1` for a stochastic matrix.** For a stochastic matrix `P` and a
+set `A`, `hittingSurvival P A t x ≤ 1` for every `t` and `x`.
 
 Source: derived here, by induction on `t`. -/
 theorem hittingSurvival_le_one [DecidableEq X] (hP : P ∈ rowStochastic ℝ X) (t : ℕ) (x : X) :
@@ -159,7 +159,7 @@ theorem hittingSurvival_le_one [DecidableEq X] (hP : P ∈ rowStochastic ℝ X) 
             simp only [mul_one]
             exact (mem_rowStochastic_iff_sum.1 hP).2 x
 
-/-- **The expected hitting time vanishes on the set.** For a matrix `P`, a set `A` and `x ∈ A`,
+/-- **The tail sum vanishes on the set.** For a matrix `P`, a set `A` and `x ∈ A`,
 `expectedHittingTime P A x = 0`.
 
 Source: derived here, from the definitions. -/
@@ -167,7 +167,7 @@ theorem expectedHittingTime_of_mem {x : X} (hx : x ∈ A) : expectedHittingTime 
   simp [expectedHittingTime, hittingSurvival_of_mem hx]
 
 /-- **First-step equation of the partial sums.** For a matrix `P`, a set `A`, `x ∉ A` and
-`n : ℕ`, the partial sums of the survival probabilities satisfy
+`n : ℕ`, the partial sums of `hittingSurvival P A · x` satisfy
 
 `∑_{t < n + 1} hittingSurvival P A t x = 1 + ∑_y P(x, y) ∑_{t < n} hittingSurvival P A t y`.
 
@@ -186,8 +186,8 @@ states, `g : X → ℝ` be nonnegative and `c > 0` with `∑_y P(x, y) g(y) ≤ 
 
 Source: derived here, by induction on `n`, as the main step of the additive drift theorem of
 J. P. Heredia, B. Trubenová, D. Sudholt and T. Paixão, *Selection limits to adaptive walks on
-correlated landscapes*, Genetics 205 (2017) 803–825 (Appendix C, Theorem 4), which is proved
-there by optional stopping. -/
+correlated landscapes*, Genetics 205 (2017) 803–825 (Appendix C, Theorem 4), which the paper
+cites from Lehre and Witt (2013), where it is proved by optional stopping. -/
 theorem sum_range_hittingSurvival_le_of_drift (hP : ∀ x y, 0 ≤ P x y) {g : X → ℝ}
     (hg : ∀ x, 0 ≤ g x) {c : ℝ} (hc : 0 < c) (hdrift : ∀ x ∉ A, ∑ y, P x y * g y ≤ g x - c)
     (n : ℕ) (x : X) : ∑ t ∈ range n, hittingSurvival P A t x ≤ g x / c := by
@@ -216,9 +216,11 @@ space, `A` a set of states, `g : X → ℝ` nonnegative and `c > 0`, and suppose
 
 `∑_y P(x, y) g(y) ≤ g(x) - c` for every `x ∉ A`.
 
-Then the expected hitting time of `A` from every state `x` is at most `g(x) / c`:
+Then, for every state `x`,
 
-`expectedHittingTime P A x ≤ g(x) / c`.
+`expectedHittingTime P A x ≤ g(x) / c`,
+
+which for a stochastic matrix bounds the expected hitting time of `A` from `x`.
 
 Source: J. P. Heredia, B. Trubenová, D. Sudholt and T. Paixão, *Selection limits to adaptive
 walks on correlated landscapes*, Genetics 205 (2017) 803–825 (Appendix C, Theorem 4: for a
@@ -234,7 +236,7 @@ theorem expectedHittingTime_le_of_drift (hP : ∀ x y, 0 ≤ P x y) {g : X → �
   rw [← ENNReal.ofReal_sum_of_nonneg fun t _ => hittingSurvival_nonneg hP t x]
   exact ENNReal.ofReal_le_ofReal (sum_range_hittingSurvival_le_of_drift hP hg hc hdrift n x)
 
-/-- **Finite expected hitting time under drift.** Under the hypotheses of
+/-- **Finiteness of the tail sum under drift.** Under the hypotheses of
 `expectedHittingTime_le_of_drift`, `expectedHittingTime P A x < ∞` for every state `x`.
 
 Source: derived here, from `expectedHittingTime_le_of_drift`. -/
