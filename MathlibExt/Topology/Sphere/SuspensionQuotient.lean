@@ -103,63 +103,48 @@ private theorem sphereSuspensionQuotientMap_surjective (m : ℕ) :
     apply Prod.ext
     · rfl
     · exact hlast.symm
-  by_cases hy : y = 0
-  · let x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 := northPt m
-    refine ⟨(x, t), ?_⟩
-    apply Subtype.ext
-    apply e.injective
-    change
-      e (EuclideanSpace.finAddEquivProd.symm
-        ((2 * Real.sqrt (t.1 * (1 - t.1))) • x.1,
-          WithLp.toLp 2 (fun _ : Fin 1 => 2 * t.1 - 1))) = e z.1
-    rw [ContinuousLinearEquiv.apply_symm_apply]
-    change
-      ((2 * Real.sqrt (tval * (1 - tval))) • x.1,
-        WithLp.toLp 2 (fun _ : Fin 1 => 2 * tval - 1)) = e z.1
-    rw [hez]
-    have haSq : a ^ 2 = 1 := by simpa [hy] using hsum
-    have hrad : tval * (1 - tval) = 0 := by
-      dsimp [tval]
-      nlinarith
-    have hscale : 2 * Real.sqrt (tval * (1 - tval)) = 0 := by
-      rw [hrad]
-      simp
-    apply Prod.ext
-    · rw [hscale, zero_smul, hy]
-    · rfl
-  · have hyNorm : 0 < ‖y‖ := norm_pos_iff.mpr hy
-    have hxmem : ‖y‖⁻¹ • y ∈
-        Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 := by
-      rw [Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_eq_abs,
-        abs_of_pos (inv_pos.mpr hyNorm)]
-      exact inv_mul_cancel₀ hyNorm.ne'
-    let x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 :=
-      ⟨‖y‖⁻¹ • y, hxmem⟩
-    have hradNonneg : 0 ≤ tval * (1 - tval) :=
-      mul_nonneg htval0 (sub_nonneg.mpr htval1)
-    have hradEq : 4 * (tval * (1 - tval)) = ‖y‖ ^ 2 := by
-      dsimp [tval]
-      nlinarith
-    have hscale : 2 * Real.sqrt (tval * (1 - tval)) = ‖y‖ := by
-      have hsqrtSq := Real.sq_sqrt hradNonneg
-      have hsqrtNonneg := Real.sqrt_nonneg (tval * (1 - tval))
-      nlinarith [norm_nonneg y]
-    refine ⟨(x, t), ?_⟩
-    apply Subtype.ext
-    apply e.injective
-    change
-      e (EuclideanSpace.finAddEquivProd.symm
-        ((2 * Real.sqrt (t.1 * (1 - t.1))) • x.1,
-          WithLp.toLp 2 (fun _ : Fin 1 => 2 * t.1 - 1))) = e z.1
-    rw [ContinuousLinearEquiv.apply_symm_apply]
-    change
-      ((2 * Real.sqrt (tval * (1 - tval))) • x.1,
-        WithLp.toLp 2 (fun _ : Fin 1 => 2 * tval - 1)) = e z.1
-    rw [hez]
-    apply Prod.ext
-    · change (2 * Real.sqrt (tval * (1 - tval))) • (‖y‖⁻¹ • y) = y
+  obtain ⟨x, hx⟩ : ∃ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1,
+      (2 * Real.sqrt (tval * (1 - tval))) • x.1 = y := by
+    by_cases hy : y = 0
+    · refine ⟨northPt m, ?_⟩
+      have haSq : a ^ 2 = 1 := by simpa [hy] using hsum
+      have hrad : tval * (1 - tval) = 0 := by
+        dsimp [tval]
+        nlinarith
+      have hscale : 2 * Real.sqrt (tval * (1 - tval)) = 0 := by
+        rw [hrad]
+        simp
+      rw [hscale, zero_smul, hy]
+    · have hyNorm : 0 < ‖y‖ := norm_pos_iff.mpr hy
+      have hxmem : ‖y‖⁻¹ • y ∈
+          Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 := by
+        rw [Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_eq_abs,
+          abs_of_pos (inv_pos.mpr hyNorm)]
+        exact inv_mul_cancel₀ hyNorm.ne'
+      have hradNonneg : 0 ≤ tval * (1 - tval) :=
+        mul_nonneg htval0 (sub_nonneg.mpr htval1)
+      have hradEq : 4 * (tval * (1 - tval)) = ‖y‖ ^ 2 := by
+        dsimp [tval]
+        nlinarith
+      have hscale : 2 * Real.sqrt (tval * (1 - tval)) = ‖y‖ := by
+        have hsqrtSq := Real.sq_sqrt hradNonneg
+        have hsqrtNonneg := Real.sqrt_nonneg (tval * (1 - tval))
+        nlinarith [norm_nonneg y]
+      refine ⟨⟨‖y‖⁻¹ • y, hxmem⟩, ?_⟩
+      change (2 * Real.sqrt (tval * (1 - tval))) • (‖y‖⁻¹ • y) = y
       rw [hscale, smul_smul, mul_inv_cancel₀ hyNorm.ne', one_smul]
-    · rfl
+  refine ⟨(x, t), ?_⟩
+  apply Subtype.ext
+  apply e.injective
+  change
+    e (EuclideanSpace.finAddEquivProd.symm
+      ((2 * Real.sqrt (t.1 * (1 - t.1))) • x.1,
+        WithLp.toLp 2 (fun _ : Fin 1 => 2 * t.1 - 1))) = e z.1
+  rw [ContinuousLinearEquiv.apply_symm_apply]
+  change
+    ((2 * Real.sqrt (tval * (1 - tval))) • x.1,
+      WithLp.toLp 2 (fun _ : Fin 1 => 2 * tval - 1)) = e z.1
+  rw [hez, hx]
 
 theorem sphereSuspensionQuotientMap_isQuotientMap (m : ℕ) :
     Topology.IsQuotientMap (sphereSuspensionQuotientMap m) :=
