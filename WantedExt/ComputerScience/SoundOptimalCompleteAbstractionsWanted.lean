@@ -16,7 +16,11 @@ public import Mathlib.Order.FixedPoints
 
 namespace Cslib.AbstractInterpretation
 
-/-- Transfer-level and program-level abstraction predicates for monotone transformers. -/
+/-- For four preorders `L₁`, `L₂`, `L₁'`, and `L₂'`, this record has five predicate fields. `sound`,
+`optimal`, and `complete` each take a pair of monotone maps `c : L₁ →o L₁'` and `a : L₂ →o L₂'` and
+return a proposition. `programSound` and `programComplete` each take monotone endomorphisms
+`c : L₁ →o L₁` and `a : L₂ →o L₂` and return a proposition. The record itself imposes no laws on
+these fields. -/
 structure AbstractionPredicates (L₁ L₂ L₁' L₂' : Type*)
     [Preorder L₁] [Preorder L₂] [Preorder L₁'] [Preorder L₂'] where
   sound : (L₁ →o L₁') → (L₂ →o L₂') → Prop
@@ -37,10 +41,7 @@ program soundness means `α (lfp c) ≤ lfp a`, and program completeness means t
 inequality. Monotonicity is bundled in `OrderHom`; least fixed points use `OrderHom.lfp`.
 
 Source: A. Møller and M. I. Schwartzbach, *Static Program Analysis*, Aarhus University,
-October 15, 2026, §§12.2–12.5 and Exercise 12.17, https://cs.au.dk/~amoeller/spa/.
-The sign-analysis example in §§12.4–12.5 (Exercises 12.36 and 12.43) distinguishes optimality
-from completeness: multiplication is optimal and complete, whereas addition is optimal
-but not complete. -/
+October 15, 2026, §§12.2–12.5 and Exercise 12.17, https://cs.au.dk/~amoeller/spa/. -/
 def_wanted soundOptimalCompleteAbstractions (L₁ L₂ L₁' L₂' : Type*)
     [CompleteLattice L₁] [CompleteLattice L₂] [CompleteLattice L₁'] [CompleteLattice L₂']
     (α : L₁ →o L₂) (γ : L₂ →o L₁) (α' : L₁' →o L₂') (γ' : L₂' →o L₁') :
