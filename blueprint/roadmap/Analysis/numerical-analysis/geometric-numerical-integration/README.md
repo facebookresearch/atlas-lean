@@ -9,6 +9,7 @@ One-step methods that reproduce a structural property of the exact flow: time re
 - [Runge–Kutta methods preserving quadratic invariants](runge-kutta-methods-preserving-quadratic-invariants.md)
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)
 - [Long-time energy conservation of the Störmer–Verlet method](long-time-energy-conservation-of-the-stormer-verlet-method.md)
+- [Structure-preserving phase-field integrators](structure-preserving-phase-field-integrators/README.md)
 
 ## Related topics
 
