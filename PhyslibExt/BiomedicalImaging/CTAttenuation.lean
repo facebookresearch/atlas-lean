@@ -56,8 +56,13 @@ lemma attenuation_log_inversion {I0 L : ℝ} (hI0 : 0 < I0) :
   have h : (I0 * Real.exp (-L)) / I0 = Real.exp (-L) := by field_simp
   rw [h, Real.log_exp, neg_neg]
 
-/-- **Attenuation as log ratio.** With the same hypotheses,
-`Real.log (I0 / I) = L` for `I = I0 * Real.exp (-L)`. -/
+/-- **Attenuation as log ratio.** In the monochromatic model, take a positive incident intensity
+$I_0 > 0$ and a real line integral $L$ of the attenuation coefficient, and let the transmitted
+intensity be $I = I_0 e^{-L}$. Then
+
+$$\log(I_0 / I) = L.$$
+
+For a mixture of energies, see `PhyslibExt.BiomedicalImaging.CTAttenuation.mixture_log_ne_mean`. -/
 lemma attenuation_log_ratio {I0 L : ℝ} (hI0 : 0 < I0) :
     Real.log (I0 / (I0 * Real.exp (-L))) = L := by
   have hI0' : I0 ≠ 0 := ne_of_gt hI0

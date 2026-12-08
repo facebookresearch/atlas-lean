@@ -70,28 +70,39 @@ private theorem block_shape (k : ℕ) (a x : ℤ)
       · exact Or.inr (Or.inr ⟨k, by omega⟩)
       · exact Or.inr (Or.inl (by omega))
 
+/-- A point of the consecutive-difference set of `n` copies of `b` started at `a` lies in the
+set of the copy with index `j` (started at `a + b.sum * j`) for some `j < n`, or equals the end
+point `a + b.sum * n`. -/
+private theorem mem_repeat_cases (b : List ℕ) (n : ℕ) (a x : ℤ)
+    (hx : x ∈ setOfConsecutiveDifferences a (List.replicate n b).flatten) :
+    (∃ j : ℕ, j < n ∧ x ∈ setOfConsecutiveDifferences (a + (b.sum : ℤ) * j) b) ∨
+      x = a + (b.sum : ℤ) * n := by
+  induction n generalizing a with
+  | zero => simpa [setOfConsecutiveDifferences] using hx
+  | succ n ih =>
+      rw [List.replicate_succ, List.flatten_cons, partial_append, Finset.mem_union] at hx
+      rcases hx with hx | hx
+      · exact Or.inl ⟨0, n.succ_pos, by simpa using hx⟩
+      · rcases ih (a + (b.sum : ℤ)) hx with ⟨j, hj, hx⟩ | rfl
+        · refine Or.inl ⟨j + 1, by omega, ?_⟩
+          have he : a + (b.sum : ℤ) * (j + 1 : ℕ) =
+              a + (b.sum : ℤ) + (b.sum : ℤ) * j := by push_cast; ring
+          rwa [he]
+        · right
+          push_cast
+          ring
+
 private theorem inner_shape (k l : ℕ) (a x : ℤ)
     (hx : x ∈ setOfConsecutiveDifferences a (List.replicate l (chuBlock k)).flatten) :
     (∃ i : ℤ, 0 ≤ i ∧ i ≤ l ∧ x = a + 4 * (k + 1 : ℕ) * i) ∨
       ∃ i : ℤ, x = a + 4 * i + 1 := by
-  induction l generalizing a with
-  | zero =>
-      simp [setOfConsecutiveDifferences] at hx
-      exact Or.inl ⟨0, by omega, by omega, by omega⟩
-  | succ l ih =>
-      rw [List.replicate_succ, List.flatten_cons, partial_append] at hx
-      rcases Finset.mem_union.mp hx with hx | hx
-      · rcases block_shape k a x hx with hx | hx | hx
-        · exact Or.inl ⟨0, by omega, by omega, by omega⟩
-        · exact Or.inl ⟨1, by omega, by omega, by omega⟩
-        · exact Or.inr hx
-      · rcases ih (a + ((chuBlock k).sum : ℤ)) hx with ⟨i, hi, hil, hx⟩ | ⟨i, hx⟩
-        · refine Or.inl ⟨i + 1, by omega, by omega, ?_⟩
-          simp only [block_sum, Int.natCast_mul] at hx
-          linear_combination hx
-        · refine Or.inr ⟨(k + 1 : ℕ) + i, ?_⟩
-          simp only [block_sum, Int.natCast_mul] at hx
-          linear_combination hx
+  rcases mem_repeat_cases (chuBlock k) l a x hx with ⟨j, hj, hx⟩ | rfl
+  · rw [block_sum] at hx
+    rcases block_shape k _ x hx with rfl | rfl | ⟨i, rfl⟩
+    · exact Or.inl ⟨j, by omega, by omega, by push_cast; ring⟩
+    · exact Or.inl ⟨j + 1, by omega, by omega, by push_cast; ring⟩
+    · exact Or.inr ⟨(k + 1 : ℕ) * j + i, by push_cast; ring⟩
+  · exact Or.inl ⟨l, by omega, le_rfl, by rw [block_sum]; push_cast; ring⟩
 
 private def outerBlock (k l : ℕ) : List ℕ :=
   [1, 1, 2] ++ (List.replicate l (chuBlock k)).flatten
@@ -127,32 +138,14 @@ private theorem repeated_shape (k l t : ℕ) (a x : ℤ)
     (∃ j i : ℤ, 0 ≤ j ∧ j < t ∧ 0 ≤ i ∧ i ≤ l ∧
       x = a + 4 * (l * (k + 1) + 1 : ℕ) * j + 4 + 4 * (k + 1 : ℕ) * i) ∨
     ∃ i : ℤ, x = a + 4 * i + 1 := by
-  induction t generalizing a with
-  | zero =>
-      simp [setOfConsecutiveDifferences] at hx
-      exact Or.inl ⟨0, by omega, by omega, by omega⟩
-  | succ t ih =>
-      rw [List.replicate_succ, List.flatten_cons, partial_append] at hx
-      rcases Finset.mem_union.mp hx with hx | hx
-      · rcases outer_shape k l a x hx with hx | hx | ⟨i, hi, hil, hx⟩ | hx
-        · exact Or.inl ⟨0, by omega, by omega, by omega⟩
-        · exact Or.inr (Or.inl ⟨0, by omega, by omega, by omega⟩)
-        · exact Or.inr (Or.inr (Or.inl ⟨0, i, by omega, by omega, hi, hil, by omega⟩))
-        · exact Or.inr (Or.inr (Or.inr hx))
-      · rcases ih (a + ((outerBlock k l).sum : ℤ)) hx with
-          ⟨j, hj, hjt, hx⟩ | ⟨j, hj, hjt, hx⟩ | ⟨j, i, hj, hjt, hi, hil, hx⟩ | ⟨i, hx⟩
-        · refine Or.inl ⟨j + 1, by omega, by omega, ?_⟩
-          simp only [outer_sum, Int.natCast_mul] at hx
-          linear_combination hx
-        · refine Or.inr (Or.inl ⟨j + 1, by omega, by omega, ?_⟩)
-          simp only [outer_sum, Int.natCast_mul] at hx
-          linear_combination hx
-        · refine Or.inr (Or.inr (Or.inl ⟨j + 1, i, by omega, by omega, hi, hil, ?_⟩))
-          simp only [outer_sum, Int.natCast_mul] at hx
-          linear_combination hx
-        · refine Or.inr (Or.inr (Or.inr ⟨(l * (k + 1) + 1 : ℕ) + i, ?_⟩))
-          simp only [outer_sum, Int.natCast_mul] at hx
-          linear_combination hx
+  rcases mem_repeat_cases (outerBlock k l) t a x hx with ⟨j, hj, hx⟩ | rfl
+  · rw [outer_sum] at hx
+    rcases outer_shape k l _ x hx with rfl | rfl | ⟨i, hi, hil, rfl⟩ | ⟨i, rfl⟩
+    · exact Or.inl ⟨j, by omega, by omega, by push_cast; ring⟩
+    · exact Or.inr (Or.inl ⟨j, by omega, by omega, by push_cast; ring⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨j, i, by omega, by omega, hi, hil, by push_cast; ring⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨(l * (k + 1) + 1 : ℕ) * j + i, by push_cast; ring⟩))
+  · exact Or.inl ⟨t, by omega, le_rfl, by rw [outer_sum]; push_cast; ring⟩
 
 private theorem family_shape (k l t : ℕ) (x : ℤ) (hx : x ∈ chuFamilyKLT k l t) :
     x = 0 ∨ x = 4 * (l * (k + 1) + 1 : ℕ) * t + 4 ∨
