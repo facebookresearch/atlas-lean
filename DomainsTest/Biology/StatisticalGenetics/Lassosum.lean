@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Lassosum
+import Domains.Biology.StatisticalGenetics.Lassosum
 import Mathlib.Tactic.NormNum
 
 set_option linter.privateModule false
@@ -31,7 +31,7 @@ proof in the preprint version.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.Lassosum
+namespace DomainsTest.Biology.StatisticalGenetics.Lassosum
 
 open Matrix
 open WantedExt.Biology.LassosumWanted
@@ -169,4 +169,4 @@ example (β₁ β₂ : Fin 2 → ℝ)
   obtain ⟨βhat, -, huniq⟩ := hmin
   rw [huniq β₁ h₁, huniq β₂ h₂]
 
-end DomainsTest.Biology.Lassosum
+end DomainsTest.Biology.StatisticalGenetics.Lassosum
