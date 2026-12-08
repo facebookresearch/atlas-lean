@@ -21,6 +21,7 @@ namespace WantedExt.Biology.UniformSPPLinearStabilityWanted
 
 open MeasureTheory Filter Laplacian
 open StrongTetherObstacleDensityWanted
+open Domains.Biology.PatternFormation.UniformSPPLinearStability
 open scoped FourierTransform Convolution Topology
 
 /-- **Solutions of the linearized SPP–obstacle system.** `linearizedResidual` of `u`, with `v` the

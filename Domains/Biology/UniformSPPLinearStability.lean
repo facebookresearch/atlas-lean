@@ -16,10 +16,10 @@ public import Mathlib.Order.Bounds.Basic
 
 @[expose] public section
 
-namespace WantedExt.Biology.UniformSPPLinearStabilityWanted
+namespace Domains.Biology.PatternFormation.UniformSPPLinearStability
 
 open MeasureTheory Filter Laplacian
-open StrongTetherObstacleDensityWanted
+open WantedExt.Biology.StrongTetherObstacleDensityWanted
 open scoped FourierTransform Convolution Topology
 
 /-- **Admissible wave numbers.** `waveNumbers false` is `ℝ` and `waveNumbers true` is `2πℤ`. -/
@@ -108,4 +108,4 @@ noncomputable def linearizedResidual (ρ₀ ζ c₁ μ : ℝ) (φ : Space 1 → 
     (ρ₀ / ζ : ℝ) * ((μ : ℂ) * deriv (fun y => deriv (fun z => u z t) y) x +
       deriv (fun y => deriv (fun z => complexSmoothed φ v z t) y) x)
 
-end WantedExt.Biology.UniformSPPLinearStabilityWanted
+end Domains.Biology.PatternFormation.UniformSPPLinearStability

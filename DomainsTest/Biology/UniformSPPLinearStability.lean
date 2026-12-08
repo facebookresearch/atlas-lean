@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 
 namespace DomainsTest.Biology.UniformSPPLinearStability
 
-open WantedExt.Biology.UniformSPPLinearStabilityWanted
+open Domains.Biology.PatternFormation.UniformSPPLinearStability
 
 -- The zero mode does not grow, whatever the weight and the memory multiplier.
 example (ρ₀ ζ c₁ η γ μ : ℝ) (W D : ℝ → ℝ) : modeGrowth ρ₀ ζ c₁ η γ μ W D 0 = 0 := by
