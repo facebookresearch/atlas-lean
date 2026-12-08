@@ -2,7 +2,7 @@
 
 It is undecidable whether the language of a given two-way deterministic finite automaton with two reversal-bounded counters is dense, that is, whether every word is an infix of an accepted word.
 
-Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end-markers on both sides of the input, augmented with two reversal-bounded counters, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
+Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end-markers on both sides of the input, augmented with two reversal-bounded counters, as in [reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md) but with a two-way input head. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
 
 **Theorem (Ibarra and McQuillan).** It is undecidable, given a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is dense (Corollary 12).
 
@@ -10,7 +10,11 @@ By contrast, density is decidable for unary two-way nondeterministic finite auto
 
 ## Depends on
 
-- [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [One-way reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)
+- [Simulating reversals by one-reversal counters](simulating-reversals-by-one-reversal-counters.md)
+- [Emptiness is decidable for NCM machines](emptiness-is-decidable-for-ncm-machines.md)
+- [Inclusion and universality are decidable for DCM](inclusion-and-universality-are-decidable-for-dcm.md)
+- [Universality is undecidable for NCM(1, 1) machines](universality-is-undecidable-for-ncm-1-1-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)

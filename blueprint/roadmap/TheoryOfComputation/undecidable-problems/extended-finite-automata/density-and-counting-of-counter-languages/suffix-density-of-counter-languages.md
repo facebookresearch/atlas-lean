@@ -2,13 +2,17 @@
 
 It is undecidable whether every word over the alphabet is a suffix of a word accepted by a given deterministic one-counter machine making three reversals, by a deterministic two-counter machine whose counters reverse once, or by a nondeterministic one-counter machine making one reversal.
 
-**Theorem.** It is undecidable, given a machine accepting a language $L \subseteq \Sigma^*$ in $\mathrm{DCM}(1, 3)$, whether $L$ is [suffix-dense](prefix-suffix-and-infix-dense-languages.md), that is, whether $\mathrm{suff}(L) = \Sigma^*$. The same holds for $L$ given in $\mathrm{DCM}(2, 1)$ and for $L$ given in $\mathrm{NCM}(1, 1)$ (in the notation of [reversal-bounded counter machines](reversal-bounded-counter-machines.md)).
+**Theorem.** It is undecidable, given a machine accepting a language $L \subseteq \Sigma^*$ in $\mathrm{DCM}(1, 3)$, whether $L$ is [suffix-dense](prefix-suffix-and-infix-dense-languages.md), that is, whether $\mathrm{suff}(L) = \Sigma^*$. The same holds for $L$ given in $\mathrm{DCM}(2, 1)$ and for $L$ given in $\mathrm{NCM}(1, 1)$ (in the notation of [reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)).
 
 In contrast, suffix-density is decidable for $\mathrm{DCM}(1, 1)$, because the suffixes of such a language form a $\mathrm{DCM}$ language and inclusion is decidable for $\mathrm{DCM}$; prefix-density is decidable for all of $\mathrm{DCM}$ and for deterministic pushdown languages.
 
 ## Depends on
 
-- [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [One-way reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)
+- [Simulating reversals by one-reversal counters](simulating-reversals-by-one-reversal-counters.md)
+- [Emptiness is decidable for NCM machines](emptiness-is-decidable-for-ncm-machines.md)
+- [Inclusion and universality are decidable for DCM](inclusion-and-universality-are-decidable-for-dcm.md)
+- [Universality is undecidable for NCM(1, 1) machines](universality-is-undecidable-for-ncm-1-1-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

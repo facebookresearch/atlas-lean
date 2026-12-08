@@ -2,7 +2,7 @@
 
 It is undecidable, given a two-way deterministic finite automaton with two reversal-bounded counters (and, in one version, a number $k$), whether it accepts a $k$-slender language, or a slender language, even when the language is letter-bounded.
 
-**Theorem.** Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end-markers on both sides of the input, augmented with two reversal-bounded counters (as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md), but with a two-way input head).
+**Theorem.** Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end-markers on both sides of the input, augmented with two reversal-bounded counters (as in [reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md), but with a two-way input head).
 
 1. It is undecidable, given $k$ and a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is [$k$-slender](../is-kslender.md), even when $L(M)$ is a subset of $a_1^* \cdots a_r^*$ for given letters $a_1, \dots, a_r$.
 2. It is undecidable, given a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is [slender](slender-languages.md), even when $L(M)$ is [letter-bounded](../is-letter-bounded.md).
@@ -11,7 +11,11 @@ With one counter the first problem is decidable: it is decidable, given $k$ and 
 
 ## Depends on
 
-- [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [One-way reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)
+- [Simulating reversals by one-reversal counters](simulating-reversals-by-one-reversal-counters.md)
+- [Emptiness is decidable for NCM machines](emptiness-is-decidable-for-ncm-machines.md)
+- [Inclusion and universality are decidable for DCM](inclusion-and-universality-are-decidable-for-dcm.md)
+- [Universality is undecidable for NCM(1, 1) machines](universality-is-undecidable-for-ncm-1-1-machines.md)
 - [Slender languages](slender-languages.md)
 - [Is KSlender](../is-kslender.md)
 - [Is Letter Bounded](../is-letter-bounded.md)

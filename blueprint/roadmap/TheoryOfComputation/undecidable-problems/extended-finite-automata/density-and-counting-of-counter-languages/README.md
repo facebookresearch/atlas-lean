@@ -2,7 +2,11 @@
 
 Whether the prefixes, suffixes or infixes of a language exhaust all words, whether a language has as many words of each length as some regular language, and whether it has boundedly many words of each length are undecidable already for small classes of counter and pushdown automata.
 
-- [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [One-way reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)
+- [Simulating reversals by one-reversal counters](simulating-reversals-by-one-reversal-counters.md)
+- [Emptiness is decidable for NCM machines](emptiness-is-decidable-for-ncm-machines.md)
+- [Inclusion and universality are decidable for DCM](inclusion-and-universality-are-decidable-for-dcm.md)
+- [Universality is undecidable for NCM(1, 1) machines](universality-is-undecidable-for-ncm-1-1-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Counting-regular languages](counting-regular-and-slender-languages.md)
 - [Slender languages](slender-languages.md)
