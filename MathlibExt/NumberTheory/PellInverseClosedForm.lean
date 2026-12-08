@@ -63,6 +63,46 @@ private theorem inverse_coordinates {d x : ℝ} (hd : 1 < d) (hx : 1 ≤ x) :
   refine ⟨hz₁, ?_⟩
   rw [hnorm, Real.sqrt_mul (zero_lt_one.trans hd).le, Real.sqrt_sq (sub_nonneg.mpr hzx)]
 
+/-- For a fundamental solution `a` of the Pell equation `x² - D y² = 1`, the real numbers `D`,
+`√D` and `ε = a.x + a.y √D` are all greater than `1`. -/
+private theorem one_lt_d_sqrt_unit {D : ℤ} {a : Pell.Solution₁ D} (ha : Pell.IsFundamental a) :
+    (1 : ℝ) < D ∧ 1 < Real.sqrt D ∧ 1 < (a.x : ℝ) + a.y * Real.sqrt D := by
+  have hD : (1 : ℝ) < D := by
+    have hne : D ≠ 1 := fun h => ha.d_nonsquare (h ▸ IsSquare.one)
+    have hpos := ha.d_pos
+    exact_mod_cast (show (1 : ℤ) < D by omega)
+  have hα : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
+  have hβ : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
+  exact ⟨hD, Real.lt_sqrt_of_sq_lt (by simpa using hD),
+    lt_add_of_lt_of_nonneg hα (mul_nonneg hβ (Real.sqrt_nonneg _))⟩
+
+/-- For a fundamental solution `a` of the Pell equation `x² - D y² = 1`, put `r = √D`,
+`ε = a.x + a.y r` and `A = (1 + r) / (2 r)`. Then for every real `t` the sum of the Pell
+interpolating functions is `pellU D a.x a.y t + pellV D a.x a.y t = A ε^t + (1 - A) ε^(-t)`. -/
+private theorem pellU_add_pellV {D : ℤ} {a : Pell.Solution₁ D} (ha : Pell.IsFundamental a)
+    (t : ℝ) :
+    let r := Real.sqrt D
+    let A := (1 + r) / (2 * r)
+    let ε : ℝ := a.x + a.y * r
+    pellU D a.x a.y t + pellV D a.x a.y t = A * ε ^ t + (1 - A) * (ε ^ t)⁻¹ := by
+  intro r A ε
+  obtain ⟨hD, hr, hε⟩ := one_lt_d_sqrt_unit ha
+  have hr₀ : 0 < r := zero_lt_one.trans hr
+  have hε₀ : 0 < ε := zero_lt_one.trans hε
+  -- The conjugate `a.x - a.y r` is `ε⁻¹`, since their product is the Pell norm `a.x² - D a.y² = 1`.
+  have hconj : (a.x : ℝ) - a.y * r = ε⁻¹ := by
+    apply (mul_eq_one_iff_eq_inv₀ hε₀.ne').mp
+    change ((a.x : ℝ) - a.y * r) * ε = 1
+    rw [mul_comm, ← sq_sub_sq, mul_pow, Real.sq_sqrt (zero_lt_one.trans hD).le, mul_comm _ (D : ℝ)]
+    exact_mod_cast a.prop
+  unfold pellU pellV
+  change (ε ^ t + ((a.x : ℝ) - a.y * r) ^ t) / 2 +
+    (ε ^ t - ((a.x : ℝ) - a.y * r) ^ t) / (2 * r) = _
+  rw [hconj, Real.inv_rpow hε₀.le]
+  dsimp only [A]
+  field_simp [hr₀.ne']
+  ring
+
 end pell_inverse_closed_form
 
 /-- **Closed form for inverting the sum of the Pell interpolating functions.** Let $D$ be an
@@ -84,36 +124,22 @@ public theorem pell_inverse_closed_form {D : ℤ} {a : Pell.Solution₁ D}
     let g : ℝ := Real.log (z + Real.sqrt (z ^ 2 - 1)) / Real.log (a.x + a.y * Real.sqrt D)
     0 ≤ g ∧ pellU D a.x a.y g + pellV D a.x a.y g = x := by
   intro z g
-  have hD : (1 : ℝ) < D := by
-    have hne : D ≠ 1 := fun h => ha.d_nonsquare (h ▸ IsSquare.one)
-    have hpos := ha.d_pos
-    exact_mod_cast (show (1 : ℤ) < D by omega)
+  obtain ⟨hD, hr, hε⟩ := pell_inverse_closed_form.one_lt_d_sqrt_unit ha
   obtain ⟨hz, hrad⟩ := pell_inverse_closed_form.inverse_coordinates hD hx
   let ε : ℝ := a.x + a.y * Real.sqrt D
-  have hε : 1 < ε := by
-    have hα : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
-    have hβ : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
-    exact lt_add_of_lt_of_nonneg hα (mul_nonneg hβ (Real.sqrt_nonneg _))
   let s := Real.sqrt (z ^ 2 - 1)
   have harg : 1 ≤ z + s := le_add_of_le_of_nonneg hz (Real.sqrt_nonneg _)
   have hpow : ε ^ g = z + s :=
     Real.rpow_logb (zero_lt_one.trans hε) hε.ne' (zero_lt_one.trans_le harg)
-  have hconj : (a.x : ℝ) - a.y * Real.sqrt D = ε⁻¹ := by
-    apply (mul_eq_one_iff_eq_inv₀ (zero_lt_one.trans hε).ne').mp
-    change (_ - _) * (_ + _) = 1
-    rw [mul_comm, ← sq_sub_sq, mul_pow, Real.sq_sqrt (zero_lt_one.trans hD).le, mul_comm _ (D : ℝ)]
-    exact_mod_cast a.prop
   have hinv : (z + s)⁻¹ = z - s := by
     apply (mul_eq_one_iff_inv_eq₀ (zero_lt_one.trans_le harg).ne').mp
     rw [← sq_sub_sq]
     have hs : s ^ 2 = z ^ 2 - 1 := Real.sq_sqrt (sub_nonneg.mpr (one_le_pow₀ hz))
     linarith
   refine ⟨Real.logb_nonneg hε harg, ?_⟩
-  unfold pellU pellV
-  change (ε ^ g + _ ^ g) / 2 + (ε ^ g - _ ^ g) / (2 * Real.sqrt D) = x
-  rw [hconj, Real.inv_rpow (zero_lt_one.trans hε).le, hpow, hinv]
+  rw [pell_inverse_closed_form.pellU_add_pellV ha, hpow, hinv]
   rw [show s = Real.sqrt D * (x - z) from hrad]
-  field_simp [ne_of_gt (Real.sqrt_pos.mpr (zero_lt_one.trans hD))]
+  field_simp [(zero_lt_one.trans hr).ne']
   ring
 
 /-- **Floor of the inverse of the sum of the Pell interpolating functions.** Let $D$ be an
@@ -134,26 +160,10 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
     ⌊t⌋ = ⌊(Real.log (⌊x⌋ : ℝ) + Real.log (2 * Real.sqrt D / (1 + Real.sqrt D))) /
       Real.log (a.x + a.y * Real.sqrt D)⌋ := by
   let r := Real.sqrt D
-  have hD : (1 : ℝ) < D := by
-    have hne : D ≠ 1 := fun h => ha.d_nonsquare (h ▸ IsSquare.one)
-    have hpos := ha.d_pos
-    exact_mod_cast (show (1 : ℤ) < D by omega)
-  have hr : 1 < r := Real.lt_sqrt_of_sq_lt (by simpa using hD)
+  obtain ⟨-, hr, hε⟩ := pell_inverse_closed_form.one_lt_d_sqrt_unit ha
   have hr₀ : 0 < r := zero_lt_one.trans hr
   let ε : ℝ := a.x + a.y * r
-  have hε : 1 < ε := by
-    have hα : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
-    have hβ : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
-    exact lt_add_of_lt_of_nonneg hα (mul_nonneg hβ hr₀.le)
-  let e : Pell.Solution₁ D →* ℝ :=
-    (Zsqrtd.toReal ha.d_pos.le).toMonoidHom.comp (Submonoid.subtype (unitary (ℤ√D)))
-  have he (b : Pell.Solution₁ D) : e b = (b.x : ℝ) + b.y * r := rfl
-  have hea : e a = ε := he a
-  have he_inv (b : Pell.Solution₁ D) : e b⁻¹ = (b.x : ℝ) - b.y * r := by
-    rw [he, Pell.Solution₁.x_inv, Pell.Solution₁.y_inv, Int.cast_neg, neg_mul, sub_eq_add_neg]
   have hε₀ := zero_lt_one.trans hε
-  have hconj : e a⁻¹ = ε⁻¹ := (mul_eq_one_iff_eq_inv₀ hε₀.ne').mp (by
-    rw [← hea, ← map_mul, inv_mul_cancel, map_one])
   let A := (1 + r) / (2 * r)
   let B := 1 - A
   have hden : 0 < 2 * r := by positivity
@@ -163,13 +173,8 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
   have hB : 0 < B := sub_pos.mpr hA₁
   have hBA : B < A := by dsimp only [B]; linarith
   let f (s : ℝ) := pellU D a.x a.y s + pellV D a.x a.y s
-  have hF (s : ℝ) : f s = A * ε ^ s + B * (ε ^ s)⁻¹ := by
-    unfold f pellU pellV
-    change (ε ^ s + _ ^ s) / 2 + (ε ^ s - _ ^ s) / (2 * r) = _
-    rw [← he_inv a, hconj, Real.inv_rpow hε₀.le]
-    dsimp only [A, B]
-    field_simp [hr₀.ne']
-    ring
+  have hF (s : ℝ) : f s = A * ε ^ s + B * (ε ^ s)⁻¹ :=
+    pell_inverse_closed_form.pellU_add_pellV ha s
   have hmono : StrictMonoOn f (Set.Ici 0) := by
     intro u hu v _ huv
     let p := ε ^ u
@@ -188,16 +193,10 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
     nlinarith only [mul_le_mul_of_nonneg_left hinv hB.le,
       mul_lt_mul_of_pos_right hBA (sub_pos.mpr hpq)]
   let m (j : ℕ) : ℤ := (a ^ j).x + (a ^ j).y
-  -- At natural exponents the conjugate evaluations give the two integer Pell coordinates.
+  -- At natural exponents the interpolating functions give the two integer Pell coordinates.
   have hm (j : ℕ) : f j = (m j : ℝ) := by
-    have hp : ε ^ j = ((a ^ j).x : ℝ) + (a ^ j).y * r := by
-      rw [← hea, ← map_pow, he]
-    have hq : ε⁻¹ ^ j = ((a ^ j).x : ℝ) - (a ^ j).y * r := by
-      rw [← hconj, ← map_pow, inv_pow, he_inv]
-    rw [hF, Real.rpow_natCast, ← inv_pow, hp, hq]
-    simp only [m, Int.cast_add, A, B]
-    field_simp [hr₀.ne']
-    ring
+    obtain ⟨hu, hv⟩ := pellU_pellV_natCast ha j
+    simp only [f, m, hu, hv, Int.cast_add]
   have htail (j : ℕ) : 0 < B * (ε ^ (j : ℝ))⁻¹ ∧ B * (ε ^ (j : ℝ))⁻¹ < 1 := by
     have hpow : 0 < ε ^ (j : ℝ) := Real.rpow_pos_of_pos hε₀ _
     refine ⟨mul_pos hB (inv_pos.mpr hpow), ?_⟩
@@ -243,34 +242,18 @@ private theorem pell_pow_norm_error {D : ℤ} {a : Pell.Solution₁ D}
     let error := ((a ^ n).x : ℝ) + (a ^ n).y - A * E ^ (n : ℝ)
     0 < error ∧ error < 1 := by
   intro r A E error
-  have hD : (1 : ℝ) < D := by
-    have hn := ha.d_nonsquare
-    have hp := ha.d_pos
-    have hne : D ≠ 1 := fun h => hn (h ▸ IsSquare.one)
-    exact_mod_cast (show (1 : ℤ) < D by omega)
-  have hr : 1 < r := Real.lt_sqrt_of_sq_lt (by simpa using hD)
+  obtain ⟨-, hr, hE⟩ := pell_inverse_closed_form.one_lt_d_sqrt_unit ha
   have hr₀ := zero_lt_one.trans hr
-  have hE : 1 < E := by
-    have hx : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
-    have hy : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
-    exact lt_add_of_lt_of_nonneg hx (mul_nonneg hy hr₀.le)
-  let e : Pell.Solution₁ D →* ℝ :=
-    (Zsqrtd.toReal ha.d_pos.le).toMonoidHom.comp (Submonoid.subtype (unitary (ℤ√D)))
-  have he (b : Pell.Solution₁ D) : e b = (b.x : ℝ) + b.y * r := rfl
-  have hp : E ^ (n : ℝ) = ((a ^ n).x : ℝ) + (a ^ n).y * r := by
-    rw [Real.rpow_natCast, ← show e a = E from he a, ← map_pow, he]
-  have hpow : 0 < E ^ (n : ℝ) := Real.rpow_pos_of_pos (zero_lt_one.trans hE) _
-  have hq : ((a ^ n).x : ℝ) - (a ^ n).y * r = (E ^ (n : ℝ))⁻¹ := by
-    apply (mul_eq_one_iff_eq_inv₀ hpow.ne').mp
-    have he_inv (b : Pell.Solution₁ D) : e b⁻¹ = (b.x : ℝ) - b.y * r := by
-      rw [he, Pell.Solution₁.x_inv, Pell.Solution₁.y_inv, Int.cast_neg, neg_mul, sub_eq_add_neg]
-    rw [← he_inv, hp, ← he, ← map_mul, inv_mul_cancel, map_one]
   have herror : error = (1 - A) * (E ^ (n : ℝ))⁻¹ := by
+    obtain ⟨hu, hv⟩ := pellU_pellV_natCast ha n
+    have hsum : pellU D a.x a.y n + pellV D a.x a.y n =
+        A * E ^ (n : ℝ) + (1 - A) * (E ^ (n : ℝ))⁻¹ :=
+      pell_inverse_closed_form.pellU_add_pellV ha n
+    rw [hu, hv] at hsum
     dsimp only [error]
-    rw [← hq, hp]
-    dsimp only [A]
-    field_simp [hr₀.ne']
+    rw [hsum]
     ring
+  have hpow : 0 < E ^ (n : ℝ) := Real.rpow_pos_of_pos (zero_lt_one.trans hE) _
   have hden : 0 < 2 * r := by positivity
   have hA₀ : 0 < A := div_pos (by positivity) hden
   have hA₁ : A < 1 := (div_lt_iff₀ hden).2 (by linarith)
@@ -290,10 +273,7 @@ private theorem pell_pow_add_le_iff {D : ℤ} {a : Pell.Solution₁ D}
   let E : ℝ := a.x + a.y * r
   have hr : 0 < r := Real.sqrt_pos.mpr (by exact_mod_cast ha.d_pos)
   have hA : 0 < A := div_pos (by positivity) (by positivity)
-  have hE : 1 < E := by
-    have hx : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
-    have hy : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
-    exact lt_add_of_lt_of_nonneg hx (mul_nonneg hy hr.le)
+  obtain ⟨-, -, hE⟩ := pell_inverse_closed_form.one_lt_d_sqrt_unit ha
   let s : ℤ := ⌊lam⌋
   have hs : 0 < (s : ℝ) := by
     have h : 0 < s := Int.floor_pos.mpr hlam
