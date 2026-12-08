@@ -18,8 +18,10 @@ the number of time steps the path `l` spends in stage `i`, and `longevity l` is 
 absorption along `l`.
 
 The fundamental matrix `N = (I - U)⁻¹` (`fundamentalMatrix`) exists, and its entries are
-the expected occupancy times. The variances of the occupancy times are the entries of
-`V = (2 N_dg - I) N - N ⊙ N` (`occVarMatrix`), where `N_dg` is the diagonal matrix with
+the expected occupancy times. `pathWeight`, `occCount` and `fundamentalMatrix` are defined in
+`Domains.Biology.Ecology.FundamentalMatrixMomentsFundamentalMatrixOccupancyMean`, and
+`fundamentalMatrix_occupancy_mean` is proved there. The variances of the occupancy times are the
+entries of `V = (2 N_dg - I) N - N ⊙ N` (`occVarMatrix`), where `N_dg` is the diagonal matrix with
 the diagonal of `N` and `⊙` (`Matrix.hadamard`) is the elementwise product. The longevity
 `η` has mean vector `1ᵀ N` (`longMean`) and variance vector `1ᵀ N (2N - I) - η̄ᵀ ⊙ η̄ᵀ`
 (`longVar`). The Neumann series `N = ∑ t, U ^ t` is
@@ -45,6 +47,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import MathlibExt.Analysis.SpectralRadiusSummable
 public import MathlibExt.Analysis.SpectralRadiusSummableReal
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import Domains.Biology.Ecology.FundamentalMatrixMomentsFundamentalMatrixOccupancyMean
 
 @[expose] public section
 
@@ -52,32 +55,11 @@ namespace WantedExt.Biology.Ecology.FundamentalMatrixMomentsWanted
 
 open scoped Topology
 
-/-- **Weight of a chain path.** For the transient matrix `U`, `pathWeight U j l` is the weight
-of the path from stage `j` through the living stages `l = [x_1, …, x_{k-1}]` followed by
-absorption: the product of the entries `U x_{t+1} x_t` along the path times
-`1 - ∑ i, U i x_{k-1}` at its last stage (`1 - ∑ i, U i j` when `l = []`). -/
-def pathWeight {S : Type*} [Fintype S] [DecidableEq S] (U : Matrix S S ℝ) (j : S) :
-    List S → ℝ
-  | [] => 1 - ∑ i, U i j
-  | x :: l => U x j * pathWeight U x l
-
-/-- **Occupancy count along a path.** `occCount j l i` is the number of time steps the path
-`l` from the starting stage `j` spends in stage `i`: the count of `i` in `j :: l` (the
-states at times `0, …, k - 1` for a path of length `k - 1`, absorbed at time `k`). -/
-def occCount {S : Type*} [Fintype S] [DecidableEq S] (j : S) (l : List S) (i : S) : ℕ :=
-  (j :: l).count i
-
 /-- **Longevity along a path.** `longevity l = l.length + 1` is the time to absorption
 along the path `l`: an individual following `l` is alive at times `0, …, l.length` and
 dead from time `l.length + 1` on. -/
 def longevity {S : Type*} [Fintype S] [DecidableEq S] (l : List S) : ℕ :=
   l.length + 1
-
-/-- **Fundamental matrix** `N = (I - U)⁻¹` of the transient matrix `U` (Jenouvrier et al.
-2018, Eq. (4)), with Lean's matrix inverse, which is `0` when `1 - U` is not invertible. -/
-noncomputable def fundamentalMatrix {S : Type*} [Fintype S] [DecidableEq S]
-    (U : Matrix S S ℝ) : Matrix S S ℝ :=
-  (1 - U)⁻¹
 
 /-- **Occupancy variance matrix** `V = (2 N_dg - I) N - N ⊙ N` (Jenouvrier et al. 2018,
 Eq. (5)): `N_dg` is the diagonal matrix with the diagonal of the fundamental matrix `N`, and
@@ -101,25 +83,6 @@ noncomputable def longVar {S : Type*} [Fintype S] [DecidableEq S]
   let N := fundamentalMatrix U
   fun j => Matrix.vecMul (fun _ => 1) (N * (((2 : ℝ) • N) - 1)) j -
     longMean U j * longMean U j
-
-/-- **Occupancy times from the fundamental matrix.** Let `U` be the transient matrix of a life
-cycle with finitely many living stages `S`: entries nonnegative with column sums at most `1` (the
-death probabilities `1 - ∑ i, U i j` are nonnegative) and spectral radius below `1`, and weigh each
-path `l` from stage `j` by `pathWeight U j l`. Then the fundamental matrix `N = (1 - U)⁻¹` has as
-its entry `N i j` the expected number of time steps that an individual starting in stage `j` spends
-in stage `i`.
-
-Source: S. Jenouvrier, L. M. Aubry, C. Barbraud, H. Weimerskirch and H. Caswell,
-"Interacting effects of unobserved heterogeneity and individual stochasticity in the life
-history of the southern fulmar", Journal of Animal Ecology (2018), Section 3.4.1,
-"Longevity and stage occupancy", Eq. (4), doi:10.1111/1365-2656.12752, crediting H. Caswell (2001,
-2006, 2009). -/
-public theorem_wanted fundamentalMatrix_occupancy_mean {S : Type*} [Fintype S] [DecidableEq S]
-    (U : Matrix S S ℝ)
-    (hU0 : ∀ i j, 0 ≤ U i j)
-    (hUsub : ∀ j, ∑ i, U i j ≤ 1)
-    (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) :
-    ∀ i j, (∑' l : List S, pathWeight U j l * (occCount j l i : ℝ)) = fundamentalMatrix U i j
 
 /-- **Variances of the occupancy times.** Let `U` be the transient matrix of a life cycle with
 finitely many living stages `S`: entries nonnegative with column sums at most `1` (the death
