@@ -31,7 +31,8 @@ noncomputable def eNorm (d : ℕ) (x : Fin d → ℝ) : ℝ :=
 /-- **Unlimited growth criterion for critical stochastic difference equations.**
 Let `(X n)` be random row vectors in `ℝ₊^d` satisfying
 `X (n+1) = (X n) ᵥ* M + g (X n) + xi n`, where `M` is a non-negative primitive
-`d × d` matrix with Perron root `1` (critical case), `eNorm d (g x) = o(eNorm d x)`,
+`d × d` matrix with Perron root `1` (critical case), `g` maps `ℝ₊^d` into itself
+with `eNorm d (g x) = o(eNorm d x)`,
 and `E (xi n ∣ F n) = 0` for the natural filtration. Let `u` and `v` be the right
 and left Perron eigenvectors normalized by `v ⬝ᵥ u = u ⬝ᵥ u = 1`, and let
 `sig2` satisfy `E (((xi n) ⬝ᵥ u)^2 ∣ F n) = sig2 (X n)` as an identity of
