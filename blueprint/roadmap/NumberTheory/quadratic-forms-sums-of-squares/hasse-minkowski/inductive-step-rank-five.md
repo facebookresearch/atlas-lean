@@ -23,11 +23,13 @@ a nonzero zero over $\mathbb{R}$ and over every $\mathbb{Q}_p$ has a nonzero zer
   $(s x, s y, x_3, \dots, x_n)$ is a nonzero zero of $f$, as $t \neq 0$; if $s = 0$, $g$ has a nonzero
   zero over $\mathbb{Q}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md), for the fields $\mathbb{Q}_p$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Unit diagonal forms in at least three variables over $\mathbb{Q}_p$ are isotropic for odd $p$](../../p-adic-numbers/hilbert-symbol/diagonal-unit-isotropic.md), for the finiteness of $T$
 - [A nondegenerate form with a nonzero zero represents every element](../../../LinearAlgebra/bilinear-and-quadratic-forms/isotropic-quadratic-forms-over-a-field/exists-apply-eq-of-isotropic.md), for the choice of $t_v$

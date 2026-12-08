@@ -28395,6 +28395,7 @@
   "WantedExt/NumberTheory/HarmonicBlockOvershootErdosProblem314Wanted": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Partial sums of the harmonic series"},
   "WantedExt/NumberTheory/HarmonicSubseriesTripleInteriorErdosProblem268Wanted": {"to": "NumberTheory/diophantine-approximation", "title": "Values of harmonic subseries"},
   "WantedExt/NumberTheory/HarmonicValuationWanted": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "2-adic valuations of harmonic number differences"},
+  "WantedExt/NumberTheory/HasseMinkowskiRankFiveWanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares", "title": "Hasse–Minkowski"},
   "WantedExt/NumberTheory/HassePrincipleRandomFanoWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Hasse principle for random Fano hypersurfaces"},
   "WantedExt/NumberTheory/HataEulerMascheroniFareyWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Hata's Farey formula for Euler's constant"},
   "WantedExt/NumberTheory/Height/AsymptoticDobrowolskiWanted": {"to": "NumberTheory/heights-mahler-measure", "title": "Asymptotic Dobrowolski constant"},
