@@ -173,4 +173,89 @@ example :
   dsimp only
   rw [asymmetricSwapThenMap, moved_support]
 
+private def retainVector : (Fin 2 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) :=
+  basis2.constr ℚ fun i ↦ if i = 0 then basis2 0 else 0
+
+private def retain : E 1 →ₐ[ℚ] E 1 := ExteriorAlgebra.map retainVector
+
+private theorem retain_commutes (x : E 1) : retain (P 1 x) = P 1 (retain x) := by
+  have h : retain.comp (P 1) = (P 1).comp retain := by
+    apply ExteriorAlgebra.hom_ext
+    refine LinearMap.ext fun v ↦ ?_
+    change retain (P 1 (ExteriorAlgebra.ι ℚ v)) = P 1 (retain (ExteriorAlgebra.ι ℚ v))
+    have onGen (w : Fin 2 → ℚ) : P 1 (ExteriorAlgebra.ι ℚ w) = -ExteriorAlgebra.ι ℚ w :=
+      CliffordAlgebra.involute_ι w
+    simp only [retain, onGen, map_neg, ExteriorAlgebra.map_apply_ι]
+  exact DFunLike.congr_fun h x
+
+private abbrev retainGraded : G 1 →ₐᵍ[ℚ] G 1 :=
+  AlgHom.toParityGradedHom _ _ retain retain_commutes
+
+private theorem retain_e : retain (e 1) = e 1 := by
+  change retain (eb 1 {(0 : Fin 2)}) = eb 1 {0}
+  rw [singleton_basis, retain, ExteriorAlgebra.map_apply_ι, retainVector,
+    Module.Basis.constr_basis, ite_eq_left rfl]
+
+private theorem retain_moved : retain moved = 0 := by
+  change retain (eb 1 {(1 : Fin 2)}) = 0
+  rw [singleton_basis, retain, ExteriorAlgebra.map_apply_ι, retainVector,
+    Module.Basis.constr_basis, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), map_zero]
+
+private abbrev pairInput : G 1 ᵍ⊗[ℚ] G 1 :=
+  (e 1 ᵍ⊗ₜ[ℚ] e 1 : G 1 ᵍ⊗[ℚ] G 1) + (e 1 ᵍ⊗ₜ[ℚ] moved : G 1 ᵍ⊗[ℚ] G 1)
+
+private abbrev keptTensor : G 1 ᵍ⊗[ℚ] G 1 := e 1 ᵍ⊗ₜ[ℚ] moved
+
+private theorem retainAfterMap :
+    comm (G 1) (G 1) (map exchangeGraded retainGraded pairInput) = -keptTensor := by
+  have h : map exchangeGraded retainGraded pairInput =
+      (moved ᵍ⊗ₜ[ℚ] e 1 : G 1 ᵍ⊗[ℚ] G 1) := by
+    unfold pairInput
+    rw [map_add, map_tmul, map_tmul]
+    change (exchange (e 1) ᵍ⊗ₜ[ℚ] retain (e 1) : G 1 ᵍ⊗[ℚ] G 1) +
+      (exchange (e 1) ᵍ⊗ₜ[ℚ] retain moved : G 1 ᵍ⊗[ℚ] G 1) = _
+    rw [exchange_e, retain_e, retain_moved]
+    simp [GradedTensorProduct.tmul]
+  rw [h]
+  exact swap_odd movedOdd (odd 1)
+
+private theorem retainAfterSwap :
+    map retainGraded exchangeGraded (comm (G 1) (G 1) pairInput) = -keptTensor := by
+  change map retainGraded exchangeGraded
+    (comm (G 1) (G 1) ((odd 1 ᵍ⊗ₜ[ℚ] odd 1 : G 1 ᵍ⊗[ℚ] G 1) +
+      (odd 1 ᵍ⊗ₜ[ℚ] movedOdd : G 1 ᵍ⊗[ℚ] G 1))) = _
+  rw [map_add, swap_odd (odd 1) (odd 1), swap_odd (odd 1) movedOdd,
+    map_add, map_neg, map_neg, map_tmul, map_tmul]
+  change -(retain (e 1) ᵍ⊗ₜ[ℚ] exchange (e 1) : G 1 ᵍ⊗[ℚ] G 1) +
+    -(retain moved ᵍ⊗ₜ[ℚ] exchange (e 1) : G 1 ᵍ⊗[ℚ] G 1) = _
+  rw [retain_e, exchange_e, retain_moved]
+  simp [keptTensor, GradedTensorProduct.tmul]
+
+private def readPair (i j : Fin 2) : (G 1 ᵍ⊗[ℚ] G 1) →ₗ[ℚ] ℚ :=
+  ((eb 1).tensorProduct (eb 1)).coord ({i}, {j}) ∘ₗ (of ℚ (G 1) (G 1)).symm.toLinearMap
+
+-- The second input summand has live support before the square. After the square only
+-- the moved first summand survives, with the odd–odd sign.
+example : readPair 0 1 pairInput = 1 ∧
+    (let out := comm (G 1) (G 1) (map exchangeGraded retainGraded pairInput)
+     (readPair 0 1 out, readPair 1 1 out) = (-1, 0)) ∧
+    (let out := map retainGraded exchangeGraded (comm (G 1) (G 1) pairInput)
+     (readPair 0 1 out, readPair 1 1 out) = (-1, 0)) ∧
+    (comm (G 1) (G 1)).toAlgHom.comp (map exchangeGraded retainGraded) =
+      (map retainGraded exchangeGraded).comp (comm (G 1) (G 1)).toAlgHom := by
+  have same : readPair 0 1 keptTensor = 1 := by
+    change ((eb 1).tensorProduct (eb 1)).repr (e 1 ⊗ₜ[ℚ] moved) ({0}, {1}) = 1
+    simp
+  have other : readPair 1 1 keptTensor = 0 := by
+    change ((eb 1).tensorProduct (eb 1)).repr (e 1 ⊗ₜ[ℚ] moved) ({1}, {1}) = 0
+    simp
+  refine ⟨?_, ?_, ?_, comm_comp_map exchangeGraded retainGraded⟩
+  · rw [show pairInput = (_ : G 1 ᵍ⊗[ℚ] G 1) + keptTensor from rfl, map_add, same]
+    change ((eb 1).tensorProduct (eb 1)).repr (e 1 ⊗ₜ[ℚ] e 1) ({0}, {1}) + 1 = 1
+    simp
+  · dsimp only
+    rw [retainAfterMap, map_neg, map_neg, same, other, neg_zero]
+  · dsimp only
+    rw [retainAfterSwap, map_neg, map_neg, same, other, neg_zero]
+
 end MathlibExtTest.GradedTensorCommNaturality
