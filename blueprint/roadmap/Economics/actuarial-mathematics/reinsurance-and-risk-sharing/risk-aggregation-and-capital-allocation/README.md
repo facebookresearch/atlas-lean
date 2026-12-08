@@ -23,5 +23,8 @@ How the aggregate capital of an insurer is divided among business lines, how lar
 - [Distribution functions of super-Fréchet laws](characterization-of-super-frechet-laws.md)
 - [The weighted geometric mean is at most the weighted power mean](weighted-geometric-mean-is-at-most-the-weighted-power-mean.md)
 - [Weighted sums of super-Fréchet losses dominate a generalized mean](weighted-sums-of-super-frechet-losses-dominate-a-generalized-mean.md)
+- [Risk Tail Cone](risk-tail-cone.md)
+- [Aggregate Risk](aggregate-risk.md)
+- [Tail Allocation Coefficient](tail-allocation-coefficient.md)
 - [Asymptotic conditional tail expectation allocation for regularly varying risks](asymptotic-cte-allocation-for-regularly-varying-risks.md)
 - [Comonotonic improvement of an allocation in the convex order](comonotonic-improvement-of-an-allocation-in-convex-order.md)
