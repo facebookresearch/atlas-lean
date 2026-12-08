@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/EntireZerosOnesLines.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "06b461072d5a8da8132890978743e41f667ce9363791a766f73e7f0a67bcd220", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Moved from WantedExt/Analysis/EntireZerosOnesLinesWanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/RandomWalkFavouriteSitesErdosProblem1166Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79db76dacc510e9f7d2cf8acff79d0fb1dec071e0b19adca40356ec54574bce7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "48e6649325e737d24ee4e4a0220dad0d49e012d899f87e158b49a2002e4e1dae"}
+  ]
+}

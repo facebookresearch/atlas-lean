@@ -6,4 +6,4 @@
 - [Bounded value distribution](is-bounded-value-distribution.md)
 - [Turán's three-value question](conjecture.md)
 - [Bounding each value separately does not give bounded value distribution](exists-bounded-each-value-not-is-bounded.md)
-- [Turán's three-value question has a negative answer](conjecture-refuted.md)
+- [Negation of Turán's three-value question, as a statement](conjecture-refuted.md)

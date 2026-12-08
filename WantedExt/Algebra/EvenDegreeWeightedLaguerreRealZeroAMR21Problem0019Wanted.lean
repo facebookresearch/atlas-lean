@@ -28,7 +28,7 @@ namespace MathlibExt.Algebra.EvenDegreeWeightedLaguerreRealZeroAMR21Problem0019W
 /-!
 Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
 1 (2015), arXiv:1503.05295, Conjecture 12 (B. Shapiro). UnsolvedMath record UM-02200019
-(`AMR-021-0019`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-021-0019`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Even degree `k ≥ 4`. In degree 2 the statement fails for a trivial reason: for `p = x² + bx + c`
 with `b² < 4c`, `G₁ = (2x + b)² - 4p = b² - 4c` is a negative constant, so neither `p` nor `G₁` has

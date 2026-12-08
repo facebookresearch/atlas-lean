@@ -6,14 +6,12 @@ denote their order statistics. The **simple median Mendelian randomization estim
 
 $$\hat\beta_{\mathrm{M}} = \begin{cases} \hat\beta_{(k+1)} & \text{if } J = 2k + 1, \\ \tfrac{1}{2}\bigl(\hat\beta_{(k)} + \hat\beta_{(k+1)}\bigr) & \text{if } J = 2k. \end{cases}$$
 
+## Remarks
+
 $\hat\beta_{\mathrm{M}}$ has a $50\%$ breakdown point: as sample size $N \to \infty$, with $J$ fixed, if
 strictly more than $J/2$ genetic variants are valid instrumental variables (so their ratio estimates
 converge in probability to the true causal effect $\beta$), then $\hat\beta_{\mathrm{M}} \xrightarrow{p} \beta$
-whatever the estimates of the remaining, invalid variants do.
-
-## Depends on
-
-- [Ratio estimate of a single SNP](ratio-estimate.md)
+whatever the estimates of the remaining, invalid variants do, provided every gene–exposure estimate is almost surely nonzero.
 
 ## Sources
 
