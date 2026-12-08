@@ -96,9 +96,7 @@ definition of the Clifford group are on the pages linked under related topics.
 
 - [Correlation operator `K_a` of a graph state](graph-corr.md)
 
-- [The `|+⟩^{⊗ n}` state](graph-plus.md)
 
-- [The graph state vector `|G⟩`](graph-state-vec.md)
 
 - [Stabilizer tableau of a graph state](graph-tableau.md)
 
