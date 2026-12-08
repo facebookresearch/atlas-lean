@@ -18,8 +18,7 @@ public import CSLibExt.ComputerScience.LWEWithSecretDistribution
 /-!
 # LWE with a prescribed secret distribution
 
-The secret law is arbitrary. The matrix, secret and error draws are defined in
-`CSLibExt.ComputerScience.LWEWithSecretDistribution`.
+The secret law is arbitrary; only the matrix, secret and error draws are independent.
 The integer examples are defined in `CSLibExt.ComputerScience.LWEWithSecretDistribution`.
 Search and decision use the experiments of the existing LWE framework.
 Specializing to a uniform secret gives its games underlying `DecisionLWE`.
