@@ -47,16 +47,18 @@ def assemblyEdges {α β γ : Type*} [DecidableEq α] [DecidableEq β] [Decidabl
   ((A.powersetCard k).image fun labels => (Sum.inl labels, labels.map a)) ∪
     ((B.powersetCard k).image fun labels => (Sum.inr labels, labels.map b))
 
-/-- The weight-conserving splitting edges on weight level `k`. Reversing the assembly edges
-retains exactly the splits whose labeled positions all lie in one fragment. Splits that
-decrease weight lead to the sink under the cumomer translation and are absent from this level. -/
+/-- The weight-conserving splitting edges on weight level `k`. Reversing the assembly edges retains
+exactly the splits whose labeled positions all lie in one fragment. Splits that decrease weight are
+not edges of this level. -/
 def splittingEdges {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (A : Finset α) (B : Finset β) (a : α ↪ γ) (b : β ↪ γ) (k : ℕ) :
     Finset (Finset γ × (Finset α ⊕ Finset β)) :=
   (assemblyEdges A B a b k).image Prod.swap
 
-/-- Substrate cumomer pairs feeding `labels` through assembly. An empty label set denotes
-an all-wildcard substrate; a nonempty set denotes a node at its cardinality's weight level. -/
+/-- For substrate position sets A and B with injective atom maps a and b, the assembly inputs of a
+product label set L are exactly the pairs (S, T) with S ⊆ A, T ⊆ B and a(S) ∪ b(T) = L. An empty
+label set denotes an all-wildcard substrate; a nonempty set denotes a node at its cardinality's
+weight level. -/
 def assemblyInputs {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (A : Finset α) (B : Finset β) (a : α ↪ γ) (b : β ↪ γ) (labels : Finset γ) :
     Finset (Finset α × Finset β) :=
