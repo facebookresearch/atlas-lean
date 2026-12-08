@@ -135,8 +135,8 @@ def transition (x y : G → Fin 2) : ℝ :=
   ∑ α, ∑ U, if next x α U = y then P.prob x α U else 0
 
 /-- **Transition matrix of a selection process.** The matrix indexed by the states whose entry
-at `(x, y)` is the transition probability `P_{x → y}`; its `m`-th power has entries the `m`-step
-transition probabilities `P^{(m)}_{x → y}`.
+at `(x, y)` is the transition probability `P_{x → y}`. We write `P^{(m)}_{x → y}` for the entry at
+`(x, y)` of its `m`-th power, the `m`-step transition probability.
 
 Source: B. Allen, Symmetry in models of natural selection, Journal of the Royal Society
 Interface 20 (2023), 20230306; numbering of arXiv:2307.06495v1 (the version read): Section 3.4,
@@ -324,8 +324,9 @@ noncomputable def fixationProb (x : G → Fin 2) : ℝ :=
 process `P` and every state `x`, `ρ_{x_σ} = ρ_x`; moreover, for every real `ρ`,
 `P^{(m)}_{x_σ → 1} → ρ` as `m → ∞` exactly when `P^{(m)}_{x → 1} → ρ`.
 
-Source's version: Allen states `ρ_x = ρ_{x_σ}` for selection processes without mutation, where
-`ρ_x` is the probability of eventual absorption in the state `1`.
+Source's version: Allen writes `ρ_x = ρ_{x_σ}` for a selection process without mutation
+(`p x α U = 0` unless `U = ∅`), for the state `x` with allele `1` at a site `h` only and a symmetry
+`σ` with `σ(g) = h`, where `ρ_x` is the probability of eventual absorption in the state `1`.
 
 Source: B. Allen, Symmetry in models of natural selection, Journal of the Royal Society
 Interface 20 (2023), 20230306; numbering of arXiv:2307.06495v1 (the version read): Section 4,
