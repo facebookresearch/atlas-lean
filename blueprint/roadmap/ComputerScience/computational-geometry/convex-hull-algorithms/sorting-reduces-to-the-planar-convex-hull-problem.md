@@ -1,8 +1,10 @@
 # Sorting reduces to the planar convex hull problem
 
-Let $x_1, \dots, x_n$ be $n \ge 3$ distinct real numbers and let $p_i = (x_i, x_i^2)$ be their lifts to the parabola $y = x^2$. Every $p_i$ is a vertex of $\operatorname{conv}\{p_1, \dots, p_n\}$, and listing the vertices counterclockwise starting from the vertex of least $x$-coordinate lists them in increasing order of $x_i$. Consequently, an algorithm that solves the planar convex hull problem in time $T(n)$ yields an algorithm that sorts $n$ distinct reals in time $T(n) + O(n)$.
+Let $x_1, \dots, x_n$ be $n \ge 3$ distinct real numbers and let $p_i = (x_i, x_i^2)$ be their lifts to the parabola $y = x^2$. Every $p_i$ is a vertex of $\operatorname{conv}\{p_1, \dots, p_n\}$, and listing the vertices counterclockwise starting from the vertex of least $x$-coordinate lists them in increasing order of $x_i$. If the hull algorithm returns such a cycle in any rotation and reports cost at most $T(n)$, rotating to the least-$x$ vertex and projecting to $x$ returns the sorted input. With a charge of $8n$ for work outside the hull call, the reported cost is at most $T(n)+8n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 

@@ -16,12 +16,9 @@ $$J(x) = \int H(x t_1 \cdots t_r) \, d\mu_1(t_1) \cdots d\mu_r(t_r).$$
 
 This is [Lemme 2](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md)'s formula with $(s - a)^{-m}$ replaced by these kernels, as Oesterlé applies it ("Utilisant le théorème de Fubini") in the proof of his Proposition 1.
 
-The argument. Each $G$ is continuous on the line and $|G(\sigma + it)| = O(|t|^{-3})$, so it is integrable there. Since
-$|x^{-s} t_1^{-s} \cdots t_r^{-s} G(s)| = x^{-\sigma} t_1^{-\sigma} \cdots t_r^{-\sigma} |G(s)|$ on the line, the function
-$(t, y) \mapsto x^{-s} \prod_j t_j^{-s} G(s)$, $s = \sigma + iy$, is integrable for the product of $\mu_1 \otimes \cdots \otimes \mu_r$ and Lebesgue measure, and Fubini's theorem
-exchanges the two integrals: the inner integral in $y$ is $H(x t_1 \cdots t_r)$, and the inner integrals in the $t_j$ give $\prod_j \hat\mu_j(s)$.
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Inverse Mellin transforms of products of transforms of positive measures](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md), for the setting
 

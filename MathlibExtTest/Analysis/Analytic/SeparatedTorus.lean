@@ -14,7 +14,8 @@ Thm_Polynomial_exists_mvPolynomial_forall_hasSum_torusWeight_mul_eq_of_
 separated_recurrence.lean
 from Fermat's Last Theorem in Lean 4, revision
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC. Licensed under Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Licensed under Apache License, Version 2.0.
 The original source identifies no individual authors. See NOTICE and
 ATTRIBUTION.md there. Applications and boundary proofs are new.
 -/
