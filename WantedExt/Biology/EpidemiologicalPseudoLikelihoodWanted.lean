@@ -29,8 +29,17 @@ noncomputable def generationDensity (w : ℤ → ℝ) : ℕ → ℤ → ℝ
   | 0 => w
   | n + 1 => fun d => ∑' e : ℤ, w e * generationDensity w n (d - e)
 
-/-- The epidemiological factor; a case without a sampled ancestor contributes only its
-infection-to-collection delay probability. -/
+/-- The epidemiological factor of case `i`: when `α i = some j` it is
+`f (t i - infection i) * generationDensity w (κ i - 1) (infection i - infection j) *
+(π * (1 - π) ^ (κ i - 1))`; a case without a sampled ancestor (`α i = none`) contributes
+only `f (t i - infection i)`. When `f` and `w` are delay mass functions and `π` is the sampling
+probability, the three factors are the collection-delay probability, the probability of the
+infection-date gap over `κ i` generations and the geometric probability of `κ i - 1` unsampled
+intermediate cases.
+
+Source: T. Jombart, A. Cori, X. Didelot, S. Cauchemez, C. Fraser and N. Ferguson, PLoS Comput.
+Biol. 10 (2014) e1003457, Methods, "Epidemiological pseudo-likelihood", Eq. (7); the
+`α i = none` branch follows the source's first-case term `p(t₁ | T₁^inf)` in Eq. (3). -/
 noncomputable def epidemiologicalFactor {ι : Type*} (α : ι → Option ι) (κ : ι → ℕ+)
     (t infection : ι → ℤ) (f w : ℤ → ℝ) (π : ℝ) (i : ι) : ℝ :=
   match α i with
@@ -49,9 +58,14 @@ noncomputable def caseFactor {ι σ β : Type*} [Fintype ι] [Fintype σ] [Decid
   | some _ => (geneticPseudoLikelihood α κ seq μ i).getD 1 *
       epidemiologicalFactor α κ t infection f w π i
 
-/-- The full pseudo-likelihood of the observed sequences and integer collection dates,
-evaluated at sampled ancestries, positive generation counts, integer infection dates and
-mutation/sampling rates. -/
+/-- The full pseudo-likelihood `∏ i, caseFactor α κ seq t infection f w μ π i`: the product
+over all cases of their case factors, for observed sequences `seq` and integer collection
+dates `t`, at sampled ancestries `α`, positive generation counts `κ`, integer infection
+dates `infection`, delay functions `f`, `w` and mutation/sampling rates `μ`, `π`.
+
+Source: T. Jombart, A. Cori, X. Didelot, S. Cauchemez, C. Fraser and N. Ferguson, PLoS Comput.
+Biol. 10 (2014) e1003457, Methods, "Posterior distribution and full likelihood", Eq. (3),
+without the factors the source calls constant. -/
 noncomputable def fullPseudoLikelihood {ι σ β : Type*} [Fintype ι] [Fintype σ]
     [DecidableEq β] (α : ι → Option ι) (κ : ι → ℕ+) (seq : ι → Option (σ → Option β))
     (t infection : ι → ℤ) (f w : ℤ → ℝ) (μ π : ℝ) : ℝ :=
@@ -63,7 +77,7 @@ noncomputable def jointPosterior {Θ : Type*} [MeasurableSpace Θ] (prior : Meas
     (L : Θ → ℝ) : Measure Θ :=
   prior.withDensity fun θ => (∫⁻ η, ENNReal.ofReal (L η) ∂prior)⁻¹ * ENNReal.ofReal (L θ)
 
-/-- **Epidemiological pseudo-likelihood with unobserved intermediate cases.** In a finite
+/-- **Factorization of the epidemiological pseudo-likelihood and its posterior.** In a finite
 sampled outbreak, `α θ i` is the closest sampled ancestor, `κ θ i ≥ 1` the number of infection
 generations separating them, `t i` the integer collection date, and `infection θ i` the augmented
 integer infection date. The parameter `θ` jointly indexes ancestries, generation counts,
