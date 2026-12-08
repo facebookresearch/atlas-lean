@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.FactorialPlusPowerPrimePowerErdosProblem405Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #405, https://www.erdosproblems.com/405 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006858 (`EP-405`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006858 (`EP-405`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The statement counts all solutions `(a, k, p)` with `p` an odd prime; finiteness of this set implies
 finiteness for each fixed `p`, so it is the stronger form, and it is what Brindza and Erdős proved:

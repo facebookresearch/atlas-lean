@@ -1,11 +1,8 @@
 # Cook–Reckhow propositional proof systems
 
-For a language $L \subseteq \Sigma^*$, a *proof system* for $L$ is a polynomial-time computable function $f : \Sigma_1^* \to \Sigma^*$, for some alphabet $\Sigma_1$, whose range is exactly $L$; a string $x$ with $f(x) = y$ is a *proof* of $y$. The proof system is *polynomially bounded* if there is a polynomial $p$ such that every $y \in L$ has a proof $x$ with $|x| \le p(|y|)$. A *propositional proof system* is a proof system for the set $\mathrm{TAUT}$ of (encodings of) propositional tautologies. If $f_1$ and $f_2$ are proof systems for $L$, then $f_2$ *p-simulates* $f_1$ if there is a polynomial-time computable function $g$ with $f_2(g(x)) = f_1(x)$ for every $x$. The relation of p-simulation is reflexive and transitive, and a proof system that p-simulates a polynomially bounded proof system for the same language is itself polynomially bounded.
-
-## Depends on
-
-- [Polynomial-time computable functions](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+Fix finite proof and output alphabets $\Gamma$ and $\Delta$, bit encodings of their symbols, and a formula encoding $e$ over $\Delta$. A propositional proof system is a [Cook–Reckhow system](proof-systems-for-a-language.md) with proof words in $\Gamma^*$ and range exactly [the language of encoded tautologies](encoded-language-of-propositional-tautologies.md). Thus its polynomial-time map outputs only encoded tautologies, and every encoded tautology has a preimage. This definition imposes no polynomial bound on the length of a shortest proof and no efficiency requirement on $e$ itself.
 
 ## Sources
 
-- S. A. Cook and R. A. Reckhow, "The relative efficiency of propositional proof systems", *Journal of Symbolic Logic* 44(1):36–50, 1979, <https://www.cs.toronto.edu/~sacook/homepage/cook_reckhow.pdf>, Section 1, Definitions 1.3 and 1.5 and Proposition 1.6
+- [`Cslib.Complexity.PropositionalProofSystem`](https://github.com/facebookresearch/atlas-lean/blob/f93c474d27bdd7e69a0ac8634d4f209b85928d84/CSLibExt/Logics/Propositional/CookReckhowProperties.lean#L65-L68).
+- S. A. Cook and R. A. Reckhow, [“The Relative Efficiency of Propositional Proof Systems”](https://www.cs.toronto.edu/~sacook/homepage/cook_reckhow.pdf), *Journal of Symbolic Logic* 44 (1979), 36–50, §1, Definition 1.3, p. 37, and the specialization to TAUT, p. 38. The encoding parameter belongs to the stated specialization.
