@@ -2,18 +2,16 @@
 
 There is a finite graph $N$ and an injective placement of its vertices in the Euclidean plane such that every edge is drawn between points at distance one, and $N$ has no proper vertex coloring using four colors.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - A unit-distance realization: distinct vertices are placed at distinct points, and the endpoints of every edge are a unit distance apart.
 - A proper vertex coloring assigns distinct colors to the endpoints of each edge.
 
-## Proof depends on
+Proof prerequisites:
 
 - De Grey's finite unit-distance construction in the cited 2018 paper.
-
-## Remarks
-
-De Grey's abstract states: “We present a family of finite unit-distance graphs in the plane that are not 4-colourable, thereby improving the lower bound of the Hadwiger-Nelson problem.” This obstruction concerns four colors; it does not assert that five colors are impossible.
 
 ## Sources
 
