@@ -14,28 +14,13 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Set.Defs
 public import Mathlib.Basic.Real.Basic
 public import WantedExt.Biology.QuaternaryScoreWanted
+public import Domains.Biology.Omics.ModalTables
 
 @[expose] public section
 
 namespace WantedExt.Biology.ModalTablesWanted
 
-open Finset WantedExt.Biology.QuaternaryScoreWanted
-
-def correctnessScore3 (t : Matrix (Fin 3) (Fin 3) ℕ) : ℤ :=
-  (t 0 0 : ℤ) + t 1 1 - ((t 0 1 : ℤ) + t 1 0)
-
-noncomputable def tableProb3 (t : Matrix (Fin 3) (Fin 3) ℕ) : ℝ :=
-  1 / ∏ a : Fin 3, ∏ b : Fin 3, (Nat.factorial (t a b) : ℝ)
-
-def sigma1 (t : Matrix (Fin 3) (Fin 3) ℕ) : Matrix (Fin 3) (Fin 3) ℕ :=
-  fun a b =>
-    if a = 0 ∧ b = 1 then t a b + 1
-    else if a = 1 ∧ b = 0 then t a b - 1
-    else if a = 0 ∧ b = 2 then t a b - 1
-    else if a = 1 ∧ b = 2 then t a b + 1
-    else if a = 2 ∧ b = 0 then t a b + 1
-    else if a = 2 ∧ b = 1 then t a b - 1
-    else t a b
+open Finset WantedExt.Biology.QuaternaryScoreWanted Domains.Biology.Omics.ModalTables
 
 def fixedScoreClass (q n : Fin 3 → ℕ) (S : ℤ) (cPP cMM : ℕ) :
     Set (Matrix (Fin 3) (Fin 3) ℕ) :=
