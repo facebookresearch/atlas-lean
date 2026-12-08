@@ -1,4 +1,4 @@
-# Antichain size is homomesic under type-A rowmotion
+# The type-A rowmotion homomesy conjecture, as a statement
 
 Let $n$ be a natural number and let $P$
 be a finite partially ordered set that is a type-A root poset of rank $n$: there is a bijection
