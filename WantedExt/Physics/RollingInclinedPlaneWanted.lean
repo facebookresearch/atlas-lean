@@ -19,8 +19,10 @@ open MeasureTheory
 
 namespace WantedExt.Physics
 
-/-- Uniform gravity does work `m * g * h` along a downslope path whose vertical drop is
-`h = (s t - s 0) * sin α`, by the conservative-force work theorem. -/
+/-- Let `s` be the downslope coordinate, with derivative `v u` at every point `u` between `0`
+and `t`, and suppose `v` is integrable on that interval. For constant downslope force `m *
+g * sin α`, the work `∫ u in 0..t, m * g * sin α * v u` equals `m * g * h`, where `h = (s
+t - s 0) * sin α` is the signed vertical drop. -/
 public theorem rolling_gravity_work (m g α t : ℝ) (s v : ℝ → ℝ)
     (hs : ∀ u ∈ Set.uIcc 0 t, HasDerivAt s (v u) u)
     (hv : IntervalIntegrable v volume 0 t) :
