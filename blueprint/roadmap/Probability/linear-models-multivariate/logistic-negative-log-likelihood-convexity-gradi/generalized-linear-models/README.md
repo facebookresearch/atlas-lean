@@ -75,7 +75,7 @@
 - [Chi-square limit of the deviance with fitted cell probabilities](tendsto-in-distribution-deviance-statist-2.md)
 - [Chi-square limit of the deviance with s fitted parameters](tendsto-in-distribution-deviance-statist-3.md)
 - [Weighted Gram matrix](weighted-gram.md)
-- [Closed-form weighted least-squares estimate](wls-closed-form.md)
+- [Closed-form weighted least-squares candidate](wls-closed-form.md)
 - [Weighted residual sum of squares](wrss.md)
 - [Closed form of the weighted least-squares candidate](wls-closed-form-eq.md)
 - [Weighted normal equations characterize the weighted least-squares estimate](normal-eq-iff-eq-wls-closed-form.md)
