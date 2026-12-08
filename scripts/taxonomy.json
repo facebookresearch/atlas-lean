@@ -25797,6 +25797,7 @@
   "WantedExt/Biology/RankedTreeCherriesWanted": {"to": "Biology/coalescent-theory", "title": "Cherry and pitchfork statistics of ranked trees"},
   "WantedExt/Biology/RankedTreePitchforksWanted": {"to": "Biology/coalescent-theory", "title": "Cherry and pitchfork statistics of ranked trees"},
   "WantedExt/Biology/RareVariantGlobalBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "WantedExt/Biology/RateShiftBirthDeathWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/RatioDependentPredatorPreyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/ReactionDiffusionGrowingManifoldWanted": {"to": "Biology/pattern-formation", "title": "Turing patterns and diffusion-driven instability"},
   "WantedExt/Biology/ReactionNetworkSensitivityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Second order sensitivities of stochastic reaction networks", "folder": "second-order-sensitivities-of-stochastic-reaction-networks"},
