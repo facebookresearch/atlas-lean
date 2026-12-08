@@ -14,14 +14,12 @@ $$c_{\mathrm{tQSS}}(\bar{s}) = \frac{1}{2}\left(e_0 + K_M + \bar{s} - \sqrt{(e_0
 
 and the **total QSSA reduced substrate ODE** is $\frac{d\bar{s}}{dt} = -k_2\, c_{\mathrm{tQSS}}(\bar{s})$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Solution of the Michaelis–Menten mass-action system](../michaelis-menten-kinetics-and-the-quasi-steady-s/is-solution.md)
 - [Michaelis constant](../michaelis-menten-kinetics-and-the-quasi-steady-s/michaelis-constant.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
