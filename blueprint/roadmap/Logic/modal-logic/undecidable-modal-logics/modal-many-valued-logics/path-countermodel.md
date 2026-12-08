@@ -18,6 +18,7 @@ $$
 ## Proof depends on
 
 - [Directed trees determine global consequence](rooted-tree-countermodel.md)
+- [The PCP parameter is constant on a rooted countermodel](constant-z.md)
 
 ## Expansion
 

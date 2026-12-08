@@ -20,6 +20,7 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 - [A PCP solution gives a finite path countermodel](solution-gives-path-countermodel.md)
 - [For the PCP encoding, a finite successor path suffices](path-countermodel.md)
 - [Reading PCP word codes from a path countermodel](path-countermodel-reads-pcp-words.md)
+- [Squared residuum between distinct powers](square-of-residuum-between-powers.md)
 
 ## Expansion
 
