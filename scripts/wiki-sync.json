@@ -108279,6 +108279,7 @@
 "MathlibExt.Economics.TwoValueBuyerDuals.rhs_of_inactive": "834745362a46ef2a",
 "MathlibExt.Economics.TwoValueBuyerDuals.rowCoeff_activeRow": "e281291534bcc82d",
 "MathlibExt.Economics.TwoValueBuyerDuals.rowCoeff_of_inactive": "0df3247e0f783b36",
+"MathlibExt.Economics.UtilityImprovingConsumptionWanted.utilityImprovingConsumption_costs_more": "ba9b2e4bf1892969",
 "MathlibExt.Economics.dotProduct_shareDemand": "6d9a20b7ec669348",
 "MathlibExt.Economics.eq_of_isGrossSubstitutes_of_excessDemand_one_eq_zero": "641b341134d29b47",
 "MathlibExt.Economics.isGrossSubstitutes_shareDemand": "824d985594c4e01a",
