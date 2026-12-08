@@ -156239,6 +156239,7 @@
 "MetaMathlibExt.mellinInv_prod_transform_inv_sub_pow": "9bfa8308d4baaacb",
 "MetaMathlibExt.mellinInv_prod_transform_le_of_integrated_le": "a2bd33d5d911baf4",
 "MetaMathlibExt.mellinInv_prod_transform_mul": "2bb3b429c1504c7d",
+"MetaMathlibExt.mellinInv_prod_transform_oesterle_kernels": "73289b026e21998e",
 "MetaMathlibExt.mellinInv_sq_mul_inv_sub_half_pow_five": "7d65feaa4a1128ab",
 "MetaMathlibExt.mem_Icc_of_mem_adlerBlockLabels": "e9ad7932b7c38b82",
 "MetaMathlibExt.mem_adlerBlockLabels": "d2636a1536b789f3",

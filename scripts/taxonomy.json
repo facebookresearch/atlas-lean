@@ -29277,6 +29277,7 @@
   "WantedExt/NumberTheory/MaynardSmallGapsWanted": {"to": "NumberTheory/distribution-of-primes/prime-gaps-short-intervals", "title": "Bounded gaps between primes"},
   "WantedExt/NumberTheory/MaynardVariationalBoundsWanted": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "GPY–Maynard sieve"},
   "WantedExt/NumberTheory/MazurTorsionWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Mazur's torsion theorem"},
+  "WantedExt/NumberTheory/MellinInverseOesterleKernelsWanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms", "title": "Goldfeld Oesterle class number criterion proof"},
   "WantedExt/NumberTheory/MersenneGreatestPrimeFactorErdosProblem977Wanted": {"to": "NumberTheory/linear-recurrences/lucas-sequences-primitive-divisors", "title": "Large Zsigmondy primes"},
   "WantedExt/NumberTheory/MiddleBinomialCoefficientWanted": {"to": "NumberTheory/special-numbers/binomial-coefficients", "title": "Divisors of the middle binomial coefficient"},
   "WantedExt/NumberTheory/MobiusFermatWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Möbius–Fermat function"},
