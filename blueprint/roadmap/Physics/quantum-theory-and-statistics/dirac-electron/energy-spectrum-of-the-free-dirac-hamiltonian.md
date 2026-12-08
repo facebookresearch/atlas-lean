@@ -15,14 +15,6 @@ $$
 
 The two energy signs have two-dimensional eigenspaces when $E_p>0$; at the zero-energy point $m=0$, $p=0$, there is one four-dimensional eigenspace. The two-fold degeneracy of each nonzero-energy sign is the electron's spin. That the negative-energy solutions cannot be discarded, since perturbations couple the two branches, is the motivation, per the support source, for the hole theory, whose charge-conjugate reading is [charge conjugation of the Dirac equation](charge-conjugation-of-the-dirac-equation.md). The identification of the vacancies with observed particles is an empirical matter outside the statement.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1 follows from the anticommutation relations, $(\gamma^0)^2 = 1$, $(\gamma^j)^2 = -1$, and unitarity of the gamma matrices (which makes $\gamma^0$ Hermitian and each $\gamma^j$ anti-Hermitian): for instance $\alpha_j^2 = \gamma^0 \gamma^j \gamma^0 \gamma^j = -(\gamma^0)^2 (\gamma^j)^2 = 1$ and $\alpha_j^\dagger = (\gamma^j)^\dagger \gamma^0 = -\gamma^j \gamma^0 = \alpha_j$. Squaring $H(p)$ kills every cross term by part 1. The traces vanish because $\operatorname{tr}(\gamma^0) = 0$ and $\operatorname{tr}(\gamma^0\gamma^j) = 0$. A Hermitian matrix with $H^2 = E_p^2$ has eigenvalues in $\{\pm E_p\}$, and trace zero forces equal multiplicities. In Physlib at the linked revision, the matrices are `γ0`, …, `γ3` with `γ_anticomm` and `γ_mem_unitary` in [`Physlib/Relativity/CliffordAlgebra.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/CliffordAlgebra.lean), and their trace orthogonality is `trace_star_γProd_mul_γProd` there.
