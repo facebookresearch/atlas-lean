@@ -14,11 +14,13 @@ For $T = 1$, $D_1$ is the set of stable matchings.
 
 In (D3) the source writes the set of pairs as $A(m^{t-1}) \cup B(m^{t-1})$; its explanation of the condition, pairs of agents present at the same time who prefer each other, makes the intended set the product $A(m^{t-1}) \times B(m^{t-1})$, as stated here.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets, finite sequences of maps and real-valued utilities.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof; the reduction for $T = 1$ is immediate, as the source notes, because condition (ii) is vacuous there.
 
