@@ -168781,6 +168781,7 @@
 "ProbabilityTheory.IsPoissonProcess.hasLaw_interarrival": "ed4d20bcffd75ec9",
 "ProbabilityTheory.IsPoissonProcess.iIndepFun_interarrival": "68c4a77db5b7db7c",
 "ProbabilityTheory.IsPoissonProcess.thinning": "412f1e149711d627",
+"ProbabilityTheory.IsPoissonProcess.timeChange": "5845639bc280395b",
 "ProbabilityTheory.IsPositiveDefinite": "728acf9bcb208647",
 "ProbabilityTheory.IsPositiveDefiniteReal": "37c576eb291cdadf",
 "ProbabilityTheory.IsPreBrownianReal.exists_isBrownianReal_modification": "2e5107f8558b9fb1",

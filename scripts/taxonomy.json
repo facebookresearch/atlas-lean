@@ -29277,6 +29277,7 @@
   "WantedExt/Probability/GeneralizedExtremeValueWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
   "WantedExt/Probability/HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted": {"to": "Probability/markov-chains", "title": "Mixing times and hitting times of large sets"},
   "WantedExt/Probability/HypercubeInterchangeMixingAIMProbabilityProblem47Wanted": {"to": "Probability/markov-chains", "title": "Interchange process on the hypercube"},
+  "WantedExt/Probability/InhomogeneousPoissonProcessWanted": {"to": "Probability/point-processes", "title": "Poisson processes"},
   "WantedExt/Probability/IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted": {"to": "Probability/percolation/phase-transition", "title": "Phase transition for percolation on Cayley graphs"},
   "WantedExt/Probability/InvariantRandomPerfectMatchingAMR11Problem0027Wanted": {"to": "Probability/random-fields", "title": "Invariant random perfect matchings"},
   "WantedExt/Probability/IsotropicConstantBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Isotropic constant of log-concave laws"},
