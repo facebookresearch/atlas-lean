@@ -20,4 +20,3 @@ Grant–Boyd Disciplined Convex Programming (DCP) curvature and monotonicity com
 - [Weak infeasibility and nonzero duality gaps in semidefinite programming](weak-infeasibility-and-duality-gap-pathology-in-sdp.md)
 - [Homogeneous self-dual embedding for conic optimality and infeasibility certificates](homogeneous-self-dual-embedding-for-conic-programs.md)
 - [Lifting conic optimality and infeasibility certificates back to DCP problems](canonicalization-certificate-lifting-between-dcp-and-conic-form.md)
-- [Frontier extensions: DGP, DQCP, non-symmetric cones, and facial reduction certificates](disciplined-geometric-quasiconvex-and-facial-reduction-frontier.md)

@@ -19,4 +19,3 @@ Lessard–Recht–Packard Lur'e feedback formulation of iterative optimization a
 - [Jump-system Lur'e model for stochastic first-order methods](jump-system-iqc-model-for-stochastic-optimization.md)
 - [Mean-square dissipation LMI for stochastic optimization methods](mean-square-dissipation-lmi-for-stochastic-methods.md)
 - [IQC robustness and noise-sensitivity LMI for inexact gradient oracles](inexact-oracle-and-perturbed-gradient-iqc-robustness.md)
-- [Frontier IQC and dissipativity certificates for nonconvex and adaptive dynamics](nonconvex-and-continuous-time-iqc-dissipativity-frontier.md)
