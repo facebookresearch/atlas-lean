@@ -355,14 +355,14 @@ private lemma reciprocal_representation (q : ℚ) (hq₀ : 0 < q) (hq₁ : q < 1
     rw [hsum, hpD, mul_div_cancel_right₀ q (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hD))]
 
 /--
-Resolved true: van Doorn and Kovač constructed, for every `λ ∈ (1, 2)`, a sequence with `a_{n+1} /
-a_n ≥ λ` whose finite reciprocal sums contain every rational in an open interval (Bleicher and Erdős
-had conjectured the answer no); erdosproblems.com/355 lists the problem as proved. Source: T. F.
-Bloom, Erdős Problems, Problem #355, https://www.erdosproblems.com/355 (status PROVED (LEAN));
-resolution: W. van Doorn and V. Kovač, Lacunary sequences whose reciprocal sums represent all
-rationals in an interval, arXiv:2509.24971 (2025); formal proof github.com/Woett/Lean-files,
-ErdosProblem355.lean, yes, for every lacunarity constant λ ∈ (1, 2) (erdosproblems.com/355),
-https://arxiv.org/abs/2509.24971.
+There is a lacunary sequence of positive integers whose finite reciprocal sums contain every
+rational in a nonempty open interval.
+
+Source: T. F. Bloom, Erdős Problems, Problem #355, https://www.erdosproblems.com/355; resolution:
+W. van Doorn and V. Kovač, Lacunary sequences whose reciprocal sums represent all rationals in an
+interval, arXiv:2509.24971 (2025), https://arxiv.org/abs/2509.24971. The source proves a stronger
+result, for every prescribed lacunarity constant in `(1, 2)`; this theorem states only the
+existence of one such sequence.
 -/
 public theorem lacunaryReciprocalSumsContainRationalInterval_holds :
     lacunaryReciprocalSumsContainRationalInterval := by
