@@ -15,14 +15,6 @@ The page does not cover regulation, other acyl substrates, or the oxidation of e
 
 Pechkovsky et al. (2026) state that acetaldehyde from ethanol oxidation is converted to acetate by aldehyde dehydrogenase, mainly the mitochondrial isoenzyme ALDH2, and that the acetate can be activated to acetyl-CoA and enter central metabolic pathways (section Enzymatic pathways of ethanol oxidation, Figure 1).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 6.2.1.1, acetate—CoA ligase, ATP + acetate + CoA = AMP + diphosphate + acetyl-CoA, <https://iubmb.qmul.ac.uk/enzyme/EC6/2/1/1.html>.
