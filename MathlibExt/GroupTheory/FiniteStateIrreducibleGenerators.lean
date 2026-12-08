@@ -51,7 +51,8 @@ namespace MathlibExt.GroupTheory.FiniteStateIrreducibleGeneratorsKourovka16Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.86 (V. I.
-Sushchanskiĭ). UnsolvedMath record UM-00701277 (`KOU-16.86`), dataset ulamai/UnsolvedMath v1.8.0.
+Sushchanskiĭ). UnsolvedMath record UM-00701277 (`KOU-16.86`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The `d`-regular rooted tree (`d ≥ 2`) has the words `List (Fin d)` as vertices. A tree automorphism
 is a permutation `g` of the words with `g (v ++ w) = g v ++ u` for a word `u` of the length of `w`;

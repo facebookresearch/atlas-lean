@@ -40,7 +40,8 @@ open scoped commutatorElement
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.66 (V. E.
-Shpil'rain). UnsolvedMath record UM-00700984 (`KOU-13.66`), dataset ulamai/UnsolvedMath v1.8.0.
+Shpil'rain). UnsolvedMath record UM-00700984 (`KOU-13.66`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Ranks `n` are arbitrary finite. Part (b) is stated for every rank and refuted, which says that
 for some finite rank no such pair exists ("not always"); the refutation works in rank three. The
@@ -611,7 +612,7 @@ def freeMetabelianEndomorphismsDeterminedByTwoElements : Prop :=
   ∀ n : ℕ, DeterminedByTwoElements (FreeMetabelianGroup n)
 
 /--
-**Endomorphisms of free metabelian groups are not always determined by two elements.** For a
+**Negation of Shpil'rain's two-element claim for free metabelian groups, as a statement.** For a
 natural number $n$, let $M_n = F_n / F_n''$ be the free metabelian group of rank $n$, the quotient
 of the free group $F_n$ of rank $n$ by its second derived subgroup. There is an $n$ such that for
 all elements $g, h \in M_n$ there are endomorphisms $\varphi \ne \psi$ of $M_n$ whose images are
