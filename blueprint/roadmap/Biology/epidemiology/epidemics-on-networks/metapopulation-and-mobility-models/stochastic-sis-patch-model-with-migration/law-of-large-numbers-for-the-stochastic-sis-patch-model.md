@@ -8,25 +8,29 @@
 
 Write $\mathcal{Z}^N(t) = (S^N(t), I^N(t))$ with $S^N_j = S_j/N$ and $I^N_j = I_j/N$, and assume $\mathcal{Z}^N(0) = [Nx]/N$ for a fixed $x \in [0,1]^{2\ell}$.
 
-**Theorem.** Let $z(t) = (s_1, i_1, \dots, s_\ell, i_\ell)(t)$ be the unique solution with $z(0) = x$ of
+The statement that, for $z(t) = (s_1, i_1, \dots, s_\ell, i_\ell)(t)$ the unique solution with $z(0) = x$ of
 
 $$\frac{ds_j}{dt} = -\lambda_j\frac{s_j i_j}{s_j+i_j} + \gamma_j i_j + \nu_S\sum_{k\neq j}\big(a_{kj}s_k - a_{jk}s_j\big),$$
 
-$$\frac{di_j}{dt} = \lambda_j\frac{s_j i_j}{s_j+i_j} - \gamma_j i_j + \nu_I\sum_{k\neq j}\big(a_{kj}i_k - a_{jk}i_j\big), \qquad j = 1,\dots,\ell.$$
+$$\frac{di_j}{dt} = \lambda_j\frac{s_j i_j}{s_j+i_j} - \gamma_j i_j + \nu_I\sum_{k\neq j}\big(a_{kj}i_k - a_{jk}i_j\big), \qquad j = 1,\dots,\ell,$$
 
-Then for every fixed $T > 0$,
+for every fixed $T > 0$,
 
 $$\sup_{0\le t\le T}\big\|\mathcal{Z}^N(t) - z(t)\big\|_1 \longrightarrow 0 \quad \text{almost surely as } N \to \infty.$$
 
 Here $s_j(t)$ and $i_j(t)$ are the fractions of the whole population that are susceptible and infectious in patch $j$.
 
-## Expansion
+## Remarks
 
-Writing each Poisson process as $P_j(t) = M_j(t) + t$ gives the semimartingale form
+**The source's version.**
 
-$$\mathcal{Z}^N(t) = \mathcal{Z}^N(0) + \int_0^t b(\mathcal{Z}^N(r))\,dr + \sum_j \frac{h_j}{N} M_j\Big(N\int_0^t \beta_j(\mathcal{Z}^N(r))\,dr\Big),$$
+> Let $\mathcal{Z}^{\mathrm{N}}$ denote the solution of the SDEs (2.1) and $z$ the unique solution of the system of ordinary differential equations $\dfrac{dz}{dt}(t)=b(t,z(t))$, $z(0)=x$.
+>
+> Let us fix an arbitrary $T>0$.
+>
+> Then $\displaystyle\underset{0\leq t\leq T}{\sup}\Big\|\mathcal{Z}^{\mathrm{N}}(t)-z(t)\Big\|\longrightarrow 0\;\text{a.s.},\;as\;\;\mathrm{N}\rightarrow+\infty.$
 
-where $h_j \in \{-1,0,1\}^{2\ell}$ are the jump directions, $\beta_j$ the jump rates and $b = \sum_j h_j\beta_j$ the drift of the ODE. The rates are Lipschitz on the region where the process lives (the frequency-dependent term $si/(s+i)$ is bounded by $\min(s,i)$), so the martingale terms vanish uniformly on $[0,T]$ by the strong law of large numbers for Poisson processes, and Gronwall's inequality transfers this to the state. This is the Kurtz-type law of large numbers for density-dependent jump processes, applied to a metapopulation SIS model.
+— T. Yeo, arXiv:2007.07583v1, Section 2, Theorem 2.1, p. 6 (italics not reproduced). The source is a preprint; no published version is listed.
 
 ## Proof depends on
 
