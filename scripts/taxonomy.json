@@ -26089,6 +26089,7 @@
   "WantedExt/Biology/NonlocalAdvectionDiffusionInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal multi-species advection–diffusion"},
   "WantedExt/Biology/NonsequentialTwoSitePhosphorylationWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Steady states of post-translational modification systems", "folder": "steady-states-of-post-translational-modification-systems"},
   "WantedExt/Biology/NormalizedForwardSensitivityWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Sensitivity of the reproduction number"},
+  "WantedExt/Biology/NucleatedPolymerizationMomentsWanted": {"to": "Biology/biochemistry/molecular-biophysics", "title": "Aggregation kinetics"},
   "WantedExt/Biology/OLAMeasureBoundWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Order-dependent tree dissimilarities"},
   "WantedExt/Biology/ORQuantBoundsWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/ObservedPrevalencePoolingWanted": {"to": "Biology/microbiology", "title": "Microbial genomics: observing another sample", "folder": "microbial-genomics"},
