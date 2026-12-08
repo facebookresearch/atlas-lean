@@ -389,10 +389,8 @@ private theorem mem_chan_of_tr {s s' : State P D} {μ : Step P D} (h : lts.Tr s 
 variable {ss : ωSequence (State P D)} {μs : ωSequence (Step P D)}
 
 private theorem crashed_mono (hex : lts.OmegaExecution ss μs) {t t' : ℕ} (h : t ≤ t') :
-    (ss t).crashed ⊆ (ss t').crashed := by
-  induction t', h using Nat.le_induction with
-  | base => exact subset_rfl
-  | succ n _ ih => exact ih.trans (crashed_subset (hex n))
+    (ss t).crashed ⊆ (ss t').crashed :=
+  monotone_nat_of_le_succ (f := fun n => (ss n).crashed) (fun n => crashed_subset (hex n)) h
 
 -- With finitely many processes, one of them correct, the crashed sets of a run form a failure
 -- pattern in the sense of Chandra and Toueg, whose correct processes are those of the run.
@@ -403,16 +401,21 @@ theorem exists_failurePattern [Finite P] (hex : lts.OmegaExecution ss μs)
   ⟨⟨fun t => (ss t).crashed, fun _ _ hle => crashed_mono hex hle, h⟩, fun _ => rfl, rfl⟩
 
 private theorem delivered_mono (hex : lts.OmegaExecution ss μs) {t t' : ℕ} (h : t ≤ t')
-    (p : P) : (ss t).delivered p ⊆ (ss t').delivered p := by
-  induction t', h using Nat.le_induction with
-  | base => exact subset_rfl
-  | succ n _ ih => exact ih.trans (delivered_subset (hex n) p)
+    (p : P) : (ss t).delivered p ⊆ (ss t').delivered p :=
+  monotone_nat_of_le_succ (f := fun n => (ss n).delivered p) (fun n => delivered_subset (hex n) p) h
 
 private theorem nextSeq_mono (hex : lts.OmegaExecution ss μs) {t t' : ℕ} (h : t ≤ t')
-    (p : P) : (ss t).nextSeq p ≤ (ss t').nextSeq p := by
-  induction t', h using Nat.le_induction with
-  | base => exact le_rfl
-  | succ n _ ih => exact ih.trans (nextSeq_le (hex n) p)
+    (p : P) : (ss t).nextSeq p ≤ (ss t').nextSeq p :=
+  monotone_nat_of_le_succ (f := fun n => (ss n).nextSeq p) (fun n => nextSeq_le (hex n) p) h
+
+omit [DecidableEq P] in
+/-- If the set `c'` is `insert p c` when `cut` is `some S` and `c` when `cut` is `none`, and
+`p ∉ c'`, then `cut = none`. -/
+private theorem cut_eq_none_of_not_mem_crashed {c c' : Set P} {p : P} {cut : Option (Finset P)}
+    (hs : c' = if cut.isSome then insert p c else c) (hp : p ∉ c') : cut = none := by
+  cases cut with
+  | none => rfl
+  | some S => simp [hs] at hp
 
 -- A correct process does not crash during a step.
 private theorem cut_eq_none_of_broadcast (hex : lts.OmegaExecution ss μs) {p : P}
@@ -421,11 +424,7 @@ private theorem cut_eq_none_of_broadcast (hex : lts.OmegaExecution ss μs) {p : 
   have h := hex t
   rw [hμ] at h
   obtain ⟨-, -, -, hs⟩ := h
-  cases cut with
-  | none => rfl
-  | some S =>
-    refine absurd ?_ (hp (t + 1))
-    simp [hs]
+  exact cut_eq_none_of_not_mem_crashed (congrArg State.crashed hs) (hp (t + 1))
 
 private theorem cut_eq_none_of_deliver (hex : lts.OmegaExecution ss μs) {p q : P}
     (hp : p ∈ correct ss) {t : ℕ} {m : Message P D} {cut : Option (Finset P)}
@@ -433,11 +432,7 @@ private theorem cut_eq_none_of_deliver (hex : lts.OmegaExecution ss μs) {p q : 
   have h := hex t
   rw [hμ] at h
   obtain ⟨-, -, -, hs⟩ := h
-  cases cut with
-  | none => rfl
-  | some S =>
-    refine absurd ?_ (hp (t + 1))
-    simp [hs]
+  exact cut_eq_none_of_not_mem_crashed (congrArg State.crashed hs) (hp (t + 1))
 
 -- The first time a message is in a delivered set is just after a completed `deliver` step.
 private theorem exists_deliver_of_mem (hex : lts.OmegaExecution ss μs) {p : P}
@@ -492,6 +487,17 @@ private theorem not_mem_of_nextSeq_le (h0 : ss 0 = init) (hex : lts.OmegaExecuti
       · exact ihd p h
       · exact ihc q p h
 
+/-- If the step at time `t` of an execution is `deliver p q m none`, then at time `t` the message
+`m` is in the channel from `q` to `p` and not in the delivered set of `p`, and at time `t + 1` it
+is in that set. -/
+private theorem mem_delivered_of_deliver (hex : lts.OmegaExecution ss μs) {p q : P} {t : ℕ}
+    {m : Message P D} (hμ : μs t = .deliver p q m none) :
+    m ∈ (ss t).chan q p ∧ m ∉ (ss t).delivered p ∧ m ∈ (ss (t + 1)).delivered p := by
+  have h := hex t
+  rw [hμ] at h
+  obtain ⟨-, hc, hnot, hs⟩ := h
+  exact ⟨hc, hnot, by simp [hs]⟩
+
 -- A correct process eventually holds in its delivered set every message in a channel to it.
 private theorem exists_mem_delivered (hex : lts.OmegaExecution ss μs)
     (hfair : ReliableDelivery ss μs) {p q : P} (hp : p ∈ correct ss) {m : Message P D}
@@ -504,10 +510,7 @@ private theorem exists_mem_delivered (hex : lts.OmegaExecution ss μs)
     obtain ⟨rfl, rfl, rfl⟩ := hr
     have hcut := cut_eq_none_of_deliver hex hp hμ
     subst hcut
-    have h := hex t'
-    rw [hμ] at h
-    obtain ⟨-, -, -, hs⟩ := h
-    simp [hs]
+    exact (mem_delivered_of_deliver hex hμ).2.2
   | discard p' q' m' =>
     rw [hμ] at hr
     obtain ⟨rfl, rfl, rfl⟩ := hr
@@ -597,9 +600,8 @@ theorem diffusion_isReliableBroadcast [DecidableEq P] [DecidableEq D]
     -- Some step has sent `m` to every process.
     obtain ⟨t₀, ht₀⟩ : ∃ t₀, ∀ r, m ∈ (ss t₀).chan p r := by
       by_cases hs : m.sender = p
-      · have h := hex t
-        rw [hμ] at h
-        obtain ⟨t', -, he'⟩ := exists_broadcast_of_mem_chan h0 hex h.2.1
+      · obtain ⟨t', -, he'⟩ :=
+          exists_broadcast_of_mem_chan h0 hex (mem_delivered_of_deliver hex hμ).1
         rw [hs] at he'
         obtain ⟨cut, hμ'⟩ := event_eq_broadcast.1 he'
         have hcut := cut_eq_none_of_broadcast hex hp hμ'
@@ -611,16 +613,10 @@ theorem diffusion_isReliableBroadcast [DecidableEq P] [DecidableEq D]
   · -- Uniform integrity.
     intro p m t he
     obtain ⟨q, hμ⟩ := event_eq_deliver.1 he
-    have h := hex t
-    rw [hμ] at h
-    obtain ⟨-, hc, hnot, hs⟩ := h
-    have hin : m ∈ (ss (t + 1)).delivered p := by simp [hs]
+    obtain ⟨hc, hnot, hin⟩ := mem_delivered_of_deliver hex hμ
     refine ⟨fun t' he' => ?_, exists_broadcast_of_mem_chan h0 hex hc⟩
     obtain ⟨q', hμ'⟩ := event_eq_deliver.1 he'
-    have h' := hex t'
-    rw [hμ'] at h'
-    obtain ⟨-, -, hnot', hs'⟩ := h'
-    have hin' : m ∈ (ss (t' + 1)).delivered p := by simp [hs']
+    obtain ⟨-, hnot', hin'⟩ := mem_delivered_of_deliver hex hμ'
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
     · exact hnot (delivered_mono hex hlt p hin')

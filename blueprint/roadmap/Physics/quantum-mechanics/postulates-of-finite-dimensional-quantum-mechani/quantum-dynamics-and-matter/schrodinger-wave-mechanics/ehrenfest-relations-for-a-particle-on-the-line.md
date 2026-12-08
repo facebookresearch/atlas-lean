@@ -20,21 +20,23 @@ $$
 N'(t)=0,\qquad X'(t)=\frac{P(t)}m,\qquad P'(t)=-\int V'(x)\,|\psi(t,x)|^2\,dx .
 $$
 
-These are the expectation values of the [position operator](../../position-operator.md) and of $\hbar$ times the [momentum operator](../../momentum-operator.md), which is written there with $\hbar=1$. For a normalized state the relations say $\frac{d}{dt}\langle x\rangle=\langle p\rangle/m$ and $\frac{d}{dt}\langle p\rangle=\langle-V'\rangle$, the quantum counterpart of Newton's law; they give Newton's law for the means only when $\langle V'(x)\rangle=V'(\langle x\rangle)$, as for a potential of degree at most two. Both are instances of $\frac d{dt}\langle Q\rangle=\frac i\hbar\langle[H,Q]\rangle$, Feynman's rule for the change of averages with time. The theorem assumes a solution of this regularity; for the harmonic oscillator, for example, Schwartz initial data give one.
+These are the expectation values of the [position operator](../../position-operator.md) and of $\hbar$ times the [momentum operator](../../momentum-operator.md), which is written there with $\hbar=1$.
 
-## Depends on
+## Remarks
 
-- [Position operator](../../position-operator.md)
-- [Momentum operator](../../momentum-operator.md)
+**The source's claims beyond the statement above.** The source obtains the time derivative of an average from the commutator with the Hamiltonian (Section 20-7, Eq. (20.82)):
 
-## Proof depends on
+> $$\dot{\hat A}=\frac{i}{\hbar}\,(\hat H\hat A-\hat A\hat H).$$
+>
+> That is our interesting proposition, and it is true for any operator $\hat A$.
 
-- [Position operator](../../position-operator.md)
-- [Momentum operator](../../momentum-operator.md)
+For the position it concludes:
 
-## Expansion
+> A pretty result. It means that if the mean value of $x$ is changing with time the drift of the center of gravity is the same as the mean momentum divided by $m$. Exactly like classical mechanics.
 
-Multiplication by $V$, by $V'$ and by $x$, and differentiation, are continuous linear maps of $\mathcal S(\mathbb R)$ into itself, and the integrals above are continuous sesquilinear pairings on it, so $N,X,P$ are differentiable with the product rule. Write $H\psi=-\frac{\hbar^2}{2m}\psi''+V\psi$, which is symmetric on $\mathcal S$ by integration by parts. Then $N'=\frac2\hbar\operatorname{Im}\langle\psi,H\psi\rangle=0$. With $(Q\psi)(x)=x\psi(x)$ and $p=-i\hbar\,d/dx$, the derivative of $\langle\psi,Q\psi\rangle$ is $\frac i\hbar\langle\psi,[H,Q]\psi\rangle$ and $[H,Q]\psi=-\frac{\hbar^2}m\psi'$, so $X'=-\frac{i\hbar}m\langle\psi,\psi'\rangle=P/m$; likewise $[H,p]\psi=i\hbar V'\psi$ gives $P'$. The reality of $P$ is the symmetry of $p$ on $\mathcal S$.
+and for the momentum:
+
+> Again the classical result. The right-hand side is the force, so we have derived Newton’s law! But remember—these are the laws for the *operators* which give the *average* quantities. They do not describe what goes on in detail inside an atom.
 
 ## Sources
 
