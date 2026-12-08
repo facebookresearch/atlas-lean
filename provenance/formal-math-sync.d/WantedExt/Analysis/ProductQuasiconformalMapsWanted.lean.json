@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/ProductQuasiconformalMapsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a8a2adcaf75e601549aefa699915a2af0ddf4d76ee23f8a53d7e3004e6bc5510", "rationale": "ATLAS-side docstring edit not in formal-math: the dilatation docstring states the ratio of a supremum to an infimum, computed in [0, infinity] (attainment is guaranteed for continuous maps), and the refutation docstring says that its source is an unrefereed 2026 preprint and omits the higher-dimensional aside. Also: the header comment now says that an unrefereed 2026 preprint (arXiv:2603.05979) claims a counterexample and that conjecture_refuted states the negative answer. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "a6a8a6f4a595b3d476669d93692d6c46bddd5d851fb516f3b514dab62b82f419"}
+  ]
+}

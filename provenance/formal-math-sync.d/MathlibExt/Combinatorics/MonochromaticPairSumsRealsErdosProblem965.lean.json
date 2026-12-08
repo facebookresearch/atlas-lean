@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/MonochromaticPairSumsRealsErdosProblem965.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95ea7e003027bc5fe6d75430ca1ee9cf92ea58cc65b67bda7092c82b01a78852", "rationale": "Moved from WantedExt/Combinatorics/MonochromaticPairSumsRealsErdosProblem965Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MonochromaticPairSumsRealsErdosProblem965Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the module docstring credits the UnsolvedMath dataset (CC BY 4.0), from which the problem statement was adapted. Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
