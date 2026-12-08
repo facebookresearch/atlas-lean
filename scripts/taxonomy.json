@@ -14872,6 +14872,7 @@
   "Domains/Biology/CancerGenomics/ConnectedKSetLogRank": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
   "Domains/Biology/CancerGenomics/ConsecutiveSeeding": {"to": "Biology/cancer-genomics", "title": "Consecutive seeding of metastases"},
   "Domains/Biology/CancerGenomics/ConstantInfluxCompetition": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
+  "Domains/Biology/CancerGenomics/CopheneticCorrelation": {"to": "Biology/cancer-genomics", "title": "Mutational signatures and Bayesian NMF"},
   "Domains/Biology/CancerGenomics/CopyNumberGainTiming": {"to": "Biology/cancer-genomics", "title": "Molecular timing of copy-number gains"},
   "Domains/Biology/CancerGenomics/CopyNumberMaxStatistic": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "Domains/Biology/CancerGenomics/CopyNumberPermutation": {"to": "Biology/cancer-genomics", "title": "GISTIC permutation null for copy-number scores"},

@@ -1,4 +1,6 @@
 # Average Frobenius error of NMF runs
 
-Average Frobenius error: average the square roots of
-the squared NMF objectives.
+For a mutation catalogue `A` cast to the reals and, for
+each run `r`, signature and exposure matrices `W r` and `H r`, the mean over the runs `r` of the
+Frobenius norm $\lVert A - W_r H_r \rVert_F$, the square root of run `r`'s NMF objective (its
+squared Frobenius distance); $0$ when there are no runs.
