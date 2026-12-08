@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.BoundedGapEqualIntervalSumsErdosProblem1213Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1213, https://www.erdosproblems.com/1213 (status
-PROVED). UnsolvedMath record UM-30007254 (`EP-1213`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007254 (`EP-1213`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sequence is `a 0, …, a (s - 1)` (indices shifted by one); intervals are nonempty ranges of
 consecutive indices `[i, j]`. Compared with the formal-conjectures statement

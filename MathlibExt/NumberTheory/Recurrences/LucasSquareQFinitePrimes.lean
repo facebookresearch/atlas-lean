@@ -33,13 +33,9 @@ open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
 
 private theorem odd_term (L : LucasSequenceParams) (k : ℕ) :
     lucasU L (2 * k + 1) = lucasU L (k + 1) ^ 2 - L.q * lucasU L k ^ 2 := by
-  have companion (j : ℕ) : lucasV L j = 2 * lucasU L (j + 1) - L.p * lucasU L j := by
-    have h := two_mul_lucasU_add L j 1
-    simp only [show lucasV L 1 = L.p from rfl, show lucasU L 1 = 1 from rfl, mul_one] at h
-    linarith
   have h := two_mul_lucasU_add L (k + 1) k
-  rw [show k + 1 + k = 2 * k + 1 by omega, companion k, companion (k + 1),
-    lucasU_add_two L k] at h
+  rw [show k + 1 + k = 2 * k + 1 by omega, lucasV_eq_two_mul_lucasU_add_one_sub L k,
+    lucasV_eq_two_mul_lucasU_add_one_sub L (k + 1), lucasU_add_two L k] at h
   linarith only [h]
 
 /-- The gap between successive terms after scaling by `s + 1` is always positive. -/
