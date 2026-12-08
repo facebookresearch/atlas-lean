@@ -25,15 +25,19 @@ open MeasureTheory Filter
 open scoped Topology NNReal ENNReal BoundedContinuousFunction
 open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
 
-/-- Monomorphic logistic equilibrium density. -/
+/-- The monomorphic logistic equilibrium density `(b x - d x) / c x x` (zero when `c x x = 0`, by
+Lean's division convention). -/
 noncomputable def equilibrium (b d : ℝ → ℝ) (c : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   (b x - d x) / c x x
 
-/-- Mutant-first invasion fitness; `fitnessGradient` uses the opposite argument order. -/
+/-- The invasion fitness `b y - d y - c y x * equilibrium b d c x` of a mutant trait `y` in a
+resident population of trait `x` at its monomorphic equilibrium (mutant first; `fitnessGradient`
+takes the resident first). -/
 noncomputable def invasionFitness (b d : ℝ → ℝ) (c : ℝ → ℝ → ℝ) (y x : ℝ) : ℝ :=
   b y - d y - c y x * equilibrium b d c x
 
-/-- A finite measure concentrated at one trait, with nonnegative mass. -/
+/-- The finite measure `max z 0 • δ_x` on `ℝ`: mass `z`, truncated at `0` (the zero measure when
+`z < 0`), at the trait `x`. -/
 noncomputable def monomorphic (z x : ℝ) : FiniteMeasure ℝ :=
   Real.toNNReal z • ⟨Measure.dirac x, inferInstance⟩
 
@@ -41,13 +45,18 @@ noncomputable def monomorphic (z x : ℝ) : FiniteMeasure ℝ :=
 noncomputable def empirical (K : ℕ) (xs : List ℝ) : FiniteMeasure ℝ :=
   (xs.map (fun x => monomorphic (K : ℝ)⁻¹ x)).sum
 
-/-- Remove one individual. On empirical states and occupied traits this removes mass `1/K`. -/
+/-- The measure `μ - K⁻¹ δ_x`, with Mathlib's truncated subtraction of measures (the least measure
+`ν` such that `μ ≤ ν + K⁻¹ δ_x`). On an empirical state containing an individual of trait `x` it
+removes one such individual (mass `1/K`); this declaration does not prove that. -/
 noncomputable def removeIndividual (K : ℕ) (μ : FiniteMeasure ℝ) (x : ℝ) :
     FiniteMeasure ℝ :=
   ⟨μ.toMeasure - (monomorphic (K : ℝ)⁻¹ x).toMeasure, inferInstance⟩
 
-/-- Generator (2.4): clone births, mutant births, and logistic deaths, respectively.
-The finite sum integrates against `M(x,dh) = ∑_{h=-A}^A p(x,h) δ_h`. -/
+/-- The generator (2.4) of Baar, Bovier and Champagnat (arXiv:1505.02421) with mutation law
+`M(x,dh) = ∑_{h=-A}^{A} p(x,h) δ_h`: `L F(μ) = K ∫ [(1 - u m(x)) b(x) (F(μ + K⁻¹δ_x) - F(μ)) + u
+m(x) b(x) ∑_{h=-A}^{A} p(x,h) (F(μ + K⁻¹δ_{x+σh}) - F(μ)) + (d(x) + ∫ c(x,y) μ(dy))
+(F(removeIndividual K μ x) - F(μ))] μ(dx)`, the three terms being clone births, mutant births and
+deaths. -/
 noncomputable def logisticGenerator (K : ℕ) (u σ : ℝ) (b d m : ℝ → ℝ)
     (c : ℝ → ℝ → ℝ) (p : ℝ → ℤ → ℝ) (A : ℕ)
     (F : FiniteMeasure ℝ →ᵇ ℝ) (μ : FiniteMeasure ℝ) : ℝ :=
@@ -59,9 +68,13 @@ noncomputable def logisticGenerator (K : ℕ) (u σ : ℝ) (b d m : ℝ → ℝ)
     (d x + ∫ y, c x y ∂μ.toMeasure) * (F (removeIndividual K μ x) - F μ)
     ∂μ.toMeasure
 
-/-- The localized martingale problem for the logistic generator. Localization avoids
-requiring a second initial population moment. Paths are càdlàg empirical measures supported
-in the trait interval. Stopping times tend to infinity, excluding a finite explosion time. -/
+/-- `ν` solves the localized martingale problem of `logisticGenerator K u σ b d m c p A`: `ν` is
+adapted to `ℱ`; almost surely its paths are càdlàg and at every time equal to `empirical K xs` for a
+list `xs` of traits in `[lo, hi]`; for every bounded continuous `F` on finite measures, almost
+surely `s ↦ L F(ν_s)` is integrable on every `[0, t]`; and there are stopping times `τ n` tending to
+infinity almost surely such that, for every such `F` and every `n`,
+`F(ν_{t ∧ τ n}) - F(ν_0) - ∫_0^{t ∧ τ n} L F(ν_s) ds` is a martingale. Localization avoids requiring
+a second moment of the initial population. -/
 noncomputable def IsIndividualBasedModel (Ω : Type*) [MeasurableSpace Ω]
     (P : Measure Ω) (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
     (ν : ℝ≥0 → Ω → FiniteMeasure ℝ) (K : ℕ) (u σ lo hi : ℝ)
@@ -82,16 +95,22 @@ noncomputable def IsIndividualBasedModel (Ω : Type*) [MeasurableSpace Ω]
             logisticGenerator K u σ b d m c p A F
               (ν ⟨max s 0, le_max_right s 0⟩ ω)) ℱ P
 
-/-- Canonical equation (4.3), written as the integral against the finite integer mutation law. -/
+/-- The drift of the canonical equation (4.3) of Baar, Bovier and Champagnat (arXiv:1505.02421):
+`∑_{h=-A}^{A} h * max (h * m x * equilibrium b d c x * D x) 0 * p x h`, where `D x` is the
+derivative of `invasionFitness b d c y x` in the mutant trait `y` at `y = x` (`fitnessGradient` with
+the resident first); that is, `∫ h [h m(x) n̄(x) ∂₁f(x,x)]₊ M(x,dh)` for
+`M(x,dh) = ∑_{h=-A}^{A} p(x,h) δ_h`. -/
 noncomputable def canonicalDrift (b d m : ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (p : ℝ → ℤ → ℝ) (A : ℕ) (x : ℝ) : ℝ :=
   ∑ h ∈ Finset.Icc (-(A : ℤ)) (A : ℤ),
     (h : ℝ) * max ((h : ℝ) * m x * equilibrium b d c x *
       fitnessGradient (fun resident mutant => invasionFitness b d c mutant resident) x) 0 * p x h
 
-/-- Skorokhod `J₁` distance on `[0,T]`, using Lévy–Prokhorov distance for finite measures.
-Increasing order isomorphisms of the compact time interval are its increasing homeomorphisms.
-For measures supported in the trait interval, inclusion into `ℝ` preserves the weak topology. -/
+/-- The Skorokhod `J₁` distance on `[0, T]` between paths of finite measures on `ℝ`, with the
+Lévy–Prokhorov distance on measures: the infimum, over order isomorphisms `e` of `[0, T]`, of
+`max (sup_t |e t - t|) (sup_t d_LP(η t, ζ (e t)))`. Background, not proved here: the order
+isomorphisms of `[0, T]` are its increasing homeomorphisms, and for measures supported in the trait
+interval the inclusion into finite measures on `ℝ` preserves the weak topology. -/
 noncomputable def skorokhodDistance (T : ℝ≥0) (η ζ : ℝ≥0 → FiniteMeasure ℝ) : ℝ :=
   ⨅ e : Set.Icc (0 : ℝ≥0) T ≃o Set.Icc (0 : ℝ≥0) T,
     max (⨆ t : Set.Icc (0 : ℝ≥0) T, |((e t).val : ℝ) - (t.val : ℝ)|)
@@ -108,10 +127,12 @@ canonical equation with initial trait `x₀`.
 The hypotheses spell out Assumption 1: nonnegative bounded birth, death and competition rates,
 positive net growth, a uniform positive lower bound on self-competition, `C²` extensions near
 the trait interval, mutation probabilities in `[0,1]`, and uniformly bounded integer mutation
-support with `x+h` in the interval. For every supported integer mutation step, the mutation
-weight is Lipschitz on the trait interval, hence continuous and measurable there, matching
-the source's mutation-kernel regularity. The unspecified "small α" is an existential positive
-threshold, rather than a chosen numerical bound.
+support with `x+h` in the interval. For every integer step `h` in `[-A, A]`, the mutation
+weight `p · h` is Lipschitz on the trait interval: the source's Assumption 1 states no
+regularity of the mutation weights in the trait, but its proof (Section 8, after (8.6)) uses
+that the transition probabilities built from them are uniformly Lipschitz in the trait, so the
+statement with this hypothesis is a special case of its Theorem 4.1. The unspecified "small α"
+is an existential positive threshold, rather than a chosen numerical bound.
 Convergence in law of the initial density to its constant limit is expressed by bounded
 continuous test functions; the initial `Lᵖ` bound uses nonnegative extended integrals. Event
 probabilities use the outer-measure convention, including events involving entire paths.
