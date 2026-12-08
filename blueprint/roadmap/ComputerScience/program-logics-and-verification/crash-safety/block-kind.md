@@ -1,3 +1,3 @@
 # Block Kind
 
-Both kinds of blocks are journaled in full.
+The kind of a block: `data` or `metadata`.

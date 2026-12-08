@@ -6,12 +6,6 @@ In write-ahead data journaling, a transaction that updates a set of blocks first
 
 After a crash, recovery scans the journal and replays, in order, every transaction whose commit block is present, and ignores transactions without a commit block. Here a recognized transaction is a contiguous begin/payload/commit fragment whose records carry matching transaction identifiers; incomplete or malformed fragments are ignored. Recovery reads the post-crash disk in the supplied journal order and preserves both transaction order and payload order when writing the recorded whole data and metadata contents to their home locations. Missing or out-of-range reads or writes fail; duplicate journal addresses or replay addresses within the journal are rejected. Successful replay is globally synchronized and retains the journal records. Crash followed by recovery consists of one crash followed by recovery, with no additional crash during recovery.
 
-## Expansion
-
-Statement prerequisites:
-
-- [A crash model of disks with volatile caches](the-asynchronous-disk-model-of-crash-hoare-logic.md)
-
 ## Sources
 
 - R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, Arpaci-Dusseau Books, 2018, <https://pages.cs.wisc.edu/~remzi/OSTEP/>
