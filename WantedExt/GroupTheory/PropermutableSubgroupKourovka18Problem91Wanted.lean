@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.PropermutableSubgroupKourovka18Problem91Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.91 (A. N.
-Skiba). UnsolvedMath record UM-00701520 (`KOU-18.91`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701520 (`KOU-18.91`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `H` permutes with `X` when `HX = XH` as sets. In (b) the printed range `1 < k < n` contradicts the
 clause for `k = 1`; the target uses `1 ≤ k < n`, i.e. `1 < 2ᵏ < |P|`, the range of Al-Sharo's
