@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6833edc06f2db71ba70a72861d20c6d4d96401872104c9ece5da80faf138ef53", "rationale": "Moved `abundantNonCoveringNumbers` from WantedExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277Wanted.lean when `abundantNonCoveringNumbers_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d72e271eed5c9221508eb0bdf985be0a8ecdff4e12b3795860fd161e5e6d175b", "rationale": "Moved `abundantNonCoveringNumbers` from WantedExt/NumberTheory/AbundantNonCoveringDivisorsErdosProblem277Wanted.lean when `abundantNonCoveringNumbers_holds` was proved, preserving their names, definitions and statements. Also: drop an undated status note and cite the resolution in full."}
   ]
 }
