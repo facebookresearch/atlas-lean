@@ -22,9 +22,13 @@ strictly between `0` and `2 ^ 2` (`dtp_F2_spec`, `dtp_F2_filter`, `dtp_F2_count`
 from explicit boundary differences (`d1_isChar`) with both boundaries recovered from
 the witness (`d1_link`); the adjacent-round criterion on a matching two-round
 sequence (`d2_isChar`) and a mismatched one (`d2bad_notChar`); the two-active-box
-product estimate for independent transition events (`two_box_estimate`); and the
-product estimate with one inactive box, where the event intersection and the estimate
-reduce to the single active box (`inactive_box_estimate`).
+product estimate for independent transition events with two entries of `1 / 2`, giving
+probability `1 / 4` (`two_box_estimate`); and the product estimate with one inactive
+box, giving the single active entry `1 / 2` (`inactive_box_estimate`).
+
+Source: Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
+Cryptologia 26(3):189–221 (2002), §§4.1–4.3.
+https://www.engr.mun.ca/~howard/PAPERS/ldc_tutorial.pdf
 -/
 
 @[expose] public section
@@ -137,23 +141,23 @@ theorem d2bad_notChar : ¬ IsDifferentialCharacteristic d2bad := by
   rw [differentialTransition_characteristic.{0, 0}.2.2.1 1 w2 d2bad, Fin.forall_fin_one]
   decide
 
-/-- One-bit input widths for the two-box test. -/
-def n2 : Fin 2 → ℕ := fun _ => 1
+/-- Two-bit input widths for the two-box test. -/
+def n2 : Fin 2 → ℕ := fun _ => 2
 
-/-- One-bit output widths for the two-box test. -/
-def m2 : Fin 2 → ℕ := fun _ => 1
+/-- Two-bit output widths for the two-box test. -/
+def m2 : Fin 2 → ℕ := fun _ => 2
 
-/-- Identity S-boxes for the two-box test. -/
-def S2 : (i : Fin 2) → BitVec (n2 i) → BitVec (m2 i) := fun _ => id
+/-- Nonlinear S-boxes with entry `1 / 2` at difference `1 → 0`. -/
+def S2 : (i : Fin 2) → BitVec (n2 i) → BitVec (m2 i) := fun _ => F2
 
 /-- Nonzero input differences for the two-box test. -/
 def a2 : (i : Fin 2) → BitVec (n2 i) := fun _ => 1
 
-/-- Nonzero output differences for the two-box test. -/
-def b2 : (i : Fin 2) → BitVec (m2 i) := fun _ => 1
+/-- Zero output differences for the two-box test. -/
+def b2 : (i : Fin 2) → BitVec (m2 i) := fun _ => 0
 
-/-- One is a nonzero one-bit word. -/
-theorem one_ne_zero : (1 : BitVec 1) ≠ 0 := by decide
+/-- One is a nonzero two-bit word. -/
+theorem one_ne_zero : (1 : BitVec 2) ≠ 0 := by decide
 
 /-- Both boxes are active, so the active set is everything. -/
 theorem active_univ : Finset.univ.filter (fun i : Fin 2 => a2 i ≠ 0) = Finset.univ := by
@@ -161,61 +165,58 @@ theorem active_univ : Finset.univ.filter (fun i : Fin 2 => a2 i ≠ 0) = Finset.
   intro i _
   exact one_ne_zero
 
-/-- With two active boxes, independent transition events intersect to the product estimate. -/
+/-- Two independent active transitions of probability `1 / 2` intersect with probability `1 / 4`. -/
 theorem two_box_estimate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (E : Fin 2 → Set Ω)
     (h_inactive : ∀ i, a2 i = 0 → b2 i = 0) (h_meas : ∀ i, MeasurableSet (E i))
     (h_indep : iIndepSet (fun i : { i : Fin 2 // a2 i ≠ 0 } => E i.val) μ)
     (h_prob : ∀ i, a2 i ≠ 0 → μ (E i) =
       ENNReal.ofReal ((differentialTransitionProb (S2 i) (a2 i) (b2 i) : ℚ) : ℝ)) :
-    μ (E 0 ⊓ E 1) = ENNReal.ofReal (((differentialTransitionProb (S2 0) (a2 0) (b2 0)
-      * differentialTransitionProb (S2 1) (a2 1) (b2 1) : ℚ)) : ℝ) := by
+    μ (E 0 ⊓ E 1) = ENNReal.ofReal (1 / 4) := by
   have hmain := differentialTransition_characteristic.2.2.2 (Fin 2) Ω n2 m2 S2 a2 b2 μ E
     h_inactive h_meas h_indep h_prob
   have hset : (⋂ i ∈ (Finset.univ : Finset (Fin 2)), E i) = E 0 ⊓ E 1 := by
     ext x
     simp
-  have hest : differentialCharacteristicEstimate n2 m2 S2 a2 b2
-      = differentialTransitionProb (S2 0) (a2 0) (b2 0)
-        * differentialTransitionProb (S2 1) (a2 1) (b2 1) := by
+  have hest : differentialCharacteristicEstimate n2 m2 S2 a2 b2 = 1 / 4 := by
     unfold differentialCharacteristicEstimate
-    rw [active_univ]
-    exact Fin.prod_univ_two _
+    rw [active_univ, Fin.prod_univ_two]
+    change differentialTransitionProb F2 1 0 * differentialTransitionProb F2 1 0 = 1 / 4
+    rw [dtp_F2_entry]
+    norm_num
   rw [active_univ, hset, hest] at hmain
-  exact hmain
+  simpa using hmain
 
 /-- Input differences with box `1` inactive. -/
 def a2i : (i : Fin 2) → BitVec (n2 i) := fun i => if i = 0 then 1 else 0
 
-/-- Output differences vanishing on the inactive box. -/
-def b2i : (i : Fin 2) → BitVec (m2 i) := fun i => if i = 0 then 1 else 0
+/-- Zero output differences for the active and inactive boxes. -/
+def b2i : (i : Fin 2) → BitVec (m2 i) := fun _ => 0
 
 /-- With box `1` inactive, the active set is the singleton `{0}`. -/
 theorem active_singleton :
     Finset.univ.filter (fun i : Fin 2 => a2i i ≠ 0) = {0} := by
   decide
 
-/-- With one inactive box, independent transition events intersect to the single
-active entry: the inactive box contributes neither an event nor a factor. -/
+/-- With one inactive box, the intersection has the active entry `1 / 2`:
+the inactive box contributes neither an event nor a factor. -/
 theorem inactive_box_estimate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (E : Fin 2 → Set Ω)
     (h_inactive : ∀ i, a2i i = 0 → b2i i = 0) (h_meas : ∀ i, MeasurableSet (E i))
     (h_indep : iIndepSet (fun i : { i : Fin 2 // a2i i ≠ 0 } => E i.val) μ)
     (h_prob : ∀ i, a2i i ≠ 0 → μ (E i) =
       ENNReal.ofReal ((differentialTransitionProb (S2 i) (a2i i) (b2i i) : ℚ) : ℝ)) :
-    μ (E 0) =
-      ENNReal.ofReal ((differentialTransitionProb (S2 0) (a2i 0) (b2i 0) : ℚ) : ℝ) := by
+    μ (E 0) = ENNReal.ofReal (1 / 2) := by
   have hmain := differentialTransition_characteristic.2.2.2 (Fin 2) Ω n2 m2 S2 a2i b2i μ E
     h_inactive h_meas h_indep h_prob
   have hset : (⋂ i ∈ ({0} : Finset (Fin 2)), E i) = E 0 := by
     ext x
     simp
-  have hest : differentialCharacteristicEstimate n2 m2 S2 a2i b2i
-      = differentialTransitionProb (S2 0) (a2i 0) (b2i 0) := by
+  have hest : differentialCharacteristicEstimate n2 m2 S2 a2i b2i = 1 / 2 := by
     unfold differentialCharacteristicEstimate
-    rw [active_singleton]
-    exact Finset.prod_singleton _ 0
+    rw [active_singleton, Finset.prod_singleton]
+    exact dtp_F2_entry
   rw [active_singleton, hset, hest] at hmain
-  exact hmain
+  simpa using hmain
 
 end CSLibExtTest.ComputerScience.DifferentialCharacteristic
