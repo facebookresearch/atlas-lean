@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.NearIntegerDistancePointsUpperErdosProblem465W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #465, https://www.erdosproblems.com/465 (status
-PROVED). UnsolvedMath record UM-30006884 (`EP-465`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006884 (`EP-465`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `‖x‖ = |x - round x|`. `N(X, δ)` is not defined as a supremum: both bounds are stated for every
 admissible finite configuration in some closed disc of radius `X`. `o(X)` and `X ^ (1/2 + o(1))` are
