@@ -100,8 +100,8 @@ The census is after mutation and before selection. Selection is normalized, mean
 is `exp (-U)` independently of `s`, and mutation-free frequency is `exp (-(U / s))`.
 
 The natural-count census law is connected to `poissonProbMeasure` by pushforward along
-`Nat.cast`. Selection maps `Po(U / s)` to `Po((1 - s) U / s)`, and the sum with an independent
-`Po(U)` is `Po(U / s)` by `ProbabilityTheory.IndepFun.hasLaw_add_poissonMeasure`.
+`Nat.cast`. The proof uses `ProbabilityTheory.IndepFun.hasLaw_add_poissonMeasure` for the sum of
+the selected count and the independent Poisson mutations.
 
 Sources: T. Johnson, "The approach to mutation–selection balance in an infinite asexual
 population, and the evolution of mutation rates", Proc. R. Soc. Lond. B 266 (1999),
