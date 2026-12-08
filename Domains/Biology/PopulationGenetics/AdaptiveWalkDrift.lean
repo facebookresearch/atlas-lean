@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 public import MathlibExt.Probability.MarkovChain.AdditiveDrift
 public import Domains.Biology.PopulationGenetics.Moran
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -49,7 +50,7 @@ expected time to the fitness peak, through the additive drift theorem
 ## Main definitions
 
 * `pFix N β Δ`: the fixation probability, `kimuraFixation (N β Δ) (1/N)`.
-* `flip x i`: the single-site mutant of `x` at `i`.
+* The single-site mutant of `x` at `i` is `BooleanCube.flipCoord x i`.
 * `weakMutationMatrix N β f`: the transition matrix of the weak-mutation regime on `Fin n → Bool`.
 * `drift N β f x`: its expected one-step change of `f` from `x`.
 * `IsUnimodal f`: every genotype below the maximum has a strictly fitter single-site mutant.
@@ -68,7 +69,7 @@ expected time to the fitness peak, through the additive drift theorem
 The time bounds are the paper's `O(·)` bounds with explicit constants, which the additive drift
 theorem gives from the drift bounds: the paper uses the variable drift theorem with a constant
 drift bound, which reduces to the additive one. The unimodal theorems take any `δ > 0` that is at
-most every nonzero fitness change `|f (flip x i) - f x|` of a single-site mutation, and any `d`
+most every nonzero fitness change `|f (flipCoord x i) - f x|` of a single-site mutation, and any `d`
 that bounds every fitness difference `|f x - f y|`; the smallest positive and the largest fitness
 difference between two genotypes are such values. The paper's remark that the ridge bound holds
 "for every selection strength above this constant", and its observation that the unimodal bound
@@ -91,6 +92,7 @@ proof here bounds this sum by `1 / (1 - e^{-1})^2 = e^2 / (e - 1)^2 ≤ 3`.
 @[expose] public section
 
 open Finset Real Matrix
+open BooleanCube (flipCoord flipCoord_apply_self flipCoord_apply_of_ne)
 open MathlibExt.Biology.PopulationGenetics.Diffusion (kimuraFixation)
 
 namespace Domains.Biology.PopulationGenetics.AdaptiveWalkDrift
@@ -314,33 +316,11 @@ theorem mul_pFix_neg_le {N : ℕ} (hN : 3 ≤ N) {β δ L : ℝ} (hβ : 1 / 2 �
 
 variable {n : ℕ}
 
-/-- **Single-site mutant.** For a genotype `x : Fin n → Bool` and a site `i`, `flip x i` is `x`
-with the allele at `i` changed: `flip x i i = !x i` and `flip x i j = x j` for `j ≠ i`.
-
-Source: introduced here, for the local mutations of J. P. Heredia, B. Trubenová, D. Sudholt and
-T. Paixão, *Selection limits to adaptive walks on correlated landscapes*, Genetics 205 (2017)
-803–825 (Methods, "Simulations"; Appendix A, Algorithm 1), which are stated there as changing the
-value `x_i` of a site chosen uniformly at random to `1 - x_i`. -/
-def flip (x : Fin n → Bool) (i : Fin n) : Fin n → Bool :=
-  Function.update x i (!x i)
-
-/-- **The mutated site.** `flip x i i = !x i`.
-
-Source: derived here, from the definition of `flip`. -/
-@[simp] theorem flip_apply_self (x : Fin n → Bool) (i : Fin n) : flip x i i = !x i := by
-  simp [flip]
-
-/-- **The other sites.** `flip x i j = x j` for `j ≠ i`.
-
-Source: derived here, from the definition of `flip`. -/
-theorem flip_apply_of_ne (x : Fin n → Bool) {i j : Fin n} (h : j ≠ i) : flip x i j = x j := by
-  simp [flip, h]
-
 /-- **Transition matrix of the weak-mutation regime.** For a population size `N`, a selection
 strength `β` and a fitness function `f : (Fin n → Bool) → ℝ`,
 
-`P x y = 1_{y = x} (1 - ∑_i p_i(x) / n) + ∑_i 1_{y = flip x i} p_i(x) / n`, where
-`p_i(x) = pFix N β (f (flip x i) - f x)`.
+`P x y = 1_{y = x} (1 - ∑_i p_i(x) / n) + ∑_i 1_{y = flipCoord x i} p_i(x) / n`, where
+`p_i(x) = pFix N β (f (flipCoord x i) - f x)`.
 
 Source: introduced here, for the weak-mutation regime of J. P. Heredia, B. Trubenová,
 D. Sudholt and T. Paixão, *Selection limits to adaptive walks on correlated landscapes*,
@@ -349,8 +329,8 @@ Algorithm 1, with local mutations), which is stated there as a process that in e
 a site chosen uniformly at random and accepts the mutant with probability `p_fix(Δf)`. -/
 noncomputable def weakMutationMatrix (N : ℕ) (β : ℝ) (f : (Fin n → Bool) → ℝ) :
     Matrix (Fin n → Bool) (Fin n → Bool) ℝ := fun x y =>
-  (if y = x then 1 - (∑ i, pFix N β (f (flip x i) - f x)) / n else 0) +
-    (∑ i, if y = flip x i then pFix N β (f (flip x i) - f x) else 0) / n
+  (if y = x then 1 - (∑ i, pFix N β (f (flipCoord x i) - f x)) / n else 0) +
+    (∑ i, if y = flipCoord x i then pFix N β (f (flipCoord x i) - f x) else 0) / n
 
 /-- **Drift in fitness.** For a population size `N`, a selection strength `β`, a fitness function
 `f` and a genotype `x`, `drift N β f x = ∑_y P(x, y) f(y) - f(x)`, where
@@ -365,13 +345,13 @@ noncomputable def drift (N : ℕ) (β : ℝ) (f : (Fin n → Bool) → ℝ) (x :
 
 /-- **One-step mean under the weak-mutation chain.** For every function `g`,
 
-`∑_y P(x, y) g(y) = g(x) + ∑_i pFix N β (f (flip x i) - f x) (g (flip x i) - g x) / n`.
+`∑_y P(x, y) g(y) = g(x) + ∑_i pFix N β (f (flipCoord x i) - f x) (g (flipCoord x i) - g x) / n`.
 
 Source: derived here, from the definition of `weakMutationMatrix`. -/
 theorem sum_weakMutationMatrix_mul (N : ℕ) (β : ℝ) (f g : (Fin n → Bool) → ℝ)
     (x : Fin n → Bool) :
     ∑ y, weakMutationMatrix N β f x y * g y =
-      g x + (∑ i, pFix N β (f (flip x i) - f x) * (g (flip x i) - g x)) / n := by
+      g x + (∑ i, pFix N β (f (flipCoord x i) - f x) * (g (flipCoord x i) - g x)) / n := by
   simp only [weakMutationMatrix, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul,
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, div_mul_eq_mul_div, Finset.sum_mul]
   rw [← Finset.sum_div, Finset.sum_comm]
@@ -380,12 +360,12 @@ theorem sum_weakMutationMatrix_mul (N : ℕ) (β : ℝ) (f g : (Fin n → Bool) 
   ring
 
 /-- **Drift as a sum over sites.** `drift N β f x = ∑_i pFix N β (Δ_i) Δ_i / n`, where
-`Δ_i = f (flip x i) - f x`.
+`Δ_i = f (flipCoord x i) - f x`.
 
 Source: derived here, from the definitions of `drift` and `weakMutationMatrix`. -/
 theorem drift_eq (N : ℕ) (β : ℝ) (f : (Fin n → Bool) → ℝ) (x : Fin n → Bool) :
     drift N β f x =
-      (∑ i, pFix N β (f (flip x i) - f x) * (f (flip x i) - f x)) / n := by
+      (∑ i, pFix N β (f (flipCoord x i) - f x) * (f (flipCoord x i) - f x)) / n := by
   rw [drift, sum_weakMutationMatrix_mul]
   ring
 
@@ -396,12 +376,12 @@ Source: derived here, from `0 < pFix ≤ 1`. -/
 theorem weakMutationMatrix_mem_rowStochastic {N : ℕ} (hN : N ≠ 0) (β : ℝ)
     (f : (Fin n → Bool) → ℝ) : weakMutationMatrix N β f ∈ rowStochastic ℝ (Fin n → Bool) := by
   refine mem_rowStochastic_iff_sum.2 ⟨fun x y => ?_, fun x => ?_⟩
-  · have hS : (∑ i, pFix N β (f (flip x i) - f x)) / n ≤ 1 := by
+  · have hS : (∑ i, pFix N β (f (flipCoord x i) - f x)) / n ≤ 1 := by
       rcases Nat.eq_zero_or_pos n with hn | hn
       · subst hn
         simp
       · rw [div_le_one (Nat.cast_pos.2 hn)]
-        calc ∑ i, pFix N β (f (flip x i) - f x) ≤ ∑ _i : Fin n, (1 : ℝ) :=
+        calc ∑ i, pFix N β (f (flipCoord x i) - f x) ≤ ∑ _i : Fin n, (1 : ℝ) :=
               Finset.sum_le_sum fun i _ => pFix_le_one hN _ _
           _ = n := by simp
     refine add_nonneg ?_ (div_nonneg (Finset.sum_nonneg fun i _ => ?_) (Nat.cast_nonneg n))
@@ -418,7 +398,7 @@ theorem weakMutationMatrix_mem_rowStochastic {N : ℕ} (hN : N ≠ 0) (β : ℝ)
 
 /-- **Unimodal fitness function.** A fitness function `f : (Fin n → Bool) → ℝ` is unimodal when
 every genotype below the maximum fitness has a single-site mutant of strictly higher fitness: if
-`f x < f y` for some `y`, then `f x < f (flip x i)` for some site `i`.
+`f x < f y` for some `y`, then `f x < f (flipCoord x i)` for some site `i`.
 
 Source: introduced here, for the unimodal functions of J. P. Heredia, B. Trubenová, D. Sudholt
 and T. Paixão, *Selection limits to adaptive walks on correlated landscapes*, Genetics 205
@@ -426,12 +406,12 @@ and T. Paixão, *Selection limits to adaptive walks on correlated landscapes*, G
 as the functions with only one maximum, every genotype other than the peak having a mutational
 neighbour of higher fitness. -/
 def IsUnimodal (f : (Fin n → Bool) → ℝ) : Prop :=
-  ∀ x, (∃ y, f x < f y) → ∃ i, f x < f (flip x i)
+  ∀ x, (∃ y, f x < f y) → ∃ i, f x < f (flipCoord x i)
 
 /-- **Drift on a unimodal landscape.** Let `f` be unimodal, `N ≥ 3`, `β ≥ 1/2`, and `δ > 0` at
-most every nonzero fitness change of a single-site mutation (`δ ≤ |f (flip x i) - f x|` whenever
-`f (flip x i) ≠ f x`; the smallest positive fitness difference between two genotypes is such a
-`δ`). Then at every genotype `x` below the maximum fitness
+most every nonzero fitness change of a single-site mutation (`δ ≤ |f (flipCoord x i) - f x|`
+whenever `f (flipCoord x i) ≠ f x`; the smallest positive fitness difference between two
+genotypes is such a `δ`). Then at every genotype `x` below the maximum fitness
 
 `Δ(x) ≥ δ p_fix(δ) [1/n - (1 + 1/δ) e^{-2(N-1)βδ}]`.
 
@@ -441,7 +421,7 @@ class of landscapes", Eq. (6); Appendix F, proof of Theorem 12), where `δ` is t
 fitness increase or decrease. -/
 theorem drift_ge_of_isUnimodal {N : ℕ} {β δ : ℝ} {f : (Fin n → Bool) → ℝ} (hN : 3 ≤ N)
     (hβ : 1 / 2 ≤ β) (hf : IsUnimodal f) (hδ : 0 < δ)
-    (hδf : ∀ x i, f (flip x i) ≠ f x → δ ≤ |f (flip x i) - f x|) {x : Fin n → Bool}
+    (hδf : ∀ x i, f (flipCoord x i) ≠ f x → δ ≤ |f (flipCoord x i) - f x|) {x : Fin n → Bool}
     (hx : ∃ y, f x < f y) :
     δ * pFix N β δ * (1 / n - (1 + 1 / δ) * exp (-(2 * (N - 1) * β * δ))) ≤ drift N β f x := by
   obtain ⟨i₀, hi₀⟩ := hf x hx
@@ -449,31 +429,32 @@ theorem drift_ge_of_isUnimodal {N : ℕ} {β δ : ℝ} {f : (Fin n → Bool) →
   have hβ0 : 0 ≤ β := by linarith
   have hn : (0 : ℝ) < n := Nat.cast_pos.2 (Fin.pos i₀)
   rw [drift_eq]
-  set a : Fin n → ℝ := fun i => pFix N β (f (flip x i) - f x) * (f (flip x i) - f x) with ha
+  set a : Fin n → ℝ := fun i =>
+    pFix N β (f (flipCoord x i) - f x) * (f (flipCoord x i) - f x) with ha
   set B := (1 + δ) * pFix N β (-δ) with hB
   have hB0 : 0 ≤ B := mul_nonneg (by linarith) (pFix_pos hN0 β _).le
   -- The improving mutation at `i₀` contributes at least `δ p_fix(δ)`.
   have hfwd : δ * pFix N β δ ≤ a i₀ := by
-    have hg : δ ≤ f (flip x i₀) - f x := by
+    have hg : δ ≤ f (flipCoord x i₀) - f x := by
       have := hδf x i₀ (ne_of_gt hi₀)
       rwa [abs_of_pos (sub_pos.2 hi₀)] at this
-    calc δ * pFix N β δ ≤ (f (flip x i₀) - f x) * pFix N β (f (flip x i₀) - f x) :=
+    calc δ * pFix N β δ ≤ (f (flipCoord x i₀) - f x) * pFix N β (f (flipCoord x i₀) - f x) :=
           mul_le_mul hg (pFix_le_pFix hN0 hβ0 hg) (pFix_pos hN0 β δ).le (by linarith)
       _ = a i₀ := mul_comm _ _
   -- Every other mutation contributes at least `-(1 + δ) p_fix(-δ)`.
   have hback : ∀ i, -B ≤ a i := by
     intro i
-    by_cases hgi : 0 ≤ f (flip x i) - f x
+    by_cases hgi : 0 ≤ f (flipCoord x i) - f x
     · have : 0 ≤ a i := mul_nonneg (pFix_pos hN0 β _).le hgi
       linarith
     · replace hgi := not_le.1 hgi
-      have hne : f (flip x i) ≠ f x := fun h => by simp [h] at hgi
-      have hL : δ ≤ -(f (flip x i) - f x) := by
+      have hne : f (flipCoord x i) ≠ f x := fun h => by simp [h] at hgi
+      have hL : δ ≤ -(f (flipCoord x i) - f x) := by
         have := hδf x i hne
         rwa [abs_of_neg hgi] at this
       have h := mul_pFix_neg_le hN hβ hδ hL
       rw [neg_neg] at h
-      have : a i = -(-(f (flip x i) - f x) * pFix N β (f (flip x i) - f x)) := by
+      have : a i = -(-(f (flipCoord x i) - f x) * pFix N β (f (flipCoord x i) - f x)) := by
         rw [ha]
         ring
       rw [this]
@@ -511,7 +492,7 @@ class of landscapes", Eq. (7): `Δ(x) ≥ γ δ p_fix(δ) / n` for some constant
 proof of Theorem 12, with `1/n - 1/(cn)`); derived here: the constant `γ = 1 - 1/c`. -/
 theorem drift_ge_of_isUnimodal_of_log_le {N : ℕ} {β δ c : ℝ} {f : (Fin n → Bool) → ℝ}
     (hN : 3 ≤ N) (hβ : 1 / 2 ≤ β) (hf : IsUnimodal f) (hδ : 0 < δ)
-    (hδf : ∀ x i, f (flip x i) ≠ f x → δ ≤ |f (flip x i) - f x|) (hc : 1 < c)
+    (hδf : ∀ x i, f (flipCoord x i) ≠ f x → δ ≤ |f (flipCoord x i) - f x|) (hc : 1 < c)
     (hsel : log ((1 + 1 / δ) * c * n) ≤ 2 * (N - 1) * β * δ) {x : Fin n → Bool}
     (hx : ∃ y, f x < f y) :
     (1 - 1 / c) * δ * pFix N β δ / n ≤ drift N β f x := by
@@ -550,7 +531,8 @@ derived here: the explicit constant, from `drift_ge_of_isUnimodal_of_log_le` and
 drift theorem `Matrix.expectedHittingTime_le_of_drift`. -/
 theorem expectedHittingTime_le_of_isUnimodal {N : ℕ} {β δ c d : ℝ} {f : (Fin n → Bool) → ℝ}
     (hN : 3 ≤ N) (hβ : 1 / 2 ≤ β) (hf : IsUnimodal f) (hδ : 0 < δ)
-    (hδf : ∀ x i, f (flip x i) ≠ f x → δ ≤ |f (flip x i) - f x|) (hd : ∀ x y, |f x - f y| ≤ d)
+    (hδf : ∀ x i, f (flipCoord x i) ≠ f x → δ ≤ |f (flipCoord x i) - f x|)
+    (hd : ∀ x y, |f x - f y| ≤ d)
     (hc : 1 < c) (hsel : log ((1 + 1 / δ) * c * n) ≤ 2 * (N - 1) * β * δ) (x : Fin n → Bool) :
     expectedHittingTime (weakMutationMatrix N β f) {y | ∀ z, f z ≤ f y} x ≤
       ENNReal.ofReal (c / (c - 1) * n * d / (δ * pFix N β δ)) := by
@@ -675,50 +657,52 @@ theorem ridge_le (x : Fin n → Bool) : ridge x ≤ n := by
   exact_mod_cast this
 
 /-- **Flipping a leading one.** If `x j = true` for every `j < k` and `i < k`, then
-`ridge (flip x i) = i`.
+`ridge (flipCoord x i) = i`.
 
 Source: derived here, for the ridge function of J. P. Heredia, B. Trubenová, D. Sudholt and
 T. Paixão, *Selection limits to adaptive walks on correlated landscapes*, Genetics 205 (2017)
 803–825 (Results, "Adaptation in a general class of landscapes": flipping one of the leading ones
 can result in a drastic fitness loss). -/
 theorem ridge_flip_of_lt {x : Fin n → Bool} {k : Fin n} (hlt : ∀ j < k, x j = true) {i : Fin n}
-    (hi : i < k) : ridge (flip x i) = ((i : ℕ) : ℝ) := by
+    (hi : i < k) : ridge (flipCoord x i) = ((i : ℕ) : ℝ) := by
   apply ridge_eq_of_eq_false
-  · rw [flip_apply_self, hlt i hi]
+  · rw [flipCoord_apply_self, hlt i hi]
     rfl
   · intro j hj
-    rw [flip_apply_of_ne x (ne_of_lt hj)]
+    rw [flipCoord_apply_of_ne x (ne_of_lt hj)]
     exact hlt j (hj.trans hi)
 
-/-- **Flipping the first zero.** If `k` is the first zero of `x`, then `k + 1 ≤ ridge (flip x k)`.
+/-- **Flipping the first zero.** If `k` is the first zero of `x`, then
+`k + 1 ≤ ridge (flipCoord x k)`.
 
 Source: derived here, for the ridge function of J. P. Heredia, B. Trubenová, D. Sudholt and
 T. Paixão, *Selection limits to adaptive walks on correlated landscapes*, Genetics 205 (2017)
 803–825 (Results, "Adaptation in a general class of landscapes": flipping the first zero increases
 fitness, by more than one when ones follow it). -/
 theorem le_ridge_flip_self {x : Fin n → Bool} {k : Fin n} (hk : x k = false)
-    (hlt : ∀ j < k, x j = true) : ((k : ℕ) : ℝ) + 1 ≤ ridge (flip x k) := by
+    (hlt : ∀ j < k, x j = true) : ((k : ℕ) : ℝ) + 1 ≤ ridge (flipCoord x k) := by
   apply le_ridge_of_forall_le
   intro j hj
   rcases eq_or_lt_of_le hj with rfl | hjk
   · simp [hk]
-  · rw [flip_apply_of_ne x (ne_of_lt hjk)]
+  · rw [flipCoord_apply_of_ne x (ne_of_lt hjk)]
     exact hlt j hjk
 
 /-- **Flipping a site after the first zero.** If `k` is the first zero of `x` and `k < i`, then
-`ridge (flip x i) = k`.
+`ridge (flipCoord x i) = k`.
 
 Source: derived here, for the ridge function of J. P. Heredia, B. Trubenová, D. Sudholt and
 T. Paixão, *Selection limits to adaptive walks on correlated landscapes*, Genetics 205 (2017)
 803–825 (Results, "Adaptation in a general class of landscapes": flipping any other zero gives the
 same fitness). -/
 theorem ridge_flip_of_gt {x : Fin n → Bool} {k : Fin n} (hk : x k = false)
-    (hlt : ∀ j < k, x j = true) {i : Fin n} (hi : k < i) : ridge (flip x i) = ((k : ℕ) : ℝ) := by
+    (hlt : ∀ j < k, x j = true) {i : Fin n} (hi : k < i) :
+    ridge (flipCoord x i) = ((k : ℕ) : ℝ) := by
   apply ridge_eq_of_eq_false
-  · rw [flip_apply_of_ne x (ne_of_lt hi)]
+  · rw [flipCoord_apply_of_ne x (ne_of_lt hi)]
     exact hk
   · intro j hj
-    rw [flip_apply_of_ne x (ne_of_lt (hj.trans hi))]
+    rw [flipCoord_apply_of_ne x (ne_of_lt (hj.trans hi))]
     exact hlt j hj
 
 /-- **Drift on the ridge landscape.** For `N ≥ 3` and `β ≥ 1/2`, at every genotype `x` with a
@@ -749,7 +733,7 @@ theorem drift_ridge_ge {N : ℕ} {β : ℝ} (hN : 3 ≤ N) (hβ : 1 / 2 ≤ β) 
   set h : Fin n → ℝ := fun i =>
     (((k : ℕ) : ℝ) - ((i : ℕ) : ℝ)) * pFix N β (-(((k : ℕ) : ℝ) - ((i : ℕ) : ℝ))) with hh
   set a : Fin n → ℝ := fun i =>
-    pFix N β (ridge (flip x i) - ridge x) * (ridge (flip x i) - ridge x) with ha
+    pFix N β (ridge (flipCoord x i) - ridge x) * (ridge (flipCoord x i) - ridge x) with ha
   -- Pointwise lower bound on the contributions.
   have hab : ∀ i, (if i = k then p1 else 0) - (if i < k then h i else 0) ≤ a i := by
     intro i
@@ -761,12 +745,12 @@ theorem drift_ridge_ge {N : ℕ} {β : ℝ} (hN : 3 ≤ N) (hβ : 1 / 2 ≤ β) 
       rw [this]
       linarith
     · simp only [↓reduceIte, lt_irrefl, sub_zero, ha]
-      have hg : 1 ≤ ridge (flip x i) - ridge x := by
+      have hg : 1 ≤ ridge (flipCoord x i) - ridge x := by
         have := le_ridge_flip_self hk hlt
         rw [hrx]
         linarith
       calc p1 = 1 * pFix N β 1 := (one_mul _).symm
-        _ ≤ (ridge (flip x i) - ridge x) * pFix N β (ridge (flip x i) - ridge x) :=
+        _ ≤ (ridge (flipCoord x i) - ridge x) * pFix N β (ridge (flipCoord x i) - ridge x) :=
             mul_le_mul hg (pFix_le_pFix hN0 hβ0 hg) (pFix_pos hN0 β 1).le (by linarith)
         _ = _ := mul_comm _ _
     · have hne : i ≠ k := ne_of_gt hik
