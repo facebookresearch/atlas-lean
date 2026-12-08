@@ -15,6 +15,8 @@ import Mathlib.Tactic.NormNum
 # Tests for the uniqueness of Groves payments
 
 * The Clarke mechanism meets the hypotheses of the Green–Laffont theorem.
+* With one agent and infinitely many alternatives, no outcome rule maximizes the welfare at every
+  valuation profile.
 * For one agent and two alternatives, the welfare maximizer that adds a charge of `1 / 4` on
   `false` to the zero payments, which is incentive compatible on integral valuations, is not
   incentive compatible on real valuations: by the Green–Laffont theorem its payments would be
@@ -33,6 +35,12 @@ example {ι A : Type*} [Fintype ι] [DecidableEq ι] [Fintype A] [Nonempty A]
     ∃ h : ι → (ι → A → ℝ) → ℝ, IndependentOfOwn h ∧
       grovesPayment f clarkePivot = grovesPayment f h :=
   exists_grovesPayment_of_isIncentiveCompatible hf (isIncentiveCompatible_clarke hf)
+
+/-- With one agent and infinitely many alternatives, no outcome rule maximizes the welfare at
+every valuation profile. -/
+example (f : (Unit → ℕ → ℝ) → ℕ) : ¬ ∀ v a, welfare v a ≤ welfare v (f v) := fun hf => by
+  have := finite_of_forall_welfare_le hf
+  exact not_finite ℕ
 
 -- The welfare maximizer for one agent and two alternatives, ties going to `true`.
 private noncomputable def rule (v : Unit → Bool → ℝ) : Bool :=
