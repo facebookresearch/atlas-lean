@@ -128,4 +128,8 @@ example : TendstoInDistribution
     (fun _ : ℝ ↦ 0) (fun _ ↦ gaussianReal 0 1) (gaussianReal 0 1) := by
   simpa using moving_square 0
 
+/-- Consistency from the scaled limit: `X θ n → θ` in probability. -/
+example (θ : ℝ) : TendstoInMeasure (gaussianReal 0 1) (X θ) atTop (fun _ ↦ θ) :=
+  (scaled_tendstoInDistribution θ).tendstoInMeasure_of_smul_sub r_tendsto
+
 end MathlibExtTest.Probability.Statistics.DeltaMethod

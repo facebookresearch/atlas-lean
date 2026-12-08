@@ -18,6 +18,7 @@ public import Mathlib.Probability.CDF
 import MathlibExt.Probability.Statistics.MultinomialProportionsCLT
 import MathlibExt.Probability.Statistics.ExactTests.MultinomialTotals
 import MathlibExt.Probability.Distributions.GaussianCdf
+import MathlibExt.Probability.RandomWalkFDD
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.Probability.Independence.InfinitePi
@@ -65,13 +66,15 @@ for positive genotype probabilities `π` and `0 < pY < 1`. Then:
 
 The proofs run on a space of independent draws, a sequence of female genotypes and a sequence
 of male alleles, with the counts of the first `n₁` and `n₂` draws; the law of these counts is
-`sampleLaw`, so the limits transfer to it. Each sample obeys the multinomial central limit
-theorem `multinomial_proportions_clt`, and since the samples are independent the relative
-frequencies converge jointly, by Lévy's continuity theorem. The delta method
-`TendstoInDistribution.delta_method` then gives Proposition 1, with the limit identified
-through characteristic functions, and Proposition 2 from Proposition 1. The results on the test
-use the consistency of `τ̂`, Slutsky's theorem and the portmanteau theorem. The critical value
-`z = z_{1-α}` enters through `cdf (gaussianReal 0 1) z = 1 - α`.
+`sampleLaw`, so the limits transfer to it (`TendstoInDistribution.congr_map`). Each sample obeys
+the multinomial central limit theorem `multinomial_proportions_clt`, and since the samples are
+independent the relative frequencies converge jointly
+(`ProbabilityTheory.tendstoInDistribution_toLp_of_indepFun`). The delta method
+`TendstoInDistribution.delta_method` then gives Proposition 1, with the limit identified through
+characteristic functions, and Proposition 2 from Proposition 1. The results on the test use the
+consistency of the estimators (`TendstoInDistribution.tendstoInMeasure_of_smul_sub`), Slutsky's
+theorem and the portmanteau theorem. The critical value `z = z_{1-α}` enters through
+`cdf (gaussianReal 0 1) z = 1 - α`.
 
 ## References
 
@@ -93,102 +96,7 @@ open Domains.Biology.PopulationGenetics.XChromosomalHWE
 open MathlibExt.Probability.Statistics.ExactTests (hasLaw_counts_multinomial
   measureReal_counts_eq_multinomialReal)
 
-/-! ### Convergence in distribution: general facts -/
 
-section General
-
-variable {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
-  {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω} {P' : Measure Ω'}
-  [IsProbabilityMeasure P] [IsProbabilityMeasure P']
-
-private theorem tendstoInDistribution_comp_tendsto {X : ℕ → Ω → E} {Z : Ω' → E}
-    (h : TendstoInDistribution X atTop Z (fun _ => P) P') {m : ℕ → ℕ}
-    (hm : Tendsto m atTop atTop) :
-    TendstoInDistribution (fun k => X (m k)) atTop Z (fun _ => P) P' where
-  forall_aemeasurable k := h.forall_aemeasurable (m k)
-  aemeasurable_limit := h.aemeasurable_limit
-  tendsto := h.tendsto.comp hm
-
-private theorem tendstoInDistribution_congr_eventually {X Y : ℕ → Ω → E} {Z : Ω' → E}
-    (h : TendstoInDistribution X atTop Z (fun _ => P) P') (hXY : ∀ᶠ k in atTop, X k = Y k)
-    (hY : ∀ k, AEMeasurable (Y k) P) :
-    TendstoInDistribution Y atTop Z (fun _ => P) P' where
-  forall_aemeasurable := hY
-  aemeasurable_limit := h.aemeasurable_limit
-  tendsto := h.tendsto.congr' (hXY.mono fun k hk => Subtype.ext (by
-    simp only [hk]))
-
-private theorem tendstoInDistribution_congr_limit {X : ℕ → Ω → E} {Z : Ω' → E}
-    {Ω'' : Type*} [MeasurableSpace Ω''] {P'' : Measure Ω''} [IsProbabilityMeasure P'']
-    {Z' : Ω'' → E} (h : TendstoInDistribution X atTop Z (fun _ => P) P')
-    (hZ' : AEMeasurable Z' P'') (hlaw : P'.map Z = P''.map Z') :
-    TendstoInDistribution X atTop Z' (fun _ => P) P'' where
-  forall_aemeasurable := h.forall_aemeasurable
-  aemeasurable_limit := hZ'
-  tendsto := by
-    have ha : (⟨P'.map Z, inferInstance⟩ : ProbabilityMeasure E) =
-        ⟨P''.map Z', inferInstance⟩ := Subtype.ext hlaw
-    rw [← ha]
-    exact h.tendsto
-
-/-- Transfer along maps with given laws. -/
-private theorem tendstoInDistribution_of_map_eq {Ω₀ : Type*} [MeasurableSpace Ω₀]
-    {P₀ : Measure Ω₀} [IsProbabilityMeasure P₀] {μ : ℕ → Measure Ω}
-    [∀ k, IsProbabilityMeasure (μ k)] {C : ℕ → Ω₀ → Ω} (hC : ∀ k, Measurable (C k))
-    (hμ : ∀ k, P₀.map (C k) = μ k) {S : ℕ → Ω → E} (hS : ∀ k, Measurable (S k)) {Z : Ω' → E}
-    (h : TendstoInDistribution (fun k ω => S k (C k ω)) atTop Z (fun _ => P₀) P') :
-    TendstoInDistribution S atTop Z μ P' where
-  forall_aemeasurable k := (hS k).aemeasurable
-  aemeasurable_limit := h.aemeasurable_limit
-  tendsto := by
-    have h' := h.tendsto
-    refine h'.congr fun k => Subtype.ext ?_
-    change P₀.map (fun ω => S k (C k ω)) = (μ k).map (S k)
-    rw [← hμ k, Measure.map_map (hS k) (hC k)]
-    rfl
-
-omit [IsProbabilityMeasure P] in
-/-- A deterministic sequence converging to `c` converges to `c` in probability. -/
-private theorem tendstoInMeasure_const_seq' {F : Type*} [SeminormedAddCommGroup F]
-    {a : ℕ → F} {c : F} (ha : Tendsto a atTop (𝓝 c)) :
-    TendstoInMeasure P (fun n (_ : Ω) => a n) atTop (fun _ => c) := by
-  rw [tendstoInMeasure_iff_norm]
-  intro ε hε
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [(tendsto_iff_norm_sub_tendsto_zero.1 ha).eventually (gt_mem_nhds hε)]
-    with n hn
-  simp [hn.not_ge]
-
-end General
-
-/-! ### Joint convergence of independent components -/
-
-section Joint
-
-variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-  [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
-  {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-
-private theorem tendstoInDistribution_toLp_of_indepFun {X : ℕ → Ω → E} {Y : ℕ → Ω → F}
-    {μ : Measure E} {ν : Measure F} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (hX : TendstoInDistribution X atTop id (fun _ => P) μ)
-    (hY : TendstoInDistribution Y atTop id (fun _ => P) ν)
-    (hXY : ∀ n, IndepFun (X n) (Y n) P) :
-    TendstoInDistribution (fun n ω => WithLp.toLp 2 (X n ω, Y n ω)) atTop id (fun _ => P)
-      ((μ.prod ν).map (WithLp.toLp 2)) := by
-  refine TendstoInDistribution.of_tendsto_charFun (fun n => ?_) aemeasurable_id fun t => ?_
-  · exact (MeasurableEquiv.toLp 2 (E × F)).measurable.comp_aemeasurable
-      ((hX.forall_aemeasurable n).prodMk (hY.forall_aemeasurable n))
-  · have h1 := hX.tendsto_charFun (WithLp.ofLp t).1
-    have h2 := hY.tendsto_charFun (WithLp.ofLp t).2
-    rw [Measure.map_id] at h1 h2
-    rw [Measure.map_id, charFun_prod]
-    refine (h1.mul h2).congr fun n => ?_
-    exact ((indepFun_iff_charFun_prod (hX.forall_aemeasurable n)
-      (hY.forall_aemeasurable n)).1 (hXY n) t).symm
-
-end Joint
 
 /-! ### The sampling model -/
 
@@ -364,13 +272,13 @@ private theorem tendstoInDistribution_female (h0 : ∀ j, 0 ≤ π j) (h1 : ∑ 
   obtain ⟨-, -, hpsd, -, -, hclt, -⟩ := multinomial_proportions_clt (Ω := ℕ → Fin 3)
     (P := femaleDraws h0 h1) (fun k ω => ω k) π h1 (femaleDraws_real h0 h1 0)
     (iIndepFun_femaleDraws h0 h1) (identDistrib_eval _)
-  refine ⟨hpsd, tendstoInDistribution_congr_eventually hclt (Eventually.of_forall fun n => ?_)
-    fun n => ?_⟩
-  · funext ω
-    rw [sum_basisFun_eq]
-    rfl
+  refine ⟨hpsd, hclt.congr_eventually (fun n => ?_)
+    (Eventually.of_forall fun n => ae_of_all _ fun ω => ?_)⟩
   · exact ((measurable_of_countable (fun x : Fin 3 → ℕ => √(n : ℝ) •
       (WithLp.toLp 2 (freqHat n x) - WithLp.toLp 2 π))).comp (measurable_fcount n)).aemeasurable
+  · dsimp only
+    rw [sum_basisFun_eq]
+    rfl
 
 /-- The probabilities of the two male alleles. -/
 private noncomputable abbrev alleleProb (pY : I) : Bool → ℝ :=
@@ -398,13 +306,13 @@ private theorem tendstoInDistribution_male (pY : I) :
       ring
     rw [hC]
     rfl
-  refine tendstoInDistribution_congr_limit (tendstoInDistribution_congr_eventually hproj
-    (Eventually.of_forall fun n => ?_) fun n => ?_) aemeasurable_id hlaw
-  · funext ω
-    simp only [Function.comp_apply, sum_basisFun_eq, PiLp.smul_apply, PiLp.sub_apply,
-      smul_eq_mul, alleleProb, ite_true, freqYHat, mcount]
+  refine (hproj.congr_eventually (fun n => ?_)
+    (Eventually.of_forall fun n => ae_of_all _ fun ω => ?_)).congr_hasLaw
+    ⟨hproj.aemeasurable_limit, rfl⟩ ⟨aemeasurable_id, hlaw.symm⟩
   · exact ((measurable_of_countable (fun y : ℕ => √(n : ℝ) * (freqYHat n y - pY))).comp
       (measurable_mcount n)).aemeasurable
+  · simp only [Function.comp_apply, sum_basisFun_eq, PiLp.smul_apply, PiLp.sub_apply,
+      smul_eq_mul, alleleProb, ite_true, freqYHat, mcount]
 
 end CLT
 
@@ -438,34 +346,6 @@ private theorem measurable_thetaHat (n₁ n₂ : ℕ) : Measurable (thetaHat n�
   exact (measurable_of_countable _).comp
     (((measurable_fcount n₁).comp measurable_fst).prodMk
       ((measurable_mcount n₂).comp measurable_snd))
-
-private theorem tendstoInDistribution_lift_fst {E : Type*} [TopologicalSpace E]
-    [MeasurableSpace E] [OpensMeasurableSpace E] {Ω₁ Ω₂ Ω' : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₂] [MeasurableSpace Ω'] {P₁ : Measure Ω₁} {P₂ : Measure Ω₂}
-    {P' : Measure Ω'} [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂]
-    [IsProbabilityMeasure P'] {X : ℕ → Ω₁ → E} {Z : Ω' → E} (hX : ∀ k, Measurable (X k))
-    (h : TendstoInDistribution X atTop Z (fun _ => P₁) P') :
-    TendstoInDistribution (fun k ω => X k (ω : Ω₁ × Ω₂).1) atTop Z (fun _ => P₁.prod P₂) P' where
-  forall_aemeasurable k := ((hX k).comp measurable_fst).aemeasurable
-  aemeasurable_limit := h.aemeasurable_limit
-  tendsto := by
-    refine h.tendsto.congr fun k => Subtype.ext ?_
-    change P₁.map (X k) = (P₁.prod P₂).map (X k ∘ Prod.fst)
-    rw [← Measure.map_map (hX k) measurable_fst, Measure.map_fst_prod, measure_univ, one_smul]
-
-private theorem tendstoInDistribution_lift_snd {E : Type*} [TopologicalSpace E]
-    [MeasurableSpace E] [OpensMeasurableSpace E] {Ω₁ Ω₂ Ω' : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₂] [MeasurableSpace Ω'] {P₁ : Measure Ω₁} {P₂ : Measure Ω₂}
-    {P' : Measure Ω'} [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂]
-    [IsProbabilityMeasure P'] {X : ℕ → Ω₂ → E} {Z : Ω' → E} (hX : ∀ k, Measurable (X k))
-    (h : TendstoInDistribution X atTop Z (fun _ => P₂) P') :
-    TendstoInDistribution (fun k ω => X k (ω : Ω₁ × Ω₂).2) atTop Z (fun _ => P₁.prod P₂) P' where
-  forall_aemeasurable k := ((hX k).comp measurable_snd).aemeasurable
-  aemeasurable_limit := h.aemeasurable_limit
-  tendsto := by
-    refine h.tendsto.congr fun k => Subtype.ext ?_
-    change P₂.map (X k) = (P₁.prod P₂).map (X k ∘ Prod.snd)
-    rw [← Measure.map_map (hX k) measurable_snd, Measure.map_snd_prod, measure_univ, one_smul]
 
 /-- Facts about sample sizes whose female proportion tends to `lam ∈ (0, 1)`. -/
 private theorem sampleSizes {n₁ n₂ : ℕ → ℕ} {lam : ℝ} (hl₀ : 0 < lam) (hl₁ : lam < 1)
@@ -533,10 +413,8 @@ private theorem tendstoInDistribution_thetaHat (h0 : ∀ j, 0 ≤ π j) (h1 : �
   have hMm : ∀ n, Measurable (M n) := fun n =>
     (measurable_of_countable (fun y : ℕ => √(n : ℝ) * (freqYHat n y - pY))).comp
       (measurable_mcount n)
-  have hF := tendstoInDistribution_lift_fst (P₂ := maleDraws pY) (fun k => hFm (n₁ k))
-    (tendstoInDistribution_comp_tendsto (tendstoInDistribution_female h0 h1).2 hn₁)
-  have hM := tendstoInDistribution_lift_snd (P₁ := femaleDraws h0 h1) (fun k => hMm (n₂ k))
-    (tendstoInDistribution_comp_tendsto (tendstoInDistribution_male pY) hn₂)
+  have hF := ((tendstoInDistribution_female h0 h1).2.comp_tendsto hn₁).comp_fst (maleDraws pY)
+  have hM := ((tendstoInDistribution_male pY).comp_tendsto hn₂).comp_snd (femaleDraws h0 h1)
   have hind : ∀ k, IndepFun (fun ω : (ℕ → Fin 3) × (ℕ → Bool) => F (n₁ k) ω.1)
       (fun ω => M (n₂ k) ω.2) (jointDraws h0 h1 pY) := fun k =>
     indepFun_prod (hFm (n₁ k)) (hMm (n₂ k))
@@ -544,11 +422,15 @@ private theorem tendstoInDistribution_thetaHat (h0 : ∀ j, 0 ≤ π j) (h1 : �
   have hS := hJ.continuous_comp_prodMk_of_tendstoInMeasure_const
     (g := fun q : W × (ℝ × ℝ) => (WithLp.toLp 2 (q.2.1 • (WithLp.ofLp q.1).1,
       q.2.2 * (WithLp.ofLp q.1).2) : W)) (by fun_prop)
-    (tendstoInMeasure_const_seq' (P := jointDraws h0 h1 pY) (ha.prodMk_nhds hb))
+    (tendstoInMeasure_const_of_tendsto (μ := jointDraws h0 h1 pY) (ha.prodMk_nhds hb))
     (fun _ => aemeasurable_const)
-  refine tendstoInDistribution_congr_eventually hS ?_ fun k => ?_
+  refine hS.congr_eventually (fun k => ?_) ?_
+  · have hc : Continuous fun c : W => √((n₁ k : ℝ) + n₂ k) • (c - theta π pY) := by
+      fun_prop
+    exact (hc.measurable.comp (measurable_thetaHat _ _)).aemeasurable
   · filter_upwards [hpos] with k hk
-    funext ω
+    refine ae_of_all _ fun ω => ?_
+    dsimp only
     have h₁ : (√(n₁ k : ℝ)) ≠ 0 := (Real.sqrt_pos.2 (by exact_mod_cast hk.1)).ne'
     have h₂ : (√(n₂ k : ℝ)) ≠ 0 := (Real.sqrt_pos.2 (by exact_mod_cast hk.2)).ne'
     have e₁ : √((n₁ k : ℝ) + n₂ k) / √(n₁ k : ℝ) * √(n₁ k : ℝ) = √((n₁ k : ℝ) + n₂ k) :=
@@ -556,14 +438,10 @@ private theorem tendstoInDistribution_thetaHat (h0 : ∀ j, 0 ≤ π j) (h1 : �
     have e₂ : √((n₁ k : ℝ) + n₂ k) / √(n₂ k : ℝ) * √(n₂ k : ℝ) = √((n₁ k : ℝ) + n₂ k) :=
       div_mul_cancel₀ _ h₂
     apply WithLp.ofLp_injective
-    simp only [hF_def, hM_def, thetaHat, theta, WithLp.ofLp_smul, WithLp.ofLp_sub]
+    simp only [thetaHat, theta, WithLp.ofLp_smul, WithLp.ofLp_sub]
     refine Prod.ext ?_ ?_
     · simp only [Prod.smul_fst, Prod.fst_sub, smul_smul, e₁]
     · simp only [Prod.smul_snd, Prod.snd_sub, smul_eq_mul, ← mul_assoc, e₂]
-  · have hc : Continuous fun c : W => √((n₁ k : ℝ) + n₂ k) • (c - theta π pY) := by
-      fun_prop
-    exact (hc.measurable.comp (measurable_thetaHat _ _)).aemeasurable
-
 
 /-- The two signed components as a function of the relative frequencies. -/
 private noncomputable def diseqMap (w : W) : ℝ × ℝ :=
@@ -741,8 +619,8 @@ private theorem sexVar_pos (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1) {pY la
   have : 0 < 1 - pY := by linarith
   positivity
 
-/-- **The limit law of the two components.** The image of the joint limit under the derivative of
-`diseqMap` is the product of two centred normal laws with variances `σ_f²` and `σ_m²`. -/
+-- The limit law of the two components: The image of the joint limit under the derivative of
+-- `diseqMap` is the product of two centred normal laws with variances `σ_f²` and `σ_m²`.
 private theorem map_diseqDeriv_rescale (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1) {pY : I}
     (hY₀ : 0 < (pY : ℝ)) (hY₁ : (pY : ℝ) < 1) {lam : ℝ} (hl₀ : 0 < lam) (hl₁ : lam < 1)
     (hpsd : (femaleCov π).PosSemidef) :
@@ -819,7 +697,7 @@ private theorem measurable_comp_thetaHat {β : Type*} [MeasurableSpace β] (G : 
     (((measurable_fcount n₁).comp measurable_fst).prodMk
       ((measurable_mcount n₂).comp measurable_snd))
 
-/-- **Proposition 1 on the sampling space.** -/
+-- Proposition 1 on the sampling space.
 private theorem tendstoInDistribution_diseqMap (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
     {pY : I} (hY₀ : 0 < (pY : ℝ)) (hY₁ : (pY : ℝ) < 1) {n₁ n₂ : ℕ → ℕ} {lam : ℝ}
     (hl₀ : 0 < lam) (hl₁ : lam < 1) (hN : Tendsto (fun k => n₁ k + n₂ k) atTop atTop)
@@ -840,9 +718,9 @@ private theorem tendstoInDistribution_diseqMap (hπ : ∀ j, 0 < π j) (h1 : ∑
   have hd := hR.delta_method hr (hasFDerivAt_diseqMap hπ h1 hY₀ hY₁)
     (fun k => (measurable_thetaHat _ _).aemeasurable)
     (fun k => (measurable_comp_thetaHat diseqMap _ _).aemeasurable)
-  refine tendstoInDistribution_congr_limit hd aemeasurable_id ?_
+  refine hd.congr_hasLaw ⟨hd.aemeasurable_limit, rfl⟩ ⟨aemeasurable_id, ?_⟩
   rw [Measure.map_id]
-  exact map_diseqDeriv_rescale hπ h1 hY₀ hY₁ hl₀ hl₁ (tendstoInDistribution_female h0 h1).1
+  exact (map_diseqDeriv_rescale hπ h1 hY₀ hY₁ hl₀ hl₁ (tendstoInDistribution_female h0 h1).1).symm
 
 /-- The Euclidean norm on `ℝ × ℝ`. -/
 private noncomputable def euclNorm (q : ℝ × ℝ) : ℝ :=
@@ -909,7 +787,7 @@ private theorem map_linear_prod_gaussianReal {σ1 σ2 : ℝ} (hσ1 : 0 ≤ σ1) 
   push_cast
   ring
 
-/-- **Proposition 2 on the sampling space.** -/
+-- Proposition 2 on the sampling space.
 private theorem tendstoInDistribution_euclNorm (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
     {pY : I} (hY₀ : 0 < (pY : ℝ)) (hY₁ : (pY : ℝ) < 1) {n₁ n₂ : ℕ → ℕ} {lam : ℝ}
     (hl₀ : 0 < lam) (hl₁ : lam < 1) (hN : Tendsto (fun k => n₁ k + n₂ k) atTop atTop)
@@ -929,8 +807,9 @@ private theorem tendstoInDistribution_euclNorm (hπ : ∀ j, 0 < π j) (h1 : ∑
   have hd := hP1.delta_method hr (hasFDerivAt_euclNorm (q := diseqMap (theta π pY)) hΔ)
     (fun k => (measurable_comp_thetaHat diseqMap _ _).aemeasurable)
     (fun k => (measurable_comp_thetaHat (fun w => euclNorm (diseqMap w)) _ _).aemeasurable)
-  refine tendstoInDistribution_congr_limit hd aemeasurable_id ?_
+  refine hd.congr_hasLaw ⟨hd.aemeasurable_limit, rfl⟩ ⟨aemeasurable_id, ?_⟩
   rw [Measure.map_id]
+  symm
   have hσF := (femaleVar_pos hπ h1 hl₀).le
   have hσM := (sexVar_pos hπ h1 hY₀ hY₁ hl₀ hl₁).le
   have hmap : (Measure.map (fun ω => euclNormDeriv (diseqMap (theta π pY)) (id ω))
@@ -954,69 +833,6 @@ private theorem tendstoInDistribution_euclNorm (hπ : ∀ j, 0 < π j) (h1 : ∑
 
 end Joint2
 
-/-! ### Consistency -/
-
-section Consistency
-
-variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω}
-  {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
-
-/-- A sequence that converges in distribution after scaling by `r k → ∞` converges in probability to
-its centre. -/
-private theorem tendstoInMeasure_of_scaled {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] {X : ℕ → Ω → E} {θ : E}
-    {r : ℕ → ℝ} {Z : Ω' → E}
-    (h : TendstoInDistribution (fun k ω => r k • (X k ω - θ)) atTop Z (fun _ => P) P')
-    (hr : Tendsto r atTop atTop) :
-    TendstoInMeasure P X atTop (fun _ => θ) := by
-  have hr_pos : ∀ᶠ k in atTop, 0 < r k := hr.eventually_gt_atTop 0
-  have h1 : TendstoInDistribution (fun k ω => (r k)⁻¹ • (r k • (X k ω - θ))) atTop
-      (fun _ => (0 : E)) (fun _ => P) P' :=
-    (h.smul_of_tendstoInMeasure_const
-      (tendstoInMeasure_const_seq' (tendsto_inv_atTop_zero.comp hr))
-      (fun _ => aemeasurable_const)).congr (fun _ => ae_of_all _ fun _ => rfl)
-      (ae_of_all _ fun ω => zero_smul ℝ (Z ω))
-  have hXθ : TendstoInMeasure P (fun k ω => X k ω - θ) atTop (fun _ => 0) := by
-    refine (tendstoInMeasure_of_tendstoInDistribution_const h1).congr' ?_ EventuallyEq.rfl
-    filter_upwards [hr_pos] with k hk
-    exact ae_of_all _ fun ω => by simp [smul_smul, inv_mul_cancel₀ hk.ne']
-  rw [tendstoInMeasure_iff_norm] at hXθ ⊢
-  simpa using hXθ
-
-omit [IsProbabilityMeasure P] in
-/-- Pairing a sequence converging in probability with a convergent deterministic sequence. -/
-private theorem tendstoInMeasure_prodMk_seq {E F : Type*} [PseudoMetricSpace E]
-    [PseudoMetricSpace F] {X : ℕ → Ω → E} {c : E} {a : ℕ → F} {d : F}
-    (hX : TendstoInMeasure P X atTop (fun _ => c)) (ha : Tendsto a atTop (𝓝 d)) :
-    TendstoInMeasure P (fun k ω => (X k ω, a k)) atTop (fun _ => (c, d)) := by
-  rw [tendstoInMeasure_iff_dist] at hX ⊢
-  intro ε hε
-  refine (hX ε hε).congr' ?_
-  filter_upwards [(Metric.tendsto_nhds.1 ha) ε hε] with k hk
-  congr 1
-  ext ω
-  simp only [Set.mem_ofPred_eq, Prod.dist_eq, le_max_iff]
-  constructor
-  · exact fun h => Or.inl h
-  · rintro (h | h)
-    · exact h
-    · exact absurd h (not_le.2 hk)
-
-omit [IsProbabilityMeasure P] in
-/-- Pairing two sequences converging in probability. -/
-private theorem tendstoInMeasure_prodMk {E F : Type*} [PseudoMetricSpace E]
-    [PseudoMetricSpace F] {X : ℕ → Ω → E} {Y : ℕ → Ω → F} {c : E} {d : F}
-    (hX : TendstoInMeasure P X atTop (fun _ => c)) (hY : TendstoInMeasure P Y atTop (fun _ => d)) :
-    TendstoInMeasure P (fun k ω => (X k ω, Y k ω)) atTop (fun _ => (c, d)) := by
-  rw [tendstoInMeasure_iff_dist] at hX hY ⊢
-  intro ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (by simpa using (hX ε hε).add (hY ε hε)) (fun _ => zero_le) fun k => ?_
-  refine (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq, Prod.dist_eq, le_max_iff] at hω
-  exact hω
-
-end Consistency
 
 /-! ### The test -/
 
@@ -1131,19 +947,16 @@ private theorem distVar_pos {pY lam : ℝ} (hπ : ∀ j, 0 < π j) (h1 : ∑ j, 
   · have hm : 0 < sexDiseq π pY ^ 2 := by linarith
     nlinarith [sq_nonneg (femaleDiseq π)]
 
-/-- The lower tail of the limit law of the centred upper confidence bound. -/
+-- The lower tail of the limit law of the centred upper confidence bound.
 private theorem gaussian_tail {v z α : ℝ} (hv : 0 < v) (hz : cdf (gaussianReal 0 1) z = 1 - α) :
     (gaussianReal (0 + z * √v) v.toNNReal).real (Set.Iio 0) = α := by
   have hv' : v.toNNReal ≠ 0 := by simpa using hv
-  have hns : NullSingletonClass (gaussianReal (0 + z * √v) v.toNNReal) :=
-    nullSingletonClass_gaussianReal hv'
   have hτ : √v ≠ 0 := (Real.sqrt_pos.2 hv).ne'
-  have harg : (0 - (0 + z * √v)) / √(v.toNNReal : ℝ) = -z := by
-    rw [Real.coe_toNNReal _ hv.le]
+  have harg : (0 - (0 + z * √v)) / √v = -z := by
     field_simp
     ring
-  rw [measureReal_def, measure_congr Iio_ae_eq_Iic, ← measureReal_def, ← cdf_eq_real,
-    cdf_gaussianReal_eq_std _ _ hv', harg, cdf_gaussianReal_neg, hz]
+  rw [measureReal_Iio_gaussianReal _ _ hv', Real.coe_toNNReal _ hv.le, harg,
+    cdf_gaussianReal_neg, hz]
   ring
 
 /-- The upper confidence bound `Δ̂ + z τ̂ / √N` on the sampling space. -/
@@ -1184,15 +997,15 @@ private theorem tendstoInMeasure_ucb {pY : I} {n₁ n₂ : ℕ → ℕ} {lam : �
         (fun k => ucb z (n₁ k) (n₂ k)) atTop (fun _ => diseqDist π pY) := by
   have hR := tendstoInDistribution_thetaHat (fun j => (hS.pos j).le) hS.sum pY hS.lam_pos
     hS.lam_lt hS.size hS.ratio
-  have hθ := tendstoInMeasure_of_scaled hR hS.sqrt_size
-  have hT := (tendstoInMeasure_prodMk_seq hθ hS.ratio).comp_const_of_continuousAt
+  have hθ := hR.tendstoInMeasure_of_smul_sub hS.sqrt_size
+  have hT := (hθ.prodMk_of_tendsto hS.ratio).comp_const_of_continuousAt
     (continuousAt_tauMap hS.pos hS.sum hS.pY_pos hS.pY_lt hS.lam_pos hS.lam_lt hΔ)
   have hD := hθ.comp_const_of_continuousAt (f := fun w => euclNorm (diseqMap w))
     (continuous_euclNorm.continuousAt.comp_of_eq
       (hasFDerivAt_diseqMap hS.pos hS.sum hS.pY_pos hS.pY_lt).continuousAt rfl)
   have hinv : Tendsto (fun k => (√((n₁ k : ℝ) + n₂ k))⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp hS.sqrt_size
-  have hpair := (tendstoInMeasure_prodMk hD (tendstoInMeasure_prodMk_seq hT hinv))
+  have hpair := hD.prodMk (hT.prodMk_of_tendsto hinv)
   have hU := hpair.comp_const_of_continuousAt (f := fun q : ℝ × (ℝ × ℝ) => q.1 + z * q.2.1 * q.2.2)
     (by fun_prop)
   refine ⟨hT, ?_⟩
@@ -1413,10 +1226,11 @@ theorem tendstoInDistribution_diseqHat (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j
       (fun k => sampleLaw (n₁ k) (n₂ k) π (fun j => (hπ j).le) h1 pY)
       ((gaussianReal 0 (femaleVar π lam).toNNReal).prod
         (gaussianReal 0 (sexVar π pY lam).toNNReal)) :=
-  tendstoInDistribution_of_map_eq (fun k => measurable_counts (n₁ k) (n₂ k))
-    (fun k => map_counts (fun j => (hπ j).le) h1 pY (n₁ k) (n₂ k))
-    (fun _ => measurable_of_countable _)
-    (tendstoInDistribution_diseqMap hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam)
+  (tendstoInDistribution_diseqMap hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam).congr_map
+    (fun _ => (measurable_of_countable _).aemeasurable) fun k => by
+      rw [← map_counts (fun j => (hπ j).le) h1 pY (n₁ k) (n₂ k),
+        Measure.map_map (measurable_of_countable _) (measurable_counts (n₁ k) (n₂ k))]
+      rfl
 
 /-- **Proposition 2: asymptotic normality of the X-chromosomal distance.** Let the female genotype
 probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
@@ -1437,10 +1251,11 @@ theorem tendstoInDistribution_distHat (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j 
         √((n₁ k : ℝ) + n₂ k) * (distHat (n₁ k) (n₂ k) x.1 x.2 - diseqDist π pY)) atTop id
       (fun k => sampleLaw (n₁ k) (n₂ k) π (fun j => (hπ j).le) h1 pY)
       (gaussianReal 0 (distVar π pY lam).toNNReal) :=
-  tendstoInDistribution_of_map_eq (fun k => measurable_counts (n₁ k) (n₂ k))
-    (fun k => map_counts (fun j => (hπ j).le) h1 pY (n₁ k) (n₂ k))
-    (fun _ => measurable_of_countable _)
-    (tendstoInDistribution_euclNorm hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam hΔ)
+  (tendstoInDistribution_euclNorm hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam hΔ).congr_map
+    (fun _ => (measurable_of_countable _).aemeasurable) fun k => by
+      rw [← map_counts (fun j => (hπ j).le) h1 pY (n₁ k) (n₂ k),
+        Measure.map_map (measurable_of_countable _) (measurable_counts (n₁ k) (n₂ k))]
+      rfl
 
 /-- **The X-chromosomal test attains its nominal level at the margin.** Let the female genotype
 probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
