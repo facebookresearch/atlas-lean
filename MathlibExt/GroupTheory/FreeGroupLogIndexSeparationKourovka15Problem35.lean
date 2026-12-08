@@ -235,9 +235,9 @@ private theorem log_norm_law_le {a b : α} (hab : a ≠ b) (d : ℕ) :
       nlinarith [mul_nonneg (by positivity : 0 ≤ (d : ℝ)) (sub_nonneg.mpr h)]
 
 /--
-**Bogopolski's logarithmic-index separation fails in free groups of rank at least 2.** For every
-integer $r \ge 2$ and every real number $C$, there is an element $w$ of the free group $F_r$ of
-rank $r$ whose reduced word length $n$ satisfies $n > 1$ and such that every subgroup of finite
+**Negation of logarithmic-index separation in free groups (Kourovka 15.35), as a statement.** For
+every integer $r \ge 2$ and every real number $C$, there is an element $w$ of the free group $F_r$
+of rank $r$ whose reduced word length $n$ satisfies $n > 1$ and such that every subgroup of finite
 index in $F_r$ that does not contain $w$ has index greater than $C \log n$, where $\log$ is the
 natural logarithm. That is, the logarithmic-index separation property of Kourovka Problem 15.35
 holds for no rank $r \ge 2$.
