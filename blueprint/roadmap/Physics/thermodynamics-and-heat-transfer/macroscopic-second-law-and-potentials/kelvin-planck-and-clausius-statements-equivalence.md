@@ -11,22 +11,18 @@ Define the two axioms:
 
 Then **(KP) holds if and only if (C) holds.**
 
-## Context
+## Expansion
 
-Classical logical backbone of macroscopic thermodynamics showing that the heat-engine and refrigerator formulations of the second law are inter-derivable from the first law and reversible Carnot cycles.
+($\neg\mathrm{KP} \implies \neg\mathrm{C}$): Suppose a cycle extracts $Q > 0$ from $T_C$ and produces $W = Q$ work. Feed that work $W$ into a reversed Carnot refrigerator running between $T_C$ and $T_H$, which extracts $Q'_C > 0$ from $T_C$ and delivers $Q'_H = Q'_C + W > 0$ to $T_H$; the composite cycle performs zero net work and transfers net heat $Q'_C + Q = Q'_H > 0$ solely from $T_C$ to $T_H$, violating (C). ($\neg\mathrm{C} \implies \neg\mathrm{KP}$): Suppose a cycle transfers $Q_C > 0$ from $T_C$ to $T_H$ with zero work. Couple it to a Carnot engine absorbing $Q_H > Q_C$ from $T_H$, rejecting $Q_C$ to $T_C$, and delivering work $W = Q_H - Q_C > 0$; the cold reservoir has zero net exchange while the composite cycle extracts $Q_H - Q_C > 0$ solely from $T_H$ and converts it wholly into work, violating (KP).
 
-## Depends on
+Statement prerequisites:
 
 - [Carnot efficiency of a reversible engine](../../../Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/carnot-efficiency.md)
 - [Engine efficiency is at most the Carnot efficiency](../../../Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/engine-efficiency-le-carnot-efficiency.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Carnot efficiency of a reversible engine](../../../Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/carnot-efficiency.md)
-
-## Expansion
-
-($\neg\mathrm{KP} \implies \neg\mathrm{C}$): Suppose a cycle extracts $Q > 0$ from $T_C$ and produces $W = Q$ work. Feed that work $W$ into a reversed Carnot refrigerator running between $T_C$ and $T_H$, which extracts $Q'_C > 0$ from $T_C$ and delivers $Q'_H = Q'_C + W > 0$ to $T_H$; the composite cycle performs zero net work and transfers net heat $Q'_C + Q = Q'_H > 0$ solely from $T_C$ to $T_H$, violating (C). ($\neg\mathrm{C} \implies \neg\mathrm{KP}$): Suppose a cycle transfers $Q_C > 0$ from $T_C$ to $T_H$ with zero work. Couple it to a Carnot engine absorbing $Q_H > Q_C$ from $T_H$, rejecting $Q_C$ to $T_C$, and delivering work $W = Q_H - Q_C > 0$; the cold reservoir has zero net exchange while the composite cycle extracts $Q_H - Q_C > 0$ solely from $T_H$ and converts it wholly into work, violating (KP).
 
 ## Sources
 
