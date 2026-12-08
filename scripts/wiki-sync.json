@@ -29210,6 +29210,7 @@
 "Cslib.Automata.MealyMachine.runState_cons": "421a1eaf228dca65",
 "Cslib.Automata.MealyMachine.seq_runOut_eq": "8fc8f6a60c916041",
 "Cslib.Automata.MealyMachine.seq_runState_eq": "4ba72920a226a15f",
+"Cslib.Automata.MealyMachine.stateConformance": "22293c49adb25a27",
 "Cslib.Automata.MealyMachine.toSequential": "b51ac7ff3d5472f1",
 "Cslib.Automata.MealyMachine.toSequential_accept": "04139ccc6c6906f0",
 "Cslib.Automata.MealyMachine.toSequential_finalOut": "e75d88b91837f7f9",
