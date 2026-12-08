@@ -92,9 +92,10 @@ noncomputable def weightSeries (φ : ℕ → ℝ) : ℝ⟦X⟧ :=
   series fun m => φ m / m.factorial
 
 /-- **Bell polynomials of a Gibbs–Poisson partition function.** For a real sequence
-$\phi_1, \phi_2, \dots$ (its value at $0$ is not used), a natural number $k$ and a real number
-$\theta$,
+$(\phi_m)_{m \ge 1}$, a natural number $k$ and a real number $\theta$,
+
 $$\sigma_k(\theta) = \sum_{l=0}^{k} B_{k,l}(\phi_\bullet)\,\theta^l,$$
+
 where $B_{k,l}(\phi_\bullet)$ is the partial Bell polynomial in $\phi_1, \phi_2, \dots$.
 
 Source: introduced here, for the polynomials $\sigma_k(\theta)$ of T. Huillet and S. Martínez,
@@ -342,7 +343,7 @@ theorem tsum_ofReal_gpWeight_ne_zero (φ : ℕ → ℝ) (θ x : ℝ) :
   rw [gpWeight_zero, ENNReal.ofReal_one] at this
   exact one_ne_zero this
 
-/-- **Gibbs–Poisson abundance law.** For a real sequence $\phi_1, \phi_2, \dots$ and real
+/-- **Gibbs–Poisson abundance law.** For a real sequence $(\phi_m)_{m \ge 1}$ and real
 numbers $\theta$ and $x$, the law on $\{0, 1, 2, \dots\}$ that gives each $k$ a probability
 proportional to $\max(\sigma_k(\theta) x^k / k!, 0)$ when these numbers have a finite sum, and
 the point mass at $0$ when they do not.
@@ -1251,7 +1252,8 @@ Source: introduced here, for the occupancies $(\hat K_{n,k}(1), \dots, \hat K_{n
 occupied boxes of T. Huillet and S. Martínez, *Occupancy distributions arising in sampling
 from Gibbs-Poisson abundance models*, J. Stat. Phys. 153 (2013) 763–800, numbering of
 arXiv:1307.3000v2 (the version read), Section 2.3, p. 10, Eq. (15), which are labelled there
-in an arbitrary way. -/
+in an arbitrary way and are stated for Gibbs–Poisson abundances with $\phi_m \ge 0$,
+$\phi_1 > 0$, $\theta > 0$ and $0 < x < x_0$ (Sections 2.1–2.3, pp. 3–6). -/
 noncomputable def occupiedLaw (φ : ℕ → ℝ) (θ x : ℝ) (n k : ℕ) : PMF (List ℕ) :=
   if h : IsProbabilityMeasure (sampleLaw φ θ x n k) then
     (@Measure.toPMF _ _ _ _ (sampleLaw φ θ x n k) h).map occupied
@@ -1393,9 +1395,10 @@ For $n \ge 1$, with $r_i = \sigma_k((n - i)\theta) / \sigma_k(n\theta)$:
    where $S_{l,p}$ are the Stirling numbers of the second kind.
 
 Source's version: Huillet and Martínez take $0 < x < x_0$, for the radius of convergence
-$x_0 > 0$ of $\phi$. They state the alternating sum for $p \in \{1, \dots, n\}$ when $k \ge n$
-and for $p \in \{1, \dots, k\}$ when $k < n$, and the Bell polynomial form of
-$P(P_{n,k} = p)$ for $p \in \{1, \dots, n \wedge k\}$.
+$x_0 > 0$ of $\phi$. They state the mean and the variance for $k \ge n$ (Proposition 1(a)),
+the alternating sum for $p \in \{1, \dots, n\}$ when $k \ge n$ and for $p \in \{1, \dots, k\}$
+when $k < n$, and the Bell polynomial form of $P(P_{n,k} = p)$ for
+$p \in \{1, \dots, n \wedge k\}$.
 
 Source: T. Huillet and S. Martínez, *Occupancy distributions arising in sampling from
 Gibbs-Poisson abundance models*, J. Stat. Phys. 153 (2013) 763–800, numbering of
