@@ -25,7 +25,8 @@ namespace MathlibExt.Combinatorics.PartitionOrdinalTriangleCliqueErdosProblem118
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #118, https://www.erdosproblems.com/118 (status
-DISPROVED). UnsolvedMath record UM-30006730 (`EP-118`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006730 (`EP-118`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Stated for ordinals `α` (in `Ordinal.{0}`): the counterexamples are countable ordinals, so refuting
 the ordinal case refutes the general question. A red `K_α` is a set of order type `α`, the image of

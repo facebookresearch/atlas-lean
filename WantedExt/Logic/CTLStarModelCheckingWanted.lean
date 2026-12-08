@@ -38,7 +38,8 @@ def existsB {S A : Type*} [Fintype S] [DecidableEq S]
     (v : S → A → Bool) (π : LTL.Formula A) (s : S) : Bool :=
   !LTL.ModelChecking.checkB lts {s} (fun t a => v t a = true) (.not π)
 
-/-- The executable existential test agrees with the existing CTL* embedding. -/
+/-- The executable existential test at `s` is true exactly when some path from `s` satisfies the
+embedded LTL formula, in CTL* semantics. -/
 theorem existsB_iff {S A : Type*} [Fintype S] [DecidableEq S]
     (lts : LTS S Unit) [∀ s a t, Decidable (lts.Tr s a t)]
     (v : S → A → Bool) (π : LTL.Formula A) (s : S) :
@@ -66,7 +67,8 @@ theorem existsB_iff {S A : Type*} [Fintype S] [DecidableEq S]
         ⟨by simpa using h0, hrun⟩
     exact h ⟨run⟩ hw ((embedLTL_sat π run).mp hπ)
 
-/-- The proved abstraction lemma applies with a label computed by the LTL checker. -/
+/-- The fresh-atom abstraction lemma holds when the fresh atom's label is computed by the LTL
+checker. -/
 theorem replace_with_existsB {S A : Type*} [Fintype S] [DecidableEq S]
     (lts : LTS S Unit) [∀ s a t, Decidable (lts.Tr s a t)]
     (v : S → A → Bool) (π : LTL.Formula A) :
@@ -105,7 +107,8 @@ def pathSize {A : Type*} : PathFormula A → ℕ
   | .and π ρ | .until π ρ => pathSize π + pathSize ρ + 1
 end
 
-/-- A finite Kripke structure presented by Boolean transition and proposition tables. -/
+/-- A finite state-labelled transition system presented by Boolean transition and proposition
+tables; totality is not required here. -/
 structure Model (n k : ℕ) where
   transition : Fin n → Fin n → Bool
   label : Fin n → Fin k → Bool
@@ -205,7 +208,7 @@ def referencesBefore {k : ℕ} (i : ℕ) : LTL.Formula (Fin k ⊕ ℕ) → Prop
 def codeNat (n : ℕ) : List Bool := List.replicate n true ++ [false]
 
 mutual
-/-- Prefix encoding of the existing CTL* state syntax over a finite input alphabet. -/
+/-- Prefix encoding of CTL* state formulas over a finite atom alphabet. -/
 def codeState {k : ℕ} : StateFormula (Fin k) → List Bool
   | .atom a => codeNat 0 ++ codeNat a.val
   | .top => codeNat 1
@@ -214,7 +217,7 @@ def codeState {k : ℕ} : StateFormula (Fin k) → List Bool
   | .exists π => codeNat 4 ++ codePath π
   | .forall π => codeNat 5 ++ codePath π
 
-/-- Prefix encoding of the existing CTL* path syntax. -/
+/-- Prefix encoding of CTL* path formulas. -/
 def codePath {k : ℕ} : PathFormula (Fin k) → List Bool
   | .state φ => codeNat 0 ++ codeState φ
   | .not π => codeNat 1 ++ codePath π
@@ -274,7 +277,8 @@ def Machine.advance (P : Machine)
     Turing.TM2.Cfg (fun _ : Fin P.stackCount => Bool) (Fin P.controlCount) (Fin P.memoryCount) :=
   (Turing.TM2.step P.program c).getD c
 
-/-- Exact halting time and output, measured by iteration of the machine's step function. -/
+/-- Exact halting time and output on stack zero, measured by iteration of the machine's step
+function. -/
 def Runs (P : Machine) (input output : List Bool) (time : ℕ) : Prop :=
   let c := P.advance^[time] (P.initial input)
   c.l = none ∧ c.stk ⟨0, P.stackCount_pos⟩ = output ∧
@@ -292,9 +296,10 @@ the sum of the actual LTL-check times, with at most one batch of checks per stat
 occurrence. The finite proposition alphabet enumerates the input's relevant propositions;
 it is a finite presentation, not a restriction on an ambient atom universe.
 
-Source: T. Willemse, *Algorithms for Model Checking (2IW55)*, Lecture 1,
-“The temporal logics CTL*, CTL and LTL: syntax and semantics”, Eindhoven University
-of Technology, 2008, https://www.win.tue.nl/%7Etimw/teaching/amc/2008/week1.pdf.
+Source for the CTL* syntax and semantics and the path quantifiers: T. Willemse, *Algorithms for
+Model Checking (2IW55)*, Lecture 1, “The temporal logics CTL*, CTL and LTL: syntax and
+semantics”, Eindhoven University of Technology, 2008,
+https://www.win.tue.nl/%7Etimw/teaching/amc/2008/week1.pdf.
 The reduction combines the fresh-atom abstraction lemma with effective LTL model checking. -/
 public theorem_wanted ctlstar_model_checking_wanted :
     ∃ (checker reducer : Machine) (C d e : ℕ), 0 < C ∧ 0 < e ∧
