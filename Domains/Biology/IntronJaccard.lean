@@ -7,15 +7,35 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Omics.IntronJaccard
-public import MathlibExt.Probability.Distributions.BetaBinomial
+public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
 public import MathlibExt.Probability.Statistics.MultipleTesting.BenjaminiHochberg
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import MathlibExt.Probability.Distributions.BetaBinomial
 
-/-! # Intron Jaccard quantification and the FRASER 2.0 outlier model -/
+/-! # Intron Jaccard quantification and the FRASER 2.0 outlier model
+
+The raw intron Jaccard index (`rawIntronJaccard`), the pseudocount-smoothed ratio
+(`smoothedRatio`), the fitted denoising autoencoder (`FittedAutoencoder`), the two-sided count
+p-value (`twoSidedCountPValue`), Holm-adjusted p-values (`holmAdjusted`), gene p-values
+(`genePValue`) and FRASER 2.0 rejections (`fraser2Rejections`), with the main result
+`intronJaccard_spec`: evidence-unit counting of donor and acceptor observations, the
+split/boundary-count formula for the index, the smoothed ratio in `(0, 1)`, the beta-binomial
+mean, and the Benjamini–Yekutieli step-up characterization of the rejections.
+
+Sources: I. F. Scheller, K. Lutz, C. Mertes, V. A. Yépez and J. Gagneur,
+"Improved detection of aberrant splicing with FRASER 2.0 and the intron Jaccard index",
+American Journal of Human Genetics 110 (2023), 2056–2067, Material and methods,
+"Splicing quantification with the intron Jaccard index", "Denoising autoencoder" and
+"Multiple-testing correction and effect-size cutoff", Figure 1,
+https://doi.org/10.1016/j.ajhg.2023.10.014;
+C. Mertes, I. F. Scheller, V. A. Yépez et al., "Detection of aberrant splicing events
+in RNA-seq data using FRASER", Nature Communications 12 (2021), 529, Methods,
+beta-binomial model, Equation (5), https://doi.org/10.1038/s41467-020-20573-7.
+-/
 
 @[expose] public section
+
+set_option autoImplicit false
 
 namespace WantedExt.Biology.IntronJaccardWanted
 
@@ -100,7 +120,7 @@ https://doi.org/10.1016/j.ajhg.2023.10.014;
 C. Mertes, I. F. Scheller, V. A. Yépez et al., "Detection of aberrant splicing events
 in RNA-seq data using FRASER", Nature Communications 12 (2021), 529, Methods,
 beta-binomial model, Equation (5), https://doi.org/10.1038/s41467-020-20573-7. -/
-public theorem_wanted intronJaccard_spec {Site ι κ : Type*} [DecidableEq Site]
+public theorem intronJaccard_spec {Site ι κ : Type*} [DecidableEq Site]
     [DecidableEq ι] [DecidableEq κ] (s m g latent : ℕ)
     (samples : Fin s → AlignedReads Site ι κ) (introns : Fin m → Site × Site)
     (hj : ∀ j, (introns j).1 ≠ (introns j).2)
@@ -163,5 +183,129 @@ public theorem_wanted intronJaccard_spec {Site ι κ : Type*} [DecidableEq Site]
         ∃ r ∈ Icc 1 g,
           r ≤ #{b : Fin g | geneP b ≤ (q / harmonic g) * (r : ℝ) / g} ∧
           geneP a ≤ (q / harmonic g) * (r : ℝ) / g)
+    := by
+  intro x J D A k n input fitted predicted ρ law p geneP
+  have hJ : J.1 ≠ J.2 := hj j
+  have hIx : ∀ r ∈ x.split, x.intron r ∈ I := fun r hr => hI i r hr
+  have hcard : (x.donorObservations J.1 ∪ x.acceptorObservations J.2).card = n := rfl
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact x.donorObservations_inter_acceptorObservations hJ
+  · intro r hr h1 h2
+    refine ⟨(x.inr_mem_donorObservations).mpr ⟨hr, h1, rfl⟩,
+      (x.inr_mem_acceptorObservations).mpr ⟨hr, h2, rfl⟩, ?_⟩
+    intro hcon
+    simp only [Sum.inr.injEq, Prod.mk.injEq] at hcon
+    exact hJ hcon.2
+  · exact x.card_donorObservations_inter_acceptorObservations hJ
+  · exact x.cast_card_donorObservations_union_acceptorObservations hJ I hIx
+  · exact x.card_donorObservations_union_acceptorObservations_pos_iff
+  · simp only [rawIntronJaccard, hcard]
+    by_cases h : n = 0 <;> simp [h]
+  · intro hn
+    have hne : n ≠ 0 := hn.ne'
+    have hraw : rawIntronJaccard x J = some ((k : ℝ) / n) := by
+      have h1 : rawIntronJaccard x J = some (x.intronJaccard J) := by
+        unfold rawIntronJaccard
+        rw [hcard]
+        simp [hne]
+      exact h1
+    refine ⟨hraw, x.intronJaccard_eq hJ I hIx, ?_⟩
+    exact ⟨x.intronJaccard_nonneg J, x.intronJaccard_le_one J⟩
+  · have hnpos : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    refine ⟨by linarith, x.pseudocount_ratio_mem_Ioo J hα⟩
+  · intro hn0
+    have hkn : (D ∩ A).card ≤ (D ∪ A).card :=
+      Finset.card_le_card Finset.inter_subset_union
+    have hkn' : k ≤ n := hkn
+    have hk0 : k = 0 := by omega
+    have hα0 : α ≠ 0 := hα.ne'
+    have h2α : (2 : ℝ) * α ≠ 0 := by
+      have h2 : (0 : ℝ) < 2 := by linarith
+      exact mul_ne_zero h2.ne' hα0
+    simp only [smoothedRatio, hk0, hn0, Nat.cast_zero, zero_add]
+    field_simp
+  · have hP : predicted i j ∈ Set.Ioo (0 : ℝ) 1 :=
+      (fitted.decoder (fitted.encoder (input i)) j).property
+    have hR : ρ j ∈ Set.Ioo (0 : ℝ) 1 := (fitted.dispersion j).property
+    have hC : (0 : ℝ) < (1 - ρ j) / ρ j := div_pos (by linarith [hR.1, hR.2]) hR.1
+    have hA : (0 : ℝ) < predicted i j * ((1 - ρ j) / ρ j) := mul_pos hP.1 hC
+    have hB : (0 : ℝ) < (1 - predicted i j) * ((1 - ρ j) / ρ j) :=
+      mul_pos (by linarith [hP.1, hP.2]) hC
+    have hmean := ProbabilityTheory.sum_mul_betaBinomialPMF (n := n)
+      (α := predicted i j * ((1 - ρ j) / ρ j))
+      (β := (1 - predicted i j) * ((1 - ρ j) / ρ j)) hA hB
+    have hC0 : (1 - ρ j) / ρ j ≠ 0 := hC.ne'
+    have h1 : predicted i j + (1 - predicted i j) = 1 := by ring
+    have hsum : predicted i j * ((1 - ρ j) / ρ j) +
+        (1 - predicted i j) * ((1 - ρ j) / ρ j) = (1 - ρ j) / ρ j := by
+      rw [← add_mul, h1, one_mul]
+    have hAlg : (n : ℝ) * (predicted i j * ((1 - ρ j) / ρ j)) /
+        (predicted i j * ((1 - ρ j) / ρ j) + (1 - predicted i j) * ((1 - ρ j) / ρ j)) =
+        (n : ℝ) * predicted i j := by
+      rw [hsum, ← mul_assoc]
+      exact mul_div_cancel_right₀ _ hC0
+    exact hmean.trans hAlg
+  · intro q hq a
+    have hnum : ∀ t : ℝ, #{b : Fin g | geneP b ≤ t} = numBelow geneP t := fun t => rfl
+    have hq0 : (0 : ℝ) ≤ q := hq.1
+    have hq' : (0 : ℝ) ≤ q / harmonic g := by
+      by_cases hg0 : g = 0
+      · subst hg0
+        simp [harmonic_zero]
+      · have h1 := one_le_harmonic (Nat.pos_of_ne_zero hg0)
+        have hpos : (0 : ℝ) < harmonic g := lt_of_lt_of_le zero_lt_one h1
+        exact div_nonneg hq0 (le_of_lt hpos)
+    by_cases hg : g = 0
+    · subst hg
+      rw [show fraser2Rejections genes hgenes p q i =
+        bhRejections (q / harmonic 0) geneP from rfl]
+      simp only [hnum]
+      constructor
+      · intro ha
+        have hle := bhIndex_le (q / harmonic 0) geneP
+        have hbcard := card_bhRejections hq' geneP
+        have h0 : (bhRejections (q / harmonic 0) geneP).card = 0 := by omega
+        rw [Finset.card_eq_zero.mp h0] at ha
+        exact absurd ha (Finset.notMem_empty a)
+      · intro hcon
+        rcases hcon with ⟨r, hr, -⟩
+        rw [Finset.mem_Icc] at hr
+        have hfalse : False := by omega
+        exact hfalse.elim
+    · have hg1 : 1 ≤ g := by omega
+      rw [show fraser2Rejections genes hgenes p q i =
+        bhRejections (q / harmonic g) geneP from rfl]
+      simp only [bhRejections, Finset.mem_filter, Finset.mem_univ, true_and, hnum]
+      constructor
+      · intro ha
+        by_cases hk : bhIndex (q / harmonic g) geneP = 0
+        · have hk0 : ((bhIndex (q / harmonic g) geneP : ℕ) : ℝ) = 0 := by
+            exact_mod_cast hk
+          rw [hk0, mul_zero, zero_div] at ha
+          have hthr : (0 : ℝ) ≤ (q / harmonic g) * ((1 : ℕ) : ℝ) / g :=
+            div_nonneg (mul_nonneg hq' (Nat.cast_nonneg 1)) (Nat.cast_nonneg g)
+          have hle1 : geneP a ≤ (q / harmonic g) * ((1 : ℕ) : ℝ) / g := le_trans ha hthr
+          refine ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hg1⟩, ?_, hle1⟩
+          have hmem : a ∈ Finset.univ.filter
+              (fun b => geneP b ≤ (q / harmonic g) * ((1 : ℕ) : ℝ) / g) := by
+            simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using hle1
+          have hpos : 0 < numBelow geneP ((q / harmonic g) * ((1 : ℕ) : ℝ) / g) :=
+            Finset.card_pos.mpr ⟨a, hmem⟩
+          omega
+        · have hkpos : 1 ≤ bhIndex (q / harmonic g) geneP := by omega
+          have hkle : bhIndex (q / harmonic g) geneP ≤ g := bhIndex_le _ _
+          refine ⟨bhIndex (q / harmonic g) geneP,
+            Finset.mem_Icc.mpr ⟨hkpos, hkle⟩, bhIndex_le_numBelow _ _, ha⟩
+      · intro hcon
+        rcases hcon with ⟨r, hr, hrle, hle⟩
+        rw [Finset.mem_Icc] at hr
+        have hrk : r ≤ bhIndex (q / harmonic g) geneP := le_bhIndex hr.2 hrle
+        have hgposN : (0 : ℕ) < g := lt_of_lt_of_le zero_lt_one (hr.1.trans hr.2)
+        have hgpos : (0 : ℝ) < g := by exact_mod_cast hgposN
+        have hmono : (q / harmonic g) * ((r : ℕ) : ℝ) / (g : ℝ) ≤
+            (q / harmonic g) * ((bhIndex (q / harmonic g) geneP : ℕ) : ℝ) / (g : ℝ) := by
+          rw [div_le_div_iff_of_pos_right hgpos]
+          exact mul_le_mul_of_nonneg_left (by exact_mod_cast hrk) hq'
+        exact le_trans hle hmono
 
 end WantedExt.Biology.IntronJaccardWanted
