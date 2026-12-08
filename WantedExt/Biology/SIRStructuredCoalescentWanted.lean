@@ -20,9 +20,10 @@ namespace WantedExt.Biology.SIRStructuredCoalescentWanted
 
 noncomputable section
 
-/-- Off-diagonal SIR jump intensities in a closed population. The infection convention is
-`β(t) S I`, without division by the population size; the unrecorded removed count is
-`N - S - I` when the trajectory satisfies the closed-population bound. -/
+/-- SIR jump intensities from $x = (S, I)$ to `y` at time `t`: $\beta(t) S I$ for an infection $y =
+(S - 1, I + 1)$ when $S > 0$, $\gamma(t) I$ for a removal $y = (S, I - 1)$ when $I > 0$, and $0$ for
+every other pair. The infection convention is $\beta(t) S I$, without division by the population
+size; in a closed population of size `N` the unrecorded removed count is $N - S - I$. -/
 def sirJumpRate (β γ : ℝ → ℝ) (t : ℝ) (x y : ℕ × ℕ) : ℝ :=
   if 0 < x.1 ∧ y = (x.1 - 1, x.2 + 1) then β t * x.1 * x.2
   else if 0 < x.2 ∧ y = (x.1, x.2 - 1) then γ t * x.2
@@ -33,9 +34,15 @@ def sirJumpRate (β γ : ℝ → ℝ) (t : ℝ) (x y : ℕ × ℕ) : ℝ :=
 def pairRate (β γ : ℝ → ℝ) (S I : ℝ → ℕ) (t : ℝ) : ℝ :=
   2 * sirJumpRate β γ t (S t, I t) (S t - 1, I t + 1) / (I t : ℝ) ^ 2
 
-/-- Serial samples and their sampling partition. `c 1, ..., c (n-1)` are the coalescent
-times and `c n = s m` is the terminal sampling time. At a coalescent time the lineage count
-is on its descendant side. Sampling endpoints do not affect the interval integrals. -/
+/-- A serially sampled genealogy: $n \ge 2$ sequences sampled at times $s_1 < \dots < s_m$ ($m \ge
+1$), with $\mathrm{samples}(j) > 0$ sequences at $s_j$ and `n` in total; coalescent times $c_1 <
+\dots < c_{n-1}$, none equal to a sampling time, with $c_1 < s_1$, followed by $c_n = s_m$, the
+terminal sampling time ($c_{n-1} < c_n$). The lineage count $l(t)$ is the number of sequences
+sampled at times $\ge t$ minus the number of coalescent times $c_k > t$ with $k \le n - 1$; at a
+coalescent time it is the count on the descendant side, and $l(c_k) \ge 2$ for $k \le n - 1$. For $2
+\le k \le n$, the interval $[c_{k-1}, c_k]$ is cut at exactly the sampling times strictly inside it
+into $\mathrm{segments}(k)$ pieces, on whose interiors `l` equals $\mathrm{segment\_lineages}(k,
+i)$. Sampling endpoints do not affect the interval integrals. -/
 structure SerialGenealogy where
   n : ℕ
   m : ℕ
@@ -70,8 +77,10 @@ structure SerialGenealogy where
   constant_lineages : ∀ k ∈ Icc 2 n, ∀ i ∈ range (segments k),
     ∀ t ∈ Set.Ioo (cut k i) (cut k (i + 1)), l t = segment_lineages k i
 
-/-- Total intensity of the inhomogeneous pure-death approximation: each event merges one
-pair and reduces the number of ancestral lineages by one, between fixed sampling events. -/
+/-- Coalescent rate of the inhomogeneous pure-death approximation: $\binom{l(t)}{2} \cdot
+\mathrm{pairRate}(t)$, the number of pairs among the $l(t)$ lineages times the pair intensity, that
+is $\binom{l(t)}{2} \cdot 2 \beta(t) S(t) / I(t)$ when $I(t) > 0$. Each event merges one pair and
+reduces the number of ancestral lineages by one, between fixed sampling events. -/
 def coalescentRate (β γ : ℝ → ℝ) (S I : ℝ → ℕ) (g : SerialGenealogy)
     (t : ℝ) : ℝ :=
   (g.l t).choose 2 * pairRate β γ S I t
@@ -93,29 +102,37 @@ def pureDeathLikelihood (rate : ℝ → ℝ) (q : ℕ → ℝ → ℝ) (g : Seri
 the sampling partition and the epidemic time grid. -/
 def overlapLength (a b u v : ℝ) : ℝ := max 0 (min b v - max a u)
 
-/-- **SIR structured-coalescent likelihood for serial samples** (Tang, Dudas, Bedford and
-Minin, Section 2.1). Condition on an SIR trajectory in a closed population of known size
-`N`, with infection rate `β(t) S I` and removal rate `γ(t) I`. In the structured-coalescent
-approximation a pair merges at twice the infection intensity divided by `I²`; conditional
-survival satisfies `IsPureDeathSurvival`. Thus the total rate is
-`choose(l(t), 2) * 2 β(t) S(t) / I(t)`, and the event-time density is proportional to the
-product of these rates at `c (k-1)` times the exponentials of the negative integrated hazards
-on the sampling subintervals, for `k = 2, ..., n` and `c n = s m`.
+/-- **SIR structured-coalescent likelihood for serial samples**
+(Tang, Dudas, Bedford and Minin, Section 2.1). Fix a population size $N > 0$, a serially sampled
+genealogy (coalescent times $c_1 < \dots < c_{n-1}$, terminal sampling time $c_n = s_m$, lineage
+count $l(t)$, and, for $2 \le k \le n$, cuts $c_{k-1} = \mathrm{cut}(k, 0) < \dots < \mathrm{cut}(k,
+\mathrm{segments}(k)) = c_k$ with lineage counts $\mathrm{segment\_lineages}(k, i)$ on the pieces)
+and a time grid $c_1 = \mathrm{grid}(0) < \mathrm{grid}(1) < \dots < \mathrm{grid}(J) = c_n$ with
+$J > 0$. Take any family of SIR trajectories $S, I$ (counts) and rates $\beta, \gamma$ with this
+genealogy such that, for every `t` in $[c_1, c_n]$, $S(t) + I(t) \le N$, $I(t) > 0$, $\beta(t) \ge
+0$ and $\gamma(t) \ge 0$, and $S, I, \beta, \gamma$ are constant on each cell $[\mathrm{grid}(j),
+\mathrm{grid}(j+1))$, $j < J$. Write $\lambda(t) = \binom{l(t)}{2} \cdot \mathrm{pairRate}(t)$ for
+the coalescent rate. Assume that for each $2 \le k \le n$ the function $q_k$ is continuous on
+$[c_{k-1}, c_k]$, $\lambda \cdot q_k$ is integrable there and $q_k(t) = 1 - \int_{c_{k-1}}^{t}
+\lambda(u) q_k(u)\,du$ for `t` in that interval, and that the genealogy density equals $C \cdot
+\prod_{k=2}^{n} \lambda(c_{k-1}) \cdot q_k(c_k)$ for one constant $C > 0$ that does not depend on
+the trajectory. Then, for every `t` in $[c_1, c_n]$, the jump intensity from $(S(t), I(t))$ to
+$(S(t) - 1, I(t) + 1)$ is $\beta(t) S(t) I(t)$, the one to $(S(t), I(t) - 1)$ is $\gamma(t) I(t)$,
+and $\lambda(t) = \binom{l(t)}{2} \cdot 2 \beta(t) S(t) / I(t)$; for one constant $C > 0$ that does
+not depend on the trajectory, the density equals $C \cdot \prod_{k=2}^{n} \binom{l(c_{k-1})}{2}
+\cdot (2 \beta(c_{k-1}) S(c_{k-1}) / I(c_{k-1})) \cdot \exp(-\sum_{i < \mathrm{segments}(k)}
+\int_{\mathrm{cut}(k, i)}^{\mathrm{cut}(k, i+1)} \binom{\mathrm{segment\_lineages}(k, i)}{2} \cdot 2
+\beta(u) S(u) / I(u)\,du)$; each of these integrals equals $\sum_{j < J} \lvert [\mathrm{cut}(k, i),
+\mathrm{cut}(k, i+1)] \cap [\mathrm{grid}(j), \mathrm{grid}(j+1)] \rvert \cdot
+\binom{\mathrm{segment\_lineages}(k, i)}{2} \cdot 2 \beta(\mathrm{grid}(j)) S(\mathrm{grid}(j)) /
+I(\mathrm{grid}(j))$; and, for every constant $b > 0$ and every `t` in $[c_1, c_n]$,
+$\mathrm{Ne}(t) = I(t) / (2 b N)$ is positive and the coalescent rate with `S` replaced by `N` and
+`β` by `b` is exactly Kingman's rate $\binom{l(t)}{2} / \mathrm{Ne}(t)$.
 
-The parameter `p` indexes any family of trajectories and parameters with the same observed
-genealogy. `hDensity` specifies the generic event/survival factorization, with a positive
-omitted factor independent of `p`. It does not assume the exponential integral formula.
-`hGrid` supplies one finite time grid for `S`, `I`, `β` and `γ`. Each sampling-subinterval
-integral is a finite sum of constant rates times overlap lengths on the common refinement.
-Positive `I` prevents totalized division from changing the probabilistic interpretation;
-nonnegative rates and the integrated survival equation make the conditional pure-death model
-explicit.
-
-The source's `S(t) ≈ N` reduction is stated by freezing the susceptible-count argument at
-`N` and the infection parameter at a positive constant `b`: this surrogate has exactly
-Kingman's rate `choose(l(t), 2) / Ne(t)`, with positive `Ne(t) = I(t) / (2 b N)`.
-The frozen surrogate is evaluated independently of `hClosed`; a closed SIR trajectory with
-positive `I` cannot itself have `S = N`. No quantitative approximation error is asserted.
+The source states the density up to proportionality for a regular grid $t_0 < \dots < t_T$ with $t_0
+< c_1$ and $t_T > s_m$, and the reduction to Kingman's coalescent as an approximation when $S(t)
+\approx N$ and `β` is constant, with effective population size $I(t) / (2 \beta N)$ (Section 2.1,
+Eq. (1), Eq. (2) and the sentence after Eq. (1)); no approximation error is stated here.
 
 Source: M. Tang, G. Dudas, T. Bedford and V. N. Minin, "Fitting stochastic epidemic models
 to gene genealogies using linear noise approximation", arXiv:1902.08877 (2019), Section 2.1,
