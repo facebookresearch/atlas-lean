@@ -135,8 +135,8 @@ private theorem hasSum_geometric_tail {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (N :
 def ratio {d : Nat} (m : GeometricMajorant (Fin d)) (b : Fin d → ℚ≥0) (i : Fin d) : ℚ :=
   (b i : ℚ) / m.radius i
 
-/-- The conservative rational error `M · (Σᵢ q_i^N_i) · ∏ᵢ (1 − q_i)⁻¹`: a union
-bound over the axes along which an omitted index leaves the rectangular window. -/
+/-- **Geometric tail bound.** The rational expression `M · (Σᵢ q_i^N_i) · ∏ᵢ (1 − q_i)⁻¹`, where
+`q_i = b_i / R_i`. It is defined for every box. -/
 def geometricTailBound {d : Nat} (m : GeometricMajorant (Fin d)) (b : Fin d → ℚ≥0)
     (N : Fin d → ℕ) : ℚ :=
   m.bound * (∑ i, ratio m b i ^ N i) * ∏ i, (1 - ratio m b i)⁻¹
