@@ -62,11 +62,7 @@ open Finset ShapleyValue Nucleolus
 variable {Player : Type*} [Fintype Player] [DecidableEq Player]
 
 /-- The largest excess among proper nonempty coalitions. The cardinality bound ensures
-that the maximum is over a nonempty family.
-
-Source: M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of
-cooperative games*, Mathematical Programming 190 (2021), 135–170, Sections 1 and 2.1, the
-excess and the worst dissatisfaction (the published version, open access, the version read). -/
+that the maximum is over a nonempty family. -/
 noncomputable def largestExcess (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player)
     (x : Player → ℝ) : ℝ :=
   (properCoalitions (Player := Player)).sup' (by
@@ -146,9 +142,8 @@ of a proper nonempty coalition $S$. Then:
 Source's version: Benedek, Fliege and Nguyen state that least-core payoff vectors always exist
 (Section 1), and define the least core with the smallest slack for which the relaxed core is
 nonempty (Section 2.1); Li and Conitzer define the least core as the nonempty relaxed core with
-the minimum slack (Definition 1). Derived here: the attainment, by the compactness of the
-efficient payoff vectors $x$ with $\mu_v(x) \le \mu_v(x^0)$ for the equal split $x^0$, as the
-page sketches.
+the minimum slack (Definition 1). Derived here: the proof, by the compactness of the efficient
+payoff vectors $x$ with $\mu_v(x) \le \mu_v(x^0)$ for the equal split $x^0$.
 
 Source: M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of
 cooperative games*, Mathematical Programming 190 (2021), 135–170, Sections 1 and 2.1 (the
