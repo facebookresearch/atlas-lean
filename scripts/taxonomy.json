@@ -28441,6 +28441,7 @@
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/SingleMindedBiddersWanted": {"to": "GameTheory/mechanism-design", "title": "Combinatorial Auctions"},
+  "WantedExt/GameTheory/SlotSpecificPrioritiesWanted": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
   "WantedExt/GameTheory/SymmetricNetworkCongestionWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
   "WantedExt/GameTheory/ThieleMethodsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
   "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},

@@ -114505,6 +114505,7 @@
 "MathlibExt.GameTheory.SimpleGame.shapleyFormula_pos_iff": "230b9ad464347f31",
 "MathlibExt.GameTheory.SimpleGame.shapleyFormula_pos_iff_exists_coalition": "673716f3433e66e8",
 "MathlibExt.GameTheory.SimpleGame.sum_card_pivotalOrders": "282a595ea662b6f0",
+"MathlibExt.GameTheory.SlotSpecificPrioritiesWanted.stableOutcomes": "5f5c413eceae6ab5",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsAVCommittee": "4185975d9ad8104d",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsGreedyAVRun": "2ea0ffc66878b083",
 "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.IsGreedyAVRun.card_eq": "f9415180509ddd5f",
