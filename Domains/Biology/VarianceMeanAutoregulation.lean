@@ -22,12 +22,16 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Variance-to-mean ratio and autoregulation of a single gene
 
 For an autonomously expressed gene modelled as a birth-death chain with birth rates `f`
-and per-molecule degradation rates `g`, writing `h = relGrowth f g` and `P` for a stationary
-distribution with finite mean and variance, the variance-to-mean ratio `vmr P` is at least `1`
-when `h` is nondecreasing on positive levels and at most `1` when `h` is nonincreasing; in
-either case equality holds if and only if `h` is constant. Hence `vmr P > 1` forces positive
-autoregulation at some level, `vmr P < 1` forces negative autoregulation at some level, and
-`vmr P = 1` forces either constant `h` or both signs at different levels.
+and per-molecule degradation rates `g`, assume `g n > 0` and `f n ≥ 0` for all levels
+`n ≥ 1`, and `f 1 > 0`. Write `h = relGrowth f g`, and let `P` be a nonnegative,
+normalized stationary distribution with finite mean and variance satisfying the balance
+relation `P (n + 1) = P n * h (n + 1) / (n + 1)`. The variance-to-mean ratio `vmr P` is
+at least `1` when `h` is nondecreasing on the levels `n ≥ 1` and at most `1` when it is
+nonincreasing there; in either case equality holds if and only if `h` is constant on the
+levels `n ≥ 1`. Hence `vmr P > 1` forces positive autoregulation at some positive level,
+`vmr P < 1` forces negative autoregulation at some positive level, and `vmr P = 1` forces
+either constant `h` on the levels `n ≥ 1` or both signs at different positive levels.
+All monotonicity, constancy and autoregulation conditions refer only to the levels `n ≥ 1`.
 
 Source: Y. Wang and S. He, "Inference on autoregulation in gene expression with
 variance-to-mean ratio", Journal of Mathematical Biology (2023), single-gene
