@@ -5,7 +5,6 @@
 - [Coverage of a joint confidence set transfers to the PPV](ppv-coverage-transfer.md)
 - [At full prevalence, sensitivity and specificity the PPV is one](ppv-one-one-one.md)
 - [Conditional Probability](conditional-probability.md)
-- [Likelihood Ratio](likelihood-ratio.md)
 - [Ranking Score](ranking-score.md)
 - [Ranking Score eq](ranking-score-eq.md)
 - [Frequency](frequency.md)

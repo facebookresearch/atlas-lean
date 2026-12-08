@@ -1,3 +1,3 @@
 # Frequency
 
-An unrecorded disease-specific frequency is assigned the source's default `1`.
+The recorded frequency `x` when `f h = some x`, and the default `1` when none is recorded.
