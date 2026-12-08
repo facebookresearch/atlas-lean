@@ -1,0 +1,31 @@
+# Stationary state for line-supported production
+
+This page concerns a substance that diffuses and degrades everywhere in the plane but is produced only on one line, at a rate that switches on above a threshold. It asks which nontrivial stationary states that do not depend on the coordinate along the line the rescaled problem admits, and for which threshold values.
+
+**Model.** A substance with concentration $u(t,x,y)$ diffuses (coefficient $D$) and degrades (rate $k$) everywhere in the plane but is produced only on the line $y=0$, at a rate $a$ that switches on above a threshold $u_c$:
+
+$$
+\partial_tu=D\Delta u-ku+a\,\theta(u-u_c)\,\delta(y),\qquad (x,y)\in\mathbb R^2,
+$$
+
+with $\Delta=\partial_x^2+\partial_y^2$ the two-dimensional Laplacian, $\theta$ the Heaviside function and $\delta$ the Dirac mass (equivalently, a half-plane problem with the nonlinear flux condition $D\partial_yu+\frac12a\theta(u-u_c)=0$ on $y=0$). It models, for example, a species whose propagules disperse everywhere but establish only along an ecotone edge, or a membrane-catalysed reaction. The rescaling $t\mapsto t/k$, $x_i\mapsto x_i\sqrt{D/k}$, $u\mapsto ua/\sqrt{kD}$ reduces it to
+
+$$
+\partial_tu=\Delta u-u+\theta(u-\alpha)\,\delta(y),\qquad \alpha=\frac{u_c}{a}\sqrt{kD}.
+$$
+
+A *physical solution* is a continuous tempered distribution $u$ whose trace on the line meets the level $\alpha$ only on a null set and which satisfies the equation in the sense of distributions, the right-hand side being $\theta(u|_{y=0}-\alpha)\otimes\delta(y)$. A solution is *$x$-independent stationary* when it has the form $u(t,x,y)=s(y)$ for a function $s$ of $y$ alone.
+
+**Theorem.** For every $\alpha\in(0,1/2)$ the unique nontrivial $x$-independent stationary physical solution is
+
+$$
+s(y)=\tfrac12e^{-|y|}.
+$$
+
+## Expansion
+
+For the stationary state, $-s''+s=\theta(s(0)-\alpha)\delta$ forces $s=\frac12e^{-|y|}$ once the line is active, and self-consistency needs $s(0)=\frac12>\alpha$.
+
+## Sources
+
+- A. S. Zadorin, "Exact travelling solution for a reaction-diffusion system with a piecewise constant production supported by a codimension-1 subspace" (2019), Results, Theorem 1. <https://doi.org/10.48550/arXiv.1906.00484>

@@ -1,3 +1,4 @@
 # Hybrid alignment–chemotaxis particle models
 
-- [Hybrid Cucker–Smale–chemotaxis model and its linearized flocking](hybrid-cucker-smale-chemotaxis-model-and-its-linearized-flocking.md)
+- [Global well-posedness of the hybrid Cucker–Smale–chemotaxis system](global-well-posedness-of-the-hybrid-cucker-smale.md)
+- [Asymptotic flocking of the linearized hybrid system](asymptotic-flocking-of-the-linearized-hybrid-sys.md)

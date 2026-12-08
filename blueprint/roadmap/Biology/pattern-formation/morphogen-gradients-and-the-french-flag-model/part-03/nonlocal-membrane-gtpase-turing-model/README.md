@@ -1,3 +1,6 @@
 # Nonlocal membrane GTPase Turing model
 
-- [Turing instability in the nonlocal membrane GTPase model](turing-instability-in-the-nonlocal-membrane-gtpase-model.md)
+- [Homogeneous steady state of the GTPase model](homogeneous-steady-state-of-the-gtpase-model.md)
+- [Kinetic stability of the GTPase steady state](kinetic-stability-of-the-gtpase-steady-state.md)
+- [Turing instability in the nonlocal GTPase model](turing-instability-in-the-nonlocal-gtpase-model.md)
+- [No Turing instability for equal GTPase diffusion](no-turing-instability-for-equal-gtpase-diffusion.md)
