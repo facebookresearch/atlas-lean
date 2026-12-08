@@ -34,14 +34,16 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw AnonymousPricingConstant
 open OddsCurve (odds curveOfOdds OddsData)
 
-/-- The buyer after a DIMINISH step at the top atom `ū`. -/
-noncomputable def diminishTopCurve (r : ℝ → ℝ) (D U : ℝ) : ℝ → ℝ :=
-  curveOfOdds U fun p => JQTopAtom.topOdds (1 - Real.exp (-D)) (Real.exp (-D)) p (odds r p)
-
-/-- **Lemma 20, (E1), for an actual DIMINISH step at the top atom.** The old buyer has the
-normalized segment `odds r = p/λ` on all of `(0, ū]` (so its monopoly price is `ū`), the step is
-in the positive-denominator case, and the remaining premises are those of `lemma20_E1_diminish`
-with `v = ū`. -/
+/-- Given iteration parameters `1 < vs ≤ U ≤ γs`, `1 < γ' < γ ≤ γs`, `R γ' = R γ + D`, `0 ≤ D ≤
+Ds = (vs - 1)/(3 * γs^2) * κ * δs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`, slack at `U`, other buyers `ρ
+i` (`virtualCDF (ρ i) 1 = 1 - qo i`, `qo i ≤ qs i ≤ 1`, `κ ≤ ∏ i ∈ s, (1 - qs i)`), old buyer
+`r` concave and continuous on `[0, 1]` with `r(0) = 0`, maximized at `sellQuantile r U`, (C1) on
+`(0, sellQuantile r U)`, `rightSlope r ≤ γ`, `1 < U ≤ γ`, `lam > 0`, `exp (-D) * lam - (1 - exp
+(-D)) > 0`, linear odds `odds r p = p / lam` on `(0, U]`, support-top data `(u', φu, Fu)` (`1 <
+u' ≤ γ'`, `1 ≤ φu ≤ u'`, `0 < Fu ≤ 1`, potential `≤ D`, tail bound), and pointwise lower
+witnesses `hlower` for `diminishCurve r D U` on `[1, φu)`, proves `∫ x in γ'..γ, (exp (-Q x) -
+exp (-Q γ')) ≤ ∫ x in 1..γ, (∏ i ∈ s, virtualCDF (ρ i) x) * (virtualCDF r x * exp (-Q γ) -
+virtualCDF (diminishCurve r D U) x * exp (-Q γ'))`. -/
 theorem lemma20_E1_top {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D lam U u' φu Fu : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ U) (hvγs : U ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
@@ -66,13 +68,13 @@ theorem lemma20_E1_top {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {q
         vs ≤ p ∧ p ≤ γ' ∧ y ≤ φ' ∧ φ' ≤ γ ∧ 0 < Fp ∧ Fp ≤ 1 ∧
         Fp' = p * Fp / (p * Real.exp (-D) + (p - 1) * Fp * (1 - Real.exp (-D))) ∧
         (γ - y) - (p - y) * (1 - Fp) ≤ ∫ x in y..γ, virtualCDF r x ∧
-        (∀ x ∈ Ioo y φ', virtualCDF (diminishTopCurve r D U) x ≤ Fp') ∧
-        ∫ x in φ'..γ, virtualCDF (diminishTopCurve r D U) x ≤ (γ - φ') - (p - φ') * (1 - Fp') ∧
+        (∀ x ∈ Ioo y φ', virtualCDF (diminishCurve r D U) x ≤ Fp') ∧
+        ∫ x in φ'..γ, virtualCDF (diminishCurve r D U) x ≤ (γ - φ') - (p - φ') * (1 - Fp') ∧
         R γ + Real.log (1 + p * (1 - Fp) / Fp) ≤ R p - δs) :
     ∫ x in γ'..γ, (Real.exp (-Q x) - Real.exp (-Q γ')) ≤
       ∫ x in (1 : ℝ)..γ, (∏ i ∈ s, virtualCDF (ρ i) x) *
         (virtualCDF r x * Real.exp (-Q γ) -
-          virtualCDF (diminishTopCurve r D U) x * Real.exp (-Q γ')) := by
+          virtualCDF (diminishCurve r D U) x * Real.exp (-Q γ')) := by
   obtain ⟨hr', hc', hr0', hq'm, hmax', hrv', hsell, -, -, hFb, -, -, hC1', htop'⟩ :=
     JQTopAtom.diminishTop_data hr hc hr0 hU1 hUγ hlam hD0 hl hlin
   have hr0le : 0 ≤ r 0 := hr0.ge
@@ -93,9 +95,9 @@ theorem lemma20_E1_top {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {q
   -- the monopoly-quantile update
   have hq' : 1 - 1 / (1 + JQTopAtom.topOdds (1 - Real.exp (-D)) (Real.exp (-D)) U (odds r U)) =
       diminishCDF D U (1 - sellQuantile r U) := by
-    have hFbeq : (valueLaw (diminishTopCurve r D U)).real (Iio U) =
+    have hFbeq : (valueLaw (diminishCurve r D U)).real (Iio U) =
         1 - 1 / (1 + JQTopAtom.topOdds (1 - Real.exp (-D)) (Real.exp (-D)) U (odds r U)) := by
-      unfold diminishTopCurve
+      unfold diminishCurve
       rw [valueLaw_real_Iio hr' hc' hr0'.ge]
       exact congrArg (1 - ·) hsell
     rw [← hFbeq, ← hFeq, diminishCDF]

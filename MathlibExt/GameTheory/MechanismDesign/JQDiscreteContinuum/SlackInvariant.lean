@@ -34,8 +34,10 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 variable {ι : Type*}
 
-/-- **The slack of the hybrid instance, and of buyer `k` alone.** `A` are the processed buyers,
-`B` the remaining ones (`k ∈ B`). -/
+/-- For disjoint finite sets `A, B`, `k ∈ B`, reals `Ψ i, Ψb i, d i`, and `Rγ, Rγk, Rp, δ`: if
+`Ψb i = Ψ i - d i` and `0 ≤ Ψb i` on `A`, `0 ≤ Ψ i` on `B`, `Rγk = Rγ + ∑ i ∈ A, d i`, and `Rγ +
+∑ i ∈ A ∪ B, Ψ i ≤ Rp - δ`, then `Rγk + ∑ i ∈ A, Ψb i + ∑ i ∈ B, Ψ i ≤ Rp - δ` and `Rγk + Ψ k ≤
+Rp - δ`. -/
 theorem slack_hybrid [DecidableEq ι] {A B : Finset ι} {k : ι} (hk : k ∈ B) (hAB : Disjoint A B)
     {Ψ Ψb d : ι → ℝ} {Rγ Rγk Rp δ : ℝ}
     (hdim : ∀ i ∈ A, Ψb i = Ψ i - d i) (hΨb0 : ∀ i ∈ A, 0 ≤ Ψb i)
@@ -52,7 +54,9 @@ theorem slack_hybrid [DecidableEq ι] {A B : Finset ι} {k : ι} (hk : k ∈ B) 
   have hA0 : 0 ≤ ∑ i ∈ A, Ψb i := Finset.sum_nonneg hΨb0
   linarith
 
-/-- **The slack for the next iteration.** -/
+/-- For a finite set `s`, reals `Ψ i`, `Ψb i`, `d i` (`i ∈ s`) and reals `D`, `Rγ`, `Rγ'`, `Rp`,
+`δ`: if `Ψb i = Ψ i - d i` for every `i ∈ s`, `∑ i ∈ s, d i = D`, `Rγ' = Rγ + D` and `Rγ + ∑ i ∈
+s, Ψ i ≤ Rp - δ`, then `Rγ' + ∑ i ∈ s, Ψb i ≤ Rp - δ`. -/
 theorem slack_next {s : Finset ι} {Ψ Ψb d : ι → ℝ} {D Rγ Rγ' Rp δ : ℝ}
     (hdim : ∀ i ∈ s, Ψb i = Ψ i - d i) (hd : ∑ i ∈ s, d i = D) (hR : Rγ' = Rγ + D)
     (hold : Rγ + ∑ i ∈ s, Ψ i ≤ Rp - δ) : Rγ' + ∑ i ∈ s, Ψb i ≤ Rp - δ := by
