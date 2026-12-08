@@ -47,8 +47,9 @@ $\lVert A - \alpha\,(\langle o| \otimes I)\,U\,(|o\rangle \otimes I)\rVert \le \
 $\alpha \ge 0$, $\varepsilon \ge 0$.
 
 Source: A. Gilyén, Y. Su, G. H. Low and N. Wiebe, "Quantum singular value transformation and beyond:
-exponential improvements for quantum matrix arithmetics", *Proceedings of STOC 2019*, Definition 43;
-Definition 43 in the 6 June 2018 version gives the qubit, all-zero-ancilla case. -/
+exponential improvements for quantum matrix arithmetics", arXiv:1806.01838v1 (6 June 2018 version),
+Definition 43, which gives the qubit, all-zero-ancilla case; *Proceedings of STOC 2019*,
+Definition 24. -/
 def IsBlockEncoding (A : Matrix ι ι ℂ) (α ε : ℝ) (o : κ)
     (U : Matrix (κ × ι) (κ × ι) ℂ) : Prop :=
   U ∈ Matrix.unitaryGroup (κ × ι) ℂ ∧ ‖A - (α : ℂ) • ancillaBlock o U‖ ≤ ε ∧ 0 ≤ α ∧ 0 ≤ ε
