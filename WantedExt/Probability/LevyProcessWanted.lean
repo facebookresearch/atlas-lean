@@ -22,7 +22,8 @@ namespace WantedExt.Probability
 /-- **Real Lévy processes on a complete, right-continuous filtration.**
 
 For a probability measure `P` on a measurable space `Ω` and a filtration `F` of its σ-algebra
-indexed by `ℝ≥0`, `levyProcess P F hcomplete hright` is the set of real-valued processes
+indexed by `ℝ≥0`, with proofs `hcomplete` that `F` is complete for `P` and `hright` that it is
+right-continuous, `levyProcess P F hcomplete hright` is the set of real-valued processes
 `X = (X_t)_{t ≥ 0}` (time indexed by `ℝ≥0`) that are `F`-adapted and strong Markov, have càdlàg
 paths, start from `0` almost surely (`P {ω | X 0 ω = 0} = 1`), and have stationary independent
 increments: for `0 ≤ s ≤ t`, the increment `X_t - X_s` is independent of `F_s` and has the same law
