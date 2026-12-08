@@ -7,3 +7,4 @@
 - [Graph Prior](graph-prior.md)
 - [Raw Attachment Prior](raw-attachment-prior.md)
 - [Raw Graph Counterexample](raw-graph-counterexample.md)
+- [Marginal Likelihood regularization closure](marginal-likelihood-regularization-closu.md)
