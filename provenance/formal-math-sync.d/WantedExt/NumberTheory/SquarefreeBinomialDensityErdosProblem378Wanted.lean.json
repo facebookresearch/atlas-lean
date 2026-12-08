@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SquarefreeBinomialDensityErdosProblem378Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe4d8cf694f90ba6d502ceb6b40d8f8b9abd1ea921c1508a1b438518f0fb835a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0e84917940a28598212a30b5afc284d6c0ec25b69f5a43a2225c8c729ec625bc"}
+  ]
+}

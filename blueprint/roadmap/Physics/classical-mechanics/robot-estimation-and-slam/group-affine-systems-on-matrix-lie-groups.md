@@ -10,8 +10,6 @@ Let $G \subseteq \mathrm{GL}_N(\mathbb{R})$ be a matrix Lie group with identity 
     f_u(\chi_1 \chi_2) = f_u(\chi_1)\chi_2 + \chi_1 f_u(\chi_2) - \chi_1 f_u(I)\chi_2.
     $$
 
-    Examples include rigid-body kinematics on $\mathrm{SE}(3)$ and inertial-navigation / SLAM kinematics on the extended pose group $\mathrm{SE}_k(3)$ (coupling $R \in \mathrm{SO}(3)$, velocity $v \in \mathbb{R}^3$, position $p \in \mathbb{R}^3$, and static landmarks $p_1, \dots, p_{k-2} \in \mathbb{R}^3$).
-
 2. **Left- and right-invariant estimation errors.** Between a true trajectory $\chi_t \in G$ and an estimated trajectory $\hat\chi_t \in G$, the **left-invariant error** $\eta_t^L \in G$ and **right-invariant error** $\eta_t^R \in G$ are defined by
 
     $$
@@ -20,12 +18,14 @@ Let $G \subseteq \mathrm{GL}_N(\mathbb{R})$ be a matrix Lie group with identity 
 
     which are invariant under left (respectively right) multiplication of both $\chi_t$ and $\hat\chi_t$ by any constant group element $\Gamma \in G$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
 - [Lie group](../../../Geometry/differential-topology/lie-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
 - [Lie group](../../../Geometry/differential-topology/lie-group.md)
