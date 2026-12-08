@@ -20,7 +20,7 @@ $$E\bigl[e^{ipX_t}\bigr] = \exp\Bigl(t\Bigl(i\gamma p - \frac{\sigma^2 p^2}{2} +
 
 ## Proof depends on
 
-No proof is written here yet.
+- [Lévy–Itô path decomposition](levy-processes-and-functional-limits/levy-ito-path-decomposition.md): general $\mathbb R^d$ decomposition.
 
 ## Sources
 

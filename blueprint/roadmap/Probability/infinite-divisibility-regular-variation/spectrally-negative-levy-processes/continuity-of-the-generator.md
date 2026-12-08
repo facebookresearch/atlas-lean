@@ -1,16 +1,16 @@
 # Continuity of the generator at points of smoothness
 
-Let $X$ be a [spectrally negative Lévy process](spectrally-negative-levy-process.md) with Lévy–Khintchin triple $(\gamma, \sigma, \nu)$ and [generator](generator-of-a-spectrally-negative-levy-process.md) $\Gamma$. Let $q > 0$, suppose the $q$-scale function $W^{(q)}$ is continuously differentiable on $(0, \infty)$, and let $f$ be a finite linear combination of [values of barrier strategies](../../../Economics/actuarial-mathematics/dividend-control/barrier-strategies-in-de-finetti-s-problem/value-of-a-barrier-dividend-strategy.md) $v_a$, $a \ge 0$, each extended by $0$ on $(-\infty, 0)$; such $f$ is Borel, right-continuous (as $W^{(q)}$ is on $[0, \infty)$), vanishes on $(-\infty, 0)$ and is bounded on $(-\infty, b]$ for every $b \in \mathbb R$. Let $x > 0$ be a point at which $f$ is [sufficiently smooth](../../../Economics/actuarial-mathematics/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md). Then there is $\delta > 0$ such that the integral defining $\Gamma f(y)$ converges absolutely for every $y \in (x - \delta, x + \delta)$, and
+Let $X$ be a [spectrally negative Lévy process](spectrally-negative-levy-process.md) with Lévy–Khintchin triple $(\gamma, \sigma, \nu)$ and [generator](generator-of-a-spectrally-negative-levy-process.md) $\Gamma$. Let $q > 0$, suppose the $q$-scale function $W^{(q)}$ is continuously differentiable on $(0, \infty)$, and and let $v_a$, $a \ge 0$, be the [values of barrier strategies](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/value-of-a-barrier-dividend-strategy.md), each extended by $0$ on $(-\infty, 0)$. Suppose $f$ is either $v_{a^*}$ (at $x = a^* > 0$, or at $x > a^*$) or $v_{a^*} - v_x$ (at $x > a^*$), and that $f$ is [sufficiently smooth](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md) at $x$. Then:
 
-1. $\Gamma f(y) \to \Gamma f(x)$ as $y \downarrow x$;
-2. if $f$ is continuous at $x + z$ for $\nu$-almost every $z < 0$, then $\Gamma f(y) \to \Gamma f(x)$ as $y \to x$.
+1. $(\Gamma - q)v_{a^*}(y) \to (\Gamma - q)v_{a^*}(x)$ as $y \downarrow x$;
+2. if $f$ is continuous at $x + z$ for $\nu$-almost every $z < 0$, then $(\Gamma - q)f(y) \to (\Gamma - q)f(x)$ as $y \uparrow x$.
 
 ## Depends on
 
 - [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md): the triple, with $\int \min(1, z^2)\, \nu(dz) < \infty$.
 - [Generator of a spectrally negative Lévy process](generator-of-a-spectrally-negative-levy-process.md): $\Gamma$, with the compensator indicator $\mathbf 1_{\{|z| \le 1\}}$.
-- [Value of a barrier dividend strategy](../../../Economics/actuarial-mathematics/dividend-control/barrier-strategies-in-de-finetti-s-problem/value-of-a-barrier-dividend-strategy.md): $v_a$.
-- [Sufficiently smooth functions for a spectrally negative Lévy process](../../../Economics/actuarial-mathematics/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md): the hypothesis at $x$, that $f$ is continuously differentiable (bounded variation) or twice continuously differentiable (unbounded variation) on a neighbourhood of $x$.
+- [Value of a barrier dividend strategy](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/value-of-a-barrier-dividend-strategy.md): $v_a$.
+- [Sufficiently smooth functions for a spectrally negative Lévy process](../../../Economics/actuarial-mathematics/ruin-and-dividend-theory/dividend-control/barrier-strategies-in-de-finetti-s-problem/sufficiently-smooth-functions.md): the hypothesis at $x$, that $f$ is continuously differentiable (bounded variation) or twice continuously differentiable (unbounded variation) on a neighbourhood of $x$.
 
 ## Proof depends on
 

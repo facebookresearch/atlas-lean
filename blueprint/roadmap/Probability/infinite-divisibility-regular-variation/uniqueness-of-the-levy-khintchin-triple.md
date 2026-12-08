@@ -8,7 +8,7 @@ Let $\mu$ be an infinitely divisible probability measure on $\mathbb R$. If $(\g
 
 ## Proof depends on
 
-No proof is written here yet.
+- [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-processes-and-functional-limits/levy-khintchine-uniqueness-and-multivariate.md): uniqueness of the generating triplet on $\mathbb R^d$.
 
 ## Sources
 
