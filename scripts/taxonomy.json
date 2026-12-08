@@ -27931,6 +27931,7 @@
   "WantedExt/ComputerScience/SuffixArrayVarphiWanted": {"to": "ComputerScience/string-algorithms", "title": "Run-Length BWT Indexing and the r-Index", "folder": "run-length-bwt-indexing"},
   "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
+  "WantedExt/ComputerScience/SyntacticVerificationConditionsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Verification-condition generation"},
   "WantedExt/ComputerScience/TJoinDominantWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/TallCacheAssumptionsWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-Oblivious Sorting and the Tall-Cache Assumption", "folder": "cache-oblivious-sorting-and-tall-cache"},
   "WantedExt/ComputerScience/TangentsFromExternalPointWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
