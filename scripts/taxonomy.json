@@ -5567,6 +5567,7 @@
   "CSLibExt/MachineLearning/GeneralizationBounds/LinearBallRademacher": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Rademacher complexity"},
   "CSLibExt/MachineLearning/GeneralizationBounds/SGDStability": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "CSLibExt/MachineLearning/GeneralizationBounds/SampleCompression": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Generalization bounds and concentration"},
+  "CSLibExt/MachineLearning/GeneralizationBounds/SampleCompressionScheme": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Generalization bounds and concentration"},
   "CSLibExt/MachineLearning/GeneralizationBounds/Stability": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "CSLibExt/MachineLearning/GeneralizationBounds/StabilityHighProbability": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "CSLibExt/MachineLearning/GeneralizationBounds/TwoLayerAPriori": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Two-layer neural networks and Barron space"},
