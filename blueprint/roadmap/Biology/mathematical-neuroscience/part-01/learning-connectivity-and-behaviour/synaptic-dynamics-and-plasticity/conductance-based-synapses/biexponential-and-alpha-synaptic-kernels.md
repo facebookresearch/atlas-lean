@@ -32,12 +32,14 @@ The filter is the depot-to-central cascade of first-order oral absorption with b
 
 **Derivation.** Solving $\tau_r \dot{u} = -u$ gives $u(t) = (A/\tau_r)e^{-t/\tau_r}$, and integrating with the integrating factor $e^{t/\tau_d}$ yields $g(t)$ directly for $\tau_r \ne \tau_d$ and $g_\alpha(t)$ for $\tau_r = \tau_d$. Differentiating $g$ shows $g'(t) = 0$ if and only if $(1/\tau_r)e^{-t/\tau_r} = (1/\tau_d)e^{-t/\tau_d}$, which has the unique positive root $t_{\mathrm{peak}}$ with $g'(t) > 0$ for $t < t_{\mathrm{peak}}$ and $g'(t) < 0$ for $t > t_{\mathrm{peak}}$. Note that $t_{\mathrm{peak}}$ is symmetric in $(\tau_r, \tau_d)$ and strictly positive because $\tau_d - \tau_r$ and $\ln(\tau_d/\tau_r)$ always share the same sign.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount.md)
 - [Central amount at equal absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount-equal.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Central amount at distinct absorption and elimination rates](../../../../../pharmacokinetics/first-order-oral-absorption/central-amount.md)
 - [Distinct-rate central equation](../../../../../pharmacokinetics/first-order-oral-absorption/central-deriv-distinct.md)
