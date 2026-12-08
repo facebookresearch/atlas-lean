@@ -48,7 +48,11 @@ def IsTree {α : Type} [DecidableEq α] (S : SupportTree α) (t : Finset α) : P
 def support {α : Type} [DecidableEq α] {n : ℕ} (T : Fin n → Finset α) : Finset α :=
   Finset.univ.biUnion T
 
-/-- A path lists the fresh additions in order, omitting the common starting tree. -/
+/-- A path `p` is admissible for the support tree `S` and starting tree `base` when its entries
+are distinct nodes of `S` outside `base`, each entry after the first is a child in `S` of the entry
+before it, and for every `j ≤ |p|` the set `base` together with the first `j` entries is a tree of
+`S` (it contains the root of `S` and the parent of each of its nodes). The path lists the fresh
+additions in order, omitting the starting tree. -/
 def Admissible {α : Type} [DecidableEq α] (S : SupportTree α)
     (base : Finset α) (p : List α) : Prop :=
   p.Nodup ∧ p.IsChain S.Child ∧ p.toFinset ⊆ S.nodes \ base ∧
@@ -58,7 +62,10 @@ def stages {α : Type} [DecidableEq α] (base : Finset α) (p : List α) :
     Finset (Finset α) :=
   (Finset.range (p.length + 1)).image (fun j => base ∪ (p.take j).toFinset)
 
-/-- Each line independently contributes one stage to the union. -/
+/-- The joint stages of the lines `p₁, …, p_q` from the starting tree `base`: all unions
+`s₁ ∪ ⋯ ∪ s_q`, where each `s_j` is a stage of `p_j`, that is `base` together with the first `i`
+entries of `p_j` for some `0 ≤ i ≤ |p_j|`; each line independently contributes one stage. With no
+lines the only joint stage is `base`. -/
 def jointStages {α : Type} [DecidableEq α] (base : Finset α) :
     List (List α) → Finset (Finset α)
   | [] => {base}
@@ -67,7 +74,9 @@ def jointStages {α : Type} [DecidableEq α] (base : Finset α) :
 def distance {α : Type} [DecidableEq α] (s t : Finset α) : ℕ :=
   (s \ t).card + (t \ s).card
 
-/-- Minimum of actual distances to all joint stages; the base itself is always a joint stage. -/
+/-- The minimum, over all joint stages `s` of `lines` from `base`, of `|t \ s| + |s \ t|` (the
+number of nodes in exactly one of `t` and `s`): the distance from the tree `t` to its projection
+onto the union of the lines. The base itself is always a joint stage. -/
 def projectionDistance {α : Type} [DecidableEq α] (base t : Finset α)
     (lines : List (List α)) : ℕ :=
   (jointStages base lines).fold min (distance t base) (distance t)
@@ -94,8 +103,12 @@ def componentWeight {α : Type} [DecidableEq α] {n : ℕ}
 def pathWeight {α : Type} [DecidableEq α] (w : α → ℕ) (p : List α) : ℕ :=
   ∑ v ∈ p.toFinset, w v
 
-/-- Unit-cost operations on node tables, machine words, and immutable pointers.
-The trace is specification instrumentation, erased when implementing the algorithm. -/
+/-- The operations counted by the bottom-up scan, each of unit cost: `inspect` (look at a tree
+slot), `readChild`, `readStart` (start-membership table), `readWeight` (weight table), `compare`,
+`add`, `cons` (link a node onto a shared path tail), `pack` (build a record), `select` (choose
+between two records), and `visit v` (record that node `v` is processed). A computation's trace
+lists the operations it performs; it is specification instrumentation, erased when implementing
+the algorithm. -/
 inductive Operation (α : Type) where
   | inspect | readChild | readStart | readWeight | compare | add | cons | pack | select
   | visit (node : α)
@@ -119,8 +132,14 @@ structure ScanResult (α : Type) where
   down : ScoredPath α
   best : ScoredPath α
 
-/-- Children are processed once before their parent. Paths use shared immutable tails.
-`inside` and `w` are precomputed tables with constant-time access. -/
+/-- One bottom-up scan of a support tree, with `inside v` read as membership of `v` in the starting
+tree and `w v` as its weight. Each subtree returns two scored paths, `down` and `best`. An empty
+slot returns score 0 and the empty path for both. At a node `v` with `inside v` false, `down` is
+`v` followed by the `down` path of the child whose `down` score is larger (the left one on ties),
+with score `w v` plus that child's score, and `best` is `down`. At a node `v` with `inside v` true,
+`down` is the empty path with score 0, and `best` is the `best` of the child whose `best` score is
+larger (the left one on ties). Children are processed once before their parent; paths use shared
+immutable tails; `inside` and `w` are precomputed tables with constant-time access. -/
 def bottomUp {α : Type} (inside : α → Bool) (w : α → ℕ) :
     SupportTree α → Work α (ScanResult α)
   | .empty => do
@@ -151,7 +170,8 @@ def visited {α : Type} : Operation α → Option α
   | .visit v => some v
   | _ => none
 
-/-- For a nonempty finite indexed dataset of aligned, parent-closed rooted binary trees,
+/-- For a nonempty finite indexed dataset of aligned, parent-closed rooted binary trees whose union
+is the support tree, a binary tree with distinct node labels,
 any common starting subtree may be used. At component `k ≥ 1`, after the previous `k - 1`
 sequential distance-minimizing components, principal-component paths are exactly the admissible
 support paths maximizing frequency weight, with previously selected nodes given weight zero.
@@ -165,9 +185,11 @@ and comparison, table access, record allocation, and linking a shared path tail 
 Building the support and initial observation-frequency table is preprocessing; arbitrary-precision
 bit costs and the erased trace instrumentation are not part of this bound.
 
-Source: B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron,
-"A principal component analysis for trees", arXiv:0810.0944 (2008), Section 2.2 and
-Section 3, Claims 3.1–3.3, https://doi.org/10.48550/arXiv.0810.0944. -/
+Source for the first part: B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, "A principal
+component analysis for trees", arXiv:0810.0944 (2008), Theorem 2.1 (Section 2.2) and Claims
+3.1–3.3 (Section 3), https://doi.org/10.48550/arXiv.0810.0944. The source does not prove the
+second part: it states that the principal components are computed in linear time, but displays no
+algorithm or operation bound. -/
 public theorem_wanted principalComponent_iff_maximumWeight_and_linearPass
     {α : Type} [DecidableEq α] (n : ℕ) (hn : 0 < n)
     (S : SupportTree α) (hlabels : S.postorder.Nodup)
