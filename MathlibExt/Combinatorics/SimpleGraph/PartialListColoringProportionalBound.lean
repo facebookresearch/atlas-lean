@@ -63,6 +63,12 @@ List Colouring Conjecture is False", arXiv:2609.23291v1 (20 September 2026), sta
 a $2$-list assignment $L$ of $G$ such that at most $9$ vertices of $G$ can be properly coloured from
 $L$. This disproves the Partial List Colouring Conjecture of Albertson, Grossman and Haas."
 
+As of 7 December 2026, the Lean statement
+`MathlibExt.Combinatorics.PartialListColoringProportionalBoundWanted.conjecture_refuted` is proved
+in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Source: M. O. Albertson, S. Grossman and R. Haas, Partial list colorings, Discrete Math. 214(1–3)
 (2000), 235–240, https://doi.org/10.1016/S0012-365X(99)00315-5; H. Kaul, J. A. Mudrock and M. J.
 Pelsmajer, Partial DP-coloring of graphs, Discrete Math. 344(4) (2021), 112306, §1.1,

@@ -1,14 +1,16 @@
 # Kronecker coefficients of the symmetric group
 
-For partitions $\lambda, \mu, \nu$ of $N$, the **Kronecker coefficient** $g(\lambda, \mu, \nu)$ is the multiplicity of the irreducible $S_N$-representation $[\nu]$ in the tensor product $[\lambda] \otimes [\mu]$:
+The three complex Specht representations are irreducible. For partitions $\lambda, \mu, \nu$ of $N$, the **Kronecker coefficient** $g(\lambda, \mu, \nu)$ is the multiplicity of the irreducible $S_N$-representation $[\nu]$ in the tensor product $[\lambda] \otimes [\mu]$:
 
 $$
 g(\lambda, \mu, \nu) = \frac{1}{N!} \sum_{\pi \in S_N} \chi_\lambda(\pi)\chi_\mu(\pi)\chi_\nu(\pi).
 $$
 
-Equivalently, by Schur-Weyl duality, $g(\lambda,\mu,\nu)$ is the multiplicity of $V_\lambda \otimes V_\mu$ in the restriction of $V_\nu(\mathrm{GL}_{ab})$ to $\mathrm{GL}_a \times \mathrm{GL}_b$. Kronecker coefficients with $\lambda = \mu = (n^{d})$ a rectangle govern the multiplicities in the coordinate ring of the orbit of $\det_n$.
+Let ℓ count rows. For natural numbers a,b with ℓ(λ) ≤ a, ℓ(μ) ≤ b and ℓ(ν) ≤ ab, the external tensor product V_λ(ℂ^a) ⊗ V_μ(ℂ^b) is irreducible for GL_a × GL_b, and its multiplicity in the restriction of V_ν(ℂ^a ⊗ ℂ^b) along (g,h) ↦ g ⊗ h is g(λ,μ,ν).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Schur–Weyl duality: the general linear side](../../../RepresentationTheory/lie-and-topological-representations/schur-weyl-duality/gl-action-range-eq-centralizer-sym-actio.md)
 
