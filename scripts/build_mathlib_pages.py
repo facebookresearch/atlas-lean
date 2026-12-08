@@ -338,8 +338,8 @@ def article_uses(graph: Graph, article: Article) -> tuple[list[int], list[int]]:
 
 
 def taxonomy_tree(taxonomy: dict) -> tuple[dict[str, str], dict[str, str], list[str], dict[str, set[str]]]:
-    """Titles and descriptions of subjects, fields and subfields by path, their order, and each field's subfield
-    folder names."""
+    """Titles and descriptions of subjects, fields and subfields (at any depth) by path, their order, and the folder
+    names of each subject's fields and each field's or subfield's subfields."""
     titles: dict[str, str] = {}
     descriptions: dict[str, str] = {}
     order: list[str] = []
@@ -347,16 +347,15 @@ def taxonomy_tree(taxonomy: dict) -> tuple[dict[str, str], dict[str, str], list[
     for subject, spec in taxonomy["subjects"].items():
         titles[subject], descriptions[subject] = spec["title"], spec.get("description", "")
         order.append(subject)
-        for item in spec.get("fields", []):
-            path = f"{subject}/{item['slug']}"
+        # Fields, then each one's subfields, which may hold subfields of their own at any depth.
+        stack = [(subject, item) for item in reversed(spec.get("fields", []))]
+        while stack:
+            parent, item = stack.pop()
+            path = f"{parent}/{item['slug']}"
             titles[path], descriptions[path] = item["title"], item.get("description", "")
             order.append(path)
-            subfields[subject].add(item["slug"])
-            for sub in item.get("subfields", []):
-                subpath = f"{path}/{sub['slug']}"
-                titles[subpath], descriptions[subpath] = sub["title"], sub.get("description", "")
-                order.append(subpath)
-                subfields[path].add(sub["slug"])
+            subfields[parent].add(item["slug"])
+            stack += [(path, sub) for sub in reversed(item.get("subfields", []))]
     return titles, descriptions, order, subfields
 
 

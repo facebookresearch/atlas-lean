@@ -325,6 +325,25 @@ class MathlibPagesTests(unittest.TestCase):
                           or titles[path].splitlines() != [titles[path]]], [])
         self.assertEqual([path for path in order if not isinstance(descriptions[path], str)], [])
 
+    def test_subfields_at_any_depth_title_their_groups_in_order(self):
+        taxonomy = {"subjects": {"Geometry": {"title": "Geometry", "fields": [
+            {"slug": "differential", "title": "Differential geometry", "subfields": [
+                {"slug": "manifolds", "title": "Differentiable manifolds", "description": "Charts.", "subfields": [
+                    {"slug": "riemannian", "title": "Riemannian geometry", "subfields": [
+                        {"slug": "spectral", "title": "Spectral geometry"}]}]},
+                {"slug": "curves", "title": "Curves"}]},
+            {"slug": "convex", "title": "Convex geometry"}]}}}
+        titles, descriptions, order, subfields = pages.taxonomy_tree(taxonomy)
+        self.assertEqual(order, ["Geometry", "Geometry/differential", "Geometry/differential/manifolds",
+                                 "Geometry/differential/manifolds/riemannian",
+                                 "Geometry/differential/manifolds/riemannian/spectral", "Geometry/differential/curves",
+                                 "Geometry/convex"])
+        self.assertEqual(titles["Geometry/differential/manifolds/riemannian/spectral"], "Spectral geometry")
+        self.assertEqual(descriptions["Geometry/differential/manifolds"], "Charts.")
+        self.assertEqual(subfields["Geometry/differential/manifolds/riemannian"], {"spectral"})
+        self.assertEqual(subfields["Geometry/differential"], {"manifolds", "curves"})
+        self.assertEqual(subfields["Geometry"], {"differential", "convex"})
+
     def test_one_page_per_module_grouped_by_topic(self):
         self.assertEqual(self.report["declarations"], len(NODES))
         self.assertEqual(self.report["modules"], 3)
