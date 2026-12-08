@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import CSLibExt.Coding.PlanarSurfaceCode
 
 /-! Boundary and non-periodicity tests on the five- and thirteen-qubit planar patches. -/
