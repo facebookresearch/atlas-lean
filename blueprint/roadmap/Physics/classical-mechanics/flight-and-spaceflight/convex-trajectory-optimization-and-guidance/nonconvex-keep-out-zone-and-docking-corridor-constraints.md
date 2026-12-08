@@ -2,7 +2,7 @@
 
 Spacecraft proximity operations combine convex line-of-sight docking corridors with two primary nonconvex geometric exclusion constraints: ellipsoidal translational keep-out zones and attitude keep-out cones preventing sensor sun-blinding or thruster plume impingement.
 
-Consider a chaser spacecraft with target-relative position $r \in \mathbb{R}^3$ and body-to-inertial attitude matrix $R \in \mathrm{SO}(3)$ operating near a target spacecraft or orbital station. Three canonical geometric constraints govern safe proximity operations and attitude slews:
+Consider a chaser spacecraft with target-relative position $r \in \mathbb{R}^3$ and body-to-inertial attitude matrix $R \in \mathrm{SO}(3)$ operating near a target spacecraft or orbital station. Three geometric constraints govern safe proximity operations and attitude slews:
 
 1. **Convex line-of-sight (LoS) docking corridor.** Given a unit docking-axis vector $\hat e_{\mathrm{dock}} \in S^2$, corridor half-angle $\gamma \in (0, \pi/2)$, and docking port origin $r_{\mathrm{port}} \in \mathbb{R}^3$, the approach corridor is the convex second-order cone
 

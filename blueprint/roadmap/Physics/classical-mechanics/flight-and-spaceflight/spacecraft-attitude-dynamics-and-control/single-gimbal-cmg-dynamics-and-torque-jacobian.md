@@ -16,7 +16,7 @@ $$
 C(\delta) = \frac{\partial h_{\mathrm{cmg}}}{\partial \delta}(\delta) = h_0 \bigl[\hat t_1(\delta_1) \;\cdots\; \hat t_m(\delta_m)\bigr] \in \mathbb{R}^{3 \times m}.
 $$
 
-Neglecting gimbal-inertia reaction torques relative to the gyroscopic output torque $h_0 \dot\delta_i$ (the standard torque-amplification regime), the spacecraft attitude dynamics read
+Neglecting gimbal-inertia reaction torques relative to the gyroscopic output torque $h_0 \dot\delta_i$ (the torque-amplification regime), the spacecraft attitude dynamics read
 
 $$
 J \dot\omega + \omega \times \bigl(J\omega + h_{\mathrm{cmg}}(\delta)\bigr) = -C(\delta)\,\dot\delta + \tau_{\mathrm{ext}}.
