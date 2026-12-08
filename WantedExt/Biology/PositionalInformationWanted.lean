@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.PositionalInformation
 public import MathlibExt.InformationTheory.ConditionalEntropy
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -22,60 +23,30 @@ namespace WantedExt.Biology.PositionalInformationWanted
 open MeasureTheory
 open scoped ENNReal ContDiff
 
-/-- **Marginal readout density.** `∫ x in [0, L], pCond x g * pX x`: the conditional density at
-`g` averaged over position with weight `pX` on `[0, L]`. -/
-noncomputable def marginalDensity (k : ℕ) (L : ℝ) (pX : ℝ → ℝ)
-    (pCond : ℝ → (Fin k → ℝ) → ℝ) (g : Fin k → ℝ) : ℝ :=
-  ∫ x in Set.Icc 0 L, pCond x g * pX x
+/-- **Positional information as a nested density integral.** Let `μ` be the joint law of
+embryonic position in `[0, L]` and a noisy, possibly multigene readout in `ℝ^k`, with normalized
+measurable densities: the prior `pX` (possibly nonuniform), the conditional readout density
+`pCond` and the readout marginal `marginalDensity k L pX pCond`. If `μ` is absolutely continuous
+with respect to the product of its actual marginals and the stated integrability conditions hold,
+then the mutual information `InformationTheory.measureMutualInformation μ`, in bits, is finite,
+equals the nested density-ratio integral `densityInformation k L pX pCond`, and is nonnegative.
 
-/-- **Nested density-ratio information integral.**
-`∫ x in [0, L], pX x * ∫ g, pCond x g * log₂ (pCond x g / marginalDensity k L pX pCond g)`,
-with `log₂ 0 = 0` and division by zero giving `0`. -/
-noncomputable def densityInformation (k : ℕ) (L : ℝ) (pX : ℝ → ℝ)
-    (pCond : ℝ → (Fin k → ℝ) → ℝ) : ℝ :=
-  ∫ x in Set.Icc 0 L, pX x *
-    ∫ g, pCond x g * Real.logb 2 (pCond x g / marginalDensity k L pX pCond g)
+For a scalar Gaussian channel with a uniform prior, a smooth strictly monotone mean profile,
+measurable positive noise, a nonzero derivative and log-integrability, the local positional error
+`noise x / |deriv mean x|` is positive on `[0, L]`, its local Gaussian error entropy is integrable
+on `[0, L]`, and `gaussianApproximation L mean noise` equals
+$\log_2 L - \frac{1}{L} \int_0^L \log_2\bigl(\sqrt{2 \pi e}\, \sigma_x(x)\bigr)\, dx$, where
+$\sigma_x(x)$ is `noise x / |deriv mean x|`. The approximation is intended for the regime
+`noise x ≪ |deriv mean x| * L`; no small-noise cutoff or approximation-error bound is asserted, and
+the approximation is not identified with the exact mutual information.
 
-/-- **Product of the position and readout marginals of a joint law.** The product of the images
-of `μ` under the two projections. -/
-noncomputable def productMarginals (k : ℕ) (μ : ProbabilityMeasure (ℝ × (Fin k → ℝ))) :
-    Measure (ℝ × (Fin k → ℝ)) :=
-  (μ.toMeasure.map Prod.fst).prod (μ.toMeasure.map Prod.snd)
-
-/-- **Linearized positional error of a noisy readout.** `noise x / |deriv mean x|`, which is `0`
-where the derivative of `mean` vanishes. -/
-noncomputable def positionalError (mean noise : ℝ → ℝ) (x : ℝ) : ℝ :=
-  noise x / |deriv mean x|
-
-/-- **Differential entropy, in bits, of a centered Gaussian error.** The differential entropy in
-bits of a centered Gaussian error with standard deviation `σ`. The intended use requires `σ > 0`. -/
-noncomputable def localGaussianErrorEntropy (σ : ℝ) : ℝ :=
-  -∫ y, Real.logb 2 (ProbabilityTheory.gaussianPDFReal 0 ⟨σ ^ 2, sq_nonneg σ⟩ y)
-    ∂ProbabilityTheory.gaussianReal 0 ⟨σ ^ 2, sq_nonneg σ⟩
-
-/-- **Small-noise Gaussian approximation to positional information.**
-`log₂ L - (1/L) * ∫ x in [0, L], localGaussianErrorEntropy (positionalError mean noise x)`. -/
-noncomputable def gaussianApproximation (L : ℝ) (mean noise : ℝ → ℝ) : ℝ :=
-  Real.logb 2 L - (1 / L) *
-    ∫ x in Set.Icc 0 L, localGaussianErrorEntropy (positionalError mean noise x)
-
-/-- Positional information is the finite Shannon mutual information, in bits, between embryonic
-position and a noisy, possibly multigene readout. Its defining data are a real value equal to
-`InformationTheory.measureMutualInformation` and to the nested density-ratio integral, together
-with finiteness and nonnegativity.
-
-For a scalar Gaussian channel with a uniform prior and a smooth strictly monotone mean profile,
-the local positional error is `noise x / |deriv mean x|`. The defining conditions also include
-the displayed formula for `gaussianApproximation`. Positive noise, a nonzero derivative and
-log-integrability are explicit regularity conditions for division, logarithms and finite
-integrals.
-
-Sources: J. O. Dubuis, G. Tkačik, E. F. Wieschaus, T. Gregor and W. Bialek,
+Source: J. O. Dubuis, G. Tkačik, E. F. Wieschaus, T. Gregor and W. Bialek,
 "Positional information, in bits", PNAS 110(41) (2013), 16301–16308, Eqs. (1)–(4),
-https://doi.org/10.1073/pnas.1315642110; G. Tkačik and T. Gregor,
-"The many bits of positional information", Development 148(2) (2021), dev176065, Box 1,
-https://doi.org/10.1242/dev.176065. -/
-public def_wanted positionalInformation (k : ℕ) (hk : 1 ≤ k)
+https://doi.org/10.1073/pnas.1315642110.
+
+Source: G. Tkačik and T. Gregor, "The many bits of positional information", Development 148(2)
+(2021), dev176065, Box 1, https://doi.org/10.1242/dev.176065. -/
+public theorem_wanted positionalInformation_eq_densityIntegral (k : ℕ) (hk : 1 ≤ k)
     (L : ℝ) (hL : 0 < L) (pX : ℝ → ℝ) (pCond : ℝ → (Fin k → ℝ) → ℝ)
     (μ : ProbabilityMeasure (ℝ × (Fin k → ℝ)))
     (hpX : Measurable pX)
@@ -100,10 +71,9 @@ public def_wanted positionalInformation (k : ℕ) (hk : 1 ≤ k)
       ((volume.restrict (Set.Icc 0 L)).prod volume))
     (hInner_integrable : ∀ᵐ x ∂volume.restrict (Set.Icc 0 L), Integrable
       (fun g => pCond x g * Real.logb 2 (pCond x g / marginalDensity k L pX pCond g)) volume) :
-    {I : ℝ // InformationTheory.measureMutualInformation μ ≠ ⊤ ∧
-      I = (InformationTheory.measureMutualInformation μ).toReal ∧
-      I = densityInformation k L pX pCond ∧
-      0 ≤ I ∧
+    InformationTheory.measureMutualInformation μ ≠ ⊤ ∧
+      (InformationTheory.measureMutualInformation μ).toReal = densityInformation k L pX pCond ∧
+      0 ≤ densityInformation k L pX pCond ∧
       ∀ (mean noise : ℝ → ℝ),
         k = 1 →
         (∀ x ∈ Set.Icc 0 L, pX x = 1 / L) →
@@ -121,6 +91,6 @@ public def_wanted positionalInformation (k : ℕ) (hk : 1 ≤ k)
           (Set.Icc 0 L) ∧
         gaussianApproximation L mean noise =
           Real.logb 2 L - (1 / L) * ∫ x in Set.Icc 0 L, Real.logb 2
-            (Real.sqrt (2 * Real.pi * Real.exp 1) * positionalError mean noise x)}
+            (Real.sqrt (2 * Real.pi * Real.exp 1) * positionalError mean noise x)
 
 end WantedExt.Biology.PositionalInformationWanted
