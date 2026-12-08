@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialCofinalDerivedLimit.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9396b86fb13a187888d078d8a8b4c811f84e2f8267a73fe2b88bcc05a3f1f0c6",
+      "rationale": "Earn full unbounded native Rlim cofinal invariance from original ordinary derivation, exact ceiling model transport and native exact restriction factors."
+    }
+  ]
+}

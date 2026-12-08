@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialTailFinsuppMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6cbaaa177e4acf5b25a86370e284cc9416e387b9532693d36b6a1c5eb78d4316",
+      "rationale": "Bind the actual native tail quotient and shifted-cone H1 maps to the nonzero distinct offset-one class and canonical first-derived-limit readout."
+    }
+  ]
+}

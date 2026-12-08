@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialTailDifference.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c48934925aa53c2e2939a1bb9a8c80fd62d7565a18ecde4d00fc28964487780f",
+      "rationale": "Bind original product-coordinate selection to the native tail difference square and actual difference-cokernel tail map."
+    }
+  ]
+}

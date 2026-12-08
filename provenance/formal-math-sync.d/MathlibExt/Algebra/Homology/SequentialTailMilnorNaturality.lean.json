@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialTailMilnorNaturality.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "09706c7bc4e01a1976c4bfea0e9b80830ace3df2375d2a6f504e68d5e06e0517",
+      "rationale": "Finite-tail maps on first derived inverse limits are natural in inverse-system maps and commute with right-exact coefficient comparison. Exact coefficients commute with the two Milnor endpoints; preservation of the indicated products or limits gives inverse coefficient naturality. Existing product selection, quotient projections, homology coefficient isomorphisms, middle and unbounded-derived-limit squares are reused."
+    }
+  ]
+}

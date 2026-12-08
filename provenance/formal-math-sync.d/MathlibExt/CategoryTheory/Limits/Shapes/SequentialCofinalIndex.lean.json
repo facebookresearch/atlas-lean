@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialCofinalIndex.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "62a35f8051f2129e32ea5ff78ff1638d32c20f639e436545310a2cde7c0655f2",
+      "rationale": "Construct the actual monotone cofinal index and least ceiling adjunction, then reuse native initiality for the original index functor."
+    }
+  ]
+}
