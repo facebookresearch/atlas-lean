@@ -25676,6 +25676,7 @@
   "WantedExt/Biology/MulticopyPlasmidEstablishmentWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/MultilayerDecomposabilityWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MultilayerPageRankWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "WantedExt/Biology/MultilayerSISThresholdWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/MultiscaleR0Wanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Within-host viral dynamics"},
   "WantedExt/Biology/MultisensoryCausalInferenceWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
