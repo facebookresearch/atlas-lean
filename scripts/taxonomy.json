@@ -25757,6 +25757,7 @@
   "WantedExt/Biology/TightlyCoupledPeriodicMotorWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/TimeVaryingDynamicNetworkWanted": {"to": "Biology/mathematical-neuroscience", "title": "Time-varying dynamic network model"},
   "WantedExt/Biology/TraceNormalizedWishartWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
+  "WantedExt/Biology/TracingDelayWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Branching-process approximation of early epidemics"},
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/TransEthnicFineMappingWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/TransferEntropyDelayWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
