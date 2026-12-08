@@ -1,6 +1,6 @@
 # Contiguous-separating capacity of a grid code
 
-**Setting.** Discretize one-dimensional space into positions $j\in\mathbb Z$ and encode them with $M$ grid modules of integer periods $\lambda=(\lambda_1,\dots,\lambda_M)$, as in the [modular grid code](linearly-separable-dichotomies-of-a-modular-grid-code.md). Let $J_\lambda=\operatorname{diag}(J_{\lambda_1},\dots,J_{\lambda_M})$ be the block-diagonal shift whose block $J_{\lambda_m}$ is the cyclic permutation matrix of order $\lambda_m$. The grid-cell activity matrix $A_\lambda$ has columns $c_j=J_\lambda^{\,j-1}c_1$, one per position, up to its period $L=\operatorname{lcm}(\lambda_1,\dots,\lambda_M)$. The contiguous-separating capacity $l^*$ is the largest $l$ such that every dichotomy of every $l$ contiguous positions is linearly separable (realizable by a place-cell perceptron).
+**Setting.** Discretize one-dimensional space into positions $j\in\mathbb Z$ and encode them with $M$ grid modules of integer periods $\lambda=(\lambda_1,\dots,\lambda_M)$, as in the [modular grid code](span-and-dimension-of-the-grid-code.md). Let $J_\lambda=\operatorname{diag}(J_{\lambda_1},\dots,J_{\lambda_M})$ be the block-diagonal shift whose block $J_{\lambda_m}$ is the cyclic permutation matrix of order $\lambda_m$. The grid-cell activity matrix $A_\lambda$ has columns $c_j=J_\lambda^{\,j-1}c_1$, one per position, up to its period $L=\operatorname{lcm}(\lambda_1,\dots,\lambda_M)$. The contiguous-separating capacity $l^*$ is the largest $l$ such that every dichotomy of every $l$ contiguous positions is linearly separable (realizable by a place-cell perceptron).
 
 **Theorem.** $l^*=\operatorname{rank}A_\lambda$, and
 
@@ -12,7 +12,12 @@ So the range over which place fields can be arranged arbitrarily scales like the
 
 ## Depends on
 
-- [Linearly separable dichotomies of a modular grid code](linearly-separable-dichotomies-of-a-modular-grid-code.md)
+- [Span and dimension of the grid code](span-and-dimension-of-the-grid-code.md)
+- [Non-negative and zero-threshold perceptron forms](non-negative-and-zero-threshold-perceptron-forms.md)
+- [Grid-code convex hull as a product of simplices](grid-code-convex-hull-as-a-product-of-simplices.md)
+- [Two-module dichotomy count via Stirling numbers](two-module-dichotomy-count-via-stirling-numbers.md)
+- [Diagonal asymptotics of two-module dichotomies](diagonal-asymptotics-of-two-module-dichotomies.md)
+- [Number of two-field arrangements of a grid code](number-of-two-field-arrangements-of-a-grid-code.md)
 
 ## Expansion
 
