@@ -99,11 +99,13 @@ probabilistic grammar, the probabilities as estimated from corpus frequencies, a
 difficulty as surprisal are modeling assumptions; whether they predict garden-path
 effects in human reading is an empirical claim about a particular grammar.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Surprisal of a word in its context](word-surprisal.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Surprisal of a word in its context](word-surprisal.md)
 
