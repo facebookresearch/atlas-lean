@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.SolubleProductMinimaxKourovka9Problem54Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.54 (D. J. S.
-Robinson). UnsolvedMath record UM-00700587 (`KOU-9.54`), dataset ulamai/UnsolvedMath v1.8.0.
+Robinson). UnsolvedMath record UM-00700587 (`KOU-9.54`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G = HK` means that every element is a product `hk` (`(H : Set G) * K = univ`). Minimax groups are
 the 12.90 entry's `IsMinimax`: a finite series `1 = G₀ ⊴ G₁ ⊴ ⋯ ⊴ Gₙ = G` each of whose factors
