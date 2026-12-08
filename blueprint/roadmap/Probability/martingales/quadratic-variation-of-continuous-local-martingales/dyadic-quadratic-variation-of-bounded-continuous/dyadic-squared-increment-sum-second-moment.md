@@ -1,6 +1,6 @@
 # Uniform second-moment bound for dyadic squared increments
 
-Let $M$ be a real martingale with continuous paths for a filtration satisfying the usual conditions, and suppose $|M_t|\le K$ for every $t\ge0$ outside a single null set, with $K>0$. For an integer $n\ge0$ and $T\ge0$, define
+Let $M$ be a real martingale with continuous paths for a filtration satisfying the usual conditions. Suppose $M_0=0$ almost surely and, outside a single null set, $|M_t|\le K$ for every $t\ge0$, where $K>0$. For an integer $n\ge0$ and $T\ge0$, define
 
 $$
 Q_T^n=\sum_{j\ge0}\bigl(M_{T\wedge(j+1)2^{-n}}-M_{T\wedge j2^{-n}}\bigr)^2.
