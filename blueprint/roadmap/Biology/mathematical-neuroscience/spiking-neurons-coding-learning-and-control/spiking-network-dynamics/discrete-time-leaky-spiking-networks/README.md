@@ -1,3 +1,4 @@
 # Discrete-time leaky spiking networks
 
-- [Generic periodicity of the Beslon–Mazet–Soula spiking network](generic-periodicity-of-the-beslon-mazet-soula-spiking-network.md)
+- [Asymptotic trichotomy of the BMS spiking network](asymptotic-trichotomy-of-the-bms-spiking-network.md)
+- [Generic periodicity of the BMS spiking network](generic-periodicity-of-the-bms-spiking-network.md)

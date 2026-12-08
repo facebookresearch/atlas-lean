@@ -1,3 +1,5 @@
 # Inhibitory neuron networks as piecewise contractive maps
 
-- [Generic periodicity of networks of inhibitory neurons via piecewise contractive maps](generic-periodicity-of-inhibitory-neuron-networks.md)
+- [Generic periodicity of piecewise contractions](generic-periodicity-of-piecewise-contractions.md)
+- [Return map of inhibitory networks is contractive](return-map-of-inhibitory-networks-is-contractive.md)
+- [Generic periodicity of inhibitory networks](generic-periodicity-of-inhibitory-networks.md)

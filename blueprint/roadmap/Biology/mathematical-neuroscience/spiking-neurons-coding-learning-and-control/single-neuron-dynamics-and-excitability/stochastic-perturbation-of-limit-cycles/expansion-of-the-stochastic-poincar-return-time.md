@@ -1,0 +1,15 @@
+# Expansion of the stochastic Poincaré return time
+
+This page concerns the time a trajectory of a limit-cycle oscillator perturbed by small white noise takes to return to a section transversal to the cycle. It asks how this return time depends on the starting deviation from the cycle and on the noise.
+
+**Setting.** Consider an autonomous system $\dot y=f(y)$ in $\mathbb R^n$ with an exponentially stable periodic orbit $\mathcal O=\{u(\theta):\theta\in\mathbb R/\mathbb Z\}$ of period $1$. Here $u$ is a periodic solution with $\dot u(\theta)\neq0$ for all $\theta$. The system is perturbed by small white noise: $dy=f(y)\,dt+\sigma g(y)\,dW_t$, understood in the Itô sense, where $\sigma\ge0$ is the noise intensity and $W_t$ is a standard Wiener process in $\mathbb R^n$. The field $f$ is $C^2$ with partial derivatives up to second order uniformly bounded. The noise matrix $g(y)\in\mathbb R^{n\times n}$ is nondegenerate for every $y$, with $C^1$ entries whose partial derivatives are uniformly bounded.
+
+Write $d=n-1$. Near $\mathcal O$ use local coordinates $(\theta,\rho)$, given by $y=u(\theta)+Z(\theta)\rho$, with phase $\theta$ and transversal deviation $\rho\in\mathbb R^{d}$. Here the columns of $Z(\theta)\in\mathbb R^{n\times d}$ complete $v(\theta)=\dot u(\theta)/|\dot u(\theta)|$ to an orthonormal frame. Let $R(\theta)=Z(\theta)^{\top}Df(u(\theta))Z(\theta)-Z(\theta)^{\top}Z'(\theta)$, where $Df$ is the Jacobian of $f$. Let $X$, the fundamental matrix of the linearized transversal dynamics, be the solution of $\dot X(t)=R(t)X(t)$ with $X(0)=I$. Put $a(\theta)^{\top}=2|f(u(\theta))|^{-1}v(\theta)^{\top}\big(Df(u(\theta))\big)^{s}Z(\theta)$, where $M^{s}=(M+M^{\top})/2$ is the symmetric part of a matrix $M$. Put $b(t)^{\top}=-\int_0^t a(s)^{\top}X(s)X^{-1}(t)\,ds$, $k(\theta)=|f(u(\theta))|^{-2}g(u(\theta))^{\top}f(u(\theta))$ and $H(\theta)=g(u(\theta))^{\top}Z(\theta)$.
+
+The *stochastic Poincaré map* is defined by successive returns of the phase to the section $\theta=0$, which is the same as $\theta=1$. A trajectory starts on the section with transversal deviation $\rho_0$ at time $0$. Its first return time, the return time of one iteration of the map, is $\tau_\sigma=\inf\{t>1/2:\theta_t=1\}$. Over this first period define the Gaussian Itô integrals $\xi_1=\int_0^1k(s)^{\top}dW_s$, $\eta_1=\int_0^1X(1)X^{-1}(s)H(s)^{\top}dW_s$ and $\zeta_1=\xi_1-b(1)^{\top}\eta_1$. Here $O(\cdot)$ denotes a term bounded by a constant times its argument, and $o(\sigma)$ denotes a term small compared with $\sigma$, as $\sigma\to0$ and $\rho_0\to0$.
+
+**Lemma.** The return time per iteration satisfies $\tau_\sigma=1+b(1)^{\top}X(1)\rho_0-\sigma\zeta_1+o(\sigma)+O(|\rho_0|^2)$.
+
+## Sources
+
+- Pawel Hitczenko and Georgi S. Medvedev, "The Poincaré Map of Randomly Perturbed Periodic Motion", *Journal of Nonlinear Science* 23 (2013), 835–861, <https://doi.org/10.1007/s00332-013-9170-9>. Preprint version: arXiv:1206.0380 (2012), Lemma 3.2, <https://doi.org/10.48550/arXiv.1206.0380>.
