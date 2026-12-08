@@ -1,6 +1,6 @@
 # A functional submodel for Marx’s tiling formula
 
-Let $T$ be a finite Wang tile set and $\varphi_T$ Marx’s tiling formula. Let $M$ be a model on a product of two arbitrary nonempty Kripke frames (a $\mathbf K^2$ product model) in which $\varphi_T$ is true at every world. Then $M$ has a submodel $M^*$ whose frame is a substructure of the frame of $M$ in which both accessibility relations are commuting total functions. The model $M^*$ is an $\mathbf{Alt}^2$-model and $\varphi_T$ is true at every world of $M^*$.
+Let $T$ be a finite Wang tile set and $\varphi_T$ Marx’s tiling formula. Let $M$ be a model on a product of two arbitrary nonempty Kripke frames (a $\mathbf K^2$ product model) in which $\varphi_T$ is true at every world. Then there is a model $M^*$ on the same worlds as $M$, with the valuation of $M$, whose two accessibility relations are commuting total functions contained in the corresponding relations of $M$. The model $M^*$ is an $\mathbf{Alt}^2$-model and $\varphi_T$ is true at every world of $M^*$.
 
 ## Depends on
 
