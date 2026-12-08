@@ -24,3 +24,4 @@ Rational points of varieties over number fields: torsion and rank of elliptic cu
 - [Selmer bound for the elliptic curve 15a1](selmer-bound-for-the-elliptic-curve-15a1/README.md)
 - [Mordell–Weil rank lemmas](mordell-weil-rank/README.md)
 - [Birch and Swinnerton-Dyer conjecture](birch-and-swinnerton-dyer-conjecture/README.md)
+- [Local-to-global principles and obstructions](local-to-global-principles-and-obstructions/README.md)
