@@ -9,11 +9,13 @@ then an applicant with the lower current value $J_{-t}$ strictly prefers it:
 
 $$q_0 \bigl(J_0 - J_{-t}\bigr) > q_1 \bigl(J_1 - J_{-t}\bigr).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about real numbers; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 The proof is algebra; it cites no outside theorem. The difference of the two expected surpluses for the lower applicant is
 
