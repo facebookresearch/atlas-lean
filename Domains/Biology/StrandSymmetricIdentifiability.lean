@@ -66,14 +66,6 @@ def CompositionallyAsymmetric (π : Fin 4 → ℝ) : Prop :=
 private def S : Matrix (Fin 4) (Fin 4) ℝ :=
   Fin.revPerm.permMatrix ℝ
 
-/-- Entries of the reversal matrix. -/
-private theorem S_apply (i j : Fin 4) : S i j = if j = i.rev then 1 else 0 := by
-  have h : S i j = (if i.rev = j then (1 : ℝ) else 0) := by
-    simp [S, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
-      Fin.revPerm_apply]
-  have hc : (i.rev = j) ↔ (j = i.rev) := eq_comm
-  simpa [hc] using h
-
 /-- Left multiplication by `S` reverses row indices. -/
 private theorem S_mul (M : Matrix (Fin 4) (Fin 4) ℝ) (i j : Fin 4) :
     (S * M) i j = M i.rev j := by
@@ -151,11 +143,6 @@ private theorem isUnit_diagonal_of_pos (d : Fin 4 → ℝ) (h : ∀ i, 0 < d i) 
   rw [Matrix.isUnit_diagonal, Pi.isUnit_iff]
   intro i
   exact isUnit_iff_ne_zero.mpr (ne_of_gt (h i))
-
-/-- The inverse of an invertible matrix is a unit. -/
-private theorem isUnit_inv_of_isUnit_det (A : Matrix (Fin 4) (Fin 4) ℝ)
-    (hA : IsUnit A.det) : IsUnit A⁻¹ :=
-  IsUnit.of_mul_eq_one A (Matrix.nonsing_inv_mul A hA)
 
 /-- Cancellation of common invertible outer factors. -/
 private theorem cancel_middle (L M1 M2 R : Matrix (Fin 4) (Fin 4) ℝ)
@@ -310,8 +297,9 @@ private theorem lambda_injective (π : Fin 4 → ℝ)
       exact absurd hab e2
     · rfl
 
-/-- An invertible matrix intertwining `diagonal lam` with `diagonal lam'`, where `lam` is
-injective, has exactly one nonzero entry in each row, at an injective column `σ i`. -/
+/-- An invertible matrix intertwining `diagonal lam` with `diagonal lam'`,
+where `lam` is injective, has exactly one nonzero entry in each row, at an injective
+column `σ i`. -/
 private theorem monomial_of_intertwine (U : Matrix (Fin 4) (Fin 4) ℝ)
     (lam lam' : Fin 4 → ℝ) (hU : IsUnit U.det)
     (hlam : Function.Injective lam)
@@ -471,7 +459,7 @@ public theorem parameters_identifiable
   have hUdet : IsUnit U.det := by
     have hUunit : IsUnit U := by
       rw [hUdef]
-      exact hPa'_invertible.mul (isUnit_inv_of_isUnit_det Pa hAdet)
+      exact hPa'_invertible.mul (Matrix.isUnit_nonsing_inv_iff.mpr hPa_invertible)
     exact (Matrix.isUnit_iff_isUnit_det U).mp hUunit
   have hInter : U * Matrix.diagonal (fun i => (π i)⁻¹ * π i.rev)
       = Matrix.diagonal (fun i => (π' i)⁻¹ * π' i.rev) * U := by
