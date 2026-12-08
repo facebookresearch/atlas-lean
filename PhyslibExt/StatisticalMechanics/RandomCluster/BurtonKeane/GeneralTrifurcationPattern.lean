@@ -86,6 +86,25 @@ def exteriorOpenGraph (omega : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
 lemma exteriorOpenGraph_le (omega : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
     exteriorOpenGraph omega n ≤ openSubgraph d omega := fun _ _ h => h.1
 
+/-- Setting a pattern `eta` on the bonds touching `B_n` leaves unchanged the open edges with both
+endpoints outside `B_n`. -/
+private lemma exteriorOpenGraph_setPattern (omega : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (eta : ConfigSpace ↥(StatMech.Ising.bondFinsetTouch d n)) :
+    exteriorOpenGraph (StatMech.FK.setPattern (StatMech.Ising.bondFinsetTouch d n) eta omega) n =
+      exteriorOpenGraph omega n := by
+  ext a b
+  change (openSubgraph d
+      (StatMech.FK.setPattern (StatMech.Ising.bondFinsetTouch d n) eta omega)).Adj a b ∧
+      a ∉ box d n ∧ b ∉ box d n ↔
+    (openSubgraph d omega).Adj a b ∧ a ∉ box d n ∧ b ∉ box d n
+  refine and_congr_left fun hout => ?_
+  have hnotI : s(a, b) ∉ StatMech.Ising.bondFinsetTouch d n := by
+    rw [StatMech.IsingFK.hbx_mem_bondFinsetTouch_iff]
+    push Not
+    intro _
+    exact hout
+  rw [openSubgraph_adj, openSubgraph_adj, StatMech.FK.setPattern_of_not_mem eta hnotI]
+
 lemma three_infinite_clusters_finite_pattern_canonical_trifurcation
     (omega : ConfigSpace (Sym2 (Site d))) (n : ℕ) (x : Fin 3 → Site d)
     (hx : ∀ i, x i ∈ box d n)
@@ -163,19 +182,8 @@ lemma three_infinite_clusters_finite_pattern_canonical_trifurcation
     toFun := embed
     map_rel' := fun {_ _} h => htreeOpen h
   }
-  have hE_le_U : E ≤ U := by
-    intro a b hab
-    have hnotI : s(a, b) ∉ I := by
-      change s(a, b) ∉ StatMech.Ising.bondFinsetTouch d n
-      rw [StatMech.IsingFK.hbx_mem_bondFinsetTouch_iff]
-      push Not
-      intro _
-      exact ⟨hab.2.1, hab.2.2⟩
-    change (openSubgraph d (StatMech.FK.setPattern I eta omega)).Adj a b
-    rw [openSubgraph_adj]
-    refine ⟨hab.1.1, ?_⟩
-    rw [StatMech.FK.setPattern_of_not_mem eta hnotI]
-    exact hab.1.2
+  have hE_eq : exteriorOpenGraph omega' n = E := exteriorOpenGraph_setPattern omega n eta
+  have hE_le_U : E ≤ U := hE_eq ▸ exteriorOpenGraph_le omega' n
   have hEsep : ∀ i j, i ≠ j →
       ¬ E.Reachable (embed (leaf i)) (embed (leaf j)) := by
     intro i j hij hr
@@ -223,10 +231,10 @@ lemma three_infinite_clusters_finite_pattern_canonical_trifurcation
   have hUdecomp : ∀ {a b}, U.Adj a b →
       E.Adj a b ∨ ∃ u v, T.Adj u v ∧ embed u = a ∧ embed v = b := by
     intro a b hab
-    dsimp only [U, omega'] at hab
-    rw [openSubgraph_adj] at hab
     by_cases htouch : a ∈ box d n ∨ b ∈ box d n
     · right
+      dsimp only [U, omega'] at hab
+      rw [openSubgraph_adj] at hab
       have hI : s(a, b) ∈ I :=
         StatMech.Lattice.mk_mem_bondFinsetTouch hab.1 htouch
       have hopen := hab.2
@@ -245,16 +253,8 @@ lemma three_infinite_clusters_finite_pattern_canonical_trifurcation
           · exact ⟨v, u, he.symm, hv, hu⟩
     · left
       push Not at htouch
-      have hnotI : s(a, b) ∉ I := by
-        change s(a, b) ∉ StatMech.Ising.bondFinsetTouch d n
-        rw [StatMech.IsingFK.hbx_mem_bondFinsetTouch_iff]
-        push Not
-        intro _
-        exact ⟨htouch.1, htouch.2⟩
-      have hopen := hab.2
-      rw [StatMech.FK.setPattern_of_not_mem eta hnotI] at hopen
-      change E.Adj a b
-      exact ⟨⟨hab.1, hopen⟩, htouch.1, htouch.2⟩
+      rw [← hE_eq]
+      exact ⟨hab, htouch.1, htouch.2⟩
   have hUsep := tree_exterior_amalgam_separated T E U embed hembed hub leaf
     hTcut hEsep hEonly hUdecomp
   have hE_le_Ucut : E ≤ U.deleteIncidenceSet (embed hub) := by
@@ -395,13 +395,9 @@ lemma three_sites_finite_pattern_trifurcation
     ∃ (eta : ConfigSpace ↥(StatMech.Ising.bondFinsetTouch d n)) (hub : Site d),
       IsTrifurcation d
         (StatMech.FK.setPattern (StatMech.Ising.bondFinsetTouch d n) eta omega) hub := by
-  let x : Fin 3 → Site d := ![a, b, c]
-  apply three_infinite_clusters_finite_pattern_trifurcation omega n x
-  · intro i
-    fin_cases i <;> assumption
-  · intro i
-    fin_cases i <;> assumption
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [x, ne_comm]
+  obtain ⟨eta, hub, h⟩ :=
+    three_sites_finite_pattern_canonical_trifurcation
+      omega n a b c ha hb hc hia hib hic hab hac hbc
+  exact ⟨eta, hub, ctc2_isTrifurcation_of_canonical h⟩
 
 end StatMech.Percolation

@@ -30,6 +30,9 @@ function with a rounded linear perturbation on its second half. For each gap bet
 endpoints, we bound both the number of possible left endpoints and the number of slopes
 giving the same sum. Averaging gives a slope with at most `28 * m ^ 2` equal pairs among
 `m ^ 2` intervals. Cauchy–Schwarz then gives at least `m ^ 2 / 28` distinct sums.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-356`), CC BY 4.0.
 -/
 
 @[expose] public section
@@ -328,8 +331,8 @@ private lemma card_le_image_mul_collisions (m t : ℕ) :
     _ = _ := by rw [he]
 
 /--
-**Erdős Problem 356 has a positive answer.** There is a real number $c > 0$ such that for all
-sufficiently large $n \in \mathbb{N}$ there exist $k \in \mathbb{N}$ and natural numbers
+**Erdős Problem 356, as a statement.** There is a real number $c > 0$ such that for all sufficiently
+large $n \in \mathbb{N}$ there exist $k \in \mathbb{N}$ and natural numbers
 $a_0 < a_1 < \dots < a_{k-1}$ with $1 \le a_i \le n$ for every $i$, whose set of consecutive sums
 $a_u + a_{u+1} + \dots + a_v$ (for $u \le v$) has at least $c n^2$ elements.
 

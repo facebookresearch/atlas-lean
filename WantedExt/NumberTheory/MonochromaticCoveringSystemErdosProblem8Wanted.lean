@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.MonochromaticCoveringSystemErdosProblem8Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #8, https://www.erdosproblems.com/8 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006678 (`EP-8`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006678 (`EP-8`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A covering system is a finite set of residue classes `a mod m` covering `ℤ` (`MathlibExt`'s
 `Int.IsCoveringSystem`, classes as pairs `(a, m)`), here with distinct moduli `m ≥ 2` (Erdős's
