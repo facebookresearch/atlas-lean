@@ -21,9 +21,12 @@ namespace WantedExt.Biology.ThreeCompartmentMammillaryWanted
 
 /-- The predicate recognizing a three-compartment mammillary pharmacokinetic model with an
  effect site and a Hill response. `A1`, `A2`, and `A3` are the central, fast peripheral, and
- slow peripheral amounts; their concentrations are the amounts divided by the positive
+ slow peripheral amounts, nonnegative at every nonnegative time; their concentrations
+ `C1 = A1 / V1`, `C2 = A2 / V2` and `C3 = A3 / V3` are the amounts divided by the positive
  volumes `V1`, `V2`, and `V3`. `CL` is elimination clearance, `Q2` and `Q3` are exchange
- clearances, and the nonnegative infusion `u` enters the central compartment.
+ clearances, and the nonnegative infusion `u` enters the central compartment: the amounts solve
+ `A1' = u - CL * C1 - Q2 * (C1 - C2) - Q3 * (C1 - C3)`, `A2' = Q2 * (C1 - C2)` and
+ `A3' = Q3 * (C1 - C3)`.
 
  Plasma concentration `Cp` is the central concentration. The effect-site concentration `Ce`
  is the existing `effectConc` with positive lag rate `ke0` and nonnegative initial value `Ce0`,
@@ -32,8 +35,9 @@ namespace WantedExt.Biology.ThreeCompartmentMammillaryWanted
 
  All conditions concern nonnegative time. Derivatives are taken within that domain, including
  the right derivative at zero. The amount equations therefore enforce continuity there,
- ensuring that the plasma input in `effectConc` is integrable on every bounded time interval.
- No sign condition on the clearances or the response increment is imposed by this definition.
+ ensuring that the plasma input in `effectConc` is integrable on every bounded interval of
+ nonnegative time. No sign condition on the clearances or the response increment is imposed by
+ this definition.
 
  Source: M. M. Sahinovic, M. M. R. F. Struys and A. R. Absalom,
  *Clinical pharmacokinetics and pharmacodynamics of propofol*, Clinical Pharmacokinetics 57
