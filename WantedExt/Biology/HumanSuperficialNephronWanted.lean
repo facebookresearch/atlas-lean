@@ -17,24 +17,33 @@ public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 
 namespace WantedExt.Biology.HumanSuperficialNephronWanted
 
-/-- The fifteen transported species; interstitial protein is recorded separately. -/
+/-- The fifteen transported species: Na⁺ (`sodium`), K⁺ (`potassium`), Cl⁻ (`chloride`), HCO₃⁻
+(`bicarbonate`), H₂CO₃ (`carbonicAcid`), CO₂ (`carbonDioxide`), HPO₄²⁻ (`hydrogenPhosphate`), H₂PO₄⁻
+(`dihydrogenPhosphate`), urea, NH₃ (`ammonia`), NH₄⁺ (`ammonium`), H⁺ (`hydrogen`), HCO₂⁻
+(`formate`), H₂CO₂ (`formicAcid`) and glucose. Interstitial protein is recorded separately. -/
 inductive Solute
   | sodium | potassium | chloride | bicarbonate | carbonicAcid | carbonDioxide
   | hydrogenPhosphate | dihydrogenPhosphate | urea | ammonia | ammonium
   | hydrogen | formate | formicAcid | glucose
   deriving DecidableEq
 
-/-- Species to which the individual, non-reacting solute inflow condition applies. -/
+/-- The species to which the individual, non-reacting solute inflow condition applies: Na⁺
+(`sodium`), K⁺ (`potassium`), Cl⁻ (`chloride`), urea and glucose. -/
 def NonReacting (k : Solute) : Prop :=
   k = .sodium ∨ k = .potassium ∨ k = .chloride ∨ k = .urea ∨ k = .glucose
 
-/-- The nine segments of the superficial nephron and its collecting duct. -/
+/-- The nine segments of the superficial nephron and its collecting duct: proximal tubule,
+descending limb, medullary and cortical thick ascending limbs, distal convoluted tubule, connecting
+tubule, and cortical, outer-medullary and inner-medullary collecting ducts. -/
 inductive Segment
   | proximalTubule | descendingLimb | medullaryThickAscendingLimb
   | corticalThickAscendingLimb | distalConvolutedTubule | connectingTubule
   | corticalCollectingDuct | outerMedullaryCollectingDuct | innerMedullaryCollectingDuct
 
-/-- Segment length in cm and luminal diameter in μm, in that order. -/
+/-- Segment length in cm and luminal diameter in μm, in that order: proximal tubule (1.7, 37),
+descending limb (0.32, 26), medullary thick ascending limb (0.5, 26), cortical thick ascending limb
+(0.5, 26), distal convoluted tubule (0.2, 20), connecting tubule (0.4, 24), cortical collecting duct
+(0.4, 45), outer-medullary collecting duct (0.5, 45), inner-medullary collecting duct (1.2, 50). -/
 def segmentGeometry : Segment → ℝ × ℝ
   | .proximalTubule => (1.7, 37)
   | .descendingLimb => (0.32, 26)
@@ -46,7 +55,9 @@ def segmentGeometry : Segment → ℝ × ℝ
   | .outerMedullaryCollectingDuct => (0.5, 45)
   | .innerMedullaryCollectingDuct => (1.2, 50)
 
-/-- The concentration rows of the interstitial table, together with dimensionless pH. -/
+/-- The concentration rows of the interstitial table, together with dimensionless pH: Na⁺, K⁺, Cl⁻,
+HCO₃⁻, H₂CO₃, CO₂, the phosphate total HPO₄²⁻ + H₂PO₄⁻, urea, the ammonia total NH₃ + NH₄⁺, the
+formate total HCO₂⁻ + H₂CO₂, glucose, protein, and pH. -/
 inductive Quantity
   | sodium | potassium | chloride | bicarbonate | carbonicAcid | carbonDioxide
   | phosphateTotal | urea | ammoniaTotal | formateTotal | glucose | protein | pH
@@ -73,8 +84,11 @@ def Composition.observe (c : Composition) : Quantity → ℝ
   | .protein => c.proteinMM
   | .pH => c.pH
 
-/-- Cortex, outer–inner medullary boundary, and papillary-tip values, in that order.
-Concentrations are in mM, including grouped totals; the pH row is dimensionless. -/
+/-- Cortex, outer–inner medullary boundary, and papillary-tip values, in that order. Concentrations
+are in mM, including grouped totals; the pH row is dimensionless. Na⁺ (140, 299, 239); K⁺ (4, 8,
+15); Cl⁻ (100, 280.4, 236.5); HCO₃⁻ (25, 25, 25); H₂CO₃ (0.00441, 0.00441, 0.00441); CO₂ (1.45,
+1.45, 1.45); HPO₄²⁻ + H₂PO₄⁻ (1.45, 1.45, 1.45); urea (5, 60, 200); NH₃ + NH₄⁺ (1, 3.9, 8.95); HCO₂⁻
++ H₂CO₂ (1, 1, 1); glucose (5, 6.25, 7.5); protein (2, 2, 2); pH (7.4, 7.4, 7.3). -/
 def boundaryValues : Quantity → ℝ × ℝ × ℝ
   | .sodium => (140, 299, 239)
   | .potassium => (4, 8, 15)
@@ -90,9 +104,15 @@ def boundaryValues : Quantity → ℝ × ℝ × ℝ
   | .protein => (2, 2, 2)
   | .pH => (7.4, 7.4, 7.3)
 
-/-- Calibration data. `Cortex` labels cortical locations without imposing a cortical geometry.
-The medullary coordinate is depth in mm; population-profile coordinates are distance in cm.
-Flows are per tubule in nl/min, and luminal concentrations are in mM. -/
+/-- Calibration data: a segment geometry (length, diameter); the outer, inner and total medullary
+lengths; the connecting-tubule fraction and the inner-medullary collecting ducts per nephron, as
+functions of distance from the segment's entrance; the flows at the connecting-tubule exit and the
+cortical-collecting-duct entrance and the luminal solute concentrations there; the single-nephron
+filtration rate; the proximal inflow pressure; the proximal inflow composition; and the interstitial
+composition at each cortical location and at each medullary depth. `Cortex` labels cortical
+locations without imposing a cortical geometry. The medullary coordinate is depth in mm;
+population-profile coordinates are distance in cm. Flows are per tubule in nl/min, luminal
+concentrations are in mM, and the pressure is in mmHg. -/
 structure CalibrationData (Cortex : Type) where
   geometry : Segment → ℝ × ℝ
   outerMedullaMm : ℝ
@@ -110,8 +130,20 @@ structure CalibrationData (Cortex : Type) where
   cortical : Cortex → Composition
   medullary : ℝ → Composition
 
-/-- The page's calibration constraints. Individual buffer splits and cortical ammonia
-variation are unspecified; interpolation applies to the prescribed table observables. -/
+/-- The calibration constraints: the geometry is `segmentGeometry`; the outer, inner and total
+medullary lengths are 5, 12 and 17 mm, with 17 = 5 + 12; the connecting-tubule length `L` is
+positive and the connecting-tubule fraction at distance `x` is `2 ^ (-3.32 * x / L)` for `0 ≤ x ≤
+L`; the inner-medullary collecting-duct length `L'` is positive and the ducts per nephron at
+distance `x` are `0.1 * (1 - 0.95 * (x / L') ^ 2) * exp (-2.75 * x / L')` for `0 ≤ x ≤ L'`; the
+cortical-collecting-duct entrance flow is 10 times the connecting-tubule exit flow, and for each
+non-reacting species the entrance flow times the entrance concentration is 10 times the exit flow
+times the exit concentration; the filtration rate is 100 nl/min and the proximal pressure 21 mmHg;
+the proximal inflow has the solute concentrations and pH of the marked cortical location `c₀` and no
+protein; each table observable takes the cortex value of `boundaryValues` at `c₀` and at medullary
+depth 0, the boundary value at depth 5 and the papillary-tip value at depth 17, and is the linear
+interpolation of these values in depth on [0, 5] and on [5, 17]; every cortical location has the
+solute concentrations (ammonia and ammonium excepted), protein and pH of `c₀`; and `Solute` has
+fifteen elements. Individual buffer splits and cortical ammonia variation are unspecified. -/
 structure IsCalibrated (Cortex : Type) (c₀ : Cortex) (d : CalibrationData Cortex) : Prop where
   solute_count : Nonempty (Solute ≃ Fin 15)
   geometry : ∀ s : Segment, d.geometry s = segmentGeometry s
