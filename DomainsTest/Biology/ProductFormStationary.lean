@@ -218,7 +218,7 @@ def testN2 : ReactionNetwork (Fin 2) (Fin 2) where
   src := fun r s => if s = 0 then (if r = 0 then 0 else 2) else 0
   prod := fun r s => if s = 0 then (if r = 0 then 2 else 0) else 0
 
-/-- Reactant gcds: two for the dimerized species, one for the spectator. -/
+/-- Exponents α: two, the reactant gcd, for the dimerized species; one for the spectator, whose reactant gcd is zero. -/
 def testAlpha2 : Fin 2 → ℕ := fun s => if s = 0 then 2 else 1
 
 /-- A non-mass-action rate vanishing below two molecules, mass action on the spectator. -/
