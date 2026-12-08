@@ -67,7 +67,8 @@ namespace OpenConjectures.NumberTheory.OeisA271510
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z, w) ∈ ℕ⁴ with x ≥ y, x² + y² + z² + w² = n and x² + 8y² + 16z² a
+square. -/
 def diagonalRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let is_square (k : ℕ) : Prop := k.sqrt * k.sqrt = k
   let bound := n.sqrt
@@ -81,10 +82,12 @@ def diagonalRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
     x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = n ∧
     x ≥ y ∧
     is_square (x ^ 2 + 8 * y ^ 2 + 16 * z ^ 2)
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A271510 (i)): `diagonalRestrictedFourSquareRepresentationCount n` > 0 for
+every natural n. -/
 def diagonalSquareFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < diagonalRestrictedFourSquareRepresentationCount n
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A271510 (iii)): for each of the eight listed pairs (b, c), every natural
+n is x² + y² + z² + w² with x, y, z, w ∈ ℕ, x ≥ y and 9x² + by² + cz² a square. -/
 def weightedDiagonalFourSquareUniversality : Prop :=
   ∀ (b c : ℕ), (b = 48 ∧ c = 112) ∨
   (b = 63 ∧ c = 7) ∨
@@ -98,7 +101,8 @@ def weightedDiagonalFourSquareUniversality : Prop :=
     x^2 + y^2 + z^2 + w^2 = n ∧
     x ≥ y ∧
     IsSquare (9*x^2 + b*y^2 + c*z^2)
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A271510 (iv)): the same with 16x² + by² + cz² and the five listed
+pairs. -/
 def weightedSecondDiagonalFourSquareUniversality : Prop :=
   ∀ (b c : ℕ), (b = 80 ∧ c = 25) ∨
   (b = 81 ∧ c = 48) ∨

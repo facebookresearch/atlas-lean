@@ -68,7 +68,8 @@ namespace OpenConjectures.NumberTheory.OeisA281939
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z) ∈ ℕ³ and w ∈ ℤ with x² + y² + z² + w² = n and both x − y and 3z + w
+squares (so nonnegative). -/
 noncomputable def signedLinearFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let B : ℕ := n.sqrt
   let n_int : ℤ := n
@@ -90,7 +91,8 @@ noncomputable def signedLinearFourSquareRepresentationCount (n : ℕ) : ℕ :=
     is_perfect_square (3 * z_z + w)
   ).card
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A281939 (i)): `signedLinearFourSquareRepresentationCount n` > 0 for every
+natural n. -/
 def signedLinearFourSquareUniversality : Prop :=
   ∀ n : ℕ, signedLinearFourSquareRepresentationCount n > 0
 

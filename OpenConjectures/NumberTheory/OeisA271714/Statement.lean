@@ -64,7 +64,8 @@ namespace OpenConjectures.NumberTheory.OeisA271714
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (w, x, y, z) ∈ ℕ⁴ with w > 0, w² + x² + y² + z² = n and (10w + 5x)² + (12y + 36z)²
+a square. -/
 def pythagoreanRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let S := range (n.sqrt + 1)
   S.sum fun w =>
@@ -75,11 +76,14 @@ def pythagoreanRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
     then 1
     else 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A271714 (i)): `pythagoreanRestrictedFourSquareRepresentationCount n` > 0
+for every n > 0. -/
 def pythagoreanFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < n → pythagoreanRestrictedFourSquareRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A271714 (i)), read as an equivalence: for every natural n,
+`pythagoreanRestrictedFourSquareRepresentationCount n` = 1 exactly when n > 0 and n ∈ {7, 9, 19, 49,
+133, 589}, n = 2^k, n = 3·2^k, or n = 4^k·q with q ∈ {14, 67, 71, 199}. -/
 def pythagoreanFourSquareSingletonClassification : Prop :=
   ∀ n : ℕ, pythagoreanRestrictedFourSquareRepresentationCount n = 1 ↔ 0 < n ∧ (n ∈ ({7, 9, 19, 49,
   133, 589} : Set ℕ) ∨ (∃ k : ℕ, n = 2 ^ k) ∨ (∃ k : ℕ, n = 3 * 2 ^ k) ∨ (∃ k q : ℕ, q ∈ ({14, 67,

@@ -64,7 +64,8 @@ namespace OpenConjectures.NumberTheory.OeisA282542
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z, w) ∈ ℕ⁴ with x² + y² + z² + w² = n, x + 3y + 5z a square and at least
+one of y, z, w a square. -/
 def squareCoordinateLinearFourSquareRepresentationCount (n : ℕ) : ℕ :=
   (range (Nat.sqrt n + 1)).sum fun x =>
     (range (Nat.sqrt n + 1)).sum fun y =>
@@ -75,7 +76,8 @@ def squareCoordinateLinearFourSquareRepresentationCount (n : ℕ) : ℕ :=
              (IsSquare y ∨ IsSquare z ∨ IsSquare w)
           then 1 else 0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A282542): `squareCoordinateLinearFourSquareRepresentationCount n` > 0 for
+every natural n. -/
 def squareCoordinateLinearFourSquareUniversality : Prop :=
   ∀ (n : ℕ), squareCoordinateLinearFourSquareRepresentationCount n > 0
 

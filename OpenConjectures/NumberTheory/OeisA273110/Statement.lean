@@ -64,7 +64,8 @@ namespace OpenConjectures.NumberTheory.OeisA273110
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z, w) ∈ ℕ⁴ with y > 0, y ≥ z ≤ w, x² + y² + z² + w² = n and (x + 4y + 4z)²
++ (9x + 3y + 3z)² a square. -/
 def pythagoreanLegFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let d : ℕ := n
   Finset.sum (Finset.range (d + 1)) fun x =>
@@ -82,11 +83,14 @@ def pythagoreanLegFourSquareRepresentationCount (n : ℕ) : ℕ :=
 def A273110_set_M : Set ℕ :=
   {1, 7, 23, 31, 39, 47, 55, 71, 79, 119, 151, 191, 311, 671}
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A273110 (i)): `pythagoreanLegFourSquareRepresentationCount n` > 0 for
+every n > 0. -/
 def pythagoreanLegFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < n → pythagoreanLegFourSquareRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A273110 (i)), read as an equivalence: for every natural n,
+`pythagoreanLegFourSquareRepresentationCount n` = 1 exactly when n = 4^k·m with m ∈
+`A273110_set_M`. -/
 def pythagoreanLegFourSquareSingletonClassification : Prop :=
   ∀ n : ℕ, pythagoreanLegFourSquareRepresentationCount n = 1 ↔ ∃ k m : ℕ, m ∈ A273110_set_M ∧ n =
   4 ^ k * m

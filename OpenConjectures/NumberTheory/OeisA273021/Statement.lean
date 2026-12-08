@@ -63,7 +63,8 @@ namespace OpenConjectures.NumberTheory.OeisA273021
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z, w) ∈ ℕ⁴ with w > 0, x ≤ y, x² + y² + z² + w² = n and 2xy + yz − zw − wx
+a square (so nonnegative). -/
 def signedBilinearFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let B : ℕ := Nat.sqrt n + 1
   (Finset.range B).sum fun x =>
@@ -91,11 +92,14 @@ def a273021_is_one_value (n : ℕ) : Prop :=
   n ∈ a273021_S0 ∨
   ∃ k : ℕ, ∃ m : ℕ, m ∈ a273021_M ∧ n = 4^k * m
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A273021 (i)): `signedBilinearFourSquareRepresentationCount n` > 0 for
+every n > 0. -/
 def signedBilinearFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < n → signedBilinearFourSquareRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A273021 (i)), read as an equivalence: for n > 0,
+`signedBilinearFourSquareRepresentationCount n` = 1 exactly when n ∈ `a273021_S0` or n = 4^k·m with
+m ∈ `a273021_M`. -/
 def signedBilinearFourSquareSingletonClassification : Prop :=
   ∀ n : ℕ, 0 < n → (signedBilinearFourSquareRepresentationCount n = 1 ↔ a273021_is_one_value n)
 

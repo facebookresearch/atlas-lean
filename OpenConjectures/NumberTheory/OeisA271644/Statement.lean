@@ -65,7 +65,8 @@ open Nat Int Finset
 /-- Square-root test for a nonnegative integer to be a perfect square. -/
 def is_square_check (k : ℕ) : Bool := k.sqrt * k.sqrt = k
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (w, x, y, z) ∈ ℕ⁴ with w > 0, w² + x² + y² + z² = n and wx + 2xy + 2yz a
+square. -/
 noncomputable def bilinearRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let B := n.sqrt + 1
   Finset.sum
@@ -81,11 +82,14 @@ noncomputable def bilinearRestrictedFourSquareRepresentationCount (n : ℕ) : �
               else 0
     )
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A271644 (i)): `bilinearRestrictedFourSquareRepresentationCount n` > 0 for
+every n > 0. -/
 def bilinearSquareFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < n → bilinearRestrictedFourSquareRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A271644 (i)), read as an equivalence: for n > 0,
+`bilinearRestrictedFourSquareRepresentationCount n` = 1 exactly when n ∈ {3, 7, 15, 47, 71, 379} or
+n is a power of 4. -/
 def bilinearSquareFourSquareSingletonClassification : Prop :=
   ∀ n : ℕ, 0 < n → (bilinearRestrictedFourSquareRepresentationCount n = 1 ↔ n = 3 ∨ n = 7 ∨ n = 15
   ∨ n = 47 ∨ n = 71 ∨ n = 379 ∨ (∃ k : ℕ, n = 4 ^ k))

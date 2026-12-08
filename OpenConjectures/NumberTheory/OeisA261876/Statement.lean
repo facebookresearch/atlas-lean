@@ -65,7 +65,8 @@ namespace OpenConjectures.NumberTheory.OeisA261876
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z, w) ∈ ℕ⁴ with z > 0, x² + y² + z² + w² = n and (5x² + 7y² + 9z²)·y·z a
+square. -/
 def weightedFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let is_square (k : ℕ) : Prop := IsSquare k
   (Finset.range (n + 1)).sum fun x =>
@@ -82,7 +83,8 @@ def weightedFourSquareRepresentationCount (n : ℕ) : ℕ :=
       else 0
     else 0
 
-/-- Closed source target over the stated nonnegative integer domain and explicit hypotheses. -/
+/-- Sun's conjecture (OEIS A261876 (i)): `weightedFourSquareRepresentationCount n` > 0 for every n >
+0. -/
 def weightedFourSquarePositivity : Prop :=
   ∀ n : ℕ, 0 < n → weightedFourSquareRepresentationCount n > 0
 

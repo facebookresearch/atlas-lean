@@ -5388,7 +5388,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA261876/Statement.lean",
-      "imported_sha256": "f6c6a7c9ae9c8a0cae0a315dbccf8bad80a3a9fbeb0ceeb80d688812e42b0472",
+      "imported_sha256": "d67e1e7c6f1fa203f18a4d794e5de2541e8ea836144ccb52d7d95309a67c11bf",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA261876.weightedFourSquarePositivity"
       ],
@@ -5851,7 +5851,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA268197/Statement.lean",
-      "imported_sha256": "eab4666d3088927682844828336c95f04cd3a14707aa89b3c899ec7e61725343",
+      "imported_sha256": "f1c631b7fc86ebf3a9e78488d5f5cb55eacb0c588ca9662bd5030659d1e5e5e9",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA268197.linearSquareFourSquareSingletonClassification"
@@ -6216,7 +6216,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA271510/Statement.lean",
-      "imported_sha256": "51dfe4002033498d907a7903be9ba33184ec53117a7bdc12f8a1812cfa3197a2",
+      "imported_sha256": "87d06aeaa39a64057481df53825a71a304276aa90f55b85e159c60bc7621b790",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA271510.diagonalSquareFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA271510.weightedDiagonalFourSquareUniversality",
@@ -6315,7 +6315,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA271644/Statement.lean",
-      "imported_sha256": "66eb0a881ca54ee22f13ffecce73dbcc569973d4dbd8e0c79ec0cb58371b6979",
+      "imported_sha256": "46efc0b18661fbd9d1dd62449f41f488342f5f0a991b5407540db6e0aa9f345b",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA271644.bilinearSquareFourSquareSingletonClassification"
@@ -6386,7 +6386,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA271714/Statement.lean",
-      "imported_sha256": "8291ad2ccc9f19b9a0b202849181228a0eb25960677fea339b4ba04a13e5cd68",
+      "imported_sha256": "89b4eda499613fbe7bb5956e028888ed18a161d9966021fc5382cc2d9a3a459b",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA271714.pythagoreanFourSquareSingletonClassification"
@@ -6457,7 +6457,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA273021/Statement.lean",
-      "imported_sha256": "67b07764338a210c3a9db765a0e108ad7cd86b3b499fcc6c84810c860df5c52a",
+      "imported_sha256": "8ebb5f048bb6e8eafd95b8510f0420b3606c741b5e0f84e24e764a3a33ec89bb",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA273021.signedBilinearFourSquareSingletonClassification"
@@ -6528,7 +6528,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA273110/Statement.lean",
-      "imported_sha256": "da6b0d883d1615359a8aefe04d70261ce09cfbebcc32226df5924f0f7ee7d2d6",
+      "imported_sha256": "3ab79b6ece790ec010b8cb74376897bdede2889364cdd35d70eb9ba99b5790f8",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA273110.pythagoreanLegFourSquareSingletonClassification"
@@ -6880,7 +6880,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA281939/Statement.lean",
-      "imported_sha256": "10ce3e3dc870163af47435b61996ef35666be502ce3452b6b468a76685028f9d",
+      "imported_sha256": "a223640dfb36fea445b10c67ff31e8034bf3ec872e2b78c4707695537fd66371",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA281939.signedLinearFourSquareUniversality"
       ],
@@ -6949,7 +6949,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA281977/Statement.lean",
-      "imported_sha256": "7c597d9725230959f4c5cdffd0831b88a5555bdd8b173303b9022fa0c433eb7e",
+      "imported_sha256": "7d6b79f56e060a63c706f2bdd79903f21ec7d587e87d3be77cea33631ae16963",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA281977.squareCoordinateFourSquareUniversality"
       ],
@@ -7022,7 +7022,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA282091/Statement.lean",
-      "imported_sha256": "dad8509075b814d4b7ea38503b5c1691aba127e005761418f77bd808a40baacb",
+      "imported_sha256": "430b2c7f41b09fdadded34893a60fb435b9351e599e2a517cacbde53dadd6bce",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA282091.parityOrderedCubicLinearFourSquareUniversality",
         "OpenConjectures.NumberTheory.OeisA282091.orderedCubicLinearFourSquareUniversality"
@@ -7093,7 +7093,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA282542/Statement.lean",
-      "imported_sha256": "164cb1052a99e881e37b4dd24f13c65229eeeb5673d73924ff067e740524506c",
+      "imported_sha256": "297e8d46b9c3beb188deb3da90af3a12e63dafd9d0407851e7f3124e4f62381b",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA282542.squareCoordinateLinearFourSquareUniversality"
       ],

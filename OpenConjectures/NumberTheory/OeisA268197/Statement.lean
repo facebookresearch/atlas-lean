@@ -63,7 +63,8 @@ namespace OpenConjectures.NumberTheory.OeisA268197
 
 open Nat Int Finset
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (w, x, y, z) ∈ ℕ⁴ with w > 0, w² + x² + y² + z² = n and w(25w + 24x + 48y + 96z) a
+square. -/
 def linearRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let is_square_check (m : ℕ) : Prop := (Nat.sqrt m) * (Nat.sqrt m) = m
   let B : ℕ := n + 1
@@ -74,11 +75,14 @@ def linearRestrictedFourSquareRepresentationCount (n : ℕ) : ℕ :=
     if w > 0 ∧ w^2 + x^2 + y^2 + z^2 = n ∧ is_square_check
       (w * (25 * w + 24 * x + 48 * y + 96 * z)) then 1 else 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A268197 (i)): `linearRestrictedFourSquareRepresentationCount n` > 0 for
+every n > 0. -/
 def linearSquareFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < n → linearRestrictedFourSquareRepresentationCount n > 0
 
-/-- The source singleton classification with its stated domain and exceptions. -/
+/-- Sun's conjecture (OEIS A268197 (i)), read as an equivalence: for every natural n,
+`linearRestrictedFourSquareRepresentationCount n` = 1 exactly when n ∈ {3, 7, 15, 23, 43, 55, 463}
+or n = 4^k·m with k ≥ 0 and m ∈ {1, 31, 34}. -/
 def linearSquareFourSquareSingletonClassification : Prop :=
   ∀ n : ℕ, linearRestrictedFourSquareRepresentationCount n = 1 ↔ n = 3 ∨ n = 7 ∨ n = 15 ∨ n = 23 ∨
   n = 43 ∨ n = 55 ∨ n = 463 ∨ (∃ k : ℕ, n = 4 ^ k * 1 ∨ n = 4 ^ k * 31 ∨ n = 4 ^ k * 34)

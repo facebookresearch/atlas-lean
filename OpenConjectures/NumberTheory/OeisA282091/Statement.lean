@@ -69,7 +69,8 @@ def is_perfect_cube (m : ℤ) : Prop := ∃ k : ℤ, m = k ^ 3
 
 noncomputable instance (n : ℤ) : Decidable (is_perfect_cube n) := Classical.dec _
 
-/-- The displayed source representation count, using the indicated finite search bounds. -/
+/-- The number of (x, y, z, w) ∈ ℕ⁴ with x ≥ y ≤ z, x ≡ y (mod 2), x² + y² + z² + w² = n and x + y −
+z the cube of an integer. -/
 noncomputable def orderedCubicLinearFourSquareRepresentationCount (n : ℕ) : ℕ :=
   let B := n.sqrt + 1
   let R := Finset.range B
@@ -89,11 +90,13 @@ noncomputable def orderedCubicLinearFourSquareRepresentationCount (n : ℕ) : �
   )
   |>.card
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A282091 (i)): `orderedCubicLinearFourSquareRepresentationCount n` > 0 for
+every natural n. -/
 def parityOrderedCubicLinearFourSquareUniversality : Prop :=
   ∀ n : ℕ, orderedCubicLinearFourSquareRepresentationCount n > 0
 
-/-- An independent source clause over the displayed integer domain and hypotheses. -/
+/-- Sun's conjecture (OEIS A282091 (i), second part): every natural n is x² + y² + z² + w² with x,
+y, z, w ∈ ℕ, x ≤ y ≤ z and x + y − z the cube of an integer. -/
 def orderedCubicLinearFourSquareUniversality : Prop :=
   ∀ n : ℕ, ∃ x y z w : ℕ, n = x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 ∧ x ≤ y ∧ y ≤ z ∧ is_perfect_cube ((x
   : ℤ) + (y : ℤ) - (z : ℤ))
