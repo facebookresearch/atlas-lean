@@ -208,10 +208,7 @@ theorem isMaxOn_likelihood_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv :
     (hXp : 0 < Xp) {rv rp : ℝ} (hrv : 0 ≤ rv) (hrp : 0 < rp) :
     IsMaxOn (fun θ : ℝ × ℝ => poissonLik (θ.1 * Tv) Xv * poissonLik (θ.2 * Tp) Xp)
         (Ici 0 ×ˢ Ioi 0) (rv, rp) ↔ rv = Xv / Tv ∧ rp = Xp / Tp := by
-  have h := Set.ext_iff.mp (sep_isMaxOn_likelihood hTv hTp Xv hXp) (rv, rp)
-  simp only [mem_sep_iff, mem_singleton_iff, Prod.mk.injEq] at h
-  rw [← h]
-  exact ⟨fun hmax => ⟨⟨hrv, hrp⟩, hmax⟩, fun h' => h'.2⟩
+  simpa [hrv, hrp] using Set.ext_iff.mp (sep_isMaxOn_likelihood hTv hTp Xv hXp) (rv, rp)
 
 /-- **Maximum likelihood estimate of the vaccine efficacy.** Let `Tv, Tp > 0` be the person-time at
 risk in the vaccine and control arms and `Xv` and `Xp` the numbers of cases, with `Xp > 0`,
@@ -227,28 +224,22 @@ theorem sep_isMaxOn_likelihood_vaccineEfficacy {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp
         IsMaxOn (fun q : ℝ × ℝ => poissonLik ((1 - q.1) * q.2 * Tv) Xv * poissonLik (q.2 * Tp) Xp)
           (Iic 1 ×ˢ Ioi 0) ψ} = {(vaccineEfficacy (Xv / Tv) (Xp / Tp), (Xp : ℝ) / Tp)} := by
   have hp : 0 < (Xp : ℝ) / Tp := div_pos (Nat.cast_pos.mpr hXp) hTp
-  refine MathlibExt.sep_isMaxOn_eq_singleton
-    ⟨vaccineEfficacy_le_one (div_nonneg Xv.cast_nonneg hTv.le) hp.le, hp⟩ ?_
+  have hmem : (vaccineEfficacy (Xv / Tv) (Xp / Tp), (Xp : ℝ) / Tp) ∈ Iic 1 ×ˢ Ioi 0 :=
+    ⟨vaccineEfficacy_le_one (div_nonneg Xv.cast_nonneg hTv.le) hp.le, hp⟩
+  refine MathlibExt.sep_isMaxOn_eq_singleton hmem ?_
   rintro ⟨a, b⟩ ⟨ha, hb⟩ hne
   dsimp only
   rw [one_sub_vaccineEfficacy_mul hp.ne']
   refine likelihood_lt hTv hTp Xv Xp (mul_nonneg (sub_nonneg.mpr ha) (le_of_lt hb)) (le_of_lt hb)
-    fun h => hne ?_
-  simp only [Prod.mk.injEq] at h ⊢
-  obtain ⟨h1, rfl⟩ := h
-  refine ⟨?_, rfl⟩
-  calc a = vaccineEfficacy ((1 - a) * (Xp / Tp)) (Xp / Tp) :=
-        (vaccineEfficacy_one_sub_mul hp.ne').symm
-    _ = vaccineEfficacy (Xv / Tv) (Xp / Tp) := by rw [h1]
+    fun h => hne (bijOn_reparam.injOn ⟨ha, hb⟩ hmem ?_)
+  simpa [one_sub_vaccineEfficacy_mul hp.ne'] using h
 
 theorem isMaxOn_likelihood_vaccineEfficacy_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ)
     {Xp : ℕ} (hXp : 0 < Xp) {e rp : ℝ} (he : e ≤ 1) (hrp : 0 < rp) :
     IsMaxOn (fun ψ : ℝ × ℝ => poissonLik ((1 - ψ.1) * ψ.2 * Tv) Xv * poissonLik (ψ.2 * Tp) Xp)
         (Iic 1 ×ˢ Ioi 0) (e, rp) ↔ e = vaccineEfficacy (Xv / Tv) (Xp / Tp) ∧ rp = Xp / Tp := by
-  have h := Set.ext_iff.mp (sep_isMaxOn_likelihood_vaccineEfficacy hTv hTp Xv hXp) (e, rp)
-  simp only [mem_sep_iff, mem_singleton_iff, Prod.mk.injEq] at h
-  rw [← h]
-  exact ⟨fun hmax => ⟨⟨he, hrp⟩, hmax⟩, fun h' => h'.2⟩
+  simpa [he, hrp] using
+    Set.ext_iff.mp (sep_isMaxOn_likelihood_vaccineEfficacy hTv hTp Xv hXp) (e, rp)
 
 theorem vaccineEfficacy_estimate_le_one {Tv Tp : ℝ} (hTv : 0 ≤ Tv) (hTp : 0 ≤ Tp) (Xv Xp : ℕ) :
     vaccineEfficacy (Xv / Tv) (Xp / Tp) ≤ 1 :=
