@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DivisorIrreducibleCoveringSetErdosProblem1189Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c4733c36bd7e6bc3580b7a7e3a69a21f8ce413cfd9ea5170e37ce9d322887b8", "rationale": "Move the covering-set predicates and the proved infinitude theorem to MathlibExt, retaining this module as a re-export. Also: Retain the original imports and surrounding namespace in the re-export. Also: Document where the proved last question and its predicates are re-exported. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "783c8845f339e03babdcc6df922b53cb2a3792869da71794128ea964f2eace93"}
+  ]
+}
