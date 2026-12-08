@@ -14,14 +14,6 @@ For twice continuously differentiable fields the curl equations give $\partial_t
 $\epsilon\, \partial_t (\nabla \cdot E) = -\sigma\, \nabla \cdot E$, so the divergence equations hold for all times once they hold at
 one time.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. H. Staelin, [*Electromagnetics and Applications*, §2.5, “Maxwell’s equations and media”](https://phys.libretexts.org/Bookshelves/Electricity_and_Magnetism/Electromagnetics_and_Applications_%28Staelin%29/02%3A_Introduction_to_Electrodynamics/2.05%3A_Electric_and_magnetic_fields_in_media), the four displayed Maxwell equations followed by $D=\epsilon E$, $B=\mu H$ and $J=\sigma E$; setting the free-charge density to zero gives the system above.
