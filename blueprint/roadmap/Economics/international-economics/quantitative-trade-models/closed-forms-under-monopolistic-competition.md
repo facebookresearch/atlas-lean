@@ -10,7 +10,7 @@ In a [quantitative trade model](quantitative-trade-model.md) under monopolistic 
 Assume the following.
 
 - *(G)* Blueprints of country $i$ have $(\alpha_{ij}, \phi_{ij})$ distributed with density $g_{ij}(\alpha, \phi)$ on $(0, \infty)^2$ across a measure $N_i$ of firms.
-- *(Sel, labeled)* A firm with $(\alpha, \phi)$ sells in $j$ exactly when $\alpha < \alpha^*_{ij}\bar\alpha_{ij}(\phi)$, where $\bar\alpha_{ij}(\phi)$ is the unique positive solution of $\max_{t \in T_{ij}}[t(\bar\alpha_{ij}(\phi))^{\sigma - 1} - m_{ij}(t)\phi] = 0$ (equation (A20) of the source, i.e., the scaled productivity cutoff at which maximal variable profit equals the fixed market-access cost). It then charges $c_{ij}(\alpha, \phi, \alpha^*_{ij})$, and the set of firms earning exactly zero profit in a market has measure zero.
+- *(Sel, labeled)* A firm with $(\alpha, \phi)$ sells in $j$ exactly when $\alpha < \alpha^*_{ij}\bar\alpha_{ij}(\phi)$, where $\bar\alpha_{ij}(\phi)$ is the unique positive solution of $\max_{t \in T_{ij}}[t\,\bar\alpha_{ij}(\phi)^{1 - \sigma} - m_{ij}(t)\phi] = 0$ (equation (A20) of the source, i.e., the scaled cost cutoff at which maximal variable profit equals the fixed market-access cost). It then charges $c_{ij}(\alpha, \phi, \alpha^*_{ij})$, and the set of firms earning exactly zero profit in a market has measure zero.
 
 **Theorem.** With $\int_0^{\infty}\!\int_0^{\bar\alpha_{ij}(\phi)\alpha^*_{ij}}$ written $\iint_{ij}$, and assuming these integrals are finite:
 

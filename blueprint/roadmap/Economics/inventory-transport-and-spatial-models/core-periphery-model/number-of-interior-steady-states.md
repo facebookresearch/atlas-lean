@@ -13,7 +13,8 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), with $\p
 
 ## Proof depends on
 
-- [Closed form of the natural system and the number of its steady states](closed-form-of-the-natural-system.md)
+- [The footloose-entrepreneur model is a twin of the core–periphery model](footloose-entrepreneur-twin.md)
+- [Closed form of the footloose-entrepreneur real-wage ratio](closed-form-of-the-natural-system.md)
 - [Interior steady states in the natural state space](interior-steady-states-in-the-natural-state-space.md)
 - [The mobile-expenditure ratio is an increasing bijection](mobile-expenditure-ratio-is-increasing.md)
 - [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
