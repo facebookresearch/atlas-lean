@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/HaymanRobertson39Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2486d1313921146d4bf3108df1a6ab10dd5282065d2d5087da80654484416f3b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "be53b7406adf4f923a1b132b0f49faaf56ce5510a58ea91466628707bf4c2eb8"}
+  ]
+}

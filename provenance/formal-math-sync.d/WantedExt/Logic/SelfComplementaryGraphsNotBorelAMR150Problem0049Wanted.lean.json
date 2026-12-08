@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Logic/SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9ba17ea637e049c0fa82a2b320cb47dc2cba2ac3ae9fc7d0d65df1dd4a2cd3fa", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7ff5ed62a3615f40521c5ee475f8f7e8778e668b11cad4934f5b8d9c7ca00d67"}
+  ]
+}
