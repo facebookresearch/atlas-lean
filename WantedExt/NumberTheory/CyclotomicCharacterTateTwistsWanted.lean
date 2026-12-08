@@ -308,7 +308,7 @@ p-adic unit groups, determined by its action on all roots of unity. Its componen
 are Mathlib's cyclotomic characters restricted to the absolute Galois group.
 For a finite discrete abelian Galois module of order prime to the characteristic,
 the `i`-th twist keeps its underlying group and multiplies the original action of
-`σ` by `χ(σ)^i`. The construction extends to filtered discrete colimits and
+`σ` by $\chi(\sigma)^i$. The construction extends to filtered discrete colimits and
 cofiltered limits.
 
 The scalar integral and torsion models have the specified reduction and multiplication
