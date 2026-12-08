@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DivisibilityChainLogLogErdosProblem1217Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1217, https://www.erdosproblems.com/1217 (status
-PROVED). UnsolvedMath record UM-30007258 (`EP-1217`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007258 (`EP-1217`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Terms are `≥ 2`, so that `1/(aₙ log aₙ)` is defined. Positive lower logarithmic density is `∑_{aᵢ ≤
 x} 1/aᵢ ≥ δ log x` for some `δ > 0` and all large `x` (the hypothesis is kept although the

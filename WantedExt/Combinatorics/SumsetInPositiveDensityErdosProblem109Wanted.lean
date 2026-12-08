@@ -24,8 +24,12 @@ public import MathlibExt.Data.Set.Density
 namespace MathlibExt.Combinatorics.SumsetInPositiveDensityErdosProblem109Wanted
 
 /-!
-Source: T. F. Bloom, Erdős Problems, Problem #109, https://www.erdosproblems.com/109 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006725 (`EP-109`), dataset ulamai/UnsolvedMath v1.8.0.
+Source: Erdős Problem 109 in the community Erdős problem database, teorth/erdosproblems,
+`data/problems.yaml` lines 1978–1995 at commit 3c68f89625581208d3f2b47d754403d5893ee74b,
+https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L1978-L1995.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-109`), CC BY 4.0.
 
 Upper density is `MathlibExt`'s `Set.upperDensity`, `limsup_{N → ∞} |A ∩ [0, N)| / N`. Compared with
 the formal-conjectures statement `ErdosProblems/109.lean` (equivalent; no code imported).
@@ -40,16 +44,20 @@ $B + C = \{b + c \mid b \in B, c \in C\}$ for some infinite sets $B, C \subseteq
 def sumsetInPositiveUpperDensity : Prop :=
   ∀ A : Set ℕ, 0 < A.upperDensity → ∃ B C : Set ℕ, B.Infinite ∧ C.Infinite ∧ B + C ⊆ A
 
-/-- **Moreira–Richter–Robertson theorem (the Erdős sumset conjecture).** The upper density of a
-set $A \subseteq \mathbb{N}$ is
-$\limsup_{N \to \infty} \lvert A \cap \{0, \dots, N - 1\} \rvert / N$. Every set
-$A \subseteq \mathbb{N}$ of positive upper density contains
-$B + C = \{b + c \mid b \in B, c \in C\}$ for some infinite sets $B, C \subseteq \mathbb{N}$.
+/-- **Moreira–Richter–Robertson theorem (the Erdős sumset conjecture).** The statement that every
+set $A \subseteq \mathbb{N}$ of positive upper density contains
+$B + C = \{b + c \mid b \in B, c \in C\}$ for some infinite sets $B, C \subseteq \mathbb{N}$,
+where the upper density of $A$ is
+$\limsup_{N \to \infty} \lvert A \cap \{0, \dots, N - 1\} \rvert / N$.
 
-Source: T. F. Bloom, Erdős Problems, Problem #109, https://www.erdosproblems.com/109 (status
-PROVED (LEAN)); resolution: J. Moreira, F. K. Richter and D. Robertson, A proof of a sumset
-conjecture of Erdős, Ann. of Math. (2) (2019), 605-652, main theorem (erdosproblems.com/109),
-https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos109.lean#L9074.
+Source: J. Moreira, F. K. Richter and D. Robertson, "A proof of a sumset conjecture of Erdős",
+Ann. of Math. (2) 189(2) (2019), 605–652, https://doi.org/10.4007/annals.2019.189.2.4, Theorem 1.2
+(numbering of arXiv:1803.00498v6), which in their words "verifies a generalization of Conjecture
+1.1 to Følner sequences", their statement of the Erdős sumset conjecture. The problem is Erdős
+Problem 109 in the community Erdős problem database, which lists it as the Erdős sumset conjecture
+with status proved (teorth/erdosproblems, `data/problems.yaml` lines 1978–1995 at commit
+3c68f89625581208d3f2b47d754403d5893ee74b,
+https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L1978-L1995).
 -/
 public theorem_wanted sumsetInPositiveUpperDensity_holds : sumsetInPositiveUpperDensity
 

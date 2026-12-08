@@ -22,14 +22,6 @@ with $I \ne \emptyset$ finite, $\mathsf{p} \ne \mathsf{q}$ and pairwise distinct
 
 *Weak balancing* is the same coinductive definition without the readability side conditions. A configuration is called (weakly) balanced if the corresponding judgment is derivable; balancing is the well-formedness condition the paper uses to prove progress of well-typed sessions.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Readability is decidable because global types are regular and the queue only shrinks along a readability derivation. Balancing is not: an infinite derivation may let the queue grow without bound, as in a protocol that keeps sending before it reads. The paper therefore also gives a sound inductive algorithm that accepts a subclass of balanced configurations.

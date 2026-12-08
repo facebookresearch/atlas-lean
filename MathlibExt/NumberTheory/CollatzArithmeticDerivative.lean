@@ -97,6 +97,15 @@ theorem odd_of_arithmeticDerivative_collatz_comm (n : ℕ) (hn : 0 < n)
     split_ifs at h <;> omega
   · exact odd_two_mul_add_one m
 
+/-- Every natural number $m \ge 2$ factors as $m = ab$ with $a$ prime and $b > 0$, and then
+$D(m) = b + a D(b)$ by the Leibniz rule. -/
+private theorem exists_prime_mul_arithmeticDerivative {m : ℕ} (hm : 2 ≤ m) :
+    ∃ a b, a.Prime ∧ 0 < b ∧ m = a * b ∧
+      arithmeticDerivative m = b + a * arithmeticDerivative b := by
+  obtain ⟨a, ha, b, rfl⟩ := Nat.exists_prime_and_dvd (by omega : m ≠ 1)
+  refine ⟨a, b, ha, Nat.pos_of_mul_pos_left (by omega : 0 < a * b), rfl, ?_⟩
+  rw [arithmeticDerivative_mul, arithmeticDerivative_prime ha, one_mul]
+
 /-- **Positive solutions of the Collatz arithmetic differential equation are composite.** Let
 $D$ be the arithmetic derivative and $C$ the accelerated Collatz map. Every positive integer $n$
 with $D(C(n)) = C(D(n))$ is composite, that is, $n > 1$ and $n$ is not prime.
@@ -117,15 +126,14 @@ theorem composite_of_arithmeticDerivative_collatz_comm (n : ℕ) (hn : 0 < n)
   rw [arithmeticDerivative_prime hp, show collatzAccelerated 1 = 2 from rfl] at h
   -- If D(p * k) = 2 for a prime p, the product rule forces k ≤ 2.
   generalize collatzAccelerated n = m at h
-  have hm : m ≠ 1 := by
-    rintro rfl
-    simp [arithmeticDerivative_one] at h
-  obtain ⟨p, hprime, k, rfl⟩ := Nat.exists_prime_and_dvd hm
-  rw [arithmeticDerivative_mul, arithmeticDerivative_prime hprime, one_mul] at h
-  have hk : k = 0 ∨ k = 1 ∨ k = 2 := by omega
-  rcases hk with rfl | rfl | rfl <;>
-    simp [arithmeticDerivative_zero, arithmeticDerivative_one,
-      arithmeticDerivative_prime Nat.prime_two, hprime.ne_zero] at h
+  have hm : 2 ≤ m := by
+    by_contra hlt
+    interval_cases m <;> simp [arithmeticDerivative_zero, arithmeticDerivative_one] at h
+  obtain ⟨p, k, hprime, hk0, rfl, hD⟩ := exists_prime_mul_arithmeticDerivative hm
+  rw [hD] at h
+  have hk : k = 1 ∨ k = 2 := by omega
+  rcases hk with rfl | rfl <;>
+    simp [arithmeticDerivative_one, arithmeticDerivative_prime Nat.prime_two, hprime.ne_zero] at h
 
 /-- **Compatible semiprimes.** Natural numbers $p, q, r, s$ form a compatible semiprime pair,
 and the semiprimes $pq$ and $rs$ are called compatible, when $p, q, r, s$ are primes with
@@ -208,33 +216,21 @@ theorem IsCompatibleSemiprimePair.mod_four {p q r s : ℕ}
 /-- The arithmetic derivative of every natural number $b \ge 2$ is positive. -/
 private theorem one_le_arithmeticDerivative_of_two_le {b : ℕ} (hb : 2 ≤ b) :
     1 ≤ arithmeticDerivative b := by
-  obtain ⟨c, hc⟩ := Nat.minFac_dvd b
-  have ha := Nat.minFac_prime (by omega : b ≠ 1)
-  have hc0 : 0 < c := by
-    rcases Nat.eq_zero_or_pos c with rfl | h
-    · omega
-    · exact h
-  rw [hc, arithmeticDerivative_mul, arithmeticDerivative_prime ha, one_mul]
+  obtain ⟨a, c, -, hc0, -, hD⟩ := exists_prime_mul_arithmeticDerivative hb
   omega
 
 /-- For a composite number $m$, the arithmetic derivative satisfies $4m \le D(m)^2$: writing
 $m = ab$ with $a$ prime and $b \ge 2$ gives $D(m) = b + a D(b) \ge a + b$. -/
 private theorem four_mul_le_arithmeticDerivative_sq {m : ℕ} (hm : 2 ≤ m) (hmp : ¬ m.Prime) :
     4 * m ≤ arithmeticDerivative m ^ 2 := by
-  obtain ⟨b, hb⟩ := Nat.minFac_dvd m
-  have ha := Nat.minFac_prime (by omega : m ≠ 1)
-  generalize m.minFac = a at hb ha
+  obtain ⟨a, b, ha, hb0, hb, hDm⟩ := exists_prime_mul_arithmeticDerivative hm
   have hb2 : 2 ≤ b := by
     by_contra hlt
     interval_cases b
-    · omega
-    · rw [mul_one] at hb
-      exact hmp (hb ▸ ha)
+    rw [mul_one] at hb
+    exact hmp (hb ▸ ha)
   have hDb := one_le_arithmeticDerivative_of_two_le hb2
-  have hD : a + b ≤ arithmeticDerivative (a * b) := by
-    rw [arithmeticDerivative_mul, arithmeticDerivative_prime ha, one_mul]
-    nlinarith [ha.two_le]
-  rw [← hb] at hD
+  have hD : a + b ≤ arithmeticDerivative m := by nlinarith [ha.two_le]
   have hsq : (a + b) ^ 2 ≤ arithmeticDerivative m ^ 2 := Nat.pow_le_pow_left hD 2
   have hamgm : 4 * (a * b) ≤ (a + b) ^ 2 := by
     zify
