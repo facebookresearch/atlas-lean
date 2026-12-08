@@ -12,11 +12,13 @@ Allowing complex polynomials gives the same $\epsilon(m)$: the spectrum of a rea
 
 Proof: for each admissible $p$ the vector $y = x_0 + q(A) r_0$ with $1 - \lambda q(\lambda) = p(\lambda)$ lies in $x_0 + \mathcal{K}_m(A, r_0)$ and has residual $p(A) r_0 = X p(\Lambda) X^{-1} r_0$, of norm at most $\|X\|_2 \|X^{-1}\|_2 \max_i |p(\lambda_i)|\, \|r_0\|_2$. The GMRES iterate has residual no larger than that of any such $y$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [GMRES iterate](is-gmresiterate.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The GMRES polynomial bound](rss-le-of-is-gmresiterate.md)
 
