@@ -9,3 +9,4 @@ One-dimensional hyperbolic (correlated random walk) models of swarms in which in
 - [Admissible](admissible.md)
 - [Is Classical Density](is-classical-density.md)
 - [Is Solution](is-solution.md)
+- [Leader Follower model conservation](leader-follower-model-conservation.md)
