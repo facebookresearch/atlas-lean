@@ -43474,6 +43474,7 @@
 "Cslib.LTS.safe_of_existsAbs": "16c01a41edbf2f26",
 "Cslib.LTS.safe_of_existsAbs_over": "d358b5f6d2657991",
 "Cslib.LTS.safe_of_k_induction": "44eb895763dd08f9",
+"Cslib.LTS.safety_by_inductive_invariants": "494c7d75b4d9f45b",
 "Cslib.LTS.selfStabilizing_iff_eventually_always": "9d4c455bbed58b20",
 "Cslib.LTS.shiftSeq_eq_drop": "efb29ccfbef4cac7",
 "Cslib.LTS.shortest_loopFreePath": "7c3e566349f9ab99",
