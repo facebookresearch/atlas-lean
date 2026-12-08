@@ -18,7 +18,9 @@ Heys's product estimate for a cipher characteristic over its active S-box occurr
 (`differentialCharacteristicEstimate`), and the joint statement
 (`differentialTransition_characteristic`): difference distribution table entries with
 count recovery, the boundary-sequence form of a characteristic with its adjacent-round
-criterion, and the independence-model product estimate.
+criterion, and the independence-model product estimate, which assumes the active
+events' table probabilities and mutual independence and concludes the product rule
+for their intersection.
 
 Source: Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
 Cryptologia 26(3):189–221 (2002), §§4.1–4.3.
