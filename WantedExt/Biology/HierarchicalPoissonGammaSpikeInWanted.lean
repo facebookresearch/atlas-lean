@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
@@ -45,16 +46,6 @@ noncomputable def marginalVariance (q0 : ℕ) {q n : ℕ} (mu : Fin q → ℝ≥
   let m := marginalMean q0 mu phi s i j
   let ind := biologicalIndicator q0 i
   m + theta * m ^ 2 + ind * delta i * (theta + 1) * m ^ 2
-
-/-- Negative-binomial mass with mean `m` and dispersion `theta` (size `1 / theta`),
-in Gamma-function form. -/
-noncomputable def nbDispPmf (m theta : ℝ) (k : ℕ) : ℝ :=
-  Real.Gamma (1 / theta + (k : ℝ)) / (Real.Gamma ((k : ℝ) + 1) * Real.Gamma (1 / theta)) *
-    (1 / (1 + theta * m)) ^ (1 / theta) * (theta * m / (1 + theta * m)) ^ k
-
-/-- Negative-binomial law with mean `m` and dispersion `theta` as a measure on `ℕ`. -/
-noncomputable def nbDispMeasure (m theta : ℝ) : Measure ℕ :=
-  Measure.sum fun k => ENNReal.ofReal (nbDispPmf m theta k) • Measure.dirac k
 
 /-- Poisson rate for gene `i` in cell `j` given random-effect values: `φ * ν * μ * ρ`
 for biological genes, `ν * μ` for spike-ins (nonnegative parts of the values). -/
@@ -112,6 +103,6 @@ public theorem_wanted hierarchical_poisson_gamma_spike_in
     (∀ i j, variance (fun ω => (X i j ω : ℝ)) P =
       marginalVariance q0 mu phi s theta delta i j) ∧
     (∀ i j, ¬(i.val < q0) →
-      HasLaw (X i j) (nbDispMeasure ((s j : ℝ) * (mu i : ℝ)) theta) P)
+      HasLaw (X i j) (negBinomialMeasure theta⁻¹ ((s j : ℝ) * (mu i : ℝ))) P)
 
 end WantedExt.Biology.HierarchicalPoissonGammaSpikeInWanted

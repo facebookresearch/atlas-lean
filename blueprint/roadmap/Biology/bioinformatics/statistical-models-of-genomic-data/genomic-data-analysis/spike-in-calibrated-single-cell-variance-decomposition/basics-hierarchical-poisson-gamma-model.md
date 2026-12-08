@@ -19,10 +19,6 @@ For spike-in genes the marginal law is negative binomial with mean $s_j\mu_i$ an
 Sources:
 - Vallejos CA, Marioni JC, Richardson S, "BASiCS: Bayesian Analysis of Single-Cell Sequencing Data" (2015), Materials and Methods, "The BASiCS model", Equations (1)–(5), https://doi.org/10.1371/journal.pcbi.1004333, PMCID PMC4480965.
 
-## Expansion
-
-Condition on the random effects: $X_{ij}$ is Poisson with rate $\Lambda = m_{ij}\,(\nu_j/s_j)\,\rho_{ij}^{I_i}$, so by the law of total variance $\mathrm{Var}\,X = \mathbb{E}\Lambda + \mathrm{Var}\,\Lambda$. Since $\nu_j/s_j$ and $\rho_{ij}$ are independent with mean one, $\mathbb{E}[(\nu_j/s_j)^2\rho_{ij}^2] = (1 + \theta)(1 + \delta_i)$, hence $\mathrm{Var}\,\Lambda = m_{ij}^2[(1+\theta)(1+\delta_i) - 1] = m_{ij}^2[\theta + \delta_i(1+\theta)]$ for biological genes and $m_{ij}^2\theta$ for spike-ins. The three variance terms are the Poisson baseline, the inflation due to technical noise, and biological heterogeneity. A Poisson mixed over a gamma rate is negative binomial, which gives the spike-in marginal. Because spike-ins share $\nu_j$ and $\theta$ with biological genes but not $\phi_j$ or $\delta_i$, their known input amounts identify the technical component, and $\phi_j, s_j, \theta, \delta_i, \mu_i$ are inferred jointly by MCMC (the $s_j$ are identified because the spike-in rates $\mu_i$, $i > q_0$, are known from the added amounts, while the arbitrary scale of the $\phi_j$ is fixed by the restriction $n^{-1}\sum_j \phi_j = \phi_0$).
-
 ## Sources
 
 - Vallejos CA, Marioni JC, Richardson S, "BASiCS: Bayesian Analysis of Single-Cell Sequencing Data" (2015), Materials and Methods, "The BASiCS model", Equations (1)–(5), <https://doi.org/10.1371/journal.pcbi.1004333>, PMCID PMC4480965.
