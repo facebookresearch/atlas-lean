@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.OneRelatorPowerResiduallyFiniteKourovka8Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.68 (C. Y.
-Tang). UnsolvedMath record UM-00700516 (`KOU-8.68`), dataset ulamai/UnsolvedMath v1.8.0.
+Tang). UnsolvedMath record UM-00700516 (`KOU-8.68`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `r` is an element of the free group on `a = of 0`, `b = of 1`; cyclically reduced is Mathlib's
 `FreeGroup.IsCyclicallyReduced` of its reduced word; a proper power is `sᵏ` with `k ≥ 2`; residually
