@@ -2,7 +2,7 @@
 
 - [Free Burnside group](free-burnside-group.md)
 - [Mazurov's fixed-point question for free Burnside groups (Kourovka 17.70)](cyclic-automorphism-fixes-nontrivial.md)
-- [Mazurov's fixed-point question for free Burnside groups has a negative answer](cyclic-automorphism-fixes-nontrivial-ref.md)
+- [Negation of Kourovka Problem 17.70, as a statement to prove](cyclic-automorphism-fixes-nontrivial-ref.md)
 - [Return counts of the simple random walk on a free Burnside group](return-count.md)
 - [Kourovka Problem 7.2 (non-amenability of free Burnside groups)](free-burnside-nonamenable.md)
 - [Kourovka Problem 7.2 (transience of random walks on free Burnside groups)](free-burnside-random-walk-transient.md)
