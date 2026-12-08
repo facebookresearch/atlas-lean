@@ -634,8 +634,8 @@ end twistedUnitClassesSubgroupsImpliesNilpotent_refuted
 
 open twistedUnitClassesSubgroupsImpliesNilpotent_refuted in
 /--
-**Negative answer to the nilpotency assertion of Kourovka Problem 18.14.** There is a group $G$
-that is not nilpotent although, for every automorphism $\varphi$ of $G$, the twisted conjugacy
+**Negation of the nilpotency assertion of Kourovka Problem 18.14, as a statement.** There is a group
+$G$ that is not nilpotent although, for every automorphism $\varphi$ of $G$, the twisted conjugacy
 class of the identity $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\}$ is a subgroup of $G$.
 
 Nicotera's Corollary 3.1 gives such an infinite group, a restricted direct product of the finite

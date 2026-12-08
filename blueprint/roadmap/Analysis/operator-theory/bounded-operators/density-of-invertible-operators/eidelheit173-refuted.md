@@ -1,13 +1,8 @@
-# Negative answer to Scottish Book Problem 173
+# Negation of Scottish Book Problem 173, as a statement
 
-Eidelheit's claim in Problem 173 is false:
-there is a real Banach space $E$ in which the bounded linear operators $E \to E$ that have a
+There is a real Banach space $E$ in which the bounded linear operators $E \to E$ that have a
 bounded linear two-sided inverse are not dense, for the operator norm, in the space of all
 bounded linear operators on $E$.
-
-For instance, in an infinite-dimensional Hilbert space the invertible operators are not dense,
-by the Fredholm-index obstruction: the unilateral shift cannot be approximated by invertible
-operators.
 
 ## Sources
 
