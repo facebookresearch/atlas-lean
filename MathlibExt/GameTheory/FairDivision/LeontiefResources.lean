@@ -126,7 +126,8 @@ private theorem leontiefLevel_smul {w : ρ → ℝ} {r₀ : ρ} (hr₀ : 0 < w r
 /-- **Task demands of the Leontief multi-resource allocation model.** There are agents `i ∈ ι`
 and divisible resources `r ∈ ρ`, finitely many of each, each resource with total amount `1`. A
 task of agent `i` needs the fraction `D i r ≥ 0` of resource `r`, and for every agent not all of
-these fractions are zero. Tasks are divisible.
+these fractions are zero. Tasks are divisible. Read as amounts of resources with other totals,
+the same data are absolute task demands.
 
 Source: introduced here, for the demand vectors of Parkes, Procaccia and Shah, ACM Transactions
 on Economics and Computation 3(1), Article 3 (2015), Section 2.1 (the authors' copy of the journal
