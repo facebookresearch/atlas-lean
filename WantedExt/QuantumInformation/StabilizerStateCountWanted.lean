@@ -45,8 +45,7 @@ noncomputable def stabilizerStateCount (n : ℕ) : ℕ :=
 
 /-- **The number of `n`-qubit stabilizer states.** Counted up to global phase, the number is
 `N_n = 2 ^ n * ∏ k ∈ Finset.range n, (2 ^ (n - k) + 1)` for every `n`, and
-`Real.logb 2 N_n / n ^ 2 → 1 / 2`, i.e. `N_n = 2 ^ ((1 / 2 + o(1)) * n ^ 2)`;
-for example `N_1 = 6`: the states `|0⟩`, `|1⟩`, `|±⟩` and `(|0⟩ ± i|1⟩) / √2`.
+`Real.logb 2 N_n / n ^ 2 → 1 / 2`, i.e. `N_n = 2 ^ ((1 / 2 + o(1)) * n ^ 2)`.
 
 Source: S. Aaronson and D. Gottesman, _Improved simulation of stabilizer circuits_,
 Phys. Rev. A 70 (2004), 052328, arXiv:quant-ph/0406196, Section II, Proposition 2 and its proof. -/
