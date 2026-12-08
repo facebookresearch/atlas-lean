@@ -25,8 +25,9 @@ namespace MathlibExt.NumberTheory.RepresentableIntegersCountErdosProblem309Wante
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #309, https://www.erdosproblems.com/309 (status
 DISPROVED (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial
-number theory (1980). UnsolvedMath record UM-30006820 (`EP-309`), dataset ulamai/UnsolvedMath
-v1.8.0.
+number theory (1980). UnsolvedMath record UM-30006820 (`EP-309`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Integers are positive integers (counting `0` changes the count by one). Two targets: the count `F(N)
 = (1 + o(1)) log N` and the question `F(N) = o(log N)` (answered no). Compared with the
@@ -41,7 +42,8 @@ open Filter Topology Asymptotics
 def representableIntegers (N : ℕ) : Set ℕ :=
   {m | 0 < m ∧ ∃ S ⊆ Finset.Icc 1 N, ∑ n ∈ S, (1 : ℚ) / n = m}
 
-/-- `F(N)`: the number of such integers (a finite set, bounded by `∑_{n ≤ N} 1/n`). -/
+/-- `F(N)`: the number of such integers (the set is finite, as each element is at most
+`∑_{n ≤ N} 1/n`; not proved here). -/
 noncomputable def representableCount (N : ℕ) : ℕ :=
   (representableIntegers N).ncard
 

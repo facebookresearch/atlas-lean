@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.9 (Schoenberg's conjecture). UnsolvedMath record
-UM-02306009 (`AMR-022-6009`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02306009 (`AMR-022-6009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The class `S` is `IsNormalizedUnivalent` (`WantedExt.Analysis.UnivalentClassSShared`, shared with
 Problem 6.78): `f` holomorphic and injective on the open unit disc with `f 0 = 0` and `f' 0 = 1`. A

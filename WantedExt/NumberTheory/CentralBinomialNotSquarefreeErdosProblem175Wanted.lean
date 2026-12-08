@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.CentralBinomialNotSquarefreeErdosProblem175Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #175, https://www.erdosproblems.com/175 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006750 (`EP-175`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006750 (`EP-175`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Nat.centralBinom n` is `binom(2n, n)`. The bound `n ≥ 5` is the source's: `binom(8, 4) = 70 = 2 · 5
 · 7` is squarefree. Compared with the formal-conjectures statement `ErdosProblems/175.lean`

@@ -92,18 +92,18 @@ open MathlibExt.Probability.Statistics.FisherInformation (lawOf)
 
 /-- **Asymptotic normality of a consistent root of a cluster estimating equation**
 (sandwich form). Let clusters `X 0, X 1, …` be IID with law `μC` (no independence is
-assumed within a cluster: `ψ` consumes the whole cluster), and let
-`ψ : E → 𝓒 → E` satisfy, for every cluster and every `θ` in the ball of radius
-`δ > 0` about `θ₀`: `θ ↦ ψ θ x` is differentiable with derivative `Dψ θ x` obeying the
-Lipschitz uniform remainder `‖Dψ θ x - Dψ θ₀ x‖ ≤ M x ‖θ - θ₀‖` for an integrable `M`.
-Assume `E ψ θ₀ = 0` with finite second moment, `Dψ θ₀` strongly measurable and
-integrable, and the limiting Jacobian `A = E Dψ θ₀` **nonsingular**. Let `θhat n` solve
-`∑_{i<n} ψ θ (X i) = 0` with probability tending to one and converge to `θ₀` in
-probability. Then `√n (θhat n - θ₀) ⇒ Z` in distribution, where
+assumed within a cluster: `ψ` consumes the whole cluster), and, for a finite-dimensional real
+inner product space `E`, let `ψ : E → 𝓒 → E` satisfy, for every cluster and every `θ` in the
+ball of radius `δ > 0` about `θ₀`: `θ ↦ ψ θ x` is differentiable with derivative `Dψ θ x`
+obeying the Lipschitz uniform remainder `‖Dψ θ x - Dψ θ₀ x‖ ≤ M x ‖θ - θ₀‖` for a measurable,
+integrable `M`. Assume `ψ θ₀` measurable with `∫ ψ θ₀ dμC = 0` and finite second moment,
+`Dψ θ₀` strongly measurable and integrable, and the limiting Jacobian `A = ∫ Dψ θ₀ dμC`
+**nonsingular**. Let each `θhat n` be a.e.-measurable, solve `∑_{i<n} ψ θ (X i) = 0` with
+probability tending to one and converge to `θ₀` in probability. Then `√n (θhat n - θ₀) ⇒ Z` in
+distribution, where `Z` is a.e.-measurable and
 `⟪Z, t⟫ ~ N(0, ⟪A⁻¹ B A⁻ᵀ t, t⟫)`, with the sandwich `A⁻¹ B A⁻ᵀ = sandwichCovariance A B`
 and `B = covarianceOperator (μC.map (ψ θ₀))` the second-moment operator of the cluster
-score. All clusters share the law `μC`; cluster laws that vary between clusters or with `n`
-are not covered. -/
+score. -/
 theorem tendstoInDistribution_sqrt_smul_sub_of_clusterEstimatingEquation
     {𝓒 : Type*} [MeasurableSpace 𝓒]
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -386,13 +386,10 @@ def IsInfluenceFunction
     (φ : 𝓧 → E) (μX : Measure 𝓧) : Prop :=
   Measurable φ ∧ MemLp φ 2 μX ∧ Integrable φ μX ∧ ∫ x, φ x ∂μX = 0
 
-/-- **Normal limit of an asymptotically linear estimator (scalar).** If
-`√n (θ̂ₙ - θ) = n^{-1/2} ∑ φ(Xᵢ) + oₚ(1)` with `φ` an influence function (integrable,
-square integrable, mean zero), then `√n (θ̂ₙ - θ) ⇒ N(0, E φ²)`: the CLT
-(`tendstoInDistribution_inv_sqrt_mul_sum_sub`) gives the limit for the linear part and
-Slutsky (`tendstoInDistribution_of_tendstoInMeasure_sub`) removes the remainder. The
-`oₚ(1)` remainder is an explicit hypothesis; a cross-fitted nuisance product-rate
-`oₚ(n^{-1/2})` bound discharging it is a separate obligation, not proved here. -/
+/-- **Normal limit of an asymptotically linear estimator (scalar).** Let the observations `Xᵢ`
+be IID with law `μX` and each `θ̂ₙ` a.e.-measurable. If
+`√n (θ̂ₙ - θ) = n^{-1/2} ∑ φ(Xᵢ) + oₚ(1)` with `φ` an influence function (measurable,
+integrable, square integrable, mean zero), then `√n (θ̂ₙ - θ) ⇒ N(0, E φ²)`. -/
 theorem tendstoInDistribution_of_asymptoticallyLinear
     {𝓧 : Type*} [MeasurableSpace 𝓧]
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -448,12 +445,11 @@ theorem tendstoInDistribution_of_asymptoticallyLinear
   refine tendstoInDistribution_of_tendstoInMeasure_sub _ Y hCLT' hrem
     (fun n => ((hθ_meas n).sub_const _).const_mul _)
 
-/-- **Normal limit of an asymptotically linear estimator (vector).** If
-`√n (θ̂ₙ - θ) = n^{-1/2} ∑ φ(Xᵢ) + oₚ(1)` with `φ` an influence function (integrable,
-square integrable, mean zero), then `√n (θ̂ₙ - θ) ⇒ Y` with `⟪Y, t⟫ ~ N(0, E ⟪φ, t⟫²)`: the
-multivariate CLT (`tendstoInDistribution_inv_sqrt_smul_sum_comp`) plus Slutsky. As in
-the scalar case, the `oₚ(1)` remainder (in particular any cross-fitted nuisance
-product-rate bound) is an explicit hypothesis, not proved here. -/
+/-- **Normal limit of an asymptotically linear estimator (vector).** Let the observations `Xᵢ`
+be IID with law `μX` and each `θ̂ₙ` a.e.-measurable, with values in a finite-dimensional real
+inner product space `E`. If `√n (θ̂ₙ - θ) = n^{-1/2} ∑ φ(Xᵢ) + oₚ(1)` with `φ` an influence
+function (measurable, integrable, square integrable, mean zero), then `√n (θ̂ₙ - θ) ⇒ Y` for an
+a.e.-measurable `Y` with `⟪Y, t⟫ ~ N(0, ∫ ⟪φ, t⟫² dμX)`. -/
 theorem tendstoInDistribution_of_asymptoticallyLinear_vector
     {𝓧 : Type*} [MeasurableSpace 𝓧]
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

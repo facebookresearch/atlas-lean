@@ -24,14 +24,9 @@ attributed to Proskurowski and Sysło).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.CycleCover
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingCyclePlanarBiconnectedDefs
 
 @[expose] public section
 
@@ -66,38 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed DOMINATING SET instance with `0 < K` whose
-graph is planar and 2-connected. -/
-def WellFormed (i : DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ (Graph i).IsPlanar ∧ (Graph i).IsVertexConnected 2
+/-- **DOMINATING CYCLE on planar 2-connected graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingCyclePlanarBiconnected_mem_NP :
+    dominatingCyclePlanarBiconnectedDec ∈ Cslib.Complexity.NP
 
-/-- Some cycle of at most `K` vertices dominates the graph. -/
-def DominatingCycleFeasible (i : DominatingSetInstance) : Prop :=
-  ∃ c : SimpleGraph.Cycle (Graph i), c.length ≤ i.2.2 ∧
-    (Graph i).IsDominating {v | v ∈ c.walk.support}
+/-- **SAT reduces to DOMINATING CYCLE on planar 2-connected graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- DOMINATING CYCLE on planar 2-connected graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingCyclePlanarBiconnectedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingCycleFeasible i)
-  | none => false
-
-/-- **DOMINATING CYCLE on planar 2-connected graphs is NP-complete.** Source: Johnson (1984),
-DOMINATING SET [GT2]; Proskurowski and Sysło (1981); Eto, Kawahara, Miyano and Nonoue (2018). -/
-public theorem_wanted dominatingCyclePlanarBiconnected_npComplete :
-    dominatingCyclePlanarBiconnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingCyclePlanarBiconnectedDec
+For the underlying NP-hardness result: Johnson (1984), DOMINATING SET [GT2]; Proskurowski and
+Sysło (1981); Eto, Kawahara, Miyano and Nonoue (2018). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingCyclePlanarBiconnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingCyclePlanarBiconnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingCyclePlanarBiconnected

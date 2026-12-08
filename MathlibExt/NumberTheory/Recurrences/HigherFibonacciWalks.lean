@@ -47,6 +47,17 @@ def weightedHigherFibMomentSum (F : ℤ → ℚ) (_m : ℕ) (N l : ℤ)
     ∑ k ∈ Finset.range (N.toNat + 1),
       (k : ℚ) * q ^ (k : ℤ) * F ((k : ℤ) + l)
 
+/-- **First moment as a sum of `n` terms.** At integer upper limit `n - 1`, the first moment
+is a sum over `Finset.range n` with natural powers of `q`, including the empty case `n = 0`. -/
+theorem weightedHigherFibMomentSum_range (F : ℤ → ℚ) (m n : ℕ) (l : ℤ) (q : ℚ) :
+    weightedHigherFibMomentSum F m ((n : ℤ) - 1) l q =
+      ∑ k ∈ Finset.range n, (k : ℚ) * q ^ k * F ((k : ℤ) + l) := by
+  cases n with
+  | zero => simp [weightedHigherFibMomentSum]
+  | succ k =>
+    rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
+    simp [weightedHigherFibMomentSum, zpow_natCast]
+
 /-- **Shifted self-convolution.** For a sequence $F : \mathbb{Z} \to \mathbb{Q}$ and natural
 numbers $m$ and $n$, the shifted self-convolution is
 $w_n^{(m)} = \sum_{j=0}^{n} F_{j+m-1} F_{n-j+m-1}$, with the indices computed in the integers. -/
@@ -59,6 +70,25 @@ number as a rational number: $F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$ for
 $F_{-n} = (-1)^{n+1} F_n$ for $n > 0$. -/
 abbrev fibQ (n : ℤ) : ℚ :=
   (Int.fib n : ℚ)
+
+/- Rational Fibonacci values are the integer Fibonacci values cast to `ℚ`. -/
+theorem fibQ_apply (n : ℤ) : fibQ n = (Int.fib n : ℚ) := rfl
+
+/-- **Standardness of the ordinary Fibonacci sequence.** The rational-valued Fibonacci
+sequence on integer indices satisfies the order-two recurrence with `F₀ = 0` and `F₁ = 1`. -/
+theorem isStandardHigherFib_two_fibQ : IsStandardHigherFib 2 fibQ := by
+  refine ⟨(isHigherFibRecurrence_two_iff fibQ).2 ?_, ?_, ?_⟩
+  · intro n
+    have h := Int.fib_add_two (n - 2)
+    rw [show n - 2 + 2 = n by omega, show n - 2 + 1 = n - 1 by omega] at h
+    simp only [fibQ_apply, ← Int.cast_add]
+    exact congrArg (fun a : ℤ => (a : ℚ)) (h.trans (add_comm _ _))
+  · intro i hi
+    have : i = 0 := by omega
+    subst i
+    simp [fibQ_apply]
+  · change fibQ 1 = 1
+    simp [fibQ_apply]
 
 /-- **Fibonacci self-convolution.** For $n \ge 0$, $v_n$ is the rational number
 $v_n = \sum_{j=0}^{n} F_{j+1} F_{n-j+1}$, where $F_i$ is the $i$-th Fibonacci number

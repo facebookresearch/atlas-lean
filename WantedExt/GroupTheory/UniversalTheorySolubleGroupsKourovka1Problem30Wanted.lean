@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.UniversalTheorySolubleGroupsKourovka1Problem30W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.30 (M. I.
-Kargapolov). UnsolvedMath record UM-00700025 (`KOU-1.30`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700025 (`KOU-1.30`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Universal sentences are coded in conjunctive normal form over literals `w = 1` and `w ≠ 1`;
 decidability does not depend on the coding. Soluble means finite derived length

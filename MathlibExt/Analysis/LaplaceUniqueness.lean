@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -315,8 +315,9 @@ private theorem luqShift (H : ℂ → ℂ) (hH : Differentiable ℂ H) (σ₁ σ
   rw [sub_zero, sub_eq_zero] at this
   exact mul_left_cancel₀ Complex.I_ne_zero this
 
-/-- Two continuous functions with the same Laplace transform, given by
-a differentiable function bounded on strips, are equal. -/
+/-- Two continuous functions `g₁` and `g₂` are equal if an entire function `Λ`, bounded on vertical
+strips, is the Laplace transform `∫ g₁ t * exp (s * t)` of `g₁` for `c < re s` and the Laplace
+transform of `g₂` for `re s < -c`, both integrands being integrable there. -/
 theorem eq_of_laplace_eq_of_boundedOnStrips
     (g₁ g₂ : ℝ → ℂ) (hg₁ : Continuous g₁) (hg₂ : Continuous g₂)
     (c : ℝ) (Λ : ℂ → ℂ) (hΛ : Differentiable ℂ Λ) (hb : Complex.BoundedOnStrips Λ)

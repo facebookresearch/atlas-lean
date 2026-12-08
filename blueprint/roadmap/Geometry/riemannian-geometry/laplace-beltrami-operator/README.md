@@ -7,4 +7,5 @@
 - [Laplacian of the Gaussian potential](laplacian-gaussian.md)
 
 - [Failure of Euclidean harmonic-dimension comparison at an integer growth degree](harmonic-growth-dimension-counterexample.md)
-- [Nodal measure of Laplace eigenfunctions](nodal-measure/README.md)
+- [Nodal measure](nodal-measure/README.md)
+- [Bochner–Weitzenböck vanishing and Hodge theory](bochner-and-hodge-theory/README.md)

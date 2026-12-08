@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.PowerOfTwoPlusFewPrimeFactorsErdosProblem205Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #205, https://www.erdosproblems.com/205 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006763 (`EP-205`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006763 (`EP-205`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `m` is a positive integer (the source's `log log m` presupposes it). Each of the three questions is
 a separate target. The second is stated for some `ε > 0`, so its refutation covers every `ε > 0`;
@@ -57,40 +58,42 @@ def eventuallyRepresentableSlowerFunction : Prop :=
     ∀ᶠ n in atTop, IsRepresentable g n
 
 /--
-Resolved false: erdosproblems.com/205 records the negative answer of Barreto and Leeham, quantified
-by Tao and Alexeev: for infinitely many `n`, every `n - 2^k` with `2^k < n` has at least `c (log n /
-log log n)^{1/2}` prime factors, which exceeds `log log n` for large `n` (formal proof in
-plby/lean-proofs, `Erdos205.lean`). Source: T. F. Bloom, Erdős Problems, Problem #205,
-https://www.erdosproblems.com/205 (status DISPROVED (LEAN)); resolution: K. Barreto and Leeham (with
-ChatGPT and Aristotle), negative answer, quantified by T. Tao and B. Alexeev in the
-erdosproblems.com/205 comments; formal proof plby/lean-proofs,
-src/v4.29.1/ErdosProblems/Erdos205.lean, infinitely many n such that n - 2^k has ≫ (log n / log log
-n)^{1/2} prime factors for every k with 2^k < n,
-https://github.com/plby/lean-proofs/blob/main/src/v4.29.1/ErdosProblems/Erdos205.lean.
+The negative answer to the first question of Erdős Problem 205: it is not the case that every
+sufficiently large `n` is `2 ^ k + m` with `k ≥ 0`, `0 < m` and `Ω(m) < log log m`, where `Ω(m)`
+counts the prime factors of `m` with multiplicity; equivalently, infinitely many `n` have no such
+representation. An AI-assisted argument and forum discussion recorded on erdosproblems.com/205,
+by K. Barreto and Leeham (with ChatGPT and Aristotle) and quantified by T. Tao and B. Alexeev in
+the problem's comments, claim this negative answer, with the bound that for infinitely many `n`,
+every `n - 2^k` with `2^k < n` has at least `c (log n / log log n)^{1/2}` prime factors, for a
+constant `c > 0`. Source: T. F. Bloom, Erdős Problems, Problem #205,
+https://www.erdosproblems.com/205; claimed resolution: an AI-assisted argument and forum discussion
+recorded there.
 -/
 public theorem_wanted eventuallyRepresentableLogLog_refuted : ¬ eventuallyRepresentableLogLog
 
 /--
-Resolved false: the same `n` defeat `ε log log m` for every `ε > 0`, since `(log n / log log
-n)^{1/2}` eventually exceeds `ε log log n ≥ ε log log m`. Source: T. F. Bloom, Erdős Problems,
-Problem #205, https://www.erdosproblems.com/205 (status DISPROVED (LEAN)); resolution: K. Barreto
-and Leeham (with ChatGPT and Aristotle), negative answer, quantified by T. Tao and B. Alexeev in the
-erdosproblems.com/205 comments; formal proof plby/lean-proofs,
-src/v4.29.1/ErdosProblems/Erdos205.lean, infinitely many n such that n - 2^k has ≫ (log n / log log
-n)^{1/2} prime factors for every k with 2^k < n,
-https://github.com/plby/lean-proofs/blob/main/src/v4.29.1/ErdosProblems/Erdos205.lean.
+The negative answer to the second question of Erdős Problem 205: there is no `ε > 0` such that every
+sufficiently large `n` is `2 ^ k + m` with `k ≥ 0`, `0 < m` and `Ω(m) < ε log log m`, where `Ω(m)`
+counts the prime factors of `m` with multiplicity; equivalently, for every `ε > 0`, infinitely many
+`n` have no such representation. An AI-assisted argument and forum discussion recorded on
+erdosproblems.com/205 claim a negative answer to the problem, with the bound that for infinitely
+many `n`, every `n - 2^k` with `2^k < n` has at least `c (log n / log log n)^{1/2}` prime factors,
+for a constant `c > 0`. Source: T. F. Bloom, Erdős Problems, Problem #205,
+https://www.erdosproblems.com/205; claimed resolution: an AI-assisted argument and forum discussion
+recorded there.
 -/
 public theorem_wanted eventuallyRepresentableEpsLogLog_refuted : ¬ eventuallyRepresentableEpsLogLog
 
 /--
-Resolved false: for `g = o(log log m)` the same `n` are not representable: each `m = n - 2^k ≥ 1`
-has `m ≥ 2^Ω(m)`, so `m → ∞` uniformly in `k`, and then `g(m) ≤ log log m < Ω(m)`. Source: T. F.
-Bloom, Erdős Problems, Problem #205, https://www.erdosproblems.com/205 (status DISPROVED (LEAN));
-resolution: K. Barreto and Leeham (with ChatGPT and Aristotle), negative answer, quantified by T.
-Tao and B. Alexeev in the erdosproblems.com/205 comments; formal proof plby/lean-proofs,
-src/v4.29.1/ErdosProblems/Erdos205.lean, infinitely many n such that n - 2^k has ≫ (log n / log log
-n)^{1/2} prime factors for every k with 2^k < n,
-https://github.com/plby/lean-proofs/blob/main/src/v4.29.1/ErdosProblems/Erdos205.lean.
+The negative answer to the third question of Erdős Problem 205: there is no `g : ℕ → ℝ` with
+`g(m) = o(log log m)` such that every sufficiently large `n` is `2 ^ k + m` with `k ≥ 0`, `0 < m`
+and `Ω(m) < g(m)`, where `Ω(m)` counts the prime factors of `m` with multiplicity; equivalently, for
+every such `g`, infinitely many `n` have no such representation. An AI-assisted argument and forum
+discussion recorded on erdosproblems.com/205 claim a negative answer to the problem, with the bound
+that for infinitely many `n`, every `n - 2^k` with `2^k < n` has at least
+`c (log n / log log n)^{1/2}` prime factors, for a constant `c > 0`. Source: T. F. Bloom, Erdős
+Problems, Problem #205, https://www.erdosproblems.com/205; claimed resolution: an AI-assisted
+argument and forum discussion recorded there.
 -/
 public theorem_wanted eventuallyRepresentableSlowerFunction_refuted :
     ¬ eventuallyRepresentableSlowerFunction

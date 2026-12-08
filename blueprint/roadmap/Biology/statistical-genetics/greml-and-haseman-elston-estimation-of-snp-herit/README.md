@@ -96,3 +96,25 @@
 - [Polygenicity bounds from regional heritability](polygenicity-bounds-from-regional-heritability/README.md)
 - [IBD variance components for expression heritability](ibd-variance-components-for-expression-heritability/README.md)
 - [Heritability from local ancestry](heritability-from-local-ancestry/README.md)
+
+- [Full-sib inheritance under Haldane's model](full-sib-haldane-model.md)
+
+- [Chromosome-wide IBD proportion](chromosome-ibd.md)
+
+- [Chromosome-wide IBD2 proportion](chromosome-ibd2.md)
+
+- [Genome-wide IBD proportion](genome-ibd.md)
+
+- [Genome-wide IBD2 proportion](genome-ibd2.md)
+
+- [IBD2 indicator](ibd2.md)
+
+- [Maternal IBD indicator](ibd-mat.md)
+
+- [Paternal IBD indicator](ibd-pat.md)
+
+- [Proportion of alleles shared IBD](ibd-proportion.md)
+
+- [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
+
+- [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)

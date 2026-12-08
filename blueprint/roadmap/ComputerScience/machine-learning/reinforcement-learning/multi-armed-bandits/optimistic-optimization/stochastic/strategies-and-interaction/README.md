@@ -16,4 +16,4 @@ the law of the points and rewards of its rounds.
   1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>, Section 2.
 - T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy), Section 4.7 (the
   policy as a sequence of probability kernels, the interaction law by the Ionescu-Tulcea theorem).
-  <https://tor-lattimore.com/downloads/book/book.pdf>
+  [Bandit Algorithms](https://tor-lattimore.com/downloads/book/book.pdf)

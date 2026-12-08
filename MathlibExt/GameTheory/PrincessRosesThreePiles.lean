@@ -30,7 +30,7 @@ lowers each pile by at most one: in a tie, order the piles by their heights afte
   `MathlibExt.GameTheory.PrincessRosesTwoPiles`. The proof shares the sorting lemma
   `exists_antitone_comp_perm_of_le_add_one` with the four-pile proof in
   `MathlibExt.GameTheory.PrincessAndRosesSimplification`, which also supplies
-  `mem_princessRoses_moves_iff`.
+  `mem_princessRoses_moves_iff` and `exists_princessRoses_move_of_sorted_option`.
 -/
 
 namespace MetaMathlibExt
@@ -57,24 +57,6 @@ private theorem sorted_move_bounds {p q : Fin 3 → ℕ}
   intro i
   rw [← ep, ← eq]
   exact h (σ i)
-
--- Conversely, transport a sorted option back to the original labels.
-private theorem exists_move_of_sorted_option {p r : Fin 3 → ℕ} (hr : Antitone r)
-    (hm : r ∈ (princessRoses (sortedPiles p)).moves (sortedPiles p)) :
-    ∃ q ∈ (princessRoses p).moves p, sortedPiles q = r := by
-  obtain ⟨hb, hsum⟩ := mem_princessRoses_moves_iff.mp hm
-  let σ := Tuple.sortDesc p
-  let q := r ∘ σ.symm
-  have hq : q ∘ σ = r := by
-    ext i
-    simp [q, Function.comp_apply]
-  have hqsum : ∑ i, q i = ∑ i, r i := σ.symm.sum_comp r
-  refine ⟨q, mem_princessRoses_moves_iff.mpr ⟨?_, ?_⟩, ?_⟩
-  · intro i
-    simpa [q, sortedPiles, ← show σ = Tuple.sortDesc p from rfl, Function.comp_apply] using
-      hb (σ.symm i)
-  · rwa [hqsum, ← sum_sortedPiles p]
-  · exact (Tuple.unique_antitone (Tuple.antitone_sortDesc q) (hq.symm ▸ hr)).trans hq
 
 private theorem antitone_three {a b c : ℕ} (hab : b ≤ a) (hbc : c ≤ b) :
     Antitone (![a, b, c] : Fin 3 → ℕ) := by
@@ -122,8 +104,9 @@ private theorem exists_move_of_lt_pileValue (p : Fin 3 → ℕ) {m : ℕ} (hm : 
   have witness (x y z : ℕ) (hxy : y ≤ x) (hyz : z ≤ y)
       (hmove : ![x, y, z] ∈ (princessRoses s).moves s) (hval : parityValue x y z = m) :
       ∃ q ∈ (princessRoses p).moves p, pileValue q = m := by
-    obtain ⟨q, hq, hsort⟩ := exists_move_of_sorted_option (antitone_three hxy hyz) hmove
-    exact ⟨q, hq, by simpa [pileValue, hsort] using hval⟩
+    obtain ⟨q, hq, hsort⟩ := exists_princessRoses_move_of_sorted_option
+      (antitone_three hxy hyz) hmove
+    exact ⟨q, hq, by simpa [pileValue, sortedPiles, hsort] using hval⟩
   rcases lower_parityValue hab hbc hm with ⟨ha, hv⟩ | ⟨hb, hv⟩ | ⟨hb, hv⟩
   · refine witness (s 0 - 1) (s 1) (s 2) (by omega) hbc ?_ hv
     rw [mem_princessRoses_moves_iff]

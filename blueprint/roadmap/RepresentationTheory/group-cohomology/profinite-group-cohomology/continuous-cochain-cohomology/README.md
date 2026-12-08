@@ -8,7 +8,11 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 
 - [Continuous cohomology](continuous-cohomology.md)
 - [The long exact sequence of continuous cohomology](long-exact-sequence-for-continuous-cohomology.md)
+- [Difference Map](difference-map.md)
+- [Mem ker difference Map iff](mem-ker-difference-map-iff.md)
 - [The first derived limit of a tower](first-derived-limit-of-a-tower.md)
+- [The difference map of a tower with surjective transition maps is surjective](difference-map-surjective.md)
+- [`R¹ lim = 0` for a tower with surjective transition maps](subsingleton-lim-one.md)
 - [Mittag-Leffler towers have vanishing first derived limit](mittag-leffler-towers-have-vanishing-lim-one.md)
 - [Continuous cohomology of a countable inverse limit of finite modules](continuous-cohomology-of-a-countable-inverse-limit.md)
 - [Continuous cohomology as an inverse limit over finite levels](continuous-cohomology-as-an-inverse-limit.md)
@@ -17,3 +21,5 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 - [Finite generation of ℓ-adic cohomology](finite-generation-of-l-adic-cohomology.md)
 - [Rational ℓ-adic cohomology](rational-l-adic-cohomology.md)
 - [Ranks of ℓ-adic cohomology](ranks-of-l-adic-cohomology.md)
+- [To Rep](to-rep.md)
+- [Homogeneous Cochains Linear Equiv](homogeneous-cochains-linear-equiv.md)

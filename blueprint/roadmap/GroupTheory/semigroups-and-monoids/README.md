@@ -9,5 +9,8 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Algorithmic problems for finite semigroups](algorithmic-problems-for-finite-semigroups/README.md)
 - [Automaton semigroups](automaton-semigroups/README.md)
 - [Decision problems in semigroups and monoids](decision-problems-in-semigroups/README.md)
+- [Free monoids and words](free-monoids-and-words/README.md)
 - [Word problems in semigroup varieties](word-problems-in-semigroup-varieties/README.md)
 - [Decision problems for matrix semigroups](decision-problems-for-matrix-semigroups/README.md)
+- [Synchronous transducer state actions](synchronous-transducer-state-actions/README.md)
+- [Decidable word problem](decide-word-problem.md)

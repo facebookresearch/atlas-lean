@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `CompactnessAndDegeneracy.lean` (openai/ten-proofs at 94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6):
-Copyright (c) OpenAI.
+The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI
 Adapted portions: the padding comparison and the sampled-to-all-orders transfer.
@@ -49,7 +49,11 @@ namespace SimpleGraph
 
 open Filter
 
-private lemma extremalNumber_le_of_le_of_no_isolated {V : Type*} (H : SimpleGraph V)
+/-- **Padding preserves the extremal bound for a graph without isolated vertices.**
+If every vertex of the forbidden simple graph $H$ has a neighbor and $m \le n$, then
+$\operatorname{ex}(m; H) \le \operatorname{ex}(n; H)$. Adding isolated vertices to an
+$H$-free host introduces no copy of $H$. -/
+public theorem extremalNumber_le_of_le_of_no_isolated {V : Type*} (H : SimpleGraph V)
     (hH : ∀ v, ∃ w, H.Adj v w) {m n : ℕ} (hmn : m ≤ n) :
     extremalNumber m H ≤ extremalNumber n H := by
   classical
