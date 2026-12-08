@@ -18,13 +18,15 @@ message vector into one aggregate (`AggregateScheme`, with correctness `Aggregat
 `appendHash` appends the digest of both vectors under a keyed hash family (the hash key is a
 public system parameter) and checks it during verification.
 
-`appendHash_binding_and_unforgeability` says the transformed scheme stays correct, rules out
-efficient adversaries producing one aggregate that verifies under two distinct vector pairs
-(`bindingAdvantage`, through the extraction `bindingReduction`), and preserves aggregate
-existential unforgeability (`forgeryAdvantage`, through `stripDigest`, which resamples the hash
-key and strips the digest). Binding holds because one aggregate valid for two distinct pairs
-carries one digest equal to the hash of both, which is a collision. Unforgeability transfers
-because a forgery that verifies with the digest check also verifies with the digest stripped.
+`appendHash_binding_and_unforgeability` preserves correctness under `hcorrect`. Assuming the
+hash family is collision resistant against `AdmC` (`hcollision`) and `bindingReduction` maps
+every `AdmB` family into `AdmC` (`hbind`), every `AdmB` family has negligible `bindingAdvantage`.
+Assuming the original scheme is secure against `AdmU` (`hunforgeable`) and `stripDigest` maps
+every `AdmF` family into `AdmU` (`hstrip`), every `AdmF` family has negligible `forgeryAdvantage`.
+These classes are arbitrary admissible families. Binding holds because one aggregate valid
+for two distinct vector pairs carries one digest equal to the hash of both, which is a
+collision. Unforgeability transfers because `stripDigest` resamples the hash key and strips
+the digest: a forgery that verifies with the digest check also verifies with the digest stripped.
 
 ## References
 
