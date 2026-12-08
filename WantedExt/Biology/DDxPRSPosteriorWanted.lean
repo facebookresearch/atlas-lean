@@ -56,8 +56,8 @@ def scores {n : ℕ} (x : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun k => x (Sum.inr k))
 
-/-- The set of joint vectors whose liability block lies in the liability region of `c`; the score
-block is unrestricted. -/
+/-- The set of joint vectors whose liability block lies in the liability region of `c` under the
+thresholds `t`; the score block is unrestricted. -/
 def jointRegion {n : ℕ} (t : Fin n → ℝ) (c : Fin n → Bool) :
     Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
   liabilities ⁻¹' liabilityRegion t c

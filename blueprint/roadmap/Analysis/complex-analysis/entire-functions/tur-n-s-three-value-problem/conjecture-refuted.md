@@ -1,4 +1,4 @@
-# Turán's three-value question has a negative answer
+# Negation of Turán's three-value question, as a statement
 
 There is a function
 $f : \mathbb{C} \to \mathbb{C}$, meromorphic on $\mathbb{C}$, such that for every $w \in \mathbb{C}$

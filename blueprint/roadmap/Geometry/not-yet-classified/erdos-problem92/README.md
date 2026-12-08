@@ -7,5 +7,5 @@
 - [Conjecture Weak](conjecture-weak.md)
 - [Conjecture Strong](conjecture-strong.md)
 - [Disproved Form](disproved-form.md)
-- [Conjecture Weak refuted](conjecture-weak-refuted.md)
-- [Conjecture Strong refuted](conjecture-strong-refuted.md)
+- [Negation of the weak form of Erdős Problem 92, as a statement](conjecture-weak-refuted.md)
+- [Negation of the strong form of Erdős Problem 92, as a statement](conjecture-strong-refuted.md)
