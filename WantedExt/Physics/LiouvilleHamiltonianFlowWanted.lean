@@ -23,13 +23,16 @@ open MathlibExt.Geometry.LiouvilleArnoldWanted.Geometry.LiouvilleArnold
 namespace WantedExt.Physics
 namespace LiouvilleHamiltonianFlow
 
-/-- The derivative in one phase-space coordinate. -/
+/-- For a real function $f$ on $\mathbb R^{2n}$, the derivative in coordinate $j$ at $x$ is
+$Df(x)[e_j]$, where $e_j$ is the coordinate unit vector. Its value is zero if $f$ is not Fréchet
+differentiable at $x$. -/
 noncomputable def coordinateDerivative {n : ℕ} (f : E n → ℝ)
     (j : Fin (2 * n)) (x : E n) : ℝ :=
   fderiv ℝ f x (EuclideanSpace.single j (1 : ℝ))
 
-/-- Hamilton's vector field in the prerequisite's coordinate order `(p, q)`:
-`ṗᵢ = -∂qᵢ H` and `q̇ᵢ = ∂pᵢ H`. -/
+/-- In coordinates $(p,q)$ the Hamiltonian vector at $(x,t)$ has components
+$\dot p_i=-D_xH(x,t)[e_{q_i}]$ and $\dot q_i=D_xH(x,t)[e_{p_i}]$. Here $D_x$ is the full spatial
+derivative at fixed time; the vector is zero when that derivative does not exist. -/
 noncomputable def hamiltonianVectorField {n : ℕ} (H : E n × ℝ → ℝ)
     (t : ℝ) (x : E n) : E n :=
   ∑ i : Fin n,
@@ -38,7 +41,9 @@ noncomputable def hamiltonianVectorField {n : ℕ} (H : E n × ℝ → ℝ)
       coordinateDerivative (fun y => H (y, t)) (idxQ i) x •
         EuclideanSpace.single (idxP i) (1 : ℝ))
 
-/-- The space-time domain of a family of local flow maps from a fixed initial time. -/
+/-- For a family of open partial homeomorphisms $\Phi_t$ and a set of times $I$, the space-time
+domain consists of the pairs $(x,t)$ such that $t\in I$ and $x$ belongs to the source of
+$\Phi_t$. -/
 def flowDomain {n : ℕ} (Φ : ℝ → OpenPartialHomeomorph (E n) (E n))
     (I : Set ℝ) : Set (E n × ℝ) :=
   {z | z.2 ∈ I ∧ z.1 ∈ (Φ z.2).source}
@@ -59,15 +64,13 @@ conditions for a `C¹` vector field; they impose neither autonomy nor completene
 condition connects each defined endpoint to the identity at the initial time.
 
 Every such map has `det D(Φ t) = 1` on its source and preserves Lebesgue measure of every Borel
-subset `D` of that source. If `ρₛ` is nonnegative and integrable on `U`, and
-`ρₜ = ρₛ ∘ (Φ t)⁻¹` on the target, its integral over `Φ t '' D` equals that of `ρₛ` over `D`.
-If a density `ρ(x,t)` is jointly `C¹` on the space-time image
-`{z | z.2 ∈ I ∧ z.1 ∈ (Φ z.2).target}` and satisfies this transport relation for every time,
-it obeys `∂ₜρ + ∑ᵢ (∂qᵢρ ∂pᵢH - ∂pᵢρ ∂qᵢH) = 0` there. This space-time image is open
-by invariance of domain applied to `(x,t) ↦ (Φ t x,t)` on the open space-time domain.
+subset `D` of that source. If `ρₛ` is nonnegative and integrable on `U`, and `ρₜ = ρₛ ∘ (Φ t)⁻¹`
+on the target, its integral over `Φ t '' D` equals that of `ρₛ` over `D`. If a density `ρ(x,t)`
+is jointly `C¹` on the space-time image `{z | z.2 ∈ I ∧ z.1 ∈ (Φ z.2).target}` and satisfies
+this transport relation for every time, it obeys `∂ₜρ + ∑ᵢ (∂qᵢρ ∂pᵢH - ∂pᵢρ ∂qᵢH) = 0` there.
 The reused Poisson bracket has the opposite sign to Tong's convention, so this equation is
-written `∂ₜρ = poissonBracket ρ H`. Functions are extended arbitrarily outside their stated
-open domains; all derivative and transport assertions are restricted to those domains.
+written `∂ₜρ = poissonBracket ρ H`. Functions are extended arbitrarily outside their stated open
+domains; all derivative and transport assertions are restricted to those domains.
 
 Sources: D. Tong, *Classical Dynamics*, University of Cambridge lecture notes, §4.2,
 Eqs. (4.42)–(4.50), §4.2.1, Eqs. (4.53)–(4.54), and §4.3, Eq. (4.60)
