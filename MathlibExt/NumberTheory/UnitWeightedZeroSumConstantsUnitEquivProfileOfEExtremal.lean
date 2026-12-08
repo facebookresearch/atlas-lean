@@ -22,9 +22,10 @@ import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePowerParity
 /-!
 # Structure of extremal unit-weighted sequences
 
-Extremal sequences of length `2 ^ r + r - 1` modulo `2 ^ r` are unit-equivalent to
-profiles with one occurrence of each lower power of two, an odd number of top powers,
-and zeros elsewhere.
+For `r ≥ 1`, a sequence of length `2 ^ r + r - 1` in `ZMod (2 ^ r)` with no
+unit-weighted zero-sum subsequence of length `2 ^ r` is unit-equivalent, up to a
+permutation and a common unit, to a profile with one occurrence of each power `2 ^ i`
+for `i < r - 1`, an odd number of copies of `2 ^ (r - 1)`, and zeros elsewhere.
 
 Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
 of `ℤ_n`*, INTEGERS 24 (2024), Article A38 (arXiv:2203.02665).
