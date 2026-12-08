@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/MengerEdge.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e9d95981b5e12bac0164c2063b433bb55c2011f2e252099109b02c95cd2ca76", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0). Also #1085 batch 1 (#1867): retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses. Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f129185f978397004c7b54644c3ad16ce8ac4e3c0e47f25da855c4df12dc19ca"}
+  ]
+}
