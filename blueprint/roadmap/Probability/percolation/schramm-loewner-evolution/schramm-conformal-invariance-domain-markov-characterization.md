@@ -9,16 +9,14 @@ Let $(K_t)_{t \ge 0}$ be a random increasing family of compact $\mathbb{H}$-hull
 
 Then $(W_t)_{t \ge 0}$ has continuous paths and independent stationary increments, so $W_t = \sqrt{\kappa}\, B_t + \alpha t$ for constants $\kappa \ge 0$ and $\alpha \in \mathbb{R}$. Scale invariance $W_{r^2 t} \stackrel{d}{=} r W_t$ for all $r > 0$ already forces $\alpha r^2 = \alpha r$, hence $\alpha = 0$ (which automatically entails reflection symmetry across $i\mathbb{R}$), uniquely identifying **chordal $\mathrm{SLE}_\kappa$**.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Chordal Schramm–Loewner evolution](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-chordal-sle.md)
 - [Hydrodynamic normalization with half-plane capacity](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/has-half-plane-capacity.md)
 - [Local existence and uniqueness for the chordal Loewner equation](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/local-existence-and-uniqueness-for-the-chordal-l/loewner-local-exists-unique.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Chordal Schramm–Loewner evolution](../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-chordal-sle.md)
