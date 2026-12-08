@@ -15,10 +15,6 @@ Let the dosage $k_i \in \{0, 1, 2\}$ of the deleterious allele at site $i$ have 
 7. $0 \le 2 U \bar s - V$;
 8. $2 U \bar s - V \le \tfrac{3}{2}\, \varepsilon \cdot 2 U \bar s$.
 
-## Proof sketch
-
-The fitness $1 - s_i k$ is affine in the dosage $k$, and $\mathrm{Bin}(2, x)$ has variance $2x(1 - x)$, so the variance at frequency $x$ is $2x(1 - x)s_i^2$. The mean fitness is $1 - 2 s_i q_i$, and multiplying the equilibrium equation by it and rearranging gives $(q_i - 1)\big(s_i (1 + u_i) q_i - u_i\big) = 0$; since $q_i < 1$, $q_i = u_i / (s_i(1 + u_i))$. Substituting, $2 u_i s_i - V_i = 2 u_i^2 s_i / (1 + u_i) + 2 u_i^2 / (1 + u_i)^2$, which is nonnegative and at most $u_i^2 + 2u_i^2 = 3u_i^2$ because $s_i \le 1/2$. Variances of independent sites add, so $V = \sum_i V_i$, and summing the site bounds with $3 u_i^2 \le 3 \varepsilon u_i s_i$ gives $0 \le 2 U \bar s - V \le \tfrac{3}{2}\varepsilon \cdot 2 U \bar s$.
-
 ## Remarks
 
 **The source's claims beyond the statement above.** Eyre-Walker, Results, the argument following Fig. 2: "The variance contributed by a mutation of selective strength *s* at a frequency *x* in the population is … If the mutation is deleterious, it will be rare, so the variance is approximately … At equilibrium, the mean frequency of such a mutation in the population is approximately *u*/*s*, so the variance contributed by such mutations is 2*us*. The variance therefore depends upon the mutation rate and the strength of selection; hence categories of mutations that are numerous or are strongly selected tend to contribute most to the variance in fitness", where the two elided variances are $2x(1 - x)s^2$ and $2xs^2$.

@@ -1,6 +1,6 @@
 # Equilibrium strategies of the competitive-ability games
 
-**Game.** There are $n \ge 2$ competing species. In the discrete model the possible competitive abilities are $x_j = j/M$, $j = 0,\dots,M$ ($M \ge 1$), and a strategy is a map $B : \{x_j\} \to [0,\infty)$ with abundance $|B| = \sum_j B(x_j) > 0$ and mean competitive ability
+**Game.** There are $n \ge 2$ competing species. In the discrete model, for an integer $M \ge 0$, the possible competitive abilities are $x_j = j/M$, $j = 0,\dots,M$, when $M \ge 1$, and the single ability $x_0 = 0$ when $M = 0$; a strategy is a map $B : \{x_j\} \to [0,\infty)$ with abundance $|B| = \sum_j B(x_j) > 0$ and mean competitive ability
 
 $$\mathrm{MCA}(B) = \frac{1}{|B|}\sum_{j=0}^M x_j B(x_j) \le \frac12;$$
 
@@ -18,11 +18,7 @@ An equilibrium point is a profile from which no species can raise its payoff by 
 1. Discrete model, $M$ odd: the equilibrium strategies are exactly the strategies with the same positive value at every $x_j$ (uniform over all abilities).
 2. Discrete model, $M$ even, $M \ge 2$: $B$ is an equilibrium strategy iff $\mathrm{MCA}(B) = \tfrac12$, $B(x_{2j}) = B(x_0)$ and $B(x_{2j+1}) = B(x_1)$ for $j = 0, \dots, M/2$ (the latter for $2j + 1 \le M$).
 3. Continuous model: a strategy is an equilibrium strategy iff it is a positive constant function.
-4. In every case, the sum of two or more equilibrium strategies is an equilibrium strategy, any collection of equilibrium strategies is an equilibrium point, and every equilibrium point consists of equilibrium strategies.
-
-## Remarks
-
-The source leaves implicit that $n \ge 2$, that $M \ge 1$ (hence $M \ge 2$ in item 2), and that the second family of equations in item 2 applies only for $2j + 1 \le M$.
+4. In the discrete model for every $M \ge 0$, and in the continuous model, the sum of two or more equilibrium strategies is an equilibrium strategy, any collection of equilibrium strategies is an equilibrium point, and every equilibrium point consists of equilibrium strategies.
 
 ## Sources
 
