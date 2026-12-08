@@ -52,8 +52,8 @@ set of `k`-tuples of pairwise distinct atoms, here `Fin k ↪ Atom`. For a set `
   size `k`) bounds the orbits of splits by `splitOrbitBound 2 k`, consistently with the lower
   bound (`two_pow_factorial_le_factorial_mul_splitOrbitBound`).
 
-The lower bound holds for every `k`, including the paper's range `k ≥ 1`; the characterization of
-all splits needs `k ≥ 1` (for `k = 0` the carrier is a single point).
+The lower bound holds for every `k`, including the paper's range `k ≥ 1`. The proof below assumes
+`k ≥ 1` to use infinitude of the tuple carrier.
 
 ## References
 
@@ -68,10 +68,6 @@ namespace Cslib.Nominal.SplitExamples.DistinctTuples
 open scoped Pointwise
 
 variable {Atom : Type*} (k : ℕ)
-
-/-- A permutation acts on a tuple of distinct atoms entrywise. -/
-theorem smul_apply (π : Equiv.Perm Atom) (v : Fin k ↪ Atom) (i : Fin k) :
-    (π • v) i = π (v i) := rfl
 
 /-- `S^(k)`: the distinct `k`-tuples all of whose entries lie in `S`. -/
 def tuplesIn (S : Finset Atom) : Set (Fin k ↪ Atom) :=
@@ -117,7 +113,8 @@ theorem smul_tuplesIn (π : Equiv.Perm Atom) (S : Finset Atom) :
     π • tuplesIn k S = tuplesIn k (S.map π.toEmbedding) := by
   ext w
   rw [Set.mem_smul_set_iff_inv_smul_mem]
-  simp only [tuplesIn, Set.mem_ofPred_eq, Finset.mem_map_equiv, smul_apply, Equiv.Perm.inv_def]
+  simp only [tuplesIn, Set.mem_ofPred_eq, Finset.mem_map_equiv, smul_apply, Equiv.Perm.smul_def,
+    Equiv.Perm.inv_def]
 
 theorem smul_outside (π : Equiv.Perm Atom) (S : Finset Atom) :
     π • outside k S = outside k (S.map π.toEmbedding) := by
@@ -144,7 +141,7 @@ theorem ncard_tuplesIn {S : Finset Atom} (hS : S.card = k) :
   rw [← Nat.card_coe_set_eq, Nat.card_congr (tuplesInEquiv S), Nat.card_eq_fintype_card,
     Fintype.card_embedding_eq, Fintype.card_coe, Fintype.card_fin, hS, Nat.descFactorial_self]
 
-/-- A permutation that maps `S` into `S` maps `S` onto `S`. -/
+/-- A permutation that maps a finite set `S` into itself maps `S` onto itself. -/
 theorem mem_iff_of_mapsTo {S : Finset Atom} {π : Equiv.Perm Atom} (h : ∀ a ∈ S, π a ∈ S)
     (a : Atom) : π a ∈ S ↔ a ∈ S := by
   refine ⟨fun ha => ?_, h a⟩
@@ -192,7 +189,11 @@ theorem supports_outside (S : Finset Atom) :
   change π • outside k S = outside k S
   rw [smul_outside, hS]
 
-/-- **Example 6**: every member of `ℱ` has a support of size `k`. -/
+/-- **Supports of size `k` for the distinct-tuple family.** Every member of `family Atom k` has a
+support of cardinality `k`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem exists_support_family {F : Set (Fin k ↪ Atom)} (hF : F ∈ family Atom k) :
     ∃ S : Finset Atom, S.card = k ∧ MulAction.Supports (Equiv.Perm Atom) (↑S : Set Atom) F := by
   rcases hF with ⟨v, rfl⟩ | ⟨S, hS, rfl⟩
@@ -215,7 +216,11 @@ theorem enumTuple_mem_tuplesIn {S : Finset Atom} (hS : S.card = k) :
     enumTuple hS ∈ tuplesIn k S :=
   fun i => (((finCongr hS.symm).trans S.equivFin.symm) i).2
 
-/-- **Example 6**: `ℱ` has at most two orbits, represented by a singleton and by one set `M_S`. -/
+/-- **Two-orbit upper bound for the distinct-tuple family.** Over an infinite atom type,
+`family Atom k` has at most two orbits under `Equiv.Perm Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem hasAtMostOrbits_family : HasAtMostOrbits (Equiv.Perm Atom) (family Atom k) 2 := by
   classical
   refine ⟨{{baseTuple Atom k}, outside k (entries (baseTuple Atom k))}, Finset.card_le_two,
@@ -247,7 +252,10 @@ theorem infinite_tuples (hk : 1 ≤ k) : Infinite (Fin k ↪ Atom) := by
   change Equiv.swap (v₀ ⟨0, hk⟩) a (v₀ ⟨0, hk⟩) = a
   exact Equiv.swap_apply_left _ _
 
-/-- **Example 6**: for `k ≥ 1`, `ℱ` has exactly two orbits: one orbit does not cover it. -/
+/-- **Non-coverage of the distinct-tuple family by one orbit.** Over an infinite atom type, for
+`k ≥ 1`, one orbit under `Equiv.Perm Atom` does not cover `family Atom k`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6. -/
 theorem not_hasAtMostOrbits_family_one (hk : 1 ≤ k) :
     ¬HasAtMostOrbits (Equiv.Perm Atom) (family Atom k) 1 := by
   have := infinite_tuples (Atom := Atom) hk
@@ -266,8 +274,11 @@ theorem not_hasAtMostOrbits_family_one (hk : 1 ≤ k) :
 /-! ### Splits of `ℱ` -/
 
 omit [Infinite Atom] in
-/-- **Example 6**: for every `K ⊆ S^(k)` with `|S| = k`, `(K, X \ K)` is a split of `ℱ`:
-`K` is the union of its singletons and `X \ K = M_S ∪ ⋃_{v ∈ S^(k) \ K} {v}`. -/
+/-- **Splits from subsets of `S^(k)`.** For every finite set `S` with `S.card = k` and every
+subset `K ⊆ tuplesIn k S`, `(K, Kᶜ)` is a split of `family Atom k`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem isSplit_of_subset_tuplesIn {S : Finset Atom} (hS : S.card = k)
     {K : Set (Fin k ↪ Atom)} (hK : K ⊆ tuplesIn k S) : IsSplit (family Atom k) K Kᶜ := by
   classical
@@ -305,13 +316,20 @@ theorem isSplit_of_subset_tuplesIn {S : Finset Atom} (hS : S.card = k)
       · exact Set.mem_iUnion₂.mpr ⟨outside k S, Finset.mem_insert_self _ _, hxT⟩
 
 omit [Infinite Atom] in
-/-- **Example 6**: for every `K ⊆ S^(k)` with `|S| = k`, `(X \ K, K)` is a split of `ℱ`. -/
+/-- **Complemented splits from subsets of `S^(k)`.** For every finite set `S` with `S.card = k`
+and every subset `K ⊆ tuplesIn k S`, `(Kᶜ, K)` is a split of `family Atom k`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem isSplit_compl_of_subset_tuplesIn {S : Finset Atom} (hS : S.card = k)
     {K : Set (Fin k ↪ Atom)} (hK : K ⊆ tuplesIn k S) : IsSplit (family Atom k) Kᶜ K :=
   (isSplit_of_subset_tuplesIn hS hK).symm
 
-/-- **Example 6**: for `k ≥ 1`, every split of `ℱ` is `(K, X \ K)` or `(X \ K, K)` for some
-`K ⊆ S^(k)` with `|S| = k`. -/
+/-- **Classification of splits of the distinct-tuple family.** Over an infinite atom type, for
+`k ≥ 1`, every split `(U, V)` of `family Atom k` has the form `(K, Kᶜ)` or `(Kᶜ, K)` for some
+`S : Finset Atom` with `S.card = k` and `K ⊆ tuplesIn k S`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6. -/
 theorem exists_eq_of_isSplit (hk : 1 ≤ k) {U V : Set (Fin k ↪ Atom)}
     (h : IsSplit (family Atom k) U V) :
     ∃ S : Finset Atom, S.card = k ∧ ∃ K ⊆ tuplesIn k S,
@@ -358,9 +376,12 @@ theorem mem_iff_of_smul_subset {S : Finset Atom} (hS : S.card = k) {K : Set (Fin
   exact hπ (Set.smul_mem_smul_set hv) i
 
 omit [Infinite Atom] in
-/-- **Example 6**: if `π • K = K'` for `K, K' ⊆ S^(k)` with `|S| = k`, then some permutation
-mapping `S` onto itself maps `K` to `K'`. So the splits defined by `K` and `K'` lie in the same
-orbit only if `K'` is the image of `K` under one of the `k!` bijections of `S`. -/
+/-- **Setwise-stabilizing permutation between equivalent subsets of `S^(k)`.** If `S.card = k`,
+`K, K' ⊆ tuplesIn k S`, and `π • K = K'`, then some permutation preserving `S` setwise maps `K`
+to `K'`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem exists_preserving_perm_of_smul_eq {S : Finset Atom} (hS : S.card = k)
     {K K' : Set (Fin k ↪ Atom)} (hK : K ⊆ tuplesIn k S) (hK' : K' ⊆ tuplesIn k S)
     {π : Equiv.Perm Atom} (hπ : π • K = K') :
@@ -370,9 +391,12 @@ theorem exists_preserving_perm_of_smul_eq {S : Finset Atom} (hS : S.card = k)
   · exact ⟨π, mem_iff_of_smul_subset hS hK hne (hπ ▸ hK'), hπ⟩
 
 omit [Infinite Atom] in
-/-- **Example 6**, in orbit form: if the splits `(K, X \ K)` and `(K', X \ K')` with
-`K, K' ⊆ S^(k)` and `|S| = k` lie in one orbit, then some permutation mapping `S` onto itself maps
-`K` to `K'`. -/
+/-- **Orbit equivalence of splits restricts to permutations of `S`.** If `S.card = k`,
+`K, K' ⊆ tuplesIn k S`, and `(K', K'ᶜ)` lies in the `Equiv.Perm Atom`-orbit of `(K, Kᶜ)`, then
+some permutation preserving `S` setwise maps `K` to `K'`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem exists_preserving_perm_of_mem_orbit {S : Finset Atom} (hS : S.card = k)
     {K K' : Set (Fin k ↪ Atom)} (hK : K ⊆ tuplesIn k S) (hK' : K' ⊆ tuplesIn k S)
     (h : (K', K'ᶜ) ∈ MulAction.orbit (Equiv.Perm Atom) (K, Kᶜ)) :
@@ -390,9 +414,11 @@ theorem smul_eq_of_eqOn {S : Finset Atom} {K : Set (Fin k ↪ Atom)} (hK : K ⊆
   refine Set.image_congr fun v hv => Function.Embedding.ext fun i => ?_
   exact h _ (hK hv i)
 
-/-- **Example 6** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): every orbit bound `l` for the
-splits of `ℱ` satisfies `2^(k!) ≤ k! * l`. Fix `S` with `|S| = k`: the `2^(k!)` subsets
-`K ⊆ S^(k)` give splits `(K, X \ K)`, and each orbit contains at most `k!` of them. -/
+/-- **Factorial lower bound on split orbits.** Over an infinite atom type, every orbit bound `l`
+for the splits of `family Atom k` satisfies `2 ^ k.factorial ≤ k.factorial * l`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem two_pow_factorial_le_factorial_mul {l : ℕ}
     (h : HasAtMostOrbits (Equiv.Perm Atom) (splitSet (family Atom k)) l) :
     2 ^ k.factorial ≤ k.factorial * l := by
@@ -462,7 +488,12 @@ theorem two_pow_factorial_le_factorial_mul {l : ℕ}
   obtain ⟨K, hK, rfl⟩ := Finset.mem_image.mp hr
   exact hf_mem K hK
 
-/-- **Example 6**: the set of splits of `ℱ` has at least `2^(k!) / k!` orbits. -/
+/-- **Quotient lower bound on split orbits.** Over an infinite atom type, every orbit bound `l`
+for the splits of `family Atom k` satisfies `2 ^ k.factorial / k.factorial ≤ l` in natural-number
+division.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 6, for `k ≥ 1`; the case `k = 0`
+is derived here. -/
 theorem two_pow_factorial_div_factorial_le {l : ℕ}
     (h : HasAtMostOrbits (Equiv.Perm Atom) (splitSet (family Atom k)) l) :
     2 ^ k.factorial / k.factorial ≤ l :=
@@ -495,8 +526,11 @@ theorem carrier_image_familyFS : FSSet.carrier '' familyFS Atom k = family Atom 
     exact ⟨⟨F, S, hS⟩, hF, rfl⟩
 
 omit [DecidableEq Atom] in
-/-- **Lemma 1** applied to Example 6: the splits of `ℱ` have at most `splitOrbitBound 2 k`
-orbits. -/
+/-- **Split-orbit upper bound for the distinct-tuple family.** Over an infinite atom type, the
+splits of `family Atom k` have at most `splitOrbitBound 2 k` orbits.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6, Lemma 1, instantiated on §6.1, Example 6
+(with `k = 0` derived here). -/
 theorem hasAtMostOrbits_splitSet_splitOrbitBound :
     HasAtMostOrbits (Equiv.Perm Atom) (splitSet (family Atom k)) (splitOrbitBound 2 k) := by
   classical
