@@ -56,30 +56,9 @@ theorem sum_symmetricAmplitude {α : Type*} [Fintype α] [DecidableEq α]
     (marked : Finset α) (a b : ℝ) :
     (∑ x, symmetricAmplitude marked a b x) =
       (marked.card : ℝ) * a + (markedᶜ.card : ℝ) * b := by
-  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
-    (fun x => x ∈ marked) (symmetricAmplitude marked a b)]
-  have hmarked : Finset.univ.filter (fun x => x ∈ marked) = marked := by
-    ext x
-    simp
-  have hunmarked : Finset.univ.filter (fun x => x ∉ marked) = markedᶜ := by
-    ext x
-    simp
-  rw [hmarked, hunmarked]
-  have hsMarked :
-      (∑ x ∈ marked, symmetricAmplitude marked a b x) =
-        ∑ _x ∈ marked, a := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    simp [symmetricAmplitude, hx]
-  have hsUnmarked :
-      (∑ x ∈ markedᶜ, symmetricAmplitude marked a b x) =
-        ∑ _x ∈ markedᶜ, b := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    have hnot : x ∉ marked := Finset.mem_compl.mp hx
-    simp [symmetricAmplitude, hnot]
-  rw [hsMarked, hsUnmarked]
-  norm_num [nsmul_eq_mul]
+  unfold symmetricAmplitude
+  rw [Finset.sum_ite (f := fun _ => a) (g := fun _ => b)]
+  simp [Finset.filter_notMem_eq_sdiff, ← Finset.compl_eq_univ_sdiff, nsmul_eq_mul]
 
 theorem meanAmplitude_symmetricAmplitude {α : Type*} [Fintype α]
     [DecidableEq α] (marked : Finset α) (a b : ℝ) :
@@ -143,44 +122,15 @@ theorem markedProbability_symmetricAmplitude {α : Type*} [DecidableEq α]
     markedProbability marked (symmetricAmplitude marked a b) =
       (marked.card : ℝ) * a ^ 2 := by
   unfold markedProbability
-  have hs :
-      (∑ x ∈ marked, (symmetricAmplitude marked a b x) ^ 2) =
-        ∑ _x ∈ marked, a ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    simp [symmetricAmplitude, hx]
-  rw [hs]
-  norm_num [nsmul_eq_mul]
+  rw [Finset.sum_eq_card_nsmul (b := a ^ 2) fun x hx => by simp [hx], nsmul_eq_mul]
 
 theorem amplitudeNormSq_symmetricAmplitude {α : Type*} [Fintype α]
     [DecidableEq α] (marked : Finset α) (a b : ℝ) :
     amplitudeNormSq (symmetricAmplitude marked a b) =
       (marked.card : ℝ) * a ^ 2 + (markedᶜ.card : ℝ) * b ^ 2 := by
-  unfold amplitudeNormSq
-  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
-    (fun x => x ∈ marked) (fun x => (symmetricAmplitude marked a b x) ^ 2)]
-  have hmarked : Finset.univ.filter (fun x => x ∈ marked) = marked := by
-    ext x
-    simp
-  have hunmarked : Finset.univ.filter (fun x => x ∉ marked) = markedᶜ := by
-    ext x
-    simp
-  rw [hmarked, hunmarked]
-  have hsMarked :
-      (∑ x ∈ marked, (symmetricAmplitude marked a b x) ^ 2) =
-        ∑ _x ∈ marked, a ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    simp [symmetricAmplitude, hx]
-  have hsUnmarked :
-      (∑ x ∈ markedᶜ, (symmetricAmplitude marked a b x) ^ 2) =
-        ∑ _x ∈ markedᶜ, b ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    have hnot : x ∉ marked := Finset.mem_compl.mp hx
-    simp [symmetricAmplitude, hnot]
-  rw [hsMarked, hsUnmarked]
-  norm_num [nsmul_eq_mul]
+  unfold amplitudeNormSq symmetricAmplitude
+  rw [Finset.sum_apply_ite (f := fun _ => a) (g := fun _ => b) (fun t : ℝ => t ^ 2)]
+  simp [Finset.filter_notMem_eq_sdiff, ← Finset.compl_eq_univ_sdiff, nsmul_eq_mul]
 
 theorem uniformAmplitude_eq_symmetricAmplitude {α : Type*} [Fintype α]
     [DecidableEq α] (marked : Finset α) :

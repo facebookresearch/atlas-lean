@@ -11,7 +11,8 @@ The support-sum argument and Vandermonde strategy are adapted from
 `P2M/Sol/S_Polynomial_eq_of_forall_sum_roots_pow_eq.lean` in
 anthropics/fermats-last-theorem, commit
 6e837e75355538c7f80bab5b956861e86c4eacc2, lines 15-111.
-Copyright 2026 Anthropic, PBC. Licensed under the Apache License,
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License,
 Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: the source repository's AI agents; no individual author is named
 for this file in its NOTICE or ATTRIBUTION.md.
