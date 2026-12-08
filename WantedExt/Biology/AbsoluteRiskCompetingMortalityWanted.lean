@@ -21,24 +21,34 @@ open scoped BigOperators ProbabilityTheory
 
 namespace WantedExt.Biology.AbsoluteRiskCompetingMortalityWanted
 
-/-- Multivariate relative risk for genetic, environmental, and interaction covariates. -/
+/-- The multivariate relative risk `exp (∑ k, β k * z k)` of a covariate vector `z` (genetic and
+environmental risk factors and their interaction terms) with log hazard ratios `β`. -/
 public noncomputable def relativeRisk {K : ℕ} (β z : Fin K → ℝ) : ℝ :=
   Real.exp (∑ k, β k * z k)
 
-/-- Condition on remaining alive and disease-free until age `a`; `τ` records the first event. -/
+/-- The law `μ` conditioned on the at-risk event `{ω | a < τ ω}`, where `τ ω` is the age of the
+first event (disease or death from other causes): `μ[|{ω | a < τ ω}]`, the normalised
+restriction `(μ {ω | a < τ ω})⁻¹ • μ.restrict {ω | a < τ ω}`, which is the zero measure when
+that event has measure `0` or `∞`. -/
 public noncomputable def atRiskMeasure {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (τ : Ω → ℝ) (a : ℝ) : Measure Ω :=
   μ[|{ω | a < τ ω}]
 
-/-- Covariate distribution in the at-risk population, obtained after conditioning. -/
+/-- The law of the covariate vector `X` in the at-risk population at age `a`: the pushforward
+`Measure.map X (atRiskMeasure ν τ a)` of `ν` conditioned on `{ω | a < τ ω}`; when `X` is not
+almost everywhere measurable under that law, `Measure.map` gives the zero measure if the law
+is zero and otherwise a point mass at an arbitrary point. -/
 public noncomputable def atRiskCovariateLaw {K : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (ν : Measure Ω) (τ : Ω → ℝ) (X : Ω → Fin K → ℝ) (a : ℝ) :
     Measure (Fin K → ℝ) :=
   Measure.map X (atRiskMeasure ν τ a)
 
-/-- **Absolute risk under proportional hazards with competing mortality.** For a person with
-covariates `z`, `μ` is the event law, `τ` is the age of the first disease or other-cause death,
-and `disease = true` marks disease as that first event. Only events through `a + s` matter;
+/-- **Competing-risk absolute risk from cause-specific hazards, with baseline calibration.**
+For a person with covariates `z`, `μ` is the event law, `τ` is the age of the first disease or
+other-cause death,
+and `disease = true` marks disease as that first event. The disease hazard is proportional,
+`I u w = I₀ u * relativeRisk β w` for every age `u` and covariate vector `w`, and the horizon
+`s` is nonnegative. Only events through `a + s` matter;
 no event by that age may be recorded by any larger value of `τ`. The two hazard-balance
 assumptions express cause-specific incidence as hazard times the probability of remaining
 free of both events, without an independence assumption. Nonnegative, interval-integrable
