@@ -418,9 +418,14 @@ theorem tendstoInDistribution_of_linearization [IsProbabilityMeasure μ] {Ω' : 
 
 /-! ### Nonlinear cluster estimating equations under bounded cluster growth -/
 
-/-- **Standardized score CLT in distributional form.** T36's `triangular_cluster_clt` for the
-cluster scores `U n i = ψ_{n,i}(β₀)` at the true parameter, restated as convergence in
-distribution of `Ψₙ(β₀) / Bₙ`, `Bₙ = √(rowVariance U)`, to a standard normal `Y`. -/
+/-- **Standardized score central limit theorem for cluster estimating functions.** Let rows of $n$
+clusters contribute $\psi_{n,i}(\beta)$ on a probability space, where at the truth the scores
+$\psi_{n,i}(\beta_0)$ are independent within rows, measurable, mean zero and bounded by $K m_{n,i}$
+for some $K \ge 0$ ($m_{n,i}$ the cluster sizes), the row variance
+$B_n^2 = \sum_i\mathbb{E}\psi_{n,i}(\beta_0)^2$ is eventually positive and $KM_n/B_n \to 0$ with
+$M_n$ the largest cluster size. Then $\Psi_n(\beta_0)/B_n$ converges in distribution to a standard
+normal variable. This is the triangular-array central limit theorem for cluster scores,
+`triangular_cluster_clt`, applied to the scores $U_{n,i} = \psi_{n,i}(\beta_0)$. -/
 theorem tendstoInDistribution_nonlinearEE_score [IsProbabilityMeasure μ] {Ω' : Type*}
     [MeasurableSpace Ω'] {μ' : Measure Ω'} [IsProbabilityMeasure μ']
     (ψ : ℕ → ℕ → ℝ → Ω → ℝ) (m : ℕ → ℕ → ℕ) {K : ℝ} (hK : 0 ≤ K) {β₀ : ℝ}
@@ -451,21 +456,21 @@ theorem tendstoInDistribution_nonlinearEE_score [IsProbabilityMeasure μ] {Ω' :
   refine h.congr fun n => ?_
   exact integral_map (hXm n) f.continuous.aestronglyMeasurable
 
-/-- **Triangular-array CLT for a nonlinear cluster estimating equation.** Rows of `n`
-independent clusters contribute estimating functions `ψ_{n,i}(β)`, differentiable in `β` with
-derivative `ψ'_{n,i}(β)`; `Ψₙ = ∑ᵢ ψ_{n,i}` (`nonlinearEE`). Assume
-
-* (**scores at the truth**, T36) the cluster scores `ψ_{n,i}(β₀)` are independent within rows,
-  measurable, mean zero, bounded by `K · m n i`, with positive row variance `Bₙ²` eventually and
-  negligible largest cluster, `K Mₙ / Bₙ → 0`;
-* (**root and consistency**) `β ↦ Ψₙ(β)` is antitone, `β̂ₙ` is a.e.-measurable and a root with
-  probability tending to one, and for every `ε > 0`, `Ψₙ(β₀ - ε) > 0 > Ψₙ(β₀ + ε)` with
-  probability tending to one (so `β̂ₙ → β₀` by `tendstoInMeasure_root_of_antitone`);
-* (**linearization**) for a deterministic sensitivity `Dₙ > 0`, the slope
-  `Ψ'ₙ = ∑ᵢ ψ'_{n,i}` is locally uniformly within `ε Dₙ` of `-Dₙ` with probability tending to one.
-
-Then `Dₙ (β̂ₙ - β₀) / Bₙ ⇒ N(0, 1)`, i.e. `β̂ₙ` is asymptotically normal with sandwich variance
-`Bₙ² / Dₙ²`. The normalization is `Dₙ / Bₙ`, not `√n`. -/
+/-- **Triangular-array central limit theorem for a nonlinear cluster estimating equation.** Let rows
+of $n$ clusters contribute $\psi_{n,i}(\beta)$ on a probability space, where at the truth the scores
+$\psi_{n,i}(\beta_0)$ are independent within rows, measurable, mean zero and bounded by $K m_{n,i}$
+for some $K \ge 0$ ($m_{n,i}$ the cluster sizes), the row variance
+$B_n^2 = \sum_i\mathbb{E}\psi_{n,i}(\beta_0)^2$ is eventually positive and $KM_n/B_n \to 0$ with
+$M_n$ the largest cluster size. Assume each $\beta \mapsto \psi_{n,i}(\beta)$ is differentiable with
+derivative $\psi'_{n,i}(\beta)$, write $\Psi_n = \sum_{i<n}\psi_{n,i}$ and
+$\Psi_n' = \sum_{i<n}\psi'_{n,i}$, and assume $\Psi_n$ is nonincreasing, $\hat\beta_n$ is almost
+everywhere measurable and a root with probability tending to one,
+$\Psi_n(\beta_0 - \varepsilon) > 0 > \Psi_n(\beta_0 + \varepsilon)$ with probability tending to one
+for every $\varepsilon > 0$, and for deterministic $D_n$, positive for all large $n$, for every
+$\varepsilon > 0$ there is $\delta > 0$ with
+$P(\exists\beta \in [\beta_0-\delta,\beta_0+\delta]: |\Psi_n'(\beta)+D_n| > \varepsilon D_n) \to 0$.
+Then $D_n(\hat\beta_n - \beta_0)/B_n$ converges in distribution to a standard normal variable, that
+is, $\hat\beta_n$ is asymptotically normal with sandwich variance $B_n^2/D_n^2$. -/
 theorem triangular_nonlinearEE_clt [IsProbabilityMeasure μ] {Ω' : Type*}
     [MeasurableSpace Ω'] {μ' : Measure Ω'} [IsProbabilityMeasure μ']
     (ψ ψ' : ℕ → ℕ → ℝ → Ω → ℝ) (m : ℕ → ℕ → ℕ) {K : ℝ} (hK : 0 ≤ K) {β₀ : ℝ}

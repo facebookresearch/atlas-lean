@@ -55,7 +55,8 @@ variable (q : ℕ) [Fact q.Prime]
 /-- The group `GL₂(𝔽_q)` for prime `q`, as matrices over `ZMod q`. -/
 abbrev GL2 : Type := Matrix.GeneralLinearGroup (Fin 2) (ZMod q)
 
-/-- The projective line over `𝔽_q`. -/
+/-- **The projective line over a prime field.** For a prime `q`, `ProjLine q` is the projective line
+`ℙ¹(𝔽_q)`: the set of one-dimensional subspaces of `(ZMod q)²`. -/
 abbrev ProjLine : Type := Projectivization (ZMod q) (Fin 2 → ZMod q)
 
 instance : MulAction (GL2 q) (ProjLine q) :=
