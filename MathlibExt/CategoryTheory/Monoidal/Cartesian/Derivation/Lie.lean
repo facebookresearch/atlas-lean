@@ -95,7 +95,7 @@ lemma derivationsCommutator_isLeibnizEvaluation :
       (linearHomEvaluation (algebraModule i) (algebraModule i) (derivationsCommutator i)) where
   map_mul x y p := by
     simp only [linearEvaluationValue_linearHomEvaluation, evaluationPoints_derivationsCommutator,
-      derivationValue_mul, ModuleObj.regular_smul_eq_mul, derivationValue_add]
+      derivationValue_mul, smul_eq_mul, derivationValue_add]
     ring
 
 variable (i)
@@ -183,16 +183,16 @@ theorem derivations_isLieRinehartAlgebra :
     abel
   anchor_smul_left a b x := by
     rw [lift_derivationsAnchor, lift_derivationsAnchor, derivationValue_derivation_smul,
-      ModuleObj.regular_smul_eq_mul]
+      smul_eq_mul]
   anchor_mul x a b := by
     rw [lift_derivationsAnchor, lift_derivationsAnchor, lift_derivationsAnchor,
-      derivationValue_mul, ModuleObj.regular_smul_eq_mul, ModuleObj.regular_smul_eq_mul, mul_comm b]
+      derivationValue_mul, smul_eq_mul, smul_eq_mul, mul_comm b]
   lie_smul x y a := by
     apply derivations_ext
     intro W q v
     simp only [comp_lift_assoc, AddMonObj.comp_add, ModObj.comp_smul,
       derivationValue_derivationsBracket, derivationValue_derivation_add,
-      derivationValue_derivation_smul, ModuleObj.regular_smul_eq_mul, derivationValue_mul,
+      derivationValue_derivation_smul, smul_eq_mul, derivationValue_mul,
       lift_derivationsAnchor, derivationValue_reindex]
     ring
   anchor_algebraMap x r := by
@@ -231,7 +231,7 @@ def anchorDerivations : L ⟶ derivations i A :=
         exact hA.anchor_algebraMap_mul x r a }
     { map_mul a b x := by
         simp only [linearEvaluationValue, comp_lift_assoc, lift_fst, lift_snd,
-          ModuleObj.regular_smul_eq_mul]
+          smul_eq_mul]
         rw [hA.anchor_mul, mul_comm (lift x a ≫ anchor)] }
 
 /-- The value of the anchor map at a generalized section `x` is its anchor:
@@ -254,7 +254,7 @@ lemma isModuleObjHom_anchorDerivations : IsModuleObjHom A hA.anchorDerivations :
       apply derivations_ext
       intro T q a
       simp only [← Category.assoc, ModObj.comp_smul, derivationValue_derivation_smul,
-        derivationValue_anchorDerivations, ModuleObj.regular_smul_eq_mul]
+        derivationValue_anchorDerivations, smul_eq_mul]
       exact hA.anchor_smul_left _ _ _)
 
 /-- The anchor map of an internal Lie–Rinehart algebra preserves brackets:

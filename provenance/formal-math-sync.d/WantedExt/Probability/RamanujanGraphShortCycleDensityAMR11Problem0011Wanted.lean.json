@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/RamanujanGraphShortCycleDensityAMR11Problem0011Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5030a10b82c3e075a9629602fc2ad913d82fff66734e7cfa026f7f65c42f965", "rationale": "ATLAS-side docstring edit not in formal-math: the IsRamanujan docstring says that it is only the equality at the root, that the return-probability reading needs a d-regular graph with d >= 1 and sees only the root's component, that its right side is the tree's spectral radius for d >= 2, and that the equality characterizes Ramanujan graphs only among infinite connected d-regular graphs with d >= 2 (on K4 the left side is 1). Also: the IsRamanujan docstring cites Lyons and Peres, Probability on Trees and Networks (version of 19 August 2026), Proposition 7.35, for the spectral radius of the regular tree, marked as not proved here, and states the limsup convention for unbounded sequences; no statement or proof changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2c242239aa8fc792f075eb166c345b7f9d47effedd5426be0dddf94ca6f18581"}
+  ]
+}
