@@ -1,4 +1,4 @@
-# $p$-regular orbits for every prime do not force a regular orbit
+# Negation of Kourovka 12.25 on regular orbits from $p$-regular orbits, as a statement
 
 There exist a finite field $F$,
 a nonzero finite-dimensional vector space $V$ over $F$ and a finite group $G$ acting faithfully on
@@ -6,7 +6,7 @@ $V$ by $F$-linear maps such that the only $G$-invariant subspaces of $V$ are $0$
 every prime $p$, some vector of $V$ has a stabilizer in $G$ of order prime to $p$, but no vector of
 $V$ has trivial stabilizer in $G$.
 
-Resolved false: the Kourovka Archive answers 12.25 "No, not always" (V. I. Zenkov). Write
+The Kourovka Archive answers 12.25 "No, not always" (V. I. Zenkov). Write
 $\mathbb{Z}_n$ for the cyclic group of order $n$, $A_4$ for the alternating group of degree $4$ and
 $\mathbb{F}_2$ for the field with two elements. Let $H = A_4 \wr \mathbb{Z}_5$ be the wreath
 product, let $V = O_2(H)$ be the largest normal $2$-subgroup of $H$, so $V \cong \mathbb{F}_2^{10}$,

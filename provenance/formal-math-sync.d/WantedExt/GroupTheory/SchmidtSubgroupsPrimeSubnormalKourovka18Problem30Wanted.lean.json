@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SchmidtSubgroupsPrimeSubnormalKourovka18Problem30Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "36b48703ca57902d82e64f7e7302d7f2179f6a4d3ffe9f57c9eb040da5b67463", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "89b9393d66d3cd94a0d47f47c3da2b20f0a8ce765563805693e3df1a9edcc970"}
+  ]
+}

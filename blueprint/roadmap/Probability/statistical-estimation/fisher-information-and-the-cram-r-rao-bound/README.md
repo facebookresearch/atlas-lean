@@ -9,6 +9,8 @@
 - [Cramér–Rao inequality for a real estimand of a vector parameter](cramer-rao-multiparameter.md)
 - [Wald's consistency theorem for maximum likelihood](ae-tendsto-maximum-likelihood.md)
 - [Likelihood inference with a vector parameter](likelihood-inference-with-a-vector-parameter/README.md)
+- [The measure with density `r e^{-r x}` on `(0, ∞)` is `expMeasure r`](law-of-exponential-eq-exp-measure.md)
+- [Fisher information of the exponential model with a varying rate](fisher-information-exponential.md)
 
 ## Related topics
 

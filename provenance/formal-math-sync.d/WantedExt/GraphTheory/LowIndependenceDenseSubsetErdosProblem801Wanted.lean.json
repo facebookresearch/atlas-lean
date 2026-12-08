@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/LowIndependenceDenseSubsetErdosProblem801Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7647ae2fe5f7ba3d4d4e6224241fdebf750558ccf4b949c5910d4e896b83533e", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 100566757 (Address Codex review: Erdős 801 boundary, 1078 slack, small prisms). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3fd7cedac02c2ec7a43631945e2dec1cc764d61dabbd7e4e1fca533ff74f2b0d"}
+  ]
+}
