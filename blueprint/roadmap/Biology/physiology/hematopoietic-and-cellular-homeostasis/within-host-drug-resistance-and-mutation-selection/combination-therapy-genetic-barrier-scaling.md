@@ -6,7 +6,7 @@ When resistance to a drug combination needs several point mutations and every in
 
 ## Remarks
 
-This deterministic pre-existing frequency scaling complements stochastic dual-therapy eradication analyses such as [eradication probability of simultaneous dual therapy](../../../cancer-genomics/controllability-of-adaptive-cancer-therapy/evolution-of-drug-resistance/resistance-to-combination-targeted-therapy/eradication-probability-of-simultaneous-dual-therapy.md).
+This deterministic pre-existing frequency scaling complements stochastic dual-therapy eradication analyses such as [eradication probability of simultaneous dual therapy](../../../cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/evolution-of-drug-resistance/resistance-to-combination-targeted-therapy/eradication-probability-of-simultaneous-dual-therapy.md).
 
 ## Depends on
 
