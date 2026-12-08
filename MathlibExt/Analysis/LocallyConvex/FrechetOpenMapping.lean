@@ -323,8 +323,7 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [AddCommGroup E] [UniformSpace E] [IsUni
 /-- Let `E` be a complete, first countable, locally convex topological vector space over
 $\Bbbk = \mathbb R$ or $\mathbb C$, with its additive uniformity. A quotient of `E` by a closed
 linear subspace, with its quotient topology and additive uniformity, is a topological vector space
-and is Hausdorff, first countable, locally convex and complete. This applies to the kernel of any
-continuous linear map into a Hausdorff space. -/
+and is Hausdorff, first countable, locally convex and complete. -/
 theorem quotient_frechet (N : Submodule 𝕜 E) (hN : IsClosed (N : Set E)) :
     ContinuousSMul 𝕜 (E ⧸ N) ∧ T2Space (E ⧸ N) ∧ FirstCountableTopology (E ⧸ N) ∧
       LocallyConvexSpace ℝ (E ⧸ N) ∧
