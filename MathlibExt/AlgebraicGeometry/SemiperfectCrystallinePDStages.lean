@@ -86,8 +86,7 @@ abbrev finiteTest (n : ℕ) : Obj p (hullPDBase p R A) (baseScheme p R A E) wher
     change (finiteResidueEquiv p R A E n).symm (hullResidue p R A E x) =
       Ideal.Quotient.mk (finiteIdeal p R A E n) (finiteHullMap p R A n x)
     rw [← finiteResidue_hull p R A E n x]
-    exact RingHom.quotientKerEquivOfSurjective_symm_apply
-      (finiteResidue_surjective p R A E n) (finiteHullMap p R A n x)
+    simp [finiteResidueEquiv, finiteIdeal]
 
 /-- The p-power quotient map is an algebra map for the same original hull coefficients. -/
 abbrev finiteTransitionAlgebra {n m : ℕ} (h : n ≤ m) :
@@ -112,18 +111,8 @@ theorem residueTransition_point {n m : ℕ} (h : n ≤ m) :
   change residueTransition p R A E P h
     ((finiteResidueEquiv p R A E m).symm (finiteResidue p R A E m x)) =
       (finiteResidueEquiv p R A E n).symm (finiteResidue p R A E m x)
-  calc
-    _ = residueTransition p R A E P h (Ideal.Quotient.mk (finiteIdeal p R A E m) x) :=
-      congrArg (residueTransition p R A E P h)
-        (RingHom.quotientKerEquivOfSurjective_symm_apply
-          (finiteResidue_surjective p R A E m) x)
-    _ = Ideal.Quotient.mk (finiteIdeal p R A E n) (finiteTransition p R A h x) := rfl
-    _ = (finiteResidueEquiv p R A E n).symm
-        (finiteResidue p R A E n (finiteTransition p R A h x)) :=
-      (RingHom.quotientKerEquivOfSurjective_symm_apply
-        (finiteResidue_surjective p R A E n) (finiteTransition p R A h x)).symm
-    _ = _ := congrArg (finiteResidueEquiv p R A E n).symm
-      (RingHom.congr_fun (finiteTransition_residue p R A E h) x)
+  conv_rhs => rw [← RingHom.congr_fun (finiteTransition_residue p R A E h) x, RingHom.comp_apply]
+  simp [finiteResidueEquiv, finiteIdeal, residueTransition]
 
 /-- The actual p-power crystalline arrow preserves the original residue point. -/
 def finiteArrow {n m : ℕ} (h : n ≤ m) :

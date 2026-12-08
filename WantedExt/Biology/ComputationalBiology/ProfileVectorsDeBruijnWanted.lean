@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijn
+public import Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijnCardClosedProfilesIsThetaPrime
 
 /-!
 # Quasipolynomial counts of ℓ-gram profile vectors
@@ -25,11 +26,13 @@ The statements assume that `S` is nonempty and that `D(S)` is strongly connected
 * `card_posSolutions_nonnegSolutions_isQuasiPolynomial` (Theorem 3.3): for `n > ℓ`, the counts
   `|𝓔(n;S)|` and `|𝓕(n;S)|` are quasipolynomials in `n` of degree `|S| - |V(S)|` with a common
   period dividing the least common multiple `λ` of the cycle lengths of `D(S)`.
-* `card_closedProfiles_isThetaPrime` (Theorem 3.3): `|p𝓠̄(n;S)| = Θ'(n ^ (|S| - |V(S)|))`.
+* `card_closedProfiles_isThetaPrime` is proved in
+  `Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijnCardClosedProfilesIsThetaPrime`.
 * `card_profiles_isThetaPrime`, `card_profilesFrom_isThetaPrime`,
   `card_profilesTo_isThetaPrime` and `card_profilesFromTo_self_isThetaPrime` (Corollary 3.4):
-  the same order for all words, for words with a prescribed first node `z ∈ V(S)`, with a
-  prescribed last node `z' ∈ V(S)`, and with prescribed equal first and last nodes `z ∈ V(S)`.
+  the order `Θ'(n ^ (|S| - |V(S)|))` for all words, for words with a prescribed first node
+  `z ∈ V(S)`, with a prescribed last node `z' ∈ V(S)`, and with prescribed equal first and last
+  nodes `z ∈ V(S)`.
 * `card_profiles_univ_isThetaPrime`: for the set of all `ℓ`-grams over `q ≥ 1` letters the order
   is `n ^ (q ^ ℓ - q ^ (ℓ - 1))`, for all words and for closed words.
 
@@ -65,19 +68,6 @@ public theorem_wanted card_posSolutions_nonnegSolutions_isQuasiPolynomial {α : 
         (S.card - (nodes S).card) p (k + 2) ∧
       IsQuasiPolynomial (fun n => ((nonnegSolutions S (n - k)).ncard : ℚ))
         (S.card - (nodes S).card) p (k + 2)
-
-/-- **Order of growth for closed words** (Kiah, Puleo and Milenkovic, Theorem 3.3). Let `S` be
-a nonempty set of `(k + 1)`-grams over an alphabet `α` with decidable equality, and suppose that
-the restricted de Bruijn graph `D(S)` is strongly connected. Then the number `|p𝓠̄(n;S)|` of
-restricted profiles of closed words of length `n` whose `ℓ`-grams lie in `S`, `ℓ = k + 1`, is
-`Θ'(n ^ (|S| - |V(S)|))`.
-
-Source: H. M. Kiah, G. J. Puleo and O. Milenkovic, "Codes for DNA Sequence Profiles",
-arXiv:1502.00517 (2015), Theorem 3.3. -/
-public theorem_wanted card_closedProfiles_isThetaPrime {α : Type*} [DecidableEq α] {k : ℕ}
-    (S : Finset (Fin (k + 1) → α)) (hne : S.Nonempty) (hS : IsStronglyConnected S) :
-    IsThetaPrime (k + 1) (fun n => ((closedProfiles S (n - k)).ncard : ℝ))
-      (fun n => (n : ℝ) ^ (S.card - (nodes S).card))
 
 /-- **Order of growth for all words** (Kiah, Puleo and Milenkovic, Corollary 3.4). Let `S` be a
 nonempty set of `(k + 1)`-grams over an alphabet `α` with decidable equality, and suppose that the
