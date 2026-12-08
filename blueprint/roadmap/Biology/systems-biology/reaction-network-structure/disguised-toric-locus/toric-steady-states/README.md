@@ -1,6 +1,11 @@
 # Toric steady states
 
 - [Existence of positive toric steady states](binomial-steady-state-ideals-and-toric-parametrization.md)
+- [Complex Pair Rates](complex-pair-rates.md)
+- [Stoichiometric Matrix](stoichiometric-matrix.md)
+- [Is Multistationarity Witness](is-multistationarity-witness.md)
+- [Is Sign Witness](is-sign-witness.md)
+- [First State](first-state.md)
 - [Sign criterion for multistationarity of networks with toric steady states](sign-criterion-for-multistationarity-with-toric-steady-states.md)
 - [Mass Action Field](mass-action-field.md)
 - [Sigma Matrix](sigma-matrix.md)

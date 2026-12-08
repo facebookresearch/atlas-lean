@@ -18,21 +18,21 @@ Partition each recorded arm by its reference exposure. Nondifferential recording
 
 Both recorded arms have probability $1/2$ within the stratum. Bayes' rule gives positive and negative predictive values both equal to $s$. Apply the mixture calculation directly to completion indicators: their conditional means are the risks $r_{g1}$ and $r_{g0}$. Subtract the two recorded risks to get $d_g^*=(2s-1)d_g$, where $d_g=r_{g1}-r_{g0}$ and $d_g^*$ compares the recorded arms. Subtract once more across marker strata: the recorded [additive interaction](four-cell-additive-contrast.md) is $(2s-1)(d_1-d_0)$. These multiplied identities include zero differences; they do not divide by them.
 
-## Exercise: remove balance
-
-In one marker stratum let the reference exposure prevalence be $1/4$, let $s=3/4$ and $Y=E$. Misclassification can still be independent of $Y$ given $E$. The recorded positive arm has mass $3/16+3/16=3/8$, giving risk $1/2$. The recorded negative arm has mass $1/16+9/16=5/8$, giving risk $1/10$. Its recorded contrast is $2/5$, not the $1/2$ predicted by the balanced formula for a true difference of one. Sensitivity and specificity are not the posterior probabilities of the true labels in an arbitrary population.
-
-## Depends on
+Statement prerequisites:
 
 - [Conditional mean on an event](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
 - [Positive predictive value](../../../../epidemiology/sensitivity-specificity-and-predictive-values/ppv.md); reverse both binary labels to obtain the negative predictive value.
 - [Conditional independence given a discrete variable](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md), taking the event $E^*=1$ and conditioning on $E$.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Conditional mean on an event](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
 - [Partition an integral over the fibres of a finite variable](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-eq-sum-preimage.md)
 - [Conditional independence given a discrete variable](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md)
+
+## Exercise: remove balance
+
+In one marker stratum let the reference exposure prevalence be $1/4$, let $s=3/4$ and $Y=E$. Misclassification can still be independent of $Y$ given $E$. The recorded positive arm has mass $3/16+3/16=3/8$, giving risk $1/2$. The recorded negative arm has mass $1/16+9/16=5/8$, giving risk $1/10$. Its recorded contrast is $2/5$, not the $1/2$ predicted by the balanced formula for a true difference of one. Sensitivity and specificity are not the posterior probabilities of the true labels in an arbitrary population.
 
 ## Source
 
