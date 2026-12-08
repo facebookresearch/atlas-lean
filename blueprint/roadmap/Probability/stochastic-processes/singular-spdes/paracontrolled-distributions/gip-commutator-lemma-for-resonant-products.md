@@ -14,7 +14,7 @@ $$
 C(f, g, h) := (f \prec g) \circ h - f\, (g \circ h).
 $$
 
-**Lemma (GIP commutator estimate).** Under $\alpha \in (0, 1)$, $\beta + \gamma < 0$, and $\alpha + \beta + \gamma > 0$, the trilinear operator $C$ extends uniquely (by weak-star continuity from smooth triples) to a continuous trilinear map $C : \mathcal{C}^\alpha \times \mathcal{C}^\beta \times \mathcal{C}^\gamma \to \mathcal{C}^{\alpha + \beta + \gamma}$ satisfying
+**Lemma (GIP commutator estimate).** Under $\alpha \in (0, 1)$, $\beta + \gamma < 0$, and $\alpha + \beta + \gamma > 0$, there is a bounded trilinear map $C : \mathcal{C}^\alpha \times \mathcal{C}^\beta \times \mathcal{C}^\gamma \to \mathcal{C}^{\alpha + \beta + \gamma}$ that agrees with the formula above on smooth triples and satisfies
 
 $$
 \|C(f, g, h)\|_{\mathcal{C}^{\alpha + \beta + \gamma}} \lesssim \|f\|_{\mathcal{C}^\alpha} \|g\|_{\mathcal{C}^\beta} \|h\|_{\mathcal{C}^\gamma}.
