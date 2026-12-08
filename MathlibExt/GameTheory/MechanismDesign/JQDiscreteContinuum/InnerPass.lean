@@ -55,7 +55,11 @@ theorem buyerPot_nonneg_all (r : ℝ → ℝ) {p : ℝ} (hp : 0 ≤ p) : 0 ≤ b
     simp [pricingPotential]
   · exact pricingPotential_const_nonneg hp h (by linarith)
 
-/-- **Consequences of a positive share.** -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) = 0`, `1 < v < ub`, `lam > 0`,
+`(valueLaw r).real (Iio p) < 1` on `(0, ub)`, `odds r p = p / lam` on `(0, v]`, strict monopoly
+on `(v, ub)`, `D > 0`, and `D ≤ buyerPotC r v q` for all `q < ub`: we have `sellQuantile r v <
+1`, `0 < exp (-D) * lam - (1 - exp (-D))`, `0 < exp (-D) * p - (1 - exp (-D)) * odds r p` on
+`(0, ub)`, and `D ≤ buyerPot r q` on `[v, ub)`. -/
 theorem share_consequences {r : ℝ → ℝ} {lam v ub D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvub : v < ub) (hlam : 0 < lam)
@@ -104,7 +108,8 @@ theorem share_consequences {r : ℝ → ℝ} {lam v ub D : ℝ}
     exact pos_of_mul_pos_right this (div_pos hv0 hlam).le
   exact ⟨hsv1, hl, hpot, hselq⟩
 
-/-- **The decrement on `(0, ū]` for a positive share.** -/
+/-- Under the hypotheses of `share_consequences`, for every `p ∈ (0, ub]`, `buyerPot
+(diminishCurve r D ub) p = buyerPot r p - D`. -/
 theorem buyerPot_share_Ioc {r : ℝ → ℝ} {lam v ub D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvub : v < ub) (hlam : 0 < lam)
@@ -135,7 +140,9 @@ theorem gamma_lt_of_pos {γ γ' D : ℝ} (hγ : 1 < γ) (hγ' : 1 < γ') (hR : R
   · have := strictAntiOn_R hγ hγ' h
     linarith
 
-/-- **The zero-share identity**: an unchanged curve and threshold give (E1) as `0 ≤ 0`. -/
+/-- For any finite set `s`, curves `ρ i` and `r`, and real `γ`, `∫ x in γ..γ, (exp (-Q x) - exp
+(-Q γ)) ≤ ∫ x in 1..γ, (∏ i ∈ s, virtualCDF (ρ i) x) * (virtualCDF r x * exp (-Q γ) - virtualCDF
+r x * exp (-Q γ))` (both sides equal `0`). -/
 theorem lemma20_E1_zero {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) (r : ℝ → ℝ) (γ : ℝ) :
     ∫ x in γ..γ, (Real.exp (-Q x) - Real.exp (-Q γ)) ≤
       ∫ x in (1 : ℝ)..γ, (∏ i ∈ s, virtualCDF (ρ i) x) *
@@ -144,15 +151,22 @@ theorem lemma20_E1_zero {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) (
 
 /-! ### The inner pass -/
 
-/-- Buyer `i`'s curve after its process. -/
+/-- `innerCurve rr d ub i` is `diminishCurve (rr i) (d i) ub` if `0 < d i`, and `rr i`
+otherwise. -/
 noncomputable def innerCurve (rr : ℕ → ℝ → ℝ) (d : ℕ → ℝ) (ub : ℝ) (i : ℕ) : ℝ → ℝ :=
   if 0 < d i then diminishCurve (rr i) (d i) ub else rr i
 
-/-- The other buyers in the `k`-th process: processed ones (`i < k`) new, the rest old. -/
+/-- `hybridCurve rr d ub k i` is `innerCurve rr d ub i` if `i < k`, and `rr i` otherwise. -/
 noncomputable def hybridCurve (rr : ℕ → ℝ → ℝ) (d : ℕ → ℝ) (ub : ℝ) (k i : ℕ) : ℝ → ℝ :=
   if i < k then innerCurve rr d ub i else rr i
 
-/-- **(E1) for every process of the inner pass**, with shares that may vanish. -/
+/-- For `n` buyers `rr 0, …, rr (n - 1)` with nonnegative shares `d k ≤ Ds` (`∑ d k`, `R (γ
+(k+1)) = R (γ k) + d k`), iteration parameters (`1 < vs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`, `Ds = (vs
+- 1)/(3 * γs^2) * κ * δs`, `1 < γ k ≤ γs`, `ub ≤ γ n`), per-buyer curve/monopoly/odds/(C1)/cap
+invariants with `vv k < ub` whenever `0 < d k`, selection bounds `d k ≤ buyerPotC (rr k) (vv k)
+q` (`q < ub`) and `buyerPotC (rr k) (vv k) p ≤ d k` (`p > ub`), and initial slack on `(1, ub]`,
+proves for every `k < n` the weighted (E1) integral inequality moving buyer `k` from `rr k` to
+`innerCurve rr d ub k` with remaining buyers `hybridCurve rr d ub k`. -/
 theorem innerPass {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
     {κ γs Ds δs vs ub : ℝ}
     (hvs : 1 < vs) (hδ0 : 0 < δs) (hδ1 : δs ≤ 1 / 2) (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)

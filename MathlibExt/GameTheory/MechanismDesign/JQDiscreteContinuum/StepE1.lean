@@ -15,9 +15,9 @@ public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.StepInte
 `lemma20_E1_diminish` needs, besides the iteration data, the potential bound on `(0, ū)` and
 Lemma 21's data: a support-top triple `(u', φu, Fu)` and the pointwise data below `φu`.
 
-* `lemma21_top_data`: the support-top triple is `u' = Uₒ` (the old buyer's price cap, i.e. its
-  support top), `Fu = 1` (the right CDF at the top), and `φu = sup ∂₊r` (the top virtual value,
-  `Φ(u⁺)` of Appendix I). Then `Ψ(u', Fu) = 0 ≤ ∆` (Lemma 37), `1 ≤ φu ≤ u'` (fact (a)), and the
+* `lemma21_top_data`: supplies the cap-level triple `u' = Uₒ` (a price upper bound `r(x) ≤ Uₒ x`),
+  `Fu = 1`, and `φu = sup ∂₊r` (`topVirtual r`). Then `Ψ(u', Fu) = 0 ≤ ∆` (Lemma 37),
+  `1 ≤ φu ≤ u'` (fact (a)), and the
   Main Lemma 4 bound `∫_{φu}^{γ} (1 - D) ≤ (u' - φu)(1 - Fu) = 0` holds because no virtual value
   exceeds `φu`.
 * `lemma20_E1_step`: (E1) for the actual step `diminishCurve r ∆ ū` when `ū` and `∆` satisfy the
@@ -51,10 +51,15 @@ theorem virtualCDF_eq_one_of_gt {r : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) 
     · exact absurd hle (not_le.2 (hx w hw))
   rw [this, sub_zero]
 
-/-- **Lemma 21's support-top data.** For a concave continuous curve with `r 0 ≥ 0`, prices at most
-`Uₒ > 1`, and (C1) on `(0, q)` with `q ∈ (0, 1)`: with `φu = topVirtual r`, `1 ≤ φu ≤ Uₒ`,
-`pricingPotential (fun _ => 1) Uₒ ≤ ∆` for `∆ ≥ 0`, and `∫_{φu}^{γ} (1 - D) ≤ (Uₒ - φu)(1 - 1)`
-for every `γ`. -/
+/-- **Cap-level upper-bound triple for Lemma 21.** For `r` concave on `[0, 1]` with `r(0) ≥ 0`,
+price upper bound `r(x) ≤ Uo * x` on `[0, 1]`, `q ∈ (0, 1)` with `1 ≤ rightSlope r u` on `(0,
+q)`, and `D ≥ 0` (neither continuity nor `Uo > 1` is assumed): `1 ≤ topVirtual r ≤ Uo`,
+`pricingPotential (fun _ => 1) Uo ≤ D`, and `∫ x in topVirtual r..γ, (1 - virtualCDF r x) ≤ (Uo
+- topVirtual r) * (1 - 1)` for every `γ : ℝ`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 and Appendix I (Lemma 21
+/ Lemma 37; this cap-level triple with `Fu = 1` and price upper bound `Uo` is derived here). -/
 theorem lemma21_top_data {r : ℝ → ℝ} {Uo q D : ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hr0 : 0 ≤ r 0) (hcap : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ Uo * x) (hq : q ∈ Ioo (0 : ℝ) 1)
     (hC1 : ∀ u ∈ Ioo 0 q, 1 ≤ rightSlope r u) (hD0 : 0 ≤ D) :
@@ -82,12 +87,17 @@ theorem lemma21_top_data {r : ℝ → ℝ} {Uo q D : ℝ} (hr : ConcaveOn ℝ (I
     have : virtualCDF r x ≤ 1 := measureReal_le_one
     linarith
 
-/-- **(E1) for an algorithm-selected DIMINISH step.** The old buyer `r` has price cap `Uₒ` (its
-support top), left CDF below `1` on `(0, Uₒ)`, the normalized segment `p/λ` on `(0, v]`, strict
-monopoly on `(v, Uₒ)`, (C1), its maximizer, and virtual values at most `γ`. The step `∆` and the
-new support top `ū ∈ (v, Uₒ]` satisfy the selection invariant `∆ ≤ Ψ(q)` on `[v, ū)`. Then (E1)
-holds for the actual new buyer `diminishCurve r ∆ ū`, given the iteration data, `Uₒ ≤ γ̄`, and
-Lemma 21's pointwise data `hlower` below `φu = topVirtual r`. -/
+/-- **(E1) for an algorithm-selected DIMINISH step.** Given old buyer `r` (concave and
+continuous on `[0, 1]`, `r(0) = 0`, price upper bound `r(x) ≤ Uo * x`, maximizer at
+`sellQuantile r v`, (C1), `rightSlope r ≤ γ`, left CDF `< 1` on `(0, Uo)`, linear odds `p / lam`
+on `(0, v]`, strict monopoly on `(v, Uo)`), step `D ≥ 0` and new cutoff `ub ∈ (v, Uo]` with `ub
+≤ γ`, `Uo ≤ γ'`, selection invariant `1 ≤ exp (-D) * (1 + q / odds r q)` on `[v, ub)`, the
+iteration data, and the pointwise/integral lower comparison input `hlower` on `[1, topVirtual
+r)`, concludes the weighted (E1) integral inequality for `diminishCurve r D ub`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Algorithm 2 SUBROUTINE
+and Lemma 20 (E1); this conditional step wrapper is derived here). -/
 theorem lemma20_E1_step {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D v lam Uo ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
