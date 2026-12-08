@@ -37,7 +37,9 @@ Sources: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Ph
 Vol. I, New Millennium Edition (Basic Books, 2010), Sections 23-2, 23-4, 24-1 and 24-2,
 online edition by the California Institute of Technology:
 https://www.feynmanlectures.caltech.edu/I_23.html and
-https://www.feynmanlectures.caltech.edu/I_24.html. -/
+https://www.feynmanlectures.caltech.edu/I_24.html. Equations (23.8), (23.11) and (24.3)–(24.4)
+give the forced response and the mean-power formula; the exact half-power frequencies here
+follow by solving that formula. -/
 public theorem_wanted dampedOscillator_absorbedPower (m ω₀ γ F₀ : ℝ)
     (hm : 0 < m) (hω₀ : 0 < ω₀) (hγ : 0 < γ) (hF₀ : F₀ ≠ 0) :
     let xhat : ℝ → ℂ := fun ω =>
