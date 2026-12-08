@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import os
 import re
@@ -122,7 +123,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # Where the build writes or fetches its outputs.
             *OUTPUTS,
             # The scripts the jobs run or import, and the files they read beside the wiki.
-            "scripts/generate_wiki.py", "scripts/sync_wiki.py", "scripts/import_mathgraph.py",
+            "scripts/generate_wiki.py", "scripts/sync_wiki.py", "scripts/graph_files.py", "scripts/import_mathgraph.py",
             "scripts/check_public_references.py", "scripts/extract_v2_lean_dependencies.py",
             "scripts/dump_v2_dependencies.lean", "scripts/list_v2_modules.sh", "scripts/extract_mathlib_graph.py",
             "scripts/dump_mathlib_dependencies.lean", "scripts/check_blueprint_site.py", "scripts/next_task.py",
@@ -131,8 +132,9 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/card_moves.py",
             # Their tests.
             "scripts/test_generate_wiki_navigation.py", "scripts/test_generate_wiki_docstrings.py",
-            "scripts/test_sync_wiki.py", "scripts/test_graph_batch.py", "scripts/test_import_mathgraph.py",
-            "scripts/test_extract_v2_lean_dependencies.py", "scripts/test_extract_mathlib_graph.py",
+            "scripts/test_sync_wiki.py", "scripts/test_graph_files.py", "scripts/test_graph_batch.py",
+            "scripts/test_import_mathgraph.py", "scripts/test_extract_v2_lean_dependencies.py",
+            "scripts/test_extract_mathlib_graph.py",
             "scripts/test_check_blueprint_site_navigation.py", "scripts/test_site_chrome.py",
             "scripts/test_blueprint_workflow.py", "scripts/test_blueprint_taxonomy.py",
             "scripts/test_build_mathlib_pages.py", "scripts/test_pack_pages_site.py", "scripts/test_cards.py",
@@ -1562,7 +1564,12 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                                          ("blueprint/roadmap/Algebra/fresh.md", "merge_group", ""),
                                          (page, "pull_request", page),
                                          (f"{page} {folder}", "pull_request", f"{page} {folder}"),
-                                         (f"blueprint/links/Algebra.jsonl {page}", "pull_request", page)):
+                                         (f"blueprint/links/Algebra.jsonl {page}", "pull_request", page),
+                                         # A roadmap folder's links file (scripts/graph_files.py), the root's included.
+                                         (f"blueprint/links/roadmap/Algebra/README.jsonl {page}", "pull_request",
+                                          page),
+                                         ("blueprint/links/roadmap/README.jsonl", "pull_request", ""),
+                                         ("blueprint/links/roadmap/Algebra/Groups/README.jsonl", "pull_request", "")):
             with self.subTest(changed=changed, event=event):
                 result, summary, _ = self.run_check(1, pages, changed=changed, event=event, existing=existing)
                 self.assertEqual(result.returncode, 0)
@@ -1597,7 +1604,13 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                               ("blueprint/links/Algebra.jsonl scripts/card-moves.jsonl", True),
                               ("blueprint/links/Algebra.jsonl scripts/card-moves.d/20261126T000000Z-retire.jsonl",
                                True),
-                              ("blueprint/links/Algebra.jsonl", False), (None, True)):
+                              ("blueprint/links/Algebra.jsonl", False),
+                              ("blueprint/links/roadmap/Algebra/README.jsonl", False),
+                              # Only a folder's README.jsonl is a links file there.
+                              ("blueprint/links/roadmap/Algebra/other.jsonl", True),
+                              ("blueprint/links/roadmap/Algebra/Groups/other.jsonl", True),
+                              ("blueprint/links/roadmap/Algebra/XREADME.jsonl", True),
+                              ("blueprint/links/roadmap/_defaults.json", True), (None, True)):
             with self.subTest(changed=changed, lean=lean):
                 result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean)
                 self.assertEqual(result.returncode, 1)
@@ -1680,6 +1693,28 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         self.assertIsNotNone(pathspec, run)
         folders = [folder.rstrip("/") for folder in names["GRAPH_FOLDERS"]]
         self.assertEqual(sorted(pathspec.group(1).split()), sorted(["blueprint", *names["GRAPH_FILES"], *folders]))
+
+    def test_the_links_files_a_lean_pull_request_may_edit_are_the_syncs(self):
+        # A Lean pull request may edit links files: the step's pattern names them as scripts/graph_files.py does
+        # (kind_of "rows"), a subject's file or a roadmap folder's README.jsonl, so that the two cannot drift apart.
+        name = "graph_files_of_the_workflow_test"
+        spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / "graph_files.py")
+        graph_files = importlib.util.module_from_spec(spec)
+        # Its dataclasses look their module up while it loads.
+        sys.modules[name] = graph_files
+        self.addCleanup(sys.modules.pop, name, None)
+        spec.loader.exec_module(graph_files)
+        run = self.steps["Check that the graph is in step with the Lean"]["run"]
+        pattern = re.search(r"grep -vxE '([^']*)' <<< \"\$changed\"", run)
+        self.assertIsNotNone(pattern, run)
+        for path in ("blueprint/links/Algebra.jsonl", "blueprint/links/roadmap.jsonl", "blueprint/links/_defaults.json",
+                     "blueprint/links/roadmap/README.jsonl", "blueprint/links/roadmap/Algebra/README.jsonl",
+                     "blueprint/links/roadmap/Algebra/Groups/README.jsonl",
+                     "blueprint/links/roadmap/Algebra/XREADME.jsonl", "blueprint/links/roadmap/Algebra/other.jsonl",
+                     "blueprint/links/roadmap/_defaults.json", "blueprint/links/Algebra/README.jsonl",
+                     "blueprint/roadmap/Algebra/README.md", "scripts/taxonomy.json"):
+            with self.subTest(path=path):
+                self.assertEqual(re.fullmatch(pattern.group(1), path) is not None, graph_files.kind_of(path) == "rows")
 
     def find_base(self, event: str, env=lambda main, merge: {}):
         """Run the step that finds the base in a repository whose HEAD merges a branch into main, as a pull request's

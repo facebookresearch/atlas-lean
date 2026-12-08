@@ -80,6 +80,7 @@ jobs:
             # docs/mathlib-layer.md into its artifact.
             scripts/generate_wiki.py
             scripts/sync_wiki.py
+            scripts/graph_files.py
             scripts/import_mathgraph.py
             scripts/check_public_references.py
             scripts/extract_v2_lean_dependencies.py
@@ -100,6 +101,7 @@ jobs:
             scripts/test_generate_wiki_navigation.py
             scripts/test_generate_wiki_docstrings.py
             scripts/test_sync_wiki.py
+            scripts/test_graph_files.py
             scripts/test_graph_batch.py
             scripts/test_import_mathgraph.py
             scripts/test_extract_v2_lean_dependencies.py
@@ -352,6 +354,7 @@ jobs:
           scripts.test_generate_wiki_navigation
           scripts.test_generate_wiki_docstrings
           scripts.test_sync_wiki
+          scripts.test_graph_files
           scripts.test_graph_batch
           scripts.test_import_mathgraph
           scripts.test_extract_v2_lean_dependencies
@@ -452,6 +455,7 @@ jobs:
           scripts.test_generate_wiki_navigation
           scripts.test_generate_wiki_docstrings
           scripts.test_sync_wiki
+          scripts.test_graph_files
           scripts.test_graph_batch
           scripts.test_import_mathgraph
           scripts.test_extract_v2_lean_dependencies
