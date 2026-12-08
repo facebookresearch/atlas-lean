@@ -172,21 +172,6 @@ theorem commuterField_eq (β γ : ℝ) (τ : Matrix ι ι ℝ) (N x : ι → ℝ
 /-! ### Irreducible mixing matrices -/
 
 omit [Fintype ι] [DecidableEq ι] in
--- An irreducible nonnegative matrix is support-irreducible.
-private theorem isSupportIrreducible_of_isIrreducible {A : Matrix ι ι ℝ}
-    (hA : A.IsIrreducible) : IsSupportIrreducible A := by
-  intro i j
-  let := Matrix.toQuiver A
-  obtain ⟨p, -⟩ := hA.connected i j
-  induction p with
-  | nil => exact .refl
-  | @cons b c p e ih =>
-    by_cases h : b = c
-    · subst h
-      exact ih
-    · exact ih.tail ⟨h, e.down.ne'⟩
-
-omit [Fintype ι] [DecidableEq ι] in
 -- Every column of an irreducible matrix has a positive entry.
 private theorem exists_pos_col_of_isIrreducible {A : Matrix ι ι ℝ} (hA : A.IsIrreducible)
     (j : ι) : ∃ k, 0 < A k j := by
@@ -263,7 +248,7 @@ theorem exists_decay_of_forall_re_le [Nonempty ι] {A : Matrix ι ι ℝ} (hA : 
         (∀ i, x 0 i ∈ Icc 0 1) → ∀ t₀ t, 0 ≤ t₀ → t₀ ≤ t →
           v ⬝ᵥ x t ≤ exp (-(α * (t - t₀))) * v ⬝ᵥ x t₀ := by
   obtain ⟨ρ, u, w, hu, hw, hAw, huA⟩ :=
-    (isSupportIrreducible_of_isIrreducible hA).exists_perron fun i j _ => hA.nonneg i j
+    hA.isSupportIrreducible.exists_perron fun i j _ => hA.nonneg i j
   have hW : u ᵥ* (β • A - γ • 1) = (β * ρ - γ) • u := by
     rw [vecMul_sub, vecMul_smul, huA, vecMul_smul, vecMul_one, smul_smul, sub_smul]
   have hWw : (β • A - γ • 1) *ᵥ w = (β * ρ - γ) • w := by
@@ -273,7 +258,7 @@ theorem exists_decay_of_forall_re_le [Nonempty ι] {A : Matrix ι ι ℝ} (hA : 
   refine ⟨β * ρ - γ, u, hu, hW, fun μ hμ => ?_, fun x hx hx0 t₀ t ht₀ ht =>
     decay_of_vecMul_eq_smul (fun i j => hA.nonneg i j) hβ hγ
       (fun i => (hu i).le) hW hr hx hx0 ht₀ ht⟩
-  have h := (isSupportIrreducible_of_isIrreducible hA).re_le_of_mem_spectrum_smul_add
+  have h := hA.isSupportIrreducible.re_le_of_mem_spectrum_smul_add
     (fun i j _ => hA.nonneg i j) hu huA hβ (d := -γ) (by rwa [neg_smul, ← sub_eq_add_neg])
   linarith
 
@@ -299,8 +284,8 @@ theorem exists_not_decay_of_lt_re [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.I
         ∀ v : ι → ℝ, (∀ i, 0 < v i) → ∃ t > 0, exp (-(α * t)) * v ⬝ᵥ x 0 < v ⬝ᵥ x t := by
   obtain ⟨μ, hμ, hμα⟩ := hspec
   obtain ⟨ρ, u, w, hu, hw, hAw, huA⟩ :=
-    (isSupportIrreducible_of_isIrreducible hA).exists_perron fun i j _ => hA.nonneg i j
-  have hμρ := (isSupportIrreducible_of_isIrreducible hA).re_le_of_mem_spectrum_smul_add
+    hA.isSupportIrreducible.exists_perron fun i j _ => hA.nonneg i j
+  have hμρ := hA.isSupportIrreducible.re_le_of_mem_spectrum_smul_add
     (fun i j _ => hA.nonneg i j) hu huA hβ (d := -γ) (by rwa [neg_smul, ← sub_eq_add_neg])
   set lam := β * ρ - γ with hlam_def
   have hlam : 0 < lam + α := by linarith
@@ -631,7 +616,7 @@ private theorem covidMatrix_isSupportIrreducible {A : Matrix ι ι ℝ} (hA : A.
     simp [M, covidMatrix, diagonal_mul, hβs.ne', (hσ k).ne', h]
   have hlift : ∀ i j, Relation.ReflTransGen (fun k l => k ≠ l ∧ M k l ≠ 0) (.inl i) (.inl j) := by
     intro i j
-    induction (isSupportIrreducible_of_isIrreducible hA) i j with
+    induction hA.isSupportIrreducible i j with
     | refl => exact .refl
     | @tail k l _ hkl ih =>
       exact (ih.tail ⟨Sum.inl_ne_inr, hcross k l hkl.2⟩).tail ⟨Sum.inr_ne_inl, hback l⟩

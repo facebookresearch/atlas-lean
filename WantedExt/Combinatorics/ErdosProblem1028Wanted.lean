@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1028.lean` (google-deepmind/formal-conjectures, commit
+62f56e8e4dab933a720f649721875c478b0ecf1c):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1028
 -/
 module
@@ -69,11 +79,9 @@ a constant $C > 0$ with $H(n) \le C\,n^{3/2}$ for all sufficiently large $n$. Th
 Erdős.
 
 Source: P. Erdős, Ramsey és Van der Waerden tételével kapcsolatos kombinatorikai kérdésekről (On
-combinatorial questions connected with a theorem of Ramsey and van der Waerden), Mat. Lapok 14
-(1963), 29–37, Theorem II, as credited in P. Erdős and J. Spencer, Imbalances in k-colorations,
-Networks 1 (1971/72), no. 4, 379–385, doi:10.1002/net.3230010407, Section 1; T. F. Bloom, Erdős
-Problems, Problem #1028, https://www.erdosproblems.com/1028; formal-conjectures
-ErdosProblems/1028.lean,
+combinatorial problems concerning a theorem of Ramsey and van der Waerden), Mat. Lapok 14 (1963),
+29–37, Theorem II; T. F. Bloom, Erdős Problems, Problem #1028, https://www.erdosproblems.com/1028;
+formal-conjectures ErdosProblems/1028.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean.
 -/
 public theorem_wanted upperBound_holds : upperBound

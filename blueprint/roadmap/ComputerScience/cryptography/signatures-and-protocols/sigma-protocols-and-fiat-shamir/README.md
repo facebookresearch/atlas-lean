@@ -11,3 +11,4 @@ Sigma protocols and their composition and soundness, Schnorr and Chaum–Pederse
 - [Commitment in the linear Sigma protocol](linear-sigma-commit.md)
 - [Response in the linear Sigma protocol](linear-sigma-respond.md)
 - [Verifier in the linear Sigma protocol](linear-sigma-verify-eq-true-iff.md)
+- [Threshold Signatures: Threshold BLS and FROST](threshold-signatures/README.md)

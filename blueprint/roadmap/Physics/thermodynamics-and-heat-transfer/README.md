@@ -18,3 +18,6 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 - [Foundations of statistical mechanics](foundations-of-statistical-mechanics/README.md)
 - [Kinetic theory, fluctuations and transport](kinetic-theory-fluctuations-and-transport/README.md)
 - [Cylindrical insulation](cylindrical-insulation/README.md)
+- [Macroscopic second law, Legendre potentials and Maxwell relations](macroscopic-second-law-and-potentials/README.md)
+- [Phase boundaries, throttling and third-law response limits](phase-boundaries-and-throttling/README.md)
+- [Linear irreversible transport and Onsager reciprocal relations](linear-irreversible-transport-and-onsager/README.md)

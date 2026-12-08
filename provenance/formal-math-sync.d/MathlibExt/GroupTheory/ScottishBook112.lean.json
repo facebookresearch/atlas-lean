@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ScottishBook112.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4681e9bf217a8afec5c99d632eb5fdf48b49fcff2518c69fa40b7842ccba4d3a", "rationale": "moved from WantedExt/GroupTheory/ScottishBook112Wanted.lean when the wanted statement was proved, keeping names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/ScottishBook112Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring's bold lead is a neutral title."}
+  ]
+}

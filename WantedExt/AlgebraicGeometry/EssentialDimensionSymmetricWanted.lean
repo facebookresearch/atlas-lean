@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.FieldTheory.EssentialDimensionSymmetricFive
 public import MathlibExt.FieldTheory.EssentialDimensionSymmetricFour
 public import MathlibExt.AlgebraicGeometry.EssentialDimensionSymmetricBuhlerReichstein1997UpperBoundWanted
+public import MathlibExt.AlgebraicGeometry.EssentialDimensionSymmetricEdSnSixWanted
 
 @[expose] public section
 
@@ -22,8 +23,8 @@ open MathlibExt.FieldTheory.EssentialDimensionSymmetric
 /-!
 # Catalogue bounds for the essential dimension of symmetric groups
 
-The remaining frozen catalogue bounds for `C₇₉ = lim sup (ed_ℂ(Sₙ) / n)` as proof
-requests against `edSn` and `essDimRatio`, the descent parameter count
+The remaining frozen catalogue bound for `C₇₉ = lim sup (ed_ℂ(Sₙ) / n)` as a proof
+request against `edSn` and `essDimRatio`, the descent parameter count
 of the general polynomial `Xⁿ - a₁Xⁿ⁻¹ + ⋯ + (-1)ⁿaₙ` formalized in the
 provider.
 
@@ -33,20 +34,12 @@ dimension. The formalization covers the general-polynomial formulation
 only: arbitrary `Sₙ`-torsors, versal torsors, and the
 Buhler--Reichstein equivalence are not formalized. The elementary bound
 `edSn n ≤ n`, hence `C₇₉ ≤ 1`, is proved in the provider; the sharper
-bounds below are recorded as proof requests.
+bound below is recorded as a proof request.
 `buhlerReichstein1997UpperBound_wanted` is proved in
 `MathlibExt.AlgebraicGeometry.EssentialDimensionSymmetricBuhlerReichstein1997UpperBoundWanted`.
+`edSn_six_wanted` is proved in
+`MathlibExt.AlgebraicGeometry.EssentialDimensionSymmetricEdSnSixWanted`.
 -/
-
-/-- **Essential dimension of the symmetric group on six letters.** Write
-$\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over
-$\mathbb{C}$ in the general-polynomial sense: the least transcendence degree over $\mathbb{C}$
-of a subfield $F_0$ of the coefficient field $\mathbb{C}(a_1, \dots, a_n)$ of the general
-polynomial of degree $n$ over which that polynomial descends up to Tschirnhaus transformation.
-Then $\operatorname{ed}(S_6) = 3$.
-
-Source: Buhler--Reichstein (1997), exact value `ed_ℂ(S₆) = 3`. -/
-theorem_wanted edSn_six_wanted : edSn 6 = 3
 
 /-- **Essential dimension of the symmetric group on seven letters.** Write
 $\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over
