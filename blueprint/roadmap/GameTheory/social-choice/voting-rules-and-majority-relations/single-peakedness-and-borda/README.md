@@ -13,3 +13,7 @@
 - [Majority Prefers trans of single Peaked](majority-prefers-trans-of-single-peaked.md)
 - [Borda Score](borda-score.md)
 - [Borda score reversal](borda-score-reversal.md)
+- [Is Condorcet Domain](is-condorcet-domain.md)
+- [Mono](mono.md)
+- [Is Condorcet Domain of single Peaked](is-condorcet-domain-of-single-peaked.md)
+- [Not is Condorcet Domain of cyclic](not-is-condorcet-domain-of-cyclic.md)

@@ -1,0 +1,15 @@
+# Digits
+
+- [Of Bytes LE eq of Digits](of-bytes-le-eq-of-digits.md)
+- [Of Bytes BE eq of Digits](of-bytes-be-eq-of-digits.md)
+- [Of Bytes LE append](of-bytes-le-append.md)
+- [Of Bytes BE append](of-bytes-be-append.md)
+- [Of Bytes LE lt](of-bytes-le-lt.md)
+- [Of Bytes BE lt](of-bytes-be-lt.md)
+- [Of Bytes LE inj](of-bytes-le-inj.md)
+- [Of Bytes BE inj](of-bytes-be-inj.md)
+- [To Bytes LE of Bytes LE](to-bytes-le-of-bytes-le.md)
+- [To Bytes BE of Bytes BE](to-bytes-be-of-bytes-be.md)
+- [Map to Nat to Bytes LE](map-to-nat-to-bytes-le.md)
+- [To Bytes BE eq reverse to Bytes LE](to-bytes-be-eq-reverse-to-bytes-le.md)
+- [Map to Nat reverse to Bytes BE](map-to-nat-reverse-to-bytes-be.md)

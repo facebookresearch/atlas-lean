@@ -12,3 +12,6 @@
 - [Ahn-Guha-McGregor linear sketches recover a spanning forest from dynamic graph streams](linear-sketches-for-graph-connectivity.md)
 - [Optimal Omega(log(1/delta) log^2(n/log(1/delta))) lower bound for L0 samplers](optimal-lower-bound-for-l0-samplers.md)
 - [Optimal distinct elements with failure probability delta in O(eps^-2 log(1/delta) + log n) bits](high-probability-optimal-distinct-elements.md)
+- [Flajolet–Martin trailing-zeros bitmap sketch for distinct elements](flajolet-martin-distinct-elements-sketch.md)
+- [BJKST hash-compressed $(1 \pm \varepsilon)$-approximation for distinct elements](bjkst-distinct-elements-space-bound.md)
+- [Indyk's $p$-stable linear sketch for $\ell_p$ norms ($0 < p \le 2$)](indyk-p-stable-sketch-for-lp-norms.md)
