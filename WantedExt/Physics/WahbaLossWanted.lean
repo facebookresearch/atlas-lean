@@ -17,8 +17,9 @@ public import Mathlib.Order.Filter.Extr
 
 namespace WantedExt.Physics
 
-/-- Admissible observations of corresponding directions in the spacecraft body frame (`b`)
-and reference frame (`r`), with nonnegative weights. -/
+/-- For $n \ge 1$, Wahba data consist of $n$ pairs of unit vectors $b_i,r_i\in\mathbb R^3$ giving
+corresponding body-frame and reference-frame directions, respectively, and a nonnegative real weight
+$a_i$ for each pair. -/
 public structure WahbaData where
   n : ℕ
   hn : 1 ≤ n
@@ -29,7 +30,9 @@ public structure WahbaData where
   a : Fin n → ℝ
   ha : ∀ i, 0 ≤ a i
 
-/-- Wahba loss functions on all real `3 × 3` matrices, with their defining formula. -/
+/-- For fixed Wahba data, this is the type of real-valued functions $L$ on real $3\times3$ matrices
+such that $L(A)=\tfrac12\sum_{i=1}^{n}a_i\lVert b_i-A r_i\rVert_2^2$ for every matrix $A$, where
+$\lVert\cdot\rVert_2$ is the Euclidean norm. -/
 @[expose] public def WahbaData.LossFunction (data : WahbaData) : Type :=
   { L : Matrix (Fin 3) (Fin 3) ℝ → ℝ //
     ∀ A, L A = 1 / 2 * ∑ i, data.a i *
