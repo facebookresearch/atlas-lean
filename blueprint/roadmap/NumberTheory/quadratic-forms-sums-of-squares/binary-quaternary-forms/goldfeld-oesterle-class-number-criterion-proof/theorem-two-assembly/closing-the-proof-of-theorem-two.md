@@ -28,9 +28,10 @@ Oesterlé's constant at the end of §3.5 is $\frac{c_5}{|c_1|} (1 + c_7(\lambda)
 
 ## Depends on
 
-- [The conditions of Théorème 2 give the hypotheses of its proof](conditions-give-proof-hypotheses.md), for the hypotheses on $M$ and $\Psi$
 - [Evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for $c_1$
 - [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md), for $c_5$
+- [Euler Factor](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/euler-factor.md), for $G_p$
+- [Rapid Decay In Strips](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/rapid-decay-in-strips.md), for the rapid decay of $\gamma\Psi$ and $F$
 
 ## Proof depends on
 
@@ -40,6 +41,7 @@ Oesterlé's constant at the end of §3.5 is $\frac{c_5}{|c_1|} (1 + c_7(\lambda)
 - [Comparing Oesterlé's products over `P_U(d)` and `P(d)`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/prod-norm-euler-factor-div-le.md), applied with $P = P(d)$ and $u = U^{-1/2}$
 - [Genus theory bound on the prime divisors of a fundamental discriminant](../../genus-two-power-dvd-class-number.md), for $|P(d)| \le \log_2 h$
 - [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for $U$ and $m$
+- [The conditions of Théorème 2 give the hypotheses of its proof](conditions-give-proof-hypotheses.md), for the hypotheses on $M$ and $\Psi$
 
 ## Sources
 

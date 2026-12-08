@@ -13,7 +13,7 @@ $$|G(U, s)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2} \, |G(U, 1)|, 
 in particular, as $\operatorname{Re} s \ge 1 - \eta \ge 3/4$ on $\Delta$,
 $\sup_{s \in \Delta} |G(U, s)|/|G(U, 1)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}$ (Oesterlé's (3.5.4)).
 
-This form, for every $s$ with $\operatorname{Re} s \ge 3/4$, is that of the declaration stating this page; it is stronger than Oesterlé's (3.5.4), a supremum over $\Delta$.
+This form is stronger than Oesterlé's (3.5.4), a supremum over $\Delta$.
 
 Oesterlé prints the product in (3.5.4) over $P(d)$ (p. 318); this page takes the primes of $P(d)$ below $U$, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
 
@@ -31,3 +31,4 @@ at most $(1 - p^{-1/4})^{-2}$; at the possible prime $p \ge V$, (C2) bounds $|G_
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
   exposé 631, Astérisque 121–122 (1985), 309–323, §3.5 (pp. 318–319),
   [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/): (3.5.4)
+- `MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_le_of_three_quarters_le`, `MathlibExt/NumberTheory/LSeries/OesterlePathBound.lean` at commit `318818235c2ad117413fb337069da2550ba04241`.
