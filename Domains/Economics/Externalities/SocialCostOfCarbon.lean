@@ -12,9 +12,15 @@ public import MathlibExt.GameTheory.StrategicGame
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Order.Filter.Extr
+import MathlibExt.Analysis.Convex.FirstOrderCondition
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.Order.MonotoneContinuity
 
 /-!
 # Global and domestic social costs of carbon
@@ -37,22 +43,26 @@ emits more in it than in any efficient profile.
 * `surplus B α x`: aggregate surplus.
 * `netBenefit B α i x`: country `i`'s net benefit.
 * `emissionsGame B α U hU`: the game in which country `i` chooses its emissions in `U i`.
+* `emissionsDemand B U s`: the emissions `x ∈ U` with marginal benefit `B'(x) = s`.
 
 ## Main results
 
 * `efficient_and_nash_emissions`: efficiency, best responses and the Nash equilibrium, and
   over-emission in the Nash equilibrium.
+* `hasDerivAt_emissionsDemand`: for benefits with `B'' < 0`, the emissions demand is
+  differentiable with derivative `1 / B''`.
 
 ## References
 
 * M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
   Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-  published article, on the author's page), Sections 1 and 2.
+  published article, on the author's page), Sections 1, 2 and 3.
 -/
 
 @[expose] public section
 
 open Set MathlibExt.GameTheory
+open scoped Topology
 
 namespace MathlibExt.Economics.SocialCostOfCarbon
 
@@ -62,9 +72,11 @@ variable {ι : Type*} [Fintype ι]
 countries `i`, the global social cost of carbon is `A = ∑ᵢ α i`; the domestic social cost of
 carbon of country `i` is `α i` itself.
 
-Source: M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
-Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-published article, on the author's page), Section 1, Definitions 1 and 2. -/
+Source: introduced here, for the global and domestic social costs of carbon of M. J. Kotchen,
+"Which social cost of carbon? A theoretical perspective", *Journal of the Association of
+Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the published
+article, on the author's page), Section 1, Definitions 1 and 2, which are stated there for
+`n ≥ 2` countries with marginal damages `αᵢ > 0`. -/
 def globalSocialCostOfCarbon (α : ι → ℝ) : ℝ :=
   ∑ i, α i
 
@@ -72,10 +84,11 @@ def globalSocialCostOfCarbon (α : ι → ℝ) : ℝ :=
 `α i`, the aggregate surplus of the emissions `x` is `∑ᵢ B i (x i) - A * X`, where
 `A = ∑ᵢ α i` is the global social cost of carbon and `X = ∑ᵢ x i` the global emissions.
 
-Source: M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
-Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-published article, on the author's page), Section 2, the objective of problem (1), written there
-in the shadow values `sᵢ` with `xᵢ = xᵢ(sᵢ)`. -/
+Source: introduced here, for the objective of problem (1) of M. J. Kotchen, "Which social cost
+of carbon? A theoretical perspective", *Journal of the Association of Environmental and Resource
+Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
+Section 2, which is stated there in the shadow values `sᵢ`, with `xᵢ = xᵢ(sᵢ)`, for `n ≥ 2`
+countries with `αᵢ > 0` and benefits with `Bᵢ' > 0` and `Bᵢ'' < 0` (Section 1). -/
 def surplus (B : ι → ℝ → ℝ) (α : ι → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i, B i (x i) - globalSocialCostOfCarbon α * ∑ i, x i
 
@@ -83,11 +96,12 @@ def surplus (B : ι → ℝ → ℝ) (α : ι → ℝ) (x : ι → ℝ) : ℝ :=
 net benefit of country `i` at the emissions `x` is `B i (x i) - α i * X`, where `X = ∑ⱼ x j` is
 the global emissions.
 
-Source: M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
-Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
-published article, on the author's page), Section 2, the objective of problem (3), written there
-in the shadow value `sᵢ` with `xᵢ = xᵢ(sᵢ)`, and Section 3, which writes its values at the Nash
-and the efficient emissions as `v̂ᵢ` and `vᵢ*`. -/
+Source: introduced here, for the objective of problem (3) of M. J. Kotchen, "Which social cost
+of carbon? A theoretical perspective", *Journal of the Association of Environmental and Resource
+Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
+Section 2, and for its values `v̂ᵢ` and `vᵢ*` at the Nash and the efficient emissions in
+Section 3, which are stated there in the shadow value `sᵢ`, with `xᵢ = xᵢ(sᵢ)`, for `n ≥ 2`
+countries with `αᵢ > 0` and benefits with `Bᵢ' > 0` and `Bᵢ'' < 0` (Section 1). -/
 def netBenefit (B : ι → ℝ → ℝ) (α : ι → ℝ) (i : ι) (x : ι → ℝ) : ℝ :=
   B i (x i) - α i * ∑ j, x j
 
@@ -98,64 +112,58 @@ emissions.
 Source: introduced here, for the Nash problem (3) of M. J. Kotchen, "Which social cost of carbon?
 A theoretical perspective", *Journal of the Association of Environmental and Resource
 Economists* 5(3):673–694, 2018 (the version read: the published article, on the author's page),
-Section 2, which is stated there with each country choosing a shadow value `sᵢ` on emissions, with
-emissions `xᵢ(sᵢ)`, and taking the others' emissions as given. -/
+Section 2, which is stated there for `n ≥ 2` countries with `αᵢ > 0` and benefits with `Bᵢ' > 0`
+and `Bᵢ'' < 0` (Section 1), each choosing a shadow value `sᵢ` on emissions, with emissions
+`xᵢ(sᵢ)`, and taking the others' emissions as given. -/
 def emissionsGame (B : ι → ℝ → ℝ) (α : ι → ℝ) (U : ι → Set ℝ) (hU : ∀ i, (U i).Nonempty) :
     StrategicGame ι (fun i => U i) where
   payoff i σ := netBenefit B α i fun j => σ j
   strategy_nonempty i := (hU i).to_subtype
-
-/-- Where `g` is differentiable with a strictly decreasing derivative on an interval `U`, a point
-`t` of `U` with `g' t = c` strictly maximizes `g y - c * y` on `U`. -/
-private theorem sub_mul_lt_of_deriv_eq {g : ℝ → ℝ} {U : Set ℝ} (hUc : Convex ℝ U)
-    (hg : DifferentiableOn ℝ g U) (hg' : StrictAntiOn (deriv g) U) {t c : ℝ} (ht : t ∈ U)
-    (hc : deriv g t = c) {y : ℝ} (hy : y ∈ U) (hne : y ≠ t) : g y - c * y < g t - c * t := by
-  have hoc := hUc.ordConnected
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have hsub := hoc.out hy ht
-    obtain ⟨ξ, hξ, hd⟩ := exists_deriv_eq_slope g hlt (hg.continuousOn.mono hsub)
-      (hg.mono (Ioo_subset_Icc_self.trans hsub))
-    have hξU : ξ ∈ U := hsub (Ioo_subset_Icc_self hξ)
-    have hlt' : c < deriv g ξ := hc ▸ hg' hξU ht hξ.2
-    rw [hd, lt_div_iff₀ (sub_pos.mpr hlt)] at hlt'
-    linarith
-  · have hsub := hoc.out ht hy
-    obtain ⟨ξ, hξ, hd⟩ := exists_deriv_eq_slope g hgt (hg.continuousOn.mono hsub)
-      (hg.mono (Ioo_subset_Icc_self.trans hsub))
-    have hξU : ξ ∈ U := hsub (Ioo_subset_Icc_self hξ)
-    have hlt' : deriv g ξ < c := hc ▸ hg' ht hξU hξ.1
-    rw [hd, div_lt_iff₀ (sub_pos.mpr hgt)] at hlt'
-    linarith
 
 /-- Where `g` is differentiable with a strictly decreasing derivative on an open interval `U`, a
 point `t` of `U` maximizes `g y - c * y` on `U` exactly when `g' t = c`. -/
 private theorem forall_sub_mul_le_iff {g : ℝ → ℝ} {U : Set ℝ} (hUo : IsOpen U)
     (hUc : Convex ℝ U) (hg : DifferentiableOn ℝ g U) (hg' : StrictAntiOn (deriv g) U)
     {t c : ℝ} (ht : t ∈ U) : (∀ y ∈ U, g y - c * y ≤ g t - c * t) ↔ deriv g t = c := by
+  have hdg : HasDerivAt g (deriv g t) t :=
+    ((hg t ht).differentiableAt (hUo.mem_nhds ht)).hasDerivAt
+  have hd : HasDerivAt (fun y => c * y - g y) (c - deriv g t) t := by
+    have := ((hasDerivAt_id t).const_mul c).sub hdg
+    rw [mul_one] at this
+    exact this
   constructor
   · intro h
-    have hmax : IsLocalMax (fun y => g y - c * y) t :=
-      Filter.mem_of_superset (hUo.mem_nhds ht) h
-    have hd : HasDerivAt (fun y => g y - c * y) (deriv g t - c * 1) t :=
-      ((hg t ht).differentiableAt (hUo.mem_nhds ht)).hasDerivAt.sub
-        ((hasDerivAt_id t).const_mul c)
-    have h0 := hmax.hasDerivAt_eq_zero hd
+    have hmin : IsLocalMin (fun y => c * y - g y) t :=
+      Filter.mem_of_superset (hUo.mem_nhds ht) fun y hy => by
+        have := h y hy
+        change c * t - g t ≤ c * y - g y
+        linarith
+    have := hmin.hasDerivAt_eq_zero hd
     linarith
   · intro hc y hy
-    rcases eq_or_ne y t with rfl | hne
-    · exact le_rfl
-    · exact (sub_mul_lt_of_deriv_eq hUc hg hg' ht hc hy hne).le
+    have hanti : StrictAntiOn (deriv g) (interior U) := by rwa [hUo.interior_eq]
+    have hconc : ConcaveOn ℝ U g := (hanti.strictConcaveOn_of_deriv hUc hg.continuousOn).concaveOn
+    have hconv : ConvexOn ℝ U (fun y => c * y - g y) := by
+      have h1 := (LinearMap.convexOn (c • LinearMap.id : ℝ →ₗ[ℝ] ℝ) hUc).add hconc.neg
+      convert h1 using 1
+    have h0 : HasFDerivAt (fun y => c * y - g y) (0 : ℝ →L[ℝ] ℝ) t := by
+      have := hd.hasFDerivAt
+      rw [hc, sub_self] at this
+      simpa using this
+    have := MathlibExt.Analysis.Convex.FirstOrderCondition.isMinOn_of_hasFDerivAt_eq_zero hconv ht
+      h0 hy
+    change c * t - g t ≤ c * y - g y at this
+    linarith
 
 /-- Changing one coordinate of `x` changes a sum of coordinatewise terms by the change in that
 coordinate's term. -/
 private theorem sum_update_sub [DecidableEq ι] {S : ι → Type*} (f : ∀ i, S i → ℝ)
     (x : ∀ i, S i) (i : ι) (y : S i) :
     ∑ j, f j (Function.update x i y j) - ∑ j, f j (x j) = f i y - f i (x i) := by
-  rw [← Finset.sum_sub_distrib, Finset.sum_eq_single i]
-  · simp
-  · intro j _ hj
-    simp [Function.update_of_ne hj]
-  · simp
+  simp_rw [Function.apply_update f x i y]
+  rw [Finset.sum_update_of_mem (Finset.mem_univ i),
+    ← Finset.add_sum_erase _ _ (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase]
+  ring
 
 private theorem surplus_eq (B : ι → ℝ → ℝ) (α : ι → ℝ) (x : ι → ℝ) :
     surplus B α x = ∑ i, (B i (x i) - globalSocialCostOfCarbon α * x i) := by
@@ -233,7 +241,8 @@ are assumed, and each country chooses a shadow value `sᵢ` on emissions, with e
 given by `Bᵢ'(xᵢ(sᵢ)) = sᵢ`; here emissions are chosen directly in open intervals, where every
 maximizer is interior. The source states the conditions `Bᵢ'(xᵢ*) = A` and `Bᵢ'(x̂ᵢ) = αᵢ` as
 the ones that define the efficient emissions and the unique solution of each country's problem,
-and part 4 from `A > αᵢ` and the strictly decreasing demand `xᵢ(s)`.
+and the first inequality of part 4, for every country, from `sᵢ* = A > αᵢ = ŝᵢ` and
+`xᵢ'(sᵢ) < 0`; the inequality for global emissions is derived here.
 
 Source: M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
 Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
@@ -279,5 +288,120 @@ theorem efficient_and_nash_emissions [DecidableEq ι] {B : ι → ℝ → ℝ} {
         exact hA
       exact ((hB' i).lt_iff_gt (σ i).2 (hx' i)).1 hd
     exact ⟨hlt, Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => hlt i⟩
+
+/-! ### The emissions demand -/
+
+/-- **Emissions demand.** For a benefit `B` of emissions and a set `U` of emissions, the emissions
+demand at the shadow value `s` is a point `x ∈ U` with `B'(x) = s` when one exists, chosen by
+`Function.invFunOn`, and an unspecified value otherwise. When `B'` is injective on `U`, it is the
+unique such point.
+
+Source: introduced here, for the demand for emissions `xᵢ(pᵢ) = {xᵢ : Bᵢ'(xᵢ) = pᵢ}` of
+M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
+Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
+published article, on the author's page), Section 1, which is stated there for benefits with
+`Bᵢ' > 0` and `Bᵢ'' < 0` and is evaluated at the shadow values `sᵢ` in Section 2. -/
+noncomputable def emissionsDemand (B : ℝ → ℝ) (U : Set ℝ) (s : ℝ) : ℝ :=
+  Function.invFunOn (deriv B) U s
+
+/-- **The emissions demand is differentiable with derivative `1 / B''`.** Let `B` be twice
+differentiable on an open interval `U`, with derivative `B'` and second derivative `B''` there,
+and `B'' < 0` on `U`. For every shadow value `s` in the image `B'(U)`:
+
+1. the emissions demand `x(s)` (`emissionsDemand B U s`) lies in `U` and solves `B'(x(s)) = s`, and
+   it is the only point of `U` that does;
+2. the demand is differentiable at `s`, with derivative `x'(s) = 1 / B''(x(s))`;
+3. this derivative is negative.
+
+Source's version: Kotchen defines the demand `xᵢ(pᵢ) = {xᵢ : Bᵢ'(xᵢ) = pᵢ}` for benefits with
+`Bᵢ' > 0` and `Bᵢ'' < 0` (Section 1) and uses that it is strictly decreasing, `xᵢ'(sᵢ) < 0`
+(Section 2). The uniqueness, the differentiability and the derivative `1 / B''(x(s))` are derived
+here.
+
+Source: M. J. Kotchen, "Which social cost of carbon? A theoretical perspective", *Journal of the
+Association of Environmental and Resource Economists* 5(3):673–694, 2018 (the version read: the
+published article, on the author's page), Section 1, the demand for emissions, and Section 2, the
+comparison of the efficient and the equilibrium emissions. -/
+theorem hasDerivAt_emissionsDemand {B B' B'' : ℝ → ℝ} {U : Set ℝ} (hUo : IsOpen U)
+    (hUc : Convex ℝ U) (hB : ∀ x ∈ U, HasDerivAt B (B' x) x)
+    (hB' : ∀ x ∈ U, HasDerivAt B' (B'' x) x) (hB'' : ∀ x ∈ U, B'' x < 0) {s : ℝ}
+    (hs : s ∈ deriv B '' U) :
+    (emissionsDemand B U s ∈ U ∧ deriv B (emissionsDemand B U s) = s ∧
+      ∀ x ∈ U, deriv B x = s → x = emissionsDemand B U s) ∧
+    HasDerivAt (emissionsDemand B U) (1 / B'' (emissionsDemand B U s)) s ∧
+    1 / B'' (emissionsDemand B U s) < 0 := by
+  set g := emissionsDemand B U with hgdef
+  set J := deriv B '' U with hJ
+  have hderiv (x : ℝ) (hx : x ∈ U) : deriv B x = B' x := (hB x hx).deriv
+  have hcont : ContinuousOn B' U := fun x hx => (hB' x hx).continuousAt.continuousWithinAt
+  have hanti : StrictAntiOn B' U := strictAntiOn_of_deriv_neg hUc hcont fun x hx => by
+    rw [hUo.interior_eq] at hx
+    rw [(hB' x hx).deriv]
+    exact hB'' x hx
+  have hantiD : StrictAntiOn (deriv B) U := fun a ha b hb hab => by
+    rw [hderiv a ha, hderiv b hb]
+    exact hanti ha hb hab
+  have hgJ (y : ℝ) (hy : y ∈ J) : g y ∈ U ∧ deriv B (g y) = y := by
+    obtain ⟨x, hx, rfl⟩ := hy
+    exact Function.invFunOn_pos ⟨x, hx, rfl⟩
+  have huniq (y : ℝ) (hy : y ∈ J) (x : ℝ) (hx : x ∈ U) (hxy : deriv B x = y) : x = g y :=
+    hantiD.injOn hx (hgJ y hy).1 (hxy.trans (hgJ y hy).2.symm)
+  -- the image `B'(U)` is a neighbourhood of each of its points
+  have hJnhds (y : ℝ) (hy : y ∈ J) : J ∈ 𝓝 y := by
+    obtain ⟨hxU, hxy⟩ := hgJ y hy
+    set x := g y
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hUo x hxU
+    have hIcc : Icc (x - ε / 2) (x + ε / 2) ⊆ U := fun z hz => hball (by
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+      constructor <;> linarith [hz.1, hz.2])
+    have ha : x - ε / 2 ∈ U := hIcc ⟨le_rfl, by linarith⟩
+    have hb : x + ε / 2 ∈ U := hIcc ⟨by linarith, le_rfl⟩
+    have hivt := intermediate_value_Icc' (by linarith : x - ε / 2 ≤ x + ε / 2)
+      (hcont.mono hIcc)
+    have hlo : B' (x + ε / 2) < y := by
+      rw [← hxy, hderiv x hxU]
+      exact hanti hxU hb (by linarith)
+    have hhi : y < B' (x - ε / 2) := by
+      rw [← hxy, hderiv x hxU]
+      exact hanti ha hxU (by linarith)
+    refine Filter.mem_of_superset (Ioo_mem_nhds hlo hhi) fun z hz => ?_
+    obtain ⟨w, hw, hwz⟩ := hivt (Ioo_subset_Icc_self hz)
+    exact ⟨w, hIcc hw, by rw [hderiv w (hIcc hw), hwz]⟩
+  -- the demand is strictly decreasing on `B'(U)` and maps it onto `U`
+  have hganti : StrictAntiOn g J := by
+    intro a ha b hb hab
+    rcases lt_trichotomy (g a) (g b) with h | h | h
+    · have := hantiD (hgJ a ha).1 (hgJ b hb).1 h
+      rw [(hgJ a ha).2, (hgJ b hb).2] at this
+      linarith
+    · have := congrArg (deriv B) h
+      rw [(hgJ a ha).2, (hgJ b hb).2] at this
+      linarith
+    · exact h
+  have himage : (fun y => -g y) '' J = (fun z => -z) ⁻¹' U := by
+    ext z
+    simp only [mem_image, mem_preimage]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      simpa using (hgJ y hy).1
+    · intro hz
+      refine ⟨deriv B (-z), ⟨-z, hz, rfl⟩, ?_⟩
+      rw [← huniq _ ⟨-z, hz, rfl⟩ (-z) hz rfl, neg_neg]
+  obtain ⟨hgU, hgs⟩ := hgJ s hs
+  have hcontg : ContinuousAt g s := by
+    have hmono : StrictMonoOn (fun y => -g y) J := fun a ha b hb hab =>
+      neg_lt_neg (hganti ha hb hab)
+    have h := hmono.continuousAt_of_image_mem_nhds (hJnhds s hs) (by
+      rw [himage]
+      exact (hUo.preimage continuous_neg).mem_nhds (by simpa using hgU))
+    simpa using h.neg
+  have hf : HasDerivAt (deriv B) (B'' (g s)) (g s) :=
+    (hB' (g s) hgU).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (hUo.mem_nhds hgU) fun x hx => hderiv x hx)
+  have hfg : ∀ᶠ y in 𝓝 s, deriv B (g y) = y :=
+    Filter.mem_of_superset (hJnhds s hs) fun y hy => (hgJ y hy).2
+  refine ⟨⟨hgU, hgs, fun x hx hxs => huniq s hs x hx hxs⟩, ?_, one_div_neg.mpr (hB'' _ hgU)⟩
+  rw [one_div]
+  exact HasDerivAt.of_local_left_inverse hcontg hf (hB'' _ hgU).ne hfg
 
 end MathlibExt.Economics.SocialCostOfCarbon
