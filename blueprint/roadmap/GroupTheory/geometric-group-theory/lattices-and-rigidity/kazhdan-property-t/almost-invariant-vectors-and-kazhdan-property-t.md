@@ -22,14 +22,12 @@ Let $G$ be a locally compact Hausdorff topological group, and let $(\pi, \mathca
 
 - [Kazhdan's property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md): the algebraic sum-of-squares characterization for finitely generated discrete groups.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 - [Subgroup](../../../group-basics/subgroup.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
