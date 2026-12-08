@@ -22,14 +22,12 @@ $$
 
 with dimensionless overturning transport $q_* = 1 - y$: $y < 1$ ($q_* > 0$) corresponds to thermally driven polar sinking, $y > 1$ ($q_* < 0$) corresponds to salinity-driven reversed overturning, and $y = 1$ ($q_* = 0$) is the stagnation point.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sign of the Stommel overturning transport](../stommel-s-thermohaline-box-model/stommel-exchange-sign.md)
 - [Total salt of the closed overturning loop changes only by forcing](../stommel-s-thermohaline-box-model/overturning-total-salt-deriv.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

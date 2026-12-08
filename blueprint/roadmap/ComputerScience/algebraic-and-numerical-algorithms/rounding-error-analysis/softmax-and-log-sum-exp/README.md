@@ -6,4 +6,4 @@ Softmax is evaluated stably by subtracting the largest input before exponentiati
 
 ## Related topics
 
-- [The online normalizer computes the softmax normalizer](../../../machine-learning/attention-and-low-rank-adaptation/online-normalizer-computes-the-softmax-normalizer.md): the one-pass computation of the same shifted normalizer in exact arithmetic.
+- [The online normalizer computes the softmax normalizer](../../../machine-learning/online-softmax-normalizer/online-normalizer-computes-the-softmax-normalizer.md): the one-pass computation of the same shifted normalizer in exact arithmetic.
