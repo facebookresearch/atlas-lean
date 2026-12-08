@@ -27940,6 +27940,7 @@
   "WantedExt/GameTheory/LocalSwapInequalityWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/MarginalVectorsCoreConvexWanted": {"to": "GameTheory/cooperative-games", "title": "Shapley value"},
   "WantedExt/GameTheory/MethodOfEqualSharesWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
+  "WantedExt/GameTheory/MetricFacilityLocationWanted": {"to": "GameTheory/mechanism-design", "title": "Facility Location without Money"},
   "WantedExt/GameTheory/MixedStrategyDominanceWanted": {"to": "GameTheory/noncooperative-games", "title": "Nash's theorem"},
   "WantedExt/GameTheory/MondererShapleyCycleWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/NashSocialWelfareApproximationRatioWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
