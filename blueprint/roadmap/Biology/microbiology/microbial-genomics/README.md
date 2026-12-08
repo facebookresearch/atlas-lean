@@ -9,6 +9,8 @@ How many new families did the latest environmental record add, and how many woul
 
 ## Statements to work through
 
+- [Pooled Rows](pooled-rows.md)
+- [Observed Prevalence](observed-prevalence.md)
 - [Observed prevalence after pooling two site-visits](pooled-prevalence.md)
 - [Effect of one recorded presence on rarefied pan and core counts](single-entry-sensitivity.md)
 

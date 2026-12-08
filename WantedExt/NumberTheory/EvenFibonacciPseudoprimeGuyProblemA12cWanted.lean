@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12cWanted
 /-!
 Source: R. K. Guy, Unsolved Problems in Number Theory, Section A12 (even Fibonacci pseudoprimes; L.
 Somer), as recorded in the UnsolvedMath problem GUY-A12c. UnsolvedMath record UM-00001877
-(`GUY-A12c`), dataset ulamai/UnsolvedMath v1.8.0.
+(`GUY-A12c`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The record defines Fibonacci pseudoprimes of the `m`-th kind as odd composite `n` with
 `V_n(m, -1) ≡ m (mod n)` and then asks for an even one; the oddness clause is dropped, since

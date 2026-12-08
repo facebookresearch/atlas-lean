@@ -10,3 +10,6 @@
 - [Counting distinct input atoms by weighted runs](weighted-count-of-distinct-atoms.md)
 - [Short distinguishing words for weighted orbit-finite automata](short-distinguishing-words-for-atom-automata.md)
 - [Deciding equivalence of weighted orbit-finite automata](equivalence-of-weighted-register-machines.md)
+- [Finite length and ascending chain properties for oligomorphic structures](finite-length-property-for-oligomorphic-structures.md)
+- [Decidability of deterministic separability for nondeterministic register automata](deterministic-separability-of-register-automata.md)
+- [Deterministic collapse of register automata beyond equality atoms](deterministic-collapse-of-register-automata-beyond-equality-atoms.md)
