@@ -23,7 +23,8 @@ namespace MathlibExt.Dynamics.MultStructureRecurrenceWanted
 
 universe u
 
-/-! Source record `AMR-047-0034`. Concrete formulation: a
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-047-0034`), CC BY 4.0. Concrete formulation: a
 multiplicative action `T : ℕ → (X ≃ᵐ X)` (that is,
 `T (a * b) = T a * T b` and `T 1 = 1`) by measure-preserving
 equivalences. -/

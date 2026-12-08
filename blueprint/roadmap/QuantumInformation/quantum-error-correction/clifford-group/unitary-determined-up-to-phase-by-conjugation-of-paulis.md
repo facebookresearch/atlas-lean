@@ -9,12 +9,14 @@ $e^{i\theta} I$.
 Proof: $W = V^{*} U$ commutes with every $X^a Z^b$. These $4^n$ operators form a basis of the $2^n \times 2^n$ complex
 matrices, so $W$ commutes with every matrix and is a scalar; being unitary, $W = e^{i\theta} I$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pauli operator $X^a Z^b$ on $n$ qubits](../css-codes/pauli.md)
 - [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Every matrix is a combination of Pauli operators](../stabilizer-formalism/pauli-expansion-of-a-matrix.md)
 

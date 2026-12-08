@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c506da676f1e43bf167fb28ffef74ceab42f526127c3e6efbc7c70d784a3a690", "rationale": "Moved `threeSupportFamily` from WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted.lean when `eighth_three_supported_family_is_not_idp` was proved, preserving their names, definitions and statements."}
+  ]
+}
