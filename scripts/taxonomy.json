@@ -2204,6 +2204,7 @@
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/EarthScience/QGChannelConservationWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Quasigeostrophic energy and enstrophy"},
   "WantedExt/EarthScience/SpatialSupportWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Geostatistics and spatial prediction"},
+  "WantedExt/EarthScience/StemBasalAreaWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Forestry and forest inventory"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
