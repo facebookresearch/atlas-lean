@@ -29164,6 +29164,7 @@
   "WantedExt/Probability/PositionDependentThinningWanted": {"to": "Probability/point-processes", "title": "Poisson point processes"},
   "WantedExt/Probability/Process/BSDEWanted": {"to": "Probability/stochastic-calculus", "title": "Backward stochastic differential equations"},
   "WantedExt/Probability/Process/BrownianStrongMarkovWanted": {"to": "Probability/stochastic-calculus", "title": "Strong Markov property and reflection principle"},
+  "WantedExt/Probability/Process/CapacityTwoSLETraceWanted": {"to": "Probability/stochastic-calculus", "title": "Capacity-two chordal Loewner trace and Hausdorff gauge"},
   "WantedExt/Probability/Process/LevyCharacterizationWanted": {"to": "Probability/stochastic-calculus", "title": "Itô's formula"},
   "WantedExt/Probability/Process/LipschitzSDEWanted": {"to": "Probability/stochastic-calculus", "title": "Stochastic differential equations"},
   "WantedExt/Probability/Process/PoissonPointProcessWanted": {"to": "Probability/point-processes", "title": "Poisson point processes"},

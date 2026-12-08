@@ -123692,6 +123692,7 @@
 "MathlibExt.Probability.CanonicalPaths.sum_pathEdges_sub": "b58d3116d8ca7bf1",
 "MathlibExt.Probability.CanonicalPaths.sum_sq_sub_mul_le_of_elongatedPathLoad_le": "58df1edbb76216aa",
 "MathlibExt.Probability.CanonicalPaths.sum_sum_sum_sum_comm": "a773affa97a9131c",
+"MathlibExt.Probability.CapacityTwoSLETraceWanted.capacityTwoSLETrace_spec": "facf36187da3fbfa",
 "MathlibExt.Probability.CardyConformalCrossingWanted.IsConformalHomeomorph": "7015266a1ba2fc36",
 "MathlibExt.Probability.CardyConformalCrossingWanted.IsHalfPlaneNormalization": "a11898e741468876",
 "MathlibExt.Probability.CardyConformalCrossingWanted.IsJordanQuad": "37d5c870cbaaf4e1",
