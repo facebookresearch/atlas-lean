@@ -1,4 +1,4 @@
-# Collapsed-data MLE of haplotype frequencies from pooled genotypes
+# Collapsed-data estimator of haplotype frequencies from pooled genotypes
 
 **Setting.** Haplotypes over $L$ diallelic loci are vectors $y\in\Omega = \{0,1\}^L$ with population frequencies $f(y)$, where $0$ is the ancestral haplotype with no variant. There are $n$ pools, each of $k$ diploid individuals, so a pool holds $K = 2k$ independent haplotypes $Y_{i1},\dots,Y_{iK}$. Only the pool totals $T_i = \sum_{j=1}^K Y_{ij}$ are observed. The collapsed data keep only whether each allele count is zero:
 
@@ -6,15 +6,31 @@ $$Z_i = \Big(\mathbb{1}\{T_{1i}\ge 1\},\dots,\mathbb{1}\{T_{Li}\ge 1\}\Big),$$
 
 as in group testing. Let $g$ be the law of $Z_i$, and for a set of loci $\Lambda$ let $f_0(\Lambda) = \mathbb{P}(Y_{lij} = 0,\ l\in\Lambda)$ and $g_0(\Lambda) = \mathbb{P}(Z_{li} = 0,\ l\in\Lambda)$.
 
-**Estimator.** Since all $K$ haplotypes must carry $0$ at every locus of $\Lambda$, $g_0(\Lambda) = f_0(\Lambda)^K$. The collapsed-data MLE of $g_0(\Lambda)$ is the proportion $n_{Z0}(\Lambda)/n$ of pools with zero counts at all loci of $\Lambda$, and inclusion-exclusion gives the collapsed-data MLE of each haplotype frequency:
+**Estimator.** Since all $K$ haplotypes must carry $0$ at every locus of $\Lambda$, $g_0(\Lambda) = f_0(\Lambda)^K$. The proportion $n_{Z0}(\Lambda)/n$ of pools with zero counts at all loci of $\Lambda$ estimates $g_0(\Lambda)$; the source calls it the collapsed data MLE of $g_0(\Lambda)$. Inclusion-exclusion then gives the estimator that the source calls the collapsed data MLE of each haplotype frequency:
 
 $$\hat f_{CD}(y) = \Big(\frac{n_{Z0}(\Lambda(y))}{n}\Big)^{1/K} + \sum_{r=1}^{m}(-1)^r\sum_{\substack{S\subset\Lambda'(y)\\|S| = r}}\Big(\frac{n_{Z0}(\Lambda(y)\cup S)}{n}\Big)^{1/K},$$
 
 where $\Lambda(y) = \{l: y_l = 0\}$, $\Lambda'(y) = \{l: y_l = 1\}$ and $m = |\Lambda'(y)|$.
 
-## Expansion
+## Remarks
 
-$\mathbb{P}(Y = y)$ is the probability that the haplotype is $0$ on $\Lambda(y)$ minus the probability that it is also $0$ at one or more loci of $\Lambda'(y)$, which is the inclusion-exclusion sum over $f_0(\Lambda(y)\cup S)$; each such term is the $K$-th root of a zero-pattern probability of the collapsed data, estimated by a sample proportion. The estimator is positive only for haplotypes that coincide with some observed collapsed vector $Z_i$. Collapsing loses information: the loss is small for rare variants and small pools, but for moderate or large pools, which save the most sequencing cost, the full pooled-data MLE computed by EM can be much more efficient.
+**The source's version.** The source writes (Methods):
+
+> Kuk *et al.*[29] argued that the MLE of $g_0(\Lambda)$ based on the collapsed data $Z_1,\cdots,Z_n$ is given by
+>
+> $$\hat g_0(\Lambda)=\frac{n_{Z0}(\Lambda)}{n},$$
+>
+> where $n_{Z0}(\Lambda)$ is the number of pools with zero allele counts at the positions specified by $\Lambda$.
+
+and, after the inclusion-exclusion step:
+
+> Kuk *et al.*[29] obtained […] as the collapsed data MLE of $f(y)$
+
+(formula elided; stated above).
+
+**The source's claims beyond the statement above.** On efficiency the source continues:
+
+> Since the collapsed data is a reduction of the pooled data, the collapsed data MLE is less efficient than the pooled data MLE. Kuk *et al.*[29] showed that the loss of estimation efficiency due to the collapsing of pooled data is not large for rare variants and small pool size. However, if the pool size is moderate or large, which is recommended from the cost saving point of view, an estimator based on the original pooled data without collapsing can be substantially more efficient than the collapsed data MLE.
 
 ## Sources
 

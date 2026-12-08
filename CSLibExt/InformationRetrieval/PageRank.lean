@@ -188,17 +188,23 @@ theorem googleMatrix_l1_contraction {S : Type*} [Fintype S] [DecidableEq S]
   exact mul_le_mul_of_nonneg_left (l1Norm_mulVec_le_of_mem_colStochastic hP w)
     (le_of_lt hα0)
 
+/-- Over a finite index type with decidable equality, if `P` is
+column-stochastic and `v` is a probability vector, then `Pᵏ v` is a probability
+vector for every natural number `k`. -/
+private theorem isProbVec_pow_mulVec {S : Type*} [Fintype S] [DecidableEq S]
+    {P : Matrix S S ℝ} {v : S → ℝ} (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v)
+    (k : ℕ) : IsProbVec ((P ^ k) *ᵥ v) := by
+  have hPow : (P ^ k) ∈ colStochastic ℝ S := pow_mem hP k
+  constructor
+  · exact nonneg_mulVec_of_mem_colStochastic hPow hv.1
+  · rw [sum_mulVec_of_mem_colStochastic hPow, hv.2]
+
 /-- Each coordinate of the Neumann series is dominated by the geometric series. -/
 theorem summable_neumann_term {S : Type*} [Fintype S] [DecidableEq S]
     [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
     (i : S) : Summable (fun k : ℕ => α ^ k * (((P ^ k) *ᵥ v) i)) := by
-  have hPow : ∀ k : ℕ, (P ^ k) ∈ colStochastic ℝ S := fun k => pow_mem hP k
-  have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := by
-    intro k
-    constructor
-    · exact nonneg_mulVec_of_mem_colStochastic (hPow k) (hv.1)
-    · rw [sum_mulVec_of_mem_colStochastic (hPow k), hv.2]
+  have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := isProbVec_pow_mulVec hP hv
   have hle1 : ∀ k : ℕ, (((P ^ k) *ᵥ v) i) ≤ 1 := by
     intro k
     calc (((P ^ k) *ᵥ v) i) ≤ ∑ j, (((P ^ k) *ᵥ v) j) :=
@@ -282,33 +288,14 @@ theorem googleMatrix_exists_stationary {S : Type*} [Fintype S] [DecidableEq S]
     [Nonempty S] {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
     (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ π : S → ℝ, IsProbVec π ∧ googleMatrix P v α *ᵥ π = π := by
-  have hPow : ∀ k : ℕ, (P ^ k) ∈ colStochastic ℝ S := fun k => pow_mem hP k
-  have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := by
-    intro k
-    constructor
-    · exact nonneg_mulVec_of_mem_colStochastic (hPow k) (hv.1)
-    · rw [sum_mulVec_of_mem_colStochastic (hPow k), hv.2]
+  have hprob : ∀ k : ℕ, IsProbVec (((P ^ k) *ᵥ v)) := isProbVec_pow_mulVec hP hv
   have hsumm : ∀ i : S, Summable (fun k : ℕ => α ^ k * (((P ^ k) *ᵥ v) i)) :=
     fun i => summable_neumann_term hP hv hα0 hα1 i
   have hsumm_shift : ∀ i : S,
       Summable (fun k : ℕ => α ^ k * (((P ^ (k + 1)) *ᵥ v) i)) := by
     intro i
-    apply Summable.of_nonneg_of_le
-    · intro k
-      apply mul_nonneg
-      · exact pow_nonneg (le_of_lt hα0) k
-      · exact (hprob (k + 1)).1 i
-    · intro k
-      have hnn : 0 ≤ α ^ k := pow_nonneg (le_of_lt hα0) k
-      have h1 : (((P ^ (k + 1)) *ᵥ v) i) ≤ 1 := by
-        calc (((P ^ (k + 1)) *ᵥ v) i) ≤ ∑ j, (((P ^ (k + 1)) *ᵥ v) j) :=
-              Finset.single_le_sum (fun j _ => (hprob (k + 1)).1 j)
-                (Finset.mem_univ i)
-          _ = 1 := (hprob (k + 1)).2
-      calc α ^ k * (((P ^ (k + 1)) *ᵥ v) i) ≤ α ^ k * 1 :=
-            mul_le_mul_of_nonneg_left h1 hnn
-        _ = α ^ k := mul_one _
-    · exact summable_geometric_of_lt_one (le_of_lt hα0) hα1
+    apply (summable_mul_left_iff (ne_of_gt hα0)).mp
+    simpa only [pow_succ', mul_assoc] using (summable_nat_add_iff 1).mpr (hsumm i)
   have hpi : IsProbVec
       (fun i => (1 - α) * ∑' k : ℕ, α ^ k * (((P ^ k) *ᵥ v) i)) := by
     constructor
@@ -434,9 +421,8 @@ theorem googleMatrix_pow_rate {S : Type*} [Fintype S] [DecidableEq S]
   | zero =>
     simp only [pow_zero, Matrix.one_mulVec, pow_zero, one_mul, le_refl]
   | succ k ih =>
-    have hGk : (googleMatrix P v α) ^ k ∈ colStochastic ℝ S := pow_mem hG k
-    have hsum_k : ∑ i, ((googleMatrix P v α) ^ k *ᵥ x₀) i = 1 := by
-      rw [sum_mulVec_of_mem_colStochastic hGk, hx₀.2]
+    have hsum_k : ∑ i, ((googleMatrix P v α) ^ k *ᵥ x₀) i = 1 :=
+      (isProbVec_pow_mulVec hG hx₀ k).2
     have hw_sum : ∑ j, (((googleMatrix P v α) ^ k *ᵥ x₀ - π) j) = 0 := by
       simp only [Pi.sub_apply]
       rw [Finset.sum_sub_distrib, hsum_k, hπ.2, sub_self]
