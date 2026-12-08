@@ -27773,6 +27773,7 @@
   "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/GibbsPosteriorOracleWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
+  "WantedExt/ComputerScience/GroundLogicalConsequencesWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/HMACWanted": {"to": "ComputerScience/cryptography/hash-functions", "title": "Hash constructions and idealized models"},
   "WantedExt/ComputerScience/HRUSafetyUndecidabilityWanted": {"to": "ComputerScience/computer-security", "title": "Access control"},
   "WantedExt/ComputerScience/HierarchicalPiTermsWanted": {"to": "ComputerScience/process-calculi", "title": "Hierarchical terms of the pi-calculus", "folder": "hierarchical-pi-calculus-terms"},
