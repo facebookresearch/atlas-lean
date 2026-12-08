@@ -815,6 +815,21 @@ lemma wiredOuterInnerDenom_le_eight_sig
 /-! ## D. Sharp differential inequalities -/
 
 open Classical in
+/-- For `n ≥ 1`, `q ≥ 1` and `β > 0`, the mean of the inner crossing indicator `innerCrossInd d n`
+  under the wired random-cluster measure on the box `Λ_{2n}` with edge parameters `1 - exp(-β)` and
+  cluster weight `q` is nonnegative. -/
+private lemma innerCrossInd_mean_nonneg
+    (d n : Nat) (hn : 1 <= n) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
+    0 <= Lindeberg.mean
+      (activeBCProb (boxGraph d (2 * n))
+        (WiredBoxDifferential.wiredBoxBoundaryGraph d (2 * n))
+        (betaParams (fun _ => 1) beta) q)
+      (WiredBoxLocalized.innerCrossInd d n) := by
+  have hn0 : n ≠ 0 := by omega
+  simpa only [WiredBoxLocalized.wiredOuterInnerTheta, ite_eq_right hn0] using
+    (WiredBoxLocalized.wiredOuterInnerTheta_nonneg d q beta hq hbeta n)
+
+open Classical in
 lemma wired_outer_inner_hcov_sharp
     (d n : Nat) (hn : 1 <= n) (q beta : Real)
     (hq : 1 <= q) (hbeta : 0 < beta) :
@@ -847,15 +862,7 @@ lemma wired_outer_inner_hcov_sharp
   have hmu1 : ∑ omega, mu omega = 1 :=
     activeBCProb_sum_eq_one _ _ (betaParams_pos hJ hbeta)
       (betaParams_lt_one (fun _ => 1) beta) hq0
-  have htheta0 : 0 <= theta := by
-    unfold theta Lindeberg.mean
-    apply Finset.sum_nonneg
-    intro omega _
-    apply mul_nonneg
-    · unfold WiredBoxLocalized.innerCrossInd AdaptiveCovLowerGeom.crossIndG
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num
-    · exact hmu0 omega
+  have htheta0 : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
   have htheta1 : theta <= 1 := by
     calc
       theta <= Lindeberg.mean mu (fun _ => (1 : Real)) := by
@@ -880,6 +887,38 @@ lemma wired_outer_inner_hcov_sharp
   have hbase := WiredBoxLocalized.wired_outer_inner_hcov_geom
     d n hn q beta hq hbeta
   exact hfrac.trans (by simpa [mu, theta] using hbase)
+
+/-- Russo's formula with FKG for the active-boundary random-cluster measure on a graph `G` with
+  boundary graph `C`, both on a common finite vertex type with decidable equality and with decidable
+  adjacency relations: for positive couplings `J`, `β > 0`, `q ≥ 1` and monotone `f`, the covariance of `f`
+  with every edge coordinate is nonnegative, and the `β`-derivative of the mean of `f` is the sum
+  over the edges `e` of these covariances weighted by `J e / (1 - exp(-β J e))`. -/
+private lemma activeBCCov_coord_nonneg_and_deriv_eq
+    {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (C : SimpleGraph V) [DecidableRel C.Adj] {J : Sym2 V -> Real} (hJ : forall e, 0 < J e)
+    {q beta : Real} (hq : 1 <= q) (hbeta : 0 < beta)
+    {f : ConfigSpace G.edgeSet -> Real} (hf : Monotone f) :
+    (forall e : G.edgeSet,
+      0 <= activeBCCov G C (betaParams J beta) q f (Lindeberg.coord e)) ∧
+    deriv (fun b => activeBCMean G C (betaParams J b) q f) beta =
+      ∑ e : G.edgeSet, (J e.1 / (1 - Real.exp (-(beta * J e.1)))) *
+        activeBCCov G C (betaParams J beta) q f (Lindeberg.coord e) := by
+  let mu := activeBCProb G C (betaParams J beta) q
+  have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have hpos : forall omega, 0 < mu omega :=
+    activeBCProb_pos G C (betaParams_pos hJ hbeta)
+      (betaParams_lt_one J beta) hq0
+  have hmu1 : ∑ omega, mu omega = 1 :=
+    activeBCProb_sum_eq_one G C (betaParams_pos hJ hbeta)
+      (betaParams_lt_one J beta) hq0
+  have hFKG : FKGLatticeCondition mu :=
+    activeBCProb_FKGLatticeCondition G C (betaParams_pos hJ hbeta)
+      (betaParams_lt_one J beta) hq
+  refine ⟨fun e => ?_, ?_⟩
+  · rw [← ActiveBoundaryDifferential.cov_activeBC_eq]
+    exact LindebergTree.cov_coord_nonneg hpos hmu1 hFKG hf e
+  · rw [(hasDerivAt_activeBCMean_beta_sum G C hJ hbeta hq0 f).deriv]
+    simp only [betaParams]
 
 lemma wired_outer_inner_differential_sharp
     (d n : Nat) (hd : 1 <= d) (hn : 1 <= n) (q beta : Real)
@@ -909,37 +948,14 @@ lemma wired_outer_inner_differential_sharp
   let mu := activeBCProb G C (betaParams J beta) q
   let f := WiredBoxLocalized.innerCrossInd d n
   have hJ : forall e, 0 < J e := fun _ => by simp [J]
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hcov : Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) /
         (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta /
           (n : Real)) <=
       ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
     simpa [G, C, J, mu, f] using
       wired_outer_inner_hcov_sharp d n hn q beta hq hbeta
-  have hpos : forall omega, 0 < mu omega :=
-    activeBCProb_pos G C (betaParams_pos hJ hbeta)
-      (betaParams_lt_one J beta) hq0
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    activeBCProb_sum_eq_one G C (betaParams_pos hJ hbeta)
-      (betaParams_lt_one J beta) hq0
-  have hFKG : FKGLatticeCondition mu :=
-    activeBCProb_FKGLatticeCondition G C (betaParams_pos hJ hbeta)
-      (betaParams_lt_one J beta) hq
-  have hf : Monotone f := WiredBoxLocalized.innerCrossInd_monotone d n
-  have hcov0 : forall e : G.edgeSet,
-      0 <= activeBCCov G C (betaParams J beta) q f
-        (Lindeberg.coord e) := by
-    intro e
-    rw [← ActiveBoundaryDifferential.cov_activeBC_eq]
-    exact LindebergTree.cov_coord_nonneg hpos hmu1 hFKG hf e
-  have hderiv := hasDerivAt_activeBCMean_beta_sum G C hJ hbeta hq0 f
-  have hderivEq :
-      deriv (fun b => activeBCMean G C (betaParams J b) q f) beta =
-        ∑ e : G.edgeSet, (J e.1 / (1 - Real.exp (-(beta * J e.1)))) *
-          activeBCCov G C (betaParams J beta) q f
-            (Lindeberg.coord e) := by
-    rw [hderiv.deriv]
-    simp only [betaParams]
+  obtain ⟨hcov0, hderivEq⟩ := activeBCCov_coord_nonneg_and_deriv_eq G C hJ hq hbeta
+    (WiredBoxLocalized.innerCrossInd_monotone d n)
   obtain ⟨cR, hcR, hRusso⟩ :=
     RussoPrefactor.rp_differential_lower_weighted_beta
       (fun e : G.edgeSet => J e.1)
@@ -976,37 +992,14 @@ lemma wired_outer_inner_differential_sharp_uniform
   let mu := activeBCProb G C (betaParams J beta) q
   let f := WiredBoxLocalized.innerCrossInd d n
   have hJ : forall e, 0 < J e := fun _ => by simp [J]
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hcov : Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) /
         (8 * WiredBoxLocalized.wiredOuterInnerSig d n q beta /
           (n : Real)) <=
       ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
     simpa [G, C, J, mu, f] using
       wired_outer_inner_hcov_sharp d n hn q beta hq hbeta
-  have hpos : forall omega, 0 < mu omega :=
-    activeBCProb_pos G C (betaParams_pos hJ hbeta)
-      (betaParams_lt_one J beta) hq0
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    activeBCProb_sum_eq_one G C (betaParams_pos hJ hbeta)
-      (betaParams_lt_one J beta) hq0
-  have hFKG : FKGLatticeCondition mu :=
-    activeBCProb_FKGLatticeCondition G C (betaParams_pos hJ hbeta)
-      (betaParams_lt_one J beta) hq
-  have hf : Monotone f := WiredBoxLocalized.innerCrossInd_monotone d n
-  have hcov0 : forall e : G.edgeSet,
-      0 <= activeBCCov G C (betaParams J beta) q f
-        (Lindeberg.coord e) := by
-    intro e
-    rw [← ActiveBoundaryDifferential.cov_activeBC_eq]
-    exact LindebergTree.cov_coord_nonneg hpos hmu1 hFKG hf e
-  have hderiv := hasDerivAt_activeBCMean_beta_sum G C hJ hbeta hq0 f
-  have hderivEq :
-      deriv (fun b => activeBCMean G C (betaParams J b) q f) beta =
-        ∑ e : G.edgeSet, (J e.1 / (1 - Real.exp (-(beta * J e.1)))) *
-          activeBCCov G C (betaParams J beta) q f
-            (Lindeberg.coord e) := by
-    rw [hderiv.deriv]
-    simp only [betaParams]
+  obtain ⟨hcov0, hderivEq⟩ := activeBCCov_coord_nonneg_and_deriv_eq G C hJ hq hbeta
+    (WiredBoxLocalized.innerCrossInd_monotone d n)
   have hpref : forall e : G.edgeSet,
       (1 : Real) <= J e.1 / (1 - Real.exp (-(beta * J e.1))) := by
     intro e
@@ -1148,21 +1141,7 @@ lemma wired_outer_inner_differential_inequality
       (fun _ => Real.exp (-beta0))
   obtain ⟨cR, hcR, hlog⟩ := wired_outer_inner_differential_sharp
     d n hd hn q beta hq hbeta
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hJ : forall e : Sym2 (boxVerts d (2 * n)),
-      0 < (fun _ => (1 : Real)) e := fun _ => by norm_num
-  have hmu0 : forall omega, 0 <= mu omega := fun omega =>
-    (activeBCProb_pos _ _ (betaParams_pos hJ hbeta)
-      (betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have htheta : 0 <= theta := by
-    unfold theta Lindeberg.mean
-    apply Finset.sum_nonneg
-    intro omega _
-    apply mul_nonneg
-    · unfold WiredBoxLocalized.innerCrossInd AdaptiveCovLowerGeom.crossIndG
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num
-    · exact hmu0 omega
+  have htheta : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
   have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
   have hD : 0 < D := by
     unfold D
@@ -1216,21 +1195,7 @@ lemma wired_outer_inner_differential_uniform
       (fun _ => Real.exp (-beta0))
   have hlog := wired_outer_inner_differential_sharp_uniform
     d n hn q beta hq hbeta
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hJ : forall e : Sym2 (boxVerts d (2 * n)),
-      0 < (fun _ => (1 : Real)) e := fun _ => by norm_num
-  have hmu0 : forall omega, 0 <= mu omega := fun omega =>
-    (activeBCProb_pos _ _ (betaParams_pos hJ hbeta)
-      (betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have htheta : 0 <= theta := by
-    unfold theta Lindeberg.mean
-    apply Finset.sum_nonneg
-    intro omega _
-    apply mul_nonneg
-    · unfold WiredBoxLocalized.innerCrossInd AdaptiveCovLowerGeom.crossIndG
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num
-    · exact hmu0 omega
+  have htheta : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
   have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
   have hD : 0 < D := by
     unfold D
@@ -1286,21 +1251,7 @@ lemma wired_outer_inner_differential_uniform_box
       (fun _ => Real.exp (-beta0))
   have hbase := wired_outer_inner_differential_uniform
     d n hn q beta beta0 hq hbeta hbeta0
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hJ : forall e : Sym2 (boxVerts d (2 * n)),
-      0 < (fun _ => (1 : Real)) e := fun _ => by norm_num
-  have hmu0 : forall omega, 0 <= mu omega := fun omega =>
-    (activeBCProb_pos _ _ (betaParams_pos hJ hbeta)
-      (betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have htheta : 0 <= theta := by
-    unfold theta Lindeberg.mean
-    apply Finset.sum_nonneg
-    intro omega _
-    apply mul_nonneg
-    · unfold WiredBoxLocalized.innerCrossInd AdaptiveCovLowerGeom.crossIndG
-      rw [Set.indicator_apply]
-      split_ifs <;> norm_num
-    · exact hmu0 omega
+  have htheta : 0 <= theta := innerCrossInd_mean_nonneg d n hn q beta hq hbeta
   have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
   have hD : 0 < D := by
     unfold D
