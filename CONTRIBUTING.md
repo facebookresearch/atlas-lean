@@ -42,8 +42,8 @@ to help:
   follow the steps below. A code owner (`.github/CODEOWNERS`) approves a
   change to `.github/`, the scripts the required checks run, `CONTRIBUTING.md`,
   `docs/contributing/`, `docs/atlas-workflows.md`, `REVIEWING.md`,
-  `AGENTS.md`, `.agents/`, `.claude/` or `.autoform/`: these files steer CI,
-  the automated reviews and the agents that work here.
+  `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` or `.autoform/`: these files
+  steer CI, the automated reviews and the agents that work here.
   Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
   Human-facing skills, which people install with AutoformBot and call by name,
   such as `/autoform:setup`, go in
