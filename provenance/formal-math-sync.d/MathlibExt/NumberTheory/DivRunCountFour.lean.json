@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DivRunCountFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b83618ca7b38aac4bde62929bbb52240dd3430cbfeab4bcaf0719a004186143f", "rationale": "Moved from WantedExt/NumberTheory/DivisibilityRunsWanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

@@ -30,8 +30,10 @@ This file collects calculus facts about the hyperbolic tangent `tanh` and its in
 * `Real.sub_pow_three_div_three_le_tanh`: `x - x ^ 3 / 3 ≤ tanh x` for `x ≥ 0`.
 * `Real.artanh_neg_eq_neg_artanh`, `Real.continuousOn_artanh`: `artanh` is odd and continuous on
   `(-1, 1)`.
+* `Real.tanh_half_eq`: `tanh (x / 2) = (1 - exp (-x)) / (1 + exp (-x))`.
 * `Real.add_pow_three_div_three_le_artanh`, `Real.artanh_le_div_one_sub_sq`:
-  `x + x ^ 3 / 3 ≤ artanh x ≤ x / (1 - x ^ 2)` for `0 ≤ x < 1`.
+  `x + x ^ 3 / 3 ≤ artanh x ≤ x / (1 - x ^ 2)` for `0 ≤ x < 1`, and
+  `Real.artanh_lt_div_one_sub_sq`: `artanh x < x / (1 - x ^ 2)` for `0 < x < 1`.
 * `Real.one_add_sq_div_three_le_artanh_div`, `Real.artanh_div_le_one_div_one_sub_sq`:
   `1 + x ^ 2 / 3 ≤ artanh x / x ≤ 1 / (1 - x ^ 2)` for `0 < |x| < 1`.
 * `Real.tendsto_artanh_div_self`: `artanh x / x → 1` as `x → 0`, `x ≠ 0`.
@@ -86,6 +88,19 @@ Release 1.2.8 (2026-09-15), Eq. (4.28.4). -/
 theorem tanh_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ tanh x := by
   rw [tanh_eq_sinh_div_cosh]
   exact div_nonneg (sinh_nonneg_iff.2 hx) (cosh_pos x).le
+
+/-- **The hyperbolic tangent at half the argument.** For every real `x`,
+`tanh (x / 2) = (1 - exp (-x)) / (1 + exp (-x))`.
+
+Source: derived here, from `tanh = sinh / cosh` with `sinh y = (exp y - exp (-y)) / 2` and
+`cosh y = (exp y + exp (-y)) / 2`. -/
+theorem tanh_half_eq (x : ℝ) : tanh (x / 2) = (1 - exp (-x)) / (1 + exp (-x)) := by
+  have hu : exp (x / 2) * exp (-(x / 2)) = 1 := by rw [← exp_add]; simp
+  have hx : exp (-x) = exp (-(x / 2)) ^ 2 := by rw [← exp_nat_mul]; ring_nf
+  have hv := exp_pos (-(x / 2))
+  rw [tanh_eq_sinh_div_cosh, sinh_eq, cosh_eq, hx,
+    div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination exp (-(x / 2)) * hu
 
 private theorem monotone_sub_tanh : Monotone fun y : ℝ => y - tanh y := by
   have hd (y : ℝ) : HasDerivAt (fun y : ℝ => y - tanh y) (1 - (1 - tanh y ^ 2)) y :=
@@ -208,6 +223,31 @@ theorem artanh_le_div_one_sub_sq {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
           gcongr
           exact (div_le_one (by linarith)).2 hk
       _ = x ^ (2 * k + 1) := one_mul _
+
+/-- **Strict geometric upper bound for `artanh`.** If `0 < x < 1`, then
+`artanh x < x / (1 - x ^ 2)`.
+
+Source: derived here, from the series `artanh x = ∑ x ^ (2k + 1) / (2k + 1)` behind
+`artanh_le_div_one_sub_sq`, compared termwise with `∑ x ^ (2k + 1)` and strictly at the term in
+`x ^ 3`. -/
+theorem artanh_lt_div_one_sub_sq {x : ℝ} (h0 : 0 < x) (h1 : x < 1) :
+    artanh x < x / (1 - x ^ 2) := by
+  have hx : |x| < 1 := by rwa [abs_of_pos h0]
+  have hsq : x ^ 2 < 1 := by nlinarith
+  have hgeo : HasSum (fun k : ℕ => x * (x ^ 2) ^ k) (x * (1 - x ^ 2)⁻¹) :=
+    (hasSum_geometric_of_lt_one (by positivity) hsq).mul_left x
+  rw [div_eq_mul_inv]
+  refine hasSum_lt (i := 1) (fun k => ?_) ?_ (artanh_hasSum hx) hgeo
+  · have hk : (1 : ℝ) ≤ 2 * k + 1 := by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+    have hp : 0 ≤ x ^ (2 * k + 1) := by positivity
+    rw [show x * (x ^ 2) ^ k = x ^ (2 * k + 1) by ring]
+    calc 1 / (2 * (k : ℝ) + 1) * x ^ (2 * k + 1) ≤ 1 * x ^ (2 * k + 1) := by
+          gcongr
+          exact (div_le_one (by linarith)).2 hk
+      _ = x ^ (2 * k + 1) := one_mul _
+  · have h3 : 0 < x ^ 3 := pow_pos h0 3
+    norm_num
+    nlinarith
 
 /-- **Lower bound for `artanh x / x`.** If `x ≠ 0` and `|x| < 1`, then
 `1 + x ^ 2 / 3 ≤ artanh x / x`.

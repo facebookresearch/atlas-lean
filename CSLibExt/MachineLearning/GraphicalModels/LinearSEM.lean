@@ -67,10 +67,12 @@ and `e` is the noise vector. For strictly lower triangular `B` this is the uniqu
 noncomputable def solve {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (e : Fin n → ℝ) : Fin n → ℝ :=
   (1 - B)⁻¹ *ᵥ e
 
-/-- **Surgery `do(X_k = a)`** on a linear SEM: the `k`-th structural equation is replaced by
-`X_k = a`, i.e. row `k` of `B` is replaced by zero and the `k`-th noise term by the constant
-`a`; the other equations and noise terms are unchanged. The result is the solution of the
-modified system. -/
+/-- **Surgery $\operatorname{do}(X_k = a)$** on a linear SEM: the `k`-th structural equation is
+replaced by `X_k = a`, i.e. row `k` of `B` is replaced by zero and the `k`-th noise term by the
+constant `a`; the other equations and noise terms are unchanged. The result is `(1 - B')⁻¹ e'` for
+the modified matrix `B'` and noise `e'`, for any `B`, with the matrix inverse taken as `0` when
+`1 - B'` is singular, as for `solve`; for strictly lower triangular `B` it is the unique solution of
+the modified system (`eq_doSolve_iff`). -/
 noncomputable def doSolve {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (k : Fin n) (a : ℝ)
     (e : Fin n → ℝ) : Fin n → ℝ :=
   solve (B.updateRow k 0) (Function.update e k a)
@@ -87,7 +89,10 @@ theorem det_one_sub_eq_one {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
   intro i _
   rw [Matrix.sub_apply, Matrix.one_apply_eq, hB i i le_rfl, sub_zero]
 
-/-- For strictly lower triangular `B`, `1 - B` has unit determinant. -/
+/-- **The determinant of the identity minus a strictly lower triangular matrix is a unit.** For
+strictly lower triangular `B`, `1 - B` has unit determinant. Its general form for matrices supported
+on a directed acyclic graph, over any commutative ring, is
+`MathlibExt.Probability.Statistics.Measurement.isUnit_det_one_sub_of_topologicalOrder`. -/
 theorem isUnit_det_one_sub {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
     (hB : ∀ i j, i ≤ j → B i j = 0) : IsUnit (1 - B).det := by
   rw [det_one_sub_eq_one hB]
@@ -140,9 +145,10 @@ theorem eq_solve_iff {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ i j, i
     calc x = e + B *ᵥ x := hx2
       _ = B *ᵥ x + e := add_comm _ _
 
-/-- **`do(X_k = a)` replaces the `k`-th structural equation by `X_k = a`**: for a recursive
-`B`, `doSolve B k a e` is the unique vector that equals `a` at `k` and satisfies the original
-structural equation `X_i = (B X)_i + e_i` at every other node. -/
+/-- **Surgery replaces the $k$-th structural equation by $X_k = a$.** For a recursive (strictly
+lower triangular) `B`, `doSolve B k a e`, the surgery `do(X_k = a)`, is the unique vector that
+equals `a` at `k` and satisfies the original structural equation `X_i = (B X)_i + e_i` at every
+other node. -/
 theorem eq_doSolve_iff {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ i j, i ≤ j → B i j = 0)
     (k : Fin n) (a : ℝ) (e x : Fin n → ℝ) :
     (x k = a ∧ ∀ i, i ≠ k → x i = (B *ᵥ x) i + e i) ↔ x = doSolve B k a e := by

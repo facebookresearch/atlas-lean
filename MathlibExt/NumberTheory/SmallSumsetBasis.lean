@@ -38,7 +38,7 @@ the proof here establishes the uniform little-o conclusion, not the paper's loga
 
 See [T. F. Bloom, *Erdős Problems*, Problem 806](https://www.erdosproblems.com/806).
 The problem is recorded in UnsolvedMath as UM-30007043 (`EP-806`), dataset
-ulamai/UnsolvedMath v1.8.0. The threshold for `n` is uniform over the finite sets
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0. The threshold for `n` is uniform over the finite sets
 `A ⊆ [1, n]`, and `B + B` is the pointwise sumset of a finite set of integers.
 For comparison, see Formal Conjectures' `ErdosProblems/806.lean`; no code from that
 statement is imported.

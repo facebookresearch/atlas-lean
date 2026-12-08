@@ -16,12 +16,14 @@ $$
 
 The averaged flux formula gives $D_{\rm eff}-D=\langle(u-U)\chi\rangle=D\langle(\chi')^2\rangle$ by integration by parts. The weighted mean of $r^2(1-r^2/R^2)^2$ is $R^2/12$, giving the factor $1/48$. At $U=0$ only molecular diffusion remains. This is not an exact one-dimensional concentration profile at every time: the reduction describes axial spreading after transverse diffusion has sampled the section, on times long compared with $R^2/D$ and away from tube-end effects.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md)
 - [Mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md) and [mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md), for the zero-mean shear in the radial equation.
 

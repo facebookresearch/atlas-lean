@@ -12,11 +12,13 @@ It also yields a construction of the mixtilinear incircle: $X$ and $Y$ are the p
 
 Let $T$ be the point of tangency of $\omega$ and $\Gamma$. The homothety at $T$ that maps $\omega$ to $\Gamma$ maps $X$ and $Y$ to the midpoints $P$ and $Q$ of the arcs $AB$ and $AC$ not containing the other vertex, and $CI$ and $BI$ pass through $P$ and $Q$ (the inscribed angle theorem, in Mathlib in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md)). Pascal's theorem for the hexagon $BACPTQ$ inscribed in $\Gamma$ makes $X$, $I$, $Y$ collinear; since $|AX| = |AY|$ and $AI$ bisects the angle $XAY$, $I$ is the midpoint of $XY$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the circumcircle and the incenter, which it names, and a circle tangent to two sides and to the circumcircle, which it defines.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pascal's theorem in an affine plane](../../circles-and-conics/pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md)
 

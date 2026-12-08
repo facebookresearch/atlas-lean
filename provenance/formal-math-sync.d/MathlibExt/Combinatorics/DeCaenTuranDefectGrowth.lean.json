@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/DeCaenTuranDefectGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a07e65072ca8298a78ea04368ba02512fbc7a437bc5b1e82531507268ec68867", "rationale": "Move and prove the original De Caen Turán density statement from WantedExt, preserving the counting interface and theorem name."}
+  ]
+}

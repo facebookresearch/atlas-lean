@@ -16,14 +16,6 @@ $$
 
 Then $(\square + 2\mu^2)\, \alpha_A = 0$ and $(\square + 2\mu^2)\, \beta^{A'} = 0$, so with $\mu = m/\sqrt 2$ both satisfy $(\square + m^2) \phi = 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 With $\mu = 0$ the same system decouples into the two massless Weyl equations of helicity $\mp \tfrac12$. Apply $\nabla_{BA'}$ to the first equation: $\nabla_{BA'} \nabla^{AA'} \alpha_A = \mu \nabla_{BA'} \beta^{A'} = -\mu^2 \alpha_B$, and the left side is $\tfrac12 \square \alpha_B$. Apply $\nabla^{AB'}$ to the second equation: $\tfrac12 \square \beta^{B'} = -\mu \nabla^{AB'} \alpha_A = -\mu^2 \beta^{B'}$. The four-component spinor $(\alpha_A, \beta^{A'})$ in a chiral basis satisfies Dirac's equation $i \gamma^a \partial_a \psi = m \psi$ for suitable gamma matrices; the sign and factor conventions of that identification vary between sources, which is why this page states the two-spinor system with its own normalization. For $\mu\ne0$ these are coupled equations, not two independent massless equations. Penrose's "zigzag" picture is a heuristic reading of this system: the two chiral parts are pictured as massless particles of opposite helicity, each converting into the other at a rate set by $\mu$.
