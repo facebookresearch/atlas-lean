@@ -191856,6 +191856,7 @@
 "WantedExt.Physics.vanDerPauw_sheetResistance": "4536a1d5ef353f42",
 "WantedExt.Physics.velocity_moments": "c88eb2fd82e911d1",
 "WantedExt.Physics.virial_theorem": "9b07a694ba2ef368",
+"WantedExt.Physics.wheatstoneBridge_outputVoltage": "049136e7c56715a3",
 "WantedExt.Probability.AffineMinimumMeanSquareError.affineMinimumMeanSquareError": "be64025e44f81506",
 "WantedExt.Probability.AffineMinimumMeanSquareError.gaussianSquareAffineCounterexample": "0d32a9cfe3a4b8af",
 "WantedExt.Probability.BranchingProcess.GeneralizedLogisticCoalescentWanted.tendsto_sampleTreeProb_limitTreeProb": "138d1356e64e3ff7",
