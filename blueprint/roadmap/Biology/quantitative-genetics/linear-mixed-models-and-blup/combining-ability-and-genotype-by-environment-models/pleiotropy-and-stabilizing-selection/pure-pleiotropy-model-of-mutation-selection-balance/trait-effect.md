@@ -1,3 +1,3 @@
 # Trait Effect
 
-Per-copy trait effect; the genotype with `n` mutant copies has effect `n * z`.
+The per-copy trait effect `z = δ * S^τ * (1 + ε)` (real power `S^τ`), Eyre-Walker (2010), Eq. 1.

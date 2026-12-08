@@ -22,11 +22,13 @@ namespace WantedExt.Biology.PleiotropicScalingWanted
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology ENNReal NNReal
 
-/-- Semidominant genotype fitness, with `n` mutant copies and `S = 4 Nₑ s`. -/
+/-- The fitness `1 - n * s` of the genotype with `n ∈ {0, 1, 2}` mutant copies, where `s = S /
+(4 Nₑ)` (so `S = 4 Nₑ s`): fitnesses `1, 1 - s, 1 - 2s`, as in Eyre-Walker (2010). -/
 noncomputable def genotypeFitness (Nₑ S : ℝ) (n : Fin 3) : ℝ :=
   1 - (n.val : ℝ) * (S / (4 * Nₑ))
 
-/-- Per-copy trait effect; the genotype with `n` mutant copies has effect `n * z`. -/
+/-- The per-copy trait effect `z = δ * S^τ * (1 + ε)` (real power `S^τ`), Eyre-Walker (2010),
+Eq. 1. -/
 noncomputable def traitEffect (τ S δ ε : ℝ) : ℝ :=
   δ * Real.rpow S τ * (1 + ε)
 
@@ -35,7 +37,9 @@ noncomputable def signLaw (fitness : Bool) : Measure ℝ :=
   if fitness then Measure.dirac 1 else
     (1 / 2 : ℝ≥0∞) • Measure.dirac (-1) + (1 / 2 : ℝ≥0∞) • Measure.dirac 1
 
-/-- Independent sign and Gaussian noise. The variance parameter includes zero. -/
+/-- The product of `signLaw fitness` (the law of the sign `δ`) and the centred Gaussian law of
+`ε` with variance `σ²` (standard deviation `|σ|`; the point mass at `0` when `σ = 0`): `δ`
+and `ε` are independent. -/
 noncomputable def effectNoise (fitness : Bool) (σ : ℝ) : Measure (ℝ × ℝ) :=
   (signLaw fitness).prod (gaussianReal 0 (Real.toNNReal (σ ^ 2)))
 
@@ -56,20 +60,24 @@ noncomputable def mutationSojourn (S x : ℝ) : ℝ :=
   limUnder (𝓝[>] (0 : ℝ)) (fun p =>
     MathlibExt.Biology.PopulationGenetics.Diffusion.selectionGreen (-S / 2) p x / p)
 
-/-- Variance contribution before averaging selection strengths or noise. -/
+/-- The variance weight `mutationSojourn S x * 2x(1 - x) * S^(2τ)` (real power) of mutations of
+scaled strength `S` at frequency `x`, before averaging over `S` and the noise. -/
 noncomputable def varianceWeight (τ S x : ℝ) : ℝ :=
   mutationSojourn S x * (2 * x * (1 - x)) * Real.rpow S (2 * τ)
 
-/-- Noise-free frequency spectrum under a selection-strength density `g`. -/
+/-- The variance density at frequency `x` without the noise factor `1 + σ²` and the scale: `∫ S
+in (0, ∞), g(S) * varianceWeight τ S x`, where `g` is the function standing for the density
+of `S`. -/
 noncomputable def baseSpectrum (g : ℝ → ℝ) (τ x : ℝ) : ℝ :=
   ∫ S in Ioi 0, g S * varianceWeight τ S x
 
 noncomputable def baseTotal (g : ℝ → ℝ) (τ : ℝ) : ℝ :=
   ∫ x in Ioo 0 1, baseSpectrum g τ x
 
-/-- Additive variance at mutation–selection–drift balance with free recombination.
-The common positive scale `c` absorbs mutation input and the time-unit conversion.
-The independent locus contributions add through this integral. -/
+/-- The variance density in the trait at frequency `x`: `c * ∫ S in (0, ∞), g(S) *
+mutationSojourn S x * 2x(1 - x) * effectSecondMoment fitness τ σ S`, Eyre-Walker (2010), Eq.
+3, with the Gamma law of `S` replaced by a function `g`. The factor `c` stands for the
+mutation input and the time-unit conversion. -/
 noncomputable def traitSpectrum (g : ℝ → ℝ) (c τ σ x : ℝ)
     (fitness : Bool) : ℝ :=
   c * ∫ S in Ioi 0, g S * mutationSojourn S x * (2 * x * (1 - x)) *
@@ -95,6 +103,17 @@ noncomputable def varianceShare (g : ℝ → ℝ) (τ : ℝ) (A B : Set ℝ) : �
 /-- **Shares of trait variance under the pleiotropic scaling model.** The pleiotropic scaling
 model of Eyre-Walker, *PNAS* 107 (2010), 1752–1756,
 https://doi.org/10.1073/pnas.0906182107, Model equations 1, 3, 6 and 7, Results and Discussion.
+
+For `0 < Nₑ`, `0 < c`, `0 ≤ τ`, `0 ≤ σ`, and a measurable `g`, nonnegative on `(0, ∞)` with
+`∫_{(0,∞)} g = 1`, such that `g(S) * varianceWeight τ S x` is integrable in `S > 0` for each `x
+∈ (0, 1)` and jointly on `(0, ∞) × (0, 1)`, and with `0 < baseTotal g τ`, the following hold.
+The genotype fitnesses are `1 - n S / (4 Nₑ)`. For `S > 0`, `effectSecondMoment fitness τ σ S =
+(1 + σ²) S^(2τ)`. For `S ≥ 0` and `0 < x < 1`, `selectionGreen (-S/2) p x / p` tends to
+`mutationSojourn S x` as `p → 0⁺`, and `mutationSojourn S x` equals `2 (e^(-Sx) - e^(-S)) / ((1
+- e^(-S)) x (1 - x))` for `S > 0` and `2 / x` for `S = 0`. Also `traitSpectrum g c τ σ x fitness
+= c (1 + σ²) baseSpectrum g τ x` and `traitTotal g c τ σ fitness = c (1 + σ²) baseTotal g τ`. So
+`normalizedSpectrum g c τ σ x fitness = baseSpectrum g τ x / baseTotal g τ` does not depend on
+`σ`, and for `τ = 1` it equals the fitness case with `τ = 1`, `σ = 0`.
 
 A stationary diploid Wright–Fisher population has semidominant deleterious alleles with
 fitnesses `1, 1-s, 1-2s` and additive trait effects `0,z,2z`, where `S = 4 Nₑ s` and
