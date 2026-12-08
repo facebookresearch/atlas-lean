@@ -5,7 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
 public import Domains.Biology.Dynamics.MichaelisMenten
@@ -14,33 +13,31 @@ public import Mathlib.Basic.ENNReal.Inv
 /-!
 # Linear mixed-inhibition rate law
 
-For a limiting rate `V > 0`, a Michaelis constant `Km > 0` and operational inhibition
-constants `Kic, Kiu ∈ (0, ∞]`, the linear mixed-inhibition rate law is the steady-state
-initial rate `v(s, i) = V*s / (Km*(1 + i/Kic) + s*(1 + i/Kiu))` in the free substrate
-`s ≥ 0` and free inhibitor `i ≥ 0` concentrations, with the convention `i/∞ = 0`. At each
-fixed `i` it is the Michaelis–Menten rate law in `s` with apparent constants
-`V/(1 + i/Kiu)` and `Km*(1 + i/Kic)/(1 + i/Kiu)`; their ratio is `(V/Km)/(1 + i/Kic)`.
+The operational rate law of linear reversible inhibition: `linearMixedRate` is
+`v(s,i) = V*s / (Km*(1+i/Kic) + s*(1+i/Kiu))` for limiting rate `V`, Michaelis constant `Km`,
+competitive and uncompetitive inhibition constants `Kic, Kiu` in `(0,∞]`, and free substrate
+and inhibitor concentrations `s, i ≥ 0`, with `i/∞ = 0`. `inhibitorRatio` and `inhibitorFactor`
+are the quotient `i/K` and the factor `1+i/K`; `apparentV` and `apparentKm` are the apparent
+constants `V/(1+i/Kiu)` and `Km*(1+i/Kic)/(1+i/Kiu)` at fixed `i`. The named cases on the
+constants alone are `IsMixed` (both finite), its subdivisions `IsPredominantlyCompetitive`,
+`IsPureNoncompetitive` and `IsPredominantlyUncompetitive`, and `HasNoInhibition` (both
+infinite).
 
-This file defines the inhibitor ratio `i/K` (`inhibitorRatio`), the linear inhibitor
-factor `1 + i/K` (`inhibitorFactor`), the rate law (`linearMixedRate`), the apparent
-constants (`apparentV`, `apparentKm`) and the named cases (`IsMixed`,
-`IsPureNoncompetitive`, `IsPredominantlyCompetitive`, `IsPredominantlyUncompetitive`,
-`HasNoInhibition`).
-
-## Main results
-
-* `linearMixedRate_spec`: the defining equation of `linearMixedRate`, positivity of its
-  denominator and of the apparent constants, the reduction to `mmRate` with the apparent
-  constants, the ratio of the apparent constants, the inclusion of pure noncompetitive
-  inhibition in mixed inhibition, the subdivision of mixed inhibition into predominantly
-  competitive, pure noncompetitive and predominantly uncompetitive cases, and the
-  no-inhibition case.
+`linearMixedRate_spec` proves, for `V, Km > 0`, `Kic, Kiu > 0` and `s, i ≥ 0`, that the ratio
+vanishes at `∞` and equals `i/K.toReal` at finite `K`; that the rate unfolds to its defining
+quotient with a positive denominator; that the apparent constants are positive; that at fixed
+`i` the rate is the Michaelis–Menten rate law `mmRate` in `s` with the apparent constants;
+that the apparent efficiency is `(V/Km)/(1+i/Kic)`; that pure noncompetitive inhibition is
+mixed; that mixed inhibition is exactly the three subdivisions; and that two infinite
+constants give the uninhibited Michaelis–Menten rate. The proof establishes positivity of the
+inhibitor factors from `ENNReal.toReal_nonneg` (which needs only `i ≥ 0`), clears denominators
+for the two rational identities, and splits the mixed cases by trichotomy on the constants.
 
 ## References
 
 * NC-IUB Panel on Enzyme Kinetics, "Symbolism and terminology in enzyme kinetics,
   Recommendations 1981", European Journal of Biochemistry 128 (1982), 281–291,
-  Sections 4.2, 6.2 and 6.4, Eqs. (21)–(22), https://iubmb.qmul.ac.uk/kinetics/ek4t6.html;
+  Sections 4.2, 6.2 and 6.4, Eqs. (21)–(22), https://iubmb.qmul.ac.uk/kinetics/ek4t6.html.
 * A. Pesaresi, "Mixed and non-competitive enzyme inhibition: underlying mechanisms and
   mechanistic irrelevance of the formal two-site model", Journal of Enzyme Inhibition and
   Medicinal Chemistry 38(1) (2023), 2245168, Introduction and Results, Case I,
@@ -96,21 +93,17 @@ def IsPredominantlyUncompetitive (Kic Kiu : ℝ≥0∞) : Prop :=
 def HasNoInhibition (Kic Kiu : ℝ≥0∞) : Prop :=
   Kic = ⊤ ∧ Kiu = ⊤
 
-/-- The inhibitor ratio at any `K` equals `i / K.toReal`. -/
-private theorem inhibitorRatio_eq_div {K : ℝ≥0∞} {i : ℝ} :
-    inhibitorRatio K i = i / K.toReal := by
-  simp only [inhibitorRatio, ENNReal.toReal_inv, div_eq_mul_inv]
+/-- The inhibitor factor is positive for nonnegative inhibitor concentrations. -/
+private theorem inhibitorFactor_pos {K : ℝ≥0∞} {i : ℝ} (hi : 0 ≤ i) :
+    0 < inhibitorFactor K i := by
+  unfold inhibitorFactor inhibitorRatio
+  have h : 0 ≤ (K⁻¹).toReal := ENNReal.toReal_nonneg
+  have h2 := mul_nonneg hi h
+  linarith
 
-/-- The inhibitor factor is at least `1` for nonnegative `i`, at any `K`. -/
-private theorem one_le_inhibitorFactor {K : ℝ≥0∞} {i : ℝ} (hi : 0 ≤ i) :
-    1 ≤ inhibitorFactor K i := by
-  have h : (0 : ℝ) ≤ i * (K⁻¹).toReal := mul_nonneg hi ENNReal.toReal_nonneg
-  simpa only [inhibitorFactor, inhibitorRatio] using le_add_of_nonneg_right h
-
-/-- The inhibitor factor at `K = ∞` equals `1`. -/
-private theorem inhibitorFactor_top (i : ℝ) : inhibitorFactor ⊤ i = 1 := by
-  simp only [inhibitorFactor, inhibitorRatio, ENNReal.inv_top, ENNReal.toReal_zero,
-    mul_zero, add_zero]
+/-- The inhibitor ratio vanishes for an infinite inhibition constant. -/
+private theorem inhibitorRatio_top (i : ℝ) : inhibitorRatio ⊤ i = 0 := by
+  simp [inhibitorRatio]
 
 /-- **Linear mixed-inhibition rate law.** For `V, Km > 0`, positive possibly infinite
 operational inhibition constants `Kic, Kiu`, and nonnegative free concentrations `s, i`,
@@ -149,52 +142,48 @@ public theorem linearMixedRate_spec (V Km : ℝ) (Kic Kiu : ℝ≥0∞)
     (IsPureNoncompetitive Kic Kiu → IsMixed Kic Kiu) ∧
     (IsMixed Kic Kiu ↔ IsPredominantlyCompetitive Kic Kiu ∨
       IsPureNoncompetitive Kic Kiu ∨ IsPredominantlyUncompetitive Kic Kiu) ∧
-    (HasNoInhibition Kic Kiu → linearMixedRate V Km Kic Kiu s i = mmRate V Km s)
-    := by
-  -- The frozen statement keeps the positive inhibition constants `hKic` and `hKiu`,
-  -- but the proof does not use them: `1 ≤ inhibitorFactor K i` holds for every `K`
-  -- when `0 ≤ i`. The other hypotheses (`hV`, `hKm`, `hs`, `hi`) are all used.
-  have _ := hKic
-  have _ := hKiu
-  have hFc1 : 1 ≤ inhibitorFactor Kic i := one_le_inhibitorFactor hi
-  have hFu1 : 1 ≤ inhibitorFactor Kiu i := one_le_inhibitorFactor hi
-  have hFc : 0 < inhibitorFactor Kic i := lt_of_lt_of_le one_pos hFc1
-  have hFu : 0 < inhibitorFactor Kiu i := lt_of_lt_of_le one_pos hFu1
+    (HasNoInhibition Kic Kiu → linearMixedRate V Km Kic Kiu s i = mmRate V Km s) := by
+  have hF1 : 0 < inhibitorFactor Kic i := inhibitorFactor_pos hi
+  have hF2 : 0 < inhibitorFactor Kiu i := inhibitorFactor_pos hi
   have hD : 0 < Km * inhibitorFactor Kic i + s * inhibitorFactor Kiu i :=
-    add_pos_of_pos_of_nonneg (mul_pos hKm hFc) (mul_nonneg hs hFu.le)
-  have hR : 0 < Km * inhibitorFactor Kic i / inhibitorFactor Kiu i + s :=
-    add_pos_of_pos_of_nonneg (div_pos (mul_pos hKm hFc) hFu) hs
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [inhibitorRatio, ENNReal.inv_top, ENNReal.toReal_zero, mul_zero]
+    add_pos_of_pos_of_nonneg (mul_pos hKm hF1) (mul_nonneg hs hF2.le)
+  have hAV : 0 < apparentV V Kiu i := by
+    unfold apparentV
+    exact div_pos hV hF2
+  have hAKm : 0 < apparentKm Km Kic Kiu i := by
+    unfold apparentKm
+    exact div_pos (mul_pos hKm hF1) hF2
+  refine ⟨inhibitorRatio_top i, ?_, rfl, hD, hAV, hAKm, ?_, ?_, ?_, ?_, ?_⟩
   · intro K _ _
-    exact inhibitorRatio_eq_div
-  · simp only [linearMixedRate, inhibitorFactor]
-  · exact hD
-  · exact div_pos hV hFu
-  · exact div_pos (mul_pos hKm hFc) hFu
-  · simp only [linearMixedRate, apparentV, apparentKm, mmRate]
-    field_simp [hD.ne', hFu.ne', hR.ne']
-  · simp only [apparentV, apparentKm]
-    field_simp [hKm.ne', hFc.ne', hFu.ne', (div_pos (mul_pos hKm hFc) hFu).ne']
-  · intro h
-    obtain ⟨heq, hlt⟩ := h
-    subst heq
+    simp only [inhibitorRatio, ENNReal.toReal_inv, div_eq_mul_inv]
+  · have hF2' : inhibitorFactor Kiu i ≠ 0 := ne_of_gt hF2
+    have hD' : Km * inhibitorFactor Kic i + s * inhibitorFactor Kiu i ≠ 0 := ne_of_gt hD
+    have hAKmpos : 0 < Km * inhibitorFactor Kic i / inhibitorFactor Kiu i + s := by
+      simpa [apparentKm] using add_pos_of_pos_of_nonneg hAKm hs
+    have hAKms : Km * inhibitorFactor Kic i / inhibitorFactor Kiu i + s ≠ 0 :=
+      ne_of_gt hAKmpos
+    unfold linearMixedRate apparentV apparentKm mmRate
+    field_simp
+  · have hF1' : inhibitorFactor Kic i ≠ 0 := ne_of_gt hF1
+    have hF2' : inhibitorFactor Kiu i ≠ 0 := ne_of_gt hF2
+    have hKm' : Km ≠ 0 := ne_of_gt hKm
+    unfold apparentV apparentKm
+    field_simp
+  · rintro ⟨rfl, hlt⟩
     exact ⟨hlt, hlt⟩
   · constructor
-    · intro h
-      obtain ⟨hlt_c, hlt_u⟩ := h
-      rcases lt_trichotomy Kic Kiu with hlt | heq | hgt
-      · exact Or.inl ⟨hlt, hlt_u⟩
-      · exact Or.inr (Or.inl ⟨heq, hlt_c⟩)
-      · exact Or.inr (Or.inr ⟨hgt, hlt_c⟩)
-    · intro h
-      rcases h with ⟨hlt, hlt_u⟩ | ⟨heq, hlt_c⟩ | ⟨hgt, hlt_c⟩
-      · exact ⟨lt_trans hlt hlt_u, hlt_u⟩
+    · rintro ⟨hc, hu⟩
+      rcases lt_trichotomy Kic Kiu with h | h | h
+      · exact Or.inl ⟨h, hu⟩
+      · exact Or.inr (Or.inl ⟨h, hc⟩)
+      · exact Or.inr (Or.inr ⟨h, hc⟩)
+    · rintro (⟨hlt, hu⟩ | ⟨heq, hlt⟩ | ⟨hlt, hc⟩)
+      · exact ⟨lt_trans hlt hu, hu⟩
       · subst heq
-        exact ⟨hlt_c, hlt_c⟩
-      · exact ⟨hlt_c, lt_trans hgt hlt_c⟩
-  · intro h
-    obtain ⟨hc, hu⟩ := h
-    simp only [linearMixedRate, mmRate, hc, hu, inhibitorFactor_top, mul_one]
+        exact ⟨hlt, hlt⟩
+      · exact ⟨hc, lt_trans hlt hc⟩
+  · rintro ⟨rfl, rfl⟩
+    simp only [linearMixedRate, mmRate, inhibitorFactor, inhibitorRatio_top, add_zero,
+      mul_one]
 
 end WantedExt.Biology.LinearMixedInhibitionWanted
