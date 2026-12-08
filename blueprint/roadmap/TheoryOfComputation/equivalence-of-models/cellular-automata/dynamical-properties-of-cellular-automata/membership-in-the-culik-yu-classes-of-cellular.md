@@ -30,6 +30,10 @@ The source notes that its results other than those on limit languages extend eas
 - [Emptiness is undecidable](../../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-decidable-empty.md)
 - [The halting problem for single-tape Turing machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
+## Expansion
+
+A good expansion links pages for the three problems that the source reduces: the emptiness problem for Turing machines, in "the Turing machine model with a single one-way infinite tape and a single read-write head" (proof of Theorem 5); the problem whether a Turing machine halts when started from every instantaneous description, which Corollary 2 shows undecidable and the proof of Theorem 8 uses; and the halting problem on a given input, for the construction in the proof of Theorem 12, which simulates the machine beside "a universal Turing machine $U$".
+
 ## Sources
 
 - Karel Culik II and Sheng Yu, "Undecidability of CA classification schemes", *Complex Systems* 2(2), pp. 177–190, 1988; read in the open-access copy published by the journal ([PDF](https://wpmedia.wolfram.com/sites/13/2018/02/02-2-2.pdf)): the definitions of Section 2, Definitions 1–3, Theorem 5 and Corollaries 1 and 2, Theorems 8 and 9, Theorems 10 and 12, and the abstract.
