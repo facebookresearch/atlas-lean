@@ -11,6 +11,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.ClusterDeletionDefs
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 
@@ -70,8 +71,8 @@ abbrev withThreeColors (i : ThreeColorabilityMonopolarInstance) : GraphColoringI
 
 /-- `G` is monopolar: its vertex set splits into a stable set `A` and the rest `Aᶜ`, which induces a
 union of vertex-disjoint cliques (a cluster graph). -/
-def IsMonopolar {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ A : Set (Fin n), G.IsIndepSet A ∧ ClusterDeletion.IsClusterGraph (G.induce Aᶜ)
+abbrev IsMonopolar {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  PartitionIntoCliquesMonopolar.IsMonopolar G
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (GRAPH
 COLORING's well-formedness), and the graph is monopolar. -/

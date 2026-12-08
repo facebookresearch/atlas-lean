@@ -28,7 +28,7 @@ Antony (Section 1.4) state ANOTHER `k`-COLOURING `[R_swap]` with instance "a gra
 `k`-colouring `f` of `G`" and question "Is there another `k`-colouring of `G` up to colour
 swaps?", two colorings being equivalent when "the same up to colour swaps", and record that
 "Dailey proved that for all `k ≥ 3`, ANOTHER `k`-COLOURING `[R_swap]` is NP-hard" (by a
-reduction from `k`-COLOURABILITY), hence NP-complete. This module states the case `k = 3`.
+reduction from `k`-COLOURABILITY), hence NP-complete. This module defines the case `k = 3`.
 A proper 3-coloring is Mathlib's `SimpleGraph.Coloring (Fin 3)`; two colorings are the same up
 to color swaps exactly when one is the other composed with a permutation of `Fin 3`.
 

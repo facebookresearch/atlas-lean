@@ -68,7 +68,7 @@ private theorem star_adj (a b : Fin 4) : (Graph star).Adj a b ↔ a ≠ b ∧ (a
   rw [star_graph, SimpleGraph.starGraph_adj]
 
 open Classical in
-/-- The leaf `3` of the star has degree `1`. -/
+/-- The leaf `3` of the star has degree at most `2`. -/
 private theorem star_degree_three : (Graph star).degree 3 ≤ 2 := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree]
   calc _ ≤ ({0} : Finset (Fin 4)).card := Finset.card_le_card fun w hw => by
