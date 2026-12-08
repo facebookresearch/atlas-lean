@@ -28,8 +28,9 @@ namespace MathlibExt.NumberTheory.SaitoEtaProductNonnegativeOWR782Problem007Want
 
 /-!
 Source: T. Ibukiyama, in Gitter und Anwendungen, Oberwolfach Reports 2 (2005), no. 1, pp. 54-55, DOI
-10.4171/OWR/2005/01. UnsolvedMath record UM-30000166 (`OWR-782-007`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2005/01. UnsolvedMath record UM-30000166 (`OWR-782-007`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Since `η(dτ) = q^{d/24} ∏_{m ≥ 1} (1 - q^{dm})`, the Fourier coefficients are, up to a shift by a
 power of `q`, the coefficients of the power series `∏_{m ≥ 1} (1 - q^{hm})^{φ(h)} ∏_{d ∣ h} (1 -

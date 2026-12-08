@@ -8,21 +8,21 @@ A substitution $\sigma$ on ranked terms is encoded pointwise, by $\ulcorner \sig
 
 **Theorem.**
 1. The encoding is injective, and $\ulcorner t\sigma \urcorner = \ulcorner t \urcorner \ulcorner \sigma \urcorner$ for every term $t$ and substitution $\sigma$.
-2. A ranked substitution $\sigma$ unifies a list of ranked equations $s_k = t_k$ if and only if $\ulcorner \sigma \urcorner$ unifies $\ulcorner s_k \urcorner = \ulcorner t_k \urcorner$. (An arbitrary substitution on unification terms need not preserve encoded terms: $x \mapsto \langle y, z \rangle$ sends $\ulcorner f(x) \urcorner$ to $\langle f, \langle y, z \rangle \rangle$, which encodes no ranked term.)
-3. If the Martelli–Montanari algorithm returns a substitution $\theta$ on the encoded equations, then $\theta$ maps every variable occurring in them to an encoded term. The decoded substitution is a most general unifier of the ranked equations. If the algorithm fails, the ranked equations have no unifier.
+2. A ranked substitution $\sigma$ unifies a list of ranked equations $s_k = t_k$ if and only if $\ulcorner \sigma \urcorner$ unifies $\ulcorner s_k \urcorner = \ulcorner t_k \urcorner$.
+3. If the Martelli–Montanari algorithm returns a substitution $\theta$ on the encoded equations, then $\theta = \ulcorner \tau \urcorner$ for a ranked substitution $\tau$ that unifies the ranked equations, and every ranked unifier $\sigma$ of them satisfies $\sigma(x) = \tau(x)\sigma$ for every variable $x$. If the algorithm fails, the ranked equations have no unifier.
 
 **Proof.**
 1. Both claims follow by induction on $t$. An encoded term determines its head symbol and its argument list, because the leftmost leaf of the spine of binary nodes is the head $f$ and the right children are the arguments.
 2. By part 1, $\ulcorner s\sigma \urcorner = \ulcorner s \urcorner \ulcorner \sigma \urcorner$ and $\ulcorner t\sigma \urcorner = \ulcorner t \urcorner \ulcorner \sigma \urcorner$, so by injectivity $s\sigma = t\sigma$ if and only if $\ulcorner s \urcorner \ulcorner \sigma \urcorner = \ulcorner t \urcorner \ulcorner \sigma \urcorner$.
 3. Call a unification term *full* if it is a variable or the encoding of a ranked term, and *partial* if it is a spine $\langle \cdots \langle f, \ulcorner t_1 \urcorner \rangle \cdots, \ulcorner t_k \urcorner \rangle$ with $k < \mathrm{ar}(f)$. In a full or partial term, every left child of a binary node is partial and every right child is full, so variables occur only at full positions. Every step of the Martelli–Montanari algorithm preserves the invariant that each equation pairs two full terms or two partial terms. Decomposing $\langle l, r \rangle = \langle l', r' \rangle$ pairs the two left children, both partial, and the two right children, both full; deleting and orienting equations keep it; and an elimination step $x = u$ has $u$ full, because $x$ is, so $u$ is the encoding of a ranked term and, by part 1, substituting it maps full terms to full terms and partial terms to partial terms. Hence every binding of the returned $\theta$, and of every composition of bindings formed by the algorithm, is the encoding of a ranked term, so $\theta = \ulcorner \tau \urcorner$ for a ranked substitution $\tau$. By [correctness of the algorithm](is-mgu-unify.md), $\theta$ is a most general unifier of the encoded equations, so by part 2 $\tau$ unifies the ranked equations. If $\sigma$ is any ranked unifier, then $\ulcorner \sigma \urcorner$ unifies the encoded equations, so $\ulcorner \sigma \urcorner(x) = \theta(x)\rho$ for every variable $x$ of the equations and some substitution $\rho$. Each variable $y$ of $\theta(x)$ occurs at a full position, so $\rho(y)$ is a subterm of the encoded term $\ulcorner \sigma(x) \urcorner$ at a full position and is itself the encoding of a ranked term. Hence $\rho$ is, on these variables, the encoding of a ranked substitution $\rho'$, and by part 1 $\sigma(x) = \tau(x)\rho'$, so $\tau$ is more general than $\sigma$. If the algorithm fails, the encoded equations have no unifier, and by part 2 neither have the ranked ones.
 
-Arity is respected automatically: encoded terms with the same head but different numbers of arguments have spines of different lengths, so they never unify.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Terms for unification](term.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Unification returns a most general unifier](is-mgu-unify.md)
 

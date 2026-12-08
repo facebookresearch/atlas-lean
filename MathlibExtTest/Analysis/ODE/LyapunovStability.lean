@@ -103,4 +103,14 @@ example (x₀ t : ℝ) (ht : 0 ≤ t) :
     (fun _ _ => mem_univ _) (fun y _ => hasFDerivAt_sq y) (fun _ _ y _ => by simp) one_pos
     (fun y _ => by simp) (fun y _ => by simp) ht
 
+/-- Relaxation towards a convergent input: `u(t) = 1 - e^{-t}` solves `u' = 1 · (1 - u)` and tends
+to `1`, the limit of the constant input `w = 1`. -/
+example : Tendsto (fun t : ℝ => 1 - exp (-t)) atTop (𝓝 1) :=
+  tendsto_of_hasDerivAt_mul_sub (w := fun _ => 1) one_pos
+    (fun t _ => by
+      have h := ((hasDerivAt_neg t).exp).const_sub 1
+      convert h using 1
+      ring)
+    tendsto_const_nhds
+
 end MathlibExtTest.Analysis.ODE.LyapunovStability
