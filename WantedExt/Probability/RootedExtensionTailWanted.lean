@@ -16,7 +16,7 @@ public import MathlibExt.Probability.RootedExtensionTailStrictMonoOnAndBijOnAndT
 # Refined Poisson-binomial upper tail and its positive-excess transform
 
 E. Birmelé, *Detecting local network motifs*, Electron. J. Statist. 6 (2012), 908–933,
-Sections 2–3, https://doi.org/10.1214/12-EJS698. This is one analytic proof target, not an
+Sections 2–3, https://doi.org/10.1214/12-EJS698. This is an analytic proof target, not an
 axiom used to prove the graph bounds. The theorem
 `ProbabilityTheory.RootedExtension.strictMonoOn_and_bijOn_and_tendsto_score` is proved in
 `MathlibExt.Probability.RootedExtensionTailStrictMonoOnAndBijOnAndTendstoScore`. No lower tail
