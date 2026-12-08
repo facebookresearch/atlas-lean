@@ -871,6 +871,53 @@ private lemma exp_solution {d : Fin n → ℝ} {ξ : ℝ → Fin n → ℝ}
   simp only [glvField, xiField]
   ring
 
+omit [Fintype V] in
+-- Every positive complex-balanced state is stable: the Lyapunov function relative to it does not
+-- increase along positive solutions, and it is small near the state.
+private lemma lyapunov_stable [Finite V] {d : Fin n → ℝ} (hd : ∀ k, 0 < d k) {z : Fin n → ℝ}
+    (hz : ∀ k, 0 < z k) (hcbz : G.IsComplexBalanced κ z) :
+    ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → Fin n → ℝ,
+      (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ d (x t)) t) →
+      dist (x 0) z < δ → ∀ t, 0 ≤ t → dist (x t) z < ε := by
+  intro ε hε
+  set ζ : Fin n → ℝ := fun k => Real.log (z k) with hζ
+  set D : ℝ := ∑ j, d j with hD
+  have hD0 : 0 ≤ D := Finset.sum_nonneg fun j _ => (hd j).le
+  -- `exp` is continuous at `ζ`
+  have hE : ContinuousAt (fun ξ : Fin n → ℝ => fun k => Real.exp (ξ k)) ζ :=
+    (continuous_pi fun k => Real.continuous_exp.comp (continuous_apply k)).continuousAt
+  have hEζ : (fun k => Real.exp (ζ k)) = z := funext fun k => Real.exp_log (hz k)
+  obtain ⟨η, hη, hηE⟩ := Metric.continuousAt_iff.1 hE ε hε
+  -- the Lyapunov function of `log x` is continuous at `z`, where it vanishes
+  have hF : ContinuousAt (fun x : Fin n → ℝ => lyap d ζ (fun k => Real.log (x k))) z := by
+    unfold lyap ContinuousAt
+    refine tendsto_finsetSum _ fun k _ => ?_
+    have hk : ContinuousAt (fun x : Fin n → ℝ => (Real.log (x k) - ζ k) ^ 2 / d k) z :=
+      (((ContinuousAt.log (f := fun x : Fin n → ℝ => x k) (a := z)
+        (continuous_apply k).continuousAt (hz k).ne').sub continuousAt_const).pow 2).div_const
+        (d k)
+    exact hk
+  have hFz : lyap d ζ (fun k => Real.log (z k)) = 0 := by simp [lyap, hζ]
+  have hρ : 0 < η ^ 2 / (D + 1) := by positivity
+  obtain ⟨δ, hδ, hδF⟩ := Metric.continuousAt_iff.1 hF _ hρ
+  refine ⟨δ, hδ, fun x hx hx0 t ht => ?_⟩
+  have hL0 : lyap d ζ (fun k => Real.log (x 0 k)) < η ^ 2 / (D + 1) := by
+    have := hδF hx0
+    rw [hFz, Real.dist_eq, sub_zero] at this
+    exact lt_of_le_of_lt (le_abs_self _) this
+  have hle := lyap_le_of_solution hκ hd hz hcbz Set.ordConnected_Ici Set.self_mem_Ici
+    (fun s hs => log_solution hx s hs) (Set.mem_Ici.2 ht) ht
+  have hdist := dist_le_of_lyap_le hd ζ (fun k => Real.log (x t k)) (hle.trans hL0.le)
+  have hsqrt : Real.sqrt (D * (η ^ 2 / (D + 1))) < η := by
+    rw [Real.sqrt_lt' hη, mul_div_assoc', div_lt_iff₀ (by positivity)]
+    nlinarith [sq_nonneg η, hη]
+  have h2 := hηE (lt_of_le_of_lt hdist hsqrt)
+  have hex : (fun k => Real.exp (Real.log (x t k))) = x t :=
+    funext fun k => Real.exp_log ((hx t ht).1 k)
+  simp only [hex, hEζ] at h2
+  exact h2
+
+
 end Dynamics
 
 end EGraph
@@ -888,29 +935,35 @@ positive vector `d`, `D S` for the set of vectors `(dₖ sₖ)ₖ` with `s ∈ S
 
 1. A positive state `z` is a steady state (`diag(z) f(z) = 0`) exactly when
    `log z - log x* ∈ S⊥`.
-2. Every positive steady state is complex balanced.
+2. Every positive steady state `z` is complex balanced and stable: for every `ε > 0` there is
+   `δ > 0` such that every positive solution on `[0, ∞)` that starts within `δ` of `z` stays
+   within `ε` of `z`.
 3. For every positive `x₀`, the compatibility manifold of `x₀`, the positive `x` with
    `log x - log x₀ ∈ S`, contains exactly one positive steady state `z`; there is a positive
    solution on `[0, ∞)` from `x₀`, and every positive solution on `[0, ∞)` from `x₀` tends to `z`.
 4. For every positive vector `d`, the scaled system `dx/dt = D diag(x) f_(G,κ)(x)`, `D = diag(d)`,
-   has the same positive steady states. For every positive `x₀`, the set of positive `x` with
-   `log x - log x₀ ∈ D S` contains exactly one positive steady state `z`; there is a positive
-   solution of the scaled system on `[0, ∞)` from `x₀`, and every positive solution on `[0, ∞)`
-   from `x₀` stays in that set and tends to `z`.
+   has the same positive steady states, and each of them is stable for it, as in item 2. For every
+   positive `x₀`, the set of positive `x` with `log x - log x₀ ∈ D S` contains exactly one positive
+   steady state `z`; there is a positive solution of the scaled system on `[0, ∞)` from `x₀`, and
+   every positive solution on `[0, ∞)` from `x₀` stays in that set and tends to `z`.
 
 Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
 numbering of arXiv:2412.13367 (the version read): Theorem 4.6 for items 1 to 3 (its items 1 to 3
 and the global attraction stated in its item 4) and Theorem 4.9 for item 4 (its items 1 and 2 and
-the global attraction stated in its item 3). Derived here: the existence of the solutions, and in
-item 4 that a positive steady state of the unscaled system is one of the scaled system (Theorem 4.9
-states the other inclusion). -/
+the global stability stated in its item 3). Derived here: the existence of the solutions; the
+stability in items 2 and 4, from the Lyapunov functions of Theorem 4.6 item 4 and Theorem 4.9
+item 3; and in item 4 that a positive steady state of the unscaled system is one of the scaled
+system (Theorem 4.9 states the other inclusion). -/
 theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ : ∀ e ∈ G.edges, 0 < κ e)
     {xstar : Fin n → ℝ} (hxstar : ∀ k, 0 < xstar k) (hcb : G.IsComplexBalanced κ xstar) :
     (∀ z : Fin n → ℝ, (∀ k, 0 < z k) →
       (G.glvField κ 1 z = 0 ↔ ∀ v ∈ G.stoichiometricSubspace,
         (fun k => Real.log (z k) - Real.log (xstar k)) ⬝ᵥ v = 0)) ∧
-    (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z = 0 → G.IsComplexBalanced κ z) ∧
+    (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z = 0 →
+      G.IsComplexBalanced κ z ∧ ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → Fin n → ℝ,
+        (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) →
+        dist (x 0) z < δ → ∀ t, 0 ≤ t → dist (x t) z < ε) ∧
     (∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
       (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
         (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.stoichiometricSubspace ∧
@@ -924,6 +977,10 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
           G.glvField κ 1 z = 0 → Tendsto x atTop (𝓝 z)) ∧
     ∀ d : Fin n → ℝ, (∀ k, 0 < d k) →
       (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → (G.glvField κ d z = 0 ↔ G.glvField κ 1 z = 0)) ∧
+      (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ d z = 0 →
+        ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → Fin n → ℝ,
+          (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ d (x t)) t) →
+          dist (x 0) z < δ → ∀ t, 0 ≤ t → dist (x t) z < ε) ∧
       ∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
         (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
           (fun k => Real.log (z k) - Real.log (x₀ k)) ∈
@@ -1026,15 +1083,18 @@ theorem globalStability [Finite V] {G : EGraph n V} {κ : V × V → ℝ} (hκ :
         funext k
         exact Real.exp_log ((hx t ht).1 k)
   refine ⟨fun z hz => ?_, fun z hz hf => ?_, fun x₀ hx₀ => ?_, fun d hd => ⟨fun z hz => ?_,
-    hscaled d hd⟩⟩
+    fun z hz hf => ?_, hscaled d hd⟩⟩
   · rw [hglv 1 hone z hz]
     exact field_eq_zero_iff hκ hxstar hcb hz
-  · exact isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz ((hglv 1 hone z hz).1 hf)
+  · have hcbz := isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz ((hglv 1 hone z hz).1 hf)
+    exact ⟨hcbz, lyapunov_stable hκ hone hz hcbz⟩
   · have := hscaled 1 hone x₀ hx₀
     rw [hmap1] at this
     obtain ⟨h1, h2, h3⟩ := this
     exact ⟨h1, h2, fun x hx0 hx z hz hz₁ hz₂ => (h3 x hx0 hx).2 z hz hz₁ hz₂⟩
   · rw [hglv d hd z hz, hglv 1 hone z hz]
+  · exact lyapunov_stable hκ hd hz
+      (isComplexBalanced_of_field_eq_zero hκ hxstar hcb hz ((hglv d hd z hz).1 hf))
 
 /-! ### Deficiency -/
 
@@ -1474,27 +1534,34 @@ theorem forall_exists_isComplexBalanced_iff {G : EGraph n V} :
     simpa [Real.log_exp] using hξ e he
 
 open EGraph in
-/-- **Deficiency zero.** Let `G` be an E-graph of deficiency zero and `κ` positive edge weights.
+/-- **Deficiency zero.** Let `G` be an E-graph of deficiency zero, with stoichiometric subspace
+`S`, and `κ` positive edge weights; consider the generalized Lotka–Volterra system
+`dx/dt = diag(x) f_(G,κ)(x)`.
 
 1. If `G` is weakly reversible, then for every positive `x₀` the compatibility manifold of `x₀`
-   (the positive `x` with `log x - log x₀ ∈ S`) contains exactly one positive steady state `z` of
-   `dx/dt = diag(x) f_(G,κ)(x)`; every positive steady state is complex balanced; there is a
-   positive solution on `[0, ∞)` from `x₀`, and every positive solution on `[0, ∞)` from `x₀`
-   tends to `z`.
+   (the positive `x` with `log x - log x₀ ∈ S`) contains exactly one positive steady state `z`;
+   every positive steady state is complex balanced and stable (for every `ε > 0` there is `δ > 0`
+   such that every positive solution on `[0, ∞)` that starts within `δ` of it stays within `ε` of
+   it); there is a positive solution on `[0, ∞)` from `x₀`, and every positive solution on
+   `[0, ∞)` from `x₀` tends to `z`.
 2. If `G` is not weakly reversible, the system has no positive steady state and no positive
    solution on `[0, ∞)` that is periodic with a positive period.
 
 Source: D. Rojas La Luz, G. Craciun and P. Y. Yu, *Generalized Lotka–Volterra systems and complex
 balanced polyexponential systems*, SIAM Journal on Applied Mathematics 86 (2026) 371–388;
 numbering of arXiv:2412.13367 (the version read), Theorem 4.8 and the remark after it (a positive
-steady state is complex balanced); for item 1, the existence of the solutions is derived here. -/
+steady state is complex balanced and globally stable within its compatibility manifold); for
+item 1, the existence of the solutions is derived here. -/
 theorem deficiencyZero {G : EGraph n V} (hδ : G.deficiency = 0) {κ : V × V → ℝ}
     (hκ : ∀ e ∈ G.edges, 0 < κ e) :
     (G.IsWeaklyReversible → ∀ x₀ : Fin n → ℝ, (∀ k, 0 < x₀ k) →
       (∃! z : Fin n → ℝ, (∀ k, 0 < z k) ∧
         (fun k => Real.log (z k) - Real.log (x₀ k)) ∈ G.stoichiometricSubspace ∧
         G.glvField κ 1 z = 0) ∧
-      (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z = 0 → G.IsComplexBalanced κ z) ∧
+      (∀ z : Fin n → ℝ, (∀ k, 0 < z k) → G.glvField κ 1 z = 0 →
+        G.IsComplexBalanced κ z ∧ ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → Fin n → ℝ,
+          (∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) →
+          dist (x 0) z < δ → ∀ t, 0 ≤ t → dist (x t) z < ε) ∧
       (∃ x : ℝ → Fin n → ℝ, x 0 = x₀ ∧
         ∀ t, 0 ≤ t → (∀ k, 0 < x t k) ∧ HasDerivAt x (G.glvField κ 1 (x t)) t) ∧
       ∀ x : ℝ → Fin n → ℝ, x 0 = x₀ →
