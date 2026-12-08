@@ -40,13 +40,10 @@ widths, but each bin is shared by all trials. Lists provide finite counts while
 preserving every spike occurrence, including multiple spikes in the same bin.
 No distributional or Poisson hypothesis is required.
 
-For example, counts `0, 1, 2, 1` in four trials in a `1 / 20`-second bin give height
-`20` spikes per second and area `1` spike per trial. The fraction of trials with at
-least one spike is instead `3 / 4`.
-
-Source: W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics*
-(Cambridge University Press, 2014), §7.2.2, Eq. (7.6),
-https://neuronaldynamics.epfl.ch/online/Ch7.S2.html. -/
+Source for the bin height: W. Gerstner, W. M. Kistler, R. Naud and L. Paninski,
+*Neuronal Dynamics* (Cambridge University Press, 2014), §7.2.2, Eq. (7.6),
+https://neuronaldynamics.epfl.ch/online/Ch7.S2.html. The source does not state the
+identity for a partition. -/
 public def_wanted peristimulusTimeHistogram
     (K : ℕ) (hK : 0 < K) (spikes : Fin K → List ℝ) :
     {height : ℝ → ℝ → ℝ //
