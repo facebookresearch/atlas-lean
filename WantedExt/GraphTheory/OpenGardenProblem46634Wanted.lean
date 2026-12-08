@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `OPG-46634`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-46634`), CC BY 4.0.
 # Large induced forests in planar graphs
 
 This module re-exports the proved statement `conjecture_refuted`, and the definition `conjecture`
