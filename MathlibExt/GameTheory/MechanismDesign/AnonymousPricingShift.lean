@@ -109,15 +109,17 @@ private lemma exAnte {n : ℕ} {r : Fin n → ℝ → ℝ} {a : Fin n → ℝ}
   simp only [hval, Finset.sum_sub_distrib] at hle
   linarith
 
-/-- **Lemma 8.** Let the special buyers `μ₀` and `ν₀` have left CDFs `p / (p + r₀)` and
-`p / (p + 1)` at every price `p > 1`, with `r₀ ≥ 1/2`, and let each `rᵢ` be continuous and concave
-on `[0, 1]` with `rᵢ(0) ≥ 0`, nondecreasing on `[0, aᵢ]`, linear from `(aᵢ, rᵢ(aᵢ))` to `(1, 0)`,
+/-- **Lemma 8.** Let the special buyers `μ₀` and `ν₀` have left CDFs `p / (p + r₀)` and `p / (p
++ 1)` at every price `p > 1`, with `r₀ ≥ 1/2`, and let each `rᵢ` be continuous and concave on
+`[0, 1]` with `rᵢ(0) ≥ 0`, nondecreasing on `[0, aᵢ]`, linear from `(aᵢ, rᵢ(aᵢ))` to `(1, 0)`,
 `0 < aᵢ < 1` and `aᵢ < rᵢ(aᵢ)`. If the instance `μ₀, valueLaw r₁, …` earns at most `1` at every
-price `p > 1`, there are cuts `zᵢ ∈ [0, aᵢ]` such that the virtual objective does not decrease when
-`r₀` is replaced by `1` and each `rᵢ` by `shift rᵢ aᵢ zᵢ`, and the instance `ν₀`,
-`valueLaw (shift r₁ a₁ z₁), …` earns at most `1` at every price `p > 1`.
+price `p > 1`, there are cuts `zᵢ ∈ [0, aᵢ]` such that `r₀ + ∑ᵢ rᵢ(0) + ∫_{(0,∞)} (1 - ∏ᵢ (1 -
+Pr[Φᵢ ≥ x])) dx ≤ 1 + ∫_{(0,∞)} (1 - ∏ᵢ (1 - Pr[Φ̃ᵢ ≥ x])) dx`, where `Φᵢ` and `Φ̃ᵢ` have the
+virtual laws `virtualLaw rᵢ` and `virtualLaw (shift rᵢ aᵢ zᵢ)`, and the instance `ν₀`, `valueLaw
+(shift r₁ a₁ z₁), …` earns at most `1` at every price `p > 1`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Lemma 8 (Appendix C.3). -/
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, Proc. 51st STOC (2019), pp. 674–685;
+arXiv:1811.00763v1, Lemma 8 (Appendix C.3). -/
 theorem exists_shift {n : ℕ} (μ₀ ν₀ : Measure ℝ) [IsProbabilityMeasure μ₀]
     [IsProbabilityMeasure ν₀] {r : Fin n → ℝ → ℝ} {a : Fin n → ℝ} {r₀ : ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
