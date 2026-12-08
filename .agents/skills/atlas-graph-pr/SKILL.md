@@ -1,6 +1,6 @@
 ---
 name: atlas-graph-pr
-description: Prepare an ATLAS wiki change, such as a planned node expansion, a page or card move, or a change to annotations, links or the taxonomy, queue its pull request once it is approved, and stay with it until it merges.
+description: Prepare an ATLAS wiki change, such as a planned node expansion, a page or card move, or a change to annotations, links or the taxonomy, turn on auto-merge on its pull request so that GitHub queues it once it is approved, and stay with it until it merges.
 ---
 
 # Prepare an ATLAS graph PR
