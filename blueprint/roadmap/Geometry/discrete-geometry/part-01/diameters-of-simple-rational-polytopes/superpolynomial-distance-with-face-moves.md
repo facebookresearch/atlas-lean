@@ -24,22 +24,11 @@ A plan for a statement that no refereed source proves.
 
 The two formulations select the same kind of family and share the objective-gap clause. Endpoints have normalized gap one, so that clause implies the extremal distance bound; on the eventually connected graph, diameter is at least this distance. Thus the endpoint and diameter variants share one page.
 
-### Polynomial overhead for logarithmic face moves
-
-Let $P$ be a polytope with $n\ge2$ facets and a connected ordinary graph. For an integer $m\ge1$, write $d_1$ and $d_m$ for the ordinary and $m$-move distances. Each $m$-move can be replaced by at most $n2^m$ ordinary edges. Indeed, choose a common face $F$ of the move's endpoints, of dimension $k\le m$. The endpoints are distinct, so $k\ge1$, and they are vertices of $F$. Each facet of a proper face $F$ is the intersection of $F$ with a facet of $P$, so $F$ has at most $n$ facets; this bound is immediate if $F=P$. Every edge of $F$ is also an edge of $P$ (Harvey, Fact 1.2).
-
-A one-dimensional face needs one edge. A two-dimensional face with $r$ facets is a polygon and its boundary cycle has diameter $\lfloor r/2\rfloor\le n$. For $k\ge3$, the fixed-dimension diameter bound cited by Santos gives a diameter at most $2^{k-2}r/3$ for a face with $r$ facets. Each of these bounds is at most $n2^m$. Applying the [walk replacement comparison](face-move-distance-comparison.md) gives, for every vertex pair,
-
-$$
-d_m(u,v)\le d_1(u,v)\le n2^m\,d_m(u,v).
-$$
-
-On a fixed family with exactly $n$ facets eventually, suppose $m(n)\le K\log_2 n$ eventually for a fixed real $K\gt0$. Then $n2^{m(n)}\le n^{K+1}$. For a fixed sequence of vertex pairs in that family, the two distances are therefore eventually at least $n^q$ for every real $q$ under exactly the same condition: to transfer an ordinary lower bound to face moves, use the ordinary bound at exponent $q+K+1$. The same argument applies to the two diameters by taking maxima, and to the uniform objective-gap clause **if the ordinary distance already satisfies it** for the same pairs and normalization. A diameter lower bound alone does not supply that clause. This estimate alone does not give a polynomial overhead for all subpolynomial allowances.
-
 ## Sources
-
-- N. Harvey, *C&O 355: Mathematical Programming*, Fall 2010, [Lecture 11 notes](https://www.math.uwaterloo.ca/~harvey/F10/Lecture11Notes.pdf), Fact 1.2 (faces, facets, and edges of a face) and Section 2 (the diameter of a polygon).
 
 - F. Santos, "A counterexample to the Hirsch conjecture", *Annals of Mathematics* (2) 176 (2012), 383–412, Section 1 (Lemma 1.1, the bounds of Kalai–Kleitman and of Barnette and Larman, Conjecture 1.3), <https://doi.org/10.4007/annals.2012.176.1.7>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1006.2814v3. Its reference 25 is G. Kalai and D. J. Kleitman, "A quasi-polynomial bound for the diameter of graphs of polyhedra", *Bulletin of the American Mathematical Society* 26 (1992), 315–316.
 - F. Santos, "A counterexample to the Hirsch conjecture", arXiv:1006.2814v3 (2011), Section 1 (Lemma 1.1, Conjecture 1.3), <https://doi.org/10.48550/arXiv.1006.2814>.
+- D. Barnette, "Wv paths on 3-polytopes", *Journal of Combinatorial Theory* 7 (1969), 62–70, <https://doi.org/10.1016/S0021-9800(69)80007-4>. Reference 1 in Santos's arXiv v3 account of the fixed-dimension bound.
+- D. G. Larman, "Paths on polytopes", *Proceedings of the London Mathematical Society* (3) 20 (1970), 161–178, <https://doi.org/10.1112/plms/s3-20.1.161>. Reference 35 in the same account.
+- D. Barnette, "An upper bound for the diameter of a polytope", *Discrete Mathematics* 10 (1974), 9–13, <https://doi.org/10.1016/0012-365X(74)90016-8>. Reference 3 in the same account.
 - OpenAI, "Superpolynomial graph diameter of simple polytopes", preprint, November 24, 2026, abstract and Theorem 1.1 (Section 1), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf>.
