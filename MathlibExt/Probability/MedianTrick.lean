@@ -80,30 +80,12 @@ private lemma drop_mem_bad (L : List ℝ) (hpair : L.Pairwise (· ≤ ·)) (k : 
     (hup : μ + ε < L.get ⟨k, hk⟩) :
     ∀ a ∈ L.drop k, ε < |a - μ| := by
   intro a ha
-  obtain ⟨j, hj⟩ := List.mem_iff_get.mp ha
-  have hkj : k + j.val < L.length := by
-    have h1 := j.isLt
-    have hlen : (L.drop k).length = L.length - k := List.length_drop
-    omega
-  have hjval : (L.drop k).get j = L.get ⟨k + j.val, hkj⟩ := by
-    have e1 : (L.drop k).get j = (L.drop k)[j.val]'j.isLt := by rw [List.get_eq_getElem]
-    have e2 : (L.drop k)[j.val]'j.isLt = L[k + j.val]'hkj :=
-      List.getElem_drop (h := j.isLt)
-    have e3 : L.get ⟨k + j.val, hkj⟩ = L[k + j.val]'hkj := by
-      rw [List.get_eq_getElem]
-    rw [e1, e2, ← e3]
-  have hle : (⟨k, hk⟩ : Fin L.length) ≤ ⟨k + j.val, hkj⟩ := by
-    simp
-  have hmono : L.get ⟨k, hk⟩ ≤ L.get ⟨k + j.val, hkj⟩ :=
-    hpair.rel_get_of_le hle
-  have ham : a = L.get ⟨k + j.val, hkj⟩ := by
-    rw [← hj, hjval]
-  have hnonneg : 0 ≤ a - μ := by
-    have : μ + ε < a := by rw [ham]; linarith [hup, hmono]
-    linarith
-  rw [abs_of_nonneg hnonneg]
-  rw [ham]
-  linarith [hup, hmono]
+  obtain ⟨j, hj, rfl⟩ := List.mem_drop_iff_getElem.mp ha
+  have hmono : L.get ⟨k, hk⟩ ≤ L.get ⟨k + j, by omega⟩ := hpair.rel_get_of_le (by simp)
+  rw [List.get_eq_getElem, List.get_eq_getElem] at hmono
+  rw [List.get_eq_getElem] at hup
+  rw [abs_of_nonneg (by linarith)]
+  linarith
 
 -- Lower-tail element helper: everything in take (k+1) is bad
 private lemma take_mem_bad (L : List ℝ) (hpair : L.Pairwise (· ≤ ·)) (k : ℕ)
@@ -111,29 +93,13 @@ private lemma take_mem_bad (L : List ℝ) (hpair : L.Pairwise (· ≤ ·)) (k : 
     (hlo : L.get ⟨k, hk⟩ < μ - ε) :
     ∀ a ∈ L.take (k + 1), ε < |a - μ| := by
   intro a ha
-  obtain ⟨j, hj⟩ := List.mem_iff_get.mp ha
-  have h1 := j.isLt
-  have hlen : (L.take (k + 1)).length = min (k + 1) L.length := List.length_take
-  have hjL : j.val < L.length := by omega
-  have hjle : j.val ≤ k := by omega
-  have hjval : (L.take (k + 1)).get j = L.get ⟨j.val, hjL⟩ := by
-    have e1 : (L.take (k + 1)).get j = (L.take (k + 1))[j.val]'j.isLt := by
-      rw [List.get_eq_getElem]
-    have e2 : (L.take (k + 1))[j.val]'j.isLt = L[j.val]'hjL :=
-      List.getElem_take (h := j.isLt)
-    have e3 : L.get ⟨j.val, hjL⟩ = L[j.val]'hjL := by rw [List.get_eq_getElem]
-    rw [e1, e2, ← e3]
-  have hle : (⟨j.val, hjL⟩ : Fin L.length) ≤ ⟨k, hk⟩ := by
-    simp only [Fin.mk_le_mk]
-    omega
-  have hmono : L.get ⟨j.val, hjL⟩ ≤ L.get ⟨k, hk⟩ := hpair.rel_get_of_le hle
-  have ham : a = L.get ⟨j.val, hjL⟩ := by rw [← hj, hjval]
-  have hneg : a - μ < 0 := by
-    have : a < μ - ε := by rw [ham]; linarith [hlo, hmono]
-    linarith
-  rw [abs_of_neg hneg]
-  rw [ham]
-  linarith [hlo, hmono]
+  obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp ha
+  have hmono : L.get ⟨j, by omega⟩ ≤ L.get ⟨k, hk⟩ :=
+    hpair.rel_get_of_le (by simp only [Fin.mk_le_mk]; omega)
+  rw [List.get_eq_getElem, List.get_eq_getElem] at hmono
+  rw [List.get_eq_getElem] at hlo
+  rw [abs_of_neg (by linarith)]
+  linarith
 
 -- Measurability of the bad set in ℝ
 private lemma measSet_bad_real (μ ε : ℝ) : MeasurableSet {x : ℝ | ε < |x - μ|} :=
@@ -153,6 +119,19 @@ private lemma indicator_comp_eq (Ω : Type*) (μ ε : ℝ) (X : Ω → ℝ) (ω 
     simp [Set.indicator_of_mem h, Set.indicator_of_mem hx]
   · have hx : X ω ∉ {x : ℝ | ε < |x - μ|} := h
     rw [Set.indicator_of_notMem h, Set.indicator_of_notMem hx]
+
+/-- A sublist `S` of the sorted values of `f` in which every element `a` satisfies
+`ε < |a - μ|` has length at most the number of indices `i` satisfying
+`ε < |f i - μ|`. -/
+private lemma length_le_card_bad_of_sublist (r : ℕ) (f : Fin r → ℝ) (μ ε : ℝ)
+    {S : List ℝ} (hS : S.Sublist ((Finset.univ.val.map f).sort (· ≤ ·)))
+    (hbad : ∀ a ∈ S, ε < |a - μ|) :
+    S.length ≤ (Finset.univ.filter (fun i => ε < |f i - μ|)).card := by
+  have hcount : S.countP (fun a => ε < |a - μ|) = S.length :=
+    List.countP_eq_length.mpr (by simpa using hbad)
+  rw [filter_card_eq_countP, ← Multiset.sort_eq (Finset.univ.val.map f) (· ≤ ·),
+    Multiset.coe_countP, ← hcount]
+  exact hS.countP_le
 
 -- Counting lemma (deterministic)
 private lemma count_bad_of_median_bad (r : ℕ) (hr : Odd r) (f : Fin r → ℝ) (μ ε : ℝ)
@@ -185,51 +164,20 @@ private lemma count_bad_of_median_bad (r : ℕ) (hr : Odd r) (f : Fin r → ℝ)
           abs_of_neg (by linarith)
         rw [habs] at h
         linarith
-    have hsort : (↑(((Finset.univ.val.map f).sort (· ≤ ·))) : Multiset ℝ)
-        = Finset.univ.val.map f := Multiset.sort_eq _ _
     rcases hsplit with hup | hlo
     · -- Upper tail: use drop
       have hup' : μ + ε < (((Finset.univ.val.map f).sort (· ≤ ·)).get ⟨r / 2, hlt⟩) := by
         rw [← hmed]; exact hup
-      have hall : ∀ a ∈ (((Finset.univ.val.map f).sort (· ≤ ·)).drop (r / 2)),
-          ε < |a - μ| :=
-        drop_mem_bad _ hpair _ hlt _ _ hε hup'
-      have h_all : ∀ a ∈ (↑((((Finset.univ.val.map f).sort (· ≤ ·)).drop (r / 2)))
-          : Multiset ℝ), ε < |a - μ| :=
-        fun a ha => hall a (Multiset.mem_coe.mp ha)
-      have h_eq := Multiset.countP_eq_card.mpr h_all
-      have h_card := Multiset.coe_card ((((Finset.univ.val.map f).sort (· ≤ ·)).drop (r / 2)))
-      have hle_sub : (↑((((Finset.univ.val.map f).sort (· ≤ ·)).drop (r / 2))) : Multiset ℝ)
-          ≤ ↑(((Finset.univ.val.map f).sort (· ≤ ·))) :=
-        Multiset.coe_le.mpr (List.drop_sublist _ _).subperm
-      have hle_count := Multiset.countP_le_of_le (fun x => ε < |x - μ|) hle_sub
-      rw [hsort] at hle_count
-      have hlen_drop : ((((Finset.univ.val.map f).sort (· ≤ ·)).drop (r / 2)).length)
-          = r - r / 2 := by rw [List.length_drop, hlen]
-      have hhalf : r - r / 2 = (r + 1) / 2 := by omega
-      rw [filter_card_eq_countP]
+      have hcount := length_le_card_bad_of_sublist r f μ ε (List.drop_sublist (r / 2) _)
+        (drop_mem_bad _ hpair _ hlt _ _ hε hup')
+      rw [List.length_drop, hlen] at hcount
       omega
     · -- Lower tail: use take
       have hlo' : (((Finset.univ.val.map f).sort (· ≤ ·)).get ⟨r / 2, hlt⟩) < μ - ε := by
         rw [← hmed]; exact hlo
-      have hall : ∀ a ∈ (((Finset.univ.val.map f).sort (· ≤ ·)).take (r / 2 + 1)),
-          ε < |a - μ| :=
-        take_mem_bad _ hpair _ hlt _ _ hε hlo'
-      have h_all : ∀ a ∈ (↑((((Finset.univ.val.map f).sort (· ≤ ·)).take (r / 2 + 1)))
-          : Multiset ℝ), ε < |a - μ| :=
-        fun a ha => hall a (Multiset.mem_coe.mp ha)
-      have h_eq := Multiset.countP_eq_card.mpr h_all
-      have h_card := Multiset.coe_card ((((Finset.univ.val.map f).sort (· ≤ ·)).take (r / 2 + 1)))
-      have hle_sub : (↑((((Finset.univ.val.map f).sort (· ≤ ·)).take (r / 2 + 1))) : Multiset ℝ)
-          ≤ ↑(((Finset.univ.val.map f).sort (· ≤ ·))) :=
-        Multiset.coe_le.mpr (List.take_sublist _ _).subperm
-      have hle_count := Multiset.countP_le_of_le (fun x => ε < |x - μ|) hle_sub
-      rw [hsort] at hle_count
-      have hlen_take : ((((Finset.univ.val.map f).sort (· ≤ ·)).take (r / 2 + 1)).length)
-          = r / 2 + 1 := by
-        rw [List.length_take, hlen, Nat.min_eq_left (by omega)]
-      have hhalf : r / 2 + 1 = (r + 1) / 2 := by omega
-      rw [filter_card_eq_countP]
+      have hcount := length_le_card_bad_of_sublist r f μ ε (List.take_sublist (r / 2 + 1) _)
+        (take_mem_bad _ hpair _ hlt _ _ hε hlo')
+      rw [List.length_take, hlen, Nat.min_eq_left (by omega)] at hcount
       omega
 
 theorem median_trick {r : ℕ} (hr : Odd r) {Ω : Type*} [MeasurableSpace Ω]

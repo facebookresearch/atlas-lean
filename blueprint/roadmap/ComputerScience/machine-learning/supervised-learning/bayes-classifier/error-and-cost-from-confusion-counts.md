@@ -7,17 +7,15 @@ $$
 \widehat R=\frac{aN_{01}+bN_{10}}{n}.
 $$
 
-## Why the weights go on these cells
+## Expansion
 
-Partition the sample by the pair $(y_k,h(x_k))$. Only the two off-diagonal cells contribute to either sum. Each of their records contributes one error. The cost table indexes decision first, so each false positive counted in $N_{01}$ costs $C_{10}=a$, while each false negative counted in $N_{10}$ costs $C_{01}=b$. No independence assumption is needed for these counting identities. Testing a rule on fresh observations is what makes the counts useful for estimating its future performance.
-
-## Depends on
+Statement prerequisites:
 
 - [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
 - [The 0-1 loss](zero-one-loss.md)
 - [Binary cost (decision, truth)](../../../../Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/binary-cost.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
 - [The 0-1 loss](zero-one-loss.md)

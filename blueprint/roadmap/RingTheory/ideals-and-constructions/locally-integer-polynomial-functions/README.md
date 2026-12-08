@@ -39,3 +39,5 @@
 - [Gluing LIP functions on two intersecting progressions](lip-union-nat-progression.md)
 
 - [Stability of sums of nodal polynomials](eval-sum-range-nodal-eq-of-mem.md)
+
+- [Gluing locally integer polynomial functions on two sets](lip-union-of-infinite-progression-inters.md)

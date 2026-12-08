@@ -26,8 +26,9 @@ namespace MathlibExt.Topology.OmegaGroupableNotSfinAMR134Problem0020Wanted
 /-!
 Source: B. Tsaban, Selection principles in mathematics: A milestone of open problems, Note di
 Matematica 22 (2003/2004), arXiv:math/0312182, Problem 10.6 (B. Tsaban, Israel J. Math. 140 (2004),
-367-374, Problem 8). UnsolvedMath record UM-00800648 (`AMR-134-0020`), dataset ulamai/UnsolvedMath
-v1.8.0.
+367-374, Problem 8). UnsolvedMath record UM-00800648 (`AMR-134-0020`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Sets of reals and covers follow the source's conventions: covers of `X` are nontrivial (`⋃ 𝒰 = X`,
 `X ∉ 𝒰`), open in `X` and countable; `Ω` is the collection of open `ω`-covers, and `Ω^gp` is the

@@ -46,16 +46,11 @@ the deformed midplane, scaled by the bending modulus $K = E\,(h/R)^3 / [12\,(1 -
 $$f_i = P^{(ext)} N_i - \sigma\, Ca\Bigl(p\, N_i - \Bigl(\frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i}\Bigr) N_j\Bigr),$$
 
 with $\mathbf N$ the inward normal to the deformed midplane, external pressure $P^{(ext)} = P^{(ext)*}/K$ and dimensionless
-surface tension $\sigma = \sigma^*/(RK)$. In the source's numerical study, $h/R$ and $\nu$ are fixed, and the bubble pressure
-$p_b$ is computed as a function of $Ca$, $\sigma$ and $A_\infty$.
+surface tension $\sigma = \sigma^*/(RK)$.
 
 This page states the governing equations and the far-field state ahead of the tip. The source poses its computations on
 a truncated domain with end conditions behind the tip; those conditions belong to its numerical approximation and are
 not stated here.
-
-## Depends on
-
-## Proof depends on
 
 ## Sources
 
