@@ -1,5 +1,9 @@
 # Smoothed and Multiclass Online Learning
 
+- [Is Smooth](is-smooth.md)
+- [Is Smooth mono](is-smooth-mono.md)
+- [History](history.md)
+- [Is Play](is-play.md)
 - [Smoothed adversaries in online learning](smoothed-adversary.md)
 - [Coupling smooth sequences with independent samples](smooth-sequence-coupling-lemma.md)
 - [Smoothed regret bounds depending on VC dimension and bracketing numbers](smoothed-online-regret-bounds.md)
