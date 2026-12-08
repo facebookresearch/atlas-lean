@@ -16,11 +16,13 @@ $$
 
 Every classical $C^1$ solution is an integral weak solution by integration by parts, while discontinuous shock profiles are admitted as well.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
