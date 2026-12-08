@@ -19,21 +19,24 @@ open MathlibExt.Analysis.Convex.FenchelMoreau
 
 namespace WantedExt.Physics
 
-/-- Physics-sign partial conjugate in entropy, with inadmissible states assigned `+∞`. -/
+/-- For a real internal energy `U` and admissible set `D`, `F(T,V,N)` is the extended-real infimum
+of `U(s,V,N) − T s` over `s` with `(s,V,N) ∈ D`, with empty infimum `+∞`. -/
 public noncomputable def helmholtzEnergy (D : Set (ℝ × ℝ × ℝ))
     (U : ℝ × ℝ × ℝ → ℝ) (T V N : ℝ) : EReal := by
   classical
   exact -fenchelConj (fun S => if (S, V, N) ∈ D then (U (S, V, N) : EReal) else ⊤)
     (T • ContinuousLinearMap.id ℝ ℝ)
 
-/-- Physics-sign partial conjugate in volume, whose dual variable is `-P`. -/
+/-- For a real internal energy `U` and admissible set `D`, `H(S,P,N)` is the extended-real infimum
+of `U(S,v,N) + P v` over `v` with `(S,v,N) ∈ D`, with empty infimum `+∞`. -/
 public noncomputable def enthalpyEnergy (D : Set (ℝ × ℝ × ℝ))
     (U : ℝ × ℝ × ℝ → ℝ) (S P N : ℝ) : EReal := by
   classical
   exact -fenchelConj (fun V => if (S, V, N) ∈ D then (U (S, V, N) : EReal) else ⊤)
     ((-P) • ContinuousLinearMap.id ℝ ℝ)
 
-/-- Physics-sign partial conjugate in entropy and volume, with dual variables `(T, -P)`. -/
+/-- For a real internal energy `U` and admissible set `D`, `G(T,P,N)` is the extended-real infimum
+of `U(s,v,N) − T s + P v` over pairs `(s,v)` with `(s,v,N) ∈ D`, with empty infimum `+∞`. -/
 public noncomputable def gibbsEnergy (D : Set (ℝ × ℝ × ℝ))
     (U : ℝ × ℝ × ℝ → ℝ) (T P N : ℝ) : EReal := by
   classical
@@ -41,11 +44,14 @@ public noncomputable def gibbsEnergy (D : Set (ℝ × ℝ × ℝ))
     if (q.1, q.2, N) ∈ D then (U (q.1, q.2, N) : EReal) else ⊤)
     (T • ContinuousLinearMap.fst ℝ ℝ ℝ - P • ContinuousLinearMap.snd ℝ ℝ ℝ)
 
-/-- Partial Legendre–Fenchel transforms of a differentiable convex internal energy define
-Helmholtz energy, enthalpy and Gibbs energy, with their equilibrium values and exact
-first-order differentials, including the chemical term. Strict convexity and `C²`
-regularity in `(S, V)` give unique attainment at every conjugate state in the partial-gradient
-range and the three inverse supremum formulas.
+/-- At an admissible state `x = (S,V,N)`, let `T = ∂ₛU`, `P = −∂ᵥU` and `μ = ∂ₙU`, each partial
+holding the other two coordinates fixed. The potentials are the infima over their admissible slices
+and at the conjugate arguments have values `F = U − TS`, `H = U + PV` and `G = U − TS + PV`. Along a
+differentiable state curve, `U′ = TS′ − PV′ + μN′`. When `T′` and `P′` exist along the curve,
+`F′ = −ST′ − PV′ + μN′`, `H′ = TS′ + VP′ + μN′` and `G′ = −ST′ + VP′ + μN′`. If every fixed-`N`
+slice is strictly convex and C², the minimizers at those conjugate arguments are uniquely `S`, `V`
+and `(S,V)` respectively, and
+`U = sup_t(F(t,V,N) + tS) = sup_p(H(S,p,N) − pV) = sup_{t,p}(G(t,p,N) + tS − pV)`.
 
 The domain is open and nonempty, with positive volume and amount. Internal energy is
 real-valued without a positivity or homogeneity restriction. Temperature, pressure and
@@ -55,6 +61,11 @@ coordinates. Infima are restricted to admissible slices; outside the domain the 
 `+∞`. Differentials are along differentiable equilibrium curves with explicit derivatives
 of `T` and `P`; no invertible-Hessian assumption is made. For the refinement, a state `x ∈ D`
 is the written-out witness that `(T x, -P x)` belongs to the partial-gradient range.
+
+Callen, ch. 5, §§5.1–5.3, is thermodynamic background; Zia, Redish and McKay, §VI, give the Legendre
+sign conventions and the two-variable energy identities. The admissible-slice extended-real
+formulation, curve derivatives with varying amount, and inverse supremum identities on the gradient
+range without a nonsingular-Hessian assumption are the formulation used here.
 
 Sources: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*, 2nd ed.
 (Wiley, 1985), Chapter 5, Sections 5.1–5.3; R. K. P. Zia, E. F. Redish and S. R. McKay,

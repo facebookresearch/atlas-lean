@@ -26,16 +26,16 @@ $$
 
 When $U$ is strictly convex and $C^2$ in $(S, V)$ and $(T, -P)$ lies in the range of $\nabla_{(S,V)} U$, each infimum is uniquely attained where $\partial_S U = T$ and $\partial_V U = -P$, and the inverse Legendre transform recovers $U$ as $\sup_T(F + TS) = \sup_P(H - PV) = \sup_{T,P}(G + TS - PV)$.
 
-## Expansion
-
-Note that $-F(T, V, N) = U^*(T; V, N)$ is the standard convex Fenchel conjugate of $S \mapsto U(S, V, N)$, and $-H(S, P, N) = U^*(-P; S, N)$ is the conjugate in $V$. At a smooth interior minimizer $(S^*, V^*)$, the envelope theorem cancels the implicit derivatives of $(S^*, V^*)$ and produces the exact differentials $dF, dH, dG$.
-
-Statement prerequisites:
+## Depends on
 
 - [Equilibrium postulates for the entropy](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/fundamental-relation.md)
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
 - [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
 - [Gibbs Energy Differential](../../../EarthScience/not-yet-classified/gibbs-energy-differential.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
