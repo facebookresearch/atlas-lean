@@ -34,5 +34,5 @@ Calderón's inverse conductivity problem (electrical impedance tomography): weak
 ## Related topics
 
 - [Weak solutions of elliptic equations](../../weak-solutions-of-elliptic-equations/README.md): $H^1$ and $H^1_0$ Sobolev spaces, Dirichlet energy, and Lax–Milgram solvability.
-- [Scalar conductivity nonuniqueness for full weak boundary data](../scalar-conductivity-nonuniqueness-for-full-boundary-data.md): weak-regularity nonuniqueness phenomenon contrasting with smooth and planar uniqueness.
+- [Bounded measurable scalar conductivities on a ball in dimension three](../scalar-conductivity-nonuniqueness-for-full-boundary-data.md): related page on whether full weak boundary data determine such a conductivity.
 - [Regularity of domain boundaries](../regularity-of-domain-boundaries/README.md): planar Lipschitz and $C^2$ boundary definitions.
