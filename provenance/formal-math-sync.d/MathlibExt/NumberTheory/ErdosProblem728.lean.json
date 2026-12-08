@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem728.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db0a77930cf0f1bd1c78033643d48a7f5ccbc586d625d16633db3ec14421d172", "rationale": "Move the declarations from WantedExt/NumberTheory/ErdosProblem728Wanted.lean when proving the factorial divisibility theorem, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem728Wanted.lean that Formal-Math does not have yet (its backport is still owed). ATLAS-side docstring edit not in formal-math: the theorem docstring quotes the posed statement and its sources, and labels our own readings. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year. Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}
