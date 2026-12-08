@@ -15,7 +15,7 @@ Erdős Problem 466: with `N(X, δ)` as in Problem 465, is there `δ > 0` with `N
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.NumberTheory.NearIntegerDistancePointsShared
+public import MathlibExt.NumberTheory.NearIntegerDistancePointsSharedDefs
 
 @[expose] public section
 
