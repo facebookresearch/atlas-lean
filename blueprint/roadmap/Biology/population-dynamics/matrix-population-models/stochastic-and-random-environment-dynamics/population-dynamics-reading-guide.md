@@ -45,7 +45,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2005
 
-- [Evolutionary dynamics on graphs](<https://doi.org/10.1038/nature03204>). *Nature*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../isothermal-theorem-for-evolutionary-graph-dynami/universality-of-moran-fixation-on-random-graphs.md).
+- [Evolutionary dynamics on graphs](<https://doi.org/10.1038/nature03204>). *Nature*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../isothermal-theorem-for-evolutionary-graph-dynami/robust-isothermal-theorem.md).
 - [Population extinction in discrete-time stochastic population models with an Allee effect](<https://doi.org/10.1080/10236190412331335373>). *The Journal of Difference Equations and Applications*.
 - [Temporal Autocorrelation Can Enhance the Persistence and Abundance of Metapopulations Comprised of Coupled Sinks](<https://doi.org/10.1086/431286>). *The American Naturalist*.
 - [Scale-Free Networks Provide a Unifying Framework for the Emergence of Cooperation](<https://doi.org/10.1103/physrevlett.95.098104>). *Physical Review Letters*.

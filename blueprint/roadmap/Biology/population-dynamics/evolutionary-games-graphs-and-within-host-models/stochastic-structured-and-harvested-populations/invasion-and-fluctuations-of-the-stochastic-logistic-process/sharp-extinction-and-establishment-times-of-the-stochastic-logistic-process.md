@@ -1,6 +1,6 @@
 # Sharp extinction and establishment times of the stochastic logistic process
 
-Let $X^{(n)}$ be the [stochastic logistic process](invasion-probability-and-potential-barrier-of-the-stochastic-logistic-process.md) with per-capita rates $\lambda(i/n)$, $\mu(i/n)$, carrying capacity $\kappa$ and potential $V(\iota) = \int_0^\iota \ln(\mu(x)/\lambda(x))\,dx$, and, for items 1 and 2, assume moreover that $\lambda$ and $\mu$ are twice continuously differentiable (the standing assumption of the source's subsection on hitting times) with $\frac{\mu'(\kappa)}{\mu(\kappa)} - \frac{\lambda'(\kappa)}{\lambda(\kappa)} > 0$; item 3 needs only the continuity already assumed (Proposition 13). Write $\rho = \mu(0)/\lambda(0) < 1$ and fix an initial size $m \ge 1$.
+Let $X^{(n)}$ be the [stochastic logistic process](stochastic-logistic-invasion-probability.md) with per-capita rates $\lambda(i/n)$, $\mu(i/n)$, carrying capacity $\kappa$ and potential $V(\iota) = \int_0^\iota \ln(\mu(x)/\lambda(x))\,dx$, and, for items 1 and 2, assume moreover that $\lambda$ and $\mu$ are twice continuously differentiable (the standing assumption of the source's subsection on hitting times) with $\frac{\mu'(\kappa)}{\mu(\kappa)} - \frac{\lambda'(\kappa)}{\lambda(\kappa)} > 0$; item 3 needs only the continuity already assumed (Proposition 13). Write $\rho = \mu(0)/\lambda(0) < 1$ and fix an initial size $m \ge 1$.
 
 **Theorem.** As $n \to \infty$:
 
@@ -27,7 +27,9 @@ $$
 
 ## Depends on
 
-- [Invasion probability and potential barrier of the stochastic logistic process](invasion-probability-and-potential-barrier-of-the-stochastic-logistic-process.md)
+- [Stochastic logistic invasion probability](stochastic-logistic-invasion-probability.md)
+- [Reaching densities below the potential barrier](reaching-densities-below-the-potential-barrier.md)
+- [Potential barrier bound of the logistic process](potential-barrier-bound-of-the-logistic-process.md)
 
 ## Expansion
 

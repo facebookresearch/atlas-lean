@@ -1,4 +1,6 @@
 # Invasion and fluctuations of the stochastic logistic process
 
-- [Invasion probability and potential barrier of the stochastic logistic process](invasion-probability-and-potential-barrier-of-the-stochastic-logistic-process.md)
+- [Stochastic logistic invasion probability](stochastic-logistic-invasion-probability.md)
+- [Reaching densities below the potential barrier](reaching-densities-below-the-potential-barrier.md)
+- [Potential barrier bound of the logistic process](potential-barrier-bound-of-the-logistic-process.md)
 - [Sharp extinction and establishment times of the stochastic logistic process](sharp-extinction-and-establishment-times-of-the-stochastic-logistic-process.md)

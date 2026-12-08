@@ -92,7 +92,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [General Triallelic Frequency Spectrum Under Demographic Models with Variable Population Size](<https://doi.org/10.1534/genetics.113.158584>). *Genetics*.
 - [Critical population and error threshold on the sharp peak landscape for a Moran model](<https://doi.org/10.1090/memo/1096>). *Memoirs of the American Mathematical Society*.
-- [Universality of fixation probabilities in randomly structured populations](<https://doi.org/10.1038/srep06692>). *Scientific Reports*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/universality-of-moran-fixation-on-random-graphs.md).
+- [Universality of fixation probabilities in randomly structured populations](<https://doi.org/10.1038/srep06692>). *Scientific Reports*. Cited on the roadmap: [Universality of Moran fixation on random graphs](../../population-dynamics/isothermal-theorem-for-evolutionary-graph-dynami/robust-isothermal-theorem.md).
 - [Fast and accurate site frequency spectrum estimation from low coverage sequence data](<https://doi.org/10.1093/bioinformatics/btu725>). *Bioinformatics*.
 - [A novel spectral method for inferring general diploid selection from time series genetic data](<https://doi.org/10.1214/14-aoas764>). *The Annals of Applied Statistics*.
 
