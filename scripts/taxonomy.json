@@ -31536,6 +31536,7 @@
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Integral representation of the parabolic cylinder function"},
   "MathlibExt/Analysis/MellinTransform/GaussianContinuation": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Meromorphic continuation of the Gaussian Laplace Mellin transform"},
   "MathlibExt/LinearAlgebra/Matrix/ContrastIdentifiability": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
+  "MathlibExt/QuantumInformation/QuditPauli": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/Analysis/ScalarModelReferenceAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "WantedExt/Biology/AntibioticTimeMachineWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/BiochemicalEpistasisMobiusWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
@@ -31609,6 +31610,7 @@
   "WantedExt/Probability/RenewalProcessesWanted": {"to": "Probability/point-processes", "title": "Renewal processes"},
   "WantedExt/Probability/SchrammCharacterizationWanted": {"to": "Probability/percolation", "title": "Schramm–Loewner evolution and phase transitions", "folder": "schramm-loewner-evolution"},
   "WantedExt/Probability/ThresholdExcessWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
+  "WantedExt/QuantumInformation/QuditPauliWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"}
  },
