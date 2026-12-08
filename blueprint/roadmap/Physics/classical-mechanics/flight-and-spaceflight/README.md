@@ -11,7 +11,6 @@ attitude with reaction wheels, and mission resource ledgers.
 - [Six-degree-of-freedom flight dynamics, trim and linearization](six-degree-of-freedom-flight-dynamics-trim-and-l/README.md)
 - [Spacecraft attitude and reaction wheels](spacecraft-attitude-and-reaction-wheels/README.md)
 - [Spacecraft radiator temperature bounds and battery loss heat](spacecraft-radiator-temperature-bounds-and-batte/README.md)
-- [Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control](reaction-wheel-array-dynamics.md)
 
 - [Intercept Displacement](intercept-displacement.md)
 - [Intercept Velocity](intercept-velocity.md)
