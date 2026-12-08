@@ -1,6 +1,6 @@
 # Sackin index of a rooted tree
 
-A *rooted tree* here is a finite tree with a designated root in which every vertex that is not a leaf has at least two children. Rooted trees are taken up to isomorphism of rooted trees, so their leaves carry no labels and the children of a vertex are not ordered. The vertices without children are the *leaves*, the others are the *inner vertices*, and the *depth* $\delta_x$ of a leaf $x$ is the number of edges on the path from the root to $x$. The rooted tree with one leaf is a single vertex, which is both its root and its leaf; in a rooted tree with $n\ge2$ leaves the root is an inner vertex. A rooted tree is *binary* if every inner vertex has exactly two children.
+A *rooted tree* here is a finite tree with a designated root in which every vertex that is not a leaf has at least two children. Rooted trees are taken up to isomorphism of rooted trees, so their leaves carry no labels and the children of a vertex are not ordered. The vertices without children are the *leaves*, the others are the *inner vertices*, and the *depth* $\delta_x$ of a leaf $x$ is the number of edges on the path from the root to $x$.
 
 The **Sackin index** of a rooted tree $T$ is the sum of the depths of its leaves,
 
@@ -8,13 +8,9 @@ $$
 \mathcal S(T)=\sum_{x\text{ a leaf of }T}\delta_x .
 $$
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Fischer, Section 2: "Unless explicitly stated otherwise, we consider trees to be *binary*, i.e. if these trees have an internal node at all, they have one root node $\rho$ of degree 2 and all other internal nodes have degree 3. The only rooted binary tree which does not have an internal node is the tree that consists of only one node and no edge—in this special case, the only node is for technical reasons at the same time defined to be the root and the only leaf of the tree, so it is the only case where the root is not an internal node."
 
 ## Expansion
 

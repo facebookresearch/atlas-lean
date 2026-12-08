@@ -20,13 +20,13 @@ and test the phenotype against $\widehat{\mathrm{GReX}}_g$ by linear, logistic o
 
 **Accuracy ceiling.** The cis-heritability of expression, estimated by the mixed model $Y = Xb + G_{\mathrm{local}} + e$ with $\operatorname{var}(Y) = A_{\mathrm{local}}\sigma^2_{\mathrm{local}} + I\sigma_e^2$ and $A_{\mathrm{local}}$ the genetic relationship matrix of local SNPs, bounds the attainable prediction $R^2$.
 
-## Depends on
-
-- [Genetic relationship matrix](../../../greml-and-haseman-elston-estimation-of-snp-herit/grm.md)
-
 ## Expansion
 
 The test targets one mechanism: genetic variation acting on the phenotype through the expression of a gene. Because $\widehat{\mathrm{GReX}}_g$ depends on genotype only, it is unaffected by reverse causation from the trait to expression and by environmental confounding of expression. Aggregating cis-SNPs into one predictor reduces the multiple-testing burden to the number of genes. The error in $\hat w$ attenuates the estimated effect toward zero but leaves the null distribution intact, so the method is valid for discovery. Under fixed weights, the individual-level regression slope is approximated from summary statistics by the burden $Z$-score. In whole blood, the elastic-net cross-validated $R^2$ averaged $0.137$ against a mean cis-heritability of $0.153$.
+
+Statement prerequisites:
+
+- [Genetic relationship matrix](../../../greml-and-haseman-elston-estimation-of-snp-herit/grm.md)
 
 ## Sources
 
