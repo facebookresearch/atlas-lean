@@ -4,9 +4,7 @@ No algorithm decides, given the number of moves and a program for the winning fu
 
 **Theorem.** The following problem is undecidable. Input: $m \ge 1$ and a program computing a total function $W \colon \mathbb{N}^m \to \{\mathrm{A}, \mathrm{B}\}$. Question: does player A have a [winning strategy](first-wins.md) in the [game](finite-games-with-a-computable-winning-function.md) $\mathcal{G}(m, W)$? That is, no program halts on every such input with the correct answer; on other inputs it may answer anything or run forever.
 
-## Remarks
-
-The source's claims beyond the statement above. Exactly one of the players has a winning strategy (Kalmár, as Poonen states in §14.1; see [exactly one wins](exactly-one-wins.md)), so the question "which player has a winning strategy?" is the same problem.
+See also: [Exactly one wins](exactly-one-wins.md).
 
 ## Expansion
 
