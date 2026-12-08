@@ -18,11 +18,10 @@ import Domains.Biology.ComputationalBiology.TreeDietCorrectness
 /-!
 # Tree-diet and its coloring dynamic program
 
-This module (`Domains.Biology.TreeDiet`) proves
-`WantedExt.Biology.TreeDietWanted.treeDiet_coloring_dynamicProgram`, the Tree-diet coloring
-dynamic program theorem, by combining the bag-size form of a diet, the diet-as-decomposition
-lemma, the diet/coloring equivalence, the dynamic-program correctness at the root, and the
-table-size and work bounds.
+The module path is `Domains.Biology.TreeDiet`; its Tree-diet coloring dynamic program theorem is
+`WantedExt.Biology.TreeDietWanted.treeDiet_coloring_dynamicProgram`. The proof combines the
+bag-size form of a diet, the diet-as-decomposition lemma, the diet/coloring equivalence, the
+dynamic-program correctness at the root, and the table-size and work bounds.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock
 FPT algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17:8 (2022),
