@@ -16,8 +16,6 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
-public section
-
 /-! # Ehrenfest relations for a particle on the line
 
 For a Schwartz-class solution of the one-dimensional Schrödinger equation, the
@@ -26,7 +24,7 @@ with derivatives given by the classical equations of motion for the averages.
 
 ## Main results
 
-* `WantedExt.Physics.ehrenfest_relations`: norm conservation and the Ehrenfest
+* `PhyslibExt.Physics.ehrenfest_relations`: norm conservation and the Ehrenfest
   equations for position and momentum of a Schwartz-valued solution.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on
@@ -34,7 +32,9 @@ Physics*, Vol. III, New Millennium Edition, California Institute of Technology,
 §20-7 with §7-4, https://www.feynmanlectures.caltech.edu/III_20.html#Ch20-S7.
 -/
 
-namespace PhyslibExt.Physics
+public section
+
+namespace WantedExt.Physics
 
 open MeasureTheory Quantum.FiniteState
 
@@ -917,5 +917,11 @@ public theorem ehrenfest_relations
         rw [← hP_eq t] at h
         exact h
       · exact hPderiv t
+
+end WantedExt.Physics
+
+namespace PhyslibExt.Physics
+
+export WantedExt.Physics (ehrenfest_relations)
 
 end PhyslibExt.Physics
