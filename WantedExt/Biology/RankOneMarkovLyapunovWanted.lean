@@ -22,12 +22,15 @@ namespace WantedExt.Biology.RankOneMarkovLyapunovWanted
 open MeasureTheory
 open scoped Matrix.Norms.Operator
 
-/-- Transition probabilities, with `0` encoding environment 1 and `1` environment 2. -/
+/-- In state order 0,1 (environments 1,2), return entry (e,f) of the matrix with rows (1−s₁,s₁)
+and (s₂,1−s₂). On the parameter range of Definition 2.3 these are the environmental transition
+probabilities. -/
 def environmentTransition (s₁ s₂ : ℝ) (e f : Fin 2) : ℝ :=
   if e = 0 then (if f = 0 then 1 - s₁ else s₁)
   else (if f = 0 then s₂ else 1 - s₂)
 
-/-- The stationary probabilities for the two encoded environments. -/
+/-- At state 0 return s₂/(s₁+s₂); at state 1 return s₁/(s₁+s₂). Both values are zero if
+s₁+s₂=0. On the parameter range of Definition 2.3 these are the stationary weights. -/
 noncomputable def environmentWeight (s₁ s₂ : ℝ) (e : Fin 2) : ℝ :=
   if e = 0 then s₂ / (s₁ + s₂) else s₁ / (s₁ + s₂)
 
@@ -39,8 +42,9 @@ noncomputable def meanMatrixProduct {p : ℕ}
 
 /-- For a stationary two-state Markov environment with leaving probabilities
 `s₁, s₂ ∈ (0, 1]` and `s₁ * s₂ < 1`, nonnegative rank-one mean offspring matrices
-with positive individual traces and positive mixed-product trace have the almost-sure
-Lyapunov exponent displayed below. The Markov law is specified by all finite-history
+with positive individual traces and positive mixed-product trace have almost-sure Lyapunov
+exponent (s₁+s₂)⁻¹[s₂ log t₁+s₁ log t₂+s₁s₂ log(t₁₂/(t₁t₂))], where in the paper's numbering
+t₁=tr M(1), t₂=tr M(2), and t₁₂=tr(M(1)M(2)). The Markov law is specified by all finite-history
 probabilities, including the stationary initial distribution. There are `p > 0` types,
 the environment coordinates are measurable, and the matrix norm is the maximum absolute
 row sum. The product starts at generation 1. For one type, the correction term vanishes
