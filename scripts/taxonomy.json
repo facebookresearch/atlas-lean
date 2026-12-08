@@ -18373,6 +18373,7 @@
   "MathlibExt/GameTheory/AffineCongestionGamePoA": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
   "MathlibExt/GameTheory/ApproximateCore": {"to": "GameTheory/cooperative-games", "title": "Approximate Cores"},
   "MathlibExt/GameTheory/ApproximateCorrelatedSmoothness": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
+  "MathlibExt/GameTheory/ApproximateCorrelatedSmoothnessCost": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "MathlibExt/GameTheory/ApproximateNash": {"to": "GameTheory/noncooperative-games", "title": "Nash's theorem"},
   "MathlibExt/GameTheory/BackwardInduction": {"to": "GameTheory/noncooperative-games", "title": "Extensive-form, repeated and Bayesian games"},
   "MathlibExt/GameTheory/BackwardInductionNormalForm": {"to": "GameTheory/noncooperative-games", "title": "Extensive-form, repeated and Bayesian games"},
