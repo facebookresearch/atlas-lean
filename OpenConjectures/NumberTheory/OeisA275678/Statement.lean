@@ -57,7 +57,8 @@ Current status is qualified by the archived source; source allocation is not rel
 
 namespace OpenConjectures.NumberTheory.OeisA275678
 
-/-- Every positive integer has the displayed dyadic representation with x bounded by z. -/
+/-- Every positive integer is `4 ^ k * (1 + 4 * x ^ 2 + y ^ 2) + z ^ 2` for some natural numbers
+`k`, `x`, `y`, `z` with `x ≤ z`. -/
 def orderedDyadicFourSquareUniversality : Prop :=
   ∀ n : ℕ, 0 < n → ∃ k x y z : ℕ,
     n = 4 ^ k * (1 + 4 * x ^ 2 + y ^ 2) + z ^ 2 ∧ x ≤ z

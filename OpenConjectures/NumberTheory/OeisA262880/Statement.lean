@@ -66,7 +66,9 @@ def triangularCubicCoefficientPairs : Finset (ℕ × ℕ) :=
     (4, 10)
   ]))
 
-/-- Universal triangular-and-cubic representations for each listed coefficient pair. -/
+/-- For each pair `(b, c)` in `triangularCubicCoefficientPairs`, every positive integer is
+`w * (w + 1) / 2 + x ^ 3 + b * y ^ 3 + c * z ^ 3` for some natural numbers `w`, `x`, `y`, `z` with
+`0 < w`. -/
 def positiveTriangularCubicCoefficientUniversality : Prop :=
   ∀ n : ℕ, 0 < n → ∀ p : ℕ × ℕ, p ∈ triangularCubicCoefficientPairs →
     ∃ w x y z : ℕ, 0 < w ∧

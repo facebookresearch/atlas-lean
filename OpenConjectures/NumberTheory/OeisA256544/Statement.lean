@@ -56,7 +56,8 @@ Current status is qualified by the archived source; source allocation is not rel
 
 namespace OpenConjectures.NumberTheory.OeisA256544
 
-/-- Every nonnegative integer is a sum of three triangular quotients for each positive divisor. -/
+/-- For every positive integer `m`, every natural number is `T x / m + T y / m + T z / m` (floor
+division) for some natural numbers `x`, `y`, `z`, where `T x = x * (x + 1) / 2`. -/
 def triangularQuotientThreeSumUniversality : Prop :=
   ∀ m : ℕ, 0 < m → ∀ n : ℕ, ∃ x y z : ℕ,
     n = (x + 1).choose 2 / m + (y + 1).choose 2 / m + (z + 1).choose 2 / m

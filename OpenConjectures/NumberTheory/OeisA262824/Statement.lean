@@ -56,35 +56,43 @@ Current status is qualified by the archived source; source allocation is not rel
 
 namespace OpenConjectures.NumberTheory.OeisA262824
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + 3 * z ^ 3` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def squareCubicCubicTripleUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + 3 * z ^ 3
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + 4 * z ^ 3` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def squareTwoCubicsFourfoldCubicUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + 4 * z ^ 3
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + 5 * z ^ 3` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def squareTwoCubicsFivefoldCubicUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + 5 * z ^ 3
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + 6 * z ^ 3` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def squareTwoCubicsSixfoldCubicUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + 6 * z ^ 3
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + z ^ 4` for some natural numbers `w`, `x`,
+`y`, `z`. -/
 def squareTwoCubicsQuarticUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + z ^ 4
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + 3 * z ^ 4` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def squareTwoCubicsTripleQuarticUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + 3 * z ^ 4
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `w ^ 2 + x ^ 3 + 2 * y ^ 3 + 6 * z ^ 4` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def squareTwoCubicsSixfoldQuarticUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = w ^ 2 + x ^ 3 + 2 * y ^ 3 + 6 * z ^ 4
 
-/-- Universality over nonnegative integer variables of the displayed mixed-power form. -/
+/-- Every natural number is `2 * w ^ 2 + x ^ 3 + 4 * y ^ 3 + z ^ 4` for some natural numbers `w`,
+`x`, `y`, `z`. -/
 def doubleSquareTwoCubicsQuarticUniversality : Prop :=
   ∀ n : ℕ, ∃ w x y z : ℕ, n = 2 * w ^ 2 + x ^ 3 + 4 * y ^ 3 + z ^ 4
 

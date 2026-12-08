@@ -5163,7 +5163,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA256544/Statement.lean",
-      "imported_sha256": "e1ff77b06af50f708cc2e92acfb44e6d6bb943d3affbf2efefe3283d49caacfb",
+      "imported_sha256": "8d4151836bd7dc3525cc778cafe9be07bc2447b2e2fca8d912320b1ef170f743",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA256544.triangularQuotientThreeSumUniversality"
       ],
@@ -5228,7 +5228,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA262824/Statement.lean",
-      "imported_sha256": "73af8ec2ce12d34ef36997e42b92350d46350a967b0b3f4e886200d9ecca866e",
+      "imported_sha256": "9cf5796bb12bed9c696ec6fd8298be4af0c16235a7e7ecdbc2b4b066f461cd8f",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA262824.squareCubicCubicTripleUniversality",
         "OpenConjectures.NumberTheory.OeisA262824.squareTwoCubicsFourfoldCubicUniversality",
@@ -5307,7 +5307,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA262880/Statement.lean",
-      "imported_sha256": "32c71f4425e890b4d853f76e453c4f43d820826836fafac7043800bdda67a110",
+      "imported_sha256": "04514bad19b04516280b0be17ef770734676b9a0fea1d513039d9432b7e5781e",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA262880.positiveTriangularCubicCoefficientUniversality"
       ],
@@ -5372,7 +5372,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA275678/Statement.lean",
-      "imported_sha256": "b429470f256d6df33d95c4f1d5f3c99f827555cb8c632d7a744a5b62392b7f6d",
+      "imported_sha256": "7bfcbac67f890786d72d03214231825679b9ca06a3ae215363ecbc14035ec785",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA275678.orderedDyadicFourSquareUniversality"
       ],
