@@ -1,3 +1,3 @@
 # Displacement
 
-The displacement map whose Jacobian describes the noiseless density.
+The map `x ↦ x + (γ/η) ∇ₓ r(x, t)`.

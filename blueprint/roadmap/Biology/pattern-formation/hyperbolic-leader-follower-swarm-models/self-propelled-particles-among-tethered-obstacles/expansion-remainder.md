@@ -1,3 +1,3 @@
 # Expansion Remainder
 
-The remainder in the conditional-density expansion.
+The remainder `f - (F₀ + γF₁ + γ²F₂)`.

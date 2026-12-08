@@ -1,3 +1,3 @@
 # Tether Operator
 
-The spring and noise operator, with divergence expressed as a derivative trace.
+The operator `u ↦ ∇ₓ · ((x - y) u + δ ∇ₓ u)` (divergence as derivative trace).
