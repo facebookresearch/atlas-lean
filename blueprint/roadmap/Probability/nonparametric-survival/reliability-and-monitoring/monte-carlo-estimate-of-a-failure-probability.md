@@ -11,9 +11,9 @@ since the indicators are independent Bernoulli variables with the same mean $p$.
 at most $\delta$ when $n\ge \log(2/\delta)/(2\varepsilon^2)$. Absolute-error control need not be useful relative-error control when $p$
 is small; relative-error guarantees, importance sampling and variance reduction are outside this result.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Two-sided Hoeffding inequality for Bernoulli sums](../../concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
 
