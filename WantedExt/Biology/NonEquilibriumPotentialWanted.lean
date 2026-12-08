@@ -30,14 +30,18 @@ open MathlibExt.Biology.Dynamics.SystemsBiology
 open Filter MeasureTheory
 open scoped BigOperators
 
-/-- The deterministic birth polynomial, aggregating reactions with the same source. -/
+/-- The birth polynomial $b(u) = \sum_r \kappa_r u^{y_r}$, summed over the birth reactions
+$y_r S \to (y_r + 1) S$ (product count one more than the source count $y_r$); reactions with the
+same source add their rate constants. -/
 noncomputable def birthPolynomial {ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork Unit ρ) (κ : ρ → ℝ) : Polynomial ℝ := by
   classical
   exact ∑ r, if N.prod r () = N.src r () + 1 then
     Polynomial.monomial (N.src r ()) (κ r) else 0
 
-/-- The deterministic death polynomial, aggregating reactions with the same source. -/
+/-- The death polynomial $d(u) = \sum_r \kappa_r u^{y_r}$, summed over the death reactions
+$y_r S \to (y_r - 1) S$ (source count $y_r \ge 1$); reactions with the same source add their rate
+constants. -/
 noncomputable def deathPolynomial {ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork Unit ρ) (κ : ρ → ℝ) : Polynomial ℝ := by
   classical
@@ -52,8 +56,9 @@ noncomputable def birthRate {ρ : Type*} [Fintype ρ]
   exact ∑ r, if N.prod r () = N.src r () + 1 then
     propensity N (fun r => κ r * V / V ^ N.src r ()) r (fun _ => i) else 0
 
-/-- The unmodified death rate at volume `V`, with falling factorials vanishing below
-the source molecularity. -/
+/-- The death rate $q^V_i = \sum_r \kappa_r V^{1 - y_r}\, i(i-1)\cdots(i - y_r + 1)$ at volume $V$
+and count $i$, summed over the death reactions $y_r S \to (y_r - 1) S$, before the boundary
+modification; the falling factorial is $0$ when $i < y_r$. -/
 noncomputable def deathRate {ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork Unit ρ) (κ : ρ → ℝ) (V : ℝ) (i : ℕ) : ℝ := by
   classical
@@ -86,20 +91,21 @@ noncomputable def logRatio {ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork Unit ρ) (κ : ρ → ℝ) (u : ℝ) : ℝ :=
   Real.log ((birthPolynomial N κ).eval u / (deathPolynomial N κ).eval u)
 
-/-- The integral whose maximum supplies the stationary-law normalization. -/
+/-- The integral $\int_0^x \ln\big(b(u)/d(u)\big)\, du$ of the logarithm of the ratio of the birth
+and death polynomials, from $0$ to $x$. -/
 noncomputable def primitive {ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork Unit ρ) (κ : ρ → ℝ) (x : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..x, logRatio N κ u
 
-/-- The limiting non-equilibrium potential normalized at a maximizing concentration. -/
+/-- The function $x \mapsto -\int_{x_{\max}}^{x} \ln\big(b(u)/d(u)\big)\, du$ for a base point
+$x_{\max}$. -/
 noncomputable def potential {ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork Unit ρ) (κ : ρ → ℝ) (xMax x : ℝ) : ℝ :=
   -(∫ u in xMax..x, logRatio N κ u)
 
 /-- **Non-equilibrium potential of a finite one-species birth–death network.**
 Assume nonnegative rate constants, a positive birth and death reaction, and only unit
-birth/death increments. The degrees and leading coefficients of the aggregated birth
-and death polynomials are the largest active source molecularities and their rate constants.
+birth/death increments.
 If the death degree is larger, or the degrees agree and the leading death coefficient
 is larger, positive stationary laws exist for every positive volume. For any such family,
 the potential `-log π / V` converges at every positive concentration along every sequence
@@ -112,8 +118,8 @@ half-line assumptions. The lowest state `i₀` is fixed independently of volume:
 there are reflected and a missing birth is replaced by rate `1`. Interior rates are
 unchanged. This specifies the permitted nonabsorbing boundary modification without
 arbitrary volume-dependent boundary rates. No complex-balance assumption is made.
-The degree/coefficient condition is sufficient, not necessary; equal leading coefficients
-can also give summable stationary weights depending on lower-order terms.
+The degree/coefficient condition is sufficient; this declaration does not state whether it is
+necessary.
 
 Source: D. F. Anderson, G. Craciun, M. Gopalkrishnan and C. Wiuf,
 "Lyapunov Functions, Stationary Distributions, and Non-equilibrium Potential for Reaction
