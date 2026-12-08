@@ -28830,6 +28830,7 @@
   "WantedExt/GroupTheory/ZassenhausConjectureKourovka17Problem67Wanted": {"to": "GroupTheory/group-rings", "title": "Zassenhaus conjectures"},
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
+  "WantedExt/InformationTheory/CrossSpectralDensityMatrixWanted": {"to": "InformationTheory/signal-processing", "title": "Multivariate neural connectivity and spectral Granger causality", "folder": "multivariate-connectivity-and-spectral-granger"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/FirstOrderFilterFrequencyResponseWanted": {"to": "InformationTheory/signal-processing", "title": "Filters and frequency response"},
   "WantedExt/InformationTheory/FixedLengthCRCFramesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Bit-serial CRC and framing"},
