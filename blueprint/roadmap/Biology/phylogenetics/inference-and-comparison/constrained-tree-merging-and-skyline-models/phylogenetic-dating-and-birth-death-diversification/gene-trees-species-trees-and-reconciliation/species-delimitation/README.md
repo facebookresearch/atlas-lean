@@ -5,4 +5,5 @@ Species delimitation from genetic data partitions sampled sequences into putativ
 - [Multi-rate Poisson tree process](multi-rate-poisson-tree-process.md)
 - [Genealogical divergence index](genealogical-divergence-index.md)
 - [Nonparametric species delimitation cost](nonparametric-species-delimitation-cost.md)
+- [Delimited Species Tree](delimited-species-tree.md)
 - [Number of delimited species trees](number-of-delimited-species-trees.md)

@@ -15,8 +15,8 @@ runs by default in public repositories, and a required check that never reports
 blocks every PR. Merge groups run ci.yml's three required jobs on the standard
 runner, as pull requests do (ci.yml's `build` says why), so a mistyped label
 there would leave a merge group's check waiting for a runner that does not
-exist. The required checks are the ones listed under "How PRs merge" in
-CONTRIBUTING.md.
+exist. The required checks are the ones listed under "Required checks" in
+docs/infra/checks.md.
 
 Run with: python3 -m unittest discover -s scripts -p test_merge_queue_checks.py
 """
@@ -101,9 +101,8 @@ def check_name(job: str, body: list[str]) -> str:
 
 
 def documented_checks() -> list[str]:
-    text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-    section = text.split("\n## How PRs merge\n", 1)[1].split("\n## ", 1)[0]
-    listing = section.split("\n### Required checks\n", 1)[1].split("\n### ", 1)[0]
+    text = (ROOT / "docs" / "infra" / "checks.md").read_text(encoding="utf-8")
+    listing = text.split("\n## Required checks\n", 1)[1].split("\n## ", 1)[0]
     return re.findall(r"^- `([^`]+)`", listing, re.M)
 
 
