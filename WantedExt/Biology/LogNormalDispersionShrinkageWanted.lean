@@ -130,8 +130,8 @@ noncomputable def empiricalLocalFDR (π₀ : ℝ) (f₀ f : ℝ → ℝ) (t : �
 
 /-- Log-normal empirical-Bayes dispersion shrinkage for independent RNA-seq counts.
 The Gamma law is parameterized by shape and rate, the log-normal prior has positive
-variance, sample factors and biological means are positive, and each treatment group
-is nonempty. Finitely many genes and a positive number of pseudo-datasets are used.
+variance, sample factors, biological means and dispersions are positive, and each
+treatment group is nonempty. Finitely many genes and a positive number of pseudo-datasets are used.
 
 The statement records the negative-binomial marginal law, biological squared coefficient
 of variation, log-normal density, conditional log posterior up to a dispersion-independent
