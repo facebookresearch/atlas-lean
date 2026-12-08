@@ -25384,7 +25384,6 @@
   "WantedExt/Biology/EvolutionaryFitnessWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/ExpectedAdditiveFractionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/ExponentiallyScaledOddsWanted": {"to": "Biology/statistical-genetics", "title": "Genotyping and variant interpretation"},
-  "WantedExt/Biology/FamilialRelativeRiskExplainedWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Familial relative risk explained by common variants"},
   "WantedExt/Biology/FastGammaInactivationMomentsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/FastSlowProtocellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/FeinbergDecompositionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Common species embedded networks"},
