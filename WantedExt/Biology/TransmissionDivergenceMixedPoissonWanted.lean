@@ -31,8 +31,9 @@ open MeasureTheory ProbabilityTheory
 
 /-- The mixed-Poisson law of the transmission divergence: the generation-time law `W` mixed over
 the Poisson kernel `g ↦ Poisson(L * M * g)`, with genome length `L` and per-site per-day
-mutation rate `M`. This is the marginal law of `K` when `K | G ~ Poisson(L * M * G)` and
-`G ~ W`. -/
+mutation rate `M`.
+The theorem `transmission_divergence_mixed_poisson` states that it is the marginal law of
+`K` when `K | G ~ Poisson(L * M * G)` and `G ~ W`. -/
 noncomputable def transmissionDivergenceLaw (W : Measure ℝ) (L M : ℝ) : Measure ℕ :=
   W.bind fun g => poissonMeasure (Real.toNNReal (L * M * g))
 
@@ -53,9 +54,10 @@ If `G` is gamma with mean `m` and standard deviation `s`, then
 `Pr{K = 0} = (1 + L * M * s^2 / m)^{-m^2 / s^2}`.
 
 With within-host diversity, the total within-host coalescent time `C` (summed over both hosts)
-is added to the mixing distribution: `Kwh | (G + C) ~ Poisson(L * M * (G + C))`. The resulting
-count has the same moment formulas with `G + C` in place of `G`, a larger mean, a smaller
-probability of zero, and a heavier tail (`Pr{K ≥ n} ≤ Pr{Kwh ≥ n}` for every `n`).
+is added to the mixing distribution: `Kwh | (G + C) ~ Poisson(L * M * (G + C))`.
+The resulting count has the same mean and variance formulas with `G + C` in place of `G`, a
+mean at least `E K`, a probability of zero at most `Pr{K = 0}`, and a tail at least as heavy
+(`Pr{K ≥ n} ≤ Pr{Kwh ≥ n}` for every `n`).
 
 The conditional law is stated with `condDistrib`; the marginal Poisson mixture law
 `transmissionDivergenceLaw W L M` is a derived conclusion. Generation times are nonnegative
@@ -65,9 +67,14 @@ supplied by `ProbabilityTheory.mgf_gammaMeasure_of_lt`.
 
 Source: F. Campbell, C. Strang, N. Ferguson, A. Cori and T. Jombart, "When are pathogen
 genome sequences informative of transmission events?", PLoS Pathogens 14 (2018), e1006885,
-Results, "Transmission divergence", and Materials and methods, "Estimating transmission
-divergence from simulated outbreaks" and "Outbreak reconstruction", equation (1),
-https://doi.org/10.1371/journal.ppat.1006885. -/
+https://doi.org/10.1371/journal.ppat.1006885, for the model (Materials and methods,
+"Estimating transmission divergence from simulated outbreaks": mutations accumulate between
+the infections of a primary and a secondary case at a daily rate `L * M`, within-host
+diversity is negligible and the bottleneck is complete) and for the observation that
+transmission divergence "appears to follow a mixed Poisson distribution, with the mixing
+distribution of the Poisson rate determined by variation in the generation-, sampling- and
+coalescent times" (Results, "Transmission divergence"). The source does not print the
+moment, zero-class, gamma or comparison formulas above; they follow from that model. -/
 theorem_wanted transmission_divergence_mixed_poisson
     {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
