@@ -1,8 +1,6 @@
 # Public-Key Encryption Notions and Their Relations
 
 - [Bitwise encryption of multi-bit messages from single-bit CPA security](bitwise-encryption-multi-bit-cpa.md)
-- [Direct Bitwise Reduction](direct-bitwise-reduction.md)
-- [Bitwise encryption preserves CPA security with an ℓ-factor loss](pub-cpasecure-bitwise-scheme-direct.md)
 - [Circular Adversary](circular-adversary.md)
 - [Circular Exp](circular-exp.md)
 - [With Encrypted Secret Key](with-encrypted-secret-key.md)
