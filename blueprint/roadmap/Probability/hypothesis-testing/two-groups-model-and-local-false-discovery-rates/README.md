@@ -50,6 +50,41 @@
 - [q-value is monotone in the statistic](monotone-q-value.md)
 - [q-value equals the pFDR when the pFDR is monotone](q-value-eq-of-monotone.md)
 
+## The beta-uniform mixture of p-values and its log-likelihood-ratio score
+
+- [Beta-uniform mixture density](bum-density.md)
+- [Beta-uniform mixture log-likelihood](bum-log-lik.md)
+- [Maximum-likelihood estimate of the beta-uniform mixture](is-bummle.md)
+- [Beta-uniform mixture as a two-groups model](bum-model.md)
+- [Adjusted log-likelihood-ratio score](bum-score.md)
+- [Beta(a, 1) density](beta-pdfreal-shape-one.md)
+- [Mixture density of the two-groups form](mixture-density-bum-model.md)
+- [Laws of the two components](bum-model-null-law-alt-law.md)
+- [The mixture density is positive](bum-density-pos.md)
+- [Distribution function of the mixture](integral-bum-density.md)
+- [A maximum-likelihood estimate has nonnegative log-likelihood](nonneg-bum-log-lik.md)
+- [The score is the shifted log-likelihood ratio](bum-score-eq-log-div.md)
+- [The score as a difference of log density ratios](bum-score-eq-llr-sub.md)
+- [Positive scores mark P-values smaller than the threshold](bum-score-pos-iff.md)
+- [Negative scores mark P-values larger than the threshold](bum-score-neg-iff.md)
+- [The signal density tends to the uniform density as `a → 1`](tendsto-beta-pdfreal-shape-nhds-one.md)
+- [The score tends to zero as `a → 1`](tendsto-bum-score-nhds-one.md)
+- [The score tends to `-∞` as `τ → 0⁺`](tendsto-bum-score-nhds-gt-zero.md)
+- [All scores become positive as `τ → 1`](eventually-bum-score-pos-nhds-one.md)
+- [Expected score under the uniform law](integral-bum-score.md)
+- [When the expected score is negative](integral-bum-score-neg-iff.md)
+
+## Posterior expected false discovery rate and its largest controlled call set
+
+- [Posterior Expected FDR](posterior-expected-fdr.md)
+- [First Calls](first-calls.md)
+- [Bayes FDRCount](bayes-fdrcount.md)
+- [Posterior expectation of the false discovery proportion](integral-false-discovery-proportion.md)
+- [Card first Calls](card-first-calls.md)
+- [The first calls have the smallest total](sum-first-calls-le-sum.md)
+- [Running means of sorted error probabilities are nondecreasing](posterior-expected-fdr-first-calls-mono.md)
+- [The largest call set with controlled posterior expected FDR](bayes-fdrcount-spec.md)
+
 ## Related topics
 
 - [Benjamini–Hochberg procedure](../benjamini-hochberg-procedure/README.md): the frequentist false discovery rate control whose Bayesian reading is the tail-area false discovery rate $\operatorname{Fdr}$ (Efron 2008, Section 2).

@@ -1,4 +1,4 @@
-# Kourovka Problem 12.80(a) has a negative answer
+# Negation of Kourovka Problem 12.80(a), as a statement
 
 It is not true that for every prime $p$ and
 every finite group $G$ whose order is divisible by $p$, the number of irreducible complex characters
