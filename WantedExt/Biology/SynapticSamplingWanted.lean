@@ -26,19 +26,29 @@ namespace WantedExt.Biology.SynapticSamplingWanted
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal ProbabilityTheory
 
-/-- The continuous network parameters, with their usual Borel structure and Lebesgue measure. -/
+/-- The parameter space $\mathbb{R}^M$ of vectors $\theta = (\theta_1, \dots, \theta_M)$ of $M$ real
+network parameters, with its usual Borel structure and Lebesgue measure. -/
 abbrev Parameters (M : ℕ) := Fin M → ℝ
 
-/-- The posterior at a fixed input, normalized by its evidence. -/
+/-- The posterior density $p(\theta \mid x) = p(x, \theta) / \int p(x, \eta)\, d\eta$ of the
+parameters $\theta \in \mathbb{R}^M$ at a fixed input $x$: the joint density divided by its
+evidence, the Lebesgue integral of $p(x, \cdot)$ over $\mathbb{R}^M$ (the value is $0$ when that
+integral is $0$ or undefined). -/
 noncomputable def posterior {𝒳 : Type*} {M : ℕ}
     (joint : 𝒳 → Parameters M → ℝ) (x : 𝒳) (θ : Parameters M) : ℝ :=
   joint x θ / ∫ η, joint x η
 
-/-- The normalizing integral for the tempered posterior. -/
+/-- The normalizing integral $\mathcal{Z} = \int q(\theta)^{1/T}\, d\theta$ (Lebesgue integral over
+$\mathbb{R}^M$) of a function $q \colon \mathbb{R}^M \to \mathbb{R}$ at temperature $T$; with $q$
+the posterior it normalizes the tempered posterior (the value is $0$ when the integral is
+undefined). -/
 noncomputable def normalizer {M : ℕ} (q : Parameters M → ℝ) (T : ℝ) : ℝ :=
   ∫ θ, (q θ) ^ (1 / T)
 
-/-- The normalized tempered posterior density. -/
+/-- The normalized tempered density $\theta \mapsto q(\theta)^{1/T} / \mathcal{Z}$ on
+$\mathbb{R}^M$, where $\mathcal{Z} = \int q(\eta)^{1/T}\, d\eta$ is the normalizer, for a function
+$q$ (the posterior, for synaptic sampling) and a temperature $T$ (the value is $0$ when
+$\mathcal{Z} = 0$). -/
 noncomputable def temperedDensity {M : ℕ} (q : Parameters M → ℝ) (T : ℝ)
     (θ : Parameters M) : ℝ :=
   (q θ) ^ (1 / T) / normalizer q T
@@ -48,7 +58,11 @@ noncomputable def temperedLaw {M : ℕ} (q : Parameters M → ℝ) (T : ℝ) :
     Measure (Parameters M) :=
   volume.withDensity (fun θ => ENNReal.ofReal (temperedDensity q T θ))
 
-/-- The coordinate drift, including the Itô correction `T b'`. -/
+/-- The $i$-th coordinate of the drift of the synaptic-sampling dynamics, $b(\theta_i)\,
+\partial_{\theta_i} \log p(\theta) + b(\theta_i)\, \partial_{\theta_i} \log p(x \mid \theta) + T\,
+b'(\theta_i)$, for a prior $p(\theta)$, a likelihood $p(x \mid \theta)$ at a fixed input $x$, a
+sampling-speed function $b \colon \mathbb{R} \to \mathbb{R}$ and a temperature $T$; the last term is
+the Itô correction $T\, b'(\theta_i)$ (each derivative is read as $0$ where it does not exist). -/
 noncomputable def samplingDrift {𝒳 : Type*} {M : ℕ} (prior : Parameters M → ℝ)
     (likelihood : 𝒳 → Parameters M → ℝ) (x : 𝒳)
     (b : ℝ → ℝ) (T : ℝ) (θ : Parameters M) (i : Fin M) : ℝ :=
@@ -56,8 +70,12 @@ noncomputable def samplingDrift {𝒳 : Type*} {M : ℕ} (prior : Parameters M �
     b (θ i) * lineDeriv ℝ (fun η => Real.log (likelihood x η)) θ (Pi.single i 1) +
     T * deriv b (θ i)
 
-/-- The generator of the displayed Itô SDE. Its diagonal covariance is `2 T b(θᵢ)`,
-so the second-derivative coefficient is `T b(θᵢ)`. -/
+/-- The generator $\mathcal{L} f(\theta) = \sum_{i=1}^{M} \big( A_i(\theta)\, \partial_{\theta_i}
+f(\theta) + T\, b(\theta_i)\, \partial_{\theta_i}^2 f(\theta) \big)$ of the Itô SDE
+$d\theta_i = A_i(\theta)\, dt + \sqrt{2 T b(\theta_i)}\, dW_i$ ($i = 1, \dots, M$, independent
+Brownian motions $W_i$), where $A_i$ is the sampling drift: its diagonal covariance is
+$2 T b(\theta_i)$, so the second-derivative coefficient is $T b(\theta_i)$ (each derivative is read
+as $0$ where it does not exist). -/
 noncomputable def samplingGenerator {𝒳 : Type*} {M : ℕ} (prior : Parameters M → ℝ)
     (likelihood : 𝒳 → Parameters M → ℝ) (x : 𝒳)
     (b : ℝ → ℝ) (T : ℝ) (f : Parameters M → ℝ) (θ : Parameters M) : ℝ :=
