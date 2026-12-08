@@ -11,6 +11,8 @@ equivalently if and only if $f(e_1), f(e_2), f(e_3), f(e_4)$ are all different f
 ## Depends on
 
 - [Induced partition tree and the edge map of a supermatrix](induced-partition-tree-edge-map.md)
+- [Partial Terrace](partial-terrace.md)
+- [Full Terrace](full-terrace.md)
 
 ## Proof depends on
 

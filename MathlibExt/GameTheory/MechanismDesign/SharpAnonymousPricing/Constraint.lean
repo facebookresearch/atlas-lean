@@ -16,7 +16,8 @@ public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Laws
 
 Normalize `AP ≤ 1`. JQ add the deterministic buyer `Tri(1,1)` (value `1`), which leaves
 `AP(p)` unchanged for `p > 1` and caps it by `p ≤ 1` below, and the buyer `Tri(∞)`. With
-`Tri(∞)` present, constraint (C0) `AP(p) ≤ 1` for `p > 1` is equivalent to (C3)
+`Tri(∞)` present, at a price `p > 1` where every remaining buyer has `Fᵢ(p) > 0`, constraint
+(C0) `AP(p) ≤ 1` is equivalent to (C3)
 `∑ᵢ ln(1 + (1 - Fᵢ(p))/Fᵢ(p)) ≤ ln(p² / (p² - 1))`, which implies the relaxed constraint (C2)
 `∑ᵢ ln(1 + p (1 - Fᵢ(p))/Fᵢ(p)) ≤ R(p)` of Program (P1), via `ln(1 + p x) ≤ p ln(1 + x)`.
 
@@ -29,7 +30,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
 variable {n : ℕ}
 
-/-- AP with the `Tri(∞)` buyer prepended: `p (1 - p/(p+1) ∏ Fᵢ(p))`. -/
+/-- At `p ≥ 0`, AP with the `Tri(∞)` buyer prepended is `p (1 - p/(p+1) ∏ Fᵢ(p))`. -/
 theorem apRevenueAt_cons_triInf (μ : Fin n → Measure ℝ) {p : ℝ} (hp : 0 ≤ p) :
     apRevenueAt (Fin.cons triInf μ : Fin (n + 1) → Measure ℝ) p =
       p * (1 - p / (p + 1) * ∏ i, leftCDF (μ i) p) := by

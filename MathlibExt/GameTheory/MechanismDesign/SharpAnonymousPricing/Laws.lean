@@ -9,21 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Statement
+public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.RawRegular
+public import MathlibExt.GameTheory.MechanismDesign.TriangularValueLaw
 
 @[expose] public section
 
 /-! # The special laws of JQ: `Tri(∞)` and triangular laws
 
-Both laws are built as images of the uniform law on `[0, 1)` under their quantile functions, so
-they are honest probability measures on `ℝ` with finite values (no value `∞`).
-
-* `triInf` is `Tri(∞)` of JQ §2.5: `F(p) = p / (p + 1)` for `p ≥ 0`, revenue curve `r(q) = 1 - q`.
+* `triInf` is `Tri(∞)` of JQ §2.5, built as the image of `unitUniform` on `[0, 1)` under
+  `triInfQuantile`: `F(p) = p / (p + 1)` for `p ≥ 0`, extended revenue curve `r(q) = 1 - q`.
   It has unbounded support; `r(0) = 1` is a limit, attained by no finite price.
-* `triLaw v q` (`v > 0`, `0 < q < 1`) is `Tri(v, q)` of JQ §2.5 (Alaei et al.):
-  `F(p) = p(1 - q) / (p(1 - q) + v q)` on `[0, v]`, `F(p) = 1` for `p > v`; an atom of mass `q`
-  sits at `v`.
-
-We prove the left-continuous CDF values used by posted prices, and regularity of `Tri(∞)`. -/
+* `triLaw v q` (`v > 0`, `0 < q < 1`) reuses the canonical triangular law
+  `SingleItemPricing.triLaw` at top value `v` and scale `r = v * q / (1 - q)` (atom mass `q` at
+  `v`), transporting CDF, acceptance, and extended revenue-curve results to the sharp interface. -/
 
 open MeasureTheory Set Filter Topology
 
@@ -60,7 +58,8 @@ noncomputable def triInfQuantile (u : ℝ) : ℝ := u / (1 - u)
 lemma measurable_triInfQuantile : Measurable triInfQuantile :=
   measurable_id.div (measurable_const.sub measurable_id)
 
-/-- `Tri(∞)`: `F(p) = p / (p + 1)`. -/
+/-- `Tri(∞)` is the image of `unitUniform` under `triInfQuantile`; its left CDF at `p ≥ 0` is
+`p / (p + 1)`. -/
 noncomputable def triInf : Measure ℝ := unitUniform.map triInfQuantile
 
 instance : IsProbabilityMeasure triInf := by unfold triInf; infer_instance
@@ -145,70 +144,59 @@ theorem isRegular_triInf : IsRegular triInf := by
     have : b = 1 - a := by linarith
     subst this; nlinarith
 
-/-! ## Triangular laws `Tri(v, q)` -/
+/-! ## Triangular laws `Tri(v, q)` via `SingleItemPricing.triLaw` -/
 
-/-- Quantile function of `Tri(v, q)`. -/
-noncomputable def triQuantile (v q u : ℝ) : ℝ :=
-  if u < 1 - q then u * v * q / ((1 - q) * (1 - u)) else v
+/-- Parameter conversion to `SingleItemPricing.TriParam`: for top value `v > 0` and top-atom mass
+`q ∈ (0, 1)`, the canonical continuous-part scale is `r = v * q / (1 - q)`. -/
+noncomputable def triParam (v q : ℝ) (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
+    SingleItemPricing.TriParam :=
+  ⟨v, v * q / (1 - q), hv, div_pos (mul_pos hv hq0) (sub_pos.mpr hq1)⟩
 
-lemma measurable_triQuantile (v q : ℝ) : Measurable (triQuantile v q) := by
-  unfold triQuantile
-  refine Measurable.ite measurableSet_Iio ?_ measurable_const
-  exact ((measurable_id.mul_const _).mul_const _).div
-    (measurable_const.mul (measurable_const.sub measurable_id))
+/-- The triangular law `Tri(v, q)`: for `v > 0` and `0 < q < 1`, this is the canonical measure
+`SingleItemPricing.triLaw (triParam v q hv hq0 hq1)` with top value `v` and scale
+`r = v * q / (1 - q)` (atom mass `q` at `v`); outside that domain it defaults to
+`Measure.dirac v`. -/
+noncomputable def triLaw (v q : ℝ) : Measure ℝ :=
+  if h : 0 < v ∧ 0 < q ∧ q < 1 then
+    SingleItemPricing.triLaw (triParam v q h.1 h.2.1 h.2.2)
+  else Measure.dirac v
 
-/-- `Tri(v, q)`. -/
-noncomputable def triLaw (v q : ℝ) : Measure ℝ := unitUniform.map (triQuantile v q)
+instance (v q : ℝ) : IsProbabilityMeasure (triLaw v q) := by
+  unfold triLaw; split_ifs <;> infer_instance
 
-instance (v q : ℝ) : IsProbabilityMeasure (triLaw v q) := by unfold triLaw; infer_instance
-
-/-- For `v > 0`, `q > 0` and `0 ≤ u < 1 - q`, the triangular quantile function lies strictly
-below `v`. -/
-lemma triQuantile_lt {v q u : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hu0 : 0 ≤ u) (hu : u < 1 - q) :
-    u * v * q / ((1 - q) * (1 - u)) < v := by
-  have h1 : 0 < (1 - q) * (1 - u) := mul_pos (by linarith) (by linarith)
-  rw [div_lt_iff₀ h1]
-  nlinarith [mul_pos hv hq0]
+/-- On valid parameters `v > 0`, `0 < q < 1`, `triLaw v q` equals the canonical
+`SingleItemPricing.triLaw` with `θ.v = v` and `θ.r = v * q / (1 - q)`. -/
+theorem triLaw_eq_canonical {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
+    triLaw v q = SingleItemPricing.triLaw (triParam v q hv hq0 hq1) := by
+  unfold triLaw
+  exact dite_eq_left ⟨hv, hq0, hq1⟩
 
 /-- `Pr_{Tri(v,q)}[x < p] = p(1 - q) / (p(1 - q) + v q)` for `0 ≤ p ≤ v`. -/
 theorem triLaw_leftCDF {v q p : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 ≤ p)
     (hpv : p ≤ v) : leftCDF (triLaw v q) p = p * (1 - q) / (p * (1 - q) + v * q) := by
-  have hd : 0 < p * (1 - q) + v * q := by nlinarith [mul_pos hv hq0]
-  have hc1 : p * (1 - q) / (p * (1 - q) + v * q) ≤ 1 - q := by
-    rw [div_le_iff₀ hd]
-    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.mpr hpv) hq0.le) (by linarith : (0:ℝ) ≤ 1 - q)]
-  unfold leftCDF triLaw
-  refine map_unitUniform_real_Iio (measurable_triQuantile v q)
-    (div_nonneg (by nlinarith) hd.le) (by linarith) (fun u hu => ?_)
-  unfold triQuantile
-  split_ifs with h
-  · have h1 : 0 < (1 - q) * (1 - u) := mul_pos (by linarith) (by linarith [hu.2])
-    rw [div_lt_iff₀ h1, lt_div_iff₀ hd]
-    constructor <;> intro hh <;> nlinarith
-  · constructor
-    · intro hh; linarith
-    · intro hh; exact absurd (lt_of_lt_of_le hh hc1) h
+  rw [triLaw_eq_canonical hv hq0 hq1, leftCDF, measureReal_def, SingleItemPricing.triLaw_Iio]
+  have hnv : ¬ v < p := not_lt.mpr hpv
+  have h1q : 0 < 1 - q := sub_pos.mpr hq1
+  have hr : 0 < v * q / (1 - q) := div_pos (mul_pos hv hq0) h1q
+  simp only [triParam, hnv, ↓reduceIte, SingleItemPricing.triG, max_eq_left hp0]
+  rw [ENNReal.toReal_ofReal (div_nonneg hp0 (by linarith))]
+  have hden : p * (1 - q) + v * q ≠ 0 := by nlinarith [mul_pos hv hq0]
+  field_simp [h1q.ne', hden]
 
-/-- `Pr_{Tri(v,q)}[x < p] = 1` for `p > v`. -/
-theorem triLaw_leftCDF_of_lt {v q p : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hvp : v < p) :
+/-- `Pr_{Tri(v,q)}[x < p] = 1` for `v > 0`, `0 < q < 1`, and `p > v`. -/
+theorem triLaw_leftCDF_of_lt {v q p : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) (hvp : v < p) :
     leftCDF (triLaw v q) p = 1 := by
-  unfold leftCDF triLaw
-  refine map_unitUniform_real_Iio (measurable_triQuantile v q) zero_le_one le_rfl
-    (fun u hu => ?_)
-  refine ⟨fun _ => hu.2, fun _ => ?_⟩
-  unfold triQuantile
-  split_ifs with h
-  · exact lt_trans (triQuantile_lt hv hq0 hu.1 h) hvp
-  · exact hvp
+  rw [triLaw_eq_canonical hv hq0 hq1, leftCDF, measureReal_def, SingleItemPricing.triLaw_Iio]
+  simp [triParam, hvp]
 
-/-- `Pr_{Tri(v,q)}[x < v] = 1 - q`. -/
+/-- `Pr_{Tri(v,q)}[x < v] = 1 - q` for `v > 0` and `0 < q < 1`. -/
 lemma triLaw_leftCDF_self {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     leftCDF (triLaw v q) v = 1 - q := by
   rw [triLaw_leftCDF hv hq0 hq1 hv.le le_rfl]
   have : v * (1 - q) + v * q = v := by ring
   rw [this]; field_simp
 
-/-- `Pr_{Tri(v,q)}[x ≥ v] = q`: the atom at `v`. -/
+/-- `Pr_{Tri(v,q)}[x ≥ v] = q` for `v > 0` and `0 < q < 1`: the atom at `v`. -/
 lemma triLaw_real_Ici_self {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     (triLaw v q).real (Ici v) = q := by
   rw [← compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ]
@@ -219,127 +207,45 @@ lemma triLaw_real_Ici_self {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) 
 /-- For `v > 0` and `q ∈ (0, 1)`, `triLaw v q` puts zero measure on `(-∞, 0)`. -/
 lemma triLaw_nonneg {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     triLaw v q (Iio 0) = 0 := by
-  have h := triLaw_leftCDF hv hq0 hq1 le_rfl hv.le
-  unfold leftCDF at h
-  rw [measureReal_def] at h
-  simp only [zero_mul, zero_add, zero_div] at h
-  exact (ENNReal.toReal_eq_zero_iff _).mp h |>.resolve_right (measure_ne_top _ _)
+  rw [triLaw_eq_canonical hv hq0 hq1]
+  exact SingleItemPricing.triLaw_Iio_zero _
 
 /-- For `v > 0` and `q ∈ (0, 1)`, `triLaw v q` is a valid value law (`IsValueLaw`). -/
 theorem isValueLaw_triLaw {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     IsValueLaw (triLaw v q) := ⟨inferInstance, triLaw_nonneg hv hq0 hq1⟩
 
-/-! ### Regularity of `Tri(v, q)`: its revenue curve is a triangle -/
-
-lemma triLaw_quantilePrice_of_le {v q x : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1)
-    (hx0 : 0 < x) (hxq : x ≤ q) : quantilePrice (triLaw v q) x = v := by
-  unfold quantilePrice
-  have hset : {p : ℝ | 0 ≤ p ∧ leftCDF (triLaw v q) p ≤ 1 - x} = Icc 0 v := by
-    ext p
-    simp only [mem_ofPred_eq, mem_Icc]
-    constructor
-    · rintro ⟨hp, h⟩
-      refine ⟨hp, ?_⟩
-      by_contra hpv
-      rw [triLaw_leftCDF_of_lt hv hq0 (not_le.mp hpv)] at h
-      linarith
-    · rintro ⟨hp, hpv⟩
-      refine ⟨hp, ?_⟩
-      have hd : 0 < p * (1 - q) + v * q := by nlinarith [mul_pos hv hq0]
-      rw [triLaw_leftCDF hv hq0 hq1 hp hpv, div_le_iff₀ hd]
-      nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.mpr hpv) hq0.le)
-        (by linarith : (0:ℝ) ≤ 1 - q), mul_nonneg (sub_nonneg.mpr hxq) hd.le]
-  rw [hset, csSup_Icc hv.le]
-
-/-- For `v > 0`, `q ∈ (0, 1)` and `x ∈ [q, 1]`, computes `quantilePrice (triLaw v q) x`. -/
-lemma triLaw_quantilePrice_of_ge {v q x : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1)
-    (hqx : q ≤ x) (hx1 : x ≤ 1) :
-    quantilePrice (triLaw v q) x = v * q * (1 - x) / ((1 - q) * x) := by
-  have hx0 : 0 < x := lt_of_lt_of_le hq0 hqx
-  have hden : 0 < (1 - q) * x := mul_pos (by linarith) hx0
-  have hcv : v * q * (1 - x) / ((1 - q) * x) ≤ v := by
-    rw [div_le_iff₀ hden]
-    nlinarith [mul_nonneg hv.le (sub_nonneg.mpr hqx)]
-  have hc0 : 0 ≤ v * q * (1 - x) / ((1 - q) * x) :=
-    div_nonneg (mul_nonneg (mul_nonneg hv.le hq0.le) (by linarith)) hden.le
-  unfold quantilePrice
-  have hset : {p : ℝ | 0 ≤ p ∧ leftCDF (triLaw v q) p ≤ 1 - x} =
-      Icc 0 (v * q * (1 - x) / ((1 - q) * x)) := by
-    ext p
-    simp only [mem_ofPred_eq, mem_Icc]
-    constructor
-    · rintro ⟨hp, h⟩
-      refine ⟨hp, ?_⟩
-      by_cases hpv : p ≤ v
-      · have hd : 0 < p * (1 - q) + v * q := by nlinarith [mul_pos hv hq0]
-        rw [triLaw_leftCDF hv hq0 hq1 hp hpv, div_le_iff₀ hd] at h
-        rw [le_div_iff₀ hden]
-        nlinarith
-      · rw [triLaw_leftCDF_of_lt hv hq0 (not_le.mp hpv)] at h
-        linarith
-    · rintro ⟨hp, hpc⟩
-      refine ⟨hp, ?_⟩
-      have hpv : p ≤ v := le_trans hpc hcv
-      have hd : 0 < p * (1 - q) + v * q := by nlinarith [mul_pos hv hq0]
-      rw [triLaw_leftCDF hv hq0 hq1 hp hpv, div_le_iff₀ hd]
-      rw [le_div_iff₀ hden] at hpc
-      nlinarith
-  rw [hset, csSup_Icc hc0]
-
-/-- For `v > 0` and `q > 0`, posted-price revenue under `triLaw v q` tends to `0` as `p → ∞`. -/
-lemma triLaw_tendsto {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) :
+/-- For `v > 0` and `q ∈ (0, 1)`, posted-price revenue under `triLaw v q` tends to `0` as
+`p → ∞`. -/
+lemma triLaw_tendsto {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     Tendsto (fun p => p * (1 - leftCDF (triLaw v q) p)) atTop (𝓝 0) := by
   have heq : (fun p : ℝ => p * (1 - leftCDF (triLaw v q) p)) =ᶠ[atTop] fun _ => 0 := by
     filter_upwards [eventually_gt_atTop v] with p hp
-    rw [triLaw_leftCDF_of_lt hv hq0 hp]; ring
+    rw [triLaw_leftCDF_of_lt hv hq0 hq1 hp]; ring
   rw [tendsto_congr' heq]; exact tendsto_const_nhds
 
-/-- The revenue curve of `Tri(v, q)` is the triangle `min (v x) (v q (1 - x) / (1 - q))`. -/
+/-- `Tri(v, q)` is extended-regular (`IsRegular`), transported from
+`SingleItemPricing.isRegular_triLaw` via `extended_regular_of_raw`. -/
+theorem isRegular_triLaw {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
+    IsRegular (triLaw v q) := by
+  rw [triLaw_eq_canonical hv hq0 hq1]
+  exact extended_regular_of_raw (SingleItemPricing.triLaw_Iio_zero _)
+    (SingleItemPricing.isRegular_triLaw _)
+
+/-- The extended revenue curve of `Tri(v, q)` on `[0, 1]` is the triangle
+`min (v * x) (v * q * (1 - x) / (1 - q))`, transported from `SingleItemPricing.revenueCurve_triLaw`
+on `(0, 1]` and identified as `0` at `x = 0` from the high-price limit. -/
 theorem triLaw_revenueCurve {v q x : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1)
     (hx : x ∈ Icc (0 : ℝ) 1) :
     revenueCurve (triLaw v q) x = min (v * x) (v * q * (1 - x) / (1 - q)) := by
-  have h1q : 0 < 1 - q := by linarith
-  unfold revenueCurve
+  have h1q : 0 < 1 - q := sub_pos.mpr hq1
   by_cases h0 : x = 0
   · subst h0
-    simp only [↓reduceIte, (triLaw_tendsto hv hq0).limUnder_eq, mul_zero, sub_zero]
+    rw [revenueCurve, ite_eq_left rfl, (triLaw_tendsto hv hq0 hq1).limUnder_eq, mul_zero, sub_zero]
     exact (min_eq_left (div_nonneg (by nlinarith) h1q.le)).symm
-  · simp only [h0, ↓reduceIte]
-    have hx0 : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm h0)
-    by_cases hxq : x ≤ q
-    · rw [triLaw_quantilePrice_of_le hv hq0 hq1 hx0 hxq, mul_comm, min_eq_left]
-      rw [le_div_iff₀ h1q]
-      nlinarith [mul_nonneg hv.le (sub_nonneg.mpr hxq)]
-    · have hqx : q ≤ x := (not_le.mp hxq).le
-      rw [triLaw_quantilePrice_of_ge hv hq0 hq1 hqx hx.2, min_eq_right]
-      · field_simp
-      · rw [div_le_iff₀ h1q]
-        nlinarith [mul_nonneg hv.le (sub_nonneg.mpr hqx)]
-
-/-- `Tri(v, q)` is regular. -/
-theorem isRegular_triLaw {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
-    IsRegular (triLaw v q) := by
-  have h1q : 0 < 1 - q := by linarith
-  have hr := fun x (hx : x ∈ Icc (0 : ℝ) 1) => triLaw_revenueCurve hv hq0 hq1 hx
-  refine ⟨isValueLaw_triLaw hv hq0 hq1, ?_, ?_, ?_⟩
-  · rw [hr 0 ⟨le_rfl, zero_le_one⟩, mul_zero, sub_zero,
-      min_eq_left (div_nonneg (by nlinarith) h1q.le)]
-    exact triLaw_tendsto hv hq0
-  · refine ContinuousOn.congr (Continuous.continuousOn (by fun_prop)) hr
-  · refine ⟨convex_Icc 0 1, fun x hx y hy a b ha hb hab => ?_⟩
-    have hxy : a • x + b • y ∈ Icc (0 : ℝ) 1 := convex_Icc 0 1 hx hy ha hb hab
-    rw [hr x hx, hr y hy, hr _ hxy]
-    simp only [smul_eq_mul]
-    have hb' : b = 1 - a := by linarith
-    subst hb'
-    refine le_min ?_ ?_
-    · nlinarith [mul_le_mul_of_nonneg_left (min_le_left (v * x) (v * q * (1 - x) / (1 - q))) ha,
-        mul_le_mul_of_nonneg_left (min_le_left (v * y) (v * q * (1 - y) / (1 - q))) hb]
-    · have e : v * q * (1 - (a * x + (1 - a) * y)) / (1 - q) =
-          a * (v * q * (1 - x) / (1 - q)) + (1 - a) * (v * q * (1 - y) / (1 - q)) := by
-        field_simp; ring
-      rw [e]
-      nlinarith [mul_le_mul_of_nonneg_left (min_le_right (v * x) (v * q * (1 - x) / (1 - q))) ha,
-        mul_le_mul_of_nonneg_left (min_le_right (v * y) (v * q * (1 - y) / (1 - q))) hb]
+  · have hx0 : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm h0)
+    rw [← raw_revenueCurve_eq (isRegular_triLaw hv hq0 hq1) ⟨hx0, hx.2⟩,
+      triLaw_eq_canonical hv hq0 hq1, SingleItemPricing.revenueCurve_triLaw _ hx0 hx.2]
+    simp only [triParam]
+    congr 1; ring
 
 end MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
