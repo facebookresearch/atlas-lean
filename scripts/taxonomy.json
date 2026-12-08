@@ -25879,6 +25879,7 @@
   "WantedExt/CategoryTheory/FilteredComplexesWanted": {"to": "CategoryTheory/homological-algebra/spectral-sequences", "title": "Filtered complexes"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Chemistry/CatalystSlabEffectivenessWanted": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
+  "WantedExt/Chemistry/ColdPointDominanceHeatingDoseWanted": {"to": "Chemistry/chemical-kinetics", "title": "Thermal inactivation kinetics"},
   "WantedExt/Chemistry/ExitAgeDistributionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/FirstOrderConversionComparisonWanted": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},
