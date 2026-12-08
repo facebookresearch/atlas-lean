@@ -191470,6 +191470,7 @@
 "WantedExt.Biology.SEIRDropletFomiteWanted.sheddingPerCase": "672252f136e27b68",
 "WantedExt.Biology.SEIRDropletFomiteWanted.transitionMatrix": "01d809fb5f9880b6",
 "WantedExt.Biology.SEIRDropletFomiteWanted.vectorField": "2333b45b6835705c",
+"WantedExt.Biology.SEIRFinalSizeWanted.final_size_lambertW": "7804da0607c53e56",
 "WantedExt.Biology.SIRClusterDualityWanted.Configuration": "e44c7aff49ef65b1",
 "WantedExt.Biology.SIRClusterDualityWanted.DualState": "77860d29e9423f4d",
 "WantedExt.Biology.SIRClusterDualityWanted.IsDualSemigroup": "d872c64da615eed0",
