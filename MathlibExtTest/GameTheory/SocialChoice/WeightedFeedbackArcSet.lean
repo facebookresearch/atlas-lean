@@ -16,7 +16,7 @@ import Mathlib.Algebra.BigOperators.Fin
 * For the transitive tournament on three vertices, the order that agrees with every arc has cost
   `0`, so it is optimal.
 * For the cyclic tournament on three vertices, every strict total order has cost at least `1`.
-* For a single ranking, the ranking has cost `0` for its Kemeny–Young instance.
+* For a single ranking, the ranking has cost `0` for its Kemeny–Young instance, so it is optimal.
 * The two Kemeny–Young weights of a pair of distinct vertices sum to `1`.
 -/
 
@@ -66,8 +66,13 @@ example (r : StrictTotalOrder (Fin 3)) :
   exact absurd (r.trans (r.trans a b) c) (r.irrefl 0)
 
 example : (WeightedFASInstance.kemenyYoung ![ltOrder]).cost ltOrder = 0 := by
-  rw [WeightedFASInstance.kemenyYoung_cost_eq_kendallTau]
-  simp [kendallTau_self]
+  rw [WeightedFASInstance.kemenyYoung_cost]
+  simp [kemenyScore, kendallTau_self]
+
+example : (WeightedFASInstance.kemenyYoung ![ltOrder]).IsOptimal ltOrder :=
+  WeightedFASInstance.isOptimal_of_cost_eq_zero (by
+    rw [WeightedFASInstance.kemenyYoung_cost]
+    simp [kemenyScore, kendallTau_self])
 
 example {m : ℕ} [NeZero m] (π : Fin m → StrictTotalOrder (Fin 3)) {x y : Fin 3} (h : x ≠ y) :
     (WeightedFASInstance.kemenyYoung π).w x y + (WeightedFASInstance.kemenyYoung π).w y x = 1 :=

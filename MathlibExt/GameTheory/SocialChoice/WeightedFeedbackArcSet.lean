@@ -30,18 +30,20 @@ order places the other way round. This module defines
 * the Kemeny–Young instance of a list of rankings (`WeightedFASInstance.kemenyYoung`), whose weight
   `w x y` is the fraction of the rankings that place `x` before `y`;
 
-and proves that the cost of an order for a Kemeny–Young instance is its average number of pairwise
-disagreements with the rankings (`WeightedFASInstance.kemenyYoung_cost`).
+and proves that the cost of an order for a Kemeny–Young instance is its Kemeny score divided by the
+number of rankings, its average number of pairwise disagreements with the rankings
+(`WeightedFASInstance.kemenyYoung_cost`).
 
 ## Conventions
 
 The source fixes a constant `b ∈ (0, 1]` and a finite set of vertices. Here `b` is any real number,
 the instances are defined for every type of vertices, finite where a cost is taken, and the weights
-`w x x` play no role. Orders and rankings are main's `MathlibExt.Order.StrictTotalOrder`, as for the
-rankings of `MathlibExt.GameTheory.SocialChoice.VotingRules`. The number of pairs on which a ranking
-and an order disagree is stated directly in `kemenyYoung_cost`; it is main's Kendall tau distance
-(`kemenyYoung_cost_eq_kendallTau`). The polynomial-time approximation scheme of the source (Theorem
-1) is not stated here.
+`w x x` are unconstrained. Orders and rankings are the strict total orders
+`MathlibExt.Order.StrictTotalOrder`, as for the rankings of
+`MathlibExt.GameTheory.SocialChoice.VotingRules`, whose Kendall tau distance `kendallTau` and Kemeny
+score `kemenyScore` state `kemenyYoung_cost`; `kemenyYoung_isOptimal_iff` identifies the optimal
+orders of a Kemeny–Young instance with the Kemeny rankings `IsKemenyRanking` of that module. The
+polynomial-time approximation scheme of the source (Theorem 1) is not stated here.
 
 ## References
 
@@ -58,9 +60,9 @@ namespace MathlibExt.GameTheory.SocialChoice.WeightedFeedbackArcSet
 open MathlibExt.Order Finset
 
 /-- **Instances of weighted feedback arc set on tournaments.** For a set `V` of vertices and a real
-number `b`, an instance consists of weights `w x y`, one for each ordered pair of vertices, with
-`w x y ≥ 0` and `b ≤ w x y + w y x ≤ 1` for all distinct vertices `x` and `y`. The weights `w x x`
-play no role.
+number `b`, an instance consists of real weights `w x y`, one for each ordered pair of vertices,
+with `w x y ≥ 0` and `b ≤ w x y + w y x ≤ 1` for all distinct vertices `x` and `y`; the weights
+`w x x` are unconstrained.
 
 Source: introduced here, for the instances of Weighted FAS Tournament of Kenyon-Mathieu and Schudy
 (STOC 2007, ACM, https://doi.org/10.1145/1250790.1250806, Section 1, Problem 1; the camera-ready
@@ -207,19 +209,10 @@ private theorem sum_card_eq [Fintype V] {m : ℕ} (π : Fin m → StrictTotalOrd
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   by_cases h : r.lt y x <;> simp [h]
 
+-- The cost of an order for a Kemeny–Young instance, with the disagreements counted pair by pair.
 open scoped Classical in
-/-- **The cost of an order for a Kemeny–Young instance is its average number of disagreements.** For
-a finite set `V` of vertices, rankings `π_1, …, π_m` of `V` with `m ≥ 1` and a strict total order
-`<` on `V`, the cost of `<` for the Kemeny–Young instance of the rankings is `(d_1 + ⋯ + d_m) / m`,
-where `d_j` is the number of ordered pairs `(x, y)` of vertices that `π_j` places with `x` before
-`y` and `<` with `y < x`: the number of pairs of vertices on which `π_j` and `<` disagree.
-
-Source: derived here, for the Kemeny–Young rank aggregation of Kenyon-Mathieu and Schudy (STOC 2007,
-ACM, https://doi.org/10.1145/1250790.1250806, Section 1; the camera-ready version (the version
-read)), which is stated there as finding a ranking of minimum average number of pairs of vertices in
-different orders from the input rankings. -/
-theorem kemenyYoung_cost [Fintype V] {m : ℕ} [NeZero m] (π : Fin m → StrictTotalOrder V)
-    (r : StrictTotalOrder V) :
+private theorem cost_kemenyYoung_eq_card [Fintype V] {m : ℕ} [NeZero m]
+    (π : Fin m → StrictTotalOrder V) (r : StrictTotalOrder V) :
     (kemenyYoung π).cost r =
       (∑ j, ((univ ×ˢ univ).filter fun p : V × V =>
         (π j).lt p.1 p.2 ∧ r.lt p.2 p.1).card : ℝ) / m := by
@@ -234,13 +227,31 @@ theorem kemenyYoung_cost [Fintype V] {m : ℕ} [NeZero m] (π : Fin m → Strict
     exact div_mul_cancel₀ _ hm
   · simp [h]
 
--- The number of disagreements is main's Kendall tau distance.
 open scoped Classical in
-theorem kemenyYoung_cost_eq_kendallTau [Fintype V] [DecidableEq V] {m : ℕ} [NeZero m]
+/-- **The cost of an order for a Kemeny–Young instance is its average number of disagreements.** For
+a finite set `V` of vertices, rankings `π_1, …, π_m` of `V` with `m ≥ 1` and a strict total order
+`<` on `V`, the cost of `<` for the Kemeny–Young instance of the rankings is `K / m`, where `K` is
+the Kemeny score of `<` for the rankings: the sum over `j` of the Kendall tau distance between `π_j`
+and `<`, the number of pairs of vertices on which they disagree.
+
+Source: derived here, for the Kemeny–Young rank aggregation of Kenyon-Mathieu and Schudy (STOC 2007,
+ACM, https://doi.org/10.1145/1250790.1250806, Section 1; the camera-ready version (the version
+read)), which is stated there as finding a ranking of minimum average number of pairs of vertices in
+different orders from the input rankings. -/
+theorem kemenyYoung_cost [Fintype V] [DecidableEq V] {m : ℕ} [NeZero m]
     (π : Fin m → StrictTotalOrder V) (r : StrictTotalOrder V) :
-    (kemenyYoung π).cost r = (∑ j, (kendallTau (π j) r : ℝ)) / m := by
-  rw [kemenyYoung_cost]
+    (kemenyYoung π).cost r = (kemenyScore π r : ℝ) / m := by
+  rw [cost_kemenyYoung_eq_card, kemenyScore, Nat.cast_sum]
   rfl
+
+-- The optimal orders of a Kemeny–Young instance are the Kemeny rankings of its rankings.
+open scoped Classical in
+theorem kemenyYoung_isOptimal_iff [Fintype V] [DecidableEq V] {m : ℕ} [NeZero m]
+    (π : Fin m → StrictTotalOrder V) (r : StrictTotalOrder V) :
+    (kemenyYoung π).IsOptimal r ↔ IsKemenyRanking π r := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne m)
+  simp only [IsOptimal, IsKemenyRanking, kemenyYoung_cost, div_le_div_iff_of_pos_right hm,
+    Nat.cast_le]
 
 end WeightedFASInstance
 
