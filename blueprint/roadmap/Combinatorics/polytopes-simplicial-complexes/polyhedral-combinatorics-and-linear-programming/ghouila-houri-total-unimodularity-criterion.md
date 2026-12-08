@@ -19,18 +19,6 @@ $$
 
 For $m = 0$ or $n = 0$ all three conditions hold vacuously.
 
-## Proof idea
-
-Equivalence of (2) and (3) follows immediately from transposition, which preserves total unimodularity. For (2) $\Rightarrow$ (1), proceed by induction on the order $k$ of a square submatrix $B$ of $A$. For $k = 1$, taking $R$ to be a single row shows every entry of $A$ lies in $\{-1, 0, 1\}$. For $k \ge 2$, if $\det(B) \ne 0$, by the induction hypothesis every $(k - 1) \times (k - 1)$ cofactor of $B$ lies in $\{-1, 0, 1\}$, so $y^\top = e_1^\top \operatorname{adj}(B) \in \{-1, 0, 1\}^k$ satisfies $y^\top B = \det(B) e_1^\top \ne 0$. Hence $y \ne 0$, so $R = \operatorname{supp}(y) = \{i : y_i \ne 0\}$ is nonempty and any Ghouila–Houri signing $s \in \{-1, 1\}^R$ (extended by $0$ outside $R$) is nonzero and satisfies $s \equiv y \pmod{2}$. Since $B$ is nonsingular, $s^\top B \ne 0$; its entries $2, \dots, k$ lie in $\{-1, 0, 1\}$ and are even (as $s^\top B \equiv y^\top B = \det(B) e_1^\top \pmod{2}$), so they are $0$, leaving $s^\top B = \pm e_1^\top$. Therefore $s = \pm y / \det(B)$, and comparing any nonzero coordinate gives $1 = 1 / |\det(B)|$, hence $|\det(B)| = 1$. For (1) $\Rightarrow$ (2), fix $R$ and let $u = A_R^\top \mathbf{1}$ and consider the totally unimodular polytope of $z \in [0, 1]^R$ satisfying $\lfloor u_j / 2 \rfloor \le (A_R^\top z)_j \le \lceil u_j / 2 \rceil$ for each $j$; since $z = \frac{1}{2} \mathbf{1}$ is feasible, integrality of vertices yields $z \in \{0, 1\}^R$, and $s = 2z - \mathbf{1} \in \{-1, 1\}^R$ satisfies $A_R^\top s \in \{-1, 0, 1\}^n$.
-
-## Depends on
-
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-
-## Proof depends on
-
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-
 ## Sources
 
 - A. Ghouila-Houri, "Caractérisation des matrices totalement unimodulaires", *Comptes Rendus Hebdomadaires des Séances de l'Académie des Sciences* 254 (1962), 1192–1194, <https://gallica.bnf.fr/ark:/12148/bpt6k32062/f1250.item>
