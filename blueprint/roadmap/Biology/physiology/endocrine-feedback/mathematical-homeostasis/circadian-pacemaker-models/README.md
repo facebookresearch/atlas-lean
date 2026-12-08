@@ -11,6 +11,7 @@ Models of the circadian pacemaker: phase models of coupled clock neurons in the 
 - [Two-population phase model of the SCN](two-population-phase-model-of-the-scn.md)
 - [Phase in hours after light onset](phase-hours.md)
 - [Rectangular light–dark cycle](rectangular-light.md)
+- [Entrainment map](entrainment-map.md)
 - [Smooth approximation of a light–dark cycle](is-smooth-light-dark-approximation.md)
 - [Directed crossing of a Poincaré section](crosses-section.md)
 - [First return to a Poincaré section](is-first-return.md)

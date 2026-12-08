@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Physiology.EntrainmentMap
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
@@ -21,16 +22,7 @@ public import Mathlib.Tactic.NormNum
 namespace WantedExt.Biology.EntrainmentMapWanted
 
 open scoped Topology ContDiff
-
-/-- **Phase in hours after light onset.** Hours after light onset, represented in `[0, 24)`. -/
-noncomputable def phaseHours (x : AddCircle (24 : ℝ)) : ℝ :=
-  letI : Fact (0 < (24 : ℝ)) := ⟨by norm_num⟩
-  (AddCircle.equivIco (24 : ℝ) 0 x).val
-
-/-- **Rectangular light–dark cycle.** Ideal `N : (24 - N)` light–dark cycle; zero denotes
-darkness and one denotes light. -/
-noncomputable def rectangularLight (N t : ℝ) : ℝ :=
-  if phaseHours (t : AddCircle (24 : ℝ)) < N then 1 else 0
+open Domains.Biology.Physiology.EntrainmentMap
 
 /-- **Smooth approximation of a light–dark cycle.** A smooth, 24-hour periodic, `[0,1]`-valued
 stimulus agreeing with the rectangular wave on the light plateau `[δ, N - δ]` and dark plateau
@@ -72,28 +64,23 @@ def StableFixedPoint (piMap : AddCircle (24 : ℝ) → AddCircle (24 : ℝ))
     (∀ᶠ y in 𝓝 a, (p y : AddCircle (24 : ℝ)) = piMap (y : AddCircle (24 : ℝ))) ∧
     HasDerivAt p d a ∧ |d| < 1
 
-/-- The entrainment map of a circadian oscillator `u̇ = F(u, f(t))` forced by a smooth
-24-hour `N : (24 - N)` light–dark stimulus. The reference periodic solution crosses the
-chosen piece of `uᵢ = c` in the prescribed direction once per period, at `uStar`.
-Every evaluation restarts at this same state at the specified light phase. Assuming a
-next directed crossing exists, its positive first-return time `ρ` defines
-`Π(x) = (x + ρ(x)) mod 24`, with the stated open-branch formula for every natural `k`.
-The phase domain identifies zero and 24, including exact multiples in the modulo rule.
+/-- **Entrainment map of a forced circadian oscillator.** Let `u̇ = F(u, f(t))` be forced by a
+smooth 24-hour `N : (24 - N)` light–dark stimulus `f`, which equals the rectangular wave on
+nonempty light and dark plateaus outside transition windows of positive width `δ` about phases
+zero (identified with 24) and `N`, with `2 * δ < N` and `2 * δ < 24 - N`; phase zero references
+light onset. The reference periodic solution crosses the chosen piece of `uᵢ = c` in the
+prescribed direction once per period, at `uStar`. Every evaluation restarts at this same state
+at the specified light phase, and `ρ x` is the positive time to the next directed crossing,
+assumed to exist. Then the entrainment map `Π = entrainmentMap ρ` satisfies
+`Π(x) = (x + ρ(x)) mod 24` in phase hours, and `Π(x) = x + ρ(x) - 24 k` whenever
+`24 k < x + ρ(x) < 24 (k + 1)` for a natural `k` and `x ∈ [0, 24]`, with zero and 24 identified.
 
-Iteration gives the source's approximation to phases at successive section crossings
-of one trajectory; no error bound or equality with that trajectory is asserted.
-A fixed point with a differentiable local lift and derivative of absolute value less
-than one is called stable and is read as an estimate of a one-to-one locking phase.
-The definition does not assert that every fixed point has return time 24.
-The smooth-approximation hypothesis constrains the stimulus itself to equal the
-rectangular wave on nonempty light and dark plateaus, outside transition windows of
-positive width `δ` about phases zero (identified with 24) and `N`, with
-`2 * δ < N` and `2 * δ < 24 - N`. Phase zero references light onset.
+The source defines the map by these formulas.
 
 Source: C. O. Diekman and A. Bose, "Entrainment Maps", Journal of Biological Rhythms
 31(6) (2016), 598–616, Introduction, Eq. (1), and Materials and Methods,
 "The Entrainment Map Π", https://doi.org/10.1177/0748730416662965. -/
-public def_wanted entrainmentMap (n : ℕ) (N : ℝ)
+public theorem_wanted phaseHours_entrainmentMap (n : ℕ) (N : ℝ)
     (F : (Fin n → ℝ) → ℝ → Fin n → ℝ) (f : ℝ → ℝ)
     (hStimulus : IsSmoothLightDarkApproximation N f)
     (P : Set (Fin n → ℝ)) (i : Fin n) (c direction : ℝ)
@@ -110,21 +97,12 @@ public def_wanted entrainmentMap (n : ℕ) (N : ℝ)
       (fun t u => F u (f (phaseHours x + t))) (Set.Ici 0))
     (ρ : AddCircle (24 : ℝ) → ℝ)
     (hReturn : ∀ x, IsFirstReturn P i c direction (trajectory x) (ρ x)) :
-    {piMap : AddCircle (24 : ℝ) → AddCircle (24 : ℝ) //
-      (∀ x, piMap x = x + (ρ x : AddCircle (24 : ℝ))) ∧
-      (∀ x, phaseHours (piMap x) =
-        toIcoMod (by norm_num : (0 : ℝ) < 24) 0 (phaseHours x + ρ x)) ∧
-      (∀ x ∈ Set.Icc (0 : ℝ) 24, ∀ k : ℕ,
-        24 * (k : ℝ) < x + ρ (x : AddCircle (24 : ℝ)) →
-        x + ρ (x : AddCircle (24 : ℝ)) < 24 * ((k : ℝ) + 1) →
-        phaseHours (piMap (x : AddCircle (24 : ℝ))) =
-          x + ρ (x : AddCircle (24 : ℝ)) - 24 * (k : ℝ)) ∧
-      (((0 : ℝ) : AddCircle (24 : ℝ)) = ((24 : ℝ) : AddCircle (24 : ℝ))) ∧
-      (∀ (x : AddCircle (24 : ℝ)) (j : ℕ), (piMap^[j + 1]) x = piMap ((piMap^[j]) x)) ∧
-      ∀ x, StableFixedPoint piMap x ↔
-        piMap x = x ∧ ∃ (a d : ℝ) (p : ℝ → ℝ),
-          (a : AddCircle (24 : ℝ)) = x ∧
-          (∀ᶠ y in 𝓝 a, (p y : AddCircle (24 : ℝ)) = piMap (y : AddCircle (24 : ℝ))) ∧
-          HasDerivAt p d a ∧ |d| < 1}
+    (∀ x, phaseHours (entrainmentMap ρ x) =
+      toIcoMod (by norm_num : (0 : ℝ) < 24) 0 (phaseHours x + ρ x)) ∧
+    (∀ x ∈ Set.Icc (0 : ℝ) 24, ∀ k : ℕ,
+      24 * (k : ℝ) < x + ρ (x : AddCircle (24 : ℝ)) →
+      x + ρ (x : AddCircle (24 : ℝ)) < 24 * ((k : ℝ) + 1) →
+      phaseHours (entrainmentMap ρ (x : AddCircle (24 : ℝ))) =
+        x + ρ (x : AddCircle (24 : ℝ)) - 24 * (k : ℝ))
 
 end WantedExt.Biology.EntrainmentMapWanted
