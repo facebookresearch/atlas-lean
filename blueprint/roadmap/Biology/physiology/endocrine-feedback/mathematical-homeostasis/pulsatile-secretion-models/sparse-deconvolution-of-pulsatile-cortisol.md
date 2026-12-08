@@ -28,7 +28,7 @@ The bounds $15$–$22$ on the number of secretory events per day and $4\theta_2\
 
 ## Expansion
 
-This page defines a model and an estimation method; it states no theorem, and the source gives no convergence proof for the coordinate descent. The source's constraints, written as $C\theta\le b$, are $4\theta_2\le\theta_1$ and $\theta\ge0$; they admit $\theta_1=\theta_2=0$, where the impulse response $\frac{\theta_1}{\theta_1-\theta_2}(e^{-\theta_2s}-e^{-\theta_1s})$ is undefined. This page restricts the feasible set to $\theta_1>\theta_2\ge0$, on which the response is defined, and does not treat the degenerate point. The existence and uniqueness of the coordinate-step minimizers and the convergence of the iteration are not asserted.
+This page defines a model and an estimation method; it states no theorem, and the source gives no convergence proof for the coordinate descent. The source assumes that the infusion rate is at least four times the clearance rate and that neither rate is negative; the page assumes $\theta_1>\theta_2\ge0$ together with $4\theta_2\le\theta_1$. The existence and uniqueness of the coordinate-step minimizers and the convergence of the iteration are not asserted.
 
 ## Sources
 
