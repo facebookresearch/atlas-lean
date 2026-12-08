@@ -2663,6 +2663,7 @@
   "WantedExt/Physics/VorticityEquationWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/WahbaLossWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude and reaction wheels"},
   "WantedExt/Physics/WheatstoneBridgeWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout", "folder": "resistive-readout"},
+  "WantedExt/Physics/ZeroingCBFRobustnessWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Probability/AbsoluteSpectralGapWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
   "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/MarkovPathMeasureWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},

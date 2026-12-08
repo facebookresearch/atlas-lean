@@ -195170,6 +195170,7 @@
 "WantedExt.Physics.wahba_loss_function": "148989df39441489",
 "WantedExt.Physics.weakIntegrand": "40679cad604ce6be",
 "WantedExt.Physics.wheatstoneBridge_outputVoltage": "049136e7c56715a3",
+"WantedExt.Physics.zeroing_cbf_input_to_state_safety": "acbc01a7dabefa08",
 "WantedExt.Probability.AffineMinimumMeanSquareError.affineMinimumMeanSquareError": "be64025e44f81506",
 "WantedExt.Probability.AffineMinimumMeanSquareError.gaussianSquareAffineCounterexample": "0d32a9cfe3a4b8af",
 "WantedExt.Probability.BlockMaximaAndThresholdExcesses.extractBlockMaximaAndStrictThresholdExcesses": "6a65a4cb93341066",
