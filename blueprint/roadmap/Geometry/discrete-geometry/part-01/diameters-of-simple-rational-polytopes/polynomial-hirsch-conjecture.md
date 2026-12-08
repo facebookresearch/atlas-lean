@@ -12,7 +12,7 @@ For a convex polytope $P$, write $f(P)$ for its number of facets and $D(P)$ for 
 
 ## Remarks
 
-The polynomial question is weaker than the original linear Hirsch bound. Santos's counterexample to that linear bound does not by itself decide the polynomial question. Santos notes that for fixed dimension and facet count the maximum diameter is attained by a simple polytope (Section 1). A counterexample among simple rational polytopes is in particular a counterexample to a proposed bound for all polytopes. [From diameter growth to a polynomial Hirsch counterexample](from-diameter-growth-to-a-hirsch-counterexample.md) explains that deduction, separately from the proposed construction of a family with superpolynomial diameters.
+The polynomial question is weaker than the original linear Hirsch bound. Santos's counterexample to that linear bound does not by itself decide the polynomial question. Santos notes that for fixed dimension and facet count the maximum diameter is attained by a simple polytope (Section 1). See also [Combinatorial diameter of a polytope](combinatorial-diameter-of-a-polytope.md).
 
 ## Sources
 
