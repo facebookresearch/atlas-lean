@@ -220,6 +220,15 @@ theorem coimageTargetBoundary_comp_kernelHomologyMap (f : K ⟶ L)
   rw [Category.assoc, coimageBoundary_comp_kernelHomologyMap,
     comp_zero]
 
+/-- The coimage projection followed by the coimage-to-target homology isomorphism.
+
+Under the coimage-to-target quasi-isomorphism, H_i(K) → H_i(coim f) → H_i(L) equals H_i(f). -/
+private theorem homologyMap_coimage_π_comp_coimageHomologyIsoTarget_hom (f : K ⟶ L)
+    (h : QuasiIso (Abelian.factorThruCoimage f)) (i : ι) :
+    homologyMap (Abelian.coimage.π f) i ≫ (coimageHomologyIsoTarget f h i).hom =
+      homologyMap f i := by
+  rw [coimageHomologyIsoTarget_hom, ← homologyMap_comp, Abelian.coimage.fac]
+
 /-- The original morphism on homology is killed by the transported boundary.
 
 Under the coimage-to-target quasi-isomorphism, H_i(f) followed by the target boundary is zero. -/
@@ -228,14 +237,9 @@ theorem homologyMap_comp_coimageTargetBoundary (f : K ⟶ L)
     (h : QuasiIso (Abelian.factorThruCoimage f))
     (i j : ι) (hij : c.Rel i j) :
     homologyMap f i ≫ coimageTargetBoundary f h i j hij = 0 := by
-  let _ : QuasiIso (Abelian.factorThruCoimage f) := h
   dsimp [coimageTargetBoundary]
-  have hfac : homologyMap f i =
-      homologyMap (Abelian.coimage.π f) i ≫
-        (coimageHomologyIsoTarget f h i).hom := by
-    rw [coimageHomologyIsoTarget_hom, ← homologyMap_comp,
-      Abelian.coimage.fac]
-  rw [hfac, Category.assoc, Iso.hom_inv_id_assoc,
+  rw [← homologyMap_coimage_π_comp_coimageHomologyIsoTarget_hom f h i,
+    Category.assoc, Iso.hom_inv_id_assoc,
     homologyMap_coimage_π_comp_coimageBoundary]
 
 /-- Exactness at source homology after target transport.
@@ -252,19 +256,14 @@ theorem coimageTarget_homology_exact_source (f : K ⟶ L)
     (by
       rw [← homologyMap_comp, kernel_ι_comp_coimage_π,
         homologyMap_zero])
-  let S₂ := ShortComplex.mk (homologyMap (kernel.ι f) i)
-    (homologyMap f i)
-    (by rw [← homologyMap_comp, kernel.condition, homologyMap_zero])
-  let e : S₁ ≅ S₂ := ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
-    (coimageHomologyIsoTarget f h i) (by
-      dsimp [S₁, S₂]
-      simp only [Category.id_comp, Category.comp_id]) (by
-      dsimp [S₁, S₂]
-      rw [Category.id_comp, coimageHomologyIsoTarget_hom,
-        ← homologyMap_comp, Abelian.coimage.fac])
-  have hS₂ : S₂.Exact := ShortComplex.exact_of_iso e
+  refine ShortComplex.exact_of_iso (S₁ := S₁) ?_
     (coimageSequence_homology_exact_source f i)
-  simpa only [S₂] using hS₂
+  exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
+    (coimageHomologyIsoTarget f h i) (by
+      dsimp [S₁]
+      simp only [Category.id_comp, Category.comp_id]) (by
+      dsimp [S₁]
+      rw [Category.id_comp, homologyMap_coimage_π_comp_coimageHomologyIsoTarget_hom])
 
 /-- Exactness at kernel homology after target transport.
 
@@ -306,18 +305,13 @@ theorem coimageTarget_homology_exact_target (f : K ⟶ L)
   let S₁ := ShortComplex.mk (homologyMap (Abelian.coimage.π f) i)
     (coimageBoundary f i j hij)
     (homologyMap_coimage_π_comp_coimageBoundary f i j hij)
-  let S₂ := ShortComplex.mk (homologyMap f i)
-    (coimageTargetBoundary f h i j hij)
-    (homologyMap_comp_coimageTargetBoundary f h i j hij)
-  let e : S₁ ≅ S₂ := ShortComplex.isoMk (Iso.refl _)
-    (coimageHomologyIsoTarget f h i) (Iso.refl _) (by
-      dsimp [S₁, S₂]
-      rw [Category.id_comp, coimageHomologyIsoTarget_hom, ← homologyMap_comp,
-        Abelian.coimage.fac]) (by
-      dsimp [S₁, S₂, coimageTargetBoundary]
-      rw [Category.comp_id, Iso.hom_inv_id_assoc])
-  have hS₂ : S₂.Exact := ShortComplex.exact_of_iso e
+  refine ShortComplex.exact_of_iso (S₁ := S₁) ?_
     (coimageSequence_homology_exact_coimage f i j hij)
-  simpa only [S₂] using hS₂
+  exact ShortComplex.isoMk (Iso.refl _)
+    (coimageHomologyIsoTarget f h i) (Iso.refl _) (by
+      dsimp [S₁]
+      rw [Category.id_comp, homologyMap_coimage_π_comp_coimageHomologyIsoTarget_hom]) (by
+      dsimp [S₁, coimageTargetBoundary]
+      rw [Category.comp_id, Iso.hom_inv_id_assoc])
 
 end HomologicalComplex
