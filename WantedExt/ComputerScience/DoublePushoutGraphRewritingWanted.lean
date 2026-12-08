@@ -95,7 +95,9 @@ def Dangling {v e : ℕ} (r : Rule v e) {G : Graph v e} (f : r.left ⟶ G) : Pro
     G.edges.src x ∉ Deleted r.leftInclusion.vertex f.vertex ∧
     G.edges.tgt x ∉ Deleted r.leftInclusion.vertex f.vertex
 
-/-- The gluing condition treats vertex and edge identification separately. -/
+/-- A match `f` of a rule's left graph satisfies the gluing condition when it satisfies the dangling
+condition and the identification condition holds for its vertex map and, separately, for its edge
+map. -/
 def Gluing {v e : ℕ} (r : Rule v e) {G : Graph v e} (f : r.left ⟶ G) : Prop :=
   Dangling r f ∧ Identification r.leftInclusion.vertex f.vertex ∧
     Identification r.leftInclusion.edge f.edge
@@ -107,8 +109,10 @@ def Deletion {v e : ℕ} (r : Rule v e) {G D : Graph v e}
     (∀ x, x ∈ Set.range d.vertex ↔ x ∉ Deleted r.leftInclusion.vertex f.vertex) ∧
     (∀ x, x ∈ Set.range d.edge ↔ x ∉ Deleted r.leftInclusion.edge f.edge)
 
-/-- Fresh right-hand items are disjoint from retained items and from each other;
-interface items are attached through the interface map, and the two images cover the result. -/
+/-- For maps `k : I → R`, `a : I → D`, `b : D → H` and `c : R → H`: `b` is injective, so retained
+items stay distinct; fresh right-hand items (those outside the image of `k`) are disjoint from
+retained items and from each other; interface items are attached through the interface map
+(`c (k i) = b (a i)`), and the two images cover the result. -/
 def AddsItems {I R D H : Type} (k : I → R) (a : I → D) (b : D → H) (c : R → H) : Prop :=
   Function.Injective b ∧
     (∀ i, c (k i) = b (a i)) ∧
@@ -122,8 +126,12 @@ def Addition {v e : ℕ} (r : Rule v e) {D H : Graph v e}
   AddsItems r.rightInclusion.vertex a.vertex b.vertex c.vertex ∧
     AddsItems r.rightInclusion.edge a.edge b.edge c.edge
 
-/-- A direct derivation deletes matched noninterface items and adds fresh right-hand items;
-the output may be any graph isomorphic to the constructed graph. -/
+/-- A rule `r` directly derives `H` from `G` through a match `f` of its left graph in `G` that
+satisfies the gluing condition: a graph `D` with morphisms `a` from the interface and `d : D → G`,
+where the left inclusion followed by `f` equals `a` followed by `d`, is the retained subgraph
+(deletion of the matched noninterface items), and morphisms `b` from `D` and `c` from the right
+graph into a graph `J` add the fresh right-hand items (addition); `H` may be any graph isomorphic to
+`J`. -/
 def DirectlyDerives {v e : ℕ} (r : Rule v e) (G H : Graph v e) : Prop :=
   ∃ f : r.left ⟶ G, Gluing r f ∧
     ∃ (D J : Graph v e) (a : r.interface ⟶ D) (d : D ⟶ G)
@@ -131,8 +139,11 @@ def DirectlyDerives {v e : ℕ} (r : Rule v e) (G H : Graph v e) : Prop :=
       r.leftInclusion ≫ f = a ≫ d ∧ Deletion r f d ∧
         Addition r a b c ∧ Nonempty (J ≅ H)
 
-/-- The two squares are pushouts in the category of finite labeled directed multigraphs,
-including their colimit universal properties. -/
+/-- `G` and `H` are related by a double pushout of a rule `r` when there are a match `f` of its left
+graph in `G`, a graph `D` and morphisms `a` from the interface to `D`, `d : D → G`, `b : D → H` and
+`c` from the right graph to `H` such that the square formed by the left inclusion, `a`, `f` and `d`
+and the square formed by the right inclusion, `a`, `c` and `b` are both pushouts in the category of
+finite labeled directed multigraphs, including their colimit universal properties. -/
 def DoublePushout {v e : ℕ} (r : Rule v e) (G H : Graph v e) : Prop :=
   ∃ (f : r.left ⟶ G) (D : Graph v e) (a : r.interface ⟶ D)
     (d : D ⟶ G) (b : D ⟶ H) (c : r.right ⟶ H),
