@@ -17,7 +17,7 @@ The first term is the contribution of changing expected abundance at fixed propo
 
 ## Proof depends on
 
-- [Poisson point probabilities](../../../../../Probability/central-limit-theorems/poisson-prob-measure-real-singleton.md), at counts zero and one, to express expected richness and its weights.
+- [Poisson point probabilities](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure-real-singleton.md), at counts zero and one, to express expected richness and its weights.
 
 ## Expansion
 

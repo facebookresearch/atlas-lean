@@ -63,7 +63,8 @@ open scoped Topology
 
 namespace MathlibExt.NumberTheory.ErdosDivisibilityFamilyGrowthWanted
 
-/-! Source record `EP-793`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-793`), CC BY 4.0. -/
 
 /-- **Sets in which no element divides the product of two others.** A finite set $A$ of natural
 numbers is good when every element of $A$ is positive and no $a \in A$ divides $bc$ for any
