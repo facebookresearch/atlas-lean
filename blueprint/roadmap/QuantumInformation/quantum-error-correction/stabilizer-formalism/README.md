@@ -101,3 +101,5 @@ definition of the Clifford group are on the pages linked under related topics.
 - [Stabilizer tableau of a graph state](graph-tableau.md)
 
 - [A `Z`-flip of the graph state](graph-zflip-vec.md)
+
+- [Graph states are stabilizer states](graph-state-stabilizer.md)
