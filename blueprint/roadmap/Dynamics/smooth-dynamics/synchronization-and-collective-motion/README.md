@@ -39,3 +39,5 @@ Phase-oscillator synchronization in finite and continuum Kuramoto models, a work
 - [Linearized coupled field along a synchronous trajectory](linearized-field.md)
 
 - [Decoupled modal variational field](modal-field.md)
+
+- [Synchronous invariance and variational splitting for diffusively coupled oscillators](sync-invariance-variational-splitting.md)
