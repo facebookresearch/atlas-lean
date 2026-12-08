@@ -7,4 +7,4 @@
 - [Subconvexity bound for the Dirichlet L-function modulo 4](dirichlet-lfunction-mod-four-norm-le-sub.md)
 - [Lindelöf bound for the Riemann zeta function](lindelof-bound.md)
 - [Statement of Curran's bound for shifted moments of the zeta function](shifted-moment-bound.md)
-- [Curran's bound for shifted moments of the zeta function under the Riemann hypothesis](shifted-moment-bound-holds.md)
+- [A bound for shifted moments of the zeta function under the Riemann hypothesis, as a statement](shifted-moment-bound-holds.md)
