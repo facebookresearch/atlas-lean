@@ -32,8 +32,8 @@ public import Mathlib.Order.Interval.Finset.Nat
 /-!
 # The Erdős–Moser equation
 
-The sum 1^k + ··· + (m−1)^k equals m^k only at (k,m) = (1,3), for positive
-integers k and m. Both positivity guards are part of the statement. The retrieved
+The Erdős–Moser conjecture states that the sum 1^k + ··· + (m−1)^k equals m^k only at (k,m) = (1,3),
+for positive integers k and m. Both positivity guards are part of the statement. The retrieved
 references describe this as a conjecture, rather than a proved uniqueness result.
 
 References and upstream attribution:
@@ -57,7 +57,8 @@ namespace OpenConjectures.NumberTheory.ErdosMoserEquation
 def powerSum (k m : ℕ) : ℕ :=
   ∑ i ∈ Finset.Ico 1 m, i ^ k
 
-/-- The only positive integer solution of the Erdős–Moser equation is (1,3). -/
+/-- The Erdős–Moser conjecture: the only solution of 1^k + ··· + (m−1)^k = m^k in positive integers
+k, m is (k, m) = (1, 3). -/
 def conjecture : Prop :=
   ∀ k m : ℕ, 0 < k → 0 < m → powerSum k m = m ^ k → k = 1 ∧ m = 3
 

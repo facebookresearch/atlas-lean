@@ -37,7 +37,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosMoserEquation/Statement.lean",
-      "imported_sha256": "4bfb7f609a3986c60e4cc016894745c2f26e7886aacecdf8a4acd27f4b883d8b",
+      "imported_sha256": "1204992673b6b233de2e9a134884ed3e206b3ad053fccce5a62a7468a60f5b80",
       "statements": [
         "OpenConjectures.NumberTheory.ErdosMoserEquation.conjecture"
       ],
