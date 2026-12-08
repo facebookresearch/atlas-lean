@@ -12,7 +12,10 @@ The lazy walk operator is positive semidefinite, so its spectral expansion equal
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](spectral-expansion.md)
+- [Lambda Two](second-eigenvalue.md)
+- [Cheeger Constant](edge-expansion.md)
+- [Normalized Walk](walk-operator.md)
 
 ## Proof depends on
 
