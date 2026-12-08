@@ -2,15 +2,13 @@
 
 An *E-graph* is a finite simple directed graph $G = (V,E)$ with $V \subseteq \mathbb{Z}^n$; with rate constants $\kappa \in \mathbb{R}^{|E|}_{>0}$ it defines the mass-action system $\dot x = f_{(G,\kappa)}(x) = \sum_{y \to y' \in E} \kappa_{y\to y'} x^{y} (y' - y)$ on $\mathbb{R}^n_{>0}$, with stoichiometric subspace $\mathcal{S} = \operatorname{span}\{y'-y\}$. $(G,\kappa)$ is *vertex-balanced* (complex-balanced) if some $x^* > 0$ satisfies $\sum_{y \to y_0} \kappa_{y\to y_0} (x^*)^{y} = \sum_{y_0 \to y'} \kappa_{y_0 \to y'} (x^*)^{y_0}$ for every vertex $y_0$. Two pairs $(G,\kappa)$ and $(H,\lambda)$ are *dynamically equal* if $f_{(G,\kappa)} = f_{(H,\lambda)}$, equivalently if for every vertex $y_0 \in V \cup V_H$ the net reaction vectors $\sum_{y_0 \to y'} \kappa_{y_0\to y'} (y'-y_0)$ agree.
 
-The *disguised toric locus* $\mathcal{K}_{\mathrm{disg}}(G)$ is the set of $\kappa$ such that $(G,\kappa)$ is dynamically equal to some vertex-balanced $(H,\lambda)$; on it, the positive equilibria form a log-linear set $\{x : \log x - \log x^* \in \mathcal{S}_H^\perp\}$ with exactly one point in each class $(x_0 + \mathcal{S}_H)_{>0}$, and the Horn-Jackson function is a Lyapunov function.
+The *disguised toric locus* $\mathcal{K}_{\mathrm{disg}}(G)$ is the set of $\kappa$ such that $(G,\kappa)$ is dynamically equal to some vertex-balanced $(H,\lambda)$.
 
 A *flux* on $G$ is $\beta \in \mathbb{R}^{|E|}_{>0}$; it is *vertex-balanced* if inflow equals outflow at every vertex, and these form the toric flux cone $\mathcal{F}_{\mathrm{t}}(H)$. The *disguised toric flux cone* is
 
-$$\mathcal{F}_{\mathrm{disg}}(G) = \{\beta \in \mathbb{R}^{|E|}_{>0} : (G,\beta) \text{ is dynamically equal to some } (H,\gamma) \text{ with } \gamma \in \mathcal{F}_{\mathrm{t}}(H)\},$$
+$$\mathcal{F}_{\mathrm{disg}}(G) = \{\beta \in \mathbb{R}^{|E|}_{>0} : (G,\beta) \text{ is dynamically equal to some } (H,\gamma) \text{ with } \gamma \in \mathcal{F}_{\mathrm{t}}(H)\}.$$
 
-the positive part of a pointed polyhedral cone, computable by linear programming.
-
-**Theorem.** Suppose $\mathcal{K}_{\mathrm{disg}}(G) \ne \emptyset$ and that the kinetic subspace $\operatorname{span} \{f_{(G,\kappa)}(x) : x > 0\}$ equals $\mathcal{S}$ for every $\kappa$ (true, for example, when every connected component of $G$ is strongly connected). Then for every $x_0 \in \mathbb{R}^n_{>0}$ the map
+**Theorem.** Suppose $\mathcal{K}_{\mathrm{disg}}(G) \ne \emptyset$ and that the kinetic subspace $\operatorname{span} \{f_{(G,\kappa)}(x) : x > 0\}$ equals $\mathcal{S}$ for every $\kappa$. Then for every $x_0 \in \mathbb{R}^n_{>0}$ the map
 
 $$\Psi\colon (x_0 + \mathcal{S})_{>0} \times \mathcal{F}_{\mathrm{disg}}(G) \to \mathcal{K}_{\mathrm{disg}}(G), \qquad \Psi(x,\beta) = \big(\beta_{y\to y'}\, x^{-y}\big)_{y \to y' \in E},$$
 

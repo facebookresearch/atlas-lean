@@ -35,7 +35,8 @@ abbrev EGraph.Edge {n : ℕ} (G : EGraph n) := {e // e ∈ G.edges}
 
 def Positive {ι : Type*} (x : ι → ℝ) : Prop := ∀ i, 0 < x i
 
-/-- A common translation placing all vertices in the nonnegative orthant. -/
+/-- The translation vector `a` of `G`: for each coordinate `i`, the natural number
+`a i = ∑_{y ∈ G.vertices} |y i|`. -/
 def EGraph.translation {n : ℕ} (G : EGraph n) (i : Fin n) : ℕ :=
   ∑ y ∈ G.vertices, (y i).natAbs
 
@@ -48,7 +49,9 @@ theorem EGraph.translated_nonneg {n : ℕ} (G : EGraph n)
   have ha : -(y i) ≤ ((y i).natAbs : ℤ) := by omega
   omega
 
-/-- The existing polynomial-network model of the translated graph. -/
+/-- The reaction network on the species `Fin n` whose reactions are the edges `y → y'` of `G`, with
+source complex `y + a` and product complex `y' + a` (as natural-number vectors), where
+`a = G.translation`. -/
 def EGraph.translatedNetwork {n : ℕ} (G : EGraph n) :
     ReactionNetwork (Fin n) G.Edge where
   src e i := (e.1.1 i + (G.translation i : ℤ)).toNat
@@ -84,8 +87,8 @@ theorem EGraph.stoichiometricSubspace_eq {n : ℕ} (G : EGraph n) :
   unfold stoichiometricSubspace ReactionNetwork.stoichiometricSubspace
   rw [h]
 
-/-- Undoing translation multiplies the polynomial field by the positive monomial `x⁻ᵃ`.
-Thus its equilibria and the span of its positive-concentration values are unchanged. -/
+/-- The mass-action vector field of `G` with rates `κ` at `x`: the product `∏ᵢ xᵢ ^ (−a i)`, where
+`a = G.translation`, times the mass-action field of `G.translatedNetwork` with rates `κ` at `x`. -/
 def EGraph.massActionField {n : ℕ} (G : EGraph n) (κ : G.Edge → ℝ)
     (x : Fin n → ℝ) : Fin n → ℝ :=
   (∏ i, x i ^ (-(G.translation i : ℤ))) • G.translatedNetwork.massActionField κ x
@@ -116,7 +119,10 @@ theorem EGraph.massActionField_eq_sum {n : ℕ} (G : EGraph n) (κ : G.Edge → 
           ((e.1.2 i : ℝ) - e.1.1 i) := by ring
     _ = _ := by rw [hmon]
 
-/-- Horn–Jackson for the translated realization, with its original integer-exponent field. -/
+/-- For positive rate constants `κ` and a positive `x*` at which `G.translatedNetwork` with rates
+`κ` is complex balanced, the positive zeros of `G.massActionField κ` are exactly the positive `x`
+with `∑ᵢ (log xᵢ − log x*ᵢ) vᵢ = 0` for every `v` in `G.stoichiometricSubspace`. Derived here from
+Horn and Jackson's theorem for the translated network. -/
 theorem EGraph.positiveEquilibria_eq {n : ℕ} (G : EGraph n) (κ : G.Edge → ℝ)
     (hκ : Positive κ) (xstar : Fin n → ℝ) (hxstar : Positive xstar)
     (hcb : G.translatedNetwork.IsComplexBalanced κ xstar) :
@@ -143,7 +149,8 @@ def EGraph.kineticSubspace {n : ℕ} (G : EGraph n) (κ : G.Edge → ℝ) :
     Submodule ℝ (Fin n → ℝ) :=
   Submodule.span ℝ {v | ∃ x : Fin n → ℝ, Positive x ∧ v = G.massActionField κ x}
 
-/-- The net reaction vector at an integer source; absent sources contribute zero. -/
+/-- For rates `κ` and an integer vector `y`, the sum of `κₑ (y' − y)` over the edges `e = (y → y')`
+of `G` with source `y`; it is zero when `y` is the source of no edge. -/
 def EGraph.netReactionVector {n : ℕ} (G : EGraph n) (κ : G.Edge → ℝ)
     (y : Fin n → ℤ) : Fin n → ℝ := by
   classical
@@ -154,7 +161,8 @@ def DynamicallyEqual {n : ℕ} (G : EGraph n) (κ : G.Edge → ℝ)
     (H : EGraph n) (rates : H.Edge → ℝ) : Prop :=
   ∀ y : Fin n → ℤ, G.netReactionVector κ y = H.netReactionVector rates y
 
-/-- Translation multiplies every vertex-balance equation by the same positive monomial. -/
+/-- `(G, κ)` is vertex balanced: `G.translatedNetwork` with rates `κ` is complex balanced at some
+positive `x`. -/
 def EGraph.IsVertexBalanced {n : ℕ} (G : EGraph n) (κ : G.Edge → ℝ) : Prop :=
   ∃ x : Fin n → ℝ, Positive x ∧ G.translatedNetwork.IsComplexBalanced κ x
 
@@ -173,8 +181,9 @@ def EGraph.disguisedToricFluxCone {n : ℕ} (G : EGraph n) : Set (G.Edge → ℝ
 def EGraph.positiveClass {n : ℕ} (G : EGraph n) (x₀ : Fin n → ℝ) :
     Set (Fin n → ℝ) := {x | Positive x ∧ x - x₀ ∈ G.stoichiometricSubspace}
 
-/-- Topological manifold charts in a closed half-space of the specified dimension.
-In dimension zero the model is the one-point Euclidean space. -/
+/-- `M` is a topological manifold with boundary of dimension `d`: it is Hausdorff and second
+countable, and it has an atlas of charts to the closed half-space `EuclideanHalfSpace d` when
+`d ≥ 1`, or to the one-point space `EuclideanSpace ℝ (Fin 0)` when `d = 0`. -/
 def ManifoldWithBoundary (d : ℕ) (M : Type*) [TopologicalSpace M] : Prop :=
   T2Space M ∧ SecondCountableTopology M ∧
     match d with
