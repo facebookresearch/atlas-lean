@@ -21,4 +21,4 @@ This page gives a definition; there is no proof.
 
 ## Sources
 
-- A. Eberle, *Stochastic Analysis*, lecture notes, University of Bonn, version of November 1, 2019, <https://wt.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Andreas_Eberle/StoAn_19/StochasticAnalysis2019.pdf>, Section 6.1, Definition 6.1 (semimartingales), and Section 6.2, Definition 6.11 (strict local martingales).
+- A. Eberle, *Stochastic Analysis*, lecture notes, University of Bonn, version of November 1, 2019, <https://wt.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Andreas_Eberle/StoAn_19/StochasticAnalysis2019.pdf>, Chapter 6, Definition 6.1 (semimartingales; p. 102, before Section 6.1), and Section 6.2, Definition 6.11 (strict local martingales).

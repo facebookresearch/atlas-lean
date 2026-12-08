@@ -4,7 +4,7 @@ Let $X$ be a [semimartingale](semimartingale.md) and let $H$ be an adapted proce
 
 $$\sum_{s \in \pi_n,\ s < t} H_s\,(X_{s' \wedge t} - X_s)$$
 
-converge as $n \to \infty$, in probability uniformly for $t \in [0, a]$, and almost surely along a subsequence. The limit $(H_-\bullet X)_t$, also written $\int_{(0, t]} H_{s-}\, dX_s$, is the stochastic integral of $H_-$ against $X$. It does not depend on the semimartingale decomposition of $X$. For a decomposition $X = X_0 + M + A$ it is the sum of the stochastic integral of $H_-$ against the strict local martingale $M$, a local martingale, and the pathwise Lebesgue–Stieltjes integral $\int_{(0, t]} H_{s-}\, dA_s$ against the signed measure of $A$, the difference of the [Stieltjes measures](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Stieltjes.lean#L520) of two nondecreasing right-continuous functions.
+converge as $n \to \infty$, in probability uniformly for $t \in [0, a]$, and almost surely along a subsequence. The limit $(H_-\bullet X)_t$, also written $\int_{(0, t]} H_{s-}\, dX_s$, is the stochastic integral of $H_-$ against $X$. It does not depend on the semimartingale decomposition of $X$. For a decomposition $X = X_0 + M + A$ it is the sum of the stochastic integral of $H_-$ against the strict local martingale $M$, a local martingale, and $\int_{(0, t]} H_{s-}\, dA_s$, the pathwise defined Stieltjes integral of $H_-$ with respect to the finite variation part $A$ (Definition 6.14).
 
 ## Depends on
 
