@@ -15,7 +15,8 @@ namespace Cslib.Crypto.Signatures.MLDSA
 
 open Polynomial
 
-/-- **Power2Round, Decompose, HighBits and LowBits.** For an odd prime `q`, use the
+/-- **Joint rounding with an admissible Decompose radix.** Fix an odd prime `q` and a positive even
+`α = 2 * γ₂` dividing `q - 1` with `2 * α < q` throughout. Use the
 canonical representative `r.val` in `[0, q)`. Power2Round reconstructs it with radix `2 ^ d`
 and a low part in `(-2 ^ d / 2, 2 ^ d / 2]`, choosing the positive endpoint on a tie.
 The doubled bound below is the interval `(-2 ^ (d - 1), 2 ^ (d - 1)]` for positive `d`
@@ -26,7 +27,6 @@ Decompose parts reconstruct `r.val` with low part in `(-γ₂, γ₂]`. If their
 `q - 1`, the output is `(0, lo - 1)`; otherwise it is `(hi, lo)`. HighBits and LowBits
 are the output's first and second projections. HighBits lies in `[0, (q - 1) / α)`;
 after correction LowBits lies in `[-γ₂, γ₂]`, and reconstruction holds modulo `q`.
-There are at least two high-part buckets.
 
 Both operations act coefficientwise on polynomials and vectors. Here `R_q` is the
 standardized ring `ZMod q[X] / (X ^ 256 + 1)`, represented by `AdjoinRoot`; coefficients
