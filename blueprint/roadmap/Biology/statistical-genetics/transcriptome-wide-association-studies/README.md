@@ -5,7 +5,6 @@ Gene-based association tests that impute genetically regulated expression from g
 - [Bayesian genetically regulated expression with cis- and trans-eQTL spike-and-slab priors](bayesian-genetically-regulated-expression.md)
 - [Burden TWAS Z-score from GWAS summary statistics](burden-twas-z-score-from-summary-statistics.md)
 - [Hyperparameters](hyperparameters.md)
-- [Inverse Gamma](inverse-gamma.md)
 - [Inclusion](inclusion.md)
 - [Effects](effects.md)
 - [Linear Predictor](linear-predictor.md)
@@ -17,3 +16,4 @@ Gene-based association tests that impute genetically regulated expression from g
 - [Posterior Inclusion Probability](posterior-inclusion-probability.md)
 - [Posterior Slab Mean](posterior-slab-mean.md)
 - [Grex](grex.md)
+- [Grex eq posterior Mean](grex-eq-posterior-mean.md)

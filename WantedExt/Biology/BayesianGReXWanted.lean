@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Distributions.InverseGamma
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.ConditionalProbability
@@ -26,53 +27,58 @@ namespace WantedExt.Biology.BayesianGReXWanted
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 
-/-- Inclusion probabilities and relative slab variances; `true` denotes cis. -/
+/-- Hyperparameters per SNP class: an inclusion probability in `[0, 1]` and a nonnegative relative
+slab variance for each class, where `true` denotes cis and `false` trans. -/
 abbrev Hyperparameters := (Bool → unitInterval) × (Bool → ℝ≥0)
 
-/-- Inverse-Gamma with shape `k` and scale `s`, obtained from Gamma with rate `s`. -/
-noncomputable def inverseGamma (k s : ℝ) : Measure ℝ :=
-  (gammaMeasure k s).map (fun x : ℝ => x⁻¹)
-
-/-- The real-valued latent inclusion indicator. -/
+/-- The real-valued latent inclusion indicator: `1` when included, `0` otherwise. -/
 def inclusion (γ : Bool) : ℝ := if γ then 1 else 0
 
-/-- SNP effects in the latent representation `wᵢ = γᵢ βᵢ`. -/
+/-- SNP effects in the latent representation `wᵢ = γᵢ βᵢ`, with `γᵢ ∈ {0, 1}` the inclusion
+indicator and `βᵢ` the slab. -/
 def effects {p : ℕ} (γ : Fin p → Bool) (β : Fin p → ℝ) (i : Fin p) : ℝ :=
   inclusion (γ i) * β i
 
-/-- The linear expression predictor. -/
+/-- The linear expression predictor of sample `j`, `(X w)ⱼ = ∑ᵢ Xⱼᵢ wᵢ`, for genotypes `X` and
+effects `w`. -/
 def linearPredictor {n p : ℕ} (X : Fin n → Fin p → ℝ) (w : Fin p → ℝ)
     (j : Fin n) : ℝ := ∑ i, X j i * w i
 
-/-- Independent inclusion indicators and Gaussian slabs, conditional on the hyperparameters. -/
+/-- The latent prior given hyperparameters `θ`: independent indicators, SNP `i` included with the
+inclusion probability of its class, and independent slabs, slab `i` distributed as
+`N(0, σ_c² σε2)` with `σ_c²` the relative slab variance of its class. -/
 noncomputable def latentPrior {p : ℕ} (isCis : Fin p → Bool) (σε2 : ℝ≥0)
     (θ : Hyperparameters) : Measure ((Fin p → Bool) × (Fin p → ℝ)) :=
   (Measure.pi fun i => bernoulliMeasure true false (θ.1 (isCis i))).prod
     (Measure.pi fun i => gaussianReal 0 (θ.2 (isCis i) * σε2))
 
-/-- The class-specific spike-and-slab marginal. -/
+/-- The spike-and-slab law of SNP class `c`: `π_c N(0, σ_c² σε2) + (1 − π_c) δ₀`, where `π_c`
+and `σ_c²` are the class's inclusion probability and relative slab variance in `θ`. -/
 noncomputable def spikeSlab (θ : Hyperparameters) (c : Bool) (σε2 : ℝ≥0) : Measure ℝ :=
   ENNReal.ofReal (θ.1 c : ℝ) • gaussianReal 0 (θ.2 c * σε2) +
     ENNReal.ofReal (1 - (θ.1 c : ℝ)) • Measure.dirac 0
 
-/-- The BVSR sampling law, obtained by adding iid centered Gaussian residuals. -/
+/-- The BVSR sampling law: the law of `X w + ε` with `ε` iid `N(0, σε2)`. -/
 noncomputable def samplingLaw {n p : ℕ} (X : Fin n → Fin p → ℝ) (w : Fin p → ℝ)
     (σε2 : ℝ≥0) : Measure (Fin n → ℝ) :=
   (Measure.pi fun _ : Fin n => gaussianReal 0 σε2).map
     (fun ε j => linearPredictor X w j + ε j)
 
-/-- Gaussian log-likelihood for the observed, covariate-adjusted expression. -/
+/-- The Gaussian log-likelihood of the expression `E`: `∑ⱼ log` of the `N((X w)ⱼ, σε2)` density at
+`Eⱼ`, with `w = γ β`. -/
 noncomputable def logLikelihood {n p : ℕ} (X : Fin n → Fin p → ℝ)
     (E : Fin n → ℝ) (σε2 : ℝ≥0) (γ : Fin p → Bool) (β : Fin p → ℝ) : ℝ :=
   ∑ j, Real.log (gaussianPDFReal (linearPredictor X (effects γ β) j) σε2 (E j))
 
-/-- The joint posterior given reference expression and fixed reference genotypes. -/
+/-- The posterior: the prior `P` reweighted by the Gaussian likelihood of `E` given genotypes `X`
+and normalized. -/
 noncomputable def posterior {Ω : Type*} [MeasurableSpace Ω] {n p : ℕ}
     (P : Measure Ω) (X : Fin n → Fin p → ℝ) (E : Fin n → ℝ) (σε2 : ℝ≥0)
     (γ : Ω → Fin p → Bool) (β : Ω → Fin p → ℝ) : Measure Ω :=
   P.tilted (fun ω => logLikelihood X E σε2 (γ ω) (β ω))
 
-/-- Exact posterior inclusion probability. -/
+/-- The integral against `ν` of the 0/1 inclusion indicator of SNP `i`; when `ν` is the posterior,
+this is the posterior inclusion probability of SNP `i`. -/
 noncomputable def posteriorInclusionProbability {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
     (ν : Measure Ω) (γ : Ω → Fin p → Bool) (i : Fin p) : ℝ :=
   ∫ ω, inclusion (γ ω i) ∂ν
@@ -82,7 +88,9 @@ noncomputable def posteriorSlabMean {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
     (ν : Measure Ω) (γ : Ω → Fin p → Bool) (β : Ω → Fin p → ℝ) (i : Fin p) : ℝ :=
   ∫ ω, β ω i ∂ProbabilityTheory.cond ν {ω | γ ω i = true}
 
-/-- Bayesian GReX computed from estimated inclusion probabilities and conditional slab means. -/
+/-- Bayesian GReX of test sample `j`, `∑ᵢ X̃ⱼᵢ PP̂ᵢ ŵᵢ`: the sum over SNPs `i` of the test genotype
+`Xtest j i` times the estimated inclusion probability `PPHat i` times the estimated
+conditional slab mean `wHat i`. -/
 def grex {m p : ℕ} (Xtest : Fin m → Fin p → ℝ) (PPHat : Fin p → unitInterval)
     (wHat : Fin p → ℝ) (j : Fin m) : ℝ := ∑ i, Xtest j i * (PPHat i : ℝ) * wHat i
 
@@ -106,9 +114,10 @@ condition is imposed on slabs when excluded, or on the prior. Centering is a con
 observed inputs, not a restriction on every outcome of the Gaussian sampling law. TWAS uses
 this imputed expression in an association test with the phenotype.
 
-Source: J. M. Luningham, J. Chen, S. Tang, et al., "Bayesian Genome-wide TWAS Method to
-Leverage both cis- and trans-eQTL Information through Summary Statistics", American Journal
-of Human Genetics 107 (2020), 714–726, Material and Methods, Equations 1–5,
+Source (the model and the GReX sum: Material and Methods, Equations 1–5; the posterior-mean
+identification above is not stated there): J. M. Luningham, J. Chen, S. Tang, et al.,
+"Bayesian Genome-wide TWAS Method to Leverage both cis- and trans-eQTL Information through
+Summary Statistics", American Journal of Human Genetics 107 (2020), 714–726,
 https://doi.org/10.1016/j.ajhg.2020.08.022. -/
 public theorem_wanted grex_eq_posteriorMean
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -123,7 +132,7 @@ public theorem_wanted grex_eq_posteriorMean
     (H : Ω → Hyperparameters) (γ : Ω → Fin p → Bool) (β : Ω → Fin p → ℝ)
     (hH : Measurable H) (hγ : Measurable γ) (hβ : Measurable β)
     (hBeta : ∀ c, P.map (fun ω => (H ω).1 c : Ω → ℝ) = betaMeasure (a c) (b c))
-    (hIG : ∀ c, P.map (fun ω => (H ω).2 c : Ω → ℝ) = inverseGamma (k c) (s c))
+    (hIG : ∀ c, P.map (fun ω => (H ω).2 c : Ω → ℝ) = invGammaMeasure (k c) (s c))
     (hLatent : ∀ᵐ θ ∂P.map H,
       condDistrib (fun ω => (γ ω, β ω)) H P θ = latentPrior isCis σε2 θ)
     (hMean : ∀ i, Integrable (fun ω => β ω i)
