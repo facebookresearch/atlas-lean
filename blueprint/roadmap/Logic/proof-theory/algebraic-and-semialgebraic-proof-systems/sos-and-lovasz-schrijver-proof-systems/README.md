@@ -1,4 +1,4 @@
-# Algebraic and Semialgebraic Proof Systems
+# Sums-of-Squares and Lovász–Schrijver proof systems
 
 - [Satisfies hypotheses iff](satisfies-hypotheses-iff.md)
 - [Sound](sound.md)

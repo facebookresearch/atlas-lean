@@ -1,4 +1,4 @@
-# Random embeddings, orders and samplers
+# Mixing of random permutations on injections
 
 - [Act](act.md)
 - [Act trans](act-trans.md)

@@ -1,5 +1,6 @@
-# SAT solving
+# Abstract DPLL and failing search trees
 
+- [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
 - [Trivial derivation](reachable-initial.md)
 - [Extend a finite derivation](tail.md)
 - [Chronological backtracking at a reachable conflict](backtrack.md)

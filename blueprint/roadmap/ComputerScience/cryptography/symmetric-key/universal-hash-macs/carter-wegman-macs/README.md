@@ -1,4 +1,4 @@
-# Universal Hash MACs
+# Carter–Wegman MACs
 
 - [The hash `H_xpoly`](xpoly-hash.md)
 - [Closed form of `H_xpoly`](xpoly-hash-eq-pow-add-sum.md)
