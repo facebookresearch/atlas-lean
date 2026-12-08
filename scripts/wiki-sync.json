@@ -95568,7 +95568,7 @@
 "MathlibExt.Analysis.RudinHInfinityArcLimitsWanted.rotateSet": "c0bdc1405941c265",
 "MathlibExt.Analysis.RungeWanted.ComplexAnalysis.runge": "197e913931bbb83e",
 "MathlibExt.Analysis.ScalarConservationLawWanted.IsClassicalC1Solution": "bb65e31cd0f5e58a",
-"MathlibExt.Analysis.ScalarConservationLawWanted.IsIntegralWeakSolution": "55b332f2e2be4097",
+"MathlibExt.Analysis.ScalarConservationLawWanted.IsIntegralWeakSolution": "4fd3671527d25582",
 "MathlibExt.Analysis.ScalarConservationLawWanted.classical_C1_solution_is_integral_weak_solution": "0d0837ef5961f965",
 "MathlibExt.Analysis.ScalarConservationLawWanted.spacetimePoint": "796febe9661e140e",
 "MathlibExt.Analysis.ScalarConservationLawWanted.spacetimeTestDomain": "203d4088288e42f8",
