@@ -1,4 +1,4 @@
-# The lattice of nilpotent class-4 formations is not distributive (Kourovka 10.56)
+# Negation of Kourovka 10.56 on the lattice of nilpotent class-4 formations, as a statement
 
 There
 exist formations $A$, $B$, $C$ of finite nilpotent groups of class at most $4$ such that the

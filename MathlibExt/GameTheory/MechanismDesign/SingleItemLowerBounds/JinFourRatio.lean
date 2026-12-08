@@ -41,11 +41,15 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
+/-- In the four-buyer instance `jinFourLaws`, the expected revenue of posting anonymous reserve
+`v₃ = 7231 / 10000` is strictly positive. -/
 theorem jinFour_reserveRevenue_v₃_pos :
     0 < ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws :=
   lt_trans (by norm_num) jinFour_reserveRevenue_v₃_mem.1
 
-/-- The supremum over the revenue of the reserve `v₃` lies in `(2.159591, 2.159592)`. -/
+/-- In the four-buyer instance `jinFourLaws`, the ratio of the optimal-revenue supremum
+`jinFourSPM` to the expected revenue of the reserve `v₃ = 7231 / 10000` lies in `(2.159591,
+2.159592)`. -/
 theorem jinFour_optimal_div_reserve_mem :
     jinFourSPM / ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws ∈
       Ioo (2159591 / 1000000) (2159592 / 1000000) := by
@@ -55,8 +59,13 @@ theorem jinFour_optimal_div_reserve_mem :
   rw [mem_Ioo, lt_div_iff₀ hA, div_lt_iff₀ hA, hS]
   exact ⟨by linarith [h.2], by linarith [h.1]⟩
 
-/-- **OPT / AR in the four-buyer instance**: the optimal-revenue supremum over the anonymous
-reserve benchmark lies in `(2.159591, 2.159592)`. -/
+/-- **OPT / AR in the four-buyer instance.** In the four-buyer instance `jinFourLaws`, the ratio
+of the optimal-revenue supremum `jinFourSPM` to `(anonymousReserveBenchmark jinFourLaws).toReal`
+lies strictly in `(2159591 / 1000000, 2159592 / 1000000)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
+Theorem 3. -/
 theorem jinFour_optimal_div_reserveBenchmark_mem :
     jinFourSPM / (anonymousReserveBenchmark jinFourLaws).toReal ∈
       Ioo (2159591 / 1000000) (2159592 / 1000000) := by
@@ -64,16 +73,29 @@ theorem jinFour_optimal_div_reserveBenchmark_mem :
     ENNReal.toReal_ofReal jinFour_reserveRevenue_v₃_pos.le]
   exact jinFour_optimal_div_reserve_mem
 
-/-- The ratio rounds to the published `2.1596`: it lies strictly inside `(2.15955, 2.15965)`. -/
+/-- In the four-buyer instance `jinFourLaws`, `jinFourSPM / (anonymousReserveBenchmark
+jinFourLaws).toReal` lies strictly inside the four-decimal rounding cell `(2.15955, 2.15965)` of
+`2.1596`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
+Theorem 3. -/
 theorem jinFour_optimal_div_reserveBenchmark_round :
     jinFourSPM / (anonymousReserveBenchmark jinFourLaws).toReal ∈
       Ioo (215955 / 100000) (215965 / 100000) := by
   have h := jinFour_optimal_div_reserveBenchmark_mem
   exact ⟨by linarith [h.1], by linarith [h.2]⟩
 
-/-- **The sharp ratio for mechanisms.** Every admissible mechanism earns at most `2.159592`
-times the anonymous reserve benchmark, and some admissible mechanism earns more than
-`2.159591` times it. -/
+/-- **Sharp OPT/AR ratio bounds for mechanisms in the four-buyer instance.** In `jinFourLaws`,
+every mechanism `(p, x)` satisfying `IsBayesianAdmissible jinFourLaws p x` has `ENNReal.ofReal`
+of its expected total payment at most `ENNReal.ofReal (2159592 / 1000000) *
+anonymousReserveBenchmark jinFourLaws`, and there exists an `IsBayesianAdmissible jinFourLaws`
+mechanism whose `ENNReal.ofReal` expected total payment strictly exceeds `ENNReal.ofReal
+(2159591 / 1000000) * anonymousReserveBenchmark jinFourLaws`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM J. Comput.* 49(5) (2020), 927–958 (doi:10.1137/19M126178X); arXiv:1804.00480v2, §5,
+Theorem 3. -/
 theorem jinFour_optimal_ratio_sharp :
     (∀ p x, IsBayesianAdmissible jinFourLaws p x →
       ENNReal.ofReal (∫ t, ∑ j, x t j ∂Measure.pi jinFourLaws) ≤

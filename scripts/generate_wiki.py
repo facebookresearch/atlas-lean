@@ -20,6 +20,7 @@ and adds pages for new declarations, and nothing here writes a file.
 from __future__ import annotations
 
 import bisect
+import functools
 import json
 import re
 import sys
@@ -169,6 +170,9 @@ class Target:
     line: int = 0
     depends: list[Target] = field(default_factory=list)
     proof_depends: list[Target] = field(default_factory=list)
+    # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
+    # None when it is the description. The description stays the whole statement: the docstring digest reads it.
+    shown: str | None = None
 
 
 @dataclass
@@ -642,6 +646,7 @@ def _blank(text: str) -> str:
     return re.sub(r"[^\n]", " ", text)
 
 
+@functools.lru_cache(maxsize=8)
 def code_only(text: str) -> str:
     """The Lean source with every comment and literal blanked out, keeping its lines and columns.
 
@@ -803,6 +808,64 @@ def humanize(name: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+# A verdict name's remainder that names no result of its own ("conjecture", "statement_2"): the page is titled by
+# the namespace, the problem it states, instead; a numbered one keeps its number.
+GENERIC_REMAINDER = re.compile(r"(?i:conjecture|statement|claim|question|problem|hypothesis|theorem|result|answer)"
+                               r"(?P<which>\d+|_(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|[ivx]+|[a-c])"
+                               r"|One|Two|Three|Four|Five|[IVX]+)?")
+
+
+def name_title(short: str, name: str = "", declared=(), folder: tuple[str, ...] = ()) -> str:
+    """The title a declaration's page takes from its name, when its docstring opens with no bold title.
+
+    A name that gives a verdict, `X_refuted` or `X_holds`, titles the page by what it states, never by the verdict:
+    the negation of X, or X itself. When X names nothing of its own (`conjecture_holds`), the namespace of the full
+    *name* stands for it, less a trailing `Wanted`: `KotheConjectureWanted.conjecture_refuted` gives "Negation of Kothe
+    Conjecture". Otherwise `X_holds` is "X (claim)" when its module also declares an X (in *declared*, the last name
+    components of the module's declarations), the proposition it asserts, whose own page "X" it then repeats exactly.
+    Other titles split a number from the word before it ("Erdos Problem 920", but "PSL2", "L1"), and one that would
+    repeat its folder's own title (one of *folder*, spaces and case aside) is a claim too."""
+    def spaced(text: str) -> str:
+        return re.sub(r"(?<=[A-Za-z]{2}[a-z])(?=\d)", " ", humanize(text))
+
+    def key(text: str) -> str:
+        return "".join(text.split()).casefold()
+
+    for suffix, prefix in (("_refuted", "Negation of "), ("_holds", "")):
+        rest = short.removesuffix(suffix)
+        if rest == short or not humanize(rest):
+            continue
+        parts = name.split(".")
+        space = spaced(parts[-2].removesuffix("Wanted")) if len(parts) > 1 else ""
+        if space and (generic := GENERIC_REMAINDER.fullmatch(rest)):
+            title = prefix + space + (f" ({spaced(rest).lower()})" if generic.group("which") else "")
+        elif not prefix and rest in declared:
+            return humanize(rest) + " (claim)"
+        else:
+            title = prefix + spaced(rest)
+        return title + (" (claim)" if key(title) in {key(f) for f in folder} else "")
+    return humanize(short)
+
+
+def label_rest(text: str, bold: re.Match) -> str | None:
+    """What follows the bold run *bold* that opens *text*, when the run is a label of its own: it ends with a stop
+    ("**Title.** The statement", "**Title**: the statement") or with its line, as sync_wiki.without_title_lead reads
+    one. None when a sentence goes on from it ("**Title** holds when ..."), which must stay whole. What follows a
+    colon starts its sentence, so it gets a capital."""
+    lead, rest = bold.group("title").rstrip(), text[bold.end():]
+    stop = lead[-1] if lead.endswith((".", ":")) else rest[:1] if rest[:1] in (".", ":") else ""
+    if stop and not lead.endswith((".", ":")):
+        rest = rest[1:]
+    if not stop and rest[:1] not in ("", "\n"):
+        return None
+    rest = rest.lstrip(" \t\n")
+    if rest[:1].islower():
+        if stop != ":":
+            return None
+        rest = rest[0].upper() + rest[1:]
+    return rest
+
+
 def topic_title(name: str) -> str:
     """Implementation workflow suffixes are provenance, not mathematical titles."""
     return humanize(name.removesuffix("Wanted"))
@@ -922,6 +985,14 @@ def split_docstring(doc: str) -> tuple[str, list[str]]:
     return (text, citations) if text else (doc, [])
 
 
+def page_body(text: str) -> str:
+    """A statement as a page's body: display math as paragraphs of its own, and no line read as a heading."""
+    return "\n".join(
+        "\\" + row if row.lstrip().startswith("#") else row
+        for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", text).strip().splitlines()
+    )
+
+
 def first_words(text: str, limit: int = 60) -> str:
     sentence = re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0].rstrip(".")
     return sentence if len(sentence) <= limit else sentence[:limit].rsplit(" ", 1)[0] + "..."
@@ -961,8 +1032,12 @@ def scope_states(lines: list[str]) -> list[tuple[tuple[str, ...], bool]] | None:
     nothing to close) or a quote is left open; module_private_lines then fails open."""
     scopes: list[tuple[str | None, bool]] = []  # each open scope: its namespace component (None if none), public
     states: list[tuple[tuple[str, ...], bool]] = []
+    # The state changes only on a line that opens or closes a scope.
+    state: tuple[tuple[str, ...], bool] = ((), False)
     for line in code_lines(lines):
-        scope = _SCOPE.match(line)
+        # _SCOPE matches a line only where one of its keywords is.
+        maybe = "end" in line or "section" in line or "namespace" in line or "mutual" in line
+        scope = _SCOPE.match(line) if maybe else None
         if scope:
             kind, name = scope.group("kind"), scope.group("name")
             components = name_components(name) if name and kind != "mutual" else [""]
@@ -976,7 +1051,8 @@ def scope_states(lines: list[str]) -> list[tuple[tuple[str, ...], bool]] | None:
                 inherited = scopes[-1][1] if scopes else False
                 public = inherited or (kind == "section" and "public" in scope.group("mods").split())
                 scopes.extend((component if kind == "namespace" else None, public) for component in components)
-        states.append((tuple(component for component, _ in scopes if component is not None), bool(scopes and scopes[-1][1])))
+            state = (tuple(component for component, _ in scopes if component is not None), bool(scopes and scopes[-1][1]))
+        states.append(state)
     return states
 
 
@@ -1000,12 +1076,19 @@ def module_private_lines(lines: list[str]) -> frozenset[int]:
 
 def visible(match: re.Match, number: int, module_private: frozenset[int]) -> bool:
     """Whether a declaration line declares something public: neither written `private` nor private by module
-    visibility (see module_private_lines). A wanted command is always kept: Batteries makes each one a private
-    placeholder anyway, so its visibility says nothing about the statement it asks for."""
+    visibility (see module_private_lines). A wanted command written `private` is hidden like any other
+    declaration. One not written `private` is kept even where module visibility would make it private:
+    Batteries makes each one a private placeholder anyway, so module visibility says nothing about the
+    statement it asks for."""
     mods = match.group("mods").split()
     if "private" in mods:
         return False
     return "public" in mods or match.group("kw") in WANTED or number not in module_private
+
+
+_DOC_HEADING = re.compile(r"(?:/-!\s*)?#{1,3}\s+(.+?)\s*(?:-/)?$")
+_OPENED = re.compile(r"(section|namespace)(?:\s+(\S+))?\s*$")
+_CLOSED = re.compile(r"end(?:\s+(\S+))?\s*$")
 
 
 def section_labels(lines: list[str]) -> list[tuple[str, str, str]]:
@@ -1022,15 +1105,16 @@ def section_labels(lines: list[str]) -> list[tuple[str, str, str]]:
         if stripped.startswith("/-!"):
             in_doc, header, seen_doc = True, not seen_doc, True
         if in_doc and not header:
-            match = re.match(r"(?:/-!\s*)?#{1,3}\s+(.+?)\s*(?:-/)?$", stripped)
+            match = _DOC_HEADING.match(stripped)
             if match:
                 heading = match.group(1)
         if in_doc and stripped.endswith("-/"):
             in_doc = False
-        opened = re.match(r"(section|namespace)(?:\s+(\S+))?\s*$", line)
+        # Both patterns are anchored at the line's start: a line that starts otherwise matches neither.
+        opened = _OPENED.match(line) if line.startswith(("section", "namespace")) else None
         if opened:
             (sections if opened.group(1) == "section" else namespaces).append(opened.group(2) or "")
-        closed = re.match(r"end(?:\s+(\S+))?\s*$", line)
+        closed = _CLOSED.match(line) if line.startswith("end") else None
         if closed:
             name = closed.group(1) or ""
             if sections and sections[-1] == name:
@@ -1074,7 +1158,8 @@ def declaration_heads(lines: list[str]):
     literals blanked out and with names continued on the next line (see declaration_head)."""
     code = code_lines(lines)
     for number in range(len(code)):
-        match = declaration_head(code, number)
+        # declaration_head reads a line further only when V2_DECLARATION matches it.
+        match = declaration_head(code, number) if V2_DECLARATION.match(code[number]) else None
         if match:
             yield number, match
 
@@ -1094,7 +1179,8 @@ def declaration_lines(lines: list[str], indexed: frozenset[int] | set[int] = fro
         if in_mutual and stripped == "end":
             in_mutual = False
             continue
-        match = declaration_head(code, number)
+        # declaration_head reads a line further only when V2_DECLARATION matches it.
+        match = declaration_head(code, number) if V2_DECLARATION.match(line) else None
         if match and (in_mutual or not line[:1].isspace() or number + 1 in indexed):
             yield number, match
 
@@ -1114,20 +1200,26 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
         if declaration.path.parts[:1] == (library,)
     }
     indexed_lines: dict[Path, set[int]] = defaultdict(set)
-    for path, line in located:
+    declared_in: dict[Path, set[str]] = defaultdict(set)  # each module's declarations, by last name component
+    for (path, line), declaration in located.items():
         indexed_lines[path].add(line)
+        declared_in[path].add(declaration.name.split(".")[-1])
     targets: list[Target] = []
     summary = {"public": 0, "documented": 0, "instances": 0, "subjects": set(), "unsubjected": [], "unindexed": []}
     named_by_docstring: set[int] = set()
     used_titles: dict[Path, set[str]] = defaultdict(set)
     for path in sorted((ROOT / library).rglob("*.lean")):
-        relative = path.relative_to(ROOT)
+        relative = under(path, ROOT)
         text = path.read_text()
         lines = text.splitlines()
-        has_sorry = re.search(r"\bsorry\b", without_comments(text)) is not None
+        # Blanking comments and literals writes no word, so a source without the word has none to find.
+        has_sorry = "sorry" in text and re.search(r"\bsorry\b", without_comments(text)) is not None
         module = relative.with_suffix("").parts
         module_title = module_heading(text)
         placed = placement(module, taxonomy["placements"])
+        # The titles the module's own folder can have: its placement's, or its name's.
+        folder_titles = (topic_title(module[-1]),
+                         *([placed[1]["title"]] if placed and placed[0] == "/".join(module) else []))
         subject = placed[1]["to"].split("/")[0] if placed else LIBRARIES[library].get(module[1], module[1])
         if subject not in taxonomy["subjects"]:
             # A folder upstream just added waits for a subject; its modules get no pages until then, but the coverage
@@ -1177,11 +1269,19 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 statement = not (is_data and has_sorry)
                 proof = not is_data and not has_sorry
             statement_text, citations = split_docstring(doc)
+            shown_text = statement_text
             bold = BOLD_TITLE.match(statement_text)
+            if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
+                # A bold title that only spells out a verdict name ("**Conjecture holds.**") is no title of its own.
+                # The page leaves it out when it is a label of its own, and keeps a sentence that goes on from it
+                # whole; the description keeps the whole statement either way, so its digest does not change.
+                rest = label_rest(statement_text, bold)
+                shown_text, bold = statement_text if rest is None else rest, None
             if bold:
                 named_by_docstring.add(len(targets))
             # A bold name can wrap; a title must stay on its heading line.
-            title = " ".join(bold.group("title").split()).rstrip(".") if bold else humanize(short) or first_words(statement_text)
+            title = (" ".join(bold.group("title").split()).rstrip(".") if bold else
+                     name_title(short, lean, declared_in[relative], folder_titles) or first_words(statement_text))
             if not bold and titles:
                 opened = " ".join(doc.split())
                 for name, opening in titles.get((relative.as_posix(), match.group("name")), []):
@@ -1191,10 +1291,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                         break
             used_titles[relative].add(title.casefold())
             summary["subjects"].add(subject)
-            body = "\n".join(
-                "\\" + row if row.lstrip().startswith("#") else row
-                for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", statement_text).strip().splitlines()
-            )
+            body = page_body(statement_text)
             targets.append(
                 Target(
                     book=library,
@@ -1203,6 +1300,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     slug=slugify(humanize(short) or title, 40),
                     location=subject,
                     description=safe_math_markdown(body),
+                    shown=None if shown_text == statement_text else safe_math_markdown(page_body(shown_text)),
                     declaration=declaration,
                     lean=lean,
                     statement=statement,
@@ -1526,6 +1624,20 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
             child.path = directory / f"{child.slug}.md"
 
 
+def under(path: Path, folder: Path) -> Path:
+    """`path.relative_to(folder)`, from their parts when *folder*'s begin *path*'s: pathlib's own compares *folder*
+    with every parent of *path*, which it builds, and that took most of the time the wiki's pages took to render."""
+    parts, prefix = path.parts, folder.parts
+    if parts[: len(prefix)] == prefix:
+        return type(path)(*parts[len(prefix) :])
+    return path.relative_to(folder)
+
+
+def is_under(path: Path, folder: Path) -> bool:
+    """`path.is_relative_to(folder)`, from their parts when it is (see under)."""
+    return path.parts[: len(folder.parts)] == folder.parts or path.is_relative_to(folder)
+
+
 def rel(source: Path, target: Path) -> str:
     """Relative link from one vault file to another."""
     common = 0
@@ -1557,7 +1669,7 @@ def listed(children: list) -> list:
 
 
 def render_container(node: Container, previous: str | None, extra: str = "") -> str:
-    vault_path = node.path.relative_to(VAULT)
+    vault_path = under(node.path, VAULT)
     lines = [f"# {node.title}", ""]
     if node.prose:
         lines += [node.prose.replace("SOURCES/", rel(vault_path, Path("sources")) + "/"), ""]
@@ -1577,14 +1689,14 @@ def render_container(node: Container, previous: str | None, extra: str = "") -> 
     level = "###" if introduction else "##"
 
     def link(child: Container | Target) -> str:
-        return f"- [{link_text(child.title)}]({rel(vault_path, child.path.relative_to(VAULT))})"
+        return f"- [{link_text(child.title)}]({rel(vault_path, under(child.path, VAULT))})"
 
     if node.children and all(isinstance(child, Container) and child.navigation == "transparent" for child in node.children):
         # Pagination parts read as sections of this page, not as pages to open.
         # Each heading still links its part, which keeps the part, and so the
         # depth of its children, in the site navigation built from these links.
         for part in node.children:
-            heading = f"[{link_text(part.title)}]({rel(vault_path, part.path.relative_to(VAULT))})"
+            heading = f"[{link_text(part.title)}]({rel(vault_path, under(part.path, VAULT))})"
             lines += [f"{level} {heading}", "", *(link(child) for child in listed(part.children)), ""]
         lines.pop()
     elif node.groups:
@@ -1608,7 +1720,7 @@ def render_container(node: Container, previous: str | None, extra: str = "") -> 
 
 
 def render_target(target: Target, previous: str | None) -> str:
-    vault_path = target.path.relative_to(VAULT)
+    vault_path = under(target.path, VAULT)
     fields = [("declaration", target.declaration)]
     # Autoform reads a cited article as one that links its source; a citation in plain text claims no origin.
     if any(link_targets(citation) for citation in target.citations):
@@ -1619,15 +1731,16 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {publishable(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
+    shown = target.description if target.shown is None else target.shown
+    lines = [f"# {publishable(target.title, heading=True)}", "", shown, "", "## Depends on", ""]
     if target.depends:
-        lines += [f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.depends]
+        lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
     else:
         lines.append("This node has no prerequisites.")
     if target.proof_depends:
         lines += ["", "## Proof depends on", ""]
         lines += [
-            f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.proof_depends
+            f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.proof_depends
         ]
     if target.citations:
         lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
@@ -1735,9 +1848,9 @@ def render_page_map(files: dict[Path, str], labels: dict[Path, str] | None = Non
     """
     labels = labels or {}
     entries = {
-        path.relative_to(ROADMAP).as_posix(): page_entry(text, labels.get(path))
+        under(path, ROADMAP).as_posix(): page_entry(text, labels.get(path))
         for path, text in files.items()
-        if path.is_relative_to(ROADMAP)
+        if is_under(path, ROADMAP)
     }
     lines = [f"{json.dumps(path, ensure_ascii=False)}: {json.dumps(entry, ensure_ascii=False, sort_keys=True)}"
              for path, entry in sorted(entries.items()) if entry]

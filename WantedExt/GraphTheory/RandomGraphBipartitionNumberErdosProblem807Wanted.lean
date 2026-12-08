@@ -27,7 +27,8 @@ namespace MathlibExt.GraphTheory.RandomGraphBipartitionNumberErdosProblem807Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #807, https://www.erdosproblems.com/807 (status
-DISPROVED). UnsolvedMath record UM-30007044 (`EP-807`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007044 (`EP-807`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G(n, 1/2)` is the uniform distribution on the graphs on `Fin n`; "almost surely" is the proportion
 of graphs with the property tending to `1`. Complete bipartite subgraphs have nonempty sides; the
