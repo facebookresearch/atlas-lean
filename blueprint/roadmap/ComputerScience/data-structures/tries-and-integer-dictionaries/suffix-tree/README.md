@@ -23,6 +23,8 @@
 - [Is Ref Pair](is-ref-pair.md)
 - [Is Canonical](is-canonical.md)
 - [Unmarked compressed suffix tree](suffix-tree-specification.md)
+- [Is Essential](is-essential.md)
+- [Right Language](right-language.md)
 - [State](state.md)
 - [Root](root.md)
 - [Automaton](automaton.md)

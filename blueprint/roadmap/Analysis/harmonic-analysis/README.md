@@ -11,3 +11,6 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Continuous-character Fourier integrals](continuous-character-fourier-integrals/README.md)
 - [Pontryagin duality and the self-duality of local fields](pontryagin-duality-and-self-duality-of-local-fields.md)
 - [Weil's theorems on characters of the second degree](weil-characters-of-the-second-degree.md)
+- [Time-frequency representations](time-frequency-representations/README.md)
+- [Modulation spaces and time-frequency uncertainty](modulation-spaces-and-uncertainty/README.md)
+- [Gabor frames and density theorems](gabor-frames/README.md)
