@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/EisensteinEllipseLatticeCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f4ce88e71b93d34e9e7ae926f209ffd60f64c1058bd13302c5c9fb651778ded", "rationale": "Move and prove the existing statement of Dent and Shor, Corollary 45, from WantedExt/NumberTheory/RoundedShiftedFractionResiduesWanted.lean, and retain its public re-export. Also: Credit the adapted Gauss-circle proof pattern from MathlibExt/Geometry/LatticePointAsymptotics.lean."}
+  ]
+}
