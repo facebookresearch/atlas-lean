@@ -39,7 +39,7 @@ Source: A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §3.
 “Local Coefficients”. -/
 theorem localCoefficientSystems_spec (X : Type u) [TopologicalSpace X] :
     (∀ (L : LocalCoefficientSystem.{u, v} X) {x y : X} (p : Path.Homotopic.Quotient x y),
-      (L.transport p).hom = L.map (X := FundamentalGroupoid.mk x) (Y := FundamentalGroupoid.mk y) p) ∧
+      (L.transport p).hom = L.map (X := ⟨x⟩) (Y := ⟨y⟩) p) ∧
     (∀ (L : LocalCoefficientSystem.{u, v} X) {x y z : X}
         (p : Path.Homotopic.Quotient x y) (q : Path.Homotopic.Quotient y z),
       L.transport (p.trans q) = L.transport p ≪≫ L.transport q) ∧
