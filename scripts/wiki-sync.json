@@ -48048,6 +48048,7 @@
 "Cslib.Logic.LegacyPL.Pebbling.Dag.vertexClause_satisfies_iff": "dfb35a959f2e0db3",
 "Cslib.Logic.LegacyPL.Pebbling.Formula": "358f2d603ffaca2d",
 "Cslib.Logic.LegacyPL.Pebbling.Satisfies": "ec63a20891f15e26",
+"Cslib.Logic.LegacyPL.Pebbling.pebblingFormula_spec": "fd486d23d1de6095",
 "Cslib.Logic.LegacyPL.Pebbling.satisfies_image_toFinset": "14e33804692e93dd",
 "Cslib.Logic.LegacyPL.Pigeonhole.exists_exponential_resolution_lower_bound": "b653c4d7fee99b8f",
 "Cslib.Logic.LegacyPL.Pigeonhole.formula": "867b16faff907c4f",
