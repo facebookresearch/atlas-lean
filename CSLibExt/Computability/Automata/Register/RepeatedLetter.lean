@@ -272,12 +272,13 @@ theorem firstRepeatedDRA_wait_iff (b : Atom) (w : List (S × Atom)) :
         exact ⟨c, .cons ⟨_, mem_firstRepeatedDRA_rules.mpr ⟨p.1, Or.inr (Or.inl rfl)⟩,
           rfl, rfl, rfl, evalPartial_regNeGuard.mpr hp, rfl⟩ hr, hc⟩
 
-/-- **Language of the first-repetition automaton.** Over every relational structure and label type,
-the one-register deterministic automaton `firstRepeatedDRA` recognizes `firstRepeated`.
+/-- **Language of the first-repetition automaton.** Over every relational structure and every finite
+label alphabet, the one-register deterministic automaton `firstRepeatedDRA` recognizes
+`firstRepeated`.
 
 Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 1, for equality atoms and a
-singleton label alphabet. The generalization to arbitrary structures and labels is derived
-here. -/
+singleton label alphabet. The extension to arbitrary relational structures and finite label
+alphabets is derived here. -/
 theorem firstRepeatedDRA_language :
     (firstRepeatedDRA M S).language = (firstRepeated : Language (S × Atom)) := by
   ext w
@@ -472,12 +473,13 @@ theorem lastRepeatedNRA_run_inv {w : List (S × Atom)} {c : Config LastRepeatedS
         rw [← hdst] at h
         cases h
 
-/-- **Language of the last-repetition automaton.** Over every relational structure and label type,
-the one-register nondeterministic automaton `lastRepeatedNRA` recognizes `lastRepeated`.
+/-- **Language of the last-repetition automaton.** Over every relational structure and every finite
+label alphabet, the one-register nondeterministic automaton `lastRepeatedNRA` recognizes
+`lastRepeated`.
 
 Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §3, Example 2, for equality atoms and a
-singleton label alphabet. The generalization to arbitrary structures and labels is derived
-here. -/
+singleton label alphabet. The extension to arbitrary relational structures and finite label
+alphabets is derived here. -/
 theorem lastRepeatedNRA_language :
     (lastRepeatedNRA M S).language = (lastRepeated : Language (S × Atom)) := by
   ext w
