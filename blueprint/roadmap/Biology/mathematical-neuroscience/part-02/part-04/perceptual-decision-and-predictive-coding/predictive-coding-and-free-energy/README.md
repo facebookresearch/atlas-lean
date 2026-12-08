@@ -5,6 +5,7 @@ Hierarchical Gaussian generative models, Laplace free-energy minimization, preci
 - [Hierarchy State](hierarchy-state.md)
 - [Layer Prediction](layer-prediction.md)
 - [Joint Density](joint-density.md)
+- [Hierarchical Gaussian generative model for cortical predictive coding](neg-log-joint-density-eq.md)
 - [Hierarchical Gaussian generative model for cortical predictive coding](hierarchical-gaussian-generative-model.md)
 - [Laplace approximation to variational free energy and optimal posterior covariance](laplace-approximation-to-variational-free-energy.md)
 - [Exactness of Gaussian variational free-energy minimization in linear-Gaussian models](linear-gaussian-exact-variational-posterior.md)

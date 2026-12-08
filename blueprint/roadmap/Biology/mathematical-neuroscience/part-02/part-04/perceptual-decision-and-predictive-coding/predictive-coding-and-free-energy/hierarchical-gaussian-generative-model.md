@@ -16,6 +16,14 @@ $$
 
 with $\hat{x}_{\ell-1} = g_\ell(x_\ell; \theta_\ell)$ for $1 \le \ell \le L$ and $\hat{x}_L = \mu_p$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. P. N. Rao and D. H. Ballard, "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects," *Nature Neuroscience* 2(1) (1999), 79–87. <https://doi.org/10.1038/4580>
