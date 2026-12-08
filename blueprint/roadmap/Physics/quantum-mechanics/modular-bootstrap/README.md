@@ -13,6 +13,7 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Cardy Density](cardy-density.md)
 - [Cardy Mass](cardy-mass.md)
 - [Cardy Vacuum Action](cardy-vacuum-action.md)
+- [The Cardy weight and its transforms](cardy-weight-laplace-transforms.md)
 - [The Cardy weight and the vacuum action](cardy-weight.md)
 - [Odd radial functionals, vacuum feasibility, and last sign threshold](functional-class.md)
 - [Best gap certificate in the Virasoro functional class](best-gap-certificate.md)
