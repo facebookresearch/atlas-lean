@@ -30965,6 +30965,7 @@
   "WantedExt/GroupTheory/MinimalRelationModulesKourovka4Problem54Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Relation modules of finite groups"},
   "WantedExt/GroupTheory/MinimumConditionCountableKourovka9Problem79Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/MobiusGroupMaximalClosedCircleAMR10Problem0401Wanted": {"to": "GroupTheory/orderable-groups", "title": "Group actions on one-manifolds"},
+  "WantedExt/GroupTheory/MonodGroupsWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/MonsterFirstKindCentreKourovka6Problem63Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Monsters of the first kind"},
   "WantedExt/GroupTheory/MonsterSecondKindExistenceKourovka6Problem64Wanted": {"to": "GroupTheory/generation", "title": "Monsters of the second kind"},
   "WantedExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Normal systems of subgroups"},
