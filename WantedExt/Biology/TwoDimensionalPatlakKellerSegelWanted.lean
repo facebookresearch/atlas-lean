@@ -45,15 +45,18 @@ noncomputable def pderiv (f : Plane → ℝ) (x : Plane) (i : Fin 2) : ℝ :=
 noncomputable def secondPartial (f : Plane → ℝ) (x : Plane) (i : Fin 2) : ℝ :=
   deriv (fun t : ℝ => pderiv f (x + t • EuclideanSpace.single i (1 : ℝ)) i) 0
 
-/-- Coordinate Laplacian on the plane. -/
+/-- Coordinate Laplacian on the plane: `Δf(x) = ∑ᵢ ∂²f/∂xᵢ²(x)`, the sum over the two coordinates of
+`secondPartial f x i`. -/
 noncomputable def laplacian (f : Plane → ℝ) (x : Plane) : ℝ :=
   ∑ i : Fin 2, secondPartial f x i
 
-/-- Coordinate gradient on the plane. -/
+/-- Coordinate gradient on the plane: `∇f(x) = (∂f/∂x₁(x), ∂f/∂x₂(x))`, the vector of the partial
+derivatives `pderiv f x i`. -/
 noncomputable def grad (f : Plane → ℝ) (x : Plane) : Plane :=
   WithLp.toLp 2 (fun i => pderiv f x i)
 
-/-- Coordinate divergence of a planar vector field. -/
+/-- Coordinate divergence of a planar vector field: `∇ · F(x) = ∑ᵢ ∂Fᵢ/∂xᵢ(x)`, the sum over the two
+coordinates of `pderiv (fun y => F y i) x i`. -/
 noncomputable def divergence (F : Plane → Plane) (x : Plane) : ℝ :=
   ∑ i : Fin 2, pderiv (fun y => F y i) x i
 
@@ -61,7 +64,8 @@ noncomputable def divergence (F : Plane → Plane) (x : Plane) : ℝ :=
 noncomputable def chemotaxisDiv (u v : Plane → ℝ) (x : Plane) : ℝ :=
   divergence (fun y => WithLp.toLp 2 (fun i => u y * grad v y i)) x
 
-/-- Two-dimensional Newtonian logarithmic potential of a density `w`. -/
+/-- Two-dimensional Newtonian logarithmic potential of a density `w`:
+`(N ∗ w)(x) = -(2π)⁻¹ ∫ ln‖x - y‖ w(y) dy`. -/
 noncomputable def newtonPotential (w : Plane → ℝ) (x : Plane) : ℝ :=
   -(1 / (2 * Real.pi)) * ∫ y, Real.log ‖x - y‖ * w y ∂volume
 
@@ -104,8 +108,8 @@ def IsPKSSolution (χ : ℝ) (u₀ : Plane → ℝ) (T : ℝ)
     timeDeriv u x t = laplacian (fun y => u y t) x -
       χ * chemotaxisDiv (fun y => u y t) (fun y => v y t) x)
 
-/-- **Scale invariance of the two-dimensional parabolic–elliptic
-Patlak–Keller–Segel system.** Fix sensitivity `χ > 0` and nonnegative initial
+/-- **Scale invariance of the two-dimensional parabolic–elliptic Patlak–Keller–Segel system.**
+Fix sensitivity `χ > 0` and nonnegative initial
 density `u₀ ∈ L¹₊(ℝ²)` with positive total mass `M = ∫ u₀ > 0`. For cell density
 `u ≥ 0` and potential `v` on `ℝ² × (0, T)` satisfying `∂ₜu = Δu - χ ∇ · (u ∇v)`,
 `-Δv = u`, `u(·, 0) = u₀` with `L¹` initial trace, with `v` given by the
