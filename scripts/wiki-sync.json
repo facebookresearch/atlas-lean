@@ -80278,6 +80278,7 @@
 "LocalCoefficientSystem.basedLoops": "b0f9d25b9ee3e4b7",
 "LocalCoefficientSystem.basedLoopsEquivalence": "8cce56b4d348173f",
 "LocalCoefficientSystem.constant": "c1663795b60c1b79",
+"LocalCoefficientSystem.localCoefficientSystems_spec": "125527872c8b282f",
 "LocalCoefficientSystem.monodromyEquivalence": "9a0a22ed0cc510dc",
 "LocalCoefficientSystem.transport": "686a77651d3c6c4a",
 "LocalDataLogic.DataRelation": "920441d7a85d8fbc",

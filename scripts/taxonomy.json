@@ -2648,6 +2648,7 @@
   "MathlibExt/AlgebraicTopology/FundamentalGroupoid/ActionFundamentalGroup": {"to": "Topology/algebraic-topology", "title": "Fundamental group"},
   "MathlibExt/AlgebraicTopology/FundamentalGroupoid/SimplyConnectedProd": {"to": "Topology/algebraic-topology", "title": "Simply connected spaces"},
   "MathlibExt/AlgebraicTopology/LocalCoefficientSystem": {"to": "Topology/algebraic-topology/homology-cohomology", "title": "Local coefficients and monodromy"},
+  "MathlibExt/AlgebraicTopology/LocalCoefficientSystemSpec": {"to": "Topology/algebraic-topology/homology-cohomology", "title": "Local coefficients and monodromy"},
   "MathlibExt/AlgebraicTopology/ModelCategory/BifibrantEnrichedHomComparison": {"to": "Topology/homotopical-algebra", "title": "Derived enriched Hom"},
   "MathlibExt/AlgebraicTopology/ModelCategory/BrownSourceFunctor": {"to": "Topology/homotopical-algebra", "title": "Brown preservation"},
   "MathlibExt/AlgebraicTopology/ModelCategory/ChosenDerivedEnrichedComposition": {"to": "Topology/homotopical-algebra", "title": "Derived enriched Hom"},
