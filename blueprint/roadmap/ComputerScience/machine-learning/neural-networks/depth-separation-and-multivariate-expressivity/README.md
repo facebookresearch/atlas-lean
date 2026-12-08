@@ -5,7 +5,6 @@ Multivariate expressivity bounds and depth-width tradeoffs for feedforward netwo
 - [Bottleneck Dim](bottleneck-dim.md)
 - [Act Pattern Const On](act-pattern-const-on.md)
 - [Is Linear Region](is-linear-region.md)
-- [Linear Regions](linear-regions.md)
 - [Upper bound on linear regions of deep ReLU networks](deep-relu-linear-region-upper-bound.md)
 - [Exponential-in-depth lower bound on ReLU linear regions](deep-relu-linear-region-lower-bound.md)
 - [Width-bounded universal approximation for deep ReLU networks](width-bounded-relu-universal-approximation.md)
