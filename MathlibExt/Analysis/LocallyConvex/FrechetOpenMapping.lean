@@ -207,7 +207,9 @@ theorem isMeagre_range_of_not_surjective (T : E →L[𝕜] F) (hT : ¬ Surjectiv
   by_contra h
   exact hT (onto_of_nonmeagre (T.restrictScalars ℝ) h)
 
-/-- The linear equivalence induced by a surjection on the quotient by its kernel is a
+/-- Let `E` and `F` be Hausdorff, first countable, complete topological vector spaces over `𝕜 = ℝ`
+or `ℂ`, with their additive uniformities, and let `T : E → F` be a continuous linear surjection. The
+map `x + ker T ↦ T x` is a linear equivalence from the quotient `E ⧸ ker T` onto `F` that is a
 homeomorphism for the quotient topology. -/
 noncomputable def quotKerEquiv (T : E →L[𝕜] F) (hT : Surjective T) :
     (E ⧸ T.ker) ≃L[𝕜] F := by
@@ -265,7 +267,11 @@ theorem continuous_iff_isClosed_graph (S : E →ₗ[𝕜] F) :
     exact ((continuous_snd.comp continuous_subtype_val).comp hi).congr hs
 
 omit [ContinuousSMul 𝕜 E] [ContinuousSMul 𝕜 F] in
-/-- Sequential closed graph criterion at zero, using the original space topologies. -/
+/-- Sequential closed graph criterion at zero, using the original space topologies. Let `E` and `F`
+be Hausdorff, first countable, complete real topological vector spaces, with their additive
+uniformities, that are modules over `𝕜 = ℝ` or `ℂ` extending their real structure. A `𝕜`-linear map
+`S : E → F` is continuous if and only if, for every sequence `xₙ → 0` in `E` and every `y ∈ F`,
+`S xₙ → y` implies `y = 0`. -/
 theorem continuous_iff_seq_graph_zero (S : E →ₗ[𝕜] F) :
     Continuous S ↔ ∀ (a : ℕ → E) (y : F), Tendsto a atTop (𝓝 0) →
       Tendsto (S ∘ a) atTop (𝓝 y) → y = 0 := by
@@ -314,9 +320,11 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [AddCommGroup E] [UniformSpace E] [IsUni
   [FirstCountableTopology E] [CompleteSpace E] [Module 𝕜 E] [Module ℝ E]
   [IsScalarTower ℝ 𝕜 E] [ContinuousSMul 𝕜 E] [LocallyConvexSpace ℝ E]
 
-/-- A quotient by a closed linear subspace, with its quotient topology and additive
-uniformity, is a topological vector space and is Hausdorff, first countable, locally convex
-and complete. This applies to the kernel of any continuous linear map into a Hausdorff space. -/
+/-- Let `E` be a complete, first countable, locally convex topological vector space over `𝕜 = ℝ` or
+`ℂ`, with its additive uniformity. A quotient of `E` by a closed linear subspace, with its quotient
+topology and additive uniformity, is a topological vector space and is Hausdorff, first countable,
+locally convex and complete. This applies to the kernel of any continuous linear map into a
+Hausdorff space. -/
 theorem quotient_frechet (N : Submodule 𝕜 E) (hN : IsClosed (N : Set E)) :
     ContinuousSMul 𝕜 (E ⧸ N) ∧ T2Space (E ⧸ N) ∧ FirstCountableTopology (E ⧸ N) ∧
       LocallyConvexSpace ℝ (E ⧸ N) ∧
