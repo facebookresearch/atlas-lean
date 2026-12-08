@@ -7,10 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Order.Basic
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import MathlibExt.GameTheory.NoRegretDynamics
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -35,18 +32,22 @@ rule induces is its distribution on action profiles in each state, with the sign
 
 ## Implementation notes
 
-The players, actions, states and signals form finite types. Distributions are real functions
-with nonnegative values that sum to `1`, as in `NoRegretDynamics.IsDistribution`. Action and
-signal profiles are dependent functions on the players, and the sums of the obedience condition
-over the other players' actions and signals `a_{-i}` and `t_{-i}` are sums over the action and
-signal profiles whose `i`-th entries are the given ones.
+The players, actions, states and signals form finite types. Distributions on action and signal
+profiles are real functions with nonnegative values that sum to `1`, as in
+`NoRegretDynamics.IsDistribution`, and so is the prior on the states. Action and signal profiles
+are dependent functions on the players, and the sums of the obedience condition over the other
+players' actions and signals `a_{-i}` and `t_{-i}` are sums over the action and signal profiles
+whose `i`-th entries are the given ones. The outcome induced by a decision rule is, in each state,
+a distribution on action profiles, the distribution of the actions with the signals averaged out:
+its values are nonnegative (`DecisionRule.outcome_nonneg`) and sum to `1`
+(`DecisionRule.sum_outcome`).
 
 ## References
 
 * D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of information
-  structures in games*, Cowles Foundation Discussion Paper No. 1909RRR, revised April 2015 (the
-  version read), Section 2.1, Definitions 1 and 2, and Section 4, the outcomes (11) and (12);
-  published in Theoretical Economics 11(2) (2016) 487–522.
+  structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 2.1 (pp. 492–493),
+  equation (1) and Definitions 1 and 2, and Section 4 (p. 501), the outcomes. Read in the
+  published version, open access under CC BY-NC 3.0.
 -/
 
 @[expose] public section
@@ -54,6 +55,7 @@ signal profiles whose `i`-th entries are the given ones.
 namespace MathlibExt.GameTheory.BayesCorrelatedEquilibrium
 
 open Finset
+open MathlibExt.GameTheory.NoRegretDynamics (IsDistribution)
 
 variable {ι : Type*} {A T : ι → Type*} {Θ : Type*}
 
@@ -64,8 +66,8 @@ states, a basic game consists of a utility function `u_i : A × Θ → ℝ` for 
 
 Source: introduced here, for the basic games `G = ((A_i, u_i)_{i=1}^I, ψ)` of D. Bergemann and
 S. Morris, *Bayes correlated equilibrium and the comparison of information structures in games*,
-Cowles Foundation Discussion Paper No. 1909RRR, revised April 2015, Section 2.1, which are stated
-there for players `i = 1, …, I` with finite action sets and a finite set of states. -/
+Theoretical Economics 11(2) (2016) 487–522, Section 2.1 (p. 492), which are stated there for
+players `i = 1, …, I` with finite action sets and a finite set of states. -/
 structure BasicGame (ι : Type*) (A : ι → Type*) (Θ : Type*) [Fintype Θ] where
   /-- The utility `u_i(a, θ)` of player `i` at the action profile `a` in the state `θ`. -/
   utility : ι → (∀ i, A i) → Θ → ℝ
@@ -83,16 +85,14 @@ structure BasicGame (ι : Type*) (A : ι → Type*) (Θ : Type*) [Fintype Θ] wh
 
 Source: introduced here, for the information structures `S = ((T_i)_{i=1}^I, π)` of
 D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of information
-structures in games*, Cowles Foundation Discussion Paper No. 1909RRR, revised April 2015,
-Section 2.1, which are stated there for players `i = 1, …, I` and a finite set of states. -/
+structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 2.1 (p. 492), which are
+stated there for players `i = 1, …, I` and a finite set of states. -/
 structure InformationStructure (ι : Type*) (T : ι → Type*) (Θ : Type*) [Fintype ι] [DecidableEq ι]
     [∀ i, Fintype (T i)] where
   /-- The probability `π(t | θ)` of the signal profile `t` in the state `θ`. -/
   signal : Θ → (∀ i, T i) → ℝ
-  /-- The signal probabilities are nonnegative. -/
-  signal_nonneg : ∀ θ t, 0 ≤ signal θ t
-  /-- The signal probabilities of each state sum to `1`. -/
-  sum_signal : ∀ θ, ∑ t, signal θ t = 1
+  /-- The signal probabilities of each state are nonnegative and sum to `1`. -/
+  isDistribution_signal : ∀ θ, IsDistribution (signal θ)
 
 /-- **Decision rule.** For a finite set `ι` of players, finite action sets `A i`, signal sets
 `T i` and a set `Θ` of payoff states, a decision rule is a map `σ : T × Θ → Δ(A)` (`prob`): for
@@ -100,19 +100,17 @@ each signal profile `t` and state `θ`, probabilities `σ(a | t, θ) ≥ 0` of t
 `a ∈ A = ∏_i A i` with `∑_a σ(a | t, θ) = 1`.
 
 Source: introduced here, for the decision rules of D. Bergemann and S. Morris, *Bayes correlated
-equilibrium and the comparison of information structures in games*, Cowles Foundation Discussion
-Paper No. 1909RRR, revised April 2015, Section 2.1, equation (1), which are stated there for a
-basic game and an information structure `(G, S)` with players `i = 1, …, I` and finite sets of
-actions, signals and states. -/
+equilibrium and the comparison of information structures in games*, Theoretical Economics 11(2)
+(2016) 487–522, Section 2.1 (p. 492), equation (1), which are stated there for a basic game and an
+information structure `(G, S)` with players `i = 1, …, I` and finite sets of actions, signals and
+states. -/
 structure DecisionRule (ι : Type*) (A T : ι → Type*) (Θ : Type*) [Fintype ι] [DecidableEq ι]
     [∀ i, Fintype (A i)] where
   /-- The probability `σ(a | t, θ)` of the action profile `a` at the signal profile `t` in the
   state `θ`. -/
   prob : (∀ i, T i) → Θ → (∀ i, A i) → ℝ
-  /-- The probabilities are nonnegative. -/
-  prob_nonneg : ∀ t θ a, 0 ≤ prob t θ a
-  /-- The probabilities at each signal profile and state sum to `1`. -/
-  sum_prob : ∀ t θ, ∑ a, prob t θ a = 1
+  /-- The probabilities at each signal profile and state are nonnegative and sum to `1`. -/
+  isDistribution_prob : ∀ t θ, IsDistribution (prob t θ)
 
 variable [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
   [∀ i, Fintype (T i)] [∀ i, DecidableEq (T i)] [Fintype Θ]
@@ -127,8 +125,8 @@ action profiles whose `i`-th action is `a_i`, and `(a_i', a_{-i})` is the action
 its `i`-th action replaced by `a_i'`.
 
 Source: D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of
-information structures in games*, Cowles Foundation Discussion Paper No. 1909RRR, revised April
-2015, Section 2.1, Definition 1 and inequality (2). -/
+information structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 2.1,
+Definition 1 (p. 493). -/
 def IsObedient (G : BasicGame ι A Θ) (S : InformationStructure ι T Θ)
     (σ : DecisionRule ι A T Θ) : Prop :=
   ∀ i (tᵢ : T i) (aᵢ aᵢ' : A i),
@@ -142,8 +140,8 @@ decision rule `σ` is a Bayes correlated equilibrium (BCE) of `(G, S)` if it is 
 `(G, S)`.
 
 Source: D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of
-information structures in games*, Cowles Foundation Discussion Paper No. 1909RRR, revised April
-2015, Section 2.1, Definition 2. -/
+information structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 2.1,
+Definition 2 (p. 493). -/
 def IsBayesCorrelatedEquilibrium (G : BasicGame ι A Θ) (S : InformationStructure ι T Θ)
     (σ : DecisionRule ι A T Θ) : Prop :=
   IsObedient G S σ
@@ -151,11 +149,11 @@ def IsBayesCorrelatedEquilibrium (G : BasicGame ι A Θ) (S : InformationStructu
 /-- **Outcome induced by a decision rule.** For an information structure `S` with signal
 distribution `π` and a decision rule `σ`, the outcome induced by `σ` is the map
 `ν : Θ × A → ℝ` with `ν(a | θ) = ∑_{t ∈ T} σ(a | t, θ) π(t | θ)` for every state `θ` and action
-profile `a`: the distribution on action profiles in each state, with the signals averaged out.
+profile `a`.
 
 Source: D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of
-information structures in games*, Cowles Foundation Discussion Paper No. 1909RRR, revised April
-2015, Section 4, the outcomes (11) and equation (12). -/
+information structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 4 (p. 501),
+the outcomes induced by decision rules. -/
 def DecisionRule.outcome (S : InformationStructure ι T Θ) (σ : DecisionRule ι A T Θ) :
     Θ → (∀ i, A i) → ℝ :=
   fun θ a => ∑ t, σ.prob t θ a * S.signal θ t
@@ -167,8 +165,8 @@ obedient for `(G, S)`, with `ν(a | θ) = ∑_t σ(a | t, θ) π(t | θ)` for ev
 profile `a`, where `π` is the signal distribution of `S`.
 
 Source: D. Bergemann and S. Morris, *Bayes correlated equilibrium and the comparison of
-information structures in games*, Cowles Foundation Discussion Paper No. 1909RRR, revised April
-2015, Section 4, after equation (12). -/
+information structures in games*, Theoretical Economics 11(2) (2016) 487–522, Section 4 (p. 501),
+the Bayes correlated equilibrium outcomes. -/
 def IsBayesCorrelatedEquilibriumOutcome (G : BasicGame ι A Θ) (S : InformationStructure ι T Θ)
     (ν : Θ → (∀ i, A i) → ℝ) : Prop :=
   ∃ σ : DecisionRule ι A T Θ, IsBayesCorrelatedEquilibrium G S σ ∧ σ.outcome S = ν
@@ -177,7 +175,8 @@ omit [∀ i, DecidableEq (A i)] [∀ i, DecidableEq (T i)] [Fintype Θ] in
 -- The outcome induced by a decision rule is nonnegative.
 theorem DecisionRule.outcome_nonneg (S : InformationStructure ι T Θ) (σ : DecisionRule ι A T Θ)
     (θ : Θ) (a : ∀ i, A i) : 0 ≤ σ.outcome S θ a :=
-  sum_nonneg fun t _ => mul_nonneg (σ.prob_nonneg t θ a) (S.signal_nonneg θ t)
+  sum_nonneg fun t _ => mul_nonneg ((σ.isDistribution_prob t θ).1 a)
+    ((S.isDistribution_signal θ).1 t)
 
 omit [∀ i, DecidableEq (A i)] [∀ i, DecidableEq (T i)] [Fintype Θ] in
 -- In each state, the outcome induced by a decision rule sums to `1` over the action profiles.
@@ -185,6 +184,6 @@ theorem DecisionRule.sum_outcome (S : InformationStructure ι T Θ) (σ : Decisi
     (θ : Θ) : ∑ a, σ.outcome S θ a = 1 := by
   simp only [DecisionRule.outcome]
   rw [sum_comm]
-  simp only [← sum_mul, σ.sum_prob, one_mul, S.sum_signal]
+  simp only [← sum_mul, (σ.isDistribution_prob _ θ).2, one_mul, (S.isDistribution_signal θ).2]
 
 end MathlibExt.GameTheory.BayesCorrelatedEquilibrium
