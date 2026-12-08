@@ -28,7 +28,7 @@ namespace MathlibExt.Dynamics.PrimeFractionalPowerRecurrenceAMR47Problem0027Want
 /-!
 Source: N. Frantzikinakis, Some open problems on multiple ergodic averages, Bull. Hellenic Math.
 Soc. 60 (2016), 41-90, arXiv:1103.3808, Problem 27. UnsolvedMath record UM-04800027
-(`AMR-047-0027`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-047-0027`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Frantzikinakis's notions (survey, Definitions 3.1-3.4) are formalized for the powers `T, T², …, T^k`
 of one transformation, the form in which Koutsogiannis and Tsinas state and prove them: recurrence

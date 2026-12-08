@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/GammaClosedForm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e6e5bef30521b774334c5fb77b451abae4dd4a7a11ce1a20de097cda0fc7570", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b594024518b59bf8e490a57b8935590a3c4c054b02ecc72fd25eef72e25ac8c5"}
+  ]
+}

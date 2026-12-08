@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/CCS/ExpansionStatic.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "275241029cec647ae220ca83fe6fc19cf5fc1acb4f703ae292729503513ace74", "rationale": "Adapted port: ATLAS added the Meta header and an attribution notice (original formalization by Zeina Migeed, ported with permission in #4126), renamed namespace Cslib.CCS.Local.StaticProcess to Cslib.CCS.StaticProcess and open Cslib.Semantics LTS to Cslib.LTS; the code is otherwise identical to formal-math at the pin. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "dfb7cb2137233903d6bf4b28a6a6456150972c91ac23d4845961e5cf4a78b714"}
+  ]
+}
