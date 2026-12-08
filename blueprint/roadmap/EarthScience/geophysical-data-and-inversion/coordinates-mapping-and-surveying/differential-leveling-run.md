@@ -20,7 +20,9 @@ With no setups there is no traverse in this model; a one-setup run is permitted.
 
 ## Expansion
 
-Proof prerequisites:
+### Field-book arithmetic check
+
+See [Task 2 in the worked exercise](benchmark-run-worked-exercise.md#answers) for the arithmetic check. Related result:
 
 - [Finite stock-flow telescoping identity](../../../Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md)
 
