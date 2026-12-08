@@ -31716,7 +31716,7 @@
 "Cslib.Bioinformatics.Indexing.BWT.runCount": "12c9206ad5cd4084",
 "Cslib.Bioinformatics.Indexing.BWT.runCount_eq_countP": "55bf469b51e747f0",
 "Cslib.Bioinformatics.Indexing.BWT.runEncode": "4e897877fdd302ca",
-"Cslib.Bioinformatics.Indexing.BWT.runLengthFMIndex_spec": "e7ccfb50a1daab89",
+"Cslib.Bioinformatics.Indexing.BWT.runLengthFMIndex_spec": "8415b5ad1fb16cac",
 "Cslib.Bioinformatics.Indexing.BWT.runRank": "9de6d1c8f5ac54ed",
 "Cslib.Bioinformatics.Indexing.BWT.runStartPositions": "3bcce8389ce01e98",
 "Cslib.Bioinformatics.Indexing.BWT.runStartPositionsAux": "f6b4637ae91568b4",
