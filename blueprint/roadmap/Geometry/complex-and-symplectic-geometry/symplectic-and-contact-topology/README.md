@@ -8,3 +8,5 @@ Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic re
 - [A three-fixed-point Hamiltonian counterexample on a projective quadric](quadric-threefold-arnold-counterexample.md)
 - [Linear and local symplectic geometry](linear-and-local-symplectic-geometry/README.md)
 - [Hamiltonian dynamics and symplectic symmetries](hamiltonian-dynamics-and-symplectic-symmetries/README.md)
+- [A-infinity structures and homological perturbation](a-infinity-structures-and-homological-perturbation/README.md)
+- [Hochschild calculus and Calabi–Yau structures](hochschild-calculus-and-calabi-yau-structures/README.md)
