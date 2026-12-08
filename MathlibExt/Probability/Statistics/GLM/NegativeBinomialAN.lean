@@ -578,21 +578,20 @@ noncomputable abbrev nbRegFisherInfo (ν : Measure ((κ → ℝ) × ℕ)) (p₀ 
   fisherInformation ν nbRegDensity p₀
 
 /-- **Asymptotic normality of the joint negative binomial maximum-likelihood estimate.** Consider
-negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and
-shape $\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
-$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
-information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually independent observations on a probability
-space with law $f_{p_0}\,\nu$ for a reference measure $\nu$ and true shape $\theta_0 > 0$, and let
-$I(p_0)$ be the Fisher information. Assume, for some $0 < \delta \le \theta_0$:
-$\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a measurable integrable $M$;
-$s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable with mean $I(p_0)$; and
-$I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable, consistent for $p_0$, and
-solve $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Then
-$\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable $Z$ with
-$\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. For $\nu = \mu_X \otimes$
-counting measure this is random-design negative binomial regression; for other $\nu$ the counts need
-not be negative binomial. The companion result
-`tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign` states that case. -/
+negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with law $f_{p_0}\,\nu$ for a reference measure
+$\nu$ and true shape $\theta_0 > 0$, and let $I(p_0)$ be the Fisher information. Assume, for some
+$0 < \delta \le \theta_0$: $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a
+measurable integrable $M$; $s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable
+with mean $I(p_0)$; and $I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable,
+consistent for $p_0$, and solve $\sum_{i\lt n}s_{\hat p_n}(z_i) = 0$ with probability tending to
+one. Then $\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable
+$Z$ with $\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. For
+$\nu = \mu_X \otimes$ counting measure this is random-design negative binomial regression, the case
+that the companion result `tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign` states. -/
 theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -1140,11 +1139,21 @@ random-design negative binomial regression data: covariates of law `μX` and cou
 conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`. The theorems below restate every asymptotic result of
 the file for this reference measure. -/
 
-/-- **Asymptotic normality of the joint `(β, θ)` negative binomial MLE, random design.** For
-i.i.d. `(xᵢ, yᵢ)` with covariates of law `μX` and counts conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`
-(reference measure `μX ⊗ count`), under the hypotheses of
-`tendstoInDistribution_sqrt_smul_sub_nbJointMLE`, `√n (p̂ n - p₀) → Z` in distribution for any
-`Z` with `⟪Z, t⟫ ~ N(0, ⟪I(p₀)⁻¹ t, t⟫)`. -/
+/-- **Asymptotic normality of negative binomial regression with random design.** Consider negative
+binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with covariates of law $\mu_X$ and counts
+conditionally $\mathrm{NB}(\theta_0, e^{x_i^\top\beta_0})$, $\theta_0 > 0$ (reference measure
+$\mu_X \otimes$ counting measure), and let $I(p_0)$ be the Fisher information. Let
+$0 < \delta \le \theta_0$ and let $M$ be a measurable function, integrable under the law of $z_i$,
+with $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ for every $z$ and every $p$ within distance
+$\delta$ of $p_0$; let $J_{p_0}$ be integrable with mean $I(p_0)$, and let $s_{p_0}$ be
+square-integrable with mean $0$, and let $I(p_0)$ be invertible. Let $\hat p_n$ be almost everywhere
+measurable and consistent for $p_0$, with $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending
+to one. Then $\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable
+$Z$ with $\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. -/
 theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign
     {μX : Measure (κ → ℝ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
