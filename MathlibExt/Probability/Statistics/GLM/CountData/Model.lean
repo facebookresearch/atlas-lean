@@ -84,12 +84,13 @@ open scoped Nat NNReal
 
 /-! ### The selected count law -/
 
-/-- The count law of one gene: Poisson, or negative binomial with shape (size) `θ`, i.e.
-dispersion `1 / θ`. -/
+/-- **Count laws for overdispersed counts.** A count law is either the Poisson law or the negative
+binomial law with shape $\theta \in \mathbb{R}$. For its mean–variance relation see
+`CountLaw.variance_pmf`, and for its parameter domain see `CountLaw.Valid`. -/
 inductive CountLaw
-  /-- The Poisson law: variance equal to the mean. -/
+  /-- The Poisson law. -/
   | poisson
-  /-- The negative binomial law `negBinomialReal θ` with shape `θ`: variance `μ + μ² / θ`. -/
+  /-- The negative binomial law `negBinomialReal θ` with shape `θ`. -/
   | negBinomial (θ : ℝ)
 
 namespace CountLaw
@@ -106,8 +107,10 @@ noncomputable def pmf : CountLaw → ℝ → ℕ → ℝ
   | poisson, μ, k => (poissonMeasure μ.toNNReal).real {k}
   | negBinomial θ, μ, k => negBinomialReal θ μ k
 
-/-- The dispersion `α` of the mean–variance law `V(μ) = μ + α μ²`: `0` for Poisson, `1 / θ`
-for the negative binomial. -/
+/-- **Dispersion of a count law.** The dispersion $\alpha$ of a count law is $0$ for the Poisson law
+and $1/\theta$ for the negative binomial law with shape $\theta$. With $1/0 = 0$, the negative
+binomial law with shape $0$ has dispersion $0$. For a valid law at mean $\mu \ge 0$ the variance is
+$\mu + \alpha\mu^2$; see `CountLaw.variance_pmf`. -/
 noncomputable def dispersion : CountLaw → ℝ
   | poisson => 0
   | negBinomial θ => θ⁻¹
@@ -230,8 +233,13 @@ theorem pmf_poisson_zero {μ : ℝ} (hμ : 0 ≤ μ) : poisson.pmf μ 0 = exp (-
 theorem pmf_negBinomial_zero (θ μ : ℝ) : (negBinomial θ).pmf μ 0 = (θ / (θ + μ)) ^ θ :=
   negBinomialReal_zero θ μ
 
-/-- **Zero counts are at least as likely as under Poisson.** For a valid law and `μ ≥ 0`,
-`P(N = 0) ≥ e^{-μ}`. -/
+/-- **Zero counts are at least as likely as under the Poisson law.** A count law is either the
+Poisson law or the negative binomial law with shape $\theta$ (valid when $\theta > 0$); at mean
+$\mu \ge 0$ it has mass function $p_\mu(k)$, Poisson $e^{-\mu}\mu^k/k!$ or negative binomial
+$\frac{\theta^{(k)}}{k!}(\frac{\theta}{\theta + \mu})^\theta(\frac{\mu}{\theta + \mu})^k$, where
+$\theta^{(k)} = \theta(\theta + 1)\cdots(\theta + k - 1)$. For a valid law and $\mu \ge 0$,
+$p_\mu(0) \ge e^{-\mu}$. For the Poisson law this is an equality; see `CountLaw.pmf_poisson_zero`.
+-/
 theorem exp_neg_le_pmf_zero {L : CountLaw} (hL : L.Valid) {μ : ℝ} (hμ : 0 ≤ μ) :
     exp (-μ) ≤ L.pmf μ 0 := by
   cases L with
@@ -347,8 +355,10 @@ theorem variance_countPMF (hM : M.Valid) (g : G) (j : J) :
       M.mean g j + (M.law g).dispersion * M.mean g j ^ 2 :=
   variance_pmf (hM.law_valid g) (mean_nonneg hM g j)
 
-/-- **Library-size normalization.** For a nonzero library size, the mean divided by the
-library size is the normalized expression of the sample's condition. -/
+/-- **Exposure normalization of the mean.** In a count-matrix model where sample $j$ is a replicate
+of condition $c(j)$ with exposure $s_j$, unit $g$ has rate $\lambda_{g,c}$ in condition $c$ and the
+mean count is $\mu_{gj} = s_j\lambda_{g,c(j)}$, for a sample with nonzero exposure $s_j$,
+$\mu_{gj}/s_j = \lambda_{g,c(j)}$. -/
 theorem mean_div_librarySize (g : G) {j : J} (hj : M.librarySize j ≠ 0) :
     M.mean g j / M.librarySize j = M.rate g (M.condition j) := by
   rw [mean, mul_div_cancel_left₀ _ hj]
@@ -416,8 +426,13 @@ theorem likelihood_nonneg [Fintype G] [Fintype J] (hM : M.Valid) (Y : G → J �
   prod_nonneg fun g _ => prod_nonneg fun j _ =>
     pmf_nonneg (hM.law_valid g) (mean_nonneg hM g j) _
 
-/-- **Every count matrix is possible** when all library sizes are positive, the all-zero matrix
-included. -/
+/-- **Every count matrix is possible with positive exposures.** Consider a count-matrix model with
+finitely many units and samples for units $g$, samples $j$ and conditions $c$: each sample $j$ is a
+replicate of a condition $c(j)$ with exposure (size factor) $s_j \ge 0$, each unit $g$ has a valid
+count law $L_g$ (Poisson, or negative binomial with positive shape) and a rate $\lambda_{g,c} > 0$
+in each condition, and the count $Y_{gj}$ has law $L_g$ at mean $\mu_{gj} = s_j\lambda_{g,c(j)}$. If
+all exposures are positive, every count matrix (the all-zero matrix included) has positive
+likelihood (see `CountModel.likelihood`). -/
 theorem likelihood_pos [Fintype G] [Fintype J] (hM : M.Valid)
     (hs : ∀ j, 0 < M.librarySize j) (Y : G → J → ℕ) : 0 < M.likelihood Y :=
   prod_pos fun g _ => prod_pos fun j _ => pmf_pos (hM.law_valid g) (mean_pos hM g (hs j)) _

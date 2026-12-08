@@ -106,14 +106,10 @@ variable {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
 def weightedGram (X : Matrix m k ℝ) (w : m → ℝ) : Matrix k k ℝ :=
   Xᵀ * diagonal w * X
 
-/-- The closed-form weighted least-squares candidate for `b` in `z ≈ X b` with weights `w`: the
-generalized least-squares formula with covariance `diag(w)⁻¹`, which for nonzero weights is
-`(Xᵀ W X)⁻¹ Xᵀ W z` (`wlsClosedForm_eq`). With nonzero weights and an invertible weighted Gram
-matrix it is the unique solution of the weighted normal equations
-(`normal_eq_iff_eq_wlsClosedForm`); if the weights are also nonnegative it minimizes the
-weighted residual sum of squares, so it is the weighted least-squares estimate
-(`wrss_wlsClosedForm_le`). With a negative weight it need not minimize, and for a singular Gram
-matrix Mathlib's total matrix inverse makes it a junk value. -/
+/-- **Closed-form weighted least-squares candidate.** For a design $X$, weights $w$ and responses
+$z$, the closed-form weighted least-squares candidate is the generalized least-squares formula with
+covariance $\operatorname{diag}(w)^{-1}$ applied to $z$. The companion result `wlsClosedForm_eq`
+gives its form for nonzero weights. -/
 noncomputable def wlsClosedForm (X : Matrix m k ℝ) (w z : m → ℝ) : k → ℝ :=
   glsMatrix X (diagonal w⁻¹) *ᵥ z
 
