@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SmallestNormalFittingClassMaximalKourovka9Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.18 (H.
-Lausch). UnsolvedMath record UM-00700553 (`KOU-9.18`), dataset ulamai/UnsolvedMath v1.8.0.
+Lausch). UnsolvedMath record UM-00700553 (`KOU-9.18`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Classes of groups are the 12.96 entry's `GroupClass` (isomorphism-closed predicates on groups in
 `Type`); only their finite members are used. The definitions are those of S. Reifferscheid, On the
