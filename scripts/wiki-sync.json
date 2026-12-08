@@ -195140,6 +195140,7 @@
 "WantedExt.Physics.steadySourceCounts": "6a87e3ac259a803b",
 "WantedExt.Physics.steadySourceCounts_zero": "f33a8c7e4a594860",
 "WantedExt.Physics.steadySource_poissonLaw": "2a9025eef61caf0a",
+"WantedExt.Physics.stokes_flow_past_sphere": "bcc9d32e47962019",
 "WantedExt.Physics.stormer_verlet_harmonic_oscillator": "3d2257b750bac65b",
 "WantedExt.Physics.strouhalNumber": "803948661935d9bc",
 "WantedExt.Physics.survivingAtoms": "2cb1606b4670d2d7",
