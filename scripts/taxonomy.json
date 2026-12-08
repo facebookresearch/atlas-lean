@@ -27938,6 +27938,7 @@
   "WantedExt/ComputerScience/SplayTreeDictionaryAmortizedWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Splay Tree Locality Theorems"},
   "WantedExt/ComputerScience/StableHashTablesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Stable Hash Tables, Iceberg Hashing and Tiny Pointers", "folder": "stable-and-tiny-pointer-hash-tables"},
   "WantedExt/ComputerScience/StatePackagesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "State-Separating Proofs"},
+  "WantedExt/ComputerScience/StateSupergraphsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/StochasticRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
