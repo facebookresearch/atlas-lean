@@ -6,21 +6,21 @@
 
 $$\max_{\omega_1, \omega_2} \ \omega_1^{\mathsf T} G^{\mathsf T} X \omega_2 \quad \text{subject to} \quad \|\omega_1\|_2^2 \le 1,\ \|\omega_2\|_2^2 \le 1,\ \|\omega_1\|_1 \le c_1,\ \|\omega_2\|_1 \le c_2 .$$
 
-For small $c_1, c_2$ the maximizers are sparse. The problem is solved by alternating maximization over $\omega_1$ and $\omega_2$ from an initial $\omega_2$ with $\|\omega_2\|_2 = 1$; later canonical pairs are obtained by applying the same algorithm to $G^{\mathsf T} X$ after regressing out the previous components. The penalties $c_1, c_2$ are chosen by permutation: rows of $X$ are permuted $k$ times, sCCA is run on the original and permuted data over an ordered grid of pairs, and the pair maximizing the difference between the Fisher-transformed $\mathrm{cor}(G\omega_1, X\omega_2)$ on the original data and its average on the permuted data is selected.
+For small $c_1, c_2$ the maximizers are sparse. The problem is solved by alternating maximization over $\omega_1$ and $\omega_2$ from an initial $\omega_2$ with $\|\omega_2\|_2 = 1$; later canonical pairs are obtained by applying the same algorithm to $G^{\mathsf T} X$ after regressing out the previous components. The penalties $c_1, c_2$ are chosen by permutation: rows of $X$ are permuted $k$ times, sCCA is run on the original and permuted data over an ordered grid of pairs, and the pair maximizing the absolute difference between the Fisher-transformed $\mathrm{cor}(G\omega_1, X\omega_2)$ on the original data and its average on the permuted data is selected.
 
 **Cross-tissue features.** The first three canonical pairs give three expression features $X\omega_2^{(1)}, X\omega_2^{(2)}, X\omega_2^{(3)}$, weighted averages of the gene's expression across tissues chosen to be as predictable from cis-genotype as possible.
-
-## Depends on
-
-- [Standardized genotype matrix](../../../../../ld-score-regression-and-summary-statistics/ld-score-regression/is-standardized.md): the standardization of $G$ and $X$ (column sums $0$, sums of squares $n$)
-
-## Proof depends on
-
-- [Soft thresholding solves the one-dimensional lasso](../../../../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/soft-threshold-le.md): each alternating step is a soft-thresholding
 
 ## Expansion
 
 Each feature is, by construction, the linear combination of tissue-specific expression values whose correlation with some sparse linear combination of cis-SNPs is largest, so it is selected to be cis-heritable rather than to explain expression variance; this is the difference from principal components of $X$, which maximize variance and may be dominated by non-genetic sources of cross-tissue correlation. Replacing $G^{\mathsf T}G$ and $X^{\mathsf T}X$ by the identity makes the constraints separable, so each alternating step is a soft-thresholding of $G^{\mathsf T} X \omega_2$ (respectively $X^{\mathsf T} G \omega_1$) followed by normalization, which keeps the computation feasible for $p_1$ in the thousands. Because the objective sees the pairing of genotypes with expression only through the cross-product $G^{\mathsf T} X$, while $G^{\mathsf T}G$ and $X^{\mathsf T}X$ are unchanged by reordering individuals, permuting the rows of $X$ destroys exactly the genotype–expression association, which makes the permutation scheme a calibration of the attainable canonical correlation under the null.
+
+Statement prerequisites:
+
+- [Standardized genotype matrix](../../../../../ld-score-regression-and-summary-statistics/ld-score-regression/is-standardized.md): the standardization of $G$ and $X$ (column sums $0$, sums of squares $n$)
+
+Proof prerequisites:
+
+- [Soft thresholding solves the one-dimensional lasso](../../../../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/soft-threshold-le.md): each alternating step is a soft-thresholding
 
 ## Sources
 
