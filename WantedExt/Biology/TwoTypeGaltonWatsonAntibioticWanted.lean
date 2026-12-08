@@ -24,8 +24,23 @@ namespace WantedExt.Biology.TwoTypeGaltonWatsonAntibioticWanted
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- Population paths, offspring statistics, and concentration-response data with their
-defining conditions. The declaration's parameter `x₀` indexes the initial live population. -/
+/-- **Data of the two-type antibiotic-killing model with their defining conditions.**
+Given a measure `P`, offspring pairs `offspring n i` (the live and dead cells produced by live
+parent `i` of generation `n`; index `i = 0` is the first parent), an initial live count `x₀`, a
+concentration `c`, numbers `p₀`, `p₁`, `p₂` and Hill parameters `α`, `β`, the data are: the
+population `(Xₙ, Yₙ)` of live and dead cells, with `(X₀, Y₀) = (x₀, 0)`, `Xₙ₊₁` the sum of the
+live coordinates of `offspring n i` over `i < Xₙ`, and `Yₙ₊₁` equal to `Yₙ` plus the sum of their
+dead coordinates; the total count `Zₙ = Xₙ + Yₙ`; for every `n` and `i`, the events that
+`offspring n i` equals `(0, 1)`, `(1, 0)` and `(2, 0)` have `P`-measure `p₀`, `p₁` and `p₂`; a
+generating function `f` with `f(s) = p₀ + p₁ s + p₂ s²` and `f(s)` the integral against `P` of
+`s` raised to the live coordinate, for `s ∈ [0, 1]`; the offspring mean `m = p₁ + 2 p₂`, which
+lies in `[0, 2]`, with both coordinates integrable, live coordinates of mean `m` and dead
+coordinates of mean `p₀`; the mean matrix `((m, p₀), (0, 1))`, whose first row is these two
+means; a Hill response equal to `2 / (1 + α d ^ β)` at every concentration `d ≥ 0`, with
+`0 ^ β = 0`, value `2` at `0`, values in `(0, 2)` for `d > 0`, strictly decreasing on `(0, ∞)`;
+the minimal inhibitory concentration `α ^ (-(1 / β))`, the least `d ≥ 0` at which the response
+is at most `1`; and, if `m` equals the response at `c`, every live coordinate has mean equal to
+it. -/
 structure ModelData {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (offspring : ℕ → ℕ → Ω → ℕ × ℕ) (x₀ : ℕ) (c p₀ p₁ p₂ α β : ℝ) where
   population : ℕ → Ω → ℕ × ℕ
@@ -70,13 +85,17 @@ structure ModelData {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   fitted_mean : offspringMean = responseMean c →
     ∀ n i, (∫ ω, ((offspring n i ω).1 : ℝ) ∂P) = responseMean c
 
-/-- **Two-type Galton–Watson model of antibiotic killing.** At a fixed nonnegative
-concentration, live parents have independent, identically distributed offspring pairs:
-death gives `(0, 1)`, survival `(1, 0)`, and division `(2, 0)`. Lean parent index `i = 0`
-denotes the source's first cell. Starting from `(x₀, 0)`, live offspring are summed and
-dead cells accumulate; their sum is the total genome count measured by quantitative PCR.
-The returned data carry the generating function, offspring mean and live/dead mean matrix,
-and the Hill response with its least inhibitory concentration `α^(-(1 / β))`.
+/-- **Two-type Galton–Watson model of antibiotic killing.** On a probability space, fix a
+concentration `c ≥ 0`, numbers `p₀, p₁, p₂ ≥ 0` with `p₀ + p₁ + p₂ = 1`, an initial live
+count `x₀ ≥ 1` and Hill parameters `α > 0` and `β > 0`. Live parents have independent,
+identically distributed offspring pairs: death gives `(0, 1)`, survival `(1, 0)` and division
+`(2, 0)`, with probabilities `p₀`, `p₁` and `p₂`. Lean parent index `i = 0` denotes the
+source's first cell. Starting from `(x₀, 0)`, live offspring are summed and dead cells
+accumulate; their sum is the total cell count, of which quantitative PCR measures a constant
+multiple. The returned data carry the generating function `p₀ + p₁ s + p₂ s²` on `[0, 1]`,
+the offspring mean `p₁ + 2 p₂ ∈ [0, 2]`, the live/dead mean matrix `((p₁ + 2 p₂, p₀), (0, 1))`,
+and the Hill response `2 / (1 + α d ^ β)` at concentrations `d ≥ 0`, whose least inhibitory
+concentration (the least `d ≥ 0` with response at most `1`) is `α^(-(1 / β))`.
 
 The probability-space condition and `HasLaw` supply normalization and almost-everywhere
 measurability; the finite offspring law supplies integrability. The probabilities may depend
