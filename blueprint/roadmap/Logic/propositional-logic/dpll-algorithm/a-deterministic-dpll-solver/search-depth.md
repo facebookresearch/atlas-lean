@@ -4,13 +4,15 @@ Let $F$ be a finite CNF formula with $n$ distinct variables. When the [determini
 
 The procedure takes an ordered list of clauses, each an ordered list of signed variables. With positive fuel, after those two tests it restricts by the first unit literal if one exists, and otherwise splits on the first occurring variable. On either kind of recursive edge the chosen variable occurs in the current formula, so [restriction strictly lowers the number of distinct variables](../../conjunctive-normal-form/card-vars-restrict-lt.md) while the fuel drops by one. This is the termination argument for the same recursion without fuel: the fuel never runs out while a variable remains.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The DPLL procedure](dpll.md)
 - [DPLL with a fuel budget](decide-with-fuel.md)
 - [Variables of a CNF formula](../../conjunctive-normal-form/vars-2.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Restriction reduces the number of variables](../../conjunctive-normal-form/card-vars-restrict-lt.md)
 

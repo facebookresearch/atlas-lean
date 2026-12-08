@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.AlmostSimpleGeneratorNumberKourovka11Problem27W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.27 (K.
-Gruenberg). UnsolvedMath record UM-00700720 (`KOU-11.27`), dataset ulamai/UnsolvedMath v1.8.0.
+Gruenberg). UnsolvedMath record UM-00700720 (`KOU-11.27`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `S` is identified with the inner automorphism group, the range of `MulAut.conj`, so the groups in
 question are the subgroups `G` of `MulAut S` containing it. `d(G)` is Mathlib's `Group.rank`, the
