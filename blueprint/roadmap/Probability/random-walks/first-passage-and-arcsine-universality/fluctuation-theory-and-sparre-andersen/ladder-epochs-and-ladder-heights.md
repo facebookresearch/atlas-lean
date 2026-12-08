@@ -16,10 +16,6 @@ $$
 
 and the **$n$-step survival probability** is $q_n = \mathbb{P}(\tau > n) = \mathbb{P}(S_1 > 0, \dots, S_n > 0)$ for $n \ge 1$, with $q_0 = 1$.
 
-## Remarks
-
-Each $\tau_k^+$ and $\tau$ is a stopping time for the natural filtration $\mathcal{F}_n = \sigma(X_1, \dots, X_n)$. By the strong Markov property of i.i.d. sequences, the consecutive increments $(\tau_{k+1}^+ - \tau_k^+, H_{k+1}^+ - H_k^+)$ up to the first infinite ladder epoch are i.i.d. copies of the (possibly defective) pair $(\tau_1^+, H_1^+)$.
-
 ## Depends on
 
 - [Partial sums of a random walk](../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)

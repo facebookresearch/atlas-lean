@@ -16,10 +16,6 @@ $$
 \mathbb{P}(\tau > n) = \binom{2n}{n} 4^{-n}, \qquad \mathbb{P}(\tau = m) = \frac{1}{2m - 1}\binom{2m}{m} 4^{-m}.
 $$
 
-**Asymptotic decay and infinite mean.** By Stirling's formula, $\mathbb{P}(\tau > n) \sim (\pi n)^{-1/2}$ as $n \to \infty$, so $\tau < \infty$ almost surely while $\mathbb{E}[\tau] = +\infty$.
-
-The continuity hypothesis is necessary: discrete lattice walks with $\mathbb{P}(S_{2k} = 0) > 0$ distinguish strict ($> 0$) and weak ($\ge 0$) survival probabilities.
-
 ## Depends on
 
 - [Sparre Andersen generating-function identity for survival probabilities](sparre-andersen-generating-function.md)
