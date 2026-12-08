@@ -113754,6 +113754,7 @@
 "MathlibExt.GameTheory.OptimisticHedge.optimisticHedge": "a156ee01c83774a5",
 "MathlibExt.GameTheory.OptimisticHedge.rowLoss": "60a1d90b8e424236",
 "MathlibExt.GameTheory.OptimisticHedge.rowLoss_eq_mulVec": "17a7bf0d5d40e809",
+"MathlibExt.GameTheory.OverAndAboveChoiceRuleWanted.overAndAboveChoiceRule": "934366bec90fffed",
 "MathlibExt.GameTheory.PeerPrediction.IsStrictlyProperOnPositive": "f8f430050feba37e",
 "MathlibExt.GameTheory.PeerPrediction.IsStrictlyProperOnPositive.of_isStrictlyProper": "41d75b33ee6f36f4",
 "MathlibExt.GameTheory.PeerPrediction.PeerAssignment": "3fb83d01b8f12fc2",
