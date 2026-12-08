@@ -18,22 +18,25 @@ set_option autoImplicit false
 
 namespace MathlibExt.Computability.CommunicationComplexity.GapHammingDistanceWanted
 
-/-- **Gap-Hamming Distance promise problem** `GHD(n, g)`: Alice holds `x` and Bob holds `y`,
-where both are Boolean words of length `n`. The missing predicate `solves P ε` says that
-public-coin protocol `P` outputs `true` when their Hamming distance is at least `n / 2 + g`
-and `false` when it is at most `n / 2 - g`, with error at most `ε` on each promised input.
-Inputs satisfying neither inequality are unconstrained. If the thresholds overlap, both
-correctness obligations apply; no positive-gap assumption is imposed by this specification.
+/-- **Bounded-error public-coin protocols for Gap-Hamming Distance.**
+Let $n$ be a natural number, let $g$ and $\varepsilon$ be real, and let $P$ be a two-party
+protocol whose shared random seed is uniform on a finite nonempty set. The predicate holds
+for $P$ and $\varepsilon$ precisely when the following conditions hold for every pair of
+$n$-bit words $x,y$, with $d$ their Hamming distance:
 
-The shared random string is uniform on the finite, nonempty type `R`. Length and distance
-are cast to the reals before division or subtraction. Unlike the total-function specification
-of `randComplexity`, error bounds here are required only under the respective promises.
+- If $d \ge n/2 + g$, the probability that $P$ outputs false is at most $\varepsilon$.
+- If $d \le n/2 - g$, the probability that $P$ outputs true is at most $\varepsilon$.
 
-Sources: P. Indyk and D. Woodruff, "Tight lower bounds for the distinct elements problem",
-FOCS (2003), pp. 283–288, https://doi.org/10.1109/SFCS.2003.1238202;
-A. Chakrabarti and O. Regev, "An optimal lower bound on the communication complexity of
-Gap-Hamming-Distance", SIAM Journal on Computing 41(5) (2012), pp. 1299–1317,
-https://doi.org/10.1137/120861072. -/
+The thresholds are real. Inputs satisfying neither inequality impose no restriction;
+if both inequalities hold, both error bounds apply.
+
+Source: P. Indyk and D. Woodruff, “Tight lower bounds for the distinct elements problem,”
+FOCS (2003), https://doi.org/10.1109/SFCS.2003.1238202 (background).
+
+Source: A. Chakrabarti and O. Regev, “An optimal lower bound on the communication
+complexity of Gap-Hamming-Distance,” SIAM Journal on Computing 41(5) (2012), 1299–1317,
+https://doi.org/10.1137/120861072. The abstract states the promise for $g = \sqrt{n}$;
+it does not state the overlapping-threshold convention. -/
 def_wanted gapHammingDistance (n : ℕ) (g : ℝ) (R : Type*) [Fintype R] [Nonempty R] :
     { solves : PublicCoinProtocol (Fin n → Bool) (Fin n → Bool) R → ℝ → Prop //
       ∀ (P : PublicCoinProtocol (Fin n → Bool) (Fin n → Bool) R) (ε : ℝ),

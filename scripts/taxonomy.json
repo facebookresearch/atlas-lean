@@ -2485,7 +2485,6 @@
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
   "WantedExt/TheoryOfComputation/GGMTreeEvaluationWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Near-Maximum Circuit Lower Bounds for Symmetric Exponential Time"},
   "WantedExt/TheoryOfComputation/GameTheoreticWitnessingWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
-  "WantedExt/TheoryOfComputation/GapHammingDistanceWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
   "WantedExt/TheoryOfComputation/GeneralizedStarHeightWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Star height"},
   "WantedExt/TheoryOfComputation/GodelFirstIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GodelSecondIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
