@@ -91,7 +91,7 @@ public theorem_wanted sird_policy_unconfoundedness_and_att
         (fun ω => (D ω, stateHistory F (t - 1) ω)) inferInstance] =ᵐ[μ] 0)
     (hshock_indep : ∀ t (ht : 2 ≤ t) (htT : t ≤ T),
       CondIndepFun (MeasurableSpace.comap (F (t - 1)) inferInstance)
-        (hF (t - 1) (by omega) (by omega)).comap_le
+        (hF (t - 1) (Nat.le_sub_of_add_le ht) ((Nat.sub_le t 1).trans htT)).comap_le
         (u t) (fun ω => (D ω, stateHistory F (t - 2) ω)) μ)
     (p : (Fin 4 → ℝ) → ℝ) (hp : Measurable p)
     (hpropensity : (fun ω => p (Fpre ω)) =ᵐ[μ]
