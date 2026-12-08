@@ -34,8 +34,10 @@ noncomputable def commonFunctionalVariants (V : Type*) (variants : Finset V)
   exact variants.filter fun v => singleNucleotide v = true ∧
     (missense v || nonsense v || splice v) = true ∧ ρ < maf v
 
-/-- Pearson's sample correlation, with centered sums. Real division is totalized;
-the ordinary correlation interpretation requires both centered sums of squares to be positive. -/
+/-- Pearson's sample correlation of `x` and `y` over `G` observations,
+$r(x, y) = \sum_g (x_g - \bar x)(y_g - \bar y) \big/ \big(\sqrt{\sum_g (x_g - \bar x)^2}\,\sqrt{\sum_g (y_g - \bar y)^2}\big)$,
+where $\bar x = G^{-1} \sum_g x_g$ and $\bar y = G^{-1} \sum_g y_g$. The value is $0$ when either
+centered sum of squares is zero; the ordinary correlation interpretation requires both to be positive. -/
 noncomputable def sampleCorrelation (G : ℕ) (x y : Fin G → ℝ) : ℝ :=
   let x₀ := fun g => x g - (∑ i, x i) / (G : ℝ)
   let y₀ := fun g => y g - (∑ i, y i) / (G : ℝ)
