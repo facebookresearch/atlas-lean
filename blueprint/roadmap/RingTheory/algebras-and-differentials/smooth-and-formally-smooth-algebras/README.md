@@ -9,3 +9,6 @@ Smoothness at a prime and along fibres, formally smooth field extensions and thi
 - [Formally smooth domains of dimension one localize to DVRs](is-discrete-valuation-ring-localization.md)
 - [Formally smooth thickenings of a common quotient are isomorphic](exists-alg-equiv-comp-eq-of-is-nilpotent.md)
 - [Normal domains of dimension one over a perfect field are smooth](of-is-integrally-closed-of-krull-dim-le.md)
+- [Smoothness at a prime from smoothness of a basic open](is-smooth-at-of-formally-smooth-localiza.md)
+- [Formal smoothness of a localized hypersurface ascends along base change](formally-smooth-localization-away-map.md)
+- [Smooth algebras over a separably closed field have rational points](nonempty-alg-hom-of-is-sep-closed.md)

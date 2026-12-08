@@ -1,6 +1,6 @@
 # Probability current and continuity equation in an electromagnetic field
 
-For a solution of the Schrödinger equation of a charged particle in given scalar and vector potentials, the probability density and the gauge-covariant probability current satisfy the local continuity equation.
+For a solution of the Schrödinger equation of a charged particle in given scalar and vector potentials, the probability density and the probability current satisfy the local continuity equation.
 
 **Theorem.** Let $d\ge1$, let $U\subseteq\mathbb R^d$ be open and $I\subseteq\mathbb R$ an open interval, and let $m,\hbar>0$ and $q\in\mathbb R$. Let $\varphi:I\times U\to\mathbb R$ be continuous and $A:I\times U\to\mathbb R^d$ continuous with continuous first partial derivatives in the space variables. Let $\psi:I\times U\to\mathbb C$ have continuous partial derivatives $\partial_t\psi$, $\partial_j\psi$ and $\partial_j\partial_k\psi$, and satisfy
 
@@ -20,7 +20,9 @@ $$
 \partial_t\rho+\nabla\cdot J=0\qquad\text{on }I\times U .
 $$
 
-The current involves the kinetic momentum $-i\hbar\nabla-qA$, not the canonical momentum $-i\hbar\nabla$; this is Feynman's distinction between the two kinds of momentum, and it makes $J$ invariant under [gauge transformations](gauge-covariance-of-the-schrodinger-equation.md). Integrating the continuity equation over a region shows that probability leaves it only through its boundary. In one dimension without fields and for a stationary state, $J$ is constant in $x$, which is the conservation of current across a potential step.
+## Remarks
+
+**The source's claims beyond the statement above.** Feynman, Leighton and Sands, Vol. III, Section 21-2: "Equation (21.11) shows that the probability is conserved locally. If a particle disappears from one region it cannot appear in another without something going on in between." and "Only if some of the probability approaches the boundary can some of it leak out. We can say that it only gets out by moving through the surface—and that is local conservation."
 
 ## Depends on
 
