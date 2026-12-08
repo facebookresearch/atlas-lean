@@ -25656,6 +25656,7 @@
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
   "WantedExt/Biology/MutationGeneratorMonomialsWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with mutation"},
   "WantedExt/Biology/NIMFASpectralThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/NJMergeWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/NNIDiameterWanted": {"to": "Biology/phylogenetics/algorithms-on-phylogenetic-networks", "title": "NNI diameter of unrooted phylogenetic network space", "folder": "nni-diameter-of-unrooted-phylogenetic-network-space"},
   "WantedExt/Biology/NNLIFBlowUpWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/NestTrailFoodExchangeWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
