@@ -1,4 +1,5 @@
-# Occupation Converges
+# Weak convergence of the occupation measures of one path to `π`
 
-The bounded-continuous-test-function characterization of weak convergence.
-For occupation measures the measures are probabilities at every positive time.
+For every bounded continuous `f`, `∫ f d(occupationMeasure X x ω t) → ∫ f dπ` as
+`t → ∞`: the occupation measures of the path from `x` for the outcome `ω` converge weakly
+to `π`.
