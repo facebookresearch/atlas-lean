@@ -15,10 +15,10 @@ Let $x - \hat x^-$ be a zero-mean prior state error with covariance $P^- \in \ma
 **Proof.** Since $e^-$ and $v$ are uncorrelated, expanding $\mathbb{E}[((I_n - K H)e^- - K v)((I_n - K H)e^- - K v)^\top]$ directly gives part 1. For any $y \in \mathbb{R}^n$,
 
 $$
-y^\top P^+(K) y = y^\top (I_n - K H) P^- (I_n - K H)^\top y + y^\top K R K^\top y \ge 0,
+y^\top P^+(K) y = y^\top (I_n - K H) P^- (I_n - K H)^\top y + y^\top K R K^\top y \ge 0.
 $$
 
-and if $P^-, R \succ 0$ then $y^\top P^+(K) y = 0$ forces $K^\top y = 0$ and $(I_n - K H)^\top y = y = 0$, proving $P^+(K) \succ 0$. Expanding $P^+(K) = P^- - K H P^- - P^- H^\top K^\top + K S K^\top$ and completing the square around $K^\star = P^- H^\top S^{-1}$ yields
+Expanding $P^+(K) = P^- - K H P^- - P^- H^\top K^\top + K S K^\top$ and completing the square around $K^\star = P^- H^\top S^{-1}$ yields
 
 $$
 P^+(K) = \big(P^- - P^- H^\top S^{-1} H P^-\big) + (K - K^\star) S (K - K^\star)^\top,
@@ -26,12 +26,14 @@ $$
 
 giving part 2.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)

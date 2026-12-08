@@ -146,9 +146,11 @@ theorem le (hf : IsAlphaSpendingFunction α f) {t : ℝ} (ht : t ∈ Set.Icc (0 
 
 end IsAlphaSpendingFunction
 
-/-- The Lan–DeMets **Pocock-type spending function** `α log (1 + (e - 1) t)`.
+/-- **Pocock-type spending function.** For real $\alpha$ and $t$, the Pocock-type function is
+$\alpha\log(1 + (e - 1)t)$, with $\log 0 = 0$ and $\log x = \log|x|$ for $x < 0$.
 
-Source: Lan and DeMets (1983). -/
+Source: Lan and DeMets (1983), https://doi.org/10.1093/biomet/70.3.659, for the spending curve. The
+total-log convention is not attributed to this reference. -/
 noncomputable def pocockSpending (α t : ℝ) : ℝ :=
   α * Real.log (1 + (Real.exp 1 - 1) * t)
 
@@ -176,17 +178,14 @@ theorem isAlphaSpendingFunction_pocockSpending {α : ℝ} (hα : 0 ≤ α) :
 
 /-! ### Per-look nominal levels -/
 
-/-- The nominal level (Bonferroni cutoff on the p-value scale) of look `k + 1`: the spending
-increment `f (τ (k + 1)) - f (τ k)` accrued since the previous look, used directly as the
-cutoff. This is not a Lan–DeMets critical value: Lan–DeMets boundaries are derived from the
-joint null law and are generally larger. The convention `τ 0 = 0` marks the start of the
-trial. -/
+/-- **Bonferroni nominal level of a look.** For a spending function $f$ and information times
+$\tau_0, \tau_1, \dots$, the Bonferroni p-value cutoff (nominal level) for look $k + 1$ is the
+spending increment $f(\tau_{k+1}) - f(\tau_k)$. -/
 noncomputable def bonferroniLookLevel (f : ℝ → ℝ) (τ : ℕ → ℝ) (k : ℕ) : ℝ :=
   f (τ (k + 1)) - f (τ k)
 
-/-- The looks among the first `K` whose p-value is at most the nominal level `c k`. The trial
-rejects the null iff this set is nonempty; under optional stopping it stops at its least
-element. -/
+/-- **Rejected looks of a sequential test.** For $K$ planned looks and real sequences $c$ and $p$,
+the rejected looks form the finite set of indices $k < K$ satisfying $p_k \le c_k$. -/
 noncomputable def rejectedLooks (K : ℕ) (c : ℕ → ℝ) (p : ℕ → ℝ) : Finset ℕ :=
   (Finset.range K).filter fun k => p k ≤ c k
 
@@ -218,7 +217,11 @@ theorem bonferroniLookLevel_le (hf : IsAlphaSpendingFunction α f) (hτ0 : τ 0 
   unfold bonferroniLookLevel
   linarith
 
-/-- **Spending accounting.** The nominal levels of the `K` planned looks sum to at most `α`. -/
+/-- **Spending accounting for planned looks.** Let $f$ be an alpha-spending function for level
+$\alpha$ ($f(0) = 0$, $f$ nondecreasing on $[0, 1]$, $f(1) \le \alpha$), and let the information
+times $\tau : \mathbb{N} \to \mathbb{R}$ form a nondecreasing sequence with $\tau_0 = 0$ and
+$\tau_K \le 1$; look $k$ ($k < K$) is tested at the nominal level $c_k = f(\tau_{k+1}) - f(\tau_k)$.
+Then $\sum_{k < K} c_k \le \alpha$. -/
 theorem sum_bonferroniLookLevel_le (hf : IsAlphaSpendingFunction α f) (hτ0 : τ 0 = 0)
     (hτ : Monotone τ) (hτK : τ K ≤ 1) :
     ∑ k ∈ Finset.range K, bonferroniLookLevel f τ k ≤ α := by
@@ -339,8 +342,11 @@ theorem rejectedLooks_eq_empty_of_forall_lt {K : ℕ} {c p : ℕ → ℝ} (h : �
     rejectedLooks K c p = ∅ :=
   Finset.filter_eq_empty_iff.2 fun k hk => not_le.2 (h k (Finset.mem_range.1 hk))
 
-/-- **Zero rejections.** For `α < 1`, the Bonferroni allocation rejects nothing when every
-p-value equals `1`. -/
+/-- **Alpha spending rejects nothing when all p-values equal one.** Let $f$ be an alpha-spending
+function for level $\alpha < 1$ ($f(0) = 0$, $f$ nondecreasing on $[0, 1]$, $f(1) \le \alpha$), and
+let the information times $\tau : \mathbb{N} \to \mathbb{R}$ form a nondecreasing sequence with
+$\tau_0 = 0$ and $\tau_K \le 1$; look $k$ ($k < K$) is tested at the nominal level
+$c_k = f(\tau_{k+1}) - f(\tau_k)$. Then with every p-value equal to $1$, no look $k < K$ rejects. -/
 theorem rejectedLooks_bonferroniLookLevel_eq_empty_of_eq_one {α : ℝ} {f : ℝ → ℝ} {τ : ℕ → ℝ} {K : ℕ}
     (hf : IsAlphaSpendingFunction α f) (hα : α < 1) (hτ0 : τ 0 = 0) (hτ : Monotone τ)
     (hτK : τ K ≤ 1) : rejectedLooks K (bonferroniLookLevel f τ) (fun _ => 1) = ∅ :=
@@ -385,9 +391,9 @@ private theorem isValidPValue_ite (μ : Measure Ω) [IsProbabilityMeasure μ] (A
   · calc μ _ ≤ 1 := prob_le_one
       _ ≤ ENNReal.ofReal t := by simpa using ENNReal.ofReal_le_ofReal ht1
 
-/-- **Computed inflation example.** On four equally likely outcomes, two looks with valid
-p-values tested at level `1/4` each reject on disjoint events, so the sequential type-I error
-is `2 · 1/4 = 1/2`: twice the per-look level. -/
+/-- **Repeated testing can inflate the type I error.** There are a probability measure on four
+points and two valid p-values such that testing each at level $1/4$ rejects with probability $1/2$,
+twice the per-look level. -/
 theorem exists_rejectedLooks_const_typeI_eq :
     ∃ (μ : Measure (Fin 4)) (p : ℕ → Fin 4 → ℝ), IsProbabilityMeasure μ ∧
       (∀ k < 2, IsValidPValue μ (p k)) ∧
