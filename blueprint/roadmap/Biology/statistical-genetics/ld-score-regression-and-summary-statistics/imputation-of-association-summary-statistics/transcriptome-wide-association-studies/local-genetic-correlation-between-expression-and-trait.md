@@ -22,7 +22,7 @@ $\operatorname{cov}(y_{GE}, y_T) = \beta_{GE}^\top\operatorname{cov}(X,X)\beta_T
 
 ## Depends on
 
-- [In-sample LD matrix](../../../genomic-prediction-from-summary-statistics/ld-matrix.md)
+- [In-sample LD matrix](../../../polygenic-scores/genomic-prediction-from-summary-statistics/ld-matrix.md)
 - [Unbiased local SNP heritability from GWAS summary statistics](../../../greml-and-haseman-elston-estimation-of-snp-herit/local-snp-heritability-from-summary-statistics/unbiased-local-snp-heritability-from-gwas-summary-statistics.md)
 
 ## Sources
