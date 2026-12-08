@@ -101,13 +101,6 @@ theorem isNonLeaf_eq_true {t : BinaryTree α} : isNonLeaf t = true ↔ t ≠ Lea
   | nil => simp [isNonLeaf]
   | node x l r => simp [isNonLeaf]
 
-/-- A nonempty list is not empty: if `l ≠ []` then `l.isEmpty ≠
-    true` (the contrapositive of `List.isEmpty_iff`). -/
-theorem isEmpty_ne_of_ne {l : List (BinaryTree α)} (h : l ≠ []) : ¬ l.isEmpty = true := by
-  cases l with
-  | nil => exact absurd rfl h
-  | cons a l' => simp [List.isEmpty]
-
 /-- Filtering out `Leaf`s does not change the total numNodes (leaves have numNodes 0). -/
 theorem sum_size_filter_ne_leaf (ts : List (BinaryTree α)) :
     ((ts.filter isNonLeaf).map numNodes).sum = (ts.map numNodes).sum := by
@@ -217,7 +210,7 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryTree α)),
         have hchild_le_s : (((ts.filter isNonLeaf).map BinaryTree.left ++
             (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum ≤ s := by omega
         have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
-          isEmpty_ne_of_ne hne
+          fun e => hne (List.isEmpty_iff.mp e)
         change list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map numNodes).sum) ts
         rw [hs]
         change (if (ts.filter isNonLeaf).isEmpty then []
@@ -257,7 +250,7 @@ theorem list_fast_rec_eq (ts : List (BinaryTree α)) :
     have hchild_le_s : (((ts.filter isNonLeaf).map BinaryTree.left ++
         (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum ≤ s := by omega
     have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
-      isEmpty_ne_of_ne hne
+      fun e => hne (List.isEmpty_iff.mp e)
     rw [hs]
     change (if (ts.filter isNonLeaf).isEmpty then []
         else (ts.filter isNonLeaf).filterMap SplayTree.root? ++
@@ -640,10 +633,11 @@ theorem filter_length_le_sum (ts : List (BinaryTree α)) :
       omega
 
 /-- `Tlist_fast_rec_go fuel ts`: `Tlist_fast_rec` with an explicit fuel bound
-(structural recursion on `fuel`, as for `list_fast_rec_go`). Let
-`us = ts.filter isNonLeaf`. Charge `ts.length + 2`. If `us` is nonempty,
-also charge `5 * (us.length + 1)` and recurse on
-`us.map BinaryTree.left ++ us.map BinaryTree.right`. -/
+(structural recursion on `fuel`, as for `list_fast_rec_go`). Zero fuel
+costs zero. With positive fuel, let `us = ts.filter isNonLeaf` be the
+non-leaf trees in the current forest and charge `ts.length + 2`. If `us`
+is nonempty, also charge `5 * (us.length + 1)` and recurse with one less
+unit of fuel on `us.map BinaryTree.left ++ us.map BinaryTree.right`. -/
 def Tlist_fast_rec_go : ℕ → List (BinaryTree α) → ℕ
   | 0, _ => 0
   | fuel + 1, ts =>
@@ -688,7 +682,7 @@ private theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (BinaryT
         have hchild_s : (((ts.filter isNonLeaf).map BinaryTree.left ++
             (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum + 2 ≤ s + 2 := by omega
         have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
-          isEmpty_ne_of_ne hne
+          fun e => hne (List.isEmpty_iff.mp e)
         change Tlist_fast_rec_go (m + 1) ts
             = Tlist_fast_rec_go ((ts.map numNodes).sum + 2) ts
         rw [hs]
@@ -727,7 +721,7 @@ theorem Tlist_fast_rec_eq (ts : List (BinaryTree α)) :
         simp at hsum
         omega)
     have hchild_lt := children_sum_lt hne
-    have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := isEmpty_ne_of_ne hne
+    have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := fun e => hne (List.isEmpty_iff.mp e)
     have hfuel : (ts.map numNodes).sum + 2 = (s + 2) + 1 := by omega
     rw [hfuel]
     change (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
@@ -764,7 +758,7 @@ theorem Tlist_fast_rec_le (ts : List (BinaryTree α)) :
         omega
       · have hne : ts.filter isNonLeaf ≠ [] := hfil
         have hchild_lt := children_sum_lt hne
-        have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := isEmpty_ne_of_ne hne
+        have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := fun e => hne (List.isEmpty_iff.mp e)
         rw [ite_eq_right hneg]
         have hsum_child : (((ts.filter isNonLeaf).map BinaryTree.left
               ++ (ts.filter isNonLeaf).map BinaryTree.right).map numNodes).sum

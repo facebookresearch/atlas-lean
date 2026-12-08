@@ -65,9 +65,9 @@ missing position); (11.1) / (11.2) are therefore stated with `some`
 on the Lean side.
 `update1`'s `Leaf` case creates a `Node`: this is the book's own first
 equation, `update1 _ x ⟨⟩ = ⟨⟨⟩, x, ⟨⟩⟩` (§11.3), not a deviation; it
-is what `add_hi` / `adds` need. `log2_mono` /
-`log2_succ_le` are general `Nat.log2` lemmas, kept in this module
-rather than moved to `MathlibExt`.
+is what `add_hi` / `adds` need. `log2_succ_le` is a general
+`Nat.log2` lemma, kept in this module rather than moved to
+`MathlibExt`.
 
 ## Cost model
 
@@ -100,7 +100,9 @@ open BinaryTree
 
 variable {α : Type u}
 
-/-- `list t` = the elements of `t` in index order (book §11.3). -/
+/-- The empty tree gives `[]`; at a node, emit the key and interleave
+    the child lists. On a Braun tree this gives the values in increasing
+    one-based index order (book §11.3). -/
 def list : BinaryTree α → List α
   | nil => []
   | node x l r => x :: List.interleave (list l) (list r)
@@ -471,8 +473,8 @@ theorem list_add_hi {t : BinaryTree α} (h : braun t) (x : α) :
     list (update1 x (numNodes t + 1) t) = list t ++ [x] :=
   (add_hi_spec h x).2.2
 
-/-- `adds xs n t`: Starting at `n`, insert successive entries at indices
-`n+1`, `n+2`, … using `update1`. This appends to the represented list
+/-- `adds xs n t`: For each successive entry `x`, call `update1 x i` on
+the current tree with `i = n+1, n+2, …`. This appends to the represented list
 when `braun t` and `n = numNodes t` (book §11.3; `adds` in
 `Array_Braun.thy`). The book's `array xs` is `(adds xs 0 ⟨⟩, |xs|)`
 (see `BraunArray.ofList_eq_adds`). -/
@@ -1053,10 +1055,6 @@ theorem Tlist_le_braun {t : BinaryTree α} (h : braun t) :
     rw [hh] at hle
     exact hle
 
-/-- `log2` is monotone. -/
-theorem log2_mono {m n : ℕ} (h : m ≤ n) : Nat.log2 m ≤ Nat.log2 n := by
-  simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right h
-
 /-- `log2 (n + 1) ≤ log2 n + 1`: the logarithm grows by at most one. -/
 theorem log2_succ_le (n : ℕ) : Nat.log2 (n + 1) ≤ Nat.log2 n + 1 := by
   by_cases hn0 : n = 0
@@ -1162,13 +1160,15 @@ theorem Tadds_le (xs : List α) (n : ℕ) (t : BinaryTree α) (h : braun t) (hn 
       simp only [List.length_cons]
       omega
     have hlog : Nat.log2 (numNodes (update1 x (n + 1) t) + xs'.length)
-        ≤ Nat.log2 (numNodes t + (x :: xs').length) := log2_mono hsz'
+        ≤ Nat.log2 (numNodes t + (x :: xs').length) := by
+      simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right hsz'
     have hIH := ih (n + 1) (update1 x (n + 1) t) hb' hn'
     have hIH2 : Tadds xs' (n + 1) (update1 x (n + 1) t)
         ≤ (xs'.length + 1) * (Nat.log2 (numNodes t + (x :: xs').length) + 3) :=
       le_trans hIH (Nat.mul_le_mul (le_refl _) (by have hle := hlog; omega))
-    have hL : Nat.log2 (numNodes t) ≤ Nat.log2 (numNodes t + (x :: xs').length) :=
-      log2_mono (by simp only [List.length_cons]; omega)
+    have hL : Nat.log2 (numNodes t) ≤ Nat.log2 (numNodes t + (x :: xs').length) := by
+      simpa only [Nat.log2_eq_log_two] using
+        Nat.log_mono_right (by simp only [List.length_cons]; omega)
     have hupd2 : Tupdate1 x (n + 1) t
         ≤ Nat.log2 (numNodes t + (x :: xs').length) + 2 := by omega
     have e : ((x :: xs').length + 1) * (Nat.log2 (numNodes t + (x :: xs').length) + 3)

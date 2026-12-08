@@ -235,7 +235,9 @@ def bal_tree (n : ℕ) (t : BinaryTree α) : BinaryTree α := bal_list n (Binary
 /-- `balance_tree t = bal_tree |t| t` (Chapter 4). -/
 def balance_tree (t : BinaryTree α) : BinaryTree α := bal_tree (numNodes t) t
 
-/-- `BinarySearchTree.inorder (bal_tree n t) = take n (BinarySearchTree.inorder t)`. -/
+/-- For a tree `t` and a natural number `n ≤ numNodes t`, the inorder
+    traversal of `bal_tree n t` is the first `n` elements of the inorder
+    traversal of `t`. -/
 theorem bal_tree_inorder {n : ℕ} {t : BinaryTree α} (hn : n ≤ numNodes t) :
     BinarySearchTree.inorder (bal_tree n t) = List.take n (BinarySearchTree.inorder t) := by
   change BinarySearchTree.inorder (bal_list n (BinarySearchTree.inorder t))
