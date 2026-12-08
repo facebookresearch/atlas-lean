@@ -1,6 +1,6 @@
 # Mean value analysis for closed product-form networks
 
-In the closed network of [the Gordon–Newell product form](gordon-newell-networks.md), with $N$ stations of service rates $\mu_i$ and fixed throughput ratios $\lambda_j/\lambda_i$ given by a positive solution $\lambda$ of the traffic equations, let $EL_i(K)$, $\Lambda_i(K)$ and $ES_i(K)$ be the stationary mean number of customers at station $i$, its throughput and the mean sojourn time of a visit to it, when the network holds $K$ customers. Then $EL_i(0) = 0$ and for $K \ge 1$
+In the closed network of [the Gordon–Newell product form](stationary-product-form-for-a-closed-queueing-network.md), with $N$ stations of service rates $\mu_i$ and fixed throughput ratios $\lambda_j/\lambda_i$ given by a positive solution $\lambda$ of the traffic equations, let $EL_i(K)$, $\Lambda_i(K)$ and $ES_i(K)$ be the stationary mean number of customers at station $i$, its throughput and the mean sojourn time of a visit to it, when the network holds $K$ customers. Then $EL_i(0) = 0$ and for $K \ge 1$
 
 $$
 ES_i(K) = \frac{1}{\mu_i}\bigl( EL_i(K - 1) + 1 \bigr), \qquad
@@ -12,7 +12,7 @@ These three relations, the arrival theorem, Little's law for the whole network a
 
 ## Depends on
 
-- [Product-form stationary distribution of a Gordon–Newell network](gordon-newell-networks.md)
+- [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
 
 ## Proof depends on
 
