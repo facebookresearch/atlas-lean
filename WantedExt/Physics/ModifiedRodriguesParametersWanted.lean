@@ -22,11 +22,13 @@ open scoped Quaternion ContDiff
 
 namespace WantedExt.Physics
 
-/-- Imaginary quaternion coordinates with the Euclidean norm. -/
+/-- **Imaginary coordinates of a quaternion.** Imaginary quaternion coordinates with the
+Euclidean norm. -/
 public def imaginaryCoordinates (q : ℍ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (QuaternionRotation.imCoords q)
 
-/-- The matrix of the existing cross product in the standard basis. -/
+/-- **Cross-product matrix of a vector.** The matrix of the existing cross product in the
+standard basis. -/
 public noncomputable def crossMatrix (σ : EuclideanSpace ℝ (Fin 3)) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   LinearMap.toMatrix' (crossProduct (WithLp.ofLp σ))
