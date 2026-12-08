@@ -5,7 +5,6 @@ Random circuit perturbation (RACIPE) studies a gene regulatory circuit through i
 - [The shifted Hill function of a regulatory link](shifted-hill.md)
 - [The minimal production rate of a gene](min-production.md)
 - [The maximal production rate of a gene](max-production.md)
-- [The vector field of a shifted Hill circuit](circuit-field.md)
 - [The box of extremal production rates](invariant-box.md)
 - [Bounds, invariant box and equilibria of a shifted Hill circuit](shifted-hill-invariant-box.md)
-- [Shifted Hill circuit model and its invariant box](shifted-hill-circuit-model-and-its-invariant-box.md)
+- [Shifted Hill circuit model](shifted-hill-circuit-model-and-its-invariant-box.md)
