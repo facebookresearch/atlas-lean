@@ -10,6 +10,16 @@ $$P = \frac{\binom{q^n - t}{q^n - m}}{\binom{q^n}{m}} \quad (t \le m), \qquad P 
 
 In particular, recovering $f$ requires at least as many data points as $f$ has terms, and $f$ is recovered exactly when its support is contained in the chosen monomials. For $t \le m$, $P = \prod_{j=0}^{t-1}\frac{m-j}{q^n-j}$, and for a fixed number $m$ of data points, $P \to 0$ as $n$ grows.
 
+## Remarks
+
+**The source's claims beyond the statement above.**
+
+> Let $d = q^n$ be the cardinality of the space $\mathbf{F}_q^n$. Furthermore, let $X$ be an optimal data set with cardinality $|X| = m$ and $r := m/d$ (note that $0 < r < 1$). Then the asymptotic behavior of the probability formula (11) for $d \to \infty$ (i.e. for $n \to \infty$) satisfies (see Remark 21)
+>
+> $$\frac{\binom{d-t}{d-rd}}{\binom{d}{rd}} \approx r^t \text{ for big } d$$
+
+— E. Delgado-Eckert, arXiv:0706.3234v1, Section 4, third item of the last list, p. 16.
+
 ## Sources
 
 - Edgar Delgado-Eckert, "Reverse Engineering Time Discrete Finite Dynamical Systems: A Feasible Undertaking?", *PLoS ONE* 4 (2009), e4939, <https://doi.org/10.1371/journal.pone.0004939>. Preprint version: arXiv:0706.3234 (2007), Section 3 (orthogonal solutions, general position, optimal data sets and the probability formula), <https://doi.org/10.48550/arXiv.0706.3234>.
