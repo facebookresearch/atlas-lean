@@ -27681,6 +27681,7 @@
   "WantedExt/Dynamics/EllipticBilliardOddSegmentSumsAMR50Problem0009Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
   "WantedExt/Dynamics/EllipticBilliardPonceletShared": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
   "WantedExt/Dynamics/EquivariantCenterPeriodFunctionAMR46Problem0016Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Period functions and limit cycles of planar systems"},
+  "WantedExt/Dynamics/FiniteKuramotoModelWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/FrantzikinakisProblem17Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
   "WantedExt/Dynamics/FrantzikinakisProblem23Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
   "WantedExt/Dynamics/FrantzikinakisProblem25Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},

@@ -12,13 +12,11 @@ $$
 
 The **mean natural frequency** is $\bar{\omega} = \frac{1}{N} \sum_{i=1}^N \omega_i$. A trajectory $\theta(t)$ is **frequency-synchronized** if $\lim_{t \to \infty} (\dot{\theta}_i(t) - \dot{\theta}_j(t)) = 0$ for all $i, j$, and **phase-locked** if all phase differences $\theta_i(t) - \theta_j(t)$ are constant in time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
