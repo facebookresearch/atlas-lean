@@ -71,21 +71,24 @@ noncomputable def layeredEffectiveConductivity {n : ℕ}
     (L K : ℕ → ℝ) : ℝ :=
   (∑ i ∈ Finset.range n, L i) / (∑ i ∈ Finset.range n, L i / K i)
 
+/-- For `n ≥ 1` layers `0, ..., n - 1` with positive thicknesses `L i`
+and conductivities `K i`, both the total thickness `∑ i, L i` and the
+summed resistance `∑ i, L i / K i` are positive. -/
+private lemma layered_sums_pos {n : ℕ} (hn : 1 ≤ n) {L K : ℕ → ℝ}
+    (hL : ∀ i < n, 0 < L i) (hK : ∀ i < n, 0 < K i) :
+    0 < ∑ i ∈ Finset.range n, L i ∧ 0 < ∑ i ∈ Finset.range n, L i / K i := by
+  have hne : (Finset.range n).Nonempty := Finset.nonempty_range_iff.mpr (by omega)
+  exact ⟨Finset.sum_pos (fun i hi => hL i (Finset.mem_range.mp hi)) hne,
+    Finset.sum_pos (fun i hi => div_pos (hL i (Finset.mem_range.mp hi))
+      (hK i (Finset.mem_range.mp hi))) hne⟩
+
 /-- The effective conductivity is positive for at least one layer
 with positive thicknesses and conductivities. -/
 theorem layeredEffectiveConductivity_pos {n : ℕ} (hn : 1 ≤ n)
     (L K : ℕ → ℝ) (hL : ∀ i < n, 0 < L i)
     (hK : ∀ i < n, 0 < K i) :
     0 < layeredEffectiveConductivity (n := n) L K := by
-  have h0n : 0 < n := by omega
-  have hT : 0 < ∑ i ∈ Finset.range n, L i :=
-    Finset.sum_pos (fun i hi => hL i (Finset.mem_range.mp hi))
-      ⟨0, Finset.mem_range.mpr h0n⟩
-  have hS : 0 < ∑ i ∈ Finset.range n, L i / K i :=
-    Finset.sum_pos
-      (fun i hi => div_pos (hL i (Finset.mem_range.mp hi))
-        (hK i (Finset.mem_range.mp hi)))
-      ⟨0, Finset.mem_range.mpr h0n⟩
+  obtain ⟨hT, hS⟩ := layered_sums_pos hn hL hK
   unfold layeredEffectiveConductivity
   exact div_pos hT hS
 
@@ -117,15 +120,7 @@ theorem layeredDarcyFlux_eq_eff_mul {n : ℕ} (hn : 1 ≤ n)
     q = layeredEffectiveConductivity (n := n) L K * (head 0 - head n)
       / (∑ i ∈ Finset.range n, L i) := by
   have hq := layeredDarcyFlux_of_drops (n := n) hn hL hK hdrop
-  have h0n : 0 < n := by omega
-  have hT : (∑ i ∈ Finset.range n, L i) ≠ 0 :=
-    ne_of_gt (Finset.sum_pos (fun i hi => hL i (Finset.mem_range.mp hi))
-      ⟨0, Finset.mem_range.mpr h0n⟩)
-  have hS : (∑ i ∈ Finset.range n, L i / K i) ≠ 0 :=
-    ne_of_gt (Finset.sum_pos
-      (fun i hi => div_pos (hL i (Finset.mem_range.mp hi))
-        (hK i (Finset.mem_range.mp hi)))
-      ⟨0, Finset.mem_range.mpr h0n⟩)
+  obtain ⟨hT, hS⟩ := layered_sums_pos hn hL hK
   unfold layeredEffectiveConductivity
   rw [hq]
   field_simp
