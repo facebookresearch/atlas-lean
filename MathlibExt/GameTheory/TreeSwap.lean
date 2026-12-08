@@ -57,14 +57,14 @@ for every run of the interaction with a measurable adaptive adversary, whose rou
 in the two seeds (`regretInteraction_measurable`), so that the swap regret is integrable.
 
 The proof is the source's. Extend the losses by zero beyond `T`, to the `M ^ d` leaves of the
-tree, and fix the best swap `φ`. The play of level `k` is constant on each block of `M ^ (d - k -
-1)` rounds, so its loss after `φ` on a block is at least the loss of the best fixed action on the
-block, which is the window of a node of level `k + 1`; the loss of level `k + 1` on that window
-exceeds it by the external regret of the node's instance, at most `ε` per round when the window
-lies within the first `T` rounds and at most the window's length otherwise, for the one window at
-each level that `T` cuts. Summing over the levels, the loss of the root level is at most `T`, the
-swapped loss of the deepest level is nonnegative, and the cut windows add at most `2 M ^ (d - 1)
-≤ 2 T`.
+tree, and fix the best swap `φ`. The play of level `k` is constant on each block of
+`M ^ (d - k - 1)` rounds, so its loss after `φ` on a block is at least the loss of the best fixed
+action on the block, which is the window of a node of level `k + 1`; the loss of level `k + 1` on
+that window exceeds it by the external regret of the node's instance, at most `ε` per round when
+the window lies within the first `T` rounds and at most the window's length otherwise, for the one
+window at each level that `T` cuts. Summing over the levels, the loss of the root level is at most
+`T`, the swapped loss of the deepest level is nonnegative, and the cut windows add at most
+`2 M ^ (d - 1) ≤ 2 T`.
 
 ## References
 
@@ -73,8 +73,8 @@ swapped loss of the deepest level is nonnegative, and the cut windows add at mos
   Theory of Computing (STOC 2024) 1216–1222, Theorem 1.1 and Algorithm 1, open access under
   CC BY 4.0; the full version, arXiv:2310.19786v4 (the version read for the proof), Section 3,
   Assumption 1, Algorithm 1 and Theorem 3.1 with its proof.
-* B. Peng and A. Rubinstein, *Fast swap regret minimization and applications to approximate
-  correlated equilibria*, STOC 2024, arXiv:2310.19647.
+* See also B. Peng and A. Rubinstein, *Fast swap regret minimization and applications to
+  approximate correlated equilibria*, STOC 2024, arXiv:2310.19647.
 -/
 
 @[expose] public section
@@ -916,20 +916,19 @@ theorem treeSwapLearner_swapRegret_le [DecidableEq K] [Nonempty K] {F : Set (K �
   nlinarith
 
 
-/-- **Swap regret of the path mixture is controlled by external regret of the levels.** Let `K` be
-a finite nonempty set of actions and `F` a set of loss vectors `K → [0, 1]` closed under convex
-combinations. Let `A` be a learner, which recommends a distribution `A(ξ, h)` on `K` from a seed `ξ`
-and a history `h` of losses, and which is an external-regret learner as TreeSwap's construction
-takes it: measurable in its seed and history, with expected external regret at most `R(n)` after
-`n` rounds against every measurable adaptive adversary with losses in `F`, for seeds drawn from a
-law `μ`. Suppose that for every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the
-external
-regret of `A` on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with
-`q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and
-`M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every bank of seeds for the instances of `A` and every sequence
-of losses `ℓ_1, …, ℓ_T` in `F`, the distributions `p_1, …, p_T` that TreeSwap plays on it, `p_t`
-after the losses of the rounds before `t`, have swap regret
-`∑_t ∑_a p_t(a) ℓ_t(a) - min_{φ : K → K} ∑_t ∑_a p_t(a) ℓ_t(φ(a))` at most `T (ε + 3 / d)`.
+/-- **TreeSwap path mixture lemma, pathwise form.** Let `K` be a finite nonempty set of actions
+and `F` a set of loss vectors `K → [0, 1]` closed under convex combinations. Let `A` be a learner,
+which recommends a distribution `A(ξ, h)` on `K` from a seed `ξ` and a history `h` of losses, and
+which is an external-regret learner as TreeSwap's construction takes it: measurable in its seed
+and history, with expected external regret at most `R(n)` after `n` rounds against every
+measurable adaptive adversary with losses in `F`, for seeds drawn from a law `μ`. Suppose that for
+every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the external regret of `A`
+on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with `q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is
+at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and `M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every bank of seeds
+for the instances of `A` and every sequence of losses `ℓ_1, …, ℓ_T` in `F`, the distributions
+`p_1, …, p_T` that TreeSwap plays on it, `p_t` after the losses of the rounds before `t`, have swap
+regret `∑_t ∑_a p_t(a) ℓ_t(a) - min_{φ : K → K} ∑_t ∑_a p_t(a) ℓ_t(φ(a))` at most
+`T (ε + 3 / d)`.
 
 Source's version: Dagan, Daskalakis, Fishelson and Golowich state this for an arbitrary set of
 actions and a class of utilities closed under convex combinations, for a deterministic learner
@@ -1106,22 +1105,21 @@ theorem swapRegret_nonneg [DecidableEq K] [Nonempty K] {T : ℕ} (play loss : Fi
   simp only [id] at h
   linarith
 
-/-- **TreeSwap has expected swap regret at most `ε + 3 / d` against every adaptive adversary.**
-Let `K` be a finite nonempty set of actions and `F` a set of loss vectors `K → [0, 1]` closed under
-convex combinations. Let `A` be a learner, which recommends a distribution `A(ξ, h)` on `K` from a
-seed `ξ` and a history `h` of losses, and which is an external-regret learner as TreeSwap's
-construction takes it: measurable in its seed and history, with expected external regret at most
-`R(n)` after `n` rounds against every measurable adaptive adversary with losses in `F`, for seeds
-drawn from a law `μ`. Suppose that for every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the
-external regret of `A` on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with
-`q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and
-`M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every law of the bank of seeds of TreeSwap's instances,
-TreeSwap has expected normalized swap regret at most `ε + 3 / d` after `T` rounds: for every
-adaptive adversary that chooses the loss of each round in `F`, measurably in its own seed, the
-history of play and losses and the current distribution, with its seed drawn from any law and
-independently of the bank of seeds, the swap regret
+/-- **TreeSwap path mixture lemma, expected form.** Let `K` be a finite nonempty set of actions
+and `F` a set of loss vectors `K → [0, 1]` closed under convex combinations. Let `A` be a learner,
+which recommends a distribution `A(ξ, h)` on `K` from a seed `ξ` and a history `h` of losses, and
+which is an external-regret learner as TreeSwap's construction takes it: measurable in its seed
+and history, with expected external regret at most `R(n)` after `n` rounds against every
+measurable adaptive adversary with losses in `F`, for seeds drawn from a law `μ`. Suppose that for
+every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the external regret of `A`
+on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with `q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is
+at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and `M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every law of the bank
+of seeds for the instances of `A`, TreeSwap has expected normalized swap regret at most
+`ε + 3 / d` after `T` rounds: for every adaptive adversary that chooses the loss of each round in
+`F`, measurably in its own seed, the history of play and losses and the current distribution,
+with its seed drawn from any law and independently of the bank of seeds, the swap regret
 `∑_t ∑_a p_t(a) ℓ_t(a) - min_{φ : K → K} ∑_t ∑_a p_t(a) ℓ_t(φ(a))` of the distributions `p_t`
-TreeSwap plays and the losses `ℓ_t` over the `T` rounds, divided by `T`, is integrable with
+that TreeSwap plays and the losses `ℓ_t` over the `T` rounds, divided by `T`, is integrable with
 expectation at most `ε + 3 / d`.
 
 Source: derived here, from the bound of Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich,
