@@ -22,9 +22,9 @@ mini-max level `c = inf_γ sup_t f(γ t)`, and `c ≥ ε > 0`.
 Ambrosetti–Rabinowitz 1973. The statement is listed as §119 in Knill's
 *Some Fundamental Theorems in Mathematics*.
 
-This module re-exports the proved statement, together with the
-definitions that moved with it, from `MathlibExt.Analysis.MountainPass`,
-along with its other imports `Batteries.Util.ProofWanted` and `Mathlib`.
+This module re-exports the proved statement, and the definitions that
+moved with it, from `MathlibExt.Analysis.MountainPass`, along with its
+other imports `Batteries.Util.ProofWanted` and `Mathlib`.
 
 Knill writes the far point condition as "`f(b) ≤ 0` for some `|b| > ε`".
 The radius of the sphere is `r`, not `ε`, so `|b| > ε` is a
