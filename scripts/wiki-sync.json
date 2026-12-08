@@ -52749,7 +52749,7 @@
 "Cslib.PlaceTransitionNet.toLTS_Tr_mono": "affa9777a9567377",
 "Cslib.PlaceTransitionNet.toLTS_unlabelledTr_stronglyCompatible": "fc05aaa8dcc4b7a7",
 "Cslib.PlaceTransitionNet.toWSTS": "7044e60499a05966",
-"Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal": "74ecaee2b24af757",
+"Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal": "5e49e2cb2eb2c046",
 "Cslib.PlaceTransitionNet.weight": "68c3b1a072be24bf",
 "Cslib.Planning.BehaviorTree.LeftChild": "2328eb4332816b8f",
 "Cslib.Planning.BehaviorTree.RealTree": "880c92f941998cdd",
