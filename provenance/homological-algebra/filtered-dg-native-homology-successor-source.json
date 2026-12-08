@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "family": "Actual native homology successors for stabilized DG page terms",
+  "source_origin": "Atlas-authored reusable general mathematical Source",
+  "author": "@toskua",
+  "source_commit": "1dfaa44b86f2ed7af3f7f87ee5cd09c34faf3899",
+  "source_tree": "7b786fe560510709efcf620f1ad838c374ec8a3b",
+  "source_unit_sha256": "62fe0e78ff1ffb8e2a4bb85358ee26c66a68269a56879bf5ff940eb09ae56e5e",
+  "OWN_Lean_lines": 1473,
+  "owned_modules": 12,
+  "production_modules": 11,
+  "client_lines": 214,
+  "new_client_clauses": 13,
+  "modules": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/NativeChainProducts.lean",
+      "lines": 78,
+      "sha256": "3e6148a7d682e039dee24a5ab18ad02387360f2e612582b789040a45ff484e52",
+      "git_blob_oid": "077b5112737c586ea18df793d65ef9cbf1719e18",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/NativeSuccessorProducts.lean",
+      "lines": 100,
+      "sha256": "4060f41074c99d07a7c57b1d4e0ac1eba7d22e4941c711e289da1acebfcede2d",
+      "git_blob_oid": "44b6871a8c238e8bed9eac438b85b38f20ea0fe6",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/OneStepNativeSuccessor.lean",
+      "lines": 117,
+      "sha256": "cdae88de7d5a6c792d304f5801333ab9d2e2f6fb6d30762417e7b2913ea55e47",
+      "git_blob_oid": "cffbfd9da0dc690831743dd89f2151d95e52d43a",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointOuterMaps.lean",
+      "lines": 144,
+      "sha256": "da235441d4b7b24d2ce0f3845d27932ca620b414092e94614c82562dbc0c27dd",
+      "git_blob_oid": "528bded6313bbb6860709a179df59b82169ff0dd",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/MixedWindowEndpoints.lean",
+      "lines": 138,
+      "sha256": "c57c0256b1765aefbe7f7018f8a9c7e35e1367569f63b18cf79b85000af2d795",
+      "git_blob_oid": "311b7ef3b63f73ebc629a5512c073df3deeb0781",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/NativeSuccessorChains.lean",
+      "lines": 149,
+      "sha256": "b494792afcc4133cc8c8e497edb5c0063146b2de48683b82463761f0383549ae",
+      "git_blob_oid": "8bd4f0da7f7c9c1789d9d4e92be34f5ff3d75ffc",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StabilizedNativeSuccessor.lean",
+      "lines": 127,
+      "sha256": "370a548a570e5e41e9dcd5ce6670bb563ddd9f1b01b6e24b96b12f0ff4cb2d5a",
+      "git_blob_oid": "e5c02fb1cd190fb2346f4650d2b26954ca813d61",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StabilizedPageCycles.lean",
+      "lines": 145,
+      "sha256": "762e3eafa8f388823d34acc1cf4f67e4e5eb011a83d87749246fbef1b1be2ee5",
+      "git_blob_oid": "e12eb8957cf37a10fa98b7c3a441662f634ec289",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StabilizedPageDifferentials.lean",
+      "lines": 64,
+      "sha256": "a5499aa69cea21cc9037730abd5b6758be61191a16f13b1e776a7f0d48c08957",
+      "git_blob_oid": "fed6cf3c23f1accc62948ecbdfdfe38e255799ae",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StabilizedSuccessorNaturality.lean",
+      "lines": 93,
+      "sha256": "4ce1504dca94db5988a45d335ccaba8a37fe97dd437b7f922ecfda41baae7a2d",
+      "git_blob_oid": "191e1398407906073d788945666ab8c297702598",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StabilizedTermHomology.lean",
+      "lines": 104,
+      "sha256": "60eae93a5c06fd906b99fca1be32859449d283151806bdfc3fca0d3fa3dc601d",
+      "git_blob_oid": "4dc1a79acab7879239169a216364cae5ab220c98",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/FilteredDGPairing/IntegralNativeHomologySuccessors.lean",
+      "lines": 214,
+      "sha256": "8642bc5f6242943090abd9d85c66f8ac4579bd7b4f0f477f6342b9edb25d6b8c",
+      "git_blob_oid": "ceb56df90a9c129a8d7cb0987cf87ac1a0715655",
+      "client_clauses": 13
+    }
+  ],
+  "actual_public_parent": {
+    "pr": 26489,
+    "head": "481750a9bc28db772d5f0611cfb27c1f287c6632",
+    "whole_API_client_and_history": "inherited unchanged"
+  },
+  "inherited_public_ancestors": [
+    "e6fe33f5ecc19ca464fb251d4d003bc0b5924ce4",
+    "e8a567a3f9346353d1e3341779745bffda59714e",
+    "bad9dffe4b84c1e255ca859b387d71770da363dd",
+    "d0f796083afa8129e62c8202262c659cd7aa4a68",
+    "342cc3a0626dc5542c3469e373fe3bf5a9844ec6",
+    "a2cd8acbeb79fac7f71b5fb461d59f290644c473"
+  ],
+  "lean_toolchain": "4.36",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "formal_math_backport": "pending; no upstream source pin asserted",
+  "native_successor_source": "earned cycle inverse → actual homology projection → original spectral-sequence homology successor",
+  "native_cycle_projection_iso_zero_differential_or_successor_law_assumed": false,
+  "Native": "UNPERFORMED",
+  "ABI": "UNPERFORMED",
+  "remaining_distinct_frontier": "original-DG algebra associativity/unit propagation"
+}
