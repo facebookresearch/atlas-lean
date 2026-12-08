@@ -16,7 +16,7 @@ public import CSLibExt.Foundations.Nominal.PartitionBound
 In Lemma 4 of Klin, Lasota and Toruńczyk, *Nondeterministic and co-Nondeterministic
 Implies Deterministic, for Data Languages* (FoSSaCS 2021), the counting proof uses finite
 partitions. Finiteness of the partition does not follow from orbit-finiteness of the family:
-on an infinite set of atoms the singletons form a one-orbit family of support dimension one,
+on an infinite set of atoms the singletons form a one-orbit family of support dimension at most one,
 yet partition the carrier into infinitely many pieces.
 
 For partitions given as a set of nonempty, pairwise disjoint cells, a finite subcover is
@@ -67,9 +67,9 @@ def cell (a : Atom) : FSSet Atom Atom :=
 @[simp] theorem smul_cell (π : Equiv.Perm Atom) (a : Atom) : π • cell a = cell (π a) :=
   FSSet.ext Set.smul_set_singleton
 
-/-- The family of singleton cells is an infinite partition even though it has just one orbit
-and each cell is supported by one atom. This witnesses the need for the finite-partition
-hypothesis in `card_le_of_isFinitePartition`. -/
+/-- On an infinite type of equality atoms, the singleton cells form an infinite partition with
+just one orbit, and each cell has least support of size at most one. This witnesses the need for
+the finite-partition hypothesis in `card_le_of_isFinitePartition`. -/
 theorem infinite_partition [Infinite Atom] :
     let P := Set.range (cell (Atom := Atom))
     P.Infinite ∧ (∀ (π : Equiv.Perm Atom) F, F ∈ P → π • F ∈ P) ∧
