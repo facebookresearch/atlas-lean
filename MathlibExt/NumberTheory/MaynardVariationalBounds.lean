@@ -60,10 +60,10 @@ the supremum `M_k` is not Mathlib's junk value `0`.
 
 @[expose] public section
 
-namespace WantedExt.NumberTheory.MaynardVariationalBounds
-
 open MathlibExt.NumberTheory.GPYMaynard MeasureTheory Set Filter Topology ProbabilityTheory
 open scoped ENNReal
+
+namespace WantedExt.NumberTheory.MaynardVariationalBounds
 
 /-- The unbounded test function `∏ xᵢ^(-2/5) (1 - ∑ xᵢ)` on the open simplex. -/
 private noncomputable def testFn {N : ℕ} (x : Fin N → ℝ) : ℝ :=
@@ -121,6 +121,12 @@ private theorem measurable_testFn (N : ℕ) : Measurable (testFn (N := N)) := by
   refine Measurable.ite (measurableSet_cornerSimplex N) ?_ measurable_const
   fun_prop
 
+end WantedExt.NumberTheory.MaynardVariationalBounds
+
+namespace MathlibExt.NumberTheory.MaynardVariationalBounds
+
+open WantedExt.NumberTheory.MaynardVariationalBounds
+
 /-- If `ENNReal.ofReal (f x ^ 2)` is the Dirichlet density with parameters `(1/5, …, 1/5, a)`
 for every `x`, where `0 < a`, then `f ^ 2` is integrable on `ℝᴺ` and its integral over the cube
 `[0, 1]ᴺ` is `multiBeta (dirParam N a)`. -/
@@ -142,6 +148,12 @@ private theorem integrable_sq_and_setIntegral_sq_eq_multiBeta {N : ℕ} {a : ℝ
   · unfold dirichletDensity
     rw [ite_eq_right fun h => hx (mem_Icc_of_simplex h)]
     simp
+
+end MathlibExt.NumberTheory.MaynardVariationalBounds
+
+namespace WantedExt.NumberTheory.MaynardVariationalBounds
+
+open MathlibExt.NumberTheory.MaynardVariationalBounds
 
 private theorem integral_testFn_sq (N : ℕ) :
     ∫ x in Icc (0 : Fin N → ℝ) 1, testFn x ^ 2 = multiBeta (dirParam N 3) :=

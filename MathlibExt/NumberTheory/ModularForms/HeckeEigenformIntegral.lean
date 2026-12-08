@@ -120,8 +120,8 @@ theorem IsNormalizedEigenform.exists_integralClosure_coe_eq_qCoeff [NeZero N]
 /-- For `N ≠ 0`, a predicate on the weight-`k` Hecke algebra away from `S` holds at every
 element if it holds at each `T_ℓ` for prime `ℓ ∤ N` with `ℓ ∉ S`, each `U_q` for prime `q ∣ N`
 with `q ∉ S`, and each integer cast, and is preserved under addition and multiplication. -/
-@[elab_as_elim]private 
-theorem heckeAlgebra.induction_on [NeZero N] {k : ℤ} {S : Set ℕ}
+@[elab_as_elim]
+private theorem heckeAlgebra.induction_on [NeZero N] {k : ℤ} {S : Set ℕ}
     {p : heckeAlgebra N k S → Prop} (t : heckeAlgebra N k S)
     (hT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (hℓS : ℓ ∉ S), p (heckeAlgebra.T hℓ hℓN hℓS))
     (hU : ∀ (q : ℕ) (hq : q.Prime) (hqN : q ∣ N) (hqS : q ∉ S), p (heckeAlgebra.U hq hqN hqS))
