@@ -12,7 +12,9 @@ $\mathrm{dom}(\mu) = \mathrm{dom}(\nu) = \mathrm{dom}(\lambda)$, and let $\tau \
 Thus for every observer level $\tau$ well-typed programs are termination-insensitively noninterfering; the two-point order $L \le H$ with $\tau = L$ is the
 usual special case.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)
 
