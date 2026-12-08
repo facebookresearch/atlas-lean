@@ -4851,6 +4851,7 @@
   "CSLibExt/Crypto/Framework/PredictHiddenBit": {"to": "ComputerScience/cryptography/security-games", "title": "Computational Indistinguishability of Ensembles"},
   "CSLibExt/Crypto/Framework/Presampling": {"to": "ComputerScience/cryptography/security-games", "title": "Oracle algorithms"},
   "CSLibExt/Crypto/Framework/ProbabilisticOracleProgram": {"to": "ComputerScience/cryptography/security-games", "title": "Probabilistic Oracle Programs"},
+  "CSLibExt/Crypto/Framework/PublicKeyCCA1Security": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "CSLibExt/Crypto/Framework/QueryKindBounded": {"to": "ComputerScience/cryptography/security-games", "title": "Oracle algorithms"},
   "CSLibExt/Crypto/Framework/Rewinding": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "CSLibExt/Crypto/Framework/RewindingBoundedAtoms": {"to": "Probability/foundations", "title": "Distributional Problems and Rewinding"},
