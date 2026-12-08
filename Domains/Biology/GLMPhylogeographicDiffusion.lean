@@ -67,6 +67,16 @@ noncomputable def glmRelativeRate {ι κ : Type*} [Fintype ι] [DecidableEq ι]
   gtrRate (fun _ => 1) (fun i j =>
     Real.exp (∑ p, (if δ p then (1 : ℝ) else 0) * β p * x i j p))
 
+/-- The relative GLM generator is a rate matrix for all coefficients and inclusions. -/
+theorem isRateMatrix_glmRelativeRate {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] (β : κ → ℝ) (δ : κ → Bool) (x : ι → ι → κ → ℝ) :
+    IsRateMatrix (glmRelativeRate β δ x) := by
+  apply isRateMatrix_gtrRate
+  · intro i
+    exact zero_le_one
+  · intro i j hij
+    exact (Real.exp_pos _).le
+
 /-- Increase just the predictor `p` for the ordered pair `(i, j)` by one. -/
 def unitIncrease {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (x : ι → ι → κ → ℝ) (i j : ι) (p : κ) : ι → ι → κ → ℝ :=
