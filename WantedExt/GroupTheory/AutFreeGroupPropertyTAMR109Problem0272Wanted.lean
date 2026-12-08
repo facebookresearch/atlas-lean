@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.AutFreeGroupPropertyTAMR109Problem0272Wanted
 /-!
 Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006), Ch. 20 (M.
 Bridson and K. Vogtmann), Question 2.4. UnsolvedMath record UM-11000272 (`AMR-109-0272`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Aut(F_n)` is `MulAut (FreeGroup (Fin n))`. Property (T) is the predicate `PropertyT` of the
 existing entry `WantedExt/GroupTheory/OnPropertyTWanted.lean`: a finite symmetric generating set `S`

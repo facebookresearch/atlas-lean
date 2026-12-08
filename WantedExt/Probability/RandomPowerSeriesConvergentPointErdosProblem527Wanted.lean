@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.RandomPowerSeriesConvergentPointErdosProblem527
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #527, https://www.erdosproblems.com/527 (status
-PROVED). UnsolvedMath record UM-30006919 (`EP-527`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006919 (`EP-527`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Random signs are any sequence of measurable, independent, almost surely `±1` random variables, each
 equal to `1` with probability `1/2`, on an arbitrary probability space. Convergence is convergence
