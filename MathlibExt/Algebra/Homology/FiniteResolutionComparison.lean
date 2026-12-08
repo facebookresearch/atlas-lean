@@ -146,6 +146,22 @@ noncomputable def comparisonHomotopyEquiv [i.Full] [i.Faithful]
   · apply i.preimageHomotopy
     simpa [F, hom, inv] using eA.homotopyInvHomId
 
+
+/-- If every object of the resolving category maps to a projective object, its
+restriction to the terms of a chosen finite resolution gives a projective resolution. -/
+noncomputable abbrev toProjectiveResolutionOfProjectiveObjects {X : A}
+    (R : FiniteResolution i X) (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
+    ProjectiveResolution X :=
+  R.toProjectiveResolution (fun n => hproj (R.complex.X n))
+
+/-- Projectivity of all mapped resolving objects specializes the general comparison
+that requires projectivity only on the source and target resolution terms. -/
+noncomputable abbrev comparisonHomOfProjectiveObjects [i.Full] [i.Faithful]
+    {X₁ X₂ : A} (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
+    (f : X₁ ⟶ X₂) (hproj : ∀ P₀ : P, Projective (i.obj P₀)) : Hom R₁ R₂ f :=
+  comparisonHom R₁ R₂ f (fun n => hproj (R₁.complex.X n))
+    (fun n => hproj (R₂.complex.X n))
+
 end CategoryTheory.Abelian.FiniteResolution
 
 end

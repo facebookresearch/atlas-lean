@@ -46,16 +46,14 @@ local notation "c" => ComplexShape.down ℕ
 attribute [local instance] flippedAdditive flippedObjAdditive
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. Left derivation in the second
-variable gives the bifunctor
+in both variables. Suppose `C₁,C₂` have projective resolutions. Left derivation in the second variable gives the bifunctor
 `(A,B) ↦ L_n(F(A,-))(B)`, with maps induced by the coefficient
 transformation in `A` and derived maps in `B`. -/
 def deriveSecond (n : ℕ) : C₁ ⥤ C₂ ⥤ D :=
   (F.flip.leftDerivedBifunctor n).flip
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. Left derivation in the first
-variable gives the bifunctor
+in both variables. Suppose `C₁,C₂` have projective resolutions. Left derivation in the first variable gives the bifunctor
 `(A,B) ↦ L_n(F(-,B))(A)`, preserving the original order of variables. -/
 def deriveFirst (n : ℕ) : C₁ ⥤ C₂ ⥤ D :=
   F.leftDerivedBifunctor n
@@ -81,8 +79,7 @@ def firstComputationMap {P P' : ChainComplex C₁ ℕ} (f : P ⟶ P')
 
 omit [HasProjectiveResolutions C₁] [F.Additive] [Abelian C₁] in
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. For `a : A → A′`, `b : B → B′` and
-a lift `g : Q → Q′`
+in both variables. Suppose `C₁,C₂` have projective resolutions. For `a : A → A′`, `b : B → B′` and a lift `g : Q → Q′`
 between projective resolutions over `b`, the simultaneous second-
 variable derived map is the homology map of `F(a,g)` conjugated by
 the resolution comparisons. -/
@@ -131,8 +128,7 @@ theorem deriveSecond_map_computation (n : ℕ) {A A' : C₁} (a : A ⟶ A')
 
 omit [HasProjectiveResolutions C₂] [∀ X : C₁, (F.obj X).Additive] [Abelian C₂] in
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. For `a : A → A′`, `b : B → B′` and
-a lift `f : P → P′`
+in both variables. Suppose `C₁,C₂` have projective resolutions. For `a : A → A′`, `b : B → B′` and a lift `f : P → P′`
 between projective resolutions over `a`, the simultaneous first-
 variable derived map is the homology map of `F(f,b)` conjugated by
 the resolution comparisons. -/
@@ -162,10 +158,8 @@ theorem deriveFirst_map_computation (n : ℕ) {A A' : C₁} (a : A ⟶ A')
   exact hNaturality.trans hComputation
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. Assume `F(X,-)` preserves homology
-for every projective `X`
-and `F(-,Y)` preserves homology for every projective `Y`. Projective resolutions `P,Q` of `A,B`
-give the comparison
+in both variables. Suppose `C₁,C₂` have projective resolutions. Assume `F(X,-)` preserves homology for every projective `X`
+and `F(-,Y)` preserves homology for every projective `Y`. Projective resolutions `P,Q` of `A,B` give the comparison
 `L_n(F(A,-))(B) ≅ L_n(F(-,B))(A)` through their common total
 complex and its two augmentation quasi-isomorphisms. -/
 def resolutionBalanceIso
@@ -208,10 +202,8 @@ private theorem augmentationComparison_naturality
       simp only [asIso_inv, IsIso.hom_inv_id_assoc]
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. Assume `F(X,-)` preserves homology
-for every projective `X`
-and `F(-,Y)` preserves homology for every projective `Y`. For maps `a : A → A′`, `b : B → B′` and
-augmentation-
+in both variables. Suppose `C₁,C₂` have projective resolutions. Assume `F(X,-)` preserves homology for every projective `X`
+and `F(-,Y)` preserves homology for every projective `Y`. For maps `a : A → A′`, `b : B → B′` and augmentation-
 compatible lifts between the supplied projective resolutions, the
 balance isomorphisms commute with the simultaneous derived maps
 in both variables. -/
@@ -298,10 +290,8 @@ theorem resolutionBalanceIso_hom_naturality
     (hComparisons.trans (congrArg (fun q => e ≫ q) hFirst.symm))
 
 /-- Let `C₁,C₂,D` be abelian and `F : C₁ → C₂ → D` additive
-in both variables. Suppose `C₁,C₂` have projective resolutions. Assume `F(X,-)` preserves homology
-for every projective `X`
-and `F(-,Y)` preserves homology for every projective `Y`. The comparisons from the chosen
-resolutions form a natural
+in both variables. Suppose `C₁,C₂` have projective resolutions. Assume `F(X,-)` preserves homology for every projective `X`
+and `F(-,Y)` preserves homology for every projective `Y`. The comparisons from the chosen resolutions form a natural
 bifunctor isomorphism from second-variable left derivation to
 first-variable left derivation in degree `n`. -/
 def balanceIso

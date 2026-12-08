@@ -13,8 +13,7 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import MathlibExt.Algebra.Homology.HomotopyCofiberQuasiIso
 
-/- The quasi-isomorphism proof uses the cone triangles and the triangle five lemma in the derived
-category. -/
+/- The quasi-isomorphism proof uses the cone triangles and the triangle five lemma in the derived category. -/
 
 /-!
 # Cone maps from homotopy-commuting squares

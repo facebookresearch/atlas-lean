@@ -53,8 +53,7 @@ and `B : D → A` additive and preserving finite limits. The degree-zero
 part of the right-derived delta-functor of `B` precomposed with `T`
 is canonically isomorphic to `T ⋙ B`. -/
 def precompTargetZeroIso :
-    (CohomologicalDeltaFunctor.precompose T (precompShortExact T) B.rightDerivedDeltaFunctor).T 0 ≅
-      T ⋙ B :=
+    (CohomologicalDeltaFunctor.precompose T (precompShortExact T) B.rightDerivedDeltaFunctor).T 0 ≅ T ⋙ B :=
   Functor.isoWhiskerLeft T B.rightDerivedZeroIsoSelf
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
@@ -69,8 +68,7 @@ theorem precompDeltaIsoOfIso_zero_normalization :
   apply NatTrans.ext
   funext X
   change (Functor.rightDerivedPrecompIsoOfIso T B α 0).hom.app X ≫
-      B.rightDerivedZeroIsoSelf.hom.app (T.obj X) = P.rightDerivedZeroIsoSelf.hom.app X ≫ α.hom.app
-        X
+      B.rightDerivedZeroIsoSelf.hom.app (T.obj X) = P.rightDerivedZeroIsoSelf.hom.app X ≫ α.hom.app X
   exact Functor.rightDerivedPrecompIsoOfIso_zeroIsoSelf T B α X
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
@@ -89,8 +87,7 @@ theorem precompDeltaIsoOfIso_normalizedExtension :
   apply CohomologicalDeltaFunctor.hom_eq_of_app_zero _ P.isUniversal_rightDerivedDeltaFunctor _
   apply (cancel_mono (precompTargetZeroIso T B).hom).1
   exact (precompDeltaIsoOfIso_zero_normalization T B α).trans
-    (CohomologicalDeltaFunctor.normalizedExtension_normalization _ _
-      P.isUniversal_rightDerivedDeltaFunctor
+    (CohomologicalDeltaFunctor.normalizedExtension_normalization _ _ P.isUniversal_rightDerivedDeltaFunctor
       (precompSourceZeroIso (P := P)) (precompTargetZeroIso T B) α.hom).symm
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
@@ -120,8 +117,7 @@ theorem canonicalConnecting_precompOfIso (n : ℕ) (S : ShortComplex.ShortExactS
     (Functor.rightDerivedConnecting P n).app S ≫
       (Functor.rightDerivedPrecompIsoOfIso T B α (n + 1)).hom.app S.obj.X₁ =
     (Functor.rightDerivedPrecompIsoOfIso T B α n).hom.app S.obj.X₃ ≫
-      (Functor.rightDerivedConnecting B n).app ⟨S.obj.map T, precompShortExact T S.obj S.property⟩
-        :=
+      (Functor.rightDerivedConnecting B n).app ⟨S.obj.map T, precompShortExact T S.obj S.property⟩ :=
   DeltaFunctor.System.comm (precompDeltaHomOfIso T B α).hom n S
 
 /-- Let `C,D` be abelian with injective resolutions, `T′ : C → D`
@@ -138,8 +134,7 @@ theorem canonicalConnecting_precompOfIso_value
     (n : ℕ) (S : ShortComplex.ShortExactSequences C) (y : (P'.rightDerived n).obj S.obj.X₃) :
     (Functor.rightDerivedPrecompIsoOfIso T' B' α' (n + 1)).hom.app S.obj.X₁
         ((Functor.rightDerivedConnecting P' n).app S y) =
-      (Functor.rightDerivedConnecting B' n).app ⟨S.obj.map T', precompShortExact T' S.obj
-        S.property⟩
+      (Functor.rightDerivedConnecting B' n).app ⟨S.obj.map T', precompShortExact T' S.obj S.property⟩
         ((Functor.rightDerivedPrecompIsoOfIso T' B' α' n).hom.app S.obj.X₃ y) := by
   let a := (Functor.rightDerivedConnecting P' n).app S
   let b := (Functor.rightDerivedPrecompIsoOfIso T' B' α' (n + 1)).hom.app S.obj.X₁

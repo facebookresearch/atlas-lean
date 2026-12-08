@@ -18,8 +18,9 @@ public import MathlibExt.CategoryTheory.Abelian.LeftDerived.ResolutionComparison
 For additive functors between abelian categories, augmentation of a
 projective resolution induces the degree-zero derived comparison.
 This comparison is natural in transformations of the functor; for
-right-exact functors it is an isomorphism. A right-exact partial
-bifunctor is likewise recovered in derived degree zero in both variables.
+right-exact functors it is an isomorphism. A bifunctor with right-exact
+first-variable partials is recovered by deriving the first variable in degree
+zero; the comparison is natural in both variables.
 -/
 
 @[expose] public section
@@ -119,16 +120,6 @@ variable [PreservesFiniteColimits F] [PreservesFiniteColimits G]
 
 /-- Let `C`, `D` be abelian, with projective resolutions in `C`,
 and let `F,G : C → D` be additive. If both functors preserve
-finite colimits, their degree-zero isomorphisms to `F` and `G`
-satisfy `L₀(α) ≫ e_G = e_F ≫ α` for every `α : F → G`. -/
-@[reassoc]
-theorem NatTrans.leftDerivedZeroIsoSelf_hom_naturality_functor (α : F ⟶ G) :
-    NatTrans.leftDerived α 0 ≫ G.leftDerivedZeroIsoSelf.hom =
-      F.leftDerivedZeroIsoSelf.hom ≫ α :=
-  NatTrans.fromLeftDerivedZero_naturality_functor α
-
-/-- Let `C`, `D` be abelian, with projective resolutions in `C`,
-and let `F,G : C → D` be additive. If both functors preserve
 finite colimits, the inverse degree-zero comparisons satisfy
 `α ≫ e_G⁻¹ = e_F⁻¹ ≫ L₀(α)`. -/
 @[reassoc]
@@ -143,7 +134,14 @@ theorem NatTrans.leftDerivedZeroIsoSelf_inv_naturality_functor (α : F ⟶ G) :
     _ = F.leftDerivedZeroIsoSelf.inv ≫
           (NatTrans.leftDerived α 0 ≫ G.leftDerivedZeroIsoSelf.hom) ≫
           G.leftDerivedZeroIsoSelf.inv := by
-      rw [NatTrans.leftDerivedZeroIsoSelf_hom_naturality_functor α]
+      have hα : F.leftDerivedZeroIsoSelf.hom ≫ α =
+          NatTrans.leftDerived α 0 ≫ G.leftDerivedZeroIsoSelf.hom := by
+        change F.fromLeftDerivedZero ≫ α =
+          NatTrans.leftDerived α 0 ≫ G.fromLeftDerivedZero
+        exact (NatTrans.fromLeftDerivedZero_naturality_functor α).symm
+      exact congrArg
+        (fun f : F.leftDerived 0 ⟶ G =>
+          F.leftDerivedZeroIsoSelf.inv ≫ f ≫ G.leftDerivedZeroIsoSelf.inv) hα
     _ = F.leftDerivedZeroIsoSelf.inv ≫ NatTrans.leftDerived α 0 := by
       simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
@@ -174,7 +172,7 @@ def Functor.leftDerivedBifunctorZeroIsoSelf : F.leftDerivedBifunctor 0 ≅ F :=
       (by
         intro Y Y' g
         exact congrArg (fun α => α.app X)
-          (NatTrans.leftDerivedZeroIsoSelf_hom_naturality_functor (F.flip.map g))))
+          (NatTrans.fromLeftDerivedZero_naturality_functor (F.flip.map g))))
     (by
       intro X X' f
       apply NatTrans.ext

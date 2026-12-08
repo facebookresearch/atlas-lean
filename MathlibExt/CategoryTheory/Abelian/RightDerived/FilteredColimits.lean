@@ -45,6 +45,13 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   [HasInjectiveResolutions C]
   [HasColimitsOfShape J E] [HasExactColimitsOfShape J E]
 
+/-- For an abelian category `E` and a category `J`, the category of
+`J`-diagrams in `E` is preadditive: morphisms add at each diagram object,
+and composition is bilinear. -/
+@[implicit_reducible]
+local instance functorColimitPreadditive : Preadditive (J ⥤ E) :=
+  (inferInstance : Abelian (J ⥤ E)).toPreadditive
+
 omit [HasExactColimitsOfShape J E] in
 /-- The colimit left adjoint is additive without an exact-colimit premise. -/
 private theorem colim_additive : (colim : (J ⥤ E) ⥤ E).Additive :=
@@ -75,9 +82,10 @@ instance underlying_colimit_additive (Φ : J ⥤ (C ⥤+ E)) : (colimit (underly
     colimitIsoFlipCompColim (underlying Φ)
   exact Functor.additive_of_iso e.symm
 
-/-- For a category `J`, an abelian category `E` with `J`-colimits, and `j : J`, the
-diagram injections give a natural transformation from evaluation at `j` to the
-colimit functor `(J ⥤ E) ⥤ E`. At a diagram `K`, its map is `K_j → colim K`. -/
+/-- For abelian `E` with colimits of shape `J` and `j : J`, the diagram
+injections give a natural transformation from evaluation at `j` to the
+colimit functor `J → E → E`. At a diagram `K`, its map is
+`K_j → colim K`. -/
 def targetCoprojection (j : J) : (evaluation J E).obj j ⟶ (colim : (J ⥤ E) ⥤ E) :=
   Functor.whiskerRight (colimConstAdj (J := J) (C := E)).unit ((evaluation J E).obj j)
 
@@ -86,7 +94,7 @@ theorem targetCoprojection_app (j : J) (D : J ⥤ E) :
     (targetCoprojection (E := E) j).app D = colimit.ι D j := rfl
 
 omit [Abelian C] [Abelian E] [HasInjectiveResolutions C] [HasExactColimitsOfShape J E] in
-/-- Let `C,E,J` be categories, `E` have `J`-colimits, and `P : J ⥤ (C ⥤ E)`.
+/-- Let `C,E` be abelian, `E` have `J`-colimits, and `P : J → (C → E)`.
 The injection `P_j → colim P`, followed by the pointwise-colimit
 comparison, equals the natural family of injections
 `P_j(X) → colim_k P_k(X)`. -/
@@ -107,8 +115,8 @@ def comparison (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) :
       RightDerivedDiagram.flipped Φ ⋙ (colim : (J ⥤ E) ⥤ E) :=
     colimitIsoFlipCompColim (underlying Φ)
   exact NatIso.rightDerived σ n ≪≫
-    ((RightDerivedDiagram.flipped Φ).rightDerivedCompIsoOfPreservesHomology
-      (colim : (J ⥤ E) ⥤ E) n).symm ≪≫
+    (RightDerivedDiagram.flipped Φ).rightDerivedCompIso
+      (colim : (J ⥤ E) ⥤ E) n ≪≫
     Functor.isoWhiskerRight (RightDerivedDiagram.flippedIso Φ n) (colim : (J ⥤ E) ⥤ E) ≪≫
     (colimitIsoFlipCompColim (RightDerivedDiagram.diagram Φ n)).symm
 
@@ -123,8 +131,8 @@ theorem comparison_hom (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) :
       colimitIsoFlipCompColim (underlying Φ)
     (comparison Φ n).hom =
       (NatIso.rightDerived σ n).hom ≫
-        ((RightDerivedDiagram.flipped Φ).rightDerivedCompIsoOfPreservesHomology
-          (colim : (J ⥤ E) ⥤ E) n).inv ≫
+        ((RightDerivedDiagram.flipped Φ).rightDerivedCompIso
+          (colim : (J ⥤ E) ⥤ E) n).hom ≫
         (Functor.isoWhiskerRight (RightDerivedDiagram.flippedIso Φ n) (colim : (J ⥤ E) ⥤ E)).hom ≫
         (colimitIsoFlipCompColim (RightDerivedDiagram.diagram Φ n)).inv := rfl
 
@@ -150,7 +158,7 @@ theorem rightDerived_ι_comparison_hom (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) (j : J)
   let σ : colimit (underlying Φ) ≅ F ⋙ U := colimitIsoFlipCompColim (underlying Φ)
   let σQ := colimitIsoFlipCompColim Q
   let a := NatIso.rightDerived σ n
-  let c := F.rightDerivedCompIsoOfPreservesHomology U n
+  let c := (F.rightDerivedCompIso U n).symm
   let e := RightDerivedDiagram.flippedIso Φ n
   let w := Functor.isoWhiskerRight e U
   let κ := targetCoprojection (E := E) j
@@ -165,7 +173,7 @@ theorem rightDerived_ι_comparison_hom (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) (j : J)
       (congrArg (fun η => NatTrans.rightDerived η n) hι)
   have h2 : NatTrans.rightDerived ν n ≫ c.inv =
       v.inv ≫ Functor.whiskerLeft (F.rightDerived n) κ :=
-    Functor.rightDerivedCompIsoOfPreservesHomology_inv_naturality_target
+    Functor.rightDerivedCompIso_hom_naturality_target
       F ((evaluation J E).obj j) U κ n
   have h3 : Functor.whiskerLeft (F.rightDerived n) κ ≫ w.hom =
       v.hom ≫ Functor.whiskerLeft Q.flip κ := by
@@ -226,8 +234,7 @@ theorem comparison_inv_naturality_diagramMap {Φ Ψ : J ⥤ (C ⥤+ E)} (α : Φ
     colim.map (Functor.whiskerRight α (RightDerivedDiagram.degreeFamily n)) ≫
         (comparison Ψ n).inv =
       (comparison Φ n).inv ≫
-        NatTrans.rightDerived
-          (colim.map (Functor.whiskerRight α (AdditiveFunctor.forget C E))) n := by
+        NatTrans.rightDerived (colim.map (Functor.whiskerRight α (AdditiveFunctor.forget C E))) n := by
   let f : colimit (underlying Φ) ⟶ colimit (underlying Ψ) :=
     colim.map (Functor.whiskerRight α (AdditiveFunctor.forget C E))
   let g : colimit (RightDerivedDiagram.diagram Φ n) ⟶

@@ -97,8 +97,7 @@ theorem NatIso.leftDerivedDeltaFunctor_symm (e : F ≅ G) :
     letI := Functor.additive_of_iso e
     NatIso.leftDerivedDeltaFunctor e.symm = (NatIso.leftDerivedDeltaFunctor e).symm := by
   let := Functor.additive_of_iso e
-  let a : AdditiveFunctor.of F ≅ AdditiveFunctor.of G :=
-    ObjectProperty.isoMk (additiveFunctor C D) e
+  let a : AdditiveFunctor.of F ≅ AdditiveFunctor.of G := ObjectProperty.isoMk (additiveFunctor C D) e
   change (leftDerivedDeltaFunctorFamily C D).mapIso a.symm =
     ((leftDerivedDeltaFunctorFamily C D).mapIso a).symm
   exact (leftDerivedDeltaFunctorFamily C D).mapIso_symm a
@@ -116,10 +115,8 @@ theorem NatIso.leftDerivedDeltaFunctor_trans {H : C ⥤ D}
       NatIso.leftDerivedDeltaFunctor e ≪≫ NatIso.leftDerivedDeltaFunctor e' := by
   let := Functor.additive_of_iso e
   let := Functor.additive_of_iso e'
-  let a : AdditiveFunctor.of F ≅ AdditiveFunctor.of G :=
-    ObjectProperty.isoMk (additiveFunctor C D) e
-  let b : AdditiveFunctor.of G ≅ AdditiveFunctor.of H :=
-    ObjectProperty.isoMk (additiveFunctor C D) e'
+  let a : AdditiveFunctor.of F ≅ AdditiveFunctor.of G := ObjectProperty.isoMk (additiveFunctor C D) e
+  let b : AdditiveFunctor.of G ≅ AdditiveFunctor.of H := ObjectProperty.isoMk (additiveFunctor C D) e'
   change (leftDerivedDeltaFunctorFamily C D).mapIso (a ≪≫ b) =
     (leftDerivedDeltaFunctorFamily C D).mapIso a ≪≫
       (leftDerivedDeltaFunctorFamily C D).mapIso b

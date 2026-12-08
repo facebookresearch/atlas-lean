@@ -91,8 +91,7 @@ theorem positiveTailShortComplexMap_τ₂ (K : ChainComplex C ℕ) (hK : K.d 1 0
   have hm : (positiveTailExplicitShortComplexMap K hK n).τ₂ ≫ e₁.inv.τ₂ = 𝟙 (K.X (n + 1)) :=
     (congrArg₂ (fun (f g : K.X (n + 1) ⟶ K.X (n + 1)) => f ≫ g) ht h₁).trans (Category.id_comp _)
   change e₀.hom.τ₂ ≫ (positiveTailExplicitShortComplexMap K hK n).τ₂ ≫ e₁.inv.τ₂ = _
-  exact (congrArg₂ (fun (f g : K.X (n + 1) ⟶ K.X (n + 1)) => f ≫ g) h₀ hm).trans
-    (Category.id_comp _)
+  exact (congrArg₂ (fun (f g : K.X (n + 1) ⟶ K.X (n + 1)) => f ≫ g) h₀ hm).trans (Category.id_comp _)
 
 /-- Let C be abelian, K a nonnegative chain complex with d_K,1,0 = 0, and n a natural number. The
 forward map of H_n(T(K)) ≅ H_{n+1}(K) equals the homology map induced by

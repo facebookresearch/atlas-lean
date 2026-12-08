@@ -50,8 +50,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   (α : U ⋙ F ⟶ G ⋙ V) (β : U' ⋙ G ⟶ H ⋙ V')
 
 /-- Let `C,D,D′,E,E′,E″` be abelian. Let `U : D → C`, `U′ : D′ → D`, `U₀ : D′ → C`,
-`V : E′ → E`, `V′ : E″ → E′`, `V₀ : E″ → E` be additive, with `e_U : U′ ⋙ U ≅ U₀`, `e_V : V′ ⋙ V ≅
-V₀`.
+`V : E′ → E`, `V′ : E″ → E′`, `V₀ : E″ → E` be additive, with `e_U : U′ ⋙ U ≅ U₀`, `e_V : V′ ⋙ V ≅ V₀`.
 Let `F : C → E`, `G : D → E′`, `H : D′ → E″` be additive, with
 `α : U ⋙ F → G ⋙ V`, `β : U′ ⋙ G → H ⋙ V′`. Their composite square is the natural transformation
 `U₀ ⋙ F → H ⋙ V₀`, obtained by inverse source identification,
@@ -65,8 +64,7 @@ omit [Abelian C] [Abelian D] [Abelian D'] [Abelian E] [Abelian E'] [Abelian E'']
   [U.Additive] [U'.Additive] [U₀.Additive] [V.Additive] [V'.Additive] [V₀.Additive]
     [F.Additive] [G.Additive] [H.Additive] in
 /-- Let `C,D,D′,E,E′,E″` be abelian. Let `U : D → C`, `U′ : D′ → D`, `U₀ : D′ → C`,
-`V : E′ → E`, `V′ : E″ → E′`, `V₀ : E″ → E` be additive, with `e_U : U′ ⋙ U ≅ U₀`, `e_V : V′ ⋙ V ≅
-V₀`.
+`V : E′ → E`, `V′ : E″ → E′`, `V₀ : E″ → E` be additive, with `e_U : U′ ⋙ U ≅ U₀`, `e_V : V′ ⋙ V ≅ V₀`.
 Let `F : C → E`, `G : D → E′`, `H : D′ → E″` be additive, with
 `α : U ⋙ F → G ⋙ V`, `β : U′ ⋙ G → H ⋙ V′`. At `Z : D′`, the composite square has component
 `F(e_U,Z⁻¹) ≫ α_(U′Z) ≫ V(β_Z) ≫ e_V,H(Z)`. -/
@@ -81,8 +79,7 @@ omit [Abelian C] [Abelian D] [Abelian D'] [Abelian E] [Abelian E'] [Abelian E'']
   [U.Additive] [U'.Additive] [U₀.Additive] [V.Additive] [V'.Additive] [V₀.Additive]
     [F.Additive] [G.Additive] [H.Additive] in
 /-- Let `C,D,D′,E,E′,E″` be abelian. Let `U : D → C`, `U′ : D′ → D`, `U₀ : D′ → C`,
-`V : E′ → E`, `V′ : E″ → E′`, `V₀ : E″ → E` be additive, with `e_U : U′ ⋙ U ≅ U₀`, `e_V : V′ ⋙ V ≅
-V₀`.
+`V : E′ → E`, `V′ : E″ → E′`, `V₀ : E″ → E` be additive, with `e_U : U′ ⋙ U ≅ U₀`, `e_V : V′ ⋙ V ≅ V₀`.
 Let `F : C → E`, `G : D → E′`, `H : D′ → E″` be additive, with
 `α : U ⋙ F → G ⋙ V`, `β : U′ ⋙ G → H ⋙ V′`. The paste `α_(U′Z) ≫ V(β_Z) ≫ e_V,H(Z)` equals
 `F(e_U,Z)` followed by the composite square component at `Z`. -/

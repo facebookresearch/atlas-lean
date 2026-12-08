@@ -33,20 +33,10 @@ public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Extending a pattern by a horizontal segment at its right edge.** Let
-$P \subseteq \mathbb{R}^2$ and $(x_0, y_0) \in P$ with $x \le x_0$ for every $(x, y) \in P$, and let
-$c \ge 0$ and $n > 0$ be real numbers. Then
-$$\operatorname{opx}(n, P \cup ([x_0, x_0 + c] \times \{y_0\})) \le \operatorname{opx}(n, P) + cn.$$
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.9
-(`integers-2024-A1-lem-2-9`). -/
-public theorem_wanted opx_union_segment_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 ≤ c) (hn : 0 < n) :
-    opx n (P ∪ Set.Icc x₀ (x₀ + c) ×ˢ {y₀}) ≤ opx n P + c * n
 
 /-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
 $(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
@@ -337,17 +327,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
-
-/-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
-whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be
-the set obtained by deleting the last coordinate of each point of $P$. Then for every real number
-$n$, $\mathrm{opx}(n, P, d + 1) = n \cdot \mathrm{opx}(n, \mathrm{Pr}(P), d)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.6
-(`integers-2024-A1-prop-5-6`). -/
-public theorem_wanted opxD_eq_mul_opxD_init {d : ℕ} (n : ℝ) {P : Set (Fin (d + 1) → ℝ)}
-    (hP : ∃ z, ∀ p ∈ P, p (Fin.last d) = z) :
-    opxD (d + 1) n P = n * opxD d n (Fin.init '' P)
 
 /-- **Rational points of an embedded open planar set.** Let $m$ be a natural number and let
 $P \subseteq \mathbb{R}^2$ be a nonempty open set. Let

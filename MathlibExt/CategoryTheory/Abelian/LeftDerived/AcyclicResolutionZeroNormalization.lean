@@ -54,8 +54,7 @@ variable [HasProjectiveResolutions C]
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive and preserving finite colimits, and `P` a
-projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. The forward acyclic comparison
-in degree zero equals the
+projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. The forward acyclic comparison in degree zero equals the
 forward canonical projective-resolution comparison. -/
 theorem normalizationAcyclicProjective_zero {X : C} (P : ProjectiveResolution X)
     (F : C ⥤ D) [F.Additive] [PreservesFiniteColimits F]

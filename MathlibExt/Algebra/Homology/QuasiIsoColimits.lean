@@ -9,16 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Homology.QuasiIso
 public import MathlibExt.Algebra.Homology.ExactColimits
-
-/-!
-# Quasi-isomorphisms under exact homology colimits
-
-In an abelian category whose J-shaped colimit functor preserves homology,
-a compatible map between colimit cocones of complex diagrams is a
-quasi-isomorphism when every stage map is a quasi-isomorphism.
--/
 
 @[expose] public section
 
@@ -47,8 +38,6 @@ theorem quasiIso_of_isColimit_of_objectwise
     (hf : ∀ j, s.ι.app j ≫ f = τ.app j ≫ t.ι.app j)
     (hτ : ∀ j, QuasiIso (τ.app j)) :
     QuasiIso f := by
-  let _ : HasExactColimitsOfShape J C :=
-    CategoryTheory.HasExactColimitsOfShape.of_colim_preservesHomology
   rw [quasiIso_iff]
   intro n
   rw [quasiIsoAt_iff_isIso_homologyMap]

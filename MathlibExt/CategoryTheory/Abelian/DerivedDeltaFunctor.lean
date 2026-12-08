@@ -50,8 +50,7 @@ variable [HasProjectiveResolutions C]
 
 namespace NatTrans
 
-/-- Let `C,D` be abelian, with projective resolutions in `C`. For additive `F,G : C → D` and `α : F
-→ G`, the maps `L_nα`
+/-- Let `C,D` be abelian, with projective resolutions in `C`. For additive `F,G : C → D` and `α : F → G`, the maps `L_nα`
 form a morphism of their left-derived homological delta-functors. -/
 def leftDerivedDeltaFunctorMap {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G) :
     F.leftDerivedDeltaFunctor ⟶ G.leftDerivedDeltaFunctor := by
@@ -67,8 +66,7 @@ def leftDerivedDeltaFunctorMap {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F
     G.leftDerivedDeltaFunctor_connecting_app]
   exact (LeftDerivedDelta.LDdelta_natural_functor α n S.obj S.property).symm
 
-/-- Let `C,D` be abelian, with projective resolutions in `C`. For additive `F,G : C → D` and `α : F
-→ G`, the degree-`n`
+/-- Let `C,D` be abelian, with projective resolutions in `C`. For additive `F,G : C → D` and `α : F → G`, the degree-`n`
 component of the induced homological delta-functor morphism is `L_nα`. -/
 @[simp]
 theorem leftDerivedDeltaFunctorMap_app {F G : C ⥤ D} [F.Additive] [G.Additive]
@@ -79,8 +77,7 @@ theorem leftDerivedDeltaFunctorMap_app {F G : C ⥤ D} [F.Additive] [G.Additive]
 end NatTrans
 
 variable (C D) in
-/-- Let `C,D` be abelian, with projective resolutions in `C`. Left derivation defines a functor from
-additive functors
+/-- Let `C,D` be abelian, with projective resolutions in `C`. Left derivation defines a functor from additive functors
 `C → D` to homological delta-functors, taking `F` to its family
 `L_nF` and a transformation to its derived degree maps. -/
 def leftDerivedDeltaFunctorFamily : (C ⥤+ D) ⥤ HomologicalDeltaFunctor C D where
@@ -99,14 +96,12 @@ def leftDerivedDeltaFunctorFamily : (C ⥤+ D) ⥤ HomologicalDeltaFunctor C D w
       (leftDerivedDegreeFunctor C D n).map α ≫ (leftDerivedDegreeFunctor C D n).map β
     exact (leftDerivedDegreeFunctor C D n).map_comp α β
 
-/-- Let `C,D` be abelian, with projective resolutions in `C`. The image of an additive functor `F :
-C → D` under this
+/-- Let `C,D` be abelian, with projective resolutions in `C`. The image of an additive functor `F : C → D` under this
 assignment is its left-derived homological delta-functor. -/
 theorem leftDerivedDeltaFunctorFamily_obj (F : C ⥤+ D) :
     (leftDerivedDeltaFunctorFamily C D).obj F = F.obj.leftDerivedDeltaFunctor := rfl
 
-/-- Let `C,D` be abelian, with projective resolutions in `C`. For additive functors `F,G : C → D`
-and a transformation `α`,
+/-- Let `C,D` be abelian, with projective resolutions in `C`. For additive functors `F,G : C → D` and a transformation `α`,
 the degree-`n` component of the family map is `L_nα`. -/
 theorem leftDerivedDeltaFunctorFamily_map_app {F G : C ⥤+ D} (α : F ⟶ G) (n : ℕ) :
     HomologicalDeltaFunctor.Hom.app ((leftDerivedDeltaFunctorFamily C D).map α) n =
@@ -124,8 +119,7 @@ namespace NatTrans
 end NatTrans
 
 variable (C D) in
-/-- Let `C,D` be abelian, with injective resolutions in `C`. Right derivation defines a functor from
-additive functors
+/-- Let `C,D` be abelian, with injective resolutions in `C`. Right derivation defines a functor from additive functors
 `C → D` to cohomological delta-functors, taking `F` to its family
 `R^nF` and a transformation to its derived degree maps. -/
 def rightDerivedDeltaFunctorFamily : (C ⥤+ D) ⥤ CohomologicalDeltaFunctor C D where
@@ -143,14 +137,12 @@ def rightDerivedDeltaFunctorFamily : (C ⥤+ D) ⥤ CohomologicalDeltaFunctor C 
       NatTrans.rightDerived α.hom n ≫ NatTrans.rightDerived β.hom n
     exact NatTrans.rightDerived_comp α.hom β.hom n
 
-/-- Let `C,D` be abelian, with injective resolutions in `C`. The image of an additive functor `F : C
-→ D` under this
+/-- Let `C,D` be abelian, with injective resolutions in `C`. The image of an additive functor `F : C → D` under this
 assignment is its right-derived cohomological delta-functor. -/
 theorem rightDerivedDeltaFunctorFamily_obj (F : C ⥤+ D) :
     (rightDerivedDeltaFunctorFamily C D).obj F = F.obj.rightDerivedDeltaFunctor := rfl
 
-/-- Let `C,D` be abelian, with injective resolutions in `C`. For additive functors `F,G : C → D` and
-a transformation `α`,
+/-- Let `C,D` be abelian, with injective resolutions in `C`. For additive functors `F,G : C → D` and a transformation `α`,
 the degree-`n` component of the family map is `R^nα`. -/
 theorem rightDerivedDeltaFunctorFamily_map_app {F G : C ⥤+ D} (α : F ⟶ G) (n : ℕ) :
     CohomologicalDeltaFunctor.Hom.app ((rightDerivedDeltaFunctorFamily C D).map α) n =

@@ -44,21 +44,18 @@ specifies projective resolutions PBⱼ of outgoing boundaries and PHⱼ of homol
 horseshoe resolves Zⱼ(L) from PBⱼ₊₁ and PHⱼ, and a second horseshoe resolves Lⱼ from that same
 cycles resolution and PBⱼ. The chosen biproduct coordinates are part of this data. -/
 structure CartanEilenbergResolution (L : ChainComplex C ℕ) where
-  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L.
-  Its
+  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L. Its
 boundary resolutions PBⱼ resolve the outgoing images Bⱼ⁽out⁾, its homology resolutions PHⱼ
 resolve Hⱼ(L), its cycle resolutions PCⱼ resolve Zⱼ(L), and its term resolutions PTⱼ resolve Lⱼ.
 For each j ∈ ℕ, boundaryResolution(j) is the specified projective resolution PBⱼ of Bⱼ⁽out⁾,
 including the degree-zero outgoing boundary object. -/
   boundaryResolution (j : ℕ) : ProjectiveResolution (L.boundaryFrom j)
-  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L.
-  Its
+  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L. Its
 boundary resolutions PBⱼ resolve the outgoing images Bⱼ⁽out⁾, its homology resolutions PHⱼ
 resolve Hⱼ(L), its cycle resolutions PCⱼ resolve Zⱼ(L), and its term resolutions PTⱼ resolve Lⱼ.
 For each j ∈ ℕ, homologyResolution(j) is the specified projective resolution PHⱼ of Hⱼ(L). -/
   homologyResolution (j : ℕ) : ProjectiveResolution (L.homology j)
-  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L.
-  Its
+  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L. Its
 boundary resolutions PBⱼ resolve the outgoing images Bⱼ⁽out⁾, its homology resolutions PHⱼ
 resolve Hⱼ(L), its cycle resolutions PCⱼ resolve Zⱼ(L), and its term resolutions PTⱼ resolve Lⱼ.
 For each j, the cycle horseshoe is the projective-resolution extension for 0 → Bⱼ₊₁⁽out⁾ → Zⱼ(L)
@@ -67,15 +64,13 @@ For each j, the cycle horseshoe is the projective-resolution extension for 0 →
     ProjectiveResolution.HorseshoeData
       (L.boundaryCyclesHomologyShortExact j)
       (boundaryResolution (j + 1)) (homologyResolution j)
-  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L.
-  Its
+  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L. Its
 boundary resolutions PBⱼ resolve the outgoing images Bⱼ⁽out⁾, its homology resolutions PHⱼ
 resolve Hⱼ(L), its cycle resolutions PCⱼ resolve Zⱼ(L), and its term resolutions PTⱼ resolve Lⱼ.
 The cycle specification identifies each resolution-degree-a cycle term PCⱼ,ₐ with PBⱼ₊₁,ₐ ⊕
 PHⱼ,ₐ, compatibly with the horseshoe inclusion and projection. -/
   cyclesSpec (j : ℕ) : (cyclesHorseshoe j).Spec
-  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L.
-  Its
+  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L. Its
 boundary resolutions PBⱼ resolve the outgoing images Bⱼ⁽out⁾, its homology resolutions PHⱼ
 resolve Hⱼ(L), its cycle resolutions PCⱼ resolve Zⱼ(L), and its term resolutions PTⱼ resolve Lⱼ.
 For each j, the term horseshoe is the projective-resolution extension for 0 → Zⱼ(L) → Lⱼ →
@@ -85,8 +80,7 @@ horseshoe, and its right endpoint is PBⱼ. -/
     ProjectiveResolution.HorseshoeData
       (L.cyclesTermBoundaryShortExact j)
       (cyclesHorseshoe j).middle (boundaryResolution j)
-  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L.
-  Its
+  /-- Let C be abelian, L a chain complex indexed by ℕ, and P a Cartan–Eilenberg resolution of L. Its
 boundary resolutions PBⱼ resolve the outgoing images Bⱼ⁽out⁾, its homology resolutions PHⱼ
 resolve Hⱼ(L), its cycle resolutions PCⱼ resolve Zⱼ(L), and its term resolutions PTⱼ resolve Lⱼ.
 The term specification identifies each resolution-degree-a term PTⱼ,ₐ with PCⱼ,ₐ ⊕ PBⱼ,ₐ,

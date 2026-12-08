@@ -71,16 +71,14 @@ def scalarUnitIso (a : Rˣ) (X : C) : X ≅ X where
     smul_smul, Units.mul_inv, one_smul]
 
 /-- Let `R` be a semiring and `C` an `R`-linear preadditive
-category. Let `c` be any complex shape with index type `ι`. For a complex `K` and units `a : ι →
-Rˣ`, conjugating by
+category. Let `c` be any complex shape with index type `ι`. For a complex `K` and units `a : ι → Rˣ`, conjugating by
 the degreewise scalar-unit automorphisms gives a complex on the
 same objects with rescaled differentials. -/
 def rescale (K : HomologicalComplex C c) (a : ι → Rˣ) : HomologicalComplex C c :=
   K.changeObjects (fun i => scalarUnitIso R (a i) (K.X i))
 
 /-- Let `R` be a semiring and `C` an `R`-linear preadditive
-category. Let `c` be any complex shape with index type `ι`. For `a : ι → Rˣ`, the degreewise scalar
-maps
+category. Let `c` be any complex shape with index type `ι`. For `a : ι → Rˣ`, the degreewise scalar maps
 `a_i • id_(K_i)` give an isomorphism from `K` to its rescaled complex. -/
 def rescaleIso (K : HomologicalComplex C c) (a : ι → Rˣ) : K ≅ rescale R K a :=
   K.changeObjectsIso (fun i => scalarUnitIso R (a i) (K.X i))
@@ -98,8 +96,7 @@ theorem rescale_X (K : HomologicalComplex C c) (a : ι → Rˣ) (i : ι) :
     (rescale R K a).X i = K.X i := rfl
 
 /-- Let `R` be a semiring and `C` an `R`-linear preadditive
-category. Let `c` be any complex shape with index type `ι`. The rescaled differential from `i` to
-`j` is
+category. Let `c` be any complex shape with index type `ι`. The rescaled differential from `i` to `j` is
 `(a_i⁻¹ a_j) • d_K(i,j)` for arbitrary units `a : ι → Rˣ`. -/
 theorem rescale_d (K : HomologicalComplex C c) (a : ι → Rˣ) (i j : ι) :
     (rescale R K a).d i j = ((((a i)⁻¹ : Rˣ) : R) * (a j : R)) • K.d i j := by
@@ -118,8 +115,7 @@ theorem rescale_d_reverse (K : HomologicalComplex C c) (a : ι → Rˣ) (i j : �
     (CategoryTheory.Linear.scalarProduct_smul_comm R (((a i)⁻¹ : Rˣ) : R) (a j : R) (K.d i j))
 
 /-- Let `R` be a semiring and `C` an `R`-linear preadditive
-category. Let `c` be any complex shape with index type `ι`. A fixed unit family `a : ι → Rˣ`
-defines an endofunctor on
+category. Let `c` be any complex shape with index type `ι`. A fixed unit family `a : ι → Rˣ` defines an endofunctor on
 `c`-shaped complexes, rescaling objects and transporting their chain
 maps by the scalar-unit isomorphisms. -/
 def rescaleFunctor (a : ι → Rˣ) : HomologicalComplex C c ⥤ HomologicalComplex C c :=
@@ -127,8 +123,7 @@ def rescaleFunctor (a : ι → Rˣ) : HomologicalComplex C c ⥤ HomologicalComp
     (fun K i => scalarUnitIso R (a i) (K.X i))
 
 /-- Let `R` be a semiring and `C` an `R`-linear preadditive
-category. Let `c` be any complex shape with index type `ι`. The degreewise scalar-unit isomorphisms
-form a natural
+category. Let `c` be any complex shape with index type `ι`. The degreewise scalar-unit isomorphisms form a natural
 isomorphism from the identity complex functor to rescaling by
 `a : ι → Rˣ`. -/
 def rescaleNatIso (a : ι → Rˣ) : 𝟭 (HomologicalComplex C c) ≅ rescaleFunctor R a :=
@@ -229,8 +224,7 @@ def degreeSignIso (X : C) (n : ℕ) : X ≅ X where
     rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.id_comp, smul_smul,
       degreeSign_sq, one_smul]
 
-/-- Let `C` be preadditive and `K` a nonnegative chain complex. The maps `(-1)^n • id_(K_n)` give a
-chain isomorphism
+/-- Let `C` be preadditive and `K` a nonnegative chain complex. The maps `(-1)^n • id_(K_n)` give a chain isomorphism
 `K ≅ negateDifferentials(K)`. -/
 def negationIso (K : ChainComplex C ℕ) : K ≅ HomologicalComplex.negateDifferentials K :=
   HomologicalComplex.Hom.isoOfComponents (fun n => degreeSignIso (K.X n) n) (by
@@ -251,8 +245,7 @@ theorem negationIso_hom_f (K : ChainComplex C ℕ) (n : ℕ) :
 theorem negationIso_inv_f (K : ChainComplex C ℕ) (n : ℕ) :
     (negationIso K).inv.f n = degreeSign n • 𝟙 (K.X n) := rfl
 
-/-- Let `C` be preadditive and `K` a nonnegative chain complex. For any ring `R` making `C`
-`R`-linear, the degree-`n`
+/-- Let `C` be preadditive and `K` a nonnegative chain complex. For any ring `R` making `C` `R`-linear, the degree-`n`
 forward component of the negation isomorphism is
 `(-1_R)^n • id_(K_n)`. -/
 theorem negationIso_hom_f_eq_ring (R : Type w) [Ring R] [Linear R C]

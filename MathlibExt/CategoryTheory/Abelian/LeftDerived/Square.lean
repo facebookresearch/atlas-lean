@@ -100,8 +100,7 @@ variable [HasProjectiveResolutions C] [HasProjectiveResolutions D]
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. Directional source comparison,
-derivation of `α`, and
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. Directional source comparison, derivation of `α`, and
 inverse target postcomposition give the natural map
 `U ⋙ L_nF → L_nG ⋙ V`. -/
 def leftDerivedSquareHom (n : ℕ) :
@@ -111,8 +110,7 @@ def leftDerivedSquareHom (n : ℕ) :
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. A supplied projective resolution `Q` of
-`X : D` computes
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. A supplied projective resolution `Q` of `X : D` computes
 its component `L_nF(U(X)) → V(L_nG(X))` through a projective
 resolution of `U(X)` mapping into `U(Q)`. -/
 def leftDerivedSquareHomWithResolution (n : ℕ) {X : D} (Q : ProjectiveResolution X) :
@@ -130,8 +128,7 @@ def leftDerivedSquareHomWithResolution (n : ℕ) {X : D} (Q : ProjectiveResoluti
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For `f : X → Y` and projective
-resolutions of `X,Y`, the
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For `f : X → Y` and projective resolutions of `X,Y`, the
 computed components commute with `L_nF(U(f))` and `V(L_nG(f))`. -/
 theorem leftDerivedSquareHomWithResolution_naturality (n : ℕ)
     {X Y : D} (f : X ⟶ Y) (P : ProjectiveResolution X) (Q : ProjectiveResolution Y) :
@@ -206,8 +203,7 @@ theorem leftDerivedSquareHomWithResolution_naturality (n : ℕ)
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. Any two projective resolutions of `X :
-D` compute the
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. Any two projective resolutions of `X : D` compute the
 same component `L_nF(U(X)) → V(L_nG(X))`. -/
 theorem leftDerivedSquareHomWithResolution_independent (n : ℕ) {X : D}
     (P Q : ProjectiveResolution X) :
@@ -228,8 +224,7 @@ private theorem exactPostcomp_inv_canonical (n : ℕ) (X : D) :
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. At `X : D`, the canonical square
-component is the component
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. At `X : D`, the canonical square component is the component
 computed using the chosen projective resolution of `X`. -/
 theorem leftDerivedSquareHom_app_canonical (n : ℕ) (X : D) :
     (leftDerivedSquareHom U V F G α n).app X =
@@ -258,8 +253,7 @@ theorem leftDerivedSquareHom_app_canonical (n : ℕ) (X : D) :
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. At `X : D`, every supplied projective
-resolution `Q` of `X`
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. At `X : D`, every supplied projective resolution `Q` of `X`
 computes the same canonical square component. -/
 theorem leftDerivedSquareHom_app (n : ℕ) {X : D} (Q : ProjectiveResolution X) :
     (leftDerivedSquareHom U V F G α n).app X =
@@ -269,8 +263,7 @@ theorem leftDerivedSquareHom_app (n : ℕ) {X : D} (Q : ProjectiveResolution X) 
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For a resolution `Q` of `X : D`, a
-resolution `P` of `U(X)`,
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For a resolution `Q` of `X : D`, a resolution `P` of `U(X)`,
 and any augmentation-preserving map `P → U(Q)`, the square component
 is the comparison to `H_n(F(P))`, its mapped complex-square map,
 homology preservation by `V`, and the inverse resolution comparison
@@ -312,8 +305,7 @@ theorem leftDerivedSquareHom_eq_with_lift (n : ℕ) {X : D}
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For `f : X → U(Y)`, resolutions `P` of
-`X : C`, `Q` of
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For `f : X → U(Y)`, resolutions `P` of `X : C`, `Q` of
 `Y : D`, and a map `P → U(Q)` over `f`, the map `L_nF(f)` followed
 by the square component at `Y` is computed by that lift, the mapped
 coefficient square, target homology preservation, and resolution
@@ -357,8 +349,7 @@ theorem leftDerivedSquareHom_eq_with_source_lift (n : ℕ) {X : C} {Y : D}
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. The degree-zero square followed by `L₀G
-⋙ V → G ⋙ V`
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. The degree-zero square followed by `L₀G ⋙ V → G ⋙ V`
 equals `U ⋙ L₀F → U ⋙ F` followed by `α`. -/
 theorem leftDerivedSquareHom_zero_augmentation :
     leftDerivedSquareHom U V F G α 0 ≫ whiskerRight G.fromLeftDerivedZero V =
@@ -371,8 +362,7 @@ theorem leftDerivedSquareHom_zero_augmentation :
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. If `U` preserves projectives, the
-square is inverse source
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. If `U` preserves projectives, the square is inverse source
 precomposition followed by `L_nα` and inverse target postcomposition. -/
 theorem leftDerivedSquareHom_of_preservesProjectives [U.PreservesProjectiveObjects] (n : ℕ) :
     leftDerivedSquareHom U V F G α n =
@@ -383,8 +373,7 @@ theorem leftDerivedSquareHom_of_preservesProjectives [U.PreservesProjectiveObjec
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For additive `F′ : C → E` and `δ : F′ →
-F`, precomposing
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For additive `F′ : C → E` and `δ : F′ → F`, precomposing
 the derived square with `U ⋙ L_nδ` gives the square associated to
 `(U ⋙ δ) ≫ α`. -/
 theorem leftDerivedSquareHom_naturality_source_functor
@@ -400,8 +389,7 @@ theorem leftDerivedSquareHom_naturality_source_functor
 
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : D → C`, `V : E′ → E` additive and preserving homology,
-`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For additive `G′ : D → E′` and `γ : G →
-G′`, following
+`F : C → E`, `G : D → E′` additive, and `α : U ⋙ F → G ⋙ V`. For additive `G′ : D → E′` and `γ : G → G′`, following
 the derived square by `L_nγ ⋙ V` gives the square associated to
 `α ≫ (γ ⋙ V)`. -/
 theorem leftDerivedSquareHom_naturality_target_functor

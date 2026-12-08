@@ -46,8 +46,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasProjectiveResolutions C
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. The underlying comparison induces a natural
-isomorphism
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. The underlying comparison induces a natural isomorphism
 `L_nF ⋙ V ≅ U ⋙ L_nG` in every degree `n`. -/
 def leftDerivedTransportIso (n : ℕ) : F.leftDerived n ⋙ V ≅ U ⋙ G.leftDerived n :=
   F.leftDerivedCompIsoOfPreservesHomology V n ≪≫
@@ -56,8 +55,7 @@ def leftDerivedTransportIso (n : ℕ) : F.leftDerived n ⋙ V ≅ U ⋙ G.leftDe
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. The forward transport is the postcomposition
-comparison for
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. The forward transport is the postcomposition comparison for
 `V`, followed by the derived inverse of `e`, and then the
 precomposition comparison for `U`. -/
 theorem leftDerivedTransportIso_hom (n : ℕ) :
@@ -68,8 +66,7 @@ theorem leftDerivedTransportIso_hom (n : ℕ) :
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. The inverse transport is inverse precomposition for
-`U`,
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. The inverse transport is inverse precomposition for `U`,
 followed by the derived map of `e`, and then inverse postcomposition
 for `V`. -/
 theorem leftDerivedTransportIso_inv (n : ℕ) :
@@ -82,8 +79,7 @@ theorem leftDerivedTransportIso_inv (n : ℕ) :
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. In degree zero, the forward transport followed by
-the
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. In degree zero, the forward transport followed by the
 augmentation `U ⋙ L₀G → U ⋙ G` equals the augmentation
 `L₀F ⋙ V → F ⋙ V` followed by `e⁻¹`. -/
 theorem leftDerivedTransportIso_hom_fromLeftDerivedZero :
@@ -112,8 +108,7 @@ theorem leftDerivedTransportIso_hom_fromLeftDerivedZero :
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. In degree zero, the inverse transport followed by
-the
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. In degree zero, the inverse transport followed by the
 augmentation `L₀F ⋙ V → F ⋙ V` equals the augmentation
 `U ⋙ L₀G → U ⋙ G` followed by `e`. -/
 theorem leftDerivedTransportIso_inv_fromLeftDerivedZero :
@@ -127,8 +122,7 @@ theorem leftDerivedTransportIso_inv_fromLeftDerivedZero :
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. For short exact `S : X₁ → X₂ → X₃`, the forward
-transport
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. For short exact `S : X₁ → X₂ → X₃`, the forward transport
 in degree `n+1` followed by the boundary of `G` on `U(S)` equals
 `V` of the boundary of `F` on `S` followed by transport in degree `n`. -/
 theorem leftDerivedTransportIso_hom_LDdelta (n : ℕ)
@@ -174,8 +168,7 @@ theorem leftDerivedTransportIso_hom_LDdelta (n : ℕ)
 /-- Let `C,D,E,E′` be abelian, with projective resolutions in `C,D`,
 `U : C → D` additive and preserving projectives and homology,
 `V : E → E′` additive and preserving homology, `F : C → E`,
-`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. For additive `F′,G′`, maps `α : F → F′`, `β : G →
-G′`,
+`G : D → E′` additive, and `e : U ⋙ G ≅ F ⋙ V`. For additive `F′,G′`, maps `α : F → F′`, `β : G → G′`,
 and `e′ : U ⋙ G′ ≅ F′ ⋙ V` satisfying
 `(U ⋙ β) ≫ e′ = e ≫ (α ⋙ V)`, the corresponding derived
 transport comparisons commute with `L_nα ⋙ V` and `U ⋙ L_nβ`. -/

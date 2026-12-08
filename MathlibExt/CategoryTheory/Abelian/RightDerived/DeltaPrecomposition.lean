@@ -12,16 +12,6 @@ module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeComparisonExtension
 public import MathlibExt.CategoryTheory.Abelian.DeltaFunctor.Precomposition
 
-/-!
-# Exact precomposition of right-derived δ-functors
-
-For an additive exact functor preserving injective objects and homology, the right-derived
-precomposition comparison commutes with every connecting map. Its degree components form a
-morphism from the derived δ-functor to the target δ-functor precomposed with that functor.
-A specified natural coefficient isomorphism gives the corresponding comparison for an
-additive source functor.
--/
-
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
@@ -47,8 +37,7 @@ theorem canonicalConnecting_eq_horseshoe (F : C ⥤ A) [F.Additive] (n : ℕ)
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `E : C → D` additive and preserving injectives, homology, finite limits,
-and finite colimits, and `B : D → A` additive. For short exact `S : X₁ → X₂ → X₃`, the forward
-degree
+and finite colimits, and `B : D → A` additive. For short exact `S : X₁ → X₂ → X₃`, the forward degree
 precomposition comparisons satisfy
 `δ_(E⋙B),n ≫ e_(n+1),X₁ = e_n,X₃ ≫ δ_B,n(E(S))`. -/
 theorem canonicalConnecting_precomp (n : ℕ) (S : ShortComplex.ShortExactSequences C) :
@@ -91,8 +80,7 @@ theorem precompShortExact (S : ShortComplex C) (hS : S.ShortExact) :
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `E : C → D` additive and preserving injectives, homology, finite limits,
-and finite colimits, and `B : D → A` additive. The forward degree comparisons form a morphism from
-the
+and finite colimits, and `B : D → A` additive. The forward degree comparisons form a morphism from the
 right-derived delta-functor of `E ⋙ B` to that of `B` precomposed
 with `E`. -/
 def precompDeltaHom : Functor.rightDerivedDeltaFunctor (E ⋙ B) ⟶
@@ -109,8 +97,7 @@ omit [PreservesFiniteLimits B] in
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `E : C → D` additive and preserving injectives, homology, finite limits,
-and finite colimits, and `B : D → A` additive. Suppose also that `B` preserves finite limits. For
-additive
+and finite colimits, and `B : D → A` additive. Suppose also that `B` preserves finite limits. For additive
 `P : C → A` and `α : P ≅ E ⋙ B`, deriving `α` and precomposing
 with `E` gives a morphism from the right-derived delta-functor of `P`
 to the delta-functor of `B` precomposed with `E`. -/

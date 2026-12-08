@@ -37,12 +37,9 @@ universe u v w
 
 variable (R : Type u) [CommRing R]
 
-attribute [local instance] tensorHasMapBifunctorAt
-
 /-- Let `R` be a commutative ring, `P` an integer cochain complex
 of `R`-modules in carrier universe `v`, and second-variable complexes
-have carrier universe `w`. Tensor totals have carrier universe `max(v,w)`. If `g,g′ : Q → Q′` are
-homotopic, tensoring with `P`
+have carrier universe `w`. Tensor totals have carrier universe `max(v,w)`. If `g,g′ : Q → Q′` are homotopic, tensoring with `P`
 and passing to the target homotopy category gives the same map
 for `g` and `g′`. -/
 theorem tensorHomotopyInput_respects (P : CochainComplex (ModuleCat.{v} R) ℤ)
@@ -57,8 +54,7 @@ theorem tensorHomotopyInput_respects (P : CochainComplex (ModuleCat.{v} R) ℤ)
 
 /-- Let `R` be a commutative ring, `P` an integer cochain complex
 of `R`-modules in carrier universe `v`, and second-variable complexes
-have carrier universe `w`. Tensor totals have carrier universe `max(v,w)`. Tensoring with fixed `P`
-gives a functor from the homotopy
+have carrier universe `w`. Tensor totals have carrier universe `max(v,w)`. Tensoring with fixed `P` gives a functor from the homotopy
 category of integer cochains in world `w` to the one in `max(v,w)`. -/
 def tensorHomotopyFunctor (P : CochainComplex (ModuleCat.{v} R) ℤ) :
     HomotopyCategory (ModuleCat.{w} R) (.up ℤ) ⥤
@@ -70,8 +66,7 @@ def tensorHomotopyFunctor (P : CochainComplex (ModuleCat.{v} R) ℤ) :
 
 /-- Let `R` be a commutative ring, `P` an integer cochain complex
 of `R`-modules in carrier universe `v`, and second-variable complexes
-have carrier universe `w`. Tensor totals have carrier universe `max(v,w)`. The fixed-factor homotopy
-functor factors the tensor functor
+have carrier universe `w`. Tensor totals have carrier universe `max(v,w)`. The fixed-factor homotopy functor factors the tensor functor
 on actual complexes through the quotient: quotient then tensor
 is naturally isomorphic to tensor then target quotient. -/
 def tensorHomotopyFunctorFactors (P : CochainComplex (ModuleCat.{v} R) ℤ) :

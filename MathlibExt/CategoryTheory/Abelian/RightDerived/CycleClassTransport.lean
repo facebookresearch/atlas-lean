@@ -42,7 +42,7 @@ universe-lift functor, and `α : P → F ⋙ U_t`. On the chosen resolution
 cycle-carrier element `c`. If `α_(I^q)(i(c))` is the lifted cycle
 `z` of `F(I)`, the derived map to `U_t(R^qF(Y))` sends the class of
 `c` to the lifted class of `z` under the resolution comparisons. -/
-theorem rightDerivedCompIsoOfPreservesHomology_inv_cycleClass
+theorem rightDerivedCompIso_hom_cycleClass
     (F : C ⥤ AddCommGrpCat.{s}) [F.Additive]
     (P : C ⥤ AddCommGrpCat.{max t s}) [P.Additive]
     (α : P ⟶ F ⋙ AddCommGrpCat.uliftFunctor.{t, s}) (Y : C) (q : ℕ)
@@ -56,7 +56,7 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_cycleClass
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let T := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let U := AddCommGrpCat.uliftFunctor.{t, s}
-    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+    (F.rightDerivedCompIso U q).hom.app Y
         ((NatTrans.rightDerived α q).app Y
           ((R.isoRightDerivedObj P q).inv ((T.sc q).homologyπ (hP.cyclesIso.inv c)))) =
       U.map (R.isoRightDerivedObj F q).inv
@@ -76,12 +76,12 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_cycleClass
       (ULift.up ((K.sc q).homologyπ ((K.sc q).abCyclesIso.inv z)) :
         U.obj (K.sc q).homology) :=
     ShortComplex.ulift_homologyMap_eq_of_middle_eq.{s, t} (K.sc q) (T.sc q) hP φ c z hmiddle
-  have hComp : ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+  have hComp : (F.rightDerivedCompIso U q).hom.app Y
         ((NatTrans.rightDerived α q).app Y ((R.isoRightDerivedObj P q).inv a)) =
       U.map (R.isoRightDerivedObj F q).inv
         (M.hom (HomologicalComplex.homologyMap β q a)) :=
     ConcreteCategory.congr_hom
-      (rightDerivedCompIsoOfPreservesHomology_inv_naturality_functor F U P α Y q) a
+      (rightDerivedCompIso_hom_naturality_functor F U P α Y q) a
   exact hComp.trans (congrArg (U.map (R.isoRightDerivedObj F q).inv) hH)
 
 end CategoryTheory.Functor

@@ -12,15 +12,6 @@ module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.ConnectingNaturality
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.Precomposition
 
-/-!
-# Mapping injective horseshoes through coefficient functors
-
-An additive functor preserving injectives and homology maps a compatible injective horseshoe
-to one for the mapped sequence when that sequence is short exact. Composition of coefficient
-functors identifies the mapped cochain diagrams and their connecting maps. The construction
-retains the original splitting data and independent category universes.
--/
-
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
@@ -35,8 +26,7 @@ variable {D : Type u'} [Category.{v'} D] [Abelian D] [HasInjectiveResolutions D]
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- In an abelian category `C`, let `H` be compatible injective
-horseshoe data for short exact `S : X₁ → X₂ → X₃`. Let `D` be abelian and `E : C → D` additive and
-preserving
+horseshoe data for short exact `S : X₁ → X₂ → X₃`. Let `D` be abelian and `E : C → D` additive and preserving
 injectives and homology. If `E(S)` is short exact, mapping the three
 resolutions, cochain lifts and row splittings gives compatible
 horseshoe data for `E(S)`. -/
@@ -94,8 +84,7 @@ variable (E : C ⥤ D) [E.Additive] [E.PreservesInjectiveObjects] [E.PreservesHo
 variable (B : D ⥤ A) [B.Additive]
 
 /-- In an abelian category `C`, let `H` be compatible injective
-horseshoe data for short exact `S : X₁ → X₂ → X₃`. Let `D,A` be abelian, `E : C → D` additive and
-preserving
+horseshoe data for short exact `S : X₁ → X₂ → X₃`. Let `D,A` be abelian, `E : C → D` additive and preserving
 injectives and homology, and `B : D → A` additive, with `E(S)` short
 exact. The complex-composition isomorphism identifies the horseshoe
 mapped by `E ⋙ B` with the mapped horseshoe for `E(S)` followed by `B`. -/
@@ -107,8 +96,7 @@ def HorseshoeData.precompMappedIso {S : ShortComplex C} {hS : S.ShortExact}
 
 set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `H` be compatible injective
-horseshoe data for short exact `S : X₁ → X₂ → X₃`. Let `C,D` admit injective resolutions, `D,A` be
-abelian,
+horseshoe data for short exact `S : X₁ → X₂ → X₃`. Let `C,D` admit injective resolutions, `D,A` be abelian,
 `E : C → D` additive and preserving injectives and homology,
 `B : D → A` additive, and `E(S)` short exact. The right-derived
 precomposition comparisons commute with the boundaries of `H` and

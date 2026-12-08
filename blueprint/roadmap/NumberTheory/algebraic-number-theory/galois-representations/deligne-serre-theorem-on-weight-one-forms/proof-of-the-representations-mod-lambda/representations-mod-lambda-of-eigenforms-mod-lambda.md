@@ -24,7 +24,7 @@ continuous for the discrete topology of $k_f$ and unramified outside $N\ell$, su
 $$\operatorname{Tr}(F_{\rho,p}) = a_p \qquad \text{and} \qquad \det(F_{\rho,p}) \equiv \varepsilon(p)\, p^{k-1} \pmod{\lambda},$$
 
 with unramified and $F_{\rho,p}$ as on
-[Semisimple Galois representations with the same Frobenius polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md).
+[Semisimple Galois representations with the same Frobenius polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
 This is Théorème 6.7 of Deligne–Serre. That $\varepsilon$ takes values in $K$ is implicit there, as the statement
 reduces the $\varepsilon(p)$ modulo $\lambda$.
@@ -40,7 +40,7 @@ Their proof (pp. 522–523), whose steps are the pages of
   [congruent forms modulo λ have the same eigenvalues](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
 - (6.9) Multiplying by an [Eisenstein series congruent to 1 modulo ℓ](../eisenstein-series-congruent-to-one-modulo-l.md)
   reduces to $k \ge 2$.
-- (6.10) [Lifting the eigenvalues](../lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
+- (6.10) [Lifting the eigenvalues](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
   the [free module of λ-integral forms of type $(k, \varepsilon)$](lambda-integral-modular-forms-of-type-k-epsilon.md),
   gives [a true eigenvector with the same eigenvalues modulo λ](eigenvalues-modulo-lambda-lift-to-a-true-eigenform.md),
   which may also be taken to be an eigenvector of $T_\ell$ if $\ell \nmid N$.
@@ -59,7 +59,7 @@ Their proof (pp. 522–523), whose steps are the pages of
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../modular-forms-of-type-k-epsilon.md), for forms of type $(k, \varepsilon)$ and the operators $T_p$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 

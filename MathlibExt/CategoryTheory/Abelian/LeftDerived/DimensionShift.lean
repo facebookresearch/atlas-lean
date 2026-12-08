@@ -34,8 +34,7 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasProjectiveResolutio
 variable {D : Type u₂} [Category.{v₂} D] [Abelian D]
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
-and `F : C → D` additive. Suppose `F` preserves finite colimits. For short exact `S : X₁ → X₂ → X₃`
-with `L₁F(X₂)=0`,
+and `F : C → D` additive. Suppose `F` preserves finite colimits. For short exact `S : X₁ → X₂ → X₃` with `L₁F(X₂)=0`,
 the degree-one boundary gives an isomorphism
 `L₁F(X₃) ≅ ker(F(S.f))`. -/
 noncomputable def leftDerivedOneIsoKernel (F : C ⥤ D) [F.Additive]
@@ -55,8 +54,7 @@ noncomputable def leftDerivedOneIsoKernel (F : C ⥤ D) [F.Additive]
     (e.app S.obj.X₁) (e.app S.obj.X₂) (e.hom.naturality S.obj.f)
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
-and `F : C → D` additive. Suppose `F` preserves finite colimits. For short exact `S : X₁ → X₂ → X₃`
-with `L₁F(X₂)=0`,
+and `F : C → D` additive. Suppose `F` preserves finite colimits. For short exact `S : X₁ → X₂ → X₃` with `L₁F(X₂)=0`,
 the kernel isomorphism followed by `ker(F(S.f)) → F(X₁)` equals
 `δ₀ : L₁F(X₃) → L₀F(X₁)` followed by `L₀F(X₁) ≅ F(X₁)`. -/
 @[reassoc]

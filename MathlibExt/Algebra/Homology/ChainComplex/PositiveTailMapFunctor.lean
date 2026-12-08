@@ -42,8 +42,7 @@ def positiveTailMapFunctorIso :
       intro i j hij
       have hi : j + 1 = i := hij
       subst i
-      change 𝟙 _ ≫
-        ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj (positiveTail K)).d (j + 1) j =
+      change 𝟙 _ ≫ ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj (positiveTail K)).d (j + 1) j =
         (positiveTail ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K)).d (j + 1) j ≫ 𝟙 _
       rw [Category.id_comp, Category.comp_id, positiveTail_d_succ]
       change F.map ((positiveTail K).d (j + 1) j) = F.map (K.d (j + 2) (j + 1))

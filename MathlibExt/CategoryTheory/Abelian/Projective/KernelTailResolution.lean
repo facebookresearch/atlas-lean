@@ -53,8 +53,7 @@ def normalizationKernelTail {X : C} (P : ProjectiveResolution X) :
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. In each degree `n`, the kernel-tail term `T_n` is
-canonically
+kernel-tail resolution with `T_n ≅ P_(n+1)`. In each degree `n`, the kernel-tail term `T_n` is canonically
 isomorphic to the next original resolution term `P_(n+1)`. -/
 def normalizationKernelTailXIso {X : C} (P : ProjectiveResolution X) (n : ℕ) :
     (normalizationKernelTail P).complex.X n ≅ P.complex.X (n + 1) :=
@@ -63,8 +62,7 @@ def normalizationKernelTailXIso {X : C} (P : ProjectiveResolution X) (n : ℕ) :
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmentation `T₀ → K` is the unique factorization
-of
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmentation `T₀ → K` is the unique factorization of
 `d_P : P₁ → P₀` through the kernel inclusion `K → P₀`, under
 `T₀ ≅ P₁`. -/
 theorem normalizationKernelTail_π_f_zero {X : C} (P : ProjectiveResolution X) :

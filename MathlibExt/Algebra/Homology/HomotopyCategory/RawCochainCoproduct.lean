@@ -46,8 +46,7 @@ variable (F : J → CochainComplex D ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. Any family `ψ_j : F_j → A` of
-degree `d` descends to a
+`F_j^p → A^(p+d)`, without a differential-commutation condition. Any family `ψ_j : F_j → A` of degree `d` descends to a
 unique degree-`d` cochain from `⊕_j F_j` to `A`. -/
 noncomputable def coproductDesc {A : CochainComplex D ℤ} (d : ℤ)
     (ψ : ∀ j : J, Cochain (F j) A d) : Cochain (∐ F) A d :=
@@ -61,8 +60,7 @@ noncomputable def coproductDesc {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For `p+d=q`, the degree-`p`
-injection of `F_j` followed by
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For `p+d=q`, the degree-`p` injection of `F_j` followed by
 the `(p,q)` component of the descended cochain equals the
 corresponding component of `ψ_j`, including negative degrees. -/
 theorem coproductDesc_ι_v {A : CochainComplex D ℤ} (d : ℤ)
@@ -81,8 +79,7 @@ theorem coproductDesc_ι_v {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. Precomposing the descended
-degree-`d` cochain with the
+`F_j^p → A^(p+d)`, without a differential-commutation condition. Precomposing the descended degree-`d` cochain with the
 complex injection of `F_j` recovers `ψ_j`. -/
 theorem coproductDesc_ι {A : CochainComplex D ℤ} (d : ℤ)
     (ψ : ∀ j : J, Cochain (F j) A d) (j : J) :
@@ -95,8 +92,7 @@ theorem coproductDesc_ι {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For a complex map `g : X → F_j`,
-restriction of the
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For a complex map `g : X → F_j`, restriction of the
 descended cochain along `g` followed by the coproduct injection
 equals precomposition of `ψ_j` by `g`. -/
 theorem coproductDesc_ι_comp {A X : CochainComplex D ℤ} (d : ℤ)
@@ -108,8 +104,7 @@ theorem coproductDesc_ι_comp {A X : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. A degree-`d` cochain on `⊕_j F_j`
-whose restriction to every
+`F_j^p → A^(p+d)`, without a differential-commutation condition. A degree-`d` cochain on `⊕_j F_j` whose restriction to every
 summand equals `ψ_j` is the coproduct descent of that family. -/
 theorem coproductDesc_unique {A : CochainComplex D ℤ} (d : ℤ)
     (ψ : ∀ j : J, Cochain (F j) A d) (α : Cochain (∐ F) A d)
@@ -122,8 +117,7 @@ theorem coproductDesc_unique {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. Descending the restrictions of any
-degree-`d` cochain
+`F_j^p → A^(p+d)`, without a differential-commutation condition. Descending the restrictions of any degree-`d` cochain
 `α : ⊕_j F_j → A` reconstructs `α`. -/
 theorem coproductDesc_precomp {A : CochainComplex D ℤ} (d : ℤ)
     (α : Cochain (∐ F) A d) :
@@ -135,8 +129,7 @@ theorem coproductDesc_precomp {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. The family of zero degree-`d`
-cochains descends to the
+`F_j^p → A^(p+d)`, without a differential-commutation condition. The family of zero degree-`d` cochains descends to the
 zero cochain on the coproduct. -/
 theorem coproductDesc_zero {A : CochainComplex D ℤ} (d : ℤ) :
     coproductDesc F d (fun j => (0 : Cochain (F j) A d)) = 0 := by
@@ -147,8 +140,7 @@ theorem coproductDesc_zero {A : CochainComplex D ℤ} (d : ℤ) :
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. Descent is additive:
-`desc(ψ+χ)=desc(ψ)+desc(χ)` for
+`F_j^p → A^(p+d)`, without a differential-commutation condition. Descent is additive: `desc(ψ+χ)=desc(ψ)+desc(χ)` for
 families of the same homogeneous degree. -/
 theorem coproductDesc_add {A : CochainComplex D ℤ} (d : ℤ)
     (ψ χ : ∀ j : J, Cochain (F j) A d) :
@@ -184,8 +176,7 @@ theorem coproductDesc_sub {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. The descended cochain is zero if
-and only if every
+`F_j^p → A^(p+d)`, without a differential-commutation condition. The descended cochain is zero if and only if every
 summand cochain `ψ_j` is zero. -/
 theorem coproductDesc_eq_zero_iff {A : CochainComplex D ℤ} (d : ℤ)
     (ψ : ∀ j : J, Cochain (F j) A d) :
@@ -202,8 +193,7 @@ theorem coproductDesc_eq_zero_iff {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For arbitrary integers `d,m`, the
-internal-Hom differential
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For arbitrary integers `d,m`, the internal-Hom differential
 satisfies `δ_(d,m)(desc(ψ)) = desc(δ_(d,m)(ψ_j))`, including
 nonconsecutive degrees where the differential is zero. -/
 theorem coproductDesc_δ {A : CochainComplex D ℤ} (d m : ℤ)
@@ -217,8 +207,7 @@ theorem coproductDesc_δ {A : CochainComplex D ℤ} (d m : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For any integers `d,m`, the
-differential of the descended
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For any integers `d,m`, the differential of the descended
 cochain vanishes if and only if the differential of every `ψ_j`
 vanishes in that degree pair. -/
 theorem coproductDesc_δ_eq_zero_iff {A : CochainComplex D ℤ} (d m : ℤ)
@@ -230,8 +219,7 @@ theorem coproductDesc_δ_eq_zero_iff {A : CochainComplex D ℤ} (d m : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For a homogeneous cochain `κ : A →
-B` of degree `e`,
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For a homogeneous cochain `κ : A → B` of degree `e`,
 composition satisfies `desc(ψ_j ≫ κ)=desc(ψ) ≫ κ` in degree
 `d+e`, without requiring either cochain to be closed. -/
 theorem coproductDesc_comp {A B : CochainComplex D ℤ} (d e : ℤ)
@@ -245,8 +233,7 @@ theorem coproductDesc_comp {A B : CochainComplex D ℤ} (d e : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For another family `G_j`, complex
-maps `a_j : F_j → G_j`,
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For another family `G_j`, complex maps `a_j : F_j → G_j`,
 and degree-`d` cochains `ψ_j : G_j → A`, precomposing `desc_G(ψ)`
 by the coproduct map `⊕ a_j` gives `desc_F(a_j ≫ ψ_j)`. -/
 theorem coproductDesc_map {G : J → CochainComplex D ℤ}
@@ -263,8 +250,7 @@ theorem coproductDesc_map {G : J → CochainComplex D ℤ}
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. For complex maps `a_j : F_j → A`,
-the descent of their
+`F_j^p → A^(p+d)`, without a differential-commutation condition. For complex maps `a_j : F_j → A`, the descent of their
 degree-zero homogeneous cochains is the homogeneous cochain of
 the ordinary coproduct map `⊕_j F_j → A`. -/
 theorem coproductDesc_ofHom {A : CochainComplex D ℤ}
@@ -277,8 +263,7 @@ theorem coproductDesc_ofHom {A : CochainComplex D ℤ}
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. Restriction gives an additive
-equivalence between
+`F_j^p → A^(p+d)`, without a differential-commutation condition. Restriction gives an additive equivalence between
  degree-`d` cochains `⊕_j F_j → A` and arbitrary families of
 degree-`d` cochains `F_j → A`, with inverse degreewise descent. -/
 noncomputable def coproductCochainEquiv (A : CochainComplex D ℤ) (d : ℤ) :
@@ -293,8 +278,7 @@ noncomputable def coproductCochainEquiv (A : CochainComplex D ℤ) (d : ℤ) :
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. The forward additive equivalence
-takes a cochain `α` to
+`F_j^p → A^(p+d)`, without a differential-commutation condition. The forward additive equivalence takes a cochain `α` to
 its family of restrictions `ι_j ≫ α` along the degree-zero
 complex injections. -/
 @[simp]
@@ -306,8 +290,7 @@ theorem coproductCochainEquiv_apply {A : CochainComplex D ℤ} (d : ℤ)
 /-- Let `D` be preadditive with coproducts indexed by a type `J`,
 `F_j` a family of integer cochain complexes, and `A` another such
 complex. A degree-`d` cochain is a homogeneous family of maps
-`F_j^p → A^(p+d)`, without a differential-commutation condition. The inverse additive equivalence
-takes the family `ψ_j`
+`F_j^p → A^(p+d)`, without a differential-commutation condition. The inverse additive equivalence takes the family `ψ_j`
 to its degreewise coproduct descent. -/
 @[simp]
 theorem coproductCochainEquiv_symm_apply {A : CochainComplex D ℤ} (d : ℤ)

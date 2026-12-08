@@ -64,8 +64,7 @@ theorem normalizationMappedBiprod_inr_boundary (F : C ⥤ D) [F.Additive]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, `P` a projective resolution of `X`,
-`T` its kernel-tail resolution of `ker(P₀ → X)`, and `F : C → D` additive. Restriction gives a
-canonical homology isomorphism
+`T` its kernel-tail resolution of `ker(P₀ → X)`, and `F : C → D` additive. Restriction gives a canonical homology isomorphism
 `H_(n+1)(F(T)) ≅ H_(n+2)(F(P))` for each `n ∈ ℕ`. -/
 def normalizationKernelTailHomologyIso {X : C} (P : ProjectiveResolution X)
     (F : C ⥤ D) [F.Additive] (n : ℕ) :
@@ -80,14 +79,13 @@ def normalizationKernelTailHomologyIso {X : C} (P : ProjectiveResolution X)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, `P` a projective resolution of `X`,
-`T` its kernel-tail resolution of `ker(P₀ → X)`, and `F : C → D` additive. The mapped
-signed-horseshoe boundary
+`T` its kernel-tail resolution of `ker(P₀ → X)`, and `F : C → D` additive. The mapped signed-horseshoe boundary
 `H_(n+2)(F(P)) → H_(n+1)(F(T))`, followed by the restriction
 isomorphism, is `(-1)^(n+2) • 𝟙` on `H_(n+2)(F(P))`. -/
 theorem normalizationKernelTail_mappedBoundary_sign {X : C} (P : ProjectiveResolution X)
     (F : C ⥤ D) [F.Additive] (n : ℕ) :
     ((normalizationKernelTailHorseshoe P).mapped_shortExact
-      (normalizationKernelTailHorseshoeSpec P) F).δ (n + 2) (n + 1) rfl ≫
+       F).δ (n + 2) (n + 1) rfl ≫
         (normalizationKernelTailHomologyIso P F n).hom =
       normalizationCrossSign (n + 1) • 𝟙
         (((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex).homology (n + 2)) := by
@@ -97,7 +95,7 @@ theorem normalizationKernelTail_mappedBoundary_sign {X : C} (P : ProjectiveResol
   let L := R.restriction ChainComplex.kernelTailEmbedding
   let T := H.mapped F
   let M := T.X₂
-  let hT := H.mapped_shortExact sp F
+  let hT := H.mapped_shortExact  F
   let x : R.cycles (n + 2) ⟶ F.obj (P.complex.X (n + 2)) := R.iCycles (n + 2)
   let x₂ := x ≫ F.map (biprod.inr :
     P.complex.X (n + 2) ⟶ (normalizationMiddleComplex P).X (n + 2))
@@ -172,8 +170,7 @@ variable [HasProjectiveResolutions C]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, `P` a projective resolution of `X`,
-`T` its kernel-tail resolution of `ker(P₀ → X)`, and `F : C → D` additive. Suppose `C` has
-projective resolutions. The canonical boundary
+`T` its kernel-tail resolution of `ker(P₀ → X)`, and `F : C → D` additive. Suppose `C` has projective resolutions. The canonical boundary
 `L_(n+2)F(X) → L_(n+1)F(ker(P₀ → X))`, conjugated by the
 resolution comparisons and followed by the tail restriction
 isomorphism, is `(-1)^(n+2) • 𝟙` on `H_(n+2)(F(P))`. -/
@@ -187,7 +184,7 @@ theorem normalizationKernelTail_nativeBoundary_sign {X : C} (P : ProjectiveResol
         normalizationCrossSign (n + 1) • 𝟙
           (((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex).homology (n + 2)) := by
   rw [← (normalizationKernelTailHorseshoe P).delta_eq_native
-    (normalizationKernelTailHorseshoeSpec P) F (n + 1)]
+     F (n + 1)]
   dsimp only [HorseshoeData.delta, normalizationKernelTailHorseshoe,
     ShortComplex.kernelSequence]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]

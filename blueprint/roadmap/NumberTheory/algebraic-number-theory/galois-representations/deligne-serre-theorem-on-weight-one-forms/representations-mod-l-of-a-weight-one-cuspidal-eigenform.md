@@ -15,7 +15,7 @@ unramified outside $N\ell$, such that
 $$\det(1 - F_{\rho_\ell,p} T) \equiv 1 - a_p T + \varepsilon(p) T^2 \pmod{\lambda_\ell} \qquad \text{for every prime } p \nmid N\ell,$$
 
 with unramified and $F_{\rho_\ell,p}$ as on
-[Semisimple Galois representations with the same Frobenius polynomials](semisimple-galois-representations-with-equal-frobenius-polynomials.md).
+[Semisimple Galois representations with the same Frobenius polynomials](image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
 This is §8.2 of Deligne–Serre, who deduce it from Théorème 6.7. In detail: by parts 1 and 2 of the
 [integral lattice of cusp forms](analytic-input-steps/proof-of-the-integral-lattice-of-cusp-forms/integral-lattice-of-cusp-forms-and-algebraicity-of-hecke-eigenvalues.md), the cusp forms
@@ -32,7 +32,7 @@ $\lambda_\ell$ at $F_{\rho_\ell,p}$, which is the congruence above.
 
 - [Modular forms of type (k, ε) on Γ₀(N)](modular-forms-of-type-k-epsilon.md), for cusp forms of type $(1, \varepsilon)$ and the operators $T_p$
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../number-fields-embeddings/ring-of-integers.md), for the ring of integers $\mathcal{O}_K$
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for the conventions on unramified representations and Frobenius elements
 
 ## Proof depends on
 

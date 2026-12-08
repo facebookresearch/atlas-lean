@@ -20,8 +20,9 @@ Let `C,D` be abelian, with projective resolutions in `C`, and
 `F : C → D` additive. Homology preservation forces all positive
 left-derived values to vanish. If `F` preserves finite colimits,
 vanishing of `L₁F` on every object is equivalent to preservation
-of finite limits. For one short exact sequence, vanishing of `L₁F`
-on its quotient suffices to make the mapped sequence short exact.
+of finite limits. Under the same finite-colimit-preservation hypothesis,
+for one short exact sequence, vanishing of `L₁F` on its quotient suffices
+to make the mapped sequence short exact.
 -/
 
 @[expose] public section
@@ -67,7 +68,7 @@ theorem isZero_leftDerived_obj_of_shortExact (n : ℕ)
   let A := ShortComplex.mk (LeftDerivedDelta.LDdelta F n S hS)
     ((F.leftDerived n).map S.f) hw
   have hA : A.Exact := hExact
-  letI : Mono ((F.leftDerived n).map S.f) := (A.exact_iff_mono hδ).1 hA
+  have : Mono ((F.leftDerived n).map S.f) := (A.exact_iff_mono hδ).1 hA
   exact IsZero.of_mono ((F.leftDerived n).map S.f) h₂
 
 variable [PreservesFiniteColimits F]
@@ -89,7 +90,7 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.map_of_isZero_leftDerived_
   let A := ShortComplex.mk δ (T.map S.f) hw
   have hA' : A.Exact := hA
   have hMono : Mono (T.map S.f) := (A.exact_iff_mono hδ).1 hA'
-  letI := hMono
+  have := hMono
   let e : T ≅ F := F.leftDerivedZeroIsoSelf
   let a : T.obj S.X₁ ≅ F.obj S.X₁ := e.app S.X₁
   let b : T.obj S.X₂ ≅ F.obj S.X₂ := e.app S.X₂
@@ -121,7 +122,7 @@ theorem preservesFiniteLimits_iff_isZero_leftDerived_one :
     PreservesFiniteLimits F ↔ ∀ X : C, IsZero ((F.leftDerived 1).obj X) := by
   constructor
   · intro h X
-    letI := h
+    have := h
     exact isZero_leftDerived_obj_succ_of_preservesHomology F X 0
   · exact preservesFiniteLimits_of_isZero_leftDerived_one F
 

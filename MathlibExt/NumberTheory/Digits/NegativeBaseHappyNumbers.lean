@@ -59,6 +59,16 @@ private theorem sq_le_sq_of_bounds {r B : ℤ} (hB : 2 ≤ B) (hr0 : 0 ≤ r) (h
     r ^ 2 ≤ (B - 1) ^ 2 := by
   nlinarith
 
+/-- For `2 ≤ B`, peeling off the last base-`(-B)` digit `a % (-B)` of `a` gives
+`S(a) = (a % (-B))^2 + S(a / (-B))`, and the square of that digit is at most `(B - 1)^2`. -/
+private theorem digitSum_peel {B : ℤ} (hB : 2 ≤ B) (a : ℤ) :
+    negBaseSqDigitSum (-B) a = (a % (-B)) ^ 2 + negBaseSqDigitSum (-B) (a / (-B)) ∧
+      (a % (-B)) ^ 2 ≤ (B - 1) ^ 2 := by
+  have hr := rem_bounds hB a
+  refine ⟨?_, sq_le_sq_of_bounds hB hr.1 hr.2⟩
+  conv_lhs => rw [← decomp (B := B) (a := a)]
+  exact digitSum_cons hB hr.1 hr.2
+
 private theorem digitSum_lt_of_nonneg_small {B a : ℤ} (hB : 7 ≤ B) (ha0 : 0 ≤ a)
     (ha1 : a < 5 * B ^ 2) : negBaseSqDigitSum (-B) a < 2 * B ^ 2 := by
   let r0 := a % (-B)
@@ -80,22 +90,11 @@ private theorem digitSum_lt_of_nonneg_small {B a : ℤ} (hB : 7 ≤ B) (ha0 : 0 
   have hq3lo : 0 ≤ q3 := by nlinarith
   have hq3hi : q3 ≤ 0 := by nlinarith
   have hq3 : q3 = 0 := by omega
-  have e0 : a = -B * q1 + r0 := he0.symm
-  have e1 : q1 = -B * q2 + r1 := he1.symm
-  have e2 : q2 = -B * q3 + r2 := he2.symm
-  have hS0 : negBaseSqDigitSum (-B) a = r0 ^ 2 + negBaseSqDigitSum (-B) q1 := by
-    rw [e0]
-    exact digitSum_cons (by omega) hr0.1 hr0.2
-  have hS1 : negBaseSqDigitSum (-B) q1 = r1 ^ 2 + negBaseSqDigitSum (-B) q2 := by
-    rw [e1]
-    exact digitSum_cons (by omega) hr1.1 hr1.2
-  have hS2 : negBaseSqDigitSum (-B) q2 = r2 ^ 2 + negBaseSqDigitSum (-B) q3 := by
-    rw [e2]
-    exact digitSum_cons (by omega) hr2.1 hr2.2
+  obtain ⟨hS0, hr0sq⟩ := digitSum_peel (by omega : 2 ≤ B) a
+  obtain ⟨hS1, hr1sq⟩ := digitSum_peel (by omega : 2 ≤ B) q1
+  obtain ⟨hS2, -⟩ := digitSum_peel (by omega : 2 ≤ B) q2
   have hSq3 : negBaseSqDigitSum (-B) q3 = 0 := by rw [hq3]; exact negBaseSqDigitSum_zero (-B)
   have hr2eq : r2 = q2 := by simpa [hq3] using he2
-  have hr0sq : r0 ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr0.1 hr0.2
-  have hr1sq : r1 ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr1.1 hr1.2
   have hr2sq : r2 ^ 2 ≤ 25 := by nlinarith
   rw [hS0, hS1, hS2, hSq3, add_zero]
   nlinarith
@@ -128,27 +127,11 @@ private theorem digitSum_le_of_bounded {B a : ℤ} (hB : 7 ≤ B)
   have hq4lo : 0 ≤ q4 := by nlinarith
   have hq4hi : q4 ≤ 0 := by nlinarith
   have hq4 : q4 = 0 := by omega
-  have e0 : a = -B * q1 + r0 := he0.symm
-  have e1 : q1 = -B * q2 + r1 := he1.symm
-  have e2 : q2 = -B * q3 + r2 := he2.symm
-  have e3 : q3 = -B * q4 + r3 := he3.symm
-  have hS0 : negBaseSqDigitSum (-B) a = r0 ^ 2 + negBaseSqDigitSum (-B) q1 := by
-    rw [e0]
-    exact digitSum_cons (by omega) hr0.1 hr0.2
-  have hS1 : negBaseSqDigitSum (-B) q1 = r1 ^ 2 + negBaseSqDigitSum (-B) q2 := by
-    rw [e1]
-    exact digitSum_cons (by omega) hr1.1 hr1.2
-  have hS2 : negBaseSqDigitSum (-B) q2 = r2 ^ 2 + negBaseSqDigitSum (-B) q3 := by
-    rw [e2]
-    exact digitSum_cons (by omega) hr2.1 hr2.2
-  have hS3 : negBaseSqDigitSum (-B) q3 = r3 ^ 2 + negBaseSqDigitSum (-B) q4 := by
-    rw [e3]
-    exact digitSum_cons (by omega) hr3.1 hr3.2
+  obtain ⟨hS0, hr0sq⟩ := digitSum_peel (by omega : 2 ≤ B) a
+  obtain ⟨hS1, hr1sq⟩ := digitSum_peel (by omega : 2 ≤ B) q1
+  obtain ⟨hS2, hr2sq⟩ := digitSum_peel (by omega : 2 ≤ B) q2
+  obtain ⟨hS3, hr3sq⟩ := digitSum_peel (by omega : 2 ≤ B) q3
   have hSq4 : negBaseSqDigitSum (-B) q4 = 0 := by rw [hq4]; exact negBaseSqDigitSum_zero (-B)
-  have hr0sq : r0 ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr0.1 hr0.2
-  have hr1sq : r1 ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr1.1 hr1.2
-  have hr2sq : r2 ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr2.1 hr2.2
-  have hr3sq : r3 ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr3.1 hr3.2
   rw [hS0, hS1, hS2, hS3, hSq4, add_zero]
   nlinarith
 
@@ -170,11 +153,7 @@ private theorem digitSum_lt_of_large_aux {B : ℤ} (hB : 7 ≤ B) (n : ℕ) (a :
     let q := a / (-B)
     have hr := rem_bounds (by omega : 2 ≤ B) a
     have he : -B * q + r = a := decomp
-    have e : a = -B * q + r := he.symm
-    have hS : negBaseSqDigitSum (-B) a = r ^ 2 + negBaseSqDigitSum (-B) q := by
-      rw [e]
-      exact digitSum_cons (by omega) hr.1 hr.2
-    have hrsq : r ^ 2 ≤ (B - 1) ^ 2 := sq_le_sq_of_bounds (by omega) hr.1 hr.2
+    obtain ⟨hS, hrsq⟩ := digitSum_peel (by omega : 2 ≤ B) a
     have hrankq : digitRank q ≤ n := by
       by_cases ha0 : a = 0
       · have he0 : -B * q + r = 0 := by simpa [ha0] using he

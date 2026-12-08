@@ -118,8 +118,7 @@ lemma HorseshoeData.diagram_g (H : HorseshoeData S hS) : H.diagram.g = H.φg :=
 
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
 data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. Applying `F` to
-each term and differential gives the short
+resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. Applying `F` to each term and differential gives the short
 complex `F(I₁) → F(I₂) → F(I₃)` of nonnegative cochain complexes in `D`. -/
 noncomputable def HorseshoeData.mapped (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] : ShortComplex (CochainComplex D ℕ) :=
@@ -140,8 +139,7 @@ lemma HorseshoeData.diagram_shortExact (H : HorseshoeData S hS) :
 omit [HasInjectiveResolutions C] in
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
 data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. The diagram
-`F(I₁) → F(I₂) → F(I₃)` is short exact because
+resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. The diagram `F(I₁) → F(I₂) → F(I₃)` is short exact because
 additivity preserves its splitting in every degree. -/
 lemma HorseshoeData.mapped_shortExact (H : HorseshoeData S hS)
     (F : C ⥤ D) [F.Additive] : (H.mapped F).ShortExact := by
@@ -171,8 +169,7 @@ noncomputable def HorseshoeData.delta (H : HorseshoeData S hS)
 
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
 data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. For `n₁=n₀+1`,
-the cohomology sequence has the five-arrow
+resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. For `n₁=n₀+1`, the cohomology sequence has the five-arrow
 window `H^n₀F(I₁) → H^n₀F(I₂) → H^n₀F(I₃) → H^n₁F(I₁) →
 H^n₁F(I₂) → H^n₁F(I₃)`, with its middle map the connecting morphism. -/
 noncomputable def HorseshoeData.homologySequence (H : HorseshoeData S hS)
@@ -183,8 +180,7 @@ noncomputable def HorseshoeData.homologySequence (H : HorseshoeData S hS)
 omit [HasInjectiveResolutions C] in
 /-- Let `C` be abelian and `H` be compatible injective horseshoe
 data for short exact `S : X₁ → X₂ → X₃`, with degreewise split
-resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. For `n₁=n₀+1`,
-the five-arrow cohomology window of the mapped
+resolution diagram `I₁ → I₂ → I₃`. Let `D` be abelian and `F : C → D` additive. For `n₁=n₀+1`, the five-arrow cohomology window of the mapped
 horseshoe is exact. Its middle map is the cohomology connecting morphism
 from `H^n₀F(I₃)` to `H^n₁F(I₁)`. -/
 lemma HorseshoeData.homologySequence_exact (H : HorseshoeData S hS)

@@ -89,8 +89,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 and `F : C → D` additive and preserving finite colimits. Let
 `π : Q → M[0]`, `ρ : R → N[0]` be quasi-isomorphisms of nonnegative
-chain complexes with all positive left-derived term values zero. For `a : Q → R` over `f : M → N`,
-the degree-zero
+chain complexes with all positive left-derived term values zero. For `a : Q → R` over `f : M → N`, the degree-zero
 comparisons satisfy `L₀F(f) ≫ comparison_R = comparison_Q ≫ H₀(F(a))`. -/
 theorem leftDerivedObjIsoHomologyOfAcyclicResolution_zero_naturality
     {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasProjectiveResolutions C]
@@ -266,8 +265,7 @@ set_option backward.defeqAttrib.useBackward true in
 `π : Q → M[0]`, `ρ : R → N[0]` chain augmentations that are
 quasi-isomorphisms in degrees zero and one. Suppose `F` preserves
 the cokernels of `Q₂ → Q₁` and `R₂ → R₁`. For a chain map
-`a : Q → R` and `f : M → N`, assume `a₀ ≫ ρ₀ = π₀ ≫ f`. The chain-map and augmentation squares
-induce right-homology
+`a : Q → R` and `f : M → N`, assume `a₀ ≫ ρ₀ = π₀ ≫ f`. The chain-map and augmentation squares induce right-homology
 map data in degree one, using the kernel-tail homology presentations
 of `F(Q)` and `F(R)`. -/
 noncomputable def augmentationRightHomologyMapData
@@ -309,8 +307,7 @@ set_option backward.defeqAttrib.useBackward true in
 `π : Q → M[0]`, `ρ : R → N[0]` chain augmentations that are
 quasi-isomorphisms in degrees zero and one. Suppose `F` preserves
 the cokernels of `Q₂ → Q₁` and `R₂ → R₁`. For a chain map
-`a : Q → R` and `f : M → N`, assume `a₀ ≫ ρ₀ = π₀ ≫ f`. The degree-one homology map `H₁(F(a))`
-commutes with the
+`a : Q → R` and `f : M → N`, assume `a₀ ≫ ρ₀ = π₀ ≫ f`. The degree-one homology map `H₁(F(a))` commutes with the
 isomorphisms to `ker(F(ker(π₀) → Q₀))` and
 `ker(F(ker(ρ₀) → R₀))`, and the induced map between these kernels. -/
 lemma homologyOneIsoOfPreservedKernelTail_naturality
@@ -474,8 +471,7 @@ set_option backward.defeqAttrib.useBackward true in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 and `F : C → D` additive and preserving finite colimits. Let
 `π : Q → M[0]`, `ρ : R → N[0]` be quasi-isomorphisms of nonnegative
-chain complexes with all positive left-derived term values zero. For a map of augmented complexes
-`a : Q → R` over
+chain complexes with all positive left-derived term values zero. For a map of augmented complexes `a : Q → R` over
 `f : M → N`, the degree-one acyclic comparisons satisfy
 `L₁F(f) ≫ comparison_R = comparison_Q ≫ H₁(F(a))`. -/
 lemma leftDerivedAcyclicComparison_one_naturality
@@ -504,8 +500,7 @@ set_option backward.defeqAttrib.useBackward true in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 and `F : C → D` additive and preserving finite colimits. Let
 `π : Q → M[0]`, `ρ : R → N[0]` be quasi-isomorphisms of nonnegative
-chain complexes with all positive left-derived term values zero. For a map of augmented complexes
-`a : Q → R` over
+chain complexes with all positive left-derived term values zero. For a map of augmented complexes `a : Q → R` over
 `f : M → N`, the comparisons satisfy
 `L_nF(f) ≫ comparison_R = comparison_Q ≫ H_n(F(a))` in every degree. -/
 theorem leftDerivedObjIsoHomologyOfAcyclicResolution_naturality
@@ -542,11 +537,9 @@ theorem leftDerivedObjIsoHomologyOfAcyclicResolution_naturality
               have : Epi (π.f 0) := ChainComplex.epi_augmentation_f_zero π
               have : Epi (ρ.f 0) := ChainComplex.epi_augmentation_f_zero ρ
               let S : ShortComplex.ShortExactSequences C :=
-                ⟨ShortComplex.kernelSequence (π.f 0), ShortComplex.kernelSequence_shortExact (π.f
-                  0)⟩
+                ⟨ShortComplex.kernelSequence (π.f 0), ShortComplex.kernelSequence_shortExact (π.f 0)⟩
               let T : ShortComplex.ShortExactSequences C :=
-                ⟨ShortComplex.kernelSequence (ρ.f 0), ShortComplex.kernelSequence_shortExact (ρ.f
-                  0)⟩
+                ⟨ShortComplex.kernelSequence (ρ.f 0), ShortComplex.kernelSequence_shortExact (ρ.f 0)⟩
               let Q' := Q.restriction ChainComplex.kernelTailEmbedding
               let R' := R.restriction ChainComplex.kernelTailEmbedding
               let π' := ChainComplex.kernelTailAugmentation π

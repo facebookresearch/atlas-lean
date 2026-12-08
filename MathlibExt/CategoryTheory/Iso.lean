@@ -1,13 +1,4 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates.
-All rights reserved.
-
-This source code is licensed under the license found in the
-LICENSE file in the root directory of this source tree.
--/
-
-
-/-
 Author: @toskua, Avocado
 
 Copyright (c) 2026 @junekim623, Muse. All rights reserved.
@@ -23,23 +14,18 @@ module
 public import Mathlib.CategoryTheory.CommSq
 
 /-!
-# Naturality under comparison isomorphisms
+# Naturality through endpoint isomorphisms
 
-In a category, a commuting square remains commuting after both endpoints
-are identified by compatible isomorphisms. Equality of isomorphisms after
-identifying equal endpoint objects is determined by equality of their forward maps.
+The source, middle and target squares paste by the native `CommSq.horiz_comp`.
+This retains the existing public `Iso.conjugate_naturality` interface in a
+category-only provider, shared by derived-functor and sheaf-Ext consumers.
 -/
 
 @[expose] public section
 
 namespace CategoryTheory.Iso
 
-/-- In a category `E`, take compatible endpoint isomorphisms
-`eᵢ : Aᵢ ≅ Hᵢ`, `tᵢ : Bᵢ ≅ Kᵢ`, maps `dᵢ : Hᵢ → Kᵢ`,
-and maps `f`, `g`, `a`, `b` between the respective endpoints. If
-`f ≫ e₁ = e₂ ≫ a`, `b ≫ t₁⁻¹ = t₂⁻¹ ≫ g`, and
-`d₂ ≫ b = a ≫ d₁`, the transported maps satisfy
-`(e₂ ≫ d₂ ≫ t₂⁻¹) ≫ g = f ≫ (e₁ ≫ d₁ ≫ t₁⁻¹)`. -/
+/-- Naturality is preserved when both ends of a morphism are transported by isomorphisms. -/
 lemma conjugate_naturality {E : Type*} [Category E]
     {A₁ A₂ B₁ B₂ H₁ H₂ K₁ K₂ : E}
     (e₁ : A₁ ≅ H₁) (e₂ : A₂ ≅ H₂) (t₁ : B₁ ≅ K₁) (t₂ : B₂ ≅ K₂)
@@ -58,38 +44,21 @@ end CategoryTheory.Iso
 
 namespace CategoryTheory
 
-/-!
-# Equality of isomorphisms with identified endpoints
+/-! Category-only Iso projection adapters, also reexported by the duality splitters. -/
 
-In a category, identify `X` with `X′` and `Y` with `Y′` by object
-equalities. Equality of isomorphisms between these endpoints implies
-equality of their forward and inverse maps; equality of their forward
-maps determines equality of the isomorphisms.
--/
-
-/-- In a category `C`, suppose `X = X′`, `Y = Y′`, and the
-isomorphisms `I : X ≅ Y`, `J : X′ ≅ Y′` agree after these
-endpoint identifications. Their forward maps also agree under the same identifications. -/
+/-- From an `HEq` of isomorphisms over equal endpoints, an `HEq` of their `hom`s. -/
 theorem heq_iso_hom {C : Type*} [Category C] {X Y X' Y' : C} (hX : X = X') (hY : Y = Y')
     {I : X ≅ Y} {J : X' ≅ Y'} (h : HEq I J) : HEq I.hom J.hom := by
   subst hX; subst hY; rw [eq_of_heq h]
 
-/- Proof implementation note.
-From an `HEq` of their `hom`s, an `HEq` of the isomorphisms themselves.
-Generic hom-`HEq` to `Iso`-`HEq` constructor.
--/
-
-/-- In a category `C`, suppose `X = X′` and `Y = Y′`. If the
-forward maps of `I : X ≅ Y` and `J : X′ ≅ Y′` agree under
-these identifications, the isomorphisms themselves agree under them. -/
+/-- From an `HEq` of their `hom`s, an `HEq` of the isomorphisms themselves.
+Generic hom-`HEq` to `Iso`-`HEq` constructor. -/
 theorem heq_iso_of_hom {C : Type*} [Category C] {X Y X' Y' : C} (hX : X = X') (hY : Y = Y')
     {I : X ≅ Y} {J : X' ≅ Y'} (h : HEq I.hom J.hom) : HEq I J := by
   subst hX; subst hY; exact heq_of_eq (Iso.ext (eq_of_heq h))
 
-/-- In a category `C`, suppose `X = X′`, `Y = Y′`, and
-`I : X ≅ Y`, `J : X′ ≅ Y′` agree under these endpoint
-identifications. Their inverse maps `Y → X` and `Y′ → X′`
-agree under the corresponding identifications. -/
+/-- From an `HEq` of isomorphisms over equal endpoints, an `HEq` of their `inv`s.
+The `.inv` companion of `heq_iso_hom`. -/
 theorem heq_iso_inv {C : Type*} [Category C] {X Y X' Y' : C} (hX : X = X') (hY : Y = Y')
     {I : X ≅ Y} {J : X' ≅ Y'} (h : HEq I J) : HEq I.inv J.inv := by
   subst hX; subst hY; rw [eq_of_heq h]

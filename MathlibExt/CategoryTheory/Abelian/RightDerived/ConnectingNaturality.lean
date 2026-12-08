@@ -12,15 +12,6 @@ module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.DeltaFunctor
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.ParameterMap
 
-/-!
-# Coefficient naturality of right-derived connecting maps
-
-A natural transformation between additive functors on an abelian category induces maps of
-all their right-derived functors. For each short exact sequence, these maps commute with the
-connecting morphisms. Together they give a morphism of cohomological δ-functors; its degree
-components are the native right-derived natural transformations.
--/
-
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
@@ -33,8 +24,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
-`F,G : C → D` additive, and `α : F → G`. For short exact `S : X₁ → X₂ → X₃`, the canonical
-connecting
+`F,G : C → D` additive, and `α : F → G`. For short exact `S : X₁ → X₂ → X₃`, the canonical connecting
 maps satisfy `δ_F,n ≫ R^(n+1)α_(X₁) = R^nα_(X₃) ≫ δ_G,n`. -/
 theorem canonicalConnecting_naturality_functor {F G : C ⥤ D}
     [F.Additive] [G.Additive] (α : F ⟶ G) (n : ℕ)
@@ -53,8 +43,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
-`F,G : C → D` additive, and `α : F → G`. The transformations `R^nα` and their connecting squares
-form
+`F,G : C → D` additive, and `α : F → G`. The transformations `R^nα` and their connecting squares form
 a morphism from the right-derived cohomological delta-functor of `F`
 to that of `G`. -/
 def rightDerivedDeltaFunctorMap {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G) :

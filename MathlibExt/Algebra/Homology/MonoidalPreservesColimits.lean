@@ -100,8 +100,7 @@ private noncomputable instance tensorLeftDegreePieces_preservesColimitsOfShape
 /-- Let `C` be preadditive and monoidal with a zero object and
 finite colimits. Suppose tensor is additive in both variables and
 both left and right tensoring preserve finite coproducts. Let `J`
-be a category and `C` have colimits of shape `J`. If every left tensor functor `A ⊗ -` on `C`
-preserves
+be a category and `C` have colimits of shape `J`. If every left tensor functor `A ⊗ -` on `C` preserves
 `J`-colimits, then for any nonnegative chain complex `K`, left
 tensoring `K ⊗ -` on chain complexes also preserves `J`-colimits. -/
 noncomputable instance tensorLeft_preservesColimitsOfShape
@@ -159,8 +158,7 @@ private noncomputable instance tensorRightDegreePieces_preservesColimitsOfShape
 /-- Let `C` be preadditive and monoidal with a zero object and
 finite colimits. Suppose tensor is additive in both variables and
 both left and right tensoring preserve finite coproducts. Let `J`
-be a category and `C` have colimits of shape `J`. If every right tensor functor `- ⊗ A` on `C`
-preserves
+be a category and `C` have colimits of shape `J`. If every right tensor functor `- ⊗ A` on `C` preserves
 `J`-colimits, then for any nonnegative chain complex `K`, right
 tensoring `- ⊗ K` on chain complexes also preserves `J`-colimits. -/
 noncomputable instance tensorRight_preservesColimitsOfShape

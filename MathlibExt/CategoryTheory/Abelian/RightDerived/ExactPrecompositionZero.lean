@@ -40,9 +40,11 @@ section AugmentedClass
 
 variable [HasInjectiveResolutions C]
 
-/-- Let `C,D` be abelian, with injective resolutions in `C`, and `F : C → D` additive. For a
-coaugmentation quasi-isomorphism `ι : X[0] → K`, its mapped cycle `F(X) → Z⁰(F(K))`, followed by
-the homology quotient and `H⁰(F(K)) → R⁰F(X)`, equals the canonical map `F(X) → R⁰F(X)`. -/
+/-- Let `C,D` be abelian, with injective resolutions in `C`, and
+`F : C → D` additive. For a coaugmentation quasi-isomorphism
+`ι : X[0] → K`, its mapped cycle `F(X) → Z⁰(F(K))`, followed by the
+homology quotient and `H⁰(F(K)) → R⁰F(X)`, equals the canonical
+map `F(X) → R⁰F(X)`. -/
 theorem augmentedResolutionToRightDerivedHom_coaugmentation
     (F : C ⥤ D) [F.Additive] {X : C} (K : CochainComplex C ℕ)
     (ι : (CochainComplex.single₀ C).obj X ⟶ K) [QuasiIso ι] :
@@ -84,9 +86,10 @@ theorem augmentedResolutionToRightDerivedHom_coaugmentation
 
 end AugmentedClass
 
-/-- Let `C,D,A` be abelian, `U : C → D`, `L : D → A` additive, and `I` an injective resolution of
-`X`. The cycle of the coaugmentation in `(U ⋙ L)(I)` becomes the cycle of the coaugmentation of
-`U(I)` under the natural identification with `L(U(I))`. -/
+/-- Let `C,D,A` be abelian, `U : C → D`, `L : D → A` additive,
+and `I` an injective resolution of `X`. The cycle of the coaugmentation
+in `(U ⋙ L)(I)` becomes the cycle of the coaugmentation of `U(I)`
+under the natural identification with `L(U(I))`. -/
 theorem mapCochainCoaugmentation_cycles_composition
     (U : C ⥤ D) [U.Additive] (L : D ⥤ A) [L.Additive]
     {X : C} (I : InjectiveResolution X) :
@@ -116,9 +119,10 @@ variable [HasInjectiveResolutions C] [HasInjectiveResolutions D]
   (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
   (L : D ⥤ A) [L.Additive]
 
-/-- Let `C,D,A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and preserving
-homology, and `L : D → A` additive. The canonical map `U ⋙ L → R⁰(U ⋙ L)` followed by the
-directional comparison equals the canonical map `U ⋙ L → U ⋙ R⁰L`. -/
+/-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+The canonical map `U ⋙ L → R⁰(U ⋙ L)` followed by the directional
+comparison equals the canonical map `U ⋙ L → U ⋙ R⁰L`. -/
 @[reassoc]
 theorem rightDerivedPrecompHomOfPreservesHomology_toRightDerivedZero :
     (U ⋙ L).toRightDerivedZero ≫ rightDerivedPrecompHomOfPreservesHomology U L 0 =

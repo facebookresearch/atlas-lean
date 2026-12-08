@@ -10,7 +10,6 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionZeroNormalization
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionOneNormalization
 
@@ -33,6 +32,20 @@ namespace CategoryTheory.ProjectiveResolution
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasProjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
+/-- The integer normalization signs satisfy `σ₀=1` and
+`σ_(n+1)=(-1)^(n+1) σ_n`, the recurrence imposed by the kernel-tail
+boundary coefficients. -/
+def acyclicResolutionNormalizationSign : ℕ → ℤ
+  | 0 => 1
+  | n + 1 => normalizationCrossSign n * acyclicResolutionNormalizationSign n
+
+/-- The triangular normalization scalar in degree zero is `σ₀=1`. -/
+theorem acyclicResolutionNormalizationSign_zero : acyclicResolutionNormalizationSign 0 = 1 := rfl
+
+/-- The triangular normalization scalar in degree one is `σ₁=-1`. -/
+theorem acyclicResolutionNormalizationSign_one : acyclicResolutionNormalizationSign 1 = -1 := by
+  simp only [acyclicResolutionNormalizationSign, normalizationCrossSign, zero_add, pow_one, mul_one]
+
 /-- Let `C,D` be abelian, with projective resolutions in `C`, and
 `F : C → D` additive. Every term of a projective resolution `P`
 is `F`-acyclic: `L_(n+1)F(P_q)=0` for all `q,n`. -/
@@ -44,8 +57,7 @@ theorem normalizationProjectiveTerms_acyclic {X : C} (P : ProjectiveResolution X
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive and preserving finite colimits, and `P` a
-projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. In degree `n+2`, the acyclic
-comparison is the boundary for
+projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. In degree `n+2`, the acyclic comparison is the boundary for
 `ker(P₀ → X) → P₀ → X`, followed by the degree-`n+1` acyclic
 comparison for the kernel-tail resolution and its homology
 identification with `H_(n+2)(F(P))`. -/
@@ -66,8 +78,7 @@ theorem normalizationAcyclicProjective_succ_succ {X : C} (P : ProjectiveResoluti
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive and preserving finite colimits, and `P` a
-projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. In degree `n`, the forward
-acyclic comparison on `P` equals
+projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. In degree `n`, the forward acyclic comparison on `P` equals
 `σ_n=(-1)^(n(n+1)/2)` times its forward canonical
 projective-resolution comparison. -/
 theorem normalizationAcyclicProjective_hom {X : C} (P : ProjectiveResolution X)
@@ -99,8 +110,7 @@ theorem normalizationAcyclicProjective_hom {X : C} (P : ProjectiveResolution X)
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive and preserving finite colimits, and `P` a
-projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. The inverse canonical
-projective comparison followed by the
+projective resolution of `X` with `L_(i+1)F(P_q)=0` for every `q,i`. The inverse canonical projective comparison followed by the
 forward acyclic comparison is `σ_n • 𝟙` on `H_n(F(P))`, where
 `σ_n=(-1)^(n(n+1)/2)`. -/
 theorem normalizationAcyclicProjective_inv_comp_hom {X : C} (P : ProjectiveResolution X)

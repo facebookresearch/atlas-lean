@@ -11,15 +11,6 @@ LICENSE file in the root directory of this source tree.
 module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoePrecomposition
 
-/-!
-# Extending horseshoe comparisons to middle resolutions
-
-For two compatible injective horseshoes over short exact sequences in an abelian category,
-a sequence map and maps of endpoint resolutions extend to the middle resolution. The maps
-respect the endpoint inclusions, projections and coaugmentations. The resulting cohomology
-comparisons retain the connecting square and its endpoint normalization.
--/
-
 @[expose] public section
 noncomputable section
 set_option autoImplicit false

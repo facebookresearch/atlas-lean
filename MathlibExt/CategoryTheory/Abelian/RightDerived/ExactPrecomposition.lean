@@ -43,9 +43,10 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
   {A : Type uA} [Category.{vA} A] [Abelian A]
 
-/-- For abelian `C`, `D` and additive `U : C → D`, a coaugmentation `ι : X[0] → K` of a nonnegative
-cochain complex maps to the coaugmentation `U(X)[0] → U(K)`, using the identification of
-`U(X[0])` with the complex concentrated at degree zero. -/
+/-- For abelian `C`, `D` and additive `U : C → D`, a coaugmentation
+`ι : X[0] → K` of a nonnegative cochain complex maps to the
+coaugmentation `U(X)[0] → U(K)`, using the identification of `U(X[0])`
+with the complex concentrated at degree zero. -/
 def mapCochainCoaugmentation (U : C ⥤ D) [U.Additive]
     {X : C} {K : CochainComplex C ℕ}
     (ι : (CochainComplex.single₀ C).obj X ⟶ K) :
@@ -54,8 +55,9 @@ def mapCochainCoaugmentation (U : C ⥤ D) [U.Additive]
   (HomologicalComplex.singleMapHomologicalComplex U (ComplexShape.up ℕ) 0).inv.app X ≫
     (U.mapHomologicalComplex (ComplexShape.up ℕ)).map ι
 
-/-- For abelian `C`, `D`, additive `U : C → D`, and a coaugmentation `ι : X[0] → K`, the degree-zero
-map of the induced coaugmentation `U(X)[0] → U(K)` is `U(ι⁰)`. -/
+/-- For abelian `C`, `D`, additive `U : C → D`, and a coaugmentation
+`ι : X[0] → K`, the degree-zero map of the induced coaugmentation
+`U(X)[0] → U(K)` is `U(ι⁰)`. -/
 theorem mapCochainCoaugmentation_f_zero (U : C ⥤ D) [U.Additive]
     {X : C} {K : CochainComplex C ℕ}
     (ι : (CochainComplex.single₀ C).obj X ⟶ K) :
@@ -69,8 +71,9 @@ theorem mapCochainCoaugmentation_f_zero (U : C ⥤ D) [U.Additive]
   simp only [Category.id_comp]
   rfl
 
-/-- For abelian `C`, `D` and additive homology-preserving `U : C → D`, a quasi-isomorphism `ι : X[0]
-→ K` induces a quasi-isomorphism `U(X)[0] → U(K)`. -/
+/-- For abelian `C`, `D` and additive homology-preserving `U : C → D`,
+a quasi-isomorphism `ι : X[0] → K` induces a quasi-isomorphism
+`U(X)[0] → U(K)`. -/
 theorem mapCochainCoaugmentation_quasiIso (U : C ⥤ D) [U.Additive]
     [U.PreservesHomology] {X : C} {K : CochainComplex C ℕ}
     (ι : (CochainComplex.single₀ C).obj X ⟶ K) [QuasiIso ι] :
@@ -78,9 +81,10 @@ theorem mapCochainCoaugmentation_quasiIso (U : C ⥤ D) [U.Additive]
   unfold mapCochainCoaugmentation
   infer_instance
 
-/-- For abelian `C`, `D` and additive `U : C → D`, suppose `ι : X[0] → K`, `κ : Y[0] → K′`, `f : X →
-Y` and `a : K → K′` satisfy `ι ≫ a = f[0] ≫ κ`. Their induced coaugmentations satisfy `U(ι) ≫
-U(a) = U(f)[0] ≫ U(κ)`. -/
+/-- For abelian `C`, `D` and additive `U : C → D`, suppose
+`ι : X[0] → K`, `κ : Y[0] → K′`, `f : X → Y` and `a : K → K′`
+satisfy `ι ≫ a = f[0] ≫ κ`. Their induced coaugmentations satisfy
+`U(ι) ≫ U(a) = U(f)[0] ≫ U(κ)`. -/
 theorem mapCochainCoaugmentation_naturality (U : C ⥤ D) [U.Additive]
     {X Y : C} {K K' : CochainComplex C ℕ}
     (ι : (CochainComplex.single₀ C).obj X ⟶ K)
@@ -107,9 +111,10 @@ variable [HasInjectiveResolutions C] [HasInjectiveResolutions D]
   (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
   (L : D ⥤ A) [L.Additive]
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L : D → A` additive. An injective resolution `I` of `X` computes the
-directional comparison `R^n(U ⋙ L)(X) → R^nL(U(X))` through the exact coaugmented complex
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+An injective resolution `I` of `X` computes the directional comparison
+`R^n(U ⋙ L)(X) → R^nL(U(X))` through the exact coaugmented complex
 `U(I)`. -/
 def rightDerivedPrecompHomWithResolution (n : ℕ) {X : C} (I : InjectiveResolution X) :
     ((U ⋙ L).rightDerived n).obj X ⟶ (L.rightDerived n).obj (U.obj X) := by
@@ -123,9 +128,10 @@ def rightDerivedPrecompHomWithResolution (n : ℕ) {X : C} (I : InjectiveResolut
         ((U.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex)
         (mapCochainCoaugmentation U I.ι) n
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L : D → A` additive. For `f : X → Y` and injective resolutions of
-`X,Y`, the computed comparisons commute with `R^n(U ⋙ L)(f)` and `R^nL(U(f))`. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+For `f : X → Y` and injective resolutions of `X,Y`, the computed
+comparisons commute with `R^n(U ⋙ L)(f)` and `R^nL(U(f))`. -/
 theorem rightDerivedPrecompHomWithResolution_naturality (n : ℕ)
     {X Y : C} (f : X ⟶ Y) (I : InjectiveResolution X) (J : InjectiveResolution Y) :
     ((U ⋙ L).rightDerived n).map f ≫ rightDerivedPrecompHomWithResolution U L n J =
@@ -179,9 +185,10 @@ theorem rightDerivedPrecompHomWithResolution_naturality (n : ℕ)
       (L.rightDerived n).map (U.map f)
   exact (s₁.horiz_comp (s₂.horiz_comp s₃)).w.symm
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L : D → A` additive. Any two injective resolutions of `X` compute the
-same map `R^n(U ⋙ L)(X) → R^nL(U(X))`. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+Any two injective resolutions of `X` compute the same map
+`R^n(U ⋙ L)(X) → R^nL(U(X))`. -/
 theorem rightDerivedPrecompHomWithResolution_independent (n : ℕ) {X : C}
     (I J : InjectiveResolution X) :
     rightDerivedPrecompHomWithResolution U L n I =
@@ -189,27 +196,31 @@ theorem rightDerivedPrecompHomWithResolution_independent (n : ℕ) {X : C}
   have h := rightDerivedPrecompHomWithResolution_naturality U L n (𝟙 X) I J
   simpa only [Functor.map_id, Category.id_comp, Category.comp_id] using h.symm
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L : D → A` additive. The resolution comparisons give a natural
-transformation `R^n(U ⋙ L) → U ⋙ R^nL`. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+The resolution comparisons give a natural transformation
+`R^n(U ⋙ L) → U ⋙ R^nL`. -/
 def rightDerivedPrecompHomOfPreservesHomology (n : ℕ) :
     (U ⋙ L).rightDerived n ⟶ U ⋙ L.rightDerived n where
   app X := rightDerivedPrecompHomWithResolution U L n (injectiveResolution X)
   naturality {X Y} f := rightDerivedPrecompHomWithResolution_naturality U L n f
     (injectiveResolution X) (injectiveResolution Y)
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L : D → A` additive. At `X`, the natural transformation `R^n(U ⋙ L) →
-U ⋙ R^nL` is computed by any injective resolution `I` of `X`. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+At `X`, the natural transformation `R^n(U ⋙ L) → U ⋙ R^nL`
+is computed by any injective resolution `I` of `X`. -/
 theorem rightDerivedPrecompHomOfPreservesHomology_app (n : ℕ) {X : C}
     (I : InjectiveResolution X) :
     (rightDerivedPrecompHomOfPreservesHomology U L n).app X =
       rightDerivedPrecompHomWithResolution U L n I :=
   rightDerivedPrecompHomWithResolution_independent U L n (injectiveResolution X) I
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology and injective objects, and `L : D → A` additive. The directional comparison
-`R^n(U ⋙ L) → U ⋙ R^nL` is the forward map of the canonical precomposition isomorphism. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology and injective objects,
+and `L : D → A` additive. The directional comparison
+`R^n(U ⋙ L) → U ⋙ R^nL` is the forward map of the canonical
+precomposition isomorphism. -/
 theorem rightDerivedPrecompHomOfPreservesHomology_eq_hom
     [U.PreservesInjectiveObjects] (n : ℕ) :
     rightDerivedPrecompHomOfPreservesHomology U L n = (rightDerivedPrecompIso U L n).hom := by
@@ -238,13 +249,50 @@ section FunctorNaturality
 
 variable [HasInjectiveResolutions C]
 
+private theorem augmentedComparison_naturality_functor
+    {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G)
+    {X : C} (K : CochainComplex C ℕ)
+    (ι : (CochainComplex.single₀ C).obj X ⟶ K) [QuasiIso ι] (n : ℕ) :
+    HomologicalComplex.homologyMap
+        ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app K) n ≫
+      G.augmentedResolutionToRightDerivedHom K ι n =
+    F.augmentedResolutionToRightDerivedHom K ι n ≫ (NatTrans.rightDerived α n).app X := by
+  let J := injectiveResolution X
+  let r := augmentedResolutionComparison K ι
+  let H := HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n
+  let β := NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)
+  have hSquare : H.map (β.app K) ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) =
+      H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫ H.map (β.app J.cocomplex) :=
+    (H.map_comp _ _).symm.trans
+      ((congrArg H.map (β.naturality r.val).symm).trans (H.map_comp _ _))
+  have hLast := J.isoRightDerivedObj_inv_naturality_functor α n
+  change H.map (β.app J.cocomplex) ≫ (J.isoRightDerivedObj G n).inv =
+    (J.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X at hLast
+  change H.map (β.app K) ≫
+      (H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        (J.isoRightDerivedObj G n).inv) =
+    (H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+      (J.isoRightDerivedObj F n).inv) ≫ (NatTrans.rightDerived α n).app X
+  calc
+    _ = (H.map (β.app K) ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val)) ≫
+        (J.isoRightDerivedObj G n).inv := (Category.assoc _ _ _).symm
+    _ = (H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        H.map (β.app J.cocomplex)) ≫ (J.isoRightDerivedObj G n).inv :=
+      congrArg (fun f => f ≫ (J.isoRightDerivedObj G n).inv) hSquare
+    _ = H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        (H.map (β.app J.cocomplex) ≫ (J.isoRightDerivedObj G n).inv) := Category.assoc _ _ _
+    _ = H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        ((J.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X) :=
+      congrArg (fun f => H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫ f) hLast
+    _ = _ := (Category.assoc _ _ _).symm
 
 variable [HasInjectiveResolutions D]
   (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L,M : D → A` additive. For `α : L → M`, the directional comparisons
-satisfy `R^n(U ⋙ α) ≫ η_M = η_L ≫ (U ⋙ R^nα)`. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L,M : D → A` additive.
+For `α : L → M`, the directional comparisons satisfy
+`R^n(U ⋙ α) ≫ η_M = η_L ≫ (U ⋙ R^nα)`. -/
 @[reassoc]
 theorem rightDerivedPrecompHomOfPreservesHomology_naturality_functor
     {L M : D ⥤ A} [L.Additive] [M.Additive] (α : L ⟶ M) (n : ℕ) :
@@ -276,7 +324,7 @@ theorem rightDerivedPrecompHomOfPreservesHomology_naturality_functor
   have h₂ : H.map a ≫ H.map (χM.inv.app I.cocomplex) =
       H.map (χL.inv.app I.cocomplex) ≫ H.map b :=
     (H.map_comp _ _).symm.trans ((congrArg H.map hχ).trans (H.map_comp _ _))
-  have h₃ := augmentedResolutionToRightDerivedHom_naturality_functor α K ι n
+  have h₃ := augmentedComparison_naturality_functor α K ι n
   let cL := L.augmentedResolutionToRightDerivedHom K ι n
   let cM := M.augmentedResolutionToRightDerivedHom K ι n
   have s₁ : CommSq (I.isoRightDerivedObj (U ⋙ L) n).hom
@@ -299,11 +347,12 @@ variable [HasInjectiveResolutions C] [HasInjectiveResolutions D]
   (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
   (L : D ⥤ A) [L.Additive]
 
-/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and
-preserving homology, and `L : D → A` additive. For any coaugmentation quasi-isomorphism `ι :
-X[0] → K`, composing `Hⁿ((U ⋙ L)(K)) → R^n(U ⋙ L)(X)` with the directional comparison equals the
-comparison `Hⁿ(L(U(K))) → R^nL(U(X))`, after the natural identification of the two mapped
-complexes. -/
+/-- Let `C`, `D`, `A` be abelian, with injective resolutions in `C,D`,
+`U : C → D` additive and preserving homology, and `L : D → A` additive.
+For any coaugmentation quasi-isomorphism `ι : X[0] → K`, composing
+`Hⁿ((U ⋙ L)(K)) → R^n(U ⋙ L)(X)` with the directional comparison
+equals the comparison `Hⁿ(L(U(K))) → R^nL(U(X))`, after the natural
+identification of the two mapped complexes. -/
 theorem augmentedResolutionToRightDerivedHom_precomp
     {X : C} (K : CochainComplex C ℕ)
     (ι : (CochainComplex.single₀ C).obj X ⟶ K) [QuasiIso ι] (n : ℕ) :

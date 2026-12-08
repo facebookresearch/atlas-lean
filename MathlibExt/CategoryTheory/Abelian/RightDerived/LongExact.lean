@@ -129,8 +129,7 @@ end InjectiveResolution
 namespace RightDerivedDelta
 
 /-- Let `C,D` be abelian, `F : C → D` additive, `S : X₁ → X₂ → X₃`
-short exact, and `I₁,I₃` injective resolutions of its endpoints. The endpoint injective
-horseshoe mapped by `F` is the short
+short exact, and `I₁,I₃` injective resolutions of its endpoints. The endpoint injective horseshoe mapped by `F` is the short
 complex of nonnegative cochain complexes
 `F(I₁) → F(I₂) → F(I₃)`, with `I₂` the horseshoe middle resolution. -/
 noncomputable def RDhorseshoeF (F : C ⥤ D) [F.Additive] (S : ShortComplex C)
@@ -140,8 +139,7 @@ noncomputable def RDhorseshoeF (F : C ⥤ D) [F.Additive] (S : ShortComplex C)
 
 omit [HasInjectiveResolutions C] in
 /-- Let `C,D` be abelian, `F : C → D` additive, `S : X₁ → X₂ → X₃`
-short exact, and `I₁,I₃` injective resolutions of its endpoints. The mapped endpoint horseshoe
-is a short exact sequence of
+short exact, and `I₁,I₃` injective resolutions of its endpoints. The mapped endpoint horseshoe is a short exact sequence of
 cochain complexes, since its degreewise biproduct splittings remain
 splittings under `F`. -/
 theorem RDhorseshoeF_shortExact (F : C ⥤ D) [F.Additive] (S : ShortComplex C)
@@ -152,8 +150,7 @@ theorem RDhorseshoeF_shortExact (F : C ⥤ D) [F.Additive] (S : ShortComplex C)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, `S : X₁ → X₂ → X₃` short exact, and
-`I₁,I₃` injective resolutions of its endpoints. The transported cohomology boundary of the
-endpoint horseshoe
+`I₁,I₃` injective resolutions of its endpoints. The transported cohomology boundary of the endpoint horseshoe
 defines `δ_n : R^nF(X₃) → R^(n+1)F(X₁)`. -/
 noncomputable def RDdelta (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
     (hS : S.ShortExact) (I₁ : InjectiveResolution S.X₁)
@@ -163,8 +160,7 @@ noncomputable def RDdelta (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, `S : X₁ → X₂ → X₃` short exact, and
-`I₁,I₃` injective resolutions of its endpoints. For any short-exactness witness on the mapped
-horseshoe,
+`I₁,I₃` injective resolutions of its endpoints. For any short-exactness witness on the mapped horseshoe,
 `δ_n` is the comparison to `Hⁿ(F(I₃))`, followed by its cohomology
 boundary and the inverse comparison from `H^(n+1)(F(I₁))`. -/
 theorem RDdelta_eq (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
@@ -178,8 +174,7 @@ theorem RDdelta_eq (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
 
 omit [HasInjectiveResolutions C] in
 /-- Let `C,D` be abelian, `F : C → D` additive, `S : X₁ → X₂ → X₃`
-short exact, and `I₁,I₃` injective resolutions of its endpoints. Its mapped endpoint-horseshoe
-diagram is the diagram obtained
+short exact, and `I₁,I₃` injective resolutions of its endpoints. Its mapped endpoint-horseshoe diagram is the diagram obtained
 by applying `F` to the compatible horseshoe data constructed from
 `I₁,I₃`. -/
 lemma RDhorseshoeF_eq_mapped (F : C ⥤ D) [F.Additive] (S : ShortComplex C)
@@ -190,8 +185,7 @@ lemma RDhorseshoeF_eq_mapped (F : C ⥤ D) [F.Additive] (S : ShortComplex C)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, `S : X₁ → X₂ → X₃` short exact, and
-`I₁,I₃` injective resolutions of its endpoints. The endpoint boundary `δ_n` equals the
-connecting map of
+`I₁,I₃` injective resolutions of its endpoints. The endpoint boundary `δ_n` equals the connecting map of
 the compatible horseshoe data constructed from `I₁,I₃`. -/
 lemma RDdelta_eq_ofEndpoints (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
     (hS : S.ShortExact) (I₁ : InjectiveResolution S.X₁)
@@ -202,8 +196,7 @@ lemma RDdelta_eq_ofEndpoints (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComp
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, `S : X₁ → X₂ → X₃` short exact, and
-`I₁,I₃` injective resolutions of its endpoints. The five-arrow window from the compatible
-endpoint data has
+`I₁,I₃` injective resolutions of its endpoints. The five-arrow window from the compatible endpoint data has
 maps `R^nF(S.f)`, `R^nF(S.g)`, `δ_n`, `R^(n+1)F(S.f)`,
 and `R^(n+1)F(S.g)` in that order. -/
 lemma RDlongSequence_eq (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
@@ -217,8 +210,7 @@ lemma RDlongSequence_eq (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C
 
 omit [HasInjectiveResolutions C] in
 /-- Let `C,D` be abelian, `F : C → D` additive, `S : X₁ → X₂ → X₃`
-short exact, and `I₁,I₃` injective resolutions of its endpoints. In each degree `n`, the
-cohomology map of the mapped left
+short exact, and `I₁,I₃` injective resolutions of its endpoints. In each degree `n`, the cohomology map of the mapped left
 horseshoe inclusion followed by that of its right projection is zero. -/
 theorem RDles_middle_zero (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
     (hS : S.ShortExact) (I₁ : InjectiveResolution S.X₁)
@@ -253,8 +245,7 @@ theorem RDexact_A (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, `S : X₁ → X₂ → X₃` short exact, and
-`I₁,I₃` injective resolutions of its endpoints. The sequence `R^nF(X₁) → R^nF(X₂) → R^nF(X₃)`
-has zero
+`I₁,I₃` injective resolutions of its endpoints. The sequence `R^nF(X₁) → R^nF(X₂) → R^nF(X₃)` has zero
 composite and is exact at `R^nF(X₂)`. -/
 theorem RDexact_B (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
     (hS : S.ShortExact) (I₁ : InjectiveResolution S.X₁)
@@ -267,8 +258,7 @@ theorem RDexact_B (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
 
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive, `S : X₁ → X₂ → X₃` short exact, and
-`I₁,I₃` injective resolutions of its endpoints. The sequence `R^nF(X₂) → R^nF(X₃) →
-R^(n+1)F(X₁)` has
+`I₁,I₃` injective resolutions of its endpoints. The sequence `R^nF(X₂) → R^nF(X₃) → R^(n+1)F(X₁)` has
 zero composite and is exact at `R^nF(X₃)`. -/
 theorem RDexact_C (F : C ⥤ D) [F.Additive] (n : ℕ) (S : ShortComplex C)
     (hS : S.ShortExact) (I₁ : InjectiveResolution S.X₁)

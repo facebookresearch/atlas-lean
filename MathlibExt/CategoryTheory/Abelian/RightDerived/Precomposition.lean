@@ -40,8 +40,7 @@ variable (F : C ⥤ D) [F.Additive] [F.PreservesInjectiveObjects] [F.PreservesHo
 variable (B : D ⥤ A) [B.Additive]
 
 /-- Let `C,D,A` be abelian, `F : C → D` additive and preserving
-injective objects and homology, and `B : D → A` additive. For an injective resolution `I` of `X`,
-there is a canonical
+injective objects and homology, and `B : D → A` additive. For an injective resolution `I` of `X`, there is a canonical
 cohomology isomorphism `H^q((F ⋙ B)(I)) ≅ H^q(B(F(I)))`, where
 `F(I)` is the mapped injective resolution of `F(X)`. -/
 def rightDerivedPrecompHomologyIso (q : ℕ) {X : C} (I : InjectiveResolution X) :
@@ -171,8 +170,7 @@ theorem mapInjectiveResolution_iota_zero {X : C} (I : InjectiveResolution X) :
 
 omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] in
 /-- Let `C,D,A` be abelian, `F : C → D` additive and preserving
-injective objects and homology, and `B : D → A` additive. For an injective resolution `I` of `X`,
-the degree-zero
+injective objects and homology, and `B : D → A` additive. For an injective resolution `I` of `X`, the degree-zero
 coaugmentation cycle in `(F ⋙ B)(I)` becomes the cycle in `B(F(I))`
 under the natural complex-composition identification. -/
 theorem rightDerivedPrecomp_cycles_zero {X : C} (I : InjectiveResolution X) :
@@ -207,8 +205,7 @@ theorem rightDerivedPrecompIsoWithResolution_toRightDerivedZero {X : C}
   erw [Category.assoc, Iso.inv_hom_id_assoc]
   rw [← Category.assoc
     ((((F ⋙ B).mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).sc 0).leftHomologyπ
-    ((((F ⋙ B).mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).sc
-      0).leftHomologyIso.hom]
+    ((((F ⋙ B).mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).sc 0).leftHomologyIso.hom]
   rw [← ShortComplex.homologyπ]
   simp only [CochainComplex.isoHomologyπ₀, HomologicalComplex.isoHomologyπ_hom]
   change I.toRightDerivedZero' (F ⋙ B) ≫
@@ -238,8 +235,7 @@ theorem rightDerivedPrecompIso_toRightDerivedZero (X : C) :
 
 omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] in
 /-- Let `C,D,A` be abelian, `F : C → D` additive and preserving
-injective objects and homology, and `B : D → A` additive. A lift `φ : I → J` of `f : X → Y` induces
-cohomology maps
+injective objects and homology, and `B : D → A` additive. A lift `φ : I → J` of `f : X → Y` induces cohomology maps
 that commute with the identifications `H^q((F ⋙ B)(I)) ≅ H^q(B(F(I)))`
 and the corresponding identification for `J`. -/
 theorem rightDerivedPrecompHomologyIso_naturality (q : ℕ)
@@ -367,8 +363,7 @@ variable {P : C ⥤ A} [P.Additive]
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. Deriving `α` and then
-applying precomposition gives a natural
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. Deriving `α` and then applying precomposition gives a natural
 isomorphism `R^qP ≅ F ⋙ R^qB`. -/
 def rightDerivedPrecompIsoOfIso (α : P ≅ F ⋙ B) (q : ℕ) :
     P.rightDerived q ≅ F ⋙ B.rightDerived q :=
@@ -376,8 +371,7 @@ def rightDerivedPrecompIsoOfIso (α : P ≅ F ⋙ B) (q : ℕ) :
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For any injective
-resolution `I` of `X`, the forward comparison
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For any injective resolution `I` of `X`, the forward comparison
 `R^qP(X) → R^qB(F(X))` passes through `H^q(P(I))`, the cohomology map
 of `α_I`, the identification with `H^q(B(F(I)))`, and the inverse
 resolution comparison for `B` and `F(I)`. -/
@@ -415,8 +409,7 @@ theorem rightDerivedPrecompIsoOfIso_resolution_formula
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. The canonical map `P(X)
-→ R⁰P(X)` followed by the full
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. The canonical map `P(X) → R⁰P(X)` followed by the full
 precomposition comparison equals `α_X` followed by
 `B(F(X)) → R⁰B(F(X))`. -/
 theorem rightDerivedPrecompIsoOfIso_toRightDerivedZero
@@ -430,8 +423,7 @@ theorem rightDerivedPrecompIsoOfIso_toRightDerivedZero
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. If `P` and `B` preserve
-finite limits, the full degree-zero
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. If `P` and `B` preserve finite limits, the full degree-zero
 comparison followed by `R⁰B(F(X)) ≅ B(F(X))` equals
 `R⁰P(X) ≅ P(X)` followed by `α_X`. -/
 theorem rightDerivedPrecompIsoOfIso_zeroIsoSelf
@@ -487,8 +479,7 @@ variable (B : D ⥤ A) [B.Additive]
 variable {P : C ⥤ A} [P.Additive]
 
 /-- Let `C,D,A` be abelian, `F : C → D` additive and preserving
-injective objects and homology, and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅
-F ⋙ B`. For an injective resolution `I` of `X`, the termwise isomorphism
+injective objects and homology, and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For an injective resolution `I` of `X`, the termwise isomorphism
 `α_I` and complex-composition identification give
 `H^q(P(I)) ≅ H^q(B(F(I)))`. -/
 def rightDerivedPrecompHomologyIsoOfIso (α : P ≅ F ⋙ B) (q : ℕ)
@@ -504,8 +495,7 @@ def rightDerivedPrecompHomologyIsoOfIso (α : P ≅ F ⋙ B) (q : ℕ)
 
 omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] in
 /-- Let `C,D,A` be abelian, `F : C → D` additive and preserving
-injective objects and homology, and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅
-F ⋙ B`. For a lift `φ : I → J` of `f : X → Y`, the maps on
+injective objects and homology, and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For a lift `φ : I → J` of `f : X → Y`, the maps on
 `H^q(P(I))`, `H^q(P(J))` commute with these comparisons and the
 cohomology map of the mapped lift `F(φ)`. -/
 theorem rightDerivedPrecompHomologyIsoOfIso_naturality (α : P ≅ F ⋙ B) (q : ℕ)
@@ -534,8 +524,7 @@ theorem rightDerivedPrecompHomologyIsoOfIso_naturality (α : P ≅ F ⋙ B) (q :
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For two resolutions
-`I,J` of `X`, the comparison from
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For two resolutions `I,J` of `X`, the comparison from
 `H^q(P(I))` to `H^q(B(F(I)))` commutes with the canonical resolution-choice
 comparisons for `P` and for `B`. -/
 theorem rightDerivedPrecompHomologyIsoOfIso_comparison (α : P ≅ F ⋙ B) (q : ℕ)
@@ -554,8 +543,7 @@ theorem rightDerivedPrecompHomologyIsoOfIso_comparison (α : P ≅ F ⋙ B) (q :
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For any resolution `I`
-of `X`, the forward comparison
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. For any resolution `I` of `X`, the forward comparison
 `R^qP(X) → R^qB(F(X))` is the canonical map to `H^q(P(I))`, followed
 by the termwise coefficient comparison to `H^q(B(F(I)))` and the
 inverse comparison to `R^qB(F(X))`. -/
@@ -583,8 +571,7 @@ variable {P : C ⥤ A} [P.Additive]
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `F : C → D` additive and preserving injective objects and homology,
-and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. If `B` preserves finite
-limits, the canonical map
+and `B : D → A` additive. Let `P : C → A` be additive and `α : P ≅ F ⋙ B`. If `B` preserves finite limits, the canonical map
 `P(X) → R⁰P(X)`, followed by the full precomposition comparison and
 `R⁰B(F(X)) ≅ B(F(X))`, equals `α_X`. -/
 theorem rightDerivedPrecompIsoOfIso_zero_section (α : P ≅ F ⋙ B) (X : C) :

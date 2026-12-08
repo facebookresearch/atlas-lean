@@ -11,7 +11,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.Projective.KernelTailResolution
-public import MathlibExt.CategoryTheory.Abelian.AcyclicResolutionNormalizationSign
 public import MathlibExt.CategoryTheory.Abelian.Projective.Horseshoe
 
 /-!
@@ -36,10 +35,20 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 local instance : ChainComplex.kernelTailEmbedding.IsRelIff :=
   ComplexShape.instIsRelIffEmbeddingDown'Add 1 1
 
+/-- For `n ∈ ℕ`, the integer cross coefficient of the kernel-tail
+horseshoe differential from degree `n+1` to `n` is
+`ε_n=(-1)^(n+1)`. -/
+def normalizationCrossSign (n : ℕ) : ℤ := (-1) ^ (n + 1)
+
+/-- For `n ∈ ℕ`, the integer cross coefficients
+`ε_n=(-1)^(n+1)` satisfy `ε_(n+1)=-ε_n`. -/
+theorem normalizationCrossSign_succ (n : ℕ) :
+    normalizationCrossSign (n + 1) = -normalizationCrossSign n := by
+  simp only [normalizationCrossSign, pow_succ, mul_neg, mul_one]
+
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. Under the tail-coordinate isomorphisms, the
-differential
+kernel-tail resolution with `T_n ≅ P_(n+1)`. Under the tail-coordinate isomorphisms, the differential
 `T_(n+1) → T_n` is the original differential
 `P_(n+2) → P_(n+1)`. -/
 theorem normalizationKernelTail_d {X : C} (P : ProjectiveResolution X) (n : ℕ) :
@@ -94,8 +103,7 @@ theorem normalizationMiddleDifferential_sq {X : C} (P : ProjectiveResolution X) 
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The terms `T_n ⊞ P_n` with the diagonal differentials
-and
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The terms `T_n ⊞ P_n` with the diagonal differentials and
 alternating cross maps form a nonnegative chain complex `M`. -/
 def normalizationMiddleComplex {X : C} (P : ProjectiveResolution X) : ChainComplex C ℕ :=
   ChainComplex.of
@@ -104,8 +112,7 @@ def normalizationMiddleComplex {X : C} (P : ProjectiveResolution X) : ChainCompl
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The degree-`n+1` to degree-`n` differential of `M` is
-exactly
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The degree-`n+1` to degree-`n` differential of `M` is exactly
 the block differential with diagonals `d_T,d_P`, zero left-to-right
 component, and alternating cross map `γ_n`. -/
 theorem normalizationMiddleComplex_d {X : C} (P : ProjectiveResolution X) (n : ℕ) :

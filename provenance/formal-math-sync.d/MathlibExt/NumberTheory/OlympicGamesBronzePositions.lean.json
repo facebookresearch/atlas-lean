@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OlympicGamesBronzePositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf399e8513ebc9b637985c5b245917b4d97eb732870578e7a4f6cce8dd51aa58", "rationale": "Move the statement and docstring of bronzeGame_pPositions from WantedExt/NumberTheory/OlympicGamesNumerationWanted.lean and prove it by characterizing strict fractional-part records. Also: Use the public fractional-part lemmas from ThreeGap rather than duplicating their proofs. Also: Use the general fractional-part API and the separate companion successor rewrite lemmas without changing the theorem statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

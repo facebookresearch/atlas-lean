@@ -48,8 +48,7 @@ theorem normalizationKernelSequence_shortExact {X : C} (P : ProjectiveResolution
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The left biproduct inclusions in every degree give a
-chain
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The left biproduct inclusions in every degree give a chain
 map `T → M` into the alternating-cross middle complex. -/
 def normalizationMiddleInclusion {X : C} (P : ProjectiveResolution X) :
     (normalizationKernelTail P).complex ⟶ normalizationMiddleComplex P :=
@@ -179,8 +178,7 @@ theorem normalizationMiddleProjection_comp_π {X : C} (P : ProjectiveResolution 
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. Adjoining `P₀` in degree zero to `M` gives the
-augmented
+kernel-tail resolution with `T_n ≅ P_(n+1)`. Adjoining `P₀` in degree zero to `M` gives the augmented
 middle complex, with degree-`n+1` term `M_n` and first
 differential `a₀ : M₀ → P₀`. -/
 def normalizationMiddleAugmented {X : C} (P : ProjectiveResolution X) : ChainComplex C ℕ :=
@@ -230,8 +228,7 @@ def normalizationAugmentedProjection {X : C} (P : ProjectiveResolution X) :
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmented inclusion followed by the augmented
-projection
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmented inclusion followed by the augmented projection
 is zero: in degree zero this is `(K → P₀) ≫ π₀=0`, and in positive
 degrees it is left inclusion followed by right projection. -/
 theorem normalizationAugmentedInclusion_comp_projection {X : C} (P : ProjectiveResolution X) :
@@ -243,8 +240,7 @@ theorem normalizationAugmentedInclusion_comp_projection {X : C} (P : ProjectiveR
 set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmented row `T_aug → M_aug → P_aug` is short
-exact:
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmented row `T_aug → M_aug → P_aug` is short exact:
 its degree-zero row is `K → P₀ → X`, and its positive-degree rows
 are the split biproduct rows. -/
 theorem normalizationAugmented_shortExact {X : C} (P : ProjectiveResolution X) :
@@ -267,8 +263,7 @@ theorem normalizationAugmented_shortExact {X : C} (P : ProjectiveResolution X) :
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmented middle complex is acyclic, since it lies
-in
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The augmented middle complex is acyclic, since it lies in
 a short exact sequence with the acyclic augmented resolutions of
 `K` and `X`. -/
 theorem normalizationMiddleAugmented_acyclic {X : C} (P : ProjectiveResolution X) :
@@ -278,8 +273,7 @@ theorem normalizationMiddleAugmented_acyclic {X : C} (P : ProjectiveResolution X
 
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The middle augmentation `M → P₀[0]` is a
-quasi-isomorphism,
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The middle augmentation `M → P₀[0]` is a quasi-isomorphism,
 since its augmented complex is acyclic. -/
 theorem normalizationMiddleπ_quasiIso {X : C} (P : ProjectiveResolution X) :
     QuasiIso (normalizationMiddleπ P) :=
@@ -319,8 +313,7 @@ def normalizationKernelTailHorseshoe {X : C} (P : ProjectiveResolution X) :
 set_option backward.isDefEq.respectTransparency false in
 /-- In an abelian category `C`, let `P` be a projective resolution
 of `X`, `π₀ : P₀ → X` its augmentation, `K=ker(π₀)`, and `T` its
-kernel-tail resolution with `T_n ≅ P_(n+1)`. The signed horseshoe has biproduct coordinates
-`M_n=T_n ⊞ P_n`,
+kernel-tail resolution with `T_n ≅ P_(n+1)`. The signed horseshoe has biproduct coordinates `M_n=T_n ⊞ P_n`,
 left inclusion, right projection, diagonal differentials `d_T,d_P`,
 and the alternating kernel-tail cross maps. -/
 def normalizationKernelTailHorseshoeSpec {X : C} (P : ProjectiveResolution X) :

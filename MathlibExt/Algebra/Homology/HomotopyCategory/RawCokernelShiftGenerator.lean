@@ -45,8 +45,7 @@ variable [HasCokernels D]
 variable {U C A B : CochainComplex D ℤ}
 
 /-- Let `D` be preadditive with cokernels, `η : U → C` an integer
-cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. Precomposition by `π` is injective on all
-degree-`d`
+cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. Precomposition by `π` is injective on all degree-`d`
 homogeneous cochains from `Q` to any integer cochain complex `A`. -/
 theorem cokernel_precomp_injective (η : U ⟶ C) (d : ℤ) :
     let _ : HasCokernel η := HomologicalComplex.hasCokernel_of_hasCokernel_f η
@@ -170,8 +169,7 @@ theorem cokernelShiftGenerator_proof_irrel (η : U ⟶ C) (d : ℤ)
     cokernelShiftGenerator η d τ h₁ = cokernelShiftGenerator η d τ h₂ := rfl
 
 /-- Let `D` be preadditive with cokernels, `η : U → C` an integer
-cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. The zero homogeneous cochain from `C` to `A`
-has zero
+cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. The zero homogeneous cochain from `C` to `A` has zero
 shifted-cokernel generator, for every integer `d`. -/
 theorem cokernelShiftGenerator_zero (η : U ⟶ C) (d : ℤ) :
     cokernelShiftGenerator η d (0 : Cochain C A d)
@@ -217,8 +215,7 @@ theorem cokernelShiftGenerator_comp (η : U ⟶ C) (d : ℤ)
     cokernelShiftGenerator_recover]
 
 /-- Let `D` be preadditive with cokernels, `η : U → C` an integer
-cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. For any degree-zero cochain `γ : Q[-d] → A`,
-signed
+cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. For any degree-zero cochain `γ : Q[-d] → A`, signed
 unshifting followed by `π` gives a degree-`d` cochain on `C`
 that annihilates `η`. -/
 theorem cokernelShiftGenerator_reconstruction_vanish (η : U ⟶ C) (d : ℤ) :
@@ -234,8 +231,7 @@ theorem cokernelShiftGenerator_reconstruction_vanish (η : U ⟶ C) (d : ℤ) :
     cokernel.condition, ofHom_zero, Cochain.zero_comp]
 
 /-- Let `D` be preadditive with cokernels, `η : U → C` an integer
-cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. Starting with any degree-zero cochain `γ :
-Q[-d] → A`,
+cochain map, `Q=coker(η)`, `π : C → Q`, and `d ∈ ℤ`. Starting with any degree-zero cochain `γ : Q[-d] → A`,
 reconstructing by projection and signed unshift and then forming
 its cokernel-shift generator returns `γ`. -/
 theorem cokernelShiftGenerator_of_reconstruction (η : U ⟶ C) (d : ℤ) :
