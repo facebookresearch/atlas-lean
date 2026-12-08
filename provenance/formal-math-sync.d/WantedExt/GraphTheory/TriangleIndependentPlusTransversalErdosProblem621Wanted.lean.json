@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TriangleIndependentPlusTransversalErdosProblem621Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "038f4fc2e0a072f8c91282fd9d4c67e9be790b6e5bda8750755d8a176ce2170e", "rationale": "ATLAS-side docstring edit not in formal-math: the triangleIndependentPlusTransversal_holds docstring says that no refereed proof is published: the proof is the Norin-Sun preprint (arXiv:1602.04370), formalized in Lean (erdos_621 in plby/lean-proofs, Erdos621.lean, cited at a pinned commit), and Puleo's paper (Graphs Combin. 34 (2018), 639-645) restates it as its Theorem 1.1, credited to Norin and Sun. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "022251be0f03181e94c7e1579520183b44ad11a739f4dccbb2e2c4d637710072"}
+  ]
+}

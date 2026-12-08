@@ -6,13 +6,13 @@
 
 **Corollary 1 (RF-optimal tree refinement).** Adding all bipartitions of $T|_R$ compatible with $t$ and then refining arbitrarily to a binary tree solves the RF-optimal tree refinement problem; the optimum is unique iff $t'$ is binary.
 
-## Depends on
-
-- [Compatible splits](../splits-compatibility-ultrametrics-and-upgma/compatible.md)
-
 ## Expansion
 
-Build any binary refinement one edge at a time. A new bipartition lying in $C_0$ is shared with $T|_R$ and lowers the RF distance by one; any other new bipartition is absent from $T|_R$ and raises it by one. So $\mathrm{RF}(B,T|_R)=\mathrm{RF}(t,T|_R)-|X|+|Y|$ with $X=C(B)\setminus C(t)$ in $C_0$ and $Y$ the rest. All binary refinements add the same number $|X|+|Y|$ of edges, hence the distance is minimized exactly when $|X|=|C_0|$.
+Build any binary refinement one edge at a time. A new bipartition lying in $C_0$ is shared with $T|_R$ and lowers the RF distance by one; any other new bipartition is absent from $T|_R$ and raises it by one. So $\mathrm{RF}(B,T|_R)=\mathrm{RF}(t,T|_R)-|X|+|Y|$ with $X=C(B)\setminus C(t)$ in $C_0$ and $Y$ the rest. All binary refinements add the same number $|X|+|Y|$ of edges, hence the distance is minimized exactly when $|X|=|C_0\setminus C(t)|$.
+
+Statement prerequisites:
+
+- [Compatible splits](../splits-compatibility-ultrametrics-and-upgma/compatible.md)
 
 ## Sources
 
