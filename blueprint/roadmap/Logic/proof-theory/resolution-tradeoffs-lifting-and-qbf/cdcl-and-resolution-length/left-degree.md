@@ -1,3 +1,4 @@
 # Left Degree
 
-The ceiling of the square of the entire degree ratio.
+For a natural number `k` and real `ε`, the left degree is `⌈(16k/ε)²⌉`, with value zero when
+`ε = 0`.

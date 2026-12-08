@@ -60,7 +60,8 @@ noncomputable def longRefutationProbability (m n d : ℕ) (L : ℝ) : ℝ := by
       ∀ π : List CNFClause, (functionalPigeonholeCNF m n G).IsResolutionRefutation π →
         L ≤ (π.length : ℝ)).card : ℝ) / (graphChoices m n d).card
 
-/-- The ceiling of the square of the entire degree ratio. -/
+/-- For a natural number `k` and real `ε`, the left degree is `⌈(16k/ε)²⌉`, with value zero when
+`ε = 0`. -/
 noncomputable def leftDegree (k : ℕ) (ε : ℝ) : ℕ :=
   ⌈((16 * (k : ℝ)) / ε) ^ (2 : ℕ)⌉₊
 
