@@ -107,7 +107,8 @@ theorem scaling_facts {T : ℝ} (hT : 0 < T) :
 /-- One coordinate of the straight line from `x` to `y`, with the cubic time scaling. -/
 def coordinate (T x y t : ℝ) : ℝ := x + scaling T t * (y - x)
 
-/-- The derivative formulas and their sharp absolute bounds for one coordinate. -/
+/-- **Derivative formulas and sharp speed and acceleration bounds for one coordinate.**
+The derivative formulas and their sharp absolute bounds for one coordinate. -/
 structure CoordinateProfile (T x y : ℝ) : Prop where
   velocity (t : ℝ) : HasDerivAt (coordinate T x y) (6 * t * (T - t) / T ^ 3 * (y - x)) t
   acceleration (t : ℝ) : HasDerivAt (deriv (coordinate T x y))
@@ -119,7 +120,8 @@ structure CoordinateProfile (T x y : ℝ) : Prop where
   accel_start : |deriv (deriv (coordinate T x y)) 0| = 6 / T ^ 2 * |y - x|
   accel_end : |deriv (deriv (coordinate T x y)) T| = 6 / T ^ 2 * |y - x|
 
-/-- The first derivative is a parabola times the displacement; its derivative is affine.
+/-- **Peak speed and peak acceleration of one time-scaled coordinate, as a statement.**
+The first derivative is a parabola times the displacement; its derivative is affine.
 The speed peaks at the midpoint and the acceleration magnitude at both endpoints. -/
 theorem coordinateProfile {T : ℝ} (hT : 0 < T) (x y : ℝ) : CoordinateProfile T x y := by
   have hv (t : ℝ) : HasDerivAt (coordinate T x y) (6 * t * (T - t) / T ^ 3 * (y - x)) t :=

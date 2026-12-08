@@ -53,7 +53,7 @@ SNAPSHOT_SCHEMA = "atlas-pipeline-health-snapshot/v2"
 RESULT_SCHEMA = 1
 UTC = timezone.utc
 
-# The checks main's rules require (CONTRIBUTING.md, Required checks). A live run reads them from the rules
+# The checks main's rules require (docs/infra/checks.md, Required checks). A live run reads them from the rules
 # and keeps them in the snapshot; this list is the fallback when the rules cannot be read.
 REQUIRED_CHECKS = ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")
 
@@ -565,7 +565,7 @@ def fetch_snapshot(repo: str, history_days: float, window_hours: float, baseline
 
 
 def task_claims(body: str) -> list[str]:
-    """The task ids a pull request takes, on its `Tasks:` lines (CONTRIBUTING.md, Claim the work you start)."""
+    """The task ids a pull request takes, on its `Tasks:` lines (docs/contributing/picking-work.md, Claim the work you start)."""
     return sorted({m.lower() for m in AF_ID.findall(" ".join(TASKS_LINE.findall(body or "")))})
 
 
@@ -1583,7 +1583,7 @@ def unqueued(lifecycles, current, live, now, required) -> dict:
     first thing GitHub shows that stands between them and the queue under CONTRIBUTING.md's rules and
     scripts/queue/preflight.py's checks. CI's age counts from the creation of the head's latest passing run, as
     preflight counts it. Preflight's missing-Codex-verdict failure, which every pull request has while Codex
-    gives none, is left out (CONTRIBUTING.md, How PRs merge)."""
+    gives none, is left out (docs/infra/merging.md, How PRs merge)."""
     by_number = {pr["number"]: pr for pr in live["prs"]}
     found = []
     for number, stage in current.items():

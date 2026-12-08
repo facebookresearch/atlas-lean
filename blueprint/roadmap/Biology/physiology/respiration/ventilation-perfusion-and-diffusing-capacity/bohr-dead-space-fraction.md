@@ -8,17 +8,13 @@ $$\frac{V_D}{V_T} = \frac{P_{A\mathrm{CO}_2} - P_{E\mathrm{CO}_2}}{P_{A\mathrm{C
 
 Moreover, $0 < P_{E\mathrm{CO}_2} \le P_{A\mathrm{CO}_2}$, with $V_D / V_T = 0$ if and only if $P_{E\mathrm{CO}_2} = P_{A\mathrm{CO}_2}$.
 
-**Proof sketch.** Substituting $V_A = V_T - V_D$ into $V_T P_{E\mathrm{CO}_2} = V_A P_{A\mathrm{CO}_2}$ gives $V_D P_{A\mathrm{CO}_2} = V_T(P_{A\mathrm{CO}_2} - P_{E\mathrm{CO}_2})$. Dividing both sides by $V_T P_{A\mathrm{CO}_2} > 0$ yields the Bohr ratio. Since $0 < V_A \le V_T$ and $P_{A\mathrm{CO}_2} > 0$, we have $P_{E\mathrm{CO}_2} = (V_A/V_T) P_{A\mathrm{CO}_2}$, hence $0 < P_{E\mathrm{CO}_2} \le P_{A\mathrm{CO}_2}$, with equality iff $V_A = V_T$, i.e. $V_D = 0$.
+## Expansion
 
-## Remarks
-
-Replacing alveolar $P_{A\mathrm{CO}_2}$ by arterial $P_{a\mathrm{CO}_2}$ gives Enghoff's modification for physiological dead space, which equals Bohr's formula when alveolar and arterial $\mathrm{CO}_2$ tensions equilibrate without shunt or ventilation–perfusion mismatch.
-
-## Depends on
+Statement prerequisites:
 
 - [Minute ventilation and alveolar ventilation](../minute-and-alveolar-ventilation.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Minute ventilation and alveolar ventilation](../minute-and-alveolar-ventilation.md)
 

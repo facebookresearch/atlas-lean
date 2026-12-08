@@ -16,6 +16,8 @@
 - [Basis index of the BQP initial state](bqp-init-index.md)
 - [Gate entries times the gate denominator](gate-matrix-mul-gate-denom.md)
 - [Cleared and path-sum amplitudes](amp-num-eq-amp-sum-mul.md)
+- [Path-sum expansion of quantum circuit amplitudes](path-sum-expansion-of-quantum-circuit-amplitudes.md)
+- [Acceptance probabilities of Gaussian-rational circuits as GapP ratios](remaining-clauses-of-path-sum-expansion-of-circuit-amplitude.md)
 - [Integer path expansion](amp-num-eq-sum-path-num.md)
 - [Gap as a signed sum of squared moduli](path-pair-gap-eq-sum-out-sign-norm.md)
 - [Explicit scaled acceptance](accept-prob-scaled-eq-acc-weight.md)
