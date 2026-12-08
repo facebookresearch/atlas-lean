@@ -48405,8 +48405,6 @@
 "Cslib.LogicProgramming.NormalRule.isSafe_iff": "a643c355bd210a9b",
 "Cslib.LogicProgramming.NormalRule.mem_variables_iff": "6b4841175bdd7e61",
 "Cslib.LogicProgramming.NormalRule.variables": "8a8fb5fb4f02712e",
-"Cslib.LogicProgramming.PredicateAtom.subst": "3ec326cfce261380",
-"Cslib.LogicProgramming.PredicateAtom.toFormula": "cb73acdcbee1597c",
 "Cslib.LogicProgramming.RuleAtom": "fe9bbc474b5c2234",
 "Cslib.LogicProgramming.RuleAtom.subst": "ceb65cd8983e4368",
 "Cslib.LogicProgramming.RuleAtom.toFormula": "76ef6e4624e32b0b",
