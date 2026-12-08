@@ -16,7 +16,8 @@ The resulting time is $O\big(n^2 (Z_{12} + Z_{1212}) + n^4 \sum_T Z_T\big)$ over
 
 ## Depends on
 
-- [Candidate sparsification of canonical pseudoknot recursions](candidate-sparsification-of-canonical-pseudoknot-recursions.md)
+- [Dominance lemma for R&G pseudoknot candidates](dominance-lemma-for-r-g-pseudoknot-candidates.md)
+- [Complexity of the sparsified R&G algorithm](complexity-of-the-sparsified-r-g-algorithm.md)
 - [The Nussinov recursion](../../nussinov-algorithm-for-rna-secondary-structure/nussinov.md)
 
 ## Expansion
