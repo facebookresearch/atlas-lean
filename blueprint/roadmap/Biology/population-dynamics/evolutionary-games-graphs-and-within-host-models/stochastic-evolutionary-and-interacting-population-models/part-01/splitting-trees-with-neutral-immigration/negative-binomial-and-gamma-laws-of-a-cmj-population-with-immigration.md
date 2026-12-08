@@ -4,13 +4,13 @@
 
 $$\psi(\lambda) = \lambda - \int_{(0,\infty)}(1 - e^{-\lambda r})\,\Lambda(dr), \qquad \lambda \ge 0.$$
 
-Assume that $\psi$ has a unique positive root $\eta$, the Malthusian parameter, that $\eta < b$, and that $c := \psi'(\eta) > 0$. Let $W$ be a **scale function** of $\Lambda$, the function with $\int_0^\infty e^{-\lambda x}W(x)\,dx = 1/\psi(\lambda)$ for $\lambda > \eta$, and assume that $W$ is nondecreasing on $[0,\infty)$ with $W \ge 1$ there.
+Assume that $\psi$ has a unique positive root $\eta$, the Malthusian parameter, that $\eta < b$, and that $c := \psi'(\eta) > 0$. Let $W$ be a **scale function** of $\Lambda$: $W$ is continuous on $[0,\infty)$ and $\int_0^\infty e^{-\lambda x}W(x)\,dx = 1/\psi(\lambda)$ for every $\lambda > 0$ such that $\psi > 0$ on $[\lambda,\infty)$. Assume moreover that $W$ is nondecreasing on $[0,\infty)$ with $W \ge 1$ there.
 
 **Immigration.** Immigrants arrive at the points of a Poisson process of rate $\theta > 0$, with i.i.d. exponential interarrival times, and each founds an independent copy of the CMJ population, independent of the arrivals. The trees also carry independent mutation data at a rate $\nu > 0$, which the population counts do not read.
 
 **Hypotheses on a single family.** Assume that a single family goes extinct with probability $1 - \eta/b$, that on survival $e^{-\eta t}X(t)$ converges almost surely, where $X(t)$ is its size at time $t$, and that its limit $E$ satisfies $\mathbb P(E \in A,\ \text{survival}) = (\eta/b)\,\mathrm{Exp}(c)(A)$ for every measurable $A$. These are the source's Proposition 2.1(i), taken here as hypotheses.
 
-Let $I(t)$ be the total number of individuals alive at time $t$, let $T^{(0)} < T^{(1)} < \cdots$ be the birth dates of the surviving families (those whose population never dies out), and let $E_i$ be the limit of the $i$-th surviving family. Indices start at $0$.
+Let $I(t)$ be the total number of individuals alive at time $t$, let $T^{(0)}, T^{(1)}, \dots$ be the birth dates of the surviving families (those whose population never dies out) in order of immigration, and let $E_i$ be the limit of the $i$-th surviving family. Indices start at $0$.
 
 **Theorem.**
 
