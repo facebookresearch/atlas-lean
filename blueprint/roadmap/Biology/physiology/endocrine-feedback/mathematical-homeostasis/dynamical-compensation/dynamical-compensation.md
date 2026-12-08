@@ -16,14 +16,6 @@ In the physiological setting where the notion was introduced, $0\in U$ and the i
 
 Fixing a reference parameter, dynamical compensation says that every system of the family is input–output equivalent to the reference one, which is the structural non-identifiability of $p$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition.
