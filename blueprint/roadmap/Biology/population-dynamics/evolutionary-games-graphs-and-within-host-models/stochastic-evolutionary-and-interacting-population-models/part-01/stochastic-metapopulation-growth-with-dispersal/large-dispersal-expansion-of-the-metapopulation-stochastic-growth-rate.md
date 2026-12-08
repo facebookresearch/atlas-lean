@@ -18,7 +18,9 @@ The bracketed coefficient can have either sign: finite dispersal gains from trac
 
 ## Depends on
 
-- [Stochastic growth rate of a dispersing population in randomly fluctuating patches](stochastic-growth-rate-of-a-dispersing-population-in-random-patches.md)
+- [Equilibrium patch distribution under dispersal](equilibrium-patch-distribution-under-dispersal.md)
+- [Stochastic growth rate with dispersal](stochastic-growth-rate-with-dispersal.md)
+- [Stochastic growth rate under fast dispersal](stochastic-growth-rate-under-fast-dispersal.md)
 
 ## Expansion
 
