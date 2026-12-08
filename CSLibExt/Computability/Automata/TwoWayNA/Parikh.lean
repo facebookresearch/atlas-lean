@@ -20,6 +20,12 @@ summed without any intermediate counter tests. Only at an accepting halt is the 
 Presburger constraint evaluated. Visit bounds and unambiguity concern accepting runs of the
 *underlying control*, including runs that fail the constraint.
 
+This is Filiot, Guha and Mazzocchi's two-way model, not that of `Cslib.Automata.TwoWayNA`, on
+which `Cslib.Automata.TwoWayDFA` is built: there the head sits on a cell of an unmarked word, each
+transition moves it one cell left or right or keeps it in place, and a run accepts when the head
+leaves the word on the right in an accepting state. No translation between the two models is
+proved here.
+
 Source: Filiot, Guha and Mazzocchi, *Two-Way Parikh Automata*, FSTTCS 2019, §2, pp. 3–5 of
 <https://arxiv.org/abs/1907.09362v1>.
 -/
