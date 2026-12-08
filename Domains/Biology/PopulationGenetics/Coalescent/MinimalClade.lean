@@ -155,11 +155,7 @@ states `Y 0, …, Y (n - 1)` of the jump chain started from the partition into s
 (`ProbabilityTheory.ctmcJumpChain`, `ProbabilityTheory.ctmcJumpPrefix`) in which `i` is not
 alone, and `1` if there is none. The coalescent is the path process
 (`ProbabilityTheory.ctmcPath`) started from `⊥`, whose states are those of its jump chain; under
-the law `LambdaPartitionCoalescent.inputMeasure Λ n` of the steps it is the Λ-coalescent. When
-the jump chain moves by mergers, each merging at least two blocks, and stays put once no merger
-can happen, every merger happens within the first `n - 1` jumps, and the value is the size of the
-block of `i` right after the first merger in which `i` takes part, and `1` if `i` takes part in
-none. -/
+the law `LambdaPartitionCoalescent.inputMeasure Λ n` of the steps it is the Λ-coalescent. -/
 def minimalCladeSize (i : Fin n) (ω : ℕ → (SamplePartition n → SamplePartition n) × ℝ) : ℕ :=
   #(minimalClade i (ctmcJumpPrefix ⊥ ω (n - 1)))
 
@@ -1169,12 +1165,12 @@ private lemma tendstoInDistribution_log_cladeSizeLaw :
   exact hlim.congr fun n ↦ Subtype.ext (h1 n)
 
 /-- **The minimal clade size of the Bolthausen–Sznitman coalescent is of order `n ^ U`**
-(Freund–Siri-Jégousse 2014, Theorem 1; preprint Theorem 2.2; Goldschmidt–Martin 2005):
-`log X_n / log n` converges in distribution, as `n → ∞`, to a uniform random variable on `[0, 1]`.
-Here `X_n` is the minimal clade size of a uniformly chosen individual of the Bolthausen–Sznitman
-`n`-coalescent, on the probability space `individualMeasure volume n`; the sequence is indexed by
-`n + 1`, so that the sample is never empty. The limit is the identity of `unitInterval` under its
-Lebesgue measure. -/
+(Freund–Siri-Jégousse 2014, Theorem 1; preprint Theorem 2.2; Goldschmidt–Martin 2005, Theorem 3.1,
+for $M_n$): `log X_n / log n` converges in distribution, as `n → ∞`, to a uniform random variable on
+`[0, 1]`. Here `X_n` is the minimal clade size of a uniformly chosen individual of the
+Bolthausen–Sznitman `n`-coalescent, on the probability space `individualMeasure volume n`; the
+sequence is indexed by `n + 1`, so that the sample is never empty. The limit is the identity of
+`unitInterval` under its Lebesgue measure. -/
 theorem tendstoInDistribution_log_minimalCladeSize :
     TendstoInDistribution
       (fun (n : ℕ) (p : Fin (n + 1) × (ℕ → (SamplePartition (n + 1) →
@@ -1201,14 +1197,12 @@ individual `I` chosen uniformly from the sample of the Bolthausen–Sznitman `n`
 Lebesgue measure on `[0, 1]`), read off the jump chain of the coalescent: `X_n` is
 `minimalCladeSize I ω`, on the probability space `individualMeasure volume n`, the size of the block
 of `I` in the first of the states `Y 0, …, Y (n - 1)` of the jump chain in which `I` is not alone
-(`1` if there is none); along a path that moves by mergers and stays put once no merger can happen,
-this is the size of the block of `I` right after the first merger in which `I` takes part. For every
-`n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely (which the preprint's Theorem 2.2 states
-and the published Theorem 1 leaves to the law) and `X_n - 1` has the law of the size of a uniformly
-chosen table of the standard Chinese restaurant process with `n - 1` customers
-(`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n` converges in distribution, as `n → ∞`,
-to a uniform random variable on `[0, 1]` (the identity of `unitInterval` under its Lebesgue
-measure). -/
+(`1` if there is none). For every `n ≥ 2`, `X_n` takes values in `{2, …, n}` almost surely (which
+the preprint's Theorem 2.2 states and the published Theorem 1 leaves to the law) and `X_n - 1` has
+the law of the size of a uniformly chosen table of the standard Chinese restaurant process with
+`n - 1` customers (`uniformTableSize 1 one_pos (n - 1)`); and `log X_n / log n` converges in
+distribution, as `n → ∞`, to a uniform random variable on `[0, 1]` (the identity of `unitInterval`
+under its Lebesgue measure). -/
 theorem minimalClade_bolthausenSznitman :
     (∀ (n : ℕ) [NeZero n], 2 ≤ n →
       (∀ᵐ p ∂individualMeasure volume n, minimalCladeSize p.1 p.2 ∈ Set.Icc 2 n) ∧
