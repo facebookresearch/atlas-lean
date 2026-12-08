@@ -6,6 +6,6 @@
 - [Word problem and the free abelianized extension (Kourovka 12.98(a))](word-problem-iff-metabelianization.md)
 - [Conjugacy problem and the free abelianized extension (Kourovka 12.98(b))](conjugacy-problem-iff-metabelianization.md)
 - [Word problem and conjugacy problem in the free abelianized extension (Kourovka 12.98(c))](metabelianization-word-problem-solves-co.md)
-- [Kourovka 12.98(a) has a positive answer](word-problem-iff-metabelianization-holds.md)
+- [Kourovka 12.98(a), as a statement](word-problem-iff-metabelianization-holds.md)
 - [Kourovka 12.98(b) has a negative answer](conjugacy-problem-iff-metabelianization-2.md)
 - [Kourovka 12.98(c) has a negative answer](metabelianization-word-problem-solves-co-2.md)
