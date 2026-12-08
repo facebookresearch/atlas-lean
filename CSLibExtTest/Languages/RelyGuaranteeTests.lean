@@ -26,11 +26,11 @@ example : ProgramSteps (some (.seq incr incr), 3) (none, 5) :=
   .tail (.tail (.refl _) (.seqDone (.basic _ 3))) (.basic _ 4)
 
 -- A loop whose guard fails terminates without changing the state.
-example : ProgramStep (some (.whileDo ∅ incr), 7) (none, 7) := .whileFalse (by simp)
+example : ProgramStep (some (.whileDo ∅ incr), 7) (none, 7) := .whileFalse (fun h => h)
 
 -- Await runs its body atomically to termination.
 example : ProgramStep (some (.await Set.univ (.seq incr incr)), 0) (none, 2) :=
-  .await (Set.mem_univ 0) (.tail (.tail (.refl _) (.seqDone (.basic _ 0))) (.basic _ 1))
+  .await trivial (.tail (.tail (.refl _) (.seqDone (.basic _ 0))) (.basic _ 1))
 
 -- Finite executions agree with the reflexive-transitive closure of a step.
 example :
@@ -40,6 +40,6 @@ example :
 
 -- A parallel step advances one component and keeps the others.
 example : parallelStep ([some incr, none], 0) ([none, none], 1) :=
-  ⟨[], [none], some incr, none, rfl, rfl, .basic _ 0⟩
+  by unfold parallelStep; exact ⟨[], [none], some incr, none, rfl, rfl, .basic _ 0⟩
 
 end CSLibExtTest.Languages.RelyGuarantee
