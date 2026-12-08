@@ -42,8 +42,7 @@ Consider a two-component reaction–diffusion system on `[0, L]` (`L > 0`) with 
 Neumann boundary conditions, linearized spatial eigenvalues `(n π / L)²` (`n ≥ 1`, via
 `neumannWavenumber`), and continuous Turing instability band the open interval `(k₋², k₊²)`
 with `0 < k₋ < k₊`. Let `N(L) = unstableNeumannModeCount k₋ k₊ L` be the count of unstable
-non-constant Neumann modes. Since `k₋ < n π / L < k₊ ↔ k₋ L / π < n < k₊ L / π`, `N(L)` is
-the number of positive integers in the open interval `(k₋ L / π, k₊ L / π)`, and:
+non-constant Neumann modes. Then:
 
 1. *Minimum domain length:* for every `L ∈ (0, π / k₊]`, `N(L) = 0`.
 2. *Exact mode-count bounds:* for every `L > 0`,
