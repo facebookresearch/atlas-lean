@@ -1,12 +1,11 @@
-# Theta Bound holds
+# Order of growth of the largest union-free family
 
-Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
-(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
-qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
-targets hold. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. This target holds: Follows from binomialForm and binom(n, floor(n/2)) ~
-sqrt(2/pi) 2^n / n^(1/2); also the Erdős–Kleitman bound recorded at erdosproblems.com/1023.
+For $n \ge 1$, let $F(n)$ be the maximal
+size of a family of subsets of $\{1,\dots,n\}$ such that no set in the family is the union of other
+members of the family. Then $F(n) = \Theta(2^n/n^{1/2})$: there are constants $c, C > 0$ with
+$c\,2^n/n^{1/2} \le F(n) \le C\,2^n/n^{1/2}$ for all sufficiently large $n$. Erdős Problem #1023
+(T. F. Bloom, erdosproblems.com) attributes this bound to unpublished work of Erdős and Kleitman.
 
 ## Sources
 
-- Erdős Problems #1023, https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]), https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
+- T. F. Bloom, Erdős Problem #1023, <https://www.erdosproblems.com/1023>, accessed 2026-12-08: the definition of $F(n)$ and the attribution of the bound to Erdős and Kleitman.
