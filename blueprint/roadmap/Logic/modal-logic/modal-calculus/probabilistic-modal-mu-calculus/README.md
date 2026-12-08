@@ -29,3 +29,7 @@ The independent-product extension plays on trees, not single paths. Its equivale
 
 - M. Mio, “On the equivalence of game and denotational semantics for the probabilistic μ-calculus”, *Logical Methods in Computer Science* 8(2:07) (2012), doi:[10.2168/LMCS-8(2:7)2012](https://doi.org/10.2168/LMCS-8(2:7)2012), §1, pp. 2–3 (the earlier finite-model result of McIver and Morgan); Theorem 4.14 and Proposition 4.18, p. 9; §§5–6, pp. 12–20.
 - M. Mio, “Probabilistic modal μ-calculus with independent product”, *Logical Methods in Computer Science* 8(4:18) (2012), doi:[10.2168/LMCS-8(4:18)2012](https://doi.org/10.2168/LMCS-8(4:18)2012), Theorem 2.10, p. 7 ($\mathrm{MA}(\aleph_1)$ and its implication $\neg\mathrm{CH}$); Theorem 5.5, p. 19; §8.1, p. 34.
+
+- [Until Operator](until-operator.md)
+
+- [Succ Set](succ-set.md)
