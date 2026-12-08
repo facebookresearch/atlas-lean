@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook153.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a6cb9b0016bf29ab74cf9428c7e48e7deb6544a2e3650e12c7724c7e8991f88", "rationale": "Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook153Wanted.lean when the negative answer to Mazur's Problem 153 was proved; same declaration names, statements and docstrings. Also: Edit the theorem docstring as review 6077507219 on #10122 asked: its Source paragraph no longer refers to a file EnfloWanted.lean, which does not exist, keeps Enflo's counterexample as the historical refutation, and names A. M. Davie's construction (Bull. London Math. Soc. 5 (1973), 261-266), as reproduced in Section 2 of Casazza, Garcia and Johnson (arXiv:math/0006134), as the source of the proof; the module docstring's proof outline now separates the indices of the vectors generating each column from the levels on which the column is supported. The statements are unchanged. Also: the docstring of `mazur153_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

@@ -24,7 +24,7 @@ namespace MathlibExt.Combinatorics.ShamirPerfectMatchingThresholdErdosProblem747
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #747, https://www.erdosproblems.com/747 (status
-SOLVED). UnsolvedMath record UM-30007009 (`EP-747`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007009 (`EP-747`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The random hypergraph is uniform over the `ℓ`-element sets of triples of `Fin (3n)`, so the
 probability is a ratio of counts. "Almost surely" is probability tending to `1`. The answer, a
