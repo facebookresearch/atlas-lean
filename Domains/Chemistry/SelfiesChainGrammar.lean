@@ -391,44 +391,14 @@ private theorem stopped_unique {A P : Type} [Fintype A] (ν : A → ℕ) (typeOf
     (h₁ : Relation.ReflTransGen (QueueStep ν typeOf name) (q, w) c₁) (s₁ : Stopped c₁)
     (h₂ : Relation.ReflTransGen (QueueStep ν typeOf name) (q, w) c₂) (s₂ : Stopped c₂) :
     c₁ = c₂ := by
-  induction q generalizing w c₁ c₂ with
-  | nil =>
-    cases Relation.ReflTransGen.cases_head h₁ with
-    | inl heq =>
-      subst heq
-      cases Relation.ReflTransGen.cases_head h₂ with
-      | inl heq2 =>
-        subst heq2
-        rfl
-      | inr h =>
-        obtain ⟨d, hstep, -⟩ := h
-        exact (no_step_of_stopped ν typeOf name (Or.inl rfl) hstep).elim
-    | inr h =>
-      obtain ⟨d, hstep, -⟩ := h
-      exact (no_step_of_stopped ν typeOf name (Or.inl rfl) hstep).elim
-  | cons s q ih =>
-    cases Relation.ReflTransGen.cases_head h₁ with
-    | inl heq =>
-      subst heq
-      cases Relation.ReflTransGen.cases_head h₂ with
-      | inl heq2 =>
-        subst heq2
-        rfl
-      | inr h =>
-        obtain ⟨d, hstep, -⟩ := h
-        exact (no_step_of_stopped ν typeOf name s₁ hstep).elim
-    | inr h =>
-      obtain ⟨d₁, hstep₁, hr₁⟩ := h
-      cases Relation.ReflTransGen.cases_head h₂ with
-      | inl heq2 =>
-        subst heq2
-        exact (no_step_of_stopped ν typeOf name s₂ hstep₁).elim
-      | inr h' =>
-        obtain ⟨d₂, hstep₂, hr₂⟩ := h'
-        have hdd : d₁ = d₂ := step_deterministic ν typeOf name hstep₁ hstep₂
-        subst hdd
-        cases hstep₁ with
-        | pop s' q' w' v' n' hn' hr' => exact ih v' c₁ c₂ hr₁ s₁ hr₂ s₂
+  rcases Relation.ReflTransGen.total_of_right_unique (r := QueueStep ν typeOf name)
+      (fun _ _ _ h₁ h₂ => step_deterministic ν typeOf name h₁ h₂) h₁ h₂ with h | h
+  · rcases Relation.ReflTransGen.cases_head h with heq | ⟨d, hstep, _⟩
+    · exact heq
+    · exact (no_step_of_stopped ν typeOf name s₁ hstep).elim
+  · rcases Relation.ReflTransGen.cases_head h with heq | ⟨d, hstep, _⟩
+    · exact heq.symm
+    · exact (no_step_of_stopped ν typeOf name s₂ hstep).elim
 
 /-- Queue executions stay inside the grammar's derivations. -/
 private theorem generates_of_rtc {A P : Type} [Fintype A] [Fintype P] (ν : A → ℕ)
