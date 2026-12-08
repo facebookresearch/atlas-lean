@@ -1,3 +1,4 @@
 # Replicator dynamics on dynamic community networks
 
-- [Dynamic balance and ESS stability of replicator dynamics with migration](dynamic-balance-and-ess-stability-of-replicator-dynamics-with-migration.md)
+- [Dynamic state-density balance with migration](dynamic-state-density-balance-with-migration.md)
+- [ESS stability of two-action games with migration](ess-stability-of-two-action-games-with-migration.md)
