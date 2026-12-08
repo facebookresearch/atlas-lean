@@ -20,25 +20,26 @@ namespace WantedExt.Biology.GastricMotilityCouplingWanted
 
 open scoped BigOperators NNReal
 
-/-- Lean index `i` labels source cell `i.val + 1`; adjacency has no wraparound. -/
+/-- The neighbours of `i` in a chain of `N` cells without wraparound: the indices `j : Fin N` with
+`j.val + 1 = i.val` or `i.val + 1 = j.val`. Lean index `i` labels cell `i.val + 1` when the cells
+are numbered from 1. -/
 def chainNeighbours (N : ℕ) (i : Fin N) : Finset (Fin N) :=
   Finset.univ.filter fun j => j.val + 1 = i.val ∨ i.val + 1 = j.val
 
-/-- The coupling map for two equally long chains of ICC and smooth-muscle cells, paired
-at the same index. The tuple order is ICC electrical current, calcium flux, IP₃ flux,
+/-- The coupling map for two chains of `N ≥ 2` ICC and smooth-muscle cells each, paired at the
+same index. The tuple order is ICC electrical current, calcium flux, IP₃ flux,
 SM electrical current, and paired ICC–SM current. End cells have one neighbour and
 interior cells have two. Voltages are real; concentrations and the fixed coefficients
 are nonnegative. Concentrations are coerced to real numbers before subtraction.
 
-The source's 42-cell chains are the instance `N = 42`. The paired current occurs only
-in the source's SM voltage equation, not its ICC voltage equation. This map takes
-supplied state coordinates; it does not specify an initial-value problem.
+This map takes supplied state coordinates; it does not specify an initial-value problem.
 
 Source: M. A. Ahmed, S. Venugopal and R. Jung, "Engaging biological oscillators through
 second messenger pathways permits emergence of a robust gastric slow-wave during
 peristalsis", PLOS Computational Biology 17(12) (2021), e1009644, Methods, Eqs. (5)–(10)
-and the paragraph following Eq. (10); Results, "Gastric motility network architecture",
-https://doi.org/10.1371/journal.pcbi.1009644. -/
+and the paragraph following Eq. (10); Results, subsection "A biologically realistic gastric
+motility network (GMN) model for the stomach", the paragraph beginning "The gastric motility
+network architecture consists of", and Fig 2, https://doi.org/10.1371/journal.pcbi.1009644. -/
 def_wanted electricalAndSecondMessengerCoupling (N : ℕ) (hN : 2 ≤ N)
     (G G_SM P_Ca P_IP3 g_coup : ℝ≥0)
     (V U : Fin N → ℝ) (c p : Fin N → ℝ≥0) :
