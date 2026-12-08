@@ -58,7 +58,7 @@ q)`, and `D ≥ 0` (neither continuity nor `Uo > 1` is assumed): `1 ≤ topVirtu
 - topVirtual r) * (1 - 1)` for every `γ : ℝ`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 and Appendix I (Lemma 21
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.5 and Appendix I (Lemma 21
 / Lemma 37; this cap-level triple with `Fu = 1` and price upper bound `Uo` is derived here). -/
 theorem lemma21_top_data {r : ℝ → ℝ} {Uo q D : ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hr0 : 0 ≤ r 0) (hcap : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ Uo * x) (hq : q ∈ Ioo (0 : ℝ) 1)
@@ -93,11 +93,14 @@ continuous on `[0, 1]`, `r(0) = 0`, price upper bound `r(x) ≤ Uo * x`, maximiz
 on `(0, v]`, strict monopoly on `(v, Uo)`), step `D ≥ 0` and new cutoff `ub ∈ (v, Uo]` with `ub
 ≤ γ`, `Uo ≤ γ'`, selection invariant `1 ≤ exp (-D) * (1 + q / odds r q)` on `[v, ub)`, the
 iteration data, and the pointwise/integral lower comparison input `hlower` on `[1, topVirtual
-r)`, concludes the weighted (E1) integral inequality for `diminishCurve r D ub`.
+r)`. Assume `1 < v`, `lam > 0` and the other-buyer conditions `hρ1` through `hκ`. Put `rb =
+diminishCurve r D ub`. With `W(x) = ∏ i ∈ s, virtualCDF (ρ i) x`, the conclusion is `∫ x in
+γ'..γ, (exp (-Q x) - exp (-Q γ')) ≤ ∫ x in 1..γ, W(x) * (virtualCDF r x * exp (-Q γ) -
+virtualCDF rb x * exp (-Q γ'))`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Algorithm 2 SUBROUTINE
-and Lemma 20 (E1); this conditional step wrapper is derived here). -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.3 (Algorithm 2 SUBROUTINE)
+and §5.5 (Lemma 20, inequality (E1)); this conditional step wrapper is derived here. -/
 theorem lemma20_E1_step {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D v lam Uo ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)

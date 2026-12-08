@@ -181,9 +181,9 @@ s, virtualCDF (ρ i) x) * (virtualCDF r x * exp (-Q γ) - virtualCDF (diminishCu
 exp (-Q γ'))`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Algorithm 2 SUBROUTINE,
-Lemma 20 (E1) and Lemma 21; this conditional curve-level form with assumed beyond-cutoff
-potential and `[v, Uo]` slack is derived here). -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.3 (Algorithm 2 SUBROUTINE)
+and §5.5 (Lemma 20 (E1) and Lemma 21); this conditional curve-level form with assumed
+beyond-cutoff potential and `[v, Uo]` slack is derived here. -/
 theorem lemma20_E1_step_lower {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D v lam Uo ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)

@@ -191,13 +191,14 @@ on `[0, 1]` with `r(0) = 0`, `1 < v < U ≤ γ`, `lam > 0`, `D ≥ 0`, `exp (-D)
 (-D)) > 0`, `(valueLaw r).real (Iio p) < 1` on `(0, U)`, linear odds `odds r p = p / lam` on
 `(0, v]`, strict monopoly `p / (1 + odds r p) < v / (1 + v / lam)` on `(v, U)`, positive
 denominator `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, and (C1) on `(0,
-sellQuantile r v)`, the curve `rb = curveOfOdds U Yb` satisfies concavity, continuity, `rb 0 =
-0`, maximizer `qb = 1 / (1 + Yb v) ∈ [0, 1]` with `rb qb = v * qb`, `1 - qb = diminishCDF D v (1
-- sellQuantile r v)`, (C1) on `(0, qb)`, and `rightSlope rb u ≤ γ` on `(0, 1)`. The pointwise
-and integral lower comparison hypotheses on `rb` remain inputs to `lemma20_E1_diminish`.
+sellQuantile r v)`, put `d = exp (-D)` and `Yb(p) = JQTopAtom.topOdds (1 - d) d p (odds r p)`.
+Then `rb = curveOfOdds U Yb` satisfies concavity, continuity, `rb 0 = 0`, maximizer `qb = 1 / (1
++ Yb v) ∈ [0, 1]` with `rb qb = v * qb`, `1 - qb = diminishCDF D v (1 - sellQuantile r v)`, (C1)
+on `(0, qb)`, and `rightSlope rb u ≤ γ` on `(0, 1)`. The pointwise and integral lower comparison
+hypotheses on `rb` remain inputs to `lemma20_E1_diminish`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.3–5.4 (Algorithm 3
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.3–5.5 (Algorithm 3
 DIMINISH, Lemmas 16.2, 18, 19; this bundled curve invariant lemma is derived here). -/
 theorem diminishBuyer_data {r : ℝ → ℝ} {lam v U γ D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
@@ -370,10 +371,12 @@ new-curve structural invariants, while the iteration data (`hvs` .. `hslack`), o
 (`hρ1` .. `hκ`), old-buyer invariants (`hmax`, `hC1`, `htop`, `hF`, `hlin`, `hrev`),
 positive-denominator conditions (`hpot`, `hl`), support-top triple (`hu'` .. `hML4_u`), and
 pointwise/integral lower comparison data on `diminishCurve r D U` (`hlower`) are taken as
-hypotheses. Concludes the weighted (E1) integral inequality between `γ'`, `γ` and `(1, γ)`.
+hypotheses. Assume also `1 < v < U ≤ γ` and `lam > 0`. Put `rb = diminishCurve r D U`. With
+`W(x) = ∏ i ∈ s, virtualCDF (ρ i) x`, the conclusion is `∫ x in γ'..γ, (exp (-Q x) - exp (-Q
+γ')) ≤ ∫ x in 1..γ, W(x) * (virtualCDF r x * exp (-Q γ) - virtualCDF rb x * exp (-Q γ'))`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Lemma 20, inequality
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.5 (Lemma 20, inequality
 (E1); this conditional curve formulation with explicit `hlower` witness input is derived here). -/
 theorem lemma20_E1_diminish {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D v lam U u' φu Fu : ℝ}
