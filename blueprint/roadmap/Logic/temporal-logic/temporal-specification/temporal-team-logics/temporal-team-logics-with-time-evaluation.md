@@ -10,21 +10,17 @@ $$
 
 evaluated on $(T, \tau, i)$ for a *stuttering temporal team* $(T, \tau)$, that is, with $\tau$ a stuttering tef for $T$ (Definitions 3.1 and 3.2): $p$ holds iff $p \in t[\tau(i, t)]$ for every $t \in T$, and $\neg p$ iff $p \notin t[\tau(i, t)]$ for every $t \in T$; $\wedge$ is conjunction; $\varphi \vee \psi$ holds iff $T$ splits as a disjoint union $T_1 \uplus T_2$ with $(T_1, \tau, i) \models \varphi$ and $(T_2, \tau, i) \models \psi$, where $\tau$ is restricted to $T_1$ and to $T_2$ (such a restriction may stutter even when $\tau$ is strictly monotone, which is why the semantics is defined on stuttering temporal teams); $\mathsf X\varphi$ holds iff $(T, \tau, i+1) \models \varphi$, and $\mathsf U$, $\mathsf W$ are evaluated along the global time $i$ as in LTL. *TeamCTL* adds the quantifiers $\exists$ and $\forall$ in front of temporal operators: $(T, \tau, i) \models \exists\varphi$ iff $(T, \tau', i) \models \varphi$ for some tef $\tau'$ of $T$ agreeing with $\tau$ up to time $i$, and dually for $\forall$; *$\exists$TeamCTL* is the fragment without the universally quantified modalities. *TeamCTL\** takes its syntax from CTL\*, with the same quantifiers $\exists$ and $\forall$ over tefs in place of path quantifiers, and *$\exists$TeamCTL\** is its fragment without $\forall$ (Section 3.2). The *Boolean disjunction* $\varphi \mathbin{\vee_{\mathrm{B}}} \psi$ holds iff $\varphi$ holds or $\psi$ holds on the same team, and TeamCTL$(\vee_{\mathrm{B}})$ adds it. $T \models_\exists \varphi$ means $(T, \tau, 0) \models \varphi$ for some initial tef $\tau$. The *model-checking problem* asks, given a formula $\varphi$ and a finite Kripke structure $\mathcal K$, whether $\mathrm{Traces}(\mathcal K) \models_\exists \varphi$, where $\mathrm{Traces}(\mathcal K)$ is the multiset with one copy of the trace $L(s_0)L(s_1)\cdots$ for each initialized path $s_0 s_1 \cdots$ of $\mathcal K$.
 
-## Depends on
+## Expansion
+
+Teams describe sets of traces directly, so these logics express hyperproperties without trace quantifiers. With the unique initial *synchronous* tef, in which all traces advance in lockstep, TeamLTL is the synchronous team semantics of Krebs, Meier, Virtema and Zimmermann; on singleton teams it coincides with LTL. Further atoms, such as dependence atoms $\mathrm{dep}(\varphi_1, \ldots, \varphi_n, \psi)$ and inclusion atoms $\varphi_1 \ldots \varphi_n \subseteq \psi_1 \ldots \psi_n$ with propositional arguments, extend the logics.
+
+Statement prerequisites:
 
 - [Formulas of linear temporal logic](../../linear-temporal-logic/formula.md)
 - [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
 - [CTL formulas](../../computation-tree-logic/formula.md)
 - [State formulas of CTL$^{\ast}$](../../ctl/ctl-state-and-path-formulas/state-formula.md)
 - [Path formulas of CTL$^{\ast}$](../../ctl/ctl-state-and-path-formulas/path-formula.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Teams describe sets of traces directly, so these logics express hyperproperties without trace quantifiers. With the unique initial *synchronous* tef, in which all traces advance in lockstep, TeamLTL is the synchronous team semantics of Krebs, Meier, Virtema and Zimmermann; on singleton teams it coincides with LTL. Further atoms, such as dependence atoms $\mathrm{dep}(\varphi_1, \ldots, \varphi_n, \psi)$ and inclusion atoms $\varphi_1 \ldots \varphi_n \subseteq \psi_1 \ldots \psi_n$ with propositional arguments, extend the logics.
 
 ## Sources
 
