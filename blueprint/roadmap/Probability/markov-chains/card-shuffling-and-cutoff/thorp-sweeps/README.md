@@ -1,7 +1,9 @@
 # Thorp sweeps
 
 - [Quantitative all-grid moment estimate under scalar and perturbation bounds](all-grid-quantitative-moment.md)
-- [Binary coordinate-sweep contraction, sign, and fixed-sweep mixing](binary-sweep-contraction-and-mixing.md)
+- [Operator-norm contraction for a binary coordinate sweep](binary-sweep-operator-power-contraction.md)
+- [The sign of a binary coordinate sweep has mean zero](binary-sweep-expected-sign-zero.md)
+- [Fixed-sweep total-variation mixing on binary slots](fixed-sweep-binary-total-variation-mixing.md)
 - [Butterfly routing and representation estimates for coordinate sweeps](butterfly-routing-and-representation-estimates.md)
 - [Conditional sweep moments on perturbed product grids](conditional-perturbed-grid-moments.md)
 - [Fourier bounds from complementary partial-permutation coset caps](fourier-bound-from-coset-caps.md)
