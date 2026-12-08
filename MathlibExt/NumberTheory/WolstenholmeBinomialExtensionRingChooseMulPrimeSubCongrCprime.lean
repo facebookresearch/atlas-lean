@@ -21,8 +21,9 @@ import MathlibExt.NumberTheory.WolstenholmeBinomialCongruence
 
 The finite-difference correction is expressed using symmetrized falling-factorial
 coefficients. For prime `p`, natural `m, k` with `m + 1 < p`, and integer `n`, the
-remainder vanishes when `Ring.choose n (m + 1) = 0` and otherwise satisfies the
-valuation bound of Theorem 4.
+remainder is zero, or `Ring.choose n (m + 1) ≠ 0` and the remainder satisfies the
+valuation bound of Kehila's Theorem 4; in particular it vanishes when
+`Ring.choose n (m + 1) = 0`.
 
 ## References
 
