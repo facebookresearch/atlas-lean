@@ -23,51 +23,58 @@ open scoped Topology
 
 local instance assignmentSpace (N : ℕ) : MeasurableSpace (Finset (Fin N)) := ⊤
 
-/-- Arm `1` is the treated set; arm `0` is its complement. -/
+/-- **Treatment arm.** Arm `1` is the treated set; arm `0` is its complement. -/
 def arm {N : ℕ} (S : Finset (Fin N)) (z : Fin 2) : Finset (Fin N) :=
   if z = 1 then S else Sᶜ
 
-/-- Retain an observed outcome and predict a missing potential outcome. -/
+/-- **Imputed potential outcome.** Retain an observed outcome and predict a missing potential
+outcome. -/
 noncomputable def imputedOutcome {N k : ℕ} (y : Fin 2 → Fin N → ℝ)
     (x : Fin N → Fin k → ℝ) (μ : Fin 2 → (Fin k → ℝ) → ℝ)
     (S : Finset (Fin N)) (z : Fin 2) (i : Fin N) : ℝ :=
   if i ∈ arm S z then y z i else μ z (x i)
 
-/-- The generalized Oaxaca–Blinder imputation estimator, equation (1). -/
+/-- **Generalized Oaxaca–Blinder estimator.** The generalized Oaxaca–Blinder imputation
+estimator, equation (1). -/
 noncomputable def generalizedOaxacaBlinder {N k : ℕ} (y : Fin 2 → Fin N → ℝ)
     (x : Fin N → Fin k → ℝ) (μ : Fin 2 → (Fin k → ℝ) → ℝ)
     (S : Finset (Fin N)) : ℝ :=
   ate (imputedOutcome y x μ S 0) (imputedOutcome y x μ S 1)
 
-/-- Prediction unbiasedness is an arm-wise calibration identity, not an expectation. -/
+/-- **Prediction unbiasedness.** Prediction unbiasedness is an arm-wise calibration identity, not
+an expectation. -/
 def predictionUnbiased {N k : ℕ} (y : Fin 2 → Fin N → ℝ)
     (x : Fin N → Fin k → ℝ) (μ : Fin 2 → (Fin k → ℝ) → ℝ)
     (S : Finset (Fin N)) : Prop :=
   ∀ z, (∑ i ∈ arm S z, μ z (x i)) = ∑ i ∈ arm S z, y z i
 
-/-- Affine arm-specific predictions with covariates centered at the population mean. -/
+/-- **Mean-centered affine predictions.** Affine arm-specific predictions with covariates
+centered at the population mean. -/
 noncomputable def centeredAffine {N k : ℕ} (x : Fin N → Fin k → ℝ)
     (α : Fin 2 → ℝ) (β : Fin 2 → Fin k → ℝ)
     (z : Fin 2) (v : Fin k → ℝ) : ℝ :=
   α z + ∑ j, β z j * (v j - popMean (fun i => x i j))
 
-/-- The allocation fraction of an arm. -/
+/-- **Allocation fraction of an arm.** `n₁ / N` for arm `1` and `(N - n₁) / N` for arm `0`. -/
 noncomputable def allocation (N n₁ : ℕ) (z : Fin 2) : ℝ :=
   (if z = 1 then (n₁ : ℝ) else ((N - n₁ : ℕ) : ℝ)) / N
 
-/-- The empirical error process under complete randomization. -/
+/-- **Empirical error process.** Under complete randomization,
+`N^{-1/2} ∑_i f(i) (𝟙(i ∈ arm z) / allocation z - 1)`. -/
 noncomputable def errorProcess {N : ℕ} (n₁ : ℕ) (S : Finset (Fin N))
     (z : Fin 2) (f : Fin N → ℝ) : ℝ :=
   (∑ i, f i * ((if i ∈ arm S z then (1 : ℝ) else 0) / allocation N n₁ z - 1)) /
     Real.sqrt N
 
-/-- Convergence to zero in probability for changing finite populations, using `randExp`. -/
+/-- **Vanishing in probability under complete randomization.** For every `ε > 0`, the
+probability under complete randomization with `n₁` treated units that `|R_n| > ε` tends to `0`. -/
 def vanishes (N n₁ : ℕ → ℕ) (R : (n : ℕ) → Finset (Fin (N n)) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → Tendsto
     (fun n => randExp (n₁ n) (fun S => if ε < |R n S| then (1 : ℝ) else 0))
     atTop (𝓝 0)
 
-/-- The uniform assignment law on treated sets of the specified size. -/
+/-- **Uniform assignment law.** The uniform assignment law on treated sets of the specified
+size. -/
 noncomputable def assignmentLaw (N n₁ : ℕ) : Measure (Finset (Fin N)) :=
   Measure.uniformOfFinset ((univ : Finset (Fin N)).powersetCard n₁)
 
@@ -82,7 +89,8 @@ theorem assignmentLaw_probability (N n₁ : ℕ) (h : n₁ ≤ N) :
     exact (Nat.choose_pos h).ne'
   · simp
 
-/-- Generalized Oaxaca–Blinder imputation, model standardization under prediction
+/-- **Model standardization and residual expansion of the generalized Oaxaca–Blinder
+estimator.** Generalized Oaxaca–Blinder imputation, model standardization under prediction
 unbiasedness, and its residual expansion under complete randomization. Fitted prediction
 functions may depend on the assignment; reference prediction functions are deterministic.
 Constant arm means recover the difference in means. Mean-centered affine fits satisfying
