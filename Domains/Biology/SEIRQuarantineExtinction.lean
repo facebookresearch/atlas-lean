@@ -19,13 +19,15 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 /-!
 # Extinction for a closed SEIR model with exposed-stage transmission and quarantine
 
-For the seven-compartment SEIR model with exposed-stage transmission and susceptible
-quarantine of Ben Fredj and Chérif, the exposed and infected compartments tend to zero along
-every global solution with nonnegative initial compartments and total population `N` when the
-basic reproduction number `R₀ = ρ(F V⁻¹)` is below one (`tendsto_zero_of_R0_lt_one`). Since
-`S ≤ N` along such solutions, the infected subsystem is bounded above by the linear Metzler
-system `F - V`, whose Perron root is negative when `R₀ < 1`; a positive left Perron vector
-then gives an exponentially decaying linear Lyapunov function.
+For positive total population `N`, positive contact, progression, recovery and mortality
+rates and a nonnegative quarantine rate, the exposed and infected compartments of the
+seven-compartment SEIR model with exposed-stage transmission and susceptible quarantine of
+Ben Fredj and Chérif tend to zero along every solution on `[0, ∞)` with nonnegative initial
+compartments summing to `N` when the basic reproduction number `R₀ = ρ(F V⁻¹)` is below one
+(`tendsto_zero_of_R0_lt_one`). Since `S ≤ N` along such solutions, the infected subsystem is
+bounded above by the linear Metzler system `F - V`, whose Perron root is negative when
+`R₀ < 1`; a positive left Perron vector then gives an exponentially decaying linear Lyapunov
+function.
 
 Source: H. Ben Fredj and F. Chérif, "Novel Corona virus disease infection in Tunisia:
 mathematical model and the impact of the quarantine strategy", arXiv:2004.10321 (2020),
