@@ -18,11 +18,13 @@ In particular:
 
 ## Depends on
 
-- [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
+- [Membrane Field](membrane-field.md)
+- [Shunting Inhibitory](shunting-inhibitory.md)
+- [Total Conductance](total-conductance.md)
 
 ## Proof depends on
 
-- [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
+- [Conductance-based synapses: total conductance, time-constant bound and reversal-interval invariance](synaptic-conductance-current.md)
 
 ## Sources
 
