@@ -21,3 +21,8 @@ Ordered dictionaries: binary search trees and their balanced variants (AVL, red-
 - [Dynamic optimality via fixed-start offline minima](is-dynamically-optimal-iff-forall-offlin.md)
 - [Serving repeated requests to the root without moves](serves-replicate-nil-of-root.md)
 - [Offline minimum for repeated requests to the root](is-offline-minimum-replicate-iff-cost-eq.md)
+- [Distribution-Sensitive Bounds for Self-Adjusting BSTs](distribution-sensitive-bst-bounds/README.md)
+- [Pattern-Avoiding Access in Binary Search Trees](pattern-avoiding-bst-access/README.md)
+- [Tango Trees and O(log log n)-Competitive BSTs](tango-trees-and-loglog-competitive-bsts/README.md)
+- [The Geometric View of Binary Search Tree Access](geometric-view-of-bst-access/README.md)
+- [Wilber's Interleave and Funnel Lower Bounds](wilber-and-funnel-lower-bounds/README.md)

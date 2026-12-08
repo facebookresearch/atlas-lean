@@ -685,39 +685,6 @@ private theorem jacobian_p_zero (a b c p q : ℝ) :
   · change b * (1 - 0 - c * p) - b * 0 = b * (1 - c * p)
     simp only [sub_zero, mul_zero]
 
--- The complex spectrum of an upper triangular real `2 × 2` matrix is its diagonal.
-private theorem mem_spectrum_triangular (α β γ : ℝ) (z : ℂ) :
-    z ∈ spectrum ℂ ((!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).map (algebraMap ℝ ℂ)) ↔
-      z = α ∨ z = γ := by
-  rw [mem_spectrum_iff_isCharRoot, IsCharRoot, Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
-  push_cast
-  constructor
-  · intro h
-    have : (z - α) * (z - γ) = 0 := by linear_combination h
-    rcases mul_eq_zero.1 this with h | h
-    · left; linear_combination h
-    · right; linear_combination h
-  · rintro (rfl | rfl) <;> ring
-
--- The trace–determinant type of an upper triangular matrix with real diagonal `α`, `γ`.
-private theorem linearType_triangular (α β γ : ℝ) :
-    (α < 0 → γ < 0 → linearType (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).trace
-      (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).det = .stableNode) ∧
-    (0 < α → 0 < γ → linearType (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).trace
-      (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).det = .unstableNode) ∧
-    (α * γ < 0 → linearType (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).trace
-      (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).det = .saddle) ∧
-    (γ = 0 → linearType (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).trace
-      (!![α, β; 0, γ] : Matrix (Fin 2) (Fin 2) ℝ).det = .degenerate) := by
-  simp only [Matrix.trace_fin_two_of, Matrix.det_fin_two_of, mul_zero, sub_zero]
-  refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_, fun h => ?_, fun h => ?_⟩
-  · rw [linearType_eq_stableNode_iff]
-    exact ⟨mul_pos_of_neg_of_neg h1 h2, by linarith, by nlinarith [sq_nonneg (α - γ)]⟩
-  · rw [linearType_eq_unstableNode_iff]
-    exact ⟨mul_pos h1 h2, by linarith, by nlinarith [sq_nonneg (α - γ)]⟩
-  · rwa [linearType_eq_saddle_iff]
-  · rw [linearType_eq_degenerate_iff, h, mul_zero]
-
 -- For `a, b, c, q > 0`, at an interior equilibrium the off-diagonal product is positive, the
 -- `(1, 1)` entry is negative, and the determinant is `b x y (2 A₁ x + A₂) / (1 + q y)`.
 private theorem interior_jacobian (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 0 < q) {x : ℝ}
@@ -756,20 +723,6 @@ private theorem interior_jacobian (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 0
   rw [hy_def]
   ring
 
--- Classification from a positive off-diagonal product and a negative `(1, 1)` entry.
-private theorem linearType_of_offDiag (M : Matrix (Fin 2) (Fin 2) ℝ) (h01 : 0 < M 0 1 * M 1 0)
-    (h11 : M 1 1 < 0) :
-    (M.det < 0 → linearType M.trace M.det = .saddle) ∧
-    (0 < M.det → linearType M.trace M.det = .stableNode) ∧
-    (M.det = 0 → linearType M.trace M.det = .degenerate ∧ M.trace < 0) := by
-  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
-  refine ⟨fun h => (linearType_eq_saddle_iff).2 h, fun h => ?_, fun h => ?_⟩
-  · have h00 : M 0 0 < 0 := by nlinarith
-    exact (linearType_eq_stableNode_iff).2
-      ⟨h, by linarith, by nlinarith [sq_nonneg (M 0 0 - M 1 1)]⟩
-  · have h00 : M 0 0 < 0 := by nlinarith
-    exact ⟨(linearType_eq_degenerate_iff).2 h, by linarith⟩
-
 end Linearization
 
 section Stability
@@ -791,7 +744,7 @@ private theorem interior_stability (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 
         (jacobian a b c p q x (1 - c * x)).det = .degenerate ∧
       (jacobian a b c p q x (1 - c * x)).trace < 0) := by
   obtain ⟨h01, h11, hdet⟩ := interior_jacobian ha hb hc hq hmem
-  obtain ⟨hs, hn, hdg⟩ := linearType_of_offDiag _ h01 h11
+  obtain ⟨hs, hn, hdg⟩ := linearType_of_mul_offDiag_nonneg _ h01.le h11
   obtain ⟨hx, hy, -, hquad⟩ := (mem_interiorEquilibria_iff hb hq x _).1 hmem
   have hd : 0 < 1 + q * (1 - c * x) := by positivity
   have hbxy : 0 < b * x * (1 - c * x) := by positivity
@@ -1220,7 +1173,9 @@ private theorem transcritical (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 
       (1 - c) * (1 / c - p) * (s * (X c - Z c)) := by
     linear_combination (s * (X c - Z c)) * hYid
   have hbXA : 0 < b * X c * quadA a c q := by positivity
-  have hE1 := linearType_triangular (p - 1) (-a) (b * (1 - c))
+  have hE1 := linearType_of_triangular (M := !![p - 1, -a; 0, b * (1 - c)]) (Or.inr rfl)
+  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.empty_val', Matrix.cons_val_fin_one] at hE1
   rw [← jacobian_one_zero a b c p q] at hE1
   refine ⟨hP11, equilibria_near_one hb hp hq hA (hfac c hP1.le) hr1 hr4 hP8.ne'
     (fun t ht hZt => ?_), ?_, ?_, fun hc1 => ?_, fun hc1 => ?_⟩
@@ -1809,8 +1764,11 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
     exact interiorEquilibria_c_one ha hb hp hq
   · -- linearization and stability
     intro c q hc hq
-    have hE1 := linearType_triangular (p - 1) (-a) (b * (1 - c))
-    have hE2 := linearType_triangular (p * (1 - p)) (-(p * a)) (b * (1 - c * p))
+    have hE1 := linearType_of_triangular (M := !![p - 1, -a; 0, b * (1 - c)]) (Or.inr rfl)
+    have hE2 := linearType_of_triangular
+      (M := !![p * (1 - p), -(p * a); 0, b * (1 - c * p)]) (Or.inr rfl)
+    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.empty_val', Matrix.cons_val_fin_one] at hE1 hE2
     rw [← jacobian_one_zero a b c p q] at hE1
     rw [← jacobian_p_zero a b c p q] at hE2
     have hcp : ∀ h : p < 1 / c, 0 < 1 - c * p := fun h => by
@@ -1825,7 +1783,7 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
       fun h => hE2.2.2.1 (mul_neg_of_pos_of_neg (mul_pos hp (by linarith))
         (mul_neg_of_pos_of_neg hb (hcp' h))),
       fun x hmem => interior_stability ha hb hc hq hmem⟩
-    · rw [jacobian_one_zero]; exact mem_spectrum_triangular _ _ _ z
-    · rw [jacobian_p_zero]; exact mem_spectrum_triangular _ _ _ z
+    · rw [jacobian_one_zero]; exact mem_spectrum_iff_of_triangular (Or.inr rfl) z
+    · rw [jacobian_p_zero]; exact mem_spectrum_iff_of_triangular (Or.inr rfl) z
 
 end Domains.Biology.Dynamics.AlleeFearCompetition

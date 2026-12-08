@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LiouvilleBinaryCorrelationAIMAnalyticNumberTheoryProblem34Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "383f61416c17ec2e452d9d38b73aa47a1eeafec0d73e1d68f082873500a0051a", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f575a2305b6d2f79e0abe50b6beda3b38d0722e6b3d4620372a616ec91aeb3fd"}
+  ]
+}

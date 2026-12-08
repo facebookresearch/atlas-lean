@@ -29,6 +29,8 @@ public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSupe
 public import MathlibExt.NumberTheory.RobinExceptionalCount
 public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMulLogDivMonotoneOn
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
+public import MathlibExt.NumberTheory.RobinKanekoLagariasHarmonicExtensionMulLogDivSqLtDeriv
 
 namespace MetaMathlibExt
 
@@ -144,16 +146,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-/-- **Lower bound for the derivative $H'(x)$.** With $H$ the real extension of the harmonic numbers
-and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H'(x) > \frac{H(x) \log H(x)}{x^2}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 10 (`integers-2026-A86-lem-10`).
--/
-public theorem_wanted harmonicExtension_mul_log_div_sq_lt_deriv (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x * log (harmonicExtension x) / x ^ 2 < deriv harmonicExtension x
-
 /-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
 $p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
 the Meissel–Mertens constant. For all natural numbers $k$ and $j$ with $1 \le j \le k + 1$,
@@ -215,30 +207,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : �
         exp eulerMascheroniConstant *
           log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
             log (Nat.nth Nat.Prime (j - 1)))
-
-/-- **Eventual bound for $C(k)B(k)$ by $e^\gamma \log\log$ of a primorial quotient.** Let $p_\ell$
-denote the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the
-Euler–Mascheroni constant, $c_1$ the Meissel–Mertens constant and $p\#$ the product of all primes
-at most $p$. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
-$L(k) = (k+1)(\log(k+1) + \log\log(k+1))$, $L^-(k) = (k+1)(\log(k+1) + \log\log(k+1) - 1)$ and
-$$C(k) = \log L(k) \cdot \exp\Bigl(c_1 - \frac{1}{p_j} + \frac{5}{\log L^-(k)}\Bigr),
-\qquad B(k) = \prod_{\substack{1 \le \ell \le k+1 \\ \ell \ne j}} \frac{p_\ell^2}{p_\ell^2 - 1}.$$
-Then there is $K \in \mathbb{N}$ such that for every $k \ge K$,
-$$C(k)\,B(k) < e^{\gamma} \log\log\frac{p_{k+1}\#}{p_j}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 2
-(`integers-2026-A86-thm-2`). -/
-public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_log (j : ℕ)
-    (hj : 1 ≤ j) (hj3 : j ≤ 3) :
-    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
-      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
-          exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-            5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1))) *
-          ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-            (Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 / ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 - 1) <
-        exp eulerMascheroniConstant *
-          log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1)))
 
 
 end

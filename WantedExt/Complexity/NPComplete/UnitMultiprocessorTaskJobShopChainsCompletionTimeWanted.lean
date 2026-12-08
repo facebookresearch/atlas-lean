@@ -24,11 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Logic.Relation
-public import WantedExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopMakespanWanted
+public import CSLibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopChainsCompletionTimeDefs
 
 @[expose] public section
 
@@ -60,7 +56,7 @@ processor and consecutive tasks of a job require different processors. Membershi
 start times are a certificate.
 
 The instance, tasks, well-formedness and schedules are those of
-`UnitMultiprocessorTaskJobShopMakespanWanted` (`JMPT2|p_ij = 1|C_max`): the instance
+`UnitMultiprocessorTaskJobShopMakespanDefs` (`JMPT2|p_ij = 1|C_max`): the instance
 `UnitMultiPurposeJobShopInstance` (the number `m` of processors, the jobs as lists of their tasks,
 each task given by the list of processors it requires, and in the last place the bound `K`), its
 `WellFormed` (`m = 2`, every job has a task, every processor set is nonempty and lies in
@@ -81,54 +77,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: a `JMPT2|p_ij = 1|C_max` instance (`m`, the jobs, and the bound `K`, here on the
-total completion time) and the arcs `(j, j')` of the chains, `j` the immediate predecessor of
-`j'`. -/
-abbrev UnitMultiprocessorTaskJobShopChainsCompletionTimeInstance :=
-  UnitMultiPurposeJobShopInstance × List (ℕ × ℕ)
-
-/-- The arc relation of the chains: `j` is the immediate predecessor of `j'` when the pair
-`(j, j')` is listed. -/
-def Arc (i : UnitMultiprocessorTaskJobShopChainsCompletionTimeInstance)
-    (j j' : Fin i.1.2.1.length) : Prop :=
-  ((j : ℕ), (j' : ℕ)) ∈ i.2
-
-/-- Well-formedness of an instance: a well-formed `JMPT2|p_ij = 1|C_max` instance (`m = 2`,
-every job nonempty, every processor set nonempty in `{1, 2}`), every arc names two jobs, no two
-distinct arcs share their tail (at most one immediate successor) or their head (at most one
-immediate predecessor), and the arcs have no cycle. -/
-def WellFormed (i : UnitMultiprocessorTaskJobShopChainsCompletionTimeInstance) : Prop :=
-  UnitMultiprocessorTaskJobShopMakespan.WellFormed i.1 ∧
-    (∀ a ∈ i.2, a.1 < i.1.2.1.length ∧ a.2 < i.1.2.1.length) ∧
-    (∀ a ∈ i.2, ∀ b ∈ i.2, a.1 = b.1 → a = b) ∧
-    (∀ a ∈ i.2, ∀ b ∈ i.2, a.2 = b.2 → a = b) ∧
-    ∀ j, ¬ Relation.TransGen (Arc i) j j
-
-/-- Some unit-time multiprocessor-task job-shop schedule meets the chains and has total
-completion time at most `K`: the first task of a job starts no earlier than the last task of its
-immediate predecessor completes, and the completion times `C j` (the completion times of the last
-tasks) sum to at most `K`. -/
-def UnitMultiprocessorTaskJobShopChainsCompletionTimeFeasible
-    (i : UnitMultiprocessorTaskJobShopChainsCompletionTimeInstance) : Prop :=
-  ∃ σ : Operation i.1 → ℕ, IsUnitMPTSchedule i.1 σ ∧
-    (∀ j j', Arc i j j' → ∀ (k : Fin (i.1.2.1.get j).length)
-      (k' : Fin (i.1.2.1.get j').length), k.1 + 1 = (i.1.2.1.get j).length → k'.1 = 0 →
-        σ ⟨j, k⟩ + 1 ≤ σ ⟨j', k'⟩) ∧
-    ∃ C : Fin i.1.2.1.length → ℕ,
-      (∀ j (k : Fin (i.1.2.1.get j).length), k.1 + 1 = (i.1.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + 1) ∧
-      ∑ j, C j ≤ i.1.2.2
-
-open Classical in
-/-- MULTIPROCESSOR-TASK JOB SHOP `JMPT2|chains;p_ij=1|ΣC_i` as a decision problem over
-bitstrings. -/
-noncomputable def unitMultiprocessorTaskJobShopChainsCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitMultiprocessorTaskJobShopChainsCompletionTimeInstance) x with
-  | some i => decide (WellFormed i ∧ UnitMultiprocessorTaskJobShopChainsCompletionTimeFeasible i)
-  | none => false
 
 /-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|chains;p_ij=1|ΣC_i` belongs to NP.** A yes-instance has
 a polynomially bounded certificate checkable in polynomial time. -/
