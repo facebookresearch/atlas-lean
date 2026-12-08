@@ -1,7 +1,7 @@
 # Products of periodic subgroups
 
 - [Kourovka Problem 16.38 (subgroups inside a product of periodic subgroups)](subgroup-in-periodic-product-is-periodic.md)
-- [Subgroups inside a product of two periodic subgroups of a soluble group are periodic](subgroup-in-periodic-product-is-periodic-2.md)
+- [Kourovka 16.38 on subgroups inside a product of two periodic subgroups, as a statement](subgroup-in-periodic-product-is-periodic-2.md)
 - [Divisible abelian p-groups of finite rank](is-divisible-abelian-pgroup-finite-rank.md)
 - [Kourovka Problem 1.78 (products of divisible abelian p-groups of finite rank)](product-of-divisible-abelian-pgroups.md)
 - [Sesekin's theorem on products of divisible abelian p-groups](product-of-divisible-abelian-pgroups-hol.md)

@@ -1,4 +1,4 @@
-# Kourovka Problem 11.21 has a negative answer
+# Negation of Kourovka Problem 11.21, as a statement
 
 There are a prime $p$ and a formation
 $\mathfrak F$ all of whose members are $p$-groups such that for every set $W$ of laws, words in the
