@@ -33,7 +33,7 @@ groups and the 230 space groups.
 For smooth manifolds of arbitrary finite dimension, start with [differential topology](differential-geometry/differentiable-manifolds/differential-topology/README.md).
 [Synthetic differential geometry](differential-geometry/synthetic-differential-geometry/README.md) instead studies
 infinitesimal geometry in categories and toposes, together with its well-adapted smooth models.
-[Riemannian and Finsler geometry](differential-geometry/differentiable-manifolds/riemannian-geometry/README.md)
+[Riemannian geometry](differential-geometry/differentiable-manifolds/riemannian-geometry/README.md)
 has the [Hopf–Rinow theorem](differential-geometry/differentiable-manifolds/riemannian-geometry/hopf-rinow-theorem/README.md), the
 [sphere theorem](differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/README.md) for compact simply connected strictly quarter-pinched
 manifolds and [Mostow rigidity](metric-geometry/hyperbolic-geometry/mostow-rigidity-theorem/README.md) for lattices in
