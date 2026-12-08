@@ -20,8 +20,10 @@ namespace WantedExt.Biology.MultisensoryCausalInferenceWanted
 
 open MeasureTheory ProbabilityTheory
 
-/-- Source locations, ordered visual then auditory; `true` denotes a common cause
-and `false` separate causes. The Gaussian argument is the variance. -/
+/-- Law of the source locations, ordered visual then auditory: for `true` (common cause), one
+location drawn from the Gaussian with mean `μP` and variance `σP²` and used for both coordinates;
+for `false` (separate causes), two independent draws from that Gaussian. The Gaussian argument is
+the variance. -/
 noncomputable def sourceLaw (common : Bool) (μP σP : ℝ) : Measure (ℝ × ℝ) :=
   let prior := gaussianReal μP (σP ^ 2).toNNReal
   if common then prior.map (fun s => (s, s)) else prior.prod prior
@@ -30,7 +32,9 @@ noncomputable def sourceLaw (common : Bool) (μP σP : ℝ) : Measure (ℝ × �
 noncomputable def observationLaw (σV σA : ℝ) (s : ℝ × ℝ) : Measure (ℝ × ℝ) :=
   (gaussianReal s.1 (σV ^ 2).toNNReal).prod (gaussianReal s.2 (σA ^ 2).toNNReal)
 
-/-- Conditional observation density in visual–auditory coordinate order. -/
+/-- Conditional observation density in visual–auditory coordinate order: the product of the Gaussian
+density with mean `s.1` and variance `σV²` at `x.1` and the Gaussian density with mean `s.2` and
+variance `σA²` at `x.2`. -/
 noncomputable def observationDensity (σV σA : ℝ) (s x : ℝ × ℝ) : ℝ :=
   gaussianPDFReal s.1 (σV ^ 2).toNNReal x.1 *
     gaussianPDFReal s.2 (σA ^ 2).toNNReal x.2
