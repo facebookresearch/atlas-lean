@@ -1,6 +1,5 @@
-# Ancestral selection graph of a sample
+# Existence of the ancestral selection graph law of a sample
 
-**Existence of the ancestral selection graph law of a sample.**
 For a sample of `n ≥ 1` individuals, scaled selection coefficient `σ ≥ 0`, scaled mutation
 rate `ϑ ≥ 0`, and mutation probabilities `ν` summing to one, there is a backward graphical
 law, independent of types, for the random graph of their potential ancestral lines. It starts
