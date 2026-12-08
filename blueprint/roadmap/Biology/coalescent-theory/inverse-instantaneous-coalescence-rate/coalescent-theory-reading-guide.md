@@ -130,7 +130,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [Efficient Bayesian Species Tree Inference under the Multispecies Coalescent](<https://doi.org/10.1093/sysbio/syw119>). *Systematic Biology*.
 - [Decomposing the Site Frequency Spectrum: The Impact of Tree Topology on Neutrality Tests](<https://doi.org/10.1534/genetics.116.188763>). *Genetics*.
-- [Distance-based species tree estimation under the coalescent: Information-theoretic trade-off between number of loci and sequence length](<https://doi.org/10.1214/16-aap1273>). *The Annals of Applied Probability*. Cited on the roadmap: [Number of loci needed to detect a short branch from sequence distances](../../phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/species-trees-under-the-coalescent-and-gene-transfer/loci-versus-sequence-length-tradeoff-under-the-multispecies-coalescent/number-of-loci-needed-to-detect-a-short-branch-from-distances.md).
+- [Distance-based species tree estimation under the coalescent: Information-theoretic trade-off between number of loci and sequence length](<https://doi.org/10.1214/16-aap1273>). *The Annals of Applied Probability*. Cited on the roadmap: [Number of loci needed to detect a short branch from sequence distances](../../phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/species-trees-under-the-coalescent-and-gene-transfer/loci-versus-sequence-length-tradeoff-under-the-multispecies-coalescent/lower-bound-on-loci-to-detect-a-short-branch.md).
 
 ### 2018
 
