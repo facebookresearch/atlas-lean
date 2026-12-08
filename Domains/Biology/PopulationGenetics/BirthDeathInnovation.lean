@@ -35,7 +35,7 @@ its member disappears, and new singletons arise at rate `ν`. The model is the l
 
 ## Main results
 
-* `bdim_equilibrium`: for `N ≥ 2` and positive rates, `bdimEquilibrium` is the unique
+* `bdim_equilibrium_spec`: for `N ≥ 2` and positive rates, `bdimEquilibrium` is the unique
   equilibrium of the master BDIM, it is positive, the total `F = ∑ f i` of every solution obeys
   `F' = ν - del 1 f 1`, and the equilibrium is globally exponentially stable, with explicit rate
   and constants. For the simple BDIM with `θ = b / d`, `f i = (ν / b) θ ^ i / i`, the
@@ -547,7 +547,7 @@ the remarks after Proposition 2 (a balanced simple BDIM has a power law of degre
 asymptotic of degree other than `-1` rules out a simple BDIM). Derived here: the positivity of the
 equilibrium and of the frequencies, the rate `c`, the constant `K` and the `ε`–`η` clause, and the
 exact power-law clause for `N ≥ 3`. -/
-theorem bdim_equilibrium {N : ℕ} (hN : 2 ≤ N) {ν : ℝ} (hν : 0 < ν) :
+theorem bdim_equilibrium_spec {N : ℕ} (hN : 2 ≤ N) {ν : ℝ} (hν : 0 < ν) :
     (∀ lam del : ℕ → ℝ, (∀ i ∈ Ico 1 N, 0 < lam i) → (∀ i ∈ Icc 1 N, 0 < del i) →
       let fEq := bdimEquilibrium lam del ν
       let FEq := ∑ i ∈ Icc 1 N, fEq i
