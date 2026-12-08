@@ -176,7 +176,7 @@ These 99 publications are ordered by year. A link to a mathematical article iden
 ### 2023
 
 - [Large Deviation Principle and Thermodynamic Limit of Chemical Master Equation via Nonlinear Semigroup](<https://doi.org/10.1137/22m1505633>). *Multiscale Modeling & Simulation*.
-- [Slowest first passage times, redundancy, and menopause timing](<https://doi.org/10.1007/s00285-023-01921-9>). *Journal of Mathematical Biology*. Cited on the roadmap: [Fréchet-type limit of the slowest first passage times under power-law decay](../systems-biology/stochastic-biochemical-dynamics/slowest-first-passage-times/frechet-type-limit-of-the-slowest-first-passage-times.md).
+- [Slowest first passage times, redundancy, and menopause timing](<https://doi.org/10.1007/s00285-023-01921-9>). *Journal of Mathematical Biology*. Cited on the roadmap: [Fréchet-type limit of the slowest first passage times under power-law decay](../systems-biology/stochastic-biochemical-dynamics/slowest-first-passage-times/power-law-slowest-first-passage-times-limit-law.md).
 - [Stochastic Reaction Networks Within Interacting Compartments](<https://doi.org/10.1007/s11538-023-01185-w>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Recurrence and stationary law of reaction networks within interacting compartments](../systems-biology/stochastic-biochemical-dynamics/reaction-networks-in-interacting-compartments/recurrence-and-stationary-law-of-reaction-networks-in-compartments.md).
 
 ### 2024
