@@ -19,4 +19,3 @@ Drori–Teboulle Gram-matrix SDP lifting of worst-case optimization analysis, ex
 - [One-dimensional Huber extremal function for one-step gradient descent](one-dimensional-huber-extremal-function-for-one-step-gd.md)
 - [Exact one-step Drori–Teboulle PEP worst-case bound](exact-one-step-drori-teboulle-pep-value.md)
 - [Potential-function and Lyapunov PEP formulation](lyapunov-and-potential-function-pep-formulation.md)
-- [Optimal algorithm design via bilinear PEP minimization](optimal-method-design-via-bilinear-pep-frontier.md)
