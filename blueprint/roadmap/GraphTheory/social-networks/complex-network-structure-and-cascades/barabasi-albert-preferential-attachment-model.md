@@ -1,6 +1,6 @@
 # Barabási–Albert preferential attachment model
 
-The rigorous Bollobás–Riordan–Spencer–Tusnády (LCD) formulation of the **Barabási–Albert preferential attachment model** constructs a growing random multigraph sequence $(G_m^{(t)})_{t \ge 1}$ with integer parameter $m \ge 1$ in which each arriving vertex attaches $m$ edges sequentially to existing vertices (or itself) with probabilities proportional to current degrees.
+The rigorous Bollobás–Riordan–Spencer–Tusnády (LCD) formulation of the **Barabási–Albert preferential attachment model** with integer parameter $m \ge 1$ is the sequence of laws $(P_t)_{t \ge 0}$ of the growing random multigraph $G_m^{(t+1)}$ with $t + 1$ vertices and $m(t + 1)$ edges (loops and multiple edges allowed, each new edge oriented out of the vertex that adds it): $P_0$ is the single vertex with $m$ loops, and $G_m^{(t+2)}$ arises from $G_m^{(t+1)}$ by adding one vertex whose $m$ edges are attached one at a time, the $j$-th of them ($0 \le j < m$) to a vertex $w$ with probability $\bigl(d_j(w) + [w \text{ is the arriving vertex}]\bigr)/(2E_j + 1)$, where $d_j$ is the degree (a loop counting twice) in the graph formed by the old edges and the first $j$ new edges, and $E_j = m(t + 1) + j$ is the number of edges already present; every other configuration has probability $0$.
 
 ## Expansion
 
