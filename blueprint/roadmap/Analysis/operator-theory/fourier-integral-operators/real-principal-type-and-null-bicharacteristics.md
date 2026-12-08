@@ -19,4 +19,3 @@ Let $P \in \Psi^m_{\mathrm{cl}}(X)$ be a classical scalar pseudodifferential ope
 ## Sources
 
 - Lars Hörmander, *The Analysis of Linear Partial Differential Operators IV: Fourier Integral Operators*, Classics in Mathematics, Springer, 2009, Section 26.1 (where global non-trapping is also included), [DOI: 10.1007/978-3-642-00136-9](https://doi.org/10.1007/978-3-642-00136-9).
-- Johannes J. Duistermaat and Lars Hörmander, "Fourier integral operators. II", *Acta Mathematica* **128** (1972), 183–269, Section 6.1, [DOI: 10.1007/bf02392165](https://doi.org/10.1007/bf02392165).
