@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Algebra/BurnsideMatrix.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "36ca1c3a477db35c7932fabeecad9cd305fce9a72c551996d90dc0411579f18d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1b56f39213164c5cab864e8c5d2e11adcd641c13a6af9d01ecb38ec48b88dd5f"}
+  ]
+}

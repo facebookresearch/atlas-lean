@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/MonochromaticPrimeProgressionsErdosProblem1187Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "765627306e94e7337fd0db66930d8a7de46eb5584b235e917d5d1c05a890f822", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b98a64d4f81fa1eeaa0922409faede89bc1fb3d0d77687214773c71facecb2d4"}
+  ]
+}
