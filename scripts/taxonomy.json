@@ -25662,6 +25662,7 @@
   "WantedExt/Biology/SISPatchGlobalStabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SIVFreeVirusExtinctionWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/SameSignSelfRegulationWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/ScVIZINBWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/SegregatedTravellingWaveWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SelectedMeansWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SelkovUnboundedOscillationsWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Selkov glycolytic oscillator"},

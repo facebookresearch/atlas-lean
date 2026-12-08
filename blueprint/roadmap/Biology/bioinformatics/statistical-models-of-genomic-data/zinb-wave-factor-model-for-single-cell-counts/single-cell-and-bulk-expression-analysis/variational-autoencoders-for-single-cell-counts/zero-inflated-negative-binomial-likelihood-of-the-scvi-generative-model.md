@@ -20,23 +20,17 @@ The negative binomial component has mean $\mu_{ng} = \ell_n \rho_{ng}$ and varia
 
 $$\frac{\pi_{ng}}{\pi_{ng} + (1 - \pi_{ng}) \big(\theta_g/(\theta_g + \mu_{ng})\big)^{\theta_g}}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Negative binomial mass function with size and mean](../../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The marginal law of the hierarchy is negative binomial](../../../../../../Probability/bayesian-statistics/gamma-poisson-counts-and-empirical-bayes-shrinka/marginal-lik-eq-neg-binomial-real.md)
 - [Mean of the negative binomial law](../../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/has-sum-mul-neg-binomial-real.md)
 - [Variance of the negative binomial law](../../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/variance-neg-binomial.md)
-
-## Remarks
-
-With rate $\beta = \theta_g/\rho_{ng}$, integrating the Poisson mass against the Gamma density gives
-
-$$\int_0^\infty e^{-\ell w} \frac{(\ell w)^k}{k!}\, \frac{\beta^{\theta} w^{\theta - 1} e^{-\beta w}}{\Gamma(\theta)}\, dw = \frac{\Gamma(k + \theta)}{\Gamma(\theta)\, k!}\, \frac{\beta^\theta \ell^k}{(\beta + \ell)^{k + \theta}},$$
-
-and $\beta/(\beta + \ell) = \theta/(\theta + \ell\rho)$, which is the negative binomial mass; mixing with the independent Bernoulli $h_{ng}$ adds the point mass at zero. Integrating out $w, y, h$ is what makes the likelihood $p(x_{ng} \mid z_n, \ell_n, s_n)$ available in closed form for variational inference. The library-size factor $\ell_n$ multiplies every gene's mean, so $\rho_{ng}$ is a depth-normalized, batch-conditioned expression estimate used for differential expression, while $\ell_n \rho_{ng}$ is used for imputation. On the datasets analysed, most zeros were explained by the negative binomial component, with the inflation term capturing a smaller technical share.
 
 ## Sources
 
