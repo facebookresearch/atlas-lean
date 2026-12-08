@@ -26,7 +26,7 @@ coefficients `r_s` and `r_p` below, the perpendicular polarization always has no
 while the in-plane polarization has zero reflection exactly when `tan θ₁ = n₂ / n₁`, equivalently
 when `θ₁ + θ₂ = π / 2`, so the reflected and refracted rays are perpendicular. At normal incidence
 both reflectances, the squares of the real amplitude coefficients, equal `fresnelR n₁ n₂ ^ 2`.
-The chosen `r_p` convention gives opposite signs for the two amplitudes at normal incidence.
+The numerator convention for `r_p` is `n₂ * cos θ₁ - n₁ * cos θ₂`.
 
 Snell's law from stationary travel time is provided by `EarthScience.snell_from_stationary`.
 

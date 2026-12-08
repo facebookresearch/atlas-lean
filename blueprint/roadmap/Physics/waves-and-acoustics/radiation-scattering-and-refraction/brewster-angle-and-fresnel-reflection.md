@@ -2,7 +2,7 @@
 
 At a boundary between lossless nonmagnetic dielectrics of indices $n_1\ne n_2$, the reflected amplitude for light polarized in the plane of incidence vanishes exactly at Brewster's angle $\tan\theta_B = n_2/n_1$, where reflected and refracted rays are perpendicular; the other polarization is always partly reflected.
 
-Let $n_1,n_2>0$, $n_1\ne n_2$, incidence angle $\theta_1\in[0,\pi/2)$, and refraction angle $\theta_2\in[0,\pi/2)$ with $n_1\sin\theta_1 = n_2\sin\theta_2$ (assume $n_1\sin\theta_1<n_2$, which always holds when $n_1<n_2$, so there is no total internal reflection). The Fresnel amplitude reflection coefficients are
+Let $n_1,n_2>0$, $n_1\ne n_2$, incidence angle $\theta_1\in[0,\pi/2)$, and refraction angle $\theta_2\in[0,\pi/2)$ with $n_1\sin\theta_1 = n_2\sin\theta_2$ (assume $n_1\sin\theta_1<n_2$, so there is no total internal reflection). The Fresnel amplitude reflection coefficients are
 
 $$r_s = \frac{n_1\cos\theta_1-n_2\cos\theta_2}{n_1\cos\theta_1+n_2\cos\theta_2},\qquad r_p = \frac{n_2\cos\theta_1-n_1\cos\theta_2}{n_2\cos\theta_1+n_1\cos\theta_2}.$$
 
