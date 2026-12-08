@@ -604,9 +604,9 @@ private lemma char_mem_possibleValues [Finite F] (V : FDRep ℂ SL(2, F)) [Simpl
     (projection_idempotent V χ).isProj_range.trace]
 
 /--
-**Kourovka Problem 11.97 has a negative answer.** There is a finite set $S$ of complex numbers
-such that for every natural number $N$ there is a finite non-abelian simple group $G$ with more
-than $N$ elements and an element $g \in G$ at which the set of values of the irreducible complex
+**Negation of Kourovka Problem 11.97, as a statement.** There is a finite set $S$ of complex numbers
+such that for every natural number $N$ there is a finite non-abelian simple group $G$ with more than
+$N$ elements and an element $g \in G$ at which the set of values of the irreducible complex
 characters of $G$ is exactly $S$.
 
 The Kourovka Archive records (V. D. Mazurov) that every complex irreducible character of

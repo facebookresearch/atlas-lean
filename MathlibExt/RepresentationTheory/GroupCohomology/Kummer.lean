@@ -165,8 +165,8 @@ lemma coe_kummerCocycles
     ⇑(kummerCocycles hα) = Additive.ofMul ∘ kummerCocycleRoots hα :=
   rfl
 
-/-- The Kummer class in `H¹` attached to an element of `K` that becomes a
-`p`-th power in `L`, for a chosen `p`-th root. -/
+/-- The Kummer class in `H¹` attached to a unit `a : Kˣ` and a chosen `α : Lˣ` whose `p`-th power is
+the image of `a` in `L`. -/
 noncomputable def kummerClass
     (hα : algebraMap K L (a : K) = (α : L) ^ p) : H1 (kummerRep K L p) :=
   H1π (kummerRep K L p) (kummerCocycles hα)
@@ -232,8 +232,11 @@ theorem chosenRoot_spec (a : powerSubgroup K L p) :
     algebraMap K L ((a : Kˣ) : K) = ((chosenRoot a : Lˣ) : L) ^ p :=
   (mem_powerSubgroup_iff.mp a.2).choose_spec
 
-/-- The Kummer homomorphism from `powerSubgroup K L p` to `H¹` of the
-roots-of-unity representation. -/
+/-- **Kummer homomorphism.** Let `K ⊆ L` be a field extension and `p` a natural number. The Kummer
+homomorphism sends an element `a` of `powerSubgroup K L p` (the elements of `Kˣ` that are `p`-th
+powers in `L`) to its Kummer class, the class of `σ ↦ σ(α) / α` in `H¹(L ≃ₐ[K] L, μ_p(L))` for the
+chosen `p`-th root `α = chosenRoot a` in `Lˣ`. It is a group homomorphism from `powerSubgroup K L p`
+to the additive group `H¹`, written multiplicatively. -/
 noncomputable def kummerHom (K L : Type) [Field K] [Field L]
     [Algebra K L] (p : ℕ) :
     powerSubgroup K L p →* Multiplicative (H1 (kummerRep K L p)) :=
