@@ -52,8 +52,9 @@ def countTrue (C : Finset (X → Bool)) (S : List (X × Bool))
     (x : X) : ℕ :=
   ((versionSpace C S).filter (fun c => c x = true)).card
 
-/-- The halving algorithm's prediction on `x` given examples
-`S`: majority vote of the version space. -/
+/-- **Halving algorithm prediction.** Given a finite concept class $C$ and labeled examples $S$, the
+halving algorithm predicts true on $x$ exactly when more than half of the version space (the
+concepts in $C$ consistent with $S$) predicts true on $x$; ties give false. -/
 def halvingPredict (C : Finset (X → Bool)) (S : List (X × Bool))
     (x : X) : Bool :=
   !(2 * countTrue C S x ≤ (versionSpace C S).card)
