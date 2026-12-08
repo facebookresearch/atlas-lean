@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeByCyclicFinitelyPresentedKourovka4Problem8Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "35f64602066952853609530106010e335aad1e68a41675492a6f12691e86e7a5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7f8e60b868f319851260ab8d03982d24e842163bd63828adf319669b5aed82b8"}
+  ]
+}

@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.PrimeAfterTwiceSquaresErdosProblem1140Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1140, https://www.erdosproblems.com/1140 (status
-DISPROVED). UnsolvedMath record UM-30007181 (`EP-1140`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007181 (`EP-1140`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `x` ranges over the integers `x ≥ 0`, so `n` itself must be prime; this matches the known list `2,
 5, 7, 13, 31, 61, 181, 199`, which would contain `4` and `15` if `x = 0` were excluded. Compared
