@@ -41,9 +41,8 @@ public noncomputable def IsFloquetSchrodingerSolution {𝕜 : Type*} [RCLike �
   (∀ᵐ x ∂volume, HasDerivAt (deriv ψ) (deriv (deriv ψ) x) x ∧
     -(ħ ^ 2 / (2 * m)) • deriv (deriv ψ) x + V x • ψ x = E • ψ x)
 
-/-- Carathéodory Cauchy data away from the interaction set `D`, represented by their left limits.
-At an interaction, the right limit is `J x` times the left limit. Real determinant-one jumps
-are the connected real self-adjoint matching conditions for the Schrödinger expression. -/
+/-- Carathéodory Cauchy data away from the interaction set `D`, represented by their left limits. At
+an interaction, the right limit is `J x` times the left limit. -/
 public noncomputable def IsFloquetPointSolution {𝕜 : Type*} [RCLike 𝕜]
     (ħ m : ℝ) (V : ℝ → ℝ) (E : ℝ) (D : Set ℝ)
     (J : ℝ → Matrix.SpecialLinearGroup (Fin 2) ℝ) (Y : ℝ → Fin 2 → 𝕜) : Prop :=
@@ -67,16 +66,15 @@ public noncomputable def IsFloquetTransfer (ħ m a : ℝ) (V : ℝ → ℝ) (E :
     IsFloquetPointSolution ħ m V E D J Y →
     ∀ x y, Y x = floquetCauchyAction (T x y) (Y y))
 
-/-- The Floquet monodromy matrix and discriminant at a real energy `E`, for positive `ħ`,
-mass `m`, and period `a`, and a real locally integrable, almost-everywhere `a`-periodic potential.
-The returned pair consists of monodromy `M x₀` in `SL(2, ℝ)` at each base point and its trace
-`Δ x₀`. Its defining conditions require `M x₀ = T (x₀ + a) x₀` for the unique Cauchy evolution,
-base-point conjugacy in `SL(2, ℝ)`, and a base-point independent discriminant.
+/-- The Floquet monodromy matrix and discriminant at a real energy `E`, for positive `ħ`, mass `m`,
+and period `a`, and a real locally integrable, almost-everywhere `a`-periodic potential. The
+returned pair consists of monodromy `M x₀` in `SL(2, ℝ)` at each base point and its trace `Δ x₀`.
+Its defining conditions require `M x₀ = T (x₀ + a) x₀` for a Cauchy evolution with a unique solution
+for each initial datum, base-point conjugacy in `SL(2, ℝ)`, and a base-point independent
+discriminant.
 
 The point-interaction refinement uses a locally finite periodic set `D` and real determinant-one
 matching matrices `J`, periodic on `D`. Cauchy data always mean left limits, including at `na`.
-These specify connected real self-adjoint point-interaction matching conditions using the
-left-sided transfer convention.
 
 With `D = ∅` (in particular, taking `J = 1`), the defining conditions include the unique real
 canonical solutions with data `(1, 0)` and `(0, 1)`, their constant unit Wronskian, the canonical
@@ -84,11 +82,14 @@ matrix formula, its determinant one, and the discriminant formula. Complex solut
 continuously differentiable representative of `W^{2,1}_{loc}`, expressed by local absolute
 continuity of the solution and its derivative and the almost-everywhere Carathéodory equation.
 
-Sources: M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*
-(Academic Press, 1978), Section XIII.16, pp. 279–294; M. S. P. Eastham, *The Spectral Theory of
-Periodic Differential Equations* (Scottish Academic Press, 1973), Chapters 1–2; G. Teschl,
-*Mathematical Methods in Quantum Mechanics*, 2nd edition (AMS, 2014), Graduate Studies in
-Mathematics 157, https://bookstore.ams.org/gsm-157. -/
+Source: M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*
+(Academic Press, 1978), Section XIII.16, pp. 279–294.
+
+Source: M. S. P. Eastham, *The Spectral Theory of Periodic Differential Equations* (Scottish
+Academic Press, 1973), Chapters 1–2.
+
+Source: G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd edition (AMS, 2014), Graduate
+Studies in Mathematics 157, https://bookstore.ams.org/gsm-157. -/
 public def_wanted floquet_monodromy_discriminant (ħ m a : ℝ)
     (hħ : 0 < ħ) (hm : 0 < m) (ha : 0 < a) (V : ℝ → ℝ)
     (hV : LocallyIntegrable V volume) (hperiod : ∀ᵐ x ∂volume, V (x + a) = V x)
