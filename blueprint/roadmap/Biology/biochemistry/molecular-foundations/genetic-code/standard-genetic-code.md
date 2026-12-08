@@ -30,21 +30,13 @@ The standard genetic code is the rule that reads each three-base codon of a mess
 
 A codon $c$ is a *sense codon* if $g(c)\in\mathcal A$ and a *stop codon* (termination or nonsense codon) if $g(c)=\mathrm{Stop}$.
 
-## Context
-
-Undergraduate biochemistry and molecular biology. This is NCBI translation table 1. Several organisms and organelles use variant codes, listed by NCBI as other translation tables, which change some of these assignments; the pages in this folder use table 1 only. The map only says what each codon means; where translation starts is not part of it.
-
-## Depends on
-
-- [Codon as a triple of nucleotides](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The table is NCBI translation table 1, read from its five aligned rows (amino acids and the three bases of each codon), with T written as U. Each of the 64 codons appears exactly once.
+
+Statement prerequisites:
+
+- [Codon as a triple of nucleotides](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
 
 ## Sources
 
