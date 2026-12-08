@@ -23,13 +23,12 @@ open WantedExt.Biology.EffectiveSampleSizeWanted (benchmarkMultiplier)
 A finite nonempty set of families, each with `s ≥ 2` members and within-family relatedness
 `0 ≤ r < 1`, has relationship matrix `K` with blocks `(1 - r) I + r J`, where `J` is the
 all-ones matrix; different families are unrelated. For trait covariance
-`V = σa² K + σr² I`, assume `σa² + σr² > 0`, so the trait covariance is nonsingular.
+`V = σa² K + σr² I`, assume `σa² + σr² > 0`.
 The trace approximation `γβ = tr(V⁻¹ K)/N`, with `N = s * card F`, equals
 `s⁻¹ ((rs + 1 - r)/((rs + 1 - r)σa² + σr²) +
 (s - 1)(1 - r)/((1 - r)σa² + σr²))`.
 For square-integrable, mean-zero random genotypes with covariance `K`, this is the mean
-of the existing benchmark ESS multiplier. At `s = 2` and `r = 1/2`, the formula is
-`(1/2)((3/2)/((3/2)σa² + σr²) + (1/2)/((1/2)σa² + σr²))`.
+of the existing benchmark ESS multiplier.
 
 Finiteness, nonemptiness, positive total trait variance and the genotype moment conditions
 make the population normalization, inverse covariance and expectation precise.
@@ -58,10 +57,6 @@ public theorem_wanted family_effective_sample_size
       (∀ i, MemLp (fun ω => W ω i) 2 μ) →
       (∀ i, ∫ ω, W ω i ∂μ = 0) →
       (∀ i j, cov[fun ω => W ω i, fun ω => W ω j; μ] = K i j) →
-      (∫ ω, benchmarkMultiplier V (W ω) ∂μ) = γβ) ∧
-    (s = 2 → r = 1 / 2 →
-      γβ = (1 / 2) *
-        ((3 / 2) / ((3 / 2) * σa ^ 2 + σr ^ 2) +
-          (1 / 2) / ((1 / 2) * σa ^ 2 + σr ^ 2)))
+      (∫ ω, benchmarkMultiplier V (W ω) ∂μ) = γβ)
 
 end WantedExt.Biology.FamilyEffectiveSampleSizeWanted
