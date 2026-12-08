@@ -32,8 +32,6 @@ $$
 
 while the second eigenvalue remains pinned to the semicircle edge: $\lambda_2(Y) \to 2$ almost surely.
 
-*Proof idea.* By the matrix determinant lemma, $\mu > \lambda_1(W)$ is an eigenvalue of $Y$ if and only if $1 = \theta_N u^\top (\mu I_N - W)^{-1} u$, where $\theta_N = \sqrt{\lambda} \|x^*\|_2^2 / N \to \sqrt{\lambda}$. By rotational invariance and Wigner's semicircle law, $u^\top (\mu I_N - W)^{-1} u \to G_{\mathrm{sc}}(\mu) = \frac{1}{2}(\mu - \sqrt{\mu^2 - 4})$ for $\mu > 2$. Solving $G_{\mathrm{sc}}(\mu) = 1 / \sqrt{\lambda}$ has a solution $\mu > 2$ if and only if $\lambda > 1$, yielding $\mu = \sqrt{\lambda} + \lambda^{-1/2}$; differentiating the secular equation gives the residue $\langle \hat{v}_1, u\rangle^2 \to -1 / (\theta^2 G_{\mathrm{sc}}'(\mu)) = 1 - 1 / \lambda$.
-
 ## Depends on
 
 - [Wigner's semicircle law](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/wigner-semicircle.md): Wigner semicircle law on $[-2, 2]$ for $W \sim \mathrm{GOE}(N)$

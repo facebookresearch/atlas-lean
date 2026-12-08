@@ -30,8 +30,6 @@ $$
 \mathbb{E}\biggl[\log \sum_{\alpha \in \mathbb{N}^r} v_\alpha\, \exp\bigl(f(X_\alpha)\bigr)\biggr] = X_0.
 $$
 
-In particular, for $f(x) = x$, $\mathbb{E}\bigl[\log \sum_\alpha v_\alpha e^{X_\alpha}\bigr] = \frac{1}{2}\sum_{p = 1}^{r} \zeta_p a_p^2$. This exact recursion converts Guerra's Gaussian interpolation and the Aizenman–Sims–Starr cavity step directly into the Parisi variational functional.
-
 ## Depends on
 
 - [Ruelle probability cascades](ruelle-probability-cascades.md): Ruelle probability cascade $(v_\alpha)_{\alpha \in \mathbb{N}^r}$ and tree structure

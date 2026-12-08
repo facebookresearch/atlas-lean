@@ -30,8 +30,6 @@ $$
 \mathbb{E}\bigl[f(X)\bigr] \le \mathbb{E}\bigl[f(Y)\bigr].
 $$
 
-*Proof idea.* Differentiating under the expectation gives $\frac{d}{dt} \mathbb{E}[f(Z(t))] = \frac{1}{2}\sum_{i=1}^n \mathbb{E}\bigl[(\frac{1}{\sqrt{t}} X_i - \frac{1}{\sqrt{1-t}} Y_i)\,\partial_i f(Z(t))\bigr]$. Applying multivariate Gaussian integration by parts (Stein's lemma) to $X$ and $Y$ separately yields the exact Hessian-covariance formula.
-
 ## Depends on
 
 None.

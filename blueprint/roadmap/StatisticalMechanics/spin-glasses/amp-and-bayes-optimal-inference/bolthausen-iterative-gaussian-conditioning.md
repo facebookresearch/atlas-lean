@@ -2,7 +2,7 @@
 
 Conditioning a GOE matrix $W$ on the linear observations $W Q = Y$ decomposes $W$ into an explicit deterministic projection onto the column space of $Q$ plus an independent GOE matrix acting on its orthogonal complement.
 
-Let $n \ge 2$ and $1 \le t < n$, let $W \sim \mathrm{GOE}(n)$ be a real symmetric Gaussian matrix with independent entries on and above the diagonal having $\operatorname{Var}(W_{ij}) = (1 + \delta_{ij}) / n$, and let $Q \in \mathbb{R}^{n \times t}$ be a deterministic (or $\mathcal{F}_t$-measurable) matrix with full column rank $t$. Let $P_Q := Q (Q^\top Q)^{-1} Q^\top$ be the orthogonal projection onto $\operatorname{col}(Q) \subset \mathbb{R}^n$ and $P_Q^\perp := I_n - P_Q$ the orthogonal projection onto $\operatorname{col}(Q)^\perp$.
+Let $n \ge 2$ and $1 \le t < n$, let $W \sim \mathrm{GOE}(n)$ be a real symmetric Gaussian matrix with independent entries on and above the diagonal having $\operatorname{Var}(W_{ij}) = (1 + \delta_{ij}) / n$, and let $Q \in \mathbb{R}^{n \times t}$ be a deterministic matrix with full column rank $t$. Let $P_Q := Q (Q^\top Q)^{-1} Q^\top$ be the orthogonal projection onto $\operatorname{col}(Q) \subset \mathbb{R}^n$ and $P_Q^\perp := I_n - P_Q$ the orthogonal projection onto $\operatorname{col}(Q)^\perp$.
 
 **Lemma (Bolthausen, 2014, Lemma 2; Bayati–Montanari, 2011, Lemma 1).** Consider the linear constraint event $\{W Q = Y\}$ (where $Y \in \mathbb{R}^{n \times t}$ satisfies the symmetry compatibility condition $Q^\top Y = Y^\top Q$). Let $\widetilde{W} \sim \mathrm{GOE}(n)$ be an independent copy of $W$. Then the conditional distribution of $W$ given the $\sigma$-algebra $\mathcal{G} = \sigma(W Q)$ coincides with the law of
 
@@ -21,8 +21,6 @@ In particular, for any new vector $m \in \mathbb{R}^n$ decomposed as $m = P_Q m 
 $$
 W m \;\Big|\; \{W Q = Y\} \;\stackrel{d}{=}\; P_Q^\perp \widetilde{W} (P_Q^\perp m) + Q (Q^\top Q)^{-1} Y^\top (P_Q^\perp m) + Y (Q^\top Q)^{-1} Q^\top m.
 $$
-
-The first term $P_Q^\perp \widetilde{W} (P_Q^\perp m)$ is freshly independent Gaussian noise of entrywise variance $\|P_Q^\perp m\|_2^2 / n$ (up to a rank-$t$ projection), while the second term $Q (Q^\top Q)^{-1} Y^\top (P_Q^\perp m)$ produces the exact Onsager reaction term $-b_t f_{t-1}(x^{t-1})$ in AMP and TAP iterations.
 
 ## Depends on
 

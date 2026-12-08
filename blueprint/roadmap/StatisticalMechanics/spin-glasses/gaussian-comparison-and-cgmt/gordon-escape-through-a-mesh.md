@@ -1,6 +1,6 @@
 # Gordon's escape-through-a-mesh inequality
 
-For an i.i.d. standard Gaussian matrix $G \in \mathbb{R}^{m \times n}$ and a subset $T \subset S^{n-1}$ of Gaussian width $w(T)$, Gordon's escape theorem lower-bounds $\mathbb{E}[\inf_{x \in T} \|G x\|_2] \ge \gamma_m - w(T)$ with sub-Gaussian concentration.
+For an i.i.d. standard Gaussian matrix $G \in \mathbb{R}^{m \times n}$ and a subset $T \subset S^{n-1}$ of Gaussian width $w(T)$, Gordon's escape theorem lower-bounds $\mathbb{E}[\inf_{x \in T} \|G x\|_2] \ge \gamma_m - w(T)$.
 
 Let $m, n \ge 1$ be integers, let $G \in \mathbb{R}^{m \times n}$ have i.i.d. $\mathcal{N}(0, 1)$ entries, and let $T \subset S^{n-1}(1) = \{x \in \mathbb{R}^n : \|x\|_2 = 1\}$ be a nonempty closed subset. Define the *Gaussian width* of $T$ and the expected norm of a standard Gaussian vector $g_m \sim \mathcal{N}(0, I_m)$ by
 
@@ -17,16 +17,6 @@ $$
 $$
 \mathbb{E}\Bigl[\inf_{x \in T} \|G x\|_2\Bigr] \ge \gamma_m - w(T).
 $$
-
-2. (Escape probability via Gaussian concentration.) Because $G \mapsto \inf_{x \in T} \|G x\|_2$ is $1$-Lipschitz with respect to the Frobenius norm on $\mathbb{R}^{m \times n}$ (since $\bigl|\|G x\|_2 - \|G' x\|_2\bigr| \le \|(G - G') x\|_2 \le \|G - G'\|_F$ for every $x \in S^{n-1}(1)$), whenever $\gamma_m > w(T)$ the random subspace $\ker(G)$ misses $T$ with high probability: for every $t \ge 0$,
-
-$$
-\mathbb{P}\Bigl(\inf_{x \in T} \|G x\|_2 \le \gamma_m - w(T) - t\Bigr) \le \exp\Bigl(-\frac{t^2}{2}\Bigr),
-$$
-
-and in particular $\mathbb{P}(\ker(G) \cap T \neq \emptyset) \le \exp\bigl(-(\gamma_m - w(T))^2 / 2\bigr)$.
-
-*Proof idea.* Rewrite $\inf_{x \in T} \|G x\|_2 = \inf_{x \in T} \sup_{u \in S^{m-1}} u^\top G x$. Comparing the two centered Gaussian processes $X_{x, u} := u^\top G x$ and $Y_{x, u} := \langle g_m, u\rangle + \langle h, x\rangle$ on $T \times S^{m-1}(1)$ gives $\mathbb{E}[(X_{x, u} - X_{x', u'})^2] - \mathbb{E}[(Y_{x, u} - Y_{x', u'})^2] = -2(1 - \langle x, x'\rangle)(1 - \langle u, u'\rangle) \le 0$, with equality whenever $x = x'$. Applying Gordon's min-max inequality (with $(Y, X)$ in place of $(X, Y)$) yields $\mathbb{E}[\inf_x \sup_u X_{x, u}] \ge \mathbb{E}[\inf_x \sup_u Y_{x, u}] = \mathbb{E}[\|g_m\|_2] - \mathbb{E}[\sup_{x \in T} \langle -h, x\rangle] = \gamma_m - w(T)$.
 
 ## Depends on
 

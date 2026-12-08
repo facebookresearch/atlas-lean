@@ -18,14 +18,6 @@ $$
 
 More generally, for any separable centered Gaussian processes $(X_t)_{t \in T}$ and $(Y_t)_{t \in T}$ on an arbitrary nonempty index set $T$ satisfying $\mathbb{E}[(X_s - X_t)^2] \le \mathbb{E}[(Y_s - Y_t)^2]$ for all $s, t \in T$, $\mathbb{E}[\sup_{t \in T} X_t] \le \mathbb{E}[\sup_{t \in T} Y_t]$.
 
-*Proof idea.* For $\beta > 0$, apply Kahane's Gaussian interpolation identity to the smooth log-sum-exp approximation $f_\beta(x) := \beta^{-1} \log \sum_{i = 1}^n e^{\beta x_i}$, which satisfies $\max_i x_i \le f_\beta(x) \le \max_i x_i + \beta^{-1}\log n$. With Gibbs weights $p_i(x) = e^{\beta x_i} / \sum_k e^{\beta x_k}$, the second derivatives are $\partial_i \partial_j f_\beta(x) = \beta (\delta_{ij} p_i - p_i p_j)$, which satisfy $\sum_{j=1}^n \partial_i \partial_j f_\beta(x) = 0$. Therefore, substituting $\Sigma_{ij} = \frac{1}{2}(\Sigma_{ii} + \Sigma_{jj} - d_{ij}^2)$ cancels all diagonal terms $\Sigma_{ii}$ identically:
-
-$$
-\frac{d}{dt}\, \mathbb{E}\bigl[f_\beta(Z(t))\bigr] = \frac{\beta}{4} \sum_{i, j = 1}^{n} \Bigl(\mathbb{E}\bigl[(X_i - X_j)^2\bigr] - \mathbb{E}\bigl[(Y_i - Y_j)^2\bigr]\Bigr)\, \mathbb{E}\bigl[p_i(Z(t))\, p_j(Z(t))\bigr] \le 0.
-$$
-
-Thus $\mathbb{E}[f_\beta(X)] \le \mathbb{E}[f_\beta(Y)]$, and letting $\beta \to \infty$ completes the proof.
-
 ## Depends on
 
 - [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane's Gaussian interpolation identity
