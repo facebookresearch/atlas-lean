@@ -7,4 +7,5 @@ Combining a polygenic score with the disease status of first-degree relatives un
 - [Score Covariance](score-covariance.md)
 - [Score Mean](score-mean.md)
 - [History Event](history-event.md)
+- [Liability Risk prs family History](liability-risk-prs-family-history.md)
 - [Liability-threshold risk given a polygenic score and family history](liability-threshold-risk-given-a-polygenic-score-and-family-history.md)
