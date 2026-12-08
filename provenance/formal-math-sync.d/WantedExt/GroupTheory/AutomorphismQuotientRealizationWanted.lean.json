@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AutomorphismQuotientRealizationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2aaaf76f664826aa7d11ce6f64347d197c1f00a8ddcb0aa799522e9d2ec4b9a", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "fbe10e8e79ed294968fdab4546162c7a39aed43d771f609eb731a222486245b7"}
+  ]
+}

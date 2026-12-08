@@ -1,3 +1,4 @@
 # Is Polygon Region
 
-A simple polygon together with its compact filled region and nonempty interior.
+The polygon with vertices $v$ is simple, and $P$ is a compact set with nonempty interior
+whose frontier is the union of the polygon's edges.

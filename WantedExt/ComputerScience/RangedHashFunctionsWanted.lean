@@ -16,7 +16,8 @@ public section
 namespace Cslib.Algorithms.Lean.RangedHashFunction
 
 open scoped Classical in
-/-- **Ranged hash functions.** A view is any nonempty subset of the buckets. A ranged hash
+/-- **Representation, family laws and monotonicity of ranged hash functions, as a statement.**
+A view is any nonempty subset of the buckets. A ranged hash
 function assigns every item a bucket in every view. Conversely, every assignment respecting
 all views is represented by a ranged hash function. A family is indexed by `S`; drawing an
 index with law `μ` gives the law `μ.map family` on whole functions, so evaluations in different

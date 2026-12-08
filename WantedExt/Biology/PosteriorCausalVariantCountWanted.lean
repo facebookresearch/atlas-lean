@@ -88,7 +88,8 @@ def causalV {m k : ℕ} (ld : Matrix (Fin m) (Fin m) ℝ) (σ : ℝ) (C : Fin m 
     (α : Fin k ≃ {i : Fin m // C i = true}) : Matrix (Fin k) (Fin m) ℝ :=
   fun a j => σ * ld (α a).val j
 
-/-- **Posterior number of causal variants at a locus.** Under the exact Gaussian approximation
+/-- **Configuration likelihood and posterior causal-variant count at a locus, as a statement.**
+Under the exact Gaussian approximation
 `S | Λ ~ N(ld * Λ, ld)` and `Λ | C ~ N(0, σ² diag(C))`, integrating effects yields the
 configuration likelihood with covariance `ld + ld * effectCovariance σ C * ld`. Independent causal
 probabilities in `[0, 1]` give the posterior count by summing likelihood times prior and dividing
