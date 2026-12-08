@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.CommutativeVarietyProductKourovka2Problem44Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.44 (A. I.
-Mal'cev). UnsolvedMath record UM-00700117 (`KOU-2.44`), dataset ulamai/UnsolvedMath v1.8.0.
+Mal'cev). UnsolvedMath record UM-00700117 (`KOU-2.44`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Varieties are given by sets of laws `L ⊆ FreeGroup ℕ` and compared as classes of groups in `Type`
 (`InVariety`, shared in `WantedExt.Algebra.VarietyIdentitiesShared`); the product `𝔄𝔅` is the class

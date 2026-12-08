@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ErdosProblem751.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6508dea6caf6455075f1b1f8b21404cd7f2cf8a3ff9d8555ff98e91899efc198", "rationale": "Moved from WantedExt/Combinatorics/ErdosProblem751Wanted.lean when its wanted statement was proved: same declaration names, statements and docstrings, narrower imports, and a self-contained proof. Also: At the request of the Erdős Problem 751 documentation review, the module docstring now specifies finiteness in the minimum-degree theorem and the colouring theorem docstring supplies its wiki title. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/751.lean` (commit a7daf4f79d12490e88adee51e51ce0fac3b24bd7) after the Meta header. Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
