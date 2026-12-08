@@ -28,7 +28,7 @@ https://doi.org/10.1371/journal.pgen.1005069.
 
 @[expose] public section
 
-namespace WantedExt.Biology.PooledSequencingGaussianLikelihoodWanted
+namespace Domains.Biology.PopulationGenetics.PooledSequencingGaussianLikelihood
 
 open MeasureTheory ProbabilityTheory Filter WithLp
 open scoped BigOperators Topology
@@ -295,4 +295,4 @@ noncomputable def selectedGaussianLikelihood {T L : ℕ} (R : ℕ) (t : Fin T �
 noncomputable def likelihoodRatioStatistic {Θ : Type*} (ℓ : Θ → ℝ) (θ₀ θ₁ : Θ) : ℝ :=
   2 * Real.log (ℓ θ₁ / ℓ θ₀)
 
-end WantedExt.Biology.PooledSequencingGaussianLikelihoodWanted
+end Domains.Biology.PopulationGenetics.PooledSequencingGaussianLikelihood

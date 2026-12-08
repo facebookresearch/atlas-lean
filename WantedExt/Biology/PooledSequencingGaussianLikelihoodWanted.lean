@@ -16,6 +16,7 @@ public import Domains.Biology.PooledSequencingGaussianLikelihood
 
 namespace WantedExt.Biology.PooledSequencingGaussianLikelihoodWanted
 
+open Domains.Biology.PopulationGenetics.PooledSequencingGaussianLikelihood
 open MeasureTheory ProbabilityTheory Filter WithLp
 open scoped BigOperators Topology
 

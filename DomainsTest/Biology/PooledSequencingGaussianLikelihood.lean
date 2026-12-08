@@ -21,7 +21,7 @@ public section
 
 namespace DomainsTest.Biology.PooledSequencingGaussianLikelihood
 
-open WantedExt.Biology.PooledSequencingGaussianLikelihoodWanted
+open Domains.Biology.PopulationGenetics.PooledSequencingGaussianLikelihood
 
 /-- A locus does not recombine with itself. -/
 example {L : ℕ} (θ : Parameters L) (j : Fin L) : pairRecombination θ j j = 0 := by
