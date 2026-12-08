@@ -48,11 +48,12 @@ https://doi.org/10.1093/genetics/iyac008. -/
 noncomputable def mixDens (K : ℕ) (a lam : Fin K → ℝ) (t : ℝ) : ℝ :=
   ∑ i, a i * (lam i)⁻¹ * Real.exp (-(lam i)⁻¹ * t)
 
-/-- Continuous mixture density: `f(t) = Σᵢ aᵢ μᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ` (taking
-`1/0 = 0`) for `t ≥ 0`, a negative value of the sum being replaced by `0`, and `f(t) = 0` for
-`t < 0`, as an extended-nonnegative-valued function of any real weights `aᵢ` and sizes `λᵢ`.
-Boitard et al. (2022, Equation 1) write `f` as the density of the pairwise coalescence time at
-a random locus, for genome proportions `aᵢ` and relative effective sizes `λᵢ`.
+/-- Mixture density on nonnegative times, extended by zero to negative times:
+$f(t) = \sum_i a_i \mu_i \exp(-\mu_i t)$ with $\mu_i = 1/\lambda_i$ (taking $1/0 = 0$) for
+$t \ge 0$, a negative value of the sum being replaced by $0$, and $f(t) = 0$ for $t < 0$, as an
+extended-nonnegative-valued function of any real weights $a_i$ and sizes $\lambda_i$. Boitard et al.
+(2022, Equation 1) write $f$ as the density of the pairwise coalescence time at a random locus, for
+genome proportions $a_i$ and relative effective sizes $\lambda_i$.
 
 Source: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective size
 across the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications
@@ -61,7 +62,9 @@ https://doi.org/10.1093/genetics/iyac008. -/
 noncomputable def mixDensity (K : ℕ) (a lam : Fin K → ℝ) : ℝ → ℝ≥0∞ :=
   fun t => if 0 ≤ t then ENNReal.ofReal (mixDens K a lam t) else 0
 
-/-- Finite mixture of the per-class pairwise coalescence-time laws with weights `a`. -/
+/-- For a finite family of measures $P_i$ on $\mathbb{R}$ and real weights $a_i$, this is the
+measure $\sum_i \mathrm{ENNReal.ofReal}(a_i) \cdot P_i$. Negative weights contribute zero; the
+weights need not sum to one. -/
 noncomputable def mixLaw (K : ℕ) (a : Fin K → ℝ) (P : Fin K → Measure ℝ) : Measure ℝ :=
   ∑ i, ENNReal.ofReal (a i) • P i
 
@@ -70,12 +73,11 @@ random genomic position in a stationary panmictic population whose genome splits
 finitely many classes, class `i` carrying fraction `aᵢ` of the genome and evolving with
 constant relative effective size `λᵢ` (time in coalescent units). Each class has the finite
 pairwise coalescence-time law at its constant size, so its coalescence time is exponential
-with rate `μᵢ = 1/λᵢ` and the position-averaged time is a mixture of exponentials. With the
-continuous Equation 1 density, the IICR is the ratio of the mixture tail to the mixture
-density numerator. Whenever at least two distinct sizes have positive weight (automatic here
-since every weight is positive), the IICR is strictly increasing backward in time, equals the
-weight-weighted harmonic mean of the sizes at time zero, and converges to the largest size
-at infinity regardless of that class's weight.
+with rate `μᵢ = 1/λᵢ` and the position-averaged time is a mixture of exponentials. On
+nonnegative times, with the Equation 1 density, the IICR is the ratio of the mixture tail to
+the mixture density numerator. Whenever two of the sizes differ, the IICR is strictly
+increasing backward in time, equals the weight-weighted harmonic mean of the sizes at time
+zero, and converges to the largest size at infinity regardless of that class's weight.
 
 The `Nonempty (Fin K)` hypothesis supplies the standard nonemptiness tacit in the source
 (the classes carry total weight one).
