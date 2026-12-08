@@ -16,7 +16,9 @@ public import Domains.Chemistry.ProcessBalances.ScalarRecyclePurgeBypass
 
 namespace WantedExt.Chemistry
 
-/-- Let the fresh valuable-material feed `f₀` be positive. The rougher sends the fraction
+/-- **Positive fresh feed gives one steady flow below unit gain and none at unit gain.**
+
+Let the fresh valuable-material feed `f₀` be positive. The rougher sends the fraction
 `r₁ ∈ [0, 1]` of its valuable-material feed to the cleaner, which sends the fraction
 `r₂ ∈ [0, 1]` to final concentrate and returns its tails to the rougher feed.
 The cleaner feed is `r₁ * f`, the concentrate is `r₂ * (r₁ * f)`, and the return is
@@ -33,11 +35,10 @@ The scalar balance is an instance of
 These fractions concern valuable material only; they do not determine gangue flows
 or product grades, and flotation kinetics are outside this result.
 
-Source for circuit mass balancing and the two-product formula: University of Alaska
-Fairbanks, *AMIT 135: Mill Operations*,
-[Lesson 2](https://millops.community.uaf.edu/amit-135/amit-135-lesson-2/).
-The recycle closed forms and singular-case conclusion are derived from the stated
-circuit balances. -/
+Source: University of Alaska Fairbanks, *AMIT 135: Mill Operations*,
+[Lesson 2, “Circuit Mass Balancing”](https://millops.community.uaf.edu/amit-135/amit-135-lesson-2/),
+“Two-Product Formula” and “Component Recovery”, for the component balance and recovery
+definition. The lesson does not state the recycle closed forms or the unit-gain conclusion. -/
 public theorem_wanted rougher_cleaner_recycle (f₀ r₁ r₂ : ℝ) (hf₀ : 0 < f₀)
     (hr₁ : 0 ≤ r₁) (hr₁_le : r₁ ≤ 1) (hr₂ : 0 ≤ r₂) (hr₂_le : r₂ ≤ 1) :
     let cleanerFeed : ℝ → ℝ := fun f => r₁ * f
