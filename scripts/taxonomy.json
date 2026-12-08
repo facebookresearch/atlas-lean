@@ -28536,6 +28536,7 @@
   "WantedExt/GameTheory/BinaryAdditiveValuationsWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
   "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},
+  "WantedExt/GameTheory/DynamicStabilityWanted": {"to": "GameTheory/matching-markets", "title": "Dynamic matching markets"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/ExtensiveFormGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
