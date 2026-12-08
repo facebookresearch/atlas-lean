@@ -14,6 +14,7 @@ Sigma protocols, Fiat–Shamir, zero-knowledge proofs, IOPs, folding schemes, IV
 - [Rate-Shifting Reed–Solomon Proximity Tests](rate-shifting-reed-solomon-proximity-tests/README.md)
 - [Relaxed R1CS and Folding Schemes](relaxed-r1cs-folding-schemes/README.md)
 - [Secure multiparty computation](secure-multiparty-computation/README.md)
+- [Universal composability and secure multiparty computation](universal-composability-and-mpc/README.md)
 - [Interactive arguments and arguments of knowledge](zero-knowledge-and-arguments/README.md)
 - [Zero-knowledge proof of graph isomorphism](zero-knowledge-proof-of-graph-isomorphism/README.md)
 - [Zero-knowledge proof of quadratic residuosity](zero-knowledge-proof-of-quadratic-residuosity/README.md)

@@ -3,6 +3,7 @@
 Distributed execution models, logical and vector clocks, consistent cuts, FLP impossibility, Paxos, Byzantine agreement, atomic commitment (2PC), replication and asynchronous iterations.
 
 - [Async Iteration](async-iteration/README.md)
+- [Asynchronous computability theorem and Raft consensus](asynchronous-computability-and-raft/README.md)
 - [Byzantine agreement](byzantine-agreement/README.md)
 - [Byzantine generals problem](byzantine-generals-problem/README.md)
 - [Consensus and agreement](consensus-and-agreement/README.md)

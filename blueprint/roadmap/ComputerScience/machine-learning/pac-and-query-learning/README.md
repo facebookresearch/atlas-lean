@@ -10,6 +10,7 @@ Valiant's PAC model, VC and Natarajan dimensions, agnostic PAC, ERM, query and s
 - [Cryptographic hardness of learning](cryptographic-hardness-of-learning/README.md)
 - [Empirical risk minimization](empirical-risk-minimization/README.md)
 - [Exact learning from queries](exact-learning-from-queries/README.md)
+- [Inductive inference and singular learning theory](inductive-inference-and-slt/README.md)
 - [Learnability of convex learning problems](learnability-of-convex-problems/README.md)
 - [Learning k-CNF by elimination](learning-k-cnf-by-elimination/README.md)
 - [Replicable Learning](replicable-learning/README.md)

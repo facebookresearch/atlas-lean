@@ -10,6 +10,7 @@ Partial and total Hoare logic, relative completeness, Kleene algebra with tests,
 - [Hoare logic for typed traced diagrams](hoare-logic-for-typed-traced-diagrams/README.md)
 - [Metatheory of Hoare logic](hoare-logic-metatheory/README.md)
 - [Incorrectness logic](incorrectness-logic/README.md)
+- [Intermediate verification languages](intermediate-verification-languages/README.md)
 - [Kleene algebra with tests](kleene-algebra-with-tests/README.md)
 - [Verification-condition generation](verification-condition-generation/README.md)
 - [Verification conditions for annotated traced diagrams](verification-conditions-for-annotated-traced-dia/README.md)
