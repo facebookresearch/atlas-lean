@@ -11,7 +11,9 @@ For a term or formula $E$, distinct variables $y_1, \dots, y_k$ and terms $t_1, 
 simultaneous substitution of $t_1, \dots, t_k$ for the free occurrences of $y_1, \dots, y_k$ in $E$, renaming bound variables of $E$
 where necessary so that no variable of a $t_i$ becomes bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Assertion](assertion.md)
 

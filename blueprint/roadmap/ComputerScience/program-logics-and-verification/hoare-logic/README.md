@@ -48,6 +48,9 @@
 - [Derivability of a Hoare triple is partial-correctness validity](derivable-iff-valid-2.md)
 - [Total-correctness Hoare logic as a labelled proof system](derivable-in-total-correctness-iff-tvali.md)
 
+- [Numerical Expression](numerical-expression.md)
+- [Boolean Expression](boolean-expression.md)
+- [Replacement](replacement.md)
 - [First-order arithmetic as an assertion language](first-order-arithmetic-as-an-assertion-language.md)
 - [Cook's relative completeness theorem for Hoare logic](cook-s-relative-completeness-theorem-for-hoare.md)
 - [First-order arithmetic is expressive for while programs](first-order-arithmetic-is-expressive-for-while.md)
