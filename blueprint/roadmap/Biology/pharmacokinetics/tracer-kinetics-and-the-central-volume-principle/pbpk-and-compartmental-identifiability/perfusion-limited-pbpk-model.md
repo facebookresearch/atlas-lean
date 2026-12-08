@@ -8,14 +8,6 @@ $$V_i\,\frac{dC_i}{dt} = Q_i\Bigl(C_b - \frac{C_i}{K_{p,i}}\Bigr) - f_u\,CL_{\ma
 
 $$V_b\,\frac{dC_b}{dt} = u(t) + \sum_{i=1}^m Q_i\,\frac{C_i}{K_{p,i}} - Q_{\mathrm{CO}}\,C_b - CL_b\,C_b.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. B. Bischoff and R. G. Brown, "Drug distribution in mammals", *Chemical Engineering Progress Symposium Series* 62(66) (1966), 33–45; modern review in M. Rowland, C. Peck, and G. Tucker, "Physiologically-based pharmacokinetics in drug development and regulatory science", *Annual Review of Pharmacology and Toxicology* 51 (2011), 45–73, <https://doi.org/10.1146/annurev-pharmtox-010510-100540>.
