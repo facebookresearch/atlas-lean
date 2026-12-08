@@ -1,4 +1,4 @@
-# Local Decode
+# Reed–Muller local decoder along a line with advice
 
 Return `some b` when `x = z`. Otherwise set `e = chart (linePoints m x z)` and
 `y = g ∘ e`, select using advice at `Function.invFun e z`, and evaluate at

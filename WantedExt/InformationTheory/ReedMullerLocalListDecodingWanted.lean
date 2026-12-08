@@ -20,7 +20,8 @@ namespace Cslib.CodingTheory.ReedMuller
 
 open Polynomial Finset
 
-/-- `linePoints m x z = univ.image (AffineMap.lineMap x z)` is the set of points
+/-- **Points of the line through two points.**
+`linePoints m x z = univ.image (AffineMap.lineMap x z)` is the set of points
 `AffineMap.lineMap x z t = x + t • (z - x)` for all `t : F`. It is the line through `x` and
 `z` when `x ≠ z`, and the singleton `{x}` when `x = z`. -/
 noncomputable def linePoints {F : Type*} [Field F] [Fintype F] (m : ℕ)
@@ -28,7 +29,8 @@ noncomputable def linePoints {F : Type*} [Field F] [Fintype F] (m : ℕ)
   classical
   exact univ.image (AffineMap.lineMap x z : F → (Fin m → F))
 
-/-- The distinct polynomial roots `P : F[X]` of `B` in its outer variable, satisfying
+/-- **Sudan list-decoding candidates.**
+The distinct polynomial roots `P : F[X]` of `B` in its outer variable, satisfying
 `B.eval P = 0`, `P.natDegree ≤ d`, and `D < #{t : F | P.eval t = y t}`. The definition
 filters `B.roots.toFinset` by the degree bound and strict agreement threshold; it is empty
 when `B = 0`. -/
@@ -38,7 +40,8 @@ noncomputable def sudanCandidates {F : Type*} [Field F] [Fintype F]
   exact B.roots.toFinset.filter fun P =>
     P.natDegree ≤ d ∧ D < (univ.filter fun t => P.eval t = y t).card
 
-/-- Return `some P` precisely when exactly one `P ∈ sudanCandidates d D y B` satisfies
+/-- **Candidate selected by the advice.**
+Return `some P` precisely when exactly one `P ∈ sudanCandidates d D y B` satisfies
 `P.eval t = b`, choosing that unique candidate. Return `none` when no candidate or more
 than one candidate satisfies the advice. -/
 noncomputable def adviceCandidate {F : Type*} [Field F] [Fintype F]
@@ -47,7 +50,8 @@ noncomputable def adviceCandidate {F : Type*} [Field F] [Fintype F]
   exact if h : ∃! P, P ∈ sudanCandidates d D y B ∧ P.eval t = b then
     some (Classical.choose h) else none
 
-/-- Return `some b` when `x = z`. Otherwise set `e = chart (linePoints m x z)` and
+/-- **Reed–Muller local decoder along a line with advice.**
+Return `some b` when `x = z`. Otherwise set `e = chart (linePoints m x z)` and
 `y = g ∘ e`, select using advice at `Function.invFun e z`, and evaluate at
 `Function.invFun e x`. The result is
 `(adviceCandidate d D y (interpolate y) (Function.invFun e z) b).map
@@ -63,7 +67,8 @@ noncomputable def localDecode {F : Type*} [Field F] [Fintype F] (m d D : ℕ)
     (adviceCandidate d D y (interpolate y) (Function.invFun e z) b).map
       fun P => P.eval (Function.invFun e x)
 
-/-- Coefficient-wise Newton–Hensel lifting: `A₀ = C b` and
+/-- **Newton–Hensel lifting of the advice.**
+Coefficient-wise Newton–Hensel lifting: `A₀ = C b` and
 `Aₙ₊₁ = Aₙ - C ((B(X + t, Aₙ)).coeff (n + 1) / ∂Y B(t, b)) * X ^ (n + 1)`.
 Here `B(X + t, Y)` is `B.map (taylorAlgHom t).toRingHom`, obtained by Taylor-shifting
 its coefficients, and `∂Y B(t, b) = (B.derivative.eval (C b)).eval t` is the fixed
@@ -81,7 +86,10 @@ noncomputable def henselApprox {F : Type*} [Field F] (B : F[X][X]) (t b : F) :
 /-- **Local list decoding of Reed–Muller codes along lines with advice.** For every fixed
 family of affine charts and every Sudan interpolation procedure satisfying `hchart` and
 `hinterpolate`, every received word and degree-at-most-`d` polynomial with `a` agreements
-has an advice point with the stated error bound when `1 ≤ d`, `D < q`, there are more than
+has an advice point $z$ such that `localDecode` with advice $p(z)$ fails to return $p(x)$
+at no more than $1 + \frac{1}{Q}\bigl(\frac{q a (Q-1)}{(\mu - D)^2} +
+\frac{Q(Q-1)(D-d)}{q-1}\bigr)$ points $x$, where $q = |F|$, $Q = q^m$ and $\mu = q a / Q$
+when `1 ≤ d`, `D < q`, there are more than
 `q` monomials of `(1,d)`-weighted degree at most `D`, and `D < q*a/q^m`. Failure and
 ambiguous advice count as errors; at the advice point the decoder returns the advice
 directly. All fractions and differences in the bound are rational. The finite-field

@@ -1,4 +1,4 @@
-# Hensel Approx
+# Newton–Hensel lifting of the advice
 
 Coefficient-wise Newton–Hensel lifting: `A₀ = C b` and
 `Aₙ₊₁ = Aₙ - C ((B(X + t, Aₙ)).coeff (n + 1) / ∂Y B(t, b)) * X ^ (n + 1)`.
