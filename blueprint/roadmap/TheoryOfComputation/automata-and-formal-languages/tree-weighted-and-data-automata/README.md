@@ -2,6 +2,7 @@
 
 Weighted automata and rational series, register automata on data words, forest algebras, polyregular functions, pomset automata, two-dimensional automata and logic over finite words.
 
+- [Finite tree automata](finite-tree-automata/README.md)
 - [Forest algebras](forest-algebras/README.md)
 - [History-constrained systems](history-constrained-systems/README.md)
 - [Polyregular functions](polyregular-functions/README.md)
