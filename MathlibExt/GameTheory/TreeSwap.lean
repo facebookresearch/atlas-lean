@@ -16,6 +16,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.List.GetD
+import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -39,6 +41,8 @@ over `T` rounds, `M ^ (d - 1) ≤ T ≤ M ^ d`, is at most `T (ε + 3 / d)`.
   seed and its loss history, with a bank of seeds for the restarted instances.
 * `treeSwap_swapRegret_le`: the path mixture lemma, for every seed bank and every sequence of
   losses in the class, and so against every adaptive adversary.
+* `treeSwap_hasExpectedSwapRegret`: its expected form, `HasExpectedSwapRegret`, against every
+  measurable adaptive adversary and for every law of the seed bank.
 
 ## Implementation notes
 
@@ -48,7 +52,9 @@ bound holds for it without the measurability and expected-regret hypotheses of `
 bound on `A`'s external regret for every seed and every sequence of `M` losses in the class, and
 its conclusion holds for every seed bank and every sequence of `T` losses in the class. As the
 learner is deterministic once its seeds are fixed, a loss sequence that an adaptive adversary
-chooses after seeing the play is one of these sequences.
+chooses after seeing the play is one of these sequences. The expected form follows from the bound
+for every run of the interaction with a measurable adaptive adversary, whose rounds are measurable
+in the two seeds (`regretInteraction_measurable`), so that the swap regret is integrable.
 
 The proof is the source's. Extend the losses by zero beyond `T`, to the `M ^ d` leaves of the
 tree, and fix the best swap `φ`. The play of level `k` is constant on each block of `M ^ (d - k -
@@ -915,8 +921,9 @@ a finite nonempty set of actions and `F` a set of loss vectors `K → [0, 1]` cl
 combinations. Let `A` be a learner, which recommends a distribution `A(ξ, h)` on `K` from a seed `ξ`
 and a history `h` of losses, and which is an external-regret learner as TreeSwap's construction
 takes it: measurable in its seed and history, with expected external regret at most `R(n)` after
-`n` rounds against every adaptive adversary with losses in `F`, for seeds drawn from a law `μ`.
-Suppose that for every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the external
+`n` rounds against every measurable adaptive adversary with losses in `F`, for seeds drawn from a
+law `μ`. Suppose that for every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the
+external
 regret of `A` on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with
 `q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and
 `M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every bank of seeds for the instances of `A` and every sequence
@@ -949,6 +956,267 @@ theorem treeSwap_swapRegret_le {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonem
           (le_trans (Nat.one_le_pow _ _ (by omega)) hTmin) hTmax).1 seed
           ((List.ofFn loss).take t)).weights) loss ≤ T * (ε + 3 / d) :=
   treeSwapLearner_swapRegret_le hF hLoss A hM hd hTmin hTmax hreg seed loss hloss
+
+
+/-! ### The expected swap regret -/
+
+omit [Fintype K] in
+-- The interaction after `n` rounds has `n` rounds.
+theorem regretInteraction_length {Ξ' Ω : Type*} [Fintype K]
+    (P : Ξ' → List (K → ℝ) → Convexity.StdSimplex ℝ K)
+    (B : Ω → List ((K → ℝ) × (K → ℝ)) → (K → ℝ) → K → ℝ) (ξ : Ξ') (ω : Ω) :
+    ∀ n, (regretInteraction P B ξ ω n).length = n
+  | 0 => rfl
+  | n + 1 => by simp [regretInteraction, regretInteraction_length P B ξ ω n]
+
+omit [Fintype K] in
+-- Round `t` of the interaction: the learner's recommendation after the first `t` rounds and the
+-- adversary's response.
+theorem regretInteraction_getD {Ξ' Ω : Type*} [Fintype K]
+    (P : Ξ' → List (K → ℝ) → Convexity.StdSimplex ℝ K)
+    (B : Ω → List ((K → ℝ) × (K → ℝ)) → (K → ℝ) → K → ℝ) (ξ : Ξ') (ω : Ω) :
+    ∀ n t, t < n → (regretInteraction P B ξ ω n).getD t (0, 0) =
+      (⇑(P ξ ((regretInteraction P B ξ ω t).map Prod.snd)).weights,
+        B ω (regretInteraction P B ξ ω t)
+          ⇑(P ξ ((regretInteraction P B ξ ω t).map Prod.snd)).weights)
+  | 0, t, h => absurd h (Nat.not_lt_zero t)
+  | n + 1, t, h => by
+    simp only [regretInteraction]
+    by_cases htn : t < n
+    · rw [List.getD_append _ _ _ _ (by rw [regretInteraction_length]; exact htn)]
+      exact regretInteraction_getD P B ξ ω n t htn
+    · have htn' : t = n := by omega
+      subst htn'
+      rw [List.getD_append_right _ _ _ _ (by rw [regretInteraction_length]),
+        regretInteraction_length]
+      simp
+
+omit [Fintype K] in
+-- The interaction after `t` rounds, as the list of its rounds.
+theorem regretInteraction_eq_ofFn {Ξ' Ω : Type*} [Fintype K]
+    (P : Ξ' → List (K → ℝ) → Convexity.StdSimplex ℝ K)
+    (B : Ω → List ((K → ℝ) × (K → ℝ)) → (K → ℝ) → K → ℝ) (ξ : Ξ') (ω : Ω) (t : ℕ) :
+    regretInteraction P B ξ ω t =
+      List.ofFn fun s : Fin t => (regretInteraction P B ξ ω t).getD s (0, 0) := by
+  apply List.ext_getElem
+  · simp [regretInteraction_length]
+  · intro s h1 h2
+    simp [List.getD_eq_getElem?_getD, h1]
+
+-- The minimum over a finite set of measurable functions is measurable.
+theorem measurable_inf'_fun {δ ι : Type*} [MeasurableSpace δ] {s : Finset ι} (hs : s.Nonempty)
+    {f : ι → δ → ℝ} (hf : ∀ i ∈ s, Measurable (f i)) :
+    Measurable fun x => s.inf' hs fun i => f i x := by
+  have h : (fun x => s.inf' hs fun i => f i x) = s.inf' hs f := by
+    funext x
+    rw [Finset.inf'_apply]
+  rw [h]
+  exact Finset.inf'_induction hs f (fun _ ha _ hb => ha.inf hb) hf
+
+-- Swap regret is measurable in the play and the losses.
+theorem swapRegret_measurable [DecidableEq K] [Nonempty K] (T : ℕ) :
+    Measurable fun z : (Fin T → K → ℝ) × (Fin T → K → ℝ) => swapRegret z.1 z.2 := by
+  have h1 : ∀ (t : Fin T) (a : K),
+      Measurable fun z : (Fin T → K → ℝ) × (Fin T → K → ℝ) => z.1 t a :=
+    fun t a => (measurable_pi_apply a).comp ((measurable_pi_apply t).comp measurable_fst)
+  have h2 : ∀ (t : Fin T) (a : K),
+      Measurable fun z : (Fin T → K → ℝ) × (Fin T → K → ℝ) => z.2 t a :=
+    fun t a => (measurable_pi_apply a).comp ((measurable_pi_apply t).comp measurable_snd)
+  unfold swapRegret expectedLoss
+  refine Measurable.sub ?_ ?_
+  · exact Finset.measurable_sum _ fun t _ =>
+      Finset.measurable_sum _ fun a _ => (h1 t a).mul (h2 t a)
+  · exact measurable_inf'_fun _ fun δ _ => Finset.measurable_sum _ fun t _ =>
+      Finset.measurable_sum _ fun a _ => (h1 t a).mul (h2 t (δ a))
+
+-- The rounds of the interaction are measurable in the two seeds.
+theorem regretInteraction_measurable {Ξ' Ω : Type*} [MeasurableSpace Ξ'] [MeasurableSpace Ω]
+    (F : Set (K → ℝ)) (P : Ξ' → List (K → ℝ) → Convexity.StdSimplex ℝ K)
+    (hP : IsMeasurableRegretLearner P)
+    (B : Ω → List ((K → ℝ) × (K → ℝ)) → (K → ℝ) → K → ℝ) (hB : IsRegretAdversary F B) :
+    ∀ t (a : K),
+      Measurable (fun x : Ξ' × Ω =>
+        (P x.1 ((regretInteraction P B x.1 x.2 t).map Prod.snd)).weights a) ∧
+      Measurable (fun x : Ξ' × Ω => B x.2 (regretInteraction P B x.1 x.2 t)
+        ⇑(P x.1 ((regretInteraction P B x.1 x.2 t).map Prod.snd)).weights a) := by
+  intro t
+  induction t using Nat.strong_induction_on with
+  | _ t ih =>
+    -- The rounds before `t`.
+    let pr : Fin t → Ξ' × Ω → K → ℝ := fun s x =>
+      ⇑(P x.1 ((regretInteraction P B x.1 x.2 s).map Prod.snd)).weights
+    let br : Fin t → Ξ' × Ω → K → ℝ := fun s x =>
+      B x.2 (regretInteraction P B x.1 x.2 s) (pr s x)
+    have hpr : ∀ s : Fin t, Measurable (pr s) :=
+      fun s => Measurable.of_eval fun a => (ih s s.isLt a).1
+    have hbr : ∀ s : Fin t, Measurable (br s) :=
+      fun s => Measurable.of_eval fun a => (ih s s.isLt a).2
+    have hhist : ∀ x : Ξ' × Ω, regretInteraction P B x.1 x.2 t =
+        List.ofFn fun s : Fin t => (pr s x, br s x) := by
+      intro x
+      rw [regretInteraction_eq_ofFn P B x.1 x.2 t]
+      congr 1
+      funext s
+      exact regretInteraction_getD P B x.1 x.2 t s s.isLt
+    have hsnd : ∀ x : Ξ' × Ω, (regretInteraction P B x.1 x.2 t).map Prod.snd =
+        List.ofFn fun s : Fin t => br s x := by
+      intro x
+      rw [hhist x, List.map_ofFn]
+      rfl
+    have hp : ∀ a : K, Measurable fun x : Ξ' × Ω =>
+        (P x.1 ((regretInteraction P B x.1 x.2 t).map Prod.snd)).weights a := by
+      intro a
+      have hm : Measurable fun x : Ξ' × Ω => (x.1, fun s : Fin t => br s x) :=
+        measurable_fst.prodMk (Measurable.of_eval fun s => hbr s)
+      have hc : Measurable ((fun y : Ξ' × (Fin t → K → ℝ) => (P y.1 (List.ofFn y.2)).weights a) ∘
+          fun x : Ξ' × Ω => (x.1, fun s : Fin t => br s x)) := (hP t a).comp hm
+      have he : (fun x : Ξ' × Ω =>
+          (P x.1 ((regretInteraction P B x.1 x.2 t).map Prod.snd)).weights a) =
+          ((fun y : Ξ' × (Fin t → K → ℝ) => (P y.1 (List.ofFn y.2)).weights a) ∘
+            fun x : Ξ' × Ω => (x.1, fun s : Fin t => br s x)) := by
+        funext x
+        simp only [Function.comp, hsnd x]
+      rw [he]
+      exact hc
+    refine fun a => ⟨hp a, ?_⟩
+    let g : Ξ' × Ω → Ω × ((Fin t → (K → ℝ) × (K → ℝ)) × (K → ℝ)) := fun x =>
+      (x.2, ((fun s : Fin t => (pr s x, br s x)),
+        fun a' => (P x.1 ((regretInteraction P B x.1 x.2 t).map Prod.snd)).weights a'))
+    have hm : Measurable g :=
+      measurable_snd.prodMk ((Measurable.of_eval fun s => (hpr s).prodMk (hbr s)).prodMk
+        (Measurable.of_eval fun a' => hp a'))
+    have hc : Measurable ((fun z : Ω × ((Fin t → (K → ℝ) × (K → ℝ)) × (K → ℝ)) =>
+        B z.1 (List.ofFn z.2.1) z.2.2 a) ∘ g) := (hB.2 t a).comp hm
+    have he : (fun x : Ξ' × Ω => B x.2 (regretInteraction P B x.1 x.2 t)
+        ⇑(P x.1 ((regretInteraction P B x.1 x.2 t).map Prod.snd)).weights a) =
+        ((fun z : Ω × ((Fin t → (K → ℝ) × (K → ℝ)) × (K → ℝ)) =>
+          B z.1 (List.ofFn z.2.1) z.2.2 a) ∘ g) := by
+      funext x
+      simp only [Function.comp, g, ← hhist x]
+    rw [he]
+    exact hc
+
+
+-- Swap regret is nonnegative: the identity is a remapping.
+theorem swapRegret_nonneg [DecidableEq K] [Nonempty K] {T : ℕ} (play loss : Fin T → K → ℝ) :
+    0 ≤ swapRegret play loss := by
+  unfold swapRegret expectedLoss
+  have h := Finset.inf'_le (fun δ : K → K => ∑ t, ∑ a, play t a * loss t (δ a))
+    (Finset.mem_univ (id : K → K))
+  simp only [id] at h
+  linarith
+
+/-- **TreeSwap has expected swap regret at most `ε + 3 / d` against every adaptive adversary.**
+Let `K` be a finite nonempty set of actions and `F` a set of loss vectors `K → [0, 1]` closed under
+convex combinations. Let `A` be a learner, which recommends a distribution `A(ξ, h)` on `K` from a
+seed `ξ` and a history `h` of losses, and which is an external-regret learner as TreeSwap's
+construction takes it: measurable in its seed and history, with expected external regret at most
+`R(n)` after `n` rounds against every measurable adaptive adversary with losses in `F`, for seeds
+drawn from a law `μ`. Suppose that for every seed `ξ` and every sequence of `M` losses `ℓ_1, …, ℓ_M` in `F`, the
+external regret of `A` on it, `∑_j ∑_a q_j(a) ℓ_j(a) - min_{a ∈ K} ∑_j ℓ_j(a)` with
+`q_j = A(ξ, (ℓ_1, …, ℓ_{j-1}))`, is at most `ε M`. Let `M ≥ 2`, `d ≥ 1` and
+`M ^ (d - 1) ≤ T ≤ M ^ d`. Then for every law of the bank of seeds of TreeSwap's instances,
+TreeSwap has expected normalized swap regret at most `ε + 3 / d` after `T` rounds: for every
+adaptive adversary that chooses the loss of each round in `F`, measurably in its own seed, the
+history of play and losses and the current distribution, with its seed drawn from any law and
+independently of the bank of seeds, the swap regret
+`∑_t ∑_a p_t(a) ℓ_t(a) - min_{φ : K → K} ∑_t ∑_a p_t(a) ℓ_t(φ(a))` of the distributions `p_t`
+TreeSwap plays and the losses `ℓ_t` over the `T` rounds, divided by `T`, is integrable with
+expectation at most `ε + 3 / d`.
+
+Source: derived here, from the bound of Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich,
+*From external to swap regret 2.0: an efficient reduction for large action spaces*, STOC 2024;
+the full version, arXiv:2310.19786v4 (the version read): Section 3, Theorem 3.1, which holds for
+every sequence of losses. -/
+theorem treeSwap_hasExpectedSwapRegret {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonempty K]
+    [MeasurableSpace Ξ] (F : Set (K → ℝ)) (hF : Convex ℝ F)
+    (hLoss : ∀ l ∈ F, ∀ a, l a ∈ Set.Icc (0 : ℝ) 1)
+    (A : Ξ → List (K → ℝ) → Convexity.StdSimplex ℝ K)
+    (μ : Measure Ξ) [IsProbabilityMeasure μ] (R : ℕ → ℝ)
+    (hA : HasExpectedExternalRegret F A μ R) (M d T : ℕ) (hM : 2 ≤ M) (hd : 1 ≤ d)
+    (hTmin : M ^ (d - 1) ≤ T) (hTmax : T ≤ M ^ d) (ε : ℝ)
+    (hreg : ∀ (ξ : Ξ) (ls : Fin M → K → ℝ), (∀ j, ls j ∈ F) →
+      externalRegret (fun j : Fin M => (A ξ ((List.ofFn ls).take j)).weights) ls ≤ ε * M)
+    (ν : Measure (Fin d → ℕ → Ξ)) [IsProbabilityMeasure ν] :
+    HasExpectedSwapRegret F (treeSwap F hF hLoss A μ R hA M d T hM hd
+      (le_trans (Nat.one_le_pow _ _ (by omega)) hTmin) hTmax).1 ν T (ε + 3 / d) := by
+  have hT1 : 1 ≤ T := le_trans (Nat.one_le_pow _ _ (by omega)) hTmin
+  have hTpos : (0 : ℝ) < T := by exact_mod_cast hT1
+  set TS := treeSwap F hF hLoss A μ R hA M d T hM hd hT1 hTmax with hTS
+  have hPm : IsMeasurableRegretLearner TS.1 := TS.2.1
+  have hPeq : TS.1 = treeSwapLearner A M d hd := rfl
+  refine ⟨hT1, hPm, fun Ω _ ν' _ B hB => ?_⟩
+  intro regret
+  -- The rounds of the interaction.
+  let pr : ℕ → (Fin d → ℕ → Ξ) × Ω → K → ℝ := fun s x =>
+    ⇑(TS.1 x.1 ((regretInteraction TS.1 B x.1 x.2 s).map Prod.snd)).weights
+  let br : ℕ → (Fin d → ℕ → Ξ) × Ω → K → ℝ := fun s x =>
+    B x.2 (regretInteraction TS.1 B x.1 x.2 s) (pr s x)
+  have hround : ∀ x (t : Fin T),
+      (regretInteraction TS.1 B x.1 x.2 T).getD t (0, 0) = (pr t x, br t x) :=
+    fun x t => regretInteraction_getD TS.1 B x.1 x.2 T t t.isLt
+  have hreg_eq : ∀ x, regret x =
+      swapRegret (fun t : Fin T => pr t x) (fun t : Fin T => br t x) / T := by
+    intro x
+    simp only [regret, hround]
+  -- The regret is measurable.
+  have hmeas : Measurable regret := by
+    have h1 : Measurable fun x : (Fin d → ℕ → Ξ) × Ω =>
+        ((fun t : Fin T => pr t x), (fun t : Fin T => br t x)) :=
+      (Measurable.of_eval fun (t : Fin T) => Measurable.of_eval fun a =>
+        (regretInteraction_measurable F TS.1 hPm B hB (t : ℕ) a).1).prodMk
+      (Measurable.of_eval fun (t : Fin T) => Measurable.of_eval fun a =>
+        (regretInteraction_measurable F TS.1 hPm B hB (t : ℕ) a).2)
+    have h2 : Measurable ((fun z : (Fin T → K → ℝ) × (Fin T → K → ℝ) =>
+        swapRegret z.1 z.2 / (T : ℝ)) ∘ fun x : (Fin d → ℕ → Ξ) × Ω =>
+          ((fun t : Fin T => pr t x), (fun t : Fin T => br t x))) :=
+      ((swapRegret_measurable T).div_const _).comp h1
+    have he : regret = ((fun z : (Fin T → K → ℝ) × (Fin T → K → ℝ) =>
+        swapRegret z.1 z.2 / (T : ℝ)) ∘ fun x : (Fin d → ℕ → Ξ) × Ω =>
+          ((fun t : Fin T => pr t x), (fun t : Fin T => br t x))) := by
+      funext x
+      rw [hreg_eq x]
+      rfl
+    rw [he]
+    exact h2
+  -- The losses are in `F`, and the plays are TreeSwap's on the prefixes of the losses.
+  have hbrF : ∀ s x, br s x ∈ F := fun s x => hB.1 _ _ _
+  have hplays : ∀ x (t : Fin T), pr t x =
+      ⇑(treeSwapLearner A M d hd x.1 ((List.ofFn fun s : Fin T => br s x).take t)).weights := by
+    intro x t
+    have hpre : (regretInteraction TS.1 B x.1 x.2 t).map Prod.snd =
+        (List.ofFn fun s : Fin T => br s x).take t := by
+      apply List.ext_getElem
+      · simp [regretInteraction_length, t.isLt.le]
+      · intro j h1 h2
+        have hj : j < t := by simpa [regretInteraction_length] using h1
+        have hg := regretInteraction_getD TS.1 B x.1 x.2 t j hj
+        simp only [List.getElem_map, List.getElem_take, List.getElem_ofFn]
+        rw [← List.getD_eq_getElem _ (0, 0) (by rw [regretInteraction_length]; exact hj), hg]
+    simp only [pr]
+    rw [hpre]
+    rfl
+  -- The pointwise bound.
+  have hbound : ∀ x, regret x ≤ ε + 3 / d := by
+    intro x
+    rw [hreg_eq x]
+    have h := treeSwapLearner_swapRegret_le hF hLoss A hM hd hTmin hTmax hreg x.1
+      (fun s : Fin T => br s x) (fun s => hbrF s x)
+    have heq : (fun t : Fin T => pr t x) = fun t : Fin T =>
+        ⇑(treeSwapLearner A M d hd x.1 ((List.ofFn fun s : Fin T => br s x).take t)).weights :=
+      funext (hplays x)
+    rw [heq, div_le_iff₀ hTpos]
+    linarith
+  have hnn : ∀ x, 0 ≤ regret x := fun x => by
+    rw [hreg_eq x]
+    exact div_nonneg (swapRegret_nonneg _ _) hTpos.le
+  have hint : Integrable regret (ν.prod ν') :=
+    Integrable.of_bound hmeas.aestronglyMeasurable (ε + 3 / d) (Filter.Eventually.of_forall
+      fun x => by rw [Real.norm_eq_abs, abs_of_nonneg (hnn x)]; exact hbound x)
+  refine ⟨hint, ?_⟩
+  calc ∫ x, regret x ∂(ν.prod ν') ≤ ∫ _x, (ε + 3 / d : ℝ) ∂(ν.prod ν') :=
+        integral_mono hint (integrable_const _) hbound
+    _ = ε + 3 / d := by simp
 
 
 end MathlibExt.GameTheory.Regret
