@@ -4,7 +4,9 @@ Let $P$ be a set of $n \ge 3$ points in $\mathbb{R}^2$, not all on one line. A *
 
 A triangulation $T$ of $P$ is a *Delaunay triangulation* if for every triangle of $T$ no point of $P$ lies in the interior of the circle through its three vertices (its *circumcircle*).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex hull of a finite planar point set](../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
 
