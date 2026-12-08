@@ -11,8 +11,7 @@ the module. Its internal first-order generator matrix is nonsingular, and its ef
 rate $y_\mu$, obtained by Schur-complement elimination, is positive. The undirected module graph
 has precisely the positive-rate reactions within $I\cup\{a,b\}$ as edges. Two reactions of $\mu$ are
 
-- **parallel** if there are at least two distinct simple paths within $\mu$ joining the I/O
-  metabolites, each containing exactly one of the two reactions;
+- **parallel** if some simple path within $\mu$ joining the I/O metabolites contains the first reaction but not the second, and some such path contains the second but not the first;
 - **serial** if some simple path within $\mu$ joining the I/O metabolites contains both reactions;
 - **strictly parallel** if parallel but not serial, and **strictly serial** if serial but not
   parallel (a pair that is both is serial–parallel).
@@ -41,9 +40,6 @@ coefficient has a finite real limit $\varepsilon$, and:
 
 1. if the reactions are strictly parallel, then $\varepsilon \le 0$;
 2. if the reactions are strictly serial, then $\varepsilon \ge 1$.
-
-Serial–parallel pairs can show negative, weakly positive ($0 < \varepsilon < 1$) or strongly positive
-($\varepsilon > 1$) epistasis depending on the rate constants.
 
 ## Expansion
 
