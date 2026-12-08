@@ -28,5 +28,5 @@ When $\gamma < 0$, a continuous reconstruction map still exists but is no longer
 
 ## Sources
 
-- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 3.2, Theorem 3.10, [Springer](https://doi.org/10.1007/s00222-014-0505-4).
-- P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity Structures*, 2nd ed., Springer (2020), Chapter 13, Theorem 13.15, [Springer](https://doi.org/10.1007/978-3-030-41556-3).
+- M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504, Section 3, Theorem 3.10, [Springer](https://doi.org/10.1007/s00222-014-0505-4).
+- P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity Structures*, 2nd ed., Springer (2020), Chapter 13, Theorem 13.12, [Springer](https://doi.org/10.1007/978-3-030-41556-3). Locators are those of the authors' copy at https://www.hairersoft.com/hairer/notes/RoughPaths.pdf.
