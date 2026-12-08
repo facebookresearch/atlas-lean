@@ -12,6 +12,8 @@ For $F=\mathrm{Pn}$ the Segal spaces are complete. For general additive $F$, the
 
 - [Surgery categories for an additive invariant](additive-functor-surgery-category.md)
 - [Pairing and metabolic cotensor comparison](../algebraic-surgery-and-null-diagrams/pairing-metabolic-comparison.md)
+- [The algebraic cobordism infinity-category](../hermitian-diagrams-and-cobordism/algebraic-cobordism-infinity-category.md)
+- [Shifting a Poincaré structure](../duality-and-forms/shifted-poincare-structure.md)
 
 ## Proof depends on
 
