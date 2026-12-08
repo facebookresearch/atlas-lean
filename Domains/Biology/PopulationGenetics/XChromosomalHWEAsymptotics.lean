@@ -1347,9 +1347,10 @@ end Test
 
 /-! ### The asymptotic statements -/
 
-/-- **The sampling law.** The joint law of the female genotype counts `x` of a sample of `n₁`
-females and the number `y` of `A` alleles in a sample of `n₂` males, drawn independently: the
-multinomial law `Mult(n₁; π)` of `x` times the binomial law `Bin(n₂, pY)` of `y`.
+/-- **The sampling law of the X-chromosomal Hardy–Weinberg test.** The joint law of the female
+genotype counts `x` of a sample of `n₁` females and the number `y` of `A` alleles in a sample of
+`n₂` males, drawn independently: the multinomial law `Mult(n₁; π)` of `x` times the binomial law
+`Bin(n₂, pY)` of `y`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, after
@@ -1388,11 +1389,11 @@ private theorem sampleLaw_real_rejects (h0 : ∀ j, 0 ≤ π j) (h1 : ∑ j, π 
     (Set.to_countable _).measurableSet]
   rfl
 
-/-- **Proposition 1: joint asymptotic normality of the two components.** Let the female genotype
-probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
-`n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. Under the sampling laws
-`sampleLaw (n₁ k) (n₂ k) π pY`, `√N (Δ̂_f^± - Δ_f^±, Δ̂_m^± - Δ_m^±)` converges in distribution to a
-pair of independent centred normal variables with variances `σ_f² = femaleVar π lam` and
+/-- **Proposition 1: joint asymptotic normality of the X-chromosomal components.** Let the female
+genotype probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes
+`n₁ k` and `n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. Under the sampling
+laws `sampleLaw (n₁ k) (n₂ k) π pY`, `√N (Δ̂_f^± - Δ_f^±, Δ̂_m^± - Δ_m^±)` converges in distribution
+to a pair of independent centred normal variables with variances `σ_f² = femaleVar π lam` and
 `σ_m² = sexVar π pY lam`, where `Δ̂_f^±` and `Δ̂_m^±` are the components at the relative frequencies
 `freqHat` and `freqYHat`.
 
@@ -1417,11 +1418,11 @@ theorem tendstoInDistribution_diseqHat (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j
     (fun _ => measurable_of_countable _)
     (tendstoInDistribution_diseqMap hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam)
 
-/-- **Proposition 2: asymptotic normality of the distance.** Let the female genotype probabilities
-`π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
-`N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `Δ = diseqDist π pY > 0`, then under the
-sampling laws `√N (Δ̂ - Δ)` converges in distribution to a centred normal variable with variance
-`τ² = distVar π pY lam`, where `Δ̂ = distHat`.
+/-- **Proposition 2: asymptotic normality of the X-chromosomal distance.** Let the female genotype
+probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
+`n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `Δ = diseqDist π pY > 0`,
+then under the sampling laws `√N (Δ̂ - Δ)` converges in distribution to a centred normal variable
+with variance `τ² = distVar π pY lam`, where `Δ̂ = distHat`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods,
@@ -1441,11 +1442,11 @@ theorem tendstoInDistribution_distHat (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j 
     (fun _ => measurable_of_countable _)
     (tendstoInDistribution_euclNorm hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam hΔ)
 
-/-- **The test attains the nominal level at the margin.** Let the female genotype probabilities `π`
-be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
-`N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. Let `ε > 0`, let `z` satisfy `Φ(z) = 1 - α`,
-with `Φ` the standard normal distribution function, and let `Δ = ε`. Then under the sampling laws
-the probability that the test `Rejects ε z` rejects tends to `α`.
+/-- **The X-chromosomal test attains its nominal level at the margin.** Let the female genotype
+probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
+`n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. Let `ε > 0`, let `z` satisfy
+`Φ(z) = 1 - α`, with `Φ` the standard normal distribution function, and let `Δ = ε`. Then under the
+sampling laws the probability that the test `Rejects ε z` rejects tends to `α`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods,
@@ -1462,10 +1463,11 @@ theorem tendsto_rejects_of_eq_margin (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j =
   simp_rw [sampleLaw_real_rejects]
   exact tendsto_reject_of_eq hS hΔ hε hz
 
-/-- **Inside the null hypothesis the rejection probability vanishes.** Let the female genotype
-probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
-`n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `0 < ε < Δ`, then for every
-`z`, under the sampling laws the probability that the test `Rejects ε z` rejects tends to `0`.
+/-- **Inside its null hypothesis, the X-chromosomal test's rejection probability vanishes.** Let the
+female genotype probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample
+sizes `n₁ k` and `n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `0 < ε < Δ`,
+then for every `z`, under the sampling laws the probability that the test `Rejects ε z` rejects
+tends to `0`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods,
@@ -1482,8 +1484,8 @@ theorem tendsto_rejects_of_margin_lt (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j =
   simp_rw [sampleLaw_real_rejects]
   exact (tendsto_reject_of_ne hS (hε.trans hΔ) ε z).1 hΔ
 
-/-- **The test has asymptotic level `α`.** Let the female genotype probabilities `π` be positive
-with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
+/-- **The X-chromosomal test has asymptotic level `α`.** Let the female genotype probabilities `π`
+be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
 `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. Let `ε > 0` and let `z` satisfy `Φ(z) = 1 - α`,
 with `Φ` the standard normal distribution function. If `Δ ≥ ε`, then for every `δ > 0`, under the
 sampling laws the probability that the test `Rejects ε z` rejects is eventually at most `α + δ`.
@@ -1509,10 +1511,10 @@ theorem eventually_rejects_le (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1) {pY
   · exact (tendsto_rejects_of_eq_margin hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam hε hz h.symm).eventually
       (ge_mem_nhds (by linarith))
 
-/-- **The test is consistent.** Let the female genotype probabilities `π` be positive with sum `1`,
-let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and
-`n₁ k / N → lam ∈ (0, 1)`. If `0 < Δ < ε`, then for every `z`, under the sampling laws the
-probability that the test `Rejects ε z` rejects tends to `1`.
+/-- **The X-chromosomal test is consistent.** Let the female genotype probabilities `π` be positive
+with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
+`N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `0 < Δ < ε`, then for every `z`, under the
+sampling laws the probability that the test `Rejects ε z` rejects tends to `1`.
 
 Source: S. Wellek and A. Ziegler, *Testing for goodness rather than lack of fit of an X-chromosomal
 SNP to the Hardy-Weinberg model*, PLoS ONE 14(2) (2019) e0212344, Materials and methods, "Planning a
@@ -1529,10 +1531,10 @@ theorem tendsto_rejects_of_lt_margin (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j =
   simp_rw [sampleLaw_real_rejects]
   exact (tendsto_reject_of_ne hS hΔ₀ ε z).2 hΔ
 
-/-- **The rejection probability is asymptotically `Φ(√N (ε - Δ) / τ - z)`.** Let the female genotype
-probabilities `π` be positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and
-`n₂ k` satisfy `N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `Δ > 0`, then for every `ε`
-and every `z`, under the sampling laws the probability that the test `Rejects ε z` rejects minus
+/-- **Asymptotic power of the X-chromosomal test.** Let the female genotype probabilities `π` be
+positive with sum `1`, let `0 < pY < 1`, and let the sample sizes `n₁ k` and `n₂ k` satisfy
+`N = n₁ k + n₂ k → ∞` and `n₁ k / N → lam ∈ (0, 1)`. If `Δ > 0`, then for every `ε` and every `z`,
+under the sampling laws the probability that the test `Rejects ε z` rejects minus
 `Φ(√N (ε - Δ) / τ - z)` tends to `0`, where `Φ` is the standard normal distribution function and
 `τ = √(distVar π pY lam)`.
 
