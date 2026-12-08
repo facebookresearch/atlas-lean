@@ -30,9 +30,10 @@ A group `G` is *paradoxical* if its left-translation action on itself satisfies 
 predicate, that is, the instance `IsParadoxical G G` with `X := G`,
 `MulAction G G := Monoid.toMulAction` and `Nonempty G := ⟨1⟩`.
 
-Sources: S. Wagon, *The Banach–Tarski Paradox*, Cambridge Univ. Press, 1993,
-<https://doi.org/10.1017/CBO9780511609596>, Ch. 1, Def. 1.1;
-T. Ceccherini-Silberstein and M. Coornaert, *Cellular Automata and Groups*,
+Source: S. Wagon, *The Banach–Tarski Paradox*, Cambridge Univ. Press, 1993,
+<https://doi.org/10.1017/CBO9780511609596>, Ch. 1, Def. 1.1.
+
+Source: T. Ceccherini-Silberstein and M. Coornaert, *Cellular Automata and Groups*,
 Springer, 2010, <https://doi.org/10.1007/978-3-642-14034-1>, Ch. 4, §4.8. -/
 public def_wanted IsParadoxical (G X : Type*) [Group G] [MulAction G X] [Nonempty X] :
     { p : Prop // p ↔ ∃ (m n : ℕ), 1 ≤ m ∧ 1 ≤ n ∧
