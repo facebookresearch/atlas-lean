@@ -29,6 +29,7 @@ Applied Cryptography", version 0.6, 2023, Section 18.7).
 * `rainbowChain`: the chain `x 0, …, x t` with `x (i + 1) = R (i + 1) (f (x i))`.
 * `rainbowChainCounted`: the chain together with its number of `f`-evaluations.
 * `rainbowEndpoint`, `rainbowTableList`: the `m` stored endpoints, one per starting point.
+* `rainbowSuffix`: the online suffix chain rebuilt from column `j`.
 * `rainbowSuffixCounted`: the online suffix chain rebuilt from column `j`, with its
   number of `f`-evaluations.
 * `rainbowRegenCounted`: sequential regeneration of one stored chain with its `f`-count.
@@ -66,6 +67,12 @@ def rainbowEndpoint {X : Type*} (f : X → X) (R : ℕ → X → X) {m : ℕ}
 def rainbowTableList {X : Type*} (f : X → X) (R : ℕ → X → X) {m : ℕ}
     (starts : Fin m → X) (t : ℕ) : List (X × X) :=
   List.ofFn fun j : Fin m => (starts j, rainbowEndpoint f R starts t j)
+
+/-- The online suffix chain rebuilt from column `j`: `R j y` followed by the remaining
+steps. -/
+def rainbowSuffix {X : Type*} (f : X → X) (R : ℕ → X → X) (y : X) (j : ℕ) : ℕ → X
+  | 0 => R j y
+  | k + 1 => R (j + k + 1) (f (rainbowSuffix f R y j k))
 
 /-- The online suffix chain together with its number of `f`-evaluations: one per step,
 none for the initial `R j y`. -/

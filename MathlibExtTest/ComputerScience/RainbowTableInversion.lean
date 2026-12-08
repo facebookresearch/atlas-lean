@@ -110,4 +110,6 @@ example : rainbowTableList fSq RSq startsSq 3 = [(0, 4), (3, 7)] := by decide
 
 example : rainbowPrecomputeEvals fSq RSq startsSq 3 = 6 := by decide
 
+example : rainbowSuffix f R 4 2 1 = 0 := by decide
+
 end MathlibExtTest.ComputerScience.RainbowTableInversion
