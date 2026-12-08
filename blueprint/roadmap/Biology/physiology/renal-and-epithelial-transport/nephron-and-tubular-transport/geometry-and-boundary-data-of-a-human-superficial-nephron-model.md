@@ -31,7 +31,7 @@ are as follows.
   groups and hydrogen ion obey separate conservation conditions in the source, which are not stated here.
 
 **Boundary data.** The single-nephron filtration rate is 100 nl/min and the proximal inflow pressure is 21 mmHg.
-Tubular fluid entering the proximal tubule has the cortical interstitial composition without protein. Interstitial
+Tubular fluid entering the proximal tubule has the cortical interstitial composition, at the marked cortical location where the Cortex column below holds, without protein. Interstitial
 concentrations (mM) and pH (dimensionless) are prescribed at three levels and vary linearly in between; the cortex is homogeneous except for
 ammonia:
 
