@@ -8,7 +8,7 @@ Let $K_1$ and $K_2$ be global function fields (finitely generated extensions of 
 
 $$\varphi(g) = \sigma^{-1} \circ g \circ \sigma \qquad \text{for all } g \in G_{K_1}.$$
 
-Together with the Neukirch–Uchida theorem for number fields, this completes the birational anabelian theorem for all global fields: the absolute Galois group of a global field determines the field up to canonical isomorphism (with $\operatorname{Isom}(K_2, K_1) \xrightarrow{\sim} \operatorname{Isom}^{\mathrm{out}}(G_{K_1}, G_{K_2})$).
+Together with the [Neukirch–Uchida theorem](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/neukirch-uchida.md) for number fields, this completes the birational anabelian theorem for all global fields: the absolute Galois group of a global field determines the field up to canonical isomorphism (with $\operatorname{Isom}(K_2, K_1) \xrightarrow{\sim} \operatorname{Isom}^{\mathrm{out}}(G_{K_1}, G_{K_2})$).
 
 ## Depends on
 
