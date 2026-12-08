@@ -4,14 +4,6 @@ In the SMT-LIB Unicode Strings theory, a string is a finite word of code points 
 
 Equivalently, in the nonempty case write $w=uvw'$ with $|u|=i$ and $|v|=\min(n,m-i)$; the result is $v$. `str.at` is the case $n=1$, so a negative or past-the-end index does not raise an exception. For example, taking length five at offset one of `"cat"` yields `"at"`.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. Tinelli, C. Barrett and P. Fontaine, [SMT-LIB Unicode Strings theory](https://smt-lib.org/theories-UnicodeStrings.shtml), SMT-LIB 2.7, theory revision 2025-12-03, semantic clauses for `str.substr` and `str.at`.
