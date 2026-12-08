@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WeightedProjectiveSimplexGeometricFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8b900d297f1fb08c808df6b9560dc3ea16ae36aca5a91db2539ce9aa0504f028", "rationale": "Moved hStar_geometric_factorization, setupEll, setupU, setupG and setupEll_example from WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted.lean when the factorization was proved, preserving their names and statements; corrected three citation locators (Setup 1, equation (2) for setupEll and Definition 2 for setupU and setupG) and stated that exact division in setupEll uses valid support data. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
