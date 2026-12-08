@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
-import Domains.Biology.VecPermutationComplete
+import Domains.Biology.Demography.VecPermutationComplete
 
 /-!
 # Tests for `Domains.Biology.VecPermutationComplete`
@@ -19,7 +19,7 @@ Positive nonzero instantiations for all three public theorems (`vecPerm_spec`,
 showing that `hH` in `ageStageProjection_blockLeslie` cannot be dropped.
 -/
 
-namespace DomainsTest.Biology.VecPermutationComplete
+namespace DomainsTest.Biology.Demography.VecPermutationComplete
 
 open Matrix WantedExt.Biology.VecPermutationWanted
 open scoped BigOperators Kronecker
@@ -105,4 +105,4 @@ example :
   rw [hLHS, hRHS]
   norm_num
 
-end DomainsTest.Biology.VecPermutationComplete
+end DomainsTest.Biology.Demography.VecPermutationComplete
