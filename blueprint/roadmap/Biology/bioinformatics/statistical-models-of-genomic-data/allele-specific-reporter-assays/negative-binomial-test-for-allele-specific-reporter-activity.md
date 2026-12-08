@@ -8,12 +8,6 @@ $$\log \mathbb{E}(Y_i) = \beta_{0j} + \beta_{1j} X_{ij} + \log P_i ,$$
 
 so that $\beta_{0j}$ is the log expression per plasmid of the reference allele and $\beta_{1j}$ the log fold change of expression per plasmid between the alternative and the reference allele; allele-specific activity is the test of $\beta_{1j} = 0$. Only SNPs with more than $15$ distinct plasmids carrying each allele are tested.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Negative binomial mass function with size and mean](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real.md)
-
 ## Sources
 
 - T. Morova, Y. Ding, C.-F. Huang, F. Sar, T. Schwarz, C. Giambartolomei et al., "Optimized high-throughput screening of non-coding variants identified from genome-wide association studies", Nucleic Acids Research 51 (2023), e18, Materials and Methods ("Testing bi-allelic activity", "Empirical type-I error for NBR"), <https://doi.org/10.1093/nar/gkac1198>, PMCID PMC9943666.
