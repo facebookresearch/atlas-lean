@@ -39,6 +39,9 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriod
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetTwoPowOfPTwoModFour
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasPeriodSetOfTwoThreeSmooth
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAllAveragesIntegralOfDvdQ
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetIsLeastOfEvenP
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodLcm
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasPeriodSetOfPrimeFactors
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -66,6 +69,12 @@ The theorem `mem_lucasPeriodSet_of_two_three_smooth` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasPeriodSetOfTwoThreeSmooth`.
 The theorem `lucasAllAveragesIntegral_of_dvd_q` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAllAveragesIntegralOfDvdQ`.
+The theorem `lucasPeriodSet_isLeast_of_even_p` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetIsLeastOfEvenP`.
+The theorem `lucasUPeriod_lcm` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodLcm`.
+The theorem `mul_mem_lucasPeriodSet_of_primeFactors` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasPeriodSetOfPrimeFactors`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -181,31 +190,6 @@ theorem lucasAllAveragesIntegral_one (params : LucasSequenceParams) :
     lucasAllAveragesIntegral params 1 :=
   fun _ _ => by simp
 
-/-- **Periods of Lucas sequences modulo a least common multiple.** Let $U$ be the Lucas sequence
-with integer parameters $P$ and $Q \neq 0$, and write $\pi(m)$ and $\rho(m)$ for its period and
-restricted period modulo $m$. Let $m$ and $n$ be positive integers with $\gcd(mn, Q) = 1$. Then
-$\pi(\operatorname{lcm}(m, n)) = \operatorname{lcm}(\pi(m), \pi(n))$ and
-$\rho(\operatorname{lcm}(m, n)) = \operatorname{lcm}(\rho(m), \rho(n))$, and for every $i \ge 1$
-the $i$-fold iterates $\pi^i$ and $\rho^i$ of the maps $k \mapsto \pi(k)$ and $k \mapsto \rho(k)$
-satisfy $\pi^i(\operatorname{lcm}(m, n)) = \operatorname{lcm}(\pi^i(m), \pi^i(n))$ and
-$\rho^i(\operatorname{lcm}(m, n)) = \operatorname{lcm}(\rho^i(m), \rho^i(n))$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 1.2
-(`integers-2024-A36-thm-1-2`). -/
-public theorem_wanted lucasUPeriod_lcm (params : LucasSequenceParams) (m n : ℕ)
-    (hm : 0 < m) (hn : 0 < n) (hmn : IsCoprime ((m * n : ℕ) : ℤ) params.q) :
-    lucasUPeriod params (Nat.lcm m n) =
-        Nat.lcm (lucasUPeriod params m) (lucasUPeriod params n) ∧
-    lucasURestrictedPeriod params (Nat.lcm m n) =
-        Nat.lcm (lucasURestrictedPeriod params m) (lucasURestrictedPeriod params n) ∧
-    ∀ i, 1 ≤ i →
-      (lucasUPeriod params)^[i] (Nat.lcm m n) =
-          Nat.lcm ((lucasUPeriod params)^[i] m) ((lucasUPeriod params)^[i] n) ∧
-      (lucasURestrictedPeriod params)^[i] (Nat.lcm m n) =
-          Nat.lcm ((lucasURestrictedPeriod params)^[i] m)
-            ((lucasURestrictedPeriod params)^[i] n)
-
 /-- **Multiplying a member of $S(U)$ by one of its prime factors.** Let $P, Q$ be integers with
 $Q \ne 0$, let $U = U(P, Q)$ be their Lucas sequence, write $a = P$ and $b = -Q$, and let $S(U)$ be
 the set of positive integers $n$ coprime to $Q$ whose period $\pi_U(n)$ modulo $n$ divides $n$. If
@@ -224,26 +208,6 @@ public theorem_wanted prime_mul_mem_lucasPeriodSet (params : LucasSequenceParams
     ((params.p - params.q - 1 ≠ 0 ∧ IsCoprime (params.p - params.q - 1) (n : ℤ)) ∨
         (params.p - params.q - 1 = 0 ∧ IsCoprime (params.q - 1) (n : ℤ)) →
       ℓ * n ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params (ℓ * n))
-
-/-- **Multiplying a member of $S(U)$ by a number with no new prime factors.** Let $P, Q$ be
-integers with $Q \ne 0$, let $U = U(P, Q)$ be their Lucas sequence, write $a = P$ and $b = -Q$, and
-let $S(U)$ be the set of positive integers $n$ coprime to $Q$ whose period $\pi_U(n)$ modulo $n$
-divides $n$. Let $m > 0$ and $n \in S(U)$ be such that every prime divisor of $m$ divides $n$.
-Then $m n \in S(U)$. If moreover $a + b - 1 \ne 0$ and $\gcd(a + b - 1, n) = 1$, or $a + b - 1 = 0$
-and $\gcd(-b - 1, n) = 1$, then $m n$ lies in $S'(U)$, the set of $t \in S(U)$ with
-$t \mid U_1 + \dots + U_t$, and $m n$ divides $w_1 + \dots + w_{mn}$ for every integer sequence
-$w$ with $w_{k+2} = a w_{k+1} + b w_k$ for all $k \ge 0$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.3
-(`integers-2024-A36-cor-2-3`). -/
-public theorem_wanted mul_mem_lucasPeriodSet_of_primeFactors (params : LucasSequenceParams)
-    (m n : ℕ) (hm : 0 < m) (hn : n ∈ lucasPeriodSet params)
-    (hmn : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ m → ℓ ∣ n) :
-    m * n ∈ lucasPeriodSet params ∧
-    ((params.p - params.q - 1 ≠ 0 ∧ IsCoprime (params.p - params.q - 1) (n : ℤ)) ∨
-        (params.p - params.q - 1 = 0 ∧ IsCoprime (params.q - 1) (n : ℤ)) →
-      m * n ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params (m * n))
 
 /-- **Closure of the period set under lcm and products.** Let $U$ be the Lucas sequence with
 parameters $P$ and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let
@@ -371,39 +335,6 @@ public theorem_wanted isLeast_lucasAverageSet_of_odd (params : LucasSequencePara
     (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → (ℓ : ℤ) ∣ params.p ^ 2 - 4 * params.q) ∧
     IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
     IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
-
-/-- **Least multiples of $2^k n_1$ in the period set for even $P$.** Let $U$ be the Lucas sequence
-$U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with nondegenerate parameters
-$P, Q \in \mathbb{Z}$. Let $S$ be the set of positive integers $m$ coprime to $Q$ such that the
-period of $U$ modulo $m$ divides $m$, and let $S'$ be the set of $m \in S$ with
-$m \mid U_1 + \cdots + U_m$. Call $m$ *integral for all recurrences* if every integer sequence
-$w$ with $w_{j+2} = P w_{j+1} - Q w_j$ for all $j \ge 0$ satisfies $m \mid w_1 + \cdots + w_m$.
-
-Suppose $P - Q - 1 \ne 0$, $P$ is even and $Q \equiv 1 \pmod 4$. Let $n = 2^k n_1$ with
-$k \ge 1$ and $n_1 > 1$ odd, and suppose $P \equiv -2$ and $Q \equiv 1$ modulo every prime
-dividing $n_1$. Then every prime dividing $n_1$ divides $P^2 - 4Q$, and $n$ is the least element
-of $S$ divisible by $n$. If $P \equiv 2 \pmod 4$, no element of $S'$ is divisible by $n$. If
-$P \equiv 0 \pmod 4$, then for $k = 1$ the least element of $S'$ divisible by $n$ is $2n$, and
-$2n$ is integral for all recurrences; for $k \ge 2$ the least element of $S'$ divisible by $n$
-is $n$, and $n$ is integral for all recurrences.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.20
-(`integers-2024-A36-thm-2-20`). -/
-public theorem_wanted lucasPeriodSet_isLeast_of_even_p (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (hab : params.p - params.q - 1 ≠
-        0) (k n₁ : ℕ)
-    (hk : 1 ≤ k) (hn₁ : 1 < n₁) (hodd : Odd n₁) (hp : Even params.p)
-    (hq4 : -params.q ≡ -1 [ZMOD 4])
-    (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n₁ → params.p ≡ -2 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
-    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n₁ → (ℓ : ℤ) ∣ params.p ^ 2 - 4 * params.q) ∧
-    IsLeast {x | 2 ^ k * n₁ ∣ x ∧ x ∈ lucasPeriodSet params} (2 ^ k * n₁) ∧
-    (params.p ≡ 2 [ZMOD 4] → ¬ ∃ x, 2 ^ k * n₁ ∣ x ∧ x ∈ lucasAverageSet params) ∧
-    (params.p ≡ 0 [ZMOD 4] →
-      (k = 1 → IsLeast {x | 2 ^ k * n₁ ∣ x ∧ x ∈ lucasAverageSet params} (2 * (2 ^ k * n₁)) ∧
-        lucasAllAveragesIntegral params (2 * (2 ^ k * n₁))) ∧
-      (2 ≤ k → IsLeast {x | 2 ^ k * n₁ ∣ x ∧ x ∈ lucasAverageSet params} (2 ^ k * n₁) ∧
-        lucasAllAveragesIntegral params (2 ^ k * n₁)))
 
 /-- **Multiples of $6$ in the average set when $P \equiv 1$ and $Q \equiv 1$.** Let $(P, Q)$ be a
 nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let

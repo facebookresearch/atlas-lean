@@ -33,7 +33,7 @@ namespace MathlibExt.NumberTheory.PencilHyperbolicPlanesAIMAlgebraicNumberTheory
 Source: AIM workshop Rational and integral points on higher dimensional varieties (ARCC, December
 2002), problem list, Question 3(b) (Colliot-Thélène),
 https://aimath.org/WWN/qptsurface2/qptsurface2.pdf. UnsolvedMath record UM-20000435
-(`AIM-ALGEBRAIC_NUMBER_THEORY-0087`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-ALGEBRAIC_NUMBER_THEORY-0087`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Forms are `fᵢ(x) = xᵀ Mᵢ x` (Mathlib's `Matrix.toQuadraticForm' Mᵢ`) with `Mᵢ` symmetric (`k` has
 characteristic `0`); smoothness of `f₁ = f₂ = 0 ⊂ ℙ⁷` is the Jacobian criterion over an algebraic

@@ -2,4 +2,4 @@
 
 - [A](a.md)
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Odd-index terms of the OEIS A113250 recurrence are squares](conjecture-holds.md)

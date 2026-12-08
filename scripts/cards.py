@@ -642,16 +642,17 @@ def structural(folder: Path) -> str | None:
         return "a subject or a field"
     if re.fullmatch(r"part-\d+", parts[-1]):
         return "a part folder the generator adds to split a long list"
-    if len(parts) == 3:
-        path = wiki.ROOT / "scripts" / "taxonomy.json"
-        taxonomy = json.loads(path.read_text()) if path.is_file() else {}
-        fields = taxonomy.get("subjects", {}).get(parts[0], {}).get("fields", [])
-        for field_spec in fields if isinstance(fields, list) else []:
-            if isinstance(field_spec, dict) and field_spec.get("slug") == parts[1]:
-                subfields = {sub.get("slug") if isinstance(sub, dict) else sub for sub in field_spec.get("subfields", [])}
-                if parts[2] in subfields:
-                    return "a subfield"
-    return None
+    path = wiki.ROOT / "scripts" / "taxonomy.json"
+    taxonomy = json.loads(path.read_text()) if path.is_file() else {}
+    fields = taxonomy.get("subjects", {}).get(parts[0], {}).get("fields", [])
+    # A subfield may hold subfields of its own, at any depth.
+    specs, at = fields if isinstance(fields, list) else [], 1
+    while at < len(parts):
+        spec = next((spec for spec in specs if isinstance(spec, dict) and spec.get("slug") == parts[at]), None)
+        if spec is None:
+            return None
+        specs, at = spec.get("subfields", []), at + 1
+    return "a subfield"
 
 
 def leaves(folder: Path) -> list[Path]:
