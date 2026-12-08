@@ -6,6 +6,8 @@ import gzip
 import io
 import json
 import tempfile
+import threading
+import shlex
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -973,6 +975,328 @@ class PlacementEntryFolder(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 graph.placement_entry("Mathlib/Algebra/AddConstMap", bad, "taxonomy.json")
 
+
+
+def write_shard(path: Path, rows: list[dict]) -> Path:
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+    return path
+
+
+class DumpMerge(unittest.TestCase):
+    def test_preserves_every_field_and_identical_gzip(self) -> None:
+        rows = [
+            {"name": "Ω", "signature": "Ω : ∀ x, P x\n", "type": ["A", "β"],
+             "value": ["proof.private", "A"], "prop": True, "doc": "multi\nline", "extra": {"x": None}},
+            {"name": "A.norm", "signature": None, "type": [], "value": [], "private": True},
+            {"name": "α", "signature": "α : Type", "type": ["U"], "value": ["body"]},
+            {"name": "A", "signature": "A : Prop", "type": ["Z"], "value": ["proof"], "class": False},
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            targets = [write_shard(root / "s0", [rows[0], rows[3]]),
+                       write_shard(root / "s1", [rows[2], rows[1]])]
+            expected = sorted(rows, key=lambda row: row["name"])
+            golden, output = root / "golden.gz", root / "output.gz"
+            graph.write_jsonl_gz(golden, expected)
+            count = graph.merge_dump_shards(targets, output, root, max_chunk_rows=1, max_chunk_bytes=100,
+                                            max_open_runs=2)
+            self.assertEqual(count, len(rows))
+            self.assertEqual(output.read_bytes(), golden.read_bytes())
+            self.assertEqual(list(graph.read_jsonl(output)), expected)
+
+    def test_duplicate_across_runs_preserves_previous_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "old.gz"
+            output.write_bytes(b"previous complete dump")
+            targets = [write_shard(root / "s0", [{"name": "z"}, {"name": "a"}]),
+                       write_shard(root / "s1", [{"name": "a"}])]
+            with self.assertRaisesRegex(SystemExit, "the shards wrote a constant twice"):
+                graph.merge_dump_shards(targets, output, root, max_chunk_rows=1)
+            self.assertEqual(output.read_bytes(), b"previous complete dump")
+            self.assertFalse(any(p.name.startswith(".old.gz.") for p in root.iterdir()))
+
+    def test_duplicate_within_one_shard_publishes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "output.gz"
+            target = write_shard(root / "s0", [{"name": "a"}, {"name": "a"}])
+            with self.assertRaisesRegex(SystemExit, "the shards wrote a constant twice"):
+                graph.merge_dump_shards([target], output, root, max_chunk_rows=1)
+            self.assertFalse(output.exists())
+
+    def test_malformed_later_input_preserves_previous_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "old.gz"
+            output.write_bytes(b"old")
+            good = write_shard(root / "good", [{"name": "a"}])
+            bad = root / "bad"
+            bad.write_text('{"name": "b"}\nnot-json\n', encoding="utf-8")
+            with self.assertRaises(json.JSONDecodeError):
+                graph.merge_dump_shards([good, bad], output, root, max_chunk_rows=1)
+            self.assertEqual(output.read_bytes(), b"old")
+
+    def test_empty_input_matches_existing_empty_dump(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            golden, output = root / "golden.gz", root / "output.gz"
+            graph.write_jsonl_gz(golden, [])
+            self.assertEqual(graph.merge_dump_shards([], output, root), 0)
+            self.assertEqual(output.read_bytes(), golden.read_bytes())
+
+    def test_a_row_larger_than_buffer_is_kept_whole(self) -> None:
+        rows = [{"name": "big", "signature": "λ : " + "ξ" * 10000, "type": ["a"] * 20},
+                {"name": "a", "value": ["all", "proof", "dependencies"]}]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = write_shard(root / "s0", rows)
+            output = root / "output.gz"
+            self.assertEqual(graph.merge_dump_shards([target], output, root, max_chunk_bytes=32), 2)
+            self.assertEqual(list(graph.read_jsonl(output)), sorted(rows, key=lambda row: row["name"]))
+
+
+class DumpDriver(unittest.TestCase):
+    def test_all_shards_import_the_complete_list_and_relay_progress(self) -> None:
+        modules = ["MathlibExt.A", "Domains.B", "WantedExt.C"]
+        calls = []
+        logs = io.StringIO()
+
+        def process(args, *, cwd, stdout, stderr):
+            self.assertEqual(stderr, graph.subprocess.PIPE)
+            listing = Path(args[-4])
+            self.assertEqual(listing.read_text().splitlines(), modules)
+            self.assertEqual(args[-3], graph.V2_KEEP)
+            index, shards = int(args[-2]), int(args[-1])
+            self.assertEqual(shards, 3)
+            calls.append(index)
+            payload = {"name": f"d{2-index}", "module": modules[index], "type": ["Mathlib.x"],
+                       "value": ["proof"], "signature": "full signature", "doc": None}
+            stdout.write((json.dumps(payload) + "\n").encode())
+            message = f"[mathlib-dump {index}/3] selected 1 constants\n".encode()
+
+            def wait():
+                self.assertIn(message.decode(), logs.getvalue())
+                return 0
+
+            return SimpleNamespace(stderr=io.BytesIO(message), wait=wait)
+
+        with tempfile.TemporaryDirectory() as temp, redirect_stderr(logs):
+            root = Path(temp)
+            output = root / "output.gz"
+            with patch.object(graph.subprocess, "Popen", side_effect=process):
+                facts = graph.run_dump(modules, graph.V2_KEEP, 3, 2, output, root)
+            self.assertEqual(sorted(calls), [0, 1, 2])
+            self.assertEqual(facts["rows"], 3)
+            self.assertEqual(facts["modules"], 3)
+            self.assertEqual(facts["keep"], graph.V2_KEEP.split(","))
+            self.assertEqual(facts["shards"], 3)
+            self.assertEqual(facts["jobs"], 2)
+            self.assertEqual([r["name"] for r in graph.read_jsonl(output)], ["d0", "d1", "d2"])
+
+    def test_failed_shard_preserves_old_output_and_reports_tail(self) -> None:
+        def process(args, *, cwd, stdout, stderr):
+            stdout.write(b'{"name":"partial"}\n')
+            return SimpleNamespace(stderr=io.BytesIO(b"actual exporter failure\n"), wait=lambda: 7)
+
+        with tempfile.TemporaryDirectory() as temp, redirect_stderr(io.StringIO()):
+            root = Path(temp)
+            output = root / "old.gz"
+            output.write_bytes(b"old full dump")
+            with patch.object(graph.subprocess, "Popen", side_effect=process):
+                with self.assertRaisesRegex(RuntimeError, "exit code 7.*",):
+                    graph.run_dump(["MathlibExt.A"], graph.V2_KEEP, 1, 1, output, root)
+            self.assertEqual(output.read_bytes(), b"old full dump")
+
+
+
+
+def write_module_weights(directory: Path, declarations: list[dict], *, registered=(),
+                         revision="fc4", footer=True, **header_fields) -> Path:
+    header = {"dump": "atlas-v2-dependencies", "format": 5, "closure": "statement-and-all-uses",
+              "mathlib_rev": revision, "names": len(registered), **header_fields}
+    rows = [header, *declarations, *registered]
+    if footer:
+        rows.append({"end": True, "rows": len(declarations), "names": len(registered)})
+    return write_dump(directory, rows, "weights.jsonl.gz")
+
+
+class WeightedDump(unittest.TestCase):
+    def test_weights_include_private_auxiliary_and_zero_declaration_modules(self) -> None:
+        modules = ["MathlibExt.S", "Domains.T", "WantedExt.Empty"]
+        declarations = [{"name": "S", "module": modules[0], "kind": "inductive"},
+                        {"name": "S.toParent", "module": modules[0], "kind": "def"},
+                        {"name": "_private.S.0.h", "module": modules[0], "private": True},
+                        {"name": "T._proof_1", "module": modules[1], "aux": "internal"}]
+        # A registered credit may name a project constant too; it is not another declaration.
+        registered = [{"name": "S", "registered": True, "missing": True, "project": True},
+                      {"name": "Mathlib.x", "module": "Mathlib.X", "registered": True}]
+        with tempfile.TemporaryDirectory() as temp:
+            source = write_module_weights(Path(temp), declarations, registered=registered)
+            self.assertEqual(graph.module_weights(source, modules, mathlib_rev="fc4"),
+                             {modules[0]: 3, modules[1]: 1, modules[2]: 0})
+
+    def test_missing_truncated_or_stale_weight_source_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            declaration = {"name": "a", "module": "MathlibExt.A"}
+            source = write_module_weights(root, [declaration], footer=False)
+            with self.assertRaisesRegex(ValueError, "no completion footer"):
+                graph.module_weights(source, ["MathlibExt.A"])
+            source = write_module_weights(root, [declaration], revision="old")
+            with self.assertRaisesRegex(ValueError, "different Mathlib revision"):
+                graph.module_weights(source, ["MathlibExt.A"], mathlib_rev="fc4")
+            source = write_module_weights(root, [declaration], format=4)
+            with self.assertRaisesRegex(ValueError, "format-5"):
+                graph.module_weights(source, ["MathlibExt.A"])
+            for rows in ([{"dump": "atlas-v2-dependencies", "format": 5,
+                           "closure": "statement-and-all-uses", "names": 0}, declaration,
+                          {"end": True, "rows": 2, "names": 0}],
+                         [{"dump": "atlas-v2-dependencies", "format": 5,
+                           "closure": "statement-and-all-uses", "names": 1}, declaration,
+                          {"end": True, "rows": 1, "names": 1}]):
+                source = write_dump(root, rows, "weights.jsonl.gz")
+                with self.assertRaisesRegex(ValueError, "count disagrees"):
+                    graph.module_weights(source, ["MathlibExt.A"])
+
+    def test_duplicate_and_extra_weight_rows_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            declaration = {"name": "a", "module": "MathlibExt.A"}
+            for declarations, registered, message in [
+                ([declaration, declaration], [], "declaration occurs twice"),
+                ([declaration, {"name": "x", "module": "MathlibExt.Unlisted"}], [], "unlisted module"),
+                ([declaration], [{"name": "x", "registered": True}] * 2, "row occurs twice"),
+            ]:
+                with self.subTest(message=message):
+                    source = write_module_weights(root, declarations, registered=registered)
+                    with self.assertRaisesRegex(ValueError, message):
+                        graph.module_weights(source, ["MathlibExt.A"])
+            source = write_dump(root, [{"dump": "atlas-v2-dependencies", "format": 5,
+                                       "closure": "statement-and-all-uses", "names": 0}, declaration,
+                                      {"end": True, "rows": 1, "names": 0}, declaration])
+            with self.assertRaisesRegex(ValueError, "after the module-weight footer"):
+                graph.module_weights(source, ["MathlibExt.A"])
+
+    def test_heavy_modules_balance_without_splitting_structure_ownership(self) -> None:
+        modules = ["M.Heavy", "M.Small", "M.Medium", "M.Other", "M.Empty", "M.Empty2"]
+        weights = dict(zip(modules, [9000, 3000, 8000, 4000, 0, 0]))
+        groups = graph.balanced_module_shards(modules, weights, 2)
+        self.assertEqual(sorted(module for group in groups for module in group), sorted(modules))
+        self.assertEqual([sum(weights[module] for module in group) for group in groups], [12000, 12000])
+        self.assertEqual(len([group for group in groups if "M.Heavy" in group]), 1)
+        positions = {module: index for index, module in enumerate(modules)}
+        for group in groups:
+            self.assertEqual(group, sorted(group, key=positions.get))
+        self.assertEqual(graph.balanced_module_shards(modules, weights, 2), groups)
+
+    def test_missing_extra_duplicate_and_invalid_module_plans_are_rejected(self) -> None:
+        for modules, weights, shards in [
+            (["M.A", "M.B"], {"M.A": 2}, 2),
+            (["M.A"], {"M.A": 2, "M.Extra": 0}, 2),
+            (["M.A", "M.A"], {"M.A": 2}, 2),
+            (["M.A"], {"M.A": -1}, 2),
+            (["M.A"], {"M.A": True}, 2),
+            (["M.A"], {"M.A": 2}, 0),
+        ]:
+            with self.subTest(modules=modules, weights=weights, shards=shards):
+                with self.assertRaises(ValueError):
+                    graph.balanced_module_shards(modules, weights, shards)
+
+    def test_two_workers_import_full_environment_and_preserve_all_row_fields(self) -> None:
+        modules = ["MathlibExt.S", "Domains.B", "WantedExt.Empty", "MathlibExt.C"]
+        rows = [row("S", "inductive", module=modules[0], structure=True, ctors=["S.mk"],
+                    doc="full structure", type_uses=["Cross.Module.Type"], value_uses=["Ctor.Type"]),
+                row("S.toParent", "def", module=modules[0], parent_projection="S",
+                    projection={"structure": "S", "field": "toParent", "from_class": True,
+                                "subobject": True}),
+                row("_private.S.0.h", module=modules[0], private=True, aux="internal",
+                    signature=None, value_uses=["Full.Proof.Use"]),
+                row("B", module=modules[1], to_additive="C", to_dual="OrderDual.B", simp=True),
+                row("C", module=modules[3], signature="C : ∀ x, P x\n", doc="long\ncontext")]
+        weights = {module: sum(r["module"] == module for r in rows) for module in modules}
+        barrier, lock = threading.Barrier(2), threading.Lock()
+        calls, active, peak = [], 0, 0
+
+        def process(args, *, cwd, stdout, stderr):
+            nonlocal active, peak
+            self.assertEqual(stderr, graph.subprocess.PIPE)
+            self.assertEqual(Path(args[-5]).read_text().splitlines(), modules)
+            self.assertEqual(args[-4], graph.V2_KEEP)
+            index, shards = int(args[-3]), int(args[-2])
+            self.assertEqual(shards, 2)
+            owned = Path(args[-1]).read_text().splitlines()
+            payload = [r for r in rows if r["module"] in owned]
+            with lock:
+                active += 1
+                peak = max(peak, active)
+                calls.append((index, owned))
+            for entry in payload:
+                stdout.write((json.dumps(entry) + "\n").encode())
+
+            def wait():
+                nonlocal active
+                barrier.wait(timeout=10)
+                with lock:
+                    active -= 1
+                return 0
+
+            return SimpleNamespace(stderr=io.BytesIO(b"full import and shard complete\n"), wait=wait)
+
+        with tempfile.TemporaryDirectory() as temp, redirect_stderr(io.StringIO()):
+            root = Path(temp)
+            output, golden = root / "output.gz", root / "golden.gz"
+            graph.write_jsonl_gz(golden, sorted(rows, key=lambda r: r["name"]))
+            with patch.object(graph.subprocess, "Popen", side_effect=process):
+                facts = graph.run_dump(modules, graph.V2_KEEP, 2, 2, output, root, weights=weights)
+            self.assertEqual(peak, 2)
+            self.assertEqual(active, 0)
+            self.assertEqual(facts["rows"], len(rows))
+            self.assertEqual(output.read_bytes(), golden.read_bytes())
+            self.assertEqual(sorted(m for _, group in calls for m in group), sorted(modules))
+            self.assertEqual(len([group for _, group in calls if modules[0] in group]), 1)
+
+    def test_missing_extra_and_wrong_module_output_preserve_the_old_dump(self) -> None:
+        for entries, expected in [
+            ([{"name": "a", "module": "M.A"}], {"M.A": 2}),
+            ([{"name": "a", "module": "M.A"}, {"name": "b", "module": "M.A"}], {"M.A": 1}),
+            ([{"name": "a", "module": "M.B"}], {"M.A": 1}),
+        ]:
+            with self.subTest(entries=entries), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                old = root / "old.gz"
+                old.write_bytes(b"previous complete dump")
+                shard = write_shard(root / "shard", entries)
+                with self.assertRaises(ValueError):
+                    graph.merge_dump_shards([shard], old, root, expected_module_counts=expected)
+                self.assertEqual(old.read_bytes(), b"previous complete dump")
+
+    def test_completed_empty_modules_and_empty_shards_are_not_dropped(self) -> None:
+        modules, weights = ["M.Empty", "M.OtherEmpty"], {"M.Empty": 0, "M.OtherEmpty": 0}
+        groups = graph.balanced_module_shards(modules, weights, 3)
+        self.assertEqual(sorted(m for group in groups for m in group), sorted(modules))
+        self.assertIn([], groups)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shard = write_shard(root / "shard", [])
+            output, golden = root / "output.gz", root / "golden.gz"
+            graph.write_jsonl_gz(golden, [])
+            self.assertEqual(graph.merge_dump_shards([shard], output, root,
+                                                     expected_module_counts=weights), 0)
+            self.assertEqual(output.read_bytes(), golden.read_bytes())
+
+    def test_workflow_bounds_two_full_coverage_workers_without_extending_timeout(self) -> None:
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/blueprint-pages.yml").read_text()
+        section = workflow.split("      - name: Dump the v2 declarations with their Mathlib uses\n", 1)[1]
+        step = section.split("\n      - name:", 1)[0]
+        self.assertIn("        timeout-minutes: 30\n", step)
+        command = shlex.split(step.split("        run: >-\n", 1)[1])
+        self.assertEqual(command, ["python", "scripts/extract_mathlib_graph.py", "dump", "--jobs", "2",
+                                   "--shards", "2", "--module-weights", "v2-dependencies.jsonl.gz",
+                                   "--modules", "v2-modules.txt", "--keep", graph.V2_KEEP,
+                                   "mathlib-graph/v2-mathlib-dump.jsonl.gz"])
+        self.assertIn("sudo fallocate -l 16G /mnt/lean-swap", workflow)
+        self.assertIn("runs-on: ubuntu-24.04", workflow)
 
 
 if __name__ == "__main__":

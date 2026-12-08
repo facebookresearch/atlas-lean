@@ -31,6 +31,7 @@ import collections
 import concurrent.futures
 import functools
 import gzip
+import heapq
 import io
 import json
 import os
@@ -139,40 +140,232 @@ def toolchain_facts(lean_root: Path) -> dict:
     }
 
 
-def run_dump(modules: list[str], keep: str, shards: int, jobs: int, out: Path, lean_root: Path) -> dict:
+def module_weights(path: Path, modules: list[str], *, mathlib_rev: str | None = None) -> dict[str, int]:
+    """Count whole-module declarations in the completed format-5 v2 dump.
+
+    The workflow has already checked this dump. Recheck its header, footer,
+    declaration identities and exact module ownership before scheduling any Lean
+    process. Registered Mathlib credits are separate rows, never module weights.
+    Only names and counts survive each parsed row; no types or proofs are retained.
+    A listed module with no declarations still gets its own zero count.
+    """
+    if len(set(modules)) != len(modules):
+        raise ValueError("the import list contains a module twice")
+    counts = dict.fromkeys(modules, 0)
+    rows = iter(read_jsonl(path))
+    header = next(rows, None)
+    if not isinstance(header, dict) or header.get("dump") != "atlas-v2-dependencies" or \
+            header.get("format") != 5 or header.get("closure") != "statement-and-all-uses":
+        raise ValueError("module weights need a completed format-5 v2 dependency dump")
+    named = header.get("names")
+    if type(named) is not int or named < 0:
+        raise ValueError("invalid registered-name count in the module-weight header")
+    if mathlib_rev is not None and header.get("mathlib_rev") != mathlib_rev:
+        raise ValueError("module weights were made with a different Mathlib revision")
+    seen: set[str] = set()
+    registered: set[str] = set()
+    footer = None
+    for entry in rows:
+        if not isinstance(entry, dict) or footer is not None:
+            raise ValueError("unexpected row after the module-weight footer")
+        if entry.get("end") is True:
+            footer = entry
+            continue
+        name = entry.get("name")
+        if not isinstance(name, str) or not name:
+            raise ValueError("a module-weight declaration has no name")
+        if entry.get("registered") is True:
+            if name in registered:
+                raise ValueError(f"registered module-weight row occurs twice: {name}")
+            registered.add(name)
+            continue
+        if "registered" in entry:
+            raise ValueError("invalid registered marker in a module-weight row")
+        if name in seen:
+            raise ValueError(f"module-weight declaration occurs twice: {name}")
+        seen.add(name)
+        module = entry.get("module")
+        if not isinstance(module, str) or module not in counts:
+            raise ValueError(f"module-weight row belongs to an unlisted module: {module!r}")
+        counts[module] += 1
+    if footer is None:
+        raise ValueError("module-weight dump has no completion footer")
+    if type(footer.get("rows")) is not int or footer["rows"] != len(seen):
+        raise ValueError("module-weight declaration count disagrees with its footer")
+    if type(footer.get("names")) is not int or footer["names"] != named or len(registered) != named:
+        raise ValueError("module-weight registered-name count disagrees with its header/footer")
+    return counts
+
+
+def balanced_module_shards(modules: list[str], weights: dict[str, int], shards: int) -> list[list[str]]:
+    """Assign each whole module exactly once, putting the heaviest remaining one on the least loaded shard.
+
+    Whole-module ownership keeps a structure and its generated parent projections
+    together. Each worker still imports the complete original list, in its original
+    order; this plan selects rows only, never imports or dependency references.
+    """
+    if shards < 1:
+        raise ValueError("the number of dump shards must be positive")
+    if len(set(modules)) != len(modules) or set(weights) != set(modules):
+        raise ValueError("module weights must name each listed module exactly once")
+    if any(type(weight) is not int or weight < 0 for weight in weights.values()):
+        raise ValueError("module weights must be nonnegative declaration counts")
+    groups: list[list[tuple[int, str]]] = [[] for _ in range(shards)]
+    loads = [(0, 0, index) for index in range(shards)]
+    heapq.heapify(loads)
+    for position, module in sorted(enumerate(modules), key=lambda item: (-weights[item[1]], item[0])):
+        load, size, index = heapq.heappop(loads)
+        groups[index].append((position, module))
+        heapq.heappush(loads, (load + weights[module], size + 1, index))
+    return [[module for _, module in sorted(group)] for group in groups]
+
+
+def merge_dump_shards(targets: list[Path], out: Path, directory: Path, *,
+                      max_chunk_rows: int = 8192, max_chunk_bytes: int = 8 * 1024 * 1024,
+                      max_open_runs: int = 64,
+                      expected_module_counts: dict[str, int] | None = None) -> int:
+    """Sort every complete shard with bounded buffers and atomically publish its full dump.
+
+    Each run contains the exact canonical JSON lines write_jsonl_gz would produce.
+    The heap merge keeps their fields and Unicode name ordering unchanged. Duplicate
+    names still fail; neither a failed merge nor a failed shard replaces an old output.
+    The buffer sizes bound memory, never declaration coverage or the size of a row.
+    """
+    if max_open_runs < 2:
+        raise ValueError("merge fan-in must be at least two")
+    runs: list[Path] = []
+    chunk: list[tuple[str, str]] = []
+    chunk_bytes = 0
+    module_counts: collections.Counter[str] = collections.Counter()
+
+    def flush() -> None:
+        nonlocal chunk, chunk_bytes
+        chunk.sort(key=lambda item: item[0])
+        path = directory / f"sorted-{len(runs)}.jsonl"
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.writelines(line for _, line in chunk)
+        runs.append(path)
+        chunk, chunk_bytes = [], 0
+
+    for target in targets:
+        for row in read_jsonl(target):
+            if expected_module_counts is not None:
+                module = row.get("module")
+                if module not in expected_module_counts:
+                    raise ValueError(f"a dump shard emitted an unplanned module: {module!r}")
+                module_counts[module] += 1
+            line = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+            chunk.append((row["name"], line))
+            chunk_bytes += len(line.encode("utf-8"))
+            if len(chunk) >= max_chunk_rows or chunk_bytes >= max_chunk_bytes:
+                flush()
+    if expected_module_counts is not None:
+        mismatches = [module for module, count in expected_module_counts.items()
+                      if module_counts[module] != count]
+        if mismatches:
+            raise ValueError(f"dump shard counts disagree with the completed v2 dump: {mismatches[:5]}")
+    if chunk:
+        flush()
+
+    def sorted_rows(path: Path):
+        with open(path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                name = json.loads(line)["name"]
+                yield name, line
+
+    # Bound open files as well as buffered rows; arbitrarily large dumps need more runs.
+    pass_index = 0
+    while len(runs) > max_open_runs:
+        combined: list[Path] = []
+        for offset in range(0, len(runs), max_open_runs):
+            group = runs[offset:offset + max_open_runs]
+            path = directory / f"merged-{pass_index}-{offset}.jsonl"
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.writelines(line for _, line in heapq.merge(
+                    *(sorted_rows(run) for run in group), key=lambda item: item[0]))
+            combined.append(path)
+            for run in group:
+                run.unlink()
+        runs = combined
+        pass_index += 1
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stage = None
+    count = 0
+    try:
+        with tempfile.NamedTemporaryFile(prefix=f".{out.name}.", suffix=".tmp", dir=out.parent,
+                                         delete=False) as raw:
+            stage = Path(raw.name)
+            with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6) as gz:
+                with io.TextIOWrapper(gz, encoding="utf-8", newline="\n") as text:
+                    previous = object()
+                    for name, line in heapq.merge(*(sorted_rows(run) for run in runs),
+                                                 key=lambda item: item[0]):
+                        if name == previous:
+                            raise SystemExit("the shards wrote a constant twice")
+                        text.write(line)
+                        previous = name
+                        count += 1
+        os.replace(stage, out)
+    finally:
+        if stage is not None:
+            stage.unlink(missing_ok=True)
+    return count
+
+
+def run_dump(modules: list[str], keep: str, shards: int, jobs: int, out: Path, lean_root: Path, *,
+             weights: dict[str, int] | None = None) -> dict:
     """Run the Lean dump in shards, merge the rows sorted by name, and return the run's facts."""
     started = time.time()
+    if shards < 1 or jobs < 1:
+        raise ValueError("dump shards and concurrent jobs must be positive")
+    assigned = None if weights is None else balanced_module_shards(modules, weights, shards)
+    if assigned is not None:
+        loads = [sum(weights[module] for module in group) for group in assigned]
+        print(f"[mathlib-dump] whole-module declaration loads: {loads}; at most {min(jobs, shards)} workers",
+              file=sys.stderr, flush=True)
     with tempfile.TemporaryDirectory(prefix="mathlib-dump-") as directory:
         listing = Path(directory) / "modules.txt"
         listing.write_text("".join(f"{module}\n" for module in modules), encoding="utf-8")
+        assignment_files: list[Path] = []
+        if assigned is not None:
+            for index, group in enumerate(assigned):
+                path = Path(directory) / f"assigned-{index}.txt"
+                path.write_text("".join(f"{module}\n" for module in group), encoding="utf-8")
+                assignment_files.append(path)
 
         def shard(index: int) -> tuple[int, float, Path]:
             target = Path(directory) / f"shard-{index}.jsonl"
             began = time.time()
             with open(target, "wb") as stdout, open(Path(directory) / f"shard-{index}.err", "wb") as stderr:
-                result = subprocess.run(["lake", "env", "lean", "--run", str(DUMP_SCRIPT), str(listing), keep,
-                                         str(index), str(shards)], cwd=lean_root, stdout=stdout, stderr=stderr)
-            if result.returncode != 0:
+                command = ["lake", "env", "lean", "--run", str(DUMP_SCRIPT), str(listing), keep,
+                           str(index), str(shards)]
+                if assigned is not None:
+                    command.append(str(assignment_files[index]))
+                process = subprocess.Popen(command, cwd=lean_root, stdout=stdout, stderr=subprocess.PIPE)
+                assert process.stderr is not None
+                with process.stderr:
+                    for line in process.stderr:
+                        stderr.write(line)
+                        sys.stderr.write(line.decode("utf-8", errors="replace"))
+                        sys.stderr.flush()
+                returncode = process.wait()
+            if returncode != 0:
                 tail = (Path(directory) / f"shard-{index}.err").read_text(errors="replace")[-2000:]
-                raise RuntimeError(f"shard {index} failed with exit code {result.returncode}:\n{tail}")
+                raise RuntimeError(f"shard {index} failed with exit code {returncode}:\n{tail}")
             return index, time.time() - began, target
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
             results = sorted(pool.map(shard, range(shards)))
-        rows = []
-        for _, _, target in results:
-            rows.extend(read_jsonl(target))
-    rows.sort(key=lambda row: row["name"])
-    names = [row["name"] for row in rows]
-    if len(set(names)) != len(names):
-        raise SystemExit("the shards wrote a constant twice")
-    write_jsonl_gz(out, rows)
+        print(f"[mathlib-dump] merging {len(results)} complete shards", file=sys.stderr, flush=True)
+        row_count = merge_dump_shards([target for _, _, target in results], out, Path(directory),
+                                      expected_module_counts=weights)
     return {
         "modules": len(modules),
         "keep": keep.split(","),
         "shards": shards,
         "jobs": jobs,
-        "rows": len(rows),
+        "rows": row_count,
         "shard_seconds": [round(seconds, 1) for _, seconds, _ in results],
         "seconds": round(time.time() - started, 1),
     }
@@ -188,7 +381,13 @@ def command_dump(args: argparse.Namespace) -> int:
     shards = args.shards or 2 * jobs
     out = Path(args.output)
     facts = toolchain_facts(lean_root)
-    facts["dump"] = run_dump(modules, args.keep, shards, jobs, out, lean_root)
+    weights = None
+    if getattr(args, "module_weights", None):
+        began = time.monotonic()
+        weights = module_weights(Path(args.module_weights), modules, mathlib_rev=facts["mathlib_rev"])
+        print(f"[mathlib-dump] validated {sum(weights.values())} declarations in "
+              f"{len(weights)} modules in {time.monotonic() - began:.1f} s", file=sys.stderr, flush=True)
+    facts["dump"] = run_dump(modules, args.keep, shards, jobs, out, lean_root, weights=weights)
     write_json(out.with_name(out.name.split(".")[0] + "-meta.json"), facts)
     print(f"{facts['dump']['rows']} constants from {len(modules)} modules in {facts['dump']['seconds']} s -> {out}")
     return 0
@@ -914,6 +1113,8 @@ def main(argv: list[str] | None = None) -> int:
     dump.add_argument("output", help="merged rows, gzipped JSON lines")
     dump.add_argument("--modules", help="file naming the modules to dump (default: every Mathlib module)")
     dump.add_argument("--keep", default="Mathlib", help="module roots whose constants the uses keep")
+    dump.add_argument("--module-weights", help="completed format-5 v2 dump to balance whole modules by "
+                                             "declaration count; every shard still imports the full list")
     dump.add_argument("--shards", type=int, default=0,
                       help="processes, each importing every listed module (default: twice --jobs)")
     dump.add_argument("--jobs", type=int, default=0,

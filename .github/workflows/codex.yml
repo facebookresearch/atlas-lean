@@ -1037,6 +1037,9 @@ jobs:
             # blob in the base's history. git show then fetches only
             # REVIEWING.md's blob if it is missing, and git checks it
             # against the object ID in the base's tree.
+            # The review sandbox is offline: only checked-out HEAD blobs and
+            # the guide/diff materialized before sandbox entry are available.
+            # Omitted historical blobs cannot be lazily fetched there.
             git fetch --no-tags --filter=blob:none "https://github.com/${{ github.repository }}.git" "$BASE_SHA" || true
             git show "$BASE_SHA:REVIEWING.md" > "$guide"
           else
