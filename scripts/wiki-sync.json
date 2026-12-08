@@ -25058,6 +25058,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.optimalValue_sub_stochValue_npgPolicy_le": "8d6685ac6a45f4e7",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.performance_difference": "b4b72e78c808d562",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.performance_difference_initial": "0ca9811c6c66c5fe",
+"Cslib.Algorithms.Lean.MarkovDecision.Simplex.policyGradient": "7cc7c567e454ca26",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.policyKernel": "4f3d01550a5fc4db",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.policyKernel_mem": "96621bebf25b73fe",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.policyKernel_mix": "a84708aac2b82458",

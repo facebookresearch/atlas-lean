@@ -27977,6 +27977,7 @@
   "WantedExt/ComputerScience/PlaintextIntegrityWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric Encryption Security Notions"},
   "WantedExt/ComputerScience/PlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
+  "WantedExt/ComputerScience/PolicyGradientWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Policy gradient theorem"},
   "WantedExt/ComputerScience/PollardRhoFloydWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Discrete-Logarithm and Diffie–Hellman Problems"},
   "WantedExt/ComputerScience/PolygonTriangulationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/ComputerScience/PolynomialNeuralNetworksWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
