@@ -30,7 +30,8 @@ before `s`. With integer initial slopes all slopes are integers, and at each res
 with `h_i > 0` the slope of `i` strictly decreases, so it takes at most `3k - 1` values there
 (`card_kinks_le`); summing over the trajectories gives `k_n ≤ (3k - 1)(n + 1)` (`kinkCount_le`).
 
-The algorithm computing all slope functions in time `O(kn)` is in the module of the slope walk.
+The algorithm computing all slope functions at declared cost `O(kn)` is in the module of the slope
+walk.
 
 ## References
 
