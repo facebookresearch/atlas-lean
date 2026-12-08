@@ -16,20 +16,20 @@ The constant supply idealizes a parent whose own change is negligible on the tim
 
 Observations, not part of the model: in the sources a separated thorium product and the thorium it came from changed by half in about four days, decay in one and recovery in the other, after an initial two-day irregularity that the authors traced to a further product, and the recovery started from a residual activity of about a quarter that the separation did not affect.
 
-## Depends on
+## Expansion
+
+Part 1 is the relaxation formula with $\int_0^t e^{-\lambda(t - s)} q\, ds = N_\infty (1 - e^{-\lambda t})$; uniqueness is that of linear equations. Part 2 follows from $N_r(t_2) - N_r(t_1) = (N_\infty - r)(e^{-\lambda t_1} - e^{-\lambda t_2})$ and $N_s(t_1) - N_s(t_2) = a(e^{-\lambda t_1} - e^{-\lambda t_2})$. Part 3 is the sum of the two formulas with $a = N_\infty - r$.
+
+Statement prerequisites:
 
 - [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md): the equations for $N_s$ and $N_r$ are relaxation equations with zero and constant input
 - [Half-life of exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/half-life.md): the half-life in part 2
 
-## Proof depends on
+Proof prerequisites:
 
 - [Variation-of-constants solution of a linear relaxation equation](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/relaxation.md): the formula for $N_r$ with $P \equiv q$
 - [Relaxation with zero input is exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/amount-bolus.md): the formula for $N_s$
 - [Half-life of exponential decay](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/half-life.md): $e^{-\lambda \log 2/\lambda} = 1/2$
-
-## Expansion
-
-Part 1 is the relaxation formula with $\int_0^t e^{-\lambda(t - s)} q\, ds = N_\infty (1 - e^{-\lambda t})$; uniqueness is that of linear equations. Part 2 follows from $N_r(t_2) - N_r(t_1) = (N_\infty - r)(e^{-\lambda t_1} - e^{-\lambda t_2})$ and $N_s(t_1) - N_s(t_2) = a(e^{-\lambda t_1} - e^{-\lambda t_2})$. Part 3 is the sum of the two formulas with $a = N_\infty - r$.
 
 ## Sources
 
