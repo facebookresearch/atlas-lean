@@ -15,13 +15,15 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 /-!
 # The tangent-plane test for stability against phase splitting
 
-At fixed temperature and pressure, a homogeneous mixture with feed composition `z` in the
-relative interior of the composition simplex is stable against phase splitting into finitely
-many phases described by the same molar Gibbs energy model `g` if and only if the
-tangent-plane distance `D_z(w) = g w - g z - L (w - z)` is nonnegative for every trial
+At fixed temperature and pressure, let `g` be the molar Gibbs energy model of one phase
+and `L` its derivative at the feed composition `z` within the affine hull `∑ i, w i = 1`,
+where `z` lies in the relative interior of the composition simplex. Under this
+differentiability hypothesis, a homogeneous mixture of composition `z` is stable against
+phase splitting into finitely many phases described by the same model `g` if and only if
+the tangent-plane distance `D_z(w) = g w - g z - L (w - z)` is nonnegative for every trial
 composition `w` in the simplex. The forward direction weights supporting-gradient
-inequalities by phase fractions; the reverse builds a two-phase split from a violating trial
-composition using differentiability within the affine hull.
+inequalities by phase fractions and holds for any `L`; the reverse builds a two-phase
+split from a violating trial composition using differentiability within the affine hull.
 
 ## Main results
 
@@ -42,11 +44,6 @@ open Chemistry.Amounts MathlibExt.SupportingGradient
 
 namespace PhyslibExt.Chemistry
 
-private theorem sum_n_pos {ι : Type*} [Fintype ι] [Nonempty ι]
-    (n : ι → ℝ) (hn : ∀ i, 0 < n i) : 0 < ∑ i, n i := by
-  apply Finset.sum_pos (fun i _ => hn i)
-  exact Finset.univ_nonempty
-
 private theorem moleFraction_pos {ι : Type*} [Fintype ι] [Nonempty ι]
     (n : ι → ℝ) (hn : ∀ i, 0 < n i) (i : ι) : 0 < moleFraction n i := by
   unfold moleFraction
@@ -59,14 +56,6 @@ private theorem moleFraction_sum_eq_one {ι : Type*} [Fintype ι] [Nonempty ι]
   apply sum_moleFraction
   apply Finset.sum_pos (fun j _ => hn j)
   exact Finset.univ_nonempty
-
-private theorem moleFraction_mem_simplex {ι : Type*} [Fintype ι] [Nonempty ι]
-    (n : ι → ℝ) (hn : ∀ i, 0 < n i) :
-    moleFraction n ∈ {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  constructor
-  · intro i
-    exact le_of_lt (moleFraction_pos n hn i)
-  · exact moleFraction_sum_eq_one n hn
 
 private theorem fwd_vanishing {ι : Type*} [Nonempty ι]
     (z : ι → ℝ) (L : (ι → ℝ) →L[ℝ] ℝ)
@@ -402,11 +391,8 @@ private theorem reverse_direction {ι : Type*} [Fintype ι] [Nonempty ι]
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   rw [hsum_eq] at hsplit2
   have henergy : (t * g w + (1 - t) * g w2) - g (moleFraction n) =
-      t * D + (1 - t) * (g w2 - g (moleFraction n) - s * L d) := by
-    rw [hD_def, hs_def, hd_def]
-    have h1t : (1 : ℝ) - t ≠ 0 := by linarith
-    field_simp
-    ring
+      t * D + (1 - t) * (g w2 - g (moleFraction n) - s * L d) :=
+    energy_alg t (g w) (g (moleFraction n)) (g w2) (L d) ht1
   have hbound_le : (1 - t) * (g w2 - g (moleFraction n) - s * L d) ≤ ε * t :=
     bound_calc t ε (g w2 - g (moleFraction n) - s * L d) ht_pos ht1 s hs_def herr
   have hDE : D + ε = D / 2 := by linarith
