@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.GraphFiltrationWanted
+public import Domains.Biology.GraphFiltrationDefs
 public import MathlibExt.Topology.TDA.SimplicialPersistence
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.Cyclomatic
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges

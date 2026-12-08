@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.GraphFiltrationWanted
+public import Domains.Biology.GraphFiltrationDefs
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Sym
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
