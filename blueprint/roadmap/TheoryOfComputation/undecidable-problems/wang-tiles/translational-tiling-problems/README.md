@@ -2,6 +2,12 @@
 
 Tiling a region by translated copies of finitely many tiles is undecidable already for a single tile in virtually two-dimensional groups and in periodic subsets of higher-dimensional lattices, and for seven polyominoes in the plane.
 
+- [Translation Occurrence](translation-occurrence.md)
+- [Cyclic Product](cyclic-product.md)
+- [Group Tiling Input](group-tiling-input.md)
+- [Group Region](group-region.md)
+- [Polyomino Shape](polyomino-shape.md)
+- [Translational Tiling Definitions](translational-tiling-definitions.md)
 - [Translational tilings by finitely many tiles](translational-tilings-by-finitely-many-tiles.md)
 - [Translational monotiling of virtually ℤ² spaces is undecidable](translational-monotiling-of-virtually-z2-spaces.md)
 - [Translational monotiling of periodic subsets of ℤ^d is undecidable](translational-monotiling-of-periodic-subsets-of.md)
