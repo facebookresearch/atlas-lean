@@ -193257,6 +193257,7 @@
 "WantedExt.Biology.SignChangingDiffusionWanted.diffusivity": "3800ec3f56b0350b",
 "WantedExt.Biology.SignChangingDiffusionWanted.exists_smooth_monotone_wave": "8042a673b3b95f56",
 "WantedExt.Biology.SignChangingDiffusionWanted.reaction": "e409841e252a7036",
+"WantedExt.Biology.SignCompatibleInternalCycleWanted.containsLoop_smul_and_sign_invariance": "a7eba41843bc0ca8",
 "WantedExt.Biology.SignCriterionToricSteadyStatesWanted.IsMultistationarityWitness": "026899adf6cd8240",
 "WantedExt.Biology.SignCriterionToricSteadyStatesWanted.IsSignWitness": "da4fc1e2274e6c86",
 "WantedExt.Biology.SignCriterionToricSteadyStatesWanted.complexPairRates": "03a0c9ce5be3de36",
