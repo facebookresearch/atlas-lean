@@ -29,7 +29,7 @@ augmentation, and Ford–Fulkerson runs, and proves their bounded termination.
 
 @[expose] public section
 
-namespace WantedExt.GraphTheory.FordFulkersonTermination
+namespace MathlibExt.GraphTheory.FordFulkersonTermination
 
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 
@@ -514,4 +514,4 @@ public theorem ford_fulkerson_terminates_integral
   rw [hterm]
   exact flowValue_le_cutCapacity cap s t f' hf' T hT
 
-end WantedExt.GraphTheory.FordFulkersonTermination
+end MathlibExt.GraphTheory.FordFulkersonTermination
