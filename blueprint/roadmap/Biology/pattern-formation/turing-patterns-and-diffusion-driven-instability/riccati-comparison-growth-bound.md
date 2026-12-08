@@ -18,10 +18,6 @@ $$G(t) \le -\frac{\ddot \mu}{\mu} - \Big(\frac{\dot \mu}{\mu} + \delta\Big) F(t)
 
 then (18) has a solution with $Y(t) \ge \mu(t)\, e^{\delta t}$, i.e. $Y(t)/\mu(t) \ge e^{\delta t}$, on $I$.
 
-The exponent $\delta > 0$ is fixed: the strict pointwise inequality $G < -\ddot\mu/\mu - (\dot\mu/\mu) F$ obtained by letting $\delta \to 0^+$ is not a uniform positive margin and does not give exponential growth. For example, with $\mu = 1$, $F = 0$ and $G = -2/(1+t)^2$ on $[0, \infty)$ it holds, yet every solution is a combination of $(1+t)^2$ and $(1+t)^{-1}$. Nor is there a decay converse: with $\mu = 1$, $F = -3$ and $G = 2$ the reverse inequality $G > -\ddot\mu/\mu - (\dot\mu/\mu) F = 0$ holds while $Y = e^{2t}$ solves (18).
-
-Eigenvalues of a time-dependent coefficient matrix predict neither stability nor instability of a non-autonomous system, which is why a criterion of this differential-inequality form is used. When $F$, $G$ and $\mu$ are constant, the corollary's condition reads $\delta^2 + F\delta + G \le 0$: the characteristic polynomial $s^2 + Fs + G$ is nonpositive at $s = \delta$, so it has a real root at least $\delta$.
-
 ## Expansion
 
 As long as $Y > 0$, $Z = \dot Y / Y$ solves the Riccati equation $\dot Z = -Z^2 - FZ - G$. The function $Z_1 = \dot\Phi/\Phi$ satisfies $\dot Z_1 = \ddot\Phi/\Phi - Z_1^2 \le -Z_1^2 - FZ_1 - G$ by the hypothesis, so it is a subsolution with the same initial value $Z(t_0) = Z_1(t_0)$, and the comparison theorem for scalar ODEs gives $Z \ge Z_1$ forward in time. Since $\dot Z \le -Z^2 + |F||Z| + |G|$, $Z$ cannot blow up to $+\infty$, and it stays above $Z_1$, so $Y$ never vanishes on $I$; integrating $Z \ge Z_1$ from $t_0$ gives $Y/\Phi \ge 1$. The corollary is the theorem with $\Phi = \mu e^{\delta t}$, for which $\dot\Phi/\Phi = \dot\mu/\mu + \delta$ and $\ddot\Phi/\Phi = \ddot\mu/\mu + 2\delta\dot\mu/\mu + \delta^2$.
