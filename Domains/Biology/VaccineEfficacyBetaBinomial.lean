@@ -18,10 +18,10 @@ import MathlibExt.Probability.Distributions.Multinomial
 For a surveillance-time ratio `r > 0` and a vaccine efficacy `v < 1`,
 `binomialProbability r v` is the vaccine-arm case probability given the total number of cases.
 On `(0, 1)`, its inverse is `efficacyOfBinomialProbability r`. The main theorem
-`vaccine_efficacy_beta_binomial_posterior` shows independent Poisson counts with
-positive incidence rates `rv`, `rp` and positive surveillance times `Tv`, `Tp`,
-conditioned on their total, are binomial with that success probability, the parameter
-map is for `r = Tv / Tp > 0` a strictly decreasing bijection from `(-∞, 1)` to
+`vaccine_efficacy_beta_binomial_posterior` shows the vaccine-arm count of independent
+Poisson counts with positive incidence rates `rv`, `rp` and positive surveillance
+times `Tv`, `Tp`, conditioned on their total, is binomial with that success probability,
+the parameter map is for `r = Tv / Tp > 0` a strictly decreasing bijection from `(-∞, 1)` to
 `(0, 1)`, and a `Beta(a, b)` prior with `a, b > 0` has, after `x ≤ n` vaccine-arm
 cases, posterior `Beta(a + x, b + n - x)` whose efficacy image gives tail
 probabilities and quantiles through the decreasing map.
@@ -125,9 +125,9 @@ private theorem bijOn_binomialProbability {r : ℝ} (hr : 0 < r) :
 private theorem measurable_efficacy {r : ℝ} : Measurable (efficacyOfBinomialProbability r) := by
   unfold efficacyOfBinomialProbability
   fun_prop
-private theorem beta_singleton_zero {A B q : ℝ} : betaMeasure A B {q} = 0 := by
-  rw [betaMeasure, withDensity_apply _ (measurableSet_singleton q), lintegral_singleton,
-    Real.volume_singleton, mul_zero]
+private instance beta_nullSingleton {A B : ℝ} : NullSingletonClass (betaMeasure A B) := by
+  unfold betaMeasure
+  infer_instance
 private theorem beta_diff_Ioo_zero {A B : ℝ} (s : Set ℝ) (hs : MeasurableSet s) :
     betaMeasure A B (s \ Ioo 0 1) = 0 := by
   rw [betaMeasure, withDensity_apply _ (hs.diff measurableSet_Ioo)]
@@ -240,7 +240,7 @@ private theorem continuous_cdf_beta {A B : ℝ} (ha : 0 < A) (hb : 0 < B) :
           ENNReal.ofReal (cdf (betaMeasure A B) a -
             Function.leftLim (cdf (betaMeasure A B)) a) :=
         StieltjesFunction.measure_singleton _ _
-      rw [measure_cdf, beta_singleton_zero] at hsing
+      rw [measure_cdf, measure_singleton] at hsing
       have hle : Function.leftLim (cdf (betaMeasure A B)) a ≤
           cdf (betaMeasure A B) a :=
         (monotone_cdf _).leftLim_le le_rfl
@@ -479,23 +479,9 @@ public theorem vaccine_efficacy_beta_binomial_posterior
           measure_union hdisj measurableSet_Iio
         rw [hunion, measure_univ] at hmu
         exact hmu.symm
-      have hIic_eq : (Iic q : Set ℝ) = Iio q ∪ {q} := by
-        ext x
-        simp only [mem_Iic]
-        exact ⟨fun hle => le_iff_lt_or_eq.mp hle, fun h => le_iff_lt_or_eq.mpr h⟩
-      have hdisj2 : Disjoint (Iio q : Set ℝ) {q} :=
-        Set.disjoint_left.mpr fun x h1 h2 => by
-          rw [h2] at h1
-          exact lt_irrefl q h1
       have hIio_eq_Iic : betaMeasure (a + x) (b + (n - x : ℕ)) (Iio q) =
-          betaMeasure (a + x) (b + (n - x : ℕ)) (Iic q) := by
-        have hmu2 : betaMeasure (a + x) (b + (n - x : ℕ)) (Iio q ∪ {q}) =
-            betaMeasure (a + x) (b + (n - x : ℕ)) (Iio q) +
-            betaMeasure (a + x) (b + (n - x : ℕ)) {q} :=
-          measure_union hdisj2 (measurableSet_singleton q)
-        rw [← hIic_eq] at hmu2
-        rw [beta_singleton_zero, add_zero] at hmu2
-        exact hmu2.symm
+          betaMeasure (a + x) (b + (n - x : ℕ)) (Iic q) :=
+        measure_congr Iio_ae_eq_Iic
       have hfin1 : betaMeasure (a + x) (b + (n - x : ℕ)) (Ici q) ≠ ⊤ :=
         measure_ne_top _ _
       have hfin2 : betaMeasure (a + x) (b + (n - x : ℕ)) (Iio q) ≠ ⊤ :=
