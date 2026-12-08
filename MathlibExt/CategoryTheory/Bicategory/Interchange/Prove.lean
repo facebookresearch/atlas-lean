@@ -236,7 +236,7 @@ cell classified by a head in the shared `structuralHeads` list (associators,
 unitors, `Iso.refl/trans/symm`, `whiskerLeftIso/RightIso`, `id`, coherence iso).
 This head-level census can omit compound Iso generators before normalization;
 final proof replay still has to establish the original equation. -/
-def isStructuralHead (e : Expr) : Bool :=
+private def isStructuralHead (e : Expr) : Bool :=
   let e := if e.isAppOfArity ``Iso.hom 5 || e.isAppOfArity ``Iso.inv 5 then e.appArg! else e
   match e.getAppFn with
   | .const n _ => structuralHeads.contains n
@@ -287,7 +287,7 @@ transports, while the `interchange_transport` opt-in provides a transport-omitti
 search mode without weakening its final kernel check. Final replay still proves
 and checks the original goal, so ignoring transports in search cannot create
 unsound proofs. -/
-partial def collectIgnoringTransports (e : Expr) (lCtx rCtx : Array Expr) :
+private partial def collectIgnoringTransports (e : Expr) (lCtx rCtx : Array Expr) :
     MetaM (Array Item) := do
   let e ← instantiateMVars e
   if e.isAppOfArity ``CategoryStruct.comp 7 then
@@ -357,7 +357,7 @@ def swapAdj (x y : Item) : Option (Item × Item) :=
 
 /-- Test whether two `Item`s carry the same generator, first by syntactic
 equality and, if that fails, by definitional equality. -/
-def sameGen (x y : Item) : MetaM Bool := do
+private def sameGen (x y : Item) : MetaM Bool := do
   if x.gen == y.gen then return true
   withNewMCtxDepth <| isDefEq x.gen y.gen
 
@@ -365,7 +365,7 @@ def sameGen (x y : Item) : MetaM Bool := do
 transpositions. Requires `k ≤ j` and that every intermediate transposition has
 disjoint strand intervals; accumulates the performed `Step.swap` moves in `acc`.
 Returns `none` if any adjacent pair overlaps. -/
-def bubbleLeft (cur : Array Item) (j k : Nat) (acc : Array Step) :
+private def bubbleLeft (cur : Array Item) (j k : Nat) (acc : Array Step) :
     Option (Array Item × Array Step) := Id.run do
   let mut cur := cur
   let mut acc := acc
@@ -383,7 +383,7 @@ def bubbleLeft (cur : Array Item) (j k : Nat) (acc : Array Step) :
 transpositions. Requires `i ≤ j` and that every intermediate transposition has
 disjoint intervals; accumulates moves in `acc`. Returns `none` if any adjacent
 pair overlaps. -/
-def bubbleRight (cur : Array Item) (i j : Nat) (acc : Array Step) :
+private def bubbleRight (cur : Array Item) (i j : Nat) (acc : Array Step) :
     Option (Array Item × Array Step) := Id.run do
   let mut cur := cur
   let mut acc := acc
@@ -502,13 +502,13 @@ Boundaries:
 -/
 
 /-- Depth budget for recursion through `map₂` and `≫`. -/
-def invFuel : Nat := 24
+private def invFuel : Nat := 24
 
 mutual
 
 /-- Recognize when two letters are mutually inverse, returning an unhinted proof
 `xg ≫ yg = 𝟙 _` when recognized. -/
-partial def invPairBase (fuel : Nat) (xg yg : Expr) : MetaM (Option Expr) := do
+private partial def invPairBase (fuel : Nat) (xg yg : Expr) : MetaM (Option Expr) := do
   if fuel == 0 then return none
   let iso? : Option (Name × Expr × Expr) :=
     if xg.isAppOfArity ``Iso.hom 5 && yg.isAppOfArity ``Iso.inv 5 then
@@ -537,7 +537,7 @@ partial def invPairBase (fuel : Nat) (xg yg : Expr) : MetaM (Option Expr) := do
 
 /-- Reduce `xg ≫ yg`, returning remainder `z` together with proof `xg ≫ yg = z`.
 A complete cancellation is the case `z = 𝟙 _`. -/
-partial def invReduce (fuel : Nat) (xg yg : Expr) : MetaM (Option (Expr × Expr)) := do
+private partial def invReduce (fuel : Nat) (xg yg : Expr) : MetaM (Option (Expr × Expr)) := do
   if fuel == 0 then return none
   if xg.isAppOfArity ``CategoryStruct.id 3 && !(yg.isAppOfArity ``CategoryStruct.id 3) then
     let some pf ← observing? (mkAppM ``Category.id_comp #[yg]) | return none
@@ -563,7 +563,7 @@ partial def invReduce (fuel : Nat) (xg yg : Expr) : MetaM (Option (Expr × Expr)
 
 /-- Checked reduction: `invReduce` with the result verified against the exact
 proposition it is supposed to prove, returned under an expected-type hint. -/
-partial def invPairWitness (fuel : Nat) (xg yg : Expr) : MetaM (Option Expr) := do
+private partial def invPairWitness (fuel : Nat) (xg yg : Expr) : MetaM (Option Expr) := do
   let xg ← instantiateMVars xg
   let yg ← instantiateMVars yg
   let some (_, pf) ← invReduce fuel xg yg | return none
@@ -579,7 +579,7 @@ end
 
 /-- If the layer `x` immediately followed by `y` is a mutually inverse pair,
 return a proof `x.gen ≫ y.gen = 𝟙 _`. -/
-def invWitness (x y : Item) : MetaM (Option Expr) :=
+private def invWitness (x y : Item) : MetaM (Option Expr) :=
   invPairWitness invFuel x.gen y.gen
 
 /-! ### Geodesic reduction
@@ -745,7 +745,7 @@ constructed pinned slot `Pre ≫ x ≫ Post`: `cur` is bridged into that slot by
 coherence, `rwPf` is applied under `congrArg`, and the new term is returned
 together with the extended proof `Eq.trans`. Nothing is rewritten inside the
 goal itself. -/
-def slotStep (C : Ctx) (cur pf : Expr) (preItems sufItems : Array Item)
+private def slotStep (C : Ctx) (cur pf : Expr) (preItems sufItems : Array Item)
     (sufWord0 : Array Expr) (rwPf : Expr)
     (bridge : Expr → TacticM Expr := byBicategory) : TacticM (Expr × Expr) := do
   let some (_, mid, mid') := (← whnfR (← inferType rwPf)).eq?
