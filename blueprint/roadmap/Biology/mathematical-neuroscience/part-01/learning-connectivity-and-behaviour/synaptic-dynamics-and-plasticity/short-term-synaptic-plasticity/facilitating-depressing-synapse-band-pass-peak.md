@@ -30,11 +30,13 @@ $$
 
 The quadratic numerator in $f$ has strictly negative leading and linear coefficients ($-U\tau_D\tau_F^2 < 0$ and $-2U\tau_D\tau_F < 0$), so it is strictly decreasing on $[0, \infty)$. Hence it has a unique positive root $f^*$ if and only if its value at $f = 0$, namely $\tau_F(1 - U) - U\tau_D$, is strictly positive; completing the square $U\tau_D(1 + f\tau_F)^2 = \tau_F(1 - U)$ gives the closed form for $f^*$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Tsodyks–Markram model of short-term synaptic depression and facilitation](tsodyks-markram-synaptic-dynamics.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Tsodyks–Markram model of short-term synaptic depression and facilitation](tsodyks-markram-synaptic-dynamics.md)
 
