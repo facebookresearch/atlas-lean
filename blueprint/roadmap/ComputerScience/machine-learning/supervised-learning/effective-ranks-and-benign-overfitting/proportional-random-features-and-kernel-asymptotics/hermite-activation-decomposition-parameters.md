@@ -5,7 +5,7 @@ In the proportional regime $n, N \asymp d$, the asymptotic risk of random-featur
 Let $G \sim \mathcal{N}(0, 1)$ be a standard Gaussian random variable and let $\sigma : \mathbb{R} \to \mathbb{R}$ satisfy Mei–Montanari Assumption 1 (weakly differentiable with $|\sigma(u)|, |\sigma'(u)| \le c_0 e^{c_1 |u|}$ for constants $c_0, c_1 > 0$). The **activation parameters** of $\sigma$ (Mei–Montanari Assumption 1, Equations (8)–(9)) are
 
 $$
-\mu_0 = \mathbb{E}[\sigma(G)], \qquad \mu_1 = \mathbb{E}[G \sigma(G)], \qquad \mu_*^2 = \mathbb{E}[\sigma(G)^2] - \mu_0^2 - \mu_1^2 \ge 0,
+\mu_0 = \mathbb{E}[\sigma(G)], \qquad \mu_1 = \mathbb{E}[G \sigma(G)], \qquad \mu_*^2 = \mathbb{E}[\sigma(G)^2] - \mu_0^2 - \mu_1^2,
 $$
 
 and whenever $\mu_* > 0$, the ratio parameter is defined by

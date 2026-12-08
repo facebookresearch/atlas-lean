@@ -7,10 +7,10 @@ Let $X_1, \dots, X_n \in \mathbb{R}^p$ be i.i.d. random vectors satisfying El Ka
 Then (El Karoui Theorem 2.1) $M$ is asymptotically equivalent in operator norm to
 
 $$
-M_{\mathrm{lin}} = \left(f(0) + \frac{f''(0)}{2 p^2} \operatorname{Tr}(\Sigma_p^2)\right) \mathbf{1}_n \mathbf{1}_n^\top + f'(0) \frac{X X^\top}{p} + \bigl(f(\tau_0) - f(0) - \tau_0 f'(0)\bigr) I_n,
+M_{\mathrm{lin}} = \left(f(0) + \frac{f''(0)}{2 p^2} \operatorname{Tr}(\Sigma_p^2)\right) \mathbf{1}_n \mathbf{1}_n^\top + f'(0) \frac{X X^\top}{p} + v_p I_n,
 $$
 
-meaning $\|M - M_{\mathrm{lin}}\|_{\mathrm{op}} \xrightarrow{\mathbb{P}} 0$. Whenever the empirical spectral distribution of $\Sigma_p$ converges weakly to a limiting measure $H$, the empirical spectral distribution of $M$ converges weakly to the corresponding shifted and rescaled generalized Marchenko–Pastur law.
+where $v_p = f(\operatorname{Tr}(\Sigma_p)/p) - f(0) - f'(0) \operatorname{Tr}(\Sigma_p)/p$, meaning $\|M - M_{\mathrm{lin}}\|_{\mathrm{op}} \xrightarrow{\mathbb{P}} 0$. In particular, when $M_{\mathrm{lin}}$ has a limiting spectral distribution, the empirical spectral distribution of $M$ converges to that distribution in probability.
 
 ## Depends on
 
