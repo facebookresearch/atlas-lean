@@ -18,12 +18,13 @@ public import MathlibExt.GameTheory.ShapleyValueFormula
 
 /-! # Rankings from versions of the phylogenetic Shapley value agree on ultrametric trees
 
-On a well-formed rooted binary ultrametric tree, where each taxon labels exactly one
-leaf, the rankings induced by the original phylogenetic Shapley value and by the modified
-Shapley value coincide (`shapley_ranking_eq_modified_of_ultrametric`): the two values differ
-by the singleton-coalition term `shapleyWeight n 1 * h`, which is the same for every taxon
-since all root-to-leaf distances equal `h`. Supporting definitions: leaf counting and
-labels (`numLeaves`, `leaves`),
+On a well-formed rooted binary ultrametric tree with nonnegative branch lengths, where
+each taxon labels exactly one leaf, the rankings induced by the original phylogenetic
+Shapley value and by the modified Shapley value coincide
+(`shapley_ranking_eq_modified_of_ultrametric`): the two values differ by the
+singleton-coalition term `shapleyWeight n 1 * h`, `n` the number of taxa, which is the
+same for every taxon since all root-to-leaf distances equal `h`. The proof does not use
+nonnegativity. Supporting definitions: leaf counting and labels (`numLeaves`, `leaves`),
 branch-length nonnegativity (`LengthsNonneg`), root-to-leaf distance (`rootDist`), the
 ultrametric and well-formedness predicates (`IsUltrametric`, `WellFormed`), rooted
 phylogenetic diversity (`rootedPD`), the phylogenetic-diversity game (`pdGame`) and the
