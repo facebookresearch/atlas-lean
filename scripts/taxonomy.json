@@ -25683,6 +25683,7 @@
   "WantedExt/Biology/ReplicatorVolumeConservationWanted": {"to": "Biology/population-dynamics", "title": "Replicator dynamics"},
   "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/ResourceConsumerGlobalAttractionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/ReverseTimeSISSourceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/RhoDatingWanted": {"to": "Biology/molecular-evolution", "title": "Rho statistic dating of lineages"},
   "WantedExt/Biology/RibosomeFlowUniversalityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Ribosome flow model with random rates"},
   "WantedExt/Biology/RibosomeFlowWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Generalized ribosome flow models"},
