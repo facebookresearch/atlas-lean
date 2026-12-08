@@ -34290,6 +34290,7 @@
 "Cslib.CodingTheory.regularWordOfPositions_apply": "3c9481f02de726d4",
 "Cslib.CodingTheory.sum_smul_rows_mem": "ab1ddac3da7e9564",
 "Cslib.CodingTheory.toricCode": "da1bdd0d8f14a2bf",
+"Cslib.CodingTheory.toricCode_checks_commute": "888bd6845e917927",
 "Cslib.CodingTheory.toric_check_support_card": "31e26cd7ab95e70e",
 "Cslib.CombinatorialSubstitutionWanted.Cell": "fac53081e6366c6a",
 "Cslib.CombinatorialSubstitutionWanted.Joins": "cf49ab53b6d6e66b",
