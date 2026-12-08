@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SumsOrProductsDistinctElementsErdosProblem53Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4300a70a0da44d9e5109d3c880ba4f6578dad909517ecd0a6c953572d350cff", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "154533e8ffaad094561ff3defc98af322036a5850c6df3d75a71a29450a1e3d0"}
+  ]
+}

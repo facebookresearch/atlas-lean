@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/BraidRootsConjugateKourovka10Problem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2fdcff4c507904a19264d595e89c595641c85ca58686e3751078fd24551e60f5", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences); Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Import the shared braid group definition from its MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "54ec6b2b5c89e4b3de1c89c427187b6fb10fa1ab063a173f73fa85c0b02615d0"}
+  ]
+}

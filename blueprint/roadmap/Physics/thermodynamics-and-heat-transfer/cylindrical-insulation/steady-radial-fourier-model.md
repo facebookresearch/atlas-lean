@@ -10,14 +10,6 @@ $$
 
 Here $Q$ is positive outward and has units of watts. The outward heat flux density is $-kT'(r)$ in watts per square meter, and $2\pi rL$ is the lateral area normal to it. This model assumes cylindrical symmetry, no internal heat generation, steady conditions and insulated ends or negligible axial transfer. The temperatures or fluxes at the two radial surfaces are boundary data, not part of the constitutive law.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. H. Lienhard V and J. H. Lienhard IV, [*A Heat Transfer Textbook*, sixth edition, version 6.00](https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf), §2.1, Fourier's law (2.2), and §2.3, Example 2.4, steps 1–2 and 8, especially (2.21) on p. 66.

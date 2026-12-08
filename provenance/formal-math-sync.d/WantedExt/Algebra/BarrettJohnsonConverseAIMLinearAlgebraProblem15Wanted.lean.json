@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/BarrettJohnsonConverseAIMLinearAlgebraProblem15Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aca2afa06d13cdffb5f19ac5419f47826dfc8e2523b6de54a147da03344ad8f5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e5322f9af039780bc6a19fee9f1f7ddca8d471ef9e3a0ed044965d8be8deb056"}
+  ]
+}
