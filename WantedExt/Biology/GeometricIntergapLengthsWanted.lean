@@ -23,33 +23,31 @@ open MeasureTheory ProbabilityTheory
 
 /-- Number of homologous sites before the first indel at or after `start`, where
 `X n ω = true` means an indel at site `n`. The value on paths with no subsequent
-indel is zero; the neutral-model statement shows that these paths have probability zero. -/
+indel is zero; `geometric_intergap_lengths` states that these paths have probability zero. -/
 noncomputable def intergapLength {Ω : Type*} (X : ℕ → Ω → Bool) (start : ℕ)
     (ω : Ω) : ℕ :=
   (hittingAfter (fun n => X (start + n)) {true} 0 ω).untopD 0
 
-/-- Expected neutral histogram shape with fitted scale `C` and indel rate `ρ`.
-This prediction is distinct from an observed histogram. -/
+/-- The neutral-model intergap-length histogram `neutralHistogram C ρ ℓ = C * (1 - ρ) ^ ℓ` at
+length `ℓ`, with scale `C` and per-site indel probability `ρ ∈ [0, 1]`; this prediction is
+distinct from an observed histogram. -/
 def neutralHistogram (C : ℝ) (ρ : unitInterval) (ℓ : ℕ) : ℝ :=
   C * (1 - (ρ : ℝ)) ^ ℓ
 
-/-- All nucleotides in ungapped segments, including every positive segment length. -/
+/-- The number of nucleotides in ungapped segments of a histogram `H`: `Σ_{ℓ ≥ 1} ℓ * H ℓ`
+(a `tsum`, so `0` when the series is not summable). -/
 noncomputable def ungappedMass (H : ℕ → ℝ) : ℝ :=
   ∑' ℓ : ℕ, if 1 ≤ ℓ then (ℓ : ℝ) * H ℓ else 0
 
-/-- Length-weighted excess over the fitted neutral curve; the cutoff affects only
-this numerator, to account for attraction between nearby alignment gaps. -/
+/-- The summand of the numerator of `intergapExcess`: `ℓ * (H ℓ - C * (1 - ρ) ^ ℓ)` for
+`ℓ ≥ ℓmin`, and `0` below the cutoff. -/
 def weightedExcess (H : ℕ → ℝ) (C : ℝ) (ρ : unitInterval) (ℓmin ℓ : ℕ) : ℝ :=
   if ℓmin ≤ ℓ then (ℓ : ℝ) * (H ℓ - neutralHistogram C ρ ℓ) else 0
 
-/-- Fraction of ungapped nucleotides over-represented relative to the fitted prediction.
-Use `ℓmin = 20` for the human–mouse cutoff. The real-valued interpretation requires
-summable length-weighted counts and positive `ungappedMass`, as in the wanted statement;
-otherwise this is a totalized formula. The source treats this statistic as a rough
-upper bound on the selected-site fraction, rather than identifying the two.
-Selection can lengthen segments, and rate variation can produce mixtures of geometric
-curves. Inferring positive fitted excess, or removing that excess by covariate
-stratification, additionally requires specifying the fit and the covariate model. -/
+/-- Net length-weighted excess of a histogram `H` over the neutral prediction
+`C * (1 - ρ) ^ ℓ` at lengths `ℓ ≥ ℓmin`, divided by `ungappedMass H`: the statistic σ of
+Lunter, Ponting and Hein (2006), which uses `ℓmin = 20` for human–mouse alignments. The value
+is totalized: `0` when a series is not summable or `ungappedMass H = 0`. -/
 noncomputable def intergapExcess (H : ℕ → ℝ) (C : ℝ) (ρ : unitInterval)
     (ℓmin : ℕ) : ℝ :=
   (∑' ℓ : ℕ, weightedExcess H C ρ ℓmin ℓ) / ungappedMass H
@@ -67,7 +65,8 @@ indel as well gives mean distance `1 / ρ`, so the counting offset is exactly on
 The neutral prediction is a scaled probability histogram and is log-linear.
 For nonnegative observed counts with summable length-weighted counts and positive
 total mass, the excess numerator is summable at every cutoff and its denominator
-counts all positive lengths. The exact neutral prediction has zero excess.
+counts all positive lengths. For `ρ < 1` the exact neutral prediction has positive mass and
+zero excess at every cutoff.
 Finite mixtures with nonnegative weights, not all zero, and rates in `(0, 1)` are
 log-convex: `f (ℓ + 1) ^ 2 ≤ f ℓ * f (ℓ + 2)`. Mixture weights need not be normalized,
 and mixture parameters are quantified independently of the single-rate model.
