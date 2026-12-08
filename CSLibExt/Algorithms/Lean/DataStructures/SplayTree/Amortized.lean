@@ -819,9 +819,10 @@ time function `Tinsert = Tsplay` (FDSA Appendix B.9). It charges the book's
 splay-then-rebuild: `SplayTree.insert x t` is the same tree (`insert_eq_nipkowInsert`),
 but the `split` that `SplayTree.insert` performs instead of the rebuild is not charged.
 Exception: on the empty tree this cost is `1` (a splay with no rotations still costs
-one), whereas the reference's time function `Tinsert` is `0` there. The two cost models
-agree on nonempty trees, where only the splay is charged; this cost counts rotations
-(or one if none), not time-function steps. -/
+one), whereas the reference's time function `Tinsert` is `0` there. On nonempty
+input, both models charge only the splay, but count it differently: this model counts
+individual rotations (with a minimum of one), whereas the reference counts
+time-function steps. -/
 def costInsert [LinearOrder α] (x : α) (t : BinaryTree α) : ℕ :=
   cost x t
 
