@@ -6,7 +6,6 @@ When gene expression is measured in several contexts (tissues or cell types) of 
 - [Specific](specific.md)
 - [Mean Effect](mean-effect.md)
 - [Genetic Expression](genetic-expression.md)
-- [Correlation](correlation.md)
 - [Between within decomposition](between-within-decomposition.md)
 - [Between- and within-individual decomposition of multi-context expression](between-and-within-individual-decomposition-of-multi-context-expression.md)
 - [Full multi-context expression predictor from shared and specific genetic components](full-multi-context-expression-predictor-from-shared-and-specific-components.md)
