@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/ExoticUnitsC2C2C2C6.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "755a6f8c629023ae79ad20b918acd1fa2616f2d83931c68512b9e6d1809778dd", "rationale": "Move the declarations from WantedExt/Algebra/ExoticUnitsC2C2C2C6Wanted.lean when proving the wanted statement, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Algebra/ExoticUnitsC2C2C2C6Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The November 25 review by akiezun requested removing the former module path from the theorem docstring’s source paragraph. Also: Restored the complete theorem docstring from the wanted declaration. Also: The theorem docstring's source paragraph no longer names the former module path, as that review requested. Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement."}
+  ]
+}

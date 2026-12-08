@@ -12,11 +12,9 @@ $$
 
 Both axes retain the units of the readings. The horizontal zero-difference line marks equal readings; a vertical displacement describes a discrepancy, not an error relative to a known truth. Swapping device labels preserves $m_i$ and negates $d_i$. With first Wright and first mini-Wright peak flow readings of 494 and 512 L/min, the point is (503, −18) L/min. An approximately horizontal band supports using a single additive summary; a trend or a widening band calls that choice into question.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None; the plotted coordinates are defined directly.
 
