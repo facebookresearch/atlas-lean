@@ -1,5 +1,6 @@
 # Pair Expectation
 
-Independently sample a uniform ordered pair of distinct tips. For symmetric observables
-this agrees with uniform unordered-pair sampling. A probability interpretation requires
-`n ≥ 2`; the average on an empty set outside this domain is zero.
+The expectation of `f a b`, where `a` and `b` are the lineages of an ordered pair of distinct
+tips chosen uniformly among the `n (n - 1)` such pairs, independently of the tree, the tree being
+drawn by `treeExpectation rate n`. For symmetric observables this agrees with uniform unordered-pair
+sampling. For `n ≤ 1` there is no such pair and the average is zero.
