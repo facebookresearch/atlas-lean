@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.SignSequenceDiscrepancyErdosProblem67Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #67, https://www.erdosproblems.com/67 (status PROVED).
-UnsolvedMath record UM-30006708 (`EP-67`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006708 (`EP-67`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `f` is an integer-valued function taking only the values `±1` (its value at `0` is irrelevant).
 Compared with the formal-conjectures statement `ErdosProblems/67.lean` (equivalent; no code
