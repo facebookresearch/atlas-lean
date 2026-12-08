@@ -12,8 +12,6 @@ Given $g_j \in L^2(S_j, \sigma_j)$ for $1 \le j \le d$, the associated $d$-linea
 
 $$x \longmapsto \prod_{j=1}^d |E_{S_j} g_j(x)|^{1/d}, \qquad x \in \mathbb{R}^d.$$
 
-Transversality eliminates the lower-dimensional concentrating Knapp examples that obstruct linear restriction, making the critical exponent $2d/(d-1)$ achievable with only subpolynomial loss.
-
 ## Depends on
 
 - [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)

@@ -16,8 +16,6 @@ $$\|e^{it\sqrt{-\Delta}} \dot{P}_0 u_0\|_{L^\infty(\mathbb{R}^d)} \le C_d (1 + |
 
 $$\|e^{-t\partial_x^3} u_0\|_{L^\infty(\mathbb{R})} \le C |t|^{-1/3} \|u_0\|_{L^1(\mathbb{R})}.$$
 
-The wave decay exponent $(d-1)/2$ reflects the $d-1$ nonvanishing principal curvatures of the unit sphere $\mathbb{S}^{d-1}$ via stationary phase, whereas the Airy exponent $1/3$ follows from the $k = 3$ Van der Corput lemma applied to the cubic phase $\phi(\xi) = 8\pi^3 t \xi^3 + 2\pi x \xi$.
-
 ## Depends on
 
 - [Littlewood–Paley dyadic projections and square function](../oscillatory-integrals-and-restriction/littlewood-paley-projections.md)
@@ -27,7 +25,7 @@ The wave decay exponent $(d-1)/2$ reflects the $d-1$ nonvanishing principal curv
 
 - [Littlewood–Paley dyadic projections and square function](../oscillatory-integrals-and-restriction/littlewood-paley-projections.md)
 - [Van der Corput oscillatory integral lemma](../oscillatory-integrals-and-restriction/van-der-corput-oscillatory-integral-lemma.md)
-- [Higher-dimensional stationary phase estimate](../oscillatory-integrals-and-restriction/stationary-phase-nondegenerate-decay.md)
+- [Stationary phase asymptotic expansion](../../distributions/oscillatory-integrals-and-kernels/stationary-phase-asymptotics.md)
 - [Fourier solution of the Airy equation](../../partial-differential-equations/airy-equation-and-kato-smoothing/airy-solution.md)
 - [Convolution theorem](../fourier-transform/convolution-theorem.md)
 

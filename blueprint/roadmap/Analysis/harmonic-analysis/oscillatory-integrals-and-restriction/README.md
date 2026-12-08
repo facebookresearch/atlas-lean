@@ -5,7 +5,6 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Littlewood–Paley dyadic projections and square function](littlewood-paley-projections.md)
 - [Littlewood–Paley square function equivalence in $L^p$](littlewood-paley-square-function-equivalence.md)
 - [Van der Corput oscillatory integral lemma](van-der-corput-oscillatory-integral-lemma.md)
-- [Higher-dimensional stationary phase estimate](stationary-phase-nondegenerate-decay.md)
 - [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)
 - [Tomas–Stein Fourier restriction theorem](tomas-stein-fourier-restriction.md)
 - [Bourgain bush argument and Kakeya dimension lower bound](bourgain-bush-kakeya-bound.md)

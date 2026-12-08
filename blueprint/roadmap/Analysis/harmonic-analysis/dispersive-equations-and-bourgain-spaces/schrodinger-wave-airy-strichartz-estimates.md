@@ -14,8 +14,6 @@ $$\left\| \int_0^t e^{i(t-s)\Delta} F(s)\,ds \right\|_{L^q_t L^r_x} \lesssim_{d,
 
 $$\|e^{it\sqrt{-\Delta}} u_0\|_{L^q_t(\mathbb{R}; L^r_x(\mathbb{R}^d))} \lesssim_{d,q,r} \|u_0\|_{\dot{H}^s(\mathbb{R}^d)}.$$
 
-(The restriction $r < \infty$ excludes $(q, r, d) = (4, \infty, 2)$, where Littlewood–Paley summation in $L^r_x$ fails without Besov replacement.)
-
 In the diagonal Schrödinger case $q = r = 2(d+2)/d$, the homogeneous estimate is equivalent via spacetime Fourier transform to the Tomas–Stein restriction theorem for the paraboloid $\mathbb{P}^d \subset \mathbb{R}^{d+1}$.
 
 ## Depends on

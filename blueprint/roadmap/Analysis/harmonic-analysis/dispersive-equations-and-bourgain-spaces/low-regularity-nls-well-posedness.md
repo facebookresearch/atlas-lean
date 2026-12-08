@@ -23,7 +23,7 @@ with sign $\sigma \in \{-1, +1\}$ and odd integer $p \ge 3$ (or general $p > 1$ 
 - [Strichartz admissible exponent pair](strichartz-admissible-pair.md)
 - [Embedding, Duhamel, and transference estimates in $X^{s,b}$ spaces](bourgain-xsb-embedding-and-duhamel-estimate.md)
 - [Strichartz estimates for Schrödinger and wave equations](schrodinger-wave-airy-strichartz-estimates.md)
-- [Periodic Schrödinger Strichartz estimate on the torus](periodic-schrodinger-strichartz-estimate.md)
+- [Discrete Fourier restriction on the paraboloid via decoupling](../fourier-decoupling/discrete-paraboloid-restriction-decoupling.md)
 
 ## Sources
 

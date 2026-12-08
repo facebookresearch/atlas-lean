@@ -30,7 +30,7 @@ $$d\rho(u) = Z^{-1} \mathbf{1}_{\{\|u\|_{L^2(\mathbb{T})} \le B\}} \exp\left(-\f
 
 - [Bourgain Fourier restriction norm space $X^{s,b}$](bourgain-xsb-space.md)
 - [Embedding, Duhamel, and transference estimates in $X^{s,b}$ spaces](bourgain-xsb-embedding-and-duhamel-estimate.md)
-- [Periodic Schrödinger Strichartz estimate on the torus](periodic-schrodinger-strichartz-estimate.md)
+- [Discrete Fourier restriction on the paraboloid via decoupling](../fourier-decoupling/discrete-paraboloid-restriction-decoupling.md)
 - [Low-regularity well-posedness for nonlinear Schrödinger equations](low-regularity-nls-well-posedness.md)
 
 ## Expansion

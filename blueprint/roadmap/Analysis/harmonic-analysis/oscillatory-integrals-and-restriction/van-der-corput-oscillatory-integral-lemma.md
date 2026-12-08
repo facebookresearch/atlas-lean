@@ -12,8 +12,6 @@ Moreover, for every amplitude $\psi \in C^1([a, b]; \mathbb{C})$ and every $\lam
 
 $$\left| \int_a^b e^{i \lambda \phi(x)} \psi(x)\,dx \right| \le c_k \lambda^{-1/k} \left( |\psi(b)| + \int_a^b |\psi'(x)|\,dx \right).$$
 
-The monotonicity hypothesis is necessary when $k = 1$: although $\phi'$ keeps a single sign by the intermediate value theorem, its magnitude $|\phi'(x)|$ can oscillate rapidly and defeat the integration-by-parts bound unless $\phi'$ is monotonic (which holds automatically for $\phi^{(k-1)}$ when $k \ge 2$). The proof proceeds by induction on $k$, excising a subinterval of length $2\delta$ around the unique possible zero of $\phi^{(k-1)}$ and balancing $\delta$ against the inductive bound on the complementary intervals.
-
 ## Depends on
 
 None.

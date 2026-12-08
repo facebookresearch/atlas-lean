@@ -6,11 +6,7 @@ Consider the Korteweg–de Vries (KdV) initial value problem
 
 $$\partial_t u + \partial_x^3 u + u \partial_x u = 0, \qquad u(0, \cdot) = u_0,$$
 
-for real-valued initial data $u_0$ on $M = \mathbb{R}$ or $M = \mathbb{T} = \mathbb{R}/\mathbb{Z}$ (on $\mathbb{T}$, assume zero spatial mean $\int_{\mathbb{T}} u_0(x)\,dx = 0$, to which general data reduce by a Galilean shift). Using the Airy dispersion relation $h(\xi) = 4\pi^2 \xi^3$, the algebraic resonance identity
-
-$$(\xi_1 + \xi_2)^3 - \xi_1^3 - \xi_2^3 = 3 \xi_1 \xi_2 (\xi_1 + \xi_2)$$
-
-forces the maximum of the three modulations $|\tau_j - h(\xi_j)|$ ($j = 1, 2, 3$ with $\xi_3 = \xi_1 + \xi_2$) to absorb the derivative in $\partial_x(uv)$.
+for real-valued initial data $u_0$ on $M = \mathbb{R}$ or $M = \mathbb{T} = \mathbb{R}/\mathbb{Z}$ (on $\mathbb{T}$, assume zero spatial mean $\int_{\mathbb{T}} u_0(x)\,dx = 0$, to which general data reduce by a Galilean shift). Write $h(\xi) = 4\pi^2 \xi^3$ for the Airy dispersion relation.
 
 1. **Euclidean bilinear estimate (Kenig–Ponce–Vega):** For every $s > -3/4$, there exists $b > 1/2$ such that
 
