@@ -25336,6 +25336,7 @@
   "WantedExt/Biology/Biophysics/LowDimensionalPersistenceWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/Biophysics/MonotoneFeedbackMultistabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
   "WantedExt/Biology/Biophysics/MultistationarityDegreeCriterionWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
+  "WantedExt/Biology/Biophysics/SiphonPrimeDecompositionIsMinimalSiphonIffIdealJWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/Biophysics/SiphonPrimeDecompositionWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/Biophysics/SpeciesReactionGraphWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
   "WantedExt/Biology/Biophysics/StochasticAbsoluteConcentrationRobustnessWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
