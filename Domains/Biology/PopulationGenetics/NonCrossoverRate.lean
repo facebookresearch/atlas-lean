@@ -55,9 +55,11 @@ a `MathlibExt.Probability.Stratification` of `μ`, with shares `S.weight b = μ(
 follow its sampling law `S.sampleLaw m`: `m_b` independent draws from `μ` conditioned on bin `b`,
 independent across bins. This is the reading here of informative sites being representative within
 each bin; independent draws from `μ` are the reading of informative sites being a random sample of
-the genome. Consistency is convergence in probability, from Chebyshev's inequality and the
-variance `∑_b w_b² σ_b² / m_b` of the stratified estimate (`Stratification.variance_estimator`).
-The counts `n` and `m` are natural numbers, and `n / 0 = 0`.
+the genome. The estimates are the stratified estimator and the plain mean of the indicator of
+`E`, whose means are `Stratification.integral_estimator` and `Stratification.integral_plainMean`.
+Consistency is convergence in probability, from Chebyshev's inequality and the variance
+`∑_b w_b² σ_b² / m_b` of the stratified estimate (`Stratification.variance_estimator`). The counts
+`n` and `m` are natural numbers, and `n / 0 = 0`.
 
 Williams, Genovese, Dyer and coauthors estimate the rate per bin as the number of converted sites
 over the number of informative sites, weight each by the proportion of the autosomes in the bin,
@@ -77,7 +79,7 @@ data analyses and are not stated here.
 
 @[expose] public section
 
-namespace MathlibExt.Biology.PopulationGenetics.NonCrossoverRate
+namespace Domains.Biology.PopulationGenetics.NonCrossoverRate
 
 open MeasureTheory ProbabilityTheory Finset Filter MathlibExt.Probability
 open scoped ENNReal Topology
@@ -197,25 +199,6 @@ end Genome
 
 variable {μ : Measure α} [IsProbabilityMeasure μ]
 
--- The mean of an integrable function over `m > 0` independent draws from `μ` has integral
--- `∫ f dμ`.
-private theorem integral_plainMean {f : α → ℝ} (hf : Integrable f μ) {m : ℕ} (hm : 0 < m) :
-    ∫ x, Stratification.plainMean f m x ∂(Measure.pi fun _ : Fin m => μ) = ∫ x, f x ∂μ := by
-  have hmp := fun i : Fin m => measurePreserving_eval (fun _ : Fin m => μ) i
-  have hdraw : ∀ i : Fin m, ∫ x, f (x i) ∂(Measure.pi fun _ : Fin m => μ) = ∫ x, f x ∂μ := by
-    intro i
-    have h := integral_map (μ := Measure.pi fun _ : Fin m => μ) (measurable_pi_apply i).aemeasurable
-      (f := f) (by rw [(hmp i).map_eq]; exact hf.aestronglyMeasurable)
-    rw [(hmp i).map_eq] at h
-    exact h.symm
-  have hint : ∀ i : Fin m, Integrable (fun x : Fin m → α => f (x i))
-      (Measure.pi fun _ : Fin m => μ) := fun i => (hmp i).integrable_comp_of_integrable hf
-  simp only [Stratification.plainMean]
-  rw [integral_div, integral_finsetSum _ fun i _ => hint i]
-  simp_rw [hdraw]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  field_simp [(Nat.cast_pos.2 hm).ne']
-
 omit [MeasurableSpace α] in
 -- The indicator of the event `E` sums to the number of draws in `E`.
 private theorem sum_indicator_eq_card {ι : Type*} [Fintype ι] (E : Set α) [DecidablePred (· ∈ E)]
@@ -232,12 +215,13 @@ integral `ncoRate μ E`:
 Source: A. L. Williams, G. Genovese, T. Dyer et al., eLife 4 (2015) e04637 (Results, "Rate of NCO
 events and their location in the two sexes": assuming the informative sites unbiased with respect
 to the recombination rate, the rate is the number of converted sites over the number of
-informative sites); derived here: each draw lies in `E` with probability `μ(E)`. -/
+informative sites); derived here from the unbiasedness of the plain mean
+(`Stratification.integral_plainMean`) for the indicator of `E`. -/
 theorem integral_naiveEstimate {E : Set α} (hE : MeasurableSet E) [DecidablePred (· ∈ E)]
     {m : ℕ} (hm : 0 < m) :
     ∫ x, naiveEstimate (univ.filter fun i => x i ∈ E).card m ∂(Measure.pi fun _ : Fin m => μ) =
       ncoRate μ E := by
-  have h := integral_plainMean (f := E.indicator (1 : α → ℝ))
+  have h := Stratification.integral_plainMean (f := E.indicator (1 : α → ℝ))
     ((integrable_const (μ := μ) (1 : ℝ)).indicator hE) hm
   rw [integral_indicator_one hE] at h
   rw [ncoRate, ← h]
@@ -246,44 +230,6 @@ theorem integral_naiveEstimate {E : Set α} (hE : MeasurableSet E) [DecidablePre
   rw [sum_indicator_eq_card E x]
 
 variable {J : Type*} [Fintype J] (S : Stratification μ J)
-
--- The sampling law is a probability measure.
-private theorem isProbabilityMeasure_sampleLaw (m : J → ℕ) :
-    IsProbabilityMeasure (S.sampleLaw m) := by
-  have : ∀ s : Σ b, Fin (m b), IsProbabilityMeasure (μ[|S.cell s.1]) := fun s =>
-    cond_isProbabilityMeasure (S.mass_ne_zero _)
-  unfold Stratification.sampleLaw
-  infer_instance
-
--- A draw of bin `b` has the law of `μ` conditioned on bin `b`.
-private theorem integral_draw {f : α → ℝ} (hf : MemLp f 2 μ) (m : J → ℕ) (t : Σ b, Fin (m b)) :
-    ∫ x, f (x t) ∂(S.sampleLaw m) = ∫ x, f x ∂(μ[|S.cell t.1]) := by
-  have hmp := S.measurePreserving_draw m t
-  have h := integral_map (μ := S.sampleLaw m) (measurable_pi_apply t).aemeasurable (f := f)
-    (by rw [hmp.map_eq]; exact ((S.memLp_cond hf t.1).integrable one_le_two).aestronglyMeasurable)
-  rw [hmp.map_eq] at h
-  exact h.symm
-
-private theorem memLp_draw {f : α → ℝ} (hf : MemLp f 2 μ) (m : J → ℕ) (t : Σ b, Fin (m b)) :
-    MemLp (fun x : (Σ b, Fin (m b)) → α => f (x t)) 2 (S.sampleLaw m) :=
-  (S.memLp_cond hf t.1).comp_measurePreserving (S.measurePreserving_draw m t)
-
--- The stratified estimator of a square-integrable function is unbiased for positive counts.
-private theorem integral_estimator {f : α → ℝ} (hf : MemLp f 2 μ) {m : J → ℕ}
-    (hm : ∀ b, 0 < m b) :
-    ∫ x, S.estimator f m x ∂(S.sampleLaw m) = ∫ x, f x ∂μ := by
-  have := isProbabilityMeasure_sampleLaw S m
-  have hint : ∀ t : Σ b, Fin (m b), Integrable (fun x => f (x t)) (S.sampleLaw m) :=
-    fun t => (memLp_draw S hf m t).integrable one_le_two
-  simp only [Stratification.estimator]
-  rw [integral_finsetSum _ fun b _ =>
-    ((integrable_finsetSum _ fun i _ => hint ⟨b, i⟩).div_const _).const_mul _,
-    S.integral_eq_sum_cond (hf.integrable one_le_two)]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [integral_const_mul, integral_div, integral_finsetSum _ fun i _ => hint ⟨b, i⟩]
-  simp_rw [integral_draw S hf m]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  field_simp [(Nat.cast_pos.2 (hm b)).ne']
 
 omit [IsProbabilityMeasure μ] in
 -- The stratified estimate is the stratified estimator of the indicator of `E`.
@@ -305,14 +251,14 @@ The stratified estimate from the numbers `n b` of draws of bin `b` in `E` has in
 
 Source: A. L. Williams, G. Genovese, T. Dyer et al., eLife 4 (2015) e04637 (Results, "Rate of NCO
 events and their location in the two sexes": the estimate weighted by the proportion of the
-autosomes in each recombination-rate bin); derived here: the mean of bin `b` has integral `μ(E)`
-conditioned on bin `b`, and `μ(E) = ∑_b S.weight b μ(E | bin b)`. -/
+autosomes in each recombination-rate bin); derived here from the unbiasedness of the stratified
+estimator (`Stratification.integral_estimator`) for the indicator of `E`. -/
 theorem integral_stratifiedEstimate {E : Set α} (hE : MeasurableSet E) [DecidablePred (· ∈ E)]
     {m : J → ℕ} (hm : ∀ b, 0 < m b) :
     ∫ x, stratifiedEstimate S.weight (fun b => (univ.filter fun i => x ⟨b, i⟩ ∈ E).card) m
       ∂(S.sampleLaw m) = ncoRate μ E := by
-  have h := integral_estimator S (f := E.indicator (1 : α → ℝ))
-    ((memLp_const (1 : ℝ)).indicator hE.nullMeasurableSet) hm
+  have h := S.integral_estimator (f := E.indicator (1 : α → ℝ))
+    ((integrable_const (μ := μ) (1 : ℝ)).indicator hE) hm
   rw [integral_indicator_one hE] at h
   rw [ncoRate, ← h]
   exact integral_congr_ae (ae_of_all _ fun x => stratifiedEstimate_eq_estimator S m x)
@@ -342,16 +288,15 @@ theorem tendsto_measure_abs_stratifiedEstimate_sub_ge {E : Set α} (hE : Measura
       (fun b => (univ.filter fun i => x ⟨b, i⟩ ∈ E).card) (m t) - ncoRate μ E|} ≤
       ENNReal.ofReal (V t) := by
     filter_upwards [hev] with t ht
-    have := isProbabilityMeasure_sampleLaw S (m t)
     have hX : MemLp (S.estimator f (m t)) 2 (S.sampleLaw (m t)) := by
       unfold Stratification.estimator
       refine memLp_finsetSum _ fun b _ => ?_
       have hsum := (memLp_finsetSum Finset.univ fun i _ =>
-        memLp_draw S hf (m t) ⟨b, i⟩).mul_const ((m t b : ℝ)⁻¹)
+        S.memLp_draw hf (m t) ⟨b, i⟩).mul_const ((m t b : ℝ)⁻¹)
       simp_rw [← div_eq_mul_inv] at hsum
       exact hsum.const_mul _
     have hmean : ∫ x, S.estimator f (m t) x ∂(S.sampleLaw (m t)) = ncoRate μ E := by
-      rw [integral_estimator S hf ht, integral_indicator_one hE, ncoRate]
+      rw [S.integral_estimator (hf.integrable one_le_two) ht, integral_indicator_one hE, ncoRate]
     have hcheb := meas_ge_le_variance_div_sq hX hε
     rw [hmean, S.variance_estimator hf ht] at hcheb
     simp_rw [stratifiedEstimate_eq_estimator S (m t)]
@@ -385,12 +330,11 @@ theorem integral_naiveEstimate_sampleLaw {E : Set α} (hE : MeasurableSet E)
       ∑ b, (m b : ℝ) / (∑ b', (m b' : ℝ)) * (μ[|S.cell b]).real E := by
   set f := E.indicator (1 : α → ℝ)
   have hf : MemLp f 2 μ := (memLp_const (1 : ℝ)).indicator hE.nullMeasurableSet
-  have := isProbabilityMeasure_sampleLaw S m
   have hint : ∀ t : Σ b, Fin (m b), Integrable (fun x => f (x t)) (S.sampleLaw m) :=
-    fun t => (memLp_draw S hf m t).integrable one_le_two
+    fun t => (S.memLp_draw hf m t).integrable one_le_two
   have hdraw : ∀ t : Σ b, Fin (m b), ∫ x, f (x t) ∂(S.sampleLaw m) = (μ[|S.cell t.1]).real E := by
     intro t
-    rw [integral_draw S hf m t, integral_indicator_one hE]
+    rw [S.integral_draw (hf.integrable one_le_two) m t, integral_indicator_one hE]
   calc ∫ x, naiveEstimate (univ.filter fun t => x t ∈ E).card (∑ b, m b) ∂(S.sampleLaw m)
       = ∫ x, (∑ t, f (x t)) / (∑ b, (m b : ℝ)) ∂(S.sampleLaw m) := by
         refine integral_congr_ae (ae_of_all _ fun x => ?_)
@@ -407,4 +351,4 @@ theorem integral_naiveEstimate_sampleLaw {E : Set α} (hE : MeasurableSet E)
         rw [Finset.sum_div]
         exact Finset.sum_congr rfl fun b _ => by ring
 
-end MathlibExt.Biology.PopulationGenetics.NonCrossoverRate
+end Domains.Biology.PopulationGenetics.NonCrossoverRate

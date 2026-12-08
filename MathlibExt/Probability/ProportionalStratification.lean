@@ -23,7 +23,9 @@ both within and across cells; it is not the law of an i.i.d. sample from `μ`.
 Art B. Owen, *Monte Carlo Theory, Methods and Examples*, chapter 8, §8.4, equations (8.8),
 (8.9), (8.12)–(8.14): variance of the stratified mean, within/between decomposition, and
 proportional allocation. The equal-budget criterion below is an algebraic consequence for
-constant positive costs per draw and exact integer allocations, not a rounding rule.
+constant positive costs per draw and exact integer allocations, not a rounding rule. The means of
+the two estimators, the stratified estimator with positive counts and the plain mean of `n > 0`
+independent draws, are `∫ f dμ` (Owen, equations (8.6)–(8.7) and (2.1), (2.4)).
 -/
 
 @[expose] public section
@@ -266,6 +268,100 @@ theorem equal_budget {f : α → ℝ} (hf : MemLp f 2 μ) {k : J → ℕ} {ns np
   rw [S.variance_proportional hf hs' hk, variance_plainMean hf hp', budget hs' hs hns,
     budget hp' hp hnp, div_le_div_iff_of_pos_right hC]
   exact ⟨rfl, rfl, Iff.rfl⟩
+
+/-! ### Means of the estimators -/
+
+/-- **The sampling law is a probability measure.** For every array of counts `k`, the law
+`S.sampleLaw k` of independent draws from the conditional laws of the cells is a probability
+measure.
+
+Source: derived here: it is a product of the conditional laws `μ[|S.cell j]`, which are
+probability measures as the cells have positive mass. -/
+instance isProbabilityMeasure_sampleLaw (k : J → ℕ) : IsProbabilityMeasure (S.sampleLaw k) := by
+  have (t : Σ j, Fin (k j)) : IsProbabilityMeasure μ[|S.cell t.1] :=
+    cond_isProbabilityMeasure (S.mass_ne_zero _)
+  unfold sampleLaw
+  infer_instance
+
+omit [IsProbabilityMeasure μ] in
+/-- **Integrability under the conditional laws.** If a real function `f` is integrable under `μ`,
+it is integrable under the conditional law `μ[|S.cell j]` of every cell `j`.
+
+Source: derived here: `μ[|S.cell j]` is the restriction of `μ` to the cell scaled by
+`(μ (S.cell j))⁻¹`, which is finite as the cell has positive mass. -/
+theorem integrable_cond {f : α → ℝ} (hf : Integrable f μ) (j : J) : Integrable f μ[|S.cell j] :=
+  hf.restrict.smul_measure (ENNReal.inv_ne_top.mpr (S.mass_ne_zero j))
+
+/-- **A draw has the conditional law of its cell.** If a real function `f` is integrable under
+`μ`, then for every array of counts `k` and every draw `t = (j, i)`,
+
+`∫ f (x t) d(S.sampleLaw k)(x) = ∫ f dμ[|S.cell j]`.
+
+Source: derived here from `measurePreserving_draw`. -/
+theorem integral_draw {f : α → ℝ} (hf : Integrable f μ) (k : J → ℕ) (t : Σ j, Fin (k j)) :
+    ∫ x, f (x t) ∂(S.sampleLaw k) = (μ[|S.cell t.1])[f] := by
+  have hmp := S.measurePreserving_draw k t
+  have h := integral_map (μ := S.sampleLaw k) (measurable_pi_apply t).aemeasurable (f := f)
+    (by rw [hmp.map_eq]; exact (S.integrable_cond hf t.1).aestronglyMeasurable)
+  rw [hmp.map_eq] at h
+  exact h.symm
+
+/-- **A draw is square-integrable.** If a real function `f` is square-integrable under `μ`, then
+for every array of counts `k` and every draw `t`, `x ↦ f (x t)` is square-integrable under
+`S.sampleLaw k`.
+
+Source: derived here from `memLp_cond` and `measurePreserving_draw`. -/
+theorem memLp_draw {f : α → ℝ} (hf : MemLp f 2 μ) (k : J → ℕ) (t : Σ j, Fin (k j)) :
+    MemLp (fun x ↦ f (x t)) 2 (S.sampleLaw k) :=
+  (S.memLp_cond hf t.1).comp_measurePreserving (S.measurePreserving_draw k t)
+
+/-- **The stratified estimator is unbiased.** If a real function `f` is integrable under `μ` and
+every count `k j` is positive, the stratified estimator has mean `∫ f dμ` under the sampling law:
+
+`∫ S.estimator f k d(S.sampleLaw k) = ∫ f dμ`.
+
+Source: A. B. Owen, *Monte Carlo theory, methods and examples* (2013), Section 8.4, equations
+(8.6) and (8.7) ("stratified sampling is unbiased"), stated there for a density on a domain, strata
+of positive probability and `n_j > 0` independent draws from the conditional density of each
+stratum; derived here for a probability measure `μ` and an integrable `f`, from
+`integral_eq_sum_cond`. -/
+theorem integral_estimator {f : α → ℝ} (hf : Integrable f μ) {k : J → ℕ} (hk : ∀ j, 0 < k j) :
+    ∫ x, S.estimator f k x ∂(S.sampleLaw k) = μ[f] := by
+  have hint (t : Σ j, Fin (k j)) : Integrable (fun x ↦ f (x t)) (S.sampleLaw k) :=
+    (S.measurePreserving_draw k t).integrable_comp_of_integrable (S.integrable_cond hf t.1)
+  simp only [estimator]
+  rw [integral_finsetSum _ fun j _ ↦
+    ((integrable_finsetSum _ fun i _ ↦ hint ⟨j, i⟩).div_const _).const_mul _,
+    S.integral_eq_sum_cond hf]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [integral_const_mul, integral_div, integral_finsetSum _ fun i _ ↦ hint ⟨j, i⟩]
+  simp_rw [S.integral_draw hf k]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp [(Nat.cast_pos.2 (hk j)).ne']
+
+/-- **The plain mean is unbiased.** If a real function `f` is integrable under `μ` and `n > 0`, the
+mean of `f` over `n` independent draws from `μ` has mean `∫ f dμ`:
+
+`∫ plainMean f n d(μ^n) = ∫ f dμ`.
+
+Source: A. B. Owen, *Monte Carlo theory, methods and examples* (2013), Section 2.1, equations
+(2.1) and (2.4) ("simple Monte Carlo is unbiased"), stated there for independent identically
+distributed draws of a random variable with finite variance; derived here for an integrable `f`. -/
+theorem integral_plainMean {f : α → ℝ} (hf : Integrable f μ) {n : ℕ} (hn : 0 < n) :
+    ∫ x, plainMean f n x ∂(Measure.pi fun _ : Fin n ↦ μ) = μ[f] := by
+  have hmp (i : Fin n) := measurePreserving_eval (fun _ : Fin n ↦ μ) i
+  have hdraw (i : Fin n) : ∫ x, f (x i) ∂(Measure.pi fun _ : Fin n ↦ μ) = μ[f] := by
+    have h := integral_map (μ := Measure.pi fun _ : Fin n ↦ μ) (measurable_pi_apply i).aemeasurable
+      (f := f) (by rw [(hmp i).map_eq]; exact hf.aestronglyMeasurable)
+    rw [(hmp i).map_eq] at h
+    exact h.symm
+  have hint (i : Fin n) : Integrable (fun x : Fin n → α ↦ f (x i))
+      (Measure.pi fun _ : Fin n ↦ μ) := (hmp i).integrable_comp_of_integrable hf
+  simp only [plainMean]
+  rw [integral_div, integral_finsetSum _ fun i _ ↦ hint i]
+  simp_rw [hdraw]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp [(Nat.cast_pos.2 hn).ne']
 
 end Stratification
 end MathlibExt.Probability

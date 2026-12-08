@@ -21,9 +21,9 @@ a single tract of 3 base pairs is `3 / 10`, and that of two disjoint tracts of 2
 -/
 
 open MeasureTheory ProbabilityTheory Finset
-open MathlibExt.Biology.PopulationGenetics.NonCrossoverRate
+open Domains.Biology.PopulationGenetics.NonCrossoverRate
 
-namespace MathlibExt.Biology.PopulationGenetics.NonCrossoverRateTest
+namespace DomainsTest.Biology.PopulationGenetics.NonCrossoverRate
 
 /-- Three converted sites among four informative sites give the naive estimate `3 / 4`. -/
 example : naiveEstimate 3 4 = 3 / 4 := by norm_num [naiveEstimate]
@@ -65,4 +65,4 @@ example : ncoRate ((uniformOn (Set.univ : Set (Fin 10))).prod (Measure.dirac ())
   rw [h]
   norm_num
 
-end MathlibExt.Biology.PopulationGenetics.NonCrossoverRateTest
+end DomainsTest.Biology.PopulationGenetics.NonCrossoverRate
