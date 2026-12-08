@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/DeCaenTuranDefectGrowthWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a4b56309f5c5cf331710bb3520d4af269f866d2b96a3245861ed854b3bb4861", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Prove the De Caen refutation in MathlibExt and retain the original public import path as a compatibility shim.", "upstream_sha256": "aafac1811b8e8babf8497b5ec7bfdb4d96f12cf4e19cdbd8fad2fe0ce5d2eeb0"}
+  ]
+}
