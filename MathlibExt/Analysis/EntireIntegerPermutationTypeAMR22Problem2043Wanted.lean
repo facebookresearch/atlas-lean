@@ -30,7 +30,7 @@ namespace MathlibExt.Analysis.EntireIntegerPermutationTypeAMR22Problem2043Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 2.43 (L. A. Rubel). UnsolvedMath record UM-02302043
-(`AMR-022-2043`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-2043`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Transcendental entire: `Differentiable ℂ f` (entire) and MathlibExt's `Complex.IsTranscendental f`
 (not a polynomial). 'At least of order 1, type π' means order `> 1`, or order `1` and type `≥ π`;

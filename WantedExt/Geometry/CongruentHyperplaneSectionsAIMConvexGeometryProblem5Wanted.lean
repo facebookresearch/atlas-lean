@@ -27,7 +27,7 @@ namespace MathlibExt.Geometry.CongruentHyperplaneSectionsAIMConvexGeometryProble
 /-!
 Source: AIM workshop Sections of convex bodies, problem list,
 https://aimath.org/pastworkshops/sectionsconvexproblems.pdf, Problem 4. UnsolvedMath record
-UM-20001273 (`AIM-CONVEX_GEOMETRY-0005`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20001273 (`AIM-CONVEX_GEOMETRY-0005`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The formalized case is `k = n - 1` (central hyperplane sections), for every `n ≥ 3`; smaller `k` are
 not claimed. Bodies are convex bodies (MathlibExt's `ConvexCovering.IsConvexBody`: compact, convex,
