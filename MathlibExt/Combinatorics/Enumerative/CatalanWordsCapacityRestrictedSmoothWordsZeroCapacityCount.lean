@@ -19,15 +19,18 @@ import Mathlib.Tactic.Ring
 
 Appending a final `1` to a restricted smooth word ending in `2` preserves capacity, so the
 restricted smooth words of length `n + 2` ending in `1` are counted, at `q = 0`, by those of
-length `n + 1` ending in `2`. A restricted smooth word of capacity zero ending in `2` never
-returns to `1`, so deleting
-the initial `1` and lowering the other letters by one identifies the zero-capacity
-restricted words of length `m + 2` ending in `2` with the zero-capacity smooth words of
-length `m + 1` ending in `1`: `r^*(n, 2)` then follows from the smooth-word count of
-Theorem 6 in `reduce_two`, and `r^*(n, 1)` follows from `r^*(n - 1, 2)` in `dist_one`.
-Only `r^*(n)` is obtained by summing over the last letter, in `eval_total_by_last` and
-`eval_total_add_four` using `restrictedSmoothCapacityDist_eval_zero` for last letters of
-at least three, and the small lengths are checked directly by `decide`.
+length `n + 1` ending in `2` in `dist_one`. A restricted smooth word of capacity zero
+ending in `2` never returns to `1`, so deleting the initial `1` and lowering the other
+letters by one identifies the zero-capacity restricted words of length `m + 2` ending in `2`
+with the zero-capacity smooth words of length `m + 1` ending in `1` in `reduce_two`, and
+`eval_ending_two` and `eval_ending_two_two` then apply Theorem 6
+(`smoothWords_zero_capacity_count`) to count them. The small ending-letter counts
+`r^*(2, 1)` and `r^*(3, 1)` come from `dist_one`, and `r^*(2, 2)` comes from `reduce_two`
+and Theorem 6. Only `r^*(n)` is obtained by summing over the last letter, in
+`eval_total_by_last` and `eval_total_add_four` using `restrictedSmoothCapacityDist_eval_zero`
+for last letters of at least three. Only the length-one counts (`eval_ending_one_small`
+and `eval_ending_two_one`) and the totals for `n` at most `3` (`eval_total_one`,
+`eval_total_two` and `eval_total_three`) are checked by `decide`.
 
 ## References
 
