@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/HomogeneousSetLogWeightErdosProblem191.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5925f1821210b1683528e2b6b8524c55357ce782222192b07a49e3f97b6b5a30", "rationale": "Moved from WantedExt/Combinatorics/HomogeneousSetLogWeightErdosProblem191Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/Combinatorics/HomogeneousSetLogWeightErdosProblem191.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f8b06dcb9b7ff5ed4643f506fdf27332f48d4bf68c252fd20607c870e16c6b42", "rationale": "Moved from WantedExt/Combinatorics/HomogeneousSetLogWeightErdosProblem191Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `homogeneousSetLargeLogWeight_holds` a neutral bold title naming the statement."}
   ]
 }
