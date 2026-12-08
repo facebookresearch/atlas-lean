@@ -19,4 +19,3 @@ Tight worst-case convergence rates obtained through Performance Estimation Probl
 - [Exact PEP linear convergence rate of ADMM](exact-admm-pep-linear-rate.md)
 - [Chambolle–Pock primal-dual hybrid gradient algorithm](chambolle-pock-primal-dual-algorithm.md)
 - [Ergodic and PEP convergence rates of Chambolle–Pock PDHG](chambolle-pock-ergodic-and-pep-convergence-rates.md)
-- [Frontier PEP rates for adaptive schedules and multi-operator splitting](exact-pep-rates-for-adaptive-and-stochastic-splitting-frontier.md)
