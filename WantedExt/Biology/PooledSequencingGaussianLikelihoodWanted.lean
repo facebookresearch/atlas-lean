@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.WrightFisherChain
-public import WantedExt.Biology.DriftCorrectedHaplotypeMomentsWanted
+public import Domains.Biology.DriftCorrectedHaplotypeMoments
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Order.Filter.Extr
