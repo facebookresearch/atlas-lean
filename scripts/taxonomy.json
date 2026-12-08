@@ -2451,6 +2451,7 @@
   "WantedExt/TheoryOfComputation/CheckingStackCountersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
   "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},
+  "WantedExt/TheoryOfComputation/CircuitBranchingProgramWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space and tree evaluation"},
   "WantedExt/TheoryOfComputation/CircuitComplexityWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "The Minimum Circuit Size Problem", "folder": "minimum-circuit-size-problem"},
   "WantedExt/TheoryOfComputation/ConcurrentLimitAverageWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "WantedExt/TheoryOfComputation/CongruenceClosureDecidesWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
