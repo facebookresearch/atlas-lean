@@ -13,7 +13,6 @@ public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 import MathlibExt.Combinatorics.Words.LetterPositionReconstruction
 import MathlibExt.Combinatorics.Words.RelativePositionInjective
 import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
-import Mathlib.Data.Nat.Digits.Defs
 
 /-!
 # Gap codings of binary words
@@ -412,7 +411,9 @@ private theorem relative_position_step {w : ℕ → Bool} (hw : BothLettersInfin
       | false => exact hw.2
       | true => exact hw.1
     exact Nat.nth_monotone hi (by omega)
-  simp only [relativePosition, Nat.cast_sub (hmono false), Nat.cast_sub (hmono true)]
+  have h1 := hmono false
+  have h2 := hmono true
+  simp only [relativePosition]
   omega
 
 private theorem word_of_coding_values {w : ℕ → Bool} (hw : BothLettersInfinite w)

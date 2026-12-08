@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
-import MathlibExt.Combinatorics.Words.FibonacciDeletion
+import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 
 /-!
 # Tests for gap codings of binary words
