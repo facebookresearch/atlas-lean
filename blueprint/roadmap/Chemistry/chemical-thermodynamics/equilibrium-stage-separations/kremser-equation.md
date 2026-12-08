@@ -12,11 +12,11 @@ The value at $A = 1$ is the limit of the rational expression; the fraction lies 
 recurrence that the stage balances and the equilibrium relation give for the liquid compositions, which is a geometric sum.
 Nonlinear equilibrium and particular equipment are outside this result.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [External balance of a countercurrent cascade](external-balance-of-a-countercurrent-cascade.md)
-
-## Proof depends on
 
 ## Sources
 
