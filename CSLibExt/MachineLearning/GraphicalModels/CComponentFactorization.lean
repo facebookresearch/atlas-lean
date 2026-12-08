@@ -23,7 +23,7 @@ sets from `LatentProjection`, and proves the factorization together with the pre
 Q-factor from the observed law along a topological order (in division-free
 form for every `v`, and as a product of conditional ratios when `P(v) > 0`).
 The factorization and prefix identities need no semi-Markovian hypothesis;
-they subsume TP02's statements under its p. 568 hypothesis, recorded here
+they subsume TP02's statements under its p. 569 hypothesis, recorded here
 as `BayesNet.NoObservedAncestorOfLatent`.
 
 ## References
