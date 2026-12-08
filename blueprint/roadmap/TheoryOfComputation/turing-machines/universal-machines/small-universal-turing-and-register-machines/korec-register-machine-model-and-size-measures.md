@@ -14,7 +14,6 @@ In Korec's framework for small universal register machines, a deterministic regi
 The *size* of $M$ is measured by its register count $m$ and its non-halting instruction count $s = |B \setminus \{h\}|$ (so $|B| = s + 1$ including $h : \mathrm{HALT}$). Following Korec's I/O convention (inputs placed in $R_1, R_2$ with remaining registers zero, output read from $R_0$ upon reaching $h$):
 
 - $U$ is *strongly universal* for unary partial computable functions if there exist an effective numbering $\phi_e$ of all unary partial computable functions and a computable program code $g(e)$ such that $U$ started on $(R_0, R_1, R_2, \dots) = (0, g(e), x, 0, \dots, 0)$ halts with unencoded output $R_0 = \phi_e(x)$ whenever $\phi_e(x)$ is defined, and diverges otherwise;
-- $U$ is *weakly universal* if input $x$ or output $\phi_e(x)$ uses a fixed nontrivial computable encoding (such as a linear/exponential coding) rather than unencoded unary values in $R_2$ and $R_0$.
 
 ## Depends on
 

@@ -10,7 +10,7 @@ $$
 O\bigl(t^4 (\log t)^2\bigr)
 $$
 
-steps (with dataword length bounded polynomially in $t$). Consequently, every universal computing model that simulates $2$-tag systems with polynomial overhead, including cyclic tag systems, Rule 110, and Rogozhin's small universal Turing machines, is polynomially time-universal rather than merely Turing-universal.
+steps (with dataword length bounded polynomially in $t$).
 
 **Proof sketch.** Woods and Neary avoid unary tape encoding by simulating a single-tape Turing machine in two stages: first converting $M$ to an equivalent *clockwise Turing machine* (moving in one direction around a circular tape in time $O(t^2)$), and then encoding the circular tape directly as a linear-length string of symbols in a $2$-tag system where each symbol carries fixed-width state/tape information and each complete sweep around the tag queue simulates one step of the clockwise machine in polynomial time, yielding total simulation time $O(t^4 (\log t)^2)$.
 
