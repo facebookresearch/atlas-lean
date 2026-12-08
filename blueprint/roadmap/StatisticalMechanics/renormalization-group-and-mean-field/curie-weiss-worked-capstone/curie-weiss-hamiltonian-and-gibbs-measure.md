@@ -32,11 +32,13 @@ with expectation denoted $\mathbb{E}_{\beta,N}[\cdot]$.
 
 **Convention note.** Using the normalized uniform reference measure $\nu_N$ sets $p_N(0) = 0$ and matches the Cramér rate function $I(m) = \frac{1+m}{2}\log(1+m) + \frac{1-m}{2}\log(1-m)$ with $I(0) = 0$; the counting-measure pressure $N^{-1} \log Z_N(\beta)$ differs by the exact constant $+\log 2$ at every $N$ and $\beta$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): canonical partition function $Z_N(\beta) = \sum_\sigma e^{-\beta H_N(\sigma)}$ of a finite system
 
-## Proof depends on
+Proof prerequisites:
 
 - [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md): positivity and normalization of the finite canonical partition function
 
