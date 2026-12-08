@@ -8,14 +8,6 @@ $$
 U_\mu(z) := -\int_{\mathbb{C}} \log |z - w|\, d\mu(w).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132, American Mathematical Society (2012), [AMS](https://doi.org/10.1090/gsm/132), Chapter 2, Section 2.8, Lemma 2.8.1.
