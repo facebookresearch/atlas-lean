@@ -23,10 +23,11 @@ finds the largest `k ≤ m` such that at least `k` p-values are `≤ q k / m` (e
 `≤ q k / m`. With `H0` the set of true null hypotheses, the false discovery proportion is
 `|R ∩ H0| / max |R| 1`, and the false discovery rate (FDR) is its expectation.
 
-Benjamini and Hochberg proved that for independent p-values, with the true-null p-values
-super-uniform (valid: `P(p_i ≤ t) ≤ t` for `t ∈ [0, 1]`, as for uniform or properly calibrated
-discrete p-values), the procedure controls the FDR at level `q |H0| / m ≤ q`, whatever the
-distribution of the false-null p-values. This is the multiple-testing guarantee used for
+Benjamini and Hochberg proved that for independent p-values with uniform true-null p-values the
+procedure controls the FDR at level `q |H0| / m ≤ q`, whatever the distribution of the false-null
+p-values; Benjamini and Yekutieli (2001, Theorem 5.1) extended this to super-uniform (valid:
+`P(p_i ≤ t) ≤ t` for `t ∈ [0, 1]`) true-null p-values, such as properly calibrated discrete
+p-values. This is the multiple-testing guarantee used for
 genome-wide association and differential-expression analyses. Benjamini and Yekutieli showed
 that, with no assumption on the dependence among the p-values, running BH at the smaller level
 `q / H_m` (`H_m = ∑_{k=1}^m 1/k` the harmonic number) still controls the FDR at `q |H0| / m`, and

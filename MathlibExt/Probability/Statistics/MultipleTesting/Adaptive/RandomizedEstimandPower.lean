@@ -112,11 +112,6 @@ of `p i` and `F` is jointly measurable and nondecreasing in its first argument. 
 on `H0`: given `p i = x`, the vector is `F x W` with `W` keeping its law, so
 `P(P ∈ D | p i = x) = P(F x W ∈ D)`, nondecreasing in `x` for increasing `D`.
 
-For probability measures both merged criteria are special cases: `isPRDSOn_of_monotone_comp`
-(constant `W`; that theorem itself only needs a finite measure) and `isPRDSOn_of_iIndepFun` (`W` the
-other coordinates, `F` inserting `x` at coordinate `i`).
-The proof is the one of `isPRDSOn_of_iIndepFun`.
-
 Source: the PRDS definition of Benjamini & Yekutieli (2001); the criterion has no named source
 theorem and is proved directly from `isPRDSOn_iff_setLIntegral`. -/
 theorem isPRDSOn_of_eq_comp_indepFun {β : Type*} [MeasurableSpace β] (μ : Measure Ω)
@@ -491,7 +486,8 @@ theorem ateLehmannExponent_pos (j : Fin m) : 0 < ateLehmannExponent μ T X Y κ 
 
 /-- **Calibration for the observed-data IPW null.** If every cluster noise is uniform on
 `[0, 1]`, the ATE Lehmann p-values are calibrated for the observed-data IPW null: on an
-endpoint with `IsIPWNull`, the exponent is `1` and the p-value is the null noise. -/
+endpoint with `IsIPWNull`, the exponent is `1` and the p-value equals the null noise almost
+surely. -/
 theorem isIPWNullCalibrated_ateLehmannPValue
     (hU : ∀ b, HasLaw (U b) (volume.restrict (Set.Icc (0 : ℝ) 1)) μ) (c : Fin m → Fin k) :
     IsIPWNullCalibrated μ T X Y (ateLehmannPValue μ T X Y κ U c) := fun j hj =>

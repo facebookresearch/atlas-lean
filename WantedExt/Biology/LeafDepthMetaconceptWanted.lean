@@ -40,11 +40,11 @@ noncomputable def leafDepthMetaconcept {V : Type*} [Fintype V] (G : Digraph V)
     [DecidableRel G.Adj] (r : V) (f : ℝ≥0 → ℝ) : ℝ :=
   ∑ x ∈ G.leaves, f (leafDepth G r x : ℝ≥0)
 
-/-- For a finite rooted tree with `n ≥ 1` leaves and no vertex with exactly one child,
-the leaf depth sequence is ascending, has `n` entries with multiplicities, and the
-first-order leaf depth metaconcept is both the sum over leaves and the sum over this
-sequence. It is unchanged by any root-preserving digraph isomorphism, so defines a
-statistic on tree shapes, including its restriction to binary tree shapes. When
+/-- **Leaf depth sequence and the leaf depth metaconcept on tree shapes.** For a finite rooted tree
+with `n ≥ 1` leaves and no vertex with exactly one child, the leaf depth sequence is ascending, has
+`n` entries with multiplicities, and the first-order leaf depth metaconcept is both the sum over
+leaves and the sum over this sequence. It is unchanged by any root-preserving digraph isomorphism,
+so defines a statistic on tree shapes, including its restriction to binary tree shapes. When
 `n = 1`, its value is `f 0`; when `n ≥ 2`, all leaf depths are at least one.
 
 Finite vertex types represent the finite rooted trees in the source. Depth counts
