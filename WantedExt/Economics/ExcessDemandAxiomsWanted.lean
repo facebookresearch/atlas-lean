@@ -64,9 +64,10 @@ theorem aggregate_excess_demand_axioms {ℓ : ℕ} {I : Type*} [Fintype I]
   · intro p
     exact E.dotProduct_excessDemand_eq_zero (fun i => hbudget i p)
 
-/-- For at least two commodities, the excess-demand axioms are equivalent to a continuous
-restriction to the strictly positive Euclidean unit sphere that is orthogonal to the radial
-vector and reconstructs the original function by positive radial normalization. Thus this
+/-- **Excess-demand axioms via the positive unit sphere.** For at least two commodities, the
+excess-demand axioms are equivalent to a continuous restriction to the strictly positive
+Euclidean unit sphere that is orthogonal to the radial vector and reconstructs the original
+function by positive radial normalization. Thus this
 restriction is a continuous tangent vector field and determines the function on all positive
 prices.
 
