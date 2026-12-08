@@ -18,10 +18,6 @@ $dX_t = -\nabla\Psi\,dt + \sqrt\tau\,dB_t$ for all $t$: weighting each observed 
 is its number of recorded divisions, deconvolves proliferation exactly, whatever the (unknown) division
 rate $b(t,x)$.
 
-## Depends on
-
-- [Generation-structured master equation of a branching SDE](generation-structured-master-equation-of-a-branching-sde.md)
-
 ## Expansion
 
 Multiplying the equation for $\rho(m)$ by $2^{-m}$ and summing to $M$, the gain term
@@ -34,6 +30,10 @@ of generation $m$ is one of $2^m$ descendant lineages of an ancestor, so the wei
 one unit of mass per ancestral lineage. With deaths or subsampling, the observable generation numbers
 undercount divisions and the reweighted measure follows an SDE with a biased drift that depends on
 branch survival probabilities.
+
+Statement prerequisites:
+
+- [Generation-structured master equation of a branching SDE](generation-structured-master-equation-of-a-branching-sde.md)
 
 ## Sources
 
