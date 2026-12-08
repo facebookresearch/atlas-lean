@@ -27892,6 +27892,7 @@
   "WantedExt/ComputerScience/SequentialAccessWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
   "WantedExt/ComputerScience/ShamirSecretSharingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
+  "WantedExt/ComputerScience/ShiftedGaussianMassWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/ShoupGenericDlogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/SigmaLanguageReductionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
