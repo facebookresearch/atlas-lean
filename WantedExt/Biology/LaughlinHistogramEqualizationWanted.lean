@@ -31,8 +31,7 @@ namespace WantedExt.Biology.LaughlinHistogramEqualizationWanted
 open MeasureTheory
 
 /-- The stimulus cumulative distribution function `F(s) = ∫_{(-∞, s] ∩ I} p(u) du`,
-as the set integral of the density `p` over `Set.Iic s ∩ I`. This agrees with
-`∫_{inf I}^s p` and works when `inf I = -∞`. -/
+as the set integral of the density `p` over `Set.Iic s ∩ I`; `inf I` may be `-∞`. -/
 noncomputable def cdf (p : ℝ → ℝ) (I : Set ℝ) (s : ℝ) : ℝ :=
   ∫ u in Set.Iic s ∩ I, p u
 
@@ -42,9 +41,8 @@ noncomputable def pushDensity (p g ginv : ℝ → ℝ) (y : ℝ) : ℝ :=
   p (ginv y) / deriv g (ginv y)
 
 /-- The extended differential entropy of a response density `q` on `(0, Rmax)`,
-`(∫⁻ (-(q log q))₊) - (∫⁻ (q log q)₊)` in `EReal`. This equals `-∫ q log q` when
-integrable and is `⊥` (`-∞`) when the positive part is not integrable, so no
-finite-entropy hypothesis is needed. -/
+`(∫⁻ (-(q log q))₊) - (∫⁻ (q log q)₊)` in `EReal`. It is `⊥` (`-∞`) when
+`∫⁻ (q log q)₊ = ∞`, so no finite-entropy hypothesis is needed. -/
 noncomputable def diffEntropyExt (q : ℝ → ℝ) (Rmax : ℝ) : EReal :=
   (∫⁻ y in Set.Ioo 0 Rmax, ENNReal.ofReal (-(q y * Real.log (q y)))).toEReal -
   (∫⁻ y in Set.Ioo 0 Rmax, ENNReal.ofReal (q y * Real.log (q y))).toEReal
@@ -65,9 +63,9 @@ noncomputable def uniformMeasure (Rmax : ℝ) : Measure ℝ :=
     (fun _ => ENNReal.ofReal (1 / Rmax))
 
 /-- **Laughlin histogram-equalization theorem for optimal noiseless neural coding.**
-For a continuous scalar stimulus on an open interval with continuous strictly positive
-density, mapped noiselessly through a `C¹` strictly increasing bijection onto a bounded
-firing-rate range `(0, Rmax)`, the extended differential entropy of the output is uniquely
+For a continuous scalar stimulus on an open interval with continuous strictly positive density,
+mapped noiselessly through a `C¹` strictly increasing bijection with positive derivative onto a
+bounded firing-rate range `(0, Rmax)`, the extended differential entropy of the output is uniquely
 maximized by the scaled cumulative distribution function of the stimulus.
 
 The stimulus interval is an arbitrary nonempty open interval `I` (possibly unbounded);
