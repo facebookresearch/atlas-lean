@@ -17,12 +17,11 @@ public import Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayE
 
 The models, their equilibria and the characteristic-equation statements are in
 `Domains.Biology.Epidemiology.InfectionRateFeedback` or among the existing declarations named in its
-overview. `shiftedExpDelay_exists_root_re_pos` is proved in
+overview, and `shiftedExpDelay_exists_root_re_pos` is proved in
 `Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos`. This file
-records
-the stability statements for the nonlinear controlled systems of Galante, Ravazzi, Garetto and
-Leonardi, which rest on the principles of linearized stability for delay and ordinary differential
-equations.
+records the stability statements for the nonlinear controlled systems of
+Galante, Ravazzi, Garetto and Leonardi, which rest on the principles of linearized stability for
+delay and ordinary differential equations.
 
 * `delayedFeedback_locallyStable`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0`, `d > 0` and
   `γ d < π / 2`, the equilibrium `Ĩ⋆ = R₀ λ_C / σ` of the delayed feedback equation is locally
