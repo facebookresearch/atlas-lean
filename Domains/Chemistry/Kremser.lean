@@ -237,17 +237,10 @@ claimed one with nonzero denominator. -/
 private theorem kremser_limit (N : ℕ) :
     Filter.Tendsto (fun a : ℝ => (a ^ (N + 1) - a) / (a ^ (N + 1) - 1))
       (𝓝[≠] (1 : ℝ)) (𝓝 ((N : ℝ) / ((N : ℝ) + 1))) := by
-  have hS1v : (∑ i ∈ Finset.range N, (1 : ℝ) ^ i) = (N : ℝ) := by simp
-  have hS2v : (∑ i ∈ Finset.range (N + 1), (1 : ℝ) ^ i) = (N : ℝ) + 1 := by
-    rw [Finset.sum_range_succ, hS1v]
-    simp
   have hN1 : ((N : ℝ) + 1) ≠ 0 := by
     have hN0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
     have h : (0 : ℝ) < (N : ℝ) + 1 := by linarith only [hN0]
     exact ne_of_gt h
-  have hden1 : (∑ i ∈ Finset.range (N + 1), (1 : ℝ) ^ i) ≠ 0 := by
-    rw [hS2v]
-    exact hN1
   have hS1 : Continuous (fun a : ℝ => ∑ i ∈ Finset.range N, a ^ i) :=
     continuous_finsetSum _ (fun i _ => continuous_pow i)
   have hS2 : Continuous (fun a : ℝ => ∑ i ∈ Finset.range (N + 1), a ^ i) :=
