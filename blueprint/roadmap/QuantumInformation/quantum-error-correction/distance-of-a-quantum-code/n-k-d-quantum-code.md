@@ -5,7 +5,7 @@ $(\mathbb{C}^2)^{\otimes n}$ of $n$ qubits, the complex amplitudes on the $n$-qu
 $\dim Q = 2^k$, whose orthogonal projector $P$ (the self-adjoint idempotent with range $Q$) has
 [distance at least $d$](has-distance-at-least.md) and not distance at least $d + 1$.
 
-## Expansion
+## Related topics
 
 Results about these codes, on their own pages:
 
