@@ -1,4 +1,4 @@
-# Erdős Problem 1216 is false
+# Negation of Erdős Problem 1216, as a statement
 
 It is not the case that $f(n) = \lfloor \log_2 n \rfloor + 1$ for
 every $n \ge 1$, where $f(n)$ is the largest $m$ such that every tournament on $n$ vertices
