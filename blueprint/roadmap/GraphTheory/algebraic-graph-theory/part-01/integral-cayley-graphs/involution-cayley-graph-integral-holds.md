@@ -1,4 +1,4 @@
-# Cayley graphs on normal sets of involutions are integral
+# The Kourovka 19.50(a) integrality claim, as a statement
 
 Let $G$ be a finite group and let
 $R \subseteq G$ be a set of involutions ($r^2 = 1$ and $r \ne 1$ for every $r \in R$) that is

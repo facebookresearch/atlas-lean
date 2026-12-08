@@ -37,6 +37,8 @@ $\int_0^\infty h_t(s)n(t,s)\,ds$ is finite for each $t$.
 For the delay equation, use a pointwise bounded and uniformly continuous history $\rho$ on $(-\infty,t_0]$,
 as in Section 3 of the source, and require its displayed delay integral to converge absolutely.
 
+Solutions are classical. For the age-structured model, $n$ is jointly continuous on $[t_0,\infty)\times[0,\infty)$ and has partial derivatives in $t$ and in $a$ at every $t>t_0$, $a>0$, where the transport equation holds; the boundary condition holds for $t\ge t_0$, the initial condition for $a\ge 0$, and the equation for $x$ for $t>t_0$. In both problems $x$ is right-continuous at $t_0$. For the delay equation, $s\mapsto\mu(x(s))$ is also required to be integrable on $[t-\varphi,t]$ for every $t>t_0$ and $\varphi\ge 0$.
+
 ## Remarks
 
 Background from the source, not part of the definition.
@@ -47,10 +49,6 @@ The source writes the initial condition of the mature population as $x(0) = x_0$
 
 The source proposes a relation between these systems in Theorem 2.1. Only the two separately specified models
 are defined here; neither their equivalence nor a change-of-variables theorem is asserted.
-
-## Depends on
-
-## Proof depends on
 
 ## Sources
 
