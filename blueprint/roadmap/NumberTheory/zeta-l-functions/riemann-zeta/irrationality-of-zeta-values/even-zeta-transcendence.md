@@ -6,18 +6,16 @@ $$
 P\bigl(\zeta(2m)\bigr)\ne0.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The zeta series at integer arguments](zeta-series-at-integers.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Even zeta values and Bernoulli numbers](../zeta-even-integers-bernoulli.md)
 - [Hermite–Lindemann theorem](../../../diophantine-approximation/transcendence-irrationality/hermite-lindemann.md)
-
-## Proof route
-
-Hermite–Lindemann and $e^{i\pi}=-1$ imply that $\pi$ is transcendental: if $\pi$ were algebraic, the nonzero algebraic number $i\pi$ would have algebraic exponential. Euler's formula writes $\zeta(2m)=c_m\pi^{2m}$ with $c_m\in\mathbb Q$. Its positive defining series shows $c_m\ne0$. If $\zeta(2m)$ were algebraic, then $\pi$ would be algebraic over $\mathbb Q(\zeta(2m))$, as a root of $c_mX^{2m}-\zeta(2m)$. Transitivity of algebraicity gives the contradiction.
 
 ## Sources
 
