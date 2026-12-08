@@ -29,7 +29,8 @@ noncomputable def oneWayRecoveryGame {M PK SK C : Type*}
   S.gen.bind fun kp => (uniformOfFintype M).bind fun m =>
     (S.enc kp.1 m).bind fun c => (A kp.1 c).map fun guess => decide (guess = some m)
 
-/-- **One-way and unpredictable public-key encryption.** The definition package consists of
+/-- **One-wayness, unpredictability and spreadness of public-key encryption.**
+The definition package consists of
 one-wayness of a scheme family, concrete ε-unpredictability and γ-spreadness at each security
 parameter, and strong unpredictability of the family, with the exact specifications below.
 

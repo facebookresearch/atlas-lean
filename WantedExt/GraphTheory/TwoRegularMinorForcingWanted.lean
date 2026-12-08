@@ -28,7 +28,8 @@ open scoped BigOperators
 
 namespace MathlibExt.GraphTheory.TwoRegularMinorForcingWanted
 
-/-! Source record `OPG-59911`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-59911`), CC BY 4.0. -/
 
 /-- **Minor via branch sets.** For finite simple graphs $G$ and $H$, $G$ has $H$ as a minor if
 there is a family of vertex sets $B_w$ of $G$, one for each vertex $w$ of $H$, such that each
