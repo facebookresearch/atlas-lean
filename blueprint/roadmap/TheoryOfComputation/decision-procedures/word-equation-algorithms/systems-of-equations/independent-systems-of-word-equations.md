@@ -11,17 +11,13 @@ Let $\Xi$ be a finite set of $n$ unknowns and $\Sigma^*$ the free monoid over an
 
 For $\Sigma$ with at least two letters, the maximal size $\mathrm{IS}(n)$ of an independent system over $n$ unknowns takes values in $\mathbb{N} \cup \{\mathrm{ub}, \infty\}$, ordered by $k < \mathrm{ub} < \infty$ for $k \in \mathbb{N}$: it is $\infty$ if there is an infinite independent system, $\mathrm{ub}$ if all independent systems are finite but their sizes are unbounded, and otherwise the largest size. $\mathrm{IS}'(n)$ is defined in the same way for independent systems that have a nonperiodic solution, and $\mathrm{DC}(n)$ for decreasing chains. A free monoid has the compactness property if every system of equations is equivalent to one of its finite subsystems.
 
-## Depends on
-
-- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A trivial equation is equivalent to the empty system, so it belongs to no independent system. With two unknowns every nontrivial equation has only periodic solutions, so the first nontrivial case is $n = 3$. Karhumäki and Saarela record the inequalities $\mathrm{IS}'(n) \le \mathrm{IS}(n) \le \mathrm{IS}'(n) + 1$, with $\mathrm{ub} + 1 = \mathrm{ub}$ and $\infty + 1 = \infty$.
+
+Statement prerequisites:
+
+- [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Sources
 

@@ -607,7 +607,7 @@ private theorem fixNeg_comparable (g : boundedAut) :
     rw [hf _ hx', perm_apply_inv]
 
 /--
-**A simple group with permuting conjugate subgroups (Kourovka 10.66 refuted).** There exist a
+**Negation of Kourovka 10.66 on permuting conjugates and simplicity, as a statement.** There exist a
 simple group $G$ and nontrivial subgroups $A$ and $B$ of $G$ such that the product set $AB$ is not
 all of $G$ and $A \cdot gBg^{-1} = gBg^{-1} \cdot A$ for every $g \in G$, where products of
 subgroups are products of subsets of $G$. So the conjecture of Kourovka Problem 10.66 is false.

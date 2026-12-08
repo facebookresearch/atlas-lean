@@ -4,6 +4,7 @@ State estimation, Lie-group filtering, pose-graph SLAM, semidefinite synchroniza
 
 ## Linear, nonlinear, and Lie-group filtering
 
+- [Affine History Space](affine-history-space.md)
 - [Kalman filter linear MMSE optimality without Gaussianity](kalman-filter-linear-mmse-optimality.md)
 - [Joseph-form covariance update and positive-semidefinite preservation](joseph-form-covariance-update-and-psd-preservation.md)
 - [Kalman–LQR duality and steady-state Riccati convergence](kalman-lqr-duality-and-steady-state-riccati-convergence.md)
