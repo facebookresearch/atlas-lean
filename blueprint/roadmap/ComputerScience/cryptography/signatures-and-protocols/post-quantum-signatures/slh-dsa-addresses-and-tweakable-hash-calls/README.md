@@ -1,4 +1,4 @@
-# Post-quantum signatures
+# SLH-DSA addresses and tweakable hash calls
 
 ## SLHDSA
 
