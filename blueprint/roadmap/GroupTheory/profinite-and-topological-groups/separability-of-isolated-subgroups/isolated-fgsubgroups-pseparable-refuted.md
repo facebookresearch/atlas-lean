@@ -1,9 +1,8 @@
-# Isolated subgroups of free groups need not be $p$-separable
+# Negation of Moldavanskiĭ's question on $p$-separability of isolated subgroups, as a statement
 
 For every prime $p$ there are a
 set $\alpha$ and a finitely generated $p'$-isolated subgroup of the free group on $\alpha$ that is
-not separable in the class of finite $p$-groups. That is, the statement of Kourovka Problem 15.60
-fails for every prime $p$.
+not separable in the class of finite $p$-groups.
 
 Bardakov proved that every nonabelian free group has a finitely generated isolated subgroup $H$
 ($x^n \in H$ with $n \ne 0$ implies $x \in H$) that is not separable in the class of nilpotent
