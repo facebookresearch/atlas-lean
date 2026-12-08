@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.MonochromaticUnitFractionsErdosProblem46Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #46, https://www.erdosproblems.com/46 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006695 (`EP-46`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006695 (`EP-46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Colourings are maps `ℕ → Fin r`; only their values at integers `≥ 2` matter. Compared with the
 formal-conjectures statement `ErdosProblems/46.lean` (equivalent; no code imported).
