@@ -2580,6 +2580,7 @@
   "WantedExt/TheoryOfComputation/ProbabilisticCounterMachinesWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems"},
   "WantedExt/TheoryOfComputation/PromiseConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Promise and Quantified Constraint Satisfaction", "folder": "promise-and-quantified-csp"},
   "WantedExt/TheoryOfComputation/QCMAWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
+  "WantedExt/TheoryOfComputation/QuadrantTilingWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/QuantumFiniteAutomatonWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of RAM machines"},
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
