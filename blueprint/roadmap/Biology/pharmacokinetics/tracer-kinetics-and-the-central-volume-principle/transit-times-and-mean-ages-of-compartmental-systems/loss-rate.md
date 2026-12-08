@@ -1,3 +1,4 @@
 # Loss Rate
 
-Column loss rates and the age density of material leaving the system.
+The loss rate of pool `j` at time `t`, the rate at which material leaves the system from pool
+`j`: minus the `j`-th column sum of `B t`, `-∑ i, B t i j`.
