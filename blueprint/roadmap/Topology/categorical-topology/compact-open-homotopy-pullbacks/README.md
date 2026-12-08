@@ -16,3 +16,4 @@
 - [Homotopy Fiber](homotopy-fiber.md)
 - [Homotopy Fiber To Total](homotopy-fiber-to-total.md)
 - [Homotopy Fiber Path](homotopy-fiber-path.md)
+- [Path components of a homotopy pullback](homotopy-pullback-path-components.md)
