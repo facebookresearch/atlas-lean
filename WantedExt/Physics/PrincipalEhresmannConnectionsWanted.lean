@@ -107,7 +107,9 @@ def adjoint (B : PrincipalBundle) (g : B.group.Carrier) : LieAlgebra B →L[ℝ]
 abbrev vertical (B : PrincipalBundle) (p : B.total.Carrier) :=
   (mfderiv 𝓘(ℝ, B.total.Model) 𝓘(ℝ, B.base.Model) B.projection p).ker
 
-/-- The two defining identities for a principal connection form. -/
+/-- `form` is a principal connection form: it reproduces the generators of the infinitesimal action,
+`form p (fundamental B p A) = A`, and is equivariant,
+`form (p g) ((R_g)_* v) = Ad(g⁻¹) (form p v)`. -/
 def IsConnection (B : PrincipalBundle) (form : OneForm B) : Prop :=
   (∀ p A, form p (fundamental B p A) = A) ∧
   ∀ p g v, form (B.rightAction p g)
@@ -120,7 +122,9 @@ abbrev TangentEndomorphism (B : PrincipalBundle) :=
     fun p : B.total.Carrier => TangentSpace 𝓘(ℝ, B.total.Model) p →L[ℝ]
       TangentSpace 𝓘(ℝ, B.total.Model) p⟯
 
-/-- Smoothness of the distribution is expressed by a smooth projection along the vertical bundle. -/
+/-- `H` is a principal connection given as a distribution: each `H p` is a complement of the
+vertical space `vertical B p`, the right action carries `H p` onto `H (p g)`, and `H` is smooth,
+expressed by a smooth projection with range `H p` and kernel `vertical B p`. -/
 def IsHorizontal (B : PrincipalBundle)
     (H : ∀ p : B.total.Carrier, Submodule ℝ (TangentSpace 𝓘(ℝ, B.total.Model) p)) : Prop :=
   (∃ Q : TangentEndomorphism B, ∀ p,
@@ -171,25 +175,27 @@ abbrev LocalOneForm (B : PrincipalBundle) (U : TopologicalSpace.Opens B.base.Car
 def unitTangent : TangentSpace 𝓘(ℝ) (0 : ℝ) :=
   (NormedSpace.fromTangentSpace (𝕜 := ℝ) (0 : ℝ)).symm 1
 
-/-- Principal bundles and principal Ehresmann connections. The infinitesimal right action
-identifies the Lie algebra `T₁G` with the vertical tangent bundle and is the derivative of
-`p exp(t A)`. Smooth connection forms reproduce these generators and transform by
-`Ad(g⁻¹)`; their kernels are exactly the smooth, invariant horizontal complements.
-A local section pulls a connection back to its gauge potential. Connections form a nonempty
-real affine space under tensorial one-forms, linearly identified with
-`Ω¹(M; ad P)`, where `ad P` has fibers `AdjointFiber`. These base forms are encoded by their
-smooth equivariant representatives `IsAdjointForm` on the pullback of the base tangent bundle.
-Each fundamental vector field is smooth, and `Ad` is a linear action of the group on the Lie
-algebra.
+/-- **Connection forms, horizontal distributions and the affine space of principal connections.**
+The infinitesimal right action identifies the Lie algebra `T₁G` with the vertical tangent bundle and
+is the derivative of `p exp(t A)`. Smooth connection forms reproduce these generators and transform
+by `Ad(g⁻¹)`; their kernels are exactly the smooth, invariant horizontal complements. A local
+section pulls a connection back to its gauge potential. Connections form a nonempty real affine
+space under tensorial one-forms, linearly identified with `Ω¹(M; ad P)`, where `ad P` has fibers
+`AdjointFiber`. These base forms are encoded by their smooth equivariant representatives
+`IsAdjointForm` on the pullback of the base tangent bundle. Each fundamental vector field is smooth,
+and `Ad` is a linear action of the group on the Lie algebra.
 
 Manifolds here are Hausdorff, second countable and without boundary. The norm on the fixed
 Lie algebra is an auxiliary model norm.
 
-Sources: M. J. D. Hamilton, *Mathematical Gauge Theory*, Springer, 2017,
-doi:10.1007/978-3-319-68439-0, Chapter 4, §4.2 and Chapter 5, §§5.1–5.2,
-Theorem 5.2.2; S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I,
-1963, Chapter II, §1, Proposition 1.1; D. Bleecker, *Gauge Theory and Variational Principles*,
-1981 (Dover reprint 2005), Chapters 1–2. -/
+Source: M. J. D. Hamilton, *Mathematical Gauge Theory*, Springer, 2017,
+doi:10.1007/978-3-319-68439-0, Chapter 4, §4.2 and Chapter 5, §§5.1–5.2, Theorem 5.2.2.
+
+Source: S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, 1963, Chapter
+II, §1, Proposition 1.1.
+
+Source: D. Bleecker, *Gauge Theory and Variational Principles*, 1981 (Dover reprint 2005), Chapters
+1–2. -/
 public theorem_wanted principal_ehresmann_connections (B : PrincipalBundle) :
   (∃ exp : LieAlgebra B → B.group.Carrier,
     ContMDiff 𝓘(ℝ, LieAlgebra B) 𝓘(ℝ, B.group.Model) ∞ exp ∧ exp 0 = 1 ∧
