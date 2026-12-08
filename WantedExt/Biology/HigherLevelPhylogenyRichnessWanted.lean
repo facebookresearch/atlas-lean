@@ -24,19 +24,22 @@ namespace WantedExt.Biology.HigherLevelPhylogenyRichnessWanted
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval BigOperators
 
-/-- Rate changes at `t₀, …, tₖ`, with the last interval ending at the stem age. -/
+/-- Change times `t₀, …, tₖ` with a birth rate and a death rate for each interval; the last
+interval ends at the stem age. -/
 structure Skyline (k : ℕ) where
   times : Fin (k + 1) → ℝ
   birth : Fin (k + 1) → ℝ
   death : Fin (k + 1) → ℝ
 
 /-- A finite skyline starting at the present, with arbitrary positive birth rates and
-nonnegative death rates on its strictly ordered intervals. -/
+nonnegative death rates on its strictly ordered intervals, with all change times below the stem
+age `x₀`. -/
 def ValidSkyline {k : ℕ} (S : Skyline k) (x₀ : ℝ) : Prop :=
   S.times 0 = 0 ∧ StrictMono S.times ∧
     (∀ i, S.times i < x₀) ∧ (∀ i, 0 < S.birth i) ∧ (∀ i, 0 ≤ S.death i)
 
-/-- Step-function evaluation, right-continuous in age at each rate-change time. -/
+/-- Step-function evaluation, right-continuous in age at each rate-change time: the value `v i`
+on `[tᵢ, tᵢ₊₁)`, `v 0` before `t₁` and `v k` from `tₖ` on. -/
 noncomputable def rateAt {k : ℕ} (S : Skyline k) (v : Fin (k + 1) → ℝ) (t : ℝ) : ℝ :=
   v 0 + ∑ i : Fin k, if S.times i.succ ≤ t then v i.succ - v i.castSucc else 0
 
@@ -50,8 +53,10 @@ abbrev SkylineNoise := (ℕ × Fin 2) → unitInterval
 noncomputable def noiseLaw : Measure SkylineNoise :=
   Measure.infinitePi (fun _ : ℕ × Fin 2 => (volume : Measure unitInterval))
 
-/-- Inverse integrated hazard for the next event; `none` means reaching the present.
-Endpoint uniforms and parameters outside the skyline domain are totalized. -/
+/-- Inverse integrated hazard for the next event: with `e = -log u`, the largest age
+`s ∈ [0, h]` whose hazard to `h` reaches `e`, if `e` is below the hazard to the present; `none`
+means reaching the present. Endpoint uniforms and parameters outside the skyline domain are
+totalized. -/
 noncomputable def nextEventAge {k : ℕ} (S : Skyline k) (h : ℝ)
     (u : unitInterval) : Option ℝ := by
   classical
@@ -82,8 +87,8 @@ noncomputable def truncatedTree {k : ℕ} (S : Skyline k) (u : SkylineNoise) :
               (truncatedTree S u d (2 * a + 2) t)
           else none
 
-/-- The eventual generation-truncation limit. Nonstabilizing noise is assigned extinction;
-finite skyline rates on a finite horizon give the usual nonexplosive branching process. -/
+/-- The eventual generation-truncation limit of `truncatedTree S u d 0 h` as the depth `d`
+grows. Noise for which the truncations never stabilize is assigned extinction. -/
 noncomputable def reconstructedTree {k : ℕ} (S : Skyline k) (h : ℝ)
     (u : SkylineNoise) : Option (List ℝ) := by
   classical
@@ -103,7 +108,10 @@ noncomputable def cutTree (xcut : ℝ) : List ℝ → List ℝ × List ℕ
       if xcut < t then (t :: upper, 1 :: counts)
       else (upper, match counts with | [] => [1] | c :: cs => (c + 1) :: cs)
 
-/-- Empty lists represent extinction; every surviving cut observation has at least one clade. -/
+/-- The observation at cut age `xcut` of the reconstructed tree of one lineage of stem age `x₀`:
+`cutTree xcut` applied to `reconstructedTree S x₀ u`, giving the above-cut divergence ages and
+the clade counts. Empty lists represent extinction; every surviving cut observation has at least
+one clade. -/
 noncomputable def cutObservation {k : ℕ} (S : Skyline k) (x₀ xcut : ℝ)
     (u : SkylineNoise) : List ℝ × List ℕ :=
   match reconstructedTree S x₀ u with
