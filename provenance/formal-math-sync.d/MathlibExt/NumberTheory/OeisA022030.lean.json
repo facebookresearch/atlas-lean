@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OeisA022030.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "04c12411fb53176ec143a25c6b21281adf8d4e74b587e60a33da8d6d56a1d6a3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #985). Also: moved from WantedExt/NumberTheory/OeisA022030Wanted.lean (retired row) when its wanted statement conjecture_holds was proved: same namespace, declaration names, statements and docstrings for a, conjecture and conjecture_holds, without the Batteries.Util.ProofWanted import, with a module docstring, the Formal Conjectures attribution notice and the proof Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year. Also: Add a dated status line to the docstring of conjecture_holds: the Lean statement is proved in this library. Also: Give the docstring of conjecture_holds a neutral bold title."}
+  ]
+}

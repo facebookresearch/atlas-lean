@@ -12,15 +12,19 @@ with a flat prior on $\mu$ and scaled inverse-$\chi^2$ priors on $\sigma_u^2$ an
 
 $$K(x_i, x_{i'}) = \exp\Bigl\{-h\, \frac{1}{p}\sum_{k=1}^p (x_{ik} - x_{i'k})^2\Bigr\},$$
 
-with bandwidth $h > 0$ controlling how fast genetic covariance decays with average squared genotype distance. Too small an $h$ makes $\mathbf K$ nearly the all-ones matrix, confounded with the intercept; too large an $h$ makes $\mathbf K$ nearly the identity, confounded with the residual. A practical grid is $h \in \{\tfrac15, 1, 5\} \times 1/M$, with $M$ the median off-diagonal squared distance, giving median kernel entries $e^{-1/5}$, $e^{-1}$, $e^{-5}$.
+with bandwidth $h > 0$ controlling how fast genetic covariance decays with average squared genotype distance. The page assumes $n \ge 2$ and pairwise distinct marker vectors $x_1, \dots, x_n$. Too small an $h$ makes $\mathbf K$ nearly the all-ones matrix, confounded with the intercept; too large an $h$ makes $\mathbf K$ nearly the identity, confounded with the residual. A practical grid is $h \in \{\tfrac15, 1, 5\} \times 1/M$, with $M$ the median off-diagonal squared distance, giving median off-diagonal entries $e^{-1/5}$, $e^{-1}$, $e^{-5}$ of $\mathbf K$.
 
 ## Depends on
 
 - [BLUP as a conditional law](../../cond-distrib-mixed-model.md)
 
+## Remarks
+
+**The source's version.** Example 5: "if *h* is too large, the off-diagonal values of the kernel matrix will approach zero, leading to a random effect that is confounded with the error term" and "one possibility is to set *h* to values $h=1/M\times\{1/5,1,5\}$, where *M* is the median squared Euclidean distance between lines (computed using off-diagonals only)". The source states these without the assumption above.
+
 ## Expansion
 
-By the representer theorem the posterior mean of $u$ lies in the span of the kernel sections $K(\cdot, x_i)$, so the regression function is a linear combination of $n$ basis functions and the effective dimension is $n$ even when $p \gg n$. Given the variance components, the posterior mean of $u$ is the BLUP $\sigma_u^2 \mathbf K(\sigma_u^2\mathbf K + \sigma_\varepsilon^2 I)^{-1}(y - \mathbf 1\mu)$. The Gaussian kernel can capture non-additive genetic signal that a linear kernel misses. BGLR samples the model by Gibbs sampling, working with the eigendecomposition of $\mathbf K$.
+By the representer theorem the posterior mean of $u$ lies in the span of the kernel sections $K(\cdot, x_i)$, so the regression function is a linear combination of $n$ basis functions. Given the variance components, the posterior mean of $u$ is the BLUP $\sigma_u^2 \mathbf K(\sigma_u^2\mathbf K + \sigma_\varepsilon^2 I)^{-1}(y - \mathbf 1\mu)$. The Gaussian kernel can capture non-additive genetic signal that a linear kernel misses. BGLR samples the model by Gibbs sampling, working with the eigendecomposition of $\mathbf K$.
 
 ## Sources
 
