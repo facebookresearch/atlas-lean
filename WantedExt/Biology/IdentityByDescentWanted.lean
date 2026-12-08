@@ -17,11 +17,13 @@ public import Mathlib.Topology.MetricSpace.Bounded
 namespace WantedExt.Biology.IdentityByDescentWanted
 
 /-- Identity by descent in the symmetric nearest-neighbour stepping-stone model on `ℤ`,
-ignoring two events affecting the two individuals in one generation. For an integer `N ≥ 1`
-and mutation and migration parameters `0 < μ ≤ 1` and `0 < ν ≤ 1`, every bounded symmetric
-solution of the off-origin and origin one-generation equations has the stated geometric
-closed form. Here `λ₂` is the smaller root of `1 - (2 + 2 * μ / ν) * λ + λ ^ 2 = 0`,
-and the exponent `x.natAbs` is the nonnegative integer absolute value of `x`.
+ignoring two events affecting the two sampled individuals in one generation. Let `N ≥ 1`
+be an integer, let `0 < μ ≤ 1` and `0 < ν ≤ 1` be the mutation and migration probabilities,
+and let `φ : ℤ → ℝ` be bounded and even. For every nonzero displacement `x`, suppose
+`φ(x) = ν φ(x−1) + (1−2μ−2ν) φ(x) + ν φ(x+1)`. At zero suppose
+`(2μ+2ν+1/(2N)) φ(0) − 2ν φ(1) = 1/(2N)`.
+Let `λ₂` be the smaller root of `λ² − (2+2μ/ν)λ + 1 = 0`. Then for every integer
+displacement `x`, `φ(x) = λ₂^|x| / (1+4Nμ+4Nν(1−λ₂))`, with nonnegative exponent `|x|`.
 
 Source: R. Durrett, *Probability Models for DNA Sequence Evolution*, second edition,
 Springer, New York (2008), Chapter 5, Section 5.1, Theorem 5.1 and equations (5.1)–(5.6),
