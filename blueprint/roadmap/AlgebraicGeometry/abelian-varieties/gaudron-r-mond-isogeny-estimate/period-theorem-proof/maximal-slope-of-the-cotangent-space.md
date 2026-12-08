@@ -6,7 +6,7 @@ $g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.
 the tangent space at the origin, an adelic hermitian vector bundle $\overline{t_A}$ over $k$: at
 the finite places through the tangent space of the [Néron model](../../neron-model.md) of $A$, and
 at an archimedean place through the norm $\lVert \cdot \rVert_{L,\sigma}$ of the
-[Riemann form](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md) of
+[Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of
 $L_\sigma$ for an embedding $\sigma$ inducing it. Slopes are taken after a finite extension over
 which $A$ has [semistable reduction](../../semistable-reduction-theorem.md), so that they do not
 depend on the field. Let $\hat\mu_{\max}$ be the maximal slope, the largest normalized slope of a
@@ -49,7 +49,7 @@ and Rémond (pp. 10–11):
 - [Néron model of an abelian variety](../../neron-model.md), for the integral structure of $t_A$
 - [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
   the convention on slopes
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for the archimedean norms
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h(A)$
 

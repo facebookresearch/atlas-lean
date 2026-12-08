@@ -4,7 +4,7 @@ Let $A$ be a complex
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) with a
 [polarization](../../polarization.md) $L$, $\Omega_A$ its lattice of periods in the tangent space
 $t_A$, and give $t_A$, as a real vector space, the euclidean structure of the real part of the
-[Riemann form](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md) of $L$.
+[Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of $L$.
 Then
 
 $$\operatorname{covol}(\Omega_A) = h^0(A, L).$$
@@ -33,7 +33,7 @@ paper.
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for complex
   abelian varieties
 - [Polarization](../../polarization.md)
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\Omega_A$ and the Riemann form
 
 ## Proof depends on

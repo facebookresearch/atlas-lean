@@ -5,7 +5,7 @@ Let $(A, L)$ be a polarized
 $g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.md) and $\deg_L A
 = (L^g)$. For each embedding $\sigma \colon k \hookrightarrow \mathbb{C}$ let $\rho(A_\sigma,
 L_\sigma)$ be the
-[injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md)
+[injectivity diameter](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md)
 of $(A_\sigma, L_\sigma)$, and let $h(A) = h_F(A) + \frac{g}{2} \log \pi$, with $h_F$ the
 [stable Faltings height](../../stable-faltings-height/faltings-height.md). Then
 
@@ -52,7 +52,7 @@ and Rémond prove in their appendix (§8, p. 34) as their Théorème 8.1.
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
 - [Polarization](../../polarization.md)
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho(A_\sigma, L_\sigma)$
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h(A)$
 

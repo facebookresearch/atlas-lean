@@ -8,7 +8,7 @@ For an embedding $\sigma \colon k \hookrightarrow \mathbb{C}$, let $A_\sigma$ be
 variety obtained by [extension of scalars](../../stable-faltings-height/field-base-change.md),
 $t_{A_\sigma}$ its tangent space at the origin, $\Omega_{A_\sigma} \subset t_{A_\sigma}$ its lattice
 of periods, $\lVert \cdot \rVert_{L,\sigma}$ the hermitian norm on $t_{A_\sigma}$ given by the
-[Riemann form](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md) of
+[Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of
 $L_\sigma$, and $\delta(A_\sigma, L_\sigma)$ the [essential minimum](essential-minimum.md) of
 $(A_\sigma, L_\sigma)$: the supremum, over the abelian subvarieties $B \ne A_\sigma$, of the
 avoidance minimum $\delta(A_\sigma, L_\sigma, B) = \min \{ d_L(\omega, t_B) : \omega \in
@@ -65,7 +65,7 @@ and $x \le (\deg_L A)^{-1/g}$, the theorem follows.
 - [Polarization](../../polarization.md)
 - [Base change of an abelian variety along a field extension](../../stable-faltings-height/field-base-change.md),
   for $A_\sigma$
-- [Complex uniformization, Riemann form and injectivity diameter](../autissier-matrix-lemma-proof/complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\Omega_{A_\sigma}$ and $\lVert \cdot \rVert_{L,\sigma}$
 - [Avoidance and essential minima](essential-minimum.md)
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
