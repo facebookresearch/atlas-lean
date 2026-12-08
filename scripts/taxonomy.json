@@ -1362,6 +1362,7 @@
   "CSLibExt/TheoryOfComputation/MultiTapeInfiniteWords": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "CSLibExt/TheoryOfComputation/SetCoverSmallPartitionGadget": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "CSLibExt/TheoryOfComputation/VanBenthemCharacterisation": {"to": "Logic/modal-logic", "title": "Bisimulation"},
+  "Domains/Biology/BayesianRKHSRegression": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "Domains/Biology/Biochemistry/BileSaltFraction": {"to": "Biology/biochemistry/molecular-foundations", "title": "Ionization of drugs and bile acids"},
   "Domains/Biology/Biochemistry/ChromatographicRetention": {"to": "Biology/biochemistry/molecular-foundations", "title": "Laboratory techniques"},
   "Domains/Biology/Biochemistry/CoOrientationalOrder": {"to": "Biology/biochemistry/molecular-foundations", "title": "Co-orientational order of cytoskeletal fibers"},

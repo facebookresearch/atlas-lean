@@ -14,6 +14,7 @@ public import MathlibExt.Analysis.InnerProductSpace.PositiveDefiniteKernel
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Domains.Biology.BayesianRKHSRegression
 
 @[expose] public section
 
@@ -24,84 +25,40 @@ open MathlibExt.Biology.StatisticalGenetics.MixedModel
 open MathlibExt.Analysis.InnerProductSpace.PositiveDefiniteKernel
 open scoped Topology
 
-/-- Average squared marker distance; the model requires `p > 0`. -/
-noncomputable def markerDistance (p : ℕ) (a b : Fin p → ℝ) : ℝ :=
-  (∑ k, (a k - b k) ^ 2) / p
+/-- **Bayesian RKHS regression with a Gaussian kernel.** Let $n$ and $p \ge 1$ be natural numbers,
+let $x_1, \dots, x_n \in \mathbb R^p$ be the marker genotype vectors of $n$ individuals, and let $K
+: \mathbb R^p \times \mathbb R^p \to \mathbb R$ be a **positive semidefinite kernel**: for all
+points $z_1, \dots, z_m \in \mathbb R^p$, the matrix $\{K(z_j, z_{j'})\}$ is symmetric positive
+semidefinite. Write $\mathbf K = \{K(x_i, x_{i'})\}$ for the $n \times n$ kernel matrix.
 
-/-- Gaussian marker kernel with bandwidth `h`, normalized by the number of markers. -/
-noncomputable def gaussianKernel (p : ℕ) (h : ℝ) (a b : Fin p → ℝ) : ℝ :=
-  Real.exp (-h * markerDistance p a b)
+**Model.** Let $\nu_u, S_u, \nu_\varepsilon, S_\varepsilon > 0$, and let $\pi$ be the prior on the
+parameters $(\mu, \sigma_u^2, \sigma_\varepsilon^2) \in \mathbb R^3$ that is the product of Lebesgue
+measure (a flat prior) on $\mu$, the scaled inverse-$\chi^2$ law with $\nu_u$ degrees of freedom and
+scale $S_u$ on $\sigma_u^2$, and the scaled inverse-$\chi^2$ law with $\nu_\varepsilon$ degrees of
+freedom and scale $S_\varepsilon$ on $\sigma_\varepsilon^2$; the scaled inverse-$\chi^2$ law with
+$\nu$ degrees of freedom and scale $S$ is the law of $\nu S / Q$ for $Q \sim \chi^2_\nu$. Then there
+is a Markov kernel $\kappa$ from the parameters to pairs $(u, \varepsilon) \in \mathbb R^n \times
+\mathbb R^n$ such that, for every $\mu$ and all $\sigma_u^2, \sigma_\varepsilon^2 > 0$, $\kappa(\mu,
+\sigma_u^2, \sigma_\varepsilon^2)$ is the law of independent $u \sim N(\mathbf 0, \sigma_u^2 \mathbf
+K)$ and $\varepsilon \sim N(\mathbf 0, \sigma_\varepsilon^2 I)$, and the image of $\pi \otimes
+\kappa$ under $y = \mathbf 1\mu + u + \varepsilon$ is the mixture $\int N(\mathbf 1\mu, \sigma_u^2
+\mathbf K + \sigma_\varepsilon^2 I)\, d\pi(\mu, \sigma_u^2, \sigma_\varepsilon^2)$.
 
-/-- Sampled kernel matrix for the individuals' marker vectors. -/
-def kernelMatrix {n p : ℕ} (K : (Fin p → ℝ) → (Fin p → ℝ) → ℝ)
-    (x : Fin n → Fin p → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => K (x i) (x j)
+**Gaussian kernel.** For $h \in \mathbb R$ and $a, b \in \mathbb R^p$ let
 
-/-- Scaled inverse-chi-square law with degrees of freedom `ν` and scale `s²`:
-`ν s² / Q`, where `Q ~ Gamma(ν/2, rate = 1/2) = chi-square(ν)`.
-Both parameters must be positive. -/
-noncomputable def scaledInvChiSquare (ν s2 : ℝ) : Measure ℝ :=
-  (gammaMeasure (ν / 2) (1 / 2)).map (fun q => ν * s2 / q)
+$$K_h(a, b) = \exp\Bigl\{-h\, \frac{1}{p}\sum_{k=1}^p (a_k - b_k)^2\Bigr\}.$$
 
-/-- Parameters `(μ, σ²_u, σ²_ε)`. -/
-abbrev Parameters := ℝ × (ℝ × ℝ)
-
-/-- Random effects and residuals `(u, ε)`. -/
-abbrev Effects (n : ℕ) := EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)
-
-/-- Lebesgue (flat, improper) intercept prior, independent of the two variance priors. -/
-noncomputable def parameterPrior (νu su2 νε sε2 : ℝ) : Measure Parameters :=
-  (volume : Measure ℝ).prod
-    ((scaledInvChiSquare νu su2).prod (scaledInvChiSquare νε sε2))
-
-/-- Independent centered Gaussian effects with covariance `σ²_u K` and `σ²_ε I`.
-The same expression is the animal model for pedigree `K` and genomic BLUP for genomic `K`. -/
-noncomputable def effectsLaw {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
-    (σu2 σε2 : ℝ) : Measure (Effects n) :=
-  (multivariateGaussian 0 (σu2 • K)).prod
-    (multivariateGaussian 0 (σε2 • (1 : Matrix (Fin n) (Fin n) ℝ)))
-
-/-- Intercept-only mixed-model design `1 μ`. -/
-noncomputable def intercept (n : ℕ) (μ : ℝ) : EuclideanSpace ℝ (Fin n) :=
-  toEuclideanLin (Matrix.of fun (_ : Fin n) (_ : Unit) => (1 : ℝ))
-    (WithLp.toLp 2 (fun (_ : Unit) => μ))
-
-/-- Response `y = 1 μ + I u + ε`, with identity random-effect design. -/
-noncomputable def response (n : ℕ) (z : Parameters × Effects n) :
-    EuclideanSpace ℝ (Fin n) :=
-  intercept n z.1.1 + toEuclideanLin (1 : Matrix (Fin n) (Fin n) ℝ) z.2.1 + z.2.2
-
-/-- An empirical off-diagonal median: at least half the ordered off-diagonal entries lie
-on either side. Nonemptiness excludes samples with fewer than two individuals. -/
-noncomputable def offDiagonalMedian {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (m : ℝ) : Prop := by
-  classical
-  let s := (Finset.univ : Finset (Fin n × Fin n)).filter (fun ij => ij.1 ≠ ij.2)
-  exact s.Nonempty ∧ s.card ≤ 2 * (s.filter (fun ij => A ij.1 ij.2 ≤ m)).card ∧
-    s.card ≤ 2 * (s.filter (fun ij => m ≤ A ij.1 ij.2)).card
-
-/-- **Bayesian RKHS regression and its Gaussian kernel.** Construct a measurable conditional
-law of independent `u ~ N(0, σ²_u K)` and `ε ~ N(0, σ²_ε I)` and the hierarchical response
-`y = 1 μ + u + ε`. The joint prior is `parameterPrior.compProd κ`: the intercept has the
-improper Lebesgue prior, and the variances have independent scaled inverse-chi-square priors
-with positive degrees of freedom and scales. No probability-measure assumption is made on the
-flat joint prior. The response marginal uses the existing mixed-model covariance `phenCov`.
-Replacing `K` by a pedigree relationship matrix gives the animal model; replacing it by a
-genomic relationship matrix gives genomic BLUP. These are interpretive matrix substitutions,
-not claims that arbitrary relationship matrices arise from the sampled marker kernel.
-
-The Gaussian kernel is positive semidefinite for `p > 0`, `h > 0`, and decreases with bandwidth.
-As `h` tends to zero it tends to the all-ones matrix, whose random effect shares the intercept
-direction. As `h` tends to infinity its off-diagonal entries tend to zero for distinct marker
-vectors, giving the identity matrix for an injective sample; its covariance then shares the
-residual covariance's form. Repeated marker vectors are allowed in the model, but excluded from
-that identity-limit claim. If `M > 0` is an off-diagonal median of the average squared marker
-distances, bandwidths `{1/5, 1, 5}/M` give median kernel entries `{exp(-1/5), exp(-1), exp(-5)}`.
+For every $h > 0$, $K_h$ is a positive semidefinite kernel, and $K_h(a, b)$ is non-increasing in $h
+> 0$. As $h \to 0^+$, $K_h(a, b) \to 1$, and as $h \to \infty$, $K_h(a, b) \to 0$ whenever $a \ne
+b$. Call $m$ an *off-diagonal median* of an $n \times n$ matrix $A$ when there is a pair $i \ne i'$,
+at least half of the ordered pairs $(i, i')$ with $i \ne i'$ have $A_{ii'} \le m$, and at least half
+have $A_{ii'} \ge m$. If $M > 0$ is an off-diagonal median of the matrix of average squared
+distances $\frac1p \sum_{k=1}^p (x_{ik} - x_{i'k})^2$, then for each $c \in \{\tfrac15, 1, 5\}$,
+$e^{-c}$ is an off-diagonal median of the kernel matrix $\{K_{c/M}(x_i, x_{i'})\}$.
 
 Source: P. Pérez and G. de los Campos, "Genome-Wide Regression and Prediction with the BGLR
-Statistical Package", Genetics (2014), Equation (2), Example 4, and the Gaussian-process section,
-https://doi.org/10.1534/genetics.114.164442. Positive hyperparameters, nonempty median samples,
-and distinct vectors for the identity limit make the standard conditions explicit. -/
+Statistical Package", Genetics (2014), Equation (2), the Gaussian-process section, Example 4 and
+Example 5, https://doi.org/10.1534/genetics.114.164442. -/
 public def_wanted bayesianRKHSRegression (n p : ℕ) (hp : 0 < p)
     (x : Fin n → Fin p → ℝ) (K : (Fin p → ℝ) → (Fin p → ℝ) → ℝ)
     (hK : IsPosDefKernel K) (νu su2 νε sε2 : ℝ)
