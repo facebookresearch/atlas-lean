@@ -9,7 +9,7 @@
 Every Lean file under OpenConjectures/ must have exactly one record, and every record must name an
 existing file. A record pins the imported bytes, the immutable public upstream code they were copied
 from (repository, commit, path, file hash, license file and the notice kept in the imported file),
-and a fresh source review of the conjectures the file states. Historical status or adequacy labels
+and a fresh source review of its definitions and any conjectures it states. Historical status or adequacy labels
 carried over from a source are informational: they never count as a source review. The manifest is
 public, so it holds only public references; unknown fields are rejected.
 
@@ -19,8 +19,9 @@ source scanner (scripts/source_diagnostics.py), which sees only an explicit `: P
 namespaces they sit in from its command recognizer. `--compiled` is the authority: after the build it
 imports every recorded module and compares, module by module, the constants Lean compiled into it
 whose kind is a definition and whose type is `Prop` (universe parameters allowed) with the record's
-statements, so an inferred `def p := True`, a parenthesized `(Prop)`, a wrong namespace or another
-module's name fails there.
+statements. It rejects closed inductive propositions regardless of the recorded names; preflight
+rejects their explicit forms. Inferred `def p := True`, a parenthesized `(Prop)`, a wrong namespace
+or another module's name cannot escape the compiled comparison.
 """
 import argparse
 import hashlib
@@ -135,6 +136,8 @@ def closed_propositions(path, code):
     states = namespaces_by_line(code)
     found = []
     for decl in source_diagnostics.declarations(path):
+        if decl.kind in {"inductive", "structure", "class"} and decl.signature.strip() == ": Prop":
+            raise Failure(f"{path.name}: closed {decl.kind} proposition {decl.name} must use a reviewed def : Prop")
         if decl.kind not in PROPOSITION_KINDS or decl.signature.strip() != ": Prop":
             continue
         written = components(decl.name)
@@ -236,8 +239,8 @@ def check_entry(root, entry):
         if module.split(".")[0] not in ALLOWED_IMPORT_ROOTS:
             raise Failure(f"{rel}: may not import {module}")
     statements = entry["statements"]
-    if not isinstance(statements, list) or not statements or any(not isinstance(s, str) for s in statements):
-        raise Failure(f"{rel}: statements must list at least one fully qualified name")
+    if not isinstance(statements, list) or any(not isinstance(s, str) for s in statements):
+        raise Failure(f"{rel}: statements must be a list of fully qualified names")
     if len(set(statements)) != len(statements):
         raise Failure(f"{rel}: duplicate statement names")
     for name in statements:
@@ -271,7 +274,10 @@ def load(root):
     if mpath.is_symlink() or not mpath.is_file():
         raise Failure(f"{MANIFEST} is missing")
     raw = mpath.read_text(encoding="utf-8")
-    findings = check_public_references.scan(raw, MANIFEST)
+    # A manifest contains citation prose, like the regular blobs scanned by the
+    # public-reference gate. Keep its reviewed DOI/URL recognition; other rules
+    # and non-citation matches remain strict.
+    findings = check_public_references.scan(raw, MANIFEST, citation_start=0)
     if findings or findings.truncated:
         raise Failure(f"{MANIFEST}: non-public reference(s): {[f['rule'] for f in findings]}")
     manifest = json.loads(raw)

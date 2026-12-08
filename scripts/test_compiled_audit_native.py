@@ -249,6 +249,16 @@ class CompiledAuditTests(unittest.TestCase):
             'Inferred': 'def claim : Prop := True\ndef omitted := True\n',
             'Parenthesized': 'def claim : Prop := True\ndef hidden : (Prop) := True\n',
             'Other': 'def claim : Prop := True\n',
+            'HelperOnly': ('def pred (n : Nat) : Prop := n = n\ntheorem fact : True := trivial\n'
+                           'structure relation (n : Nat) : Prop where\n  holds : n = n\n'),
+            'HiddenHelperClaim': 'def pred (n : Nat) : Prop := n = n\ndef hidden := True\n',
+            'StructureProp': 'structure hidden : Prop where\n  holds : True\n',
+            'ClassProp': 'class hidden : Prop where\n  holds : True\n',
+            'InductiveProp': 'inductive hidden : Prop where\n  | intro : True → hidden\n',
+            'AliasedStructureProp': 'abbrev TargetSort := Prop\nstructure hidden : TargetSort where\n  holds : True\n',
+            'PrivateStructureProp': 'private structure hidden : Prop where\n  holds : True\n',
+            'UniverseStructureProp': 'universe u\nstructure hidden : Prop where\n  holds : ∀ (_α : Type u), True\n',
+            'InferredStructureProp': 'structure hidden where\n  holds : True\n',
             'Aliases': ('abbrev AliasProp := Prop\ndef DefProp := Prop\nabbrev AliasSort := Sort 0\n'
                         'def claim : Prop := True\ndef abbrevHidden : AliasProp := True\n'
                         'def defHidden : DefProp := True\ndef sortHidden : AliasSort := True\n'),
@@ -270,9 +280,13 @@ class CompiledAuditTests(unittest.TestCase):
             return result.returncode, result.stdout + result.stderr
 
         poly, other = modules['Polymorphic'], modules['Other']
-        status, output = run([('Polymorphic', [f'{poly}.claim']), ('Other', [f'{other}.claim'])])
+        status, output = run([('Polymorphic', [f'{poly}.claim']), ('Other', [f'{other}.claim']),
+                              ('HelperOnly', [])])
         self.assertEqual(status, 0, output)
-        self.assertIn(audit.OPEN_CONJECTURES_INVENTORY_DONE.format(2), output)
+        self.assertIn(audit.OPEN_CONJECTURES_INVENTORY_DONE.format(3), output)
+        status, output = run([('HelperOnly', [])])
+        self.assertEqual(status, 0, output)
+        self.assertIn(audit.OPEN_CONJECTURES_INVENTORY_DONE.format(1), output)
         aliases = [f"{modules['Aliases']}.{name}" for name in
                    ('claim', 'abbrevHidden', 'defHidden', 'sortHidden')]
         status, output = run([('Aliases', aliases)])
@@ -293,7 +307,16 @@ class CompiledAuditTests(unittest.TestCase):
             'theorem': ([('Polymorphic', [f'{poly}.claim', f'{poly}.fact'])], f'{poly}.fact'),
             'parameterized': ([('Polymorphic', [f'{poly}.claim', f'{poly}.pred'])], f'{poly}.pred'),
             'unlisted': ([('Polymorphic', [])], f'{poly}.claim'),
+            'hidden claim in helper': ([('HiddenHelperClaim', [])], f"{modules['HiddenHelperClaim']}.hidden"),
+            'helper is not a target': ([('HelperOnly', [f"{modules['HelperOnly']}.pred"])],
+                                       f"{modules['HelperOnly']}.pred"),
+            'empty record with aliases': ([('Aliases', [])], f"{modules['Aliases']}.abbrevHidden"),
         }
+        for short in ('StructureProp', 'ClassProp', 'InductiveProp', 'AliasedStructureProp',
+                      'PrivateStructureProp', 'UniverseStructureProp', 'InferredStructureProp'):
+            culprit = f'{modules[short]}.hidden'
+            failures['unlisted ' + short] = ([(short, [])], culprit)
+            failures['falsely listed ' + short] = ([(short, [culprit])], culprit)
         for name, (records, culprit) in failures.items():
             with self.subTest(case=name):
                 status, output = run(records)

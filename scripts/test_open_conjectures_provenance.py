@@ -93,6 +93,114 @@ class ProvenanceTests(unittest.TestCase):
         self.write([record(source=src)], source=src)
         self.assertEqual(checker.check(self.tmp), 1)
 
+    def helper_record(self):
+        src = SOURCE.replace("def fixtureClaim : Prop", "def fixtureClaim (_n : Nat) : Prop")
+        r = record(source=src)
+        r["statements"] = r["source_review"]["statements"] = []
+        r["source_review"]["comparison"] = "The parameterized helper matches its source; it is not a closed target."
+        return src, r
+
+    def test_reviewed_helper_only_module_passes(self):
+        src, r = self.helper_record()
+        self.write([r], source=src)
+        self.assertEqual(checker.check(self.tmp), 1)
+        out = self.tmp / "inventory.lean"
+        self.assertEqual(checker.compiled(self.tmp, out), 1)
+        self.assertIn("(`OpenConjectures.Fixture.Example.Statement, #[])", out.read_text())
+
+    def test_helper_still_needs_source_review(self):
+        src, r = self.helper_record()
+        del r["source_review"]
+        self.write([r], source=src)
+        self.fails("needs a source_review")
+
+    def test_helper_still_needs_upstream_and_notice(self):
+        src, r = self.helper_record()
+        r["upstream_code"] = []
+        self.write([r], source=src)
+        self.fails("immutable public code")
+        src, r = self.helper_record()
+        r["upstream_code"][0]["notice"] = "Missing upstream notice"
+        self.write([r], source=src)
+        self.fails("notice is not kept")
+
+    def test_empty_statement_list_cannot_hide_closed_target(self):
+        r = record()
+        r["statements"] = r["source_review"]["statements"] = []
+        self.write([r])
+        self.fails("closed propositions without a source review")
+
+    def test_closed_inductive_propositions_are_not_helper_definitions(self):
+        declarations = (
+            "structure hidden : Prop where\n  holds : True",
+            "class hidden : Prop where\n  holds : True",
+            "inductive hidden : Prop where\n  | intro : True → hidden",
+        )
+        for decl in declarations:
+            for helper_only in (False, True):
+                with self.subTest(decl=decl, helper_only=helper_only):
+                    src, r = self.helper_record() if helper_only else (SOURCE, record())
+                    src = src.replace("end OpenConjectures", decl + "\nend OpenConjectures")
+                    r["imported_sha256"] = SHA(src)
+                    self.write([r], source=src)
+                    self.fails("closed .* proposition hidden must use a reviewed def")
+
+    def test_parameterized_inductive_propositions_can_be_helpers(self):
+        src, r = self.helper_record()
+        src = src.replace("end OpenConjectures",
+                          "structure helper (n : Nat) : Prop where\n  holds : n = n\nend OpenConjectures")
+        r["imported_sha256"] = SHA(src)
+        self.write([r], source=src)
+        self.assertEqual(checker.check(self.tmp), 1)
+
+    def test_helper_with_mismatched_review_statements_fails(self):
+        src, r = self.helper_record()
+        r["source_review"]["statements"] = ["OpenConjectures.Fixture.Example.fixtureClaim"]
+        self.write([r], source=src)
+        self.fails("exactly the record's statements")
+
+    def test_statement_list_still_requires_strings(self):
+        for bad in (None, "", False, [None], [7], [[]]):
+            with self.subTest(value=bad):
+                src, r = self.helper_record()
+                r["statements"] = r["source_review"]["statements"] = bad
+                self.write([r], source=src)
+                self.fails("list of fully qualified names")
+
+    def test_public_bibliography_references_use_prose_scanning(self):
+        citations = (
+            "Machis, On Euler's hypothetical proof, doi: 10.1134/S0001434607090088",
+            "Wooley, Sums of three cubes, doi: 10.1112/S0025579300015710",
+            "https://mathoverflow.net/users/10909/david-feldman",
+            "https://www.mathpages.com/home/kmath071.htm",
+        )
+        for citation in citations:
+            with self.subTest(citation=citation):
+                r = record()
+                r["source_review"]["sources"].append({"citation": citation})
+                self.write([r])
+                self.assertEqual(checker.check(self.tmp), 1)
+
+    def test_public_citation_does_not_exempt_adjacent_private_reference(self):
+        r = record()
+        r["source_review"]["sources"].append({"citation":
+            "doi: 10.1134/S0001434607090088; see " + "D" + "1234567"})
+        self.write([r])
+        self.fails("non-public reference")
+
+    def test_public_url_does_not_exempt_separate_filesystem_path(self):
+        r = record()
+        r["source_review"]["sources"].append({"citation":
+            "https://www.mathpages.com/home/kmath071.htm; local " + "/" + "home/fixture-owner/private"})
+        self.write([r])
+        self.fails("non-public reference")
+
+    def test_invalid_publisher_identifier_stays_strict(self):
+        r = record()
+        r["source_review"]["sources"].append({"citation": "doi: 10.1134/" + "S" + "1234567"})
+        self.write([r])
+        self.fails("non-public reference")
+
     def test_root_and_nested_namespaces_bind(self):
         src = SOURCE.replace("def fixtureClaim", "namespace Inner\ndef nested : Prop := True\nend Inner\n"
                              "def _root_.OpenConjectures.Fixture.rootClaim : Prop := True\ndef fixtureClaim")
@@ -190,7 +298,7 @@ class ProvenanceTests(unittest.TestCase):
         r = record(); r["role"] = "helper"
         self.write([r]); self.fails("unknown fields")
         r = record(); r["statements"] = []; del r["source_review"]
-        self.write([r]); self.fails("at least one fully qualified name")
+        self.write([r]); self.fails("closed propositions without a source review")
 
     def test_unlisted_closed_proposition_fails(self):
         for decl in ("def smuggled : Prop := False", "abbrev smuggled : Prop := False",
