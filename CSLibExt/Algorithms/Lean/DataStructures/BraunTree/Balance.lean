@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`src/HOL/Data_Structures/Balance.thy` (Isabelle distribution):
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
+Licensed under the BSD license of the Isabelle distribution.
+Authors: Tobias Nipkow
+-/
+
 module
 
+public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Basic
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Nat.Basic
@@ -27,8 +38,10 @@ content plus Braunness), `bal_braun` (Exercise 11.4),
 ## Cost model
 
 `Tbal` counts one unit per call and matches on `bal`'s result, as
-the book's recurrence does: a call with parameter `n + 1` spawns
-calls at `(n+1)/2` and `n - (n+1)/2`, whose parameters sum to `n`.
+the book's recurrence does: a call with parameter `n + 1` spawns at
+most two calls, at `(n+1)/2` and `n - (n+1)/2` (whose parameters sum
+to `n`); the second call is skipped when the first exhausts the
+input, matching `bal`.
 The counter measures calls of this function, not allocation,
 traversal, or total runtime.
 
@@ -48,20 +61,24 @@ universe u
 
 namespace Cslib.Algorithms.Lean
 namespace BraunTree
+open BinaryTree
 
 variable {α : Type u}
 
-/-- `bal n xs` (Chapter 4, §4.3.1). Both recursive calls decrease `n`
-(`(n+1)/2 < n+1` and `n - (n+1)/2 < n+1`), so `omega` discharges both
-decreasing goals. -/
-def bal : ℕ → List α → Tree α × List α
-  | 0, xs => (.Leaf, xs)
+/-- `bal n xs` (Chapter 4, §4.3.1): returns the pair `(t, zs)` where
+`t` is built from the first `n` elements of `xs` and `zs` is the
+remainder. If the left recursive call exhausts the input it returns
+`(l, [])` and the second recursive call is skipped. Both recursive
+calls decrease `n` (`(n+1)/2 < n+1` and `n - (n+1)/2 < n+1`), so
+`omega` discharges both decreasing goals. -/
+def bal : ℕ → List α → BinaryTree α × List α
+  | 0, xs => (Leaf, xs)
   | n + 1, xs =>
     match bal ((n + 1) / 2) xs with
     | (l, []) => (l, [])
     | (l, y :: ys') =>
       match bal (n - (n + 1) / 2) ys' with
-      | (r, zs) => (.Node l y r, zs)
+      | (r, zs) => (Node l y r, zs)
   termination_by n _ => n
   decreasing_by all_goals omega
 
@@ -69,11 +86,13 @@ def bal : ℕ → List α → Tree α × List α
 `n ≤ |xs| ∧ bal n xs = (t, zs)` implies `braun t`, `inorder t = take n xs`,
 `zs = drop n xs`, and `|t| = n`. Proved by induction on `n`. In the step,
 the two recursive calls give Braun trees `l`, `r` with `|l| = (n+1)/2`
-and `|r| = n - (n+1)/2`; the size disjunction for `braun ⟨l; y; r⟩` is the
-parity of `n + 1` (even: `|l| = |r| + 1`; odd: `|l| = |r|`). -/
+and `|r| = n - (n+1)/2`; the numNodes disjunction for `braun ⟨l; y; r⟩` is the
+parity of `n + 1` (even: `|l| = |r| + 1`; odd: `|l| = |r|`). If the
+left recursive call returns `[]`, `bal` returns the left tree and `[]`
+without the second call. -/
 theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
-    {t : Tree α} {zs : List α} (h : bal n xs = (t, zs)) :
-    braun t ∧ inorder t = List.take n xs ∧ zs = List.drop n xs ∧ size t = n := by
+    {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) :
+    braun t ∧ inorder t = List.take n xs ∧ zs = List.drop n xs ∧ numNodes t = n := by
   induction n using Nat.strong_induction_on generalizing xs t zs with
   | _ n ih =>
     cases n with
@@ -87,7 +106,7 @@ theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
           | (l, []) => (l, [])
           | (l, y :: ys') =>
             match bal (n' - (n' + 1) / 2) ys' with
-            | (r, zs) => (.Node l y r, zs) := by
+            | (r, zs) => (Node l y r, zs) := by
         simp only [bal]
       rw [hbal] at h
       cases h1 : bal ((n' + 1) / 2) xs with
@@ -127,7 +146,7 @@ theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
             have hIH2 := ih (n' - (n' + 1) / 2) (by omega) (xs := ys') (t := r)
               (zs := zs') hm' h2
             obtain ⟨hbr, hinr, hdrop2, hszr⟩ := hIH2
-            have hbraun : braun (Tree.Node l y r) := by
+            have hbraun : braun (Node l y r) := by
               rw [braun_node]
               refine ⟨?_, hbl, hbr⟩
               rw [hszl, hszr]
@@ -154,28 +173,28 @@ theorem bal_spec {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
                 List.drop_succ_cons]
               exact hdrop2.symm
             refine ⟨hbraun, ?_, ?_, ?_⟩
-            · exact (rfl : inorder (Tree.Node l y r)
+            · exact (rfl : inorder (Node l y r)
                 = inorder l ++ (y :: inorder r)).trans htake.symm
             · exact hdrop.symm
-            · simp only [size_node, hszl, hszr]; omega
+            · simp only [numNodes, hszl, hszr]; omega
 
 /-- **Exercise 11.4.** `bal` in §4.3.1 produces Braun trees:
 `n ≤ |xs| ∧ bal n xs = (t, zs) ⟹ braun t`. -/
 theorem bal_braun {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
-    {t : Tree α} {zs : List α} (h : bal n xs = (t, zs)) : braun t :=
+    {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) : braun t :=
   (bal_spec hn h).1
 
 /-- **Corollary 4.12** (Chapter 4): `bal` returns an almost-complete tree. -/
 theorem bal_acomplete {n : ℕ} {xs : List α} (hn : n ≤ xs.length)
-    {t : Tree α} {zs : List α} (h : bal n xs = (t, zs)) : acomplete t :=
+    {t : BinaryTree α} {zs : List α} (h : bal n xs = (t, zs)) : acomplete t :=
   braun_acomplete (bal_braun hn h)
 
 /-- `bal_list n xs = fst (bal n xs)` (Chapter 4): the tree built from the
 first `n` elements of `xs`. -/
-def bal_list (n : ℕ) (xs : List α) : Tree α := (bal n xs).1
+def bal_list (n : ℕ) (xs : List α) : BinaryTree α := (bal n xs).1
 
 /-- `balance_list xs = bal_list |xs| xs` (Chapter 4). -/
-def balance_list (xs : List α) : Tree α := bal_list xs.length xs
+def balance_list (xs : List α) : BinaryTree α := bal_list xs.length xs
 
 /-- For `n ≤ |xs|`, `inorder (bal_list n xs) = take n xs`. -/
 theorem bal_list_inorder {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
@@ -207,21 +226,21 @@ theorem balance_list_braun {xs : List α} : braun (balance_list xs) := by
   exact bal_list_braun (le_refl _)
 
 /-- `bal_tree n t = bal_list n (inorder t)` (Chapter 4). -/
-def bal_tree (n : ℕ) (t : Tree α) : Tree α := bal_list n (inorder t)
+def bal_tree (n : ℕ) (t : BinaryTree α) : BinaryTree α := bal_list n (inorder t)
 
 /-- `balance_tree t = bal_tree |t| t` (Chapter 4). -/
-def balance_tree (t : Tree α) : Tree α := bal_tree (size t) t
+def balance_tree (t : BinaryTree α) : BinaryTree α := bal_tree (numNodes t) t
 
 /-- `inorder (bal_tree n t) = take n (inorder t)`. -/
-theorem bal_tree_inorder {n : ℕ} {t : Tree α} (hn : n ≤ size t) :
+theorem bal_tree_inorder {n : ℕ} {t : BinaryTree α} (hn : n ≤ numNodes t) :
     inorder (bal_tree n t) = List.take n (inorder t) := by
   change inorder (bal_list n (inorder t)) = List.take n (inorder t)
   exact bal_list_inorder (by rwa [inorder_length])
 
 /-- `inorder (balance_tree t) = inorder t`. -/
-theorem balance_tree_inorder {t : Tree α} :
+theorem balance_tree_inorder {t : BinaryTree α} :
     inorder (balance_tree t) = inorder t := by
-  change inorder (bal_tree (size t) t) = inorder t
+  change inorder (bal_tree (numNodes t) t) = inorder t
   rw [bal_tree_inorder (le_refl _),
     List.take_of_length_le (by simp [inorder_length])]
 
@@ -237,8 +256,9 @@ def Tbal : ℕ → List α → ℕ
 
 /-- **Exercise 4.9.** `bal` runs in linear time in its first argument:
 `Tbal n xs ≤ 4 * n + 1`. (The constant 4 counts calls: each call with
-parameter `n + 1` spawns calls at `(n+1)/2` and `n - (n+1)/2`, whose
-parameters sum to `n`.) -/
+parameter `n + 1` spawns at most calls at `(n+1)/2` and
+`n - (n+1)/2`, whose parameters sum to `n`; the second is skipped
+when the first exhausts the input.) -/
 theorem Tbal_le (n : ℕ) (xs : List α) : Tbal n xs ≤ 4 * n + 1 := by
   induction n using Nat.strong_induction_on generalizing xs with
   | _ n ih =>

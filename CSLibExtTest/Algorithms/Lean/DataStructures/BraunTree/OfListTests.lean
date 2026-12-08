@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.OfList
 
 /-!
@@ -27,13 +28,14 @@ universe u
 namespace Cslib.Algorithms.Lean.BraunTreeOfListTests
 
 open BraunTree
+open BinaryTree
 
 /-- A complete tree with three elements. -/
-private def t3 : Tree Nat := .Node (.Node .Leaf 2 .Leaf) 1 (.Node .Leaf 3 .Leaf)
+private def t3 : BinaryTree Nat := Node (Node Leaf 2 Leaf) 1 (Node Leaf 3 Leaf)
 
 /-- A Braun tree with four elements. -/
-private def t4 : Tree Nat :=
-  .Node (.Node (.Node .Leaf 4 .Leaf) 2 .Leaf) 1 (.Node .Leaf 3 .Leaf)
+private def t4 : BinaryTree Nat :=
+  Node (Node (Node Leaf 4 Leaf) 2 Leaf) 1 (Node Leaf 3 Leaf)
 
 example : take_nths 0 1 [1, 2, 3, 4, 5] = [1, 3, 5] := by decide
 example : take_nths 1 1 [1, 2, 3, 4, 5] = [2, 4] := by decide
@@ -47,11 +49,11 @@ example : brauns 0 [1, 2, 3] = [t3] := by simp [brauns, nodes, t3]
 example : brauns 0 [1, 2, 3, 4] = [t4] := by simp [brauns, nodes, t4]
 example : brauns 0 ([] : List Nat) = [] := by simp [brauns]
 example : brauns 1 [1, 2, 3, 4] =
-    [.Node (.Node .Leaf 3 .Leaf) 1 .Leaf,
-      .Node (.Node .Leaf 4 .Leaf) 2 .Leaf] := by simp [brauns, nodes]
+    [Node (Node Leaf 3 Leaf) 1 Leaf,
+      Node (Node Leaf 4 Leaf) 2 Leaf] := by simp [brauns, nodes]
 example : brauns1 [1, 2, 3] = t3 := by simp [brauns1, brauns, nodes, t3]
 example : brauns1 [1, 2, 3, 4] = t4 := by simp [brauns1, brauns, nodes, t4]
-example : brauns1 ([] : List Nat) = .Leaf := by simp [brauns1, brauns]
+example : brauns1 ([] : List Nat) = Leaf := by simp [brauns1, brauns]
 
 example : Ttake 2 [1, 2, 3] = 3 := by decide
 example : Tdrop 5 [1, 2] = 3 := by decide
@@ -59,7 +61,7 @@ example : Tnodes [t3] [1, 2] [t3] = 3 := by decide
 
 /-- The `braun_list` relation at a concrete tree. -/
 example : braun_list t3 [1, 2, 3] :=
-  braun_list_of_braun (by simp [braun, size, t3]) (by simp [list, t3])
+  braun_list_of_braun (by simp [braun, numNodes, t3]) (by simp [list, t3])
 
 /-- The `braun_list` relation fails for the wrong list. -/
 example : ¬ braun_list t3 [1, 2, 4] := by
@@ -106,29 +108,29 @@ example {α : Type u} {xs ys : List α}
 
 /-- `braun_list` at a leaf is the empty list. -/
 example {α : Type u} {xs : List α} :
-    braun_list (.Leaf : Tree α) xs ↔ xs = [] :=
+    braun_list (Leaf : BinaryTree α) xs ↔ xs = [] :=
   braun_list_leaf
 
 /-- Lemma 11.4: `braun_list` gives Braunness and the list. -/
-example {α : Type u} {t : Tree α} {xs : List α} (h : braun_list t xs) :
+example {α : Type u} {t : BinaryTree α} {xs : List α} (h : braun_list t xs) :
     braun t ∧ xs = list t :=
   braun_list_eq h
 
 /-- The converse of Lemma 11.4. -/
-example {α : Type u} {t : Tree α} (h : braun t) {ys : List α}
+example {α : Type u} {t : BinaryTree α} (h : braun t) {ys : List α}
     (hys : list t = ys) : braun_list t ys :=
   braun_list_of_braun h hys
 
 /-- (11.15): `nodes` preserves the value-list length. -/
-example {α : Type u} (ls : List (Tree α)) (xs : List α) (rs : List (Tree α)) :
+example {α : Type u} (ls : List (BinaryTree α)) (xs : List α) (rs : List (BinaryTree α)) :
     (nodes ls xs rs).length = xs.length :=
   length_nodes ls xs rs
 
 /-- (11.16): the `i`-th `nodes` entry, via `getElem?`. -/
-example {α : Type u} (ls : List (Tree α)) (xs : List α) (rs : List (Tree α))
+example {α : Type u} (ls : List (BinaryTree α)) (xs : List α) (rs : List (BinaryTree α))
     (i : ℕ) :
     (nodes ls xs rs)[i]? =
-      (xs[i]?).map (fun x => Tree.Node (nthOrLeaf ls i) x (nthOrLeaf rs i)) :=
+      (xs[i]?).map (fun x => Node (nthOrLeaf ls i) x (nthOrLeaf rs i)) :=
   nth_nodes ls xs rs i
 
 /-- (11.17): `brauns` produces `min |xs| (2 ^ k)` trees. -/
