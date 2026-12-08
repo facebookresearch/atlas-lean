@@ -1,6 +1,6 @@
 # Intervening vs conditioning
 
-- [Biased coin](coin.md)
+- [Biased coin as a standard-simplex distribution on Bool](coin.md)
 - [Confounded network on three Boolean nodes](confounded-net.md)
 - [Assignments built by appending values](snoc3-eq.md)
 - [Sum over the eight Boolean assignments](expand8.md)

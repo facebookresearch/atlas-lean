@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/BTree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a533d7c48d7f54b5afaa36dffb6a1e3e68a8e04c4f0c0d580073d21fd5863ae3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: shares the positional split of an even-length list and the root-validity proof for a node with one key and two valid children (quality pass); no existing statement or docstring changes.", "upstream_commit": "f7c570da1fe8acac5ee2ca90f07a80bcecf7dc7f", "upstream_sha256": "b893e8732815944d97e7490b0dd80b2c731a5cde245f404d60d5776a7946f202"}
+  ]
+}
