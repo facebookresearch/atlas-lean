@@ -1,4 +1,4 @@
 # Mean Drift Velocity
 
-Mean drift velocity, obtained by averaging the drift coefficient against the reduced
-probability density over one spatial cell.
+The mean drift velocity `v(t) = ∫₀ᴸ (-(U'(x) - F)/γ) P(x, t) dx`: the drift coefficient
+`-(U' - F)/γ` averaged against `P(·, t)` over one cell `[0, L]`.
