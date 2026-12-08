@@ -1,0 +1,3 @@
+# Mathlib's universe of sets as a bundled first-order...
+
+Mathlib's universe of sets as a bundled first-order membership structure.

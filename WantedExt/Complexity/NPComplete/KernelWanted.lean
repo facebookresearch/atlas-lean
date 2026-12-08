@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.Digraph.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.KernelDefs
 
 @[expose] public section
 
@@ -49,34 +47,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the vertex count `n` and the arc list `A` (pairs `(u, v)` for arcs `u → v`). -/
-abbrev KernelInstance := ℕ × List (ℕ × ℕ)
-
-/-- The digraph of the instance on `Fin n`: `u → v` is an arc iff `(u, v)` is in the arc
-list. -/
-def Graph (i : KernelInstance) : Digraph (Fin i.1) where
-  Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2
-
-/-- Well-formedness of an instance: the arc list has no repeated arcs, its endpoints are
-vertices, and it has no loops. -/
-def WellFormed (i : KernelInstance) : Prop :=
-  i.2.Nodup ∧ ∀ a ∈ i.2, a.1 < i.1 ∧ a.2 < i.1 ∧ a.1 ≠ a.2
-
-/-- A kernel: a vertex set with no arc between any two of its vertices, such that every vertex
-outside it has an arc into it. -/
-def KernelFeasible (i : KernelInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), (∀ u ∈ S, ∀ v ∈ S, ¬ (Graph i).Adj u v) ∧
-    ∀ u ∉ S, ∃ v ∈ S, (Graph i).Adj u v
-
-open Classical in
-/-- KERNEL as a decision problem over bitstrings. -/
-noncomputable def kernelDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := KernelInstance) x with
-  | some i => decide (WellFormed i ∧ KernelFeasible i)
-  | none => false
 
 /-- **KERNEL belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/

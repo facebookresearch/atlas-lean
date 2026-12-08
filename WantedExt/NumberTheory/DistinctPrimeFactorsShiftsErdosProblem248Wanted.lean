@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DistinctPrimeFactorsShiftsErdosProblem248Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #248, https://www.erdosproblems.com/248 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006792 (`EP-248`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006792 (`EP-248`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The implied constant is uniform in `n`; if it could depend on `n`, every `n` would qualify since
 `ω(m) ≤ log₂ m`. Compared with the formal-conjectures statement `ErdosProblems/248.lean`
