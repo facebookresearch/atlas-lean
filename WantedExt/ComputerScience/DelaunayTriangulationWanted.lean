@@ -89,22 +89,14 @@ def isDelaunay (P : Finset (ℝ × ℝ))
   ∀ t ∈ tris, ∀ p ∈ P, ¬ inCircumcircleInterior t.1 t.2.1 t.2.2 p
 
 open Classical in
-/-- **Delaunay triangulation of a finite planar point set.** Let `P` be a set of `n ≥ 3`
-points in the plane, not all on one line. The page states two definitions, which are the
-primary content of this module. A triangulation of `P` (`isTriangulation`) is a maximal
-planar subdivision with vertex set `P`: a finite set of triples of points of `P` whose
-filled nondegenerate triangles cover exactly the convex hull of `P` with pairwise
-disjoint interiors, meeting edge-to-edge so that segments meet only in common endpoints
-and contain no other point of `P`. A triangulation is Delaunay (`isDelaunay`) when every
-one of its triangles has an empty circumcircle: no point of `P` lies in the interior of
-the circle through its three vertices.
+/-- **Existence of Delaunay triangulations.** Let `P` be a set of `n ≥ 3` points in the plane,
+not all on one line, in general position: no three points of `P` are collinear and no four are
+cocircular. Then `P` has a Delaunay triangulation, a triangulation of `P` (`isTriangulation`)
+every one of whose triangles has an empty circumcircle (`isDelaunay`).
 
-The existence claim below is an added non-vacuity companion, not stated on the page:
-under general position — no three points collinear (`hgen3`) and no four cocircular
-(`hgen4`) — a Delaunay triangulation of `P` exists. The cited sources give existence
-only under this general-position assumption, via the Voronoi dual. Finiteness is the
-`List`/`Finset` cardinality setup shared with the convex-hull prerequisite, and
-nondegeneracy is nonzero signed area (`planarTurn`).
+The cited sources give existence only under this general-position assumption, via the Voronoi
+dual. Finiteness is the `List`/`Finset` cardinality setup shared with the convex-hull
+prerequisite, and nondegeneracy is nonzero signed area (`planarTurn`).
 
 Sources: Geometric Algorithms, Utrecht University, 2023, "Delaunay triangulations",
 https://ics-websites.science.uu.nl/docs/vakken/ga/2023/slides/slides9.pdf, slide 22, the
@@ -112,7 +104,7 @@ empty circle property characterizing Delaunay triangulations; D. M. Mount, CMSC 
 Computational Geometry, Spring 2020, Lecture 12,
 https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf, the
 circumcircle property. -/
-theorem_wanted delaunayTriangulation (pts : List (ℝ × ℝ)) (n : ℕ)
+theorem_wanted exists_delaunayTriangulation (pts : List (ℝ × ℝ)) (n : ℕ)
     (hcard : pts.toFinset.card = n) (hn : 3 ≤ n)
     (hncol : ¬ Collinear ℝ (↑pts.toFinset : Set (ℝ × ℝ)))
     (hgen3 : ∀ a ∈ pts.toFinset, ∀ b ∈ pts.toFinset, ∀ c ∈ pts.toFinset,
