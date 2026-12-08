@@ -19,13 +19,9 @@ public import Domains.Biology.Epidemiology.FiniteStateGraphonGameExistsLipschitz
 /-!
 # Finite-state graphon games: regularity of the minimizer and existence of equilibria
 
-Two results of Aurell, Carmona, Dayanıklı and Laurière on the finite-state graphon game of
-`Domains.Biology.Epidemiology.FiniteStateGraphonGame`. The first is proved in
-`Domains.Biology.Epidemiology.FiniteStateGraphonGameExistsLipschitzHamiltonianMinimizer`, and this
-module states the second:
+A result of Aurell, Carmona, Dayanıklı and Laurière on the finite-state graphon game of
+`Domains.Biology.Epidemiology.FiniteStateGraphonGame`:
 
-* `exists_lipschitz_hamiltonianMinimizer`: proved in
-  `Domains.Biology.Epidemiology.FiniteStateGraphonGameExistsLipschitzHamiltonianMinimizer`.
 * `exists_isForwardBackwardSolution`: if the graphon `w`, the bound and Lipschitz constant of the
   impact `K` and a Lipschitz constant `L` of the minimizer in the aggregate satisfy
   `‖w‖_{L²([0,1]²)} L_K L < 1`, the forward–backward system has a bounded measurable solution
@@ -34,11 +30,14 @@ module states the second:
   solution `(u, p)`, and §2.3 with Theorem 2.6 yields the Nash equilibrium, as in
   `Model.isNashEquilibrium_of_isForwardBackwardSolution`).
 
-The second statement assumes regularity of the minimizer (continuity in `(t, z, h)` and a
-Lipschitz constant in `z` on the bounded set reached by the value functions), and it adds the
-regularity the formal statement needs: rates continuous in `(a, z)` and Lipschitz in `z`, a running
-cost continuous in `(t, z, a)`, a terminal cost continuous in `z`, and measurability of the data in
-the player index.
+`exists_lipschitz_hamiltonianMinimizer` is proved in
+`Domains.Biology.Epidemiology.FiniteStateGraphonGameExistsLipschitzHamiltonianMinimizer`.
+
+The statement assumes the regularity of the minimizer
+(continuity in `(t, z, h)` and a Lipschitz constant in `z` on the bounded set reached by the
+value functions), and it adds the regularity the formal statement needs: rates continuous in
+`(a, z)` and Lipschitz in `z`, a running cost continuous in `(t, z, a)`, a terminal cost
+continuous in `z`, and measurability of the data in the player index.
 
 ## References
 

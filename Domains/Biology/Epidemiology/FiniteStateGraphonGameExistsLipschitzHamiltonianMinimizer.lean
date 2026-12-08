@@ -16,6 +16,7 @@ public import Mathlib.Topology.EMetricSpace.Lipschitz
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Data.Matrix.Mul
@@ -29,7 +30,8 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 For control-affine rates `Q^x(a, z) = Q₁(z) + a Q₂(z)` with locally Lipschitz `Q₂`, and
 running costs that are `C¹` and uniformly strongly convex in the control on a compact
 interval `A = [a₀, a₁]`, with `∂ₐ f` locally Lipschitz in `(t, z)` uniformly in `a`, the
-Hamiltonian minimizer is Lipschitz on every bounded set of `(t, z, h)`
+Hamiltonian minimizer is Lipschitz on `[0, T] × [-C_z, C_z] × [-C_h, C_h]^E`, with a constant
+uniform in the state `e` for each fixed player `x`
 (`exists_lipschitz_hamiltonianMinimizer`, source Lemma A.1). The proof combines quadratic
 growth of each strongly convex objective away from its minimizer (via the midpoint
 inequality) with a mean-value bound on the difference of the running costs and uniform
@@ -39,7 +41,7 @@ private helpers; the only public declaration is the main theorem.
 ## References
 
 * A. Aurell, R. Carmona, G. Dayanıklı, M. Laurière, *Finite State Graphon Games with Applications
-  to Epidemics*, arXiv:2106.07859 (2021), Lemma A.1, §2.3 and Theorems 2.6 and 2.8,
+  to Epidemics*, arXiv:2106.07859 (2021), Condition 2.7 and Lemma A.1,
   <https://doi.org/10.48550/arXiv.2106.07859>; Dyn. Games Appl. 12 (2022), 49–81.
 -/
 
@@ -77,43 +79,9 @@ private theorem quadGrowth_of_strongConvexOn {f : ℝ → ℝ} {a₀ a₁ μ : �
   have hmid_c : ((1 / 2 : ℝ) * p + (1 / 2 : ℝ) * q) * c = (p * c + q * c) / 2 := by ring
   linarith [hmid, hmin_mid, hφp, hφq, hφm, hmid_c]
 
-/-- Mean-value bound: if `|deriv g| ≤ D` on `Icc a₀ a₁`, then `g` is `D`-Lipschitz there.
-The ordered cases follow from Lagrange's mean value theorem; the diagonal case is trivial. -/
-private theorem lipschitz_of_deriv_le {g : ℝ → ℝ} {a₀ a₁ : ℝ} {p q D : ℝ}
-    (hg : Differentiable ℝ g)
-    (hp : p ∈ Icc a₀ a₁) (hq : q ∈ Icc a₀ a₁)
-    (hderiv : ∀ ξ ∈ Icc a₀ a₁, |deriv g ξ| ≤ D) :
-    |g q - g p| ≤ D * |p - q| := by
-  rcases eq_or_ne p q with rfl | hne
-  · rw [sub_self, sub_self, abs_zero, mul_zero]
-  · rcases lt_or_gt_of_ne hne with hlt | hgt
-    · obtain ⟨ξ, hξ, hderiv_eq⟩ := exists_deriv_eq_slope g hlt hg.continuous.continuousOn
-        hg.differentiableOn
-      have hξmem : ξ ∈ Icc a₀ a₁ :=
-        Icc_subset_Icc hp.1 hq.2 (Ioo_subset_Icc_self hξ)
-      have hne' : (q : ℝ) - p ≠ 0 := sub_ne_zero.mpr (ne_of_gt hlt)
-      have hmul : deriv g ξ * (q - p) = g q - g p := by
-        rw [hderiv_eq, div_mul_cancel₀ _ hne']
-      calc |g q - g p| = |deriv g ξ * (q - p)| := by rw [hmul]
-        _ = |deriv g ξ| * |q - p| := abs_mul _ _
-        _ ≤ D * |p - q| := by
-          rw [abs_sub_comm q p]
-          exact mul_le_mul_of_nonneg_right (hderiv ξ hξmem) (abs_nonneg _)
-    · obtain ⟨ξ, hξ, hderiv_eq⟩ := exists_deriv_eq_slope g hgt hg.continuous.continuousOn
-        hg.differentiableOn
-      have hξmem : ξ ∈ Icc a₀ a₁ :=
-        Icc_subset_Icc hq.1 hp.2 (Ioo_subset_Icc_self hξ)
-      have hne' : (p : ℝ) - q ≠ 0 := sub_ne_zero.mpr (ne_of_gt hgt)
-      have hmul : deriv g ξ * (p - q) = g p - g q := by
-        rw [hderiv_eq, div_mul_cancel₀ _ hne']
-      calc |g q - g p| = |g p - g q| := abs_sub_comm _ _
-        _ = |deriv g ξ * (p - q)| := by rw [hmul]
-        _ = |deriv g ξ| * |p - q| := abs_mul _ _
-        _ ≤ D * |p - q| :=
-          mul_le_mul_of_nonneg_right (hderiv ξ hξmem) (abs_nonneg _)
-
 /-- Lipschitz bound for minimizers of strongly convex objectives with linear perturbations:
-if `φᵢ = Kᵢ + cᵢ * · + fᵢ` on `Icc a₀ a₁` with `fᵢ` `μ`-strongly convex and differentiable,
+if `φᵢ = Kᵢ + cᵢ * · + fᵢ` on `Icc a₀ a₁` with `fᵢ` differentiable and
+`μ`-strongly convex for some `μ > 0`,
 `p` minimizes `φ₁`, `q` minimizes `φ₂`, and `|deriv f₁ - deriv f₂| ≤ D` on the interval,
 then `|p - q| ≤ (2 / μ) * (D + |c₁ - c₂|)`. The two quadratic-growth inequalities add up
 to a bound in terms of the cost difference, which the mean-value theorem controls. -/
@@ -137,8 +105,11 @@ private theorem argmin_lipschitz {f₁ f₂ : ℝ → ℝ} {a₀ a₁ μ : ℝ} 
     rw [deriv_sub hdiff₁.differentiableAt hdiff₂.differentiableAt]
     exact hderiv ξ hξ
   have hmvt : |(f₁ q - f₂ q) - (f₁ p - f₂ p)| ≤ D * |p - q| := by
-    have h := lipschitz_of_deriv_le hg hp hq hderiv_g
-    simpa [Pi.sub_apply] using h
+    have h := Convex.norm_image_sub_le_of_norm_deriv_le
+      (fun ξ _ => hg.differentiableAt (x := ξ))
+      (fun ξ hξ => by simpa only [Real.norm_eq_abs] using hderiv_g ξ hξ)
+      (convex_Icc a₀ a₁) hp hq
+    simpa only [Pi.sub_apply, Real.norm_eq_abs, abs_sub_comm q p] using h
   have h1 := quadGrowth_of_strongConvexOn hconv₁ hp hq φ₁ K₁ c₁ hφ₁ hmin₁
   have h2 := quadGrowth_of_strongConvexOn hconv₂ hq hp φ₂ K₂ c₂ hφ₂ hmin₂
   rw [abs_sub_comm q p] at h2
