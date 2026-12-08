@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/SinglyEvenMagicSquaresWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52170bca6203ece2f831ca7018d19a3a04f2984576a101ab94002aba02f72f39", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Move the extended Strachey construction, its predicates and its proved examples from WantedExt/Combinatorics/SinglyEvenMagicSquaresWanted.lean into the proved library, preserving their names, statements and docstrings. Also: Move the proved ref-symmetric Strachey construction to MathlibExt while retaining the legacy module and its public import.", "upstream_sha256": "b2593b703648e041642c5e3166aaab6cb98ef4c30835905a477c0ebad250b5be"}
+  ]
+}
