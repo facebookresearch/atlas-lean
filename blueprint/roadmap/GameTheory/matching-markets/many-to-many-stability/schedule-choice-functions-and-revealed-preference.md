@@ -11,11 +11,13 @@ For acceptable schedules $x, y \in A$, $x$ is *revealed preferred* to $y$, writt
 
 With all bounds equal to $1$ on the integer points, a schedule is a set of partners, as in college admissions, and persistence is the substitutability of choices. When the entries share a unit, $|x| = \sum_i x(i)$ is the *size* of $x$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only vectors bounded componentwise, their componentwise maximum and minimum, and the choice maps defined here.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
