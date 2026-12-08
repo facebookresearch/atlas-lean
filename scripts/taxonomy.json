@@ -29894,6 +29894,7 @@
   "WantedExt/SetTheory/Determinacy/RegularityWanted": {"to": "SetTheory/determinacy", "title": "Regularity of sets of reals from determinacy"},
   "WantedExt/SetTheory/DiagonalIntersectionWanted": {"to": "SetTheory/large-cardinals", "title": "Measures and ultrapowers"},
   "WantedExt/SetTheory/DiamondSuslinWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Consequences of diamond"},
+  "WantedExt/SetTheory/DushnikMillerWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/InfinitaryCombinatorics/FiniteDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
   "WantedExt/SetTheory/NoHomogeneousSetOfSuccessorWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/SupercompactWanted": {"to": "SetTheory/large-cardinals", "title": "Supercompactness"},
