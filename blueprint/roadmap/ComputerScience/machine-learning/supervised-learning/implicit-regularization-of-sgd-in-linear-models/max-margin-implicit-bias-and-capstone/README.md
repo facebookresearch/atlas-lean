@@ -4,6 +4,8 @@ Implicit bias of gradient flow and gradient descent on separable and non-separab
 
 - [Separability, quasi-separation, and strict overlap for binary data](linear-separability-and-strict-overlap.md)
 - [Albert–Anderson criterion for finite logistic-loss minimizers](logistic-loss-finite-minimizer-iff-overlap.md)
+- [Logistic Loss PM](logistic-loss-pm.md)
+- [Logistic Grad PM](logistic-grad-pm.md)
 - [Gradient flow for empirical logistic loss](gradient-flow-for-empirical-logistic-loss.md)
 - [Ji–Telgarsky decomposition of gradient descent on nonseparable data](nonseparable-logistic-gradient-flow-decomposition.md)
 - [Implicit max-margin bias of gradient flow on homogeneous networks](implicit-bias-homogeneous-neural-networks.md)
