@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Harmonic/Floor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4ea784223b9a93a8f66b0449ead28ec8c3141a2972edf577cc80c186c39960f5", "rationale": "Header change: ATLAS replaced the upstream Apache 2.0 header that names no copyright holder (`Copyright (c) 2026. All rights reserved.`) with the Meta header; the code is identical to formal-math at the pin. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3e16ebd006266045cb2cd8f776ae1edcf6ce0ef2abf9e087e4dc9e9805c8cdc1"}
+  ]
+}
