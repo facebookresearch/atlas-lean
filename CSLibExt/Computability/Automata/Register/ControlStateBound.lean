@@ -31,9 +31,9 @@ namespace Cslib.Automata.Register
 
 variable {Sig : ℕ → Type*} {Atom S Q : Type*} {M : RelStructure Sig Atom} {r : ℕ}
 
-/-- From a fixed starting state, the control states along every run on copies of `p` follow
-one function. Definedness may disable transitions; no enabled transition can depart from
-this function, because all enabled guards also hold when every register contains `p.2`. -/
+/-- For a deterministic register automaton and a letter `p`, there is a function `f` on control
+states such that every run on `p^n` from the configuration with control state `q` and all registers
+empty ends in control state `f^[n] q`. -/
 theorem RegisterAutomaton.exists_control_map_replicate (A : RegisterAutomaton M S Q r)
     (hd : A.IsDeterministic) (p : S × Atom) :
     ∃ f : Q → Q, ∀ (q : Q) (n : ℕ) (c : Config Q Atom r),
@@ -75,8 +75,9 @@ theorem RegisterAutomaton.exists_control_map_replicate (A : RegisterAutomaton M 
         · simp [Config.update, Function.update_of_ne he, hc]
   exact ⟨f, fun q n c hr => run n (Config.init q) c (fun _ => rfl) hr⟩
 
-/-- If the first accepted power of one letter has length `k`, the machine needs at least
-`k + 1` control states. This does not assume totality or any bound on its number of registers. -/
+/-- A deterministic register automaton with finitely many control states, whose shortest accepted
+word of the form `p^n` (one letter `p` repeated) has length `k`, has at least `k + 1` control
+states. This does not assume totality or any bound on its number of registers. -/
 theorem RegisterAutomaton.succ_le_card_of_first_replicate [Finite Q]
     (A : RegisterAutomaton M S Q r) (hd : A.IsDeterministic) (p : S × Atom) (k : ℕ)
     (hk : List.replicate k p ∈ A.language)
@@ -106,8 +107,9 @@ theorem RegisterAutomaton.succ_le_card_of_first_replicate [Finite Q]
     · exact (distinct j i hg h.symm).elim
   simpa only [Nat.card_fin] using Nat.card_le_card_of_injective _ hinj
 
-/-- For `k ≥ 2`, Example 5 requires strictly more than `k` control states in a deterministic
-register automaton on any nonempty data alphabet, regardless of the number of registers. -/
+/-- For `k ≥ 2`, every deterministic register automaton with finitely many control states that
+recognizes `kthLastEqLast k` (Example 5) has at least `k + 1` control states, whatever its number
+of registers, given any letter `p` of the alphabet. -/
 theorem succ_le_card_dra_kthLastEqLast [Finite Q] (p : S × Atom) {k : ℕ} (hk : 2 ≤ k)
     (A : RegisterAutomaton M S Q r) (hd : A.IsDeterministic) (hL : A.language = kthLastEqLast k) :
     k + 1 ≤ Nat.card Q := by
