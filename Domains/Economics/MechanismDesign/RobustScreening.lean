@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.Topology.MetricSpace.Basic
+import MathlibExt.Topology.MetricSpace.Lipschitz.BoundedProduct
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.Normed.Group.Uniform
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -38,12 +39,10 @@ with these marginals: the sum of the component revenues.
   allocation, and mechanisms, by (IC) and (IR).
 * `ScreeningEnvironment.optimalRevenue`, `ScreeningEnvironment.IsOptimalMechanism`: the optimal
   revenue `R*` of a screening problem, as a supremum, and optimal mechanisms.
-* `jointEnvironment`, `jointExpectedUtility`, `IsJointMechanism`: the joint environment of finitely
-  many components, its expected utility under a family of random allocations, and its mechanisms.
+* `jointEnvironment`, `IsJointMechanism`: the joint environment of finitely many components, and
+  its mechanisms.
 * `marginalSet`, `worstCaseRevenue`: the set `Π` of joint priors with given marginals, and the
   worst-case expected payment over it.
-* `separateAllocation`, `separatePayment`, `separateOptimalRevenue`: the separate-screening
-  mechanism and the sum `R*` of the component revenues.
 
 ## Main results
 
@@ -67,6 +66,11 @@ payments of a mechanism are then bounded too, by (IR) above and by (IC) below, s
 integrable under every finite measure. The optimal revenue is the supremum of the expected payments
 of the mechanisms, a set that (IR) bounds above; it is `0` when there is no mechanism, which happens
 only when there are types but no allocations.
+
+The formulas `jointExpectedUtility` (the joint expected utility under a family of random
+allocations), `separateAllocation` and `separatePayment` (the separate-screening mechanism) and
+`separateOptimalRevenue` (the sum `R*` of the component revenues) are public helpers; the
+docstrings that use them spell them out.
 
 Public helpers: `ScreeningEnvironment.exists_abs_utility_le`,
 `ScreeningEnvironment.abs_expectedUtility_le`, `ScreeningEnvironment.exists_abs_le_of_isMechanism`,
@@ -247,7 +251,8 @@ def marginalSet (π : (g : G) → ProbabilityMeasure (Θ g)) :
 /-- **Worst-case revenue in joint screening.** For probability distributions `π^g`, one on each of
 a family of measurable spaces `Θ^g`, and a payment rule `t` on `∏_g Θ^g`, the infimum of the
 expected payment `∫ t dπ` over the probability distributions `π` on `∏_g Θ^g` whose marginal on
-each `Θ^g` is `π^g`; it is `0` when these expected payments are not bounded below.
+each `Θ^g` is `π^g`, with `∫ t dπ` read as `0` when `t` is not integrable for `π`; it is `0` when
+these expected payments are not bounded below.
 
 Source: introduced here, for the objective (2.3) of the joint screening problem of G. Carroll,
 "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488
@@ -314,19 +319,6 @@ end Marginals
 
 /-! ### Joint screening -/
 
--- A finite sum of Lipschitz real functions is Lipschitz, with the sum of the constants.
-private theorem lipschitzWith_sum {α ι : Type*} [PseudoEMetricSpace α] (s : Finset ι)
-    {K : ι → ℝ≥0} {f : ι → α → ℝ} (hf : ∀ i ∈ s, LipschitzWith (K i) (f i)) :
-    LipschitzWith (∑ i ∈ s, K i) fun a => ∑ i ∈ s, f i a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact LipschitzWith.const 0
-  | insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (hf i (mem_insert_self i s)).add (ih fun j hj => hf j (mem_insert_of_mem hj))
-
 variable {G : Type*} [Fintype G] {Θ X : G → Type*} [∀ g, MetricSpace (Θ g)]
   [∀ g, CompactSpace (Θ g)] [∀ g, MeasurableSpace (Θ g)] [∀ g, BorelSpace (Θ g)]
   [∀ g, MetricSpace (X g)] [∀ g, CompactSpace (X g)] [∀ g, MeasurableSpace (X g)]
@@ -346,22 +338,17 @@ noncomputable def jointEnvironment (E : ∀ g, ScreeningEnvironment (Θ g) (X g)
   utility a θ := ∑ g, (E g).utility (a g) (θ g)
   exists_lipschitzWith := by
     choose K hK using fun g => (E g).exists_lipschitzWith
-    refine ⟨∑ g, K g, lipschitzWith_sum univ fun g _ => ?_⟩
+    refine ⟨∑ g, K g, lipschitzOnWith_univ.1 (LipschitzOnWith.sum univ fun g _ => ?_)⟩
     have h1 : LipschitzWith 1 fun p : ((g : G) → X g) × ((g : G) → Θ g) => (p.1 g, p.2 g) := by
       simpa using ((LipschitzWith.eval g).comp LipschitzWith.prod_fst).prodMk
         ((LipschitzWith.eval g).comp LipschitzWith.prod_snd)
     have h2 := (hK g).comp h1
     rw [mul_one] at h2
-    exact h2
+    exact h2.lipschitzOnWith
 
-/-- **Expected utility in the joint environment.** For finitely many screening environments with
-utilities `u^g`, a family `p = (p^g)` of probability distributions, `p^g` on the allocations of
-component `g`, and a type `θ = (θ^g)`, the expected utility
-`Eu(p, θ) = ∑_g ∫ u^g(a, θ^g) dp^g(a)`.
-
-Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
-85(2) (2017), 453–488 (the version read: the published version, on the author's page),
-Section 2.2, the expected utility of a family of random allocations, one for each component. -/
+-- The expected utility in the joint environment of a family `p = (p^g)` of probability
+-- distributions, `p^g` on the allocations of component `g`, at the type `θ = (θ^g)`:
+-- `Eu(p, θ) = ∑_g ∫ u^g(a, θ^g) dp^g(a)` (Carroll 2017, Section 2.2).
 noncomputable def jointExpectedUtility (E : ∀ g, ScreeningEnvironment (Θ g) (X g))
     (p : (g : G) → ProbabilityMeasure (X g)) (θ : (g : G) → Θ g) : ℝ :=
   ∑ g, (E g).expectedUtility (p g) (θ g)
@@ -387,39 +374,20 @@ def IsJointMechanism (E : ∀ g, ScreeningEnvironment (Θ g) (X g))
     (∀ θ θ', jointExpectedUtility E (x θ') θ - t θ' ≤ jointExpectedUtility E (x θ) θ - t θ) ∧
     ∀ θ, 0 ≤ jointExpectedUtility E (x θ) θ - t θ
 
-/-- **Allocation rule of separate screening.** For finitely many allocation rules `x^g`, each of
-which assigns to every type of component `g` a probability distribution on the allocations of
-component `g`, the allocation rule of the joint environment that assigns to the type
-`θ = (θ^g)` the family `(x^g(θ^g))`.
-
-Source: introduced here, for the allocation rule `x*` of the separate-screening mechanism of
-G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2)
-(2017), 453–488 (the version read: the published version, on the author's page), Section 2.2,
-which is stated there for optimal mechanisms of the components. -/
+-- The allocation rule `x*` of separate screening (Carroll 2017, Section 2.2): for allocation
+-- rules `x^g`, one for each component `g`, the joint allocation rule that assigns to the type
+-- `θ = (θ^g)` the family `(x^g(θ^g))`.
 def separateAllocation (x : ∀ g, Θ g → ProbabilityMeasure (X g)) (θ : (g : G) → Θ g) :
     (g : G) → ProbabilityMeasure (X g) :=
   fun g => x g (θ g)
 
-/-- **Payment rule of separate screening.** For finitely many payment rules `t^g`, each of which
-assigns to every type of component `g` a real payment, the payment rule of the joint environment
-`t*(θ) = ∑_g t^g(θ^g)` for the type `θ = (θ^g)`.
-
-Source: introduced here, for the payment rule `t*` of the separate-screening mechanism of
-G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2)
-(2017), 453–488 (the version read: the published version, on the author's page), Section 2.2,
-which is stated there for optimal mechanisms of the components. -/
+-- The payment rule `t*` of separate screening (Carroll 2017, Section 2.2): for payment rules
+-- `t^g`, one for each component `g`, the joint payment rule `t*(θ) = ∑_g t^g(θ^g)`.
 def separatePayment (t : ∀ g, Θ g → ℝ) (θ : (g : G) → Θ g) : ℝ :=
   ∑ g, t g (θ g)
 
-/-- **Sum of the optimal component revenues.** For finitely many screening environments, one for
-each component `g`, and probability distributions `π^g` on their types, `R* = ∑_g R^{*g}`, where
-`R^{*g}` is the supremum, over the mechanisms `(x, t)` of component `g`, of the expected payment
-`∫ t dπ^g` (`0` when component `g` has no mechanism).
-
-Source: introduced here, for the sum `R*` of the optimal profits `R^{*g}` of G. Carroll,
-"Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488
-(the version read: the published version, on the author's page), Section 2.2, which is stated
-there with each `R^{*g}` the maximum expected payment. -/
+-- The sum `R* = ∑_g R^{*g}` of the optimal revenues of the components under the priors `π^g`
+-- (Carroll 2017, Section 2.2, where each `R^{*g}` is a maximum; here it is the supremum).
 noncomputable def separateOptimalRevenue (E : ∀ g, ScreeningEnvironment (Θ g) (X g))
     (π : (g : G) → ProbabilityMeasure (Θ g)) : ℝ :=
   ∑ g, (E g).optimalRevenue (π g)
@@ -484,7 +452,8 @@ each component `g`, the separate-screening mechanism `(x*, t*)` has `x*(θ) = (x
 
 Source's version: the source takes each `(x^g, t^g)` to be an optimal mechanism, whose existence
 it cites, and `R^{*g}` to be the maximum expected payment; parts 1 and 2 hold here for any
-mechanisms of the components, and `R^{*g}` is the supremum, as on the page. The worst-case
+mechanisms of the components, and `R^{*g}` is the supremum, with which, as the source remarks in
+Section 2.1, its Theorem 2.1 remains valid. The worst-case
 expected payments in parts 2 and 3 follow from the equalities for every `π ∈ Π`, as `Π` contains
 the product of the `π^g`.
 
