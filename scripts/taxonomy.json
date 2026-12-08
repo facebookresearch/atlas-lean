@@ -28001,6 +28001,7 @@
   "WantedExt/ComputerScience/ParsingExpressionGrammarsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Lexing and parsing"},
   "WantedExt/ComputerScience/PartiallyPersistentLinkedStructuresWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Advanced data structures"},
   "WantedExt/ComputerScience/PatternAvoidanceWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Pattern-Avoiding Access in Binary Search Trees", "folder": "pattern-avoiding-bst-access"},
+  "WantedExt/ComputerScience/PerfectEliminationWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Register allocation"},
   "WantedExt/ComputerScience/PermutationInvariantLearnersWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "WantedExt/ComputerScience/PlaintextIntegrityWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric Encryption Security Notions"},
   "WantedExt/ComputerScience/PlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
