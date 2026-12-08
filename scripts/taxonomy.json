@@ -31381,7 +31381,7 @@
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/OrderAnalyticity": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Analytic dependence on the parabolic cylinder order"},
   "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Integral representation of the parabolic cylinder function"},
   "MathlibExt/Analysis/MellinTransform/GaussianContinuation": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Meromorphic continuation of the Gaussian Laplace Mellin transform"},
-  "WantedExt/Biology/ImpulsiveGoodwinAffineFeedbackWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
+  "WantedExt/Biology/ImpulsiveGoodwinAffineFeedbackWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/LDCorrectionWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/MarkovBlanketUniquenessWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
