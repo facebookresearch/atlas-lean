@@ -67,8 +67,9 @@ def normalize {ConceptName : Type u} {Role : Type v} (p : ConceptName) :
       if b then (dynDiamond r n.1, n.2 + 4)
       else (dynBox r n.1, n.2 + 6)
 
-/-- NNF conversion preserves meaning in every nonempty interpretation and takes linear work
-in the unit-cost syntax-tree model, rather than merely producing a linearly sized result. -/
+/-- For every concept `C`, `normalize p true C` returns a concept in NNF that holds at exactly the
+same elements as `C` in every interpretation, and its work count is at most `8 * conceptSize C`.
+The concept name `p` supplies truth and falsity as `p ⊔ ¬p` and `p ⊓ ¬p`. -/
 def NormalizationCorrect {ConceptName : Type u} {Role : Type v} (p : ConceptName) : Prop :=
   ∀ C : Concept ConceptName Role,
     IsNNF ConceptName Role (normalize p true C).1 ∧
@@ -83,8 +84,13 @@ def Fresh {ConceptName : Type u} {Role : Type v}
     | .concept _ x => y ≠ x
     | .role _ x z => y ≠ x ∧ y ≠ z
 
-/-- The four branch replacements. Lists represent assertion sets through membership;
-their order and repetitions have no semantic significance. -/
+/-- The four expansion rules. An ABox A expands to the listed branches when the rule's condition
+holds: (⊓) (C ⊓ D)(x) is in A but not both C(x) and D(x) are: one branch, A with C(x) and D(x)
+added; (⊔) (C ⊔ D)(x) is in A and neither C(x) nor D(x) is: two branches, A with C(x) added and A
+with D(x) added; (∃) (∃r.C)(x) is in A, no z has both C(z) and r(x, z) in A, and y is a fresh name
+of A: one branch, A with C(y) and r(x, y) added; (∀) (∀r.C)(x) and r(x, y) are in A but C(y) is
+not: one branch, A with C(y) added. Individual names are natural numbers. Lists represent
+assertion sets through membership; their order and repetitions have no semantic significance. -/
 inductive Expansion (ConceptName : Type u) (Role : Type v) :
     ABox ConceptName Role ℕ → List (ABox ConceptName Role ℕ) → Prop where
   | conj {A : ABox ConceptName Role ℕ} {C D : Concept ConceptName Role} {x : ℕ}
@@ -125,7 +131,8 @@ def NNFBranches {ConceptName : Type u} {Role : Type v}
     (S : Branches ConceptName Role) : Prop :=
   ∀ A ∈ S, NNFBox A
 
-/-- Branch-set consistency is existential, with no TBox. -/
+/-- A finite set of branches is consistent when some branch in it is consistent, that is, has a
+model, with the empty TBox. -/
 def CollectionConsistent {ConceptName : Type u} {Role : Type v}
     (S : Branches ConceptName Role) : Prop :=
   ∃ A ∈ S, Consistent.{u, v, 0, d} [] A
@@ -151,20 +158,29 @@ def Terminal {ConceptName : Type u} {Role : Type v} (S : Branches ConceptName Ro
 def Accepts {ConceptName : Type u} {Role : Type v} (S : Branches ConceptName Role) : Prop :=
   ∃ A ∈ S, Open A
 
-/-- Initial configuration for a concept query at the individual `x₀`. -/
+/-- The initial branch set of the concept query for `C₀` at the individual `x₀`: the single branch
+`{C₀(x₀)}`. -/
 def initialConcept {ConceptName : Type u} {Role : Type v}
     (C₀ : Concept ConceptName Role) (x₀ : ℕ) : Branches ConceptName Role :=
   { [.concept C₀ x₀] }
 
-/-- The ALC tableau algorithm: linear-work NNF preprocessing, termination for arbitrary rule
-orders, preservation of branch-set consistency, and correctness of the terminal answer.
-The concept query starts at `initialConcept C₀ x₀`; the ABox-consistency variant is the exact
-instance `S = {A}` of the same saturation specification. An unsatisfiable answer is `¬ Accepts`.
+/-- **Correctness of the ALC tableau algorithm.** `normalize p true` turns every concept into an
+equivalent one in NNF with work at most `8 * conceptSize` (`NormalizationCorrect`). For every
+finite set `S` of ABoxes in NNF: no infinite sequence of steps starts at `S`, whatever the rule
+order and fresh names; some sequence reaches a terminal set; and every set `T` reachable from `S`
+is in NNF, is consistent exactly when `S` is, and, if terminal, has an open ABox exactly when `S`
+is consistent. For a concept `C₀` in NNF, `initialConcept C₀ x₀` is in NNF and is consistent
+exactly when `C₀` is satisfiable with respect to the empty TBox. The ABox-consistency test is the
+case `S = {A}` for an ABox `A` in NNF; an unsatisfiable answer is `¬ Accepts`.
 
 The TBox is empty: these four rules do not implement general-TBox reasoning. Natural-number
 individual names supply infinitely many syntactically fresh witnesses; their denotations need
 not be distinct. A supplied concept name expands truth and falsity as `P ∨ ¬P` and `P ∧ ¬P`.
 Linear work uses the syntax-tree cost model of `normalize`, with unit-cost names.
+
+The source states termination and correctness only for the start sets {{C₀(x₀)}} and {A₀}, and
+linear time without a cost model; it does not prove the statement for other finite sets of
+ABoxes, nor the bound `8 * conceptSize`.
 
 Source: F. Baader and U. Sattler, "An overview of tableau algorithms for description logics",
 Studia Logica 69(1):5–40 (2001), Section 3, Figure 1 and Definition 3, pp. 7–8, and
