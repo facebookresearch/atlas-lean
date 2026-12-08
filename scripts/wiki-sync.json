@@ -196210,6 +196210,7 @@
 "WantedExt.Chemistry.KremserWanted.kremser_equation": "d39ddab8b4db302d",
 "WantedExt.Chemistry.butlerVolmer_linear_response": "fe9d7961c245f114",
 "WantedExt.Chemistry.butler_volmer_tafel_asymptotes": "1cc1dba0deeb8d31",
+"WantedExt.Chemistry.coldPointDominance_heatingDose": "87770077d68ee698",
 "WantedExt.Chemistry.excitedStateLifetime": "b17469a5c66ff860",
 "WantedExt.Chemistry.excitedStateLifetime_firstOrder": "4b5e8f0266043e17",
 "WantedExt.Chemistry.exitAgeDistribution_steadyFlow": "68dba83508184ed1",
