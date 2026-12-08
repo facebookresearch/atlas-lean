@@ -26,25 +26,30 @@ linearized dynamics. The state order is `(u, w, q, θ, v, p, r, φ)` and the con
 Force components are `(X, Y, Z)`; moment components are `(L, M, N)`, so reflection acts on
 moments and angular velocity as axial vectors.
 
-`hmass` is reflection invariance of the existing body-fixed mass functional. The force and
-moment maps are differentiable on an open, reflection-invariant validity domain. `hbody`
-realizes every value of the local field by a smooth motion of that same rigid body satisfying
-`Mechanics.FlightPlant.SixDofBodyEquations`, with the specified body velocity, angular velocity,
-gravity and their derivatives. `hattitude` supplies the standard roll/pitch kinematics.
-Positive mass, positive-definite inertia and the nonsingular Euler-angle chart are explicit
-nondegeneracy conditions. Symmetry is expressed in body velocity components by `v = 0`.
-`htrim` is a relative trim: body state is stationary, while world position need not be.
+The body-fixed mass functional is reflection-invariant. On an open, reflection-invariant domain the
+force and moment maps are differentiable and transform respectively as `(X,-Y,Z)` and `(-L,M,-N)`.
+Mass and gravitational acceleration are positive, inertia about the centre of mass is positive
+definite, and `cos θ ≠ 0` throughout the domain. At each domain point `hbody` supplies a motion of
+the same body whose orientation and centre-of-mass coordinates are twice continuously differentiable
+at time zero. There it satisfies the six-degree-of-freedom body equations with the specified body
+velocity, angular velocity and body-frame gravity; the derivatives of the two velocities agree with
+the corresponding components of `f`. The attitude components obey the roll/pitch kinematics in
+`hattitude`. The trim lies in the domain, `v = p = r = φ = 0`, aileron and rudder are zero, `f = 0`,
+and `f` is differentiable there.
 
 The state Jacobian `A` and input Jacobian `B` have zero cross-subsystem blocks, and the first
 force and moment derivatives have the same split. The inertia tensor has zero `xy` and `yz`
 entries; its `xz` entry is unrestricted and enters only the roll/yaw block. These are first-order
 claims and impose no independence on higher-order terms.
 
-Sources: *Dynamical Equations for Flight Vehicles*, Cornell MAE 5070 course notes, Chapter 4,
-Sections 4.1–4.3, equations (4.25)–(4.28),
-https://courses.cit.cornell.edu/mae5070/DynamicEquations.pdf;
-J. How, *16.61 Aerospace Dynamics*, MIT OpenCourseWare (2003), Lecture AC-3,
-https://ocw.mit.edu/courses/16-61-aerospace-dynamics-spring-2003/1f0a14b69fb824f3892ddb008b037b80_lecture18.pdf. -/
+Source: D. A. Caughey, *Dynamical Equations for Flight Vehicles*, Cornell MAE 5070, Chapter 4,
+§§4.1–4.3, equations (4.25)–(4.28) and (4.31)–(4.32), for the symmetry-plane inertia identities and
+the longitudinal/lateral small-perturbation equations in stability axes. The notes do not state the
+abstract field-realisation theorem. <https://courses.cit.cornell.edu/mae5070/DynamicEquations.pdf>
+
+Source: J. How, *16.61 Aerospace Dynamics*, MIT OpenCourseWare (2003), Lecture AC-3, slides AC 3–2
+and AC 3–3, for the lateral state, input matrices and modes, not a proof of the full reflection
+theorem. <https://ocw.mit.edu/courses/16-61-aerospace-dynamics-spring-2003/1f0a14b69fb824f3892ddb008b037b80_lecture18.pdf> -/
 public theorem_wanted symmetricTrim_decoupling
     (R : RigidBody 3) (hm : 0 < R.mass)
     (hI : (R.inertiaTensorAbout R.centerOfMass).PosDef)
