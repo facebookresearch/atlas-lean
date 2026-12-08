@@ -102,9 +102,9 @@ variable {Lf ι α : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq α]
 
 /-! ### Naive empirical Bayes -/
 
-/-- **Posterior class probability of a site.** For a site model $M$ with class proportions $p_k$
-and ratios $\omega_k$ at the parameters $\theta$, codon model data $D$ and the leaf codons $x$ of
-one site, the posterior probability that the site is from class $k$ is
+/-- **Naive empirical Bayes posterior class probability.** For a site model $M$ with class
+proportions $p_k$ and ratios $\omega_k$ at the parameters $\theta$, codon model data $D$ and the
+leaf codons $x$ of one site, the posterior probability that the site is from class $k$ is
 
 $$\Pr(k \mid x) = \frac{p_k f(x \mid \omega_k)}{\sum_{j=1}^{K} p_j f(x \mid \omega_j)},$$
 
@@ -119,9 +119,9 @@ def nebPosterior (M : SiteModel) (D : CodonModelData Lf ι α) (θ : Fin M.dim �
     (k : Fin M.K) : ℝ :=
   M.prop θ k * D.siteLik (M.omega θ k) x / M.siteLik D θ x
 
-/-- **Posterior probability of positive selection at a site.** For a site model $M$ at the
-parameters $\theta$, codon model data $D$ and the leaf codons $x$ of one site, the sum of the
-posterior class probabilities $\Pr(k \mid x)$ over the classes $k$ with $\omega_k > 1$.
+/-- **Naive empirical Bayes posterior probability of positive selection.** For a site model $M$
+at the parameters $\theta$, codon model data $D$ and the leaf codons $x$ of one site, the sum of
+the posterior class probabilities $\Pr(k \mid x)$ over the classes $k$ with $\omega_k > 1$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
