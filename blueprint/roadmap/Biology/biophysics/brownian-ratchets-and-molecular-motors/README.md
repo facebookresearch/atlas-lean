@@ -11,7 +11,7 @@ Overdamped Fokker–Planck transport in periodic potentials, equilibrium zero-cu
 - [Probability Current](probability-current.md)
 - [Is Reduced Density](is-reduced-density.md)
 - [Mean Drift Velocity](mean-drift-velocity.md)
-- [Overdamped Smoluchowski equation in a periodic potential](current-eq.md)
+- [Current identities and stationary drift in a periodic potential](current-eq.md)
 - [Motor Generator](motor-generator.md)
 - [Is Stationary](is-stationary.md)
 - [Motor Velocity](motor-velocity.md)

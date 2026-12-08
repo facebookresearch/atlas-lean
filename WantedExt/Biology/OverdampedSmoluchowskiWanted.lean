@@ -36,7 +36,8 @@ def IsReducedDensity (L : ℝ) (P : ℝ → ℝ → ℝ) : Prop :=
 
 /-- `P` is a reduced density (`IsReducedDensity L P`); for every `t > 0` the slice `P(·, t)` is
 `C²`; and for every `x` and `t > 0`, `∂ₜP(x, t)` exists and equals `-∂ₓJ(x, t)`, where `J` is the
-probability current for `γ, D, F, U`. -/
+probability current for `γ, D, F, U`. The spatial derivatives use `deriv`, which is zero at a point
+of nondifferentiability. -/
 def IsSmoluchowskiSolution (L γ D F : ℝ) (U : ℝ → ℝ) (P : ℝ → ℝ → ℝ) : Prop :=
   IsReducedDensity L P ∧
     (∀ t, 0 < t → ContDiff ℝ 2 (fun x => P x t)) ∧
@@ -49,15 +50,15 @@ noncomputable def meanDriftVelocity (L γ F : ℝ) (U : ℝ → ℝ)
     (P : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in 0..L, -(deriv U x - F) / γ * P x t
 
-/-- **Overdamped Smoluchowski equation in a periodic potential.** For positive period `L`,
-friction `γ`, Boltzmann constant `kB` and temperature `T`, set `D = kB T / γ` and
-`β = (kB T)⁻¹`. For any constant real force `F` and `C²`, `L`-periodic potential `U`, a classical
-reduced solution obeys, for every `t > 0`, `∂ₜP = -∂ₓJ`, where
-`J = -(U' - F) P / γ - D ∂ₓP = -D exp(-β Ũ) ∂ₓ(exp(β Ũ) P)` and `Ũ = U - F x`.
-Moreover `D > 0` and `β = (γ D)⁻¹`. The current and drift integrands are interval integrable.
-If the time derivative of the density vanishes at every positive time, the spatial derivative
-of the current vanishes, the current has a single constant value `j`, and the mean drift is
-`v = L j`. No zero-current condition is imposed.
+/-- **Current identities and stationary drift in a periodic potential.**
+For positive period `L`, friction `γ`, Boltzmann constant `kB` and temperature `T`, set
+`D = kB T / γ` and `β = (kB T)⁻¹`. For any constant real force `F` and `C²`, `L`-periodic potential
+`U`, a classical reduced solution obeys, for every `t > 0`, `∂ₜP = -∂ₓJ`, where
+`J = -(U' - F) P / γ - D ∂ₓP = -D exp(-β Ũ) ∂ₓ(exp(β Ũ) P)` and `Ũ = U - F x`. Moreover `D > 0` and
+`β = (γ D)⁻¹`. The current and drift integrands are interval integrable. If the time derivative of
+the density vanishes at every positive time, the spatial derivative of the current vanishes, the
+current has a single constant value `j`, and the mean drift is `v = L j`. No zero-current condition
+is imposed.
 
 This records the classical formulation: `C²` spatial slices and existing time derivatives on
 `(0, ∞)` supply the regularity implicit in the differential equation; normalization is also
