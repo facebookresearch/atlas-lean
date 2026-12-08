@@ -10,30 +10,18 @@ $$
 
 Rows index orbitals and columns index electron coordinates. Transposing the matrix gives the equivalent electron-row convention. Choose measurable representatives of the orbitals; the resulting $L^2$ class does not depend on that choice. No orthogonality or normalization is assumed.
 
-## Remarks
+## Expansion
 
-Lewin, Lieb and Seiringer use the displayed coordinate determinant for an orthonormal list (§2.4, Eq. (19)). Here the same expression defines $\Phi_\varphi$ for an arbitrary ordered list. The [overlap formula](overlap-of-two-slater-determinants.md) gives the normalization criterion. For determinants indexed by occupied modes of an ordered orthonormal family, see its [occupation-state specialization](overlap-of-two-slater-determinants.md#remarks).
+Each term of the determinant is a product of one orbital in each coordinate. Its squared $L^2$ norm is the product of their squared norms by Tonelli, so the finite sum is in $L^2$. Replacing a representative off a null set changes the expression only on a finite union of null coordinate cylinders in the product measure.
 
-For coordinate antisymmetry (permuting the electron coordinates by $\sigma$ multiplies $\Phi_\varphi$ by $\operatorname{sgn}(\sigma)$) and the projection property of the signed permutation average $\mathcal A$, see [antisymmetrized products and the exclusion principle](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/antisymmetrized-products-and-the-exclusion-principle.md). In that convention the prefactor on the averaged orbital product is $\sqrt{N!}$, rather than the $1/\sqrt{N!}$ on the determinant above.
-
-**SI convention.** The IUPAC *Green Book* (§2.4, p. 18, note 3) gives $\mathrm{m}^{-3/2}$ for a normalized one-particle wavefunction in three spatial dimensions; the spin wavefunctions have unit one (p. 19). If each orbital is expressed in those units, every term of the displayed determinant is a product of $N$ orbital amplitudes and the factorial is dimensionless, giving $\mathrm{m}^{-3N/2}$ for $\Phi_\varphi$. The latter unit follows from the definition; it is not a normalization condition on the list.
-
-## Context
-
-A Hartree–Fock reference uses one determinant; configuration interaction allows a linear combination of them. A general antisymmetric state need not be a single determinant. In the occupation-number convention of Cao et al. (§2.3), each bit in a basis label specifies whether its spin-orbital is occupied. The label corresponds to a determinant of the occupied orbitals, not to a separate electron for each qubit. Approximating a physical state by one determinant is a modeling choice, not a consequence of this definition.
-
-## Depends on
+Statement prerequisites:
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), with $p=2$ and complex values.
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), applied to the finite orbital-value matrix.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Tonelli for products](../../../MeasureTheory/integration/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), applied to squared orbital magnitudes.
-
-## Expansion
-
-Each term of the determinant is a product of one orbital in each coordinate. Its squared $L^2$ norm is the product of their squared norms by Tonelli, so the finite sum is in $L^2$. Replacing a representative off a null set changes the expression only on a finite union of null coordinate cylinders in the product measure.
 
 ## Sources
 
