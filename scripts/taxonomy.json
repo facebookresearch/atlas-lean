@@ -28531,6 +28531,7 @@
   "WantedExt/Dynamics/BourgainErgodicWanted": {"to": "Dynamics/ergodic-theory", "title": "Bourgain's polynomial ergodic theorem"},
   "WantedExt/Dynamics/CremerCriticalPointAccessibleAMR52Problem0030Wanted": {"to": "Dynamics/complex-dynamics", "title": "Local connectivity of quadratic Julia sets"},
   "WantedExt/Dynamics/CubicParameterJordanBoundaryWanted": {"to": "Dynamics/complex-dynamics", "title": "Parameter space of cubic polynomials"},
+  "WantedExt/Dynamics/DiffusivelyCoupledOscillatorsWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/DynamicalDegreeIntegralityAMR126Problem0026Wanted": {"to": "Dynamics/complex-dynamics", "title": "Dynamical degrees of rational maps"},
   "WantedExt/Dynamics/EinsiedlerKatokLindenstraussWanted": {"to": "NumberTheory/diophantine-approximation/uniform-distribution-metric", "title": "Littlewood conjecture"},
   "WantedExt/Dynamics/EllipticBilliardEvenSegmentProductsAMR50Problem0008Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
