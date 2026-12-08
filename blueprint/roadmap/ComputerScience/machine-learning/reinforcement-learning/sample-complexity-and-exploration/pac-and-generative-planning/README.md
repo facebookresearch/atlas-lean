@@ -4,6 +4,10 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 
 ## Explore or exploit
 
+- [Path Probability](path-probability.md)
+- [Path Average Payoff](path-average-payoff.md)
+- [Expected Average Payoff](expected-average-payoff.md)
+- [Ergodic Policy](ergodic-policy.md)
 - [Epsilon-return mixing time](epsilon-return-mixing-time.md)
 - [Epsilon-horizon time truncation](epsilon-horizon-time-truncation.md)
 - [Known-state MDP](known-state-mdp.md)
