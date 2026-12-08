@@ -25334,6 +25334,7 @@
   "WantedExt/Biology/AscertainmentClockCalibrationWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "SNP-based divergence-time estimation under the multispecies coalescent", "folder": "snp-based-divergence-time-estimation-under-the-msc"},
   "WantedExt/Biology/AspirationIndependentSigmaRuleWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/AsymptomaticContactProcessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/AsymptomaticTravelReproductionNumberWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/AsynchronousHIndexCorenessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/AttractorsReachabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Time-delay Boolean networks"},
   "WantedExt/Biology/AutocatalyticZymogenActivationWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
