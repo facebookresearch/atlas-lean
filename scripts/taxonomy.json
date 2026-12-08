@@ -26170,6 +26170,7 @@
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Chemistry/ButlerVolmerLinearResponseWanted": {"to": "Chemistry/chemical-kinetics", "title": "Electrode kinetics"},
   "WantedExt/Chemistry/CatalystSlabEffectivenessWanted": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
+  "WantedExt/Chemistry/DirectExchangesActivityVectorWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "WantedExt/Chemistry/ExitAgeDistributionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/FirstOrderConversionComparisonWanted": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
   "WantedExt/Chemistry/FunctionalUnitReferenceFlowWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
