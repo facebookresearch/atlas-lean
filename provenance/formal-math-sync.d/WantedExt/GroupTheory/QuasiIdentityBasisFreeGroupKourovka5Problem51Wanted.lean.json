@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/QuasiIdentityBasisFreeGroupKourovka5Problem51Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7951d5060542fcef286a30688eb5b0a43b985bf7766899ab11980a94e2ac0ff4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1e46f64db1ab326c05e5924c6df192b7783030ca97c2f98195fe7bea33bd33c3"}
+    {"path": "WantedExt/GroupTheory/QuasiIdentityBasisFreeGroupKourovka5Problem51Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2100b8962e4be8b4720640ea2f7ab8e46112b99794eb77989149cb0ea37e6f78", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/GroupLawsShared.lean from MathlibExt/GroupTheory/GroupLawsSharedDefs.lean.", "upstream_sha256": "1e46f64db1ab326c05e5924c6df192b7783030ca97c2f98195fe7bea33bd33c3"}
   ]
 }
