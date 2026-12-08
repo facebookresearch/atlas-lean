@@ -8,8 +8,6 @@ $$D(G) := \min\bigl\{\dim_{\mathbb{C}} V : (\rho, V) \text{ is a nontrivial fini
 
 where a representation $\rho : G \to \mathrm{GL}(V)$ is nontrivial if $\rho(g) \ne \mathrm{id}_V$ for some $g \in G$ (equivalently, the minimum runs over all nontrivial irreducible complex representations of $G$). For a real threshold $D \ge 1$, the group $G$ is called *$D$-quasirandom* (in the sense of Gowers) if $D(G) \ge D$.
 
-Every finite group with a nontrivial abelian quotient has $D(G) = 1$, whereas non-abelian finite simple groups have large $D(G)$ (for example, $D(\mathrm{PSL}_2(\mathbb{F}_p)) \ge (p - 1)/2$ for odd primes $p$ and $D(A_n) = n - 1$ for $n \ge 7$).
-
 ## Depends on
 
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)

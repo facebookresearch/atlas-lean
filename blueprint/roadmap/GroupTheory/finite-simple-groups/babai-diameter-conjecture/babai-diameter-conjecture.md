@@ -1,14 +1,12 @@
 # Babai's diameter conjecture for non-abelian finite simple groups
 
-*Babai's diameter conjecture* is defined as the open proposition asserting that some absolute constant $C > 0$ gives $\mathrm{diam}(G) \le (\log |G|)^C$ for every non-abelian finite simple group $G$.
+*Babai's diameter conjecture* is the proposition, conjectured by L. Babai, that some absolute constant $C > 0$ gives $\mathrm{diam}(G) \le (\log |G|)^C$ for every non-abelian finite simple group $G$.
 
-*Babai's diameter conjecture* (open problem, posed by L. Babai and published as Conjecture 1.7 of Babai–Seress 1992) is the proposition that there exists an absolute constant $C > 0$ such that for every non-abelian finite simple group $G$,
+*Babai's diameter conjecture* (posed by L. Babai and published as Conjecture 1.7 of Babai–Seress 1992; stated as Conjecture 1 in Helfgott–Seress 2014) is the proposition that there exists an absolute constant $C > 0$ such that for every non-abelian finite simple group $G$,
 
 $$\mathrm{diam}(G) \le (\log |G|)^C,$$
 
 where $\log$ is the natural logarithm (equivalently $\log_2 |G|$, since $|G| \ge 60$ for every non-abelian finite simple group).
-
-Non-abelian simplicity is essential: cyclic groups of odd prime order $p$ are abelian finite simple groups with $\mathrm{diam}(\mathbb{Z}/p\mathbb{Z}) = (p - 1)/2$, which is exponential in $\log p$. This page states the conjecture as an open problem, not as a theorem.
 
 ## Depends on
 

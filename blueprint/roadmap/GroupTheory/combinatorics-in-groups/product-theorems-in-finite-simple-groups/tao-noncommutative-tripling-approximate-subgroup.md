@@ -17,7 +17,7 @@ None.
 
 ## Remarks
 
-The factor $C$ inside $(CK)^C$ is necessary at $K = 1$: for $G = \mathbb{Z}/3\mathbb{Z}$ and a singleton $A = \{x\}$ with $x \ne 0$, one has $|A^3| = |A| = 1$ while $|\tilde{A}| = 3$. Tripling $|A^3| \le K|A|$ cannot be weakened to doubling $|A^2| \le K|A|$ in general non-abelian groups, as recorded at [Small doubling does not imply small tripling](../../../Combinatorics/additive-combinatorics/sumsets-inverse-theorems/small-doubling-and-small-tripling/small-doubling-implies-small-tripling-re.md).
+Tripling $|A^3| \le K|A|$ cannot be weakened to doubling $|A^2| \le K|A|$ in general non-abelian groups, as recorded at [Small doubling does not imply small tripling](../../../Combinatorics/additive-combinatorics/sumsets-inverse-theorems/small-doubling-and-small-tripling/small-doubling-implies-small-tripling-re.md).
 
 ## Sources
 
