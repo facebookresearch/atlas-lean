@@ -30,3 +30,6 @@
 - [`F⁽²⁾` is not normalized for single posted prices](benchmark-two-not-is-normalized.md)
 - [Optimality of a fixed price on a matching point mass](price-revenue-one-is-prior-independent-a.md)
 - [No prior-free approximation of `F⁽²⁾` from a fixed price](not-is-prior-free-approx-price-revenue-o.md)
+- [Symmetric Nash equilibria of the position auction](symmetric-nash-equilibria-of-the-position-auction/README.md)
+- [Mechanism design via differential privacy](mechanism-design-via-differential-privacy/README.md)
+- [Generalized second-price and generalized English auctions](generalized-second-price-and-generalized-english-auctions/README.md)

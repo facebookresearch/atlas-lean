@@ -21,3 +21,4 @@
 - [Greedy optimality gives the augmentation axiom](augment-of-greedy-optimal.md)
 - [Greedy-optimal independence systems are matroids](exists-matroid-of-greedy-optimal.md)
 - [Rado–Edmonds theorem](greedy-optimal-iff-exists-matroid.md)
+- [The greedy algorithm finds maximum-weight independent sets for real weights](the-greedy-algorithm-finds-maximum-weight-independent-sets-for-real-weights.md)

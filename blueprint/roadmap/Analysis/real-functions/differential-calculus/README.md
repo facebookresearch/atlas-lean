@@ -23,3 +23,5 @@ Borel's lemma prescribes the derivatives at a single point. In contrast, [the ge
 - [Taylor's theorem with the Lagrange remainder](taylor-theorem-with-lagrange-remainder.md)
 - [Envelope theorems for arbitrary choice sets](envelope-theorems-for-arbitrary-choice-sets/README.md)
 - [Kemperman's inequality and monotonicity](kemperman-s-inequality-and-monotonicity/README.md)
+- [Rademacher's theorem: Lipschitz functions are differentiable almost everywhere](lipschitz-functions-are-differentiable-almost-everywhere.md)
+- [Envelope theorems for saddle-point problems](envelope-theorems-for-saddle-point-problems/README.md)

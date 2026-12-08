@@ -760,6 +760,18 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Exists greatest bundle](exists-greatest-bundle.md)
 - [Srev mem](srev-mem.md)
 - [Brev mem](brev-mem.md)
+- [Outside options and the failure of the Coase conjecture](outside-options-and-the-coase-conjecture/README.md)
+- [Sequential veto bargaining](sequential-veto-bargaining/README.md)
+- [Informationally robust multi-good auctions](informationally-robust-multi-good-auctions/README.md)
+- [Auctions with limited commitment](auctions-with-limited-commitment/README.md)
+- [Duality for multi-item revenue maximization](duality-for-multi-item-revenue-maximization/README.md)
+- [Public and private offers in the market for lemons](public-and-private-offers-in-the-market-for-lemons/README.md)
+- [Extreme points of multiple-good monopoly mechanisms](extreme-points-of-multiple-good-monopoly-mechanisms/README.md)
+- [Learning auctions by regret minimization](learning-auctions-by-regret-minimization/README.md)
+- [Robust auctions with unknown resale](robust-auctions-with-unknown-resale/README.md)
+- [Informationally robust common-value auctions](informationally-robust-common-value-auctions/README.md)
+- [Seller-favorable mechanisms for an additive buyer](seller-favorable-mechanisms-for-an-additive-buyer/README.md)
+- [Pricing mechanisms with unknown demand](pricing-mechanisms-with-unknown-demand/README.md)
 
 ## Related topics
 

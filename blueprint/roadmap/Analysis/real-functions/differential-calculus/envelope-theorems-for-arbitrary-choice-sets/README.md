@@ -10,6 +10,16 @@ The choice set serves only as an index set for the family of functions $f(x,\cdo
 
 - [Integral envelope formula under an integrable bound](integral-envelope-formula-under-an-integrable-bound.md): the main statement.
 - [Envelope inequalities at an optimal choice](envelope-inequalities-at-an-optimal-choice.md): the pointwise comparison the integral formula is built from.
+- [Directional derivatives of the value function under equidifferentiability](directional-derivatives-of-the-value-function-under-equidifferentiability.md): one-sided derivatives everywhere under a uniform differentiability condition.
+- [Equicontinuous slopes give equidifferentiability](equicontinuous-slopes-give-equidifferentiability.md): a uniform condition on the derivatives that implies equidifferentiability.
+- [Envelope theorems on the reduced choice set](envelope-theorems-on-the-reduced-choice-set.md): the hypotheses need only hold on choices that are optimal somewhere.
+- [Integral condition for equilibrium utility in a mechanism](integral-condition-for-equilibrium-utility-in-a-mechanism.md): the application to mechanism design.
+- [Path-integral formula for equilibrium utility with multidimensional types](path-integral-formula-for-multidimensional-types.md): the same condition along smooth paths of types.
+- [Envelope condition at an interior optimal choice of type](envelope-condition-at-an-interior-optimal-type-choice.md): first-order condition for an agent who chooses his type.
+- [Envelope theorem for jointly concave problems](envelope-theorem-for-jointly-concave-problems.md): differentiability from joint concavity.
+- [Envelope theorem for compact choice sets](envelope-theorem-for-compact-choice-sets.md): one-sided derivatives as extreme slopes over the optimal set.
+- [Compactness cannot be dropped from the compact-choice envelope theorem](compactness-cannot-be-dropped-from-the-compact-choice-envelope-theorem.md): a counterexample on a noncompact choice set.
+- [Smooth pasting in optimal stopping](smooth-pasting-in-optimal-stopping.md): the value function meets the termination payoff smoothly on the stopping set.
 
 ## Sources
 

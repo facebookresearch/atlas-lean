@@ -129,3 +129,5 @@
 - [Lottery weakly Monotone](lottery-weakly-monotone.md)
 - [Rochet's theorem for lotteries](exists-price-iff-is-cyclically-monotone.md)
 - [Rochet's theorem for lotteries, published form](rochet-wrap.md)
+- [Simplicity of extensive-form mechanisms](simplicity-of-extensive-form-mechanisms/README.md)
+- [Weak monotonicity on convex domains](weak-monotonicity-on-convex-domains/README.md)
