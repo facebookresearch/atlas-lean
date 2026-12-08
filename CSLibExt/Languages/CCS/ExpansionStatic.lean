@@ -94,26 +94,30 @@ theorem allowed_of_mem_restrictSummands {blocked : List Name}
     mem_restrictSummands_iff.mp member
   simpa [equality]
 
+/-- Two static processes with exactly the same labelled transitions are strongly
+bisimilar. -/
+private theorem homBisimilarity_of_steps {first second : StaticProcess Name}
+    (forward : ∀ ⦃action next⦄, Step first action next → Step second action next)
+    (backward : ∀ ⦃action next⦄, Step second action next → Step first action next) :
+    lts.HomBisimilarity first second :=
+  HomBisimilarity.of_image_eq <| funext fun _ => Set.ext fun _ =>
+    ⟨fun hstep => forward hstep, fun hstep => backward hstep⟩
+
 /-- Restriction of a finite sum is the sum of precisely its allowed branches. -/
 theorem restriction_sum_bisimilar (blocked : List Name)
     (summands : List (Summand Name)) :
     lts.HomBisimilarity (.restriction blocked (sum summands))
       (sum (restrictSummands blocked summands)) := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = .restriction blocked (sum summands) ∧
-      target = sum (restrictSummands blocked summands)
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
+  refine homBisimilarity_of_steps ?_ ?_
+  · intro action next hstep
     rw [restriction_step_iff] at hstep
     obtain ⟨continuation, hsum, allowed, rfl⟩ := hstep
     rw [sum_step_iff] at hsum
-    exact ⟨_, sum_step_iff.mpr (mem_restrictSummands_iff.mpr
-      ⟨continuation, hsum, allowed, rfl⟩), Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
+    exact sum_step_iff.mpr (mem_restrictSummands_iff.mpr ⟨continuation, hsum, allowed, rfl⟩)
+  · intro action next hstep
     rw [sum_step_iff, mem_restrictSummands_iff] at hstep
     obtain ⟨continuation, hsum, allowed, rfl⟩ := hstep
-    exact ⟨_, .restrict (sum_step_iff.mpr hsum) allowed, Or.inl rfl⟩
+    exact .restrict (sum_step_iff.mpr hsum) allowed
 
 /-- Relabel every head action and recursively relabel every continuation. -/
 def relabelSummands (rename : Relabelling Name) :
@@ -159,58 +163,48 @@ theorem relabelling_sum_bisimilar (rename : Relabelling Name)
     (summands : List (Summand Name)) :
     lts.HomBisimilarity (.relabelling rename (sum summands))
       (sum (relabelSummands rename summands)) := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = .relabelling rename (sum summands) ∧
-      target = sum (relabelSummands rename summands)
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
+  refine homBisimilarity_of_steps ?_ ?_
+  · intro action next hstep
     rw [relabelling_step_iff] at hstep
     obtain ⟨sourceAction, continuation, hsum, rfl, rfl⟩ := hstep
     rw [sum_step_iff] at hsum
-    exact ⟨_, sum_step_iff.mpr (mem_relabelSummands_iff.mpr
-      ⟨sourceAction, continuation, hsum, rfl, rfl⟩), Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
+    exact sum_step_iff.mpr (mem_relabelSummands_iff.mpr
+      ⟨sourceAction, continuation, hsum, rfl, rfl⟩)
+  · intro action next hstep
     rw [sum_step_iff, mem_relabelSummands_iff] at hstep
     obtain ⟨sourceAction, continuation, hsum, rfl, rfl⟩ := hstep
-    exact ⟨_, .relabel (sum_step_iff.mpr hsum), Or.inl rfl⟩
+    exact .relabel (sum_step_iff.mpr hsum)
 
 /-- Concatenating summand lists represents binary nondeterministic choice. -/
 theorem sum_append_bisimilar_choice (left right : List (Summand Name)) :
     lts.HomBisimilarity (sum (left ++ right)) (.choice (sum left) (sum right)) := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = sum (left ++ right) ∧ target = .choice (sum left) (sum right)
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
+  refine homBisimilarity_of_steps ?_ ?_
+  · intro action next hstep
     rw [sum_step_iff, List.mem_append] at hstep
     rcases hstep with hleft | hright
-    · exact ⟨_, .choiceLeft (sum_step_iff.mpr hleft), Or.inl rfl⟩
-    · exact ⟨_, .choiceRight (sum_step_iff.mpr hright), Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
+    · exact .choiceLeft (sum_step_iff.mpr hleft)
+    · exact .choiceRight (sum_step_iff.mpr hright)
+  · intro action next hstep
     rw [choice_step_iff] at hstep
     rcases hstep with hleft | hright
     · rw [sum_step_iff] at hleft
-      exact ⟨_, sum_step_iff.mpr (List.mem_append.mpr (Or.inl hleft)), Or.inl rfl⟩
+      exact sum_step_iff.mpr (List.mem_append.mpr (Or.inl hleft))
     · rw [sum_step_iff] at hright
-      exact ⟨_, sum_step_iff.mpr (List.mem_append.mpr (Or.inr hright)), Or.inl rfl⟩
+      exact sum_step_iff.mpr (List.mem_append.mpr (Or.inr hright))
 
 /-- A singleton sum represents one prefixed process. -/
 theorem sum_singleton_bisimilar_prefix (action : Label Name)
     (continuation : StaticProcess Name) :
     lts.HomBisimilarity (sum [(action, continuation)]) (.prefix action continuation) := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = sum [(action, continuation)] ∧ target = .prefix action continuation
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target label next ⟨rfl, rfl⟩ hstep
+  refine homBisimilarity_of_steps ?_ ?_
+  · intro label next hstep
     rw [sum_step_iff] at hstep
     simp only [List.mem_singleton, Prod.mk.injEq] at hstep
     obtain ⟨rfl, rfl⟩ := hstep
-    exact ⟨_, .prefix _ _, Or.inl rfl⟩
-  · rintro source target label next ⟨rfl, rfl⟩ hstep
+    exact .prefix _ _
+  · intro label next hstep
     rw [prefix_step_iff] at hstep
     obtain ⟨rfl, rfl⟩ := hstep
-    exact ⟨_, sum_step_iff.mpr (by simp), Or.inl rfl⟩
+    exact sum_step_iff.mpr (by simp)
 
 end Cslib.CCS.StaticProcess
