@@ -21,6 +21,5 @@ None beyond the definitions on this page.
 ## Sources
 
 - E. Dekel, B. L. Lipman and A. Rustichini, "Temptation-driven preferences", *Review of Economic Studies* 76 (2009), 937–971, <https://doi.org/10.1111/j.1467-937X.2009.00560.x>, Appendix D, Lemma 6 and its proof.
-    - The page states the lemma with nonnegative coefficients $a_i$ and $b_{ij}$, the form obtained by the source's separation argument.
-    - The proof of Theorem 2 that follows uses the set of $i$ with $a_i > 0$, and the proof of Theorem 4 treats $a_1 = 0$. Both read the lemma as allowing zero coefficients.
-    - The page assumes $I \ge 1$; without it $\sum_i a_i = 1$ has no solution.
+    - The source writes "positive scalars" (Lemma 6); the page states $a_i, b_{ij} \ge 0$.
+    - The page assumes $I \ge 1$.

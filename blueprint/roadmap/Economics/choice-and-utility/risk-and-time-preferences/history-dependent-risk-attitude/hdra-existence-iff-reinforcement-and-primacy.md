@@ -14,7 +14,7 @@ $$RCE(p^t_j \mid a, \mathcal V, p^T) \ \ge\ (<)\ \tau_h\big(\langle \alpha_1, RC
 
 An *HDRA representation* is a triple $(a, \mathcal V, \tau)$ with $a$ internally consistent given $\tau$ and $\mathcal V$; it assigns $p^T$ the utility $U(p^T \mid a, \mathcal V, \tau) = RCE(p^T \mid a, \mathcal V, p^T)$.
 
-*Risk aversion rankings.* $V_h$ is *strictly more risk averse* than $V_{h'}$ ($V_h >_{RA} V_{h'}$) if for every $x \in [w, b]$ and nondegenerate $p \in \mathcal L^1$, $V_h(p) \ge V_h(\delta_x)$ implies $V_{h'}(p) > V_{h'}(\delta_x)$. $\mathcal V$ is *ranked in terms of risk aversion* if for all $h, h' \in H$, $V_h >_{RA} V_{h'}$ or $V_{h'} >_{RA} V_h$. $\mathcal V$ displays the *reinforcement effect* if $V_{hd} >_{RA} V_{he}$ for all $h$, and the *primacy effect* if $V_{hde^t} >_{RA} V_{hed^t}$ for all $h$ and $t$.
+*Risk aversion rankings.* $V_h$ is *strictly more risk averse* than $V_{h'}$ ($V_h >_{RA} V_{h'}$) if for every $x \in [w, b]$ and nondegenerate $p \in \mathcal L^1$, $V_h(p) \ge V_h(\delta_x)$ implies $V_{h'}(p) > V_{h'}(\delta_x)$. $\mathcal V$ is *ranked in terms of risk aversion* if for all distinct $h, h' \in H$, $V_h >_{RA} V_{h'}$ or $V_{h'} >_{RA} V_h$. $\mathcal V$ displays the *reinforcement effect* if $V_{hd} >_{RA} V_{he}$ for all $h$, and the *primacy effect* if $V_{hde^t} >_{RA} V_{hed^t}$ for all $h$ and $t$.
 
 **Theorem.** Let $\mathcal V$ be ranked in terms of risk aversion and $\tau$ an exogenous or endogenous threshold rule. An HDRA representation $(a, \mathcal V, \tau)$ exists (that is, some history assignment is internally consistent given $\tau$ and $\mathcal V$) if and only if $\mathcal V$ displays the reinforcement and primacy effects.
 
@@ -30,3 +30,4 @@ The source's proof (Appendix A) gives necessity in Lemmas 1–2 and a sufficienc
 
 - D. Dillenberger and K. Rozen, "History-dependent risk attitude", *Journal of Economic Theory* 157 (2015), 445–477, <https://doi.org/10.1016/j.jet.2015.01.020>, Section 2 (Sections 2.1–2.4: multi-stage lotteries, history assignments (1), Definition 1, recursive certainty equivalent (2), threshold rules, Definition 2, exogenous and endogenous thresholds, Definition 3) and Section 3 (Definitions 4–7, Theorem 1). 450–456.
     - The page reads monotonicity with respect to first-order stochastic dominance as strict, so that certainty equivalents are unique.
+    - The page reads the source's "for all $h, h'$" in Definition 5 as distinct histories.

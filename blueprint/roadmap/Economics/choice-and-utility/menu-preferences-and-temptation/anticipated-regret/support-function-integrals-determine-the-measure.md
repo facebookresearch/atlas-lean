@@ -14,15 +14,10 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
-- [Differences of support functions are dense](differences-of-support-functions-are-dense.md)
+- [A Lipschitz linear functional on support functions extends uniquely to all continuous functions](lipschitz-linear-functionals-on-support-functions-extend-uniquely.md)
 - [Finite measures are determined by integrals of bounded continuous functions](../../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md)
 
-Proof, written here; the source's route differs.
-
-- By linearity, $\int h\, d\nu = \int h\, d\nu'$ for every $h \in H^*$.
-- For $f \in C(\mathcal U)$, take $h_n \in H^*$ with $\|h_n - f\|_\infty \to 0$. Since $\nu$ and $\nu'$ are probability measures, $|\int h_n\, d\nu - \int f\, d\nu| \le \|h_n - f\|_\infty$, and likewise for $\nu'$, so the integrals of $f$ agree.
-- $\mathcal U$ is a compact metric space, so the measures are equal.
-- The source instead extends the zero functional uniquely from support functions (its Lemma 8) and cites Aliprantis and Border, Theorem 14.1.
+The source's proof (Appendix C.3, Lemma 18, p. 300) extends the zero functional uniquely from support functions to $C(\mathcal U)$ via Lemma 8 (the [Lipschitz extension page](lipschitz-linear-functionals-on-support-functions-extend-uniquely.md)) and applies Aliprantis and Border, Theorem 14.1.
 
 ## Sources
 

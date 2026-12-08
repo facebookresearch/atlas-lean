@@ -4,7 +4,7 @@ In the self-control model of Gul and Pesendorfer a menu is valued by the best co
 
 ## Idea
 
-For a single self-control pair $(u, v)$, let the future self maximize $v + Au$ with $A$ uniform on $[0, 1]$. The commitment utility $\hat u(A)$ of that choice is nondecreasing in $A$, and the value $U(A) = \max_x (v + Au)$ satisfies $(A'-A)\hat u(A) \le U(A') - U(A) \le (A'-A)\hat u(A')$, so $U(1) - U(0) = \int_0^1 \hat u$: the expected commitment utility of that choice equals the self-control value of the menu (the source cites the envelope theorem of mechanism design for this step); mixing over $v$ extends the identity to random self-control.
+For a single self-control pair $(u, v)$, let the future self maximize $v + Au$ with $A$ uniform on $[0, 1]$. By the envelope theorem applied to $U(A) = \max_x (v + Au)$, $U(1) - U(0) = \int_0^1 \max_{B_{v+Au}(x)} u\, dA$, so the expected commitment utility of that choice equals the self-control value of the menu; mixing over $v$ extends the identity to random self-control.
 
 ## Statements
 

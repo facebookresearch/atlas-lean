@@ -7,7 +7,7 @@ Let $z_1, \dots, z_m \in \mathbb R^N$, $Z_1, \dots, Z_m \in \mathbb R$ and $1 \l
 - (a) there is $y \in \mathbb R^N$ with $z_i \cdot y < Z_i$ for $i = 1, \dots, \ell$ and $z_i \cdot y \le Z_i$ for $i = \ell+1, \dots, m$;
 - (b) there are $\lambda_1, \dots, \lambda_m \ge 0$, not all of $\lambda_1, \dots, \lambda_\ell$ zero, with $\sum_i \lambda_i z_i = 0$ and $\sum_i \lambda_i Z_i \le 0$.
 
-**Variant with equations.** If some of the weak constraints $z_i \cdot y \le Z_i$ ($i > \ell$) are replaced by equations $z_i \cdot y = Z_i$, the same dichotomy holds once the sign restriction $\lambda_i \ge 0$ is dropped for those $i$. The consistency hypothesis must then cover the equations as well: the system of weak inequalities and equations, $i > \ell$, has a solution. This follows by writing each equation as two weak inequalities and taking the difference of their two multipliers.
+**Variant with equations.** If some of the weak constraints $z_i \cdot y \le Z_i$ ($i > \ell$) are replaced by equations $z_i \cdot y = Z_i$, the same dichotomy holds once the sign restriction $\lambda_i \ge 0$ is dropped for those $i$. The page assumes that the system of weak inequalities and equations, $i > \ell$, has a solution.
 
 ## Depends on
 

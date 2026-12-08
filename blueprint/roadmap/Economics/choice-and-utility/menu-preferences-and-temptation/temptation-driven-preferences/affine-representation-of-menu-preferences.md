@@ -14,7 +14,7 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
-Dekel, Lipman and Rustichini (2009, Appendix B, p. 961) attribute the result to Dekel, Lipman and Rustichini (2001). Minkowski mixtures of non-convex menus do not satisfy the mixture-space axioms: $\lambda(\mu x + (1-\mu) y) + (1-\lambda) y$ can strictly contain $\lambda\mu x + (1-\lambda\mu) y$ when $y$ is not convex. The intended route is the mixture-space (Herstein–Milnor) theorem on convex menus, together with $x \sim \operatorname{conv}(x)$, which the axioms imply. The mixture-space theorem is due to I. N. Herstein and J. Milnor (1953).
+Dekel, Lipman and Rustichini (2009, Appendix B, p. 961) attribute the result to Dekel, Lipman and Rustichini (2001).
 
 ## Sources
 

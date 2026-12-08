@@ -20,7 +20,6 @@ Riskiness here is a property of the gamble alone, measured by the risk aversion 
 - [An agent has constant absolute risk aversion exactly when its acceptance of gambles does not depend on wealth](cara-acceptance-does-not-depend-on-wealth.md)
 - [Riskiness is continuous](riskiness-is-continuous.md)
 - [Riskiness of a normal gamble](riskiness-of-a-normal-gamble.md)
-- [Riskiness satisfies duality with a weak comparison of riskiness](riskiness-satisfies-weak-duality.md)
 - [Continuity, monotonicity and duality are each needed to characterize riskiness up to order](continuity-monotonicity-and-duality-are-each-needed.md)
 
 ## Sources

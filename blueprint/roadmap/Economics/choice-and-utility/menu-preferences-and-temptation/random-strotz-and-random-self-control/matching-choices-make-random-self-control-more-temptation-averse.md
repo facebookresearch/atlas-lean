@@ -30,9 +30,8 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
-None beyond the statement prerequisites. The reduction to $\hat u = u$ and the strict form below are the page's own; the rest follows the source's proof (pp. 1286–1287).
+The source's proof (pp. 1286–1287), assuming without loss of generality $\hat u = u$:
 
-- *Normalize.* Replacing $(\hat u, \nu)$ by $(u, \nu')$, where $\nu'$ is the law of $v/a$ under $\nu$, rescales $V_{RGP}$ by $1/a$ plus a constant and leaves every $B_{\hat u + v}(x) = B_{u + v/a}(x)$ unchanged. So take $\hat u = u$.
 - *Strotz side.* For a menu $x$ let $b_x = \int \beta\, \rho_x(d\beta)$. Then $V_{RS}(x) = \int u(\beta^*(x, w))\, \mu(dw) = u(b_x)$, because $u$ is affine. So $x \sim_{RS} \{b_x\}$.
 - *GP side.*
 
@@ -45,4 +44,3 @@ None beyond the statement prerequisites. The reduction to $\hat u = u$ and the s
 ## Sources
 
 - E. Dekel and B. L. Lipman, "Costly self-control and random self-indulgence", *Econometrica* 80(3) (2012), 1271–1302, <https://doi.org/10.3982/ECTA9280>, Section 5, the selection functions, random choice functions and rationalization (p. 1285), the definition of more temptation averse (p. 1283), and Theorem 5 with its proof (pp. 1286–1287).
-    - The source proves the weak implication $\{\alpha\} \succsim_{RS} x \Rightarrow \{\alpha\} \succsim_{RGP} x$. The strict form above follows from the same two steps.

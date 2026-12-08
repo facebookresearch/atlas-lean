@@ -33,19 +33,7 @@ $$W(\sigma_A) \ge W(\sigma_B) \iff A \succsim B.$$
 
 - [Additive expected-utility representation of menu preferences](additive-eu-representation-of-menu-preferences.md)
 
-Proof route: a corollary assuming the additive EU representation theorem (a statement dependency, listed above). It does not supply any part of that theorem's own proof, and that theorem's eventual proof must not use this page.
-
-Proof. By the additive EU representation theorem there is a finite signed Borel measure $\nu$ on $\mathcal U$ such that
-
-$$V(A) = \int_{\mathcal U} \max_{p \in A} u(p)\, \nu(du) = \int_{\mathcal U} \sigma_A\, d\nu$$
-
-represents $\succsim$. Put $W(\sigma) = \int_{\mathcal U} \sigma\, d\nu$ for $\sigma \in \Sigma$. It is the restriction of a linear functional on $C(\mathcal U)$, so it is linear in the sense above, with $W(0) = 0$. It is Lipschitz with $\kappa = |\nu|(\mathcal U)$, the total variation of $\nu$, because
-
-$$|\int (\sigma - \sigma')\, d\nu| \le |\nu|(\mathcal U)\, \|\sigma - \sigma'\|_\infty.$$
-
-Finally $W(\sigma_A) = V(A)$ for every convex menu $A$, so $W$ represents $\succsim$ on $\mathcal A^c$.
-
-The derivation from the additive EU representation is written here. The source quotes the lemma from the representation proof of Dekel, Lipman and Rustichini (2001) and the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007), where it is the first step toward that representation. The derivation uses only the statement of the additive EU representation theorem, whose proof obligation is stated on that theorem's page.
+The source quotes the lemma from the representation proof of Dekel, Lipman and Rustichini (2001) and the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007), where it is the first step toward the additive EU representation (Sarver 2008, Appendix A).
 
 ## Sources
 

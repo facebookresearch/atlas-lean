@@ -12,16 +12,7 @@ $$I_G(f) = \min_{P \in \mathcal P} \sum_{(A, a)} f(A, a)\, w(P, A, a).$$
 
 ## Proof depends on
 
-None beyond the statement prerequisites for the "if" direction. Write $L_P(f) = \sum_{(A, a)} f(A, a)\, w(P, A, a)$, a linear function of $f$, so $I_G = \min_P L_P$.
-
-1. *CONT and CONC.* A minimum of finitely many linear functions is continuous and concave.
-2. *PWL.* Let $S_P = \{f \in F : L_P(f) = I_G(f)\}$; these $|\mathcal P|$ sets cover $F$. For $f, g \in S_P$ and $\alpha \in [0, 1]$,
-
-    $$I_G(\alpha f + (1 - \alpha) g) \le L_P(\alpha f + (1 - \alpha) g) = \alpha I_G(f) + (1 - \alpha) I_G(g),$$
-
-    and concavity gives the reverse inequality.
-
-3. *RAT.* $I_G(f) = 0$ exactly when some $L_P(f) = 0$, that is, when some $P$ has $w(P, A, a) = 0$ wherever $f(A, a) > 0$, that is, when $a = m(P, A)$ wherever $f(A, a) > 0$: when $f$ is rationalizable.
+None beyond the statement prerequisites for the "if" direction.
 
 The source proves the "only if" direction in steps 1–3 of its proof of Theorem 2, setting
 

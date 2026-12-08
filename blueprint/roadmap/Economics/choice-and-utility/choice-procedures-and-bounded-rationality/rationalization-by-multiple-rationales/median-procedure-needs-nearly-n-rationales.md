@@ -12,14 +12,7 @@ $$N - 6\sqrt N < r(\mathrm{med}) \le N - \sqrt N + 1.$$
 
 ## Proof depends on
 
-*Upper bound.* Put $s = \lceil \sqrt N \rceil - 1$. Then $s(s+3)/2 \le N$: for $N \ge 9$, $s < \sqrt N$ gives $s(s+3)/2 < (N + 3\sqrt N)/2 \le N$; for $N \le 8$, $s \le 2$ and $s(s+3)/2 \in \{0, 2, 5\}$ is at most $N$ in each case ($s = 0$ for $N = 1$, $s = 1$ for $2 \le N \le 4$, $s = 2$ for $5 \le N \le 8$). Take $N - s$ strict linear orders $\succ_k$, $k = s + 1, \dots, N$, with $k$ the top element of $\succ_k$, and choose their second elements so that each $j \in \{1, \dots, s\}$ is the second element of exactly $j$ of them; this uses $s(s+1)/2 \le N - s$ orders, since $s(s+3)/2 \le N$. Let $A \in \mathcal D$ with $|A| = 2m + 1$ and $c = \mathrm{med}(A)$.
-
-- If $c \ge s + 1$, then $\succ_c$ ranks $c$ first.
-- If $c = j \le s$, the $m$ elements of $A$ below $j$ lie in $\{1, \dots, j - 1\}$, so $m \le j - 1$, and $A$ has $m \le j - 1$ elements above $j$. The $j$ orders with $j$ second have distinct top elements, all greater than $s \ge j$, so at most $j - 1$ of those tops lie in $A$. In an order whose top is not in $A$, only the top is ranked above $j$, so $j$ is the greatest element of $A$.
-
-Hence
-
-$$r(\mathrm{med}) \le N - s = N + 1 - \lceil \sqrt N \rceil \le N - \sqrt N + 1.$$
+*Upper bound (source, proof of Proposition 4, p. 2486).* Taking $t = \sqrt N - 1$, build $N - t$ strict linear orders whose top elements are $t + 1, \dots, N$, placing each $j \in \{1, \dots, t\}$ in second place in $j$ distinct orders (using $\sum_{j=1}^t j = t(t+1)/2 \le N - t$ orders): any odd menu with median $c \ge t + 1$ is rationalized by the order with $c$ first, and any odd menu with median $j \le t$ has at most $j - 1$ elements above $j$, so at least one order with $j$ second has its top element outside the menu.
 
 *Lower bound.* The source argues from a lemma: if $r(\mathrm{med}) = K$, there is an RMR with $K$ orders whose top elements are distinct and form an interval $\{j, \dots, j + K - 1\}$ of the natural order. Assuming $K \le N - 6\sqrt N$, it builds a menu $Y \in \mathcal D$ whose median $z$ lies in a block of about $\sqrt N$ elements just below that interval, such that no order of the RMR ranks $z$ first in $Y$.
 

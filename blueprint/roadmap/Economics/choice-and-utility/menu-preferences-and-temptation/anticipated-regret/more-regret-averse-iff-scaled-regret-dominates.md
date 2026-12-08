@@ -30,14 +30,8 @@ None beyond the definitions on this page.
 The source's proof (Appendix C.5):
 
 - (1 ⇒ 2): more regret aversion makes $v_2$ ordinally follow $v_1$, so $v_2 = \alpha v_1 + \beta$. Then $\beta = 0$ because coordinates sum to $0$, and $\alpha > 0$ by singleton nontriviality.
-- Given a menu $A$, the source (p. 303) picks $p, q$ with $\{p\} \succ_1 \{q\}$ and $\hat p = \tfrac12 p + \tfrac12 q$. Mixture-linearity of $V_1$ gives
-
-    $$V_1(\lambda A + (1-\lambda)\{\hat p\}) = \lambda V_1(A) + (1-\lambda) v_1(\hat p),$$
-
-    strictly between $v_1(q)$ and $v_1(p)$ for small $\lambda > 0$. Affinity of $v_1$ then gives $\bar\lambda$ with $\lambda A + (1-\lambda)\{\hat p\} \sim_1 \{\bar p\}$, $\bar p = \bar\lambda p + (1-\bar\lambda) q$. The source uses independence and continuity at these two steps; this route avoids continuity. Comparing the two value functions gives $V_2(A) \ge \alpha V_1(A)$, so $r_2 \le \alpha r_1$.
-
-- (2 ⇒ 1) is a one-line computation.
-- The step uses that a regret value function is mixture-linear in menus. This follows from the mixture identity for support functions, applied to $\int \sigma_A\, d\mu$ and, with the same one-line argument, to $\max_A v$, since $V(A) = (1+K)\max_A v - K\int \sigma_A\, d\mu$.
+- Given a menu $A$, the source (Appendix C.5, p. 303) picks $p, q$ with $\{p\} \succ_1 \{q\}$ and uses independence and continuity to find $\lambda \in (0, 1)$ and $\bar p$ with $\lambda A + (1 - \lambda)\{\hat p\} \sim_1 \{\bar p\}$, then compares the two value functions to get $V_2(A) \ge \alpha V_1(A)$ and $r_2 \le \alpha r_1$.
+- (2 $\Rightarrow$ 1) follows directly from the representation.
 
 ## Sources
 

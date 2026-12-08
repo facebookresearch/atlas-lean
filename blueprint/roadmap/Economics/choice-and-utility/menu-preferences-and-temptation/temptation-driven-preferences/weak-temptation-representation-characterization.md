@@ -26,7 +26,6 @@ None beyond the definitions on this page.
 
 - [Desire for commitment decomposes the positive states](desire-for-commitment-decomposes-positive-states.md)
 
-If the given finite additive EU representation has no positive states ($I = 0$), add the zero expected-utility function as a positive state. Then $u = -\sum_j v_j$, and $a_1 = 1$, $b_{1j} = 1$, $c_1 = 0$ is the decomposition, so the lemma's hypothesis $I \ge 1$ costs nothing.
 
 ## Sources
 
