@@ -267,9 +267,11 @@ private lemma largest_factorization (n : ℕ) (hn : 0 < n) :
   exact ⟨hpos, Nat.sSup_mem ⟨1, hone⟩ hbounded⟩
 
 /--
-Resolved true: by the same asymptotic (erdosproblems.com/391), `t(n)/n ≤ 1/e - c/log n` holds for
-some `c > 0` and infinitely many `n`. The asymptotic gives more, not proved here: the bound holds
-for every `0 < c < c₀` and all large `n`. Source: T. F. Bloom, Erdős Problems, Problem #391,
+Resolved true: the asymptotic `t(n)/n = 1/e - c₀/log n + O((log n)^{-1-c})` with `c₀ = 0.3044…`
+of Alexeev, Conway, Rosenfeld, Sutherland, Tao, Uhr and Ventullo (erdosproblems.com/391) implies
+that `t(n)/n ≤ 1/e - c/log n` holds for some `c > 0` and infinitely many `n`, which this theorem
+states. The asymptotic gives more, not proved here: the bound holds for every `0 < c < c₀` and all
+large `n`. Source: T. F. Bloom, Erdős Problems, Problem #391,
 https://www.erdosproblems.com/391 (status PROVED (LEAN)); resolution: B. Alexeev, E. Conway, M.
 Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo, Decomposing a factorial into large
 factors, arXiv:2503.20170 (2025), t(n)/n = 1/e - c₀/log n + O((log n)^{-1-c}) with c₀ = 0.3044…

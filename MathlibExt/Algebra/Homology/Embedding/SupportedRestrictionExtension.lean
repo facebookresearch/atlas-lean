@@ -51,20 +51,25 @@ noncomputable def restrictExtendXIsoOfIsStrictlySupported
       (K.isZero_X_of_isStrictlySupported e j
         (by simpa only [not_exists] using hj))
 
+/-- Let `e` be a complex-shape embedding satisfying `e.IsRelIff`, and let `K`
+be a homological complex in a category with zero morphisms and a zero object.
+If `K` is strictly supported on `e` and `h : e.f i = j`, then the supported
+reconstruction component at `j` equals `K.stupidTruncXIso e h`. -/
+private theorem restrictExtendXIsoOfIsStrictlySupported_eq
+    [K.IsStrictlySupported e] {i : I} {j : J} (h : e.f i = j) :
+    restrictExtendXIsoOfIsStrictlySupported K e j = K.stupidTruncXIso e h := by
+  unfold restrictExtendXIsoOfIsStrictlySupported
+  split
+  next hj => exact K.congr_stupidTruncXIso e hj.choose_spec h
+  next hj => exact (hj ⟨i, h⟩).elim
+
 /-- On the embedding range, the forward supported reconstruction component
 is the native stupid-truncation component. -/
 theorem restrictExtendXIsoOfIsStrictlySupported_hom
     [K.IsStrictlySupported e] {i : I} {j : J} (h : e.f i = j) :
     (restrictExtendXIsoOfIsStrictlySupported K e j).hom =
       (K.stupidTruncXIso e h).hom := by
-  unfold restrictExtendXIsoOfIsStrictlySupported
-  split
-  next hj =>
-    have hchoose : hj.choose = i :=
-      e.injective_f (hj.choose_spec.trans h.symm)
-    cases hchoose
-    rfl
-  next hj => exact (hj ⟨i, h⟩).elim
+  rw [restrictExtendXIsoOfIsStrictlySupported_eq K e h]
 
 /-- On the embedding range, the inverse supported reconstruction component
 is the inverse native stupid-truncation component. -/
@@ -72,14 +77,7 @@ theorem restrictExtendXIsoOfIsStrictlySupported_inv
     [K.IsStrictlySupported e] {i : I} {j : J} (h : e.f i = j) :
     (restrictExtendXIsoOfIsStrictlySupported K e j).inv =
       (K.stupidTruncXIso e h).inv := by
-  unfold restrictExtendXIsoOfIsStrictlySupported
-  split
-  next hj =>
-    have hchoose : hj.choose = i :=
-      e.injective_f (hj.choose_spec.trans h.symm)
-    cases hchoose
-    rfl
-  next hj => exact (hj ⟨i, h⟩).elim
+  rw [restrictExtendXIsoOfIsStrictlySupported_eq K e h]
 
 /-- The supported reconstruction components commute with the differentials. -/
 theorem restrictExtendXIsoOfIsStrictlySupported_comm

@@ -23,7 +23,8 @@ witness 10063351640161.
 
 namespace MathlibExt.NumberTheory.NonSquarefreeBaseTwoPseudoprimeWanted
 
-/-! Source record `UnsolvedMath GUY-A12a` (numeric id `1875`), "Square Pseudoprimes". -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GUY-A12a`, numeric id `1875`, "Square Pseudoprimes"), CC BY 4.0. -/
 
 /-- **Guy's question on non-squarefree base-two pseudoprimes beyond $10^{13}$.** The statement
 that there is a natural number $n > 10^{13}$ that is a Fermat pseudoprime to base $2$ (a
@@ -40,9 +41,9 @@ def conjecture : Prop :=
     10 ^ 13 < n
 
 /--
-**A non-squarefree base-two pseudoprime beyond $10^{13}$ exists.** There is a natural number
-$n > 10^{13}$ that is a Fermat pseudoprime to base $2$ (a composite number $n > 1$ with
-$n \mid 2^{n-1} - 1$) and is not squarefree.
+**Guy's question on non-squarefree base-two pseudoprimes beyond 10¹³, as a statement.** There is a
+natural number $n > 10^{13}$ that is a Fermat pseudoprime to base $2$ (a composite number $n > 1$
+with $n \mid 2^{n-1} - 1$) and is not squarefree.
 
 OEIS A158358 gives the witness $n = 10063351640161 = 73 \cdot 257 \cdot 449 \cdot 1093^2$.
 

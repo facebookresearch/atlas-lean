@@ -27,9 +27,12 @@ namespace MathlibExt.NumberTheory.FactorialLargeFactorsErdosProblem391Wanted
 Source: T. F. Bloom, Erdős Problems, Problem #391, https://www.erdosproblems.com/391 (status PROVED
 (LEAN)). UnsolvedMath record UM-30006849 (`EP-391`), dataset ulamai/UnsolvedMath v1.8.0.
 
-`t(n)` is the largest `t` such that `n!` is a product of `n` factors that are all at least `t` (the
-order of the factors is irrelevant). The two yes/no questions are separate targets; the request to
-"obtain good bounds" (answered by the asymptotic below) is not stated. Compared with the
+This module states the first question of Erdős Problem 391, `t(n)/n → 1/e`
+(`largestLeastFactorRatioTendsto`), as the wanted `largestLeastFactorRatioTendsto_holds`; it is the
+only target left here. `t(n)` (`largestLeastFactor`), the second question
+(`largestLeastFactorDeficit`) and its proof `largestLeastFactorDeficit_holds` are in
+`MathlibExt.NumberTheory.FactorialLargeFactorsErdosProblem391LargestLeastFactorDeficitHolds`, which
+this module re-exports. The request to "obtain good bounds" is not stated. Compared with the
 formal-conjectures statement `ErdosProblems/391.lean` (equivalent; no code imported).
 -/
 
