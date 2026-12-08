@@ -26,19 +26,24 @@ abbrev Bits (n : ℕ) := Fin n → Bool
 /-- Public masks indexed by the valuations used in a positive-length cascade. -/
 abbrev Masks (b t : ℕ) := Fin (Nat.log 2 t + 1) → Bits b
 
-/-- The initial chaining value is part of the input. -/
+/-- An input of the cascade: a pair of an initial chaining value h₀ of b bits and t message blocks
+m₁, …, mₜ of s bits each. The initial chaining value is part of the input. -/
 abbrev Input (b s t : ℕ) := Bits b × (Fin t → Bits s)
 
 def xor {b : ℕ} (x y : Bits b) : Bits b := fun j => Bool.xor (x j) (y j)
 
-/-- Zero extension permits segment evaluation with natural-number indices. -/
+/-- The mask at index a: κ a when a ≤ ⌊log₂ t⌋, and the all-zero string of b bits otherwise. Zero
+extension permits segment evaluation with natural-number indices. -/
 def maskAt {b t : ℕ} (κ : Masks b t) (a : ℕ) : Bits b :=
   if h : a < Nat.log 2 t + 1 then κ ⟨a, h⟩ else fun _ => false
 
 def blockAt {b s t : ℕ} (x : Input b s t) (j : ℕ) : Bits s :=
   if h : j < t then x.2 ⟨j, h⟩ else fun _ => false
 
-/-- Starting after step `start`, evaluate `len` consecutive compression steps. -/
+/-- Starting after step `start` from the chaining value `h`, evaluate `len` consecutive compression
+steps: step i, for start < i ≤ start + len, maps the chaining value hᵢ₋₁ to H key ((hᵢ₋₁ ⊕ maskAt κ
+(ν₂ i)) ‖ mᵢ), where mᵢ is the i-th block of x (all zeros when i > t) and ν₂ is the 2-adic
+valuation. -/
 def segment {k b s t : ℕ} (H : HashFamily (Bits k) (Bits (b + s)) (Bits b))
     (key : Bits k) (κ : Masks b t) (x : Input b s t) (start len : ℕ) (h : Bits b) :
     Bits b :=
@@ -47,7 +52,10 @@ def segment {k b s t : ℕ} (H : HashFamily (Bits k) (Bits (b + s)) (Bits b))
       (xor state (maskAt κ (padicValNat 2 (start + j + 1))))
       (blockAt x (start + j)))) h
 
-/-- One compression key and an independent uniform vector of public masks. -/
+/-- The XOR-masked cascade of a compression family H from b + s to b bits. Its key is one
+compression key drawn by H's key generation and an independent uniform vector κ of ⌊log₂ t⌋ + 1
+public b-bit masks. On the input (h₀, m₁, …, mₜ) it outputs hₜ, where hᵢ = H key ((hᵢ₋₁ ⊕ κ (ν₂ i))
+‖ mᵢ) for 1 ≤ i ≤ t and ν₂ is the 2-adic valuation. -/
 noncomputable def cascade {k b s t : ℕ}
     (H : HashFamily (Bits k) (Bits (b + s)) (Bits b)) :
     HashFamily (Bits k × Masks b t) (Input b s t) (Bits b) where
@@ -61,9 +69,13 @@ def encodeInput {b s t : ℕ} (x : Input b s t) : List Bool :=
 def encodeKey {k b t : ℕ} (key : Bits k × Masks b t) : List Bool :=
   List.ofFn key.1 ++ (List.ofFn key.2).flatMap List.ofFn
 
-/-- Program the masks at the set bits of the guessed one-based step, in increasing order.
-At a pivot, the compression input is supplied by `u`; the intervening segment uses
-only masks at smaller valuations, which have already been assigned. -/
+/-- The masks the reduction programs from the key, the target x = (h₀, m₁, …, mₜ), the guessed step
+i (the one-based step j = i + 1) and a vector u of b-bit strings. Starting from κ = u, for each set
+bit a of j in increasing order, with pivot p = ⌊j / 2^a⌋ · 2^a and start q = p - 2^a, it sets κ a =
+h' ⊕ u a, where h' is the chaining value after steps q + 1, …, p - 1 (segment), started from h₀ if q
+= 0 and from H key (u (ν₂ q) ‖ m_q) otherwise; masks at unset bits stay u. At a pivot the masked
+chaining value is then u a; the intervening segment uses only masks at smaller valuations, which
+have already been assigned. -/
 def programMasks {k b s t : ℕ}
     (H : HashFamily (Bits k) (Bits (b + s)) (Bits b))
     (key : Bits k) (x : Input b s t) (i : Fin t) (u : Masks b t) : Masks b t :=
@@ -80,9 +92,12 @@ def programMasks {k b s t : ℕ}
 /-- The adversary's coins, an independent guessed step, and independent random bit strings. -/
 abbrev ReductionCoins (R : Type*) (b t : ℕ) := R × (Fin t × Masks b t)
 
-/-- The committed compression target is independent of the key. After receiving the key,
-the reduction programs the masks, calls the cascade adversary once, and extracts its
-compression input at the guessed step. -/
+/-- The step reduction built from a cascade adversary A. Its coins are A's coins r, a guessed step i
+and a vector u of b-bit strings, with (i, u) uniform and independent of r. It commits to u (ν₂ (i +
+1)) ‖ m_{i+1}, where m_{i+1} is block i + 1 of A's committed target, so its committed target is
+independent of the key. After receiving the key, it programs the masks (programMasks), calls the
+cascade adversary once on the key and the programmed masks, and outputs the compression input of the
+answer x' at the guessed step, (h'ᵢ ⊕ κ (ν₂ (i + 1))) ‖ m'_{i+1}. -/
 noncomputable def reduction {k b s t : ℕ} {R : Type*} [NeZero t]
     (H : HashFamily (Bits k) (Bits (b + s)) (Bits b))
     (A : TCRAdversary (Bits k × Masks b t) (Input b s t) R) :
