@@ -189606,6 +189606,8 @@
 "WantedExt.Biology.ConsistentGroupIsoformWanted.msiqPosterior": "2587cc38b2767592",
 "WantedExt.Biology.ConsistentGroupIsoformWanted.pooledEstimate": "65cc93910da2d266",
 "WantedExt.Biology.ConsistentGroupIsoformWanted.resample": "1d6e750a46f9678f",
+"WantedExt.Biology.ConstantFieldWanted.IsSlabSolution": "0ee005b5bc15a99e",
+"WantedExt.Biology.ConstantFieldWanted.constant_field_boundary_value": "8fa8ea61bbb81e18",
 "WantedExt.Biology.ConstrainedAlleleSpecificCopyNumberFactorizationWanted.dcacfAlleleDeviation": "8e6b805ac5753520",
 "WantedExt.Biology.ConstrainedAlleleSpecificCopyNumberFactorizationWanted.dcacfFeasible": "0d62280a3f9fb283",
 "WantedExt.Biology.ConstrainedAlleleSpecificCopyNumberFactorizationWanted.dcacfObjective": "7a3bedd5a5f7e64b",
