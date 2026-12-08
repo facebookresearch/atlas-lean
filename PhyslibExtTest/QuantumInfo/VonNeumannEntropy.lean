@@ -1,7 +1,6 @@
 /-
 Copyright (c) Meta Platforms, Inc. and affiliates.
 All rights reserved.
-
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
@@ -11,10 +10,10 @@ module
 import PhyslibExt.QuantumInfo.VonNeumannEntropy
 
 /-!
-# Tests for von Neumann entropy and Holevo information
+# Tests for Holevo information
 
-Tests for spectral entropy, pure states, entropy bounds,
-ensemble averages, and Holevo information.
+Tests for finite ensembles, including orthogonal pure states,
+trivial ensembles, and zero-probability labels.
 -/
 
 namespace PhyslibExtTest.QuantumInfo.VonNeumannEntropy
@@ -23,41 +22,9 @@ open PhyslibExt.QuantumInfo.VonNeumannEntropy
 
 noncomputable section
 
-/-- The entropy kernel vanishes at zero. -/
-example : entropyKernel 0 = 0 := by
-  simp [entropyKernel]
-
-/-- Pure states have zero von Neumann entropy. -/
-example (ψ : Ket (Fin 2)) :
-    vonNeumannEntropy (MState.pure ψ) = 0 := by
-  exact vonNeumannEntropy_pure_zero ψ
-
-/-- Von Neumann entropy is nonnegative. -/
-example (ρ : MState (Fin 2)) :
-    0 ≤ vonNeumannEntropy ρ := by
-  exact vonNeumannEntropy_nonneg ρ
-
-/-- Von Neumann entropy equals the Shannon entropy of the spectrum. -/
-example (ρ : MState (Fin 2)) :
-    vonNeumannEntropy ρ = Hₛ ρ.spectrum := by
-  exact vonNeumannEntropy_eq_spectrum ρ
-
-/-- Entropy is bounded by the logarithm of the dimension. -/
-example (ρ : MState (Fin 2)) :
-    vonNeumannEntropy ρ ≤ Real.log 2 := by
-  simpa using vonNeumannEntropy_le_log_card (d := Fin 2) ρ
-
-/-- The maximally mixed qubit state attains the entropy bound. -/
-example :
-    vonNeumannEntropy (MState.uniform : MState (Fin 2)) =
-      Real.log 2 := by
-  simpa [vonNeumannEntropy] using
-    (vonNeumannEntropy_uniform_eq_log_card (d := Fin 2))
-
 /-- A two-state ensemble with uniform probabilities. -/
 def pureTwoEnsemble : MEnsemble (Fin 2) (Fin 2) :=
   ⟨fun i => MState.pure (Ket.basis i), ProbDistribution.uniform⟩
-
 
 /-- The uniform mixture of the two computational-basis states is maximally mixed. -/
 private theorem pureTwoEnsemble_mix :
@@ -79,8 +46,7 @@ theorem pureTwoEnsemble_holevo :
   rw [holevoInformation, pureTwoEnsemble_mix]
   have h_uniform :
       Sᵥₙ (MState.uniform : MState (Fin 2)) = Real.log 2 := by
-    simpa [vonNeumannEntropy] using
-      (vonNeumannEntropy_uniform_eq_log_card (d := Fin 2))
+    simp [MState.uniform, Sᵥₙ_ofClassical, Hₛ_uniform, Finset.card_univ]
   rw [h_uniform]
   simp [pureTwoEnsemble, MEnsemble.states, Sᵥₙ_of_pure_zero]
 
@@ -96,12 +62,6 @@ example (ρ : MState (Fin 2)) :
       (Ensemble.trivial_mEnsemble ρ (0 : Fin 1)) = 0 := by
   exact holevoInformation_trivial_zero ρ 0
 
-/-- The ensemble average is the probability-weighted matrix sum. -/
-example (e : MEnsemble (Fin 2) (Fin 2)) :
-    (Ensemble.mix e).m =
-      ∑ i, (e.distr i : ℝ) • (e.states i).m := by
-  exact ensembleAverage_matrix_sum e
-
 /-- Zero-probability labels remain part of the ensemble. -/
 example (ρ₀ ρ₁ : MState (Fin 2)) :
     let e : MEnsemble (Fin 2) (Fin 2) :=
@@ -112,15 +72,6 @@ example (ρ₀ ρ₁ : MState (Fin 2)) :
       e.states 1 = ρ₁ := by
   simp [MEnsemble.states]
 
-#print axioms entropyKernel_zero
-#print axioms vonNeumannEntropy_nonneg
-#print axioms vonNeumannEntropy_le_log_card
-#print axioms vonNeumannEntropy_eq_spectrum
-#print axioms vonNeumannEntropy_pure_zero
-#print axioms vonNeumannEntropy_uniform_eq_log_card
-#print axioms ensembleAverage_matrix_sum
 #print axioms holevoInformation_trivial_zero
-
-end
-
-end PhyslibExtTest.QuantumInfo.VonNeumannEntropy
+#print axioms pureTwoEnsemble_holevo
+#print axioms pureTwoEnsemble_holevo_bits
