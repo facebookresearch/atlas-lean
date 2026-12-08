@@ -632,10 +632,14 @@ private theorem refuted_of_sparse_positive_roots
 /--
 **Negation of Erdős Problem 990 (closed-interval form).** There is no constant $C > 0$ with the
 following property: for every complex polynomial $f = a_0 + a_1 x + \dots + a_d x^d$ of degree $d$
-with $a_0 \ne 0$ and $a_d \ne 0$, and all real $a, b$ with $0 \le a \le b \le 2\pi$, the number of
-nonzero roots of $f$, counted with multiplicity, whose argument in $[0, 2\pi)$ lies in $[a, b]$
-differs from $(b - a)/(2\pi)\cdot\deg f$ by at most $C\sqrt{n \log M}$, where $n$ is the number of
+with $a_0 \ne 0$ and $a_d \ne 0$, and all real $\alpha, \beta$ with
+$0 \le \alpha \le \beta \le 2\pi$, the number of nonzero roots of $f$, counted with multiplicity,
+whose argument in $[0, 2\pi)$ lies in $[\alpha, \beta]$ differs from
+$(\beta - \alpha)/(2\pi)\cdot\deg f$ by at most $C\sqrt{n \log M}$, where $n$ is the number of
 nonzero coefficients of $f$ and $M = (|a_0| + \dots + |a_d|)/(|a_0||a_d|)^{1/2}$.
+
+The source states Theorem 5.1 for half-open intervals $[\alpha, \beta)$. The library's proof follows
+the argument of the source's Theorem 5.1 with a different explicit polynomial.
 
 Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, Short proofs in combinatorics, probability and
 number theory II, Theorem 5.1, https://arxiv.org/abs/2604.06609v1; Erdős Problems #990,
