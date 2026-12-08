@@ -193665,6 +193665,7 @@
 "WantedExt.Biology.OneStepControllabilityWanted.IsMinimumDominatingSet": "161043cbf27b0b25",
 "WantedExt.Biology.OneStepControllabilityWanted.controlledStep": "b9fea9f05a9edfe0",
 "WantedExt.Biology.OneStepControllabilityWanted.oneStepControllability_of_minimumDominatingSet": "56beb2d047d1d393",
+"WantedExt.Biology.OneStepMassActionLigandBindingWanted.oneStepMassActionLigandBinding": "c9593553be3c9758",
 "WantedExt.Biology.OneStepODEEfficiencyWanted.Parameter": "4a907deb8fea380f",
 "WantedExt.Biology.OneStepODEEfficiencyWanted.RootNConsistent": "e0ba5317e8f00708",
 "WantedExt.Biology.OneStepODEEfficiencyWanted.State": "06076938f17c3dba",
