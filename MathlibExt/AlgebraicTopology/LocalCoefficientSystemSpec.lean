@@ -46,7 +46,9 @@ theorem localCoefficientSystems_spec (X : Type u) [TopologicalSpace X] :
     (∀ [PathConnectedSpace X] (x : X) (L : LocalCoefficientSystem.{u, v} X),
       ((monodromyEquivalence x).functor.obj L).V = L.obj (FundamentalGroupoid.mk x) ∧
       ∀ g : FundamentalGroup X x,
-        ((monodromyEquivalence x).functor.obj L).ρ g = L.map g) ∧
+        ((monodromyEquivalence x).functor.obj L).ρ g =
+          show End ((monodromyEquivalence x).functor.obj L).V from
+            L.map (X := FundamentalGroupoid.mk x) (Y := FundamentalGroupoid.mk x) g) ∧
     (∀ [PathConnectedSpace X] (x : X) {L L' : LocalCoefficientSystem.{u, v} X} (f : L ⟶ L'),
       ((monodromyEquivalence x).functor.map f).hom = f.app (FundamentalGroupoid.mk x)) ∧
     (∀ (A : AddCommGrpCat.{v}),
