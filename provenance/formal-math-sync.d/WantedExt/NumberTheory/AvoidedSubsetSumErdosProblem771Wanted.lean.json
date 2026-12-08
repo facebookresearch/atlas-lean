@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/AvoidedSubsetSumErdosProblem771Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "176e2222529e70d93ebbf83c25827e75750943f35ec80f82726e3ad2150833e0", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f3e9b7a588a42813b2e7a7b594473907614aa052e5f1ab101f906047f497707d"}
+  ]
+}
