@@ -36,7 +36,7 @@ This module defines monochromatic boxes (`IsMonochromaticBox`) and the historica
 claim (`monochromaticBoxClaim`) that every 2-colouring of a product of three `ℵ₁`-sized types
 has a countably infinite (cardinality `ℵ₀`) monochromatic sub-box, and refutes it
 (`monochromaticBoxClaim_refuted`) following Prikry–Mills: a coherent-rank colouring of `ω₁³`
-for which every infinite sub-box takes both colours.
+for which every sub-box whose three sides are infinite takes both colours.
 
 The colour of a triple compares the keys of the two smaller coordinates at a strict maximum,
 and is 0 otherwise. The refutation compares the suprema of increasing enumerations of the
@@ -158,19 +158,16 @@ private theorem stepSet_nonempty {a z : Omega1_local} (haz : a < z) :
   obtain ⟨x, hxC, hax⟩ := exists_ladder_ge haz
   exact ⟨x, hxC, hax⟩
 
-private theorem omega1_wf : WellFounded ((· < ·) : Omega1_local → Omega1_local → Prop) :=
-  wellFounded_lt
-
 private noncomputable def step (a z : Omega1_local) (haz : a < z) : Omega1_local :=
-  omega1_wf.min (stepSet a z) (stepSet_nonempty haz)
+  wellFounded_lt.min (stepSet a z) (stepSet_nonempty haz)
 
 private theorem step_mem_ladder {a z : Omega1_local} (haz : a < z) :
     step a z haz ∈ ladder z :=
-  (omega1_wf.min_mem (stepSet a z) (stepSet_nonempty haz)).1
+  (wellFounded_lt.min_mem (stepSet a z) (stepSet_nonempty haz)).1
 
 private theorem le_step {a z : Omega1_local} (haz : a < z) :
     a ≤ step a z haz :=
-  (omega1_wf.min_mem (stepSet a z) (stepSet_nonempty haz)).2
+  (wellFounded_lt.min_mem (stepSet a z) (stepSet_nonempty haz)).2
 
 private theorem step_lt {a z : Omega1_local} (haz : a < z) :
     step a z haz < z :=
@@ -180,7 +177,7 @@ private theorem step_le_of_mem {a z x : Omega1_local} (haz : a < z)
     (hxC : x ∈ ladder z) (hax : a ≤ x) :
     step a z haz ≤ x := by
   apply le_of_not_gt
-  exact omega1_wf.not_lt_min (stepSet a z) ⟨hxC, hax⟩
+  exact wellFounded_lt.not_lt_min (stepSet a z) ⟨hxC, hax⟩
 
 private theorem step_mono {a b z : Omega1_local} (hab : a < b) (hbz : b < z) :
     step a z (hab.trans hbz) ≤ step b z hbz :=
@@ -195,12 +192,19 @@ private theorem step_lt_bound_of_lt {a b z : Omega1_local} (hab : a < b) (hbz : 
   have hle := step_le_of_mem hbz (step_mem_ladder (hab.trans hbz)) hbs
   exact (not_lt_of_ge hle) hs
 
+private def prefixSet (z s : Omega1_local) : Set Omega1_local :=
+  ladder z ∩ Set.Iio s
+
+private theorem prefixSet_finite {z a : Omega1_local} (haz : a < z) :
+    (prefixSet z a).Finite :=
+  ladder_below_finite z a haz
+
 private noncomputable def ladderBelow (z a : Omega1_local) (haz : a < z) : Finset Omega1_local :=
-  (ladder_below_finite z a haz).toFinset
+  (prefixSet_finite haz).toFinset
 
 @[simp] private theorem mem_ladderBelow {z a x : Omega1_local} {haz : a < z} :
     x ∈ ladderBelow z a haz ↔ x ∈ ladder z ∧ x < a := by
-  simp [ladderBelow]
+  simp [ladderBelow, prefixSet]
 
 private theorem ladderBelow_eq_of_step_eq {a b z : Omega1_local} (hab : a < b) (hbz : b < z)
     (hs : step a z (hab.trans hbz) = step b z hbz) :
@@ -229,7 +233,7 @@ private noncomputable def rhoBody (z : Omega1_local)
   else 0
 
 private noncomputable def rho (x z : Omega1_local) : ℕ :=
-  omega1_wf.fix rhoBody z x
+  wellFounded_lt.fix rhoBody z x
 
 private theorem rho_eq_of_lt {x z : Omega1_local} (hx : x < z) :
     rho x z =
@@ -279,7 +283,7 @@ private def TrianglesAt (z : Omega1_local) : Prop :=
 
 private theorem rho_triangles_at : ∀ z : Omega1_local, TrianglesAt z := by
   intro z
-  apply omega1_wf.induction z
+  apply wellFounded_lt.induction z
   intro z ih a b hab hbz
   let ha : a < z := hab.trans hbz
   let sa : Omega1_local := step a z ha
@@ -391,15 +395,8 @@ private theorem rho_eq_of_gt {a b z : Omega1_local} (hab : a < b) (hbz : b < z)
   have h₂ := rho_triangle₂ hab hbz
   omega
 
-private def prefixSet (z s : Omega1_local) : Set Omega1_local :=
-  ladder z ∩ Set.Iio s
-
 private noncomputable def prefixCard (z s : Omega1_local) : ℕ :=
   (prefixSet z s).ncard
-
-private theorem prefixSet_finite {z s : Omega1_local} (hs : s ∈ ladder z) :
-    (prefixSet z s).Finite :=
-  ladder_below_finite z s hs.1
 
 private theorem prefixSet_ssubset {z s t : Omega1_local}
     (hs : s ∈ ladder z) (_ht : t ∈ ladder z) (hst : s < t) :
@@ -417,7 +414,7 @@ private theorem prefixCard_lt {z s t : Omega1_local}
     (hs : s ∈ ladder z) (ht : t ∈ ladder z) (hst : s < t) :
     prefixCard z s < prefixCard z t := by
   exact Set.ncard_lt_ncard (prefixSet_ssubset hs ht hst)
-    (prefixSet_finite ht)
+    (prefixSet_finite ht.1)
 
 private theorem bounded_prefix_finite (z : Omega1_local) (n : ℕ) :
     {s | s ∈ ladder z ∧ prefixCard z s ≤ n}.Finite := by
@@ -449,7 +446,7 @@ private theorem ladderBelow_step_eq {x z : Omega1_local} (hx : x < z) :
 private theorem prefixCard_step_le_rho {x z : Omega1_local} (hx : x < z) :
     prefixCard z (step x z hx) ≤ rho x z := by
   rw [prefixCard, Set.ncard_eq_toFinset_card _
-    (prefixSet_finite (step_mem_ladder hx))]
+    (prefixSet_finite (step_lt hx))]
   change (ladderBelow z (step x z hx) (step_lt hx)).card ≤ rho x z
   rw [← ladderBelow_step_eq hx]
   exact ladderBelow_card_le_rho hx
@@ -459,7 +456,7 @@ private def rhoSmall (z : Omega1_local) (n : ℕ) : Set Omega1_local :=
 
 private theorem rhoSmall_finite : ∀ z : Omega1_local, ∀ n : ℕ, (rhoSmall z n).Finite := by
   intro z
-  apply omega1_wf.induction z
+  apply wellFounded_lt.induction z
   intro z ih n
   let p : Set Omega1_local := {s | s ∈ ladder z ∧ prefixCard z s ≤ n}
   have hp : p.Finite := bounded_prefix_finite z n
@@ -486,19 +483,12 @@ private theorem rho_small_finite (z : Omega1_local) (n : ℕ) :
     {x | x < z ∧ rho x z ≤ n}.Finite := by
   exact (rhoSmall_finite z n).subset fun x hx => ⟨hx.1.le, hx.2⟩
 
-private def rhoBall (x : Omega1_local) (n : ℕ) : Set Omega1_local :=
-  {y | y ≤ x ∧ rho y x ≤ n}
-
-private theorem rhoBall_finite (x : Omega1_local) (n : ℕ) :
-    (rhoBall x n).Finite :=
-  rhoSmall_finite x n
-
 private noncomputable def nu (x : Omega1_local) (n : ℕ) : ℕ :=
-  (rhoBall x n).ncard
+  (rhoSmall x n).ncard
 
 private theorem rhoBall_ssubset {x y : Omega1_local} (hxy : x < y) {n : ℕ}
     (hr : rho x y ≤ n) :
-    rhoBall x n ⊂ rhoBall y n := by
+    rhoSmall x n ⊂ rhoSmall y n := by
   rw [Set.ssubset_iff_subset_ne]
   constructor
   · intro z hz
@@ -508,14 +498,14 @@ private theorem rhoBall_ssubset {x y : Omega1_local} (hxy : x < y) {n : ℕ}
       exact hr
     · exact (rho_triangle₁ hzx hxy).trans (max_le hz.2 hr)
   · intro heq
-    have hy : y ∈ rhoBall y n := ⟨le_rfl, by simp⟩
+    have hy : y ∈ rhoSmall y n := ⟨le_rfl, by simp⟩
     rw [← heq] at hy
     exact (not_lt_of_ge hy.1) hxy
 
 private theorem nu_lt {x y : Omega1_local} (hxy : x < y) {n : ℕ}
     (hr : rho x y ≤ n) :
     nu x n < nu y n := by
-  exact Set.ncard_lt_ncard (rhoBall_ssubset hxy hr) (rhoBall_finite y n)
+  exact Set.ncard_lt_ncard (rhoBall_ssubset hxy hr) (rhoSmall_finite y n)
 
 private abbrev Key := ℕ ×ₗ ℕ
 
