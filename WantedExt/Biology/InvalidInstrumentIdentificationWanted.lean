@@ -19,12 +19,16 @@ namespace WantedExt.Biology.InvalidInstrumentIdentificationWanted
 
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
 
-/-- A solution of the reduced-form equation with fewer than `U` invalid instruments. -/
+/-- A pair `θ = (α, β)` is admissible for `γ`, `Γ` and the bound `U` when it solves the
+reduced-form equation `Γ j = α j + γ j * β` for every instrument `j` and has fewer than `U`
+invalid instruments, that is, fewer than `U` indices `j` with `α j ≠ 0`. -/
 def Admissible {L : ℕ} (γ Γ : Fin L → ℝ) (U : ℕ)
     (θ : (Fin L → ℝ) × ℝ) : Prop :=
   (∀ j, Γ j = θ.1 j + γ j * θ.2) ∧ (Function.support θ.1).ncard < U
 
-/-- A subset of the prescribed size on which every single-instrument ratio equals `q`. -/
+/-- A set `C` of instruments is a candidate with value `q` when it has `L - U + 1` elements
+(truncated subtraction) and the single-instrument ratio `ratioEstimate γ Γ j = Γ j / γ j`
+equals `q` for every `j ∈ C` (with the convention `x / 0 = 0`). -/
 def Candidate {L : ℕ} (γ Γ : Fin L → ℝ) (U : ℕ)
     (C : Finset (Fin L)) (q : ℝ) : Prop :=
   C.card = L - U + 1 ∧ ∀ j ∈ C, ratioEstimate γ Γ j = q
