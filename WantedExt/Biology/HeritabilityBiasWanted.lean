@@ -20,30 +20,36 @@ namespace WantedExt.Biology.HeritabilityBiasWanted
 
 open MeasureTheory ProbabilityTheory
 
-/-- Bias after replacing negative estimates by zero in the Gaussian reference model. -/
+/-- **Bias of a normal estimate truncated at zero.** For real `ψ` and `σ`, with `X` standard normal,
+`E[max (ψ + σ X) 0] − ψ`. -/
 noncomputable def truncationBias (ψ σ : ℝ) : ℝ :=
   (∫ x : ℝ, max (ψ + σ * x) 0 ∂gaussianReal 0 1) - ψ
 
-/-- Bias of the mean among nonnegative estimates, using normalized conditioning. -/
+/-- **Bias of a normal estimate conditioned to be nonnegative.** For real `ψ` and `σ`, with `X`
+standard normal, the mean of `ψ + σ X` conditioned on the event `0 ≤ ψ + σ X`, minus `ψ`. When that
+event has probability zero (`σ = 0` and `ψ < 0`), the conditioned measure is zero and the value is
+`-ψ`. -/
 noncomputable def discardingBias (ψ σ : ℝ) : ℝ :=
   (∫ x : ℝ, (ψ + σ * x)
     ∂cond (gaussianReal 0 1) {x : ℝ | 0 ≤ ψ + σ * x}) - ψ
 
-/-- In the exact Gaussian reference model `Y = ψ + σ * X`, with `X` standard normal,
-`ψ ≥ 0` and `σ > 0`, truncation and discarding have the stated expectation-based biases.
-Here `Φ` and `φ` are the standard normal CDF and density. The truncation bias is strictly
-positive for `ψ > 0` and satisfies the explicit exponential bound; its value at zero is
-`σ / √(2π)`. The selection probability is `Φ (ψ / σ)`. Discarding has the inverse-Mills
-formula and equals the truncation bias plus `ψ * Φ (-ψ / σ)`, divided by that probability.
-At zero its bias is twice the truncation bias; for positive `ψ` it strictly exceeds the
-truncation bias divided by the selection probability. These are identities for the
-Gaussian reference model used to approximate the estimator.
+/-- **Bias from truncating or discarding negative estimates.** Let `ψ ≥ 0` and `σ > 0`, let `X` be
+standard normal, and write `a = ψ / σ`, `Φ` for the standard normal CDF and `φ` for its density.
+* `truncationBias ψ σ = -ψ Φ(-a) + σ φ(a)`.
+* If `ψ > 0`, then `0 < truncationBias ψ σ ≤ σ³ / (√(2π) ψ²) · exp(-ψ² / (2σ²))`.
+* If `ψ = 0`, then `truncationBias ψ σ = σ / √(2π)`.
+* The selection probability `P(0 ≤ ψ + σ X)` is `Φ(a)`.
+* `discardingBias ψ σ = σ φ(a) / Φ(a) = (truncationBias ψ σ + ψ Φ(-a)) / Φ(a)`.
+* If `ψ = 0`, then `discardingBias ψ σ = 2σ / √(2π) = 2 · truncationBias ψ σ`.
+* If `ψ > 0`, then `truncationBias ψ σ / Φ(a) < discardingBias ψ σ`.
 
 Source: D. Steinsaltz, A. Dahl and K. W. Wachter, "On negative heritability and negative
 estimates of heritability", Genetics 215 (2020), 343–357, section "Bias from rejecting
-negative heritability estimates", Equation (5), https://doi.org/10.1534/genetics.120.303161.
-The equality suggested in the text after Equation (5) holds only at `ψ = 0`; the positive
-parameter comparison here retains the additional `ψ * Φ (-ψ / σ)` term. -/
+negative heritability estimates", https://doi.org/10.1534/genetics.120.303161. Equation (5) and
+the two paragraphs after it give, for an approximately normal estimate, the truncation formula,
+its positivity and bound for `ψ > 0`, the selection probability `Φ(ψ / σ)` and the doubling of
+the bias at `ψ = 0`. The exact value at zero, the inverse-Mills formula, the identity with
+`ψ Φ(-a)` and the strict comparison are derived here. -/
 public theorem_wanted heritability_bias_truncation_discarding (ψ σ : ℝ)
     (hψ : 0 ≤ ψ) (hσ : 0 < σ) :
     let a := ψ / σ
