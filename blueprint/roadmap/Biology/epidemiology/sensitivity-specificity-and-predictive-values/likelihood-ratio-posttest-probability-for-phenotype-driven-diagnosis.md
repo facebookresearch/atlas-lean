@@ -18,7 +18,7 @@ that is, posttest odds equal pretest odds times $\mathrm{LR}(X)$.
 $\operatorname{anc}(h)$ and child sets $\operatorname{child}(h)$), let $\operatorname{annot}(D)$ be
 the terms annotating $D$, and let $f_j^D$ be the frequency of term $h_j$ in $D$ (default $1$ if
 unknown). The numerator of $\mathrm{LR}(h_i) = \Pr(h_i \mid D)/\Pr(h_i \mid \neg D)$ is defined case
-by case. Three of the cases: They apply in this order: the first when
+by case. Three of the cases, which apply in this order: the first when
 $h_i \in \operatorname{annot}(D)$; the second when $h_i \notin \operatorname{annot}(D)$ and $h_i$ is
 an ancestor of some annotating term; the third when neither holds and $h_i$ is a direct child of
 some annotating term.

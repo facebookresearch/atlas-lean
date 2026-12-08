@@ -20,8 +20,8 @@ namespace Cslib.ResourceAlgebra
 def mulFrame {M : Type*} [Mul M] (a : M) (c : WithOne M) : M :=
   WithOne.recOneCoe a (fun c => a * c) c
 
-/-- **Frame-preserving updates.** In a resource algebra $M$, an element $a$ has a *frame-preserving
-update* to a set $B \subseteq M$, written $a \rightsquigarrow B$, if
+/-- **Frame-preserving updates.** In a [resource algebra](resource-algebras.md) $M$, an element $a$
+has a *frame-preserving update* to a set $B \subseteq M$, written $a \rightsquigarrow B$, if
 
 $$\forall c^? \in M^?.\ \mathcal{V}(a \cdot c^?) \Rightarrow \exists b \in B.\ \mathcal{V}(b \cdot
 c^?),$$

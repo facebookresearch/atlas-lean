@@ -96,11 +96,7 @@ type `X`. There are amplitude arrays `A B : X → X → ℂ`, with environment a
 the rows of `A` and `B` have squared norms `p x` and `q x`, distinct rows of `A` are orthogonal and
 distinct rows of `B` are orthogonal, and the overlap satisfies
 `|∑ x, ∑ e, conj (A x e) * B x e| = ∑ x, √(p x * q x)`, the Bhattacharyya coefficient of `p` and
-`q`. So the upper bound of the overlap by the Bhattacharyya coefficient is attained.
-
-Proof remark (not part of the statement): the proof takes the arrays of the vectors
-`∑ x, √(p x) |x⟩|x⟩` and `∑ x, √(q x) |x⟩|x⟩`. Orthogonality of the rows means that the reduced
-operators of such arrays on the system are exactly `diag p` and `diag q`. -/
+`q`. So the upper bound of the overlap by the Bhattacharyya coefficient is attained. -/
 theorem exists_overlap_eq_bhattacharyyaCoeff {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x) :
     ∃ A B : X → X → ℂ,
@@ -141,10 +137,7 @@ finite type `X` (nonnegative, each summing to `1`). There are amplitude arrays `
 with environment a copy of `X`, such that the rows of `A` and `B` have squared norms `p x` and
 `q x`, distinct rows of each array are orthogonal, both arrays have total squared norm `1`, and
 `|∑ x, ∑ e, conj (A x e) * B x e| = ∑ x, √(p x * q x)`, the Bhattacharyya coefficient of `p` and
-`q`.
-
-Proof remark (not part of the statement): the proof takes the canonical purifications
-`∑ x, √(p x) |x⟩|x⟩` and `∑ x, √(q x) |x⟩|x⟩` of the density states `diag p` and `diag q`. -/
+`q`. -/
 theorem exists_purification_overlap_eq {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x) (hp1 : ∑ x, p x = 1) (hq1 : ∑ x, q x = 1) :
     ∃ A B : X → X → ℂ,

@@ -1,7 +1,7 @@
 # Frame-preserving updates
 
-In a resource algebra $M$, an element $a$ has a *frame-preserving
-update* to a set $B \subseteq M$, written $a \rightsquigarrow B$, if
+In a [resource algebra](resource-algebras.md) $M$, an element $a$
+has a *frame-preserving update* to a set $B \subseteq M$, written $a \rightsquigarrow B$, if
 
 $$\forall c^? \in M^?.\ \mathcal{V}(a \cdot c^?) \Rightarrow \exists b \in B.\ \mathcal{V}(b \cdot
 c^?),$$

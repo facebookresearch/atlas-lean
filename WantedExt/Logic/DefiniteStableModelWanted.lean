@@ -21,11 +21,9 @@ namespace Cslib.LogicProgramming.DefiniteStableModelWanted
 
 open MetaMathlibExt.Complexity.NPComplete.StableModelExistence
 
-/-- **A definite program has exactly one stable model.** Let $P$ be a definite finite ground
-program. Then $P$ has exactly one stable model, its least model.
-
-**Proof.** A definite program has no negative bodies, so its reduct with respect to any set of atoms
-is $P$ itself. Hence $M$ is stable exactly when $M$ is the least model of $P$.
+/-- **A definite program has exactly one stable model.** Let $P$ be a
+[definite](normal-logic-program.md) finite ground program. Then $P$ has exactly one stable model,
+its least model.
 
 Source: P. Hitzler, *Operator-based semantics for logic programs*, lecture notes, TU Dresden, winter
 semester 2004/05, <https://people.cs.ksu.edu/~hitzler/topics/teaching/ws04/plecture.pdf>, Theorem

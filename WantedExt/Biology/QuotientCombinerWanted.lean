@@ -36,9 +36,8 @@ $Q : [0, 1] \times [0, \infty] \to [0, 1]$,
 
 $$Q(p, e) = \frac{p}{e} \wedge 1$$
 
-(with $0/0 = 0$, $p/0 = \infty$ for $p > 0$ and $p/\infty = 0$, so $Q(0, 0) = 0$; setting
-$Q(0, 0) = 1$ would make $Q$ inadmissible since replacing $Q(0, 0)$ by $0$ preserves validity
-because $\Pr(P = 0) = 0$ for every valid p-value $P$). **Theorem.** If $P$ and $E$ are independent
+(with $0/0 = 0$, $p/0 = \infty$ for $p > 0$ and $p/\infty = 0$, so $Q(0, 0) = 0$).
+**Theorem.** If $P$ and $E$ are independent
 under $H$, then $Q(P, E)$ is a valid p-value, and $Q$ is admissible in the source's class: no
 function $F : [0, 1] \times [0, \infty] \to [0, 1]$ that is nondecreasing in $p$, nonincreasing in
 $e$, and returns a valid p-value $F(P, E)$ for every independent valid p-value $P$ and e-value $E$

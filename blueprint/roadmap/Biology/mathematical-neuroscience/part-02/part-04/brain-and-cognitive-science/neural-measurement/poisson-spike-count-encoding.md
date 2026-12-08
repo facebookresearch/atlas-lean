@@ -12,12 +12,7 @@ integer counts $n_i$, the model assigns
 $$ L_s(n)=\prod_i e^{-m_i(s)}\frac{m_i(s)^{n_i}}{n_i!}. $$
 
 For bins of one neuron this is a model without spike-history effects; for simultaneous channels
-conditional independence is an additional assumption. The positive-rate convention keeps log scores
-finite, not a requirement on how frequently a real neuron fires.
-
-**Example.** At $20$ spikes/s for $0.05$ s the expected count is $1$, not $20$. Both zero and one
-spike have probability $e^{-1}$; two spikes have probability $e^{-1}/2$. A binary response with the
-same mean would not be this model.
+conditional independence is an additional assumption.
 
 ## Sources
 
