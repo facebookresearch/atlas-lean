@@ -1,6 +1,6 @@
 # Global stability of the disease-free and emerging-strain equilibria
 
-In the [two-strain cross-immunity model](equilibria-and-harmless-delay-in-the-two-strain-cross-immunity-model.md) with reproduction numbers $R_i = a\beta_i/(d(d_i + \gamma_i))$ and any cross-immunity delay $\tau \ge 0$, consider solutions whose initial data are bounded, continuous, nonnegative histories $(S, I_1, I_2, R_l)(\theta)$, $\theta \in [-\tau, 0]$.
+In the [two-strain cross-immunity model](nonnegativity-of-two-strain-model-solutions.md) with reproduction numbers $R_i = a\beta_i/(d(d_i + \gamma_i))$ and any cross-immunity delay $\tau \ge 0$, consider solutions whose initial data are bounded, continuous, nonnegative histories $(S, I_1, I_2, R_l)(\theta)$, $\theta \in [-\tau, 0]$.
 
 **Theorem (disease-free equilibrium).** If $\max\{R_1, R_2\} < 1$, then $E_0 = (a/d, 0, 0, 0)$ is globally asymptotically stable.
 
@@ -8,7 +8,14 @@ In the [two-strain cross-immunity model](equilibria-and-harmless-delay-in-the-tw
 
 ## Depends on
 
-- [Equilibria and harmless delay in the two-strain cross-immunity model](equilibria-and-harmless-delay-in-the-two-strain-cross-immunity-model.md)
+- [Nonnegativity of two-strain model solutions](nonnegativity-of-two-strain-model-solutions.md)
+- [Boundedness of two-strain model solutions](boundedness-of-two-strain-model-solutions.md)
+- [Reproduction numbers of the two strains](reproduction-numbers-of-the-two-strains.md)
+- [Existence of equilibria in the two-strain model](existence-of-equilibria-in-the-two-strain-model.md)
+- [Local stability of the disease-free equilibrium](local-stability-of-the-disease-free-equilibrium.md)
+- [Local stability of the strain-1 equilibrium](local-stability-of-the-strain-1-equilibrium.md)
+- [Local stability of the strain-2 equilibrium](local-stability-of-the-strain-2-equilibrium.md)
+- [Harmless delay at the equilibria E0, E1 and E2](harmless-delay-at-the-equilibria-e0-e1-and-e2.md)
 
 ## Proof depends on
 
