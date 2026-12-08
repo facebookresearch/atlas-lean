@@ -12,18 +12,6 @@ It acts on wave functions $\Psi(R_1,\dots,R_M;x_1,\dots,x_N)$ with $x_i=(r_i,s_i
 
 Conventions: the nuclear permutation symmetry and nuclear spins are not imposed; the page fixes only the differential expression, not a self-adjoint realization or its domain.
 
-## Context
-
-Undergraduate. The starting point of molecular electronic-structure theory; the review of Cao, Aspuru-Guzik and coauthors opens its treatment of classical quantum chemistry with this Hamiltonian and its Born–Oppenheimer splitting.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A definition. The atomic-unit form follows from the SI Hamiltonian by measuring lengths in Bohr radii, energies in hartree and masses in electron masses. A rigorous treatment would add the quadratic-form realization on the antisymmetric Sobolev space $H^1$.
