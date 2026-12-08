@@ -1,3 +1,4 @@
 # Segre
 
-The Segre embedding of a product of projective spaces, using homogeneous coordinates.
+The Segre map sends homogeneous coordinates `([xᵢ], [yⱼ])` to the point whose `(i,j)` coordinate
+is `xᵢ yⱼ`.
