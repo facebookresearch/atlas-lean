@@ -12,7 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Card
 public import Mathlib.Probability.Distributions.SetBernoulli
 
-/-! # Talagrand's discrete convexity theorem -/
+/-! # Talagrand's discrete-convexity conjecture -/
 
 namespace MathlibExt.Combinatorics.TalagrandDiscreteConvexityWanted
 
