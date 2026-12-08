@@ -1,14 +1,13 @@
-# Overdamped Smoluchowski equation in a periodic potential
+# Current identities and stationary drift in a periodic potential
 
-For positive period `L`,
-friction `γ`, Boltzmann constant `kB` and temperature `T`, set `D = kB T / γ` and
-`β = (kB T)⁻¹`. For any constant real force `F` and `C²`, `L`-periodic potential `U`, a classical
-reduced solution obeys, for every `t > 0`, `∂ₜP = -∂ₓJ`, where
-`J = -(U' - F) P / γ - D ∂ₓP = -D exp(-β Ũ) ∂ₓ(exp(β Ũ) P)` and `Ũ = U - F x`.
-Moreover `D > 0` and `β = (γ D)⁻¹`. The current and drift integrands are interval integrable.
-If the time derivative of the density vanishes at every positive time, the spatial derivative
-of the current vanishes, the current has a single constant value `j`, and the mean drift is
-`v = L j`. No zero-current condition is imposed.
+For positive period `L`, friction `γ`, Boltzmann constant `kB` and temperature `T`, set
+`D = kB T / γ` and `β = (kB T)⁻¹`. For any constant real force `F` and `C²`, `L`-periodic potential
+`U`, a classical reduced solution obeys, for every `t > 0`, `∂ₜP = -∂ₓJ`, where
+`J = -(U' - F) P / γ - D ∂ₓP = -D exp(-β Ũ) ∂ₓ(exp(β Ũ) P)` and `Ũ = U - F x`. Moreover `D > 0` and
+`β = (γ D)⁻¹`. The current and drift integrands are interval integrable. If the time derivative of
+the density vanishes at every positive time, the spatial derivative of the current vanishes, the
+current has a single constant value `j`, and the mean drift is `v = L j`. No zero-current condition
+is imposed.
 
 This records the classical formulation: `C²` spatial slices and existing time derivatives on
 `(0, ∞)` supply the regularity implicit in the differential equation; normalization is also
