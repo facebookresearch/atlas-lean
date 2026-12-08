@@ -25,7 +25,7 @@ Additional source notices
 - `MathlibExt/CategoryTheory/TrivialBundleWithFiberTerminal.lean`: adapts
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
-  See `BACKPORTS.md` for the immutable source and removal condition.
+  See `MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
 - `scripts/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,

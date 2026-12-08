@@ -6,13 +6,13 @@
 
 **Theorem.** If $M$ admits a zero-root perfect phylogeny, then the greedy tree, with each mutation placed on the edge above the most recent common ancestor of its carriers, is a zero-root perfect phylogeny for $M$. In particular, the most frequent mutation of the whole matrix labels an edge out of the root of some perfect phylogeny.
 
-## Depends on
-
-- [Perfect phylogeny for a binary character matrix](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
-
 ## Expansion
 
 In a zero-root perfect phylogeny each carrier set $O_{i,j}$ is the leaf set below the unique edge where the mutation arises (irreversibility), so the carrier sets form a laminar family: any two are nested or disjoint. Let $(\chi_i, s_j)$ be the mutation chosen on $C'$ and $O = O_{i,j} \cap C'$. If some other carrier set $X$ met both $O$ and $C' \setminus O$, laminarity forces $X \cap C' \supsetneq O$, so $X$ is carried by more cells of $C'$ than the chosen mutation; maximality then forces $X \supseteq C'$, i.e. $X$ is carried by all of $C'$ and was excluded. Hence every mutation that is informative on $C'$ is carried entirely within one side of the split. Restrictions of a perfect phylogeny to a subset of cells are perfect phylogenies, so induction on $|C'|$ shows that each carrier set is a clade of the returned tree, which is exactly the perfect-phylogeny condition. The source proves the theorem by induction from a lemma placing the most frequent mutation on a root edge.
+
+Statement prerequisites:
+
+- [Perfect phylogeny for a binary character matrix](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md)
 
 ## Sources
 
