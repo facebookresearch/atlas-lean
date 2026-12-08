@@ -31,7 +31,8 @@ while the diagonal sum is positive once `n` is at least `2`. This is a contradic
 G. Beniamini, N. Lavee, N. Linial, How balanced can permutations be?, Combinatorica (2024),
 https://arxiv.org/abs/2306.16954.
 
-Source record `AMR-030-0034`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+  `AMR-030-0034`), CC BY 4.0.
 
 Clause inventory from [AMR-030-0034] (Cooper - Combinatorial Problems I Like (2020 snapshot), Permutations, source-order bullet 34, https://people.math.sc.edu/cooper/combprob.html):
 
