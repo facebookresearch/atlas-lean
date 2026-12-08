@@ -34,23 +34,19 @@ $$
 
 Thus every irreversible transport process contributes a conjugate flux–force product $\mathbf{J}_i\cdot\mathbf{X}_i$ to $\sigma_s$, identifying the canonical thermodynamic forces $\mathbf{X}_q = \nabla(1/T)$ and $\mathbf{X}_\alpha = -\nabla(\mu_\alpha/T)$.
 
-## Context
+## Expansion
 
-Central structural theorem of linear irreversible thermodynamics (de Groot–Mazur): identifies the exact conjugate force–flux pairs required to formulate Fick–Fourier coupling and Onsager reciprocity.
+Multiply the local Gibbs relation by $\rho/T$, substitute $\rho Du/Dt$, $\rho Dv/Dt = \nabla\cdot\mathbf{u}$ (canceling the reversible pressure-work term $P\nabla\cdot\mathbf{u}$ identically), and $\rho Dc_\alpha/Dt = -\nabla\cdot\mathbf{J}_\alpha$. Apply the divergence product rule to $-T^{-1}\nabla\cdot\mathbf{J}_q$ and $(\mu_\alpha/T)\nabla\cdot\mathbf{J}_\alpha$ to separate $\nabla\cdot\mathbf{J}_s$ from $\sigma_s$, and rewrite $\rho Ds/Dt = \partial_t(\rho s) + \nabla\cdot(\rho s\mathbf{u})$ via continuity.
 
-## Depends on
+Statement prerequisites:
 
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
 - [Fick's first law](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-flux.md)
 - [Fick's second law from the continuity equation](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-continuity-imply-diffusion.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
-
-## Expansion
-
-Multiply the local Gibbs relation by $\rho/T$, substitute $\rho Du/Dt$, $\rho Dv/Dt = \nabla\cdot\mathbf{u}$ (canceling the reversible pressure-work term $P\nabla\cdot\mathbf{u}$ identically), and $\rho Dc_\alpha/Dt = -\nabla\cdot\mathbf{J}_\alpha$. Apply the divergence product rule to $-T^{-1}\nabla\cdot\mathbf{J}_q$ and $(\mu_\alpha/T)\nabla\cdot\mathbf{J}_\alpha$ to separate $\nabla\cdot\mathbf{J}_s$ from $\sigma_s$, and rewrite $\rho Ds/Dt = \partial_t(\rho s) + \nabla\cdot(\rho s\mathbf{u})$ via continuity.
 
 ## Sources
 
