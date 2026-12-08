@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FreeByCyclicFinitelyPresentedKourovka4Problem8W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.8 (G.
-Baumslag). UnsolvedMath record UM-00700219 (`KOU-4.8`), dataset ulamai/UnsolvedMath v1.8.0.
+Baumslag). UnsolvedMath record UM-00700219 (`KOU-4.8`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Free-by-cyclic: `G` has a normal subgroup `N` that is a free group (of any rank) with `G / N` cyclic
 (finite or infinite). Finitely presented is Mathlib's `Group.IsFinitelyPresented`. The target also

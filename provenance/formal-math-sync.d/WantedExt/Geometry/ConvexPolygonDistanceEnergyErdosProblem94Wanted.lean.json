@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/ConvexPolygonDistanceEnergyErdosProblem94Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d46d65d24b0baf62faeeb286c1d60cc2d35661d69297fb9bbf227b9b643ffa3c", "rationale": "Re-export the proved Erdős Problem 94 from MathlibExt/Geometry/ConvexPolygonDistanceEnergy.lean under its original declaration names. Also: Preserve the source note, section and namespace lines, and both blank separators when re-exporting the moved declarations. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b4794b54c31e54eaa6c0a29c5f6f9185d637e2c099a36c774bfafacc534195eb"}
+  ]
+}
