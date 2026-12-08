@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Physics.QuarkColorQuadraticCasimir
+public import PhyslibExt.Particles.StandardModel.QuarkColorQuadraticCasimir
 
 /-!
 # Tests for the quadratic Casimir of the quark color representation
@@ -23,7 +23,7 @@ ch. 3, Eqs. (3.4)–(3.6), and §3.1.4, Eqs. (3.27) and (3.31),
 https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf.
 -/
 
-namespace MathlibExtTest.Physics.QuarkColorQuadraticCasimir
+namespace PhyslibExtTest.Particles.StandardModel.QuarkColorQuadraticCasimir
 
 private noncomputable def generators (a : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :=
   (1 / 2 : ℂ) •
@@ -44,13 +44,14 @@ example : Matrix.trace (generators 2 * generators 7) = 0 := by
 
 example : ∑ a : Fin 8, generators a * generators a =
     !![(4 / 3 : ℂ), 0, 0; 0, 4 / 3, 0; 0, 0, 4 / 3] := by
-  rw [MathlibExt.Physics.quarkColor_quadraticCasimir generators (fun _ => rfl) normalization]
+  rw [PhyslibExt.Particles.StandardModel.quarkColor_quadraticCasimir generators (fun _ => rfl)
+    normalization]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.smul_apply]
 
 example : Matrix.trace (∑ a : Fin 8, generators a * generators a) = (4 : ℂ) := by
-  rw [MathlibExt.Physics.quarkColor_quadraticCasimir generators (fun _ => rfl) normalization,
-    Matrix.trace_smul]
+  rw [PhyslibExt.Particles.StandardModel.quarkColor_quadraticCasimir generators (fun _ => rfl)
+    normalization, Matrix.trace_smul]
   norm_num [Matrix.trace, Fin.sum_univ_succ]
 
-end MathlibExtTest.Physics.QuarkColorQuadraticCasimir
+end PhyslibExtTest.Particles.StandardModel.QuarkColorQuadraticCasimir

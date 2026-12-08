@@ -13,17 +13,36 @@ public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Spec
 /-!
 # Quadratic Casimir of the quark color representation
 
-The eight half-scaled standard Gell-Mann matrices, with trace normalization
-`Matrix.trace (T a * T b) = δₐᵦ / 2`, have quadratic Casimir `(4 / 3) • I₃`.
-The proof evaluates the matrix sum entrywise, using the normalization of the eighth generator.
+The half-scaled Gell-Mann generators of `SU(3)` on `ℂ³` have quadratic Casimir `(4 / 3) • I₃`.
 
-Sources: Particle Data Group, *Quantum Chromodynamics* (2024), §9.1, pp. 1–2,
-https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf; D. Tong, *The Standard Model*,
-ch. 3, Eqs. (3.4)–(3.6), and §3.1.4, Eqs. (3.27) and (3.31),
-https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf.
+## i. Overview
+
+The generators of the fundamental (quark color) representation are `T a = λᵃ / 2`, with
+`λᵃ` Physlib's standard Gell-Mann matrices `SULieAlgebra.gellMannMatrices`, indexed by `Fin 8`
+through `SULieAlgebra.GellMannIndex.equivThree`. With the trace normalization
+`Matrix.trace (T a * T b) = δₐᵦ / 2`, the sum `∑ a, T a * T a` is `(4 / 3) • I₃`. The proof
+evaluates the matrix sum entrywise, using the normalization of the eighth generator.
+
+## ii. Key results
+
+- `quarkColor_quadraticCasimir`: the quadratic Casimir of the fundamental representation.
+
+## iii. Table of contents
+
+- A. The quadratic Casimir
+
+## iv. References
+
+- Particle Data Group, *Quantum Chromodynamics* (2024), §9.1, pp. 1–2,
+  https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf.
+- D. Tong, *The Standard Model*, ch. 3, Eqs. (3.4)–(3.6), and §3.1.4, Eqs. (3.27) and (3.31),
+  https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf.
+
 -/
 
-namespace MathlibExt.Physics
+namespace PhyslibExt.Particles.StandardModel
+
+/-! ## A. The quadratic Casimir -/
 
 /-- Let `T a = λᵃ / 2` be the generators of the fundamental representation of `SU(3)` on `ℂ³`,
 where `λᵃ` are the eight standard Gell-Mann matrices, indexed by `Fin 8` in the order
@@ -50,4 +69,4 @@ public theorem quarkColor_quadraticCasimir
     norm_num [Matrix.mul_apply, Matrix.smul_apply, Fin.sum_univ_succ]
   all_goals first | linear_combination h8 / 6 | linear_combination 2 * h8 / 3
 
-end MathlibExt.Physics
+end PhyslibExt.Particles.StandardModel
