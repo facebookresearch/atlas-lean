@@ -33,6 +33,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranOpxStackedSegmentsIsBigO
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -117,22 +118,6 @@ public theorem_wanted opx_equal_sign_isTheta {s c : ℝ} (hs : 0 < s) (hc : 0 < 
     (fun n : ℝ => opx n (Set.Icc 0 s ×ˢ {c, 2 * c})) =Θ[Filter.atTop]
       (fun n : ℝ => s ^ (1 / 2 : ℝ) * n ^ (3 / 2 : ℝ))
 
-
-/-- **Upper bound for stacked horizontal segments.** Let $t \ge 2$ be a natural number, let
-$s, c > 0$ be real numbers, and let $P_{s,t,c} = [0, s] \times \{c, 2c, \dots, tc\}$ be the union
-of the $t$ horizontal segments of length $s$ at heights $c, 2c, \dots, tc$. Then
-$\operatorname{opx}(n, P_{s,t,c}) = O(s^{1/t} n^{2 - 1/t})$ as the real number $n$ tends to
-infinity, with $s$, $t$ and $c$ fixed.
-
-Since $s$ is fixed, the factor $s^{1/t}$ only changes the implied constant.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.9
-(`integers-2024-A1-thm-4-9`); `P_{s,t,c}` as defined before Theorem 4.7. -/
-public theorem_wanted opx_stacked_segments_isBigO {t : ℕ} (ht : 2 ≤ t) {s c : ℝ} (hs : 0 < s)
-    (hc : 0 < c) :
-    (fun n : ℝ => opx n {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 s ∧
-        ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ p.2 = i * c}) =O[Filter.atTop]
-      (fun n : ℝ => s ^ (1 / t : ℝ) * n ^ (2 - 1 / t : ℝ))
 
 /-- **Linear bound for separated horizontal segments.** Let $k$ be a natural number and let
 $a_i \le b_i$ and $y_i$ be real numbers for $i = 1, \dots, k$, such that the intervals
