@@ -22,7 +22,7 @@ $$
 R(\mu) = \frac{1}{2} \mathbb{E}_{(x, y) \sim \mathcal{D}}\bigl[(f_\mu(x) - y)^2\bigr] = \frac{1}{2} \mathbb{E}[y^2] + \int_{\Theta} V(\theta)\, d\mu(\theta) + \frac{1}{2} \int_{\Theta \times \Theta} U(\theta, \theta')\, d\mu(\theta)\, d\mu(\theta'),
 $$
 
-where $V(\theta) = -\mathbb{E}[y \Phi(\theta, x)]$ is the linear potential and $U(\theta, \theta') = \mathbb{E}[\Phi(\theta, x) \Phi(\theta', x)]$ is the symmetric interaction kernel. With finite label second moment, the expectation defining $V(\theta)$ is finite for $\theta$ of finite feature second moment; the expectation defining $U(\theta,\theta')$ is finite when both features have finite second moment.
+where, for $\theta$ and $\theta'$ with $\mathbb{E}[\Phi(\theta, x)^2] < \infty$ and $\mathbb{E}[\Phi(\theta', x)^2] < \infty$, $V(\theta) = -\mathbb{E}[y \Phi(\theta, x)]$ is the linear potential and $U(\theta, \theta') = \mathbb{E}[\Phi(\theta, x) \Phi(\theta', x)]$ is the symmetric interaction kernel.
 
 ## Depends on
 
