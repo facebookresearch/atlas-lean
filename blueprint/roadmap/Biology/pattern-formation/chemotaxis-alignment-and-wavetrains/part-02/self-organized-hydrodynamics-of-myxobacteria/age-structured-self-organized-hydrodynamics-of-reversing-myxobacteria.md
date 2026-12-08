@@ -32,17 +32,13 @@ and coefficients
 
 $$d_1=\langle\cos\rangle_M,\qquad d_2=\frac{\langle g\sin/\cos\rangle_M}{\langle g\sin/\cos^2\rangle_M},\qquad \mu=d\,\frac{\langle g\sin\rangle_M}{\langle g\sin/\cos^2\rangle_M}.$$
 
-## Expansion
-
-The kinetic equation for $f(x,\theta,s,t)$ combines free transport, ageing at rate $1/T$, the nematic alignment operator and a reversal operator that moves mass between half-circles. At leading order $f$ lies in the kernel of the alignment operator, which forces the two-population generalized von Mises form. The alignment operator does not conserve momentum, so the evolution of $\bar\theta$ is closed with generalized collision invariants (the self-organized hydrodynamics method): integrating the kinetic equation against them removes the singular term and yields the transport equations for $\rho_\pm$ and the orientation equation. Discretizing age into a refractory class and a sensitive class gives a two-age macroscopic model whose numerics reproduce the reversal-driven waves seen in experiments.
-
 ## Remarks
 
 **The source's version.** Lemma 2.2 reads: "Given an angle of lines $\bar{\theta}$, the space of GCIs of $Q_{\text{al}}$ associated with $\bar{\theta}$ is spanned by $\psi_{\bar{\theta}}^{\pm}(\theta, s) := H(\pm \cos(\theta - \bar{\theta}))\psi_0(s)$ and $g_{\bar{\theta}}(\theta, s) := g(\theta - \bar{\theta})$ where $H$ denotes the Heaviside function,
 
 $$g(\theta) = - \int_{0}^{\theta} \frac{\int_{\beta}^{\pi/2} \sin 2\alpha \exp\left(-\frac{1}{d \cos \alpha}\right) d\alpha}{\cos^2 \beta \exp\left(\frac{1}{d \cos \beta}\right)} d\beta \quad \text{for } \theta \in [0, \pi/2]$$
 
-which is extended to $[-\pi, \pi)$ by $g(-\theta) = -g(\theta)$ and $g(\pi - \theta) = -g(\theta)$, and $\psi_0(s)$ is an arbitrary functions of $s$." (upright H and d set italic) (Section 2.2.1, Lemma 2.2). The source prints $\exp(\frac{1}{d\cos\beta})$ in the denominator; the authors' companion paper (*DCDS-B* 22 (2017), Lemma 3.12; (3.37) in arXiv:1509.03124v1) prints $\exp(-\frac{\kappa}{\cos\beta})$.
+which is extended to $[-\pi, \pi)$ by $g(-\theta) = -g(\theta)$ and $g(\pi - \theta) = -g(\theta)$, and $\psi_0(s)$ is an arbitrary functions of $s$." (upright H and d set italic) (Section 2.2.1, Lemma 2.2). The source prints $\exp(\frac{1}{d\cos\beta})$ in the denominator; the authors' companion paper (*DCDS-B* 22 (2017), Lemma 3.12; (3.35) in arXiv:1509.03124v1) prints $\exp(-\frac{\kappa}{\cos\beta})$.
 
 ## Sources
 
