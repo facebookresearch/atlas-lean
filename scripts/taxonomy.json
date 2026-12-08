@@ -2442,6 +2442,7 @@
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/StatisticalMechanics/MicrocanonicalLawWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/StatisticalMechanics/MonotoneTrialCDFsWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Random perceptrons"},
+  "WantedExt/StatisticalMechanics/PinnedIsingContractedFKWanted": {"to": "StatisticalMechanics/correlation-inequalities", "title": "Pinned Ising conditionals and the contracted FK law"},
   "WantedExt/StatisticalMechanics/TwoLevelSitesEnergyShellCountsWanted": {"to": "StatisticalMechanics/spin-models", "title": "Computing the energy-shell counts of two-level sites"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
   "WantedExt/TheoryOfComputation/AbelianSandpileWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
