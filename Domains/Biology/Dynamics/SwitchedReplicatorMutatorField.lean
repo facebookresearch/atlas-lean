@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Topology.EMetricSpace.Lipschitz
+public import Domains.Biology.Dynamics.ReplicatorMutatorSocialDilemma
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -44,14 +46,14 @@ of `Y_{μ₂}` in `[0, 1]` is `â`.
 
 * `IsFixedPointConfig.order`: in this configuration `a₁ < â < a₂` when `b₁ < b₂`,
   `a₂ < â < a₃` when `b₂ < b₁`, and `â = a₂ = 1/2` when `b₁ = b₂`.
-* `flow`: the flow of `Y_μ` on `[0, 1]` for `μ ∈ [0, 1]`, which is unique
-  (`eq_flow_of_isIntegralCurveOn`) and moves monotonically towards a zero of the field
-  (`flow_monotoneOn`, `flow_antitoneOn`).
+* `flow`: the flow of `Y_μ` on `[0, 1]` for `μ ∈ [0, 1]`, which moves monotonically towards a
+  zero of the field (`flow_monotoneOn`, `flow_antitoneOn`).
 
 ## References
 
-* A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-  arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900.
+* A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
+  International Game Theory Review 23(3) (2021) 2150001,
+  https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read).
 -/
 
 @[expose] public section
@@ -62,70 +64,84 @@ namespace Domains.Biology.Dynamics.SwitchedReplicatorMutator
 
 /-! ### The field -/
 
-/-- The **two-type replicator–mutator field** with coordination payoffs `b₁₁ = b₂₂ = 1`, `b₁₂ = b₁`
-and `b₂₁ = b₂`, and mutation rate `μ`, at the type-1 frequency `x`:
+/-- **Two-type replicator–mutator field.** With coordination payoffs `b₁₁ = b₂₂ = 1`, `b₁₂ = b₁` and
+`b₂₁ = b₂`, and mutation rate `μ`, the field at the type-1 frequency `x` is
 `Y_μ(x) = x (b₁ + x (1 - b₁)) (1 - μ - x) + (1 - x) (1 + x (b₂ - 1)) (μ - x)`, for all real
 arguments.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Section 2.1, for payoffs in
-`[0, 1)`, `μ ∈ [0, 1]` and `x ∈ [0, 1]`. -/
+Source: introduced here, for the two-type replicator–mutator dynamic of A. Y. Vlasic, "Markovian
+Switching of Mutation Rates in Evolutionary Network Dynamics", International Game Theory Review
+23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1
+(the version read), Section 2.1, which is stated there for payoffs in `[0, 1)`, `μ ∈ [0, 1]` and
+`x ∈ [0, 1]`. -/
 def field (b₁ b₂ μ x : ℝ) : ℝ :=
   x * (b₁ + x * (1 - b₁)) * (1 - μ - x) + (1 - x) * (1 + x * (b₂ - 1)) * (μ - x)
 
 -- The mutation part `m(x) = (1 - x)(1 + x(b₂ - 1)) - x(b₁ + x(1 - b₁))` of the field:
 -- `Y_μ = Y_0 + μ m`.
-def mutationTerm (b₁ b₂ x : ℝ) : ℝ := (1 - x) * (1 + x * (b₂ - 1)) - x * (b₁ + x * (1 - b₁))
+private def mutationTerm (b₁ b₂ x : ℝ) : ℝ := (1 - x) * (1 + x * (b₂ - 1)) - x * (b₁ + x * (1 - b₁))
 
 variable {b₁ b₂ μ μ₁ μ₂ a₁ a₂ a₃ â x : ℝ}
 
-theorem field_eq_add (b₁ b₂ μ x : ℝ) :
+private theorem field_eq_add (b₁ b₂ μ x : ℝ) :
     field b₁ b₂ μ x = field b₁ b₂ 0 x + μ * mutationTerm b₁ b₂ x := by
   unfold field mutationTerm; ring
 
-theorem field_zero_left (b₁ b₂ x : ℝ) :
+private theorem field_zero_left (b₁ b₂ x : ℝ) :
     field b₁ b₂ 0 x = -(x * (1 - x) * ((1 - b₁) - (2 - b₁ - b₂) * x)) := by
   unfold field; ring
 
-theorem field_at_zero (b₁ b₂ μ : ℝ) : field b₁ b₂ μ 0 = μ := by unfold field; ring
+private theorem field_at_zero (b₁ b₂ μ : ℝ) : field b₁ b₂ μ 0 = μ := by unfold field; ring
 
-theorem field_at_one (b₁ b₂ μ : ℝ) : field b₁ b₂ μ 1 = -μ := by unfold field; ring
+private theorem field_at_one (b₁ b₂ μ : ℝ) : field b₁ b₂ μ 1 = -μ := by unfold field; ring
 
-theorem field_one_sub (b₁ b₂ μ x : ℝ) : field b₂ b₁ μ (1 - x) = -field b₁ b₂ μ x := by
+private theorem field_one_sub (b₁ b₂ μ x : ℝ) : field b₂ b₁ μ (1 - x) = -field b₁ b₂ μ x := by
   unfold field; ring
 
-theorem field_half (b₁ b₂ μ : ℝ) : field b₁ b₂ μ (1 / 2) = (b₂ - b₁) * (2 * μ - 1) / 8 := by
+private theorem field_half (b₁ b₂ μ : ℝ) : field b₁ b₂ μ (1 / 2) = (b₂ - b₁) * (2 * μ - 1) / 8 := by
   unfold field; ring
 
-theorem field_eq_cubic (b₁ b₂ μ x : ℝ) :
+private theorem field_eq_cubic (b₁ b₂ μ x : ℝ) :
     field b₁ b₂ μ x = (b₁ + b₂ - 2) * x ^ 3 + (3 - 2 * b₁ - b₂ + μ * (b₁ - b₂)) * x ^ 2 +
       (b₁ - 1 + μ * (b₂ - b₁ - 2)) * x + μ := by
   unfold field; ring
 
+-- The field is the type-1 coordinate of the replicator–mutator field at `(x, 1 - x)`, with the
+-- fitness `B y` of the payoff matrix `B = [[1, b₁], [b₂, 1]]` and the mutation matrix
+-- `[[1 - μ, μ], [μ, 1 - μ]]`.
+theorem field_eq_replicatorMutatorField (b₁ b₂ μ x : ℝ) :
+    field b₁ b₂ μ x = ReplicatorMutatorSocialDilemma.replicatorMutatorField
+      (fun y => Matrix.mulVec !![1, b₁; b₂, 1] y) !![1 - μ, μ; μ, 1 - μ] ![x, 1 - x] 0 := by
+  simp [ReplicatorMutatorSocialDilemma.replicatorMutatorField,
+    MathlibExt.Biology.Dynamics.Replicator.meanFitness, Fin.sum_univ_two, Matrix.mulVec,
+    dotProduct, field]
+  ring
+
+-- The field is continuous in the frequency.
 theorem continuous_field (b₁ b₂ μ : ℝ) : Continuous (field b₁ b₂ μ) := by
   unfold field; fun_prop
 
-theorem contDiff_field (b₁ b₂ μ : ℝ) : ContDiff ℝ 1 (field b₁ b₂ μ) := by
+private theorem contDiff_field (b₁ b₂ μ : ℝ) : ContDiff ℝ 1 (field b₁ b₂ μ) := by
   unfold field; fun_prop
 
-theorem locallyLipschitz_field (b₁ b₂ μ : ℝ) : LocallyLipschitz (field b₁ b₂ μ) :=
+private theorem locallyLipschitz_field (b₁ b₂ μ : ℝ) : LocallyLipschitz (field b₁ b₂ μ) :=
   (contDiff_field b₁ b₂ μ).locallyLipschitz
 
-theorem continuous_mutationTerm (b₁ b₂ : ℝ) : Continuous (mutationTerm b₁ b₂) := by
+private theorem continuous_mutationTerm (b₁ b₂ : ℝ) : Continuous (mutationTerm b₁ b₂) := by
   unfold mutationTerm; fun_prop
 
 /-! ### The fixed-point configuration -/
 
-/-- The **fixed-point configuration** of the switched two-type replicator–mutator dynamic: the
-payoffs `b₁, b₂` are in `[0, 1)`, the mutation rates satisfy `0 ≤ μ₁ < μ₂ ≤ 1`, the zeros of
-`Y_{μ₁}` (`field`) in `[0, 1]` are exactly `a₁ < a₂ < a₃`, and the only zero of `Y_{μ₂}` in `[0, 1]`
-is `â`.
+/-- **Fixed-point configuration of the switched dynamic.** The payoffs `b₁, b₂` are in `[0, 1)`, the
+mutation rates satisfy `0 ≤ μ₁ < μ₂ ≤ 1`, the zeros of `Y_{μ₁}` (`field`) in `[0, 1]` are exactly
+`a₁ < a₂ < a₃`, and the only zero of `Y_{μ₂}` in `[0, 1]` is `â`.
 
-Source: A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
-arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Section 2.1, for the three
-fixed points `a₁ < a₂ < a₃` below the critical rate `μ_c` of the bifurcation of the two-type
-replicator–mutator dynamic and the one fixed point `â` above it, and Section 2.2, which takes
-`μ₁ < μ_c < μ₂`; the zero sets are hypotheses here. -/
+Source: introduced here, for the fixed points of A. Y. Vlasic, "Markovian Switching of Mutation
+Rates in Evolutionary Network Dynamics", International Game Theory Review 23(3) (2021) 2150001,
+https://doi.org/10.1142/S0219198921500018; numbering of arXiv:2005.00900v1 (the version read),
+Sections 2.1 and 2.2, which are stated there for `μ₁ < μ_c < μ₂`, with `μ_c` the critical rate of
+the bifurcation of the two-type replicator–mutator dynamic: three fixed points `a₁ < a₂ < a₃` below
+`μ_c` and one fixed point `â` above it. -/
 structure IsFixedPointConfig (b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â : ℝ) : Prop where
   b₁_nonneg : 0 ≤ b₁
   b₁_lt_one : b₁ < 1
@@ -147,29 +163,36 @@ namespace IsFixedPointConfig
 variable (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
 include h
 
+-- The rate above the critical one is positive.
 theorem μ₂_pos : 0 < μ₂ := h.μ₁_nonneg.trans_lt h.μ₁_lt_μ₂
 
+-- The lowest fixed point is in `[0, 1]`.
 theorem a₁_mem : a₁ ∈ Icc (0 : ℝ) 1 :=
   ⟨h.a₁_nonneg, by linarith [h.a₁_lt_a₂, h.a₂_lt_a₃, h.a₃_le_one]⟩
 
+-- The middle fixed point is in `[0, 1]`.
 theorem a₂_mem : a₂ ∈ Icc (0 : ℝ) 1 :=
   ⟨by linarith [h.a₁_nonneg, h.a₁_lt_a₂], by linarith [h.a₂_lt_a₃, h.a₃_le_one]⟩
 
-theorem a₃_mem : a₃ ∈ Icc (0 : ℝ) 1 :=
+private theorem a₃_mem : a₃ ∈ Icc (0 : ℝ) 1 :=
   ⟨by linarith [h.a₁_nonneg, h.a₁_lt_a₂, h.a₂_lt_a₃], h.a₃_le_one⟩
 
+-- The field below the critical rate vanishes at `a₁`.
 theorem field_a₁ : field b₁ b₂ μ₁ a₁ = 0 := (h.field_μ₁_eq_zero_iff a₁ h.a₁_mem).2 (Or.inl rfl)
 
+-- The field below the critical rate vanishes at `a₂`.
 theorem field_a₂ : field b₁ b₂ μ₁ a₂ = 0 :=
   (h.field_μ₁_eq_zero_iff a₂ h.a₂_mem).2 (Or.inr (Or.inl rfl))
 
+-- The field below the critical rate vanishes at `a₃`.
 theorem field_a₃ : field b₁ b₂ μ₁ a₃ = 0 :=
   (h.field_μ₁_eq_zero_iff a₃ h.a₃_mem).2 (Or.inr (Or.inr rfl))
 
+-- The field above the critical rate vanishes at `â`.
 theorem field_hat : field b₁ b₂ μ₂ â = 0 := (h.field_μ₂_eq_zero_iff â h.hat_mem).2 rfl
 
 -- The field below the critical rate factors through its three zeros.
-theorem field_μ₁_eq (x : ℝ) :
+private theorem field_μ₁_eq (x : ℝ) :
     field b₁ b₂ μ₁ x = (b₁ + b₂ - 2) * (x - a₁) * (x - a₂) * (x - a₃) := by
   set c := b₁ + b₂ - 2
   set α := (3 - 2 * b₁ - b₂ + μ₁ * (b₁ - b₂)) + c * (a₁ + a₂ + a₃)
@@ -195,8 +218,9 @@ theorem field_μ₁_eq (x : ℝ) :
   rw [key, hα, hβ, hγ]
   ring
 
-theorem coeff_neg : b₁ + b₂ - 2 < 0 := by linarith [h.b₁_lt_one, h.b₂_lt_one]
+private theorem coeff_neg : b₁ + b₂ - 2 < 0 := by linarith [h.b₁_lt_one, h.b₂_lt_one]
 
+-- Below the critical rate the field is positive below `a₁`.
 theorem field_μ₁_pos_of_lt_a₁ (hx : x < a₁) : 0 < field b₁ b₂ μ₁ x := by
   rw [h.field_μ₁_eq]
   have h1 : x - a₁ < 0 := by linarith
@@ -207,6 +231,7 @@ theorem field_μ₁_pos_of_lt_a₁ (hx : x < a₁) : 0 < field b₁ b₂ μ₁ x
   have : 0 < (b₁ + b₂ - 2) * (x - a₃) := mul_pos_of_neg_of_neg this h3
   nlinarith
 
+-- Below the critical rate the field is negative on `(a₁, a₂)`.
 theorem field_μ₁_neg_of_mem_Ioo₁₂ (hx₁ : a₁ < x) (hx₂ : x < a₂) : field b₁ b₂ μ₁ x < 0 := by
   rw [h.field_μ₁_eq]
   have h1 : 0 < x - a₁ := by linarith
@@ -217,6 +242,7 @@ theorem field_μ₁_neg_of_mem_Ioo₁₂ (hx₁ : a₁ < x) (hx₂ : x < a₂) :
   have : 0 < (b₁ + b₂ - 2) * (x - a₃) := mul_pos_of_neg_of_neg this h3
   nlinarith
 
+-- Below the critical rate the field is positive on `(a₂, a₃)`.
 theorem field_μ₁_pos_of_mem_Ioo₂₃ (hx₂ : a₂ < x) (hx₃ : x < a₃) : 0 < field b₁ b₂ μ₁ x := by
   rw [h.field_μ₁_eq]
   have h1 : 0 < x - a₁ := by linarith [h.a₁_lt_a₂]
@@ -227,6 +253,7 @@ theorem field_μ₁_pos_of_mem_Ioo₂₃ (hx₂ : a₂ < x) (hx₃ : x < a₃) :
   have : 0 < (b₁ + b₂ - 2) * (x - a₃) := mul_pos_of_neg_of_neg this h3
   nlinarith
 
+-- Below the critical rate the field is negative above `a₃`.
 theorem field_μ₁_neg_of_a₃_lt (hx : a₃ < x) : field b₁ b₂ μ₁ x < 0 := by
   rw [h.field_μ₁_eq]
   have h1 : 0 < x - a₁ := by linarith [h.a₁_lt_a₂, h.a₂_lt_a₃]
@@ -237,6 +264,7 @@ theorem field_μ₁_neg_of_a₃_lt (hx : a₃ < x) : field b₁ b₂ μ₁ x < 0
   have : (b₁ + b₂ - 2) * (x - a₃) < 0 := mul_neg_of_neg_of_pos this h3
   nlinarith
 
+-- Above the critical rate the field is positive on `[0, â)`.
 theorem field_μ₂_pos_of_lt_hat (hx0 : 0 ≤ x) (hx : x < â) : 0 < field b₁ b₂ μ₂ x := by
   by_contra hle
   push Not at hle
@@ -247,6 +275,7 @@ theorem field_μ₂_pos_of_lt_hat (hx0 : 0 ≤ x) (hx : x < â) : 0 < field b₁
   have := (h.field_μ₂_eq_zero_iff z hz1).1 hz0
   linarith [hz.2]
 
+-- Above the critical rate the field is negative on `(â, 1]`.
 theorem field_μ₂_neg_of_hat_lt (hx : â < x) (hx1 : x ≤ 1) : field b₁ b₂ μ₂ x < 0 := by
   by_contra hle
   push Not at hle
@@ -257,6 +286,7 @@ theorem field_μ₂_neg_of_hat_lt (hx : â < x) (hx1 : x ≤ 1) : field b₁ b�
   have := (h.field_μ₂_eq_zero_iff z hz1).1 hz0
   linarith [hz.1]
 
+-- The fixed point above the critical rate is positive.
 theorem hat_pos : 0 < â := by
   rcases h.hat_mem.1.lt_or_eq with h0 | h0
   · exact h0
@@ -264,6 +294,7 @@ theorem hat_pos : 0 < â := by
     rw [← h0, field_at_zero] at this
     exact absurd this h.μ₂_pos.ne'
 
+-- The fixed point above the critical rate is below `1`.
 theorem hat_lt_one : â < 1 := by
   rcases h.hat_mem.2.lt_or_eq with h1 | h1
   · exact h1
@@ -569,10 +600,12 @@ namespace IsFixedPointConfig
 variable (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â)
 include h
 
+-- For `b₂ < b₁`, the fixed point `â` lies in `(a₂, a₃)`.
 theorem a₂_lt_hat_and_hat_lt_a₃ (hb : b₂ < b₁) : a₂ < â ∧ â < a₃ := by
   have := h.mirror.a₁_lt_hat_and_hat_lt_a₂ hb
   constructor <;> linarith [this.1, this.2]
 
+-- For `b₁ = b₂`, `â = a₂ = 1/2`.
 theorem hat_eq_half_and_a₂_eq_half (hb : b₁ = b₂) : â = 1 / 2 ∧ a₂ = 1 / 2 := by
   subst hb
   have hhalf : ∀ μ, field b₁ b₁ μ (1 / 2) = 0 := fun μ => by rw [field_half]; ring
@@ -595,6 +628,7 @@ theorem hat_eq_half_and_a₂_eq_half (hb : b₁ = b₂) : â = 1 / 2 ∧ a₂ = 
   · exfalso
     rcases (h.field_μ₁_eq_zero_iff _ m1).1 z1 with f | f | f <;> linarith
 
+-- In every case `a₁ < â`.
 theorem a₁_lt_hat : a₁ < â := by
   rcases lt_trichotomy b₁ b₂ with hb | hb | hb
   · exact (h.a₁_lt_hat_and_hat_lt_a₂ hb).1
@@ -602,7 +636,7 @@ theorem a₁_lt_hat : a₁ < â := by
     exact h.a₁_lt_a₂
   · exact h.a₁_lt_a₂.trans (h.a₂_lt_hat_and_hat_lt_a₃ hb).1
 
-theorem hat_lt_a₃ : â < a₃ := by
+private theorem hat_lt_a₃ : â < a₃ := by
   rcases lt_trichotomy b₁ b₂ with hb | hb | hb
   · exact (h.a₁_lt_hat_and_hat_lt_a₂ hb).2.trans h.a₂_lt_a₃
   · rw [(h.hat_eq_half_and_a₂_eq_half hb).1, ← (h.hat_eq_half_and_a₂_eq_half hb).2]
@@ -614,10 +648,11 @@ end IsFixedPointConfig
 /-- **The order of the fixed points.** In the fixed-point configuration, `a₁ < â < a₂` when
 `b₁ < b₂`, `a₂ < â < a₃` when `b₂ < b₁`, and `â = a₂ = 1/2` when `b₁ = b₂`.
 
-Source: derived here. A. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network
-Dynamics", arXiv:2005.00900v1 (2020), https://doi.org/10.48550/arXiv.2005.00900, Section 2.1, states
-the two orders and `â = a₂` for `b₁ = b₂`, for `μ₁` below and `μ₂` above the critical rate of the
-bifurcation. -/
+Source: A. Y. Vlasic, "Markovian Switching of Mutation Rates in Evolutionary Network Dynamics",
+International Game Theory Review 23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018;
+numbering of arXiv:2005.00900v1 (the version read), Section 2.1, which states the two orders and
+`â = a₂` for `b₁ = b₂`, for `μ₁` below and `μ₂` above the critical rate of the bifurcation; their
+derivation from the zero sets and the value `1/2` are derived here. -/
 theorem IsFixedPointConfig.order (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a₁ a₂ a₃ â) :
     (b₁ < b₂ → a₁ < â ∧ â < a₂) ∧ (b₂ < b₁ → a₂ < â ∧ â < a₃) ∧
       (b₁ = b₂ → â = 1 / 2 ∧ a₂ = 1 / 2) :=
@@ -625,11 +660,12 @@ theorem IsFixedPointConfig.order (h : IsFixedPointConfig b₁ b₂ μ₁ μ₂ a
 
 /-! ### The flows of the regimes -/
 
-theorem exists_lipschitzOnWith_field (b₁ b₂ μ : ℝ) :
+private theorem exists_lipschitzOnWith_field (b₁ b₂ μ : ℝ) :
     ∃ K, LipschitzOnWith K (field b₁ b₂ μ) (Icc 0 1) :=
   (locallyLipschitz_field b₁ b₂ μ).locallyLipschitzOn.exists_lipschitzOnWith_of_compact
     isCompact_Icc
 
+-- A solution of `x' = Y_μ(x)` on `t ≥ 0` from `y ∈ [0, 1]` stays in `[0, 1]`.
 theorem exists_flow {μ y : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) :
     ∃ x : ℝ → ℝ, x 0 = y ∧ (∀ t ∈ Ici (0 : ℝ), x t ∈ Icc (0 : ℝ) 1) ∧
       ∀ t ∈ Ici (0 : ℝ), HasDerivAt x (field b₁ b₂ μ (x t)) t := by
@@ -637,14 +673,16 @@ theorem exists_flow {μ y : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc 
   exact MathlibExt.Analysis.ODE.exists_forall_hasDerivAt_mem_Icc zero_le_one hK
     (by rw [field_at_zero]; exact hμ.1) (by rw [field_at_one]; linarith [hμ.1]) 0 hy
 
-/-- The **flow** of the replicator–mutator field `Y_μ` (`field`) on `[0, 1]`: for `μ ∈ [0, 1]` and
-`y ∈ [0, 1]`, `t ↦ flow b₁ b₂ μ y t` is a chosen solution of `x' = Y_μ(x)` on `t ≥ 0` with
-`x(0) = y` that stays in `[0, 1]`; such a solution is unique (`eq_flow_of_isIntegralCurveOn`), and
-the values at negative times are not specified. For other `μ` or `y` it is the constant `y`.
+/-- **Flow of the replicator–mutator field.** For `μ ∈ [0, 1]` and `y ∈ [0, 1]`,
+`t ↦ flow b₁ b₂ μ y t` is a chosen solution of `x' = Y_μ(x)` (`field`) on `t ≥ 0` with `x(0) = y`
+that stays in `[0, 1]`; its values at negative times are not specified. For other `μ` or `y` it is
+the constant `y`.
 
-Source: introduced here, for the dynamic between the switches of the mutation rate in A. Vlasic,
-"Markovian Switching of Mutation Rates in Evolutionary Network Dynamics", arXiv:2005.00900v1 (2020),
-https://doi.org/10.48550/arXiv.2005.00900, Section 2.2. -/
+Source: introduced here, for the dynamic between the switches of the mutation rate of A. Y. Vlasic,
+"Markovian Switching of Mutation Rates in Evolutionary Network Dynamics", International Game Theory
+Review 23(3) (2021) 2150001, https://doi.org/10.1142/S0219198921500018; numbering of
+arXiv:2005.00900v1 (the version read), Section 2.2, which is stated there for the differential
+equation `x' = Y_μ(x)` on `[0, 1]`. -/
 noncomputable def flow (b₁ b₂ μ y t : ℝ) : ℝ :=
   if h : μ ∈ Icc (0 : ℝ) 1 ∧ y ∈ Icc (0 : ℝ) 1 then
     (exists_flow (b₁ := b₁) (b₂ := b₂) h.1 h.2).choose t
@@ -655,36 +693,40 @@ section Flow
 variable {y : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1)
 include hμ hy
 
-theorem flow_spec : flow b₁ b₂ μ y 0 = y ∧ (∀ t ∈ Ici (0 : ℝ), flow b₁ b₂ μ y t ∈ Icc (0 : ℝ) 1) ∧
+private theorem flow_spec : flow b₁ b₂ μ y 0 = y ∧ (∀ t ∈ Ici (0 : ℝ), flow b₁ b₂ μ y t ∈ Icc
+    (0 : ℝ) 1) ∧
     ∀ t ∈ Ici (0 : ℝ), HasDerivAt (flow b₁ b₂ μ y) (field b₁ b₂ μ (flow b₁ b₂ μ y t)) t := by
   have e : flow b₁ b₂ μ y = (exists_flow (b₁ := b₁) (b₂ := b₂) hμ hy).choose := by
     funext t; simp only [flow, dite_eq_left_of_eq_true (eq_true (And.intro hμ hy))]
   rw [e]
   exact (exists_flow hμ hy).choose_spec
 
+-- The flow starts at `y`.
 theorem flow_zero : flow b₁ b₂ μ y 0 = y := (flow_spec hμ hy).1
 
+-- The flow stays in `[0, 1]`.
 theorem flow_mem {t : ℝ} (ht : 0 ≤ t) : flow b₁ b₂ μ y t ∈ Icc (0 : ℝ) 1 :=
   (flow_spec hμ hy).2.1 t ht
 
-theorem hasDerivAt_flow {t : ℝ} (ht : 0 ≤ t) :
+private theorem hasDerivAt_flow {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (flow b₁ b₂ μ y) (field b₁ b₂ μ (flow b₁ b₂ μ y t)) t := (flow_spec hμ hy).2.2 t ht
 
-theorem isIntegralCurveOn_flow :
+private theorem isIntegralCurveOn_flow :
     IsIntegralCurveOn (flow b₁ b₂ μ y) (fun _ => field b₁ b₂ μ) (Ici 0) :=
   fun _t ht => (hasDerivAt_flow hμ hy ht).hasDerivWithinAt
 
+-- The flow is continuous on `[0, ∞)`.
 theorem continuousOn_flow : ContinuousOn (flow b₁ b₂ μ y) (Ici 0) :=
   fun _t ht => (hasDerivAt_flow hμ hy ht).continuousAt.continuousWithinAt
 
 -- Any solution on `[0, ∞)` from `y` is the flow.
-theorem eq_flow_of_isIntegralCurveOn {x : ℝ → ℝ}
+private theorem eq_flow_of_isIntegralCurveOn {x : ℝ → ℝ}
     (hx : IsIntegralCurveOn x (fun _ => field b₁ b₂ μ) (Ici 0)) (hx0 : x 0 = y) {t : ℝ}
     (ht : 0 ≤ t) : x t = flow b₁ b₂ μ y t :=
   MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn (locallyLipschitz_field b₁ b₂ μ) hx
     (isIntegralCurveOn_flow hμ hy) (by rw [hx0, flow_zero hμ hy]) ht
 
-theorem flow_add {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
+private theorem flow_add {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     flow b₁ b₂ μ y (s + t) = flow b₁ b₂ μ (flow b₁ b₂ μ y s) t := by
   have hys := flow_mem (b₁ := b₁) (b₂ := b₂) hμ hy hs
   refine eq_flow_of_isIntegralCurveOn hμ hys (x := fun r => flow b₁ b₂ μ y (s + r)) ?_
@@ -810,6 +852,7 @@ theorem flow_antitoneOn {z : ℝ} (hzy : z ≤ y) (hz : field b₁ b₂ μ z = 0
     rw [flow_one_sub hμ hy ht] at this
     exact ⟨by linarith [this.2], by linarith [this.1]⟩
 
+-- The decreasing flow does not reach the zero it decreases towards.
 theorem lt_flow {z : ℝ} (hzy : z < y) (hz0 : 0 ≤ z) (hz : field b₁ b₂ μ z = 0)
     (hneg : ∀ w ∈ Ioc z y, field b₁ b₂ μ w < 0) {t : ℝ} (ht : 0 ≤ t) :
     z < flow b₁ b₂ μ y t := by
@@ -822,6 +865,7 @@ theorem lt_flow {z : ℝ} (hzy : z < y) (hz0 : 0 ≤ z) (hz : field b₁ b₂ μ
   rw [flow_one_sub hμ hy ht] at this
   linarith
 
+-- Crossing time of the decreasing flow, the mirror of `le_flow`.
 theorem flow_le {z w c : ℝ} (hzy : z ≤ y) (hz : field b₁ b₂ μ z = 0)
     (hneg : ∀ v ∈ Ioc z y, field b₁ b₂ μ v < 0) (hc : 0 < c)
     (hcw : ∀ v ∈ Icc w y, field b₁ b₂ μ v ≤ -c) {t : ℝ} (ht0 : 0 ≤ t) (ht : (y - w) / c ≤ t) :
