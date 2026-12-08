@@ -33,22 +33,25 @@ namespace MathlibExt.Complexity.HomomorphismTest
 
 variable {G H : Type*} [AddCommGroup G] [AddCommGroup H] [Fintype G] [DecidableEq H]
 
-/-- The independent uniform pairs on which the addition equation fails:
-$\{(x,y) \mid f(x+y) \ne f(x)+f(y)\}$. -/
+/-- For a map $f : G \to H$ from a finite abelian group to an abelian group, the independent uniform
+pairs on which the addition equation fails: $\{(x,y) \mid f(x+y) \ne f(x)+f(y)\}$. -/
 def rejects (f : G → H) : Finset (G × G) :=
   Finset.univ.filter fun p => f (p.1 + p.2) ≠ f p.1 + f p.2
 
-/-- The rejection probability of the homomorphism test on two independent inputs:
+/-- For a map $f : G \to H$ from a finite abelian group, the rejection probability of the
+homomorphism test on two independent inputs:
 $\lvert \mathrm{rejects}(f) \rvert / \lvert G \rvert^2$. -/
 def rejectionRate (f : G → H) : ℚ := ((rejects f).card : ℚ) / Fintype.card (G × G)
 
-/-- The vote from translate `y` for the corrected value at `x`: $f(x+y) - f(y)$. -/
+/-- For a map $f : G \to H$, the vote from translate `y` for the corrected value at `x`:
+$f(x+y) - f(y)$. -/
 def vote (f : G → H) (x y : G) : H := f (x + y) - f y
 
-/-- The inputs casting a specified vote: $\{y \mid \mathrm{vote} = v\}$. -/
+/-- For a map $f : G \to H$, an input $x \in G$ and a value $v \in H$, the inputs casting the
+vote $v$ at $x$: $\{y \mid \mathrm{vote} = v\}$. -/
 def voters (f : G → H) (x : G) (v : H) : Finset G := Finset.univ.filter fun y => vote f x y = v
 
-/-- `g` is a plurality choice for `f`: for every `x` and `v`,
+/-- For maps $f, g : G \to H$, `g` is a plurality choice for `f`: for every `x` and `v`,
 $\lvert \mathrm{voters}(f, x, v) \rvert \le \lvert \mathrm{voters}(f, x, g(x)) \rvert$.
 Any most frequent value is allowed; no order or tie breaker on the codomain is required. -/
 def IsPlurality (f : G → H) (g : G → H) : Prop :=
@@ -64,7 +67,7 @@ theorem exists_plurality [Finite H] (f : G → H) : ∃ g, IsPlurality f g := by
     exact ⟨w, fun v => hw v (Finset.mem_univ _)⟩
   exact ⟨fun x => (h x).choose, fun x => (h x).choose_spec⟩
 
-/-- Fraction of inputs on which two functions disagree:
+/-- Fraction of inputs on which two functions $f, g : G \to H$ disagree:
 $\lvert \{x \mid f(x) \ne g(x)\} \rvert / \lvert G \rvert$. -/
 def distance (f g : G → H) : ℚ :=
   ((Finset.univ.filter fun x => f x ≠ g x).card : ℚ) / Fintype.card G
@@ -75,7 +78,8 @@ private def disagreementCount (f : G → H) (φ : G →+ H) : ℕ :=
 private theorem attainable (f : G → H) : ∃ c : ℕ, ∃ φ : G →+ H, disagreementCount f φ = c :=
   ⟨_, 0, rfl⟩
 
-/-- Relative distance to the closest additive homomorphism: the minimum of
+/-- For a map $f : G \to H$, the relative distance to the closest additive homomorphism: the
+minimum of
 $\lvert \{x \mid f(x) \ne \varphi(x)\} \rvert / \lvert G \rvert$ over additive homomorphisms
 $\varphi : G \to H$. -/
 noncomputable def distanceToHom (f : G → H) : ℚ := by
@@ -158,8 +162,8 @@ private theorem agreeing_votes_bound (f : G → H) {g : G → H} (hg : IsPlurali
         exact Prod.ext ((Finset.mem_filter.mp hp).2.trans (Finset.mem_filter.mp hq).2.symm) hbd
     _ = _ := by simp
 
-/-- For a plurality choice `g` ($\mathrm{IsPlurality}(f, g)$) and every fixed input `x`, the
-winning vote $g(x)$ has frequency at least $1 - 2\varepsilon$, where
+/-- For a map $f : G \to H$, a plurality choice `g` ($\mathrm{IsPlurality}(f, g)$) and every fixed
+input `x`, the winning vote $g(x)$ has frequency at least $1 - 2\varepsilon$, where
 $\varepsilon = \mathrm{rejectionRate}(f)$, even when the error is large and plurality values can
 tie. -/
 theorem plurality_frequency (f : G → H) {g : G → H} (hg : IsPlurality f g) (x : G) :
