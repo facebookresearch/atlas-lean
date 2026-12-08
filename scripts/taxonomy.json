@@ -25570,6 +25570,7 @@
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
   "WantedExt/Biology/PerceptualResourceAdvectionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/PerfectPhylogenyMixtureWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Nested perfect phylogeny mixtures"},
+  "WantedExt/Biology/PermutationSymmetryWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Symmetry and network observability"},
   "WantedExt/Biology/PerturbedLaplacianInverseWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Monotone systems and sign consistency"},
   "WantedExt/Biology/PhaseFreeIBDWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "WantedExt/Biology/PhaseTypeSpeciationWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
