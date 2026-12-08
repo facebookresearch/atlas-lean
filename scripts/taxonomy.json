@@ -30856,6 +30856,7 @@
   "WantedExt/GroupTheory/BinaryNilpotentProductKourovka1Problem39Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Locally nilpotent groups"},
   "WantedExt/GroupTheory/BiprimitivelyFinitePeriodicPartKourovka6Problem57Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Finiteness conditions in periodic groups"},
   "WantedExt/GroupTheory/BlockLatticeVarietyFiniteLatticesKourovka9Problem62Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Block lattices of groups"},
+  "WantedExt/GroupTheory/BoundedSingularCohomologyWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Bounded cohomology of groups"},
   "WantedExt/GroupTheory/BoundedUnipotentGroupStableKourovka2Problem63Wanted": {"to": "GroupTheory/linear-groups", "title": "Stable groups of linear automorphisms"},
   "WantedExt/GroupTheory/BraidDerivedNotCommutatorKourovka6Problem22Wanted": {"to": "GroupTheory/presentations-and-decision-problems/braid-and-artin", "title": "Commutators in braid groups"},
   "WantedExt/GroupTheory/BreadthGeneratorsPGroupKourovka4Problem69Wanted": {"to": "GroupTheory/conjugacy-classes", "title": "Breadth of a finite group"},
