@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Order.Filter.Extr
@@ -33,16 +32,14 @@ minimum.
 
 * `largestExcess v hcard x`: the largest excess of a proper nonempty coalition at `x`.
 * `leastCore v hcard`: the efficient payoff vectors minimizing `largestExcess v hcard`.
-* `leastCoreValue v hcard`: the minimum of `largestExcess v hcard` over the efficient payoff
-  vectors.
 
 ## Main results
 
 * `exists_isMinOn_largestExcess`: the minimum is attained, so the least core is nonempty.
-* `leastCore_linearProgram`: the least-core value is the optimal value of the least-core linear
-  program, whose optimal payoff vectors are the least core; the strong `t`-core is nonempty
-  exactly when `t` is at least the least-core value; and the core is nonempty exactly when the
-  least-core value is at most `0`.
+* `leastCore_linearProgram`: the minimum, the least-core value, is the optimal value of the
+  least-core linear program, whose optimal payoff vectors are the least core; the strong `t`-core
+  is nonempty exactly when `t` is at least the least-core value; and the core is nonempty exactly
+  when the least-core value is at most `0`.
 
 The declarations keep the names under which `WantedExt` stated `largestExcess` and `leastCore`.
 
@@ -99,24 +96,6 @@ def leastCore (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player) :
   ⟨{x | x ∈ preimputations v ∧ ∀ y : Player → ℝ, y ∈ preimputations v →
       largestExcess v hcard x ≤ largestExcess v hcard y}, fun _ => Iff.rfl⟩
 
-/-- **Least-core value.** Let $v$ be a normalized transferable-utility game on a finite set $N$
-of at least two players, and for an efficient payoff vector $x$, one with
-$\sum_{i \in N} x_i = v(N)$, let $\mu_v(x)$ be the largest excess
-$v(S) - \sum_{i \in S} x_i$ of a proper nonempty coalition $S$. The least-core value
-$\varepsilon_0(v)$ is the infimum of $\mu_v(x)$ over the efficient payoff vectors $x$; by
-`exists_isMinOn_largestExcess` it is attained, so it is their minimum.
-
-Source: introduced here, for the smallest $\varepsilon^*$ for which the set of efficient payoff
-vectors at which every proper nonempty coalition has excess at most $\varepsilon^*$ is nonempty,
-of M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of cooperative
-games*, Mathematical Programming 190 (2021), 135–170, Section 2.1, and the minimum $\varepsilon$
-of C. Li and V. Conitzer, *Cooperative Game Solution Concepts That Maximize Stability under
-Noise*, AAAI 2015, Definition 1 (the published versions, open access, the versions read), which
-are defined there as the smallest slack with a nonempty relaxed core; `leastCore_linearProgram`
-shows that the two agree. -/
-noncomputable def leastCoreValue (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player) : ℝ :=
-  sInf (largestExcess v hcard '' preimputations v)
-
 /-! ### The largest excess -/
 
 -- A payoff vector meets every proper nonempty coalition's constraint with slack `t` exactly when
@@ -160,10 +139,9 @@ private theorem excess_singleton_le (v : CoopGame Player) (hcard : 2 ≤ Fintype
 finite set $N$ of at least two players. For an efficient payoff vector $x$, one with
 $\sum_{i \in N} x_i = v(N)$, let $\mu_v(x)$ be the largest excess $v(S) - \sum_{i \in S} x_i$
 of a proper nonempty coalition $S$. Then:
-1. some efficient $x^*$ has $\mu_v(x^*) \le \mu_v(y)$ for every efficient $y$;
-2. hence the least core, the set of such $x^*$, is nonempty;
-3. and the least-core value $\varepsilon_0(v)$, the infimum of $\mu_v$ over the efficient
-   payoff vectors, is its minimum.
+1. some efficient $x^*$ has $\mu_v(x^*) \le \mu_v(y)$ for every efficient $y$, so $\mu_v$ has a
+   minimum over the efficient payoff vectors, the least-core value $\varepsilon_0(v)$;
+2. hence the least core, the set of such $x^*$, is nonempty.
 
 Source's version: Benedek, Fliege and Nguyen state that least-core payoff vectors always exist
 (Section 1), and define the least core with the smallest slack for which the relaxed core is
@@ -179,8 +157,7 @@ Solution Concepts That Maximize Stability under Noise*, AAAI 2015, Definition 1 
 version, open access, the version read). -/
 theorem exists_isMinOn_largestExcess (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player) :
     (∃ x ∈ preimputations v, IsMinOn (largestExcess v hcard) (preimputations v) x) ∧
-      (leastCore v hcard).1.Nonempty ∧
-      IsLeast (largestExcess v hcard '' preimputations v) (leastCoreValue v hcard) := by
+      (leastCore v hcard).1.Nonempty := by
   set μ := largestExcess v hcard with hμ
   have hcont : Continuous μ := continuous_largestExcess v hcard
   have hn : (Fintype.card Player : ℝ) ≠ 0 := by
@@ -224,20 +201,16 @@ theorem exists_isMinOn_largestExcess (v : CoopGame Player) (hcard : 2 ≤ Fintyp
     rcases le_or_gt (μ y) c with hyc | hyc
     · exact hmin ⟨hy, hyc⟩
     · exact hxsc.trans hyc.le
-  have hleast : IsLeast (μ '' preimputations v) (μ xs) :=
-    ⟨⟨xs, hxsPI, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hglobal y hy⟩
-  refine ⟨⟨xs, hxsPI, fun y hy => hglobal y hy⟩, ⟨xs, ((leastCore v hcard).2 xs).mpr
-    ⟨hxsPI, hglobal⟩⟩, ?_⟩
-  unfold leastCoreValue
-  rw [← hμ, hleast.csInf_eq]
-  exact hleast
+  exact ⟨⟨xs, hxsPI, fun y hy => hglobal y hy⟩, ⟨xs, ((leastCore v hcard).2 xs).mpr
+    ⟨hxsPI, hglobal⟩⟩⟩
 
 /-! ### The least-core linear program -/
 
 /-- **Least-core linear program and core feasibility.** Let $v$ be a normalized
 transferable-utility game on a finite set $N$ of at least two players, and let
 $\varepsilon_0(v)$ be its least-core value, the minimum over the efficient payoff vectors $x$ of
-the largest excess $v(S) - \sum_{i \in S} x_i$ of a proper nonempty coalition $S$. Consider the
+the largest excess $v(S) - \sum_{i \in S} x_i$ of a proper nonempty coalition $S$, which exists
+by the attainment of the least-core value. Consider the
 linear program with unrestricted real variables $x_i$ and $t$:
 $$\min t \quad\text{subject to}\quad \sum_{i \in N} x_i = v(N),\qquad
   \sum_{i \in S} x_i + t \ge v(S) \quad (\varnothing \ne S \subsetneq N).$$
@@ -257,7 +230,7 @@ Source's version: Benedek, Fliege and Nguyen define the least core as the relaxe
 smallest slack $\varepsilon^*$ for which it is nonempty (Section 2.1), and Li and Conitzer as the
 nonempty relaxed core with the minimum slack, which can be positive or nonpositive, depending on
 whether the core is empty or not (Definition 1). Derived here: the description by the linear
-program, and the criteria 3 and 4 for the least-core value defined as the minimum of the largest
+program, and the criteria 3 and 4 for the least-core value as the minimum of the largest
 excess.
 
 Source: M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of
@@ -265,22 +238,22 @@ cooperative games*, Mathematical Programming 190 (2021), 135–170, Sections 1 a
 published version, open access, the version read); C. Li and V. Conitzer, *Cooperative Game
 Solution Concepts That Maximize Stability under Noise*, AAAI 2015, Definition 1 (the published
 version, open access, the version read). -/
-theorem leastCore_linearProgram (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player) :
+theorem leastCore_linearProgram (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player)
+    {ε₀ : ℝ} (hε₀ : IsLeast (largestExcess v hcard '' preimputations v) ε₀) :
     IsLeast {t | ∃ x : Player → ℝ, ∑ i, x i = v.charFun Set.univ ∧
-        ∀ S ∈ properCoalitions, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i + t}
-      (leastCoreValue v hcard) ∧
+        ∀ S ∈ properCoalitions, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i + t} ε₀ ∧
     (∀ x : Player → ℝ, (∑ i, x i = v.charFun Set.univ ∧ ∀ S ∈ properCoalitions,
-        v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i + leastCoreValue v hcard) ↔
-      x ∈ (leastCore v hcard).1) ∧
-    (∀ t : ℝ, (strongEpsilonCore v t).Nonempty ↔ leastCoreValue v hcard ≤ t) ∧
-    ((∃ x, BondarevaShapleyWanted.IsCoreAllocation v x) ↔ leastCoreValue v hcard ≤ 0) := by
-  obtain ⟨⟨xs, hxsPI, hmin⟩, -, hleast⟩ := exists_isMinOn_largestExcess v hcard
-  have hε : leastCoreValue v hcard = largestExcess v hcard xs :=
-    hleast.unique ⟨⟨xs, hxsPI, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hmin hy⟩
-  have hlow : ∀ y ∈ preimputations v, leastCoreValue v hcard ≤ largestExcess v hcard y := by
+        v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i + ε₀) ↔ x ∈ (leastCore v hcard).1) ∧
+    (∀ t : ℝ, (strongEpsilonCore v t).Nonempty ↔ ε₀ ≤ t) ∧
+    ((∃ x, BondarevaShapleyWanted.IsCoreAllocation v x) ↔ ε₀ ≤ 0) := by
+  obtain ⟨⟨xs, hxsPI, hε⟩, hlow'⟩ := hε₀
+  have hlow : ∀ y ∈ preimputations v, ε₀ ≤ largestExcess v hcard y :=
+    fun y hy => hlow' ⟨y, hy, rfl⟩
+  have hmin : ∀ y ∈ preimputations v, largestExcess v hcard xs ≤ largestExcess v hcard y := by
     intro y hy
     rw [hε]
-    exact hmin hy
+    exact hlow y hy
+  replace hε : ε₀ = largestExcess v hcard xs := hε.symm
   -- the strong `t`-core is the set of efficient payoff vectors with largest excess at most `t`
   have hcore : ∀ t, ∀ x, x ∈ strongEpsilonCore v t ↔
       x ∈ preimputations v ∧ largestExcess v hcard x ≤ t := by
@@ -288,7 +261,7 @@ theorem leastCore_linearProgram (v : CoopGame Player) (hcard : 2 ≤ Fintype.car
     change (x ∈ preimputations v ∧ ∀ S ∈ properCoalitions, excess v x S ≤ t) ↔ _
     unfold largestExcess
     rw [sup'_le_iff]
-  have h3 : ∀ t : ℝ, (strongEpsilonCore v t).Nonempty ↔ leastCoreValue v hcard ≤ t := by
+  have h3 : ∀ t : ℝ, (strongEpsilonCore v t).Nonempty ↔ ε₀ ≤ t := by
     intro t
     constructor
     · rintro ⟨x, hx⟩

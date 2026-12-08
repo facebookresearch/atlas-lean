@@ -67,8 +67,13 @@ theorem majority_slack_ge (x : Fin 3 → ℝ) (t : ℝ) (hx : ∑ i, x i = major
   linarith
 
 /-- The least-core value of the majority game is `1/3`. -/
-theorem leastCoreValue_majority : leastCoreValue majority two_le_card = 1 / 3 := by
-  have hLP := (leastCore_linearProgram majority two_le_card).1
+theorem isLeast_majority :
+    IsLeast (largestExcess majority two_le_card '' preimputations majority) (1 / 3) := by
+  obtain ⟨⟨x, hx, hmin⟩, -⟩ := exists_isMinOn_largestExcess majority two_le_card
+  have hleast : IsLeast (largestExcess majority two_le_card '' preimputations majority)
+      (largestExcess majority two_le_card x) :=
+    ⟨⟨x, hx, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hmin hy⟩
+  have hLP := (leastCore_linearProgram majority two_le_card hleast).1
   have hthird : IsLeast {t | ∃ x : Fin 3 → ℝ, ∑ i, x i = majority.charFun Set.univ ∧
       ∀ S ∈ properCoalitions, majority.charFun (S : Set (Fin 3)) ≤ ∑ i ∈ S, x i + t}
       (1 / 3) := by
@@ -76,11 +81,11 @@ theorem leastCoreValue_majority : leastCoreValue majority two_le_card = 1 / 3 :=
     · simp [majority, Set.ncard_univ]
     · rintro t ⟨x, hx, h⟩
       exact majority_slack_ge x t hx h
-  exact hLP.unique hthird
+  rwa [hLP.unique hthird] at hleast
 
 /-- The majority game has an empty core. -/
 example : ¬ ∃ x, IsCoreAllocation majority x := by
-  rw [(leastCore_linearProgram majority two_le_card).2.2.2, leastCoreValue_majority]
+  rw [(leastCore_linearProgram majority two_le_card isLeast_majority).2.2.2]
   norm_num
 
 /-- The two-player game worth `1` only to the grand coalition. -/
@@ -91,8 +96,13 @@ noncomputable def unanimity : CoopGame (Fin 2) where
 theorem two_le_card_two : 2 ≤ Fintype.card (Fin 2) := by decide
 
 /-- The least-core value of the two-player unanimity game is `-1/2`, attained by equal halves. -/
-theorem leastCoreValue_unanimity : leastCoreValue unanimity two_le_card_two = -1 / 2 := by
-  have hLP := (leastCore_linearProgram unanimity two_le_card_two).1
+theorem isLeast_unanimity :
+    IsLeast (largestExcess unanimity two_le_card_two '' preimputations unanimity) (-1 / 2) := by
+  obtain ⟨⟨x, hx, hmin⟩, -⟩ := exists_isMinOn_largestExcess unanimity two_le_card_two
+  have hleast : IsLeast (largestExcess unanimity two_le_card_two '' preimputations unanimity)
+      (largestExcess unanimity two_le_card_two x) :=
+    ⟨⟨x, hx, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hmin hy⟩
+  have hLP := (leastCore_linearProgram unanimity two_le_card_two hleast).1
   have hN : unanimity.charFun Set.univ = 1 := by simp [unanimity]
   have hsing : ∀ S ∈ (properCoalitions : Finset (Finset (Fin 2))),
       unanimity.charFun (S : Set (Fin 2)) = 0 := by
@@ -122,21 +132,21 @@ theorem leastCoreValue_unanimity : leastCoreValue unanimity two_le_card_two = -1
       rw [hsing _ (by decide), sum_singleton] at h0 h1
       rw [hN, Fin.sum_univ_two] at hx
       linarith
-  exact hLP.unique hhalf
+  rwa [hLP.unique hhalf] at hleast
 
 /-- The two-player unanimity game has a nonempty core, as its least-core value is negative. -/
 example : ∃ x, IsCoreAllocation unanimity x := by
-  rw [(leastCore_linearProgram unanimity two_le_card_two).2.2.2, leastCoreValue_unanimity]
+  rw [(leastCore_linearProgram unanimity two_le_card_two isLeast_unanimity).2.2.2]
   norm_num
 
 /-- With a nonnegative slack, the optimum of the unanimity game would be `0`, not `-1/2`:
 the strong `0`-core is nonempty, but so is the strong `-1/2`-core. -/
 example : (strongEpsilonCore unanimity (-1 / 2)).Nonempty := by
-  rw [(leastCore_linearProgram unanimity two_le_card_two).2.2.1, leastCoreValue_unanimity]
+  rw [(leastCore_linearProgram unanimity two_le_card_two isLeast_unanimity).2.2.1]
 
 /-- Every game on at least two players has a nonempty least core. -/
 example {Player : Type*} [Fintype Player] [DecidableEq Player] (v : CoopGame Player)
     (hcard : 2 ≤ Fintype.card Player) : (leastCore v hcard).1.Nonempty :=
-  (exists_isMinOn_largestExcess v hcard).2.1
+  (exists_isMinOn_largestExcess v hcard).2
 
 end MathlibExt.GameTheory.LeastCoreTests
