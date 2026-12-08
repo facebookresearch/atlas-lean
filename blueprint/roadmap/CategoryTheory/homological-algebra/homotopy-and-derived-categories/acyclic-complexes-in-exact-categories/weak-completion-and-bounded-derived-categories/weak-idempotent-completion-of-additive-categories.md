@@ -28,6 +28,6 @@ these kernels of retractions. Thus this is the smallest such subcategory.
 
 ## Sources
 
-- T. Bühler, *Exact Categories*, Expositiones Mathematicae 28 (2010), 1–69 — [published article](https://doi.org/10.1016/j.exmath.2009.04.004); Remark 7.8 for weak completion and §§6.3–6.4 for the ambient idempotent completion.
-- R. Henrard and A.-C. Van Roosmalen, *On the obscure axiom for one-sided exact categories*, Journal of Pure and Applied Algebra 228 (2024), 107635 — [published article](https://doi.org/10.1016/j.jpaa.2024.107635); Remark 2.18, the complement description ([checked author version](https://arxiv.org/abs/2010.11293v1)).
-- R. Henrard and A.-C. Van Roosmalen, *Derived categories of (one-sided) exact categories and their localizations*, [arXiv:1903.12647v3](https://arxiv.org/abs/1903.12647v3), Definition A.9 and Proposition A.11, with the complementary idempotent $1-sr$.
+- T. Bühler, *Exact Categories*, Expositiones Mathematicae 28 (2010), 1–69 — [published article](https://doi.org/10.1016/j.exmath.2009.04.004); §6.3–6.4 for the ambient idempotent completion and Remark 7.8 for the weak-completion universal property ([checked author version](https://arxiv.org/pdf/0811.1480v2), pp. 20 and 25).
+- R. Henrard and A.-C. Van Roosmalen, *On the obscure axiom for one-sided exact categories*, Journal of Pure and Applied Algebra 228 (2024), 107635 — [published article](https://doi.org/10.1016/j.jpaa.2024.107635); §2.4 and Remark 2.18 for the kernels of retractions and the complement description ([checked author version](https://arxiv.org/pdf/2010.11293v1), p. 7). The idempotent $1-sr$ is the projection onto that kernel.
+- R. Henrard and A.-C. Van Roosmalen, *Derived categories of (one-sided) exact categories and their localizations*, [arXiv:1903.12647v3](https://arxiv.org/abs/1903.12647v3), Definition A.9 and Proposition A.11, for the same complementary-idempotent model.
