@@ -246,7 +246,8 @@ theorem exists_notMem_sUnion_diff_chain {G : Set (Finset Atom)} (hG : G ∈ chai
 /-- **Pointwise cover minimality of `chain a n`.** Removing any member `G ∈ chain a n` leaves a
 subfamily whose union is not `Set.univ`.
 
-Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7, for `n ≥ 2`;
+the cases `n = 0` and `n = 1` are derived here. -/
 theorem sUnion_diff_chain_ne_univ {G : Set (Finset Atom)} (hG : G ∈ chain a n) :
     ⋃₀ ((↑(chain a n) : Set (Set (Finset Atom))) \ {G}) ≠ Set.univ := by
   obtain ⟨F, hF, -⟩ := exists_notMem_sUnion_diff_chain hG
