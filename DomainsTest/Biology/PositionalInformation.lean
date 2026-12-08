@@ -36,8 +36,7 @@ example (mean noise : ℝ → ℝ) (x : ℝ) (h : deriv mean x = 0) :
 /-- For the affine profile `2 x + 1` the positional error is the noise over the slope `2`. -/
 example (σ x : ℝ) : positionalError (fun y => 2 * y + 1) (fun _ => σ) x = σ / 2 := by
   have h : deriv (fun y : ℝ => 2 * y + 1) x = 2 := by
-    have := (((hasDerivAt_id x).const_mul (2 : ℝ)).add_const (1 : ℝ)).deriv
-    simpa using this
+    simp
   norm_num [positionalError, h]
 
 /-- A zero conditional density has zero marginal density. -/
