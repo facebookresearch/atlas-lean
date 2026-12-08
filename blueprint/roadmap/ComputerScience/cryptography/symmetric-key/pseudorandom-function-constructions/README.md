@@ -1,6 +1,12 @@
 # Pseudorandom Function Constructions
 
 - [Naor–Reingold pseudorandom function](naor-reingold-prf.md)
+- [Bounded Input](bounded-input.md)
+- [Prefix Free Distinguisher](prefix-free-distinguisher.md)
+- [Prefix Free PRFSecure](prefix-free-prfsecure.md)
+- [Append Block](append-block.md)
+- [Extendable](extendable.md)
+- [Extendable prefix-free pseudorandom function](extendable-prefix-free-prf.md)
 - [Prefix-free pseudorandom function](prefix-free-pseudorandom-function.md)
 - [Pseudorandom coins derived from a pseudorandom function](pseudorandom-coins-from-a-prf.md)
 - [Several independent keys of a pseudorandom function](multi-key-prf-hybrid.md)
@@ -9,7 +15,9 @@
 - [The cascade construction is a prefix-free pseudorandom function](cascade-is-a-prefix-free-prf.md)
 - [The Naor–Reingold function is a PRF under DDH](naor-reingold-prf-security-under-ddh.md)
 - [Prepending the key to a random oracle gives a PRF](prepend-key-prf-in-the-random-oracle-model.md)
+- [Has Prefix Free Queries](has-prefix-free-queries.md)
 - [A prefix-free PRF composed with a prefix-free encoding is a variable-length PRF](prefix-free-prf-with-prefix-free-encoding.md)
 - [Selected-product formula for Naor–Reingold evaluation](eval-eq-pow.md)
 - [Injectivity, proper prefixes and the length bound](is-bounded-prefix-free-encoding-iff.md)
 - [Prepending the block count](is-bounded-prefix-free-encoding-prepend.md)
+- [Naor–Reingold construction with evaluation cost and universal hashing](evaluation.md)

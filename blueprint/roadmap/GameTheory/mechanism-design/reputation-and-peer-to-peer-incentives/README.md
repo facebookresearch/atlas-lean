@@ -10,6 +10,10 @@
 - [Root Gap](root-gap.md)
 - [Lower](lower.md)
 - [Upper](upper.md)
+- [Agreement Prob](agreement-prob.md)
+- [Expected Payment](expected-payment.md)
+- [Expected Payment eq](expected-payment-eq.md)
+- [Expected Payment eq zero of constant](expected-payment-eq-zero-of-constant.md)
 
 ## Weeks 6 to 10 of the course
 

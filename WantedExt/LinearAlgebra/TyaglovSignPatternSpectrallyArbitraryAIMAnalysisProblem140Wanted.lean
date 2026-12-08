@@ -29,7 +29,7 @@ namespace MathlibExt.LinearAlgebra.TyaglovSignPatternSpectrallyArbitraryAIMAnaly
 /-!
 Source: AimPL: Stability and hyperbolicity, Section 2 (Matrix Theory), Problem 2.4 [M. Tyaglov],
 American Institute of Mathematics problem lists, http://aimpl.org/hyperbolicpoly/2/. UnsolvedMath
-record UM-20000608 (`AIM-ANALYSIS-0140`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20000608 (`AIM-ANALYSIS-0140`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading: `det(A - λI)` of an `n × n` real matrix has degree `n` and leading coefficient `(-1)ⁿ`, so
 'any real polynomial' is read in its normalized form: for every `n ≥ 2`, every real polynomial of
