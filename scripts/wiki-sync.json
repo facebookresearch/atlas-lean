@@ -190721,6 +190721,7 @@
 "WantedExt.Biology.MultilayerPageRankWanted.matrixSpectralRadius": "24725d0db682d77f",
 "WantedExt.Biology.MultilayerPageRankWanted.multicens_convergence": "c460d4c49f6acf4a",
 "WantedExt.Biology.MultilayerPageRankWanted.queryIndicator": "c68c4f21b2e3aa95",
+"WantedExt.Biology.MultiscaleR0.multiscale_R0": "bda713f279c84047",
 "WantedExt.Biology.MultisensoryCausalInferenceWanted.causal_inference_likelihoods_and_estimates": "27eb16422af39c22",
 "WantedExt.Biology.MultisensoryCausalInferenceWanted.jointPosterior": "daffba7ef54fc08a",
 "WantedExt.Biology.MultisensoryCausalInferenceWanted.jointPrior": "ff230186f64d0f21",
