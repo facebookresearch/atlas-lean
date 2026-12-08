@@ -105,7 +105,7 @@ noncomputable def outgoingCount {V : Type*} [Fintype V] (d t : ℕ) (a : V) : �
   classical
   exact (Finset.univ.filter (fun e : PowerEdge V d t => e.1 = a)).card
 
-/-- **Powering a constraint graph along killed random walks.** Let `G` be a constraint graph on a
+/-- **Properties of the killed-walk power of a constraint graph.** Let `G` be a constraint graph on a
 finite vertex set with `d` ports per vertex, and let `t ≥ 1`. There are coordinates `c` that inject
 each radius-`t` neighbourhood into `Fin ((d + 1) ^ t)` such that:
 * the opinion of an alphabet symbol `A` at `a` about `w` is `some (A (c a w))` when `w` lies within
