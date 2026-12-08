@@ -2,7 +2,7 @@
 
 Fix an integer $m\ge1$. For every finite $t\ge1$, there is a finite planar set $P$ for which the graph $YY_{2m+1}(P)$ is not a geometric $t$-spanner. The number of sectors is fixed as the point sets in the counterexample family vary. Use the convention of Jin, Li and Zhan's Definitions 2–3: sectors exclude their starting ray and include their ending ray, and incoming arcs are pruned before taking the undirected graph.
 
-Consequently there is no cone-count threshold above which **every** count admits a stretch constant depending only on the count: odd counts occur above every threshold. This does not contradict the [large-even result](large-even-yao-yao-graphs-are-spanners.md).
+Jin, Li and Zhan (SoCG 2018, §1, p. 49:3) write that Conjecture 4 “is false for odd Yao-Yao graphs”.
 
 ## Depends on
 

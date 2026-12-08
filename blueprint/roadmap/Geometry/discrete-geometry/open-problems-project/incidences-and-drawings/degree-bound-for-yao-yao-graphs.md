@@ -9,7 +9,7 @@ For every $k\ge1$ and every finite set $P$ of distinct planar sites, the degree 
 
 ## Proof depends on
 
-Before orientations are forgotten, each site has at most $k$ outgoing arcs because there was at most one choice in each of its own sectors and pruning only removes arcs. It has at most $k$ retained incoming arcs because the second pass keeps at most one per sector at that site. Each undirected neighbor accounts for at least one incoming or outgoing arc, and an opposite pair only contributes one neighbor. Hence the degree is at most $k+k$.
+None.
 
 ## Sources
 
