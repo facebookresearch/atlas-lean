@@ -114,7 +114,7 @@
     },
     {
       "path": "OpenConjectures/Combinatorics/OddLatinSquareTransversal/Statement.lean",
-      "imported_sha256": "da5e410bf88ff1dcbd279ec0011a0b26155398dab32c50703a4da345a6787453",
+      "imported_sha256": "2b63c60dc11a110383284ef99da75dbae2f17ca8af6b2bbbfddf1283eacb1fca",
       "statements": [
         "OpenConjectures.Combinatorics.OddLatinSquareTransversal.conjecture"
       ],

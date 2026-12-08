@@ -69,7 +69,8 @@ structure LatinSquare (n : ℕ) where
 def IsTransversal {n : ℕ} (L : LatinSquare n) (σ : Fin n → Fin n) : Prop :=
   Function.Injective σ ∧ Function.Injective (fun i => L.mat i (σ i))
 
-/-- Every Latin square of odd order admits a full transversal. -/
+/-- Ryser's conjecture: every Latin square of odd order n has a full transversal, that is, n cells
+in distinct rows and distinct columns that carry distinct symbols. -/
 def conjecture : Prop :=
   ∀ n : ℕ, Odd n → ∀ L : LatinSquare n, ∃ σ : Fin n → Fin n, IsTransversal L σ
 
