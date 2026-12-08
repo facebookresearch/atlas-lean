@@ -25,7 +25,8 @@ namespace MathlibExt.GraphTheory.ChromaticNumberCommonVertexCyclesErdosProblem64
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #641, https://www.erdosproblems.com/641 (status
-DISPROVED). UnsolvedMath record UM-30006964 (`EP-641`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006964 (`EP-641`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Cycles are closed walks with `Walk.IsCycle`; `k` cycles are on the same vertex set when their
 supports coincide, and edge-disjoint when no edge lies on two of them. Graphs are on `Fin n`;

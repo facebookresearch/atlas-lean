@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.AlephOneChromaticCyclesThroughEdgeErdosProblem7
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #737, https://www.erdosproblems.com/737 (status
-PROVED). UnsolvedMath record UM-30007002 (`EP-737`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007002 (`EP-737`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Chromatic number `ℵ₁` is stated through colourings: no proper colouring by `ℕ`, and a proper
 colouring by a type of cardinality `ℵ₁`. Vertex types are in `Type`. A cycle of length `n`

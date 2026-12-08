@@ -10,3 +10,5 @@ contigs through iterated greedy weighted matchings.
 ## Sources
 
 - J. Ghurye, A. Rhie, B. P. Walenz et al., "Integrating Hi-C links with assembly graphs for chromosome-scale assembly", *PLoS Computational Biology* 15 (2019) e1007273, <https://doi.org/10.1371/journal.pcbi.1007273> (PMC6719893), Methods, "Scaffold graph construction" and "Contig layout".
+
+- [Retained best-buddy edges form a matching and are computed in linear time](best-buddy-weight-spec.md)

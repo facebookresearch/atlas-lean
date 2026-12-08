@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.NonPassableVarietyKourovka8Problem26Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.26 (A. V.
-Kuznetsov). UnsolvedMath record UM-00700478 (`KOU-8.26`), dataset ulamai/UnsolvedMath v1.8.0.
+Kuznetsov). UnsolvedMath record UM-00700478 (`KOU-8.26`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Subvarieties of the variety with laws `V` are given by their laws, the fully invariant subgroups `U
 ≥ V` of `FreeGroup ℕ` (`IsFullyInvariant` of Kourovka 3.53);
