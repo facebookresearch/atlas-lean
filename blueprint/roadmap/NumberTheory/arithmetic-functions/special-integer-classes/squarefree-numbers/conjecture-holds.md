@@ -1,4 +1,4 @@
-# Erdős Problem 844 is true
+# Erdős Problem 844, as a statement
 
 For every natural number $N$, the largest size of a set
 $A \subseteq \{1, \dots, N\}$ such that $ab$ is not squarefree for all $a, b \in A$ (including

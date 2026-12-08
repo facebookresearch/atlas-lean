@@ -38,7 +38,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open RevenueCurveLaw
 
-/-- The bare price revenue `C(r, p) = p (1 - ∏ᵢ (1 - Pr[valueᵢ ≥ p]))`. -/
+/-- The bare price functional `p * (1 - ∏ i ∈ t, (1 - sellQuantile (rr i) p))` built from
+`sellQuantile`; for valid revenue curves this is the expected anonymous posted-price revenue. -/
 noncomputable def barePrice {ι : Type*} (t : Finset ι) (rr : ι → ℝ → ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i ∈ t, (1 - sellQuantile (rr i) p))
 
@@ -64,7 +65,8 @@ theorem ValidCurve.scale {r : ℝ → ℝ} (hA : 0 < A) (h : ValidCurve r) :
   refine (hr.smul (inv_nonneg.2 hA.le)).congr fun q _ => ?_
   simp [scaleCurve, div_eq_inv_mul]
 
-/-- The sale set of `r / A` at `p` is the sale set of `r` at `A p`. -/
+/-- For `A > 0`, any curve `r`, and any price `p`, the sale set of `scaleCurve A r` at `p`
+equals the sale set of `r` at `A * p`. -/
 theorem sellSet_scale (hA : 0 < A) (r : ℝ → ℝ) (p : ℝ) :
     sellSet (scaleCurve A r) p = sellSet r (A * p) := by
   ext q
@@ -86,7 +88,8 @@ theorem virtualCDF_scale (hA : 0 < A) {r : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc
     virtualCDF (scaleCurve A r) x = virtualCDF r (A * x) :=
   virtualLaw_div_real_Iio hA hr x
 
-/-- **`C(r/A, p) = C(r, A p)/A`.** -/
+/-- For `A > 0`, any family `rr`, and any price `p`, `barePrice t (fun i => scaleCurve A (rr i))
+p = barePrice t rr (A * p) / A`. -/
 theorem barePrice_scale {ι : Type*} (t : Finset ι) (rr : ι → ℝ → ℝ) (hA : 0 < A) (p : ℝ) :
     barePrice t (fun i => scaleCurve A (rr i)) p = barePrice t rr (A * p) / A := by
   unfold barePrice
@@ -94,7 +97,8 @@ theorem barePrice_scale {ι : Type*} (t : Finset ι) (rr : ι → ℝ → ℝ) (
   rw [eq_div_iff hA.ne']
   ring
 
-/-- **`V(r/A) = V(r)/A`.** -/
+/-- For `A > 0` and curves `rr i` concave on `[0, 1]` for all `i ∈ t`, `baseObjective t (fun i
+=> scaleCurve A (rr i)) = baseObjective t rr / A`. -/
 theorem baseObjective_scale {ι : Type*} (t : Finset ι) {rr : ι → ℝ → ℝ} (hA : 0 < A)
     (hr : ∀ i ∈ t, ConcaveOn ℝ (Icc 0 1) (rr i)) :
     baseObjective t (fun i => scaleCurve A (rr i)) = baseObjective t rr / A := by
@@ -125,8 +129,10 @@ theorem nonneg_of_barePrice_le {ι : Type*} (t : Finset ι) (rr : ι → ℝ →
   rw [barePrice, zero_mul] at h
   exact h
 
-/-- **Removing units.** A normalized bound for families with `C ≤ 1` at prices `p > 1` gives
-`V(r) ≤ A c*` whenever `C(r, p) ≤ A` at every price `p ≥ 0`. -/
+/-- **Removing units.** Suppose every family of valid curves (`ValidCurve`) with `barePrice ≤ 1`
+on `(1, ∞)` has `baseObjective ≤ cStar`. Then for any family of valid curves `rr` and any real
+`A` with `barePrice t rr p ≤ A` for all `p ≥ 0` (which forces `A ≥ 0`), `baseObjective t rr ≤ A
+* cStar`. -/
 theorem objective_le_of_normalized {ι : Type*} (t : Finset ι) {cStar : ℝ}
     (hnorm : ∀ ss : ι → ℝ → ℝ, (∀ i ∈ t, ValidCurve (ss i)) →
       (∀ p, 1 < p → barePrice t ss p ≤ 1) → baseObjective t ss ≤ cStar)
