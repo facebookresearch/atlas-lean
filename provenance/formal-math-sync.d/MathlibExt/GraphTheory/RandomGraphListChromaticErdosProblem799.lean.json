@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GraphTheory/RandomGraphListChromaticErdosProblem799.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc6005c8fa6ec6ac51fc84c5efc0ff70761dd8e1d2247d9ce6780c46469eff4e", "rationale": "Moved `smallListChromaticProportion`, `listChromaticNumberSublinearAlmostAll` from WantedExt/GraphTheory/RandomGraphListChromaticErdosProblem799Wanted.lean when `listChromaticNumberSublinearAlmostAll_holds` was proved, preserving their names, definitions and statements. Also: the theorem's docstring states the result it proves and credits its sources with verbatim quotes."}
+    {"path": "MathlibExt/GraphTheory/RandomGraphListChromaticErdosProblem799.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "378b29d3678a24a2650088704ac2ba078d2302503624bc27d148f32c86b5cfa0", "rationale": "Moved `smallListChromaticProportion`, `listChromaticNumberSublinearAlmostAll` from WantedExt/GraphTheory/RandomGraphListChromaticErdosProblem799Wanted.lean when `listChromaticNumberSublinearAlmostAll_holds` was proved, preserving their names, definitions and statements. Also: the theorem's docstring states the result it proves and credits its sources with verbatim quotes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }
