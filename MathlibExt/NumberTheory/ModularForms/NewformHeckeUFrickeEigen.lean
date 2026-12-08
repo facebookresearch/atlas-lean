@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.HeckeEigenform
 public import MathlibExt.NumberTheory.ModularForms.HeckeUNewSubspace
-public import MathlibExt.NumberTheory.ModularForms.NewformFrickeSign
+public import MathlibExt.NumberTheory.ModularForms.MultiplicityOneGamma0
 import MathlibExt.NumberTheory.ModularForms.HeckeAlgebra
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 
