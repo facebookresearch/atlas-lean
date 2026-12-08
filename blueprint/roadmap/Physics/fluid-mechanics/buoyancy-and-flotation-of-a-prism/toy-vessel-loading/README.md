@@ -38,3 +38,9 @@ Sketch the two bands from the lookup example and mark the waterline for 2400 cmÂ
 ## Where the course sequence comes from
 
 Michigan's [Naval Architecture and Marine Engineering course bulletin](https://name.engin.umich.edu/courses/) places marine structures in NAVARCH 210, hydrostatics, trim and stability in 270, and resistance components and model testing in 321, which lists introductory fluid mechanics as an advisory prerequisite. Strathclyde's [BEng in Naval Architecture & Marine Engineering](https://www.strath.ac.uk/courses/undergraduate/navalarchitecturemarineengineeringbeng/) pairs drawing, cross-section calculations and weight estimates in *Analysis Tools for Marine Design*, then treats trim and stability and the measurement and modeling of resistance. These activities use that progression; they are not either university's syllabus or operating instructions for a vessel.
+
+- [Horizontal Band Draft](horizontal-band-draft.md)
+
+- [Horizontal Band Index](horizontal-band-index.md)
+
+- [Horizontal Band Volume](horizontal-band-volume.md)
