@@ -150,6 +150,21 @@ theorem Polynomial.addVal_derivative_eval_eq_of_lt_addVal_sub
   apply (addVal A).map_add_eq_of_lt_left
   exact lt_of_lt_of_le hva (f.derivative.addVal_sub_le_addVal_eval_sub a a₀)
 
+omit [IsDomain A] [IsDiscreteValuationRing A] [IsAdicComplete (maximalIdeal A) A] in
+/-- **Second-order Taylor expansion with polynomial remainder.** Let $A$ be a commutative ring.
+For every polynomial $f \in A[X]$ with derivative $f'$ and every $a \in A$, there is a polynomial
+$g \in A[X]$ such that $f(x) = f(a) + f'(a)(x - a) + g(x)(x - a)^2$ for all $x \in A$. -/
+private lemma Polynomial.exists_eval_eq_add_derivative_mul_add_mul_sq (f : A[X]) (a : A) :
+    ∃ g : A[X], ∀ x, f.eval x =
+      f.eval a + f.derivative.eval a * (x - a) + g.eval x * (x - a) ^ 2 := by
+  obtain ⟨g, hg⟩ := (f.map C).exists_mul_sq_add_linear_part_eq_eval_add (C a) (X - C a)
+  rw [add_sub_cancel, derivative_map, eval_map_apply, eval_map_apply, eval_map, ← comp,
+    comp_X] at hg
+  refine ⟨g, fun x => ?_⟩
+  have := congr_arg (eval x) hg
+  simp only [eval_add, eval_mul, eval_sub, eval_pow, eval_C, eval_X] at this
+  linear_combination -this
+
 omit [IsAdicComplete (maximalIdeal A) A] in
 open IsDiscreteValuationRing in
 /-- **Uniqueness of roots near a point.** Let $A$ be a discrete valuation ring with normalized
@@ -162,31 +177,8 @@ theorem Polynomial.eq_of_isRoot_of_addVal_derivative_lt_addVal_sub
     (hva : addVal A (f.derivative.eval a₀) < addVal A (a - a₀))
     (hva' : addVal A (f.derivative.eval a₀) < addVal A (a' - a₀)) :
     a = a' := by
-  have htaylor : (X - C a) ∣ (f - C (f.eval a)) :=
-    dvd_iff_isRoot.mpr (by simp [IsRoot])
-  obtain ⟨q1, hq1⟩ := htaylor
-  have hq1a : q1.eval a = f.derivative.eval a := by
-    have hd : derivative (f - C (f.eval a)) = derivative ((X - C a) * q1) := by
-      rw [hq1]
-    rw [derivative_sub, derivative_C, sub_zero, derivative_mul] at hd
-    simp only [derivative_sub, derivative_X, derivative_C, sub_zero] at hd
-    have := congr_arg (fun p => p.eval a) hd
-    simp [eval_add, eval_mul, eval_sub, eval_X, eval_C] at this
-    exact this.symm
-  have h2 : (X - C a) ∣ (q1 - C (f.derivative.eval a)) := by
-    rw [dvd_iff_isRoot]
-    simp [IsRoot, hq1a]
-  obtain ⟨g_taylor, hg⟩ := h2
-  have htaylor_eq :
-      f = C (f.eval a) + C (f.derivative.eval a) * (X - C a) +
-        g_taylor * (X - C a) ^ 2 := by
-    linear_combination hq1 + (X - C a) * hg
-  have heval_a' :
-      f.eval a' = f.eval a + f.derivative.eval a * (a' - a) +
-        g_taylor.eval a' * (a' - a) ^ 2 := by
-    have := congr_arg (fun p => p.eval a') htaylor_eq
-    simp only [eval_add, eval_mul, eval_sub, eval_pow, eval_C, eval_X] at this
-    exact this
+  obtain ⟨g_taylor, htaylor⟩ := f.exists_eval_eq_add_derivative_mul_add_mul_sq a
+  have heval_a' := htaylor a'
   rw [hfa, hfa'] at heval_a'
   simp only [zero_add] at heval_a'
   have factored :
@@ -302,24 +294,8 @@ theorem Polynomial.exists_isRoot_of_two_mul_addVal_derivative_lt_addVal
       add_zero] at hval
     rw [show 2 * addVal A d = addVal A d + addVal A d from two_mul _] at hval
     exact lt_irrefl _ hval
-  have h1 : (X - C a₀) ∣ (f - C (f.eval a₀)) :=
-    dvd_iff_isRoot.mpr (by simp [IsRoot])
-  obtain ⟨q1, hq1⟩ := h1
-  have hq1a : q1.eval a₀ = d := by
-    have hderiv : derivative (f - C (f.eval a₀)) =
-        derivative ((X - C a₀) * q1) := by
-      rw [hq1]
-    rw [derivative_sub, derivative_C, sub_zero, derivative_mul] at hderiv
-    simp only [derivative_sub, derivative_X, derivative_C, sub_zero] at hderiv
-    have := congr_arg (fun p => p.eval a₀) hderiv
-    simp [eval_add, eval_mul, eval_sub, eval_X, eval_C] at this
-    exact this.symm
-  have h2 : (X - C a₀) ∣ (q1 - C d) := by
-    rw [dvd_iff_isRoot]
-    simp [IsRoot, hq1a]
-  obtain ⟨g, hg⟩ := h2
-  have htaylor : f = C (f.eval a₀) + C d * (X - C a₀) + g * (X - C a₀) ^ 2 := by
-    linear_combination hq1 + (X - C a₀) * hg
+  obtain ⟨g, heval⟩ := f.exists_eval_eq_add_derivative_mul_add_mul_sq a₀
+  rw [← hd_def] at heval
   set H := C q₀ + X + g.comp (C a₀ + C d * X) * X ^ 2 with hH_def
   have hH0 : H.eval 0 ∈ maximalIdeal A := by
     simp only [hH_def, eval_add, eval_mul, eval_comp, eval_pow, eval_C, eval_X]
@@ -335,16 +311,8 @@ theorem Polynomial.exists_isRoot_of_two_mul_addVal_derivative_lt_addVal
     H.exists_isRoot_sub_mem_maximalIdeal_of_isUnit_derivative 0 hH0 hH'0
   rw [sub_zero] at hb_mem
   have hkey : d ^ 2 * H.eval b = f.eval (a₀ + d * b) := by
-    have heval : ∀ x, f.eval x =
-        f.eval a₀ + d * (x - a₀) + g.eval x * (x - a₀) ^ 2 := by
-      intro x
-      have := congr_arg (fun p => p.eval x) htaylor
-      simp only [eval_add, eval_mul, eval_sub, eval_pow, eval_C, eval_X] at this
-      exact this
-    specialize heval (a₀ + d * b)
-    simp only [hH_def, eval_add, eval_mul, eval_comp, eval_pow, eval_C,
-      eval_X] at heval ⊢
-    rw [heval, hq₀]
+    simp only [hH_def, eval_add, eval_mul, eval_comp, eval_pow, eval_C, eval_X]
+    rw [heval (a₀ + d * b), hq₀]
     ring
   have hroot : f.IsRoot (a₀ + d * b) := by
     change f.eval (a₀ + d * b) = 0

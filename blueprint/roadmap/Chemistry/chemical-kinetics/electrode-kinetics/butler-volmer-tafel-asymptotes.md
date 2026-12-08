@@ -12,23 +12,7 @@ With $L=\ln(|j|/j_0)$ the dimensionless log current, these say that in the $(L,\
 Tafel line: $\eta=L/(\alpha_anf)$, of slope $+1/(\alpha_anf)$, on the anodic branch and $\eta=-L/(\alpha_cnf)$, of slope
 $-1/(\alpha_cnf)$, on the cathodic branch. Both lines, extrapolated to $\eta=0$, give $L=0$, i.e. $|j|=j_0$, whereas the
 actual current there is $j(0)=0$: $j_0$ is the extrapolated intercept. For $\eta>0$ the deviation from the
-anodic line is $\frac{1}{\alpha_anf}\big|\ln\big(1-e^{-(\alpha_a+\alpha_c)nf\eta}\big)\big|$, which decays exponentially.
-
-## Context
-
-Undergraduate electrochemistry. Tafel plots are the standard way to read transfer coefficients and exchange currents from polarization data; decimal-logarithm slopes are $\ln 10$ times these.
-
-## Depends on
-
-- [Butler–Volmer equation](butler-volmer-equation.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-For $\eta>0$, $j/j_0=e^{\alpha_anf\eta}(1-e^{-(\alpha_a+\alpha_c)nf\eta})$, so $L=\alpha_anf\eta+\ln(1-e^{-(\alpha_a+\alpha_c)nf\eta})$, and the correction tends to $0$; the cathodic branch is the mirror computation. The slopes are those of the limiting lines, so no derivative of an inverse function is needed (Lecture 13, Sec. 3B, Fig. 1; IUPAC Tafel slope).
+anodic line is $\frac{1}{\alpha_anf}\big|\ln\big(1-e^{-(\alpha_a+\alpha_c)nf\eta}\big)\big|$, whose leading term is specified by the model: writing $a=\alpha_a n f$, $k=(\alpha_a+\alpha_c)n f$ and $D(\eta)=|\eta-L(\eta)/a|$, one has $D(\eta)/e^{-k\eta}\to 1/a$ as $\eta\to+\infty$.
 
 ## Sources
 
