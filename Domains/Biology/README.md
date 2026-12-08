@@ -24,7 +24,7 @@ Distributions, Markov chains, statistics and
 combinatorics that are not specific to biology go under `MathlibExt/Probability/…` or
 `MathlibExt/Combinatorics/…`.
 
-Existing public names are preserved when modules move. For new modules use `Domains.Biology.<Area>.<Topic>` for models in `Domains`. Legacy namespaces follow the original path: `MathlibExt.Biology.<Area>.<Topic>` for models,
+Existing public names are preserved when modules move. A module moved here keeps its existing namespace for all its declarations, including ones added later. For new modules use `Domains.Biology.<Area>.<Topic>` for models in `Domains`. Legacy namespaces follow the original path: `MathlibExt.Biology.<Area>.<Topic>` for models,
 `Cslib.Bioinformatics.<Area>.<Topic>` for algorithms, and Mathlib's own namespaces
 (`ProbabilityTheory`, `Nat`, `Matrix`, …) for generic lemmas that could move upstream.
 
