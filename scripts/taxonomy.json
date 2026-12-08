@@ -31538,6 +31538,7 @@
   "CSLibExt/MachineLearning/InformationTheory/EmpiricalCrossEntropy": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
   "CSLibExt/MachineLearning/LatentVariable/ItemResponseEM": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Item-response expectation maximization correspondence"},
   "CSLibExt/MachineLearning/LatentVariable/ItemResponseWeightStep": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Expectation maximization for latent weights with fixed items"},
+  "Domains/Biology/Physiology/InsulinSecretionHepaticExtraction": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "Domains/Biology/PopulationGenetics/KinshipCorrectedGeneDiversity": {"to": "Biology/population-genetics", "title": "Inbreeding and regular systems of mating"},
   "MathlibExt/Analysis/MellinTransform/Gaussian": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Mellin transform of the Gaussian"},
   "MathlibExt/Analysis/MellinTransform/GaussianLaplace": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Mellin convergence of the Gaussian with a linear exponent"},
