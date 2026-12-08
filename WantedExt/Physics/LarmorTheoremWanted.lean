@@ -22,8 +22,7 @@ open scoped Matrix InnerProductSpace
 
 namespace WantedExt.Physics
 
-/-- Rotation `exp(t[ω]×)`, acting on Euclidean three-space. Its generator sends `x` to
-`ω × x`; in particular, a zero angular velocity gives the identity rotation. -/
+/-- The rotation `x ↦ exp(t[ω]×) x` of Euclidean three-space, where `[ω]× y = ω × y`. -/
 public noncomputable def larmorRotation (ω : EuclideanSpace ℝ (Fin 3)) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).symm
@@ -52,7 +51,9 @@ with `q = -qe`, its angular velocity is `(qe / (2m)) • B`.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Volume II, New Millennium Edition, Basic Books (2010), Section 34-5, Eqs. (34.18)–(34.22),
-https://www.feynmanlectures.caltech.edu/II_34.html. -/
+https://www.feynmanlectures.caltech.edu/II_34.html. This section gives the weak-field
+cancellation for a central force; it does not derive the exact quadratic remainder or state
+the extension to an arbitrary axially equivariant force on an open domain. -/
 public theorem_wanted larmor_theorem {q m : ℝ} (hq : q ≠ 0) (hm : 0 < m)
     (B : EuclideanSpace ℝ (Fin 3)) (U : Set (EuclideanSpace ℝ (Fin 3)))
     (hU : IsOpen U)
