@@ -24,7 +24,10 @@ A plan for a statement that no refereed source proves.
 
 Count unordered pairs, each pair at distance $1$ once. Isolate the estimate that supplies an exponent strictly below $4/3$. This is neither the existing classical upper bound nor the negation of a subpower conjecture.
 
+For the classical $O(n^{4/3})$ bound, Székely’s proof of Theorem 4 draws a unit circle centered at each given point and joins consecutive points on each circle by arcs. It discards circles with at most two of the given points and retains one arc per pair of endpoints before applying the crossing-number bound. The edges in this auxiliary drawing are circular arcs; the original count is of pairs of points one unit apart.
+
 ## Sources
 
 - Y. Huang, "Autonomous disproofs of the Erdős unit distance conjecture with GPT-5.5 Pro", *Proceedings of the National Academy of Sciences of the United States of America* 123(44) (2026), e2621541123, section "The Erdős Unit Distance Conjecture", <https://doi.org/10.1073/pnas.2621541123> (PMC13732072); its reference 4 is J. Spencer, E. Szemerédi and W. T. Trotter, "Unit distances in the Euclidean plane" (1984).
+- L. A. Székely, "Crossing Numbers and Hard Erdős Problems in Discrete Geometry", *Combinatorics, Probability and Computing* 6(3) (1997), 353–358, <https://doi.org/10.1017/S0963548397002976>, Theorem 4 (p. 354) and its proof (p. 355), [university copy](https://www.math.tau.ac.il/~michas/szekely.pdf). This source proves the classical exponent $4/3$, not a strict saving.
 - OpenAI, "A power saving for planar unit distances", preprint, September 23, 2026, Theorem 1.1 (Section 1), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-planar-unit-distances-September-23-2026/paper.pdf>.

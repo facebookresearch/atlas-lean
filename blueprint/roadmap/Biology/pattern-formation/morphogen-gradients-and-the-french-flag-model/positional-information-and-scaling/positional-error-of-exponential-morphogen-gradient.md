@@ -14,15 +14,19 @@ $$\sigma_x(\lambda) = \sqrt{\frac{\alpha D}{j_0}}\, \lambda^{1/2}\, e^{x / (2\la
 
 which is strictly decreasing on $(0, x)$, strictly increasing on $(x, \infty)$, and uniquely minimized at $\lambda^* = x$.
 
-The trade-off balances two opposing failure modes: excessively small $\lambda$ drives concentration $c(x)$ into shot noise, whereas excessively large $\lambda$ flattens the gradient $|c'(x)|$ and degrades spatial resolution.
+## Remarks
 
-## Depends on
+**The source's claims beyond the statement above.** Tostevin, ten Wolde and Howard (2007), Results, "Single-Gradient Model": "for fixed $x_T$, and for $\lambda \gg x_T$, the value of $|\langle \rho'(x_T)\rangle|$ tends to a constant $J/D$, independent of $x_T$. However, as $\lambda$ increases, $\langle \rho(x_T)\rangle$ increases and therefore the absolute size of the fluctuations in the density also increases. Therefore, for large and increasing values of $\lambda$, $w \propto \langle \rho(x_T)^{1/2}\rangle / |\langle \rho'(x_T)\rangle|$ must be increasing. Now if $\lambda$ is smaller than $x_T$ and decreasing, when computing the width $\propto \langle \rho(x_T)^{1/2}\rangle / |\langle \rho'(x_T)\rangle|$, the presence of the square root means that the numerator decreases much more slowly than the denominator. Hence, the width must again increase as $\lambda$ is decreased for small $\lambda$."
+
+## Expansion
+
+Statement prerequisites:
 
 - [Steady-state exponential morphogen profile](../profile.md)
 - [Slope of the morphogen profile](../has-deriv-at-profile.md)
 - [Decay length of a morphogen gradient](../decay-length.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Steady-state exponential morphogen profile](../profile.md)
 - [Slope of the morphogen profile](../has-deriv-at-profile.md)

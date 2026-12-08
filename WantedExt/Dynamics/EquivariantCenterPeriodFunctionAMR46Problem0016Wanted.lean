@@ -29,7 +29,7 @@ namespace MathlibExt.Dynamics.EquivariantCenterPeriodFunctionAMR46Problem0016Wan
 /-!
 Source: A. Gasull, Some open problems in low dimensional dynamical systems, SeMA J. 78 (2021),
 arXiv:2012.02524, Problem 16. UnsolvedMath record UM-04700016 (`AMR-046-0016`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Solutions are classical solutions `x : ℝ → ℂ` of `ż = F(z)`; `z` has period `T` if a solution
 through `z` returns to `z` at time `T > 0` and not before (the minimal period, solutions being
