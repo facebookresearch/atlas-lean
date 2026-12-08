@@ -23,15 +23,20 @@ namespace WantedExt.Biology.FickAlveolarCapillaryDiffusionWanted
 
 open Set
 
-/-- A content profile in the dissociation law's image, with mixed-venous entry content
-`Cv`, satisfying the Bohr integration ODE on normalized axial distance `[0, 1]`.
-Derivatives are taken within the capillary interval, including at its endpoints. -/
+/-- A content profile `C` solves the Fick alveolar–capillary diffusion model (Bohr integration
+equation) with blood flow `Q`, diffusing capacity `DL`, alveolar partial pressure `PA`,
+mixed-venous entry content `Cv`, pressure domain `s`, dissociation law `Φ` and a function `Ψ`
+used as its inverse when `C` maps `[0, 1]` into `Φ '' s`, `C 0 = Cv`, and at every
+`x ∈ [0, 1]` the function `C` has derivative `DL * (PA - Ψ (C x)) / Q` within `[0, 1]`
+(one-sided at the endpoints), where `a / 0 = 0`, so the derivative is `0` when `Q = 0`. No
+relation between `Ψ` and `Φ` and no sign condition is assumed. -/
 def IsFickCapillarySolution (Q DL PA Cv : ℝ) (s : Set ℝ) (Φ Ψ C : ℝ → ℝ) : Prop :=
   MapsTo C (Icc 0 1) (Φ '' s) ∧ C 0 = Cv ∧
     ∀ x ∈ Icc (0 : ℝ) 1,
       HasDerivWithinAt C (DL * (PA - Ψ (C x)) / Q) (Icc 0 1) x
 
-/-- The Fick alveolar–capillary diffusion model (Bohr integration equation) for
+/-- **Flux form of the Fick capillary model and its Henry's-law reduction.**
+The Fick alveolar–capillary diffusion model (Bohr integration equation) for
 constant pulmonary blood flow `Q > 0`, constant alveolar partial pressure `PA > 0`,
 and uniform membrane diffusing capacity `DL > 0` is
 `Q * C'(x) = DL * (PA - Ψ (C x))`, with `C(0) = Cv`, on normalized axial distance
