@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-20.40`
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-20.40`),
+CC BY 4.0.
 # Automorphism groups of `κ`-existentially closed groups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 20.40 (B. Kaya, M. Kuzucuoğlu).

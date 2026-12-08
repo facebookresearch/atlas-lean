@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.AutFreeGroupDehnFunctionAMR109Problem0300Wanted
 /-!
 Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006), Ch. 20 (M.
 Bridson and K. Vogtmann), Question 7.1. UnsolvedMath record UM-11000300 (`AMR-109-0300`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The answer (exponential) is stated for every finite presentation: Dehn functions of different finite
 presentations of a group are equivalent, so the class is a group invariant; the statement also
