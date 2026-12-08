@@ -8,16 +8,6 @@ $$B'(t_0) = h_0(z^*)\,z^*\,\frac{e}{1 - t_0}:$$
 
 for a small increase $dt$ of the rate above $z^*$, the fraction bunching is $h_0(z^*)\,dz^*$ to first order, where $dz^*/z^* = e\,dt/(1 - t_0)$.
 
-## Proof
-
-By part 3 of [earnings and bunching at a convex kink](earnings-and-bunching-at-a-convex-kink.md), $B(t_1) = H_0(z^*\rho(t_1)) - H_0(z^*)$ with $\rho(t_1) = \big((1 - t_0)/(1 - t_1)\big)^e$ for $t_1 > t_0$, and
-the same formula gives $B(t_0) = 0$ since $\rho(t_0) = 1$. The map $t_1 \mapsto (1 - t_0)/(1 - t_1)$ is positive near $t_0$ with derivative $(1 - t_0)/(1 - t_1)^2$, so by the
-[derivative of a real power](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-real-power.md) and the [chain rule](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), $\rho$ has derivative
-$e/(1 - t_0)$ at $t_0$. For $x > 0$, $F(x) = \int_0^x f(y)\,dy$ with $f$ integrable on $(0, x]$, measurable, and continuous at $x_0 = z^*/(1 - t_0)^e > 0$, so
-[the derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md) gives $F'(x_0) = f(x_0)$; with the chain rule,
-$H_0(z) = F(z/(1 - t_0)^e)$ has derivative $f(x_0)/(1 - t_0)^e = h_0(z^*)$ at $z^*$. By the chain rule again,
-$t_1 \mapsto H_0(z^*\rho(t_1))$ has derivative $h_0(z^*)\,z^*\,e/(1 - t_0)$ at $t_0$, which is the right derivative of $B$.
-
 ## Depends on
 
 - [Earnings and bunching at a convex kink](earnings-and-bunching-at-a-convex-kink.md)

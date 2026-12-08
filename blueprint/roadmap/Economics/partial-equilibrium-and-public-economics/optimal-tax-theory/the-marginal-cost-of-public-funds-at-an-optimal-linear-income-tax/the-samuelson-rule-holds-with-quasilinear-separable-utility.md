@@ -1,12 +1,12 @@
 # The Samuelson rule holds with quasilinear separable utility
 
 Under the hypotheses of [the marginal cost of public funds is one at an optimal linear income tax](marginal-cost-of-public-funds-is-one-at-an-optimal-linear-income-tax.md), suppose that
-utility, which satisfies the assumptions of the model, has the form $u(c, l, G, n) = c - v(l) + \Gamma(G)$ with $v'$ strictly increasing, so that
+utility, which satisfies the assumptions of the model, has the form $u(c, l, G, n) = c - v(l) + \Gamma(G)$ with $v' > 0$, $v'' > 0$, $\Gamma' > 0$ and $\Gamma'' \le 0$, so that
 $\Gamma'(G) = u_G > 0$ and every worker's labor supply is determined by $v'(l(n)) = (1 - t)\,n$, the first-order condition $u_c(1 - t)n + u_l = 0$. Then the public good is provided according to the first-best Samuelson rule
 
 $$N\,\Gamma'(G) = N \int \frac{u_G}{u_c}\,dF = p .$$
 
-Proof: since $v'$ is strictly increasing, the condition $v'(l(n)) = (1 - t)\,n$ determines $l(n)$ from $t$ and $n$ alone, so the partial maps of
+Proof: since $v'' > 0$, $v'$ is strictly increasing, so the condition $v'(l(n)) = (1 - t)\,n$ determines $l(n)$ from $t$ and $n$ alone, so the partial maps of
 labor supply in $g$ and in $G$ are constant and $\partial l/\partial g = \partial l/\partial G = 0$. Hence the compensated response
 
 $$\partial l^c/\partial G = \partial l/\partial G - m\,\partial l/\partial g$$
@@ -29,5 +29,4 @@ marginal cost of public funds page then reads $N \int m\,dF = p$, and $\int m\,d
 
 ## Sources
 
-- Bas Jacobs, "The marginal cost of public funds is one at the optimal tax system", *International Tax and Public Finance* 25(4) (2018), 883–912, <https://doi.org/10.1007/s10797-017-9481-0>, Section 3.1, Proposition 3 (equation (26)) and its proof, with the consumption tax normalized to zero. The source's
-  conditions $v'' > 0$ and $\Gamma'' \le 0$ are used here only through $v'$ strictly increasing; $\Gamma''$ is not used.
+- Bas Jacobs, "The marginal cost of public funds is one at the optimal tax system", *International Tax and Public Finance* 25(4) (2018), 883–912, <https://doi.org/10.1007/s10797-017-9481-0>, Section 3.1, Proposition 3 (equation (26)) and its proof, with the consumption tax normalized to zero. The proof uses $v'' > 0$ only through $v'$ strictly increasing and does not use $\Gamma'' \le 0$.

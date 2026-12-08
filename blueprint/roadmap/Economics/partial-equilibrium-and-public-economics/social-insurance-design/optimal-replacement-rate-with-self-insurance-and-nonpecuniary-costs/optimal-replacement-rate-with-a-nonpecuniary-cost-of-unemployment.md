@@ -9,14 +9,9 @@ $$R = \frac{l}{\varepsilon^m}\,\frac{\Delta U^z}{w}\Big[\frac{1}{U'(c^e)} - \fra
 
 ## Proof
 
-Here $V(c) = U(c) - z$, strictly increasing with $V'(c^u) = U'(c^u)$, and the constant $-z$ in social welfare does not affect its derivatives. The proofs of [the partial derivatives of social welfare](../welfare-effects-of-tightness-in-a-matching-model/partial-derivatives-of-social-welfare-in-the-matching-model.md) and of [the optimal replacement rate](../optimal-replacement-rate-in-a-matching-model/optimal-replacement-rate-is-baily-chetty-plus-a-correction.md)
-use the unemployed worker's utility of consumption only through a function $V$ of $c^u$, equal to $U$ in the generic model, which enters in two
-places: the consumption of the employed, $c^e = C(c^u, \Delta) = U^{-1}(V(c^u) + \Delta)$ for the utility gain $\Delta$, and the term $V(c^u)$ of social
-welfare. They use of $V$ only that it is strictly increasing near $c^u$ and differentiable at $c^u$ with $V'(c^u) > 0$: then $C(\cdot, \Delta)$ is strictly
-increasing near $c^u$ with derivative $V'(c^u)/U'(c^e)$ at $c^u$, $C(c^u, \cdot)$ has derivative $1/U'(c^e)$, and every formula of those proofs holds with
-$U'(c^u)$ replaced by $V'(c^u)$, including $1/\phi = l/U'(c^e) + (1 - l)/V'(c^u)$. [The elasticity wedge formula](../optimal-unemployment-insurance-in-a-matching-model/elasticity-wedge-measures-the-response-of-tightness.md) involves only labor
-supply and tightness as functions of the utility gain, and holds unchanged.
-With $V'(c^u) = U'(c^u)$ and the utility gain $\Delta U^z$, the formula of the optimal replacement rate becomes the stated one.
+The source states that the formula is obtained like formula (23) of
+[the optimal replacement rate](../optimal-replacement-rate-in-a-matching-model/optimal-replacement-rate-is-baily-chetty-plus-a-correction.md),
+with the utility gain $\Delta U^z$ in place of $\Delta U$.
 
 ## Depends on
 

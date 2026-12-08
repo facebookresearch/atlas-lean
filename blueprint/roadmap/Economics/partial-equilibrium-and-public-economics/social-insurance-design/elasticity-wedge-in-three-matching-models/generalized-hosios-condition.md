@@ -3,9 +3,9 @@
 In the [standard matching model with surplus-sharing wages](../three-wage-mechanisms-in-a-matching-model/standard-matching-model-with-surplus-sharing-wages.md), consider an equilibrium allocation with $\Delta U > 0$ at which the
 [efficiency term](../welfare-effects-of-tightness-in-a-matching-model/efficiency-term-of-a-feasible-allocation.md) $E$ is defined, with $0 < \eta < 1$, and let $A = \frac{\Delta U}{\phi\,w} + R\,(1 + \varepsilon^f)$. Suppose $A > 0$. Then $E > 0$ if and only if
 
-$$\beta > \frac{\eta + (1 - \eta)\,A}{\eta + (1 - \eta)\,A\,\big(1 + 1/\Delta U\big)},$$
+$$\beta > \frac{\eta + (1 - \eta)\,A}{\eta + (1 - \eta)\,A\,\big(1 + 1/\Delta U\big)}.$$
 
-and $E = 0$ (respectively $E < 0$) exactly when equality (respectively the reverse inequality) holds. If moreover $U(c) = c$ and $R = 0$, the
+If moreover $U(c) = c$ and $R = 0$, the
 condition reads $\beta > \eta$.
 
 Proof: $E = A - \frac{\eta}{1 - \eta}\,\tau$, so $E > 0$ if and only if $\eta\,\tau < (1 - \eta)\,A$. The equilibrium condition of the standard model gives
@@ -14,7 +14,7 @@ $\tau = \frac{(1 - \beta)\,\Delta U}{\beta - (1 - \beta)\,\Delta U}$, with a pos
 $$E > 0 \iff \eta(1 - \beta)\Delta U < (1 - \eta) A\,(\beta - (1 - \beta)\Delta U) \iff \Delta U\,(\eta + (1 - \eta)A) < \beta\,\big[\eta\Delta U + (1 - \eta)A(1 + \Delta U)\big];$$
 
 the bracket is positive,
-and dividing by it and by $\Delta U$ gives the condition; the same steps with equalities or reversed inequalities give the other cases. In this
+and dividing by it and by $\Delta U$ gives the condition. In this
 model the notional wage $1/(1 + \tau)$ equals the bargained wage $w$, since $(1 + \tau)\,w = 1$ in equilibrium. If $U(c) = c$, then $\phi = 1$ and $\Delta U = c^e - c^u = (1 - R)\,w$; with $R = 0$, $A = 1$ and $\Delta U = w = 1 - \frac{1 - \beta}{\beta}\,w$, so $w = \beta$, and the condition becomes
 $\beta > \beta/(\beta + 1 - \eta)$, that is $\beta > \eta$.
 
