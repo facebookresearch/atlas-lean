@@ -168,33 +168,21 @@ theorem not_mem_range_evalOrderHom_snoc {m : ℕ} (c : DeltaChain n m)
   rw [h_eq] at ha
   exact Fin.succAbove_ne i (evalOrderHom c a) ha
 
+/-- If `i.succAbove x = j`, then `j` lies in the range of `evalOrderHom (c.snoc i)` iff `x` lies
+in the range of `evalOrderHom c`. -/
+private theorem mem_range_evalOrderHom_snoc_iff_of_succAbove_eq {m : ℕ} (c : DeltaChain n m)
+    (i j : Fin (m + 2)) {x : Fin (m + 1)} (hx : i.succAbove x = j) :
+    j ∈ Set.range (evalOrderHom (c.snoc i)) ↔ x ∈ Set.range (evalOrderHom c) := by
+  subst hx
+  rw [mem_range_evalOrderHom_snoc_iff]
+  exact Fin.succAbove_right_injective.mem_set_image
+
 theorem mem_range_evalOrderHom_snoc_of_lt {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) (j : Fin (m + 2)) (h : j < i) :
     j ∈ Set.range (evalOrderHom (c.snoc i)) ↔
       (j.castPred (Fin.ne_last_of_lt (Fin.lt_of_lt_of_le h i.le_last))) ∈
-        Set.range (evalOrderHom c) := by
-  let hj : j ≠ Fin.last (m + 1) :=
-    Fin.ne_last_of_lt (Fin.lt_of_lt_of_le h i.le_last)
-  have h_succ : i.succAbove (j.castPred hj) = j := by
-    have h_eq : j.castPred hj =
-        j.castPred (Fin.ne_of_lt (Nat.lt_of_lt_of_le h i.le_last)) := by
-      apply Fin.ext; rfl
-    rw [h_eq]
-    exact Fin.succAbove_castPred_of_lt i j h
-  constructor
-  · rintro ⟨a, ha⟩
-    have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-      evalOrderHom_snoc_apply c i a
-    rw [h_eq] at ha
-    have h_inj : evalOrderHom c a = j.castPred hj := by
-      apply Fin.succAbove_right_injective (p := i)
-      rw [ha, h_succ]
-    exact ⟨a, h_inj⟩
-  · rintro ⟨a, ha⟩
-    refine ⟨a, ?_⟩
-    have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-      evalOrderHom_snoc_apply c i a
-    rw [h_eq, ha, h_succ]
+        Set.range (evalOrderHom c) :=
+  mem_range_evalOrderHom_snoc_iff_of_succAbove_eq c i j (Fin.succAbove_castPred_of_lt i j h)
 
 theorem mem_range_evalOrderHom_snoc_castPred_iff_of_lt {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) (j : Fin (m + 2)) (h : j < i) :
@@ -206,28 +194,8 @@ theorem mem_range_evalOrderHom_snoc_castPred_iff_of_lt {m : ℕ} (c : DeltaChain
 theorem mem_range_evalOrderHom_snoc_of_gt {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) (j : Fin (m + 2)) (h : i < j) :
     j ∈ Set.range (evalOrderHom (c.snoc i)) ↔
-      (j.pred (Fin.ne_zero_of_lt h)) ∈ Set.range (evalOrderHom c) := by
-  let hj : j ≠ (0 : Fin (m + 2)) := Fin.ne_zero_of_lt h
-  have h_succ : i.succAbove (j.pred hj) = j := by
-    have h_eq : j.pred hj =
-        j.pred (Fin.ne_of_gt (Fin.lt_of_le_of_lt (Fin.zero_le i) h)) := by
-      apply Fin.ext; rfl
-    rw [h_eq]
-    exact Fin.succAbove_pred_of_lt i j h
-  constructor
-  · rintro ⟨a, ha⟩
-    have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-      evalOrderHom_snoc_apply c i a
-    rw [h_eq] at ha
-    have h_inj : evalOrderHom c a = j.pred hj := by
-      apply Fin.succAbove_right_injective (p := i)
-      rw [ha, h_succ]
-    exact ⟨a, h_inj⟩
-  · rintro ⟨a, ha⟩
-    refine ⟨a, ?_⟩
-    have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-      evalOrderHom_snoc_apply c i a
-    rw [h_eq, ha, h_succ]
+      (j.pred (Fin.ne_zero_of_lt h)) ∈ Set.range (evalOrderHom c) :=
+  mem_range_evalOrderHom_snoc_iff_of_succAbove_eq c i j (Fin.succAbove_pred_of_lt i j h)
 
 theorem mem_range_evalOrderHom_snoc_pred_iff_of_gt {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) (j : Fin (m + 2)) (h : i < j) :
@@ -453,18 +421,7 @@ theorem AllValsLt_iff_forall_mem_lt {n : ℕ} {m : ℕ} {c : DeltaChain n m} {b 
   | nil =>
     simp [toNatList, AllValsLt]
   | snoc c i ih =>
-    simp only [AllValsLt, toNatList]
-    constructor
-    · rintro ⟨hc, hi⟩ y hy
-      rcases List.mem_append.mp hy with hmem | hmem
-      · exact ih.mp hc y hmem
-      · rw [List.mem_singleton.mp hmem]
-        exact hi
-    · intro h
-      constructor
-      · exact ih.mpr (fun x hx => h x (List.mem_append.mpr (Or.inl hx)))
-      · exact h i.val
-          (List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl)))
+    simp only [AllValsLt, toNatList, List.forall_mem_append, List.forall_mem_singleton, ih]
 
 /-- `AllValsLe` iff every member of `toNatList` is `≤ b`. -/
 theorem AllValsLe_iff_forall_mem_le {n : ℕ} {m : ℕ} {c : DeltaChain n m} {b : ℕ} :
@@ -473,18 +430,7 @@ theorem AllValsLe_iff_forall_mem_le {n : ℕ} {m : ℕ} {c : DeltaChain n m} {b 
   | nil =>
     simp [toNatList, AllValsLe]
   | snoc c i ih =>
-    simp only [AllValsLe, toNatList]
-    constructor
-    · rintro ⟨hc, hi⟩ y hy
-      rcases List.mem_append.mp hy with hmem | hmem
-      · exact ih.mp hc y hmem
-      · rw [List.mem_singleton.mp hmem]
-        exact hi
-    · intro h
-      constructor
-      · exact ih.mpr (fun x hx => h x (List.mem_append.mpr (Or.inl hx)))
-      · exact h i.val
-          (List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl)))
+    simp only [AllValsLe, toNatList, List.forall_mem_append, List.forall_mem_singleton, ih]
 
 /-- Forward corollary: `AllValsLt` implies all `toNatList` members `< b`. -/
 theorem AllValsLt_forall_mem_lt {n : ℕ} {m : ℕ} {c : DeltaChain n m} {b : ℕ}

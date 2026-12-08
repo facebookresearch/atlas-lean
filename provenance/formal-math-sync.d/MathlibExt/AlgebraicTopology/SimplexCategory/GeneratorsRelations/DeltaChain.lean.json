@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplexCategory/GeneratorsRelations/DeltaChain.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "fbd2c00b288863aac69df6c23d134f314a5f25a94436db4f54a9307bd0b50b0a", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2b0dda4bc529fdef1283f0bf324359f5e05b12abe4df869b26c653d004255f4b"}
+  ]
+}
