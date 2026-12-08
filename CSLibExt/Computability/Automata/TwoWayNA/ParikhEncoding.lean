@@ -48,7 +48,8 @@ def Formula.tokens : Formula → List Token
   | .conj f g => (7, 0) :: f.tokens ++ g.tokens
   | .disj f g => (8, 0) :: f.tokens ++ g.tokens
 
-/-- The binary payload distinguishes markers and ordinary letters. -/
+/-- The number coding a symbol: `left` has code $0$, `right` has code $1$ and the letter $a$ has
+code $a + 2$, so the markers and the ordinary letters get distinct codes. -/
 def Symbol.code : Symbol → ℕ
   | .left => 0
   | .right => 1
@@ -57,9 +58,12 @@ def Symbol.code : Symbol → ℕ
 /-- Sign and binary magnitude payload of a vector entry. -/
 def signMagnitude (z : ℤ) : Bool × ℕ := (decide (z < 0), z.natAbs)
 
-/-- Bit-level presentation of a machine. Its alphabet has the indicated number of letters;
-the lists expose all states and edges. Unary lists of binders and coordinates ensure the arities
-are not succinct exponentially large dimensions. All coordinate *values* remain binary. -/
+/-- The bit string of a machine: `bitEncode` of the tuple of its alphabet size, its states as their
+four flags (`readsRight`, `initial`, `halting`, `final`), its dimension in unary (that many copies
+of `true`), its weight table with each entry given by its sign and magnitude (`signMagnitude`), its
+edges as their `source`, symbol code (`Symbol.code`), `target` and `weight`, its number of witnesses
+in unary, and the tokens of its test formula. The unary dimension and witness count keep the arities
+from being succinct exponentially large dimensions; all coordinate values remain binary. -/
 def Machine.encode (m : Machine) : List Bool :=
   bitEncode (m.alphabet, m.states.map (fun q => (q.readsRight, q.initial, q.halting, q.final)),
     List.replicate m.dimension true, m.weights.map (List.map signMagnitude),
@@ -166,7 +170,8 @@ theorem Machine.encode_injective : Function.Injective Machine.encode := by
   cases ha; cases hs'; cases hd'; cases hv'; cases he'; cases hb'; cases Formula.tokens_injective hf
   rfl
 
-/-- Recovering the fields of an iterated doubling term needs just one token per doubling. -/
+/-- A doubling adds one token: the token list of `twice` $t$ has length $n + 1$, where $n$ is the
+length of the token list of $t$. -/
 theorem Term.tokens_twice_length (t : Term) : (twice t).tokens.length = t.tokens.length + 1 := rfl
 
 end Cslib.Automata.TwoWayParikh

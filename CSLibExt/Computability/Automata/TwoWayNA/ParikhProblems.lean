@@ -61,7 +61,8 @@ def Included (m : Machine × Machine) : Prop := ∀ w, m.1.Accepts w → m.2.Acc
 /-- Equivalence is agreement on all words. -/
 def Equivalent (m : Machine × Machine) : Prop := ∀ w, m.1.Accepts w ↔ m.2.Accepts w
 
-/-- The complement of the nondeterministic exponential-time class. -/
+/-- The class of complements of NEXP languages: the decision problems $L$ whose complement $L^c$ is
+in `NEXP`. -/
 def coNEXP : DecisionComplexityClass := {L | Lᶜ ∈ Complexity.Classes.NEXP}
 
 end Cslib.Automata.TwoWayParikh
