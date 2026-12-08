@@ -7,4 +7,5 @@
 
 ## Switching environments
 
-- [Competitive exclusion and its failure under Markov-switching environments](competitive-exclusion-under-markov-switching-environments.md)
+- [Competitive exclusion under Markov switching](competitive-exclusion-under-markov-switching.md)
+- [Coexistence of two competitors by switching](coexistence-of-two-competitors-by-switching.md)
