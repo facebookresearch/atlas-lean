@@ -43,7 +43,7 @@ example (A : QuantumProcedure α) (x : List Bool) (event : α → Bool) :
 example (A : NonuniformAdversary) (h : A.advice 0 = []) : (A.input 0 []).length = 3 := by
   simp [NonuniformAdversary.input_length, h]
 
-/-- The framed input grows by `12` with each unit of the security parameter. -/
+/-- With the same advice at `n` and `n + 1`, the framed input grows by `12`. -/
 example (A : NonuniformAdversary) (n : ℕ) (s : List Bool) (h : A.advice (n + 1) = A.advice n) :
     (A.input (n + 1) s).length = (A.input n s).length + 12 := by
   rw [NonuniformAdversary.input_length, NonuniformAdversary.input_length, h]
