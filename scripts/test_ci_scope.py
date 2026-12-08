@@ -35,7 +35,7 @@ SKIPPED = [
     "scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl",
     "scripts/mathgraph-map.jsonl",
     "README.md",
-    "REVIEWING.md",
+    "docs/contributing/reviewing.md",
     "CONTRIBUTING.md",
     "docs/BLUEPRINT.md",
     "docs/teaching/README.md",

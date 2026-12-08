@@ -88,29 +88,13 @@ theorem didEstimand_observed_eq_attPost_add {Ω : Type*} [MeasurableSpace Ω] {�
     didEstimand μ G (observed G Y₀pre Y₁pre) (observed G Y₀post Y₁post) =
       attPost μ G Y₀post Y₁post + didEstimand μ G Y₀pre Y₀post := by
   unfold didEstimand attPost
-  have hObsPreG : ∀ ω : Ω, ω ∈ G → observed G Y₀pre Y₁pre ω = Y₁pre ω := by
-    intro ω hω
-    have hnc : ω ∉ Gᶜ := by simpa using hω
-    simp [observed, Set.indicator_of_mem hω, Set.indicator_of_notMem hnc]
-  have hObsPostG : ∀ ω : Ω, ω ∈ G → observed G Y₀post Y₁post ω = Y₁post ω := by
-    intro ω hω
-    have hnc : ω ∉ Gᶜ := by simpa using hω
-    simp [observed, Set.indicator_of_mem hω, Set.indicator_of_notMem hnc]
-  have hObsPreGc : ∀ ω : Ω, ω ∈ Gᶜ → observed G Y₀pre Y₁pre ω = Y₀pre ω := by
-    intro ω hω
-    have hω' : ω ∉ G := by simpa using hω
-    simp [observed, Set.indicator_of_notMem hω', Set.indicator_of_mem hω]
-  have hObsPostGc : ∀ ω : Ω, ω ∈ Gᶜ → observed G Y₀post Y₁post ω = Y₀post ω := by
-    intro ω hω
-    have hω' : ω ∉ G := by simpa using hω
-    simp [observed, Set.indicator_of_notMem hω', Set.indicator_of_mem hω]
-  have hDiffG : (fun ω => observed G Y₀post Y₁post ω - observed G Y₀pre Y₁pre ω)
-      =ᵐ[μ.restrict G] (fun ω => Y₁post ω - Y₁pre ω) := by
-    filter_upwards [ae_restrict_mem hG] with ω hω
-    rw [hObsPreG ω hω, hObsPostG ω hω]
-  have hAvgG_obs : (⨍ ω in G, (observed G Y₀post Y₁post ω - observed G Y₀pre Y₁pre ω) ∂μ)
-      = ⨍ ω in G, (Y₁post ω - Y₁pre ω) ∂μ :=
-    average_congr hDiffG
+  classical
+  simp only [observed, Set.indicator_add_compl_eq_piecewise]
+  rw [← G.piecewise_op₂ Y₁post Y₀post Y₁pre Y₀pre (fun _ (a b : ℝ) => a - b),
+    average_congr ((G.piecewise_eqOn (fun ω => Y₁post ω - Y₁pre ω)
+      (fun ω => Y₀post ω - Y₀pre ω)).aeEq_restrict (μ := μ) hG),
+    average_congr ((G.piecewise_eqOn_compl (fun ω => Y₁post ω - Y₁pre ω)
+      (fun ω => Y₀post ω - Y₀pre ω)).aeEq_restrict (μ := μ) hG.compl)]
   have hNAdiff : (fun ω => Y₁post ω - Y₁pre ω)
       =ᵐ[μ.restrict G] (fun ω => Y₁post ω - Y₀pre ω) := by
     filter_upwards [hNA] with ω hω
@@ -118,13 +102,6 @@ theorem didEstimand_observed_eq_attPost_add {Ω : Type*} [MeasurableSpace Ω] {�
   have hAvgG_NA : (⨍ ω in G, (Y₁post ω - Y₁pre ω) ∂μ)
       = ⨍ ω in G, (Y₁post ω - Y₀pre ω) ∂μ :=
     average_congr hNAdiff
-  have hDiffGc : (fun ω => observed G Y₀post Y₁post ω - observed G Y₀pre Y₁pre ω)
-      =ᵐ[μ.restrict Gᶜ] (fun ω => Y₀post ω - Y₀pre ω) := by
-    filter_upwards [ae_restrict_mem hG.compl] with ω hω
-    rw [hObsPreGc ω hω, hObsPostGc ω hω]
-  have hAvgGc_obs : (⨍ ω in Gᶜ, (observed G Y₀post Y₁post ω - observed G Y₀pre Y₁pre ω) ∂μ)
-      = ⨍ ω in Gᶜ, (Y₀post ω - Y₀pre ω) ∂μ :=
-    average_congr hDiffGc
   have h1 : (⨍ ω in G, (Y₁post ω - Y₀pre ω) ∂μ)
       = (⨍ ω in G, Y₁post ω ∂μ) - (⨍ ω in G, Y₀pre ω ∂μ) :=
     setAverage_sub h₁post h₀pre
@@ -134,7 +111,7 @@ theorem didEstimand_observed_eq_attPost_add {Ω : Type*} [MeasurableSpace Ω] {�
   have h3 : (⨍ ω in G, (Y₀post ω - Y₀pre ω) ∂μ)
       = (⨍ ω in G, Y₀post ω ∂μ) - (⨍ ω in G, Y₀pre ω ∂μ) :=
     setAverage_sub h₀post h₀pre
-  rw [hAvgG_obs, hAvgG_NA, hAvgGc_obs, h1, h2, h3]
+  rw [hAvgG_NA, h1, h2, h3]
   ring
 
 /-- **Identification of the ATT by 2×2 difference-in-differences** (Roth et al. 2023, §2.3):

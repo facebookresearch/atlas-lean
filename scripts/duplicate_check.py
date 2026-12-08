@@ -76,7 +76,8 @@ LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
 ROADMAP = "blueprint/roadmap/"
 K, SCOPE, PAGE_K, DEFINITION_K = 10, 5, 5, 3
 MAX_PRIVATE = 5  # private theorems among the K nearest, so that private copies do not crowd out a public result
-# The project libraries each library may import (REVIEWING.md, Library roles); WantedExt may import them all.
+# The project libraries each library may import (docs/contributing/reviewing.md, Library roles); WantedExt may import
+# them all.
 IMPORTS = {"MathlibExt": {"MathlibExt"}, "CSLibExt": {"MathlibExt", "CSLibExt"},
            "PhyslibExt": {"MathlibExt", "CSLibExt", "PhyslibExt"},
            "Domains": {"MathlibExt", "CSLibExt", "PhyslibExt", "Domains"}}

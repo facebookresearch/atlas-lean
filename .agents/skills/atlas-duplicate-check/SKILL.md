@@ -84,18 +84,18 @@ with a capable model.
    overlap that rests on such a step is a lead to check, not a finding. A
    private result of another file cannot be cited: the rubric says when to
    make one copy public and when to keep both.
-   - As a reviewer, report a duplication finding only when the existing
-     result replaces the new one (`exact`, `equivalent`,
-     `target_from_candidate`): name it, with its page and article id, and
-     show that its assumptions and result replace the new API or page. When
-     only the existing result follows from the new one
-     (`candidate_from_target`), or the two share a core, the existing result
-     cannot replace the new one: suggest reuse instead, such as deriving the
-     old result from the new one, factoring the shared lemma or recording a
-     counterpart, as a note. File a declaration's finding under
-     [API and proof quality](../../../REVIEWING.md#api-and-proof-quality),
+   - As a reviewer, report a duplication finding only when the existing result
+     replaces the new one (`exact`, `equivalent`, `target_from_candidate`):
+     name it, with its page and article id, and show that its assumptions and
+     result replace the new API or page. When only the existing result follows
+     from the new one (`candidate_from_target`), or the two share a core, the
+     existing result cannot replace the new one: suggest reuse instead, such
+     as deriving the old result from the new one, factoring the shared lemma
+     or recording a counterpart, as a note. File a declaration's finding under
+     [API and proof quality](../../../docs/contributing/reviewing.md#api-and-proof-quality),
      and a page's, or a declaration that states a planned page, under the
-     Duplicates row of [Wiki and graph PRs](../../../REVIEWING.md#wiki-and-graph-prs).
+     Duplicates row of
+     [Wiki and graph PRs](../../../docs/contributing/reviewing.md#wiki-and-graph-prs).
    - As the author, fix it in the pull request as ordinary content. If you
      keep a statement on purpose, such as a source-faithful form, say why in
      the description.
@@ -113,8 +113,8 @@ with a capable model.
   does not search Mathlib, definitions as declarations, or theorems that
   attributes such as `@[simps]`, `@[reassoc]` or `@[to_additive]` generate:
   `scripts/check_duplicate_defs.py` reports same-named definitions, and
-  [REVIEWING.md](../../../REVIEWING.md) asks for a search of the pinned
-  dependencies.
+  [reviewing.md](../../../docs/contributing/reviewing.md) asks for a search of
+  the pinned dependencies.
 - It reads Lean source, not the elaborated environment: a statement's
   `variable` binders come from the names it mentions, not from `include` or
   `omit`, and a statement that changes only through `open … in` or local
