@@ -183,7 +183,8 @@ noncomputable def followerMass (d : Densities) (L t : ℝ) : ℝ :=
 noncomputable def leaderMass (d : Densities) (L t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..L, d.v .plus x t + d.v .minus x t
 
-/-- Let `p` be admissible parameters (`Admissible p`) and let `d` solve the hyperbolic
+/-- **Mass conservation in the hyperbolic leader–follower swarm model.**
+Let `p` be admissible parameters (`Admissible p`) and let `d` solve the hyperbolic
 leader–follower model on a ring of length `L > 0` over `[0,T]` with `T > 0`
 (`IsSolution p d L T`). Then the follower mass `∫₀ᴸ (u₊ + u₋) dx` and the leader mass
 `∫₀ᴸ (v₊ + v₋) dx` are separately constant on `[0,T]`. The turning rate
