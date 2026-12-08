@@ -142,14 +142,11 @@ def IsPKSSolution (χ : ℝ) (u₀ : Plane → ℝ) (T : ℝ)
     timeDeriv u x t = laplacian (fun y => u y t) x -
       χ * chemotaxisDiv (fun y => u y t) (fun y => v y t) x)
 
-private theorem finrank_plane : Module.finrank ℝ Plane = 2 :=
-  finrank_euclideanSpace_fin
-
 private theorem map_volume_dilation (lam : ℝ) (hlam : 0 < lam) :
     Measure.map (lam • ·) (volume : Measure Plane)
       = ENNReal.ofReal ((lam ^ 2)⁻¹) • (volume : Measure Plane) := by
   have h := MeasureTheory.Measure.map_addHaar_smul (volume : Measure Plane) (ne_of_gt hlam)
-  rw [finrank_plane, abs_of_pos (inv_pos.mpr (pow_pos hlam 2))] at h
+  rw [finrank_euclideanSpace_fin, abs_of_pos (inv_pos.mpr (pow_pos hlam 2))] at h
   exact h
 
 private theorem eLpNorm_comp_dilation (H : Plane → ℝ) (lam : ℝ) (hlam : 0 < lam)
@@ -180,10 +177,6 @@ private theorem smul_add_smul (lam : ℝ) (x e : Plane) (s : ℝ) :
     lam • (x + s • e) = lam • x + (lam * s) • e := by
   rw [smul_add, ← smul_smul]
 
-private theorem differentiableAt_const_mul_self (c : ℝ) (t : ℝ) :
-    DifferentiableAt ℝ (fun s : ℝ => c * s) t :=
-  (differentiableAt_const c).mul differentiableAt_id
-
 private theorem differentiableAt_line (c e : Plane) (r : ℝ) :
     DifferentiableAt ℝ (fun s : ℝ => c + s • e) r :=
   (contDiffAt_const.add (contDiffAt_id.smul contDiffAt_const)).differentiableAt one_ne_zero
@@ -212,7 +205,7 @@ private theorem pderiv_scaled (f : Plane → ℝ) (c lam : ℝ) (x : Plane) (i :
   have hline : DifferentiableAt ℝ (fun r : ℝ => lam • x + r • EuclideanSpace.single i 1) 0 :=
     differentiableAt_line _ _ _
   have hmul : DifferentiableAt ℝ (fun s : ℝ => lam * s) 0 :=
-    differentiableAt_const_mul_self _ _
+    differentiableAt_id.const_mul lam
   have hg0 : DifferentiableAt ℝ (fun r : ℝ => f (lam • x + r • EuclideanSpace.single i 1)) 0 :=
     hf.comp 0 hline
   have hg0' : DifferentiableAt ℝ (fun r : ℝ => f (lam • x + r • EuclideanSpace.single i 1))
@@ -265,19 +258,21 @@ private theorem secondPartial_scaled (f : Plane → ℝ) (c lam : ℝ) (x : Plan
   have hH' : DifferentiableAt ℝ (fun r : ℝ => pderiv f (lam • x + r • EuclideanSpace.single i 1) i)
       (lam * 0) := by
     simpa using hH
+  have hmul : DifferentiableAt ℝ (fun s : ℝ => lam * s) 0 :=
+    differentiableAt_id.const_mul lam
   have hd2 : DifferentiableAt ℝ
       (fun t : ℝ => pderiv f (lam • x + (lam * t) • EuclideanSpace.single i 1) i) 0 :=
-    hH'.comp 0 (differentiableAt_const_mul_self _ _)
+    hH'.comp 0 hmul
   have hcomp2 : deriv (fun t : ℝ => pderiv f (lam • x + (lam * t) • EuclideanSpace.single i 1) i) 0
       = deriv (fun r : ℝ => pderiv f (lam • x + r • EuclideanSpace.single i 1) i) 0 * lam := by
     have h := deriv_comp_of_eq (x := (0 : ℝ)) (y := (0 : ℝ)) hH
-      (differentiableAt_const_mul_self lam 0) (mul_zero lam)
+      hmul (mul_zero lam)
     rw [deriv_const_mul_id] at h
     simp only [mul_zero] at h
     exact h
   have hLHS : secondPartial (fun y => c * f (lam • y)) x i
       = deriv (fun t : ℝ =>
-        pderiv (fun y => c * f (lam • y)) (x + t • EuclideanSpace.single i 1) i) 0 :=
+          pderiv (fun y => c * f (lam • y)) (x + t • EuclideanSpace.single i 1) i) 0 :=
     rfl
   rw [hLHS, hstep, hstep2, deriv_const_mul (c * lam) hd2, hcomp2]
   have hRHS : deriv (fun r : ℝ => pderiv f (lam • x + r • EuclideanSpace.single i 1) i) 0
@@ -301,12 +296,14 @@ private theorem timeDeriv_scaled (u : Plane → ℝ → ℝ) (c lam μ : ℝ) (x
   have hLHS : timeDeriv (fun x t => c * u (lam • x) (μ * t)) x t
       = deriv (fun s : ℝ => c * u (lam • x) (μ * s)) t := rfl
   rw [hLHS]
+  have hmul : DifferentiableAt ℝ (fun s : ℝ => μ * s) t :=
+    differentiableAt_id.const_mul μ
   have hd : DifferentiableAt ℝ (fun s : ℝ => u (lam • x) (μ * s)) t :=
-    hu.comp t (differentiableAt_const_mul_self μ t)
+    hu.comp t hmul
   rw [deriv_const_mul c hd]
   have hcomp : deriv (fun s : ℝ => u (lam • x) (μ * s)) t
       = deriv (fun s => u (lam • x) s) (μ * t) * μ := by
-    have h := deriv_comp_of_eq (x := t) (y := μ * t) hu (differentiableAt_const_mul_self μ t) rfl
+    have h := deriv_comp_of_eq (x := t) (y := μ * t) hu hmul rfl
     rw [deriv_const_mul_id] at h
     exact h
   rw [hcomp]
@@ -401,7 +398,7 @@ private theorem newton_rescaled (u : Plane → ℝ → ℝ) (lam : ℝ) (hlam : 
     have hComp := Measure.integral_comp_smul_of_nonneg (μ := (volume : Measure Plane))
       (f := (fun z => Real.log ‖x - lam⁻¹ • z‖ * (lam ^ 2 * u (lam • (lam⁻¹ • z)) s)))
       (R := lam) (hR := le_of_lt hlam)
-    rw [finrank_plane, smul_eq_mul] at hComp
+    rw [finrank_euclideanSpace_fin, smul_eq_mul] at hComp
     rw [hFun, Function.comp_def]
     rw [hComp, integral_congr_ae hae]
   have eK1 : (∫ z, Real.log ‖lam • x - z‖ * (lam ^ 2 * u z s) ∂volume)
@@ -530,10 +527,6 @@ private theorem chemotaxisDiv_scaled (uf vf : Plane → ℝ) (c lam : ℝ) (x : 
   rw [hLHS, hRHS, Finset.mul_sum]
   exact Finset.sum_congr rfl (fun i _ => hcomp i)
 
-private theorem contDiffAt_dilation (lam : ℝ) (x : Plane) :
-    ContDiffAt ℝ 2 (lam • ·) x :=
-  ContDiffAt.smul (f := fun _ => lam) contDiffAt_const contDiffAt_id
-
 /-- **Scale invariance of the two-dimensional parabolic–elliptic Patlak–Keller–Segel system.**
 Fix sensitivity `χ > 0` and nonnegative initial
 density `u₀ ∈ L¹₊(ℝ²)` with positive total mass `M = ∫ u₀ > 0`. For cell density
@@ -571,8 +564,8 @@ public theorem parabolic_scaling_invariance
       (fun x t => newtonPotential (fun y => rescaledCell u lam y t) x)
     := by
   obtain ⟨hnn, hinit, htrace, hint, hregU, hregV, htime, hlog, hnewt, hpoiss, hpde⟩ := hsol
-  -- `hχ`, `hu₀_nonneg` and `hM` are part of the pinned statement; the scaling
-  -- argument is linear and needs none of them.
+  -- `hχ`, `hu₀_nonneg` and `hM` are part of the pinned statement; the dilation
+  -- argument does not use them.
   have _hχ := hχ
   have _hu₀_nonneg := hu₀_nonneg
   have _hM := hM
@@ -596,7 +589,7 @@ public theorem parabolic_scaling_invariance
     have e2 : ∫ x, u₀ (lam • x) ∂volume = (lam ^ 2)⁻¹ * ∫ x, u₀ x ∂volume := by
       have h := Measure.integral_comp_smul_of_nonneg (μ := (volume : Measure Plane))
         (f := u₀) (R := lam) (hR := le_of_lt hlam)
-      rw [finrank_plane, smul_eq_mul] at h
+      rw [finrank_euclideanSpace_fin, smul_eq_mul] at h
       exact h
     have hmass0 : mass u₀ = ∫ x, u₀ x ∂volume := rfl
     rw [hmass_eq, e1, e2, hmass0, ← mul_assoc,
@@ -698,7 +691,7 @@ public theorem parabolic_scaling_invariance
     intro x t ht
     have hs := htime_mem t ht
     have hcompU : ContDiffAt ℝ 2 ((fun z => u z (lam ^ 2 * t)) ∘ (lam • ·)) x :=
-      ContDiffAt.comp x (hregU _ _ hs) (contDiffAt_dilation lam x)
+      ContDiffAt.comp x (hregU _ _ hs) (contDiff_const_smul lam).contDiffAt
     exact ContDiffAt.smul (f := fun _ => lam ^ 2) contDiffAt_const hcompU
   have c6 : ∀ x t, t ∈ Set.Ioo 0 (T / lam ^ 2) →
       ContDiffAt ℝ 2
@@ -707,7 +700,7 @@ public theorem parabolic_scaling_invariance
     have hs := htime_mem t ht
     rw [hVeq_all t ht]
     have hcompV : ContDiffAt ℝ 2 ((fun z => v z (lam ^ 2 * t)) ∘ (lam • ·)) x :=
-      ContDiffAt.comp x (hregV _ _ hs) (contDiffAt_dilation lam x)
+      ContDiffAt.comp x (hregV _ _ hs) (contDiff_const_smul lam).contDiffAt
     exact ContDiffAt.add hcompV contDiffAt_const
   have c7 : ∀ x t, t ∈ Set.Ioo 0 (T / lam ^ 2) →
       DifferentiableAt ℝ (fun s => rescaledCell u lam x s) t := by
@@ -715,7 +708,7 @@ public theorem parabolic_scaling_invariance
     have hs := htime_mem t ht
     have hu : DifferentiableAt ℝ (fun s => u (lam • x) s) (lam ^ 2 * t) := htime _ _ hs
     have hcomp : DifferentiableAt ℝ ((fun s => u (lam • x) s) ∘ (fun s => lam ^ 2 * s)) t :=
-      hu.comp t (differentiableAt_const_mul_self _ _)
+      hu.comp t (differentiableAt_id.const_mul _)
     exact (differentiableAt_const _).mul hcomp
   have c8 : ∀ x t, t ∈ Set.Ioo 0 (T / lam ^ 2) →
       Integrable (fun y => Real.log ‖x - y‖ * rescaledCell u lam y t) volume := by
