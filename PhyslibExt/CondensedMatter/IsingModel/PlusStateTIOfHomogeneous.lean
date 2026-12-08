@@ -127,14 +127,8 @@ noncomputable def iti_monomialCM (T : Finset (Site d)) : C(ConfigSpace (Site d),
 
 lemma iti_prod_coordCM_eq_indicator (T : Finset (Site d)) (ω : ConfigSpace (Site d)) :
     (∏ x ∈ T, pstc_coordCM x ω)
-      = (fmu_multiOpen (E := Site d) T).indicator (fun _ => (1:ℝ)) ω := by
-  simp only [pstc_coordCM_apply]
-  by_cases h : ω ∈ fmu_multiOpen (E := Site d) T
-  · rw [Set.indicator_of_mem h]; exact Finset.prod_eq_one fun x hx => by rw [ite_eq_left (h x hx)]
-  · rw [Set.indicator_of_notMem h]
-    simp only [fmu_multiOpen, Set.mem_ofPred_eq, not_forall] at h
-    obtain ⟨x, hx, hxx⟩ := h
-    exact Finset.prod_eq_zero hx (by rw [ite_eq_right (by simpa using hxx)])
+      = (fmu_multiOpen (E := Site d) T).indicator (fun _ => (1:ℝ)) ω :=
+  fmu_moInd_eq_indicator T ω
 
 @[simp] lemma iti_monomialCM_apply (T : Finset (Site d)) (ω : ConfigSpace (Site d)) :
     iti_monomialCM T ω = (fmu_multiOpen (E := Site d) T).indicator (fun _ => (1:ℝ)) ω := by
@@ -153,17 +147,8 @@ lemma iti_monomialCM_mul (T₁ T₂ : Finset (Site d)) :
   simp only [ContinuousMap.mul_apply, iti_monomialCM_apply]
   have hinter : fmu_multiOpen (E := Site d) (T₁ ∪ T₂)
       = fmu_multiOpen (E := Site d) T₁ ∩ fmu_multiOpen (E := Site d) T₂ := by
-    ext ω'; simp only [fmu_multiOpen, Set.mem_ofPred_eq, Set.mem_inter_iff, Finset.mem_union]
-    constructor
-    · intro hh; exact ⟨fun e he => hh e (Or.inl he), fun e he => hh e (Or.inr he)⟩
-    · rintro ⟨h1, h2⟩ e (he | he)
-      · exact h1 e he
-      · exact h2 e he
-  rw [hinter]
-  have := Set.inter_indicator_mul (s := fmu_multiOpen (E := Site d) T₁)
-    (t := fmu_multiOpen (E := Site d) T₂) (fun _ => (1:ℝ)) (fun _ => (1:ℝ)) ω
-  simp only [mul_one] at this
-  rw [this]
+    ext ω'; simp [fmu_multiOpen, or_imp, forall_and]
+  rw [hinter, fmu_indicator_mul_indicator]
 
 lemma iti_closure_isMonomial {hh : C(ConfigSpace (Site d), ℝ)}
     (hmem : hh ∈ Submonoid.closure (Set.range (pstc_coordCM (d := d)))) :
@@ -197,13 +182,8 @@ lemma iti_monomialBcf_comp_shift (T : Finset (Site d)) (g : Multiplicative (Site
     iti_monomialBcf T (shift g ω) = iti_monomialBcf (T.image (fun x => g⁻¹ • x)) ω := by
   simp only [iti_monomialBcf, BoundedContinuousFunction.mkOfCompact_apply, iti_monomialCM,
     ContinuousMap.prod_apply]
-  rw [iti_prod_coordCM_eq_indicator, iti_prod_coordCM_eq_indicator]
-  rw [show (fmu_multiOpen (E := Site d) T).indicator (fun _ => (1:ℝ)) (shift g ω)
-      = ((shift g) ⁻¹' (fmu_multiOpen (E := Site d) T)).indicator (fun _ => (1:ℝ)) ω from by
-    by_cases hm : shift g ω ∈ fmu_multiOpen (E := Site d) T
-    · rw [Set.indicator_of_mem hm, Set.indicator_of_mem (show ω ∈ _ from hm)]
-    · rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem (show ω ∉ _ from hm)]]
-  rw [fmu_shift_multiOpen g T]
+  rw [iti_prod_coordCM_eq_indicator (T.image (fun x => g⁻¹ • x)), ← fmu_shift_multiOpen g T]
+  exact fmu_moInd_comp_shift g T ω
 
 lemma iti_decayFun_monomial (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d)))
     (g : Multiplicative (Site d)) (T : Finset (Site d)) (n : ℕ) :

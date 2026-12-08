@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Combinatorics/Enumerative/Partition/NColorResidueParts.lean", "published_sha256": "b7f3ffaa971cb141412d6b83e78b2da9beb5cdcc040cd17f2c64fff3f0c7979c", "rationale": "Move the residue-class and odd-part generating-function declarations from WantedExt/Combinatorics/Enumerative/Partition/StanleyElderPartsWanted.lean, retaining their statements and documentation and replacing the deferred proofs with arithmetic-progression reindexing and its parity specialization.", "upstream_sha256": "370969a35a9933d299720c37f2e198ce22873112a3d754ac65eebfb79a1847c9"}
+  ]
+}

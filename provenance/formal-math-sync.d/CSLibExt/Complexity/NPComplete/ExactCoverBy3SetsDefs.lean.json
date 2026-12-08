@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/ExactCoverBy3SetsDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ee5aa371fee67c85749fba7da8db16d956cd065a5db7e12b9ba8e1f356267a5", "rationale": "Moved `ExactCoverBy3SetsInstance`, `WellFormed`, `ExactCoverBy3SetsFeasible`, `exactCoverBy3SetsDec` from WantedExt/Complexity/NPComplete/ExactCoverBy3SetsWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

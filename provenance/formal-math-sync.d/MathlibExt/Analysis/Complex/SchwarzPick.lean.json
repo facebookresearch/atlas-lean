@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/SchwarzPick.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62b95a40a507c2eeb2b65ee6edb4fe9047288ce0a6bca380355b0689706d6ed8", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "44bb2044432bca1d718abb4e72d5a0c3cb9374c8a01db5463b5549669b522b8d"}
+  ]
+}

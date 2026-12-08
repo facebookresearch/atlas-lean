@@ -1,6 +1,7 @@
 # Wolstenholme's theorem
 
 - [Carlitz's block harmonic congruence](carlitz-sum-inv-block-ico-eq-zero-of-fiv.md)
+- [Pairing the two halves of a product](prod-ico-pair.md)
 - [Wolstenholme's theorem](wolstenholme.md)
 - [Wolstenholme's congruence for odd powers](wolstenholme-harmonic-power-sum.md)
 - [Coefficients of $(x + 1)^{jp} (x^p + 1)^{n-j}$](coeff-add-one-pow-mul-x-pow-add-one-pow.md)
@@ -23,3 +24,4 @@
 - [The congruence for $\binom{np}{kp}$ modulo $p^6$](ring-choose-mul-prime-sub-congr-pow-six.md)
 - [The congruence for $\binom{np}{kp}$ modulo $p^7$](ring-choose-mul-prime-sub-congr-pow-seve.md)
 - [$\binom{np}{mp}$ as a quotient of products](choose-mul-prime-eq-prod-div-prod.md)
+- [Block form of Kehila's quotient formula](choose-mul-prod-asc-factorial.md)

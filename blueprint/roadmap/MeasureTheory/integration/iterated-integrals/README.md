@@ -26,6 +26,7 @@ and $0$.
 
 - [Fubini's theorem for iterated integrals](integral-integral-swap.md)
 - [Tonelli's theorem for iterated integrals](lintegral-lintegral-swap.md): the form for functions with values in $[0, \infty]$, with no integrability hypothesis.
+- [Product integral as an iterated integral](product-integral-as-an-iterated-integral.md): compute a product integral one coordinate at a time.
 
 ## Background
 
@@ -35,3 +36,4 @@ and $0$.
 ## Sources
 
 - S. Axler, *Measure, Integration & Real Analysis*, results 5.28 and 5.32 (version read: the open-access PDF dated 12 June 2026).
+- L. Sadun, [*Notes on Differential Forms*](https://arxiv.org/abs/1604.07862v1), chapter 2, §1, uses the product integral for the local step of [the Stokes roadmap, §5.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1735-L1740).

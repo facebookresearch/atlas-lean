@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry9Zetaeven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0be6787aa8349de0b18231e2544215fa19f207e9c6c47188ece28af9d0851f8b", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 29522e807 (Analysis/Ramanujan: retire theorems Mathlib already proves (pilot for #1083)); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0465928921d2209e7ba2b45fb0c72ebb3e13e38ffdaca223762e8f97c35161d3"}
+  ]
+}

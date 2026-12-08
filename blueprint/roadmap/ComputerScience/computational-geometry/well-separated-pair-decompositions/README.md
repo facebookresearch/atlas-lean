@@ -1,0 +1,27 @@
+# Well-separated pair decompositions
+
+Well-separated pair decompositions of point sets in fixed dimension and their applications to diameter, closest pair and geometric spanners.
+
+- [Well-separated pair decomposition](well-separated-pair-decomposition.md)
+- [Packing lemma for quadtree cells](packing-lemma-for-quadtree-cells.md)
+- [Existence of linear-size well-separated pair decompositions](existence-of-linear-size-well-separated-pair-decompositions.md)
+- [Distances within a well-separated pair](distances-within-a-well-separated-pair.md)
+- [Approximating the diameter with a well-separated pair decomposition](approximating-the-diameter-with-a-well-separated-pair-decomposition.md)
+- [The closest pair from a well-separated pair decomposition](the-closest-pair-from-a-well-separated-pair-decomposition.md)
+- [Geometric spanner](geometric-spanner.md)
+- [Spanners from well-separated pair decompositions](spanners-from-well-separated-pair-decompositions.md)
+- [Spanner criterion by short walks](is-geometric-spanner-iff-exists-walk.md)
+- [Symm](symm.md)
+- [Mono](mono.md)
+- [Is Well Separated Pair singleton](is-well-separated-pair-singleton.md)
+- [Mk mem cross Pairs](mk-mem-cross-pairs.md)
+- [Cross Pairs comm](cross-pairs-comm.md)
+- [Block Pairs mk](block-pairs-mk.md)
+- [Is Well Separated Pair Decomposition iff](is-well-separated-pair-decomposition-iff.md)
+- [Exists covering pair](exists-covering-pair.md)
+- [Insert](insert.md)
+- [Mono](mono-2.md)
+- [Mk mem singleton Pair Cover](mk-mem-singleton-pair-cover.md)
+- [Is Well Separated Pair Decomposition singleton Pair Cover](is-well-separated-pair-decomposition-sin.md)
+- [Card singleton Pair Cover](card-singleton-pair-cover.md)
+- [Singleton Pair Cover eq empty](singleton-pair-cover-eq-empty.md)

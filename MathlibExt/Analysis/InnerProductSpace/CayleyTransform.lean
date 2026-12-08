@@ -139,10 +139,8 @@ theorem isUnit_sub_I_smul_one_of_isSelfAdjoint (hA : IsSelfAdjoint A) :
 
 /-- The inverse of `A + i • 1` is a unit for self-adjoint `A`. -/
 theorem isUnit_ringInverse_add_I_of_isSelfAdjoint (hA : IsSelfAdjoint A) :
-    IsUnit (Ring.inverse (A + Complex.I • (1 : H →L[ℂ] H))) := by
-  have hAdd := isUnit_add_I_smul_one_of_isSelfAdjoint A hA
-  rw [← hAdd.unit_spec, Ring.inverse_unit]
-  exact Units.isUnit _
+    IsUnit (Ring.inverse (A + Complex.I • (1 : H →L[ℂ] H))) :=
+  (isUnit_add_I_smul_one_of_isSelfAdjoint A hA).ringInverse
 
 /-- The adjoint of the Cayley transform. -/
 theorem star_cayleyTransform (hA : IsSelfAdjoint A) :
@@ -298,9 +296,7 @@ theorem isUnit_one_sub_cayleyTransform (hA : IsSelfAdjoint A) :
   have h2 : (2 : ℂ) • (Complex.I • (1 : H →L[ℂ] H))
       = (2 * Complex.I) • (1 : H →L[ℂ] H) := by rw [smul_smul]
   rw [h2]
-  exact ⟨⟨(2 * Complex.I) • (1 : H →L[ℂ] H), (2 * Complex.I)⁻¹ • (1 : H →L[ℂ] H),
-    by rw [smul_mul_smul, mul_one, mul_inv_cancel₀ hne, one_smul],
-    by rw [smul_mul_smul, mul_one, inv_mul_cancel₀ hne, one_smul]⟩, rfl⟩
+  exact isUnit_smul_one _ hne
 
 /-- The inverse Cayley formula: `A = i • (1 + U) * (1 - U)⁻¹`. -/
 theorem eq_cayleyTransform_inv (hA : IsSelfAdjoint A) :
@@ -379,6 +375,17 @@ theorem one_notMem_spectrum_cayleyTransform (hA : IsSelfAdjoint A) :
   rw [spectrum.mem_iff, map_one]
   exact fun h => h (isUnit_one_sub_cayleyTransform A hA)
 
+/-- For a bounded self-adjoint operator `A` on a complex Hilbert space and `μ ≠ 1`, `μ`
+lies in the spectrum of the Cayley transform of `A` iff `i * (1 + μ) / (1 - μ)` lies in
+the spectrum of `A`. -/
+private theorem mem_spectrum_cayleyTransform_iff (hA : IsSelfAdjoint A) {μ : ℂ} (hμ : μ ≠ 1) :
+    μ ∈ spectrum ℂ (cayleyTransform A) ↔ Complex.I * (1 + μ) / (1 - μ) ∈ spectrum ℂ A := by
+  have hscalar : IsUnit (algebraMap ℂ (H →L[ℂ] H) (μ - 1)) :=
+    (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hμ)).map _
+  rw [spectrum.mem_iff, spectrum.mem_iff, not_iff_not, algebraMap_sub_cayleyTransform A hA hμ,
+    (isUnit_ringInverse_add_I_of_isSelfAdjoint A hA).mul_right_iff, Algebra.smul_def,
+    hscalar.mul_left_iff, IsUnit.sub_iff (x := A), Algebra.algebraMap_eq_smul_one]
+
 /-- The image direction of the spectral mapping: if `w` is in the spectrum
 of `A`, then `(w - i) / (w + i)` is in the spectrum of `U`. -/
 theorem mem_spectrum_cayleyTransform_of_mem_spectrum (hA : IsSelfAdjoint A)
@@ -409,31 +416,8 @@ theorem mem_spectrum_cayleyTransform_of_mem_spectrum (hA : IsSelfAdjoint A)
     rw [eq_div_iff h1m]
     field_simp
     ring
-  rw [spectrum.mem_iff] at hw ⊢
-  intro hunitU
-  apply hw
-  have hfact := algebraMap_sub_cayleyTransform A hA hμ1
-  rw [hfact] at hunitU
-  have hunitS : IsUnit ((μ - 1) • (A - (Complex.I * (1 + μ) / (1 - μ)) • (1 : H →L[ℂ] H))) := by
-    have hInv : IsUnit (Ring.inverse (A + Complex.I • (1 : H →L[ℂ] H))) :=
-      isUnit_ringInverse_add_I_of_isSelfAdjoint A hA
-    have h := IsUnit.mul hunitU (show IsUnit (Ring.inverse
-      (Ring.inverse (A + Complex.I • (1 : H →L[ℂ] H)))) from by
-      rw [← hInv.unit_spec, Ring.inverse_unit]; exact Units.isUnit _)
-    rwa [mul_assoc, Ring.mul_inverse_cancel _ hInv, mul_one] at h
-  rw [← hwval] at hunitS
-  have hunitA : IsUnit (A - w • (1 : H →L[ℂ] H)) := by
-    have hsmul : (μ - 1) • (A - w • (1 : H →L[ℂ] H))
-        = ((μ - 1) • (1 : H →L[ℂ] H)) * (A - w • (1 : H →L[ℂ] H)) := by
-      rw [Algebra.smul_def, Algebra.algebraMap_eq_smul_one]
-    rw [hsmul] at hunitS
-    have h := IsUnit.mul (show IsUnit (Ring.inverse ((μ - 1) • (1 : H →L[ℂ] H))) from by
-      rw [← (isUnit_smul_one _ (sub_ne_zero.mpr hμ1)).unit_spec, Ring.inverse_unit]
-      exact Units.isUnit _) hunitS
-    rwa [← mul_assoc, Ring.inverse_mul_cancel _ (isUnit_smul_one _ (sub_ne_zero.mpr hμ1)),
-      one_mul] at h
-  rw [Algebra.algebraMap_eq_smul_one, ← neg_sub]
-  exact hunitA.neg
+  rw [hwval] at hw
+  exact (mem_spectrum_cayleyTransform_iff A hA hμ1).2 hw
 
 /-- The preimage direction of the spectral mapping: every point of the
 spectrum of `U` is `(w - i) / (w + i)` for some `w` in the spectrum of `A`. -/
@@ -454,28 +438,7 @@ theorem exists_mem_spectrum_of_mem_spectrum_cayleyTransform (hA : IsSelfAdjoint 
     rw [hwdef]
     field_simp
     ring
-  have hwmem : w ∈ spectrum ℂ A := by
-    rw [spectrum.mem_iff] at hμ ⊢
-    intro hunitA
-    apply hμ
-    have hfact := algebraMap_sub_cayleyTransform A hA hμ1
-    have hneg : A - (Complex.I * (1 + μ) / (1 - μ)) • (1 : H →L[ℂ] H)
-        = -(algebraMap ℂ (H →L[ℂ] H) w - A) := by
-      rw [← hwdef, Algebra.algebraMap_eq_smul_one, neg_sub]
-    rw [hfact, hneg]
-    have hunit1 : IsUnit ((μ - 1) • (algebraMap ℂ (H →L[ℂ] H) w - A)) := by
-      rw [Algebra.smul_def]
-      have hscalar : IsUnit (algebraMap ℂ (H →L[ℂ] H) (μ - 1)) := by
-        rw [Algebra.algebraMap_eq_smul_one]
-        exact isUnit_smul_one _ (sub_ne_zero.mpr hμ1)
-      exact IsUnit.mul hscalar hunitA
-    have hunit2 : IsUnit (((μ - 1) • (-(algebraMap ℂ (H →L[ℂ] H) w - A)))
-        * Ring.inverse (A + Complex.I • (1 : H →L[ℂ] H))) := by
-      apply IsUnit.mul _ (isUnit_ringInverse_add_I_of_isSelfAdjoint A hA)
-      rw [smul_neg]
-      exact hunit1.neg
-    exact hunit2
-  exact ⟨w, hwmem, hμeq.symm⟩
+  exact ⟨w, (mem_spectrum_cayleyTransform_iff A hA hμ1).1 hμ, hμeq.symm⟩
 
 /-- The spectrum of the Cayley transform is the image of the spectrum of `A`
 under the Möbius map `λ ↦ (λ - i) / (λ + i)`. -/

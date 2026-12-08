@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/SafraDeterminizationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "60c83dd96fa2aa965cb502f84fab0796b54621226d03455cafa6352dc903ab65", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 11eac0856 (Move the completed TheoryOfComputation APIs to CSLibExt; drop the Safra priority claim). Also: cite the proved rank-based complementation bound Cslib.Automata.NA.Buchi.buchi_complement_bounded instead of the retired deferred statement.", "upstream_sha256": "865aef5d06bd74edf98053ce5af2dceb22c212357b523302d3378a06f1996942"}
+  ]
+}

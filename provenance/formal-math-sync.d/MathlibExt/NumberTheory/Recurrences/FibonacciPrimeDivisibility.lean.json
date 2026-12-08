@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/FibonacciPrimeDivisibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "254b05e65286925d66e9d9ae10a513b17271026f3827f49da77c70807a6fe715", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bb677dc1faf34663f6a2559f1d07a1a7537cfb8686ff60d302b44ced10a42c54"}
+  ]
+}

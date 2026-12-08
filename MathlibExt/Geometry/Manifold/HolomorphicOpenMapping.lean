@@ -208,6 +208,37 @@ private theorem chartPackage
     rw [← Filter.map_map, hmapF, hmape']
   exact ⟨eE, eF, V, h, hVopen, hr₀V, hanalytic, hr₀eq, hhon, hmapψ, hmapφ⟩
 
+/-- Transfer of local constancy through the chart package at `x`. Let `eE : E ≃L[ℂ] ℂ` and
+`eF : F ≃L[ℂ] ℂ` be continuous linear equivalences. Let `r = eE (extChartAt I x x)`
+and `ψ = (extChartAt I x).symm ∘ eE.symm`. Suppose that `ψ` maps `𝓝 r` onto `𝓝 x` and that, on a
+neighbourhood `V` of `r`, `eE.symm` lands in the target of `extChartAt I x`, `ψ` lands in `f ⁻¹'`
+of the target chart source at `f x`, and `h = eF ∘ extChartAt J (f x) ∘ f ∘ ψ`. If `h` is
+eventually equal near `r` to `eF (extChartAt J (f x) c)` for a point `c` of that chart source, then
+`f` is eventually equal to `c` near `x`. -/
+private theorem eventually_eq_of_chart_eventually_eq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℂ E H}
+    {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℂ F G}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+    {f : M → N} {x : M} {eE : E ≃L[ℂ] ℂ} {eF : F ≃L[ℂ] ℂ} {V : Set ℂ} {h : ℂ → ℂ}
+    (hV : V ∈ 𝓝 (eE ((extChartAt I x) x)))
+    (hhon : ∀ z ∈ V,
+      eE.symm z ∈ (extChartAt I x).target ∧
+      f ((extChartAt I x).symm (eE.symm z)) ∈ (extChartAt J (f x)).source ∧
+      h z = eF ((extChartAt J (f x)) (f ((extChartAt I x).symm (eE.symm z)))))
+    (hmapψ : Filter.map ((extChartAt I x).symm ∘ ⇑eE.symm)
+      (𝓝 (eE ((extChartAt I x) x))) = 𝓝 x)
+    {c : N} (hc : c ∈ (extChartAt J (f x)).source)
+    (hev : ∀ᶠ z in 𝓝 (eE ((extChartAt I x) x)), h z = eF ((extChartAt J (f x)) c)) :
+    ∀ᶠ y in 𝓝 x, f y = c := by
+  rw [← hmapψ, eventually_map]
+  filter_upwards [hev, hV] with z hz hVz
+  obtain ⟨-, hS, hheq⟩ := hhon z hVz
+  have hinjF : Function.Injective ⇑eF := eF.toHomeomorph.injective
+  exact (extChartAt J (f x)).injOn hS hc (hinjF (hheq.symm.trans hz))
+
 /-- Local dichotomy: at any point, an `MDiff` map between one-dimensional
 complex manifolds is either locally constant or locally open. -/
 private theorem localDichotomy
@@ -232,27 +263,8 @@ private theorem localDichotomy
   rcases hAt.eventually_constant_or_nhds_le_map_nhds_aux with hconst | hopen
   · -- `h` locally constant implies `f` locally constant.
     left
-    have hVmem : V ∈ 𝓝 r₀ := hVopen.mem_nhds hr₀V
-    have hev : ∀ᶠ z in 𝓝 r₀, f (ψ z) = f x₀ := by
-      filter_upwards [hconst, hVmem] with z hz hVz
-      have hmem := hhon z hVz
-      obtain ⟨hT, hS, hheq⟩ := hmem
-      have e1 : h z = eF (⇑e' (f (ψ z))) := by
-        have hψz : ψ z = ⇑e.symm (eE.symm z) := rfl
-        rw [hψz] at *
-        exact hheq
-      rw [hr₀eq] at hz
-      have hinjF : Function.Injective ⇑eF := eF.toHomeomorph.injective
-      have heq1 : ⇑e' (f (ψ z)) = ⇑e' (f x₀) := hinjF (e1.symm.trans hz)
-      have hinj : InjOn ⇑e' e'.source := e'.injOn
-      exact hinj hS hfx₀src heq1
-    have hmem : {y | f y = f x₀} ∈ 𝓝 x₀ := by
-      have h1 : {y | f y = f x₀} ∈ Filter.map ψ (𝓝 r₀) := by
-        rw [mem_map]
-        exact hev
-      rw [hmapψ] at h1
-      exact h1
-    exact hmem
+    rw [hr₀eq] at hconst
+    exact eventually_eq_of_chart_eventually_eq (hVopen.mem_nhds hr₀V) hhon hmapψ hfx₀src hconst
   · -- `h` locally open implies `f` locally open.
     right
     have hVmem : V ∈ 𝓝 r₀ := hVopen.mem_nhds hr₀V
@@ -383,26 +395,8 @@ theorem isOpenMap_of_finrank_eq_one
         filter_upwards [hBmem] with z hzB
         exact heqOn hzB
       -- Transfer back to `f`: `x₁` sees the constant value `c₀` nearby.
-      have hV₁memr₁ : V₁ ∈ 𝓝 r₁ := hV₁open.mem_nhds hr₁V
-      have hevf : ∀ᶠ z in 𝓝 r₁, f (ψ₁ z) = c₀ := by
-        filter_upwards [hevball, hV₁memr₁] with z hz hVz
-        have hmem := hhon z hVz
-        obtain ⟨hT, hS, hheq⟩ := hmem
-        have hheq' : h₁ z = eF₁ (⇑e₁' (f (ψ₁ z))) := by
-          have eψ : ψ₁ z = ⇑e₁.symm (⇑eE₁.symm z) := rfl
-          rw [eψ]
-          exact hheq
-        have hconsteq : const' = eF₁ (⇑e₁' c₀) := rfl
-        rw [hconsteq] at hz
-        have hinjF : Function.Injective ⇑eF₁ := eF₁.toHomeomorph.injective
-        have heq1 : ⇑e₁' (f (ψ₁ z)) = ⇑e₁' c₀ := hinjF (hheq'.symm.trans hz)
-        have hinj : InjOn ⇑e₁' e₁'.source := e₁'.injOn
-        exact hinj hS hc₀src heq1
-      have hmemZ : {y | f y = c₀} ∈ 𝓝 x₁ := by
-        have h1 : {y | f y = c₀} ∈ Filter.map ψ₁ (𝓝 r₁) := by
-          rw [mem_map]; exact hevf
-        rw [hmapψ] at h1; exact h1
-      exact hmemZ
+      exact eventually_eq_of_chart_eventually_eq (hV₁open.mem_nhds hr₁V) hhon hmapψ hc₀src
+        hevball
     -- `Z` is clopen and nonempty, hence everything; `f` is constant.
     have hZclopen : IsClopen Z := ⟨hZclosed, hZopen⟩
     have hZuniv : Z = Set.univ := hZclopen.eq_univ ⟨x₀, hx₀Z⟩

@@ -512,93 +512,12 @@ def partialLimitPrefix : Prefix O M chi B := by
 theorem partialLimitPrefix_preserves (i : I) :
     Preserves O M chi (hInto i) (F i)
       (partialLimitPrefix O M chi B S hInto hMono F hPreserves hDirected hCover) := by
-  let oldOrder : PartialOrder B := inferInstance
-  let si := fun i : I => inside B (S i)
-  let os := insideOrders (O := O) (M := M) (chi := chi) (B := B) (S := S) (hInto := hInto) (F := F)
-  let ts := insideTree (O := O) (M := M) (chi := chi) (B := B) (S := S) (hInto := hInto) (F := F)
-  let hM := insideMono (B := B) (S := S) (hMono := hMono)
-  let hr := insideRestrict (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hi := insideInitial (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hb := insideBelow (O := O) (M := M) (chi := chi) (B := B) (S := S) (hInto := hInto) (F := F)
-  let ho := insideObjects (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hm := insideMaps (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hLabels := fun (i j : I) (_ : i ≤ j) =>
-    insideLabels (O := O) (M := M) (chi := chi)
-      (B := B) (S := S) (hInto := hInto) (F := F) i j
-  let hPoints := insidePoints (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hLegs := insideLegs (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hAt := insideAttaching (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hCells := insideCells (O := O) (M := M) (chi := chi)
-    (B := B) (S := S) (hInto := hInto) (F := F)
-    (hMono := hMono) (hPreserves := hPreserves)
-  let hGood := insideGood (O := O) (M := M) (chi := chi) (B := B) (S := S) (hInto := hInto) (F := F)
-  let hf := originalFullOverlap_of_ordered (P := B) (pOrder := oldOrder)
-    si os hDirected hM hr hi hb hCover ts hLabels hPoints hLegs hAt hCells
-  let ls := InitialOrderFamilyGlue.lower (pOrder := oldOrder)
-    si os hDirected hM hr hb hCover
-  let gs := InitialOrderCellTreeReindex.tree (pOrder := oldOrder)
-    si os hDirected hM hr hi hb hCover ts
-  let hObj := InitialOrderCellTreeCompatibility.objects_overlap (pOrder := oldOrder)
-    si os hDirected hM hr hi hb hCover ts ho
-  let hMap := InitialOrderCellTreeCompatibility.maps_overlap (pOrder := oldOrder)
-    si os hDirected hM hr hi hb hCover ts hm
-  let Y := @CellTree.diagram C cCategory P pOrder A s X O
-  let originalLabels := fun i : I => (F i).labels
-  let originalDiagrams := fun i : I =>
-    @CellTree.diagram C cCategory (S i) (F i).ord A s X (F i).tree
-  let originalComparisons := fun i : I => (F i).comparison
-  let originalMaps := fun i : I => prefixLabels (S i) (F i).ord (F i).below
-  let originalLowerUP := fun i : I => (F i).lowerUP
+  -- Reuse the glued data of `partialLimitPrefix` itself.
+  unfold partialLimitPrefix
+  extract_lets oldOrder si os ts hM hr hi hb ho hm hLabels hPoints hLegs hAt hCells hGood
+    ls gs hf hObj hMap Y originalLabels originalDiagrams originalComparisons originalMaps
+    originalLowerUP newOrder stagesOrder e fs f bs hBeta Q beta
   let oldLower := fun i : I => (S i).lower'
-  let newOrder := InitialOrderFamilyGlue.order (pOrder := oldOrder)
-    si os hDirected hM hr hb hCover
-  let stagesOrder := InitialOrderFamilyGlue.restrictedOrder (pOrder := oldOrder)
-    si os hDirected hM hr hb hCover
-  let e := fun i : I => @OrderIso.trans (ls i) (si i) (S i)
-    (stagesOrder i).toLE (os i).toLE (F i).ord.toLE
-    (InitialOrderFamilyGlue.stageIso (pOrder := oldOrder)
-      si os hDirected hM hr hi hb hCover i)
-    (insideOrderIso (O := O) (M := M) (chi := chi)
-      (B := B) (S := S) (hInto := hInto) (F := F) i)
-  let fs := fun i : I => @CellTree.diagram C cCategory (ls i) (stagesOrder i) A s X (gs i)
-  let f : @OrderHom B P newOrder.toPreorder pOrder.toPreorder :=
-    @OrderHom.mk B P newOrder.toPreorder pOrder.toPreorder Subtype.val (by
-      intro a b h
-      exact @CellOrderDirectedUnion.unionLe_below B I oldOrder
-        (InitialOrderFamilyGlue.rel (pOrder := oldOrder) si os)
-        (InitialOrderFamilyGlue.rel_below (pOrder := oldOrder) si os hb) a b h)
-  let bs := fun i : I => @OrderIsoLowerColimitTransport.comparison
-    (ls i) (S i) P (stagesOrder i) (F i).ord pOrder.toPreorder
-    (Under X) (inferInstance : Category.{v} (Under X))
-    (e i) (originalMaps i) (originalDiagrams i) Y (originalComparisons i)
-  let _ := newOrder
-  have hBeta : ∀ (i j : I) (p : B) (hip : p ∈ ls i) (hjp : p ∈ ls j),
-      (letI : Preorder (ls i) := (stagesOrder i).toPreorder; (bs i).app ⟨p, hip⟩) ≍
-      (letI : Preorder (ls j) := (stagesOrder j).toPreorder; (bs j).app ⟨p, hjp⟩) := by
-    intro i j p hip hjp
-    obtain ⟨k, hik, hjk⟩ := hDirected i j
-    exact ((hPreserves i k hik).comparisons ⟨p.1, hip⟩).trans
-      ((hPreserves j k hjk).comparisons ⟨p.1, hjp⟩).symm
-  let Q : @CellTree C cCategory B newOrder A s X :=
-    OriginalInitialFamilyCellTree.tree (pOrder := oldOrder)
-      si os hDirected hM hr hi hb hCover ts ho hm hf
-  let beta := @InitialFunctorComparisonGlue.comparison B I P newOrder pOrder.toPreorder
-    (Under X) (inferInstance : Category.{v} (Under X))
-    ls fs hCover hObj hMap f Y bs hBeta
   refine @Preserves.mk P pOrder C cCategory A s X O M chi
     (inferInstance : Fact chi.IsRegular) (S i) B (hInto i) (F i)
     (partialLimitPrefix O M chi B S hInto hMono F hPreserves hDirected hCover)

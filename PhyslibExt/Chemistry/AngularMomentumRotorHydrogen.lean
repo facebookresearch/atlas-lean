@@ -205,41 +205,18 @@ theorem lOne_commutators (hbar : ℝ) :
       (Complex.I * (hbar : ℂ)) • lOneLx hbar ∧
     ⁅lOneLz hbar, lOneLx hbar⁆ =
       (Complex.I * (hbar : ℂ)) • lOneLy hbar := by
-  have hsq : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
-    exact_mod_cast Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  have hs0 : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    have h2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
-    exact_mod_cast ne_of_gt h2
-  have hsq_mul : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-    rw [← pow_two]
-    exact hsq
-  have hI : (Complex.I : ℂ) ^ 2 = -1 := by
-    rw [pow_two]
-    exact Complex.I_mul_I
   refine ⟨?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j
   all_goals simp [Ring.lie_def, lOneLx, lOneLy, lOneLz, Matrix.mul_apply,
     Matrix.sub_apply, Matrix.smul_apply, Fin.sum_univ_three,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  all_goals (try field_simp [hs0])
+  all_goals field_simp
   all_goals ring_nf
-  all_goals (try simp only [hsq, hsq_mul, hI, Complex.I_mul_I])
-  all_goals ring
+  all_goals (norm_num [← Complex.ofReal_pow, Complex.I_sq])
 
 /-- l = 1 Casimir: `L^2 = 2 * hbar^2 * 1` (l(l+1) = 2). -/
 theorem lOne_casimir (hbar : ℝ) :
     lOneLx hbar ^ 2 + lOneLy hbar ^ 2 + lOneLz hbar ^ 2 =
       (2 * (hbar : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-  have hsq : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
-    exact_mod_cast Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  have hs0 : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    have h2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
-    exact_mod_cast ne_of_gt h2
-  have hsq_mul : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-    rw [← pow_two]
-    exact hsq
-  have hI : (Complex.I : ℂ) ^ 2 = -1 := by
-    rw [pow_two]
-    exact Complex.I_mul_I
   have h10 : (1 : Fin 3) ≠ 0 := by decide
   have h20 : (2 : Fin 3) ≠ 0 := by decide
   have h21 : (2 : Fin 3) ≠ 1 := by decide
@@ -252,9 +229,9 @@ theorem lOne_casimir (hbar : ℝ) :
     Matrix.smul_apply, Matrix.one_apply, Fin.sum_univ_three,
     Matrix.cons_val_zero, Matrix.cons_val_one, pow_two, h10, h20, h21, h01,
     h02, h12]
-  all_goals (try field_simp [hs0])
+  all_goals field_simp
   all_goals ring_nf
-  all_goals (try simp only [hsq, hsq_mul, hI, Complex.I_mul_I])
+  all_goals (norm_num [← Complex.ofReal_pow, Complex.I_sq])
   all_goals ring
 
 /-! ## B. Irreducibility -/
@@ -273,25 +250,22 @@ private lemma exists_apply_ne_zero {n : ℕ} {v : Fin n → ℂ} (hv : v ≠ 0) 
 /-- The `l = 0` representation is irreducible: every subspace of the one-dimensional carrier
 `Fin 1 → ℂ`, in particular every subspace invariant under the zero components `lZeroL`, is `⊥`
 or `⊤`. -/
-lemma lZero_irreducible (W : Submodule ℂ (Fin 1 → ℂ)) : W = ⊥ ∨ W = ⊤ := by
+lemma lZero_irreducible (W : Submodule ℂ (Fin 1 → ℂ)) : W = ⊥ ∨ W = ⊤ :=
+  (is_simple_module_of_finrank_eq_one (A := ℂ) (Module.finrank_fin_fun ℂ)).eq_bot_or_eq_top W
+
+/-- A subspace `W` of `Fin n → ℂ` is `⊥` or `⊤` provided that `w i • Pi.single i 1 ∈ W` for
+every `w ∈ W` and every coordinate `i`, and that `W` contains every standard basis vector as soon
+as it contains one of them. -/
+private lemma eq_bot_or_top_of_proj {n : ℕ} (W : Submodule ℂ (Fin n → ℂ))
+    (hproj : ∀ w ∈ W, ∀ i, w i • Pi.single i (1 : ℂ) ∈ W)
+    (hconn : ∀ i, Pi.single i (1 : ℂ) ∈ W → ∀ j, Pi.single j (1 : ℂ) ∈ W) :
+    W = ⊥ ∨ W = ⊤ := by
   rcases eq_or_ne W ⊥ with hW | hW
   · exact Or.inl hW
   right
   obtain ⟨v, hvW, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
   obtain ⟨i, hi⟩ := exists_apply_ne_zero hv0
-  apply eq_top_of_forall_single_mem
-  intro j
-  have hij : i = j := Subsingleton.elim i j
-  subst hij
-  have hv : v i • Pi.single i (1 : ℂ) = v := by
-    ext k
-    have hk : k = i := Subsingleton.elim k i
-    subst hk
-    simp
-  have hmem : v i • Pi.single i (1 : ℂ) ∈ W := by
-    rw [hv]
-    exact hvW
-  exact (W.smul_mem_iff hi).mp hmem
+  exact eq_top_of_forall_single_mem W (hconn i ((W.smul_mem_iff hi).mp (hproj v hvW i)))
 
 /-- The spin-1/2 representation is irreducible: for `hbar ≠ 0`, a subspace of `Fin 2 → ℂ`
 invariant under `Jx` and `Jz` (in particular one invariant under all three components) is `⊥`
@@ -299,9 +273,6 @@ or `⊤`. -/
 theorem spinHalf_irreducible {hbar : ℝ} (hbar0 : hbar ≠ 0) (W : Submodule ℂ (Fin 2 → ℂ))
     (hx : ∀ v ∈ W, spinHalfJx hbar *ᵥ v ∈ W) (hz : ∀ v ∈ W, spinHalfJz hbar *ᵥ v ∈ W) :
     W = ⊥ ∨ W = ⊤ := by
-  rcases eq_or_ne W ⊥ with hW | hW
-  · exact Or.inl hW
-  right
   have hh : (hbar : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hbar0
   have hh2 : (hbar : ℂ) / 2 ≠ 0 := div_ne_zero hh two_ne_zero
   -- `Jz` separates the two coordinates of every vector of `W`.
@@ -336,9 +307,7 @@ theorem spinHalf_irreducible {hbar : ℝ} (hbar0 : hbar ≠ 0) (W : Submodule �
     ext j
     fin_cases j <;>
       simp [spinHalfJx, PauliMatrix.pauliMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  obtain ⟨v, hvW, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
-  obtain ⟨i, hi⟩ := exists_apply_ne_zero hv0
-  have hei : Pi.single i (1 : ℂ) ∈ W := (W.smul_mem_iff hi).mp (hproj v hvW i)
+  refine eq_bot_or_top_of_proj W hproj fun i hei => ?_
   have he : Pi.single (0 : Fin 2) (1 : ℂ) ∈ W ∧ Pi.single (1 : Fin 2) (1 : ℂ) ∈ W := by
     fin_cases i
     · refine ⟨hei, (W.smul_mem_iff hh2).mp ?_⟩
@@ -347,7 +316,6 @@ theorem spinHalf_irreducible {hbar : ℝ} (hbar0 : hbar ≠ 0) (W : Submodule �
     · refine ⟨(W.smul_mem_iff hh2).mp ?_, hei⟩
       rw [← hx1]
       exact hx _ hei
-  apply eq_top_of_forall_single_mem
   intro j
   fin_cases j
   · exact he.1
@@ -359,13 +327,8 @@ or `⊤`. -/
 theorem lOne_irreducible {hbar : ℝ} (hbar0 : hbar ≠ 0) (W : Submodule ℂ (Fin 3 → ℂ))
     (hx : ∀ v ∈ W, lOneLx hbar *ᵥ v ∈ W) (hz : ∀ v ∈ W, lOneLz hbar *ᵥ v ∈ W) :
     W = ⊥ ∨ W = ⊤ := by
-  rcases eq_or_ne W ⊥ with hW | hW
-  · exact Or.inl hW
-  right
   have hh : (hbar : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hbar0
-  have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    have h2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
-    exact_mod_cast ne_of_gt h2
+  have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by simp
   have hc : (hbar : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := div_ne_zero hh hs
   have h10 : (1 : Fin 3) ≠ 0 := by decide
   have h20 : (2 : Fin 3) ≠ 0 := by decide
@@ -424,9 +387,7 @@ theorem lOne_irreducible {hbar : ℝ} (hbar0 : hbar ≠ 0) (W : Submodule ℂ (F
     ext j
     fin_cases j <;>
       simp [lOneLx, Matrix.mulVec, dotProduct, Fin.sum_univ_three, h10, h20, h21, h01, h02, h12]
-  obtain ⟨v, hvW, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
-  obtain ⟨i, hi⟩ := exists_apply_ne_zero hv0
-  have hei : Pi.single i (1 : ℂ) ∈ W := (W.smul_mem_iff hi).mp (hproj v hvW i)
+  refine eq_bot_or_top_of_proj W hproj fun i hei => ?_
   have he1 : Pi.single (1 : Fin 3) (1 : ℂ) ∈ W := by
     fin_cases i
     · refine (W.smul_mem_iff hc).mp ?_
@@ -443,7 +404,6 @@ theorem lOne_irreducible {hbar : ℝ} (hbar0 : hbar ≠ 0) (W : Submodule ℂ (F
   have hw2 := hproj _ hw 2
   simp only [Pi.smul_apply, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne h02,
     Pi.single_eq_of_ne h20, add_zero, zero_add, smul_eq_mul, mul_one] at hw0 hw2
-  apply eq_top_of_forall_single_mem
   intro j
   fin_cases j
   · exact (W.smul_mem_iff hc).mp hw0
@@ -477,7 +437,7 @@ theorem rigidRotorEnergy_spacing {hbar I : ℝ} (hI : I ≠ 0) (J : ℕ) :
     rigidRotorEnergy hbar I (J + 1) - rigidRotorEnergy hbar I J =
       hbar ^ 2 * ((J + 1 : ℕ) : ℝ) / I := by
   have h2I : (2 : ℝ) * I ≠ 0 := mul_ne_zero (by norm_num) hI
-  unfold rigidRotorEnergy <;> push_cast <;> field_simp [hI, h2I] <;> ring
+  unfold rigidRotorEnergy; push_cast; field_simp [hI, h2I]; ring
 
 /-- Rigid-rotor degeneracy: the magnetic quantum numbers `m ∈ {-J, ..., J}` number
 `2 * J + 1`; a case of Mathlib's `Int.card_Icc`. -/
@@ -503,8 +463,7 @@ theorem l1_Lz_eigenvalues (hbar : ℝ) :
     simp [lOneLz, Matrix.smul_apply, Pi.smul_apply, Pi.zero_apply,
       Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
       Pi.single_eq_same, Pi.single_eq_of_ne, h10, h20, h21, h01, h02, h12,
-      smul_eq_mul] <;>
-    ring
+      smul_eq_mul]
 
 /-- At the north pole, `Y_10 = sqrt 3 * Y_00`. -/
 lemma sphericalHarmonic10_at_pole (φ : ℝ) :
@@ -518,7 +477,7 @@ lemma sphericalHarmonic10_at_pole (φ : ℝ) :
 lemma rigidRotorEnergy_l1 {hbar I : ℝ} (hI : I ≠ 0) :
     rigidRotorEnergy hbar I 1 = hbar ^ 2 / I := by
   have h2I : (2 : ℝ) * I ≠ 0 := mul_ne_zero (by norm_num) hI
-  unfold rigidRotorEnergy <;> norm_num <;> field_simp [hI, h2I] <;> ring
+  unfold rigidRotorEnergy; norm_num; field_simp [hI, h2I]
 
 /-! ## D. Hydrogen-like atom -/
 
@@ -582,7 +541,7 @@ lemma sum_range_odd_eq_sq (n : ℕ) :
     ∑ l ∈ Finset.range n, (2 * l + 1) = n ^ 2 := by
   induction n with
   | zero => decide
-  | succ k ih => rw [Finset.sum_range_succ, ih] <;> ring
+  | succ k ih => rw [Finset.sum_range_succ, ih]; ring
 
 /-- Hydrogen degeneracy: the level with principal quantum number `n : ℕ+` has orbital quantum
 numbers `l < n`, each with `2 l + 1` magnetic sublevels, so `n ^ 2` orbital states
@@ -602,8 +561,8 @@ theorem radialResidual_1s {r : ℝ} (hr : r ≠ 0) :
     radialResidual 1 0 (hydrogenRadial10 r) (hydrogenRadial10' r)
       (hydrogenRadial10 r) r = (-1 / 2) * hydrogenRadial10 r := by
   have hr2 : (2 : ℝ) * r ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (by positivity)
-  unfold radialResidual hydrogenRadial10 hydrogenRadial10' <;>
-    field_simp [hr, hr2] <;> ring
+  unfold radialResidual hydrogenRadial10 hydrogenRadial10';
+    field_simp [hr, hr2]; ring
 
 /-- 2s eigen-equation, algebraic form: at every `r ≠ 0`, the radial residual at
 `Z = 1, l = 0` is `(-1/8) * R`. -/
@@ -613,8 +572,8 @@ theorem radialResidual_2s {r : ℝ} (hr : r ≠ 0) :
   have hsqrt2 : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
   have h2s : (2 : ℝ) * Real.sqrt 2 ≠ 0 := mul_ne_zero (by norm_num) hsqrt2
   have hr2 : (2 : ℝ) * r ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (by positivity)
-  unfold radialResidual hydrogenRadial20 hydrogenRadial20' hydrogenRadial20'' <;>
-    field_simp [hr, hr2, h2s] <;> ring
+  unfold radialResidual hydrogenRadial20 hydrogenRadial20' hydrogenRadial20'';
+    field_simp [hr, hr2, h2s]; ring
 
 /-- 2p eigen-equation, algebraic form: at every `r ≠ 0`, the radial residual at
 `Z = 1, l = 1` is `(-1/8) * R`. -/
@@ -624,8 +583,8 @@ theorem radialResidual_2p {r : ℝ} (hr : r ≠ 0) :
   have hsqrt6 : Real.sqrt 6 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
   have h2s : (2 : ℝ) * Real.sqrt 6 ≠ 0 := mul_ne_zero (by norm_num) hsqrt6
   have hr2 : (2 : ℝ) * r ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (by positivity)
-  unfold radialResidual hydrogenRadial21 hydrogenRadial21' hydrogenRadial21'' <;>
-    field_simp [hr, hr2, h2s] <;> ring
+  unfold radialResidual hydrogenRadial21 hydrogenRadial21' hydrogenRadial21'';
+    field_simp [hr, hr2, h2s]; ring
 
 /-- 1s derivatives: `R_10' = -R_10` and `(R_10')' = R_10`, via `HasDerivAt`. -/
 lemma hydrogenRadial_deriv_1s (r : ℝ) :
@@ -638,7 +597,7 @@ lemma hydrogenRadial_deriv_1s (r : ℝ) :
     simp only [hydrogenRadial10, hydrogenRadial10']
     convert h3 using 1
     · funext y
-      simp only [hydrogenRadial10, Pi.neg_apply, id_eq] <;> ring
+      simp only [hydrogenRadial10, Pi.neg_apply, id_eq]
     · simp only [Pi.neg_apply, id_eq]
       ring
   · have h1 := (hasDerivAt_id r).neg
@@ -647,49 +606,39 @@ lemma hydrogenRadial_deriv_1s (r : ℝ) :
     simp only [hydrogenRadial10', hydrogenRadial10]
     convert h3 using 1
     · funext y
-      simp only [hydrogenRadial10', Pi.neg_apply, id_eq] <;> ring
+      simp only [hydrogenRadial10', Pi.neg_apply, id_eq]
     · simp only [Pi.neg_apply, id_eq]
       ring
+
+/-- Derivative of an affine factor times `exp (-y / 2)`: for all real `c, a, b`, the function
+`y ↦ c * (a * y + b) * exp (-y / 2)` has derivative `c * exp (-r / 2) * (a - (a * r + b) / 2)`
+at every `r`. -/
+private lemma hasDerivAt_affine_mul_exp_neg_half (c a b r : ℝ) :
+    HasDerivAt (fun y : ℝ => c * (a * y + b) * Real.exp (-y / 2))
+      (c * Real.exp (-r / 2) * (a - (a * r + b) / 2)) r := by
+  have hexp : HasDerivAt (fun y : ℝ => Real.exp (-y / 2)) (Real.exp (-r / 2) * (-1 / 2)) r :=
+    ((hasDerivAt_id' r).neg.div_const 2).exp
+  have hlin : HasDerivAt (fun y : ℝ => c * (a * y + b)) (c * (a * 1)) r :=
+    (((hasDerivAt_id' r).const_mul a).add_const b).const_mul c
+  convert hlin.mul hexp using 1
+  ring
 
 /-- 2s derivatives, via `HasDerivAt`. -/
 lemma hydrogenRadial_deriv_2s (r : ℝ) :
     HasDerivAt hydrogenRadial20 (hydrogenRadial20' r) r ∧
     HasDerivAt hydrogenRadial20' (hydrogenRadial20'' r) r := by
   refine ⟨?_, ?_⟩
-  · have h2const : HasDerivAt (fun _ : ℝ => (2 : ℝ)) 0 r := hasDerivAt_const _ _
-    have hid := hasDerivAt_id r
-    have h2r := h2const.sub hid
-    have hcm := h2r.const_mul (1 * (2 * Real.sqrt 2)⁻¹)
-    have hneg := hid.neg
-    have hhalfconst : HasDerivAt (fun _ : ℝ => ((2 : ℝ))⁻¹) 0 r :=
-      hasDerivAt_const _ _
-    have hhalf := hneg.mul hhalfconst
-    have hexp := hhalf.exp
-    have hfin := hcm.mul hexp
-    simp only [hydrogenRadial20, hydrogenRadial20', div_eq_mul_inv]
-    convert hfin using 1
+  · convert hasDerivAt_affine_mul_exp_neg_half (1 / (2 * Real.sqrt 2)) (-1) 2 r using 1
     · funext y
-      simp only [hydrogenRadial20, div_eq_mul_inv, Pi.mul_apply, Pi.sub_apply,
-        Pi.neg_apply, id_eq] <;> ring
-    · simp only [Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, id_eq]
+      simp only [hydrogenRadial20]
       ring
-  · have hneg := (hasDerivAt_id r).neg
-    have hhalfconst : HasDerivAt (fun _ : ℝ => ((2 : ℝ))⁻¹) 0 r :=
-      hasDerivAt_const _ _
-    have hhalf := hneg.mul hhalfconst
-    have hexp := hhalf.exp
-    have hce := hexp.const_mul (1 * (2 * Real.sqrt 2)⁻¹)
-    have hid2 := hasDerivAt_id r
-    have hhalf2 := hid2.mul hhalfconst
-    have h2const : HasDerivAt (fun _ : ℝ => (2 : ℝ)) 0 r := hasDerivAt_const _ _
-    have hsub := hhalf2.sub h2const
-    have hfin := hce.mul hsub
-    simp only [hydrogenRadial20', hydrogenRadial20'', div_eq_mul_inv]
-    convert hfin using 1
+    · simp only [hydrogenRadial20']
+      ring
+  · convert hasDerivAt_affine_mul_exp_neg_half (1 / (2 * Real.sqrt 2)) (1 / 2) (-2) r using 1
     · funext y
-      simp only [hydrogenRadial20', div_eq_mul_inv, Pi.mul_apply, Pi.sub_apply,
-        Pi.neg_apply, id_eq] <;> ring
-    · simp only [Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, id_eq]
+      simp only [hydrogenRadial20']
+      ring
+    · simp only [hydrogenRadial20'']
       ring
 
 /-- 2p derivatives, via `HasDerivAt`. -/
@@ -697,38 +646,17 @@ lemma hydrogenRadial_deriv_2p (r : ℝ) :
     HasDerivAt hydrogenRadial21 (hydrogenRadial21' r) r ∧
     HasDerivAt hydrogenRadial21' (hydrogenRadial21'' r) r := by
   refine ⟨?_, ?_⟩
-  · have hid := hasDerivAt_id r
-    have hcm := hid.const_mul (1 * (2 * Real.sqrt 6)⁻¹)
-    have hneg := hid.neg
-    have hhalfconst : HasDerivAt (fun _ : ℝ => ((2 : ℝ))⁻¹) 0 r :=
-      hasDerivAt_const _ _
-    have hhalf := hneg.mul hhalfconst
-    have hexp := hhalf.exp
-    have hfin := hcm.mul hexp
-    simp only [hydrogenRadial21, hydrogenRadial21', div_eq_mul_inv]
-    convert hfin using 1
+  · convert hasDerivAt_affine_mul_exp_neg_half (1 / (2 * Real.sqrt 6)) 1 0 r using 1
     · funext y
-      simp only [hydrogenRadial21, div_eq_mul_inv, Pi.mul_apply, Pi.neg_apply,
-        id_eq] <;> ring
-    · simp only [Pi.mul_apply, Pi.neg_apply, id_eq]
+      simp only [hydrogenRadial21]
       ring
-  · have hneg := (hasDerivAt_id r).neg
-    have hhalfconst : HasDerivAt (fun _ : ℝ => ((2 : ℝ))⁻¹) 0 r :=
-      hasDerivAt_const _ _
-    have hhalf := hneg.mul hhalfconst
-    have hexp := hhalf.exp
-    have hce := hexp.const_mul (1 * (2 * Real.sqrt 6)⁻¹)
-    have hid2 := hasDerivAt_id r
-    have hhalf2 := hid2.mul hhalfconst
-    have h1const : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 r := hasDerivAt_const _ _
-    have hsub := h1const.sub hhalf2
-    have hfin := hce.mul hsub
-    simp only [hydrogenRadial21', hydrogenRadial21'', div_eq_mul_inv]
-    convert hfin using 1
+    · simp only [hydrogenRadial21']
+      ring
+  · convert hasDerivAt_affine_mul_exp_neg_half (1 / (2 * Real.sqrt 6)) (-1 / 2) 1 r using 1
     · funext y
-      simp only [hydrogenRadial21', div_eq_mul_inv, Pi.mul_apply, Pi.sub_apply,
-        Pi.neg_apply, id_eq] <;> ring
-    · simp only [Pi.mul_apply, Pi.sub_apply, Pi.neg_apply, id_eq]
+      simp only [hydrogenRadial21']
+      ring
+    · simp only [hydrogenRadial21'']
       ring
 
 /-- For `R > 0` and `Z ≠ 0`, Rydberg lines are positive for `n1 < n2` (emission, `n2 -> n1`);
@@ -791,7 +719,7 @@ lemma principalShells_capacity (N : ℕ) :
       (N : ℝ) * ((N : ℝ) + 1) * (2 * (N : ℝ) + 1) / 3 := by
   induction N with
   | zero =>
-      rw [Finset.Icc_eq_empty (by norm_num : ¬ (1 : ℕ) ≤ 0), Finset.sum_empty] <;>
+      rw [Finset.Icc_eq_empty (by norm_num : ¬ (1 : ℕ) ≤ 0), Finset.sum_empty];
         norm_num
   | succ k ih =>
       have hset : Finset.Icc 1 (k + 1) = insert (k + 1) (Finset.Icc 1 k) := by
@@ -801,11 +729,11 @@ lemma principalShells_capacity (N : ℕ) :
       have hmem : (k + 1) ∉ Finset.Icc 1 k := by
         simp only [Finset.mem_Icc]
         omega
-      rw [hset, Finset.sum_insert hmem, ih] <;> push_cast <;> ring
+      rw [hset, Finset.sum_insert hmem, ih]; push_cast; ring
 
 /-- For `e ≤ 2 * g` electrons, Hund's unpaired count never exceeds the number `g` of
 degenerate orbitals. -/
 lemma hundUnpaired_le_g {e g : ℕ} (he : e ≤ 2 * g) : hundUnpaired e g ≤ g := by
-  unfold hundUnpaired <;> omega
+  unfold hundUnpaired; omega
 
 end PhyslibExt.Chemistry.AngularMomentumRotorHydrogen

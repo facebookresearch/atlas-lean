@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/SetCoverDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31336a4a20351a5a077aa2f45dd986efd12d69054cd205a6e7e05feebfd05a66", "rationale": "Moved `SetCoverInstance`, `WellFormed`, `SetCoverFeasible`, `setCoverDec` from WantedExt/Complexity/NPComplete/SetCoverWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

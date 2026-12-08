@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/PrincessRosesHelper.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9aaee1f8ddb8db9d96acbc9b34ded5d98100be99b7f217883d6f781f556696c5", "rationale": "Move the helper game, legal moves, and rank proof from WantedExt/GameTheory/PrincessAndRosesWanted.lean. Prove Friedman’s Theorem 12 by matching moves in simplified four-pile play with the three-coordinate helper. Also: Prove the zero Nim heap equivalence by parity and characterize membership in the helper move list. Also: Keep the decrement-list expansion private and characterize legal successors of sorted triples using strict adjacent gaps. Also: Document all seven legal successors of a sorted P&R Helper position and cite Friedman’s legality rule. Also: Move the membership lemmas for the seven options of a sorted helper position here from PrincessRosesHelperValueOne, where they were private, and make them public."}
+  ]
+}

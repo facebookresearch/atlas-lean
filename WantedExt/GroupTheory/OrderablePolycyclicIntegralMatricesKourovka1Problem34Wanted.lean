@@ -26,7 +26,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import MathlibExt.GroupTheory.Orderability
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -39,7 +39,8 @@ export MathlibExt.GroupTheory (IsBiInvariantOrder IsOrderable)
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.34 (M. I.
-Kargapolov). UnsolvedMath record UM-00700029 (`KOU-1.34`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700029 (`KOU-1.34`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Orderable" is the Kokorin-Kopytov sense of the problem list (fully ordered): `G` admits a linear
 order invariant under multiplication on both sides (`IsOrderable`). Polycyclic is the

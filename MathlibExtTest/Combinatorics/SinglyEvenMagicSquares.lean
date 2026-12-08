@@ -61,4 +61,20 @@ example : IsReducedMagicSquare refSymmetricSquare ∧
 
 example : (∑ j, refSymmetricSquare 0 j) = 105 := by decide
 
+-- Verify the concrete fixture independently of the general construction theorem.
+example : IsReducedMagicSquare refSymmetricSquare ∧
+    ∀ i j, refSymmetricSquare i j + refSymmetricSquare i.rev j = 35 := by
+  constructor
+  · refine ⟨⟨105, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · intro i j
+      fin_cases i <;> fin_cases j <;> decide +kernel
+    · change ∀ p q : Fin 6 × Fin 6,
+        refSymmetricSquare p.1 p.2 = refSymmetricSquare q.1 q.2 → p = q
+      decide +kernel
+  · decide +kernel
+
 end MathlibExtTest.SinglyEvenMagicSquares

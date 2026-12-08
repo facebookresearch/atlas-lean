@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/CartesianGridOpposability.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d875bc570aecdc8e12d61d17ba0f2287dbc0f9e3a111a0b64c2b4710c768d40", "rationale": "Move cartesianGrid and its decidable adjacency instance from WantedExt/GraphTheory/SnortOppositionsWanted.lean, naming the instance instDecidableRelCartesianGridAdj, and prove cartesianGrid_opposability with its original statement and docstring (Corollary 4 of On Graph Automorphisms Related to SNORT)."}
+  ]
+}

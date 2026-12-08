@@ -1,0 +1,16 @@
+# Clifford Group
+
+- [Pauli representation into the unitaries](pauli-unitary-hom.md)
+- [Faithfulness of the unitary Pauli representation](pauli-unitary-hom-injective.md)
+- [Clifford membership by forward conjugation](mem-clifford-group-iff.md)
+- [Every Pauli matrix is Clifford](pauli-mem-clifford-group.md)
+- [Scalar inclusion in the Clifford group](scalar-phase-hom.md)
+- [Projective Clifford group](projective-clifford.md)
+- [Equality modulo phase](projective-eq-iff.md)
+- [Elementary Clifford gates](clifford-gate.md)
+- [Clifford circuit evaluation](eval-clifford-circuit.md)
+- [Empty Clifford circuit](eval-clifford-circuit-nil.md)
+- [Single Hadamard circuit](eval-clifford-circuit-hadamard.md)
+- [Circuit concatenation](eval-clifford-circuit-append.md)
+- [Single phase circuit entries](eval-clifford-circuit-phase-apply.md)
+- [Single CNOT circuit entries](eval-clifford-circuit-cnot-apply.md)

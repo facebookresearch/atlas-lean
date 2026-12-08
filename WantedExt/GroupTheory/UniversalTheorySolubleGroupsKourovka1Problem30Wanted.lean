@@ -27,12 +27,12 @@ namespace MathlibExt.GroupTheory.UniversalTheorySolubleGroupsKourovka1Problem30W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.30 (M. I.
-Kargapolov). UnsolvedMath record UM-00700025 (`KOU-1.30`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700025 (`KOU-1.30`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Universal sentences are coded in conjunctive normal form over literals `w = 1` and `w ≠ 1`;
 decidability does not depend on the coding. Soluble means finite derived length
-(`Group.IsSolvable`); groups are taken in `Type`, since a universal sentence failing in a soluble
-group fails in a countable subgroup.
+(`Group.IsSolvable`); groups are taken in `Type`.
 -/
 
 /-- A group word in the variables `x₀, x₁, …`, as a list of letters `(i, b)` read through
@@ -45,7 +45,7 @@ def evalWord {G : Type} [Group G] (x : ℕ → G) (w : Word) : G :=
 
 /-- A universal sentence of the language of groups in conjunctive normal form: the universal
 closure of a conjunction of clauses, each a disjunction of literals `(true, w)` (`w = 1`) or
-`(false, w)` (`w ≠ 1`). Every universal sentence is equivalent to such a code, effectively. -/
+`(false, w)` (`w ≠ 1`). -/
 abbrev UniversalSentence := List (List (Bool × Word))
 
 /-- A universal sentence holds in the group `G`. -/

@@ -66,18 +66,31 @@ theorem integral_sample_mean {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {X : ι → Ω → ℝ} {mu : ℝ}
     (hInt : ∀ i, Integrable (X i) μ) (hMean : ∀ i, ∫ ω, X i ω ∂μ = mu) :
     ∫ ω, (∑ i, X i ω) / (Fintype.card ι : ℝ) ∂μ = mu := by
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := by
-    have hpos : (0 : ℝ) < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
-    exact ne_of_gt hpos
-  have hfun : (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ))
-      = fun ω => (Fintype.card ι : ℝ)⁻¹ * (∑ i, X i ω) := by
-    funext ω
-    rw [div_eq_mul_inv, mul_comm]
-  rw [hfun, integral_const_mul, integral_finsetSum Finset.univ (fun i _ => hInt i)]
+  rw [integral_div, integral_finsetSum Finset.univ (fun i _ => hInt i)]
   simp only [hMean, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   field_simp
 
 /-! ## B. Variance of the sample mean -/
+
+/-- For a family of real-valued random variables indexed by a nonempty finite type `ι`,
+assume the variables are square-integrable and pairwise independent with respect to `μ`
+and all have variance `sigma2`. Then their sample mean has variance
+`sigma2 / Fintype.card ι`. -/
+private lemma variance_sample_mean_of_pairwise_aux {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {μ : Measure Ω} {ι : Type*} [Fintype ι] [Nonempty ι]
+    {X : ι → Ω → ℝ} {sigma2 : ℝ}
+    (hLp : ∀ i, MemLp (X i) 2 μ)
+    (hIndep : Set.Pairwise (Finset.univ : Finset ι) fun i j => IndepFun (X i) (X j) μ)
+    (hVar : ∀ i, variance (X i) μ = sigma2) :
+    variance (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ)) μ
+      = sigma2 / (Fintype.card ι : ℝ) := by
+  have hfun : (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ))
+      = fun ω => (Fintype.card ι : ℝ)⁻¹ * (∑ i, X i) ω := by
+    funext ω
+    simp [div_eq_mul_inv, Finset.sum_apply, mul_comm]
+  rw [hfun, variance_const_mul, IndepFun.variance_sum (fun i _ => hLp i) hIndep]
+  simp only [hVar, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  field_simp
 
 /-- The sample mean of finitely many independent square-integrable
 variables with common variance `sigma2` has
@@ -90,21 +103,8 @@ theorem variance_sample_mean {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (hIndep : iIndepFun (fun i => X i) μ)
     (hVar : ∀ i, variance (X i) μ = sigma2) :
     variance (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ)) μ
-      = sigma2 / (Fintype.card ι : ℝ) := by
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := by
-    have hpos : (0 : ℝ) < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
-    exact ne_of_gt hpos
-  have hfun : (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ))
-      = fun ω => (Fintype.card ι : ℝ)⁻¹ * (∑ i, X i) ω := by
-    funext ω
-    simp [div_eq_mul_inv, Finset.sum_apply, mul_comm]
-  rw [hfun, variance_const_mul]
-  have hsum : variance (∑ i, X i) μ = (Fintype.card ι : ℝ) * sigma2 := by
-    rw [IndepFun.variance_sum (fun i _ => hLp i)
-      (fun i _ j _ hij => hIndep.indepFun hij)]
-    simp only [hVar, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [hsum]
-  field_simp
+      = sigma2 / (Fintype.card ι : ℝ) :=
+  variance_sample_mean_of_pairwise_aux hLp (fun _ _ _ _ hij => hIndep.indepFun hij) hVar
 
 /-! ## C. The IID case -/
 
@@ -154,21 +154,7 @@ theorem variance_sample_mean_of_pairwise {Ω : Type*} [MeasurableSpace Ω] {μ :
       fun i j => IndepFun (X i) (X j) μ)
     (hVar : ∀ i, ProbabilityTheory.variance (X i) μ = sigma2) :
     ProbabilityTheory.variance (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ)) μ
-      = sigma2 / (Fintype.card ι : ℝ) := by
-  have hpos : 0 < Fintype.card ι := Fintype.card_pos
-  have hn : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hpos
-  have hfun : (fun ω => (∑ i, X i ω) / (Fintype.card ι : ℝ))
-      = fun ω => (Fintype.card ι : ℝ)⁻¹ * (∑ i, X i) ω := by
-    funext ω
-    rw [Finset.sum_apply, div_eq_mul_inv]
-    ring
-  have hvar_sum : ProbabilityTheory.variance (∑ i, X i) μ
-      = ∑ i, ProbabilityTheory.variance (X i) μ :=
-    ProbabilityTheory.IndepFun.variance_sum (fun i _ => hLp i) hIndep
-  have hsum : (∑ i, ProbabilityTheory.variance (X i) μ)
-      = (Fintype.card ι : ℝ) * sigma2 := by
-    simp only [hVar, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [hfun, ProbabilityTheory.variance_const_mul, hvar_sum, hsum]
-  field_simp
+      = sigma2 / (Fintype.card ι : ℝ) :=
+  variance_sample_mean_of_pairwise_aux hLp hIndep hVar
 
 end MathlibExt.Probability

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalNegativeVanishing.lean", "published_sha256": "9248efe3c01f78211331c047c2237e10e454cdf94993f06b4a805c473b975d71", "rationale": "ATLAS adds its copyright notice and unifies zero-stage interval homology vanishing through one native cone comparison and the existing bottom-stage zero theorem.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "95e39e5aa4c9872bce1afc44bbeb2c0f939d91c0e61213c1725cd05dc528fa60"}
+  ]
+}

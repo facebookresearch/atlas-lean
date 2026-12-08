@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -229,8 +229,7 @@ private theorem exists_subalgebra_finite_locallyPrincipal :
       have hj0 : (t₀ : κ) ^ j ≠ 0 := pow_ne_zero _ ht₀κ
       apply mul_right_cancel₀ hj0
       linear_combination hrel
-    ·
-      exfalso
+    · exfalso
       push Not at hij
       obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hij
 
@@ -355,7 +354,6 @@ private theorem inertiaDeg_maximalIdeal_eq_one_of_isLocalization {R : Type*} [Co
   rw [← e'.finrank_eq, Module.finrank_self]
 
 variable (C D₁) in
-
 private def Over (B : ValuationSubring κ) : Prop :=
   (∀ c : C, algebraMap C κ c ∈ B) ∧ (∀ x : D₁, algebraMap D₁ κ x ∈ B) ∧
     ∀ c : C, algebraMap C κ c ∈ B.nonunits ↔ c ∈ maximalIdeal C
@@ -448,7 +446,6 @@ private theorem coe_algebraMap_W (v : HeightOneSpectrum D₁) (s : D₁) :
     ((algebraMap D₁ (W (κ := κ) v) s : W v) : κ) = algebraMap D₁ κ s := rfl
 
 variable (C) in
-
 private theorem over_W (v : HeightOneSpectrum D₁) [v.asIdeal.LiesOver (maximalIdeal C)] :
     Over C D₁ (W (κ := κ) v) := by
   have key : ∀ c : C, algebraMap C κ c =
@@ -745,12 +742,10 @@ section Lattice
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 
 open Pointwise in
-
 private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m : M, x • m = 0 → m = 0)
     (N : Submodule R M) (hN : Module.length R (M ⧸ N) ≠ ⊤) :
     Module.length R (↥N ⧸ ((Ideal.span {x} : Ideal R) • (⊤ : Submodule R ↥N))) =
       Module.length R (M ⧸ ((Ideal.span {x} : Ideal R) • (⊤ : Submodule R M))) := by
-
   set xN : Submodule R M := (Ideal.span {x} : Ideal R) • N with hxN
   set xM : Submodule R M := (Ideal.span {x} : Ideal R) • (⊤ : Submodule R M) with hxM
   have hmem_xN : ∀ m : M, m ∈ xN ↔ ∃ n ∈ N, m = x • n := fun m => by
@@ -761,7 +756,6 @@ private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m :
     exact ⟨fun ⟨n, _, h⟩ => ⟨n, h.symm⟩, fun ⟨n, h⟩ => ⟨n, Submodule.mem_top, h.symm⟩⟩
   have hxN_le_N : xN ≤ N := by rw [hxN]; exact Submodule.smul_le_right
   have hxN_le_xM : xN ≤ xM := by rw [hxN, hxM]; exact Submodule.smul_mono le_rfl le_top
-
   let f₁ : ↥N →ₗ[R] M ⧸ xN := xN.mkQ.comp N.subtype
   have hf₁_range : LinearMap.range f₁ = N.map xN.mkQ := by
     change LinearMap.range (xN.mkQ.comp N.subtype) = N.map xN.mkQ
@@ -782,7 +776,6 @@ private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m :
     rw [← (Submodule.quotientQuotientEquivQuotient xN N hxN_le_N).length_eq]
     exact Module.length_eq_add_of_exact (N.map xN.mkQ).subtype (N.map xN.mkQ).mkQ
       (Submodule.injective_subtype _) (Submodule.mkQ_surjective _) (LinearMap.exact_subtype_mkQ _)
-
   let mulx : M →ₗ[R] M :=
     { toFun := fun m => x • m
       map_add' := fun a b => smul_add x a b
@@ -812,7 +805,6 @@ private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m :
     rw [← (Submodule.quotientQuotientEquivQuotient xN xM hxN_le_xM).length_eq]
     exact Module.length_eq_add_of_exact (xM.map xN.mkQ).subtype (xM.map xN.mkQ).mkQ
       (Submodule.injective_subtype _) (Submodule.mkQ_surjective _) (LinearMap.exact_subtype_mkQ _)
-
   rw [e₁.length_eq, ← e₂.length_eq] at *
   rw [h₁, add_comm] at h₂
   exact (ENat.add_right_injective_of_ne_top hN) h₂
@@ -1093,11 +1085,21 @@ private theorem core
 
 end LengthQuotientAux
 
-/-- The colength of the maximal ideal of a discrete valuation ring `C` in a
-one-dimensional local domain `D` over it equals the sum, over the valuation
-subrings of the fraction field of `D` containing `D` and centred over `C`, of
-ramification index times inertia degree. The set of such valuation subrings
-is finite. -/
+/-- Let `C` be a discrete valuation ring with maximal ideal `𝔪_C` and fraction
+field `K`, and let `D` be a Noetherian local domain of dimension at most one
+which is a `C`-algebra such that an element `c ∈ C` maps into the maximal
+ideal of `D` exactly when `c ∈ 𝔪_C`, and every element of `D` is congruent
+modulo the maximal ideal of `D` to the image of an element of `C`. Let `κ`
+be the fraction field of `D`, a `K`-algebra compatibly with `C → D → κ` and
+`C → K → κ`, and assume `κ` is a finite separable extension of `K`.
+
+Then the set of valuation subrings of `κ` containing the image of `D` is
+finite, and the length of the `D`-module `D ⧸ 𝔪_C D` equals the sum, over
+the valuation subrings `B` of `κ` containing the images of `C` and `D` and
+such that an element of `C` is a nonunit of `B` exactly when it lies in
+`𝔪_C`, of `e(B) · f(B)`, where `e(B)` and `f(B)` are the ramification index
+and inertia degree of the maximal ideal of `B` over `𝔪_C`. Lengths take
+values in `ℕ∞`. -/
 public theorem IsLocalRing.length_quotient_map_maximalIdeal_eq_finsum_ramificationIdx_mul_inertiaDeg
     {C : Type*} [CommRing C] [IsDomain C] [IsDiscreteValuationRing C]
     (K : Type*) [Field K] [Algebra C K] [IsFractionRing C K]

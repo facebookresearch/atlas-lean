@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/KnappSmallPositive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e521023768a0a33592087a0c9ed88b95f50db60f052eb280f12535cdc1bbb8c3", "rationale": "Move the original statement and docstring of Knapp’s positive-discriminant orbit bound from WantedExt/NumberTheory/FibonacciGeneratingFunctionsWanted.lean and prove it on the two-sided Fibonacci orbit."}
+  ]
+}

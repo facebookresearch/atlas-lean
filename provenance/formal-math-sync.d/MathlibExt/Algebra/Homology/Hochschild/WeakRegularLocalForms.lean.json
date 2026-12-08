@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/Hochschild/WeakRegularLocalForms.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e035539832af5f8ab87412bec0fa6dc3ba6d99ead7febf08a7b36d34a5d8fd55", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "49da3348f4c86226e229afe17cb899c03de043e72215622b11d2feb9ded0b3c1"}
+  ]
+}

@@ -1,0 +1,7 @@
+# Control bound
+
+`u_max ∈ L^∞(cyl Ω T)` and `u_max ≥ 0` almost everywhere on `cyl Ω T`.
+
+## Sources
+
+- P. Colli, G. Gilardi, A. Signori, J. Sprekels, arXiv:2407.18162v1 (2024), (2.11).

@@ -1,5 +1,8 @@
 # Rate laws
 
+- [Marcus theory of electron transfer](marcus-theory-of-electron-transfer/README.md)
+- [Sorption kinetics models](sorption-kinetics-models/README.md)
+
 ## Extent-rate convention
 
 - [Positive reactor volume](reactor-volume.md)
@@ -31,9 +34,9 @@
 
 - [Integrated first-order rate law](first-order-sol.md)
 - [First-order decay as a one-compartment bolus](first-order-sol-eq-amount.md)
-- [Initial value of the first-order solution](first-order-sol-zero.md)
+- [The exponential A₀ e^(−kt) takes the value A₀ at t = 0](first-order-sol-zero.md)
 - [The first-order solution stays positive](first-order-sol-pos.md)
-- [The first-order solution satisfies its rate equation](has-deriv-at-first-order-sol.md)
+- [The exponential A₀ e^(−kt) satisfies f′ = −k f at every t](has-deriv-at-first-order-sol.md)
 - [Uniqueness of the first-order solution](first-order-sol-unique.md)
 - [Half-life of a first-order reaction](first-order-sol-half-life.md)
 - [Uniqueness of the first-order half-life](first-order-sol-half-life-unique.md)
@@ -101,3 +104,41 @@
 - [Excess ratio of the initial concentrations](pfo-ratio.md)
 - [Error bound for the pseudo-first-order approximation](pfo-error-bound.md)
 - [Error bound normalized by the initial concentration](pfo-error-div-initial-bound.md)
+
+## Diffusion-controlled reactions
+
+- [Collins–Kimball rate constant for a partially absorbing sphere](debye-smoluchowski-diffusion-limited-rate-constant.md)
+
+## Lagergren pseudo-first-order sorption
+
+- [Pfo Uptake zero](pfo-uptake-zero.md)
+- [Sub pfo Uptake](sub-pfo-uptake.md)
+- [Has Deriv At pfo Uptake](has-deriv-at-pfo-uptake.md)
+- [Has Deriv At pfo Uptake zero](has-deriv-at-pfo-uptake-zero.md)
+- [Strict Mono pfo Uptake](strict-mono-pfo-uptake.md)
+- [Strict Mono On pfo Uptake](strict-mono-on-pfo-uptake.md)
+- [Pfo Uptake bounds](pfo-uptake-bounds.md)
+- [Pfo Uptake pos](pfo-uptake-pos.md)
+- [Strict Concave On pfo Uptake](strict-concave-on-pfo-uptake.md)
+- [Pfo Uptake unique On](pfo-uptake-unique-on.md)
+- [Pfo Uptake unique Within](pfo-uptake-unique-within.md)
+- [Pfo Uptake unique](pfo-uptake-unique.md)
+- [Tendsto pfo Uptake](tendsto-pfo-uptake.md)
+- [Pfo Uptake half Time](pfo-uptake-half-time.md)
+- [Log sub pfo Uptake](log-sub-pfo-uptake.md)
+- [Log one sub pfo Uptake div](log-one-sub-pfo-uptake-div.md)
+- [Eq pfo Uptake iff log](eq-pfo-uptake-iff-log.md)
+
+## Ho–McKay pseudo-second-order sorption kinetics
+
+- [Pso Uptake zero](pso-uptake-zero.md)
+- [Has Deriv At pso Uptake](has-deriv-at-pso-uptake.md)
+- [Has Deriv At pso Uptake zero](has-deriv-at-pso-uptake-zero.md)
+- [Pso Uptake unique](pso-uptake-unique.md)
+- [Pso Uptake eq mm Rate](pso-uptake-eq-mm-rate.md)
+- [Pso Uptake bounds](pso-uptake-bounds.md)
+- [Pso Uptake strict Mono On](pso-uptake-strict-mono-on.md)
+- [Tendsto pso Uptake](tendsto-pso-uptake.md)
+- [Pso Uptake half Time](pso-uptake-half-time.md)
+- [Pso Uptake eq iff linear Plot](pso-uptake-eq-iff-linear-plot.md)
+- [Pso parameters iff](pso-parameters-iff.md)

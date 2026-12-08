@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/OneMeteredParkingLaceCriterion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "843a475732fe2c98b24a8d7568dd6591b824fcdba978fc6afab4af37914fd1e4", "rationale": "Promote the one-metered lace characterization with its original statement and prove it using the effect of appending a preference."}
+  ]
+}

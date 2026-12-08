@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GobelSequenceAsymptoticExpansion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d6bcfeffe43ebb93efa7ac77f9db18e4d3b2311b27adef530dbdeae4d537454c", "rationale": "Moved gobelSequence_asymptotic_expansion from WantedExt/NumberTheory/GobelSequenceWanted.lean, placing the coefficient sequence before the initial-value parameter as in the published Theorem 4, and proved it. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

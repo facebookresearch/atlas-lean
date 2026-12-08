@@ -258,10 +258,11 @@ theorem sigmoid_logLik_term (y η : ℝ) :
   rw [hs', sigmoid_eq_exp_div, log_div (exp_pos η).ne' h1.ne', log_exp, one_div, log_inv]
   ring
 
-/-- The log likelihood of the canonical Bernoulli (logistic regression) model: the generic
-canonical-link log likelihood of `logisticCumulant` at unit dispersion, explicitly
-`ℓ(β) = ∑ᵢ (yᵢ ηᵢ(β) - log (1 + exp ηᵢ(β)))` (`logisticLogLik_eq_sum`). For `yᵢ ∈ {0, 1}` each
-term is `log P(Yᵢ = yᵢ)` under success probability `σ(ηᵢ)` (`sigmoid_logLik_term`). -/
+/-- **Logistic regression log-likelihood.** For a design $X$, offset $o$ and responses $y$, the
+canonical Bernoulli (logistic regression) log-likelihood is
+$\ell(\beta) = \sum_i\big(y_i\eta_i(\beta) - \log(1 + e^{\eta_i(\beta)})\big)$ with
+$\eta(\beta) = X\beta + o$. The companion result `sigmoid_logLik_term` gives each term, for
+$y_i \in \{0, 1\}$, as $\log P(Y_i = y_i)$ under success probability $\sigma(\eta_i)$. -/
 noncomputable def logisticLogLik (X : Matrix ι κ ℝ) (o y : ι → ℝ) (β : κ → ℝ) : ℝ :=
   logisticCumulant.glmLogLik unitDispersion X o y β
 
@@ -278,8 +279,15 @@ theorem logisticCumulant_glmScore (X : Matrix ι κ ℝ) (o y : ι → ℝ) (β 
     logisticCumulant_mean]
   rfl
 
-/-- The generic Hessian of `logisticCumulant` at unit dispersion is `-Xᵀ W X` with Bernoulli
-weights `Wᵢ = σ(ηᵢ)(1 - σ(ηᵢ))`. -/
+/-- **The GLM Hessian matrix of the logistic cumulant.** For a design matrix $X$, offset $o$ and
+coefficients $\beta$, let $\eta = X\beta + o$ and $\sigma$ the logistic function. At unit
+dispersion, the GLM Hessian matrix $-X^\top W(\beta) X/\varphi$ (working weights $W_i = V(\eta_i)$)
+of the logistic cumulant is
+
+$$-X^\top W X, \qquad W = \operatorname{diag}\bigl(\sigma(\eta_i)(1 - \sigma(\eta_i))\bigr).$$
+
+The companion result `CanonicalCumulant.hasFDerivAt_glmScore` gives that this matrix is the
+derivative of the score, the Hessian of the log-likelihood in $\beta$. -/
 theorem logisticCumulant_glmHessian [DecidableEq ι] [DecidableEq κ] (X : Matrix ι κ ℝ)
     (o : ι → ℝ) (β : κ → ℝ) :
     logisticCumulant.glmHessian unitDispersion X o β =
@@ -409,19 +417,20 @@ theorem logisticLogLik_separation_lt (β : Fin 1 → ℝ) :
   have := log_lt_log (by positivity) (by linarith : 1 + exp (-(β + 1) 0) < 1 + exp (-β 0))
   linarith
 
-/-- **Separation: no logistic maximum likelihood estimate**, although the design has full column
-rank (`separationDesign_mulVec_injective`), so a maximizer would be unique. -/
+/-- **Complete separation prevents a logistic maximum-likelihood estimate.** For the
+single-covariate design $x = (-1, 1)$ without intercept or offset and responses $y = (0, 1)$, the
+logistic log-likelihood has no maximizer. See `logisticLogLik_separation` for its closed form
+$\ell(\beta) = -2\log(1 + e^{-\beta})$, and `separationDesign_mulVec_injective` with
+`logisticLogLik_maximizer_unique` for why a maximizer would be unique. -/
 theorem logisticLogLik_separation_not_isMaxOn (β : Fin 1 → ℝ) :
     ¬ IsMaxOn (logisticLogLik separationDesign 0 ![0, 1]) Set.univ β := fun h =>
   (logisticLogLik_separation_lt β).not_ge (h (Set.mem_univ (β + 1)))
 
 /-! ### Deviance -/
 
-/-- The saturated Bernoulli log likelihood `∑ᵢ (yᵢ log yᵢ + (1 - yᵢ) log (1 - yᵢ)) = -∑ᵢ H(yᵢ)`
-with `H = Real.binEntropy`; it is `0` for binary responses. Its likelihood interpretation applies
-only on the response domain `[0, 1]`: for other real `y` the formula is an algebraic extension,
-not a log probability (with Lean's `log (-1) = 0`, the single response `y = 2` gives
-`2 log 2 > 0`). -/
+/-- **Saturated Bernoulli log-likelihood.** For responses $y$, the saturated Bernoulli
+log-likelihood is $\sum_i\big(y_i\log y_i + (1 - y_i)\log(1 - y_i)\big) = -\sum_iH(y_i)$, with $H$
+the binary entropy; it has a likelihood meaning only for $y_i \in [0, 1]$. -/
 noncomputable def logisticLogLikSaturated (y : ι → ℝ) : ℝ :=
   -∑ i, binEntropy (y i)
 

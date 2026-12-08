@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/GeneralizedPadovanPerrinModelWanted.lean", "disposition": "retired", "line_fingerprint": ["07280b99e7f7", "1101c96c3e76", "1b56931d178e", "21f29224bb65", "23be4e6ee22b", "24389296645f", "27f2778f3dc1", "315f861565a7", "38ef1f9abecf", "396f33da3739", "3a4e98057bac", "3ad966318172", "3dff840b8298", "3e4904eadeb3", "46554e0e0b50", "4c074497a1f7", "4ee758ea1de7", "4f54f36349e4", "52da279fbfd9", "5cdf173a2703", "666edff827ed", "6a6e4687324e", "6c72ee86094e", "6db1e68a575f", "7470101e6714", "784a31446870", "79d1764c0c3a", "7be122f77fa8", "80d16c8a353e", "811765f6203f", "8ff43a38d44d", "92a45a44fdb3", "946a080ae135", "9f4b4800e793", "a0ec199a39f5", "a60079516476", "b1ad9f486ab6", "c9756e3d4a0f", "d13eb6d0b563", "db090397cb1f", "de6108e6c4d1", "df79fc9cdcc0", "e1872b490047", "e86f8d66c3ae", "e989581a1821", "f28184b95557", "fdc04c2d2638"], "published_sha256": "0226efd3ca79022b96f469ff277ee46bb33b6bc39bd19e545da77deb26e23ec3", "upstream_sha256": "4ae83aa0dbbc99d6c0d0781f46152e1ae743c5bd13619795096115f431d9c947"}
+  ]
+}

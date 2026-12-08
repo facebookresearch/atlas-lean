@@ -21,11 +21,9 @@ NP-completeness for `k = 3` to Gottlob, Miklós and Schwentick).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Fintype.Basic
+public import CSLibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThreeDefs
 
 @[expose] public section
 
@@ -55,55 +53,27 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `generalizedHypertreeWidthThreeDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `generalizedHypertreeWidthThreeDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
-/-- An instance: the number of vertices `n` (vertices `Fin n`) and the hyperedges, each a list of
-vertices. -/
-abbrev GeneralizedHypertreeWidthThreeInstance := ℕ × List (List ℕ)
+/-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted generalizedHypertreeWidthThree_mem_NP :
+    generalizedHypertreeWidthThreeDec ∈ Cslib.Complexity.NP
 
-/-- The vertex set of hyperedge `e`. -/
-def edgeSet (i : GeneralizedHypertreeWidthThreeInstance) (e : Fin i.2.length) :
-    Finset (Fin i.1) :=
-  Finset.univ.filter fun v => v.1 ∈ i.2.get e
+/-- **SAT reduces to GENERALIZED HYPERTREE WIDTH AT MOST 3.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: every hyperedge lists only vertices `< n`. -/
-def WellFormed (i : GeneralizedHypertreeWidthThreeInstance) : Prop :=
-  ∀ e ∈ i.2, ∀ v ∈ e, v < i.1
-
-/-- `⟨T, B, Λ⟩` is a generalized hypertree decomposition of width at most 3: conditions (1)-(3),
-and every `Λ u` (the hyperedges `e` with `λ_u(e) = 1`) has at most 3 elements. -/
-def IsGHDWidthAtMostThree (i : GeneralizedHypertreeWidthThreeInstance) {N : ℕ}
-    (T : SimpleGraph (Fin N)) (B : Fin N → Finset (Fin i.1)) (Λ : Fin N → Finset (Fin i.2.length)) :
-    Prop :=
-  T.IsTree ∧ (∀ e, ∃ u, edgeSet i e ⊆ B u) ∧
-    (∀ v, (T.induce {u | v ∈ B u}).Preconnected) ∧
-    (∀ u, B u ⊆ (Λ u).biUnion (edgeSet i)) ∧ ∀ u, (Λ u).card ≤ 3
-
-/-- Some generalized hypertree decomposition of the hypergraph has width at most 3. -/
-def GeneralizedHypertreeWidthThreeFeasible (i : GeneralizedHypertreeWidthThreeInstance) : Prop :=
-  ∃ (N : ℕ) (T : SimpleGraph (Fin N)) (B : Fin N → Finset (Fin i.1))
-    (Λ : Fin N → Finset (Fin i.2.length)), IsGHDWidthAtMostThree i T B Λ
-
-open Classical in
-/-- GENERALIZED HYPERTREE WIDTH AT MOST 3 as a decision problem over bitstrings. -/
-noncomputable def generalizedHypertreeWidthThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeneralizedHypertreeWidthThreeInstance) x with
-  | some i => decide (WellFormed i ∧ GeneralizedHypertreeWidthThreeFeasible i)
-  | none => false
-
-/-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 is NP-complete.** Source: Gottlob, Miklós and
-Schwentick (2009); Fischl, Gottlob and Pichler (2018), Section 1. -/
-public theorem_wanted generalizedHypertreeWidthThree_npComplete :
-    generalizedHypertreeWidthThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L generalizedHypertreeWidthThreeDec
+For the underlying NP-hardness result: Gottlob, Miklós and Schwentick (2009); Fischl, Gottlob and
+Pichler (2018), Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_generalizedHypertreeWidthThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec generalizedHypertreeWidthThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThree

@@ -38,7 +38,7 @@ one.lean`,
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -460,7 +460,7 @@ private theorem Valued.isClosed_submodule_of_finiteDimensional_of_isClosed_subfi
       rw [hnorm]; exact (Valued.toNormedField.norm_lt_one_iff.mpr hx₀1).ne⟩
   have hcsm : ContinuousSMul ↥K₀' K :=
     ⟨(continuous_subtype_val.comp continuous_fst).mul continuous_snd⟩
-  exact @Submodule.closed_of_finiteDimensional ↥K₀' K _ hcs _ _ _ _ hcsm _ V _
+  exact @Submodule.isClosed_of_finiteDimensional ↥K₀' K _ hcs _ _ _ _ hcsm _ V _
 
 namespace ValuationSubring
 namespace TwoSubfields
