@@ -28,6 +28,7 @@ Any `α < 0` reduces to `α = -1/2` (their Section 5.1): with the substitutions
 `φ ↦ φ / (2|α|)` and `θ ↦ θ / (2|α|)`,
 
 `ζ_{α,θ}(φ) = ζ_{-1/2, θ/(2|α|)}(φ/(2|α|))`.
+The right-hand side is for the diffusion started at `2|α| · x₀`.
 
 ## Main statements
 
