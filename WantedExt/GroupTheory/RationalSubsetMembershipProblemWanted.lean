@@ -15,6 +15,7 @@ public import Mathlib.Algebra.Group.Submonoid.Basic
 public import Mathlib.Basic.Finite.Sum
 public import CSLibExt.Computability.Automata.NA.EncodedNFA
 public import CSLibExt.Computability.Decidability.Basic
+public import CSLibExt.Computability.Languages.RationalSubsetMembership
 
 /-!
 # Rational subset membership problem
@@ -41,11 +42,6 @@ def groupWordEvaluation {X G : Type*} [Group G] (g : X → G) :
     FreeMonoid (X ⊕ X) →* G :=
   FreeMonoid.lift (Sum.elim g (fun x => (g x)⁻¹))
 
-/-- A rational subset is the image of a regular language under word evaluation. -/
-def IsRationalSubset {A M : Type*} [Monoid M] (π : FreeMonoid A →* M)
-    (S : Set M) : Prop :=
-  ∃ L : Language A, L.IsRegular ∧ S = (fun w => π (FreeMonoid.ofList w)) '' L
-
 /-- The positive instances of rational subset membership: an accepted word may differ
 from the input word while representing the same monoid element. -/
 def rationalSubsetMembership {A M : Type*} [Monoid M] (π : FreeMonoid A →* M)
@@ -53,8 +49,10 @@ def rationalSubsetMembership {A M : Type*} [Monoid M] (π : FreeMonoid A →* M)
   π (FreeMonoid.ofList input.2) ∈
     (fun w => π (FreeMonoid.ofList w)) '' input.1.language
 
-/-- Uniform algorithmic solvability of rational subset membership for a finite alphabet
-with a primitive recursive encoding. -/
+/-- For a fixed word evaluation `π` over a finite, primitively encodable alphabet, rational subset
+membership is solvable if one algorithm halts on every pair `(N, w)` of an encoded finite
+automaton and a query word, answering yes exactly when some word accepted by `N` has the same
+value under `π` as `w`. -/
 def rationalSubsetMembershipSolvable {A M : Type*} [Finite A] [Primcodable A]
     [Monoid M] (π : FreeMonoid A →* M) : Prop :=
   Cslib.Decidability.TM2Decidable (rationalSubsetMembership π)
@@ -73,7 +71,7 @@ https://doi.org/10.4153/S0008414X24000798. -/
 public theorem_wanted isRationalSubset_iff_memSmallestClosedFamily
     {A M : Type*} [Finite A] [Monoid M] (π : FreeMonoid A →* M)
     (hπ : Function.Surjective π) (S : Set M) :
-    IsRationalSubset π S ↔
+    Cslib.RationalSubsetMembership.IsRational π S ↔
       ∀ C : Set (Set M),
         (∀ U : Set M, U.Finite → U ∈ C) →
         (∀ U ∈ C, ∀ V ∈ C, U ∪ V ∈ C) →
