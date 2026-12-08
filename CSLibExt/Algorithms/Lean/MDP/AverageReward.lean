@@ -147,9 +147,7 @@ theorem expectedReward_neg {M : MDP S A ℝ} (hM : M.Stochastic)
 
 /-- **Expected finite-horizon means are uniformly bounded.**
 For each stochastic `M`, policy `π`, and initial `s₀`, the set of real
-expected finite-horizon means over all horizons `N` is bounded. A finite
-uniform bound is the sum of the absolute rewards over all state-action
-pairs. -/
+expected finite-horizon means over all horizons `N` is bounded. -/
 theorem meanReward_bounded {M : MDP S A ℝ} (hM : M.Stochastic)
     (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) :
     Bornology.IsBounded (Set.range (fun N : ℕ => meanReward M hM π s₀ N)) := by
