@@ -182,8 +182,9 @@ omit [∀ i, IsProbabilityMeasure (μ i)] in
 theorem spm_revenue_eq_canonical (pr : Fin n → ℝ) :
     (spm pr).revenue μ = SingleItemPricing.sequentialPostedPriceRevenue μ 1 pr := rfl
 
-/-- Expected revenue of fixed-order posted prices under independent probability laws, transported
-from `SingleItemPricing.sequentialPostedPriceRevenue_eq` at the identity order `1`. -/
+/-- Under independent probability laws, offering prices in index order earns
+`∑ᵢ prᵢ · Pr[Vᵢ ≥ prᵢ] · ∏_{j<i} Pr[Vⱼ < prⱼ]`. This is
+`SingleItemPricing.sequentialPostedPriceRevenue_eq` at the identity order. -/
 theorem spm_revenue (pr : Fin n → ℝ) :
     (spm pr).revenue μ =
       ∑ i, pr i * ((μ i).real (Ici (pr i)) *
