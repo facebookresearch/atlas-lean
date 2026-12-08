@@ -10,16 +10,6 @@ $$
 
 With $A$ and $t_1$ fixed, changing $t_2$ to $t_2+\delta$ changes the recovered $(s_1,s_2)$ by exactly $(-\delta/\varepsilon,\delta/\varepsilon)$. This perturbed real solution is positive in both cells exactly when $-\varepsilon s_2<\delta<\varepsilon s_1$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Travel times from a matrix of ray lengths](../null-space-in-travel-time-tomography/travel-time-same-iff-nullspace.md).
-
-Proof prerequisites:
-
-- [Travel times from a matrix of ray lengths](../null-space-in-travel-time-tomography/travel-time-same-iff-nullspace.md).
-
 ## Sources
 
 - KAUST, [*Straight Ray Tomography Example*](https://csim.kaust.edu.sa/files/SeismicInversion/Chapter.Tomo/lab.tomo1/lab1.html), Objective and Background, gives the fixed-ray system $Ls=t$ and explains that it excludes ray bending. [Geophysics for Practicing Geoscientists, “Travel times”](https://gpg.geosci.xyz/content/seismic/traveltimes.html), opening equation and “Refracted ray in a two layered-earth,” adds the segment times, each length divided by its layer speed. Applying that sum to our two prescribed rays gives the displayed rows.
