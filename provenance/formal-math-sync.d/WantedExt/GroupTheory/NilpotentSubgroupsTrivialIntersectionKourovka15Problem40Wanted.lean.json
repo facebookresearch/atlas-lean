@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NilpotentSubgroupsTrivialIntersectionKourovka15Problem40Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1f11c297d3ea2072f22245df04105b19b5a85462f772fcad6761ca87a2a87a8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1cefcb5ffedbc1609d582d58159f3016d9e30b724d4068dd263cfa8ed6e7f803"}
+  ]
+}
