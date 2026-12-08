@@ -118,11 +118,13 @@ operational inhibition constants `Kic, Kiu`, and nonnegative free concentrations
 At each fixed `i` it is the existing Michaelis–Menten rate law with apparent constants
 `V/(1+i/Kiu)` and `Km*(1+i/Kic)/(1+i/Kiu)`; their ratio is `(V/Km)/(1+i/Kic)`.
 The denominator and apparent constants are positive, including at `s = 0`.
+
 The named cases depend on the constants alone. Pure noncompetitive inhibition is also
 mixed; the mixed subdivisions compare `Kic` and `Kiu`. Two infinite constants give
 no inhibition. The constants are operational, without a molecular dissociation model.
 The rate is a steady-state initial rate in free concentrations, and “linear” refers to
 the denominator's inhibitor factors.
+
 Sources: NC-IUB Panel on Enzyme Kinetics, "Symbolism and terminology in enzyme kinetics,
 Recommendations 1981", European Journal of Biochemistry 128 (1982), 281–291,
 Sections 4.2, 6.2 and 6.4, Eqs. (21)–(22), https://iubmb.qmul.ac.uk/kinetics/ek4t6.html;
