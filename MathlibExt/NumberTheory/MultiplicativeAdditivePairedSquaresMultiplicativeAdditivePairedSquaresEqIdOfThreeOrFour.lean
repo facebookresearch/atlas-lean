@@ -80,11 +80,13 @@ private theorem small_values {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicati
       fin_cases i <;> assumption)
   have prod (a b : ℕ) (hab : a.Coprime b) (ha : f a = a) (hb : f b = b) :
       f (a * b) = ↑(a * b) := by rw [hf.map_mul_of_coprime hab, ha, hb, Nat.cast_mul]
-  have h10 : f 10 = 10 := by
-    have h : f (2 * 5) = 10 := by
-      rw [hf.map_mul_of_coprime rfl, f2, f5]
-      norm_num
-    simpa using h
+  -- If `f` is multiplicative, `a` and `m` are coprime, `a ≠ 0`, `f a = a`, and
+  -- `f (a * m) = a * m`, then `f m = m`.
+  have eq_self_of_coprime_mul (a m : ℕ) (hab : a.Coprime m) (ha : f a = a) (ha0 : a ≠ 0)
+      (h : f (a * m) = ↑(a * m)) : f m = m := by
+    rw [hf.map_mul_of_coprime hab, ha, Nat.cast_mul] at h
+    exact mul_left_cancel₀ (Nat.cast_ne_zero.2 ha0) h
+  have h10 : f 10 = 10 := by simpa using prod 2 5 (by decide) f2 f5
   have h20mul : f 20 = f 4 * 5 := by
     have h : f (4 * 5) = f 4 * 5 := by rw [hf.map_mul_of_coprime rfl, f5]
     simpa using h
@@ -103,59 +105,34 @@ private theorem small_values {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicati
   have v8 : f 8 = 8 := by linear_combination h20' - eq20
   have eq14 := add_three e2 e2 e10
   change f 14 = _ at eq14
-  rw [f2, h10] at eq14
-  have h14 : f 14 = 2 * f 7 := by
-    have h : f (2 * 7) = 2 * f 7 := by rw [hf.map_mul_of_coprime rfl, f2]
-    simpa using h
-  have v7 : f 7 = 7 := by linear_combination (eq14 - h14) / 2
+  have v7 : f 7 = 7 :=
+    eq_self_of_coprime_mul 2 7 (by decide) f2 (by decide) (by norm_num [eq14, f2, h10])
   have eq18 := add_three e2 e8 e8
   change f 18 = _ at eq18
-  rw [f2, v8] at eq18
-  have h18 : f 18 = 2 * f 9 := by
-    have h : f (2 * 9) = 2 * f 9 := by rw [hf.map_mul_of_coprime rfl, f2]
-    simpa using h
-  have v9 : f 9 = 9 := by linear_combination (eq18 - h18) / 2
-  have h18' : f 18 = 18 := by
-    have h : f (2 * 9) = 18 := by
-      rw [hf.map_mul_of_coprime rfl, f2, v9]
-      norm_num
-    simpa using h
+  have v9 : f 9 = 9 :=
+    eq_self_of_coprime_mul 2 9 (by decide) f2 (by decide) (by norm_num [eq18, f2, v8])
+  have h18' : f 18 = 18 := by simpa using prod 2 9 (by decide) f2 v9
   have eq22 := add_three e2 e10 e10
   change f 22 = _ at eq22
-  rw [f2, h10] at eq22
-  have h22 : f 22 = 2 * f 11 := by
-    have h : f (2 * 11) = 2 * f 11 := by rw [hf.map_mul_of_coprime rfl, f2]
-    simpa using h
-  have v11 : f 11 = 11 := by linear_combination (eq22 - h22) / 2
+  have v11 : f 11 = 11 :=
+    eq_self_of_coprime_mul 2 11 (by decide) f2 (by decide) (by norm_num [eq22, f2, h10])
   have eq26 := add_three e8 e8 e10
   change f 26 = _ at eq26
-  rw [v8, h10] at eq26
-  have h26 : f 26 = 2 * f 13 := by
-    have h : f (2 * 13) = 2 * f 13 := by rw [hf.map_mul_of_coprime rfl, f2]
-    simpa using h
-  have v13 : f 13 = 13 := by linear_combination (eq26 - h26) / 2
+  have v13 : f 13 = 13 :=
+    eq_self_of_coprime_mul 2 13 (by decide) f2 (by decide) (by norm_num [eq26, v8, h10])
   -- Since `32 = 2 * 16` is not a coprime factorization, use `48 = 3 * 16` instead.
   have eq48 := add_three e8 e20 e20
   change f 48 = _ at eq48
-  rw [v8, h20'] at eq48
-  have h48 : f 48 = 3 * f 16 := by
-    have h : f (3 * 16) = 3 * f 16 := by rw [hf.map_mul_of_coprime rfl, f3]
-    simpa using h
-  have v16 : f 16 = 16 := by linear_combination (eq48 - h48) / 3
+  have v16 : f 16 = 16 :=
+    eq_self_of_coprime_mul 3 16 (by decide) f3 (by decide) (by norm_num [eq48, v8, h20'])
   have eq34 := add_three e8 e8 e18
   change f 34 = _ at eq34
-  rw [v8, h18'] at eq34
-  have h34 : f 34 = 2 * f 17 := by
-    have h : f (2 * 17) = 2 * f 17 := by rw [hf.map_mul_of_coprime rfl, f2]
-    simpa using h
-  have v17 : f 17 = 17 := by linear_combination (eq34 - h34) / 2
+  have v17 : f 17 = 17 :=
+    eq_self_of_coprime_mul 2 17 (by decide) f2 (by decide) (by norm_num [eq34, v8, h18'])
   have eq38 := add_three e10 e10 e18
   change f 38 = _ at eq38
-  rw [h10, h18'] at eq38
-  have h38 : f 38 = 2 * f 19 := by
-    have h : f (2 * 19) = 2 * f 19 := by rw [hf.map_mul_of_coprime rfl, f2]
-    simpa using h
-  have v19 : f 19 = 19 := by linear_combination (eq38 - h38) / 2
+  have v19 : f 19 = 19 :=
+    eq_self_of_coprime_mul 2 19 (by decide) f2 (by decide) (by norm_num [eq38, h10, h18'])
   interval_cases n <;> try assumption
   · simpa only [Nat.cast_one] using hf.1
   · exact prod 2 3 (by decide) f2 f3
