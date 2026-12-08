@@ -53,6 +53,10 @@ rungs of Pearl's hierarchy: association, intervention, counterfactual.
 
 ## Finite structural causal models with node-wise noise
 
+- [Finite recursive structural causal model](finite-scm.md)
+- [Unique solvability of a recursive SCM](exists-unique-is-solution.md)
+- [A Markovian SCM induces its Bayesian network](induced-law-eq-joint.md)
+- [Response SCM](response-scm.md)
 - [Law of a node's response function](response-law.md)
 - [Every finite Bayesian network is induced by a Markovian SCM](response-scm-induced-law.md)
 - [Weight of a response function](response-weight.md)
@@ -133,11 +137,3 @@ rungs of Pearl's hierarchy: association, intervention, counterfactual.
 - [Additive noise models and causal identifiability](../additive-noise-models-and-causal-identifiability/README.md):
   conditions under which a linear additive-noise model identifies a causal direction, and why
   observational data need not distinguish directions in the linear Gaussian setting.
-
-- [Response SCM](response-scm.md)
-
-- [Finite recursive structural causal model](finite-scm.md)
-
-- [Unique solvability of a recursive SCM](exists-unique-is-solution.md)
-
-- [A Markovian SCM induces its Bayesian network](induced-law-eq-joint.md)
