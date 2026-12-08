@@ -21,23 +21,26 @@ namespace WantedExt.Biology.TraitInvasionSpeedWanted
 open Filter Topology
 open MathlibExt.Biology.Dynamics.FisherKPP
 
-/-- The normalized trait density initially occupies the left half-line. -/
+/-- The step initial trait density: `1 - β / γ` for `x ≤ 0` and `0` for `x > 0`. -/
 noncomputable def traitInitialData (β γ x : ℝ) : ℝ :=
   if x ≤ 0 then 1 - β / γ else 0
 
-/-- The invasion speed in the advancing population. -/
+/-- The invasion speed `max (√2 - β / (√2 γ) (1 + √(1 - γ))) (√(2 (γ - β)))`. -/
 noncomputable def invasionSpeed (β γ : ℝ) : ℝ :=
   max (Real.sqrt 2 - β / (Real.sqrt 2 * γ) * (1 + Real.sqrt (1 - γ)))
     (Real.sqrt (2 * (γ - β)))
 
-/-- The minimal-speed resident wave, with spatial shift `a`. -/
+/-- The profile `ω` translated at speed `√2` with spatial shift `a`: the function
+`(t, x) ↦ ω (x + a - √2 t)`. -/
 noncomputable def residentWave (ω : ℝ → ℝ) (a t x : ℝ) : ℝ :=
   ω (x + a - Real.sqrt 2 * t)
 
-/-- A bounded nonnegative positive-time solution of the normalized trait equation.
-Spatial derivatives are genuine derivatives, and the initial trace is imposed away
-from the jump at `x = 0`. The assigned value at time zero includes that endpoint;
-continuity or differentiability at time zero is not required. -/
+/-- A bounded nonnegative positive-time solution `w` of the normalized trait equation
+`∂ₜ w = (1/2) ∂ₓₓ w + (1 - β - (1 - γ) v - γ w) w`, where `v = residentWave ω a`: for `t > 0`, `w`
+is continuous, twice differentiable in `x` and solves the equation, with `0 ≤ w ≤ M` for some `M`.
+At time zero `w 0 x = traitInitialData β γ x` for every `x` (including `x = 0`), and
+`w t x → traitInitialData β γ x` as `t → 0⁺` for every `x ≠ 0`; continuity or differentiability at
+time zero is not required. -/
 structure IsTraitSolution (β γ a : ℝ) (ω : ℝ → ℝ) (w : ℝ → ℝ → ℝ) : Prop where
   bounded : ∃ M : ℝ, ∀ t : ℝ, 0 < t → ∀ x : ℝ, 0 ≤ w t x ∧ w t x ≤ M
   continuous : ContinuousOn (Function.uncurry w) (Set.Ioi 0 ×ˢ (Set.univ : Set ℝ))
@@ -53,7 +56,8 @@ structure IsTraitSolution (β γ a : ℝ) (ω : ℝ → ℝ) (w : ℝ → ℝ �
     Tendsto (fun t => w t x) (𝓝[>] 0) (𝓝 (traitInitialData β γ x))
 
 /-- Invasion speed of a trait in a spatially advancing Fisher–KPP population.
-Here `β` and `γ` are the normalized parameters, with `0 < β < γ < 1`.
+Here `β` and `γ` are the normalized parameters, with `0 < β < γ < 1`, and the spatial shift `a` is
+nonnegative.
 The resident profile is an `IsFront` with diffusion `1/2`, growth `1`, and
 speed `√2`, so `residentWave ω a` solves `v_t = (1/2) v_xx + v (1 - v)`.
 The trait is the bounded nonnegative positive-time solution with the step
