@@ -22,7 +22,7 @@ public section
 
 universe u
 
-/-- Commands with state transformers and set-valued guards. -/
+/-- **Rely-guarantee command.** Commands with state transformers and set-valued guards. -/
 inductive Command (State : Type*) where
   | basic (f : State → State)
   | seq (first second : Command State)
@@ -85,7 +85,8 @@ theorem programSteps_iff {State : Type*} {a b : Config State} :
 /-- Parallel configurations share one state among a list of optional commands. -/
 abbrev ParallelConfig (State : Type*) := List (Option (Command State)) × State
 
-/-- One component steps; the prefix and suffix of the command list are preserved. -/
+/-- **Rely-guarantee parallel step.** One component steps; the prefix and suffix of the command list
+are preserved. -/
 def parallelStep {State : Type*} (a b : ParallelConfig State) : Prop :=
   ∃ (front back : List (Option (Command State))) (P Q : Option (Command State)),
     a.1 = front ++ P :: back ∧ b.1 = front ++ Q :: back ∧
@@ -137,7 +138,8 @@ Computations are finite nonempty configuration lists in which each consecutive p
 program step or an environment step. Assumptions require the initial
 precondition and the rely relation on every environment transition; commitments require
 the guarantee on every program transition and the postcondition at a terminated final
-configuration. Satisfaction quantifies all initial states and all such computations.
+configuration. A control satisfies `(pre, R, G, post)` when every computation that starts at that
+control in any initial state and lies in the assumptions also lies in the commitments.
 Assertion stability is preservation along the rely relation. Parallel program steps
 update one component in a shared state; termination means every component is `none`,
 also for an empty component list. Sequential command satisfaction is
