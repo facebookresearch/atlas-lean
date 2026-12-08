@@ -9,5 +9,6 @@
 - [Lfsr](lfsr.md)
 - [Sign Error Prob](sign-error-prob.md)
 - [Mean LFSR](mean-lfsr.md)
+- [Local false discovery rate and local false sign rate](local-false-discovery-sign-rates.md)
 - [Adaptive shrinkage model with a unimodal mixture prior](adaptive-shrinkage-unimodal-mixture-model.md)
 - [Local false discovery rate and local false sign rate](local-false-sign-rate.md)
