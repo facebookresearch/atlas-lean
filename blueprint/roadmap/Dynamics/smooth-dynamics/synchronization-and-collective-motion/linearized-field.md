@@ -1,6 +1,7 @@
-# Linearized coupled field along a synchronous trajectory
+# Linearized coupled field at a synchronous profile
 
-The linearization of
-`coupledField` about $X(t)_i = s(t)$: with $A(t) = Df(s(t))$ and $B(t) = DH(s(t))$,
-$(DF \cdot \delta)_i = A(t)\,\delta_i - \sigma \sum_j L_{ij}\, B(t)\,\delta_j$
-(Pecora and Carroll, Equation (3)).
+For a curve $s$ and time $t$, write $A(t)$ and $B(t)$ for the real Fréchet derivatives of $f$ and
+$H$ at $s(t)$, respectively, with each derivative taken as zero if that map is not differentiable
+there. This field sends a perturbation $\delta$ to the vector with component
+$A(t)\delta_i-\sigma\sum_j L_{ij} B(t)\delta_j$ at node $i$ (Pecora and Carroll, Equation (3), in
+the differentiable setting).

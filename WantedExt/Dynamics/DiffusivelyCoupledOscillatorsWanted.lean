@@ -30,10 +30,12 @@ noncomputable def coupledField {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintyp
     (f H : (Fin m → ℝ) → (Fin m → ℝ)) (X : Fin N → Fin m → ℝ) : Fin N → Fin m → ℝ :=
   fun i => f (X i) - σ • ∑ j, (laplacian end₁ end₂ w) i j • H (X j)
 
-/-- **Linearized coupled field along a synchronous trajectory.** The linearization of
-`coupledField` about $X(t)_i = s(t)$: with $A(t) = Df(s(t))$ and $B(t) = DH(s(t))$,
-$(DF \cdot \delta)_i = A(t)\,\delta_i - \sigma \sum_j L_{ij}\, B(t)\,\delta_j$
-(Pecora and Carroll, Equation (3)). -/
+/-- **Linearized coupled field at a synchronous profile.**
+For a curve $s$ and time $t$, write $A(t)$ and $B(t)$ for the real Fréchet derivatives of $f$ and
+$H$ at $s(t)$, respectively, with each derivative taken as zero if that map is not differentiable
+there. This field sends a perturbation $\delta$ to the vector with component
+$A(t)\delta_i-\sigma\sum_j L_{ij} B(t)\delta_j$ at node $i$ (Pecora and Carroll, Equation (3), in
+the differentiable setting). -/
 noncomputable def linearizedField {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype ι]
     (end₁ end₂ : ι → Fin N) (w : ι → ℝ) (σ : ℝ)
     (f H : (Fin m → ℝ) → (Fin m → ℝ)) (s : ℝ → Fin m → ℝ) (t : ℝ)
@@ -41,9 +43,11 @@ noncomputable def linearizedField {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fin
   fun i => fderiv ℝ f (s t) (δ i)
     - σ • ∑ j, (laplacian end₁ end₂ w) i j • fderiv ℝ H (s t) (δ j)
 
-/-- **Decoupled modal variational field.** For a Laplacian eigenpair $L v = \lambda v$, modal
-perturbations $v \otimes y$ evolve by the $m$-dimensional equation
-$\dot{y} = Df(s)\,y - \sigma\lambda\, DH(s)\,y$ (Pecora and Carroll, Equation (4)). -/
+/-- **Decoupled modal variational field.**
+For a curve $s$, time $t$ and real parameters $\sigma,\lambda$, the modal field is the map
+$M_{t,\lambda}(y)=Df(s(t))y-\sigma\lambda\,DH(s(t))y$. Here $D$ is the real Fréchet derivative,
+taken as zero at a point of nondifferentiability (Pecora and Carroll, Equation (4), in the
+differentiable setting). -/
 noncomputable def modalField {m : ℕ}
     (f H : (Fin m → ℝ) → (Fin m → ℝ)) (s : ℝ → Fin m → ℝ) (t σ lam : ℝ)
     (y : Fin m → ℝ) : Fin m → ℝ :=
@@ -58,13 +62,13 @@ $L \mathbf{1} = 0$ (`EndpointMapMultigraph.laplacian_mulVec_one`), the synchrono
 $x_1 = \cdots = x_N = s(t)$ is invariant: synchronized states evolve by the single-oscillator
 field $f$, and synchronized curves solve the coupled system if and only if $s$ solves
 $\dot{s} = f(s)$. The derivative of the coupled field at a synchronized state is the stated
-linearized field. Linearizing about $s(t)$ in the orthonormal eigenbasis of $L$ decouples the
-modes: along each eigenpair $L v = \lambda v$, modal perturbations $v \otimes y$ evolve by the
-$m$-dimensional variational equation $\dot{y} = Df(s)\,y - \sigma\lambda\, DH(s)\,y$; every
-eigenvalue is nonnegative (`EndpointMapMultigraph.posSemidef_laplacian`); sum-zero transverse
-perturbations stay transverse; and there is a complete orthonormal eigenbasis whose longitudinal
-mode is the normalized constant vector, with all remaining $N - 1$ modes transverse, in which
-arbitrary perturbations satisfy the decoupled modal variational equations.
+linearized field. Write $V_t$ for the linearized field and $M_{t,\lambda}$ for the modal field. If
+$Lv=\lambda v$, then $V_t(v\otimes y)=v\otimes M_{t,\lambda}(y)$ for every $y$. Every eigenvalue is
+nonnegative, and $\sum_i\delta_i=0$ implies $\sum_i(V_t\delta)_i=0$. There is a complete orthonormal
+eigenbasis $(q_k)$ containing $N^{-1/2}\mathbf 1$ with eigenvalue zero; every other basis vector has
+coordinate sum zero. For every $t$, $\delta$ and $k$, projection onto $q_k$ commutes with the
+fields: $\sum_i(q_k)_i(V_t\delta)_i=M_{t,\lambda_k}(\sum_i(q_k)_i\delta_i)$, where
+$Lq_k=\lambda_k q_k$.
 
 Sources: L. M. Pecora and T. L. Carroll, "Master stability functions for synchronized
 coupled systems", _Physical Review Letters_ 80 (1998), no. 10, 2109–2112, Equations (1)–(4),
