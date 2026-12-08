@@ -14,12 +14,6 @@ $-1/(\alpha_cnf)$, on the cathodic branch. Both lines, extrapolated to $\eta=0$,
 actual current there is $j(0)=0$: $j_0$ is the extrapolated intercept. For $\eta>0$ the deviation from the
 anodic line is $\frac{1}{\alpha_anf}\big|\ln\big(1-e^{-(\alpha_a+\alpha_c)nf\eta}\big)\big|$, whose leading term is specified by the model: writing $a=\alpha_a n f$, $k=(\alpha_a+\alpha_c)n f$ and $D(\eta)=|\eta-L(\eta)/a|$, one has $D(\eta)/e^{-k\eta}\to 1/a$ as $\eta\to+\infty$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Butler–Volmer equation](butler-volmer-equation.md)
-
 ## Sources
 
 - M. Z. Bazant, *10.626 Electrochemical Energy Systems*, MIT OpenCourseWare, Spring 2014, lecture notes, Lecture 13: Butler-Volmer equation, Sec. 3B (Tafel response, slope and intercept, Fig. 1). [Lecture PDF](https://old.ocw.mit.edu/courses/chemical-engineering/10-626-electrochemical-energy-systems-spring-2014/lecture-notes/MIT10_626S14_S11lec13.pdf); [course](https://ocw.mit.edu/courses/10-626-electrochemical-energy-systems-spring-2014/)
