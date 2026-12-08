@@ -10,7 +10,7 @@ $$
 
 When $(M, \omega)$ is semipositive (in particular monotone, symplectically aspherical, or of dimension $2n \le 6$), the same lower bound holds over every field $\mathbb F$, including $\mathbb F = \mathbb F_2$.
 
-Both hypotheses are essential: symplectic translations on a torus $(T^{2n}, \omega_0)$ are non-Hamiltonian symplectomorphisms with no fixed points, and when the nondegeneracy hypothesis is dropped, the projective quadric threefold carries a degenerate Hamiltonian diffeomorphism with only $3 < 4 = \sum_k b_k(Q)$ fixed points (see [A three-fixed-point Hamiltonian counterexample on a projective quadric](../quadric-threefold-arnold-counterexample.md)).
+The Hamiltonian hypothesis is essential: symplectic translations on a torus $(T^{2n}, \omega_0)$ are non-Hamiltonian symplectomorphisms with no fixed points. For degenerate Hamiltonian diffeomorphisms of the quadric threefold, see [A three-fixed-point Hamiltonian counterexample on a projective quadric](../quadric-threefold-arnold-counterexample.md).
 
 ## Depends on
 
