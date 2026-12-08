@@ -191916,6 +191916,7 @@
 "WantedExt.Probability.littlesLaw_samplePath": "5f10a84d1dd26b63",
 "WantedExt.Probability.maximumDomainOfAttraction": "60cd428c838fd10b",
 "WantedExt.Probability.stationary_birth_death_reversible": "8f4af1002c1a2595",
+"WantedExt.Probability.threeStatePoisson_reconstruction_above_kestenStigum": "dd4aed8340d0c954",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.projectorClass_isPartialBooleanAlgebra": "ef4b1ad53b93922b",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.satWeak_eq_satStrong_of_closedUnderCollapse": "7d2eb391d333ab8b",
 "WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel": "5a00a0b0fa477594",

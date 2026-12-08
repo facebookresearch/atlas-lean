@@ -4,15 +4,11 @@ Use the [three-state channel and recursive observations](three-state-multiset-ob
 
 Use independent branching with Poisson offspring; this is not reconstruction conditioned on nonextinction or on an individual realized tree.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Three-state broadcast law and multiset observations](three-state-multiset-observation.md)
-
-## Proof outline
-
-Second-moment control of the signed eigenfunction sum with a random number of offspring, expectation over the generation tree, and data processing to ensure a limit.
-
-Bridge the Poisson product and recursive generation laws; prove the variance recursion using the second factorial moment of Poisson offspring. Convert the resulting correlation bound for the unconditional tree-and-spin law to a positive limiting posterior total-variation advantage, without excluding extinction.
 
 ## Sources
 
