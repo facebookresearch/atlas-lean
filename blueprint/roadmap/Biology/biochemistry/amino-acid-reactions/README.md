@@ -1,3 +1,5 @@
 # Amino acid reactions
 
-Net reactions of enzyme-catalysed conversions of amino acids, each summed from enzyme steps printed by the IUBMB enzyme list. The pages do not cover rates or regulation.
+Reactions of single enzymes that act on amino acids, as the IUBMB enzyme list prints them.
+
+- [Reaction of phenylalanine 4-monooxygenase](phenylalanine-4-monooxygenase-reaction.md)
