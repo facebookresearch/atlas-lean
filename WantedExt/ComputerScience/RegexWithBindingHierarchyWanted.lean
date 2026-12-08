@@ -23,11 +23,13 @@ Definition 3.1. The proof uses the mismatch lemma (Lemma 3.2 and Appendix A.2).
 
 namespace Cslib.Databases.REWB
 
-/-- **Strict language separation for iterated bindings.** For `i = k+1`, take `i` distinct
-opening and `i` distinct closing letters, all distinct from one another. The witness rᵢ is
-in Fᵢ, but no Eᵢ expression denotes its data language, even allowing arbitrary additional
-variable names and compatible initial valuations. Hence no Fᵢ₋₁ expression does either.
-Only the first `i` values from each sequence are used or required to be distinct. -/
+/-- **Strict language separation for iterated bindings.** Let `α` be a finite alphabet, `D` a
+countably infinite set of data values and `k` a natural number, and let $i = k + 1$. Let `a` and `b`
+be sequences of letters whose first `i` values $a\,0, \dots, a\,k, b\,0, \dots, b\,k$ are pairwise
+distinct. Then no expression of level Eᵢ denotes the same data language as the witness rᵢ
+($\mathrm{witness}\ a\ b\ k$), even allowing arbitrary additional variable names and compatible
+initial valuations. Only the first `i` values of each sequence are used or required to be
+distinct. -/
 public theorem_wanted witness_language_separation {α D : Type*} [Finite α] [Countable D]
     [Infinite D] (a b : ℕ → α) (k : ℕ)
     (hdistinct : Function.Injective (fun p : Bool × Fin (k + 1) =>
