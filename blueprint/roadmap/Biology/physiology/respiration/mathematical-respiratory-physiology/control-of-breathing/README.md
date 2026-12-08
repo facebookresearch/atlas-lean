@@ -11,7 +11,7 @@ model below, the source reports from simulations and bifurcation analysis that n
 spontaneously from hypoxia (autoresuscitation); these are numerical results of the model.
 
 - [Is Square Wave](is-square-wave.md)
-- [Mean Arterial Pressure](mean-arterial-pressure.md)
+- [Mean arterial pressure in the minimal heart-period model](mean-arterial-pressure.md)
 - [Respiratory Gate](respiratory-gate.md)
 - [Sigmoid Baroreflex](sigmoid-baroreflex.md)
 - [Linear Baroreflex](linear-baroreflex.md)
