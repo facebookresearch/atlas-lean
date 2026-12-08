@@ -1,6 +1,6 @@
 # Team contracts with binary effort and binary outcomes
 
-- [Model](model-2.md)
+- [Team production model with binary effort and binary outcomes](model-2.md)
 - [Limited Liability](limited-liability.md)
 - [Success Only](success-only.md)
 - [Law](law.md)
@@ -13,7 +13,7 @@
 - [Marginal Bonus of active](marginal-bonus-of-active.md)
 - [Marginal Bonus of inactive](marginal-bonus-of-inactive.md)
 - [Marginal Bonus nonneg](marginal-bonus-nonneg.md)
-- [Profit](profit-2.md)
+- [Principal's expected payoff in the team contract model](profit-2.md)
 - [Profit success Only](profit-success-only.md)
 - [Marginal eq weight](marginal-eq-weight.md)
 - [Game](game.md)

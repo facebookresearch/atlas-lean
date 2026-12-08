@@ -103,6 +103,13 @@ private theorem companion (p t : ℤ) :
 private def bracket (f g : ℤ → ℤ) (m r : ℤ) : ℤ :=
   f (m - 1) * g (r - 1) + 2 * f m * g r + f (m + 1) * g (r + 1)
 
+/-- The recurrence of `secondOrderBiSeq p a b`, read one step earlier:
+`X (t + 1) = p * X t + X (t - 1)` for every integer `t`. -/
+private theorem secondOrderBiSeq_add_one (p a b t : ℤ) :
+    secondOrderBiSeq p a b (t + 1) =
+      p * secondOrderBiSeq p a b t + secondOrderBiSeq p a b (t - 1) := by
+  simpa [show t - 1 + 2 = t + 1 by omega] using secondOrderBiSeq_add_two p a b (t - 1)
+
 private theorem bracket_UU (p m r : ℤ) :
     bracket (secondOrderBiSeq p 0 1) (secondOrderBiSeq p 0 1) m r =
       secondOrderBiSeq p 2 p (m + r) := by
@@ -111,8 +118,7 @@ private theorem bracket_UU (p m r : ℤ) :
     dsimp [bracket]
     have he : k + 2 - 1 = k + 1 := by omega
     rw [he]
-    have h := secondOrderBiSeq_add_two p 0 1 (k - 1)
-    rw [show k - 1 + 2 = k + 1 by omega, sub_add_cancel] at h
+    have h := secondOrderBiSeq_add_one p 0 1 k
     have h0 := secondOrderBiSeq_add_two p 0 1 k
     have h1 := secondOrderBiSeq_add_two p 0 1 (k + 1)
     norm_num only [add_assoc, add_sub_cancel_right] at h0 h1 ⊢
@@ -125,9 +131,7 @@ private theorem bracket_UU (p m r : ℤ) :
     have hn : secondOrderBiSeq p 0 1 (-1) = 1 :=
       by simpa using (secondOrderBiSeq_small p 0 1).2.2.2
     rw [hn, one_mul, one_mul, companion]
-    have h := secondOrderBiSeq_add_two p 0 1 (r - 1)
-    rw [show r - 1 + 2 = r + 1 by omega, sub_add_cancel] at h
-    linear_combination -h
+    linear_combination -secondOrderBiSeq_add_one p 0 1 r
   · dsimp [bracket]
     simp only [zero_mul, zero_add]
     rw [companion]
@@ -182,10 +186,9 @@ private theorem two_step_average (p a b t : ℤ) :
     secondOrderBiSeq p a b (t - 2) + 2 * secondOrderBiSeq p a b t +
       secondOrderBiSeq p a b (t + 2) = (p ^ 2 + 4) * secondOrderBiSeq p a b t := by
   have h0 := secondOrderBiSeq_add_two p a b (t - 2)
-  have h1 := secondOrderBiSeq_add_two p a b (t - 1)
+  have h1 := secondOrderBiSeq_add_one p a b t
   have h2 := secondOrderBiSeq_add_two p a b t
   rw [sub_add_cancel, show t - 2 + 1 = t - 1 by omega] at h0
-  rw [show t - 1 + 2 = t + 1 by omega, sub_add_cancel] at h1
   linear_combination h2 + p * h1 - h0
 
 private theorem central_scale (n : ℕ) (f : ℤ → ℤ) (c x : ℤ) :
@@ -238,6 +241,16 @@ private theorem central_interval (n : ℕ) (f : ℤ → ℤ) :
     have he : (((n : ℤ) + k).toNat : ℤ) - n + 0 = k := by omega
     rw [he]
 
+/-- Two-step averaging scales `k ↦ c * secondOrderBiSeq p a b (2 * k + s)` by `p ^ 2 + 4`:
+its `average` at `x` is `(p ^ 2 + 4) * (c * secondOrderBiSeq p a b (2 * x + s))`. -/
+private theorem average_two_mul (p a b c s x : ℤ) :
+    average (fun k => c * secondOrderBiSeq p a b (2 * k + s)) x =
+      (p ^ 2 + 4) * (c * secondOrderBiSeq p a b (2 * x + s)) := by
+  dsimp [average]
+  rw [show 2 * (x - 1) + s = 2 * x + s - 2 by ring,
+    show 2 * (x + 1) + s = 2 * x + s + 2 by ring]
+  linear_combination c * two_step_average p a b (2 * x + s)
+
 private theorem product_sum (p a b c : ℤ) (f g : ℤ → ℤ)
     (hb : ∀ m r, bracket f g m r = c * secondOrderBiSeq p a b (m + r))
     (n : ℕ) (hn : 0 < n) (m r : ℤ) :
@@ -256,16 +269,10 @@ private theorem product_sum (p a b c : ℤ) (f g : ℤ → ℤ)
       ring
     · congr 2
       ring
-  have hg (x : ℤ) :
-      average (fun k => c * secondOrderBiSeq p a b (2 * k + (m + r))) x =
-        (p ^ 2 + 4) * (c * secondOrderBiSeq p a b (2 * x + (m + r))) := by
-    dsimp [average]
-    rw [show 2 * (x - 1) + (m + r) = (2 * x + (m + r)) - 2 by ring,
-      show 2 * (x + 1) + (m + r) = (2 * x + (m + r)) + 2 by ring]
-    linear_combination c * two_step_average p a b (2 * x + (m + r))
   simpa using central_of_average (p ^ 2 + 4)
     (fun k => f (k + m) * g (k + r))
-    (fun k => c * secondOrderBiSeq p a b (2 * k + (m + r))) hf hg n hn 0
+    (fun k => c * secondOrderBiSeq p a b (2 * k + (m + r))) hf
+    (average_two_mul p a b c (m + r)) n hn 0
 
 -- The first moment of a binomial sum is a single shifted sum of one smaller degree.
 private theorem binomial_moment (N : ℕ) (f : ℤ → ℤ) (x : ℤ) :
@@ -322,8 +329,7 @@ private theorem productDifference_UU (p m r : ℤ) :
   apply recurrence_eq p _ _ _ _ _ _ m
   · intro k
     dsimp [productDifference]
-    have hminus := secondOrderBiSeq_add_two p 0 1 (k - 1)
-    rw [show k - 1 + 2 = k + 1 by omega, sub_add_cancel] at hminus
+    have hminus := secondOrderBiSeq_add_one p 0 1 k
     have hplus := secondOrderBiSeq_add_two p 0 1 (k + 1)
     rw [add_assoc k 1 1, one_add_one_eq_two] at hplus
     rw [show k + 2 - 1 = k + 1 by omega, add_sub_cancel_right,
@@ -334,13 +340,11 @@ private theorem productDifference_UU (p m r : ℤ) :
     rw [add_right_comm k 2 r, add_right_comm k 1 r,
       secondOrderBiSeq_add_two p 0 1 (k + r)]
     ring
-  · have hr := secondOrderBiSeq_add_two p 0 1 (r - 1)
-    rw [show r - 1 + 2 = r + 1 by omega, sub_add_cancel] at hr
-    obtain ⟨h0, h1, h2, hm1⟩ := secondOrderBiSeq_small p 0 1
+  · obtain ⟨h0, h1, h2, hm1⟩ := secondOrderBiSeq_small p 0 1
     simp only [productDifference, zero_add, zero_sub, h1] at ⊢
     rw [hm1]
     simp only [one_mul, mul_zero, sub_zero]
-    linear_combination hr
+    linear_combination secondOrderBiSeq_add_one p 0 1 r
   · obtain ⟨h0, h1, h2, hm1⟩ := secondOrderBiSeq_small p 0 1
     simp only [productDifference, one_add_one_eq_two, sub_self, h0, h2, zero_mul, sub_zero,
       mul_one, add_zero, add_comm 1 r]
@@ -386,15 +390,7 @@ private theorem weighted_product_sum (p a b c : ℤ) (f g : ℤ → ℤ)
     change productDifference f g (k + m) (k + r) = _
     rw [hprod, show k + m + (k + r) = 2 * k + (m + r) by ring]
   simp only [hdiff]
-  rw [central_scale]
-  have heigen (x : ℤ) :
-      average (fun k => secondOrderBiSeq p a b (2 * k + (m + r))) x =
-        (p ^ 2 + 4) * secondOrderBiSeq p a b (2 * x + (m + r)) := by
-    dsimp [average]
-    rw [show 2 * (x - 1) + (m + r) = 2 * x + (m + r) - 2 by ring,
-      show 2 * (x + 1) + (m + r) = 2 * x + (m + r) + 2 by ring]
-    exact two_step_average p a b (2 * x + (m + r))
-  rw [central_eigen _ _ heigen]
+  rw [central_eigen _ _ (average_two_mul p a b c (m + r))]
   simp only [mul_zero, zero_add, Nat.succ_sub_one, Nat.cast_succ]
   ring
 
