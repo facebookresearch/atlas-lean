@@ -112,11 +112,15 @@ outward exactly when `nablaRad > nablaAd`. For a monatomic ideal gas without rad
 the per-particle entropy along the parcel is
 `s = kB ((5 / 2) log Tb - log P) + s₀`; its constancy gives `nablaAd = 2 / 5`.
 
-Sources: O. R. Pols, *Stellar Structure and Evolution*, Utrecht University lecture notes
-(September 2011), Sections 5.5.1–5.5.2, Eqs. (5.40)–(5.50), Fig. 5.3, Eq. (5.54) and the
-buoyancy acceleration following it;
-https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter5-6.pdf.
-Queen's University Belfast, PHY412 *Stellar Structure and Evolution*, Lecture 4, convection;
+From the constant-coefficient parcel equation we derive the harmonic solution here, including its
+release-from-rest case. The value `nablaAd = 2 / 5` is derived here assuming the displayed monatomic
+entropy law on a neighbourhood of `r₀`; the law itself is not proved here.
+
+Sources for the convection criterion and its physical setup: O. R. Pols, *Stellar Structure and
+Evolution*, Utrecht University lecture notes (September 2011), Sections 5.5.1–5.5.2, Eqs.
+(5.40)–(5.50), Fig. 5.3, Eq. (5.54) and the buoyancy acceleration following it;
+https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter5-6.pdf. Queen's University
+Belfast, PHY412 *Stellar Structure and Evolution*, Lecture 4, convection;
 https://star.pst.qub.ac.uk/~sjs/teaching/stellarevol/index.html. -/
 public theorem schwarzschild_criterion
     (P T Tb ρ ρb s : ℝ → ℝ) (r₀ g Hₚ μ mᵤ kB nabla nablaAd : ℝ)
