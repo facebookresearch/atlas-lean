@@ -8,9 +8,9 @@ $$
 \left|S_i \setminus \bigcup_{j=1}^{i-1} S_j\right| \le 1
 $$
 
-(with the empty union for $i = 1$, forcing $|S_1| = 1$). Equivalently, the iterative set-growing process starting from $V_0 = \emptyset$ and adding at step $t$ every coordinate $v \in [P]$ belonging to some $S \in \mathcal{S}(h)$ with $|S \setminus V_{t-1}| \le 1$ eventually discovers every coordinate in $\bigcup_{S \in \mathcal{S}(h)} S$.
+(with the empty union for $i = 1$, forcing $|S_1| = 1$).
 
-For instance, $h(z) = z_1 + z_1 z_2 + z_1 z_2 z_3$ and $h(z) = z_1 + z_2 + z_1 z_2 z_3$ both satisfy MSP, whereas $z_1 z_2$ and $k$-parities $\prod_{j=1}^k z_j$ ($k \ge 2$) violate MSP.
+For instance (Section 1.1), $z_1 + z_1 z_2 + z_1 z_2 z_3$, $z_1 + z_1 z_2 + z_2 z_3 + z_3 z_4$, and $z_1 + z_2 + z_3 + z_4 + z_1 z_2 z_3 z_4$ satisfy MSP, whereas $z_1 + z_1 z_2 z_3 + z_1 z_2 z_3 z_4$, $z_1 + z_1 z_2 + z_3 z_4$, and $z_1 z_2 z_3$ do not.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ For instance, $h(z) = z_1 + z_1 z_2 + z_1 z_2 z_3$ and $h(z) = z_1 + z_2 + z_1 z
 
 ## Sources
 
-- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks*, Proceedings of the 35th Conference on Learning Theory (COLT 2022), PMLR 178, 4782–4887, Definition 1. <https://proceedings.mlr.press/v178/abbe22a.html>
+- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks*, Proceedings of the 35th Conference on Learning Theory (COLT 2022), PMLR 178, 4782–4887, Section 1.1 and Definitions 1–2. <https://proceedings.mlr.press/v178/abbe22a.html>

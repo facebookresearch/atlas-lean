@@ -8,11 +8,13 @@ $$
 \mathbb{E}\bigl[h_j(\langle x, u \rangle) \, h_k(\langle x, v \rangle)\bigr] = j! \, \delta_{jk} \, \langle u, v \rangle^j.
 $$
 
-Consequently, for any two functions $\phi, \psi \in L^2(\mathcal{N}(0, 1))$ with Hermite coefficients $c_k(\phi) = \mathbb{E}[\phi(Z) h_k(Z)]$ and $c_k(\psi) = \mathbb{E}[\psi(Z) h_k(Z)]$,
+For $\phi \in L^2(\mathcal{N}(0, 1))$ with Hermite coefficients $c_k(\phi) = \mathbb{E}[\phi(Z) h_k(Z)]$,
 
 $$
-\mathbb{E}_{x \sim \mathcal{N}(0, I_d)}\bigl[\phi(\langle x, u \rangle) \, \psi(\langle x, v \rangle)\bigr] = \sum_{k=0}^\infty \frac{c_k(\phi) c_k(\psi)}{k!} \langle u, v \rangle^k.
+\mathbb{E}_{x \sim \mathcal{N}(0, I_d)}\bigl[\phi(\langle x, u \rangle) \, \phi(\langle x, v \rangle)\bigr] = \sum_{k=0}^\infty \frac{c_k(\phi)^2}{k!} \langle u, v \rangle^k
 $$
+
+(Damian–Nichani–Ge–Lee, Appendix B.5).
 
 The identity follows by matching coefficients of $s^j t^k / (j! k!)$ in the exponential generating function $\mathbb{E}[e^{s Z_1 - s^2/2} e^{t Z_2 - t^2/2}] = e^{\rho s t} = \sum_{k=0}^\infty \frac{(\rho s t)^k}{k!}$.
 
@@ -28,3 +30,4 @@ The identity follows by matching coefficients of $s^j t^k / (j! k!)$ in the expo
 
 - S. Janson, *Gaussian Hilbert Spaces*, Cambridge University Press (1997), Theorem 3.9 and Chapter 3. <https://doi.org/10.1017/CBO9780511526169>
 - R. O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press (2014), Chapter 11, Section 11.2. <https://doi.org/10.1017/CBO9781139814782>
+- A. Damian, E. Nichani, R. Ge, and J. D. Lee, *Smoothing the landscape boosts the signal for SGD: optimal sample complexity for learning single index models*, Advances in Neural Information Processing Systems 36 (NeurIPS 2023), 752–784, Appendix B.5. <https://doi.org/10.52202/075280-0035>

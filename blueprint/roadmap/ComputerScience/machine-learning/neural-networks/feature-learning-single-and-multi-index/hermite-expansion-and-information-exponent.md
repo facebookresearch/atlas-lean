@@ -14,7 +14,7 @@ $$
 k^*(\phi) = \min\bigl\{k \ge 1 : c_k \ne 0\bigr\},
 $$
 
-which coincides with Definition 1.2 whenever the resulting squared-loss profile $\varphi(m)$ belongs to $C^{k^* + 1}([-1, 1])$. For example, odd monotone links such as $\tanh(z)$ as well as ReLU ($\max(z, 0)$, which is non-odd yet satisfies $c_1 > 0$) have $k^* = 1$, symmetric quadratic links such as $z^2 - 1$ have $k^* = 2$, and the $k$-th Hermite polynomial $h_k$ has $k^* = k$.
+which coincides with Definition 1.2 whenever the resulting squared-loss profile $\varphi(m)$ belongs to $C^{k^* + 1}([-1, 1])$. For example (Damian–Nichani–Ge–Lee Example 1), $\phi(z) = z$ and ReLU $\max(z, 0)$ have $k^* = 1$, $z^2$ and $|z|$ have $k^* = 2$, and the $k$-th Hermite polynomial $h_k$ has $k^* = k$.
 
 ## Depends on
 

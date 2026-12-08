@@ -22,13 +22,13 @@ Together with Theorem 1.3, this proves that the sample-complexity thresholds $d 
 
 ## Proof depends on
 
-- [Difference inequality for online spherical SGD near the equator](online-sgd-equator-escape-martingale-decomposition.md)
+- [Spherical population risk and correlation expansion for single-index models](spherical-population-risk-correlation-expansion.md)
 
 ## Expansion
 
 A complete expansion develops the lower bound of Theorem 1.4 in Ben Arous, Gheissari, and Jagannath (2021):
 
-1. **Sub-threshold martingale and drift control.** Under $\delta_d = O(1)$ ($k^* \le 2$) or $\delta_d = O(\alpha_d^{-1/2})$ ($k^* \ge 3$), apply Proposition 4.1 up to the stopping time $\tau_\eta = \inf\{t : |m_t| \ge \eta\}$ to bound both the cumulative martingale $\sup_{t \le M \wedge \tau_\eta} |M_t|$ and the integrated drift $\sum_{t=0}^{M \wedge \tau_\eta - 1} \frac{\delta_d}{d} |m_t|^{k^* - 1}$.
+1. **Sub-threshold martingale and drift control (Section 7).** Since the radius after each step is at least $1$, Equation (4.9) gives $m_t \le m_{t-1} - \frac{\delta_d}{d} \nabla \Phi(\theta_{t-1}) \cdot \theta^* - \frac{\delta_d}{d} \nabla H_t(\theta_{t-1}) \cdot \theta^*$ while $m_t > 0$; Doob's maximal inequality (Equation (7.2)) controls the directional-error martingale over the excursions of $m_t$ above $0$ from any start with $m(\theta_0) < \Gamma d^{-1/2}$.
 2. **Bihari–LaSalle upper comparison.** Conclude that $\mathbb{P}(\tau_\eta \le M) \to 0$ for every $\eta > 0$ whenever $\alpha_d \ll \alpha_c(d, k^*)$, yielding convergence to $0$ in probability and (since $|m_t| \le 1$) in $L^p$ for every $p \ge 1$.
 
 ## Sources
