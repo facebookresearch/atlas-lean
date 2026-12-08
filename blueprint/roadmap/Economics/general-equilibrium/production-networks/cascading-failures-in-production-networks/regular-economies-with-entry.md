@@ -3,7 +3,7 @@
 A [production network with entry and love of variety](production-network-with-entry-and-love-of-variety.md) is *regular* if, for some $\alpha \in (0, 1]$:
 
 - every industry's labor and input share parameters sum to one, $\alpha_i = \alpha$ and $\sum_j\omega_{ij} = 1 - \alpha$, and every column of $\Omega$ has the same sum, $\sum_j\omega_{ji} = 1 - \alpha$;
-- $\varepsilon_i = \varepsilon$, $\beta_i = 1/N$ and $f_i = f$ for every $i$.
+- $\varepsilon_i = \varepsilon$, $\phi_i = \phi$, $\beta_i = 1/N$ and $f_i = f$ for every $i$.
 
 Consider a *symmetric* state: $M_i = M$, $\mu_i = \mu \ge 1$ and $z_i = 1$ for every $i$.
 
