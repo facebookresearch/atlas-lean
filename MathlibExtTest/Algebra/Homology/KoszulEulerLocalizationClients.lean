@@ -10,6 +10,9 @@ module
 public import MathlibExt.Algebra.Module.DirectLimitAway
 public import MathlibExt.Algebra.Homology.ElementEuler
 public import MathlibExt.Algebra.Homology.KoszulComplexProjectiveLift
+public import MathlibExt.Algebra.Homology.KoszulComplexLocalTor
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.RingTheory.Localization.Basic
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Length
 public import Mathlib.Data.ZMod.Basic
@@ -237,5 +240,197 @@ example : familyLift ≫ resolution.π =
   KoszulComplex.familyLiftToProjectiveResolution_commutes ℤ family quotientMap resolution
 
 end KoszulEulerLocalizationClients
+
+namespace KoszulEulerLocalizationClients.LocalTorModThree
+
+local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
+
+private abbrev S := ZMod 3
+private def quotient : ℤ →+* S := Int.castRingHom S
+private def family (_ : Fin 1) : ℤ := 3
+private def prime : Ideal S := ⊥
+
+local instance : prime.IsPrime := by
+  dsimp [prime]
+  infer_instance
+
+private theorem quotient_surjective : Function.Surjective quotient :=
+  ZMod.intCast_surjective
+
+private theorem source_prime : prime.comap quotient = Ideal.span {(3 : ℤ)} := by
+  ext z
+  change ((z : ℤ) : ZMod 3) = 0 ↔ z ∈ Ideal.span {(3 : ℤ)}
+  rw [ZMod.intCast_zmod_eq_zero_iff_dvd, Ideal.mem_span_singleton]
+
+private theorem regular_family :
+    RingTheory.Sequence.IsWeaklyRegular ℤ (List.ofFn family) := by
+  have hlist : List.ofFn family = [(3 : ℤ)] := rfl
+  rw [hlist, RingTheory.Sequence.isWeaklyRegular_singleton_iff]
+  intro x y h
+  change (3 : ℤ) * x = 3 * y at h
+  exact mul_left_cancel₀ (by decide : (3 : ℤ) ≠ 0) h
+
+private theorem image_zero : (fun i => quotient (family i)) = (0 : Fin 1 → S) := by
+  funext i
+  change (3 : ZMod 3) = 0
+  exact ZMod.natCast_self 3
+
+private theorem minimal_image_prime :
+    prime ∈ (Ideal.span (Set.range fun i => quotient (family i))).minimalPrimes := by
+  have hI : Ideal.span (Set.range fun i => quotient (family i)) = prime := by
+    rw [image_zero]
+    simp [prime]
+  rw [hI, Ideal.minimalPrimes_eq_subsingleton_self]
+  simp
+
+private abbrev A := Localization.AtPrime prime
+private abbrev L := Localization.AtPrime (prime.comap quotient)
+
+local instance : Algebra L A :=
+  KoszulComplex.localRegularCoefficientAlgebra ℤ S quotient prime
+
+private theorem localizing_units : prime.primeCompl ≤ IsUnit.submonoid S := by
+  intro s hs
+  change IsUnit s
+  apply isUnit_iff_ne_zero.mpr
+  change s ∉ prime at hs
+  simpa [prime] using hs
+
+private def localizationEquiv : S ≃ₐ[S] A :=
+  IsLocalization.atUnits (R := S) (M := prime.primeCompl) (S := A) localizing_units
+
+private theorem local_algebraMap_surjective : Function.Surjective (algebraMap S A) := by
+  intro x
+  obtain ⟨s, hs⟩ := localizationEquiv.surjective x
+  refine ⟨s, ?_⟩
+  exact (localizationEquiv.commutes s).symm.trans hs
+
+private theorem local_regular_module_length : Module.length A A = 1 := by
+  have hrestrict : Module.length S A = Module.length A A :=
+    Module.length_eq_of_surjective (R := A) (M := A) (S := S)
+      local_algebraMap_surjective
+  calc
+    Module.length A A = Module.length S A := hrestrict.symm
+    _ = Module.length S S := localizationEquiv.symm.toLinearEquiv.length_eq
+    _ = 1 := Module.length_eq_one S S
+
+private abbrev imageFamily :=
+  AlgebraicGeometry.FiniteCorrespondenceIntersection.localizedDiagonalFamily S
+    (fun i => quotient (family i)) prime
+
+private theorem localized_image_zero : imageFamily = (0 : Fin 1 → A) := by
+  funext i
+  change algebraMap S A (quotient (family i)) = 0
+  rw [show quotient (family i) = 0 from congrFun image_zero i, map_zero]
+
+private theorem functional_zero : KoszulComplex.familyFunctional A imageFamily = 0 := by
+  rw [localized_image_zero]
+  ext v
+  simp [KoszulComplex.familyFunctional]
+
+private abbrev K := KoszulComplex.familyComplex A imageFamily
+
+private theorem differential_zero (n : ℕ) :
+    KoszulComplex.differential A (Fin 1 → A)
+      (KoszulComplex.familyFunctional A imageFamily) n = 0 := by
+  rw [functional_zero]
+  apply exteriorPower.linearMap_ext
+  intro v
+  simp [KoszulComplex.differential_apply_ιMulti]
+
+private theorem complex_d_zero (i j : ℕ) : K.d i j = 0 := by
+  by_cases h : (ComplexShape.down ℕ).Rel i j
+  · change j + 1 = i at h
+    subst i
+    change (KoszulComplex.complex A (Fin 1 → A)
+      (KoszulComplex.familyFunctional A imageFamily)).d (j + 1) j = 0
+    rw [KoszulComplex.complex_d_succ, differential_zero, ModuleCat.ofHom_zero]
+  · exact K.shape i j h
+
+private def termHomologyIso (j : ℕ) : K.X j ≅ K.homology j :=
+  (ShortComplex.HomologyData.ofZeros (K.sc j)
+    (by change K.d _ _ = 0; exact complex_d_zero _ _)
+    (by change K.d _ _ = 0; exact complex_d_zero _ _)).left.homologyIso
+
+private def oneCoordinate : (Fin 1 → A) ≃ₗ[A] A where
+  toFun x := x 0
+  invFun a := fun _ => a
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv x := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  right_inv _ := rfl
+
+private def homologyZeroIso : K.homology 0 ≅ ModuleCat.of A A :=
+  (termHomologyIso 0).symm ≪≫ (exteriorPower.zeroEquiv A (Fin 1 → A)).toModuleIso
+
+private def homologyOneIso : K.homology 1 ≅ ModuleCat.of A A :=
+  (termHomologyIso 1).symm ≪≫
+    ((exteriorPower.oneEquiv A (Fin 1 → A)).trans oneCoordinate).toModuleIso
+
+private theorem homology_zero_length : Module.length A (K.homology 0) = 1 :=
+  homologyZeroIso.toLinearEquiv.length_eq.trans local_regular_module_length
+
+private theorem homology_one_length : Module.length A (K.homology 1) = 1 :=
+  homologyOneIso.toLinearEquiv.length_eq.trans local_regular_module_length
+
+private abbrev T (j : ℕ) : ModuleCat L :=
+  KoszulComplex.localRegularFamilyTorObject ℤ S quotient family prime j
+
+private theorem tor_zero_length : Module.length L (T 0) = 1 :=
+  (KoszulComplex.localRegularFamilyTor_length_eq ℤ S quotient quotient_surjective
+    family regular_family prime 0).trans homology_zero_length
+
+private theorem tor_one_length : Module.length L (T 1) = 1 :=
+  (KoszulComplex.localRegularFamilyTor_length_eq ℤ S quotient quotient_surjective
+    family regular_family prime 1).trans homology_one_length
+
+private theorem tor_one_nonzero : ¬ IsZero (T 1) := by
+  intro h
+  have hz : Module.length L (T 1) = 0 :=
+    Module.length_eq_zero_iff.mpr (ModuleCat.isZero_iff_subsingleton.mp h)
+  rw [tor_one_length] at hz
+  exact one_ne_zero hz
+
+private def localEuler : ℤ :=
+  KoszulComplex.localRegularFamilyTorEuler ℤ S quotient quotient_surjective
+    family regular_family prime minimal_image_prime
+
+private theorem localEuler_zero : localEuler = 0 := by
+  change (∑ j ∈ Finset.range (1 + 1), (-1 : ℤ) ^ j * (Module.length L (T j)).toNat) = 0
+  simp [Finset.sum_range_succ, tor_zero_length, tor_one_length]
+
+/-- The source localization is at the actual ideal generated by three. -/
+example : prime.comap quotient = Ideal.span {(3 : ℤ)} := source_prime
+
+/-- The image-family Koszul complex has two nonzero homology lengths. -/
+example : Module.length A (K.homology 0) = 1 ∧ Module.length A (K.homology 1) = 1 :=
+  ⟨homology_zero_length, homology_one_length⟩
+
+/-- The public local Tor comparison retains both degree-zero and degree-one lengths. -/
+example : Module.length L (T 0) = 1 ∧ Module.length L (T 1) = 1 :=
+  ⟨tor_zero_length, tor_one_length⟩
+
+/-- Degree-one local Tor is nonzero. -/
+example : ¬ IsZero (T 1) := tor_one_nonzero
+
+/-- The signed local Tor sum and the public Koszul Euler sum both vanish. -/
+example : localEuler = 0 ∧
+    AlgebraicGeometry.FiniteCorrespondenceIntersection.localizedDiagonalKoszulEuler S
+      (fun i => quotient (family i)) prime minimal_image_prime = 0 := by
+  exact ⟨localEuler_zero,
+    (KoszulComplex.localRegularFamilyTorEuler_eq_localizedDiagonalKoszulEuler
+      ℤ S quotient quotient_surjective family regular_family prime minimal_image_prime).symm.trans
+      localEuler_zero⟩
+
+/-- The local regular-family Tor vanishes above the rank-one source complex. -/
+example (j : ℕ) (hj : 1 < j) : IsZero (T j) :=
+  KoszulComplex.localRegularFamilyTor_isZero_above ℤ S quotient family regular_family
+    prime j hj
+
+end KoszulEulerLocalizationClients.LocalTorModThree
 
 end
