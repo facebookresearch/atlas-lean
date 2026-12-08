@@ -29736,6 +29736,7 @@
 "Cslib.AutomatedReasoning.SMTLIB.UnicodeStrings.substr": "3bec1fe884915ee5",
 "Cslib.AutomatedReasoning.SMTLIB.UnicodeStrings.substr_eq_iff_of_bounds": "f95318b9c381f0e1",
 "Cslib.AutomatedReasoning.SMTLIB.UnicodeStrings.substr_eq_nil_iff": "c15803bd98ed235e",
+"Cslib.AutomatedReasoning.SMTLIB.UnicodeStrings.substring_specification": "0a289a18c3282622",
 "Cslib.AutomatedReasoning.StringConstraints.Acyclic": "c9303c8bd7cb11d0",
 "Cslib.AutomatedReasoning.StringConstraints.Atom": "066657af6d2bf4ae",
 "Cslib.AutomatedReasoning.StringConstraints.BlockSym": "c7a8545277f1438e",
