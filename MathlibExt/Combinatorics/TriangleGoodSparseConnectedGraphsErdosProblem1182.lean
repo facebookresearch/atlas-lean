@@ -30,7 +30,7 @@ negative. Its proof shows that for every `k ≥ 1` some connected graph `G` on `
 vertices with at most `241n` edges has `R(K₃, G) ≠ 2n - 1`, so the statement fails for `C = 241`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1182, https://www.erdosproblems.com/1182 (status
-OPEN). UnsolvedMath record UM-30007223 (`EP-1182`), dataset ulamai/UnsolvedMath v1.8.0.
+OPEN). UnsolvedMath record UM-30007223 (`EP-1182`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `R(K₃, G)` is the MathlibExt pair Ramsey number `SimpleGraph.graphPairRamsey (⊤ : SimpleGraph (Fin
 3)) G` (least `N` such that every graph on `N` vertices contains a triangle or its complement

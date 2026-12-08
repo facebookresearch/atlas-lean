@@ -24,7 +24,7 @@ always exist a finite `p`-group `H` such that `Φ(H) ≅ [G, G]`?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.11 (Ya. G. Berkovich). UnsolvedMath
-record UM-00701203 (`KOU-16.11`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701203 (`KOU-16.11`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Φ(H)` is Mathlib's `frattini H` (the intersection of the maximal subgroups) and `[G, G]` is
 `commutator G`. The prime is universally quantified and `H` must be a `p`-group for the same prime,

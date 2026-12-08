@@ -29,7 +29,8 @@ variety `𝔐`?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.21 (A. F.
-Vasil'yev). UnsolvedMath record UM-00700714 (`KOU-11.21`), dataset ulamai/UnsolvedMath v1.8.0.
+Vasil'yev). UnsolvedMath record UM-00700714 (`KOU-11.21`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A class of groups is a predicate on groups in `Type`. A formation is a nonempty, isomorphism-closed
 class of finite groups closed under quotients and subdirect products (`G / M, G / N ∈ 𝔉` implies `G

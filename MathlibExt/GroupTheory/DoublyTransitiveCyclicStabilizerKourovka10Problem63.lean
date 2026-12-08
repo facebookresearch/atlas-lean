@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.DoublyTransitiveCyclicStabilizerKourovka10Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.63 (Ya. P.
-Sysak). UnsolvedMath record UM-00700678 (`KOU-10.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Sysak). UnsolvedMath record UM-00700678 (`KOU-10.63`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A permutation group is a faithful action (`FaithfulSMul`; without faithfulness `ℤ` acting trivially
 on one point would qualify). Doubly transitive is `MulAction.IsMultiplyPretransitive G X 2`. The

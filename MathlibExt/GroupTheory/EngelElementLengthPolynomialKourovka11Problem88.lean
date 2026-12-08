@@ -22,7 +22,8 @@ an Engel element `g` is the least `l` with `[h, g; l] = 1` for all `h`. Is there
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.88 (V. A.
-Roman'kov). UnsolvedMath record UM-00700780 (`KOU-11.88`), dataset ulamai/UnsolvedMath v1.8.0.
+Roman'kov). UnsolvedMath record UM-00700780 (`KOU-11.88`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Engel elements are bounded ones, as in the source and in Dolbak's Definition 1: `[h, g; l] = 1` for
 all `h` and some `l ≥ 1`, with `[h, g; 1] = [h, g] = h⁻¹ g⁻¹ h g` and

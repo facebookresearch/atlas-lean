@@ -25,7 +25,8 @@ counterexample.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.82 (R.
-Mikhailov). UnsolvedMath record UM-00701384 (`KOU-17.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Mikhailov). UnsolvedMath record UM-00701384 (`KOU-17.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The intersection is `D = ⨅ n, derivedSeries G n` (the `ω`-th term), trivial abelianization is `[D,
 D] = D`, and finitely presented is Mathlib's `Group.IsFinitelyPresented`; groups are taken in

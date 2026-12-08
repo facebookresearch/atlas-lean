@@ -20,7 +20,7 @@ then `A(N) / 2 ^ f(N)` tends to infinity. For every sufficiently large interval,
 `√(N / 3)` supplies a Singer difference set whose lifts give the required lower bound.
 
 Source: T. F. Bloom, Erdős Problems, Problem #861, https://www.erdosproblems.com/861 (status
-SOLVED). UnsolvedMath record UM-30007063 (`EP-861`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007063 (`EP-861`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sidon is `MathlibExt`'s `Set.IsSidon`; `A(N)` counts all Sidon subsets, including the empty set and
 singletons. `A(N) = 2^{(1 + o(1)) f(N)}` is `log₂ A(N) / f(N) → 1`. formal-conjectures has no

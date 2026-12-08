@@ -11,6 +11,7 @@
 - [Equal tuples form an integral factorial ratio](is-integral-factorial-ratio-refl.md)
 - [Equal singletons form an integral factorial ratio](is-integral-factorial-ratio-singleton-se.md)
 - [The central binomial factorial ratio is integral](is-integral-factorial-ratio-central-bino.md)
+- [Gcd-sum quadratic form on integer multisets](gcd-sum-quadratic-form-on-integer-multisets/README.md)
 - [Erdős Problem 728: factorial divisibility with a logarithmic excess](conjecture.md)
 - [Erdős Problem 728 holds: factorial divisibility with a logarithmic excess](conjecture-holds.md)
 - [Erdős Problem 729: smooth denominators of $n!/(a!\,b!)$](conjecture-2.md)

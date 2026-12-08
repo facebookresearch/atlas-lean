@@ -29,7 +29,8 @@ From `WantedExt/GroupTheory/IsolatedSubgroupPSeparableKourovka15Problem60Wanted.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.60 (D. I.
-Moldavanskiĭ). UnsolvedMath record UM-00701148 (`KOU-15.60`), dataset ulamai/UnsolvedMath v1.8.0.
+Moldavanskiĭ). UnsolvedMath record UM-00701148 (`KOU-15.60`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `H` is `p'`-isolated if `xⁿ ∈ H` with `n > 0` coprime to `p` implies `x ∈ H`; `H` is separable in
 finite `p`-groups if every `x ∉ H` stays outside the image of `H` under some homomorphism to a
