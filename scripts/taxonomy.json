@@ -25842,6 +25842,7 @@
   "WantedExt/Biology/TwoDoseMeaslesThresholdWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Two-dose vaccination measles model"},
   "WantedExt/Biology/TwoVariantLogisticWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Two-variant logistic replacement and the selection coefficient"},
   "WantedExt/Biology/UltrasingularSelfSimilarWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
+  "WantedExt/Biology/UnchargedFractionWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Ionization of drugs and bile acids"},
   "WantedExt/Biology/UniformClockTreePriorWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/UniformOnKClusteringWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/UniformSusceptibilityGlobalStabilityWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
