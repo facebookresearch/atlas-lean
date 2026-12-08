@@ -7,12 +7,13 @@ $i_t$, $c_t$, $M_t/p_t$, $\mu_tp_t$, $\lambda_t$, $m_t$ and $r_t$ are uniquely d
 1. if policy is Ricardian, an equilibrium exists, the initial price level is indeterminate, and the state-contingent inflation
    rates are indeterminate unless the economy is deterministic or the set of marketed assets is sufficiently small;
 
-2. if policy is non-Ricardian and initial nominal government liabilities are nonzero, an equilibrium exists and the initial
-   price level is uniquely determined, while state-contingent inflation rates are indeterminate under the same proviso;
+2. if policy is non-Ricardian, initial nominal government liabilities $W_s$ are nonzero and initial real liabilities $w_s$ differ from the market value of future taxes plus seignorage minus spending, an equilibrium exists and the initial price level is uniquely determined, while state-contingent inflation rates are indeterminate under the same proviso;
 
 3. if policy is non-Ricardian and initial nominal government liabilities are zero, an equilibrium exists only if initial real
    government debt happens to satisfy the intertemporal budget constraint at the values implied by the first two
    statements, and then the conclusions of the Ricardian case hold.
+
+The page assumes in statement 2 that $w_s$ differs from that market value; the source does not treat the case in which they are equal.
 
 ## Remarks
 
