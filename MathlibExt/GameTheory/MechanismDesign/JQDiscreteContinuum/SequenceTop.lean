@@ -37,7 +37,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw AnonymousPricingConstant
 open OddsCurve (odds curveOfOdds OddsData)
 
-/-- A state of SUBROUTINE with individual support tops. -/
+/-- State of SUBROUTINE with individual support tops: active buyer set `s : Finset ℕ`, curves
+`rr`, linear-odds parameters `lam`, per-buyer tops `UU : ℕ → ℝ`, common cap `u : ℝ`, and cutoff
+`γ : ℝ`. -/
 structure SubStateT where
   /-- the active family -/
   s : Finset ℕ
@@ -58,21 +60,28 @@ variable {vv : ℕ → ℝ} {δ Ds : ℝ}
 noncomputable def potTotalT (vv : ℕ → ℝ) (S : SubStateT) : ℝ :=
   ∑ i ∈ S.s, buyerPot (S.rr i) (vv i)
 
-/-- The invariant with individual tops. -/
+/-- Invariant for `S : SubStateT`: every `i ∈ S.s` satisfies `TopState (S.rr i) (S.lam i) (vv i)
+(S.UU i)`, `S.UU i ≤ S.u`, and `0 < buyerPot (S.rr i) (vv i)`, `1 < S.γ`, and `R S.γ + ∑ i ∈
+S.s, buyerPot (S.rr i) p ≤ R p - δ` on `(1, S.u]`. -/
 abbrev GoodT (vv : ℕ → ℝ) (δ : ℝ) (S : SubStateT) : Prop :=
   (∀ i ∈ S.s, TopState (S.rr i) (S.lam i) (vv i) (S.UU i) ∧ S.UU i ≤ S.u) ∧
     (∀ i ∈ S.s, 0 < buyerPot (S.rr i) (vv i)) ∧ 1 < S.γ ∧
     ∀ p ∈ Ioc 1 S.u, R S.γ + ∑ i ∈ S.s, buyerPot (S.rr i) p ≤ R p - δ
 
-/-- `∆ = min (∆*, Ψ(v))`. -/
+/-- The step size `min Ds (∑ i ∈ S.s, buyerPot (S.rr i) (vv (topBuyer vv S.s h)))` on a nonempty
+state `S : SubStateT`. -/
 noncomputable def stepDeltaT (vv : ℕ → ℝ) (Ds : ℝ) (S : SubStateT) (h : S.s.Nonempty) : ℝ :=
   min Ds (∑ i ∈ S.s, buyerPot (S.rr i) (vv (topBuyer vv S.s h)))
 
-/-- The properties of the selected top and shares (alternative share rule). -/
+/-- Predicate asserting that top `ub` and shares `d` satisfy the alternative-rule selection
+conditions for `S : SubStateT`, top buyer `k`, and step `D`: `vv k ≤ ub ≤ S.u`, `0 ≤ d i`,
+`Function.rightLim (buyerPotC (S.rr i) (vv i)) ub ≤ d i ≤ Function.leftLim (buyerPotC (S.rr i)
+(vv i)) ub`, `∑ i ∈ S.s, d i = D`, `d i ≤ buyerPotC (S.rr i) (vv i) q` (`q < ub`), and
+`buyerPotC (S.rr i) (vv i) p ≤ d i` (`p > ub`). -/
 abbrev SharesOKT (vv : ℕ → ℝ) (S : SubStateT) (k : ℕ) (D ub : ℝ) (d : ℕ → ℝ) : Prop :=
   vv k ≤ ub ∧ ub ≤ S.u ∧
-    (∀ i ∈ S.s, 0 ≤ d i ∧ potRight (buyerPotC (S.rr i) (vv i)) ub ≤ d i ∧
-      d i ≤ potLeft (buyerPotC (S.rr i) (vv i)) ub) ∧
+    (∀ i ∈ S.s, 0 ≤ d i ∧ Function.rightLim (buyerPotC (S.rr i) (vv i)) ub ≤ d i ∧
+      d i ≤ Function.leftLim (buyerPotC (S.rr i) (vv i)) ub) ∧
     ∑ i ∈ S.s, d i = D ∧
     (∀ i ∈ S.s, ∀ q, q < ub → d i ≤ buyerPotC (S.rr i) (vv i) q) ∧
     (∀ i ∈ S.s, ∀ p, ub < p → buyerPotC (S.rr i) (vv i) p ≤ d i)
@@ -107,14 +116,16 @@ theorem sharesOKT_exists {S : SubStateT} (hG : GoodT vv δ S) (hne : S.s.Nonempt
   set ub := selectTotal S.s (fun i => buyerPotC (S.rr i) (vv i)) D (vv k) S.u
   have h0 : 0 ≤ buyerPotC (S.rr i) (vv i) (ub + 1) :=
     buyerPot_nonneg_all _ (by linarith [(hst i hi).one_lt, le_max_right (ub + 1) (vv i)])
-  exact h0.trans ((le_potRight (hanti i hi) (lt_add_one ub)).trans (hd i hi).1)
+  exact h0.trans (((hanti i hi).le_rightLim (lt_add_one ub)).trans (hd i hi).1)
 
-/-- The selected top `ū`. -/
+/-- The chosen cutoff `ub` (first component of `Classical.choose (sharesOKT_exists hG hne hDs)`)
+for a good nonempty state `S : SubStateT` with `0 < Ds`. -/
 noncomputable def nextTopT (vv : ℕ → ℝ) (Ds : ℝ) (S : SubStateT) (hG : GoodT vv δ S)
     (hne : S.s.Nonempty) (hDs : 0 < Ds) : ℝ :=
   (Classical.choose (sharesOKT_exists hG hne hDs)).1
 
-/-- The selected shares. -/
+/-- The chosen share function `d : ℕ → ℝ` (second component of `Classical.choose
+(sharesOKT_exists hG hne hDs)`) for a good nonempty state `S : SubStateT` with `0 < Ds`. -/
 noncomputable def nextSharesT (vv : ℕ → ℝ) (Ds : ℝ) (S : SubStateT) (hG : GoodT vv δ S)
     (hne : S.s.Nonempty) (hDs : 0 < Ds) : ℕ → ℝ :=
   (Classical.choose (sharesOKT_exists hG hne hDs)).2
@@ -126,10 +137,11 @@ theorem nextSharesT_spec {S : SubStateT} (hG : GoodT vv δ S) (hne : S.s.Nonempt
       (nextSharesT vv Ds S hG hne hDs) :=
   Classical.choose_spec (sharesOKT_exists hG hne hDs)
 
-/-- The new individual tops. -/
+/-- `nextUU UU d ub i` is `min (UU i) ub` when `d i ≤ 0`, and `ub` otherwise. -/
 noncomputable def nextUU (UU d : ℕ → ℝ) (ub : ℝ) (i : ℕ) : ℝ :=
   if d i ≤ 0 then min (UU i) ub else ub
 
+/-- When `d i ≤ 0`, `nextUU UU d ub i = min (UU i) ub`. -/
 theorem nextUU_of_nonpos {UU d : ℕ → ℝ} {ub : ℝ} {i : ℕ} (h : d i ≤ 0) :
     nextUU UU d ub i = min (UU i) ub := by
   simp only [nextUU, h, ↓reduceIte]
@@ -138,7 +150,9 @@ theorem nextUU_of_nonpos {UU d : ℕ → ℝ} {ub : ℝ} {i : ℕ} (h : d i ≤ 
 theorem nextUU_of_pos {UU d : ℕ → ℝ} {ub : ℝ} {i : ℕ} (h : 0 < d i) : nextUU UU d ub i = ub := by
   simp only [nextUU, not_le.mpr h, ↓reduceIte]
 
-/-- **The next state** (individual tops). -/
+/-- One SUBROUTINE transition on a good nonempty `S : SubStateT`: updates `rr` via
+`innerCurveEq`, `lam` via `nextLam`, `UU` via `nextUU`, `s` to buyers with positive updated
+monopoly potential, `u` to `nextTopT`, and `γ` to `Rinv (R S.γ + stepDeltaT vv Ds S hne)`. -/
 noncomputable def nextStateT (vv : ℕ → ℝ) (Ds : ℝ) (S : SubStateT) (hG : GoodT vv δ S)
     (hne : S.s.Nonempty) (hDs : 0 < Ds) : SubStateT where
   s := S.s.filter fun i => 0 < buyerPot (innerCurveEq S.rr vv (nextSharesT vv Ds S hG hne hDs)
@@ -149,7 +163,10 @@ noncomputable def nextStateT (vv : ℕ → ℝ) (Ds : ℝ) (S : SubStateT) (hG :
   u := nextTopT vv Ds S hG hne hDs
   γ := Rinv (R S.γ + stepDeltaT vv Ds S hne)
 
-/-- **One step** with individual tops. -/
+/-- For a good nonempty state `S` (`GoodT vv δ S`) and `0 < Ds`, `S' = nextStateT vv Ds S hG hne
+hDs` satisfies `GoodT vv δ S'`, `potTotalT vv S' = potTotalT vv S - stepDeltaT vv Ds S hne`, `R
+S'.γ = R S.γ + stepDeltaT vv Ds S hne`, `0 < stepDeltaT vv Ds S hne`, `S'.s.card ≤ S.s.card`,
+and either `stepDeltaT vv Ds S hne = Ds` or `S'.s.card < S.s.card`. -/
 theorem good_nextT {S : SubStateT} (hG : GoodT vv δ S) (hne : S.s.Nonempty) (hDs : 0 < Ds) :
     GoodT vv δ (nextStateT vv Ds S hG hne hDs) ∧
       potTotalT vv (nextStateT vv Ds S hG hne hDs) = potTotalT vv S - stepDeltaT vv Ds S hne ∧

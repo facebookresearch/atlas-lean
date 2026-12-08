@@ -31,7 +31,12 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open RevenueCurveLaw AnonymousPricingConstant
 open OddsCurve (odds curveOfOdds OddsData)
 
-/-- The DIMINISHed odds are odds data on `(0, U)`. -/
+/-- **`OddsData` for the DIMINISH-transformed odds.** Given `r` concave and continuous on `[0,
+1]` with `r(0) = 0`, `0 < v < U`, `lam > 0`, `D ≥ 0`, `exp (-D) * lam - (1 - exp (-D)) > 0`,
+`(valueLaw r).real (Iio p) < 1` on `(0, U)`, linear segment `odds r p = p / lam` on `(0, v]`,
+and positive denominator `exp (-D) * p - (1 - exp (-D)) * odds r p > 0` on `(0, U)`, the
+transformed function `p ↦ topOdds (1 - exp (-D)) (exp (-D)) p (odds r p)` satisfies `OddsData
+U`. -/
 theorem oddsData_diminish {r : ℝ → ℝ} {lam v U D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv0 : 0 < v) (hvU : v < U) (hlam : 0 < lam)
@@ -69,7 +74,10 @@ theorem oddsData_diminish {r : ℝ → ℝ} {lam v U D : ℝ}
   exact ⟨by linarith, hYb_nn, monotoneOn_of_convexOn_tendsto_zero hYb_conv hYb_nn hYb_lim,
     hYb_conv, hYb_lim⟩
 
-/-- **Inside the new support the link is an equality.** -/
+/-- **Closed-form selling quantile of `diminishCurve` on `[v, U)`.** Under the hypotheses of
+`oddsData_diminish` together with `sellQuantile r v < 1`, for every `p ∈ [v, U)`, `sellQuantile
+(diminishCurve r D U) p = 1 - Fp'`, where `Fp' = p * F / (p * exp (-D) + (p - 1) * F * (1 - exp
+(-D)))` at `F = 1 - sellQuantile r p`. -/
 theorem sellQuantile_diminishCurve {r : ℝ → ℝ} {lam v U D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv0 : 0 < v) (hvU : v < U) (hlam : 0 < lam)
@@ -132,7 +140,11 @@ theorem sellQuantile_diminishCurve {r : ℝ → ℝ} {lam v U D : ℝ}
   rw [div_eq_iff this]
   linarith
 
-/-- **The link on `[v, Uₒ]`.** -/
+/-- **Selling-quantile lower bound on `[v, Uo]`.** Under the hypotheses of
+`sellQuantile_diminishCurve` with `1 < v < U`, together with the beyond-cutoff potential bound
+`pricingPotential (fun _ => 1 - sellQuantile r p) p ≤ D` on `[U, Uo]`, every `p ∈ [v, Uo]`
+satisfies `1 - Fp' ≤ sellQuantile (diminishCurve r D U) p`, where `Fp'` is the closed-form
+DIMINISH update at `1 - sellQuantile r p`. -/
 theorem hlink_diminishCurve {r : ℝ → ℝ} {lam v U Uo D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hv1 : 1 < v) (hvU : v < U) (hlam : 0 < lam)
@@ -161,7 +173,17 @@ theorem hlink_diminishCurve {r : ℝ → ℝ} {lam v U Uo D : ℝ}
     exact (one_sub_formula_nonpos (by linarith [hp.1]) (by linarith) (by linarith)
       (hbeyond p ⟨hpU, hp.2⟩)).trans (sellQuantile_mem hcont h0 p).1.1
 
-/-- **(E1) for an algorithm-selected step, Lemma 21.2 discharged.** -/
+/-- **Weighted (E1) integral inequality with Lemma 21.2 discharged.** Under the iteration,
+other-buyer, old-buyer, selection (`1 ≤ exp (-D) * (1 + q / odds r q)` on `[v, ub)`), assumed
+beyond-cutoff potential (`pricingPotential ≤ D` on `[ub, Uo]`), all-price slack on `[v, Uo]`,
+and `Uo ≤ γ'` hypotheses, proves `∫ x in γ'..γ, (exp (-Q x) - exp (-Q γ')) ≤ ∫ x in 1..γ, (∏ i ∈
+s, virtualCDF (ρ i) x) * (virtualCDF r x * exp (-Q γ) - virtualCDF (diminishCurve r D ub) x *
+exp (-Q γ'))`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.4 (Algorithm 2 SUBROUTINE,
+Lemma 20 (E1) and Lemma 21; this conditional curve-level form with assumed beyond-cutoff
+potential and `[v, Uo]` slack is derived here). -/
 theorem lemma20_E1_step_lower {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {r : ℝ → ℝ} {κ γs Ds δs vs γ γ' D v lam Uo ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)

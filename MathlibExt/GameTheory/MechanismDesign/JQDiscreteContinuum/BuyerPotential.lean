@@ -43,11 +43,12 @@ open OddsCurve (odds)
 
 variable {r : ℝ → ℝ}
 
-/-- The potential of an actual buyer at price `p`. -/
+/-- `buyerPot r p` is `pricingPotential (fun _ => 1 - sellQuantile r p) p`, the single-buyer
+potential `log (1 + p * sellQuantile r p / (1 - sellQuantile r p))` at price `p`. -/
 noncomputable def buyerPot (r : ℝ → ℝ) (p : ℝ) : ℝ :=
   pricingPotential (fun _ => 1 - sellQuantile r p) p
 
-/-- The potential clamped at the monopoly price `v`. -/
+/-- `buyerPotC r v p` is `buyerPot r (max p v)`, the potential of curve `r` clamped at `v`. -/
 noncomputable def buyerPotC (r : ℝ → ℝ) (v p : ℝ) : ℝ := buyerPot r (max p v)
 
 /-- A concave curve is nondecreasing up to a maximizer. -/
@@ -111,7 +112,8 @@ theorem buyerPotC_eq_zero (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r 
     buyerPotC r v p = 0 :=
   buyerPot_eq_zero hr hc hr0 hcap (hp.trans_le (le_max_left p v))
 
-/-- From a share below the potential to the selection invariant of `lemma20_E1_step_lower`. -/
+/-- For `r` concave and continuous on `[0, 1]` with `r(0) ≥ 0`, `q ≥ 0`, `0 < sellQuantile r q <
+1`, and `d ≤ buyerPot r q`, we have `1 ≤ Real.exp (-d) * (1 + q / odds r q)`. -/
 theorem sel_of_le_buyerPot (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) {q d : ℝ} (hq : 0 ≤ q) (hs0 : 0 < sellQuantile r q)
     (hs1 : sellQuantile r q < 1) (h : d ≤ buyerPot r q) :
@@ -134,9 +136,16 @@ theorem sel_of_le_buyerPot (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r
   rw [Real.exp_neg, ← div_eq_inv_mul, le_div_iff₀ (Real.exp_pos d), one_mul]
   exact he
 
-/-- **(E1) for a buyer outside the jump set.** The hypotheses `hsel`, `hbeyond` and `hubUo` of
-`lemma20_E1_step_lower` are replaced by the selection data of `multiBuyer_selection` for the clamped
-potential `buyerPotC r v` and a positive share `D`. -/
+/-- Given iteration parameters `1 < vs ≤ v ≤ γs`, `1 < γ' < γ ≤ γs`, `R γ' = R γ + D`, `0 < D ≤
+Ds = (vs - 1)/(3 * γs^2) * κ * δs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1`, other buyers `ρ i` with
+`virtualCDF (ρ i) 1 = 1 - qo i`, `qo i ≤ qs i ≤ 1`, `κ ≤ ∏ i ∈ s, (1 - qs i)`, old buyer `r`
+concave and continuous on `[0, 1]` with `r(0) = 0`, price cap `r(x) ≤ Uo * x`, maximizer
+`sellQuantile r v`, (C1) on `(0, sellQuantile r v)`, `rightSlope r ≤ γ`, left CDF `< 1` on `(0,
+Uo)`, `odds r p = p / lam` on `(0, v]`, strict monopoly on `(v, Uo)`, `v < ub`, `ub ≤ γ`, `Uo ≤
+γ'`, selection `D ≤ buyerPotC r v q` for `q < ub` and `buyerPotC r v p ≤ D` for `p > ub` (with
+`buyerPotC r v ub ≤ D`), and slack `R γ + buyerPot r p ≤ R p - δs` on `[v, Uo]`, concludes `∫ x
+in γ'..γ, (exp (-Q x) - exp (-Q γ')) ≤ ∫ x in 1..γ, (∏ i ∈ s, virtualCDF (ρ i) x) * (virtualCDF
+r x * exp (-Q γ) - virtualCDF (diminishCurve r D ub) x * exp (-Q γ'))`. -/
 theorem lemma20_E1_nonjump {ι : Type*} (s : Finset ι) (ρ : ι → ℝ → ℝ) {qo qs : ι → ℝ}
     {κ γs Ds δs vs γ γ' D v lam Uo ub : ℝ}
     (hvs : 1 < vs) (hvv : vs ≤ v) (hvγs : v ≤ γs) (hγ' : 1 < γ') (hγ'γ : γ' < γ)
