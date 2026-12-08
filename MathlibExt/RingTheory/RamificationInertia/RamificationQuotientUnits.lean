@@ -16,8 +16,8 @@ public import MathlibExt.RingTheory.RamificationInertia.RamificationQuotients
 
 Let `B` be a discrete valuation ring with maximal ideal `𝔪_B`, let a group `G` act on `B` by ring
 automorphisms, let `G_i = Ideal.ramificationGroup G 𝔪_B i` be the lower ramification groups, and
-let `U^i = IsLocalRing.principalUnits B i` (so `U^0 = Bˣ` and `U^i = 1 + 𝔪_B ^ i`). For a
-uniformizer `ϖ`, this file builds, for every `n : ℕ` at once, the homomorphism
+let `U^i = IsLocalRing.principalUnits B i` (so `U^0 = Bˣ` and `U^i = 1 + 𝔪_B ^ i` for `i ≥ 1`).
+For a uniformizer `ϖ`, this file builds, for every `n : ℕ` at once, the homomorphism
 `θ_n : G_n / G_{n+1} → U^n / U^{n+1}` sending the class of `σ` to the class of `σ(ϖ)/ϖ`, as in
 J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface
 dated May 24, 2022), §1.3.1, p. 23, Proposition 1.64, the map `(1.34)`. It does not depend on the
@@ -33,8 +33,6 @@ Proposition 1.63), `θ_n` becomes `Ideal.ramificationQuotientZeroHom` for
 
 ## Main results
 
-* `Ideal.uniformizerRatio_mem_principalUnits`: `σ(ϖ)/ϖ ∈ U^n` for `σ ∈ G_n`, the map
-  `G_n → U^n` of Proposition 1.64.
 * `Ideal.ramificationGroupUnitsHom` and `Ideal.ramificationQuotientUnitsHom`: the maps
   `G_n → U^n / U^{n+1}` and `θ_n : G_n / G_{n+1} → U^n / U^{n+1}`, for every `n ≥ 0`.
 * `Ideal.ramificationGroupUnitsHom_eq`: independence of the uniformizer.
@@ -76,15 +74,6 @@ namespace Ideal
 variable {B : Type*} [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
   {G : Type*} [Group G] [MulSemiringAction G B] {ϖ : B}
 
-/-- **$\sigma(\varpi)/\varpi$ lies in $U^n$.** Let $B$ be a discrete valuation ring with
-uniformizer $\varpi$ and maximal ideal $\mathfrak{m}$, on which a group $G$ acts by ring
-automorphisms. For $\sigma$ in the ramification group $G_n$ ($n \ge 0$), the unit
-$\sigma(\varpi)/\varpi$ lies in $U^n = 1 + \mathfrak{m}^n$ (with $U^0 = B^\times$). -/
-theorem uniformizerRatio_mem_principalUnits (hϖ : Irreducible ϖ) {n : ℕ} {σ : G}
-    (hσ : σ ∈ ramificationGroup G (maximalIdeal B) n) :
-    uniformizerRatio hϖ σ ∈ principalUnits B n :=
-  uniformizerRatio_sub_one_mem hϖ hσ
-
 /-- **The map $G_n \to U^n / U^{n+1}$.** Let $B$ be a discrete valuation ring with uniformizer
 $\varpi$ and maximal ideal $\mathfrak{m}$, on which a group $G$ acts by ring automorphisms, and
 let $U^i = 1 + \mathfrak{m}^i$ (with $U^0 = B^\times$). For $n \ge 0$, this is the group
@@ -93,7 +82,7 @@ of $\sigma(\varpi)/\varpi$. -/
 noncomputable def ramificationGroupUnitsHom (hϖ : Irreducible ϖ) (n : ℕ) :
     ramificationGroup G (maximalIdeal B) n →*
       principalUnits B n ⧸ (principalUnits B (n + 1)).subgroupOf (principalUnits B n) where
-  toFun σ := (⟨uniformizerRatio hϖ (σ : G), uniformizerRatio_mem_principalUnits hϖ σ.2⟩ :
+  toFun σ := (⟨uniformizerRatio hϖ (σ : G), uniformizerRatio_sub_one_mem hϖ σ.2⟩ :
     principalUnits B n)
   map_one' := by
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, mem_principalUnits_iff]
@@ -113,7 +102,7 @@ $\sigma(\varpi)/\varpi$. -/
 theorem ramificationGroupUnitsHom_apply (hϖ : Irreducible ϖ) (n : ℕ)
     (σ : ramificationGroup G (maximalIdeal B) n) :
     ramificationGroupUnitsHom hϖ n σ =
-      ((⟨uniformizerRatio hϖ (σ : G), uniformizerRatio_mem_principalUnits hϖ σ.2⟩ :
+      ((⟨uniformizerRatio hϖ (σ : G), uniformizerRatio_sub_one_mem hϖ σ.2⟩ :
         principalUnits B n) :
         principalUnits B n ⧸ (principalUnits B (n + 1)).subgroupOf (principalUnits B n)) :=
   rfl
@@ -168,13 +157,9 @@ p-adic Galois Representations*, 2022 version (preface dated May 24, 2022), §1.3
 Proposition 1.64, the map `(1.34)`). Let $B$ be a discrete valuation ring with uniformizer
 $\varpi$ and maximal ideal $\mathfrak{m}$, on which a group $G$ acts by ring automorphisms, and
 let $U^i = 1 + \mathfrak{m}^i$ (with $U^0 = B^\times$). For $n \ge 0$, $\theta_n$ is the group
-homomorphism induced on $G_n / G_{n+1}$ by $\sigma \mapsto \sigma(\varpi)/\varpi$. It does not
-depend on the uniformizer (`Ideal.ramificationGroupUnitsHom_eq`), and it is injective when
-$\varpi$ generates $B$ as an algebra over a ring on which $G_0$ acts trivially
-(`Ideal.ramificationQuotientUnitsHom_injective`). Fontaine–Ouyang state this for
-$G = \operatorname{Gal}(L/K)$, $L/K$ a finite Galois extension of local fields; there the
-generator hypothesis holds over $\mathcal{O}_{L_0}$, as $L/L_0$ is totally ramified (proof of
-Proposition 1.62, p. 22), while here it is assumed. -/
+homomorphism induced on $G_n / G_{n+1}$ by $\sigma \mapsto \sigma(\varpi)/\varpi$.
+Fontaine–Ouyang give this map for a finite Galois extension of local fields with perfect residue
+field of positive characteristic; the construction here applies to the DVR action above. -/
 noncomputable def ramificationQuotientUnitsHom (hϖ : Irreducible ϖ) (n : ℕ) :
     ramificationGroup G (maximalIdeal B) n ⧸
         (ramificationGroup G (maximalIdeal B) (n + 1)).subgroupOf

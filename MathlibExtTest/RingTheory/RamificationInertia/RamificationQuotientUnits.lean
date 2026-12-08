@@ -34,7 +34,7 @@ example (u v : principalUnits B 1)
 -- The ratio of an element of `G_2` lies in `U^2`.
 example (hϖ : Irreducible ϖ) (σ : G) (hσ : σ ∈ Ideal.ramificationGroup G (maximalIdeal B) 2) :
     uniformizerRatio hϖ σ ∈ principalUnits B 2 :=
-  Ideal.uniformizerRatio_mem_principalUnits hϖ (n := 2) hσ
+  Ideal.uniformizerRatio_sub_one_mem hϖ (n := 2) hσ
 
 -- The map `G_0 → U^0 / U^1` sends the identity to `1`, and does not depend on the uniformizer.
 example (hϖ : Irreducible ϖ) : Ideal.ramificationGroupUnitsHom (G := G) hϖ 0 1 = 1 :=
@@ -92,7 +92,7 @@ example (hϖ : Irreducible ϖ) (hgen : Algebra.adjoin A {ϖ} = ⊤) (i : ℕ) :
       Function.Injective θ ∧
         ∀ {ϖ' : B} (hϖ' : Irreducible ϖ') (σ : Ideal.ramificationGroup G (maximalIdeal B) i),
           θ σ = ((⟨uniformizerRatio hϖ' (σ : G),
-              Ideal.uniformizerRatio_mem_principalUnits hϖ' σ.2⟩ : principalUnits B i) :
+              Ideal.uniformizerRatio_sub_one_mem hϖ' σ.2⟩ : principalUnits B i) :
             principalUnits B i ⧸ (principalUnits B (i + 1)).subgroupOf (principalUnits B i)) :=
   ⟨Ideal.ramificationQuotientUnitsHom hϖ i,
     Ideal.ramificationQuotientUnitsHom_injective hϖ i hgen,
