@@ -48,7 +48,8 @@ Without delays the characteristic polynomial is a quartic with positive coeffici
 
 ## Depends on
 
-- [Invariant box and equilibria of the four-dimensional HPA axis model](invariant-box-and-equilibria-of-the-hpa-axis-model.md)
+- [Invariant box of the HPA axis model with delays](invariant-box-of-the-hpa-axis-model-with-delays.md)
+- [Existence and form of HPA model equilibria](existence-and-form-of-hpa-model-equilibria.md)
 
 ## Sources
 
