@@ -14,6 +14,12 @@ $i_t$, $c_t$, $M_t/p_t$, $\mu_tp_t$, $\lambda_t$, $m_t$ and $r_t$ are uniquely d
    government debt happens to satisfy the intertemporal budget constraint at the values implied by the first two
    statements, and then the conclusions of the Ricardian case hold.
 
+## Remarks
+
+The source's Lemma 2 reads: "In an REE, the state-contingent equilibrium sequences $\{i_t, c_t, M_t/p_t, \mu_tp_t, \lambda_t, m_t, r_t, v_t\}$ are unique" (Section III, Lemma 2), and its Propositions 1 and 2 repeat this list. The page states $v_s$ as fixed only when $W_s = 0$ or $p_s$ is determined.
+
+The source adds in its footnote 17: "As mentioned earlier, an REE under a non-Ricardian policy rule might result in a negative price level."
+
 ## Depends on
 
 - [Cash-in-advance economy with an interest-rate peg](cash-in-advance-economy-with-an-interest-rate-peg.md)

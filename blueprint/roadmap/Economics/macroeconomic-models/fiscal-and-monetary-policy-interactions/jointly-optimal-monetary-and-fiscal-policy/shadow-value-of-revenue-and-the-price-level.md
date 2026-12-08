@@ -12,15 +12,6 @@ $c = q_\pi^{-1}[1 + (1-\beta)b_\tau/(\kappa\psi)]$. Then:
 3. the log price level $p_t$ satisfies $p_t - c\,\varphi_{2t} = p_{t_0} - c\,\varphi_{2,t_0}$ for every $t \ge t_0$, and $\mathbb{E}_tp_{t+1} = p_t$ for every
    $t \ge t_0$: from date $t_0$ on, the price level is a martingale.
 
-Part 1 is the first-order condition for $\hat b_t$. For part 2, the condition for $\hat\tau_s$ gives $\varphi_{1s} = (1-\beta)b_\tau\psi^{-1}\varphi_{2s}$ for
-every $s \ge t_0$; for $t > t_0$ it applies at both $t$ and $t - 1$, and substituting into the condition for $\pi_t$ gives the formula. At $t = t_0$ the
-condition for $\pi_{t_0}$ involves the multipliers $\varphi_{1,t_0-1}, \varphi_{2,t_0-1}$ of the initial commitments, which need not satisfy that relation,
-so part 2 is not claimed there. Part 3: summing part 2 over $t_0 < s \le t$ gives the first identity, and for $t \ge t_0$,
-
-$$\mathbb{E}_tp_{t+1} - p_t = \mathbb{E}_t\pi_{t+1} = c\,(\mathbb{E}_t\varphi_{2,t+1} - \varphi_{2t}) = 0$$
-
-by parts 1 and 2.
-
 ## Depends on
 
 - [Linear-quadratic problem of jointly optimal policy](linear-quadratic-problem-of-jointly-optimal-policy.md)

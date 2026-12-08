@@ -12,11 +12,6 @@ nominal claim is issued within the model. Then:
    satisfy the intertemporal budget constraint at the values of real balances $M_t/p_t$ and real Arrow–Debreu prices $m_t$ that every
    equilibrium shares, and then again the conclusions of the Ricardian case hold.
 
-*Proof.* An equilibrium with issued assets is a rational expectations equilibrium with zero initial nominal government liabilities.
-Part 1 is the Ricardian case of the cited page, which holds whatever the initial nominal liabilities, applied with zero liabilities;
-part 2 is its non-Ricardian case with zero initial nominal liabilities, where the real balances and $m_t$ are those its opening
-statement says are uniquely determined. $\square$
-
 ## Depends on
 
 - [Cash-in-advance economy with an interest-rate peg](cash-in-advance-economy-with-an-interest-rate-peg.md)

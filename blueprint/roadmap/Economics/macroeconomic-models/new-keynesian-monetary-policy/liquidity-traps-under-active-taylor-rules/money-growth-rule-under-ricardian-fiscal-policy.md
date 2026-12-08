@@ -10,16 +10,7 @@ $$\dot m = \frac{r + \mu - h(m)}{1/m + u_{cm}(y, m)/u_c(y, m)},\qquad m > 0 .$$
 2. If $\hat m$ exists, every solution with $m(0) > \hat m$ that is defined on $[0, \infty)$ is strictly increasing with $m(t) \to \infty$, and along it the nominal interest rate $h(m(t))$ decreases to
     $\lim_{m\to\infty}h(m)$.
 
-*Proof.*
-
-- *Part 1.* $h' = (u_{mm}u_c - u_mu_{cm})/u_c^2 < 0$, since $u_{mm} < 0$ and $u_m, u_c, u_{cm} > 0$. The denominator of the equation is positive, so the sign of $\dot m$ is that of $r + \mu - h(m)$.
-- *Part 2.* A solution starting above $\hat m$ cannot reach the rest point $\hat m$, so it stays above it and increases. If it were bounded it would converge to a rest point above $\hat m$, and
-    there is none. So $m(t) \to \infty$, and $h(m(t))$ decreases to the limit of $h$, which exists because $h$ is monotone and positive. $\square$
-
-The source derives the equation as its (28) from the household's optimality conditions, the market-clearing condition $c = y$ and the money growth rule, and
-states that under its Ricardian fiscal rule each such solution is a perfect-foresight equilibrium, real balances being a jump variable; that derivation
-and that fact are taken from the source as given. It describes the resulting path as one in which the nominal interest rate approaches zero; under its
-maintained assumption the limit above is at most $R(\pi^L)$, and it is zero when $h(m) \to 0$. The proofs above are this page's own.
+The source derives the equation as its (28) from the household's optimality conditions, the market-clearing condition $c = y$ and the money growth rule, and states that under its Ricardian fiscal rule each such solution is a perfect-foresight equilibrium, real balances being a jump variable; that derivation and that fact are taken from the source as given. It describes the resulting path as one in which the nominal interest rate approaches zero.
 
 ## Depends on
 

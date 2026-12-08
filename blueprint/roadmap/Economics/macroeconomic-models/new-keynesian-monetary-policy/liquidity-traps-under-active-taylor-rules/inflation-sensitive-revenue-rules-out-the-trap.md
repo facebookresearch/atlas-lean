@@ -4,7 +4,7 @@ In the setting of [inflation dynamics near the two steady states](inflation-dyna
 
 $$\dot a = \bigl[R(\pi) - \pi - \alpha(\pi)\bigr]a,\qquad a(0) = A(0)/P(0) > 0,$$
 
-where $\alpha$ is continuous and $\tau + Rm = \alpha(\pi)a$ is consolidated government revenue. Let the transversality condition be
+where $\alpha$ is continuous and increasing and $\tau + Rm = \alpha(\pi)a$ is consolidated government revenue. Let the transversality condition be
 
 $$\lim_{t\to\infty}\exp\Bigl\{-\int_0^t[R(\pi(s)) - \pi(s)]ds\Bigr\}a(t) = 0 .$$
 

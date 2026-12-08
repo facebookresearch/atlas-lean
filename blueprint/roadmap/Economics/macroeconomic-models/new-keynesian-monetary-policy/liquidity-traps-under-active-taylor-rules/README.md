@@ -1,6 +1,6 @@
 # Liquidity traps under active Taylor rules
 
-If the real rate is $r > 0$ and the nominal interest rate follows a continuous, nonnegative feedback rule $R(\pi)$ that is active at the inflation
+If the real rate is $r > 0$ and the nominal interest rate follows a continuous, nondecreasing, nonnegative feedback rule $R(\pi)$ that is active at the inflation
 target, $R'(\pi^*) > 1$ with $R(\pi^*) = r + \pi^*$, then the steady-state Fisher relation $R = r + \pi$ has a second
 solution $\pi^L < \pi^*$: a second, lower-inflation steady state.
 

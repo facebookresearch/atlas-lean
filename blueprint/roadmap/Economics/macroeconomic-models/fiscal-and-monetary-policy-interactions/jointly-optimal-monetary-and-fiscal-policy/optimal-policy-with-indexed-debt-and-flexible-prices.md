@@ -26,29 +26,6 @@ and suppose $m_b + n_b \ne 0$ and that the processes are bounded. Then, for ever
 
 5. the debt follows $\underline b_t = -\mathbb{E}_tf_{t+1} - n_b\varphi_{2t}$.
 
-*Proof.*
-
-- *Parts 1–3.* Part 1 is the third condition. Substituting the second condition into the first gives part 2. Part 3 is the aggregate-supply relation
-    $y_t + \psi(\hat\tau_t - \hat\tau^*_t) = 0$.
-- *Part 4.* For bounded paths the solvency condition is equivalent to its forward-integrated form, which by part 3 reads
-
-    $$\underline b_{t-1} - \sigma^{-1}y_t + f_t = (1 - \beta)D\,\mathbb{E}_t\sum_{T\ge t}\beta^{T-t}y_T .$$
-
-    By parts 1–2, $y_t = m_\varphi\varphi_{2t} + n_\varphi\varphi_{2,t-1}$, and $\mathbb{E}_ty_T = (m_\varphi + n_\varphi)\varphi_{2t}$ for $T > t$. So the right side is
-
-    $$D\bigl[(m_\varphi + \beta n_\varphi)\varphi_{2t} + (1 - \beta)n_\varphi\varphi_{2,t-1}\bigr],$$
-
-    and collecting terms gives
-
-    $$f_t + \underline b_{t-1} = -(m_b + n_b)\varphi_{2t} + m_b\varphi_{2,t-1},$$
-
-    which is part 4.
-
-- *Part 5.* Take $\mathbb{E}_t$ of that identity at date $t + 1$ and use part 1. The right side becomes $-(m_b + n_b)\varphi_{2t} + m_b\varphi_{2t} = -n_b\varphi_{2t}$, and the left
-    side is $\mathbb{E}_tf_{t+1} + \underline b_t$. $\square$
-
-Parts 4–5 are this page's own derivation of the source's recursion for the multiplier and law of motion of the debt.
-
 The source's description of $\varphi_{2t}$, $y_t$ and $\hat\tau_t$ as unit-root processes, and its discussion of tax smoothing, are not stated here.
 
 ## Depends on

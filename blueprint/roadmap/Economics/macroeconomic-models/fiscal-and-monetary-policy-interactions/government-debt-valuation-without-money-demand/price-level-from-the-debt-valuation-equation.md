@@ -8,13 +8,7 @@ $$p_t = \frac{B_{t-1} + M_{t-1}}{S_t} ,$$
 
 so the price level there is positive and is determined by the government's nominal liabilities and the endowment and surplus processes.
 
-In particular, if the endowment is constant, $e_t = e > 0$, and the government keeps $B^s_t = B > 0$, $M^s_t = 0$ and $s_t = s > 0$ constant, with initial stocks $B_{-1} = B$ and $M_{-1} = 0$, then in every
-equilibrium $m_{t,t+j} = \beta^j$, the price level is constant, $p_t = (1 - \beta)B/s$, and the bond price is $Q_t = \beta < 1$.
-
-*Proof.* By the [characterization of equilibrium](equilibrium-of-the-frictionless-economy.md), $m_{t,t+j} = \beta^ju'(e_{t+j})/u'(e_t)$ and
-$(B_{t-1} + M_{t-1})/p_t = S_t$; with $S_t > 0$ this gives the formula, and $p_t > 0$. In the example $m_{t,t+j} = \beta^j$, $S_t = s/(1 - \beta)$ and
-$B_{t-1} + M_{t-1} = B$ by market clearing and the initial stocks, so $p_t = (1 - \beta)B/s$ at every date, and
-$Q_t = p_t\mathbb{E}_t(m_{t,t+1}/p_{t+1}) = \beta$. $\square$
+In particular, suppose $u(c) = c^{1-\gamma}$, $e_t = e$, $B^s_t = B$, $M^s_t = 0$ and $s_t = s$, all positive and constant over time, with initial stocks $B_{-1} = B$ and $M_{-1} = 0$. Then an equilibrium exists, and in every equilibrium $c_t = e$, $m_{t,t+j} = \beta^j$, the price level is constant and positive, $p_t = (1 - \beta)B/s$, the bond price is $Q_t = \beta < 1$, and money demand equals money supply, $M_t = 0$.
 
 ## Depends on
 

@@ -21,40 +21,13 @@ $$\bar\varphi = \frac{c\,\tau_y}{\sigma(1-\beta)/\beta + c\beta D} \in \Bigl(0, 
 **Claim.** If $\varphi < \bar\varphi$, then for every sufficiently small $\tau_d > 0$:
 
 - $M$ has real eigenvalues $0 \le \lambda_2 < 1 < \lambda_1$;
-- along bounded paths, $y_t = \chi(d_t + \varepsilon_t)$ with $\chi = (1 - \tau_d - \beta\lambda_2)/T > 0$;
+- there exists a unique bounded equilibrium, and along it $y_t = \chi(d_t + \varepsilon_t)$ with $\chi = (1 - \tau_d - \beta\lambda_2)/T > 0$;
 - expected debt satisfies $\mathbb{E}_t[d_{t+k}] = \lambda_2^{k-1}\mathbb{E}_t[d_{t+1}] \to 0$ as $k \to \infty$;
 - the self-financing share is
 
     $$\nu = \frac{(\tau_y + \kappa D)\chi}{\tau_d + (\tau_y + \kappa D)\chi} \in (0, 1),\qquad \nu \to 1 \text{ as } \tau_d \to 0 .$$
 
-*Proof.*
-
-*Eigenvalues.* The characteristic polynomial is $P(\lambda) = \lambda^2 - S\lambda + \Pi$ with
-
-$$S = \frac{1-\tau_d}{\beta} + 1 + \sigma\varphi + cT,\qquad \Pi = \det M = \frac{(1+\sigma\varphi)(1-\tau_d)}{\beta} \ge 0 .$$
-
-Then $P(1) = \sigma\varphi\bigl(\frac{1-\tau_d}{\beta} - 1\bigr) - cT$. At $\tau_d = 0$ this is $\sigma\varphi(1-\beta)/\beta - c(\tau_y - \beta\varphi D)$, which is negative exactly when $\varphi < \bar\varphi$. By continuity it is
-negative for small $\tau_d > 0$. Since $P(0) = \Pi \ge 0$, $P(1) < 0$ and $P \to \infty$, the roots are real with $0 \le \lambda_2 < 1 < \lambda_1$. Moreover,
-
-$$P\Bigl(\frac{1-\tau_d}{\beta}\Bigr) = -\frac{1-\tau_d}{\beta}\,cT < 0,$$
-
-so $\lambda_2 < (1-\tau_d)/\beta < \lambda_1$.
-
-*Saddle path.* For a bounded path, the expected paths $z_k = \mathbb{E}_t[(d_{t+k} + \varepsilon_{t+k}, y_{t+k})]$ satisfy $z_{k+1} = Mz_k$ for $k \ge 0$, because future shocks have mean zero. Boundedness rules
-out a component along the eigenvector of $\lambda_1 > 1$, so $z_0$ is an eigenvector of $\lambda_2$. The first row of $(M - \lambda_2)z_0 = 0$ gives $y_t = \chi(d_t + \varepsilon_t)$, with $\chi > 0$
-since $\lambda_2 < (1-\tau_d)/\beta$. The debt component then evolves by $\lambda_2$, which gives the decay of expected debt.
-
-*Self-financing.* Let $X = \chi/(1 - \beta\lambda_2)$ and $u = d_0 + \varepsilon_0$.
-
-- *Discounted sums.* $\sum_k\beta^k\mathbb{E}_0[y_k] = Xu$, and $\pi_0 = \kappa Xu$ by the forward solution of the Phillips curve.
-- *Initial debt.* $d_0 = -D\pi_0$ gives $u = \varepsilon_0/(1 + \kappa DX)$.
-- *Ratio.* Since $r_k = \varphi y_k$, $\nu = (\tau_y + \kappa D)X/\bigl(1 + (\kappa + \beta\varphi)DX\bigr)$.
-- *Closed form.* The definition of $\chi$ gives $1 - \beta\lambda_2 = \tau_d + T\chi$. With $T + \beta\varphi D = \tau_y$, the ratio becomes the stated formula.
-- *Limit.* As $\tau_d \to 0$, $\lambda_2$ tends to the smaller root at $\tau_d = 0$, which is below $1 < 1/\beta$. So $\chi$ stays bounded away from $0$ and $\nu \to 1$. $\square$
-
-The source states this as part 1 of its Theorem 2. It also proves that for $\varphi > \bar\varphi$ every bounded equilibrium has self-financing bounded by some $\bar\nu(\varphi) < 1$
-(part 2); that part is not stated here. A numerical check of $M$ at random parameters agrees with the eigenvalue configuration, the saddle-path slope
-and the two forms of $\nu$. It also finds that the saddle configuration fails just above $\bar\varphi$ for small $\tau_d$. The proof is this page's own.
+The source states this as part 1 of its Theorem 2. It also proves that for $\varphi > \bar\varphi$ every bounded equilibrium has self-financing bounded by some $\bar\nu(\varphi) < 1$ (part 2); that part is not stated here.
 
 ## Depends on
 
