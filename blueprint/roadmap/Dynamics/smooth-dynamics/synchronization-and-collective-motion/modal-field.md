@@ -1,5 +1,6 @@
 # Decoupled modal variational field
 
-For a Laplacian eigenpair $L v = \lambda v$, modal
-perturbations $v \otimes y$ evolve by the $m$-dimensional equation
-$\dot{y} = Df(s)\,y - \sigma\lambda\, DH(s)\,y$ (Pecora and Carroll, Equation (4)).
+For a curve $s$, time $t$ and real parameters $\sigma,\lambda$, the modal field is the map
+$M_{t,\lambda}(y)=Df(s(t))y-\sigma\lambda\,DH(s(t))y$. Here $D$ is the real Fréchet derivative,
+taken as zero at a point of nondifferentiability (Pecora and Carroll, Equation (4), in the
+differentiable setting).

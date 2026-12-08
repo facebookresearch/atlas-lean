@@ -8,13 +8,13 @@ $L \mathbf{1} = 0$ (`EndpointMapMultigraph.laplacian_mulVec_one`), the synchrono
 $x_1 = \cdots = x_N = s(t)$ is invariant: synchronized states evolve by the single-oscillator
 field $f$, and synchronized curves solve the coupled system if and only if $s$ solves
 $\dot{s} = f(s)$. The derivative of the coupled field at a synchronized state is the stated
-linearized field. Linearizing about $s(t)$ in the orthonormal eigenbasis of $L$ decouples the
-modes: along each eigenpair $L v = \lambda v$, modal perturbations $v \otimes y$ evolve by the
-$m$-dimensional variational equation $\dot{y} = Df(s)\,y - \sigma\lambda\, DH(s)\,y$; every
-eigenvalue is nonnegative (`EndpointMapMultigraph.posSemidef_laplacian`); sum-zero transverse
-perturbations stay transverse; and there is a complete orthonormal eigenbasis whose longitudinal
-mode is the normalized constant vector, with all remaining $N - 1$ modes transverse, in which
-arbitrary perturbations satisfy the decoupled modal variational equations.
+linearized field. Write $V_t$ for the linearized field and $M_{t,\lambda}$ for the modal field. If
+$Lv=\lambda v$, then $V_t(v\otimes y)=v\otimes M_{t,\lambda}(y)$ for every $y$. Every eigenvalue is
+nonnegative, and $\sum_i\delta_i=0$ implies $\sum_i(V_t\delta)_i=0$. There is a complete orthonormal
+eigenbasis $(q_k)$ containing $N^{-1/2}\mathbf 1$ with eigenvalue zero; every other basis vector has
+coordinate sum zero. For every $t$, $\delta$ and $k$, projection onto $q_k$ commutes with the
+fields: $\sum_i(q_k)_i(V_t\delta)_i=M_{t,\lambda_k}(\sum_i(q_k)_i\delta_i)$, where
+$Lq_k=\lambda_k q_k$.
 
 ## Sources
 
