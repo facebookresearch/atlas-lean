@@ -25121,7 +25121,6 @@
   "WantedExt/Analysis/Calculus/GreensTheoremWanted": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Green's theorem"},
   "MathlibExt/Analysis/Calculus/MonotoneDiscontinuousDeriv": {"to": "Analysis/real-functions/differential-calculus", "title": "Monotone function with discontinuous derivative"},
   "WantedExt/Analysis/Calculus/NewtonMethodGlobalConvergenceWanted": {"to": "Analysis/numerical-analysis", "title": "Newton's method"},
-  "WantedExt/Analysis/Calculus/RichardsonCenteredDifferenceWanted": {"to": "Analysis/numerical-analysis", "title": "Numerical differentiation"},
   "MathlibExt/Analysis/Calculus/MidpointConvexContinuousConvex": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Midpoint convexity"},
   "MathlibExt/Analysis/Calculus/MonotonePointwiseUniform": {"to": "Analysis/sequences-and-series/convergence", "title": "Dini's second theorem on monotone functions"},
   "WantedExt/Analysis/ArithmeticRootsCriticalGapsErdosProblem1114Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Critical points of polynomials with arithmetic roots"},
