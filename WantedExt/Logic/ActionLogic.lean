@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Logic.ActionLogic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Logic.ActionLogicOmegaCut
 
 /-!
 # Metatheorems for action logic
@@ -34,14 +35,6 @@ respectively, residuated lattices with bottom and monoid unit, action lattices, 
 action lattices. Kuznetsov, “Action Logic is Undecidable”, §1.2, p. 5 (Lindenbaum–Tarski). -/
 public theorem_wanted complete {s : System} {Γ : List (Formula V s.hasStar)} {a} :
     Valid.{u, u} s Γ a → Derives s Γ a
-
-/-- **Admissibility of cut in ACTω.** If `P ⊢ a` and `Γ, a, Δ ⊢ c` are derivable in ACTω,
-then `Γ, P, Δ ⊢ c` is derivable there without a primitive cut rule. The lists `P`, `Γ`, and `Δ`
-may be empty; insertion preserves their order. Kuznetsov, “Action Logic is Undecidable”, §1.2,
-p. 5, credits E. Palka, “An infinitary sequent system for the equational theory of ∗-continuous
-action lattices”, *Fundamenta Informaticae* 78(2), 2007, pp. 295–309. -/
-public theorem_wanted omega_cut {Γ Δ P : List (Formula V true)} {a c} :
-    Derives .omega P a → Derives .omega (Γ ++ a :: Δ) c → Derives .omega (Γ ++ P ++ Δ) c
 
 /-- **Syntactic inclusion of ACT in ACTω.** For every sequent in their common language, if
 `Γ ⊢ a` is derivable in ACT, then the same sequent is derivable in ACTω. This direction follows
