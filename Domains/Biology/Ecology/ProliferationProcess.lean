@@ -60,9 +60,7 @@ mutants through the lazy chain `lazyMatrix`, and kernels are compared with super
 `StochasticMatrix.meanAbsorptionTime` and `StochasticMatrix.meanConditionalAbsorptionTime` for a
 matrix indexed by the sets of vertices rather than by `Fin (M + 1)`; `hasSum_absorptionTime` and
 `hasSum_fixationTime` transport to `StochasticMatrix` through an enumeration of the sets with `∅`
-first and `V` last. For the matrix of the two-graph Moran process, `absorptionTime` is
-`TwoGraphMoranBounds.absorptionTime` of pull request #25692; whichever of the two merges second can
-reuse the first.
+first and `V` last.
 
 ## References
 
@@ -1193,7 +1191,8 @@ private theorem tendsto_transitionMatrix_atTop_of_tendsto [Nonempty V] {qr : ℝ
     rw [hb] at hlim'
     exact hlim'
 
--- On a connected graph, the chain in which only mutants reproduce is good.
+-- On a connected graph, for a kernel `q` that spreads, the chain in which only mutants reproduce
+-- is good.
 theorem redMatrix_isGood [Nonempty V] (hG : G.Connected) (hq : IsKernel G q)
     (hspread : Spreads G q) : IsGood (redMatrix G q) := by
   have hnn : ∀ S T, 0 ≤ redMatrix G q S T := fun S T => by
