@@ -33,50 +33,48 @@ formalization.
 
 namespace EndpointMapMultigraph
 
-/-- A finite undirected multigraph: finite vertex and edge types and two endpoint maps.
-Distinct edges with the same endpoints are kept, and an edge with equal endpoints is a
-self-loop. -/
+/-- A finite undirected multigraph: finite vertex and edge types with decidable equality and
+two endpoint maps. Distinct edges with the same endpoints are kept, and an edge with equal
+endpoints is a self-loop. -/
 structure FiniteMultigraph where
   Vertex : Type
   Edge : Type
   vertexFintype : Fintype Vertex
   edgeFintype : Fintype Edge
+  vertexDecEq : DecidableEq Vertex
+  edgeDecEq : DecidableEq Edge
   end₁ : Edge → Vertex
   end₂ : Edge → Vertex
 
 attribute [instance] FiniteMultigraph.vertexFintype FiniteMultigraph.edgeFintype
+  FiniteMultigraph.vertexDecEq FiniteMultigraph.edgeDecEq
 
 namespace FiniteMultigraph
 
 /-- The edge weight `1/2` on a self-loop and `1` on any other edge. -/
-noncomputable def loopOnceWeight (G : FiniteMultigraph) (e : G.Edge) : ℝ := by
-  classical
-  exact if G.end₁ e = G.end₂ e then 1 / 2 else 1
+noncomputable def loopOnceWeight (G : FiniteMultigraph) (e : G.Edge) : ℝ :=
+  if G.end₁ e = G.end₂ e then 1 / 2 else 1
 
 /-- The degree of `v`: its weighted degree under `loopOnceWeight`. -/
-noncomputable def degree (G : FiniteMultigraph) (v : G.Vertex) : ℝ := by
-  classical
-  exact EndpointMapMultigraph.weightedDegree G.end₁ G.end₂ G.loopOnceWeight v
+noncomputable def degree (G : FiniteMultigraph) (v : G.Vertex) : ℝ :=
+  EndpointMapMultigraph.weightedDegree G.end₁ G.end₂ G.loopOnceWeight v
 
 /-- The volume of `S`: the sum of the degrees of the vertices of `S`. -/
-noncomputable def volume (G : FiniteMultigraph) (S : Finset G.Vertex) : ℝ := by
-  classical
-  exact EndpointMapMultigraph.volume G.end₁ G.end₂ G.loopOnceWeight S
+noncomputable def volume (G : FiniteMultigraph) (S : Finset G.Vertex) : ℝ :=
+  EndpointMapMultigraph.volume G.end₁ G.end₂ G.loopOnceWeight S
 
 /-- The number of edges with exactly one endpoint in `S`. -/
 noncomputable def cutSize (G : FiniteMultigraph) (S : Finset G.Vertex) : ℕ :=
   (EndpointMapMultigraph.cut G.end₁ G.end₂ S).card
 
 /-- `S` is an admissible cut when both `S` and its complement have positive volume. -/
-def IsAdmissibleCut (G : FiniteMultigraph) (S : Finset G.Vertex) : Prop := by
-  classical
-  exact 0 < G.volume S ∧ 0 < G.volume (Finset.univ \ S)
+def IsAdmissibleCut (G : FiniteMultigraph) (S : Finset G.Vertex) : Prop :=
+  0 < G.volume S ∧ 0 < G.volume (Finset.univ \ S)
 
 /-- The conductance of an admissible cut `S`: `cutSize S / min (volume S) (volume Sᶜ)`. -/
 noncomputable def cutConductance (G : FiniteMultigraph) (S : Finset G.Vertex)
-    (_hS : G.IsAdmissibleCut S) : ℝ := by
-  classical
-  exact (G.cutSize S : ℝ) / min (G.volume S) (G.volume (Finset.univ \ S))
+    (_hS : G.IsAdmissibleCut S) : ℝ :=
+  (G.cutSize S : ℝ) / min (G.volume S) (G.volume (Finset.univ \ S))
 
 /-- The conductance of `G`: the minimum of `cutConductance S` over the admissible cuts `S`, or
 `1` when there is no admissible cut. -/
@@ -92,13 +90,13 @@ def IsExpander (G : FiniteMultigraph) (φ : ℝ) : Prop :=
   0 < φ ∧ φ ≤ 1 ∧ φ ≤ G.conductance
 
 /-- The induced graph on `S`, retaining exactly the edges with both endpoints in `S`. -/
-noncomputable def induce (G : FiniteMultigraph) (S : Finset G.Vertex) : FiniteMultigraph := by
-  classical
-  exact
+noncomputable def induce (G : FiniteMultigraph) (S : Finset G.Vertex) : FiniteMultigraph :=
     { Vertex := {v : G.Vertex // v ∈ S}
       Edge := {e : G.Edge // G.end₁ e ∈ S ∧ G.end₂ e ∈ S}
       vertexFintype := inferInstance
       edgeFintype := inferInstance
+      vertexDecEq := inferInstance
+      edgeDecEq := inferInstance
       end₁ := fun e => ⟨G.end₁ e.val, e.property.1⟩
       end₂ := fun e => ⟨G.end₂ e.val, e.property.2⟩ }
 
@@ -110,14 +108,14 @@ noncomputable def boundaryDegree (G : FiniteMultigraph) (S : Finset G.Vertex)
 
 /-- The induced graph on `S` with `boundaryDegree S v` added self-loops at each `v ∈ S`. -/
 noncomputable def degreePreservingInduce (G : FiniteMultigraph)
-    (S : Finset G.Vertex) : FiniteMultigraph := by
-  classical
-  exact
+    (S : Finset G.Vertex) : FiniteMultigraph :=
     { Vertex := (G.induce S).Vertex
       Edge := (G.induce S).Edge ⊕
         (Σ v : {v : G.Vertex // v ∈ S}, Fin (G.boundaryDegree S v.val))
       vertexFintype := inferInstance
       edgeFintype := inferInstance
+      vertexDecEq := inferInstance
+      edgeDecEq := inferInstance
       end₁ := Sum.elim (G.induce S).end₁ (fun p => p.1)
       end₂ := Sum.elim (G.induce S).end₂ (fun p => p.1) }
 
