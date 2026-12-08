@@ -183,6 +183,12 @@ alias NoisyEvaluations.IsNearOptimalityDimension := IsPackingNearOptimalityDimen
 @[deprecated IsPackingNearOptimalityDimension.unique (since := "2026-12-05")]
 alias NoisyEvaluations.IsNearOptimalityDimension.unique := IsPackingNearOptimalityDimension.unique
 
+/- The near-optimality dimension through packing numbers is nonnegative. -/
+theorem IsPackingNearOptimalityDimension.nonneg {d : EReal}
+    (h : IsPackingNearOptimalityDimension ν ℓ c d) : 0 ≤ d := by
+  obtain ⟨_, _, _, _, rfl⟩ := h
+  exact le_max_left _ _
+
 @[deprecated IsPackingNearOptimalityDimension.le_rpow_neg (since := "2026-12-05")]
 alias NoisyEvaluations.IsNearOptimalityDimension.le_rpow_neg :=
   IsPackingNearOptimalityDimension.le_rpow_neg

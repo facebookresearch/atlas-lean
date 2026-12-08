@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibilit
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
 public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
 public import MathlibExt.NumberTheory.Recurrences.UniformDistributionMod
+public import MathlibExt.NumberTheory.VelezUniformDistributionUniformlyDistributedModTwoPowIff
 
 namespace MetaMathlibExt
 
@@ -131,23 +132,6 @@ public theorem_wanted uniformlyDistributedMod_three_pow_iff
         ¬ (3 : ℤ) ∣ a ∧ recurrenceRestrictedPeriodMod w (3 ^ e) = 3 ^ e ∧
           E = orderOf ((a : ZMod 3) * (2 : ZMod 3)⁻¹) ∧
           recurrencePeriodMod w (3 ^ e) = 3 ^ e * E ∧ E ∣ 2)
-
-/-- **Theorem 2.3 (iv).** For `e ≥ 2` and `b` odd: `w(a, b)` is uniformly distributed modulo
-`2ᵉ` iff `2 ∣ D`, `a ≡ 2 (mod 4)`, `b ≡ 3 (mod 4)`, `w₀ ≢ w₁ (mod 2)`, and `w` is `2`-regular.
-In this case `h(2ᵉ) = 2ᵉ`, `E(2) = λ(2)/2 = 1`, and `λ(2ᵉ) = 2ᵉ`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.3 (iv) (`integers-2025-A1-thm-2-3`). -/
-public theorem_wanted uniformlyDistributedMod_two_pow_iff
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {e : ℕ} (he : 2 ≤ e)
-        (hb : ¬ (2 : ℤ) ∣ b) :
-    (IsUniformlyDistributedMod w (2 ^ e) ↔
-        (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ a ≡ 2 [ZMOD 4] ∧ b ≡ 3 [ZMOD 4] ∧ ¬ w 0 ≡ w 1 [ZMOD 2] ∧
-          IsRegularMod w 2) ∧
-      (IsUniformlyDistributedMod w (2 ^ e) →
-        recurrenceRestrictedPeriodMod w (2 ^ e) = 2 ^ e ∧ recurrencePeriodMod w 2 / 2 = 1 ∧
-          recurrencePeriodMod w (2 ^ e) = 2 ^ e)
 
 
 /-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular

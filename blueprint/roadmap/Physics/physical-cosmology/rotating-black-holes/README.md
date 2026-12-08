@@ -2,6 +2,14 @@
 
 The Kerr family of rotating black holes: the metric and its conventions, horizons and the extremal limit, the ergoregion, frame dragging, and the innermost stable circular orbit.
 
+- [Coord Christoffel](coord-christoffel.md)
+- [Coord Riemann](coord-riemann.md)
+- [Coord Kretschmann](coord-kretschmann.md)
+- [Kerr Sigma](kerr-sigma.md)
+- [Kerr Delta](kerr-delta.md)
+- [Kerr Chart](kerr-chart.md)
+- [Kerr Metric](kerr-metric.md)
+- [Kerr Metric Ingoing](kerr-metric-ingoing.md)
 - [Kerr metric in Boyer–Lindquist coordinates](kerr-metric-boyer-lindquist.md)
 - [Horizons and extremality of the Kerr metric](kerr-horizons-and-extremality.md)
 - [Ergosurface and ergoregion of a Kerr black hole](kerr-ergoregion.md)

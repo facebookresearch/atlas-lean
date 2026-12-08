@@ -25,10 +25,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Logic.Function.Iterate
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.InequivalenceLoopProgramsWithoutNestingDefs
 
 @[expose] public section
 
@@ -66,79 +63,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instruction `(op, x, y)`: `x ← y` (`op = 0`), `x ← x + 1` (`1`), `x ← 0` (`2`),
-`loop x` (`3`), or `end` (`4`). The raw type is all of `ℕ × ℕ × ℕ`, not only the five opcodes:
-an opcode `≥ 5` is representable and changes nothing when run (`step` changes the store only
-for opcodes `0`, `1` and `2`), and the operands `x` and `y` may be any natural numbers;
-`WellFormed` requires opcodes `< 5` and operands `< n`. -/
-abbrev Instruction := ℕ × ℕ × ℕ
-
-/-- An instance: the number `n` of variables, the input variables `Y`, the output variable
-`x₀`, and the programs `P₁` and `P₂`. The raw type is any such tuple: `Y` is any list of
-natural numbers (an entry may repeat or be `≥ n`), `x₀` may be `≥ n`, and each program is any
-list of instructions (any opcodes and operands, and `loop` and `end` in any order);
-`WellFormed` requires `Y` without repetitions and with entries `< n`, `x₀ < n`, opcodes `< 5`,
-operands `< n` and, in each program, unnested, matched `loop`/`end` pairs. -/
-abbrev InequivalenceLoopProgramsInstance :=
-  ℕ × List ℕ × ℕ × List Instruction × List Instruction
-
-/-- Executes one assignment instruction (`x ← y`, `x ← x + 1`, or `x ← 0`) on the store `s`;
-other opcodes leave the store unchanged. -/
-def step (s : ℕ → ℕ) (c : Instruction) : ℕ → ℕ :=
-  match c.1 with
-  | 0 => Function.update s c.2.1 (s c.2.2)
-  | 1 => Function.update s c.2.1 (s c.2.1 + 1)
-  | 2 => Function.update s c.2.1 0
-  | _ => s
-
-/-- Runs a program on the store `s` in one left-to-right scan. The second argument is `none`
-outside a loop and `some (x, b)` inside `loop x`, with `b` the body read so far. Outside a loop,
-opcode `3` starts an empty body for its variable `x`, and every other instruction is applied by
-`step` (an `end` there changes nothing). Inside a loop, every instruction other than `4` is
-buffered, a `3` included (as a body instruction it then changes nothing); at the `end` (`4`) the
-body runs `s x` times, `s` being the store on entering the loop, and the scan resumes outside
-the loop. At the end of the program the current store is returned: an unfinished body (a `loop`
-without its `end`) is discarded, so its instructions never run. -/
-def run : (ℕ → ℕ) → Option (ℕ × List Instruction) → List Instruction → ℕ → ℕ
-  | s, _, [] => s
-  | s, none, c :: p =>
-      if c.1 = 3 then run s (some (c.2.1, [])) p else run (step s c) none p
-  | s, some (x, b), c :: p =>
-      if c.1 = 4 then run ((fun t => b.foldl step t)^[s x] s) none p
-      else run s (some (x, b ++ [c])) p
-
-/-- `LoopsUnnested inside p`: reading `p` from outside a loop (`inside = false`) or inside one
-(`inside = true`), no `end` occurs outside a loop, no `loop` occurs inside one, and `p` ends
-outside a loop. -/
-def LoopsUnnested : Bool → List Instruction → Prop
-  | inside, [] => inside = false
-  | false, c :: p => c.1 ≠ 4 ∧ LoopsUnnested (c.1 == 3) p
-  | true, c :: p => c.1 ≠ 3 ∧ LoopsUnnested (c.1 != 4) p
-
-/-- Well-formedness of an instance: `Y` is a set of variables, `x₀` is a variable, every
-instruction has an opcode `< 5` and operands `< n`, and both programs have unnested, matched
-`loop`/`end` pairs. -/
-def WellFormed (i : InequivalenceLoopProgramsInstance) : Prop :=
-  i.2.1.Nodup ∧ (∀ y ∈ i.2.1, y < i.1) ∧ i.2.2.1 < i.1 ∧
-    (∀ c ∈ i.2.2.2.1 ++ i.2.2.2.2, c.1 < 5 ∧ c.2.1 < i.1 ∧ c.2.2 < i.1) ∧
-    LoopsUnnested false i.2.2.2.1 ∧ LoopsUnnested false i.2.2.2.2
-
-/-- Some assignment of positive integers `f` to the input variables (every other variable
-starting at `0`) makes the two programs end with different values of `x₀`. -/
-def InequivalenceLoopProgramsFeasible (i : InequivalenceLoopProgramsInstance) : Prop :=
-  ∃ f : ℕ → ℕ, (∀ y ∈ i.2.1, 0 < f y) ∧
-    run (fun x => if x ∈ i.2.1 then f x else 0) none i.2.2.2.1 i.2.2.1 ≠
-      run (fun x => if x ∈ i.2.1 then f x else 0) none i.2.2.2.2 i.2.2.1
-
-open Classical in
-/-- INEQUIVALENCE OF LOOP PROGRAMS WITHOUT NESTING as a decision problem over bitstrings. -/
-noncomputable def inequivalenceLoopProgramsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := InequivalenceLoopProgramsInstance) x with
-  | some i => decide (WellFormed i ∧ InequivalenceLoopProgramsFeasible i)
-  | none => false
 
 /-- **INEQUIVALENCE OF LOOP PROGRAMS WITHOUT NESTING is NP-complete.** Source: Garey and
 Johnson (1979), [PO14]; NP-hardness of inequivalence (not of equivalence) by the inequivalence

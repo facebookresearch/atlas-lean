@@ -15,7 +15,9 @@ Consequently:
 3. In particular $x$ has no interior local maximum: under radiation alone the tumour can only fall and then rise, never rise and then fall.
 4. The total log-kill delivered by the source is finite, $\int_0^\infty s_1 e^{-\lambda t}\,dt = s_1/\lambda$, so $x(t) e^{-p_1 t} \to x_0 e^{-s_1/\lambda}$ as $t \to \infty$ and any tumour with $p_1 > 0$ eventually regrows without another mechanism of control.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 

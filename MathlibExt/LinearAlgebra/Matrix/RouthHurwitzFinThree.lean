@@ -36,7 +36,8 @@ part) exactly when `Ψ₁ > 0`, `Ψ₃ > 0` and `Ψ₁ Ψ₂ > Ψ₃`
 ## References
 
 * K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*,
-  2nd ed., Princeton University Press, 2021, §2.2, condition (2.18).
+  2nd ed., Princeton University Press, 2021; numbering of the authors' electronic edition v3.1.5
+  (2020-07-24) (the version read): §2.2, p. 2-10, condition (2.18).
 -/
 
 @[expose] public section
@@ -81,8 +82,10 @@ real `3 × 3` matrix `A` as `λ³ + Ψ₁ λ² + Ψ₂ λ + Ψ₃`. Then `A` is 
 has negative real part) if and only if `Ψ₁ > 0`, `Ψ₃ > 0` and `Ψ₃ < Ψ₁ Ψ₂`.
 
 Source: K. J. Åström and R. M. Murray, *Feedback Systems*, 2nd ed., Princeton University Press,
-2021, §2.2, condition (2.18), for the polynomial; derived here for the matrix from
-`MetaMathlibExt.routhHurwitzCubic_iff` and `Matrix.charpoly_fin_three`. -/
+2021; numbering of the authors' electronic edition v3.1.5 (2020-07-24) (the version read): §2.2,
+p. 2-10, condition (2.18), for the polynomial, which also lists `Ψ₂ > 0`, implied by the other
+conditions; derived here for the matrix from `MetaMathlibExt.routhHurwitzCubic_iff` and
+`Matrix.charpoly_fin_three`. -/
 theorem isHurwitz_iff_charpoly_coeff_fin_three (A : Matrix (Fin 3) (Fin 3) ℝ) :
     A.IsHurwitz ↔ 0 < A.charpoly.coeff 2 ∧ 0 < A.charpoly.coeff 0 ∧
       A.charpoly.coeff 0 < A.charpoly.coeff 2 * A.charpoly.coeff 1 := by

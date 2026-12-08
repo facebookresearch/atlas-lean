@@ -19,17 +19,19 @@ import Mathlib.Tactic.Eval
 import Mathlib.Tactic.FinCases
 
 /-!
-# A counterexample to the Petersen coloring conjecture
+# The Petersen coloring conjecture
 
-The theorem `conjecture_refuted` uses the 52-vertex construction of Goedgebeur, Jooken,
-Máčajová, Mattiolo, Mazzuoccolo and Ulyanov. We enumerate the possible edge colors at the
-boundary of their four-pole, then compose two four-poles in each of three sectors.
+The witness graph in `conjecture_refuted` is the 52-vertex construction of Goedgebeur, Jooken,
+Máčajová, Mattiolo, Mazzuoccolo and Ulyanov (arXiv:2608.10028v4, unrefereed). We enumerate the
+possible edge colors at the boundary of their four-pole, then compose two four-poles in each of
+three sectors.
 
 ## Record carried over from the retired wanted module
 
 From `WantedExt/GraphTheory/PetersenColoringConjectureWanted.lean`:
 
-Source record `OPG-143` (UnsolvedMath numeric id `3196`).
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-143`, UnsolvedMath numeric id `3196`), CC BY 4.0.
 
 Graphs are finite simple graphs, so parallel edges are excluded from the model
 (see the registry adequacy gaps). The `Bool` layer `false` is the outer 5-cycle
@@ -88,9 +90,14 @@ def IsPetersenColoring {V : Type*} (G : SimpleGraph V)
     ∀ v : V, ∃ w : PVertex,
       Set.BijOn f (G.incidenceSet v) (petersenGraph.incidenceSet w)
 
-/-- **Petersen coloring conjecture.** For every finite vertex type $V$ and every simple graph $G$
-on $V$, if every vertex of $G$ has exactly three neighbors and $G$ is bridgeless, then $G$ admits
-a Petersen coloring. -/
+/-- **Petersen coloring conjecture for simple graphs.** The statement that for every finite vertex
+type $V$ and every simple graph $G$ on $V$, if every vertex of $G$ has exactly three neighbors and
+$G$ is bridgeless, then $G$ admits a Petersen coloring.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted`, the negation of this statement, is
+proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
+check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee): the conjecture is refuted for finite simple graphs. -/
 def conjecture : Prop :=
   ∀ (V : Type) [Finite V] (G : SimpleGraph V),
     (∀ v, (G.neighborSet v).ncard = 3) → G.IsBridgeless →
@@ -405,24 +412,38 @@ private theorem uncolorable {f} (hf : IsPetersenColoring witness f) : False := b
   change (forward (green f 1) (cut f 0) &&& backward (green f 2) (cut f 2)).testBit _ = _ at hit
   simp [Nat.testBit_and, h₁, h₂] at hit
 
-/-- **The Petersen coloring conjecture is false.** There are a finite vertex type $V$ and a
-simple graph $G$ on $V$ in which every vertex has exactly three neighbors and no edge is a bridge,
-such that $G$ has no Petersen coloring: no map $f$ from unordered pairs of vertices of $G$ to
-unordered pairs of vertices of the Petersen graph $P$ sends every edge of $G$ to an edge of $P$
-and, for every vertex $v$ of $G$, maps the edges of $G$ at $v$ bijectively onto the edges of $P$
-at some vertex $w$ of $P$.
+/-- **Negation of the Petersen coloring conjecture for simple graphs, as a statement.** The negation
+of `conjecture`, as a statement: there are a finite vertex type $V$ and a simple graph $G$ on $V$ in
+which every vertex has exactly three neighbors and no edge is a bridge, such that $G$ has no
+Petersen coloring: no map $f$ from unordered pairs of vertices of $G$ to unordered pairs of vertices
+of the Petersen graph $P$ sends every edge of $G$ to an edge of $P$ and, for every vertex $v$ of
+$G$, maps the edges of $G$ at $v$ bijectively onto the edges of $P$ at some vertex $w$ of $P$.
+Graphs here are finite simple graphs, so parallel edges are excluded.
 
-Putman (arXiv:2608.10012, Aug 2026) gave 112-vertex counterexamples with SAT/DRAT certificates,
-and Goedgebeur, Jooken, Macajova, Mattiolo, Mazzuoccolo and Ulyanov (arXiv:2608.10028,
-Theorem 6) prove two simple bridgeless cubic 52-vertex graphs have no Petersen colouring.
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee):
+the Petersen coloring conjecture is refuted for finite simple graphs.
 
-Source: Jan Goedgebeur, Jorik Jooken, Edita
-Macajova, Davide Mattiolo, Giuseppe Mazzuoccolo and Nikolay Ulyanov, Disproving the Petersen
-Coloring Conjecture: Theoretical Analysis and an Infinite Family of Counterexamples, arXiv
-preprint (2026), arXiv:2608.10028, https://arxiv.org/abs/2608.10028; Bryce Putman, A 112-Vertex
-Counterexample to the Petersen Coloring Conjecture, arXiv preprint (2026), arXiv:2608.10012,
-https://arxiv.org/abs/2608.10012. Moved from
-`OpenConjectures/GraphTheory/PetersenColoringConjecture`.
+Pirot, Sereni and Škrekovski (2020, §1, read in arXiv:1905.07913v1) write that "few progress has
+been made on the Petersen colouring conjecture: ways to infirm it remain elusive" and that
+"confirming the conjecture is expected to be a difficult task". The unrefereed preprint B. Putman,
+"A 112-Vertex Counterexample to the Petersen Coloring Conjecture", arXiv:2608.10012v1 (submitted 8
+August 2026), states in its abstract: "We give an explicit simple bridgeless cubic graph on 112
+vertices with no Petersen coloring, and hence no normal 5-edge-coloring." The unrefereed preprint J.
+Goedgebeur, J. Jooken, E. Máčajová, D. Mattiolo, G. Mazzuoccolo and N. Ulyanov, "Disproving the
+Petersen Coloring Conjecture: Theoretical Analysis and an Infinite Family of Counterexamples",
+arXiv:2608.10028v4 (submitted 9 August 2026, revised 30 September 2026), states in its abstract: "In
+this paper, we present two counterexamples of order $52$, currently the smallest known, and provide
+a purely theoretical proof."
+
+Source: François Pirot, Jean-Sébastien Sereni and Riste Škrekovski, Variations on the Petersen
+colouring conjecture, Electron. J. Combin. 27(1) (2020), #P1.8, https://doi.org/10.37236/8515; Jan
+Goedgebeur, Jorik Jooken, Edita Máčajová, Davide Mattiolo, Giuseppe Mazzuoccolo and Nikolay Ulyanov,
+Disproving the Petersen Coloring Conjecture: Theoretical Analysis and an Infinite Family of
+Counterexamples, arXiv preprint (2026), arXiv:2608.10028v4, https://arxiv.org/abs/2608.10028v4;
+Bryce Putman, A 112-Vertex Counterexample to the Petersen Coloring Conjecture, arXiv preprint
+(2026), arXiv:2608.10012v1, https://arxiv.org/abs/2608.10012v1.
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h

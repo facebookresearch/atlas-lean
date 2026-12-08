@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3bc494b5be03ca6b34ec59e9b2af9c42aa9535f3ed1c926cda42968781ca974", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9e238985f9e247618795a683a6d5a802c8013eee4c020cab2595d423f6e02648"}
+  ]
+}

@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -47,10 +47,7 @@ namespace Algebra
 an arbitrary target field is bounded by the dimension of the special fibre.
 
 No flatness hypothesis on the algebra and no algebraic closedness
-hypothesis on the target field are assumed: maps to the target are
-identified with maps out of the base change to the target, where they are
-linearly independent as linear maps, and the base change to the target is
-spanned by the images of a basis of the special fibre. -/
+hypothesis on the target field are assumed. -/
 public theorem card_algHom_le_finrank_residueField_tensorProduct
     (R : Type*) [CommRing R] [IsLocalRing R]
     (B : Type*) [CommRing B] [Algebra R B] [Module.Finite R B]
@@ -59,6 +56,9 @@ public theorem card_algHom_le_finrank_residueField_tensorProduct
       Nat.card (B →ₐ[R] Ω) ≤
         Module.finrank (IsLocalRing.ResidueField R)
           (TensorProduct R (IsLocalRing.ResidueField R) B) := by
+  -- Maps to the target are identified with maps out of the base change to the target, where they
+  -- are linearly independent as linear maps, and the base change to the target is spanned by the
+  -- images of chosen lifts in `B` of a basis of the special fibre.
   classical
   set κ := IsLocalRing.ResidueField R with hκ
   set d := Module.finrank κ (TensorProduct R κ B) with hd
