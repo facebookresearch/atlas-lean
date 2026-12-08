@@ -296,7 +296,9 @@ theorem abs_devianceStatistic_sub_pearsonStatistic_le {n : ℕ} (hn : 0 < n) {p 
         rw [← sum_mul]
         rfl
 
-/-- The deviance is a measurable function of the cell probabilities and counts. -/
+/-- **Measurability of the deviance.** For every $n \in \mathbb{N}$, the deviance statistic of cell
+counts $N$ against cell probabilities $p$ with $n$ observations, the sum of the unit Poisson
+deviances of the counts $N$ against the means $np$, is a measurable function of $(p, N)$. -/
 theorem measurable_devianceStatistic (n : ℕ) :
     Measurable fun q : (ι → ℝ) × (ι → ℝ) => devianceStatistic n q.1 q.2 := by
   unfold devianceStatistic poissonDeviance
