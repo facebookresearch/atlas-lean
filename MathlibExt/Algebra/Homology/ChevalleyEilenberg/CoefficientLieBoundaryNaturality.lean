@@ -10,14 +10,13 @@ module
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientBoundary
 
 /-!
-# Coefficient boundary transport along Lie morphisms
+# Naturality of coefficient boundaries under Lie morphisms
 
-A Lie morphism and an equivariant linear coefficient map give the
-actual exterior-algebra tensor map. It preserves exterior insertion,
-the canonical diagonal action, and the existing coefficient boundary.
-The proof reuses canonical adjoint-action naturality and the signed
-coefficient-boundary recursion. All scalar, Lie and coefficient
-carrier universes are independent. No flatness or basis is required.
+A Lie morphism and an equivariant linear coefficient map induce a tensor map on the exterior
+algebra with coefficients. This map commutes with exterior insertion, the diagonal Lie action
+and the signed coefficient boundary. Compatibility with the boundary follows from adjoint-action
+naturality and the coefficient-boundary recursion. The scalar, Lie and coefficient carriers may
+occupy independent universes; no flatness assumption or chosen basis is required.
 -/
 
 @[expose] public section
@@ -36,23 +35,25 @@ variable {M : Type w} [AddCommGroup M] [Module R M]
 variable {N : Type w'} [AddCommGroup N] [Module R N]
 variable (f : L →ₗ⁅R⁆ L') (g : M →ₗ[R] N)
 
-/-- The actual ambient exterior-first tensor map of the Lie and coefficient inputs. -/
+/-- The exterior algebra map induced by the Lie morphism, tensored with the coefficient map. -/
 def ambientMap : ExteriorAlgebra R L ⊗[R] M →ₗ[R] ExteriorAlgebra R L' ⊗[R] N :=
   TensorProduct.map (ExteriorAlgebra.map f.toLinearMap).toLinearMap g
 
-/-- The actual native tensor value of the ambient input map. -/
+/-- On pure tensors, apply the exterior algebra map and the coefficient map to their respective
+factors.
+-/
 @[simp] theorem ambientMap_tmul (a : ExteriorAlgebra R L) (m : M) :
     ambientMap R f g (a ⊗ₜ[R] m) = ExteriorAlgebra.map f.toLinearMap a ⊗ₜ[R] g m := rfl
 
-/-- The degree-wise exterior-first tensor map of the same inputs. -/
+/-- The n-th exterior power of the Lie morphism, tensored with the coefficient map. -/
 def degreeMap (n : ℕ) : (⋀[R]^n L) ⊗[R] M →ₗ[R] (⋀[R]^n L') ⊗[R] N :=
   TensorProduct.map (exteriorPower.map n f.toLinearMap) g
 
-/-- Degree-wise inputs act by the actual native exterior map and coefficient map. -/
+/-- On pure tensors in degree n, apply the exterior power map and the coefficient map. -/
 @[simp] theorem degreeMap_tmul (n : ℕ) (a : ⋀[R]^n L) (m : M) :
     degreeMap R f g n (a ⊗ₜ[R] m) = exteriorPower.map n f.toLinearMap a ⊗ₜ[R] g m := rfl
 
-/-- Native homogeneous coefficient inclusions commute with the actual ambient tensor map. -/
+/-- The inclusion of the degree-n coefficient term commutes with the tensor map. -/
 theorem degreeMap_inclusion (n : ℕ) (p : (⋀[R]^n L) ⊗[R] M) :
     ((⋀[R]^n L').subtype.rTensor N) (degreeMap R f g n p) =
       ambientMap R f g (((⋀[R]^n L).subtype.rTensor M) p) := by
@@ -63,7 +64,7 @@ theorem degreeMap_inclusion (n : ℕ) (p : (⋀[R]^n L) ⊗[R] M) :
         Submodule.subtype_apply, exteriorPower.coe_map]
   | add p q hp hq => simpa only [map_add] using congrArg₂ (· + ·) hp hq
 
-/-- Exterior insertion is preserved by the actual Lie/coefficient input tensor map. -/
+/-- Exterior insertion by x commutes with transport, with insertion by f x on the target. -/
 theorem insertion_naturality (x : L) (p : ExteriorAlgebra R L ⊗[R] M) :
     ambientMap R f g (coefficientInsertion R L M x p) =
       coefficientInsertion R L' N (f x) (ambientMap R f g p) := by
@@ -78,7 +79,7 @@ variable [LieRingModule L M] [LieModule R L M]
   [LieRingModule L' N] [LieModule R L' N]
 variable (h : ∀ x m, g ⁅x, m⁆ = ⁅f x, g m⁆)
 
-/-- The canonical diagonal action is transported by the actual equivariant Lie/coefficient input map. -/
+/-- The diagonal Lie action commutes with equivariant Lie and coefficient transport. -/
 theorem diagonalAction_naturality (x : L) (p : ExteriorAlgebra R L ⊗[R] M) :
     ambientMap R f g (coefficientDiagonalAction R L M x p) =
       coefficientDiagonalAction R L' N (f x) (ambientMap R f g p) := by
@@ -91,7 +92,7 @@ theorem diagonalAction_naturality (x : L) (p : ExteriorAlgebra R L ⊗[R] M) :
       simp only [coefficientDiagonalAction_tmul, map_add, ambientMap_tmul, ha, h]
   | add p q hp hq => simpa only [map_add] using congrArg₂ (· + ·) hp hq
 
-/-- The actual ambient coefficient boundary commutes with the equivariant Lie/coefficient tensor map. -/
+/-- The coefficient boundary commutes with the equivariant tensor map. -/
 theorem boundary_naturality :
     (ambientMap R f g).comp (coefficientBoundary R L M) =
       (coefficientBoundary R L' N).comp (ambientMap R f g) := by
@@ -111,7 +112,9 @@ theorem boundary_naturality :
         ambientMap_tmul, map_mul, ExteriorAlgebra.map_apply_ι,
         coefficientBoundary_ι_mul_tmul]
 
-/-- The same actual boundary square holds on every ambient coefficient tensor. -/
+/-- The coefficient-boundary naturality identity evaluated on an exterior-algebra coefficient
+tensor.
+-/
 theorem boundary_naturality_apply (p : ExteriorAlgebra R L ⊗[R] M) :
     ambientMap R f g (coefficientBoundary R L M p) =
       coefficientBoundary R L' N (ambientMap R f g p) :=

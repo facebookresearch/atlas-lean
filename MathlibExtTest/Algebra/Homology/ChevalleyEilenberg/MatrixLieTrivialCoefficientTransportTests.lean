@@ -17,14 +17,13 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Tactic
 
 /-!
-# Nonabelian matrix Lie transport with trivial torsion coefficients
+# Trace on matrix Lie homology with trivial torsion coefficients
 
-Trace is a native Lie map from the two-by-two integral matrix algebra
-to the abelian integral Lie algebra. Identity on underlying `ZMod 4`
-coefficients is equivariant between the two native trivial Lie modules.
-The actual coefficient chain map transports a trace-one matrix tensor
-to the target generator class. Native target invariant coordinates
-detect a nonzero source class and distinguish its order-four behavior.
+Trace maps the Lie algebra of 2 × 2 integral matrices to the abelian integral Lie algebra. The
+identity on the underlying ZMod 4 coefficients intertwines the two trivial Lie actions. The
+coefficient chain map sends a trace-one matrix tensor to the target generator class. Target
+homology coordinates detect a nonzero source class whose double is nonzero and whose quadruple
+is zero.
 -/
 
 @[expose] public section

@@ -12,14 +12,12 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieHomol
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientConnectingOne
 
 /-!
-# Actual connecting action-preimage transport under Lie maps
+# Connecting maps on transported action preimages
 
-The coefficient extension diagram carries a source action preimage
-to a target action preimage under the supplied Lie map. The actual
-native H₁ map followed by target connecting therefore evaluates to
-minus the mapped H₀ coefficient class. The pointwise formula requires
-target tensor exactness; its source generator cycle is earned directly
-from the source zero composite and action-preimage equation.
+If f₁ q = ⁅x, m⁆, a commuting coefficient-extension diagram equivariant along a Lie morphism
+gives f₂ (a q) = ⁅φ x, b m⁆. The target connecting map sends the induced H₁ class to minus the
+H₀ class of a q. This formula requires tensor exactness only for the target extension. The
+source cycle follows from the source zero composite and the action-preimage equation.
 -/
 
 @[expose] public section
@@ -50,7 +48,9 @@ variable (hc : ∀ x m, c ⁅x, m⁆ = ⁅φ x, c m⁆)
 variable (hf : b.comp f₁.toLinearMap = f₂.toLinearMap.comp a)
 variable (hg : c.comp g₁.toLinearMap = g₂.toLinearMap.comp b)
 
-/-- The actual coefficient inclusion carries an action preimage to the target Lie-action preimage. -/
+/-- A commuting equivariant coefficient square carries a preimage of the source Lie action to a
+preimage of the target Lie action.
+-/
 theorem actionPreimage_transport (x : L) (m : N₁) (q : M₁) (hq : f₁ q = ⁅x, m⁆) :
     f₂ (a q) = ⁅φ x, b m⁆ := by
   have h := LinearMap.congr_fun hf q
@@ -61,7 +61,9 @@ variable (hS₂ : (CoefficientSequence.sourceShortComplex R L' f₂ g₂ hfg₂)
 variable (hT₂ : (∀ n, Module.Flat R (⋀[R]^n L')) ∨ Module.Flat R Q₂ ∨
   Nonempty ((CoefficientSequence.sourceShortComplex R L' f₂ g₂ hfg₂).Splitting))
 
-/-- Target native connecting after the actual Lie/coefficient H₁ map has the signed mapped action-preimage value. -/
+/-- The target connecting map sends the transported H₁ class to minus the H₀ class of the mapped
+action preimage.
+-/
 theorem connecting_after_LieMap_preimage (x : L) (m : N₁) (q : M₁)
     (hq : f₁ q = ⁅x, m⁆) :
     CoefficientSequence.connecting R L' f₂ g₂ hfg₂ hS₂ hT₂ 0

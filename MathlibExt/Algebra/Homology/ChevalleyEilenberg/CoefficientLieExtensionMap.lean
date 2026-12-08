@@ -11,14 +11,12 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieCompl
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientShortComplex
 
 /-!
-# Actual coefficient extension diagrams under Lie morphisms
+# Coefficient extension diagrams under Lie morphisms
 
-An equivariant Lie/coefficient diagram carries a coefficient extension
-over one Lie algebra to an extension over another. The actual native
-coefficient chain maps give a morphism between the two CE short
-complexes. The coefficient diagram maps are scalar-linear and
-equivariant along the supplied Lie map; they need not be coefficient
-Lie-module maps over either fixed Lie algebra.
+A commuting coefficient-extension diagram equivariant along a Lie morphism induces a morphism
+between the Chevalley–Eilenberg short complexes. Its coefficient maps are scalar-linear and
+intertwine the actions along the supplied Lie morphism. They need not be Lie-module morphisms
+for a single fixed Lie algebra.
 -/
 
 @[expose] public section
@@ -42,7 +40,9 @@ variable {M₁ N₁ Q₁ M₂ N₂ Q₂ : Type w}
   [AddCommGroup Q₂] [Module R Q₂] [LieRingModule L' Q₂] [LieModule R L' Q₂]
 variable (φ : L →ₗ⁅R⁆ L')
 
-/-- A scalar-linear coefficient square equivariant along the Lie map gives the actual native CE chain square. -/
+/-- A commuting coefficient square equivariant along a Lie morphism induces a commuting coefficient-
+chain square.
+-/
 theorem coefficientSquare (f₁ : M₁ →ₗ⁅R,L⁆ N₁) (f₂ : M₂ →ₗ⁅R,L'⁆ N₂)
     (a : M₁ →ₗ[R] M₂) (b : N₁ →ₗ[R] N₂)
     (ha : ∀ x m, a ⁅x, m⁆ = ⁅φ x, a m⁆)
@@ -73,7 +73,8 @@ variable (hc : ∀ x m, c ⁅x, m⁆ = ⁅φ x, c m⁆)
 variable (hf : b.comp f₁.toLinearMap = f₂.toLinearMap.comp a)
 variable (hg : c.comp g₁.toLinearMap = g₂.toLinearMap.comp b)
 
-/-- The actual native CE coefficient extension diagram across the two Lie algebras. -/
+/-- The morphism of coefficient-chain short complexes induced by an equivariant extension diagram.
+-/
 def extensionMap : CoefficientSequence.chainShortComplex R L f₁ g₁ hfg₁ ⟶
     CoefficientSequence.chainShortComplex R L' f₂ g₂ hfg₂ where
   τ₁ := complexMap R φ a ha

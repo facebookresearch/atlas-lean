@@ -11,13 +11,13 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieConne
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieExtensionIso
 
 /-!
-# Native connecting comparison under input equivalences
+# Connecting maps under Lie and coefficient equivalences
 
-Lie and coefficient input equivalences earn the actual complex and
-homology isomorphisms, target coefficient short exactness, and target
-tensor-exactness hypotheses. The native CE connecting square therefore
-uses the source extension hypotheses alone. No target short exactness,
-flatness certificate or output homology comparison is assumed.
+Equivariant Lie and coefficient equivalences identify the coefficient complexes and their
+homology. A commuting coefficient-extension diagram transports short exactness and the
+sufficient tensor-exactness hypotheses from the source extension to the target. The induced
+homology isomorphisms therefore commute with the connecting maps using only the source extension
+hypotheses.
 -/
 
 @[expose] public section
@@ -51,7 +51,9 @@ variable (hS₁ : (CoefficientSequence.sourceShortComplex R L f₁ g₁ hfg₁).
 variable (hT₁ : (∀ n, Module.Flat R (⋀[R]^n L)) ∨ Module.Flat R Q₁ ∨
   Nonempty ((CoefficientSequence.sourceShortComplex R L f₁ g₁ hfg₁).Splitting))
 
-/-- The actual connecting square under input equivalences uses target hypotheses earned from the source. -/
+/-- The homology isomorphisms commute with the connecting maps, with target extension hypotheses
+transported from the source.
+-/
 @[reassoc] theorem connectingIso_naturality (n : ℕ) :
     CoefficientSequence.connecting R L f₁ g₁ hfg₁ hS₁ hT₁ n ≫
       (homologyIso R φ a ha n).hom =

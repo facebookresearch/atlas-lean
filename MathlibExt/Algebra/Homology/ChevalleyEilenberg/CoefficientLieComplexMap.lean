@@ -10,15 +10,16 @@ module
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieDifferentialNaturality
 
 /-!
-# Actual CE coefficient chain maps under Lie morphisms
+# Coefficient chain maps under Lie morphisms
 
-The equivariant Lie/coefficient degree maps form an actual native chain
-map between the existing CE coefficient complexes. Its components are
-the native exterior map tensored with the coefficient map. Identities,
-composition and the existing fixed-Lie coefficient-map specialization
-hold as literal equalities of native chain maps. The two Lie carriers
-and two coefficients share their respective native category universes;
-the preceding linear naturality retains independent carrier universes.
+A Lie morphism and an equivariant linear coefficient map induce a chain map between
+Chevalley–Eilenberg coefficient complexes. In degree n, its component is the n-th exterior power
+of the Lie morphism tensored with the coefficient map. The construction preserves identities and
+composition. With the identity Lie morphism, it agrees with the coefficient chain map for a
+fixed Lie algebra.
+
+The Lie algebras share one universe, and the coefficient modules share another. The underlying
+linear naturality statements allow independent carrier universes.
 -/
 
 @[expose] public section
@@ -42,23 +43,25 @@ variable {M N P : Type w}
 variable (f : L →ₗ⁅R⁆ L') (g : M →ₗ[R] N)
 variable (h : ∀ x m, g ⁅x, m⁆ = ⁅f x, g m⁆)
 
-/-- The actual native coefficient CE chain map under equivariant Lie and coefficient inputs. -/
+/-- The coefficient chain map induced by a Lie morphism and an equivariant coefficient map. -/
 def complexMap : coefficientComplex R L M ⟶ coefficientComplex R L' N :=
   ChainComplex.ofHom (fun n => ModuleCat.ofHom (degreeMap R f g n)) (fun n => by
     simp only [coefficientComplex_d_succ]
     exact congrArg ModuleCat.ofHom (differential_naturality R f g h n).symm)
 
-/-- Its components are exactly the native homogeneous Lie/coefficient tensor maps. -/
+/-- The degree-n component is the exterior power map tensored with the coefficient map. -/
 @[simp] theorem complexMap_f (n : ℕ) :
     (complexMap R f g h).f n = ModuleCat.ofHom (degreeMap R f g n) := rfl
 
-/-- The actual chain map sends each decomposable coefficient word to its mapped word and coefficient. -/
+/-- The chain map applies the Lie morphism to each exterior factor and the coefficient map to the
+coefficient.
+-/
 theorem complexMap_f_ιMulti_tmul (n : ℕ) (v : Fin n → L) (m : M) :
     (complexMap R f g h).f n (exteriorPower.ιMulti R n v ⊗ₜ[R] m) =
       exteriorPower.ιMulti R n (f ∘ v) ⊗ₜ[R] g m := by
   rw [complexMap_f, degreeMap_tmul, exteriorPower.map_apply_ιMulti]
 
-/-- Identity Lie and coefficient inputs induce the actual identity CE chain map. -/
+/-- Identity Lie and coefficient maps induce the identity coefficient chain map. -/
 @[simp] theorem complexMap_id :
     complexMap R (LieHom.id : L →ₗ⁅R⁆ L) (LinearMap.id : M →ₗ[R] M) (fun _ _ => rfl) =
       𝟙 (coefficientComplex R L M) := by
@@ -67,7 +70,7 @@ theorem complexMap_f_ιMulti_tmul (n : ℕ) (v : Fin n → L) (m : M) :
   rw [complexMap_f, degreeMap_id]
   rfl
 
-/-- Native coefficient CE chain maps compose according to their actual equivariant input maps. -/
+/-- Coefficient chain maps preserve composition of equivariant Lie and coefficient maps. -/
 theorem complexMap_comp (f' : L' →ₗ⁅R⁆ L'') (g' : N →ₗ[R] P)
     (h' : ∀ x m, g' ⁅x, m⁆ = ⁅f' x, g' m⁆) :
     complexMap R f g h ≫ complexMap R f' g' h' =
@@ -84,7 +87,7 @@ section CoefficientSpecialization
 variable {N' : Type w} [AddCommGroup N'] [Module R N']
   [LieRingModule L N'] [LieModule R L N']
 
-/-- The identity Lie input recovers the existing actual fixed-Lie coefficient chain map. -/
+/-- The identity Lie morphism recovers the coefficient chain map for a fixed Lie algebra. -/
 theorem complexMap_eq_coefficientComplexMap (g : M →ₗ⁅R,L⁆ N') :
     complexMap R (LieHom.id : L →ₗ⁅R⁆ L) g.toLinearMap (fun x m => g.map_lie x m) =
       coefficientComplexMap R L M g := by

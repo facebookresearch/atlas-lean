@@ -12,14 +12,12 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientHomology
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientHomologyOneInputMaps
 
 /-!
-# Native low-degree coefficient homology maps under Lie morphisms
+# Low-degree coefficient homology maps under Lie morphisms
 
-The actual Lie/coefficient chain map commutes with the native zero-
-and one-degree coordinates, cycle inclusions and homology projections.
-Its chosen native H₀ and H₁ maps are exactly the existing universal
-input maps on coefficient coinvariants and tensor-cycle presentations.
-Thus the low-degree input APIs describe actual all-degree chain-map
-transport, rather than a separate output homology model.
+The chain map induced by equivariant Lie and coefficient maps commutes with degree-zero and
+degree-one coordinates, cycle inclusions and homology projections. Its H₀ and H₁ maps agree with
+the maps on coefficient coinvariants and tensor-cycle presentations. These comparisons identify
+low-degree functoriality with the homology maps induced by the coefficient chain map.
 -/
 
 @[expose] public section
@@ -42,7 +40,7 @@ variable (h : ∀ x m, g ⁅x, m⁆ = ⁅f x, g m⁆)
 local notation "CM" => coefficientComplex R L M
 local notation "CN" => coefficientComplex R L' N
 
-/-- The actual zero-degree coordinates are natural under the native Lie/coefficient chain map. -/
+/-- The degree-zero coordinates commute with the Lie and coefficient chain map. -/
 theorem zeroEquiv_naturality (p : CM.X 0) :
     CoefficientHomologyZero.zeroEquiv R L' N ((complexMap R f g h).f 0 p) =
       g (CoefficientHomologyZero.zeroEquiv R L M p) := by
@@ -57,7 +55,7 @@ theorem zeroEquiv_naturality (p : CM.X 0) :
         ha, map_smul]
   | add p q hp hq => simpa only [map_add] using congrArg₂ (· + ·) hp hq
 
-/-- Native zero-degree class projections commute with the actual Lie/coefficient homology map. -/
+/-- The degree-zero class projections commute with the induced homology map. -/
 @[reassoc] theorem zeroProjection_naturality :
     CoefficientHomologyZero.projection R L M ≫ HomologicalComplex.homologyMap (complexMap R f g h) 0 =
       (complexMap R f g h).f 0 ≫ CoefficientHomologyZero.projection R L' N := by
@@ -67,7 +65,7 @@ theorem zeroEquiv_naturality (p : CM.X 0) :
   rw [CoefficientHomologyZero.iCycles_projection_assoc, HomologicalComplex.homologyπ_naturality,
     ← HomologicalComplex.cyclesMap_i_assoc, CoefficientHomologyZero.iCycles_projection]
 
-/-- The actual native H₀ map acts on coefficient representatives by the supplied coefficient map. -/
+/-- The induced H₀ map applies the coefficient map to coefficient representatives. -/
 @[simp] theorem classOf_zero_naturality (m : M) :
     HomologicalComplex.homologyMap (complexMap R f g h) 0
       (CoefficientHomologyZero.classOf R L M m) = CoefficientHomologyZero.classOf R L' N (g m) := by
@@ -80,7 +78,7 @@ theorem zeroEquiv_naturality (p : CM.X 0) :
   simpa only [CoefficientHomologyZero.classOf, CoefficientHomologyZero.classMap,
     LinearMap.comp_apply, hx] using hp
 
-/-- The existing universal H₀ input map is the actual homology map of the earned coefficient chain map. -/
+/-- The coinvariant input map agrees with the homology map induced by the coefficient chain map. -/
 theorem inputMap_zero_eq_native :
     CoefficientHomologyZero.inputMap R f g h =
       (HomologicalComplex.homologyMap (complexMap R f g h) 0).hom := by
@@ -88,7 +86,7 @@ theorem inputMap_zero_eq_native :
   intro m
   rw [CoefficientHomologyZero.inputMap_classOf, classOf_zero_naturality]
 
-/-- The actual one-degree coordinates transport by the native Lie/coefficient tensor map. -/
+/-- The degree-one coordinates commute with the Lie and coefficient tensor map. -/
 theorem oneEquiv_naturality (p : CM.X 1) :
     CoefficientHomologyOne.oneEquiv R L' N ((complexMap R f g h).f 1 p) =
       CoefficientHomologyOne.tensorInputMap R f g (CoefficientHomologyOne.oneEquiv R L M p) := by
@@ -103,7 +101,7 @@ theorem oneEquiv_naturality (p : CM.X 1) :
       rfl
   | add p q hp hq => simpa only [map_add] using congrArg₂ (· + ·) hp hq
 
-/-- Native cycle maps preserve the actual one-degree action-kernel coordinates under Lie morphisms. -/
+/-- The cycle map commutes with the degree-one action-kernel coordinates. -/
 theorem oneCycles_naturality (z : CM.cycles 1) :
     CoefficientHomologyOne.inputCycleMap R f g h (CoefficientHomologyOne.cyclesEquiv R L M z) =
       CoefficientHomologyOne.cyclesEquiv R L' N (HomologicalComplex.cyclesMap (complexMap R f g h) 1 z) := by
@@ -116,7 +114,7 @@ theorem oneCycles_naturality (z : CM.cycles 1) :
   exact congrArg (CoefficientHomologyOne.oneEquiv R L' N)
     (congrArg (fun φ => φ z) (HomologicalComplex.cyclesMap_i (complexMap R f g h) 1)).symm
 
-/-- Actual native H₁ transports each action-kernel class by the supplied Lie/coefficient input maps. -/
+/-- The induced H₁ map transports action-kernel classes by the Lie and coefficient maps. -/
 theorem classMap_one_naturality (p : CoefficientHomologyOne.TensorCycles R L M) :
     HomologicalComplex.homologyMap (complexMap R f g h) 1 (CoefficientHomologyOne.classMap R L M p) =
       CoefficientHomologyOne.classMap R L' N (CoefficientHomologyOne.inputCycleMap R f g h p) := by
@@ -133,7 +131,7 @@ theorem classMap_one_naturality (p : CoefficientHomologyOne.TensorCycles R L M) 
   exact congrArg (fun φ => φ ((CoefficientHomologyOne.cyclesEquiv R L M).symm p))
     (HomologicalComplex.homologyπ_naturality (complexMap R f g h) 1)
 
-/-- The existing H₁ tensor-presentation input map is the actual native homology map. -/
+/-- The tensor-presentation input map agrees with the induced H₁ map. -/
 theorem inputMap_one_eq_native :
     CoefficientHomologyOne.inputHomologyMap R f g h =
       (HomologicalComplex.homologyMap (complexMap R f g h) 1).hom := by
@@ -141,7 +139,8 @@ theorem inputMap_one_eq_native :
   intro p
   rw [CoefficientHomologyOne.inputHomologyMap_classMap, classMap_one_naturality]
 
-/-- The actual native H₁ map preserves an action-annihilated generator tensor with its supplied Lie image. -/
+/-- For an action-annihilated tensor x ⊗ m, the H₁ map sends its class to the class of f x ⊗ g m.
+-/
 @[simp] theorem classOf_one_naturality (x : L) (m : M) (hx : ⁅x, m⁆ = 0) :
     HomologicalComplex.homologyMap (complexMap R f g h) 1
       (CoefficientHomologyOne.classOf R L M x m hx) =

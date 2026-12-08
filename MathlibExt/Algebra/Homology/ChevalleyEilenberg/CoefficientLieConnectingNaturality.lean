@@ -11,14 +11,12 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieExten
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientHomologySequence
 
 /-!
-# Native CE connecting naturality under Lie morphisms
+# Naturality of coefficient connecting maps under Lie morphisms
 
-The actual coefficient extension diagram over a Lie morphism carries
-the native connecting map and exact homology segment to the target
-Lie algebra. Each extension earns its own required tensor exactness
-from flat exterior terms, a flat quotient or native scalar-module
-splitting. The proof uses native homology-sequence naturality of the
-actual chain diagram, without any output homology comparison premise.
+A commuting coefficient-extension diagram equivariant along a Lie morphism induces a map between
+the Chevalley–Eilenberg homology sequences. The homology maps commute with the connecting maps.
+For each extension, tensor exactness follows from flat exterior powers, a flat quotient module
+or a linear splitting. Naturality of the homology sequence then gives a map of exact segments.
 -/
 
 @[expose] public section
@@ -55,7 +53,9 @@ variable (hT₁ : (∀ n, Module.Flat R (⋀[R]^n L)) ∨ Module.Flat R Q₁ ∨
 variable (hT₂ : (∀ n, Module.Flat R (⋀[R]^n L')) ∨ Module.Flat R Q₂ ∨
   Nonempty ((CoefficientSequence.sourceShortComplex R L' f₂ g₂ hfg₂).Splitting))
 
-/-- The actual Lie/coefficient homology maps commute with the earned native CE connecting maps. -/
+/-- The homology maps induced by equivariant Lie and coefficient maps commute with the connecting
+maps.
+-/
 @[reassoc] theorem connecting_naturality (n : ℕ) :
     CoefficientSequence.connecting R L f₁ g₁ hfg₁ hS₁ hT₁ n ≫
       HomologicalComplex.homologyMap (complexMap R φ a ha) n =
@@ -66,7 +66,7 @@ variable (hT₂ : (∀ n, Module.Flat R (⋀[R]^n L')) ∨ Module.Flat R Q₂ �
     (CoefficientSequence.earnedShortExact R L f₁ g₁ hfg₁ hS₁ hT₁)
     (CoefficientSequence.earnedShortExact R L' f₂ g₂ hfg₂ hS₂ hT₂) (n + 1) n rfl
 
-/-- The full native exact CE homology segment is transported by the actual Lie/coefficient extension diagram. -/
+/-- The map of exact homology segments induced by the coefficient-extension diagram. -/
 def segmentMap (n : ℕ) : CoefficientSequence.segment R L f₁ g₁ hfg₁ hS₁ hT₁ n ⟶
     CoefficientSequence.segment R L' f₂ g₂ hfg₂ hS₂ hT₂ n :=
   HomologicalComplex.HomologySequence.mapComposableArrows₅

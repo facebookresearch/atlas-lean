@@ -13,14 +13,13 @@ public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Tactic
 
 /-!
-# Lie doubling and nonzero integral coefficient connecting
+# Lie doubling and a nonzero integral connecting map
 
-The integral Lie generator acts on lifted pairs by `(a,b) ↦ (7b,0)`.
-Lie doubling, first-coordinate coefficient doubling, and identity on
-the quotient give an actual extension diagram. The middle coefficient
-map is equivariant along Lie doubling and fails equivariance over the
-identity Lie map. Native H₁ doubles the quotient generator, and target
-connecting has actual value minus fourteen in first-coefficient H₀.
+The integral Lie generator acts on lifted pairs by (a,b) ↦ (7b,0). Lie doubling, doubling the
+first coefficient coordinate and the identity quotient map form a commuting extension diagram.
+The middle coefficient map is equivariant along Lie doubling and fails equivariance along the
+identity Lie map. The induced H₁ map doubles the quotient generator, and the target connecting
+map has value −14 in the first coefficient H₀.
 -/
 
 @[expose] public section

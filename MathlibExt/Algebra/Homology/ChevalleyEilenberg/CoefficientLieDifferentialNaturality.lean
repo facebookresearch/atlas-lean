@@ -11,13 +11,12 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieBound
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientComplex
 
 /-!
-# Native homogeneous coefficient differential transport along Lie maps
+# Naturality of homogeneous coefficient differentials
 
-The actual homogeneous inclusions are injective without coefficient
-flatness. Transporting the ambient coefficient-boundary square through
-these inclusions gives the differential square in every exterior
-degree. The degree maps retain identities and composition of the
-actual Lie and coefficient inputs, in independent carrier universes.
+The homogeneous coefficient inclusions are injective without a flatness assumption. The
+coefficient-boundary naturality identity therefore gives differential naturality in every
+exterior degree. The degree maps preserve identities and composition of Lie and coefficient
+maps, with independent carrier universes.
 -/
 
 @[expose] public section
@@ -39,7 +38,9 @@ variable {N : Type w'} [AddCommGroup N] [Module R N]
 variable (f : L →ₗ⁅R⁆ L') (g : M →ₗ[R] N)
 variable (h : ∀ x m, g ⁅x, m⁆ = ⁅f x, g m⁆)
 
-/-- Every actual homogeneous coefficient differential commutes with the equivariant Lie/coefficient input map. -/
+/-- The homogeneous coefficient differential commutes with equivariant Lie and coefficient
+transport.
+-/
 theorem differential_naturality (n : ℕ) :
     (degreeMap R f g n).comp (coefficientDifferential R L M n) =
       (coefficientDifferential R L' N n).comp (degreeMap R f g (n + 1)) := by
@@ -53,7 +54,7 @@ theorem differential_naturality (n : ℕ) :
     coefficientDifferential_inclusion_apply, degreeMap_inclusion,
     boundary_naturality_apply R f g h]
 
-/-- Identity Lie and coefficient inputs give the actual identity on each coefficient chain term. -/
+/-- Identity Lie and coefficient maps induce the identity on each coefficient chain term. -/
 theorem degreeMap_id (n : ℕ) :
     degreeMap R (LieHom.id : L →ₗ⁅R⁆ L) (LinearMap.id : M →ₗ[R] M) n = LinearMap.id := by
   apply TensorProduct.ext'
@@ -67,7 +68,7 @@ variable {L'' : Type v''} [LieRing L''] [LieAlgebra R L'']
 variable {P : Type w''} [AddCommGroup P] [Module R P]
   [LieRingModule L'' P] [LieModule R L'' P]
 
-/-- Composition of the actual degree maps agrees with composition of the native Lie and coefficient maps. -/
+/-- Degree maps preserve composition of Lie and coefficient maps. -/
 theorem degreeMap_comp (f' : L' →ₗ⁅R⁆ L'') (g' : N →ₗ[R] P) (n : ℕ) :
     (degreeMap R f' g' n).comp (degreeMap R f g n) =
       degreeMap R (f'.comp f) (g'.comp g) n := by

@@ -11,14 +11,12 @@ public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientLieCompl
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
-# Actual coefficient CE transport under Lie and coefficient equivalences
+# Coefficient complex isomorphisms under Lie and coefficient equivalences
 
-A native Lie equivalence and an equivariant linear coefficient
-equivalence earn mutually inverse maps of the actual CE coefficient
-complexes. The inverse equivariance equation follows from the two
-input equivalences. Native homology then supplies the actual homology
-isomorphism in every degree, with no output complex or homology model
-as a premise and no flatness requirement.
+A Lie equivalence and an equivariant linear coefficient equivalence induce an isomorphism of
+Chevalley–Eilenberg coefficient complexes. Their inverses satisfy the corresponding equivariance
+equation. The complex isomorphism induces an isomorphism on homology in every degree, without a
+flatness assumption.
 -/
 
 @[expose] public section
@@ -38,14 +36,14 @@ variable {M N : Type w}
 variable (f : L ≃ₗ⁅R⁆ L') (g : M ≃ₗ[R] N)
 variable (h : ∀ x m, g ⁅x, m⁆ = ⁅f x, g m⁆)
 
-/-- Inverse coefficient transport is equivariant for the inverse native Lie equivalence. -/
+/-- The inverse coefficient equivalence is equivariant along the inverse Lie equivalence. -/
 theorem inverse_equivariance (x : L') (n : N) :
     g.symm ⁅x, n⁆ = ⁅f.symm x, g.symm n⁆ := by
   apply g.injective
   rw [LinearEquiv.apply_symm_apply, h, LieEquiv.apply_symm_apply,
     LinearEquiv.apply_symm_apply]
 
-/-- Actual native Lie and coefficient input equivalences earn the coefficient CE complex isomorphism. -/
+/-- The coefficient complex isomorphism induced by equivariant Lie and coefficient equivalences. -/
 def complexIso : coefficientComplex R L M ≅ coefficientComplex R L' N where
   hom := complexMap R f.toLieHom g.toLinearMap h
   inv := complexMap R f.symm.toLieHom g.symm.toLinearMap (inverse_equivariance R f g h)
@@ -68,7 +66,7 @@ def complexIso : coefficientComplex R L M ≅ coefficientComplex R L' N where
       exact g.apply_symm_apply n
     rw [hf, hg, complexMap_id]
 
-/-- The earned coefficient complex isomorphism induces the actual native homology isomorphism. -/
+/-- The homology isomorphism induced by the coefficient complex isomorphism. -/
 def homologyIso (n : ℕ) : (coefficientComplex R L M).homology n ≅
     (coefficientComplex R L' N).homology n :=
   HomologicalComplex.homologyMapIso (complexIso R f g h) n

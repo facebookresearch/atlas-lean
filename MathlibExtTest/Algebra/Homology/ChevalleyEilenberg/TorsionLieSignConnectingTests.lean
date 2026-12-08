@@ -16,14 +16,13 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
 /-!
-# Nonzero torsion connecting under a sign-reversing Lie equivalence
+# A nonzero torsion connecting map under Lie negation
 
-The integral Lie algebra underlying `ZMod 4` acts on torsion pairs by
-`(a,b) ↦ (xb,0)`. Lie negation, first-coordinate coefficient negation
-and identity on the quotient give actual input equivalences. Native
-H₁ reverses the quotient generator's sign. Connecting has value minus
-one before transport and plus one after transport, distinguished in
-`ZMod 4`. Target extension hypotheses are earned from the source.
+The integral Lie algebra underlying ZMod 4 acts on torsion pairs by (a,b) ↦ (xb,0). Lie
+negation, negation of the first coefficient coordinate and the identity quotient map form a
+commuting diagram of equivalences. The induced H₁ map negates the quotient generator. The
+connecting value is −1 before transport and 1 after transport; these values are distinct in ZMod
+4. The target extension hypotheses follow from the source hypotheses.
 -/
 
 @[expose] public section
