@@ -10,7 +10,7 @@ M,\nu\models\mathsf U X\,\varphi
 \forall n\in\mathbb N\;\exists S\subseteq D\;\bigl(S\text{ is finite}\ \land\ |S|\ge n\ \land\ M,\nu[X:=S]\models\varphi\bigr).
 $$
 
-The witness may depend on $n$; a single infinite witness does not meet the definition. For example, $\mathsf U X\,(X\subseteq Y)$ holds exactly when the fixed set $Y$ is infinite. Ordinary set quantifiers in full MSO+U still range over all subsets. In the weak variant WMSO+U they range only over finite subsets; the source reports decidability of *satisfiability* for this weak logic on infinite words and on infinite trees.
+The witness may depend on $n$; a single infinite witness does not meet the definition. Ordinary set quantifiers in full MSO+U still range over all subsets. In the weak variant WMSO+U they range only over finite subsets; the source reports decidability of *satisfiability* for this weak logic on infinite words and on infinite trees.
 
 ## Depends on
 
@@ -19,10 +19,6 @@ The witness may depend on $n$; a single infinite witness does not meet the defin
 ## Proof depends on
 
 None.
-
-## Expansion
-
-A sentence over the signature $\{\le\}$ has one truth value in the bare order $(\mathbb N,\le)$. To describe an infinite word over a fixed finite nonempty alphabet $A$, add one unary letter predicate $P_a$ for each $a\in A$. Existence of a word satisfying a sentence in this expanded signature becomes truth in the bare order by replacing the predicates with set variables and existentially quantifying them, subject to their being pairwise disjoint and covering $\mathbb N$. These letter sets need not be finite. They are not the finite witnesses bound by $\mathsf U$.
 
 ## Sources
 
