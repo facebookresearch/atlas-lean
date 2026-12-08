@@ -37,3 +37,7 @@
 - [Locally integer polynomial functions on density one subsets of the integers](lip-sheaf-density-one-int.md)
 - [Locally integer polynomial functions on cofinite sets of primes](lip-sheaf-cofinite-primes.md)
 - [Gluing LIP functions on two intersecting progressions](lip-union-nat-progression.md)
+
+- [Stability of sums of nodal polynomials](eval-sum-range-nodal-eq-of-mem.md)
+
+- [Gluing locally integer polynomial functions on two sets](lip-union-of-infinite-progression-inters.md)

@@ -19,10 +19,9 @@ multiple knapsack problem, CMKP, is NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.ClassConstrainedKnapsackDefs
 
 @[expose] public section
 
@@ -49,47 +48,23 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. All numbers use the binary
 encoding.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the set sizes `[U₀, ..., U_{n-1}]`, the knapsacks as pairs
-`(volume Vⱼ, compartments Cⱼ)`, and the bound `K`. -/
-abbrev ClassConstrainedKnapsackInstance := List ℕ × List (ℕ × ℕ) × ℕ
+/-- **CLASS-CONSTRAINED KNAPSACK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted classConstrainedKnapsack_mem_NP :
+    classConstrainedKnapsackDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: `∑ᵢ Uᵢ = ∑ⱼ Vⱼ` and `0 < K`. -/
-def WellFormed (i : ClassConstrainedKnapsackInstance) : Prop :=
-  i.1.sum = (i.2.1.map Prod.fst).sum ∧ 0 < i.2.2
+/-- **SAT reduces to CLASS-CONSTRAINED KNAPSACK.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- Some placement `(I, Q)` respects every volume, compartment and set-size bound, uses only
-allotted compartments, and packs at least `K` elements. -/
-def ClassConstrainedKnapsackFeasible (i : ClassConstrainedKnapsackInstance) : Prop :=
-  ∃ I : Fin i.1.length → Fin i.2.1.length → Bool,
-    ∃ Q : Fin i.1.length → Fin i.2.1.length → ℕ,
-      (∀ j, ∑ k, Q k j ≤ i.2.1[j].1) ∧
-      (∀ j, ∑ k, (I k j).toNat ≤ i.2.1[j].2) ∧
-      (∀ k, ∑ j, Q k j ≤ i.1[k]) ∧
-      (∀ k j, I k j = false → Q k j = 0) ∧
-      i.2.2 ≤ ∑ k, ∑ j, Q k j
-
-open Classical in
-/-- CLASS-CONSTRAINED KNAPSACK as a decision problem over bitstrings. -/
-noncomputable def classConstrainedKnapsackDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ClassConstrainedKnapsackInstance) x with
-  | some i => decide (WellFormed i ∧ ClassConstrainedKnapsackFeasible i)
-  | none => false
-
-/-- **CLASS-CONSTRAINED KNAPSACK is NP-complete.** Source: Crescenzi and Kann, MAXIMUM
-CLASS-CONSTRAINED KNAPSACK; Shachnai and Tamir (2001). -/
-public theorem_wanted classConstrainedKnapsack_npComplete :
-    classConstrainedKnapsackDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L classConstrainedKnapsackDec
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM CLASS-CONSTRAINED KNAPSACK;
+Shachnai and Tamir (2001). -/
+public theorem_wanted satDec_polyManyOneRed_classConstrainedKnapsack :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec classConstrainedKnapsackDec
 
 end MetaMathlibExt.Complexity.NPComplete.ClassConstrainedKnapsack

@@ -17,17 +17,12 @@ has full column rank $L$ (so $m_0 \ge L$), and
 
 $$|V^*| > \max_{c \in \mathbb{R}^L,\ c \ne 0} \bigl|\{ i : r_i^* = b_{X i}^\top c \}\bigr| .$$
 
-**Theorem.** Given $\{(b_{Y i}, b_{X i})\}_{i=1}^m$, the parameters $(\theta^*, r^*)$ are identifiable (the admissible
-solution is unique) if and only if the multivariable plurality assumption holds.
+**Theorem.** Given $\{(b_{Y i}, b_{X i})\}_{i=1}^m$, the parameters $(\theta^*, r^*)$ are identifiable (there is a unique
+admissible solution and it equals the ground truth $(\theta^*, r^*)$) if and only if the multivariable plurality assumption holds.
 
 For $L = 1$ the condition reduces to the univariable plurality rule
 $|V^*| > \max_{c \ne 0} |\{ i : r_i^*/b_{X_1 i} = c \}|$: no group of invalid instruments sharing a common
 ratio $b_{Yi}/b_{X_1 i}$ is as large as the valid group.
-
-## Depends on
-
-- [Linear moment model for instrumental variables](linear-moment-model.md)
-- [Ratio estimate of a single SNP](ratio-estimate.md)
 
 ## Expansion
 
@@ -36,6 +31,11 @@ zero set is $\{ i : r_i^* = b_{X i}^\top c \}$. Admissible solutions maximize th
 solution has zero set $V^*$, so it is the unique maximizer iff every alternative zero set is strictly smaller,
 and full column rank of $B_{V^*}$ makes $\theta$ unique once the zero set is fixed. (Lin, Xue and Pan 2023,
 Assumption 1, Equation 3 and Theorem 1; proof in their supplement, Section S1.1.)
+
+Statement prerequisites:
+
+- [Linear moment model for instrumental variables](linear-moment-model.md)
+- [Ratio estimate of a single SNP](ratio-estimate.md)
 
 ## Sources
 

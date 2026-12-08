@@ -25,12 +25,9 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIRCUIT.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Operations
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitMaximalPlanarDefs
 
 @[expose] public section
 
@@ -64,36 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (`0 < n`, simple
-edge list on `Fin n`) whose graph is maximal planar: planar, and adding an edge between any two
-distinct non-adjacent vertices gives a non-planar graph. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ (Graph i).IsPlanar ∧
-    ∀ u v : Fin i.1, u ≠ v → ¬ (Graph i).Adj u v → ¬ (Graph i ⊔ SimpleGraph.edge u v).IsPlanar
+/-- **HAMILTONIAN CIRCUIT on maximal planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitMaximalPlanar_mem_NP :
+    hamiltonianCircuitMaximalPlanarDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- HAMILTONIAN CIRCUIT on maximal planar graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitMaximalPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on maximal planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **HAMILTONIAN CIRCUIT on maximal planar graphs is NP-complete.** Source: Wigderson (1982), as
-recorded by Chen (2003) and Chung, Leighton and Rosenberg (1987); Garey and Johnson (1979),
-[GT37]. -/
-public theorem_wanted hamiltonianCircuitMaximalPlanar_npComplete :
-    hamiltonianCircuitMaximalPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitMaximalPlanarDec
+For the underlying NP-hardness result: Wigderson (1982), as recorded by Chen (2003) and Chung,
+Leighton and Rosenberg (1987); Garey and Johnson (1979), [GT37]. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitMaximalPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitMaximalPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitMaximalPlanar

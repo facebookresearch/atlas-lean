@@ -258,21 +258,24 @@ theorem riemannianMetricExistence
   have hbase : ∀ (c : M),
       (trivializationAt E (fun (x : M) => TangentSpace I x) c).baseSet =
         (chartAt H c).source := fun c => TangentBundle.trivializationAt_baseSet c
-  have hL_inj : ∀ (c x : M), x ∈ (chartAt H c).source → Function.Injective (L c x) := by
+  have hLequiv : ∀ (c x : M), x ∈ (chartAt H c).source →
+      ∃ Φ : TangentSpace I x ≃L[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)),
+        ∀ v, L c x v = Φ v := by
     intro c x hx
     have hxB : x ∈ (trivializationAt E (fun (x : M) => TangentSpace I x) c).baseSet := by
       rw [hbase]; exact hx
     let A : TangentSpace I x ≃L[ℝ] E :=
       (trivializationAt E (fun (x : M) => TangentSpace I x) c).continuousLinearEquivAt ℝ x hxB
-    have hLeq : ∀ v : TangentSpace I x, L c x v = e0 (A v) := by
-      intro v
-      simp only [hL, A, ContinuousLinearMap.comp_apply,
-        Trivialization.coe_continuousLinearEquivAt_eq _ hxB]
-      rfl
+    refine ⟨A.trans e0, fun v => ?_⟩
+    simp only [hL, A, ContinuousLinearEquiv.trans_apply,
+      Trivialization.coe_continuousLinearEquivAt_eq _ hxB]
+    rfl
+  have hL_inj : ∀ (c x : M), x ∈ (chartAt H c).source → Function.Injective (L c x) := by
+    intro c x hx
+    obtain ⟨Φ, hΦ⟩ := hLequiv c x hx
     intro u v huv
-    rw [hLeq, hLeq] at huv
-    have h1 : A u = A v := e0.injective huv
-    exact A.injective h1
+    rw [hΦ, hΦ] at huv
+    exact Φ.injective huv
   have hG_symm : ∀ (c x : M) (v w : TangentSpace I x), G c x v w = G c x w v := by
     intro c x v w
     rw [hG_apply, hG_apply, real_inner_comm]
@@ -303,18 +306,23 @@ theorem riemannianMetricExistence
     apply Finset.sum_congr rfl
     intro j _
     rw [hG_symm j x v w]
+  have exists_pos_finsupport_chart_source :
+      ∀ x : M, ∃ j ∈ ρ.finsupport x, 0 < ρ j x ∧ x ∈ (chartAt H j).source := by
+    intro x
+    obtain ⟨j, hj⟩ := ρ.exists_pos_of_mem (Set.mem_univ x)
+    have hρne : ρ j x ≠ 0 := ne_of_gt hj
+    have hjmem : j ∈ ρ.finsupport x := by
+      rw [ρ.mem_finsupport, Function.mem_support]
+      exact hρne
+    have hxSrc : x ∈ (chartAt H j).source := by
+      have hmem : x ∈ tsupport (ρ j) :=
+        subset_closure (Function.mem_support.mpr hρne)
+      exact hρ j hmem
+    exact ⟨j, hjmem, hj, hxSrc⟩
   have hpos : ∀ (x : M) (v : TangentSpace I x), v ≠ 0 → 0 < innerF x v v := by
     intro x v hv
     rw [hinnerFin]
-    obtain ⟨j₀, hj₀⟩ := ρ.exists_pos_of_mem (Set.mem_univ x)
-    have hρne : ρ j₀ x ≠ 0 := ne_of_gt hj₀
-    have hj₀mem : j₀ ∈ ρ.finsupport x := by
-      rw [ρ.mem_finsupport, Function.mem_support]
-      exact hρne
-    have hxSrc : x ∈ (chartAt H j₀).source := by
-      have hmem : x ∈ tsupport (ρ j₀) :=
-        subset_closure (Function.mem_support.mpr hρne)
-      exact hρ j₀ hmem
+    obtain ⟨j₀, hj₀mem, hj₀, hxSrc⟩ := exists_pos_finsupport_chart_source x
     have hnn : ∀ j ∈ ρ.finsupport x, 0 ≤ ρ j x * G j x v v :=
       fun j _ => mul_nonneg (ρ.nonneg j x) (hG_nonneg j x v)
     have hone : ∃ j ∈ ρ.finsupport x, 0 < ρ j x * G j x v v :=
@@ -323,17 +331,7 @@ theorem riemannianMetricExistence
   have hsingle_bound : ∀ (x j : M), x ∈ (chartAt H j).source → ρ j x ≠ 0 →
       Bornology.IsVonNBounded ℝ {v : TangentSpace I x | G j x v v < 1 / (ρ j x)} := by
     intro x j hxChart hρne
-    have hxB : x ∈ (trivializationAt E (fun (x : M) => TangentSpace I x) j).baseSet := by
-      rw [TangentBundle.trivializationAt_baseSet]
-      exact hxChart
-    let A : TangentSpace I x ≃L[ℝ] E :=
-      (trivializationAt E (fun (x : M) => TangentSpace I x) j).continuousLinearEquivAt ℝ x hxB
-    let Φ : TangentSpace I x ≃L[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) := A.trans e0
-    have hL_eq : ∀ v : TangentSpace I x, L j x v = Φ v := by
-      intro v
-      simp only [hL, Φ, A, ContinuousLinearEquiv.trans_apply,
-        Trivialization.coe_continuousLinearEquivAt_eq _ hxB]
-      rfl
+    obtain ⟨Φ, hL_eq⟩ := hLequiv j x hxChart
     have hPhi_eq : ∀ v : TangentSpace I x, G j x v v = ‖Φ v‖ ^ 2 := by
       intro v
       rw [hG_apply, hL_eq, real_inner_self_eq_norm_sq]
@@ -356,19 +354,11 @@ theorem riemannianMetricExistence
     have hmem : Φ v ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin (Module.finrank ℝ E))) (max 1 (1 / (ρ j x))) := by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact hnorm_le
-    exact ⟨Φ v, hmem, by simp [Φ]⟩
+    exact ⟨Φ v, hmem, by simp⟩
   have hbound : ∀ (b : M),
       Bornology.IsVonNBounded ℝ {v : TangentSpace I b | innerF b v v < 1} := by
     intro b
-    obtain ⟨j₀, hj₀⟩ := ρ.exists_pos_of_mem (Set.mem_univ b)
-    have hρne : ρ j₀ b ≠ 0 := ne_of_gt hj₀
-    have hj₀mem : j₀ ∈ ρ.finsupport b := by
-      rw [ρ.mem_finsupport, Function.mem_support]
-      exact hρne
-    have hxSrc : b ∈ (chartAt H j₀).source := by
-      have hmem : b ∈ tsupport (ρ j₀) :=
-        subset_closure (Function.mem_support.mpr hρne)
-      exact hρ j₀ hmem
+    obtain ⟨j₀, hj₀mem, hj₀, hxSrc⟩ := exists_pos_finsupport_chart_source b
     have hsub : {v : TangentSpace I b | innerF b v v < 1} ⊆
         {v : TangentSpace I b | G j₀ b v v < 1 / (ρ j₀ b)} := by
       intro v hv
@@ -382,7 +372,7 @@ theorem riemannianMetricExistence
       rw [lt_div_iff₀ hj₀]
       rw [mul_comm]
       exact hlt
-    exact Bornology.IsVonNBounded.subset hsub (hsingle_bound b j₀ hxSrc hρne)
+    exact Bornology.IsVonNBounded.subset hsub (hsingle_bound b j₀ hxSrc hj₀.ne')
   have hG_on : ∀ (j : M), ContMDiffOn I
       (I.prod (modelWithCornersSelf ℝ (E →L[ℝ] E →L[ℝ] ℝ))) (⊤ : ℕ∞)
       (fun y => Bundle.TotalSpace.mk' (E →L[ℝ] E →L[ℝ] ℝ) y (G j y))

@@ -29,7 +29,7 @@ namespace MathlibExt.AlgebraicGeometry.LogCanonicalThresholdACCOWR3472Problem008
 /-!
 Source: L. Ein (with T. de Fernex and M. Mustaţă), in Kommutative Algebra, Oberwolfach Reports 6
 (2009), no. 22, p. 1182, Theorem 0.1, DOI 10.4171/OWR/2009/22. UnsolvedMath record UM-30001238
-(`OWR-3472-008`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-3472-008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 De Fernex, Ein and Mustaţă recall (Section 2, after de Fernex-Mustaţă, Proposition 3.3) that for `n
 ≥ 1` the source's set `T_n^sm` equals `{lct₀(a) | a ⊆ (x₁, …, xₙ) ⊂ k[x₁, …, xₙ]}`; the statement
@@ -43,9 +43,12 @@ strictly increasing sequence.
 
 open MeasureTheory
 
-/-- The log canonical threshold at the origin of the ideal `(f₁, …, f_r) ⊆ ℂ[x₁, …, xₙ]`, in its
-analytic form: the supremum of the `c ≥ 0` for which `(∑ |f_i|²)^{-c}` is integrable on some ball
-around the origin. -/
+/-- The real-valued analytic threshold at the origin of the ideal `(f₁, …, f_r) ⊆ ℂ[x₁, …, xₙ]`:
+the supremum in `ℝ` of the `c ≥ 0` for which `(∑ |f_i|²)^{-c}` is integrable on some ball around
+the origin, which is `0` when these `c` are unbounded (the convention of `sSup` on `ℝ`). It agrees
+with the log canonical threshold `lct₀` for nonzero ideals vanishing at the origin, but not for
+the unit ideal: for `n = r = 1` and `f₁ = 1` every `c ≥ 0` qualifies, so the value is `0`, while
+`lct₀` of the unit ideal is `+∞`. -/
 noncomputable def lctAtOrigin {n r : ℕ} (f : Fin r → MvPolynomial (Fin n) ℂ) : ℝ :=
   sSup {c : ℝ | 0 ≤ c ∧ ∃ ε > 0, IntegrableOn
     (fun z : Fin n → ℂ => (∑ i, ‖MvPolynomial.eval z (f i)‖ ^ 2) ^ (-c)) (Metric.ball 0 ε)}

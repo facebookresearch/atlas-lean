@@ -2,6 +2,7 @@
 
 A weakest-precondition-style calculus for the expected run-time of probabilistic programs with probabilistic assignments, probabilistic guards and demonic nondeterminism: the transformer, its soundness for an operational Markov decision process semantics, invariant-based proof rules for loops, and its relation to Nielson's calculus for deterministic programs.
 
+- [Demonic one-step cost](demonic-step-cost.md)
 - [Probabilistic programs with a run-time model](probabilistic-programs-with-a-run-time-model.md)
 - [Run-times](run-times.md)
 - [Expected run-time transformer](expected-run-time-transformer.md)
@@ -9,6 +10,8 @@ A weakest-precondition-style calculus for the expected run-time of probabilistic
 - [Continuity of the expected run-time transformer](continuity-of-the-expected-run-time-transformer.md)
 - [Characteristic functional of a loop](characteristic-functional-of-a-loop.md)
 - [Expected reward of reaching a target in a Markov decision process](expected-reward-of-reaching-a-target-in-a-markov-decision-process.md)
+- [Expected target reward when the first-hit weight sums have infimum one](expected-target-reward-eq-i-sup-of-i-inf.md)
+- [Expected target reward when the first-hit weight sums do not have infimum one](expected-target-reward-eq-top-of-i-inf-n.md)
 - [Operational Markov decision process of a probabilistic program](operational-markov-decision-process-of-a-probabilistic-program.md)
 - [Soundness of the expected run-time transformer](soundness-of-the-expected-run-time-transformer.md)
 - [Upper invariants bound expected run-times](upper-invariants-bound-expected-run-times.md)
