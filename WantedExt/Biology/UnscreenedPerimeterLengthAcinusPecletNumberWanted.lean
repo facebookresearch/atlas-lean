@@ -17,18 +17,40 @@ public import Mathlib.Basic.Real.Basic
 
 namespace WantedExt.Biology.UnscreenedPerimeterLengthAcinusPecletNumberWanted
 
-/-- Oxygen membrane permeability for dimensionless water/gas partition coefficient `β`,
-membrane diffusivity `D_water` and membrane thickness `τ`. -/
+/-- The oxygen membrane permeability `W = β * D_water / τ`, for dimensionless water/gas partition
+coefficient `β` (molecules per unit water volume per molecule per unit gas volume), oxygen
+diffusivity `D_water` in the membrane and membrane thickness `τ`. Here every parameter is a real
+number and a quotient with zero denominator is read as `0`, so `W = 0` when `τ = 0`.
+
+Source: B. Sapoval, M. Filoche and E. R. Weibel, "Smaller is better—but not too small: A physical
+scale for the design of the mammalian pulmonary acinus", Proceedings of the National Academy of
+Sciences 99(16) (2002), 10411–10416, https://doi.org/10.1073/pnas.122352499, section "The
+Phenomenon of Diffusion Screening in Acinar Airways". -/
 noncomputable def membranePermeability (β D_water τ : ℝ) : ℝ :=
   β * D_water / τ
 
-/-- Unscreened perimeter length for oxygen diffusivity `D_air` in air and membrane
-permeability determined by `β`, `D_water` and `τ`. -/
+/-- The unscreened perimeter length `Λ = D_air / W`, for oxygen diffusivity `D_air` in air and
+membrane permeability `W = membranePermeability β D_water τ = β * D_water / τ`. Here every
+parameter is a real number and a quotient with zero denominator is read as `0`, so `Λ = 0` when
+`W = 0`.
+
+Source: B. Sapoval, M. Filoche and E. R. Weibel, "Smaller is better—but not too small: A physical
+scale for the design of the mammalian pulmonary acinus", Proceedings of the National Academy of
+Sciences 99(16) (2002), 10411–10416, https://doi.org/10.1073/pnas.122352499, section "The
+Phenomenon of Diffusion Screening in Acinar Airways". -/
 noncomputable def unscreenedPerimeterLength (D_air β D_water τ : ℝ) : ℝ :=
   D_air / membranePermeability β D_water τ
 
-/-- Acinus Péclet number at generation `Z`, with last generation `Z_max`, mean air velocity
-`U Z`, mean acinar duct length `ductLength` and oxygen diffusivity `D_air` in air. -/
+/-- The acinus Péclet number `P_a = U Z * (Z_max - Z) * ductLength / D_air` at generation `Z`, with
+last generation `Z_max`, mean air velocity `U Z` at generation `Z`, mean acinar duct length
+`ductLength` and oxygen diffusivity `D_air` in air. Here `Z_max - Z` is natural-number subtraction,
+which is `0` when `Z > Z_max`, and a quotient with zero denominator is read as `0`, so `P_a = 0`
+when `D_air = 0`.
+
+Source: B. Sapoval, M. Filoche and E. R. Weibel, "Smaller is better—but not too small: A physical
+scale for the design of the mammalian pulmonary acinus", Proceedings of the National Academy of
+Sciences 99(16) (2002), 10411–10416, https://doi.org/10.1073/pnas.122352499, section "The Acinus
+Peclet Number and the Allometric Behavior of the Metabolic Rates". -/
 noncomputable def acinusPecletNumber (D_air : ℝ) (U : ℕ → ℝ)
     (Z Z_max : ℕ) (ductLength : ℝ) : ℝ :=
   U Z * ((Z_max - Z : ℕ) : ℝ) * ductLength / D_air
