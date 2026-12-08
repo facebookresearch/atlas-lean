@@ -6,7 +6,7 @@ For every integer $r \ge 1$, there exist constants $c_r > 0$ and $\gamma(r) > 0$
 
 $$D(G) \ge c_r |G|^{\gamma(r)}.$$
 
-Landazuri and Seitz determined explicit polynomial lower bounds in $q$ for every untwisted and twisted Chevalley family (with refined constants and exact small-$q$ exceptions tabulated by Seitz and Zalesskii). Because $|G| = \Theta_r(q^{\dim \mathbf{G}})$, every bounded-rank family of finite simple groups of Lie type is strongly quasirandom.
+Landazuri and Seitz determined explicit polynomial lower bounds in $q$ for every untwisted and twisted Chevalley family (with refined constants and exact small-$q$ exceptions tabulated by Seitz and Zalesskii).
 
 ## Depends on
 

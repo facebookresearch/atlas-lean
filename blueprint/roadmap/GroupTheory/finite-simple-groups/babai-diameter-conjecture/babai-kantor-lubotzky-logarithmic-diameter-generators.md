@@ -6,8 +6,6 @@ There exists an absolute constant $C > 0$ such that every non-abelian finite sim
 
 $$\mathrm{diam}\bigl(\mathrm{Cay}(G, S)\bigr) \le C \log |G|.$$
 
-Up to the constant $C$, this matches the information-theoretic Moore lower bound $\Omega(\log |G|)$ for bounded-degree Cayley graphs, establishing the existential counterpart to Babai's worst-case diameter conjecture.
-
 ## Depends on
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
