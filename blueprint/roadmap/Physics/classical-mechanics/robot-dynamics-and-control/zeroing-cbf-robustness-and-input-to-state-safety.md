@@ -18,11 +18,13 @@ Put $\beta(r) = -\alpha(-r)$ and $\gamma = \beta^{-1} \circ \iota$.
 
 **Theorem (Kolathaya–Ames).** For every disturbance with $\|d\|_\infty \le \bar d$, the set $C_d = \{x \in D : h(x) + \gamma(\|d\|_\infty) \ge 0\}$ is forward invariant. In particular, for $\alpha(r) = \lambda r$ with $\lambda > 0$, $C_d = \{x : h(x) + \frac{1}{\lambda}\iota(\|d\|_\infty) \ge 0\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
