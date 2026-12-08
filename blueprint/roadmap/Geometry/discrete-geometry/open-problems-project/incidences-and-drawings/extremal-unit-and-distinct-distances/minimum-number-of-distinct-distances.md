@@ -1,4 +1,4 @@
-# Minimum number of distinct distances
+# TOPP 39: bounds for the minimum number of distinct distances
 
 Let $P$ be a set of $n$ distinct points of Euclidean $\mathbb R^d$, with $n\ge 0$ and $d\ge 1$. In the convention of TOPP 39, put
 
@@ -19,11 +19,11 @@ The question does not assume any particular bound.
 
 ## Expansion
 
-The set in $g_d(P)$ includes zero: for a nonempty $P$, its cardinality is one larger than the count restricted to distinct sites. Keep the same convention when comparing bounds.
+TOPP permits $u=v$; for nonempty $P$ the distance set therefore includes zero. Use this convention when stating bounds.
 
 ## Remarks
 
-For planar sets, Guth and Katz prove a lower bound $c n/\log n$ for some $c>0$ and sufficiently large $n$. This is a lower bound on the number of distance values, not on the number of pairs realizing distance one.
+The source's claims beyond the statement above. Guth and Katz (2015, Abstract): “a set of $N$ points in ${\bf R}^2$ has at least $c{N \over \log N}$ distinct distances”.
 
 ## Sources
 
