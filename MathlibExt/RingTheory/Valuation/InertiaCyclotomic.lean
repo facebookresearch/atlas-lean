@@ -1104,8 +1104,8 @@ end KummerDescent
 fixing a primitive `p ^ N`-th root of unity `ζ` also fixes `w`, and every
 inertia element fixes `w ^ (p ^ N)`, then some `w'` fixed by the whole
 inertia subgroup satisfies `w' ^ (p ^ N) = w ^ (p ^ N)`. The odd prime
-hypothesis supplies an inertia element acting by squaring on roots of
-unity, which forces the Kummer cocycle to be a coboundary. -/
+hypothesis supplies an inertia element acting by squaring on the `p ^ N`-th
+roots of unity, which forces the Kummer cocycle to be a coboundary. -/
 public theorem exists_inertia_fixed_and_pow_eq_pow_of_isPrimitiveRoot
     (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ)
     (P : ValuationSubring (AlgebraicClosure ℚ)) (hP : P.LiesOverPrime p)
