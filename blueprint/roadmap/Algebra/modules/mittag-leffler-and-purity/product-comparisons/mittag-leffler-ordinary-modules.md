@@ -12,7 +12,7 @@ The definition imposes neither flatness nor countability on $M$, $R$ or $N$.
 
 - [The Stacks Project, Algebra, intrinsic Mittag–Leffler condition](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L20846-L20867)
 - [The Stacks Project, Algebra, Mittag–Leffler module definition](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L20952-L20958)
-- [Angeleri Hügel and Herbera, Mittag-Leffler conditions on modules, Theorem 5.1(3), with all test modules](https://arxiv.org/pdf/0704.3690v1#page=21)
+- Lidia Angeleri Hügel and Dolors Herbera, [*Mittag-Leffler Conditions on Modules*](https://ddd.uab.cat/pub/artpub/2008/115171/indunimatjou_a2008v57n5p2459.pdf#page=25), *Indiana University Mathematics Journal* 57(5) (2008), 2459–2517. Theorem 5.1(1), (3), pp. 2483–2484, with the class of all finitely presented modules and all test modules. The proof refers to Proposition 4.4 on p. 2485; the proof of (3)⇒(2) in that proposition is on p. 2480.
 
 ## Depends on
 

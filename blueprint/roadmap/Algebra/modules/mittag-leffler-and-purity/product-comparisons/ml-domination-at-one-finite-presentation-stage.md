@@ -15,10 +15,14 @@ $g:M_i\to Q$. The image of $g$ is finitely generated since $M_i$ has a
 finite free presentation, so $\operatorname{coker}g=Q/\operatorname{im}g$
 is finitely presented. Since $f_i$ dominates $g$, it factors as $f_i=hg$
 through $Q$. Lift $h:Q\to M$ through a stage; after taking an upper bound
-this is $h':Q\to M_k$ with $k\ge i$. The stage maps $h'g$ and $u_{ik}$
-are equal in the colimit. Use the common-stage equality for maps from the
-finitely presented $M_i$ to find $j\ge k$ where they agree. Thus
-$u_{ij}=(u_{kj}h')g$ and it dominates $f_i$ uniformly in the test module.
+this is $h':Q\to M_k$ with $k\ge i$ and $h=f_kh'$. Then
+$f_kh'g=f_i=f_ku_{ik}$. Since $M_i$ is finitely presented, equality in
+$\operatorname{colim}_t\operatorname{Hom}_R(M_i,M_t)$ gives one $j\ge k$
+with $u_{kj}h'g=u_{kj}u_{ik}=u_{ij}$. Thus $u_{ij}$ is the postcomposition
+of $g$ by $u_{kj}h'$. For every test module $N$, the kernel of
+$g\otimes_R 1_N$ is contained in that of $u_{ij}\otimes_R 1_N$;
+$g$ dominates $f_i$, so $u_{ij}$ dominates $f_i$ at this same $j$ for all $N$.
+The other inclusion follows from $f_i=f_ju_{ij}$.
 
 Conversely, for $f:P\to M$ with $P$ finitely presented write $f=f_i b$ using
 a stage factorization, and choose $j$ as in the stage criterion. Precomposing
@@ -28,11 +32,12 @@ so $g=u_{ij}b$ is the required intrinsic witness.
 ## Sources
 
 - [The Stacks Project, Algebra, equivalence of the intrinsic and stage conditions](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L20846-L20904)
-- [Angeleri Hügel and Herbera, Mittag-Leffler conditions on modules, Theorem 5.1(2)–(3)](https://arxiv.org/pdf/0704.3690v1#page=21)
+- Lidia Angeleri Hügel and Dolors Herbera, [*Mittag-Leffler Conditions on Modules*](https://ddd.uab.cat/pub/artpub/2008/115171/indunimatjou_a2008v57n5p2459.pdf#page=22), *Indiana University Mathematics Journal* 57(5) (2008), 2459–2517. Theorem 5.1(2)–(3), pp. 2483–2484, specialized to all test modules; its proof refers to Proposition 4.4 on p. 2485. The proof of Proposition 4.4, (3)⇒(2), p. 2480, gives the later-stage equality and the postcomposition step (Lemma 4.2(2), p. 2478).
 
 ## Depends on
 
 - [Mittag–Leffler ordinary modules](mittag-leffler-ordinary-modules.md)
+- [Universal tensor kernel domination](../purity-and-domination/universal-tensor-kernel-domination.md)
 - [Directed systems of ordinary modules](../directed-models/directed-systems-of-ordinary-modules.md)
 - [Direct sum quotient model for module colimits](../directed-models/direct-sum-quotient-model-for-module-colimits.md)
 - [Kernel presentation agrees with finite free presentation over a ring](../../coherence-and-products/tensor-tests/kernel-presentation-and-finite-free-ladder.md)
