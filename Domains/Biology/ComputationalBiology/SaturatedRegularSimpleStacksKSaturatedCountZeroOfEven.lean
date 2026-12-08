@@ -761,8 +761,10 @@ private theorem odd_optSet_nonempty (t : ℕ) : (optSet (2 * t + 1) t).Nonempty 
   rw [hQ0]
   exact Finset.mem_singleton_self Q0
 
-/-- For even `j`, the fiber over `(0, j)` is a singleton: both sides are optimal on odd
-numbers of positions, hence unique. -/
+/-- For even `n` and even `j` with `2 ≤ j ≤ n - 2`, the stacks on `n` positions with the
+largest number `n / 2 - 1` of pairs that contain `(0, j)` form a singleton: both sides have
+an odd number of positions and carry their maximum number of pairs, so each side is the
+unique optimal stack. -/
 private theorem even_pairSet_card_one (n c j : ℕ) (hn : Even n) (hjev : Even j)
     (hj2 : 2 ≤ j) (hjn : j + 2 ≤ n) (hc : n / 2 = c + 1) :
     (pairSet n c j).card = 1 := by
