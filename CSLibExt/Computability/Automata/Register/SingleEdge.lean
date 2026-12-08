@@ -20,7 +20,7 @@ with initially empty registers can recognize it: on the first letter the only av
 arguments of a relation test are the letter itself, and the edge relation is irreflexive.
 
 This distinguishes orbit-finite deterministic automata from syntactic register automata over a
-nonhomogeneous signature. In particular, when interpreting the Myhill–Nerode characterization
+nonhomogeneous structure. In particular, when interpreting the Myhill–Nerode characterization
 in §5 of Klin, Lasota and Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
 Deterministic, for Data Languages* (FoSSaCS 2021), oligomorphicity alone does not suffice for
 the converse with quantifier-free register guards. The example does not contradict either
@@ -34,15 +34,21 @@ namespace Cslib.Automata.Register.SingleEdge
 open Cslib.Nominal Cslib.Language
 open scoped Pointwise
 
-/-- One binary edge symbol, without any constant or unary symbols naming its endpoints. -/
+/-- **Signature with a single binary edge symbol.**
+
+Relational signature having a single binary symbol `edge` and no constants or unary symbols. -/
 inductive EdgeSig : ℕ → Type
   | edge : EdgeSig 2
 
-/-- The countably infinite structure with one directed edge, from `0` to `1`. -/
+/-- **The structure on `ℕ` with sole directed edge `0 → 1`.**
+
+Relational structure over `EdgeSig` with carrier `ℕ` whose only edge is `(0, 1)`. -/
 def atoms : RelStructure EdgeSig ℕ where
   interp | .edge, v => v 0 = 0 ∧ v 1 = 1
 
-/-- The unit-labeled data language whose only member is the one-letter word at the source. -/
+/-- **Singleton language of the one-letter source word.**
+
+The unit-labeled data language `{[((), 0)]}` containing only the one-letter word at atom `0`. -/
 def sourceLanguage : Language (Unit × ℕ) := {[((), 0)]}
 
 private theorem fixesEnds (g : RelAut atoms) : g.toEquiv 0 = 0 ∧ g.toEquiv 1 = 1 := by
@@ -60,9 +66,13 @@ private def liftFixing (p : Equiv.Perm ℕ) (h0 : p 0 = 0) (h1 : p 1 = 1) : RelA
 
 private def pad {n : ℕ} (v : Fin n → ℕ) : Fin (n + 2) → ℕ := Fin.cons 0 (Fin.cons 1 v)
 
-/-- Prepending the endpoints injects the orbits of `n`-tuples into the equality orbits of
-`(n + 2)`-tuples. In particular the single-edge structure is oligomorphic. -/
+/-- **Oligomorphicity of the single-edge structure.**
+
+For every `n`, the automorphisms of the single-edge structure `atoms` (sole edge `0 → 1` on `ℕ`)
+have finitely many orbits on `n`-tuples. -/
 theorem oligomorphic : Oligomorphic atoms := by
+  -- Prepending the endpoints `0` and `1` injects `n`-tuple orbits into `(n + 2)`-tuple equality
+  -- orbits.
   intro n
   let E := RelAut (eqStructure ℕ)
   let _ : Finite (MulAction.orbitRel.Quotient E (Fin (n + 2) → ℕ)) :=
@@ -94,10 +104,14 @@ private def expanded {X : Type} (B : LabeledSubstructure ℕ X) :
   carrier := insert 0 (insert 1 B.carrier)
   label a := (mark a.1, if h : a.1 ∈ B.carrier then some (B.label ⟨a.1, h⟩) else none)
 
-/-- Finite labeled substructures are well-quasi-ordered by restrictions of automorphisms.
-Include both endpoints in every domain with distinct labels, recording absence by `none`;
-then use the labeled WQO of pure equality atoms. -/
+/-- **Well-quasi-ordering of finite labeled substructures of the single-edge structure.**
+
+For every finite label set `X`, the finite `X`-labeled substructures of the single-edge structure
+`atoms` (sole edge `0 → 1` on `ℕ`) are well-quasi-ordered by label-preserving restrictions of
+automorphisms. -/
 theorem admitsWQO : AdmitsWQO atoms := by
+  -- Include both endpoints in every domain with distinct tags, recording absence by `none`, then
+  -- transfer Dickson's WQO from pure equality atoms.
   classical
   intro X _ seq
   obtain ⟨i, j, hij, p, hm, hl⟩ :=
@@ -123,7 +137,10 @@ theorem admitsWQO : AdmitsWQO atoms := by
   exact ⟨i, j, hij, liftFixing p.toEquiv h0 h1,
     fun b hb => (hlabel b hb).choose, fun b hb => (hlabel b hb).choose_spec⟩
 
-/-- Every automorphism fixes the unique accepted word. -/
+/-- **Equivariance of the one-word source language.**
+
+Over the single-edge structure `atoms` (sole edge `0 → 1` on `ℕ`), `sourceLanguage` is invariant
+under every automorphism. -/
 theorem sourceLanguage_equivariant : IsEquivariantLang (RelAut atoms) sourceLanguage := by
   intro g
   have hs : actWord g [((), 0)] = [((), 0)] := by
@@ -144,10 +161,13 @@ private theorem dead {u : List (Unit × ℕ)} (hu : u ≠ []) (hn : u ≠ [((), 
     have hpos : 0 < u.length := List.length_pos_iff.mpr hu
     omega
 
-/-- All residuals are represented by `[]`, `[0]`, or `[1]`. Thus the Nerode quotient is
-finite even before taking the quotient by atom permutations. -/
+/-- **Finiteness of the Nerode quotient of the one-word source language.**
+
+The Nerode quotient `DataNerodeClass sourceLanguage sourceLanguage_equivariant` of the one-word
+source language is finite. -/
 theorem finite_nerodeClass :
     Finite (DataNerodeClass sourceLanguage sourceLanguage_equivariant) := by
+  -- Every Nerode class is represented by `[]`, `[((), 0)]`, or `[((), 1)]`.
   classical
   let cl := DataNerodeClass.mkClass (hL := sourceLanguage_equivariant)
   let R : Finset (DataNerodeClass sourceLanguage sourceLanguage_equivariant) :=
@@ -184,14 +204,21 @@ private theorem uniformGuard {r : ℕ} (x y : ℕ) (φ : QFFormula EdgeSig r) :
   | and _ _ i j => exact and_congr i j
   | or _ _ i j => exact or_congr i j
 
-/-- From empty registers a guard has the same truth value on every input atom. -/
+/-- **Uniformity of quantifier-free guards from empty registers over single-edge atoms.**
+
+Over the single-edge structure `atoms` on `ℕ` whose only edge is `0 → 1`, every quantifier-free
+guard `φ` has the same partial truth value from empty registers on any two input atoms `x` and
+`y`. -/
 theorem same_empty_guard {r : ℕ} (x y : ℕ) (φ : QFFormula EdgeSig r) :
     QFFormula.evalPartial atoms (fun _ => none) x φ ↔
       QFFormula.evalPartial atoms (fun _ => none) y φ :=
   and_congr_right fun _ => uniformGuard x y φ
 
-/-- If a register automaton accepts one one-letter word it accepts all one-letter words with
-that label. This is a property of the syntactic guards, not of the automorphism group. -/
+/-- **One-letter acceptance depends only on the label over single-edge atoms.**
+
+For any register automaton with quantifier-free guards and initially empty registers over the
+single-edge structure `atoms` on `ℕ` (whose only edge is `0 → 1`), acceptance of `[(s, x)]` is
+equivalent to acceptance of `[(s, y)]` for every `x, y : ℕ`. -/
 theorem mem_singleton_iff {S Q : Type*} {r : ℕ} (A : RegisterAutomaton atoms S Q r)
     (s : S) (x y : ℕ) : [(s, x)] ∈ A.language ↔ [(s, y)] ∈ A.language := by
   suffices h : ∀ a b : ℕ, [(s, a)] ∈ A.language → [(s, b)] ∈ A.language from ⟨h x y, h y x⟩
@@ -205,7 +232,11 @@ theorem mem_singleton_iff {S Q : Type*} {r : ℕ} (A : RegisterAutomaton atoms S
       ⟨t, ht, hsrc, hlab, hdst, (same_empty_guard a b t.guard).mp hg, rfl⟩
     exact ⟨d, ⟨q, hq, .cons hy (.nil _)⟩, ha⟩
 
-/-- No register automaton over this signature recognizes the source-word language. -/
+/-- **Nonrecognizability of the source language by nondeterministic register automata.**
+
+Over the single-edge structure `atoms` on `ℕ` whose only edge is `0 → 1`, no nondeterministic
+register automaton with quantifier-free guards and initially empty registers recognizes
+`sourceLanguage`. -/
 theorem not_nraRecognizable : ¬IsNRARecognizable atoms sourceLanguage := by
   rintro ⟨r, _, Q, _, A, heq⟩
   have h0 : [((), 0)] ∈ A.language := by rw [heq]; rfl
@@ -214,8 +245,11 @@ theorem not_nraRecognizable : ¬IsNRARecognizable atoms sourceLanguage := by
   change [((), (1 : ℕ))] = [((), 0)] at h1
   cases h1
 
-/-- An oligomorphic atom structure and an equivariant language with a finite Nerode quotient
-do not in general give a deterministic register automaton with quantifier-free guards. -/
+/-- **Orbit-finite Nerode quotient without deterministic register recognition over `0 → 1`.**
+
+Over the single-edge structure `atoms` on `ℕ` whose only edge is `0 → 1`, `sourceLanguage` has an
+orbit-finite Myhill–Nerode quotient yet is not recognized by any deterministic register automaton
+with quantifier-free guards and initially empty registers. -/
 theorem orbitFinite_nerodeClass_not_draRecognizable :
     OrbitFinite (RelAut atoms) ℕ (Set.univ : Set
       (DataNerodeClass sourceLanguage sourceLanguage_equivariant)) ∧
