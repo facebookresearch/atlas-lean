@@ -14,3 +14,6 @@ Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic re
 - [Pseudoholomorphic curves and Gromov–Witten theory](pseudoholomorphic-curves-and-gromov-witten-theory/README.md)
 - [Floer theory and Fukaya categories](floer-theory-and-fukaya-categories/README.md)
 - [Contact topology](contact-topology/README.md)
+- [Exact and wrapped Fukaya categories](exact-and-wrapped-fukaya-categories/README.md)
+- [Open–closed maps and generation criteria](open-closed-maps-and-generation-criteria/README.md)
+- [Computable homological mirror symmetry](computable-homological-mirror-symmetry/README.md)
