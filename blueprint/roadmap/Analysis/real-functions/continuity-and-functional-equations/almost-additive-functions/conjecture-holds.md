@@ -1,4 +1,4 @@
-# Almost additive functions agree almost everywhere with additive functions
+# Almost additive functions agreeing almost everywhere with additive functions, as a statement
 
 Let
 $f : \mathbb{R} \to \mathbb{R}$ satisfy $f(x + y) = f(x) + f(y)$ for almost every
