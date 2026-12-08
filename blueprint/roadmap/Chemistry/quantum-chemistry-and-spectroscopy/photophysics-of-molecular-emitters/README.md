@@ -3,7 +3,9 @@
 The kinetic and spectroscopic models that quantify light emission by designed molecules: absorbance, excited-state lifetimes and quantum yields, quenching, resonance energy transfer, delayed fluorescence and optical gain.
 
 - [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
+- [Excited State Lifetime](excited-state-lifetime-2.md)
 - [Lifetime of an excited state](excited-state-lifetime.md)
+- [Radiative Lifetime](radiative-lifetime.md)
 - [Quantum yield of a photophysical process](quantum-yield-of-a-photophysical-process.md)
 - [Branching of competing first-order decay channels](branching-of-competing-decay-channels.md)
 - [Stern–Volmer fluorescence quenching](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/stern-volmer-quenching.md)
