@@ -4,7 +4,12 @@ Read mappers, assemblers and metagenomic classifiers index a sequence by a spars
 
 - [Local k-mer selection methods and their densities](local-k-mer-selection-methods-and-their-densities.md)
 - [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md)
-- [Charged contexts and the energy of a random minimizer](charged-contexts-and-the-energy-of-a-random-minimizer.md)
+- [Counting selected positions by charged contexts](counting-selected-positions-by-charged-contexts.md)
+- [Closed formula for the energy of a context](closed-formula-for-the-energy-of-a-context.md)
+- [Expected selections of a random minimizer](expected-selections-of-a-random-minimizer.md)
+- [Density of a random minimizer when context k-mers are distinct](density-of-a-random-minimizer-when-context-k-mer.md)
+- [Probability bound for energy saver contexts](probability-bound-for-energy-saver-contexts.md)
+- [Probability bound for energy spender contexts](probability-bound-for-energy-spender-contexts.md)
 - [Universal sets and asymptotically optimal minimizer density](universal-sets-and-asymptotically-optimal-minimizer-density.md)
 - [When minimizers can reach density O(1/w)](asymptotic-optimality-condition-for-minimizers.md)
 - [Density limit of minimizer schemes for large windows](density-limit-of-minimizer-schemes-for-large-windows.md)
