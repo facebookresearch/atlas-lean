@@ -6,18 +6,12 @@ Let $X$ be an arbitrary set and $f : X \times [0,1] \to \mathbb{R}$. Put $V(t) =
 - if $t < 1$ and $V$ has a right derivative at $t$, then $V'(t+) \ge f_t(x^*,t)$;
 - if $t \in (0,1)$ and $V$ is differentiable at $t$, then $V'(t) = f_t(x^*,t)$.
 
-## Proof sketch
+## Expansion
 
-For every $t' \in [0,1]$, $f(x^*,t') - f(x^*,t) \le V(t') - V(t)$, because $f(x^*,t') \le V(t')$ and $f(x^*,t) = V(t)$. Divide by $t' - t$ and let $t' \to t$ from the right and from the left.
-
-## Depends on
+Statement prerequisites:
 
 - [Value function](../../multivariable-calculus/the-smooth-envelope-theorem/value-function.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
