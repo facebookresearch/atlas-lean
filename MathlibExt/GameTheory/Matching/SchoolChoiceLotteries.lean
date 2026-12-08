@@ -43,7 +43,6 @@ who both risk a worse school than `c` have the same probability of `c`.
 
 * `isStable_of_isExAnteStable_induced`: every matching in the support of a lottery that induces an
   ex ante stable random matching is stable.
-* `isExAnteStable_matchingMatrix_iff`: for a matching, ex ante stability is stability.
 
 ## Implementation notes
 
@@ -55,9 +54,11 @@ students to schools, summing to one and vanishing off the matchings. The strict 
 the indifference part `i ∼_c j` of a weak priority are `Problem.HigherPriority` and
 `Problem.EqualPriority`.
 
-Public helpers: `Problem.HigherPriority`, `Problem.EqualPriority`, `matchingMatrix`,
-`isRandomMatching_matchingMatrix_iff`, `exists_isMatching_of_isRandomMatching` and
-`isRandomMatching_induced`.
+Public helpers: `Problem.HigherPriority`, `Problem.EqualPriority`,
+`Problem.not_higherPriority_self`, `matchingMatrix`, `isRandomMatching_matchingMatrix_iff`,
+`exists_isMatching_of_isRandomMatching`, `isRandomMatching_induced` and
+`isExAnteStable_matchingMatrix_iff`, the last stating that for a matching, ex ante stability is
+stability.
 
 ## References
 
@@ -330,13 +331,8 @@ theorem isStable_of_isExAnteStable_induced {lam : (I → C) → ℝ} {ρ : I →
 
 end Lotteries
 
-/-- **For a matching, ex ante stability is stability.** In a school-choice problem, the matrix of
-an assignment `μ` of schools to students, with entry `1` when `μ_i = c` and `0` otherwise, is ex
-ante stable if and only if `μ` is stable.
-
-Source: O. Kesten and M. U. Ünver, "A theory of school-choice lotteries", *Theoretical Economics*
-10 (2015), 543–595, Section 4.2 (ex ante stability and stability are equivalent for
-deterministic matchings). -/
+-- For a matching, ex ante stability is stability: the matrix of an assignment `μ` of schools to
+-- students is ex ante stable if and only if `μ` is stable (Kesten and Ünver 2015, Section 4.2).
 theorem isExAnteStable_matchingMatrix_iff (μ : I → C) :
     IsExAnteStable P (matchingMatrix μ) ↔ IsStable P μ := by
   constructor
