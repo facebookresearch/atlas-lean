@@ -93,9 +93,9 @@ theorem isCorrectable_locatedErrorSpace_of_distance {P : Op n} (hP : Pᴴ = P) (
       smul_smul]
   exact hf.of_forall_mem_span fun E => E.property
 
-/-- If one recovery corrects all Pauli errors on at most `t` positions not specified in advance,
-then the code has distance at least `2 * t + 1`. Split the support of each Pauli in two before
-applying the necessary Knill–Laflamme conditions. -/
+/-- Let `P` be an orthogonal projector ($P^{\mathsf H} = P$ and $P P = P$) on `n` qubits. If the
+Pauli operators $X^a Z^b$ of weight at most `t` are correctable on the code, all by one recovery
+channel, then the code has distance at least $2t + 1$. -/
 theorem hasDistanceAtLeast_of_unknownErrors {P : Op n} (hP : Pᴴ = P) (hPP : P * P = P)
     {t : ℕ} (h : IsCorrectable P (fun e : {e : (Bits n) × (Bits n) //
       pauliWeight e.1 e.2 ≤ t} => pauli e.1.1 e.1.2)) : HasDistanceAtLeast P (2 * t + 1) := by
@@ -131,8 +131,10 @@ theorem hasDistanceAtLeast_of_unknownErrors {P : Op n} (hP : Pᴴ = P) (hPP : P 
   have he := congrArg (fun X : Op n => CSS.sign (left b ⬝ᵥ a) • X) hc
   simpa only [smul_smul, sign_mul_self, one_smul] using he
 
-/-- Correction of `t` errors at unknown positions implies correction of `2t` located erasures,
-with one common recovery on the full linear error space for each specified set of locations. -/
+/-- Let `P` be an orthogonal projector ($P^{\mathsf H} = P$ and $P P = P$) on `n` qubits such that
+the Pauli operators $X^a Z^b$ of weight at most `t` are correctable on the code, all by one
+recovery channel, and let `L` be a set of at most $2t$ qubits. Then every matrix in the space
+`locatedErrorSpace` at `L` is correctable on the code, all by one recovery channel. -/
 theorem isCorrectable_two_mul_located_of_unknownErrors {P : Op n} (hP : Pᴴ = P)
     (hPP : P * P = P) {t : ℕ} (h : IsCorrectable P (fun e : {e : (Bits n) × (Bits n) //
       pauliWeight e.1 e.2 ≤ t} => pauli e.1.1 e.1.2)) (L : Finset (Fin n))
