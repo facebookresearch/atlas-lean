@@ -189871,6 +189871,8 @@
 "WantedExt.Biology.ContinuousWagnerWanted.rollingMean": "7dd3670c9a5bba24",
 "WantedExt.Biology.ContinuousWagnerWanted.rollingVariation": "2918b7edbf375ffb",
 "WantedExt.Biology.ContinuousWagnerWanted.trajectory": "c897b03e00639836",
+"WantedExt.Biology.ConvenienceRateLawWanted.activationFactor": "0b37ae6d47db07ee",
+"WantedExt.Biology.ConvenienceRateLawWanted.convenience_rate_law": "d2b58e7d93e43878",
 "WantedExt.Biology.ConvexColoringRecursionWanted.Child": "807ec9788e8c1841",
 "WantedExt.Biology.ConvexColoringRecursionWanted.Coloring": "36912a2cb86acf04",
 "WantedExt.Biology.ConvexColoringRecursionWanted.ConnectedVertices": "93cbfd6b00ea3b1b",
