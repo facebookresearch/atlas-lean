@@ -59,7 +59,7 @@ theorem sPartial_not_resolved : ¬Resolved sPartial := by
   decide
 
 theorem totalRate_initial_pos : 0 < totalRate 1 1 (initialState 2) := by
-  obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
+  obtain ⟨_, _, _, _, _, _, _, _, hpos, _, _⟩ :=
     fixationChain_exists 2 (by norm_num) 1 1 (by norm_num) (by norm_num)
   exact hpos _ initialState_not_resolved
 
