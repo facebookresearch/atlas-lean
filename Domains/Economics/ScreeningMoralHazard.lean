@@ -151,7 +151,7 @@ payoff.
 Source: introduced here, for the direct mechanisms of D. Gottlieb and H. Moreira, *Simple
 contracts with adverse selection and moral hazard*, Theoretical Economics 17(3) (2022)
 1357–1401, Section 2, which are stated there as measurable maps that satisfy (IC), (LL) and the
-participation constraint (IR) (see `Mechanism.agentPayoff_nonneg`). -/
+participation constraint (IR). -/
 structure Mechanism [TopologicalSpace E] (M : Model Θ E N) where
   /-- The contract `w^θ` of each type. -/
   contract : Θ → Fin N → ℝ
