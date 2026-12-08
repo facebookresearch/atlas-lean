@@ -72,8 +72,8 @@ def Retained {ranks : ℕ} (ρ : Fin ranks → Option ℝ) (error : Fin ranks �
     (∃ v, ρ j = some v ∧ high v) ∧
       ∀ i : Fin ranks, i.val + 1 = j.val → steep (error i) (error j)
 
-/-- **Cophenetic correlation for choosing the number of mutational signatures.** For a
-nonempty finite sample set and a positive number of realized NMF runs at each candidate
+/-- **Well-definedness of cophenetic-correlation rank selection.** For a nonempty finite
+sample set and a positive number of realized NMF runs at each candidate
 rank `k.val + 1`, choose a maximal-exposure component for every sample, with ties resolved
 by the supplied fixed assignment. The consensus entries lie in `[0,1]`. A completed
 average-linkage run on the entrywise dissimilarity `1 - consensus` supplies cophenetic

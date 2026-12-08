@@ -8,12 +8,14 @@ defined when neither vector of pairwise values is constant. At rank $k = 1$ ever
 
 Ranks are compared by $\rho(k)$ together with the average reconstruction error $\lVert A - W H\rVert_F$; a rank is retained while $\rho(k)$ stays high and the error curve still falls steeply, and the chosen $k$ is the largest such rank.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Frobenius-norm non-negative factorization of a mutation catalogue](frobenius-nmf-model-of-a-mutation-catalogue.md)
 - [States reachable by UPGMA](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/upgma-reaches.md)
+
+## Remarks
+
+If a rank captures real structure, independent runs converge to the same partition of samples, every entry of $\bar{C}$ is near $0$ or $1$, and the consensus dissimilarity is already ultrametric, so the hierarchical clustering reproduces it exactly and $\rho(k) \approx 1$. When the rank exceeds the number of reproducible components, runs split samples differently, intermediate entries appear in $\bar{C}$, and the cophenetic correlation drops. The criterion therefore measures stability, not fit: reconstruction error decreases with $k$ by construction, so it can only be read through the slope of its decline, and the two diagnostics are used together.
 
 ## Sources
 
