@@ -2168,6 +2168,7 @@
   "WantedExt/ComputerScience/BWTRunsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "WantedExt/ComputerScience/BaseFoldEvaluationWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
+  "WantedExt/ComputerScience/BradleyTerryPlackettLuceWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Preference and group-relative optimization"},
   "WantedExt/ComputerScience/ButterflyWalshColumnWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Constructions: Even–Mansour, Feistel and SPN", "folder": "block-cipher-constructions"},
   "WantedExt/ComputerScience/CBCMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
   "WantedExt/ComputerScience/CenteredBinomialPolynomialNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},

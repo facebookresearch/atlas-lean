@@ -24,14 +24,6 @@ $$\mathcal{L}_{\mathrm{BT}}(r) = -\mathbb{E}_{x \sim \rho,\ y, y' \sim \mu(\cdot
 
 with $y$ and $y'$ drawn independently.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Both models see the reward only through differences between responses to the same prompt, so rewards that differ by a function of the prompt give the same preferences ([equivalent rewards induce the same preferences](equivalent-rewards-give-equal-preferences.md)); maximum-likelihood guarantees therefore need identifiability constraints, such as normalizing rewards to mean zero. When observed preferences are deterministic, $p^*(y \succ y') = 1$, no finite reward fits them: the fitted reward gap must diverge, and the population loss may have no minimizer. The models go back to Bradley and Terry (1952), Plackett (1975) and Luce (1959).
