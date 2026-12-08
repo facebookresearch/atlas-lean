@@ -25579,6 +25579,7 @@
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/MassActionUniquenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Structural identifiability of reaction networks"},
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/MaximalThresholdedKendallTauWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Statistical and combinatorial analysis of genomic data", "folder": "statistical-and-combinatorial-genomic-data-analysis"},
   "WantedExt/Biology/McKendrickMaturationWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Age-structured maturation and distributed delay"},
   "WantedExt/Biology/MeanAgeBeforeFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
   "WantedExt/Biology/MeanAgeIncludingFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
