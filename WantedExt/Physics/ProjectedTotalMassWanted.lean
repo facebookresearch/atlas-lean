@@ -26,11 +26,9 @@ radius `a₁ + a₂` and gravitational parameter `G * (m₁ + m₂)`. At any tim
 orbit normal to the line of sight, the radial-velocity semiamplitudes after subtracting systemic
 velocity are `Kⱼ = 2 * π * aⱼ * sin i / P`.
 
-Then `m₂ / m₁ = K₁ / K₂` and the projected total mass is
-`(m₁ + m₂) * sin i ^ 3 = P * (K₁ + K₂) ^ 3 / (2 * π * G)`. This is a lower bound on total mass,
-attained edge-on (`i = π / 2`); the observations do not independently determine inclination.
-The face-on case (`i = 0`) has both semiamplitudes zero, so their ratio cannot recover the mass
-ratio. Eccentric orbits require a different semiamplitude formula and are outside this statement.
+The period and both semiamplitudes are positive. Then `m₂ / m₁ = K₁ / K₂` and the projected total
+mass is `(m₁ + m₂) * sin i ^ 3 = P * (K₁ + K₂) ^ 3 / (2 * π * G)`. This is a lower bound on total
+mass, attained edge-on (`i = π / 2`).
 
 Source: Andrew Fraknoi, David Morrison and Sidney C. Wolff, *Astronomy 2e* (OpenStax, 2022),
 [§18.2, Measuring Stellar Masses][openstax]. The identities specialize its argument to circular
