@@ -9,7 +9,6 @@ representation with the right Frobenius polynomials.
 - [Galois representation of a weight-one cuspidal eigenform](galois-representation-of-a-weight-one-cuspidal-eigenform.md)
 - [Hecke polynomials of a weight-one cusp form modulo λ_ℓ](hecke-polynomials-modulo-lambda.md)
 - [Congruences of polynomials modulo infinitely many primes](congruences-of-polynomials-modulo-infinitely-many-primes.md)
-- [Lifting a representation through a square-zero extension](lifting-a-representation-through-a-square-zero-extension.md)
 - [Lifting a representation of order prime to the residue characteristic over a complete ring](lifting-a-representation-over-a-complete-ring.md)
 - [Conjugating a representation to a lift with the same characteristic polynomials](conjugating-a-representation-to-a-lift.md)
 - [Bounded Root Unity Factors](bounded-root-unity-factors.md)
