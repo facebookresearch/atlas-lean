@@ -26,8 +26,11 @@ open WantedExt.Biology.StatisticalGenetics.HaploidDosageEmissionWanted
 open MathlibExt.Probability.InhomogeneousPathSums
 open scoped Matrix
 
-/-- The generator on the prerequisite's non-IBD state and four phased IBD pairs.
-`ibdIn` is the entry rate into each pair, in inverse Morgans. -/
+/-- **Five-state IBD rate generator.** The matrix on the prerequisite's non-IBD state `none` and
+its four phased IBD pairs whose off-diagonal entries are `ibdIn` from `none` into each pair,
+`ibdOut` from each pair into `none`, and `ibdSwitch` between distinct pairs, with diagonal
+entries `-(4 * ibdIn)` at `none` and `-(ibdOut + 3 * ibdSwitch)` at each pair; rates are in
+inverse Morgans. -/
 def generator (ibdIn ibdOut ibdSwitch : ℝ) : Matrix State State ℝ :=
   fun s t => if s = t then
     match s with
@@ -38,27 +41,33 @@ def generator (ibdIn ibdOut ibdSwitch : ℝ) : Matrix State State ℝ :=
     | _, none => ibdOut
     | some _, some _ => ibdSwitch
 
-/-- Transition probabilities over a genetic distance `r` in Morgans. -/
+/-- **Five-state IBD transition matrix.** The matrix exponential
+`exp (r • generator ibdIn ibdOut ibdSwitch)`, for a genetic distance `r` in Morgans. -/
 noncomputable def transition (ibdIn ibdOut ibdSwitch r : ℝ) : Matrix State State ℝ :=
   NormedSpace.exp (r • generator ibdIn ibdOut ibdSwitch)
 
-/-- Initial weights include the observation at the first marker. -/
+/-- The initial weights `μ(s) · E₀(s)`, the initial weight of each state times its emission at the
+first marker. -/
 def initialWeights (n : ℕ) (μ : State → ℝ) (E : Fin (n + 1) → State → ℝ) : State → ℝ :=
   fun s => μ s * E 0 s
 
-/-- Each step includes the destination marker's emission. The extension beyond the last
-step is unused by the forward and backward calculations. -/
+/-- The step weights `A_t(s, s') · E_{t+1}(s')` for `t < n`, the transition times the destination
+marker's emission, and `0` for `t ≥ n`. -/
 def stepWeights (n : ℕ) (A : Fin n → Matrix State State ℝ)
     (E : Fin (n + 1) → State → ℝ) : ℕ → State → State → ℝ :=
   fun t s s' => if h : t < n then A ⟨t, h⟩ s s' * E (Fin.succ ⟨t, h⟩) s' else 0
 
-/-- Total observation likelihood, summing the joint weights over all hidden paths. -/
+/-- The sum, over all hidden paths, of the path weights built from the initial and step weights
+(the observation likelihood when the initial weights, transitions and emissions are
+probabilities). -/
 noncomputable def evidence (n : ℕ) (μ : State → ℝ) (A : Fin n → Matrix State State ℝ)
     (E : Fin (n + 1) → State → ℝ) : ℝ :=
   ∑ x : Fin (n + 1) → State,
     pathWeight (initialWeights n μ E) (stepWeights n A E) n x
 
-/-- Forward–backward marginal; it is interpreted as a posterior when evidence is positive. -/
+/-- The forward–backward ratio `α_l(s) β_l(s) / ∑_t α_l(t) β_l(t)` at marker `l`, where `α` is the
+forward vector of the initial and step weights and `β` the backward vector with terminal
+weight `1`. -/
 noncomputable def posterior (n : ℕ) (μ : State → ℝ) (A : Fin n → Matrix State State ℝ)
     (E : Fin (n + 1) → State → ℝ) (l : Fin (n + 1)) (s : State) : ℝ :=
   let α := forwardVec (initialWeights n μ E) (stepWeights n A E) l.val
@@ -68,7 +77,7 @@ noncomputable def posterior (n : ℕ) (μ : State → ℝ) (A : Fin n → Matrix
 /-- Inclusive marker endpoints of a segment. -/
 abbrev Segment (n : ℕ) := Fin (n + 1) × Fin (n + 1)
 
-/-- Genetic length between the endpoint markers, in Morgans. -/
+/-- The genetic length `pos(end) - pos(start)` of a segment, in Morgans. -/
 def geneticLength (n : ℕ) (pos : Fin (n + 1) → ℝ) (a : Segment n) : ℝ :=
   pos a.2 - pos a.1
 
@@ -86,7 +95,8 @@ structure CallingParameters where
   /-- Retain final intervals with at least this many markers per Morgan. -/
   minimumDensity : ℝ
 
-/-- A maximal consecutive run below the posterior threshold, with inclusive endpoints. -/
+/-- A maximal consecutive run of markers, with inclusive endpoints `start ≤ end`, at which the
+sequence `p0` is strictly below `threshold`. -/
 def maximalRun (n : ℕ) (p0 : Fin (n + 1) → ℝ) (threshold : ℝ) (a : Segment n) : Prop :=
   a.1 ≤ a.2 ∧
     (∀ l, a.1 ≤ l → l ≤ a.2 → p0 l < threshold) ∧
@@ -118,8 +128,9 @@ noncomputable def mergedRuns (n : ℕ) (pos : Fin (n + 1) → ℝ) (c : CallingP
       (∀ d ∈ runs, ¬ mergeNext n pos c runs d u) ∧
       (∀ d ∈ runs, ¬ mergeNext n pos c runs v d)
 
-/-- Number of markers in the inclusive interval, including markers in merged gaps,
-divided by its genetic length. -/
+/-- The number of markers in the inclusive interval, including markers in merged gaps, divided
+by its genetic length (with the conventions that the count is `1` when `start > end` and the
+density is `0` when the genetic length is `0`). -/
 noncomputable def markerDensity (n : ℕ) (pos : Fin (n + 1) → ℝ) (a : Segment n) : ℝ :=
   ((a.2.val - a.1.val + 1 : ℕ) : ℝ) / geneticLength n pos a
 
