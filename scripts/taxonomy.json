@@ -25335,6 +25335,7 @@
   "WantedExt/Biology/ComputationalBiology/ContextPairHMMConsistencyWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Pair hidden Markov models"},
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
+  "WantedExt/Biology/ConjugatePoissonGammaWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ConsistentGroupIsoformWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/ConstrainedAlleleSpecificCopyNumberFactorizationWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "WantedExt/Biology/ConstrainedAllocationFluxBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Enzyme cost and proteome allocation"},
