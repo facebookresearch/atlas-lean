@@ -2,8 +2,8 @@
 
 Lévy processes with no upward jumps, their Laplace exponents, the $q$-scale functions defined through them, and the exit identities for intervals that the scale functions express.
 
+- [Law of a Lévy process started at $x$](levy-process-law.md)
 - [Lévy process](levy-process.md)
-- [Levy Process Law](levy-process-law.md)
 - [Lévy–Khintchin formula for a Lévy process](levy-khintchin-formula-for-a-levy-process.md)
 - [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md)
 - [Exponential moments of a spectrally negative Lévy process](exponential-moments-of-a-spectrally-negative-levy-process.md)

@@ -19,7 +19,7 @@ open scoped NNReal
 
 namespace WantedExt.Probability
 
-/-- **Lévy processes** on a filtered probability space `(Ω, P, F)`.
+/-- **Real Lévy processes on a complete, right-continuous filtration.**
 
 `levyProcess P F hcomplete hright` is the set of real-valued processes
 `X = (X_t)_{t ≥ 0}` (time indexed by `ℝ≥0`) that are `F`-adapted and strong Markov,
@@ -31,14 +31,15 @@ and every lag `t ≥ 0`, the post-`τ` increment `X_{τ + t} - X_τ` is independ
 stopped σ-algebra `F_τ` and has the same law as `X_t`.
 
 The source requires the filtration naturally enlarged; we record this as completeness
-(`F.IsComplete P`) and right continuity (`F.IsRightContinuous`). For `x ∈ ℝ`, `P_x` is
-the path-space law `levyProcessLaw X P x` of `x + X` under `P`, and `E_x` is expectation
-(integration) against it; `P = P_0` identifies `P` with the path law of `X` itself.
+(`F.IsComplete P`) and right continuity (`F.IsRightContinuous`). For `x ∈ ℝ`, `P_x` is the
+path-space law `MathlibExt.Probability.levyProcessLaw X P x` of `x + X` under `P`, and `E_x` is
+expectation (integration) against it; `P = P_0` identifies `P` with the path law of `X` itself.
 
-Sources: A. Kuznetsov, A. E. Kyprianou and V. Rivero, "The theory of scale functions
-for spectrally negative Lévy processes", arXiv:1104.1280v1 [math.PR], 2011,
-https://arxiv.org/abs/1104.1280v1, Section 1.1; K. Bichteler, _Stochastic Integration
-with Jumps_, Cambridge University Press, 2002, Definition 1.3.38. -/
+Source: A. Kuznetsov, A. E. Kyprianou and V. Rivero, “The theory of scale functions for spectrally
+negative Lévy processes”, arXiv:1104.1280v1 (2011), https://arxiv.org/abs/1104.1280v1, §1.1.
+
+Source: K. Bichteler, *Stochastic Integration with Jumps*, Cambridge University Press, 2002,
+Definition 1.3.38 (the reference for natural enlargement cited in §1.1). -/
 public def_wanted levyProcess {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (F : Filtration ℝ≥0 mΩ)
     (hcomplete : F.IsComplete P) (hright : F.IsRightContinuous) :
@@ -61,13 +62,5 @@ public def_wanted levyProcess {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measu
               hτ.measurableSpace P ∧
             P.map (fun ω : Ω => X ((τ ω).untopA + t) ω - X (τ ω).untopA ω) =
               P.map (X t)}
-
-/-- The law `P_x` of the shifted process `x + X` under `P`: the pushforward of `P`
-along `ω ↦ fun t => x + X t ω`, as a measure on path space `ℝ≥0 → ℝ`. Expectation
-`E_x` is integration against this measure. -/
-public noncomputable def levyProcessLaw {Ω : Type*} [MeasurableSpace Ω]
-    (X : ℝ≥0 → Ω → ℝ)
-    (P : Measure Ω) (x : ℝ) : Measure (ℝ≥0 → ℝ) :=
-  P.map fun ω t => x + X t ω
 
 end WantedExt.Probability
