@@ -1,3 +1,3 @@
-# Rindler Event
+# Inertial and accelerated event coordinates
 
-Events `(t, x, y, z)`, or chart coordinates `(η, ρ, y, z)`.
+A real four-tuple, read as `(t, x, y, z)` or as `(η, ρ, y, z)`.
