@@ -35,8 +35,11 @@ noncomputable def standardizedEffect {M : ℕ} {ι : Type*} [Fintype ι] [Decida
   (dotProduct τ (Function.update (fun _ => 0) c (annotationSD S a c)) -
     dotProduct τ (fun _ => 0)) / S.expect (fun j => dotProduct τ (a j))
 
-/-- The regression identity with the page's confounding intercept, obtained from
-`StratifiedLDScore.Model.integral_chiSq_of_annot`. -/
+/-- **Stratified LD-score regression with a confounding term** (Gazal et al. 2017, Eq. (1)): if the
+per-SNP effect variances are linear in the annotations, `σ²_j = ∑_c τ_c a_{jc}` for every SNP `j`,
+the genotype matrix is standardized, `N ≠ 0`, and the noise variance is written `σ²_e = N b + 1`,
+then for every SNP `j`, `𝔼[χ²_j] = N ∑_c τ_c ℓ(j, c) + N b + 1`, where
+`ℓ(j, c) = ∑_k a_{kc} r_{jk}²` is the annotation LD score. -/
 theorem integral_chiSq_of_confounding {N M : ℕ} {Ω ι : Type*} [MeasurableSpace Ω]
     [Fintype ι] {μ : Measure Ω} (D : StratifiedLDScore.Model μ N M)
     (a : Fin M → ι → ℝ) (τ : ι → ℝ)
@@ -48,20 +51,20 @@ theorem integral_chiSq_of_confounding {N M : ℕ} {Ω ι : Type*} [MeasurableSpa
   rw [D.integral_chiSq_of_annot X a τ hσ hN j hX, hb]
   ring
 
-/-- **Standardized annotation effect size in stratified LD-score regression**:
-`τ*_c = M_h² sd_c τ_c / h_g²`, where the SNP count, total heritability and population
-standard deviation all use the same SNP set `S`. This is the one-standard-deviation
-change in the linear per-SNP heritability, holding other annotations fixed, divided by
-mean per-SNP heritability. It is invariant under positive annotation rescaling with
-inverse coefficient rescaling, annotation shifts with a compensating all-ones base
-coefficient, and nonzero trait rescaling. Subset heritability is the sum of the linear
-per-SNP heritabilities.
+/-- **Standardized annotation effect size in stratified LD-score regression**: if the per-SNP effect
+variances are linear in the annotations, `σ²_j = ∑_c τ_c a_{jc}` for every SNP `j`, then
+`τ*_c = M_h² sd_c τ_c / h_g²`, where the SNP count, total heritability and population standard
+deviation all use the same SNP set `S`. This is the one-standard-deviation change in the linear
+per-SNP heritability, holding other annotations fixed, divided by mean per-SNP heritability. It is
+invariant under positive annotation rescaling with inverse coefficient rescaling, annotation shifts
+with a compensating all-ones base coefficient, and nonzero trait rescaling. For every SNP set `C`,
+`∑_{j ∈ C} σ²_j = ∑_{j ∈ C} ∑_c a_{jc} τ_c`.
 
-The probability and mean-zero effect assumptions identify the prerequisite model's raw
-second moments with variances. Nonzero total heritability makes the normalization meaningful
-and implies `S` is nonempty. A constant annotation is allowed. The shift clause uses a base
-annotation distinct from the annotation being shifted. The regression clause writes the
-prerequisite's residual variance as `N b + 1` explicitly.
+Under a probability measure with mean-zero effects, `Var(β_j) = ∑_c a_{jc} τ_c` for every SNP `j`.
+Nonzero total heritability makes the normalization meaningful and implies `S` is nonempty. A
+constant annotation is allowed. The shift clause uses a base annotation distinct from the annotation
+being shifted. For a standardized genotype matrix with `N ≠ 0` and residual variance
+`σ²_e = N b + 1`, `𝔼[χ²_j] = N ∑_c τ_c ℓ(j, c) + N b + 1` for every SNP `j`.
 
 Source: S. Gazal, H. K. Finucane, N. A. Furlotte et al., "Linkage disequilibrium-dependent
 architecture of human complex traits shows action of negative selection", Nature Genetics
