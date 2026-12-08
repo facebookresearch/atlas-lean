@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078MultipartiteMinDegreeCliqueWithSlackHolds
+import Mathlib.Basic.Real.Basic
+import MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078
 
 /-!
 # Tests for multipartite clique bounds with positive slack
