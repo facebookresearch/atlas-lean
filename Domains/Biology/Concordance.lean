@@ -28,8 +28,9 @@ monotonicity, the species formation rate, and injectivity for a reaction network
 with nonnegative real complexes. The main theorem is that a network is concordant
 if and only if every weakly monotonic kinetics on it is injective, together with
 the corollaries that a discordant network admits a non-injective weakly monotonic
-kinetics and that a concordant network admits no two distinct stoichiometrically
-compatible equilibria with one of them strictly positive.
+kinetics and that, for a concordant network and any weakly monotonic kinetics,
+two stoichiometrically compatible equilibria at least one of which is strictly
+positive coincide.
 
 Reaction endpoints are nonnegative real vectors, and kinetic rates need no
 continuity or differentiability assumptions.
