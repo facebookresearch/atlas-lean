@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/NoncrossingToggleBlockHomomesyAIMOtherProblem36Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b45e5e5af37f134c56324c781572b7987b54a0111891d89e28a908b438fcb31b", "rationale": "Moved from WantedExt/Combinatorics/NoncrossingToggleBlockHomomesyAIMOtherProblem36Wanted.lean (retired row) when its theorem_wanted noncrossingToggleBlockHomomesy_holds was proved: same declaration names and statements, with the proof of the homomesy claim. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

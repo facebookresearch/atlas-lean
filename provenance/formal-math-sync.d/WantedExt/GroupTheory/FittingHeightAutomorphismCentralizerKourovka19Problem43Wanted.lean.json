@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FittingHeightAutomorphismCentralizerKourovka19Problem43Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe6ffe2c32f3610715f67755b303a8563ab7af9c1f7e6d7d82f53c381d4a97c0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "045490f5144c3a83ddc90c84b205c1b0ee8bdc069cc466ad4a8800e930a3ee57"}
+  ]
+}
