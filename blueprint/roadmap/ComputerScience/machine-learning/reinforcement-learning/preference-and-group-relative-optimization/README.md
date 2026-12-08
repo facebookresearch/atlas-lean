@@ -22,6 +22,19 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Clipped surrogate objective of proximal policy optimization](clipped-surrogate.md)
 - [PPO clipped terms are locally constant beyond the clipping range on the advantage's side](eventually-clip-term-ratio-eq-and-has-fd.md)
 - [Sampled PPO actions have positive old-policy mass or density almost surely](ae-forall-pos-of-map-eq-comp-prod.md)
+- [Unnormalized discounted visitation frequency of a stochastic policy](visitation-frequency.md)
+- [Local surrogate of the discounted return around a stochastic policy](local-surrogate.md)
+- [Discounted visitation frequency of a stochastic policy as a series](has-sum-visitation-frequency.md)
+- [Return of a stochastic policy as a discounted series of state rewards](has-sum-policy-objective.md)
+- [The local surrogate around a stochastic policy is exact at that policy](local-surrogate-self.md)
+- [The local surrogate matches the return of a stochastic policy to first order](has-fderiv-at-local-surrogate.md)
+- [Maximal total variation distance between two stochastic policies](max-tvdist.md)
+- [Maximal Kullback–Leibler divergence between two stochastic policies](max-kldiv.md)
+- [Total variation distance of probability vectors as a supremum over events](tv-dist-eq-total-variation-dist.md)
+- [Kullback–Leibler divergence of probability vectors on a finite set](kl-div-std-simplex-measure.md)
+- [Pairwise consistency loss of group-relative REINFORCE](consistency-loss.md)
+- [Group-relative REINFORCE direction](direction.md)
+- [Group-relative REINFORCE is a gradient step on a pairwise consistency loss](has-gradient-at-consistency-loss.md)
 
 ## Related topics
 

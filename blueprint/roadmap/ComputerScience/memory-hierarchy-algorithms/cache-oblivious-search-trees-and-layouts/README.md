@@ -2,6 +2,10 @@
 
 - [Comparison-based search needs $\Omega(\log_B N)$ I/Os](external-search-lower-bound.md)
 - [Packed memory arrays](packed-memory-array.md)
+- [Is Complete](is-complete.md)
+- [Node Paths](node-paths.md)
+- [Top Tree](top-tree.md)
+- [Bottom Trees](bottom-trees.md)
 - [Prokop's recursive layout of a complete binary tree](recursive-tree-layout.md)
 - [Amortized cost of packed memory arrays](packed-memory-array-cost.md)
 - [Root-to-leaf paths in the recursive layout touch $O(1 + \log_L N)$ lines](recursive-layout-search-cost.md)
