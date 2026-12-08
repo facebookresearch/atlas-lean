@@ -12,13 +12,11 @@ The complementary residue fraction is $r/m=1-w_{\rm app}$. Multiply either fract
 
 For example, a 30 g dish reads 50 g with fruit purée and 35 g after analytical drying. The portion was 20 g, the residue is 5 g, and the apparent moisture is 15/20, or 75% wet basis. Dividing by the gross 50 g would make the result depend on the choice of dish. A result for this portion is not automatically the composition of its lot: the portion must represent the lot and must not gain or lose water before analysis.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wet-basis moisture content](../moisture-content-on-wet-and-dry-bases/wet-basis.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
