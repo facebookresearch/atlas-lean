@@ -30,11 +30,13 @@ $$
 
 Its sign is invariant under invertible linear coordinate changes and positive time rescalings.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Complex eigenvalues of a real linear map](../stable-manifold-theorem/complex-eigenvalues.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Complex eigenvalues of a real linear map](../stable-manifold-theorem/complex-eigenvalues.md)
 

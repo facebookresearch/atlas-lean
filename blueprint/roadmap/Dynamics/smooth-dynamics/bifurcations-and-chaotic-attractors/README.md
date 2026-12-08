@@ -36,3 +36,11 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md) and [Measured matrix cocycles](../../ergodic-theory/measured-matrix-cocycles/README.md)
 - [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md) and [Poincaré–Bendixson theorem](../../low-dimensional-dynamics/poincar-bendixson-theorem/README.md)
 - [Full shift and cellular automata](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md) and [Topological entropy](../../topological-symbolic-dynamics/topological-entropy/README.md)
+
+- [Complex Taylor Coefficient](complex-taylor-coefficient.md)
+
+- [First Lyapunov Coefficient](first-lyapunov-coefficient.md)
+
+- [Wirtinger Bar](wirtinger-bar.md)
+
+- [Wirtinger Z](wirtinger-z.md)
