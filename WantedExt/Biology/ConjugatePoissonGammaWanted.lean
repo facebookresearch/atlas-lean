@@ -20,8 +20,10 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.Omics.HierarchicalCountPooled
 open scoped BigOperators Nat
 
-/-- Closed-form subject likelihood conditional on cell effects `v`, with gamma subject
-shape `α`, rate `b`, baseline cell rates `c`, and natural counts `y`. -/
+/-- Write $Y=\sum_j y_j$ and $s_j=c_jv_j$. This function returns
+$\frac{b^\alpha\Gamma(Y+\alpha)}{\Gamma(\alpha)\prod_j y_j!}\,(\prod_j s_j^{y_j})(b+\sum_j s_j)^{-(Y+\alpha)}$.
+For positive shape, rate and exposures, this is the subject likelihood conditional on the cell
+effects. -/
 def subjectLikelihoodClosedForm {n : ℕ} (α b : ℝ) (c v : Fin n → ℝ)
     (y : Fin n → ℕ) : ℝ :=
   b ^ α * Real.Gamma ((∑ j, y j : ℕ) + α) /
@@ -31,8 +33,8 @@ def subjectLikelihoodClosedForm {n : ℕ} (α b : ℝ) (c v : Fin n → ℝ)
 
 /-- **Conjugate Poisson–gamma subject likelihood.** For finitely many cells, let
 `c j = π j * exp (∑ k, x j k * β k)`, with positive library sizes `π j`, and let the
-subject effect have gamma shape `α > 0` and rate `b > 0`. Conditional on positive cell
-effects `v j`, the counts are independent Poisson with means `ω * c j * v j`.
+subject effect have gamma shape `α > 0` and rate `b > 0`. Conditional on the subject effect `ω`
+and the positive cell effects `v j`, the counts are independent Poisson with means `ω * c j * v j`.
 Writing `Y = ∑ j, y j`, integrating out `ω` gives
 `b^α Γ(Y + α) / (Γ(α) ∏ j, y j!) * ∏ j, (c j * v j)^(y j) *
 (b + ∑ j, c j * v j)^(-(Y + α))`. The normalized likelihood times prior density
