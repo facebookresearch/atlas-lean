@@ -73,6 +73,7 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 - [Pseudo Sweep](pseudo-sweep.md)
 - [Environment Design](environment-design.md)
 - [Block Marker Step](block-marker-step.md)
+- [Convergence and variance updates of Gauss–Seidel sweeps for SNP-BLUP](gauss-seidel-specification.md)
 
 ## Related topics
 
