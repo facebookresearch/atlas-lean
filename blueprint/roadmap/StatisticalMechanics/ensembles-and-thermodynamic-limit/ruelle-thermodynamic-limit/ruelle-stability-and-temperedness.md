@@ -16,31 +16,17 @@ $$
 U_N(x_1, \dots, x_N) \ge -B N.
 $$
 
-Stability prevents thermodynamic collapse ($U_N \sim -c N^2$ as $N \to \infty$).
-
 2. **Temperedness (regularity at infinity).** $\Phi$ is *tempered* (from above) if there exist $R_0 > 0$, $C \ge 0$, and $\lambda > d$ such that
 
 $$
 \Phi(x) \le C |x|^{-\lambda} \qquad \text{for all } x \in \mathbb{R}^d \text{ with } |x| \ge R_0.
 $$
 
-Temperedness limits long-range repulsion so separated boxes can be combined with controlled energy cost; Ruelle's *lower regularity* condition (Ruelle 1970, §1 (LR) and Proposition 1.3), used to construct infinite-volume Gibbs measures, asks for summable control of the attraction between unit cells and allows the negative part of $\Phi$ to be bounded by any decreasing integrable radial function; a power-law bound $\lvert \Phi(x) \rvert \le C \lvert x \rvert^{-\lambda}$ with $\lambda > d$ on the attractive tail is one sufficient example.
-
 3. **Superstability.** Partition $\mathbb{R}^d$ into unit cubes $\Delta_r = r + [0, 1)^d$ ($r \in \mathbb{Z}^d$), and let $n_r(x)$ be the number of particles of $x$ in $\Delta_r$. The potential $\Phi$ is *superstable* if there exist constants $A > 0$ and $B \ge 0$ such that for every $N \ge 1$ and $x \in (\mathbb{R}^d)^N$,
 
 $$
 U_N(x_1, \dots, x_N) \ge \sum_{r \in \mathbb{Z}^d} \big(A\, n_r(x)^2 - B\, n_r(x)\big).
 $$
-
-The hard-core potential and the Lennard-Jones potential $\Phi(x) = 4\varepsilon((\sigma/|x|)^{12} - (\sigma/|x|)^6)$ in $d = 3$ (repulsion of order $|x|^{-12}$ near $0$, attractive tail of order $|x|^{-6}$) are superstable and tempered.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

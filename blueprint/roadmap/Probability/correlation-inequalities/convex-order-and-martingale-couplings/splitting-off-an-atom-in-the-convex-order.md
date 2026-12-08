@@ -1,6 +1,6 @@
 # Splitting off an atom in the convex order
 
-In the notation of the page on [convex order for finite measures](convex-order-of-finite-measures.md), let $\mu = \tilde\mu + \delta$ with $\tilde\mu \in \mathcal M$ and an atom $\delta = \alpha \delta_x$, $\alpha > 0$, and let $\mu \preceq_C \nu$. Let $t = \tilde\mu(\mathbb R)$, let $G$ be the quantile function of $\nu$, and for $s \in [0, t]$ let the *quantile slice* $\nu_s$ be the image of Lebesgue measure on $[s, s + \alpha]$ under $G$. Then exactly one quantile slice $\nu' = \nu_s$ has barycenter $x$, and $\nu = \nu' + \tilde\nu$ is the only splitting of $\nu$ into positive measures $\nu'$ and $\tilde\nu = \nu - \nu'$ with:
+In the notation of the page on [convex order for finite measures](convex-order-of-finite-measures.md), let $\mu = \tilde\mu + \delta$ with $\tilde\mu \in \mathcal M$ and an atom $\delta = \alpha \delta_x$, $\alpha > 0$, and let $\mu \preceq_C \nu$. Let $t = \tilde\mu(\mathbb R)$, let $G$ be the quantile function of $\nu$, and for $s \in [0, t]$ let the *quantile slice* $\nu_s$ be the image of Lebesgue measure on $[s, s + \alpha]$ under $G$. Then exactly one quantile slice $\nu' = \nu_s$ has barycenter $x$, and it satisfies:
 
 1. $\delta \preceq_C \nu'$, that is, $\nu'$ has mass $\alpha$ and barycenter $x$;
 2. $\tilde\nu = \nu - \nu'$ vanishes on the interior $I$ of the smallest interval containing the support of $\nu'$.
@@ -44,4 +44,4 @@ the last equality because $\tilde\nu$ is concentrated outside $I$.
 
 ## Sources
 
-- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>: Section 2.3, the discussion before Lemma 2.8, inequality (5), and Lemma 2.8 with its proof.
+- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>: Section 2.3, the discussion before Lemma 2.8, inequality (5), and Lemma 2.8 with its proof. The uniqueness argument for an arbitrary splitting is written out here; the source shows uniqueness among the quantile slices.
