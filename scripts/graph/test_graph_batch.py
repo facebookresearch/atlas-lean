@@ -443,6 +443,78 @@ class InTopic(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
 
+    def test_parts_within_parts_are_passed_over_as_one_part_is(self) -> None:
+        for page, expected in (("Algebra/groups/part-02/part-04/sylow-theorems/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/part-01/sylow-theorems/x/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/group-basics/sylow.md", False)):
+            with self.subTest(page=page):
+                self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
+                self.assertEqual(batch.in_topic_folder(page, "Algebra/groups", "Sylow theorems"),
+                                 expected and not page.endswith("part-04/sylow.md"))
+
+    def test_a_folder_whose_page_carries_the_topic_s_title_is_its_folder(self) -> None:
+        field, title = "Biology/mathematical-neuroscience", "Neural coding, decision making and brain networks"
+        headings = {f"{field}/part-02": "Information, causation and spike-train statistics",
+                    f"{field}/part-02/part-04": title, f"{field}/part-02/part-04/brain-and-cognitive-science":
+                    "Brain and cognitive science", f"{field}/coding": title, f"{field}/other": "Other"}
+        heading = headings.get
+        for page, by_title in ((f"{field}/part-02/part-04/brain-and-cognitive-science/memory/recognition.md", True),
+                               (f"{field}/part-02/part-04/x.md", True),
+                               (f"{field}/coding/x.md", True), (f"{field}/part-02/coding/x.md", False),
+                               (f"{field}/other/x.md", False),
+                               (f"{field}/part-02/actual-causation/x.md", False)):
+            with self.subTest(page=page):
+                # Without the folder pages' titles, only the title's slug names the topic's folder, as before: a page
+                # right in the field's parts is where a topic of one page goes, in no topic's folder.
+                self.assertFalse(batch.in_topic_folder(page, field, title))
+                self.assertEqual(batch.in_topic(page, field, title), page.endswith("/part-02/part-04/x.md"))
+                self.assertEqual(batch.in_topic(page, field, title, heading=heading), by_title)
+                self.assertEqual(batch.in_topic_folder(page, field, title, heading=heading), by_title)
+        # A folder a placement names stays the one folder, whatever the titles say.
+        self.assertFalse(batch.in_topic(f"{field}/coding/x.md", field, title, "named", heading))
+        self.assertTrue(batch.in_topic(f"{field}/named/x.md", field, title, "named", heading))
+        # The slug still names the topic's folder, and a page right in the field or its parts is still in a topic of
+        # one page.
+        slug = batch.wiki.slugify(title)
+        self.assertTrue(batch.in_topic(f"{field}/part-02/{slug}/x.md", field, title, heading=heading))
+        self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, title, heading=heading))
+        self.assertFalse(batch.in_topic_folder(f"{field}/part-02/x.md", field, title, heading=heading))
+
+    def test_a_page_is_in_the_innermost_topic_folder_on_its_path_only(self) -> None:
+        # A part whose page carries one topic's title holds a folder of another topic: a page in that folder is in
+        # the inner topic, not in both; a page elsewhere in the part is in the outer one.
+        field = "Biology/mathematical-neuroscience"
+        outer, inner = "Neural coding, decision making and brain networks", "Brain and cognitive science"
+        heading = {f"{field}/part-02": "Information, causation and spike-train statistics",
+                   f"{field}/part-02/part-04": outer,
+                   f"{field}/part-02/part-04/brain-and-cognitive-science": inner}.get
+        topics = {(outer, None), (inner, None)}
+        for page, home in ((f"{field}/part-02/part-04/brain-and-cognitive-science/perception/x.md", inner),
+                           (f"{field}/part-02/part-04/brain-and-cognitive-science/x.md", inner),
+                           (f"{field}/part-02/part-04/copula-models-of-spike-counts/x.md", outer),
+                           (f"{field}/part-02/part-04/x.md", outer)):
+            for title in (outer, inner):
+                with self.subTest(page=page, title=title):
+                    self.assertEqual(batch.in_topic(page, field, title, None, heading, topics), title == home)
+                    self.assertEqual(batch.in_topic_folder(page, field, title, None, heading, topics), title == home)
+            self.assertEqual(batch.topic_of_page(page, field, heading, topics), (frozenset({home}), None))
+        # Outside the part, and in a part that carries no topic's title, a page is in a topic's folder or right in
+        # the field, as before.
+        self.assertIsNone(batch.topic_of_page(f"{field}/part-02/x.md", field, heading, topics))
+        self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, inner, None, heading, topics))
+        self.assertFalse(batch.in_topic(f"{field}/part-02/actual-causation/x.md", field, inner, None, heading, topics))
+
+    def test_titles_whose_slugs_name_one_folder_are_one_topic(self) -> None:
+        field = "Biology/population-genetics/selection-migration-and-transmission"
+        one, other = "Selection drives and polygenic adaptation", "Selection, drives, and polygenic adaptation"
+        self.assertEqual(batch.wiki.slugify(one), batch.wiki.slugify(other))
+        page = f"{field}/{batch.wiki.slugify(one)}/x.md"
+        topics = {(one, None), (other, None)}
+        for title in (one, other):
+            self.assertTrue(batch.in_topic_folder(page, field, title, None, None, topics))
+        self.assertEqual(batch.topic_of_page(page, field, None, topics), (frozenset({one, other}), None))
+
 
 class TopicFolder(unittest.TestCase):
     def test_a_topic_s_named_folder_is_its_topic_folder(self) -> None:
