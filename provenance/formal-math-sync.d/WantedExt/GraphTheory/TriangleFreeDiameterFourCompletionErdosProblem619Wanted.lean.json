@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TriangleFreeDiameterFourCompletionErdosProblem619Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "187a3cb700b2541209ee4c8e202c44e42e3e2755b57912f6f6ecb923d981bfd4", "rationale": "ATLAS-side docstring edit not in formal-math: the diameterCompletionCost docstring says that the graph on the empty vertex type has extended diameter 0. Also: the diameterFourCompletionLinearSaving_refuted docstring says that no refereed proof is published, that the disproof is recorded on erdosproblems.com/619, in its discussion thread and in nick-kuhn/erdos-619 (sketch.md), and names the formal proofs at pinned commits (nick-kuhn/erdos-619 and formal-conjectures). No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4473305e0d81df12cbb9736e2b384e19e4da07ccdea8c789fd93f51a19811d38"}
+  ]
+}

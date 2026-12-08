@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LinearGroupPrimeOrderEigenvaluesKourovka11Problem35Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbd71ddcdf28af3669b2031266cce3e3cca32c944cd397f6f33a51b4f17b9e77", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "be4c2d4239f0277eeecc91012a9d1418b1fb0335a74ccbb68ecbe8cbcf7c12e3"}
+  ]
+}

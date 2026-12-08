@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/MulticolourRamseyRatioErdosProblem553Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "35d7fd5a9825ae0e993dd5d62560ab65d19b21d0e6e0c3146fa11bed0cdc85a9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "07394296926323a417f8be64cea6baefc0ac8f13229df4c42ed9d1f7668258a9"}
+  ]
+}

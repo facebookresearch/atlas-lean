@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AbelianCyclicTripleProductSolubleKourovka9Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b06e14856f80e22dc6f31d87dc085aadcf5fcddfa6dd92923b88d615b799352", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6b8223f02b23812c1b0ded491bffef514138043340536403b21b2819f89f56bb"}
+  ]
+}

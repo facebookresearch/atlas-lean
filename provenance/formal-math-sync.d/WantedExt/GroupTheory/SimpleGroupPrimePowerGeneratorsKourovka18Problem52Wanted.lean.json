@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SimpleGroupPrimePowerGeneratorsKourovka18Problem52Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "caca6ea383eef05d2594b8a689291554bdc882b2d8c6d5d14b452144222ac48e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9dce5dbd74444d4daf690e0cf66540a968d5b881b916633d79e3d0024dd11bdf"}
+  ]
+}
