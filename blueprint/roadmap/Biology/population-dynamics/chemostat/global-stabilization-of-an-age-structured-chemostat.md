@@ -26,13 +26,13 @@ $$ D(X,S) = \frac{D^*\mu(S)X}{\mu(S^*)X^*} + \frac{\delta}{\mu(S^*)^{1+\alpha}}\
 
 globally asymptotically stabilizes $(X^*, Y^*, S^*)$ on $(0,\infty)^2\times(0,S_{\mathrm{in}})$, and locally exponentially if $\alpha > 0$ and $\lambda > 0$. The feedback does not use the birth activity $Y$.
 
-## Depends on
-
-- [Global feedback stabilization of the chemostat with mortality](global-feedback-stabilization-of-the-chemostat-with-mortality.md)
-
 ## Expansion
 
 Differentiating $X$ and $Y$ along the McKendrick equation and using the boundary condition produces terms $\int (q' - \beta q) f$ and $\int(k' - \beta k) f$; the exponential forms in (B) make these equal to $-bX$ and $\gamma X - bY$, which closes the moments into a three-dimensional ODE. Logarithmic coordinates map the open state space onto $\mathbb{R}^3$, and a control Lyapunov function analogous to the lumped case, with an extra term for the ratio $Y/X$, yields global attractivity under (C).
+
+Statement prerequisites:
+
+- [Global feedback stabilization of the chemostat with mortality](global-feedback-stabilization-of-the-chemostat-with-mortality.md)
 
 ## Sources
 
