@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/NearIntegerDistancePointsShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a14180f3a47cbb07f059543c248b427d1ef61b114e2c0b6240ac044bf5adad5a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 302de2968 (Share distToNearestInt through a neutral MathlibExt module). Also: Move the definitions `IsNearIntegerAvoiding` to MathlibExt/NumberTheory/NearIntegerDistancePointsSharedDefs.lean and import them here.", "upstream_sha256": "9cccd243378f12d1b894c5eb416c10d9065bd43d643891676f46ac72f03e1b91"}
+  ]
+}
