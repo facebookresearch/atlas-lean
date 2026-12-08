@@ -2505,7 +2505,6 @@
   "WantedExt/TheoryOfComputation/RelationalCoresWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
   "WantedExt/TheoryOfComputation/RozenmanVadhanWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Expander Derandomization and Trevisan Extractors"},
-  "WantedExt/TheoryOfComputation/SMTLibSubstringWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String constraints and word equations"},
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
   "WantedExt/TheoryOfComputation/SearchProblemsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Search problems and TFNP"},
