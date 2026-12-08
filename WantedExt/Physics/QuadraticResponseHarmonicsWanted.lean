@@ -17,7 +17,10 @@ namespace WantedExt.Physics
 
 open scoped BigOperators
 
-/-- The seven frequencies and signed coefficients of a quadratic two-tone response. -/
+/-- For real $a,b,A_1,A_2,\omega_1,\omega_2$, the ordered list of (frequency, signed coefficient)
+pairs is $(0,b(A_1^2+A_2^2)/2)$, $(\omega_1,aA_1)$, $(\omega_2,aA_2)$, $(2\omega_1,bA_1^2/2)$,
+$(2\omega_2,bA_2^2/2)$, $(\omega_1+\omega_2,bA_1A_2)$, $(|\omega_1-\omega_2|,bA_1A_2)$. Zero
+coefficients and repeated frequencies are retained. -/
 public noncomputable def quadraticResponseLines (a b A₁ A₂ ω₁ ω₂ : ℝ) : List (ℝ × ℝ) :=
   [(0, b * (A₁ ^ 2 + A₂ ^ 2) / 2), (ω₁, a * A₁), (ω₂, a * A₂),
     (2 * ω₁, b * A₁ ^ 2 / 2), (2 * ω₂, b * A₂ ^ 2 / 2),
@@ -41,6 +44,12 @@ refinement we assume a continuous real nonlinearity and a positive single-tone f
 continuity ensures that the Fourier coefficient integrals exist. The response is periodic and
 changes sign after half a period; its DC and even cosine Fourier coefficients, and all sine
 Fourier coefficients, vanish. Thus only odd cosine harmonics can have nonzero coefficients.
+
+Feynman, Leighton and Sands use linear gain $K$ and quadratic coefficient $K\epsilon$, with
+$\epsilon$ small. Their two-tone calculation gives the constant, fundamental, doubled, sum and
+difference terms. The uniqueness statement for arbitrary distinct nonnegative frequencies and the
+Fourier coefficient statement for every continuous odd response are further targets, not results
+proved in the cited chapter.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Volume I, New Millennium Edition, Sections 50-2, 50-5 and 50-6,
