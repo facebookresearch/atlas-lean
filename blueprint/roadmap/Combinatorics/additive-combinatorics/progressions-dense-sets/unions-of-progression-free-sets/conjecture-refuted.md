@@ -1,4 +1,4 @@
-# Erdős Problem 847 is false
+# Negation of Erdős Problem 847, as a statement
 
 Call a set of natural numbers 3AP-free if it contains no
 $a, b, c$ with $a + c = 2b$ and $a \ne b$. There is an infinite set $A$ of natural numbers such
