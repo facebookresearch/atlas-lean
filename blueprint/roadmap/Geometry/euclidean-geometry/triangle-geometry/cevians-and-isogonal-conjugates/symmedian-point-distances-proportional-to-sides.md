@@ -14,10 +14,6 @@ $$
 
 So $K$ is the symmedian point, and its trilinear coordinates, the ratio $d(K, BC) : d(K, CA) : d(K, AB)$, are $a : b : c$.
 
-## Proof sketch
-
-A point $M$ of the median from $A$ satisfies $c \, d(M, AB) = b \, d(M, AC)$, since the median halves the area and area is half a base times its height (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). Reflection in the bisector exchanges the lines $AB$ and $AC$ and preserves distances, so the points $X$ of the symmedian from $A$ satisfy $d(X, AB) / c = d(X, AC) / b$, and an interior point with this property lies on that symmedian. The interior points with the three distances in the ratio $a : b : c$ form a single point.
-
 ## Expansion
 
 Statement prerequisites:
@@ -26,7 +22,7 @@ None among the graph's pages: the opening defines the symmedians, and the statem
 
 Proof prerequisites:
 
-None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
+None among the graph's pages.
 
 ## Sources
 
