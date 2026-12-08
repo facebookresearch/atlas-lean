@@ -195694,6 +195694,8 @@
 "WantedExt.Dynamics.BilliardTablesAndFlows.billiard_flow": "8684d27a04e3e476",
 "WantedExt.Dynamics.BilliardTablesAndFlows.rationalApproximation": "1adcd9526293ddfe",
 "WantedExt.Dynamics.BilliardTablesAndFlows.singularPoints": "90fa52675e57d25f",
+"WantedExt.Dynamics.FiniteKuramotoModel.kuramotoField": "d84c20a4e367651f",
+"WantedExt.Dynamics.FiniteKuramotoModel.kuramotoField_contDiff": "fd22dc76a498c14f",
 "WantedExt.Dynamics.FriedkinJohnsen.friedkinJohnsenOpinion": "ed8beeab1fe58cbd",
 "WantedExt.Dynamics.FriedkinJohnsen.susceptibilityMatrix": "9ad34cfd3141d66b",
 "WantedExt.EarthScience.SpatialSupport.IsObservationSupport": "b30be797ec86efe7",
