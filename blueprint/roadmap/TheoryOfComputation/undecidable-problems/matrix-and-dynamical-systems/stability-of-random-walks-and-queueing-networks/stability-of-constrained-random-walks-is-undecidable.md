@@ -6,7 +6,7 @@ For $C>0$ let $X_C=\{z\in\mathbb Z_+^d:\sum_iz_i< C\}$. The walk *started at* $a
 
 **Theorem (Gamarnik).** There is no algorithm that decides, given the dimension $d$, the rational transition probabilities $p(\Lambda,\Delta)$ of a [constrained homogeneous random walk](constrained-homogeneous-random-walks.md) in $\mathbb Z_+^d$ and a starting point $a\in\mathbb Z_+^d$, whether the walk started at $a$ is stable in this sense. This remains undecidable when all the probabilities are $0$ or $1$, i.e. for deterministic walks.
 
-As a remark, the same holds, by the 2002 paper as summarized in Section 7 of the 2007 paper, for the stability of a single-station queueing system: $I$ part types, type $i$ visiting the station $J_i$ times with unit service time per visit, one part of type $i$ arriving at each multiple of a fixed integer $M$ with rational probability $p_i$, independently for all multiples and all types, the system $(Q, u)$ being *stable* if some finite $C$ bounds the total number of parts for infinitely many $t$ with probability $1$, and the scheduling following a *generalized priority* policy $u$, i.e. a policy whose scheduling decision is a fixed function of which buffers are nonempty.
+As a remark, the same holds, by the 2002 paper as summarized in Section 7 of the 2007 paper, for the stability of a single-station queueing system: $I$ part types, type $i$ visiting the station $J_i$ times with unit service time per visit, one part of type $i$ arriving at each multiple of a fixed integer $M$ with probability $p_i$, independently for all multiples and all types, the system $(Q, u)$ being *stable* if some finite $C$ bounds the total number of parts for infinitely many $t$ with probability $1$, and the scheduling following a *generalized priority* policy $u$, i.e. a policy whose scheduling decision is a fixed function of which buffers are nonempty.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ As a remark, the same holds, by the 2002 paper as summarized in Section 7 of the
 
 ## Expansion
 
-Gamarnik shows that deterministic constrained walks can simulate any Turing machine, through counter machines. The undecidable property behind the reduction is the stability of counter machines: whether a two-counter machine started in a given configuration with both counters zero keeps both counters bounded, which is undecidable by a simple reduction from the halting problem (as recalled by Gamarnik and Katz). A good expansion links pages for the stability of counter machines and for the simulation by walks.
+A good expansion links pages for the stability of counter machines and for the walks that simulate them. Gamarnik and Katz call a counter machine stable "if the value of counters is bounded as time goes to infinity" and recall that "determining whether a counter machine which started in a given configuration $(s_1, 0, 0)$ is stable is an undecidable problem, by a simple reduction to the halting problem" (Section 3.2 of their paper). The construction of a walk from a counter machine in Section 5 of the 2007 paper "is exactly the one used in [16] to analyze stability", [16] being the 2002 paper.
 
 ## Sources
 

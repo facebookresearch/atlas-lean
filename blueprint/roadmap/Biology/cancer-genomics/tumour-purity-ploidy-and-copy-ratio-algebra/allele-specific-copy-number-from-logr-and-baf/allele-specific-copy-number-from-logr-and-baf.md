@@ -12,7 +12,9 @@ and in particular $n_1 + n_2 = \big(2^{\mathrm{logR}}(2(1 - \rho) + \rho\psi) - 
 
 Applied to measured data the formulas give real-valued estimates. In LOHHLA, logR is computed in 150 bp bins over both homologous HLA alleles as the tumour/normal coverage ratio times the ratio of uniquely mapped germline to tumour reads, BAF is computed at each site where the two HLA alleles differ, the two copy numbers are summarized by their medians across bins, and an allele with estimated copy number below $0.5$ is called lost.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Average absolute copy number of a tumor sample](../mix-copy.md)
 - [Relative copy ratio](../copy-ratio.md)
