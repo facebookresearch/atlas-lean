@@ -11,3 +11,4 @@ Reference ("no interaction") predictions for the effect of a two-drug combinatio
 - [Loewe additivity consistency condition](loewe-additivity-consistency-condition.md)
 - [Combination Index](combination-index.md)
 - [Characterization of Loewe additivity by the combination index](loewe-additivity-characterization.md)
+- [Loewe additivity for a sham combination](loewe-additivity-for-a-sham-combination.md)
