@@ -129,14 +129,6 @@ private theorem pow_entry_le {S : Type*} [Fintype S] [DecidableEq S]
     exact mul_le_mul (ih x z) (hle z y) (hB z y)
       (pow_entry_nonneg M hM k x z)
 
-/-- The `nnNorm` of a nonnegative real, viewed in `ℂ`. -/
-private theorem nnNorm_ofReal_mk (r : ℝ) (hr : 0 ≤ r) :
-    ‖((r : ℂ))‖₊ = ⟨r, hr⟩ := by
-  have hnorm : ‖((r : ℂ))‖ = |r| := RCLike.norm_ofReal r
-  apply Subtype.ext
-  change ‖((r : ℂ))‖ = r
-  rw [hnorm, abs_of_nonneg hr]
-
 /-- Entries of a complexified scaled matrix. -/
 private theorem map_smul_entry {S : Type*}
     (r : ℝ) (A : Matrix S S ℝ) (i j : S) :
@@ -164,8 +156,9 @@ private theorem nnNorm_map_pow_le {S : Type*} [Fintype S] [DecidableEq S]
     have hb : 0 ≤ (B ^ k) i j := pow_entry_nonneg B hB k i j
     have hpk : 0 ≤ (p ^ k) * (B ^ k) i j :=
       mul_nonneg (pow_nonneg hp0 k) hb
-    rw [map_smul_entry, map_entry, nnNorm_ofReal_mk _ hpk,
-      nnNorm_ofReal_mk _ hb]
+    rw [map_smul_entry, map_entry,
+      (Complex.nnNorm_real _).trans (Real.nnNorm_of_nonneg hpk),
+      (Complex.nnNorm_real _).trans (Real.nnNorm_of_nonneg hb)]
     rfl
   have hrow : (∑ j, ‖((((p ^ k) • (B ^ k)).map Complex.ofReal)) i j‖₊)
       = ⟨p ^ k, pow_nonneg hp0 k⟩
@@ -184,7 +177,9 @@ private theorem nnNorm_map_pow_le {S : Type*} [Fintype S] [DecidableEq S]
     intro j _
     have hb : 0 ≤ (B ^ k) i j := pow_entry_nonneg B hB k i j
     have hm : 0 ≤ (M ^ k) i j := pow_entry_nonneg M hM k i j
-    rw [map_entry, map_entry, nnNorm_ofReal_mk _ hb, nnNorm_ofReal_mk _ hm]
+    rw [map_entry, map_entry,
+      (Complex.nnNorm_real _).trans (Real.nnNorm_of_nonneg hb),
+      (Complex.nnNorm_real _).trans (Real.nnNorm_of_nonneg hm)]
     exact pow_entry_le B M hB hM hle k i j
   have hle_sup : (∑ j, ‖(((M ^ k).map Complex.ofReal)) i j‖₊)
       ≤ Finset.univ.sup
@@ -372,6 +367,7 @@ private theorem affine_iter_convergence {S : Type*} [Fintype S]
     exact tendsto_const_nhds
   exact tendsto_nhds_unique hy_lim (hlim y)
 
+set_option linter.unusedVariables false in
 /-- **Convergence of the MultiCens multilayer centralities.** On a multilayer
 network with `L` layers over `n` genes (`N = n * L` gene-tissue nodes, indexed
 here by `Fin n × Fin L`), let the supra-adjacency matrix split as `M = A + C`
@@ -461,11 +457,6 @@ public theorem multicens_convergence
           (fun k : ℕ => (fun y => p • (((A + C) *ᵥ y) + (C *ᵥ s)) +
             ((1 - p) / ((n * L : ℕ) : ℝ)) • queryIndicator n L i Q)^[k] y0)
           Filter.atTop (𝓝 q))) := by
-  -- The positivity and block structure are the page's setup; convergence needs
-  -- only nonnegativity and the spectral-radius bound.
-  have _nonempty : Nonempty (Fin n × Fin L) := ⟨(⟨0, hn⟩, ⟨0, hL⟩)⟩
-  have _hA_block := hA_block
-  have _hC_block := hC_block
   have hρ' : spectralRadius ℂ ((A + C).map Complex.ofReal) ≤ 1 := by
     have hmap : (A + C).map (algebraMap ℝ ℂ)
         = (A + C).map Complex.ofReal := rfl
