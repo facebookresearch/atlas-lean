@@ -14,18 +14,6 @@ $$\frac{dc}{dt}=\frac{1+f}{1+o/k_{i1}}-k_{cd}c,\qquad \frac{da}{dt}=\frac{c}{1+o
 
 $$\frac{dr}{dt}=\frac{(or)^2}{k+(or)^2}+k_{cr}-k_{rd}r,\qquad \frac{do}{dt}=a-o .$$
 
-## Context
-
-The source writes the hypothalamic and pituitary inhibition in the hyperbolic form, for example $(K_c+F)/(1+O/K_{i1})$, which approximates the linear form $(K_c+F)(1-O/K_{i1})$ for small $O/K_{i1}$, and notes that this form also guarantees positive ACTH concentrations. The source reports, from its computations, that the rescaled system has one or three positive steady states depending on the parameters (as $k_{rd}$ decreases, a stable and an unstable state appear beside the first), because of the cooperative receptor term, and interprets a high-receptor, low-cortisol state as a dysregulated axis; these are numerical findings for its parameter values, not theorems about every parameter set.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The receptor production term is a [Hill response](../../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md) of $OR$ with coefficient $2$ and $K$ equal to the square of its half-saturation constant, written out so that the page needs no convention for it.
