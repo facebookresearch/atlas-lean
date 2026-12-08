@@ -2,5 +2,13 @@
 
 Biased monomer reactivity or abundance would confine early nucleic-acid polymers to a small, low-diversity corner of sequence space. These articles define the k-mer entropy measures of within-sequence and pool-level diversity used to quantify that bias, and a probability argument for why template-directed ligation favors compositionally diverse templates.
 
-- [Relative k-mer compositional diversity of a sequence](relative-k-mer-compositional-diversity.md)
+- [Kmer Window](kmer-window.md)
+- [Kmer PMF](kmer-pmf.md)
+- [Kmer Entropy](kmer-entropy.md)
+- [Max Kmer Entropy](max-kmer-entropy.md)
+- [Relative Diversity](relative-diversity.md)
+- [Base Comp PMF](base-comp-pmf.md)
+- [Pool Entropy](pool-entropy.md)
+- [Kmer compositional diversity](kmer-compositional-diversity.md)
+- [k-mer compositional diversity and pool entropy](relative-k-mer-compositional-diversity.md)
 - [Ligation advantage of compositionally diverse templates](ligation-advantage-of-compositionally-diverse-templates.md)

@@ -9,3 +9,5 @@
 
 - T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*, 4th ed., MIT Press, 2022
 - D. E. Knuth, *The Art of Computer Programming*, vol. 3: Sorting and Searching, 2nd ed., Addison-Wesley, 1998
+
+- [Lookup With Probe Order](lookup-with-probe-order.md)

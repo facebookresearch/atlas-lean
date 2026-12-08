@@ -27,7 +27,8 @@ namespace MathlibExt.GraphTheory.PentagonEdgesAboveTuranErdosProblem608Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #608, https://www.erdosproblems.com/608 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006950 (`EP-608`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006950 (`EP-608`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 An edge is contained in a `C₅` when it is an edge of a closed walk of length `5` that is a cycle
 (`Walk.IsCycle`). Graphs are on `Fin n`; `n²/4` and `(2/9) n²` are real numbers. The claim is
