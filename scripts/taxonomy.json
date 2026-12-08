@@ -2563,6 +2563,7 @@
   "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/MarkovPathMeasureWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},
   "WantedExt/Probability/MaximumDomainOfAttractionWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
+  "WantedExt/Probability/MinimalCTMCWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "WantedExt/Probability/MultivariateLevyKhintchineWanted": {"to": "Probability/infinite-divisibility-regular-variation", "title": "Lévy processes, jump decompositions, and functional limit theorems"},
   "WantedExt/Probability/AffineMinimumMeanSquareErrorWanted": {"to": "Probability/foundations", "title": "Conditional expectation as the best predictor"},
   "WantedExt/NumberTheory/ShortEgyptianFractionsWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
