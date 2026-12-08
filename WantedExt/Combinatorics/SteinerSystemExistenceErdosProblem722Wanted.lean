@@ -28,7 +28,7 @@ namespace MathlibExt.Combinatorics.SteinerSystemExistenceErdosProblem722Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #722, https://www.erdosproblems.com/722 (status
-PROVED). UnsolvedMath record UM-30006994 (`EP-722`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006994 (`EP-722`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Steiner system is a family of `k`-subsets of `Fin n` such that every `r`-subset lies in exactly
 one member. For `r = 0` the conditions are vacuous and one block suffices, so including `r = 0` is

@@ -23,6 +23,8 @@ public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass205
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass61
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsReduciblePatternSets
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass219
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass99
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass206
 
 namespace MetaMathlibExt
 
@@ -73,22 +75,6 @@ public theorem_wanted weakAscent_weaklyIncreasing_card (n : ℕ) :
       {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·) ∧
           ¬ ContainsPattern w [0, 0, 0]}.ncard = motzkinNumber n
 
-/-- **Weak ascent Wilf equivalence, class 99.** Write $\mathrm{WA}_n(P)$ for the set of weak
-ascent sequences of length $n$ avoiding every pattern in $P$, with patterns written as words (for
-example $011$). The pattern sets $\{011, 100, 102, 201\}$ and $\{011, 100, 120, 201\}$ are WA-Wilf
-equivalent: for every $n \ge 0$,
-$|\mathrm{WA}_n(\{011, 100, 102, 201\})| = |\mathrm{WA}_n(\{011, 100, 120, 201\})|$.
-
-Source: the extracted record drops the `w` marker on `∼`; the weak-ascent reading follows from the
-class number (the paper has 74 A-classes, and its class table numbered past 74 is the WA table).
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 5 (`integers-2025-A80-thm-5`). -/
-public theorem_wanted weakAscent_wilf_class99 (n : ℕ) :
-    (weakAscentAvoiders {[0, 1, 1], [1, 0, 0], [1, 0, 2], [2, 0, 1]} n).ncard =
-      (weakAscentAvoiders {[0, 1, 1], [1, 0, 0], [1, 2, 0], [2, 0, 1]} n).ncard
-
 /-- **Weak ascent Wilf equivalence and generating function, class 93.** Write $\mathrm{WA}_n(P)$
 for the set of weak ascent sequences of length $n$ avoiding every pattern in $P$, with patterns
 written as words (for example $011$). The pattern sets $P = \{011, 102, 120, 201\}$ and
@@ -108,25 +94,6 @@ public theorem_wanted weakAscent_wilf_class93 :
         ((weakAscentAvoiders {[0, 1, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1]} n).ncard : ℤ)) *
         ((1 - 2 * PowerSeries.X) * (1 - PowerSeries.X) ^ 2) =
       PowerSeries.X * (2 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1)
-
-/-- **Weak-ascent Wilf equivalence in Class 206.** For every natural number $n$, the number of
-weak ascent sequences of length $n$ avoiding every pattern in $\{100, 102, 120, 210\}$ equals
-the number avoiding every pattern in $\{101, 102, 120, 201\}$, the number avoiding every
-pattern in $\{101, 102, 120, 210\}$ and the number avoiding every pattern in
-$\{102, 110, 120, 210\}$.
-
-That is, the four sets are WA-Wilf equivalent.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 10 (`integers-2025-A80-thm-10`). -/
-public theorem_wanted weakAscent_wilf_class206 (n : ℕ) :
-    (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
-        (weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1]} n).ncard ∧
-      (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
-        (weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard ∧
-      (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
-        (weakAscentAvoiders {[1, 0, 2], [1, 1, 0], [1, 2, 0], [2, 1, 0]} n).ncard
 
 /-- **Generating function for weak ascent sequences avoiding 101, 102, 110 and 201.** Let $a_n$
 be the number of weak ascent sequences of length $n$ that avoid each of the patterns $101$,

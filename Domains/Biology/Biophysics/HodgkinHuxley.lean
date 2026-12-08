@@ -482,17 +482,21 @@ private theorem clamp_succ_eq {Vlo Vhi : ℝ} (x : Fin 4 → ℝ) (i : Fin 4) (h
   have hhi : hi Vhi i = 1 := by fin_cases i <;> simp_all [hi]
   rcases hc with rfl | rfl <;> simp [clamp, hlo, hhi, hx]
 
+/-- The field is Lipschitz on every box: it is `C¹` and the box is compact. -/
+private theorem exists_lipschitzOnWith_field (p : Params) (Vlo Vhi : ℝ) :
+    ∃ K, LipschitzOnWith K (field p) (box Vlo Vhi) := by
+  rw [box_eq_pi]
+  exact LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_univ_pi fun _ => isCompact_Icc)
+    (contDiff_field p).locallyLipschitz.locallyLipschitzOn
+
 /-- **Global existence in a trapping box.** For valid parameters and every initial state in a
 trapping box there is a solution on `[0, ∞)`, and it stays in the box. -/
 theorem exists_isSolution_mem_box {p : Params} (hp : p.Valid) {Vlo Vhi : ℝ}
     (hT : IsTrapping p Vlo Vhi) {x₀ : Fin 4 → ℝ} (h0 : x₀ ∈ box Vlo Vhi) :
     ∃ x : ℝ → Fin 4 → ℝ, x 0 = x₀ ∧ IsSolution p x ∧ ∀ t, 0 ≤ t → x t ∈ box Vlo Vhi := by
   have hle := hT.le
-  obtain ⟨K, hK⟩ : ∃ K, LipschitzOnWith K (field p) (box Vlo Vhi) := by
-    rw [box_eq_pi]
-    exact LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
-      (isCompact_univ_pi fun _ => isCompact_Icc)
-      (contDiff_field p).locallyLipschitz.locallyLipschitzOn
+  obtain ⟨K, hK⟩ := exists_lipschitzOnWith_field p Vlo Vhi
   have hL : LipschitzWith (K * 1) (field p ∘ clamp Vlo Vhi) :=
     lipschitzOnWith_univ.mp (hK.comp (lipschitzWith_clamp Vlo Vhi).lipschitzOnWith
       fun y _ => clamp_mem hle y)
@@ -559,11 +563,7 @@ theorem IsSolution.eq_of_eq {p : Params} (hp : p.Valid) {x y : ℝ → Fin 4 →
   obtain ⟨Vlo, Vhi, hT, hV⟩ := exists_isTrapping hp (x 0 0)
   have hxb := hx.mem_box hp hT ⟨hV, hg⟩
   have hyb := hy.mem_box hp hT (h0 ▸ ⟨hV, hg⟩)
-  obtain ⟨K, hK⟩ : ∃ K, LipschitzOnWith K (field p) (box Vlo Vhi) := by
-    rw [box_eq_pi]
-    exact LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
-      (isCompact_univ_pi fun _ => isCompact_Icc)
-      (contDiff_field p).locallyLipschitz.locallyLipschitzOn
+  obtain ⟨K, hK⟩ := exists_lipschitzOnWith_field p Vlo Vhi
   intro t ht
   exact ODE_solution_unique_of_mem_Icc_right (v := fun _ => field p)
     (s := fun _ => box Vlo Vhi) (fun _ _ => hK)
@@ -769,14 +769,15 @@ theorem hasDerivAt_alphaM_zero :
   norm_num
   field_simp
   ring
-theorem hasDerivAt_betaM_zero : HasDerivAt betaM (-2 / 9) 0 := by
-  have h := (((hasDerivAt_id (0 : ℝ)).neg.div_const 18).exp).const_mul 4
-  refine (h.congr_deriv (by norm_num)).congr_of_eventuallyEq (Eventually.of_forall fun V => ?_)
-  simp [betaM, neg_div]
-theorem hasDerivAt_alphaH_zero : HasDerivAt alphaH (-7 / 2000) 0 := by
-  have h := (((hasDerivAt_id (0 : ℝ)).neg.div_const 20).exp).const_mul (7 / 100)
-  refine (h.congr_deriv (by norm_num)).congr_of_eventuallyEq (Eventually.of_forall fun V => ?_)
-  simp [alphaH, neg_div]
+/-- The derivative of `V ↦ a * exp (-V / c)` at `V` is `-(a * exp (-V / c)) / c`. -/
+private theorem hasDerivAt_const_mul_exp_neg_div (a c V : ℝ) :
+    HasDerivAt (fun V => a * exp (-V / c)) (-(a * exp (-V / c)) / c) V := by
+  have h := (((hasDerivAt_id V).neg.div_const c).exp).const_mul a
+  exact h.congr_deriv (by simp only [Pi.neg_apply, id]; ring)
+theorem hasDerivAt_betaM_zero : HasDerivAt betaM (-2 / 9) 0 :=
+  (hasDerivAt_const_mul_exp_neg_div 4 18 0).congr_deriv (by norm_num)
+theorem hasDerivAt_alphaH_zero : HasDerivAt alphaH (-7 / 2000) 0 :=
+  (hasDerivAt_const_mul_exp_neg_div (7 / 100) 20 0).congr_deriv (by norm_num)
 theorem hasDerivAt_betaH_zero :
     HasDerivAt betaH (exp 3 / (10 * (exp 3 + 1) ^ 2)) 0 := by
   have hin : HasDerivAt (fun V : ℝ => exp ((30 - V) / 10) + 1) (exp 3 * (-1 / 10)) 0 := by
@@ -796,10 +797,8 @@ theorem hasDerivAt_alphaN_zero : HasDerivAt alphaN (1 / (100 * (exp 1 - 1) ^ 2))
   norm_num
   field_simp
   ring
-theorem hasDerivAt_betaN_zero : HasDerivAt betaN (-1 / 640) 0 := by
-  have h := (((hasDerivAt_id (0 : ℝ)).neg.div_const 80).exp).const_mul (1 / 8)
-  refine (h.congr_deriv (by norm_num)).congr_of_eventuallyEq (Eventually.of_forall fun V => ?_)
-  simp [betaN, neg_div]
+theorem hasDerivAt_betaN_zero : HasDerivAt betaN (-1 / 640) 0 :=
+  (hasDerivAt_const_mul_exp_neg_div (1 / 8) 80 0).congr_deriv (by norm_num)
 
 /-- Steady-state sodium activation at rest. -/
 noncomputable def mRest : ℝ := steady alphaM betaM 0
@@ -1149,23 +1148,14 @@ private theorem hasDerivAt_vtrap_comp (a V : ℝ) :
   have := ((contDiff_vtrap.differentiable one_ne_zero) ((a - V) / 10)).hasDerivAt.comp V hin
   exact this.congr_deriv (by ring)
 
-private theorem hasDerivAt_betaM (V : ℝ) : HasDerivAt betaM (-betaM V / 18) V := by
-  have h := (((hasDerivAt_id V).neg.div_const 18).exp).const_mul 4
-  refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun W => ?_)
-  · simp only [betaM, Pi.neg_apply, id]; ring
-  · simp [betaM]
+private theorem hasDerivAt_betaM (V : ℝ) : HasDerivAt betaM (-betaM V / 18) V :=
+  hasDerivAt_const_mul_exp_neg_div 4 18 V
 
-private theorem hasDerivAt_alphaH (V : ℝ) : HasDerivAt alphaH (-alphaH V / 20) V := by
-  have h := (((hasDerivAt_id V).neg.div_const 20).exp).const_mul (7 / 100)
-  refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun W => ?_)
-  · simp only [alphaH, Pi.neg_apply, id]; ring
-  · simp [alphaH]
+private theorem hasDerivAt_alphaH (V : ℝ) : HasDerivAt alphaH (-alphaH V / 20) V :=
+  hasDerivAt_const_mul_exp_neg_div (7 / 100) 20 V
 
-private theorem hasDerivAt_betaN (V : ℝ) : HasDerivAt betaN (-betaN V / 80) V := by
-  have h := (((hasDerivAt_id V).neg.div_const 80).exp).const_mul (1 / 8)
-  refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun W => ?_)
-  · simp only [betaN, Pi.neg_apply, id]; ring
-  · simp [betaN]
+private theorem hasDerivAt_betaN (V : ℝ) : HasDerivAt betaN (-betaN V / 80) V :=
+  hasDerivAt_const_mul_exp_neg_div (1 / 8) 80 V
 
 private theorem hasDerivAt_betaH (V : ℝ) :
     HasDerivAt betaH (betaH V * (1 - betaH V) / 10) V := by
