@@ -2592,6 +2592,7 @@
   "WantedExt/Physics/PlanarPIVDisplacementEstimatorWanted": {"to": "Physics/fluid-mechanics", "title": "Laminar boundary layers"},
   "WantedExt/Physics/QuadraticResponseHarmonicsWanted": {"to": "Physics/waves-and-acoustics", "title": "Standing waves and harmonics"},
   "WantedExt/Physics/QuarkColorQuadraticCasimirWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
+  "WantedExt/Physics/RCWeightedIntegratedSquaredVoltageGainWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
   "WantedExt/Physics/RadialConductionResistanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Cylindrical insulation"},
   "WantedExt/Physics/ReducedMassIsotopeShiftWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
