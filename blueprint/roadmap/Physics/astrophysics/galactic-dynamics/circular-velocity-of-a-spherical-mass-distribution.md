@@ -10,19 +10,7 @@ converges absolutely and equals
 
 $$g(x) = -\frac{G\, M(<|x|)}{|x|^3}\, x .$$
 
-The field is radial and inward, the mass outside radius $r$ exerts no net force at radius $r$, and the circular velocity $v_c(r) = \sqrt{r\, |g(x)|}$, $|x| = r$, satisfies $v_c(r)^2 = G M(<r)/r$. The hypothesis allows infinite total mass, as for the singular isothermal sphere.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Write the integral in spherical shells. A uniform shell of radius $s$ and mass $m$ produces the field $-G m\, x/|x|^3$ at $|x| > s$ and none at $|x| < s$ (Newton's two shell theorems, by direct integration over the sphere or by Gauss's law and symmetry). For fixed $x$, the absolute shell integrals are $O(1/|x|^2)$ for $s < |x|$, $O(1/s^2)$ for $s > |x|$, and only logarithmically singular at $s = |x|$, where $\rho$ is bounded, so the hypotheses make the double integral absolutely convergent and Fubini's theorem sums the shells.
+The field is radial and inward, the mass outside radius $r$ exerts no net force at radius $r$, and the circular velocity $v_c(r) = \sqrt{r\, |g(x)|}$, $|x| = r$, satisfies $v_c(r)^2 = G M(<r)/r$.
 
 ## Sources
 
