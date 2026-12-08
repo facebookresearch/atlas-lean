@@ -6,7 +6,7 @@
 
 - [The polynomial Hirsch conjecture](polynomial-hirsch-conjecture.md)
 
-- [From diameter growth to a polynomial Hirsch counterexample](from-diameter-growth-to-a-hirsch-counterexample.md)
+- [Combinatorial diameter of a polytope](combinatorial-diameter-of-a-polytope.md)
 
 - [Is there large face-move distance at prescribed dimension and facet excess?](prescribed-dimension-and-facet-excess.md)
 
