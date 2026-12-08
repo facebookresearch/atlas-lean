@@ -25,10 +25,8 @@ frequencies and its RC-weighted squared gain has a finite integral, expressed by
 The integrated squared voltage gain is the real number
 `G = ∫ f in Ici 0, g f ^ 2 / (1 + (2 * Real.pi * f * R * C) ^ 2)` with Lebesgue measure.
 
-The supplied gain excludes the shunt attenuation, which the denominator accounts for once.
-Since `R * C` has units of time, `2 * Real.pi * f * R * C` is dimensionless and `G` has units of
-hertz. Squaring the voltage gain gives four times the integrand for gain two compared with gain
-one over the same band. Sampled calibration measurements are outside this definition.
+The supplied gain excludes the shunt attenuation, which the denominator accounts for once. Express
+`G` in hertz. Sampled calibration measurements are outside this definition.
 
 Source: MIT Department of Physics, *Johnson Noise and Shot Noise*, §II.2, Eqs. (10) and (13),
 pp. 4–5:
