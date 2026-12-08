@@ -4,12 +4,14 @@ In the suffix trie of $T$, call an ordinary state essential if its label is a pr
 
 For an ordinary substring state $x$, each occurrence ending at a cut $j$ in $T$ contributes the continuation $T_{>j}$, namely the suffix after that cut. Its length determines the cut, so equal right languages are equivalent to equal sets of ending cuts. The prefix ending at cut $j$ has a suffix-link path through $x$ exactly when $x$ occurs ending at that cut. Thus the ending cuts of a state are the prefix-marked states in its reverse-link subtree. Every such subtree contains a marked state since its label occurs in $T$. Incomparable subtrees therefore give disjoint nonempty sets. For comparable states, the sets are equal exactly when the upward path from the lower state adds no cut from an off-path child and adds no prefix mark of its own: each following state on the subpath has exactly one reverse-link child and is not prefix-marked. This is the stated essential-state condition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Suffix trie](suffix-trie.md): final states, substring labels and the suffix links.
 - [Minimized DFA](../../../../TheoryOfComputation/regular-languages/minimization/minimal-deterministic-automaton/minimized-dfa.md): its reachable continuation languages are the states of the minimized automaton.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Accessible separated DFAs are minimal](../../../../TheoryOfComputation/regular-languages/minimization/myhill-nerode-theorem/is-minimal-automaton-of-dfa-of-separated.md): the reachable quotient, completed by a rejecting sink when needed, separates the distinct continuation languages.
 

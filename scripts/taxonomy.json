@@ -27736,6 +27736,7 @@
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "WantedExt/ComputerScience/SuffixArrayVarphiWanted": {"to": "ComputerScience/string-algorithms", "title": "Run-Length BWT Indexing and the r-Index", "folder": "run-length-bwt-indexing"},
+  "WantedExt/ComputerScience/SuffixTrieRightLanguageWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/TJoinDominantWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
