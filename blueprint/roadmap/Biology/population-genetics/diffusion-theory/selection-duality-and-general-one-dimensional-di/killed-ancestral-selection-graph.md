@@ -6,12 +6,6 @@ $$q(k, k + 1) = k\sigma, \qquad q(k, k - 1) = \binom k2 + k\vartheta\nu_1, \qqua
 
 and no other jumps; the states $0$ and $\Delta$ are absorbing.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
-
 ## Sources
 
 - E. Baake and A. Wakolbinger, *Lines of descent under selection*, J. Stat. Phys. 172 (2018), 156–174, <https://doi.org/10.1007/s10955-017-1921-9>, Section 4, Definition 1 (the killed ancestral selection graph in the diffusion limit) and (6) (the rates of its line-counting process, with $0$ and $\Delta$ absorbing). In the preprint, Definition 1 says that every ordered pair of lines coalesces at rate $1$, but (6), Section 3 and the generator in the proof of Proposition 1 have rate $1$ per unordered pair, $k(k - 1)/2$ in all; the page follows (6). Section, definition, equation and page numbers as in the preprint arXiv:1710.08209v1, pp. 8–10, which was read.
