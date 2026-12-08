@@ -28,13 +28,24 @@ example : fibAlpha - fibBeta = sqrt5 :=
 example : fibAlpha * fibBeta = -1 :=
   Real.goldenRatio_mul_goldenConj
 
--- With `s = 0` no falling factorial is left: the identity is the expansion of `(x + β)^m`.
+-- Use the public identification of `β` with Mathlib's golden conjugate.
+example : fibBeta = Real.goldenConj := fibBeta_eq_goldenConj
+
+-- The public expansion requires neither falling factorials nor a bound on the derivative order.
 example (m : ℕ) (x : ℝ) :
     (x + fibBeta) ^ m =
       ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
         (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
-          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) * x ^ (m - n) := by
-  simpa using descFactorial_mul_add_fibBeta_pow m 0 (Nat.zero_le m) x
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) * x ^ (m - n) :=
+  add_fibBeta_pow_eq_sum m x
+
+-- In degree one, the double sum evaluates to `x + (1 - √5) / 2`.
+example (x : ℝ) :
+    ∑ n ∈ Finset.range 2, ∑ k ∈ Finset.range (n + 1),
+        (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) * (Nat.choose 1 n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) * x ^ (1 - n) =
+      x + (1 - Real.sqrt 5) / 2 := by
+  rw [← add_fibBeta_pow_eq_sum 1 x, pow_one, fibBeta]
 
 -- With `s = m` only the term `n = 0` survives, and the double sum is `m!` for every `x`.
 example (m : ℕ) (x : ℝ) :
@@ -54,5 +65,24 @@ example (x : ℝ) :
           (Nat.descFactorial (2 - n) 1 : ℝ) * x ^ (2 - n - 1) = 2 * x + 1 - Real.sqrt 5 := by
   norm_num [Finset.sum_range_succ, bernoulli_one]
   ring
+
+-- At `m = 1`, the three summands are `1`, `-1`, and `√5`.
+example :
+    ∑ n ∈ Finset.range 2, ∑ k ∈ Finset.range (n + 1),
+        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose 1 n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
+      Real.sqrt 5 := by
+  norm_num [Finset.sum_range_succ, bernoulli_one]
+  ring
+
+-- A client obtains the degree-two identity from the public theorem.
+example :
+    ∑ n ∈ Finset.range 3, ∑ k ∈ Finset.range (n + 1),
+        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose 2 n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
+      (Real.sqrt 5) ^ 2 :=
+  sum_neg_two_pow_bernoulli_fib 2
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted

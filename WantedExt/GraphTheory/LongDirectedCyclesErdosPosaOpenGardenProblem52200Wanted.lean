@@ -30,7 +30,7 @@ namespace MathlibExt.GraphTheory.LongDirectedCyclesErdosPosaOpenGardenProblem522
 /-!
 Source: Open Problem Garden, Erdős-Posa property for long directed cycles (node 52200; F. Havet and
 A. K. Maia), http://www.openproblemgarden.org/op/erdos_posa_property_for_long_directed_cycles.
-UnsolvedMath record UM-00003274 (`OPG-52200`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003274 (`OPG-52200`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Digraphs are finite (`Fintype V`), Mathlib `Digraph`s; disjoint means vertex-disjoint. A directed
 cycle of length `m` is a list of `m` distinct vertices with arcs `c i → c (i + 1)`, indices modulo
@@ -41,7 +41,8 @@ statement.
 -/
 
 /-- `c` lists the vertices of a directed cycle of `D` of length `m`: the vertices `c 0, …, c (m-1)`
-are distinct and `c i → c (i + 1)` is an arc for every `i`, indices taken modulo `m`. -/
+are distinct and `c i → c (i + 1)` is an arc for every `i`, indices taken modulo `m`. The case
+`m = 0` holds vacuously. -/
 def IsDirectedCycle {V : Type} (D : Digraph V) {m : ℕ} (c : Fin m → V) : Prop :=
   Function.Injective c ∧ ∀ i, D.Adj (c i) (c (finRotate m i))
 

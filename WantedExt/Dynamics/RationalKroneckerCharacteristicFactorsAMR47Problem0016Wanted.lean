@@ -29,7 +29,7 @@ namespace MathlibExt.Dynamics.RationalKroneckerCharacteristicFactorsAMR47Problem
 /-!
 Source: N. Frantzikinakis, Some open problems on multiple ergodic averages, Bull. Hellenic Math.
 Soc. 60 (2016), 41-90, arXiv:1103.3808, Problem 16. UnsolvedMath record UM-04800016
-(`AMR-047-0016`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-047-0016`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Rational independence is over `ℤ` (no non-trivial integer combination of the `pⱼ` is a constant
 polynomial; Kuca calls this affine independence), with arbitrary constant terms. A system is a
@@ -50,7 +50,8 @@ abbrev ratKronecker {X : Type*} [MeasurableSpace X] (T : X ≃ᵐ X) : Measurabl
   ⨆ d : ℕ, ⨆ (_ : 0 < d), MeasurableSpace.invariants (⇑T)^[d]
 
 /-- The multiple ergodic averages `E_{n ∈ [N]} ∏ⱼ fⱼ ∘ Tⱼ^{pⱼ(n)}` along integer polynomials, with
-`[N] = {1, …, N}` and integer powers taken in the permutation group of `X`. -/
+`[N] = {1, …, N}` and integer powers taken in the permutation group of `X`. For `N = 0` the average
+is `0`: the sum is empty and `1/N` is read as `0`. -/
 noncomputable def polynomialAverage {ℓ : ℕ} {X : Type*} [MeasurableSpace X] (T : Fin ℓ → X ≃ᵐ X)
     (p : Fin ℓ → Polynomial ℤ) (f : Fin ℓ → X → ℂ) (N : ℕ) (x : X) : ℂ :=
   (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, ∏ j, f j (((T j).toEquiv ^ ((p j).eval (n : ℤ))) x)

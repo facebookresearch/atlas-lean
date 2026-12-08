@@ -21,7 +21,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -109,6 +109,18 @@ theorem isRowIsometry_one : IsRowIsometry (1 : GL (Fin 2) K) := by
     rw [h00, h11, h10, h01, mul_one, mul_one, mul_zero, mul_zero, add_zero,
       zero_add]
 
+/-- For `x, y` in the normed field `K`, `2 × 2` matrices `M, N` over `K` and a
+column index `i : Fin 2`, entry `i` of the row vector `(x, y)` times `M * N`
+equals entry `i` of the row vector `((x, y) * M) * N`. This is the coordinate
+form of `Matrix.vecMul_vecMul`. -/
+private lemma row_mul_apply (M N : Matrix (Fin 2) (Fin 2) K) (x y : K) (i : Fin 2) :
+    x * (M * N) 0 i + y * (M * N) 1 i
+      = (x * M 0 0 + y * M 1 0) * N 0 i + (x * M 0 1 + y * M 1 1) * N 1 i := by
+  obtain ⟨v, hv0, hv1⟩ : ∃ v : Fin 2 → K, v 0 = x ∧ v 1 = y :=
+    ⟨Fin.cases x (fun _ => y), rfl, rfl⟩
+  simpa only [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, hv0, hv1] using
+    congrFun (Matrix.vecMul_vecMul v M N).symm i
+
 theorem IsRowIsometry.mul {k k' : GL (Fin 2) K} (hk : IsRowIsometry k)
     (hk' : IsRowIsometry k') : IsRowIsometry (k * k') := by
   obtain ⟨hdet, hrow⟩ := hk
@@ -118,25 +130,12 @@ theorem IsRowIsometry.mul {k k' : GL (Fin 2) K} (hk : IsRowIsometry k)
   constructor
   · rw [hcoe, Matrix.det_mul, norm_mul, hdet, hdet', one_mul]
   · intro x y
-    have hentry : ∀ i : Fin 2,
-        x * ((k : Matrix (Fin 2) (Fin 2) K) * (k' : Matrix (Fin 2) (Fin 2) K)) 0 i
-          + y * ((k : Matrix (Fin 2) (Fin 2) K)
-              * (k' : Matrix (Fin 2) (Fin 2) K)) 1 i
-        = (x * (k : Matrix (Fin 2) (Fin 2) K) 0 0
-              + y * (k : Matrix (Fin 2) (Fin 2) K) 1 0)
-              * (k' : Matrix (Fin 2) (Fin 2) K) 0 i
-          + (x * (k : Matrix (Fin 2) (Fin 2) K) 0 1
-              + y * (k : Matrix (Fin 2) (Fin 2) K) 1 1)
-              * (k' : Matrix (Fin 2) (Fin 2) K) 1 i := by
-      intro i
-      simp only [Matrix.mul_apply, Fin.sum_univ_two]
-      ring
     change ‖x * ((k * k' : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 0 0
           + y * ((k * k' : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0‖ ^ 2
         + ‖x * ((k * k' : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 0 1
             + y * ((k * k' : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 1‖ ^ 2
       = ‖x‖ ^ 2 + ‖y‖ ^ 2
-    rw [hcoe, hentry 0, hentry 1,
+    rw [hcoe, row_mul_apply, row_mul_apply,
       hrow' (x * (k : Matrix (Fin 2) (Fin 2) K) 0 0
           + y * (k : Matrix (Fin 2) (Fin 2) K) 1 0)
         (x * (k : Matrix (Fin 2) (Fin 2) K) 0 1
@@ -157,38 +156,15 @@ theorem IsRowIsometry.inv {k : GL (Fin 2) K} (hk : IsRowIsometry k) :
   · intro x y
     set A := ((k⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) with hA
     set B := ((k : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) with hB
-    have entry : ∀ i j : Fin 2,
-        A i 0 * B 0 j + A i 1 * B 1 j = (1 : Matrix (Fin 2) (Fin 2) K) i j := by
-      intro i j
-      calc A i 0 * B 0 j + A i 1 * B 1 j
-          = (A * B) i j := by rw [Matrix.mul_apply, Fin.sum_univ_two]
-        _ = (1 : Matrix (Fin 2) (Fin 2) K) i j := by rw [hcoe]
-    have e00 := entry 0 0
-    have e01 := entry 0 1
-    have e10 := entry 1 0
-    have e11 := entry 1 1
-    rw [Matrix.one_apply_eq] at e00 e11
-    rw [Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide)] at e01
-    rw [Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e10
-    have hwx : (x * A 0 0 + y * A 1 0) * B 0 0
-        + (x * A 0 1 + y * A 1 1) * B 1 0 = x := by
-      calc (x * A 0 0 + y * A 1 0) * B 0 0
-            + (x * A 0 1 + y * A 1 1) * B 1 0
-          = x * (A 0 0 * B 0 0 + A 0 1 * B 1 0)
-            + y * (A 1 0 * B 0 0 + A 1 1 * B 1 0) := by ring
-        _ = x * 1 + y * 0 := by rw [e00, e10]
-        _ = x := by ring
-    have hwy : (x * A 0 0 + y * A 1 0) * B 0 1
-        + (x * A 0 1 + y * A 1 1) * B 1 1 = y := by
-      calc (x * A 0 0 + y * A 1 0) * B 0 1
-            + (x * A 0 1 + y * A 1 1) * B 1 1
-          = x * (A 0 0 * B 0 1 + A 0 1 * B 1 1)
-            + y * (A 1 0 * B 0 1 + A 1 1 * B 1 1) := by ring
-        _ = x * 0 + y * 1 := by rw [e01, e11]
-        _ = y := by ring
+    have hw : ∀ i : Fin 2, (x * A 0 0 + y * A 1 0) * B 0 i
+        + (x * A 0 1 + y * A 1 1) * B 1 i
+        = x * (1 : Matrix (Fin 2) (Fin 2) K) 0 i
+          + y * (1 : Matrix (Fin 2) (Fin 2) K) 1 i := by
+      intro i
+      rw [← row_mul_apply, hcoe]
     have key := hrow (x * A 0 0 + y * A 1 0) (x * A 0 1 + y * A 1 1)
-    rw [hwx, hwy] at key
-    exact key.symm
+    rw [hw 0, hw 1] at key
+    simpa using key.symm
 
 variable (K)
 
@@ -318,6 +294,19 @@ def adelicArchGLIncl :
 def adelicArchGLInclAt (w : InfinitePlace F) :
     GL (Fin 2) w.Completion →* AdelicGL2 (𝓞 F) F :=
   (adelicArchGLIncl F).comp (archGLIncl F w)
+
+/-- **Inclusions at distinct infinite places commute.** For distinct infinite places `w ≠ w'`,
+the adelic inclusions of a matrix `a` at `w` and of a matrix `b` at `w'` commute. -/
+public theorem adelicArchGLInclAt_commute {w w' : InfinitePlace F} (h : w ≠ w')
+    (a : GL (Fin 2) w.Completion) (b : GL (Fin 2) w'.Completion) :
+    Commute (adelicArchGLInclAt F w a) (adelicArchGLInclAt F w' b) := by
+  have hm : Commute (archMatrixUpdate F w a) (archMatrixUpdate F w' b) := by
+    apply (archMatrixPiEquiv F).injective
+    rw [map_mul, map_mul, archMatrixPiEquiv_archMatrixUpdate,
+      archMatrixPiEquiv_archMatrixUpdate]
+    exact (Pi.mulSingle_commute h _ _).eq
+  have hg : Commute (archGLIncl F w a) (archGLIncl F w' b) := Commute.units_of_val hm
+  exact hg.map (adelicArchGLIncl F)
 
 private def adeleArch : AdeleRing (𝓞 F) F →+* InfiniteAdeleRing F where
   toFun a := a.1

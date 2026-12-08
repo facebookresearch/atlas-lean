@@ -21,16 +21,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Defs.Unbundled
-public import WantedExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.OutTreeTimeLagLatenessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.OutTreeTimeLagLateness
-
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
 
 /-!
 # OUT-TREE TIME LAGS, MAXIMUM LATENESS (1|outtree(l); pᵢ = 1|L_max) is NP-complete
@@ -52,7 +47,7 @@ times, the lag constraints for the pairs of an acyclic relation and for the pair
 transitive closure are satisfied by the same schedules, so giving the closure loses nothing.
 `i` is an immediate predecessor of `j` (and `j` an immediate successor of `i`) when `i → j` and
 no job `c` has `i → c → j`. Schedules are one-processor schedules in Garey and Johnson's sense
-([SS1], reused from `SequencingToMinimizeWeightedTardinessWanted` as `IsOneProcessorSchedule`:
+([SS1], reused from `SequencingToMinimizeWeightedTardinessDefs` as `IsOneProcessorSchedule`:
 one-to-one start times `σ : J → ℤ₀⁺` such that a job starting later starts no earlier than the
 completion of the other). With integer data and unit processing times, integer start times lose
 no generality. The due dates and the bound are integers, each encoded as a
@@ -69,55 +64,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instance: the due dates `d₀, …, dₙ₋₁` as `(positive part, negative part)` pairs, the
-pairs `(i, j)` with `i → j`, the time lag `l`, and the bound `K` as a `(positive part,
-negative part)` pair. -/
-abbrev OutTreeTimeLagLatenessInstance := List (ℕ × ℕ) × List (ℕ × ℕ) × ℕ × (ℕ × ℕ)
-
-/-- The jobs of the instance, `Fin n` for `n` due dates. -/
-abbrev Job (i : OutTreeTimeLagLatenessInstance) : Type := Fin i.1.length
-
-/-- The due date `dⱼ ∈ ℤ` of job `j`. -/
-def dueDate (i : OutTreeTimeLagLatenessInstance) (j : Job i) : ℤ :=
-  ((i.1.get j).1 : ℤ) - ((i.1.get j).2 : ℤ)
-
-/-- The bound `K ∈ ℤ` on the maximum lateness. -/
-def bound (i : OutTreeTimeLagLatenessInstance) : ℤ :=
-  (i.2.2.2.1 : ℤ) - (i.2.2.2.2 : ℤ)
-
-/-- The precedence relation: `j → j'` when the pair `(j, j')` is listed. -/
-def Prec (i : OutTreeTimeLagLatenessInstance) (j j' : Job i) : Prop :=
-  ((j : ℕ), (j' : ℕ)) ∈ i.2.1
-
-/-- `j` is an immediate predecessor of `j'`: `j → j'`, and no job `c` has `j → c → j'`. -/
-def ImmediatePredecessor (i : OutTreeTimeLagLatenessInstance) (j j' : Job i) : Prop :=
-  Prec i j j' ∧ ∀ c, ¬ (Prec i j c ∧ Prec i c j')
-
-/-- Well-formedness of an instance: every listed pair names two jobs, the listed pairs form a
-strict partial order, and the order is an out-tree (every job has at most one immediate
-predecessor). -/
-def WellFormed (i : OutTreeTimeLagLatenessInstance) : Prop :=
-  (∀ p ∈ i.2.1, p.1 < i.1.length ∧ p.2 < i.1.length) ∧
-    IsStrictOrder (Job i) (Prec i) ∧
-    ∀ j a b, ImmediatePredecessor i a j → ImmediatePredecessor i b j → a = b
-
-/-- Some one-processor schedule `σ` of the unit-time jobs (start times `σ j`, completion
-times `σ j + 1`) satisfies every time lag (`j → j'` implies `σ j + 1 + l ≤ σ j'`) and has
-maximum lateness at most `K`: `(σ j + 1) - dⱼ ≤ K` for every job `j`. -/
-def OutTreeTimeLagLatenessFeasible (i : OutTreeTimeLagLatenessInstance) : Prop :=
-  ∃ σ : Job i → ℕ, IsOneProcessorSchedule (fun _ => 1) σ ∧
-    (∀ j j', Prec i j j' → σ j + 1 + i.2.2.1 ≤ σ j') ∧
-    ∀ j, ((σ j + 1 : ℕ) : ℤ) - dueDate i j ≤ bound i
-
-open Classical in
-/-- `1|outtree(l); pᵢ = 1|L_max` as a decision problem over bitstrings. -/
-noncomputable def outTreeTimeLagLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OutTreeTimeLagLatenessInstance) x with
-  | some i => decide (WellFormed i ∧ OutTreeTimeLagLatenessFeasible i)
-  | none => false
 
 /-- **`1|outtree(l); pᵢ = 1|L_max` is NP-complete.** Source: Brucker and Knust (1999);
 Brucker and Knust, *Complexity results for scheduling problems*. -/

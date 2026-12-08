@@ -87,7 +87,9 @@ noncomputable def hc0PopMeat [MeasurableSpace Ω] (X0 : Ω → (k → ℝ)) (U0 
     (μ : Measure Ω) : Matrix k k ℝ :=
   Matrix.of fun a b => ∫ ω, (U0 ω) ^ 2 * X0 ω a * X0 ω b ∂μ
 
-/-- The population HC0 sandwich `Q⁻¹ Ω Q⁻ᵀ`, the asymptotic covariance of `√n (β̂ₙ - β)`. -/
+/-- The population HC0 sandwich `Q⁻¹ Ω Q⁻ᵀ`. Under the assumptions of
+`tendstoInDistribution_sqrt_mul_olsSeqEstimator_sub` it is the asymptotic covariance of
+`√n (β̂ₙ - β)`. -/
 noncomputable def hc0PopSandwich [DecidableEq k] [MeasurableSpace Ω] (X0 : Ω → (k → ℝ))
     (U0 : Ω → ℝ) (μ : Measure Ω) : Matrix k k ℝ :=
   (popGram X0 μ)⁻¹ * hc0PopMeat X0 U0 μ * ((popGram X0 μ)⁻¹)ᵀ
@@ -215,33 +217,29 @@ theorem measurable_olsSampleGram (hX : ∀ i, Measurable (X i)) (n : ℕ) :
   exact measurable_const.mul
     (Finset.measurable_sum _ fun i _ => (hX i).eval.mul (hX i).eval)
 
+/-- On a measurable sample space, if every regressor map `X i` is measurable and the coordinate
+index type is finite with decidable equality, then the inverse sample Gram matrix is measurable at
+every sample size. -/
+private theorem measurable_olsSampleGram_inv [DecidableEq k] (hX : ∀ i, Measurable (X i))
+    (n : ℕ) : Measurable (fun ω => (olsSampleGram X n ω)⁻¹) :=
+  measurable_matrix_inv'.comp (measurable_olsSampleGram hX n)
+
 /-- The OLS estimator at each sample size is a measurable function of the sample. -/
 theorem measurable_olsSeqEstimator [DecidableEq k] (hX : ∀ i, Measurable (X i))
     (hY : ∀ i, Measurable (Y i)) (n : ℕ) :
     Measurable (fun ω => olsSeqEstimator X Y n ω) := by
-  have hQ : Measurable (fun ω => (olsSampleGram X n ω)⁻¹) :=
-    measurable_matrix_inv'.comp (measurable_olsSampleGram hX n)
   have hg : Measurable (fun ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Y i ω • X i ω) := by
     refine Measurable.of_eval fun a => ?_
     simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
     exact measurable_const.mul (Finset.measurable_sum _ fun i _ => (hY i).mul (hX i).eval)
-  have h : Measurable ((fun p : Matrix k k ℝ × (k → ℝ) => p.1 *ᵥ p.2) ∘
-      fun ω => ((olsSampleGram X n ω)⁻¹,
-        (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Y i ω • X i ω)) :=
-    (continuous_fst.matrix_mulVec continuous_snd).measurable.comp (hQ.prodMk hg)
-  have heq : (fun ω => olsSeqEstimator X Y n ω) = (fun p : Matrix k k ℝ × (k → ℝ) =>
-      p.1 *ᵥ p.2) ∘ fun ω => ((olsSampleGram X n ω)⁻¹,
-        (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Y i ω • X i ω) :=
-    funext fun ω => olsSeqEstimator_eq X Y n ω
-  rw [heq]
-  exact h
+  simp only [olsSeqEstimator_eq]
+  exact (continuous_fst.matrix_mulVec continuous_snd).measurable.comp
+    ((measurable_olsSampleGram_inv hX n).prodMk hg)
 
 /-- The OLS HC0 sandwich at each sample size is a measurable function of the sample. -/
 theorem measurable_hc0OLSSandwich [DecidableEq k] (hX : ∀ i, Measurable (X i))
     (hY : ∀ i, Measurable (Y i)) (n : ℕ) :
     Measurable (hc0OLSSandwich X Y n) := by
-  have hQ : Measurable (fun ω => (olsSampleGram X n ω)⁻¹) :=
-    measurable_matrix_inv'.comp (measurable_olsSampleGram hX n)
   have hb := measurable_olsSeqEstimator hX hY n
   have hdot : ∀ i, Measurable (fun ω => X i ω ⬝ᵥ olsSeqEstimator X Y n ω) := fun i =>
     (Continuous.dotProduct continuous_fst continuous_snd).measurable.comp ((hX i).prodMk hb)
@@ -254,13 +252,8 @@ theorem measurable_hc0OLSSandwich [DecidableEq k] (hX : ∀ i, Measurable (X i))
       (((hY i).sub (hdot i)).pow_const 2).mul ((hX i).eval.mul (hX i).eval))
   have hcont : Continuous (fun p : Matrix k k ℝ × Matrix k k ℝ => p.1 * p.2 * p.1ᵀ) :=
     (continuous_fst.matrix_mul continuous_snd).matrix_mul continuous_fst.matrix_transpose
-  have heq : hc0OLSSandwich X Y n = (fun p : Matrix k k ℝ × Matrix k k ℝ => p.1 * p.2 * p.1ᵀ) ∘
-      fun ω => ((olsSampleGram X n ω)⁻¹, hc0Meat (fun i => X i ω)
-        (fun i => Y i ω - X i ω ⬝ᵥ olsSeqEstimator X Y n ω) n) := by
-    funext ω
-    rfl
-  rw [heq]
-  exact hcont.measurable.comp (hQ.prodMk hM)
+  exact Continuous.measurable2 (c := fun A M : Matrix k k ℝ => A * M * Aᵀ) hcont
+    (measurable_olsSampleGram_inv hX n) hM
 
 end Measurability
 

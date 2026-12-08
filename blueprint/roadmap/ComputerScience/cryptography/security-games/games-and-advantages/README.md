@@ -27,6 +27,7 @@ Proposition 5.2.7.
 - [The difference lemma](advantage-le-win-prob-of-eq-of-not-bad.md)
 - [Advantage as statistical distance](advantage-eq-dist.md)
 - [Statistical distance bounds advantage](advantage-map-le-dist.md)
+- [Monotonicity of a two-stage experiment](win-prob-bind-map-mono.md)
 - [Success probability of an average](win-prob-bind.md)
 - [Averaging a pointwise bound](win-prob-bind-le.md)
 - [Averaging an affine identity](win-prob-bind-affine.md)
@@ -34,6 +35,8 @@ Proposition 5.2.7.
 - [The two-point distribution](two-point.md)
 - [Averaging over the two-point distribution](win-prob-two-point-bind.md)
 - [A game that never outputs $\neg b$ always outputs $b$](eq-pure-of-not-mem-support.md)
+- [Hybrid argument, adjacent-index form](exists-advantage-div-le-advantage.md)
+- [Distinguishing, prediction and key recovery](distinguishing-prediction-and-key-recovery/README.md)
 
 ## Related topics
 

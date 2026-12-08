@@ -12,16 +12,19 @@ import Batteries.Util.ProofWanted
 public import Mathlib.FieldTheory.Minpoly.Basic
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.Combinatorics.Additive.BhSet
-public import MathlibExt.Combinatorics.Additive.SingerSet
+public import MathlibExt.Combinatorics.Additive.BoseSet
+public import MathlibExt.Combinatorics.Additive.ThickBhSets
 
 /-!
 # Constructing thick `B_h`-sets
 
 Statements from Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer
 Sequences 27 (2024), Article 24.1.2 (arXiv:2308.12406): the generalized Bose and Singer
-constructions of `B_h`-sets in cyclic groups, sufficient conditions for two such sets to be
-affinely equivalent, the prime-gap results the paper quotes, and the resulting bounds on
-`R_h(n)` and `R_h⁻¹(k)`.
+constructions of `B_h`-sets in cyclic groups (both proved in
+`MathlibExt.Combinatorics.Additive.ThickBhSets`), sufficient conditions for two such sets to be
+affinely equivalent (proved in `MathlibExt.Combinatorics.Additive.SingerSet` and
+`MathlibExt.Combinatorics.Additive.BoseSet`), the prime-gap results the paper quotes, and the
+resulting bounds on `R_h(n)` and `R_h⁻¹(k)`.
 
 The paper fixes the generator `θ` to be a root of a Conway polynomial; the statements here
 are made for every generator `θ` of `K^×`, which is what the paper's proofs use. Residues
@@ -33,36 +36,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Filter
-
-/-- **Generalized Bose set.** Let $F$ be a finite field with $q$ elements, $K$ a field extension
-of $F$, $h$ and $b$ natural numbers and $\theta \in K$. The generalized Bose set
-$\mathrm{Bose}_h(q, b)$ is the set of residues $a \in \mathbb{Z}/(q^h - 1)\mathbb{Z}$ such that
-$\theta^a = \theta^b + v$ for some $v \in F$, where $\theta^a$ is computed with the least
-nonnegative representative of $a$ (for $h = 0$ the modulus is $0$, $a$ ranges over $\mathbb{Z}$
-and $\theta^a$ means $\theta^{|a|}$).
-
-In the paper $K$ has degree $h$ over $F$ and $\theta$ generates $K^\times$; the definition does
-not need these assumptions.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Definition 1. -/
-public def boseSet (F : Type*) {K : Type*} [Field F] [Fintype F] [Field K] [Algebra F K]
-    (h : ℕ) (θ : K) (b : ℕ) : Set (ZMod (Fintype.card F ^ h - 1)) :=
-  {a | ∃ v : F, θ ^ a.val = θ ^ b + algebraMap F K v}
-
-/-- **Membership in a Bose set.** Let $F$ be a finite field with $q$ elements, let $K$ be a field
-extension of $F$, let $\theta \in K$, and let $h$ and $b$ be natural numbers. A residue
-$a \in \mathbb{Z}/(q^h - 1)\mathbb{Z}$ lies in the Bose set $\mathrm{Bose}_h(q, b)$ built from
-$F$, $K$ and $\theta$ if and only if $\theta^a = \theta^b + v$ for some $v \in F$, where
-$\theta^a$ means $\theta$ raised to the least nonnegative representative of $a$ (or to $|a|$
-when $h = 0$, since then $\mathbb{Z}/(q^h - 1)\mathbb{Z} = \mathbb{Z}$).
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Definition 1. -/
-public theorem mem_boseSet {F K : Type*} [Field F] [Fintype F] [Field K] [Algebra F K]
-    (h : ℕ) (θ : K) (b : ℕ) (a : ZMod (Fintype.card F ^ h - 1)) :
-    a ∈ boseSet F h θ b ↔ ∃ v : F, θ ^ a.val = θ ^ b + algebraMap F K v :=
-  Iff.rfl
 
 /-- **Maximum size of a $B_h$-set in $\{1, \dots, n\}$.** For natural numbers $h$ and $n$, $R_h(n)$
 is the largest number of elements of a $B_h$-set of natural numbers contained in
@@ -131,57 +104,6 @@ public theorem bhMinLength_one {h : ℕ} (hh : 0 < h) : bhMinLength h 1 = 1 := b
   have : A = ∅ := by simpa using hA
   simp [this] at hcard
 
-/-- **Bose's construction of $B_h$-sets.** Let $h \ge 2$, let $F$ be a finite field with $q$
-elements, let $K$ be a field extension of $F$ of degree $h$, let $\theta$ be a generator of the
-multiplicative group $K^\times$, and let $b$ be a natural number such that $\theta^b$ has degree
-$h$ over $F$. Then the generalized Bose set $\mathrm{Bose}_h(q, b)$, a subset of
-$\mathbb{Z}/(q^h - 1)\mathbb{Z}$, is a $B_h$-set with exactly $q$ elements.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 3 (first sentence) (`jis-2024-24.1.2-thm-3`). -/
-public theorem_wanted isBhSet_boseSet {F K : Type*} [Field F] [Fintype F] [Field K]
-    [Fintype K] [Algebra F K] {h : ℕ} (hh : 2 ≤ h) (hK : Module.finrank F K = h) {θ : K}
-    (hθ : orderOf θ = Fintype.card K - 1) {b : ℕ}
-    (hb : (minpoly F (θ ^ b)).natDegree = h) :
-    AdditiveCombinatorics.IsBhSet (boseSet F h θ b) h ∧
-      (boseSet F h θ b).ncard = Fintype.card F
-
-/-- **Singer's construction of $B_h$-sets.** Let $h \ge 2$, let $F$ be a finite field with $q$
-elements, let $K$ be a field extension of $F$ of degree $h + 1$, let $\theta$ be a generator of
-the multiplicative group $K^\times$, and let $b$ be a natural number such that $\theta^b$ has
-degree $h + 1$ over $F$. Then the generalized Singer set $\mathrm{Singer}_h(q, b)$, a subset of
-$\mathbb{Z}/M\mathbb{Z}$ with $M = (q^{h+1} - 1)/(q - 1)$, is a $B_h$-set with exactly $q + 1$
-elements.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 3 (second sentence) (`jis-2024-24.1.2-thm-3`). -/
-public theorem_wanted isBhSet_singerSet {F K : Type*} [Field F] [Fintype F] [Field K]
-    [Fintype K] [Algebra F K] {h : ℕ} (hh : 2 ≤ h) (hK : Module.finrank F K = h + 1) {θ : K}
-    (hθ : orderOf θ = Fintype.card K - 1) {b : ℕ}
-    (hb : (minpoly F (θ ^ b)).natDegree = h + 1) :
-    AdditiveCombinatorics.IsBhSet (singerSet F h θ b) h ∧
-      (singerSet F h θ b).ncard = Fintype.card F + 1
-
-/-- **Affine equivalences between Bose sets.** Let $F$ be a finite field with $q$ elements and
-characteristic $p$, let $h \ge 2$, let $K$ be a field extension of $F$ of degree $h$, and let
-$\theta \in K$ have order $|K| - 1$, that is, generate $K^\times$. Let $b$ and $e$ be natural
-numbers such that the minimal polynomials of $\theta^b$ and $\theta^e$ over $F$ both have
-degree $h$. Suppose that (i) $b \equiv e \pmod{(q^h - 1)/(q - 1)}$, or
-(ii) $\theta^b - \theta^e \in F$, or (iii) $b \equiv p^i e \pmod{q^h - 1}$ for some natural
-number $i$. Then the Bose sets $\mathrm{Bose}_h(q, b)$ and $\mathrm{Bose}_h(q, e)$ built from
-$F$, $K$ and $\theta$ are affinely equivalent.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 4 (items (i)–(iii)) (`jis-2024-24.1.2-thm-4`). -/
-public theorem_wanted zModAffinelyEquivalent_boseSet {F K : Type*} [Field F] [Fintype F]
-    [Field K] [Fintype K] [Algebra F K] {h : ℕ} (hh : 2 ≤ h) (hK : Module.finrank F K = h)
-    {θ : K} (hθ : orderOf θ = Fintype.card K - 1) {b e : ℕ}
-    (hb : (minpoly F (θ ^ b)).natDegree = h) (he : (minpoly F (θ ^ e)).natDegree = h)
-    (hbe : b ≡ e [MOD (Fintype.card F ^ h - 1) / (Fintype.card F - 1)] ∨
-      θ ^ b - θ ^ e ∈ Set.range (algebraMap F K) ∨
-      ∃ i : ℕ, b ≡ ringChar F ^ i * e [MOD Fintype.card F ^ h - 1]) :
-    ZModAffinelyEquivalent (boseSet F h θ b) (boseSet F h θ e)
-
 /-- **Unconditional bounds for $R_h(n)$ and $R_h^{-1}(k)$.** Let $h \ge 2$. Write $R_h(n)$ for the
 largest size of a $B_h$-set contained in $\{1, \dots, n\}$, with $R_h(0) = 0$, and $R_h^{-1}(k)$
 for the least $n$ such that $\{1, \dots, n\}$ contains a $B_h$-set with $k$ elements, with
@@ -233,8 +155,30 @@ natural logarithm, with the convention $\log 0 = 0$. Then every natural number $
 satisfies $R_h^{-1}(k) < k^h + \log(20k)\, k^{h - 1/2} + 2 k^{h - 1} (\log(20k))^{2h}$, and
 every natural number $n$ satisfies $R_h(n) \ge n^{1/h} - (7 + (\log n)/h)\, n^{1/(2h)}$.
 
+As of 7 December 2026, this statement is not proved here. Its hypothesis, Mathlib's
+`RiemannHypothesis`, has a Lean proof outside this library (the theorem `riemannHypothesis` of
+Levent Alpöge's Lean library of 20 November 2026, mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026), with Lean 4.33.1 and Mathlib
+commit 0df444a360eaa60ab8c11dca51a86af692955474; its source archive `lean.tar.gz` has sha256
+9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc, as A. Sutherland's verification
+record (https://math.mit.edu/~drew/grh/, last updated 27 November 2026) gives it; its statement is
+certified in the joint statement of the Lean FRO and the Mathlib Initiative of 21 November 2026,
+`posts/riemann_hypothesis.md` of https://github.com/leanprover-community/blog at commit
+d01066fd27759b7abae93e1b137090f3b5996a0f, where `comparator` and `con-leche --compare` both confirm
+"that the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann
+Hypothesis"; these checks are reported by those sources and were not run here).
+
 Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 5(d) (`jis-2024-24.1.2-thm-5`). -/
+(2024), Article 24.1.2, Theorem 5(d) (`jis-2024-24.1.2-thm-5`); L. Alpöge, Lean library of 20
+November 2026, `src/Main.lean`, theorem `riemannHypothesis`, as mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026); A. Sutherland (MIT), RH Lean
+proof: verification files, https://math.mit.edu/~drew/grh/ (page last updated 27 November 2026),
+Source archive row; Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis,
+joint statement, 21 November 2026 (byline as revised on 23 November 2026),
+https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.
+-/
 public theorem_wanted bhMaxCard_bhMinLength_bounds_of_RH (hRH : RiemannHypothesis) {h : ℕ}
     (hh : 2 ≤ h) :
     (∀ k : ℕ, 1 ≤ k → (bhMinLength h k : ℝ) <
@@ -325,8 +269,30 @@ public theorem_wanted bhMinLength_lt_and_bhMaxCard_ge_eventually {h : ℕ} (hh :
 number $n \ge 2$ there is a prime $p$ with
 $n^2 < p < \bigl(n + (1 + 1/\log n)^2 \log n\bigr)^2$, where $\log$ is the natural logarithm.
 
+As of 7 December 2026, this statement is not proved here. Its hypothesis, Mathlib's
+`RiemannHypothesis`, has a Lean proof outside this library (the theorem `riemannHypothesis` of
+Levent Alpöge's Lean library of 20 November 2026, mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026), with Lean 4.33.1 and Mathlib
+commit 0df444a360eaa60ab8c11dca51a86af692955474; its source archive `lean.tar.gz` has sha256
+9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc, as A. Sutherland's verification
+record (https://math.mit.edu/~drew/grh/, last updated 27 November 2026) gives it; its statement is
+certified in the joint statement of the Lean FRO and the Mathlib Initiative of 21 November 2026,
+`posts/riemann_hypothesis.md` of https://github.com/leanprover-community/blog at commit
+d01066fd27759b7abae93e1b137090f3b5996a0f, where `comparator` and `con-leche --compare` both confirm
+"that the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann
+Hypothesis"; these checks are reported by those sources and were not run here).
+
 Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 12 (`jis-2024-24.1.2-thm-12`). -/
+(2024), Article 24.1.2, Theorem 12 (`jis-2024-24.1.2-thm-12`); L. Alpöge, Lean library of 20
+November 2026, `src/Main.lean`, theorem `riemannHypothesis`, as mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026); A. Sutherland (MIT), RH Lean
+proof: verification files, https://math.mit.edu/~drew/grh/ (page last updated 27 November 2026),
+Source archive row; Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis,
+joint statement, 21 November 2026 (byline as revised on 23 November 2026),
+https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.
+-/
 public theorem_wanted exists_prime_between_sq_of_RH (hRH : RiemannHypothesis) (n : ℕ)
     (hn : 2 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ ((n : ℝ) ^ 2 < p) ∧
@@ -340,8 +306,30 @@ natural number $k \ge 4$ satisfies
 $R_h^{-1}(k) < k^h + \log(20k)\, k^{h - 1/2} + 2 k^{h - 1} (\log(20k))^{2h}$, and every natural
 number $n \ge h + 3$ satisfies $R_h(n) \ge n^{1/h} - (7 + (\log n)/h)\, n^{1/(2h)}$.
 
+As of 7 December 2026, this statement is not proved here. Its hypothesis, Mathlib's
+`RiemannHypothesis`, has a Lean proof outside this library (the theorem `riemannHypothesis` of
+Levent Alpöge's Lean library of 20 November 2026, mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026), with Lean 4.33.1 and Mathlib
+commit 0df444a360eaa60ab8c11dca51a86af692955474; its source archive `lean.tar.gz` has sha256
+9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc, as A. Sutherland's verification
+record (https://math.mit.edu/~drew/grh/, last updated 27 November 2026) gives it; its statement is
+certified in the joint statement of the Lean FRO and the Mathlib Initiative of 21 November 2026,
+`posts/riemann_hypothesis.md` of https://github.com/leanprover-community/blog at commit
+d01066fd27759b7abae93e1b137090f3b5996a0f, where `comparator` and `con-leche --compare` both confirm
+"that the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann
+Hypothesis"; these checks are reported by those sources and were not run here).
+
 Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 13 (`jis-2024-24.1.2-thm-13`). -/
+(2024), Article 24.1.2, Theorem 13 (`jis-2024-24.1.2-thm-13`); L. Alpöge, Lean library of 20
+November 2026, `src/Main.lean`, theorem `riemannHypothesis`, as mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026); A. Sutherland (MIT), RH Lean
+proof: verification files, https://math.mit.edu/~drew/grh/ (page last updated 27 November 2026),
+Source archive row; Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis,
+joint statement, 21 November 2026 (byline as revised on 23 November 2026),
+https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.
+-/
 public theorem_wanted bhMinLength_lt_and_bhMaxCard_ge_of_RH (hRH : RiemannHypothesis) {h : ℕ}
     (hh : 2 ≤ h) :
     (∀ k : ℕ, 4 ≤ k → (bhMinLength h k : ℝ) <

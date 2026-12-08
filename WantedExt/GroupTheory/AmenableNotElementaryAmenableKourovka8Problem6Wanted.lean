@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import MathlibExt.GroupTheory.AmenableGroup
-public import WantedExt.GroupTheory.ElementaryAmenableVirtuallySolvableKourovka16Problem52Wanted
+public import MathlibExt.GroupTheory.ElementaryAmenableVirtuallySolvable
 
 @[expose] public section
 
@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.AmenableNotElementaryAmenableKourovka8Problem6W
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.6 (R. I.
 Grigorchuk; question of M. M. Day). UnsolvedMath record UM-00700458 (`KOU-8.6`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Amenable is MathlibExt's Følner-condition `IsAmenable` (equivalent to amenability for discrete
 groups). The elementary groups form the inductive class `IsElementaryAmenable` of the Kourovka 16.52

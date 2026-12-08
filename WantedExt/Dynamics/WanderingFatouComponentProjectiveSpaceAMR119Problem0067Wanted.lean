@@ -26,7 +26,7 @@ namespace MathlibExt.Dynamics.WanderingFatouComponentProjectiveSpaceAMR119Proble
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 70. UnsolvedMath record UM-00800271
-(`AMR-119-0067`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0067`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Maps are holomorphic self-maps of degree `d ≥ 2`, the setting of the list's section on dynamics on
 `ℙᵏ` (degree one maps are automorphisms), given by lifts as in the Problem 68 module. The Fatou set
@@ -41,7 +41,8 @@ open MathlibExt.Dynamics.RepellingPeriodicPointsProjectiveSpaceAMR119Problem0065
 
 /-- The chordal (Fubini–Study) distance between the points `[u]` and `[v]` of `ℙᵏ`, computed on
 nonzero representatives: `√(1 - |⟨u, v⟩|² / (|u|² |v|²))`, the sine of the angle between the
-lines `ℂ u` and `ℂ v`. -/
+lines `ℂ u` and `ℂ v`. The formula takes any vectors, with division by zero read as `0`: when
+`u = 0` or `v = 0` it gives `1`, which is not a distance between points of `ℙᵏ`. -/
 noncomputable def chordal {k : ℕ} (u v : Fin (k + 1) → ℂ) : ℝ :=
   Real.sqrt (1 - ‖∑ i, star (u i) * v i‖ ^ 2 / ((∑ i, ‖u i‖ ^ 2) * (∑ i, ‖v i‖ ^ 2)))
 

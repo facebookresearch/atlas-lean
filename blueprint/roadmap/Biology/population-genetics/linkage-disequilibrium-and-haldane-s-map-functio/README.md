@@ -27,7 +27,9 @@
 - [Distant loci are unlinked in the limit](tendsto-haldane-at-top.md)
 - [Inverse Haldane map function recovers map distance](neg-half-log-haldane.md)
 - [Every recombination fraction below one half is attained](haldane-neg-half-log.md)
-- [Kosambi's map function](kosambi-map-function.md)
+- [Kosambi's map function](kosambi.md)
+- [Kosambi's map function solves Kosambi's differential equation](kosambi-differential-equation.md)
+- [Kosambi's map function is non-decreasing and concave with limit one half](kosambi-map-function-conditions.md)
 
 ## Multiallelic two-locus linkage disequilibrium
 
@@ -46,3 +48,49 @@
 - [Multi-allelic linkage disequilibria tend to zero](tendsto-linkage-diseq-iterate-2.md)
 
 - [Many-locus variance components and the covariance of relatives](many-locus-variance-components-and-covariance-of.md)
+
+## Further topics
+
+- [Best-fit population simulation](best-fit-population-simulation/README.md)
+- [Estimating recombination from haplotype frequency paths](estimating-recombination-from-haplotype-frequency-paths/README.md)
+- [Recombination equations and labelled partitioning duality](recombination-equations-and-labelled-partitioning-duality/README.md)
+- [Gamma renewal model of chiasma interference](gamma-renewal-model-of-chiasma-interference/README.md)
+- [General multi-parent recombination equation](general-multi-parent-recombination-equation/README.md)
+- [Moment closure in the Moran model with recombination](moment-closure-in-the-moran-model-with-recombination/README.md)
+- [Moran model with single-crossover recombination](moran-model-with-single-crossover-recombination/README.md)
+- [Single-crossover recombination](single-crossover-recombination/README.md)
+- [Similarity-dependent homologous recombination in bacteria](similarity-dependent-homologous-recombination-in-bacteria/README.md)
+- [Multilocus index of association](multilocus-index-of-association/README.md)
+- [Linked selection with recombination: background effects on fixation](linked-selection-and-hill-robertson-interference.md)
+
+## Standardized index of association
+
+- [Standardized index of association](standardized-index-of-association.md)
+- [Mismatch frequency and variance at a locus in the index of association](locus-mismatch-mean-variance.md)
+- [Covariance decomposition of the mismatch variance in the index of association](mismatch-variance-eq-add-sum-mismatch-co.md)
+- [Positive expected mismatch variance in the index of association](expected-mismatch-variance-pos-iff.md)
+- [Standardized index of association as a ratio of mean covariance to mean variance](standardized-index-of-association-eq-cov.md)
+- [Permutation mean of the mismatch variance in the index of association](mismatch-variance-permutation-mean.md)
+
+## Gamma renewal model of chiasma placement
+
+- [Is Gamma Chiasma Model](is-gamma-chiasma-model.md)
+- [Morgan calibration of the gamma renewal model of chiasma placement](morgan-calibration.md)
+- [The shape is an interference parameter](interference-parameter.md)
+- [No interference at shape one: Haldane's map function](haldane-of-shape-one.md)
+
+## Haldane linearisation and diagonalisation of discrete-time single-crossover recombination
+
+- [Recombinator](recombinator.md)
+- [Recombinator of a subsystem](sub-recombinator.md)
+- [Single-crossover recombination step](recombination-step.md)
+- [Linkage-disequilibrium operator](ld-operator.md)
+- [Coefficients of the linearisation, for a subsystem](lin-coeff-in.md)
+- [Coefficients of the linearisation](lin-coeff.md)
+- [Eigenvalues](eigenvalue.md)
+- [Law of one single-crossover event](crossover-law.md)
+- [Avoiding a set of links](avoids.md)
+- [Coefficients of the diagonalising transformation](eigen-coeff.md)
+- [Coefficients of the inverse transformation](inv-coeff.md)
+- [Diagonalising operators](eigen-operator.md)
+- [Coefficient functions of the solution](solution-coeff.md)

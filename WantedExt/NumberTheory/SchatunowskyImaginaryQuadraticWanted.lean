@@ -17,7 +17,9 @@ public import Mathlib.RingTheory.Norm.Basic
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.Data.Nat.Nth
 public import MathlibExt.NumberTheory.Schatunowsky
+public import MathlibExt.NumberTheory.SchatunowskyGaussian
 public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
+public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm
 
 /-!
 # Bertrand postulates and Schatunowsky-type theorems in ℕ and Gaussian and Eisenstein integers
@@ -25,7 +27,9 @@ public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
 Statement-only targets from Hirofumi Nakai, Ken Sasaki and Konoka Yoshida,
 *Schatunowsky-type Theorems for Imaginary Quadratic Integer Rings of Class Number One*,
 INTEGERS 26 (2026), Article A110. The Eisenstein integers are the ring of integers of
-`CyclotomicField 3 ℚ`, with the field norm `Algebra.norm ℚ`.
+`CyclotomicField 3 ℚ`, with the field norm `Algebra.norm ℚ`. The theorem
+`exists_quadPrimeNorm_pow_lt_quadPrimorialNorm` is proved in
+`MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm`.
 
 For the paper's Sections 3-5 an imaginary quadratic field is a number field `K` with
 `Module.finrank ℚ K = 2` and `IsTotallyComplex K`; "`m` is one of the integers of Proposition 1"
@@ -72,33 +76,6 @@ public theorem_wanted eisenstein_exists_prime_norm_between
       Algebra.norm ℚ (π : CyclotomicField 3 ℚ) < Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ∧
       Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ≤ 2 * Algebra.norm ℚ (π : CyclotomicField 3 ℚ)
 
-/-- **Iwata's generalization of Schatunowsky's theorem.** For every natural number $\ell$, there
-are only finitely many natural numbers $a$ such that every natural number $b$ with $1 < b < a$
-and $\gcd(a, b) = 1$ satisfies $\Omega(b) \le \ell$, where $\Omega(b)$ is the number of prime
-factors of $b$ counted with multiplicity.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 2,
-quoting Iwata (`integers-2026-A110-thm-2`). `ℓ = 0` is included (trivially finite). -/
-public theorem_wanted nat_iwata_finite (ℓ : ℕ) :
-    {a : ℕ | ∀ b : ℕ, 1 < b → b < a → Nat.Coprime a b →
-      ArithmeticFunction.cardFactors b ≤ ℓ}.Finite
-
-/-- **Dalezman's Schatunowsky theorem for the Gaussian integers.** Let $N(a + bi) = a^2 + b^2$ be
-the norm on the Gaussian integers $\mathbb{Z}[i]$, and let $S$ be the set of
-$\alpha \in \mathbb{Z}[i]$ such that every $\beta \in \mathbb{Z}[i]$ coprime to $\alpha$ with
-$1 < N(\beta) < N(\alpha)$ is a Gaussian prime. Then $5 + 5i \in S$, every element of $S$ has
-norm at most $50$, and every element of $S$ of norm $50$ is an associate of $5 + 5i$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 3,
-quoting Dalezman (`integers-2026-A110-thm-3`). -/
-public theorem_wanted gaussianInt_schatunowsky_max_norm_five_add_five_i :
-    let S : Set GaussianInt :=
-      {α | ∀ β : GaussianInt, 1 < β.norm → β.norm < α.norm → IsCoprime α β → Prime β}
-    (⟨5, 5⟩ : GaussianInt) ∈ S ∧ (∀ α ∈ S, α.norm ≤ 50) ∧
-      ∀ α ∈ S, α.norm = 50 → Associated α ⟨5, 5⟩
-
 
 /-- **Unit groups of imaginary quadratic fields.** Let $K$ be an imaginary quadratic field with
 discriminant $d_K$. The unit group of its ring of integers $\mathcal{O}_K$ is cyclic, of order
@@ -138,67 +115,6 @@ public theorem_wanted tendsto_quadPrimeNorm_succ_div {K : Type*} [Field K] [Numb
         Filter.atTop (nhds 1) ∧
       Filter.Tendsto (fun n : ℕ => (quadPrimeNorm K (n + 2) : ℝ) / quadPrimeNorm K (n + 1))
         Filter.atTop (nhds 1)
-
-/-- **Prime norm powers eventually fall below the quadratic primorial.** Let $K$ be an imaginary
-quadratic field. Put $N(\pi_0) = 1$ and, for $n \ge 1$, let $N(\pi_n)$ be the $n$-th smallest
-number that is the norm of a nonzero prime ideal of $\mathcal{O}_K$; let $N(\pi_n\#)$ be the
-product of the norms of the nonzero prime ideals of $\mathcal{O}_K$ of norm at most $N(\pi_n)$.
-For every natural number $\ell$ there is $n_0$ such that $N(\pi_{n+1})^{\ell+1} < N(\pi_n\#)$
-for all $n \ge n_0$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Proposition 4
-(`integers-2026-A110-prop-4`). -/
-public theorem_wanted exists_quadPrimeNorm_pow_lt_quadPrimorialNorm {K : Type*} [Field K]
-    [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (ℓ : ℕ) :
-    ∃ n₀ : ℕ, ∀ n ≥ n₀, quadPrimeNorm K (n + 1) ^ (ℓ + 1) < quadPrimorialNorm K n
-
-/-- **Large elements of a Schatunowsky set lie in all small prime ideals.** Let $K$ be an
-imaginary quadratic field of class number $1$. For $\alpha \in \mathcal{O}_K$ let $N(\alpha)$ be
-the absolute norm of the ideal $(\alpha)$. Put $N(\pi_0) = 1$ and, for $n \ge 1$, let $N(\pi_n)$
-be the $n$-th smallest number that is the norm of a nonzero prime ideal of $\mathcal{O}_K$. For
-a natural number $\ell$, let $Q_\ell$ be the set of $\alpha \in \mathcal{O}_K$ with
-$N(\alpha) > 1$ such that every $\beta \in \mathcal{O}_K$ coprime to $\alpha$ with
-$1 < N(\beta) < N(\alpha)$ has at most $\ell$ prime ideal factors, counted with multiplicity.
-For natural numbers $\ell$ and $n$, if $\alpha \in Q_\ell$ and $N(\pi_n)^{\ell+1} < N(\alpha)$,
-then $\alpha$ lies in every nonzero prime ideal of $\mathcal{O}_K$ of norm at most $N(\pi_n)$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Lemma 4
-(`integers-2026-A110-lem-4`). -/
-public theorem_wanted mem_prime_of_mem_quadSchatunowskySet {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (hK1 : classNumber K = 1) (ℓ n : ℕ)
-    (α : 𝓞 K) (hα : α ∈ quadSchatunowskySet K ℓ)
-    (hn : quadPrimeNorm K n ^ (ℓ + 1) < Ideal.absNorm (Ideal.span {α})) :
-    ∀ P : Ideal (𝓞 K), P.IsPrime → P ≠ ⊥ → Ideal.absNorm P ≤ quadPrimeNorm K n → α ∈ P
-
-/-- **Decomposition of the Schatunowsky set.** Let $K$ be an imaginary quadratic field (a totally
-complex number field of degree $2$ over $\mathbb{Q}$) with class number $1$ and ring of integers
-$\mathcal{O}_K$, and let $\ell$ and $n_0$ be natural numbers such that
-$N(\pi_{n+1})^{\ell+1} < N(\pi_n\#)$ for every $n \ge n_0$, where $N(\pi_n)$ and $N(\pi_n\#)$ are
-the prime and primorial norms of $K$. Write $N(\alpha)$ for the absolute norm of the principal
-ideal $(\alpha)$. Then the Schatunowsky set $Q_\ell(K)$ is the union, over $1 \le n \le n_0$, of
-the sets of $\alpha \in \mathcal{O}_K$ with
-$N(\pi_{n-1})^{\ell+1} < N(\alpha) \le N(\pi_n)^{\ell+1}$ that lie in every nonzero prime ideal
-of $\mathcal{O}_K$ of norm at most $N(\pi_{n-1})$.
-
-Since $K$ has class number $1$, lying in all these prime ideals means being divisible by the
-paper's primorial $\pi_{n-1}\#$. The element of largest norm in $Q_\ell(K)$ need not be divisible
-by $\pi_{n_0-1}\#$ unless $n_0$ is the least admissible value: for the Gaussian integers with
-$\ell = 1$, both $n_0 = 3$ and $n_0 = 4$ are admissible, but the element of largest norm,
-$5(1+i) = \pi_2\#$, is not divisible by $\pi_3\# = 15(1+i)$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 5
-(`integers-2026-A110-thm-5`). -/
-public theorem_wanted quadSchatunowskySet_eq_iUnion {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (hK1 : classNumber K = 1) (ℓ n₀ : ℕ)
-    (hn₀ : ∀ n ≥ n₀, quadPrimeNorm K (n + 1) ^ (ℓ + 1) < quadPrimorialNorm K n) :
-    quadSchatunowskySet K ℓ = ⋃ n ∈ Finset.Icc 1 n₀,
-      {α : 𝓞 K | quadPrimeNorm K (n - 1) ^ (ℓ + 1) < Ideal.absNorm (Ideal.span {α}) ∧
-        Ideal.absNorm (Ideal.span {α}) ≤ quadPrimeNorm K n ^ (ℓ + 1) ∧
-        ∀ P : Ideal (𝓞 K), P.IsPrime → P ≠ ⊥ → Ideal.absNorm P ≤ quadPrimeNorm K (n - 1) → α ∈ P}
 
 /-- **Explicit primorial thresholds for the Gaussian integers.** Let $K$ be a number field of
 discriminant $-4$ (so $K \cong \mathbb{Q}(i)$). Put $N(\pi_0) = 1$ and, for $n \ge 1$, let

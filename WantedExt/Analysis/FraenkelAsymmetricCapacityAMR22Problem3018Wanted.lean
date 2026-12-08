@@ -31,7 +31,7 @@ namespace MathlibExt.Analysis.FraenkelAsymmetricCapacityAMR22Problem3018Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 3.18 (E. Fraenkel). UnsolvedMath record UM-02303018
-(`AMR-022-3018`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-3018`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Dimension `N ≥ 3` with the Newtonian capacity `cap(E) = inf ∫ ‖∇u‖²` over smooth compactly supported
 `u ≥ 1` on `E` (De Philippis–Marini–Mukoseeva, arXiv:1901.11309, (1.1)); `C = cap(B_r)` for a ball
@@ -50,8 +50,12 @@ would be our own step, so it is not a target.
 open MeasureTheory Metric
 open scoped ContDiff
 
-/-- The Newtonian capacity of `E ⊆ ℝᴺ`: the infimum of the Dirichlet energies `∫ ‖∇u‖²` of smooth
-compactly supported functions `u` with `u ≥ 1` on `E`. -/
+/-- The Newtonian capacity of `E ⊆ ℝᴺ`: the infimum, taken in `ℝ`, of the Dirichlet energies
+`∫ ‖∇u‖²` of smooth compactly supported functions `u` with `u ≥ 1` on `E`. When there is no such
+`u`, as for every unbounded `E` and in particular `E = ℝᴺ` (`N ≥ 1`), the infimum of the empty set
+is read as `0`, which is not the classical capacity. For bounded `E` in dimension `N ≥ 3`, the
+setting of Fraenkel's question, it is the classical Newtonian capacity of the closure of `E` in this
+normalization (each such `u` is continuous, so `u ≥ 1` on the closure). -/
 noncomputable def capacity {N : ℕ} (E : Set (EuclideanSpace ℝ (Fin N))) : ℝ :=
   sInf {c | ∃ u : EuclideanSpace ℝ (Fin N) → ℝ, ContDiff ℝ ∞ u ∧ HasCompactSupport u ∧
     (∀ x ∈ E, 1 ≤ u x) ∧ c = ∫ x, ‖fderiv ℝ u x‖ ^ 2}
