@@ -116,12 +116,13 @@ SCHEMA = "autoform-work/v2"
 PRIORITIES = Path(__file__).resolve().parent.parent / "blueprint" / "priorities.json"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 PER_PAGE = 100
-# Open pull requests are read a page at a time, at most this many pages. GitHub's search lists at most this many
+# Open pull requests are read a page at a time up to the last page, every one of them; a listing longer than this
+# many pages stops the script, a bound only against a listing that never ends. GitHub's search lists at most this many
 # pages of results, so a span of merge times with more is searched in two halves. As the search may not show the
 # latest merges yet, the pull requests merged into main and updated in the last LAG are listed too, through GitHub's
 # GraphQL API, at most this many pages: the search is assumed to show a merged pull request within LAG. The pull
 # requests merged are read this many at a time through GitHub's GraphQL API.
-OPEN_PAGES = 30
+OPEN_PAGES = 1000
 SEARCH_PAGES = 10
 TAIL_PAGES = 30
 LAG = timedelta(minutes=10)
@@ -371,7 +372,8 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
             if not more:
                 return list(found_by_number.values())
             seen.add(cursor)
-    raise Failure(f"{repository} has more than {OPEN_PAGES * PER_PAGE} open pull requests, more than this script reads")
+    raise Failure(f"GitHub lists {repository}'s open pull requests on more than {OPEN_PAGES} pages of {PER_PAGE}, more "
+                  "than this script reads")
 
 
 def pull_row(node: dict) -> dict:
