@@ -33,7 +33,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
   (tendsto_Q_atTop)
 
-/-- The published series form of `Q` equals its integral form. -/
+/-- For p > 1, Q(p) = −log(1 − p⁻²) − ½ Σ_{k≥1} p^(−2k)/k² equals ∫_{(p, ∞)} −R'(v)/v dv, where
+R'(v) = dRgap v. -/
 theorem Qgap_eq_integral {p : ℝ} (hp : 1 < p) : Q p = ∫ v in Ioi p, -(dRgap v / v) := by
   have hcont : ContinuousWithinAt Q (Ici p) p :=
     (hasDerivAt_Qgap hp).continuousAt.continuousWithinAt
@@ -45,17 +46,16 @@ theorem Qgap_eq_integral {p : ℝ} (hp : 1 < p) : Q p = ∫ v in Ioi p, -(dRgap 
   rw [integral_neg, h]
   ring
 
-/-- Integrability of `-R'(v)/v` on `(p, ∞)`. -/
+/-- For p > 1, v ↦ −R'(v)/v, with R'(v) = dRgap v, is integrable on (p, ∞). -/
 theorem integrableOn_neg_dRgap_div {p : ℝ} (hp : 1 < p) :
     IntegrableOn (fun v => -(dRgap v / v)) (Ioi p) :=
   (integrableOn_Ioi_deriv_of_nonpos (hasDerivAt_Qgap hp).continuousAt.continuousWithinAt
     (fun _ hx => hasDerivAt_Qgap (lt_trans hp hx))
     (fun _ hx => (dRgap_div_neg (lt_trans hp hx)).le) tendsto_Q_atTop).neg
 
-/-- The lower-bound family with the limiting triangular law `TRI(∞)` and triangular laws only:
-anonymous revenue at most `1` at every nonnegative price, and `1 + seqRevenueList l ≥ C* - ε`,
-where `1` is the limit of the revenue `N/(N+1)` of the `TRI(∞)` buyer offered first at price
-`N`. -/
+/-- For every ε > 0 there is a list l of pairs (vᵢ, qᵢ) with vᵢ > 0 and 0 < qᵢ < 1 such that
+x (1 − x/(x + 1) · triProd l x) ≤ 1 for every x ≥ 0 (the anonymous revenue formula of TRI(∞)
+together with the TRI(vᵢ, qᵢ)) and C* − ε ≤ 1 + seqRevenueList l. -/
 theorem exists_equalRevenue_triangular_family {ε : ℝ} (hε : 0 < ε) :
     ∃ l : List (ℝ × ℝ), (∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) ∧
       (∀ x, 0 ≤ x → x * (1 - x / (x + 1) * triProd l x) ≤ 1) ∧

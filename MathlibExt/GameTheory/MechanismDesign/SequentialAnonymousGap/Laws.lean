@@ -49,7 +49,8 @@ noncomputable def equalRevenueLaw : Measure ℝ := unitLaw.map fun u => u⁻¹ -
 /-- The capped law: value `min v (c (u⁻¹ - 1))` for `u` uniform on `(0, 1]`. -/
 noncomputable def cappedLaw (c v : ℝ) : Measure ℝ := unitLaw.map fun u => min v (c * (u⁻¹ - 1))
 
-/-- The triangular law `TRI(v, q)` for `0 < q < 1`. -/
+/-- The law cappedLaw (vq/(1 − q)) v. For 0 < v and 0 < q < 1 it is the triangular law TRI(v, q)
+of Alaei et al. (2019): Pr[b ≥ p] = vq/(vq + (1 − q)p) for 0 < p ≤ v and 0 for p > v. -/
 noncomputable def triLaw (v q : ℝ) : Measure ℝ := cappedLaw (v * q / (1 - q)) v
 
 lemma measurable_eqrev : Measurable fun u : ℝ => u⁻¹ - 1 := by fun_prop
