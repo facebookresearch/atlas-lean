@@ -11,9 +11,9 @@ LICENSE file in the root directory of this source tree.
 
 The weak and strong tree iterations of a relational structure, and chain logic with an
 abstract sibling logic and MSO on tree levels. The theorem
-`clone_definable_of_namesElements` is proved in `MathlibExt.Logic.TreeIterationEqualLevel`.
-The definitions `AlphabetSignature`, `AlphabetInterp`, `LiftUnary`, `NamesElements`,
-`Sig2`, `Interp2` and `BinaryLabel` are defined there.
+`clone_definable_of_namesElements` is proved in `MathlibExt.Logic.TreeIterationEqualLevel`,
+and `AlphabetSignature`, `AlphabetInterp`, `LiftUnary`, `NamesElements`, `Sig2`, `Interp2`
+and `BinaryLabel` are defined there.
 -/
 module
 
