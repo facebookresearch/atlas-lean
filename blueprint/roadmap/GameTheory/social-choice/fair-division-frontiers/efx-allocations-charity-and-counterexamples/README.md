@@ -1,5 +1,12 @@
 # EFX Allocations: Charity, Rainbow Cycles and Counterexamples
 
+- [Valuation Profile](valuation-profile.md)
+- [Partial Allocation](partial-allocation.md)
+- [Unallocated Pool](unallocated-pool.md)
+- [Is Complete](is-complete.md)
+- [Is Approx EFX](is-approx-efx.md)
+- [Envies Pool](envies-pool.md)
+- [Additive efx iff](additive-efx-iff.md)
 - [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
 - [Envy graph and most envious agent of a partial allocation](envy-graph-most-envious-agent.md)
 - [EFX allocations exist for graphical valuations while EFX orientations are NP-hard](efx-graphical-valuations.md)
