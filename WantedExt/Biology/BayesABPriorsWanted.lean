@@ -22,8 +22,9 @@ open MeasureTheory ProbabilityTheory Matrix MetaMathlibExt
 open MathlibExt.Biology.StatisticalGenetics.MixedModel
 open scoped BigOperators ENNReal NNReal
 
-/-- Scaled inverse chi-square with real degrees of freedom and variance scale;
-`gammaMeasure` uses shape and rate. The probability interpretation requires `ν, s2 > 0`. -/
+/-- **The scaled inverse chi-square law.** Scaled inverse chi-square with real degrees of freedom
+and variance scale; `gammaMeasure` uses shape and rate. The probability interpretation requires
+`ν, s2 > 0`. -/
 noncomputable def scaledInverseChiSquare (ν s2 : ℝ) : Measure ℝ :=
   (gammaMeasure (ν / 2) (1 / 2)).map (fun w => ν * s2 / w)
 
@@ -33,7 +34,8 @@ noncomputable def inverseChiSquareDensity (ν s2 v : ℝ) : ℝ :=
       v ^ (-(ν / 2 + 1)) * Real.exp (-(ν * s2 / (2 * v)))
   else 0
 
-/-- Density of `√s2 t_ν`, with real positive degrees of freedom and variance scale. -/
+/-- **The scaled Student density.** Density of `√s2 t_ν`, with real positive degrees of freedom
+and variance scale. -/
 noncomputable def studentDensity (ν s2 t : ℝ) : ℝ :=
   Real.Gamma ((ν + 1) / 2) / (Real.sqrt (ν * Real.pi * s2) * Real.Gamma (ν / 2)) *
     (1 + t ^ 2 / (ν * s2)) ^ (-(ν + 1) / 2)
@@ -44,7 +46,8 @@ noncomputable def studentMeasure (ν : ℝ) : Measure ℝ :=
 noncomputable def segmentGaussian (d : ℕ) (v : ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   multivariateGaussian 0 (v • (1 : Matrix (Fin d) (Fin d) ℝ))
 
-/-- `π = 0` gives BayesA; `0 ≤ π ≤ 1` gives the BayesB spike and slab. -/
+/-- **The BayesA/BayesB variance prior.** `π = 0` gives BayesA; `0 ≤ π ≤ 1` gives the BayesB
+spike and slab. -/
 noncomputable def variancePrior (ν s2 π : ℝ) : Measure ℝ :=
   ENNReal.ofReal π • Measure.dirac 0 +
     ENNReal.ofReal (1 - π) • scaledInverseChiSquare ν s2
@@ -72,8 +75,8 @@ noncomputable def responseGivenMarkers (m n : ℕ) (d : Fin m → ℕ) (μ : ℝ
     (z : (j : Fin m) → ℝ × EuclideanSpace ℝ (Fin (d j))) : Measure (Fin n → ℝ) :=
   Measure.pi (fun i => gaussianReal (μ + ∑ j, ∑ k, x i j k * (z j).2 k) σe2)
 
-/-- A specified version of the variance conditional. At the atom, positive spike
-weight selects `δ₀`; conditioning on nonzero effects selects the conjugate slab. -/
+/-- **The variance conditional.** A specified version of the variance conditional. At the atom,
+positive spike weight selects `δ₀`; conditioning on nonzero effects selects the conjugate slab. -/
 noncomputable def varianceUpdate (d : ℕ) (ν s2 π : ℝ)
     (g : EuclideanSpace ℝ (Fin d)) : Measure ℝ :=
   if 0 < π ∧ g = 0 then Measure.dirac 0
@@ -82,8 +85,8 @@ noncomputable def varianceUpdate (d : ℕ) (ν s2 π : ℝ)
 noncomputable def normalize {α : Type*} [MeasurableSpace α] (P : Measure α) : Measure α :=
   (P Set.univ)⁻¹ • P
 
-/-- For a segment update, `b` is the intercept plus contributions of the other,
-fixed segments; `X` consists of this segment's genotype codes. -/
+/-- **The segment likelihood.** For a segment update, `b` is the intercept plus contributions of
+the other, fixed segments; `X` consists of this segment's genotype codes. -/
 noncomputable def likelihood (d n : ℕ) (X : Matrix (Fin n) (Fin d) ℝ)
     (b y : EuclideanSpace ℝ (Fin n)) (σe2 : ℝ≥0)
     (g : EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
@@ -105,7 +108,8 @@ noncomputable def gibbsVarianceStep (d n : ℕ) (ν s2 π : ℝ)
     (σe2 : ℝ≥0) (v : ℝ) : Measure ℝ :=
   (effectUpdate d n X b y σe2 v).bind (varianceUpdate d ν s2 π)
 
-/-- The likelihood with this segment's effects integrated out. -/
+/-- **The collapsed segment likelihood.** The likelihood with this segment's effects integrated
+out. -/
 noncomputable def collapsedWeight (d n : ℕ) (X : Matrix (Fin n) (Fin d) ℝ)
     (b y : EuclideanSpace ℝ (Fin n)) (σe2 : ℝ≥0) (v : ℝ) : ℝ≥0∞ :=
   ∫⁻ g, likelihood d n X b y σe2 g ∂segmentGaussian d v
@@ -115,7 +119,8 @@ noncomputable def collapsedPosterior (d n : ℕ) (ν s2 π : ℝ)
     (σe2 : ℝ≥0) : Measure ℝ :=
   normalize ((variancePrior ν s2 π).withDensity (collapsedWeight d n X b y σe2))
 
-/-- Independence Metropolis–Hastings using the variance prior as proposal.
+/-- **The collapsed Metropolis–Hastings step.** Independence Metropolis–Hastings using the
+variance prior as proposal.
 The acceptance ratio therefore contains only the collapsed likelihood weights. -/
 noncomputable def collapsedMHStep (d n : ℕ) (ν s2 π : ℝ)
     (X : Matrix (Fin n) (Fin d) ℝ) (b y : EuclideanSpace ℝ (Fin n))
@@ -125,7 +130,8 @@ noncomputable def collapsedMHStep (d n : ℕ) (ν s2 π : ℝ)
     (collapsedWeight d n X b y σe2 v' / collapsedWeight d n X b y σe2 v)
   q.withDensity a + (1 - ∫⁻ v', a v' ∂q) • Measure.dirac v
 
-/-- The fixed-variance response law, an instance of the mixed-model prerequisite. -/
+/-- **The fixed-variance response law of one segment.** The fixed-variance response law, an
+instance of the mixed-model prerequisite. -/
 theorem map_segment_response (d n : ℕ) (X : Matrix (Fin n) (Fin d) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (v : ℝ) (hv : 0 ≤ v) (σe2 : ℝ≥0) :
     ((segmentGaussian d v).prod (segmentGaussian n σe2)).map
@@ -145,7 +151,7 @@ theorem map_segment_response (d n : ℕ) (X : Matrix (Fin n) (Fin d) ℝ)
     (by simp [Measure.map_fst_prod, segmentGaussian])
     (by simp [Measure.map_snd_prod, segmentGaussian])
 
-/-- **BayesA and BayesB marker-effect priors.** There are finitely many nonempty
+/-- **Distributional identities of the BayesA and BayesB priors.** There are finitely many nonempty
 segments, real degrees of freedom `ν > 0`, variance scale `s2 > 0`, and `π ∈ [0,1]`.
 BayesA is the `π = 0` instance of the independently generated segment hierarchy.
 Each coordinate marginal, including a scalar segment, is `√s2 t_ν`,
