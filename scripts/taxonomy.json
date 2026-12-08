@@ -28077,6 +28077,7 @@
   "WantedExt/GameTheory/PotentialMethodPriceOfStabilityWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
+  "WantedExt/GameTheory/SymmetricNetworkCongestionWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
   "WantedExt/GameTheory/ThieleMethodsWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion", "folder": "proportional-representation-and-distortion"},
   "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/UtilityGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
