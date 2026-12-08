@@ -28053,6 +28053,7 @@
   "WantedExt/ComputerScience/SignedMaskCorrelationMatrixWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Constructions: Even–Mansour, Feistel and SPN", "folder": "block-cipher-constructions"},
   "WantedExt/ComputerScience/SiteReliabilityWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Site reliability at an attained forecast value"},
   "WantedExt/ComputerScience/SizeChangeTerminationWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
+  "WantedExt/ComputerScience/SmoothingParameterWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/SortingReducesToPlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/SoundOptimalCompleteAbstractionsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/SpanningTreePolytopeWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
