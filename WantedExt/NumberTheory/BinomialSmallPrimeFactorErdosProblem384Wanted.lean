@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.BinomialSmallPrimeFactorErdosProblem384Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #384, https://www.erdosproblems.com/384 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006848 (`EP-384`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006848 (`EP-384`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The bound is `p ≤ n/2` (written `2p ≤ n`), as in Ecklund's theorem and formal-conjectures: with the
 strict bound printed on the page the statement fails, for example `C(4, 2) = 2 · 3` and `C(6, 2) = 3
@@ -42,8 +42,9 @@ def binomialHasPrimeFactorAtMostHalf : Prop :=
 
 /--
 Resolved true: Ecklund proved that for `1 < k < n - 1` the binomial coefficient `C(n, k)` has a
-prime factor `p ≤ n/2`, the only exceptions being `C(7, 3) = C(7, 4) = 35`; erdosproblems.com/384
-lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #384,
+prime factor `p ≤ n/2` unless `(n, k)` is `(7, 3)` or `(7, 4)`; that these two really are
+exceptions (`C(7, 3) = C(7, 4) = 35 = 5 · 7`) is not proved here. erdosproblems.com/384 lists the
+problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #384,
 https://www.erdosproblems.com/384 (status PROVED (LEAN)); resolution: E. F. Ecklund, Jr., On prime
 divisors of the binomial coefficient, Pacific J. Math. (1969), 267-270, Theorem: for n ≥ 2k, C(n, k)
 has a prime divisor p ≤ n/2 when k ≥ 2, the only exception being C(7, 3); the range n/2 < k ≤ n - 2

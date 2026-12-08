@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CompoundSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cfb82312edd3be709235817c02fc8452ecbfec893a9a5cfdae743a41a3c806f7", "rationale": "Move the compound sequence definition, its endpoint identities, and the deletion criterion from WantedExt/NumberTheory/CompoundSequenceFrobeniusWanted.lean after proving the criterion, preserving their names and statements. Also: Prove the mixed-radix Apéry and Frobenius formulas in the compound-sequence owner and expose the one-step product identity. Also: Prove the embedding dimension by classifying the indecomposable terms."}
+  ]
+}

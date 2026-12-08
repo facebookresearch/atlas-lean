@@ -151,6 +151,10 @@ theorem kimuraSlope_ne_zero (σ : ℝ) : kimuraSlope σ ≠ 0 := by
   · exact one_ne_zero
   · exact div_ne_zero (mul_ne_zero two_ne_zero h) (one_sub_exp_ne_zero h)
 
+/-- For `σ > 0` the denominator `1 - e^{-2σ}` of Kimura's formula is positive. -/
+private theorem one_sub_exp_pos {σ : ℝ} (hσ : 0 < σ) : 0 < 1 - exp (-2 * σ) :=
+  sub_pos.2 (exp_lt_one_iff.2 (by linarith))
+
 /-- The slope constant of Kimura's formula is positive. -/
 theorem kimuraSlope_pos (σ : ℝ) : 0 < kimuraSlope σ := by
   unfold kimuraSlope
@@ -159,8 +163,7 @@ theorem kimuraSlope_pos (σ : ℝ) : 0 < kimuraSlope σ := by
   rcases lt_or_gt_of_ne h with hσ | hσ
   · have : 1 < exp (-2 * σ) := one_lt_exp_iff.2 (by linarith)
     exact div_pos_of_neg_of_neg (by linarith) (by linarith)
-  · have : exp (-2 * σ) < 1 := exp_lt_one_iff.2 (by linarith)
-    exact div_pos (by linarith) (by linarith)
+  · exact div_pos (by linarith) (one_sub_exp_pos hσ)
 
 /-- `fun y => exp (c * y)` has derivative `exp (c * x) * c` at `x`. -/
 theorem hasDerivAt_exp_mul (c x : ℝ) :
@@ -316,18 +319,16 @@ real `x`; so the neutral value is the continuous extension of the quotient formu
 (the quotient itself would be `0 / 0` at `α = 0`). A fixation probability for `x ∈ [0, 1]`. -/
 theorem continuousAt_kimuraFixation_zero (x : ℝ) :
     ContinuousAt (fun α => kimuraFixation α x) 0 := by
-  have hf : HasDerivAt (fun α : ℝ => 1 - exp (-2 * α * x)) (2 * x) 0 := by
-    have h : HasDerivAt (fun α : ℝ => -2 * α * x) (-2 * x) 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (-2)).mul_const x
+  -- Numerator and denominator of the quotient are both of the form `α ↦ 1 - e^{-2αy}`.
+  have hf (y : ℝ) : HasDerivAt (fun α : ℝ => 1 - exp (-2 * α * y)) (2 * y) 0 := by
+    have h : HasDerivAt (fun α : ℝ => -2 * α * y) (-2 * y) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (-2)).mul_const y
     convert h.exp.const_sub 1 using 1
     simp
   have hg : HasDerivAt (fun α : ℝ => 1 - exp (-2 * α)) 2 0 := by
-    have h : HasDerivAt (fun α : ℝ => -2 * α) (-2) 0 := by
-      simpa using (hasDerivAt_id (0 : ℝ)).const_mul (-2)
-    convert h.exp.const_sub 1 using 1
-    simp
+    simpa using hf 1
   rw [← continuousWithinAt_compl_self, ContinuousWithinAt, kimuraFixation_neutral]
-  have key := hf.tendsto_slope_zero.div hg.tendsto_slope_zero two_ne_zero
+  have key := (hf x).tendsto_slope_zero.div hg.tendsto_slope_zero two_ne_zero
   rw [show 2 * x / 2 = x by ring] at key
   refine key.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with α hα
@@ -351,40 +352,12 @@ theorem kimuraFixation_two_mul_mul (N s p : ℝ) (hNs : N * s ≠ 0) :
 /-- Kimura's fixation probability is nonnegative at nonnegative frequencies, for every
 selection coefficient `σ`. -/
 theorem kimuraFixation_nonneg (σ : ℝ) {y : ℝ} (hy : 0 ≤ y) : 0 ≤ kimuraFixation σ y := by
-  unfold kimuraFixation
-  split_ifs with hσ
-  · exact hy
-  rcases lt_or_gt_of_ne hσ with hσ | hσ
-  · apply div_nonneg_of_nonpos
-    · have h := Real.one_le_exp (show 0 ≤ -2 * σ * y by nlinarith)
-      linarith
-    · have h := Real.one_le_exp (show 0 ≤ -2 * σ by linarith)
-      linarith
-  · apply div_nonneg
-    · have h := Real.exp_le_one_iff.mpr (show -2 * σ * y ≤ 0 by nlinarith)
-      linarith
-    · have h := Real.exp_le_one_iff.mpr (show -2 * σ ≤ 0 by linarith)
-      linarith
+  simpa using (strictMono_kimuraFixation σ).monotone hy
 
 /-- Kimura's fixation probability is at most `1` at frequencies `y ≤ 1`, for every selection
 coefficient `σ`. -/
 theorem kimuraFixation_le_one (σ : ℝ) {y : ℝ} (hy : y ≤ 1) : kimuraFixation σ y ≤ 1 := by
-  unfold kimuraFixation
-  split_ifs with hσ
-  · exact hy
-  rcases lt_or_gt_of_ne hσ with hσ | hσ
-  · have hd : 1 - exp (-2 * σ) < 0 := by
-      have h := Real.one_lt_exp_iff.mpr (show 0 < -2 * σ by linarith)
-      linarith
-    apply (div_le_iff_of_neg hd).mpr
-    have h := Real.exp_le_exp.mpr (show -2 * σ * y ≤ -2 * σ by nlinarith)
-    linarith
-  · have hd : 0 < 1 - exp (-2 * σ) := by
-      have h := Real.exp_lt_one_iff.mpr (show -2 * σ < 0 by linarith)
-      linarith
-    apply (div_le_iff₀ hd).mpr
-    have h := Real.exp_le_exp.mpr (show -2 * σ ≤ -2 * σ * y by nlinarith)
-    linarith
+  simpa using (strictMono_kimuraFixation σ).monotone hy
 
 /-- Kimura's fixation probability is a probability on `[0, 1]`. -/
 theorem kimuraFixation_mem_Icc (σ : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
@@ -395,11 +368,8 @@ theorem kimuraFixation_mem_Icc (σ : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
 initial frequency `x ∈ (0, 1)`. -/
 theorem lt_kimuraFixation {σ x : ℝ} (hσ : 0 < σ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     x < kimuraFixation σ x := by
-  have hden : 0 < 1 - exp (-2 * σ) := by
-    have : exp (-2 * σ) < 1 := exp_lt_one_iff.2 (by linarith)
-    linarith
   simp only [kimuraFixation, hσ.ne', ↓reduceIte]
-  rw [lt_div_iff₀ hden]
+  rw [lt_div_iff₀ (one_sub_exp_pos hσ)]
   have hconv := strictConvexOn_exp.2 (mem_univ 0) (mem_univ (-2 * σ))
     (by linarith : (0 : ℝ) ≠ -2 * σ) (sub_pos.2 hx.2) hx.1 (by ring)
   simp only [smul_eq_mul, mul_zero, zero_add, exp_zero, mul_one] at hconv

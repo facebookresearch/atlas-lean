@@ -72,33 +72,11 @@ $\bar{\pi} u = \pi$. -/
 public theorem gaussianInt_split_nonassociated {p : ℕ} [Fact p.Prime] {π : ℤ[i]}
     (hnorm : Zsqrtd.norm π = p) (h1 : p % 4 = 1) :
     ¬ Associated (star π) π := by
-  have hp : p.Prime := Fact.out
-  have hsq : ∀ c : ℤ, c * c = (p : ℤ) → False := by
-    intro c hc
-    have hcc : c.natAbs * c.natAbs = p := by
-      have h2 := congrArg Int.natAbs hc
-      rwa [Int.natAbs_mul, Int.natAbs_natCast] at h2
-    have hdvd : c.natAbs ∣ p := ⟨c.natAbs, hcc.symm⟩
-    rcases hp.eq_one_or_self_of_dvd _ hdvd with h1' | h1'
-    · rw [h1', one_mul] at hcc
-      exact hp.ne_one hcc.symm
-    · rw [h1'] at hcc
-      have hcc' : p * p = 1 * p := by rw [one_mul]; exact hcc
-      have hp1 : p = 1 := mul_right_cancel₀ hp.ne_zero hcc'
-      exact hp.ne_one hp1
+  have hsq : ∀ c : ℤ, c * c = (p : ℤ) → False := fun c hc =>
+    (Nat.prime_iff_prime_int.mp Fact.out).not_isSquare ⟨c, hc.symm⟩
   have htwo : ∀ c : ℤ, 2 * (c * c) = (p : ℤ) → False := by
     intro c hc
-    have hcc : 2 * (c.natAbs * c.natAbs) = p := by
-      have h2 := congrArg Int.natAbs hc
-      simpa [Int.natAbs_mul, Int.natAbs_natCast] using h2
-    have hdvd : c.natAbs * c.natAbs ∣ p := ⟨2, by rw [mul_comm]; exact hcc.symm⟩
-    rcases hp.eq_one_or_self_of_dvd _ hdvd with h1' | h1'
-    · rw [h1', mul_one] at hcc
-      subst hcc
-      exact absurd h1 (by decide)
-    · rw [h1'] at hcc
-      have hp0 : p = 0 := by omega
-      exact hp.ne_zero hp0
+    omega -- `2 * (c * c)` is even, while `p % 4 = 1`
   intro hassoc
   obtain ⟨a, b⟩ := π
   obtain ⟨u, hu⟩ := hassoc

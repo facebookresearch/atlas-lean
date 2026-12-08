@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingExtremelyUnlucky.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3a63a78f648d07f2740f9eab35d480aa18ca2f07536b4898603b105bf7cfb90", "rationale": "Move and prove the wanted formula for the number of extremely unlucky Stirling permutations from StirlingLuckyDisplacementWanted. Also: Cite Theorem 13 of the journal version and list the authors in the published order."}
+  ]
+}

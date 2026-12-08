@@ -17,10 +17,9 @@ doi:10.1016/j.dam.2013.10.035, Section 7 (arXiv:1009.2861).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BkVPGRecognitionWanted
+public import CSLibExt.Complexity.NPComplete.BOneEPGRecognitionDefs
 
 @[expose] public section
 
@@ -64,44 +63,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The grid paths `P` and `Q` have a grid edge in common: some pair of consecutive points of
-`P` is a pair of consecutive points of `Q`, in either order. -/
-def SharesGridEdge (P Q : List (ℕ × ℕ)) : Prop :=
-  ∃ p q : ℕ × ℕ, (p, q) ∈ P.zip P.tail ∧ ((p, q) ∈ Q.zip Q.tail ∨ (q, p) ∈ Q.zip Q.tail)
+/-- **`B₁`-EPG GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted bOneEPGRecognition_mem_NP :
+    bOneEPGRecognitionDec ∈ Cslib.Complexity.NP
 
-/-- `G` is a `B₁`-EPG (single-bend) graph: there are grid paths with at most one bend, one per
-vertex, such that two distinct vertices are adjacent exactly when their paths share a grid
-edge. -/
-def IsBOneEPG {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ P : Fin n → List (ℕ × ℕ), (∀ v, IsGridPath (P v) ∧ bends (P v) ≤ 1) ∧
-    ∀ u v, u ≠ v → (G.Adj u v ↔ SharesGridEdge (P u) (P v))
+/-- **SAT reduces to `B₁`-EPG GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The graph of the instance is a `B₁`-EPG graph. -/
-def BOneEPGRecognitionFeasible (i : BkVPGInstance) : Prop :=
-  IsBOneEPG (Graph i)
-
-open Classical in
-/-- `B₁`-EPG GRAPH RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def bOneEPGRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BkVPGInstance) x with
-  | some i => decide (BkVPGRecognition.WellFormed i ∧ BOneEPGRecognitionFeasible i)
-  | none => false
-
-/-- **`B₁`-EPG GRAPH RECOGNITION is NP-complete.** Source: Heldt, Knauer and Ueckerdt (2014),
-Section 7. -/
-public theorem_wanted bOneEPGRecognition_npComplete :
-    bOneEPGRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bOneEPGRecognitionDec
+For the underlying NP-hardness result: Heldt, Knauer and Ueckerdt (2014), Section 7. -/
+public theorem_wanted satDec_polyManyOneRed_bOneEPGRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bOneEPGRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BOneEPGRecognition

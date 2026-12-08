@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/ModelTheory/PowersOfTwoPolynomialZerosDecidable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a77294014ba09a7633a6905b4edc158d93032436a089eef75206de4b32f666e", "rationale": "Move the original exposed polynomial definitions without changing their bodies and prove the computability theorem under its original declaration name. Clarify that the powers of two use natural exponents in the theorem documentation. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

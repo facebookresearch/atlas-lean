@@ -30,18 +30,19 @@ def ramCountdown : List RAMInstr :=
 private theorem countdown_three (n : ℕ) (regs : ℕ → ℕ) :
     ramExecN ramCountdown 3 ⟨1, n + 1, regs⟩ = ⟨1, n, regs⟩ := rfl
 
+/-- For `n j : ℕ` and `regs : ℕ → ℕ`, running `ramCountdown` for `j + 3` steps from
+`⟨1, n + 1, regs⟩` gives the same state as running it for `j` steps from `⟨1, n, regs⟩`. -/
+private theorem countdown_exec_peel (n : ℕ) (regs : ℕ → ℕ) (j : ℕ) :
+    ramExecN ramCountdown (j + 3) ⟨1, n + 1, regs⟩ = ramExecN ramCountdown j ⟨1, n, regs⟩ :=
+  congrArg (ramExecN ramCountdown j) (countdown_three n regs)
+
 private theorem countdown_loop_halt (n : ℕ) (regs : ℕ → ℕ) :
     ramExecN ramCountdown (3 * n + 2) ⟨1, n, regs⟩ =
       ⟨5, 0, regs⟩ := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [show 3 * (n + 1) + 2 = (3 * n + 2) + 3 by omega]
-    change (ramStep ramCountdown)^[(3 * n + 2) + 3] _ = _
-    rw [Function.iterate_add_apply]
-    change ramExecN ramCountdown (3 * n + 2)
-      (ramExecN ramCountdown 3 ⟨1, n + 1, regs⟩) = _
-    rw [countdown_three]
+    rw [show 3 * (n + 1) + 2 = (3 * n + 2) + 3 by omega, countdown_exec_peel]
     exact ih
 
 private theorem countdown_three_active (n : ℕ) (regs : ℕ → ℕ)
@@ -66,13 +67,9 @@ private theorem countdown_loop_active (n : ℕ) (regs : ℕ → ℕ) :
     intro k hk
     by_cases hsmall : k < 3
     · exact countdown_three_active n regs k hsmall
-    · rw [show k = (k - 3) + 3 by omega]
-      change ((ramStep ramCountdown)^[(k - 3) + 3] _).pc < 5
-      rw [Function.iterate_add_apply]
-      change (ramExecN ramCountdown (k - 3)
-        (ramExecN ramCountdown 3 ⟨1, n + 1, regs⟩)).pc < 5
-      rw [countdown_three]
-      exact ih (k - 3) (by omega)
+    · obtain ⟨j, rfl⟩ : ∃ j, k = j + 3 := ⟨k - 3, by omega⟩
+      rw [countdown_exec_peel]
+      exact ih j (by omega)
 
 /-- The countdown run has dispatched `halt` and returns zero at `3*n+3`. -/
 theorem ramCountdown_halted (n : ℕ) :
@@ -92,7 +89,10 @@ theorem ramCountdown_before_halt (n k : ℕ) (hk : k < 3 * n + 3) :
     change (ramExecN ramCountdown k ⟨1, n, (ramInit [n]).regs⟩).pc < 5
     exact countdown_loop_active n (ramInit [n]).regs k (by omega)
 
-/-- Exact instruction cost for every input and budget, with no padding. -/
+/-- For every input `n` and every `budget`, the countdown run's cost annotation is
+`(min budget (3 * n + 3), 0, 0)`: the time field counts the dispatched instructions, with no
+padding. Space and peak memory are not measured by this cost model (their fields are always `0`);
+the zeros do not report zero usage. -/
 theorem ramCountdown_cost (n budget : ℕ) :
     (ramExecNCost ramCountdown budget (ramInit [n])).time =
       ⟨min budget (3 * n + 3), 0, 0⟩ := by

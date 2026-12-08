@@ -136,18 +136,15 @@ structure WeakH10 where
 
 /-! ## B. Existence (explicit formula) -/
 
-private lemma weak_diffusion_candidate
-    {κ f : ℝ → ℝ} {kmin kmax : ℝ} (hkmin : 0 < kmin)
-    (hκ_meas : AEStronglyMeasurable κ (volume.restrict (Set.Icc 0 1)))
-    (hκ : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), kmin ≤ κ x ∧ κ x ≤ kmax)
+/-- For `f ∈ L²(0,1)`, the primitive `x ↦ ∫ s in 0..x, f s` is a.e. strongly
+measurable on `[0,1]`, and for every `x ∈ [0,1]` its norm is bounded by
+`∫_{[0,1]} ‖f‖`. -/
+private lemma primitive_aestronglyMeasurable_and_bound {f : ℝ → ℝ}
     (hf : MemLp f 2 (volume.restrict (Set.Icc 0 1))) :
-    ∃ w : ℝ → ℝ,
-      MemLp w 2 (volume.restrict (Set.Icc 0 1))
-      ∧ (∫ x in (0 : ℝ)..1, w x) = 0
-      ∧ ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)),
-          κ x * w x = (∫ t in (0 : ℝ)..1, (∫ s in (0 : ℝ)..t, f s) / κ t)
-            / (∫ t in (0 : ℝ)..1, 1 / κ t)
-            - ∫ s in (0 : ℝ)..x, f s := by
+    AEStronglyMeasurable (fun x => ∫ s in (0 : ℝ)..x, f s)
+        (volume.restrict (Set.Icc (0 : ℝ) 1))
+      ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1,
+        ‖∫ s in (0 : ℝ)..x, f s‖ ≤ ∫ s in Set.Icc (0 : ℝ) 1, ‖f s‖ ∂volume := by
   have h01 : (0 : ℝ) ≤ 1 := by norm_num
   have hf_int : Integrable f (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     hf.integrable (by norm_num)
@@ -162,10 +159,6 @@ private lemma weak_diffusion_candidate
   have hF_meas : AEStronglyMeasurable (fun x => ∫ s in (0 : ℝ)..x, f s)
       (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     hF_cont.aestronglyMeasurable measurableSet_Icc
-  have hM_nonneg : (0 : ℝ) ≤ ∫ s in Set.Icc (0 : ℝ) 1, ‖f s‖ ∂volume := by
-    apply integral_nonneg_of_ae
-    filter_upwards with s
-    exact norm_nonneg _
   have hF_bound : ∀ x ∈ Set.Icc (0 : ℝ) 1,
       ‖∫ s in (0 : ℝ)..x, f s‖ ≤ ∫ s in Set.Icc (0 : ℝ) 1, ‖f s‖ ∂volume := by
     intro x hx
@@ -178,6 +171,26 @@ private lemma weak_diffusion_candidate
           · filter_upwards with s
             exact norm_nonneg _
           · exact Filter.Eventually.of_forall (fun _ hs => ⟨hs.1.le, le_trans hs.2 hx.2⟩)
+  exact ⟨hF_meas, hF_bound⟩
+
+private lemma weak_diffusion_candidate
+    {κ f : ℝ → ℝ} {kmin kmax : ℝ} (hkmin : 0 < kmin)
+    (hκ_meas : AEStronglyMeasurable κ (volume.restrict (Set.Icc 0 1)))
+    (hκ : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), kmin ≤ κ x ∧ κ x ≤ kmax)
+    (hf : MemLp f 2 (volume.restrict (Set.Icc 0 1))) :
+    ∃ w : ℝ → ℝ,
+      MemLp w 2 (volume.restrict (Set.Icc 0 1))
+      ∧ (∫ x in (0 : ℝ)..1, w x) = 0
+      ∧ ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)),
+          κ x * w x = (∫ t in (0 : ℝ)..1, (∫ s in (0 : ℝ)..t, f s) / κ t)
+            / (∫ t in (0 : ℝ)..1, 1 / κ t)
+            - ∫ s in (0 : ℝ)..x, f s := by
+  have h01 : (0 : ℝ) ≤ 1 := by norm_num
+  obtain ⟨hF_meas, hF_bound⟩ := primitive_aestronglyMeasurable_and_bound hf
+  have hM_nonneg : (0 : ℝ) ≤ ∫ s in Set.Icc (0 : ℝ) 1, ‖f s‖ ∂volume := by
+    apply integral_nonneg_of_ae
+    filter_upwards with s
+    exact norm_nonneg _
   have hkmax : 0 < kmax := by
     have hmem : {x | kmin ≤ κ x ∧ κ x ≤ kmax} ∈
         ae (volume.restrict (Set.Icc (0 : ℝ) 1)) := hκ
@@ -456,6 +469,27 @@ private lemma weakH10_sub (u u' : WeakH10) :
         (intervalIntegrable_of_memLp_Icc _ u.weakDeriv_memLp 1 ⟨zero_le_one, le_rfl⟩),
       u'.integral_weakDeriv_eq_zero, u.integral_weakDeriv_eq_zero, sub_self]
 
+private lemma integrable_kappa_mul {κ R : ℝ → ℝ} {kmin kmax : ℝ}
+    (hκ_meas : AEStronglyMeasurable κ (volume.restrict (Set.Icc 0 1)))
+    (hκ : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), kmin ≤ κ x ∧ κ x ≤ kmax)
+    (hR : Integrable R (volume.restrict (Set.Icc 0 1))) :
+    Integrable (fun x => κ x * R x) (volume.restrict (Set.Icc (0:ℝ) 1)) := by
+  have hbdd : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), ‖κ x‖ ≤ |kmin| ⊔ |kmax| := by
+    filter_upwards [hκ] with x hx
+    obtain ⟨h1, h2⟩ := hx
+    simp only [Real.norm_eq_abs]
+    by_cases hsign : 0 ≤ κ x
+    · rw [abs_of_nonneg hsign]
+      calc κ x ≤ kmax := h2
+        _ ≤ |kmax| := le_abs_self kmax
+        _ ≤ |kmin| ⊔ |kmax| := le_max_right _ _
+    · have hneg : κ x < 0 := lt_of_not_ge hsign
+      rw [abs_of_neg hneg]
+      calc -κ x ≤ -kmin := by linarith
+        _ ≤ |kmin| := neg_le_abs kmin
+        _ ≤ |kmin| ⊔ |kmax| := le_max_left _ _
+  exact Integrable.bdd_mul hR hκ_meas hbdd
+
 private lemma weak_diffusion_eqOn_of_energy_zero_of_measurable
     {κ : ℝ → ℝ} {kmin kmax : ℝ} (hkmin : 0 < kmin)
     (hκ : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), kmin ≤ κ x ∧ κ x ≤ kmax)
@@ -476,23 +510,9 @@ private lemma weak_diffusion_eqOn_of_energy_zero_of_measurable
       (volume.restrict (Set.Icc 0 1)) := by
     rw [hfun]
     exact hmul
-  have hbdd : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), ‖κ x‖ ≤ |kmin| ⊔ |kmax| := by
-    filter_upwards [hκ] with x hx
-    obtain ⟨h1, h2⟩ := hx
-    simp only [Real.norm_eq_abs]
-    by_cases hsign : 0 ≤ κ x
-    · rw [abs_of_nonneg hsign]
-      calc κ x ≤ kmax := h2
-        _ ≤ |kmax| := le_abs_self kmax
-        _ ≤ |kmin| ⊔ |kmax| := le_max_right _ _
-    · have hneg : κ x < 0 := lt_of_not_ge hsign
-      rw [abs_of_neg hneg]
-      calc -κ x ≤ -kmin := by linarith
-        _ ≤ |kmin| := neg_le_abs kmin
-        _ ≤ |kmin| ⊔ |kmax| := le_max_left _ _
   have hf_int : Integrable (fun x => κ x * (u'.weakDeriv x - u.weakDeriv x) ^ 2)
       (volume.restrict (Set.Icc 0 1)) :=
-    Integrable.bdd_mul hsq hκmeas hbdd
+    integrable_kappa_mul hκmeas hκ hsq
   have hf_interval : IntervalIntegrable
       (fun x => κ x * (u'.weakDeriv x - u.weakDeriv x) ^ 2) volume 0 1 := by
     have h01 : (0 : ℝ) ≤ 1 := by norm_num
@@ -584,32 +604,7 @@ private lemma integrable_primitive_mul_of_memLp {f g : ℝ → ℝ}
     (hg : MemLp g 2 (volume.restrict (Set.Icc 0 1))) :
     Integrable (fun x => (∫ s in (0:ℝ)..x, f s) * g x)
       (volume.restrict (Set.Icc (0:ℝ) 1)) := by
-  have h01 : (0 : ℝ) ≤ 1 := by norm_num
-  have hf_int : Integrable f (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
-    hf.integrable (by norm_num)
-  have hInteg_uIcc : IntegrableOn f (Set.uIcc (0 : ℝ) 1) volume := by
-    rw [Set.uIcc_of_le h01]
-    exact hf_int
-  have hF_cont : ContinuousOn (fun x => ∫ s in (0 : ℝ)..x, f s) (Set.Icc (0 : ℝ) 1) := by
-    have h := intervalIntegral.continuousOn_primitive_interval (a := (0 : ℝ)) (b := (1 : ℝ))
-      (μ := volume) (f := f) hInteg_uIcc
-    rw [Set.uIcc_of_le h01] at h
-    exact h
-  have hF_meas : AEStronglyMeasurable (fun x => ∫ s in (0 : ℝ)..x, f s)
-      (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
-    hF_cont.aestronglyMeasurable measurableSet_Icc
-  have hF_bound : ∀ x ∈ Set.Icc (0 : ℝ) 1,
-      ‖∫ s in (0 : ℝ)..x, f s‖ ≤ ∫ s in Set.Icc (0 : ℝ) 1, ‖f s‖ ∂volume := by
-    intro x hx
-    calc ‖∫ s in (0 : ℝ)..x, f s‖
-        ≤ ∫ s in Set.uIoc (0 : ℝ) x, ‖f s‖ ∂volume :=
-          intervalIntegral.norm_integral_le_integral_norm_uIoc
-      _ = ∫ s in Set.Ioc (0 : ℝ) x, ‖f s‖ ∂volume := by rw [Set.uIoc_of_le hx.1]
-      _ ≤ ∫ s in Set.Icc (0 : ℝ) 1, ‖f s‖ ∂volume := by
-          refine setIntegral_mono_set hf_int.norm ?_ ?_
-          · filter_upwards with s
-            exact norm_nonneg _
-          · exact Filter.Eventually.of_forall (fun _ hs => ⟨hs.1.le, le_trans hs.2 hx.2⟩)
+  obtain ⟨hF_meas, hF_bound⟩ := primitive_aestronglyMeasurable_and_bound hf
   have hg_int : Integrable g (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     hg.integrable (by norm_num)
   have hF_bdd : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) 1)),
@@ -617,27 +612,6 @@ private lemma integrable_primitive_mul_of_memLp {f g : ℝ → ℝ}
     filter_upwards [ae_restrict_mem measurableSet_Icc] with x hxmem
     exact hF_bound x hxmem
   exact Integrable.bdd_mul hg_int hF_meas hF_bdd
-
-private lemma integrable_kappa_mul {κ R : ℝ → ℝ} {kmin kmax : ℝ}
-    (hκ_meas : AEStronglyMeasurable κ (volume.restrict (Set.Icc 0 1)))
-    (hκ : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), kmin ≤ κ x ∧ κ x ≤ kmax)
-    (hR : Integrable R (volume.restrict (Set.Icc 0 1))) :
-    Integrable (fun x => κ x * R x) (volume.restrict (Set.Icc (0:ℝ) 1)) := by
-  have hbdd : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 1)), ‖κ x‖ ≤ |kmin| ⊔ |kmax| := by
-    filter_upwards [hκ] with x hx
-    obtain ⟨h1, h2⟩ := hx
-    simp only [Real.norm_eq_abs]
-    by_cases hsign : 0 ≤ κ x
-    · rw [abs_of_nonneg hsign]
-      calc κ x ≤ kmax := h2
-        _ ≤ |kmax| := le_abs_self kmax
-        _ ≤ |kmin| ⊔ |kmax| := le_max_right _ _
-    · have hneg : κ x < 0 := lt_of_not_ge hsign
-      rw [abs_of_neg hneg]
-      calc -κ x ≤ -kmin := by linarith
-        _ ≤ |kmin| := neg_le_abs kmin
-        _ ≤ |kmin| ⊔ |kmax| := le_max_left _ _
-  exact Integrable.bdd_mul hR hκ_meas hbdd
 
 /-- Existence and uniqueness of the weak solution of the steady diffusion
 problem `-(κ u')' = f` on `(0,1)`, `u(0) = u(1) = 0`. For `κ` a.e. strongly

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/OpenAddressing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "835ac2be0f4f4b48eb92b10d797e3b3bed0ad54f688abaa00056bb73cae838ba", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "91a6b6d16eaff5e74b2af070102a8e1a7f3caaa684b08737d5fc0873de068923"}
+  ]
+}

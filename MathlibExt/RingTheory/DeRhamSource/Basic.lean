@@ -692,7 +692,6 @@ variable {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
 with `d (b₀ · d b₁ ∧ ⋯ ∧ d b_p) = d b₀ ∧ d b₁ ∧ ⋯ ∧ d b_p` for all `b₀, …, b_p ∈ B`, where
 `d : B → Ω[B⁄A]` is the universal `A`-derivation.  That rule is
 `deRhamDifferential_smul_ιMulti_D` and `deRhamDifferential_unique` says it pins the map down. -/
-
 public noncomputable def deRhamDifferential (p : ℕ) :
     ⋀[B]^p (Ω[B⁄A]) →ₗ[A] ⋀[B]^(p + 1) (Ω[B⁄A]) :=
   LinearMap.codRestrict (Submodule.restrictScalars A (⋀[B]^(p + 1) (Ω[B⁄A]))) (dp p) (dp_mem p)
@@ -703,7 +702,6 @@ private lemma coe_deRhamDifferential (p : ℕ) (ξ : ⋀[B]^p (Ω[B⁄A])) :
 /-- The defining rule of the de Rham differential:
 `d (b₀ · d b₁ ∧ ⋯ ∧ d b_p) = d b₀ ∧ d b₁ ∧ ⋯ ∧ d b_p`.  The leading scalar `b₀` contributes the
 factor `d b₀` through `dp_apply_smul`, and `G_exact` kills the wedge of exact forms. -/
-
 public lemma deRhamDifferential_smul_ιMulti_D (p : ℕ) (b : Fin (p + 1) → B) :
     deRhamDifferential p (b 0 • exteriorPower.ιMulti B p fun i ↦ D A B (b i.succ)) =
       exteriorPower.ιMulti B (p + 1) fun i ↦ D A B (b i) := by
@@ -721,7 +719,6 @@ public lemma deRhamDifferential_smul_ιMulti_D (p : ℕ) (b : Fin (p + 1) → B)
 /-- `deRhamDifferential p` is the only `A`-linear map `Ω^p_{B/A} → Ω^{p+1}_{B/A}` with
 `d (b₀ · d b₁ ∧ ⋯ ∧ d b_p) = d b₀ ∧ d b₁ ∧ ⋯ ∧ d b_p`, because those elements span
 `Ω^p_{B/A}` over `A`. -/
-
 public theorem deRhamDifferential_unique (p : ℕ)
     (d : ⋀[B]^p (Ω[B⁄A]) →ₗ[A] ⋀[B]^(p + 1) (Ω[B⁄A]))
     (hd : ∀ b : Fin (p + 1) → B,
@@ -744,7 +741,6 @@ private lemma deRhamDifferential_ιMulti_D (p : ℕ) (c : Fin p → B) :
 /-- **The de Rham differential of `B` over `A` squares to zero.**  The elements
 `b₀ · (d b₁ ∧ ⋯ ∧ d b_p)` span `Ω^p_{B/A}` over `A`, and on such an element the defining rule
 computes the composite as a wedge whose first factor is `d 1 = 0`. -/
-
 public theorem deRhamDifferential_comp_self (p : ℕ) (ξ : ⋀[B]^p (Ω[B⁄A])) :
     deRhamDifferential (A := A) (p + 1) (deRhamDifferential p ξ) = 0 := by
   have hmem : ξ ∈ Submodule.span A (Set.range fun b : Fin (p + 1) → B ↦
@@ -761,7 +757,6 @@ public theorem deRhamDifferential_comp_self (p : ℕ) (ξ : ⋀[B]^p (Ω[B⁄A])
 
 /-- **Consecutive de Rham differentials compose to zero**, as an equality of `A`-linear maps.
 This is the complex property of the de Rham complex of `B` over `A`. -/
-
 public theorem deRhamDifferential_comp_deRhamDifferential (p : ℕ) :
     (deRhamDifferential (A := A) (B := B) (p + 1)).comp (deRhamDifferential p) = 0 :=
   LinearMap.ext fun ξ ↦ deRhamDifferential_comp_self p ξ
@@ -985,7 +980,6 @@ the canonical map `⋀^p (KaehlerDifferential.map A A' B B')`.  Then `ψ` exhibi
 `Ω^•_{B'/A'}` as the base change of `Ω^•_{B/A}` along `A → A'`, i.e.
 `Ω^•_{B/A} ⊗_A A' = Ω^•_{B'/A'}`, and it is a map of complexes for the de Rham differentials
 of `B` over `A` and of `B'` over `A'`. -/
-
 public theorem isBaseChange_exteriorPower_and_deRhamDifferential_comm
     {A A' B B' : Type*} [CommRing A] [CommRing A'] [CommRing B] [CommRing B']
     [Algebra A A'] [Algebra A B] [Algebra A B'] [Algebra A' B'] [Algebra B B']
@@ -1108,7 +1102,6 @@ obey the defining rule on generators by
 of Tag 07HY is produced here, and its complex property is the theorem
 `KaehlerDifferential.deRhamDifferential_comp_deRhamDifferential`, reached through the default
 value of the field `complex`. -/
-
 noncomputable def sourceDeRham (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] :
     SourceDeRham A B where
   d p := KaehlerDifferential.deRhamDifferential (A := A) p
@@ -1506,44 +1499,26 @@ rather than pulled out, since the defect is additive but not homogeneous. -/
 private lemma leibnizDefect_eq_zero (q : ℕ) (a : Ω[B⁄A]) (y : ⋀[B]^q (Ω[B⁄A])) :
     S.leibnizDefect q a y = 0 := by
   set D := KaehlerDifferential.D A B with hD
-  have Dwedge_span : Submodule.span B (Set.range (fun b : Fin q → B =>
-      exteriorPower.ιMulti B q (fun i => D (b i)))) = (⊤ : Submodule B (⋀[B]^q (Ω[B⁄A]))) := by
-    rw [hD]; exact span_range_ιMulti_D_eq_top q
   have mainζ : ∀ (c : B) (e0 : B) (y : ⋀[B]^q (Ω[B⁄A])),
       S.leibnizDefect q (c • D e0) y = 0 := by
     intro c e0 y
     have hspan : y ∈ Submodule.span B (Set.range (fun b : Fin q → B =>
         exteriorPower.ιMulti B q (fun i => D (b i)))) := by
-      rw [Dwedge_span]; exact Submodule.mem_top
-    suffices H : ∀ y' ∈ Submodule.span B (Set.range (fun b : Fin q → B =>
-        exteriorPower.ιMulti B q (fun i => D (b i)))),
-        ∀ (b0 : B), S.leibnizDefect q (c • D e0) (b0 • y') = 0 by
-      have := H y hspan 1; rwa [one_smul] at this
-    intro y' hy'
-    induction hy' using Submodule.span_induction with
-    | mem v hv =>
+      rw [hD, span_range_ιMulti_D_eq_top q]; exact Submodule.mem_top
+    induction hspan using Submodule.closure_induction with
+    | zero => exact S.leibnizDefect_zero_right q (c • D e0)
+    | add v w _ _ ihv ihw => rw [S.leibnizDefect_add_right, ihv, ihw, add_zero]
+    | smul_mem b0 v hv =>
         obtain ⟨b, rfl⟩ := hv
-        intro b0; exact S.leibnizDefect_smul_D_smul_ιMulti_D q c e0 b0 b
-    | zero => intro b0; rw [smul_zero, S.leibnizDefect_zero_right]
-    | add v w hv hw ihv ihw =>
-        intro b0; rw [smul_add, S.leibnizDefect_add_right, ihv b0, ihw b0, add_zero]
-    | smul d v hv ih =>
-        intro b0; rw [smul_smul, ih (b0 * d)]
+        exact S.leibnizDefect_smul_D_smul_ιMulti_D q c e0 b0 b
   have hspan : a ∈ Submodule.span B (Set.range D) := by
     rw [KaehlerDifferential.span_range_derivation]; exact Submodule.mem_top
-  suffices H : ∀ a' ∈ Submodule.span B (Set.range D),
-      ∀ (c : B) (y : ⋀[B]^q (Ω[B⁄A])), S.leibnizDefect q (c • a') y = 0 by
-    have := H a hspan 1 y; rwa [one_smul] at this
-  intro a' ha'
-  induction ha' using Submodule.span_induction with
-  | mem v hv =>
+  induction hspan using Submodule.closure_induction generalizing y with
+  | zero => exact S.leibnizDefect_zero_left q y
+  | add v w _ _ ihv ihw => rw [S.leibnizDefect_add_left, ihv, ihw, add_zero]
+  | smul_mem c v hv =>
       obtain ⟨e0, rfl⟩ := hv
-      intro c y; exact mainζ c e0 y
-  | zero => intro c y; rw [smul_zero, S.leibnizDefect_zero_left]
-  | add v w hv hw ihv ihw =>
-      intro c y; rw [smul_add, S.leibnizDefect_add_left, ihv c y, ihw c y, add_zero]
-  | smul d v hv ih =>
-      intro c y; rw [smul_smul, ih (c * d) y]
+      exact mainζ c e0 y
 
 /-- The graded Leibniz rule in degrees `(1, q)`: for `ω : Ω_{B/A}`, seen in degree `1` via
 `oneEquiv.symm`, and `ζ : ⋀^q`, with `z : ⋀^{q+1}` the wedge `ω ∧ ζ`,
@@ -1804,23 +1779,11 @@ private theorem map_d_eq_zero_of_succ (hπ : Function.Surjective π) (hgen : S.G
         = c • (exteriorPower.ιMulti B 1 (fun _ => ω) : ExteriorAlgebra B (Ω[B⁄A])) := by
       simp
     rw [Submodule.coe_smul, hcoe, hι, smul_mul_assoc]
-  have hclos_smul : ∀ (c : B), ∀ z ∈ AddSubmonoid.closure T, c • z ∈ AddSubmonoid.closure T := by
-    intro c z hz
-    induction hz using AddSubmonoid.closure_induction with
-    | mem w hw => exact AddSubmonoid.subset_closure (hTsmul c w hw)
-    | zero => rw [smul_zero]; exact (AddSubmonoid.closure T).zero_mem
-    | add a b _ _ iha ihb => rw [smul_add]; exact (AddSubmonoid.closure T).add_mem iha ihb
-  set M : Submodule B (⋀[B]^(q + 1) (Ω[B⁄A])) :=
-    { AddSubmonoid.closure T with smul_mem' := fun c z hz => hclos_smul c z hz }
-  have hxM : x ∈ AddSubmonoid.closure T := by
-    have hle : Submodule.span B T ≤ M :=
-      Submodule.span_le.mpr (fun z hz => AddSubmonoid.subset_closure hz)
-    exact hle hmem
-  clear hmem hx
-  induction hxM using AddSubmonoid.closure_induction with
-  | mem w hw =>
-      obtain ⟨ω, ζ, hω, hcoe⟩ := hw
-      exact S.map_d_wedge_eq_zero π hgen q ω ζ hω w hcoe
+  clear hx
+  induction hmem using Submodule.closure_induction with
+  | smul_mem c w hw =>
+      obtain ⟨ω, ζ, hω, hcoe⟩ := hTsmul c w hw
+      exact S.map_d_wedge_eq_zero π hgen q ω ζ hω (c • w) hcoe
   | zero => simp
   | add a b _ _ iha ihb =>
       simp only [map_add, iha, ihb, add_zero]
@@ -1863,7 +1826,6 @@ open Stacks.DeRham.DifferentialDescent Stacks.DeRham.DifferentialDescent.SourceD
 `Ω^p = ⋀[B]^p Ω → Ω^{p+1}` making the squares `d ∘ (⋀^p π) = (⋀^{p+1} π) ∘ d_{B/A}` commute;
 it obeys the same rule `d (f₀ · d f₁ ∧ ⋯ ∧ d f_p) = d f₀ ∧ ⋯ ∧ d f_p` on generators, with
 `d f = π (d_{B/A} f)`, and it is again a complex. -/
-
 theorem exists_unique_quotient_deRhamDifferential
     (S : SourceDeRham A B)
     {Ω : Type u} [AddCommGroup Ω] [Module B Ω] (π : Ω[B⁄A] →ₗ[B] Ω)

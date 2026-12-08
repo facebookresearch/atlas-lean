@@ -2,9 +2,16 @@
 
 Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya, Sendov's problem, Jentzsch), flat and Littlewood polynomials, complementary polynomials and sup norms on the unit circle. Algebraic properties of polynomials go to Algebra; Mahler measure goes to NumberTheory.
 
+- [Characteristic roots of delay equations](characteristic-roots-of-delay-equations/README.md)
+- [Critical points of polynomials with arithmetic roots](critical-points-of-polynomials-with-arithmetic-r/README.md)
 - [Flat Littlewood polynomials](flat-littlewood-polynomials/README.md)
+- [Lemniscates of polynomials](lemniscates-of-polynomials/README.md)
 - [Sendov's conjecture](sendov-s-conjecture/README.md)
+- [Sublevel sets of real-rooted polynomials (Erdos problem 1038)](sublevel-sets-of-real-rooted-polynomials-erdos-p/README.md)
+- [Unimodular polynomials](unimodular-polynomials/README.md)
+- [Zeros of random sign polynomials](zeros-of-random-sign-polynomials/README.md)
 - [Complementary polynomial on the unit circle](exists-complementary-polynomial-on-unit.md)
 - [Eneström–Kakeya theorem](enestrom-kakeya-zero-localization.md)
 - [Eneström–Kakeya bound for nonnegative nondecreasing coefficients](norm-le-one-of-aeval-eq-zero-of-monotone.md)
 - [Jentzsch's theorem](jentzsch-zeros-of-power-series-sections.md)
+- [Roots of a polynomial depend continuously on its coefficients](roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)

@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.CharacterSumThresholdErdosProblem981Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #981, https://www.erdosproblems.com/981 (status
-PROVED). UnsolvedMath record UM-30007108 (`EP-981`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007108 (`EP-981`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `(n/p)` is the Legendre symbol, written `jacobiSym n p` (they agree for prime `p`); the sum is over
 the odd primes `p < x`, and `m`, `N` are positive integers (`f_ε(p)` exists because the partial sums
@@ -40,8 +40,9 @@ nothing; no code imported).
 open Asymptotics Filter
 
 /-- `f_ε(p)`: the least `m ≥ 1` such that `∑_{n ≤ N} (n / p) < ε N` for every `N ≥ m`, where
-`(n / p)` is the Legendre symbol (`jacobiSym n p` for prime `p`); it exists for `ε > 0`, since the
-partial sums are bounded by `p`. -/
+`(n / p)` is the Legendre symbol (`jacobiSym n p` for prime `p`), and `0` if there is no such `m`.
+Known, not proved here: for `ε > 0` and an odd prime `p` such an `m` exists, since the partial sums
+are bounded by `p`. -/
 noncomputable def characterSumThreshold (ε : ℝ) (p : ℕ) : ℕ :=
   sInf {m : ℕ | 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → ((∑ n ∈ Finset.Icc 1 N, jacobiSym n p : ℤ) : ℝ) < ε * N}
 

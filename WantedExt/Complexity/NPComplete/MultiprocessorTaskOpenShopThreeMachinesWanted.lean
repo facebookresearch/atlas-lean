@@ -22,11 +22,9 @@ attribution to Gonzalez and Sahni (1976).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeMachinesDefs
 
 @[expose] public section
 
@@ -64,16 +62,16 @@ Encoding. The MPT open-shop schedule `IsMPTOpenShopSchedule` (task `(i, s)` gets
 `σ i s` and occupies the half-open interval `[σ i s, σ i s + p_is)` on every processor of `μ_s`;
 two different tasks of the same job, or two different tasks whose processor sets share a
 processor, occupy disjoint intervals) is that of `OMPT|prec; p_ij = 1|C_max`
-(`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`), which takes arbitrary processing times; a
+(`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`), which takes arbitrary processing times; a
 task with `p_is = 0` occupies no time, as in the classical open shop. The instance shape and its
 accessors (`Job`, `Stage`, `processingTime`) are those of `FMPM|n = 3|C_max`
-(`MultipurposeFlowShopThreeJobsWanted`): the number of processors `m`, the stage processor sets,
+(`MultipurposeFlowShopThreeJobsDefs`): the number of processors `m`, the stage processor sets,
 one list of `r` processing times per job (jobs listed one by one), and the bound `K`; here
 `m = 3` and the number of jobs is arbitrary. Processors are `0, 1, 2`, stages `Fin r`, jobs
 `Fin n` for `n` listed jobs. The well-formedness of the stages (`StagesWellFormed`: at least one
 stage, processor indices below `m`, pairwise different sets compared as `Finset`s) and the
 completion time `completionTime` (the latest completion of a job's tasks) are those of the MPM
-flow-shop module `MultipurposeFlowShopPrecedenceMakespanWanted`. A processor set may be empty,
+flow-shop module `MultipurposeFlowShopPrecedenceMakespanDefs`. A processor set may be empty,
 as `μ_j ⊆ {M_1, M_2, M_3}` allows; tasks of such a stage conflict only with the other tasks of
 their job. With integer data, integer start times lose no generality. Binary encoding of all
 numbers (the problem is NP-hard in the ordinary sense).
@@ -82,39 +80,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: there are three processors (`m = 3`), the stage processor
-sets are well formed (`StagesWellFormed`), and every job lists one processing time per stage. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  i.1 = 3 ∧ StagesWellFormed i.1 i.2.1 ∧ ∀ job ∈ i.2.2.1, job.length = i.2.1.length
+/-- **`OMPT3||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopThreeMachines_mem_NP :
+    multiprocessorTaskOpenShopThreeMachinesDec ∈ Cslib.Complexity.NP
 
-/-- Some MPT open-shop schedule of the jobs has makespan at most `K`. -/
-def MultiprocessorTaskOpenShopThreeMachinesFeasible
-    (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, IsMPTOpenShopSchedule i.2.1 (processingTime i) σ ∧
-    ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2
+/-- **SAT reduces to `OMPT3||C_max`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
 
-open Classical in
-/-- `OMPT3||C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopThreeMachinesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopThreeMachinesFeasible i)
-  | none => false
-
-/-- **`OMPT3||C_max` is NP-complete.** Source: Brucker (2007), Chapter 11; Gonzalez and Sahni
-(1976); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multiprocessorTaskOpenShopThreeMachines_npComplete :
-    multiprocessorTaskOpenShopThreeMachinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopThreeMachinesDec
+For the underlying NP-hardness result: Brucker (2007), Chapter 11; Gonzalez and Sahni (1976);
+Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopThreeMachines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopThreeMachinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeMachines

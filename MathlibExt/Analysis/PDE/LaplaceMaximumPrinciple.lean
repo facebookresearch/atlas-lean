@@ -66,12 +66,18 @@ open InnerProductSpace Filter Topology Set Laplacian
 
 namespace MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E]
 
-/-- **Second derivative along a line.** If `f : E → ℝ` is `C²` at `z`, then the second
-derivative `D²f(z)(e, e)` equals `φ''(0)` for `φ(t) = f(z + t e)`. This is the chain-rule
-computation in the proof of Theorem 1.1.2 of L. C. Evans, *Math 170 lecture notes* (Spring 2021),
-§1.1.2, stated for Mathlib's `iteratedFDeriv`. -/
+section NormedSpace
+
+variable [NormedSpace ℝ E]
+
+/-- **Second derivative along a line.** Let `E` be a real normed space. If `f : E → ℝ` is `C²`
+at `z`, then the second derivative `D²f(z)(e, e)` equals `φ''(0)` for `φ(t) = f(z + t e)`.
+
+Source: the chain-rule computation in the proof of Theorem 1.1.2 of L. C. Evans, *Math 170
+lecture notes* (Spring 2021), §1.1.2, made there for `f : ℝⁿ → ℝ` twice differentiable:
+`φ''(0) = ∑ᵢ ∑ⱼ ∂²f/∂xᵢ∂xⱼ(x₀) yᵢ yⱼ` for `φ(t) = f(x₀ + t y)`. -/
 theorem iteratedFDeriv_two_apply_eq_deriv_deriv {f : E → ℝ} {z : E} (hf : ContDiffAt ℝ 2 f z)
     (e : E) :
     iteratedFDeriv ℝ 2 f z ![e, e] = deriv (deriv fun t : ℝ => f (z + t • e)) 0 := by
@@ -100,10 +106,13 @@ theorem iteratedFDeriv_two_apply_eq_deriv_deriv {f : E → ℝ} {z : E} (hf : Co
     ⇑(ContinuousLinearMap.apply ℝ ℝ e) ∘ fderiv ℝ f ∘ fun t : ℝ => z + t • e from rfl, h.deriv]
   simp
 
-/-- **Nonpositive second derivatives at a local maximum.** If `f : E → ℝ` is `C²` at a local
-maximum `z`, then `D²f(z)(e, e) ≤ 0` for every direction `e`: the second-order necessary condition,
-the maximum version of Theorem 1.1.2 and Remark (ii) of L. C. Evans, *Math 170 lecture notes*
-(Spring 2021), §1.1.2 (stated there for minimizers, with `∇²f(x₀) ≽ 0`). -/
+/-- **Nonpositive second derivatives at a local maximum.** Let `E` be a real normed space. If
+`f : E → ℝ` is `C²` at a local maximum `z`, then `D²f(z)(e, e) ≤ 0` for every direction `e`: the
+second-order necessary condition, for maxima.
+
+Source: L. C. Evans, *Math 170 lecture notes* (Spring 2021), §1.1.2, Theorem 1.1.2 and
+Remark (ii), stated there for minima: if `f : ℝⁿ → ℝ` is twice differentiable and `x₀` is a
+minimizer of `f`, or only a local minimum, then `∇²f(x₀) ≽ 0`. -/
 theorem iteratedFDeriv_two_nonpos_of_isLocalMax {f : E → ℝ} {z : E} (hf : ContDiffAt ℝ 2 f z)
     (hmax : IsLocalMax f z) (e : E) : iteratedFDeriv ℝ 2 f z ![e, e] ≤ 0 := by
   rw [iteratedFDeriv_two_apply_eq_deriv_deriv hf e]
@@ -125,7 +134,9 @@ theorem iteratedFDeriv_two_nonpos_of_isLocalMax {f : E → ℝ} {z : E} (hf : Co
   rw [hconst.deriv.deriv_eq] at hpos
   simp at hpos
 
-variable [FiniteDimensional ℝ E]
+end NormedSpace
+
+variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- **The Laplacian is nonpositive at an interior maximum.** In a finite-dimensional real inner
 product space, if `f` is `C²` at a local maximum `z`, then `Δ f z ≤ 0`: the trace of the

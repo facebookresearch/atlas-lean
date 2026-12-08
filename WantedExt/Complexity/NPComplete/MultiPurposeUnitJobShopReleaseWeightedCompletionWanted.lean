@@ -21,18 +21,13 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsWanted
+public import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletion
-
-open MultiPurposeJobShopThreeJobs (MPMJobShopInstance Operation opLength IsMPMJobShopSchedule
-  MPMWellFormed)
 
 /-!
 # MULTIPURPOSE-MACHINE JOB SHOP JMPM2|r_i;p_ij=1|Σw_iC_i is NP-complete
@@ -47,7 +42,7 @@ cannot start before `r_j`. QUESTION: is there a schedule whose total weighted co
 operation)?
 
 This is the job shop with multi-purpose machines (MPM) of Brucker (2004), Chapter 10, as stated in
-`MultiPurposeJobShopThreeJobsWanted` (instance, operations, eligible machine sets, schedules and
+`MultiPurposeJobShopThreeJobsDefs` (instance, operations, eligible machine sets, schedules and
 `MPMWellFormed` are reused from there), with `m = 2` machines, every operation of length `1`,
 release dates, and the total weighted completion time criterion. Brucker and Knust's
 classification lists `JMPM2|r_i;p_ij=1|Σw_iC_i` as minimal NP-hard in the strong sense, citing
@@ -68,53 +63,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: an MPM job shop instance (the number `m` of machines, the jobs as lists of
-operations `(p_{jk}, μ_{jk})`, and the bound `K` on the total weighted completion time) and one
-pair `(r_j, w_j)` (release date, weight) per job. -/
-abbrev MultiPurposeUnitJobShopReleaseWeightedCompletionInstance :=
-  MPMJobShopInstance × List (ℕ × ℕ)
+/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|r_i;p_ij=1|Σw_iC_i` belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiPurposeUnitJobShopReleaseWeightedCompletion_mem_NP :
+    multiPurposeUnitJobShopReleaseWeightedCompletionDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: a well-formed MPM job shop instance with `m = 2` machines
-(every job nonempty, every operation with a nonempty set of eligible machines in `{1, 2}`), every
-operation of length `1`, and one pair `(r_j, w_j)` per job. -/
-def WellFormed (i : MultiPurposeUnitJobShopReleaseWeightedCompletionInstance) : Prop :=
-  MPMWellFormed 2 i.1 ∧ (∀ job ∈ i.1.2.1, ∀ o ∈ job, o.1 = 1) ∧ i.2.length = i.1.2.1.length
+/-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|r_i;p_ij=1|Σw_iC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some MPM job shop schedule starts every operation of job `j` at its release date `r_j` or
-later and has `Σ_j w_j C_j ≤ K`, where `C j` is the completion time of the last operation of
-job `j`. -/
-def MultiPurposeUnitJobShopReleaseWeightedCompletionFeasible
-    (i : MultiPurposeUnitJobShopReleaseWeightedCompletionInstance) : Prop :=
-  ∃ a σ : Operation i.1 → ℕ, IsMPMJobShopSchedule i.1 a σ ∧
-    (∀ t : Operation i.1, (i.2.getD t.1 (0, 0)).1 ≤ σ t) ∧
-    ∃ C : Fin i.1.2.1.length → ℕ,
-      (∀ j (k : Fin (i.1.2.1.get j).length), k.1 + 1 = (i.1.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + opLength i.1 ⟨j, k⟩) ∧
-      ∑ j : Fin i.1.2.1.length, (i.2.getD j (0, 0)).2 * C j ≤ i.1.2.2
-
-open Classical in
-/-- MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|r_i;p_ij=1|Σw_iC_i` as a decision problem over
-bitstrings. -/
-noncomputable def multiPurposeUnitJobShopReleaseWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiPurposeUnitJobShopReleaseWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ MultiPurposeUnitJobShopReleaseWeightedCompletionFeasible i)
-  | none => false
-
-/-- **MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|r_i;p_ij=1|Σw_iC_i` is NP-complete.** Source:
-Timkovsky (1998); Brucker and Knust, scheduling classification, class `mpm_shop`. -/
-public theorem_wanted multiPurposeUnitJobShopReleaseWeightedCompletion_npComplete :
-    multiPurposeUnitJobShopReleaseWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiPurposeUnitJobShopReleaseWeightedCompletionDec
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, scheduling
+classification, class `mpm_shop`. -/
+public theorem_wanted satDec_polyManyOneRed_multiPurposeUnitJobShopReleaseWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiPurposeUnitJobShopReleaseWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletion

@@ -5,7 +5,9 @@
 The case $\mathsf{P} = \mathsf{NP}$, which gives $\mathsf{PH} = \mathsf{P}$, is proved by induction on the level; the proof for $\Sigma^p_i = \Pi^p_i$ is similar: an existential or universal
 quantifier in front of a $\Sigma^p_i$ predicate is absorbed into a $\Pi^p_i = \Sigma^p_i$ predicate, so $\Sigma^p_{j} = \Sigma^p_i$ for all $j \ge i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The polynomial hierarchy](../time-and-space-complexity-classes/ph.md)
 

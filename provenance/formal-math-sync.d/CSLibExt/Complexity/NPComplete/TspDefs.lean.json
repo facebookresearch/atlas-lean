@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/TspDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a57ea4b43de3e64be927660f7839c30195c4cf0d97e8004b44906195bea54d4a", "rationale": "Moved `TspInstance`, `TourLength`, `WellFormed`, `TspFeasible`, `tspDec` from WantedExt/Complexity/NPComplete/TspWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation. Also: State the nonnegative weights and bound and the nonempty vertex set in the module documentation."}
+  ]
+}

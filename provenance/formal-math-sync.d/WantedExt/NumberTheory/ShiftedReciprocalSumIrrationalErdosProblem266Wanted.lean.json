@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ShiftedReciprocalSumIrrationalErdosProblem266Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "977c12f6d5e31b35c8897ff6b547570d4db9c813fb027bdbfae11a84ed060f3c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0df73b6fd69a1adcddd3f4b9de578f45433da2f63905edad88edf08edfbd90d4"}
+  ]
+}

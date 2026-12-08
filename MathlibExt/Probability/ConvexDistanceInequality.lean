@@ -316,22 +316,6 @@ private theorem exists_measurable_ge_param (μ : Measure Ω) [IsProbabilityMeasu
       have hQ : Measure.pi (fun _ => μ) (Prod.mk θ ⁻¹' A) = ∫⁻ ω, α (θ, ω) ∂μ := by
         rw [pi_succ_apply, Measure.prod_apply hAθ]
         rfl
-      have hQB : Measure.pi (fun _ => μ) (Prod.mk θ ⁻¹' A) ≤ β θ := by
-        rw [pi_succ_apply, Measure.prod_apply_symm hAθ]
-        calc ∫⁻ x, μ ((fun ω => (ω, x)) ⁻¹' ((fun p : Ω × (Fin N → Ω) =>
-              (Fin.cons p.1 p.2 : Fin (N + 1) → Ω)) ⁻¹' (Prod.mk θ ⁻¹' A))) ∂P
-            ≤ ∫⁻ x, (Prod.mk θ ⁻¹' B).indicator 1 x ∂P := lintegral_mono fun x => ?_
-          _ = β θ := lintegral_indicator_one (hB.preimage measurable_prodMk_left)
-        by_cases hx : (θ, x) ∈ B
-        · rw [Set.indicator_of_mem (show x ∈ Prod.mk θ ⁻¹' B from hx)]
-          exact prob_le_one
-        · rw [Set.indicator_of_notMem (show x ∉ Prod.mk θ ⁻¹' B from hx)]
-          exact not_lt.mp hx
-      by_cases hβ0 : β θ = 0
-      · have hzero : Measure.pi (fun _ => μ) (Prod.mk θ ⁻¹' A) = 0 :=
-          le_antisymm (hQB.trans hβ0.le) zero_le
-        rw [hzero, mul_zero]
-        exact zero_le_one
       -- almost every section has measure at most `β θ`
       have hae : ∀ᵐ ω ∂μ, α (θ, ω) ≤ β θ := by
         set D : Set (Ω × (Fin N → Ω)) :=
@@ -354,6 +338,15 @@ private theorem exists_measurable_ge_param (μ : Measure Ω) [IsProbabilityMeasu
               _ ≤ 0 := not_lt.mp hx
         filter_upwards [(Measure.measure_prod_null hD).mp h0] with ω hω
         exact measure_mono_ae (ae_subset.mpr hω)
+      have hQB : Measure.pi (fun _ => μ) (Prod.mk θ ⁻¹' A) ≤ β θ := by
+        rw [hQ]
+        calc ∫⁻ ω, α (θ, ω) ∂μ ≤ ∫⁻ _, β θ ∂μ := lintegral_mono_ae hae
+          _ = β θ := by simp
+      by_cases hβ0 : β θ = 0
+      · have hzero : Measure.pi (fun _ => μ) (Prod.mk θ ⁻¹' A) = 0 :=
+          le_antisymm (hQB.trans hβ0.le) zero_le
+        rw [hzero, mul_zero]
+        exact zero_le_one
       have hβtop : β θ ≠ ⊤ := measure_ne_top _ _
       set b := (β θ).toReal
       have hb : 0 < b := ENNReal.toReal_pos hβ0 hβtop

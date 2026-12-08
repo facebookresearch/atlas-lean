@@ -196,12 +196,27 @@ private lemma summable_right_of_boundary {a r x : ℂ} (hr : ‖r‖ < 1)
       ring
     exact hN.trans (le_of_eq hring)
 
+/-- If `‖r‖ < 1` and `‖a * x ^ k‖ ≤ 1 / 2` for all large `k`, then for all large `j` both
+`‖a * x ^ (j + 1)‖ ≤ 1 / 2` and `‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) ≤ 1 / 2`. -/
+private lemma eventually_norm_ax_succ_le_half {a r x : ℂ} (hr : ‖r‖ < 1)
+    (hev : ∀ᶠ k : ℕ in Filter.atTop, ‖a * x ^ k‖ ≤ 1 / 2) :
+    ∀ᶠ j : ℕ in Filter.atTop,
+      ‖a * x ^ (j + 1)‖ ≤ 1 / 2 ∧ ‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) ≤ 1 / 2 := by
+  filter_upwards [(Filter.tendsto_add_atTop_nat 1).eventually hev] with j hj
+  refine ⟨hj, ?_⟩
+  have e : ‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) = ‖r‖ * ‖a * x ^ (j + 1)‖ := by
+    rw [norm_mul, norm_pow]
+    ring
+  rw [e]
+  calc ‖r‖ * ‖a * x ^ (j + 1)‖ ≤ 1 * (1 / 2) :=
+        mul_le_mul (le_of_lt hr) hj (norm_nonneg _) (by norm_num)
+  _ = 1 / 2 := one_mul _
+
 private lemma summable_left_of_interior {a r x : ℂ} (hr : ‖r‖ < 1)
     (hev : ∀ᶠ k : ℕ in Filter.atTop, ‖a * x ^ k‖ ≤ 1 / 2) :
     Summable (chapter6Entry16LeftTerm a r x) := by
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
   have h2 : ∀ᶠ j : ℕ in Filter.atTop, ‖a * x ^ (j + 1)‖ ≤ 1 / 2 :=
-    Filter.eventually_atTop.mpr ⟨N, fun j _ => hN (j + 1) (by omega)⟩
+    (eventually_norm_ax_succ_le_half hr hev).mono fun _ hj => hj.1
   apply Summable.of_norm_bounded_eventually (g := fun j : ℕ => 2 * ‖r‖ ^ (j + 1))
   · exact summable_shifted_geometric (norm_nonneg _) hr
   · have h1 := eventually_cofinite_of_atTop h2
@@ -219,17 +234,12 @@ private lemma summable_left_of_interior {a r x : ℂ} (hr : ‖r‖ < 1)
 private lemma summable_middle_of_interior {a r x : ℂ} (hr : ‖r‖ < 1)
     (hev : ∀ᶠ k : ℕ in Filter.atTop, ‖a * x ^ k‖ ≤ 1 / 2) :
     Summable (chapter6Entry16MiddleTerm a r x) := by
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
   have hboth : ∀ᶠ j : ℕ in Filter.atTop,
       ‖a * x ^ (j + 1)‖ ≤ 1 / 2 ∧ ‖a * r * x ^ (j + 1)‖ ≤ 1 / 2 := by
-    apply Filter.eventually_atTop.mpr
-    refine ⟨N, fun j hj => ⟨hN _ (by omega), ?_⟩⟩
-    have hjt := hN (j + 1) (by omega)
-    have e : a * r * x ^ (j + 1) = r * (a * x ^ (j + 1)) := by ring
-    rw [e, norm_mul]
-    calc ‖r‖ * ‖a * x ^ (j + 1)‖ ≤ 1 * (1 / 2) :=
-          mul_le_mul (le_of_lt hr) hjt (norm_nonneg _) (by norm_num)
-    _ = 1 / 2 := one_mul _
+    filter_upwards [eventually_norm_ax_succ_le_half hr hev] with j hj
+    refine ⟨hj.1, ?_⟩
+    rw [norm_mul, norm_mul, norm_pow]
+    exact hj.2
   apply Summable.of_norm_bounded_eventually (g := fun j : ℕ => 2 * (1 / 2 : ℝ) ^ (j + 1))
   · exact summable_shifted_geometric (by norm_num) (by norm_num)
   · have h1 := eventually_cofinite_of_atTop hboth
@@ -254,13 +264,12 @@ private lemma summable_middle_of_interior {a r x : ℂ} (hr : ‖r‖ < 1)
 private lemma summable_right_of_interior {a r x : ℂ} (hr : ‖r‖ < 1) (hx : ‖x‖ ≤ 1)
     (hev : ∀ᶠ k : ℕ in Filter.atTop, ‖a * x ^ k‖ ≤ 1 / 2) :
     Summable (chapter6Entry16RightTerm a r x) := by
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
   have h1ρ : (0 : ℝ) < 1 - ‖r‖ := sub_pos.mpr hr
   apply Summable.of_norm_bounded_eventually
     (g := fun j : ℕ => (‖r‖ / (1 - ‖r‖)) * (1 / 2 : ℝ) ^ j)
   · exact (summable_real_geometric (by norm_num) (by norm_num)).mul_left _
-  · have h2 : ∀ᶠ j : ℕ in Filter.atTop, ‖a * x ^ (j + 1)‖ ≤ 1 / 2 :=
-      Filter.eventually_atTop.mpr ⟨N, fun j _ => hN (j + 1) (by omega)⟩
+  · have h2 : ∀ᶠ j : ℕ in Filter.atTop, ‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) ≤ 1 / 2 :=
+      (eventually_norm_ax_succ_le_half hr hev).mono fun _ hj => hj.2
     have h1 := eventually_cofinite_of_atTop h2
     filter_upwards [h1] with j hj
     change ‖a ^ (j + 1 - 1) * r ^ (j + 1) * x ^ ((j + 1 - 1) * (j + 1)) /
@@ -276,17 +285,9 @@ private lemma summable_right_of_interior {a r x : ℂ} (hr : ‖r‖ < 1) (hx : 
       linarith
     have hnum : ‖a ^ j * r ^ (j + 1) * x ^ (j * (j + 1))‖
         ≤ ‖r‖ * (1 / 2 : ℝ) ^ j := by
-      have hsj : ‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) ≤ 1 / 2 := by
-        have e : ‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) = ‖r‖ * ‖a * x ^ (j + 1)‖ := by
-          rw [norm_mul, norm_pow]
-          ring
-        rw [e]
-        calc ‖r‖ * ‖a * x ^ (j + 1)‖ ≤ 1 * (1 / 2) :=
-              mul_le_mul (le_of_lt hr) hj (norm_nonneg _) (by norm_num)
-        _ = 1 / 2 := one_mul _
       have hbase : (0 : ℝ) ≤ ‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1) := by positivity
       have hpow : (‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1)) ^ j ≤ (1 / 2 : ℝ) ^ j :=
-        pow_le_pow_left₀ hbase hsj _
+        pow_le_pow_left₀ hbase hj _
       have heq : ‖a‖ ^ j * ‖r‖ ^ (j + 1) * ‖x‖ ^ (j * (j + 1))
           = ‖r‖ * (‖a‖ * ‖r‖ * ‖x‖ ^ (j + 1)) ^ j := by ring
       simp only [norm_mul, norm_pow]
@@ -399,6 +400,19 @@ private lemma hasSum_geometric_tail {K : Type*} [NormedDivisionRing K] {z : K}
   rw [hzero, add_zero] at hmain
   exact hmain
 
+/-- For `n ≤ m`, `triFun a r x n m` is the constant `a ^ n * r ^ (n + 1) * x ^ (n * (n + 1))`
+times the geometric term `(r * x ^ n) ^ (m - n)`; for `m < n` both sides are `0`. -/
+private lemma triFun_eq_mul_tail (a r x : ℂ) (n m : ℕ) :
+    triFun a r x n m = (a ^ n * r ^ (n + 1) * x ^ (n * (n + 1))) *
+      (if n ≤ m then (r * x ^ n) ^ (m - n) else 0) := by
+  unfold triFun
+  by_cases h : n ≤ m
+  · rw [ite_eq_left h, ite_eq_left h]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
+    rw [Nat.add_sub_cancel_left]
+    ring
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+
 private lemma column_tsum {a r x : ℂ} (hr : ‖r‖ < 1) (hx : ‖x‖ ≤ 1) (n : ℕ) :
     ∑' m, triFun a r x n m = chapter6Entry16RightTerm a r x n := by
   have hz : ‖r * x ^ n‖ < 1 := norm_rx_lt hr hx n
@@ -408,26 +422,7 @@ private lemma column_tsum {a r x : ℂ} (hr : ‖r‖ < 1) (hx : ‖x‖ ≤ 1) 
         (if n ≤ m then (r * x ^ n) ^ (m - n) else (0 : ℂ)))
       = (fun m => triFun a r x n m) := by
     funext m
-    show (a ^ n * r ^ (n + 1) * x ^ (n * (n + 1))) *
-        (if n ≤ m then (r * x ^ n) ^ (m - n) else (0 : ℂ))
-      = triFun a r x n m
-    unfold triFun
-    by_cases h : n ≤ m
-    · rw [ite_eq_left h, ite_eq_left h]
-      have e1 : n + 1 + (m - n) = m + 1 := by omega
-      have e2 : n * (n + 1) + n * (m - n) = (m + 1) * n := by
-        calc n * (n + 1) + n * (m - n) = n * ((n + 1) + (m - n)) := by ring
-          _ = n * (m + 1) := by rw [show (n + 1) + (m - n) = m + 1 by omega]
-          _ = (m + 1) * n := mul_comm _ _
-      calc (a ^ n * r ^ (n + 1) * x ^ (n * (n + 1))) * (r * x ^ n) ^ (m - n)
-          = (a ^ n * r ^ (n + 1) * x ^ (n * (n + 1))) *
-            (r ^ (m - n) * (x ^ n) ^ (m - n)) := by rw [mul_pow]
-        _ = a ^ n * (r ^ (n + 1) * r ^ (m - n)) *
-            (x ^ (n * (n + 1)) * (x ^ n) ^ (m - n)) := by ring
-        _ = a ^ n * r ^ (n + 1 + (m - n)) *
-            x ^ (n * (n + 1) + n * (m - n)) := by rw [← pow_add, ← pow_mul, ← pow_add]
-        _ = a ^ n * r ^ (m + 1) * x ^ ((m + 1) * n) := by rw [e1, e2]
-    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+    exact (triFun_eq_mul_tail a r x n m).symm
   rw [hfg] at hmul
   have hval := hmul.tsum_eq
   have hR : chapter6Entry16RightTerm a r x n
@@ -453,31 +448,11 @@ private lemma column_norm_tsum {a r x : ℂ} (hr : ‖r‖ < 1) (hx : ‖x‖ �
         (if n ≤ m then (‖r * x ^ n‖) ^ (m - n) else (0 : ℝ)))
       = (fun m => ‖triFun a r x n m‖) := by
     funext m
-    show (‖a‖ ^ n * ‖r‖ ^ (n + 1) * ‖x‖ ^ (n * (n + 1))) *
-        (if n ≤ m then (‖r * x ^ n‖) ^ (m - n) else (0 : ℝ))
-      = ‖triFun a r x n m‖
-    unfold triFun
+    rw [triFun_eq_mul_tail]
     by_cases h : n ≤ m
     · rw [ite_eq_left h, ite_eq_left h]
-      have hz2 : ‖r * x ^ n‖ ^ (m - n)
-          = ‖r‖ ^ (m - n) * ‖x‖ ^ (n * (m - n)) := by
-        rw [norm_mul, norm_pow, mul_pow, ← pow_mul]
-      have e1 : n + 1 + (m - n) = m + 1 := by omega
-      have e2 : n * (n + 1) + n * (m - n) = n * (m + 1) := by
-        calc n * (n + 1) + n * (m - n) = n * ((n + 1) + (m - n)) := by ring
-          _ = n * (m + 1) := by rw [show (n + 1) + (m - n) = m + 1 by omega]
-      calc (‖a‖ ^ n * ‖r‖ ^ (n + 1) * ‖x‖ ^ (n * (n + 1))) * ‖r * x ^ n‖ ^ (m - n)
-          = (‖a‖ ^ n * ‖r‖ ^ (n + 1) * ‖x‖ ^ (n * (n + 1))) *
-            (‖r‖ ^ (m - n) * ‖x‖ ^ (n * (m - n))) := by rw [hz2]
-        _ = ‖a‖ ^ n * (‖r‖ ^ (n + 1) * ‖r‖ ^ (m - n)) *
-            (‖x‖ ^ (n * (n + 1)) * ‖x‖ ^ (n * (m - n))) := by ring
-        _ = ‖a‖ ^ n * ‖r‖ ^ (n + 1 + (m - n)) *
-            ‖x‖ ^ (n * (n + 1) + n * (m - n)) := by rw [← pow_add, ← pow_add]
-        _ = ‖a‖ ^ n * ‖r‖ ^ (m + 1) * ‖x‖ ^ (n * (m + 1)) := by rw [e1, e2]
-        _ = ‖a ^ n * r ^ (m + 1) * x ^ ((m + 1) * n)‖ := by
-            rw [norm_mul, norm_mul, norm_pow, norm_pow, norm_pow,
-              mul_comm n (m + 1)]
-    · rw [ite_eq_right h, ite_eq_right h, mul_zero, norm_zero]
+      simp only [norm_mul, norm_pow]
+    · rw [ite_eq_right h, ite_eq_right h, mul_zero, mul_zero, norm_zero]
   rw [hfg] at hmul
   exact hmul.tsum_eq
 
@@ -630,22 +605,13 @@ theorem ramanujan_part1_ch6_entry16_infinite_sum
     have h1ρ : (0 : ℝ) < 1 - ‖r‖ := sub_pos.mpr hr
     have hC : (0 : ℝ) ≤ ‖r‖ / (1 - ‖r‖) :=
       div_nonneg (norm_nonneg _) h1ρ.le
-    obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
     have hgI : Summable (triBound a r x) := by
       apply Summable.of_norm_bounded_eventually
         (g := fun n : ℕ => (‖r‖ / (1 - ‖r‖)) * (1 / 2 : ℝ) ^ n)
       · exact (summable_real_geometric (by norm_num) (by norm_num)).mul_left _
       · have h2 : ∀ᶠ n : ℕ in Filter.atTop,
             ‖a‖ * ‖r‖ * ‖x‖ ^ (n + 1) ≤ 1 / 2 :=
-          Filter.eventually_atTop.mpr ⟨N, fun n _ => by
-            have hjt := hN (n + 1) (by omega)
-            have e : ‖a‖ * ‖r‖ * ‖x‖ ^ (n + 1) = ‖r‖ * ‖a * x ^ (n + 1)‖ := by
-              rw [norm_mul, norm_pow]
-              ring
-            rw [e]
-            calc ‖r‖ * ‖a * x ^ (n + 1)‖ ≤ 1 * (1 / 2) :=
-                  mul_le_mul (le_of_lt hr) hjt (norm_nonneg _) (by norm_num)
-            _ = 1 / 2 := one_mul _⟩
+          (eventually_norm_ax_succ_le_half hr hev).mono fun _ hn => hn.2
         have h1 := eventually_cofinite_of_atTop h2
         filter_upwards [h1] with n hn
         rw [Real.norm_eq_abs, abs_of_nonneg (triBound_nonneg _ _ _ hr n)]

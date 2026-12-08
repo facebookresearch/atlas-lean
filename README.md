@@ -37,7 +37,7 @@ The root Lake package is organized into the following libraries:
 | [`PhyslibExtTest/`](PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`WantedExt/`](WantedExt/README.md) | Established results whose Lean implementation or proof is deferred |
+| [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
 Repository checks live in [`scripts/`](scripts/README.md). Run the complete
 root validation with:
@@ -46,8 +46,24 @@ root validation with:
 scripts/check.sh
 ```
 
-The existing `Atlas/` developments and archived `v1/` release are not part of
-this root build. They retain their own build configuration.
+The [Formal Conjectures migration record](docs/provenance/formal-conjectures-migration.md)
+links the seven mathematical developments moved into `MathlibExt`, the
+existing A022030 proof reused there, and the absolutely-maximally-entangled-state
+development in `PhyslibExt`, with their tests and source-statement comparisons.
+
+The remaining `Atlas/` developments and the archived `v1/` release are not part
+of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
+configuration. The remaining developments' destinations or archival
+dispositions are tracked in
+[#5408](https://github.com/facebookresearch/atlas-lean/issues/5408) and the
+[remaining-Atlas record](docs/provenance/remaining-atlas.md); that issue stays
+open until every remaining directory is accounted for and `Atlas/` is retired
+as a development directory.
+
+The former `Atlas/StatisticalMechanics/` development is retired: its
+[migration record](docs/provenance/statistical-mechanics-migration.md) maps each
+ported source file to its root module, accounts for the files that were not
+ported, and links the development as archived at a fixed revision.
 
 ## Dependency explorer
 

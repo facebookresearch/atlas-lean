@@ -117,7 +117,7 @@ private theorem conj_alpha_sq_eq : conj (alpha ^ 2) = alpha := by
   have h3 : alpha ^ 3 = 1 := isPrimitiveRoot_alpha.pow_eq_one
   linear_combination alpha * h3
 
-/-- The DFT kernel on `ZMod 3` at `1` is `α`: `ZMod.stdAddChar 1 = α`. -/
+/-- The standard additive character of `ZMod 3` at `1` is `α`: `ZMod.stdAddChar 1 = α`. -/
 lemma stdAddChar_one_eq_alpha : ZMod.stdAddChar (1 : ZMod 3) = alpha := by
   have h := ZMod.stdAddChar_coe (N := 3) (1 : ℤ)
   rw [Int.cast_one] at h
@@ -132,39 +132,37 @@ private theorem stdAddChar_two : ZMod.stdAddChar (2 : ZMod 3) = alpha ^ 2 := by
   rw [h2, AddChar.map_add_eq_mul, stdAddChar_one_eq_alpha]
   ring
 
+/-- The `1/3`-normalized canonical DFT bin `k` of `(Va, Vb, Vc)` is the three-term character
+sum `(Va + χ(-k) Vb + χ(-2k) Vc) / 3`, where `χ = ZMod.stdAddChar`. -/
+private theorem normalizedDft_phaseVector (Va Vb Vc : ℂ) (k : ZMod 3) :
+    normalizedDft (phaseVector Va Vb Vc) k =
+      (Va + ZMod.stdAddChar (-k) * Vb + ZMod.stdAddChar (-(2 * k)) * Vc) / 3 := by
+  simp only [normalizedDft, ZMod.dft_apply, sum_ZMod3]
+  simp only [zero_mul, one_mul, neg_zero, AddChar.map_zero_eq_one, smul_eq_mul, phaseVector]
+  push_cast
+  ring
+
 /-- `V0` is the `1/3`-normalized canonical DFT bin `0` of `(Va, Vb, Vc)`. -/
 lemma zeroSequence_eq_normalizedDft_zero (Va Vb Vc : ℂ) :
     zeroSequence Va Vb Vc = normalizedDft (phaseVector Va Vb Vc) 0 := by
-  simp only [normalizedDft, ZMod.dft_apply, sum_ZMod3]
-  simp only [mul_zero, neg_zero, AddChar.map_zero_eq_one, smul_eq_mul, one_mul,
-    phaseVector]
-  simp only [zeroSequence]
-  push_cast
-  ring
+  rw [normalizedDft_phaseVector]
+  simp [zeroSequence]
 
 /-- `V1` is the `1/3`-normalized canonical DFT bin `2` of `(Va, Vb, Vc)`. -/
 lemma positiveSequence_eq_normalizedDft_two (Va Vb Vc : ℂ) :
     positiveSequence Va Vb Vc = normalizedDft (phaseVector Va Vb Vc) 2 := by
-  have e1 : (-(1 * 2) : ZMod 3) = 1 := by decide
+  have e1 : (-2 : ZMod 3) = 1 := by decide
   have e2 : (-(2 * 2) : ZMod 3) = 2 := by decide
-  simp only [normalizedDft, ZMod.dft_apply, sum_ZMod3]
-  simp only [zero_mul, neg_zero, e1, e2, AddChar.map_zero_eq_one,
-    stdAddChar_one_eq_alpha, stdAddChar_two, smul_eq_mul, phaseVector]
-  simp only [positiveSequence]
-  push_cast
-  ring
+  rw [normalizedDft_phaseVector, e1, e2, stdAddChar_one_eq_alpha, stdAddChar_two,
+    positiveSequence]
 
 /-- `V2` is the `1/3`-normalized canonical DFT bin `1` of `(Va, Vb, Vc)`. -/
 lemma negativeSequence_eq_normalizedDft_one (Va Vb Vc : ℂ) :
     negativeSequence Va Vb Vc = normalizedDft (phaseVector Va Vb Vc) 1 := by
-  have e1 : (-(1 * 1) : ZMod 3) = 2 := by decide
+  have e1 : (-1 : ZMod 3) = 2 := by decide
   have e2 : (-(2 * 1) : ZMod 3) = 1 := by decide
-  simp only [normalizedDft, ZMod.dft_apply, sum_ZMod3]
-  simp only [zero_mul, neg_zero, e1, e2, AddChar.map_zero_eq_one,
-    stdAddChar_one_eq_alpha, stdAddChar_two, smul_eq_mul, phaseVector]
-  simp only [negativeSequence]
-  push_cast
-  ring
+  rw [normalizedDft_phaseVector, e1, e2, stdAddChar_one_eq_alpha, stdAddChar_two,
+    negativeSequence]
 
 /-- **Sequence components are DFT coordinates.** The sequence array `(V0, V1, V2)` is the
 `1/3`-normalized canonical length-three DFT read at bins `(0, 2, 1)`, i.e. at `-s`. -/
@@ -288,12 +286,7 @@ lemma positiveSequence_ne_normalizedDft_one :
     positiveSequence 0 1 0 ≠ normalizedDft (phaseVector 0 1 0) 1 := by
   rw [positiveSequence_unbalanced]
   have hRHS : normalizedDft (phaseVector 0 1 0) 1 = alpha ^ 2 / 3 := by
-    have e1 : (-(1 * 1) : ZMod 3) = 2 := by decide
-    have e2 : (-(2 * 1) : ZMod 3) = 1 := by decide
-    simp only [normalizedDft, ZMod.dft_apply, sum_ZMod3]
-    simp only [zero_mul, neg_zero, e1, e2, AddChar.map_zero_eq_one,
-      stdAddChar_one_eq_alpha, stdAddChar_two, smul_eq_mul, phaseVector]
-    push_cast
+    rw [← negativeSequence_eq_normalizedDft_one, negativeSequence]
     ring
   rw [hRHS]
   intro h

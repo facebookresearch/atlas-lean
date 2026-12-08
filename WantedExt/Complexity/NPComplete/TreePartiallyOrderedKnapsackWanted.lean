@@ -23,9 +23,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PartiallyOrderedKnapsackWanted
+public import CSLibExt.Complexity.NPComplete.TreePartiallyOrderedKnapsackDefs
 
 @[expose] public section
 
@@ -37,14 +35,14 @@ open MetaMathlibExt.Complexity.NPComplete.PartiallyOrderedKnapsack
 /-!
 # PARTIALLY ORDERED KNAPSACK with a tree order is NP-complete
 
-PARTIALLY ORDERED KNAPSACK ([MP12], `PartiallyOrderedKnapsackWanted`) restricted to instances
+PARTIALLY ORDERED KNAPSACK ([MP12], `PartiallyOrderedKnapsackDefs`) restricted to instances
 whose partial order `<` is a tree order: the order of an out-tree, in which `u' < u` means that
 `u'` is a proper ancestor of `u`. INSTANCE: a finite set `U`, a tree partial order `<` on `U`,
 for each `u ∈ U` a size `s(u) ∈ ℤ⁺` and a value `v(u) ∈ ℤ⁺`, and positive integers `B` and
 `K`. QUESTION: is there a subset `U' ⊆ U` such that if `u ∈ U'` and `u' < u`, then `u' ∈ U'`,
 and such that `∑_{u ∈ U'} s(u) ≤ B` and `∑_{u ∈ U'} v(u) ≥ K`?
 
-The instance and the question are those of `PartiallyOrderedKnapsackWanted`; only the
+The instance and the question are those of `PartiallyOrderedKnapsackDefs`; only the
 restriction is new, in `WellFormed` (`IsTreeOrder`): the predecessors of every element are
 pairwise comparable (each element has at most one immediate predecessor, its parent), and some
 element (the root) precedes every other element. The problem is NP-complete in the weak sense
@@ -60,27 +58,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- The order of the instance is the order of an out-tree: any two predecessors of an element
-are equal or comparable, and some root precedes every other element. -/
-def IsTreeOrder (i : PartiallyOrderedKnapsackInstance) : Prop :=
-  (∀ u a b : Fin i.1.length, Precedes i a u → Precedes i b u →
-      a = b ∨ Precedes i a b ∨ Precedes i b a) ∧
-    ∃ r : Fin i.1.length, ∀ u, u ≠ r → Precedes i r u
-
-/-- Well-formedness of an instance: the [MP12] well-formedness, and the order is a tree
-order. -/
-def WellFormed (i : PartiallyOrderedKnapsackInstance) : Prop :=
-  PartiallyOrderedKnapsack.WellFormed i ∧ IsTreeOrder i
-
-open Classical in
-/-- PARTIALLY ORDERED KNAPSACK with a tree order as a decision problem over bitstrings. -/
-noncomputable def treePartiallyOrderedKnapsackDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartiallyOrderedKnapsackInstance) x with
-  | some i => decide (WellFormed i ∧ PartiallyOrderedKnapsackFeasible i)
-  | none => false
 
 /-- **PARTIALLY ORDERED KNAPSACK with a tree order is NP-complete.** Source: Garey and Johnson
 (1979), [MP12], comment; Johnson and Niemi (1983). -/

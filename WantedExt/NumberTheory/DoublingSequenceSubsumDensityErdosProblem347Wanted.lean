@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DoublingSequenceSubsumDensityErdosProblem347Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #347, https://www.erdosproblems.com/347 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006832 (`EP-347`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006832 (`EP-347`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Terms are positive integers `a i`; a cofinite subsequence is `(a i)_{i ∈ I}` with `I` cofinite, and
 `P(A')` sums over finite index sets (repeated values count separately); density is natural density.

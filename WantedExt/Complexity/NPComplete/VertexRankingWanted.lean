@@ -22,11 +22,9 @@ Discrete Mathematics 338(8) (2015), 1460-1467, doi:10.1016/j.disc.2015.03.008, a
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.VertexRankingDefs
 
 @[expose] public section
 
@@ -65,42 +63,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- `c` is a vertex ranking of `G`: any path between two distinct vertices of the same color
-contains a vertex of larger color. -/
-def IsVertexRanking {V : Type*} (G : SimpleGraph V) {k : ℕ} (c : V → Fin k) : Prop :=
-  ∀ ⦃u v : V⦄ (p : G.Walk u v), p.IsPath → u ≠ v → c u = c v → ∃ w ∈ p.support, c u < c w
+/-- **VERTEX RANKING (TREE-DEPTH) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted vertexRanking_mem_NP :
+    vertexRankingDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
-(`GraphColoring.WellFormed`), and `0 < K ≤ n`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
+/-- **SAT reduces to VERTEX RANKING (TREE-DEPTH).** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The graph has a vertex ranking with `K` colors. -/
-def VertexRankingFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ c : Fin i.1 → Fin i.2.2, IsVertexRanking (Graph i) c
-
-open Classical in
-/-- VERTEX RANKING as a decision problem over bitstrings. -/
-noncomputable def vertexRankingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ VertexRankingFeasible i)
-  | none => false
-
-/-- **VERTEX RANKING (TREE-DEPTH) is NP-complete.** Source: Bodlaender et al. (1998);
-Pothen (1988). -/
-public theorem_wanted vertexRanking_npComplete :
-    vertexRankingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L vertexRankingDec
+For the underlying NP-hardness result: Bodlaender et al. (1998); Pothen (1988). -/
+public theorem_wanted satDec_polyManyOneRed_vertexRanking :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec vertexRankingDec
 
 end MetaMathlibExt.Complexity.NPComplete.VertexRanking

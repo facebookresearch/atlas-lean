@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Graph/MaxFlowMinCut.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb41d5340d36cba77ccfcf14924091a6f3f717f25730f4b0363550153fbe89ac", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose singleton and complementary cut formulas and the insertion score and deficit monotonicity used by maximum adjacency orderings. Also: Expose the source and sink membership test for clients without unfolding the cut predicate. Also: Document that membership test with a docstring. It states the finite vertex type and decidable equality. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "694a9b6eba4930b05a7cc7183fceaff1c431331b6630642e03b97d6553d26496"}
+  ]
+}
