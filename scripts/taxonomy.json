@@ -28973,6 +28973,7 @@
   "MathlibExt/Probability/TranslationInvariantCharacteristicKernel": {"to": "Probability/convergence-of-measures", "title": "Kernel mean embeddings and maximum mean discrepancy"},
   "WantedExt/Probability/WignerMatrixMomentsWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Probability/WignerOperatorNormWanted": {"to": "Probability/high-dimensional-probability", "title": "Operator norm of random matrices"},
+  "WantedExt/Probability/WorkloadServiceOrderWanted": {"to": "Probability/queueing-theory", "title": "MG1 queue"},
   "WantedExt/QuantumInformation/PauliConjugationWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
   "CSLibExt/Coding/StabilizerCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer codes"},
   "CSLibExt/Coding/ToricCode": {"to": "QuantumInformation/quantum-error-correction", "title": "Topological codes"},
