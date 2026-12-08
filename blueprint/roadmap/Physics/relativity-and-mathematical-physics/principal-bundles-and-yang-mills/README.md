@@ -21,6 +21,7 @@ Differential-geometric foundations of classical gauge theory: principal $G$-bund
 - [Adjoint Fiber](adjoint-fiber.md)
 - [Local One Form](local-one-form.md)
 - [Unit Tangent](unit-tangent.md)
+- [Principal ehresmann connections](principal-ehresmann-connections.md)
 - [Principal bundles and Ehresmann connections](principal-bundle-and-ehresmann-connection.md)
 - [Curvature two-form and Cartan's second structure equation](curvature-two-form-and-structure-equation.md)
 - [Second Bianchi identity for principal connections](second-bianchi-identity-for-principal-connections.md)

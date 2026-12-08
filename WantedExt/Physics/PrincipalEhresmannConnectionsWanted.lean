@@ -179,11 +179,11 @@ A local section pulls a connection back to its gauge potential. Connections form
 real affine space under tensorial one-forms, linearly identified with
 `Ω¹(M; ad P)`, where `ad P` has fibers `AdjointFiber`. These base forms are encoded by their
 smooth equivariant representatives `IsAdjointForm` on the pullback of the base tangent bundle.
+Each fundamental vector field is smooth, and `Ad` is a linear action of the group on the Lie
+algebra.
 
-Manifolds here are Hausdorff, second countable and without boundary; these standard manifold
-hypotheses in particular make the base paracompact and permit smooth partitions of unity,
-which are needed for existence of a connection. The norm on the fixed Lie algebra is an
-auxiliary model norm; in finite dimension the smoothness conditions do not depend on it.
+Manifolds here are Hausdorff, second countable and without boundary. The norm on the fixed
+Lie algebra is an auxiliary model norm.
 
 Sources: M. J. D. Hamilton, *Mathematical Gauge Theory*, Springer, 2017,
 doi:10.1007/978-3-319-68439-0, Chapter 4, §4.2 and Chapter 5, §§5.1–5.2,
