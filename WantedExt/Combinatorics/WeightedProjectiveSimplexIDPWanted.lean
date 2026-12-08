@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSu
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -42,9 +43,11 @@ simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`,
 `almostIDP_hilbertBasis` in
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`, where
-`IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined, and
+`IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined,
 `almostIDP_exactly_two_height_two` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`, and
+`almostIDP_hStar_factorization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -240,23 +243,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
       ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
-
-/-- **The $h^*$-polynomial of $\Delta_{(1,q(n))}$ factors.** Let $n \ge 2$, let
-$q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$, and let
-$\Delta_{(1,q(n))} \subseteq \mathbb{R}^{2n+2}$ be the weighted projective simplex. For $t \ge 0$,
-let $L(t) = \#\big(t\,\Delta_{(1,q(n))} \cap \mathbb{Z}^{2n+2}\big)$ be the number of lattice
-points in the dilate $t\,\Delta_{(1,q(n))}$. Then
-$h(z) = (1 + z^2 + \dots + z^{2n-2})(1 + 7z + 14z^2 + 7z^3 + z^4)$ is an $h^*$-polynomial of
-$\Delta_{(1,q(n))}$: as formal power series with integer coefficients,
-
-$$\Big(\sum_{t \ge 0} L(t)\, z^t\Big)(1 - z)^{2n+3} = h(z).$$
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public theorem_wanted almostIDP_hStar_factorization (n : ℕ) (hn : 2 ≤ n) :
-    IsHStarPolynomial (weightedSimplex (almostIDPWeights n))
-      (evenGeometricFactor n * almostIDPQuartic)
 
 /-- **Example of support expansion.** Expanding the support values $r = (1, 3)$ with
 multiplicities $x = (2, 1)$, that is, taking $2$ copies of $1$ followed by $1$ copy of $3$,
