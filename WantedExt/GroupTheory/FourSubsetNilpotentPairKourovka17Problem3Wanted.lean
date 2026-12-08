@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FourSubsetNilpotentPairKourovka17Problem3Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.3 (A.
-Abdollahi). UnsolvedMath record UM-00701305 (`KOU-17.3`), dataset ulamai/UnsolvedMath v1.8.0.
+Abdollahi). UnsolvedMath record UM-00701305 (`KOU-17.3`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The two elements are required to be distinct (one element always generates a nilpotent subgroup).
 Groups are taken in `Type`.

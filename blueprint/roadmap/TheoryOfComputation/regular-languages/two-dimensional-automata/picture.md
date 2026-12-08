@@ -1,3 +1,3 @@
 # Picture
 
-A finite rectangular picture over a finite alphabet.
+An array of `height` rows and `width` columns of letters below `alphabetSize`.

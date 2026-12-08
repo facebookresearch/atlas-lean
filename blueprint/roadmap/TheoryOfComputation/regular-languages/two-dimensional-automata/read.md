@@ -1,4 +1,4 @@
 # Read
 
-Interior coordinates start at `(1, 1)`. On the surrounding border,
-row `0` or `height + 1` or column `0` or `width + 1`, the symbol is `#` (`none`).
+Cell `(row, col)` with `1 ≤ row ≤ height` and `1 ≤ col ≤ width` reads `some` of the picture's
+letter at `(row - 1, col - 1)`; every other cell reads `none`, the border symbol `#`.

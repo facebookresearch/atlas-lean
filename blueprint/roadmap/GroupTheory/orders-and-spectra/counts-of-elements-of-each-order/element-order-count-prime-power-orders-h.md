@@ -1,4 +1,4 @@
-# Counting elements of each order forces prime-power orders
+# Prime-power element orders under Shi's element-count condition, as a statement
 
 Let $G$ be a finite group such
 that for every divisor $d > 1$ of $|G|$ and every subgroup $H$ of $G$ whose order is coprime to
