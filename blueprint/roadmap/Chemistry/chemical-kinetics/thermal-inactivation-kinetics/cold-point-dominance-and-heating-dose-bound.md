@@ -9,11 +9,11 @@ $$F(t) \ge \frac{t}{2}\,10^{(T(t/2) - T_{\mathrm{ref}})/z},$$
 by integrating over $[t/2, t]$ only. The bound uses monotone heating and does not apply unchanged to cooling. Conduction problems are
 outside this result.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Log-linear inactivation under time-varying temperature](log-linear-inactivation-under-time-varying-temperature.md)
-
-## Proof depends on
 
 ## Sources
 
