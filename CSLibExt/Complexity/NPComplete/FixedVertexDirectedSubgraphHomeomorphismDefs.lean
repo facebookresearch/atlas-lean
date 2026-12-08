@@ -99,12 +99,14 @@ def FixedVertexDirectedSubgraphHomeomorphismFeasible (AH : List (ℕ × ℕ))
     paths.Pairwise fun p q => ∀ x ∈ p, x ∈ q → x ∈ i.2.2
 
 open Classical in
-/-- FIXED-VERTEX DIRECTED SUBGRAPH HOMEOMORPHISM for the pattern `(k, AH)`, as a decision problem
-over bitstrings. It is defined for any natural `k` and any arc list `AH`: the pattern is not
-validated here (`PatternWellFormed` is a hypothesis of
-`fixedVertexDirectedSubgraphHomeomorphism_npComplete` in
-`FixedVertexDirectedSubgraphHomeomorphismWanted`, not part of the problem), and a bitstring is
-accepted when it decodes to an instance that is well formed for `k` and feasible for `AH`. -/
+/-- **FIXED-VERTEX DIRECTED SUBGRAPH HOMEOMORPHISM as a decision problem.** For a natural number
+$k$ and any list $A_H$ of natural pairs, the decision problem accepts a bitstring exactly when it
+decodes, under the canonical bitstring encoding of its instances, to an instance that is
+[well-formed for $k$](well-formed.md) and
+[feasible for $A_H$](fixed-vertex-directed-subgraph-homeomorp-2.md); it rejects every bitstring
+that does not decode to an instance. The pattern itself is not validated: the hypothesis that it
+is a well-formed digraph on $\{0, \dots, k-1\}$ belongs to the hardness theorem
+`fixedVertexDirectedSubgraphHomeomorphism_npComplete`. -/
 noncomputable def fixedVertexDirectedSubgraphHomeomorphismDec (k : ℕ) (AH : List (ℕ × ℕ)) :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode
