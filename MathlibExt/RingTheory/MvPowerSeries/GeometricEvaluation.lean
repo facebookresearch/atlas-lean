@@ -64,7 +64,9 @@ namespace MvPowerSeries
 
 variable {d : ℕ}
 
-/-- Absolutely convergent coefficient evaluation respects multiplication. -/
+/-- **Sum of a product of power series.** For two rational power series with geometric majorants,
+evaluation on a box strictly inside both sets of radii takes the product to the product of the
+evaluations. -/
 theorem geometricSum_mul {a b : MvPowerSeries (Fin d) ℚ}
     {ma mb : GeometricMajorant (Fin d)} {r : Fin d → ℚ≥0}
     (ha : IsMajorized a ma) (hb : IsMajorized b mb)
@@ -108,7 +110,9 @@ theorem geometricSum_C_mul (q : ℚ) (a : MvPowerSeries (Fin d) ℚ) (x : Fin d 
   · intro n hn
     simp [seriesTerm, coeff_one, hn]
 
-/-- Evaluation of a formal reciprocal; the evaluated denominator cannot vanish. -/
+/-- **Sum of the reciprocal of a power series.** Suppose `a` has nonzero constant coefficient and
+`a` and its formal inverse have geometric majorants. On a box strictly inside both sets of radii,
+the sum of `a` is nonzero and the sum of its inverse is its reciprocal. -/
 theorem geometricSum_inv {a : MvPowerSeries (Fin d) ℚ}
     {ma mi : GeometricMajorant (Fin d)} {r : Fin d → ℚ≥0}
     (hc : constantCoeff a ≠ 0) (ha : IsMajorized a ma) (hi : IsMajorized a⁻¹ mi)
