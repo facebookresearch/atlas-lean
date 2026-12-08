@@ -27,14 +27,6 @@ $$
 
 with equality whenever $w = w'$ or $u = u'$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Background
 
 - [Gordon's min-max Gaussian comparison inequality](gordon-min-max-gaussian-inequality.md): Gordon's min-max inequality driven by the exact covariance comparison identity
