@@ -201,7 +201,7 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      Lake dependency. MathlibExt extends Mathlib; BACKPORTS.md records the
+      Lake dependency. MathlibExt extends Mathlib; MathlibExt/BACKPORTS.md lists the
       Mathlib-derived code it maintains.
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
