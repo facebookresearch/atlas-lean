@@ -20,6 +20,7 @@ These are the matrices denoted $\Gamma^{\mathrm{trans}}_i$ and $\Gamma^{\mathrm{
 ## Depends on
 
 - [First-order language of Kripke frames](../../standard-translation-of-modal-logic/frame-language.md)
+- [A frame as a first-order structure](../../standard-translation-of-modal-logic/frame-structure.md)
 
 ## Proof depends on
 

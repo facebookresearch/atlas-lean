@@ -14,7 +14,6 @@ Michaliszyn, Otop and Witkowski give a universal first-order frame sentence with
 - [Quasi-tree frame](quasi-tree-frame.md)
 - [Quasi-tree model property over Γ₂](gamma-two-quasi-tree-model-property.md)
 - [Global satisfiability over Γ₂ is decidable](gamma-two-sat-is-decidable.md)
-- [Infinitely many universal sentences separating SAT from FINSAT](infinitely-many-sat-finsat-separations.md)
 
 ## Sources
 

@@ -10,12 +10,15 @@ $$
 \end{aligned}
 $$
 
-An empty disjunction is $\bot$ and an empty conjunction is $\top$. These formulas require a tile label at every grid point labelled $P_{ij}$ and enforce the two adjacency relations along the indicated edges; the first clause does not require a unique tile label.
+An empty disjunction is $\bot$ and an empty conjunction is $\top$. These formulas require a tile label at every grid point labelled $P_{ij}$ and enforce the two adjacency relations along the indicated edges.
 
 ## Depends on
 
 - [Domino systems on square tori](square-torus-domino-tiling.md)
 - [The modal grid-label formula τ₂](tau-two-grid-label-formula.md)
+- [Modal formulas](../../kripke-semantics/formula.md)
+- [Conjunction](../../kripke-semantics/and.md)
+- [Disjunction of modal formulas](../../kripke-semantics/or.md)
 - [The truth constant](../../kripke-semantics/top.md)
 
 ## Proof depends on

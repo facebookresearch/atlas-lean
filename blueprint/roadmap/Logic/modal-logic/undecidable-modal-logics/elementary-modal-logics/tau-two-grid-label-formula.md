@@ -15,13 +15,15 @@ The formula $\tau_2$ is the formula $\tau_1$ of the same source, the conjunction
 5. $F_{ij}$ is followed by $B_{ij}$, and $G^k_{ij}$ is followed by $B_{ij}$ for every $i,j,k$ with $k\in\{0,1,2\}$, the range in clause (v) of §4.3.
 6. $B_{ij}$ implies $\Diamond P_{i^+j^+}\wedge\bigwedge_{\ell=0}^5\Diamond G^\ell_{ij}$ for every $i,j$, with no restriction in this clause on its other successors.
 
-Here the Boolean connectives and $\Diamond=\neg\Box\neg$ are abbreviations in the linked syntax. The exactly-one clause concerns only grid letters, not the fresh tile letters of the separate adjacency formula.
+Here the Boolean connectives and $\Diamond=\neg\Box\neg$ are abbreviations in the linked syntax.
 
 ## Depends on
 
 - [Modal formulas](../../kripke-semantics/formula.md)
 - [Disjunction of modal formulas](../../kripke-semantics/or.md)
 - [Conjunction](../../kripke-semantics/and.md)
+- [The possibility operator](../../kripke-semantics/dia.md)
+- [Negation of modal formulas](../../kripke-semantics/neg.md)
 
 ## Proof depends on
 

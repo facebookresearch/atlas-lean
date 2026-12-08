@@ -1,6 +1,6 @@
 # Square-torus tilings and finite Γ₂-models
 
-**Lemma (Michaliszyn, Otop and Witkowski).** For every finite domino system $\mathcal D=(D,D_H,D_V)$, there is a positive integer $m$ such that $\mathcal D$ tiles $\mathbb Z_m\times\mathbb Z_m$ if and only if $\tau_2\wedge\lambda^{\mathcal D}$ is globally satisfiable on a nonempty finite Kripke frame satisfying $\Gamma_2$.
+**Lemma (Michaliszyn, Otop and Witkowski).** For every finite domino system $\mathcal D=(D,D_H,D_V)$, $\mathcal D$ tiles $\mathbb Z_m\times\mathbb Z_m$ for some positive integer $m$ if and only if $\tau_2\wedge\lambda^{\mathcal D}$ is globally satisfiable on a nonempty finite Kripke frame satisfying $\Gamma_2$.
 
 ## Depends on
 
