@@ -12,6 +12,11 @@ attitude with reaction wheels, and mission resource ledgers.
 - [Spacecraft attitude and reaction wheels](spacecraft-attitude-and-reaction-wheels/README.md)
 - [Spacecraft radiator temperature bounds and battery loss heat](spacecraft-radiator-temperature-bounds-and-batte/README.md)
 
+- [Intercept Displacement](intercept-displacement.md)
+- [Intercept Velocity](intercept-velocity.md)
+- [Intercept Zero Effort Miss](intercept-zero-effort-miss.md)
+- [Intercept Effort](intercept-effort.md)
+- [Intercept Admissible](intercept-admissible.md)
 - [Minimum-effort intercept guidance is proportional navigation](minimum-effort-intercept-guidance-is-proportional-navigation.md)
 
 - [Aerospace engineering curriculum: aeronautics and astronautics](aerospace-curriculum.md)
