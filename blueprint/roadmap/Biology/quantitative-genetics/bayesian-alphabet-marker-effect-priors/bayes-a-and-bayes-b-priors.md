@@ -18,13 +18,13 @@ $$\sigma_j^2 = 0 \ \text{with probability } \pi, \qquad \sigma_j^2 \sim \chi^{-2
 
 so a fraction $\pi$ of segments has no effect at all. Since $\sigma_j^2 = 0$ forces $g_j = 0$ and conversely, a Gibbs sampler that alternates $g_j \mid \sigma_j^2$ and $\sigma_j^2 \mid g_j$ cannot leave the point mass; $\sigma_j^2$ is therefore updated by a Metropolis–Hastings step from its conditional distribution given the data with $g_j$ integrated out, followed by sampling $g_j$ given $\sigma_j^2$.
 
-## Depends on
-
-- [Marginal law of the mixed-model response](../linear-mixed-models-and-blup/map-mixed-model-response.md)
-
 ## Expansion
 
 If $\sigma_j^2 = \nu s^2/W$ with $W \sim \chi^2_\nu$ and $g_j = \sigma_j Z$ with $Z \sim N(0,1)$ independent, then $g_j = s\,Z/\sqrt{W/\nu}$, a scaled $t_\nu$ variable. Multiplying the prior density of $\sigma_j^2$ by the normal likelihood $(\sigma_j^2)^{-d_j/2}\exp(-g_j^\top g_j/(2\sigma_j^2))$ gives a kernel of the same scaled inverse chi-square form with $\nu + d_j$ degrees of freedom and $\nu s^2 + g_j^\top g_j$ in place of $\nu s^2$. Fixing $\sigma_j^2 = \sigma_g^2/m$ for every $j$ recovers ridge regression (BLUP) on markers.
+
+Statement prerequisites:
+
+- [Marginal law of the mixed-model response](../linear-mixed-models-and-blup/map-mixed-model-response.md)
 
 ## Sources
 
