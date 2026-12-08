@@ -25386,6 +25386,7 @@
   "WantedExt/Analysis/EntireFunctionPreservingRationalsErdosProblem226Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Interpolation by entire functions"},
   "WantedExt/Analysis/EntireFunctionReciprocalPathIntegralErdosProblem515Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Asymptotic paths of entire functions"},
   "WantedExt/Analysis/EntireIntegerPermutationTypeAMR22Problem2043Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Entire functions permuting the integers"},
+  "WantedExt/Analysis/EnvelopeInequalitiesOptimalChoiceWanted": {"to": "Analysis/real-functions/differential-calculus", "title": "Envelope theorems for arbitrary choice sets"},
   "WantedExt/Analysis/EulerLagrangeWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Euler–Lagrange equation"},
   "WantedExt/Analysis/ExponentialFrameOpenDenseOWR720Problem012Wanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Exponential frames"},
   "WantedExt/Analysis/ExponentialPolynomialIntegrabilityWanted": {"to": "Analysis/control-theory", "title": "Realization theory"},

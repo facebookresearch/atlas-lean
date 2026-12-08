@@ -108808,6 +108808,7 @@
 "MathlibExt.EndScalarRestriction.scalarComm": "f7138727387eac29",
 "MathlibExt.EndScalarRestriction.scalarTower": "9a965a0e369e32b8",
 "MathlibExt.EndScalarRestriction.tensorExtension": "6a764b7617a5b1a9",
+"MathlibExt.Envelope.envelope_inequalities_at_optimal_choice": "2ffb547338b707c1",
 "MathlibExt.Envelope.hasFDerivAt_valueFunction": "c64eac82dca77393",
 "MathlibExt.Envelope.valueFunction": "17d678a07bb2e2b4",
 "MathlibExt.Envelope.valueFunction_eq_of_isMaxOn": "11bcd9009aab241c",
