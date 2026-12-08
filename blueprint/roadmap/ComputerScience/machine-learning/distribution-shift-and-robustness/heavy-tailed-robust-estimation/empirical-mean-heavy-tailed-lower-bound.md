@@ -18,12 +18,14 @@ $$
 
 Indeed, the event that one sample equals $+n\eta$ and the remaining $n - 1$ samples equal $0$ gives $\hat{\mu}_n = \eta$ with probability $n \cdot \frac{v}{2 n^2 \eta^2} \bigl(1 - \frac{v}{n^2 \eta^2}\bigr)^{n-1}$. As noted by Devroye, Lerasle, Lugosi, and Oliveira (Section 2.3.1), this implies that for fixed variance $v > 0$ and small confidence parameter $\delta$, the empirical mean is not a sub-Gaussian estimator over the class of distributions with variance $v$, and Chebyshev's tail bound cannot be essentially improved.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Variance of the sample mean](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/variance-sample-mean.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Variance of the sample mean](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/variance-sample-mean.md)
 
