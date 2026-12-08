@@ -22,3 +22,6 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Quantum statistics and fluctuations](quantum-statistics-and-fluctuations/README.md)
 - [Dilute vacancy equilibrium](dilute-vacancy-equilibrium/README.md)
 - [Homogeneous nucleation barrier](homogeneous-nucleation/README.md)
+- [Vacancy Fraction](vacancy-fraction.md)
+- [Vacancy Count](vacancy-count.md)
+- [Equilibrium vacancy fraction](equilibrium-vacancy-fraction.md)
