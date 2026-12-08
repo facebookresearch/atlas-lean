@@ -1,3 +1,4 @@
 # Iterate
 
-The stopping count measures full simultaneous updates.
+The `r`-fold iterate of `update α s H q` started at `βpre`, that is `r` full simultaneous
+updates.
