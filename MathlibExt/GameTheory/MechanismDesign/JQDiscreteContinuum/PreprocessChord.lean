@@ -30,8 +30,7 @@ actual curve; here the tailoring quantile is the cutoff `a = virtualQuantile r c
   objective is at most `5 ε` (from `preprocessing_loss_le`), for the actual dilated instance in
   `preprocessing_loss_dilateCurve`.
 
-The exact equality `D* = D(c ·)` on `(1, u*]` is not needed and not claimed. The tests show that the
-cutoff matters: tailoring above `a` breaks (C1), tailoring below `a` breaks the virtual bound.
+The exact equality `D* = D(c ·)` on `(1, u*]` is not needed and not claimed.
 -/
 
 @[expose] public section
@@ -64,7 +63,8 @@ theorem min_le_hasDerivWithinAt_min {f g : ℝ → ℝ} {w f' g' m : ℝ}
 
 variable {r : ℝ → ℝ} {c u : ℝ}
 
-/-- Below the virtual quantile at `x`, the right slope is at least `x`. -/
+/-- For a curve `r` concave on `[0, 1]` and an interior quantile `w ∈ (0, 1)` with `w <
+virtualQuantile r x`, the right slope satisfies `x ≤ rightSlope r w`. -/
 theorem le_rightSlope_of_lt_virtualQuantile (hr : ConcaveOn ℝ (Icc 0 1) r) {x w : ℝ}
     (hw : w ∈ Ioo (0 : ℝ) 1) (hwa : w < virtualQuantile r x) : x ≤ rightSlope r w := by
   obtain ⟨w', hw'mem, hww'⟩ := exists_lt_of_lt_csSup (insert_nonempty 0 (virtualSet r x)) hwa
@@ -111,8 +111,8 @@ theorem dilateCurve_eq_capCurve (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (h
     dilateCurve r c u a q = capCurve r c u q :=
   tailor_eq_of_le (concaveOn_capCurve hc hr) (capCurve_one_nonneg hc hr1 hu) ha1 hq0 hqa
 
-/-- Below the cutoff `a = virtualQuantile r c`, `capCurve - id` is nondecreasing (slopes of
-`r / c` are at least `1` there and the cap has slope `u ≥ 1`). -/
+/-- For `c > 0`, `r` concave and continuous on `[0, 1]`, `u ≥ 1`, and positive cutoff `a =
+virtualQuantile r c > 0`, `q ↦ capCurve r c u q - q` is monotone on `[0, a]`. -/
 theorem monotoneOn_capCurve_sub_id (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hcr : ContinuousOn r (Icc 0 1)) (hu : 1 ≤ u) (ha0 : 0 < virtualQuantile r c) :
     MonotoneOn (fun q => capCurve r c u q - q) (Icc 0 (virtualQuantile r c)) := by
@@ -131,8 +131,9 @@ theorem monotoneOn_capCurve_sub_id (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
 
 /-! ### (C1) and the maximizer for the dilated buyer -/
 
-/-- **(C1) for the dilated buyer.** With cutoff `a = virtualQuantile r c < 1`, every right slope of
-`r* = dilateCurve r c u a` on `(0, a)` is at least `1`. -/
+/-- **(C1) for the dilated buyer.** For `c > 0`, `r` concave and continuous on `[0, 1]` with
+`r(1) ≥ 0`, `u ≥ 1`, cutoff `a = virtualQuantile r c < 1`, and any `w ∈ (0, a)`, `1 ≤ rightSlope
+(dilateCurve r c u a) w`. -/
 theorem one_le_rightSlope_dilateCurve (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hcr : ContinuousOn r (Icc 0 1)) (hr1 : 0 ≤ r 1) (hu : 1 ≤ u)
     (ha1 : virtualQuantile r c < 1) {w : ℝ} (hw : w ∈ Ioo 0 (virtualQuantile r c)) :
@@ -153,7 +154,9 @@ theorem one_le_rightSlope_dilateCurve (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1)
     rw [slope_def_field, le_div_iff₀ (by linarith [hw.2])]; linarith
   exact this.trans hs
 
-/-- **The cutoff is a maximizer of the dilated curve.** -/
+/-- **The cutoff maximizes the dilated curve.** For `c > 0`, `r` concave and continuous on `[0,
+1]` with `r(0) ≥ 0`, `r(1) ≥ 0`, `u ≥ 1`, cutoff `a = virtualQuantile r c < 1`, and every `x ∈
+[0, 1]`, `dilateCurve r c u a x ≤ dilateCurve r c u a a`. -/
 theorem dilateCurve_le_cutoff (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hcr : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) (hr1 : 0 ≤ r 1) (hu : 1 ≤ u)
     (ha1 : virtualQuantile r c < 1) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
@@ -186,8 +189,10 @@ theorem dilateCurve_le_cutoff (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
 
 /-! ### The one-sided virtual bound -/
 
-/-- **The one-sided virtual bound.** For `x ∈ [1, u]` the dilated buyer's virtual value CDF is at
-most the original one at `c x`: `D*(x) ≤ D(c x)`. -/
+/-- **One-sided virtual-CDF bound for the dilated buyer.** For `c > 0`, `r` concave on `[0, 1]`
+with `r(1) ≥ 0`, cutoff `a = virtualQuantile r c < 1`, and `x ∈ [1, u]`, the virtual left CDF
+`(virtualLaw (dilateCurve r c u a)).real (Iio x)` is at most `(virtualLaw r).real (Iio (c *
+x))`. -/
 theorem virtualLaw_dilateCurve_real_Iio_le (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hr1 : 0 ≤ r 1) (ha1 : virtualQuantile r c < 1) {x : ℝ} (hx : x ∈ Icc 1 u) :
     (virtualLaw (dilateCurve r c u (virtualQuantile r c))).real (Iio x) ≤
@@ -240,8 +245,16 @@ theorem virtualLaw_dilateCurve_real_Iio_le (hc : 0 < c) (hr : ConcaveOn ℝ (Icc
 
 /-! ### Near-optimality of the preprocessing -/
 
-/-- **The preprocessing loss for any instance below the dilation.** If `D*_i ≤ D_i((1 + ε) ·)` on
-`(1, u*]`, the virtual objective loses at most `5 ε`. -/
+/-- **Preprocessing loss for any family below the dilated CDFs.** Let `0 < ε < 1` and for each
+`i ∈ s` let `D i, Ds i : ℝ → ℝ` be monotone `[0, 1]`-valued functions satisfying `Ds i x ≤ D i
+((1 + ε) * x)` on `(1, Rinv ε]`, with integrable tails `1 - D i` on `(2, ∞)` and `(Rinv ε, ∞)`
+bounded by nonnegative `a i, b i` satisfying `∑ i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1
++ b i) ≤ ε`. Then `(∫ x in Ioi 1, (1 - ∏ i ∈ s, D i x)) - ∫ x in Ioc 1 (Rinv ε), (1 - ∏ i ∈ s,
+Ds i x) ≤ 5 * ε`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.2–5.3 (preprocessing
+near-optimality; this one-sided comparison form is derived here from `preprocessing_loss_le`). -/
 theorem preprocessing_loss_le_of_le {ι : Type*} (s : Finset ι) {D Ds : ι → ℝ → ℝ} {a b : ι → ℝ}
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (hD : ∀ i ∈ s, ∀ y, D i y ∈ Icc (0 : ℝ) 1)
     (hmono : ∀ i ∈ s, Monotone (D i)) (hDs : ∀ i ∈ s, ∀ y, Ds i y ∈ Icc (0 : ℝ) 1)
@@ -273,11 +286,17 @@ theorem preprocessing_loss_le_of_le {ι : Type*} (s : Finset ι) {D Ds : ι → 
     linarith
   linarith
 
-/-- **The preprocessing loss for the actual dilated instance.** Buyer `i` has a continuous concave
-curve `r i` with `0 ≤ r i 1` and cutoff `virtualQuantile (r i) (1 + ε) < 1`; the dilated buyer is
-`dilateCurve (r i) (1 + ε) u* (virtualQuantile (r i) (1 + ε))`. The virtual objective of the
-dilated instance on `(1, u*]` is within `5 ε` of the original one on `(1, ∞)`, given the Lemma 30
-tail bounds and (C2) at `2` and `u*` for the input. -/
+/-- **Preprocessing loss for the actual dilated curves.** Let `0 < ε < 1`, and for each `i ∈ s`
+let `rr i` be concave on `[0, 1]` with `rr i 1 ≥ 0` and `virtualQuantile (rr i) (1 + ε) < 1` (no
+continuity hypothesis on `rr i` is needed). Assume the virtual tails `1 - virtualCDF (rr i)` are
+integrable on `(2, ∞)` and `(Rinv ε, ∞)` with nonnegative upper bounds `a i, b i` satisfying `∑
+i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤ ε`. Then the original objective on
+`(1, ∞)` minus the truncated dilated objective on `(1, Rinv ε]` is at most `5 * ε`.
+
+Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.2–5.3 (Algorithm 1
+preprocessing loss; this curve-level corollary is derived here from
+`preprocessing_loss_le_of_le`). -/
 theorem preprocessing_loss_dilateCurve {ι : Type*} (s : Finset ι) {rr : ι → ℝ → ℝ}
     {a b : ι → ℝ} {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i)) (hr1 : ∀ i ∈ s, 0 ≤ rr i 1)
