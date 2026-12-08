@@ -8,7 +8,7 @@ $$\frac{dG(t)}{dt}=-K_{xgI}\,I(t)\,G(t)+\frac{T_{gh}}{V_g},$$
 
 $$\frac{dI(t)}{dt}=-K_{xi}\,I(t)+\frac{T_{igmax}}{V_i}\,\frac{\bigl(G(t-\tau_g)/G^*\bigr)^{\gamma}}{1+\bigl(G(t-\tau_g)/G^*\bigr)^{\gamma}},$$
 
-for $t>0$, with the history and initial data
+for $t\ge0$, where $G$ and $I$ are continuous on $[0,\infty)$ and $dG(t)/dt$ and $dI(t)/dt$ are right derivatives, that is, derivatives within $[t,\infty)$ (a restriction of this page), with the history and initial data
 
 $$G(t)=G_b\ \ (t<0),\qquad G(0)=G_b+G_\Delta,\qquad I(0)=I_b+I_{\Delta G}\,G_\Delta .$$
 
