@@ -1,6 +1,6 @@
 # Covariance of LD contrast statistics and region-level aggregation
 
-**Setting.** For SNP pairs $(X,Y)$ and $(U,V)$ (additive genotype codes), let $\Delta LD_{XY}=\widehat{\operatorname{cov}}(X,Y\mid\text{case})-\widehat{\operatorname{cov}}(X,Y\mid\text{control})$ and similarly $\Delta LD_{UV}$, with standardized statistics $T_{XY}=\widehat{\Delta LD}_{XY}/\sqrt{\operatorname{Var}\widehat{\Delta LD}_{XY}}$, as in the [LD contrast test](ld-contrast-test-and-composite-linkage-disequilibrium.md). Individuals are independent.
+**Setting.** For SNP pairs $(X,Y)$ and $(U,V)$ (additive genotype codes), let $\Delta LD_{XY}=\widehat{\operatorname{cov}}(X,Y\mid\text{case})-\widehat{\operatorname{cov}}(X,Y\mid\text{control})$ and similarly $\Delta LD_{UV}$, with standardized statistics $T_{XY}=\widehat{\Delta LD}_{XY}/\sqrt{\operatorname{Var}\widehat{\Delta LD}_{XY}}$, as in the [LD contrast test](composite-ld-as-genotype-correlation.md). Individuals are independent.
 
 **Theorem 1 (case–control decomposition).**
 
@@ -22,7 +22,8 @@ $$p_{\text{region}}=1-\Pr\big(|z_i|<T\ \text{for all } i\big),\qquad z\sim\mathr
 
 ## Depends on
 
-- [LD contrast test and composite linkage disequilibrium](ld-contrast-test-and-composite-linkage-disequilibrium.md)
+- [Composite LD as genotype correlation](composite-ld-as-genotype-correlation.md)
+- [Chi-square law of the LD contrast test](chi-square-law-of-the-ld-contrast-test.md)
 
 ## Expansion
 
