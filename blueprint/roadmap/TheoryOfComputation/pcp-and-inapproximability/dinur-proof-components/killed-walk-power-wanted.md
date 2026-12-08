@@ -1,4 +1,4 @@
-# Powering a constraint graph along killed random walks
+# Properties of the killed-walk power of a constraint graph
 
 Let `G` be a constraint graph on a
 finite vertex set with `d` ports per vertex, and let `t ≥ 1`. There are coordinates `c` that inject
