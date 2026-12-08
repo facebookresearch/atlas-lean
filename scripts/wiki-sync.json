@@ -74151,6 +74151,7 @@
 "GrowthComparison.ofNatCeil": "a746898c19568faa",
 "GrowthComparison.ofNatCeil_quasiEquivalent_ofNatFloor": "e8663ebfe5be3b20",
 "GrowthComparison.ofNatFloor": "8f1655202b7208e0",
+"GrowthComparison.quasiDomination_and_quasiEquivalence": "96d26414e8753804",
 "GrowthComparison.quasiEquivalent_equivalence": "9e943ddb717f9736",
 "GrpCat.FilteredColimits.ConstantSource.constantSourceCocone": "f9a63a0afb37e9d8",
 "GrpCat.FilteredColimits.ConstantSource.constantSourceCoconeIsColimit": "0d1c4423ba4175cb",
