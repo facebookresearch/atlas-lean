@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/NeighboringNewtonEdgesAIMSeveralComplexVariablesProblem29.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eecf291412f9861a50eba43b8477ad20a39368e202f3dcab876516e8ce66455c", "rationale": "Moved `evalZW`, `IsRealValued`, `IsPlurisubharmonic`, `newtonDiagram`, `IsExtremeEdge`, `truncation`, `neighboringEdgesTruncationPsh` from WantedExt/Analysis/NeighboringNewtonEdgesAIMSeveralComplexVariablesProblem29Wanted.lean when `neighboringEdgesTruncationPsh_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
