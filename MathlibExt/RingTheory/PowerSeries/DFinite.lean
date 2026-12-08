@@ -39,6 +39,8 @@ the least order `r` of an equation as above.
 
 ## Main results
 
+* `PowerSeries.isDFiniteOfOrder_of_le`: an equation of order `e ≤ r` gives one of order `r`, so
+  `IsDFiniteOfOrder y r` holds for every `r` at least the order of some equation for `y`.
 * `PowerSeries.isDFinite_iff_exists_sum_eq_zero`: `y` is D-finite if and only if some nonzero
   linear differential operator with polynomial coefficients annihilates it.
 * `PowerSeries.isDFinite_iff_finiteDimensional`: `y` is D-finite if and only if the
@@ -103,6 +105,46 @@ Source: introduced here, for the differentiably finite power series of R. P. Sta
 Theorem 1.2 (pp. 175–176), which are stated there for power series over `ℂ`. -/
 def IsDFinite (y : K⟦X⟧) : Prop :=
   ∃ r, IsDFiniteOfOrder y r
+
+/-- **Equations of higher order.** For a field `K`, a power series `y` over `K` and natural numbers
+`e ≤ r`, if `y` is D-finite of order at most `e`, then it is D-finite of order at most `r`:
+differentiating an equation `p e y⁽ᵉ⁾ + ⋯ + p 0 y = 0` with `p e ≠ 0` gives an equation of order
+`e + 1` whose leading coefficient is again `p e`.
+
+Source: derived here, by differentiating the equation as in the proof of Theorem 1.2,
+(iii) ⇒ (i), of R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980)
+175–188 (p. 176). -/
+theorem isDFiniteOfOrder_of_le {y : K⟦X⟧} {e r : ℕ} (hy : IsDFiniteOfOrder y e) (her : e ≤ r) :
+    IsDFiniteOfOrder y r := by
+  induction r, her using Nat.le_induction with
+  | base => exact hy
+  | succ n _ ih =>
+    obtain ⟨p, hpn, h⟩ := ih
+    refine ⟨fun j => (if j ≤ n then Polynomial.derivative (p j) else 0) +
+      (if j = 0 then 0 else p (j - 1)), by simpa using hpn, ?_⟩
+    have hD := congrArg (fun f => d⁄dX f) h
+    simp only [map_sum, map_zero, Derivation.leibniz, derivative_coe, smul_eq_mul] at hD
+    rw [← hD]
+    have hA : ∑ j ∈ Finset.range (n + 1 + 1),
+        (((if j ≤ n then Polynomial.derivative (p j) else 0 : K[X])) : K⟦X⟧) * (⇑d⁄dX)^[j] y =
+        ∑ j ∈ Finset.range (n + 1), ((Polynomial.derivative (p j) : K[X]) : K⟦X⟧) *
+          (⇑d⁄dX)^[j] y := by
+      rw [Finset.sum_range_succ]
+      simp only [show ¬n + 1 ≤ n by omega, ↓reduceIte, Polynomial.coe_zero, zero_mul, add_zero]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hjn : j ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+      simp [hjn]
+    have hB : ∑ j ∈ Finset.range (n + 1 + 1),
+        (((if j = 0 then 0 else p (j - 1) : K[X])) : K⟦X⟧) * (⇑d⁄dX)^[j] y =
+        ∑ j ∈ Finset.range (n + 1), ((p j : K[X]) : K⟦X⟧) * (⇑d⁄dX)^[j + 1] y := by
+      rw [Finset.sum_range_succ']
+      simp
+    simp only [Polynomial.coe_add, add_mul, Finset.sum_add_distrib (M := K⟦X⟧)]
+    rw [hA, hB, ← Finset.sum_add_distrib (M := K⟦X⟧), ← Finset.sum_add_distrib (M := K⟦X⟧)]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [Function.iterate_succ_apply']
+    ring
 
 -- The `K[X]`-span of the first `r` derivatives, inside the power series.
 private noncomputable abbrev lowSpan (y : K⟦X⟧) (r : ℕ) : Submodule K[X] K⟦X⟧ :=
@@ -260,7 +302,14 @@ is D-finite if and only if there are a natural number `n` and polynomials `c 0, 
 not all zero, such that `c n y⁽ⁿ⁾ + ⋯ + c 1 y' + c 0 y = 0`: some nonzero linear differential
 operator with polynomial coefficients annihilates `y`.
 
-Source: derived here. -/
+Source's version: Stanley states, for power series over `ℂ`, that D-finiteness is equivalent to
+such an equation (Theorem 1.2, (i) ⇔ (iii)); his proof of (iii) ⇒ (i) starts from an equation
+whose leading coefficient is nonzero.
+
+Source: R. P. Stanley, "Differentiably finite power series", Europ. J. Combin. 1 (1980) 175–188,
+Theorem 1.2 (iii) (p. 176), for equations whose polynomial coefficients are not all zero; derived
+here: their equivalence with an equation whose leading coefficient is nonzero, the definition of
+`IsDFinite`. -/
 theorem isDFinite_iff_exists_sum_eq_zero (y : K⟦X⟧) :
     IsDFinite y ↔ ∃ (n : ℕ) (c : ℕ → K[X]), (∃ i ≤ n, c i ≠ 0) ∧
       ∑ j ∈ Finset.range (n + 1), (c j : K⟦X⟧) * (⇑d⁄dX)^[j] y = 0 := by
