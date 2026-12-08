@@ -48,7 +48,7 @@ The hook adds:
   explorer link `#node=<old address>` can reach load first, and which rewrites that selection before the explorer
   starts. An old anchor that an element of its old page has now, such as a section heading, stays that
   element's, and the build log says so;
-- theme/stylesheets/atlas-cards.css, linked from every page when there is a block or an old anchor to style.
+- website/theme/stylesheets/atlas-cards.css, linked from every page when there is a block or an old anchor to style.
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 log = logging.getLogger("mkdocs.hooks.card_pages")
 
-# Relative to the folder of mkdocs.yml.
+# Relative to the repository's root, the parent of website/, the folder of mkdocs.yml.
 DATA = "build/cards.json"
 LEDGER = "scripts/card-moves.jsonl"
 # The move ledger's fragments, one per change, read after the frozen file (docs/cards.md#move-ledger).
@@ -912,8 +912,8 @@ def moves_script(moves: dict[str, str]) -> str:
     the one it leads to now, as history() resolves it."""
     table = json.dumps(moves, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return (
-        "/* Written by hooks/card_pages.py from scripts/card-moves.jsonl. An explorer link #node=<old address> is\n"
-        "   rewritten to where the address leads before the explorer starts. */\n"
+        "/* Written by website/hooks/card_pages.py from scripts/card-moves.jsonl. An explorer link\n"
+        "   #node=<old address> is rewritten to where the address leads before the explorer starts. */\n"
         '(function () {\n  "use strict";\n'
         f"  var moves = {table}, own = Object.prototype.hasOwnProperty;\n"
         '  var hash = new URLSearchParams(location.hash.slice(1)), node = hash.get("node");\n'
@@ -1265,7 +1265,7 @@ _site: Site | None = None
 def on_config(config):
     global _site
     _site = None
-    root = Path(config.config_file_path).resolve().parent
+    root = Path(config.config_file_path).resolve().parent.parent
     docs = Path(config.docs_dir)
     if not (docs / INDEX).is_file():
         # Render always writes its search index: a site source without one, such as a test's built with this
