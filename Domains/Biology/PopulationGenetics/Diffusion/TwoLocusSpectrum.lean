@@ -136,10 +136,12 @@ theorem linkageDiseq_haplotypeFreq (x : Fin 3 → ℝ) :
 population-scaled recombination rate $\rho$ and a density $\varphi$ on haplotype frequencies
 $x = (x_1, x_2, x_3)$, the frequencies of $AB$, $Ab$ and $aB$ (`x 0`, `x 1` and `x 2`), that of
 $ab$ being $1 - x_1 - x_2 - x_3$, it is
-$$\frac12\sum_{i=1}^{3}\partial_{x_i}^2\!\left(\frac{x_i(1-x_i)}{\nu}\varphi\right)
-- \sum_{1\le i<j\le 3}\partial_{x_i}\partial_{x_j}\!\left(\frac{x_ix_j}{\nu}\varphi\right)
-+ \frac{\rho}{2}\Big[\partial_{x_1}(D\varphi) - \partial_{x_2}(D\varphi)
-- \partial_{x_3}(D\varphi)\Big]$$
+
+$$\frac12\sum_{i=1}^{3}\partial_{x_i}^2\!\left(\frac{x_i(1-x_i)}{\nu}\varphi\right) -
+  \sum_{1\le i<j\le 3}\partial_{x_i}\partial_{x_j}\!\left(\frac{x_ix_j}{\nu}\varphi\right) +
+  \frac{\rho}{2}\Big[\partial_{x_1}(D\varphi) - \partial_{x_2}(D\varphi) -
+  \partial_{x_3}(D\varphi)\Big]$$
+
 at $x$, where $D = x_{AB}x_{ab} - x_{Ab}x_{aB} = x_1(1 - x_1 - x_2 - x_3) - x_2x_3$ is the linkage
 disequilibrium (`linkageDiseq` of the four haplotype frequencies) and $\partial_{x_i}$ is the
 coordinate partial derivative `MetaMathlibExt.partialDeriv`, which is $0$ where the function is
@@ -164,10 +166,12 @@ when, for every $\tau \in I$, $\varphi(\tau, \cdot)$ is twice continuously diffe
 open tetrahedron $x_1, x_2, x_3 > 0$, $x_1 + x_2 + x_3 < 1$, and, at every point $x$ of it, the
 function $s \mapsto \varphi(s, x)$ has at $s = \tau$ the derivative
 `hillRobertsonOperator (ν τ) ρ (φ τ) x`, that is,
+
 $$\partial_\tau\varphi = \frac12\sum_{i=1}^{3}\partial_{x_i}^2\!\left(\frac{x_i(1-x_i)}{\nu(\tau)}
-\varphi\right) - \sum_{1\le i<j\le 3}\partial_{x_i}\partial_{x_j}\!\left(\frac{x_ix_j}{\nu(\tau)}
-\varphi\right) + \frac{\rho}{2}\Big[\partial_{x_1}(D\varphi) - \partial_{x_2}(D\varphi) -
-\partial_{x_3}(D\varphi)\Big],$$
+  \varphi\right) - \sum_{1\le i<j\le 3}\partial_{x_i}\partial_{x_j}\!\left(\frac{x_ix_j}{\nu(\tau)}
+  \varphi\right) + \frac{\rho}{2}\Big[\partial_{x_1}(D\varphi) - \partial_{x_2}(D\varphi) -
+  \partial_{x_3}(D\varphi)\Big],$$
+
 with $D = x_1(1 - x_1 - x_2 - x_3) - x_2x_3$.
 
 Source: A. P. Ragsdale and R. N. Gutenkunst, "Inferring demographic history using two-locus
@@ -183,16 +187,17 @@ def SolvesHillRobertsonEquation (ν : ℝ → ℝ) (ρ : ℝ) (I : Set ℝ)
 
 /-- **Two-locus sample frequency spectrum.** For a density $\varphi$ on haplotype frequencies
 $x = (x_1, x_2, x_3)$, the frequencies of $AB$, $Ab$ and $aB$, a sample size $n$ and counts
-$i, j, k$, it is the integral over the tetrahedron $x_1, x_2, x_3 \ge 0$,
-$x_1 + x_2 + x_3 \le 1$,
+$i, j, k$ with $i + j + k \le n$, it is the integral over the tetrahedron
+$x_1, x_2, x_3 \ge 0$, $x_1 + x_2 + x_3 \le 1$,
+
 $$\iiint \varphi(x)\binom{n}{i,j,k}x_1^ix_2^jx_3^k(1 - x_1 - x_2 - x_3)^{n-i-j-k}
-\,dx_1\,dx_2\,dx_3,$$
-with $\binom{n}{i,j,k} = \frac{n!}{i!\,j!\,k!\,(n-i-j-k)!}$, for $i + j + k \le n$, and $0$ for
-$i + j + k > n$: the integral of $\varphi$ against the multinomial probability
-(`ProbabilityTheory.multinomialReal`) that $n$ haplotypes drawn with the frequencies
-$x_1, x_2, x_3, 1 - x_1 - x_2 - x_3$ comprise $i$ of $AB$, $j$ of $Ab$, $k$ of $aB$ and the
-others of $ab$. The integral is for Lebesgue measure and is $0$ when its integrand is not
-integrable.
+  \,dx_1\,dx_2\,dx_3,$$
+
+with $\binom{n}{i,j,k} = \frac{n!}{i!\,j!\,k!\,(n-i-j-k)!}$: the integral of $\varphi$ against
+the multinomial probability (`ProbabilityTheory.multinomialReal`) that $n$ haplotypes drawn with
+the frequencies $x_1, x_2, x_3, 1 - x_1 - x_2 - x_3$ comprise $i$ of $AB$, $j$ of $Ab$, $k$ of
+$aB$ and the others of $ab$. For $i + j + k > n$ it is $0$. The integral is for Lebesgue measure
+and is $0$ when its integrand is not integrable.
 
 Source: A. P. Ragsdale and R. N. Gutenkunst, "Inferring demographic history using two-locus
 statistics", Genetics 206 (2017), 1037–1048, Methods, Equation 1, which gives the expected
@@ -213,7 +218,9 @@ theorem twoLocusSpectrum_of_lt (φ : (Fin 3 → ℝ) → ℝ) {n i j k : ℕ} (h
 
 /-- **Poisson likelihood of a recombination bin.** For model means $M_i \ge 0$ and observed counts
 $D_i \in \mathbb{N}$ of the finitely many entries $i$ of a bin's two-locus spectrum, it is
+
 $$\prod_i e^{-M_i}\frac{M_i^{D_i}}{D_i!},$$
+
 the product over the entries of the probabilities that a Poisson variable of mean $M_i$
 (`MathlibExt.Probability.PoissonWeakConvergence.poissonProbMeasure`) takes the value $D_i$.
 
@@ -226,7 +233,9 @@ noncomputable def binLikelihood {ι : Type*} [Fintype ι] (M : ι → ℝ≥0) (
 /-- **Composite likelihood of binned two-locus spectra.** For finitely many recombination bins $b$
 with model means $M_{b,i} \ge 0$ and observed counts $D_{b,i} \in \mathbb{N}$ of the finitely
 many entries $i$ of their two-locus spectra, it is
+
 $$\prod_b\prod_i e^{-M_{b,i}}\frac{M_{b,i}^{D_{b,i}}}{D_{b,i}!},$$
+
 the product over the bins of their Poisson likelihoods (`binLikelihood`).
 
 Source: A. P. Ragsdale and R. N. Gutenkunst, "Inferring demographic history using two-locus
@@ -303,6 +312,7 @@ observed counts $D_i \in \mathbb{N}$. Suppose that $\sum_i \tilde M_i > 0$ and t
 whenever $\tilde M_i = 0$. Then a rate $\theta \ge 0$ maximizes the bin's Poisson likelihood
 $\prod_i e^{-\theta^2\tilde M_i}(\theta^2\tilde M_i)^{D_i}/D_i!$ (`binLikelihood`) over all rates
 $\theta \ge 0$ if and only if
+
 $$\theta = \hat\theta = \left(\frac{\sum_i D_i}{\sum_i \tilde M_i}\right)^{1/2}.$$
 
 Source: A. P. Ragsdale and R. N. Gutenkunst, "Inferring demographic history using two-locus
