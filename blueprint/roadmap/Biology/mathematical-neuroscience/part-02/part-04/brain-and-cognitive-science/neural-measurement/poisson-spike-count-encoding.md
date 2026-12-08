@@ -12,14 +12,6 @@ For bins of one neuron this is a model without spike-history effects; for simult
 
 **Example.** At $20$ spikes/s for $0.05$ s the expected count is $1$, not $20$. Both zero and one spike have probability $e^{-1}$; two spikes have probability $e^{-1}/2$. A binary response with the same mean would not be this model.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics* (Cambridge University Press, 2014), [§10.2.1, Eqs. (10.21)–(10.23)](https://neuronaldynamics.epfl.ch/online/Ch10.S2.html), conditional count model and product likelihood; [§11.3.1, Fig. 11.10](https://neuronaldynamics.epfl.ch/online/Ch11.S3.html), independent cells in population decoding.

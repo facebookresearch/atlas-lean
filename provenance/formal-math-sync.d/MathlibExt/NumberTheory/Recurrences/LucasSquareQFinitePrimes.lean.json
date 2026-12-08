@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSquareQFinitePrimes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "37f0fd019673fdcc42b66c2b37108e4d2b38a0454eb7334eadf206003870cb8d", "rationale": "Moved from WantedExt/NumberTheory/Recurrences/ShiftedLucasCompositeWanted.lean when the square-parameter finiteness theorem was proved, preserving its name and statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

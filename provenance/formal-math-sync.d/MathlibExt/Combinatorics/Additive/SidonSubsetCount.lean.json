@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SidonSubsetCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "38a0ad6e4aa82119f389d2fe080875dd8f282ec15b2210785176c2dc66c12adf", "rationale": "Move the definitions and the exponent asymptotic refutation from WantedExt/Combinatorics/SidonSubsetCountErdosProblem861Wanted.lean when proving the refutation, preserving their names and statements. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SidonSubsetCountErdosProblem861Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: extract the Singer counting bound used by both interval estimates. Also: give the docstring of `sidonCountExponentAsymptotic_refuted` a neutral bold title naming the statement."}
+  ]
+}

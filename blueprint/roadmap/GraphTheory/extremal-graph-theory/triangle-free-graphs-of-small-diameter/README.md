@@ -15,5 +15,5 @@
 - [Degree in the Boolean flip graph](flip-grid-ncard-neighbor-set.md)
 - [The Boolean flip construction with independent twins](exists-flip-grid-with-twins.md)
 - [Erdős Problem 133, second question](triangle-free-diameter-two-degree-super.md)
-- [Triangle-free graphs of diameter two have least maximum degree of order $\sqrt n$](triangle-free-diameter-two-degree-order-2.md)
-- [Resolution of Erdős Problem 133, second question](triangle-free-diameter-two-degree-super-2.md)
+- [Erdős Problem 133, first question, as a statement](triangle-free-diameter-two-degree-order-2.md)
+- [Negation of Erdős Problem 133, second question, as a statement](triangle-free-diameter-two-degree-super-2.md)
