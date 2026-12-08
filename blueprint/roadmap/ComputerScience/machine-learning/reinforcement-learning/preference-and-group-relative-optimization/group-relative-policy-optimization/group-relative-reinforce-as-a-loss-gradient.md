@@ -16,14 +16,6 @@ $$-\nabla_\theta \hat L(\theta_t) = \frac{2\tau}{(1+\tau)^2}\, g.$$
 
 No assumption is made on the distribution of $y_1, \dots, y_K$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 At $\theta = \theta_t$ the log-ratio terms vanish, so $a_i - a_j = r_i - r_j$ and $\nabla_\theta (a_i - a_j)^2 = -2\tau (r_i - r_j)(\nabla_\theta \log \pi_\theta(y_i \mid x) - \nabla_\theta \log \pi_\theta(y_j \mid x))$. Summing over pairs, $\sum_{i<j} (r_i - r_j)(v_i - v_j) = \sum_{i,j} (r_i - r_j) v_i = K \sum_i (r_i - \bar r) v_i$ for any vectors $v_i$, and dividing by $K^2(1+\tau)^2$ gives the identity.
