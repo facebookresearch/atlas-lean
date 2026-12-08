@@ -12,7 +12,7 @@ For every fixed $s>0$, both derivatives in the radius parameter exist throughout
 
 - State the volume-variation formula of §5, Theorem 2, for the union and the common intersection. It expresses the time derivative using the measures of shared truncated walls of the nearest and farthest weighted Voronoi cells and the rates of change of the pairwise distances.
 - Separate the common squared-radius variation in §6, Lemma 5. Adding the same amount to all squared radii leaves the untruncated power cells fixed at each time. The wall measures are nondecreasing as the truncating radii grow.
-- Make the regular-parameter argument in §6, Lemma 6, explicit: the joint analyticity off the exceptional set allows the mixed derivatives to be interchanged there. Continuity of the radius derivatives extends the resulting monotonicity to all positive values of the radius parameter.
+- Make the argument of §6, Lemma 6, explicit, including the interchange of the $t$- and $s$-derivatives that the source justifies by Lemma 5.
 
 ## Sources
 
