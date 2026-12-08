@@ -1,4 +1,4 @@
-# Petri nets
+# Upward-closed sets of markings are determined by their minimal elements
 
 Two upward-closed sets of markings of an ordinary Petri net with finitely many
 places and transitions are equal if and only if they have the same minimal markings.
