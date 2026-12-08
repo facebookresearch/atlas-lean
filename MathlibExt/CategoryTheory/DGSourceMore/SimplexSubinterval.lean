@@ -9,8 +9,8 @@ module
 This completed proof port retains the original Apache 2.0 license and author credit.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/AlgebraicTopology/SimplexCategory/Subinterval.lean
 Original license: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/LICENSE
-Modifications: only module/namespace paths are adapted for Atlas.
-Mathematical operations, hypotheses and proof bodies are retained.
+Modifications: module and namespace paths are adapted for Atlas. Four proofs now share the
+private lemma `val_δ_toOrderHom_apply`; the original public statements are unchanged.
 -/
 
 public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
