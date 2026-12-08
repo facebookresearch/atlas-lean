@@ -1,4 +1,4 @@
-# McKay's question 16.58 has a negative answer
+# Negation of McKay's question 16.58, as a statement
 
 It is not the case that a group has exactly
 one irreducible complex representation of each dimension $n \ge 1$, up to equivalence, if and only

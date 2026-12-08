@@ -83,7 +83,8 @@ noncomputable def intensityReflectance (Z₁ Z₂ : ℝ) : ℝ :=
 
 /-! ## B. Impedance match and range -/
 
-/-- **Matched impedances reflect nothing.** For every real `Z`, `intensityReflectance Z Z = 0`.
+/-- **Matched impedances reflect nothing.** For every real `Z`, `intensityReflectance Z Z = 0`,
+where `intensityReflectance Z₁ Z₂ = ((Z₂ - Z₁) / (Z₂ + Z₁))²` is the intensity reflectance.
 
 Source: derived here. P. P. Urone, R. Hinrichs, *College Physics 2e*, OpenStax (2022) (the
 version read), Section 17.7, after equation (17.39), write that a reflection coefficient of zero
@@ -110,7 +111,8 @@ lemma intensityReflectance_eq_zero_iff {Z₁ Z₂ : ℝ} (h : 0 < Z₁ + Z₂) :
     exact intensityReflectance_self Z₁
 
 /-- **The reflectance of positive impedances is a fraction below one.** If `0 < Z₁` and `0 < Z₂`,
-then `intensityReflectance Z₁ Z₂ ∈ [0, 1)`.
+then the intensity reflectance `intensityReflectance Z₁ Z₂ = ((Z₂ - Z₁) / (Z₂ + Z₁))²` lies in
+`[0, 1)`.
 
 Source: derived here, from `|Z₂ - Z₁| < Z₂ + Z₁` for positive impedances. -/
 lemma intensityReflectance_mem_Ico {Z₁ Z₂ : ℝ} (h₁ : 0 < Z₁) (h₂ : 0 < Z₂) :
