@@ -38,7 +38,8 @@ namespace ProbabilityTheory
 $x$ is $\bigl(x^{a-1}(1-x)^{b-1}/B(a,b)\bigr)^+$ for $0<x<1$ and zero for $x<0$ or $x>1$, as for
 `betaPDF a b`. At zero it is $(1/B(a,b))^+\cdot0^{a-1}$ and at one $(1/B(a,b))^+\cdot0^{b-1}$,
 in the extended nonnegative reals, where $0^c$ is $+\infty$, $1$ or $0$ according as $c<0$, $c=0$
-or $c>0$, and $0\cdot\infty=0$.
+or $c>0$, and $0\cdot\infty=0$. $\Gamma$ is $0$ at $0,-1,-2,\ldots$ and $y/0=0$, so when $a$, $b$ or
+$a+b$ is such a point, $B(a,b)=0$ and the value is $0$ everywhere.
 
 Source: N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions*, vol. 2,
 2nd ed., Wiley (1995), ch. 25, for the Beta density; the values at zero and one are this

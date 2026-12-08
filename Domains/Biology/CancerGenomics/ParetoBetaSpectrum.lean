@@ -97,8 +97,8 @@ machine learning and population genetics”, *Nature Genetics* 52 (2020), 898–
 def likelihood {n : ℕ} (x : Fin n → I) : ℝ≥0∞ := ∏ i, M.density (x i)
 
 /-- Separating the Pareto label from the $k$ Beta labels gives
-$p(x)=\pi_{\mathrm{tail}}g(x)+\sum_{j=1}^k \pi_j h_j(x)$, including the single Beta term
-when $k=1$. Here $g$ is the Type-I Pareto density and $h_j$ the closed-endpoint Beta density.
+$p(x)=\pi_{\mathrm{tail}}g(x)+\sum_{j=1}^k \pi_j h_j(x)$. Here $g$ is the Type-I Pareto density
+and $h_j$ the closed-endpoint Beta density.
 
 Source: derived here. -/
 theorem density_eq (x : ℝ) : M.density x =
@@ -146,8 +146,7 @@ theorem lintegral_density_eq_one : ∫⁻ x, M.density x = 1 := by
   simpa only [tsum_fintype] using M.weight.tsum_coe
 
 /-- Component probabilities conditional on an observation: $z_c(x)=\pi_c f_c(x)/p(x)$,
-where $p$ is the mixture density. This row is defined only for $0<p(x)<\infty$; zero density
-and singular endpoints of infinite density do not define the ratio.
+where $p$ is the mixture density. This row is defined only for $0<p(x)<\infty$.
 
 Source: G. Caravagna, T. Heide, M. J. Williams et al., “Subclonal reconstruction of tumors by using
 machine learning and population genetics”, *Nature Genetics* 52 (2020), 898–907, Online Methods,
@@ -158,7 +157,7 @@ def responsibilities (x : I) (h : M.density x ∈ Set.Ioo 0 ∞) : PMF (Option (
     (by simpa only [tsum_fintype, density] using h.1.ne')
     (by simpa only [tsum_fintype, density] using h.2.ne)
 
-/-- Each responsibility is its weighted component density divided by the mixture density.
+/-- If $0<p(x)<\infty$, then $z_c(x)=\pi_c f_c(x)/p(x)$ for every label $c$.
 
 Source: derived here. -/
 theorem responsibilities_apply (x : I) (h : M.density x ∈ Set.Ioo 0 ∞) (j) :
@@ -172,8 +171,8 @@ end Model
 Source: G. Caravagna, T. Heide, M. J. Williams et al., “Subclonal reconstruction of tumors by using
 machine learning and population genetics”, *Nature Genetics* 52 (2020), 898–907, Online Methods,
 “Fitting MOBSTER”, <https://doi.org/10.1038/s41588-020-0675-5>, which sets the Pareto scale to the
-smallest observed frequency as its MLE, citing A. Clauset, C. R. Shalizi and M. E. J. Newman,
-“Power-law distributions in empirical data”, *SIAM Review* 51 (2009), 661–703. -/
+smallest observed frequency, citing A. Clauset, C. R. Shalizi and M. E. J. Newman, “Power-law
+distributions in empirical data”, *SIAM Review* 51 (2009), 661–703. -/
 def sampleCutoff {n : ℕ} (x : Fin (n + 1) → I) : I :=
   (Finset.univ.image x).min' (Finset.univ_nonempty.image x)
 
@@ -200,9 +199,9 @@ theorem purePareto_scale_max {n : ℕ} (x : Fin (n + 1) → I) {r : ℝ} (hr : 0
   exact isMaxOn_iff.mp (isMaxOn_prod_paretoPDF _ hr least hmin) s hs
 
 /-- For a nonempty sample let $s=\min_i x_i$. Take any row of component probabilities $z_i$
-for each observation (the posterior probabilities in a fitting step), and let $w_i$ be its tail
-probability. Put $D=\sum_i w_i$ and $T=\sum_i w_i\log(x_i/s)$. The shape update is `some`
-$D/T$ when $s,D,T$ are all positive and `none` otherwise.
+for each observation, and let $w_i$ be its tail probability. Put $D=\sum_i w_i$ and
+$T=\sum_i w_i\log(x_i/s)$. The shape update is `some` $D/T$ when $s,D,T$ are all positive and
+`none` otherwise.
 
 Source: G. Caravagna, T. Heide, M. J. Williams et al., “Subclonal reconstruction of tumors by using
 machine learning and population genetics”, *Nature Genetics* 52 (2020), 898–907, Online Methods,
@@ -226,8 +225,7 @@ machine learning and population genetics”, *Nature Genetics* 52 (2020), 898–
 “Fitting MOBSTER”, <https://doi.org/10.1038/s41588-020-0675-5>, the source's moment-matching update,
 crediting C. Schröder and S. Rahmann, “A hybrid parameter estimation algorithm for beta mixtures and
 applications to methylation state classification”, *Algorithms for Molecular Biology* 12 (2017), 21,
-<https://doi.org/10.1186/s13015-017-0112-1>, whose weighted moments divide by n times the updated
-mixing proportion; the `none` cases are this definition's convention. -/
+<https://doi.org/10.1186/s13015-017-0112-1>; the `none` cases are this definition's convention. -/
 def Model.betaMomentUpdate {n k : ℕ} [NeZero k] (M : Model k) (x : Fin n → I)
     (h : ∀ i, M.density (x i) ∈ Set.Ioo 0 ∞) (j : Fin k) : Option (ℝ × ℝ) :=
   let w i := (M.responsibilities (x i) (h i) (some j)).toReal
@@ -240,7 +238,7 @@ def Model.betaMomentUpdate {n k : ℕ} [NeZero k] (M : Model k) (x : Fin n → I
 /-- One row's reduced classification entropy in nats. Write $p_0$ for its tail probability
 and $p_j$ for its Beta probabilities. If $\max_j p_j>p_0$, put $q_j=p_j/\sum_l p_l$ over
 Betas only and return $-\sum_j q_j\log q_j$, with $0\log 0=0$. Otherwise return zero:
-the tail wins ties. With no Beta labels, or zero total Beta mass, no row is retained.
+the tail wins ties.
 
 Source: G. Caravagna, T. Heide, M. J. Williams et al., “Subclonal reconstruction of tumors by using
 machine learning and population genetics”, *Nature Genetics* 52 (2020), 898–907, Online Methods,
