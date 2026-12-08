@@ -53,12 +53,13 @@ def Guard.Basic : Guard → Prop
   | .eq i | .gt i => i = 0
   | .lt _ => False
 
-/-- A threshold test permits all three comparisons up to and including `k`. -/
+/-- A guard is `k`-testable if it is `true`, or if it compares the counter with a natural threshold
+$i \le k$ using $=$, $<$ or $>$. -/
 def Guard.Testable (k : ℕ) : Guard → Prop
   | .always => True
   | .eq i | .lt i | .gt i => i ≤ k
 
-/-- Basic guards embed into the zero-testable alphabet. The converse fails for `lt 0`. -/
+/-- Every basic guard is zero-testable. -/
 theorem Guard.Basic.testable_zero {g : Guard} (h : g.Basic) : g.Testable 0 := by
   cases g <;> simp_all [Guard.Basic, Guard.Testable]
 
@@ -102,8 +103,7 @@ structure Machine (q n : ℕ) (allowed : Guard → Prop := Guard.Basic) where
 def Machine.toZeroTestable {q n : ℕ} (M : Machine q n) : Machine q n (Guard.Testable 0) :=
   { M with guards := fun row hr i => (M.guards row hr i).testable_zero }
 
-/-- The zero-testable embedding keeps the instruction table, so it preserves every counter class,
-including those of unused or disabled entries. -/
+/-- Reading a basic DCM as a zero-testable machine leaves its instruction table unchanged. -/
 @[simp]
 theorem Machine.table_toZeroTestable {q n : ℕ} (M : Machine q n) :
     M.toZeroTestable.table = M.table :=
@@ -184,8 +184,8 @@ def Semantics.Visits {q n : ℕ} (S : Semantics q n) (s : Fin q) : Prop :=
   ∃ trace last states, S.Run trace last states ∧ last.1 = S.final ∧
     ∃ c ∈ states, c.1 = s
 
-/-- A counter is bounded by `b` when its value at every reachable configuration is at most `b`.
-Every prefix of a run is itself a run, whether or not it can be extended to a final state. -/
+/-- Counter `i` is bounded by `b` if its value is at most `b` in every configuration reachable from
+the start. No accepting continuation is required. -/
 def Semantics.BoundedBy {q n : ℕ} (S : Semantics q n) (i : Fin n) (b : ℝ≥0) : Prop :=
   ∀ c, S.toLTS.CanReach S.start c → c.2 i ≤ b
 
