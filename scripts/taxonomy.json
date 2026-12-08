@@ -28734,7 +28734,7 @@
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/DAlembertSphereWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/DarcyLawHydraulicHeadWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
-  "WantedExt/Physics/DegenerateRayleighSchrodingerWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Atomic perturbation theory, Zeeman and Stark effects"},
+  "WantedExt/Physics/DegenerateRayleighSchrodingerWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Atomic perturbation theory, Zeeman and Stark effects", "folder": "atomic-perturbation-and-zeeman-stark"},
   "WantedExt/Physics/DiracQuantumPoissonBracketWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Canonical quantization"},
   "WantedExt/Physics/DisplacedVolumeDraftWanted": {"to": "Physics/fluid-mechanics", "title": "Buoyancy and flotation of a prism"},
   "WantedExt/Physics/DistanceModulusWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
