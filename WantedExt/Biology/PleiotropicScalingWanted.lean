@@ -22,13 +22,16 @@ namespace WantedExt.Biology.PleiotropicScalingWanted
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology ENNReal NNReal
 
-/-- The fitness `1 - n * s` of the genotype with `n ∈ {0, 1, 2}` mutant copies, where `s = S /
-(4 Nₑ)` (so `S = 4 Nₑ s`): fitnesses `1, 1 - s, 1 - 2s`, as in Eyre-Walker (2010). -/
+/-- The fitness $1 - n s$ of the genotype with $n$ mutant copies, $n = 0, 1, 2$, for a mutation of
+scaled strength $S$ in a population of effective size $N_e$, where $s = S / (4 N_e)$ (so
+$S = 4 N_e s$ when $N_e \neq 0$; for $N_e = 0$ the definition gives $s = 0$): fitnesses $1$,
+$1 - s$, $1 - 2s$, as in Eyre-Walker (2010). -/
 noncomputable def genotypeFitness (Nₑ S : ℝ) (n : Fin 3) : ℝ :=
   1 - (n.val : ℝ) * (S / (4 * Nₑ))
 
-/-- The per-copy trait effect `z = δ * S^τ * (1 + ε)` (real power `S^τ`), Eyre-Walker (2010),
-Eq. 1. -/
+/-- The per-copy trait effect $z = \delta S^{\tau} (1 + \varepsilon)$ of a mutation of scaled
+strength $S$, with sign $\delta$, noise $\varepsilon$ and scaling exponent $\tau$ (real power
+$S^{\tau}$), Eyre-Walker (2010), Eq. 1. -/
 noncomputable def traitEffect (τ S δ ε : ℝ) : ℝ :=
   δ * Real.rpow S τ * (1 + ε)
 
@@ -37,9 +40,10 @@ noncomputable def signLaw (fitness : Bool) : Measure ℝ :=
   if fitness then Measure.dirac 1 else
     (1 / 2 : ℝ≥0∞) • Measure.dirac (-1) + (1 / 2 : ℝ≥0∞) • Measure.dirac 1
 
-/-- The product of `signLaw fitness` (the law of the sign `δ`) and the centred Gaussian law of
-`ε` with variance `σ²` (standard deviation `|σ|`; the point mass at `0` when `σ = 0`): `δ`
-and `ε` are independent. -/
+/-- For the flag $\mathit{fitness}$ (true in the fitness case) and a noise scale $\sigma$: the
+product of $\mathrm{signLaw}(\mathit{fitness})$ (the law of the sign $\delta$) and the centred
+Gaussian law of $\varepsilon$ with variance $\sigma^2$ (standard deviation $|\sigma|$; the point
+mass at $0$ when $\sigma = 0$): $\delta$ and $\varepsilon$ are independent. -/
 noncomputable def effectNoise (fitness : Bool) (σ : ℝ) : Measure (ℝ × ℝ) :=
   (signLaw fitness).prod (gaussianReal 0 (Real.toNNReal (σ ^ 2)))
 
@@ -60,24 +64,27 @@ noncomputable def mutationSojourn (S x : ℝ) : ℝ :=
   limUnder (𝓝[>] (0 : ℝ)) (fun p =>
     MathlibExt.Biology.PopulationGenetics.Diffusion.selectionGreen (-S / 2) p x / p)
 
-/-- The variance weight `mutationSojourn S x * 2x(1 - x) * S^(2τ)` (real power) of mutations of
-scaled strength `S` at frequency `x`, before averaging over `S` and the noise. -/
+/-- The variance weight $\mathrm{mutationSojourn}(S, x) \cdot 2x(1 - x) \cdot S^{2\tau}$ (real
+power) of mutations of scaled strength $S$ at frequency $x$, for scaling exponent $\tau$, before
+averaging over $S$ and the noise. -/
 noncomputable def varianceWeight (τ S x : ℝ) : ℝ :=
   mutationSojourn S x * (2 * x * (1 - x)) * Real.rpow S (2 * τ)
 
-/-- The variance density at frequency `x` without the noise factor `1 + σ²` and the scale: `∫ S
-in (0, ∞), g(S) * varianceWeight τ S x`, where `g` is the function standing for the density
-of `S`. -/
+/-- The variance density at frequency $x$ without the noise factor $1 + \sigma^2$ (with $\sigma$ the
+noise standard deviation) and the scale:
+$\int_{(0, \infty)} g(S)\, \mathrm{varianceWeight}(\tau, S, x)\, dS$, where $g$ is the function
+standing for the density of $S$ and $\tau$ is the scaling exponent. -/
 noncomputable def baseSpectrum (g : ℝ → ℝ) (τ x : ℝ) : ℝ :=
   ∫ S in Ioi 0, g S * varianceWeight τ S x
 
 noncomputable def baseTotal (g : ℝ → ℝ) (τ : ℝ) : ℝ :=
   ∫ x in Ioo 0 1, baseSpectrum g τ x
 
-/-- The variance density in the trait at frequency `x`: `c * ∫ S in (0, ∞), g(S) *
-mutationSojourn S x * 2x(1 - x) * effectSecondMoment fitness τ σ S`, Eyre-Walker (2010), Eq.
-3, with the Gamma law of `S` replaced by a function `g`. The factor `c` stands for the
-mutation input and the time-unit conversion. -/
+/-- The variance density in the trait at frequency $x$: $c \int_{(0, \infty)} g(S)\,
+\mathrm{mutationSojourn}(S, x)\, 2x(1 - x)\, \mathrm{effectSecondMoment}(\mathit{fitness}, \tau,
+\sigma, S)\, dS$, Eyre-Walker (2010), Eq. 3, with the Gamma law of $S$ replaced by a function $g$.
+The factor $c$ stands for the mutation input and the time-unit conversion; $\tau$ is the scaling
+exponent, $\sigma$ the noise scale and $\mathit{fitness}$ the flag selecting the fitness case. -/
 noncomputable def traitSpectrum (g : ℝ → ℝ) (c τ σ x : ℝ)
     (fitness : Bool) : ℝ :=
   c * ∫ S in Ioi 0, g S * mutationSojourn S x * (2 * x * (1 - x)) *
@@ -104,40 +111,47 @@ noncomputable def varianceShare (g : ℝ → ℝ) (τ : ℝ) (A B : Set ℝ) : �
 model of Eyre-Walker, *PNAS* 107 (2010), 1752–1756,
 https://doi.org/10.1073/pnas.0906182107, Model equations 1, 3, 6 and 7, Results and Discussion.
 
-For `0 < Nₑ`, `0 < c`, `0 ≤ τ`, `0 ≤ σ`, and a measurable `g`, nonnegative on `(0, ∞)` with
-`∫_{(0,∞)} g = 1`, such that `g(S) * varianceWeight τ S x` is integrable in `S > 0` for each `x
-∈ (0, 1)` and jointly on `(0, ∞) × (0, 1)`, and with `0 < baseTotal g τ`, the following hold.
-The genotype fitnesses are `1 - n S / (4 Nₑ)`. For `S > 0`, `effectSecondMoment fitness τ σ S =
-(1 + σ²) S^(2τ)`. For `S ≥ 0` and `0 < x < 1`, `selectionGreen (-S/2) p x / p` tends to
-`mutationSojourn S x` as `p → 0⁺`, and `mutationSojourn S x` equals `2 (e^(-Sx) - e^(-S)) / ((1
-- e^(-S)) x (1 - x))` for `S > 0` and `2 / x` for `S = 0`. Also `traitSpectrum g c τ σ x fitness
-= c (1 + σ²) baseSpectrum g τ x` and `traitTotal g c τ σ fitness = c (1 + σ²) baseTotal g τ`. So
-`normalizedSpectrum g c τ σ x fitness = baseSpectrum g τ x / baseTotal g τ` does not depend on
-`σ`, and for `τ = 1` it equals the fitness case with `τ = 1`, `σ = 0`.
+For $0 < N_e$, $0 < c$, $0 \le \tau$, $0 \le \sigma$, and a measurable $g$, nonnegative on
+$(0, \infty)$ with $\int_{(0, \infty)} g = 1$, such that
+$g(S)\, \mathrm{varianceWeight}(\tau, S, x)$ is integrable in $S > 0$ for each $x \in (0, 1)$ and
+jointly on $(0, \infty) \times (0, 1)$, and with $0 < \mathrm{baseTotal}(g, \tau)$, the following
+hold. For $S > 0$ and $n = 0, 1, 2$ the genotype fitnesses are $1 - n S / (4 N_e)$. For $S > 0$ and
+both values of the flag $\mathit{fitness}$, $\mathrm{effectSecondMoment}(\mathit{fitness}, \tau,
+\sigma, S) = (1 + \sigma^2) S^{2\tau}$. For $S \ge 0$ and $0 < x < 1$,
+$\mathrm{selectionGreen}(-S/2, p, x) / p$ tends to $\mathrm{mutationSojourn}(S, x)$ as $p \to 0^+$,
+and $\mathrm{mutationSojourn}(S, x)$ equals $2 (e^{-Sx} - e^{-S}) / ((1 - e^{-S}) x (1 - x))$ for
+$S > 0$ and $2 / x$ for $S = 0$. Also, for both values of $\mathit{fitness}$ and $0 < x < 1$,
+$\mathrm{traitSpectrum}(g, c, \tau, \sigma, x, \mathit{fitness}) = c (1 + \sigma^2)\,
+\mathrm{baseSpectrum}(g, \tau, x)$, and $\mathrm{traitTotal}(g, c, \tau, \sigma, \mathit{fitness}) =
+c (1 + \sigma^2)\, \mathrm{baseTotal}(g, \tau)$. So $\mathrm{normalizedSpectrum}(g, c, \tau, \sigma,
+x, \mathit{fitness}) = \mathrm{baseSpectrum}(g, \tau, x) / \mathrm{baseTotal}(g, \tau)$ for
+$0 < x < 1$ does not depend on $\sigma$, and for $\tau = 1$ it equals the fitness case with
+$\tau = 1$, $\sigma = 0$.
 
-A stationary diploid Wright–Fisher population has semidominant deleterious alleles with
-fitnesses `1, 1-s, 1-2s` and additive trait effects `0,z,2z`, where `S = 4 Nₑ s` and
-`z = δ S^τ (1+ε)`. The trait is not itself selected. The product noise law gives independent
-Gaussian noise and an independent fair sign (fixed positive sign for the fitness comparison).
-The conditional moment is specified at each positive strength by integrating this law.
-The entrance normalization of the existing diffusion Green function specifies mutation input.
-This is an analytic diffusion/balance statement, without constructing a stochastic population.
+A stationary diploid Wright–Fisher population has semidominant deleterious alleles with fitnesses
+$1$, $1 - s$, $1 - 2s$ and additive trait effects $0$, $z$, $2z$, where $S = 4 N_e s$, and
+$z = \delta S^{\tau} (1 + \varepsilon)$ with a random sign $\delta$, an exponent $\tau$ and Gaussian
+noise $\varepsilon$. The trait is not itself selected. The product noise law gives independent
+Gaussian noise and an independent fair sign (fixed positive sign for the fitness comparison). The
+conditional moment is specified at each positive strength by integrating this law. The entrance
+normalization of the existing diffusion Green function specifies mutation input. This is an analytic
+diffusion/balance statement, without constructing a stochastic population.
 
 The density and integrability assumptions ensure finite variance; positive noise-free total
 variance makes normalization meaningful. They do not assume the claimed moment or spectrum.
-At `τ=0` the full effect law is independent of strength. For Gamma shape `0.20` and means
-`30` and `3000`, at every frequency cutoff `a ∈ (0,1)`, nearly-neutral strengths `S ≤ 1`
-supply more than half the variance above `a`. For each such cutoff and each of these means,
-the high-frequency share is antitone in shape on the explicit interval `[0.20, ∞)`.
-These Gamma refinements make precise the neutral/nearly-neutral interpretation and the
-shape comparison accompanying the source's Figure 3.
+At $\tau = 0$ the full effect law is independent of strength. For $\tau = 0$ and Gamma shape $0.20$
+with means $30$ and $3000$, at every frequency cutoff $a \in (0, 1)$, nearly-neutral strengths
+$S \le 1$ supply more than half the variance above $a$. For $\tau = 0$, each such cutoff and each of
+these means, the high-frequency share is antitone in shape on the explicit interval
+$[0.20, \infty)$. These Gamma refinements make precise the neutral/nearly-neutral interpretation and
+the shape comparison accompanying the source's Figure 3.
 
-For `τ=1` in the Gamma family with shape `0.20`, for every cutoff `a ∈ (0,1)` there is
-a positive large-mean threshold `M`, allowed to depend on `a`, such that all `m ≥ M`
-put more than half the total variance at frequencies `(0,a)` and strengths `S > 1`.
-The variance share at common frequencies `[a,1)` is less than half. Thus the rare-frequency
-concentration holds for arbitrarily small positive cutoffs. Strong selection means `S > 1`,
-the scaled drift/selection boundary, and 'most' means strictly more than half. -/
+For $\tau = 1$ in the Gamma family with shape $0.20$, for every cutoff $a \in (0, 1)$ there is a
+positive large-mean threshold $M$, allowed to depend on $a$, such that all $m \ge M$ put more than
+half the total variance at frequencies $(0, a)$ and strengths $S > 1$. The variance share at common
+frequencies $[a, 1)$ is less than half. Thus the rare-frequency concentration holds for arbitrarily
+small positive cutoffs. Strong selection means $S > 1$, the scaled drift/selection boundary, and
+'most' means strictly more than half. -/
 public theorem_wanted pleiotropicScaling
     (Nₑ c τ σ : ℝ) (g : ℝ → ℝ)
     (hN : 0 < Nₑ) (hc : 0 < c) (hτ : 0 ≤ τ) (hσ : 0 ≤ σ)
