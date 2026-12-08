@@ -4,11 +4,7 @@ Let $A$ and $H$ be relatively prime polynomials in $n\ge 1$ variables over $\mat
 
 ## Expansion
 
-Prove that every neighbourhood of a denominator zero contains a denominator zero at which the numerator is nonzero. One route is to choose a linear coordinate in which the denominator has a nonzero constant leading coefficient. Over the field of rational functions in the other coordinates, use a polynomial Bézout identity and clear denominators. Nearby parameters avoiding the resulting nonzero polynomial have no common root. Use the disc version of Rouché's theorem in the remaining coordinate to keep a denominator root near the original one. At a zero where the numerator is nonzero, values of the quotient at nearby denominator-nonzero points are unbounded.
-
-## Proof depends on
-
-- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+Prove that every neighbourhood of a denominator zero contains a denominator zero at which the numerator is nonzero. At a zero where the numerator is nonzero, values of the quotient at nearby denominator-nonzero points are unbounded.
 
 ## Sources
 
