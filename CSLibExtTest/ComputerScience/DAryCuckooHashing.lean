@@ -169,10 +169,10 @@ example : (query h slots 2).1 = none := rfl
 /-- Examinations stay within the number of hashes. -/
 example : (query h slots 0).2 ≤ 2 := (spec.2.2.2.2.1 slots 0).1
 
-/-- The charged query cost stays within three hashes. -/
+/-- The charged query cost is at most three times the number of hash functions. -/
 example : 2 + 2 * (query h slots 2).2 ≤ 3 * 2 := (spec.2.2.2.2.1 slots 2).2.1
 
-/-- The charged deletion cost stays within four hashes. -/
+/-- The charged deletion cost is at most four times the number of hash functions. -/
 example : (delete h slots 0).2 ≤ 4 * 2 := (spec.2.2.2.2.1 slots 0).2.2
 
 /-- Query finds the stored key `0`. -/
@@ -340,10 +340,10 @@ example : (query h₂ slots₂ 4).1 = none := rfl
 /-- Examinations stay within the number of hashes. -/
 example : (query h₂ slots₂ 1).2 ≤ 3 := (spec₂.2.2.2.2.1 slots₂ 1).1
 
-/-- The charged query cost stays within three hashes. -/
+/-- The charged query cost is at most three times the number of hash functions. -/
 example : 3 + 2 * (query h₂ slots₂ 4).2 ≤ 3 * 3 := (spec₂.2.2.2.2.1 slots₂ 4).2.1
 
-/-- The charged deletion cost stays within four hashes. -/
+/-- The charged deletion cost is at most four times the number of hash functions. -/
 example : (delete h₂ slots₂ 0).2 ≤ 4 * 3 := (spec₂.2.2.2.2.1 slots₂ 0).2.2
 
 /-- Query finds the stored key `1`. -/
