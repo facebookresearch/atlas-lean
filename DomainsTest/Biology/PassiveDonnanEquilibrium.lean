@@ -11,7 +11,7 @@ import Domains.Biology.PassiveDonnanEquilibrium
 
 /-! # Tests for the passive Donnan equilibrium
 
-Two concrete passive two-compartment instances. The first has bath concentrations
+Three concrete passive two-compartment instances. The first has bath concentrations
 `[Na]_e = 140`, `[K]_e = 5`, `[Cl]_e = 110`, impermeant solute `Y = 35` of
 valence `-1` and osmolarity `O_e = 290`, fixed amounts `X = 1`, impermeant
 valences `1` (compartment A, the `z_j² = 1` branch) and `2` (compartment B,
@@ -27,7 +27,12 @@ osmolarity `O_e = 98`, fixed amounts `X = 1`, impermeant valences `0`
 It checks `ξ₀ = 56`, `D₀ = 42`, the three ion concentrations in A (`21`,
 `120 / 7`, `27 / 7`) and potential `log (7 / 3) ≠ 0`, and `ξ₁ = 28`,
 `D₁ = 126`, the three ion concentrations in B (`63`, `40 / 7`, `9 / 7`) and
-potential `log 7 ≠ 0`. No checked compartment reproduces the bath.
+potential `log 7 ≠ 0`. The third has bath concentrations `(1, 1, 4)`, `Y = 4`,
+`zY = 1 / 2`, `O_e = 10`, fixed amounts `X = 1`, unit conductances and
+permeabilities and zero pumps. Its valences `-1` and `-1 / 2` exercise the
+negative monovalent and fractional branches, with `ξ = 17 / 5` and `4`,
+`D = 16 / 5` and `4`, and potentials `log (2 / 5)` and `log (1 / 2) ≠ 0`.
+No checked compartment reproduces the bath.
 -/
 
 namespace DomainsTest.Biology.PassiveDonnanEquilibrium
@@ -516,5 +521,118 @@ private theorem test2_potential_1 : ∃ sEq : State,
   rw [hval]
   rw [Real.log_ne_zero]
   refine ⟨by norm_num, by norm_num, by norm_num⟩
+
+/-- Negative compartment valences with a bath impermeant valence of `1 / 2`. -/
+private noncomputable def testParams3 : Parameters where
+  R := 1
+  T := 1
+  F := 1
+  bath := fun i => if i = 2 then 4 else 1
+  Y := 4
+  zY := 1 / 2
+  O := 10
+  X := fun _ => 1
+  z := fun j => if j = 0 then -1 else -1 / 2
+  g := fun _ _ => 1
+  ν := fun _ => 1
+  pumpRate := fun _ => 0
+
+private theorem test3_bath_pos : ∀ i, 0 < testParams3.bath i := by
+  intro i
+  fin_cases i <;> norm_num [testParams3]
+
+private theorem test3_neutral :
+    (∑ i, ionValence i * testParams3.bath i) + testParams3.zY * testParams3.Y = 0 := by
+  norm_num [Fin.sum_univ_three, ionValence, testParams3]
+
+private theorem test3_osmolarity :
+    testParams3.O = (∑ i, testParams3.bath i) + testParams3.Y := by
+  norm_num [Fin.sum_univ_three, testParams3]
+
+private theorem test3_passive : Passive testParams3 := by
+  norm_num [Passive, TwoPositive, testParams3]
+
+private theorem test3_applies :
+    4 * ceqSq testParams3 < testParams3.O ^ 2
+      ∧ (∀ j, 0 < xi testParams3 j)
+      ∧ ∃ sEq : State, IsEquilibrium testParams3 sEq ∧ ∀ j : Fin 2,
+        0 < denominator testParams3 j
+          ∧ testParams3.X j / volume sEq j = xi testParams3 j
+          ∧ concentration sEq j 2 = denominator testParams3 j / 2
+          ∧ concentration sEq j 0
+            = 2 * testParams3.bath 0 * testParams3.bath 2 / denominator testParams3 j
+          ∧ concentration sEq j 1
+            = 2 * testParams3.bath 1 * testParams3.bath 2 / denominator testParams3 j
+          ∧ volume sEq j = testParams3.X j / xi testParams3 j
+          ∧ potential sEq j = testParams3.R * testParams3.T / testParams3.F *
+            Real.log (denominator testParams3 j / (2 * testParams3.bath 2)) :=
+  passive_donnan_equilibrium testParams3 one_pos one_pos one_pos test3_bath_pos
+    (by norm_num [testParams3]) test3_neutral test3_osmolarity
+    (by intro j; norm_num [testParams3]) test3_passive
+
+private theorem test3_xi0 : xi testParams3 0 = 17 / 5 := by
+  norm_num [xi, ceqSq, testParams3]
+
+private theorem test3_xi1 : xi testParams3 1 = 4 := by
+  have hsqrt : Real.sqrt 49 = (7 : ℝ) := by
+    rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
+    norm_num
+  norm_num [xi, ceqSq, testParams3, hsqrt]
+
+private theorem test3_denominator0 :
+    denominator testParams3 0 = 4 * ceqSq testParams3 / testParams3.O
+      ∧ denominator testParams3 0 = 16 / 5 := by
+  rw [denominator, test3_xi0]
+  norm_num [ceqSq, testParams3]
+
+private theorem test3_denominator1 : denominator testParams3 1 = 4 := by
+  rw [denominator, test3_xi1]
+  norm_num [testParams3]
+
+/-- The theorem's equilibrium values for the negative monovalent compartment. -/
+private theorem test3_eq_values_0 : ∃ sEq : State,
+    IsEquilibrium testParams3 sEq
+      ∧ testParams3.X 0 / volume sEq 0 = 17 / 5
+      ∧ concentration sEq 0 2 = 8 / 5
+      ∧ concentration sEq 0 0 = 5 / 2
+      ∧ concentration sEq 0 1 = 5 / 2
+      ∧ potential sEq 0 = Real.log (2 / 5) := by
+  obtain ⟨-, -, sEq, hEq, hj⟩ := test3_applies
+  obtain ⟨-, hX, hcCl, hcNa, hcK, -, hV⟩ := hj 0
+  refine ⟨sEq, hEq, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hX, test3_xi0]
+  · rw [hcCl, test3_denominator0.2]
+    norm_num
+  · rw [hcNa, test3_denominator0.2]
+    norm_num [testParams3]
+  · rw [hcK, test3_denominator0.2]
+    norm_num [testParams3]
+  · rw [hV, test3_denominator0.2]
+    norm_num [testParams3]
+
+/-- The theorem's equilibrium values for `z = -1 / 2`, whose quarter-discriminant is `49`. -/
+private theorem test3_eq_values_1 : ∃ sEq : State,
+    IsEquilibrium testParams3 sEq
+      ∧ testParams3.X 1 / volume sEq 1 = 4
+      ∧ concentration sEq 1 2 = 2
+      ∧ concentration sEq 1 0 = 2
+      ∧ concentration sEq 1 1 = 2
+      ∧ potential sEq 1 = Real.log (1 / 2)
+      ∧ potential sEq 1 ≠ 0 := by
+  obtain ⟨-, -, sEq, hEq, hj⟩ := test3_applies
+  obtain ⟨-, hX, hcCl, hcNa, hcK, -, hV⟩ := hj 1
+  have hval : potential sEq 1 = Real.log (1 / 2) := by
+    rw [hV, test3_denominator1]
+    norm_num [testParams3]
+  refine ⟨sEq, hEq, ?_, ?_, ?_, ?_, hval, ?_⟩
+  · rw [hX, test3_xi1]
+  · rw [hcCl, test3_denominator1]
+    norm_num
+  · rw [hcNa, test3_denominator1]
+    norm_num [testParams3]
+  · rw [hcK, test3_denominator1]
+    norm_num [testParams3]
+  · rw [hval, Real.log_ne_zero]
+    norm_num
 
 end DomainsTest.Biology.PassiveDonnanEquilibrium

@@ -165,8 +165,8 @@ private theorem ionValence_one : ionValence 1 = (1 : ℝ) := ite_eq_right (by de
 /-- Chloride has valence `−1`. -/
 private theorem ionValence_two : ionValence 2 = (-1 : ℝ) := ite_eq_left rfl
 
-/-- From positive bath data, the bath osmolarity and `C_eq²` are positive and
-`4 C_eq² < O_e²`. -/
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y`, the bath
+osmolarity `O_e` and `C_eq²` are positive and `4 C_eq² < O_e²`. -/
 private theorem bath_facts (p : Parameters) (hBath : ∀ i, 0 < p.bath i) (hY : 0 < p.Y)
     (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) :
     0 < p.O ∧ 0 < ceqSq p ∧ 4 * ceqSq p < p.O ^ 2 := by
@@ -190,8 +190,8 @@ private theorem bath_facts (p : Parameters) (hBath : ∀ i, 0 < p.bath i) (hY : 
     ring
   linarith
 
-/-- When `4 C_eq² < O_e²` and `1 - z_j² > 0`, the discriminant of the `ξ` quadratic
-is below `O_e²`. -/
+/-- When `4 C_eq² < O_e²` and `1 - z_j² > 0`, the quarter-discriminant
+`Δ = 4 (1 - z_j²) C_eq² + z_j² O_e²` is below `O_e²`. -/
 private theorem delta_lt_of_pos (p : Parameters) (hCO : 4 * ceqSq p < p.O ^ 2)
     (j : Fin 2) (ha : 0 < 1 - p.z j ^ 2) :
     4 * (1 - p.z j ^ 2) * ceqSq p + p.z j ^ 2 * p.O ^ 2 < p.O ^ 2 := by
@@ -199,8 +199,8 @@ private theorem delta_lt_of_pos (p : Parameters) (hCO : 4 * ceqSq p < p.O ^ 2)
   have heq : (1 - p.z j ^ 2) * p.O ^ 2 + p.z j ^ 2 * p.O ^ 2 = p.O ^ 2 := by ring
   linarith
 
-/-- When `4 C_eq² < O_e²` and `1 - z_j² < 0`, the discriminant of the `ξ` quadratic
-exceeds `O_e²`. -/
+/-- When `4 C_eq² < O_e²` and `1 - z_j² < 0`, the quarter-discriminant
+`Δ = 4 (1 - z_j²) C_eq² + z_j² O_e²` exceeds `O_e²`. -/
 private theorem osq_lt_delta_of_neg (p : Parameters) (hCO : 4 * ceqSq p < p.O ^ 2)
     (j : Fin 2) (ha : 1 - p.z j ^ 2 < 0) :
     p.O ^ 2 < 4 * (1 - p.z j ^ 2) * ceqSq p + p.z j ^ 2 * p.O ^ 2 := by
@@ -210,8 +210,8 @@ private theorem osq_lt_delta_of_neg (p : Parameters) (hCO : 4 * ceqSq p < p.O ^ 
       = (p.z j ^ 2 - 1) * (p.O ^ 2 - 4 * ceqSq p) := by ring
   linarith
 
-/-- When `C_eq² ≥ 0` and `1 - z_j² ≥ 0`, the discriminant of the `ξ` quadratic is
-nonnegative. -/
+/-- When `C_eq² ≥ 0` and `1 - z_j² ≥ 0`, the quarter-discriminant
+`Δ = 4 (1 - z_j²) C_eq² + z_j² O_e²` is nonnegative. -/
 private theorem delta_nonneg_of_pos (p : Parameters) (hC : 0 ≤ ceqSq p)
     (j : Fin 2) (ha : 0 ≤ 1 - p.z j ^ 2) :
     0 ≤ 4 * (1 - p.z j ^ 2) * ceqSq p + p.z j ^ 2 * p.O ^ 2 := by
@@ -301,8 +301,8 @@ private theorem quad_relation (p : Parameters) (hBath : ∀ i, 0 < p.bath i)
       field_simp
     linear_combination hmem
 
-/-- When `Δ ≥ 0`, the discriminant factors as
-`(√Δ - z_j O_e) (√Δ + z_j O_e) = 4 (1 - z_j²) C_eq²`. -/
+/-- For the quarter-discriminant `Δ = 4 (1 - z_j²) C_eq² + z_j² O_e²`,
+`(√Δ - z_j O_e) (√Δ + z_j O_e) = Δ - z_j² O_e² = 4 (1 - z_j²) C_eq²` when `Δ ≥ 0`. -/
 private theorem disc_factored (p : Parameters) (j : Fin 2)
     (hΔ : 0 ≤ 4 * (1 - p.z j ^ 2) * ceqSq p + p.z j ^ 2 * p.O ^ 2) :
     (Real.sqrt (4 * (1 - p.z j ^ 2) * ceqSq p + p.z j ^ 2 * p.O ^ 2) - p.z j * p.O)
