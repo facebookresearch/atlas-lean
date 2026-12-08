@@ -25724,6 +25724,7 @@
   "WantedExt/Biology/SegregatedTravellingWaveWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SelectedMeansWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SelkovUnboundedOscillationsWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Selkov glycolytic oscillator"},
+  "WantedExt/Biology/SemiDiscreteSISExtinctionWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic differential equation models"},
   "WantedExt/Biology/SequenceCenterGaussianMixtureWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/SexBiasedAdmixturePulseWanted": {"to": "Biology/population-structure", "title": "Diversity and ancestry of admixed populations"},
   "WantedExt/Biology/ShapeConformationalRatioWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Probing data soft constraints in RNA folding"},
