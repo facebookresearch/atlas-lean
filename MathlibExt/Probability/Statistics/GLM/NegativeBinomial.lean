@@ -212,9 +212,10 @@ theorem hasDerivAt_nbKernelMean {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ) (y :
     field_simp
     ring
 
-/-- The mean-scale second derivative: for `θ > 0` and `μ > 0`, the derivative of
-`θ (y - μ) / (μ (θ + μ))` is `-y / μ² + (y + θ) / (θ + μ)²`. Unlike the log-link second derivative
-`-nbObsWeight θ y η` it is not sign-definite: it is positive at `y = 0`. -/
+/-- **Mean-scale negative binomial second derivative.** For $\theta > 0$, $\mu > 0$ and real $y$,
+the derivative in $\mu$ of $\theta(y - \mu)/(\mu(\theta + \mu))$ is
+$-y/\mu^2 + (y + \theta)/(\theta + \mu)^2$. For the count $y = 0$ the mean-scale kernel is not
+concave; see `not_concaveOn_nbKernelMean_zero`. -/
 theorem hasDerivAt_nbKernelMean_deriv {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ) (y : ℝ) :
     HasDerivAt (fun μ => θ * (y - μ) / (μ * (θ + μ))) (-y / μ ^ 2 + (y + θ) / (θ + μ) ^ 2) μ := by
   have hpos : 0 < θ + μ := by linarith

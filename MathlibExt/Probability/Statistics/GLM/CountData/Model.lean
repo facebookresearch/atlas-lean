@@ -468,10 +468,16 @@ theorem log_countPMF_negBinomial (hM : M.Valid) {g : G} {θ : ℝ}
     exact h
   rw [countPMF, hg, pmf_negBinomial, mean_eq_exp hM g hj, log_negBinomialReal_exp hθ]
 
-/-- **The gene-wise likelihood is a negative binomial regression.** For a negative binomial
-gene with shape `θ` and positive library sizes, the log-likelihood of the gene's counts is a
-rate-free constant plus `nbLogLik θ X o y β` with the condition design `X`, offsets
-`oⱼ = log (librarySize j)`, responses `yⱼ = Y g j` and coefficients `β c = log (rate g c)`. -/
+/-- **The unitwise likelihood is a negative binomial regression.** Consider a count-matrix model for
+units $g$, samples $j$ and conditions $c$: each sample $j$ is a replicate of a condition $c(j)$ with
+exposure (size factor) $s_j \ge 0$, each unit $g$ has a valid count law $L_g$ (Poisson, or negative
+binomial with positive shape) and a rate $\lambda_{g,c} > 0$ in each condition, and the count
+$Y_{gj}$ has law $L_g$ at mean $\mu_{gj} = s_j\lambda_{g,c(j)}$. If there are finitely many samples
+and conditions, $L_g$ is negative binomial with shape $\theta$ and all exposures are positive, then
+$\sum_j\log p_{gj}(Y_{gj})$, where $p_{gj}$ is the mass function of $L_g$ at mean $\mu_{gj}$, equals
+a term free of the rates plus the negative binomial regression log-likelihood with shape $\theta$,
+the condition design matrix, offsets $\log s_j$, responses $Y_{gj}$ and coefficients
+$\beta_c = \log\lambda_{g,c}$. -/
 theorem sum_log_countPMF_eq_nbLogLik [Fintype J] [Fintype C] [DecidableEq C] (hM : M.Valid)
     {g : G} {θ : ℝ} (hg : M.law g = negBinomial θ) (hs : ∀ j, 0 < M.librarySize j)
     (Y : G → J → ℕ) :
