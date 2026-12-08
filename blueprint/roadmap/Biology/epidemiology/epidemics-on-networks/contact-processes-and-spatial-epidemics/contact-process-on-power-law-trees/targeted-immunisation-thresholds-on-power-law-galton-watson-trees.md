@@ -11,11 +11,7 @@
 3. If $\tau \in (2.5,3]$, for every $\delta > 0$ there are $\rho_1,\rho_2 > 0$ with $P^T_{\mathrm{surv}} = O\bigl(e^{-\lambda^{-2+\delta}}\bigr)$ for $T \le \rho_1\lambda^{-2}\log(1/\lambda)$, and $P^T_{\mathrm{surv}} = \Theta\bigl(\lambda^{2\tau-4}/\log^{\tau-2}(1/\lambda)\bigr)$ for $T \ge \rho_2\lambda^{-2}\log(1/\lambda)$.
 4. If $\tau > 3$, for every $C > 0$ there are $\rho_1,\rho_2 > 0$ with $P^T_{\mathrm{surv}} = O(\lambda^{C})$ for $T \le \rho_1\lambda^{-2}\log^2(1/\lambda)$, and $P^T_{\mathrm{surv}} = \Theta\bigl(\lambda^{2\tau-4}/\log^{2\tau-4}(1/\lambda)\bigr)$ for $T \ge \rho_2\lambda^{-2}\log^2(1/\lambda)$.
 
-## Expansion
-
-Proof prerequisites:
-
-- [Galton–Watson extinction criterion](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
+In each item, the constants implicit in $\Theta$ and $O$, and in items 2–4 also $\rho_1$ and $\rho_2$, are fixed before $T$: they depend neither on $T$ nor on whether immunisation or truncation is used. How small $\lambda$ must be may depend on $T$ and on the intervention; each bound then holds at every such $\lambda$ at which $T(\lambda)$ satisfies its condition.
 
 ## Sources
 
