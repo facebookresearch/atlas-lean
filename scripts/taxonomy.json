@@ -15605,6 +15605,7 @@
   "Domains/Biology/StatisticalGenetics/ActualRelationship": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "Domains/Biology/StatisticalGenetics/AllelicFoldChange": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "Domains/Biology/StatisticalGenetics/AssociationTests/BeaconMembership": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "Domains/Biology/StatisticalGenetics/BayesABPriors": {"to": "Biology/quantitative-genetics", "title": "Bayesian-alphabet priors for marker effects", "folder": "bayesian-alphabet-marker-effect-priors"},
   "Domains/Biology/StatisticalGenetics/BernsteinABOSqrtEstimates": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
   "Domains/Biology/StatisticalGenetics/BernsteinABOTwoLocusConstraint": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
   "Domains/Biology/StatisticalGenetics/Breeder": {"to": "Biology/quantitative-genetics", "title": "Breeder's equation"},
