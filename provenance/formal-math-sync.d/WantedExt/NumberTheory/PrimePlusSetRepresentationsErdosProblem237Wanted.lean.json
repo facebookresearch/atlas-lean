@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PrimePlusSetRepresentationsErdosProblem237Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1bd4f4928d1a47353008b3023fc71578ff1c491fddc829c0c497a5bd0d628b25", "rationale": "ATLAS-side docstring edit not in formal-math: the primePlusSetRepresentationsUnbounded_holds docstring now states the c log N growth hypothesis of the statement before citing Chen and Ding's theorem for every infinite set, with its publication in C. R. Math. 360 (2022). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b08099baa0f77624a69abcd2308e071cb5e454473682ad5bf500daa31710a387"}
+  ]
+}

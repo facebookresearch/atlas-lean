@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/DihedralQuandleRackHomologyAMR103Problem0108Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49a38922842bae600a35d8763bd4155ced9ba2d0ee92e928f808a960200b34bb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5c7392ff237aab43aadfe3d8b20571871ac637cf7dc8e079f74981e06864de70"}
+  ]
+}
