@@ -153,9 +153,8 @@ theorem substring_specification (w : Word) (i n : ℤ) :
     refine ⟨u, substr w i n, t, he, ?_, ?_, rfl⟩
     · rw [hu]
       exact Int.toNat_of_nonneg h₀
-    · have h2 : ((w.length - i.toNat : ℕ) : ℤ) = (w.length : ℤ) - i := by
-        rw [Nat.cast_sub (by omega), Int.toNat_of_nonneg h₀]
-      rw [hv, Nat.cast_min, h2, Int.toNat_of_nonneg hn.le]
+    · rw [hv]
+      omega
   · intro h
     change substr w i 1 = []
     rcases h with h | h
