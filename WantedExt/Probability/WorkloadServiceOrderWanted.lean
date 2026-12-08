@@ -56,7 +56,9 @@ has a time-independent marginal law, every discipline has the same time-independ
 nonnegative mean. No finite-mean assumption is needed. Deterministic queues are the instance of a
 one-point probability space.
 
-Source: I. Adan and J. Resing, *Queueing Systems*, Section 9.4,
+Adan and Resing, *Queueing Systems* (26 March 2015), §9.4, after (9.8), give the workload
+observation for a stable single-server queue with nonpreemptive service and selection independent
+of service times. Here the aggregate balance also permits preemption without lost work.
 https://www.win.tue.nl/~iadan/queueing.pdf. -/
 public theorem_wanted workloadIndependentOfServiceOrder
     {Ω ι : Type*} [MeasurableSpace Ω] [Countable ι]

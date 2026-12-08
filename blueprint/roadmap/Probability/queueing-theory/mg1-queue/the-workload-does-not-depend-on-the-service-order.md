@@ -6,6 +6,10 @@ Let `$V(t)$` be the amount of work in the system at time `$t$`, the sum of the r
 
 In particular the busy periods, and the mean amount of work in a stationary queue, do not depend on the order of service. Busy periods are the connected components of the set of nonnegative times with positive workload. For the mean conclusion, it suffices that the first discipline’s workload has the same marginal law at every nonnegative time as at time zero. The mean is the extended nonnegative expectation, possibly infinite; every discipline has this same mean at every nonnegative time.
 
+## Remarks
+
+The source's claims beyond the statement above. Adan and Resing, *Queueing Systems* (26 March 2015), §9.4, p. 93: ‘Customers enter service in an order independent of their service times and they may not be interrupted during their service.’
+
 ## Sources
 
 - I. Adan and J. Resing, *Queueing Systems*, lecture notes, Eindhoven University of Technology, <https://www.win.tue.nl/~iadan/queueing.pdf>, Section 9.4 (the observation that the amount of work in the system does not depend on the order in which customers are served).
