@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SGroupNotOrderableKourovka1Problem47Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2bbb2eedd12699d187921b9d3d34b2a1fb38295da66c9c078a02754bdda2f4eb", "rationale": "Meta header and attribution port notice added; IsSGroup replaced by the shared StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49Wanted.IsSGroup (IsStrictlyIsolated of the identity subgroup) with doc updated; body otherwise identical to upstream at the pin. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
