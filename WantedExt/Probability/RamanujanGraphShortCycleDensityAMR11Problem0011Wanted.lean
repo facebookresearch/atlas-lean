@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.RamanujanGraphShortCycleDensityAMR11Problem0011
 
 /-!
 Source: M. Abért, Some questions (2010), Question 11, https://www.renyi.hu/~abert/questions.pdf.
-UnsolvedMath record UM-01200011 (`AMR-011-0011`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-01200011 (`AMR-011-0011`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G` is a connected, infinite, `d`-regular simple graph. Simple random walk from `o` is at `y` at
 time `n` with probability `(number of walks of length n from o to y) / dⁿ`, and the spectral radius
