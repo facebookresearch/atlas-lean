@@ -2221,6 +2221,7 @@
   "WantedExt/EarthScience/StommelGyreWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Wind-driven gyres and thermohaline circulation"},
   "WantedExt/EarthScience/StommelReducedDynamicsWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Wind-driven gyres and thermohaline circulation"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
+  "WantedExt/Economics/MultisectorGrowthCarbonExternalityWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/BayesianSmoothnessWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
