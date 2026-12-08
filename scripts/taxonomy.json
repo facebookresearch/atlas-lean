@@ -28002,6 +28002,7 @@
   "WantedExt/ComputerScience/PartiallyPersistentLinkedStructuresWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Advanced data structures"},
   "WantedExt/ComputerScience/PatternAvoidanceWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Pattern-Avoiding Access in Binary Search Trees", "folder": "pattern-avoiding-bst-access"},
   "WantedExt/ComputerScience/PermutationInvariantLearnersWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
+  "WantedExt/ComputerScience/PivotalCoalitionsWanted": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
   "WantedExt/ComputerScience/PlaintextIntegrityWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric Encryption Security Notions"},
   "WantedExt/ComputerScience/PlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
