@@ -9,9 +9,9 @@ Let the equations of motion of an $n$-joint robot be $\tau = M(\theta)\ddot\thet
 2. **Regularity.** $f$ and $G$ are continuously differentiable, hence locally Lipschitz. For every initial state and every piecewise-continuous torque signal there is a unique maximal solution, and for every locally Lipschitz feedback $\tau = k(x)$ the closed loop $\dot x = f(x) + G(x)k(x)$ is a locally Lipschitz ordinary differential equation.
 3. **Equilibria.** For a constant torque $\tau_0$, the equilibria are exactly the states $(\theta^\ast, 0)$ with $h(\theta^\ast, 0) = \tau_0$; with $h(\theta, 0) = g(\theta)$ the gravity torque, holding a configuration at rest needs exactly the gravity torque $g(\theta^\ast)$.
 
-**Proof.** Part 1 is the forward-dynamics identity $\ddot\theta = M(\theta)^{-1}(\tau - h(\theta, \dot\theta))$, valid because $M(\theta)$ is invertible. For part 2, $\theta \mapsto M(\theta)^{-1}$ is continuously differentiable by the adjugate formula, since $\det M(\theta) > 0$, and products and sums of continuously differentiable maps are continuously differentiable; a continuously differentiable map is locally Lipschitz, and existence and uniqueness of maximal solutions follow from the theory of locally Lipschitz equations, applied on the successive intervals where the torque is continuous and glued at the breakpoints. For part 3, $\dot x = 0$ means $\omega = 0$ and $M(\theta^\ast)^{-1}(\tau_0 - h(\theta^\ast, 0)) = 0$.
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): maximal solutions of locally Lipschitz right-hand sides
 
@@ -21,4 +21,4 @@ Let the equations of motion of an $n$-joint robot be $\tau = M(\theta)\ddot\thet
 
 ## Sources
 
-- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017 (preprint, <http://modernrobotics.org>), Chapter 8: the equations of motion (8.1) with a symmetric positive-definite mass matrix and the lumped term $h(\theta, \dot\theta)$, and the forward dynamics (8.2), $\ddot\theta = M^{-1}(\theta)(\tau - h(\theta, \dot\theta))$ (p. 271). The state-space form, its regularity and the equilibrium condition are derived on the page.
+- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017 (preprint, <http://modernrobotics.org>), Chapter 8: the equations of motion (8.1) with a symmetric positive-definite mass matrix and the lumped term $h(\theta, \dot\theta)$, and the forward dynamics (8.2), $\ddot\theta = M^{-1}(\theta)(\tau - h(\theta, \dot\theta))$ (p. 271). Equations (8.1)–(8.2) supply the equations of motion and forward acceleration; the state-space, regularity and equilibrium conclusions are not stated in those equations.
