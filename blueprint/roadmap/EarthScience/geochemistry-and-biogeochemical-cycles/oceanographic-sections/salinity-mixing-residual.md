@@ -14,22 +14,14 @@ $$
 
 The A fraction is $1-f_B$. The fractions are dimensionless; the prediction and residual have the tracer's units. Negative $R$ means *less than the prediction*, not a negative concentration or a measured removal rate.
 
-## Where the line comes from
+## Expansion
 
-Let $m_A,m_B\ge 0$ be the two source-water masses. The bottle represents a closed parcel: no other water enters, and none is lost between mixing and sampling. Its positive total mass is therefore $M=m_A+m_B$. Conservation of salt gives $MS=m_A S_A+m_B S_B$. Divide by $M$, set $f_B=m_B/M$, subtract $S_A$ and divide by the nonzero $S_B-S_A$. This is the [two-weight inverse from a mean](../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-eq.md) with $m_1=S_B$, $m_2=S_A$ and $\mu=S$ in that result's notation. Its [uniqueness](../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-unique.md) is algebraic; there is no isotope-abundance assumption about seawater. If the tracer amount is also conserved, its balance is $MC_{\rm obs}=m_A C_A+m_B C_B$. Dividing by the **same** $M$ gives $R=0$. Compare the [ideal mixer](../../../Chemistry/amounts-and-stoichiometry/process-material-balances/ideal-mixer-and-nonselective-splitter.md): it weights inlet compositions by steady mass flows; the bottle weights here are parcel masses.
-
-At either endpoint the prediction is that endpoint's tracer value. Relabel the two sources if their salinities are in the opposite order. If salinities coincide, salinity cannot identify the fraction: all fractions give the same salinity. Outside the interval there is no nonnegative two-source split with those salinities; do not clip an extrapolated fraction and call it a fit. Equal tracer concentrations, in contrast, simply give a constant prediction.
-
-## What a residual tests
-
-With exact values, a nonzero residual rules out the **joint** model: these two representative, stable endmembers and no third source, no gain or loss of water after mixing, conservative salt and tracer on the stated mass basis, and the stated measurements. It does not single out which premise failed. With measured values, compare departures with uncertainty in the bottle **and** both endmembers before claiming an inconsistency. Agreement is necessary under the model, not proof that no other source or process was present.
-
-## Depends on
+Statement prerequisites:
 
 - [Mass fraction of a solute](../../../Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/mass-fraction.md).
 - [Recover two normalized weights from their mean](../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-eq.md).
 
-## Proof depends on
+Proof prerequisites:
 
 - [Mass fraction of a solute](../../../Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/mass-fraction.md).
 - [Recover two normalized weights from their mean](../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-eq.md).
