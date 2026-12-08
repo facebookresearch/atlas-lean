@@ -1,4 +1,4 @@
-# Negative resolution of the von Neumann-Day problem
+# A finitely presented torsion-free non-amenable group without free subgroups of rank two
 
 There exists a discrete group (in fact, a finitely presented torsion-free group) that admits no left-invariant mean yet contains no subgroup isomorphic to the free group $F_2$ of rank $2$.
 
@@ -7,14 +7,13 @@ There exists a discrete group (in fact, a finitely presented torsion-free group)
 1. $G$ admits no left-invariant mean (is non-amenable); and
 2. $G$ contains no subgroup isomorphic to the free group $F_2$ of rank $2$.
 
-**Proof.** Take $G = G_0$, the Lodha–Moore group of piecewise projective homeomorphisms. By the finite presentation and non-freeness theorem for $G_0$, $G_0$ is finitely presented, torsion-free, and contains no subgroup isomorphic to $F_2$; by the non-amenability theorem for $G_0$, $G_0$ admits no left-invariant mean. (For periodic counterexamples without finite presentation, Ol'shanskii's non-amenable Tarski monster and Adyan's non-amenable free Burnside groups $B(2, n)$ for odd $n \ge 665$ likewise admit no left-invariant mean and contain no copy of $F_2$; for a finitely presented counterexample with torsion, see Ol'shanskii–Sapir.)
-
 ## Depends on
 
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 - [Free group](../../../free-groups/free-group.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Finitely generated group](../../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Finitely presented group](../../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Proof depends on
 

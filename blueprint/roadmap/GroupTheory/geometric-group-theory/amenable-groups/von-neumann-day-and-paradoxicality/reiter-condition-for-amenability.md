@@ -10,8 +10,6 @@ $$
 
 where $(g \cdot f)(x) = f(g^{-1}x)$.
 
-**Proof outline.** Given condition $(P_1)$, any weak-$*$ cluster point in $\ell^\infty(G, \mathbb{R})'$ of the net of probability densities $f \in \ell^1(G)$ (viewing $\ell^1(G) \hookrightarrow \ell^\infty(G)'$) is a left-invariant mean on $G$ by Banach–Alaoglu. Conversely, given a left-invariant mean $m$ and a finite subset $F \subseteq G$, weak-$*$ density of finitely supported probability densities yields a net $(f_\alpha)$ of nonnegative unit vectors in $\ell^1(G)$ such that the tuple $(g \cdot f_\alpha - f_\alpha)_{g \in F}$ converges weakly to $0$ in the product Banach space $\bigoplus_{g \in F} \ell^1(G)$. By Mazur's lemma (Hahn–Banach separation for convex sets), $0$ lies in the norm closure of the convex hull of $\{(g \cdot f_\alpha - f_\alpha)_{g \in F}\}$, producing a single convex combination $f$ with $\|g \cdot f - f\|_1 < \varepsilon$ for all $g \in F$ simultaneously, establishing $(P_1)$. Equivalence between $(P_1)$ and $(P_p)$ for $1 < p < \infty$ follows from the Mazur-map inequalities $|a^p - b^p| \ge |a - b|^p$ and $|a^p - b^p| \le p |a - b|(a^{p-1} + b^{p-1})$ for $a, b \ge 0$ combined with Hölder's inequality.
-
 ## Depends on
 
 - [Left-invariant mean on a group](../left-invariant-mean.md)

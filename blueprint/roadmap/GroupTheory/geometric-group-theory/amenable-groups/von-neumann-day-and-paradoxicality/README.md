@@ -18,4 +18,4 @@ Tarski's equidecomposability semigroup and extension theorem, k-paradoxical deco
 - [Lodha-Moore group of piecewise projective homeomorphisms](lodha-moore-piecewise-projective-group.md)
 - [The Lodha-Moore group is finitely presented, torsion-free, and has no free subgroup](lodha-moore-group-is-finitely-presented-and-torsion-free.md)
 - [Non-amenability of the Lodha-Moore group](lodha-moore-group-is-non-amenable.md)
-- [Negative resolution of the von Neumann-Day problem](von-neumann-day-problem-negative-resolution.md)
+- [A finitely presented torsion-free non-amenable group without free subgroups of rank two](von-neumann-day-problem-negative-resolution.md)
