@@ -4,11 +4,11 @@ Let $\mathcal{R}$ be the hyperfinite $\mathrm{II}_1$ factor and $\mathcal{R}^\om
 
 ## Remarks
 
-**The source's version.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: "Following work of (Fritz, Rev. Math. Phys. 2012) and (Junge et al., J. Math. Phys. 2011) our results provide a refutation of Connes' embedding conjecture from the theory of von Neumann algebras." The source is an unrefereed preprint. The authors' arXiv comment for v4 includes: "Final version, accepted to Annals of Mathematics."
+**The source's version.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: "Following work of (Fritz, Rev. Math. Phys. 2012) and (Junge et al., J. Math. Phys. 2011) our results provide a refutation of Connes' embedding conjecture from the theory of von Neumann algebras." The source is a preprint; no published version is listed.
 
 ## Sources
 
 - Alain Connes, "Classification of injective factors. Cases II_1, II_infinity, III_lambda, lambda not 1", Annals of Mathematics 104 (1976).
 - Narutaka Ozawa, "About the Connes embedding conjecture: algebraic approaches", Japanese Journal of Mathematics 8 (2013).
-- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", preprint arXiv:2001.04383v4 (dated 16 October 2026), abstract and comments, <https://arxiv.org/abs/2001.04383v4>. The source is an unrefereed preprint.
-- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", Communications of the ACM 64(11) (2021), Research Highlights, <https://cacm.acm.org/research/mip-re/>: a summary of the preprint.
+- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", preprint arXiv:2001.04383v4 (dated 16 October 2026), abstract, <https://arxiv.org/abs/2001.04383v4>. The source is a preprint; no published version is listed.
+- Zhengfeng Ji, Anand Natarajan, Thomas Vidick, John Wright, Henry Yuen, "MIP* = RE", Communications of the ACM 64(11) (2021), Research Highlights, <https://cacm.acm.org/research/mip-re/>: a summary of the preprint, under the co-chairs' note "The following paper is unusual in that it is still under review." (emphasis not reproduced).
