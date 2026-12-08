@@ -7,3 +7,5 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 - [T-duality of the compactified closed string spectrum](t-duality-of-the-compactified-closed-string.md)
 - [Partons and quantum chromodynamics](partons-and-quantum-chromodynamics/README.md)
 - [Quantum electrodynamics](quantum-electrodynamics/README.md)
+- [Fusion and modular tensor categories](fusion-and-modular-tensor-categories/README.md)
+- [Module categories and Morita equivalence](module-categories-and-morita-equivalence/README.md)
