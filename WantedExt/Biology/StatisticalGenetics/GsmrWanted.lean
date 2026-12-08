@@ -37,13 +37,21 @@ namespace WantedExt.Biology.StatisticalGenetics.GsmrWanted
 
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
 
-/-- The source's diagonal delta-method covariance entry, evaluated at the marginal effects
-`bX`, `bY`, with sampling variances `vX`, `vY`. -/
+/-- The diagonal entry of the GSMR covariance matrix for SNP `i`:
+`(bY i / bX i) ^ 2 * (vX i / bX i ^ 2 + vY i / bY i ^ 2 - vX i ^ 2 / bX i ^ 4)`, where `bX`, `bY`
+are the marginal effects on the exposure and the outcome and `vX`, `vY` their sampling variances,
+with `x / 0 = 0`. This is the `i`-th diagonal element of `V` in Zhu et al. (2018), Methods ("The
+GSMR method"), which the source writes for nonzero effects. -/
 noncomputable def gsmrDiag {m : ℕ} (bX bY vX vY : Fin m → ℝ) (i : Fin m) : ℝ :=
   (ratioEstimate bX bY i) ^ 2 * (vX i / bX i ^ 2 + vY i / bY i ^ 2 - (vX i) ^ 2 / bX i ^ 4)
 
-/-- The source's off-diagonal delta-method covariance entry, using reference-panel LD
-correlations `r`. -/
+/-- The off-diagonal entry of the GSMR covariance matrix for SNPs `i`, `j`: writing
+`q k = bY k / bX k`, it is `r i j * √(vY i * vY j) / (bX i * bX j) +
+q i * q j * (r i j * √(vX i * vX j) / (bX i * bX j) - vX i * vX j / (bX i ^ 2 * bX j ^ 2))`,
+where `r i j` is the reference-panel LD correlation, `bX`, `bY` the marginal effects on the exposure
+and the outcome and `vX`, `vY` their sampling variances, with `x / 0 = 0` and `√t = 0` for `t < 0`.
+This is the `ij`-th element of `V` in Zhu et al. (2018), Methods ("The GSMR method"), which the
+source writes for nonzero effects. -/
 noncomputable def gsmrOffDiag {m : ℕ} (bX bY vX vY : Fin m → ℝ) (r : Fin m → Fin m → ℝ)
     (i j : Fin m) : ℝ :=
   r i j * Real.sqrt (vY i * vY j) / (bX i * bX j)
@@ -79,7 +87,10 @@ effects estimated by these same GWAS summaries, and `vX`, `vY` are their samplin
 The covariance is evaluated at `observed` and then held fixed; the mean vector consists of
 the population single-SNP ratios. This defines the Gaussian working approximation rather
 than asserting Gaussianity or integrability of the actual noisy-denominator ratios. No
-quantitative approximation error or convergence rate is asserted. -/
+quantitative approximation error or convergence rate is asserted. Zhu et al. (2018), Methods ("The
+GSMR method"), state the approximation as `N(1 b_xy, V)`: one common causal effect `b_xy` as the
+mean of every ratio, with the entries of `V` written in the population effects; here the mean is the
+vector of population single-SNP ratios and `V` uses the observed estimates. -/
 noncomputable def gsmrRatioApprox {m : ℕ} {Ω : Type*} (βX βY : Fin m → ℝ)
     (bXhat bYhat : Ω → Fin m → ℝ) (vX vY : Fin m → ℝ) (r : Fin m → Fin m → ℝ)
     (observed : Ω) : Measure (EuclideanSpace ℝ (Fin m)) :=
@@ -89,13 +100,14 @@ noncomputable def gsmrRatioApprox {m : ℕ} {Ω : Type*} (βX βY : Fin m → �
 /-- **Generalized summary-data-based Mendelian randomization** (Zhu et al. 2018, "The GSMR
 method"), with a linked summary-data and causal model.
 
-In the population model `M`, `response x z u` is the outcome under joint interventions on
-exposure `x` and SNP values `z`. `hCausal` identifies `M.coefficient` as the constant exposure
-effect, `hNoPleiotropy` excludes direct SNP effects at fixed exposure, and `hObserved` links
-that response to the observed population. Instrument relevance, square integrability and
-independence from the residual provide the valid-instrument moment conditions. `βX`, `βY`
-are the population marginal regression effects. The independent GWAS vectors estimate these
-effects without bias, with the stated sampling variances and residual-LD covariances.
+In the population model `M`, `response x z u` is the outcome under joint interventions on exposure
+`x` and SNP values `z`. `hCausal` identifies `M.coefficient` as the constant exposure effect,
+`hNoPleiotropy` excludes direct SNP effects at fixed exposure, and `hObserved` links that response
+to the observed population. Instrument relevance, positive genotype variances, square integrability
+and independence from the residual provide the valid-instrument moment conditions. `βX`, `βY` are
+the population marginal regression effects. The independent GWAS vectors estimate these effects
+without bias, with the stated sampling variances and residual-LD covariances, where the LD matrix
+`r` is positive semidefinite with unit diagonal.
 
 The actual ratio vector is `R`. The modeled vector `ρ` is instead the coordinate vector in
 `gsmrRatioApprox`, the explicitly defined source working approximation for those summaries.
@@ -103,15 +115,23 @@ It has a common causal mean and the displayed delta-method covariance. The same 
 `V`, evaluated at `observed`, gives the reported estimate `gsmrEstimate V (R observed)`,
 working variance `gsmrVariance V` and statistic `gsmrStatistic V (R observed)`.
 
-The GLS mean, variance and null distribution below hold in the fixed-covariance Gaussian
-working experiment `W`. The chi-square law with one degree of freedom is expressed as the
-pushforward of `N(0, 1)` by squaring. These laws do not assert the exact sampling distribution
-under `μ` of the estimator that re-evaluates `V` at every random summary record.
+The GLS mean, variance and null distribution hold in the fixed-covariance Gaussian working
+experiment `W`. The chi-square law with one degree of freedom is expressed as the pushforward of
+`N(0, 1)` by squaring. These laws do not assert the exact sampling distribution under `μ` of the
+estimator that re-evaluates `V` at every random summary record.
 
 Nonempty finite SNPs, nonzero exposure associations, nonzero observed evaluation effects,
 and a positive semidefinite, invertible working covariance make the source formulas and
 standardization meaningful. The no-pleiotropy and independence premises do not claim that
 the actual ratios have expectations; the common expectation belongs to the approximation.
+
+Conclusions: each population ratio `βY j / βX j` equals `M.coefficient`; under `W` the coordinate
+vector `ρ` is Gaussian with every mean equal to `M.coefficient` and covariance matrix `V`;
+`gsmrEstimate V (R observed)` minimises `c ↦ (R observed - c 1)ᵀ V⁻¹ (R observed - c 1)`;
+`0 < gsmrVariance V`; under `W`, `gsmrEstimate V ρ` has mean `M.coefficient` and variance
+`gsmrVariance V`; if `M.coefficient = 0`, `gsmrZStatistic V ρ` has law `N(0, 1)` and
+`gsmrStatistic V ρ` has the law of the square of an `N(0, 1)` variable; and
+`gsmrStatistic V x = (gsmrZStatistic V x)²` for every `x`.
 
 Source: Z. Zhu, Z. Zheng, F. Zhang et al., "Causal associations between risk factors and
 common diseases inferred from GWAS summary data", Nature Communications (2018), Methods
