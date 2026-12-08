@@ -1,3 +1,4 @@
-# Lower Support Edge
+# Lower edge of the entropy window
 
-Lower edge of the nonnegative leading-order entropy window.
+The lower edge of the nonnegative leading-order
+entropy window.

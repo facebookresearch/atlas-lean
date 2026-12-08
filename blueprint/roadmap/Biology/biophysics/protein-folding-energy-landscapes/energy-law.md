@@ -1,3 +1,4 @@
-# Energy Law
+# Joint law of the non-native energies
 
-Joint law of the `M` non-native energies, with variance `ΔE ^ 2`.
+The law of `M` independent Gaussian energies of
+mean `E₀` and variance `ΔE ^ 2`.

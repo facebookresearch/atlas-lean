@@ -26,6 +26,7 @@ The identity uses that the trace is Markovian and time-homogeneous; for history-
 - [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 - [Causal trace](causal-trace.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
 
 ## Expansion
 

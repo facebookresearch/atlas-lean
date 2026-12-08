@@ -1,36 +1,25 @@
 # Wave speed of the one-equation thrombin model by the narrow reaction zone method
 
-**One-equation model.** When the activated factors V, VIII, IX, X, XI equilibrate quickly with thrombin, the coagulation cascade reduces to a scalar equation for the dimensionless thrombin concentration $u$. In the propagation phase, where activation of prothrombin by the prothrombinase complex dominates, it takes the form
+Let $n \ge 2$ be an integer, let $b, \sigma, D > 0$, and let $f(w) = b\,w^n(1-w) - \sigma w$ be the reaction term of $\partial_t u = D\,\Delta u + f(u)$. Let $w_* \in (0,1)$ satisfy $b\,w_*^{\,n-1}(1-w_*) = \sigma$, assume that every $w \in (0,1)$ with $b\,w^{n-1}(1-w) = \sigma$ satisfies $w \le w_*$, and assume $(n-1)/n < w_*$. Put
 
 $$
-\partial_t u = D\,\Delta u + b\,u^n (1 - u) - \sigma u ,
+I = \int_0^{w_*} b\,w^n(1-w)\,\mathrm{d}w, \qquad A = 4bD\Big(\frac{w_*^{\,n-1}}{n+1} - \frac{w_*^{\,n}}{n+2}\Big), \qquad \hat c_1 = \frac{A - 2D\sigma}{\sqrt{2A}} .
 $$
 
-with $n = 3$, $\sigma = 1$ in the dimensionless thrombin model ($b = M_1 M_2 M_3$ a product of dimensionless rate groups, $D$ the rescaled diffusivity), and $n \ge 2$, $b, \sigma, D > 0$ in general. Let $w_* \in (0,1)$ be the largest root of $b w^{n-1}(1-w) = \sigma$, the stable positive equilibrium, so that the equation is bistable between $0$ and $w_*$. A travelling wave $u = w(x - ct)$ solves
+For a real number $c$ let $\lambda = \big(-c - \sqrt{c^2 + 4D\sigma}\big)/(2D)$, let $w_+(x) = w_*\,e^{\lambda x}$ (the branch ahead of the front) and $w_-(x) = w_*$ (the branch behind it), and let $w(x) = w_-(x)$ for $x \le 0$ and $w(x) = w_+(x)$ for $x > 0$. Then:
 
-$$
-D w'' + c w' + b w^n (1 - w) - \sigma w = 0, \qquad w(-\infty) = w_*, \quad w(+\infty) = 0 .
-$$
+1. $f(0) = f(w_*) = 0$, $f'(0) < 0$ and $f'(w_*) < 0$;
+2. $I = b\Big(\dfrac{w_*^{\,n+1}}{n+1} - \dfrac{w_*^{\,n+2}}{n+2}\Big)$, $A = \dfrac{4D}{w_*^2}\,I$ and $A > 0$;
+3. for every real $c$: $\lambda < 0$; $w_+' = \lambda w_+$ and $w_+'' = \lambda^2 w_+$ on $\mathbb{R}$, and $w_-' = w_-'' = 0$; $D w_+'' + c w_+' - \sigma w_+ = 0$ for $x > 0$ and $D w_-'' + c w_-' = 0$ for $x < 0$; $w_+(0) = w_-(0) = w_*$; $w$ is continuous and non-increasing, $w(x) \to w_*$ as $x \to -\infty$ and $w(x) \to 0$ as $x \to +\infty$; $w'(x) \to \lambda w_*$ as $x \to 0^+$ and $w'(x) \to 0$ as $x \to 0^-$; the jump condition $(w_+'(0))^2 - (w_-'(0))^2 = \frac{2}{D} I$ holds if and only if $c^2 + c\sqrt{c^2 + 4D\sigma} + 2D\sigma = A$, and this holds if and only if $c = \hat c_1$;
+4. exactly one real $c$ satisfies the jump condition (no sign condition on $c$ is imposed);
+5. if $n = 3$, $\sigma = 1$ and $b = M_1 M_2 M_3$ (the dimensionless thrombin case), then $A = 4 M_1 M_2 M_3 D\big(\frac{w_*^2}{4} - \frac{w_*^3}{5}\big)$ and $\hat c_1 = \frac{A - 2D}{\sqrt{2A}}$.
 
-**Estimate (narrow reaction zone).** Concentrating the reaction $F(w) = w^n(1-w)$ at a single point of the moving frame, solving the linear equations $Dw'' + cw' - \sigma w = 0$ ahead and $Dw'' + cw' = 0$ behind the front, and imposing the jump condition $(w'(+0))^2 - (w'(-0))^2 = \tfrac{2}{D}\int_0^{w_*} b F(w)\,\mathrm{d}w$ gives for the approximate speed $\hat c$
+## Remarks
 
-$$
-\hat c^2 + \hat c\sqrt{\hat c^2 + 4D\sigma} + 2D\sigma = A, \qquad A = 4bD\Big(\frac{w_*^{n-1}}{n+1} - \frac{w_*^{n}}{n+2}\Big),
-$$
-
-and hence
-
-$$
-\hat c_1 = \frac{A - 2D\sigma}{\sqrt{2A}} .
-$$
-
-Numerically $\hat c_1$ underestimates the true speed and the approximation improves as $n$ grows; it is accurate for $n \ge 3$. The resulting formula reproduces the dependence of the thrombin wave speed on $D$ and on the rate constants of the full cascade and agrees in order of magnitude with clot-growth experiments.
-
-## Expansion
-
-The method comes from Zeldovich's combustion theory: when the reaction term is strongly nonlinear ($u^n$ with $n$ large), it is negligible except near the front, where it balances diffusion. Multiplying $D w'' + bF(w) = 0$ by $w'$ and integrating across the thin zone gives the jump in $(w')^2$. Behind the front $w \equiv w_*$, so $w'(-0) = 0$; ahead of it $w = w_* e^{\lambda x}$ with $\lambda = (-c - \sqrt{c^2 + 4D\sigma})/(2D)$, so $w'(+0) = \lambda w_*$. Substituting yields the quadratic-type speed relation above. A complementary piecewise-linear approximation replaces the nonlinearity by $f'(0)w$ below a switching level $w_0$ and $f'(w_*)(w - w_*)$ above it, with $w_0$ chosen to preserve $\int_0^{w_*} f$, and gives an alternative explicit speed estimate.
+The source's claims beyond the statement above (Galochkina, Bouchnita, Kurbatova and Volpert, Section 5.3.1 after eq. (32)): "This formula gives a good approximation of the wave speed found numerically for n ≥ 3 (Fig. 4). The approximation improves with growth of n. The obtained formula gives an estimation of the speed from below (see Appendix B for the justification of the method)." The source takes $w_*$ as "the maximal solution of the equation F(u) = σu" (Appendix B); it states no condition corresponding to $(n-1)/n < w_*$ or $n \ge 2$.
 
 ## Sources
 
 - Tatiana Galochkina, Anass Bouchnita, Polina Kurbatova and Vitaly Volpert, "Reaction-diffusion waves of blood coagulation", arXiv (2016), Section 5 (reduction to a single equation, dimensionless model, narrow reaction zone and piecewise linear speed estimates) and Appendix B, <https://doi.org/10.48550/arXiv.1604.07635>.
+- Galochkina, Bouchnita, Kurbatova and Volpert, "Reaction-diffusion waves of blood coagulation", *Mathematical Biosciences* 288 (2017), 130–139, doi 10.1016/j.mbs.2017.03.008. Locators are those of arXiv:1604.07635v1, the version read.
 - Ya. B. Zeldovich and D. A. Frank-Kamenetskii, "A theory of thermal propagation of flame", Acta Physicochimica URSS 9 (1938).
