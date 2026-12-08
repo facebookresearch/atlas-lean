@@ -45,7 +45,9 @@ reference sample,
 https://www.uvm.edu/~ngotelli/manuscriptpdfs/Colwell_et_al_2012_JPE.pdf;
 Oscar Levin, *Discrete Mathematics: An Open Introduction*, “Additive and
 Multiplicative Principles”, “Principle of Inclusion/Exclusion”,
-https://discrete.openmathbooks.org/dmoi2/sec_counting-addmult.html. -/
+https://discrete.openmathbooks.org/dmoi2/sec_counting-addmult.html. Colwell et al. supply
+the incidence frequency and Levin the two-set identity; the sources do not prove the
+pooling identity, the unchanged union or the example over `Bool`. -/
 public theorem_wanted observedPrevalence_pooling {N : ℕ} {F : Type*} [DecidableEq F]
     (S : Fin N → Finset F) (a b : Fin N) (hN : 2 ≤ N) (hab : a ≠ b) :
     Fintype.card {i : Fin N // i ≠ b} = N - 1 ∧
