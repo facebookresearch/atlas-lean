@@ -25,9 +25,9 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 /-!
 # MDS generators satisfy the GM-MDS condition
 
-Necessity concerns an arbitrary generator over any field: if a generator matrix has the
-prescribed zeros and its row code has dimension `k` and minimum distance `n - k + 1`,
-then the zero pattern is admissible.
+Let `0 < k ≤ n`. If a generator matrix over any field is zero at the prescribed entries
+and its row code has dimension `k` and minimum distance `n - k + 1`, then the zero pattern
+satisfies the GM-MDS condition (`IsAdmissible`).
 
 ## References
 
@@ -100,16 +100,6 @@ private theorem restrictEncode_vanishes {F : Type*} [Field F] [DecidableEq F] {k
         Pi.zero_apply]
     rw [he, zero_mul]
 
-private noncomputable def restrictToR {F : Type*} [Field F] {n : ℕ}
-    (V : Submodule F (Fin n → F)) (R : Finset (Fin n)) : ↥V →ₗ[F] (↥R → F) where
-  toFun c := fun r => c.val r.val
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-private theorem restrictToR_apply {F : Type*} [Field F] {n : ℕ}
-    (V : Submodule F (Fin n → F)) (R : Finset (Fin n)) (c : ↥V) (r : ↥R) :
-    (restrictToR (F := F) V R) c r = c.val r.val := rfl
-
 /-- **MDS generators satisfy the GM-MDS condition.** Let `0 < k ≤ n`, let `F` be any field, and
 prescribe a set `Z i` of zero columns in each of the `k` rows. If a generator matrix over `F` is
 zero at every prescribed entry and its row code has dimension `k` and minimum distance
@@ -143,7 +133,8 @@ public theorem admissible_of_mds_generator {F : Type*} [Field F] [DecidableEq F]
       rw [hRdef, Finset.card_sdiff_of_subset hSsub, hCcard, hScard]
       omega
     have hfinj : Function.Injective
-        (restrictToR (F := F) (restrictEncode (F := F) G I).range R) := by
+        ((LinearMap.funLeft F F (Subtype.val : ↥R → Fin n)).comp
+          (restrictEncode (F := F) G I).range.subtype) := by
       intro x y hxy
       have hval_eq : x.val = y.val := by
         by_contra hne
@@ -166,7 +157,8 @@ public theorem admissible_of_mds_generator {F : Type*} [Field F] [DecidableEq F]
         have hagree : ∀ r : ↥R, x.val r.val = y.val r.val := by
           intro r
           have hr := congrFun hxy r
-          simp only [restrictToR_apply] at hr
+          simp only [LinearMap.comp_apply, LinearMap.funLeft_apply,
+            Submodule.subtype_apply] at hr
           exact hr
         have hsub : Finset.univ.filter (fun j => x.val j ≠ y.val j) ⊆ S := by
           intro j hj
@@ -203,11 +195,13 @@ public theorem admissible_of_mds_generator {F : Type*} [Field F] [DecidableEq F]
     have hfrange : Module.finrank F ↥(restrictEncode (F := F) G I).range = I.card :=
       restrictEncode_finrank G I hdim
     have h1 : Module.finrank F
-        ↥(restrictToR (F := F) (restrictEncode (F := F) G I).range R).range
+        ↥(((LinearMap.funLeft F F (Subtype.val : ↥R → Fin n)).comp
+          (restrictEncode (F := F) G I).range.subtype)).range
         = Module.finrank F ↥(restrictEncode (F := F) G I).range :=
       LinearMap.finrank_range_of_inj hfinj
     have h2 : Module.finrank F
-        ↥(restrictToR (F := F) (restrictEncode (F := F) G I).range R).range
+        ↥(((LinearMap.funLeft F F (Subtype.val : ↥R → Fin n)).comp
+          (restrictEncode (F := F) G I).range.subtype)).range
         ≤ Module.finrank F (↥R → F) :=
       Submodule.finrank_le _
     have h3 : Module.finrank F (↥R → F) = R.card := by

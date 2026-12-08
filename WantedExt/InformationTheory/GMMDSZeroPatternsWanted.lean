@@ -16,8 +16,8 @@ public import CSLibExt.InformationTheory.GMMDSZeroPatternsAdmissibleOfMdsGenerat
 /-!
 # The zero-pattern criterion for MDS generators
 
-`Cslib.CodingTheory.GMMDS.admissible_of_mds_generator` is proved in
-`CSLibExt.InformationTheory.GMMDSZeroPatternsAdmissibleOfMdsGenerator`. Sufficiency asserts that all
+Necessity is proved in `CSLibExt.InformationTheory.GMMDSZeroPatternsAdmissibleOfMdsGenerator`.
+Sufficiency asserts that all
 maximal minors of the generic matrix respecting the zeros are nonzero polynomials. Over the
 rational function field this gives an MDS generator. It does not require specializing the
 parameters in the ground field or choosing Reed–Solomon evaluation points in a small field.
