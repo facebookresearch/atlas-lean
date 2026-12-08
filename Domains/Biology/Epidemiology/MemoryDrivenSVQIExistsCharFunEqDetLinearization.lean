@@ -31,8 +31,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Characteristic function of the linearization at an endemic equilibrium
 
-This module proves
-`WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted.exists_charFun_eq_det_linearization`:
+This module proves `exists_charFun_eq_det_linearization`:
 for admissible parameters and an endemic equilibrium, there are real coefficients `c`,
 independent of the window `L` and delay `T`, with `charFun c L T ζ = det (ζ - J - k(ζ) b e₃ᵀ)`
 for all `L`, `T` and `ζ`. The proof shows the infected component of the memory derivative
