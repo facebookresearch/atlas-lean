@@ -31,3 +31,4 @@ Geometry of general metric spaces: curvature bounds via comparison, length space
 - [Noncompact proper cocompact CAT(0) spaces are almost geodesically complete](cocompact-cat-0-spaces-are-almost-geodesically-c/README.md)
 - [The complex hyperbolic plane in a product of four trees](products-of-trees-in-the-complex-hyperbolic-plan/README.md)
 - [Bilipschitz rectification of Delone sets](bilipschitz-rectification-of-delone-sets/README.md)
+- [Hyperbolic geometry](hyperbolic-geometry/README.md)

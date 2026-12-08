@@ -17,7 +17,7 @@ of order $2$, applied on $[0, N]$ to the real and imaginary parts of $x \mapsto 
 the integral converges absolutely and locally uniformly in $(s, a)$ for $\operatorname{Re} s > -1$, together with its derivatives,
 so the right-hand side is smooth in $(s, a)$ and, as the sum of the integrals over the intervals $[n, n + 1]$,
 [holomorphic](../../../Analysis/complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md) in $s$; by the
-[identity theorem](../../../Geometry/complex-and-symplectic-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md) it is the continuation of $\zeta(s, a)$. Setting $s = 0$ gives the first formula. For the second, the function
+[identity theorem](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md) it is the continuation of $\zeta(s, a)$. Setting $s = 0$ gives the first formula. For the second, the function
 $f(a) = \frac{\partial \zeta}{\partial s}(0, a)$ satisfies $f(a + 1) = f(a) + \log a$, by differentiating
 $\zeta(s, a) - \zeta(s, a + 1) = a^{-s}$ at $s = 0$, and it is convex on $(0, \infty)$: for $\operatorname{Re} s > 1$,
 differentiating the series termwise gives $\frac{\partial^2 \zeta}{\partial a^2}(s, a) = s(s + 1) \zeta(s + 2, a)$, both sides
@@ -41,7 +41,7 @@ $f(1) = f(\tfrac{1}{2}) - \log \Gamma(\tfrac{1}{2}) = -\frac{1}{2} \log (2\pi)$.
 - [Euler–Maclaurin formula](../../../Analysis/asymptotic-analysis/euler-maclaurin-formula.md), of order $2$ on $[0, N]$, for the representation of $\zeta(s, a)$
 - [The Gamma function at $r + \tfrac12$ and at $\tfrac12 - r$](../../../Analysis/sequences-and-series/trigonometric-and-harmonic-series/series-from-n-rlund-s-digamma-identity/gamma-add-half-and-gamma-half-sub-nat.md), at $r = 0$, for $\Gamma(\tfrac{1}{2}) = \sqrt{\pi}$
 - [A dominated series of holomorphic functions is holomorphic](../../../Analysis/complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md), for the holomorphy in $s$ of the integral
-- [Identity theorem for holomorphic maps](../../../Geometry/complex-and-symplectic-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for the continuation of $\zeta(s, a)$ and the identities extended from $\operatorname{Re} s > 1$
+- [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for the continuation of $\zeta(s, a)$ and the identities extended from $\operatorname{Re} s > 1$
 - [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for exchanging $\partial / \partial s$ and $\partial^2 / \partial a^2$
 - [Bohr–Mollerup theorem](../../../Analysis/special-functions/gamma-function/bohr-mollerup-theorem.md), for $F = \Gamma$
 

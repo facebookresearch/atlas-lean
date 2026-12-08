@@ -4,9 +4,7 @@ Topics added since this subject's fields were last revised.
 
 - [Real Coefficient Hodge Structures](pure-polarization.md)
 - [AIMGeometry Problem81](aimgeometry-problem81/README.md)
-- [AMR69 Problem9](amr69-problem9/README.md)
 - [Basic](basic/README.md)
-- [Cartan Hadamard Conjecture](cartan-hadamard-conjecture/README.md)
 - [Cohn Elkies Scheme For Circle Packings](cohn-elkies-scheme-for-circle-packings/README.md)
 - [Erdos Problem1090](erdos-problem1090/README.md)
 - [Erdos Problem92](erdos-problem92/README.md)
@@ -25,6 +23,5 @@ Topics added since this subject's fields were last revised.
 - [Symmetric Mahler Volume](symmetric-mahler-volume/README.md)
 - [Symmetric Mahler Volume Bound](symmetric-mahler-volume-bound/README.md)
 - [Zone Covering](zone-covering/README.md)
-- [Sphere Stereographic](sphere-punctured-two-homeo.md)
 - [Anchored Rectangle Packing](exists-unit-square-packing-area-ge.md)
 - [Discrete Pompeiu Parallelogram](parallelogram-discrete-pompeiu.md)

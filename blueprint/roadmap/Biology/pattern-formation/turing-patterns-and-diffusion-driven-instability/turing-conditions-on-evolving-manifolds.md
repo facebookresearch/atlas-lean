@@ -2,7 +2,7 @@
 
 This page covers Theorem 3.3 of Van Gorder, Klika and Krause (2021), which generalises the Turing condition from a static domain to a smoothly evolving one, here with a fixed exponential growth rate in the comparison step.
 
-**Setting.** Let $\Omega_0 \subset \mathbb R^N$ be a compact, simply connected, smooth $n$-dimensional Riemannian manifold, and let $\Omega(t)$ evolve from it by isotropic dilation, $X = r(t)\, x$ for $x \in \Omega_0$, with $r \in C^2$ positive and $r(0) = 1$. (More generally, any evolution under which the pulled-back [Laplace–Beltrami operators](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md) $\nabla^2_{\Omega(t)}$ share one time-independent eigenbasis $\psi_k$ of $\Omega_0$ will do. A spatially uniform volume change is not enough: unequal coordinate stretching of a disk gives the operator $r_1^{-2}\partial_{xx} + r_2^{-2}\partial_{yy}$, whose eigenfunctions change with time and couple the modes.) A two-species system $u = (u_1, u_2)$ obeys conservation with advection by the domain velocity $Q$,
+**Setting.** Let $\Omega_0 \subset \mathbb R^N$ be a compact, simply connected, smooth $n$-dimensional Riemannian manifold, and let $\Omega(t)$ evolve from it by isotropic dilation, $X = r(t)\, x$ for $x \in \Omega_0$, with $r \in C^2$ positive and $r(0) = 1$. (More generally, any evolution under which the pulled-back [Laplace–Beltrami operators](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md) $\nabla^2_{\Omega(t)}$ share one time-independent eigenbasis $\psi_k$ of $\Omega_0$ will do. A spatially uniform volume change is not enough: unequal coordinate stretching of a disk gives the operator $r_1^{-2}\partial_{xx} + r_2^{-2}\partial_{yy}$, whose eigenfunctions change with time and couple the modes.) A two-species system $u = (u_1, u_2)$ obeys conservation with advection by the domain velocity $Q$,
 
 $$\partial_t u + \nabla_{\Omega(t)} \cdot (Q u) = D\, \nabla^2_{\Omega(t)} u + f(u), \qquad D = \mathrm{diag}(d_1, d_2),$$
 
@@ -34,7 +34,7 @@ The analogous result for systems with a polynomial operator $P(\nabla^2_{\Omega(
 
 ## Depends on
 
-- [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [Dispersion polynomial](dispersion-det.md)
 - [Diffusion-driven instability (Turing 1952)](turing-instability.md)
 
