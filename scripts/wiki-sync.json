@@ -188852,6 +188852,8 @@
 "WantedExt.Biology.BinomialGLMInteractionWanted.referencePValue": "66b31779160404bf",
 "WantedExt.Biology.BinomialGLMInteractionWanted.scaledDeviance": "6b6bd3b58c38a9bc",
 "WantedExt.Biology.BinomialGLMInteractionWanted.successProbability": "69b7da60e5b72bc2",
+"WantedExt.Biology.BiochemicalEpistasisMobiusWanted.biochemicalEpistasis_mobiusInversion": "c3a551efd57ee246",
+"WantedExt.Biology.BiochemicalEpistasisMobiusWanted.epistasisCoefficients": "092ec17453e4f986",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.limitSequence_continuous": "1da2194a61aa40a1",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.tendstoInMeasure_density_floor_logb": "ac8992b5c22de537",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.tendsto_integral_density_logb": "86e416703a3f136c",
