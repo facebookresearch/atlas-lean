@@ -37,7 +37,7 @@ the semiamplitude sum to `2 * π * (a₁ + a₂) * sin i / P` and combines the c
 
 ## Main results
 
-- `WantedExt.Physics.projected_total_mass_circular_double_lined_binary`: positivity of the
+- `PhyslibExt.Physics.projected_total_mass_circular_double_lined_binary`: positivity of the
   period and both semiamplitudes, the period law, the mass-ratio and projected-total-mass
   identities, the lower bound on total mass, and its edge-on attainment.
 
