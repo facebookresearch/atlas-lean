@@ -878,6 +878,16 @@ def load_taxonomy() -> dict:
     return taxonomy
 
 
+def taxonomy_folders(specs: list, prefix: str = ""):
+    """Each field of *specs*, a subject's `fields`, and below it its subfields, which may hold `subfields` of their
+    own to any depth: each folder's path below the subject (`field`, `field/subfield`, ...) and its entry, in the
+    taxonomy's order, a folder before the folders it holds."""
+    for spec in specs:
+        path = f"{prefix}{spec['slug']}"
+        yield path, spec
+        yield from taxonomy_folders(spec.get("subfields", []), f"{path}/")
+
+
 # A topic folder's name a placement may give (topic_folders): a slug, as slugify writes one, of any length a folder name
 # can have.
 FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -915,10 +925,8 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     topics = {(spot["to"], spot["title"]) for spot in placements.values() if isinstance(spot, dict) and "to" in spot}
     fields: dict[str, tuple[str, set[str]]] = {}
     for subject, entry in ((subjects or {}).items()):
-        for spec in entry.get("fields", []) if isinstance(entry, dict) else []:
-            fields[f"{subject}/{spec['slug']}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
-            for sub in spec.get("subfields", []):
-                fields[f"{subject}/{spec['slug']}/{sub['slug']}"] = (sub["title"], set())
+        for path, spec in taxonomy_folders(entry.get("fields", []) if isinstance(entry, dict) else []):
+            fields[f"{subject}/{path}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
     for (to, title), folder in sorted(found.items()):
         for other in sorted(topics):
             if other[0] != to or other == (to, title):
@@ -1535,7 +1543,7 @@ def namesake_first(title: str, children: list) -> list:
 
 
 def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Container:
-    """A subject's fields, subfields and topics, as the taxonomy places its modules."""
+    """A subject's fields, subfields (at any depth) and topics, as the taxonomy places its modules."""
     entry = taxonomy["subjects"][subject]
     topics: dict[tuple[str, str], dict[str, list[Target]]] = defaultdict(lambda: defaultdict(list))
     for target in targets:
@@ -1556,17 +1564,14 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
         node.prose = spec["description"]
         return node
 
-    fields = []
-    for spec in [*entry["fields"], UNPLACED]:
-        inner = []
+    def level(spec: dict, path: str) -> Container | None:
+        """A field's or subfield's page, its subfields first, at any depth: None when nothing is placed in it."""
         # The taxonomy orders fields and subfields; topics follow the topics they use, then their titles.
-        for sub in spec["subfields"]:
-            members = dependency_order(sorted(at.pop(f"{spec['slug']}/{sub['slug']}", []), key=lambda node: node.title.casefold()))
-            if members:
-                inner.append(page(sub, members))
-        inner += dependency_order(sorted(at.pop(spec["slug"], []), key=lambda node: node.title.casefold()))
-        if inner:
-            fields.append(page(spec, inner))
+        inner = [node for sub in spec.get("subfields", []) if (node := level(sub, f"{path}/{sub['slug']}"))]
+        inner += dependency_order(sorted(at.pop(path, []), key=lambda node: node.title.casefold()))
+        return page(spec, inner) if inner else None
+
+    fields = [node for spec in [*entry["fields"], UNPLACED] if (node := level(spec, spec["slug"]))]
     if at:
         raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: {subject} places topics in unknown fields {sorted(at)}")
     return Container(entry["title"], subject, fields, prose=entry["description"])
