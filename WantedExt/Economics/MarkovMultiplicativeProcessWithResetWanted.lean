@@ -22,13 +22,16 @@ open scoped ENNReal
 
 namespace MathlibExt.Economics.MarkovMultiplicativeProcessWithResetWanted
 
-/-- Strictly positive sizes and gross growth factors, with their Borel measurable space. -/
+/-- **Positive sizes and growth factors.**
+Strictly positive sizes and gross growth factors, with their Borel measurable space. -/
 abbrev Positive := {s : ℝ // 0 < s}
 
-/-- The size and actual type of the process; `Fin N` relabels the types `1, …, N`. -/
+/-- **State space of sizes and actual types.**
+The size and actual type of the process; $\mathrm{Fin}\,N$ relabels the types $1, \dots, N$. -/
 abbrev State (N : ℕ) := Positive × Fin N
 
-/-- Proposal probabilities, survival probabilities, reset types and positive growth laws. -/
+/-- **Primitives of a Markov multiplicative process with reset.**
+Proposal probabilities, survival probabilities, reset types and positive growth laws. -/
 structure ResetData (N : ℕ) where
   proposal : Matrix (Fin N) (Fin N) ℝ
   proposal_stochastic : proposal ∈ Matrix.rowStochastic ℝ (Fin N)
@@ -37,14 +40,17 @@ structure ResetData (N : ℕ) where
   resetTypes : ProbabilityMeasure (Fin N)
   growth : Fin N → Fin N → ProbabilityMeasure Positive
 
-/-- Multiplication of a positive size by a positive growth factor. -/
+/-- **Growth of a positive size.**
+Multiplication of a positive size by a positive growth factor. -/
 def grow (g s : Positive) : Positive :=
   ⟨g.val * s.val, mul_pos g.property s.property⟩
 
-/-- The size immediately after a reset. -/
+/-- **Size after a reset.**
+The size immediately after a reset. -/
 def resetSize : Positive := ⟨1, zero_lt_one⟩
 
-/-- The exact transition law, including the distinction between proposed and actual type. -/
+/-- **Transition kernel of a Markov multiplicative process with reset.**
+The exact transition law, including the distinction between proposed and actual type. -/
 noncomputable def IsResetKernel {N : ℕ} (d : ResetData N)
     (κ : Kernel (State N) (State N)) : Prop :=
   IsMarkovKernel κ ∧ ∀ (s : Positive) (n : Fin N) (B : Set (State N)),
@@ -55,74 +61,88 @@ noncomputable def IsResetKernel {N : ℕ} (d : ResetData N)
           ENNReal.ofReal (1 - d.survival n n') *
             (d.resetTypes : Measure (Fin N)) {k | (resetSize, k) ∈ B})
 
-/-- The canonical homogeneous Markov process law for a kernel and initial distribution. -/
+/-- **Law of the Markov chain from an initial distribution.**
+The canonical homogeneous Markov process law for a kernel and initial distribution. -/
 noncomputable def processLaw {N : ℕ} (κ : Kernel (State N) (State N))
     [IsMarkovKernel κ] (μ : ProbabilityMeasure (State N)) :
     ProbabilityMeasure (ℕ → State N) :=
   ⟨MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure κ
     (μ : Measure (State N)), inferInstance⟩
 
-/-- Extended nonnegative real-power moments; divergent expectations remain infinite. -/
+/-- **Growth-rate moments.**
+Extended nonnegative real-power moments; divergent expectations remain infinite. -/
 noncomputable def moment {N : ℕ} (d : ResetData N) (n n' : Fin N) (z : ℝ) : ℝ≥0∞ :=
   ∫⁻ g : Positive, ENNReal.ofReal (Real.rpow g.val z)
     ∂(d.growth n n' : Measure Positive)
 
-/-- The common domain on which every growth moment is finite. -/
+/-- **Common finite-moment domain.**
+The common domain on which every growth moment is finite. -/
 def momentDomain {N : ℕ} (d : ResetData N) : Set ℝ :=
   {z | ∀ n n', moment d n n' z < ⊤}
 
-/-- The moment matrix, defined only on the common finite-moment domain. -/
+/-- **Weighted moment matrix.**
+The moment matrix, defined only on the common finite-moment domain. -/
 noncomputable def momentMatrix {N : ℕ} (d : ResetData N) (z : momentDomain d) :
     Matrix (Fin N) (Fin N) ℝ :=
   fun n n' => d.proposal n n' * d.survival n n' * (moment d n n' z.val).toReal
 
-/-- Spectral radius over the complex numbers, including nonreal eigenvalues. -/
+/-- **Spectral radius of the moment matrix.**
+Spectral radius over the complex numbers, including nonreal eigenvalues. -/
 noncomputable def momentSpectralRadius {N : ℕ} (d : ResetData N)
     (z : momentDomain d) : ℝ≥0∞ :=
   spectralRadius ℂ (fun n n' => (momentMatrix d z n n' : ℂ) :
     Matrix (Fin N) (Fin N) ℂ)
 
-/-- Assumption 1: irreducibility, a possible reset, and unit moments on unused edges. -/
+/-- **Assumption 1 of Beare and Toda.**
+Assumption 1: irreducibility, a possible reset, and unit moments on unused edges. -/
 def AssumptionOne {N : ℕ} (d : ResetData N) : Prop :=
   Matrix.IsIrreducible (fun n n' => d.proposal n n' * d.survival n n') ∧
     (∃ n n', 0 < d.proposal n n' ∧ d.survival n n' < 1) ∧
     (∀ n n', d.proposal n n' * d.survival n n' = 0 →
       ∀ z : ℝ, moment d n n' z = 1)
 
-/-- Exponents in the common moment domain whose moment matrix has spectral radius below one. -/
+/-- **Subcritical exponents.**
+Exponents in the common moment domain whose moment matrix has spectral radius below one. -/
 def subcriticalDomain {N : ℕ} (d : ResetData N) : Set ℝ :=
   {z | ∃ hz : z ∈ momentDomain d, momentSpectralRadius d ⟨z, hz⟩ < 1}
 
-/-- The probability of a reset conditional on the current actual type. -/
+/-- **Reset probability from a type.**
+The probability of a reset conditional on the current actual type. -/
 def resetProbability {N : ℕ} (d : ResetData N) (n : Fin N) : ℝ :=
   ∑ n', d.proposal n n' * (1 - d.survival n n')
 
-/-- The transition matrix of the actual type, including types drawn on reset. -/
+/-- **Transition matrix of the actual type.**
+The transition matrix of the actual type, including types drawn on reset. -/
 noncomputable def actualTypeMatrix {N : ℕ} (d : ResetData N) :
     Matrix (Fin N) (Fin N) ℝ :=
   fun n k => d.proposal n k * d.survival n k +
     resetProbability d n * ((d.resetTypes : Measure (Fin N)) {k}).toReal
 
-/-- A stationary one-time law of the size and actual type for the kernel. -/
+/-- **Stationary laws of size and type.**
+A stationary one-time law of the size and actual type for the kernel. -/
 noncomputable def IsStationaryLaw {N : ℕ} (κ : Kernel (State N) (State N))
     (μ : ProbabilityMeasure (State N)) : Prop :=
   (μ : Measure (State N)).bind κ = (μ : Measure (State N))
 
-/-- The actual-type marginal probabilities of a one-time state law. -/
+/-- **Actual-type marginal of a state law.**
+The actual-type marginal probabilities of a one-time state law. -/
 noncomputable def typeProbabilities {N : ℕ} (μ : ProbabilityMeasure (State N))
     (n : Fin N) : ℝ :=
   ((μ : Measure (State N)) {x | x.2 = n}).toReal
 
-/-- A normalized nonnegative stationary distribution for the actual type-transition matrix. -/
+/-- **Stationary distributions of the actual type.**
+A normalized nonnegative stationary distribution for the actual type-transition matrix. -/
 def IsStationaryTypeDistribution {N : ℕ} (d : ResetData N) (p : Fin N → ℝ) : Prop :=
   (∀ n, 0 ≤ p n) ∧ (∑ n, p n) = 1 ∧
     ∀ k, ∑ n, p n * actualTypeMatrix d n k = p k
 
-/-- The reset probability averaged over the actual-type distribution. -/
+/-- **Average reset rate.**
+The reset probability averaged over the actual-type distribution. -/
 def resetRate {N : ℕ} (d : ResetData N) (p : Fin N → ℝ) : ℝ :=
   ∑ n, p n * resetProbability d n
 
-/-- The transition kernel and notation of the definition page, constrained in the wanted type. -/
+/-- **Kernel and notation of the reset model.**
+The transition kernel and notation of the definition page, constrained in the wanted type. -/
 structure ResetModel (N : ℕ) (d : ResetData N) where
   kernel : Kernel (State N) (State N)
   moments : Fin N → Fin N → ℝ → ℝ≥0∞
