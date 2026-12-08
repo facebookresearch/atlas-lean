@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/DowlingExponentialGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa846a08f47b99fdd92de9b7d00dc4178b95cd68da869cecc07c9950712b63ac", "rationale": "Moved the exponential generating function of the Dowling numbers from WantedExt/Combinatorics/Enumerative/FlattenedStirlingPermutationsWanted.lean when it was proved, preserving its name and statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
