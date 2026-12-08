@@ -6,7 +6,9 @@ The result does not claim $\hat\theta(t) \to \theta$: parameter convergence need
 
 **Proof.** With $\tilde\theta = \hat\theta - \theta$ the error satisfies $\dot e = -a_m e - \tilde\theta x$, and $V = \tfrac12 e^2 + \tfrac{1}{2\gamma}\tilde\theta^2$ satisfies $\dot V = -a_m e^2 - \tilde\theta x e + \tilde\theta x e = -a_m e^2 \le 0$ on the interval of existence. So $e$ and $\hat\theta$ are bounded; $x_m$ is bounded because $r$ is, hence $x = e + x_m$ and $u$ are bounded, and the locally Lipschitz closed loop has no finite escape, so its maximal solution is global. Integrating $\dot V$ gives $\int_0^\infty e^2 \le V(0)/a_m$, and $\frac{d}{dt}e^2 = 2e\dot e$ is bounded, so $e^2$ is uniformly continuous; Barbălat's lemma applied to $e^2$ gives $e \to 0$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Barbălat's lemma](barbalat-s-lemma.md): convergence of $e^2$ to $0$
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): global existence from boundedness
