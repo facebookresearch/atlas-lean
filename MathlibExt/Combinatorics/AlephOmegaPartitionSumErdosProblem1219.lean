@@ -32,7 +32,7 @@ namespace MathlibExt.Combinatorics.AlephOmegaPartitionSumErdosProblem1219Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1219, https://www.erdosproblems.com/1219 (status
-PROVED). UnsolvedMath record UM-30007260 (`EP-1219`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007260 (`EP-1219`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The arrow is the Erdős-Rado partition relation for pairs with two colours: every symmetric
 two-colouring of the pairs of a set of cardinality `∑ₖ 2^{ℵ_{nₖ}}` (a cardinal sum) has a

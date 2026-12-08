@@ -1,8 +1,12 @@
 # Public-Key Encryption Notions and Their Relations
 
+- [Bitwise encryption of multi-bit messages from single-bit CPA security](bitwise-encryption-multi-bit-cpa.md)
 - [Direct Bitwise Reduction](direct-bitwise-reduction.md)
 - [Bitwise encryption preserves CPA security with an ℓ-factor loss](pub-cpasecure-bitwise-scheme-direct.md)
-- [Bitwise encryption of multi-bit messages from single-bit CPA security](bitwise-encryption-multi-bit-cpa.md)
+- [Circular Adversary](circular-adversary.md)
+- [Circular Exp](circular-exp.md)
+- [With Encrypted Secret Key](with-encrypted-secret-key.md)
+- [Single-key circular security](single-key-circular-security.md)
 - [Circular (key-dependent message) security](circular-security.md)
 - [Functional encryption and its semantic security](functional-encryption.md)
 - [Identity-based encryption and its security notions](identity-based-encryption.md)
