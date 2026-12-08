@@ -25964,6 +25964,7 @@
   "WantedExt/Biology/StatisticalGenetics/SimpleMedianMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/StatisticalGenetics/ZeroModalPleiotropyWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
+  "WantedExt/Biology/SteppingStoneEquilibriumWanted": {"to": "Biology/population-genetics", "title": "Wright's island model"},
   "WantedExt/Biology/StochasticSIRBoundsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/StoichiometricFourSubspaceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Metabolic networks, molecular biophysics and model selection"},
   "WantedExt/Biology/StrandSymmetricIdentifiabilityWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Root identifiability under strand-symmetric models", "folder": "root-identifiability-under-strand-symmetric-models"},
