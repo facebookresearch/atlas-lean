@@ -88,6 +88,21 @@ section ClosedEnv
 
 variable {World Atom : Type*} (M : KripkeModel World Atom)
 
+/-- If the denotation of `φ` is the same in any two environments agreeing below `d + 1`,
+then `muOp M env φ = muOp M env' φ` for any `env`, `env'` agreeing below `d`: extending
+both by the same set `S` at index `0` gives environments agreeing below `d + 1`. -/
+private theorem muOp_congr_of_agree {φ : MuFormula Atom} {d : ℕ}
+    {env env' : ℕ → World → Prop}
+    (hφ : ∀ {e e' : ℕ → World → Prop},
+      (∀ n, n < d + 1 → e n = e' n) → sat M e φ = sat M e' φ)
+    (hEq : ∀ n, n < d → env n = env' n) :
+    muOp M env φ = muOp M env' φ := by
+  refine OrderHom.ext _ _ (funext fun S => hφ ?_)
+  intro n hn
+  cases n with
+  | zero => rfl
+  | succ n => exact hEq n (Nat.lt_of_succ_lt_succ hn)
+
 /-- A closed formula does not depend on the environment: environments agreeing below
 the depth give the same denotation. -/
 theorem sat_closed_env :
@@ -127,30 +142,12 @@ theorem sat_closed_env :
       rw [ih d hcl hEq]
   | mu φ ih =>
       intro d env env' hcl hEq
-      have key : ∀ S : World → Prop,
-          sat M (extendEnv env S) φ = sat M (extendEnv env' S) φ := by
-        intro S
-        apply ih (d + 1) hcl
-        intro n hn
-        cases n with
-        | zero => rfl
-        | succ n => exact hEq n (Nat.lt_of_succ_lt_succ hn)
-      have hop : muOp M env φ = muOp M env' φ :=
-        OrderHom.ext _ _ (funext fun S => key S)
-      rw [sat_mu_eq_lfp M env φ, sat_mu_eq_lfp M env' φ, hop]
+      rw [sat_mu_eq_lfp M env φ, sat_mu_eq_lfp M env' φ,
+        muOp_congr_of_agree M (ih (d + 1) hcl) hEq]
   | nu φ ih =>
       intro d env env' hcl hEq
-      have key : ∀ S : World → Prop,
-          sat M (extendEnv env S) φ = sat M (extendEnv env' S) φ := by
-        intro S
-        apply ih (d + 1) hcl
-        intro n hn
-        cases n with
-        | zero => rfl
-        | succ n => exact hEq n (Nat.lt_of_succ_lt_succ hn)
-      have hop : muOp M env φ = muOp M env' φ :=
-        OrderHom.ext _ _ (funext fun S => key S)
-      rw [sat_nu_eq_gfp M env φ, sat_nu_eq_gfp M env' φ, hop]
+      rw [sat_nu_eq_gfp M env φ, sat_nu_eq_gfp M env' φ,
+        muOp_congr_of_agree M (ih (d + 1) hcl) hEq]
 
 end ClosedEnv
 

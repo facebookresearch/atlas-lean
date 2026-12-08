@@ -1,15 +1,22 @@
-# Conjecture holds
+# Erdős Problem 154 in a strengthened fixed-modulus form, as a statement
 
-Resolved true: Both conjuncts hold. Kolountzakis's Theorem 2: for a B2 (Sidon) set A in {1..N}
-with |A| >= N^{1/2} - l(N), l = o(N^{1/2}), and m = o(N^{1/2}), the residue counts satisfy |a(x)
-- k/m| <= C N^{1/4} l^{1/2} m^{-1/2} = o(N^{1/2}) for fixed m. That is the second (Lindstrom)
-conjunct with |A| ~ sqrt(N). A shift by 1 handles the Lean range {0..N}. The first conjunct (A+A
-equidistributes relative to |A+A|) follows, because Sidon sums are distinct and |A+A| =
-|A|(|A|+1)/2. The problem list records the sumset deduction as immediate, and Lean proofs of
-both upstream statements are linked from formal-conjectures. This records external mathematics;
-no external Lean proof was replayed or imported by this migration. Source: M. N. Kolountzakis,
-On the uniform distribution in residue classes of dense sets of integers with distinct sums,
-arXiv:math/9808061 (J. Number Theory 76 (1999)), https://arxiv.org/abs/math/9808061; Erdos
-Problems #154, https://www.erdosproblems.com/154; formal-conjectures ErdosProblems/154.lean,
-https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/154.lean.
-Moved from `OpenConjectures/NumberTheory/ErdosProblem154`.
+The following holds for
+every natural number $m \ge 2$, every sequence $(N_k)$ of natural numbers with $N_k \to \infty$ and
+every sequence of finite Sidon sets $A_k \subseteq \{0, \dots, N_k\}$ with
+$|A_k| / \sqrt{N_k} \to 1$, and for every residue $i < m$: the proportion of the elements of the
+sumset $A_k + A_k = \{a + b : a, b \in A_k\}$ that are congruent to $i$ modulo $m$ tends to $1/m$,
+and the number of elements of $A_k$ congruent to $i$ modulo $m$, divided by $\sqrt{N_k}$, tends to
+$1/m$.
+
+erdosproblems.com/154 states: "Lindström [Li98] has shown this is true for $A$ itself, subsequently
+strengthened by Kolountzakis [Ko99]. It follows immediately using the Sidon property that $A+A$ is
+similarly well-distributed."
+
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The problem is solved in the form of this Lean statement only.
+
+## Sources
+
+- T. F. Bloom, Erdős Problems, Problem #154, https://www.erdosproblems.com/154 (status record: teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 2845–2849, informal status "proved", last update 2026-02-06); B. Lindström, Well distribution of Sidon sets in residue classes, J. Number Theory 69 (1998), 197–200, https://doi.org/10.1006/jnth.1997.2217; M. N. Kolountzakis, On the uniform distribution in residue classes of dense sets of integers with distinct sums, J. Number Theory 76 (1999), 147–153, https://doi.org/10.1006/jnth.1998.2351.

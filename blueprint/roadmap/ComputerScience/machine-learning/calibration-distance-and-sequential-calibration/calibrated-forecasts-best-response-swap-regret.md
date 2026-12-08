@@ -12,7 +12,9 @@ the right side being twice the $\ell_1$ calibration error of the forecasts. This
 
 Group the rounds by forecast value $v$. On those rounds the agent plays $a^*(v)$, and for any deviation $b$ the gain is $(m_v - v n_v)(u(b,1) - u(b,0) - u(a^*(v),1) + u(a^*(v),0)) + n_v\big(\bar u_v(b) - \bar u_v(a^*(v))\big)$, where $\bar u_v(a) = v u(a,1) + (1-v)u(a,0)$. The second term is nonpositive by the choice of $a^*(v)$ and the first is at most $2|m_v - v n_v|$; a swap function $\phi$ deviates on the rounds with forecast $v$ to $b = \phi(a^*(v))$, so the swap regret is at most the sum over $v$ of the best single deviation on those rounds, and summing the bound over $v$ gives the claim.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Swap regret](../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 
