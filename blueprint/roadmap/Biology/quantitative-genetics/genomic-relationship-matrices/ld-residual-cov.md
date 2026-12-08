@@ -1,3 +1,4 @@
 # Ld Residual Cov
 
-The variance-component covariance at `θ = (σ²_g, σ²_e)`, using the GREML definition.
+The GREML covariance `σ²_g K + σ²_e I` at `θ = (σ²_g, σ²_e)` for the LD-residual GRM
+`K = ldResidualGRM X P`, that is `GREMLREML.gremlCov (ldResidualGRM X P) θ`.
