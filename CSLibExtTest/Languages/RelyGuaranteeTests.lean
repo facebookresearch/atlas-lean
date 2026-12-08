@@ -14,7 +14,7 @@ import CSLibExt.Languages.RelyGuarantee
 
 namespace CSLibExtTest.Languages.RelyGuarantee
 
-open WantedExt.ComputerScience.RelyGuarantee
+open Cslib.Languages.RelyGuarantee
 
 private def incr : Command Nat := .basic (· + 1)
 

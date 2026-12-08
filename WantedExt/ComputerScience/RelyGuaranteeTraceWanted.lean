@@ -17,17 +17,19 @@ public import CSLibExt.Languages.RelyGuarantee
 
 namespace WantedExt.ComputerScience.RelyGuarantee
 
+open Cslib.Languages.RelyGuarantee
+
 public section
 
 universe u
 
-/-- The trace semantics of a program relation `step` with termination test `terminated`: environment
-steps keep the control and change the state arbitrarily; computations are nonempty lists whose
-consecutive configurations are related by `step` or an environment step; `assum pre R` holds the
-computations starting in `pre` whose environment steps lie in `R`; `comm G post` holds those whose
-`step` transitions lie in `G` and whose final configuration, if terminated, has its state in `post`;
-and `satisfies P pre R G post` holds when every computation from control `P` in `assum pre R` lies
-in `comm G post`. -/
+/-- **Trace semantics of a program relation.** The trace semantics of a program relation `step` with
+termination test `terminated`: environment steps keep the control and change the state arbitrarily;
+computations are nonempty lists whose consecutive configurations are related by `step` or an
+environment step; `assum pre R` holds the computations starting in `pre` whose environment steps lie
+in `R`; `comm G post` holds those whose `step` transitions lie in `G` and whose final configuration,
+if terminated, has its state in `post`; and `satisfies P pre R G post` holds when every computation
+from control `P` in `assum pre R` lies in `comm G post`. -/
 structure TraceModel (State Control : Type*) (step : (Control × State) → (Control × State) → Prop)
     (terminated : Control → Prop) where
   environmentStep : (Control × State) → (Control × State) → Prop
@@ -50,7 +52,8 @@ structure TraceModel (State Control : Type*) (step : (Control × State) → (Con
     ∀ s trace, trace.head? = some (P, s) →
       trace ∈ assum pre R → trace ∈ comm G post
 
-/-- The sequential and parallel models, together with rely-stability of assertions. -/
+/-- **Sequential and parallel rely-guarantee trace models.** The sequential and parallel models,
+together with rely-stability of assertions. -/
 structure RelyGuaranteeTraceModel (State : Type*) where
   sequential : TraceModel State (Option (Command State)) ProgramStep (fun P => P = none)
   parallel : TraceModel State (List (Option (Command State))) parallelStep
