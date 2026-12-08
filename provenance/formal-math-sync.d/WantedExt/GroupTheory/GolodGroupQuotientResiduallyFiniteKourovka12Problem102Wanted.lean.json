@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GolodGroupQuotientResiduallyFiniteKourovka12Problem102Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "985a3097a5cb5ad5a7c12d746981db28c9758c500ca2ca1fde1b905ca68475e1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7c56aa759563f34d156aa5f3cedc1503b34924c7a44b600d78de8ac746ab6a90"}
+  ]
+}
