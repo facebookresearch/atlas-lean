@@ -5,7 +5,7 @@ Let $c$ be a regular $C^2$ arc on a real interval in the oriented Euclidean plan
 ## Depends on
 
 - [Velocity of a plane curve](velocity.md)
-- [Unit direction between two points](../../../../euclidean-geometry/polygons/illumination-of-mirrored-rooms/unit-direction.md) (from the origin to the velocity vector)
+- [Unit direction between two points](../../../../polygon-geometry/polygons/illumination-of-mirrored-rooms/unit-direction.md) (from the origin to the velocity vector)
 - [Oriented planar determinant](det2.md)
 - [Length as the integral of speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [Tangent-angle lift for a unit-speed curve](is-tangent-angle-lift.md)

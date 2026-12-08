@@ -6,7 +6,7 @@ Since the identity map is bi-Lipschitz between the word metrics of any two finit
 
 ## Depends on
 
-- [Quasi-isometric spaces](../../../Geometry/metric-geometry/quasi-isometries/quasi-isometric.md)
+- [Quasi-isometric spaces](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/quasi-isometric.md)
 - [Change of finite generating set is bi-Lipschitz](exists-word-length-bilipschitz.md)
 - [Finitely generated group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 

@@ -17,7 +17,7 @@ $$
 ## Depends on
 
 - [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
-- [Encoding size of a linear program](../../../Geometry/convex-geometry/polynomial-time-linear-programming/encoding-size-of-a-linear-program.md)
+- [Encoding size of a linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/encoding-size-of-a-linear-program.md)
 
 ## Proof depends on
 

@@ -23,7 +23,7 @@ with probability greater than $0.1$.
 
 ## Proof depends on
 
-- [Johnson–Lindenstrauss lemma](../../../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
+- [Johnson–Lindenstrauss lemma](../../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
 
 ## Expansion
 

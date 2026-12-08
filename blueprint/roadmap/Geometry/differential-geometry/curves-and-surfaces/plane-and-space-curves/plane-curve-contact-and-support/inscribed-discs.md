@@ -17,7 +17,7 @@ A bound on how sharply a simple loop bends forces room for a disc somewhere insi
 
 - [Comparing two branches on one side of a tangent](side-of-contact.md)
 - [The circle of contact and its radius](offsets-and-centres.md)
-- [Inradius as a supremum of radii of inscribed discs](../../../../convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
+- [Inradius as a supremum of radii of inscribed discs](../../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
 
 ## Sources
 

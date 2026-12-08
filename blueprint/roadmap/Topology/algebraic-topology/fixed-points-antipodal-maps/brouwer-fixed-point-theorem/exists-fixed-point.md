@@ -13,5 +13,5 @@ simplices.
 
 ## Informally uses
 
-- [Knaster–Kuratowski–Mazurkiewicz lemma](../../../../Geometry/convex-geometry/kkm-lemma.md): applied to the closed sets $F_i = \{x : f(x)_i \leq x_i\}$, whose common point is the fixed point.
+- [Knaster–Kuratowski–Mazurkiewicz lemma](../../../../Geometry/convex-geometry/combinatorial-convexity/kkm-lemma.md): applied to the closed sets $F_i = \{x : f(x)_i \leq x_i\}$, whose common point is the fixed point.
 - [The Brouwer sets satisfy the KKM covering condition](exists-pos-weights-le.md): the covering hypothesis of the KKM lemma for these sets.

@@ -6,3 +6,4 @@ Affine spaces over modules: affine maps and equivalences, affine subspaces, affi
 - [Projective spaces and incidence](projective-spaces-and-incidence/README.md)
 - [Projective transformations, cross-ratio, and conics](projective-transformations-and-cross-ratio/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
+- [Multiple view geometry](multiple-view-geometry/README.md)
