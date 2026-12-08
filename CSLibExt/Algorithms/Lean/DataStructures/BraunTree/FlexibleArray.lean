@@ -80,8 +80,10 @@ open BinaryTree
 
 variable {α : Type u}
 
-/-- `del_hi n t`: delete the element with the largest index from a tree
-of numNodes `n` (book §11.4, `del_hi`). -/
+/-- `del_hi n t`: follow the supplied index `n` and replace the reached
+subtree by `Leaf` when the remaining index is 1; a `Leaf` reached
+earlier stays `Leaf`. Deleting the last list element requires a Braun
+tree and `n = numNodes t` (book §11.4, `del_hi`). -/
 def del_hi : ℕ → BinaryTree α → BinaryTree α
   | _, Leaf => Leaf
   | n, Node l x r =>
@@ -319,8 +321,8 @@ invariant array this appends `x`. -/
 def BraunArray.add_hi (a : BraunArray α) (x : α) : BraunArray α :=
   ⟨update1 x (a.n + 1) a.tree, a.n + 1⟩
 
-/-- Delete the last element of an array: the tree is `del_hi`
-and the cached size drops by one. -/
+/-- Apply `del_hi a.n` and decrement the cache; for an invariant array
+this deletes the last element. -/
 def BraunArray.del_hi (a : BraunArray α) : BraunArray α := ⟨BraunTree.del_hi a.n a.tree, a.n - 1⟩
 
 /-- (add_lo), (add_lo-inv): flexible-array prepend on an array

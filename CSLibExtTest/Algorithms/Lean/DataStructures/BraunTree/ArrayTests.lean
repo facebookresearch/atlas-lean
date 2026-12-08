@@ -287,8 +287,8 @@ example {α : Type u} (xs : List α) :
   Tadds_le_array xs
 
 /-- `log2` is monotone. -/
-example {m n : ℕ} (h : m ≤ n) : Nat.log2 m ≤ Nat.log2 n :=
-  log2_mono h
+example {m n : ℕ} (h : m ≤ n) : Nat.log2 m ≤ Nat.log2 n := by
+  simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right h
 
 /-- `log2` grows by at most one under successor. -/
 example (n : ℕ) : Nat.log2 (n + 1) ≤ Nat.log2 n + 1 :=
