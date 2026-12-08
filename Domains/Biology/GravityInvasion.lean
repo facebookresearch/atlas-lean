@@ -7,12 +7,22 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Order.Filter.Extr
 public import MathlibExt.Probability.Statistics.Survival.CoxPartialLikelihood
 
-/-! # Partial likelihood of onset order under a gravity-type invasion hazard -/
+/-! # Partial likelihood of onset order under a gravity-type invasion hazard
+
+This module proves that the arbitrary positive common baseline cancels from the
+gravity-type invasion onset probabilities, from their sum-of-logs partial likelihood,
+and from its maximization criterion.
+
+Source: V. Charu, S. Zeger, J. Gog, O. N. Bjørnstad, S. Kissler, L. Simonsen,
+B. T. Grenfell and C. Viboud, "Human mobility and the spatial transmission of influenza
+in the United States", PLoS Computational Biology 13 (2017), e1005382, Materials and Methods,
+"Semi-parametric mechanistic model of the infectious process",
+https://doi.org/10.1371/journal.pcbi.1005382.
+-/
 
 @[expose] public section
 
@@ -136,7 +146,7 @@ B. T. Grenfell and C. Viboud, "Human mobility and the spatial transmission of in
 in the United States", PLoS Computational Biology 13 (2017), e1005382, Materials and Methods,
 "Semi-parametric mechanistic model of the infectious process",
 https://doi.org/10.1371/journal.pcbi.1005382. -/
-public theorem_wanted partialLikelihood_baseline_free
+public theorem partialLikelihood_baseline_free
     (n : ℕ) (t population : Fin n → ℝ) (d : Fin n → Fin n → ℝ)
     (distance : Bool) (θ : Parameters) (baseline : ℝ → ℝ)
     (ht : Function.Injective t) (hpopulation : ∀ k, 0 < population k)
@@ -164,6 +174,95 @@ public theorem_wanted partialLikelihood_baseline_free
     connectivityExponent false θ.gamma = θ.gamma ∧
     connectivityExponent true θ.gamma = -θ.gamma ∧
     (0 < θ.gamma →
-      AntitoneOn (fun x : ℝ => x ^ connectivityExponent true θ.gamma) (Set.Ioi 0))
+      AntitoneOn (fun x : ℝ => x ^ connectivityExponent true θ.gamma) (Set.Ioi 0)) := by
+  have _ht' := ht
+  have _hepsilon' := hepsilon
+  have hcancel : ∀ (θ' : Parameters) (j k : Fin n), k ∈ riskSet t j →
+      onsetProbability t population d distance θ' baseline j k =
+        invasionWeight t population d distance θ' j k /
+          ∑ l ∈ riskSet t j, invasionWeight t population d distance θ' j l := by
+    intro θ' j k _
+    have hb_ne : baseline (t j) ≠ 0 := ne_of_gt (hbaseline (t j))
+    have hsum : (∑ l ∈ riskSet t j, intensity t population d distance θ' baseline j l) =
+        baseline (t j) * ∑ l ∈ riskSet t j, invasionWeight t population d distance θ' j l := by
+      simp only [intensity, Finset.mul_sum]
+    unfold onsetProbability
+    rw [hsum]
+    unfold intensity
+    exact mul_div_mul_left _ _ hb_ne
+  refine ⟨hcancel θ, ?_, ?_, ?_, rfl, rfl, ?_⟩
+  · intro j hnorm hpos
+    have hw_nonneg : ∀ k ∈ riskSet t j,
+        0 ≤ invasionWeight t population d distance θ j k := by
+      intro k hk
+      have hmem : t j ≤ t k := by
+        simpa [riskSet] using hk
+      have hpop : 0 < population k ^ θ.mu :=
+        Real.rpow_pos_of_pos (hpopulation k) _
+      have hnum : 0 ≤ ∑ i with t i < t j, d i k ^ connectivityExponent distance θ.gamma := by
+        apply Finset.sum_nonneg
+        intro i hi
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+        have hik : i ≠ k := by
+          intro h
+          subst h
+          have : t i < t i := lt_of_lt_of_le hi hmem
+          exact lt_irrefl _ this
+        exact le_of_lt (Real.rpow_pos_of_pos (hd i k hik) _)
+      have hden : 0 < (∑ l with l ≠ k,
+          d k l ^ connectivityExponent distance θ.gamma) ^ θ.epsilon := hnorm k
+      have hfrac : 0 ≤ population k ^ θ.mu *
+          (∑ i with t i < t j, d i k ^ connectivityExponent distance θ.gamma) /
+            (∑ l with l ≠ k, d k l ^ connectivityExponent distance θ.gamma) ^ θ.epsilon :=
+        div_nonneg (mul_nonneg (le_of_lt hpop) hnum) (le_of_lt hden)
+      unfold invasionWeight
+      exact add_nonneg hfrac hrho
+    have hint_nonneg : ∀ k ∈ riskSet t j,
+        0 ≤ intensity t population d distance θ baseline j k := by
+      intro k hk
+      unfold intensity
+      exact mul_nonneg (le_of_lt (hbaseline (t j))) (hw_nonneg k hk)
+    have hmem : ∀ k ∈ riskSet t j,
+        onsetProbability t population d distance θ baseline j k ∈ Set.Icc 0 1 := by
+      intro k hk
+      have hle : intensity t population d distance θ baseline j k ≤
+          ∑ l ∈ riskSet t j, intensity t population d distance θ baseline j l :=
+        Finset.single_le_sum hint_nonneg hk
+      unfold onsetProbability
+      constructor
+      · exact div_nonneg (hint_nonneg k hk) (le_of_lt hpos)
+      · exact (div_le_one hpos).mpr hle
+    have hsum_one : (∑ k ∈ riskSet t j,
+        onsetProbability t population d distance θ baseline j k) = 1 := by
+      have h : (∑ k ∈ riskSet t j,
+          onsetProbability t population d distance θ baseline j k) =
+          (∑ k ∈ riskSet t j, intensity t population d distance θ baseline j k) /
+            (∑ l ∈ riskSet t j, intensity t population d distance θ baseline j l) := by
+        simp only [onsetProbability, Finset.sum_div]
+      rw [h]
+      exact div_self (ne_of_gt hpos)
+    exact ⟨hmem, hsum_one⟩
+  · unfold logPartialLikelihood baselineFreeLogLikelihood
+    apply Finset.sum_congr rfl
+    intro j _
+    congr 1
+    exact hcancel θ j j (mem_riskSet t j)
+  · have hfun : logPartialLikelihood t population d distance baseline =
+        baselineFreeLogLikelihood t population d distance := by
+      funext θ'
+      unfold logPartialLikelihood baselineFreeLogLikelihood
+      apply Finset.sum_congr rfl
+      intro j _
+      congr 1
+      exact hcancel θ' j j (mem_riskSet t j)
+    intro estimate
+    unfold IsEstimate
+    rw [hfun]
+  · intro hγ
+    have hr : connectivityExponent true θ.gamma ≤ 0 := by
+      unfold connectivityExponent
+      simp only [ite_true]
+      exact neg_nonpos.mpr (le_of_lt hγ)
+    exact Real.antitoneOn_rpow_Ioi_of_exponent_nonpos hr
 
 end WantedExt.Biology.GravityInvasionWanted
