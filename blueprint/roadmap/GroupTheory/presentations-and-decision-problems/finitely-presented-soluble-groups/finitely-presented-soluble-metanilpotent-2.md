@@ -1,4 +1,4 @@
-# Groves's question (Kourovka 16.35) has a negative answer
+# Negation of Groves's question (Kourovka 16.35), as a statement
 
 Not every finitely presented
 soluble group is (nilpotent-by-nilpotent)-by-finite: there is a finitely presented soluble group
