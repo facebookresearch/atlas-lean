@@ -11,7 +11,9 @@ Consider programs whose pointer operations are normalized to the forms $X = \mat
 
 The constraints have a least solution, and the *points-to sets* are $\mathrm{pt}(p) = [\![p]\!]$ in it. Variables $X$ with no occurrence of $\&X$ in the program may be omitted from the conditional constraints. The analysis is flow-insensitive, but the direction of the inclusions models the direction of dataflow.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Closure analysis (0-CFA) and the cubic algorithm](../closure-analysis-0-cfa-and-the-cubic-algorithm.md)
 
