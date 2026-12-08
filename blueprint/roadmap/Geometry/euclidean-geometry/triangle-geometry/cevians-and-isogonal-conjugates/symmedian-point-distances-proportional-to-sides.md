@@ -6,11 +6,17 @@ $$
 \frac{d(K, BC)}{a} = \frac{d(K, CA)}{b} = \frac{d(K, AB)}{c},
 $$
 
-and $K$ lies on each of the three symmedians. So $K$ is the symmedian point, and its trilinear coordinates, the ratio $d(K, BC) : d(K, CA) : d(K, AB)$, are $a : b : c$.
+and $K$ lies on each of the three symmedians. Its barycentric coordinates with respect to $A, B, C$ are $a^2 : b^2 : c^2$: with $S = a^2 + b^2 + c^2$,
+
+$$
+K = A + \frac{b^2}{S} (B - A) + \frac{c^2}{S} (C - A) .
+$$
+
+So $K$ is the symmedian point, and its trilinear coordinates, the ratio $d(K, BC) : d(K, CA) : d(K, AB)$, are $a : b : c$.
 
 ## Proof sketch
 
-A point $M$ of the median from $A$ satisfies $c \, d(M, AB) = b \, d(M, AC)$, since the median halves the area and area is half a base times its height (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). Reflection in the bisector exchanges the lines $AB$ and $AC$ and preserves distances, so the points $X$ of the symmedian from $A$ satisfy $d(X, AB) / c = d(X, AC) / b$, and an interior point with this property lies on that symmedian. The interior points with the three distances in the ratio $a : b : c$ form a single point, with barycentric coordinates $a^2 : b^2 : c^2$.
+A point $M$ of the median from $A$ satisfies $c \, d(M, AB) = b \, d(M, AC)$, since the median halves the area and area is half a base times its height (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). Reflection in the bisector exchanges the lines $AB$ and $AC$ and preserves distances, so the points $X$ of the symmedian from $A$ satisfy $d(X, AB) / c = d(X, AC) / b$, and an interior point with this property lies on that symmedian. The interior points with the three distances in the ratio $a : b : c$ form a single point.
 
 ## Expansion
 
