@@ -1,5 +1,8 @@
 # Allele-specific reporter assays
 
+- [Allele Indicator](allele-indicator-2.md)
+- [Expected RNA](expected-rna.md)
+- [Expression Per Plasmid](expression-per-plasmid.md)
 - [Negative-binomial test for allele-specific reporter activity](negative-binomial-test-for-allele-specific-reporter-activity.md)
 - [Logarithmic link with offset](log-mean.md)
 - [Mean div plasmid Count](mean-div-plasmid-count.md)
