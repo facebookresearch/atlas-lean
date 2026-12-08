@@ -3,6 +3,9 @@
 Linear Hebbian correlation growth, Sejnowski covariance learning, BCM sliding-threshold selectivity, and synaptic weight normalization.
 
 - [Linear Hebbian correlation plasticity and unbounded norm growth](hebbian-correlation-plasticity-and-unbounded-growth.md)
+- [Input Covariance](input-covariance.md)
+- [Covariance Drift](covariance-drift.md)
+- [Is Covariance Oja Solution](is-covariance-oja-solution.md)
 - [Covariance plasticity rule and principal-component alignment](covariance-plasticity-rule-and-principal-component-alignment.md)
 - [Response](response.md)
 - [Modification](modification.md)
