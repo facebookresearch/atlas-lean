@@ -29,43 +29,15 @@ namespace LinearCompensationTest
 variable {ι : Type*} [Fintype ι]
 
 -- After every history, the liabilities sum to the target total contribution.
-private theorem sum_liability (P : RepeatedPublicGoodGame ι) (α : ℝ) :
-    ∀ h, ∑ i, P.liability α h i = P.QStar
-  | [] => P.sum_qStar
-  | q :: h => by
-    simp only [RepeatedPublicGoodGame.liability]
-    rw [Finset.sum_add_distrib, P.sum_qStar, ← Finset.mul_sum, Finset.sum_sub_distrib,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rcases eq_or_ne (Fintype.card ι : ℝ) 0 with hn | hn
-    · have : IsEmpty ι := Fintype.card_eq_zero_iff.1 (by exact_mod_cast hn)
-      simp [Finset.univ_eq_empty]
-    · rw [meanShortfall, mul_div_cancel₀ _ hn, sub_self, mul_zero, add_zero]
-
--- If every player applies linear compensation, the liabilities are the targets after every
--- period: nobody falls short.
-private theorem liability_cons_of_isLinC (P : RepeatedPublicGoodGame ι) {α : ℝ}
-    {σ : Policy (fun _ : ι => ℝ)} (hσ : ∀ i, P.IsLinC α σ i) (h : History (fun _ : ι => ℝ)) :
-    P.liability α (σ h :: h) = P.qStar := by
-  have hq : σ h = P.liability α h := funext fun i => (hσ i).2 h
-  have hd : ∀ i, shortfall (P.liability α h) (σ h) i = 0 := fun i => by
-    simp [shortfall, hq]
-  funext i
-  simp only [RepeatedPublicGoodGame.liability, hd, meanShortfall, Finset.sum_const_zero, zero_div,
-    sub_zero, mul_zero, add_zero]
-
-private theorem liability_historyAt (P : RepeatedPublicGoodGame ι) {α : ℝ}
-    {σ : Policy (fun _ : ι => ℝ)} (hσ : ∀ i, P.IsLinC α σ i) :
-    ∀ (n : ℕ) (h : History (fun _ : ι => ℝ)), P.liability α h = P.qStar →
-      P.liability α (historyAt σ h n) = P.qStar
-  | 0, _, hh => hh
-  | n + 1, h, _ => liability_historyAt P hσ n (σ h :: h) (liability_cons_of_isLinC P hσ h)
+example (P : RepeatedPublicGoodGame ι) (α : ℝ) (h : History (fun _ : ι => ℝ)) :
+    ∑ i, P.liability α h i = P.QStar :=
+  P.sum_liability α h
 
 -- When every player applies linear compensation, every player contributes its target in every
 -- period of the play from the start.
 example (P : RepeatedPublicGoodGame ι) {α : ℝ} {σ : Policy (fun _ : ι => ℝ)}
-    (hσ : ∀ i, P.IsLinC α σ i) (t : ℕ) : σ (historyAt σ [] t) = P.qStar := by
-  funext i
-  rw [(hσ i).2, liability_historyAt P hσ t [] rfl]
+    (hσ : ∀ i, P.IsLinC α σ i) (t : ℕ) : σ (historyAt σ [] t) = P.qStar :=
+  P.play_eq_qStar_of_isLinC hσ t
 
 -- With a player, the cost sensitivity vanishes at every positive total contribution: lowering
 -- the contribution and the total by `x ≥ Q` gives `c i q Q ≤ x * γ Q`, which rules out `γ Q < 0`
