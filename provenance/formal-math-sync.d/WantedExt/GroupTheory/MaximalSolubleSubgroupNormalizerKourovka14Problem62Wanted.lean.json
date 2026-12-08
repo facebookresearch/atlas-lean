@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MaximalSolubleSubgroupNormalizerKourovka14Problem62Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "955f6b405ed73996e97624989e88b767f0c0101d85a4b52369dcb82e7afc84f9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f2f198e446160bb181b090fdbb9bf1e8367fce760b3d30df5968eefb49199c13"}
+  ]
+}
