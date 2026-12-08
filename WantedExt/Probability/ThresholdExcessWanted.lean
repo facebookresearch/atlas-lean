@@ -16,7 +16,8 @@ open ProbabilityTheory
 
 namespace WantedExt.Probability.ThresholdExcess
 
-/-- For a real CDF `F` and a threshold `u` with `F u < 1`, the CDF of the excess
+/-- **Exact law of threshold excesses.** For a real CDF `F` and a threshold `u` with
+`F u < 1`, the CDF of the excess
 `X - u` conditional on `X > u` is zero for `y < 0` and equals
 `(F (u + y) - F u) / (1 - F u)` for `y ≥ 0`. Here `X` is the identity random
 variable on `ℝ` with law `F.measure`; conditional event masses are converted to `ℝ`
