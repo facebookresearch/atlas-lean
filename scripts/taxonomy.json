@@ -4956,6 +4956,7 @@
   "CSLibExt/Foundations/Semantics/LTS/Bisimulation": {"to": "ComputerScience/process-calculi", "title": "Bisimulation"},
   "CSLibExt/Foundations/Semantics/LTS/CSPObservations": {"to": "ComputerScience/process-calculi", "title": "CSP semantic models"},
   "CSLibExt/Foundations/Semantics/LTS/CslibBridge": {"to": "ComputerScience/process-calculi", "title": "Labelled transition systems"},
+  "CSLibExt/Foundations/Semantics/LTS/DataRefinement": {"to": "ComputerScience/program-logics-and-verification", "title": "Refinement"},
   "CSLibExt/Foundations/Semantics/LTS/Fairness": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "CSLibExt/Foundations/Semantics/LTS/ForwardRefinement": {"to": "ComputerScience/program-logics-and-verification", "title": "Refinement"},
   "CSLibExt/Foundations/Semantics/LTS/InductiveInvariant": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
