@@ -25,5 +25,5 @@ In fact, for the Gaussian window $\phi(t) = 2^{1/4} e^{-\pi t^2}$ and a rectangu
 ## Sources
 
 - R. Alaifari and M. Wellershoff, *Phase retrieval from sampled Gabor transform magnitudes: Counterexamples*, J. Fourier Anal. Appl. 28 (2022), Article 9, [doi:10.1007/s00041-021-09901-7](https://doi.org/10.1007/s00041-021-09901-7).
-- P. Grohs and L. Liehr, *On foundational discretization barriers in STFT phase retrieval*, J. Fourier Anal. Appl. 28 (2022), Article 39, Theorem 1.1, [doi:10.1007/s00041-022-09935-5](https://doi.org/10.1007/s00041-022-09935-5).
+- P. Grohs and L. Liehr, *On foundational discretization barriers in STFT phase retrieval*, J. Fourier Anal. Appl. 28 (2022), Article 39, Theorems 1.2 and 1.4, [doi:10.1007/s00041-022-09935-5](https://doi.org/10.1007/s00041-022-09935-5).
 - P. Grohs and L. Liehr, *Non-uniqueness theory in sampled STFT phase retrieval*, SIAM J. Math. Anal. 55 (2023), 4695–4726, [doi:10.1137/22M1510224](https://doi.org/10.1137/22M1510224).

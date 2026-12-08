@@ -28,5 +28,5 @@ on the lattice $b^{-1} \mathbb{Z} \times (2c)^{-1} \mathbb{Z}$.
 
 ## Sources
 
-- P. Grohs and L. Liehr, *Injectivity of Gabor phase retrieval from lattice measurements*, Appl. Comput. Harmon. Anal. 62 (2023), 173–193, Theorem 1.1, [doi:10.1016/j.acha.2022.09.001](https://doi.org/10.1016/j.acha.2022.09.001).
+- P. Grohs and L. Liehr, *Injectivity of Gabor phase retrieval from lattice measurements*, Appl. Comput. Harmon. Anal. 62 (2023), 173–193, Theorem 1.4, [doi:10.1016/j.acha.2022.09.001](https://doi.org/10.1016/j.acha.2022.09.001).
 - P. Grohs, L. Liehr, and M. Rathmair, *Multi-window STFT phase retrieval: Lattice uniqueness*, J. Funct. Anal. 288 (2025), 110733, Theorem 1.2, [doi:10.1016/j.jfa.2024.110733](https://doi.org/10.1016/j.jfa.2024.110733).
