@@ -7,12 +7,12 @@ E[W_i] = \frac{\sum_{j=1}^{i} \rho_j E[R_j]}{(1 - \sigma_i)(1 - \sigma_{i-1})}, 
 E[S_i] = E[W_i] + \frac{E[B_i]}{1 - \sigma_{i-1}}, \qquad i = 1, \dots, r .
 $$
 
-Lower classes are invisible to a class-$i$ customer, and the work in the system does not depend on the order of service, so its waiting time is as in [Cobham's formula](cobham-s-formula-for-non-preemptive-priorities.md) with $\lambda_{i+1} = \dots = \lambda_r = 0$; its service is stretched by the higher-priority work arriving during it, to a mean of $E[B_i]/(1 - \sigma_{i-1})$.
+Lower classes are invisible to a class-$i$ customer, and the work in the system does not depend on the order of service, so its waiting time is as in [Cobham's formula](cobham-waiting-time-for-nonpreemptive-priorities.md) with $\lambda_{i+1} = \dots = \lambda_r = 0$; its service is stretched by the higher-priority work arriving during it, to a mean of $E[B_i]/(1 - \sigma_{i-1})$.
 
 ## Depends on
 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
-- [Cobham's formula for non-preemptive priorities](cobham-s-formula-for-non-preemptive-priorities.md)
+- [Cobham's formula for non-preemptive priorities](cobham-waiting-time-for-nonpreemptive-priorities.md)
 
 ## Proof depends on
 
