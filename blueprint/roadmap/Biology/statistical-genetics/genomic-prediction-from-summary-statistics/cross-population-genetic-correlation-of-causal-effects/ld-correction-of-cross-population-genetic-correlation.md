@@ -20,7 +20,7 @@ $$\rho_g\, \tau(S^{(1)}_{GG}, S^{(2)}_{GG}) = \rho_b\, \tau(S^{(1)}_{GA}, S^{(2)
 
 ## Remarks
 
-**The source's claims beyond the statement above.** K. J. Galinsky, Y. A. Reshef, H. K. Finucane et al. (2019), Materials and Methods, "Estimating $\rho_g/\rho_b$": "It similarly follows that $\mathrm{Corr}(S^{(1)}_{GG} g_1, S^{(2)}_{GG} g_2) = \rho_g\, \tau(S^{(1)}_{GG}, S^{(2)}_{GG})$." The source leaves implicit the isotropy of the covariances of $g_1$ and $g_2$ that this step uses. The same section, after the display of the statement above: "so that $\frac{\rho_g}{\rho_b} = \frac{\tau(S^{(1)}_{GG}, S^{(2)}_{GG})}{\tau(S^{(1)}_{GA}, S^{(2)}_{GA})}$." This display does not hold in general; see the description for a counterexample.
+**The source's claims beyond the statement above.** K. J. Galinsky, Y. A. Reshef, H. K. Finucane et al. (2019), Materials and Methods, "Estimating $\rho_g/\rho_b$": "It similarly follows that $\mathrm{Corr}(S^{(1)}_{GG} g_1, S^{(2)}_{GG} g_2) = \rho_g\, \tau(S^{(1)}_{GG}, S^{(2)}_{GG})$" (display set inline). The source leaves implicit the isotropy of the covariances of $g_1$ and $g_2$ that this step uses. The same section, after the display of the statement above: "so that $\frac{\rho_g}{\rho_b} = \frac{\tau(S^{(1)}_{GG}, S^{(2)}_{GG})}{\tau(S^{(1)}_{GA}, S^{(2)}_{GA})}$" (display set inline). This display does not hold in general; see the description for a counterexample.
 
 ## Sources
 
