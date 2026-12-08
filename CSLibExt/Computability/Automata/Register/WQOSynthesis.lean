@@ -112,9 +112,11 @@ section Certificates
 
 variable {Sig : ℕ → Type*} {Atom S Q₁ Q₂ : Type*} {M : RelStructure Sig Atom} {r₁ r₂ : ℕ}
 
-/-- **Positive snapshot domination** (the Claim of Section 8, any number of registers): if `A`
-recognizes `L` and `B` recognizes `Lᶜ`, and the configurations reachable along `u` in both
-automata are among those reachable along `v`, then `u` and `v` are Myhill–Nerode equivalent. -/
+/-- **Positive snapshot domination** (the step in the proof of the Claim of Section 8 showing that
+inclusion of reachable configurations gives `U_{u'} = U_v`; stated here for any number of registers
+and any relational structure): if `A` recognizes `L` and `B` recognizes `Lᶜ`, and the
+configurations reachable along `u` in both automata are among those reachable along `v`, then `u`
+and `v` are Myhill–Nerode equivalent. -/
 theorem nerodeRel_of_reachable_subset {L : Language (S × Atom)}
     {A : RegisterAutomaton M S Q₁ r₁} {B : RegisterAutomaton M S Q₂ r₂}
     (hA : A.language = L) (hB : B.language = Lᶜ) {u v : List (S × Atom)}
@@ -175,7 +177,8 @@ theorem reachable (A : RegisterAutomaton M S Q₁ r₁) (B : RegisterAutomaton M
     (v : List (S × Atom)) : IsCertificate A B v (A.reachable v) (B.reachable v) :=
   ⟨subset_rfl, subset_rfl, v, subset_rfl, subset_rfl⟩
 
-/-- Certificates are propagated by the successor operation. -/
+/-- A certificate `(DA, DB)` for `v` gives the certificate `(A.post DA p, B.post DB p)` for
+`v ++ [p]`. -/
 theorem post (h : IsCertificate A B v DA DB) (p : S × Atom) :
     IsCertificate A B (v ++ [p]) (A.post DA p) (B.post DB p) := by
   obtain ⟨u, hu₁, hu₂⟩ := h.dominates
@@ -196,7 +199,8 @@ theorem shrink (h : IsCertificate A B v DA DB) {DA' : Set (Config Q₁ Atom r₁
     (hu₁ : A.reachable u ⊆ DA') (hu₂ : B.reachable u ⊆ DB') : IsCertificate A B v DA' DB' :=
   ⟨hA'.trans h.subset_left, hB'.trans h.subset_right, u, hu₁, hu₂⟩
 
-/-- The word dominated by a certificate is Myhill–Nerode equivalent to `v`. -/
+/-- If `A` recognizes `L` and `B` recognizes `Lᶜ`, then the word `u` dominated by a certificate for
+`v` is Myhill–Nerode equivalent to `v`. -/
 theorem exists_nerodeRel {L : Language (S × Atom)} (hA : A.language = L) (hB : B.language = Lᶜ)
     (h : IsCertificate A B v DA DB) :
     ∃ u, A.reachable u ⊆ DA ∧ B.reachable u ⊆ DB ∧ nerodeRel L u v := by
@@ -204,8 +208,8 @@ theorem exists_nerodeRel {L : Language (S × Atom)} (hA : A.language = L) (hB : 
   exact ⟨u, hu₁, hu₂,
     nerodeRel_of_reachable_subset hA hB (hu₁.trans h.subset_left) (hu₂.trans h.subset_right)⟩
 
-/-- **Certificates decide membership**: `v ∈ L` iff the `A`-part of any certificate for `v`
-contains an accepting configuration. -/
+/-- **Certificates decide membership.** If `A` recognizes `L` and `B` recognizes `Lᶜ`, then `v ∈ L`
+iff the `A`-part of a certificate for `v` contains an accepting configuration. -/
 theorem mem_iff {L : Language (S × Atom)} (hA : A.language = L) (hB : B.language = Lᶜ)
     (h : IsCertificate A B v DA DB) : v ∈ L ↔ ∃ c ∈ DA, c.state ∈ A.accept := by
   obtain ⟨u, hu₁, -, huv⟩ := h.exists_nerodeRel hA hB
@@ -222,8 +226,8 @@ theorem mem_iff {L : Language (S × Atom)} (hA : A.language = L) (hB : B.languag
     rw [← hA]
     exact ⟨c, h.subset_left hc, hacc⟩
 
-/-- **Certificates decide non-membership**: `v ∉ L` iff the `B`-part of any certificate for `v`
-contains an accepting configuration. -/
+/-- **Certificates decide non-membership.** If `A` recognizes `L` and `B` recognizes `Lᶜ`, then
+`v ∉ L` iff the `B`-part of a certificate for `v` contains an accepting configuration. -/
 theorem not_mem_iff {L : Language (S × Atom)} (hA : A.language = L) (hB : B.language = Lᶜ)
     (h : IsCertificate A B v DA DB) : v ∉ L ↔ ∃ c ∈ DB, c.state ∈ B.accept := by
   obtain ⟨u, -, hu₂, huv⟩ := h.exists_nerodeRel hA hB
@@ -284,7 +288,7 @@ theorem reachSize_actWord (A : RegisterAutomaton M S Q₁ 1) (B : RegisterAutoma
 
 /-- An embedding of snapshots `snapshot u ≼ snapshot v` (for nonempty `u`, with the register of
 every configuration reachable along a nonempty word defined) yields an automorphism `π` with the
-reachable configurations along `π • u` among those along `v`. Only inclusion of labels is used. -/
+reachable configurations along `π • u` among those along `v`. -/
 theorem reachable_subset_of_embeds (A : RegisterAutomaton M S Q₁ 1)
     (B : RegisterAutomaton M S Q₂ 1)
     (hAdef : ∀ w : List (S × Atom), w ≠ [] → ∀ c ∈ A.reachable w, (c.regs 0).isSome)
@@ -412,8 +416,7 @@ end Bounded
 /-- **Bounded certificates for `1-NRA ∩ co-1-NRA`** over atoms admitting WQO: if `L` and `Lᶜ` are
 recognized by one-register nondeterministic automata, then there are one-register automata `A` and
 `B` for `L` and `Lᶜ` and a bound `K` such that every nonempty word `v` has a certificate given by
-the reachable configurations of a nonempty word with at most `K` reachable configurations; that
-certificate decides membership of `v` and of all its extensions after propagation. -/
+the reachable configurations of a nonempty word with at most `K` reachable configurations. -/
 theorem exists_bounded_certificates_of_oneNra {Sig : ℕ → Type*} {Atom S : Type*}
     {M : RelStructure Sig Atom} (hwqo : AdmitsWQO M) {L : Language (S × Atom)}
     (hL : IsOneNRARecognizable M L) (hLc : IsOneNRARecognizable M Lᶜ) :
