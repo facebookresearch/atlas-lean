@@ -7,8 +7,8 @@ finite type and a causal strategy `A`:
 * the expected accepted weight is `∑_σ Pr[σ] · w(accepted A (arrivals σ))` over the uniform
   arrival law;
 * if `A` is feasible for `P.matroid`, its expected accepted weight is at most `P.opt`.
-Empty ground types are allowed, giving zero optimum and payoff. No competitive-ratio guarantee
-is asserted.
+Unlike the model in §2 of the source, this statement permits an empty ground type.
+No competitive-ratio guarantee is asserted.
 
 ## Sources
 
