@@ -46,7 +46,9 @@ namespace Domains.Biology.RecordedPresenceEffect
 open Domains.Biology.Omics.PanGenomeCurves Finset
 open scoped BigOperators
 
-/-- Changing exactly one absent entry `(g₀, f₀)` to present increases the expected observed
+/-- **Effect of one recorded presence on rarefied pan and core counts.**
+
+Changing exactly one absent entry `(g₀, f₀)` to present increases the expected observed
 pan-genome size by `C(N - d - 1, k - 1) / C(N, k)` and the expected observed core-genome size
 by `C(d, k - 1) / C(N, k)`, where `N = Fintype.card G`, `d` is the old frequency of `f₀`, and
 `1 ≤ k ≤ N`. Both expectations average over the same uniformly sampled `k`-element row sets.
@@ -55,12 +57,15 @@ The absent entry implies `N ≥ 1` and `d < N`; families absent from every row a
 Binomial coefficients vanish outside their range. These are sensitivity identities, not
 probabilities of recording errors.
 
-Sources: Colwell et al. (2012), sample-based rarefaction, Equation (17),
-https://www.uvm.edu/~ngotelli/manuscriptpdfs/Colwell_et_al_2012_JPE.pdf;
-Penn State STAT 414, Lesson 7, Definition 7.4 (hypergeometric endpoints),
-https://online.stat.psu.edu/stat414/Lesson07;
-Grassl and Levin, More Discrete Mathematics via Graph Theory, §2.2, "Proofs in
-Combinatorics" (Pascal recurrence), https://discrete.openmathbooks.org/more/mdm/sec_basic-proofs.html. -/
+Source: Colwell et al. (2012), Eq. (17), for the sample-based rarefaction term:
+https://www.uvm.edu/~ngotelli/manuscriptpdfs/Colwell_et_al_2012_JPE.pdf.
+
+Source: Penn State STAT 414, Lesson 7, Definition 7.4, for the hypergeometric endpoints:
+https://online.stat.psu.edu/stat414/Lesson07.
+
+Source: Grassl and Levin, More Discrete Mathematics via Graph Theory, §2.2, Activity 73, for
+Pascal's recurrence: https://discrete.openmathbooks.org/more/mdm/sec_basic-proofs.html. The two
+sensitivity identities are derived here. -/
 public theorem expect_pan_core_single_presence {G F : Type*} [Fintype G] [Fintype F]
     (R R' : G → F → Prop) [DecidableRel R] [DecidableRel R'] (g₀ : G) (f₀ : F) (d k : ℕ)
     (hd : sizeCurves.frequency R f₀ = d) (habsent : ¬R g₀ f₀)
