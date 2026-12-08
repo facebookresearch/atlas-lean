@@ -13,6 +13,7 @@ Generalization bounds for randomized predictors: for a prior $\pi$ fixed before 
 - [PAC-Bayes bound (McAllester form)](pac-bayes-bound.md)
 - [PAC-Bayes bound for finite classes](pac-bayes-bound-for-finite-classes.md)
 - [PAC-Bayes-kl, Catoni and Gibbs Posterior Bounds](pac-bayes-kl-and-catoni-bounds/README.md)
+- [Information-theoretic and modern PAC-Bayes generalization](information-theoretic-generalization/README.md)
 
 ## Related topics
 
