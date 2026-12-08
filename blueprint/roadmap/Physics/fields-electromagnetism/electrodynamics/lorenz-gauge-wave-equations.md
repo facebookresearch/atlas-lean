@@ -18,4 +18,4 @@ The homogeneous equations are $\nabla\cdot(\nabla\times A) = 0$ and $\nabla\time
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 18-6, Eqs. (18.16)–(18.26); free online edition, California Institute of Technology, [Chapter 18](https://www.feynmanlectures.caltech.edu/II_18.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 18-6, Eqs. (18.16)–(18.26); free online edition, California Institute of Technology, [Chapter 18](https://www.feynmanlectures.caltech.edu/II_18.html). Section 18-6 gives the gauge transformation (18.20) and the Lorenz condition (18.23); it does not state the residual-gauge equivalence, which follows by substituting the former into the latter.
