@@ -1,5 +1,5 @@
 # Regular Path
 
-The full-mass path domain: codimension-two faces are avoided, the endpoint is in an
-open top cell, and the reduced crossing record is finite. Discarding these null exceptional
-paths does not change any endpoint probability.
+The regular path domain: paths that avoid every cell of codimension at least two and lie in the
+crossing cylinder, with no endpoint condition, of some reduced crossing walk from `c₀`, so that
+their endpoint is in an open top cell and their reduced crossing record is finite.
