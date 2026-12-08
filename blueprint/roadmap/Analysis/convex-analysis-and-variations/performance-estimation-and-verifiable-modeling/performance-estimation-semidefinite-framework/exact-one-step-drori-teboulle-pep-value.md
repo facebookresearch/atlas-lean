@@ -10,7 +10,7 @@ $$
 
 and the supremum is attained.
 
-Proof: for $R = 0$, $x_0 = x_\star$ forces $g_0 = 0$, $x_1 = x_\star$, and $f(x_1) - f(x_\star) = 0$. For $R > 0$, the dual sum-of-squares certificate establishes $f(x_1) - f(x_\star) \le \frac{L}{6}\|x_0 - x_\star\|^2 \le \frac{L}{6}R^2$ for every $f \in \mathcal{F}_{0, L}(H)$. Conversely, picking any unit vector $e \in H$ (which exists since $H \neq \{0\}$) and defining $F(x) := f(\langle x, e \rangle)$ using the one-dimensional Huber extremal function with $r = R$ gives $F \in \mathcal{F}_{0, L}(H)$, minimizer $x_\star = 0$, initial point $x_0 = R e$ with $\|x_0 - x_\star\| = R$, and $F(x_1) - F(x_\star) = \frac{L}{6}R^2$. This strictly sharpens the classical descent-lemma bound $\frac{L}{2}R^2$ by an exact factor of $3$.
+Proof: for $R = 0$, $x_0 = x_\star$ forces $g_0 = 0$, $x_1 = x_\star$, and $f(x_1) - f(x_\star) = 0$. For $R > 0$, the dual sum-of-squares certificate establishes $f(x_1) - f(x_\star) \le \frac{L}{6}\|x_0 - x_\star\|^2 \le \frac{L}{6}R^2$ for every $f \in \mathcal{F}_{0, L}(H)$. Conversely, picking any unit vector $e \in H$ (which exists since $H \neq \{0\}$) and defining $F(x) := f(\langle x, e \rangle)$ using the one-dimensional Huber extremal function with $r = R$ gives $F \in \mathcal{F}_{0, L}(H)$, minimizer $x_\star = 0$, initial point $x_0 = R e$ with $\|x_0 - x_\star\| = R$, and $F(x_1) - F(x_\star) = \frac{L}{6}R^2$.
 
 ## Depends on
 
