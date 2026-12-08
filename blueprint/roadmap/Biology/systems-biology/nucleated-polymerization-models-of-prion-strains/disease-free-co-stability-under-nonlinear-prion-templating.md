@@ -18,9 +18,9 @@ If $f'(0) = 0$, the disease-free equilibrium is Lyapunov stable.
 
 The source's claims beyond the statement above.
 
-- "Our choice is $f(S)=S\frac{S}{K+S}$" (Lemarre et al., Sect. 3.1).
-- "When the parameters $\lambda ,\gamma ,\beta ,\tau ,\mu ,x_0,\rho ,\omega ,\delta , K$ are all positive, the system (9) admits an unique positive solution for each initial condition taken in $X=\{(V,S,U,P)\in {\mathbb {R}}^4: V,S,U,P-x_0 U\ge 0\}$." (Lemarre et al., Lemma 1)
-- "The disease-free equilibrium exists for any choice of positive parameters, and is given by $(V,S,U,P)=\left( \frac{\lambda }{\gamma },0,0,0\right)$. It is locally stable if and only if $\frac{\lambda }{\gamma }f'(0) <\frac{\omega +\delta }{\rho }$. In particular when $f'(0)=0$, as with the choice $f(S)=S^2/(K+S)$ introduced in Sect. 3.1, the disease-free equilibrium is locally stable for any choice of positive parameters." (Lemarre et al., Proposition 1)
+- "Our choice is $f(S)=S\frac{S}{K+S}$" (display set inline; Lemarre et al., Sect. 3.1).
+- "When the parameters $\lambda ,\gamma ,\beta ,\tau ,\mu ,x_0,\rho ,\omega ,\delta , K$ are all positive, the system (9) admits an unique positive solution for each initial condition taken in $X=\{(V,S,U,P)\in {\mathbb {R}}^4: V,S,U,P-x_0 U\ge 0\}$." (display set inline; Lemarre et al., Lemma 1)
+- "The disease-free equilibrium exists for any choice of positive parameters, and is given by $(V,S,U,P)=\left( \frac{\lambda }{\gamma },0,0,0\right)$. It is locally stable if and only if $\frac{\lambda }{\gamma }f'(0) <\frac{\omega +\delta }{\rho }$. In particular when $f'(0)=0$, as with the choice $f(S)=S^2/(K+S)$ introduced in Sect. 3.1, the disease-free equilibrium is locally stable for any choice of positive parameters." (displays set inline; Lemarre et al., Proposition 1)
 - "A linear templating rate would prevent co-stability as shown in Sect. 3.2, and the non-linearity introduced appears a sufficient condition for co-stability although we can only show it numerically in Sects. 3.3 and 3.5. Proving it analytically remains an open problem that we will investigate in future work." (Lemarre et al., Sect. 3.1)
 
 ## Expansion
