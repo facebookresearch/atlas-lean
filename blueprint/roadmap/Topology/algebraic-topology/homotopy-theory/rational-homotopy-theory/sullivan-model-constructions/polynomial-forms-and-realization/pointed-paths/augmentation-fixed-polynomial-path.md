@@ -12,6 +12,8 @@ using $\epsilon\otimes 1$ and the inclusion of constant forms. As a cochain comp
 
 The unit splits $\epsilon$ as a cochain map. In the corresponding splitting of $E\otimes\Omega_1$, the map $\epsilon\otimes 1$ is the identity on the scalar copy of $\Omega_1$ and zero on $\ker\epsilon\otimes\Omega_1$. Restricting the first summand to constant forms gives the displayed decomposition. The maps are restrictions of tensor-product maps and respect both the product and the differential. The construction is natural in augmentation-preserving maps of $E$.
 
+With Halperin's order of tensor factors, this is the augmented algebra $[\Lambda(t,dt)\otimes\ker\epsilon]\oplus\mathbb Q$ in the proof of (11.20). The graded symmetry identifies his inclusion and evaluations with the maps above. Halperin's grading convention is nonnegative. For arbitrary integer grading, use the same polynomial interval tensor construction on unbounded cochain algebras and the same splitting by the unit; neither the pullback nor the splitting uses a lower bound on the grading.
+
 ## Depends on
 
 - [Integer-graded commutative cochain algebras](../../algebra-and-generators/integer-graded-commutative-cochain-algebra.md)
@@ -20,5 +22,5 @@ The unit splits $\epsilon$ as a cochain map. In the corresponding splitting of $
 
 ## Sources
 
-- Dennis Sullivan, [*Infinitesimal computations in topology*](https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf), Publications Mathématiques de l’IHÉS 47 (1977), 269–331, §3, pp. 283–285, for polynomial interval homotopies and relative homotopy. Requiring the augmented path to be constant is the displayed pullback specialization.
-- Stephen Halperin, [*Lectures on minimal models*](https://smf.emath.fr/system/files/filepdf/MSMF_1983_2_9-10__1_0_0.pdf), Mémoires de la SMF (N.S.) 9–10 (1983), §5, Definition 5.9 and the relative-homotopy comparison, and §13.1 for the polynomial simplex algebra.
+- Stephen Halperin, [*Lectures on minimal models*](https://smf.emath.fr/system/files/filepdf/MSMF_1983_2_9-10__1_0_0.pdf#page=144), Mémoires de la SMF (N.S.) 9–10 (1983), (11.19)–(11.20), p. 141, for the specified maps and the augmented algebra for based homotopies; Chapter 0, p. 9, for the nonnegative grading convention.
+- Vladimir Hinich, [*Homological algebra of homotopy algebras*](https://doi.org/10.1080/00927879708826055), Communications in Algebra 25 (1997), 3291–3323, §§1.1, 4.8.1–4.8.2 ([author text](https://arxiv.org/abs/q-alg/9702015)), for the polynomial forms and their tensor with an algebra in unbounded complexes, here for the commutative operad over $\mathbb Q$.
