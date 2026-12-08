@@ -79,22 +79,14 @@ theorem dense_span_completed_tmul (s : Set H) (t : Set K)
     · intro c x y _hx _hy hxy
       simpa only [tmul_smul, Completion.coe_smul] using
         S.topologicalClosure.smul_mem c hxy
-  have hLeft (y : K) (hy : y ∈ Submodule.span 𝕜 t) (x : H) :
-      (x ⊗ₜ[𝕜] y : Completion (H ⊗[𝕜] K)) ∈ S.topologicalClosure := by
-    have hc : Continuous fun x : H => (x ⊗ₜ[𝕜] y : Completion (H ⊗[𝕜] K)) :=
-      (Completion.continuous_coe (H ⊗[𝕜] K)).comp
-        ((continuous_tmul (𝕜 := 𝕜) (E := H) (F := K)).comp
-          (continuous_id.prodMk continuous_const))
-    exact hs.induction (fun x hx => hSpan hx hy)
-      (S.isClosed_topologicalClosure.preimage hc) x
   have hPure (x : H) (y : K) :
       (x ⊗ₜ[𝕜] y : Completion (H ⊗[𝕜] K)) ∈ S.topologicalClosure := by
-    have hc : Continuous fun y : K => (x ⊗ₜ[𝕜] y : Completion (H ⊗[𝕜] K)) :=
-      (Completion.continuous_coe (H ⊗[𝕜] K)).comp
-        ((continuous_tmul (𝕜 := 𝕜) (E := H) (F := K)).comp
-          (continuous_const.prodMk continuous_id))
-    exact ht.induction (fun y hy => hLeft y hy x)
-      (S.isClosed_topologicalClosure.preimage hc) y
+    have hc : Continuous fun p : H × K => (p.1 ⊗ₜ[𝕜] p.2 : Completion (H ⊗[𝕜] K)) :=
+      (Completion.continuous_coe (H ⊗[𝕜] K)).comp (continuous_tmul (𝕜 := 𝕜) (E := H) (F := K))
+    exact (hs.prod ht).induction
+      (P := fun p : H × K => (p.1 ⊗ₜ[𝕜] p.2 : Completion (H ⊗[𝕜] K)) ∈ S.topologicalClosure)
+      (fun p hp => hSpan hp.1 hp.2)
+      (S.isClosed_topologicalClosure.preimage hc) (x, y)
   apply Submodule.dense_iff_topologicalClosure_eq_top.mpr
   apply Submodule.eq_top_iff'.mpr
   intro z

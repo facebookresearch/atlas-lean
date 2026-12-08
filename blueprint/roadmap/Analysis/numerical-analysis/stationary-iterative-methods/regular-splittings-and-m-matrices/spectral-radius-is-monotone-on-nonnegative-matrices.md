@@ -4,7 +4,9 @@ Let $A$ and $B$ be real $n \times n$ matrices with $0 \le A \le B$ entrywise. Th
 
 $$\rho(A) \le \rho(B).$$
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Spectral radius formula in a complex Banach algebra](../../../operator-algebras/spectral-radius-formula.md)
 

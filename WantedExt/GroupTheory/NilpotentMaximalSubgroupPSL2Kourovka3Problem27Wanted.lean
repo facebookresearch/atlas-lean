@@ -26,8 +26,9 @@ namespace MathlibExt.GroupTheory.NilpotentMaximalSubgroupPSL2Kourovka3Problem27W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.27 (J. G.
-Thompson; V. D. Mazurov). UnsolvedMath record UM-00700178 (`KOU-3.27`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Thompson; V. D. Mazurov). UnsolvedMath record UM-00700178 (`KOU-3.27`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Simple groups are non-abelian (`ℤ/p` has the nilpotent maximal subgroup `1`). Maximal subgroups are
 coatoms of the subgroup lattice; `PSL₂(q)` is `Matrix.ProjectiveSpecialLinearGroup (Fin 2) F` for

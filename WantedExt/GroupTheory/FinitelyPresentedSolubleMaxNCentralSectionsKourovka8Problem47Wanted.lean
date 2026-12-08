@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.FinitelyPresentedSolubleMaxNCentralSectionsKour
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.47 (Yu. I.
-Merzlyakov). UnsolvedMath record UM-00700497 (`KOU-8.47`), dataset ulamai/UnsolvedMath v1.8.0.
+Merzlyakov). UnsolvedMath record UM-00700497 (`KOU-8.47`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finitely presented is Mathlib's `Group.IsFinitelyPresented`. The maximum condition for normal
 subgroups fails when the normal subgroups are not well-founded under `>`. A central section of `G`
