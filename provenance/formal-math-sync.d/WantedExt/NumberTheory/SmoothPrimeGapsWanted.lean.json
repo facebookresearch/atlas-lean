@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SmoothPrimeGapsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "127a3f2ccdbe2a0cccb4dbe91c986a27bcb12d910d98838b182addbcb798d507", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #987) Also: Move the difference-smoothness definition, singleton theorem, and proved lower bound to MathlibExt. Also: Move the proved `exists_admissible_differenceSmooth` to MathlibExt/NumberTheory/SmoothPrimeGaps.lean and re-export it here. Discharge the existence statement for admissible difference-smooth sets of every size. Also: Move the proved `infinite_prime_tuples_smooth_gaps` to MathlibExt/NumberTheory/SmoothPrimeGapsInfinitePrimeTuplesSmoothGaps.lean and re-export it here. Also: Import the definitions of WantedExt/NumberTheory/PrimeGapBoundsHypotheses.lean from MathlibExt/NumberTheory/PrimeGapBoundsHypothesesDefs.lean.", "upstream_sha256": "a565f0897196b5efcea264b36a5ca71273d87c80b290137ad55135492d635e29"}
+  ]
+}
