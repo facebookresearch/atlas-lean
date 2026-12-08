@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SchurNumberFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd96a82daa8791bbe7c348e8b49bf7f8d063daf51d9b6853124b0e7373f9b33e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/SchurNumbersWanted.lean, which keeps its other wanted statements, when the fourth Schur number statement was proved, preserving the declaration name, statement and docstring. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}
