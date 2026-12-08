@@ -21,12 +21,8 @@ namespace MathlibExt.GroupTheory.SumOfElementOrdersNormalQuotientWanted
 /-- **Order-sum bound under a normal quotient.** For a finite group `G` and a normal subgroup
 `N`, `ψ(G) ≤ |N|² ψ(G/N)`, where `ψ` is `Group.sumOfElementOrders`, `|N|` is `Nat.card N`,
 and `G/N` is `G ⧸ N`. Equivalently, `σ(G) ≤ σ(G/N)`, where `σ` is
-`Group.squareNormalizedSumOfElementOrders`. The proof bounds each `orderOf g` by `|N|` times
-the order of its image in `G/N`, with `|N|` preimages per quotient element. The endpoints
-`N = ⊥` and `N = ⊤` are included. This holds for normal quotients only; it does not assert
-`ψ(G) ≤ [G:H]² ψ(H)` for an arbitrary subgroup `H` (see Section 3 of Baniasad Azad–Khosravi
-for a counterexample). The `Fintype (G ⧸ N)` instance follows from `G` finite and is supplied
-as a hypothesis.
+`Group.squareNormalizedSumOfElementOrders`. The endpoints `N = ⊥` and `N = ⊤` are included.
+The `Fintype (G ⧸ N)` instance follows from `G` finite and is supplied as a hypothesis.
 
 Sources: M. Baniasad Azad and B. Khosravi, *On two conjectures about the sum of element orders*,
 https://arxiv.org/abs/1905.00815, Lemma 1.3; M. Tărnăuceanu, *Detecting structural properties of
