@@ -6,7 +6,7 @@
 - [Products of a bounded number of commutators](is-product-of-commutators-2.md)
 - [Commutator width of the derived subgroup](commutator-width.md)
 - [Bardakov's commutator width ratio claim (Kourovka 16.8)](max-commutator-width-ratio-is-one-sixth.md)
-- [The maximal commutator width ratio is one sixth](max-commutator-width-ratio-is-one-sixth-2.md)
+- [Bardakov's commutator width ratio bound $1/6$, attained by $S_3$, as a statement](max-commutator-width-ratio-is-one-sixth-2.md)
 - [Products of at most $n$ commutators](is-product-of-commutators-3.md)
 - [Unbounded commutator length](commutator-length-unbounded.md)
 - [Simple groups of unbounded commutator length (Kourovka 14.13(a))](simple-group-unbounded-commutator-length.md)

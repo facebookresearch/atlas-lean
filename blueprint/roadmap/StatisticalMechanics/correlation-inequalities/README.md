@@ -8,4 +8,13 @@ Inequalities for the correlations of ferromagnetic Ising models: the Griffiths (
 
 - [Buffered Ising likelihood ratios for arbitrary boundary mixtures](buffered-ising-mixture-comparison.md)
 
+- [Unpinned Vertex](unpinned-vertex.md)
+- [Retained Label](retained-label.md)
+- [Terminal Setoid](terminal-setoid.md)
+- [Contracted Vertex](contracted-vertex.md)
+- [Contracted Endpoints](contracted-endpoints.md)
+- [Open Connectivity](open-connectivity.md)
+- [Contracted Component Count](contracted-component-count.md)
+- [Terminals Connected](terminals-connected.md)
+- [Pinned Ising FKData](pinned-ising-fkdata.md)
 - [Pinned Ising conditionals and the contracted FK law](pinned-ising-fk-comparison-law.md)
