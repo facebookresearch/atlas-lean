@@ -1,3 +1,4 @@
-# Infinite Derivation
+# Infinite SLD derivations
 
-Every finite prefix of an infinite SLD derivation is standardized apart.
+A sequence of steps is an infinite SLD derivation of `Q₀` when
+every finite prefix of it is an SLD derivation of `Q₀`.
