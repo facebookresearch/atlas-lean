@@ -25723,6 +25723,7 @@
   "WantedExt/Biology/FixedEffectsMetaAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/FluctuatingCatalyticRateWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/FluxCouplingWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
+  "WantedExt/Biology/FluxFractionGrowthBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Growth balance analysis"},
   "WantedExt/Biology/FluxLimitedChemotaxisHalftimeWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains", "folder": "chemotaxis-alignment-and-wavetrains"},
   "WantedExt/Biology/FoldedSingularitiesWanted": {"to": "Biology/physiology/electrophysiology", "title": "Cardiac membrane models", "folder": "membrane-models"},
   "WantedExt/Biology/ForcedLinearRecurrencePeriodicOrbitWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
