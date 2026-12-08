@@ -31528,6 +31528,7 @@
   "WantedExt/Biology/TwoLocusWrightFisherWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Interference between linked selected loci"},
   "WantedExt/Biology/TwoPopulationSCNWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/TwoTypeGaltonWatsonAntibioticWanted": {"to": "Biology/pharmacokinetics", "title": "Branching-process models of antibiotic killing"},
+  "WantedExt/Chemistry/DecadicAbsorbanceWanted": {"to": "Chemistry/analytical-chemistry", "title": "Decadic absorbance"},
   "WantedExt/Chemistry/ExcitedStateLifetimeWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Photophysics of molecular emitters"},
   "WantedExt/Chemistry/RegularSolutionConvexityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
   "WantedExt/ComputerScience/BoundedDistanceDecodingWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
