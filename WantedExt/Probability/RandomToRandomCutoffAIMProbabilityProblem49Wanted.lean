@@ -29,7 +29,7 @@ namespace MathlibExt.Probability.RandomToRandomCutoffAIMProbabilityProblem49Want
 /-!
 Source: AimPL: Markov chain mixing times, Conjecture 5.1 (E. Nestoridi),
 http://aimpl.org/markovmixing/5/. UnsolvedMath record UM-20002607 (`AIM-PROBABILITY-0049`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 One step picks a uniform position `i` and an independent uniform position `j` and moves the card at
 `i` to position `j` (`n²` equally likely moves). A deck is a permutation `d` of positions (`d p` is
