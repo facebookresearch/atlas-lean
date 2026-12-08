@@ -1,6 +1,6 @@
 # Three-state reconstruction on a Poisson tree above Kesten–Stigum
 
-Use the [three-state channel and recursive observations](three-state-multiset-observation.md), but at each vertex take an independent Poisson number of children of mean $d\ge0$, independent of the color transmissions. Thus, conditional on the starting color, first draw the child count with mass $e^{-d}d^j/j!$, then form the multiset of independent noisy child observations. Average the posterior total-variation advantage over the joint tree and spin law, including extinct trees. If $d\lambda^2>1$, that advantage converges with depth to a strictly positive real limit. The stronger-looking requirement $d>1$ is already forced by this premise and $-1/2\le\lambda\le1$.
+Use the [three-state channel and recursive observations](three-state-multiset-observation.md) with $-1/2\le\lambda\le1$, but at each vertex take an independent Poisson number of children of mean $d\ge0$, independent of the color transmissions. Thus, conditional on the starting color, first draw the child count with mass $e^{-d}d^j/j!$, then form the multiset of independent noisy child observations. Average the posterior total-variation advantage over the joint tree and spin law, including extinct trees. If $d\lambda^2>1$, that advantage converges with depth to a strictly positive real limit.
 
 Use independent branching with Poisson offspring; this is not reconstruction conditioned on nonextinction or on an individual realized tree.
 
