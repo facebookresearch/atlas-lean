@@ -28,5 +28,5 @@ Moreover, the boundary values $\langle x \rangle^{-s} (P(h) - E \mp i0)^{-1} \la
 ## Sources
 
 - András Vasy and Maciej Zworski, "Semiclassical Estimates in Asymptotically Euclidean Scattering", *Communications in Mathematical Physics* **212** (2000), 205–217, [DOI: 10.1007/s002200000207](https://doi.org/10.1007/s002200000207).
-- Semyon Dyatlov and Maciej Zworski, *Mathematical Theory of Scattering Resonances*, Graduate Studies in Mathematics 200, American Mathematical Society, 2019, Section 6.2 and Theorem 6.13 (compactly supported cutoffs), [DOI: 10.1090/gsm/200](https://doi.org/10.1090/gsm/200).
+- Semyon Dyatlov and Maciej Zworski, *Mathematical Theory of Scattering Resonances*, Graduate Studies in Mathematics 200, American Mathematical Society, 2019, Section 6.2 and Theorem 6.10 (compactly supported cutoffs), [DOI: 10.1090/gsm/200](https://doi.org/10.1090/gsm/200).
 - Maciej Zworski, *Semiclassical Analysis*, Graduate Studies in Mathematics 138, American Mathematical Society, 2012, Chapter 12 and Section 13.4, [DOI: 10.1090/gsm/138](https://doi.org/10.1090/gsm/138).
