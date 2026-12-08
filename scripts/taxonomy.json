@@ -31493,6 +31493,7 @@
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
   "WantedExt/Logic/SupercriticalTradeoffsWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs", "folder": "resolution-separations-and-supercritical-tradeoffs"},
+  "WantedExt/Physics/ComplexVelocityPotentialWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/DecayRecoveryConstantSupplyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics"},
   "WantedExt/Physics/LocalEntropyBalanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Linear irreversible transport and Onsager reciprocal relations", "folder": "linear-irreversible-transport-and-onsager"},
   "WantedExt/Physics/PrincipalEhresmannConnectionsWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Principal-bundle connections and Yang–Mills theory", "folder": "principal-bundles-and-yang-mills"},
