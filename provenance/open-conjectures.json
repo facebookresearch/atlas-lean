@@ -4558,7 +4558,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA153330/Statement.lean",
-      "imported_sha256": "1494c086befc2638de3fb8c5e81c1b309bd6104bd70ff50e7d79c6442b0cf384",
+      "imported_sha256": "ccbf242fa19611a70d0e24eb3446db49f6c35f06cb79b3cc9c0b9a97e9b081a5",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA153330.zerosMajority",
         "OpenConjectures.NumberTheory.OeisA153330.exceptionalOccurrences"

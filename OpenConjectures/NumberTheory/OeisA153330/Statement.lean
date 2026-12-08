@@ -76,7 +76,8 @@ noncomputable def a (n : ℕ) : Option ℤ :=
 /-- Positive indices with the given defined signed Collatz stopping-time difference. -/
 def indices (v : ℤ) : Set ℕ :=
   {n : ℕ | 0 < n ∧ a n = some v}
-/-- The lower density of zero adjacent Collatz stopping-time differences exceeds one half. -/
+/-- Ya-Ping Lu's Conjecture 1 in OEIS A153330 (May 04 2024), "More than half of the terms are 0",
+read as lower density: liminf_{N → ∞} #{1 ≤ i ≤ N : a i = some 0} / N > 1/2. -/
 def zerosMajority : Prop :=
   1 / 2 < Filter.atTop.liminf (fun n : ℕ ↦
     (((Finset.Icc 1 n).filter (fun i ↦ a i = some 0)).card : ℝ) / (n : ℝ))
