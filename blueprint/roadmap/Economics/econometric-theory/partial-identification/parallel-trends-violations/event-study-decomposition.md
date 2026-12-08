@@ -52,11 +52,13 @@ $$
 
 and adding and subtracting $E[Y_{is}(0) \mid D_i = 1]$ gives $\tau_{\mathrm{ATT},s} + \delta_s$. For $s < 0$, no anticipation gives $Y_{is}(1) = Y_{is}(0)$, so $\tau_{\mathrm{ATT},s} = 0$. (The source states the decomposition for the probability limit of the estimated coefficient, under mild regularity conditions; the page states it for the population contrast, where it is an identity.)
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition uses only standard probability and linear-algebra notation (random variables, conditional distributions and expectations, Euclidean vectors).
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects and states no result that needs a proof. The difference-in-differences example records the source's computation of the probability limit from its own definitions.
 

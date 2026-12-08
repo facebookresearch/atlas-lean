@@ -107476,6 +107476,7 @@
 "MathlibExt.Economics.EducationInvestment.valueWithEducation": "15207c67efb9153d",
 "MathlibExt.Economics.EducationInvestment.valueWithoutEducation": "b2c5084c98bb2431",
 "MathlibExt.Economics.EducationInvestment.valueWithout_le_valueWith_iff": "142df6e2a6c3d897",
+"MathlibExt.Economics.EventStudyIdentifiedSetWanted.identifiedSet": "0589ce63b730c79b",
 "MathlibExt.Economics.Exchange.EqualShare.demands_iff": "bc2a86215d284170",
 "MathlibExt.Economics.Exchange.EqualShare.economy": "32096b8a48886217",
 "MathlibExt.Economics.Exchange.EqualShare.equilibrium_iff": "8d0ec3a71f19861d",
