@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassas
 public import MathlibExt.Combinatorics.Enumerative.BishopsArshonReindex
 public import MathlibExt.Combinatorics.Enumerative.AnassasBelowDiagonal
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasSumAnassasBelowEq
+public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasBishopsWhiteEqQuasi
 
 /-!
 # Counting nonattacking placements of bishops and anassas
@@ -62,23 +63,6 @@ Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 9 (`jis-2025-25.8.
 public theorem_wanted choose_mul_choose_eq_sum_santosBeta (p q : ℕ) (x z : ℂ) :
     Ring.choose (2 * x + z - q) p * Ring.choose x q =
       ∑ i ∈ range (p + q + 1), santosBeta i p q z * Ring.choose (2 * x + z) i
-
-/-- **Quasi-polynomial formula for bishops on white squares.** Write $R_W(m, k)$ for the number of
-placements of $k$ nonattacking bishops on the white squares (those $(i, j)$ with $i + j$ even) of
-the $m \times m$ board $[1, m]^2$, $\pi(m) \in \lbrace 0, 1 \rbrace$ for the remainder of $m$
-modulo $2$, and $c_{k,d}(z) \in \mathbb{C}$ for the constituent coefficient of the bishop colour
-quasi-polynomials (defined for natural $k, d$ and complex $z$). For all natural numbers $m$ and
-$k$, as complex numbers,
-
-$$
-R_W(m, k) = \sum_{d=0}^{2k} c_{k,d}\bigl(-\pi(m)\bigr)\, m^d.
-$$
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 10 (`jis-2025-25.8.6-thm-10`). -/
-public theorem_wanted bishopsWhite_eq_quasi (m k : ℕ) :
-    (bishopsWhite m k : ℂ) =
-      ∑ d ∈ range (2 * k + 1), bishopColorQuasiCoeff k d (-((m % 2 : ℕ) : ℂ)) * (m : ℂ) ^ d
 
 /-- **Quasi-polynomial formula for bishops on the black squares.** Let $R_K(m, k)$ be the
 number of nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$

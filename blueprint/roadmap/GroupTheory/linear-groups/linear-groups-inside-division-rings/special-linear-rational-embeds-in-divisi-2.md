@@ -1,4 +1,4 @@
-# SL(2, ℚ) does not embed in a division ring
+# Negation of Kourovka Problem 11.110, as a statement
 
 There is no division ring $D$ with an injective
 group homomorphism $\mathrm{SL}(2, \mathbb{Q}) \to D^\times$: the group $\mathrm{SL}(2, \mathbb{Q})$
