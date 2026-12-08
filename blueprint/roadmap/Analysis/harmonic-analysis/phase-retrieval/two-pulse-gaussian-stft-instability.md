@@ -2,7 +2,7 @@
 
 For the two-pulse Gaussian signals $f_\pm(x) = g(x - a) \pm g(x + a)$ ($g(x) = e^{-\pi x^2}$, $a > 0$), the $L^2(\mathbb{R}^2)$ spectrogram discrepancy decays like $e^{-\pi a^2 / 2}$ up to a factor polynomial in $a$, while the distance between the signals up to sign grows exponentially in $a^2$ relative to the $W^{1,2}$ spectrogram discrepancy (Alaifari–Grohs).
 
-Let $\varphi(t) = 2^{1/4} e^{-\pi t^2}$ be the unit-norm Gaussian window, $g(t) = e^{-\pi t^2}$, $a > 0$, and $f_\pm(t) = g(t - a) \pm g(t + a)$; up to the sign of $f_-$, which does not change $|V_\varphi f_-|$, these are the signals $f_a^\pm$ of Alaifari–Grohs, §3.1.
+Let $g(t) = \varphi(t) = e^{-\pi t^2}$ be the Gaussian window of Alaifari–Grohs (not normalized: $\|\varphi\|_{L^2(\mathbb{R})} = 2^{-1/4}$), $a > 0$, and $f_\pm(t) = g(t - a) \pm g(t + a)$; up to the sign of $f_-$, which does not change $|V_\varphi f_-|$, these are the signals $f_a^\pm$ of Alaifari–Grohs, §3.1.
 
 1. **Spectrogram bound (Alaifari–Grohs, Lemma 4.3).**
 
@@ -16,7 +16,7 @@ $$
 \min_{\tau \in \{\pm 1\}} \|f_+ - \tau f_-\|_{L^2(\mathbb{R})} \ge \widetilde{C}\, e^{k a^2}\, \bigl\| |V_\varphi f_+| - |V_\varphi f_-| \bigr\|_{W^{1,2}(\mathbb{R}^2)},
 $$
 
-with a constant $\widetilde{C} > 0$ independent of $a$ and $k$.
+with a constant $\widetilde{C} > 0$ that may depend on $k$ but not on $a$ (Alaifari–Grohs print the constant as independent of $k$ as well).
 
 ## Depends on
 

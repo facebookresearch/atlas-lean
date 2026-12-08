@@ -12,7 +12,7 @@ $$
 
 then either $f(t) = g(t)$ for all $t \in \mathbb{R}$ or $f(t) = -g(t)$ for all $t \in \mathbb{R}$.
 
-The proof uses that $f^2$ and $g^2$ are bandlimited to $[-2\Omega, 2\Omega]$ (so $f^2(t) = g^2(t)$ for all $t \in \mathbb{R}$ by Nyquist–Shannon sampling at spacing $1 / (4\Omega)$), extends $f$ and $g$ to entire functions of exponential type $2\pi\Omega$ via the Paley–Wiener theorem, and concludes from $(f(z) - g(z))(f(z) + g(z)) = 0$ on $\mathbb{C}$ and the identity theorem for entire functions that $f = g$ or $f = -g$. Note that this argument fails for complex-valued functions in $\mathrm{PW}_\Omega(\mathbb{R})$, where Blaschke-factor zero flipping preserves $|f|$ on all of $\mathbb{R}$.
+Thakur notes that there are no simple analogs for complex-valued functions: "There are no simple analogs of these results if we allow $f \in PW_b^p$ to be complex-valued." (Thakur, §3, after Theorem 2)
 
 ## Depends on
 
@@ -28,4 +28,4 @@ The proof uses that $f^2$ and $g^2$ are bandlimited to $[-2\Omega, 2\Omega]$ (so
 
 ## Sources
 
-- G. Thakur, *Reconstruction of bandlimited functions from unsigned samples*, J. Fourier Anal. Appl. 17 (2011), 720–732, Theorem 1, [doi:10.1007/s00041-010-9144-3](https://doi.org/10.1007/s00041-010-9144-3).
+- G. Thakur, *Reconstruction of bandlimited functions from unsigned samples*, J. Fourier Anal. Appl. 17 (2011), 720–732, Theorem 1 and the remark after Theorem 2 on the border case $D(X) = 2b$ (uniform samples $x_k = k/(2b)$, $p = 2$; here $b = 2\Omega$), [doi:10.1007/s00041-010-9144-3](https://doi.org/10.1007/s00041-010-9144-3).
