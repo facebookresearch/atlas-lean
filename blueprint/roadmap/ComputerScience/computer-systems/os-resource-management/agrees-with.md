@@ -1,3 +1,4 @@
 # Agrees With
 
-Every cached mapping agrees with a valid, present entry of the same table.
+For every page the cache holds, the cached mapping equals the mapping of that page's own table
+entry, and that entry is valid and present.
