@@ -15,13 +15,10 @@ namespace Cslib.MachineLearning.Rademacher
 
 open scoped BigOperators
 
-/-- The empirical Rademacher complexity of linear predictors with
-`∑ j, |w j| ≤ B` on a sample of size `m` is at most
-`B * R * √(2 * log (2 * n) / m)` when every feature coordinate has absolute value at most `R`.
-The predictors are represented by their sample value vectors.
-
-The feature dimension is positive, as required by the signed-coordinate formulation of the
-bound. Together with the positive sample size, the coordinate bound implies `0 ≤ R`.
+/-- For `0 ≤ B`, positive feature dimension `n` and sample size `m ≥ 1`, the empirical
+Rademacher complexity of the sample value vectors of linear predictors with `∑ j, |w j| ≤ B` is
+at most `B * R * √(2 * log (2 * n) / m)` whenever every sampled feature coordinate has absolute
+value at most `R`.
 
 Source: S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to
 Algorithms*, Cambridge University Press, 2014. -/
