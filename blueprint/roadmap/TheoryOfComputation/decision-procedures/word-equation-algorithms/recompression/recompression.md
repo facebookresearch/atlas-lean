@@ -16,17 +16,13 @@ The procedure uses the following operations.
 
 A phase runs cutting of prefixes and suffixes with block compression, computes the set of letters present, and then twice guesses a partition of these letters and runs popping with pair compression. The procedure repeats phases while $|U| > 1$ or $|V| > 1$; when both sides have length at most $1$ (each side empty, a letter or a variable), it decides the remaining equation directly. The fresh letters can be read as nonterminals of a straight-line program ($c \to ab$, $a_\ell \to a^\ell$) that generates the solution word.
 
-## Depends on
-
-- [Length-minimal solution of a word equation](../minimal-solutions/length-minimal-solution.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page defines the procedure; its soundness, completeness and resource bounds are stated in [Soundness and completeness of recompression](recompression-is-sound-and-complete.md). One of the two partitions of a phase is chosen to shorten the solution word, the other to shorten the equation.
+
+Statement prerequisites:
+
+- [Length-minimal solution of a word equation](../minimal-solutions/length-minimal-solution.md)
 
 ## Sources
 
