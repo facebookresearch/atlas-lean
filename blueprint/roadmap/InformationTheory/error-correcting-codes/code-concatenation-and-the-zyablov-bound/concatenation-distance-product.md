@@ -8,7 +8,10 @@ The image is an $\mathbb F_q$-linear code of length $Nn$ and dimension $Kk$. Its
 
 - [Linear code](../linear-codes/linear-code.md)
 - [Minimum distance](../linear-codes/min-dist.md)
-- Restriction of scalars along the degree-$k$ extension $\mathbb F_{q^k}/\mathbb F_q$.
+
+## Proof depends on
+
+- [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 
 ## Proof outline
 
