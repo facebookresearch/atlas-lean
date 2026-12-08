@@ -14,21 +14,13 @@ $-1/(\alpha_cnf)$, on the cathodic branch. Both lines, extrapolated to $\eta=0$,
 actual current there is $j(0)=0$: $j_0$ is the extrapolated intercept. For $\eta>0$ the deviation from the
 anodic line is $\frac{1}{\alpha_anf}\big|\ln\big(1-e^{-(\alpha_a+\alpha_c)nf\eta}\big)\big|$, which decays exponentially.
 
-## Context
-
-Undergraduate electrochemistry. Tafel plots are the standard way to read transfer coefficients and exchange currents from polarization data; decimal-logarithm slopes are $\ln 10$ times these.
-
-## Depends on
-
-- [Butler–Volmer equation](butler-volmer-equation.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For $\eta>0$, $j/j_0=e^{\alpha_anf\eta}(1-e^{-(\alpha_a+\alpha_c)nf\eta})$, so $L=\alpha_anf\eta+\ln(1-e^{-(\alpha_a+\alpha_c)nf\eta})$, and the correction tends to $0$; the cathodic branch is the mirror computation. The slopes are those of the limiting lines, so no derivative of an inverse function is needed (Lecture 13, Sec. 3B, Fig. 1; IUPAC Tafel slope).
+
+Statement prerequisites:
+
+- [Butler–Volmer equation](butler-volmer-equation.md)
 
 ## Sources
 
