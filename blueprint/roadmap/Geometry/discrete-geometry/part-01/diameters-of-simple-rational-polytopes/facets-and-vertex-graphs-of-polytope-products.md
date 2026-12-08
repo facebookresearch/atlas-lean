@@ -12,7 +12,7 @@ The ordinary vertex graph of $P\times Q$ is the Cartesian product $G(P)\mathbin{
 
 ## Depends on
 
-- [The polytope model](../../../convex-geometry/linear-programming/simplex-algorithm.md).
+- [Convex polytope](../platonic-solids-and-regular-polytopes/convex-polytope.md).
 - [Ordinary vertex graph](face-move-graph.md): the case $m=1$.
 
 ## Proof depends on

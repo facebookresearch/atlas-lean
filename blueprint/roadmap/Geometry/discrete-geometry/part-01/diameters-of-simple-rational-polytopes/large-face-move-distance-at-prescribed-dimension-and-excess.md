@@ -22,9 +22,7 @@ An affirmative answer needs a rational polytope with the exact dimension and fac
 
 In his Section 1, Santos defines $H(n,d)$ to be the maximum ordinary graph diameter of a $d$-polytope with $n$ facets (Lemma 1.1). He gives the general bound $H(n,d)\le n^{\log_2(d)+1}$ of Kalai and Kleitman and the bound $H(n,d)\le (2^{d-2}/3)n$ for fixed $d\ge3$. He poses the polynomial Hirsch conjecture (Conjecture 1.3): there is a single polynomial $f(n)$ bounding the diameter of every polytope with $n$ facets.
 
-The unrefereed preprint dated November 24, 2026, states an affirmative answer as Theorem 1.2 and notes that it includes the classical $d$-step case $e=d$. This page presents the question rather than a settled affirmative answer.
-
-The following is a deduction from an affirmative answer, not a claim that the answer is known. For a natural number $k$ take $a=b=k+1$ and $e=d\ge N$. The resulting polytope has $n=2d$ facets and two vertices at distance at least $c d^{k+2}$ in the $\lfloor d^\delta\rfloor$-move graph. Since $\lfloor d^\delta\rfloor\ge 1$, that graph contains the ordinary graph, so their ordinary distance is at least $c(n/2)^{k+2}$. This exceeds $C(n+1)^k$ for each fixed $C>0$ once $n$ is large and would refute the polynomial Hirsch conjecture.
+OpenAI (24 November 2026, §1, Theorem 1.2) claims an affirmative answer and writes, ‘This includes the classical $d$-step case $E=d$’. The source is an unrefereed preprint.
 
 ## Sources
 
