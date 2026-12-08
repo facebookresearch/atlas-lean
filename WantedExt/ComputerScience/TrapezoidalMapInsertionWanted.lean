@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Filter
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Set.Card
+public import MathlibExt.Data.Finset.PrefixSet
 
 set_option autoImplicit false
 
@@ -25,25 +26,16 @@ namespace Cslib.Algorithms.Lean.Geometry
 
 open scoped BigOperators
 
-/-- The first `m` segments under insertion order `σ`: those `S j` whose rank
-`(σ.symm j).val` is below `m`. For `m = 0` this is empty; for `m ≥ n` it is the
-full set. -/
-noncomputable def insertionPrefix {n : ℕ}
-    (S : Fin n → (ℝ × ℝ) × (ℝ × ℝ)) (σ : Equiv.Perm (Fin n)) (m : ℕ) :
-    Finset ((ℝ × ℝ) × (ℝ × ℝ)) := by
-  classical
-  exact (Finset.univ.filter (fun j : Fin n => (σ.symm j).val < m)).image S
-
 /-- A prefix of the full segment set is a subset of it. -/
 theorem insertionPrefix_subset {n : ℕ} (D : TrapezoidalMapInput)
     (S : Fin n → (ℝ × ℝ) × (ℝ × ℝ))
     (hS : D.segments = Finset.univ.image S)
     (σ : Equiv.Perm (Fin n)) (m : ℕ) :
-    insertionPrefix S σ m ⊆ D.segments := by
-  classical
+    Finset.prefixSet (fun k => S (σ k)) m ⊆ D.segments := by
   rw [hS]
-  unfold insertionPrefix
-  exact Finset.image_subset_image (Finset.filter_subset _ _)
+  intro x hx
+  obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hx
+  exact Finset.mem_image.mpr ⟨σ k, Finset.mem_univ _, rfl⟩
 
 /-- The trapezoidal input induced by a subset of segments, keeping the same
 enclosing rectangle. Ordering, containment, common-endpoint intersections and
@@ -77,9 +69,9 @@ noncomputable def newTrapezoids {n : ℕ} (D : TrapezoidalMapInput)
     (S : Fin n → (ℝ × ℝ) × (ℝ × ℝ))
     (hS : D.segments = Finset.univ.image S)
     (σ : Equiv.Perm (Fin n)) (i : Fin n) : ℕ :=
-  ((insertionFaces D (insertionPrefix S σ (i.val + 1))
+  ((insertionFaces D (Finset.prefixSet (fun k => S (σ k)) (i.val + 1))
       (insertionPrefix_subset D S hS σ (i.val + 1))) \
-    (insertionFaces D (insertionPrefix S σ i.val)
+    (insertionFaces D (Finset.prefixSet (fun k => S (σ k)) i.val)
       (insertionPrefix_subset D S hS σ i.val))).ncard
 
 /-- **Expected number of trapezoids created by an insertion.** Fix a set `S` of

@@ -5,7 +5,6 @@ Trapezoidal maps built by randomized incremental construction, and Kirkpatrick's
 - [Trapezoidal map](trapezoidal-map.md)
 - [Face membership in the trapezoidal map](mem-trapezoidal-map-iff.md)
 - [Size of a trapezoidal map](size-of-a-trapezoidal-map.md)
-- [Insertion Prefix](insertion-prefix.md)
 - [Insertion Prefix subset](insertion-prefix-subset.md)
 - [Prefix Input](prefix-input.md)
 - [Insertion Faces](insertion-faces.md)
