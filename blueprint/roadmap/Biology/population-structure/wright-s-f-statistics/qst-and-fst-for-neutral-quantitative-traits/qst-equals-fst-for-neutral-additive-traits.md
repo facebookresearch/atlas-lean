@@ -10,9 +10,9 @@ $$A = \sum_\ell 4a_\ell^2\, \bar p_\ell(1 - \bar p_\ell).$$
 
 Then
 
-$$V_B = F_{ST}\, A, \qquad 2V_W = (1 - F_{ST})\, A.$$
+$$V_B = F_{ST}\, A, \qquad 2V_W = (1 - F_{ST})\, A, \qquad V_B + 2V_W = A.$$
 
-If moreover $A > 0$ (some locus with $a_\ell \ne 0$ segregates in the ancestral population), then $V_B + 2V_W = A > 0$ and
+Moreover $A > 0$ exactly when some locus with $a_\ell \ne 0$ segregates in the ancestral population ($0 < \bar p_\ell < 1$). If $A > 0$, then
 
 $$Q_{ST} := \frac{V_B}{V_B + 2V_W} = F_{ST}.$$
 
