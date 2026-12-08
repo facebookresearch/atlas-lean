@@ -18,13 +18,6 @@ $$
 
 namely bounded cocycles modulo bounded coboundaries themselves, without taking their closure, equipped with the canonical quotient $\ell^\infty$-seminorm $\|\alpha\|_\infty = \inf\{\|c\|_\infty \mid c \text{ is a bounded cocycle and } [c] = \alpha\}$. Every continuous map $f \colon X \to Y$ induces a norm non-increasing pullback $H^n_b(f) \colon H^n_b(Y, \mathbb{R}) \to H^n_b(X, \mathbb{R})$. This is the linear map induced on cohomology by the cochain pullback $c \mapsto (\sigma \mapsto c(f \circ \sigma))$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Normed vector space](../../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
-
 ## Sources
 
 - Roberto Frigerio, *Bounded Cohomology of Discrete Groups*, Mathematical Surveys and Monographs, vol. 227, American Mathematical Society (2017), [DOI 10.1090/surv/227](https://doi.org/10.1090/surv/227); verified in [arXiv:1610.08339v2](https://arxiv.org/abs/1610.08339v2), Chapter 5, Section 5.1.
