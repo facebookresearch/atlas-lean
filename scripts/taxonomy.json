@@ -2587,6 +2587,7 @@
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/RectangleDAGWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/RelationalCoresWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
+  "WantedExt/TheoryOfComputation/RemotePointWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Range Avoidance and Near-Maximum Circuit Lower Bounds"},
   "WantedExt/TheoryOfComputation/RepeatingValuesDecidabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Infinite-state games"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
   "WantedExt/TheoryOfComputation/RozenmanVadhanWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Expander Derandomization and Trevisan Extractors"},

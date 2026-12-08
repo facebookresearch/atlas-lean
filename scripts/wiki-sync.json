@@ -53376,6 +53376,8 @@
 "Cslib.RelevantLambek.Derivable.subst": "46b91a89d48a7706",
 "Cslib.RelevantLambek.Formula": "a7ec214c0bc81ec6",
 "Cslib.RelevantLambek.Formula.subst": "a42834be35563645",
+"Cslib.RemotePointWanted.IsRemotePoint": "d2a5d0e566393d4f",
+"Cslib.RemotePointWanted.remotePoint": "87295414fa7d41a2",
 "Cslib.ReplaceAllWanted.replaceAll": "08c36758affd31d0",
 "Cslib.ResourceAlgebra": "b7ca0b2609952703",
 "Cslib.ResourceAlgebra.IsUnit": "1df35f3a82bf9ed8",

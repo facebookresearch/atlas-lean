@@ -8,7 +8,9 @@ $$
 
 For $\ell \ge n/(1 - H(\delta)) + 1$, solutions exist by a Hamming-ball counting argument. Solving it for the truth-table map produces truth tables that are hard to approximate on a $\delta$-fraction of inputs, i.e. average-case hard functions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
 
