@@ -6,3 +6,5 @@ characteristic equation obtained from its linearization.
 
 - [Characteristic equation of the compliant thick-ascending-limb TGF model](characteristic-equation-of-the-compliant-tal-tgf-model.md)
 - [Tubuloglomerular feedback model with a compliant thick ascending limb](tgf-model-with-a-compliant-thick-ascending-limb.md)
+- [Is C1 Field](is-c1-field.md)
+- [Satisfies Balances](satisfies-balances.md)

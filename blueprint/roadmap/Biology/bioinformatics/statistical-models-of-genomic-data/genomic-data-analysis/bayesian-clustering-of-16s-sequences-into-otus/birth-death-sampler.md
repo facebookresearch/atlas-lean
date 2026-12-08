@@ -11,7 +11,7 @@ have zero posterior mass. Positive hyperparameters and `0 < L < U` ensure normal
 The requested data are a birth/death proposal `Q`, its accepted transition `B`, a fixed-count
 update kernel `G`, and the complete iteration `K = G ∘ₖ B`, satisfying `IsSampler`. The
 sampler records the current labels and targets `augmentedPosterior`, whose conditional label
-law uses the existing responsibilities; its parameter marginal is `jointPosterior`. Birth
+law uses the responsibilities; its parameter marginal is `jointPosterior`. Birth
 mass is nonincreasing in the density at each sequence's assigned center with its assigned
 cluster's variance, rather than ordered by raw distance across different clusters. The
 birth/death stage preserves existing centers when adding a proposed center, while the
