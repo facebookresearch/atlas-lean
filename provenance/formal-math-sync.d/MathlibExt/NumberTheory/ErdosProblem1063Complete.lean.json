@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem1063Complete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6036a6c97205f51dc0af46f9f125bb67ecb0d61c1da4a675efaabdb116fd8886", "rationale": "Proved all four ErdosProblem1063Wanted theorems (existsException_holds, smallValues_holds, cambieBound_holds, expBound_holds) in MathlibExt/NumberTheory/ErdosProblem1063Complete.lean."}
+  ]
+}
