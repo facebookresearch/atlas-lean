@@ -16,7 +16,8 @@ So stochastic shielding (dropping the hidden-edge noise) is the right reduction 
 
 ## Depends on
 
-- [Edge decomposition of the stationary covariance of a first-order transition network](edge-decomposition-of-the-stationary-covariance-of-a-first-order-transition-network.md)
+- [Unique Lyapunov solution on zero-sum matrices](unique-lyapunov-solution-on-zero-sum-matrices.md)
+- [Edge decomposition of the stationary covariance](edge-decomposition-of-the-stationary-covariance.md)
 
 ## Expansion
 
