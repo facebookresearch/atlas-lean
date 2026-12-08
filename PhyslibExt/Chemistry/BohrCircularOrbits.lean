@@ -27,7 +27,7 @@ and their identification with three-dimensional hydrogen-like Bohr levels.
 
 ## ii. Main results
 
-- `WantedExt.Physics.bohr_circular_orbits` gives the circular-orbit energy relations,
+- `PhyslibExt.Physics.bohr_circular_orbits` gives the circular-orbit energy relations,
   the unique quantized radius and speed, frequency and energy formulas, the binding-energy
   equivalence, SI substitutions, and the hydrogen-level bridge.
 
