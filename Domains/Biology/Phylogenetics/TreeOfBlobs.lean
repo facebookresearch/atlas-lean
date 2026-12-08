@@ -290,12 +290,28 @@ theorem exists_isChain_leaf (v : V) :
       obtain ⟨x, l, hl, hlast⟩ := ih (N.tgt e) hadj
       exact ⟨x, N.tgt e :: l, .cons_cons hadj hl, by rwa [List.getLast_cons_cons]⟩
 
+/-- Every leaf is the end of a directed path from the root. -/
+private theorem exists_rootLeafPath_to_leaf (x : X) : ∃ p ∈ N.toDigraph.paths,
+    p.head? = some N.root ∧ p.getLast? = some (N.leaf x) := by
+  obtain ⟨l, hl, hlast⟩ := List.exists_isChain_cons_of_relationReflTransGen
+    (N.reflTransGen_root (N.leaf x))
+  refine ⟨N.root :: l, ⟨hl, N.isAcyclic.nodup_of_isChain hl⟩, rfl, ?_⟩
+  rw [List.getLast?_eq_some_getLast (by simp), hlast]
+
 /-- There is a directed path from the root to a leaf. -/
 theorem exists_rootLeafPath : ∃ x : X, ∃ p ∈ N.toDigraph.paths,
     p.head? = some N.root ∧ p.getLast? = some (N.leaf x) := by
-  obtain ⟨x, l, hl, hlast⟩ := N.exists_isChain_leaf N.root
-  refine ⟨x, N.root :: l, ⟨hl, N.isAcyclic.nodup_of_isChain hl⟩, rfl, ?_⟩
-  rw [List.getLast?_eq_some_getLast (by simp), hlast]
+  obtain ⟨x, -⟩ := N.exists_isChain_leaf N.root
+  exact ⟨x, N.exists_rootLeafPath_to_leaf x⟩
+
+omit [Finite V] in
+/-- Distinct vertices `u ≠ v` of an `R`-chain with `¬ TransGen R v u` satisfy `TransGen R u v`. -/
+private theorem transGen_of_mem_isChain {R : V → V → Prop} {l : List V} (hl : l.IsChain R)
+    {u v : V} (hu : u ∈ l) (hv : v ∈ l) (hne : u ≠ v) (hn : ¬ Relation.TransGen R v u) :
+    Relation.TransGen R u v := by
+  rcases reflTransGen_or_of_mem_isChain hl hu hv with h | h
+  · exact (Relation.reflTransGen_iff_eq_or_transGen.1 h).resolve_left (Ne.symm hne)
+  · exact absurd ((Relation.reflTransGen_iff_eq_or_transGen.1 h).resolve_left hne) hn
 
 /-- **The lowest stable ancestor exists and is unique.** -/
 theorem existsUnique_isLSA : ∃! v, N.IsLSA v := by
@@ -303,23 +319,16 @@ theorem existsUnique_isLSA : ∃! v, N.IsLSA v := by
   have hroot : N.root ∈ D := by
     intro x p _ hhead _
     exact List.mem_of_head? hhead
-  -- the nodes on every root–leaf path are totally ordered by ancestry
-  have htotal : ∀ u ∈ D, ∀ w ∈ D, Relation.ReflTransGen N.toDigraph.Adj u w ∨
-      Relation.ReflTransGen N.toDigraph.Adj w u := by
-    obtain ⟨x, p, hp, hhead, hlast⟩ := N.exists_rootLeafPath
-    intro u hu w hw
-    exact reflTransGen_or_of_mem_isChain hp.1 (hu x p hp hhead hlast) (hw x p hp hhead hlast)
   -- a lowest such node
   have hwf : WellFounded (Relation.TransGen (flip N.toDigraph.Adj)) :=
     N.wellFounded_flip_adj.transGen
   obtain ⟨v, hvD, hmin⟩ := hwf.has_min D ⟨N.root, hroot⟩
+  -- every other node of `D` lies with `v` on one root–leaf path, so it lies above `v`
+  obtain ⟨x, p, hp, hhead, hlast⟩ := N.exists_rootLeafPath
   have hlsa : N.IsLSA v := by
     refine ⟨hvD, fun u hu huv ↦ ?_⟩
-    rcases htotal u hu v hvD with h | h
-    · exact (Relation.reflTransGen_iff_eq_or_transGen.1 h).resolve_left (Ne.symm huv)
-    · rcases Relation.reflTransGen_iff_eq_or_transGen.1 h with h | h
-      · exact absurd h huv
-      · exact absurd (Relation.transGen_swap.2 h) (hmin u hu)
+    exact transGen_of_mem_isChain hp.1 (hu x p hp hhead hlast) (hvD x p hp hhead hlast) huv
+      fun h ↦ hmin u hu (Relation.transGen_swap.2 h)
   refine ⟨v, hlsa, fun w hw ↦ ?_⟩
   by_contra hwv
   exact N.isAcyclic w ((hlsa.2 w hw.1 hwv).trans (hw.2 v hlsa.1 (Ne.symm hwv)))
@@ -339,20 +348,15 @@ theorem IsLSA.eq_lsa {v : V} (hv : N.IsLSA v) : v = N.lsa :=
 theorem leaf_ne_lsa [Nontrivial X] (x : X) : N.leaf x ≠ N.lsa := by
   intro hx
   obtain ⟨y, hyx⟩ := exists_ne x
-  obtain ⟨l, hl, hlast⟩ := List.exists_isChain_cons_of_relationReflTransGen
-    (N.reflTransGen_root (N.leaf y))
-  have hmem : N.leaf x ∈ N.root :: l := by
-    rw [hx]
-    refine N.isLSA_lsa.1 y _ ⟨hl, N.isAcyclic.nodup_of_isChain hl⟩ rfl ?_
-    rw [List.getLast?_eq_some_getLast (by simp), hlast]
+  obtain ⟨p, hp, hhead, hlast⟩ := N.exists_rootLeafPath_to_leaf y
+  have hmem : N.leaf x ∈ p := hx ▸ N.isLSA_lsa.1 y p hp hhead hlast
   obtain ⟨l₁, l₂, hsplit⟩ := List.mem_iff_append.1 hmem
   cases l₂ with
   | nil =>
-    have h₁ : (N.root :: l).getLast? = some (N.leaf y) := by
-      rw [List.getLast?_eq_some_getLast (by simp), hlast]
-    rw [hsplit, List.getLast?_append, List.getLast?_singleton] at h₁
-    exact hyx (N.leaf_injective (Option.some_injective _ (by simpa using h₁))).symm
+    rw [hsplit, List.getLast?_append, List.getLast?_singleton] at hlast
+    exact hyx (N.leaf_injective (Option.some_injective _ (by simpa using hlast))).symm
   | cons z l₃ =>
+    have hl := hp.1
     rw [hsplit, List.isChain_append_cons_cons] at hl
     obtain ⟨e, he, -⟩ := hl.2.1
     exact N.src_ne_leaf x e he
@@ -362,17 +366,11 @@ theorem lsa_eq_leaf [Subsingleton X] (x : X) : N.lsa = N.leaf x := by
   refine (IsLSA.eq_lsa N ⟨fun y p _ _ hlast ↦ ?_, fun u hu hne ↦ ?_⟩).symm
   · obtain rfl := Subsingleton.elim x y
     exact List.mem_of_getLast? hlast
-  · obtain ⟨l, hl, hlast⟩ := List.exists_isChain_cons_of_relationReflTransGen
-      (N.reflTransGen_root (N.leaf x))
-    have hp : N.root :: l ∈ N.toDigraph.paths := ⟨hl, N.isAcyclic.nodup_of_isChain hl⟩
-    have hmem := hu x _ hp rfl (by rw [List.getLast?_eq_some_getLast (by simp), hlast])
-    have hleaf : N.leaf x ∈ N.root :: l := hlast ▸ List.getLast_mem _
-    rcases reflTransGen_or_of_mem_isChain hl hmem hleaf with h | h
-    · exact (Relation.reflTransGen_iff_eq_or_transGen.1 h).resolve_left (Ne.symm hne)
-    · rcases Relation.reflTransGen_iff_eq_or_transGen.1 h with h | h
-      · exact absurd h hne
-      · obtain ⟨_, ⟨e, he, -⟩, -⟩ := Relation.TransGen.head'_iff.1 h
-        exact absurd he (N.src_ne_leaf x e)
+  · obtain ⟨p, hp, hhead, hlast⟩ := N.exists_rootLeafPath_to_leaf x
+    refine transGen_of_mem_isChain hp.1 (hu x p hp hhead hlast) (List.mem_of_getLast? hlast) hne
+      fun h ↦ ?_
+    obtain ⟨_, ⟨e, he, -⟩, -⟩ := Relation.TransGen.head'_iff.1 h
+    exact N.src_ne_leaf x e he
 
 /-- **The lowest stable ancestor has a child exactly when there are at least two taxa.** -/
 theorem exists_src_eq_lsa_iff : (∃ e, N.src e = N.lsa) ↔ Nontrivial X := by
