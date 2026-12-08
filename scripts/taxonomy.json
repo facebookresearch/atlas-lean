@@ -2392,6 +2392,7 @@
   "WantedExt/Logic/StrategyLogicImperfectInformationWanted": {"to": "Logic/temporal-logic", "title": "Strategy logic"},
   "WantedExt/Logic/StrictEncompassmentWanted": {"to": "Logic/first-order-logic", "title": "Term rewriting"},
   "WantedExt/Logic/SupportedModelsWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
+  "WantedExt/Logic/TermRewritingSystemsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/TreeIterationEqualLevelWanted": {"to": "Logic/model-theory", "title": "Undecidable theories"},
   "WantedExt/Logic/UnitResolutionSATStatesWanted": {"to": "Logic/propositional-logic/sat-solving", "title": "Unit resolution and SAT-solver states"},
   "WantedExt/ModelTheory/AdditivePolynomialsDiophantineAIMLogicProblem118Wanted": {"to": "Logic/model-theory", "title": "Diophantine definability with additive polynomials"},
