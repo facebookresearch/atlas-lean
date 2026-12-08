@@ -10,10 +10,6 @@ $u - r - p = 0$, and meters on $f$ and $p$, the kernel is spanned by $(0, 1, 1, 
 positive flow stays positive under small perturbations along this direction. Adding a meter on $r$ makes every flow observable. The
 equivalence is stated on the whole affine solution set; on the boundary of a set of nonnegative flows it is not claimed.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6 (version 6.11), Appendix A.4.2, the kernel of a matrix, <https://www.jirka.org/diffyqs/>.
