@@ -195673,6 +195673,7 @@
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit_pow": "20b541fbdff9051a",
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.linearLimit_pos_and_atomless": "97689bd71bf1a75b",
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.tendsto_linearLimit": "9cb0728645299f39",
+"WantedExt.Probability.ConvolutionEquivalentDistributionsWanted.convolutionEquivalentDistributions": "56c6598d07f3a97f",
 "WantedExt.Probability.DiscreteGaussianFreeField.Interior": "d392f14a073595c5",
 "WantedExt.Probability.DiscreteGaussianFreeField.discreteGaussianFreeField": "2db44b0a8d9d72f9",
 "WantedExt.Probability.EwensPitmanWanted.blockCounts_fluctuations_iteratedLog": "d969b29828372df7",
