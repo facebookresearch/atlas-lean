@@ -90,13 +90,15 @@ noncomputable def uniformLineageLaw (T : ℝ) (u : BranchingNoise) : Measure Lin
 def eventAt (h : Lineage) (i : ℕ) : ReproductionEvent :=
   if hi : i < h.1 then h.2 ⟨i, hi⟩ else (0, 0)
 
-/-- The size-`k` time-dependent intensity, using `p.real {k}` for the offspring probability. -/
+/-- The size-`k` time-dependent intensity `r * k * p_k * F_{T-t}(s)^(k-1)`, with `p_k = p.real {k}`.
+-/
 noncomputable def lineageIntensity (r : ℝ) (p : Measure ℕ) (F : ℝ → ℝ → ℝ)
     (T s t : ℝ) (k : ℕ) : ℝ :=
   r * k * p.real {k} * F (T - t) s ^ (k - 1)
 
-/-- Marked intensity on `(0,T) × ℕ`, relative to Lebesgue time and counting measure on sizes.
-Size zero has zero intensity. The time endpoints have no atoms. -/
+/-- Marked intensity on `(0,T) × ℕ`, relative to Lebesgue time and counting measure on sizes, with
+density `lineageIntensity r p F T s t k` at `(t, k)`. Size zero has zero intensity. The time
+endpoints have no atoms. -/
 noncomputable def markedIntensity (r : ℝ) (p : Measure ℕ) (F : ℝ → ℝ → ℝ)
     (T s : ℝ) : Measure ReproductionEvent :=
   ((volume.restrict (Set.Ioo 0 T)).prod (Measure.count : Measure ℕ)).withDensity
@@ -108,9 +110,10 @@ noncomputable def mixingLaw (F : ℝ → ℝ → ℝ) (T : ℝ) : Measure ℝ :=
   (volume.restrict (Set.Ioo 0 1)).withDensity
     (fun s => ENNReal.ofReal (deriv (F T) s / (1 - F T 0)))
 
-/-- Ordered-time density for exactly `j` reproduction events of specified positive sizes.
-The order domain is `0 < t₁ < ⋯ < tⱼ < T`; for `j = 0` it is the singleton empty tuple.
-There is no factorial because the times are ordered. -/
+/-- The law of the times of exactly `j` reproduction events of the given sizes: density
+`exp(-r*T)/(1-F_T(0)) * ∫₀¹ ∏ᵢ lineageIntensity r p F T s (tᵢ) (sizesᵢ) ds` on
+`0 < t₁ < ⋯ < tⱼ < T`, and `0` elsewhere; for `j = 0` the domain is the singleton empty tuple. There
+is no factorial because the times are ordered. -/
 noncomputable def jointTimeLaw (r : ℝ) (p : Measure ℕ) (F : ℝ → ℝ → ℝ)
     (T : ℝ) (j : ℕ) (sizes : Fin j → ℕ) : Measure (Fin j → ℝ) := by
   classical
