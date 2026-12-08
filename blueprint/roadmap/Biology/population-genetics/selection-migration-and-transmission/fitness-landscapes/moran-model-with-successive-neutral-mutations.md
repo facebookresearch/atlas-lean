@@ -5,12 +5,7 @@ evolves by the Moran model: each individual lives for an exponentially distribut
 replaced by a new individual whose parent is chosen uniformly at random from the $N$ individuals of the
 population, the one being replaced included. Each individual has a type $j \in \{0, 1, \dots, m\}$. At time $0$
 all individuals have type $0$; each new individual has the type of its parent; and during its lifetime an
-individual of type $j - 1$ mutates to type $j$ at rate $u_j$, for $1 \le j \le m$. Let $X_j(t)$ be the number of
-individuals of type $j$ at time $t$, and let
-
-$$\tau_m = \inf\{t \ge 0 : X_m(t) > 0\}$$
-
-be the first time at which an individual of type $m$ is present.
+individual of type $j - 1$ mutates to type $j$ at rate $u_j$, for $1 \le j \le m$.
 
 ## Remarks
 
@@ -21,6 +16,11 @@ rate $Nu_1$ (Section 1). Schweinsberg's model is the case $u_1 = \dots = u_m = \
 independently experiences mutations at the times of a Poisson process of rate $\mu$, a type $j$ individual being
 one with $j$ mutations (Section 1). In both, the types do not affect the lifetimes or the choice of parents, and
 results are stated as $N \to \infty$ with the mutation rates depending on $N$.
+
+## Related topics
+
+- [Type Count](type-count.md): the number $X_j(t)$ of individuals of type $j$ at time $t$.
+- [Waiting Time](waiting-time.md): the first appearance time $\tau_m = \inf\{t \ge 0 : X_m(t) > 0\}$ of type $m$.
 
 ## Sources
 
