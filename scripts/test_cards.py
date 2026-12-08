@@ -3324,6 +3324,11 @@ class StatementRetirement(Vault):
         # Moving a different article out of g/node stays refused.
         self.assertRefused(retire, {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(22)},
                            error=f"{g}/node is the last address of the retired statement {af(20)} and moved")
+        # A statement that moved into g/node before being retired there also lets its replacement move out later.
+        prior_move = {"page": f"{g}/earlier", "to": f"{g}/node", "article_id": af(20)}
+        status, errors, made = self.check(prior_move, retire, move)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
 
 
 class Fragments(Vault):
