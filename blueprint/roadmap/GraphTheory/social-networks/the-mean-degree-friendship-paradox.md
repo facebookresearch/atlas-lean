@@ -25,8 +25,6 @@ Each vertex has positive probability under $U$, so the variance vanishes exactly
 
 This is a comparison of two population means, not a comparison at every vertex. Sampling an edge end weights vertices in proportion to degree. By contrast, first selecting a uniform vertex and then a uniform neighbor of that vertex gives equal weight to each vertex's own neighbor average. These are different averages: the second procedure is not even defined at an isolated starting vertex without an additional convention. Isolates contribute zero to the sum defining the whole-graph mean but still count in its denominator $n$.
 
-On a three-vertex path the degrees are $1,2,1$. The uniform-vertex mean is $4/3$, the uniform-edge-end mean is $3/2$, and the uniform-vertex mean of the three neighbor averages $2,1,2$ is $5/3$. The middle vertex has degree $2$, greater than the mean degree $1$ of its own neighbors.
-
 ## Depends on
 
 - [Degree bias at a uniform edge end](degree-bias-at-a-uniform-edge-end.md)
