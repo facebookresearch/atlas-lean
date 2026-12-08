@@ -295,7 +295,8 @@ end AlgHomCotangentAux
 
 /-- For a surjective algebra map compatible with augmentations to a principal
 ideal domain, the length of the quotient by the congruence ideal is at most
-the length of the cotangent module of the source augmentation. -/
+the length of the cotangent module of the source augmentation, provided the
+kernel of the source augmentation is finitely generated. -/
 public theorem AlgHom.length_quotient_congruenceIdeal_le_length_cotangent
     {𝒪 : Type*} {R : Type*} {T : Type*} [CommRing 𝒪] [IsDomain 𝒪] [IsPrincipalIdealRing 𝒪]
     [CommRing R] [Algebra 𝒪 R] [CommRing T] [Algebra 𝒪 T]
