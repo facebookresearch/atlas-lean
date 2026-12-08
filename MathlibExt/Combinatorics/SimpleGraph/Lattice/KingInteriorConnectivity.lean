@@ -279,23 +279,11 @@ theorem mci_kingStepGraph_walk_interior {a : Site 2} (Vc : (hypercubicLattice 2)
     (w : (mci_interiorKingGraph Vc).Walk x y) :
     ∃ p : mci_kingGraph.Walk (x : Site 2) (y : Site 2),
       ∀ z ∈ p.support, z ∈ jil_offSupportInterior Vc := by
-  classical
-  induction w with
-  | @nil u => exact ⟨SimpleGraph.Walk.nil, by
-      intro z hz
-      rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hz
-      subst hz; exact u.2⟩
-  | @cons u v t hadj q ih =>
-    obtain ⟨p, hp⟩ := ih
-    have hadj' : mci_kingGraph.Adj (u : Site 2) (v : Site 2) := by
-      rw [mci_interiorKingGraph] at hadj
-      exact SimpleGraph.induce_adj.mp hadj
-    refine ⟨SimpleGraph.Walk.cons hadj' p, ?_⟩
-    intro z hz
-    rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hz
-    rcases hz with h | h
-    · subst h; exact u.2
-    · exact hp z h
+  rw [mci_interiorKingGraph] at w
+  refine ⟨w.map (SimpleGraph.Embedding.induce (jil_offSupportInterior Vc)).toHom, ?_⟩
+  intro z hz
+  obtain ⟨u, -, rfl⟩ := List.mem_map.mp (SimpleGraph.Walk.support_map _ w ▸ hz)
+  exact u.2
 
 /-- Every off-support interior site of `Vc` is joined to `seed` by a king walk through the
 off-support interior. -/
