@@ -47,12 +47,14 @@ def monotoneDisjunction {n : ℕ} (R : Finset (Fin n)) (x : Fin n → Bool) : Bo
 def activeSum {n : ℕ} (w : Fin n → ℝ) (x : Fin n → Bool) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i => x i = true), w i
 
-/-- **WINNOW1 system.** Weights and predictions of WINNOW1 with promotion
-factor `α`, threshold `θ` and fixed tie rule `tie`, over instances in
-`{0, 1}ⁿ`: weights start at `1` (`init`), stay nonnegative (`nonneg`),
-predict by comparing the active weight sum to `θ` (`predict_eq`), and change
-only on mistakes and only on active variables, by promotion or elimination
-(`update`). -/
+/-- **WINNOW1 system.**
+For a dimension `n`, real parameters `α` and `θ`, and a Boolean `tie`, the system assigns real
+coordinate weights after each history of labelled Boolean vectors of length `n` and predicts a
+Boolean label for the next vector. The weights start at 1 and are nonnegative after every history.
+The prediction is true when the active weight sum exceeds θ, false when it is below θ, and tie when
+it equals θ. A correct prediction leaves every weight unchanged. After a false negative, multiply
+each active weight by α; after a false positive, set each active weight to 0. Inactive weights do
+not change. -/
 structure System (n : ℕ) (α θ : ℝ) (tie : Bool) where
   weights : List ((Fin n → Bool) × Bool) → Fin n → ℝ
   predict : List ((Fin n → Bool) × Bool) → (Fin n → Bool) → Bool
