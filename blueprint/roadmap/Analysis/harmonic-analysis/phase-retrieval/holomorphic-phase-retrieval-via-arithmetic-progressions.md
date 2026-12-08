@@ -8,7 +8,7 @@ $$
 L_\theta(\Lambda) = e^{i\theta}(\mathbb{R} + i\Lambda) = \bigl\{ e^{i\theta}(t + i\lambda) : t \in \mathbb{R},\ \lambda \in \Lambda \bigr\} \subseteq \mathbb{C}.
 $$
 
-Then $L_\theta(\Lambda)$ is a phase-retrieval uniqueness set for $\mathcal{F}$ if and only if $\Lambda$ is **not** contained in any arithmetic progression $a \mathbb{Z} + b$ with $a, b \in \mathbb{R}$ (note that the degenerate case $a = 0$ covers singletons $\{b\}$ and any two-point set $\{\lambda_1, \lambda_2\}$ lies in an arithmetic progression, so at least three lines with incommensurable spacings are required).
+Then $L_\theta(\Lambda)$ is a phase-retrieval uniqueness set for $\mathcal{F}$ if and only if $\Lambda$ is **not** contained in any arithmetic progression $a \mathbb{Z} + b$ with $a, b \in \mathbb{R}$ (note that the degenerate case $a = 0$ covers singletons $\{b\}$ and any two-point set $\{\lambda_1, \lambda_2\}$ lies in an arithmetic progression, so $\Lambda$ must contain at least three points).
 
 In particular, three parallel lines with irrational spacing ratio $(\lambda_3 - \lambda_1) / (\lambda_2 - \lambda_1) \notin \mathbb{Q}$ suffice for holomorphic phase retrieval in $\mathcal{F}^2(\mathbb{C})$ and hence for Gaussian Gabor phase retrieval on $L^2(\mathbb{R})$, whereas infinitely many equally spaced parallel lines—and therefore every lattice—always fail.
 
