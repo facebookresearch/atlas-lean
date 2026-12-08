@@ -19,8 +19,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace WantedExt.Biology.CommonBranchLengthWanted
 
-/-- The edges of the smallest subtree containing `R`: a sampled tip lies below the
-child endpoint and another sampled tip lies outside that subtree. -/
+/-- The arcs `u → v` of `T` such that some vertex of `R` is reachable from `v` (`v` itself included)
+and some vertex of `R` is not. -/
 noncomputable def sampleEdges {V : Type*} [Fintype V] (T : Digraph V)
     (R : Finset V) : Finset (V × V) := by
   classical
