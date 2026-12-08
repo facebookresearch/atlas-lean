@@ -9,5 +9,4 @@
 - [Pearson correlation over sample pairs](pair-correlation.md)
 - [Average Frobenius error of NMF runs](average-error.md)
 - [Retained ranks for signature selection](retained.md)
-- [Well-definedness of cophenetic-correlation rank selection](cophenetic-correlation-rank-selection.md)
 - [Cophenetic correlation for choosing the number of signatures](cophenetic-correlation-for-choosing-the-number-of-signatures.md)
