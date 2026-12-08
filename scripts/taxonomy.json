@@ -28559,6 +28559,7 @@
   "WantedExt/GroupTheory/EndomorphismsDeterminedByTwoElementsKourovka13Problem66Wanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Endomorphisms of free and free metabelian groups"},
   "MathlibExt/GroupTheory/EngelElementLengthPolynomialKourovka11Problem88": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Engel elements"},
   "WantedExt/GroupTheory/EngelElementSimpleGroupKourovka16Problem17Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Engel elements"},
+  "WantedExt/GroupTheory/EscapeFromSubvarietiesWanted": {"to": "GroupTheory/combinatorics-in-groups", "title": "Product theorems and growth in finite simple groups"},
   "WantedExt/GroupTheory/EulerianPolynomialFactorizationKourovka11Problem104Wanted": {"to": "GroupTheory/generation", "title": "Eulerian polynomials of groups"},
   "WantedExt/GroupTheory/ExactlyOneNoncommutatorKourovka17Problem76Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Non-commutators in finite groups"},
   "WantedExt/GroupTheory/ExceptionalLieTensorSquareWanted": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Tensor squares of exceptional Lie algebra representations"},
