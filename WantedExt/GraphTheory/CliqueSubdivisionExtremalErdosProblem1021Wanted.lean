@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.CliqueSubdivisionExtremalErdosProblem1021Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1021, https://www.erdosproblems.com/1021 (status
-PROVED). UnsolvedMath record UM-00002442 (`EP-1021`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-00002442 (`EP-1021`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G_k` is the `1`-subdivision of `K_k`, with the two-element subsets of `Fin k` as the vertices
 `z_j`; `ex(n, G_k)` is Mathlib's `SimpleGraph.extremalNumber`. Compared with the formal-conjectures
