@@ -41,16 +41,19 @@ def lineageFrequency {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (M : DriftModel μ (Fin 6) (Fin 4)) (p : Fin 4) (t : ℕ) : Ω → ℝ :=
   fun ω => M.root ω + ∑ e, if edgeDepth e ≤ t then M.weight p e * M.incr e ω else 0
 
-/-- The unpolarized `BABA - ABBA` numerator at one site. -/
+/-- The unpolarized `BABA - ABBA` numerator at one site: for frequencies `q`,
+`(q 0 - q 1) * (q 2 - q 3)`. -/
 def siteX (q : Fin 4 → ℝ) : ℝ := (q 0 - q 1) * (q 2 - q 3)
 
-/-- The denominator at one site. -/
+/-- The D-statistic denominator at one site: for frequencies `q`,
+`(q 0 + q 1 - 2 * q 0 * q 1) * (q 2 + q 3 - 2 * q 2 * q 3)`. -/
 def siteY (q : Fin 4 → ℝ) : ℝ :=
   (q 0 + q 1 - 2 * q 0 * q 1) * (q 2 + q 3 - 2 * q 2 * q 3)
 
-/-- Ratio over the first `M` sites, indexed by `Finset.range M`.
-Real division gives `0` when the denominator vanishes; this is a junk value
-outside the finite-sample statistical domain, without a positivity assumption. -/
+/-- The ratio `(∑ i ∈ Finset.range M, X i ω) / ∑ i ∈ Finset.range M, Y i ω` of the numerator and
+denominator sums over the first `M` sites. Real division gives `0` when the denominator vanishes;
+this is a junk value outside the finite-sample statistical domain, without a positivity
+assumption. -/
 noncomputable def dStatistic {Ω : Type*} (X Y : ℕ → Ω → ℝ) (M : ℕ) (ω : Ω) : ℝ :=
   (∑ i ∈ Finset.range M, X i ω) / ∑ i ∈ Finset.range M, Y i ω
 
