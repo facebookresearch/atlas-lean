@@ -1,3 +1,4 @@
 # Averaged Free Distance
 
-The averaged free distance, over nonzero finite inputs.
+The averaged free distance: the infimum of `averagedWeight q u` over nonzero finite
+inputs `u`.
