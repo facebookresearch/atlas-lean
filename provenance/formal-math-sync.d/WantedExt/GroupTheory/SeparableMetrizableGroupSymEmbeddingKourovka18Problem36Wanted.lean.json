@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SeparableMetrizableGroupSymEmbeddingKourovka18Problem36Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2751e4cef74ae1c8a0effc1eccdfc76f404ec2ee6219c48c8dce9ead9884916b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bf6b42491ebd628ecfdf6df20bb723b5b06f0732940ec6f2c92f36ae78ca9d9d"}
+  ]
+}
