@@ -19,8 +19,9 @@ ratio `ω`, so the data carry no information about the classes:
 * the NEB posterior class probabilities are the class proportions, and under M2a the NEB
   posterior probability of `ω > 1` is the proportion `1 - p₀ - p₁` of the positively selected
   class; under M1a it is `0`, as M1a has no such class (`nebSelectedProb_eq_zero`);
-* every parameter vector of M2a is a maximum-likelihood estimate (`IsSiteModelMLE` is
-  satisfiable);
+* every parameter vector of M2a is a maximum-likelihood estimate with the codon frequencies held
+  (`IsSiteModelMLE` is satisfiable), and with estimated codon frequencies the joint fits include
+  data whose codon frequencies differ from those held;
 * on a grid of two parameter vectors of M2a with equal prior weights the BEB weights are `1/2`
   each, and the BEB posterior probability of `ω > 1` and posterior mean of `ω` are the averages of
   the NEB values;
@@ -102,19 +103,19 @@ private theorem tree_eq_leaf {D' : CodonModelData Unit (Fin 2) ℕ}
 private theorem logLik_of_isJointFit {M : SiteModel} {s : ℝ}
     (hM : ∀ θ ∈ M.space, ∑ k, M.prop θ k = s) {n : ℕ} {X : Fin n → Unit → Fin 2}
     {D' : CodonModelData Unit (Fin 2) ℕ} {θ' : Fin M.dim → ℝ}
-    (hfit : IsJointFit M leafData X D' θ') :
+    (hfit : IsJointFit M leafData false X D' θ') :
     M.logLik D' θ' X = ∑ _h : Fin n, Real.log (s * (1 / 2)) := by
   obtain ⟨-, hshape, hfreq, -, -, hθ', -⟩ := hfit
   simp only [SiteModel.logLik, mixtureLogLik]
   refine sum_congr rfl fun h _ => ?_
   change Real.log (M.siteLik D' θ' (X h)) = _
-  rw [siteModel_siteLik_leaf M D' (tree_eq_leaf hshape), hM θ' hθ', hfreq]
+  rw [siteModel_siteLik_leaf M D' (tree_eq_leaf hshape), hM θ' hθ', hfreq rfl]
   rfl
 
 private theorem isJointFit_leafData {M : SiteModel} {s : ℝ} (hs : 0 < s)
     (hM : ∀ θ ∈ M.space, ∑ k, M.prop θ k = s) {n : ℕ} (X : Fin n → Unit → Fin 2)
-    {θ : Fin M.dim → ℝ} (hθ : θ ∈ M.space) : IsJointFit M leafData X leafData θ :=
-  ⟨leafData_admissible, rfl, rfl, rfl, rfl, hθ, fun h => by
+    {θ : Fin M.dim → ℝ} (hθ : θ ∈ M.space) (b : Bool) : IsJointFit M leafData b X leafData θ :=
+  ⟨leafData_admissible, rfl, fun _ => rfl, rfl, rfl, hθ, fun h => by
     rw [siteModel_siteLik_leaf M leafData rfl, hM θ hθ]
     exact mul_pos hs (by norm_num [leafData])⟩
 
@@ -122,10 +123,10 @@ private theorem isJointFit_leafData {M : SiteModel} {s : ℝ} (hs : 0 < s)
 private theorem jointMaxLogLik_leaf {M : SiteModel} {s : ℝ} (hs : 0 < s)
     (hM : ∀ θ ∈ M.space, ∑ k, M.prop θ k = s) (hne : M.space.Nonempty) {n : ℕ}
     (X : Fin n → Unit → Fin 2) :
-    jointMaxLogLik M leafData X = ∑ _h : Fin n, Real.log (s * (1 / 2)) := by
+    jointMaxLogLik M leafData false X = ∑ _h : Fin n, Real.log (s * (1 / 2)) := by
   obtain ⟨θ₀, hθ₀⟩ := hne
   have hset : {ℓ | ∃ (D' : CodonModelData Unit (Fin 2) ℕ) (θ' : Fin M.dim → ℝ),
-      IsJointFit M leafData X D' θ' ∧ M.logLik D' θ' X = ℓ} =
+      IsJointFit M leafData false X D' θ' ∧ M.logLik D' θ' X = ℓ} =
       {∑ _h : Fin n, Real.log (s * (1 / 2))} := by
     ext ℓ
     constructor
@@ -134,8 +135,8 @@ private theorem jointMaxLogLik_leaf {M : SiteModel} {s : ℝ} (hs : 0 < s)
     · intro hℓ
       rw [Set.mem_singleton_iff] at hℓ
       subst hℓ
-      exact ⟨leafData, θ₀, isJointFit_leafData hs hM X hθ₀,
-        logLik_of_isJointFit hM (isJointFit_leafData hs hM X hθ₀)⟩
+      exact ⟨leafData, θ₀, isJointFit_leafData hs hM X hθ₀ false,
+        logLik_of_isJointFit hM (isJointFit_leafData hs hM X hθ₀ false)⟩
   rw [jointMaxLogLik, hset, csSup_singleton]
 
 private theorem hM1 : ∀ θ ∈ m1a.space, ∑ k, m1a.prop θ k = 1 := fun θ _ => by
@@ -163,11 +164,29 @@ example (x : Unit → Fin 2) : nebSelectedProb m1a leafData ![1 / 2, 1 / 2] x = 
   exact nebSelectedProb_eq_zero isAdmissible_m1a hθ (not_hasPositiveSelection_m1a hθ) _ _
 
 -- Every parameter vector of M2a is a maximum-likelihood estimate on the tree with one leaf.
-example {n : ℕ} (X : Fin n → Unit → Fin 2) : IsSiteModelMLE m2a leafData X θ₁ := by
+example {n : ℕ} (X : Fin n → Unit → Fin 2) : IsSiteModelMLE m2a leafData false X θ₁ := by
   have hθ₁ : θ₁ ∈ m2a.space := by norm_num [θ₁, m2a]
-  refine ⟨isJointFit_leafData one_pos hM2 X hθ₁, fun D' θ' hfit => ?_⟩
+  refine ⟨isJointFit_leafData one_pos hM2 X hθ₁ false, fun D' θ' hfit => ?_⟩
   exact ((logLik_of_isJointFit hM2 hfit).trans
-    (logLik_of_isJointFit hM2 (isJointFit_leafData one_pos hM2 X hθ₁)).symm).le
+    (logLik_of_isJointFit hM2 (isJointFit_leafData one_pos hM2 X hθ₁ false)).symm).le
+
+-- `leafData` with the codon frequencies `(1, 0)`.
+private noncomputable def leafData₁ : CodonModelData Unit (Fin 2) ℕ :=
+  ⟨.leaf (), ![1, 0], ![![0, 0, 0], ![0, 0, 2]], fun _ => 0, 1⟩
+
+-- With estimated codon frequencies, `leafData₁` and `θ₁` are a joint fit for an alignment of the
+-- codon `AAA`; with the codon frequencies of `leafData` held, they are not.
+example (X : Fin 1 → Unit → Fin 2) (hX : ∀ h, X h () = 0) :
+    IsJointFit m2a leafData true X leafData₁ θ₁ ∧
+      ¬IsJointFit m2a leafData false X leafData₁ θ₁ := by
+  have hθ₁ : θ₁ ∈ m2a.space := by norm_num [θ₁, m2a]
+  refine ⟨⟨⟨trivial, fun c => by fin_cases c <;> simp [leafData₁], by simp [leafData₁],
+    by norm_num [leafData₁]⟩, rfl, fun h => absurd h (by decide), rfl, rfl, hθ₁, fun h => ?_⟩,
+    fun hfit => ?_⟩
+  · rw [siteModel_siteLik_leaf m2a leafData₁ rfl, hX h]
+    simp [Fin.sum_univ_three, leafData₁]
+  · have h0 := congrFun (hfit.2.2.1 rfl) 0
+    norm_num [leafData₁, leafData] at h0
 
 /-! ### Bayes empirical Bayes -/
 
@@ -221,7 +240,7 @@ example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
 -- `n log (1/2)`, so the test of M1a against M2a rejects at no level below `1`, and no site is
 -- identified, though the BEB posterior probability `3/8` of `ω > 1` exceeds the cutoff `1/4`.
 example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
-    ¬IsIdentifiedSite m1a m2a leafData grid (fun _ => 1 / 2) X a (1 / 4) h := by
+    ¬IsIdentifiedSite m1a m2a leafData false grid (fun _ => 1 / 2) X a (1 / 4) h := by
   rintro ⟨hrej, -⟩
   have h0 := jointMaxLogLik_leaf (M := m1a) one_pos hM1 ⟨![1 / 2, 1 / 2], by norm_num [m1a]⟩ X
   have h1 := jointMaxLogLik_leaf (M := m2a) one_pos hM2 ⟨θ₁, by norm_num [θ₁, m2a]⟩ X
@@ -242,7 +261,7 @@ private noncomputable abbrev halfModel : SiteModel where
 -- level `9/10`, and the site, with BEB posterior probability `3/8` of `ω > 1`, is identified at
 -- the cutoff `1/4`.
 example (X : Fin 1 → Unit → Fin 2) :
-    IsIdentifiedSite halfModel m2a leafData grid (fun _ => 1 / 2) X (9 / 10) (1 / 4) 0 := by
+    IsIdentifiedSite halfModel m2a leafData false grid (fun _ => 1 / 2) X (9 / 10) (1 / 4) 0 := by
   refine ⟨?_, by rw [bebSelectedProb_grid]; norm_num⟩
   have h0 := jointMaxLogLik_leaf (M := halfModel) (s := 1 / 2) (by norm_num)
     (fun θ _ => by simp) ⟨0, trivial⟩ X

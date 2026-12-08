@@ -36,11 +36,13 @@ site likelihood `f(x_h) = ∑ k, p_k f(x_h | ω_k)` of the leaf codons `x_h` of 
 * **Identification** follows the test: a site is identified at a level `a` and a cutoff `c` when
   the likelihood ratio test at level `a` rejects the null site model and the site's BEB
   posterior probability of `ω > 1` exceeds `c` (`IsIdentifiedSite`). The test fits each model
-  separately over its own parameters, the branch lengths and `κ`, with the tree topology, the
-  codon frequencies, the codon words and the amino acids given, among the fits under which every
-  site has positive likelihood (`IsJointFit`, `jointMaxLogLik`), and rejects when `2(ℓ₁ - ℓ₀)`
-  exceeds the upper critical value of the chi-square law whose degrees of freedom are the
-  difference of the numbers of free parameters (`JointLRTRejects`). The supremum of an empty set,
+  separately over its own parameters, the branch lengths, `κ` and, when they are estimated, the
+  codon frequencies, with the tree topology, the codon words and the amino acids given, among the
+  fits under which every site has positive likelihood (`IsJointFit`, `jointMaxLogLik`), and
+  rejects when `2(ℓ₁ - ℓ₀)` exceeds the upper critical value of the chi-square law whose degrees
+  of freedom are the difference of the numbers of free parameters (`JointLRTRejects`): the
+  difference of the numbers of parameters of the models' `ω` distributions, as the two fits share
+  the other parameters. The supremum of an empty set,
   or of a set unbounded above, is read as `0`, a negative difference of the numbers of free
   parameters as `0`, and the critical value at a level outside `(0, 1)` as `0`.
 
@@ -76,13 +78,15 @@ site likelihood `f(x_h) = ∑ k, p_k f(x_h | ω_k)` of the leaf codons `x_h` of 
   standard deviations, which they are under the hypotheses of the theorems.
 * **Fixed parameters.** BEB averages over the parameters of the `ω` distribution only; the codon
   model data `D` (the tree with its branch lengths, the codon frequencies and `κ`) are given.
-* **Maximum-likelihood estimates.** `IsSiteModelMLE` and `jointMaxLogLik` maximize over the
-  joint fits (`IsJointFit`): the branch lengths, `κ` and the parameters of the `ω` distribution,
-  with the tree topology, the codon frequencies, the codon words and the amino acids given, among
-  the parameters under which every site has positive likelihood. A site of likelihood `0` has
-  log-likelihood `-∞`, whereas the real logarithm of the site models reads `log 0` as `0`. The
-  test of `SiteModelLRT`, `LRTRejects`, fits both models at the same branch lengths and `κ`;
-  `JointLRTRejects` fits each model separately, as the guide's test does.
+* **Maximum-likelihood estimates.** `IsSiteModelMLE` and `jointMaxLogLik` maximize over the joint
+  fits (`IsJointFit`): the branch lengths, `κ`, the parameters of the `ω` distribution and, when
+  `estimateFreq` is `true`, the codon frequencies, with the tree topology, the codon words and the
+  amino acids given, and the codon frequencies too when `estimateFreq` is `false`, among the
+  parameters under which every site has positive likelihood. The guide's protocol uses observed
+  codon frequencies; its control-file variable `estFreq` chooses between the two. A site of
+  likelihood `0` has log-likelihood `-∞`, whereas the real logarithm of the site models reads
+  `log 0` as `0`. The test of `SiteModelLRT`, `LRTRejects`, fits both models at the same branch
+  lengths and `κ`; `JointLRTRejects` fits each model separately, as the guide's test does.
 * **The cutoff.** The guide lists the sites with posterior probability above `50%` in its site
   model example and above `95%` or `99%` in its branch-site example; `IsIdentifiedSite` takes the
   cutoff `c` as a parameter.
@@ -156,38 +160,46 @@ def treeShape : BranchLengthTree Lf → BranchLengthTree Lf
   | .leaf l => .leaf l
   | .node _ l _ r => .node 0 (treeShape l) 0 (treeShape r)
 
-/-- **Joint fit of a site model.** For a site model $M$, codon model data $D$ and an alignment $X$
-of $n$ codon sites, codon model data $D'$ and parameters $\theta'$ are a joint fit when $D'$ is
-admissible and has the tree topology, codon frequencies, codon words and amino acids of $D$,
+/-- **Joint fit of a site model.** For a site model $M$, codon model data $D$, a choice whether
+the codon frequencies are estimated and an alignment $X$ of $n$ codon sites, codon model data $D'$
+and parameters $\theta'$ are a joint fit when $D'$ is admissible and has the tree topology, codon
+words and amino acids of $D$, and the codon frequencies of $D$ unless they are estimated,
 $\theta'$ is in the parameter set of $M$, and every site has positive likelihood under them: the
-branch lengths, $\kappa$ and $\theta'$ are free.
+branch lengths, $\kappa$, $\theta'$ and, when they are estimated, the codon frequencies are free.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
-Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
-With Heterogeneous ω Across Sites", which fits each site model by maximum likelihood with
-"observed codon frequencies used as estimates". -/
-def IsJointFit (M : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ} (X : Fin n → Lf → ι)
-    (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ) : Prop :=
-  D'.IsAdmissible ∧ treeShape D'.tree = treeShape D.tree ∧ D'.freq = D.freq ∧ D'.nuc = D.nuc ∧
-    D'.aa = D.aa ∧ θ' ∈ M.space ∧ ∀ h, 0 < M.siteLik D' θ' (X h)
+Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "The Control
+File", "Substitution Model" ("the variable estFreq specifies the use of observed codon
+frequencies from the data or estimation by maximum likelihood"), and its description of the
+control file of Figure 2, which "Site Models With Heterogeneous ω Across Sites" reuses ("observed
+codon frequencies used as estimates"). -/
+def IsJointFit (M : SiteModel) (D : CodonModelData Lf ι α) (estimateFreq : Bool) {n : ℕ}
+    (X : Fin n → Lf → ι) (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ) : Prop :=
+  D'.IsAdmissible ∧ treeShape D'.tree = treeShape D.tree ∧
+    (estimateFreq = false → D'.freq = D.freq) ∧ D'.nuc = D.nuc ∧ D'.aa = D.aa ∧
+    θ' ∈ M.space ∧ ∀ h, 0 < M.siteLik D' θ' (X h)
 
-/-- **Maximum-likelihood estimate of a site model.** For a site model $M$ and an alignment $X$ of
-$n$ codon sites, the codon model data $D$ and the parameters $\theta$ are a maximum-likelihood
-estimate when $D$ is admissible, $\theta$ is in the parameter set of $M$, every site has positive
-likelihood under them, and $\ell(D', \theta') \le \ell(D, \theta)$ for the log-likelihood $\ell$
-of $M$ at every admissible $D'$ with the tree topology, codon frequencies, codon words and amino
-acids of $D$ and every $\theta'$ in the parameter set under which every site has positive
-likelihood: the branch lengths, $\kappa$ and $\theta$ are fitted.
+/-- **Maximum-likelihood estimate of a site model.** For a site model $M$, a choice whether the
+codon frequencies are estimated and an alignment $X$ of $n$ codon sites, the codon model data $D$
+and the parameters $\theta$ are a maximum-likelihood estimate when $D$ is admissible, $\theta$ is
+in the parameter set of $M$, every site has positive likelihood under them, and
+$\ell(D', \theta') \le \ell(D, \theta)$ for the log-likelihood $\ell$ of $M$ at every admissible
+$D'$ with the tree topology, codon words and amino acids of $D$, and the codon frequencies of $D$
+unless they are estimated, and every $\theta'$ in the parameter set under which every site has
+positive likelihood: the branch lengths, $\kappa$, $\theta$ and, when they are estimated, the
+codon frequencies are fitted.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
 Adaptive Molecular Evolution Under Models of Codon Substitution" (the maximum-likelihood
 estimates of the parameters in the model, at which the naive empirical Bayes method computes its
-posterior probabilities). -/
-def IsSiteModelMLE (M : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ} (X : Fin n → Lf → ι)
-    (θ : Fin M.dim → ℝ) : Prop :=
-  IsJointFit M D X D θ ∧
-    ∀ (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ), IsJointFit M D X D' θ' →
+posterior probabilities), and Protocol, "The Control File", "Substitution Model" ("the
+variable estFreq specifies the use of observed codon frequencies from the data or estimation by
+maximum likelihood"). -/
+def IsSiteModelMLE (M : SiteModel) (D : CodonModelData Lf ι α) (estimateFreq : Bool) {n : ℕ}
+    (X : Fin n → Lf → ι) (θ : Fin M.dim → ℝ) : Prop :=
+  IsJointFit M D estimateFreq X D θ ∧
+    ∀ (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ), IsJointFit M D estimateFreq X D' θ' →
       M.logLik D' θ' X ≤ M.logLik D θ X
 
 theorem siteLik_eq_sum (M : SiteModel) (D : CodonModelData Lf ι α) (θ : Fin M.dim → ℝ)
@@ -559,55 +571,66 @@ end Grid
 /-! ### Identification after the likelihood ratio test -/
 
 /-- **Maximized log-likelihood of a site model over its joint fits.** For a site model $M$, codon
-model data $D$ and an alignment $X$ of $n$ codon sites, $\ell = \sup \ell(D', \theta')$, the
-supremum of the log-likelihood of $M$ over the admissible codon model data $D'$ with the tree
-topology, codon frequencies, codon words and amino acids of $D$ and the parameters $\theta'$ in
-the parameter set of $M$ under which every site has positive likelihood, with the supremum of an
-empty set, or of a set unbounded above, read as $0$.
+model data $D$, a choice whether the codon frequencies are estimated and an alignment $X$ of $n$
+codon sites, $\ell = \sup \ell(D', \theta')$, the supremum of the log-likelihood of $M$ over the
+admissible codon model data $D'$ with the tree topology, codon words and amino acids of $D$, and
+the codon frequencies of $D$ unless they are estimated, and the parameters $\theta'$ in the
+parameter set of $M$ under which every site has positive likelihood, with the supremum of an empty
+set, or of a set unbounded above, read as $0$.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, Protocol, "Site Models
 With Heterogeneous ω Across Sites", which reports the log-likelihood value of each site model at
-its maximum-likelihood estimates. -/
-def jointMaxLogLik (M : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ} (X : Fin n → Lf → ι) :
-    ℝ :=
+its maximum-likelihood estimates, and Protocol, "The Control File", "Substitution Model" ("the
+variable estFreq specifies the use of observed codon frequencies from the data or estimation by
+maximum likelihood"). -/
+def jointMaxLogLik (M : SiteModel) (D : CodonModelData Lf ι α) (estimateFreq : Bool) {n : ℕ}
+    (X : Fin n → Lf → ι) : ℝ :=
   sSup {ℓ | ∃ (D' : CodonModelData Lf ι α) (θ' : Fin M.dim → ℝ),
-    IsJointFit M D X D' θ' ∧ M.logLik D' θ' X = ℓ}
+    IsJointFit M D estimateFreq X D' θ' ∧ M.logLik D' θ' X = ℓ}
 
 /-- **Likelihood ratio test of two site models over their joint fits.** For site models $M_0$ and
-$M_1$, codon model data $D$, an alignment $X$ of $n$ codon sites and a level $a$, the test rejects
-$M_0$ in favour of $M_1$ when $2(\ell_1 - \ell_0) > c$. Here $\ell_i$ is the supremum of the
-log-likelihood of $M_i$ over the admissible codon model data with the tree topology, codon
-frequencies, codon words and amino acids of $D$ and the parameters in the parameter set of $M_i$
-under which every site has positive likelihood, each model fitted separately, with the supremum of
-an empty set, or of a set unbounded above, read as $0$; and $c$ is the upper critical value at
-level $a$ of the chi-square law whose degrees of freedom are the number of free parameters of
-$M_1$ minus that of $M_0$, read as $0$ when $M_1$ has fewer, with the critical value read as $0$
-for $a \notin (0, 1)$.
+$M_1$, codon model data $D$, a choice whether the codon frequencies are estimated, an alignment
+$X$ of $n$ codon sites and a level $a$, the test rejects $M_0$ in favour of $M_1$ when
+$2(\ell_1 - \ell_0) > c$. Here $\ell_i$ is the supremum of the log-likelihood of $M_i$ over the
+admissible codon model data with the tree topology, codon words and amino acids of $D$, and the
+codon frequencies of $D$ unless they are estimated, and the parameters in the parameter set of
+$M_i$ under which every site has positive likelihood, each model fitted separately, with the
+supremum of an empty set, or of a set unbounded above, read as $0$; and $c$ is the upper critical
+value at level $a$ of the chi-square law whose degrees of freedom are the number of parameters of
+the $\omega$ distribution of $M_1$ minus that of $M_0$, read as $0$ when $M_1$ has fewer, with the
+critical value read as $0$ for $a \notin (0, 1)$. As the two fits share the branch lengths,
+$\kappa$ and the codon frequencies, that difference is the difference of the models' numbers of
+free parameters.
 
 Source: S. Álvarez-Carretero, P. Kapli and Z. Yang, "Beginner's Guide on the Use of PAML to Detect
 Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, section "Detection of
 Adaptive Molecular Evolution Under Models of Codon Substitution", third paragraph (twice the
 log-likelihood difference between the two compared models, $2\Delta\ell$, in a chi-square test
-whose degree of freedom is the difference in the number of free parameters). -/
-def JointLRTRejects (M₀ M₁ : SiteModel) (D : CodonModelData Lf ι α) {n : ℕ}
-    (X : Fin n → Lf → ι) (a : ℝ) : Prop :=
+whose degree of freedom is the difference in the number of free parameters), and
+Protocol, "The Control File", "Substitution Model" ("the variable estFreq specifies the use of
+observed codon frequencies from the data or estimation by maximum likelihood"). -/
+def JointLRTRejects (M₀ M₁ : SiteModel) (D : CodonModelData Lf ι α) (estimateFreq : Bool)
+    {n : ℕ} (X : Fin n → Lf → ι) (a : ℝ) : Prop :=
   MathlibExt.Probability.Statistics.NestedMixtureLRT.ChiSquareLRTRejects (M₁.dim - M₀.dim) a
-    (jointMaxLogLik M₀ D X) (jointMaxLogLik M₁ D X)
+    (jointMaxLogLik M₀ D estimateFreq X) (jointMaxLogLik M₁ D estimateFreq X)
 
 /-- **Site identified as positively selected.** For a null site model $M_0$, an alternative site
-model $M_1$, codon model data $D$, a finite grid of parameter vectors $\theta_g$ of $M_1$ with
-prior weights $\pi_g$, an alignment $X$, a level $a$ and a cutoff $c$, site $h$ is identified as
-positively selected when the likelihood ratio test of $M_0$ against $M_1$ at level $a$ rejects
-$M_0$ and the Bayes empirical Bayes value $\Pr(\omega > 1 \mid X)$ of site $h$ under $M_1$
-exceeds $c$. The test rejects when $2(\ell_1 - \ell_0)$ exceeds the upper critical value at level
-$a$ of the chi-square law whose degrees of freedom are the number of free parameters of $M_1$
-minus that of $M_0$, with $\ell_0$ and $\ell_1$ the suprema of the log-likelihoods of the two
-models, each over its own parameters, the branch lengths and $\kappa$, with the tree topology,
-codon frequencies, codon words and amino acids of $D$, among the fits under which every site has
-positive likelihood. The supremum of an empty set, or of a set unbounded above, is read as $0$,
-a negative difference of the numbers of free parameters as $0$, and the critical value for
-$a \notin (0, 1)$ as $0$. The value $\Pr(\omega > 1 \mid X)$ is
+model $M_1$, codon model data $D$, a choice whether the codon frequencies are estimated, a finite
+grid of parameter vectors $\theta_g$ of $M_1$ with prior weights $\pi_g$, an alignment $X$, a
+level $a$ and a cutoff $c$, site $h$ is identified as positively selected when the likelihood
+ratio test of $M_0$ against $M_1$ at level $a$ rejects $M_0$ and the Bayes empirical Bayes value
+$\Pr(\omega > 1 \mid X)$ of site $h$ under $M_1$ exceeds $c$. The test rejects when
+$2(\ell_1 - \ell_0)$ exceeds the upper critical value at level $a$ of the chi-square law whose
+degrees of freedom are the number of parameters of the $\omega$ distribution of $M_1$ minus that of
+$M_0$, which is the difference of the models' numbers of free parameters as the two fits share the
+other parameters, with $\ell_0$ and $\ell_1$ the suprema of the log-likelihoods of the two models,
+each over its own parameters, the branch lengths, $\kappa$ and, when they are estimated, the codon
+frequencies, among the admissible fits with the tree topology, codon words and amino acids of $D$,
+and the codon frequencies of $D$ unless they are estimated, under which every site has positive
+likelihood. The supremum of an empty set, or of a set unbounded above, is read as $0$, a negative
+difference of the numbers of parameters as $0$, and the critical value for $a \notin (0, 1)$ as
+$0$. The value $\Pr(\omega > 1 \mid X)$ is
 $\sum_g w_g \Pr_{\theta_g}(\omega > 1 \mid x_h)$, with
 $w_g = \pi_g L_g / \sum_{g'} \pi_{g'} L_{g'}$ for the likelihoods $L_g$ of the alignment at the
 grid points, $\Pr_{\theta_g}(\omega > 1 \mid x_h)$ the sum of
@@ -620,11 +643,13 @@ Positive Selection", Molecular Biology and Evolution 40(4) (2023) msad041, secti
 Adaptive Molecular Evolution Under Models of Codon Substitution" ("If the LRT favors M2a or M8, we
 may ask: which sites in the gene are under positive selection?"), and Protocol, "Site Models With
 Heterogeneous ω Across Sites" and "Branch-site Model With Heterogeneous ω Across Branches and
-Sites", which list the sites whose posterior probability exceeds 50%, 95% or 99%; the cutoff as a
-parameter is introduced here. -/
-def IsIdentifiedSite (M₀ M₁ : SiteModel) (D : CodonModelData Lf ι α) {G : Type*} [Fintype G]
-    (pt : G → Fin M₁.dim → ℝ) (prior : G → ℝ) {n : ℕ} (X : Fin n → Lf → ι) (a c : ℝ)
-    (h : Fin n) : Prop :=
-  JointLRTRejects M₀ M₁ D X a ∧ c < bebSelectedProb M₁ D pt prior X h
+Sites", which list the sites whose posterior probability exceeds 50%, 95% or 99%, and
+Protocol, "The Control File", "Substitution Model" ("the variable estFreq specifies the use of
+observed codon frequencies from the data or estimation by maximum likelihood"); the
+cutoff as a parameter is introduced here. -/
+def IsIdentifiedSite (M₀ M₁ : SiteModel) (D : CodonModelData Lf ι α) (estimateFreq : Bool)
+    {G : Type*} [Fintype G] (pt : G → Fin M₁.dim → ℝ) (prior : G → ℝ) {n : ℕ}
+    (X : Fin n → Lf → ι) (a c : ℝ) (h : Fin n) : Prop :=
+  JointLRTRejects M₀ M₁ D estimateFreq X a ∧ c < bebSelectedProb M₁ D pt prior X h
 
 end Domains.Biology.Phylogenetics.EmpiricalBayesSites
