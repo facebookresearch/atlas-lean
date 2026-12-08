@@ -597,26 +597,13 @@ theorem cos_angle_eq_tanh_div_tanh_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz :
     (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.cos (angle y x z) = Real.tanh (dist x z) / Real.tanh (dist x y) ∧
       Real.cos (angle x y z) = Real.tanh (dist y z) / Real.tanh (dist x y) := by
-  have hc : Real.cosh (dist x y) = Real.cosh (dist x z) * Real.cosh (dist y z) := by
-    have := cosh_dist_eq_mul_of_angle_eq_pi_div_two hγ
-    rwa [Hyperboloid.dist_comm z y] at this
-  have hα := cos_angle_mul_sinh_of_angle_eq_pi_div_two hxz hγ
-  have hβ := cos_angle_mul_sinh_of_angle_eq_pi_div_two (x := y) (y := x) hyz
-    (by rwa [angle_comm])
-  rw [Hyperboloid.dist_comm y x] at hβ
+  obtain ⟨hα, hβ⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hxy hyz hxz hγ
+  obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hγ
   have hSc := (sinh_dist_pos hxy).ne'
-  have hSa := (sinh_dist_pos hyz).ne'
-  have hSb := (sinh_dist_pos hxz).ne'
   have hCa := (Real.cosh_pos (dist y z)).ne'
   have hCb := (Real.cosh_pos (dist x z)).ne'
-  have e1 : Real.cos (angle y x z) = Real.cosh (dist y z) * Real.sinh (dist x z) /
-      Real.sinh (dist x y) := by
-    rw [eq_div_iff hSc]; exact hα
-  have e2 : Real.cos (angle x y z) = Real.cosh (dist x z) * Real.sinh (dist y z) /
-      Real.sinh (dist x y) := by
-    rw [eq_div_iff hSc]; exact hβ
-  rw [e1, e2, Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
-    hc]
+  rw [Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh, Real.tanh_eq_sinh_div_cosh,
+    cosh_dist_eq_mul_of_angle_eq_pi_div_two hγ, Hyperboloid.dist_comm z y, hα, hβ, h1, h2]
   constructor
   · field_simp
   · field_simp
