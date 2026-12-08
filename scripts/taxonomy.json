@@ -27781,7 +27781,7 @@
   "WantedExt/Dynamics/KAMWanted": {"to": "Dynamics/smooth-dynamics", "title": "Kolmogorov–Arnold–Moser theorem"},
   "WantedExt/Dynamics/KolmogorovSinaiWanted": {"to": "Dynamics/ergodic-theory", "title": "Kolmogorov–Sinai entropy"},
   "WantedExt/Dynamics/LaiSangYoungWanted": {"to": "Dynamics/smooth-dynamics", "title": "Entropy, dimension and Lyapunov exponents"},
-  "WantedExt/Dynamics/LogisticMapFixedPointsAndMultipliersWanted": {"to": "Dynamics/smooth-dynamics", "title": "Nonlinear dynamics and chaos: from equilibria to the logistic map"},
+  "WantedExt/Dynamics/LogisticMapFixedPointsAndMultipliersWanted": {"to": "Dynamics/smooth-dynamics", "title": "Nonlinear dynamics and chaos: from equilibria to the logistic map", "folder": "logistic-map-bifurcation"},
   "WantedExt/Dynamics/MandelbrotBoundaryWanted": {"to": "Dynamics/complex-dynamics", "title": "Mandelbrot set"},
   "WantedExt/Dynamics/MoebiusSingularDualWanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Natural duals of Möbius maps"},
   "WantedExt/Dynamics/MultStructureRecurrenceWanted": {"to": "Dynamics/ergodic-theory", "title": "Multiplicative recurrence along Pythagorean pairs"},
