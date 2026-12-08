@@ -11,3 +11,5 @@
 - [The binary Hadamard code](the-binary-hadamard-code/README.md)
 - [Local Decode](local-decode.md)
 - [Reed–Muller code](code-2.md)
+- [Line interpolant of a received word](line-interpolant.md)
+- [Line decoder for Reed–Muller codes](line-decode.md)
