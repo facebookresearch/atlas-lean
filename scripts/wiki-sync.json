@@ -193038,6 +193038,8 @@
 "WantedExt.Biology.SEIRDropletFomiteWanted.transitionMatrix": "01d809fb5f9880b6",
 "WantedExt.Biology.SEIRDropletFomiteWanted.vectorField": "2333b45b6835705c",
 "WantedExt.Biology.SEIRFinalSizeWanted.final_size_lambertW": "7804da0607c53e56",
+"WantedExt.Biology.SEIRQuarantineExtinctionWanted.field": "0c928263f48db344",
+"WantedExt.Biology.SEIRQuarantineExtinctionWanted.tendsto_zero_of_R0_lt_one": "922994d4b6044976",
 "WantedExt.Biology.SIRClusterDualityWanted.Configuration": "e44c7aff49ef65b1",
 "WantedExt.Biology.SIRClusterDualityWanted.DualState": "77860d29e9423f4d",
 "WantedExt.Biology.SIRClusterDualityWanted.IsDualSemigroup": "d872c64da615eed0",
