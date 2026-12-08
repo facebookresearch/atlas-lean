@@ -1,6 +1,6 @@
 # Specific synthesis in serial compartments
 
-**Setting.** Use the assembly-line model of [runaway and divergent reactions](runaway-and-divergent-reactions-in-assembly-lines.md): oligomers are rooted monomer trees, each compartment holds a set of glycosyltransferase enzymes and has residence time $T$, and the output oligomers of one compartment are the inputs of the next. A target oligomer is **specifically synthesizable** from an input oligomer in $N$ compartments if some series of $N$ compartments converts the input into the target as the unique final output (no byproducts), in the limit of long residence times. A compartment is **algorithmic** if it has no linkage loops and no acceptor blocks; then every input has a finite reaction network with a single terminal oligomer. A **growth order** is a sequence of single-monomer additions from input to target; it is **algorithmic** if it can occur in an algorithmic compartment fed with its initial oligomer and ends at that compartment's terminal oligomer; equivalently:
+**Setting.** Use the assembly-line model of [runaway and divergent reactions](runaway-reactions-and-linkage-loops.md): oligomers are rooted monomer trees, each compartment holds a set of glycosyltransferase enzymes and has residence time $T$, and the output oligomers of one compartment are the inputs of the next. A target oligomer is **specifically synthesizable** from an input oligomer in $N$ compartments if some series of $N$ compartments converts the input into the target as the unique final output (no byproducts), in the limit of long residence times. A compartment is **algorithmic** if it has no linkage loops and no acceptor blocks; then every input has a finite reaction network with a single terminal oligomer. A **growth order** is a sequence of single-monomer additions from input to target; it is **algorithmic** if it can occur in an algorithmic compartment fed with its initial oligomer and ends at that compartment's terminal oligomer; equivalently:
 
 - *context-free enzymes:* identical empty branches of identical monomers are identically extended;
 - *branch-sensitive enzymes:* identical empty branches of identically branched monomers are identically extended, and growth is depth-first;
@@ -22,7 +22,10 @@ Theorems 1 and 2: starting from any specific $N$-compartment synthesis, send res
 
 ## Depends on
 
-- [Runaway and divergent reactions in enzymatic assembly lines](runaway-and-divergent-reactions-in-assembly-lines.md)
+- [Runaway reactions and linkage loops](runaway-reactions-and-linkage-loops.md)
+- [Ideal root-sensitive enzymes admit no runaway](ideal-root-sensitive-enzymes-admit-no-runaway.md)
+- [Divergent reactions and acceptor blocks](divergent-reactions-and-acceptor-blocks.md)
+- [Full conversion in an assembly-line compartment](full-conversion-in-an-assembly-line-compartment.md)
 
 ## Sources
 
