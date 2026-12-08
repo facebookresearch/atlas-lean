@@ -35,14 +35,13 @@ namespace Domains.Biology.CancerGenomics.MolecularChronology
 
 open MathlibExt.Biology.CancerGenomics.MutationTiming (GainHistory)
 
-/-- A two-rate clock: the mutation rate is `baseline` up to age `onset` and
-`factor * baseline` after it, with `0 < baseline`, `1 ≤ factor`, `0 ≤ onset ≤ diagnosis` and
-`0 < diagnosis`.
+/-- A two-rate clock: the mutation rate is `baseline` up to age `onset` and `factor * baseline`
+after it, with `0 < baseline`, `1 ≤ factor`, `0 ≤ onset ≤ diagnosis` and `0 < diagnosis`.
 
 Source: M. Gerstung, C. Jolly, I. Leshchiner et al., *The evolutionary history of 2,658 cancers*,
-Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Methods, “Real-time
-estimation of WGD and MRCA”: a mutation rate increased by a factor `a ≥ 1` from an onset age up to
-diagnosis. The structure and its field names are this formalization's. -/
+Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Supplementary Information,
+§6.8: a mutation rate increased by a factor from an onset age up to diagnosis. The structure and its
+field names are this formalization's. -/
 structure TwoRateClock where
   /-- The baseline mutation rate per unit of chronological time. -/
   baseline : ℝ
@@ -69,27 +68,27 @@ namespace TwoRateClock
 `baseline * (onset + factor * (t - onset))` after onset.
 
 Source: M. Gerstung, C. Jolly, I. Leshchiner et al., *The evolutionary history of 2,658 cancers*,
-Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Methods, “Real-time
-estimation of WGD and MRCA”: the cumulative burden under that clock. -/
+Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Supplementary Information,
+§6.8, for the piecewise rate. The closed forms of this burden `M` and of its inverse are derived
+here. -/
 noncomputable def cumulative (c : TwoRateClock) (t : ℝ) : ℝ :=
   c.baseline * (if t ≤ c.onset then t else c.onset + c.factor * (t - c.onset))
 
-/-- Molecular time is `cumulative t / cumulative diagnosis`. For an age between fertilization
-and diagnosis this is the fraction of the total burden already accumulated by that age.
+/-- Molecular time is `cumulative t / cumulative diagnosis`.
 
 Source: M. Gerstung, C. Jolly, I. Leshchiner et al., *The evolutionary history of 2,658 cancers*,
-Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Methods, “Real-time
-estimation of WGD and MRCA”: molecular time as the fraction of the burden at diagnosis. -/
+Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), main text, “Reconstructing
+the life history of tumours”, and Supplementary Information, §6.1, for molecular time. -/
 noncomputable def molecularTime (c : TwoRateClock) (t : ℝ) : ℝ :=
   c.cumulative t / c.cumulative c.diagnosis
 
-/-- For any real `T`, set `τ = T * (onset + factor * (diagnosis - onset))`. The inverse is `τ`
-if `τ ≤ onset` and `onset + (τ - onset) / factor` otherwise.
+/-- For any real `T`, set `τ = T * (onset + factor * (diagnosis - onset))`. Then
+`chronologicalTime T` is `τ` if `τ ≤ onset` and `onset + (τ - onset) / factor` otherwise.
 
 Source: M. Gerstung, C. Jolly, I. Leshchiner et al., *The evolutionary history of 2,658 cancers*,
-Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Methods, “Real-time
-estimation of WGD and MRCA”: the conversion of molecular time to age under this clock. Its extension
-to every real `T` is derived here. -/
+Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Supplementary Information,
+§6.8, for the piecewise rate, and main text, “Reconstructing the life history of tumours”, for
+molecular time. The closed forms of the burden `M` and of its inverse are derived here. -/
 noncomputable def chronologicalTime (c : TwoRateClock) (T : ℝ) : ℝ :=
   let τ := T * (c.onset + c.factor * (c.diagnosis - c.onset))
   if τ ≤ c.onset then τ else c.onset + (τ - c.onset) / c.factor
@@ -279,17 +278,16 @@ theorem chronologicalTime_endpoints (c : TwoRateClock) :
 
 end TwoRateClock
 
-/-- Suppose the per-copy rate `μ` is nonzero, the history amplifies at least one copy, and
-`B ≥ 1` bounds every original copy's descendant count. Write `E m` for the expected number of
-mutations of multiplicity `m` with the event at molecular time `molecularTime t`. Then
-`chronologicalTime` of the gain timing formula
+/-- Suppose the per-copy rate `μ` is nonzero, the history amplifies at least one copy, and `B ≥ 1`
+bounds every original copy's descendant count. Write `E m = expectedCount μ (molecularTime t) m`.
+Then `chronologicalTime` of
 `finalCopies * (∑_{m=2}^B E m) / (amplified * ∑_{m=0}^B m * E m)`
 equals `t`.
 
 Source: M. Gerstung, C. Jolly, I. Leshchiner et al., *The evolutionary history of 2,658 cancers*,
-Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Methods, “Real-time
-estimation of WGD and MRCA”, which converts the molecular time of a copy-number gain to age. Its
-composition with `timing_eq` is derived here. -/
+Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), main text, “Reconstructing
+the life history of tumours”, for the molecular time of a copy-number gain. The closed form of the
+inverse and its composition with `timing_eq` are derived here. -/
 theorem chronologicalTime_timing_eq (h : GainHistory) (c : TwoRateClock) (t : ℝ)
     {μ : ℝ} (hμ : μ ≠ 0) {B : ℕ} (hB : ∀ i, h.desc i ≤ B) (hB1 : 1 ≤ B)
     (ha : 0 < h.amplified) :
@@ -329,10 +327,12 @@ count `nD` and a positive time `tR` from diagnosis to relapse, the paired-sample
 relapse-only count `nR` is `some ((nR / nD) * (d / tR))`.
 
 Source: M. Gerstung, C. Jolly, I. Leshchiner et al., *The evolutionary history of 2,658 cancers*,
-Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Methods, “Real-time
-estimation of WGD and MRCA”: the clock, the conversion of molecular time to age and the
-paired-sample estimate. The inverse identities on all reals, the interval correspondence, the bound
-with its equality case and the composition with `timing_eq` are derived here. -/
+Nature 578 (2020), 122–128 (https://doi.org/10.1038/s41586-019-1907-7), Supplementary Information,
+§6.8, for the piecewise rate; main text, “Reconstructing the life history of tumours”, and
+Supplementary Information, §6.1, for molecular time; and Methods, “Real-time estimation of WGD and
+MRCA”, for the paired-sample estimate. The closed forms of `M` and of its inverse, the inverse
+identities, the interval correspondence, the bound with its equality case and the composition with
+`timing_eq` are derived here. -/
 theorem chronologicalTime_spec (c : TwoRateClock) :
     (∀ t, c.chronologicalTime (c.molecularTime t) = t) ∧
     (∀ T, c.molecularTime (c.chronologicalTime T) = T) ∧
