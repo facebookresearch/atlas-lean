@@ -188625,7 +188625,7 @@
 "WantedExt.Biology.BinomialMixtureGenotypeWanted.hardAssignment": "eb239e2af74be63f",
 "WantedExt.Biology.BinomialMixtureGenotypeWanted.logPosterior": "4537820b12fec694",
 "WantedExt.Biology.BinomialMixtureGenotypeWanted.posteriorKernel": "81b15dc728aed60a",
-"WantedExt.Biology.BinomialMixtureGenotypeWanted.snvmix1": "8da748dd999db2ba",
+"WantedExt.Biology.BinomialMixtureGenotypeWanted.snvmix1": "4d9276d548ac7d15",
 "WantedExt.Biology.BinomialMixtureGenotypeWanted.updatedParameters": "bf70d20fa1440d45",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.limitSequence_continuous": "1da2194a61aa40a1",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.tendstoInMeasure_density_floor_logb": "ac8992b5c22de537",
