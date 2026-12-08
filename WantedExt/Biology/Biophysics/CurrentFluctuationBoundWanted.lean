@@ -34,6 +34,8 @@ second-order expansion of the rate function and is not stated.
 
 `I(p, j)` and its contraction are defined in
 `Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe`.
+`generalizedCurrent`, `generalizedRate` and `entropyRate` are defined, and `generalizedRate_le`
+is proved, in `Domains.Biology.Biophysics.CurrentFluctuationBoundGeneralizedRateLe`.
 That this contraction is the rate function of the empirical currents is the level-2.5 large
 deviation principle, which the source cites and which is not stated here. Edges with zero
 stationary current are excluded by hypothesis. The rate functions take values in `[0, ∞]`: a
@@ -53,6 +55,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Basic.ENNReal.Real
 public import Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe
+public import Domains.Biology.Biophysics.CurrentFluctuationBoundGeneralizedRateLe
 
 @[expose] public section
 
@@ -62,26 +65,6 @@ open Finset Filter Topology
 open scoped ENNReal
 
 variable {N : ℕ}
-
-/-- The total entropy production rate `Σ^π = ∑_{y<z} j^π(y, z) F(y, z)`. -/
-noncomputable def entropyRate (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) : ℝ :=
-  ∑ e ∈ edges r, meanCurrent r π e.1 e.2 * force r π e.1 e.2
-
-/-- The generalized current `j_d = ∑_{y<z} d(y, z) j(y, z)`. -/
-noncomputable def generalizedCurrent (r : Fin N → Fin N → ℝ) (d j : Fin N → Fin N → ℝ) : ℝ :=
-  ∑ e ∈ edges r, d e.1 e.2 * j e.1 e.2
-
-/-- The rate function of a generalized current, `I(j_d = x) = inf {I(j) | j conservative with
-∑_{y<z} d(y, z) j(y, z) = x}`, with values in `[0, ∞]`. On an infeasible value `x`, attained by no
-conservative current (for example `d = 0` and `x ≠ 0`), the infimum is over the empty set and the
-rate is `+∞`. In the setting `Setting r π`, where `π` is stationary, `j_d^π ≠ 0` makes every real
-`x` feasible (scale the stationary current `j^π`, which stationarity makes conservative), and the
-rate is then finite by `generalizedRate_le`. A nonzero `j_d^p` for a law `p` that is not
-stationary gives neither: with two states, unit rates both ways, `d = 1` and `p = (3/4, 1/4)`,
-`j^p ≠ 0`, yet the only conservative current is `0`, so the rate at `x = 1` is `+∞`. -/
-noncomputable def generalizedRate (r : Fin N → Fin N → ℝ) (d : Fin N → Fin N → ℝ) (x : ℝ) :
-    ℝ≥0∞ :=
-  ⨅ (j : Fin N → Fin N → ℝ) (_ : Conservative r j ∧ generalizedCurrent r d j = x), currentRate r j
 
 /-- **The per-edge quadratic bound** (Gingrich et al. 2016, Eq. (12)). For all real `j`, every
 `j̄ ≠ 0` and every `a > 0`,
@@ -105,20 +88,6 @@ theorem_wanted meanCurrent_mul_force (r : Fin N → Fin N → ℝ) (π : Fin N �
     (y z : Fin N) (hyz : 0 < r y z) :
     meanCurrent r π y z * force r π y z =
       2 * meanCurrent r π y z * Real.arsinh (meanCurrent r π y z / traffic r π y z)
-
-/-- **Dissipation bounds every generalized current** (Gingrich et al. 2016, Eqs. (4)–(5)). In
-the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
-current on every edge of positive rate, as in `currentRate_le`), for every weight `d` with
-`j_d^π = ∑_{y<z} d(y, z) j^π(y, z) ≠ 0` and every real `x`,
-`I(j_d = x) ≤ (x - j_d^π)² Σ^π / (4 (j_d^π)²)` in `[0, ∞]` (the right side is a nonnegative real
-number; in particular every `x` is feasible and `I(j_d = x)` is finite). Eq. (5) is the case
-`d = F`.
-
-Source: Gingrich, Horowitz, Perunov and England (2016), Eqs. (4)–(5). -/
-theorem_wanted generalizedRate_le (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) (h : Setting r π)
-    (d : Fin N → Fin N → ℝ) (hd : generalizedCurrent r d (meanCurrent r π) ≠ 0) (x : ℝ) :
-    generalizedRate r d x ≤ ENNReal.ofReal ((x - generalizedCurrent r d (meanCurrent r π)) ^ 2 *
-      entropyRate r π / (4 * generalizedCurrent r d (meanCurrent r π) ^ 2))
 
 /-- **Thermodynamic uncertainty relation, curvature form** (Gingrich et al. 2016, Eq. (8)). In
 the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
