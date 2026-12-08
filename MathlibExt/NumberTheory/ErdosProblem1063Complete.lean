@@ -53,17 +53,11 @@ open scoped Nat Topology
 
 namespace MathlibExt.NumberTheory.ErdosProblem1063Wanted
 
-/-! Source record `FC-ErdosProblem1063`, ported from FormalConjectures
-`ErdosProblems/1063.lean` (`noncomputable def n`, `theorem
-erdos_1063.variants.exists_exception`, `small_values`,
-`monier_upper_bound`, `cambie_upper_bound`, `exp_upper_bound`) and checked
-against erdosproblems.com/1063. The vacuous `better_upper` claim (an
-`answer` placeholder function as a term) is skipped. Hypotheses are
-universally closed. The TIP conjunction is split into five targets; the
-open "Estimate `n_k`" question states no conjectured value and cannot be
-a target. Status: resolved true as formalized (erdosproblems.com/1063
-records the five listed clauses as settled; the estimation question is
-open). -/
+/-! Proves the four `theorem_wanted` targets from `WantedExt/NumberTheory/ErdosProblem1063Wanted`
+(`existsException_holds`, `smallValues_holds`, `cambieBound_holds`, and `expBound_holds`),
+originally ported as `FC-ErdosProblem1063` from FormalConjectures `ErdosProblems/1063.lean` and
+checked against erdosproblems.com/1063. The open "Estimate `n_k`" question states no conjectured
+value and has no formal target. -/
 
 /-- The divisibility exception: for all `k ≥ 2` and `n ≥ 2k`, some
 `n - i` with `i < k` fails to divide `C(n, k)`. -/
@@ -190,19 +184,15 @@ private lemma prod_range_sub_dvd_lcm_mul_factorial {m k : ℕ} (hk : 1 ≤ k) (h
               (Nat.factorial_mul_factorial_dvd_factorial hi₀_le) p
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 
-/--
-Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
-fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
-n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
-k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
-states no conjectured value and has no formal target (see gaps). This target holds: Page: Erdős and
-Selfridge noted, with a proof in Monier [Mo85], that for k ≥ 2 and n ≥ 2k at least one n - i with 0
-<= i < k fails to divide C(n, k). Source: Monier [Mo85] (divisibility exception and k! bound), per
-erdosproblems.com/1063, https://www.erdosproblems.com/1063; Cambie (lcm upper-bound improvement,
-comments), per erdosproblems.com/1063, https://www.erdosproblems.com/1063. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1063`.
--/
+/-- **Some factor fails to divide the binomial coefficient.** For all natural numbers $n$ and $k$
+with $k \ge 2$ and $2k \le n$, some $i < k$ has $n - i \nmid \binom{n}{k}$.
+
+This resolves [Some factor fails to divide the binomial coefficient, as a
+statement](exists-exception.md), the statement recorded as a proposition, in the affirmative; the
+resolution, recorded in Erdős Problems, Problem #1063, is due to Erdős and Selfridge, with a proof
+by Monier (1985).
+
+Source: T. F. Bloom, Erdős Problems, Problem #1063, https://www.erdosproblems.com/1063. -/
 public theorem existsException_holds : existsException := by
   intro m k hk hm
   by_contra h
@@ -227,18 +217,16 @@ public theorem existsException_holds : existsException := by
   have hk_le : k * m.choose k ≤ L := Nat.le_of_mul_le_mul_right hle (Nat.factorial_pos _)
   nlinarith
 
-/--
-Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
-fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
-n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
-k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
-states no conjectured value and has no formal target (see gaps). This target holds: Page: n_2 = 4,
-n_3 = 6, n_4 = 9 and n_5 = 12. Source: Monier [Mo85] (divisibility exception and k! bound), per
-erdosproblems.com/1063, https://www.erdosproblems.com/1063; Cambie (lcm upper-bound improvement,
-comments), per erdosproblems.com/1063, https://www.erdosproblems.com/1063. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1063`.
--/
+/-- **Small values of n_k.** $n_2 = 4$, $n_3 = 6$, $n_4 = 9$ and $n_5 = 12$, where for a natural
+number $k$, $n_k$ is the least $n \ge 2k$ such that all but one of the numbers $n - i$,
+$0 \le i < k$, divide $\binom{n}{k}$: exactly one $i_0 < k$ has $n - i_0 \nmid \binom{n}{k}$
+($0$ if there is no such $n$).
+
+This resolves [Small values of n_k, as a statement](small-values.md), the statement recorded as a
+proposition, in the affirmative; the resolution is the one recorded in Erdős Problems, Problem
+#1063.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1063, https://www.erdosproblems.com/1063. -/
 public theorem smallValues_holds : smallValues := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hmem : 4 ∈ {m | 2 * 2 ≤ m ∧ ∃ i0 < 2, ¬ (m - i0) ∣ m.choose 2 ∧
@@ -279,19 +267,12 @@ public theorem smallValues_holds : smallValues := by
       · subst h1; exact absurd (hall 2 (by omega) (by omega)) (by decide)
       · exact absurd (hall 1 (by omega) (Ne.symm h1)) (by decide)
 
-/--
-Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
-fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
-n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
-k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
-states no conjectured value and has no formal target (see gaps). This target holds: Page: Cambie
-improved this to n_k <= k [2, 3, ..., k-1], the lcm form of cambieBound for k >= 3.
-Source: Monier [Mo85] (divisibility exception and k! bound), per erdosproblems.com/1063,
-https://www.erdosproblems.com/1063; Cambie (lcm upper-bound improvement, comments), per
-erdosproblems.com/1063, https://www.erdosproblems.com/1063. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1063`.
--/
+/-- **Cambie's bound on n_k.** For every natural number $k \ge 3$,
+$n_k \le k \cdot \operatorname{lcm}(1, \ldots, k-1)$, where $n_k$ (`n k`) is the least $n \ge 2k$
+such that exactly one $i < k$ has $n - i \nmid \binom{n}{k}$, and $0$ if there is no such $n$.
+Erdős Problem 1063 records this bound as an observation of Cambie in its comments.
+
+Source: T. F. Bloom, Erdős Problem 1063, https://www.erdosproblems.com/1063. -/
 public theorem cambieBound_holds : cambieBound := by
   intro k hk
   let L := (Finset.Icc 1 (k - 1)).lcm id
@@ -389,18 +370,13 @@ private lemma lcm_Icc_le_pow_primeCounting {k : ℕ} (hk : 1 ≤ k) :
     _ = k ^ P.card := Finset.prod_const k
     _ = k ^ Nat.primeCounting k := by rw [hcard]
 
-/--
-Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
-fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
-n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
-k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
-states no conjectured value and has no formal target (see gaps). This target holds: Page: k [2, 3,
-..., k-1] <= e^((1+o(1))k), giving expBound. Source: Monier [Mo85] (divisibility exception and k!
-bound), per erdosproblems.com/1063, https://www.erdosproblems.com/1063; Cambie (lcm upper-bound
-improvement, comments), per erdosproblems.com/1063, https://www.erdosproblems.com/1063. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1063`.
--/
+/-- **Exponential bound on n_k.** There is a function $f : \mathbb{N} \to \mathbb{R}$ with
+$f(k) \to 0$ as $k \to \infty$ such that $n_k \le e^{(1 + f(k))k}$ for every natural number $k$,
+where $n_k$ (`n k`) is the least $n \ge 2k$ such that exactly one $i < k$ has
+$n - i \nmid \binom{n}{k}$, and $0$ if there is no such $n$. Erdős Problem 1063 records the bound
+$n_k \le e^{(1+o(1))k}$ as an observation of Cambie in its comments.
+
+Source: T. F. Bloom, Erdős Problem 1063, https://www.erdosproblems.com/1063. -/
 public theorem expBound_holds : expBound := by
   let g : ℕ → ℝ := fun k => ((Nat.primeCounting k : ℝ) + 1) * Real.log k / k - 1
   let f : ℕ → ℝ := fun k =>
