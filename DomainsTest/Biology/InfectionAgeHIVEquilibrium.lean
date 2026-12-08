@@ -70,8 +70,6 @@ private theorem admNeg : paramsNeg.Admissible :=
     eclipse_pos := by norm_num [paramsNeg]
     betaStar_eq := by simp [paramsNeg] }
 
-private theorem P_pos5 : P paramsPos = 5 := by simp only [P, paramsPos]; norm_num
-
 private theorem Q_pos491 : Q paramsPos = 491 := by
   simp only [Q, P, paramsPos]
   norm_num
