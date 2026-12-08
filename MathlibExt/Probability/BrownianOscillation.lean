@@ -85,29 +85,19 @@ private lemma ae_forall_exists_pos {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : 
     simp only [hA, Set.mem_iUnion] at hω ⊢
     obtain ⟨m, hm, hpos⟩ := hω
     exact ⟨m, hkn.trans hm, hpos⟩
-  have hsmall : ∀ t : ℝ≥0, 0 < t → ∃ N : ℕ, 1 / ((N : ℝ≥0) + 1) ≤ t := by
-    intro t ht
-    obtain ⟨N, hN⟩ := exists_nat_gt (1 / (t : ℝ))
-    refine ⟨N, ?_⟩
-    have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-    rw [← NNReal.coe_le_coe]
-    push_cast
-    rw [div_le_iff₀ (by positivity)]
-    rw [div_lt_iff₀ ht'] at hN
-    nlinarith
   have hgerm : MeasurableSet[MathlibExt.Probability.BlumenthalZeroOne.naturalGerm B hBm]
       (⋂ n, A n) := by
     change MeasurableSet[⨅ t > (0 : ℝ≥0), 𝓕 t] _
     simp only [MeasurableSpace.measurableSet_iInf]
     intro t ht
-    obtain ⟨N, hN⟩ := hsmall t ht
+    obtain ⟨N, hN⟩ := exists_nat_one_div_lt ht
     have heq : (⋂ n, A n) = ⋂ n, A (n + N) := by
       ext ω
       simp only [Set.mem_iInter]
       exact ⟨fun h n ↦ h _, fun h n ↦ hA_anti (Nat.le_add_right n N) (h n)⟩
     rw [heq]
     exact MeasurableSet.iInter fun n ↦ hA_meas_le _ _
-      ((hinv N (n + N) (Nat.le_add_left N n)).trans hN)
+      ((hinv N (n + N) (Nat.le_add_left N n)).trans hN.le)
   have hA_meas : ∀ n, MeasurableSet (A n) := fun n ↦
     (𝓕.le 1) _ (hA_meas_le n 1 ((hinv 0 n (Nat.zero_le n)).trans (by simp)))
   -- lower bound
@@ -158,16 +148,10 @@ theorem IsBrownianReal.ae_exists_pos_and_neg {Ω : Type*} {mΩ : MeasurableSpace
   have hpos := ae_forall_exists_pos hB hBm
   have hneg := ae_forall_exists_pos hB.neg (fun t ↦ (hBm t).neg)
   filter_upwards [hpos, hneg] with ω hp hn ε hε
-  obtain ⟨N, hN⟩ := exists_nat_gt (1 / (ε : ℝ))
-  have hε' : (0 : ℝ) < ε := by exact_mod_cast hε
-  have hNε : ∀ m : ℕ, N ≤ m → 1 / ((m : ℝ≥0) + 1) ≤ ε := by
-    intro m hm
-    rw [← NNReal.coe_le_coe]
-    push_cast
-    rw [div_le_iff₀ (by positivity)]
-    rw [div_lt_iff₀ hε'] at hN
-    have : (N : ℝ) ≤ m := by exact_mod_cast hm
-    nlinarith
+  obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
+  have hNε : ∀ m : ℕ, N ≤ m → 1 / ((m : ℝ≥0) + 1) ≤ ε := fun m hm ↦
+    calc 1 / ((m : ℝ≥0) + 1) ≤ 1 / ((N : ℝ≥0) + 1) := by gcongr
+      _ ≤ ε := hN.le
   obtain ⟨m, hm, hBm'⟩ := hp N
   obtain ⟨m', hm', hBm''⟩ := hn N
   refine ⟨⟨_, ⟨by positivity, hNε m hm⟩, hBm'⟩, ⟨_, ⟨by positivity, hNε m' hm'⟩, ?_⟩⟩
