@@ -10,6 +10,8 @@ Rigid-body rotational stability (Poinsot polhodes, major/minor-axis Lyapunov sta
 
 ## Modified Rodrigues parameters and singularity-free kinematics
 
+- [Imaginary Coordinates](imaginary-coordinates.md)
+- [Cross Matrix](cross-matrix.md)
 - [Modified Rodrigues parameters and stereographic projection from unit quaternions](modified-rodrigues-parameters-and-stereographic-projection.md)
 - [Modified Rodrigues parameter kinematic differential equation](modified-rodrigues-parameter-kinematic-differential-equation.md)
 - [MRP shadow-set switching and global singularity avoidance](mrp-shadow-set-switching-and-singularity-avoidance.md)
