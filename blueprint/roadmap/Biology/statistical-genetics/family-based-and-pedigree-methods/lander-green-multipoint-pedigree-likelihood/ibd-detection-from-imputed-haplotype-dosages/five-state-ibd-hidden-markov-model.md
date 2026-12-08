@@ -10,13 +10,13 @@ $$Q_{0j} = \mathrm{IBDin}, \quad Q_{j0} = \mathrm{IBDout}, \quad Q_{jj'} = \math
 
 and diagonal $Q_{ii} = -\sum_{j \ne i} Q_{ij}$, so rows sum to zero. Thus IBD segments start at rate $\mathrm{IBDin}$ per Morgan into each pair, end at rate $\mathrm{IBDout}$, and $\mathrm{IBDswitch}$ moves between IBD pairs to model phase switch errors. Given [emission likelihoods](haploid-dosage-emission-likelihoods.md) $P(D_l \mid s)$, the forward–backward algorithm gives posterior probabilities $P(s_l = 0 \mid D)$; an IBD segment is called on each maximal run of markers where $P(s_l = 0 \mid D)$ stays below a threshold and whose genetic length exceeds a minimum cutoff, followed by merging of long segments separated by short gaps and filtering of segments with low marker density.
 
-## Depends on
-
-- [Haploid-dosage emission likelihoods for IBD states](haploid-dosage-emission-likelihoods.md)
-
 ## Expansion
 
 Expressing transitions through a rate matrix makes them consistent across uneven marker spacing: $\exp(Q(r + r')) = \exp(Qr)\exp(Qr')$, so the model is a continuous-time Markov chain along the genetic map observed at the markers, and the expected IBD segment length is $1/\mathrm{IBDout}$ Morgans in the absence of switches. Only one shared haplotype pair is modelled because sharing of both pairs or among three or more haplotypes is rare for distant relatives, and the goal is long tracts. A jump from $1A/2A$ to $1B/2B$ would need simultaneous phase errors in both individuals and is unlikely, but using a common symmetric switch rate among all four IBD states allows a large computational speed-up.
+
+Statement prerequisites:
+
+- [Haploid-dosage emission likelihoods for IBD states](haploid-dosage-emission-likelihoods.md)
 
 ## Sources
 
