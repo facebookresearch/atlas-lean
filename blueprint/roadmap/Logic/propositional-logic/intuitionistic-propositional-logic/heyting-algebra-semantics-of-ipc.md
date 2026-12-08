@@ -4,7 +4,9 @@ A *Heyting algebra* is a lattice $H$ with least element $0$ and greatest element
 
 The open sets of a topological space form a Heyting algebra, with $a \Rightarrow b$ the interior of $(X \setminus a) \cup b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Natural deduction for intuitionistic propositional logic](natural-deduction-for-intuitionistic-propositional-logic.md)
 
