@@ -1,18 +1,10 @@
 # Several independent keys of a pseudorandom function
 
-Let $F$ be a PRF with domain $\{0,1\}^b$, keys and outputs in $\{0,1\}^k$ (the setting of the cascade), and $Q$ a polynomial. An adversary making $q$ queries in total, given oracle access to $F(k_1, \cdot), \dots, F(k_Q, \cdot)$ for independent uniform keys, distinguishes them from $Q$ independent random functions with advantage at most $Q \cdot \varepsilon$, where $\varepsilon$ is the best PRF advantage of an adversary making at most $q$ queries whose running time exceeds that of the given one by at most $c\,(Qk + q \cdot \mathrm{Time}(F) + q(k + b)\log q)$, for a small constant $c$: the time of sampling $Q$ keys and answering the $q$ oracle queries with evaluations of $F$ or lazily sampled random-function values. Hence $Q$ independent keys of a secure PRF are jointly pseudorandom.
+Fix the unit-cost random-access machine of the linked declaration's module. Programs get $n$, $b$, $k$ and the number of oracles in registers 0–3. Each instruction, each random bit read from a presampled tape and each oracle query costs one step. An evaluator call costs its executed steps plus $1 + b + 2k$. Let $F$ map $k$-bit keys and $b$-bit inputs to $k$-bit outputs (the setting of the cascade), computed in at most $T$ steps, on every key and input, by an oracle-free program that reads no random bits. There is a positive integer $c$ with the following property. Take any $Q, q, t, r$ and any program $D$ with $Q$ oracles that, on every oracle and coin tape, halts within $t$ steps after reading at most $r$ random bits, and that makes at most $q$ queries in total along every path. Let the budget be $t' = t + c\,(Qk + qT + q(k + b)\lceil \log_2 \max(2, q) \rceil)$.
 
-## Proof sketch
-
-Hybrid over the keys: in hybrid $i$ the first $i$ oracles are random functions; the reduction plants its own oracle at a uniformly chosen position and simulates the others.
-
-## Depends on
-
-- [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
-
-## Proof depends on
-
-- [Hybrid argument](../../security-games/games-and-advantages/advantage-le-sum.md)
+1. There is a single-oracle program that halts within $t'$ steps on every oracle and coin tape and makes at most $q$ queries, whose PRF advantage against $F$, times $Q$, is at least the advantage of $D$ in distinguishing $F(k_1, \cdot), \dots, F(k_Q, \cdot)$, for independent uniform keys, from $Q$ independent uniformly random functions.
+2. Hence that advantage is at most $Q \cdot \varepsilon$, where $\varepsilon$ is the supremum of the PRF advantages against $F$ of single-oracle programs within these budgets.
+3. Let $Q(n)$ be polynomially bounded and computable in polynomial time, let $b(n)$ and $k(n)$ be polynomially bounded, and let one oracle-free program compute $F_n$ in time polynomial in $n$. If $F$ is PRF-secure against uniform polynomial-time single-oracle programs with polynomially many random bits, then $Q(n)$ independent keys of $F$ are jointly pseudorandom against uniform polynomial-time programs with $Q(n)$ oracles and polynomially many random bits.
 
 ## Sources
 

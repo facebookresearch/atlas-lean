@@ -4,6 +4,7 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 
 - [Closed and open immersions](closed-and-open-immersions/README.md)
 - [Descent of properties of morphisms](descent-of-properties-of-morphisms/README.md)
+- [Etale morphisms](etale-morphisms/README.md)
 - [Flat morphisms and their rank](flat-morphisms-and-their-rank/README.md)
 - [Geometric properties of schemes over a field](geometric-properties-of-schemes-over-a-field/README.md)
 - [Group schemes](group-schemes/README.md)
