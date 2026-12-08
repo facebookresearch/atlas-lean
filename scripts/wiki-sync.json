@@ -48300,7 +48300,6 @@
 "Cslib.Logic.WSkS.Term.eval": "f5b615a96ac458fc",
 "Cslib.Logic.WSkS.WSkSDefinable": "3706180610452f7f",
 "Cslib.LogicProgramming.DefiniteClause": "9abea02c62c602ea",
-"Cslib.LogicProgramming.DefiniteStableModelWanted.toStableModelInstance": "9c70e3396fb253ef",
 "Cslib.LogicProgramming.DefiniteStableModelWanted.unique_stableModel_eq_leastModel": "d2e07e296a8ddcb7",
 "Cslib.LogicProgramming.DisjunctivePositiveModel": "afb31f4067b9ed75",
 "Cslib.LogicProgramming.DisjunctiveProgram": "efee2d425bb71b0c",
