@@ -43,10 +43,13 @@ def leftFunctor : (d ⟶ e) ⥤ (d ⟶ e) := precomp e T
 def leftFunctorIso : leftFunctor (e := e) T ≅ 𝟭 (d ⟶ e) :=
   (precomposing d d e).mapIso unit ≪≫ leftUnitorNatIso d e
 
-/-- The actual right action functor retains the complete original arrow. -/
+/-- For `T : d ⟶ d`, `rightFunctor T : (e ⟶ d) ⥤ (e ⟶ d)` is postcomposition with `T`
+(`postcomp e T`), sending `F` to `F ≫ T`. -/
 def rightFunctor : (e ⟶ d) ⥤ (e ⟶ d) := postcomp e T
 
-/-- The supplied comparison and original right unitor give the whole right action comparison. -/
+/-- For `T : d ⟶ d` with `unit : T ≅ 𝟙 d`, the natural isomorphism `rightFunctor T ≅ 𝟭 (e ⟶ d)`,
+`F ≫ T ≅ F ≫ 𝟙 d ≅ F`: postcomposition with `unit` followed by the right unitor
+(`(postcomposing e d d).mapIso unit ≪≫ rightUnitorNatIso e d`). -/
 def rightFunctorIso : rightFunctor (e := e) T ≅ 𝟭 (e ⟶ d) :=
   (postcomposing e d d).mapIso unit ≪≫ rightUnitorNatIso e d
 
@@ -54,14 +57,17 @@ def rightFunctorIso : rightFunctor (e := e) T ≅ 𝟭 (e ⟶ d) :=
 def leftFullyFaithful : (leftFunctor (e := e) T).FullyFaithful :=
   (Functor.FullyFaithful.id (d ⟶ e)).ofIso (leftFunctorIso T unit).symm
 
-/-- Faithful right action is derived from the actual unitor comparison. -/
+/-- For `T : d ⟶ d` with `unit : T ≅ 𝟙 d`, postcomposition with `T`,
+`rightFunctor T : (e ⟶ d) ⥤ (e ⟶ d)`, is fully faithful: transported from the identity functor along
+`(rightFunctorIso T unit).symm`. -/
 def rightFullyFaithful : (rightFunctor (e := e) T).FullyFaithful :=
   (Functor.FullyFaithful.id (e ⟶ d)).ofIso (rightFunctorIso T unit).symm
 
 /-- The canonical left action contains both original maps in their chronological order. -/
 def leftCanonical (F : d ⟶ e) : T ≫ F ≅ F := whiskerRightIso unit F ≪≫ λ_ F
 
-/-- The canonical right action contains the original maps in their chronological order. -/
+/-- For `T : d ⟶ d` with `unit : T ≅ 𝟙 d` and `F : e ⟶ d`, the canonical right action
+`rightCanonical T unit F : F ≫ T ≅ F` is the composite `whiskerLeftIso F unit ≪≫ ρ_ F`. -/
 def rightCanonical (F : e ⟶ d) : F ≫ T ≅ F := whiskerLeftIso F unit ≪≫ ρ_ F
 
 /-- The second normalized self face gives the complete canonical left associativity face. -/
@@ -74,7 +80,8 @@ theorem leftCanonical_face (mu : T ≫ T ≅ T)
     comp_whiskerRight, whiskerLeft_comp]
   rw [← Category.assoc, ← associator_naturality_middle, Category.assoc, triangle]
 
-/-- The first normalized self face gives the complete canonical right associativity face. -/
+/-- Let `T : d ⟶ d` with `unit : T ≅ 𝟙 d`. If `mu = whiskerRightIso unit T ≪≫ λ_ T`, then for every
+`F : e ⟶ d`, `α_ F T T ≪≫ whiskerLeftIso F mu = whiskerRightIso (rightCanonical T unit F) T`. -/
 theorem rightCanonical_face (mu : T ≫ T ≅ T)
     (hmu : whiskerRightIso unit T ≪≫ λ_ T = mu) (F : e ⟶ d) :
     α_ F T T ≪≫ whiskerLeftIso F mu = whiskerRightIso (rightCanonical T unit F) T := by
