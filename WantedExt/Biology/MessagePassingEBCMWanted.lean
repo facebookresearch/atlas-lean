@@ -40,8 +40,6 @@ noncomputable def G₀ (p : ℕ → ℝ) (x : ℝ) : ℝ := ∑' k, p k * x ^ k
 noncomputable def G₁ (p : ℕ → ℝ) (x : ℝ) : ℝ :=
   (∑' k : ℕ, (k : ℝ) * p k * x ^ (k - 1)) / meanDegree p
 
-noncomputable def G₂ (p : ℕ → ℝ) : ℝ → ℝ := deriv (G₁ p)
-
 noncomputable def survival (r : ℝ → ℝ) (a : ℝ) : ℝ := ∫ s in Ici a, r s
 
 /-- The hazard rate of `r` at age `a`: `r a / survival r a`, where
@@ -179,22 +177,25 @@ noncomputable def cavityAttemptTime {Ω : Type*} (M : TreeMarks Ω) (ω : Ω) : 
   if M.delay [0] ω < M.duration [0] ω
     then infectionTime M ω [0] + ENNReal.ofReal (M.delay [0] ω) else ⊤
 
-/-- MP and EBCM have the same cavity messages and SIR trajectories, and EBCM is exact
-for the ensemble-average epidemic on the infinite configuration-model local limit.
-Transmission waiting times and infectious durations have independent integrable densities.
-The degree law has finite positive mean; initial infections are independent with probability
-`1 - z`, and there are no initial recoveries. Characteristic transport retains the initial
-Dirac mass and treats hazards only against surviving age mass.
-
-For general degree laws, the probabilistic solution means the greatest bounded solution
-(the finite-cavity limit), excluding infection entering from infinity. This specifies the
-physical solution without imposing a finite second moment or classical smoothness.
+/-- **Equivalence and exactness of the message-passing and edge-based compartmental models.**
+Let `p` be a degree law with finite positive mean, `z ∈ [0, 1]` the initially susceptible
+fraction, and `τ`, `q` probability densities of the transmission delay and the infectious
+duration on `[0, ∞)`, and let `μ` be a probability measure carrying the marks of a rooted tree
+with the law `IsConfigurationTreeLaw μ M p z τ q`. Then a greatest bounded message-passing
+solution (`IsMP`) and a greatest bounded EBCM solution (`IsEBCM`) exist. For any two such
+solutions, for all `t ≥ 0`, `Θ t = H t` and the two models' `S`, `I` and `R` agree, and
+`Θ t` is the probability that the cavity attempt time of vertex `[0]` exceeds `t`, `S t` the
+probability that the root's infection time exceeds `t`, `I t` the probability that the root
+is infected by time `t` and not yet recovered, and `R t` the probability that the root has
+recovered by time `t`.
 
 Sources: N. Sherborne, J. C. Miller, K. B. Blyuss and I. Z. Kiss,
 "Mean-field models for non-Markovian epidemics on networks", Journal of Mathematical Biology
 76 (2018), 755–778, Section 2, Theorem 1, https://doi.org/10.1007/s00285-017-1155-0;
 B. Karrer and M. E. J. Newman, "Message passing approach for general epidemic models",
-Physical Review E 82 (2010), 016101, https://doi.org/10.1103/PhysRevE.82.016101. -/
+Physical Review E 82 (2010), 016101, https://doi.org/10.1103/PhysRevE.82.016101. Theorem 1
+states that the two models give identical trajectories; the sources do not prove the
+existence clauses or the characterization by greatest bounded solutions. -/
 public theorem_wanted messagePassing_ebcm_equivalence
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (M : TreeMarks Ω) (p : ℕ → ℝ) (z : ℝ) (τ q : ℝ → ℝ)
