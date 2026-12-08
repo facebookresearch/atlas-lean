@@ -292,6 +292,58 @@ example : sInf (bUpperB '' Ici false) - sSup (bLowerB '' Iic false) <
   change (1 : ℝ) < 2
   exact one_lt_two
 
+example : Icc (sSup (bLowerA '' Iic true)) (sInf (bUpperA '' Ici true)) ⊂
+    Icc (bLowerA true) (bUpperA true) := by
+  have hbA : ∀ d, μ.real (C d) ∈ Icc (bLowerA d) (bUpperA d) := by
+    intro d
+    have h1 : μ.real (C d) = 1 := Measure.dirac_real_apply_of_mem rfl
+    rw [h1]
+    cases d
+    · exact ⟨le_rfl, le_rfl⟩
+    · exact ⟨zero_le_one, le_rfl⟩
+  have hiff := (hmain.2.2 bLowerA bUpperA hbA true).2.2.2.2.2.2.2.2.2.1
+  apply hiff.mpr
+  refine Or.inl ⟨false, by decide, ?_⟩
+  change (0 : ℝ) < 1
+  exact zero_lt_one
+
+example : Icc (sSup (bLowerB '' Iic false)) (sInf (bUpperB '' Ici false)) ⊂
+    Icc (bLowerB false) (bUpperB false) := by
+  have hbB : ∀ d, μ.real (C d) ∈ Icc (bLowerB d) (bUpperB d) := by
+    intro d
+    have h1 : μ.real (C d) = 1 := Measure.dirac_real_apply_of_mem rfl
+    rw [h1]
+    cases d
+    · exact ⟨le_rfl, one_le_two⟩
+    · exact ⟨le_rfl, le_rfl⟩
+  have hiff := (hmain.2.2 bLowerB bUpperB hbB false).2.2.2.2.2.2.2.2.2.1
+  apply hiff.mpr
+  refine Or.inr ⟨true, by decide, ?_⟩
+  change (1 : ℝ) < 2
+  exact one_lt_two
+
+example : ¬ (Icc (sSup (bLowerA '' Iic false)) (sInf (bUpperA '' Ici false)) ⊂
+    Icc (bLowerA false) (bUpperA false)) ∧
+    sInf (bUpperA '' Ici false) - sSup (bLowerA '' Iic false) =
+      bUpperA false - bLowerA false := by
+  have hbA : ∀ d, μ.real (C d) ∈ Icc (bLowerA d) (bUpperA d) := by
+    intro d
+    have h1 : μ.real (C d) = 1 := Measure.dirac_real_apply_of_mem rfl
+    rw [h1]
+    cases d
+    · exact ⟨le_rfl, le_rfl⟩
+    · exact ⟨zero_le_one, le_rfl⟩
+  have h := hmain.2.2 bLowerA bUpperA hbA false
+  have hnone : ¬ ((∃ d' < false, bLowerA false < bLowerA d') ∨
+      (∃ d' > false, bUpperA d' < bUpperA false)) := by
+    simp [bLowerA, bUpperA]
+  have hnarrow : ¬ (sInf (bUpperA '' Ici false) - sSup (bLowerA '' Iic false) <
+      bUpperA false - bLowerA false) := fun hlt =>
+    hnone (h.2.2.2.2.2.2.2.2.1.mp hlt)
+  refine ⟨fun hsub => hnone (h.2.2.2.2.2.2.2.2.2.1.mp hsub), ?_⟩
+  exact le_antisymm (sub_le_sub h.2.2.2.2.2.2.1 h.2.2.2.2.2.1)
+    (le_of_not_gt hnarrow)
+
 -- When the past maximum and future minimum are attained, refinement computes them.
 example : sSup (bLowerA '' Iic true) = 1 ∧ sInf (bUpperA '' Ici true) = 1 := by
   have hG : IsGreatest (bLowerA '' Iic true) 1 := by
