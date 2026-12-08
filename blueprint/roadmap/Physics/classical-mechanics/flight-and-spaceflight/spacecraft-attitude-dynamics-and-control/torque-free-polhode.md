@@ -1,4 +1,4 @@
-# Torque Free polhode
+# Poinsot's description of torque-free rigid-body motion
 
 Poinsot's description of torque-free motion with `0 < I₁ ≤ I₂ ≤ I₃`: energy and Euclidean
 squared momentum are nonnegative and conserved; momentum polhodes are sphere–ellipsoid

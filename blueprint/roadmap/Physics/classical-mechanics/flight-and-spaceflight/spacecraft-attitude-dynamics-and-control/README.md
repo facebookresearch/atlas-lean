@@ -20,7 +20,7 @@ Rigid-body rotational stability (Poinsot polhodes, major/minor-axis Lyapunov sta
 - [Region](region.md)
 - [Encircles](encircles.md)
 - [Conserved of euler](conserved-of-euler.md)
-- [Torque Free polhode](torque-free-polhode.md)
+- [Poinsot's description of torque-free rigid-body motion](torque-free-polhode.md)
 - [Poinsot polhode and energy–momentum ellipsoids of a torque-free rigid body](poinsot-polhode-and-energy-momentum-ellipsoids.md)
 - [Nonlinear Lyapunov stability of major- and minor-axis torque-free rotations](stability-of-major-and-minor-principal-axis-rotations.md)
 - [Intermediate-axis (Dzhanibekov) instability theorem](intermediate-axis-dzhanibekov-instability-theorem.md)
