@@ -36,9 +36,11 @@ def finiteContinuousObjects (F : Type u) (G : Type v)
     letI := moduleTopology F X
     Continuous (fun p : G × X => X.ρ p.1 p.2)
 
-/-- The full subcategory of finite-dimensional continuous admissible representations.
-Its morphisms are all linear intertwiners; their continuity is part of
-`continuousCategoryCompatibility`. -/
+/-- The admissible objects: the representations `X` that are finite-dimensional with jointly
+continuous action for the canonical module topology (`finiteContinuousObjects`) and satisfy
+`X.ρ.IsAdmissible act ⊤`, that is, the periods of `X` are finite-dimensional over `B^G` with
+the same dimension as `X` over `F`. As a full subcategory, its morphisms are all linear
+intertwiners. -/
 def admissibleObjects (F : Type u) (G : Type v) (B : Type u)
     [Field F] [TopologicalSpace F] [Group G] [TopologicalSpace G]
     [CommRing B] [Algebra F B] (act : G →* (B →ₐ[F] B)) :
@@ -157,8 +159,9 @@ No completeness or normed-field hypothesis is imposed.
 
 Source: J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, draft dated
 2022-05-26, §3.1, Definitions 3.9–3.13, Remark 3.10, and Theorem 3.14 (1)–(2).
-The explicit topology compatibility and full-subcategory packaging specify the
-specialization of the algebraic periods constructions to the source's continuous category. -/
+The topology-compatibility clauses, the full-subcategory packaging and the monoidal
+tensorator and unit data are this formulation's specification and are not credited to the
+source. -/
 public theorem_wanted admissibleRepresentations_of_regularPeriodRing
     (F : Type u) (G : Type v) (B : Type u)
     [Field F] [TopologicalSpace F] [IsTopologicalDivisionRing F]
