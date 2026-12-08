@@ -21,14 +21,14 @@ namespace WantedExt.Probability
 
 /-- **Real Lévy processes on a complete, right-continuous filtration.**
 
-`levyProcess P F hcomplete hright` is the set of real-valued processes
-`X = (X_t)_{t ≥ 0}` (time indexed by `ℝ≥0`) that are `F`-adapted and strong Markov,
-have càdlàg paths, start from `0` almost surely (`P {ω | X 0 ω = 0} = 1`), and have
-stationary independent increments: for `0 ≤ s ≤ t`, the increment `X_t - X_s` is
-independent of `F_s` and has the same law as `X_{t - s}`. The strong Markov property
-is stated in stopping-time form: for every everywhere-finite `F`-stopping time `τ`
-and every lag `t ≥ 0`, the post-`τ` increment `X_{τ + t} - X_τ` is independent of the
-stopped σ-algebra `F_τ` and has the same law as `X_t`.
+For a probability measure `P` on a measurable space `Ω` and a filtration `F` of its σ-algebra
+indexed by `ℝ≥0`, `levyProcess P F hcomplete hright` is the set of real-valued processes
+`X = (X_t)_{t ≥ 0}` (time indexed by `ℝ≥0`) that are `F`-adapted and strong Markov, have càdlàg
+paths, start from `0` almost surely (`P {ω | X 0 ω = 0} = 1`), and have stationary independent
+increments: for `0 ≤ s ≤ t`, the increment `X_t - X_s` is independent of `F_s` and has the same law
+as `X_{t - s}`. The strong Markov property is stated in stopping-time form: for every
+everywhere-finite `F`-stopping time `τ` and every lag `t ≥ 0`, the post-`τ` increment
+`X_{τ + t} - X_τ` is independent of the stopped σ-algebra `F_τ` and has the same law as `X_t`.
 
 The source requires the filtration naturally enlarged; we record this as completeness
 (`F.IsComplete P`) and right continuity (`F.IsRightContinuous`). For `x ∈ ℝ`, `P_x` is the
@@ -36,7 +36,9 @@ path-space law `MathlibExt.Probability.levyProcessLaw X P x` of `x + X` under `P
 expectation (integration) against it.
 
 Source: A. Kuznetsov, A. E. Kyprianou and V. Rivero, “The theory of scale functions for spectrally
-negative Lévy processes”, arXiv:1104.1280v1 (2011), https://arxiv.org/abs/1104.1280v1, §1.1.
+negative Lévy processes”, in *Lévy Matters II*, Lecture Notes in Mathematics, Springer, Berlin,
+Heidelberg, 2013, pp. 97–186, https://doi.org/10.1007/978-3-642-31407-0_2. The version read is
+arXiv:1104.1280v1 (2011), https://arxiv.org/abs/1104.1280v1, §1.1.
 
 Source: K. Bichteler, *Stochastic Integration with Jumps*, Cambridge University Press, 2002,
 Definition 1.3.38 (the reference for natural enlargement cited in §1.1). -/
