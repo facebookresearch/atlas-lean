@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/JapaneseQuads.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e8e604049fe69242b5e86eed0af6506276ffca4319a61609bc70d3cf13d5fff9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e5da73e82f5a76193993f285004bcf191239e76002c9dabaeace507e4f9a72a1"}
+  ]
+}
