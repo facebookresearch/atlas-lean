@@ -22,11 +22,11 @@ Alternating these two draws is a Gibbs sampler whose stationary law is the poste
 
 The joint density factorizes as $\prod_i \tfrac1K \prod_{l,a} p_{z^{(i)} l x_l^{(i,a)}} \times \prod_{k,l} \mathrm{Dir}(p_{kl\cdot}; \lambda)$. Collecting the factors that involve one $p_{kl\cdot}$ gives $\prod_j p_{klj}^{\lambda_j - 1 + n_{klj}}$, a Dirichlet kernel (Dirichlet–multinomial conjugacy). Collecting the factors involving one $z^{(i)}$ gives the displayed likelihood ratio, since the uniform prior cancels. Both conditionals factor over $(k, l)$ and over $i$, giving the stated independence.
 
-## Depends on
+Statement prerequisites:
 
 - [Hardy–Weinberg proportions](../../population-genetics/hardy-weinberg-law/offspring-apply.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 

@@ -27,7 +27,8 @@ simultaneous dilation in infinitely many coordinates induces an outer automorphi
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.62 (D.
-MacHale). UnsolvedMath record UM-00701254 (`KOU-16.62`), dataset ulamai/UnsolvedMath v1.8.0.
+MacHale). UnsolvedMath record UM-00701254 (`KOU-16.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `α` fixes every conjugacy class setwise exactly when `α(g)` is conjugate to `g` for every `g`. The
 hypothesis concerns all automorphisms of `G` at once, so this refutation is stronger than that of
@@ -278,7 +279,7 @@ def classPreservingAutomorphismsInner : Prop :=
     ∀ α : MulAut G, ∃ h : G, α = MulAut.conj h
 
 /--
-**Groups whose automorphisms all preserve conjugacy classes can have outer automorphisms.** The
+**Negation of innerness of automorphisms when all preserve conjugacy classes, as a statement.** The
 claim of Kourovka Problem 16.62 is false: there is a group $G$ such that every automorphism of $G$
 sends each element $g \in G$ to a conjugate of $g$, but some automorphism of $G$ is not inner,
 that is, not of the form $x \mapsto h x h^{-1}$ for any $h \in G$.
