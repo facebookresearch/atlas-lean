@@ -279,8 +279,9 @@ private theorem hUw2 : Uchoose (standardizedScores US Uμ Uσ) 0 *
   rw [e1, e2]
   norm_num
 
-/-- A two-row matrix with negated second row has its first row as a first principal
-component: projections have squared length twice the squared inner product. -/
+/-- A two-row matrix whose first row is a unit vector and whose second row is its negation
+has its first row as a first principal component: projections have squared length twice
+the squared inner product. -/
 private theorem isFirstPC_negRow (Z : Matrix (Fin 2) (Fin 2) ℝ) (w : Fin 2 → ℝ)
     (hZ00 : Z 0 0 = w 0) (hZ01 : Z 0 1 = w 1)
     (hZ10 : Z 1 0 = -w 0) (hZ11 : Z 1 1 = -w 1)
