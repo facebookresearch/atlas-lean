@@ -1,3 +1,5 @@
 # Cell-bulk coupled oscillators
 
-- [Memory-dependent integro-differential reduction of a planar cell-bulk model](memory-dependent-integro-differential-reduction-of-a-planar-cell-bulk-model.md)
+- [Planar cell-bulk model: reduced memory system](planar-cell-bulk-model-reduced-memory-system.md)
+- [Planar cell-bulk model: long-time limit system](planar-cell-bulk-model-long-time-limit-system.md)
+- [Planar cell-bulk model: linear stability GCEP](planar-cell-bulk-model-linear-stability-gcep.md)
