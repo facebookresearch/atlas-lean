@@ -21,40 +21,66 @@ open MeasureTheory Filter Topology
 open scoped ContDiff
 open WantedExt.Biology.NeuronalLeastActionWanted
 
-/-- Input and recurrent synapses, indexed separately in a single weight matrix. -/
+/-- **Weight matrix.**
+A real matrix with one row per network neuron and one column per presynaptic neuron, the $m$ input
+neurons and the $n$ network neurons indexed separately; it combines the input weights
+$W_{\mathrm{in}}$ and the recurrent weights $W_{\mathrm{net}}$ column-wise. -/
 abbrev Weights (n m : ℕ) := Matrix (Fin n) (Fin m ⊕ Fin n) ℝ
 
-/-- Replace the synaptic weights and nudging strength, leaving external signals fixed. -/
+/-- **Network at given weights and nudging.**
+For a network $M$, a nudging strength $\beta$ and a weight matrix $W$, the network whose input
+weights are the input columns of $W$, whose recurrent weights are its network columns and whose
+nudging strength is $\beta$; the transfer function, time constant, output neurons, input voltages
+and target voltages are those of $M$. -/
 def networkAt {n m : ℕ} (M : Network n m) (β : ℝ) (W : Weights n m) : Network n m :=
   { M with
     inputWeights := fun i j => W i (Sum.inl j)
     recurrentWeights := fun i j => W i (Sum.inr j)
     beta := β }
 
-/-- The filtered presynaptic rate of an input or recurrent neuron. -/
+/-- **Presynaptic rates.**
+For a network with transfer function $\rho$, network voltages $v$ and a time $t$, the vector of
+low-pass filtered presynaptic rates $\bar r$: entry $\rho(u_{\mathrm{in},j}(t))$ for input neuron
+$j$ and entry $\rho(v_j)$ for network neuron $j$. -/
 def presynapticRate {n m : ℕ} (M : Network n m) (v : Fin n → ℝ)
     (t : ℝ) : Fin m ⊕ Fin n → ℝ :=
   Sum.elim (fun j => M.transfer (M.inputVoltage t j)) (fun j => M.transfer (v j))
 
-/-- The local dendritic-error outer product, whose learning-rate multiple is `dot W`. -/
+/-- **Local plasticity update.**
+For network voltages $v$ at time $t$, the matrix $\bar e\,\bar r^{\mathsf T}$ with entries
+$\bar e_i\,\bar r_j$. Here $\bar e_i = v_i - (W_{\mathrm{in}}\,\rho(u_{\mathrm{in}}(t)))_i -
+(W_{\mathrm{net}}\,\rho(v))_i$ is the somato-dendritic mismatch error of network neuron $i$, and
+$\bar r_j$ is the presynaptic rate of input or network neuron $j$. The plasticity rule
+$\dot W = \eta\,\bar e\,\bar r^{\mathsf T}$ is its multiple by the learning rate $\eta$. -/
 noncomputable def localUpdate {n m : ℕ} (M : Network n m) (v : Fin n → ℝ)
     (t : ℝ) : Weights n m :=
   fun i j => mismatch M t v i * presynapticRate M v t j
 
-/-- The output cost; `lagrangian (networkAt M 0 W)` is the mismatch energy. -/
+/-- **Output cost.**
+For target voltages $u^*$, output neurons $O$, network voltages $v$ and a time $t$, the cost
+$C = \tfrac12 \sum_{o \in O} \big(u^*_o(t) - v_o\big)^2$. -/
 noncomputable def outputCost {n m : ℕ} (M : Network n m) (t : ℝ)
     (v : Fin n → ℝ) : ℝ :=
   (∑ i ∈ M.outputs, (M.targetVoltage t i - v i) ^ 2) / 2
 
-/-- A weight derivative evaluated on a single-synapse perturbation. Composing the objective
-with the voltage response before applying this definition gives a total derivative. -/
+/-- **Partial derivative in one weight.**
+For a real function $f$ of the weight matrix, a weight matrix $W$, a network neuron $i$ and an input
+or network neuron $j$, the Fréchet derivative of $f$ at $W$ applied to the matrix with $1$ in entry
+$(i, j)$ and $0$ elsewhere, that is $\partial f/\partial W_{ij}$; by convention it is $0$ when $f$
+is not differentiable at $W$. Composing an objective with the voltage response before applying this
+definition gives a total derivative. -/
 noncomputable def weightDerivative {n m : ℕ} (f : Weights n m → ℝ)
     (W : Weights n m) (i : Fin n) (j : Fin m ⊕ Fin n) : ℝ :=
   fderiv ℝ f W (Matrix.single i j 1)
 
-/-- Causal exponential filtering of an input encoded as a difference of measures. The closed
-interval fixes the right-continuous convention at atoms. The input `(Measure.dirac s₀, 0)`
-gives `exp (-(t - s₀) / tau) / tau` for `s₀ ≤ t`, and zero otherwise. -/
+/-- **Filtered input.**
+For $\tau \in \mathbb{R}$, a pair of measures $(\mu_1, \mu_2)$ on $\mathbb{R}$ (the input encoded as
+the difference $\mu_1 - \mu_2$, so that it may contain Dirac masses) and
+$r : \mathbb{R} \to \mathbb{R}$, the statement that $r$ is locally integrable, that for every $t$
+the function $s \mapsto e^{-(t-s)/\tau}$ is integrable on $(-\infty, t]$ for $\mu_1$ and for
+$\mu_2$, and that for every $t$, $r(t) = \frac{1}{\tau}\big(\int_{(-\infty, t]}
+e^{-(t-s)/\tau}\,d\mu_1(s) - \int_{(-\infty, t]} e^{-(t-s)/\tau}\,d\mu_2(s)\big)$. The closed
+interval fixes the right-continuous convention at atoms. -/
 def IsFilteredInput (tau : ℝ) (μ : Measure ℝ × Measure ℝ) (r : ℝ → ℝ) : Prop :=
   LocallyIntegrable r ∧
   (∀ t, IntegrableOn (fun s => Real.exp (-(t - s) / tau)) (Set.Iic t) μ.1 ∧
@@ -62,8 +88,16 @@ def IsFilteredInput (tau : ℝ) (μ : Measure ℝ × Measure ℝ) (r : ℝ → �
   ∀ t, r t = ((∫ s in Set.Iic t, Real.exp (-(t - s) / tau) ∂μ.1) -
     (∫ s in Set.Iic t, Real.exp (-(t - s) / tau) ∂μ.2)) / tau
 
-/-- Distributional voltage dynamics, with measure-valued input rates and independent
-unfiltered recurrent-rate and dendritic-error functionals acting on smooth test functions. -/
+/-- **Weak voltage dynamics.**
+For a network with input weights $W_{\mathrm{in}}$, recurrent weights $W_{\mathrm{net}}$ and time
+constant $\tau$, input rates given as differences of measures $\mu_{j,1} - \mu_{j,2}$, functionals
+$r_{\mathrm{net},j}$ and $e_i$ on test functions (independent of $u$), and a voltage path $u$: the
+statement that for every network neuron $i$ and every infinitely differentiable, compactly supported
+$\varphi$, $-\tau \int u_i\,\varphi'\,dt = -\int u_i\,\varphi\,dt + \sum_j
+W_{\mathrm{in},ij}\big(\int \varphi\,d\mu_{j,1} - \int \varphi\,d\mu_{j,2}\big) + \sum_j
+W_{\mathrm{net},ij}\,r_{\mathrm{net},j}(\varphi) + e_i(\varphi)$, the weak form of $\tau\dot u =
+-u + W_{\mathrm{in}} r_{\mathrm{in}} + W_{\mathrm{net}} r_{\mathrm{net}} + e$. By convention the
+integral of a non-integrable function is $0$. -/
 def WeakVoltageDynamics {n m : ℕ} (M : Network n m) (μ : Fin m → Measure ℝ × Measure ℝ)
     (rNet e : Fin n → (ℝ → ℝ) → ℝ) (u : ℝ → Fin n → ℝ) : Prop :=
   ∀ (i : Fin n) (φ : ℝ → ℝ), ContDiff ℝ ∞ φ → HasCompactSupport φ →
@@ -73,8 +107,8 @@ def WeakVoltageDynamics {n m : ℕ} (M : Network n m) (μ : Fin m → Measure �
       (∑ j, M.recurrentWeights i j * rNet j φ) + e i φ
 
 /-- **Real-time dendritic error propagation (rt-DeEP) as gradient descent.** A finite network
-may have arbitrary recurrent connectivity. On a nonempty open weight domain, let `u β W t` be a
-chosen
+with a positive time constant `tau` may have arbitrary recurrent connectivity. On a nonempty open
+weight domain, let `u β W t` be a chosen
 instantaneous voltage-response branch, differentiable in weights. The transfer function is
 `C²` in voltage. The free branch solves `u = W * bar r`; the response is right-differentiable
 in nudging at zero and converges at infinite nudging to a weight-differentiable branch whose
@@ -86,7 +120,9 @@ The least-action error dynamics are expressed using the prerequisite voltage gra
 `dot g = -g / tau`. No prerequisite wanted theorem is assumed. At finite reference time `t₀`,
 `g_i(t) = g_i(t₀) * exp (-(t - t₀) / tau)`, and the local update equals minus the total
 Lagrangian derivative plus the contraction of this residual with the weight-response
-Jacobian. Initialization at negative infinity is the causal boundary condition
+Jacobian. This finite-time correction is not stated in the source; it combines the source's
+Eq. (28) with the solution of its Euler–Lagrange equation. Initialization at negative infinity is
+the causal boundary condition
 `exp (t / tau) * g_i(t) → 0`. It removes the transient and gives the error recursion and,
 for every nonnegative nudging strength, `bar e * bar rᵀ = -dL/dW`. Multiplication by a learning
 rate `eta` therefore identifies `dot W = eta * bar e * bar rᵀ` with gradient descent.
