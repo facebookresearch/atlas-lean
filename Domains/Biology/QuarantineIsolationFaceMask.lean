@@ -234,10 +234,10 @@ public theorem diseaseFree_isSolution (P : Params) (hP : P.Admissible)
     simp only [field, hforce]
     simp [diseaseFree]
   have hsol : IsSolution P (fun _ => diseaseFree s0) :=
-    { nonnegative := fun t _ => by
+    { nonnegative := fun _ _ => by
         simp only [State.Nonnegative, diseaseFree]
         exact ⟨hs0.le, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩
-      mixing_pos := fun t _ => by
+      mixing_pos := fun _ _ => by
         simpa [mixingPopulation, population, diseaseFree] using hs0
       susceptible_u := fun t _ => by
         change HasDerivWithinAt (fun _ : ℝ => s0) (field P (diseaseFree s0)).Su
