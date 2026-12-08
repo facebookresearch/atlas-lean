@@ -38,7 +38,8 @@ noncomputable def rho {n r : ℕ} (Γ : Matrix (Fin r) (Fin n) ℝ) (v : Fin n �
     Fin r → ℝ :=
   fun j => (Γ *ᵥ v) j / (v ⬝ᵥ v)
 
-/-- Standard deviation of the contrast, with the Euclidean norm of `v`. -/
+/-- `τ = σ * √(v ⬝ᵥ v)`, that is `σ ‖v‖₂`: the scale that standardises the contrast `vᵀy`;
+it is the contrast's standard deviation under `dataLaw θ σ` when `σ ≥ 0`. -/
 noncomputable def tau {n : ℕ} (v : Fin n → ℝ) (σ : ℝ) : ℝ :=
   σ * Real.sqrt (v ⬝ᵥ v)
 
@@ -65,8 +66,11 @@ noncomputable def truncationInterval {n r : ℕ} (Γ : Matrix (Fin r) (Fin n) �
 noncomputable def endpointCDF (τ : ℝ) (x : EReal) : ℝ :=
   if x = ⊥ then 0 else if x = ⊤ then 1 else cdf (gaussianReal 0 1) (x.toReal / τ)
 
-/-- The upper-tail truncated-Gaussian pivot; the bounds are evaluated at the same data `y`.
-Real division is totalized outside the positive-mass, positive-scale setting. -/
+/-- The upper-tail truncated-Gaussian pivot at mean `0`,
+`(Φ(U / τ) - Φ(vᵀy / τ)) / (Φ(U / τ) - Φ(L / τ))`, with `τ = tau v σ`, `L = lowerBound Γ v y`
+and `U = upperBound Γ v y` evaluated at the same data `y`, `Φ` the standard Gaussian CDF, and
+`Φ(-∞) = 0`, `Φ(+∞) = 1` as in `endpointCDF`. Real division is totalized (`x / 0 = 0`) outside
+the positive-mass, positive-scale setting. -/
 noncomputable def selectivePValue {n r : ℕ} (Γ : Matrix (Fin r) (Fin n) ℝ)
     (v : Fin n → ℝ) (σ : ℝ) (y : Fin n → ℝ) : ℝ :=
   (endpointCDF (tau v σ) (upperBound Γ v y) -
@@ -88,8 +92,9 @@ conditional law avoid conditioning by normalization on a null projection singlet
 For binary segmentation, the cone hypothesis is supplied by
 `MathlibExt.Probability.Statistics.BinarySegmentation.exists_polyhedral_selectionEvent`
 with its existing `selectionEvent` and feasible ordered locations and directions. For wild
-binary segmentation, the selected record must also retain the sampled intervals and the
-winning interval at each step.
+binary segmentation, Hyun et al. (2021, Section 3.1.2, Proposition 2) give a polyhedral selection
+event when the selected record also contains the sampled intervals and the winning interval at
+each step.
 
 Sources: S. Hyun, K. Z. Lin, M. G'Sell and R. J. Tibshirani, "Post-selection inference for
 changepoint detection algorithms with application to copy number variation data", Biometrics
