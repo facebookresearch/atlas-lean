@@ -21,6 +21,7 @@ Decidability and complexity of word equations with constants over free monoids, 
 - [Combine System Counted](combine-system-counted.md)
 - [Satisfied By of Words](satisfied-by-of-words.md)
 - [Mono](mono.md)
+- [Independent iff witness](independent-iff-witness.md)
 - [Not trivial](not-trivial.md)
 - [Is Decreasing Chain iff witness](is-decreasing-chain-iff-witness.md)
 - [Is Decreasing Chain](is-decreasing-chain-2.md)
