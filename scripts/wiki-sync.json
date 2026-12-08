@@ -48678,6 +48678,7 @@
 "Cslib.LogicProgramming.DefiniteClause": "9abea02c62c602ea",
 "Cslib.LogicProgramming.DefiniteClause.groundInstance": "4ce20414f117aca3",
 "Cslib.LogicProgramming.DefiniteClause.toFormula": "624a3f2edeb7c062",
+"Cslib.LogicProgramming.DefiniteStableModelWanted.unique_stableModel_eq_leastModel": "d2e07e296a8ddcb7",
 "Cslib.LogicProgramming.DisjunctivePositiveModel": "afb31f4067b9ed75",
 "Cslib.LogicProgramming.DisjunctiveProgram": "efee2d425bb71b0c",
 "Cslib.LogicProgramming.DisjunctiveProgram.IsInterpretation": "318701046f8858e2",
