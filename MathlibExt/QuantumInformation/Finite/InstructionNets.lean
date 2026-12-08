@@ -36,9 +36,10 @@ private theorem totallyBounded_su (d : ℕ) [NeZero d] :
   rw [Metric.mem_closedBall, dist_zero_right]
   exact (CStarRing.norm_of_mem_unitary hA.1).le
 
-/-- Every positive tolerance admits a single length bound for all target gates. Words use
-only the specified instructions, multiply in list order, and approximate in the Euclidean
-operator norm without a phase adjustment. -/
+/-- If `G` is an instruction set for $\mathrm{SU}(d)$ and $\varepsilon > 0$, there is `l` such that
+every `U` is at operator-norm distance $< \varepsilon$ from the product, in list order, of a word of
+at most `l` gates of `G`. Words use only the specified instructions, multiply in list order, and
+approximate in the Euclidean operator norm without a phase adjustment. -/
 public theorem IsInstructionSet.exists_uniform_word_length {d : ℕ}
     {G : Finset (Matrix.specialUnitaryGroup (Fin d) ℂ)} (hG : IsInstructionSet G)
     {ε : ℝ} (hε : 0 < ε) : ∃ l : ℕ, ∀ U : Matrix.specialUnitaryGroup (Fin d) ℂ,
@@ -72,8 +73,9 @@ private theorem prod_mem_padded_pow {α : Type*} [Monoid α] [DecidableEq α]
     exact Finset.mul_mem_mul (Finset.mem_insert_of_mem (hw g (List.mem_cons_self ..)))
       (ih fun a ha ↦ hw a (List.mem_cons_of_mem g ha))
 
-/-- The finite products of at most `l` instructions form a strict operator-norm net.
-The pointwise power allows the identity as padding, so words need not have length exactly `l`. -/
+/-- If `G` is an instruction set for $\mathrm{SU}(d)$ and $\varepsilon > 0$, there is `l` such that
+every `U` is at operator-norm distance $< \varepsilon$ from an element of $(\{1\} \cup G)^l$. The
+pointwise power allows the identity as padding, so words need not have length exactly `l`. -/
 public theorem IsInstructionSet.exists_finite_word_net {d : ℕ}
     {G : Finset (Matrix.specialUnitaryGroup (Fin d) ℂ)} (hG : IsInstructionSet G)
     {ε : ℝ} (hε : 0 < ε) : ∃ l : ℕ, ∀ U : Matrix.specialUnitaryGroup (Fin d) ℂ,
