@@ -1,6 +1,6 @@
 {
   "schema": "atlas-task-priorities/v1",
-  "about": "How early to take the tasks of each area: 2 first, 1 as usual, 0.5 later (CONTRIBUTING.md, Picking a task).",
+  "about": "How early to take the tasks of each area: 2 first, 1 as usual, 0.5 later (docs/contributing/picking-work.md, Which areas come first).",
   "default": 1,
   "weights": {
     "Algebra/orthogonal-polynomials": 0.5,
