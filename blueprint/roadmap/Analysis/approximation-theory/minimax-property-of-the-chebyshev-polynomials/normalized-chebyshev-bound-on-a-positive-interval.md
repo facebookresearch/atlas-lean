@@ -2,6 +2,14 @@
 
 For real numbers $0<a<c$ and an integer $m\ge0$, put $\kappa=c/a$ and $\rho=(\sqrt\kappa-1)/(\sqrt\kappa+1)$. There is a real polynomial $p$ of degree at most $m$ with $p(0)=1$ such that $|p(t)|\le 2\rho^m$ for every $t\in[a,c]$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+Its proof uses the inputs listed under Expansion: the trigonometric and exterior formulas for the Chebyshev polynomials of the first kind.
+
 ## Background
 
 - [Minimax property of the Chebyshev polynomials](inv-two-pow-le-of-forall-abs-eval-le.md): the related problem with a monic normalization instead of normalization at an exterior point.

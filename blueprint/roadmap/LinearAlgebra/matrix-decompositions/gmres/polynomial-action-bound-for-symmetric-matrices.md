@@ -6,6 +6,10 @@ $$\|p(A)v\|_2\le \left(\max_{1\le i\le n}|p(\lambda_i)|\right)\|v\|_2,$$
 
 where $p(A)$ is obtained by substituting $A$ for the variable, with constant term a multiple of the identity matrix, and $\|\cdot\|_2$ is the Euclidean norm.
 
+## Depends on
+
+None.
+
 ## Proof depends on
 
 - [Spectral theorem for normal matrices](../../eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
