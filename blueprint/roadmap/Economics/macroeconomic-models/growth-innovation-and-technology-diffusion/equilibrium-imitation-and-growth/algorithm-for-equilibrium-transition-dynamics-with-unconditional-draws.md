@@ -66,7 +66,7 @@ The indifference condition at $\tilde z = g_t$ equates its two branches.
 - The bounded-Pareto example. Its numbers are $1 - \tilde F_2(3) = 0.1924$ and $1 - \tilde F_{400}(3) = 0.1455$, and an expectation ratio of $0.955$.
 
 These are outputs of the procedure, whose convergence and accuracy are not established. The convergence statement is discussed on
-[growth stops with a bounded or thin-tailed productivity distribution](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md).
+[growth stops with a bounded productivity distribution, and stationary no-search states](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md).
 The Fréchet and bounded-Pareto densities (H5)–(H9) are definitions used only by these examples.
 
 ## Depends on

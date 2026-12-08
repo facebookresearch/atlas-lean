@@ -14,7 +14,7 @@ firms imitate and the productivity distribution stays Pareto.
 Firms below a reservation productivity stop producing for a period and copy the technology of a randomly drawn
 producer. This truncates the distribution from below each period, so growth comes from the least productive firms
 catching up. A truncated Pareto distribution is again Pareto with the same tail, which is what lets the economy grow
-along a balanced path. A planner who internalizes that imitation improves the pool others copy from would choose the
+along a balanced path. When $\gamma > 1$ and $\alpha > \gamma/(\gamma-1)$, a planner who internalizes that imitation improves the pool others copy from would choose the
 faster growth factor $(\beta\alpha/(\alpha-1))^{1/(\gamma-1)}$.
 
 ## Statements
@@ -27,7 +27,7 @@ faster growth factor $(\beta\alpha/(\alpha-1))^{1/(\gamma-1)}$.
 - [Algorithm for equilibrium transition dynamics with unconditional draws](algorithm-for-equilibrium-transition-dynamics-with-unconditional-draws.md)
 - [Taxes and subsidies that achieve the first-best growth factor](taxes-and-subsidies-that-achieve-the-first-best-growth-factor.md)
 - [Pareto limit of truncated productivity distributions](pareto-limit-of-truncated-productivity-distributions.md)
-- [Growth stops with a bounded or thin-tailed productivity distribution](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md)
+- [Growth stops with a bounded productivity distribution, and stationary no-search states](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md)
 - [Imitation economy with heterogeneous firms](imitation-economy-with-heterogeneous-firms.md) — the model
 
 ## Sources

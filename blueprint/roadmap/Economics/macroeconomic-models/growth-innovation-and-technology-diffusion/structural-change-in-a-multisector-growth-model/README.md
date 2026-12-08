@@ -4,7 +4,7 @@ In a multisector economy whose sectors differ only in their TFP growth rates, wi
 elasticity $\varepsilon$ and a constant consumption–output ratio, labour moves between consumption sectors exactly when
 $\varepsilon \ne 1$ and their TFP growth rates differ: towards the slower-growing sectors if $\varepsilon < 1$ and towards the
 faster-growing ones if $\varepsilon > 1$. With Cobb–Douglas production $K^\alpha N^{1-\alpha}$, $0 < \alpha < 1$, constant TFP growth rates and
-$\varepsilon \ne 1$, and provided $\rho + \delta + \nu + \gamma_m/(1 - \alpha) > 0$, an aggregate balanced growth path with this structural change
+$\varepsilon \ne 1$, and provided $\rho + \delta + \nu + \gamma_m/(1 - \alpha) > 0$ (the page's own assumption; the source states the result without it), an aggregate balanced growth path with this structural change
 exists exactly when intertemporal utility is logarithmic ($\theta = 1$).
 
 ## Idea

@@ -5,9 +5,11 @@ utility
 
 $$\int_0^\infty e^{-(\rho - n)t}\frac{\tilde c(t)^{1-\theta} - 1}{1 - \theta}dt$$
 
-in consumption per capita $\tilde c$, with $\theta > 0$. Let $\Phi(K, t)$ be maximized output in the
+in consumption per capita $\tilde c$, with $n < \rho$ and $\theta > 0$ (the source allows $\theta \ge 0$; the page assumes $\theta > 0$, as the equation for $\dot c/c$ below divides by $\theta$). Let $\Phi(K, t)$ be maximized output in the
 static equilibrium, and let $\kappa$, $\lambda$ be the sector-1 shares of capital and labour there. The planner's problem is to maximize this utility subject to
 $\dot K = \Phi(K, t) - \delta K - e^{nt}L(0)\tilde c$ with $K(0) > 0$ given.
+
+**Assumption 1.** Sector 1 is more labor intensive (or less capital intensive), that is, $\Delta \equiv \alpha_1 - \alpha_2 > 0$.
 
 **Assumption 2.** Either $m_1/\alpha_1 < m_2/\alpha_2$ and $\varepsilon < 1$, or $m_1/\alpha_1 > m_2/\alpha_2$ and $\varepsilon > 1$.
 
@@ -43,4 +45,4 @@ None.
 
 ## Sources
 
-- D. Acemoglu and V. Guerrieri, "Capital deepening and nonbalanced economic growth", *Journal of Political Economy* 116(3):467–498, 2008, <https://doi.org/10.1086/589523>, Section II.D, problem (SP′), equations (25)–(29), Assumption 2 and Proposition 3, with Appendix A (printed pp.478–480, 493).
+- D. Acemoglu and V. Guerrieri, "Capital deepening and nonbalanced economic growth", *Journal of Political Economy* 116(3):467–498, 2008, <https://doi.org/10.1086/589523>, Section II.D, problem (SP′), equations (25)–(29), Assumptions 1 and 2 and Proposition 3, with Appendix A (printed pp.472, 478–480, 493).

@@ -15,7 +15,12 @@ Then a balanced-growth competitive equilibrium exists in which:
 2. the reservation productivity grows geometrically, $m_{t+1} = g m_t$;
 3. the interest rate is $r = g^\gamma/\beta - 1$;
 4. the mass of imitating firms is constant, $S_t = 1 - g^{-\alpha}$;
-5. output is $Y_t = [\alpha/(\alpha - 1)]\,g^{1-\alpha} m_t$.
+5. output is $Y_t = [\alpha/(\alpha - 1)]\,g^{1-\alpha} m_t$;
+6. the value function $V_t$ is piecewise linear in $z$: with $W = g/(1 - g/(1 + r))$, for $s \in \mathbb N$ and $z \in [m_0g^{t+s}, m_0g^{t+s+1})$,
+
+    $$V_t(z) = \frac{1 + r}{r}\Bigl(1 - \frac{1}{(1 + r)^s}\Bigr)z + \frac{m_0g^{t+s}W}{(1 + r)^s},$$
+
+    and $V_t(z) = m_0g^tW$ for $z \le m_0g^t$.
 
 ## Depends on
 

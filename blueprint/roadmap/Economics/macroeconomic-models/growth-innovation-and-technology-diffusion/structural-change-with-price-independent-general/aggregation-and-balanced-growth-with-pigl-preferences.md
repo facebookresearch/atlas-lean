@@ -25,20 +25,6 @@ $$P_j(t) = e^{-g_jt}\frac{A}{1-\alpha}\Bigl[\frac{K_G + K_S}{L}\Bigr]^\alpha,\qq
     - A household with $e_i = (E/N)\phi^{-1/\varepsilon}$ has the aggregate expenditure shares.
     - Aggregate expenditure grows at $g_E$ with $(1 - \varepsilon)(g_E - n) + \varepsilon g_{P_S} = r - \rho$.
 
-3. *Growth rates on a balanced path* (Proposition 2, under its conditions). Suppose $E$ and $K_G + K_S$ grow at a common constant rate $g^*_E$. Then:
-
-    $$g^*_E - n = \frac{A - \delta - \rho + \varepsilon g_S}{1 - (1-\alpha)\varepsilon},\qquad g^*_{P_j} = -g_j + \alpha(g^*_E - n),\qquad g^*_{P_G} - g^*_{P_S} = g_S - g_G,$$
-
-    and the goods share changes at the constant rate
-
-    $$g^*_{\eta_G} = -\gamma(g_G - g_S) - \varepsilon\bigl[g_S + (1-\alpha)(g^*_E - n)\bigr].$$
-
-    Moreover, $g^*_{\eta_G} \le 0$ if and only if the source's condition
-
-    $$\gamma(g_S - g_G) - \varepsilon\frac{g_S + (1-\alpha)(A - \delta - \rho)}{1 - (1-\alpha)\varepsilon} \le 0$$
-
-    holds.
-
 *Proof.*
 
 *Part 1.* The current-value Hamiltonian $V + \lambda_i[(r - n)a_i + wl_i - e_i]$, with discount rate $\rho - n$, gives $V_e = e_i^{\varepsilon-1}P_S^{-\varepsilon} = \lambda_i$ and $\dot\lambda_i = \lambda_i(\rho - r)$.
@@ -54,30 +40,9 @@ Taking logarithmic derivatives of the first condition gives $(\varepsilon - 1)g_
     Dividing by $E$ gives the formula.
 
 - *Representative household.* Its share $\nu[P_S/e_i]^\varepsilon[P_G/P_S]^\gamma$ equals $\eta_G$ exactly when $e_i^{-\varepsilon} = (N/E)^\varepsilon\phi$.
-- *Aggregate Euler equation.* Since all $e_i$ grow at $g_e$, $g_E = n + g_e$, and part 1 gives the aggregate equation.
+- *Aggregate Euler equation.* Since all $e_i$ grow at $g_e$, $g_E = n + g_e$, and part 1 gives the aggregate equation. $\square$
 
-*Part 3.*
-
-- *Prices.* Taking logarithmic derivatives of the price formula, with $L = N$ and $K_G + K_S$ growing at $g^*_E$, gives $g^*_{P_j} = -g_j + \alpha(g^*_E - n)$, and hence the relative price rate.
-- *Expenditure growth.* Substituting $g^*_{P_S}$ and $r = A - \delta$ into part 2 gives
-
-    $$(g^*_E - n)[1 - \varepsilon + \alpha\varepsilon] = A - \delta - \rho + \varepsilon g_S .$$
-
-- *Goods share.* From part 2 with $\phi$ constant,
-
-    $$g_{\eta_G} = \varepsilon(g_{P_S} - g_E + n) + \gamma(g_{P_G} - g_{P_S}) .$$
-
-    Substituting the price rates gives the stated formula.
-
-- *Sign condition.* Substituting $g^*_E - n$ gives
-
-    $$g_S + (1-\alpha)(g^*_E - n) = \frac{g_S + (1-\alpha)(A - \delta - \rho)}{1 - (1-\alpha)\varepsilon},$$
-
-    and the equivalence follows. $\square$
-
-The source's Proposition 2 also asserts that, under its conditions (28)–(31), there exists a unique dynamic competitive equilibrium path, on which these
-constant growth rates hold together with the sectoral allocation rates (36); that statement is on [existence and uniqueness of the equilibrium path with price-independent generalized linear preferences](existence-and-uniqueness-of-the-equilibrium-path-with-pigl-preferences.md).
-Section 4, the quantification, is not stated. The proofs above are this page's own.
+The source's Proposition 2 asserts that, under its conditions (28)–(31), there exists a unique dynamic competitive equilibrium path, on which the growth rates hold together with the sectoral allocation rates (36); that statement is on [existence and uniqueness of the equilibrium path with price-independent generalized linear preferences](existence-and-uniqueness-of-the-equilibrium-path-with-pigl-preferences.md). Section 4, the quantification, is not stated.
 
 ## Depends on
 

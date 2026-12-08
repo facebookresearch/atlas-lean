@@ -15,34 +15,10 @@ Let $F_0$ be a distribution function with unbounded support and $\alpha > 1$.
 
     $$\lim_{m\to\infty}\frac{\mathbb{E}[z \mid z > m]}{m} = \frac{\alpha}{\alpha - 1} > 1 .$$
 
-*Proof.* Part 1: by the second condition,
-
-$$\frac{1 - F_0(\tilde zm_t)}{1 - F_0(m_t)} = \tilde z^{-\alpha}\frac{L(\tilde zm_t)}{L(m_t)} \to \tilde z^{-\alpha}\quad\text{as } m_t \to \infty .$$
-
-For part 2, an asymptotically Pareto tail
-has finite mean above every $m$, because $\alpha > 1$, and for $z > m$,
-
-$$\mathbb{E}[z \mid z > m] = m + \int_m^\infty (1 - F_0(z))\,dz/(1 - F_0(m)) .$$
-
-Substituting
-$z = mu$,
-
-$$\frac{\mathbb{E}[z \mid z > m]}{m} = 1 + \int_1^\infty\frac{1 - F_0(mu)}{1 - F_0(m)}\,du .$$
-
-Given $\varepsilon \in (0, 1)$, choose $Z$ with
-
-$$(1 - \varepsilon)cz^{-\alpha} \le 1 - F_0(z) \le (1 + \varepsilon)cz^{-\alpha}$$
-
-for $z \ge Z$. For $m \ge Z$ and
-$u \ge 1$ the integrand then lies between $\frac{1 - \varepsilon}{1 + \varepsilon}u^{-\alpha}$ and $\frac{1 + \varepsilon}{1 - \varepsilon}u^{-\alpha}$, so the integral lies
-between $\frac{1 - \varepsilon}{1 + \varepsilon}\cdot\frac{1}{\alpha - 1}$ and $\frac{1 + \varepsilon}{1 - \varepsilon}\cdot\frac{1}{\alpha - 1}$. Letting $\varepsilon \to 0$ gives the
-limit $1 + 1/(\alpha - 1) = \alpha/(\alpha - 1)$. $\square$
-
 The source (Appendix F, Section E, for its Proposition 2) writes a "power law" initial density as $L(z)z^{-\alpha-1}$ with $L$ slowly varying, and
-also gives the asymptotically Pareto tail as an alternative (its footnote 23). Part 1 applies its normalization (F8) to the distribution function; part 2 states the mean under the asymptotically Pareto tail, for which the proof above is complete. The claims of the source's
+also gives the asymptotically Pareto tail as an alternative (its footnote 23). Part 1 applies its normalization (F8) to the distribution function; part 2 states the mean under the asymptotically Pareto tail. The claims of the source's
 Proposition 2 built on these facts are discussed on
-[growth stops with a bounded or thin-tailed productivity distribution](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md).
-The proof is this page's own.
+[growth stops with a bounded productivity distribution, and stationary no-search states](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md).
 
 ## Depends on
 

@@ -15,6 +15,10 @@ In the [multisector economy with different TFP growth rates](multisector-economy
    from the sector with the higher TFP growth rate to the one with the lower rate if $\varepsilon < 1$, and the other way if
    $\varepsilon > 1$.
 
+## Remarks
+
+The source's claims beyond the statement above. The source states: "The structural change in this case is between all sector pairs with different TFP growth rates" (Section II, Proposition 2). The page states it for pairs of consumption sectors.
+
 ## Depends on
 
 - [Multisector economy with different TFP growth rates](multisector-economy-with-different-tfp-growth.md)

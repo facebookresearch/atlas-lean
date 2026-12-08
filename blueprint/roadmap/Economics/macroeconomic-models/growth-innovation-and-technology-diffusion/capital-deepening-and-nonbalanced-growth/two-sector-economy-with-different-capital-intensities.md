@@ -11,7 +11,7 @@ $$1 = [\gamma^\varepsilon p_1^{1-\varepsilon} + (1-\gamma)^\varepsilon p_2^{1-\v
 
 The intermediates are produced competitively with [Cobb–Douglas](../../../producer-theory/cobb-douglas-cost-function/cobb-douglas.md) technologies,
 $Y_1 = M_1L_1^{\alpha_1}K_1^{1-\alpha_1}$ and $Y_2 = M_2L_2^{\alpha_2}K_2^{1-\alpha_2}$ with $\Delta = \alpha_1 - \alpha_2 > 0$ (sector 1 more labour-intensive),
-$\dot M_i/M_i = m_i > 0$, and market clearing $K_1 + K_2 \le K$, $L_1 + L_2 \le L$. Population grows at rate $n$, capital depreciates at $\delta$,
+$\dot M_i/M_i = m_i > 0$, and market clearing $K_1 + K_2 \le K$, $L_1 + L_2 \le L$. Population grows at rate $n \ge 0$, capital depreciates at rate $\delta \ge 0$,
 and $\dot K + \delta K + C \le Y$. The *static equilibrium* at given $(K, L, M_1, M_2)$ allocates factors to maximize $Y$, equalizing marginal
 products across sectors; it is the static part of the planner's problem.
 

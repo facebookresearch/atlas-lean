@@ -12,8 +12,6 @@ $$\lambda_i = \frac{\beta_m\alpha_i}{\beta_i\alpha_m} .$$
 
 *Proof.* With $K_i = n_ik_iL$, the marginal rate of substitution between labour and capital in sector $i$ is $(\beta_i/\alpha_i)k_i$. Equating it across sectors gives the claim. $\square$
 
-A numerical static optimization with three sectors and $\varepsilon = 0.5$ matches the ratios $k_i/k_m$ to $10^{-8}$.
-
 The source states this in its Appendix, with its modified price, employment and growth relations for this case, which are not stated here. The proof is this page's own.
 
 ## Depends on

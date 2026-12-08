@@ -1,12 +1,12 @@
 # Selection and the size distribution of firms
 
-Firm sizes follow a Brownian motion with drift, firms exit at a lower barrier, and new firms enter as the population grows. The resulting
+Log firm sizes follow a Brownian motion with drift, firms exit at a lower barrier, and new firms enter as the population grows. The resulting
 stationary measure of firms over age and size has a closed form. Conditional on entry size, the size density has an exponential tail in log
 size, a Pareto tail in size, whose index is a root of the characteristic polynomial of the Kolmogorov forward equation.
 
 ## Idea
 
-If firm sizes move randomly over time and small firms exit, the surviving firms spread out into a skewed distribution. With a growing population of entrants, the stationary distribution has a power-law tail. The tail index is determined by the drift and volatility of firm growth and by the exit barrier.
+If firm sizes move randomly over time and small firms exit, the surviving firms spread out into a skewed distribution. With a growing population of entrants, the stationary distribution has a power-law tail. The tail index is determined by the drift and volatility of log firm size and by the growth rate of the number of firms (and, with imitation, by the size gap at which entrants start).
 
 ## Statements
 

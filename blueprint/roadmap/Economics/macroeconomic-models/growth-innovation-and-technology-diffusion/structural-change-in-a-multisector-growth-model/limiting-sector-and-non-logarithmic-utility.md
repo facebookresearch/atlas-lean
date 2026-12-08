@@ -1,8 +1,8 @@
 # Limiting sector and non-logarithmic utility
 
 In the setting of [aggregate balanced growth with structural change](aggregate-balanced-growth-with-structural-change.md), with $\varepsilon \ne 1$, let
-$\psi = (\theta - 1)(\gamma_m - \bar\gamma)$ be the time-varying term of the Euler equation there. Suppose the consumption-sector growth rate $\gamma_l$ with $l \ne m$ is the
-unique minimum of $\{\gamma_i\}$ when $\varepsilon < 1$, or the unique maximum when $\varepsilon > 1$.
+$\psi = (\theta - 1)(\gamma_m - \bar\gamma)$ be the time-varying term of the Euler equation there. The page assumes that the consumption-sector growth rate $\gamma_l$, with $l \ne m$, is the
+unique minimum of $\{\gamma_i\}$ over all sectors, $m$ included, when $\varepsilon < 1$, or the unique maximum when $\varepsilon > 1$.
 
 1. The term evolves by
 

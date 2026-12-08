@@ -3,8 +3,8 @@
 In the setting of [Aggregate balanced growth with structural change](aggregate-balanced-growth-with-structural-change.md) (constant
 TFP growth rates, Cobb–Douglas $F$, $\varepsilon \ne 1$), let $\theta = 1$ and consider its aggregate balanced growth path,
 $k = \hat kA_m^{1/(1-\alpha)}$ and $c = \hat cA_m^{1/(1-\alpha)}$, with the statically efficient sectoral allocation. Let
-$\hat\sigma = 1 - c/y$, the saving rate on this path. Suppose $\varepsilon < 1$ and that a single sector $l$ has the smallest TFP growth
-rate, with $l \ne m$. Then:
+$\hat\sigma = 1 - c/y$, the saving rate on this path. Suppose $\varepsilon < 1$; the page assumes that a single sector $l$ has the smallest TFP growth
+rate and that $l \ne m$. Then:
 
 1. The saving rate and the employment shares are
 
@@ -13,6 +13,7 @@ rate, with $l \ne m$. Then:
 2. $n_l$ is strictly increasing.
 3. Each consumption sector $i \notin \{l, m\}$ is hump-shaped or declining: if $\gamma_i < \bar\gamma(0)$, $n_i$ strictly increases up to
    the unique $t^* > 0$ with $\bar\gamma(t^*) = \gamma_i$ and strictly decreases afterwards; otherwise $n_i$ is strictly decreasing on $(0, \infty)$.
+   Manufacturing employment $n_m$, too, is either hump-shaped or declines monotonically.
 
 4. As $t \to \infty$, $\bar\gamma \to \gamma_l$, $n_l \to 1 - \hat\sigma$, $n_m \to \hat\sigma$, and $n_i \to 0$ for every other $i$.
 

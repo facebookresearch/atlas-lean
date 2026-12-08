@@ -2,7 +2,7 @@
 
 In the Acemoglu–Aghion–Zilibotti economy, under the source's Assumption 1 with $\delta \in (\delta_L, \delta_H)$, slack participation constraints,
 frontier growth $g > 0$ and $(1-\sigma)\eta/\sigma < \lambda\gamma$, proximity to the world technology
-frontier $a_t$ follows a piecewise-linear law of motion: firms keep unproven entrepreneurs and invest heavily (an
+frontier $a_t$ follows a piecewise-linear law of motion: firms retain old entrepreneurs revealed to be low-skill and invest heavily (an
 investment-based strategy) while $a_{t-1} \le a_r(\mu, \delta)$, and switch to selecting entrepreneurs (an innovation-based
 strategy) above that threshold. An economy starting below the threshold converges to the frontier if
 $a_{\mathrm{trap}} > a_r(\mu, \delta)$ and stops converging at $a_{\mathrm{trap}} < 1$ otherwise.
