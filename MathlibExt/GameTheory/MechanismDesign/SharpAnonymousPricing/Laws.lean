@@ -171,7 +171,8 @@ theorem triLaw_eq_canonical {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1)
   unfold triLaw
   exact dite_eq_left ⟨hv, hq0, hq1⟩
 
-/-- `Pr_{Tri(v,q)}[x < p] = p(1 - q) / (p(1 - q) + v q)` for `0 ≤ p ≤ v`. -/
+/-- For `v > 0`, `0 < q < 1` and `0 ≤ p ≤ v`, the strict CDF of `Tri(v, q)` at `p` is
+`p * (1 - q) / (p * (1 - q) + v * q)`. -/
 theorem triLaw_leftCDF {v q p : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) (hp0 : 0 ≤ p)
     (hpv : p ≤ v) : leftCDF (triLaw v q) p = p * (1 - q) / (p * (1 - q) + v * q) := by
   rw [triLaw_eq_canonical hv hq0 hq1, leftCDF, measureReal_def, SingleItemPricing.triLaw_Iio]
@@ -223,17 +224,17 @@ lemma triLaw_tendsto {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     rw [triLaw_leftCDF_of_lt hv hq0 hq1 hp]; ring
   rw [tendsto_congr' heq]; exact tendsto_const_nhds
 
-/-- `Tri(v, q)` is extended-regular (`IsRegular`), transported from
-`SingleItemPricing.isRegular_triLaw` via `extended_regular_of_raw`. -/
+/-- For `v > 0` and `0 < q < 1`, `Tri(v, q)` is extended-regular (`IsRegular`), by
+`SingleItemPricing.isRegular_triLaw` and `extended_regular_of_raw`. -/
 theorem isRegular_triLaw {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) :
     IsRegular (triLaw v q) := by
   rw [triLaw_eq_canonical hv hq0 hq1]
   exact extended_regular_of_raw (SingleItemPricing.triLaw_Iio_zero _)
     (SingleItemPricing.isRegular_triLaw _)
 
-/-- The extended revenue curve of `Tri(v, q)` on `[0, 1]` is the triangle
-`min (v * x) (v * q * (1 - x) / (1 - q))`, transported from `SingleItemPricing.revenueCurve_triLaw`
-on `(0, 1]` and identified as `0` at `x = 0` from the high-price limit. -/
+/-- For `v > 0`, `0 < q < 1` and `0 ≤ x ≤ 1`, the extended revenue curve of `Tri(v, q)` at `x` is
+`min (v * x) (v * q * (1 - x) / (1 - q))`. At positive quantiles this follows from
+`SingleItemPricing.revenueCurve_triLaw`; at zero it follows from the high-price limit. -/
 theorem triLaw_revenueCurve {v q x : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1)
     (hx : x ∈ Icc (0 : ℝ) 1) :
     revenueCurve (triLaw v q) x = min (v * x) (v * q * (1 - x) / (1 - q)) := by
