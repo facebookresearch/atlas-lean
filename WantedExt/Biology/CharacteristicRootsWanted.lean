@@ -25,8 +25,9 @@ open MeasureTheory
 noncomputable def complexZeroExtension (K : ℝ → ℝ) : ℝ → ℂ :=
   (Set.Ici (0 : ℝ)).indicator (fun t => (K t : ℂ))
 
-/-- A root of the characteristic equation within the Laplace transform's domain of
-absolute convergence. -/
+/-- A characteristic root: for `K : ℝ → ℝ` and real `β`, `V`, `μ`, `k₁`, `k₂`, `γ`, a complex number
+`z` such that the one-sided Laplace transform `L[K]` of `complexZeroExtension K` converges
+absolutely at `(μ + z) / V` and `z - (k₁ - γ) - k₂ (β / V) L[K]((μ + z) / V) = 0`. -/
 def IsCharacteristicRoot (K : ℝ → ℝ) (β V μ k₁ k₂ γ : ℝ) (z : ℂ) : Prop :=
   LaplaceConvergent (complexZeroExtension K) (((μ : ℂ) + z) / (V : ℂ)) ∧
     z - ((k₁ - γ : ℝ) : ℂ) - ((k₂ * (β / V) : ℝ) : ℂ) *
