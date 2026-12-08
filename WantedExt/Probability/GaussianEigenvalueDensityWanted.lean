@@ -61,11 +61,11 @@ noncomputable def gaussianEigenvalueNormalizer (β : ℝ) (N : ℕ) : ℝ :=
     (∏ j : Fin N, Real.Gamma (1 + ((j : ℕ) + 1 : ℝ) * β / 2) /
       Real.Gamma (1 + β / 2)) / (N.factorial : ℝ)
 
-/-- The indicator of the strict Weyl chamber times the scaled Gaussian `β`-ensemble
-weight: `betaEnsembleWeight β N` divided by `gaussianEigenvalueNormalizer β N`. Under the
-hypotheses of `joint_eigenvalue_density_gaussian` (`N ≥ 1`, `β ∈ {1, 2}`) this is the
-normalized ordered eigenvalue density; for other parameters it is just this
-chamber-supported function. -/
+/-- Let `Z` be `gaussianEigenvalueNormalizer β N`. Off the strict Weyl chamber the function is zero.
+On the chamber it is `betaEnsembleWeight β N` times the reciprocal of `max(Z, 0)` in the extended
+nonnegative reals, where the reciprocal of zero is infinity and zero times infinity is zero. Under
+the hypotheses of `joint_eigenvalue_density_gaussian` (`N ≥ 1`, `β ∈ {1, 2}`) this is the normalized
+ordered eigenvalue density; for other parameters it is just this chamber-supported function. -/
 noncomputable def gaussianEigenvalueDensity (β : ℝ) (N : ℕ) (x : Fin N → ℝ) : ℝ≥0∞ :=
   (strictWeylChamber N).indicator
     (fun y => (ENNReal.ofReal (gaussianEigenvalueNormalizer β N))⁻¹ *
