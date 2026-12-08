@@ -16,14 +16,20 @@ import Mathlib.LinearAlgebra.Prod
 import Mathlib.Algebra.Homology.Embedding.CochainComplex
 
 /-!
-# Zero-extension comparison across independent index and category worlds
+# Zero-extension comparison for small and lifted integer modules
 
-Integer modules with small carriers form the fixed target category. The degree
-index is lifted to universe three, independently of that category. Extension
-along `n ↦ n+1` keeps a nonzero degree-zero integer term at the lifted degree one.
-Its native degree chart defines the input before the functor comparison is used.
-The comparison preserves this coordinate, and the extended multiplication-by-three
-map sends the same input to three. The complete naturality square retains this map.
+The in-image clauses instantiate `mapHomologicalComplexExtendIso_hom_app_f`
+for the identity functor on `ModuleCat.{0} ℤ` and for the nonidentity functor
+`doubleFunctor ⋙ ModuleCat.uliftFunctor.{1, 0} ℤ` from small integer modules
+to `ModuleCat.{1} ℤ`. The degree index is independently lifted to universe
+three. Native extension charts choose the integer input and the nonzero
+two-coordinate input before either comparison is used.
+
+The multiplication-by-three and generic naturality clauses record fixture
+behavior and standard naturality. At degree `-1`, outside the natural-to-integer
+embedding, native extension and zero preservation give zero source and target
+objects. The charted morphism equality there follows from uniqueness out of a
+zero object.
 -/
 
 noncomputable section
@@ -83,8 +89,32 @@ private abbrev extendedTriple : K.extend embedding ⟶ K.extend embedding :=
 private abbrev coordinateTriple : Z ⟶ Z :=
   chart.inv ≫ extendedTriple.f degree ≫ chart.hom
 
-/-- The large-index comparison preserves the independently charted nonzero input,
-and its full naturality square preserves the actual multiplication-by-three map. -/
+private theorem coordinateTriple_eq_triple : coordinateTriple = triple := by
+  have hf : extendedTriple.f degree = chart.hom ≫ φ.f 0 ≫ chart.inv :=
+    HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
+  have hterm : chart.inv ≫ extendedTriple.f degree ≫ chart.hom = φ.f 0 := by
+    let c := K.extendXIso embedding (i := 0) (i' := degree) rfl
+    let m := φ.f 0
+    have hc : c.inv ≫ c.hom = (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0) := c.inv_hom_id
+    have hleft : c.inv ≫ (c.hom ≫ (m ≫ c.inv)) = m ≫ c.inv :=
+      (Category.assoc c.inv c.hom (m ≫ c.inv)).symm.trans
+        ((congrArg (fun a : K.X 0 ⟶ K.X 0 => a ≫ (m ≫ c.inv)) hc).trans
+          (Category.id_comp (m ≫ c.inv)))
+    have hright : (m ≫ c.inv) ≫ c.hom = m :=
+      (Category.assoc m c.inv c.hom).trans
+        ((congrArg (fun a : K.X 0 ⟶ K.X 0 => m ≫ a) hc).trans
+          (Category.comp_id m))
+    have hf' : extendedTriple.f degree = c.hom ≫ m ≫ c.inv := hf
+    exact (congrArg
+        (fun a : (K.extend embedding).X degree ⟶ (K.extend embedding).X degree =>
+          c.inv ≫ a ≫ c.hom) hf').trans
+      ((congrArg (fun a : K.X 0 ⟶ (K.extend embedding).X degree => a ≫ c.hom)
+        hleft).trans hright)
+  exact hterm.trans (ChainComplex.single₀_map_f_zero triple)
+
+/-- The first clause uses the public comparison on a charted integer input.
+The other clauses record the multiplication-by-three fixture and the standard
+naturality equation of the comparison as a natural isomorphism. -/
 example :
     coordinateComparison.hom (1 : ℤ) = (1 : ℤ) ∧
       coordinateTriple.hom (1 : ℤ) = (3 : ℤ) ∧
@@ -100,28 +130,7 @@ example :
       (congrArg
         (fun z : (mappedK.extend embedding).X degree ⟶ Z => mappedChart.inv ≫ z) hc).trans
         mappedChart.inv_hom_id
-  have htriple : coordinateTriple = triple := by
-    have hf : extendedTriple.f degree = chart.hom ≫ φ.f 0 ≫ chart.inv :=
-      HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
-    have hterm : chart.inv ≫ extendedTriple.f degree ≫ chart.hom = φ.f 0 := by
-      let c := K.extendXIso embedding (i := 0) (i' := degree) rfl
-      let m := φ.f 0
-      have hc : c.inv ≫ c.hom = (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0) := c.inv_hom_id
-      have hleft : c.inv ≫ (c.hom ≫ (m ≫ c.inv)) = m ≫ c.inv :=
-        (Category.assoc c.inv c.hom (m ≫ c.inv)).symm.trans
-          ((congrArg (fun a : K.X 0 ⟶ K.X 0 => a ≫ (m ≫ c.inv)) hc).trans
-            (Category.id_comp (m ≫ c.inv)))
-      have hright : (m ≫ c.inv) ≫ c.hom = m :=
-        (Category.assoc m c.inv c.hom).trans
-          ((congrArg (fun a : K.X 0 ⟶ K.X 0 => m ≫ a) hc).trans
-            (Category.comp_id m))
-      have hf' : extendedTriple.f degree = c.hom ≫ m ≫ c.inv := hf
-      exact (congrArg
-          (fun a : (K.extend embedding).X degree ⟶ (K.extend embedding).X degree =>
-            c.inv ≫ a ≫ c.hom) hf').trans
-        ((congrArg (fun a : K.X 0 ⟶ (K.extend embedding).X degree => a ≫ c.hom)
-          hleft).trans hright)
-    exact hterm.trans (ChainComplex.single₀_map_f_zero triple)
+  have htriple : coordinateTriple = triple := coordinateTriple_eq_triple
   refine ⟨?_, ?_, comparison.hom.naturality φ⟩
   · rw [hcoordinate]
     rfl
@@ -185,9 +194,9 @@ example : (F.map triple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) ∧
     have hfirst := congrArg (fun x : V => x.down.1) (hvalue.symm.trans h)
     norm_num [unitPair] at hfirst
 
-/-- The canonical extension comparison is exercised by a nonidentity functor
-from small modules to a strictly larger module-category universe, with the
-complex degree index lifted independently to universe three. -/
+/-- The first clause uses the public comparison for the nonidentity functor
+between the two module-category universes. The remaining clauses record the
+multiplication-by-three fixture and standard naturality. -/
 example : coordinateComparison.hom unitPair = unitPair ∧
     (F.map coordinateTriple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) ∧
     (F.mapHomologicalComplex (ComplexShape.down ℕ) ⋙ embedding.extendFunctor D).map φ ≫
@@ -200,24 +209,8 @@ example : coordinateComparison.hom unitPair = unitPair ∧
     exact (congrArg
       (fun z : (mappedK.extend embedding).X degree ⟶ V => mappedChart.inv ≫ z) hc).trans
       mappedChart.inv_hom_id
-  have htriple : coordinateTriple = triple := by
-    let c := K.extendXIso embedding (i := 0) (i' := degree) rfl
-    let m := φ.f 0
-    have hc : c.inv ≫ c.hom = (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0) := c.inv_hom_id
-    have hleft : c.inv ≫ (c.hom ≫ (m ≫ c.inv)) = m ≫ c.inv :=
-      (Category.assoc c.inv c.hom (m ≫ c.inv)).symm.trans
-        ((congrArg (fun a : K.X 0 ⟶ K.X 0 => a ≫ (m ≫ c.inv)) hc).trans
-          (Category.id_comp (m ≫ c.inv)))
-    have hright : (m ≫ c.inv) ≫ c.hom = m :=
-      (Category.assoc m c.inv c.hom).trans
-        ((congrArg (fun a : K.X 0 ⟶ K.X 0 => m ≫ a) hc).trans (Category.comp_id m))
-    have hf : extendedTriple.f degree = c.hom ≫ m ≫ c.inv :=
-      HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
-    exact (congrArg
-      (fun a : (K.extend embedding).X degree ⟶ (K.extend embedding).X degree =>
-        c.inv ≫ a ≫ c.hom) hf).trans
-      ((congrArg (fun a : K.X 0 ⟶ (K.extend embedding).X degree => a ≫ c.hom) hleft).trans
-        (hright.trans (ChainComplex.single₀_map_f_zero triple)))
+  have htriple : coordinateTriple = triple :=
+    MathlibExtTest.MapExtendIndependentWorlds.coordinateTriple_eq_triple
   refine ⟨?_, ?_, comparison.hom.naturality φ⟩
   · rw [hcoordinate]
     rfl
@@ -254,9 +247,8 @@ private abbrev outsideComparison : (0 : D) ⟶ (0 : D) :=
     ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).hom.app outsideK).f (-1) ≫
       outsideTargetChart.hom
 
-/-- The negative degree is genuinely outside the natural-to-integer embedding.
-The actual nonidentity functor comparison is transported through independently
-proved zero-object coordinates there. -/
+/-- Native zero extension vanishes at the negative degree outside the embedding.
+The charted morphism equality follows from uniqueness out of a zero object. -/
 example : (∀ n : ℕ, ComplexShape.embeddingUpNat.f n ≠ (-1 : ℤ)) ∧
     outsideComparison = (𝟙 (0 : D) : (0 : D) ⟶ (0 : D)) := by
   exact ⟨outside_not_in_image, (Limits.isZero_zero D).eq_of_src _ _⟩
