@@ -194690,6 +194690,7 @@
 "WantedExt.Physics.causalSusceptibility_upperHalfPlane": "b01ef04f9ef972da",
 "WantedExt.Physics.central_pressure_lower_bound": "3fb27d2325254344",
 "WantedExt.Physics.circular_couette_flow": "0b5e52f5837bf6b8",
+"WantedExt.Physics.complex_velocity_potential": "a5e01f7b0c2c9e44",
 "WantedExt.Physics.compton_scattering_energy": "67848dd11e4de7ba",
 "WantedExt.Physics.coordChristoffel": "3718ab3d88e6f6de",
 "WantedExt.Physics.coordKretschmann": "9af9125c44d5fd53",
