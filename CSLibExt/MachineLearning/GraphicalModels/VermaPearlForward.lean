@@ -83,8 +83,8 @@ theorem DSeparatedPa.symm {V : Type*} {Pa : V → Finset V} {X Y Z : Set V}
 
 -- Adjacent vertices are never d-separated (Lemma 1, (1) => (2)); no acyclicity needed
 /-- **Adjacent nodes are never d-separated in a structure.** In any structure given by finite parent
-sets, if $u$ and $w$ are adjacent then $\{u\}$ and $\{w\}$ are not d-separated by any conditioning
-set $Z$.
+sets, if $u$ and $w$ are adjacent ($u \in \mathrm{Pa}(w)$ or $w \in \mathrm{Pa}(u)$) then $\{u\}$
+and $\{w\}$ are not d-separated by any conditioning set $Z$.
 
 Source: T. S. Verma and J. Pearl, "On the equivalence of causal models", arXiv:1304.1108, Lemma 1,
 (1) implies (2), for a DAG. Its proof sketch: "That (1) implies (2) follows from the fact that a
