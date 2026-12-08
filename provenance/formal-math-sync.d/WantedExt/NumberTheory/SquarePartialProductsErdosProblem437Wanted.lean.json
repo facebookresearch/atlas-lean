@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SquarePartialProductsErdosProblem437Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "edda74765edf686df6b404d506671e8f954540e9506c6c93c2b59cc749ec445e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "51c45e8f605df2e5785090655e484deeea968a0a9a71e791df28a3cd386c72e1"}
+  ]
+}

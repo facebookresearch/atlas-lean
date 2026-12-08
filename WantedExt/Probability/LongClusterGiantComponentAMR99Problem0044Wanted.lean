@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.LongClusterGiantComponentAMR99Problem0044Wanted
 /-!
 Source: I. Benjamini, Coarse Geometry and Randomness (Saint-Flour lecture notes 2011; Lecture Notes
 in Mathematics 2100, Springer 2013), Open problem 11.7, PDF p. 86. UnsolvedMath record UM-10000044
-(`AMR-099-0044`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-099-0044`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Expander' and 'with high probability' only make sense for sequences: the graphs are `(b,
 d)`-expanders (maximum degree at most `d`, every set `S` of at most half of the vertices has at

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NonconjugateMaximalSubgroupProductsKourovka10Problem34Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e30dce1cbed066b83c34087d58816a62f28c7ae23cc31c7a1e17184d01441c1c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d58db6966c2fd42adcd522f4da9ef1d8fd4c290afb0149820afaa8cde0bf52dd"}
+  ]
+}

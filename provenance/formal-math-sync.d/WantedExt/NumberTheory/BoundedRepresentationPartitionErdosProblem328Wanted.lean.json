@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BoundedRepresentationPartitionErdosProblem328Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c72b62cedc7a634b6cc00731f27a2d131b58b9fcc70dcb07c1681a523fba4821", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "81ace3189f353f9998c1e736574ac2dcdcbd375cb2a4eff331a672df1989c93c"}
+  ]
+}
