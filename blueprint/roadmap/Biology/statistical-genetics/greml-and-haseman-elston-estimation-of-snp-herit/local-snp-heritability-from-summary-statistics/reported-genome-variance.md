@@ -1,4 +1,6 @@
 # Reported Genome Variance
 
-The source's approximate genome-wide variance, not an exact variance of `truncatedForm`.
-The factor `2k / (n-k)²` is the corrected single-locus null variance.
+For `n m k : ℕ`, the number `(n / (n - m k))² · m · heritabilityVariance n k 0`, which equals
+`(n / (n - m k))² · 2 m k / (n - k)²` when `n ≠ 0` (division by `0` read as `0`). Shi, Kichaev and
+Pasaniuc give this expression as an approximation of the variance of their genome-wide estimate
+(their Equation 13); it is not an exact variance.
