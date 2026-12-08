@@ -190827,6 +190827,7 @@
 "WantedExt.Biology.ExpectedAdditiveFractionWanted.neutralExpectation": "44673602744d2f2d",
 "WantedExt.Biology.ExpectedAdditiveFractionWanted.neutralNormalizer": "11d2c1e08cbdbff6",
 "WantedExt.Biology.ExpectedAdditiveFractionWanted.uniformExpectation": "3080760ddffcdec7",
+"WantedExt.Biology.ExpectedCodonUsageEntropyWanted.expected_codon_usage_entropy": "59890397c1acdb66",
 "WantedExt.Biology.ExponentiallyScaledOddsWanted.Classification": "419714a6ec06e1a8",
 "WantedExt.Biology.ExponentiallyScaledOddsWanted.EvidenceKind": "d74786b8f3286040",
 "WantedExt.Biology.ExponentiallyScaledOddsWanted.classify": "42f56343e26015d3",

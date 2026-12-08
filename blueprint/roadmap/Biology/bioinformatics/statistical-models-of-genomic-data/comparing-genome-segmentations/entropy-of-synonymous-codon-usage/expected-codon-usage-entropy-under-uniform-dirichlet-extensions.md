@@ -22,7 +22,7 @@ For the discrete partition $\beta=\mathcal D$ (all $|B|=1$) this reduces to $\ma
 
 Aggregation property of the Dirichlet law: if $Y\sim\mathrm{Dirichlet}(1,\dots,1)$ on $a$ coordinates and $Z=\sum_{j\in J}Y_j$ with $|J|=b$, then $Z\sim\mathrm{Beta}(b,a-b)$ (via the Gamma construction $Y_j=G_j/\sum G_i$). Using $\mathbb E[Z\log Z]=\frac{b}{a}\big(\psi(b+1)-\psi(a+1)\big)$ and $\psi(n+1)=\xi_n-\gamma$, one gets $\mathbb E[-Z\log Z]=\frac{b}{a}(\xi_a-\xi_b)$. Applying this to each $B\subseteq A$ with $a=|A|$, $b=|B|$, weighting by $q_A$, and summing yields the theorem. The corollary adds the deterministic terms $h(\alpha,q)$ and $\sum_A q_A\log N^\beta(A)$. The paper complements this with an Azuma–Hoeffding lower-tail bound for $\Delta^q(\beta,P)$ along dyadic refinements (Theorem 4), but notes that for bacterial genomes the bound is too loose for practical use (Remark 9).
 
-## Depends on
+Statement prerequisites:
 
 - [Entropy deficit of codon usage as a Kullback divergence](entropy-deficit-of-codon-usage-as-a-kullback-divergence.md)
 - [Dirichlet distribution](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
