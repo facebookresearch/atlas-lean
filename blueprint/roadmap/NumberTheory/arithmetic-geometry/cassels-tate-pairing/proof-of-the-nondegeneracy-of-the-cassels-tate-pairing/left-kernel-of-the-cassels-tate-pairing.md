@@ -41,7 +41,8 @@ divisible group, such an element lies in its maximal divisible subgroup.
 - [The Cassels–Tate pairing on a class divisible by m](cassels-tate-pairing-on-classes-divisible-by-m.md), for the left arrow
 - [The Cassels–Tate pairing and the Poitou–Tate pairing](cassels-tate-and-poitou-tate-pairings.md), for the right square
 - [Poitou–Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-duality.md), for the right arrow
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for $\text{Ш}(K, A)(m) = \text{Ш}_S(K, A)(m)$ (its item 4) and the structure of $\text{Ш}(K, A)(\ell)$ (its item 3)
+- [The m-primary Shafarevich–Tate and Selmer groups do not depend on S](../selmer-and-shafarevich-tate-groups/shafarevich-tate-group-does-not-depend-on-s.md), for $\text{Ш}(K, A)(m) = \text{Ш}_S(K, A)(m)$
+- [Finiteness of the Selmer groups](../selmer-and-shafarevich-tate-groups/finiteness-of-selmer-groups.md), for the structure of $\text{Ш}(K, A)(m)$ (its item 3)
 
 ## Sources
 

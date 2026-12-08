@@ -29,7 +29,8 @@ coefficient pairings. Either way the kernels are the same.
 
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
 - [The Weil pairing through a Poincaré divisor](../construction-of-the-cassels-tate-pairing/weil-pairing-through-a-poincare-divisor.md), for the cup product
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for the local groups and the Kummer sequences
+- [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for the local groups
+- [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md), for the Kummer sequences
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
 
 ## Proof depends on
@@ -38,7 +39,7 @@ coefficient pairings. Either way the kernels are the same.
 - [The Cassels–Tate pairing does not depend on m](../construction-of-the-cassels-tate-pairing/independence-of-m-in-the-cassels-tate-pairing.md), for the computation with $M$
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](../construction-of-the-cassels-tate-pairing/bilinearity-of-the-weil-pairing.md), for $e_M(x, x') = e_m(nx, x')$ (its item 3)
 - [The Weil pairing and the Cartier duality of A[m] and its dual](../construction-of-the-cassels-tate-pairing/weil-pairing-and-cartier-duality.md), for the vanishing of the cup product of Kummer images (its item 2)
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for the local triviality of $a_1$ at almost all places (its item 1)
+- [A class in H¹(K, A) is locally trivial at almost all places](../selmer-and-shafarevich-tate-groups/local-triviality-almost-everywhere.md), for the local triviality of $a_1$ at almost all places
 
 ## Sources
 
