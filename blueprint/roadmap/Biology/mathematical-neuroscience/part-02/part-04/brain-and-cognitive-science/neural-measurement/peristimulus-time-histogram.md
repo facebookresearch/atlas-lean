@@ -12,14 +12,6 @@ For a partition of the observation window, the sum of the bar areas is the mean 
 
 **Example.** Four trials contribute $0,1,2,1$ spikes in the same 50 ms bin. The height is $20$ spikes/s; its area is one spike per trial. The fraction of trials with at least one spike is instead $3/4$. No Poisson assumption enters any of these calculations.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics* (Cambridge University Press, 2014), [§7.2.2, Eq. (7.6)](https://neuronaldynamics.epfl.ch/online/Ch7.S2.html).

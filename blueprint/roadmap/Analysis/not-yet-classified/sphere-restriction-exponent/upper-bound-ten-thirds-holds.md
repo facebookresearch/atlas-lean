@@ -1,6 +1,6 @@
 # Upper Bound Ten Thirds holds
 
-Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
+The statement that Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
 
 ## Sources
 
