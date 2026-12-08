@@ -3,12 +3,11 @@
 Let $A$ be an algorithm defined on samples of every size $m - 1$ and $m$ (with $A$ on the empty sample defined when
 $m = 1$). It has uniform stability $\beta$ with respect to a loss $\ell$ if for every sample $S$ of size $m$, every $i$ and
 every $z$, $\lvert \ell(A_S, z) - \ell(A_{S \setminus i}, z) \rvert \le \beta$, where $S \setminus i$ removes the $i$-th point.
-If moreover $0 \le \ell(A_S, z) \le M$, then for every $\delta \in (0,1)$, with probability at least $1 - \delta$ over
-$S \sim D^m$, $R(A_S) \le R_{\mathrm{emp}}(A_S) + 2\beta + (4m\beta + M)\sqrt{\ln(1/\delta)/(2m)}$ (Bousquet and Elisseeff,
-Theorem 12, inequality (11)); the leave-one-out estimate satisfies the analogous bound (12). Deletion stability is distinct from
-replace-one stability and from expectation bounds.
+Assume this deletion-stability condition. For each training size $k\in\{m-1,m\}$, suppose $(T,z)\mapsto\ell(A_T,z)$ is jointly measurable and takes values in $[0,M]$. For $S=(z_1,\ldots,z_m)\sim D^m$ and $0<\delta<1$, put $t=(4m\beta+M)\sqrt{\ln(1/\delta)/(2m)}$. Then $\Pr[R(A_S)\le R_{\mathrm{emp}}(A_S)+2\beta+t]\ge 1-\delta$ and, separately, $\Pr[R(A_S)\le R_{\mathrm{loo}}(S)+\beta+t]\ge 1-\delta$, where $R_{\mathrm{loo}}(S)=m^{-1}\sum_{i=1}^{m}\ell(A_{S\setminus i},z_i)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Expected risk](../risk.md)
 - [Empirical risk](../empirical-risk.md)
