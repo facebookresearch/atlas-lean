@@ -480,10 +480,10 @@ private lemma lineSubgroup_ne_top (m : ℕ) :
 end Counterexample
 
 /--
-**Finite p-groups without a generating set of elements of equal order.** For some odd prime $p$
-there is a finite $p$-group $G$ such that no generating set of $G$ consists of elements that all
-have the same order. This answers Kourovka Problem 11.6 (Bagiński) in the negative (O'Brien,
-Scoppola and Vaughan-Lee).
+**Negation of Kourovka 11.6 on equal-order generating sets of odd $p$-groups, as a statement.** For
+some odd prime $p$ there is a finite $p$-group $G$ such that no generating set of $G$ consists of
+elements that all have the same order. This answers Kourovka Problem 11.6 (Bagiński) in the negative
+(O'Brien, Scoppola and Vaughan-Lee).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
 Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.6
