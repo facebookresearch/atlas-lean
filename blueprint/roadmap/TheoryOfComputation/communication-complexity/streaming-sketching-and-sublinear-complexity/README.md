@@ -17,5 +17,5 @@ One-way communication complexity and the streaming space lower bounds it gives (
 - [One-way randomized protocol](is-one-way-randomized.md)
 - [One-way cost of a randomized protocol](rand-one-way-cost.md)
 - [Randomized promise accuracy](is-accurate-on.md)
-- [Randomized one-way complexity `R_ε^→(f, D)`](one-way-rand-complexity.md)
+- [Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$](one-way-rand-complexity.md)
 - [Optimal one-way protocols exist](exists-one-way-optimal.md)
