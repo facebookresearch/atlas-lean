@@ -1,3 +1,4 @@
 # Frequency-domain connectivity measures
 
-- [Information partial directed coherence and mutual information rate](information-partial-directed-coherence-and-mutual-information-rate.md)
+- [Information PDC as a coherence and its MIR](information-pdc-as-a-coherence-and-its-mir.md)
+- [Information DTF as a coherence and its MIR](information-dtf-as-a-coherence-and-its-mir.md)
