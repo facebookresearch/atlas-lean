@@ -1,10 +1,10 @@
 # Quasipolynomial diameter bound for transitive permutation groups
 
-Every transitive permutation group $G \le S_n$ ($n \ge 3$) satisfies the quasipolynomial diameter bound $\mathrm{diam}(G) \le \exp\bigl(C (\log n)^4 \max(1, \log \log n)\bigr)$ for an absolute constant $C > 0$.
+Every transitive permutation group $G \le S_n$ ($n \ge 3$) satisfies the quasipolynomial diameter bound $\mathrm{diam}(G) \le \exp\bigl(C (\log n)^4 \log \log n\bigr)$ for an absolute constant $C > 0$.
 
 There exists an absolute constant $C > 0$ such that for every integer $n \ge 3$ and every transitive permutation group $G \le S_n$,
 
-$$\mathrm{diam}(G) \le \exp\!\left(C (\log n)^4 \max(1, \log \log n)\right).$$
+$$\mathrm{diam}(G) \le \exp\!\left(C (\log n)^4 \log \log n\right).$$
 
 This follows directly by substituting the Helfgott–Seress quasipolynomial bound for $\mathrm{diam}(A_k)$ ($k \le n$) into the Babai–Seress reduction $\mathrm{diam}(G) \le \exp(O((\log n)^3)) \cdot M(G)$ for transitive permutation groups.
 

@@ -1,12 +1,10 @@
 # Helfgott's polylogarithmic diameter bound for $\mathrm{SL}_3(\mathbb{F}_p)$
 
-There exists an absolute constant $C > 0$ such that for every prime $p$, the worst-case Cayley diameter of $\mathrm{SL}_3(\mathbb{F}_p)$ satisfies $\mathrm{diam}(\mathrm{SL}_3(\mathbb{F}_p)) \le (\log |\mathrm{SL}_3(\mathbb{F}_p)|)^C$.
+There exist absolute constants $C, c > 0$ such that for every prime $p$, the worst-case Cayley diameter of $\mathrm{SL}_3(\mathbb{F}_p)$ satisfies $\mathrm{diam}(\mathrm{SL}_3(\mathbb{F}_p)) \le C (\log |\mathrm{SL}_3(\mathbb{F}_p)|)^c$.
 
-There exists an absolute constant $C > 0$ such that for every prime $p$, the worst-case Cayley diameter of $\mathrm{SL}_3(\mathbb{F}_p)$ (and hence of $\mathrm{PSL}_3(\mathbb{F}_p)$) satisfies
+There exist absolute constants $C, c > 0$ such that for every prime $p$, the worst-case Cayley diameter of $\mathrm{SL}_3(\mathbb{F}_p)$ (and hence of $\mathrm{PSL}_3(\mathbb{F}_p)$) satisfies
 
-$$\mathrm{diam}\bigl(\mathrm{SL}_3(\mathbb{F}_p)\bigr) \le \bigl(\log |\mathrm{SL}_3(\mathbb{F}_p)|\bigr)^C,$$
-
-where $\log$ is the natural logarithm (since $|\mathrm{SL}_3(\mathbb{F}_p)| = p^3(p^2 - 1)(p^3 - 1) \ge 168$ for every prime $p \ge 2$, $\log |\mathrm{SL}_3(\mathbb{F}_p)| > 5.12$ for all primes including $p = 2$). Iterating Helfgott's $\mathrm{SL}_3(\mathbb{F}_p)$ product theorem grows any symmetric generating set past $|\mathrm{SL}_3(\mathbb{F}_p)|^{1 - \delta}$ in polylogarithmically many steps, after which Landazuri–Seitz quasirandomness and Nikolov–Pyber triple-product covering cover the entire group in three more steps.
+$$\mathrm{diam}\bigl(\mathrm{SL}_3(\mathbb{F}_p)\bigr) \le C\bigl(\log |\mathrm{SL}_3(\mathbb{F}_p)|\bigr)^c.$$
 
 ## Depends on
 

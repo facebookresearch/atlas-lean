@@ -8,8 +8,6 @@ $$\mathrm{diam}(G) \le \exp\!\left(C (\log n)^3\right) \cdot M(G),$$
 
 where $M(G) = \mathrm{diam}(A_k)$ if $A_k$ ($k \ge 5$) is the largest alternating composition factor of $G$, and $M(G) = 1$ if $G$ has no alternating composition factor of degree at least $5$.
 
-In particular, any quasipolynomial (or polynomial) upper bound on $\mathrm{diam}(A_k)$ immediately transfers to a quasipolynomial upper bound on the diameter of every transitive permutation group of degree $n$.
-
 ## Depends on
 
 - [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
