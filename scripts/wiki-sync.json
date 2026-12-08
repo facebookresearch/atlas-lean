@@ -194137,6 +194137,7 @@
 "WantedExt.Physics.isotropic_elastic_moduli": "3f07661200a098af",
 "WantedExt.Physics.jeansPlaneWave": "40133e13960eadde",
 "WantedExt.Physics.jeans_instability": "c3b22790d8a233d8",
+"WantedExt.Physics.josephFormCovariance": "414904163afb94d9",
 "WantedExt.Physics.josephson_phase_equations": "bd52af267bdf3817",
 "WantedExt.Physics.kalman_linearMMSE_optimality": "3e54adc8fb501818",
 "WantedExt.Physics.kelvin_circulation_constant": "77f265fdcab32d02",

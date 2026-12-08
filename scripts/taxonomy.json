@@ -29117,6 +29117,7 @@
   "WantedExt/Physics/HomologyMassLuminosityWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/IsotropicElasticModuliWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/JeansInstabilityWanted": {"to": "Physics/astrophysics", "title": "Galactic dynamics"},
+  "WantedExt/Physics/JosephFormCovarianceWanted": {"to": "Physics/classical-mechanics", "title": "Robot estimation and SLAM"},
   "WantedExt/Physics/JosephsonPhaseEquationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/KalmanLinearMMSEWanted": {"to": "Physics/classical-mechanics", "title": "Robot estimation and SLAM"},
   "WantedExt/Physics/KelvinCirculationWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
