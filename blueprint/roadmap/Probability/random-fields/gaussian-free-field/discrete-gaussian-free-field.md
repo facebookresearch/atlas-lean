@@ -2,7 +2,7 @@
 
 On a finite connected graph $G = (V, E)$ with nonempty boundary $\partial V \subsetneq V$, the zero-boundary discrete Gaussian free field is the centered Gaussian vector on $V_0 = V \setminus \partial V$ with density proportional to $\exp(-\frac{1}{2}\mathcal{E}(h, h))$.
 
-Let $G = (V, E)$ be a finite connected simple graph with conductance weights $c_{xy} = c_{yx} > 0$ on edges $\{x, y\} \in E$, and let $\partial V \subsetneq V$ be a nonempty boundary vertex set with interior $V_0 = V \setminus \partial V$. For functions $f : V \to \mathbb{R}$ vanishing on $\partial V$, define the discrete **Dirichlet energy**
+Let $G = (V, E)$ be a finite connected simple graph with conductance weights $c_{xy} = c_{yx} > 0$ on edges $\{x, y\} \in E$, and let $\partial V \subsetneq V$ be a nonempty boundary vertex set with interior $V_0 = V \setminus \partial V$. In the sum over all pairs, extend the edge conductances by zero off the edges. For functions $f : V \to \mathbb{R}$ vanishing on $\partial V$, define the discrete **Dirichlet energy**
 
 $$
 \mathcal{E}(f, f) := \frac{1}{2} \sum_{x, y \in V} c_{xy} (f(x) - f(y))^2 = \sum_{x \in V_0} f(x) (-\Delta_G f)(x),
