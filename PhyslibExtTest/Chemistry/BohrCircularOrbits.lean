@@ -82,8 +82,8 @@ example :
   have hk : 0 < (2 * 3 ^ 2 / (4 * Real.pi * 5) : ℝ) := by positivity
   convert (bohr_circular_orbits (m := 2) (hbar := 3)
     (k := 2 * 3 ^ 2 / (4 * Real.pi * 5)) (by norm_num) (by norm_num) hk).2.2.2.1
-      2 3 5 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl (2 : ℕ+)
-      using 1 <;> norm_num
+      2 3 5 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) rfl (2 : ℕ+) using 1 <;>
+        norm_num
 
 example (H : QuantumMechanics.HydrogenAtom 3) (hk : 0 < H.k) :
     H.m * (H.k / (2 * (Constants.ℏ : ℝ))) ^ 2 / 2 +
