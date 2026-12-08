@@ -51587,6 +51587,7 @@
 "Cslib.MachineLearning.SufficientInputSubsets.sisCollection_remaining_lt": "c68f3042ff810423",
 "Cslib.MachineLearning.SufficientInputSubsets.sisCollection_sufficient": "6de1572d3d438e71",
 "Cslib.MachineLearning.SufficientInputSubsets.subset_of_mem_chain": "12590e95e5d41876",
+"Cslib.MachineLearning.Tokenization.wordAlignment": "3e99cf20d9efd150",
 "Cslib.MachineLearning.UCB.integral_pullCount_ucb_le": "2fbf09ae3f51237c",
 "Cslib.MachineLearning.UCB.measurable_ucbArm": "3217d4e6a86986c0",
 "Cslib.MachineLearning.UCB.regret_ucb_le": "caef11dbc2ae73af",
