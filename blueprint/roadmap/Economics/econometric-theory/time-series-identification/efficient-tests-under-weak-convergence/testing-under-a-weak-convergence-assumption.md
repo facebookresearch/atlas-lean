@@ -46,11 +46,9 @@ The asymptotic analogues of (5) and (6) are, for every $m \in \mathcal M$:
 
 With $\pi_0 = 0$ and $\mathcal F_S = \{0\}$ these constraints do not bind; with $\pi_0 = \alpha$, (5) and (10) are unbiasedness; with $\mathcal F_S = \{1\}$, (6) and (11) are similarity on $\bar\Theta_0$.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects.
 
