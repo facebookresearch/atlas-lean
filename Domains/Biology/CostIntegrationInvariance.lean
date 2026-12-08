@@ -7,13 +7,24 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
-/-! # Invariance of cost-integrated network metrics under monotone reweighting -/
+/-!
+# Invariance of cost-integrated network metrics under monotone reweighting
+
+Unordered node pairs, pair codes, weights and ranks, the thresholding map keeping
+the pairs of largest weight, cost-integrated metrics and the reweighting of
+association matrices, with the proof that every cost-integrated metric is
+invariant under strictly increasing reweighting.
+
+Source: C. E. Ginestet, T. E. Nichols, E. T. Bullmore and A. Simmons,
+"Brain network analysis: separating cost from topology using cost-integration",
+PLoS ONE 6(7) (2011), e21570, https://doi.org/10.1371/journal.pone.0021570,
+PMCID: PMC3145634.
+-/
 
 @[expose] public section
 
@@ -66,6 +77,43 @@ def reweight (n : ℕ) (h : ℝ → ℝ) (W : Fin n → Fin n → ℝ) :
     Fin n → Fin n → ℝ :=
   fun i j => if i = j then 0 else h (W i j)
 
+private theorem pairWeight_reweight (n : ℕ) (h : ℝ → ℝ) (W : Fin n → Fin n → ℝ)
+    (p : NodePair n) :
+    pairWeight n (reweight n h W) p = h (pairWeight n W p) := by
+  have hne : p.val.1 ≠ p.val.2 := ne_of_lt p.property
+  simp only [pairWeight, reweight, ite_eq_right hne]
+
+private theorem pairRank_reweight (n : ℕ) (W : Fin n → Fin n → ℝ) (h : ℝ → ℝ)
+    (hMono : StrictMono h) (p : NodePair n) :
+    pairRank n (reweight n h W) p = pairRank n W p := by
+  have hw : ∀ q : NodePair n,
+      pairWeight n (reweight n h W) q = h (pairWeight n W q) :=
+    fun q => pairWeight_reweight n h W q
+  unfold pairRank
+  congr 1
+  · congr 1
+    ext q
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [hw p, hw q]
+    exact hMono.lt_iff_lt
+  · congr 1
+    ext q
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [hw q, hw p]
+    exact and_congr hMono.injective.eq_iff Iff.rfl
+
+private theorem thresholdEdges_reweight (n : ℕ) (W : Fin n → Fin n → ℝ)
+    (h : ℝ → ℝ) (hMono : StrictMono h) (t : ℕ) :
+    thresholdEdges n (reweight n h W) t = thresholdEdges n W t := by
+  have hrank : ∀ p : NodePair n,
+      pairRank n (reweight n h W) p = pairRank n W p :=
+    fun p => pairRank_reweight n W h hMono p
+  unfold thresholdEdges
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  rw [hrank p]
+
+set_option linter.unusedVariables false in
 /-- **Cost-integrated network metrics are invariant under monotone reweighting
 (Proposition 1).** Let `W` be the association matrix of a fully weighted
 undirected network on `n ≥ 2` nodes, with `w_{ij} = w_{ji}` and `w_{ii} = 0`.
@@ -81,10 +129,17 @@ Source: C. E. Ginestet, T. E. Nichols, E. T. Bullmore and A. Simmons,
 "Brain network analysis: separating cost from topology using cost-integration",
 PLoS ONE 6(7) (2011), e21570, https://doi.org/10.1371/journal.pone.0021570,
 PMCID: PMC3145634. -/
-public theorem_wanted costIntegrated_reweight_invariant (n : ℕ) (hn : 2 ≤ n)
+public theorem costIntegrated_reweight_invariant (n : ℕ) (hn : 2 ≤ n)
     (W : Fin n → Fin n → ℝ) (hSymm : ∀ i j, W i j = W j i)
     (hDiag : ∀ i, W i i = 0) (h : ℝ → ℝ) (hMono : StrictMono h)
     (T : Finset (NodePair n) → ℝ) (p : PMF (Fin (numPairs n))) :
-    costIntegrated n T (reweight n h W) p = costIntegrated n T W p
+    costIntegrated n T (reweight n h W) p = costIntegrated n T W p := by
+  have hth : ∀ t : ℕ,
+      thresholdEdges n (reweight n h W) t = thresholdEdges n W t :=
+    fun t => thresholdEdges_reweight n W h hMono t
+  unfold costIntegrated
+  apply Finset.sum_congr rfl
+  intro t _
+  rw [hth]
 
 end WantedExt.Biology.CostIntegrationInvarianceWanted
