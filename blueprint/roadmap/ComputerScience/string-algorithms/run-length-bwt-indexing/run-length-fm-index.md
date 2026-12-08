@@ -2,7 +2,9 @@
 
 The *run-length FM-index* of a text $T$ with $r$ BWT runs stores the BWT as the sequence of run letters and run lengths, using $O(r)$ words, together with rank structures over the run heads so that $\mathrm{rank}_c(\mathrm{BWT}, j)$, the number of occurrences of $c$ in $\mathrm{BWT}[1..j]$, is answered by locating the run containing $j$ (a predecessor search over run starts) and adding a partial count. Backward search for a pattern $P$ maintains the interval $[sp, ep]$ of BWT rows whose suffixes start with the current suffix of $P$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Number $r$ of runs in the Burrows–Wheeler transform](../string-attractors-and-repetitiveness-measures/bwt-run-count.md)
 - [Burrows–Wheeler transform](../burrows-wheeler-transform-and-fm-index/bwt.md)
