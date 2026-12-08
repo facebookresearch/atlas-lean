@@ -10,12 +10,14 @@ variance is $0$ at $t = 0$ and tends to $\sigma^2/(2\theta)$.
 The decomposition holds because the pathwise solution is affine in the starting value with coefficient
 $e^{-\theta t}$; the law of $Y$ is that of the Ornstein–Uhlenbeck process started at zero.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pathwise solution of the Langevin equation](ou-path-solution.md)
 - [Ornstein–Uhlenbeck process started at zero](is-ornstein-uhlenbeck-from-zero.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The pathwise Langevin solution is an Ornstein–Uhlenbeck process](is-ornstein-uhlenbeck-from-zero-ou-path.md), for $Y$
 - [One-time law of the Ornstein–Uhlenbeck process from zero](has-law-eval.md), for the variance
