@@ -15,28 +15,15 @@ two if $\operatorname{sign}\det M(x) = (-1)^{s+1}$ at some positive equilibrium 
 
 **Corollary.** Assume the semiflow is [dissipative](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/dissipative.md) and no class $P_c$ with
 $P_c^+ \ne \emptyset$ contains boundary equilibria. If $\operatorname{sign}\det M(x) = (-1)^s$ for
-all $x \in \mathbb{R}^n_{>0}$ (for instance, for injective networks), then every class with
+all $x \in \mathbb{R}^n_{>0}$, then every class with
 $P_c^+ \ne \emptyset$ contains exactly one positive equilibrium, and it is
 [nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md).
 
-## Depends on
+## Remarks
 
-- [Uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md)
-- [Multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md)
-- [M](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/m.md)
-- [Dissipative](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/dissipative.md)
-- [Nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md)
+The source states the result as Corollary 1 (Unique equilibria) of Conradi, Feliu, Mincheva and Wiuf (2017): "Assume that the assumptions of Theorem 1 hold and that … for all …. Then there is exactly one positive equilibrium in each stoichiometric compatibility class. Further, this equilibrium is non-degenerate." (formulas elided; they are $\operatorname{sign}(\det(M(x))) = (-1)^s$ and $x \in \mathbb{R}^n_{>0}$). Its Theorem 1 begins "Assume the reaction rate functions fulfil Eq (2)", and its Eq (2) (display elided) is $v_j(x)=0 \Leftrightarrow x_i=0$ for some $i$ such that $\alpha_{ij}>0$.
 
-## Expansion
-
-The hypothesis on $\det M$ holds at every positive point, so in particular at every positive
-equilibrium of every class; applying the uniqueness criterion to each class with
-$P_c^+ \ne \emptyset$ gives the conclusion. Both criteria come from the Brouwer degree of
-$\varphi_c$ on a bounded neighbourhood of the compact absorbing set inside $P_c$: dissipativity and
-the absence of boundary equilibria force the degree to be $(-1)^s$, and the degree is the sum of
-$\operatorname{sign}\det M(x^*)$ over the nondegenerate zeros. A sign that holds on all of
-$\mathbb{R}^n_{>0}$ needs no knowledge of where the equilibria are, which is what makes the
-corollary checkable from the rate functions alone; injective networks are the classical case.
+The source's claims beyond the statement above. Conradi, Feliu, Mincheva and Wiuf (2017), section "Theory", after Theorem 1: "In particular, this is the case for injective networks, where … for all … [13]" (formulas elided; they are $\operatorname{sign}(\det(M(x))) = (-1)^s$ and $x \in \mathbb{R}^n_{>0}$; italics not reproduced).
 
 ## Sources
 
