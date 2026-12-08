@@ -1,3 +1,4 @@
 # Gaps At Most
 
-The next occurrence, possibly after crossing the boundary, leaves at most `bound` symbols.
+After each occurrence of `a` in `w`, read circularly, the next occurrence of `a`, possibly
+after crossing the end of the list, comes after at most `bound` other symbols.

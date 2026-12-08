@@ -1,4 +1,6 @@
 # Run Work
 
-Work follows the same searches, bottlenecks, and augmentations as `EdmondsKarp.run`.
-It measures the mathematical matrix algorithm, rather than execution of its flow closures.
+The operation count of `EdmondsKarp.run` with the given fuel, from the given flow: it follows
+the same searches, bottlenecks and augmentations, and adds `searchWork` for every round that runs a
+search and `pathWork` for every augmenting path found. It counts the matrix operations of the
+mathematical algorithm, not the evaluation of the implementation's flow closures.

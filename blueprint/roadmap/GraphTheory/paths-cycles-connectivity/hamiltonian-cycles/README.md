@@ -4,7 +4,7 @@
 - [A cyclic listing of the vertices gives a Hamiltonian cycle](of-cyclic-list.md)
 - [Ore's theorem](ore.md)
 - [Prism-Hamiltonicity conjecture for 3-connected planar graphs](conjecture.md)
-- [Špacapan's counterexample to prism-Hamiltonicity](conjecture-refuted.md)
+- [Negation of prism-Hamiltonicity for 3-connected planar graphs, as a statement](conjecture-refuted.md)
 - [Edges of the complete graph](complete-edges.md)
 - [Total weight of an edge set](weight.md)
 - [Spanning tree within an edge set](is-spanning-tree-in.md)

@@ -25,7 +25,7 @@ namespace MathlibExt.Geometry.DiameterPairsCountErdosProblem223Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #223, https://www.erdosproblems.com/223 (status
-SOLVED). UnsolvedMath record UM-30006775 (`EP-223`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006775 (`EP-223`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Counts are of ordered pairs of distinct points at distance `1`, twice the number of pairs, so the
 statements read `2 n`, `2 (2n - 2)` and `2 ((p - 1) / (2p) ± ε) n²`. The answer has three targets:

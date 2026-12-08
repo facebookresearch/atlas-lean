@@ -3,7 +3,6 @@
 Circular words containing every word of a given length exactly once, as Hamiltonian and Eulerian cycles of de Bruijn digraphs.
 
 - [Circular Symbol](circular-symbol.md)
-- [Is De Bruijn](is-de-bruijn.md)
 - [Circular Subsequence](circular-subsequence.md)
 - [Every Window Contains](every-window-contains.md)
 - [Gaps At Most](gaps-at-most.md)

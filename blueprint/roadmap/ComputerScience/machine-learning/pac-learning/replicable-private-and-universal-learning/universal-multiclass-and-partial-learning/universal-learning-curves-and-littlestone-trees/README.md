@@ -2,6 +2,10 @@
 
 - [Infinite Littlestone trees](infinite-littlestone-tree.md)
 - [Realizable distributions, learning curves and universal rates](universal-rate.md)
+- [Finite decidability of a winning set](is-finitely-decidable.md)
+- [Winning plays for the learner](learner-wins.md)
+- [Winning plays for the adversary](adversary-wins.md)
+- [The learning game is a Gale–Stewart game](learner-wins-is-finitely-decidable.md)
 - [Gale–Stewart games for learning](gale-stewart-games.md)
 - [VCL trees and the VCL dimension](vcl-tree.md)
 - [No class with three concepts is learnable faster than exponentially](exponential-rate-lower-bound.md)

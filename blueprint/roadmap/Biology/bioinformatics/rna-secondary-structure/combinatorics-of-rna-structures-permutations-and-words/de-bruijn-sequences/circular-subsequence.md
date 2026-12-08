@@ -1,3 +1,4 @@
 # Circular Subsequence
 
-Deletion of arbitrary symbols, allowing a change of circular representatives.
+`v` is a circular subsequence of `w`: some rotation of `v` is obtained from some rotation of
+`w` by deleting symbols.
