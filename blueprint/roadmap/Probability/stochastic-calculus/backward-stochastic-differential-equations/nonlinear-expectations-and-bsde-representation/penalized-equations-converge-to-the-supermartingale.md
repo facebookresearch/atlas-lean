@@ -14,7 +14,6 @@ $$
 
 and $z^{(n)} \to z$ and $g^{(n)} \to g$ strongly in $L^2(\Omega \times [0, T])$, and $A^{(n)}(t) \to A(t)$ strongly in $L^2(\Omega, \mathcal{F}_T, P)$ for every $t$.
 
-*Proof of the first claim.* The bound on $E[(A^{(n)}_T)^2]$, uniform in $n$, gives $E[(\int_0^T (Y_s - y^{(n)}(s)) \, ds)^2] \le C / n^2$, so $\int_0^T (Y_s - y^{(n)}(s)) \, ds \to 0$ almost surely along the monotone sequence; as $y^{(n)}$ increases and stays below $Y$, $y^{(n)}(t) \uparrow Y_t$ for almost every $t$, almost surely.
 
 ## Depends on
 

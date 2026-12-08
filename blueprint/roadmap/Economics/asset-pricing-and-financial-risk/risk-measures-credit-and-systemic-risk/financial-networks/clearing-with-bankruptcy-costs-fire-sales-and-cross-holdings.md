@@ -4,9 +4,6 @@ Consider the setting of [price-payment equilibria with bankruptcy costs, fire sa
 
 **Theorem.** With $w^*(p, q)$ the essential net worths vector of [essential net worths exist, are unique and are monotone](essential-net-worths-exist-are-unique-and-monotone.md) and $\Phi(p, q) = (\chi(p, q), f(\theta(p, q)))$ as in [the price-payment map](price-payment-map-is-a-monotone-self-map.md), there are a greatest and a least price-payment equilibrium $(p^+, q^+)$ and $(p^-, q^-)$, with $(p^-, q^-) \le (p^*, q^*) \le (p^+, q^+)$ for every equilibrium $(p^*, q^*)$.
 
-*Proof.* The set $\mathcal{D} = [0, \bar p] \times [q_{\min}, q_0]$, ordered componentwise, is a complete lattice: it is a product of closed intervals, and every subset has a supremum and an infimum taken coordinatewise. By [the price-payment map theorem](price-payment-map-is-a-monotone-self-map.md), $\Phi$ is a monotone self-map of $\mathcal{D}$, and the price-payment equilibria are its fixed points. By the Knaster–Tarski fixed-point theorem, $\Phi$ has a greatest fixed point $(p^+, q^+) = \operatorname{gfp} \Phi$ and a least fixed point $(p^-, q^-) = \operatorname{lfp} \Phi$, and every fixed point lies between them.
-
-See Remark 3.3 and the example in Appendix 1 of the source.
 
 ## Depends on
 

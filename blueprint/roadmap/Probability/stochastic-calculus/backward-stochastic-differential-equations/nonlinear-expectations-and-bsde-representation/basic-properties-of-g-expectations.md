@@ -23,7 +23,6 @@ Let $\mathcal{E}_g$ be the [g-expectation](g-expectation.md) of a driver $g$ wit
 5. If $g$ does not depend on $y$, then $\mathcal{E}_g[X + \eta] - \mathcal{E}_g[X] \le \mathcal{E}_\mu[\eta]$ for all $X, \eta$, where $\mathcal{E}_\mu$ is the g-expectation of $\mu |z|$.
 6. $\mathcal{E}_{-\mu}[\eta \mid \mathcal{F}_t]$ $= -\mathcal{E}_\mu[-\eta \mid \mathcal{F}_t]$, where $\mathcal{E}_{-\mu}$ is the g-expectation of $-\mu |z|$.
 
-*Proof of the first two claims of part 1 and of part 6.* Constants are preserved because $(c, 0)$ solves the equation with terminal value $c$, as $g(\cdot, y, 0) = 0$. Monotonicity of conditional g-expectations is the comparison theorem with $g_1 = g_2 = g$. For part 6, if $(y, z)$ solves $y_t = -\eta + \int_t^T \mu |z_s| \, ds - \int_t^T z_s \, dB_s$, then $(-y, -z)$ solves $-y_t$ $= \eta + \int_t^T (-\mu |{-z_s}|) \, ds - \int_t^T (-z_s) \, dB_s$, so by uniqueness $\mathcal{E}_{-\mu}[\eta \mid \mathcal{F}_t] = -y_t$ $= -\mathcal{E}_\mu[-\eta \mid \mathcal{F}_t]$. $\square$
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Compensated default integrals are uniformly integrable martingales
 
-Let $(\Omega, \mathcal{F}, \mathbb{F} = (\mathcal{F}_t)_{t \ge 0}, P)$ be a filtered probability space satisfying the usual conditions, and let the default time $\tau : \Omega \to (0, \infty]$ be an $\mathbb{F}$-stopping time whose indicator $\mathbf{1}_{\{\tau \le t\}}$ has compensator $\int_0^{t \wedge \tau} \lambda_s \, ds$ for a non-negative adapted intensity $\lambda$, so that $M_t$ $= \mathbf{1}_{\{\tau \le t\}}$ $- \int_0^{t \wedge \tau} \lambda_s \, ds$ is a martingale.
+Let $(\Omega, \mathcal{F}, \mathbb{F} = (\mathcal{F}_t)_{t \ge 0}, P)$ be a filtered probability space satisfying the usual conditions, and let the default time $\tau : \Omega \to (0, \infty]$ be an $\mathbb{F}$-stopping time whose indicator $\mathbf{1}_{\{\tau \le t\}}$ has compensator $\int_0^{t \wedge \tau} \lambda_s \, ds$ for a strictly positive adapted intensity $\lambda$, so that $M_t$ $= \mathbf{1}_{\{\tau \le t\}}$ $- \int_0^{t \wedge \tau} \lambda_s \, ds$ is a martingale.
 
 **Theorem.** Let $R$ be a predictable process with $E[\sup_{t \ge 0} |R_t|^p] < \infty$ for some $p \in [1, \infty)$. Then
 

@@ -1,6 +1,6 @@
 # Bayes formula for an absolutely continuous change of measure
 
-Let $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, P)$ be a filtered probability space, let $Q$ be a probability measure on $\mathcal{F}_\infty = \sigma(\bigcup_t \mathcal{F}_t)$ that is absolutely continuous with respect to $P$, and let $L_\infty = dQ/dP$ on $\mathcal{F}_\infty$ and $L_t = E[L_\infty \mid \mathcal{F}_t]$ be its *density process*. Let $(\mathcal{Q}_t)$ be the augmentation of $(\mathcal{F}_t)$ by the $Q$-null sets.
+Let $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, P)$ be a filtered probability space whose filtration satisfies the usual conditions of right continuity and completeness with respect to the $P$-null sets, let $Q$ be a probability measure on $\mathcal{F}_\infty = \sigma(\bigcup_t \mathcal{F}_t)$ that is absolutely continuous with respect to $P$, and let $L_\infty = dQ/dP$ on $\mathcal{F}_\infty$ and $L_t = E[L_\infty \mid \mathcal{F}_t]$ be its *density process*. Let $(\mathcal{Q}_t)$ be the augmentation of $(\mathcal{F}_t)$ by the $Q$-null sets.
 
 **Theorem.** For every $\mathcal{F}_\infty$-measurable, $Q$-integrable random variable $H$ and every $t \ge 0$,
 

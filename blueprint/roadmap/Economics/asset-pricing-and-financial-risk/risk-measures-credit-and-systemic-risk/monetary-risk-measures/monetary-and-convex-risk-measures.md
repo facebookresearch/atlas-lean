@@ -19,18 +19,17 @@ $$
 \rho(\lambda X + (1 - \lambda) Y) \le \lambda \rho(X) + (1 - \lambda) \rho(Y) \quad \text{for all } X, Y \in \mathcal{X},\ \lambda \in (0, 1),
 $$
 
-and a convex risk measure is *coherent* if it is also *positively homogeneous*: $\rho(\lambda X) = \lambda \rho(X)$ for all $X \in \mathcal{X}$ and all $\lambda \ge 0$. For real-valued maps this is the notion of a [coherent risk measure](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/is-coherent-risk-measure.md) under sublinear expectations: a coherent risk measure is normalized, cash-invariant and subadditive, and a monetary risk measure that is subadditive and positively homogeneous is convex. A monetary risk measure is *subadditive* if $\rho(X + Y) \le \rho(X) + \rho(Y)$ for all $X, Y \in \mathcal{X}$.
+and a convex risk measure is *coherent* if it is also *positively homogeneous*: $\rho(\lambda X) = \lambda \rho(X)$ for all $X \in \mathcal{X}$ and all $\lambda \ge 0$. A monetary risk measure is *subadditive* if $\rho(X + Y) \le \rho(X) + \rho(Y)$ for all $X, Y \in \mathcal{X}$.
 
-The number $\rho(X)$ is read as a capital requirement: the least amount of cash that, added to $X$ and held without risk, makes the position acceptable. Monotonicity says that a position paying more in every scenario needs no more capital, and cash invariance says that cash added to the position lowers the requirement by the same amount. Convexity says that diversification does not increase the capital requirement.
+The number $\rho(X)$ is read as a capital requirement: the least amount of cash that, added to $X$ and held without risk, makes the position acceptable. Monotonicity says that a position paying more in every scenario needs no more capital, and cash invariance says that cash added to the position lowers the requirement by the same amount. Convexity says that diversification does not increase the capital requirement. See also [coherent risk measure](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/is-coherent-risk-measure.md).
 
 ## Depends on
 
-- [Coherent risk measure](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/is-coherent-risk-measure.md): the notion a real-valued coherent risk measure coincides with.
+None: the definitions use only linear spaces of real-valued functions.
 
 ## Proof depends on
 
-- [Coherent risk measures of constants](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/map-const.md): cash invariance of a coherent risk measure, from its values on constants.
-- Subadditivity and positive homogeneity give convexity in one line: $\rho(\lambda X + (1-\lambda) Y)$ $\le \rho(\lambda X) + \rho((1-\lambda) Y)$ $= \lambda \rho(X) + (1-\lambda)\rho(Y)$.
+None: this page states definitions only.
 
 ## Sources
 

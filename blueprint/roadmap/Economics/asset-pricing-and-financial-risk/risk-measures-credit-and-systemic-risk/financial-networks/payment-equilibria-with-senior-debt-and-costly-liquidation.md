@@ -4,16 +4,13 @@ Consider $n$ risk-neutral banks over three dates $t = 0, 1, 2$. Bank $i$ invests
 
 **Theorem.** For every financial network, cash holdings $c_j \ge 0$ and realization of returns, a payment equilibrium exists.
 
-Write $q_{ij} = y_{ij}/y_j$ (and $q_{ij} = 0$ if $y_j = 0$), $Q = (q_{ij})$, and $e_j = c_j + z_j - v$. A vector $x \in \mathbb{R}^n$ of total repayments gives a payment equilibrium, with $x_{ij} = q_{ij} x_j$ and $\ell = \zeta^{-1} [\min\{ y - (Qx + e), \zeta A \mathbf{1} \}]^+$ componentwise, exactly when $x = [\min\{ Qx + e + \zeta A \mathbf{1}, y \}]^+$ componentwise; this follows by simplifying the two defining equations. The map $x \mapsto [\min\{ Qx + e + \zeta A \mathbf{1}, y \}]^+$ is continuous and sends the box $\prod_j [0, y_j]$ into itself. The box is affinely homeomorphic to a product of simplices: a factor $[0, y_j]$ with $y_j > 0$ is the image of the one-dimensional simplex $\{ (s, 1 - s) : 0 \le s \le 1 \}$ under $(s, 1 - s) \mapsto s y_j$, and a factor with $y_j = 0$ is a point, the simplex on one vertex. Conjugating the map by this homeomorphism gives a continuous self-map of the product of simplices, whose fixed point corresponds to a fixed point of the original map.
-
 ## Depends on
 
 - [Eisenberg–Noe clearing vectors](eisenberg-noe-clearing-vectors.md): clearing vectors, which payment equilibria generalize.
 
 ## Proof depends on
 
-- [Brouwer's fixed-point theorem for products of simplices](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-pi.md): a continuous self-map of a finite product of simplices has a fixed point, applied after the affine homeomorphism given on the page.
-- The reduction of the two defining equations to the single fixed-point equation is the algebra of Lemma B2 of the source, and the affine homeomorphism of the box with a product of simplices is given on the page.
+- [Brouwer's fixed-point theorem for products of simplices](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-pi.md): applied to the continuous self-map of the box $\prod_j [0, y_j]$ in Appendix B (Lemma B2 and proof of Proposition 1).
 
 ## Sources
 

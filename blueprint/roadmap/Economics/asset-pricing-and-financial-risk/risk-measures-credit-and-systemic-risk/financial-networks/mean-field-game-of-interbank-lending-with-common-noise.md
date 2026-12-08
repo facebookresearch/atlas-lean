@@ -11,10 +11,9 @@ subject to $dX_t$ $= [a (m_t - X_t) + \alpha_t] \, dt$ $+ \sigma (\rho \, dW^0_t
 **Theorem.** Let $\eta$ solve $\dot\eta_t = 2(a + q)\eta_t + \eta_t^2 - (\epsilon - q^2)$ with $\eta_T = c$ on $[0, T]$.
 
 1. $m_t = E[\xi] + \rho \sigma W^0_t$ and $\hat\alpha_t = (q + \eta_t)(m_t - X_t)$ form a mean-field game equilibrium.
-2. $\eta$ is the pointwise limit as $N \to \infty$ of both the closed-loop function $\eta^{(N)}$ and the open-loop function $\varphi^{(N)}$ of the [mean-field game of interbank lending](mean-field-game-of-interbank-lending-and-systemic-risk.md), so $\hat\alpha$ is the limit of the finite-$N$ equilibrium strategies.
+2. $\eta$ is the pointwise limit as $N \to \infty$ of the closed-loop function $\eta^{(N)}$ of the [mean-field game of interbank lending](mean-field-game-of-interbank-lending-and-systemic-risk.md), so $\hat\alpha$ is the limit of the finite-$N$ closed-loop equilibrium strategies.
 3. The optimal control of the McKean–Vlasov dynamics $dX_t = [a(E[X_t] - X_t) + \alpha(t, X_t)] \, dt + \sigma \, dW_t$ under the same costs has the same feedback ($\rho = 0$): here the mean-field game equilibrium and the McKean–Vlasov optimum coincide.
 
-*Proof of part 2.* By [Riccati equations of the interbank lending game have explicit solutions](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md), $\eta$ is the solution with $A = a + q$, $B = 1$, $C = \epsilon - q^2$, and $\eta^{(N)}$, $\varphi^{(N)}$ are the solutions with $(A, B) = (a + q, 1 - 1/N^2)$ and $(a + (1 - \frac{1}{2N}) q, 1 - 1/N)$. For $B > 0$ the explicit solution $y_t = (r_+ - r_- h_t)/(1 - h_t)$ depends continuously on $(A, B)$ in $A > 0$, $B > 0$: $r_\pm$, $\sqrt{A^2 + BC}$ and $\kappa = (c - r_+)/(c - r_-)$ are continuous there, and $1 - h_t \ge 1 - \max(\kappa, 0) > 0$ for $t \le T$. The parameters converge to $(a + q, 1)$. $\square$
 
 ## Depends on
 

@@ -9,7 +9,7 @@ Networks of interlinked balance sheets: the clearing payments of the Eisenbergâ€
 - [Price-payment map is a monotone self-map](price-payment-map-is-a-monotone-self-map.md)
 - [Clearing with bankruptcy costs, fire sales and cross-holdings](clearing-with-bankruptcy-costs-fire-sales-and-cross-holdings.md)
 - [Generalized fictitious default algorithm](generalized-fictitious-default-algorithm.md)
-- [Recursion for a default set converges to the greatest solution below its start](recursion-for-a-default-set-converges-to-the-greatest-solution-below-its-start.md)
+- [Monotone recursion for a default set solves its system](recursion-for-a-default-set-converges-to-the-greatest-solution-below-its-start.md)
 - [Fictitious default algorithm reaches the greatest equilibrium](fictitious-default-algorithm-reaches-the-greatest-equilibrium.md)
 - [Portfolio compression](portfolio-compression/README.md)
 - [Interbank lending game and the systemic event](interbank-lending-game-and-the-systemic-event.md)

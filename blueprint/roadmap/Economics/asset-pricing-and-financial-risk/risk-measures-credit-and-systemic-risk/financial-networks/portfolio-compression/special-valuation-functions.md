@@ -7,15 +7,13 @@ Valuation functions $\mathbb{V} : \mathbb{R} \to [0, 1]$, with $\mathbb{V}(y) = 
 3. *Zero recovery*: for $k \ge 0$, $\mathbb{V}^{\text{zero}}(y) = \mathbf{1}_{\{y \ge 1 + k\}}$; with initial margins, for $\tilde J \in [0, 1]$, $\mathbb{V}^{\text{zero}; \tilde J}(y)$ $= \mathbf{1}_{\{y \ge 1 + k\}}$ $+ \tilde J \, \mathbf{1}_{\{y < 1 + k\}}$, so $\mathbb{V}^{\text{zero}; 0} = \mathbb{V}^{\text{zero}}$.
 4. *Initial margins*: for $\tilde J \ge 0$ and $\beta \in [0, 1]$, $k = 0$, $\mathbb{V}^{\text{InitialMargin}}(y) = 1$ for $y \ge 1$ and $\mathbb{V}^{\text{InitialMargin}}(y)$ $= \min\{1, \tilde J + \beta y^+\}$ for $y < 1$. With $\beta = 0$ and $\tilde J \le 1$ it equals $\mathbb{V}^{\text{zero}; \tilde J}$ for $k = 0$.
 
-In each case $r$ is non-decreasing, right-continuous (it is continuous in cases 1, 2 and 4 and constant in case 3) and takes values in $[0, 1]$: in case 1, $\min\{1, y^+\} \in [0, 1]$; in case 2, $0 \le \beta y^+ < 1$ for $y < 1$; in case 4, $\min\{1, \cdot\} \le 1$.
-
 ## Depends on
 
 - [Portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): valuation functions.
 
 ## Proof depends on
 
-- The page states definitions and checks the conditions directly.
+None: this page states definitions only.
 
 ## Sources
 

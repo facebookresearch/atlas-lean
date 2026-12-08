@@ -18,7 +18,7 @@ $$
 
 for some $t_0 \in \operatorname{im} T$, some measurable locally bounded $w \ge 0$ such that $w \, d\lambda$ charges every non-empty open set, some $\kappa$ that is $P$-integrable for every $P \in \mathcal{P}(\Delta)$, and some $\mu$-null set $N$.
 
-Conversely, for a $\sigma$-finite measure space, a set $\mathcal{P}$ of $\mu$-absolutely continuous distributions and a property $T$ whose image is an interval, if $V$ is a measurable, locally bounded, oriented $\mathcal{P}$-identification function and $\nu = w \, d\lambda$ has a locally bounded density, then $S(t, y) = \int_{t_0}^t V(r, y) \, \nu(dr) + \kappa(y)$ is measurable and locally Lipschitz continuous, and it is $\mathcal{P}$-order sensitive for $T$ if and only if $\nu$ charges every non-empty open set.
+Conversely, for a $\sigma$-finite measure space, a set $\mathcal{P}$ of $\mu$-absolutely continuous distributions and a property $T$ whose image is an interval, if $V$ is a measurable, locally bounded, oriented $\mathcal{P}$-identification function and $\nu = w \, d\lambda$ has a locally bounded density, then, for a fixed $t_0 \in A$ and a function $\kappa : \mathcal{Y} \to \mathbb{R}$ that is $P$-integrable for every $P \in \mathcal{P}$, $S(t, y) = \int_{t_0}^t V(r, y) \, \nu(dr) + \kappa(y)$, $(t, y) \in A \times \mathcal{Y}$, is measurable and locally Lipschitz continuous, and it is $\mathcal{P}$-order sensitive for $T$ if and only if $\nu$ charges every non-empty open set.
 
 ## Depends on
 

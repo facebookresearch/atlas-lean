@@ -18,11 +18,6 @@ $$
 X^i_t = \frac{\sigma}{N} \sum_{j=1}^N W^j_t + \sigma \int_0^t e^{a(s - t)} \, dW^i_s - \frac{\sigma}{N} \sum_{j=1}^N \int_0^t e^{a(s - t)} \, dW^j_s . \qquad (*)
 $$
 
-*Proof.*
-
-1. Averaging the equations over $i$, the drifts cancel since $\sum_i (\bar X_t - X^i_t) = 0$, so $d\bar X_t = \frac{\sigma}{N} \sum_j dW^j_t$ with $\bar X_0 = 0$. The sum has independent centered Gaussian increments of variance $\sigma^2 (t - s)/N$.
-2. $Y^i = X^i - \bar X$ satisfies $dY^i_t = -a Y^i_t \, dt + \sigma (dW^i_t - \frac{1}{N} \sum_j dW^j_t)$ with $Y^i_0 = 0$, so $d(e^{a t} Y^i_t)$ $= \sigma e^{a t} (dW^i_t - \frac{1}{N} \sum_j dW^j_t)$, and integrating gives the formula with part 1.
-3. If $t = 0$, every term vanishes. Let $t > 0$, and let $Z_j$ stand for either $W^j_t$ or $\int_0^t e^{a(s - t)} \, dW^j_s$, $j \ge 1$. These are independent and identically distributed, centered and square integrable, with variance $v > 0$ ($v = t$, respectively $v = \int_0^t e^{2a(s - t)} \, ds$). Their positive parts $Z_j^+$ are independent, nonnegative and square integrable, with common mean $\mu = \mathbb{E}[Z_1^+] = \mathbb{E}|Z_1|/2 > 0$ and variance $\operatorname{Var}(Z_j^+) \le \mathbb{E}[Z_1^2] = v$ $= (v / \mu) \, \mu$. Their total mean $n \mu$ tends to $\infty$. By the [strong law for nonnegative, non-identically distributed variables](../../../../Probability/laws-of-large-numbers/ae-tendsto-sum-div-sum-integral.md) with $B = \mu$ and $C = v / \mu$, $\frac{1}{n} \sum_{j \le n} Z_j^+ \to \mu$ almost surely. The same holds for the negative parts $Z_j^-$, whose mean is also $\mu$ because $\mathbb{E}[Z_1] = 0$. Hence $\frac{1}{n} \sum_{j \le n} Z_j \to 0$ almost surely, and part 3 follows from (*). $\square$
 
 ## Depends on
 
@@ -32,7 +27,7 @@ $$
 
 - [Strong law for nonnegative, non-identically distributed variables](../../../../Probability/laws-of-large-numbers/ae-tendsto-sum-div-sum-integral.md): applied to the positive and negative parts in part 3.
 - [Itô's formula for Itô processes with locally integrable coefficients](../../../../Probability/stochastic-calculus/it-s-formula/ito-formula-for-ito-processes-time-dependent-loc.md): the product $e^{a t} Y^i_t$ (variation of constants, part 2).
-- [Wiener integrals of deterministic integrands are Gaussian](../../../../Probability/stochastic-calculus/it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md): part 2 with the single deterministic integrand $f = e^{a(\cdot - t)} \mathbf{1}_{[0, t]}$ (and $f = \mathbf{1}_{[0, t]}$ for $W^j_t$), so the variables entering the strong law are independent, identically distributed and square integrable (part 3).
+- [Wiener integrals of deterministic integrands are Gaussian](../../../../Probability/stochastic-calculus/it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md): Gaussian law and variance of each integral $\int_0^t e^{a(s - t)} \, dW^j_s$ (independence across $j$ follows from independence of the Brownian motions $W^j$; part 3).
 
 ## Sources
 
