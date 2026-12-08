@@ -10,7 +10,7 @@ Count permutations: a fixed $S$ of size $s \le n/2$ is failed by a uniform permu
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 
