@@ -27788,6 +27788,7 @@
   "WantedExt/ComputerScience/MinkowskiConvexPolygonsWanted": {"to": "ComputerScience/computational-geometry", "title": "Minkowski sums"},
   "WantedExt/ComputerScience/MixedMomentGrowthWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/MonogenicAffineIntVASSReachabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
+  "WantedExt/ComputerScience/MonotonePolygonsWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/ComputerScience/MoserTardosWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Moser-Tardos Algorithmic Local Lemma"},
   "WantedExt/ComputerScience/MultiChallengeCPAWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Modes of Operation"},
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocols and Fiat–Shamir"},
