@@ -28,7 +28,8 @@ namespace MathlibExt.Geometry.PolygonTriangulation
 
 open MathlibExt.Geometry.SegmentVisibilityShared
 
-/-- A simple polygon together with its compact filled region and nonempty interior. -/
+/-- The polygon with vertices $v$ is simple, and $P$ is a compact set with nonempty interior
+whose frontier is the union of the polygon's edges. -/
 def IsPolygonRegion {n : ℕ} (v : Fin n → ℝ × ℝ) (P : Set (ℝ × ℝ)) : Prop :=
   IsSimplePolygon v ∧ IsCompact P ∧ (interior P).Nonempty ∧
     frontier P = ⋃ i, edge v i

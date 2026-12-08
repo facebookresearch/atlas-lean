@@ -21,7 +21,6 @@ Topics added since this subject's fields were last revised.
 - [Component Group](component-group/README.md)
 - [Constant Term Slash Det P](constant-term-slash-det-p/README.md)
 - [Cyclotomic Eigenspace Vanishing](cyclotomic-eigenspace-vanishing/README.md)
-- [Eisenstein Weight Two Basis](eisenstein-weight-two-basis/README.md)
 - [Erdos Problem1051](erdos-problem1051/README.md)
 - [Erdos Problem1096](erdos-problem1096/README.md)
 - [Erdos Problem1141](erdos-problem1141/README.md)
@@ -133,4 +132,3 @@ Topics added since this subject's fields were last revised.
 - [Linear Congruence Count](card-filter-sum-mul-eq-mul-val.md)
 - [Coprime Shift](exists-int-coprime-add-mul-of-gcd-eq-one.md)
 - [Irrational Of Int Linear Forms](irrational-of-tendsto-int-linear-forms.md)
-- [Zeta Three](irrational-zeta-three.md)

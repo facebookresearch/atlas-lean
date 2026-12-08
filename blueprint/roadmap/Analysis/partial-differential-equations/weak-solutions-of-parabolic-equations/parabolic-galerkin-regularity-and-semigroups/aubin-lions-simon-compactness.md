@@ -9,11 +9,13 @@ Let $X_0, X, X_1$ be Banach spaces with continuous embeddings $X_0 \hookrightarr
 
 The proof combines Ehrling's interpolation lemma with Simon's equicontinuity criterion for time translations $\|\tau_h u - u\|_{L^p(0, T-h; X)} \to 0$ uniformly on $\mathcal{F}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Ehrling's inequality](../../../function-spaces/ehrling-inequality.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
