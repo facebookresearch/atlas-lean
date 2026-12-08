@@ -105,8 +105,11 @@ with `μ = e^η` (for `θ > 0`: `hasFDerivAt_nbLogPmf`). -/
 noncomputable def nbShapeScore (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, (θ + j)⁻¹ + log θ + 1 - log (θ + exp η) - (y + θ) / (θ + exp η)
 
-/-- The mixed second derivative of the log mass function,
-`∂² nbLogPmf / ∂θ ∂η = (y - μ) μ / (θ + μ)²` with `μ = e^η`. -/
+/-- **Mixed second derivative of the negative binomial log mass function.** For a real shape
+$\theta$, response $y$ and linear predictor $\eta$, the cross term is
+$(y - \mu)\mu/(\theta + \mu)^2$ with $\mu = e^\eta$ ($0$ when $\theta + \mu = 0$). For $\theta > 0$
+it appears as a partial derivative in the companion results `hasFDerivAt_nbScore_prod` and
+`hasFDerivAt_nbShapeScore`. -/
 noncomputable def nbCross (θ y η : ℝ) : ℝ := (y - exp η) * exp η / (θ + exp η) ^ 2
 
 /-- **Observed shape information of a negative binomial count.** The observed shape information of
@@ -121,8 +124,10 @@ private lemma ascPochhammer_eval_eq_prod (θ : ℝ) (k : ℕ) :
   | zero => simp
   | succ k ih => rw [ascPochhammer_succ_eval, ih, prod_range_succ]
 
-/-- **`nbLogPmf` is the log mass function.** For `θ > 0` and a count `y`,
-`log NB(y; θ, e^η) = nbLogPmf θ y η`. -/
+/-- **The negative binomial log mass function in shape and linear predictor.** For $\theta > 0$,
+every $\eta$ and every count $y$, the mass $\mathrm{NB}(y; \theta, e^\eta)$ at $y$ of the negative
+binomial law with shape $\theta$ and mean $e^\eta$ has logarithm
+$\sum_{j<y}\log(\theta+j) - \log y! + \theta\log\theta + y\eta - (y+\theta)\log(\theta+e^\eta)$. -/
 theorem log_negBinomialReal_exp_eq_nbLogPmf {θ : ℝ} (hθ : 0 < θ) (η : ℝ) (y : ℕ) :
     log (negBinomialReal θ (exp η) y) = nbLogPmf θ y η := by
   rw [log_negBinomialReal_exp hθ, ascPochhammer_eval_eq_prod,
@@ -147,9 +152,14 @@ private lemma hasFDerivAt_inv_shape_add_exp {θ : ℝ} (hθ : 0 < θ) (η : ℝ)
   (hasDerivAt_inv (by positivity : θ + exp η ≠ 0)).comp_hasFDerivAt (θ, η)
     (hasFDerivAt_shape_add_exp θ η)
 
-/-- **Joint score of one count.** For `θ > 0`, the log mass function is differentiable in
-`(θ, η)` with partial derivatives `nbShapeScore θ y η` in the shape and `nbScore θ y η` in the
-linear predictor. -/
+/-- **Joint score of a negative binomial count.** For $\theta > 0$, a count $y$ and every $\eta$,
+the function
+$\sum_{j<y}\log(\theta+j) - \log y! + \theta\log\theta + y\eta - (y+\theta)\log(\theta+e^\eta)$ of
+$(\theta, \eta)$ (for $\theta > 0$ the negative binomial log mass function at $y$ with shape
+$\theta$ and mean $e^\eta$; see `log_negBinomialReal_exp_eq_nbLogPmf`) is differentiable with
+partial derivatives the shape score
+$\sum_{j<y}\frac1{\theta+j} + \log\theta + 1 - \log(\theta+\mu) - \frac{y+\theta}{\theta+\mu}$ and
+the score $\theta(y - \mu)/(\theta + \mu)$, with $\mu = e^\eta$. -/
 theorem hasFDerivAt_nbLogPmf {θ : ℝ} (hθ : 0 < θ) (y : ℕ) (η : ℝ) :
     HasFDerivAt (fun q : ℝ × ℝ => nbLogPmf q.1 y q.2)
       (nbShapeScore θ y η • ContinuousLinearMap.fst ℝ ℝ ℝ +
@@ -189,8 +199,10 @@ theorem hasFDerivAt_nbScore_prod {θ : ℝ} (hθ : 0 < θ) (y η : ℝ) :
       field_simp
       ring
 
-/-- **Joint derivative of the negative binomial shape score.** For `θ > 0`, `nbShapeScore θ y η` has
-partial derivatives `-nbShapeObsInfo θ y η` in the shape and `nbCross θ y η` in `η`. -/
+/-- **Joint derivative of the negative binomial shape score.** For $\theta > 0$, a count $y$ and
+every $\eta$, the shape score is differentiable in $(\theta, \eta)$ with partial derivatives minus
+the observed shape information in $\theta$ and $(y - \mu)\mu/(\theta + \mu)^2$ in $\eta$ (with
+$\mu = e^\eta$). Compare `hasFDerivAt_nbScore_prod`. -/
 theorem hasFDerivAt_nbShapeScore {θ : ℝ} (hθ : 0 < θ) (y : ℕ) (η : ℝ) :
     HasFDerivAt (fun q : ℝ × ℝ => nbShapeScore q.1 y q.2)
       (-nbShapeObsInfo θ y η • ContinuousLinearMap.fst ℝ ℝ ℝ +
@@ -256,8 +268,10 @@ noncomputable def nbShapeFisherInfo (θ η : ℝ) : ℝ :=
   ∑' k : ℕ, (∑ j ∈ range k, ((θ + j) ^ 2)⁻¹) * negBinomialReal θ (exp η) k - θ⁻¹ +
     (θ + exp η)⁻¹
 
-/-- **Expected shape information.** For `θ > 0`, the observed shape information averaged over
-`y ~ NB(θ, e^η)` is `nbShapeFisherInfo θ η`. -/
+/-- **Expected observed shape information.** For $\theta > 0$ and every $\eta$, the observed shape
+information averaged over $Y$ negative binomial with shape $\theta$ and mean $e^\eta$ equals the
+Fisher shape information
+$\mathbb{E}[\sum_{j<Y}(\theta + j)^{-2}] - \frac1\theta + \frac1{\theta + e^\eta}$. -/
 theorem hasSum_nbShapeObsInfo_mul_negBinomialReal {θ : ℝ} (hθ : 0 < θ) (η : ℝ) :
     HasSum (fun k : ℕ => nbShapeObsInfo θ k η * negBinomialReal θ (exp η) k)
       (nbShapeFisherInfo θ η) := by
@@ -299,8 +313,11 @@ noncomputable def nbFisherInfoRow (θ : ℝ) (x : κ → ℝ) (η : ℝ) :
     Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ :=
   fromBlocks (nbFisherWeight θ η • vecMulVec x x) 0 0 (of fun _ _ => nbShapeFisherInfo θ η)
 
-/-- **Expected information of one count.** For `θ > 0`, the observed information matrix averaged
-over `y ~ NB(θ, e^η)` is the block-diagonal Fisher information `nbFisherInfoRow θ x η`. -/
+/-- **Expected information of one negative binomial regression observation.** For $\theta > 0$, a
+covariate row $x$ and every $\eta$, the observed information matrix of one observation averaged over
+$Y$ negative binomial with shape $\theta$ and mean $\mu = e^\eta$ is the block-diagonal Fisher
+information $\begin{pmatrix}F\,xx^\top & 0\\ 0 & v_F\end{pmatrix}$, with
+$F = \theta\mu/(\theta + \mu)$ and $v_F$ the Fisher shape information (see `nbShapeFisherInfo`). -/
 theorem hasSum_nbObsInfoRow {θ : ℝ} (hθ : 0 < θ) (x : κ → ℝ) (η : ℝ) :
     HasSum (fun k : ℕ => negBinomialReal θ (exp η) k • nbObsInfoRow θ x k η)
       (nbFisherInfoRow θ x η) := by
@@ -464,11 +481,13 @@ theorem nbJointFisherInfo_eq_fromBlocks [DecidableEq ι] (θ : ℝ) (X : Matrix 
     exact sum_congr rfl fun _ _ => by ring
   all_goals simp [nbJointFisherInfo, nbFisherInfoRow, Matrix.sum_apply]
 
-/-- **Estimating the shape does not change the `β`-block of the inverse Fisher information.** If
-the fixed-shape Fisher information `A = Xᵀ diag(F) X` is invertible and the total shape information
-`D = ∑ᵢ nbShapeFisherInfo θ ηᵢ` is nonzero, the inverse of the joint Fisher information is
-`[[A⁻¹, 0], [0, D⁻¹]]`. So the asymptotic covariance `A⁻¹` that the information assigns to `β̂` is
-the same whether `θ` is known or estimated jointly. -/
+/-- **Estimating the shape does not change the coefficient information.** For a shape $\theta$, a
+real design matrix $X$ with finitely many rows $i$ and columns, offset $o$ and coefficients $\beta$,
+let $\eta_i = (X\beta)_i + o_i$, $\mu_i = e^{\eta_i}$, $F_i = \theta\mu_i/(\theta + \mu_i)$ and
+$v_{F,i}$ the Fisher shape information at $\eta_i$ (see `nbShapeFisherInfo`). If
+$A = X^\top\operatorname{diag}(F_i)X$ is invertible and the total shape information
+$D = \sum_iv_{F,i}$ is nonzero, then the inverse of the joint Fisher information is
+$\begin{pmatrix}A^{-1} & 0\\ 0 & D^{-1}\end{pmatrix}$. -/
 theorem inv_nbJointFisherInfo [DecidableEq ι] [DecidableEq κ] (θ : ℝ) (X : Matrix ι κ ℝ) (o : ι → ℝ)
     (β : κ → ℝ) (hA : IsUnit (Xᵀ * diagonal (fun i => nbFisherWeight θ ((X *ᵥ β) i + o i)) * X))
     (hD : ∑ i, nbShapeFisherInfo θ ((X *ᵥ β) i + o i) ≠ 0) :
@@ -483,10 +502,13 @@ theorem inv_nbJointFisherInfo [DecidableEq ι] [DecidableEq κ] (θ : ℝ) (X : 
   ext
   simp [Matrix.mul_apply, hD]
 
-/-- **The `β`-block of the inverse joint Fisher information** is the inverse fixed-shape Fisher
-information, if the fixed-shape Fisher information `A = Xᵀ diag(F) X`, with
-`Fᵢ = nbFisherWeight θ ηᵢ` and `ηᵢ = (Xβ)ᵢ + oᵢ`, is invertible and the total shape information
-`D = ∑ᵢ nbShapeFisherInfo θ ηᵢ` is nonzero. -/
+/-- **Coefficient block of the inverse joint Fisher information.** For a shape $\theta$, design $X$,
+offset $o$ and coefficients $\beta$, if $A = X^\top\operatorname{diag}(F_i)X$, with Fisher weights
+$F_i = \theta\mu_i/(\theta + \mu_i)$ and $\mu_i = e^{(X\beta)_i + o_i}$ (see `nbFisherWeight`), is
+invertible and the total shape information $D = \sum_i d_i$ is nonzero, $d_i$ being the Fisher shape
+information of a count with shape $\theta$ and linear predictor $(X\beta)_i + o_i$ (see
+`nbShapeFisherInfo`), the coefficient block of the inverse joint Fisher information is $A^{-1}$, the
+inverse fixed-shape information. -/
 theorem toBlocks₁₁_inv_nbJointFisherInfo [DecidableEq ι] [DecidableEq κ] (θ : ℝ) (X : Matrix ι κ ℝ)
     (o : ι → ℝ) (β : κ → ℝ)
     (hA : IsUnit (Xᵀ * diagonal (fun i => nbFisherWeight θ ((X *ᵥ β) i + o i)) * X))
@@ -497,17 +519,23 @@ theorem toBlocks₁₁_inv_nbJointFisherInfo [DecidableEq ι] [DecidableEq κ] (
 
 /-! ### Consistency with an estimated shape -/
 
-/-- The averaged joint log-likelihood of the first `n` observations of a sample with covariate rows
-`x i ω`, offsets `o i ω` and counts `y i ω`, at `p = (β, θ)`:
-`n⁻¹ ∑_{i<n} nbLogPmf θ (y i ω) (x i ω ⬝ᵥ β + o i ω)`. It is `n⁻¹ • nbJointLogLik` of the
-`n`-row design (`nbAvgLogLik_eq_nbJointLogLik`). -/
+/-- **Averaged joint negative binomial log-likelihood.** For covariate rows $x_i$ with finitely many
+entries, offsets $o_i$ and counts $y_i$ of a sample and $p = (\beta, \theta)$, the averaged joint
+log-likelihood of the first $n$ observations is
+$n^{-1}\sum_{i<n}\ell_\theta(y_i, x_i^\top\beta + o_i)$, where $\ell_\theta(y, \eta)$ denotes
+$\sum_{j<y}\log(\theta+j) - \log y! + \theta\log\theta + y\eta - (y+\theta)\log(\theta+e^\eta)$ (for
+$\theta > 0$ the log mass function at $y$ of the negative binomial law with shape $\theta$ and mean
+$e^\eta$; see `log_negBinomialReal_exp_eq_nbLogPmf`). For $n = 0$ the average is $0$ ($0^{-1} = 0$).
+Here $\log$ is the real logarithm extended by $\log 0 = 0$ and $\log x = \log|x|$ for $x < 0$. -/
 noncomputable def nbAvgLogLik {Ω : Type*} (x : ℕ → Ω → κ → ℝ) (o : ℕ → Ω → ℝ) (y : ℕ → Ω → ℕ)
     (n : ℕ) (ω : Ω) (p : (κ → ℝ) × ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i ∈ range n, nbLogPmf p.2 (y i ω) (x i ω ⬝ᵥ p.1 + o i ω)
 
 omit [Fintype ι] in
-/-- The averaged log-likelihood is the joint log-likelihood of the design with rows
-`x 0 ω, …, x (n - 1) ω`, divided by `n`. -/
+/-- **Averaged and joint negative binomial log-likelihoods.** For a sample whose covariate rows have
+finitely many entries, and every $n$ and $p$, the averaged joint log-likelihood of the first $n$
+observations equals $n^{-1}$ times the joint log-likelihood of the design with rows
+$x_0, \dots, x_{n-1}$. -/
 theorem nbAvgLogLik_eq_nbJointLogLik {Ω : Type*} (x : ℕ → Ω → κ → ℝ) (o : ℕ → Ω → ℝ)
     (y : ℕ → Ω → ℕ) (n : ℕ) (ω : Ω) (p : (κ → ℝ) × ℝ) :
     nbAvgLogLik x o y n ω p = (n : ℝ)⁻¹ *
