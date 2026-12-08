@@ -67,7 +67,9 @@ private theorem step_fails (m n : ℕ) (hm : m = 171) (hn : n % 18 = 3) :
   rw [Nat.add_mod, pow_mod_period, hn] at hz
   norm_num at hz
 
-/-- **Conjecture holds.** -/
+/-- **Conjecture holds.** Sources:
+- OEIS A078590 (B. Cloitre, 2002), https://oeis.org/A078590; public Lean proof, theorems seventh_step_fails and current_formal_conjectures_target_false, https://github.com/KitaKen1/oeis-a078590-counterexample/blob/3bdf1cee8e7e4cbc4fe83354e4be8ca1eee46de3/lean/OeisA78590CounterexampleFC.lean#L55-L61; formal-conjectures OEIS/78590.lean, https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OEIS/78590.lean. Moved from `OpenConjectures/NumberTheory/OeisA78590`.
+-/
 public theorem conjecture_holds : conjecture
     := by
   intro h
