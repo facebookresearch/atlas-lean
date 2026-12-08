@@ -35,18 +35,21 @@ new_, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, notation 
 public def patternSet {G A : Type*} (X : Set (G → A)) (E : Finset G) : Set (↥E → A) :=
   Set.image (fun x e => x (e : G)) X
 
-/-- The pattern entropy of `X` along the fixed right Følner sequence `F`, `limsup log |X_{F n}| /
-|F n|` with the natural logarithm. The sequence `F` is part of the definition.
+/-- **Pattern entropy along a Følner sequence.** For any sequence `F` of finite windows and any set
+`X` of configurations, take the real limsup, as `n` tends to infinity, of
+`Real.log (Nat.card (patternSet X (F n))) / (F n).card`. Here `Nat.card` is zero for an infinite
+pattern set, `Real.log 0 = 0`, and division by zero gives zero. For a finite nonempty alphabet,
+nonempty `X`, and a fixed right Følner sequence, this is the pattern entropy along `F` in (5.12).
 
-Source: T. Ceccherini-Silberstein and M. Coornaert, _The Garden of Eden theorem: old and
-new_, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, equation (5.12). -/
+Source: T. Ceccherini-Silberstein and M. Coornaert, _The Garden of Eden theorem: old and new_,
+[arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, equation (5.12). -/
 public noncomputable def patternEntropy {G A : Type*} (F : ℕ → Finset G)
     (X : Set (G → A)) : ℝ :=
   Filter.limsup
     (fun n => Real.log ((Nat.card ↥(patternSet X (F n)) : ℕ) : ℝ) / ((F n).card : ℝ))
     Filter.atTop
 
-/-- **Pattern entropy bound.** For a countable group `G`, a finite nonempty alphabet `A`, a right
+/-- **Pattern entropy upper bound.** For a countable group `G`, a finite nonempty alphabet `A`, a right
 Følner sequence `F`, and a nonempty set `X` of configurations, the pattern entropy of `X` along
 `F` is at most `log |A|`. The set `X` need be neither closed nor shift-invariant.
 
