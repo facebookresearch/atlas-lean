@@ -21,7 +21,8 @@ The cluster of 9 CPUs and 18 GB of memory with two agents, whose tasks need `⟨
 `⟨3 CPUs, 1 GB⟩`: as fractions of the totals, `D 0 = ⟨1/9, 2/9⟩` and `D 1 = ⟨1/3, 1/18⟩`. The
 normalized demands are `⟨1/2, 1⟩` and `⟨1, 1/6⟩`, memory is agent `0`'s dominant resource and
 CPU agent `1`'s. The bundle `⟨1/3, 2/3⟩` has utility `2/3` for agent `0`, and in absolute units,
-`⟨3 CPUs, 12 GB⟩`, it runs `(2/3) / (2/9) = 3` tasks of agent `0`.
+`⟨3 CPUs, 12 GB⟩`, it runs `(2/3) / (2/9) = 3` tasks of agent `0`; the bundle `⟨2/3, 1/9⟩` has
+utility `2/3` for agent `1`, and `⟨6 CPUs, 2 GB⟩` runs `(2/3) / (1/3) = 2` tasks of agent `1`.
 
 The mechanism properties are not vacuous: the equal split, which gives every agent `1/n` of
 every resource whatever the reports, satisfies sharing incentive, envy-freeness,
@@ -90,6 +91,23 @@ theorem clusterDemands_normalized_zero : clusterDemands.normalized 0 = ![1 / 2, 
   funext r
   rw [clusterDemands.normalized_eq_of_isDominant clusterDemands_isDominant_zero]
   fin_cases r <;> norm_num [clusterDemands]
+
+/-- The bundle `⟨2/3, 1/9⟩ = (2/3) • d 1` has utility `2/3` for agent `1`. -/
+theorem utility_bundle_one : clusterDemands.utility 1 ![2 / 3, 1 / 9] = 2 / 3 := by
+  have h := (clusterDemands.utility_spec 1).2 (2 / 3) (by norm_num)
+  have hb : (fun r => 2 / 3 * clusterDemands.normalized 1 r) = ![2 / 3, 1 / 9] := by
+    funext r
+    rw [clusterDemands.normalized_eq_of_isDominant clusterDemands_isDominant_one]
+    fin_cases r <;> norm_num [clusterDemands]
+  rwa [hb] at h
+
+/-- With 9 CPUs and 18 GB, the bundle `⟨6 CPUs, 2 GB⟩` runs `2` tasks of agent `1`. -/
+example :
+    (clusterDemands.toAbsolute ![9, 18] (fun r => by fin_cases r <;> norm_num)).taskCount 1
+      (fun r => ![9, 18] r * ![2 / 3, 1 / 9] r) = 2 := by
+  rw [(clusterDemands.taskCount_eq_utility_div _ _ 1 _).1, utility_bundle_one,
+    clusterDemands.maxDemand_eq_of_isDominant clusterDemands_isDominant_one]
+  norm_num [clusterDemands]
 
 /-- On a bundle with nonnegative entries the utility is the largest level: the equal split
 `⟨1/2, 1/2⟩` is worth `1/2` to agent `0`, whose memory demand binds. -/

@@ -79,6 +79,7 @@ variable (D : TaskDemands ι ρ)
 -- The total normalized demand of the active agents for resource `r`.
 noncomputable def load (σ : State ι ρ) (r : ρ) : ℝ := ∑ i ∈ σ.active, D.normalized i r
 
+-- Loads are nonnegative.
 theorem load_nonneg (σ : State ι ρ) (r : ρ) : 0 ≤ load D σ r :=
   sum_nonneg fun i _ => D.normalized_nonneg i r
 
@@ -109,6 +110,7 @@ noncomputable def step (σ : State ι ρ) : State ι ρ where
     ∀ r, 0 < D.normalized i r → 0 < σ.surplus r - increment D σ * load D σ r
   surplus r := σ.surplus r - increment D σ * load D σ r
 
+-- A resource is demanded exactly when its load is positive.
 theorem mem_demanded {σ : State ι ρ} {r : ρ} : r ∈ demanded D σ ↔ 0 < load D σ r := by
   simp [demanded]
 
@@ -150,6 +152,7 @@ noncomputable def state : ℕ → State ι ρ
   | 0 => ⟨univ, fun _ => 1⟩
   | t + 1 => step D (state t)
 
+-- Surpluses stay nonnegative in every round.
 theorem surplus_nonneg (t : ℕ) (r : ρ) : 0 ≤ (state D t).surplus r := by
   induction t generalizing r with
   | zero => exact zero_le_one
@@ -211,6 +214,7 @@ theorem card_active_le (t : ℕ) : #(state D t).active ≤ Fintype.card ι - t :
       have := card_lt_card hss
       omega
 
+-- No agent is active after `n` rounds.
 theorem active_card_eq_empty : (state D (Fintype.card ι)).active = ∅ := by
   have := card_active_le D (Fintype.card ι)
   rw [Nat.sub_self, Nat.le_zero, card_eq_zero] at this
@@ -233,15 +237,18 @@ theorem sum_roundShare (t : ℕ) (r : ρ) :
   rw [← sum_filter, ← mul_sum]
   simp [load]
 
+-- Every round gives nonnegative fractions.
 theorem roundShare_nonneg (t : ℕ) (i : ι) (r : ρ) : 0 ≤ roundShare D t i r := by
   unfold roundShare
   split_ifs
   · exact mul_nonneg (increment_nonneg D (surplus_nonneg D t)) (D.normalized_nonneg i r)
   · exact le_rfl
 
+-- The fractions DRF allocates are nonnegative.
 theorem share_nonneg (i : ι) (r : ρ) : 0 ≤ share D i r :=
   sum_nonneg fun t _ => roundShare_nonneg D t i r
 
+-- The fractions of a resource DRF allocates sum to `1` minus its final surplus.
 theorem sum_share (r : ρ) : ∑ i, share D i r = 1 - (state D (Fintype.card ι)).surplus r := by
   simp only [share]
   rw [sum_comm]
@@ -249,6 +256,7 @@ theorem sum_share (r : ρ) : ∑ i, share D i r = 1 - (state D (Fintype.card ι)
   rw [sum_range_sub' (fun t => (state D t).surplus r)]
   rfl
 
+-- The fractions of a resource DRF allocates sum to at most `1`.
 theorem sum_share_le_one (r : ρ) : ∑ i, share D i r ≤ 1 := by
   rw [sum_share]
   linarith [surplus_nonneg D (Fintype.card ι) r]
@@ -257,11 +265,13 @@ theorem sum_share_le_one (r : ρ) : ∑ i, share D i r ≤ 1 := by
 noncomputable def dominantShare (i : ι) : ℝ :=
   ∑ t ∈ range (Fintype.card ι), if i ∈ (state D t).active then increment D (state D t) else 0
 
+-- Every agent receives its dominant share times its normalized demands.
 theorem share_eq (i : ι) (r : ρ) : share D i r = dominantShare D i * D.normalized i r := by
   simp only [share, dominantShare, roundShare, sum_mul]
   refine sum_congr rfl fun t _ => ?_
   split_ifs <;> simp
 
+-- Dominant shares are nonnegative.
 theorem dominantShare_nonneg (i : ι) : 0 ≤ dominantShare D i :=
   sum_nonneg fun t _ => by
     split_ifs
@@ -283,11 +293,12 @@ whose demanded resources, those `r` with `d i r > 0`, keep a positive surplus `s
 DRF gives agent `i` the fraction `A i r = ∑ t, A i r t` of resource `r`, summed over the rounds
 `t = 1, …, n`, where `n` is the number of agents.
 
-Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 3, Algorithm 1 (ExtendedDRF), with all weights equal (the authors'
-copy of the journal version, the version read); Ghodsi, Zaharia, Hindman, Konwinski, Shenker and
-Stoica, *Dominant resource fairness: fair allocation of multiple resource types*, NSDI 2011,
-Section 4 and Appendix A.1 (progressive filling). -/
+Source: introduced here, for ExtendedDRF of Parkes, Procaccia and Shah, ACM Transactions on
+Economics and Computation 3(1), Article 3 (2015), Section 3, Algorithm 1 (the authors' copy of
+the journal version, the version read), with all weights equal, which is stated there with
+rounds repeated while some agent is active, and the progressive filling of Ghodsi, Zaharia,
+Hindman, Konwinski, Shenker and Stoica, *Dominant resource fairness: fair allocation of multiple
+resource types*, NSDI 2011, Section 4 and Appendix A.1. -/
 noncomputable def drf : AllocationMechanism ι ρ := fun D =>
   { share := DRF.share D
     share_nonneg := DRF.share_nonneg D
@@ -305,13 +316,14 @@ receives `θ t * d i r` of every resource `r`. Then:
    utility is `u i (A i) = y i`: the allocation is non-wasteful and `y i` is agent `i`'s
    dominant share.
 
-Source: Ghodsi, Zaharia, Hindman, Konwinski, Shenker and Stoica, *Dominant resource fairness:
-fair allocation of multiple resource types*, NSDI 2011, Appendix A.1 (progressive filling raises
-the dominant shares until a resource is saturated and freezes the users of that resource) and
-Lemma 8; Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
-Article 3 (2015), Section 3, Algorithm 1 and the proof of Theorem 3.1 (non-wastefulness) (the
-authors' copy of the journal version, the version read); derived here: item 3, the bound of `n`
-rounds. -/
+Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
+Article 3 (2015), Section 3: Algorithm 1, the proof of Theorem 3.1 (the mechanism is
+non-wasteful, item 4) and the remark after it (each round exhausts a resource that at least one
+agent demanded, which bounds the number of rounds by the number of agents; items 2 and 3) (the
+authors' copy of the journal version, the version read); Ghodsi, Zaharia, Hindman, Konwinski,
+Shenker and Stoica, *Dominant resource fairness: fair allocation of multiple resource types*,
+NSDI 2011, Appendix A.1 (progressive filling raises the dominant shares until a resource is
+saturated and freezes the users of that resource); derived here: item 1. -/
 theorem drf_rounds (D : TaskDemands ι ρ) :
     (∀ t, (DRF.state D t).active.Nonempty →
         0 < DRF.increment D (DRF.state D t) ∧
@@ -338,8 +350,9 @@ normalized demands `d`, a nonempty set of agents, and `d i r > 0` for every agen
 Source: Parkes, Procaccia and Shah, ACM Transactions on Economics and Computation 3(1),
 Article 3 (2015), Section 2.1, Eq. (1), and Section 3 (with positive demands DRF is a single
 allocation by Eq. (1)) (the authors' copy of the journal version, the version read); Ghodsi,
-Zaharia, Hindman, Konwinski, Shenker and Stoica, NSDI 2011, Section 4.1 (the two-user
-example). -/
+Zaharia, Hindman, Konwinski, Shenker and Stoica, NSDI 2011, Section 4.1 (the two-user example)
+and Appendix A.2, Theorem 13 (with strictly positive demands every user gets the same dominant
+share). -/
 theorem drf_of_forall_pos [Nonempty ι] (D : TaskDemands ι ρ)
     (hpos : ∀ i r, 0 < D.normalized i r) :
     IsGreatest {z : ℝ | ∀ r, ∑ i, z * D.normalized i r ≤ 1} (1 / ⨆ r, ∑ i, D.normalized i r) ∧
