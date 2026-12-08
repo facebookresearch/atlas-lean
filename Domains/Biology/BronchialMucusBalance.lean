@@ -66,17 +66,16 @@ noncomputable def thinMucusBalance
 
 /-- Steady mucus balance of an airway: its net mucus volume rate
 `2π (R'_A² − R'_μ²) v' − π (R_A² − R_μ²) v − E + B` vanishes. Steady balance is defined by
-this equation; the geometric conditions alone do not imply it. Karamaoun et al. (2018),
+this equation. Karamaoun et al. (2018),
 Eq. (1): the steady balance of an airway of generation `i`, with daughters of generation
 `i + 1` and `0 < R_μ < R_A`. -/
 def IsSteadyBalance
     (RA_next Rmu_next vmu_next RA Rmu vmu E B : ℝ) : Prop :=
   mucusBalance RA_next Rmu_next vmu_next RA Rmu vmu E B = 0
 
-/-- Per-generation thin-layer correction `2δ(R_E − R_A) + δ²`, second order in the mucus
-thickness `δ` and the periciliary thickness `R_E − R_A`. When `δ = R_A − R_μ` it is the gap
-between the thin-layer factor `2 R_E δ` and `R_A² − R_μ²`, the annular area divided by `π`;
-no declaration here states that identity. -/
+/-- For epithelial radius `R_E`, interface radius `R_A` and mucus thickness `δ`, the
+per-generation thin-layer correction is `2δ(R_E − R_A) + δ²`. The three arguments may be any
+real numbers. -/
 noncomputable def thinLayerCorrection (RE RA dmu : ℝ) : ℝ :=
   2 * dmu * (RE - RA) + dmu ^ 2
 
@@ -114,10 +113,7 @@ Let `δ(i) = R_A(i) − R_μ(i)` be the mucus thickness and `R_E(i) ≥ R_A(i)` 
 and write `c(i) = 2δ(i)(R_E(i) − R_A(i)) + δ(i)²`. Then the thin-layer balance of Equation (2),
 `4π R_E(i+1) δ(i+1) v(i+1) − 2π R_E(i) δ(i) v(i) − E(i) + B(i)`, equals
 `2π v(i+1) c(i+1) − π v(i) c(i)` exactly, and its absolute value is at most
-`2π |v(i+1)| c(i+1) + π |v(i)| c(i)`; each `c` vanishes to second order as the layers thin.
-The source approximates Equation (1) by Equation (2) when the layers are thin compared with
-`R_E`; exact annular-area identifications are not used, as they would force the mid-layer
-radius `R_E = (R_A + R_μ)/2 < R_A`, contrary to `R_A ≤ R_E`.
+`2π |v(i+1)| c(i+1) + π |v(i)| c(i)`. The exact error identity and bound are derived here.
 
 Source: C. Karamaoun, B. Sobac, B. Mauroy, A. Van Muylem and B. Haut, "New
 insights into the mechanisms controlling the bronchial mucus balance", PLOS ONE
