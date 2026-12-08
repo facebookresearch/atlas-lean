@@ -28,3 +28,4 @@
 - [Escape-hatch expressions](escape-hatches.md)
 - [Erasing supplied marks](erase-mk.md)
 - [Extracting supplied marks](escape-hatches-mk.md)
+- [Deterministic behaviour trichotomy](deterministic-behavior-trichotomy.md)
