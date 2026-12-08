@@ -5,6 +5,7 @@
 - [Conjunctive queries of `U₁` in UNION OF CONJUNCTIVE QUERIES CONTAINMENT](union.md)
 - [Conjunctive queries of `U₂` in UNION OF CONJUNCTIVE QUERIES CONTAINMENT](union-2.md)
 - [Containment of unions of conjunctive queries, at the level of assignments in UNION OF CONJUNCTIVE QUERIES CONTAINMENT](union-contained.md)
+- [Containment of unions as queries with constants](union-contained-iff-u-contained.md)
 - [Well-formed instances of UNION OF CONJUNCTIVE QUERIES CONTAINMENT](well-formed.md)
 - [Feasible instances of UNION OF CONJUNCTIVE QUERIES CONTAINMENT](union-of-conjunctive-queries-containment-2.md)
 - [The UNION OF CONJUNCTIVE QUERIES CONTAINMENT decision problem](union-of-conjunctive-queries-containment-3.md)
