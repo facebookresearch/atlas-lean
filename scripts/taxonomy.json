@@ -25931,6 +25931,7 @@
   "WantedExt/Biology/SEIRQuarantineExtinctionWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SEIR epidemic model"},
   "WantedExt/Biology/SIRClusterDualityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
+  "WantedExt/Biology/PropensityScoreWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/RadiationModelWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
