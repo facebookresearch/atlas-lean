@@ -33,8 +33,7 @@ For `ω_f = 2πi f(z) dz` and `w_N(z) = -1/(Nz)`, the pointwise form is the coef
   `gcd(Q, N/Q) = 1`; the case `Q = N` is the eigenvalue statement here.
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version, (2.12) and (2.13),
-  pp. 17–18: `w_N(f) = εf` with `ε = ±1` for every newform `f` of level `N`; Darmon's `w_N` is
-  `-(f ∣₂ W_N)`, so his `ε` is the negative of the `ε` here.
+  pp. 17–18: `w_N(f) = εf` with `ε = ±1` for every newform `f` of level `N`.
 -/
 
 @[expose] public section
@@ -59,8 +58,7 @@ Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional C
 Series in Mathematics 101, AMS, 2004, author's version, (2.12) and (2.13), pp. 17–18, for the
 involution `w_N` of `S₂^new(N)` and "for any newform `f` of level `N`, `w_N(f) = εf`, where
 `ε = ±1`", a newform there being a normalised simultaneous eigenvector of the full Hecke algebra
-in `S₂^new(N)` (p. 17); (2.12) prints `w_N(f) = (-1/(Nτ²)) f(-1/(Nτ²))`, which with the argument
-`-1/(Nτ)` is `-(f ∣₂ W_N)`, so Darmon's `ε` is the negative of the `ε` here.
+in `S₂^new(N)` (p. 17).
 
 Source: C. Delaunay,
 *Critical and ramification points of the modular parametrization of an elliptic curve*,
