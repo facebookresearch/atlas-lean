@@ -8,15 +8,30 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.EliminationOrdering
+
+/-!
+# Burden and cost comparison of elimination orderings
+
+The theorem collects the two-area burden comparisons, existence and optimality of
+finite decreasing-burden orders, and importation-cost comparisons in the exact linear,
+saturated and prevalence models. The proof combines the results of
+`Domains.Biology.Epidemiology.EliminationOrdering`.
+
+Source: N. Chitnis, A. Schapira, C. Schindler, M. A. Penny and T. A. Smith, *Mathematical
+analysis to prioritise strategies for malaria elimination*, Journal of Theoretical Biology
+455 (2018), Sections 3.1–3.2, Eqs. (9)–(11), (15), (18)–(20), Tables 2–3 and Appendices B–G,
+https://doi.org/10.1016/j.jtbi.2018.07.007.
+-/
 
 @[expose] public section
 
-namespace WantedExt.Biology.EliminationOrderingsWanted
+namespace Domains.Biology.EliminationOrderings
 
 open Domains.Biology.Epidemiology.EliminationOrdering
 
+-- The pinned interface binds hypothesis names the statement never references.
+set_option linter.unusedVariables false in
 /-- **Burden and cost comparison of elimination orderings.** Strategy A clears area 1 first;
 strategy B clears area 2 first. During its own control, area `i` incurs burden `bᵢ` for time
 `Tᵢ`; until control starts it incurs burden `Bᵢ`, and after elimination it incurs no burden.
@@ -47,7 +62,7 @@ Source: N. Chitnis, A. Schapira, C. Schindler, M. A. Penny and T. A. Smith, *Mat
 analysis to prioritise strategies for malaria elimination*, Journal of Theoretical Biology
 455 (2018), Sections 3.1–3.2, Eqs. (9)–(11), (15), (18)–(20), Tables 2–3 and Appendices B–G,
 https://doi.org/10.1016/j.jtbi.2018.07.007. -/
-theorem_wanted burden_and_cost_comparison_of_elimination_orderings :
+public theorem burden_and_cost_comparison_of_elimination_orderings :
     (∀ (B₁ B₂ b₁ b₂ T₁ T₂ : ℝ) (hB₂ : 0 < B₂) (hB : B₂ < B₁)
         (hT₁ : 0 < T₁) (hT₂ : 0 < T₂),
       let E_A := burdenA B₁ B₂ b₁ b₂ T₁ T₂
@@ -80,5 +95,36 @@ theorem_wanted burden_and_cost_comparison_of_elimination_orderings :
         (prevalence (6 / 5)) 1 1 = -3 / 20 ∧
       (1 : ℝ) * 1 * (1 + 1) * (11 / 10 - 6 / 5) = -1 / 5) ∧
     (∀ b₁ b₂ : ℝ, burdenA 2 1 b₁ b₂ 2 1 = burdenB 2 1 b₁ b₂ 2 1)
+    := by
+  refine ⟨?_, ?_, ?_, costDifference_prevalence_example, ?_⟩
+  · intro B₁ B₂ b₁ b₂ T₁ T₂ hB₂ hB _hT₁ hT₂
+    refine ⟨burdenA_eq .., burdenB_eq .., burdenB_sub_burdenA .., ?_, ?_⟩
+    · intro hT
+      subst T₁
+      exact burdenA_lt_burdenB_of_eq_duration b₁ b₂ hT₂ hB
+    · intro _hT
+      exact ⟨burdenA_lt_burdenB_iff_div b₁ b₂ hB₂ hT₂,
+        (burdenA_eq_burdenB_iff_div b₁ b₂ hB₂ hT₂).mpr,
+        burdenA_le_burdenB_iff_div b₁ b₂ hB₂ hT₂⟩
+  · intro n B b T hT
+    exact ⟨exists_antitone_comp B,
+      fun _ hσ τ => orderBurden_le_of_antitone b hT.le hσ τ⟩
+  · intro β γ R₁ R₂ V₁ V₂ T₁ T₂
+    refine ⟨rfl, ?_, ?_⟩
+    · intro η hR₂ hR hη _hT₁ hT₂ hβ hγ hβγ hV₁ hV₂
+      rw [hV₁, hV₂]
+      constructor
+      · intro hT
+        subst T₁
+        exact ⟨costDifference_linear_eq .., costDifference_linear_neg hη hT₂ hβγ hR⟩
+      · intro hT
+        exact costDifference_linear_neg_of_le hη hT₂ hT.le hβ hγ hβγ
+          (zero_le_one.trans hR₂.le) hR (hR₂.trans hR).le
+    · intro _hR₂ hR hV hT hγ hVeq hTeq
+      subst V₂
+      subst T₁
+      exact ⟨costDifference_saturated_eq .., costDifference_saturated_pos hV hT hγ hR⟩
+  · intro b₁ b₂
+    exact (burdenA_eq_burdenB_iff_div b₁ b₂ one_pos one_pos).mpr rfl
 
-end WantedExt.Biology.EliminationOrderingsWanted
+end Domains.Biology.EliminationOrderings
