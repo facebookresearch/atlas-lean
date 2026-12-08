@@ -1,14 +1,14 @@
 # Wald error-rate threshold bounds for the sequential probability ratio test
 
-For Wald's sequential probability ratio test stopping almost surely at log-thresholds $a < 0 < b$, the Type I and Type II error probabilities satisfy exact reciprocal threshold bounds that become equalities in the zero-overshoot limit.
+For Wald's sequential probability ratio test stopping almost surely at log-thresholds $a < 0 < b$, the Type I and Type II error probabilities satisfy exact reciprocal threshold bounds that become equalities when the boundaries are hit with zero overshoot.
 
-**Theorem.** Let $P_0, P_1$ be distinct mutually absolutely continuous probability measures and consider Wald's sequential probability ratio test with log-likelihood boundaries $a < 0 < b$ and stopping time $N$. Assume $P_0(N < \infty) = P_1(N < \infty) = 1$, and write $\alpha = P_0(\Lambda_N \ge b)$ for the Type I error probability and $\beta = P_1(\Lambda_N \le a)$ for the Type II error probability (with $\alpha, \beta \in (0, 1)$). Then
+**Theorem.** Let $P_0, P_1$ be distinct mutually absolutely continuous probability measures and consider Wald's sequential probability ratio test for i.i.d. observations with law $P_0$ or $P_1$, with log-likelihood boundaries $a < 0 < b$ and stopping time $N$. Assume $P_0(N < \infty) = P_1(N < \infty) = 1$, and write $\alpha = P_0(\Lambda_N \ge b)$ for the Type I error probability and $\beta = P_1(\Lambda_N \le a)$ for the Type II error probability (with $\alpha, \beta \in (0, 1)$). Then
 
 $$
 \alpha \le e^{-b}(1 - \beta), \qquad \beta \le e^{a}(1 - \alpha),
 $$
 
-equivalently $e^b \le (1 - \beta)/\alpha$ and $e^a \ge \beta / (1 - \alpha)$, and therefore $\alpha + \beta < 1$. When the process crosses the boundaries with zero overshoot almost surely (as in continuous-time diffusion), both inequalities hold with exact equality:
+equivalently $e^b \le (1 - \beta)/\alpha$ and $e^a \ge \beta / (1 - \alpha)$, and therefore $\alpha + \beta < 1$. When the stopped log-likelihood ratio $\Lambda_N$ equals $a$ or $b$ almost surely (zero overshoot), both inequalities hold with exact equality:
 
 $$
 b = \ln\frac{1 - \beta}{\alpha}, \qquad a = \ln\frac{\beta}{1 - \alpha}.
@@ -22,13 +22,15 @@ $$
 
 Because $P_j(N < \infty) = 1$, the two terminal events partition the probability space up to a null set, so $P_1(\Lambda_N \ge b) = 1 - \beta$ and $P_0(\Lambda_N \le a) = 1 - \alpha$. Substituting gives the bounds and $\alpha + \beta \le (1 - \alpha)e^a + (1 - \beta)e^{-b}$, which strictly separates $\alpha + \beta < 1$ because $e^a < 1 < e^b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's inequality on the acceptance of the alternative](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-accept-one-ge.md)
 - [Wald's inequality on the acceptance of the null hypothesis](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-accept-zero-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's inequality on the acceptance of the alternative](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-accept-one-ge.md)

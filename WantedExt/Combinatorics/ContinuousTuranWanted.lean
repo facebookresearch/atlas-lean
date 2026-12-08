@@ -33,20 +33,11 @@ public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Extending a pattern by a horizontal segment at its right edge.** Let
-$P \subseteq \mathbb{R}^2$ and $(x_0, y_0) \in P$ with $x \le x_0$ for every $(x, y) \in P$, and let
-$c \ge 0$ and $n > 0$ be real numbers. Then
-$$\operatorname{opx}(n, P \cup ([x_0, x_0 + c] \times \{y_0\})) \le \operatorname{opx}(n, P) + cn.$$
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.9
-(`integers-2024-A1-lem-2-9`). -/
-public theorem_wanted opx_union_segment_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 ≤ c) (hn : 0 < n) :
-    opx n (P ∪ Set.Icc x₀ (x₀ + c) ×ˢ {y₀}) ≤ opx n P + c * n
 
 /-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
 $(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
@@ -370,28 +361,6 @@ public theorem_wanted opxD_open_isTheta {d : ℕ} (hd : 2 ≤ d) {P : Set (Fin d
     (fun n : ℝ => opxD d n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ d) ∧
       (fun n : ℝ => opxD d n {p ∈ P | ∀ i, ∃ q : ℚ, p i = q}) =Θ[Filter.atTop]
         (fun n : ℝ => n ^ d)
-
-/-- **Dilation bound for the d-dimensional continuous Turán number.** Let $d$ be a natural
-number, let $P \subseteq \mathbb{R}^d$ be finite and let $c_1, c_2, q, n$ be real numbers with
-$c_1 > 0$, $q > 1$ and $n > 0$. Suppose that for every coordinate $i$ and all $p, p' \in P$ with
-$p_i < p'_i$ such that no $r \in P$ has $p_i < r_i < p'_i$, we have
-$c_1 \le p'_i - p_i \le c_2$. Let $qP = \{q p : p \in P\}$ and
-$m = \lceil q c_2 / c_1 \rceil + 1$. Then the $d$-dimensional continuous Turán number
-$\mathrm{opx}$ satisfies
-$$
-\mathrm{opx}(n, qP, d) \le
-m^d \, \mathrm{opx}(\lceil \lceil n / c_1 \rceil / m \rceil \, c_1, P, d).
-$$
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.10
-(`integers-2024-A1-lem-5-10`). -/
-public theorem_wanted opxD_dilate_le {d : ℕ} {P : Set (Fin d → ℝ)} (hP : P.Finite)
-    {c₁ c₂ q n : ℝ} (hc : 0 < c₁) (hq : 1 < q) (hn : 0 < n)
-    (hgap : ∀ i, ∀ p ∈ P, ∀ p' ∈ P, p i < p' i → (∀ r ∈ P, ¬ (p i < r i ∧ r i < p' i)) →
-      c₁ ≤ p' i - p i ∧ p' i - p i ≤ c₂) :
-    opxD d n ((fun p => q • p) '' P) ≤
-      ((⌈q * c₂ / c₁⌉ : ℝ) + 1) ^ d *
-        opxD d ((⌈(⌈n / c₁⌉ : ℝ) / ((⌈q * c₂ / c₁⌉ : ℝ) + 1)⌉ : ℝ) * c₁) P
 
 /-- **Higher-dimensional continuous Turán numbers versus extremal functions.** Let $d$ be a
 natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then the $d$-dimensional continuous
