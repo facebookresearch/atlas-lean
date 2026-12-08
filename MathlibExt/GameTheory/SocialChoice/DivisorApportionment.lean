@@ -25,7 +25,7 @@ by a common multiplier `μ > 0` and rounds each scaled weight `μ vⱼ` with a r
 rounding rule is given by a signpost sequence `s`: a value between `s(n)` and `s(n + 1)` is rounded
 to `n`, and the signposts themselves can be rounded either way. Gaffke and Pukelsheim describe the
 resulting apportionment set `A_v(h)` of seat vectors with `h` seats in all, the max–min inequality
-and the goal function whose minimizers are the apportionments.
+and the goal function whose minimizers among the feasible vectors are the apportionments.
 
 ## Main definitions
 
@@ -68,10 +68,11 @@ open Finset
 `s(m) = m - 1`: no signpost lies at its upper bound while another lies at its lower bound. It is
 pervious when `s(1) > 0` and impervious when `s(1) = 0`.
 
-Source: N. Gaffke and F. Pukelsheim, *Divisor methods for proportional representation systems: An
-optimization approach to vector and matrix apportionment problems*, Mathematical Social Sciences
-56 (2008), 166–184 (the version read: the published version, deposited on F. Pukelsheim's
-University of Augsburg page), Section 2, with the convention `s(0) = 0` stated there. -/
+Source: introduced here, for the signpost sequences of N. Gaffke and F. Pukelsheim, *Divisor
+methods for proportional representation systems: An optimization approach to vector and matrix
+apportionment problems*, Mathematical Social Sciences 56 (2008), 166–184 (the version read: the
+published version, deposited on F. Pukelsheim's University of Augsburg page), Section 2, where they
+are defined with the convention `s(0) = 0`. -/
 structure IsSignpostSeq (s : ℕ → ℝ) : Prop where
   zero : s 0 = 0
   mem : ∀ n : ℕ, 1 ≤ n → (n : ℝ) - 1 ≤ s n ∧ s n ≤ n
@@ -79,7 +80,7 @@ structure IsSignpostSeq (s : ℕ → ℝ) : Prop where
 
 /-- **Rounding rule of a signpost sequence.** For `s : ℕ → ℝ` and a real number `t`,
 `roundingRule s t` is `{0}` when `t = 0`, and otherwise the set of natural numbers `n` with
-`s(n) ≤ t ≤ s(n + 1)`. The source defines it for `t ≥ 0`, writing `⟦t⟧`.
+`s(n) ≤ t ≤ s(n + 1)`.
 
 Source: introduced here, for the rounding rule `⟦·⟧` of N. Gaffke and F. Pukelsheim, *Divisor
 methods for proportional representation systems: An optimization approach to vector and matrix
@@ -115,7 +116,8 @@ Source: introduced here, for the apportionment set `A_v(h)` of N. Gaffke and F. 
 *Divisor methods for proportional representation systems: An optimization approach to vector and
 matrix apportionment problems*, Mathematical Social Sciences 56 (2008), 166–184 (the version
 read: the published version, deposited on F. Pukelsheim's University of Augsburg page), Section 4,
-which is stated there for signpost sequences and nonnegative weights that are not all zero. -/
+which is stated there for signpost sequences, nonnegative weights that are not all zero and house
+sizes with the house size assumption of Section 3. -/
 def apportionmentSet (s : ℕ → ℝ) (v : ι → ℝ) (h : ℕ) : Set (ι → ℕ) :=
   {x | ∑ j, x j = h ∧ ∃ μ : ℝ, 0 < μ ∧ ∀ j, x j ∈ roundingRule s (μ * v j)}
 
