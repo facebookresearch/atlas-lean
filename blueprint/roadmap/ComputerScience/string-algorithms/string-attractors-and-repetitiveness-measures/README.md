@@ -19,5 +19,6 @@
 - [Is Factorization](is-factorization.md)
 - [Is Greedy Factorization](is-greedy-factorization.md)
 - [Size of the greedy LZ77 factorization](exists-greedy-factorization-size-minimal.md)
+- [Lower bounds on string attractors](card-le-card-of-is-string-attractor.md)
 - [Run Count](run-count.md)
 - [Is Run Start](is-run-start.md)

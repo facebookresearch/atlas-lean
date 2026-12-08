@@ -20,3 +20,4 @@
 - [Stable law lies in its own domain of attraction](in-domain-of-attraction-self.md)
 - [Domain of attraction of a given index](in-domain-of-attraction-index.md)
 - [Dirac measure lies in its own domain of attraction](in-domain-of-attraction-dirac.md)
+- [Regularly varying tails lie in a stable domain of attraction](in-domain-of-attraction-index-of-regularly-varying-tail.md)

@@ -19,12 +19,6 @@ with lower **support edge** $E_g = E_0 - \Delta E \sqrt{2 N \ln\gamma}$ where $S
 
 *Remark:* As $N \to \infty$, $E_g$ equals the asymptotic typical minimum energy among $M = \gamma^N$ independent Gaussian draws.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
-
 ## Sources
 
 - B. Derrida, "Random-energy model: An exactly solvable model of disordered systems", *Physical Review B* 24(5) (1981), 2613–2626, Sec. II (microcanonical entropy and density of states). <https://doi.org/10.1103/PhysRevB.24.2613>
