@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.EventRelatedFMRI
+public import MathlibExt.LinearAlgebra.Matrix.ContrastIdentifiability
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 
@@ -24,17 +24,16 @@ Neuroscience 8 (2014), Introduction, Equations (1)–(4), and "Model parameteriz
 estimates, and T-values", Figure 2, https://doi.org/10.3389/fnins.2014.00001.
 -/
 
-namespace DomainsTest.Biology.EventRelatedFMRI
-
 open scoped Matrix
-open Domains.Biology.EventRelatedFMRI
+
+namespace MathlibExtTest.LinearAlgebra.Matrix.ContrastIdentifiability
 
 local notation "X" => (!![1, 0, 1; 0, 1, 1] : Matrix (Fin 2) (Fin 3) ℝ)
 
 /-- Equal predictions determine the difference of the first two coefficients. -/
 public theorem difference_identifiable : ∀ β γ : Fin 3 → ℝ, X *ᵥ β = X *ᵥ γ →
     (![1, -1, 0] : Fin 3 → ℝ) ⬝ᵥ β = (![1, -1, 0] : Fin 3 → ℝ) ⬝ᵥ γ := by
-  apply (contrastIdentifiable_iff_vanishes_on_kernel 2 3 X ![1, -1, 0]).mpr
+  apply (Matrix.contrastIdentifiable_iff_vanishes_on_kernel 2 3 X ![1, -1, 0]).mpr
   intro v hv
   have h₀ : v 0 + v 2 = 0 := by
     simpa [Matrix.mulVec, Matrix.vecHead, Matrix.vecTail] using congrFun hv 0
@@ -49,7 +48,7 @@ public theorem firstCoefficient_not_identifiable : ¬ (∀ β γ : Fin 3 → ℝ
   have hv : X *ᵥ (![1, 1, -1] : Fin 3 → ℝ) = 0 := by
     ext i
     fin_cases i <;> simp [Matrix.mulVec]
-  simpa using (contrastIdentifiable_iff_vanishes_on_kernel 2 3 X ![1, 0, 0]).mp h
+  simpa using (Matrix.contrastIdentifiable_iff_vanishes_on_kernel 2 3 X ![1, 0, 0]).mp h
     ![1, 1, -1] hv
 
-end DomainsTest.Biology.EventRelatedFMRI
+end MathlibExtTest.LinearAlgebra.Matrix.ContrastIdentifiability
