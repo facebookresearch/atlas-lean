@@ -27,3 +27,10 @@ The statements below develop prisms and prismatic cohomology.
 - [Base change of the large-relative Nygaard filtration](relative-nygaard-base-change.md)
 - [Relative prismatic cohomology has quasisyntomic descent](relative-prismatic-quasisyntomic-descent.md)
 - [Graded Nygaard comparison in relative prismatic cohomology](smooth-relative-prismatic-nygaard-comparison.md)
+
+## Further constructions and results
+
+- [Ideal decalage is filtered connective truncation](filtered-ideal-decalage-identification.md)
+- [Relative prismatic Frobenius and decalage](prismatic-frobenius-decalage-equivalence.md)
+- [The Beilinson t-structure on filtered complexes](beilinson-filtered-t-structure.md)
+- [The ideal decalage cochain functor](decalage-ideal-cochain-functor.md)

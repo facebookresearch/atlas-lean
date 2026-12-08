@@ -13,3 +13,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)
 - [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
 - [Normality of a flat algebra from a reduced special fibre](is-domain-and-is-integrally-closed-of-is.md)
+
+## Further constructions and results
+
+- [Homogeneous normalization for a standard graded finite algebra](homogeneous-noether-normalization.md)

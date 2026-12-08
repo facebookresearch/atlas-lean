@@ -19,3 +19,8 @@ The statements below develop differential algebraic k theory.
 - [The normalized number-ring differential cycle map](number-ring-differential-cycle-map.md)
 - [The normalized number-ring regulator is a real equivalence](number-ring-regulator-real-equivalence.md)
 - [The number-ring differential model embeds in the arithmetic model](number-ring-arithmetic-differential-comparison.md)
+
+## Further constructions and results
+
+- [Characterization of the Bismut–Lott exact-sequence torsion form](torsion-form-characterization.md)
+- [Projective-line transgression for an exact bundle sequence](projective-line-torsion-transgression.md)
