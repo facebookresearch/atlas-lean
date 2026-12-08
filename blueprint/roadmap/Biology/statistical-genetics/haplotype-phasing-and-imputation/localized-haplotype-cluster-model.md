@@ -17,9 +17,9 @@ $$P(e_1 \mid e_2) = \frac{n(e_1)}{n_p(e_1)} \ \text{if the parent node of } e_1 
 
 For $M \ge 1$ the initial probabilities sum to $1$, and the transition row of an edge whose child node is not the terminal node is a probability vector, because the counts of the outgoing edges of every nonterminal node sum to the node count; the row of an edge into the terminal node is zero, since no edge leaves the terminal node. Transition probabilities depend on $e_2$ only through its child node, so edges merging into a common node (which model historical recombination) share their future: given the cluster at marker $m$, the alleles at markers $m+1, m+2, \dots$ are independent of the alleles at markers $m, m-1, \dots$ (the Markov property defining the clusters).
 
-## Expansion
+## Remarks
 
-Property 3 makes the path of a haplotype unique, so the probability the HMM assigns to a haplotype in $\mathcal H$ is the product of the conditional frequencies $n(e)/n_p(e)$ along its path, i.e. the empirical frequency of $h$ factorized through the local clusters. Unlike fixed-$K$ cluster models, the number of clusters $|L_m|$ varies with $m$ and adapts to local linkage disequilibrium.
+**The source's claims beyond the statement above.** The source writes (Methods, "The Localized Haplotype-Cluster Model"): "Unlike models with fixed numbers of clusters at each locus, the localized haplotype-cluster model is flexible and can vary the number of clusters at each locus to model the data."
 
 ## Sources
 

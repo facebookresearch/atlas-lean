@@ -42,9 +42,12 @@ imperfect. Because every parameter except $C_{\mathrm{SNV}}$ is fixed once the m
 testing an arbitrary user-specified set of mutations costs only a table lookup, which is what makes
 scanning small sets, such as predicted cryptic splice variants, feasible genome-wide.
 
+## Related topics
+
+- [The count of mutations in a set is negative binomial](integral-poisson-binomial-split-eq-neg-b.md)
+- [The marginal law of the count is negative binomial](count-pmf-eq-neg-binomial-pmf.md)
+- [The `p`-value of a union of regions comes from convolving their negative binomial laws](union-count-pmf-eq-sum-prod-neg-binomial.md)
+
 ## Sources
 
-- M. A. Sherman, A. U. Yaari, O. Priebe, F. Dietlein, P.-R. Loh, B. Berger, "Genome-wide mapping of
-  somatic mutation rates uncovers drivers of cancer", Nature Biotechnology 40 (2022) 1634-1643,
-  Methods, "Modeling mutation counts over an arbitrary set of positions",
-  <https://doi.org/10.1038/s41587-022-01353-8> (PMC9646522).
+- M. A. Sherman, A. U. Yaari, O. Priebe, F. Dietlein, P.-R. Loh, B. Berger, "Genome-wide mapping of somatic mutation rates uncovers drivers of cancer", Nature Biotechnology 40 (2022) 1634-1643, Methods, "Modeling mutation counts over an arbitrary set of positions", <https://doi.org/10.1038/s41587-022-01353-8> (PMC9646522).

@@ -1,22 +1,40 @@
 # Kron reduction of the complex-graph Laplacian
 
-**Setting.** A chemical reaction network with $c$ complexes, $m$ species, complex stoichiometric matrix $Z \in \mathbb N^{m\times c}$ and complex-graph incidence matrix $B$ can be written, under enzyme kinetics in which each reaction rate has the form $v_j(x) = d_j(x)k_j\exp(Z_{S_j}^\top\mathrm{Ln}\,x)$ ($d_j$ rational, $d_j \equiv 1$ for mass action, $Z_{S_j}$ the substrate complex), as
+**Setting.** A chemical reaction network has $m$ species and $c$ complexes. For each species concentration vector $x \in \mathbb R^m_+$, let $L(x) \in \mathbb R^{c\times c}$ be the weighted Laplacian of its complex graph, in column form: its diagonal entries are nonnegative, its off-diagonal entries are nonpositive and its columns sum to zero, $\mathbb 1_c^\top L(x) = 0$. Write $a \to b$ when $L(x)_{ba} < 0$, that is, when a reaction leads from complex $a$ to complex $b$.
 
-$$\dot x = -Z\,L(x)\,\mathrm{Exp}\big(Z^\top\mathrm{Ln}\,x\big),$$
+**Proposition (Schur complement).** Let $\mathcal V_r$ be a set of complexes such that, for every $x \in \mathbb R^m_+$, from every complex in $\mathcal V_r$ there is a directed path of such edges to a complex outside $\mathcal V_r$. Partition $L(x)$ into blocks with $L_{22}(x)$ indexed by $\mathcal V_r$. Then, for every $x \in \mathbb R^m_+$, $L_{22}(x)$ is invertible and
 
-with a weighted Laplacian $L(x) \in \mathbb R^{c\times c}$ of the complex graph: nonnegative diagonal (zero exactly at complexes with no outgoing reaction), nonpositive off-diagonal entries and zero column sums, $\mathbb 1_c^\top L(x) = 0$.
+$$\hat L(x) = L_{11}(x) - L_{12}(x)L_{22}(x)^{-1}L_{21}(x)$$
 
-**Proposition (Schur complement).** Let $\mathcal V_r$ be a set of complexes such that from every complex in $\mathcal V_r$ there is a directed path in the complex graph to a complex outside $\mathcal V_r$ (so that $L_{22}(x)$ below is invertible). Partition $L(x)$ into blocks with $L_{22}(x)$ indexed by $\mathcal V_r$ and set
+is again a weighted Laplacian on the remaining $\hat c = c - |\mathcal V_r|$ complexes: its diagonal entries are nonnegative, its off-diagonal entries are nonpositive, and $\mathbb 1_{\hat c}^\top\hat L(x) = 0$.
 
-$$\hat L(x) = L_{11}(x) - L_{12}(x)L_{22}(x)^{-1}L_{21}(x).$$
+## Remarks
 
-Then $\hat L(x)$ is again a weighted Laplacian on the remaining $\hat c = c - |\mathcal V_r|$ complexes: its diagonal entries are nonnegative, its off-diagonal entries have the Laplacian sign, and $\mathbb 1_{\hat c}^\top\hat L(x) = 0$ for every $x \in \mathbb R^m_+$. (This corrects Proposition 4.1 of arXiv:1212.2438, which states the result "for any subset of vertices" $\mathcal V_r$ without the path condition needed for $L_{22}$ to be invertible, and prints that the diagonal entries of $\hat L(x)$ are "positive" and its off-diagonal entries "nonnegative" rather than nonnegative diagonal and nonpositive off-diagonal.)
+**The source's claims beyond the statement above.** Its abstract (p. 1) reads:
 
-**Reduction method.** Replacing $L(x)$ by $\hat L(x)$ and $Z$ by its columns for retained complexes yields a reduced network $\dot x = -\hat Z\hat L(x)\mathrm{Exp}(\hat Z^\top\mathrm{Ln}\,x)$ of the same form (a **Kron reduction**, as for resistive electrical networks), which keeps the form of a reaction network governed by enzyme kinetics on fewer complexes and approximates the transient behaviour of the retained metabolites.
+> In this paper we propose a model-order reduction method for chemical reaction networks governed by general enzyme kinetics, including the mass-action and Michaelis-Menten kinetics. The model-order reduction method is based on the Kron reduction of the weighted Laplacian matrix which describes the graph structure of complexes in the chemical reaction network. We apply our method to a yeast glycolysis model, where the simulation result shows that the transient behaviour of a number of key metabolites of the reduced-order model is in good agreement with those of the full-order model.
 
-## Proof sketch
+On the dynamics (Section III, p. 3):
 
-Zero column sums pass to the Schur complement because $\mathbb 1^\top L = 0$ gives $\mathbb 1^\top L_{11} = -\mathbb 1^\top L_{21}$ and $\mathbb 1^\top L_{12} = -\mathbb 1^\top L_{22}$, so $\mathbb 1^\top\hat L = -\mathbb 1^\top L_{21} + \mathbb 1^\top L_{22}L_{22}^{-1}L_{21} = 0$; the sign pattern follows because $L_{22}^{-1}$ is entrywise nonnegative for an invertible M-matrix. Eliminating complexes reroutes the flows through them as direct reactions between their neighbours in the complex graph, exactly as Kron reduction replaces internal nodes of a resistor network by equivalent resistances between boundary nodes. In a yeast glycolysis model the reduction reproduces the transients of key metabolites with fewer equations.
+> It can also be verified that the vector $Bv(x)$ for the mass action reaction rate vector $v(x)$ is equal to $-L(x)\text{Exp}(Z^T \text{Ln}(x))$, where the mapping $\text{Exp}: \mathbb{R}^c \to \mathbb{R}_+^c$ has been defined at the end of the Introduction. Hence the dynamics can be compactly written as
+>
+> $$\dot{x} = -ZL(x)\text{Exp}(Z^T \text{Ln}(x))$$
+
+Its Proposition 4.1 (Section IV.A, pp. 3–4) reads:
+
+> Consider a chemical reaction network with weighted Laplacian matrix $L(x) \in \mathbb{R}^{c \times c}$ corresponding to the concentration vector $x$. Let $\mathcal{V}$ denote the set of vertices of the complex graph associated with the network. Then for any subset of vertices $\mathcal{V}_r \subset \mathcal{V}$, the Schur complement $\hat{L}(x)$ of $L(x)$ with respect to the indices corresponding to $\mathcal{V}_r$ satisfies the following properties:
+
+with properties 1) and 2):
+
+> All diagonal elements of $\hat{L}(x)$ are positive and off-diagonal elements are nonnegative for $x \in \mathbb{R}_+^m$.
+
+This claim does not hold as printed: the Schur complement needs $L_{22}(x)$ to be invertible, its off-diagonal entries are nonpositive, and its diagonal entry at a retained complex with no outgoing reaction is zero; see the description for counterexamples.
+
+> $1_{\hat{c}}^T \hat{L}(x) = 0$, where $\hat{c} := c - \dim(\mathcal{V}_r)$.
+
+On the reduced network (Section IV.A, p. 4):
+
+> Reduction will be performed by deleting certain complexes in the complex graph, resulting in a reduced complex graph with weighted Laplacian $\hat{L}(x)$. Furthermore, leaving out the corresponding columns of the complex stoichiometric matrix $Z$ one obtains a reduced complex stoichiometric matrix $\hat{Z}$ (with as many columns as the remaining number $(\hat{c})$ of complexes in the complex graph). […] Note that $\hat{\Sigma}$ is again a chemical reaction network governed by enzyme kinetics, with a reduced number of complexes and with, in general, a different set of boundary fluxes and reactions (edges of the complex graph).
 
 ## Sources
 
