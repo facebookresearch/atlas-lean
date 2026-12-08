@@ -14,16 +14,24 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Einstein coefficients from detailed balance
 
+Detailed balance between two levels and thermal radiation fixes the Einstein coefficient relations.
+
+## i. Overview
+
 `PhyslibExt.Physics.einstein_coefficients_from_detailed_balance` derives the degeneracy-weighted
 Einstein coefficient relation and equilibrium radiation density from positive Boltzmann
 populations, detailed balance at every positive temperature, and unbounded high-temperature
 density. It also identifies the coefficient ratio when the density satisfies Planck's law.
 
-## Main results
+## ii. Key results
 
-- `PhyslibExt.Physics.einstein_coefficients_from_detailed_balance`.
+- `PhyslibExt.Physics.einstein_coefficients_from_detailed_balance`
 
-## References
+## iii. Table of contents
+
+- A. Einstein coefficients from detailed balance
+
+## iv. References
 
 R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I,
 New Millennium Edition (Basic Books, 2010), §42-5,
@@ -35,6 +43,8 @@ https://arxiv.org/abs/physics/0202029v1.
 public section
 
 namespace PhyslibExt.Physics
+
+/-! ## A. Einstein coefficients from detailed balance -/
 
 /-- Einstein coefficients from detailed balance for two levels of positive finite degeneracies
 `g₁`, `g₂` and positive energy gap `ħ * ω`. All physical constants and coefficients are positive;
