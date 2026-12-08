@@ -15,27 +15,13 @@ For a relation $\mathcal P$ on signals, its *strengthening* $\overline{\mathcal 
 1. $\overline{\mathcal P} \subseteq \mathcal P$, $\overline{\overline{\mathcal P}} = \overline{\mathcal P}$, and $\mathcal P \subseteq \mathcal P'$ implies $\overline{\mathcal P} \subseteq \overline{\mathcal P'}$;
 2. if $\overline{\mathcal Q} \subseteq \mathcal P \subseteq \mathcal Q$, then $\overline{\mathcal P} = \overline{\mathcal Q}$.
 
-## Proof
+## Expansion
 
-For 1, take $\hat\pi = \underline\pi$; for idempotence, $\pi\, \overline{\mathcal P}\, \pi'$ gives
-
-$$
-(\pi \vee \hat\pi \vee \tilde\pi)\, \mathcal P\, (\pi' \vee \hat\pi \vee \tilde\pi)
-$$
-
-for all $\hat\pi, \tilde\pi$, as $\hat\pi \vee \tilde\pi$ is a signal; monotonicity is immediate. For 2, $\overline{\mathcal Q} \subseteq \mathcal P$ gives
-
-$$
-\overline{\mathcal Q} = \overline{\overline{\mathcal Q}} \subseteq \overline{\mathcal P},
-$$
-
-and $\mathcal P \subseteq \mathcal Q$ gives $\overline{\mathcal P} \subseteq \overline{\mathcal Q}$.
-
-## Depends on
+Statement prerequisites:
 
 None: the page introduces every object it uses.
 
-## Proof depends on
+Proof prerequisites:
 
 None: the argument is self-contained.
 
