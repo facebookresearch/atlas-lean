@@ -2325,6 +2325,7 @@
   "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
   "WantedExt/Geometry/PolygonRaySeparationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/Geometry/PowerLawUnboundedSizesWanted": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
+  "WantedExt/Geometry/ProjectiveCompletionAffinePlaneWanted": {"to": "Geometry/affine-and-projective-geometry", "title": "Projective spaces and incidence"},
   "WantedExt/Geometry/ProjectivelyUniquePolytopesOWR11136Problem019Wanted": {"to": "Geometry/convex-geometry", "title": "Hanner polytopes"},
   "WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted": {"to": "Geometry/discrete-geometry", "title": "Rich lines and the Szemerédi–Trotter bound"},
   "WantedExt/Geometry/RupertPropertyConvexPolyhedraWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Rupert property of convex polyhedra"},
