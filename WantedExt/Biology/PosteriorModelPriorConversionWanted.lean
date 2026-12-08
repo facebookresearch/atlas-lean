@@ -20,16 +20,21 @@ open scoped ENNReal BigOperators
 
 namespace WantedExt.Biology.PosteriorModelPriorConversionWanted
 
-/-- **Converting posterior model probabilities between priors.** For a finite nonempty family
-of models, let `μ` and `μ'` be model priors assigning positive probability to every model.
-At the observation `x`, the kernel's singleton masses are the positive finite marginal
-likelihoods, after integrating out each model's parameters and latent gene trees.
+/-- **Converting posterior model probabilities between priors.** Let `ι` be a finite nonempty
+type of models and `𝓧` a type of observations, both measurable spaces with measurable
+singletons. Let `μ` and `μ'` be prior probability measures on `ι` assigning positive
+probability to every model, and let `κ` be a kernel from `ι` to `𝓧` whose masses `κ i {x}` at
+the observation `x` are positive and finite: the marginal likelihoods, after integrating out
+each model's parameters and latent gene trees. Write `π i`, `π' i` and `L i` for the real
+values of `μ {i}`, `μ' {i}` and `κ i {x}`, and `P i`, `P' i` for those of the singleton masses
+of `bayesPosterior κ μ x` and `bayesPosterior κ μ' x`.
 
-The singleton masses of `bayesPosterior` satisfy Bayes' rule for both priors. Changing the
-model prior multiplies posterior odds by the change in prior odds, and recovers the new
-posterior by reweighting the old probabilities by `π' / π` and normalizing. Both posteriors
-sum to one. Dividing posterior odds by prior odds gives the same Bayes factor `L i / L j`
-under either prior.
+Then `P` and `P'` satisfy Bayes' rule, `P i = π i * L i / ∑ k, π k * L k` and likewise for
+`π'`. Changing the model prior multiplies posterior odds by the change in prior odds,
+`P' i / P' j = (π' i / π' j) * (L i / L j) = (π' i / π' j) * (π j / π i) * (P i / P j)`, and
+recovers the new posterior by reweighting the old probabilities by `π' / π` and normalizing,
+`P' i = (π' i / π i) * P i / ∑ k, (π' k / π k) * P k`. Both posteriors sum to one. Dividing
+posterior odds by prior odds gives the same Bayes factor `L i / L j` under either prior.
 
 The kernel need not be Markov: its masses at `x` encode marginal likelihood values, which
 may exceed one. Finiteness ensures these masses have their usual real-valued interpretation.
