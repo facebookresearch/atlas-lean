@@ -25555,6 +25555,7 @@
   "WantedExt/Biology/LinearMixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "WantedExt/Biology/LinearZROCWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/LineweaverBurkWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
+  "WantedExt/Biology/LinkageGroupThresholdWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
