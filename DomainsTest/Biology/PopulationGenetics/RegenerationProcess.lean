@@ -14,10 +14,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the regeneration process
 
-With all three rates `1`: the steady-state frequencies are `1/2, 1/4, 1/8, …`; doubling them gives
-a steady state of total frequency `2`; all of the frequency on the wild type is no steady state;
-the steady state of total frequency `1` is unique; the frequencies halve from class `2` to class
-`3`; and the forward flux out of class `3` is `1/16`.
+With all three rates `1`: the first steady-state frequencies are `1/2, 1/4, 1/8`; doubling them
+gives a steady state of total frequency `2`; all of the frequency on the wild type is no steady
+state; the steady state of total frequency `1` is unique; the frequencies halve from class `2` to
+class `3`; and the forward flux out of class `3` is `1/16`.
 -/
 
 open Domains.Biology.PopulationGenetics.RegenerationProcess

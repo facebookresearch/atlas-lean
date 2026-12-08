@@ -53,7 +53,9 @@ steady state of total frequency `1`. Its frequencies decay geometrically, `x_{i+
 
 The frequencies are real sequences `x : ℕ → ℝ` indexed by the classes, and the flow into class
 `0` from the classes `j ≥ 1` is the series `∑' j, x (j + 1)`, which is `0` for a non-summable
-sequence; every steady state for positive rates is summable (`isSteadyState_iff`). The steady
+sequence; every steady state for positive rates is summable (`isSteadyState_iff`). The
+definitions take any real rates, with a quotient by `0` read as `0`; the theorems other than
+`steadyState_succ` take positive rates. The steady
 states are not assumed nonnegative: the uniqueness theorem covers every real sequence with
 `HasSum x 1`.
 
@@ -78,8 +80,8 @@ namespace Domains.Biology.PopulationGenetics.RegenerationProcess
 
 /-- **Net flow of the regeneration process.** For rates `w u v : ℝ` and class frequencies
 `x : ℕ → ℝ`, the net flow into class `0` is `v ∑_{j ≥ 1} x_j - w x_0`, into class `1` it is
-`w x_0 - (u + v) x_1`, and into class `i + 2` it is `u x_{i+1} - (u + v) x_{i+2}`, the series
-being `∑' j, x (j + 1)`, which is `0` when it does not converge.
+`w x_0 - (u + v) x_1`, and into class `i + 2` it is `u x_{i+1} - (u + v) x_{i+2}`, with the sum
+`∑_{j ≥ 1} x_j` read as `0` when the series does not converge.
 
 Source: introduced here, for the regeneration process of A. H. Knoll and M. A. Nowak, *The
 timetable of evolution*, Sci. Adv. 3 (2017) e1603076 (Fig. 3 and its legend), with the wild type
@@ -103,7 +105,8 @@ def IsSteadyState (w u v : ℝ) (x : ℕ → ℝ) : Prop :=
 
 /-- **Steady-state frequencies of the regeneration process.** For rates `w u v : ℝ`,
 `steadyState w u v 0 = v / (v + w)` and, for `i ≥ 1`,
-`steadyState w u v i = (w / u) (v / (v + w)) (u / (v + u))^i`.
+`steadyState w u v i = (w / u) (v / (v + w)) (u / (v + u))^i`, with a quotient by `0` read
+as `0`.
 
 Source: introduced here, for the steady-state frequencies of A. H. Knoll and M. A. Nowak, *The
 timetable of evolution*, Sci. Adv. 3 (2017) e1603076 (Fig. 3, legend: "x₀ = v/(v + w) and
@@ -271,7 +274,8 @@ theorem existsUnique_steadyState (hw : 0 < w) (hu : 0 < u) (hv : 0 < v) :
   rw [h1, one_smul]
 
 /-- **The steady-state frequencies decay geometrically.** For rates `w u v : ℝ`,
-`steadyState w u v (i + 1) = (u / (u + v)) steadyState w u v i` for every class `i ≥ 1`.
+`steadyState w u v (i + 1) = (u / (u + v)) steadyState w u v i` for every class `i ≥ 1`, with a
+quotient by `0` read as `0`, as in `steadyState`.
 
 Source: derived here, for the steady-state frequencies of A. H. Knoll and M. A. Nowak, *The
 timetable of evolution*, Sci. Adv. 3 (2017) e1603076 (Fig. 3, legend), whose intermediate
