@@ -16,8 +16,8 @@ import MathlibExt.ComputerScience.DualHellyNumber
 The singleton class on `ℕ` has hollow star number strictly below its dual
 Helly number; halfspaces in `ℝ⁰` and `ℝ¹` have hollow star numbers `2` and
 `3`; the constant-`true` class has both numbers equal to `1`, with equality
-through the finite case; and the two-constant class is Helly-closed, with
-equality through the closed case.
+through the finite case; and the two-constant class has both numbers equal to
+`2`, with equality through the closed case.
 
 Source: O. Bousquet, S. Hanneke, S. Moran and N. Zhivotovskiy,
 *Proper Learning, Helly Number, and an Optimal SVM Bound*, COLT 2020,
@@ -209,14 +209,81 @@ private theorem isHellyClosed_of_finite {X : Type*} {H : ConceptClass X Bool}
     have hag := hhagree _ hmem
     exact hpdiff h hhH hag
 
-/-- The two-constant class is closed, hence its hollow star and dual Helly
-numbers agree. -/
-private theorem consts_closed_eq :
-    hollowStarNumber ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool) =
-      dualHellyNumber ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool) := by
+/-- Every inconsistent sample of the two-constant class contains both labels. -/
+private theorem consts_bound : ∀ S : Set (ℕ × Bool),
+    setVersionSpace {fun _ => true, fun _ => false} S = ∅ → ∃ W ⊆ S,
+      W.encard ≤ ((2 : ℕ) : ℕ∞) ∧
+        setVersionSpace {fun _ => true, fun _ => false} W = ∅ := by
+  classical
+  intro S hS
+  have hex : ∀ b : Bool, ∃ p ∈ S, p.2 ≠ b := by
+    intro b
+    by_contra hcon
+    have hmem : (fun _ => b) ∈ setVersionSpace {fun _ => true, fun _ => false} S := by
+      refine ⟨?_, fun p hp => ?_⟩
+      · cases b <;> simp
+      · by_contra hne
+        exact hcon ⟨p, hp, Ne.symm hne⟩
+    rw [hS] at hmem
+    exact Set.notMem_empty _ hmem
+  obtain ⟨p, hpS, hp⟩ := hex true
+  obtain ⟨q, hqS, hq⟩ := hex false
+  refine ⟨{p, q}, ?_, ?_, ?_⟩
+  · intro w hw
+    rcases Set.mem_insert_iff.mp hw with rfl | hw
+    · exact hpS
+    · exact Set.mem_singleton_iff.mp hw ▸ hqS
+  · calc
+      ({p, q} : Set (ℕ × Bool)).encard ≤ ({q} : Set (ℕ × Bool)).encard + 1 :=
+        Set.encard_insert_le {q} p
+      _ = ((2 : ℕ) : ℕ∞) := by rw [Set.encard_singleton]; norm_num
+  · rw [Set.eq_empty_iff_forall_notMem]
+    intro h hh
+    obtain ⟨hhH, hhagree⟩ := hh
+    rcases Set.mem_insert_iff.mp hhH with rfl | hhH
+    · exact hp (hhagree p (Set.mem_insert p {q})).symm
+    · rw [Set.mem_singleton_iff] at hhH
+      subst hhH
+      exact hq (hhagree q (Set.mem_insert_of_mem p (Set.mem_singleton q))).symm
+
+/-- A mixed-label sample of length two is a hollow star for the two constants. -/
+private theorem consts_hollowStar_two :
+    IsHollowStar ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool)
+      (![(0, true), (1, false)]) := by
+  constructor
+  · rintro ⟨c, hc, hagree⟩
+    rcases Set.mem_insert_iff.mp hc with rfl | hc
+    · have h1 := hagree 1
+      change false = true at h1
+      exact Bool.false_ne_true h1
+    · rw [Set.mem_singleton_iff] at hc
+      subst hc
+      have h0 := hagree 0
+      change true = false at h0
+      exact Bool.false_ne_true h0.symm
+  · intro i
+    fin_cases i
+    · refine ⟨(fun _ => false), by simp, fun j => ?_⟩
+      fin_cases j <;> decide
+    · refine ⟨(fun _ => true), by simp, fun j => ?_⟩
+      fin_cases j <;> decide
+
+/-- The two-constant class has both numbers equal to `2`, using closedness
+for their equality. -/
+private theorem consts_closed_numbers :
+    hollowStarNumber ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool) = 2 ∧
+      dualHellyNumber ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool) = 2 := by
   have hfin : ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool).Finite :=
     Set.Finite.insert _ (Set.finite_singleton _)
   have hclosed := isHellyClosed_of_finite hfin
-  exact (hollowStarNumber_le_dualHellyNumber _).2.1 (Or.inr hclosed)
+  have heq := (hollowStarNumber_le_dualHellyNumber _).2.1 (Or.inr hclosed)
+  have hupper : dualHellyNumber
+      ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool) ≤ 2 := by
+    exact sInf_le ⟨2, consts_bound, by norm_num⟩
+  have hlower : (2 : ℕ∞) ≤ hollowStarNumber
+      ({fun _ => true, fun _ => false} : ConceptClass ℕ Bool) := by
+    exact le_sSup ⟨2, ⟨_, consts_hollowStar_two⟩, by norm_num⟩
+  rw [heq] at hlower ⊢
+  exact ⟨le_antisymm hupper hlower, le_antisymm hupper hlower⟩
 
 end MathlibExtTest.ComputerScience.DualHellyNumber
