@@ -43187,6 +43187,7 @@
 "Cslib.LTL.Tableau.step": "19f057dc13447322",
 "Cslib.LTL.Tableau.value": "68c1e05e7e4814b9",
 "Cslib.LTL.Valid": "20796e4c1a3f39d6",
+"Cslib.LTL.Word.FinitePrefixWanted.prefixVerdict_specification": "a457972379d08733",
 "Cslib.LTL.Word.Monitorable": "a44b346159cd3b36",
 "Cslib.LTL.Word.NextFree": "7302f4725db46b28",
 "Cslib.LTL.Word.PrefixVerdict": "319bf39d16ac7485",
