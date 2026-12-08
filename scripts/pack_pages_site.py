@@ -70,9 +70,9 @@ PLACE = re.compile(rb' data-packed="(packed-(?:0|[1-9][0-9]*)\.bin),(0|[1-9][0-9
 # explorer read it, by fetch, and scripts/pages_packing.js applies the same rule to those fetches. The map's index.json
 # stays as built, since the pages that run the explorer preload it with a link. So does every other data file, but for
 # the catalog's data_url values and the wiki layer's digest of the catalog, and Autoform's manifest, below: pages link
-# to dependencies/index.json, the catalog that CONTRIBUTING.md publishes, for download; tasks.json is read outside the
-# site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the script does not wrap, and
-# posts it to its search worker.
+# to dependencies/index.json, the catalog that docs/contributing/picking-work.md describes, for download; tasks.json is
+# read outside the site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the script
+# does not wrap, and posts it to its search worker.
 MAP_DATA = "dependencies/map/data/"
 DATA = (MAP_DATA, "dependencies/scopes/", "dependencies/chapters/")
 MAP_INDEX = MAP_DATA + "index.json"
