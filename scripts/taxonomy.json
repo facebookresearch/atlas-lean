@@ -25726,6 +25726,7 @@
   "WantedExt/Biology/DirectEnvironmentalReproductionWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Fomite-mediated transmission with vaccination"},
   "WantedExt/Biology/DirichletCanningsHaldaneWanted": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
   "WantedExt/Biology/DiscoConsistencyWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
+  "WantedExt/Biology/DiscreteTimeSIRChangePointsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/DisguisedToricFluxParametrizationWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/DominanceGBLUPWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/DominanceInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
