@@ -18,10 +18,11 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 Euclidean speed, curvature, equi-affine speed, equi-affine arc length, radius of
 curvature and angular velocity of planar hand trajectories, and, for a `C^2`
 trajectory on a nonempty interval `[t₀, t₁]` with positive speed and curvature
-and a gain `G > 0`, the pointwise equivalence on that interval between constant
-equi-affine speed `σ̇ ≡ G`, the one-third power law, the two-thirds power law
-and `κv^3 ≡ G^3`, with invariance of the equi-affine speed and arc length on
-the interval under maps `x ↦ Mx + c` with `det M = 1`.
+and a gain `G > 0`, the equivalence of the following conditions, each holding
+at every point of the interval: constant equi-affine speed `σ̇ ≡ G`, the
+one-third power law, the two-thirds power law and `κv^3 ≡ G^3`, with invariance
+of the equi-affine speed and arc length on the interval under maps
+`x ↦ Mx + c` with `det M = 1`.
 
 Source: T. Flash and A. A. Handzel, "Affine differential geometry analysis of
 human arm movements", Biological Cybernetics 96(6) (2007), 577-601,
