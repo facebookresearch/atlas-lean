@@ -18,14 +18,14 @@ $$P(j \mid Y_k) = \frac{\Pi_1\, \pi_{jk}\, \mathrm{BF}_{jk}}{\Pi_0 + \Pi_1 \sum_
 
 Sharing $\Lambda$ across genes learns where eQTNs typically lie. For two SNPs in perfect LD with equal Bayes factors, it then shifts posterior weight towards the SNP with the better-supported annotation.
 
-## Depends on
-
-- [Wakefield's approximate Bayes factor](wakefield-abf.md)
-- [Posterior inclusion probability](pip.md)
-
 ## Expansion
 
 The gene-level likelihood mixes the null and one-eQTN hypotheses: $P(Y_k) = \Pi_0 P_0 + \Pi_1 \sum_j \pi_{jk} P(Y_k \mid j)$. Dividing by $P_0$ turns every alternative likelihood into its Bayes factor. Because the $\pi_{jk}$ sum to one within a gene, the logistic link is a softmax over the gene's SNPs. Bayes' rule on the same mixture gives the per-SNP posterior.
+
+Statement prerequisites:
+
+- [Wakefield's approximate Bayes factor](wakefield-abf.md)
+- [Posterior inclusion probability](pip.md)
 
 ## Sources
 
