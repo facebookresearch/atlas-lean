@@ -15719,6 +15719,7 @@
   "Domains/Chemistry/Physisorption/ModifiedKelvinEquation": {"to": "Chemistry/analytical-chemistry", "title": "Physisorption surface area and porosity"},
   "Domains/Chemistry/ProcessBalances/LinearRecycle": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/MixerSplitter": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
+  "Domains/Chemistry/ProcessBalances/ProcessEmissionsAllocation": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/ProductionSequence": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/RecycleObservability": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/ScalarRecyclePurgeBypass": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
