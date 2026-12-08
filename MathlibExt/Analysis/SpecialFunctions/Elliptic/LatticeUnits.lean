@@ -456,18 +456,23 @@ private theorem isHomothetic_ofTau_of_mul_mem {L : PeriodPair} {u : ℂ} (hu : n
   have h := lattice_eq_smul_ofTau hu him hre hmul hℓ hℓ0 hmin
   exact IsHomothetic.symm ⟨ℓ, hℓ0, h⟩
 
+/-- Let `Λ` be the lattice of a period pair. If `c • Λ = Λ` and `(c - u) * (c * u - 1) = 0`, that
+is `c = u` or `c * u = 1`, then `u • Λ = Λ`. -/
+private theorem smul_lattice_eq_of_eq_or_inv_eq {L : PeriodPair} {c u : ℂ}
+    (hc : c • (L.lattice : Set ℂ) = L.lattice) (h : (c - u) * (c * u - 1) = 0) :
+    u • (L.lattice : Set ℂ) = L.lattice := by
+  rcases mul_eq_zero.mp h with h | h
+  · rwa [← sub_eq_zero.mp h]
+  · rw [← inv_eq_of_mul_eq_one_right (sub_eq_zero.mp h)]
+    exact inv_smul_lattice_eq hc
+
 /-- **Recognising square lattices.** Let `L` be a period pair with lattice `Λ`. If `c • Λ = Λ`
 for some `c` with `c ^ 2 = -1`, then `L` is square: it is homothetic to `(1, i)`. -/
 theorem isHomothetic_square_of_smul_lattice_eq {L : PeriodPair} {c : ℂ}
     (hc : c • (L.lattice : Set ℂ) = L.lattice) (hc2 : c ^ 2 = -1) :
     L.IsHomothetic square := by
-  have hI : I • (L.lattice : Set ℂ) = L.lattice := by
-    have h : (c - I) * (c + I) = 0 := by linear_combination hc2 - I_sq
-    rcases mul_eq_zero.mp h with h | h
-    · rwa [← sub_eq_zero.mp h]
-    · have : c⁻¹ = I := by rw [eq_neg_of_add_eq_zero_left h]; simp
-      rw [← this]
-      exact inv_smul_lattice_eq hc
+  have hI : I • (L.lattice : Set ℂ) = L.lattice :=
+    smul_lattice_eq_of_eq_or_inv_eq hc (by linear_combination I * hc2 - c * I_sq)
   exact isHomothetic_ofTau_of_mul_mem (by simp) (by simp) (by simp)
     fun z hz => mul_mem_of_smul_lattice_eq hI hz
 
@@ -485,17 +490,8 @@ theorem isHomothetic_hexagonal_of_smul_lattice_eq {L : PeriodPair} {c : ℂ}
     · refine ⟨-c, ?_, by linear_combination h⟩
       rw [neg_eq_neg_one_mul]
       exact mul_smul_lattice_eq L.neg_one_smul_lattice_eq hc
-  have hρ : exp (π / 3 * I) • (L.lattice : Set ℂ) = L.lattice := by
-    have h : (c - exp (π / 3 * I)) * (c - (1 - exp (π / 3 * I))) = 0 := by
-      linear_combination hc2 - hρ2
-    rcases mul_eq_zero.mp h with h | h
-    · rwa [← sub_eq_zero.mp h]
-    · have hc1 : c * (1 - c) = 1 := by linear_combination -hc2
-      have : c⁻¹ = exp (π / 3 * I) := by
-        rw [inv_eq_of_mul_eq_one_right hc1]
-        linear_combination -h
-      rw [← this]
-      exact inv_smul_lattice_eq hc
+  have hρ : exp (π / 3 * I) • (L.lattice : Set ℂ) = L.lattice :=
+    smul_lattice_eq_of_eq_or_inv_eq hc (by linear_combination exp (π / 3 * I) * hc2 - c * hρ2)
   have hn : normSq (exp (π / 3 * I)) = 1 := by
     rw [normSq_apply, re_exp_pi_div_three_mul_I, im_exp_pi_div_three_mul_I]
     nlinarith [sqrt_three_sq]
@@ -505,19 +501,24 @@ theorem isHomothetic_hexagonal_of_smul_lattice_eq {L : PeriodPair} {c : ℂ}
 
 /-! ### The multipliers of the square and hexagonal lattices -/
 
+/-- Let `Λ` be the lattice of a period pair `(ω₁, ω₂)`. If `c * ω₁ ∈ Λ` and `c * ω₂ ∈ Λ`, then
+`c * z ∈ Λ` for every `z ∈ Λ`. -/
+private theorem mul_mem_of_mul_ω₁_mem_of_mul_ω₂_mem {L : PeriodPair} {c : ℂ}
+    (h₁ : c * L.ω₁ ∈ L.lattice) (h₂ : c * L.ω₂ ∈ L.lattice) :
+    ∀ z ∈ L.lattice, c * z ∈ L.lattice := by
+  have h := (Submodule.image_span_subset (LinearMap.mulLeft ℤ c) {L.ω₁, L.ω₂} L.lattice).mpr
+    (by simpa only [Set.forall_mem_insert, Set.forall_mem_singleton, LinearMap.mulLeft_apply]
+      using And.intro h₁ h₂)
+  exact fun z hz => Set.image_subset_iff.mp h hz
+
 /-- `i` is a multiplier of the Gaussian lattice `ℤ + ℤi`: `i • (ℤ + ℤi) = ℤ + ℤi`. -/
 theorem I_smul_square_lattice : I • (square.lattice : Set ℂ) = square.lattice := by
-  refine smul_lattice_eq_of_mul_mem_of_inv_mul_mem I_ne_zero (fun z hz => ?_) (fun z hz => ?_)
-  · obtain ⟨m, n, rfl⟩ := mem_lattice.mp hz
-    refine mem_lattice.mpr ⟨-n, m, ?_⟩
-    simp only [square_ω₁, square_ω₂]
-    push_cast
-    linear_combination (-(n : ℂ)) * I_sq
-  · obtain ⟨m, n, rfl⟩ := mem_lattice.mp hz
-    refine mem_lattice.mpr ⟨n, -m, ?_⟩
-    simp only [square_ω₁, square_ω₂, inv_I]
-    push_cast
-    linear_combination (n : ℂ) * I_sq
+  refine smul_lattice_eq_of_mul_mem_of_inv_mul_mem I_ne_zero
+    (mul_mem_of_mul_ω₁_mem_of_mul_ω₂_mem ?_ ?_) (mul_mem_of_mul_ω₁_mem_of_mul_ω₂_mem ?_ ?_)
+  · exact mem_lattice.mpr ⟨0, 1, by simp⟩
+  · exact mem_lattice.mpr ⟨-1, 0, by simp⟩
+  · exact mem_lattice.mpr ⟨0, -1, by simp⟩
+  · exact mem_lattice.mpr ⟨1, 0, by simp⟩
 
 /-- `ρ = e^{πi/3}` is a multiplier of the hexagonal lattice `ℤ + ℤρ`: `ρ • (ℤ + ℤρ) = ℤ + ℤρ`. -/
 theorem exp_pi_div_three_mul_I_smul_hexagonal_lattice :
@@ -527,17 +528,12 @@ theorem exp_pi_div_three_mul_I_smul_hexagonal_lattice :
   have hinv : (exp (π / 3 * I))⁻¹ = 1 - exp (π / 3 * I) := by
     rw [inv_eq_of_mul_eq_one_right]
     linear_combination -hρ2
-  refine smul_lattice_eq_of_mul_mem_of_inv_mul_mem hρ0 (fun z hz => ?_) (fun z hz => ?_)
-  · obtain ⟨m, n, rfl⟩ := mem_lattice.mp hz
-    refine mem_lattice.mpr ⟨-n, m + n, ?_⟩
-    simp only [hexagonal_ω₁, hexagonal_ω₂]
-    push_cast
-    linear_combination (-(n : ℂ)) * hρ2
-  · obtain ⟨m, n, rfl⟩ := mem_lattice.mp hz
-    refine mem_lattice.mpr ⟨m + n, -m, ?_⟩
-    simp only [hexagonal_ω₁, hexagonal_ω₂, hinv]
-    push_cast
-    linear_combination (n : ℂ) * hρ2
+  refine smul_lattice_eq_of_mul_mem_of_inv_mul_mem hρ0
+    (mul_mem_of_mul_ω₁_mem_of_mul_ω₂_mem ?_ ?_) (mul_mem_of_mul_ω₁_mem_of_mul_ω₂_mem ?_ ?_)
+  · exact mem_lattice.mpr ⟨0, 1, by simp⟩
+  · exact mem_lattice.mpr ⟨-1, 1, by simp; linear_combination -hρ2⟩
+  · exact mem_lattice.mpr ⟨1, -1, by simp [hinv]; ring⟩
+  · exact mem_lattice.mpr ⟨1, 0, by simp [hρ0]⟩
 
 /-- Let `L` be a square period pair (homothetic to `(1, i)`) with lattice `Λ`. If `c ^ 4 = 1`,
 then `c • Λ = Λ`. -/

@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.MonochromaticUnitFractionErdosProblem303Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #303, https://www.erdosproblems.com/303 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 37. UnsolvedMath record UM-30006816 (`EP-303`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 37. UnsolvedMath record UM-30006816 (`EP-303`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The integers are the positive integers (a colouring of `ℕ` restricted to `n ≥ 1`), as in Brown and
 Rödl; formal-conjectures `ErdosProblems/303.lean` colours `ℤ` and allows nonzero solutions of either
