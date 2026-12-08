@@ -1,12 +1,11 @@
-# One-way puzzles
+# One-way puzzles against classical-advice adversaries
 
-**One-way puzzles**, specified as a predicate on sampler/verifier pairs:
-a quantum polynomial-time sampler on `1^n` produces classical puzzle/key
-pairs, honest verification fails with negligible probability, and every
-non-uniform polynomial-size quantum adversary family indexed by `n` produces
-an accepted key from the puzzle with negligible probability. Verification is
-an arbitrary Boolean predicate with no efficiency requirement. This records
-the definition without asserting existence of one-way puzzles.
+**One-way puzzles against classical-advice adversaries**, specified as a predicate on
+sampler/verifier pairs: a quantum polynomial-time sampler on `1^n` produces classical puzzle/key
+pairs, honest verification fails with negligible probability, and every non-uniform polynomial-size
+quantum adversary family indexed by `n` produces an accepted key from the puzzle with negligible
+probability. Verification is an arbitrary Boolean predicate with no efficiency requirement. This
+records the definition without asserting existence of one-way puzzles.
 
 The sampler uses the repository's uniform `BQP` circuit presentation:
 polynomially many zero ancillas and rational-entry 2-local unitary gates,
