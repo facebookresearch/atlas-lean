@@ -5,4 +5,4 @@
 - [U](u.md)
 - [General supercongruence](general-supercongruence.md)
 - [A357513 supercongruence holds](a357513-supercongruence-holds.md)
-- [General supercongruence holds](general-supercongruence-holds.md)
+- [General supercongruence (claim)](general-supercongruence-holds.md)
