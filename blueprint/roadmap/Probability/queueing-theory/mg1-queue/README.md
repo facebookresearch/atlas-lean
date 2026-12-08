@@ -2,7 +2,9 @@
 
 - [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-formula-for-the-queue-length.md)
 - [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-formula-for-the-sojourn-time.md)
-- [Pollaczek–Khinchine formula for the waiting time](pollaczek-khinchine-formula-for-the-waiting-time.md)
+- [FCFS waiting time is independent of own service](fcfs-wait-is-independent-of-own-service.md)
+- [Transform of the equilibrium residual service time](equilibrium-residual-service-transform.md)
+- [Pollaczek–Khinchine formula for the waiting time](pollaczek-khinchine-waiting-law-and-geometric-sum.md)
 - [Variance of the waiting time in the M/G/1 queue](variance-of-the-waiting-time-in-the-mg1-queue.md)
 - [Mean busy period of the M/G/1 queue](mean-busy-period-of-the-mg1-queue.md)
 - [Busy-period transform of the M/G/1 queue](busy-period-transform-of-the-mg1-queue.md)
