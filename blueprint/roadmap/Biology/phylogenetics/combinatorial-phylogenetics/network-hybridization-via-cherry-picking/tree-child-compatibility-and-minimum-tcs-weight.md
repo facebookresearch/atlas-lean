@@ -1,0 +1,15 @@
+# Tree-child compatibility and minimum TCS weight
+
+This page asks when one tree-child network can display every network in a given set of tree-child networks on the same taxa. It also asks how the least reticulation number of such a network relates to the tree-child sequences that reduce the whole set.
+
+**Definitions.** A rooted phylogenetic network on a finite set of taxa $X$ is a directed acyclic graph with a single root. Its leaves (nodes of out-degree $0$) are labelled bijectively by $X$, and its other nodes are tree nodes (in-degree $1$) or reticulations. Networks need not be binary: a reticulation is a node of in-degree greater than $1$ and out-degree $1$. The **reticulation number** $r(N)$ of a network $N$ is the number of reticulation edges (edges into reticulations) minus the number of reticulations, so a reticulation of in-degree $j$ contributes $j-1$. A rooted phylogenetic network on taxa $X$ is *tree-child* if every non-leaf node has a child that is not a reticulation. A pair of leaves $(x,y)$ is a *cherry* if $x,y$ share a parent. It is a *reticulated cherry* if the parent of $x$ is a reticulation and the parent of $y$ is a parent of that reticulation. Both are *reducible pairs*. Reducing $(x,y)$ deletes $x$ (cherry) or the reticulation edge into $x$'s parent (reticulated cherry) and suppresses degree-2 nodes. Reducing a pair that is not reducible leaves the network unchanged. A **tree-child sequence** (TCS) is a sequence of ordered leaf pairs such that the second coordinate of each pair appears later as a first coordinate or as the second coordinate of the last pair, and no first coordinate is reused later as a second coordinate. Its weight is $w(S)=|S|-|X|+1$, where $|S|$ is the number of pairs in $S$ and $|X|$ is the number of leaves that $S$ involves. A TCS $S$ *reduces* a network $N$ if reducing the pairs of $S$ in order turns $N$ into a tree with a single leaf. It reduces a set $\mathcal N$ of networks if it turns every network in $\mathcal N$ into the same one-leaf tree. A network $N$ *displays* $N'$ if $N'$ is obtained from $N$ by deleting reticulation edges, removing leaves, suppressing degree-2 nodes and contracting edges. **Tree-child Network Hybridization**: given a set $\mathcal N$ of tree-child networks, find a tree-child network displaying all of them with minimum reticulation number. This minimum is $h_{\mathrm{tc}}(\mathcal N)$.
+
+**Lemma.** A set $\mathcal N$ of tree-child networks on $X$ is displayed by some tree-child network if and only if a single TCS reduces every network in $\mathcal N$; then $h_{\mathrm{tc}}(\mathcal N)$ equals the minimum weight of such a sequence.
+
+## Expansion
+
+The network built from a TCS by adding pairs in reverse order is tree-child, its reticulation number equals the sequence weight, and it displays every network the sequence reduces. A displaying tree-child network's own sequence also reduces every displayed network. Together these give the lemma.
+
+## Sources
+
+- Remie Janssen, Mark Jones, Yukihiro Murakami, "Combining Networks using Cherry Picking Sequences", arXiv:1912.03999 (2019), Section 3, Lemma 3, <https://doi.org/10.48550/arXiv.1912.03999>.
