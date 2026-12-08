@@ -190521,6 +190521,8 @@
 "WantedExt.Biology.Neuroscience.SpikeTriggeredAverageWanted.exists_spikeTriggeredAverage_not_parallel": "7b670b9cba053840",
 "WantedExt.Biology.Neuroscience.SpikeTriggeredAverageWanted.spikeTriggeredAverage": "108a40e553e4a8e7",
 "WantedExt.Biology.Neuroscience.SpikeTriggeredAverageWanted.tendsto_spikeTriggeredAverage": "3c7f7caf2e415d24",
+"WantedExt.Biology.NeutralAdditiveQSTWanted.qST": "0eb4026cbf97e79e",
+"WantedExt.Biology.NeutralAdditiveQSTWanted.qST_eq_fST": "f5e1ff3e13a56911",
 "WantedExt.Biology.NeutralTransmissionModifierWanted.ExternalStabilityData": "c4bf03b711d78b87",
 "WantedExt.Biology.NeutralTransmissionModifierWanted.ModifierEquilibrium": "7464354cec691676",
 "WantedExt.Biology.NeutralTransmissionModifierWanted.NeutralModifierModel": "7867e895b1fc1442",

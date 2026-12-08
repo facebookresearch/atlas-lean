@@ -25786,6 +25786,7 @@
   "WantedExt/Biology/Neuroscience/PulseCoupledSynchronyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/Neuroscience/SiegertFormulaWanted": {"to": "Biology/mathematical-neuroscience", "title": "Siegert mean first-passage formula"},
   "WantedExt/Biology/Neuroscience/SpikeTriggeredAverageWanted": {"to": "Biology/mathematical-neuroscience", "title": "Consistency of the spike-triggered average"},
+  "WantedExt/Biology/NeutralAdditiveQSTWanted": {"to": "Biology/population-structure", "title": "Wright's F-statistics"},
   "WantedExt/Biology/NeutralTransmissionModifierWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Modifier theory and the evolution of recombination", "folder": "modifier-theory-and-the-evolution-of-recombination"},
   "WantedExt/Biology/NoisePowerSpectralDensityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Linear noise approximation"},
   "WantedExt/Biology/Omics/ConfoundedGLMErrorBoundsWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Confounded exponential-family GLMs"},
