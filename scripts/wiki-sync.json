@@ -51657,6 +51657,7 @@
 "Cslib.MachineLearning.bradleyTerry_eq_sigmoid": "e1ed3cee25688adc",
 "Cslib.MachineLearning.klRegularizedReward": "8aca0d5c76818404",
 "Cslib.MachineLearning.multiaccuracyPredicate": "f51ae7acf853fd60",
+"Cslib.MachineLearning.outcomeTokenAdvantage": "2293ad17ca702f4d",
 "Cslib.MachineLearning.plackettLuce": "8fe321149a047135",
 "Cslib.MachineLearning.plackettLuce_two": "f317bccf53a02b10",
 "Cslib.MachineLearning.projected_online_gradient_descent_protocol": "8e8f530d0b09f252",
