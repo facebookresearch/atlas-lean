@@ -32,10 +32,10 @@ $(h, i)$ being stored as $(h, i - 1)$.
 The source takes $\nu_1 > 0$ and $0 < \rho < 1$, lets the choice of $X_n$ in the region be arbitrary, and breaks ties
 with a fair coin at each tie: its Algorithm 1 draws "$Z \sim \mathrm{Ber}(0.5)$" ("e.g., choose a child at random") and
 moves to the child $(h + 1, 2i - Z)$ (lines 10–11, p. 1662). Its run is the run with the tie-breaking rules given by
-fair coins drawn in advance, one for each round and node, the run of HOO with random tie-breaking; a run with given
-tie-breaking rules has, in general, another law (in round 1, it plays each child of the root surely or never). The
-source's definition of a tree of coverings does not require the regions to be nonempty, but its algorithm chooses a
-point in the region of the node played, and its analysis assumes geometrically shrinking regions, which are
+fair coins drawn in advance, one for each round and node, the [run of HOO with random tie-breaking](../coin-run.md); a
+run with given tie-breaking rules has, in general, another law (in round 1, it plays each child of the root surely or
+never). The source's definition of a tree of coverings does not require the regions to be nonempty, but its algorithm
+chooses a point in the region of the node played, and its analysis assumes geometrically shrinking regions, which are
 [nonempty](../geometrically-shrinking-regions-are-nonempty.md).
 
 ## Sources
