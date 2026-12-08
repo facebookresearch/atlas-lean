@@ -26,7 +26,7 @@ None beyond the definitions on this page. The no-uncertainty representation is t
 
 ## Proof depends on
 
-None beyond the statement prerequisites. For "if", take $v = \sum_i \alpha_i u_i$ and $t_i = \alpha_i K_i u_i$. For "only if", write each $t_i = \alpha_i u_i + \beta_i$ and $v - \sum_i t_i = \alpha_0 u_0 + \beta_0$ with $u_i \in \mathcal U$ and $\alpha_i \ge 0$. Set $K_i = 1$ for $i \in I$ and $K_0 = 0$, drop the constant, and normalize the weights. Some $\alpha_i$ is positive: if every $\alpha_i$ were $0$, $V$ would be constant and all menus would be indifferent. This follows the source's proof.
+None beyond the statement prerequisites. For "if", take $v = \sum_i \alpha_i u_i$ and $t_i = \alpha_i K_i u_i$. For "only if", write each $t_i = \alpha_i u_i + \beta_i$ and $v - \sum_i t_i = \alpha_0 u_0 + \beta_0$ with $u_i \in \mathcal U$ and $\alpha_i \ge 0$. Set $K_i = 1$ for $i \in I$ and $K_0 = 0$, drop the constant, and normalize the weights. This follows the source's proof.
 
 ## Sources
 

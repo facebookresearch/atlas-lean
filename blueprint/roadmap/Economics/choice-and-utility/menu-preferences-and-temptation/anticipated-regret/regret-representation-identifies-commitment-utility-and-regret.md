@@ -26,19 +26,7 @@ None beyond the definitions on this page.
 - [Support functions of menus](support-functions-of-menus.md)
 - [Ordinally equivalent affine functionals are positive affine transforms](ordinally-equivalent-affine-functionals.md)
 
-Proof, written here. It replaces the source's appeal to the mixture space theorem (footnote 9).
-
-- If $|Z| = 1$, then $\mathcal U$ is empty and no regret representation exists, so assume $|Z| \ge 2$.
-- *Only if.* By the additive-EU lemma, $V(A) = \int \sigma_A\, d\nu$ and $V'(A) = \int \sigma_A\, d\nu'$ for finite signed measures $\nu, \nu'$. Here $\sigma_A(u) = \max_{p \in A} u(p)$, and $\sigma_A = \sigma_{\operatorname{conv} A}$.
-- On the convex set
-
-    $$\Sigma = \{\sigma_A : A \text{ a closed convex menu}\} \subseteq C(\mathcal U)$$
-
-    (convex by the mixture identity), $F(\sigma) = \int \sigma\, d\nu$ and $F'(\sigma) = \int \sigma\, d\nu'$ are affine and induce the same weak order. The affine-functional lemma gives $F' = \alpha F + \beta$ with $\alpha \ge 0$.
-
-- If $\alpha = 0$, then $F'$ is constant, so the preference is trivial and $F$ is constant too. Then $V = V' = V(\{p^*\}) = 0$ because $\sigma_{\{p^*\}} = 0$, and $\alpha = 1$, $\beta = 0$ also works. So take $\alpha > 0$.
-- Evaluating at $\{p^*\}$ gives $\beta = 0$. Then $V' = \alpha V$ on all menus (using $\sigma_A = \sigma_{\operatorname{conv} A}$), so $v'(p) = V'(\{p\}) = \alpha v(p)$ and $r' = \max v' - V' = \alpha r$.
-- *If.* $V' = \max v' - r' = \alpha V$ with $\alpha > 0$.
+The source's proof (Section 3.2, Theorem 3, footnotes 9–10) appeals to the mixture space theorem to conclude that two regret representations of the same preference are positive affine transforms of one another, $V' = \alpha V + \beta$ with $\alpha > 0$, evaluates at the uniform lottery to get $\beta = 0$, and reads off $v' = \alpha v$ on singletons and $r' = \alpha r$ from $V(A) = \max_{p \in A} v(p) - r(A)$.
 
 ## Sources
 

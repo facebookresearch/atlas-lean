@@ -16,4 +16,4 @@ with $\beta_{ij} \ge 0$.
 
 ## Sources
 
-- L. Pomatto, P. Strack and O. Tamuz, "The cost of information: the case of constant marginal costs", *American Economic Review* 113(5) (2023), 1360–1393, <https://doi.org/10.1257/aer.20190185>, Section II, Proposition 1; online appendix, proof of Proposition 1 (by Blackwell's theorem the dominated experiment is a pushforward of the product of the dominating one with an auxiliary probability space under a garbling map; the divergence does not increase under the pushforward and is unchanged by taking the product with the auxiliary measure; then Theorem 1). The proof uses Blackwell's theorem (D. Blackwell, 1953) and the invariance of the Kullback–Leibler divergence under taking the product with a fixed probability measure.
+- L. Pomatto, P. Strack and O. Tamuz, "The cost of information: the case of constant marginal costs", *American Economic Review* 113(5) (2023), 1360–1393, <https://doi.org/10.1257/aer.20190185>, Section II, Proposition 1; online appendix, proof of Proposition 1.

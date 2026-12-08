@@ -15,17 +15,8 @@ and $\sigma_A(u) = \max_{p \in A} u \cdot p$ is the [support function](support-f
 ## Proof depends on
 
 - [Additive expected-utility representation of menu preferences](additive-eu-representation-of-menu-preferences.md)
-- [Support functions of menus](support-functions-of-menus.md)
 
-Proof route: a corollary assuming the additive EU representation theorem (a statement dependency, listed above). It does not supply any part of that theorem's own proof, and that theorem's eventual proof must not use this page.
-
-Proof. The additive EU representation theorem gives a finite signed Borel measure $\nu$ on $\mathcal U$ such that $V(A) = \int_{\mathcal U} \sigma_A\, d\nu$ represents $\succsim$. For menus $A, B$, part 5 of the support-function lemma gives $|\sigma_A(u) - \sigma_B(u)| \le d_h(A, B)$ for every $u \in \mathcal U$, so
-
-$$|V(A) - V(B)| \le |\nu|(\mathcal U)\, d_h(A, B).$$
-
-Thus $V$ is continuous on menus with the Hausdorff metric, and $\{B : B \succsim A\} = \{B : V(B) \ge V(A)\}$ and $\{B : A \succsim B\} = \{B : V(B) \le V(A)\}$ are closed.
-
-The source proves the lemma from the same representation theorem and "the continuity of the additive EU representation, which is proved in" the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007); the continuity estimate is written here.
+Proof (Sarver 2008, Appendix C.1): the lemma follows from the additive EU representation theorem and the continuity of the additive EU representation, which is proved in the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007).
 
 ## Sources
 

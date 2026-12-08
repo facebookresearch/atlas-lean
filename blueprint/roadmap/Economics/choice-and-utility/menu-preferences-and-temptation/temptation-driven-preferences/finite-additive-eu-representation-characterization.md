@@ -30,7 +30,7 @@ None beyond the definitions on this page.
 - [Weak order, continuity and independence give an affine representation of menu preferences](affine-representation-of-menu-preferences.md)
 - [Menus with equal support on the tangent directions are indifferent](equal-support-on-tangent-directions-gives-indifference.md)
 
-The final step: the affine $V$ induces a well-defined affine $W$ on the convex set $\{(\sigma_y(s))_{s \in S^*} : y \in X\} \subseteq \mathbb R^{S^*}$, which contains $0$. The source extends $W$ to a linear functional, citing Aliprantis and Border, Lemma 6.13. A linear extension needs $W(0) = 0$, that is, $V$ normalized to vanish at the menu whose support function is $0$. The extension used is that an affine function on a convex subset of $\mathbb R^{S^*}$ containing $0$ and vanishing there extends to a linear functional on $\mathbb R^{S^*}$. For necessity, the maximizers of the finitely many states over $\operatorname{conv}(x)$ form a finite critical set, and continuity and independence follow because maximizing a linear function is Hausdorff-continuous and additive over Minkowski mixtures. The construction above assumes $|B| \ge 2$. For $|B| = 1$ there is a single menu, and the empty families ($I = J = 0$) represent the preference.
+The source extends the induced affine functional $W$ on the support-function vectors to a linear functional, citing Aliprantis and Border, Lemma 6.13.
 
 ## Sources
 

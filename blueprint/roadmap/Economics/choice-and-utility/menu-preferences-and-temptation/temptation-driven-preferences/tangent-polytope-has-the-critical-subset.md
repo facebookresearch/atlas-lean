@@ -22,8 +22,6 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
-- [A polytope is the convex hull of its finitely many extreme points](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/polytope-is-convex-hull-of-its-extreme-points.md)
-- [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md)
 
 - For a convex $y$ with $x_c \subseteq y \subseteq x$ and $\varepsilon > 0$, let $y_\varepsilon$ be the convex hull of $x_c$ together with the points of $y$ at least $\varepsilon$ below every tangent hyperplane.
 - The source's Claim 1 gives $\lambda < 1$ with
@@ -31,18 +29,6 @@ None beyond the definitions on this page.
     $$\lambda \operatorname{conv}(x_c) + (1-\lambda) y_\varepsilon \subseteq x^*,$$
 
     first reducing to $y = x$.
-
-- Write $x_\varepsilon = \operatorname{conv}(E)$ with $E$ finite. Then
-
-    $$\lambda \operatorname{conv}(x_c) + (1-\lambda) x_\varepsilon = \operatorname{conv}(\lambda x_c + (1-\lambda) E)$$
-
-    (Minkowski sums of hulls). So it suffices that the finitely many points $\lambda\alpha_1 + (1-\lambda)\alpha_2$ lie in the convex set $x^*$. The source checks this with a compactness argument on $S_K$.
-
-- That $x_\varepsilon$ is the convex hull of a finite set: it is the convex hull of $x_c$ and the bounded polyhedron
-
-    $$\{\alpha \in x : \alpha \cdot g(\beta) \le \beta \cdot g(\beta) - \varepsilon\ \forall \beta \in x_c\}.$$
-
-    This uses that a bounded polyhedron is the convex hull of its finitely many vertices (the Minkowski–Weyl theorem).
 
 - Criticality of $x_c$ for $x^*$, independence and continuity as $\varepsilon \downarrow 0$ then give $y \sim x^* \sim x$.
 

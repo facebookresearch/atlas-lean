@@ -20,8 +20,4 @@ and the action is $a^s = \arg\max_a u(a, x^s)$. For instance $\mathcal A_1(\sigm
 
 ## Sources
 
-- X. Gabaix, "A sparsity-based model of bounded rationality", *Quarterly Journal of Economics* 129(4) (2014), 1661–1710, <https://doi.org/10.1093/qje/qju024>, Section II.A, the attention function, footnote 19, Proposition 1 with (8), and the examples of Figure I (page image of p. 1671). The page assumes $\kappa > 0$ and makes explicit that the largest minimizer is taken, as in the definition of $\mathcal A_\alpha$. In the source, the text before Proposition 1 (pp. 1670–1671) reduces the one-variable case of (6) to the attention function, and with $\sigma_{ij} = 0$ problem (6) splits into $n$ such one-variable problems,
-
-    $$\min_{m_i \in [0,1]} \frac12 (1 - m_i)^2 \Lambda_{ii} + \kappa m_i^\alpha$$
-
-    with $\Lambda_{ii} = -\sigma_i^2\, a_{x_i}^\top u_{aa} a_{x_i}$, whose largest minimizer is $\mathcal A_\alpha(\Lambda_{ii}/\kappa)$ after dividing by $\kappa$. The source's $|a_{x_i} u_{aa} a_{x_i}|$ equals $-a_{x_i}^\top u_{aa} a_{x_i}$ because $u_{aa}$ is negative semidefinite ($u$ is concave in $a$), which is the one outside fact used.
+- X. Gabaix, "A sparsity-based model of bounded rationality", *Quarterly Journal of Economics* 129(4) (2014), 1661–1710, <https://doi.org/10.1093/qje/qju024>, Section II.A, the attention function, footnote 19, Proposition 1 with (8), and the examples of Figure I (page image of p. 1671). The page assumes $\kappa > 0$ and makes explicit that the largest minimizer is taken, as in the definition of $\mathcal A_\alpha$. In the source, the text before Proposition 1 (pp. 1670–1671) reduces the one-variable case of (6) to the attention function.

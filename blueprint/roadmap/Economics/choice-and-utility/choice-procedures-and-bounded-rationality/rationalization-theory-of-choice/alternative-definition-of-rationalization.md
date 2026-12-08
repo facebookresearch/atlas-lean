@@ -18,14 +18,7 @@
 
 - [Minimum constraint rationalization identifies binary-choice preferences and constraints](minimum-constraint-rationalization.md)
 
-Proof.
-
-1. If no $y \in B^* \setminus \{x\}$ has $y \mathrel{R} x$, no $y \in B \setminus \{x\}$ does.
-2. Let $\psi$ be hereditary. For an issue $B$ and $x \in \psi(B)$, let $T_{B,x}$ relate $u$ to $v$ whenever $u \ne v$ and either $v \ne x$, or $v = x$ and $u \notin B$. Let $\mathcal R$ be the set of these rationales. Under $T_{B,x}$, an option $v \ne x$ of an issue $B'$ is rationalized only if $B' = \{v\}$, and $x \in B'$ is rationalized exactly when $B' \setminus \{x\} \subseteq B$, that is, when $B' \subseteq B$.
-    - If $z \in \psi(B')$, then $T_{B',z}$ rationalizes $z$ in $B'$.
-    - If some $T_{B,x}$ rationalizes $z \in B'$, then either $B' = \{z\}$, where $\psi(B') = \{z\}$; or $z = x$ and $B' \subseteq B$, where heredity gives $z \in \psi(B) \cap B' \subseteq \psi(B')$.
-
-    So $\tilde\psi_{\mathcal R} = \psi$. The last claim follows from part 1, part 2 and part 1 of the minimum constraint page: among constraint functions, both families are exactly the hereditary ones.
+The source's proof is in Appendix A.3, pp. 791–792.
 
 The source's Proposition 7 states the equivalence of heredity with representability under both definitions; this page states it for arbitrary rationales. The source uses the equivalence to show that its results are the same under both definitions of rationalization.
 

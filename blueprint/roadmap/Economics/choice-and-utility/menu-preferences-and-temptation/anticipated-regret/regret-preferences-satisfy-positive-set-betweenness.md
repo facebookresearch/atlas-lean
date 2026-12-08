@@ -26,10 +26,9 @@ None beyond the definitions on this page.
 
 - [Under continuity, dominance is equivalent to strong dominance](dominance-iff-strong-dominance-under-continuity.md)
 - [Regret preferences satisfy dominance](regret-preferences-satisfy-dominance.md)
-- [Every regret representation is an additive expected-utility representation](regret-representation-is-additive-eu.md)
-- [Support functions of menus](support-functions-of-menus.md)
+- [Strong continuity with weak order and independence implies Hausdorff continuity](strong-continuity-implies-hausdorff-continuity.md)
 
-The source's proof (Appendix C.6) uses that regret preferences satisfy strong dominance, from Lemma 11 together with continuity, which it takes from its Lemma 10. Here continuity comes from the representation directly: a regret preference has an additive EU representation $V(A) = \int_{\mathcal U} \sigma_A\, d\nu$ with $\nu$ finite and signed, and part 5 of the support-function lemma gives $|V(A) - V(B)| \le |\nu|(\mathcal U)\, d_h(A, B)$, so its upper and lower contour sets are closed in the Hausdorff metric. (The general form of this step is the [Hausdorff continuity page](strong-continuity-implies-hausdorff-continuity.md).) Dominance and Lemma 11 then give strong dominance.
+The source's proof (Appendix C.6) uses that regret preferences satisfy strong dominance, which it obtains from its Lemma 10 (continuity, the [Hausdorff continuity page](strong-continuity-implies-hausdorff-continuity.md)) and Lemma 11 (the dominance/strong-dominance page).
 
 Given strong dominance:
 

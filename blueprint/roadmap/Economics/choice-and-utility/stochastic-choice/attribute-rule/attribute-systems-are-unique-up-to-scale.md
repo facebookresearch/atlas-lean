@@ -10,7 +10,7 @@ Let $\rho$ be a random choice rule on the finite subsets of a nonempty set $S$, 
 
 ## Proof depends on
 
-None beyond the statement prerequisites for the "if" direction. With $\hat w = \alpha w$ and $\hat \eta^x = \beta_x \eta^x$, the sets $X(A)$ are unchanged, and in each term of the representing formula $\alpha$ cancels from $\hat w_x / \hat w(X(A))$ and $\beta_x$ cancels from $\hat \eta^x_s / \hat \eta^x(A)$, so $(\hat w, \hat \eta)$ represents the same rule as $(w, \eta)$. The source derives the "only if" direction from its proof of Theorem 2.
+The source derives the "only if" direction from its proof of Theorem 2 (Appendix A.3).
 
 ## Sources
 
