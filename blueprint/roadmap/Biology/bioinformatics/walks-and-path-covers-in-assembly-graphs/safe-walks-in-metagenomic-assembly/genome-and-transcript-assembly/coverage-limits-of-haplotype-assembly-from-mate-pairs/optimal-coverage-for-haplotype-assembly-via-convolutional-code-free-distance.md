@@ -6,7 +6,7 @@ $$g_w(z)=\big[\,1,\ 1+z,\ \dots,\ 1+z+\dots+z^{w-1}\,\big],$$
 
 each output repeated a Poisson number of times. For stream probabilities $\mathbf p=(p_1,\dots,p_w)$, $p_j=\mathbb P(W=j)$, the *averaged free distance* is $\tilde d_{\mathrm{free}}=\min_{v\ne0}\sum_jp_j\,\mathrm{wt}(v^{(j)})$ over nonzero codewords.
 
-**Theorem.**
+**Theorem.** For $p\ne\tfrac12$:
 
 *(1)* If $W\in\{1,2\}$ with probability $\tfrac12$ each, the optimal coverage is $c(p)=\dfrac{2/3}{1-e^{-D(\theta)}}$.
 

@@ -26,8 +26,9 @@ open Domains.Biology.ComputationalBiology.HaplotypeAssemblyCoverage
 noncomputable def insertGenerator (j : ℕ) : Polynomial (ZMod 2) :=
   ∑ k ∈ Finset.range j, Polynomial.X ^ k
 
-/-- The rate-`1/w` encoder, with finite binary input and all its output coefficients,
-including the termination tail. -/
+/-- Stream `j` of the rate-`1/w` encoder: the finite binary input `u` times
+`insertGenerator (j.val + 1)`, with all its output coefficients, including the termination
+tail. -/
 noncomputable def encode (w : ℕ) (u : Polynomial (ZMod 2)) (j : Fin w) : Polynomial (ZMod 2) :=
   u * insertGenerator (j.val + 1)
 
@@ -49,7 +50,8 @@ noncomputable def uniformWeights (w : ℕ) : Fin w → ℝ := fun _ => (w : ℝ)
 noncomputable def averagedWeight {w : ℕ} (q : Fin w → ℝ) (u : Polynomial (ZMod 2)) : ℝ :=
   ∑ j, q j * (hammingWeight (encode w u j) : ℝ)
 
-/-- The averaged free distance, over nonzero finite inputs. -/
+/-- The averaged free distance: the infimum of `averagedWeight q u` over nonzero finite
+inputs `u`. -/
 noncomputable def averagedFreeDistance {w : ℕ} (q : Fin w → ℝ) : ℝ :=
   sInf {d | ∃ u : Polynomial (ZMod 2), u ≠ 0 ∧ d = averagedWeight q u}
 
@@ -80,8 +82,9 @@ def mateParity {w n : ℕ} (q : Fin w → ℝ) (S : Fin n → Bool)
 abbrev InsertObservation {w : ℕ} (q : Fin w → ℝ) (n : ℕ) : Type :=
   Fin (n - insertWidth q) → Fin w → Bool → ℕ
 
-/-- Independent Poisson counts of BSC parity reports. For `n > insertWidth q`, a valid
-probability vector and `0 ≤ p ≤ 1`, their total has mean `c n log n` for `c ≥ 0`.
+/-- Independent Poisson counts of BSC parity reports: the count at start `i`, stream `j` and
+reported bit `b` has mean `c n log n / (n - insertWidth q)` times `q j` times `1 - theta p`
+when `b = mateParity q S i j` and `theta p` otherwise, clipped at `0`.
 The start is uniform among the common valid positions and independent of separation,
 whose law is `q`. The BSC crossover is the prerequisite's `theta p = 2 p (1 - p)`.
 This common-start boundary convention keeps both endpoints on the chromosome. -/
@@ -93,13 +96,15 @@ noncomputable def insertObsLaw {w : ℕ} (q : Fin w → ℝ) (p c : ℝ) (n : �
       (c * (n : ℝ) * Real.log n / ((n - insertWidth q : ℕ) : ℝ) * q j *
         (if b = mateParity q S i j then 1 - theta p else theta p)))
 
-/-- Some single assembler reconstructs every haplotype up to swapping homologues. -/
+/-- Some single assembler reconstructs every haplotype on `n` SNPs up to swapping homologues
+with probability at least `1 - ε` under `insertObsLaw q p c n`. -/
 def InsertSuffices {w : ℕ} (q : Fin w → ℝ) (p c : ℝ) (n : ℕ) (ε : ℝ) : Prop :=
   ∃ est : InsertObservation q n → Fin n → Bool, ∀ S : Fin n → Bool,
     1 - ε ≤ (insertObsLaw q p c n S).real {ω | parity (est ω) = parity S}
 
-/-- The same eventual achievability/converse criterion as the adjacent-SNP prerequisite,
-for variable-separation reads with Poisson mean `c n log n`. -/
+/-- Optimal coverage `c` for the separation law `q` and allele-error probability `p`: for every
+`0 < ε < 1`, for all large `n`, coverage `c - ε` does not suffice and coverage `c + ε`
+suffices (`InsertSuffices`, success probability at least `1 - ε`). -/
 def IsOptimalInsertCoverage {w : ℕ} (q : Fin w → ℝ) (p c : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ε < 1 →
     (∀ᶠ n in atTop, ¬ InsertSuffices q p (c - ε) n ε) ∧
