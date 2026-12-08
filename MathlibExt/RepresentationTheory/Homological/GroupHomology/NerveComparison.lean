@@ -19,6 +19,9 @@ import Lean.Elab.Tactic.Omega
 # Group homology and the one-object nerve with trivial coefficients
 
 Let k be a commutative ring and G a group in universe u.
+Write e_n^op and e_n for the ordered-tuple coordinate equivalences
+B(Gᵐᵒᵖ)_n≅G^n and BG_n≅G^n, respectively, and k_triv for the
+trivial G-representation on k.
 The inhomogeneous chains with trivial coefficients k are canonically
 isomorphic to the k-chain complex of B(Gᵐᵒᵖ), using the ordered-tuple
 coordinate equivalence on one-object nerve simplices.
@@ -112,11 +115,7 @@ section Chains
 
 variable (k G : Type u) [CommRing k] [Group G]
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The degree n isomorphism from inhomogeneous trivial-coefficient
+/-- The degree n isomorphism from inhomogeneous trivial-coefficient
 chains to k-chains on B(Gᵐᵒᵖ) identifies a basis tuple g with the
 simplex (e_n^op)⁻¹(g). -/
 def trivialOppositeNerveChainObjIso (n : ℕ) :
@@ -127,11 +126,7 @@ def trivialOppositeNerveChainObjIso (n : ℕ) :
     ((Fin n → G) →₀ k) ≃ₗ[k] ((CategoryTheory.nerve (SingleObj Gᵐᵒᵖ)) _⦋n⦌ →₀ k)).toModuleIso ≪≫
     (SSet.chainComplexFreeIso (CategoryTheory.nerve (SingleObj Gᵐᵒᵖ)) k n).symm
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The basis inclusion at g∈G^n followed by the opposite-nerve
+/-- The basis inclusion at g∈G^n followed by the opposite-nerve
 comparison is the simplex-chain inclusion at (e_n^op)⁻¹(g). -/
 theorem trivialOppositeNerveChainObjIso_generator (n : ℕ) (g : Fin n → G) :
     ModuleCat.ofHom (Finsupp.lsingle g (R := k) (M := k)) ≫
@@ -162,11 +157,7 @@ theorem trivialOppositeNerveChainObjIso_generator (n : ℕ) (g : Fin n → G) :
     Iso.inv_hom_id, Category.comp_id]
   exact he.trans hF.symm
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The simplex inclusion at (e_n^op)⁻¹(g) followed by the inverse
+/-- The simplex inclusion at (e_n^op)⁻¹(g) followed by the inverse
 degree comparison is the inhomogeneous basis inclusion at g. -/
 theorem trivialOppositeNerveChainObjIso_inv_generator (n : ℕ) (g : Fin n → G) :
     (CategoryTheory.nerve (SingleObj Gᵐᵒᵖ)).ιChainComplex
@@ -235,11 +226,7 @@ private theorem trivialOppositeNerveChainObjIso_d (n : ℕ) :
           (trivialOppositeNerveChainObjIso k G n).hom) := by
       rw [← Category.assoc, trivialBarGenerator_d]
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The degreewise coordinate comparisons form the chain isomorphism
+/-- The degreewise coordinate comparisons form the chain isomorphism
 C_*(G,k_triv)≅C_*(B(Gᵐᵒᵖ);k), preserving all boundary maps. -/
 def trivialOppositeNerveChainIso :
     inhomogeneousChains (Rep.trivial k G k) ≅
@@ -248,33 +235,21 @@ def trivialOppositeNerveChainIso :
     rintro i j rfl
     exact trivialOppositeNerveChainObjIso_d k G j)
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The forward chain map in degree n is the corresponding
+/-- The forward chain map in degree n is the corresponding
 opposite-nerve coordinate isomorphism. -/
 @[simp]
 theorem trivialOppositeNerveChainIso_hom_f (n : ℕ) :
     (trivialOppositeNerveChainIso k G).hom.f n =
       (trivialOppositeNerveChainObjIso k G n).hom := rfl
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The inverse chain map in degree n is the inverse
+/-- The inverse chain map in degree n is the inverse
 opposite-nerve coordinate isomorphism. -/
 @[simp]
 theorem trivialOppositeNerveChainIso_inv_f (n : ℕ) :
     (trivialOppositeNerveChainIso k G).inv.f n =
       (trivialOppositeNerveChainObjIso k G n).inv := rfl
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The chain isomorphism C_*(G,k_triv)≅C_*(BG;k) is the
+/-- The chain isomorphism C_*(G,k_triv)≅C_*(BG;k) is the
 opposite-nerve comparison followed by the nerve map induced by inversion. -/
 def trivialNerveChainIso :
     inhomogeneousChains (Rep.trivial k G k) ≅
@@ -284,11 +259,7 @@ def trivialNerveChainIso :
     ((SSet.chainComplexFunctor (ModuleCat.{u} k)).obj
       (ModuleCat.of k k : ModuleCat.{u} k)).mapIso (CategoryTheory.nerve.inversionIso G)
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-Taking degree n homology gives H_n(G,k_triv)≅H_n(BG;k)
+/-- Taking degree n homology gives H_n(G,k_triv)≅H_n(BG;k)
 through the direct-nerve chain isomorphism. -/
 def trivialNerveHomologyIso (n : ℕ) :
     groupHomology (Rep.trivial k G k) n ≅
@@ -296,11 +267,7 @@ def trivialNerveHomologyIso (n : ℕ) :
         (ModuleCat.of k k : ModuleCat.{u} k) n :=
   HomologicalComplex.homologyMapIso (trivialNerveChainIso k G) n
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-The direct-nerve comparison sends the tuple basis g to the
+/-- The direct-nerve comparison sends the tuple basis g to the
 simplex inclusion at e_n⁻¹(i↦g_i⁻¹).
 The tuple order is retained and every group entry is inverted. -/
 theorem trivialNerveChainIso_generator (n : ℕ) (g : Fin n → G) :
@@ -338,11 +305,7 @@ private theorem directNerveMap_simplex {H : Type u} [Group H]
       i.val (i.val + 1)) = f (g i)
   rw [CategoryTheory.nerve.singleObjEquiv_symm_map_succ]
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-For a group homomorphism f:G→H with H in universe u,
+/-- For a group homomorphism f:G→H with H in universe u,
 the chain comparison obeys
 nerveChains(f)∘comparison_G=comparison_H∘groupChains(f). -/
 theorem trivialNerveChainIso_hom_naturality {H : Type u} [Group H] (f : G →* H) :
@@ -392,11 +355,7 @@ theorem trivialNerveChainIso_hom_naturality {H : Type u} [Group H] (f : G →* H
         ((trivialNerveChainIso k G).hom.f n ≫ (SSet.chainComplexMap F R).f n) := by
       rw [← Category.assoc, trivialNerveChainIso_generator]
 
-/-- Let k be a commutative ring and G a group in universe u. Coefficients are k_triv. Let e_n^op and
-e_n be the
-coordinate equivalences from n-simplices of the one-object nerves
-B(Gᵐᵒᵖ) and BG to ordered G^n tuples.
-For f:G→H and n∈ℕ, the homology comparisons satisfy
+/-- For f:G→H and n∈ℕ, the homology comparisons satisfy
 nerveH_n(f)∘comparison_G=comparison_H∘groupH_n(f). -/
 theorem trivialNerveHomologyIso_hom_naturality {H : Type u} [Group H]
     (f : G →* H) (n : ℕ) :

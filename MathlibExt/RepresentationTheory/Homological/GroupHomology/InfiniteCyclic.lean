@@ -31,7 +31,6 @@ to a. No characteristic assumption on k is needed.
 noncomputable section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 universe u
 

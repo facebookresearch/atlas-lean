@@ -21,7 +21,9 @@ public import Mathlib.LinearAlgebra.Finsupp.Supported
 Let k be a commutative ring in universe u and G a group in universe v.
 The full degree n representation is free over k[G] on G^n;
 the normalized degree is free on tuples with every entry different from 1.
-Their carriers have universe max(u,v).
+Their carriers have universe max(u,v). Write N_n for the tuples with no
+identity entry, B_n=⊕_(g∈G^n)k[G] for the full degree, and
+Q_n=⊕_(g∈N_n)k[G] for the normalized degree; both sums have finite support.
 
 Homogeneous vertices a₀,…,a_n correspond to
 (g_i=a_i⁻¹a_(i+1), h=a₀). The inverse vertices are h times the
@@ -31,8 +33,12 @@ of EG with full inhomogeneous tuple degrees.
 The degree projection kills exactly identity-containing tuples;
 its raw degree section includes the nonidentity tuples.
 The projection kernel is their degeneracy span over k[G].
-A chain section is obtained later by correcting the raw section with
-the Dold–Kan normalization projector.
+
+When k and G share a universe, the standard complex is the native
+Rep.standardComplex k G. The free-coordinate comparison has the basis
+formulas of Rep.standardComplex.xIso followed by Rep.diagonalSuccIsoFree:
+the inverse sends a tuple g and coefficient h to h times the ordered
+prefix products of g.
 -/
 
 @[expose] public section
@@ -63,38 +69,22 @@ end Tuples
 
 variable (k : Type u) [CommRing k] (G : Type v) [Group G]
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The normalized degree Q_n is the free k-linear G-representation
+/-- The normalized degree Q_n is the free k-linear G-representation
 on N_n, with the regular G-action on its k[G] coefficients. -/
 abbrev degree (n : ℕ) : Rep.{max u v} k G := Rep.free k G (Tuple G n)
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The full degree B_n is the free k-linear G-representation on
+/-- The full degree B_n is the free k-linear G-representation on
 all ordered tuples G^n. -/
 abbrev fullDegree (n : ℕ) : Rep.{max u v} k G := Rep.free k G (Fin n → G)
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-Linearizing the diagonal G-action on the universal cover EG
+/-- Linearizing the diagonal G-action on the universal cover EG
 gives the simplicial standard representation.
 In degree n its basis is the homogeneous vertex set G^(n+1). -/
 @[reducible]
 def standardSimplicial : SimplicialObject (Rep.{max u v} k G) :=
   classifyingSpaceUniversalCover G ⋙ Rep.linearization k G
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The alternating-face complex of the standard simplicial
+/-- The alternating-face complex of the standard simplicial
 representation has boundary ∑_i(-1)^i times vertex deletion. -/
 abbrev standardComplex : ChainComplex (Rep.{max u v} k G) ℕ :=
   (AlgebraicTopology.alternatingFaceMapComplex _).obj (standardSimplicial k G)
@@ -120,11 +110,7 @@ theorem tupleEquiv_symm_apply (n : ℕ) (g : Fin n → G) (h : G) :
   change (Action.diagonalSuccIsoTensorTrivial G n).inv.hom (h, g) = _
   exact Action.diagonalSuccIsoTensorTrivial_inv_hom_apply h g
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The k-linear basis equivalence takes a homogeneous symbol
+/-- The k-linear basis equivalence takes a homogeneous symbol
 r[a₀,…,a_n] to the tuple symbol indexed by
 (a_i⁻¹a_(i+1))_i with group-ring coefficient r[a₀]. -/
 def basisLinearEquiv (n : ℕ) :
@@ -147,11 +133,7 @@ theorem basisLinearEquiv_symm_single_single (n : ℕ) (g : Fin n → G) (h : G) 
       MonoidAlgebra.single (h • Fin.partialProd g) r := by
   simp [basisLinearEquiv, Finsupp.domLCongr_symm, Finsupp.uncurry_single]
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The standard symbol r[a] is the basis vector at homogeneous
+/-- The standard symbol r[a] is the basis vector at homogeneous
 vertices a∈G^(n+1) in the simplicial standard representation. -/
 @[reducible]
 def standardSymbol (n : ℕ) (a : Fin (n + 1) → G) (r : k) :
@@ -167,11 +149,7 @@ theorem standardSymbol_action (n : ℕ) (h : G) (a : Fin (n + 1) → G) (r : k) 
   exact MonoidAlgebra.mapDomainLinearMap_single (R := k) (S := k)
     (fun b : Fin (n + 1) → G => h • b) r a
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The equivariant basis isomorphism from standard degree n to B_n
+/-- The equivariant basis isomorphism from standard degree n to B_n
 uses the consecutive-quotient tuple and initial coefficient a₀.
 Its inverse has vertices h times the prefix products of g. -/
 def basisIso (n : ℕ) :
@@ -198,22 +176,14 @@ theorem basisIso_inv_single_single (n : ℕ) (g : Fin n → G) (h : G) (r : k) :
       standardSymbol k G n (h • Fin.partialProd g) r :=
   basisLinearEquiv_symm_single_single k G n g h r
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The degree projection B_n→Q_n retains coefficients at tuples
+/-- The degree projection B_n→Q_n retains coefficients at tuples
 with no identity entries and kills coefficients at all other tuples. -/
 def rawProjection (n : ℕ) : fullDegree k G n ⟶ degree k G n := by
   classical
   exact Rep.freeLift k G _ (fun g =>
     if h : IsNondegenerate G g then Finsupp.single ⟨g, h⟩ 1 else 0)
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The raw degree inclusion Q_n→B_n extends a nonidentity tuple
+/-- The raw degree inclusion Q_n→B_n extends a nonidentity tuple
 symbol to the same full tuple symbol, with zero coefficients elsewhere. -/
 def rawInclusion (n : ℕ) : degree k G n ⟶ fullDegree k G n :=
   Rep.freeLift k G _ (fun g => Finsupp.single g.val 1)
@@ -261,11 +231,7 @@ theorem rawInclusion_comp_rawProjection (n : ℕ) :
   change πn (ιn z) = z
   exact (congrArg (fun q : (Fin n → G) →₀ k[G] => πn q) hι).trans hπ
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The underlying linear projection B_n→Q_n is restriction of
+/-- The underlying linear projection B_n→Q_n is restriction of
 a finitely supported coefficient function to the subset N_n. -/
 theorem rawProjection_eq_lsubtypeDomain (n : ℕ) :
     (rawProjection k G n).hom.toLinearMap =
@@ -311,21 +277,13 @@ theorem rawProjection_apply (n : ℕ) (f : (fullDegree k G n).V) (g : Tuple G n)
   rw [← Representation.IntertwiningMap.toLinearMap_apply, rawProjection_eq_lsubtypeDomain]
   rfl
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The degeneracy submodule D_n⊂B_n consists of coefficient
+/-- The degeneracy submodule D_n⊂B_n consists of coefficient
 functions supported on tuples with an identity entry.
 It is a submodule over the possibly noncommutative group ring k[G]. -/
 def degenerateDegree (n : ℕ) : Submodule k[G] ((Fin n → G) →₀ k[G]) :=
   Finsupp.supported k[G] k[G] {g | ¬ IsNondegenerate G g}
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The degeneracy submodule is the k[G]-span of the basis symbols
+/-- The degeneracy submodule is the k[G]-span of the basis symbols
 [g] with some g_i=1. -/
 theorem degenerateDegree_eq_span (n : ℕ) :
     degenerateDegree k G n =
@@ -335,11 +293,7 @@ theorem degenerateDegree_eq_span (n : ℕ) :
   simpa only [degenerateDegree, IsNondegenerate, not_forall, not_not] using
     (Finsupp.supported_eq_span_single (R := k[G]) {g : Fin n → G | ¬ IsNondegenerate G g})
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-For f∈B_n, the degree projection is zero exactly when
+/-- For f∈B_n, the degree projection is zero exactly when
 f belongs to the degeneracy submodule D_n. -/
 theorem rawProjection_eq_zero_iff (n : ℕ) (f : (fullDegree k G n).V) :
     (rawProjection k G n).hom f = 0 ↔ f ∈ degenerateDegree k G n := by
@@ -349,21 +303,13 @@ theorem rawProjection_eq_zero_iff (n : ℕ) (f : (fullDegree k G n).V) :
   rw [Finsupp.subtypeDomain_eq_zero_iff']
   simp only [degenerateDegree, Finsupp.mem_supported', Set.mem_ofPred_eq, not_not]
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The standard-degree projection is the homogeneous/full tuple
+/-- The standard-degree projection is the homogeneous/full tuple
 basis isomorphism followed by B_n→Q_n. -/
 def standardProjection (n : ℕ) :
     (standardSimplicial k G).obj (Opposite.op ⦋n⦌) ⟶ degree k G n :=
   (basisIso k G n).hom ≫ rawProjection k G n
 
-/-- Let k be a commutative ring in universe u and G a group in
-universe v. Write N_n for tuples G^n with no identity entry,
-B_n=⊕_(g∈G^n)k[G] for the full free representation, and
-Q_n=⊕_(g∈N_n)k[G] for the normalized degree, with finite support.
-The raw inclusion into standard degree n is Q_n→B_n followed
+/-- The raw inclusion into standard degree n is Q_n→B_n followed
 by the inverse homogeneous basis isomorphism. -/
 def standardRawInclusion (n : ℕ) :
     degree k G n ⟶ (standardSimplicial k G).obj (Opposite.op ⦋n⦌) :=
