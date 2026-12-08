@@ -41,8 +41,9 @@ private abbrev Op (n : ℕ) := Matrix (Bits n) (Bits n) ℂ
 $$A(x,y) = \frac{1}{\operatorname{Tr} O_1 \operatorname{Tr} O_2} \sum_{p} x^{n-\mathrm{wt}(p)}
 y^{\mathrm{wt}(p)} \operatorname{Tr}(\sigma_p O_1) \operatorname{Tr}(\sigma_p^\dagger O_2),$$
 the sum over Pauli labels $p \in (\mathbb{Z}/2)^n \times (\mathbb{Z}/2)^n$, where $\sigma_p$ is
-`hermPauli p.1 p.2`, $\sigma_p^\dagger$ its conjugate transpose and $\mathrm{wt}(p)$ is
-`pauliWeight p.1 p.2`. Its value is $0$ when $\operatorname{Tr} O_1 \operatorname{Tr} O_2 = 0$. -/
+`hermPauli` evaluated at $p = (p_1, p_2)$, $\sigma_p^\dagger$ its conjugate transpose and
+$\mathrm{wt}(p)$ is `pauliWeight` evaluated at $p$. Its value is $0$ when
+$\operatorname{Tr} O_1 \operatorname{Tr} O_2 = 0$. -/
 noncomputable def shorLaflammeA {n : ℕ} (O₁ O₂ : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
     (x y : ℂ) : ℂ :=
   (∑ p : (Fin n → ZMod 2) × (Fin n → ZMod 2),
