@@ -26,11 +26,13 @@ open scoped ENNReal
 
 namespace MathlibExt.Probability.PACBayes
 
-/-- Catoni's log-Laplace potential, used for `c > 0` and `p ∈ [0, 1]`. -/
+/-- For real `c,p`, Catoni's log-Laplace potential is `-log(1 - p*(1 - exp(-c)))/c`, used for
+`c > 0` and `p ∈ [0,1]`. Division by zero returns zero. -/
 noncomputable def catoniPotential (c p : ℝ) : ℝ :=
   -Real.log (1 - p * (1 - Real.exp (-c))) / c
 
-/-- The inverse expression for Catoni's potential, extended to real arguments. -/
+/-- For real `c,y`, Catoni's inverse expression is `(1 - exp(-c*y))/(1 - exp(-c))`. Division by zero
+returns zero. -/
 noncomputable def catoniInverse (c y : ℝ) : ℝ :=
   (1 - Real.exp (-c * y)) / (1 - Real.exp (-c))
 
