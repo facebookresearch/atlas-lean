@@ -2466,6 +2466,7 @@
   "WantedExt/TheoryOfComputation/CongruenceClosureWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/ConstrainedHomogeneousRandomWalkWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/ConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
+  "WantedExt/TheoryOfComputation/ConstructiveSeparationWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/TheoryOfComputation/ContextFreeHypergrammarWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Context-free hypergrammars"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
   "WantedExt/TheoryOfComputation/CounterNetsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems", "folder": "counter-and-vector-addition-systems"},
