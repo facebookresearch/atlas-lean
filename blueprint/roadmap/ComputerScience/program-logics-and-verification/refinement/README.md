@@ -1,6 +1,11 @@
 # Refinement
 
 - [Behavioural subtyping preserves client correctness](behavioural-subtyping-preserves-client.md)
+- [Data Type](data-type.md)
+- [Execution](execution.md)
+- [Is Trace](is-trace.md)
+- [Omega Execution](omega-execution.md)
+- [Forward Sim](forward-sim.md)
 - [Data refinement by forward simulation](data-refinement-by-forward-simulation.md)
 - [Predicate transformers and refinement](predicate-transformers-and-refinement.md)
 - [Refinement mappings prove implementation](refinement-mappings-prove-implementation.md)
