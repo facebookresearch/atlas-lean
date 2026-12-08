@@ -4,7 +4,14 @@ An ordinary filtered colimit of a diagram of trivial Kan fibrations of pointed s
 
 ## Proof sketch
 
-A lifting square against ∂Δ[m]_+→Δ[m]_+ is finite. Factor its two maps through a common stage using finite presentability and pass to a later stage at which the square commutes. Lift there and take its image in the colimit. This proves the right lifting property for every generating boundary inclusion. The same argument with horns proves preservation of Kan fibrations.
+Apply Cisinski's filtered-closure lemma to the underlying simplicial arrows.
+Forgetting the basepoint preserves colimits of nonempty connected diagrams,
+and lifting against a pointed boundary or horn with a disjoint basepoint is
+the corresponding unpointed lifting problem. In the lemma the lifting test
+is surjectivity of the map from potential lifts to commutative squares.
+Both the test objects are finite, so this map of sets commutes with filtered
+colimits by finite presentability and commutation with finite limits.
+The same argument with horns gives the Kan fibration assertion.
 
 ## Depends on
 
@@ -21,5 +28,4 @@ Formalize the finite lifting square and its common-stage lift.
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Lemma 7.4.1, pp 187–188, finite lifting proof; the arbitrary filtered diagram assertion is derived by the same common-stage argument.
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Theorem 3.6.5 and Corollary 3.6.6 for the pointed boundary and horn tests.
+- Denis-Charles Cisinski, *Higher Categories and Homotopical Algebra*, Cambridge University Press (2019), [corrected author edition, July 30, 2026](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Theorem 3.1.8, p. 76, and Lemma 3.1.24 and its proof, p. 85; §3.8.8, p. 125, for adjoining a disjoint basepoint.

@@ -4,7 +4,15 @@ If a pointed simplicial set K has finitely many nondegenerate simplices, Hom_*(K
 
 ## Proof sketch
 
-A map is determined by the images of the finitely many nondegenerate simplices, subject to finitely many face identities; degenerate simplices are then determined by degeneracies. All images can be chosen at one stage of a filtered diagram and all finite identities hold at a later common stage. The same argument proves equality of representatives. The product/smash with a finite simplex has finitely many nondegenerate simplices, so it gives the enriched assertion. For the finiteness of a product, a nondegenerate simplex in the product of simplicial sets of dimensions d and e has dimension at most d+e: otherwise the two degeneracy decompositions have a common degeneracy index.
+A finite simplicial set is finitely presentable by the finite-presheaf
+criterion. In pointed simplicial sets the set of based maps is the fiber
+over the chosen basepoint of the map that evaluates at the basepoint of the
+source. Forgetting the basepoint preserves filtered colimits, and filtered
+colimits of sets commute with finite limits, so the fiber also commutes
+with filtered colimits. The product $K\times\Delta[m]_+$ is finite, and the
+smash $K\wedge\Delta[m]_+$ is its quotient collapsing the wedge; a quotient
+of a finite simplicial set is finite. Apply the pointed result to this smash
+in each mapping-object degree.
 
 ## Depends on
 
@@ -16,5 +24,5 @@ Construct finite simplex presentations, including for finite smash products.
 
 ## Sources
 
-- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Finite-simplex and finite-cylinder argument in the proof of Lemma 4.2.14, pp 189–190.
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Finite lifting argument of Lemma 7.4.1 and following discussion, pp 187–188; the arbitrary filtered version is the explicit derivation here.
+- Denis-Charles Cisinski, *Higher Categories and Homotopical Algebra*, Cambridge University Press (2019), [corrected author edition, July 30, 2026](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Corollary 1.3.12, p. 13, and the proof of Corollary 3.9.8, pp. 134–135, for the finite pointed mapping object and arbitrary filtered colimits.
+- Jacob Lurie, *Kerodon*, [§3.6.1](https://kerodon.net/tag/0130), Propositions 3.6.1.7 and 3.6.1.9, Remark 3.6.1.6, and Corollary 3.6.1.10, for finite simplicial sets, products, quotients, and the degreewise mapping-object argument.

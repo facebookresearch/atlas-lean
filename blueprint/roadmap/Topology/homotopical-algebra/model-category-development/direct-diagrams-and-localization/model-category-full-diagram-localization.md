@@ -31,5 +31,5 @@ Construct the coherent diagram comparison and verify its universal property.
 
 ## Sources
 
-- Denis-Charles Cisinski, Higher Categories and Homotopical Algebra, Cambridge University Press (2019), corrected author edition 30 July 2026 — [published source](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Definition 7.7.2, Definition 7.9.4, Example 7.9.6 and Theorem 7.9.8, pp. 408–412 for the hereditary criterion and comparison.
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), The model lifting/factorization and homotopy-category theorems, Chapter 1.
+- Denis-Charles Cisinski, Higher Categories and Homotopical Algebra, Cambridge University Press (2019), corrected author edition 30 July 2026 — [published source](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Definition 7.7.2 (p. 397); Definition 7.9.4, Example 7.9.6 and Theorem 7.9.8 (pp. 408–409) for the hereditary criterion and comparison.
+- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Definition 1.1.3 for the lifting and factorization axioms and Theorem 1.2.10(iv) for detection of weak equivalences by the ordinary homotopy category.

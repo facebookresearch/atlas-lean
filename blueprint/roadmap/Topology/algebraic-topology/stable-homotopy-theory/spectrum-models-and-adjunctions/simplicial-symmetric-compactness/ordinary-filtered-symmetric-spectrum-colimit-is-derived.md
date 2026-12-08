@@ -24,5 +24,5 @@ Construct the natural comparison from the direct replacement.
 ## Sources
 
 - Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Theorem 3.4.4, Lemma 3.4.5.
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Corollary 5.1.6 and the left Quillen preservation theorem.
+- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Corollary 5.1.6 for the direct-diagram colimit adjunction and Lemma 1.1.12 (Ken Brown’s lemma) for preservation of weak equivalences between cofibrant objects.
 - Denis-Charles Cisinski, Higher Categories and Homotopical Algebra, Cambridge University Press (2019), corrected author edition 30 July 2026 — [published source](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Theorem 7.9.8 and full derived mapping/adjunction comparison, §7.10.

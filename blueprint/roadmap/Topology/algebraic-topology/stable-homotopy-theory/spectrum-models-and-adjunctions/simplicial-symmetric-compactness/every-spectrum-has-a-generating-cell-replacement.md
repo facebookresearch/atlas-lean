@@ -7,11 +7,12 @@ Every simplicial symmetric spectrum X admits a stable trivial fibration C→X wh
 Run the free-boundary small-object factorization on $0\to X$.
 The right map is a level trivial fibration by adjunction, hence is
 stable trivial. The left map is the actual sequence of generating
-attachments, not merely a retract of one. The domains are ordinarily
-finitely presentable, so the countable small-object iteration suffices:
-every lifting square with the final colimit has its attaching-domain
-map at a finite stage and receives a lift at the next stage. The sets
-of squares and this sequence remain in the chosen universe.
+attachments, not merely a retract of one. Use the transfinite construction of HSS Lemma 3.2.11. Choose a
+cardinal bounding the cardinalities of the generating domains and a
+corresponding filtered ordinal as in Definition 3.2.12. By Proposition
+3.2.13, a map from a generating domain into the final colimit factors
+through a stage; the next step supplies the lift. The set of lifting
+squares and this ordinal can be chosen in the stated universe.
 
 ## Depends on
 
@@ -20,7 +21,6 @@ of squares and this sequence remain in the chosen universe.
 
 ## Proof depends on
 
-- [Free finite simplicial spectra are finitely presentable](free-finite-simplicial-spectra-are-finitely-presentable.md)
 - [Stable trivial fibrations of symmetric spectra are level trivial](symmetric-stable-trivial-fibrations-are-level-trivial.md)
 
 ## Expansion

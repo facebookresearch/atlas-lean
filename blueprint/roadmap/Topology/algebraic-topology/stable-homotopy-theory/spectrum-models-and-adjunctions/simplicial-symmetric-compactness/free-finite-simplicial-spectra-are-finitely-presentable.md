@@ -4,7 +4,12 @@ For every n≥0 and finite pointed simplicial K, the ordinary symmetric spectrum
 
 ## Proof sketch
 
-Evaluation at level n preserves colimits because spectrum colimits are pointwise. The free/evaluation adjunction identifies the represented functor with Hom_*(K,Ev_n−). Finite simplicial presentability gives the conclusion. The same proof applies to the free generating cofibration domains F_n∂Δ[r]_+ and codomains F_nΔ[r]_+.
+The adjunction $F_n\dashv\mathrm{Ev}_n$ identifies maps out of $F_nK$
+with pointed maps out of $K$ into the level $n$ evaluation. This evaluation
+preserves ordinary colimits by HSS Proposition 1.2.10, and the pointed
+mapping set for finite $K$ preserves filtered colimits by finite simplicial
+presentability. In particular this applies to $F_n\partial\Delta[r]_+$ and
+$F_n\Delta[r]_+$, the generating boundary domains and codomains.
 
 ## Depends on
 
@@ -20,4 +25,5 @@ Prove finite presentability through the level evaluation functor.
 
 ## Sources
 
-- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Definition 2.2.5, Proposition 2.2.6(3), Proposition 1.2.10; explicit finite-presentability derivation.
+- M. Hovey, B. Shipley and J. Smith, [*Symmetric spectra*](https://doi.org/10.1090/S0894-0347-99-00320-3), J. Amer. Math. Soc. 13 (2000), 149–208, Proposition 1.2.10, p. 156, Definition 2.2.5 and Proposition 2.2.6(3), p. 163; Definition 3.3.2(2), p. 178, and Proposition 3.4.2(1), p. 180, for the generating maps.
+- Denis-Charles Cisinski, *Higher Categories and Homotopical Algebra*, Cambridge University Press (2019), [corrected author edition, July 30, 2026](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Corollaries 1.3.12, p. 13, and 3.9.8 (proof), pp. 134–135, for arbitrary filtered pointed simplicial presentability.

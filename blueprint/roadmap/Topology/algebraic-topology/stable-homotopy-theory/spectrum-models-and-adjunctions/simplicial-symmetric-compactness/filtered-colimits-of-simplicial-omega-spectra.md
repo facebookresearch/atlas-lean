@@ -1,10 +1,10 @@
 # Filtered colimits of simplicial Omega-spectra
 
-An ordinary U-small filtered colimit of level-fibrant simplicial symmetric Omega-spectra is again a level-fibrant Omega-spectrum. Its level zero is the ordinary filtered colimit of the level-zero Kan complexes.
+Let $(X_j)_{j\in J}$ be a diagram of level-fibrant simplicial symmetric $\Omega$-spectra indexed by a $\mathcal U$-small ordinary filtered category. Its ordinary colimit $X$ is again a level-fibrant $\Omega$-spectrum, and $X_0$ is the ordinary filtered colimit of the level-zero Kan complexes $(X_j)_0$.
 
 ## Proof sketch
 
-Kan fibrancy is preserved by the finite horn argument. The adjoint bonding maps commute with filtered colimits because the pointed circle is finite. They remain weak equivalences: maps and homotopies from finite simplicial spheres show that filtered colimits of weak equivalences between Kan complexes induce isomorphisms on every homotopy group and component set. This proves the Omega condition without a semistability assumption on any earlier unfibrant spectrum.
+The sphere-module description computes the ordinary colimit degreewise: smashing by the circle commutes with colimits, so the levelwise colimit carries the induced structure maps. At each level the colimit of Kan complexes is Kan, by the finite-horn lifting argument. The degreewise finite simplicial tests for $\operatorname{Map}_*(S^1,-)$ identify the adjoint structure map $X_n\to\operatorname{Map}_*(S^1,X_{n+1})$ with the filtered colimit of the adjoint structure maps of the $X_j$. These are weak equivalences between Kan complexes; such weak equivalences are closed under small filtered colimits. This proves the $\Omega$ condition in the stable symmetric-spectrum model.
 
 ## Depends on
 
@@ -21,4 +21,5 @@ Verify both level Kan fibrancy and the adjoint bonding equivalences.
 
 ## Sources
 
-- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Corollary 3.4.13 and finite loop/weak-equivalence colimit argument in Lemma 4.2.14, pp 189–190; the arbitrary filtered extension is supplied here.
+- M. Hovey, B. Shipley and J. Smith, *Symmetric spectra*, J. Amer. Math. Soc. 13 (2000), 149–208, [published edition](https://doi.org/10.1090/S0894-0347-99-00320-3), Proposition 2.2.1 (sphere-module structure), Corollary 3.4.13 ($\Omega$-spectrum criterion), and the discussion before Lemma 4.2.14, p. 189 (filtered homotopy-group tests).
+- D.-C. Cisinski, *Higher Categories and Homotopical Algebra*, Cambridge University Press (2019), [corrected author edition, 30 July 2026](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Lemma 3.1.24, p. 85, and the opening of the proof of Corollary 3.9.8, pp. 134–135: arbitrary filtered colimits preserve Kan fibrancy, the finite-source pointed function-complex tests, and weak equivalences between Kan complexes.

@@ -34,6 +34,6 @@ Transport the finite-stage retraction across cellular replacement.
 
 ## Sources
 
-- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Functorial free-boundary cell factorization.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, PUP (2009), corrected author edition 2 August 2012 — [published source](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition of compactness and filtered colimit factorization.
+- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Lemma 3.2.11 and Corollary 3.4.6, with the factorization construction on pp. 175–177.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, PUP (2009), corrected author edition 2 August 2012 — [published source](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 5.3.4.5, the mapping-space definition of compactness used for filtered colimit factorization.
 - Elmendorf, Kriz, Mandell and May, Rings, Modules, and Algebras in Stable Homotopy Theory, Mathematical Surveys and Monographs 47, AMS (1997) — [published source](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), III Lemma 2.3 and Theorem 7.9 converse, cellular proof companion.

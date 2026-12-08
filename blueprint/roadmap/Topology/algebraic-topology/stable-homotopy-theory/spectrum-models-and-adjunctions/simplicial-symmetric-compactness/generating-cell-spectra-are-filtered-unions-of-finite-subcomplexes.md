@@ -1,23 +1,12 @@
 # Cell spectra are filtered unions of finite subcomplexes
 
-Every I-cell simplicial symmetric spectrum C is the ordinary filtered colimit of its finite subcomplexes, ordered by inclusion. A map from any finitely presentable ordinary spectrum into C factors through a finite subcomplex. The same finite-stage argument identifies equality of two such representatives.
+Fix an $I$-cell presentation of a simplicial symmetric spectrum $C$ in the stable model, where $I$ is the set of free simplex-boundary inclusions. Then $C$ is the ordinary filtered colimit of its finite sub-$I$-cell complexes in that presentation, with levelwise inclusions. For any ordinarily finitely presentable spectrum $A$, the canonical map
+$\operatorname*{colim}_{C'\subseteq C}\operatorname{Hom}(A,C')\longrightarrow\operatorname{Hom}(A,C)$
+is a bijection, where $C'$ runs over those finite subcomplexes. In particular a map factors at a finite stage, and equality of two representatives is detected at a common finite stage.
 
 ## Proof sketch
 
-Induct on the cell ordinal. At a successor stage, each new cell's
-attaching map factors through a finite subcomplex of the preceding
-stage by finite presentability of the free boundary. A finite set of
-new cells can be attached over the finite union of those supports and
-any previously specified finite subcomplex. Unions of finite lists of
-cell labels which are already closed under their attaching maps are
-still closed. The maps from the resulting finite subcomplexes are
-level inclusions: in each simplicial degree the pushout adds the
-complement of the boundary in the free cell, without identifying old
-elements. This also shows that the union includes the whole next stage.
-At a limit stage each finite set of labels occurs below one earlier
-stage, so the induction continues. The resulting filtered ordinary
-colimit is the whole cellular object; the factorization and equality
-of finite-stage representatives follow by applying finite presentability.
+Apply the finite-sub-$I$-cell construction to the chosen presentation. The free boundaries are finitely presentable by the free–evaluation adjunction, and the free cell maps are levelwise monomorphisms. At every successor stage each new attaching map factors through a finite subcomplex of the preceding stage. Finite unions of the chosen supports and the finitely many new cells form finite subcomplexes: at each level the pushout along the free boundary adds its complement and does not identify distinct old elements. At a limit stage each finite collection of cells occurs before that stage. Thus finite subcomplexes form a filtered system whose levelwise union is $C$. Applying $\operatorname{Hom}(A,-)$ gives the claimed bijection by ordinary finite presentability.
 
 ## Depends on
 
@@ -33,5 +22,5 @@ Construct the finite-support diagram and prove its union property.
 
 ## Sources
 
-- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Proposition 2.2.7, Proposition 3.3.3 and Lemma 3.2.11; finite-support induction derived explicitly.
-- Elmendorf, Kriz, Mandell and May, Rings, Modules, and Algebras in Stable Homotopy Theory, Mathematical Surveys and Monographs 47, AMS (1997) — [published source](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), III Lemma 2.3 finite-subcomplex factorization, used as a cellular proof companion rather than a change of model.
+- B. Toën and M. Vaquié, *Moduli of objects in dg-categories*, Ann. Sci. Éc. Norm. Supér. 40 (2007), 387–444, [published edition](https://doi.org/10.1016/j.ansens.2007.05.001), Proposition 2.2(3), proof, pp. 397–398, for a cell complex as the filtered colimit of its finite sub-$I$-cell complexes with finite attaching data.
+- M. Hovey, B. Shipley and J. Smith, *Symmetric spectra*, J. Amer. Math. Soc. 13 (2000), 149–208, [published edition](https://doi.org/10.1090/S0894-0347-99-00320-3), Propositions 2.2.6(3), 2.2.7(1)–(2), and 3.4.2(1), for the free–evaluation adjunction, levelwise injective free cells and the stable generating cofibrations.

@@ -4,7 +4,11 @@ For every ordinary U-small filtered diagram of arrows in the HSS simplicial symm
 
 ## Proof sketch
 
-Spectral colimits are computed at each simplicial spectrum level. The stable trivial fibration criterion reduces to trivial Kan fibrations levelwise; the finite lifting/common-stage argument preserves these for arbitrary filtered diagrams. The conclusion does not require the structure maps of either arrow diagram to be cofibrations.
+Take the arrow colimit levelwise using HSS Proposition 1.2.10. By HSS
+Lemma 3.4.5 each component arrow is a trivial Kan fibration at each spectrum
+level, and the filtered-closure theorem for trivial Kan fibrations applies
+at that level. The converse direction of HSS Lemma 3.4.5 then yields a stable
+trivial fibration. There is no condition on the transition maps.
 
 ## Depends on
 
@@ -21,5 +25,5 @@ Compare the level colimit arrows and apply the finite lifting test.
 
 ## Sources
 
-- Hovey, Shipley and Smith, Symmetric spectra, Journal of the American Mathematical Society 13 (2000),149–208 — [published source](https://doi.org/10.1090/S0894-0347-99-00320-3), Proposition 1.2.10 and Lemma 3.4.5.
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, AMS (1999) — [published source](https://doi.org/10.1090/surv/063), Finite lifting proof in Lemma 7.4.1; arbitrary filtered extension derived explicitly.
+- M. Hovey, B. Shipley and J. Smith, [*Symmetric spectra*](https://doi.org/10.1090/S0894-0347-99-00320-3), J. Amer. Math. Soc. 13 (2000), 149–208, Proposition 1.2.10, p. 156, and Lemma 3.4.5, p. 181.
+- Denis-Charles Cisinski, *Higher Categories and Homotopical Algebra*, Cambridge University Press (2019), [corrected author edition, July 30, 2026](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Lemma 3.1.24, p. 85, for the filtered colimit of level arrows.
