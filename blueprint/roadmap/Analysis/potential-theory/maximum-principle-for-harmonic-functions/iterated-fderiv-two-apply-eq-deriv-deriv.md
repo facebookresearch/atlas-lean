@@ -1,6 +1,6 @@
 # Second derivative along a line
 
-Let $E$ be a real inner product space and let $f : E \to \mathbb{R}$ be $C^2$ at $z$. For every
+Let $E$ be a real normed space and let $f : E \to \mathbb{R}$ be $C^2$ at $z$. For every
 direction $e \in E$, the second derivative of $f$ at $z$ evaluated at $(e, e)$ is the second
 derivative at $0$ of the restriction of $f$ to the line through $z$ in the direction $e$:
 

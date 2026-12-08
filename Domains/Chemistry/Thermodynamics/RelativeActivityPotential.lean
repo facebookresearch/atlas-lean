@@ -43,7 +43,8 @@ noncomputable def electrochemicalPotential (μ₀ R T F : ℝ) (z : ℤ) (φ a :
   MembraneCable.electrochemicalPotential R T z F μ₀ a φ
 
 /-- The dimensionless relative activity `exp ((μ - μ₀ - z F φ) / (R T))` at a prescribed molar
-potential `μ`. When `R * T = 0`, division by zero gives an exponent of zero, so the value is `1`. -/
+potential `μ`. For a neutral species (`z = 0`), the electrical term vanishes for every phase
+potential `φ`. When `R * T = 0`, division by zero gives an exponent of zero, so the value is `1`. -/
 noncomputable def relativeActivity (μ μ₀ R T F : ℝ) (z : ℤ) (φ : ℝ) : ℝ :=
   Real.exp ((μ - μ₀ - (z : ℝ) * F * φ) / (R * T))
 
