@@ -50,3 +50,5 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Unit Square](unit-square.md)
 
 - [Vertical Strip](vertical-strip.md)
+
+- [The maximal invariant set of an affine Smale horseshoe is compact and invariant](maximal-invariant-compact-invariant.md)
