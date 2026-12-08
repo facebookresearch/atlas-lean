@@ -24,14 +24,13 @@ namespace WantedExt.Economics.OnTheJobSearchWanted
 
 open MeasureTheory Set Function
 
-/-- **On-the-job search with a given wage distribution.** Wanted construction of employment
-values `E`, unemployment value `U`, and filled-job values `J` such that, for every
-`w ∈ [wMin, wMax]`, `r E(w) = w + s (U - E(w)) + λ ∫ max (E(w') - E(w)) 0 dμ(w')` and
-`r J(w) = x - w - (s + λ (1 - F(w⁻))) J(w)`, and `r U = z + λ ∫ max (E(w') - U) 0 dμ(w')`,
-where `F(w⁻)` is `leftLim F w`. Workers have mass one; firms have Lebesgue mass `v` and wage
-schedule `W`.
-The wage law `μ` is the pushforward of normalized Lebesgue measure on `[0, v]`, and `F` is its
-CDF. Thus contacts sample firms uniformly, independently of their wage and employment size.
+/-- **On-the-job search with a given wage distribution.** For `v, r, s, λ > 0` and `z < x`, wanted
+construction of employment values `E`, unemployment value `U`, and filled-job values `J` such that,
+for every `w ∈ [wMin, wMax]`, `r E(w) = w + s (U - E(w)) + λ ∫ max (E(w') - E(w)) 0 dμ(w')` and `r
+J(w) = x - w - (s + λ (1 - F(w⁻))) J(w)`, and `r U = z + λ ∫ max (E(w') - U) 0 dμ(w')`, where
+`F(w⁻)` is `leftLim F w`. Workers have mass one; firms have Lebesgue mass `v` and wage schedule `W`.
+The wage law `μ` is the pushforward of normalized Lebesgue measure on `[0, v]`, and `F` is its CDF.
+Thus contacts sample firms uniformly, independently of their wage and employment size.
 
 The equations describe continuous time, risk-neutral, infinitely lived workers and firms:
 `r` is the discount rate, `s` the exogenous separation rate, `λ` the contact rate for both
@@ -40,10 +39,10 @@ Strict increase of `E` on the wage interval makes higher wages better jobs. Work
 also at equal wages: their gain is zero, but the firm's departure rate uses `leftLim F w`,
 identified explicitly with the fraction paying strictly less than `w`.
 
-Measurability of `W`, ordered finite real support bounds, and integrability of the value and gain
-functions make the distribution and expectations well-defined. Integrability is required
-of the returned values. Integration over the full supported law preserves endpoint atoms;
-no atomlessness or continuity of the wage distribution is assumed.
+Measurability of `W`, bounds `wMin ≤ wMax` with `μ` concentrated on `[wMin, wMax]`, and
+integrability of the value and gain functions make the distribution and expectations well-defined.
+Integrability is required of the returned values. Integration over the full supported law preserves
+endpoint atoms; no atomlessness or continuity of the wage distribution is assumed.
 
 Source: R. Shimer, "On-the-job search and strategic bargaining", *European Economic Review*
 50(4):811–830 (2006), Section 2.1, equations (1)–(2) and (4),
