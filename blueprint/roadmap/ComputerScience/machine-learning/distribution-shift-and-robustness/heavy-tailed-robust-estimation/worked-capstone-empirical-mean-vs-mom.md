@@ -10,6 +10,8 @@ $$
 \mathbb{P}_{P^{\otimes n}}(|\hat{\mu}_n| \ge \eta) \ge \frac{1}{n \eta^2} \left(1 - \frac{1}{n^2 \eta^2}\right)^{n - 1}.
 $$
 
+The page assumes $\eta > 1/n$; Catoni's Proposition 6.2 is stated for every deviation level $\eta > 0$.
+
 2. **Uniform sub-Gaussian accuracy of median-of-means (Lugosi–Mendelson Theorem 2).** Simultaneously for every $P \in \mathcal{P}_{0, 1}$, partitioning $n$ i.i.d. observations into $k$ disjoint blocks of size $m = \lfloor n / k \rfloor$ yields
 
 $$

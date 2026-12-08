@@ -10,6 +10,8 @@ $$
 
 and define its radius around $a$ by $\operatorname{radius}(T_a) = \sup_{x \in T_a} \|x - a\|_2$.
 
+The page assumes that $n - km$ observations are left out when $k$ does not divide $n$; Lugosi and Mendelson partition all $n$ indices into $k$ blocks of size at least $\lfloor n/k \rfloor$.
+
 The **Lugosi–Mendelson median-of-means tournament estimator** is any minimizer
 
 $$

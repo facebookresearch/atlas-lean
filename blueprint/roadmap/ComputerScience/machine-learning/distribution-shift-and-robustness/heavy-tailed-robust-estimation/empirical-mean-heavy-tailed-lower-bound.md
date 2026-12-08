@@ -8,6 +8,8 @@ $$
 \mathbb{P}(X = n\eta) = \mathbb{P}(X = -n\eta) = \frac{v}{2 n^2 \eta^2}, \qquad \mathbb{P}(X = 0) = 1 - \frac{v}{n^2 \eta^2}.
 $$
 
+The page assumes $v < n^2 \eta^2$; Catoni's Proposition 6.2 is stated for every deviation level $\eta > 0$.
+
 Then for $n$ i.i.d. observations $X_1, \dots, X_n \sim P$, the empirical mean $\hat{\mu}_n = \frac{1}{n} \sum_{i=1}^n X_i$ satisfies (Catoni Proposition 6.2)
 
 $$
