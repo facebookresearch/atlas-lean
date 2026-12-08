@@ -34,8 +34,8 @@ open Cslib.MachineLearning.GraphicalModels.BucketElimination
 
 variable {X D : Type*} [DecidableEq X] [DecidableEq D] [Fintype X]
 
-/-- OR/AND Boolean semiring wrapper: addition is disjunction, multiplication is
-conjunction. This is genuinely OR/AND, not the XOR Bool ring. -/
+/-- **OR/AND Boolean semiring.** Addition on this Boolean wrapper is OR and
+multiplication is AND. -/
 structure BoolSemiring where
   val : Bool
   deriving DecidableEq, Repr
@@ -234,9 +234,10 @@ theorem fullMarginal_eq_sum_prod {R : Type*} [CommSemiring R]
           (arcFactor (R := R) P dom e).fn x).prod) := by
   simp only [fullMarginal, cspFactors, List.map_map, Function.comp_def]
 
-/-- Natural-number full marginal counts the dependent assignments solving the
-original binary CSP: it equals the cardinality of the subtype of total
-dependent assignments whose projected values satisfy `IsSolution`. -/
+/-- **Natural solution count.** The natural-valued full marginal of the
+factors compiled from `P` is the cardinality of the total
+domain-respecting assignments whose projected values solve `P`. The exact
+count identity is derived here. -/
 theorem nat_fullMarginal_eq_card_solutions
     (P : BinaryCSP X D) (dom : X → Finset D) :
     fullMarginal (cspFactors (R := ℕ) P dom) =
@@ -295,9 +296,10 @@ theorem nat_fullMarginal_eq_card_solutions
   rw [Finset.sum_boole, Nat.cast_id]
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
-/-- General semiring full marginal equals the natural solution count cast into
-`R`: the same satisfying-assignment cardinality as in the `R = ℕ` statement,
-hence valid over the XOR ring and the trivial semiring as well. -/
+/-- **Cast solution count.** For every commutative semiring `R`, the full
+marginal of `P`'s compiled factors is the number of total
+domain-respecting assignments whose projections solve the original binary
+network `P`, cast into `R`. This identity is derived here. -/
 theorem fullMarginal_eq_card_solutions_cast {R : Type*} [CommSemiring R]
     (P : BinaryCSP X D) (dom : X → Finset D) :
     fullMarginal (cspFactors (R := R) P dom) =
@@ -329,9 +331,12 @@ theorem fullMarginal_eq_card_solutions_cast {R : Type*} [CommSemiring R]
   simp only [hcast]
   rw [← Nat.cast_sum, hnat]
 
-/-- Boolean full marginal equals one iff there exists a domain-respecting
-original `IsSolution`. Covers empty domains: the sum over an empty assignment
-type is zero. -/
+/-- **Boolean satisfiability test.** The OR/AND full marginal is one iff
+there is a free solution, an assignment `σ : X → D` meeting the domains
+and every binary constraint of `P`. Source: R. Dechter, *Bucket
+elimination: a unifying framework for reasoning*, Artificial Intelligence
+113 (1999), 41–85, Theorem 1 (p. 46), for adaptive consistency; the
+OR/AND-semiring formulation is derived here. -/
 theorem bool_fullMarginal_eq_one_iff (P : BinaryCSP X D) (dom : X → Finset D) :
     fullMarginal (cspFactors (R := BoolSemiring) P dom) = 1 ↔
       ∃ σ : X → D, IsSolution P dom σ := by
@@ -373,8 +378,8 @@ theorem bool_fullMarginal_eq_one_iff (P : BinaryCSP X D) (dom : X → Finset D) 
     rw [if_neg h0]
     simpa using hequiv.mp (hcard.mp hpos)
 
-/-- For nonempty variable set with an empty domain, the Boolean full marginal
-is zero (no witness typed as a total dependent assignment exists then). -/
+/-- **Empty domain forces zero.** If some variable has empty domain, the
+Boolean full marginal equals zero. -/
 theorem fullMarginal_zero_of_empty_domain (P : BinaryCSP X D)
     (dom : X → Finset D) (x₀ : X) (hempty : dom x₀ = ∅) :
     fullMarginal (cspFactors (R := BoolSemiring) P dom) = 0 := by
@@ -388,8 +393,10 @@ theorem fullMarginal_zero_of_empty_domain (P : BinaryCSP X D)
   intro x _
   exact (hcon x).elim
 
-/-- Evaluator equality at each supplied subtype probe: generic bucket
-elimination agrees with the full marginal at every total assignment input. -/
+/-- **Bucket evaluation equals the marginal.** Over a commutative semiring
+`R`, for every elimination order and every total domain-respecting
+assignment `x`, the bucket evaluator equals the full marginal of the
+compiled factors. -/
 theorem bucketElim_eq_fullMarginal_csp {R : Type*} [CommSemiring R]
     (P : BinaryCSP X D) (dom : X → Finset D) (n : ℕ)
     (order : X ≃ Fin n) (x : ∀ v, Dom dom v) :
@@ -397,10 +404,13 @@ theorem bucketElim_eq_fullMarginal_csp {R : Type*} [CommSemiring R]
       fullMarginal (cspFactors (R := R) P dom) := by
   exact bucketElim_eq_fullMarginal order (cspFactors_wellScoped P dom) x
 
-/-- Decision via the Boolean evaluator: the evaluator at any probe is one iff a
-solution exists. Records the restriction that the generic evaluator needs a
-total-assignment input, hence this direction needs the assignment type to be
-nonempty-theoretic care handled by the marginal statement above. -/
+/-- **Boolean bucket elimination decides.** For every elimination order and
+every total domain-respecting assignment `x`, the Boolean bucket evaluator
+on the compiled factors at `x` returns one iff there is a free solution,
+an assignment `σ : X → D` meeting the domains and every binary constraint
+of `P`. Source: R. Dechter, *Bucket elimination: a unifying framework for
+reasoning*, Artificial Intelligence 113 (1999), 41–85, Theorem 1 (p. 46),
+for adaptive consistency; the OR/AND-semiring formulation is derived here. -/
 theorem bool_bucketElim_decides (P : BinaryCSP X D) (dom : X → Finset D)
     (n : ℕ) (order : X ≃ Fin n) (x : ∀ v, Dom dom v) :
     bucketElim order (cspFactors (R := BoolSemiring) P dom) x = 1 ↔
@@ -470,10 +480,12 @@ def GenericPrefixSat {W : Type*} {E : W → Type*}
   ∀ w : W, (order w).val < j →
     ∀ f ∈ bucket order F w, f.fn x = 1
 
-/-- General backtrack-free extension for arbitrary well-scoped OR/AND factors:
-under a successful full marginal, every padding assignment satisfying all
-stored buckets below `v` updates at `v` to satisfy all stored buckets through
-`rank v`. The premise uses the real full marginal, not an assumed extension. -/
+/-- **Generic one-step extension.** Given well-scoped OR/AND factors with
+full marginal one, an order, a variable `v`, and a total assignment
+satisfying all stored buckets of rank strictly below the rank of `v`,
+some value in the domain of `v` makes the updated assignment satisfy all
+stored buckets of rank at most the rank of `v`. Only the backtrack-free
+principle is credited to Dechter (1999), Theorem 1 (p. 46). -/
 theorem exists_update_generic_prefix {W : Type*} {E : W → Type*}
     [DecidableEq W] [Fintype W] [∀ w, DecidableEq (E w)] [∀ w, Fintype (E w)]
     (n : ℕ) (order : W ≃ Fin n) (F : List (Factor E BoolSemiring))
@@ -717,9 +729,12 @@ theorem exists_update_generic_prefix {W : Type*} {E : W → Type*}
     rw [hkeep]
     exact hpre1
 
-/-- Relational backtrack-free extension: under success, every earlier prefix
-satisfying the stored buckets extends at the next rank preserving
-satisfiability through that rank. -/
+/-- **Relational one-step extension.** If the Boolean full marginal of `P`'s
+compiled factors is one, then for any elimination order, variable `v`, and
+total assignment `x` satisfying each stored bucket strictly below `v`'s
+rank, some `y` in the domain of `v` makes `Function.update x v y` satisfy
+every stored bucket of rank at most that of `v`. Source: Dechter (1999),
+Theorem 1 (p. 46), for backtrack-freeness. -/
 theorem extend_prefix (P : BinaryCSP X D) (dom : X → Finset D) (n : ℕ)
     (order : X ≃ Fin n) (x : ∀ v, Dom dom v) (v : X)
     (hsucc : fullMarginal (cspFactors (R := BoolSemiring) P dom) = 1)
@@ -734,8 +749,10 @@ theorem extend_prefix (P : BinaryCSP X D) (dom : X → Finset D) (n : ℕ)
   obtain ⟨y, hy⟩ := hgen
   exact ⟨y, hy⟩
 
-/-- Reaching the last bucket gives a solution in the original network:
-projecting a fully prefix-satisfying assignment is an `IsSolution`. -/
+/-- **Full prefix gives a solution.** A total assignment satisfying all
+stored bucket conditions through the full prefix projects to a solution of
+the original binary CSP within `dom`. Source: Dechter (1999), Theorem 1
+(p. 46), for backtrack-freeness. -/
 theorem prefixSat_full_isSolution (P : BinaryCSP X D) (dom : X → Finset D)
     (n : ℕ) (order : X ≃ Fin n) (x : ∀ v, Dom dom v)
     (h : PrefixSat P dom n order x n) :
@@ -794,9 +811,14 @@ theorem prefixSat_full_isSolution (P : BinaryCSP X D) (dom : X → Finset D)
       | true =>
         rfl
 
-/-- Time bound under true arc-list cost `e`: with `k` bounding each domain
-size and `w⋆` the induced width of the constraint graph, the monadic run costs
-at most `(e + 2n) * k^(w⋆+1) + (e + n)`. Additive term retained at `k = 0`. -/
+/-- **Charged-time bound.** For every elimination order `order`, every total
+assignment `x`, and every natural `k` bounding each domain size,
+`bucketElimM`'s running time on the compiled OR/AND factors is at most
+`(m + 2n) * k ^ (w + 1) + (m + n)`, where `n` is the number of variables,
+`m` is the number of listed arcs (length of the arc list), and `w` is the
+induced width of `P`'s constraint graph along this very order. Source:
+Dechter (1999), Theorem 2 (p. 46), gives the asymptotic bound
+`O(n exp(w*(d)))`; the explicit operation bound is derived here. -/
 theorem bucketElimM_time_csp (P : BinaryCSP X D) (dom : X → Finset D) (n : ℕ)
     (order : X ≃ Fin n) (x : ∀ v, Dom dom v) {k : ℕ}
     (hk : ∀ v, Fintype.card (Dom dom v) ≤ k) :
