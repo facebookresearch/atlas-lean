@@ -29,7 +29,8 @@ namespace WantedExt.Biology.AncestralSelectionGraphWanted
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-/-- A backward event kind in the ancestral selection graph: branching of a line into its
+/-- **Event kinds of the ancestral selection graph.**
+A backward event kind in the ancestral selection graph: branching of a line into its
 incoming and continuing branches, coalescence of two lines into their common parent line,
 a mutation mark of destination type `0` or `1` placed on a line, or an idle filler event
 emitted after the graph freezes. Lines are addressed by persistent labels; events addressing
@@ -44,23 +45,27 @@ inductive ASGChannel
 
 instance : MeasurableSpace ASGChannel := ⊤
 
-/-- A backward ancestral-selection-graph stream: the infinite sequence of backward event
+/-- **Event streams of the ancestral selection graph.**
+A backward ancestral-selection-graph stream: the infinite sequence of backward event
 times with their event kinds, read from the sampling moment. -/
 abbrev ASGStream := ℕ → ℝ≥0 × ASGChannel
 
-/-- The state of the ancestral selection graph after resolving some backward events: the
+/-- **State of the ancestral selection graph.**
+The state of the ancestral selection graph after resolving some backward events: the
 set of active line labels and the next fresh label. -/
 structure ASGState where
   active : Finset ℕ
   nextFresh : ℕ
   deriving DecidableEq
 
-/-- The initial state for a sample of `n` individuals: one active line per sampled
+/-- **Initial state for a sample of `n` lines.**
+The initial state for a sample of `n` individuals: one active line per sampled
 individual, labelled `0, …, n - 1`. -/
 def asgInitial (n : ℕ) : ASGState :=
   ⟨Finset.range n, n⟩
 
-/-- The effect of one backward event on the graph state. Branching of an active line `i`
+/-- **Update of the graph state by one event.**
+The effect of one backward event on the graph state. Branching of an active line `i`
 replaces it by two fresh lines, the incoming branch taking label `nextFresh` and the
 continuing branch taking `nextFresh + 1`. Coalescence of two distinct active lines replaces
 them by one fresh parent line. Mutation marks and idle events leave the state unchanged. -/
@@ -78,35 +83,41 @@ def asgUpdate (s : ASGState) (e : ASGChannel) : ASGState :=
   | .mutation _ _ => s
   | .idle => s
 
-/-- The graph state after resolving the first `m` backward events of the stream. -/
+/-- **Graph state after the first `m` events.**
+The graph state after resolving the first `m` backward events of the stream. -/
 def asgStateAfter (n : ℕ) (g : ASGStream) : ℕ → ASGState
   | 0 => asgInitial n
   | m + 1 => asgUpdate (asgStateAfter n g m) (g m).2
 
-/-- The number of active ancestral lines after the first `m` backward events. -/
+/-- **Number of active lines after the first `m` events.**
+The number of active ancestral lines after the first `m` backward events. -/
 def asgLineCount (n : ℕ) (g : ASGStream) (m : ℕ) : ℕ :=
   (asgStateAfter n g m).active.card
 
-/-- The holding time before event `m`: the first event time for `m = 0`, and the gap since
+/-- **Holding time before an event.**
+The holding time before event `m`: the first event time for `m = 0`, and the gap since
 the previous event time otherwise. -/
 noncomputable def asgHolding (g : ASGStream) (m : ℕ) : ℝ≥0 :=
   match m with
   | 0 => (g 0).1
   | m + 1 => (g (m + 1)).1 - (g m).1
 
-/-- The total genuine-event rate while `k` lines are active, for scaled selection
+/-- **Total event rate with `k` active lines.**
+The total genuine-event rate while `k` lines are active, for scaled selection
 coefficient `σ` and scaled mutation rate `ϑ`: `k * σ` for branching, `k * (k - 1) / 2` for
 coalescence, and `k * ϑ` for mutation. -/
 noncomputable def asgTotalRate (σ ϑ : ℝ≥0) (k : ℕ) : ℝ≥0 :=
   (k : ℝ≥0) * σ + ((k * (k - 1) / 2 : ℕ) : ℝ≥0) + (k : ℝ≥0) * ϑ
 
-/-- The graph is frozen when no genuine graph event can occur: the total event rate at the
+/-- **Frozen ancestral selection graph.**
+The graph is frozen when no genuine graph event can occur: the total event rate at the
 current line count vanishes. From a single active line with `σ = ϑ = 0`, only idle filler
 events follow. -/
 noncomputable def asgFrozen (σ ϑ : ℝ≥0) (s : ASGState) : Prop :=
   asgTotalRate σ ϑ s.active.card = 0
 
-/-- The rate of a backward event in state `s`: `σ` for branching each active line, `1` for
+/-- **Rate of an ancestral selection graph event.**
+The rate of a backward event in state `s`: `σ` for branching each active line, `1` for
 coalescing each unordered active pair (canonical representative `i < j`), `ϑ * ν a` for a
 mutation mark of type `a` on each active line, `1` for the idle filler when frozen, and
 `0` for stale events. -/
@@ -119,25 +130,28 @@ noncomputable def asgEventRate (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (s : A
     | .mutation i a => if i ∈ s.active then ϑ * ν a else 0
     | .idle => if asgFrozen σ ϑ s then 1 else 0
 
-/-- The holding-time rate in state `s`: the total genuine-event rate, or `1` for idle
+/-- **Holding-time rate of the ancestral selection graph.**
+The holding-time rate in state `s`: the total genuine-event rate, or `1` for idle
 filler events once frozen. Always positive. -/
 noncomputable def asgStepRate (σ ϑ : ℝ≥0) (s : ASGState) : ℝ≥0 := by
   classical
   exact if asgFrozen σ ϑ s then 1 else asgTotalRate σ ϑ s.active.card
 
-/-- The conditional probability of event kind `e` as the next backward event in state `s`:
+/-- **Jump probability of an ancestral selection graph event.**
+The conditional probability of event kind `e` as the next backward event in state `s`:
 its rate over the holding-time rate. -/
 noncomputable def asgJumpProb (σ ϑ : ℝ≥0) (ν : Fin 2 → ℝ≥0) (s : ASGState)
     (e : ASGChannel) : ℝ≥0 :=
   asgEventRate σ ϑ ν s e / asgStepRate σ ϑ s
 
-/-- The graph state just before event `j` of a candidate kind-prefix `κ`: the initial state
+/-- **Graph state before an event of a kind prefix.**
+The graph state just before event `j` of a candidate kind-prefix `κ`: the initial state
 updated by the earlier kinds of the prefix in order. -/
 def asgPrefixStateBefore (n m : ℕ) (κ : Fin m → ASGChannel) (j : Fin (m + 1)) :
     ASGState :=
   ((List.ofFn κ).take j.val).foldl asgUpdate (asgInitial n)
 
-/-- **Ancestral selection graph of a sample.**
+/-- **Existence of the ancestral selection graph law of a sample.**
 For a sample of `n ≥ 1` individuals, scaled selection coefficient `σ ≥ 0`, scaled mutation
 rate `ϑ ≥ 0`, and mutation probabilities `ν` summing to one, there is a backward graphical
 law, independent of types, for the random graph of their potential ancestral lines. It starts
@@ -147,12 +161,11 @@ and each line receives mutation marks to types `0` and `1` at rates `ϑ * ν 0` 
 without changing the lines, all through independent competing clocks. Backward times are
 strictly increasing with finitely many events in every bounded interval. Once frozen (a
 single line with `σ = ϑ = 0`), idle filler events continue at rate `1` so streams stay total;
-they carry no graph information. Here `σ` is the scaled selection coefficient of the limiting
-diffusion, whose selective drift is `σ * x * (1 - x)` in the frequency `x` of the beneficial
-type `0`, and time is in the units in which a pair of lines coalesces at rate `1`; backward
-time is measured from the sampling moment. The joint law of each finite prefix of event kinds
-and holding times is the product of the normalized jump probabilities with independent
-exponential holding-time laws, which is the competing-clock construction above.
+they carry no graph information. Time is in the units in which a pair of lines coalesces at
+rate `1`; backward time is measured from the sampling moment. The joint law of each finite
+prefix of event kinds and holding times is the product of the normalized jump probabilities
+with independent exponential holding-time laws, which is the competing-clock construction
+above.
 
 Source: E. Baake and A. Wakolbinger, "Lines of descent under selection", J. Stat. Phys. 172
 (2018), 156–174, https://doi.org/10.1007/s10955-017-1921-9, Section 3; section numbering as
@@ -166,7 +179,6 @@ public theorem_wanted ancestralSelectionGraph (n : ℕ) (hn : 1 ≤ n) (σ ϑ : 
     ∃ G : Measure ASGStream, IsProbabilityMeasure G ∧
       (∀ᵐ g ∂G, 0 < (g 0).1 ∧ StrictMono (fun k => (g k).1) ∧
         ∀ t : ℝ≥0, {k : ℕ | (g k).1 ≤ t}.Finite) ∧
-      (∀ g : ASGStream, asgLineCount n g 0 = n) ∧
       ∀ m : ℕ, ∀ κ : Fin m → ASGChannel, ∀ t : Fin m → ℝ≥0,
         G {g | (∀ i : Fin m, (g i.val).2 = κ i) ∧
             ∀ i : Fin m, asgHolding g i.val ≤ t i} =

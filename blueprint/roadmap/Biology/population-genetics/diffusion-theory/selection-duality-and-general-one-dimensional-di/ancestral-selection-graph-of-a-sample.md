@@ -8,6 +8,8 @@ Let $\sigma, \vartheta \ge 0$ and $\nu_0, \nu_1 \in [0, 1]$ with $\nu_0 + \nu_1 
 
 all independently. Here $\sigma$ is the scaled selection coefficient of the limiting diffusion, whose selective drift is $\sigma x(1 - x)$ in the frequency $x$ of the beneficial type $0$, and time is in the units in which a pair of lines coalesces at rate $1$.
 
+The law of this graph exists, as [Existence of the ancestral selection graph law of a sample](ancestral-selection-graph.md) states.
+
 ## Depends on
 
 - [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
