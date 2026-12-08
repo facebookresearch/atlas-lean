@@ -15,14 +15,6 @@ The page does not cover regulation, the isoforms, the fate of biliverdin or iron
 
 Wagner, Thomas and Otterbein (2026) state that heme oxygenase-1 catalyzes the first step in the degradation of heme, yielding carbon monoxide, biliverdin-IXα and ferrous iron (section 1, Introduction), and that the reaction proceeds through three sequential oxidation steps, each consuming one molecule of O$_2$ and requiring electrons from NADPH-cytochrome P450 reductase (section 3.1, Enzymatic Mechanism and Transcriptional Regulation).
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 1.14.14.18, heme oxygenase (biliverdin-producing), protoheme + 3 [reduced NADPH—hemoprotein reductase] + 3 O2 = biliverdin + Fe2+ + CO + 3 [oxidized NADPH—hemoprotein reductase] + 3 H2O, <https://iubmb.qmul.ac.uk/enzyme/EC1/14/14/18.html>.
