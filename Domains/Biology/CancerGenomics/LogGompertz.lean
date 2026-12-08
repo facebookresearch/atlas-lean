@@ -44,8 +44,10 @@ growth rate `Λ > 0`, potencies `η_{d,q} > 0` and resistance rates `ρ_{d,q} �
 Drugs are indexed by `D` and cell types by `Q`; initial values and capacities are supplied
 separately on the log scale.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, the model and its parameters. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §2, eqs. (1), (3) and (4), where the drugs and cell types form
+finite sets; here neither index type need be finite. -/
 structure Model (D Q : Type*) where
   /-- Effect-compartment volume `V` (the paper's `𝒱`). -/
   volume : ℝ
@@ -74,27 +76,32 @@ variable {D Q : Type*}
 
 /-- Effective concentration of drug `d` at concentration `c`: `max 0 (c − threshold d)`.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, the effective concentration. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §2.3, the definition of `E_d(t)` after eq. (4). -/
 noncomputable def Model.effective (m : Model D Q) (d : D) (c : ℝ) : ℝ := max 0 (c - m.threshold d)
 
 /-- For cell type `q` at time `t` and effective concentrations `E`, the forcing is the finite
 sum `F_q(t) = ∑ d, potency d q · exp(−resistance d q · t) · E d`.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, the forcing term of the log-population
-equation. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §2.3, the kill term of eq. (4) and of its
+log-transformed form; §3, eq. (6d). -/
 noncomputable def Model.forcing [Fintype D] (m : Model D Q) (q : Q) (t : ℝ) (E : D → ℝ) : ℝ :=
   ∑ d, m.potency d q * Real.exp (-m.resistance d q * t) * E d
 
 /-- `SolvesOn T x₀ f x` means `x(0) = x₀` and `x′(t) = f(t, x(t))` at each `t ∈ [0,T]`.
-The derivative is taken within `[0,T]`, so the endpoints require no two-sided extension. -/
+The derivative is taken within `[0,T]`.
+
+Source: derived here. -/
 def SolvesOn (T x₀ : ℝ) (f : ℝ → ℝ → ℝ) (x : ℝ → ℝ) : Prop :=
   x 0 = x₀ ∧ ∀ t ∈ Icc 0 T, HasDerivWithinAt x (f t (x t)) (Icc 0 T) t
 
 /-- The problem `x(0) = x₀`, `x′(t) = f(t, x(t))` within `[0,T]` has a solution `x`, and
 every solution `y` of the same problem satisfies `y(t) = x(t)` for all `t ∈ [0,T]`.
-Solutions need not agree outside the interval. -/
+
+Source: derived here. -/
 def WellPosedOn (T x₀ : ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   ∃ x, SolvesOn T x₀ f x ∧ ∀ y, SolvesOn T x₀ f y → EqOn y x (Icc 0 T)
 
@@ -118,8 +125,10 @@ For every cell type `q`, initial value `initial q` and log-capacity `capacity q`
 `[0,T]`. Derivatives are taken within `[0,T]`, both uniqueness statements concern only the
 interval, and input rates may be signed.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorems 1–2. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.3, Theorems 1–2 for eqs. (6b)–(6e), with proofs in
+Appendix B. -/
 theorem Model.wellPosed [Fintype D] (m : Model D Q) {T : ℝ} (hT : 0 ≤ T) (U : D → ℝ → ℝ)
     (hU : ∀ d, ContinuousOn (U d) (Icc 0 T)) (initial capacity : Q → ℝ) :
     (∀ d, WellPosedOn T 0 (fun t c ↦ -m.elim d * c + U d t / m.volume)) ∧
@@ -147,7 +156,7 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics in
 initial amount zero. Then `C(0) = 0` and `C′(t) = −elim d · C(t) + R / volume` within
 `[0,T]`.
 
-Derived here: the source does not state this lemma. -/
+Source: derived here. -/
 theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
     SolvesOn T 0 (fun _ c ↦ -m.elim d * c + R / m.volume)
       (concentration (m.elim d * m.volume) m.volume R 0) := by
@@ -165,11 +174,11 @@ theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
 
 /-- Euler concentration (equation (12b)) with elimination rate `ξ`, volume `V` and step `h`:
 `c(0) = c₀` and `c(s+1) = c(s) − h ξ c(s) + U(s)/V`, where `U(s)` is the amount delivered in
-step `s`, not a rate. The source starts from `c₀ = 0`; an arbitrary `c₀` allows initial
-perturbations.
+step `s`, not a rate.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, equation (12b). -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.1, eqs. (7) and (12b)–(12c), which start from `c₀ = 0`. -/
 noncomputable def concentrationEuler (ξ V h : ℝ) (U : ℕ → ℝ) (c₀ : ℝ) : ℕ → ℝ
   | 0 => c₀
   | s + 1 =>
@@ -180,17 +189,20 @@ noncomputable def concentrationEuler (ξ V h : ℝ) (U : ℕ → ℝ) (c₀ : �
 `p(s+1) = p(s) + h (Λ (pCap − p(s)) − F(s))`, where `pCap` is the fixed log-capacity and
 `F(s)` is the forcing applied in step `s`.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, equation (15d). -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.2, eq. (15d), and the difference equation of
+Theorem 4 in §3.3. -/
 noncomputable def logEuler (Λ h pCap : ℝ) (F : ℕ → ℝ) (p₀ : ℝ) : ℕ → ℝ
   | 0 => p₀
   | s + 1 =>
     let p := logEuler Λ h pCap F p₀ s
     p + h * (Λ * (pCap - p) - F s)
 
-/-- For a family of trajectories `x(z,n)` indexed by a real `z` (below, the initial value, with
-the input fixed), stability means `∀ z, ∃ M, ∀ n, |x(z,n)| ≤ M` and `x(z,n) − x(w,n) → 0` as
-`n → ∞` for all `z, w`. Individual trajectories need not converge. -/
+/-- For a family of trajectories `x(z,n)` indexed by a real `z`, stability means
+`∀ z, ∃ M, ∀ n, |x(z,n)| ≤ M` and `x(z,n) − x(w,n) → 0` as `n → ∞` for all `z, w`.
+
+Source: derived here. -/
 def Stable (x : ℝ → ℕ → ℝ) : Prop :=
   (∀ z, ∃ M, ∀ n, |x z n| ≤ M) ∧ ∀ z w, Tendsto (fun n ↦ x z n - x w n) atTop (𝓝 0)
 
@@ -234,8 +246,10 @@ every `s`, then every Euler concentration trajectory is bounded. The difference 
 trajectories with any two initial values and the same `U` tends to zero as the step index tends
 to infinity.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorem 3. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.3, Theorem 3, with proof in Appendix B; absolute stability is
+read here as `Stable`. -/
 theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh : 0 < h)
     (hstep : h < 2 / ξ) {U : ℕ → ℝ} {B : ℝ} (hU : ∀ s, |U s| ≤ B) :
     Stable (concentrationEuler ξ V h U) := by
@@ -251,11 +265,12 @@ theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh
 /-- **Log-population stability** (Theorem 4). If the growth rate satisfies `Λ > 0`, the step
 `0 < h < 2/Λ`, and `|F(s)| ≤ B` for every `s`, then for any fixed log-capacity all Euler
 log-population trajectories are bounded. With the same forcing and capacity, the difference
-between trajectories from any two initial values tends to zero. This includes steps with
-`1/Λ < h < 2/Λ`.
+between trajectories from any two initial values tends to zero.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorem 4. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.3, Theorem 4, with proof in Appendix B; absolute stability is
+read here as `Stable`. -/
 theorem logEuler_stable {Λ h : ℝ} (hΛ : 0 < Λ) (hh : 0 < h) (hstep : h < 2 / Λ)
     (pCap : ℝ) {F : ℕ → ℝ} {B : ℝ} (hF : ∀ s, |F s| ≤ B) : Stable (logEuler Λ h pCap F) := by
   apply forced_stable hΛ hh hstep (b := fun s ↦ h * (Λ * pCap - F s))
@@ -274,8 +289,9 @@ concentrations `E(d,s)` at step `s`: `p(0) = initial q` and
 grid time `t = s · h`: `F_q(s) = ∑ d, η_{d,q} exp(−ρ_{d,q} s h) E(d,s)`. A scenario supplies
 the initial values `initial` and the log-capacities `capacity`.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §2, equation (15d). -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.2, eq. (15d), with the grid times `t(s) = s h` of §3.1. -/
 noncomputable def Model.logPopulation [Fintype D] (m : Model D Q) (h : ℝ)
     (initial capacity : Q → ℝ) (E : D → ℕ → ℝ) (q : Q) : ℕ → ℝ :=
   logEuler m.growth h (capacity q) (fun s ↦ m.forcing q (s * h) (fun d ↦ E d s)) (initial q)
@@ -285,11 +301,11 @@ noncomputable def Model.logPopulation [Fintype D] (m : Model D Q) (h : ℝ)
 In each scenario `k`, let `Pᵢ` be the log-population `Model.logPopulation` with step `h`,
 profile `Eᵢ`, initial values `initial k` and log-capacities `capacity k`. Then
 `P₁(q,S) ≤ P₂(q,S)` for every cell type `q`.
-The source also assumes feasible solutions and the order at `s = S`; this statement needs
-neither.
 
-Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, “Combination Chemotherapy
-Optimization with Discrete Dosing”, arXiv:2111.02000v1, §3.3, Theorem 5. -/
+Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, *INFORMS Journal on Computing*
+36 (2024), 434–455, https://doi.org/10.1287/ijoc.2022.0207; manuscript
+https://arxiv.org/abs/2111.02000v1, §3.3, Theorem 5 for model (15), with proof in Appendix B. The
+source also assumes feasible solutions and the order at `s = S`; this statement needs neither. -/
 theorem Model.logPopulation_le_of_profile_le [Fintype D] (m : Model D Q) {K S : ℕ} {h : ℝ}
     (hh : 0 < h) (hstep : m.growth * h ≤ 1) (initial capacity : Fin K → Q → ℝ)
     {E₁ E₂ : D → ℕ → ℝ} (hE : ∀ d s, s < S → E₂ d s ≤ E₁ d s) (k : Fin K) (q : Q) :
