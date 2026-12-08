@@ -15,9 +15,10 @@ import MathlibExt.NumberTheory.ModularForms.NormalizedEigenform
 /-!
 # The Fricke sign of a newform of squarefree level
 
-Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`CuspForm.IsGamma0Newform`),
-with Fricke sign `ε`: `W_N f = -ε f`. If `N` is squarefree, then `ε = -∏_{p ∣ N} (-a_p)`
-(`CuspForm.IsGamma0Newform.fricke_sign_of_squarefree`).
+Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`CuspForm.IsGamma0Newform`).
+Here `ε` denotes the Fricke eigenvalue, `W_N f = ε f`, with `(W_N f)(τ) = N⁻¹ τ⁻² f(-1/(Nτ))`.
+For squarefree `N`, `ε = ∏_{p ∣ N} (-a_p)`
+(`CuspForm.IsGamma0Newform.fricke_eigenvalue_of_squarefree`). Oesterlé uses the opposite sign.
 
 For a set `S` of primes dividing `N`, every Atkin–Lehner datum at `∏_{p ∈ S} p` acts on `f` by
 `∏_{p ∈ S} (-a_p)`. This follows by induction on `S`, composing data (`CuspForm.alSlash_alSlash_eq`)
@@ -25,11 +26,19 @@ and using `f ∣ W_p = -a_p f` (`CuspForm.IsGamma0Newform.alSlash_eq_neg_smul`).
 of all prime factors, the datum is at `N`, where the slash is the Fricke involution
 (`CuspForm.alSlash_eq_fricke`).
 
-`CuspForm.IsGamma0Newform.atkinLehner_properties` collects the four statements of the Atkin–Lehner
-theory of weight-two newforms in one conjunction.
+`CuspForm.IsGamma0Newform.atkinLehner_properties_of_fricke_eigenvalue` takes the Fricke eigenvalue
+`ε` as an assumption and gives, in order, the `U_p` eigenform statement, the two bad-prime
+coefficient cases and, for squarefree `N`, the product formula for the same `ε`. The theorems
+`CuspForm.IsGamma0Newform.fricke_sign_of_squarefree` and
+`CuspForm.IsGamma0Newform.atkinLehner_properties` state these results for the sign in the opposite
+convention, `W_N f = -ε f`, the latter with the sign produced rather than assumed.
 
 ## References
 
+* J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
+  vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1, pp. 312–313: for a
+  normalized newform `f` of weight `2` and level `N`, `f(-1/(Nτ)) = -ε N τ² f(τ)` with
+  `ε ∈ {-1, 1}`, and `ε = -∏_{p ∣ N} (-a_p)` for squarefree `N`.
 * E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
   arXiv:1503.02767v1, §5.1, p. 19: for squarefree `N`, the operator `W_p` given by a matrix
   `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1, on a primitive form
@@ -51,8 +60,9 @@ theory of weight-two newforms in one conjunction.
   `-1/(Nτ²)`, and (2.13), p. 18: "for any newform `f` of level `N`, `w_N(f) = ε f`, where
   `ε = ±1`".
 
-Cremona states that `W_N` is the product of the `W_q`, `q ∣ N`; none of these states how
-the data at the partial products `∏_{p ∈ S} p` act on `f`, or the sign formula.
+Oesterlé states the product formula for the sign; Cremona states that `W_N` is the product of the
+`W_q`, `q ∣ N`; none of these states how the data at the partial products `∏_{p ∈ S} p` act on
+`f`.
 -/
 
 @[expose] public section
@@ -122,15 +132,33 @@ private lemma fricke_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squa
   ext τ
   simpa using congrFun h τ
 
-/-- **The Fricke sign of a newform of squarefree level.** Let $f=\sum a_nq^n$ be a normalized
-newform of weight $2$ and squarefree level $N$, and let $\varepsilon\in\{-1,1\}$ be the sign with
-$W_Nf=-\varepsilon f$, where $(W_Nf)(\tau)=N^{-1}\tau^{-2}f(-1/(N\tau))$. Then
+-- The Fricke sign in the opposite convention `W_N f = -ε f` (Oesterlé's): for squarefree `N`,
+-- `ε = -∏_{p ∣ N} (-a_p)`. Kept for callers; `fricke_eigenvalue_of_squarefree` states it for the
+-- Fricke eigenvalue `W_N f = ε f`.
+theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
+    ∀ ε : ℂ, (ε = 1 ∨ ε = -1) → fricke N 2 f = -ε • f →
+      ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p := by
+  intro ε _ hε
+  have h := hε.symm.trans (hf.fricke_eq_prod_neg_qCoeff_smul hN)
+  have h1 := congrArg (fun F : CuspForm (Gamma0 N) 2 => qCoeff ⇑F 1) h
+  simp only [qCoeff_smul, hf.2.1, mul_one] at h1
+  exact neg_eq_iff_eq_neg.1 h1
 
-$$\varepsilon=-\prod_{p\mid N}(-a_p).$$
+/-- **The Fricke sign of a newform of squarefree level.** Let $f=\sum a_nq^n$ be a normalized
+newform of weight $2$ and squarefree level $N$, and let $\varepsilon\in\{-1,1\}$ be its Fricke
+eigenvalue, $W_Nf=\varepsilon f$, where $(W_Nf)(\tau)=N^{-1}\tau^{-2}f(-1/(N\tau))$. Then
+
+$$\varepsilon=\prod_{p\mid N}(-a_p).$$
 
 Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $W_N$ is the Fricke
 involution `fricke N 2`, $a_p$ is `qCoeff ⇑f p`, and the primes dividing $N$ are
-`N.primeFactors`.
+`N.primeFactors`. Oesterlé uses the opposite sign.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
+vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1, p. 313, for a normalized
+newform `f` of weight `2` and level `N`: "Il existe `ε ∈ {-1, 1}` tel que
+`f(-1/(Nτ)) = -ε N τ² f(τ)`" and "Lorsque `N` est sans facteurs carrés, on a
+`ε = -∏_{p ∣ N} (-a_p)`"; his `ε` is the negative of the `ε` here.
 
 Source: E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
 arXiv:1503.02767v1, §5.1, p. 19, for squarefree `N`: the operator `W_p` given by a matrix
@@ -144,62 +172,19 @@ Source: S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2, §3.3.1(1), p. 6, for
 Source: J. E. Cremona, *Algorithms for Modular
 Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for `W_N` on `S₂(Γ₀(N))` as
 the product of the `W_q`, `q ∣ N`: "The product of all the `W_q` for `q` dividing `N` is the
-Fricke involution `W_N`". The sign formula is derived here. No source cited here states this
-step. -/
-theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
-    ∀ ε : ℂ, (ε = 1 ∨ ε = -1) → fricke N 2 f = -ε • f →
-      ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p := by
-  intro ε _ hε
-  have h := hε.symm.trans (hf.fricke_eq_prod_neg_qCoeff_smul hN)
-  have h1 := congrArg (fun F : CuspForm (Gamma0 N) 2 => qCoeff ⇑F 1) h
-  simp only [qCoeff_smul, hf.2.1, mul_one] at h1
-  exact neg_eq_iff_eq_neg.1 h1
+Fricke involution `W_N`". Oesterlé states the formula. The proof by induction over the primes
+dividing `N` is derived here. No source cited here states this step. -/
+theorem fricke_eigenvalue_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
+    ∀ ε : ℂ, (ε = 1 ∨ ε = -1) → fricke N 2 f = ε • f →
+      ε = ∏ p ∈ N.primeFactors, -qCoeff ⇑f p := by
+  intro ε hε hW
+  have h := hf.fricke_sign_of_squarefree hN (-ε)
+    (hε.symm.imp (fun h => by rw [h, neg_neg]) (fun h => by rw [h])) (by rw [neg_neg]; exact hW)
+  exact neg_inj.1 h
 
-/-- **Atkin–Lehner theory of weight-two newforms.** Let $f = \sum_{n \ge 1} a_n q^n$ be a
-normalized newform of weight $2$ and level $N \ge 1$: a newform of weight $2$ for $\Gamma_0(N)$
-that is an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. Then:
-
-1. $U_p f = a_p f$ for every prime $p \mid N$, so that $f$ is a normalized eigenform of weight
-   $2$ on $\Gamma_0(N)$;
-2. $f$ is an eigenform of the Fricke involution: there is $\varepsilon \in \{-1, 1\}$ with
-   $f(-1/(N\tau)) = -\varepsilon N \tau^2 f(\tau)$;
-3. for primes $p$: $a_p = 0$ if $p^2 \mid N$, and $a_p \in \{1, -1\}$ if $p \mid N$ and
-   $p^2 \nmid N$;
-4. if $N$ is squarefree, then $\varepsilon = -\prod_{p \mid N} (-a_p)$.
-
-Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $N \ge 1$ is `[NeZero N]`,
-$U_p$ is `heckeULin 2 hpN`, and $a_p$ is `qCoeff ⇑f p`. With
-$(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
-involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2 and 4 use the same
-$\varepsilon$.
-
-Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
-134–160, doi:10.1007/BF01359701, at their "weight `k`" `k = 1`, which is weight `2` here
-(p. 135), for their newforms `F = x + Σ a(n) xⁿ` (Lemma 18, p. 145, normalized by (4.1),
-p. 146), which are, by Lemma 21, p. 146, the forms `CuspForm.IsGamma0Newform` here:
-Theorem 3 (i) and (ii), p. 147, `F | T_p = a(p) F` and `F | U_q = a(q) F` for their `T_p` and
-`U_q` of (3.1), p. 141, for item 1; (5.4), p. 149, `F(-1/mτ) = γ m^k τ^{2k} F(τ)` with
-`γ = ±1`, obtained there "by Theorem 3 and the remark after Lemma 9", for item 2, with
-`γ = -ε`; and Theorem 3, p. 147, `a(q) = 0` if `q^α ∥ m` with `α ≥ 2`, and
-`a(q) = -q^{k-1} λ(q)` with `λ(q) = ±1` if `α = 1`, for item 3.
-
-Source: W. Stein, *Newforms and Euler
-Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10, p. 96 (statement only; here
-`k = 2` and the character is trivial): part 1, `f ∣ U_q = a_q f` for primes `q` dividing the
-level, for item 1, and part 2(b) for item 3.
-
-Source: H. Darmon, *Rational points on modular elliptic
-curves*, CBMS 101, AMS, 2004, author's version, (2.13), p. 18, for item 2: "for any newform `f`
-of level `N`, `w_N(f) = ε f`, where `ε = ±1`", for the involution `w_N` of (2.12), p. 17, which
-carries the factor `-1/(Nτ²)`, so that this `ε` is the `ε` of item 2.
-
-Source: E. M. Baruch and S. Purkait, arXiv:1503.02767v1, §5.1 and the proof of Lemma 5.1, p. 19, for
-`W_p f = λ(p) f` and `U_p f = -λ(p) f` in weight `2` for squarefree `N` (item 4).
-
-Source: J. E. Cremona,
-*Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for
-`W_N` as the product of the `W_q`, `q ∣ N`. The sign formula of item 4 is derived here. No source
-cited here states this step. -/
+-- The Atkin–Lehner properties of a weight-two newform with the sign in the opposite convention
+-- `W_N f = -ε f`, the sign being produced rather than assumed. Kept for callers;
+-- `atkinLehner_properties_of_fricke_eigenvalue` assumes the Fricke eigenvalue `W_N f = ε f`.
 theorem atkinLehner_properties (hf : IsGamma0Newform f) :
     ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
         f.IsNormalizedEigenform) ∧
@@ -212,6 +197,64 @@ theorem atkinLehner_properties (hf : IsGamma0Newform f) :
     ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp h2,
       fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
     fun hN => hf.fricke_sign_of_squarefree hN ε hε1 hε⟩
+
+/-- **Atkin–Lehner theory of weight-two newforms.** Let $f = \sum_{n \ge 1} a_n q^n$ be a
+normalized newform of weight $2$ and level $N \ge 1$: a newform of weight $2$ for $\Gamma_0(N)$
+that is an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. Let
+$\varepsilon \in \{-1, 1\}$ be its Fricke eigenvalue, $W_N f = \varepsilon f$, that is
+$f(-1/(N\tau)) = \varepsilon N \tau^2 f(\tau)$. Then:
+
+1. $U_p f = a_p f$ for every prime $p \mid N$, so that $f$ is a normalized eigenform of weight
+   $2$ on $\Gamma_0(N)$;
+2. for primes $p$: $a_p = 0$ if $p^2 \mid N$, and $a_p \in \{1, -1\}$ if $p \mid N$ and
+   $p^2 \nmid N$;
+3. if $N$ is squarefree, then $\varepsilon = \prod_{p \mid N} (-a_p)$.
+
+Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $N \ge 1$ is `[NeZero N]`,
+$U_p$ is `heckeULin 2 hpN`, and $a_p$ is `qCoeff ⇑f p`. With
+$(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke involution `fricke N 2`, the
+eigenvalue is the assumption `fricke N 2 f = ε • f`, and item 3 is for that $\varepsilon$.
+Oesterlé uses the opposite sign.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
+vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1, pp. 312–313, for a
+normalized newform `f` of weight `2` and level `N` (p. 312): "Lorsque `p²` divise `N`, `a_p` est
+nul ; lorsque `N` est multiple de `p` mais pas de `p²`, `a_p` est égal à 1 ou à -1" (p. 313), for
+item 2; "Il existe `ε ∈ {-1, 1}` tel que `f(-1/(Nτ)) = -ε N τ² f(τ)`" and "Lorsque `N` est sans
+facteurs carrés, on a `ε = -∏_{p ∣ N} (-a_p)`" (p. 313), for item 3; his `ε` is the negative of
+the `ε` here.
+
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, doi:10.1007/BF01359701, at their "weight `k`" `k = 1`, which is weight `2` here
+(p. 135), for their newforms `F = x + Σ a(n) xⁿ` (Lemma 18, p. 145, normalized by (4.1),
+p. 146), which are, by Lemma 21, p. 146, the forms `CuspForm.IsGamma0Newform` here:
+Theorem 3 (i) and (ii), p. 147, `F | T_p = a(p) F` and `F | U_q = a(q) F` for their `T_p` and
+`U_q` of (3.1), p. 141, for item 1; and Theorem 3, p. 147, `a(q) = 0` if `q^α ∥ m` with
+`α ≥ 2`, and `a(q) = -q^{k-1} λ(q)` with `λ(q) = ±1` if `α = 1`, for item 2.
+
+Source: W. Stein, *Newforms and Euler
+Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10, p. 96 (statement only; here
+`k = 2` and the character is trivial): part 1, `f ∣ U_q = a_q f` for primes `q` dividing the
+level, for item 1, and part 2(b) for item 2.
+
+Source: For item 3, E. M. Baruch and S. Purkait, arXiv:1503.02767v1, §5.1 and the proof of
+Lemma 5.1, p. 19, for `W_p f = λ(p) f` and `U_p f = -λ(p) f` in weight `2` for squarefree `N`.
+
+Source: J. E. Cremona,
+*Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for
+`W_N` as the product of the `W_q`, `q ∣ N`. Oesterlé states the formula of item 3. Its proof by
+induction over the primes dividing `N` is derived here. No source cited here states this step. -/
+theorem atkinLehner_properties_of_fricke_eigenvalue (hf : IsGamma0Newform f)
+    (ε : ℂ) (hε : ε = 1 ∨ ε = -1) (hW : fricke N 2 f = ε • f) :
+    ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
+      f.IsNormalizedEigenform) ∧
+    ((∀ p, p.Prime → p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
+      ∀ p, p.Prime → p ∣ N → ¬ p ^ 2 ∣ N → qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
+    (Squarefree N → ε = ∏ p ∈ N.primeFactors, -qCoeff ⇑f p) :=
+  ⟨hf.heckeULin_eigen,
+    ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp h2,
+      fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
+    fun hN => hf.fricke_eigenvalue_of_squarefree hN ε hε hW⟩
 
 end IsGamma0Newform
 
