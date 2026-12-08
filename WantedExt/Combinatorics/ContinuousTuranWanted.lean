@@ -33,20 +33,10 @@ public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Extending a pattern by a horizontal segment at its right edge.** Let
-$P \subseteq \mathbb{R}^2$ and $(x_0, y_0) \in P$ with $x \le x_0$ for every $(x, y) \in P$, and let
-$c \ge 0$ and $n > 0$ be real numbers. Then
-$$\operatorname{opx}(n, P \cup ([x_0, x_0 + c] \times \{y_0\})) \le \operatorname{opx}(n, P) + cn.$$
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.9
-(`integers-2024-A1-lem-2-9`). -/
-public theorem_wanted opx_union_segment_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 ≤ c) (hn : 0 < n) :
-    opx n (P ∪ Set.Icc x₀ (x₀ + c) ×ˢ {y₀}) ≤ opx n P + c * n
 
 /-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
 $(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
