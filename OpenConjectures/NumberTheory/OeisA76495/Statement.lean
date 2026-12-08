@@ -49,7 +49,8 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA76495
 
-/-- No positive natural input has divisor-sum remainder five; an unproved source target. -/
+/-- The conjecture of OEIS A076495 that no positive integer n has σ(n) mod n = 5, σ the sum of
+divisors. -/
 def divisor_sum_remainder_five_impossible : Prop :=
   ∀ n : ℕ, 0 < n → ArithmeticFunction.sigma 1 n % n ≠ 5
 

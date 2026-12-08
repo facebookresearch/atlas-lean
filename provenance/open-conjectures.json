@@ -10875,7 +10875,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA379240/Statement.lean",
-      "imported_sha256": "101c3a996c9160bb572cb698f90256cd54201724e92b6d866fad551f947b2f53",
+      "imported_sha256": "3c452ba6420eb6dbf2a93aac90b7aee452cfec13dae02deaaed242398a1ed19b",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA379240.primorial_defect_restricted_growth_equality"
       ],
@@ -11549,7 +11549,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA41/Statement.lean",
-      "imported_sha256": "e981c36687edadd9f8d9468279222c5c7e86be9006edb8371e8c218cfbc0b781",
+      "imported_sha256": "df6eb6b7a56b2d4baafeafeda1bdad5b0977ed8fb64fe40dcaab725559ceba1b",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA41.partition_numbers_not_proper_powers"
       ],
@@ -13397,7 +13397,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA51903/Statement.lean",
-      "imported_sha256": "c8138a32b1de9c72bc60901e9f50466108237b1075fad20ccb4565c2f64d07d2",
+      "imported_sha256": "ed08ab4be58acd4ca39d4b9458a9a25e17eeb53db1d3b63090d5d5130739ca05",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA51903.composite_totient_max_exponent_congruence_exists"
       ],
@@ -13577,7 +13577,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA67720/Statement.lean",
-      "imported_sha256": "f954c8a3e9ef3c02a096523e5846e936d55fe3e7e0c48397fe2ea2b2d6375d9e",
+      "imported_sha256": "13189d6bdfe57e419fdccbcb262fd17b2482b791cfd41a59825dc89882a9f94e",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA67720.prime_successor_of_totient_square_identity"
       ],
@@ -13695,7 +13695,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA76495/Statement.lean",
-      "imported_sha256": "3b818324fb430b5b7720f9efa47bfbf6a3b75920bc0b28cb1cf7b34a2f9a3bd7",
+      "imported_sha256": "fc2897124389654fc5004f1b2fcb69edb80b0f804540e4ff7245146bd1165678",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA76495.divisor_sum_remainder_five_impossible"
       ],
@@ -13896,7 +13896,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA80326/Statement.lean",
-      "imported_sha256": "4a53e2598c0e62a295c7546b557147e34cba7f0aa971c2b623e98d831b4f7a1c",
+      "imported_sha256": "fbdc1d6802a25ea036b404cee1f83f93b9e851bfb2baa979fbd43ea7ae353b7a",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA80326.mobius_power_sum_full_denominator_infinitely_often"
       ],
@@ -13966,7 +13966,7 @@
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA93456/Statement.lean",
-      "imported_sha256": "9f2cef5764ab4b70b3fa59736ac945d2c9f8cc284644ed10c46cfcbe933a521f",
+      "imported_sha256": "908c89927d7daebbca47870ad144f96bca3f28fc01ee7614854dee66d443bb49",
       "statements": [
         "OpenConjectures.NumberTheory.OeisA93456.finite_adjacent_composite_product_nondivisibility"
       ],

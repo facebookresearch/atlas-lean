@@ -114,7 +114,9 @@ def isolatedOrDerivativeFeature (n : ℕ) : ℕ ⊕ (ℕ × ℕ) :=
 def derivativeGcdDefectFeature (n : ℕ) : ℕ × ℕ × ℤ :=
   (arithmeticDerivative n, Nat.gcd (arithmeticDerivative n) n, primorialDefect n)
 
-/-- The archived conjecture about first-occurrence labels; no answer or proof is supplied. -/
+/-- Karttunen's conjecture (OEIS A379240, 2024): for every n ≥ 1, the first-occurrence label of n
+for isolatedOrDerivativeFeature equals its label for the triple (n′, gcd(n′, n), A376418(n)) of
+derivativeGcdDefectFeature. -/
 def primorial_defect_restricted_growth_equality : Prop :=
   ∀ n : ℕ, 1 ≤ n →
     firstOccurrenceRestrictedGrowth isolatedOrDerivativeFeature n =

@@ -58,7 +58,9 @@ namespace OpenConjectures.NumberTheory.OeisA51903
 /-- Largest prime multiplicity in the natural factorization; zero for an empty support. -/
 def maxPrimeExponent (n : ℕ) : ℕ := n.factorization.support.sup n.factorization
 
-/-- Affirmative case of the composite totient-congruence question. -/
+/-- Some composite n > 4 satisfies n ≡ a(n) (mod φ(n)), where a(n) is the largest exponent in the
+prime factorization of n: the affirmative answer to Ordowski's question (*) in OEIS A051903
+(2019). -/
 def composite_totient_max_exponent_congruence_exists : Prop :=
   ∃ n : ℕ, 4 < n ∧ ¬ n.Prime ∧ Nat.ModEq n.totient n (maxPrimeExponent n)
 

@@ -54,7 +54,8 @@ def IsProperNaturalPower (n : ℕ) : Prop := ∃ a m : ℕ, 1 < a ∧ 1 < m ∧ 
 /-- The number of natural partitions, including the unique partition at zero. -/
 def partitionNumber (n : ℕ) : ℕ := Fintype.card (Nat.Partition n)
 
-/-- The source conjecture excluding proper powers among partition numbers. -/
+/-- Sun's conjecture (OEIS A000041, 2013): no partition number p(n) is a proper power a^m with a > 1
+and m > 1. -/
 def partition_numbers_not_proper_powers : Prop :=
   ∀ n : ℕ, ¬ IsProperNaturalPower (partitionNumber n)
 

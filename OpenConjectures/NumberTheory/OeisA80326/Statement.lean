@@ -62,7 +62,8 @@ def mobiusPowerTerm (k : ℕ) : ℚ :=
 def mobiusPowerSumDenominator (n : ℕ) : ℕ :=
   (∑ k ∈ Finset.Icc 1 n, mobiusPowerTerm k).den
 
-/-- Affirmative case of the full-denominator infinitude question. -/
+/-- For infinitely many n, the reduced denominator of the sum of k^μ(k) over 1 ≤ k ≤ n is the
+product of the primes ≤ n: the affirmative answer to the question in OEIS A080326. -/
 def mobius_power_sum_full_denominator_infinitely_often : Prop :=
   Set.Infinite {n : ℕ | mobiusPowerSumDenominator n = primorial n}
 

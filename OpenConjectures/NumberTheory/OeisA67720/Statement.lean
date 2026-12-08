@@ -50,7 +50,8 @@ Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
 
 namespace OpenConjectures.NumberTheory.OeisA67720
 
-/-- Affirmative case of the source question about prime successors of totient identities. -/
+/-- Every natural k ≠ 8 with φ(k² + 1) = k·φ(k + 1) has k + 1 prime: the affirmative answer to
+Stephan's question in OEIS A067720 (2004) whether 8 is the only such k outside A070689. -/
 def prime_successor_of_totient_square_identity : Prop :=
   ∀ k : ℕ, Nat.totient (k ^ 2 + 1) = k * Nat.totient (k + 1) →
     k ≠ 8 → (k + 1).Prime
