@@ -11,5 +11,6 @@
 - TOPP 60: [Regularizing a polygon by centroid moves](regularizing-a-polygon-by-centroid-moves.md)
 - TOPP 66: [The least number of reflex vertices in a polygonization](the-least-number-of-reflex-vertices-in-a-polygonization.md)
 - TOPP 67: [Optimizing a fair partition of a convex polygon](optimizing-a-fair-partition-of-a-convex-polygon.md)
-- TOPP 73: [Congruent pieces that cover as much of a polygon as possible](congruent-pieces-that-cover-as-much-of-a-polygon-as-possible.md)
+- [TOPP 73: Minimizing uncovered area with congruent polygonal pieces](minimizing-uncovered-area-with-congruent-polygonal-pieces.md)
+- [Deciding a perfect two-piece mirror partition](deciding-two-piece-mirror-congruent-polygon-partitions.md) — the restricted mirror-congruent case.
 - TOPP 78: [Equal-area rectangular tiles with pairwise different perimeters](equal-area-rectangular-tiles-with-pairwise-different-perimeters.md)
