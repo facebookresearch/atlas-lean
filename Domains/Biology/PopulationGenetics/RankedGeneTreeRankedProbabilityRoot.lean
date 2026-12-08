@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.RankedGeneTree
-import CSLibExt.Computability.Machines.RealExpRAM
 
 /-!
 # Ranked probability at the root boundary
@@ -21,8 +20,7 @@ that fails the lineage-compatibility test, so its ordered waiting-time weight va
 
 Source: T. Stadler and J. H. Degnan, “A polynomial time algorithm for calculating the
 probability of a ranked gene tree given a species tree”, Algorithms for Molecular Biology
-7, 7 (2012), Theorems 1–3 (Eqs. 1–4), Corollaries 4–5, Eqs. 8–10, “An algorithm”,
-Remark 6 and “Computing probabilities of unranked gene tree topologies”.
+7, 7 (2012), Theorem 1 (root-boundary sum).
 <https://doi.org/10.1186/1748-7188-7-7>
 -/
 
@@ -30,12 +28,9 @@ Remark 6 and “Computing probabilities of unranked gene tree topologies”.
 
 namespace Domains.Biology.PopulationGenetics.RankedGeneTree
 
-open Cslib.Computability
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 open Finset
-
-variable {n : ℕ}
 
 /-- Each block of partition `t` lies in a block of partition `t + 1` when `t + 1 < n`:
 the step merges two blocks and keeps the rest. -/
@@ -145,7 +140,7 @@ private theorem fits_blocksAfter_zero {n : ℕ} (G h : RankedHistory n) {r : ℕ
   exact List.any_eq_true.mpr ⟨Z, hZ, decide_eq_true (Finset.singleton_subset_iff.mpr hxZ)⟩
 
 /-- The ordered waiting-time weight with `m` prescribed mergers vanishes when some prefix
-strictly between the start and the end fails compatibility. -/
+after the start, up to and including the end, fails compatibility. -/
 private theorem intervalMass_eq_zero_of_not_fits {n : ℕ} (P : List (Finset (Fin n)))
     (G : RankedHistory n) {q m : ℕ} {t : ℝ}
     (h : ∃ j, 1 ≤ j ∧ j ≤ m ∧ fits P G (q + j) = false) :
@@ -250,22 +245,10 @@ private theorem boundaryMass_eq_zero_of_lt {n : ℕ} (S : DatedTree n) (G : Rank
       by_contra hc
       simp [hc] at ha
     have ha_lt : a < n := by omega
-    have hsup_lt : ((range n).filter fun q =>
-        fits (blocksAfter S.history (n - 2)) G q).sup id < a := by
-      by_contra hcon
-      push Not at hcon
-      have hle := Nat.sub_le_sub_left hcon n
-      simp only [minimumLineages] at hlt
-      omega
     by_contra hcon
     have htrue : fits (blocksAfter S.history (n - 2)) G a = true := by
       cases hEq : fits (blocksAfter S.history (n - 2)) G a <;> simp_all
-    have hmem : a ∈ (range n).filter
-        (fun q => fits (blocksAfter S.history (n - 2)) G q) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ha_lt, htrue⟩
-    have hle : id a ≤ ((range n).filter fun q =>
-        fits (blocksAfter S.history (n - 2)) G q).sup id := Finset.le_sup hmem
-    have hid : id a = a := rfl
+    have hle := minimumLineages_le S G ha_lt htrue
     omega
   · intro e he W hW
     rw [List.mem_map] at he
@@ -278,7 +261,7 @@ $P(G\mid S)=\sum_{\ell=g_{n-2}}^n B_{n-2}(\ell)/H_\ell$ (Theorem 1), where $B$ i
 mass of the prescribed prefix at the root boundary and $g$ its minimum-lineage cutoff.
 The divisor $H_\ell=\ell!(\ell-1)!/2^{\ell-1}$ counts complete pair-merger histories of
 $\ell$ surviving lineages, not unranked topologies. -/
-public theorem rankedProbability_root (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
+public theorem rankedProbability_root {n : ℕ} (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
     rankedProbability S G = ∑ ℓ ∈ Icc (minimumLineages S G (n - 2)) n,
       boundaryMass S G (n - 2) ℓ / (Fintype.card (RankedHistory ℓ) : ℝ) := by
   rw [rankedProbability_root_all S G (by omega)]
