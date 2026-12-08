@@ -33,13 +33,15 @@ open RevenueCurveLaw
 
 variable {r : ℝ → ℝ}
 
-/-- `sellQuantile r` is antitone in the price. -/
+/-- For a curve `r` with `r(0) ≥ 0` and prices `p ≤ p'`, `sellQuantile r p' ≤ sellQuantile r p`. -/
 theorem sellQuantile_antitone (hr0 : 0 ≤ r 0) {p p' : ℝ} (hpp : p ≤ p') :
     sellQuantile r p' ≤ sellQuantile r p :=
   csSup_le_csSup (bddAbove_sellSet p) ⟨0, zero_mem_sellSet hr0 p'⟩ fun _ hq =>
     ⟨hq.1, le_trans (mul_le_mul_of_nonneg_right hpp hq.1.1) hq.2⟩
 
-/-- **(C1) makes `r - id` nondecreasing below the monopoly quantile.** -/
+/-- **(C1) makes `r - id` nondecreasing on `[0, q]`.** Let `r` be concave and continuous on `[0,
+1]`, `0 < q ≤ 1`, and `1 ≤ rightSlope r u` for every `u ∈ (0, q)`. Then `x ↦ r x - x` is
+monotone on the closed interval `[0, q]`. -/
 theorem monotoneOn_sub_id_of_C1 (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) (hC1 : ∀ u ∈ Ioo 0 q, 1 ≤ rightSlope r u) :
     MonotoneOn (fun x => r x - x) (Icc 0 q) := by
@@ -73,8 +75,10 @@ theorem monotoneOn_sub_id_of_C1 (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : Continuou
     exact hopen x z hx.1 hz.1 hz.2
   · exact hopen x y hx.1 hxy' hyq
 
-/-- **The base case of the invariant.** Under (C1) in quantile form, with `s(v) = q̄` and
-`r(q̄) = v q̄`, `g(p) = (p - 1) s(p)` is antitone on `[v, ∞)`. -/
+/-- **Base case of the derivative-free (C1) invariant.** Let `r` be concave and continuous on
+`[0, 1]` with `r(0) ≥ 0`, `0 < q ≤ 1`, `r(q) = v * q`, `sellQuantile r v = q`, and `1 ≤
+rightSlope r u` for every `u ∈ (0, q)`. Then `p ↦ (p - 1) * sellQuantile r p` is antitone on
+`[v, ∞)`. -/
 theorem antitoneOn_g_of_C1 (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (hr0 : 0 ≤ r 0) {v q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) (hrq : r q = v * q)
     (hsv : sellQuantile r v = q) (hC1 : ∀ u ∈ Ioo 0 q, 1 ≤ rightSlope r u) :
