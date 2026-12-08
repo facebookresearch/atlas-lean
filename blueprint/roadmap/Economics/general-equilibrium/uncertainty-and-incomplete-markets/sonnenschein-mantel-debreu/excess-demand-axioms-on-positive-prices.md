@@ -10,14 +10,12 @@ Let $\ell \ge 2$ be the number of commodities and let $\mathbb{R}_{++}^\ell$ be 
 
 Equivalently, by homogeneity, $f$ is determined by its restriction to the strictly positive unit sphere $S_{++}^{\ell - 1} = \{p \in \mathbb{R}_{++}^\ell : \|p\|_2 = 1\}$, where $f(p)$ is a continuous tangent vector field satisfying $p \cdot f(p) = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Aggregate excess demand](../../existence-of-competitive-equilibrium/excess-demand.md)
 - [Walras' law: exhausted budgets give excess demand of value zero](../../dot-product-excess-demand-eq-zero.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
