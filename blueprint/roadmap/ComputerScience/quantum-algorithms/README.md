@@ -41,6 +41,10 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 
 - [Probability-one complete factoring with a fixed finite quantum gate set](exact-factoring-over-a-fixed-gate-set.md)
 
+## Variational Quantum Eigensolver
+
+- [Finite-sample and sector guarantees for VQE](variational-quantum-eigensolver-2.md)
+
 ## Related topics
 
 - [Quantum Information](../../QuantumInformation/README.md): states, channels, the quantum Fourier transform and error correction.
