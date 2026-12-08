@@ -75,8 +75,8 @@ spectrum at `θ = 1`, the maximum-likelihood mutation rate of a bin is
 * **Sampling.** The integrand's sampling probability is `ProbabilityTheory.multinomialReal` with
   the four haplotype frequencies `haplotypeFreq x` and counts `haplotypeCounts n i j k`. For
   `i + j + k ≤ n` it is `n! / (i! j! k! (n - i - j - k)!) x_1^i x_2^j x_3^k
-  (1 - x_1 - x_2 - x_3)^{n-i-j-k}`, as in Equation 1. For `i + j + k > n` the counts, with
-  natural subtraction, do not sum to `n`, and it is `0`.
+  (1 - x_1 - x_2 - x_3)^{n-i-j-k}`, as in Equation 1. For `i + j + k > n` the count of `ab`,
+  `n - (i + j + k)` truncated at `0`, makes the counts sum to more than `n`, and it is `0`.
 * **Poisson probabilities.** The likelihoods take the means in `ℝ≥0`, as rates of the Poisson
   law `MathlibExt.Probability.PoissonWeakConvergence.poissonProbMeasure`, and the counts in
   `ℕ`.
@@ -144,7 +144,7 @@ $$\frac12\sum_{i=1}^{3}\partial_{x_i}^2\!\left(\frac{x_i(1-x_i)}{\nu}\varphi\rig
 at $x$, where $D = x_{AB}x_{ab} - x_{Ab}x_{aB} = x_1(1 - x_1 - x_2 - x_3) - x_2x_3$ is the linkage
 disequilibrium (`linkageDiseq` of the four haplotype frequencies) and $\partial_{x_i}$ is the
 coordinate partial derivative `MetaMathlibExt.partialDeriv`, which is $0$ where the function is
-not differentiable along the axis. Lean's $a / 0 = 0$ makes the first two sums $0$ when
+not differentiable along the axis. With $a / 0$ read as $0$, the first two sums are $0$ when
 $\nu = 0$.
 
 Source: A. P. Ragsdale and R. N. Gutenkunst, "Inferring demographic history using two-locus
