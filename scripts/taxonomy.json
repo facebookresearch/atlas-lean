@@ -25679,6 +25679,7 @@
   "WantedExt/Biology/PartitionedLikelihoodInconsistencyWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
   "WantedExt/Biology/PenalizedGastricSourceReconstructionWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Gastrointestinal bioelectric fields"},
+  "WantedExt/Biology/PenalizedPairwiseDifferenceClusteringWanted": {"to": "Biology/cancer-genomics", "title": "Cancer cell fraction estimation"},
   "WantedExt/Biology/PerceptualResourceAdvectionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/PerfectPhylogenyMixtureWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Nested perfect phylogeny mixtures"},
   "WantedExt/Biology/PerfusionLimitedPBPKWanted": {"to": "Biology/pharmacokinetics", "title": "Tracer kinetics and the central volume principle"},
