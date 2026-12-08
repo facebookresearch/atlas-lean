@@ -25,11 +25,13 @@ Then:
 
     $$W_0 = w + \beta \Upsilon' + \beta \frac{\eta}{1 - \eta} \int_{R_v}^\infty \frac{c}{q}\, dG + \beta \frac{\eta}{1 - \eta} \int_R^{R_v} J\, dG.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about real numbers, a distribution function and integrals; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 The proof is integration of the three sharing identities; it cites no outside theorem. *Part 1.* By hiring-firm sharing, $W^h = \Upsilon' + \frac{\eta}{1 - \eta} \frac{c}{q}$ on $(R_v, \infty)$, and $\nu$ has total mass $1$, so $\int W^h\, d\nu = \Upsilon' + \frac{\eta}{1 - \eta} \frac{c}{q}$. Substituting this gives the claim. *Part 2.* On $[0, R)$, the integrand is $\tilde s \Upsilon' + (1 - \tilde s) \Upsilon' = \Upsilon'$ by shedding-firm sharing. On $[R, R_v]$ it is $\Upsilon' + \frac{\eta}{1 - \eta} J$, and on $(R_v, \infty)$ it is $\Upsilon' + \frac{\eta}{1 - \eta} \frac{c}{q}$. Since $G$ puts total mass $1$ on $[0, \infty)$, the three $\Upsilon'$ terms sum to $\Upsilon'$, and the remaining terms are those of the claim.
 
