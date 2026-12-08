@@ -105,3 +105,5 @@ definition of the Clifford group are on the pages linked under related topics.
 - [Commutation in the qudit error group](qudit-pauli-commute-iff.md)
 
 - [Qudit Pauli operators form a nice error basis](qudit-pauli-nice-error-basis.md)
+
+- [The number of `n`-qubit stabilizer states up to global phase](stabilizer-state-count.md)
