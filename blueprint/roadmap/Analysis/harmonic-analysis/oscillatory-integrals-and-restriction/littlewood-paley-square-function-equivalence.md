@@ -6,9 +6,7 @@ Let $d \ge 1$, let $\varphi \in C_c^\infty(\mathbb{R}^d)$ define a Littlewood–
 
 $$c_{d,p,\varphi} \|f\|_{L^p(\mathbb{R}^d)} \le \|Sf\|_{L^p(\mathbb{R}^d)} \le C_{d,p,\varphi} \|f\|_{L^p(\mathbb{R}^d)}.$$
 
-Here the upper bound extends continuously from $\mathcal{S}(\mathbb{R}^d)$ to $L^p(\mathbb{R}^d)$. The upper bound fails at both endpoints $p = 1$ and $p = \infty$, and the lower bound fails at $p = \infty$ (constant functions have $Sf = 0$), whereas the $L^1$ lower bound holds via the Hardy-space $H^1$ characterization.
-
-In the proof, the $p = 2$ case follows from Plancherel's identity and the finite overlap of the supports of $\varphi(2^{-j}\cdot)$. For $1 < p < \infty$, Rademacher randomization reduces the upper bound to $\ell^2$-valued Calderón–Zygmund singular integral bounds (via the Calderón–Zygmund decomposition and Marcinkiewicz interpolation), and the lower bound follows by $L^p$–$L^{p'}$ duality and the identity $\sum_j \widetilde{P}_j \dot{P}_j = I$ for fattened projections $\widetilde{P}_j$.
+Here the upper bound extends continuously from $\mathcal{S}(\mathbb{R}^d)$ to $L^p(\mathbb{R}^d)$.
 
 ## Depends on
 

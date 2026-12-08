@@ -10,8 +10,6 @@ Then for every $p \ge \frac{2(d+2)}{d}$ and every $\varepsilon > 0$ there exists
 
 $$\|F\|_{L^p(\mathbb{T}^d \times \mathbb{T})} \le C_{\varepsilon, d, p} N^{\frac{d}{2} - \frac{d+2}{p} + \varepsilon} \left( \sum_{|k| \le N} |a_k|^2 \right)^{1/2}.$$
 
-The proof rescales $(x, t) \mapsto (Nx, N^2 t)$ so that the lattice frequencies $(k/N, |k/N|^2)$ lie in distinct $N^{-1}$-caps of the $N^{-2}$-neighborhood of $\mathbb{P}^d \subset \mathbb{R}^{d+1}$, multiplies by a rapidly decaying spatial weight on a box of side $N^2$, and invokes paraboloid $\ell^2$ decoupling at scale $\delta = N^{-2}$.
-
 ## Depends on
 
 None.

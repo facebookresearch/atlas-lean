@@ -19,8 +19,6 @@ $$\left\| \int_{s < t} U(t) U(s)^* F(s)\,ds \right\|_{L^q_t(\mathbb{R}; L^r_x(X)
 
 If instead the dispersive bound holds in the truncated form $\|U(t) U(s)^* g\|_{L^\infty(X)} \le C_1 (1 + |t - s|)^{-\sigma} \|g\|_{L^1(X)}$, then the same three estimates hold for all $\sigma$-admissible pairs $(q, r)$ and $(\tilde{q}, \tilde{r})$.
 
-The non-endpoint range $q > 2$ follows from the $T T^*$ method, and Hardy–Littlewood–Sobolev fractional integration; the endpoint $(2, 2\sigma/(\sigma - 1))$ for $\sigma > 1$ is proved by dyadic temporal decomposition of the bilinear form and real interpolation.
-
 ## Depends on
 
 - [Strichartz admissible exponent pair](strichartz-admissible-pair.md)

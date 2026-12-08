@@ -16,10 +16,6 @@ $$|K| \ge \binom{q + d - 2}{d}.$$
 
 - [Kakeya set](../../../Geometry/discrete-geometry/part-01/kakeya-sets-in-finite-fields/is-kakeya.md)
 
-## Remarks
-
-The three-dimensional specialization $|K| \ge c q^3$ is recorded separately at [Finite field Kakeya sets in dimension three have cubic size](../../../Geometry/discrete-geometry/part-01/kakeya-sets-in-finite-fields/finite-field-kakeya-cube-lower-bound-hol.md).
-
 ## Sources
 
 - Z. Dvir, *On the size of Kakeya sets in finite fields*, J. Amer. Math. Soc. 22(4) (2009), 1093–1097, Theorem 1 and Theorem 3, [DOI: 10.1090/s0894-0347-08-00607-3](https://doi.org/10.1090/s0894-0347-08-00607-3).

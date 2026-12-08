@@ -16,8 +16,6 @@ $$\|u\|_{L^{10}_{t,x}(\mathbb{R} \times \mathbb{R}^3)} \le C(E(u_0)) < \infty$$
 
 depending only on $E(u_0)$, and $u$ scatters to free Schrödinger solutions as $t \to \pm \infty$: there exist unique $u_\pm \in \dot{H}^1(\mathbb{R}^3)$ such that $\|u(t) - e^{it\Delta} u_\pm\|_{\dot{H}^1(\mathbb{R}^3)} \to 0$ as $t \to \pm \infty$.
 
-Because the $\dot{H}^1$ norm is invariant under the equation's scaling $u_\lambda(t, x) = \lambda^{1/2} u(\lambda^2 t, \lambda x)$, local well-posedness time depends on the profile of $u_0$ rather than its norm alone; Bourgain introduced induction on the energy level $E$ coupled with a spatially localized Morawetz inequality to rule out minimal-energy blowup solutions.
-
 ## Depends on
 
 - [Gagliardo–Nirenberg–Sobolev inequality](../../function-spaces/gagliardo-nirenberg-inequality/gagliardo-nirenberg-sobolev-inequality.md)
@@ -32,10 +30,6 @@ Because the $\dot{H}^1$ norm is invariant under the equation's scaling $u_\lambd
 ## Expansion
 
 Break Bourgain's induction-on-energy proof into: (1) small-data global well-posedness and long-time stability/perturbation theory in $L^{10}_{t,x}$ for energy-critical NLS, (2) the radial spatially localized Lin–Strauss Morawetz inequality bounding $\int_I \int_{|x| \le R} |x|^{-1} |u|^6\,dx\,dt$, (3) frequency-localized energy concentration for a near-minimal-energy large-spacetime-norm solution, and (4) decoupling of the concentrated bubble from the remaining low-energy component to contradict minimality. A subsequent frontier node removes the radial hypothesis via the interaction Morawetz inequality of Colliander–Keel–Staffilani–Takaoka–Tao (2008).
-
-## Remarks
-
-The defocusing energy-critical global regularity contrasts sharply with supercritical defocusing blowup in high dimensions, recorded at [Stable finite-time blowup for arbitrarily large odd defocusing powers](../../partial-differential-equations/viscous-dispersive-and-kinetic-evolution/defocusing-schr-dinger-blowup/stable-finite-time-blowup.md).
 
 ## Sources
 

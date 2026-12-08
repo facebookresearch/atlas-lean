@@ -8,11 +8,9 @@ Then there exists a constant $c_d > 0$ depending only on $d$ such that the $d$-d
 
 $$\left| \bigcup_{T \in \mathcal{T}} T \right| \ge c_d |\mathcal{T}|^{1/2} \delta^{d-1}.$$
 
-In particular, when $\mathcal{T}$ is a maximal $\delta$-separated family ($|\mathcal{T}| \asymp_d \delta^{-(d-1)}$), the union has volume at least $c_d' \delta^{(d-1)/2} = c_d' \delta^{d - (d+1)/2}$. Calling a subset $K \subset \mathbb{R}^d$ a Kakeya (Besicovitch) set when for every unit vector $\omega \in \mathbb{S}^{d-1}$ there exists $x \in \mathbb{R}^d$ with $\{x + t\omega : -1/2 \le t \le 1/2\} \subseteq K$, dyadic pigeonholing over tube scales deduces
+Call a subset $K \subset \mathbb{R}^d$ a Kakeya (Besicovitch) set when for every unit vector $\omega \in \mathbb{S}^{d-1}$ there exists $x \in \mathbb{R}^d$ with $\{x + t\omega : -1/2 \le t \le 1/2\} \subseteq K$. Then every Kakeya set $K \subset \mathbb{R}^d$ satisfies
 
 $$\dim_H(K) \ge \frac{d+1}{2}.$$
-
-The proof balances the average multiplicity $M = |\mathcal{T}| \delta^{d-1} / |\bigcup_T T|$ against a single bush: choosing a point $x$ contained in at least $M$ tubes of $\mathcal{T}$, the $\delta$-separated tubes through $x$ have bounded overlap outside the ball $B(x, 1/2)$, forcing $|\bigcup_T T| \gtrsim_d M \delta^{d-1}$. Bourgain improved $(d+1)/2$ strictly for $d \ge 3$ by combining multiple bushes, and Wolff later proved $\dim_H(K) \ge (d+2)/2$ via the hairbrush method.
 
 ## Depends on
 
@@ -21,10 +19,6 @@ The proof balances the average multiplicity $M = |\mathcal{T}| \delta^{d-1} / |\
 ## Proof depends on
 
 - [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
-
-## Remarks
-
-This bush estimate is an elementary method bound; related Euclidean Kakeya bounds and conjectures in the graph include [Logarithmic lower bound for the union of separated unit tubes](../fourier-transform/kakeya-sets/logarithmic-volume-bound-for-separated-tubes.md), [Kakeya conjecture: full Hausdorff dimension in every dimension?](../fourier-transform/kakeya-sets/full-hausdorff-dimension-every-euclidean-kakeya-set.md), and [Wang–Zahl theorem: the Kakeya conjecture in three dimensions](../fourier-transform/kakeya-sets/wang-zahl-kakeya-dim-h.md). As a related Fourier-analytic consequence of Besicovitch sets, see [Fefferman's ball multiplier theorem](../fourier-transform/kakeya-sets/not-exists-e-lp-norm-ball-multiplier-le.md).
 
 ## Sources
 

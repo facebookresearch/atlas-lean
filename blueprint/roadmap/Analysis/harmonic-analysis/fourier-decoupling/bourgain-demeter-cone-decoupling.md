@@ -16,8 +16,6 @@ and in the supercritical range $p > \frac{2d}{d-2}$,
 
 $$\|f\|_{L^p(\mathbb{R}^d)} \le C_{\varepsilon, p, d} \delta^{-\frac{d-2}{4} + \frac{d}{2p} - \varepsilon} \Bigl( \sum_{\theta \in \Theta_\delta} \|f_\theta\|_{L^p(\mathbb{R}^d)}^2 \Bigr)^{1/2}.$$
 
-Because the cone has $d-2$ nonvanishing principal curvatures and one flat radial ruling, its critical decoupling exponent $2d/(d-2)$ matches that of the $(d-2)$-dimensional paraboloid $\mathbb{P}^{d-2} \subset \mathbb{R}^{d-1}$.
-
 ## Depends on
 
 None.
@@ -30,10 +28,6 @@ None.
 ## Expansion
 
 Implement the Pramanik–Seeger multiscale induction reducing $\Gamma^{d-1}$ decoupling to decoupling for the $(d-2)$-dimensional paraboloid $\mathbb{P}^{d-2} \subset \mathbb{R}^{d-1}$: (1) flat-cylinder approximation of a thin slab of $\Gamma^{d-1}$ of radial thickness $\sigma$ by a cylinder over $\mathbb{P}^{d-2}$, (2) cylindrical decoupling lifted via Minkowski's integral inequality, and (3) Lorentz-rescaling iteration over scales $\delta \mapsto \delta^{1/2}$.
-
-## Remarks
-
-Cone decoupling yields sharp frequency-localized local smoothing estimates for the wave equation; compare [Euclidean half-wave local smoothing](../fourier-transform/restriction-and-smoothing/euclidean-half-wave-local-smoothing.md).
 
 ## Sources
 
