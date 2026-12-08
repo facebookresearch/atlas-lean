@@ -8,8 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.HashFunction
+
+/-!
+# Aggregate signatures made binding by appending a collision-resistant hash
+
+An aggregate signature scheme combines individual signatures under a public-key vector on a
+message vector into one aggregate (`AggregateScheme`, with correctness `AggregateScheme.Correct`).
+`appendHash` appends the digest of both vectors under a keyed hash family (the hash key is a
+public system parameter) and checks it during verification.
+
+`appendHash_binding_and_unforgeability` says the transformed scheme stays correct, rules out
+efficient adversaries producing one aggregate that verifies under two distinct vector pairs
+(`bindingAdvantage`, through the extraction `bindingReduction`), and preserves aggregate
+existential unforgeability (`forgeryAdvantage`, through `stripDigest`, which resamples the hash
+key and strips the digest). Binding holds because one aggregate valid for two distinct pairs
+carries one digest equal to the hash of both, which is a collision. Unforgeability transfers
+because a forgery that verifies with the digest check also verifies with the digest stripped.
+
+## References
+
+* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
+  version 0.6, 2023, aggregate-signature binding transform.
+-/
 
 @[expose] public section
 
@@ -88,6 +109,102 @@ noncomputable def stripDigest {K M PK S A D R : Type}
   run _ pk dr := PFunctor.FreeM.bind (Adv.run dr.1 pk dr.2) fun out =>
     .pure (out.1, out.2.1)
 
+/-- The aggregation of `appendHash` maps the underlying aggregation, appending the digest. -/
+private theorem appendHash_aggregate {K M PK SK S A D : Type} [DecidableEq D]
+    (Sch : AggregateScheme M PK SK S A) (H : HashFamily K (Statement PK M) D) (d : K)
+    (x : Statement PK M) (ss : Fin x.1 → S) :
+    (appendHash Sch H d).aggregate x ss = (Sch.aggregate x ss).map fun a => (a, H.hash d x) :=
+  rfl
+
+/-- The verification of `appendHash` checks the underlying aggregate and the digest. -/
+private theorem appendHash_verify {K M PK SK S A D : Type} [DecidableEq D]
+    (Sch : AggregateScheme M PK SK S A) (H : HashFamily K (Statement PK M) D) (d : K)
+    (x : Statement PK M) (a : A × D) :
+    (appendHash Sch H d).verify x a = (Sch.verify x a.1 && decide (H.hash d x = a.2)) :=
+  rfl
+
+/-- Appending the digest preserves correctness: honestly aggregated signatures still verify, and
+the appended digest matches by definition. -/
+private theorem correct_appendHash {K M PK SK S A D : Type} [DecidableEq D]
+    (Sch : AggregateScheme M PK SK S A) (H : HashFamily K (Statement PK M) D) (d : K)
+    (h : Sch.Correct) : (appendHash Sch H d).Correct := by
+  refine ⟨h.1, fun x ss hss a ha => ?_⟩
+  rw [appendHash_aggregate, PMF.mem_support_map_iff] at ha
+  obtain ⟨a₀, ha₀, rfl⟩ := ha
+  rw [appendHash_verify, Bool.and_eq_true]
+  exact ⟨h.2 x ss hss a₀ ha₀, decide_eq_true rfl⟩
+
+/-- One aggregate valid for two distinct vector pairs yields a collision: both digests equal the
+appended one. -/
+private theorem isCollision_of_verifies {K M PK SK S A D : Type} [DecidableEq D]
+    (Sch : AggregateScheme M PK SK S A) (H : HashFamily K (Statement PK M) D) (d : K)
+    {x₁ x₂ : Statement PK M} {a : A × D}
+    (hne : x₁ ≠ x₂) (h₁ : (appendHash Sch H d).verify x₁ a = true)
+    (h₂ : (appendHash Sch H d).verify x₂ a = true) :
+    IsCollision (H.hash d) (x₁, x₂) := by
+  rw [appendHash_verify, Bool.and_eq_true] at h₁ h₂
+  obtain ⟨-, e₁⟩ := h₁
+  obtain ⟨-, e₂⟩ := h₂
+  exact ⟨hne, (of_decide_eq_true e₁).trans (of_decide_eq_true e₂).symm⟩
+
+/-- The binding advantage is at most the collision advantage of the extraction, on the same key
+and the same coins. -/
+private theorem bindingAdvantage_le_collAdvantage {K M PK SK S A D R : Type}
+    [DecidableEq M] [DecidableEq PK] [DecidableEq D]
+    (Sch : AggregateScheme M PK SK S A) (H : HashFamily K (Statement PK M) D)
+    (Adv : BindingAdversary K PK M (A × D) R) :
+    bindingAdvantage H.gen (appendHash Sch H) Adv ≤ collAdvantage H (bindingReduction Adv) := by
+  refine winProb_bind_map_mono _ _ fun d _ r hw => ?_
+  obtain ⟨hne, h₁, h₂⟩ := of_decide_eq_true hw
+  exact decide_eq_true (isCollision_of_verifies Sch H d hne h₁ h₂)
+
+/-- Evaluating a digest-stripping continuation records the same transcript and maps each output. -/
+private theorem evalLog_bind_pure {X Y α β : Type} (O : X → PMF Y)
+    (c : OracleComp X Y α) (f : α → β) :
+    OracleComp.evalLog O (PFunctor.FreeM.bind c fun a => .pure (f a)) =
+      (OracleComp.evalLog O c).map fun p => (f p.1, p.2) := by
+  induction c with
+  | pure a => simp [PFunctor.FreeM.bind, OracleComp.evalLog, PMF.pure_map]
+  | liftBind x k ih =>
+      simp only [PFunctor.FreeM.bind, OracleComp.evalLog_liftBind, ih, PMF.map_bind, PMF.map_comp,
+        Function.comp_def]
+
+/-- Monotonicity of `(· true)` through a bind, in the continuation. -/
+private theorem bind_true_mono {α : Type} (μ : PMF α) {F G : α → PMF Bool}
+    (h : ∀ a, F a true ≤ G a true) : (μ.bind F) true ≤ (μ.bind G) true := by
+  simp only [PMF.bind_apply]
+  refine tsum_le_tsum fun a => ?_
+  exact mul_le_mul_right (h a) _
+
+/-- Monotonicity of `(· true)` through a map, in the outcome function. -/
+private theorem map_true_mono {β : Type} (ρ : PMF β) {f g : β → Bool}
+    (h : ∀ b, f b = true → g b = true) : (ρ.map f) true ≤ (ρ.map g) true := by
+  simp only [PMF.map_apply]
+  refine tsum_le_tsum fun b => ?_
+  by_cases hf : f b = true
+  · simp [hf, h b hf]
+  · simp [hf]
+
+/-- The forgery advantage against the transformed scheme is at most the advantage of the
+digest-stripping forger against the original scheme: stripping drops the digest check, so a
+forgery that verifies with it also verifies without it. -/
+private theorem forgeryAdvantage_le_stripDigest {K M PK SK S A D R : Type}
+    [DecidableEq M] [DecidableEq PK] [DecidableEq D]
+    (Sch : AggregateScheme M PK SK S A) (H : HashFamily K (Statement PK M) D)
+    (Adv : Forger K M PK S (A × D) R) :
+    forgeryAdvantage H.gen (appendHash Sch H) Adv ≤
+      forgeryAdvantage (PMF.pure ()) (fun _ => Sch) (stripDigest H Adv) := by
+  simp only [forgeryAdvantage, stripDigest, PMF.pure_bind, PMF.bind_bind, PMF.bind_map,
+    evalLog_bind_pure, PMF.map_comp]
+  conv_rhs => rw [PMF.bind_comm]
+  rw [winProb, winProb]
+  refine ENNReal.toReal_mono (PMF.apply_ne_top _ _) ?_
+  refine bind_true_mono _ fun d => bind_true_mono _ fun keys => bind_true_mono _ fun r => ?_
+  refine map_true_mono _ fun p hp => ?_
+  obtain ⟨hv, hf⟩ := of_decide_eq_true hp
+  rw [appendHash_verify, Bool.and_eq_true] at hv
+  exact decide_eq_true ⟨hv.1, hf⟩
+
 /-- **Appending a collision-resistant hash makes aggregate signatures binding and preserves
 unforgeability.** If the keyed hash family is collision resistant (against the admissible class
 `AdmC`), generate a hash key independently as a public system parameter, append the hash of the
@@ -107,7 +224,7 @@ algorithms, and hash evaluation and key generation are efficient.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
 version 0.6, 2023, aggregate-signature binding transform. -/
-theorem_wanted appendHash_binding_and_unforgeability
+public theorem appendHash_binding_and_unforgeability
     {K M PK SK S A D RB RF : ℕ → Type}
     [∀ n, DecidableEq (M n)] [∀ n, DecidableEq (PK n)] [∀ n, DecidableEq (D n)]
     [∀ n, Nonempty (M n)] [∀ n, Nonempty (PK n)]
@@ -128,7 +245,18 @@ theorem_wanted appendHash_binding_and_unforgeability
     AsymptoticallySecure
       (fun n Adv => bindingAdvantage (H n).gen (appendHash (Sch n) (H n)) Adv) AdmB ∧
     AsymptoticallySecure
-      (fun n Adv => forgeryAdvantage (H n).gen (appendHash (Sch n) (H n)) Adv) AdmF
+      (fun n Adv => forgeryAdvantage (H n).gen (appendHash (Sch n) (H n)) Adv) AdmF := by
+  refine ⟨fun n d => correct_appendHash (Sch n) (H n) d (hcorrect n), ?_, ?_⟩
+  · exact AsymptoticallySecure.of_reduction (fun Adv n => bindingReduction (Adv n)) hbind
+      negligibleAdv_zero
+      (fun Adv _ n => by
+        simpa using bindingAdvantage_le_collAdvantage (Sch n) (H n) (Adv n))
+      hcollision
+  · exact AsymptoticallySecure.of_reduction (fun Adv n => stripDigest (H n) (Adv n)) hstrip
+      negligibleAdv_zero
+      (fun Adv _ n => by
+        simpa using forgeryAdvantage_le_stripDigest (Sch n) (H n) (Adv n))
+      hunforgeable
 
 end Cslib.Crypto.AggregateSignatureBinding
 
