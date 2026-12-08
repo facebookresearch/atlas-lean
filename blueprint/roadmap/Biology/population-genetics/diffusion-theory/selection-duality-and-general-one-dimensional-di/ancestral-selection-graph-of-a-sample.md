@@ -8,11 +8,15 @@ Let $\sigma, \vartheta \ge 0$ and $\nu_0, \nu_1 \in [0, 1]$ with $\nu_0 + \nu_1 
 
 all independently. Here $\sigma$ is the scaled selection coefficient of the limiting diffusion, whose selective drift is $\sigma x(1 - x)$ in the frequency $x$ of the beneficial type $0$, and time is in the units in which a pair of lines coalesces at rate $1$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
+
+## Remarks
+
+Its number of lines is the [ancestral selection graph line count](realized-asg-line-counting-process-countable-ctm.md), the Markov chain that jumps from $k$ to $k + 1$ at rate $\sigma k$ and from $k$ to $k - 1$ at rate $\binom k2$, whose generator is the [ancestral selection graph generator](asg-generator.md) $A_\sigma$.
+
+In the graphical representation with $N$ individuals, the graph arises by tracing the sample back through the arrows: a neutral arrow joining two potential ancestral lines, which appears at rate $1/N$ per pair, merges them; a selective arrow from outside the current $k$ lines, which hits each line at rate $s_N(N - k)/N$, splits the line it hits into the incoming branch at its tail and the continuing branch at its tip; a selective arrow between two current lines (a collision, at rate $s_N(k - 1)/N$ per line) leaves the number of lines unchanged. With $N s_N \to \sigma$, $N u_N \to \vartheta$ and time sped up by $N$, collisions disappear and the rates become those above. The graph is traced back to time $0$, where types are assigned to its lines and propagated forward, which resolves each branching ([typed graph and true genealogy](typed-asg-and-the-true-genealogy-of-a-sample.md)); traced further back, it reaches a single line, the [ultimate ancestor](time-to-the-ultimate-ancestor-of-the-asg.md), in finite time.
 
 ## Sources
 

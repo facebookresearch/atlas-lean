@@ -38,6 +38,7 @@
 - [Asg Step Rate](asg-step-rate.md)
 - [Asg Jump Prob](asg-jump-prob.md)
 - [Asg Prefix State Before](asg-prefix-state-before.md)
+- [Ancestral selection graph of a sample](ancestral-selection-graph.md)
 - [Ancestral selection graph of a sample](ancestral-selection-graph-of-a-sample.md)
 - [Time to the ultimate ancestor of the ancestral selection graph](time-to-the-ultimate-ancestor-of-the-asg.md)
 - [Typed ancestral selection graph and the true genealogy of a sample](typed-asg-and-the-true-genealogy-of-a-sample.md)
