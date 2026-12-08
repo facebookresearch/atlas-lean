@@ -1,0 +1,1 @@
+General finite free covers, minimal finite resolutions, cotangent generators and finite projective-dimension bounds. Original source is retained in this contribution history. The inclusion dependency keeps its actual public K-theory owner and source notices.

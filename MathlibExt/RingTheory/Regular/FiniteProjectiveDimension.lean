@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 /-
 Copyright (c) 2026 @junekim623, Muse. All rights reserved.
@@ -30,11 +38,9 @@ Sources: Weibel, *The K-book*, II.Exercise 6.5 and II.7.8; Stacks Project,
 Tags 00OC and 00KU. The quotient-by-regular-sequence dimension calculation
 is reused from Mathlib.
 
-The residue-field length proof and the dimension-zero maximal-ideal proof
-are promoted byte for byte from the original Hartshorne development by
-@junekim623 and Muse, in `RegularLocalRing/ResolutionBounds.lean` and
-`RegularLocalRing/DimZero.lean`. Their original textbook declarations remain
-compatibility wrappers. The other proofs in this module are by @toskua.
+The residue-field length and dimension-zero maximal-ideal results include
+proofs by @junekim623 and Muse. The other proofs in this module are by
+@toskua.
 -/
 
 @[expose] public section
@@ -52,8 +58,7 @@ section ResidueFieldLength
 variable {R : Type u} [CommRing R] [Small.{v} R] [IsLocalRing R] [IsNoetherianRing R]
 
 /-- Residue-field form of the regular-sequence length formula, with the
-original proof by @junekim623 and Muse preserved from Hartshorne's
-`RegularLocalRing/ResolutionBounds.lean`. -/
+original proof by @junekim623 and Muse. -/
 theorem projectiveDimension_residueField_eq_length (rs : List R)
     (reg : RingTheory.Sequence.IsRegular R rs)
     (hgen : Ideal.ofList rs = IsLocalRing.maximalIdeal R) :
@@ -227,8 +232,8 @@ end ModuleCat
 
 namespace IsRegularLocalRing
 
-/-- The original dimension-zero proof by @junekim623 and Muse, preserved
-from Hartshorne's `RegularLocalRing/DimZero.lean`. -/
+/-- In dimension zero, the maximal ideal of a regular local ring vanishes.
+The original proof is by @junekim623 and Muse. -/
 private theorem maximalIdeal_eq_bot_of_ringKrullDim_eq_zero_aux
     {R : Type u} [CommRing R] [IsRegularLocalRing R]
     (h : ringKrullDim R = 0) :

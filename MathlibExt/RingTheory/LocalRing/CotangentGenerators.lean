@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -11,20 +19,19 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 /-!
 # Minimal cotangent generators of the original maximal ideal
 
-The chosen cotangent-basis family already generates the maximal ideal of a
-Noetherian local ring. This file records the coefficient criterion for a
-linear combination of those actual ring elements to belong to the square of
-the maximal ideal. It also places the same family in a finite list, retaining
-its original entries and its exact cotangent dimension.
+The chosen cotangent-basis family generates the maximal ideal of a
+Noetherian local ring. A linear combination of its elements belongs to the
+square of the maximal ideal exactly when each coefficient belongs to the
+maximal ideal. Listed in their given order, these generators form a list
+with no repeated entries and length equal to the cotangent-space dimension.
 
-The coefficient criterion expresses independence modulo the square of the
-maximal ideal. It does not assert regularity of the generating list. Under
-`IsRegularLocalRing`, the length is the actual Krull dimension by the defining
-regular-local equality.
+The coefficient criterion describes independence modulo the square of the
+maximal ideal. Under `IsRegularLocalRing`, the list length is the ring's
+Krull dimension.
 
-The cotangent lifts and their spanning proof are reused from
-`CotangentBasisFamily`; their existing author and source credits are retained.
-The mathematical source is Stacks Project tags 00KU and 00NQ.
+## References
+
+* Stacks Project tags 00KU and 00NQ.
 -/
 
 @[expose] public section

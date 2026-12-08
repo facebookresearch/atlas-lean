@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
@@ -22,25 +30,22 @@ public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 
 /-!
 
-# Required regular-local backport
+# Regular local rings and regular sequences
 
-This is the six-lemma regularity closure and domain instance from Nailin
-Guan's original Mathlib #29802 backport. Its original proof text is retained.
-The pinned Mathlib cotangent and span-finrank providers replace the former
-textbook-local dependency imports.
+The quotient results compare regularity and cotangent dimensions after
+quotienting by elements of the maximal ideal. A regular local ring is a domain.
+A list generating its maximal ideal and having length equal to its Krull
+dimension is a regular sequence.
 
-The textbook statements remain compatibility wrappers. The original
-finite-dimension-natural and discrete-valuation statements remain in the
-textbook module with their original proof bodies. The actual regular list
-consumer uses the existing canonical cotangent family and its span/length
-formulas.
+## Main results
 
-# Main definition and results
+* `isDomain_of_isRegularLocalRing`: a regular local ring is a domain.
+* `isRegular_of_span_eq_maximalIdeal`: a maximal-ideal generating list of
+  Krull-dimension length is a regular sequence.
 
-* `isDomain_of_isRegularLocalRing` : a regular local ring is domain
+## References
 
-* `isRegular_of_span_eq_maximalIdeal` : for a regular local ring `R`, if a list of length equal to
-  its dimension generates `maximalIdeal R`, it form a regular sequence.
+* Nailin Guan, Mathlib #29802.
 
 -/
 

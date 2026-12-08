@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -9,21 +17,17 @@ public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
 /-!
 # Regular generators of the original maximal ideal
 
-A regular local ring in the sense of Mathlib has embedding dimension equal
-to Krull dimension. This file derives an actual regular sequence generating
-its original maximal ideal from precisely that condition.
+A regular local ring has embedding dimension equal to Krull dimension.
+Its cotangent-basis lifts give a list generating the maximal ideal whose
+length is the Krull dimension. This generating list is a regular sequence,
+and the ring is a domain.
 
-The quotient, domain and minimal-generator regularity proofs reuse Nailin
-Guan's original Mathlib #29802 backport, now in the canonical
-`MathlibExt.RingTheory.RegularLocalRing.Basic` provider. The original
-copyright, upstream commit and textbook compatibility readers are retained.
-The existing actual cotangent family spans the maximal ideal and has its
-Krull dimension as length. The promoted minimal-generator theorem makes
-this particular list regular, without a resolution or dimension-bound input.
+The quotient and domain results are due to Nailin Guan's Mathlib #29802.
+The comparison statements in this module are by @toskua.
 
-The wrapper names and preparation credit remain @toskua's. The endpoints
-are Stacks Project tags 00NP and 00NQ; the ring, maximal ideal, residue field
-and module structures are the original carriers throughout.
+## References
+
+* Stacks Project tags 00NP and 00NQ.
 -/
 
 @[expose] public section
@@ -114,8 +118,8 @@ theorem exists_mem_maximalIdeal_notMem_square_notMem_minimalPrimes
   · intro p hp hxp
     exact havoid (Set.mem_iUnion₂.mpr ⟨p, Set.mem_insert_of_mem _ hp, hxp⟩)
 
-/-- The promoted domain theorem and the actual canonical minimal cotangent
-list give both conclusions from the original regular-local class. -/
+/-- A regular local ring is a domain and has a regular sequence generating
+its maximal ideal. -/
 theorem isDomain_and_exists_isRegular_generators_maximalIdeal :
     IsDomain R ∧ ∃ rs : List R, IsRegular R rs ∧
       Ideal.ofList rs = maximalIdeal R := by

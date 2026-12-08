@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua, Avocado
 module
 
@@ -12,9 +20,9 @@ public import Mathlib.RingTheory.LocalRing.Module
 /-!
 # Minimal finite free resolutions over local rings
 
-A finite module over a local ring admits a surjection from a finite free
-module whose kernel lies in the maximal-ideal multiple of the source.  The
-source carrier remains in the module's universe by using `Shrink`.
+A finite module over a local ring has a finite free cover whose kernel
+is contained in the maximal-ideal multiple of the source. If the scalar
+ring is small in the module universe, the free source lies in that universe.
 
 Over a Noetherian local ring, a finite module of finite projective dimension
 therefore admits a finite minimal resolution by finitely generated projective
@@ -240,13 +248,12 @@ open CategoryTheory.Abelian
 namespace MinimalFreeResolution.Internal
 
 /-!
-The recursive constructor below computationally depends on a chosen minimal
-cover. Its `@[no_expose]` attribute lets the constructor remain public while
-these data-valued implementation details stay private. They introduce no
-instances and are inaccessible to import clients.
+A minimal finite projective cover has kernel in the maximal-ideal multiple
+of its source. Such covers provide successive syzygies in the construction
+of a minimal finite resolution with a given projective-dimension bound.
 -/
 
-/-- Internal Type-valued packaging of a chosen minimal finite free cover. -/
+/-- A finite projective cover with kernel in the maximal-ideal multiple of its source. -/
 private structure CoverData
     (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type w) [AddCommGroup M] [Module R M]
@@ -258,7 +265,8 @@ private structure CoverData
     _root_.IsLocalRing.maximalIdeal R •
       (⊤ : Submodule R (P₀ : Type w))
 
-/-- The minimal-cover theorem populates the internal choice package. -/
+/-- A finite module over a local ring has a minimal finite projective cover
+when the scalar ring is small in its module universe. -/
 private theorem coverData_nonempty
     (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type w) [AddCommGroup M] [Module R M]
@@ -273,7 +281,7 @@ private theorem coverData_nonempty
     surjective := hp
     ker_le := hker }⟩
 
-/-- The internal noncomputable choice of a minimal finite free cover. -/
+/-- A chosen minimal finite projective cover. -/
 private noncomputable def coverData
     (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type w) [AddCommGroup M] [Module R M]
@@ -407,8 +415,7 @@ theorem finiteResolutionOfHasProjectiveDimensionLE_isMinimal
         rw [Submodule.range_subtype]
         exact C.ker_le
 
-/-- The recursive constructor uses the supplied projective-dimension bound
-as its inclusive support bound. -/
+/-- The finite resolution has bound equal to the given projective-dimension bound. -/
 theorem finiteResolutionOfHasProjectiveDimensionLE_bound
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (M : Type w) [AddCommGroup M] [Module R M]
