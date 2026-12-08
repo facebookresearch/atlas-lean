@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CompositeMotifSig
+import MathlibExt.Probability.Independence.CompositeMotifSig
 
 /-!
 # Tests for composite motif Sig scores
@@ -22,7 +22,7 @@ BMC Bioinformatics 7:254 (2006), Lemmas 1–2, Corollary 1, Equations 4–5 and 
 https://doi.org/10.1186/1471-2105-7-254.
 -/
 
-namespace DomainsTest.Biology.CompositeMotifSig
+namespace MathlibExtTest.Probability.Independence.CompositeMotifSig
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.CompositeMotifSigWanted
@@ -54,4 +54,4 @@ theorem compositeMotif_sig_le_sum_two {Ω : Type*} [MeasurableSpace Ω]
     · intro σ hσ
       exact (h.2 hpos).2 σ (by decide) hσ
 
-end DomainsTest.Biology.CompositeMotifSig
+end MathlibExtTest.Probability.Independence.CompositeMotifSig
