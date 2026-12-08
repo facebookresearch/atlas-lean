@@ -12,14 +12,6 @@ one-sided limits are required, while jumps and arbitrary nonnegative values at k
 The curve takes admissible waterlines `t ∈ [0, H]` to nonnegative volumes in cubic length units.
 Each slice integral is integrable, and the volume is `V(t) = ∫ z in 0..t, A z`.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. Strang and E. Herman, *Calculus Volume 2*, [§2.2, “Determining Volumes by Slicing,” the slicing formula](https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing). Here the slices are horizontal and the upper integration limit is the waterline.
