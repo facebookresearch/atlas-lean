@@ -15,14 +15,6 @@ The page does not cover regulation, the types of the enzyme, or the reverse reac
 
 The IUBMB entry for EC 6.3.1.2 states, in its comments, that glutamine synthetase, which catalyses the incorporation of ammonium into glutamate, is a key enzyme of nitrogen metabolism found in all domains of life.
 
-## Depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
-## Proof depends on
-
-- [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
-
 ## Sources
 
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London: EC 6.3.1.2, glutamine synthetase, ATP + L-glutamate + NH3 = ADP + phosphate + L-glutamine, <https://iubmb.qmul.ac.uk/enzyme/EC6/3/1/2.html>. The comments of the entry are the source of the context sentence.
