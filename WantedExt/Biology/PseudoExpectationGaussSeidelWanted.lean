@@ -113,7 +113,7 @@ noncomputable def blockMarkerStep {n K : ℕ} (W : Matrix (Fin n) (Fin K) ℝ)
   (Wᵀ * R⁻¹ * W + G⁻¹)⁻¹ *ᵥ
     ((Wᵀ * R⁻¹) *ᵥ r + (Wᵀ * R⁻¹ * W) *ᵥ b)
 
-/-- **Pseudo-expectation Gauss–Seidel solver for SNP-BLUP.**
+/-- **Convergence and variance updates of Gauss–Seidel sweeps for SNP-BLUP.**
 For fixed positive marker and error variances, each residual-maintaining coordinate update
 exactly minimizes the ridge objective in that coordinate. The objective is strictly convex;
 complete sweeps in arbitrary permutations converge to its unique minimizer, characterized by
