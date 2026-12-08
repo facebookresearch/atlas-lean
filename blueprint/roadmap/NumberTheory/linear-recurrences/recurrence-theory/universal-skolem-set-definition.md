@@ -8,6 +8,10 @@ By this definition, $\mathbb N$ is a universal Skolem set if and only if [the Sk
 
 - [The Skolem problem](the-skolem-problem.md)
 
+## Proof depends on
+
+None. This page gives a definition.
+
 ## Expansion
 
 Encode the coefficients and initial values as finite lists of integers, and state total correctness of the decision procedure on inputs in the given class. Separate the fixed set of allowed indices from the varying input sequence.

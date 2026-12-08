@@ -11,6 +11,10 @@ The effective bound applies to zeros with indices in this fixed set $S$. This st
 - [Skolem sets and universal Skolem sets](universal-skolem-set-definition.md)
 - [The Skolem problem](the-skolem-problem.md)
 
+## Proof depends on
+
+Its proof uses the inputs listed under Expansion.
+
 ## Expansion
 
 State the set $S$ of Section 3. For a given index, account for the finite search over possible parameters and the membership conditions. Apply Proposition 4 to bound the zero indices in $S$ for a nonzero, nondegenerate simple input, then check the finitely many indices up to the bound. Use Theorem 7 for positive lower density of the same set. The effective reduction for degenerate inputs is not part of this statement.
