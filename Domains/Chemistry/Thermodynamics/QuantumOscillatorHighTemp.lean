@@ -176,15 +176,16 @@ theorem deriv_zeroPointOscillatorEnergy {h ν k T : ℝ}
   have hz := hd.hasDerivAt.add_const (h * ν / 2)
   exact ⟨hd, hz.differentiableAt, hz.deriv⟩
 
-/-- **High-temperature limit of an oscillator with zero-point energy.** For fixed positive Planck
-constant `h`, frequency `ν`, and Boltzmann constant `k`, the zero-point oscillator energy has the
-hyperbolic-cotangent representation; the Planck and zero-point oscillator energies strictly
-bracket `k * T` at every positive temperature; both energies have correction
-`(h * ν) ^ 2 / (12 * k * T)` with remainder `O(T⁻³)` as `T → +∞`; their differences from `k * T`
-tend respectively to `0` and `-(h * ν / 2)`; and both are differentiable at positive temperatures
-with equal temperature derivatives at fixed frequency, so the zero-point energy is invisible in
-the heat capacity. The definitions use total real division; the physical claims concern positive
-temperatures.
+/-- **High-temperature limit of an oscillator with zero-point energy.**
+Fix positive Planck constant $h$, frequency $\nu$, and Boltzmann constant $k$. At temperature
+$T\gt 0$, write $x=h\nu/(kT)$, $P(T)=h\nu/(e^x-1)$ for the Planck energy, and
+$Z(T)=P(T)+h\nu/2$ for the energy including the zero-point term. Then
+$Z(T)=(h\nu/2)\coth(x/2)$ and $P(T)\lt kT\lt Z(T)$. As $T\to+\infty$,
+$P(T)=kT-h\nu/2+(h\nu)^2/(12kT)+O(T^{-3})$ and $Z(T)=kT+(h\nu)^2/(12kT)+O(T^{-3})$.
+In particular, $P(T)-kT\to-h\nu/2$, whereas $Z(T)-kT\to0$. At every positive temperature both
+energies are differentiable and $P'(T)=Z'(T)$, so the zero-point shift does not change the heat
+capacity at fixed frequency. The energy formulas use total real division; only positive
+temperatures are interpreted physically.
 
 Formula sources: the oscillator partition function and mean energy with zero-point energy are
 P. Ellgen, Thermodynamics and Chemical Equilibrium, LibreTexts, §22.6 (per-mode energies; divide
