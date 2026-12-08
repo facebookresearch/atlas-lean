@@ -1,0 +1,91 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Domains.Biology.Dynamics.MichaelisMenten
+public import PhyslibExt.FluidDynamics.Hydraulics.PoiseuilleSeries
+
+@[expose] public section
+
+namespace WantedExt.Biology.TubuloglomerularFeedbackWanted
+
+open Set
+open FluidDynamics.Hydraulics.PoiseuilleSeries
+open MathlibExt.Biology.Dynamics.MichaelisMenten
+
+/-- Joint continuous differentiability on the closed spatial interval and all real times. -/
+def IsC1Field (length : ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
+  ContDiffOn ℝ 1 (fun z : ℝ × ℝ => f z.1 z.2) (Icc 0 length ×ˢ univ)
+
+/-- `P`, `Q` and `R` are jointly C¹ on `[0, L₀] × ℝ` and `C` on `[0, L] × ℝ` (`IsC1Field`).
+For every `x ∈ [0, L₀]` and real `t`: `R x t > 0`, `R x t = α (P x t − Pₑ x) + β x`
+(so `∂R/∂P = α`), `∂P/∂x = −8 μ Q / (π R⁴)` and `∂Q/∂x = −2 π R α ∂P/∂t`, with spatial
+derivatives taken within `[0, L₀]`. For every `x ∈ [0, L]` and real `t`: `C x t ≥ 0` and
+`π R² ∂C/∂t = −2 π R C ∂R/∂t − Q ∂C/∂x − 2 π Rₒ (Vmax C / (KM + C) + κ (C − Cₑ x))`,
+with `∂C/∂x` taken within `[0, L]`. -/
+def SatisfiesBalances (μ α L L₀ Rₒ Vmax KM κ : ℝ) (Pₑ β Cₑ : ℝ → ℝ)
+    (hμ : 0 < μ) (hL₀ : 0 < L₀) (P Q R C : ℝ → ℝ → ℝ) : Prop :=
+  IsC1Field L₀ P ∧ IsC1Field L₀ Q ∧ IsC1Field L₀ R ∧ IsC1Field L C ∧
+    (∀ x ∈ Icc 0 L₀, ∀ t : ℝ, ∃ hR : 0 < R x t,
+      R x t = α * (P x t - Pₑ x) + β x ∧
+      HasDerivAt (fun p : ℝ => α * (p - Pₑ x) + β x) α (P x t) ∧
+      HasDerivWithinAt (fun y => P y t)
+        (-Tube.gradient
+          { viscosity := μ, length := L₀, radius := R x t,
+            viscosity_pos := hμ, length_pos := hL₀, radius_pos := hR }
+          (Q x t)) (Icc 0 L₀) x ∧
+      HasDerivWithinAt (fun y => Q y t)
+        (-2 * Real.pi * R x t * α * deriv (fun s => P x s) t) (Icc 0 L₀) x) ∧
+    (∀ x ∈ Icc 0 L, ∀ t : ℝ,
+      0 ≤ C x t ∧
+      Real.pi * R x t ^ 2 * deriv (fun s => C x s) t =
+        -2 * Real.pi * R x t * C x t * deriv (fun s => R x s) t -
+          Q x t * derivWithin (fun y => C y t) (Icc 0 L) x -
+          2 * Real.pi * Rₒ * (mmRate Vmax KM (C x t) + κ * (C x t - Cₑ x)))
+
+/-- The solution predicate for tubuloglomerular feedback in one short-loop nephron with a
+pressure-compliant thick ascending limb. The full tubule is `[0, L₀]`, the TAL is `[0, L]`,
+and the macula densa is at `L`. Solutions are jointly C¹ and obey the balances pointwise,
+fixed inflow chloride `Cₒ`, fixed terminal pressure `P₁`, and delayed hyperbolic-tangent
+feedback about `P₀`, with response half-range `K₁`, sensitivity `K₂`, and delay `τ`.
+`Pₑ`, `β`, and `Cₑ` are prescribed spatial data; `Rₒ` is the prescribed steady-state radius
+in the transport perimeter, while storage and changing volume use instantaneous `R`.
+
+The supplied time-independent reference profiles satisfy the same balances and fixed
+boundaries with inflow pressure `P₀`. Thus the feedback target `Cₒₚ` is `Cref L`, distinct
+from `Cₒ`. This specifies a model, without asserting existence, uniqueness, or stability.
+Time ranges over all reals, including the history evaluated at `t - τ`; no initial-value
+or history-extension theorem is asserted.
+
+Source: A. T. Layton, "Feedback-mediated dynamics in a model of a compliant thick ascending
+limb", Mathematical Biosciences 228(2) (2010), 185–194,
+https://doi.org/10.1016/j.mbs.2010.10.002. Edition: accepted author manuscript, PMC2991496,
+Section 2.1, equations (1)–(5), with the stated domain and C¹ solution restrictions. -/
+public def_wanted compliantTGFModel
+    (μ α L L₀ Rₒ Vmax KM κ Cₒ P₀ P₁ K₁ K₂ τ : ℝ) (Pₑ β Cₑ : ℝ → ℝ)
+    (hμ : 0 < μ) (hRₒ : 0 < Rₒ) (hL : 0 < L) (hLL₀ : L ≤ L₀) (hKM : 0 < KM)
+    (hβ : ContDiffOn ℝ 1 (fun x => β x - α * Pₑ x) (Icc 0 L₀))
+    (hCₑ : ContinuousOn Cₑ (Icc 0 L))
+    (Pref Qref Rref Cref : ℝ → ℝ)
+    (href : SatisfiesBalances μ α L L₀ Rₒ Vmax KM κ Pₑ β Cₑ hμ
+        (lt_of_lt_of_le hL hLL₀)
+        (fun x _ => Pref x) (fun x _ => Qref x) (fun x _ => Rref x) (fun x _ => Cref x) ∧
+      Cref 0 = Cₒ ∧ Pref L₀ = P₁ ∧ Pref 0 = P₀) :
+    { isSolution : (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) →
+        (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → Prop //
+      ∀ P Q R C : ℝ → ℝ → ℝ, isSolution P Q R C ↔
+        SatisfiesBalances μ α L L₀ Rₒ Vmax KM κ Pₑ β Cₑ hμ
+          (lt_of_lt_of_le hL hLL₀) P Q R C ∧
+        ∀ t : ℝ, C 0 t = Cₒ ∧ P L₀ t = P₁ ∧
+          P 0 t = P₀ + K₁ * Real.tanh (K₂ * (Cref L - C L (t - τ))) }
+
+end WantedExt.Biology.TubuloglomerularFeedbackWanted

@@ -137,13 +137,26 @@ theorem form_sub_one_self_nonneg {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) {P :
   linarith [show π x * P x y * (f x - f y) * (f x - f y) =
     π x * P x y * ((f x - f y) * (f x - f y)) by ring]
 
+/-- If `E ≥ 0` and `Q ≥ 0`, then `0` is a lower bound of the ratios `E f / Q f` with `Q f ≠ 0`. -/
+private theorem zero_mem_lowerBounds_div_image {α : Type*} {E Q : α → ℝ} (hE : ∀ f, 0 ≤ E f)
+    (hQ : ∀ f, 0 ≤ Q f) : (0 : ℝ) ∈ lowerBounds ((fun f => E f / Q f) '' {f | Q f ≠ 0}) := by
+  rintro _ ⟨f, -, rfl⟩
+  exact div_nonneg (hE f) (hQ f)
+
 /-- **The spectral gap is nonnegative** for a probability vector `π` and a stochastic `P`. -/
 theorem spectralGap_nonneg {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) (hπ1 : ∑ x, π x = 1)
     {P : Matrix S S ℝ} (hP : ∀ x y, 0 ≤ P x y) (hrow : ∀ x, ∑ y, P x y = 1) :
-    0 ≤ spectralGap π hπ hπ1 P := by
-  refine Real.sInf_nonneg ?_
-  rintro _ ⟨f, -, rfl⟩
-  exact div_nonneg (form_sub_one_self_nonneg hπ hP hrow f) (weightedVariance_nonneg hπ f)
+    0 ≤ spectralGap π hπ hπ1 P :=
+  Real.sInf_nonneg (zero_mem_lowerBounds_div_image (form_sub_one_self_nonneg hπ hP hrow)
+    (weightedVariance_nonneg hπ))
+
+/-- If `E ≥ 0` and `Q ≥ 0`, then `sInf {E g / Q g | Q g ≠ 0} * Q f ≤ E f` for every `f`. -/
+private theorem sInf_div_image_mul_le {α : Type*} {E Q : α → ℝ} (hE : ∀ f, 0 ≤ E f)
+    (hQ : ∀ f, 0 ≤ Q f) (f : α) : sInf ((fun g => E g / Q g) '' {g | Q g ≠ 0}) * Q f ≤ E f := by
+  by_cases hv : Q f = 0
+  · rw [hv, mul_zero]; exact hE f
+  · rw [← le_div_iff₀ (lt_of_le_of_ne (hQ f) (Ne.symm hv))]
+    exact csInf_le ⟨0, zero_mem_lowerBounds_div_image hE hQ⟩ ⟨f, hv, rfl⟩
 
 /-- **Poincaré inequality with the spectral gap.** If `π` is a probability vector, `P ≥ 0` and
 the rows of `P` sum to `1`, then `λ(P, π) Var_π(f) ≤ E(f, f)` for every `f` (P. Diaconis and
@@ -152,16 +165,8 @@ constant). -/
 theorem spectralGap_mul_weightedVariance_le {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x)
     (hπ1 : ∑ x, π x = 1) {P : Matrix S S ℝ} (hP : ∀ x y, 0 ≤ P x y)
     (hrow : ∀ x, ∑ y, P x y = 1) (f : S → ℝ) :
-    spectralGap π hπ hπ1 P * weightedVariance π f ≤ form π (P - 1) f f := by
-  by_cases hv : weightedVariance π f = 0
-  · rw [hv, mul_zero]; exact form_sub_one_self_nonneg hπ hP hrow f
-  · have hvpos : 0 < weightedVariance π f :=
-      lt_of_le_of_ne (weightedVariance_nonneg hπ f) (Ne.symm hv)
-    have hle : spectralGap π hπ hπ1 P ≤ form π (P - 1) f f / weightedVariance π f := by
-      refine csInf_le ⟨0, ?_⟩ ⟨f, hv, rfl⟩
-      rintro _ ⟨g, -, rfl⟩
-      exact div_nonneg (form_sub_one_self_nonneg hπ hP hrow g) (weightedVariance_nonneg hπ g)
-    rwa [le_div_iff₀ hvpos] at hle
+    spectralGap π hπ hπ1 P * weightedVariance π f ≤ form π (P - 1) f f :=
+  sInf_div_image_mul_le (form_sub_one_self_nonneg hπ hP hrow) (weightedVariance_nonneg hπ) f
 
 /-- **Poincaré constants bound the spectral gap from below.** For a probability vector `π`, if
 some function has nonzero variance and `c Var_π(f) ≤ E(f, f)` for every `f`, then `c ≤ λ(P, π)`
@@ -288,24 +293,15 @@ theorem entropyFunctional_nonneg {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) (hπ
 theorem logSobolevConstant_mul_entropyFunctional_le {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x)
     (hπ1 : ∑ x, π x = 1)
     {P : Matrix S S ℝ} (hP : ∀ x y, 0 ≤ P x y) (hrow : ∀ x, ∑ y, P x y = 1) (f : S → ℝ) :
-    logSobolevConstant π hπ hπ1 P * entropyFunctional π f ≤ form π (P - 1) f f := by
-  by_cases hv : entropyFunctional π f = 0
-  · rw [hv, mul_zero]; exact form_sub_one_self_nonneg hπ hP hrow f
-  · have hpos : 0 < entropyFunctional π f :=
-      lt_of_le_of_ne (entropyFunctional_nonneg hπ hπ1 f) (Ne.symm hv)
-    have hle : logSobolevConstant π hπ hπ1 P ≤ form π (P - 1) f f / entropyFunctional π f := by
-      refine csInf_le ⟨0, ?_⟩ ⟨f, hv, rfl⟩
-      rintro _ ⟨g, -, rfl⟩
-      exact div_nonneg (form_sub_one_self_nonneg hπ hP hrow g) (entropyFunctional_nonneg hπ hπ1 g)
-    rwa [le_div_iff₀ hpos] at hle
+    logSobolevConstant π hπ hπ1 P * entropyFunctional π f ≤ form π (P - 1) f f :=
+  sInf_div_image_mul_le (form_sub_one_self_nonneg hπ hP hrow) (entropyFunctional_nonneg hπ hπ1) f
 
 /-- **The log-Sobolev constant is nonnegative** for a probability vector `π` and a stochastic
 `P`. -/
 theorem logSobolevConstant_nonneg {π : S → ℝ} (hπ : ∀ x, 0 ≤ π x) (hπ1 : ∑ x, π x = 1)
     {P : Matrix S S ℝ} (hP : ∀ x y, 0 ≤ P x y) (hrow : ∀ x, ∑ y, P x y = 1) :
-    0 ≤ logSobolevConstant π hπ hπ1 P := by
-  refine Real.sInf_nonneg ?_
-  rintro _ ⟨f, -, rfl⟩
-  exact div_nonneg (form_sub_one_self_nonneg hπ hP hrow f) (entropyFunctional_nonneg hπ hπ1 f)
+    0 ≤ logSobolevConstant π hπ hπ1 P :=
+  Real.sInf_nonneg (zero_mem_lowerBounds_div_image (form_sub_one_self_nonneg hπ hP hrow)
+    (entropyFunctional_nonneg hπ hπ1))
 
 end MathlibExt.Probability.DirichletForm

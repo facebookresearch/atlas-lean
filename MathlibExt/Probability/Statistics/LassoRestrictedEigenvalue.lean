@@ -146,6 +146,23 @@ private lemma noise_le (X : Matrix (Fin n) ι ℝ) (w : Fin n → ℝ) (Δ : ι 
       rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / n)]; ring
     _ ≤ ν * |Δ j| := by gcongr; exact hν j
 
+omit [DecidableEq ι] in
+/-- The basic inequality from a comparison of residuals: if `y = X θ* + w` and
+`(1/(2n)) ‖y - X (θ* + Δ)‖₂² ≤ (1/(2n)) ‖y - X θ*‖₂² + c`, then
+`(1/n) ‖X Δ‖₂² ≤ 2 ⟨Xᵀ w / n, Δ⟩ + 2 c`. -/
+private lemma pred_le_of_rss_le (X : Matrix (Fin n) ι ℝ) (θs Δ : ι → ℝ) (w : Fin n → ℝ) {c : ℝ}
+    (hopt : (1 / (2 * (n : ℝ))) * ∑ i, ((X *ᵥ θs + w) i - (X *ᵥ (θs + Δ)) i) ^ 2 ≤
+      (1 / (2 * (n : ℝ))) * ∑ i, ((X *ᵥ θs + w) i - (X *ᵥ θs) i) ^ 2 + c) :
+    (1 / n) * ∑ i, (X *ᵥ Δ) i ^ 2 ≤ 2 * ((1 / n) * ∑ j, (Xᵀ *ᵥ w) j * Δ j) + 2 * c := by
+  rw [rss_expand] at hopt
+  have hself : ∀ i, ((X *ᵥ θs + w) i - (X *ᵥ θs) i) ^ 2 = w i ^ 2 := by
+    intro i; simp
+  simp_rw [hself] at hopt
+  have hn : (1 / (2 * (n : ℝ))) = (1 / 2) * (1 / n) := by
+    rw [one_div_mul_one_div]
+  rw [hn] at hopt
+  linarith
+
 /-- **Basic inequality for the Lagrangian Lasso** (Hastie, Tibshirani and Wainwright,
 *Statistical Learning with Sparsity*, 2015, Lemma 11.1 and the first inequality of (11.23)).
 Let `y = X θ* + w` with `θ*` vanishing off `S`, let `lam > 0` with `|(Xᵀ w) j| / n ≤ lam / 2`
@@ -161,32 +178,45 @@ theorem lasso_basic_inequality (X : Matrix (Fin n) ι ℝ) (S : Finset ι) (θs 
   set Δ := θhat - θs with hΔ
   have hθhat : θhat = θs + Δ := by rw [hΔ]; abel
   unfold lassoObjective at hopt
-  rw [hθhat, rss_expand] at hopt
-  have hself : ∀ i, ((X *ᵥ θs + w) i - (X *ᵥ θs) i) ^ 2 = w i ^ 2 := by
-    intro i; simp
-  simp_rw [hself] at hopt
-  have hdec := l1_decomp S θs Δ hsupp
+  rw [hθhat] at hopt
+  -- `Q / (2n) ≤ G / n + lam (‖θ*‖₁ - ‖θ̂‖₁)`.
+  have key := pred_le_of_rss_le X θs Δ w (c := lam * (∑ j, |θs j| - ∑ j, |(θs + Δ) j|))
+    (by linarith)
+  have hdec : lam * (∑ j, |θs j| - ∑ j, |(θs + Δ) j|) ≤
+      lam * (∑ j ∈ S, |Δ j| - ∑ j ∈ Sᶜ, |Δ j|) :=
+    mul_le_mul_of_nonneg_left (l1_decomp S θs Δ hsupp) hlam.le
   have hnz := noise_le X w Δ hnoise
   rw [sum_abs_split S Δ] at hnz
   set A := ∑ j ∈ S, |Δ j|
   set B := ∑ j ∈ Sᶜ, |Δ j|
   set Q := ∑ i, (X *ᵥ Δ) i ^ 2
-  set G := ∑ j, (Xᵀ *ᵥ w) j * Δ j
   have hQ : 0 ≤ Q := sum_nonneg fun i _ => sq_nonneg _
-  have hθl1 : ∑ j, |(θs + Δ) j| = ∑ j, |θs j + Δ j| := rfl
-  rw [hθl1] at hopt
-  -- `Q / (2n) ≤ G / n + lam (‖θ*‖₁ - ‖θ̂‖₁)`.
-  have key : (1 / n) * Q ≤ 2 * ((1 / n) * G) + 2 * lam * (A - B) := by
-    have hn : (1 / (2 * (n : ℝ))) = (1 / 2) * (1 / n) := by
-      rw [one_div_mul_one_div]
-    rw [hn] at hopt
-    nlinarith [hdec, hlam]
   have hQn : 0 ≤ (1 / (n : ℝ)) * Q := mul_nonneg (by positivity) hQ
   refine ⟨?_, ?_⟩
   · change B ≤ 3 * A
     nlinarith
   · -- `(1/n) Q ≤ lam (3A - B) ≤ 3 lam A`.
     have hB : 0 ≤ B := sum_nonneg fun _ _ => abs_nonneg _
+    nlinarith
+
+omit [DecidableEq ι] in
+/-- From the restricted eigenvalue inequality to an `ℓ₂` bound: if `κ > 0`, `c ≥ 0` and
+`κ ‖Δ‖₂² ≤ c ‖Δ_S‖₁`, then `‖Δ‖₂ ≤ (c / κ) √|S|`. -/
+private lemma l2_le_of_sq_le {κ c : ℝ} (hκ : 0 < κ) (hc : 0 ≤ c) (S : Finset ι) (Δ : ι → ℝ)
+    (h : κ * ∑ j, Δ j ^ 2 ≤ c * ∑ j ∈ S, |Δ j|) :
+    Real.sqrt (∑ j, Δ j ^ 2) ≤ c / κ * Real.sqrt S.card := by
+  set r := Real.sqrt (∑ j, Δ j ^ 2) with hr
+  have hr0 : 0 ≤ r := Real.sqrt_nonneg _
+  have hrsq : r ^ 2 = ∑ j, Δ j ^ 2 := Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)
+  have hCS := sum_abs_le_sqrt_card_mul S Δ
+  rw [← hr] at hCS
+  -- `κ r² ≤ c ‖Δ_S‖₁ ≤ c √s r`.
+  have h1 : κ * r ^ 2 ≤ c * (Real.sqrt S.card * r) := by
+    rw [hrsq]
+    exact h.trans (by gcongr)
+  rcases hr0.eq_or_lt with h0 | hpos
+  · rw [← h0]; positivity
+  · rw [div_mul_eq_mul_div, le_div_iff₀ hκ]
     nlinarith
 
 /-- **ℓ₂-error bound for the Lagrangian Lasso** (Hastie, Tibshirani and Wainwright, *Statistical
@@ -205,22 +235,10 @@ theorem lasso_l2_error_le (X : Matrix (Fin n) ι ℝ) (S : Finset ι) (θs θhat
   obtain ⟨hcone, hpred⟩ := lasso_basic_inequality X S θs θhat w hlam hsupp hnoise (hmin θs)
   obtain ⟨hκ, hre⟩ := hRE
   set Δ := θhat - θs
-  set r := Real.sqrt (∑ j, Δ j ^ 2) with hr
-  have hr0 : 0 ≤ r := Real.sqrt_nonneg _
-  have hrsq : r ^ 2 = ∑ j, Δ j ^ 2 := Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)
-  have hCS := sum_abs_le_sqrt_card_mul S Δ
-  rw [← hr] at hCS
-  -- `κ r² ≤ (1/n) ‖XΔ‖² ≤ 3 lam ‖Δ_S‖₁ ≤ 3 lam √s r`.
-  have h1 : κ * r ^ 2 ≤ 3 * lam * (Real.sqrt S.card * r) := by
-    rw [hrsq]
-    calc κ * ∑ j, Δ j ^ 2 ≤ _ := hre Δ hcone
-      _ ≤ _ := hpred
-      _ ≤ _ := by gcongr
-  change r ≤ _
-  rcases hr0.eq_or_lt with h0 | hpos
-  · rw [← h0]; positivity
-  · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hκ]
-    nlinarith
+  -- `κ ‖Δ‖₂² ≤ (1/n) ‖XΔ‖² ≤ 3 lam ‖Δ_S‖₁`.
+  calc Real.sqrt (∑ j, (θhat j - θs j) ^ 2) ≤ 3 * lam / κ * Real.sqrt S.card :=
+        l2_le_of_sq_le hκ (by positivity) S Δ ((hre Δ hcone).trans hpred)
+    _ = 3 / κ * Real.sqrt S.card * lam := by ring
 
 /-- **ℓ₂-error bound for the constrained Lasso** (Hastie, Tibshirani and Wainwright,
 *Statistical Learning with Sparsity*, 2015, Theorem 11.1(a); Wainwright, *High-Dimensional
@@ -242,10 +260,9 @@ theorem constrainedLasso_l2_error_le (X : Matrix (Fin n) ι ℝ) (S : Finset ι)
   set Δ := θhat - θs with hΔ
   have hθhat : θhat = θs + Δ := by rw [hΔ]; abel
   have hopt := hmin θs le_rfl
-  rw [hθhat, rss_expand] at hopt
-  have hself : ∀ i, ((X *ᵥ θs + w) i - (X *ᵥ θs) i) ^ 2 = w i ^ 2 := by
-    intro i; simp
-  simp_rw [hself] at hopt
+  rw [hθhat] at hopt
+  -- Basic inequality: `(1/n) Q ≤ 2 (1/n) G`.
+  have key := pred_le_of_rss_le X θs Δ w (c := 0) (by linarith)
   have hdec := l1_decomp S θs Δ hsupp
   have hnz := noise_le X w Δ hnoise
   rw [sum_abs_split S Δ] at hnz
@@ -254,41 +271,25 @@ theorem constrainedLasso_l2_error_le (X : Matrix (Fin n) ι ℝ) (S : Finset ι)
   set A := ∑ j ∈ S, |Δ j|
   set B := ∑ j ∈ Sᶜ, |Δ j|
   set Q := ∑ i, (X *ᵥ Δ) i ^ 2
-  set G := ∑ j, (Xᵀ *ᵥ w) j * Δ j
   have hQ : 0 ≤ Q := sum_nonneg fun i _ => sq_nonneg _
   have hQn : 0 ≤ (1 / (n : ℝ)) * Q := mul_nonneg (by positivity) hQ
   have hBA : B ≤ A := by linarith
   have hcone : Δ ∈ cone S 1 := by
     change B ≤ 1 * A
     linarith
-  -- Basic inequality: `(1/n) Q ≤ 2 (1/n) G`.
-  have key : (1 / n) * Q ≤ 2 * ((1 / n) * G) := by
-    have hn : (1 / (2 * (n : ℝ))) = (1 / 2) * (1 / n) := by
-      rw [one_div_mul_one_div]
-    rw [hn] at hopt
-    nlinarith
   rcases isEmpty_or_nonempty ι with hι | ⟨⟨j0⟩⟩
   · have hS : S = ∅ := Finset.eq_empty_of_isEmpty S
     simp [hS]
   have hν0 : 0 ≤ ν := le_trans (by positivity) (hnoise j0)
-  set r := Real.sqrt (∑ j, Δ j ^ 2) with hr
-  have hr0 : 0 ≤ r := Real.sqrt_nonneg _
-  have hrsq : r ^ 2 = ∑ j, Δ j ^ 2 := Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)
-  have hCS := sum_abs_le_sqrt_card_mul S Δ
-  rw [← hr] at hCS
-  -- `κ r² ≤ (1/n) Q ≤ 2 ν (A + B) ≤ 4 ν A ≤ 4 ν √s r`.
-  have h1 : κ * r ^ 2 ≤ 4 * ν * (Real.sqrt S.card * r) := by
-    rw [hrsq]
+  -- `κ ‖Δ‖₂² ≤ (1/n) Q ≤ 2 ν (A + B) ≤ 4 ν A`.
+  have h1 : κ * ∑ j, Δ j ^ 2 ≤ 4 * ν * A := by
     have hA : 0 ≤ A := sum_nonneg fun _ _ => abs_nonneg _
     calc κ * ∑ j, Δ j ^ 2 ≤ (1 / n) * Q := hre Δ hcone
       _ ≤ 2 * (ν * (A + B)) := by linarith
       _ ≤ 4 * ν * A := by nlinarith
-      _ ≤ _ := by gcongr
-  change r ≤ _
-  rcases hr0.eq_or_lt with h0 | hpos
-  · rw [← h0]; positivity
-  · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hκ]
-    nlinarith
+  calc Real.sqrt (∑ j, (θhat j - θs j) ^ 2) ≤ 4 * ν / κ * Real.sqrt S.card :=
+        l2_le_of_sq_le hκ (by linarith) S Δ h1
+    _ = 4 / κ * Real.sqrt S.card * ν := by ring
 
 omit [DecidableEq ι] in
 /-- **Slow rate for the Lasso prediction error, constant 3** (a sharpening proved here of
@@ -312,23 +313,17 @@ theorem lasso_prediction_error_le_three (X : Matrix (Fin n) ι ℝ) (θs θhat :
   set Δ := θhat - θs with hΔ
   have hθhat : θhat = θs + Δ := by rw [hΔ]; abel
   unfold lassoObjective at hopt
-  rw [hθhat, rss_expand] at hopt
-  have hself : ∀ i, ((X *ᵥ θs + w) i - (X *ᵥ θs) i) ^ 2 = w i ^ 2 := by
-    intro i; simp
-  simp_rw [hself] at hopt
+  rw [hθhat] at hopt
+  have key := pred_le_of_rss_le X θs Δ w (c := lam * (∑ j, |θs j| - ∑ j, |(θs + Δ) j|))
+    (by linarith)
   have hnz := noise_le X w Δ hnoise
-  have htri : ∑ j, |Δ j| ≤ ∑ j, |θs j + Δ j| + ∑ j, |θs j| := by
+  have htri : ∑ j, |Δ j| ≤ ∑ j, |(θs + Δ) j| + ∑ j, |θs j| := by
     rw [← sum_add_distrib]
     refine sum_le_sum fun j _ => ?_
     calc |Δ j| = |(θs j + Δ j) + (-θs j)| := by ring_nf
       _ ≤ |θs j + Δ j| + |-θs j| := abs_add_le _ _
       _ = |θs j + Δ j| + |θs j| := by rw [abs_neg]
-  have hθl1 : ∑ j, |(θs + Δ) j| = ∑ j, |θs j + Δ j| := rfl
-  rw [hθl1] at hopt
-  have hn : (1 / (2 * (n : ℝ))) = (1 / 2) * (1 / n) := by
-    rw [one_div_mul_one_div]
-  rw [hn] at hopt
-  have hθh : 0 ≤ ∑ j, |θs j + Δ j| := sum_nonneg fun _ _ => abs_nonneg _
+  have hθh : 0 ≤ ∑ j, |(θs + Δ) j| := sum_nonneg fun _ _ => abs_nonneg _
   nlinarith [mul_le_mul_of_nonneg_left htri hlam, mul_nonneg hlam hθh]
 
 omit [DecidableEq ι] in
@@ -359,28 +354,15 @@ theorem lasso_prediction_error_le_fast (X : Matrix (Fin n) ι ℝ) (S : Finset �
   obtain ⟨hcone, hpred⟩ := lasso_basic_inequality X S θs θhat w hlam hsupp hnoise (hmin θs)
   obtain ⟨hκ, hre⟩ := hRE
   set Δ := θhat - θs
-  set P := (1 / (n : ℝ)) * ∑ i, (X *ᵥ Δ) i ^ 2 with hP
-  have hP0 : 0 ≤ P := mul_nonneg (by positivity) (sum_nonneg fun _ _ => sq_nonneg _)
-  set r := Real.sqrt (∑ j, Δ j ^ 2) with hr
-  have hrsq : r ^ 2 = ∑ j, Δ j ^ 2 := Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)
+  set P := (1 / (n : ℝ)) * ∑ i, (X *ᵥ Δ) i ^ 2
+  have hr := l2_le_of_sq_le hκ (by positivity) S Δ ((hre Δ hcone).trans hpred)
   have hCS := sum_abs_le_sqrt_card_mul S Δ
-  rw [← hr] at hCS
-  have hsq : Real.sqrt S.card ^ 2 = S.card := Real.sq_sqrt (Nat.cast_nonneg _)
-  -- `P ≤ 3 lam √s r` and `κ r² ≤ P`, hence `P² ≤ 9 lam² s r² ≤ 9 lam² s P / κ`.
-  have h1 : P ≤ 3 * lam * (Real.sqrt S.card * r) :=
-    hpred.trans (by gcongr)
-  have h2 : κ * r ^ 2 ≤ P := by rw [hrsq]; exact hre Δ hcone
-  have h3 : P ^ 2 ≤ 9 * lam ^ 2 * S.card * r ^ 2 := by
-    calc P ^ 2 ≤ (3 * lam * (Real.sqrt S.card * r)) ^ 2 := pow_le_pow_left₀ hP0 h1 2
-      _ = 9 * lam ^ 2 * Real.sqrt S.card ^ 2 * r ^ 2 := by ring
-      _ = 9 * lam ^ 2 * S.card * r ^ 2 := by rw [hsq]
-  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hκ]
-  rcases hP0.eq_or_lt with h0 | hpos
-  · rw [← h0, zero_mul]; positivity
-  · have h4 : P ^ 2 * κ ≤ 9 * lam ^ 2 * S.card * P := by
-      have hs : (0 : ℝ) ≤ 9 * lam ^ 2 * S.card := by positivity
-      nlinarith [mul_le_mul_of_nonneg_left h2 hs]
-    nlinarith
+  -- `P ≤ 3 lam ‖Δ_S‖₁ ≤ 3 lam √s ‖Δ‖₂ ≤ 3 lam √s (3 lam / κ) √s`.
+  calc P ≤ 3 * lam * ∑ j ∈ S, |Δ j| := hpred
+    _ ≤ 3 * lam * (Real.sqrt S.card * Real.sqrt (∑ j, Δ j ^ 2)) := by gcongr
+    _ ≤ 3 * lam * (Real.sqrt S.card * (3 * lam / κ * Real.sqrt S.card)) := by gcongr
+    _ = 9 / κ * Real.sqrt S.card ^ 2 * lam ^ 2 := by ring
+    _ = 9 / κ * S.card * lam ^ 2 := by rw [Real.sq_sqrt (Nat.cast_nonneg _)]
 
 end
 

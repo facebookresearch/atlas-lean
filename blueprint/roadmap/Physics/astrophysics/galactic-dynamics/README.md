@@ -7,3 +7,5 @@ Gravitational fields and equilibria of galaxies: rotation curves of spherical an
 - [The Mestel disk has a flat rotation curve](mestel-disk.md)
 - [The spherical Jeans equation and the mass estimator](spherical-jeans-equation-and-mass-estimator.md)
 - [Jeans instability of a uniform self-gravitating medium](jeans-instability-of-a-uniform-medium.md)
+- [Jeans Plane Wave](jeans-plane-wave.md)
+- [Jeans Plane Wave Solves](jeans-plane-wave-solves.md)
