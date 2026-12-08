@@ -33,9 +33,10 @@ Haldane's map function: with no crossover interference the number of crossovers 
 of map length `d` Morgans is Poisson with mean `d`, and the two ends recombine iff the number of
 crossovers is odd, so `r = P(Poisson(d) is odd) = (1 - e^{-2d}) / 2`.
 
-Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` solves Kosambi's differential equation
-`r_K' = 1 - 4 r_K²`, and it satisfies Zhao and Speed's conditions for a map function: `r_K(0) = 0`,
-`r_K' ≥ 0`, `r_K'(0) = 1`, `r_K'' ≤ 0` on `[0, ∞)` and `r_K(d) → 1/2` as `d → ∞`.
+Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)`, introduced by Kosambi (1944), as stated in
+Kivikoski, Rastas, Löytynoja and Merilä (2023), satisfies `r_K' = 1 - 4 r_K²`, `r_K(0) = 0`,
+`r_K' ≥ 0`, `r_K'(0) = 1`, `r_K'' ≤ 0` on `[0, ∞)` and `r_K(d) → 1/2` as `d → ∞`; these properties
+are derived here.
 
 ## Main results
 
@@ -49,15 +50,15 @@ Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` solves Kosambi's differenti
 * `haldane_lt_half`, `tendsto_haldane_atTop`, `haldane_neg_half_log`, `neg_half_log_haldane`:
   `r < 1/2`, `r → 1/2` as `d → ∞`, and the inverse map `d = -½ log(1 - 2r)`.
 * `kosambiMapFunction`, `hasDerivAt_kosambiMapFunction`, `kosambiMapFunction_conditions`:
-  Kosambi's map function, its differential equation, and Zhao and Speed's conditions.
+  Kosambi's map function, the differential equation `r_K' = 1 - 4 r_K²` that it satisfies, and its
+  shape: non-decreasing from `0` with slope `1`, concave on `[0, ∞)`, with limit `1/2`.
 
 ## References
 
 * J. B. S. Haldane, *The combination of linkage values, and the calculation of distances
   between the loci of linked factors*, J. Genet. 8 (1919), 299–309.
-* D. D. Kosambi, *The estimation of map distances from recombination values*, Ann. Eugenics 12
-  (1944), 172–175.
-* H. Zhao and T. P. Speed, *On genetic map functions*, Genetics 142 (1996), 1369–1377.
+* M. Kivikoski, P. Rastas, A. Löytynoja and J. Merilä, *Predicting recombination frequency from
+  map distance*, Heredity 130 (2023), 114–121, for Kosambi's map function.
 -/
 
 @[expose] public section
@@ -285,16 +286,16 @@ private theorem tanh_eq_one_sub_div (x : ℝ) :
   rw [Real.tanh_eq, div_eq_div_iff (by positivity) (by positivity), h2]
   linear_combination (2 * exp (-x)) * h1
 
-/-- **Kosambi's map function solves Kosambi's differential equation.** For every map distance
-`d`, Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) has the derivative
+/-- **The differential equation of Kosambi's map function.** For every map distance `d`,
+Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) has the derivative
 `r_K'(d) = 1 - 4 r_K(d)²` at `d`.
 
-Source's version: for map distances `d ≥ 0`, with the derivative at `d = 0` taken from the right.
-
-Source: D. D. Kosambi, "The estimation of map distances from recombination values", Annals of
-Eugenics 12 (1944), 172–175, https://doi.org/10.1111/j.1469-1809.1943.tb02321.x: p. 172, the
-equation `dy/dx = 1 - 4y²` (5) for the recombination fraction `y` of an interval of map distance
-`x`, and p. 173, its solution `2y = tanh 2x` (6). -/
+Source: derived here, from `tanh' = 1 - tanh²`, for Kosambi's map function, introduced by
+D. D. Kosambi (1944), as stated in M. Kivikoski, P. Rastas, A. Löytynoja and J. Merilä,
+"Predicting recombination frequency from map distance", Heredity 130 (2023), 114–121,
+https://doi.org/10.1038/s41437-022-00585-3, Materials and methods, "Performance assessment of
+functions": `r = (1/2) tanh 2d`, with `r` the recombination frequency and `d` the map distance in
+Morgans. -/
 theorem hasDerivAt_kosambiMapFunction (d : ℝ) :
     HasDerivAt kosambiMapFunction (1 - 4 * kosambiMapFunction d ^ 2) d := by
   have h : HasDerivAt kosambiMapFunction
@@ -309,13 +310,11 @@ function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) and its derivative
 differentiable, and `r_K(0) = 0`, `r_K'(d) ≥ 0` for every `d`, `r_K'(0) = 1`, `r_K''(d) ≤ 0` for
 every `d ≥ 0`, and `r_K(d) → 1 / 2` as `d → ∞`.
 
-Source's version: for a function on `[0, ∞)`, with `r_K'(d) ≥ 0` for `d ≥ 0` and the derivatives
-at `d = 0` taken from the right.
-
-Source: H. Zhao and T. P. Speed, "On genetic map functions", Genetics 142 (1996), 1369–1377,
-https://doi.org/10.1093/genetics/142.4.1369: p. 1371, condition (A), (A1)–(A5); p. 1372, the
-Kosambi map function, its first and second derivatives, and the statement that it satisfies
-condition (A). -/
+Source: derived here, from `r_K' = 1 - 4 r_K²` and `tanh x = (1 - e^{-2x}) / (1 + e^{-2x})`, for
+Kosambi's map function, introduced by D. D. Kosambi (1944), as stated in M. Kivikoski, P. Rastas,
+A. Löytynoja and J. Merilä, "Predicting recombination frequency from map distance", Heredity 130
+(2023), 114–121, https://doi.org/10.1038/s41437-022-00585-3, Materials and methods, "Performance
+assessment of functions". -/
 theorem kosambiMapFunction_conditions :
     Differentiable ℝ kosambiMapFunction ∧ Differentiable ℝ (deriv kosambiMapFunction) ∧
       kosambiMapFunction 0 = 0 ∧ (∀ d, 0 ≤ deriv kosambiMapFunction d) ∧
