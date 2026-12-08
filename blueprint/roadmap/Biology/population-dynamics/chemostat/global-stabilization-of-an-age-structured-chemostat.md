@@ -18,7 +18,7 @@ Assume (C): there is a constant $\phi > 1$ such that for all $S \in [S^*, S_{\ma
 
 $$ \Big(b - \frac{\lambda(b+D^*)}{2}\Big)\Big(\frac{\mu(S^*)}{\mu(S)} - 1\Big) + (1+\lambda)\frac{\lambda^2\phi(b+D^*)^2}{4D^*}\Big(\frac{\mu(S^*)}{\mu(S)} - 1\Big)^2 < D^*\Big(1 - \frac{1}{4(1+\lambda)\phi}\Big) $$
 
-(the source's (30)); when $\gamma = 0$, so $\lambda = 0$, it is equivalent to $p_0\mu(S) > b$ on $[S^*, S_{\mathrm{in}}]$.
+(the source's (30)).
 
 **Theorem.** Under (B) and (C), for every $\delta > 0$ and $\alpha \in [0,1)$ the feedback
 
@@ -26,13 +26,9 @@ $$ D(X,S) = \frac{D^*\mu(S)X}{\mu(S^*)X^*} + \frac{\delta}{\mu(S^*)^{1+\alpha}}\
 
 globally asymptotically stabilizes $(X^*, Y^*, S^*)$ on $(0,\infty)^2\times(0,S_{\mathrm{in}})$, and locally exponentially if $\alpha > 0$ and $\lambda > 0$. The feedback does not use the birth activity $Y$.
 
-## Depends on
+## Remarks
 
-- [Global feedback stabilization of the chemostat with mortality](global-feedback-stabilization-of-the-chemostat-with-mortality.md)
-
-## Expansion
-
-Differentiating $X$ and $Y$ along the McKendrick equation and using the boundary condition produces terms $\int (q' - \beta q) f$ and $\int(k' - \beta k) f$; the exponential forms in (B) make these equal to $-bX$ and $\gamma X - bY$, which closes the moments into a three-dimensional ODE. Logarithmic coordinates map the open state space onto $\mathbb{R}^3$, and a control Lyapunov function analogous to the lumped case, with an extra term for the ratio $Y/X$, yields global attractivity under (C).
+The source's claims beyond the statement above. "When $\lambda = 0$ (i.e when $\gamma = 0$; recall (29)), by using (24) we conclude that assumption (C) is equivalent to the requirement that the inequality $p_0\mu(S) > b$ holds for all $S \in [S^*, S_{\text{in}}]$." (Karafyllis, Loko, Krstić and Chaillet, arXiv:2502.09310, Section 3, after (30).)
 
 ## Sources
 
