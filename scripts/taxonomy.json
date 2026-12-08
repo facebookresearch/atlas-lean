@@ -25952,6 +25952,7 @@
   "WantedExt/Biology/UniformizationStabilityWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/UniversalTreeBasedNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/UniversalTreeSetWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
+  "WantedExt/Biology/VBQTLJointModelWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "Hidden-factor models for gene-expression association"},
   "WantedExt/Biology/VaccineEfficacyBetaBinomialWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "WantedExt/Biology/VariableOrderDeBruijnWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
   "WantedExt/Biology/VarianceMeanAutoregulationWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Intrinsic and extrinsic gene expression noise"},
