@@ -25686,6 +25686,7 @@
   "WantedExt/Biology/SpikeAndSlabELBOWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/SplitSumWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/StandardizedRiskDifferenceWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions", "folder": "scale-dependence-of-gene-environment-interactions"},
+  "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static 3,500 kcal per pound rule"},
   "WantedExt/Biology/StationaryCumulantsWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
