@@ -2,4 +2,5 @@
 
 Null distributions for scores comparing transcription-factor binding at the reference and alternative alleles of a single-nucleotide variant.
 
-- [Laplace null of the maximal differential binding score](laplace-null-of-the-maximal-differential-binding-score.md)
+- [Log-ratio of independent uniforms is Laplace](log-ratio-of-independent-uniforms-is-laplace.md)
+- [Law of the maximum of absolute Laplace variables](law-of-the-maximum-of-absolute-laplace-variables.md)
