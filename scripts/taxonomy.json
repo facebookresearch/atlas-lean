@@ -23360,6 +23360,7 @@
   "MathlibExt/Probability/ScottishBook126": {"to": "Probability/central-limit-theorems", "title": "Normalized sums with infinite variance"},
   "MathlibExt/Probability/ScottishBook17": {"to": "Probability/central-limit-theorems", "title": "Poisson's urn theorem and its converse"},
   "MathlibExt/Probability/ScottishBook38": {"to": "GraphTheory/random-graphs", "title": "Connectivity of random k-out graphs"},
+  "MathlibExt/Probability/SecretaryWithAdvice": {"to": "ComputerScience/online-algorithms", "title": "Secretary Problems with Advice"},
   "MathlibExt/Probability/SeededFiniteStateNoiselessGaussianLearner": {"to": "Probability/high-dimensional-probability", "title": "Noiseless Gaussian regression"},
   "MathlibExt/Probability/SeededGaussianRule": {"to": "Probability/high-dimensional-probability", "title": "Noiseless Gaussian regression"},
   "MathlibExt/Probability/ShortestPathCountPolynomial": {"to": "Probability/percolation", "title": "Shortest paths under independent edge retention"},
