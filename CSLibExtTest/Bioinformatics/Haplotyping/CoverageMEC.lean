@@ -17,7 +17,12 @@ namespace CSLibExtTest.Bioinformatics.Haplotyping.CoverageMEC
 open Cslib.Bioinformatics.Haplotyping.CoverageMEC
 
 /-- Row `0` is observed at sites `0` and `2` with a gap at `1`; row `1` only at site `1`. -/
-private def M : FragmentMatrix 2 3 := ![![some true, none, some false], ![none, some true, none]]
+private def M : FragmentMatrix 2 3 := fun r j =>
+  match r.val, j.val with
+  | 0, 0 => some true
+  | 0, 2 => some false
+  | 1, 1 => some true
+  | _, _ => none
 
 -- A row covers the gap between its observed sites.
 example : coveringRows M 1 = {0, 1} := by decide +kernel
