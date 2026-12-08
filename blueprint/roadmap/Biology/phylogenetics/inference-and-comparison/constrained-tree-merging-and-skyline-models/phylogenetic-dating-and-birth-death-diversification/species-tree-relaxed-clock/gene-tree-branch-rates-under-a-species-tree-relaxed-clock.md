@@ -10,13 +10,13 @@ $$r \;=\; \frac{\Sigma E(S)}{l} \;=\; c_g\,\frac{\sum_j R_j L_j}{\sum_j L_j},$$
 
 the total expected number of substitutions divided by the total length of the branch (New Approaches, "Species Tree Relaxed Clocks"). In the worked example of the source (Equation (7), Figure 1 and Table 1), a gene branch of duration $1.5$ that accumulates $0.00135$ expected substitutions per site across the species branches it traverses has rate $0.00135/1.5 = 0.0009$.
 
+## Depends on
+
+- [Gene-tree density under the multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+
 ## Expansion
 
 Within each species branch the substitution process runs at constant rate $c_g R_j$, so expected substitutions add over the segments of the gene branch, and dividing by duration gives the mean rate. The model uses one parameter per species branch shared by all loci, rather than one per branch of every gene tree, and the $R_j$ can follow any branch-rate prior (uncorrelated lognormal, uncorrelated exponential or random local clocks). Ignoring incomplete lineage sorting biases rate estimates: gene lineages coalesce deeper than speciation, which inflates the apparent lengths of short species branches, so concatenation infers spurious rate variation even from data simulated under a strict clock, whereas the species-tree relaxed clock recovers the true rates.
-
-Statement prerequisites:
-
-- [Gene-tree density under the multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
 
 ## Sources
 
