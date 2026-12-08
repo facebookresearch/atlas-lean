@@ -242,9 +242,9 @@ theorem not_concaveOn_nbKernelMean_zero {θ : ℝ} (hθ : 0 < θ) :
 
 /-! ### Strict concavity of the scalar kernel -/
 
-/-- **Strict concavity of the log-link negative binomial kernel.** The log-link kernel is strictly
-concave in `η` for `θ > 0` and `y > -θ` (every count `y ≥ 0`). (Proof: `hasDerivAt_nbKernel`,
-`hasDerivAt_nbScore` and `nbObsWeight_pos`.) -/
+/-- **Strict concavity of the log-link negative binomial kernel.** For $\theta > 0$ and
+$y > -\theta$ (every count), $\eta \mapsto y\eta - (y + \theta)\log(\theta + e^\eta)$ is strictly
+concave on $\mathbb{R}$. -/
 theorem strictConcaveOn_nbKernel {θ y : ℝ} (hθ : 0 < θ) (hy : -θ < y) :
     StrictConcaveOn ℝ Set.univ (nbKernel θ y) := by
   have hd : deriv (nbKernel θ y) = nbScore θ y :=

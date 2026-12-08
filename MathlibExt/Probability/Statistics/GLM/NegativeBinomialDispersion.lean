@@ -99,9 +99,11 @@ of the shape `θ` and the linear predictor `η` (mean `μ = e^η`):
 noncomputable def nbLogPmf (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, log (θ + j) - log (y ! : ℝ) + θ * log θ + nbKernel θ y η
 
-/-- **Shape score of a negative binomial count.** The score of one count with respect to the shape,
-`∂ nbLogPmf / ∂θ = ∑_{j<y} 1 / (θ + j) + log θ + 1 - log (θ + μ) - (y + θ) / (θ + μ)`
-with `μ = e^η` (for `θ > 0`: `hasFDerivAt_nbLogPmf`). -/
+/-- **Shape score of a negative binomial count.** For a shape $\theta$, a count $y$ and a linear
+predictor $\eta$, the score with respect to the shape is
+$\sum_{j<y}\frac1{\theta+j}+\log\theta+1-\log(\theta+\mu)-\frac{y+\theta}{\theta+\mu}$ with
+$\mu = e^\eta$. For any real $\theta$; real division and inversion use $x/0 = 0$ and $0^{-1} = 0$.
+Here $\log$ is the real logarithm extended by $\log 0 = 0$ and $\log x = \log|x|$ for $x < 0$. -/
 noncomputable def nbShapeScore (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, (θ + j)⁻¹ + log θ + 1 - log (θ + exp η) - (y + θ) / (θ + exp η)
 
@@ -112,9 +114,11 @@ it appears as a partial derivative in the companion results `hasFDerivAt_nbScore
 `hasFDerivAt_nbShapeScore`. -/
 noncomputable def nbCross (θ y η : ℝ) : ℝ := (y - exp η) * exp η / (θ + exp η) ^ 2
 
-/-- **Observed shape information of a negative binomial count.** The observed shape information of
-one count, `-∂² nbLogPmf / ∂θ² = ∑_{j<y} 1 / (θ + j)² - 1 / θ + 1 / (θ + μ) - (y - μ) / (θ + μ)²`
-with `μ = e^η` (for `θ > 0`: `hasFDerivAt_nbLogPmf`, `hasFDerivAt_nbShapeScore`). -/
+/-- **Observed shape information of a negative binomial count.** For a shape $\theta$, a count $y$
+and a linear predictor $\eta$, the observed shape information is
+$\sum_{j<y}\frac1{(\theta+j)^2}-\frac1\theta+\frac1{\theta+\mu}-\frac{y-\mu}{(\theta+\mu)^2}$ with
+$\mu = e^\eta$. For any real $\theta$; real division and inversion use $x/0 = 0$ and $0^{-1} = 0$.
+-/
 noncomputable def nbShapeObsInfo (θ : ℝ) (y : ℕ) (η : ℝ) : ℝ :=
   ∑ j ∈ range y, ((θ + j) ^ 2)⁻¹ - θ⁻¹ + (θ + exp η)⁻¹ - (y - exp η) / (θ + exp η) ^ 2
 
@@ -565,25 +569,12 @@ private lemma exists_sub_le_of_isCompact {Θ : Type*} [PseudoMetricSpace Θ] {M 
   have := isMaxOn_iff.1 hmax p ⟨hp, hpε⟩
   linarith
 
-/-- **Consistency of the joint negative binomial maximum-likelihood estimate.**
-
-Let `K` be a compact parameter set of pairs `(β, θ)` (the shape `θ` is estimated) and let `M` be a
-population criterion (typically the expected log mass function) such that
-
-* (positive shapes) every `p ∈ K` has `0 < p.2`: `nbLogPmf` is identified
-  with the negative-binomial log mass function only for `θ > 0`, so without
-  this the maximizer could lie at an invalid shape (e.g. `θ = 0`);
-* (continuity) `M` is continuous on `K`;
-* (identifiability) `p₀ ∈ K` is the unique maximizer of `M` on `K`;
-* (uniform law of large numbers) the averaged joint log-likelihood `nbAvgLogLik` converges to `M`
-  uniformly on `K` in probability;
-* (estimator) `p̂ n` lies in `K` with probability tending to one, and for every `δ > 0` its
-  averaged log-likelihood is at least the value at `p₀` minus `δ` with probability tending to one
-  (an exact maximizer over `K` qualifies).
-
-Then `p̂ n → p₀` in probability. The uniform law of large numbers and the identifiability of `p₀`
-are hypotheses. The probabilities of the possibly non-measurable events are
-outer measures, so no measurability of `p̂` is needed. -/
+/-- **Consistency of the joint negative binomial maximum-likelihood estimate.** Let $K$ be a compact
+set of pairs $(\beta, \theta)$, all with $\theta > 0$, and $M$ a criterion continuous on $K$ with
+unique maximizer $p_0 \in K$. Suppose the averaged joint negative binomial log-likelihood
+$\bar\ell_n$ of a sample converges to $M$ uniformly on $K$ in probability, and $\hat p_n \in K$ with
+probability tending to one with $P(\bar\ell_n(\hat p_n) < \bar\ell_n(p_0) - \delta) \to 0$ for every
+$\delta > 0$ (outer probabilities). Then $\hat p_n \to p_0$ in probability. -/
 theorem tendstoInMeasure_nbJointMLE {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (x : ℕ → Ω → κ → ℝ) (o : ℕ → Ω → ℝ) (y : ℕ → Ω → ℕ) {M : (κ → ℝ) × ℝ → ℝ}
     {K : Set ((κ → ℝ) × ℝ)} (hK : IsCompact K) (hM : ContinuousOn M K) {p₀ : (κ → ℝ) × ℝ}
