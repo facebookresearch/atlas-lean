@@ -8,8 +8,8 @@ reflective; a fully faithful right adjoint is additional data.
 
 ## Depends on
 
-- [Quasi-categories and inner horn fillers](../../../Topology/simplicial-homotopy-theory/quasi-category.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 - [Is Equivalence](../../../Topology/not-yet-classified/edge-equivalence/is-equivalence.md)
 
 ## Sources

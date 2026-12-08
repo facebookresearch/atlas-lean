@@ -2,12 +2,17 @@
 
 Monoidal categories equip a category with a tensor product and unit object, with braided and symmetric variants governing how tensor factors may be exchanged.
 
+## Further constructions and comparisons
+
 - [Ring object in a cartesian monoidal category](ring-object.md)
 - [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
 - [Monoidal closed category](monoidal-closed-category.md)
 
+- [Internal modules and scalar extension](internal-modules-and-scalar-extension/README.md)
+- [Closed monoidal categories and internal homs](closed-monoidal-categories-and-internal-homs/README.md)
 - [Coherence of pairings under compatible comparison maps](coherence-of-pairings-under-compatible-compariso/README.md)
 - [Extending traced functors along Int](extending-traced-functors-along-int/README.md)
+- [Finite power coordinates and strong monoidal functors](finite-power-coordinates-and-strong-monoidal-fun/README.md)
 - [Preorders and monotone relations](preorders-and-monotone-relations/README.md)
 - [Pushout-product and pullback-Hom conditions on morphism properties](pushout-product-and-pullback-hom-conditions-on-m/README.md)
 - [Relations with disjoint-union tensor](relations-with-disjoint-union-tensor/README.md)
@@ -21,12 +26,10 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Group objects](group-objects/README.md)
 - [Initial maps and the pushout-product](initial-maps-and-the-pushout-product/README.md)
 - [Tensor inverses are unique up to isomorphism in braided categories](nonempty-iso-of-tensor-iso-tensor-unit.md)
-- [The hom-equivalence of an adjunction with monoidal right adjoint is multiplicative](hom-equiv-mul.md)
 - [Categories of partitions](categories-of-partitions/README.md)
 
 - [Monoidal categories: a graduate reading guide](curriculum/README.md)
 
-## Further constructions and comparisons
 
 
 - [Higher algebra](higher-algebra/README.md)

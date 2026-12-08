@@ -16,7 +16,7 @@ of the universal formal law gives the atlas presentation.
 
 ## Proof depends on
 
-- [The Lazard coefficient quotient represents formal group laws](../../../Topology/algebraic-topology/complex-oriented-cohomology/formal-groups-and-orientations/lazard-universal-property.md)
+- [The Lazard coefficient quotient represents formal group laws](../../../Topology/algebraic-topology/complex-oriented-cohomology/bordism-orientations-and-realization/formal-groups-and-orientations/lazard-universal-property.md)
 
 ## Sources
 

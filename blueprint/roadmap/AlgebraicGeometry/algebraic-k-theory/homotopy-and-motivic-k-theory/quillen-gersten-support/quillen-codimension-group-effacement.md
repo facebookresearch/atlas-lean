@@ -1,10 +1,38 @@
 # Quillen codimension inclusions vanish on K-groups
 
-Let A be a semilocal localization at finitely many primes of a smooth finite-type algebra over any field. For p,n≥0, the inclusion M^(p+1)(A)→M^p(A) induces zero on Quillen K_n. This is a group-level assertion.
+Let $A$ be the semilocalization at finitely many primes of a smooth finite-type
+algebra over any field. For $p,n\ge 0$, let $\mathcal M^p(A)$ be the exact
+category of coherent $A$-modules supported in codimension at least $p$. The
+inclusion $\mathcal M^{p+1}(A)\hookrightarrow\mathcal M^p(A)$ induces the zero map
+on Quillen $K_n$.
 
 ## Proof sketch
 
-Work componentwise in a smooth domain. A coherent codimension-(p+1) object is killed by a nonzero divisor t, so it is a codimension-p module over R/t. Apply the geometric presentation. Set C=R⊗_B0(R/t); it is finite over R and smooth of relative dimension1 over R/t near the finite preimage of the semilocal primes. The section ideal is locally principal there; semilocal rank-one triviality and finite-map shrinking give f with I_f≅C_f and C_f flat over R/t. The characteristic exact-functor sequence, flat pullback and finite pushforward keep all terms in M^p(R_f). Additivity makes the induced group map zero because the first two functors are isomorphic. Filtered exact-category K passes from neighborhoods/divisors to A. The empty-divisor and zero-dimensional components contribute nothing. The original geometric presentation works over finite fields as well, so no unsupported uniform spectrum null-homotopy is inferred from an element-transfer argument.
+Work on a smooth domain component $R$. An object of $\mathcal M^{p+1}(R)$ is
+killed by a nonzero divisor $t$ and, as an $R/tR$-module, lies in
+$\mathcal M^p(R/tR)$. Apply geometric presentation to obtain $B\subset R$, and set
+$B'=R/tR$ and $C=R\otimes_B B'$. The map $R\to C$ is finite, and $C$ is smooth
+of relative dimension one over $B'$ at the points over the semilocal primes.
+The multiplication map $C\to B'$ is the section algebra map. Its kernel $I$ is
+locally free of rank one near that finite set: on the section use the smooth
+relative curve, and off the section $I$ is the unit ideal. Trivialize there
+and shrink along the finite map to choose $f\in R$ outside all the selected
+primes such that $I_f\cong C_f$ and $C_f$ is flat over $B'$.
+
+The characteristic short exact sequence of exact functors from
+$\mathcal M^p(B')$ to $\mathcal M^p(R_f)$ sends $M$ to
+
+$$
+0\longrightarrow I_f\otimes_{B'}M\longrightarrow C_f\otimes_{B'}M
+\longrightarrow M_f\longrightarrow 0.
+$$
+
+Flat pullback and finite pushforward give the codimension bounds. The first
+two functors are naturally isomorphic after choosing $I_f\cong C_f$, so
+additivity for the short exact sequence makes the last functor zero on
+$K_n$. Filtered colimits in the neighborhoods and divisors give the claim for
+$A$. Empty divisors and zero-dimensional components give no higher
+codimension terms.
 
 ## Depends on
 
@@ -22,5 +50,5 @@ Work componentwise in a smooth domain. A coherent codimension-(p+1) object is ki
 
 ## Sources
 
-- D. Quillen, Higher Algebraic K-Theory: I, in Algebraic K-Theory I, Lecture Notes in Mathematics341, Springer,1973,85–147 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Quillen-Higher-I.pdf), Theorem5.11 and complete proof,Lemma5.12,printed132–134.
-- C. Weibel, The K-book, Graduate Studies in Mathematics145, AMS,2013 — [source edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V Theorem9.6 and Proposition9.6.1; the infinite-field linear variant9.6.2 is not used as the all-field lemma.
+- D. Quillen, *Higher Algebraic K-Theory: I*, in *Algebraic K-Theory I*, Lecture Notes in Mathematics 341, Springer, 1973, pp. 85–147 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Quillen-Higher-I.pdf), Theorem 5.11 and its proof, including Lemma 5.12 and the sequence (*) on printed pp. 133–134.
+- C. A. Weibel, *The K-book: An Introduction to Algebraic K-theory*, Graduate Studies in Mathematics 145, AMS, 2013 — [source edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), Chapter V, Theorem 9.6 and Proposition 9.6.1.

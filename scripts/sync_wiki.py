@@ -2364,6 +2364,31 @@ def retired_addresses() -> set[str]:
     return found
 
 
+def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> list[str]:
+    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk, a regular
+    file, that the checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); in a revision's
+    tree written out for a check, or outside a checkout, the disk alone; and none is a card (*cards*, the card folders
+    the annotation rows have, read from them when not given)."""
+    def has_folder_page(folder: str) -> bool:
+        page = wiki.ROADMAP / folder / "README.md"
+        if not page.is_file() or page.is_symlink():
+            return False
+        if wiki.ROADMAP != wiki.ROOT / "blueprint" / "roadmap":
+            # A revision's tree written out for a check (sync_output, relocated), wherever it is: every file in it is
+            # the revision's.
+            return True
+        try:
+            return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
+        except GitError:
+            return True
+    folders = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+    if cards is None and folders:
+        cards = {subject_path(a).parent for rows in read_annotations().values() for a in rows
+                 if subject_path(a) is not None and subject_path(a).name == "README.md"
+                 and "card" in a.get("extensions", {}).get(OWN, {})}
+    return wiki.missing_folders(folders, has_folder_page, lambda folder: wiki.ROADMAP / folder in (cards or set()))
+
+
 def new_article_id(taken: set[str]) -> str:
     """A fresh article id, `af_` and 24 hex digits, none of `taken`, which it joins. Random, so a page that replaces a
     deleted one never takes its id."""
@@ -2806,6 +2831,17 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     cards = {subject_path(a).parent for rows in files.values() for a in rows
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
     retired = retired_addresses()
+    # A placement names only a folder that exists: the run stops on any other before it writes.
+    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    if missing_named := missing_named_folders(taxonomy, cards):
+        raise SystemExit("; ".join(missing_named))
+    named = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+
+    def named_home(module: tuple[str, ...]) -> Path | None:
+        """The folder a placement names for the module's topic, which holds every new page of the topic."""
+        placed = wiki.placement(module, taxonomy.get("placements") or {})
+        folder = named.get((placed[1]["to"], placed[1]["title"])) if placed else None
+        return wiki.ROADMAP / placed[1]["to"] / folder if folder else None
 
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
@@ -2899,6 +2935,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         else:
             folder, laid_out = kept_layout(target.path.parent, created, flat=scope is not None)
             layouts.update(laid_out)
+        if (home := named_home(target.module)) is not None and not folder.is_relative_to(home):
+            # Within the folder its topic's placements name, which exists (missing_named_folders), wherever the
+            # module's other pages are: a place within it stays, one outside it gives way to it.
+            folder, laid_out = home, {}
         # A new page that would land in a card, or in a folder below one, goes beside the card, for an editor to
         # place in one: a card never gains a page or a folder it was not given.
         holder = card_above(folder)

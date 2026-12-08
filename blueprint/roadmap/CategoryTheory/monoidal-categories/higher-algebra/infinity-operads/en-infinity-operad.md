@@ -8,7 +8,7 @@ model-comparison theorem.
 ## Depends on
 
 - [Infinity-operad in the finite-pointed-set presentation](infinity-operad.md)
-- [Homotopy-coherent nerve](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
+- [Homotopy-coherent nerve](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
 
 ## Sources
 

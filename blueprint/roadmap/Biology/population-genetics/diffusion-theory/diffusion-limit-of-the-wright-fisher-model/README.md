@@ -2,6 +2,12 @@
 
 - [One Wright–Fisher generation as a Bernstein approximation](integral-binomial-eq-bernstein-approxima.md)
 - [Wright–Fisher diffusion limit, generator form](tendsto-wf-generator.md)
+- [Up Prob](up-prob.md)
+- [Down Prob](down-prob.md)
+- [Step](step.md)
+- [Expectation](expectation.md)
+- [Trans Prob](trans-prob.md)
+- [Transition Matrix](transition-matrix.md)
 
 - [Error of the diffusion approximation to the Wright–Fisher model](error-of-the-diffusion-approximation.md)
 

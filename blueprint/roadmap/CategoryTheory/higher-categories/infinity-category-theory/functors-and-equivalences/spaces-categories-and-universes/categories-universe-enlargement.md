@@ -16,11 +16,11 @@ and equivalence invariance gives the stated essential image.
 
 - [The infinity-category of small infinity-categories](infinity-category-of-small-infinity-categories.md)
 - [Fully faithful functor of infinity-categories](../functors-and-adjunctions/fully-faithful-infinity-functor.md)
-- [The maximal core of a quasi-category is Kan](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
+- [The maximal core of a quasi-category is Kan](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
 
 ## Proof depends on
 
-- [Coherent nerve preserves derived mapping spaces](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
+- [Coherent nerve preserves derived mapping spaces](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
 
 ## Sources
 

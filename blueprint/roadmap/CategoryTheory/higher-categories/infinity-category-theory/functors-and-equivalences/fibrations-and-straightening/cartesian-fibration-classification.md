@@ -10,15 +10,15 @@ Use marked straightening and diagram rectification in the ambient V-model. Cat_U
 
 - [Cartesian fibration of quasi-categories](cartesian-fibration.md)
 - [The infinity-category of small infinity-categories](../spaces-categories-and-universes/infinity-category-of-small-infinity-categories.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Proof depends on
 
-- [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
+- [Enriched diagrams present the coherent functor infinity-category](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
 - [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-quillen-equivalence.md)
 - [Universe enlargement is fully faithful on infinity-categories](../spaces-categories-and-universes/categories-universe-enlargement.md)
 - [Unstraightened fibres agree with diagram evaluation](unstraightening-fibre-evaluation.md)
-- [Functor quasi-categories preserve target equivalences](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-quasicategory-target-invariance.md)
+- [Functor quasi-categories preserve target equivalences](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-quasicategory-target-invariance.md)
 
 ## Sources
 

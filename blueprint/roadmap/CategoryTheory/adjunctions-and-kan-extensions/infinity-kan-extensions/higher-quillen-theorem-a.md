@@ -15,7 +15,7 @@ fibrations.
 
 - [Cofinal functor of infinity-categories](cofinal-functor.md)
 - [Infinity-categories of cones and cocones](../../higher-categories/infinity-category-theory/functors-and-equivalences/functors-and-adjunctions/cone-infinity-category.md)
-- [Quasi-categories and inner horn fillers](../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 
 ## Sources
 

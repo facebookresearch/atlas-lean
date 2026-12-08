@@ -9,7 +9,7 @@ retaining coherent natural transformations of algebras.
 
 - [Infinity-operad in the finite-pointed-set presentation](infinity-operad.md)
 - [Symmetric monoidal infinity-category](../derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 

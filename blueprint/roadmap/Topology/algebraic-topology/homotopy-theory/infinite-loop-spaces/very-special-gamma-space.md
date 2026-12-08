@@ -17,7 +17,7 @@ here means weak homotopy equivalence of geometric realizations.
 
 - [Functors](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Simplicial sets](../../../simplicial-homotopy-theory/simplicial-set.md)
-- [Geometric realization](../../../simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/geometric-realization.md)
+- [Geometric realization](../../../simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/classical-space-models/geometric-realization.md)
 - [Homotopy groups and path components](../higher-homotopy-groups/homotopy-group.md)
 - [Groups](../../../../GroupTheory/group-basics/group.md)
 

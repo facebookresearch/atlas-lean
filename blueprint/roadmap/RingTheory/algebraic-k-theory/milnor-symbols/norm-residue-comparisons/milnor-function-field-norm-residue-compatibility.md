@@ -1,10 +1,23 @@
 # Milnor norms commute with geometric valuation residues
 
-For a finite extension of one-variable function fields L/K and a geometric discrete valuation v of K,the residue of N_(L/K)(x) is the sum over w above v of the residue-field norms of partial_w(x).
+Let $L/K$ be a finite extension of one-variable function fields and let $v$ be
+a geometric discrete valuation of $K$. For each prolongation $w$ of $v$ to $L$,
+write $\kappa(v)$ and $\kappa(w)$ for the residue fields, and write $\partial_v$
+and $\partial_w$ for the Milnor tame residues. For $x\in K_i^M(L)$,
+
+$$
+\partial_v\bigl(N_{L/K}(x)\bigr)
+=\sum_{w\mid v}N_{\kappa(w)/\kappa(v)}\bigl(\partial_w(x)\bigr)
+\quad\text{in }K_{i-1}^M(\kappa(v)).
+$$
 
 ## Proof sketch
 
-Base-change the finite norm to the completion at v,split the finite algebra into local factors with its multiplicities,and apply the complete-discrete-valuation norm/residue compatibility. Kato tower independence makes the resulting formula independent of generators.
+Apply the valuation/corestriction rule for the integral Milnor cycle module.
+The corestriction in this rule is the Milnor norm; the norm's tower independence
+identifies the map for a finite extension with the composite of simple norms
+for any tower. Each term uses the residue at the prolongation followed by the
+corestriction of its residue-field extension. There is no extra ramification factor in this norm–residue formula.
 
 ## Depends on
 
@@ -17,4 +30,5 @@ Base-change the finite norm to the completion at v,split the finite algebra into
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [source edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), III Corollary7.6.3,Proposition7.6.4,Exercises7.7–7.9 and their completion route.
+- M. Rost, *Chow groups with coefficients*, Documenta Mathematica 1 (1996), 319–393 — [published edition](https://ems.press/content/serial-article-files/25789), §1, rule (R3b) and Theorem 1.4 (Milnor K-theory as a cycle module).
+- C. A. Weibel, *The K-book: An Introduction to Algebraic K-Theory*, Graduate Studies in Mathematics 145, AMS, 2013 — [source edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), Chapter III, Corollary 7.6.3 and Proposition 7.6.4 (Milnor norm construction); Exercise 7.9 gives a special constant-field case.

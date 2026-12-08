@@ -9,7 +9,7 @@ edges.
 
 ## Depends on
 
-- [Quasi-categories and inner horn fillers](../../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 - [Cocartesian Fibration](../../../../../Topology/not-yet-classified/categorical-cocartesian-sections/cocartesian-fibration.md)
 
 ## Sources

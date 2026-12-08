@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/MvPolynomial/RealZeroAmalgamation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "71032648b7217cea5ac3b1967e19d8278d3228221fe0230f9959fc47978b08c9", "rationale": "Move the five definitions from WantedExt/Algebra/RealZeroAmalgamationOWR17475Problem002Wanted.lean unchanged, replace the deferred statement with a proof, and prove the stronger counterexample with no degree restriction on the amalgam. Clarify both witness formulas, the private-axis restrictions, and the exact nonamalgamation statement in their docstrings."}
+  ]
+}

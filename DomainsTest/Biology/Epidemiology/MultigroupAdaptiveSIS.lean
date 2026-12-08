@@ -37,8 +37,8 @@ awareness `1` (`params b`):
   the disease-free equilibrium is not Lyapunov stable.
 
 Positive link creation cannot be dropped from item 8: in `paramsC`, two communities with
-`β = [[10, 1], [4, 1/2]]`, curing rates `1`, rates `ζ = ξ = 1`, `f^br_21 = 1`,
-`f^cr_21(a, c, d) = max 0 (1 - 2 c)` and `f^br = 0`, `f^cr = 1` on the other links, the awareness
+`β = [[10, 1], [4, 1/2]]`, curing rates `1`, rates `ζ = ξ = 1`, `f^br_10 = 1`,
+`f^cr_10(a, c, d) = max 0 (1 - 2 c)` and `f^br = 0`, `f^cr = 1` on the other links, the awareness
 functions are continuous and monotone, every row sum and every column sum of `F` exceeds `1` (the
 row sums are `11` and `5/2`, the column sums `12` and `3/2`), and no equilibrium has both
 prevalences positive, while `y = (9/10, 0)` is an equilibrium.

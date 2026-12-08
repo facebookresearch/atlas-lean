@@ -12,7 +12,7 @@ quantity is not automatically additive.
 
 ## Depends on
 
-- [Complementary channels](../quantum-operations/complementary-channel.md)
+- [Complementary channels](../quantum-operations/channel-representations-and-operational-comparisons/complementary-channel.md)
 - [Von Neumann entropy and Holevo information](classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
 
 ## Sources

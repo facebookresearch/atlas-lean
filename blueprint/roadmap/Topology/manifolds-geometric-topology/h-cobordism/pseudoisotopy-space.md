@@ -15,7 +15,7 @@ pull back the family.
 
 - [Topological spaces](../../topological-spaces/topological-space.md)
 - [Simplicial sets](../../simplicial-homotopy-theory/simplicial-set.md)
-- [Geometric realization](../../simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/geometric-realization.md)
+- [Geometric realization](../../simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/classical-space-models/geometric-realization.md)
 - [Groups](../../../GroupTheory/group-basics/group.md)
 
 ## Sources

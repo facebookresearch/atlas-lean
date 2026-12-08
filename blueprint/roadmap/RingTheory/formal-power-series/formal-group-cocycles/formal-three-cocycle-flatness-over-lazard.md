@@ -19,7 +19,7 @@ agree. Degreewise torsion-freeness then makes the surjection an isomorphism.
 ## Proof depends on
 
 - [The integral coordinate algebra of additive-group three-cocycles](integral-three-cocycle-coordinate-algebra.md)
-- [Polynomiality of the Lazard ring](../../../Topology/algebraic-topology/complex-oriented-cohomology/formal-groups-and-orientations/lazard-ring-polynomiality.md)
+- [Polynomiality of the Lazard ring](../../../Topology/algebraic-topology/complex-oriented-cohomology/bordism-orientations-and-realization/formal-groups-and-orientations/lazard-ring-polynomiality.md)
 
 ## Sources
 

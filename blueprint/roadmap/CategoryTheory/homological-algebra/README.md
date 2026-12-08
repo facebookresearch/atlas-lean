@@ -2,29 +2,30 @@
 
 Homological algebra studies abelian categories through projective resolutions and the derived functors they define, such as Tor, together with their additivity.
 
+## Further constructions and comparisons
+
 - [Complexes and homology](complexes-and-homology/README.md)
 - [Homotopy and derived categories](homotopy-and-derived-categories/README.md)
 - [Resolutions and derived functors](resolutions-and-derived-functors/README.md)
 - [Spectral sequences](spectral-sequences/README.md)
+- [Total complexes and sequential filtrations](total-complexes-and-sequential-filtrations/README.md)
 - [Additivity of derived functors](additivity-of-derived-functors/README.md)
-- [Connecting morphisms and graded cochain pairings](connecting-morphisms-and-graded-cochain-pairings/README.md)
-- [Contravariant Hom cochains of natural-index chain complexes](contravariant-hom-cochains-of-natural-index-chai/README.md)
-- [Even-odd coordinates for the sequential difference](even-odd-coordinates-for-the-sequential-differen/README.md)
-- [Exact Hom cochain sequences in both input directions](exact-hom-cochain-sequences-in-both-input-direct/README.md)
-- [Exterior chain complexes and Lie-map compatibility](exterior-chain-complexes-and-lie-map-compatibili/README.md)
-- [Hom cochains of a single chain object](hom-cochains-of-a-single-chain-object/README.md)
-- [Hom cochains of quasi-isomorphic projective chain complexes](hom-cochains-of-quasi-isomorphic-projective-chai/README.md)
-- [Inverse limits and sequential difference cokernels](inverse-limits-and-sequential-difference-cokerne/README.md)
-- [Mittag–Leffler inverse sequences and compatible sections](mittag-leffler-inverse-sequences-and-compatible/README.md)
-- [Naturality of even-odd product coordinates](naturality-of-even-odd-product-coordinates/README.md)
-- [One cycle input in the cochain pairing differential](one-cycle-input-in-the-cochain-pairing-different/README.md)
-- [Recursive right inverses of split tower differences](recursive-right-inverses-of-split-tower-differen/README.md)
-- [Splitting the difference map after a finite stage](splitting-the-difference-map-after-a-finite-stag/README.md)
-- [The left-coefficient action term in the exterior boundary](the-left-coefficient-action-term-in-the-exterior/README.md)
+- [Cochain pairings and coefficient comparisons](cochain-pairings-and-coefficient-comparisons/README.md)
+- [Colimits after adjoining the fixed source to carrier diagrams](colimits-after-adjoining-the-fixed-source-to-car/README.md)
+- [Degree decomposition by incoming and outgoing images](degree-decomposition-by-incoming-and-outgoing-im/README.md)
+- [Degree decompositions of split complexes](degree-decompositions-of-split-complexes/README.md)
+- [Degree maps from a self-homotopy of zero](degree-maps-from-a-self-homotopy-of-zero/README.md)
+- [Functorial transport of split exact complexes](functorial-transport-of-split-exact-complexes/README.md)
+- [Homology and degree objects of zero-differential complexes](homology-and-degree-objects-of-zero-differential/README.md)
+- [Monoidal reconstruction of zero-differential complexes](monoidal-reconstruction-of-zero-differential-com/README.md)
+- [Nonnegative support of under-category cokernels](nonnegative-support-of-under-category-cokernels/README.md)
+- [Signed integer regrading and homology coordinates](signed-integer-regrading-and-homology-coordinate/README.md)
+- [Split exact complexes and contracting homotopies](split-exact-complexes-and-contracting-homotopies/README.md)
+- [Splittings transferred through homotopy retracts](splittings-transferred-through-homotopy-retracts/README.md)
 
 - [Homological algebra: a graduate reading guide](curriculum/README.md)
+- [Addition of degree-one Leibniz cochains](dg-total-leibniz-combination.md)
 
-## Further constructions and comparisons
 
 - [Tensor triangulated categories](tensor-triangulated-categories/README.md)
 

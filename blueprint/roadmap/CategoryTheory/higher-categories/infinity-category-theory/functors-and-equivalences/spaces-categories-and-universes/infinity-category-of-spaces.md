@@ -8,14 +8,14 @@ Enlarging U changes the permitted size of spaces and is recorded explicitly.
 
 ## Depends on
 
-- [Kan complex](../../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+- [Kan complex](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/kan-complex.md)
 - [Mapping](../../../../../AlgebraicGeometry/not-yet-classified/simplicial-derived-models/mapping.md)
-- [Homotopy-coherent nerve](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
+- [Homotopy-coherent nerve](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
 
 ## Proof depends on
 
-- [Coherent nerves with Kan mapping objects are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-is-quasi-category.md)
-- [Coherent nerve preserves derived mapping spaces](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
+- [Coherent nerves with Kan mapping objects are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-is-quasi-category.md)
+- [Coherent nerve preserves derived mapping spaces](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
 
 ## Sources
 

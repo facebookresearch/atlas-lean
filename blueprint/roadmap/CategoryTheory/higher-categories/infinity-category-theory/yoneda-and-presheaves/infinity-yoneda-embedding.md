@@ -9,8 +9,8 @@ and takes the adjoint map C^op × C → S_U.
 
 - [Space-valued presheaves on a small infinity-category](infinity-presheaf-category.md)
 - [Mapping Space](../../../../Topology/not-yet-classified/stable-infinity-mapping-spaces/mapping-space.md)
-- [Homotopy-coherent realization of a simplicial set](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-realization.md)
-- [Homotopy-coherent nerve](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
+- [Homotopy-coherent realization of a simplicial set](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-realization.md)
+- [Homotopy-coherent nerve](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/homotopy-coherent-nerve.md)
 
 ## Sources
 

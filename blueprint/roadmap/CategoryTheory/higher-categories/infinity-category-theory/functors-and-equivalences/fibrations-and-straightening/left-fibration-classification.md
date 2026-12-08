@@ -10,7 +10,7 @@ Apply the bounded-fibre right-fibration theorem to opposites and reverse varianc
 
 - [Is Left Fibration](../../../../../Topology/not-yet-classified/simplicial-covariant-models/is-left-fibration.md)
 - [The infinity-category of small spaces](../spaces-categories-and-universes/infinity-category-of-spaces.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Proof depends on
 

@@ -8,5 +8,6 @@ Physical models and experimental observables of atoms, radiation and matter, inc
 
 - [Uncertainty estimate of the hydrogen ground state](uncertainty-estimate-of-the-hydrogen-ground-state.md)
 - [Nuclear science and engineering: an undergraduate reading path](nuclear-science-and-engineering/README.md)
+- [Einstein's 1905 light-quanta argument](einstein-s-1905-light-quanta-argument/README.md)
 
 Curie's symmetry principle for responses to electric and magnetic fields is under [symmetry of physical phenomena](../fields-electromagnetism/symmetry-of-physical-phenomena/README.md) in electromagnetism.

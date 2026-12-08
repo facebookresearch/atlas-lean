@@ -1,10 +1,26 @@
 # Quillen Gersten for essentially smooth semilocal rings
 
-Let R be a semilocal regular ring essentially smooth over a field. For every $n\ge0$, the augmented complex $0\to K_n(R)\to\bigoplus_{\mathrm{ht}\mathfrak p=0}K_n(\kappa(\mathfrak p))\to\bigoplus_{\mathrm{ht}\mathfrak p=1}K_{n-1}(\kappa(\mathfrak p))\to\cdots$ is exact, using Quillen localization residue maps and zero negative field groups.
+Let $R$ be a semilocal regular ring essentially smooth over a field. For every
+$n\ge 0$, the augmented complex
+
+$$
+0\longrightarrow K_n(R)
+\longrightarrow \bigoplus_{\operatorname{ht}\mathfrak p=0}
+  K_n(\kappa(\mathfrak p))
+\longrightarrow \bigoplus_{\operatorname{ht}\mathfrak p=1}
+  K_{n-1}(\kappa(\mathfrak p))\longrightarrow\cdots
+$$
+
+is exact, with the Quillen localization residue maps and with negative field
+$K$-groups set to zero.
 
 ## Proof sketch
 
-Quillen’s all-field geometric presentation and characteristic exact-functor sequence prove group-level codimension effacement. In the coherent coniveau exact couple every adjacent filtration inclusion is zero on K_n. Localization and devissage therefore splice into the exact residue row. Regular-ring resolution identifies G_n(A) with the Quillen K_n(A) at its augmentation. No uniform spectrum or K-space null-homotopy is asserted.
+The maps on $K$-groups from successive inclusions of the coherent codimension
+filtration vanish by codimension effacement. The localization sequences of the
+filtration then splice into the exact residue row, with its terms identified by
+dévissage. At the augmentation, resolution for the regular ring $R$ identifies
+$G_n(R)$ with $K_n(R)$.
 
 ## Depends on
 
@@ -22,5 +38,5 @@ Quillen’s all-field geometric presentation and characteristic exact-functor se
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [source edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), V Theorem 9.6, Proposition 9.6.1 and the augmented complex (9.3.1).
-- D. Quillen, Higher Algebraic K-Theory: I, in Algebraic K-Theory I, Lecture Notes in Mathematics341, Springer,1973,85–147 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Quillen-Higher-I.pdf), Theorem5.11,Lemma5.12 and complete proof,printed132–134; §5 filtration/exact couple.
+- C. A. Weibel, *The K-book: An Introduction to Algebraic K-theory*, Graduate Studies in Mathematics 145, AMS, 2013 — [source edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), Chapter V, Theorem 9.6, Proposition 9.6.1 and the augmented complex (9.3.1).
+- D. Quillen, *Higher Algebraic K-Theory: I*, in *Algebraic K-Theory I*, Lecture Notes in Mathematics 341, Springer, 1973, pp. 85–147 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Quillen-Higher-I.pdf), Proposition 5.6 and Theorem 5.11, printed pp. 132–134.

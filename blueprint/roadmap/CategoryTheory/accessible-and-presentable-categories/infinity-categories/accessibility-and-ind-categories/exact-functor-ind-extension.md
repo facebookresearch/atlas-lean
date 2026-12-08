@@ -16,7 +16,7 @@ the source proves restriction and extension are inverse equivalences.
 - [Ind-completion of a small infinity-category](ind-completion.md)
 - [Stable Infinity Category](../../../../Topology/not-yet-classified/stable-infinity-category-models/stable-infinity-category.md)
 - [Is Exact](../../../../Topology/not-yet-classified/stable-infinity-category-models/is-exact.md)
-- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
+- [Functor objects into quasi-categories are quasi-categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/functor-object-is-quasi-category.md)
 
 ## Sources
 

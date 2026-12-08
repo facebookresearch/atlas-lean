@@ -20,7 +20,7 @@ from the construction.
 
 ## Proof depends on
 
-- [Coherent nerve preserves derived mapping spaces](../../../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
+- [Coherent nerve preserves derived mapping spaces](../../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
 
 ## Sources
 
