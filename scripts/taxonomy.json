@@ -25678,6 +25678,7 @@
   "WantedExt/Biology/MixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
   "WantedExt/Biology/ModularityPrincipleWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/MoietyVectorsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Conserved moieties from atom transitions"},
+  "WantedExt/Biology/MomentRatioGammaWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "SKAT variance-component test"},
   "WantedExt/Biology/MonomolecularNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/MonomorphicInvasionFrontsWanted": {"to": "Biology/population-dynamics", "title": "Phenotype-structured population models"},
   "WantedExt/Biology/MonotoneDwellTimeWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Slowest first passage times"},
