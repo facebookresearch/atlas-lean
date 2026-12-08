@@ -35,7 +35,8 @@ noncomputable def circularExp {ℓ : ℕ} {PK SK C R : Type*}
     (S.enc kp.1 (if b then encode kp.2 else fun _ => false)).map fun c =>
       A.guess kp.1 c r
 
-/-- Supply an encryption of the paired secret key as public auxiliary input to `pubCpaGame`.
+/-- Supply an encryption of the supplied encoding of the paired secret key as public auxiliary
+input to `pubCpaGame`.
 The ordinary challenge still uses the original encryption algorithm and public key. -/
 noncomputable def withEncryptedSecretKey {ℓ : ℕ} {PK SK C : Type*}
     (S : PKEScheme (Fin ℓ → Bool) PK SK C) (encode : SK → Fin ℓ → Bool) :
@@ -60,13 +61,10 @@ adversary receives one encryption of the paired secret key before choosing its o
 messages. This refinement uses `pubCpaGame` and its guessing normalization `|Pr[win] - 1/2|`;
 `CPAClass = none` specifies only the ciphertext distinguishing definition.
 
-`CircularAdmissible` and the optional CPA class must supply the intended efficient adversary
-families (including their coin sampling) relative to the chosen efficient encoding and scheme
-algorithms.
-The framework does not yet formalize probabilistic polynomial time; neither unrestricted
-adversaries nor a polynomial query bound is substituted for it. Nonempty coin types and inhabited
-admissible classes exclude vacuous security. Semantic security alone does not imply circular
-security in general; that observation is context for this definition, not a construction here.
+For the computational interpretation, the caller supplies the intended efficient adversary
+families (including their coin sampling) as `CircularAdmissible` and the optional CPA class,
+relative to the chosen efficient encoding and scheme algorithms. Nonempty coin types and inhabited
+admissible classes exclude vacuous security.
 
 Sources: D. Boneh, S. Halevi, M. Hamburg and R. Ostrovsky, *Circular-Secure Encryption from
 Decision Diffie-Hellman*, CRYPTO 2008, LNCS 5157; D. Boneh and V. Shoup, *A Graduate Course in
