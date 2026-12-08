@@ -57,7 +57,8 @@ open SingleItemPricing (sequentialPostedPriceRevenue sequentialPostedPriceRevenu
 
 /-! ### Revenue identities -/
 
-/-- The list revenue formula as a sum over positions. -/
+/-- For `x s : Fin n → ℝ`, `seqRevenueList` of the list of pairs `(x k, s k)`, `k = 0, …, n − 1`, is
+`∑ k, x k * s k * ∏_{m < k} (1 − s m)`. -/
 theorem seqRevenueList_ofFn : ∀ {n : ℕ} (x s : Fin n → ℝ),
     seqRevenueList (List.ofFn fun k => (x k, s k)) =
       ∑ k, x k * s k * ∏ m, (if m < k then 1 - s m else 1)
@@ -95,7 +96,7 @@ theorem integral_anonymousReceipt_eq {ι : Type*} [Fintype ι] (μ : ι → Meas
     ∫ v, anonymousReceipt p v ∂Measure.pi μ = anonymousRevenue μ p :=
   expectedAnonymousRevenue_eq μ p
 
-/-- A probability law of a nonnegative value that is regular in the library sense. -/
+/-- A probability law `μ` with `μ (Iio 0) = 0` and `IsRegular μ` is an `IsRegularLaw`. -/
 theorem isRegularLaw_of_isRegular {μ : Measure ℝ} [IsProbabilityMeasure μ] (h0 : μ (Iio 0) = 0)
     (h : IsRegular μ) : IsRegularLaw μ :=
   ⟨⟨inferInstance, h0⟩, h⟩
@@ -139,7 +140,7 @@ theorem sequentialPostedPriceBenchmark_le_cStar_mul {n : ℕ} (μ : Fin n → Me
 
 /-- **The anonymous pricing benchmark is finite for regular laws.** For probability laws `μ i` on
 `[0, ∞)` with `IsRegular (μ i)`, `anonymousPricingBenchmark μ < ⊤`: the expected receipts of the
-prices `p ≥ 0` are bounded above, by `∑ i, 2 * revenueCurve (μ i) (1/2)`
+prices `p ≥ 0` are bounded above
 (`SingleItemPricing.bddAbove_expectedAnonymousRevenue_of_isRegular`). -/
 theorem anonymousPricingBenchmark_lt_top_of_isRegular {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
@@ -147,8 +148,8 @@ theorem anonymousPricingBenchmark_lt_top_of_isRegular {n : ℕ} (μ : Fin n → 
   (SingleItemPricing.anonymousPricingBenchmark_lt_top_iff μ).2
     (SingleItemPricing.bddAbove_expectedAnonymousRevenue_of_isRegular μ h0 hreg)
 
-/-- **The sequential posted-price benchmark is finite for regular laws** on `[0, ∞)`: it is at
-most `cStar` times the finite anonymous pricing benchmark. -/
+/-- **The sequential posted-price benchmark is finite for regular laws.** For probability laws
+`μ i` on `[0, ∞)` with `IsRegular (μ i)`, `sequentialPostedPriceBenchmark μ < ⊤`. -/
 theorem sequentialPostedPriceBenchmark_lt_top_of_isRegular {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
     sequentialPostedPriceBenchmark μ < ⊤ :=
@@ -161,8 +162,8 @@ with `IsRegular (μ i)`, write `A = sSup {anonymousRevenue μ p | p ≥ 0}` and
 `S = sSup {sequentialPostedPriceRevenue μ σ p | σ, p ≥ 0}`. Then
 `anonymousPricingBenchmark μ = ENNReal.ofReal A`,
 `sequentialPostedPriceBenchmark μ = ENNReal.ofReal S` and `(SPM / AP).toReal = S / A`. For `A > 0`
-this is the usual ratio. For `A = 0` the extended quotient is `0 / 0 = 0` in `ℝ≥0∞`, since then
-`SPM ≤ cStar · 0`, and the real quotient is `S / 0 = 0`. The suprema need not be attained. -/
+this is the usual ratio. For `A = 0` the extended quotient is `0 / 0 = 0` in `ℝ≥0∞`, and the real
+quotient is `S / 0 = 0`. The suprema need not be attained. -/
 theorem benchmarks_eq_ofReal_sSup {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
     anonymousPricingBenchmark μ = ENNReal.ofReal (sSup (anonymousRevenue μ '' Ici 0)) ∧
