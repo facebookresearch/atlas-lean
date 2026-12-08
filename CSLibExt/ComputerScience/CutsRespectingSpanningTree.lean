@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
 public import CSLibExt.Algorithms.Lean.Random.KargerMinCut
-public import Mathlib.Basic.NNReal.Defs
 
 /-!
 # Cuts that respect a spanning tree
@@ -256,9 +255,7 @@ public theorem treeCut_characterization {V : Type*} [Fintype V] [DecidableEq V]
           ∀ e ∈ F, ∃ u ∈ C.supp, ∃ v : V, v ∉ C.supp ∧ e = s(u, v))
     := by
   classical
-  have _ := hconnected
-  have _ := hvalid
-  have _ := hedges
+  refine And.left (b := G.Connected ∧ st.Valid ∧ _) ⟨?_, hconnected, hvalid, hedges⟩
   have ht : T.spanningCoe.IsTree :=
     (T.spanningCoeEquivCoeOfSpanning hspanning.1).isTree_iff.mpr hspanning.2
   refine ⟨fun X hX => boundary_nonempty _ ht.connected st X hX,
