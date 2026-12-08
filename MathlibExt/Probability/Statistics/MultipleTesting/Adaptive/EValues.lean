@@ -316,8 +316,8 @@ theorem measure_exists_le_ge_le (hE : IsEProcess μ 𝒢 E) (N : ℕ) {c : ℝ} 
 adapted process $(E_n)$ whose value at every bounded stopping time is an e-value (nonnegative,
 expectation at most $1$). Then for every $c > 0$, $P(\exists n : E_n \ge c) \le 1/c$.
 
-Source: Ramdas, Ruf, Larsson and Koolen (2022), §1.1, (2)–(3), for the threshold test of a safe
-e-process; here only bounded-stopping-time validity is assumed. -/
+Source: Ramdas, Ruf, Larsson and Koolen (2022), arXiv:2009.03167v3, §4.4, Proposition 11(2), for
+the threshold test of an e-process; here only bounded-stopping-time validity is assumed. -/
 theorem measure_exists_ge_le (hE : IsEProcess μ 𝒢 E) {c : ℝ} (hc : 0 < c) :
     μ {ω | ∃ n, c ≤ E n ω} ≤ ENNReal.ofReal c⁻¹ := by
   have hmono : Monotone fun N : ℕ => {ω | ∃ n ≤ N, c ≤ E n ω} := by
