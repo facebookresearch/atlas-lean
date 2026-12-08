@@ -25,23 +25,15 @@ $$
 s\,\big(\mathbf{U}_+ - \mathbf{U}_-\big) = \big(\mathbf{F}(\mathbf{U}_+) - \mathbf{F}(\mathbf{U}_-)\big)\cdot\mathbf{n}.
 $$
 
-Applied to the compressible Euler system $\mathbf{U} = (\rho, \rho\mathbf{u}, \rho E)$ across a stationary shock ($s = 0$), this yields conservation of normal mass flux, normal and tangential momentum flux, and total enthalpy flux across the shock.
-
-## Context
-
-General multidimensional system formulation of Rankine–Hugoniot shock jumps, generalizing the one-dimensional scalar moving-step identity to systems such as the compressible Euler equations.
-
-## Depends on
-
-- [Weak form of a moving step and the Rankine-Hugoniot condition](../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
-
-## Proof depends on
-
-- [Weak form of a moving step and the Rankine-Hugoniot condition](../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
-
 ## Expansion
 
-Split the weak-form integral into $\Omega_-$ and $\Omega_+$ and integrate by parts with the divergence theorem on each side. Testing first with $\boldsymbol{\varphi}$ supported away from $\Sigma$ gives the classical PDE on $\Omega_- \cup \Omega_+$; the remaining boundary integral on $\Sigma$ vanishes for all $\boldsymbol{\varphi} \in C_c^\infty(\Omega)$, forcing $[\mathbf{U}]\nu_t + [\mathbf{F}(\mathbf{U})]\cdot\nu_x = \mathbf{0}$, i.e., $s[\mathbf{U}] = [\mathbf{F}(\mathbf{U})\cdot\mathbf{n}]$.
+Statement prerequisites:
+
+- [Weak form of a moving step and the Rankine-Hugoniot condition](../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
+
+Proof prerequisites:
+
+- [Weak form of a moving step and the Rankine-Hugoniot condition](../scalar-shocks-jump-relations-for-one-dimensional/weak-residual-moving-step-eq-zero-iff.md)
 
 ## Sources
 
