@@ -18,11 +18,11 @@ For q≠p, q is invertible on the p-complete spectrum, so its q-Tate term vanish
 
 - [Prime-order Tate vanishes when the prime is invertible](../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/prime-order-invertible-tate-vanishing.md)
 - [Circle and Prüfer fixed points of a bounded-below cyclic Tate input](../completion-and-fixed-point-comparisons/cyclic-tate-circle-prufer-fixed-point-comparison.md)
-- [Mod-p-acyclic fibers of the Prüfer-to-circle classifying map](../completion-and-fixed-point-comparisons/prufer-circle-classifying-map-mod-p-equivalence.md)
+- [The Prüfer-to-circle classifying map modulo p](../completion-and-fixed-point-comparisons/prufer-circle-classifying-map-mod-p-equivalence.md)
 - [The integral TC fiber formula](../cyclotomic-spectra-and-tc-maps/integral-tc-fiber-formula.md)
 - [The p-typical TC fiber formula](../cyclotomic-spectra-and-tc-maps/p-typical-tc-fiber-formula.md)
 - [Mod-p quotients commute with spectral limits](../completion-and-fixed-point-comparisons/mod-p-quotient-commutes-with-spectral-limits.md)
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), p. 351, paragraph preceding Definition IV.3.4; Lemmas I.2.8–I.2.9, Remark II.1.3 and Proposition II.1.9.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), pp. 351–352, paragraph preceding Proposition IV.3.4; Lemmas I.2.8–I.2.9, Remark II.1.3 and both parts of Proposition II.1.9.

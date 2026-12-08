@@ -4,7 +4,7 @@ For genuine integral cyclotomic X with bounded-below underlying spectrum, its as
 
 ## Proof sketch
 
-Use the defining pullback for genuine integral TC. Its bottom row extends to a fiber sequence by taking the product of the $p$-completions of the genuine $p$-typical fiber sequences. For each $p$, the natural map on the right-hand term is
+Use the defining pullback for genuine integral TC. Its bottom row extends to a fiber sequence by taking the product of the $p$-completions of the genuine $p$-typical fiber sequences for the genuine Prüfer restrictions of $X$. For each $p$, the natural map on the right-hand term is
 
 $$
 (Y^{tC_p})^{h(\mathbb T/C_p)}\longrightarrow
@@ -18,6 +18,7 @@ It is induced by the completion unit and restriction along the inclusion of quot
 - [Genuine integral topological cyclic homology](genuine-integral-topological-cyclic-homology.md)
 - [From genuine to modern integral cyclotomic spectra](../genuine-cyclotomic-models/genuine-to-modern-integral-cyclotomic-functor.md)
 - [Topological cyclic homology from the cyclotomic sphere](../cyclotomic-spectra-and-tc-maps/topological-cyclic-homology.md)
+- [Prüfer restriction of a genuine integral cyclotomic spectrum](../genuine-cyclotomic-models/genuine-integral-to-p-cyclotomic-prufer-restriction.md)
 
 ## Proof depends on
 
@@ -31,3 +32,4 @@ It is induced by the completion unit and restriction along the inclusion of quot
 ## Sources
 
 - Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem II.4.11 and proof, p. 267; Lemma I.2.9, p. 224.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409, [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), proof of Proposition II.3.4, p. 259, for the genuine Prüfer restrictions in the lower fiber sequence.
