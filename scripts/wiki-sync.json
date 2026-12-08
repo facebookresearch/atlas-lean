@@ -43424,6 +43424,7 @@
 "Cslib.LTL.Word.prefixVerdict_eq_inconclusive_iff": "6279e7faa3d06a6c",
 "Cslib.LTL.Word.prefixVerdict_eq_satisfied_iff": "af725fed558c40db",
 "Cslib.LTL.Word.prefixVerdict_eq_violated_iff": "ceb2367a59647ab8",
+"Cslib.LTL.Word.prefixVerdict_specification": "08e25213f1046eff",
 "Cslib.LTL.Word.satisfiesAt_drop": "9d058f0df08b237b",
 "Cslib.LTL.Word.satisfies_map": "f82440bf7cd3bf30",
 "Cslib.LTL.Word.satisfies_of_stutterEquiv": "b458296f1f6659f2",
