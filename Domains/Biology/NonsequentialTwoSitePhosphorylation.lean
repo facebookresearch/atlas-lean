@@ -7,11 +7,32 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Module.Submodule.Basic
+import Mathlib.Tactic.LinearCombination
 
-/-! # Nonsequential two-site phosphorylation -/
+/-!
+# Nonsequential two-site phosphorylation
+
+A substrate with two phosphorylation sites is modified in any order by a kinase `E` and a
+phosphatase `F`. The network has twelve dynamic species (`Species`): the four phosphoforms,
+the free enzymes and six enzyme–substrate complexes (`Intermediate`). Each complex forms
+reversibly and breaks down through distributive catalytic steps (`CatalyticStep`), with one
+optional processive step per enzyme (`Reaction.processiveE`, `Reaction.processiveF`); the
+active reactions (`ActiveReaction`) give the network (`network`). Total substrate, kinase
+and phosphatase (`substrateTotal`, `kinaseTotal`, `phosphataseTotal`) are conserved:
+`nonsequentialTwoSitePhosphorylation` counts the species, intermediates, catalytic steps and
+active reactions, shows the three totals annihilate the stoichiometric subspace, and shows
+they have zero rate of change under the mass-action vector field for positive rate
+constants at every nonnegative concentration.
+
+## References
+
+* Arjun Kumar Manrai and Jeremy Gunawardena, "The geometry of multisite phosphorylation",
+  Biophysical Journal 95(12) (2008), 5533–5543, Fig. 1 legend and "The nonsequential
+  model", https://doi.org/10.1529/biophysj.108.140632.
+-/
 
 @[expose] public section
 
@@ -146,6 +167,75 @@ def kinaseTotal (x : Species → ℝ) : ℝ :=
 def phosphataseTotal (x : Species → ℝ) : ℝ :=
   x .f + x .fs11 + x .fs01 + x .fs10
 
+/-- The source complex of each network reaction is its reaction source. -/
+private theorem network_src (processiveE processiveF : Bool)
+    (r : ActiveReaction processiveE processiveF) :
+    (network processiveE processiveF).src r = reactionSource r.val := rfl
+
+/-- The product complex of each network reaction is its reaction product. -/
+private theorem network_prod (processiveE processiveF : Bool)
+    (r : ActiveReaction processiveE processiveF) :
+    (network processiveE processiveF).prod r = reactionProduct r.val := rfl
+
+/-- A reaction displacement preserves the three totals when its product complex and its
+source complex carry equal total substrate, kinase and phosphatase counts. -/
+private theorem balances_of_counts (P S : Species → ℕ)
+    (hsub : P .s00 + P .s01 + P .s10 + P .s11 + P .es00 + P .es01 + P .es10 +
+      P .fs11 + P .fs01 + P .fs10 =
+      S .s00 + S .s01 + S .s10 + S .s11 + S .es00 + S .es01 + S .es10 +
+      S .fs11 + S .fs01 + S .fs10)
+    (hkin : P .e + P .es00 + P .es01 + P .es10 = S .e + S .es00 + S .es01 + S .es10)
+    (hphos : P .f + P .fs11 + P .fs01 + P .fs10 = S .f + S .fs11 + S .fs01 + S .fs10) :
+    substrateTotal (fun s => (P s : ℝ) - (S s : ℝ)) = 0 ∧
+    kinaseTotal (fun s => (P s : ℝ) - (S s : ℝ)) = 0 ∧
+    phosphataseTotal (fun s => (P s : ℝ) - (S s : ℝ)) = 0 := by
+  have hsub' := congrArg (Nat.cast (R := ℝ)) hsub
+  have hkin' := congrArg (Nat.cast (R := ℝ)) hkin
+  have hphos' := congrArg (Nat.cast (R := ℝ)) hphos
+  push_cast at hsub' hkin' hphos'
+  simp only [substrateTotal, kinaseTotal, phosphataseTotal]
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination hsub'
+  · linear_combination hkin'
+  · linear_combination hphos'
+
+/-- Every reaction displacement preserves the three totals: each reaction carries equal
+total substrate, kinase and phosphatase counts in its product and source complexes. -/
+private theorem reaction_balances (r : Reaction) :
+    substrateTotal (fun s => ((reactionProduct r s : ℝ) - (reactionSource r s : ℝ))) = 0 ∧
+    kinaseTotal (fun s => ((reactionProduct r s : ℝ) - (reactionSource r s : ℝ))) = 0 ∧
+    phosphataseTotal (fun s => ((reactionProduct r s : ℝ) - (reactionSource r s : ℝ))) = 0 := by
+  cases r with
+  | association i => cases i <;> apply balances_of_counts <;> decide
+  | breakup i => cases i <;> apply balances_of_counts <;> decide
+  | catalysis c => cases c <;> apply balances_of_counts <;> decide
+  | processiveE => apply balances_of_counts <;> decide
+  | processiveF => apply balances_of_counts <;> decide
+
+/-- The three totals annihilate the stoichiometric subspace, by induction over the span
+with `reaction_balances` for the generators. -/
+private theorem conserved_on_span (processiveE processiveF : Bool) (v : Species → ℝ)
+    (hv : v ∈ (network processiveE processiveF).stoichiometricSubspace) :
+    substrateTotal v = 0 ∧ kinaseTotal v = 0 ∧ phosphataseTotal v = 0 := by
+  simp only [ReactionNetwork.stoichiometricSubspace] at hv
+  induction hv using Submodule.span_induction with
+  | mem y hy =>
+    obtain ⟨r, rfl⟩ := hy
+    simp only [network_src, network_prod]
+    exact reaction_balances r.val
+  | zero => simp [substrateTotal, kinaseTotal, phosphataseTotal]
+  | add x y _ _ h1 h2 =>
+    simp only [substrateTotal, kinaseTotal, phosphataseTotal, Pi.add_apply] at h1 h2 ⊢
+    obtain ⟨hsx, hkx, hpx⟩ := h1
+    obtain ⟨hsy, hky, hpy⟩ := h2
+    exact ⟨by linear_combination hsx + hsy, by linear_combination hkx + hky,
+      by linear_combination hpx + hpy⟩
+  | smul a x _ h =>
+    simp only [substrateTotal, kinaseTotal, phosphataseTotal, Pi.smul_apply, smul_eq_mul] at h ⊢
+    obtain ⟨hs, hk, hp⟩ := h
+    exact ⟨by linear_combination a * hs, by linear_combination a * hk,
+      by linear_combination a * hp⟩
+
 /-- The nonsequential two-site phosphorylation network has twelve dynamic species,
 six association rates, six breakup rates and eight distributive catalytic rates.
 Each processive enzyme adds one catalytic rate and no intermediate: kinase adds
@@ -158,7 +248,7 @@ ATP, ADP and inorganic phosphate are maintained externally at constant levels.
 Source: Arjun Kumar Manrai and Jeremy Gunawardena, "The geometry of multisite
 phosphorylation", Biophysical Journal 95(12) (2008), 5533–5543, Fig. 1 legend and
 "The nonsequential model", https://doi.org/10.1529/biophysj.108.140632. -/
-public theorem_wanted nonsequentialTwoSitePhosphorylation
+public theorem nonsequentialTwoSitePhosphorylation
     (processiveE processiveF : Bool)
     (k : ActiveReaction processiveE processiveF → ℝ) (hk : ∀ r, 0 < k r)
     (x : Species → ℝ) (hx : ∀ s, 0 ≤ x s) :
@@ -170,6 +260,26 @@ public theorem_wanted nonsequentialTwoSitePhosphorylation
     (∀ v ∈ (network processiveE processiveF).stoichiometricSubspace,
       substrateTotal v = 0 ∧ kinaseTotal v = 0 ∧ phosphataseTotal v = 0) ∧
     (let velocity := (network processiveE processiveF).massActionField k x
-     substrateTotal velocity = 0 ∧ kinaseTotal velocity = 0 ∧ phosphataseTotal velocity = 0)
+     substrateTotal velocity = 0 ∧ kinaseTotal velocity = 0 ∧ phosphataseTotal velocity = 0) := by
+  have _ := hk
+  have _ := hx
+  refine ⟨by decide, by decide, by decide, ?_, ?_, ?_⟩
+  · cases processiveE <;> cases processiveF <;> decide
+  · exact fun v hv => conserved_on_span processiveE processiveF v hv
+  · have hmem : (network processiveE processiveF).massActionField k x ∈
+        (network processiveE processiveF).stoichiometricSubspace := by
+      have hrewrite : (network processiveE processiveF).massActionField k x =
+          ∑ r, (k r * ∏ s', x s' ^ (network processiveE processiveF).src r s') •
+            (fun s => ((network processiveE processiveF).prod r s : ℝ) -
+              (network processiveE processiveF).src r s) := by
+        funext s
+        simp only [ReactionNetwork.massActionField, Finset.sum_apply, Pi.smul_apply,
+          smul_eq_mul]
+      rw [hrewrite]
+      apply Submodule.sum_smul_mem
+      intro r _
+      apply Submodule.subset_span
+      exact ⟨r, rfl⟩
+    exact conserved_on_span processiveE processiveF _ hmem
 
 end WantedExt.Biology.NonsequentialTwoSitePhosphorylationWanted
