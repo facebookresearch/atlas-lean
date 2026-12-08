@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.TemperatureDependentReproductionNumber
+import Domains.Biology.Epidemiology.TemperatureDependentReproductionNumber
 
 /-! Tests for the temperature-dependent reproduction number: on a non-degenerate
 instance (`D = {0}` with all traits positive), `R0` equals the displayed value, is
@@ -18,7 +18,7 @@ positive, factors through the constant `k`, and normalizes into `[0, 1]` attaini
 the normalized curve lies strictly between `0` and `1` off the maximizer and
 attains `1` at it; with a vanishing trait (`b = 0`), `R0 = 0`. -/
 
-namespace DomainsTest.Biology.TemperatureDependentReproductionNumber
+namespace DomainsTest.Biology.Epidemiology.TemperatureDependentReproductionNumber
 
 open WantedExt.Biology.TemperatureDependentReproductionNumberWanted
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
@@ -302,4 +302,4 @@ example : (fun T : ℝ => Real.sqrt
     exact lt_irrefl 1 hlt
   · exact hqT
 
-end DomainsTest.Biology.TemperatureDependentReproductionNumber
+end DomainsTest.Biology.Epidemiology.TemperatureDependentReproductionNumber
