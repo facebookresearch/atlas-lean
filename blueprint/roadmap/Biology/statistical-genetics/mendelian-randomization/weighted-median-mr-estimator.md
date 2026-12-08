@@ -17,7 +17,9 @@ $$\hat\beta_{\mathrm{WM}} = F_w(1/2).$$
 Tied estimates are listed in a fixed but arbitrary order. When all weights are equal
 ($w_j = 1/J$), $\hat\beta_{\mathrm{WM}}$ reduces to the [simple median estimator](simple-median-mr-estimator.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ratio estimate of a single SNP](ratio-estimate.md)
 - [Inverse-variance weight of a ratio estimate](ivw-weight.md)
