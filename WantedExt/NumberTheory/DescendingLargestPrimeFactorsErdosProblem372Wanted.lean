@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DescendingLargestPrimeFactorsErdosProblem372Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #372, https://www.erdosproblems.com/372 (status
-PROVED). UnsolvedMath record UM-30006843 (`EP-372`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006843 (`EP-372`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `P(n)` is written `n.primeFactors.sup id`, the maximum of `n.primeFactors` (`0` for `n ≤ 1`).
 Compared with the formal-conjectures statement `ErdosProblems/372.lean` (equivalent; no code

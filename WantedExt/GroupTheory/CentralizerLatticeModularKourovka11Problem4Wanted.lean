@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.CentralizerLatticeModularKourovka11Problem4Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.4 (V. A.
-Antonov). UnsolvedMath record UM-00700697 (`KOU-11.4`), dataset ulamai/UnsolvedMath v1.8.0.
+Antonov). UnsolvedMath record UM-00700697 (`KOU-11.4`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Centralizers are the subgroups `C_G(X)`, `X ⊆ G`. They are always closed under intersection (`C(X) ∩
 C(Y) = C(X ∪ Y)`), so being a sublattice of the subgroup lattice means being closed under the

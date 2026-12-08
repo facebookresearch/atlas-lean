@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.CochromaticNumberTwelveErdosProblem758Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #758, https://www.erdosproblems.com/758 (status
-SOLVED). UnsolvedMath record UM-30007017 (`EP-758`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007017 (`EP-758`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ζ(G)` is MathlibExt's `SimpleGraph.cochromaticNumber` (colourings by `Fin k` in which every colour
 class induces `⊥` or `⊤`, i.e. `SimpleGraph.Cocolorable`), finite for graphs on `Fin n` and taken

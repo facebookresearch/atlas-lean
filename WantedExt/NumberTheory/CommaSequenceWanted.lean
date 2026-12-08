@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.CommaSequence
 public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
 public import MathlibExt.NumberTheory.Digits.CommaDangerIntervalCount
 public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
+public import MathlibExt.NumberTheory.CommaSequenceCommaNotReachUncoveredCard
 
 namespace MetaMathlibExt
 
@@ -63,23 +64,6 @@ Proposition 12 (`jis-2025-25.5.5-prop-12`). -/
 public theorem_wanted commaTerminating_of_no_cycle_through_zero (b : ℕ) (hb : 2 ≤ b)
     (h : ∀ d u, ¬ Relation.TransGen (commaReducedGraphEdge b) (d, u, 0) (d, u, 0)) :
     ∀ v, 0 < v → IsCommaTerminating b v
-
-open Classical in
-/-- For `b ≥ 3`, the elements of `I_k(b)` (`k ≥ 3`) not covered by the injection of Lemma 15 are in
-bijection with the representations `b = T(i) - T(j)`, `i > j ≥ 1`, as a difference of two positive
-triangular numbers `T(n) = n(n + 1)/2`; stated as equality of cardinalities.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Lemma 16 (`jis-2025-25.5.5-lem-16`). -/
-public theorem_wanted commaNotReach_uncovered_card (b k : ℕ) (hb : 3 ≤ b) (hk : 3 ≤ k) :
-    let notReach : ℕ → ℕ → Prop := fun c v =>
-      c ^ k - c ^ 2 ≤ v ∧ v < c ^ k ∧ ∀ t, Relation.ReflTransGen (IsCommaSucc c) v t → t < c ^ k
-    ((Finset.Ico (b ^ k - b ^ 2) (b ^ k)).filter fun w => notReach b w ∧
-        ¬ ∃ r < b - 1, ∃ s < b - 1, notReach (b - 1) ((b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s) ∧
-          w = b ^ k - b ^ 2 + (r + 1) * b + s).card =
-      ((Finset.range (b + 1) ×ˢ Finset.range (b + 1)).filter fun p =>
-        1 ≤ p.2 ∧ p.2 < p.1 ∧ p.1 * (p.1 + 1) / 2 - p.2 * (p.2 + 1) / 2 = b).card
 
 end
 
