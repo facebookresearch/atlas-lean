@@ -13,7 +13,7 @@ public import Mathlib.Computability.MyhillNerode
 public import Mathlib.Computability.NFA
 public import Mathlib.Data.List.Infix
 public import Mathlib.Logic.Relation
-public import WantedExt.ComputerScience.SuffixTrieWanted
+public import MathlibExt.ComputerScience.SuffixTrie
 
 @[expose] public section
 
@@ -33,12 +33,8 @@ of `T` have the same right language (the same set of accepted continuations) exa
 one occurs on the other's suffix-link path and no state after the starting state on the
 subpath between them is essential. A state is equivalent to itself by the length-zero
 subpath. Only ordinary states are considered; the auxiliary state plays no role.
-Identifying ordinary states with equal right languages yields the states of the minimal
-suffix automaton with nonempty right language: each right language is the left quotient of
-the accepted suffix language by the state's label, and the range of `rightLanguage` is
-exactly the set of nonempty left quotients. These are the states of Mathlib's
-`Language.toDFA` minimal DFA; the empty quotient is the optional rejecting sink added when
-a total transition function is required.
+Each ordinary state's right language is the left quotient of the suffix language by its label. The
+right languages of ordinary states are exactly the nonempty left quotients of the suffix language.
 
 The input is a list, so it is finite; neither a nonempty input nor a finite alphabet is
 required. Source: E. Ukkonen, *On-line construction of suffix trees*, Algorithmica 14
