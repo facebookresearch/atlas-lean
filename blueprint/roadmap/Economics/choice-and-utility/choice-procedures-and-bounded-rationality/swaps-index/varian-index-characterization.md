@@ -1,6 +1,6 @@
 # Five axioms characterize the Varian indices
 
-Let $X$ be a finite set, with observations $O$, collections of observations $F$, preferences $\mathcal P$, the set $R$, $P_r$, the perturbed collections and the axioms CONT, RAT, CONC and PWL as on the page [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md). For numbers $w^A_x \in (0, 1]$, one for each nonempty $A \subseteq X$ and $x \in A$ (proportions of income), the *Varian index* is
+Let $X$ be a finite set, with observations $O$, collections of observations $F$, preferences $\mathcal P$, the set $R$, $P_r$, the perturbed collections and the axioms CONT, RAT, CONC and PWL as on the page [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md). For numbers $w^A_x > 0$, one for each nonempty $A \subseteq X$ and $x \in A$, the *Varian index* is
 
 $$I_V(f) = \min_{P \in \mathcal P} \sum_{(A, a)} f(A, a) \max_{x \in A :\ x \mathrel P a} w^A_x,$$
 
@@ -19,3 +19,4 @@ for every sufficiently small $\varepsilon > 0$, with the maximum over the empty 
 ## Sources
 
 - J. Apesteguia and M. A. Ballester, "A measure of rationality and welfare", *Journal of Political Economy* 123(6) (2015), 1278–1310, <https://doi.org/10.1086/683838>, Section III.A (Varian's index, footnote 9), pp. 1284–1285, and Section VI.C (Varian's consistency, footnote 21, Proposition 5), pp. 1300–1301, and Appendix A.
+    - The source introduces the weights as proportions of income, "$w^A_x \in (0, 1]$" (Section III.A, p. 1284). Its proof of Proposition 5 (Appendix A, p. 1305) takes $w^A_x$ to be the weight $w(P_r, A, y)$ of a general weighted index, where "$w(P, A, a) \in \mathbb R_{++}$" whenever $a \ne m(P, A)$ (Section VI.A, p. 1299), and concludes "This proves that the index is Varian's index." The page takes the weights as that proof does.
