@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.HyperbolicPowerSubgroupsKourovka11Problem74Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.74 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00700766 (`KOU-11.74`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00700766 (`KOU-11.74`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Hyperbolic is MathlibExt's `Group.IsHyperbolic` (a finite generating set whose word metric is Gromov
 hyperbolic). Non-elementary is "not virtually cyclic", Mathlib's `¬ Group.IsVirtuallyCyclic G` (no

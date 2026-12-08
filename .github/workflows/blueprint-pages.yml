@@ -112,6 +112,7 @@ jobs:
             scripts/test_pack_pages_site.py
             scripts/test_cards.py
             scripts/test_card_pages.py
+            scripts/test_check_pages.py
             mkdocs.yml
             theme/**
             hooks/**
@@ -360,6 +361,7 @@ jobs:
           scripts.test_blueprint_workflow
           scripts.test_blueprint_taxonomy
           scripts.test_card_pages
+          scripts.test_check_pages
 
       - name: Test the Mathlib pages script
         run: >-
@@ -459,6 +461,7 @@ jobs:
           scripts.test_blueprint_workflow
           scripts.test_blueprint_taxonomy
           scripts.test_card_pages
+          scripts.test_check_pages
 
       # Check scripts/mathgraph-map.jsonl (docs/mathgraph-import.md#the-map): each line valid and, on a PR, the map at
       # the base commit the start of the checked-out one, unchanged, and each line appended since recording a page the

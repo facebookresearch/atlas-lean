@@ -1,5 +1,10 @@
 # Block Ciphers and Strong Pseudorandom Permutations
 
+- [Cipher Family](cipher-family.md)
+- [Uniform Length](uniform-length.md)
+- [Uniform Evaluator](uniform-evaluator.md)
+- [Is Uniform Block Cipher](is-uniform-block-cipher.md)
+- [PPTForward](pptforward.md)
 - [Block cipher (uniform family)](block-cipher.md)
 - [The birthday distinguisher against a block cipher viewed as a PRF](birthday-distinguisher-against-block-ciphers.md)
 - [Even–Mansour block cipher](even-mansour-cipher.md)
