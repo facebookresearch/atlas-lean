@@ -5,8 +5,17 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-!
 # Partition Bayes factors for direct and indirect phenotype association
 
 Let `g` be the genotype at a variant and `Y = (Y₁, …, Y_d)` a vector of measured
@@ -48,24 +57,17 @@ Traits and the averaged family of partitions are finite (`Fintype ι`,
 and of the alternative conditional densities (`hD`) are the standard regularity
 conditions making each ratio a genuine Bayes factor; the page assumes fully
 specified conditional distributions. A zero alternative likelihood gives a valid
-zero Bayes factor, and the full-posterior normalization `π₀ * L₀ + π₁ * L₁`
-stays positive from `hπ₀` and `L₀ > 0` (via `hnull`) even when every alternative
-likelihood is zero. The hypothesis `hπsum` makes `π₀` and `π₁` genuine prior
-probabilities, so `π₁` is the page's `π₀ᶜ = 1 - π₀`.
+zero Bayes factor; `L₀ > 0` follows from `hnull`, `hU`, `hD₀`, `hI` and the
+nonemptiness of the family (from `hwnorm`), and `π₁ * L₁ ≥ 0` from `hπ₁`, `hw`, `hU`,
+`hD` and `hI`, so the full-posterior normalization `π₀ * L₀ + π₁ * L₁` stays positive
+even when every alternative likelihood is zero. The hypothesis `hπsum` makes
+`π₀` and `π₁` genuine prior probabilities, so `π₁` is the page's `π₀ᶜ = 1 - π₀`.
 
 Sources: M. Stephens, "A unified framework for association analysis with multiple
 related phenotypes", PLoS ONE 8(7) (2013) e65245, conditions C1–C2 and Eqs (1), (2),
 (5)–(9), `https://doi.org/10.1371/journal.pone.0065245`; correction, PLoS ONE 14(3) (2019)
 e0213951 (to Eq (4), used in deriving Eq (7)).
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Basic
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Order.Disjoint
 
 @[expose] public section
 
@@ -185,6 +187,8 @@ noncomputable def marginalIndirect (γ : κ → TraitPartition ι)
     (q : Option κ → ℝ) (j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).I), q (some k)
 
+open scoped Classical in
+set_option linter.unusedVariables false in
 /-- **Partitions are conditional tests, with model averaging** (Stephens 2013,
 conditions C1–C2 and Eqs (1), (2), (5)–(9)). For every non-null partition, the Bayes
 factor against the global null equals the conditional Bayes factor for `Y_D`
@@ -203,7 +207,7 @@ Source: M. Stephens, "A unified framework for association analysis with multiple
 related phenotypes", PLoS ONE 8(7) (2013) e65245, conditions C1–C2 and Eqs (1), (2),
 (5)–(9), `https://doi.org/10.1371/journal.pone.0065245`; correction, PLoS ONE 14(3) (2019)
 e0213951. -/
-public theorem_wanted partitionBayesFactor_conditional_averaged_marginals
+public theorem partitionBayesFactor_conditional_averaged_marginals
     (γ : κ → TraitPartition ι) (ρ : (k : κ) → PartitionDensities (γ k) α Γ)
     (y : ι → α) (g : Γ) (w : κ → ℝ) (π₀ π₁ L₀ : ℝ)
     (hNonNull : ∀ k, (γ k).D ≠ ∅)
@@ -226,6 +230,101 @@ public theorem_wanted partitionBayesFactor_conditional_averaged_marginals
         + marginalDirect γ
           (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j
         + marginalIndirect γ
-          (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j = 1
+          (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j = 1 := by
+  have hne : Nonempty κ := by
+    by_contra hcon
+    let : IsEmpty κ := ⟨fun x => hcon ⟨x⟩⟩
+    have hsum : ∑ k : κ, w k = 0 := by
+      simp only [Finset.univ_eq_empty, Finset.sum_empty]
+    rw [hwnorm] at hsum
+    exact one_ne_zero hsum
+  obtain ⟨k₀⟩ := hne
+  have hnull_pos : ∀ k, 0 < nullLikelihood γ ρ y k := fun k => by
+    simp only [nullLikelihood]
+    exact mul_pos (mul_pos (hU k) (hD₀ k)) (hI k)
+  have hL₀ : 0 < L₀ := by
+    have h := hnull_pos k₀
+    rw [hnull k₀] at h
+    exact h
+  have hassoc_nonneg : ∀ k, 0 ≤ assocLikelihood γ ρ y g k := fun k => by
+    simp only [assocLikelihood]
+    exact mul_nonneg (mul_nonneg (hU k).le (hD k)) (hI k).le
+  have hL₁_nonneg : 0 ≤ mixtureLikelihood γ ρ y g w := by
+    simp only [mixtureLikelihood]
+    exact Finset.sum_nonneg fun k _ => mul_nonneg (hw k) (hassoc_nonneg k)
+  have hZ : 0 < π₀ * L₀ + π₁ * mixtureLikelihood γ ρ y g w :=
+    add_pos_of_pos_of_nonneg (mul_pos hπ₀ hL₀) (mul_nonneg hπ₁.le hL₁_nonneg)
+  have hL₀' : L₀ ≠ 0 := ne_of_gt hL₀
+  have hπ₀' : π₀ ≠ 0 := ne_of_gt hπ₀
+  have hZ' : π₀ * L₀ + π₁ * mixtureLikelihood γ ρ y g w ≠ 0 := ne_of_gt hZ
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro k
+    simp only [bayesFactor, assocLikelihood, nullLikelihood]
+    have hden : (ρ k).pU (fun i ↦ y ↑i) * (ρ k).pD₀ (fun i ↦ y ↑i) (fun i ↦ y ↑i)
+        * (ρ k).pI (fun i ↦ y ↑i) (fun i ↦ y ↑i) (fun i ↦ y ↑i) ≠ 0 :=
+      ne_of_gt (mul_pos (mul_pos (hU k) (hD₀ k)) (hI k))
+    rw [div_eq_div_iff hden (ne_of_gt (hD₀ k))]
+    ring
+  · simp only [averagedBayesFactor, bayesFactor, mixtureLikelihood]
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hnull k]
+    exact mul_div_assoc _ _ _
+  · simp only [posteriorAlt, posteriorNull]
+    have hnum : π₀ * L₀ ≠ 0 := mul_ne_zero hπ₀' hL₀'
+    have hdenZ : π₀ * L₀ / (π₀ * L₀ + π₁ * mixtureLikelihood γ ρ y g w) ≠ 0 :=
+      div_ne_zero hnum hZ'
+    field_simp
+  · intro j
+    have hunion : Finset.univ.filter (fun k ↦ j ∈ (γ k).U)
+          ∪ Finset.univ.filter (fun k ↦ j ∈ (γ k).D)
+          ∪ Finset.univ.filter (fun k ↦ j ∈ (γ k).I) = Finset.univ := by
+      ext k
+      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · intro _; trivial
+      · intro _
+        have hmem : j ∈ (γ k).U ∪ (γ k).D ∪ (γ k).I := by
+          rw [(γ k).cover]
+          exact Finset.mem_univ j
+        rwa [Finset.mem_union, Finset.mem_union] at hmem
+    have hdisjUD : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).U))
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).D)) := by
+      rw [Finset.disjoint_left]
+      intro k hkU hkD
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkU hkD
+      exact Finset.disjoint_left.mp (γ k).disjoint_UD hkU hkD
+    have hdisjUI : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).U))
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) := by
+      rw [Finset.disjoint_left]
+      intro k hkU hkI
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkU hkI
+      exact Finset.disjoint_left.mp (γ k).disjoint_UI hkU hkI
+    have hdisjDI : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).D))
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) := by
+      rw [Finset.disjoint_left]
+      intro k hkD hkI
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkD hkI
+      exact Finset.disjoint_left.mp (γ k).disjoint_DI hkD hkI
+    have hdisjUDI : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).U)
+          ∪ Finset.univ.filter (fun k ↦ j ∈ (γ k).D))
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) :=
+      Finset.disjoint_union_left.mpr ⟨hdisjUI, hdisjDI⟩
+    have hsum : (∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).U),
+            fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k) (some k))
+          + ((∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).D),
+            fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k) (some k))
+          + (∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).I),
+            fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k) (some k)))
+          = ∑ k, fullPosterior π₀ π₁ L₀ w
+            (fun k ↦ assocLikelihood γ ρ y g k) (some k) := by
+      rw [← add_assoc, ← Finset.sum_union hdisjUD, ← Finset.sum_union hdisjUDI,
+        hunion]
+    simp only [marginalUnassoc, marginalDirect, marginalIndirect, add_assoc]
+    rw [hsum]
+    simp only [fullPosterior, posteriorNull]
+    rw [← Finset.sum_div, ← Finset.mul_sum, ← add_div]
+    have hZne : π₀ * L₀ + π₁ * (∑ k, w k * assocLikelihood γ ρ y g k) ≠ 0 := hZ'
+    exact div_self hZne
 
 end WantedExt.Biology.PhenotypePartitionBayesFactorWanted
