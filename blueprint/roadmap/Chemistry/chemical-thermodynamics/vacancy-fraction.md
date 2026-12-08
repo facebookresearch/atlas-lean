@@ -1,4 +1,5 @@
 # Vacancy Fraction
 
-The dilute equilibrium vacancy fraction for positive prefactor, formation enthalpy per
-vacancy, Boltzmann constant, and absolute temperature.
+For positive dimensionless prefactor $A$, formation enthalpy per vacancy $H_v$, Boltzmann
+constant $k_B$, and absolute temperature $T$, the dilute equilibrium vacancy fraction is
+$A\exp(-H_v/(k_B T))$.

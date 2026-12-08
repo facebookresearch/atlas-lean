@@ -23,3 +23,4 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Homogeneous nucleation barrier](homogeneous-nucleation/README.md)
 - [Vacancy Fraction](vacancy-fraction.md)
 - [Vacancy Count](vacancy-count.md)
+- [Equilibrium vacancy fraction](equilibrium-vacancy-fraction.md)
