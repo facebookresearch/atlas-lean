@@ -20,7 +20,7 @@ so $g_{\mathrm{NMDA}}(t, V) = \bar{g}_{\mathrm{NMDA}}\, B(V)\, s(t)$.
 
 ## Depends on
 
-- [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
+- [Synaptic Current](synaptic-current.md)
 - [Gating kinetics α(V)(1 − y) − β(V)y](../../../../hodgkin-huxley-model/gate.md)
 
 ## Proof depends on
