@@ -1,3 +1,4 @@
 # Is Zariski Closed In
 
-Closedness in the relative Zariski topology, with no bound on the defining equations.
+A set `S` is Zariski closed in `T` if `S = T ∩ Z` for a projective zero locus `Z` of finitely
+many homogeneous equations, with no prescribed complexity bound.

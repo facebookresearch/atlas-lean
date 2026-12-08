@@ -36,12 +36,14 @@ def HasVarietyComplexity {k : Type*} [Field k] {ι : Type*} [Fintype ι]
     (S : Set (ℙ k (ι → k))) (M : ℕ) : Prop :=
   ∃ V W, HasProjectiveComplexity V M ∧ HasProjectiveComplexity W M ∧ S = V \ W
 
-/-- Closedness in the relative Zariski topology, with no bound on the defining equations. -/
+/-- A set `S` is Zariski closed in `T` if `S = T ∩ Z` for a projective zero locus `Z` of finitely
+many homogeneous equations, with no prescribed complexity bound. -/
 def IsZariskiClosedIn {k : Type*} [Field k] {ι : Type*} [Fintype ι]
     (S T : Set (ℙ k (ι → k))) : Prop :=
   ∃ (N : ℕ) (Z : Set (ℙ k (ι → k))), HasProjectiveComplexity Z N ∧ S = T ∩ Z
 
-/-- The Segre embedding of a product of projective spaces, using homogeneous coordinates. -/
+/-- The Segre map sends homogeneous coordinates `([xᵢ], [yⱼ])` to the point whose `(i,j)` coordinate
+is `xᵢ yⱼ`. -/
 noncomputable def segre {k : Type*} [Field k] {ι κ : Type*}
     (x : ℙ k (ι → k)) (y : ℙ k (κ → k)) : ℙ k (ι × κ → k) :=
   Projectivization.mk k (fun ij => x.rep ij.1 * y.rep ij.2) (by
@@ -50,10 +52,12 @@ noncomputable def segre {k : Type*} [Field k] {ι κ : Type*}
     intro h
     exact mul_ne_zero hi hj (congrFun h (i, j)))
 
-/-- Bounded regular maps in the classical convention of Breuillard–Green–Tao, Section 3:
-source and target have bounded complexity, and at most `M` quasiprojective pieces cover the
-source. On each piece the image lies in one affine chart and its coordinates are ratios of
-homogeneous polynomials of matching degrees at most `M`, with nonvanishing denominators. -/
+/-- Bounded regular maps in the classical convention of Breuillard–Green–Tao, Section 3: source and
+target have bounded complexity, and at most `M` quasiprojective pieces cover the source. The pieces
+are relatively Zariski open, as Breuillard–Green–Tao's remark that the notion coincides with
+classical regular maps requires; Definition 3.3 does not say so explicitly. On each piece the image
+lies in one affine chart and its coordinates are ratios of homogeneous polynomials of matching
+degrees at most `M`, with nonvanishing denominators. -/
 def HasRegularMapComplexity {k : Type*} [Field k] {ι κ : Type*}
     [Fintype ι] [Fintype κ] {X Y : Type*}
     (eX : X → ℙ k (ι → k)) (eY : Y → ℙ k (κ → k)) (f : X → Y) (M : ℕ) : Prop :=
@@ -61,7 +65,8 @@ def HasRegularMapComplexity {k : Type*} [Field k] {ι κ : Type*}
     HasVarietyComplexity (Set.range eY) M ∧
     ∃ (r : ℕ) (U : Fin r → Set X), r ≤ M ∧
       (∀ x, ∃ a, x ∈ U a) ∧
-      ∀ a, HasVarietyComplexity (eX '' U a) M ∧
+      ∀ a, IsZariskiClosedIn (Set.range eX \ eX '' U a) (Set.range eX) ∧
+        HasVarietyComplexity (eX '' U a) M ∧
         ∃ (c : κ) (P Q : κ → MvPolynomial ι k),
           (∀ j, ∃ d ≤ M, (P j).IsHomogeneous d ∧ (Q j).IsHomogeneous d) ∧
           ∀ x ∈ U a, (eY (f x)).rep c ≠ 0 ∧
