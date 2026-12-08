@@ -54,3 +54,4 @@ Reporting all intersections of a set of segments by plane sweep, the doubly-conn
 - [Reports sound](reports-sound.md)
 - [Reporting and live slots of the Bentley–Ottmann reference sweep](bentley-ottmann-reference-sweep.md)
 - [Destination twin](destination-twin.md)
+- [Doubly-connected edge list of a plane straight-line graph](of-segments.md)
