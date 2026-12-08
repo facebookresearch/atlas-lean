@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Coalescent.AncientSizeChange
-public import WantedExt.Biology.InverseInstantaneousCoalescenceRateWanted
+public import Domains.Biology.InverseInstantaneousCoalescenceRate
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Data.Finset.Max
@@ -31,19 +31,33 @@ open scoped ENNReal Topology
 open Domains.Biology.PopulationGenetics.Coalescent.AncientSizeChange
 open WantedExt.Biology.InverseInstantaneousCoalescenceRateWanted
 
-/-- Mixture tail `R(t) = Σᵢ aᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ`: the survival function
-`Pr(T₂ ≥ t)` of the pairwise coalescence time at a random genomic position. -/
+/-- Mixture tail `R(t) = Σᵢ aᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ` (taking `1/0 = 0`), for any real
+weights `aᵢ`, sizes `λᵢ` and time `t`. -/
 noncomputable def mixTail (K : ℕ) (a lam : Fin K → ℝ) (t : ℝ) : ℝ :=
   ∑ i, a i * Real.exp (-(lam i)⁻¹ * t)
 
-/-- Mixture density numerator `D(t) = Σᵢ aᵢ μᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ`: the
-real-valued sum underlying the source's Equation 1. -/
+/-- Mixture density numerator `D(t) = Σᵢ aᵢ μᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ` (taking
+`1/0 = 0`), for any real weights `aᵢ`, sizes `λᵢ` and time `t`. Boitard et al. (2022,
+Equation 1) write this sum as the density of the pairwise coalescence time at a random locus,
+for genome proportions `aᵢ` and relative effective sizes `λᵢ`.
+
+Source: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective size
+across the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications
+for demographic inference under linked selection", Genetics 220(3) (2022), Equation 1,
+https://doi.org/10.1093/genetics/iyac008. -/
 noncomputable def mixDens (K : ℕ) (a lam : Fin K → ℝ) (t : ℝ) : ℝ :=
   ∑ i, a i * (lam i)⁻¹ * Real.exp (-(lam i)⁻¹ * t)
 
-/-- Continuous mixture density `f(t) = Σᵢ aᵢ μᵢ exp(-μᵢ t)` (the source's Equation 1),
-as an extended-nonnegative-valued function. It is zero on negative times, since the
-pairwise coalescence time is nonnegative. -/
+/-- Continuous mixture density: `f(t) = Σᵢ aᵢ μᵢ exp(-μᵢ t)` with `μᵢ = 1/λᵢ` (taking
+`1/0 = 0`) for `t ≥ 0`, a negative value of the sum being replaced by `0`, and `f(t) = 0` for
+`t < 0`, as an extended-nonnegative-valued function of any real weights `aᵢ` and sizes `λᵢ`.
+Boitard et al. (2022, Equation 1) write `f` as the density of the pairwise coalescence time at
+a random locus, for genome proportions `aᵢ` and relative effective sizes `λᵢ`.
+
+Source: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective size
+across the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications
+for demographic inference under linked selection", Genetics 220(3) (2022), Equation 1,
+https://doi.org/10.1093/genetics/iyac008. -/
 noncomputable def mixDensity (K : ℕ) (a lam : Fin K → ℝ) : ℝ → ℝ≥0∞ :=
   fun t => if 0 ≤ t then ENNReal.ofReal (mixDens K a lam t) else 0
 
@@ -68,8 +82,8 @@ The `Nonempty (Fin K)` hypothesis supplies the standard nonemptiness tacit in th
 
 Sources: S. Boitard, A. Arredondo, L. Chikhi and O. Mazet, "Heterogeneity in effective
 size across the genome: effects on the inverse instantaneous coalescence rate (IICR) and
-implications for demographic inference under linked selection", Genetics (2022),
-https://doi.org/10.1093/genetics/iyac008. -/
+implications for demographic inference under linked selection", Genetics 220(3) (2022),
+Equations 1 to 4 and the sentence after Equation 2, https://doi.org/10.1093/genetics/iyac008. -/
 public theorem_wanted iicr_heterogeneous_size
     (K : ℕ) (hne : Nonempty (Fin K))
     (a lam : Fin K → ℝ)
