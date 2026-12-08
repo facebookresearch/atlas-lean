@@ -78,11 +78,11 @@ it within its family (`mem_yekutieliRejections_equivFin_iff`).
 ## Not covered
 
 Yekutieli's sharper full-tree bound `FDR_tree < 2 δ* q`, with `δ*` the multiplicative factor of
-his inequality (1) (`δ* = 1.44` under his Condition 1), and his level-restricted FDR
-bounds are not formalized. The full-tree bound proved here charges `q m₀ / m` for every tested
-family; it is tight for a single family (where it is BH's theorem) but grows with the number of
-families tested. Selection-adjusted levels (Benjamini–Bogomolov) and dependent p-values (PRDS)
-are also not covered.
+his inequality (1) (`δ* = 1.44` for independent p-values under his Condition 1), and his
+level-restricted FDR bounds are not formalized. The full-tree bound proved here charges
+`q m₀ / m` for every tested family; it is tight for a single family (where it is BH's theorem)
+but grows with the number of families tested. Selection-adjusted levels (Benjamini–Bogomolov)
+and dependent p-values (PRDS) are also not covered.
 
 ## References
 
