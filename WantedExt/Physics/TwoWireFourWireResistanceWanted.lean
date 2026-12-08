@@ -32,6 +32,10 @@ by `I` gives the sum of the intervening resistances. This includes a force-lead 
 when a voltage contact is moved across that lead. A finite-input meter that draws
 current is outside the zero-sense-current hypotheses.
 
+Kuphaldt describes the two-wire loop and separate Kelvin potential leads. The exact identities here
+assume zero sense current; the source does not prove the strict-excess equivalence or the formula
+for all force-terminal pairs in path order.
+
 Source: Tony R. Kuphaldt, *Lessons in Electric Circuits*, vol. I, ch. 8,
 “Kelvin (4-wire) Resistance Measurement”,
 https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/kelvin-resistance-measurement/. -/
