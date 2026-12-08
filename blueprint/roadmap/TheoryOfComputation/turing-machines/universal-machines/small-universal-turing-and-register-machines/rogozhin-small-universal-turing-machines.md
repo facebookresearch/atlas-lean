@@ -26,6 +26,6 @@ $$
 
 - Y. Rogozhin, "Small universal Turing machines", *Theoretical Computer Science* 168(2):215–240, 1996, [doi:10.1016/S0304-3975(96)00077-1](https://doi.org/10.1016/S0304-3975(96)00077-1) (Sections 3–9: explicit transition tables and correctness proofs for $(24, 2)$, $(10, 3)$, $(7, 4)$, $(5, 5)$, $(4, 6)$, $(3, 10)$, and $(2, 18)$).
 - Y. Rogozhin, "A universal Turing machine with 22 states and 2 symbols", *Romanian Journal of Information Science and Technology* 1(3):259–265, 1998 (improvement to $(22, 2)$).
-- C. Baiocchi, "Three small universal Turing machines", in *MCU 2001*, LNCS 2055, Springer, 2001, pp. 1–10, [doi:10.1007/3-540-44690-7_1](https://doi.org/10.1007/3-540-44690-7_1) (improvement to $(19, 2)$).
+- C. Baiocchi, "Three small universal Turing machines", in *MCU 2001*, LNCS 2055, Springer, 2001, pp. 1–10, [doi:10.1007/3-540-45132-3_1](https://doi.org/10.1007/3-540-45132-3_1) (improvement to $(19, 2)$).
 - M. Kudlek and Y. Rogozhin, "A universal Turing machine with 3 states and 9 symbols", in *DLT 2001*, LNCS 2295, Springer, 2002, pp. 311–318, [doi:10.1007/3-540-46011-X_27](https://doi.org/10.1007/3-540-46011-X_27) (improvement from $(3, 10)$ to $(3, 9)$).
 - D. Woods and T. Neary, "The complexity of small universal Turing machines: a survey", *Theoretical Computer Science* 410(4–5):443–450, 2009, [doi:10.1016/j.tcs.2008.09.051](https://doi.org/10.1016/j.tcs.2008.09.051) (Section 2: $O(t^8 (\log t)^4)$ composition bound and $O(t^4 (\log t)^2)$ improvement).
