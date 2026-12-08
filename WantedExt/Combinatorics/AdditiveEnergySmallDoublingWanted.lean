@@ -19,21 +19,34 @@ namespace MathlibExt.Combinatorics.AdditiveEnergySmallDoublingWanted
 
 open scoped Pointwise
 
-/-- **Additive energy to small-doubling bridge in abelian groups.** There are absolute constants
-$c_1, C_1, C_2 > 0$ such that for every abelian group, every finite nonempty set $A$ and every
-real $K \ge 1$: the Cauchy–Schwarz bounds $E_+(A) \ge |A|^4 / |A + A|$ and
-$E_+(A) \ge |A|^4 / |A - A|$ hold; if $E_+(A) \ge |A|^3 / K$ then some nonempty $A' \subseteq A$
-has $|A'| \ge c_1 K^{-C_1} |A|$ and $|A' - A'| \le C_2 K^{C_2} |A'|$, and moreover
-$|kA' - lA'| \le (C_2 K^{C_2})^{k+l} |A'|$ for all $k, l \ge 0$. The identical statement holds in
-multiplicative notation for $E_\times(A)$, with product, quotient and iterated product/quotient
-sets (in particular over $\mathbb{F}_p^\times$). Here `Finset.addEnergy A A` (resp.
-`Finset.mulEnergy A A`) counts the page's additive (resp. multiplicative) quadruples up to
-relabelling, and `k • A'` (resp. `A' ^ k`) is the $k$-fold sumset (resp. product set) by
-`Finset.mem_nsmul` (resp. `Finset.mem_pow`). Finiteness is `Finset`; `DecidableEq` is the usual
-formalization requirement for pointwise operations and energy.
+/-- **Additive energy to small-doubling bridge in abelian groups.** Large additive or multiplicative
+energy of a finite subset $A$ in an abelian group forces a polynomial-density subset
+$A' \subseteq A$ with polynomial doubling and controlled iterated sumsets via Balog–Szemerédi–Gowers
+and Plünnecke–Ruzsa.
+
+There exist absolute constants $c_1, C_1, C_2 > 0$ such that the following holds for every abelian
+group $(G, +)$, every finite nonempty subset $A \subseteq G$, and every real parameter $K \ge 1$.
+Write the additive energy of $A$ as
+
+$$E_+(A) = |\{(a_1, a_2, a_3, a_4) \in A^4 : a_1 + a_2 = a_3 + a_4\}|.$$
+
+1.  **Cauchy–Schwarz lower bound:** Always $E_+(A) \ge |A|^4 / |A + A|$ and
+   $E_+(A) \ge |A|^4 / |A - A|$.
+
+2.  **Energy-to-doubling extraction:** If $E_+(A) \ge |A|^3 / K$, then there exists a nonempty
+   subset $A' \subseteq A$ such that
+
+$$|A'| \ge c_1 K^{-C_1} |A| \qquad \text{and} \qquad |A' - A'| \le C_2 K^{C_2} |A'|.$$
+
+Moreover, for all nonnegative integers $k, l$, the Plünnecke–Ruzsa inequality gives
+
+$$|k A' - l A'| \le (C_2 K^{C_2})^{k + l} |A'|.$$
+
+The identical statement holds in any multiplicative abelian group (in particular
+$\mathbb{F}_p^\times$) for multiplicative energy $E_\times(A)$ and iterated product/quotient sets.
 
 Source: T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5,
-Theorem 2.29 and §6.5, DOI: 10.1017/cbo9780511755149. -/
+Theorem 2.29 and §6.5, [DOI: 10.1017/cbo9780511755149](https://doi.org/10.1017/cbo9780511755149). -/
 public theorem_wanted additive_energy_small_doubling_bridge :
     ∃ (c₁ C₁ C₂ : ℝ), 0 < c₁ ∧ 0 < C₁ ∧ 0 < C₂ ∧
       (∀ (G : Type*) [AddCommGroup G] [DecidableEq G] (A : Finset G) (K : ℝ),

@@ -141,7 +141,8 @@ theorem IsMajorized.C_mul {σ : Type*} [Fintype σ] {a : MvPowerSeries σ ℚ}
         mul_le_mul_of_nonneg_left (h α) (abs_nonneg q)
     _ = _ := by ring
 
-/-- **Ratio power of an exponent.** The product `∏ i, q i ^ β i` for the exponent `β`. -/
+/-- **Ratio power of an exponent.** For a finite index set `σ`, rationals `q : σ → ℚ` and an
+exponent `β : σ →₀ ℕ`, `qpow q β` is the rational number `∏ i, q i ^ β i`. -/
 noncomputable def qpow {σ : Type*} [Fintype σ] (q : σ → ℚ) (β : (σ →₀ ℕ)) : ℚ :=
   ∏ i, q i ^ β i
 
@@ -203,8 +204,13 @@ theorem card_antidiagonal_le {σ : Type*} [Fintype σ] [DecidableEq σ] (α : (�
   refine Finset.prod_le_prod₀ (fun i _ => by positivity) fun i _ => ?_
   exact_mod_cast Nat.lt_two_pow_self (n := α i)
 
-/-- **Majorant of a product of power series.** For two series majorized at the same radii, their
-product is majorized by the product of the bounds at half those radii. -/
+/-- **Majorant of a product of power series.** Let `σ` be finite and let `R : σ → ℚ`. If rational
+power series `a` and `b` are majorized by geometric majorants with bounds `M_a` and `M_b` and common
+radii `R`, then `a * b` is majorized by the geometric majorant with bound `M_a M_b` and radii
+`R i / 2`.
+
+A geometric majorant `m` with bound `M ≥ 0` and radii `R_i > 0` majorizes a rational power series
+`a` when `|coeff α a| ≤ M ∏ i, R_i ^ (-α i)` for every exponent `α`. -/
 theorem IsMajorized.mul {σ : Type*} [Fintype σ] {a b : MvPowerSeries σ ℚ}
     {ma mb : GeometricMajorant σ} (R : σ → ℚ)
     (ha : IsMajorized a ma) (hb : IsMajorized b mb)

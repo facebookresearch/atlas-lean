@@ -1,16 +1,13 @@
 # Frame-preserving updates
 
-In a [resource algebra](resource-algebras.md) $M$, an element $a$ has a *frame-preserving update* to a set $B \subseteq M$, written $a \rightsquigarrow B$, if
+In a resource algebra $M$, an element $a$ has a *frame-preserving
+update* to a set $B \subseteq M$, written $a \rightsquigarrow B$, if
 
-$$\forall c^? \in M^?.\ \mathcal{V}(a \cdot c^?) \Rightarrow \exists b \in B.\ \mathcal{V}(b \cdot c^?),$$
+$$\forall c^? \in M^?.\ \mathcal{V}(a \cdot c^?) \Rightarrow \exists b \in B.\ \mathcal{V}(b \cdot
+c^?),$$
 
-and $a \rightsquigarrow b$ abbreviates $a \rightsquigarrow \{b\}$. Here $c^?=\bot$ means there is no frame; the witness $b\in B$ may depend on the frame.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Resource algebras](resource-algebras.md)
+and $a \rightsquigarrow b$ abbreviates $a \rightsquigarrow \{b\}$. Here $c^?=\bot$ means there is no
+frame; the witness $b\in B$ may depend on the frame.
 
 ## Sources
 

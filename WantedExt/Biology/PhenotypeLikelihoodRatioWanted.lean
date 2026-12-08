@@ -64,33 +64,53 @@ empty database. -/
 noncomputable def background {H C : Type*} (database : Finset C)
     (a : C → H → ℝ) (h : H) : ℝ := (∑ d ∈ database, a d h) / database.card
 
-/-- Exact likelihood-ratio updating, with the ontology scoring refinements of Robinson et al.
-Conditional independence is required in both disease strata, for only the finitely many selected
-observations. Bayes updating uses the true joint likelihoods; positive complement likelihood and
-positive observed-event mass are the hypotheses used for a finite LR and a genuine posterior.
+/-- **Likelihood ratios and posttest probability for ontology-coded phenotypes.** For a disease $D$
+and a test result $x$, the likelihood ratio is
 
-For ontology scores, finite annotation lists come from the finite database and child lists from
-the ontology; the term universe need not be finite. Direct annotations take priority over ancestor
-matches, which take priority over partial child matches. The child clause retains an explicit
-qualifying parent index outside the maximum: it records a relation between the parent and
-numerator, without selecting a parent, assuming equal child counts, or moving the penalty inside
-the maximum. Unlisted numerator cases are constrained only by `0 ≤ a d h ≤ 1`. Model numerator
-assignments are hypotheses, not claims about an arbitrary patient population. The exact complement
-denominator is a disease-mixture average excluding the candidate; the source's uniform background
-approximation includes the candidate.
-Hypotheses: `μ` is a probability measure and the events are measurable; `anc` is the transitive
-closure of the child relation, which is acyclic; frequencies and numerators lie in `[0, 1]`;
-disease labels lie in `database` almost surely and the complement of the candidate has positive
-mass; in the ranking clause `p ∈ [0, 1]` and every background value is positive.
+$$\mathrm{LR}(x) = \frac{\Pr(x \mid D)}{\Pr(x \mid \neg D)} = \frac{\text{sensitivity}}{1 -
+\text{specificity}} \quad\text{(for a positive result)}.$$
 
-The final finite probability model witnesses failure of calibration under dependent observations,
-including failure with the exact marginal denominators. Thus the approximate PPV is a ranking
-score; its numerical range does not establish calibration.
+For results $X = (x_1, \dots, x_n)$ that are conditionally independent given $D$ and given $\neg D$,
+$\mathrm{LR}(X) = \prod_{i=1}^n \mathrm{LR}(x_i)$. With pretest probability $p = \Pr(D)$, the
+posttest probability is
 
-Source: P. N. Robinson, V. Ravanmehr, J. O. B. Jacobsen et al., "Interpretable clinical genomics
-with a likelihood ratio paradigm", American Journal of Human Genetics 107 (2020), 403–417,
-https://doi.org/10.1016/j.ajhg.2020.06.021, Material and Methods, Equations 1–9, and Discussion,
-Limitations. -/
+$$\Pr(D \mid X) = \frac{p\, \mathrm{LR}(X)}{(1 - p) + p\, \mathrm{LR}(X)},$$
+
+that is, posttest odds equal pretest odds times $\mathrm{LR}(X)$.
+
+**Phenotype terms.** In a phenotype ontology (a directed acyclic graph of terms with ancestor sets
+$\operatorname{anc}(h)$ and child sets $\operatorname{child}(h)$), let $\operatorname{annot}(D)$ be
+the terms annotating $D$, and let $f_j^D$ be the frequency of term $h_j$ in $D$ (default $1$ if
+unknown). The numerator of $\mathrm{LR}(h_i) = \Pr(h_i \mid D)/\Pr(h_i \mid \neg D)$ is defined case
+by case. Three of the cases: They apply in this order: the first when
+$h_i \in \operatorname{annot}(D)$; the second when $h_i \notin \operatorname{annot}(D)$ and $h_i$ is
+an ancestor of some annotating term; the third when neither holds and $h_i$ is a direct child of
+some annotating term.
+
+-  if $h_i \in \operatorname{annot}(D)$: $\Pr(h_i \mid D) = f_i^D$;
+-  if $h_i$ is an ancestor of annotating terms: $\Pr(h_i \mid D) =$
+  $\max\{ f_j^D : h_i \in \operatorname{anc}(h_j),\ h_j \in \operatorname{annot}(D) \}$, by the
+  true-path rule;
+-  if $h_i$ is a direct child of annotating terms: for some annotating $h_j$ with
+  $h_i \in \operatorname{child}(h_j)$, $\Pr(h_i \mid D) = |\operatorname{child}(h_j)|^{-1}$
+  $\max\{ f_k^D : h_i \in \operatorname{child}(h_k),\ h_k \in \operatorname{annot}(D) \}$, a
+  penalized partial match.
+
+The exact denominator $\Pr(h_i \mid \neg D)$ averages over the diseases other than the candidate
+$D$; the source approximates it by the background frequency of $h_i$ across all annotated diseases,
+$D$ included, and combines the phenotype likelihood ratios by multiplication, which treats the terms
+as conditionally independent given $D$ and given $\neg D$ although ontology terms of one patient are
+typically dependent. The resulting $\Pr(D \mid X)$ is therefore a model-based score for ranking
+candidate diagnoses, not a calibrated probability; the Bayes identity above is exact only for the
+true $\Pr(X \mid D)$ and $\Pr(X \mid \neg D)$. The factor $\mathrm{LR}(h_i)$ shows how much each
+observed abnormality contributes to the score.
+
+Source: P. N. Robinson, V. Ravanmehr, J. O. B. Jacobsen et al., *Interpretable clinical genomics
+with a likelihood ratio paradigm*, Am. J. Hum. Genet. 107 (2020), 403–417,
+<https://doi.org/10.1016/j.ajhg.2020.06.021>, PMCID PMC7477017, Material and Methods: Equations 1–4
+(likelihood ratio, multiple tests, posttest probability), Equation 5 (phenotype LR), Equations 6–7
+(ancestor and child cases), Equations 8–9 (background denominator and combination of likelihood
+ratios) and the Limitations section of the Discussion (both approximations). -/
 public theorem_wanted likelihoodRatio_posttest_and_phenotype_scores
     {Ω ι H C : Type*} [MeasurableSpace Ω] [DecidableEq ι] [DecidableEq H]
     [DecidableEq C] :

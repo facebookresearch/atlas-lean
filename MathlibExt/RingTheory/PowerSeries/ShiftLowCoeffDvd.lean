@@ -83,12 +83,10 @@ private theorem exists_coeff_eq_of_smul_eq_mul_X_add_C_pow_sub_X_pow
     simp [coeff_mul_X_pow']
     ring
 
-/-- **Divisibility of low coefficients after a shift.** Divisibility of low coefficients in
-`e • F = u * (X + C d) ^ n - X ^ n` over a commutative local domain.
-
-If `n` is invertible in `A`, `d` lies in the maximal ideal, `e ≠ 0`, and
-`j + 2 ≤ n`, then `d ∣ coeff j F`. No hypothesis that `u` or its constant
-coefficient is a unit is needed. -/
+/-- **Divisibility of low coefficients after a shift.** Let `A` be a commutative local domain, `n` a
+natural number invertible in `A`, `d` an element of the maximal ideal, `e ∈ A` nonzero, and
+`u, F ∈ A⟦X⟧` with `e F = u (X + d) ^ n - X ^ n`. Then `d` divides the coefficient of `X ^ j` in `F`
+for every `j` with `j + 2 ≤ n`. No assumption on `u` is made. -/
 public theorem dvd_coeff_of_smul_eq_mul_X_add_C_pow_sub_X_pow
     [IsLocalRing A] [IsDomain A]
     {n : ℕ} (hn : IsUnit (n : A)) {d e : A} (hd : d ∈ maximalIdeal A) (he : e ≠ 0)

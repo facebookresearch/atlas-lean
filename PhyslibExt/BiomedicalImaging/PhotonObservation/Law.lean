@@ -56,9 +56,10 @@ namespace PhyslibExt.BiomedicalImaging.PhotonObservation
 
 /-! ## A. Rate identification. -/
 
-/-- **Photon attenuation rate identification.** Let the cell type be finite and the ray type
-arbitrary. If I₀(j) > 0 on every ray, the real rates I₀(j) exp(−(Ax)ⱼ) and I₀(j) exp(−(Ax′)ⱼ) agree
-on every ray if and only if Ax = Ax′. -/
+/-- **Photon attenuation rate identification.** Let `κ` be a finite index type, `ι` any index type,
+`I0 : ι → ℝ` with `0 < I0 j` for every ray `j`, `A : Matrix ι κ ℝ`, and `x, x' : κ → ℝ`. Then
+`I0 j * exp(-(A *ᵥ x) j) = I0 j * exp(-(A *ᵥ x') j)` for every `j` if and only if
+`A *ᵥ x = A *ᵥ x'`. -/
 lemma photon_rate_agree_iff {ι κ : Type*} [Fintype κ]
     {I0 : ι → ℝ} (hI0 : ∀ j, 0 < I0 j) {A : Matrix ι κ ℝ} {x x' : κ → ℝ} :
     (∀ j, I0 j * Real.exp (-(A *ᵥ x) j) = I0 j * Real.exp (-(A *ᵥ x') j)) ↔
@@ -88,8 +89,12 @@ noncomputable def transmittedRate {ι κ : Type*} [Fintype κ] (I0 : ι → ℝ�
     (x : κ → ℝ) (j : ι) : ℝ≥0 :=
   I0 j * (Real.exp (-(A *ᵥ x) j)).toNNReal
 
-/-- **Photon count law of a CT design.** On the finite ray set, the photon-count law at x is the
-product of the Poisson distributions with means I₀(j) exp(−(Ax)ⱼ), one for each ray j. -/
+/-- **Photon count law of a CT design.** For rays $j \in \iota$ and cells $\kappa$, both finite,
+take nonnegative source intensities $I_0(j)$, a real design matrix
+$A \in \mathbb{R}^{\iota \times \kappa}$ and attenuation coefficients $x \in \mathbb{R}^{\kappa}$.
+The photon law at $x$ is the probability distribution on count vectors $n \in \mathbb{N}^{\iota}$
+under which the counts of the rays are independent and the count of ray $j$ is Poisson with mean the
+transmitted rate $I_0(j)\, e^{-(A x)_j}$ of the monochromatic Beer–Lambert model. -/
 noncomputable def photonLaw {ι κ : Type*} [Fintype ι] [Fintype κ] (I0 : ι → ℝ≥0) (A : Matrix ι κ ℝ)
     (x : κ → ℝ) : MeasureTheory.Measure (ι → ℕ) :=
   MeasureTheory.Measure.pi fun j => ProbabilityTheory.poissonMeasure (transmittedRate I0 A x j)
@@ -107,8 +112,10 @@ lemma transmittedRate_coe {ι κ : Type*} [Fintype κ] (I0 : ι → ℝ≥0) (A 
       (I0 j : ℝ) * Real.exp (-(A *ᵥ x) j) := by
   simp [transmittedRate, Real.coe_toNNReal _ (Real.exp_nonneg _)]
 
-/-- **Photon law identification.** For finite ray and cell index types, if every incident intensity
-I₀(j) is positive, the independent-Poisson count laws at x and x′ agree if and only if Ax = Ax′. -/
+/-- **Photon law identification.** For finite index types `ι` (rays) and `κ` (cells), positive
+source intensities `I0 : ι → ℝ≥0` (`0 < I0 j` for all `j`), a real design matrix `A : Matrix ι κ ℝ`
+and coefficient vectors `x, x' : κ → ℝ`, the independent-Poisson photon count laws at `x` and `x'`
+are equal if and only if `A *ᵥ x = A *ᵥ x'`. -/
 lemma photon_law_agree_iff {ι κ : Type*} [Fintype ι] [Fintype κ]
     {I0 : ι → ℝ≥0} (hI0 : ∀ j, 0 < I0 j) {A : Matrix ι κ ℝ} {x x' : κ → ℝ} :
     photonLaw I0 A x = photonLaw I0 A x' ↔ A *ᵥ x = A *ᵥ x' := by

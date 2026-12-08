@@ -513,10 +513,11 @@ private theorem Geq_zero (n k : ℕ) (hn : 2 ≤ n) (hk : 2 ≤ k)
     rw [h0]
     exact (map_zero _).symm
 
-/-- For `n ≥ 2`, `k ≥ 2`, the complex Zariski closure of the real image `coalSet n k`
-embedded coordinatewise in complex space is `monomialJoinCone n (k−1)`: the cone over the join
-of the inverse-pair-count point with the `(k−2)`-nd secant of the monomial curve (Lemma 9).
-The secant uses `k−1` points; for `n = 2` the projective image is a point. -/
+/-- **Zariski closure of the coalescence image of piecewise-constant histories.** For `n ≥ 2`,
+`k ≥ 2`, the complex Zariski closure of the real image `coalSet n k` embedded coordinatewise in
+complex space is `monomialJoinCone n (k−1)`: the cone over the join of the inverse-pair-count point
+with the `(k−2)`-nd secant of the monomial curve (Lemma 9). The secant uses `k−1` points; for
+`n = 2` the projective image is a point. -/
 public theorem coal_zariski_closure {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
     MvPolynomial.zeroLocus ℂ (MvPolynomial.vanishingIdeal ℂ
       ((fun v : Fin (n - 1) → ℝ => fun i => (v i : ℂ)) '' coalSet n k)) =

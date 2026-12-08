@@ -115,7 +115,7 @@
 - [Finite epoch saturation](finite-epoch-saturation.md)
 - [Spectrum nonconvex before saturation](spectrum-nonconvex-before-saturation.md)
 - [General spectrum realization](general-spectrum-realization.md)
-- [Coal zariski closure](coal-zariski-closure.md)
+- [Zariski closure of the coalescence image of piecewise-constant histories](coal-zariski-closure.md)
 - [Admissible](admissible.md)
 - [Epoch Mean](epoch-mean.md)
 - [Class Length](class-length.md)

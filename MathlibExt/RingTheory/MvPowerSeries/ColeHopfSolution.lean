@@ -69,9 +69,13 @@ private theorem agree_inv {t : σ} {k : ℕ} {a b : MvPowerSeries σ K}
     MvPowerSeries.inv_mul_cancel b hb, one_mul] at hi
   exact hi.symm
 
-/-- **Cole–Hopf preserves agreement in time.** If `x ≠ t`, `a` and `b` agree through `t`-degree `k`,
-and `b` has nonzero constant coefficient, their Cole–Hopf transforms along `x` also agree through
-`t`-degree `k`. -/
+/-- **Cole–Hopf preserves agreement in time.** Let `t ≠ x` be variables and `k` a natural number. If
+the power series `a` and `b` agree through degree `k` in `t` (equal coefficients at all exponents
+`n` with `n t ≤ k`) and `b` has nonzero constant coefficient, then `coleHopf ν x a` and
+`coleHopf ν x b` also agree through degree `k` in `t`.
+
+Here `K` is a field, `σ` an index set of variables, and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`, where
+`φ⁻¹` is the formal inverse of `φ` when its constant coefficient is nonzero and `0` otherwise. -/
 theorem coleHopf_agree {t x : σ} (hxt : x ≠ t) {ν : K} {k : ℕ}
     {a b : MvPowerSeries σ K} (h : Agree t k a b) (hb : constantCoeff b ≠ 0) :
     Agree t k (coleHopf ν x a) (coleHopf ν x b) :=
@@ -181,10 +185,13 @@ theorem coleHopf_heatSolution_eq_solution [CharZero K] {t x : σ} (hxt : x ≠ t
   exact (coleHopf_heatSolution_slice hxt hb n (Nat.eq_zero_of_le_zero hn)).trans
     (Causal.solution_slice n (Nat.eq_zero_of_le_zero hn)).symm
 
-/-- **Uniqueness of the Cole–Hopf Burgers solution.** Over a field of characteristic zero, if
-`x ≠ t` and `b` has nonzero constant coefficient, there is exactly one `u` satisfying
-`pderiv t u = burgersRhs ν x u` whose `t`-degree-zero coefficients equal those of `coleHopf ν x b`.
--/
+/-- **Uniqueness of the Cole–Hopf Burgers solution.** Let `K` have characteristic zero, let `t ≠ x`
+be variables, and let `b` have nonzero constant coefficient. There is a unique formal power series
+`u` solving `∂u/∂X_t = ν ∂²u/∂X_x² - u ∂u/∂X_x` whose coefficients at all exponents `n` with
+`n t = 0` equal those of `coleHopf ν x b`.
+
+Here `K` is a field, `σ` an index set of variables, and `coleHopf ν x φ = -2ν (∂φ/∂X_x) φ⁻¹`, where
+`φ⁻¹` is the formal inverse of `φ` when its constant coefficient is nonzero and `0` otherwise. -/
 theorem existsUnique_burgers_of_heat_boundary [CharZero K] {t x : σ} (hxt : x ≠ t)
     {ν : K} {b : MvPowerSeries σ K} (hb : constantCoeff b ≠ 0) :
     ∃! u : MvPowerSeries σ K, pderiv t u = burgersRhs ν x u ∧
@@ -230,8 +237,10 @@ any power series `v`, the profile `initialHeatProfile ν x v` has constant coeff
   rw [initialHeatProfile_slice ν x v 0 (by simp)]
   simp
 
-/-- **Differential equation of the normalized profile.** Over a field of characteristic zero, the
-x-derivative of the normalized inverse profile b equals −(2ν)⁻¹ v b, with 0⁻¹ = 0. -/
+/-- **Differential equation of the normalized profile.** Let `K` be a field of characteristic zero.
+For every `ν ∈ K`, variable `x` and power series `v`,
+`∂/∂X_x (initialHeatProfile ν x v) = -(2ν)⁻¹ v · initialHeatProfile ν x v`, with the convention
+`0⁻¹ = 0`. -/
 theorem initialHeatProfile_pderiv [CharZero K] (ν : K) (x : σ)
     (v : MvPowerSeries σ K) :
     pderiv x (initialHeatProfile ν x v) =

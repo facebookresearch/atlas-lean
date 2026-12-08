@@ -64,9 +64,16 @@ namespace MvPowerSeries
 
 variable {d : ℕ}
 
-/-- **Sum of a product of power series.** For two rational power series with geometric majorants,
-evaluation on a box strictly inside both sets of radii takes the product to the product of the
-evaluations. -/
+/-- **Sum of a product of power series.** Let `a` and `b` be rational power series in `d` variables
+majorized by geometric majorants `ma` and `mb`. If `r : Fin d → ℚ≥0` is strictly smaller than the
+radii of both majorants and `x ∈ ℝ^d` satisfies `|x i| ≤ r i`, then the sum of `a * b` at `x` is the
+product of the sums of `a` and `b` at `x`.
+
+Here `d` is a natural number, `a` is a formal power series in `d` variables with rational
+coefficients, and its sum at a real point `x ∈ ℝ^d` is `∑' α, coeff α a · ∏ i, x i ^ α i` (an
+unconditional sum, taken to be `0` when the terms are not summable). A geometric majorant `m` with
+bound `M ≥ 0` and radii `R_i > 0` majorizes a rational power series `a` when
+`|coeff α a| ≤ M ∏ i, R_i ^ (-α i)` for every exponent `α`. -/
 theorem geometricSum_mul {a b : MvPowerSeries (Fin d) ℚ}
     {ma mb : GeometricMajorant (Fin d)} {r : Fin d → ℚ≥0}
     (ha : IsMajorized a ma) (hb : IsMajorized b mb)
@@ -110,9 +117,17 @@ theorem geometricSum_C_mul (q : ℚ) (a : MvPowerSeries (Fin d) ℚ) (x : Fin d 
   · intro n hn
     simp [seriesTerm, coeff_one, hn]
 
-/-- **Sum of the reciprocal of a power series.** Suppose `a` has nonzero constant coefficient and
-`a` and its formal inverse have geometric majorants. On a box strictly inside both sets of radii,
-the sum of `a` is nonzero and the sum of its inverse is its reciprocal. -/
+/-- **Sum of the reciprocal of a power series.** Let `a` be a rational power series in `d` variables
+with nonzero constant coefficient, majorized by a geometric majorant `ma`, whose formal inverse
+`a⁻¹` is majorized by `mi`. If `r : Fin d → ℚ≥0` is strictly smaller than the radii of both
+majorants and `x ∈ ℝ^d` satisfies `|x i| ≤ r i`, then the sum of `a` at `x` is nonzero and the sum
+of `a⁻¹` at `x` is its reciprocal.
+
+Here `d` is a natural number, `a` is a formal power series in `d` variables with rational
+coefficients, and its sum at a real point `x ∈ ℝ^d` is `∑' α, coeff α a · ∏ i, x i ^ α i` (an
+unconditional sum, taken to be `0` when the terms are not summable). A geometric majorant `m` with
+bound `M ≥ 0` and radii `R_i > 0` majorizes a rational power series `a` when
+`|coeff α a| ≤ M ∏ i, R_i ^ (-α i)` for every exponent `α`. -/
 theorem geometricSum_inv {a : MvPowerSeries (Fin d) ℚ}
     {ma mi : GeometricMajorant (Fin d)} {r : Fin d → ℚ≥0}
     (hc : constantCoeff a ≠ 0) (ha : IsMajorized a ma) (hi : IsMajorized a⁻¹ mi)
