@@ -12,20 +12,18 @@ $$
 
 The length of a length-minimal solution, usually written $N$, is $|\sigma(U)|$.
 
-Restricting to nonerasing solutions does not change satisfiability: an equation has a solution exactly when, for some set $Y$ of its variables, the equation obtained by deleting every occurrence of the variables in $Y$ has a nonerasing solution. An equation that has a nonerasing solution has at least one length-minimal solution, and only finitely many.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
-## Proof depends on
+## Background
 
-- [Occurring variable's image is no longer than the evaluated word](../../string-constraints-and-word-equations/ordinary-word-equations/length-le-eval-word-of-mem.md)
-
-## Expansion
-
-The definitions and the reduction to nonerasing solutions (guess which variables are empty and delete them) are the source's. The remaining two remarks are elementary. Existence: the lengths $|\sigma(U)|$ of nonerasing solutions form a nonempty set of natural numbers, which has a least element. Finiteness: in a nonerasing solution with $|\sigma(U)| = |\sigma(V)| = N$, each occurring variable $X$ occurs in $U$ or in $V$, so $|\sigma(X)| \le N$ because an occurring variable's image is no longer than the evaluated word, and over the finite alphabet $A$ there are finitely many such assignments.
+- [Exists satisfies iff erase Vars](../exists-satisfies-iff-erase-vars.md)
+- [Exists is Length Minimal iff](../exists-is-length-minimal-iff.md)
+- [Finite is Length Minimal](../finite-is-length-minimal.md)
 
 ## Sources
 
