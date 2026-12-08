@@ -45,46 +45,21 @@ def chartFunction {U : Opens M} (f : U → ℂ) (a : M) : E → ℂ := by
 def IsHolomorphic {U : Opens M} (f : U → ℂ) : Prop :=
   ∀ a : M, ContDiffOn ℂ ∞ (chartFunction E M f a) (chartDomain ℂ E M U a)
 
+/-- Let `M` be a topological space charted over a complex normed vector space `E`.
+For an open set `U` of `M`, a constant value `c : ℂ`, and a point `a : M`, the chart
+expression of the constant function with value `c` on `U` is smooth on the chart
+domain at `a`. -/
+private theorem contDiffOn_chartFunction_const {U : Opens M} (c : ℂ) (a : M) :
+    ContDiffOn ℂ ∞ (chartFunction E M (fun _ : U ↦ c) a) (chartDomain ℂ E M U a) :=
+  (contDiffOn_const (c := c)).congr fun z hz ↦ by simp [chartFunction, hz]
+
 def holomorphicAlgebra (U : Opens M) : Subalgebra ℂ (U → ℂ) where
   carrier := {f | IsHolomorphic E M f}
-  zero_mem' := by
-    intro a
-    have he : chartFunction E M (0 : U → ℂ) a = fun _ ↦ 0 := by
-      classical
-      funext z
-      by_cases hz : z ∈ chartDomain ℂ E M U a <;> simp [chartFunction, hz]
-    rw [he]
-    exact contDiffOn_const
-  one_mem' := by
-    intro a
-    apply (contDiffOn_const : ContDiffOn ℂ ∞ (fun _ : E ↦ (1 : ℂ))
-      (chartDomain ℂ E M U a)).congr
-    intro z hz
-    simp [chartFunction, hz]
-  add_mem' := by
-    intro f g hf hg a
-    have he : chartFunction E M (f + g) a =
-        chartFunction E M f a + chartFunction E M g a := by
-      classical
-      funext z
-      by_cases hz : z ∈ chartDomain ℂ E M U a <;> simp [chartFunction, hz]
-    rw [he]
-    exact (hf a).add (hg a)
-  mul_mem' := by
-    intro f g hf hg a
-    have he : chartFunction E M (f * g) a =
-        chartFunction E M f a * chartFunction E M g a := by
-      classical
-      funext z
-      by_cases hz : z ∈ chartDomain ℂ E M U a <;> simp [chartFunction, hz]
-    rw [he]
-    exact (hf a).mul (hg a)
-  algebraMap_mem' c := by
-    intro a
-    apply (contDiffOn_const : ContDiffOn ℂ ∞ (fun _ : E ↦ c)
-      (chartDomain ℂ E M U a)).congr
-    intro z hz
-    simp [chartFunction, hz]
+  zero_mem' := by exact contDiffOn_chartFunction_const E M 0
+  one_mem' := by exact contDiffOn_chartFunction_const E M 1
+  add_mem' hf hg a := ((hf a).add (hg a)).congr fun z hz ↦ by simp [chartFunction, hz]
+  mul_mem' hf hg a := ((hf a).mul (hg a)).congr fun z hz ↦ by simp [chartFunction, hz]
+  algebraMap_mem' c := by exact contDiffOn_chartFunction_const E M c
 
 def restriction {U V : Opens M} (h : V ≤ U) :
     holomorphicAlgebra E M U →ₐ[ℂ] holomorphicAlgebra E M V where
