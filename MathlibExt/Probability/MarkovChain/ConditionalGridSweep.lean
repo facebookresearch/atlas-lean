@@ -7,9 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Adapted from OpenAI, `lean/ComparatorChallenges/CoordinateSweeps.lean`, revision
-`3344da59991ed94f9ba711217b29c1d760badfa6`, lines 19–228 (Apache License, Version 2.0,
-https://www.apache.org/licenses/LICENSE-2.0). The source file has no separate copyright notice.
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/CoordinateSweeps.lean`, lines 19–228 (OpenAI, `openai/math`):
+https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6
+The source file has no separate copyright notice. Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+Project authors (formalization catalog preamble): OpenAI.
 This version reuses the binary sweep PMF and proves normalization and event positivity.
 -/
 
@@ -60,7 +64,9 @@ abbrev Choices (G : Grid) := (j : Fin G.dims) → Line G j → Equiv.Perm (Word 
 /-- **Grid size.** Product of the side cardinalities. -/
 def size (G : Grid) : ℕ := ∏ j, 2 ^ G.width j
 
-/-- The common scale constrains every bit width, not their sum. -/
+/-- The widths are allowed at scale $r$ when every side width satisfies
+$r \le \mathrm{width}_j \le 2r$ (`Grid.width`). The common scale constrains every bit width, not
+their sum. -/
 def Allowed (G : Grid) (r : ℕ) : Prop := ∀ j, r ≤ G.width j ∧ G.width j ≤ 2 * r
 
 /-- **One coordinate stage.** Split off the selected word; the other words pick the line
@@ -80,8 +86,10 @@ def boundary (G : Grid) (ω : Choices G) (t : ℕ) : Equiv.Perm (Slot G) :=
 
 @[simp] theorem boundary_zero (G : Grid) (ω : Choices G) : boundary G ω 0 = 1 := rfl
 
-/-- **Mass of one line choice.** Mix a uniform permutation with the full binary coordinate
-sweep on the bits of the chosen word. -/
+/-- **Mass of one line choice.** For $w$-bit words and $z \in \mathbb R$, a permutation $p$ gets
+mass $(1 - z)/N + z\,\mu(p)$, where $N$ is the number of permutations of $w$-bit words and $\mu$ is
+the full binary coordinate sweep law on the bits of the word (`BinaryCoordinateSweep.sweepLaw`), its
+mass read as a real number: a mixture of a uniform permutation and that sweep. -/
 def lineMass (w : ℕ) (z : ℝ) (p : Equiv.Perm (Word w)) : ℝ :=
   (1 - z) / Fintype.card (Equiv.Perm (Word w)) +
     z * ((BinaryCoordinateSweep.sweepLaw (List.finRange w)) p).toReal
@@ -108,8 +116,10 @@ theorem sum_lineMass (w : ℕ) (z : ℝ) : ∑ p, lineMass w z p = 1 := by
   field_simp
   ring
 
-/-- **Weight of a choice array.** Multiply the independent line probabilities over every
-coordinate and every line at that coordinate. -/
+/-- **Weight of a choice array.** The product
+$\prod_j \prod_l \mathrm{lineMass}(\mathrm{width}_j, z, \omega_{j,l})$ over every coordinate $j$ and
+every line $l$ at that coordinate. For $0 \le z \le 1$ each factor is the probability of an
+independent line choice. -/
 def weight (G : Grid) (z : ℝ) (ω : Choices G) : ℝ := ∏ j, ∏ l, lineMass (G.width j) z (ω j l)
 
 theorem weight_pos (G : Grid) {z : ℝ} (hz : 0 ≤ z) (hz₁ : z < 1) (ω : Choices G) :
@@ -190,8 +200,10 @@ def residual (hf : H.Feasible) (ω : {ω : Choices G // H.Compatible ω}) : H.st
 
 end Paths
 
-/-- **Conditional event distance.** The L¹ distance between the two normalized weight vectors
-on the same finite event, with no factor of `1/2`. -/
+/-- **Conditional event distance.**
+$\sum_{\omega \in E} \left|\mathrm{weight}_z(\omega)/W_z - \mathrm{weight}_0(\omega)/W_0\right|$
+with $W_x = \sum_{a \in E} \mathrm{weight}_x(a)$: the $L^1$ distance between the two weight vectors
+normalized on the same finite event $E$, with no factor of $1/2$. -/
 def eventDistance (G : Grid) (E : Finset (Choices G)) (z : ℝ) : ℝ :=
   ∑ ω ∈ E, |weight G z ω / (∑ a ∈ E, weight G z a) - weight G 0 ω / (∑ a ∈ E, weight G 0 a)|
 
@@ -215,22 +227,25 @@ def Paths.conditionalAverage {G : Grid} {h : ℕ} (H : Paths G h) (hf : H.Feasib
 def schattenMoment {d : ℕ} (q : ℕ) (Q : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   (Matrix.trace ((Q.conjTranspose * Q) ^ q)).re
 
-/-- Zero has extended log moment `−∞`. -/
+/-- The extended log moment: $\log x$ as an element of `EReal` when $x \ne 0$, and $\bot$
+($-\infty$) when $x = 0$. -/
 def logMoment (x : ℝ) : EReal := if x = 0 then ⊥ else (Real.log x : EReal)
 
-/-- The model's reference exponent. -/
+/-- The model's reference exponent $a = 1/100$. -/
 def a : ℝ := 1 / 100
 
-/-- The positive limiting scale coefficient. -/
+/-- The positive limiting scale coefficient $c_0 = a/100$. -/
 def c₀ : ℝ := a / 100
 
-/-- The limiting error coefficient. -/
+/-- The limiting error coefficient $e_0 = a/100$. -/
 def e₀ : ℝ := a / 100
 
-/-- The upper coefficient at size `s`, using totalized real division. -/
+/-- The upper coefficient at size $s$, $c(s) = c_0 + 1/\sqrt{\log s}$, using totalized real
+division: for $s \le 1$, $\log s = 0$ and so $c(s) = c_0$. -/
 def c (s : ℕ) : ℝ := c₀ + 1 / Real.sqrt (Real.log s)
 
-/-- The lower coefficient at size `s`, using totalized real division. -/
+/-- The lower coefficient at size $s$, $e(s) = e_0 - 1/\sqrt{\log s}$, using totalized real
+division: for $s \le 1$, $\log s = 0$ and so $e(s) = e_0$. -/
 def e (s : ℕ) : ℝ := e₀ - 1 / Real.sqrt (Real.log s)
 
 end ProbabilityTheory.RectangularSweep
