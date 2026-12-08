@@ -1,3 +1,4 @@
 # Is Vertex Balanced
 
-Translation multiplies every vertex-balance equation by the same positive monomial.
+`(G, κ)` is vertex balanced: `G.translatedNetwork` with rates `κ` is complex balanced at some
+positive `x`.
