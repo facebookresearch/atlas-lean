@@ -13,6 +13,7 @@
 - [Folded Gaussian density](folded-density.md)
 - [Uniform density](uniform-density.md)
 - [Statistical distance from uniform](statistical-distance.md)
+- [Gaussian smoothing above the smoothing parameter](smoothing-parameter-uniformity.md)
 - [Smoothing parameter of a lattice](smoothing-parameter.md)
 - [Shortening a set of independent vectors with an incremental GDD oracle](incgdd-basis-shortening-step.md)
 - [The q-ary kernel lattice and short integer solutions](q-ary-kernel-lattice.md)
