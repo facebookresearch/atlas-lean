@@ -16,11 +16,13 @@ $$v_m \ge e^{-Q_{m,n}}\, x_{m,n} - \sum_{m'=1}^{m-1} e^{-Q_{m'+1,n}} \bigl(1 - e
 
 with equality whenever $q_{m,n} > 0$. The right-hand side is the marginal product of a type-$m$ application at a type-$n$ firm.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, finite sums and the exponential function; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
