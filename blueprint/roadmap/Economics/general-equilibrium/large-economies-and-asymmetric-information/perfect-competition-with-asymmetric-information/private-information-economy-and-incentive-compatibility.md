@@ -24,7 +24,8 @@ The formula above for $\lambda \boxtimes P_T$ is the one determined by the Secti
 ## Depends on
 
 - [Idiosyncratic signal process](idiosyncratic-signal-process.md)
-- [Fubini extension and essential pairwise independence](../../../../MeasureTheory/measures/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md)
+- [Fubini extension](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-fubini-extension.md)
+- [Essential pairwise independence](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-ess-pairwise-indep.md)
 
 ## Proof depends on
 

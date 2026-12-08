@@ -7,7 +7,6 @@ Construction and uniqueness of measures, atomless and vector measures, measures 
 - [Sierpiński's theorem on atomless measures](atomless-measures/README.md)
 - [Banach–Tarski paradox](banach-tarski-paradox/README.md)
 - [Carathéodory extension theorem](carath-odory-s-extension-theorem/README.md)
-- [Fubini extensions](fubini-extensions/README.md)
 - [Carathéodory measurability for outer measures](carath-odory-measurability-for-outer-measures/README.md)
 - [No congruence-invariant countably additive measure on all plane sets](congruence-invariant-extensions-of-lebesgue-meas/README.md)
 - [Szpilrajn's Problem 191](independent-bases-of-atomless-measures/README.md)

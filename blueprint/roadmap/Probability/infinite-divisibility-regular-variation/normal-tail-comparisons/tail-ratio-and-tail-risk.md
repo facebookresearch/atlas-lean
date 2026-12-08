@@ -6,11 +6,7 @@ $$r_z(\tau) = \frac{\log \Pr\bigl(z < \mathbb E[z] - \tau \cdot \operatorname{st
 
 The random variable $z$ *exhibits tail risks* (relative to the normal distribution) if $r_z(\tau) \to 0$ as $\tau \to \infty$.
 
-The ratio compares the probability of a decline of at least $\tau$ standard deviations with the same probability for a standard normal variable. When that probability lies in $(0, 1)$, $r_z(\tau) < 1$ exactly when the decline is more likely than under the normal distribution, since both logarithms are negative. By this page's convention the ratio is $+\infty$ when the probability in the numerator is zero and $0$ when it is one. If $z$ is normally distributed, then $(z - \mathbb E[z])/\operatorname{stdev}(z)$ is standard normal, so
-
-$$\Pr(z < \mathbb E[z] - \tau \cdot \operatorname{stdev}(z)) = \Phi(-\tau)$$
-
-and $r_z(\tau) = 1$ for every $\tau$: a normal variable exhibits no tail risks; Section II.A of the source discusses distributions with light tails that exhibit tail risks.
+The ratio compares the probability of a decline of at least $\tau$ standard deviations with the same probability for a standard normal variable; the source notes that $r_z(\tau) < 1$ if and only if the probability of a $\tau$ standard deviation decline in $z$ is greater than the corresponding probability under the normal distribution. The page assumes that the ratio is $+\infty$ when the probability in the numerator is zero. Section II.A of the source discusses distributions with light tails that exhibit tail risks.
 
 ## Depends on
 

@@ -4,7 +4,7 @@ Let $(I, \mathcal I, \lambda)$ be an atomless probability space of agents, $S = 
 
 $$(I \times T, \mathcal I \boxtimes \mathcal T, \lambda \boxtimes P^T_s)$$
 
-is a [Fubini extension](../../../../MeasureTheory/measures/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md) of $(I \times T, \mathcal I \otimes \mathcal T, \lambda \otimes P^T_s)$, with one $\sigma$-algebra $\mathcal I \boxtimes \mathcal T$ for all states.
+is a [Fubini extension](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-fubini-extension.md) of $(I \times T, \mathcal I \otimes \mathcal T, \lambda \otimes P^T_s)$, with one $\sigma$-algebra $\mathcal I \boxtimes \mathcal T$ for all states.
 
 Let $G^0 = \{g_1, \dots, g_M\}$ be a finite set and $F : I \times T \to G^0$ a process measurable for $\mathcal I \boxtimes \mathcal T$; $F(i, t)$ is agent $i$'s *derived signal* at the profile $t$. The process $F$ is an *idiosyncratic signal process* if:
 
@@ -17,7 +17,8 @@ Condition 1 says that misreporting one's own signal changes the derived signals 
 
 ## Depends on
 
-- [Fubini extension and essential pairwise independence](../../../../MeasureTheory/measures/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md)
+- [Fubini extension](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-fubini-extension.md)
+- [Essential pairwise independence](../../../../Probability/laws-of-large-numbers/exact-law-of-large-numbers-on-fubini-extensions/is-ess-pairwise-indep.md)
 
 ## Proof depends on
 

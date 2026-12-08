@@ -1,6 +1,6 @@
 # Rate of the Bregman gradient method under relative smoothness
 
-Let $X \subseteq \mathbb{R}^n$ be a nonempty compact convex set, and let $X^o$ be its relative interior: the set of $x \in X$ having a neighborhood $U$ in $\mathbb{R}^n$ such that $U \cap \operatorname{aff} X \subseteq X$, where $\operatorname{aff} X$ is the smallest affine subspace containing $X$. Let $\omega \colon \mathbb{R}^n \to \mathbb{R}$ be convex on $X$ and differentiable at every point of $X^o$, with derivative $\omega' = D\omega$ there, and let $V_y(x) = \omega(x) - \omega(y) - \omega'(y)(x - y)$ be its [Bregman divergence](bregman.md), for $x \in X$ and $y \in X^o$. Let $f \colon \mathbb{R}^n \to \mathbb{R}$ be convex on $X$ and differentiable at every point of $X^o$, and let $\gamma > 0$ be such that
+Let $X \subseteq \mathbb{R}^n$ be a nonempty compact convex set, and let $X^o$ be its relative interior: the set of $x \in X$ having a neighborhood $U$ in $\mathbb{R}^n$ such that $U \cap \operatorname{aff} X \subseteq X$, where $\operatorname{aff} X$ is the smallest affine subspace containing $X$. Let $\omega \colon \mathbb{R}^n \to \mathbb{R}$ be convex on $X$ and differentiable at every point of $X$, with derivative $\omega' = D\omega$, and let $V_y(x) = \omega(x) - \omega(y) - \omega'(y)(x - y)$ be its [Bregman divergence](bregman.md), for $x \in X$ and $y \in X^o$. Let $f \colon \mathbb{R}^n \to \mathbb{R}$ be convex on $X$ and differentiable at every point of $X$, and let $\gamma > 0$ be such that
 
 $$f(x) \le f(y) + Df(y)(x - y) + \gamma\, V_y(x) \qquad \text{for all } x \in X,\ y \in X^o.$$
 
@@ -15,7 +15,7 @@ Let $x_0, x_1, x_2, \ldots \in X^o$ be iterates of the Bregman gradient method: 
 
     and hence $f(x_N) - f(x^\star) \le \gamma\, V_{x_0}(x^\star) / N$.
 
-The condition on $f$, which the source calls condition (8), is weaker than a Lipschitz gradient: it bounds the gap between $f$ and its linearization by the Bregman divergence instead of by a squared norm. For the Euclidean $\omega(x) = \tfrac12 \|x\|_2^2$ the method is projected gradient descent with step $1/\gamma$. The iterates are assumed to stay in $X^o$, where the source evaluates the divergence $V_{x_t}$; the source assumes $f$ and $\omega$ differentiable, and its proof uses derivatives only at the iterates, which is how this page states the hypothesis, so that distance-generating functions such as the entropy, differentiable only in the relative interior of the simplex, are covered.
+The condition on $f$, which the source calls condition (8), is weaker than a Lipschitz gradient: it bounds the gap between $f$ and its linearization by the Bregman divergence instead of by a squared norm. For the Euclidean $\omega(x) = \tfrac12 \|x\|_2^2$ the method is projected gradient descent with step $1/\gamma$. The iterates are assumed to stay in $X^o$, where the source evaluates the divergence $V_{x_t}$.
 
 **Proof.** The function minimized at step $t$ is convex on $X$ and differentiable at $x_{t+1} \in X^o$, so the optimality criterion gives
 
