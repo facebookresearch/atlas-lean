@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.HalfResidueSieveLargePrimesErdosProblem1202Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1202, https://www.erdosproblems.com/1202 (status
-SOLVED). UnsolvedMath record UM-30007243 (`EP-1202`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007243 (`EP-1202`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The source's statement (on erdosproblems.com and in the record alike) introduces `η` but never uses
 it; the target keeps the stated bound `ε n`, so the same `ε` bounds the primes and the survivors.

@@ -10,9 +10,9 @@ $$f_i(e) \;=\; \begin{cases} (A \cap Y_i) \mid (B \cap Y_i), & A \cap Y_i \neq \
 
 The definition is well posed: when both intersections are nonempty, $(A \cap Y_i) \mid (B \cap Y_i)$ is a split of $Y_i$ displayed by $T|_{Y_i}$, hence an edge of $T|_{Y_i}$; and $f_i(e) = \epsilon$ exactly when the restriction of the split to $Y_i$ is trivial, i.e. when $e$ is one of the edges destroyed by pruning and suppression.
 
-**Definition (partial terrace).** Two species trees $T_1, T_2$ on $X$ lie on one **partial terrace** if $T_1|_{Y_j} = T_2|_{Y_j}$ for every $j$ in some nonempty $J \subseteq \{1, \dots, k\}$, and on one **full terrace** if this holds with $J = \{1, \dots, k\}$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Unrooted binary phylogenetic tree](../../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/unrooted-binary-tree.md)
 

@@ -2,6 +2,7 @@
 
 The first moment method shows that a nonnegative integer count $X$ is $0$ with high probability when $\mathbb E X \to 0$; the second moment method shows that $X > 0$ with high probability when $\operatorname{Var} X = o((\mathbb E X)^2)$. For a count $X = \sum_i 1_{A_i}$ of events with a dependency graph, $\operatorname{Var} X \le \mu + \Delta$, which reduces thresholds for subgraph containment in $G(n,p)$ to estimating the correlation sum $\Delta$.
 
+- [Union bound for a scan, weighted by the expected count](measure-real-exists-le-expected-count-mu.md)
 - [First moment method](measure-real-one-le-le-integral.md)
 - [Second moment method](measure-real-eq-zero-le-variance-div-sq.md)
 - [Second moment method, Cauchy–Schwarz form](sq-integral-le-integral-sq-mul-measure-r.md)

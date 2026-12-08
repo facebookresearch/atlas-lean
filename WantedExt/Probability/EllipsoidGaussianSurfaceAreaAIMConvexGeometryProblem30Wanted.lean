@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.EllipsoidGaussianSurfaceAreaAIMConvexGeometryPr
 /-!
 Source: AIM workshop Algorithmic convex geometry, problem list,
 https://aimath.org/WWN/convexgeometry/convexgeometry.pdf, Problem 11 (R. O'Donnell). UnsolvedMath
-record UM-20001298 (`AIM-CONVEX_GEOMETRY-0030`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20001298 (`AIM-CONVEX_GEOMETRY-0030`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Gaussian surface area is Kane's `Γ(A) = liminf_{δ → 0} γₙ(A_δ \ A) / δ`, `γₙ` the standard Gaussian
 measure on `ℝⁿ` (`stdGaussian`) and `A_δ = {x : d(x, A) ≤ δ}`, valued in `[0, ∞]` so that the liminf
