@@ -16,14 +16,6 @@ and the number of independent states with given $(n, w, N, \tilde N)$ is $d(N)\,
 
 The tachyon $N = \tilde N = 0$, $n = w = 0$ with $M^2 = -4/\alpha'$ is part of the bosonic spectrum on both sides of the duality.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1: the two compact contributions to $M^2$ swap under $R \mapsto \alpha'/R$, $n \leftrightarrow w$, and the conditions $N - \tilde N = nw$ and the degeneracies are symmetric in $(n, w)$. Part 2 is the inequality $x^2 + y^2 \ge 2|xy|$ with $x = n/R$, $y = wR/\alpha'$. Part 3: level matching gives $1 - 0 = 1 \cdot 1$ and $0 - 1 = 1 \cdot (-1)$, and $1/R^2 + R^2/\alpha'^2 - 2/\alpha' = (1/R - R/\alpha')^2$. The statement takes the light-cone mass formula and level matching as its input; deriving them from the quantized Nambu–Goto or Polyakov string, with the normal-ordering constant $-2$ fixed by the critical dimension, is a separate node that a good expansion adds.

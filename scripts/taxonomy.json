@@ -29055,6 +29055,7 @@
   "WantedExt/Physics/BuckleyLeverettCharacteristicsWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
   "WantedExt/Physics/CentralPressureLowerBoundWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/CircularCouetteFlowWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
+  "WantedExt/Physics/CompactifiedClosedStringTDualityWanted": {"to": "Physics/quantum-field-theory", "title": "T-duality of the compactified closed string spectrum"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/DAlembertSphereWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
