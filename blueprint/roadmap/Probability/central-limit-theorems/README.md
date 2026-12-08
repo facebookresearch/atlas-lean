@@ -22,7 +22,9 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Converse of Poisson's law of large numbers for urns (Scottish Book Problem 17)](scottish-book-problem-17/README.md)
 
 - [Central limit theorem for additive functionals of finite Markov chains](central-limit-theorem-for-finite-markov-chains.md)
-- [Central limit theorem for geometrically ergodic reversible Markov chains](clt-for-geometrically-ergodic-reversible-chains.md)
+- [Geometric ergodicity in total variation](geometric-ergodicity-in-total-variation.md)
+- [Geometric ergodicity gives absolute L² contraction for reversible chains](absolute-l2-contraction-for-reversible-chains.md)
+- [Central limit theorem for geometrically ergodic reversible Markov chains](reversible-geometrically-ergodic-chain-clt.md)
 - [Martingale central limit theorem for bounded increments](martingale-central-limit-theorem.md)
 - [Brownian adapter](exists-measurable-brownian-path-gaussian.md)
 - [Donsker conditions under uniform bracketing entropy](donsker-conditions-under-uniform-bracketing-entr/README.md)
