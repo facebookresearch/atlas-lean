@@ -1,4 +1,4 @@
 # Amt Final State
 
-Start at rank `m`. Each active step increases at least one of the `m` counters,
-each bounded by `L`; the extra step accommodates the terminal check.
+The AMT state after `m * L + 1` applications of `amtStep α γ L bounds B σ`, starting from
+stage `0` for every hypothesis and rank `m`.

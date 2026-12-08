@@ -1,4 +1,4 @@
 # Lower Rank
 
-Descending rank update: `numBelow` is `m - |{i : lower_i > α*r/m}|`.
-At most `m` strict decreases are possible.
+The rank update from `r`: apply `k ↦ min k (numBelow lb (α * k / m))` `m + 1` times starting
+at `r`, where `numBelow lb t` is the number of `i` with `lb i ≤ t`.
