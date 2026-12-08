@@ -30,6 +30,8 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Sample bound for model-based Q-value iteration](model-based-q-value-iteration-sample-bound.md)
 - [Lower bound for estimating optimal action values](generative-model-lower-bound-for-optimal-q.md)
 - [Variance-reduced Q-value iteration](variance-reduced-q-value-iteration.md)
+- [Absorbing MDP](absorbing-mdp.md)
+- [Absorbing MDP stochastic](absorbing-mdp-stochastic.md)
 - [Absorbing-state MDP lemma](absorbing-state-mdp-lemma.md)
 - [Decoupled Bernstein bound for empirical optimal values](decoupled-bernstein-bound-for-empirical-values.md)
 - [Plug-in planning with a generative model is minimax optimal](plug-in-planning-is-minimax-optimal.md)
