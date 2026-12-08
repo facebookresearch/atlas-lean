@@ -48,9 +48,9 @@ https://doi.org/10.1007/978-1-4613-1161-4.
 
 @[expose] public section
 
-namespace Domains.Biology.StoichiometricFourSubspace
+namespace MathlibExt.LinearAlgebra.Matrix.FourSubspaces
 
-open Matrix
+open _root_.Matrix
 
 /-- Rank-nullity for the steady-state flux subspace:
 `finrank (ker S.mulVecLin) = r - S.rank`, from
@@ -258,4 +258,4 @@ public theorem stoichiometricFourSubspace_conservationPools
     rw [← huv, hw0, add_zero]
     exact hu
 
-end Domains.Biology.StoichiometricFourSubspace
+end MathlibExt.LinearAlgebra.Matrix.FourSubspaces

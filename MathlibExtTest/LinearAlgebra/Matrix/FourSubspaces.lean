@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.StoichiometricFourSubspace
+import MathlibExt.LinearAlgebra.Matrix.FourSubspaces
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -33,10 +33,10 @@ _The Regulation of Cellular Systems_, Springer (1996), Ch. 2, §§2.2–2.3,
 https://doi.org/10.1007/978-1-4613-1161-4.
 -/
 
-namespace DomainsTest.Biology.StoichiometricFourSubspace
+namespace MathlibExtTest.LinearAlgebra.Matrix.FourSubspaces
 
-open Matrix
-open Domains.Biology.StoichiometricFourSubspace
+open _root_.Matrix
+open MathlibExt.LinearAlgebra.Matrix.FourSubspaces
 
 /-- Test stoichiometric matrix `diag(1, 0)`: two metabolites, two reactions. -/
 private def testS : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
@@ -475,4 +475,4 @@ example : ∀ t ∈ Set.Icc (0 : ℝ) 1, testC2 ⬝ᵥ testX2 t = 2 := by
   rw [hinv]
   exact h0
 
-end DomainsTest.Biology.StoichiometricFourSubspace
+end MathlibExtTest.LinearAlgebra.Matrix.FourSubspaces
