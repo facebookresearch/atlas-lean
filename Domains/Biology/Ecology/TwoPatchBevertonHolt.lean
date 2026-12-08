@@ -30,7 +30,7 @@ same map (`bevertonHolt_eq_div`).
 ## Main definitions
 
 * `Params`: growth factors `r_A, r_B > 1` and carrying capacities `K_A, K_B > 0`.
-* `step p δ`: the two-patch map with dispersal fraction `δ`.
+* `step p δ`: the two-patch map, for every real `δ`.
 
 ## Main results
 
@@ -49,6 +49,9 @@ same map (`bevertonHolt_eq_div`).
 
 ## Implementation notes
 
+* **The dispersal rate.** `step` is defined for every real `δ` and every pair of real numbers;
+  the source's model takes `0 ≤ δ ≤ 1` and population sizes in `[0, ∞)`, and the theorems on
+  fixed points and orbits assume `δ ∈ [0, 1]` and initial points in `[0, ∞)²`.
 * **The recruitment function.** The source writes `f_i(N) = r_i N / (1 + ξ_i N)` with
   `ξ_i = (r_i - 1) / K_i`; `step` uses `bevertonHolt r_i K_i`, `r_i K_i N / (K_i + (r_i - 1) N)`,
   which is the same map for `K_i ≠ 0` (`bevertonHolt_eq_div`).
@@ -99,18 +102,21 @@ structure Params where
   KA_pos : 0 < KA
   KB_pos : 0 < KB
 
-/-- **Two-patch Beverton–Holt map with symmetric dispersal.** For parameters $p$ and a dispersal
-fraction $\delta$, the populations $(N_A, N_B)$ of the patches $A$ and $B$ become
+/-- **Two-patch Beverton–Holt map with symmetric dispersal.** For parameters $p$ and a real
+number $\delta$, the map sends a pair $(N_A, N_B)$ of real numbers to
 
 $$\bigl((1 - \delta) f_A(N_A) + \delta f_B(N_B),\ (1 - \delta) f_B(N_B) + \delta f_A(N_A)\bigr),$$
 
 with $f_i(N) = r_i K_i N / (K_i + (r_i - 1) N)$ the Beverton–Holt map of patch $i$ and $a/0$
-read as $0$: growth precedes dispersal, and a fraction $\delta$ of each patch moves to the other
-patch.
+read as $0$.
 
-Source: C. Grumbach, F. N. Reurik, J. Segura, D. Franco and F. M. Hilker, "The effect of
-dispersal on asymptotic total population size in discrete- and continuous-time two-patch
-models", Journal of Mathematical Biology 87 (2023), 60, Methods, Equations (1) and (2). -/
+Source: introduced here, for the two-patch model of C. Grumbach, F. N. Reurik, J. Segura,
+D. Franco and F. M. Hilker, "The effect of dispersal on asymptotic total population size in
+discrete- and continuous-time two-patch models", Journal of Mathematical Biology 87 (2023), 60
+(Methods, Equations (1) and (2)), which is stated there for a dispersal rate
+$0 \le \delta \le 1$ (Methods, the paragraph after Equation (4)) and population sizes
+$N_A, N_B \ge 0$ (Section 3.1, where Lemma 1 takes its initial conditions in
+$[0, \infty)^2 \setminus \{(0, 0)\}$). -/
 noncomputable def step (p : Params) (δ : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   ((1 - δ) * bevertonHolt p.rA p.KA x.1 + δ * bevertonHolt p.rB p.KB x.2,
     (1 - δ) * bevertonHolt p.rB p.KB x.2 + δ * bevertonHolt p.rA p.KA x.1)
@@ -616,7 +622,7 @@ theorem tendsto_fixedPoint (p : Params) {δ : ℝ} (hδ : δ ∈ Icc 0 1) {x : �
 /-- **Orbits from an axis at the endpoints.** For parameters with $r_A, r_B > 1$ and
 $K_A, K_B > 0$, consider the orbit of the two-patch map from $(K_A, 0)$. With $\delta = 0$ it
 stays at $(K_A, 0)$. With $\delta = 1$ its points at even times have $N_B = 0$ and its points at
-odd times have $N_A = 0$; its first point is $(0, K_A)$, and the map sends $(0, K_A)$ to
+odd times have $N_A = 0$; its point at time $1$ is $(0, K_A)$, and the map sends $(0, K_A)$ to
 $(K_A, 0)$ exactly when $K_A = K_B$. For $\delta = 0$ and for $\delta = 1$, the orbit converges to
 no point with positive second coordinate, and in particular not to the fixed point with both
 coordinates positive.
