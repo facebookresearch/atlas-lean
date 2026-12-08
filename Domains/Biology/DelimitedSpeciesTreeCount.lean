@@ -62,12 +62,6 @@ rooted binary tree whose leaves are labelled bijectively by those blocks. -/
 def DelimitedSpeciesTree {α : Type*} [DecidableEq α] (X : Finset α) : Type _ :=
   Σ P : Finpartition X, RootedBinaryTree P.parts
 
-private theorem card_parts_pos {α : Type*} [DecidableEq α] {X : Finset α}
-    (P : Finpartition X) (hX : X.Nonempty) : 0 < P.parts.card := by
-  obtain ⟨x, hx⟩ := hX
-  obtain ⟨t, ht, _⟩ := P.exists_mem hx
-  exact Finset.card_pos.mpr ⟨t, ht⟩
-
 private theorem parts_disjoint {α : Type*} [DecidableEq α] {X : Finset α}
     (P : Finpartition X) {u v : Finset α} (hu : u ∈ P.parts) (hv : v ∈ P.parts)
     (huv : u ≠ v) : Disjoint u v :=
@@ -163,76 +157,17 @@ private theorem singleton_notMem {α : Type*} [DecidableEq α] {Y : Finset α} {
   intro h
   exact ha (Q.subset h (Finset.mem_singleton_self a))
 
-private def insertSingleton {α : Type*} [DecidableEq α] {Y : Finset α} {a : α}
-    (ha : a ∉ Y) (Q : Finpartition Y) : Finpartition (insert a Y) :=
-  Finpartition.ofExistsUnique (insert {a} Q.parts)
-    (fun p hp => by
-      rw [Finset.mem_insert] at hp
-      rcases hp with rfl | hp
-      · intro x hx
-        rw [Finset.mem_singleton] at hx
-        rw [hx]
-        exact Finset.mem_insert_self a Y
-      · intro x hx
-        exact Finset.mem_insert_of_mem (Q.subset hp hx))
-    (fun x hx => by
-      rw [Finset.mem_insert] at hx
-      rcases hx with hxa | hx
-      · rw [hxa]
-        refine existsUnique_of_exists_of_unique
-          ⟨{a}, Finset.mem_insert_self _ _, Finset.mem_singleton_self a⟩ ?_
-        intro t1 t2 ht1 ht2
-        rw [Finset.mem_insert] at ht1 ht2
-        rcases ht1.1 with rfl | ht1m
-        · rcases ht2.1 with rfl | ht2m
-          · rfl
-          · exact absurd (Q.subset ht2m ht2.2) ha
-        · exact absurd (Q.subset ht1m ht1.2) ha
-      · have hex := Q.existsUnique_mem hx
-        obtain ⟨u, hu_mem, hu_x⟩ := hex.exists
-        refine existsUnique_of_exists_of_unique
-          ⟨u, Finset.mem_insert_of_mem hu_mem, hu_x⟩ ?_
-        intro t1 t2 ht1 ht2
-        rw [Finset.mem_insert] at ht1 ht2
-        rcases ht1.1 with rfl | ht1m
-        · rcases ht2.1 with rfl | ht2m
-          · rfl
-          · exfalso
-            have hxa : x = a := Finset.mem_singleton.mp ht1.2
-            rw [hxa] at hx
-            exact ha hx
-        · rcases ht2.1 with rfl | ht2m
-          · exfalso
-            have hxa : x = a := Finset.mem_singleton.mp ht2.2
-            rw [hxa] at hx
-            exact ha hx
-          · exact hex.unique ⟨ht1m, ht1.2⟩ ⟨ht2m, ht2.2⟩)
-    (fun h => by
-      rw [Finset.mem_insert] at h
-      rcases h with h | h
-      · exact Finset.singleton_ne_empty a h.symm
-      · exact Q.empty_notMem_parts h)
-
-private theorem card_insertSingleton {α : Type*} [DecidableEq α] {Y : Finset α} {a : α}
-    {k : ℕ} (ha : a ∉ Y) (Q : Finpartition Y) (hQ : Q.parts.card = k) :
-    (insertSingleton ha Q).parts.card = k + 1 := by
-  have hparts : (insertSingleton ha Q).parts = insert {a} Q.parts := rfl
-  rw [hparts, Finset.card_insert_of_notMem (singleton_notMem ha Q), hQ]
-
-private theorem mem_insertSingleton {α : Type*} [DecidableEq α] {Y : Finset α} {a : α}
-    (ha : a ∉ Y) (Q : Finpartition Y) : {a} ∈ (insertSingleton ha Q).parts := by
-  have hparts : (insertSingleton ha Q).parts = insert {a} Q.parts := rfl
-  rw [hparts]
-  exact Finset.mem_insert_self _ _
-
 private def singEquiv {α : Type*} [DecidableEq α] {Y : Finset α} {a : α} {k : ℕ}
     (ha : a ∉ Y) :
     {P : Finpartition (insert a Y) // P.parts.card = k + 1 ∧ {a} ∈ P.parts} ≃
       {Q : Finpartition Y // Q.parts.card = k} where
   toFun := fun P => ⟨eraseSingleton ha P.val P.property.2,
     card_eraseSingleton ha P.val P.property.2 P.property.1⟩
-  invFun := fun Q => ⟨insertSingleton ha Q.val,
-    card_insertSingleton ha Q.val Q.property, mem_insertSingleton ha Q.val⟩
+  invFun := fun Q =>
+    ⟨Q.val.extend (Finset.singleton_ne_empty a) (Finset.disjoint_singleton_right.mpr ha)
+      (by rw [Finset.insert_eq, Finset.union_comm]),
+      by rw [Finpartition.card_extend, Q.property],
+      by rw [Finpartition.extend_parts]; exact Finset.mem_insert_self _ _⟩
   left_inv := fun P => by
     apply Subtype.ext
     apply Finpartition.ext
@@ -601,7 +536,8 @@ private theorem card_parts_card_eq {α : Type*} [DecidableEq α] (X : Finset α)
       have hne : (insert a Y).Nonempty := Finset.insert_nonempty a Y
       have hempty : IsEmpty {P : Finpartition (insert a Y) // P.parts.card = 0} :=
         ⟨fun P => by
-          have hpos := card_parts_pos P hne
+          have hpos := Finset.card_pos.mpr
+            (P.val.parts_nonempty (Finset.nonempty_iff_ne_empty.mp hne))
           have hP := P.property
           rw [hP] at hpos
           exact Nat.lt_irrefl 0 hpos⟩
