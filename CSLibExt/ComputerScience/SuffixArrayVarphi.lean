@@ -8,11 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixArray
-public import Mathlib.Data.Set.Function
-public import Mathlib.Order.Interval.Set.Basic
-public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Data.List.GetD
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Data.Set.Function
+
+
+/-!
+# Cyclic predecessor and successor in suffix-array order
+
+This module defines `varphi` and `varphiInverse` and proves their row actions,
+bijection and inverse laws for nonempty texts, and the bounded iteration law
+for suffix-array intervals.
+
+Source: Travis Gagie, Gonzalo Navarro, Nicola Prezza, *Fully Functional Suffix Trees
+and Optimal Text Searching in BWT-Runs Bounded Space*, JACM 67(1) (2020),
+SODA (2018), arXiv:1809.02792.
+-/
 
 @[expose] public section
 
@@ -65,7 +78,7 @@ rows exist; the suffix array contains exactly the nonempty suffixes.
 Source: Travis Gagie, Gonzalo Navarro, Nicola Prezza, *Fully Functional Suffix Trees
 and Optimal Text Searching in BWT-Runs Bounded Space*, JACM 67(1) (2020),
 SODA (2018), arXiv:1809.02792. -/
-theorem_wanted varphi_spec {α : Type*} [LinearOrder α] (s : List α)
+public theorem varphi_spec {α : Type*} [LinearOrder α] (s : List α)
     (hn : 0 < s.length) :
     Set.BijOn (varphi s) (Set.Iio s.length) (Set.Iio s.length) ∧
     (∀ i : Nat, i < s.length →
@@ -79,5 +92,66 @@ theorem_wanted varphi_spec {α : Type*} [LinearOrder α] (s : List α)
     (∀ sp ep k : Nat, sp ≤ ep → ep < s.length → k ≤ ep - sp →
       (varphi s)^[k] ((suffixArray s).getD ep 0) =
         (suffixArray s).getD (ep - k) 0)
+    := by
+  have hrank (r : Nat) (hr : r < s.length) :
+      (suffixArray s).idxOf ((suffixArray s).getD r 0) = r := by
+    have hr' : r < (suffixArray s).length := by simpa only [suffixArray_length] using hr
+    rw [List.getD_eq_getElem _ 0 hr']
+    exact (suffixArray_nodup s).idxOf_getElem r hr'
+  have hrow (r : Nat) (hr : r < s.length) :
+      (suffixArray s).getD r 0 < s.length := by
+    have hr' : r < (suffixArray s).length := by simpa only [suffixArray_length] using hr
+    rw [List.getD_eq_getElem _ 0 hr']
+    exact mem_suffixArray_iff.mp (List.getElem_mem hr')
+  have hpred (r : Nat) (hr : r < s.length) :
+      varphi s ((suffixArray s).getD r 0) =
+        (suffixArray s).getD (if r = 0 then s.length - 1 else r - 1) 0 := by
+    simp only [varphi, hrank r hr]
+  have hnext (r : Nat) (hr : r < s.length) :
+      varphiInverse s ((suffixArray s).getD r 0) =
+        (suffixArray s).getD (if r + 1 < s.length then r + 1 else 0) 0 := by
+    simp only [varphiInverse, hrank r hr]
+  have hpred_lt (r : Nat) (hr : r < s.length) :
+      (if r = 0 then s.length - 1 else r - 1) < s.length := by
+    split <;> omega
+  have hnext_lt (r : Nat) (hr : r < s.length) :
+      (if r + 1 < s.length then r + 1 else 0) < s.length := by
+    split <;> omega
+  have hinv (i : Nat) (hi : i < s.length) :
+      varphiInverse s (varphi s i) = i ∧ varphi s (varphiInverse s i) = i := by
+    obtain ⟨r, hr, rfl⟩ := exists_getD_suffixArray_eq hi
+    constructor
+    · rw [hpred r hr, hnext _ (hpred_lt r hr)]
+      congr 1
+      split_ifs <;> omega
+    · rw [hnext r hr]
+      by_cases h : r + 1 < s.length
+      · rw [ite_eq_left h, hpred _ (by omega), ite_eq_right (by omega)]
+        congr 1
+      · rw [ite_eq_right h, hpred 0 hn]
+        simp only [ite_true]
+        congr 1
+        omega
+  have hmaps : Set.MapsTo (varphi s) (Set.Iio s.length) (Set.Iio s.length) := by
+    intro i hi
+    obtain ⟨r, hr, rfl⟩ := exists_getD_suffixArray_eq hi
+    rw [hpred r hr]
+    exact hrow _ (hpred_lt r hr)
+  have hmapsInverse :
+      Set.MapsTo (varphiInverse s) (Set.Iio s.length) (Set.Iio s.length) := by
+    intro i hi
+    obtain ⟨r, hr, rfl⟩ := exists_getD_suffixArray_eq hi
+    rw [hnext r hr]
+    exact hrow _ (hnext_lt r hr)
+  refine ⟨Set.InvOn.bijOn ⟨fun i hi => (hinv i hi).1, fun i hi => (hinv i hi).2⟩
+    hmaps hmapsInverse, hinv, hpred, hnext, ?_⟩
+  intro sp ep k hsp hep hk
+  induction k generalizing ep with
+  | zero => simp only [Function.iterate_zero_apply, Nat.sub_zero]
+  | succ k ih =>
+      rw [Function.iterate_succ_apply, hpred ep hep, ite_eq_right (by omega)]
+      rw [ih (ep - 1) (by omega) (by omega) (by omega)]
+      congr 1
+      omega
 
 end Cslib.Algorithms.Lean.SuffixArray
