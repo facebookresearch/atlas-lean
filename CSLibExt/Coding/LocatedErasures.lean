@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Coding.QuantumCodeDistance
+import CSLibExt.Coding.QuantumCodeParameters
 
 /-!
 # Correction of located quantum errors
@@ -40,11 +41,15 @@ local notation "Op" n => Matrix (Bits n) (Bits n) ℂ
 
 variable {n : ℕ}
 
-/-- Indices of Pauli operators acting trivially off the specified locations. -/
+/-- The index pairs of the Pauli operators $X^a Z^b$ on `n` qubits supported on `L`: the subtype
+$\{(a, b) \mid \forall i \notin L,\ a_i = 0 \wedge b_i = 0\}$ of pairs of bit strings
+$a, b \in \mathbb{Z}_2^n$. -/
 abbrev LocatedPauli (L : Finset (Fin n)) :=
   {e : (Bits n) × (Bits n) // ∀ i ∉ L, e.1 i = 0 ∧ e.2 i = 0}
 
-/-- The linear space of Pauli errors on the same known coordinates. -/
+/-- The $\mathbb{C}$-linear span, among the complex matrices on `n` qubits, of the Pauli operators
+$X^a Z^b$ with $(a, b)$ indexed by `LocatedPauli` at `L`, that is, with $a_i = 0$ and $b_i = 0$ for
+every $i \notin L$. -/
 noncomputable def locatedErrorSpace (L : Finset (Fin n)) : Submodule ℂ (Op n) :=
   Submodule.span ℂ (Set.range fun e : LocatedPauli L => pauli e.1.1 e.1.2)
 
@@ -61,23 +66,11 @@ private theorem pauli_zero_zero_eq_one : pauli (0 : Bits n) 0 = 1 := by
   ext u v
   simp [pauli, CSS.sign_zero, Matrix.one_apply]
 
-private theorem distance_one (P : Op n) (hPP : P * P = P) : HasDistanceAtLeast P 1 := by
-  classical
-  intro a b hw
-  have hempty : (Finset.univ.filter fun i => a i ≠ 0 ∨ b i ≠ 0) = ∅ :=
-    Finset.card_eq_zero.mp (Nat.lt_one_iff.mp hw)
-  have hz (i : Fin n) : a i = 0 ∧ b i = 0 := by
-    by_contra! h
-    have : i ∈ Finset.univ.filter fun j => a j ≠ 0 ∨ b j ≠ 0 := by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      tauto
-    simp [hempty] at this
-  rw [show a = 0 from funext fun i => (hz i).1, show b = 0 from funext fun i => (hz i).2,
-    pauli_zero_zero_eq_one, Matrix.mul_one, hPP]
-  exact ⟨1, (one_smul ℂ P).symm⟩
-
-/-- A distance bound corrects the entire span of errors on any one known set of at most `d - 1`
-qubits. The single recovery channel may depend on the set, not on the error in its span. -/
+/-- Let `P` be an orthogonal projector ($P^{\mathsf H} = P$ and $P P = P$) on `n` qubits whose code
+has distance at least `d`, and let `L` be a set of at most $d - 1$ qubits, where $d - 1$ is computed
+in the natural numbers (so it is $0$ when $d = 0$). Then every matrix in the space
+`locatedErrorSpace` at `L` is correctable on the code, all by one recovery channel. The recovery may
+depend on `L`, not on the error in its span. -/
 theorem isCorrectable_locatedErrorSpace_of_distance {P : Op n} (hP : Pᴴ = P) (hPP : P * P = P)
     {d : ℕ} (hd : HasDistanceAtLeast P d) (L : Finset (Fin n)) (hL : L.card ≤ d - 1) :
     IsCorrectable P (fun E : locatedErrorSpace L => (E : Op n)) := by
@@ -92,7 +85,7 @@ theorem isCorrectable_locatedErrorSpace_of_distance {P : Op n} (hP : Pᴴ = P) (
       simp [he, he', hf, hf']
     have hcomp : ∃ c : ℂ, P * pauli (e.1.1 + f.1.1) (e.1.2 + f.1.2) * P = c • P := by
       cases d with
-      | zero => exact distance_one P hPP _ _ (by omega)
+      | zero => exact hasDistanceAtLeast_one hPP _ _ (by omega)
       | succ k => exact hd _ _ (by omega)
     obtain ⟨c, hc⟩ := hcomp
     refine ⟨CSS.sign (e.1.2 ⬝ᵥ (e.1.1 + f.1.1)) * c, ?_⟩
@@ -256,8 +249,11 @@ theorem onQubits_mem_locatedErrorSpace (L : Finset (Fin n))
     Submodule.smul_mem _ _ (selected_mem L _ _ _ L (Finset.Subset.refl L) fun i hi =>
       ⟨by simp [extendBits, hi], rfl⟩)
 
-/-- One recovery channel for every local matrix on `L`, extended by the identity on the
-complement. In particular the recovery does not depend on a choice of local Kraus family. -/
+/-- Let `P` be an orthogonal projector ($P^{\mathsf H} = P$ and $P P = P$) on `n` qubits whose code
+has distance at least `d`, and let `L` be a set of at most $d - 1$ qubits, where $d - 1$ is computed
+in the natural numbers. Then one recovery channel corrects every local matrix on `L` extended by the
+identity on the complement (`onQubits` at `L`). In particular the recovery does not depend on a
+choice of local Kraus family. -/
 theorem isCorrectable_onQubits_of_distance {P : Op n} (hP : Pᴴ = P) (hPP : P * P = P)
     {d : ℕ} (hd : HasDistanceAtLeast P d) (L : Finset (Fin n)) (hL : L.card ≤ d - 1) :
     IsCorrectable P (onQubits L) := by
