@@ -17,25 +17,30 @@ namespace WantedExt.Biology.MetabolitePolytopeEnzymeCostWanted
 
 open scoped BigOperators
 
-/-- Log-concentration coordinates relative to the standard concentration `cσ`. -/
+/-- Log-concentration coordinates `xᵢ = log (cᵢ / cσ)` of a concentration profile `c` relative to
+the standard concentration `cσ`. -/
 noncomputable def logConcentrationProfile {m : ℕ} (cσ : ℝ) (c : Fin m → ℝ) : Fin m → ℝ :=
   fun i => Real.log (c i / cσ)
 
-/-- The dimensionless driving force, using standard Gibbs energies defined relative to `cσ`. -/
+/-- The dimensionless driving force `Θₗ(x) = -(ΔG0 l / RT + ∑ i, n i l * x i)` of reaction `l`
+at the log-concentration profile `x`, where `n i l` is the net amount of metabolite `i` made by
+reaction `l`, `ΔG0 l` is the standard reaction Gibbs energy of reaction `l`, taken relative to the
+standard concentration used for `x`, and `RT` is the gas constant times the temperature. -/
 noncomputable def drivingForce {m r : ℕ} (n : Fin m → Fin r → ℝ)
     (ΔG0 : Fin r → ℝ) (RT : ℝ) (x : Fin m → ℝ) (l : Fin r) : ℝ :=
   -(ΔG0 l / RT + ∑ i, n i l * x i)
 
-/-- Log profiles of positive concentrations within the physiological bounds, with every
-active reaction running down its Gibbs-energy gradient. The standard concentration `cσ`
-is the one used to define `ΔG0`. -/
+/-- Log profiles of positive concentrations within the physiological bounds at which every
+reaction `l` runs down its Gibbs-energy gradient in the direction of its flux,
+`0 < drivingForce n ΔG0 RT x l * v l` (so the set is empty when some `v l = 0`). The standard
+concentration `cσ` is the one used to define `ΔG0`. -/
 def metabolitePolytope {m r : ℕ} (n : Fin m → Fin r → ℝ) (ΔG0 v : Fin r → ℝ)
     (RT cσ : ℝ) (xmin xmax : Fin m → ℝ) : Set (Fin m → ℝ) :=
   {x | (∃ c : Fin m → ℝ, (∀ i, 0 < c i) ∧ x = logConcentrationProfile cσ c) ∧
     (∀ i, xmin i ≤ x i ∧ x i ≤ xmax i) ∧
     ∀ l, 0 < drivingForce n ΔG0 RT x l * v l}
 
-/-- The burden-weighted total amount of an enzyme profile. -/
+/-- The burden-weighted total amount `∑ l, burden l * E l` of an enzyme profile `E`. -/
 noncomputable def enzymeCost {r : ℕ} (burden E : Fin r → ℝ) : ℝ :=
   ∑ l, burden l * E l
 
