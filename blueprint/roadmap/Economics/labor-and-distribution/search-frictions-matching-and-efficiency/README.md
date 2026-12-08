@@ -27,3 +27,7 @@ Who matches with whom, how large firms are, and whether the market allocation is
 - [Expected Utility](expected-utility.md)
 - [Bellman Values](bellman-values.md)
 - [Matching Equilibrium Specification](matching-equilibrium-specification.md)
+- [Hire Prob](hire-prob.md)
+- [Offer Prob High](offer-prob-high.md)
+- [Marginal Match](marginal-match.md)
+- [Two Location Planning Data](two-location-planning-data.md)
