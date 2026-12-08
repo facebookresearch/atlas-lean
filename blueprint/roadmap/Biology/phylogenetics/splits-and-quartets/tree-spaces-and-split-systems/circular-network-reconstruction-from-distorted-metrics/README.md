@@ -1,3 +1,17 @@
 # Circular network reconstruction from distorted metrics
 
+- [Is Network](is-network.md)
+- [Is Circular](is-circular.md)
+- [Restricted Distance](restricted-distance.md)
+- [Minimum Weight](minimum-weight.md)
+- [Chord Depth](chord-depth.md)
+- [Maximum Incompatibility](maximum-incompatibility.md)
+- [Is Distorted](is-distorted.md)
+- [Arithmetic Value](arithmetic-value.md)
+- [Instruction](instruction.md)
+- [Configuration](configuration.md)
+- [Step](step.md)
+- [Encode Estimate](encode-estimate.md)
+- [Encode Input](encode-input.md)
+- [Encode Output](encode-output.md)
 - [Robust reconstruction of circular split networks from distorted metrics](robust-reconstruction-of-circular-split-networks-from-distorted-metrics.md)
