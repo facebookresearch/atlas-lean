@@ -29,7 +29,8 @@ def IsConservedPoolPresentation {M R : Type*} [Fintype M] [Fintype R]
     LinearIndependent ℝ L.row ∧
     Submodule.span ℝ (Set.range L.row) = LinearMap.ker N.transpose.mulVecLin
 
-/-- **Reduced coordinates for conserved pools.** For a finite real stoichiometric matrix
+/-- **Reduced stoichiometric matrix and coordinates of a conservation class, as a statement.**
+For a finite real stoichiometric matrix
 of rank `q` with `p = |M| - q`, every conserved-pool presentation gives a unique reduced
 matrix of rank `q`. Conservation relations annihilate the stoichiometric subspace, which
 is exactly their common kernel. For every reference concentration `s_ref`, reduced
