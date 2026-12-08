@@ -70,11 +70,6 @@ private theorem prefSet_zero {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (order : Fin (n + 2) ≃ V) : prefSet order 0 = ∅ := by
   rw [prefSet, filter_false_of_mem (fun x _ => Nat.not_lt_zero x.val), image_empty]
 
-/-- Positions with equal values are equal. -/
-private theorem fin_eq_of_val_eq {n : ℕ} {l j : Fin (n + 2)} (h : l.val = j.val) :
-    l = j :=
-  Fin.ext h
-
 /-- Extending a strict prefix by one position. -/
 private theorem prefSet_succ {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (order : Fin (n + 2) ≃ V) (m : ℕ) (hm : m < n + 2) :
@@ -85,7 +80,7 @@ private theorem prefSet_succ {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     · intro h
       by_cases heq : l.val = m
       · left
-        exact fin_eq_of_val_eq heq
+        exact Fin.ext heq
       · right
         omega
     · rintro (rfl | h)
@@ -113,7 +108,7 @@ private theorem mem_inclSet {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
   · intro h
     rcases eq_or_lt_of_le h with h' | h'
     · left
-      exact congrArg order (fin_eq_of_val_eq h')
+      exact congrArg order (Fin.ext h')
     · right
       exact h'
 
@@ -123,12 +118,6 @@ private theorem inclSet_eq_prefSet_succ {V : Type*} [Fintype V] [DecidableEq V] 
     inclSet order j = prefSet order (j.val + 1) := by
   have hmk : (⟨j.val, j.isLt⟩ : Fin (n + 2)) = j := rfl
   rw [inclSet, prefSet_succ _ _ j.isLt, hmk]
-
-/-- Applying the ordering to a rebuilt position. -/
-private theorem order_mk_val {V : Type*} {n : ℕ}
-    (order : Fin (n + 2) ≃ V) (k : Fin (n + 2)) (h : k.val < n + 2) :
-    order ⟨k.val, h⟩ = order k :=
-  congrArg order rfl
 
 /-- The greedy prefix of the ordering hypothesis is a strict prefix. -/
 private theorem ma_prefix_eq {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
@@ -166,7 +155,7 @@ private theorem adjWeight_at {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
         f {order ⟨(order.symm (order k)).val, (order.symm (order k)).isLt⟩}) := by
     unfold adjWeight
     rw [dite_eq_left hk']
-  simpa only [Equiv.symm_apply_apply, order_mk_val] using hmain
+  simpa only [Equiv.symm_apply_apply, Fin.eta] using hmain
 
 /-- The weight of a strict prefix telescopes to the next ordering score. -/
 private theorem telescope_nat {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
@@ -200,7 +189,7 @@ private theorem telescope_fin {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
       f (inclSet order k) - f {order k} := by
   have hk2 := k.isLt
   have h := telescope_nat f order k.val (by omega)
-  rw [← inclSet_eq_prefSet_succ, order_mk_val] at h
+  rw [← inclSet_eq_prefSet_succ, Fin.eta] at h
   exact h
 
 /-- Slack of a set at a position: the score of adding the set to the vertex minus the
@@ -301,7 +290,7 @@ private theorem slack_nonneg_aux {V : Type*} [Fintype V] [DecidableEq V] {n : �
         have h2 : (order.symm a).val ≠ j.val := by
           intro hcon
           apply ha.2
-          have h3 : order.symm a = j := fin_eq_of_val_eq hcon
+          have h3 : order.symm a = j := Fin.ext hcon
           have h4 : order (order.symm a) = order j := congrArg order h3
           rw [Equiv.apply_symm_apply] at h4
           exact h4
@@ -358,10 +347,6 @@ private theorem slack_nonneg {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
 private theorem last_castSucc_val {n : ℕ} : ((Fin.last n).castSucc : Fin (n + 2)).val = n := by
   rw [Fin.val_castSucc, Fin.val_last]
 
-/-- The value of the last position. -/
-private theorem last_val {n : ℕ} : (Fin.last (n + 1) : Fin (n + 2)).val = n + 1 :=
-  Fin.val_last _
-
 /-- Every vertex is in the prefix before the penultimate position or is one of the last
 two vertices. -/
 private theorem mem_or_eq_pendent {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
@@ -378,7 +363,7 @@ private theorem mem_or_eq_pendent {V : Type*} [Fintype V] [DecidableEq V] {n : �
   · right
     left
     have hkv : order.symm v = (Fin.last n).castSucc := by
-      apply fin_eq_of_val_eq
+      apply Fin.ext
       rw [h, last_castSucc_val]
     have hv : v = order (Fin.last n).castSucc := by
       have h4 : order (order.symm v) = order (Fin.last n).castSucc := congrArg order hkv
@@ -388,8 +373,8 @@ private theorem mem_or_eq_pendent {V : Type*} [Fintype V] [DecidableEq V] {n : �
   · right
     right
     have hkv : order.symm v = Fin.last (n + 1) := by
-      apply fin_eq_of_val_eq
-      rw [h, last_val]
+      apply Fin.ext
+      rw [h, Fin.val_last]
     have hv : v = order (Fin.last (n + 1)) := by
       have h4 : order (order.symm v) = order (Fin.last (n + 1)) := congrArg order hkv
       rw [Equiv.apply_symm_apply] at h4
@@ -404,14 +389,14 @@ private theorem pendent_ne {V : Type*} {n : ℕ}
   have h1 : order.symm s = order.symm t := congrArg order.symm hcon
   rw [hs, ht, Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1
   have h2 := congrArg Fin.val h1
-  rw [last_castSucc_val, last_val] at h2
+  rw [last_castSucc_val, Fin.val_last] at h2
   omega
 
 /-- The last vertex is not in the prefix before the penultimate position. -/
 private theorem tpos_not_mem {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (order : Fin (n + 2) ≃ V) (t : V) (ht : t = order (Fin.last (n + 1))) :
     t ∉ prefSet order n := by
-  rw [ht, mem_prefSet, last_val]
+  rw [ht, mem_prefSet, Fin.val_last]
   omega
 
 /-- **Maximum adjacency orderings produce pendent pairs.** On a finite vertex set with at
@@ -480,7 +465,7 @@ public theorem isMaximumAdjacencyOrdering_pendentPair
     rw [mem_prefSet_symm] at h2 ⊢
     omega
   have hsub_np1' : S.erase t ⊆ prefSet order (Fin.last (n + 1)).val := by
-    rw [last_val]
+    rw [Fin.val_last]
     exact hsub_np1
   have hrs' : prefSet order n \ S.erase t ⊆ prefSet order ((Fin.last n).castSucc).val := by
     rw [last_castSucc_val]
