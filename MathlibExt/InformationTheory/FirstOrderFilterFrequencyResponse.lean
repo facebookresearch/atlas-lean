@@ -143,13 +143,13 @@ private theorem highPass_arg_form {ω τ : ℝ} (hτ : 0 < τ) (hω : ω ≠ 0) 
       Real.arctan (1 / (ω * τ)) :=
   highPass_arg (mul_ne_zero hω (ne_of_gt hτ))
 
-/-- The high-pass phase is positive for positive frequency. -/
+/-- The high-pass phase is positive for positive frequency, for `τ > 0`. -/
 private theorem highPass_arg_pos {ω τ : ℝ} (hτ : 0 < τ) (hω : 0 < ω) :
     0 < Complex.arg (MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)) := by
   rw [highPass_arg_form hτ (ne_of_gt hω), Real.arctan_pos]
   positivity
 
-/-- The high-pass phase is negative for negative frequency. -/
+/-- The high-pass phase is negative for negative frequency, for `τ > 0`. -/
 private theorem highPass_arg_neg {ω τ : ℝ} (hτ : 0 < τ) (hω : ω < 0) :
     Complex.arg (MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)) < 0 := by
   rw [highPass_arg_form hτ (ne_of_lt hω), Real.arctan_lt_zero]
@@ -228,7 +228,7 @@ private theorem abs_mul_eq_one_iff {ω τ : ℝ} (hτ : 0 < τ) :
   rw [abs_mul, abs_of_pos hτ]
   exact (eq_div_iff (ne_of_gt hτ)).symm
 
-/-- The low-pass gain is `1 / √2` exactly at `|ω| = 1 / τ`. -/
+/-- The low-pass gain is `1 / √2` exactly at `|ω| = 1 / τ`, for `τ > 0`. -/
 private theorem lowPass_corner_norm {ω τ : ℝ} (hτ : 0 < τ) :
     ‖MathlibExt.ControlTheory.firstOrderLowPass (ω * τ)‖ = 1 / Real.sqrt 2 ↔
       |ω| = 1 / τ := by
@@ -242,7 +242,7 @@ private theorem lowPass_corner_norm {ω τ : ℝ} (hτ : 0 < τ) :
   rw [hsplit, hhalf]
   exact abs_mul_eq_one_iff hτ
 
-/-- The high-pass gain is `1 / √2` exactly at `|ω| = 1 / τ`. -/
+/-- The high-pass gain is `1 / √2` exactly at `|ω| = 1 / τ`, for `τ > 0`. -/
 private theorem highPass_corner_norm {ω τ : ℝ} (hτ : 0 < τ) :
     ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖ = 1 / Real.sqrt 2 ↔
       |ω| = 1 / τ := by
@@ -330,7 +330,7 @@ private theorem tendsto_lowSq_nhds (τ : ℝ) :
   have hg0 : (fun u : ℝ => (1 : ℝ) / (1 + u)) 0 = 1 := by norm_num
   rwa [hg0] at h
 
-/-- The low-pass squared gain tends to zero as `|ω| → ∞`. -/
+/-- The low-pass squared gain tends to zero as `|ω| → ∞`, for `τ > 0`. -/
 private theorem tendsto_lowSq_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto (fun ω : ℝ => (1 : ℝ) / (1 + ω ^ 2 * τ ^ 2))
       (Filter.comap (fun ω : ℝ => |ω|) Filter.atTop) (𝓝 0) := by
@@ -356,7 +356,7 @@ private theorem tendsto_highSq_nhds (τ : ℝ) :
   rw [heq] at h1
   simpa using h1
 
-/-- The high-pass squared gain tends to one as `|ω| → ∞`. -/
+/-- The high-pass squared gain tends to one as `|ω| → ∞`, for `τ > 0`. -/
 private theorem tendsto_highSq_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto (fun ω : ℝ => ω ^ 2 * τ ^ 2 / (1 + ω ^ 2 * τ ^ 2))
       (Filter.comap (fun ω : ℝ => |ω|) Filter.atTop) (𝓝 1) := by
@@ -392,7 +392,7 @@ private theorem tendsto_normHigh_nhds (τ : ℝ) :
     rw [← highPass_sq_norm_form ω τ]
     exact Real.sqrt_sq (norm_nonneg _))
 
-/-- The low-pass gain tends to zero as `|ω| → ∞`. -/
+/-- The low-pass gain tends to zero as `|ω| → ∞`, for `τ > 0`. -/
 private theorem tendsto_normLow_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto (fun ω : ℝ => ‖MathlibExt.ControlTheory.firstOrderLowPass (ω * τ)‖)
       (Filter.comap (fun ω : ℝ => |ω|) Filter.atTop) (𝓝 0) := by
@@ -402,7 +402,7 @@ private theorem tendsto_normLow_atTop (τ : ℝ) (hτ : 0 < τ) :
     rw [← lowPass_sq_norm_form ω τ]
     exact Real.sqrt_sq (norm_nonneg _))
 
-/-- The high-pass gain tends to one as `|ω| → ∞`. -/
+/-- The high-pass gain tends to one as `|ω| → ∞`, for `τ > 0`. -/
 private theorem tendsto_normHigh_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto (fun ω : ℝ => ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖)
       (Filter.comap (fun ω : ℝ => |ω|) Filter.atTop) (𝓝 1) := by
@@ -440,7 +440,7 @@ private theorem tendsto_dbLow_nhds (τ : ℝ) :
     simpa using h3
   exact h4.congr (fun ω => (db_lowPass_form ω τ).symm)
 
-/-- The high-pass decibel response tends to zero as `|ω| → ∞`. -/
+/-- The high-pass decibel response tends to zero as `|ω| → ∞`, for `τ > 0`. -/
 private theorem tendsto_dbHigh_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto
       (fun ω : ℝ => 20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖)
@@ -451,7 +451,7 @@ private theorem tendsto_dbHigh_atTop (τ : ℝ) (hτ : 0 < τ) :
   simpa using h3
 
 /-- The low-pass asymptote: `db` differs from `-20 * logb (|ω| * τ)` by a term
-tending to zero as `|ω| → ∞`. -/
+tending to zero as `|ω| → ∞`, for `τ > 0`. -/
 private theorem tendsto_dbLow_asymptote_atTop (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto
       (fun ω : ℝ => 20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderLowPass (ω * τ)‖ -
@@ -491,7 +491,7 @@ private theorem tendsto_dbLow_asymptote_atTop (τ : ℝ) (hτ : 0 < τ) :
   exact hlim.congr' hev
 
 /-- The high-pass asymptote: `db` differs from `20 * logb (|ω| * τ)` by a term
-tending to zero as `ω → 0` in a punctured neighborhood. -/
+tending to zero as `ω → 0` in a punctured neighborhood, for `τ > 0`. -/
 private theorem tendsto_dbHigh_asymptote_nhds (τ : ℝ) (hτ : 0 < τ) :
     Filter.Tendsto
       (fun ω : ℝ => 20 * Real.logb 10 ‖MathlibExt.ControlTheory.firstOrderHighPass (ω * τ)‖ -
