@@ -47,5 +47,4 @@ Methods that read genealogies, population-size history, divergence times and ide
 - [Score Mass](score-mass.md)
 - [Observed](observed.md)
 - [Observed PMF](observed-pmf.md)
-- [Observed first Order](observed-first-order.md)
 - [Observed contrast limit](observed-contrast-limit.md)
