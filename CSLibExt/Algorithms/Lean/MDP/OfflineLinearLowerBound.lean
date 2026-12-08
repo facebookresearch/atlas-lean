@@ -103,12 +103,10 @@ initial state `x₀`, of level `0`, and, for each level `h`, each `x ∈ X` and 
 law `P_h(· | x, a)` on `X` of the next state, of level `h + 1`, after action `a` in the state
 `(h, x)`, and of the law `R_h(x, a)` on `U` of the reward of action `a` in that state.
 
-Source's version: Wang, Foster and Kakade take a general state space with pairwise disjoint levels
-`S_1, …, S_H` and reward laws on the real numbers; here the levels are numbered from `0`, the states
-of every level are indexed by the same `X`, and the rewards take finitely many values.
-
-Source: R. Wang, D. P. Foster and S. M. Kakade, *What are the statistical limits of offline RL with
-linear function approximation?*, ICLR 2021, Section 3 (episodic reinforcement learning). -/
+Source: introduced here, for the episodic Markov decision processes of R. Wang, D. P. Foster and
+S. M. Kakade, *What are the statistical limits of offline RL with linear function approximation?*,
+ICLR 2021, Section 3, which are stated there with a general state space of pairwise disjoint levels
+`S_1, …, S_H`, reward laws on the real numbers and rewards in `[-1, 1]` almost surely. -/
 structure LayeredMDP (X A : Type*) (U : Finset ℝ) (H : ℕ) where
   /-- The initial state, of level `0`. -/
   init : X
@@ -935,7 +933,9 @@ constant is explicit and the rewards take finitely many values.
 
 Source: R. Wang, D. P. Foster and S. M. Kakade, *What are the statistical limits of offline RL with
 linear function approximation?*, ICLR 2021: Theorem 4.1, the construction and the proof in
-Section 4, and Lemma 4.2 with its proof in Appendix A. -/
+Section 4, and Lemma 4.2 with its proof in Appendix A. The final testing step uses Le Cam's
+two-point bound in Kullback–Leibler form with the tensorization of the divergence, in place of the
+source's Lemma B.1. -/
 theorem exists_offlineEvaluation_lower_bound (dh H : ℕ) [NeZero dh] [NeZero H] :
     ∃ (U : Finset ℝ) (M₀ M₁ : LayeredMDP (Fin (dh + 1)) Bool U H)
       (φ : Fin H × Fin (dh + 1) → Bool → EuclideanSpace ℝ (Fin (dh + dh)))
