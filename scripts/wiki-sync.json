@@ -115154,6 +115154,7 @@
 "MathlibExt.Geometry.HyperplaneSlicingUniversalWanted.IsHyperplane": "3ceaf63a7b964771",
 "MathlibExt.Geometry.HyperplaneSlicingUniversalWanted.conjecture": "a3642a0d92ea32ad",
 "MathlibExt.Geometry.HyperplaneSlicingUniversalWanted.conjecture_holds": "e3fdd99b1f795ea9",
+"MathlibExt.Geometry.IncircleTouchChordWanted.touch_chord_right_angle": "af8fbd6ac75f5350",
 "MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted.ITSP.IsAffineHyperplane": "8e4ad925c8781a9b",
 "MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted.ITSP.OWR1183Question": "0beed34eb72329b8",
 "MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted.ITSP.SpannedHyperplaneSet": "99f837607eb65b6f",
