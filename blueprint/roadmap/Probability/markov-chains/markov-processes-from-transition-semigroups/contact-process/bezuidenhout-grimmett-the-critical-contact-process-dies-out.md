@@ -16,7 +16,7 @@ The theorem of Bezuidenhout and Grimmett (1990), as stated by Steif and Warfheim
 ## Expansion
 
 1. The model: the graphical construction of the contact process from Poisson processes, attractiveness, and monotonicity in $\lambda$.
-2. Reuse the upper invariant measure identity: its one-site occupation probability is the probability of survival from a singleton. At criticality that probability vanishes. Translation invariance and countability of the lattice then make the upper invariant measure concentrate on the empty configuration.
+2. Reuse the upper invariant measure identity: its one-site occupation probability is the probability of survival from a singleton. At criticality that probability vanishes.
 3. The finite space–time block criterion of Bezuidenhout and Grimmett for the ordinary lattice process and its comparison with oriented percolation.
 4. Infer extinction at $\lambda_c$ from the openness of the survival set and $0<\lambda_c<\infty$.
 
