@@ -323,31 +323,15 @@ private lemma indep_subMap {V : Type*} (G : SimpleGraph V) (u : Finset V)
     (s : Finset (↥(↑u : Set V)))
     (h : (G.induce (↑u : Set V)).IsIndepSet (↑s : Set _)) :
     G.IsIndepSet (↑(subMap u s) : Set V) := by
-  classical
-  intro x hx y hy hne hadj
-  have hx' : x ∈ subMap u s := Finset.mem_coe.mp hx
-  have hy' : y ∈ subMap u s := Finset.mem_coe.mp hy
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx'
-  obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy'
-  have hne2 : a ≠ b := by
-    intro heq; apply hne; rw [heq]
-  have hadj2 : (G.induce (↑u : Set V)).Adj a b := hadj
-  exact h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne2 hadj2
+  rw [subMap, Finset.coe_map]
+  exact Set.Pairwise.image h
 
 private lemma clique_subMap {V : Type*} (G : SimpleGraph V) (u : Finset V)
     (s : Finset (↥(↑u : Set V)))
     (h : (G.induce (↑u : Set V)).IsClique (↑s : Set _)) :
     G.IsClique (↑(subMap u s) : Set V) := by
-  classical
-  intro x hx y hy hne
-  have hx' : x ∈ subMap u s := Finset.mem_coe.mp hx
-  have hy' : y ∈ subMap u s := Finset.mem_coe.mp hy
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx'
-  obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy'
-  have hne2 : a ≠ b := by
-    intro heq; apply hne; congr 1
-  have hadj2 := h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne2
-  simpa [SimpleGraph.comap_adj] using hadj2
+  rw [subMap, Finset.coe_map]
+  exact Set.Pairwise.image h
 
 /-- Maximum independent set as a finset of `V`. -/
 private lemma exists_maxIndep_finset {V : Type*} (G : SimpleGraph V)
@@ -563,6 +547,15 @@ private lemma image_eq_erase_range_of_injOn {V : Type*}
     rw [himg, hcard, hcardE]
   exact Finset.eq_of_subset_of_card_le hsub himg2.ge
 
+/-- If `K ∩ B = Kp`, `f` is injective on `Kp` and `f` takes the value `c` on `Kp`, then
+exactly one vertex of `B` with `f`-value `c` lies in `K`. -/
+private lemma card_filter_inter_eq_one {V : Type*} [DecidableEq V] (f : V → ℕ)
+    (B K Kp : Finset V) (c : ℕ) (hKp : K ∩ B = Kp)
+    (hinj : Set.InjOn f (↑Kp : Set V)) (hc : c ∈ Kp.image f) :
+    (B.filter (fun v => f v = c) ∩ K).card = 1 := by
+  rw [Finset.filter_inter, Finset.inter_comm B K, hKp]
+  exact filter_fiber_card_eq_one f Kp c hc hinj
+
 /-- Step 2: (P) implies perfect, by strong induction using Gasparian's
 rank argument. Part (a) is `step2a_aux`; parts (b)–(d) build the
 incidence family, and part (e) is `card_le_of_incid`. -/
@@ -732,6 +725,11 @@ private lemma ineq_implies_perfect {V : Type*} [Fintype V]
             (↥A0 × Fin (G.induce (↑u : Set V)).cliqueNum),
             j ≠ l → (A j ∩ K l).card = 1 := by
           intro j l hne
+          have pairwise_ne_on_colored_clique : ∀ (a : V) (ha : a ∈ A0) (S : Finset V),
+              S ⊆ u \ {a} → G.IsClique (↑S : Set V) →
+              (↑S : Set V).Pairwise (fun x y => g a ha x ≠ g a ha y) := by
+            intro a ha S hsub hclique x hx y hy hxy
+            exact hgS a ha x (hsub hx) y (hsub hy) (hclique hx hy hxy)
           have hF1 : ∀ (a : V) (ha : a ∈ A0), a ∉ K l →
               ∀ i : Fin (G.induce (↑u : Set V)).cliqueNum,
                 (A (some (⟨a, ha⟩, i)) ∩ K l).card = 1 := by
@@ -748,32 +746,16 @@ private lemma ineq_implies_perfect {V : Type*} [Fintype V]
             have hb : ∀ v ∈ K l,
                 g a ha v < (G.induce (↑u : Set V)).cliqueNum :=
               fun v hv => hgB a ha v (hsub hv)
-            have hinj : Set.InjOn (g a ha) (↑(K l) : Set V) := by
-              intro x1 hx1 x2 hx2 heq
-              by_contra hne2
-              have hadj : G.Adj x1 x2 := hKclique l hx1 hx2 hne2
-              have hsep := hgS a ha x1 (hsub (Finset.mem_coe.mp hx1)) x2
-                (hsub (Finset.mem_coe.mp hx2)) hadj
-              exact hsep heq
+            have hinj : Set.InjOn (g a ha) (↑(K l) : Set V) :=
+              Set.injOn_iff_pairwise_ne.2
+                (pairwise_ne_on_colored_clique a ha (K l) hsub (hKclique l))
             have himg := image_eq_range_of_injOn (g a ha) (K l)
               (G.induce (↑u : Set V)).cliqueNum (hKcard l) hb hinj
             have hmem : i.val ∈ (K l).image (g a ha) := by
               rw [himg]
               exact Finset.mem_range.mpr i.isLt
-            have hfib :=
-              filter_fiber_card_eq_one (g a ha) (K l) i.val hmem hinj
-            have hinter :
-                (u \ {a}).filter (fun v => g a ha v = i.val) ∩ K l =
-                (K l).filter (fun v => g a ha v = i.val) := by
-              ext v
-              simp only [Finset.mem_inter, Finset.mem_filter]
-              constructor
-              · rintro ⟨⟨hvsub, hvf⟩, hvK⟩
-                exact ⟨hvK, hvf⟩
-              · rintro ⟨hvK, hvf⟩
-                exact ⟨⟨hsub hvK, hvf⟩, hvK⟩
-            rw [hinter]
-            exact hfib
+            exact card_filter_inter_eq_one (g a ha) (u \ {a}) (K l) (K l) i.val
+              (Finset.inter_eq_left.mpr hsub) hinj hmem
           have hF2 : ∀ (a : V) (ha : a ∈ A0), a ∈ K l → ∀ (c : ℕ),
               c < (G.induce (↑u : Set V)).cliqueNum →
               c ∉ ((K l).erase a).image (g a ha) →
@@ -781,27 +763,20 @@ private lemma ineq_implies_perfect {V : Type*} [Fintype V]
                 (A (some (⟨a, ha⟩, i)) ∩ K l).card = 1 := by
             intro a ha haK c hc hmiss i hne_i
             rw [hAsome a ha i]
+            have hKp : K l ∩ (u \ {a}) = (K l).erase a := by
+              rw [Finset.sdiff_singleton_eq_erase, Finset.inter_erase,
+                Finset.inter_eq_left.mpr (hKsub l)]
             have hsub : (K l).erase a ⊆ u \ {a} := by
-              intro v hv
-              rw [Finset.mem_sdiff]
-              have hvE := Finset.mem_erase.mp hv
-              refine ⟨hKsub l hvE.2, ?_⟩
-              intro hcon
-              exact hvE.1 (Finset.mem_singleton.mp hcon)
+              rw [← hKp]
+              exact Finset.inter_subset_right
             have hb : ∀ v ∈ (K l).erase a,
                 g a ha v < (G.induce (↑u : Set V)).cliqueNum :=
               fun v hv => hgB a ha v (hsub hv)
-            have hinj : Set.InjOn (g a ha) (↑((K l).erase a) : Set V) := by
-              intro x1 hx1 x2 hx2 heq
-              by_contra hne2
-              have hx1K : x1 ∈ (↑(K l) : Set V) := Finset.mem_coe.mpr
-                (Finset.erase_subset a (K l) (Finset.mem_coe.mp hx1))
-              have hx2K : x2 ∈ (↑(K l) : Set V) := Finset.mem_coe.mpr
-                (Finset.erase_subset a (K l) (Finset.mem_coe.mp hx2))
-              have hadj : G.Adj x1 x2 := hKclique l hx1K hx2K hne2
-              have hsep := hgS a ha x1 (hsub (Finset.mem_coe.mp hx1)) x2
-                (hsub (Finset.mem_coe.mp hx2)) hadj
-              exact hsep heq
+            have hclique : G.IsClique (↑((K l).erase a) : Set V) :=
+              (hKclique l).subset (Finset.coe_subset.mpr (Finset.erase_subset a (K l)))
+            have hinj : Set.InjOn (g a ha) (↑((K l).erase a) : Set V) :=
+              Set.injOn_iff_pairwise_ne.2
+                (pairwise_ne_on_colored_clique a ha ((K l).erase a) hsub hclique)
             have hcardE : ((K l).erase a).card =
                 (G.induce (↑u : Set V)).cliqueNum - 1 := by
               rw [Finset.card_erase_of_mem haK, hKcard l]
@@ -810,29 +785,8 @@ private lemma ineq_implies_perfect {V : Type*} [Fintype V]
             have hmem : i.val ∈ ((K l).erase a).image (g a ha) := by
               rw [himg, Finset.mem_erase, Finset.mem_range]
               exact ⟨hne_i, i.isLt⟩
-            have hfib := filter_fiber_card_eq_one (g a ha) ((K l).erase a)
-              i.val hmem hinj
-            have hinter :
-                (u \ {a}).filter (fun v => g a ha v = i.val) ∩ K l =
-                ((K l).erase a).filter (fun v => g a ha v = i.val) := by
-              ext v
-              simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_erase]
-              constructor
-              · rintro ⟨⟨hvsub, hvf⟩, hvK⟩
-                have hne3 : v ≠ a := by
-                  intro heq2
-                  exact (Finset.mem_sdiff.mp hvsub).2
-                    (Finset.mem_singleton.mpr heq2)
-                exact ⟨⟨hne3, hvK⟩, hvf⟩
-              · rintro ⟨⟨hne3, hvK⟩, hvf⟩
-                have hvsub : v ∈ u \ {a} := by
-                  rw [Finset.mem_sdiff]
-                  refine ⟨hKsub l hvK, ?_⟩
-                  intro hcon
-                  exact hne3 (Finset.mem_singleton.mp hcon)
-                exact ⟨⟨hvsub, hvf⟩, hvK⟩
-            rw [hinter]
-            exact hfib
+            exact card_filter_inter_eq_one (g a ha) (u \ {a}) (K l) ((K l).erase a)
+              i.val hKp hinj hmem
           by_cases hA0case : (A0 ∩ K l).Nonempty
           · have hcard01 : (A0 ∩ K l).card = 1 := by
               have h1 := card_inter_clique_indep_le_one G A0 (K l)
