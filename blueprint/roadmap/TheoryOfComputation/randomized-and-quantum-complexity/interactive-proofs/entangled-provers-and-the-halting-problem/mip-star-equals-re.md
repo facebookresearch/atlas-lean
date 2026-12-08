@@ -6,6 +6,10 @@ $\mathrm{MIP}^* = \mathrm{RE}$. Equivalently, the class of languages decided by 
 
 The containment $\subseteq$ is the enumeration argument. For $\supseteq$, the halting problem is RE-complete under computable many-one reductions, and the reduction $M \mapsto G_M$ is computable by a polynomial-time uniformly generated verifier on input the description of $M$. Hence every RE language reduces to the gap problem for entangled values, which lies in $\mathrm{MIP}^*$.
 
+## Remarks
+
+Proved in Lean in this form: Thomas Vidick's [`vidick/MIPRE-formalization` at commit 7798a80300e1c63b783c214f9e0cd9c00a8721b6](https://github.com/vidick/MIPRE-formalization/tree/7798a80300e1c63b783c214f9e0cd9c00a8721b6) proves `MIPRE.Palomar.mipstar_eq_re`, stated in `Palomar/Challenge.lean` as `theorem mipstar_eq_re : MIPStar = IsRE`. Its class `MIPStar` differs from the statement above in three respects: polynomial time is a step count of programs over binary trees, the provers' measurements are projective, and soundness is stated as entangled value at most $1/2$. Its `IsRE` is the class of halting sets of partial recursive functions on encoded bit strings. The Palomar registry entry [PALOMAR-2026-10-09-000012, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-09-000012&version=1), registered on 9 October 2026, records the check of 8 October 2026: the Lean comparator matched `Palomar/Solution.lean` to `Palomar/Challenge.lean`, and the con-ron, nanoda and Lean default kernels accepted the proof, with no axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
+
 ## Depends on
 
 - [The class MIP* of languages with entangled two-prover proofs](the-class-mip-star.md)
