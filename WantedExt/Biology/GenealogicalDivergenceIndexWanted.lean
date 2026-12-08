@@ -35,7 +35,8 @@ def noMigrationTopology {Ω : Type*} (T : Ω → ℝ) (firstPair : Ω → Lineag
     (τAB : ℝ) : Set Ω :=
   {ω | T ω < τAB} ∪ ({ω | τAB ≤ T ω} ∩ {ω | firstPair ω = pairA})
 
-/-- **Genealogical divergence index.** For any measurable topology event on a probability
+/-- **Bounds on the genealogical divergence index and its no-migration value.**
+For any measurable topology event on a probability
 space, its probability `P₁` lies in `[0,1]` and `gdi P₁` lies in `[-1/2,1]`. These are general
 bounds; they assert no attainability under a migration model.
 

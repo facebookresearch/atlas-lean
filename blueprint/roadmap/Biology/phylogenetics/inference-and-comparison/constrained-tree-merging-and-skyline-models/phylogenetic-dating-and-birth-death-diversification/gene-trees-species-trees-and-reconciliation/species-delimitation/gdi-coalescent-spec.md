@@ -1,4 +1,4 @@
-# Genealogical divergence index
+# Bounds on the genealogical divergence index and its no-migration value
 
 For any measurable topology event on a probability
 space, its probability `P₁` lies in `[0,1]` and `gdi P₁` lies in `[-1/2,1]`. These are general
