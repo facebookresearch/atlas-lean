@@ -11,6 +11,7 @@ module
 import all MathlibExt.CategoryTheory.Monoidal.Cartesian.AlternatingBilinear
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -165,3 +166,77 @@ example {T U : Type} (q : U ⟶ T) (x : Fin 2 → (T ⟶ Plane)) :
     q ≫ recovered.app T x = recovered.app U (fun i ↦ q ≫ x i) := recovered.naturality q x
 
 end NaturalAlternatingBilinearTest
+
+namespace AlternatingBilinearCharTwoTest
+
+open ModuleObjCat
+
+attribute [local instance] PointwiseRingTest.typeCommRingObj
+
+private abbrev F₂ := ZMod 2
+private abbrev regularTwo : ModuleObjCat (C := Type) F₂ := ModuleObjCat.regular F₂
+private abbrev productPairing : regularTwo.X ⊗ regularTwo.X ⟶ (F₂ : Type) :=
+  MonObj.mul (X := F₂)
+
+-- The original regular scalar action makes multiplication separately linear.
+example {T : Type} (r : T ⟶ F₂) (x x' y y' : T ⟶ regularTwo.X) :
+    lift (x + x') y ≫ productPairing = (lift x y ≫ productPairing) +
+      (lift x' y ≫ productPairing) ∧
+    lift x (y + y') ≫ productPairing = (lift x y ≫ productPairing) +
+      (lift x y' ≫ productPairing) ∧
+    lift (r • x) y ≫ productPairing = r • (lift x y ≫ productPairing) ∧
+    lift x (r • y) ≫ productPairing = r • (lift x y ≫ productPairing) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply ConcreteCategory.ext_apply
+    intro t
+    let a : F₂ := x t
+    let a' : F₂ := x' t
+    let b : F₂ := y t
+    change (a + a') * b = a * b + a' * b
+    exact add_mul _ _ _
+  · apply ConcreteCategory.ext_apply
+    intro t
+    let a : F₂ := x t
+    let b : F₂ := y t
+    let b' : F₂ := y' t
+    change a * (b + b') = a * b + a * b'
+    exact mul_add _ _ _
+  · apply ConcreteCategory.ext_apply
+    intro t
+    let c : F₂ := r t
+    let a : F₂ := x t
+    let b : F₂ := y t
+    change (c * a) * b = c * (a * b)
+    exact mul_assoc _ _ _
+  · apply ConcreteCategory.ext_apply
+    intro t
+    let c : F₂ := r t
+    let a : F₂ := x t
+    let b : F₂ := y t
+    change a * (c * b) = c * (a * b)
+    exact mul_left_comm _ _ _
+
+-- Swapping the inputs is literally negation of the pairing.
+example : (β_ regularTwo.X regularTwo.X).hom ≫ productPairing = -productPairing := by
+  apply ConcreteCategory.ext_apply
+  intro p
+  let a : F₂ := p.1
+  let b : F₂ := p.2
+  change b * a = -(a * b)
+  rw [ZMod.neg_eq_self_mod_two, mul_comm]
+
+private def unitVector : PUnit ⟶ regularTwo.X := ↾fun _ ↦ (1 : F₂)
+
+example : (lift unitVector unitVector ≫ productPairing) PUnit.unit = (1 : F₂) := by
+  decide
+
+example : ¬ ∃ a : NaturalAlternatingBilinearForm regularTwo,
+    (naturalAlternatingBilinearFormEquiv regularTwo a).val = productPairing := by
+  rintro ⟨a, h⟩
+  have hz := (naturalAlternatingBilinearFormEquiv regularTwo a).property.diagonal unitVector
+  rw [h] at hz
+  have ha := ConcreteCategory.congr_hom hz PUnit.unit
+  change (1 : F₂) * 1 = 0 at ha
+  exact (by decide : (1 : F₂) * 1 ≠ 0) ha
+
+end AlternatingBilinearCharTwoTest
