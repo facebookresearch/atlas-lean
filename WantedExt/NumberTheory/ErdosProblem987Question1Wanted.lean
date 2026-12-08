@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem987Question1Wanted
 
-/-! Source record `UM-00002427-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-987`),
+CC BY 4.0. -/
 /-- The exponential sum `∑ j < n, exp (2π i k x j)`. -/
 noncomputable def expSum (x : ℕ → ℝ) (k n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range n, Complex.exp (↑(2 * Real.pi * (k : ℝ) * x j) * Complex.I)
