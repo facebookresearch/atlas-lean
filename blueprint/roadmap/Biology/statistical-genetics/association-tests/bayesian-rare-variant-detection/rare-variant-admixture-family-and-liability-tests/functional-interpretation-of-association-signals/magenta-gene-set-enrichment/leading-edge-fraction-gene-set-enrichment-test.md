@@ -1,6 +1,6 @@
 # Leading-edge fraction test for gene-set enrichment
 
-Let every gene $g$ in the genome have a [corrected gene p-value](best-snp-gene-score-with-confounder-regression.md) $p_g$, and fix a cutoff $c$ equal to a chosen percentile of all gene p-values (MAGENTA uses the 95th percentile of gene scores, that is, the 5% most significant genes). For a gene set $\mathcal S$, first drop genes without SNPs and, among genes of $\mathcal S$ whose best SNP is the same SNP, keep only the gene with the most significant score; call the remaining set $\mathcal S'$ with $|\mathcal S'| = s$. The **leading-edge fraction** is
+Let every gene $g$ in the genome have a [corrected gene p-value](magenta-regression-corrected-best-snp-gene-score.md) $p_g$, and fix a cutoff $c$ equal to a chosen percentile of all gene p-values (MAGENTA uses the 95th percentile of gene scores, that is, the 5% most significant genes). For a gene set $\mathcal S$, first drop genes without SNPs and, among genes of $\mathcal S$ whose best SNP is the same SNP, keep only the gene with the most significant score; call the remaining set $\mathcal S'$ with $|\mathcal S'| = s$. The **leading-edge fraction** is
 
 $$\phi(\mathcal S') = \frac{1}{s}\,\big|\{g \in \mathcal S' : p_g < c\}\big|.$$
 
@@ -12,7 +12,9 @@ Multiple gene sets are corrected by Bonferroni.
 
 ## Depends on
 
-- [Best-SNP gene score with confounder regression and the Šidák alternative](best-snp-gene-score-with-confounder-regression.md)
+- [MAGENTA regression-corrected best-SNP gene score](magenta-regression-corrected-best-snp-gene-score.md)
+- [Best-SNP gene p-value with Šidák correction](best-snp-gene-p-value-with-id-k-correction.md)
+- [Modified Šidák-corrected best-SNP gene p-value](modified-id-k-corrected-best-snp-gene-p-value.md)
 
 ## Expansion
 
