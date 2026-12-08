@@ -4,11 +4,9 @@ In the setting of [Quasi-stationary allele distribution of a subcritical neutral
 
 $$\zeta_{\alpha,\theta}(\phi) = \zeta_{-1/2,\,\theta/(2|\alpha|)}\big(\phi/(2|\alpha|)\big).$$
 
-## Remarks
+## Expansion
 
-Burden and Griffiths: "The differential equation Eq. (24) for the Laplace transform of the subcritical quasi-stationary distribution density is scale invariant, and without loss of generality one can set $\alpha=-\frac{1}{2}$", and "Results for any $\alpha<0$ can be reconstructed by making replacements $\phi\to\frac{1}{2}|\alpha|^{-1}\phi$, $\theta\to\frac{1}{2}|\alpha|^{-1}\theta$ and $\zeta\to\zeta$" (Section 5.1).
-
-## Depends on
+Statement prerequisites:
 
 - [Quasi-stationary allele distribution of a subcritical neutral multitype branching diffusion](quasi-stationary-allele-distribution-of-a-subcritical-neutral-multitype-branching-diffusion.md)
 
