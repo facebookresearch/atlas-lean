@@ -89,6 +89,10 @@ theorem nonidentify_witness :
 theorem selection_from_rate : ((1 / 2 : ℝ) = 1 * (1 / 2) ↔ (1 / 2 : ℝ) = (1 / 2) / 1) :=
   (thm12 1 (1 / 2) zero_lt_one two_pos).2.2.2.2.2.1 one_ne_zero (1 / 2)
 
+/-- With `r = 2`, a rate `ρ = 1 / 2` recovers `s = 1 / 4`. -/
+theorem selection_from_rate_external : ((1 / 2 : ℝ) = 2 * (1 / 4) ↔ (1 / 4 : ℝ) = (1 / 2) / 2) :=
+  (thm12 2 (1 / 4) zero_lt_one two_pos).2.2.2.2.2.1 two_ne_zero (1 / 2)
+
 /-- With `Iρ = {1}` and `Ir = {2}`, the compatible selection coefficient is `1 / 2`. -/
 theorem interval_example :
     {s' : ℝ | ∃ r' ∈ ({2} : Set ℝ), r' ≠ 0 ∧ r' * s' ∈ ({1} : Set ℝ)} = {(1 / 2 : ℝ)} := by
@@ -187,7 +191,7 @@ private noncomputable abbrev bernOne : Measure Bool :=
   bernoulliMeasure true false ⟨derivedFrequency 1 2 1 (1 / 2) 1,
     (freq_bounds 1).1.le, (freq_bounds 1).2.le⟩
 
-/-- Product of the two Bernoulli laws, for the two-sample test. -/
+/-- The two Bernoulli laws, indexed by sample, whose product `Measure.pi bernPair` models the two-sample test. -/
 private noncomputable abbrev bernPair : Fin 2 → Measure Bool := ![bernZero, bernOne]
 
 /-- Evaluation maps on `Fin 2 → Bool`, for the two-sample test. -/
