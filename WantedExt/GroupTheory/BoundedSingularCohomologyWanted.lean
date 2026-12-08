@@ -29,7 +29,9 @@ abbrev SingularSimplex (X : Type u) [TopologicalSpace X] (n : ℕ) :=
 abbrev SingularCochain (X : Type u) [TopologicalSpace X] (n : ℕ) :=
   SingularSimplex X n → ℝ
 
-/-- The discrete index topology imposes no continuity condition on cochains. -/
+/-- Bounded real singular `n`-cochains on `X`: bounded real-valued functions on the singular
+`n`-simplices of `X`, with the supremum norm `‖c‖ = sup_σ |c σ|`. The discrete topology on the
+simplices imposes no continuity condition. -/
 abbrev BoundedCochain (X : Type u) [TopologicalSpace X] (n : ℕ) :=
   BoundedContinuousFunction (WithDiscreteTopology (SingularSimplex X n)) ℝ
 
@@ -83,7 +85,14 @@ noncomputable def cochainPullback {X Y : Type u} [TopologicalSpace X]
     ⟨fun σ => WithTopology.toTopology ⊥ (f.comp σ.ofTopology),
       continuous_of_discreteTopology⟩
 
-/-- A bounded singular cohomology construction and its canonical pullbacks. -/
+/-- Bounded real singular cohomology for all spaces `X : Type u`: for each `X`, a bounded singular
+cochain complex `complex X`; the facts that a real singular cochain is bounded exactly when it comes
+from a bounded cochain, that the norm of a bounded cochain is the infimum of its nonnegative uniform
+bounds, and that the seminorm of a class in `Cohomology X (complex X) n` is the infimum of the norms
+of its representing cocycles; and, for every continuous map `f : C(X, Y)` and degree `n`, a linear
+map `pullback f n : Cohomology Y (complex Y) n →ₗ[ℝ] Cohomology X (complex X) n` sending the class
+of a bounded cocycle `c` to the class of its pullback `σ ↦ c (f ∘ σ)` (again a cocycle), with
+`‖pullback f n α‖ ≤ ‖α‖`. -/
 structure BoundedSingularCohomologyTheory where
   complex : ∀ (X : Type u) [TopologicalSpace X], BoundedSingularComplex X
   bounded_iff : ∀ (X : Type u) [TopologicalSpace X] (n : ℕ) (c : SingularCochain X n),
