@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/PercolationPhaseTransitionCayleyAMR11Problem0026Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1340ae198a26b1b3b888f17d324d0722ee89f4ffcaea447dbdf176dd825a68c0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "813691fe6c31db84de65a940bf016c436f5345f04ea267a7dd2eca7e8a7908fc"}
+  ]
+}
