@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeEdge.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "7fa0c85fc28ad44338487e566e0db1f448e5149727d470e59d1842acb31dd538",
+      "rationale": "Earn the original native edge isomorphism when the actual preceding R1lim object vanishes, with original stage projection values."
+    }
+  ]
+}

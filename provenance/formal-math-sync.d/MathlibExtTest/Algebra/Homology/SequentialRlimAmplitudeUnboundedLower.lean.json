@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialRlimAmplitudeUnboundedLower.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e4671b7962e39862491bcafaeff39159285aba015b1c5dd3a635ce41f0cf2944",
+      "rationale": "Earn sharp actual native Rlim amplitude and original unit computation for the constant-system unbounded-lower family."
+    }
+  ]
+}

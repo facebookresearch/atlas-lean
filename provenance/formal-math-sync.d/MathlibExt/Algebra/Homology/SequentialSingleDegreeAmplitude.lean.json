@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialSingleDegreeAmplitude.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "be35849e5efd1b36dd12adcfc1e829bdba8918386fa0958cc4633dae742b775e",
+      "rationale": "Compute arbitrary native single-degree tower holim endpoints and amplitude bands through original limits, R1lim and Milnor maps."
+    }
+  ]
+}

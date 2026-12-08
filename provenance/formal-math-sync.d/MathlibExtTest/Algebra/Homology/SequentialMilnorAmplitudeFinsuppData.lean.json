@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialMilnorAmplitudeFinsuppData.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6b5746301a71e2cc23f72a94fdf279b412f7d5831a3a64d0e4d12dcca0656866",
+      "rationale": "Prove the original finite-support shift tower non-ML by its actual restriction ranges, retaining the public nonzero R1lim class."
+    }
+  ]
+}

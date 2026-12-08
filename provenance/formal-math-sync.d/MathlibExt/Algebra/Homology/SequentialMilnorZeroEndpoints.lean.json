@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorZeroEndpoints.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c92906f48fd119df272a9d33546f111b3bac91d21f6bb34f55282f6601f86304",
+      "rationale": "Earn actual zero product, inverse-limit and R1lim endpoints from original native projections and quotient maps."
+    }
+  ]
+}

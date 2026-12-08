@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorAmplitudeCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a48923f19681255aa3162e1aa6582abbf121478df833db7ade028fd74576eb93",
+      "rationale": "Use original exact coefficient Milnor maps to transport stage amplitude and sharpness under preserved actual top products."
+    }
+  ]
+}

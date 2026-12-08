@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialMilnorAmplitudeFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "1a0d0cf81ad63c69e6c01a94c1bb4f698bcf62e071ccd93a263d09d09210ff65",
+      "rationale": "Import the actual non-ML top obstruction and show the original native holim exceeds the stage upper bound by one degree."
+    }
+  ]
+}

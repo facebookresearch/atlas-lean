@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialMilnorAmplitudeUnboundedLower.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f68501f1526ab873d503df3bf4a7c7305441eb47284484d21620958296f905b9",
+      "rationale": "Import finite-dimensional nonzero cohomology in every nonpositive degree and earn sharp native holim amplitude from original constant sections."
+    }
+  ]
+}
