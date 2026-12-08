@@ -1,35 +1,27 @@
-# Group-affine dynamical systems on matrix Lie groups
+# Group-affine systems on matrix Lie groups
 
-A continuous-time dynamical system $\dot\chi_t = f_{u_t}(\chi_t)$ on a matrix Lie group $G$ (such as $\mathrm{SO}(3)$, $\mathrm{SE}(3)$, or the extended pose group $\mathrm{SE}_k(3)$ of attitude, velocity, and positions) is group-affine when $f_u(\chi_1\chi_2)$ decomposes affinely in $f_u(\chi_1), f_u(\chi_2), f_u(I)$ for all $\chi_1, \chi_2 \in G$.
+Let `G ⊆ GL(N, ℝ)` be a Lie group
+modelled on `ℝᵈ`, with matrix Lie-algebra coordinates `Lξ` and a group exponential `expG`
+whose underlying matrix is the matrix exponential (`h_exp`). There are a group-affinity
+predicate, a controlled-trajectory predicate, and left/right estimation-error maps with:
 
-Let $G \subseteq \mathrm{GL}_N(\mathbb{R})$ be a matrix Lie group with identity $I$ and Lie algebra $\mathfrak{g} \subseteq \mathbb{R}^{N \times N}$, and let $\mathcal{L}_\xi : \mathbb{R}^d \to \mathfrak{g}$ denote a linear isomorphism mapping $\xi \in \mathbb{R}^d$ to $\xi^\wedge \in \mathfrak{g}$ with matrix exponential $\exp_G(\xi^\wedge) \in G$. Consider a control-driven system $\frac{d}{dt}\chi_t = f_{u_t}(\chi_t)$ on $G$.
+1. `isGroupAffine f` exactly when `f` takes values in the tangent spaces of `G` and,
+   for every input `u` and states `χ₁, χ₂`,
+   `f u (χ₁ * χ₂) = f u χ₁ * χ₂ + χ₁ * f u χ₂ - χ₁ * f u 1 * χ₂`,
+   with vector-field values and arithmetic in the ambient matrix space. Tangency is
+   expressed by left trivialization: `χ⁻¹ * f u χ ∈ 𝔤`.
+2. `isSolution f u χ` exactly when `χ̇(t) = f (u(t)) (χ(t))`. The derivative is stated
+   entrywise, equivalently to the matrix derivative in finite dimension.
+3. `leftError χ χhat = χ⁻¹ * χhat` and `rightError χ χhat = χhat * χ⁻¹`.
+4. Simultaneous left multiplication by any constant `Γ` preserves `leftError`, and
+   simultaneous right multiplication preserves `rightError`. These identities apply to
+   arbitrary states, hence pointwise to arbitrary true and estimated trajectories,
+   independently of group-affinity or the trajectory equation.
 
-1. **Group-affine property.** The vector field $f_u$ is **group-affine** if for every input $u$ and all $\chi_1, \chi_2 \in G$,
-
-    $$
-    f_u(\chi_1 \chi_2) = f_u(\chi_1)\chi_2 + \chi_1 f_u(\chi_2) - \chi_1 f_u(I)\chi_2.
-    $$
-
-    Examples include rigid-body kinematics on $\mathrm{SE}(3)$ and inertial-navigation / SLAM kinematics on the extended pose group $\mathrm{SE}_k(3)$ (coupling $R \in \mathrm{SO}(3)$, velocity $v \in \mathbb{R}^3$, position $p \in \mathbb{R}^3$, and static landmarks $p_1, \dots, p_{k-2} \in \mathbb{R}^3$).
-
-2. **Left- and right-invariant estimation errors.** Between a true trajectory $\chi_t \in G$ and an estimated trajectory $\hat\chi_t \in G$, the **left-invariant error** $\eta_t^L \in G$ and **right-invariant error** $\eta_t^R \in G$ are defined by
-
-    $$
-    \eta_t^L = \chi_t^{-1} \hat\chi_t, \qquad \eta_t^R = \hat\chi_t \chi_t^{-1},
-    $$
-
-    which are invariant under left (respectively right) multiplication of both $\chi_t$ and $\hat\chi_t$ by any constant group element $\Gamma \in G$.
-
-## Depends on
-
-- [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-- [Lie group](../../../Geometry/differential-topology/lie-group.md)
-
-## Proof depends on
-
-- [Homogeneous transformation matrices represent rigid motions](../robot-kinematics/homogeneous-transformation-matrices-represent-rigid-motions.md)
-- [Lie group](../../../Geometry/differential-topology/lie-group.md)
+The supplied Lie-algebra coordinates and exponential are setup data; no error-dynamics
+claim is made. For a model of rigid-motion matrices, see
+`Domains.Physics.Mechanics.HomogeneousRigidMotions`.
 
 ## Sources
 
-- A. Barrau and S. Bonnabel, *The Invariant Extended Kalman Filter as a Stable Observer*, IEEE Transactions on Automatic Control 62(4) (2017), 1797–1812, [doi:10.1109/TAC.2016.2594085](https://doi.org/10.1109/TAC.2016.2594085), group-affine systems and left/right invariant estimation errors.
+- A. Barrau and S. Bonnabel, *The Invariant Extended Kalman Filter as a Stable Observer*, IEEE Transactions on Automatic Control 62(4) (2017), 1797–1812, <https://doi.org/10.1109/TAC.2016.2594085>.
