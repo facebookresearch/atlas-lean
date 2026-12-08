@@ -73,7 +73,12 @@ private def roosDerivedZeroIso : (R).T 0 ≅ (D).T 0 :=
       (Functor.rightDerivedZeroIsoSelf Γ).symm ≪≫
       (nativeDerivedDegreeIso (I := I) (A := A) 0).symm
 
-/-- Compare the Roos and derived-limit δ-functors through degree zero. -/
+/-- Let `I : Type u₁` be a category with morphisms in `Type v₁`, and let `A : Type u₂` be an
+abelian category with morphisms in `Type v₂`, products of size `max u₁ v₁` and AB4* at that
+size. Assume `I ⥤ A` has injective resolutions. The universal cohomological Roos δ-functor on
+`I ⥤ A` is isomorphic to the right-derived δ-functor of `lim : (I ⥤ A) ⥤ A`. The isomorphism
+is the one of universal δ-functors extending the degree-zero isomorphism through degree-zero
+Roos homology, `roosHomologyZeroNatIso` and the inverse of `rightDerivedZeroIsoSelf`. -/
 @[no_expose]
 def roosRightDerivedDeltaFunctorIso : R ≅ D :=
   CohomologicalDeltaFunctor.isoOfZeroIso (I ⥤ A) A R D
@@ -81,7 +86,9 @@ def roosRightDerivedDeltaFunctorIso : R ≅ D :=
     (Functor.isUniversal_rightDerivedDeltaFunctor Γ)
     (roosDerivedZeroIso (I := I) (A := A))
 
-/-- The given Nat Roos homology is naturally the right-derived limit. -/
+/-- Under the same hypotheses, for every `n : ℕ`, degree-`n` homology of the Roos complex,
+`roosComplexFunctor ⋙ homologyFunctor A (up ℕ) n`, is naturally isomorphic to
+`(lim).rightDerived n`, through `roosRightDerivedDeltaFunctorIso` in degree `n`. -/
 @[no_expose]
 def roosHomologyRightDerivedIso (n : ℕ) :
     (roosComplexFunctor ⋙ HomologicalComplex.homologyFunctor A (ComplexShape.up ℕ) n) ≅
@@ -91,7 +98,8 @@ def roosHomologyRightDerivedIso (n : ℕ) :
         (roosRightDerivedDeltaFunctorIso (I := I) (A := A)) ≪≫
       nativeDerivedDegreeIso (I := I) (A := A) n)
 
-/-- Degree zero is normalized by the H0-to-limit and R0-to-limit comparisons. -/
+/-- `roosHomologyRightDerivedIso 0` followed by `rightDerivedZeroIsoSelf lim` is
+`roosHomologyZeroNatIso`. -/
 theorem roosHomologyRightDerivedIso_zero :
     (roosHomologyRightDerivedIso (I := I) (A := A) 0).hom ≫
         (Functor.rightDerivedZeroIsoSelf Γ).hom =
@@ -116,7 +124,9 @@ theorem roosHomologyRightDerivedIso_zero :
   simp only [roosDerivedZeroIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- The coefficient square uses Roos homology maps and higher maps. -/
+/-- For every `n` and every morphism `α : M ⟶ N` of diagrams, the map `α` induces on degree-`n`
+Roos homology, followed by `roosHomologyRightDerivedIso n` at `N`, equals
+`roosHomologyRightDerivedIso n` at `M` followed by `((lim).rightDerived n).map α`. -/
 theorem roosHomologyRightDerivedIso_hom_naturality (n : ℕ) {M N : I ⥤ A} (α : M ⟶ N) :
     HomologicalComplex.homologyMap ((roosComplexFunctor (I := I) (A := A)).map α) n ≫
         (roosHomologyRightDerivedIso (I := I) (A := A) n).hom.app N =
@@ -124,7 +134,10 @@ theorem roosHomologyRightDerivedIso_hom_naturality (n : ℕ) {M N : I ⥤ A} (α
         (Functor.rightDerived Γ n).map α :=
   (roosHomologyRightDerivedIso (I := I) (A := A) n).hom.naturality α
 
-/-- Nat Roos and derived-limit connecting maps commute under the comparison. -/
+/-- For every `n` and every short exact sequence `S` of diagrams, the connecting map from degree
+`n` to `n + 1` of the Roos complexes of `S`, followed by `roosHomologyRightDerivedIso (n + 1)`
+at `S.X₁`, equals `roosHomologyRightDerivedIso n` at `S.X₃` followed by the right-derived
+connecting map of `lim` computed with the chosen injective resolutions of `S.X₁` and `S.X₃`. -/
 theorem roosHomologyRightDerivedIso_connecting (n : ℕ)
     (S : ShortComplex.ShortExactSequences (I ⥤ A)) :
     (roosComplexFunctor_map_shortExact S.obj S.property).δ n (n + 1) (by rfl) ≫
