@@ -25488,6 +25488,7 @@
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
   "WantedExt/Biology/ConditionalAssociationWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
+  "WantedExt/Biology/ConjugatePoissonGammaWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ConnectomeLaplacianWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/ConsistentGroupIsoformWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/ConstrainedAlleleSpecificCopyNumberFactorizationWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
