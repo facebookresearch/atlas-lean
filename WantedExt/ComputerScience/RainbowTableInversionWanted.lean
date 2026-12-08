@@ -28,11 +28,13 @@ Applied Cryptography", version 0.6, 2023, Section 18.7).
 
 The definitions `rainbowChain`, `rainbowChainCounted`, `rainbowEndpoint`,
 `rainbowTableList`, `rainbowSuffixCounted`, `rainbowRegenCounted`, `rainbowCovered`,
-`rainbowSearch` and `rainbowPrecomputeEvals` are defined in
-`MathlibExt.ComputerScience.RainbowTableInversion`, and the theorem
-`rainbowTableInversion` is proved there.
+`RainbowSearchResult`, `rainbowSearch` and `rainbowPrecomputeEvals` are defined in
+`MathlibExt.ComputerScience.RainbowTableInversion`, and `rainbowTableInversion` is proved
+there.
 
 A Hellman table is the case of a single reduction function per table (`R` constant).
+During precomputation a chain whose endpoint duplicates a stored one is discarded, which
+is the `Function.Injective` hypothesis on the stored endpoints.
 -/
 
 @[expose] public section
