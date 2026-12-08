@@ -2,7 +2,9 @@
 
 Let $(G, +)$ be a finite group whose elements are encoded in $\delta = \lceil \log_2 |G| \rceil$ bits. The *dynamic partial sums problem* over $G$ maintains an array $A[1..n] \in G^n$, initially all zero, under $\mathrm{update}(i, g)$, which sets $A[i] \leftarrow g$, and $\mathrm{sum}(i)$, which returns $A[1] + A[2] + \dots + A[i]$ (in this order when $G$ is non-abelian).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The cell-probe model](../range-query-structures/advanced-data-structures/the-cell-probe-model.md)
 
