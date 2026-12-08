@@ -1,0 +1,46 @@
+# Disease-free stability of SEIQRP system (12)
+
+This page concerns the disease-free equilibrium of the two-sided fractional SEIQRP model when $\alpha_1 < \alpha_2$, so that its recovery term is a fractional integral. It asks when this equilibrium of the equivalent incommensurate system (12) is locally asymptotically stable.
+
+**Fractional calculus.** For $0 < \alpha < 1$ the Caputo derivative is ${}^C D^\alpha_{0,t}f(t) = \frac{1}{\Gamma(1-\alpha)}\int_0^t (t-s)^{-\alpha}f'(s)\,ds$, with $\Gamma$ the Gamma function. For $\beta > 0$ the Riemann–Liouville integral is $I^{\beta}f(t) = \frac{1}{\Gamma(\beta)}\int_0^t (t-s)^{\beta-1}f(s)\,ds$. A fractional system is *commensurate* if all its orders are equal and *incommensurate* otherwise.
+
+**Model.** The compartments are $S$ (susceptible), $E$ (exposed), $I$ (infectious), $Q$ (quarantined), $R$ (recovered) and $P$ (protected). All parameters are positive: $\Lambda$ inflow, $\beta_1,\beta_2$ transmission by exposed and infectious individuals, $\mu$ protection, $\rho$ natural death, $\gamma^{-1}$ latency, $\delta$ quarantine, $\theta$ recovery, $\eta$ disease death. The two-sided fractional model (the source's model (8)) takes rational orders $0 < \alpha_1, \alpha_2 < 1$ and puts the Caputo derivative ${}^C D^{\alpha_1}$ on every compartment. It replaces the recovery flow $\theta Q$ in the $Q$ and $R$ equations by $\theta D^{\alpha_1-\alpha_2}Q$, where $D^{\alpha_1-\alpha_2} = {}^C D^{\alpha_1} I^{\alpha_2}$ with $I^{\alpha_2}$ the Riemann–Liouville integral. This is a fractional integral of order $\alpha_2 - \alpha_1$ when $\alpha_1 < \alpha_2$:
+
+$$\begin{aligned}
+{}^C D^{\alpha_1} S &= \Lambda - \beta_1 SE - \beta_2 SI - (\mu+\rho)S, & {}^C D^{\alpha_1} E &= \beta_1 SE + \beta_2 SI - (\gamma+\rho)E, & {}^C D^{\alpha_1} I &= \gamma E - (\delta+\rho)I,\\
+{}^C D^{\alpha_1} Q &= \delta I - \theta D^{\alpha_1-\alpha_2}Q - (\rho+\eta)Q, & {}^C D^{\alpha_1} R &= \theta D^{\alpha_1-\alpha_2}Q - \rho R, & {}^C D^{\alpha_1} P &= \mu S - \rho P.
+\end{aligned}$$
+
+Its basic reproduction number is
+
+$$R_0 = \frac{\Lambda\big(\beta_1(\delta+\rho) + \beta_2\gamma\big)}{(\gamma+\rho)(\delta+\rho)(\mu+\rho)} .$$
+
+**Equivalent system (12).** The incommensurate cases are those with $\alpha_1 \ne \alpha_2$, and this page takes $\alpha_1 < \alpha_2$. Then the variable $\tilde Q = I^{\alpha_2-\alpha_1}Q$ (so ${}^C D^{\alpha_2-\alpha_1}\tilde Q = Q$) gives the equivalent incommensurate system (the source's system (12)) with orders $\alpha_2 - \alpha_1$ and $\alpha_1$. In it the recovery term $\theta D^{\alpha_1-\alpha_2}Q$ is $\theta\tilde Q$. It keeps the $S$, $E$, $I$ and $P$ equations of model (8) and replaces the $Q$ and $R$ equations by
+
+$${}^C D^{\alpha_1} Q = \delta I - \theta\tilde Q - (\rho+\eta)Q, \qquad {}^C D^{\alpha_2-\alpha_1}\tilde Q = Q, \qquad {}^C D^{\alpha_1} R = \theta\tilde Q - \rho R.$$
+
+An equilibrium of system (12) is a constant state at which all its right-hand sides vanish. Its disease-free equilibrium $P_F$ has $S = S^0 = \Lambda/(\mu+\rho)$, $E = I = Q = \tilde Q = R = 0$ and $P = \mu\Lambda/(\rho(\mu+\rho))$.
+
+**Characteristic equation.** Write $\alpha_1 = n_1/d_1$ and $\alpha_2 = n_2/d_2$ in lowest terms, with $n_j$ and $d_j$ positive integers with no common factor. Let $M$ be the least common multiple of the denominators $d_1$ and $d_2$, so that $M\alpha_1$, $M\alpha_2$ and $M(\alpha_2-\alpha_1)$ are positive integers. Order the variables as $(S,E,I,Q,\tilde Q,R,P)$ and let $J$ be the Jacobian matrix of the right-hand sides of system (12) at $P_F$. The characteristic equation in the complex variable $\lambda$ is
+
+$$\det\big(\operatorname{diag}(\lambda^{M\alpha_1},\lambda^{M\alpha_1},\lambda^{M\alpha_1},\lambda^{M\alpha_1},\lambda^{M(\alpha_2-\alpha_1)},\lambda^{M\alpha_1},\lambda^{M\alpha_1}) - J\big) = 0 .$$
+
+After a reordering of the variables $J$ is block triangular, so the left side is the product of the corresponding factors
+
+$$\lambda^{M\alpha_1}+\mu+\rho, \qquad (\lambda^{M\alpha_1}+\rho)^2, \qquad (\lambda^{M\alpha_1}+\gamma+\rho-\beta_1S^0)(\lambda^{M\alpha_1}+\delta+\rho)-\beta_2\gamma S^0, \qquad \lambda^{M\alpha_2} + (\rho+\eta)\lambda^{M(\alpha_2-\alpha_1)} + \theta .$$
+
+Here $\arg\lambda \in (-\pi,\pi]$ is the principal argument of a nonzero complex number $\lambda$, and stability of an equilibrium means local asymptotic stability.
+
+**Theorem.** Here the incommensurate cases are restricted to $\alpha_1 < \alpha_2$ with $R_0 < 1$, and the only equilibrium considered is the disease-free equilibrium $P_F$ of system (12). Then in the incommensurate cases stability of each equilibrium holds whenever the roots of the corresponding factors of the characteristic equation satisfy $|\arg\lambda| > \pi/(2M)$.
+
+## Depends on
+
+- [Basic reproduction number from the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+
+## Proof depends on
+
+- [Incommensurate linear stability criterion](incommensurate-linear-stability-criterion.md)
+
+## Sources
+
+- W. Ma, Y. Zhao, L. Guo, Y. Chen, "Qualitative and quantitative analysis of the COVID-19 pandemic by a two-side fractional-order compartmental model", ISA Transactions (2022), Section 4.1.1, Theorem 1, <https://doi.org/10.1016/j.isatra.2022.01.008>, PMCID PMC8753533.
