@@ -25500,6 +25500,7 @@
   "WantedExt/Biology/AutotetraploidGameteWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/AverageCausalEffectsWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/BCMRuleWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
+  "WantedExt/Biology/BCMSelectivityWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/BDeuExpansionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BDeuPurityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BQuartetInferenceWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},

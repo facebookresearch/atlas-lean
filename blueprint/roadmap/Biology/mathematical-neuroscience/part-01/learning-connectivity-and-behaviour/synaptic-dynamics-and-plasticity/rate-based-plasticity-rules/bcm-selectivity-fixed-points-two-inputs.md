@@ -16,11 +16,13 @@ Within the nonnegative orthant $v_1, v_2 \ge 0$, the system has exactly four equ
 
 **Derivation.** At any equilibrium with $v_k > 0$, $v_k = \theta_M(v)$. If both $v_1, v_2 > 0$, then $v_1 = v_2 = \theta_M$ forces $\theta_M = (p_1 + p_2)\theta_M^2 / v_0 = \theta_M^2 / v_0$, so $v_1 = v_2 = v_0$. At $(v_0, v_0)$ the Jacobian determinant is $-p_1 p_2 v_0^2 / \tau_w^2 < 0$ (verified directly by expanding $\partial \dot{v}_j / \partial v_k$), proving a saddle point. If $v_1 > 0$ and $v_2 = 0$, then $v_1 = p_1 v_1^2 / v_0$ yields $v_1 = v_0/p_1$ and $\theta_M = v_0/p_1$; the Jacobian is upper-triangular with diagonal entries $-v_0/\tau_w < 0$ and $-p_2(v_0/p_1)/\tau_w < 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bienenstock–Cooper–Munro (BCM) sliding-threshold plasticity model](bcm-sliding-threshold-plasticity-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Bienenstock–Cooper–Munro (BCM) sliding-threshold plasticity model](bcm-sliding-threshold-plasticity-model.md)
 
