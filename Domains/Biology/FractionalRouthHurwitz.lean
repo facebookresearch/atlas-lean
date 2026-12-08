@@ -593,7 +593,8 @@ private theorem item3 (a₁ a₂ a₃ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1
     rw [aeval_cubic_eq] at hz
     exact arg_abs_gt_of_re_neg (hneg z hz) hα1
 
-/-- Item 4: the cubic case with nonnegative coefficients and `α < 2 / 3`. -/
+/-- Item 4: for `0 ≤ α < 2 / 3`, a monic cubic with negative discriminant,
+`a₁ ≥ 0`, `a₂ ≥ 0` and `a₃ > 0` is fractionally stable. -/
 private theorem item4 (a₁ a₂ a₃ α : ℝ) (_hα0 : 0 ≤ α) (hα23 : α < 2 / 3)
     (_hdisc : (⟨1, a₁, a₂, a₃⟩ : Cubic ℝ).discr < 0) (ha1 : 0 ≤ a₁) (ha2 : 0 ≤ a₂)
     (ha3 : 0 < a₃) :
@@ -739,7 +740,9 @@ private theorem item4 (a₁ a₂ a₃ α : ℝ) (_hα0 : 0 ≤ α) (hα23 : α <
           linarith
         linarith [hge, hlt]
 
-/-- Item 5: the cubic case with `a₁ * a₂ = a₃`. -/
+/-- Item 5: for `0 ≤ α < 1`, a monic cubic with negative discriminant,
+`a₁ > 0`, `a₂ > 0` and `a₁ * a₂ = a₃` is fractionally stable, by the
+factorization `(X + a₁)(X² + a₂)`. -/
 private theorem item5 (a₁ a₂ a₃ : ℝ) (_hdisc : (⟨1, a₁, a₂, a₃⟩ : Cubic ℝ).discr < 0)
     (ha1 : 0 < a₁) (ha2 : 0 < a₂) (heq : a₁ * a₂ = a₃) (α : ℝ) (_hα0 : 0 ≤ α)
     (hα1 : α < 1) :
