@@ -6,7 +6,7 @@ $$
 \sum_{j\in F\setminus\{i\}}\bigl(X^{(0)}_j-X^{(1)}_j\bigr)\le 1
 $$
 
-almost surely. In particular, the conditional means of every remaining coordinate are ordered, and their differences sum to at most one.
+almost surely.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ almost surely. In particular, the conditional means of every remaining coordinat
 
 ## Proof
 
-Apply the stochastic covering property of a finite strongly Rayleigh law, as stated by Pemantle and Peres, to the conditioned set $\{i\}$. The configuration $1$ covers $0$ on that set, so the conditional law on the complement given $0$ covers the conditional law given $1$. By definition this supplies the indicated coupling. The final assertion follows by taking expectations in the coordinatewise ordering and the sum bound. The strict inequalities on the conditioning probability ensure that both conditional laws are defined.
+Apply the stochastic covering property of a finite strongly Rayleigh law, as stated by Pemantle and Peres, to the conditioned set $\{i\}$. The configuration $1$ covers $0$ on that set, so the conditional law on the complement given $0$ covers the conditional law given $1$. By definition this supplies the indicated coupling. The strict inequalities on the conditioning probability ensure that both conditional laws are defined.
 
 ## Sources
 
