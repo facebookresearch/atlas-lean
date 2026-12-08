@@ -8,9 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.IntronQuantification
 public import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+/-!
+# Intron clusters and their quantification from split reads
+
+Qualifying split reads determine the observed introns and their pooled counts. The theorem
+combines junction-sharing components, simultaneous threshold filtering, bounded stabilization,
+and sample quantification, including positive-total and zero-total rows, for one overlap group
+on one strand.
+
+Source: Y. I. Li et al., "Annotation-free quantification of RNA splicing using LeafCutter",
+Nature Genetics 50 (2018), 151–158, Figure 1 and Online Methods, "Identifying alternatively
+excised introns", https://doi.org/10.1038/s41588-017-0004-9.
+-/
 
 @[expose] public section
 
@@ -57,7 +70,7 @@ reads and 0.1% (Li et al. 2018, Online Methods).
 Source: Y. I. Li et al., "Annotation-free quantification of RNA splicing using LeafCutter",
 Nature Genetics 50 (2018), 151–158, Figure 1 and Online Methods, "Identifying alternatively
 excised introns", https://doi.org/10.1038/s41588-017-0004-9. -/
-public theorem_wanted intronClusters_from_splitReads
+public theorem intronClusters_from_splitReads
     {Read Sample Site : Type*} [LinearOrder Site] [Fintype Sample]
     (alignments : Sample → Finset Read) (intron : Read → Site × Site)
     (readStrand : Read → Bool) (strand : Bool)
@@ -104,5 +117,45 @@ public theorem_wanted intronClusters_from_splitReads
       (0 < row.total → row.proportions =
         some (fun j : B.val ↦ (y i j.val : ℚ≥0) / row.total)) ∧
       (row.total = 0 → ∀ j : B.val, row.count j = 0))
+    := by
+  classical
+  have _ := hstrand
+  have _ := hoverlap
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ⟨rfl, rfl⟩, ?_, ?_, ?_, ?_⟩
+  · intro j
+    rw [hobserved j]
+    simp only [splitReadCounts, Finset.sum_pos_iff, Finset.mem_univ, true_and,
+      Finset.card_pos, Finset.nonempty_def, Finset.mem_filter]
+  · intro S u v
+    rfl
+  · intro S C j
+    constructor
+    · intro hj
+      have h : j ∈ S := Finset.property_of_mem_map_subtype _ hj
+      exact ⟨h, (SimpleGraph.ConnectedComponent.mem_supp_iff C ⟨j, h⟩).mp
+        ((mem_componentIntrons_iff C ⟨j, h⟩).mp hj)⟩
+    · rintro ⟨h, hC⟩
+      exact (mem_componentIntrons_iff C ⟨j, h⟩).mpr
+        ((SimpleGraph.ConnectedComponent.mem_supp_iff C ⟨j, h⟩).mpr hC)
+  · intro S B
+    exact mem_clusterIntrons_iff
+  · intro S
+    rfl
+  · obtain ⟨n, hn, h⟩ := filterRound_stabilises t
+      (fun j ↦ ∑ i, splitReadCounts alignments intron leftOverhang rightOverhang minOverhang i j) s
+    have hf := (filterIntrons_eq_iterate t _ s.card s).trans (h s.card hn)
+    exact ⟨n, hn, hf, filterRound_filterIntrons t _ s,
+      fun m hm ↦ (h m hm).trans hf.symm⟩
+  · intro B
+    exact mem_clusterIntrons_iff
+  · intro B i
+    refine ⟨fun _ ↦ rfl, rfl, ?_, ?_, ?_⟩
+    · simp [SampleCounts.proportions]
+    · intro h
+      rw [SampleCounts.proportions, ite_eq_right (Nat.ne_of_gt h)]
+      rfl
+    · intro h j
+      exact (Finset.sum_eq_zero_iff.mp h) j (Finset.mem_univ j)
 
 end WantedExt.Biology.IntronClustersWanted
