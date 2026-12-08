@@ -19,8 +19,10 @@ namespace WantedExt.Physics
 open Filter
 open scoped ContDiff
 
-/-- Definitions of a control Lyapunov function, its small control property, and an exponentially
-stabilizing control Lyapunov function for `x' = f x + g x u`, with unrestricted real controls.
+/-- **Control Lyapunov functions for control-affine systems.**
+For `x' = f x + g x u` with unrestricted real controls, `f` and `g` are smooth and `f 0 = 0`.
+These conditions hold on the whole state space for the global CLF and small control property,
+and on the open domain `D` containing `0` for the exponentially stabilizing CLF.
 The three predicates are recorded together with their defining equivalences.
 
 States and controls use Euclidean norms. The matrix `g x` is represented by a continuous linear
@@ -32,13 +34,19 @@ only `C¹` regularity of `V` on an open domain containing the origin, positive c
 quadratic and decay bounds there. Ambient representatives may be arbitrary outside that domain.
 Infima are taken in the extended reals to include the value `-∞` for unbounded control directions.
 
-Sources: E. D. Sontag, *A 'Universal' Construction of Artstein's Theorem on Nonlinear
-Stabilization*, Systems & Control Letters 13(2) (1989), 117–123,
-doi:10.1016/0167-6911(89)90028-5; E. D. Sontag, *Mathematical Control Theory: Deterministic
-Finite Dimensional Systems*, 2nd ed., Springer, 1998, Chapter 5,
-doi:10.1007/978-1-4612-0577-7; A. D. Ames, X. Xu, J. W. Grizzle and P. Tabuada,
-*Control Barrier Function Based Quadratic Programs for Safety Critical Systems*, IEEE
-Transactions on Automatic Control 62(8) (2017), 3861–3876, doi:10.1109/TAC.2016.2638961. -/
+Source: E. D. Sontag, *A 'Universal' Construction of Artstein's Theorem on Nonlinear
+Stabilization*, Systems & Control Letters 13 (1989), 117–123, §§1–2: global CLFs and the
+small control property. doi:10.1016/0167-6911(89)90028-5.
+
+Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
+2nd ed., Springer, 1998, §5.9, (5.52)–(5.54): the two decrease tests and the small control
+property. doi:10.1007/978-1-4612-0577-7.
+
+Source: A. D. Ames, X. Xu, J. W. Grizzle and P. Tabuada, *Control Barrier Function Based
+Quadratic Programs for Safety Critical Systems*, IEEE TAC 62 (2017), 3861–3876, §IV-A
+(arXiv:1609.06408v2, Definition 6, (30)–(31)). Here the controlled coordinate is the whole
+state, the input set is all of Euclidean control space, and the three positive constants are
+given. doi:10.1109/TAC.2016.2638961. -/
 public def_wanted controlLyapunovFunction_definitions (n m : ℕ) :
     let X := EuclideanSpace ℝ (Fin n)
     let U := EuclideanSpace ℝ (Fin m)
