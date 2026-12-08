@@ -2,7 +2,7 @@
 
 Equivalent dose in one tissue combines its mean absorbed doses from different radiation types using radiation weighting factors.
 
-For tissue $T$, let $D_{T,R}$ be the contribution in gray of radiation category $R$ to the tissue-mean absorbed dose. For a finite set of contributions with prescribed dimensionless radiation weighting factors $w_R$, define
+For a finite mass measure $m$, let $T$ be a measurable tissue or organ with $m(T)>0$. For each radiation category $R$ in a finite set of contributions, let $E_R$ be the signed measure of mean energy imparted during the exposure. Its contribution to the tissue-mean absorbed dose is $D_{T,R}=E_R(T)/m(T)$ in gray, with energy in joules and mass in kilograms. With prescribed dimensionless radiation weighting factors $w_R$, define
 
 $$
 H_T=\sum_R w_R D_{T,R}.
