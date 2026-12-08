@@ -44,8 +44,9 @@ relative to `[0, 1]` (`MathlibExt.Dynamics.FixedPointStability.IsLocallyAttracti
 unstable otherwise. For `r₀ > r₁ > 0`, `aᵢⱼ ≥ 0` and `T, B > 0`: `G` fixes `0` and `1`, and has a
 fixed point in `(0, 1)` when `0` and `1` are both stable or both unstable; when
 `B m e^{r₀ T} < 1 - r₁/r₀` for some `m ≥ aᵢⱼ` (all `i, j`; quasi-exponential growth), every
-colour in `(0, 1)` increases, so `1` is stable and `0` is unstable; and when the two types
-coexist, `G(φ)` tends to the colour of the coexistence equilibrium as `T → ∞`. The equilibria of
+colour in `(0, 1)` increases, so `1` is stable and `0` is unstable; and when `a₀₁ < a₁₁` and
+`a₁₀ < a₀₀` (coexistence), `G(φ)` tends to the colour `x*` of the coexistence equilibrium as
+`T → ∞`, for every `φ ∈ (0, 1)`. The equilibria of
 the Lotka–Volterra system and their linear stability are listed as well (after Doulcier, Lambert,
 De Monte and Rainey).
 
@@ -72,10 +73,13 @@ De Monte and Rainey).
   since it solves a scalar linear equation `Nᵢ' = g(t) Nᵢ` with `g` continuous
   (`MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul`); uniqueness and
   the continuity of `G` follow from Grönwall's inequality.
-* The interior fixed point: otherwise `G(φ) - φ` has one sign on `(0, 1)`. If `G(φ) > φ` there,
-  every orbit from `(0, 1]` increases to a fixed point, which is `1`, so `1` is stable and `0` is
-  not; the reflection `φ ↦ 1 - φ` gives the other sign. The source's proof uses the derivatives of
-  `G` at `0` and `1`; this argument uses only continuity.
+* The interior fixed point and the stability of `0` and `1` come from two facts about maps of
+  `[0, 1]` in `MathlibExt.Dynamics.FixedPointStability`:
+  `isLocallyAttractingOn_one_and_not_zero_of_lt` (a continuous map that fixes `1` and raises every
+  colour in `(0, 1)` has `1` stable and `0` unstable) and
+  `exists_isFixedPt_of_isLocallyAttractingOn_iff` (otherwise `G(φ) - φ` has one sign on `(0, 1)`,
+  and the reflection `φ ↦ 1 - φ` handles the other sign). The source's proof uses the derivatives
+  of `G` at `0` and `1`; this argument uses only continuity.
 * Quasi-exponential growth: the ratio `N₀/N₁` has logarithmic derivative
   `(r₀ - r₁) - r₀ (a₀₀ N₀ + a₀₁ N₁) + r₁ (a₁₀ N₀ + a₁₁ N₁) ≥ (r₀ - r₁) - r₀ m (N₀ + N₁)`, which is
   positive while `N₀ + N₁ ≤ B e^{r₀ T}`.
@@ -103,7 +107,8 @@ namespace Domains.Biology.Dynamics.CollectiveGrowthMap
 
 open Filter Topology Set
 open MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra (lvField)
-open MathlibExt.Dynamics.FixedPointStability (IsLocallyAttractingOn)
+open MathlibExt.Dynamics.FixedPointStability (IsLocallyAttractingOn
+  isLocallyAttractingOn_one_and_not_zero_of_lt exists_isFixedPt_of_isLocallyAttractingOn_iff)
 open MathlibExt.Biology.Dynamics.PlanarStability (isHurwitz_iff_trace_neg_and_det_pos)
 
 -- The interaction matrix `-rᵢ aᵢⱼ` that writes the competitive Lotka–Volterra system with growth
@@ -332,7 +337,8 @@ which is the generalized Lotka–Volterra field `lvField r M` with `Mᵢⱼ = -r
 `growthMap r a φ T B = N₀(T) / (N₀(T) + N₁(T))`, with `x/0` read as `0`, where
 `N = solution r a (B φ, B (1 - φ))` is a solution of this system on `[0, ∞)` with
 `N₀(0) = B φ` and `N₁(0) = B (1 - φ)`, chosen when one exists, and the constant initial value
-otherwise. It is the colour, the fraction of red particles, at time `T`.
+otherwise. For `rᵢ > 0`, `aᵢⱼ ≥ 0`, `B > 0`, `φ ∈ [0, 1]` and `T ≥ 0`, it is the colour, the
+fraction of red particles, at time `T`.
 
 Source: introduced here, for the growth function `G_θ(φ, T, B)` of G. Doulcier, A. Lambert,
 S. De Monte and P. B. Rainey, *Eco-evolutionary dynamics of nested Darwinian populations and the
@@ -449,145 +455,6 @@ private lemma continuousOn_growthMap {T B : ℝ} (hT : 0 ≤ T) (hB : 0 < B) :
   exact hc0.div (hc0.add hc1) fun φ hφ => (denom_pos hr ha hT hB hφ).ne'
 
 end GrowthMap
-
-/-! ### Fixed points of maps of `[0, 1]` -/
-
-section Interval
-
-variable {g : ℝ → ℝ}
-
--- A map of `[0, 1]` that fixes `1`, maps `(0, 1)` into itself and moves every point of `(0, 1)`
--- up has `1` locally attracting relative to `[0, 1]`, and `0` not.
-private lemma stable_one_of_lt (hg : ContinuousOn g (Icc 0 1)) (h1 : g 1 = 1)
-    (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1) (hlt : ∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) :
-    IsLocallyAttractingOn g (Icc 0 1) 1 ∧ ¬ IsLocallyAttractingOn g (Icc 0 1) 0 := by
-  have horb : ∀ φ ∈ Ioo (0 : ℝ) 1, ∀ n, g^[n] φ ∈ Ioo (0 : ℝ) 1 := by
-    intro φ hφ n
-    induction n with
-    | zero => simpa using hφ
-    | succ n ih => rw [Function.iterate_succ_apply']; exact hmaps _ ih
-  have hmono : ∀ φ ∈ Ioo (0 : ℝ) 1, Monotone (fun n => g^[n] φ) := by
-    intro φ hφ
-    refine monotone_nat_of_le_succ fun n => ?_
-    rw [Function.iterate_succ_apply']
-    exact (hlt _ (horb φ hφ n)).le
-  refine ⟨⟨1, one_pos, fun φ hφ hφ1 => ?_⟩, ?_⟩
-  · have hφ0 : 0 < φ := by
-      rw [Real.dist_eq] at hφ1
-      have := (abs_sub_lt_iff.1 hφ1).2
-      linarith
-    rcases hφ.2.eq_or_lt with h | h
-    · subst h
-      simp only [Function.iterate_fixed h1]
-      exact tendsto_const_nhds
-    · have hφ' : φ ∈ Ioo (0 : ℝ) 1 := ⟨hφ0, h⟩
-      have hbdd : BddAbove (Set.range fun n => g^[n] φ) :=
-        ⟨1, by rintro _ ⟨n, rfl⟩; exact (horb φ hφ' n).2.le⟩
-      have hlim := tendsto_atTop_ciSup (hmono φ hφ') hbdd
-      set L := ⨆ n, g^[n] φ with hLdef
-      have hL1 : L ≤ 1 := ciSup_le fun n => (horb φ hφ' n).2.le
-      have hLφ : φ ≤ L := le_ciSup hbdd 0
-      have hL0 : 0 < L := lt_of_lt_of_le hφ0 hLφ
-      have hgL : g L = L := by
-        have hin : Tendsto (fun n => g^[n] φ) atTop (𝓝[Icc 0 1] L) :=
-          tendsto_nhdsWithin_iff.2 ⟨hlim, Eventually.of_forall fun n =>
-            Ioo_subset_Icc_self (horb φ hφ' n)⟩
-        have h1' : Tendsto (fun n => g (g^[n] φ)) atTop (𝓝 (g L)) :=
-          (hg L ⟨hL0.le, hL1⟩).tendsto.comp hin
-        have h2' : Tendsto (fun n => g (g^[n] φ)) atTop (𝓝 L) := by
-          have e : (fun n => g (g^[n] φ)) = fun n => g^[n + 1] φ :=
-            funext fun n => (Function.iterate_succ_apply' g n φ).symm
-          rw [e]
-          exact hlim.comp (tendsto_add_atTop_nat 1)
-        exact tendsto_nhds_unique h1' h2'
-      have hL : L = 1 := by
-        by_contra hne
-        have := hlt L ⟨hL0, lt_of_le_of_ne hL1 hne⟩
-        linarith
-      rw [← hL]
-      exact hlim
-  · rintro ⟨ε, hε, hconv⟩
-    set φ := min (ε / 2) (1 / 2) with hφdef
-    have hφ0 : 0 < φ := lt_min (half_pos hε) one_half_pos
-    have hφ1 : φ < 1 := lt_of_le_of_lt (min_le_right _ _) one_half_lt_one
-    have hφ' : φ ∈ Ioo (0 : ℝ) 1 := ⟨hφ0, hφ1⟩
-    have hlim := hconv φ (Ioo_subset_Icc_self hφ')
-      (by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hφ0]
-        exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε))
-    have hge : ∀ n, φ ≤ g^[n] φ := fun n => hmono φ hφ' (Nat.zero_le n)
-    have := ge_of_tendsto hlim (Eventually.of_forall hge)
-    linarith
-
-private lemma iterate_mirror (g : ℝ → ℝ) (n : ℕ) (φ : ℝ) :
-    (fun φ => 1 - g (1 - φ))^[n] φ = 1 - g^[n] (1 - φ) := by
-  induction n generalizing φ with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply, ih, sub_sub_cancel, ← Function.iterate_succ_apply]
-
--- Local attraction relative to `[0, 1]` is preserved by the reflection `φ ↦ 1 - φ`.
-private lemma isLocallyAttractingOn_mirror (g : ℝ → ℝ) (p : ℝ) :
-    IsLocallyAttractingOn (fun φ => 1 - g (1 - φ)) (Icc 0 1) (1 - p) ↔
-      IsLocallyAttractingOn g (Icc 0 1) p := by
-  unfold IsLocallyAttractingOn
-  simp only [Real.dist_eq, iterate_mirror]
-  refine exists_congr fun ε => and_congr_right fun _ => ?_
-  constructor
-  · intro h ψ hψ hψp
-    have hmem : 1 - ψ ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hψ.2], by linarith [hψ.1]⟩
-    have h' := h (1 - ψ) hmem (by rw [show 1 - ψ - (1 - p) = -(ψ - p) by ring, abs_neg]; exact hψp)
-    simp only [sub_sub_cancel] at h'
-    have := (tendsto_const_nhds (x := (1 : ℝ))).sub h'
-    simpa using this
-  · intro h φ hφ hφp
-    have hmem : 1 - φ ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
-    have h' := h (1 - φ) hmem (by rw [show 1 - φ - p = -(φ - (1 - p)) by ring, abs_neg]; exact hφp)
-    exact (tendsto_const_nhds (x := (1 : ℝ))).sub h'
-
--- A map of `[0, 1]` that fixes `0` and `1` and maps `(0, 1)` into itself, with `0` and `1` both
--- locally attracting relative to `[0, 1]` or both not, has a fixed point in `(0, 1)`.
-private lemma exists_fixed_of_iff (hg : ContinuousOn g (Icc 0 1)) (h0 : g 0 = 0) (h1 : g 1 = 1)
-    (hmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, g φ ∈ Ioo (0 : ℝ) 1)
-    (hsame : IsLocallyAttractingOn g (Icc 0 1) 0 ↔ IsLocallyAttractingOn g (Icc 0 1) 1) :
-    ∃ φ ∈ Ioo (0 : ℝ) 1, g φ = φ := by
-  by_contra hno
-  push Not at hno
-  have hsign : (∀ φ ∈ Ioo (0 : ℝ) 1, φ < g φ) ∨ (∀ φ ∈ Ioo (0 : ℝ) 1, g φ < φ) := by
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨⟨a, ha, hga⟩, ⟨b, hb, hgb⟩⟩ := hcon
-    have hd : ContinuousOn (fun φ => g φ - φ) (Ioo 0 1) :=
-      (hg.mono Ioo_subset_Icc_self).sub continuousOn_id
-    obtain ⟨c, hc, hdc⟩ := isPreconnected_Ioo.intermediate_value ha hb hd
-      (show (0 : ℝ) ∈ Icc (g a - a) (g b - b) from ⟨by linarith, by linarith⟩)
-    exact hno c hc (by simpa [sub_eq_zero] using hdc)
-  rcases hsign with hlt | hgt
-  · obtain ⟨hs1, hns0⟩ := stable_one_of_lt hg h1 hmaps hlt
-    exact hns0 (hsame.2 hs1)
-  · set m : ℝ → ℝ := fun φ => 1 - g (1 - φ) with hm
-    have hmc : ContinuousOn m (Icc 0 1) := by
-      refine continuousOn_const.sub (hg.comp (continuousOn_const.sub continuousOn_id) ?_)
-      intro φ hφ
-      exact ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
-    have hm1 : m 1 = 1 := by simp [hm, h0]
-    have hmmaps : ∀ φ ∈ Ioo (0 : ℝ) 1, m φ ∈ Ioo (0 : ℝ) 1 := by
-      intro φ hφ
-      have := hmaps (1 - φ) ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
-      exact ⟨by simp only [hm]; linarith [this.2], by simp only [hm]; linarith [this.1]⟩
-    have hmlt : ∀ φ ∈ Ioo (0 : ℝ) 1, φ < m φ := by
-      intro φ hφ
-      have := hgt (1 - φ) ⟨by linarith [hφ.2], by linarith [hφ.1]⟩
-      simp only [hm]
-      linarith
-    obtain ⟨hs1, hns0⟩ := stable_one_of_lt hmc hm1 hmmaps hmlt
-    have e1 := isLocallyAttractingOn_mirror g 0
-    have e0 := isLocallyAttractingOn_mirror g 1
-    rw [sub_zero] at e1
-    rw [sub_self] at e0
-    exact hns0 (e0.2 (hsame.1 (e1.1 hs1)))
-
-end Interval
 
 /-! ### Quasi-exponential growth -/
 
@@ -1098,7 +965,7 @@ locally attracting relative to `[0, 1]` (`IsLocallyAttractingOn G (Icc 0 1) p`: 
 `G` from every colour in `[0, 1]` close enough to `p` tend to `p`), and unstable when it is not
 locally attracting; "unstable" here does not refer to Lyapunov stability.
 
-1. For `B > 0` and `0 ≤ φ ≤ 1`, `solution r a (B φ, B (1 - φ))` solves the competitive
+1. For `B > 0` and `0 ≤ φ ≤ 1`, `N = solution r a (B φ, B (1 - φ))` solves the competitive
    Lotka–Volterra system on `[0, ∞)` from `(B φ, B (1 - φ))`, every solution there agrees with
    it, and `N₀(t) + N₁(t) > 0` for `t ≥ 0`.
 2. For `T, B > 0`: `0` and `1` are fixed points of `G`, `G` is continuous on `[0, 1]` and maps
@@ -1172,7 +1039,7 @@ theorem growthMap_fixedPoints {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2) �
       ¬ IsLocallyAttractingOn (fun φ => growthMap r a φ T B) (Icc 0 1) 0 := by
     intro T B m hT hB hm hcond
     have hlt := fun φ hφ => lt_growthMap hr1 hr10 ha hT hB hm hcond (φ := φ) hφ
-    exact ⟨hlt, stable_one_of_lt (continuousOn_growthMap hr ha hT.le hB)
+    exact ⟨hlt, isLocallyAttractingOn_one_and_not_zero_of_lt (continuousOn_growthMap hr ha hT.le hB)
       (growthMap_one hr ha hT.le hB) (fun φ hφ => growthMap_mem_Ioo hr ha hT.le hB hφ) hlt⟩
   refine ⟨fun B φ hB hφ => ?_, fun T B hT hB => ?_, item2, ?_, fun h01 h10 B hB => ?_⟩
   · have hn := founder_nonneg hB hφ
@@ -1183,7 +1050,7 @@ theorem growthMap_fixedPoints {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2) �
     have h0 := growthMap_zero hr ha (a := a) hT.le hB
     have h1 := growthMap_one hr ha (a := a) hT.le hB
     have hmaps := fun φ (hφ : φ ∈ Ioo (0 : ℝ) 1) => growthMap_mem_Ioo hr ha hT.le hB hφ
-    exact ⟨h0, h1, hc, hmaps, exists_fixed_of_iff hc h0 h1 hmaps⟩
+    exact ⟨h0, h1, hc, hmaps, exists_isFixedPt_of_isLocallyAttractingOn_iff hc h0 h1 hmaps⟩
   · have hc1 : 0 < 1 - r 1 / r 0 := by rw [sub_pos, div_lt_one hr0]; exact hr10
     refine ⟨1 / r 0, by positivity, (1 - r 1 / r 0) / Real.exp 1, by positivity,
       fun T B m hT hT₀ hB hm hBm => item2 T B m hT hB hm ?_⟩
