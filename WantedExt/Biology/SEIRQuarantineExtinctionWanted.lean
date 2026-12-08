@@ -23,7 +23,8 @@ namespace WantedExt.Biology.SEIRQuarantineExtinctionWanted
 
 open Filter Topology
 
-/-- The closed SEIR vector field, with coordinates `(S, E, I, E_r, R, D, Q)`.
+/-- For real parameters and x=(S,E,I,E_r,R,D,Q), set c=(λ₁/N)SE+(λ₂/N)SI, with division by zero
+equal to zero. The field sends x to (−c−λ₃S, c−(α₁+α₂)E, α₁E−(β₁+β₂)I, α₂E, β₁I, β₂I, λ₃S).
 Source: Ben Fredj and Chérif (2020), Section 2. -/
 noncomputable def field (N lambda1 lambda2 lambda3 alpha1 alpha2 beta1 beta2 : ℝ)
     (x : Fin 7 → ℝ) : Fin 7 → ℝ :=
@@ -39,14 +40,12 @@ noncomputable def field (N lambda1 lambda2 lambda3 alpha1 alpha2 beta1 beta2 : �
 exposed-stage transmission and susceptible quarantine, all contact, progression, recovery and
 mortality rates are positive, while the quarantine rate may be zero. Every global solution
 with nonnegative initial compartments and total population `N` satisfies `E(t) → 0` and
-`I(t) → 0` if `R₀ < 1`. Positivity of `N`, implicit in the normalized incidence terms, is
-made explicit here; the vector field conserves the initial total.
+`I(t) → 0` if `R₀ < 1`. Assume N>0.
 
 For infected coordinates `(E, I)` at `S = N`, the new-infection and transfer matrices are
 `F = [[lambda1, lambda2], [0, 0]]` and
-`V = [[alpha1 + alpha2, 0], [-alpha1, beta1 + beta2]]`. The library's
-next-generation reproduction number `R₀ = ρ(F V⁻¹)` is
-`(lambda1 * (beta1 + beta2) + alpha1 * lambda2) / ((alpha1 + alpha2) * (beta1 + beta2))`.
+`V = [[alpha1 + alpha2, 0], [-alpha1, beta1 + beta2]]`. The threshold hypothesis is that the
+spectral radius of F V⁻¹ is less than one.
 
 Source: H. Ben Fredj and F. Chérif, "Novel Corona virus disease infection in Tunisia:
 mathematical model and the impact of the quarantine strategy", arXiv:2004.10321 (2020),
