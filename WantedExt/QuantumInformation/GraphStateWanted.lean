@@ -13,6 +13,7 @@ public import CSLibExt.Coding.PauliGroup
 public import CSLibExt.TheoryOfComputation.StabilizerGroup
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.LinearAlgebra.Basis.Defs
+public import QuantumInfo.States.Pure.Braket
 
 /-!
 # Graph states as stabilizer states
@@ -50,11 +51,6 @@ def graphTableau {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     StabilizerTableau n :=
   ⟨graphCorr G⟩
 
-/-- **The `|+⟩^{⊗ n}` state.** The constant vector on `n` qubits with value `1 / √2 ^ n`
-(that is, `2 ^ (-n / 2)`): the tensor power of the single-qubit `|+⟩ = (|0⟩ + |1⟩) / √2`. -/
-noncomputable def graphPlus (n : ℕ) : (Fin n → ZMod 2) → ℂ :=
-  fun _ => ((1 / Real.sqrt 2 ^ n : ℝ) : ℂ)
-
 /-- **Product of controlled-`Z` gates over the edges.** The diagonal operator on `n` qubits with
 entry `(-1) ^ (∑_{a < b, G.Adj a b} v_a v_b)` at the basis state `|v⟩`: one controlled-`Z` gate
 per unordered edge of `G`, contributing `(-1) ^ (v_a v_b)` each. -/
@@ -67,11 +63,13 @@ noncomputable def graphCZ {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Ad
         (u p.1).val * (u p.2).val)
     else 0
 
-/-- **The graph state vector `|G⟩`.** The product of the controlled-`Z` gates over the edges of
-`G` applied to `|+⟩^{⊗ n}`: `|G⟩ = ∏_{{a, b} ∈ E} CZ_ab |+⟩^{⊗ n}`. -/
+/-- **Graph state.** For a finite simple graph `G` on the qubits `Fin n`, the vector
+`|G⟩ = ∏_{{a, b} ∈ E} CZ_ab |+⟩^{⊗ n}`: the product `graphCZ G` of one controlled-`Z` gate per
+edge applied to `|+⟩^{⊗ n}`, the uniform superposition over `Fin n → ZMod 2`
+(`uniform_superposition`), with every amplitude `1 / √2 ^ n`. -/
 noncomputable def graphStateVec {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (Fin n → ZMod 2) → ℂ :=
-  graphCZ G *ᵥ graphPlus n
+  graphCZ G *ᵥ (uniform_superposition (d := Fin n → ZMod 2)).vec
 
 /-- **A `Z`-flip of the graph state.** For `μ : F₂ⁿ`, the vector `Z^μ |G⟩` obtained by applying
 the phase flips `∏_a Z_a ^ μ_a` (the Pauli element `⟨0, 0, μ⟩`) to the graph state. -/
@@ -88,7 +86,7 @@ square to `1`, commute pairwise, and their binary vectors are linearly independe
 generate a stabilizer group (`IsStabilizerGroup`) of order `2 ^ n`, whose joint `+1` eigenspace
 is the state space of the tableau. The graph state `|G⟩` (`graphStateVec G`), equivalently the
 product `∏_{{a, b} ∈ E} CZ_ab` of one controlled-`Z` gate per edge applied to `|+⟩^{⊗ n}`
-(`graphCZ G *ᵥ graphPlus n`), is its chosen normalized stabilizer state (`IsStabilizerState`),
+(`graphCZ G` applied to `uniform_superposition`), is its chosen normalized stabilizer state (`IsStabilizerState`),
 the chosen normalized joint `+1` eigenvector of all `K_a`. The vectors `Z^μ |G⟩`
 (`graphZFlipVec G μ`), indexed by `μ ∈ F₂ⁿ`, form a basis of joint eigenvectors; the eigenvalue
 of `K_a` on the vector labelled by `μ` is `(-1) ^ μ_a`. Finiteness `|V| = n` is built in by
