@@ -1,6 +1,6 @@
 # Decomposition of a variant's growth advantage into transmissibility and immune evasion
 
-Consider a resident (wild-type) variant with transmission rate $\beta > 0$ in a population where a fraction $S \in (0, 1]$ is susceptible to it, and a new variant whose intrinsic transmissibility is higher by a factor $1 + \tau$ ($\tau > -1$) and which evades a fraction $\epsilon \in [0, 1]$ of the protective immunity against the resident variant. If both variants are removed at the same rate, the difference of their per-capita net growth rates, the growth advantage, is
+Consider a resident (wild-type) variant with transmission rate $\beta > 0$ in a population where a fraction $S \in (0, 1]$ is susceptible to it, and a new variant whose intrinsic transmissibility is higher by a factor $1 + \tau$ ($\tau > -1$) and which evades a fraction $\epsilon \ge 0$ of the protective immunity against the resident variant (the bound $\epsilon \le 1$ is not assumed; item 3 below says when it holds). If both variants are removed at the same rate, the difference of their per-capita net growth rates, the growth advantage, is
 
 $$\rho = (1 + \tau)\, \beta \big(S + \epsilon (1 - S)\big) - \beta S.$$
 
