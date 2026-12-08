@@ -1,3 +1,5 @@
 # Exec At
 
-Executions indexed by procedure-call nesting depth; loop iterations preserve the index.
+Executions `ExecAt body n c s t` with a call-depth index `n`: the rules of `Exec` with `n`
+unchanged in every rule, loop iterations included, except that `call` at index `n + 1` runs `body`
+at index `n`.
