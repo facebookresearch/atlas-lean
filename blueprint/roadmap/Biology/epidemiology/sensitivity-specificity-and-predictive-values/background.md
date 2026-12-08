@@ -1,3 +1,4 @@
 # Background
 
-Uniform background average on a finite disease database. The empty average is totalized.
+The average `(1/|database|) Σ_{d ∈ database} a d h` of the values `a d h`, and `0` for an
+empty database.

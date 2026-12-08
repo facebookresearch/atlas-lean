@@ -20,33 +20,37 @@ namespace WantedExt.Biology.PhenotypeLikelihoodRatioWanted
 open MeasureTheory ProbabilityTheory Set
 open MathlibExt.Biology.Diagnostics.BinaryObservation
 
-/-- Real conditional probability, with the conditional-measure convention at null events. -/
+/-- The real conditional probability `(μ[|B]).real A`: `μ(A ∩ B) / μ(B)` when `0 < μ(B) < ∞`, and
+`0` when `μ(B) = 0` or `μ(B) = ∞`. -/
 noncomputable def conditionalProbability {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (A B : Set Ω) : ℝ := (μ[|B]).real A
 
-/-- A likelihood ratio, totalized when the complement-disease likelihood is zero. -/
+/-- The likelihood ratio `P(A | D) / P(A | Dᶜ)` of the event `A` for `D` (with `x / 0 = 0`). -/
 noncomputable def likelihoodRatio {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (D A : Set Ω) : ℝ :=
   conditionalProbability μ A D / conditionalProbability μ A Dᶜ
 
-/-- The PPV of model likelihoods `a` and `b`; calibration requires true joint likelihoods. -/
+/-- The PPV `ppv (p, a, 1 - b)` of prior `p` and likelihoods `a` (with the disease) and `b`
+(without it), with `x / 0 = 0`. -/
 noncomputable def rankingScore (p a b : ℝ) : ℝ := ppv (p, a, 1 - b)
 
-/-- The existing PPV formula specialized to two likelihoods. -/
+/-- The ranking score in closed form: for all real `p`, `a`, `b`,
+`rankingScore p a b = p * a / (p * a + (1 - p) * b)` (with `x / 0 = 0`). -/
 theorem rankingScore_eq (p a b : ℝ) :
     rankingScore p a b = p * a / (p * a + (1 - p) * b) := by
   simpa only [rankingScore, sub_sub_cancel] using ppv_eq (p, a, 1 - b)
 
-/-- An unrecorded disease-specific frequency is assigned the source's default `1`. -/
+/-- The recorded frequency `x` when `f h = some x`, and the default `1` when none is recorded. -/
 def frequency {H : Type*} (f : H → Option ℝ) (h : H) : ℝ := (f h).getD 1
 
-/-- Annotated descendants qualifying for a true-path ancestor match. -/
+/-- The annotated terms `j ∈ annot` with `h ∈ anc j` (the annotated descendants of `h` when
+`anc j` is the set of ancestors of `j`). -/
 noncomputable def descendants {H : Type*} (annot : Finset H)
     (anc : H → Set H) (h : H) : Finset H := by
   classical
   exact annot.filter (fun j => h ∈ anc j)
 
-/-- Annotated parents qualifying for a direct-child partial match. -/
+/-- The annotated terms `j ∈ annot` having `h` among their children (`h ∈ child j`). -/
 def parents {H : Type*} [DecidableEq H] (annot : Finset H)
     (child : H → Finset H) (h : H) : Finset H :=
   annot.filter (fun j => h ∈ child j)
@@ -55,23 +59,29 @@ def parents {H : Type*} [DecidableEq H] (annot : Finset H)
 noncomputable def maximumFrequency {H : Type*} (s : Finset H) (f : H → Option ℝ)
     (hs : s.Nonempty) : ℝ := s.sup' hs (frequency f)
 
-/-- Uniform background average on a finite disease database. The empty average is totalized. -/
+/-- The average `(1/|database|) Σ_{d ∈ database} a d h` of the values `a d h`, and `0` for an
+empty database. -/
 noncomputable def background {H C : Type*} (database : Finset C)
     (a : C → H → ℝ) (h : H) : ℝ := (∑ d ∈ database, a d h) / database.card
 
 /-- Exact likelihood-ratio updating, with the ontology scoring refinements of Robinson et al.
 Conditional independence is required in both disease strata, for only the finitely many selected
 observations. Bayes updating uses the true joint likelihoods; positive complement likelihood and
-positive observed-event mass are the conditions for a finite LR and a genuine posterior.
+positive observed-event mass are the hypotheses used for a finite LR and a genuine posterior.
 
-For ontology scores, finite annotation and child lists come from the finite database; the term
-universe need not be finite. Direct annotations take priority over ancestor matches, which take
-priority over partial child matches. The child clause retains an explicit qualifying parent index
-outside the maximum: it records a relation between the parent and numerator, without selecting a
-parent, assuming equal child counts, or moving the penalty inside the maximum. Unlisted numerator
-cases are unrestricted. Model numerator assignments are hypotheses, not claims about an arbitrary
-patient population. The exact complement denominator is a disease-mixture average excluding the
-candidate; the source's uniform background approximation includes the candidate.
+For ontology scores, finite annotation lists come from the finite database and child lists from
+the ontology; the term universe need not be finite. Direct annotations take priority over ancestor
+matches, which take priority over partial child matches. The child clause retains an explicit
+qualifying parent index outside the maximum: it records a relation between the parent and
+numerator, without selecting a parent, assuming equal child counts, or moving the penalty inside
+the maximum. Unlisted numerator cases are constrained only by `0 ≤ a d h ≤ 1`. Model numerator
+assignments are hypotheses, not claims about an arbitrary patient population. The exact complement
+denominator is a disease-mixture average excluding the candidate; the source's uniform background
+approximation includes the candidate.
+Hypotheses: `μ` is a probability measure and the events are measurable; `anc` is the transitive
+closure of the child relation, which is acyclic; frequencies and numerators lie in `[0, 1]`;
+disease labels lie in `database` almost surely and the complement of the candidate has positive
+mass; in the ranking clause `p ∈ [0, 1]` and every background value is positive.
 
 The final finite probability model witnesses failure of calibration under dependent observations,
 including failure with the exact marginal denominators. Thus the approximate PPV is a ranking
