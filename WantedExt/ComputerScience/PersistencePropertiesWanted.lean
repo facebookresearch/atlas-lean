@@ -26,9 +26,10 @@ system and configuration; `recovery` and `observe` specify recovery and observab
 Conditions may depend on the history, for example to express persistence order. There is
 one crash followed by recovery, with no additional crashes during recovery.
 
-Source: T. S. Pillai, V. Chidambaram, R. Alagappan, S. Al-Kiswany, A. C. Arpaci-Dusseau and
-R. H. Arpaci-Dusseau, *All file systems are not created equal: on the complexity of crafting
-crash-consistent applications*, OSDI 2014. -/
+Source: This classifier is motivated by the persistence properties studied in T. S. Pillai,
+V. Chidambaram, R. Alagappan, S. Al-Kiswany, A. C. Arpaci-Dusseau and R. H. Arpaci-Dusseau,
+*All file systems are not created equal: on the complexity of crafting crash-consistent
+applications*, OSDI 2014. -/
 def_wanted persistenceProperty (size : ℕ) (Value History Observation : Type*)
     (before : History → Disk size Value)
     (allowed : History → Disk size Value → Prop)
