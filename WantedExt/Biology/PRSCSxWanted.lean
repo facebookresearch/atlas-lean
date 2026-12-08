@@ -29,7 +29,9 @@ observed in population `k`. -/
 abbrev Coordinates (K M : ℕ) (m : Fin K → ℕ) :=
   Fin K ⊕ (Fin M ⊕ (Fin M ⊕ ((k : Fin K) × Fin (m k))))
 
-/-- The finite-dimensional parameter space, with its product Borel structure and volume. -/
+/-- The parameter space: real-valued functions on `Coordinates K M m`, one real number for each
+residual variance, shared local scale, auxiliary rate and population-specific effect, with the
+product Borel structure and volume. -/
 abbrev State (K M : ℕ) (m : Fin K → ℕ) := Coordinates K M m → ℝ
 
 /-- Population residual variance `σ_k²`. -/
@@ -48,7 +50,9 @@ def auxiliaryRate {K M : ℕ} {m : Fin K → ℕ} (z : State K M m) (j : Fin M) 
 def effect {K M : ℕ} {m : Fin K → ℕ} (z : State K M m) (k : Fin K)
     (j : Fin (m k)) : ℝ := z (.inr (.inr (.inr ⟨k, j⟩)))
 
-/-- The positive-variance and positive-scale support of the hierarchy. -/
+/-- The support of the hierarchy: every residual variance, shared local scale and auxiliary rate is
+positive, that is `σ_k² > 0` for each population `k` and `ψ_j > 0`, `δ_j > 0` for each global SNP
+`j`. -/
 def PositiveParameters {K M : ℕ} {m : Fin K → ℕ} (z : State K M m) : Prop :=
   (∀ k, 0 < residualVariance z k) ∧
   (∀ j, 0 < localScale z j) ∧ (∀ j, 0 < auxiliaryRate z j)
@@ -62,10 +66,13 @@ noncomputable def variancePrior : Measure ℝ :=
 noncomputable def residualLaw (n : ℕ) (s : ℝ) : Measure (EuclideanSpace ℝ (Fin n)) :=
   multivariateGaussian 0 (s • (1 : Matrix (Fin n) (Fin n) ℝ))
 
-/-- Joint prior density relative to parameter volume. Gamma arguments are shape and rate.
-Given the shared scales and residual variances, all effect coordinates are independent;
-the gamma pairs are independent across global SNPs. `marker` aligns each population's
-SNPs to global identities, so every occurrence uses the same `ψ_j`; `φ` is global. -/
+/-- Joint prior density relative to parameter volume: `0` unless every `σ_k²`, `ψ_j` and `δ_j` is
+positive, and otherwise
+`∏_k σ_k⁻² · ∏_j Gamma(ψ_j; a, δ_j) Gamma(δ_j; b, φ) · ∏_k ∏_j N(β_kj; 0, σ_k² ψ_{marker k j} / N_k)`.
+Gamma arguments are shape and rate. Given the shared scales and residual variances, all effect
+coordinates are independent; the gamma pairs are independent across global SNPs. `marker` aligns
+each population's SNPs to global identities, so every occurrence uses the same `ψ_j`; `φ` is
+global. -/
 noncomputable def priorDensity {K M : ℕ} {m : Fin K → ℕ} (N : Fin K → ℕ)
     (marker : (k : Fin K) → Fin (m k) → Fin M) (a b φ : ℝ)
     (z : State K M m) : ℝ := by
@@ -89,9 +96,11 @@ noncomputable def individualLikelihood {K M : ℕ} {m : Fin K → ℕ} (N : Fin 
   ∏ k, ∏ i, gaussianPDFReal 0 (Real.toNNReal (residualVariance z k))
     (y k i - ∑ j, X k i j * effect z k j)
 
-/-- Summary likelihood for phenotypes normalized by `∑ y_i² = N`.
-For empirical LD this is exact; substituting ancestry-matched reference LD gives
-the reference-LD likelihood used for inference. -/
+/-- Summary likelihood
+`∏_k (2π σ_k²)^(−N_k/2) exp(−(N_k / (2σ_k²)) (1 − 2 β_kᵀ β̂_k + β_kᵀ D_k β_k))` of summary
+statistics `β̂_k` and LD matrices `D_k`, for phenotypes normalized by `∑ y_i² = N_k`. With the
+empirical LD it equals the individual likelihood (stated in `prsCSx_specification`); substituting
+ancestry-matched reference LD gives the reference-LD likelihood used for inference. -/
 noncomputable def summaryLikelihood {K M : ℕ} {m : Fin K → ℕ} (N : Fin K → ℕ)
     (hat : (k : Fin K) → Fin (m k) → ℝ)
     (D : (k : Fin K) → Matrix (Fin (m k)) (Fin (m k)) ℝ) (z : State K M m) : ℝ :=
@@ -141,16 +150,19 @@ noncomputable def gibbsUpdate {K M : ℕ} {m : Fin K → ℕ}
     (z : State K M m) : Measure (State K M m) :=
   condDistrib id (outside B) (μ : Measure (State K M m)) (outside B z)
 
-/-- Conditional effect precision without the scalar factor `N_k / σ_k²`. -/
+/-- The matrix `D_k + diag(1 / ψ_{marker k j})`; multiplied by `N_k / σ_k²` it is the conditional
+precision of `β_k` (stated in `prsCSx_specification`). -/
 noncomputable def effectPrecision {K M : ℕ} {m : Fin K → ℕ}
     (marker : (k : Fin K) → Fin (m k) → Fin M)
     (D : (k : Fin K) → Matrix (Fin (m k)) (Fin (m k)) ℝ)
     (z : State K M m) (k : Fin K) : Matrix (Fin (m k)) (Fin (m k)) ℝ :=
   D k + Matrix.diagonal (fun j => (localScale z (marker k j))⁻¹)
 
-/-- Unnormalized generalized inverse Gaussian full conditional of the shared `ψ_j`.
-The power counts populations containing `j`; the inverse-scale term sums
-`N_k β_jk² / σ_k²` over those populations. -/
+/-- The unnormalized weight `x ↦ x^(a − 1 − c_j/2) exp(−δ_j x − s_j / (2x))` for `x > 0` (and `0`
+otherwise), where `c_j` counts the population SNPs mapped to global SNP `j` (the populations
+containing `j` when the maps are injective) and `s_j` sums `N_k β_kl² / σ_k²` over them: a
+generalized inverse Gaussian kernel. `prsCSx_specification` states that it is the full conditional
+of the shared `ψ_j`. -/
 noncomputable def sharedScaleWeight {K M : ℕ} {m : Fin K → ℕ} (N : Fin K → ℕ)
     (marker : (k : Fin K) → Fin (m k) → Fin M) (a : ℝ) (z : State K M m)
     (j : Fin M) (x : ℝ) : ℝ≥0∞ := by
@@ -161,7 +173,9 @@ noncomputable def sharedScaleWeight {K M : ℕ} {m : Fin K → ℕ} (N : Fin K �
   exact if 0 < x then ENNReal.ofReal (x ^ (a - 1 - (count : ℝ) / 2) *
     Real.exp (-auxiliaryRate z j * x - signal / (2 * x))) else 0
 
-/-- The normal-gamma-gamma marginal effect density, for `t = σ_k² / N_k > 0`. -/
+/-- The marginal density of an effect under `β | ψ ~ N(0, t ψ)`, `ψ | δ ~ Gamma(a, δ)`,
+`δ ~ Gamma(b, φ)` (shape and rate):
+`x ↦ ∫_0^∞ N(x; 0, t ψ) ∫_0^∞ Gamma(ψ; a, δ) Gamma(δ; b, φ) dδ dψ`, for `t = σ_k² / N_k > 0`. -/
 noncomputable def marginalDensity (a b t φ x : ℝ) : ℝ :=
   ∫ ψ in Set.Ioi (0 : ℝ), gaussianPDFReal 0 (Real.toNNReal (t * ψ)) x *
     (∫ δ in Set.Ioi (0 : ℝ), gammaPDFReal a δ ψ * gammaPDFReal b φ δ)
