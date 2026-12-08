@@ -4,20 +4,20 @@ Let $V$ be a finite set of discrete random variables consisting of SNP genotypes
 
 If $(G,J)$ is faithful, then $\mathrm{MB}(T)$ is unique and equals the set of parents of $T$, children of $T$ and other parents of children of $T$ in $G$. In particular, the conditional law of disease status given all genotypes depends only on the SNPs in $\mathrm{MB}(T)$, and a SNP with no marginal association can still belong to $\mathrm{MB}(T)$ as a co-parent of an interaction, which is why Markov-blanket search can detect epistatic SNP sets.
 
-## Depends on
+## Expansion
+
+The parents, children and spouses of $T$ d-separate $T$ from every other node, so by the Markov condition they form a blanket. Under faithfulness a node adjacent to $T$ is dependent on $T$ given every subset of the other variables, and a spouse is dependent on $T$ given any set containing the common child, so no proper subset of this set can shield $T$; hence every Markov blanket contains it and the minimal one is unique. Algorithms such as IAMB and its variants grow a candidate blanket by adding the variable most dependent on $T$ given the current blanket and then remove variables that become conditionally independent, using a test such as the $G^2$ conditional-independence test.
+
+Statement prerequisites:
 
 - [Markov Blanket](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/markov-blanket.md)
 - [Joint distribution of a Bayesian network](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/joint-2.md)
 - [d-separation](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/dseparated.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The Markov blanket d-separates a node from all other nodes](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/d-separated-markov-blanket.md)
 - [Completeness of d-separation](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/bayesian-networks/exists-not-cond-indep-of-not-d-separated.md)
-
-## Expansion
-
-The parents, children and spouses of $T$ d-separate $T$ from every other node, so by the Markov condition they form a blanket. Under faithfulness a node adjacent to $T$ is dependent on $T$ given every subset of the other variables, and a spouse is dependent on $T$ given any set containing the common child, so no proper subset of this set can shield $T$; hence every Markov blanket contains it and the minimal one is unique. Algorithms such as IAMB and its variants grow a candidate blanket by adding the variable most dependent on $T$ given the current blanket and then remove variables that become conditionally independent, using a test such as the $G^2$ conditional-independence test.
 
 ## Sources
 
