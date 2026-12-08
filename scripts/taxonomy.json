@@ -26190,6 +26190,7 @@
   "WantedExt/Biology/TubuloglomerularFeedbackWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Tubuloglomerular feedback and autoregulation"},
   "WantedExt/Biology/TumorMutationalBurdenWanted": {"to": "Biology/cancer-genomics", "title": "Regional somatic mutation burden"},
   "WantedExt/Biology/TwoLocusTwoDemeWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Migration and selection"},
+  "WantedExt/Biology/TwoLocusWrightFisherWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Interference between linked selected loci"},
   "WantedExt/Biology/Ecology/DeathBirthWeakSelectionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/Ecology/DelayedBevertonHoltCriticalDelayWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/Ecology/DoubleStarAbsorptionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
