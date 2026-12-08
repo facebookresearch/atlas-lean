@@ -78702,6 +78702,7 @@
 "IsArithFrobAt.existsUnique_of_inertia_eq_bot": "dfc6934e66d543d5",
 "IsArithFrobAt.pow_eq_of_forall_smul_sub_pow_mem_of_inertia_eq_bot": "e9563823b3d7583b",
 "IsArithFrobAt.pow_smul_sub_pow_mem": "82d77c726afb80a3",
+"IsArithFrobAt.restrict_mem_arithFrobConjClass": "4252aed075796d1b",
 "IsArithFrobAt.tower_eq_of_inertia_eq_bot": "a29efc3b1abbaa15",
 "IsArithFrobAt.tower_eq_of_inertia_eq_bot_algEquiv": "ee865cfd604984bf",
 "IsArithFrobAt.tower_eq_of_inertia_eq_bot_fixingSubgroup": "4cbd137a594797b4",
