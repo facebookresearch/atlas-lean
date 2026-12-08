@@ -376,9 +376,9 @@ private lemma logWeight_exists (C : ℝ) (hC : 0 < C) :
         K hK (by simpa using hKcard)
     exact hnone ⟨X, hX, Or.inr hcl, hweight⟩
 
-/-- **Monochromatic sets of large logarithmic weight exist.** For every real $C > 0$ there is an
-$N$ such that for every $n \ge N$ and every graph $G$ on the natural numbers there is a finite
-set $X \subseteq \{2, \dots, n\}$ that is a clique or an independent set of $G$ and satisfies
+/-- **Erdős Problem 191, as a statement.** For every real $C > 0$ there is an $N$ such that for
+every $n \ge N$ and every graph $G$ on the natural numbers there is a finite set
+$X \subseteq \{2, \dots, n\}$ that is a clique or an independent set of $G$ and satisfies
 $\sum_{x \in X} 1 / \log x \ge C$.
 
 Rödl proved this, and Conlon, Fox and Sudakov later showed that the best such $X$ has weight at
