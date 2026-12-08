@@ -9,7 +9,7 @@ $$B(s) = \sum_{q \in Q_d^{\mathrm{réd}}} \Bigl(a(q)^{-s} + \sum_{(m, n) \in \ma
 
 and $z_n$ those of $\zeta(2s)^2$. Let $M > 0$, $\gamma(s) = M^s \Gamma(s)^2$, and let $\Psi(s) = \sum \psi_n n^{-s}$ and $G(s) = \sum g_n n^{-s}$ satisfy Oesterlé's
 condition (C1) in the form $|\psi_n n^{-1/2}| \le z_n$ and $|g_n n^{-1/2}| \le \sum_{kl = n} b_k b_l$ for $n \ge 1$. For $U \ge 1$ let
-$G(U^*, s) = \sum g_n n^{-s}$ over the $n$ that are not $\lceil U\rceil$-smooth, and let $J(U^*)$ be the integral, on $\operatorname{Re} s = \sigma + \frac12$, of
+$G(U^*, s) = \sum g_n n^{-s}$ over the $n$ that have a prime factor $\ge U$, and let $J(U^*)$ be the integral, on $\operatorname{Re} s = \sigma + \frac12$, of
 [Oesterlé's fundamental identity](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md). For $\sigma > 1$ put (Oesterlé's (3.4.4)–(3.4.6))
 
 $$J_1 = h^2 \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) U^{-s} s^2 (s - \tfrac12)^{-5} \, \frac{ds}{2\pi i},$$
