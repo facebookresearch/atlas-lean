@@ -20,11 +20,13 @@ where $X$ has support $A \subseteq \mathbb{R}^L$ and a continuous density $f_X$,
 
 Transformation models $Y = \Lambda^{-1}(\beta' X + \varepsilon)$ with strictly increasing $\Lambda$, and duration models whose integrated hazard need not be separable, are instances.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition uses only standard probability and linear-algebra notation (random variables, conditional distributions and expectations, Euclidean vectors).
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects and states no result that needs a proof.
 
