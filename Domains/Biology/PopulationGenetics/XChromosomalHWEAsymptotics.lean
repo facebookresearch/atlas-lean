@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.CDF
 import MathlibExt.Probability.Statistics.MultinomialProportionsCLT
 import MathlibExt.Probability.Statistics.ExactTests.MultinomialTotals
+import MathlibExt.Probability.Distributions.GaussianCdf
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.Probability.Independence.InfinitePi
@@ -1130,49 +1131,19 @@ private theorem distVar_pos {pY lam : ℝ} (hπ : ∀ j, 0 < π j) (h1 : ∑ j, 
   · have hm : 0 < sexDiseq π pY ^ 2 := by linarith
     nlinarith [sq_nonneg (femaleDiseq π)]
 
-private theorem gaussian_Iio_neg (z : ℝ) :
-    (gaussianReal 0 1).real (Set.Iio (-z)) = 1 - cdf (gaussianReal 0 1) z := by
-  have hsym : (gaussianReal 0 1).real (Set.Iio (-z)) = (gaussianReal 0 1).real (Set.Ioi z) := by
-    have hneg := gaussianReal_map_neg (μ := 0) (v := 1)
-    rw [neg_zero] at hneg
-    conv_lhs => rw [← hneg]
-    rw [map_measureReal_apply measurable_neg measurableSet_Iio]
-    congr 1
-    ext x
-    simp
-  rw [hsym, ← Set.compl_Iic, measureReal_compl measurableSet_Iic, ← cdf_eq_real]
-  simp
-
-private theorem gaussian_cdf_neg (z : ℝ) :
-    cdf (gaussianReal 0 1) (-z) = 1 - cdf (gaussianReal 0 1) z := by
-  have hns : NullSingletonClass (gaussianReal 0 (1 : ℝ≥0)) :=
-    nullSingletonClass_gaussianReal (by norm_num)
-  rw [cdf_eq_real, ← gaussian_Iio_neg, measureReal_def, measureReal_def,
-    measure_congr Iio_ae_eq_Iic.symm]
-
 /-- The lower tail of the limit law of the centred upper confidence bound. -/
 private theorem gaussian_tail {v z α : ℝ} (hv : 0 < v) (hz : cdf (gaussianReal 0 1) z = 1 - α) :
     (gaussianReal (0 + z * √v) v.toNNReal).real (Set.Iio 0) = α := by
-  set τ := √v with hτ_def
-  have hτ : 0 < τ := Real.sqrt_pos.2 hv
-  have hmap : (gaussianReal 0 1).map (fun x => τ * x + (0 + z * τ)) =
-      gaussianReal (0 + z * τ) v.toNNReal := by
-    rw [show (fun x => τ * x + (0 + z * τ)) = (· + (0 + z * τ)) ∘ (τ * ·) from rfl,
-      ← Measure.map_map (measurable_add_const _) (measurable_const_mul τ),
-      gaussianReal_map_const_mul, gaussianReal_map_add_const, mul_zero, zero_add]
-    congr 1
-    ext
-    simp only [mul_one, NNReal.coe_mk, Real.coe_toNNReal _ hv.le, hτ_def, Real.sq_sqrt hv.le]
-  rw [← hmap, map_measureReal_apply (by fun_prop) measurableSet_Iio]
-  have hpre : (fun x => τ * x + (0 + z * τ)) ⁻¹' Set.Iio 0 = Set.Iio (-z) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_Iio, zero_add]
-    constructor
-    · intro h
-      nlinarith
-    · intro h
-      nlinarith
-  rw [hpre, gaussian_Iio_neg, hz]
+  have hv' : v.toNNReal ≠ 0 := by simpa using hv
+  have hns : NullSingletonClass (gaussianReal (0 + z * √v) v.toNNReal) :=
+    nullSingletonClass_gaussianReal hv'
+  have hτ : √v ≠ 0 := (Real.sqrt_pos.2 hv).ne'
+  have harg : (0 - (0 + z * √v)) / √(v.toNNReal : ℝ) = -z := by
+    rw [Real.coe_toNNReal _ hv.le]
+    field_simp
+    ring
+  rw [measureReal_def, measure_congr Iio_ae_eq_Iic, ← measureReal_def, ← cdf_eq_real,
+    cdf_gaussianReal_eq_std _ _ hv', harg, cdf_gaussianReal_neg, hz]
   ring
 
 /-- The upper confidence bound `Δ̂ + z τ̂ / √N` on the sampling space. -/
@@ -1361,7 +1332,7 @@ private theorem tendsto_reject_sub_cdf {pY : I} {n₁ n₂ : ℕ → ℕ} {lam :
         √(distVar π pY lam) - z = -z := fun k => by
       rw [h]
       simp
-    simp_rw [harg, gaussian_cdf_neg]
+    simp_rw [harg, cdf_gaussianReal_neg]
     simpa using hP.sub_const (1 - cdf (gaussianReal 0 1) z)
   · have hP := (tendsto_reject_of_ne hS hΔ ε z).1 h
     have harg : Tendsto (fun k => √((n₁ k : ℝ) + n₂ k) * (ε - diseqDist π pY) /
