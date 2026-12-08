@@ -32,17 +32,17 @@ open Filter
 
 namespace WantedExt.Statistics.CircleEmbedding
 
-private noncomputable def circlePoint {n : ℕ} (i : Fin n) : ℂ :=
+noncomputable def circlePoint {n : ℕ} (i : Fin n) : ℂ :=
   let θ := 2 * Real.pi * i.val / n
   ⟨Real.cos θ, Real.sin θ⟩
 
-private def cyclicSeparation {n : ℕ} (i j : Fin n) : ℕ :=
+def cyclicSeparation {n : ℕ} (i j : Fin n) : ℕ :=
   let gap := max i.val j.val - min i.val j.val
   min gap (n - gap)
 
-private noncomputable def studentWeight (x y : ℂ) : ℝ := (1 + dist x y ^ 2)⁻¹
+noncomputable def studentWeight (x y : ℂ) : ℝ := (1 + dist x y ^ 2)⁻¹
 
-private noncomputable def objective {n : ℕ} (k : ℕ) (y : Fin n → ℂ) : ℝ :=
+noncomputable def objective {n : ℕ} (k : ℕ) (y : Fin n → ℂ) : ℝ :=
   let pairs := (Finset.univ : Finset (Fin n × Fin n)).filter fun p => p.1 ≠ p.2
   let z := ∑ p ∈ pairs, studentWeight (y p.1) (y p.2)
   ∑ p ∈ pairs, if cyclicSeparation p.1 p.2 ≤ k then
