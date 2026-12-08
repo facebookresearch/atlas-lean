@@ -18,13 +18,15 @@ $$
 
 with bandwidth $h = 2/\beta$. That is, softmax attention on the unit sphere is identically the **Nadaraya–Watson kernel smoother** with Gaussian kernel $K$. More generally, without equal key norms, softmax attention is a kernel smoother with the exponential kernel $K(q, k) = e^{\beta \langle q, k \rangle}$ (Tsai et al., 2019; used by Collins et al., 2024 to analyze in-context nonparametric regression).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Softmax](../softmax-attention-basics/softmax.md)
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 - [Attention weights](../softmax-attention-basics/attention-weights.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Softmax](../softmax-attention-basics/softmax.md)
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
