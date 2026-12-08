@@ -387,8 +387,8 @@ relations along $e$: $X$ and $Y$ are d-separated by $Z$ in the first network exa
 $e(Y)$ are d-separated by $e(Z)$ in the second.
 
 Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
-1990*, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation formulation
-along a relabelling); arXiv:1304.1108. -/
+1990*, §2, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation
+formulation along a relabeling); arXiv:1304.1108. -/
 theorem BayesNet.markovEquivalent_iff_dSeparated_iff {n : ℕ} (b : BayesNet α n)
     (b' : BayesNet β n) (e : Fin n ≃ Fin n) :
     ((∀ i j, b.Adj i j ↔ b'.Adj (e i) (e j)) ∧
