@@ -13,13 +13,13 @@ $$\pi_U(P_K) \le \pi_U(P_{K-1}) \le \cdots \le \pi_U(P_0) = \pi_U,$$
 
 so the derived policy never increases the undesirable stationary mass. MFPT and SSD carry no such guarantee, because their independently chosen one-row changes interact.
 
-## Depends on
-
-- [Stationary distribution of a rank-one perturbed gene network chain](stationary-distribution-of-a-rank-one-perturbed-gene-network-chain.md)
-
 ## Expansion
 
 Each CSSD step is a single-row (rank-one) perturbation of the current matrix, so the exact new stationary distribution and fundamental matrix follow from the rank-one update formulas, and the step is accepted only when the exact undesirable mass decreases; induction on $k$ gives monotonicity. The SSD and MFPT policies cost $O(2^n)$ decisions with one analytic evaluation each, while CSSD trades extra iterations for the guarantee; all avoid the $O(2^{2^n})$ search over policies and the cost-function tuning of discounted dynamic programming.
+
+Statement prerequisites:
+
+- [Stationary distribution of a rank-one perturbed gene network chain](stationary-distribution-of-a-rank-one-perturbed-gene-network-chain.md)
 
 ## Sources
 
