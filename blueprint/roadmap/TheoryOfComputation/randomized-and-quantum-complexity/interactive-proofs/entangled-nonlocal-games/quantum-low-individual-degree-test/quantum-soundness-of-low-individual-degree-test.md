@@ -17,4 +17,4 @@ The test with $k = 1$ is the two-prover tensor code test for the $m$-fold tensor
 
 ## Sources
 
-- Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, "MIP* = RE", accepted version, arXiv:2001.04383v4, 2026, Theorem 7.8 and its proof.
+- Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, "MIP* = RE", arXiv:2001.04383v4, 2026, Theorem 7.8 and its proof. The source is a preprint; no published version is listed.
