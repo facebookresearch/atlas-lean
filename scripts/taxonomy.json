@@ -2201,6 +2201,7 @@
   "WantedExt/ComputerScience/ConfusionCountsWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Bayes classifier"},
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},
+  "WantedExt/ComputerScience/CopyingCollectionWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Garbage collection"},
   "WantedExt/ComputerScience/CounterStatefulMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
   "WantedExt/ComputerScience/CovariateShiftRiskWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Target prediction loss from source covariate weights"},
   "WantedExt/ComputerScience/CutsRespectingSpanningTreeWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},

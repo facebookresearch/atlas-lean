@@ -9,7 +9,9 @@ Let a heap $(H, \to, R)$ with roots be as in [correctness of the mark phase](cor
 
 **Proof sketch.** Cells before the scan pointer are *black*, with all pointers into to-space; cells between scan and next are *gray*, copied but not yet scanned. Each reachable cell is copied exactly once, because a forwarding pointer records its copy; only cells reached by following pointers from copied cells are copied, so only reachable cells are copied; and when scan meets next, the set of copied cells contains the roots and is closed under successors, as in the [mark phase](correctness-of-the-mark-phase.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Correctness of the mark phase](correctness-of-the-mark-phase.md)
 
