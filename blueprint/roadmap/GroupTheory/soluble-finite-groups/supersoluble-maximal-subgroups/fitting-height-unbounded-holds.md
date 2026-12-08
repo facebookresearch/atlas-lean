@@ -1,4 +1,4 @@
-# Moretó: soluble groups in Kourovka 19.55 have unbounded Fitting height
+# Kourovka Problem 19.55(b) on unbounded Fitting height, as a statement
 
 For every natural
 number $h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in
