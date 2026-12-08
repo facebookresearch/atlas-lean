@@ -11,11 +11,13 @@ $$\tau(p) = \frac{1}{\delta} \Bigl[ 1 - \Bigl(\frac{p}{\underline p}\Bigr)^{a} \
 
 which is strictly increasing and strictly concave on $[\underline p, 1)$, with $\tau(p) \to 1/\delta$ as $p \to 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about a boundary value problem for real functions; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 The proof uses the general solution of the homogeneous equation in Moscarini's Appendix (p. 508).
 

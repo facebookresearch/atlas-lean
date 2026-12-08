@@ -15,3 +15,6 @@ Theory of the cross-sectional distribution of wealth and income: when the tails 
 - [Endogenous returns to human capital](endogenous-returns-to-human-capital/README.md)
 - [Knowledge spillovers and inequality](knowledge-spillovers-and-inequality/README.md)
 - [Occupational mobility with heterogeneous education costs](occupational-mobility-with-heterogeneous-education-costs/README.md)
+- [Tenure Diffusion](tenure-diffusion.md)
+- [Tenure Exponent](tenure-exponent.md)
+- [Tenure Closed Form](tenure-closed-form.md)
