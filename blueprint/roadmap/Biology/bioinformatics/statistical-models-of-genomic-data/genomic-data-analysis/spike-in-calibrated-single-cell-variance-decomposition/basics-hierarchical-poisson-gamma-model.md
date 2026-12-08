@@ -8,13 +8,16 @@ independently, with mutually independent random effects
 
 $$\nu_j \mid s_j, \theta \sim \mathrm{Gamma}\big(1/\theta,\ 1/(s_j\theta)\big), \qquad \rho_{ij} \mid \delta_i \sim \mathrm{Gamma}(1/\delta_i,\ 1/\delta_i)$$
 
-(shape–rate parametrization), so $\mathbb{E}\nu_j = s_j$, $\mathrm{Var}\,\nu_j = s_j^2\theta$, $\mathbb{E}\rho_{ij} = 1$, $\mathrm{Var}\,\rho_{ij} = \delta_i$. The single hyperparameter $\theta$ quantifies unexplained technical noise shared by all genes; the gene-specific $\delta_i$ quantify biological cell-to-cell over-dispersion.
+(shape–rate parametrization), so $\mathbb{E}\nu_j = s_j$, $\mathrm{Var}\,\nu_j = s_j^2\theta$, $\mathbb{E}\rho_{ij} = 1$, $\mathrm{Var}\,\rho_{ij} = \delta_i$. The single hyperparameter $\theta$ quantifies unexplained technical noise shared by all genes; the gene-specific $\delta_i$ quantify biological cell-to-cell over-dispersion. Assume $q_0 \le q$ with $q > 0$ and $n > 0$; $\mu_i > 0$, $\phi_j > 0$, $s_j > 0$, $\theta > 0$ and $\delta_i > 0$; all $X_{ij}$, $\nu_j$ and $\rho_{ij}$ are measurable.
 
 **Proposition.** Writing $I_i = \mathbf 1[i \le q_0]$ and $m_{ij} = \phi_j^{I_i} s_j \mu_i$, the marginal moments (random effects integrated out) are
 
 $$\mathbb{E}(X_{ij}) = m_{ij}, \qquad \mathrm{Var}(X_{ij}) = m_{ij} + \theta\, m_{ij}^2 + I_i\, \delta_i(\theta + 1)\, m_{ij}^2 .$$
 
-For spike-in genes the marginal law is negative binomial with mean $s_j\mu_i$ and dispersion $\theta$.
+For spike-in genes the marginal law is negative binomial with mean $s_j\mu_i$ and dispersion $\theta$ (size $1/\theta$).
+
+Sources:
+- Vallejos CA, Marioni JC, Richardson S, "BASiCS: Bayesian Analysis of Single-Cell Sequencing Data" (2015), Materials and Methods, "The BASiCS model", Equations (1)–(5), https://doi.org/10.1371/journal.pcbi.1004333, PMCID PMC4480965.
 
 ## Expansion
 
