@@ -10,14 +10,6 @@ $$
 
 Here the indicator is one if the membership condition holds and zero otherwise. The union of all rows is unchanged. This is a change in the observational unit, not a correction for missing detections.
 
-## Why the count changes
-
-A family that occurred in neither, one or both of the original rows contributes zero, one or two to the old numerator, respectively. Its new contribution is zero, one or one. All other rows contribute as before. The denominator loses one regardless of the label. Membership in the pooled union means exactly membership in at least one original row.
-
-## Exercise
-
-Pool $\{u,v\}$ and $\{v,w\}$ in a three-row collection with remaining row $\{v,x\}$. The fraction for u rises from $1/3$ to $1/2$; the fraction for v stays one. If pooling meant intersection instead, u would vanish from the pooled row, so the stated rule would fail.
-
 ## Expansion
 
 Statement prerequisites:
