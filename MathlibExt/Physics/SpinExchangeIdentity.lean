@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Basic.Complex.Basic
 
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -101,17 +102,6 @@ private theorem pauli_entry (a b c d : Fin 2) :
       2 * (if c = b ∧ a = d then 1 else 0) - (if a = b ∧ c = d then 1 else 0) := by
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
     simp [Fin.sum_univ_succ, Complex.I_mul_I] <;> ring
-
-private theorem span_eigen (A : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) (c : ℂ)
-    (s : Set (Fin 2 × Fin 2 → ℂ)) (h : ∀ x ∈ s, A *ᵥ x = c • x)
-    (x : Fin 2 × Fin 2 → ℂ) (hx : x ∈ Submodule.span ℂ s) : A *ᵥ x = c • x := by
-  induction hx using Submodule.span_induction with
-  | mem x hx => exact h x hx
-  | zero => simp
-  | add x y _ _ hx hy => simp [Matrix.mulVec_add, hx, hy, smul_add]
-  | smul a x _ hx =>
-    rw [Matrix.mulVec_smul, hx]
-    exact smul_comm a c x
 
 private theorem site_exchange (N : ℕ) (σ : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ)
     (hσ : ∀ a b c d : Fin 2, (∑ q, σ q a b * σ q c d) =
@@ -347,25 +337,32 @@ public theorem spin_exchange_identity (ħ : ℝ) (P : Matrix (Fin 2 × Fin 2) (F
       ring_nf <;> simp [Complex.I_sq] <;> ring
   have hsym : ∀ x ∈ Sym, P *ᵥ x = x := by
     intro x hx
-    have hg : ∀ x ∈ ({tp up up, tp dn dn, tp up dn + tp dn up} :
-        Set (Fin 2 × Fin 2 → ℂ)), P *ᵥ x = (1 : ℂ) • x := by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl | rfl
-      · simpa only [one_smul] using hP up up
-      · simpa only [one_smul] using hP dn dn
-      · simp only [Matrix.mulVec_add, one_smul]
+    have hg : Set.EqOn P.mulVecLin
+        ((1 : ℂ) • LinearMap.id : (Fin 2 × Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 × Fin 2 → ℂ))
+        ({tp up up, tp dn dn, tp up dn + tp dn up} : Set (Fin 2 × Fin 2 → ℂ)) := by
+      intro y hy
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+      rcases hy with rfl | rfl | rfl
+      · simpa [Matrix.mulVecLin_apply] using hP up up
+      · simpa [Matrix.mulVecLin_apply] using hP dn dn
+      · simp only [map_add, Matrix.mulVecLin_apply, LinearMap.id_apply, one_smul]
         rw [hP up dn, hP dn up]
         exact add_comm _ _
-    simpa only [one_smul] using span_eigen P 1 _ hg x hx
+    have h := LinearMap.eqOn_span hg hx
+    simpa [Matrix.mulVecLin_apply] using h
   have hanti : ∀ x ∈ Anti, P *ᵥ x = (-1 : ℂ) • x := by
     intro x hx
-    apply span_eigen P (-1) _ _ x hx
-    intro y hy
-    rcases Set.mem_singleton_iff.mp hy with rfl
-    rw [Matrix.mulVec_sub, hP up dn, hP dn up]
-    simp only [neg_one_smul, neg_sub]
-    rfl
+    have hg : Set.EqOn P.mulVecLin
+        ((-1 : ℂ) • LinearMap.id : (Fin 2 × Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 × Fin 2 → ℂ))
+        ({tp up dn - tp dn up} : Set (Fin 2 × Fin 2 → ℂ)) := by
+      intro y hy
+      rcases Set.mem_singleton_iff.mp hy with rfl
+      simp only [Matrix.mulVecLin_apply, LinearMap.smul_apply, LinearMap.id_apply]
+      rw [Matrix.mulVec_sub, hP up dn, hP dn up]
+      simp only [neg_one_smul, neg_sub]
+      rfl
+    have h := LinearMap.eqOn_span hg hx
+    simpa [Matrix.mulVecLin_apply] using h
   have hdim : Module.finrank ℂ Sym = 3 := by
     let b : Fin 3 → Fin 2 × Fin 2 → ℂ := ![tp up up, tp dn dn, tp up dn + tp dn up]
     have hb : LinearIndependent ℂ b := by
