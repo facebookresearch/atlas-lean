@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem283Wanted
 
-/-! Source record `UM-00002030-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-283`), CC BY 4.0. -/
 /-- For every integer polynomial `p` with positive leading coefficient such that no integer `d ≥ 2`
 divides `p n` for every `n ≥ 1`, every sufficiently large integer `m` equals `∑ n ∈ s, p n` for
 some finite set `s` of positive integers with `∑ n ∈ s, 1 / n = 1`. -/
