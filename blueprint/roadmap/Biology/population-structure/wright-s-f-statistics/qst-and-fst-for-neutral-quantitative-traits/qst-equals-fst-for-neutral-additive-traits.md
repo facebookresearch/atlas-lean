@@ -18,13 +18,6 @@ $$Q_{ST} := \frac{V_B}{V_B + 2V_W} = F_{ST}.$$
 
 If $A = 0$, then $V_B = V_W = 0$ and $Q_{ST}$ is undefined.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
-- [Multilocus additive genetic variance](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/multi-add-var.md)
-
 ## Sources
 
 - N. A. Rosenberg, M. D. Edge, J. K. Pritchard and M. W. Feldman, Interpreting polygenic scores, polygenic adaptation, and human phenotypic differences, *Evol. Med. Public Health* 2019 (2019), 26–34, <https://doi.org/10.1093/emph/eoy036>, PMCID PMC6393779 (section "Polygenic adaptation: the null expectation").
