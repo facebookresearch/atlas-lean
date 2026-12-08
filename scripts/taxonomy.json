@@ -2661,6 +2661,7 @@
   "WantedExt/Physics/StokesFlowSphereWanted": {"to": "Physics/fluid-mechanics", "title": "Stokes settling velocity"},
   "WantedExt/Physics/StormerVerletHarmonicOscillatorWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Numerical integration of oscillators"},
   "WantedExt/Physics/StrouhalNumberWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
+  "WantedExt/Physics/SymmetricTrimDecouplingWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Six-degree-of-freedom flight dynamics, trim and linearization"},
   "WantedExt/Physics/SymmetricTwoStateDecayWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/TangentPointRotationCurveWanted": {"to": "Physics/classical-mechanics/gravitation-and-orbits", "title": "Gravitation and orbits"},
   "WantedExt/Physics/TemperatureIntervalsWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Heat integration"},
