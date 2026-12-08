@@ -25644,6 +25644,7 @@
   "WantedExt/Biology/InverseInstantaneousCoalescenceRateWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
   "WantedExt/Biology/InvertedDirichletWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, drives, and polygenic adaptation"},
   "WantedExt/Biology/IonEquationsWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Cell volume and pump–leak models", "folder": "cell-volume-and-pump-leak"},
+  "WantedExt/Biology/IrredundantCommonSubwordsWanted": {"to": "Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity", "title": "External-memory BWT and LCP construction"},
   "WantedExt/Biology/JacobianFactorizationThresholdWanted": {"to": "Biology/epidemiology/fractional-spatial-and-discrete-sir-type-models", "title": "Deterministic compartmental models"},
   "WantedExt/Biology/JointAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/KermackMcKendrickDoseThresholdWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Separable heterogeneity in Kermack–McKendrick models", "folder": "separable-heterogeneity-in-kermack-mckendrick-models"},
