@@ -24,8 +24,6 @@ $$
 G_2(\eta)\psi = |D|(\eta |D|(\eta |D|\psi)) - \frac{1}{2}|D|^2(\eta^2 |D|\psi) - \frac{1}{2}|D|(\eta^2 |D|^2 \psi).
 $$
 
-Note that for any constant vertical shift $\eta \equiv c$, both $G_1(c) = 0$ and $G_2(c) = 0$, reflecting translation invariance in infinite depth.
-
 ## Depends on
 
 - [Dirichlet–Neumann operator for a free-surface fluid domain](dirichlet-neumann-operator-for-fluid-domains.md)

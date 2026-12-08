@@ -14,7 +14,7 @@ $$
 \mathrm{i}\frac{\partial A}{\partial T} - \frac{\omega_0}{8 k_0^2} \frac{\partial^2 A}{\partial X^2} - \frac{1}{2} \omega_0 k_0^2 |A|^2 A = 0.
 $$
 
-Because both the dispersive coefficient $p = -\omega_0/(8 k_0^2) < 0$ and the cubic nonlinear coefficient $q = -\frac{1}{2}\omega_0 k_0^2 < 0$ have the same sign ($p q = \omega_0^2 / 16 > 0$), the equation is of **focusing type**, reproducing the deep-water Stokes frequency shift $\omega = \omega_0(1 + \frac{1}{2} k_0^2 |\varepsilon A|^2)$ and sideband instability of constant-amplitude plane waves.
+The equation is of **focusing type**.
 
 ## Depends on
 

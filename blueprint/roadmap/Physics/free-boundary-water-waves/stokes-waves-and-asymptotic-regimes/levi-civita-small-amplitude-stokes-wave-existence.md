@@ -14,8 +14,6 @@ $$
 c_\varepsilon = c_0 \left( 1 + \frac{1}{2}\varepsilon^2 + O(\varepsilon^4) \right), \qquad \omega_\varepsilon = k c_\varepsilon = \omega_0 \left( 1 + \frac{1}{2} \varepsilon^2 + O(\varepsilon^4) \right).
 $$
 
-In particular, finite-amplitude deep-water gravity waves travel strictly faster than infinitesimal waves of the same wavenumber, with positive Stokes frequency-shift coefficient $\frac{1}{2}\omega_0 k^2$.
-
 ## Depends on
 
 - [Periodic traveling Stokes waves](periodic-traveling-stokes-waves.md)

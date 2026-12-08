@@ -16,10 +16,6 @@ $$
 
 where $\mathbf{n} = (-\nabla_x \eta, 1) / \sqrt{1 + |\nabla_x \eta|^2}$ is the upward unit normal to the free surface.
 
-## Remarks
-
-By Green's first identity, $G(\eta)$ is symmetric and positive semidefinite on its domain in $L^2(\mathbb{R}^d)$, with $\int_{\mathbb{R}^d} \psi \, G(\eta)\psi \, dx = \int_{\Omega_\eta} |\nabla_{x,y}\Phi|^2 \, dx \, dy \ge 0$. At the flat equilibrium $\eta \equiv 0$ over a flat bottom $y = -h$ (or infinite depth), $G(0)$ is the Fourier multiplier with symbol $|k|\tanh(h|k|)$ (or $|k|$), matching the linearized dispersion relation $\omega^2 = g|k|\tanh(h|k|)$ (Lannes 2013, Chapter 3).
-
 ## Depends on
 
 - [Irrotational free-boundary Euler water-wave system](incompressible-euler-free-boundary-water-waves.md)
