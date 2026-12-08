@@ -53264,6 +53264,7 @@
 "Cslib.Probabilistic.MarkovDecisionProcessWanted.MDP": "b19060ea3da4d704",
 "Cslib.Probabilistic.MarkovDecisionProcessWanted.adversary_induced_chain_exists": "6054322800218bc1",
 "Cslib.Probabilistic.MarkovDecisionProcessWanted.weight": "6b675ee1cb1eedfc",
+"Cslib.Probabilistic.RegularSafetyPropertyWanted.regular_safety_property": "32b1e0e39adf3cb5",
 "Cslib.ProbabilisticCounterMachinesWanted.PolynomialWeight": "c004ffb699975c49",
 "Cslib.ProbabilisticCounterMachinesWanted.WeightData": "ad85951215cacd2d",
 "Cslib.ProbabilisticCounterMachinesWanted.probabilisticCounterMachineChain": "10f4210c47d55b96",
