@@ -284,8 +284,8 @@ private theorem matrix_separation (n : ℕ) (a b c d A B U L : Fin n → ℝ)
       (Sum.elim U L) hP hDP' (Sum.inr i)
 
 /-- **Scale separation of local excitatory–inhibitory eigenvalues** (Li and Wang 2022,
-Proposition 1, disconnected areas). Let the diagonal blocks of `D` satisfy, for small positive
-`ε`: `D_II` has strictly negative diagonal entries bounded and bounded away from `0`
+Proposition 1, disconnected areas). Assume `0 < n`. Let the diagonal blocks of `D` satisfy, for
+small positive `ε`: `D_II` has strictly negative diagonal entries bounded and bounded away from `0`
 uniformly in `ε` (`hII`); `D_IE` has diagonal entries bounded and bounded away from `0`
 uniformly in `ε` (`hIE`); `D_EE = O(ε)` (`hEE`); `D_EI = O(ε)` (`hEI`). Then there are
 diagonals `A`, `B`, `lamU`, `lamL` with `A = -D_EI D_II⁻¹ + O(ε²)`,
