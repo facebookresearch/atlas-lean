@@ -47,9 +47,9 @@ with `p < q` in `ℚ ∪ {-∞, +∞}`: the bounded intervals `Set.Ioo p q`, the
   `(ℚ \ K, K)` are splits of `ℱ`.
 * `not_hasAtMostOrbits_splitSet`, `not_orbitFinite_splitSet`: the set of splits of `ℱ` has
   infinitely many orbits, so it is not orbit-finite.
-* `orbitFinite_family_and_not_orbitFinite_splitSet`: the conjunction of the above — an
-  invariant, orbit-finite family with finitely supported members whose splits are not
-  orbit-finite.
+* `orbitFinite_family_and_not_orbitFinite_splitSet`: the conjunction of invariance under
+  `ℚ ≃o ℚ`, the five-orbit bound on `family`, supports of size at most `2` for its members, and
+  non-orbit-finiteness of `splitSet family`.
 
 The paper states that Example 8 arises from Example 4 via the translation in the proof of
 Theorem 1; that derivation is commentary and is not formalized here.
@@ -66,22 +66,16 @@ namespace Cslib.Nominal.SplitExamples.Rationals
 
 open scoped Pointwise
 
-/-- An order automorphism acts on a rational by evaluation. -/
-theorem smul_def (π : ℚ ≃o ℚ) (q : ℚ) : π • q = π q := rfl
-
-/-- An order automorphism acts on a set of rationals by taking the image. -/
-theorem smul_set_eq_image (π : ℚ ≃o ℚ) (s : Set ℚ) : π • s = π '' s := rfl
-
-/-- The family `ℱ` of Example 8: singletons `{q}`, bounded open intervals `(p, q)` with `p < q`,
-open rays `(p, +∞)` and `(-∞, q)`, and the whole line `(-∞, +∞)`. Each disjunct is one orbit
-under order automorphisms. -/
+/-- The family of subsets of `ℚ` consisting of singletons `{q}`, bounded open intervals `(p, q)`
+with `p < q`, open rays `(p, +∞)` and `(-∞, q)`, and `Set.univ`. -/
 def family : Set (Set ℚ) :=
   {F | (∃ q : ℚ, F = {q}) ∨ (∃ p q : ℚ, p < q ∧ F = Set.Ioo p q) ∨ (∃ p : ℚ, F = Set.Ioi p) ∨
     (∃ q : ℚ, F = Set.Iio q) ∨ F = Set.univ}
 
 /-- `ℱ` is invariant under order automorphisms of `ℚ`. -/
 theorem smul_mem_family (π : ℚ ≃o ℚ) {F : Set ℚ} (hF : F ∈ family) : π • F ∈ family := by
-  rw [smul_set_eq_image]
+  rw [← Set.image_smul]
+  change (fun x => π x) '' F ∈ family
   rcases hF with ⟨q, rfl⟩ | ⟨p, q, hpq, rfl⟩ | ⟨p, rfl⟩ | ⟨q, rfl⟩ | rfl
   · exact Or.inl ⟨π q, Set.image_singleton⟩
   · exact Or.inr (Or.inl ⟨π p, π q, π.lt_iff_lt.mpr hpq, π.image_Ioo p q⟩)
@@ -113,8 +107,7 @@ theorem exists_apply_eq_pair {p q p' q' : ℚ} (h : p < q) (h' : p' < q') :
     field_simp
     ring
 
-/-- `ℱ` has at most five orbits, with representatives `{0}`, `(0, 1)`, `(0, +∞)`, `(-∞, 0)`
-and `(-∞, +∞)`. -/
+/-- `family` has at most five orbits under `ℚ ≃o ℚ`. -/
 theorem hasAtMostOrbits_family : HasAtMostOrbits (ℚ ≃o ℚ) family 5 := by
   classical
   refine ⟨{{0}, Set.Ioo 0 1, Set.Ioi 0, Set.Iio 0, Set.univ}, Finset.card_le_five, ?_, ?_⟩
@@ -148,17 +141,16 @@ theorem hasAtMostOrbits_family : HasAtMostOrbits (ℚ ≃o ℚ) family 5 := by
     · exact ⟨Set.univ, by simp, 1, one_smul _ _⟩
 
 open Classical in
-/-- An invariant separating the five orbits of `ℱ`: finiteness, boundedness below, and
-boundedness above. -/
+/-- Boolean triple recording whether `F : Set ℚ` is finite, bounded below, and bounded above. -/
 noncomputable def kind (F : Set ℚ) : Bool × Bool × Bool :=
   (decide F.Finite, decide (BddBelow F), decide (BddAbove F))
 
 /-- `kind` is invariant under order automorphisms. -/
 theorem kind_smul (π : ℚ ≃o ℚ) (F : Set ℚ) : kind (π • F) = kind F := by
-  rw [kind, kind, smul_set_eq_image, Set.finite_image_iff π.injective.injOn, π.bddBelow_image,
-    π.bddAbove_image]
+  have hf : π • F = π '' F := rfl
+  rw [kind, kind, hf, Set.finite_image_iff π.injective.injOn, π.bddBelow_image, π.bddAbove_image]
 
-/-- `ℱ` has exactly five orbits: no four orbits cover it. -/
+/-- Four orbits under `ℚ ≃o ℚ` do not cover `family`. -/
 theorem not_hasAtMostOrbits_family_four : ¬HasAtMostOrbits (ℚ ≃o ℚ) family 4 := by
   intro h
   have hcard := h.card_le_of_invariant kind kind_smul
@@ -179,7 +171,7 @@ theorem not_hasAtMostOrbits_family_four : ¬HasAtMostOrbits (ℚ ≃o ℚ) famil
     · refine ⟨Set.univ, Or.inr (Or.inr (Or.inr (Or.inr rfl))), ?_⟩
       simp [kind, Set.infinite_univ, not_bddBelow_univ, not_bddAbove_univ]
 
-/-- Every member of `ℱ` is supported by the (at most two) finite endpoints of the interval. -/
+/-- Every member of `family` has a support of cardinality at most `2` under `ℚ ≃o ℚ`. -/
 theorem exists_support_family {F : Set ℚ} (hF : F ∈ family) :
     ∃ S : Finset ℚ, S.card ≤ 2 ∧ MulAction.Supports (ℚ ≃o ℚ) (S : Set ℚ) F := by
   rcases hF with ⟨q, rfl⟩ | ⟨p, q, -, rfl⟩ | ⟨p, rfl⟩ | ⟨q, rfl⟩ | rfl
@@ -255,7 +247,8 @@ theorem lt_upperEnd {x q : ℚ} (hq : q ∈ upperEnd K x) : x < q := by
     exact (Finset.mem_filter.mp (Finset.min'_mem _ h)).2
   · simp at hq
 
-/-- Every rational lies in the gap of `K` determined by its own neighbours in `K`. -/
+/-- Every rational lies strictly between its lower and upper neighbours in `K`, with either
+missing bound interpreted as unbounded. -/
 theorem mem_ivl_self (x : ℚ) : x ∈ ivl (lowerEnd K x) (upperEnd K x) :=
   ⟨fun _ hp => lowerEnd_lt K hp, fun _ hq => lt_upperEnd K hq⟩
 
@@ -288,8 +281,8 @@ theorem upperEnd_mem (x : ℚ) : upperEnd K x ∈ insert none (K.image some) := 
       (Finset.mem_image_of_mem some (Finset.mem_filter.mp (Finset.min'_mem _ h)).1)
   · exact Finset.mem_insert_self _ _
 
-/-- The complement of a finite set `K` is a finite union of members of `ℱ`: the open intervals
-between consecutive elements of `K ∪ {-∞, +∞}`. -/
+/-- The complement of any finite set `K : Finset ℚ` is a union of a finite subfamily of
+`family`. -/
 theorem exists_finset_biUnion_eq_compl :
     ∃ 𝒱 : Finset (Set ℚ), (↑𝒱 : Set (Set ℚ)) ⊆ family ∧ ⋃ F ∈ 𝒱, F = (↑K : Set ℚ)ᶜ := by
   classical
@@ -312,8 +305,8 @@ theorem exists_finset_biUnion_eq_compl :
           fun p hp q hq => (lowerEnd_lt K hp).trans (lt_upperEnd K hq),
           fun k hk => notMem_ivl K hxK hk⟩, rfl⟩, mem_ivl_self K x⟩
 
-/-- **Example 8**: for every finite `K ⊆ ℚ`, `(K, ℚ \ K)` is a split of `ℱ`. -/
-theorem isSplit_finset : IsSplit family (↑K : Set ℚ) (↑K : Set ℚ)ᶜ := by
+-- Helper: for every `K : Finset ℚ`, `(K, Kᶜ)` is a split of `family`.
+private theorem isSplit_finset : IsSplit family (↑K : Set ℚ) (↑K : Set ℚ)ᶜ := by
   classical
   refine ⟨Set.union_compl_self _, disjoint_compl_right, ⟨K.image fun q => ({q} : Set ℚ), ?_, ?_⟩,
     exists_finset_biUnion_eq_compl K⟩
@@ -326,12 +319,18 @@ theorem isSplit_finset : IsSplit family (↑K : Set ℚ) (↑K : Set ℚ)ᶜ := 
 
 end Cover
 
-/-- **Example 8**: for every finite `K ⊆ ℚ`, `(K, ℚ \ K)` is a split of `ℱ`. -/
+/-- **Finite subsets of `ℚ` induce splits.** For every finite set `K ⊆ ℚ`, `(K, Kᶜ)` is a split of
+`family`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 8. -/
 theorem isSplit_of_finite {K : Set ℚ} (hK : K.Finite) : IsSplit family K Kᶜ := by
   have h := isSplit_finset hK.toFinset
   rwa [hK.coe_toFinset] at h
 
-/-- **Example 8**: for every finite `K ⊆ ℚ`, `(ℚ \ K, K)` is a split of `ℱ`. -/
+/-- **Cofinite subsets of `ℚ` induce splits.** For every finite set `K ⊆ ℚ`, `(Kᶜ, K)` is a split
+of `family`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 8. -/
 theorem isSplit_compl_of_finite {K : Set ℚ} (hK : K.Finite) : IsSplit family Kᶜ K :=
   (isSplit_of_finite hK).symm
 
@@ -341,9 +340,10 @@ theorem isSplit_compl_of_finite {K : Set ℚ} (hK : K.Finite) : IsSplit family K
 theorem smul_splitSet_family (π : ℚ ≃o ℚ) : π • splitSet family = splitSet family :=
   smul_splitSet (fun g _ hF => smul_mem_family g hF) π
 
-/-- **Example 8**: the splits of `ℱ` have infinitely many orbits under order automorphisms. The
-size of the first component is invariant, and every size `n` occurs, for the split
-`({0, …, n - 1}, ℚ \ {0, …, n - 1})`. -/
+/-- **No finite orbit bound on splits over `(ℚ, ≤)`.** No finite number `l` of `ℚ ≃o ℚ`-orbits
+covers `splitSet family`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 8. -/
 theorem not_hasAtMostOrbits_splitSet (l : ℕ) :
     ¬HasAtMostOrbits (ℚ ≃o ℚ) (splitSet family) l := by
   refine not_hasAtMostOrbits_of_infinite_image (fun p : Set ℚ × Set ℚ => p.1.ncard)
@@ -355,14 +355,18 @@ theorem not_hasAtMostOrbits_splitSet (l : ℕ) :
     rw [Set.ncard_coe_finset]
     simp [K]⟩
 
-/-- **Example 8**: the set of splits of `ℱ` is not orbit-finite. -/
+/-- **Splits of the rational interval family are not orbit-finite.** Under `ℚ ≃o ℚ`,
+`splitSet family` is not orbit-finite.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 8. -/
 theorem not_orbitFinite_splitSet : ¬OrbitFinite (ℚ ≃o ℚ) ℚ (splitSet family) :=
   not_orbitFinite_of_forall_not_hasAtMostOrbits not_hasAtMostOrbits_splitSet
 
-/-- **Example 8** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): over the ordered atoms `(ℚ, ≤)`,
-the family `ℱ` is invariant, has at most five orbits, and has members supported by at most two
-atoms, yet its set of splits is not orbit-finite. So the conclusion of Lemma 1 fails for
-`(ℚ, ≤)`. -/
+/-- **Failure of split orbit-finiteness over `(ℚ, ≤)`.** Under `ℚ ≃o ℚ`, `family` is invariant,
+has at most five orbits, and has members with supports of size at most `2`, while `splitSet family`
+is not orbit-finite.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 8. -/
 theorem orbitFinite_family_and_not_orbitFinite_splitSet :
     (∀ (π : ℚ ≃o ℚ) {F : Set ℚ}, F ∈ family → π • F ∈ family) ∧
       HasAtMostOrbits (ℚ ≃o ℚ) family 5 ∧

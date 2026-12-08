@@ -54,9 +54,10 @@ its family `𝒰 = {D_{a₁,a₂}, …, D_{aₙ₋₁,aₙ}, E_{a₁,aₙ}}` is 
   union of the remaining members is not the first component of any split of `ℱ`.
 * `isSplit_sUnion_diff_chain_two`, `isSplit_sUnion_diff_chain_two'`: for `n = 2`, removing
   either member of `chain a 2 = {D_{a₁,a₂}, E_{a₁,a₂}}` leaves the other, which is the first
-  component of a split (`(E_{a₁,a₂}, D_{a₁,a₂})` or `(D_{a₁,a₂}, E_{a₁,a₂})`). So this strong
-  form of minimality holds exactly for `n ≥ 3`, while plain minimality
-  (`chain_mem_minimalCovers`) holds for all `n ≥ 2`.
+  component of a split (`(E_{a₁,a₂}, D_{a₁,a₂})` or `(D_{a₁,a₂}, E_{a₁,a₂})`). Section 6.1,
+  Example 7 states the strong deletion property without excluding `n = 2`; this boundary exception
+  is a correction proved here, while plain cover minimality (`chain_mem_minimalCovers`) holds for
+  all `n ≥ 2`.
 
 ## References
 
@@ -101,8 +102,10 @@ theorem empty_notMem_disagreeSet (a b : Atom) : (∅ : Finset Atom) ∉ disagree
 theorem agreeSet_ne_disagreeSet (a b c d : Atom) : agreeSet a b ≠ disagreeSet c d := fun h =>
   empty_notMem_disagreeSet c d (h ▸ empty_mem_agreeSet a b)
 
-/-- **Example 7**: `(X, ∅)` is a split of `ℱ`, witnessed by `𝒰 = {D_{a,b}, E_{a,b}}` and
-`𝒱 = ∅`. -/
+/-- **Trivial split of the finite-set family from two distinct atoms.** For distinct atoms `a` and
+`b`, `(Set.univ, ∅)` is a split of `family Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem isSplit_univ_empty {a b : Atom} (hab : a ≠ b) :
     IsSplit (family Atom) Set.univ ∅ := by
   classical
@@ -121,7 +124,10 @@ theorem isSplit_univ_empty {a b : Atom} (hab : a ≠ b) :
     · exact ⟨_, Or.inr rfl, hF⟩
     · exact ⟨_, Or.inl rfl, hF⟩
 
-/-- **Example 7**: `E_{a,b}` and `D_{a,b}` form a split of `ℱ`. -/
+/-- **Agreement and disagreement sets form a split.** For distinct atoms `a` and `b`,
+`(agreeSet a b, disagreeSet a b)` is a split of `family Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem isSplit_agreeSet_disagreeSet {a b : Atom} (hab : a ≠ b) :
     IsSplit (family Atom) (agreeSet a b) (disagreeSet a b) := by
   classical
@@ -137,7 +143,8 @@ section Chain
 variable {a : ℕ ↪ Atom} {n : ℕ}
 
 open Classical in
-/-- `chain a n = {D_{a 0, a 1}, …, D_{a (n - 2), a (n - 1)}, E_{a 0, a (n - 1)}}`. -/
+/-- `chain a n` consists of `agreeSet (a 0) (a (n - 1))` together with
+`disagreeSet (a i) (a (i + 1))` for `i < n - 1`. -/
 noncomputable def chain (a : ℕ ↪ Atom) (n : ℕ) : Finset (Set (Finset Atom)) :=
   insert (agreeSet (a 0) (a (n - 1)))
     ((Finset.range (n - 1)).image fun i => disagreeSet (a i) (a (i + 1)))
@@ -206,8 +213,10 @@ theorem sUnion_chain : ⋃₀ (↑(chain a n) : Set (Set (Finset Atom))) = Set.u
   rw [Set.sUnion_eq_biUnion]
   simpa using biUnion_chain (a := a) (n := n)
 
-/-- **Example 7**: for `n ≥ 2`, `(X, ∅)` is a split of `ℱ` witnessed by `𝒰 = chain a n` and
-`𝒱 = ∅`. -/
+/-- **Trivial split from a chain of length at least two.** Given an injection `a : ℕ ↪ Atom` and
+`n ≥ 2`, `(Set.univ, ∅)` is a split of `family Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem isSplit_chain (a : ℕ ↪ Atom) (hn : 2 ≤ n) : IsSplit (family Atom) Set.univ ∅ :=
   ⟨Set.union_empty _, Set.disjoint_empty _, ⟨chain a n, chain_subset_family hn, biUnion_chain⟩,
     ⟨∅, by simp, by simp⟩⟩
@@ -234,8 +243,10 @@ theorem exists_notMem_sUnion_diff_chain {G : Set (Finset Atom)} (hG : G ∈ chai
       subst hji
       exact hHG rfl
 
-/-- **Example 7**: for `n ≥ 2`, removing any member of `chain a n` leaves a family that no longer
-covers `X`. -/
+/-- **Pointwise cover minimality of `chain a n`.** Removing any member `G ∈ chain a n` leaves a
+subfamily whose union is not `Set.univ`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem sUnion_diff_chain_ne_univ {G : Set (Finset Atom)} (hG : G ∈ chain a n) :
     ⋃₀ ((↑(chain a n) : Set (Set (Finset Atom))) \ {G}) ≠ Set.univ := by
   obtain ⟨F, hF, -⟩ := exists_notMem_sUnion_diff_chain hG
@@ -251,8 +262,11 @@ theorem card_chain (hn : 1 ≤ n) : (chain a n).card = n := by
     obtain ⟨i, -, hi⟩ := Finset.mem_image.mp h
     exact agreeSet_ne_disagreeSet _ _ _ _ hi.symm
 
-/-- **Example 7**, strong minimality for `n ≥ 3`: after removing any member of `chain a n`, the
-union of the remaining members is not the first component of any split of `ℱ`. -/
+/-- **Failure of split-hood after deleting one chain member for `n ≥ 3`.** For `n ≥ 3` and any
+`G ∈ chain a n`, the union of `chain a n` without `G` is not the first component of any split of
+`family Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7 (qualified here to `n ≥ 3`). -/
 theorem not_isSplit_sUnion_diff_chain (hn : 3 ≤ n) {G : Set (Finset Atom)} (hG : G ∈ chain a n)
     (V : Set (Finset Atom)) :
     ¬IsSplit (family Atom) (⋃₀ ((↑(chain a n) : Set (Set (Finset Atom))) \ {G})) V := by
@@ -336,8 +350,12 @@ theorem not_isSplit_sUnion_diff_chain (hn : 3 ≤ n) {G : Set (Finset Atom)} (hG
       · omega
       · exact hcd hd'.symm
 
-/-- **Example 7**, the case `n = 2`: removing `D_{a 0, a 1}` from `chain a 2` leaves `E_{a 0, a 1}`,
-which is the first component of the split `(E_{a 0, a 1}, D_{a 0, a 1})`. -/
+/-- **Deleting the disagreement set at length two leaves a split.** Removing
+`disagreeSet (a 0) (a 1)` from `chain a 2` leaves a union that forms a split of `family Atom` with
+`disagreeSet (a 0) (a 1)`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7, for the chain construction;
+this length-two boundary exception is a correction proved here. -/
 theorem isSplit_sUnion_diff_chain_two :
     IsSplit (family Atom)
       (⋃₀ ((↑(chain a 2) : Set (Set (Finset Atom))) \ {disagreeSet (a 0) (a 1)}))
@@ -356,8 +374,11 @@ theorem isSplit_sUnion_diff_chain_two :
   rw [hrem, Set.sUnion_singleton]
   exact isSplit_agreeSet_disagreeSet (a.injective.ne (by decide))
 
-/-- **Example 7**, the case `n = 2`: removing `E_{a 0, a 1}` from `chain a 2` leaves `D_{a 0, a 1}`,
-which is the first component of the split `(D_{a 0, a 1}, E_{a 0, a 1})`. -/
+/-- **Deleting the agreement set at length two leaves a split.** Removing `agreeSet (a 0) (a 1)`
+from `chain a 2` leaves a union that forms a split of `family Atom` with `agreeSet (a 0) (a 1)`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7, for the chain construction;
+this length-two boundary exception is a correction proved here. -/
 theorem isSplit_sUnion_diff_chain_two' :
     IsSplit (family Atom)
       (⋃₀ ((↑(chain a 2) : Set (Set (Finset Atom))) \ {agreeSet (a 0) (a 1)}))
@@ -386,7 +407,10 @@ which no member can be removed without losing the cover. -/
 def minimalCovers : Set (Set (Set (Finset Atom))) :=
   {𝒰 | 𝒰.Finite ∧ 𝒰 ⊆ family Atom ∧ ⋃₀ 𝒰 = Set.univ ∧ ∀ G ∈ 𝒰, ⋃₀ (𝒰 \ {G}) ≠ Set.univ}
 
-/-- **Example 7**: for every `n ≥ 2`, `chain a n` is a minimal witness of the split `(X, ∅)`. -/
+/-- **Chains of length at least two are minimal covers.** For `n ≥ 2`, `chain a n` belongs to
+`minimalCovers Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem chain_mem_minimalCovers {a : ℕ ↪ Atom} {n : ℕ} (hn : 2 ≤ n) :
     (↑(chain a n) : Set (Set (Finset Atom))) ∈ minimalCovers Atom :=
   ⟨(chain a n).finite_toSet, chain_subset_family hn, sUnion_chain,
@@ -417,7 +441,7 @@ theorem smul_mem_family (π : Equiv.Perm Atom) {G : Set (Finset Atom)} (hG : G �
   · exact ⟨π a, π b, π.injective.ne hab, Or.inl (smul_agreeSet π a b)⟩
   · exact ⟨π a, π b, π.injective.ne hab, Or.inr (smul_disagreeSet π a b)⟩
 
-/-- `E_{a,b}` and `D_{a,b}` are supported by `{a, b}`. -/
+/-- Every member of `family Atom` has some two-element support. -/
 theorem exists_support_family {G : Set (Finset Atom)} (hG : G ∈ family Atom) :
     ∃ S : Finset Atom, S.card = 2 ∧ MulAction.Supports (Equiv.Perm Atom) (↑S : Set Atom) G := by
   obtain ⟨a, b, hab, hG⟩ := hG
@@ -439,7 +463,7 @@ theorem exists_perm_pair {a b c d : Atom} (hab : a ≠ b) (hcd : c ≠ d) :
   exact ⟨π, by simpa using hπ 0, by simpa using hπ 1⟩
 
 omit [DecidableEq Atom] in
-/-- `chain a n` depends only on `a 0, …, a (n - 1)`. -/
+/-- For `n ≥ 1`, `chain a n` depends only on the values `a i` for `i < n`. -/
 theorem chain_congr {a b : ℕ ↪ Atom} {n : ℕ} (hn : 1 ≤ n) (h : ∀ i < n, a i = b i) :
     chain a n = chain b n := by
   classical
@@ -464,8 +488,10 @@ theorem smul_chain (π : Equiv.Perm Atom) (a : ℕ ↪ Atom) (n : ℕ) :
     · exact ⟨_, Or.inl rfl, smul_agreeSet π _ _⟩
     · exact ⟨_, Or.inr ⟨i, hi, rfl⟩, smul_disagreeSet π _ _⟩
 
-/-- **Example 7**: for each `n ≥ 2` the witnesses `chain a n` form one orbit, separate from the
-orbits for other lengths: `chain b m` lies in the orbit of `chain a n` exactly when `n = m`. -/
+/-- **Orbit classification of chains by length.** For `n, m ≥ 2`, `chain b m` lies in the
+`Equiv.Perm Atom`-orbit of `chain a n` if and only if `n = m`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem chain_mem_orbit_iff (a b : ℕ ↪ Atom) {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     (↑(chain b m) : Set (Set (Finset Atom))) ∈
         MulAction.orbit (Equiv.Perm Atom) (↑(chain a n) : Set (Set (Finset Atom))) ↔ n = m := by
@@ -485,7 +511,7 @@ theorem chain_mem_orbit_iff (a b : ℕ ↪ Atom) {n m : ℕ} (hn : 2 ≤ n) (hm 
 variable [Infinite Atom]
 
 variable (Atom) in
-/-- Two fixed distinct atoms. -/
+/-- The `i`-th atom of a fixed sequence of pairwise distinct atoms. -/
 noncomputable def baseAtom (i : ℕ) : Atom :=
   Infinite.natEmbedding Atom i
 
@@ -493,7 +519,10 @@ omit [DecidableEq Atom] in
 theorem baseAtom_ne : baseAtom Atom 0 ≠ baseAtom Atom 1 :=
   (Infinite.natEmbedding Atom).injective.ne (by decide)
 
-/-- **Example 7**: `ℱ` has at most two orbits, represented by `E_{a,b}` and `D_{a,b}`. -/
+/-- **Two-orbit upper bound for the finite-set family.** Over an infinite atom type,
+`family Atom` has at most two orbits under `Equiv.Perm Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem hasAtMostOrbits_family : HasAtMostOrbits (Equiv.Perm Atom) (family Atom) 2 := by
   classical
   let a₀ := baseAtom Atom 0
@@ -516,7 +545,10 @@ theorem hasAtMostOrbits_family : HasAtMostOrbits (Equiv.Perm Atom) (family Atom)
       change π • disagreeSet a₀ b₀ = disagreeSet a b
       rw [smul_disagreeSet, hπa, hπb]
 
-/-- **Example 7**: `ℱ` has exactly two orbits: one orbit does not cover it. -/
+/-- **Non-coverage of the finite-set family by one orbit.** Over an infinite atom type, one orbit
+under `Equiv.Perm Atom` does not cover `family Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem not_hasAtMostOrbits_family_one : ¬HasAtMostOrbits (Equiv.Perm Atom) (family Atom) 1 := by
   classical
   intro h
@@ -534,9 +566,10 @@ theorem not_hasAtMostOrbits_family_one : ¬HasAtMostOrbits (Equiv.Perm Atom) (fa
     · exact ⟨_, ⟨_, _, baseAtom_ne, Or.inl rfl⟩, by simp [empty_mem_agreeSet]⟩
     · exact ⟨_, ⟨_, _, baseAtom_ne, Or.inr rfl⟩, by simp [empty_notMem_disagreeSet]⟩
 
-/-- **Example 7** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): the minimal witnesses of the
-single split `(X, ∅)` have infinitely many orbits; the witnesses `chain a n` for different `n`
-have different sizes, and the size of a family is invariant. -/
+/-- **No finite orbit bound on minimal covers.** Over an infinite atom type, no finite number `l`
+of `Equiv.Perm Atom`-orbits covers `minimalCovers Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem not_hasAtMostOrbits_minimalCovers (l : ℕ) :
     ¬HasAtMostOrbits (Equiv.Perm Atom) (minimalCovers Atom) l := by
   refine not_hasAtMostOrbits_of_infinite_image Set.ncard (fun π 𝒰 => Set.ncard_smul_set π 𝒰) ?_ l
@@ -544,7 +577,10 @@ theorem not_hasAtMostOrbits_minimalCovers (l : ℕ) :
   exact ⟨_, chain_mem_minimalCovers (a := Infinite.natEmbedding Atom) hn, by
     rw [Set.ncard_coe_finset, card_chain (by simp only [Set.mem_Ici] at hn; omega)]⟩
 
-/-- **Example 7**: the set of minimal witnesses of the split `(X, ∅)` is not orbit-finite. -/
+/-- **Minimal covers are not orbit-finite.** Over an infinite atom type, `minimalCovers Atom` is
+not orbit-finite under `Equiv.Perm Atom`.
+
+Source: Klin, Lasota and Toruńczyk, FoSSaCS 2021, §6.1, Example 7. -/
 theorem not_orbitFinite_minimalCovers :
     ¬OrbitFinite (Equiv.Perm Atom) Atom (minimalCovers Atom) :=
   not_orbitFinite_of_forall_not_hasAtMostOrbits not_hasAtMostOrbits_minimalCovers

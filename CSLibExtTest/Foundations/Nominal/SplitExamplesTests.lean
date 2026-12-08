@@ -90,7 +90,7 @@ example : (↑(chain (Function.Embedding.refl ℕ) 5) : Set (Set (Finset ℕ))) 
   chain_mem_minimalCovers (by decide)
 example : ¬OrbitFinite (Equiv.Perm ℕ) ℕ (minimalCovers ℕ) := not_orbitFinite_minimalCovers
 
--- Chains of one length form one orbit; chains of different lengths lie in different orbits.
+-- For lengths `n, m ≥ 2`, chains of equal length share an orbit and distinct lengths do not.
 example : (↑(chain (Function.Embedding.refl ℕ) 4) : Set (Set (Finset ℕ))) ∈
     MulAction.orbit (Equiv.Perm ℕ) (↑(chain (Infinite.natEmbedding ℕ) 4)) :=
   (chain_mem_orbit_iff _ _ (by decide) (by decide)).mpr rfl
