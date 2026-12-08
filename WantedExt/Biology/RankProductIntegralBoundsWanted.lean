@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.RankProduct
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Pi
@@ -21,19 +22,8 @@ public import Mathlib.Probability.UniformOn
 namespace WantedExt.Biology.RankProductIntegralBoundsWanted
 
 open Finset MeasureTheory ProbabilityTheory
+open Domains.Biology.RankProduct
 open scoped BigOperators ENNReal
-
-noncomputable def rankProductCount (n k : ℕ) (ρ : ℝ) : ℕ :=
-  ∑ r ∈ Fintype.piFinset (fun _ : Fin k => Finset.Icc 1 n),
-    if ((∏ i, r i : ℕ) : ℝ) ≤ ρ then 1 else 0
-
-noncomputable def rankProductUpperBound (n : ℕ) : ℕ → ℝ → ℝ
-  | 0, ρ => if 1 ≤ ρ then 1 else 0
-  | k + 1, ρ =>
-      if 1 ≤ ρ then
-        rankProductUpperBound n k ρ +
-          ∫ r in (1 : ℝ)..min ρ (n : ℝ), rankProductUpperBound n k (ρ / r)
-      else 0
 
 /-- Null distribution recursion and integral upper bound for the rank product.
 
