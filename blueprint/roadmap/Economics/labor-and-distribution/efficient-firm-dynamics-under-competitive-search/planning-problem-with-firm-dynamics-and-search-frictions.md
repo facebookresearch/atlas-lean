@@ -26,11 +26,13 @@ Time is discrete. A unit mass of infinitely lived, risk-neutral workers discount
 
     for every $z^t$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers, functions and finite Markov chains; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
