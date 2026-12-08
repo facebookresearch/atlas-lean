@@ -1,6 +1,6 @@
 # Invariant-subspace coarse-graining of a transition matrix
 
-Let $P \in \mathbb{R}^{N \times N}$ be a row-stochastic matrix, let $D$ be a positive definite diagonal matrix, and let $\chi \in \mathbb{R}^{N \times n}$ have full column rank $n$. Define the projected matrix
+Let $N$ and $n$ be positive integers. Let $P \in \mathbb{R}^{N \times N}$ be a row-stochastic matrix, let $D$ be a positive definite diagonal matrix, and let $\chi \in \mathbb{R}^{N \times n}$ have full column rank $n$. Define the projected matrix
 
 $$P_c = (\chi^{\top} D \chi)^{-1} \chi^{\top} D P \chi \in \mathbb{R}^{n \times n}.$$
 

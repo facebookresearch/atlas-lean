@@ -1,8 +1,8 @@
-# Normal subgroups of $K$-groups need not be $K$-groups
+# Negation of normal subgroups of $K$-groups being $K$-groups, as a statement
 
 There is a group $G$ whose subgroup
 lattice is complemented (a $K$-group) with a normal subgroup $N$ whose own subgroup lattice is not
-complemented; so Kourovka Problem 11.128 has a negative answer.
+complemented.
 
 The Kourovka Archive answers 11.128 "No, it is not" (Obraztsov).
 
