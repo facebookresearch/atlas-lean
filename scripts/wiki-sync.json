@@ -118301,6 +118301,7 @@
 "MathlibExt.GroupTheory.SFourFreeCharacteristicSubgroupKourovka6Problem7Wanted.IsSFourFree": "6fdc5bf3e77996fe",
 "MathlibExt.GroupTheory.SFourFreeCharacteristicSubgroupKourovka6Problem7Wanted.sFourFreeCharacteristicSubgroup": "bf1a2608ae8c45a6",
 "MathlibExt.GroupTheory.SFourFreeCharacteristicSubgroupKourovka6Problem7Wanted.sFourFreeCharacteristicSubgroup_holds": "ae7e397d3fea9b23",
+"MathlibExt.GroupTheory.SL2ZFreeSubgroup.exists_freeGroupBasis": "69820b55f03f39bc",
 "MathlibExt.GroupTheory.SL2ZFreeSubgroup.freeGroupEquivShearSubgroup": "db5fdaab578006c6",
 "MathlibExt.GroupTheory.SL2ZFreeSubgroup.generators": "82829c8b1959eb03",
 "MathlibExt.GroupTheory.SL2ZFreeSubgroup.shearMap": "36b81f48bbca1f31",
