@@ -185649,6 +185649,7 @@
 "StochasticMatrix.toMatrix": "b91bef494482e340",
 "StochasticMatrix.toMatrix_pow": "f47c3779462f3e99",
 "StochasticMatrix.uniform": "96e9a4214bacde0f",
+"StrichartzAdmissiblePairWanted.strichartzAdmissible": "26f94dea2d68a0fb",
 "StrictConvexOn.apply_eq_of_isMinOn_of_cyclic": "7740c2efea8dc46d",
 "StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq": "2004b8e25b915da9",
 "StrictConvexOn.sum_mul_map_stochastic_lt": "1c52561d03c345c5",
