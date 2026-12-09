@@ -29,9 +29,10 @@ For a finitely supported positive random variable with mean below one and some m
 one, the moment function `φ(s) = ∑ i, w i * (a i) ^ s` takes the value `1` at exactly one
 `μ > 0`, and that `μ` exceeds `1`. The proof evaluates `φ` at `0` and `1`, shows `φ` is
 continuous and strictly convex (each summand is convex as an exponential of a linear
-function, and the summand above `1` is strictly so), finds a point above `1` where `φ`
-exceeds `1` from the unboundedness of that summand, applies the intermediate value theorem
-on `[1, M]`, and locates every positive root by strict convexity with `0`.
+function, and a summand with positive weight and value above `1` is strictly so), finds a
+point above `1` where `φ` exceeds `1` from the unboundedness of that summand, applies the
+intermediate value theorem on `[1, M]`, and locates every positive root by strict convexity
+with `0`.
 
 ## Main results
 
@@ -87,8 +88,8 @@ private theorem momentFn_continuous {n : ℕ} (a w : Fin n → ℝ)
   have hsum := continuous_finsetSum Finset.univ (fun i _ => hterm i)
   exact hsum
 
-/-- `φ` is strictly convex: each summand is convex and the summand above `1` is strictly
-convex, and the strict summand makes the sum strict. -/
+/-- `φ` is strictly convex: each summand is convex, a summand with positive weight and value
+above `1` is strictly convex, and that strict summand makes the sum strict. -/
 private theorem momentFn_strictConvexOn {n : ℕ} (a w : Fin n → ℝ)
     (hpos : ∀ i, 0 < a i) (hw_nonneg : ∀ i, 0 ≤ w i)
     (hgt : ∃ i, 0 < w i ∧ 1 < a i) :
@@ -188,7 +189,8 @@ private theorem momentFn_lt_one_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
   rw [h0, hμ, max_self] at hlt
   exact hlt
 
-/-- Above a positive root, `φ` is above `1`, by strict convexity with `0`. -/
+/-- If `φ(0) = 1`, then above a positive root `φ` is above `1`, by strict convexity on the
+segment from `0`. -/
 private theorem one_lt_momentFn_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
     (hφ : StrictConvexOn ℝ Set.univ (momentFn n a w))
     (h0 : momentFn n a w 0 = 1)
