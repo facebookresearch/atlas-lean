@@ -15,7 +15,7 @@ A \oplus F = E .
 $$
 
 A set $E \subseteq G$ is *periodic* (strongly periodic) if it is invariant under translation by a subgroup of finite index
-in $G$, that is, a [periodic set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-periodic-tiling-set.md), a finite union of cosets of such a subgroup. As inputs of an algorithm these objects are finite data, in the following encoding chosen here (the sources do not fix one): a finite abelian group $G_0$ is given as a product $\mathbb{Z}/n_1 \times \cdots \times \mathbb{Z}/n_r$ by the list $(n_1, \dots, n_r)$, elements of $\mathbb{Z}^d \times G_0$ by their coordinates, finite sets (tiles, subsets of $G_0$) by lists of elements, and a periodic set $E \subseteq \mathbb{Z}^d$ by a basis of a sublattice $\Lambda \subseteq \mathbb{Z}^d$ of finite index together with a finite set $R$ of representatives, $E = R + \Lambda$. A polyomino is given by its finite set of unit cells. A *translational tiling problem* asks, for given tiles and a given periodic region $E$, whether a translational
+in $G$, that is, a [periodic set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-periodic-tiling-set.md), a finite union of cosets of such a subgroup. As inputs of an algorithm these objects are finite data, in the following encoding chosen here (the sources do not fix one): a finite abelian group $G_0$ is given as a product $\mathbb{Z}/n_1 \times \cdots \times \mathbb{Z}/n_r$ by the list $(n_1, \dots, n_r)$, elements of $\mathbb{Z}^d \times G_0$ by their coordinates, finite sets (tiles, subsets of $G_0$) by lists of elements, and a periodic region in ℤᵈ × G₀ is given by a basis of a finite-index lattice Λ ≤ ℤᵈ and a finite set R ⊆ ℤᵈ × G₀; the region is R + (Λ × {0}). For trivial G₀ this is E = R + Λ in ℤᵈ. A polyomino is given by its finite set of unit cells. A *translational tiling problem* asks, for given tiles and a given periodic region $E$, whether a translational
 tiling of $E$ exists.
 
 **Polyominoes in the plane.** A *polyomino* is a [polycube](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/is-polycube-cells.md) in dimension two, a nonempty finite set of cells of $\mathbb{Z}^2$ connected through shared edges, identified with the union of its closed unit squares in
@@ -25,23 +25,16 @@ times, whose interiors are pairwise disjoint. For a fixed $k$, the *$k$-polyomin
 polyominoes, whether it tiles the plane by translations. Only translations are allowed (no rotations or reflections), and
 tiles match by shape only.
 
-## Depends on
+## Expansion
+
+A monotiling of $G$ itself is the case $E = G$ of [tilings of an abelian group by translates](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-tiling.md).
+
+Statement prerequisites:
 
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Periodic tiling set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-periodic-tiling-set.md)
 - [Polycube](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/is-polycube-cells.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-A monotiling of $G$ itself is the case $E = G$ of [tilings of an abelian group by translates](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-tiling.md).
-Golomb's encoding turns a set of Wang tiles into a set of the same number of polyominoes by bumps and dents on the sides of
-large squares, so tiling problems for polyominoes with an unbounded number of tiles inherit the undecidability of the
-domino problem; the results in this folder fix the number of tiles.
 
 ## Sources
 

@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.LacunaryEssentialComponentErdosProblem37Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #37, https://www.erdosproblems.com/37 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006693 (`EP-37`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006693 (`EP-37`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Schnirelmann density is Mathlib's `schnirelmannDensity`. As in Schnirelmann's setting the sumset is
 `(A ∪ {0}) + (B ∪ {0})`, which contains `A` and `B`; this is the usual notion, and a set that is not

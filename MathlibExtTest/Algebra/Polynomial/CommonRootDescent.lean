@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 The exact source consumer repeats the statement in
 `Theorems/Thm_Polynomial_mem_range_of_unique_common_root.lean` at FLT
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC; Apache-2.0. The source names no individual
+Copyright 2026 Anthropic, PBC
+Apache-2.0. The source names no individual
 AI-agent author. The applications and their proofs below are independent.
 -/
 

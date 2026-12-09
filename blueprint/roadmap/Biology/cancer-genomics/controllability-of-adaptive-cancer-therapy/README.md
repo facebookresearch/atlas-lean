@@ -956,7 +956,7 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 - [Hamiltonian](hamiltonian-2.md)
 - [Chemotherapy switching potential](switching-potential-u.md)
 - [Immunotherapy switching potential](switching-potential-v.md)
-- [Pointwise minimizers of the Hamiltonian, in three regimes](hamiltonian-pointwise-minimizers.md)
+- [Pointwise minimizers of the model Hamiltonian, in iff form](hamiltonian-pointwise-minimizers.md)
 - [Vector field of the control-affine (log-kill) model](log-kill-field.md)
 - [Hamiltonian of the control-affine (log-kill) model](log-kill-hamiltonian.md)
 

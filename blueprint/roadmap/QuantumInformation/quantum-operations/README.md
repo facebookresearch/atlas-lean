@@ -15,6 +15,10 @@ Quantum operations and channels covers the physically allowed transformations of
 - [Capacity comparison: $Q(\Phi) \le C(\Phi) \le \log_2 \dim X$](remaining-clauses-of-operational-capacities-and-converse-bou.md)
 - [Solovay-Kitaev Gate Compilation](solovay-kitaev-gate-compilation/README.md)
 - [Parameterized quantum gates](parameterized-quantum-gates/README.md)
+- [Hamiltonian simulation and product formulas](hamiltonian-simulation-and-product-formulas/README.md)
+- [LCU, quantum signal processing and QSVT](lcu-qsp-and-qsvt/README.md)
+- [Quantum walks, linear systems and adiabatic evolution](quantum-walks-linear-systems-and-adiabatic-evolution/README.md)
+
 
 ## Related topics
 

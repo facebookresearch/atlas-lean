@@ -1,38 +1,10 @@
 # Optimality system for linear-quadratic elliptic optimal control
 
-Let $\Omega \subset \mathbb{R}^n$ be a bounded Lipschitz domain. Fix a desired state $y_\Omega \in L^2(\Omega)$, a coefficient $\beta \in L^\infty(\Omega)$, a regularization parameter $\lambda > 0$, and bounds $u_a \le u_b$ in $L^2(\Omega)$. For a control $u \in L^2(\Omega)$, let $y = Su \in H^1_0(\Omega)$ be the weak solution of
+**Theorem.** Let $n\ge1$ and let $\Omega\subset\mathbb R^n$ be bounded and open. Fix $\beta\in L^\infty(\Omega)$, $y_\Omega,u_a,u_b\in L^2(\Omega)$ with $u_a\le u_b$ almost everywhere, and $\lambda>0$. For every $u\in L^2(\Omega)$, the state $Su$ and adjoint $Pu$ belong to $H^1_0(\Omega)$ and weakly solve $-\Delta(Su)=\beta u$ and $-\Delta(Pu)=y_\Omega-Su$, respectively.
 
-$$
--\Delta y = \beta u \ \text{ in } \Omega, \qquad y = 0 \ \text{ on } \partial\Omega.
-$$
+Define $J(u)=\tfrac12\lVert Su-y_\Omega\rVert_{L^2}^2+\tfrac\lambda2\lVert u\rVert_{L^2}^2$ and $U_{\mathrm{ad}}=\{u\in L^2(\Omega):u_a\le u\le u_b\text{ almost everywhere}\}$. There is a unique minimizer of $J$ on $U_{\mathrm{ad}}$. For each $u\in U_{\mathrm{ad}}$, it is a minimizer if and only if $u=\min(u_b,\max(u_a,\beta Pu/\lambda))$ almost everywhere.
 
-Consider the problem of minimizing
-
-$$
-J(u) = \tfrac12\lVert Su - y_\Omega\rVert_{L^2}^2 + \tfrac{\lambda}{2}\lVert u\rVert_{L^2}^2
-$$
-
-over the admissible set $U_{\mathrm{ad}} = \{u \in L^2(\Omega) : u_a \le u \le u_b \text{ a.e.}\}$.
-
-**Theorem.**
-1. The problem has a unique optimal control $u^*$.
-2. Let $y^* = Su^*$, and let $p \in H^1_0(\Omega)$ be the *adjoint state*, the weak solution of $-\Delta p = y_\Omega - y^*$ in $\Omega$ with $p = 0$ on $\partial\Omega$. A control $u^* \in U_{\mathrm{ad}}$ is optimal if and only if
-
-    $$
-    u^*(x) = P_{[u_a(x),\,u_b(x)]}\Bigl(\tfrac{1}{\lambda}\beta(x)p(x)\Bigr) \quad \text{for almost every } x,
-    $$
-
-    where $P_{[a,b]}(s) = \min(b, \max(a, s))$.
-3. Without control constraints, $u^* = \beta p/\lambda$, and $(y^*, p)$ solve the coupled elliptic system $-\Delta y^* = \beta^2 p/\lambda$, $-\Delta p = y_\Omega - y^*$, with homogeneous Dirichlet conditions.
-
-**Proof.**
-1. The solution map $S : L^2 \to L^2$ is linear and bounded. So $J$ is continuous and $\lambda$-strongly convex. The set $U_{\mathrm{ad}}$ is nonempty, closed and convex, so $J$ has a unique minimizer over it.
-2. Since $J$ is convex, $u^*$ is optimal if and only if $\langle S^*(Su^* - y_\Omega) + \lambda u^*,\ u - u^* \rangle \ge 0$ for all $u \in U_{\mathrm{ad}}$. Testing the state and adjoint equations against each other shows $S^* z = \beta q$, where $-\Delta q = z$ with $q = 0$ on the boundary. Hence $S^*(Su^* - y_\Omega) = -\beta p$, and the variational inequality becomes $\int (\lambda u^* - \beta p)(u - u^*) \ge 0$. This holds if and only if, pointwise almost everywhere, $u^*(x)$ minimizes $\tfrac{\lambda}{2}v^2 - \beta(x)p(x)v$ over $[u_a(x), u_b(x)]$, which is the projection formula.
-3. Take $u_a = -\infty$ and $u_b = +\infty$ in part 2.
-
-## Depends on
-
-- [Existence and uniqueness of weak solutions of the abstract Poisson problem](weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
+There is also a unique minimizer of $J$ on $L^2(\Omega)$. For any such minimizer $u$, one has $u=\beta Pu/\lambda$ almost everywhere, and $Su$ weakly solves $-\Delta(Su)=\beta^2 Pu/\lambda$.
 
 ## Background
 
@@ -46,3 +18,5 @@ over the admissible set $U_{\mathrm{ad}} = \{u \in L^2(\Omega) : u_a \le u \le u
     - Lemmas 3.13–3.14: the adjoint $S^*z = \beta p$; Definition 3.16: the adjoint state; Theorem 3.17: the variational inequality (3.10);
     - Theorems 3.19–3.20: the projection formula as a necessary and sufficient condition, with the unconstrained optimality system (3.18);
     - Theorem 3.21: the multiplier form.
+
+Volkwein assumes Lipschitz boundary in Assumption 1. For the bounded-open-set formulation, see `MathlibExt.Analysis.PDE.EllipticOptimalControl.elliptic_optimality_system`.

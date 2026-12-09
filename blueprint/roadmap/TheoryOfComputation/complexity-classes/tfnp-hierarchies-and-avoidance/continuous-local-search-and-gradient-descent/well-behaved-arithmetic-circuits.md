@@ -6,7 +6,9 @@ Facts: well-behavedness is checkable in polynomial time, and for every rational 
 
 **Violation convention.** A continuous total search problem receives a purported Lipschitz constant $L>0$ in binary; for a circuit $h$ on domain $D$, any pair $x,y\in D$ with $\|h(x)-h(y)\|>L\|x-y\|$ is accepted as a solution (a *violation*). A reduction is **promise-preserving** if every violation of the target instance is mapped back to a violation of the source instance.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The class FNP](../../total-search-problems/fnp.md)
 - [The class TFNP](../../total-search-problems/tfnp.md)

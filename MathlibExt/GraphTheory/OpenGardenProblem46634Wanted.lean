@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `OPG-46634`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-46634`), CC BY 4.0.
 # Large induced forests in planar graphs
 
 Open Problem Garden, node 46634 (Albertson–Berman conjecture, posed by M. O. Albertson and
@@ -46,12 +47,20 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 namespace MathlibExt.GraphTheory.OpenGardenProblem46634Wanted
 
-/-- The Albertson–Berman conjecture (M. O. Albertson and D. M. Berman, 1979): every planar graph on
-`n` vertices has an induced forest with at least `n / 2` vertices.
+/-- **The Albertson–Berman conjecture, as a statement.** The Albertson–Berman conjecture
+(M. O. Albertson and D. M. Berman, 1979): every planar simple graph on `n` vertices has an induced
+forest with at least `n / 2` vertices, planarity meaning a straight-line drawing in the plane with
+distinct points for distinct vertices and no two edges meeting except at common endpoints (for
+finite graphs equivalent to planarity by Fáry's theorem).
 
-Remark on status: a counterexample is reported in the unrefereed preprint arXiv:2608.17350v1
-(submitted 18 August 2026) by Heejae Jung, and `conjecture_refuted` states the formal negation of
-this proposition. This remark is not part of the proposition. -/
+As of 7 December 2026, the Lean statement `conjecture_refuted`, the negation of this statement, is
+proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
+check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+d24183892a69db8c643952f7d335601c241eb883). Its proof uses the counterexample reported in the
+unrefereed preprint arXiv:2608.17350v1 (submitted 18 August 2026) by Heejae Jung.
+
+Source: Open Problem Garden, Large induced forest in a planar graph (node 46634),
+https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph. -/
 def conjecture : Prop :=
   ∀ (V : Type) [Fintype V] (G : SimpleGraph V), G.IsPlanar →
     ∃ S : Finset V, (G.induce (S : Set V)).IsAcyclic ∧ Fintype.card V ≤ 2 * S.card
@@ -852,11 +861,17 @@ tables), while `2 * 15 < 31`. `Jung.bound` is an upper bound of `15`; that the m
 here. For finite simple graphs, planarity is equivalent to admitting an injective crossing-free
 straight-line drawing (István Fáry, 1948).
 
-Source: H. Jung, A 15/31 counterexample family to the Albertson-Berman conjecture, arXiv:2608.17350
-(2026), https://arxiv.org/abs/2608.17350; Open Problem Garden, Large induced forest in a planar
-graph (node 46634), https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph,
-which also records counterexamples of M. Makarov (39 vertices, `a(G) = 19`, arXiv:2608.13964) and
-of W. Cames van Batenburg (House of Graphs 57246).
+As of 7 December 2026, the Lean statement
+`MathlibExt.GraphTheory.OpenGardenProblem46634Wanted.conjecture_refuted` is proved in this library
+(Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit d24183892a69db8c643952f7d335601c241eb883).
+
+Source: H. Jung, A 15/31 counterexample family to the Albertson-Berman conjecture,
+arXiv:2608.17350v1 (submitted 18 August 2026), https://arxiv.org/abs/2608.17350v1; Open Problem
+Garden, Large induced forest in a planar graph (node 46634),
+https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph, which also records
+counterexamples of M. Makarov (unrefereed preprint arXiv:2608.13964v1, 14 August 2026, which reports
+39 vertices and `a(G) = 19`) and of W. Cames van Batenburg (House of Graphs 57246).
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h

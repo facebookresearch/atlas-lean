@@ -1,4 +1,4 @@
-# Part 1 of 2
+# Part 1 of 1
 
 - [Chapter11](chapter11/README.md)
 - [Chapter4](chapter4/README.md)

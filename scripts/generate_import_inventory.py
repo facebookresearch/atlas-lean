@@ -259,7 +259,7 @@ def tracked_sources(root: Path) -> list[str]:
     """Root-package sources only; the older packages have their own toolchains."""
     paths = subprocess.check_output([
         "git", "ls-files", "-z", "--", "*.lean",
-        ":(top,exclude)Atlas/**", ":(top,exclude)v1/**", ":(top,exclude)docs/**",
+        ":(top,exclude)v1/**", ":(top,exclude)docs/**",
     ], cwd=root)
     names = sorted(path.decode("utf-8") for path in paths.split(b"\0") if path)
     if not names or len(names) != len(set(names)):

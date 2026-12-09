@@ -11,7 +11,7 @@ Lossless compression of information sources by variable-length codes, including 
 - [Kraft's inequality for prefix codes](kraft-mcmillan-lengths.md)
 
 - [Covering lemma](covering-lemma.md)
-- [Fixed-length source coding theorem](fixed-length-source-coding-theorem.md)
+- [Fixed-length source coding](fixed-length-source-coding/README.md)
 - [Achievability of the rate-distortion function](achievability-of-the-rate-distortion-function.md)
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
 - [Slepian–Wolf theorem](slepianwolf-theorem.md)

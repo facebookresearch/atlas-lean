@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.MinimalNonRamseySizeLinearErdosProblem79Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #79, https://www.erdosproblems.com/79 (status PROVED).
-UnsolvedMath record UM-30006714 (`EP-79`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006714 (`EP-79`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Ramsey size linearity is `MathlibExt`'s `SimpleGraph.IsRamseySizeLinear` (`R(G, H) ≤ c e(H)` for
 every finite `H` without isolated vertices, with `graphPairRamsey`). 'All of its subgraphs' means
