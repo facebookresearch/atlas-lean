@@ -10,7 +10,7 @@ $$
 
 in which $\mathcal X_{w_{(k)}}$ is $\mathcal X_{w_{(k-1)}}$ with the edge of weight $w_{(k)}$ removed, and $\mathcal X_{w_{(q)}}$ has no edges. These $q+1$ graphs are all the binary networks: for $0\le k<q$ and $w_{(k)}\le\epsilon<w_{(k+1)}$ one has $\mathcal X_\epsilon=\mathcal X_{w_{(k)}}$, and $\mathcal X_\epsilon=\mathcal X_{w_{(q)}}$ for every $\epsilon\ge w_{(q)}$. In particular, if $p=1$ then $q=0$ and $\mathcal X_\epsilon$ is the single node for every $\epsilon\ge0$.
 
-Regard a graph $G$ as a simplicial complex of dimension at most one, with vertices and edges only. Use the [Betti numbers over the two-element field](../../../../../Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md). Its Betti number $\beta_0(G)$ is the number of connected components, and $\beta_1(G)$ is its first Betti number, the number of independent cycles. The **Betti curves** of $\mathcal X$ are the functions $\epsilon\mapsto\beta_0(\mathcal X_\epsilon)$ and $\epsilon\mapsto\beta_1(\mathcal X_\epsilon)$ on $[0,\infty)$. When the weights are pairwise distinct, each is a right-continuous step function: it is constant on each interval $[w_{(k)},w_{(k+1)})$ with $0\le k<q$ and on $[w_{(q)},\infty)$, so it is determined by its values at the $q+1$ levels $w_{(0)},\dots,w_{(q)}$.
+Regard a graph $G$ as a simplicial complex of dimension at most one, with vertices and edges only. Use the [Betti numbers over the two-element field](../../../../../Topology/computational-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md). Its Betti number $\beta_0(G)$ is the number of connected components, and $\beta_1(G)$ is its first Betti number, the number of independent cycles. The **Betti curves** of $\mathcal X$ are the functions $\epsilon\mapsto\beta_0(\mathcal X_\epsilon)$ and $\epsilon\mapsto\beta_1(\mathcal X_\epsilon)$ on $[0,\infty)$. When the weights are pairwise distinct, each is a right-continuous step function: it is constant on each interval $[w_{(k)},w_{(k+1)})$ with $0\le k<q$ and on $[w_{(q)},\infty)$, so it is determined by its values at the $q+1$ levels $w_{(0)},\dots,w_{(q)}$.
 
 ## Expansion
 
@@ -18,7 +18,7 @@ This is a derived proof, not part of the statement. For $w_{(k)}\le\epsilon<w_{(
 
 Statement prerequisites:
 
-- [Betti number over the two-element field](../../../../../Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md)
+- [Betti number over the two-element field](../../../../../Topology/computational-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md)
 
 ## Sources
 

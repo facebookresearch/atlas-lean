@@ -18,13 +18,13 @@ whose total space is contractible: when $n - 1$ is odd, the exterior generator $
 
 ## Depends on
 
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
 - [Multiplicative Serre spectral sequence](../../spectral-sequences/multiplicative-serre-spectral-sequence.md)
 
 ## Proof depends on
 
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
 - [Multiplicative Serre spectral sequence](../../spectral-sequences/multiplicative-serre-spectral-sequence.md)
 - [The integral cohomology ring of infinite complex projective space](../../homology-cohomology/infinite-projective-space-cohomology.md)

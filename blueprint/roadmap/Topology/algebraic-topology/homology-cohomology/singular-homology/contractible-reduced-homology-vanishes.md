@@ -12,7 +12,7 @@ A good expansion of this node links each prerequisite of its statement and proof
 
 ## Depends on
 
-- [Contractible space](../../homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
+- [Contractible space](../../contractible-spaces/contractible-space.md)
 
 ## Sources
 

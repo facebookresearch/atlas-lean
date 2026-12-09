@@ -12,8 +12,8 @@ A good expansion of this node links each result it uses: A subset of a CW comple
 
 ## Depends on
 
-- [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](../../homotopy-theory/cw-subcomplex.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
+- [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](../../cellular-methods/cw-subcomplex.md)
 - [Good pair $(X, A)$: a nonempty closed subspace $A$ of a topological space $X$ that is a deformation retract of some neighbourhood of $A$ in $X$](good-pair.md)
 
 ## Proof depends on

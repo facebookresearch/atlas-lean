@@ -32,7 +32,7 @@ wedge are specified independently on each summand.
 ## Proof depends on
 
 - [Smash product of based spaces](smash-product-of-based-spaces.md), for the suspension of based CW complexes.
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), so the quotient represents the homotopy cofiber.
+- [A CW subcomplex is a cofibration](../cofibrations/cw-pair-cofibration.md), so the quotient represents the homotopy cofiber.
 
 ## Expansion
 

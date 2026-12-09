@@ -22,7 +22,7 @@ Conventions: the groups $\Gamma_n$ are of the form $H_n \times H_n$ with $H_n$ a
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
-- [Eilenberg–MacLane space](../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../../Topology/algebraic-topology/higher-homotopy/is-eilenberg-maclane-space.md)
 
 ## Proof depends on
 

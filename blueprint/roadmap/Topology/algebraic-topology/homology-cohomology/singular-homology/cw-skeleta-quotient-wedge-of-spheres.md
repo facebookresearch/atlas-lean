@@ -16,7 +16,7 @@ A good expansion of this node links each result it uses: Unit $n$-sphere $S^n = 
 
 ## Depends on
 
-- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
 - [Homeomorphism](../../../topological-spaces/homeomorphism.md)
 - [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 

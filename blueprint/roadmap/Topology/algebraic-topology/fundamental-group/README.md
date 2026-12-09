@@ -1,5 +1,11 @@
 # Fundamental group
 
+The fundamental group $\pi_1(X,x)$ is the group of based loops up to homotopy fixing the basepoint, or equivalently the automorphism group of $x$ in the fundamental groupoid. Start with [paths and path homotopies](../path-homotopy/README.md) and the [fundamental group of the circle](../homotopy-theory/homotopy-groups-of-spheres/README.md) for a calculation.
+
+- [Fundamental groupoid](fundamental-groupoid.md)
+
+## Actions and holonomy
+
 - [Action Fundamental Group](action-fundamental-group.md)
 - [Translate](translate.md)
 - [Ext](ext.md)

@@ -6,7 +6,7 @@ A sequential CW spectrum has based CW levels with each $\sigma_n$ identifying $S
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 
 ## Sources

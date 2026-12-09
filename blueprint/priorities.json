@@ -45,6 +45,7 @@
     "StatisticalMechanics": 2,
     "TheoryOfComputation": 2,
     "Topology/algebraic-topology": 0.5,
+    "Topology/computational-topology/topological-data-analysis": 0.5,
     "Topology/knot-theory": 0.5,
     "Topology/manifolds-geometric-topology": 0.5
   }

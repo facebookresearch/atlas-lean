@@ -32,13 +32,13 @@ for every integer $k \ge 0$ and $n \ge 1$ (and for $k < 0$ once $n + k \ge 1$).
 
 - [Smash product of based spaces](../smash-product-of-based-spaces.md)
 - [Suspension of a topological space](../../homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
 
 ## Proof depends on
 
 - [Smash product of based spaces](../smash-product-of-based-spaces.md)
 - [Suspension of a topological space](../../homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
 
 ## Sources
 
