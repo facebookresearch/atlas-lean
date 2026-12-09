@@ -1,47 +1,27 @@
 # Adaptive Monte Carlo multiple testing recovers the full Monte Carlo Benjamini–Hochberg discoveries
 
-**Setting.** Consider $m$ hypotheses (in a genome-wide association study, one per SNP) with ideal permutation p-values $P_1^{\infty},\dots,P_m^{\infty}$. For hypothesis $i$, Monte Carlo (MC) samples are available of the form
+**Setting.** Fix $m>0$ hypotheses and $n>0$. A *pool* gives each hypothesis $i$ Boolean Monte Carlo indicators $B_{i,1},\dots,B_{i,n}$, with add-one full Monte Carlo (fMC) p-values $P_i^{\mathrm{fMC}}=\frac{1}{n+1}\big(1+\#\{j:B_{i,j}=1\}\big)$. AMT reveals pool $i$ in the order of a uniformly random permutation of its $n$ entries, independently over $i$, in batches: after batch $l$ it has revealed the first $\min\big(n,\sum_{j=1}^{l}\lceil\gamma^{j}\rceil\big)$ entries, where $\gamma>1$, and the number of batches $L\ge1$ satisfies $L\le\lceil\log(n+1)/\log\gamma\rceil+1$ and $\min\big(n,\sum_{j=1}^{L}\lceil\gamma^{j}\rceil\big)=n$. The bounds $(p_i^{\mathrm{lb}},p_i^{\mathrm{ub}})$ of hypothesis $i$ are $(0,1)$ before the first batch, both equal $P_i^{\mathrm{fMC}}$ once its pool is exhausted, and otherwise, after batch $l$, are a fixed function of $i$, $l$ and the number of revealed indicators equal to $1$, with $0\le p_i^{\mathrm{lb}}\le p_i^{\mathrm{ub}}\le1$. For every pool, every hypothesis $i$ and every batch $1\le l\le L$, the probability over the reveal order that $P_i^{\mathrm{fMC}}<p_i^{\mathrm{lb}}$, and the probability that $p_i^{\mathrm{ub}}<P_i^{\mathrm{fMC}}$, are each at most $\delta/(2mL)$, where $\delta>0$.
 
-$$
-B_{i,1},\dots,B_{i,n}\ \big|\ P_i^{\infty}=p_i^{\infty}\ \overset{\text{i.i.d.}}{\sim}\ \mathrm{Bern}(p_i^{\infty}),
-$$
+**The AMT algorithm.** At nominal level $\alpha\in[0,1]$, AMT starts from $\hat r=m$ with nothing revealed. A step does nothing when $\mathcal U=\{i:p_i^{\mathrm{lb}}\le\hat r\alpha/m<p_i^{\mathrm{ub}}\}$ is empty; otherwise it reveals the next batch of each $i\in\mathcal U$ and then applies $m+1$ times the update $\hat r\leftarrow\min\big(\hat r,\#\{i:p_i^{\mathrm{lb}}\le\hat r\alpha/m\}\big)$. After $mL+1$ steps it returns $\mathcal R^{\mathrm{AMT}}=\{i:p_i^{\mathrm{ub}}\le\hat r\alpha/m\}$. Let $\mathcal R^{\mathrm{fMC}}$ be the Benjamini–Hochberg rejection set at level $\alpha$ of $P_1^{\mathrm{fMC}},\dots,P_m^{\mathrm{fMC}}$.
 
-with $B_{i,j}=\mathbf{1}\{T^{\mathrm{null}}_{i,j}\ge T^{\mathrm{obs}}_i\}$ for a permutation null statistic. The *full MC* (fMC) p-values are
-
-$$
-P_i^{\mathrm{fMC}}=\frac{1}{n+1}\Big(1+\sum_{j=1}^n B_{i,j}\Big),\qquad i\in[m],
-$$
-
-which are conservative under the null. Applying Benjamini–Hochberg (BH) at nominal level $\alpha$ gives the critical rank $r^*=\max\{r\in[m]: P^{\mathrm{fMC}}_{(r)}\le r\alpha/m\}$, the threshold $\tau^*=r^*\alpha/m$, and the discovery set $\mathcal{R}^{\mathrm{fMC}}=\{i: P_i^{\mathrm{fMC}}\le\tau^*\}$. Computing it costs $nm$ samples.
-
-**The AMT algorithm.** Adaptive MC multiple testing (AMT) draws the MC samples of each hypothesis uniformly without replacement from its $n$ fMC samples, in geometric batches $h_l=\gamma^l$ ($\gamma>1$, $L=\Theta(\log n)$ batches), and keeps $\delta/(2mL)$-confidence bounds $p_i^{\mathrm{lb}}\le p_i^{\mathrm{ub}}$ for each $P_i^{\mathrm{fMC}}$. Starting from $\hat r=m$, it repeatedly samples the uncertain hypotheses, then lowers $\hat r$ until
-
-$$
-\mathcal{C}_{\mathrm g}=\{i: p_i^{\mathrm{lb}}>\hat r\alpha/m\},\qquad \hat r=m-|\mathcal{C}_{\mathrm g}|,
-$$
-
-sets $\hat\tau=\hat r\alpha/m$, $\mathcal U=\{i:p_i^{\mathrm{lb}}\le\hat\tau<p_i^{\mathrm{ub}}\}$ and $\mathcal C_{\mathrm l}=\{i:p_i^{\mathrm{ub}}\le\hat\tau\}$, and stops when $\mathcal U=\emptyset$, returning $\mathcal R^{\mathrm{AMT}}=\mathcal C_{\mathrm l}$.
-
-**Theorem (correctness).** For any failure probability $\delta>0$,
-
-$$
-\mathbb P\big(\mathcal R^{\mathrm{AMT}}=\mathcal R^{\mathrm{fMC}}\big)\ \ge\ 1-\delta ,
-$$
-
-and this holds even conditionally on any realized set of fMC p-values $\{P_i^{\mathrm{fMC}}\}=\{p_i\}$. Moreover AMT controls the false discovery rate at level $\pi_0\alpha+\delta$, where $\pi_0$ is the proportion of true nulls.
-
-## Depends on
-
-- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
-
-## Proof depends on
-
-- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
+**Theorem.** (1) For every pool and reveal order, AMT ends with $\mathcal U=\emptyset$ and $\hat r=\#\{i:p_i^{\mathrm{lb}}\le\hat r\alpha/m\}$. (2) For every pool, $\mathcal R^{\mathrm{AMT}}=\mathcal R^{\mathrm{fMC}}$ with probability at least $1-\delta$ over the reveal order. (3) For every probability law of the pool, with the reveal order independent of the pool, $\mathbb P(\mathcal R^{\mathrm{AMT}}=\mathcal R^{\mathrm{fMC}})\ge1-\delta$, and (4) the same bound holds conditionally on $(P_i^{\mathrm{fMC}})_{i}=p$ for every $p$ of positive probability. (5) If moreover the fMC p-values are measurable and independent under the pool law, and those of the true nulls $H_0$ are valid ($\mathbb P(P_i^{\mathrm{fMC}}\le t)\le t$ for $t\in[0,1]$), then $\mathrm{FDR}(\mathcal R^{\mathrm{AMT}})\le\alpha|H_0|/m+\delta$.
 
 ## Expansion
 
-Each hypothesis is an arm of a multi-armed bandit whose mean is its fMC p-value; only arms whose confidence interval straddles the current BH threshold estimate are sampled. Because the bounds are finite-population bounds for sampling without replacement, a hypothesis that receives all $n$ samples has zero uncertainty, so the algorithm always terminates. A union bound over the $m$ hypotheses and $L$ batches shows that, with probability at least $1-\delta$, every confidence interval contains its fMC p-value throughout; on that event the top-down estimate $\hat r$ never passes below $r^*$ and stops exactly at $r^*$, so the output equals $\mathcal R^{\mathrm{fMC}}$. The FDR bound follows because fMC-BH controls FDR at $\pi_0\alpha$ and AMT differs from it with probability at most $\delta$. In practice $\delta=1/m$ makes $\pi_0\alpha+\delta\le\alpha$.
+Statement prerequisites:
+
+- [Benjamini–Hochberg rejection set](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
+
+Proof prerequisites:
+
+- [Benjamini–Hochberg FDR control for super-uniform nulls](../../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r-2.md)
+
+## Remarks
+
+The source's claims beyond the statement above. Zhang, Zou and Tse (2019), Theorem 1: "Moreover, AMT controls FDR at level $\pi_0\alpha+\delta$, where $\pi_0$ is the null proportion."
+
+M. J. Zhang, J. Zou and D. Tse, arXiv:1902.00197v3, Section 4.1, Remark 1: "For the FDR control argument, $\delta$ is negligible as compared to $\alpha$; $\delta$ is set to be a $o(1)$ term, e.g., $\delta=\frac{1}{m}$. Hence, $\pi_{0}\alpha+\delta\leq\alpha$ in most cases."
 
 ## Sources
 
-- Martin J. Zhang, James Zou, David Tse. *Adaptive Monte Carlo Multiple Testing via Multi-Armed Bandits*, Proceedings of the 36th International Conference on Machine Learning, PMLR 97 (2019), 7512–7522, <https://proceedings.mlr.press/v97/zhang19t.html>; preprint arXiv:1902.00197, <https://doi.org/10.48550/arXiv.1902.00197>: Section 2 (problem formulation), Algorithm 1, Theorems 1–3, Proposition 1 and Remarks 1–2.
+- Martin J. Zhang, James Zou, David Tse. *Adaptive Monte Carlo Multiple Testing via Multi-Armed Bandits*, Proceedings of the 36th International Conference on Machine Learning, PMLR 97 (2019), 7512–7522, <https://proceedings.mlr.press/v97/zhang19t.html>; preprint arXiv:1902.00197, <https://doi.org/10.48550/arXiv.1902.00197>: Section 2 (problem formulation), Algorithm 1, Section 3.1, Theorem 1 and Remark 1.
