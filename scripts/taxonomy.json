@@ -31581,6 +31581,7 @@
   "WantedExt/Biology/CopyNumberProfileWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
   "WantedExt/Biology/CubicalRandomWalkWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/DiscreteSingleDelayWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
+  "WantedExt/Biology/GastricMotilityCouplingWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Pacemaker cells and slow waves"},
   "WantedExt/Biology/GroupwiseEQTLFastInverseWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/HaplotypeDosageQTLWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/HeterogeneousSizeIICRWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
