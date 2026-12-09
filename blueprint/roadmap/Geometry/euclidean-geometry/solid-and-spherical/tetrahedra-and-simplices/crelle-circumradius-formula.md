@@ -14,7 +14,9 @@ $$
 
 The same Heron-type product occurs in Todhunter's semiperimeter form: with $2\sigma=aA+bB+cC$, the formula is $36V^2R^2=\sigma(\sigma-aA)(\sigma-bB)(\sigma-cC)$.
 
-The formula follows from the Cayley–Menger formulas for the circumradius and the volume and the polynomial identity $\det D = -\Pi$ for the $4 \times 4$ matrix $D$ of squared distances.
+## Expansion
+
+- Derive the formula from the Cayley–Menger formulas for the circumradius and the volume, using the identity $\det D = -\Pi$ for the $4\times4$ matrix $D$ of squared distances (derived; stated in neither Crelle nor Todhunter).
 
 ## Depends on
 
