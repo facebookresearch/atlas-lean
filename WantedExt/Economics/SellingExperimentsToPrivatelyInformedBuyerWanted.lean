@@ -169,9 +169,11 @@ the supremum over an empty set of choice rules is zero. No existence of a maximi
 or optimal menu is asserted. Nonnegativity of the value is a consequence of its formula, rather
 than a defining condition of this model.
 
-Source: D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information",
-*American Economic Review* 108(1) (2018), 1–49, §§I, II.A (6), II.B (8)–(10) and outcomes,
-https://doi.org/10.1257/aer.20161079. -/
+Source: generalising D. Bergemann, A. Bonatti and A. Smolin, "The design and price of
+information", *American Economic Review* 108(1) (2018), 1–48, §§I, II.A (6), II.B (8)–(10)
+and outcomes, https://doi.org/10.1257/aer.20161079, whose model assumes nonnegative payoffs
+$u_{ij} \ge 0$, at least as many actions as states ($I \le J$) and $u_{ii} > u_{ij}$ for all
+$j \ne i$ (§I, (1)). -/
 def_wanted sellingExperimentsToPrivatelyInformedBuyer
     (I J : ℕ) [NeZero I] [NeZero J] (u : Fin I → Fin J → ℝ)
     (F : ProbabilityMeasure (Belief I)) :
