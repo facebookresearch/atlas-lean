@@ -14,14 +14,19 @@ public import MathlibExt.Combinatorics.Enumerative.MotzkinNumber
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Data.List.Basic
 import Mathlib.Data.List.GetD
+import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Nat.Find
+import MathlibExt.Combinatorics.Enumerative.LuckyCarsIncreasing
+import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 
 /-!
-# Class 86 of weak-ascent pattern avoidance
+# Class 86 and nondecreasing weak ascent sequences
 
 The Class 86 avoiders split into nondecreasing words and words with a unique descent to zero.
 The position of the second zero determines the deletion used in Theorem 4 of Callan–Mansour.
+For Proposition 1, the nondecreasing words correspond to nondecreasing parking functions;
+the additional restriction that they avoid `000` gives the same Motzkin count used for Class 86.
 -/
 
 namespace MetaMathlibExt
@@ -1351,9 +1356,104 @@ private theorem class86_card (s : Variant) (n : ℕ) (hn : 3 ≤ n) :
     (weakAscentAvoiders (patterns s) n).ncard = motzkinNumber n + motzkinNumber (n - 2) := by
   rw [class86_card_split s n hn, flatWords_card_eq_motzkin, flatWords_card_eq_motzkin]
 
+private theorem avoids000_iff_noTriple {w : List ℕ} :
+    (¬ ContainsPattern w [0, 0, 0]) ↔ NoTriple w := by
+  constructor
+  · intro h a ha
+    exact h (triplePattern_iff.mpr ⟨a, a, a, ha, by simp⟩)
+  · intro h hp
+    obtain ⟨a, b, c, hs, hc⟩ := triplePattern_iff.mp hp
+    simp only [lt_self_iff_false, iff_false] at hc
+    have hab : a = b := by omega
+    have hac : a = c := by omega
+    exact h (by simpa only [← hab, ← hac] using hs)
+
+private def increasingWords (n : ℕ) : Set (List ℕ) :=
+  {w | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·)}
+
+private def increasingParking (n : ℕ) : Set (Fin n → Fin n) :=
+  {f | IsParkingFunction n f ∧ Monotone f}
+
+private def weakAscentPreference {n : ℕ} (w : List ℕ) (hw : w ∈ increasingWords n)
+    (i : Fin n) : Fin n :=
+  let hi : i.val < w.length := hw.1 ▸ i.isLt
+  ⟨w[i.val]'hi, ((weakAscentSeq_iff_index hw.2.2).mp hw.2.1 _ hi).trans_lt i.isLt⟩
+
+/-- A nondecreasing weak ascent word gives exactly a nondecreasing parking preference map. -/
+private theorem increasingWords_card_eq_increasingParking (n : ℕ) :
+    (increasingWords n).ncard = (increasingParking n).ncard := by
+  apply Set.ncard_congr weakAscentPreference
+  · intro w hw
+    have hm : Monotone (weakAscentPreference w hw) := by
+      intro i j hij
+      rcases lt_or_eq_of_le hij with hij | rfl
+      · exact (List.pairwise_iff_getElem.mp hw.2.2) i.val j.val
+          (hw.1 ▸ i.isLt) (hw.1 ▸ j.isLt) hij
+      · exact le_rfl
+    exact ⟨(isParkingFunction_iff_le_id_of_monotone hm).mpr fun i =>
+      (weakAscentSeq_iff_index hw.2.2).mp hw.2.1 _ (hw.1 ▸ i.isLt), hm⟩
+  · intro u v hu hv he
+    apply List.ext_getElem (hu.1.trans hv.1.symm)
+    intro i hi _
+    let j : Fin n := ⟨i, hu.1 ▸ hi⟩
+    exact congrArg (fun f : Fin n → Fin n => (f j).val) he
+  · intro f hf
+    have hmono : Monotone f := hf.2
+    have hle := (isParkingFunction_iff_le_id_of_monotone hmono).mp hf.1
+    let w := List.ofFn fun i : Fin n => (f i).val
+    have hlen : w.length = n := List.length_ofFn
+    have hpair : w.Pairwise (· ≤ ·) :=
+      List.pairwise_ofFn.mpr fun _ _ hij => hmono hij.le
+    have hweak : IsWeakAscentSeq w := (weakAscentSeq_iff_index hpair).mpr fun i hi => by
+      change (List.ofFn fun j : Fin n => (f j).val)[i] ≤ i
+      rw [List.getElem_ofFn]
+      exact hle ⟨i, hlen ▸ hi⟩
+    refine ⟨w, ⟨hlen, hweak, hpair⟩, ?_⟩
+    funext i
+    apply Fin.ext
+    change (List.ofFn fun j : Fin n => (f j).val)[i.val] = (f i).val
+    rw [List.getElem_ofFn]
+
+private theorem increasingWords_card_eq_catalan (n : ℕ) :
+    (increasingWords n).ncard = catalan n := by
+  obtain ⟨g, _, hg⟩ := exists_dyckWord_nondecreasing_parkingFunction_bijOn n
+  have hg' : Set.BijOn g {w : DyckWord | w.semilength = n} (increasingParking n) := by
+    convert hg using 2
+    ext f
+    simp [increasingParking]
+  rw [increasingWords_card_eq_increasingParking, ← hg'.ncard_eq, ← Nat.card_coe_set_eq]
+  change Nat.card {w : DyckWord // w.semilength = n} = catalan n
+  rw [Nat.card_eq_fintype_card]
+  exact DyckWord.card_dyckWord_semilength_eq_catalan n
+
 end WeakAscentClass86
 
 open WeakAscentClass86
+
+/-- **Weakly increasing weak ascent sequences: Catalan and Motzkin counts.** Let $C_n$ denote the
+Catalan numbers and $M_n$ the Motzkin numbers. For every natural number $n$, (i) the number of
+weakly increasing weak ascent sequences of length $n$ is $C_n$, and (ii) the number of weakly
+increasing weak ascent sequences of length $n$ that avoid the pattern $000$ is $M_n$.
+
+At $n = 0$ both counts are $1$, from the empty sequence.
+
+Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
+Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
+Proposition 1 (`integers-2025-A80-prop-1`). -/
+public theorem weakAscent_weaklyIncreasing_card (n : ℕ) :
+    {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·)}.ncard = catalan n ∧
+      {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·) ∧
+          ¬ ContainsPattern w [0, 0, 0]}.ncard = motzkinNumber n := by
+  refine ⟨increasingWords_card_eq_catalan n, ?_⟩
+  have he : {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·) ∧
+      ¬ ContainsPattern w [0, 0, 0]} = flatWords n := by
+    ext w
+    change (_ ∧ _ ∧ _ ∧ ¬ ContainsPattern w [0, 0, 0]) ↔
+      w.length = n ∧ w.Pairwise (· ≤ ·) ∧ NoTriple w ∧ IsWeakAscentSeq w
+    rw [avoids000_iff_noTriple]
+    exact ⟨fun ⟨hl, hw, hm, ha⟩ => ⟨hl, hm, ha, hw⟩,
+      fun ⟨hl, hm, ha, hw⟩ => ⟨hl, hw, hm, ha⟩⟩
+  rw [he, flatWords_card_eq_motzkin]
 
 /-- **Motzkin counts for weak ascent sequences in Class 86.** Let $M_n$ denote the Motzkin
 numbers. For every natural number $n \ge 3$, the number of weak ascent sequences of length $n$

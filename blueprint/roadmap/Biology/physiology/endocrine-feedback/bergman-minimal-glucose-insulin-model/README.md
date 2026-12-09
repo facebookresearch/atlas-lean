@@ -6,6 +6,7 @@ The classical intravenous glucose tolerance test (IVGTT) minimal model of glucos
 - [Positivity and integrating-factor solution of the Bergman minimal model](bergman-minimal-model-positivity-and-integrating-factor.md)
 - [Basal convergence and integrated insulin sensitivity of the Bergman model](bergman-minimal-model-basal-convergence.md)
 - [Structural identifiability of the Bergman minimal model](bergman-minimal-model-structural-identifiability.md)
+- [Minimal Model](minimal-model.md)
 
 ## Related topics
 

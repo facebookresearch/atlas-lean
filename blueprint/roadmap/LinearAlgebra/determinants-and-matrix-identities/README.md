@@ -12,6 +12,7 @@ Determinant expansions and identities, determinants of special products and expo
 - [Exponentiating a sum of commuting matrices](commuting-matrix-exponentials/README.md)
 - [Determinant of the matrix exponential](matrix-exponential/README.md)
 - [Schur complements](schur-complements/README.md)
+- [A nonsingular member of a matrix pencil over an infinite domain](exists-det-sum-smul-ne-zero.md)
 - [Desnanot–Jacobi identity](desnanot-jacobi-identity/README.md)
 - [Jacobi's formula](jacobi-s-formula/README.md)
 - [Symmetry criterion for matrices indexed by a product](symmetry-of-matrices-indexed-by-a-product/README.md)
