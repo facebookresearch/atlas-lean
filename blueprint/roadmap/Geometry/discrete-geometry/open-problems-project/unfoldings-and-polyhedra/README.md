@@ -23,3 +23,5 @@
 
 - [Compensating edge–face pairs of a convex polyhedron](compensating-edge-face-pairs.md)
 - [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md)
+
+- [Silhouette edges in an admissible view of a convex polyhedron](silhouette-edges-of-convex-polyhedra.md)
