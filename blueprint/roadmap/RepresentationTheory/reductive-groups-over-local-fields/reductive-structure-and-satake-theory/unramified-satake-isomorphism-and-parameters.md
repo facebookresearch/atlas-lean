@@ -38,6 +38,6 @@ Boundary conditions: the dual-torus parametrization requires $G$ split with hype
 
 ## Sources
 
-- I. Satake, "Theory of spherical functions on reductive algebraic groups over p-adic fields", Publ. Math. IHÉS 18 (1963), 5–69, Theorem 3, pp. 42–46 ([Numdam](https://www.numdam.org/item/PMIHES_1963__18__5_0/)).
-- B. H. Gross, "On the Satake isomorphism", in *Galois Representations in Arithmetic Algebraic Geometry*, LMS Lecture Note Ser. 254, Cambridge University Press, 1998, pp. 223–237, Proposition 3.6 and Theorem 3.9 ([DOI](https://doi.org/10.1017/CBO9780511662010.006)).
+- I. Satake, "Theory of spherical functions on reductive algebraic groups over p-adic fields", Publ. Math. IHÉS 18 (1963), 5–69, §6.2, Theorem 3, p. 29, and Theorem 2, p. 27, for the bijection ([Numdam](https://www.numdam.org/item/PMIHES_1963__18__5_0/)).
+- B. H. Gross, "On the Satake isomorphism", in *Galois Representations in Arithmetic Algebraic Geometry*, LMS Lecture Note Ser. 254, Cambridge University Press, 1998, pp. 223–237 ([DOI](https://doi.org/10.1017/CBO9780511662010.006)); in the [author's version](https://abel.math.harvard.edu/~gross/preprints/sat.pdf), Proposition 3.6, Proposition 6.4 and (6.5).
 - P. Cartier, "Representations of p-adic groups: a survey", Proc. Sympos. Pure Math. 33, Part 1, AMS, 1979, §4.2, Theorem 4.1 ([AMS](https://www.ams.org/books/pspum/033.1/)).
