@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LinearZROC
+import Domains.Biology.Neuroscience.LinearZROC
 
 /-! # Checks for the linear zROC of the Gaussian recognition-memory model -/
 
