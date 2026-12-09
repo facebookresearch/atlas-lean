@@ -26435,6 +26435,7 @@
   "WantedExt/Biology/SpiderFrechetMeanWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Sticky intrinsic means in tree space"},
   "WantedExt/Biology/SpikeAndSlabELBOWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/SplitSumWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
+  "WantedExt/Biology/SquareRootPreyExtinctionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SquareSumDiffWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/StandardErrorSampleSizeWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/StandardGeneticCodeWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Genetic code"},
