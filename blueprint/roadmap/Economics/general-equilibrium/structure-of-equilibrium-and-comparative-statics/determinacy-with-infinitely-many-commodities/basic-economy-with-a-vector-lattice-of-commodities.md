@@ -10,7 +10,9 @@ An exchange economy $\mathcal{E}$ has $m$ consumers, a commodity space $X$ and a
 6. each $U_i$ is $\tau$-continuous, strictly monotone and strictly concave;
 7. each $U_i$ is Gateaux differentiable, with Gateaux derivative $DU_i(x)$ a strictly positive element of $X^*$, at every $x \in P_i'(\bar e)$.
 
-A *feasible allocation* of $\bar e$ is a profile $x \in X_+^m$ with $\sum_i x_i = \bar e$. Here $P(\bar e) \subseteq X^m$ is the set of feasible Pareto optimal allocations of $\bar e$, $P'(\bar e)$ the subset of those with every $x_i \ne 0$, and $P_i(\bar e)$ and $P_i'(\bar e)$ their projections onto the $i$-th coordinate. Following the source's characterization (Section 4 and Lemma 4.3), an *equilibrium* of $\mathcal{E}$ is a Pareto optimal allocation $x$ with a supporting price $p$, a positive multiple of $\bigvee_i \lambda_i DU_i(x_i)$ for some strictly positive welfare weights $\lambda$ summing to $1$ for which $x$ maximizes $\sum_i \lambda_i U_i(y_i)$ over feasible allocations $y$, satisfying the budget equations $p \cdot (x_i - e_i) = 0$ for every $i$.
+At a bundle $x\in X_+$, the derivative here is a continuous linear functional $D$ such that, for every direction $h$ with $x+th\in X_+$ for all sufficiently small $t>0$, the map $t\mapsto U_i(x+th)$ has right derivative $D(h)$ at zero.
+
+A *feasible allocation* of $\bar e$ is a profile $x \in X_+^m$ with $\sum_i x_i = \bar e$. Here $P(\bar e) \subseteq X^m$ is the set of feasible Pareto optimal allocations of $\bar e$, $P'(\bar e)$ the subset of those with every $x_i \ne 0$, and $P_i(\bar e)$ and $P_i'(\bar e)$ their projections onto the $i$-th coordinate. An allocation $x$ and price $p$ satisfy the weighted-price certificate if $x$ is feasible and Pareto optimal, there are positive welfare weights summing to one for which $x$ maximises weighted utility over feasible allocations, $p$ is a positive multiple of the join of the weighted utility derivatives at the individual bundles, and $p(x_i-e_i)=0$ for each consumer $i$.
 
 ## Sources
 
