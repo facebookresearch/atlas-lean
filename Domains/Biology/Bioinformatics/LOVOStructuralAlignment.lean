@@ -233,7 +233,7 @@ variable [CompleteSpace E]
 minimum at `x` and every minimizing branch is differentiable there, every such branch has zero
 gradient at `x`, and `x` is LOVO critical. Derived here by applying Fermat's rule to the active
 scores of Martínez, Andreani and Martínez (2007), Methods. -/
-theorem critical_of_localMin {f : ι → E → ℝ} {x : E} (hx : IsLocalMin (lovoMin f) x)
+private theorem critical_of_localMin {f : ι → E → ℝ} {x : E} (hx : IsLocalMin (lovoMin f) x)
     (hd : ∀ i ∈ activeMin f x, DifferentiableAt ℝ (f i) x) :
     (∀ i ∈ activeMin f x, gradient (f i) x = 0) ∧ IsCritical f x := by
   have hz := fun i hi => activeMin_zero hx hi (hd i hi)
@@ -244,7 +244,7 @@ theorem critical_of_localMin {f : ι → E → ℝ} {x : E} (hx : IsLocalMin (lo
 maximum at `x` and every maximizing branch is differentiable there, all its active gradients
 vanish at `x`, and `x` is max-critical. Derived here from the maximizing form of the LOVO model
 of Martínez, Andreani and Martínez (2007), Results. -/
-theorem critical_of_localMax {f : ι → E → ℝ} {x : E} (hx : IsLocalMax (lovoMax f) x)
+private theorem critical_of_localMax {f : ι → E → ℝ} {x : E} (hx : IsLocalMax (lovoMax f) x)
     (hd : ∀ i ∈ activeMax f x, DifferentiableAt ℝ (f i) x) :
     (∀ i ∈ activeMax f x, gradient (f i) x = 0) ∧ IsMaxCritical f x := by
   have hz := fun i hi => activeMax_zero hx hi (hd i hi)
@@ -255,7 +255,7 @@ theorem critical_of_localMax {f : ι → E → ℝ} {x : E} (hx : IsLocalMax (lo
 lower envelope is Clarke stationary, and zero belongs to the convex hull of the gradients of
 the minimizing branches there. Clarke stationarity is from Martínez, Andreani and Martínez
 (2007), Methods; the active-gradient hull membership is derived here from the critical witness. -/
-theorem stationary_of_critical {f : ι → E → ℝ} {x : E} (h : IsCritical f x) :
+private theorem stationary_of_critical {f : ι → E → ℝ} {x : E} (h : IsCritical f x) :
     IsClarkeStationary (lovoMin f) x ∧
       (0 : E) ∈ convexHull ℝ ((fun i => gradient (f i) x) '' activeMin f x) := by
   refine ⟨h.isClarkeStationary, subset_convexHull ℝ _ ?_⟩
@@ -264,29 +264,78 @@ theorem stationary_of_critical {f : ι → E → ℝ} {x : E} (h : IsCritical f 
 
 end Criticality
 
+/-- For two atom lists, a rigid displacement parametrization, a monotone correspondence and a
+parameter, its minimization score is minus the correspondence's STRUCTAL score after displacement.
+Source: Martínez, Andreani and Martínez (2007), Methods, minimization form of LOVO. -/
+noncomputable abbrev negStructalScore {E : Type*} (a b : List Position)
+    (ρ : E → Position ≃ᵃⁱ[ℝ] Position) (A : Correspondence a.length b.length) (x : E) : ℝ :=
+  -dpScores a b ρ A x
+
+section SmoothDisplacements
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+  (a b : List Position) {ρ : E → Position ≃ᵃⁱ[ℝ] Position}
+
+/-- For two atom lists parametrized by rigid motions on a real Hilbert space, assume every
+point's displaced position is continuously differentiable in the parameter. At a local minimum
+of the lower envelope of the negated STRUCTAL scores, every minimizing correspondence has zero
+gradient for its negated score, and the parameter is LOVO critical. Derived here from the
+minimization model of Martínez, Andreani and Martínez (2007), Methods, by Fermat's rule. -/
+theorem negStructalScore_localMin (hρ : ∀ q, ContDiff ℝ 1 fun y => ρ y q) {x : E}
+    (hx : IsLocalMin (lovoMin (negStructalScore a b ρ)) x) :
+    (∀ A ∈ activeMin (negStructalScore a b ρ) x, gradient (negStructalScore a b ρ A) x = 0) ∧
+      IsCritical (negStructalScore a b ρ) x := by
+  apply critical_of_localMin hx
+  intro A _
+  exact ((contDiff_dpScores a b hρ A).neg.differentiable one_ne_zero).differentiableAt
+
+/-- For two atom lists parametrized by rigid motions on a real Hilbert space, assume every
+point's displaced position is continuously differentiable. If a correspondence attains the
+minimum of the negated STRUCTAL scores at `x` and its negated score has zero gradient there,
+`x` is LOVO critical and Clarke stationary for that lower envelope. Zero also lies in the convex
+hull of its active negated-score gradients. The regularity ensures each branch is differentiable.
+Source: Martínez, Andreani and Martínez (2007), Methods, for criticality and Clarke stationarity;
+the hull membership is derived here from the active witness. -/
+theorem negStructalScore_stationary (hρ : ∀ q, ContDiff ℝ 1 fun y => ρ y q) {x : E}
+    (hc : ∃ A ∈ activeMin (negStructalScore a b ρ) x, gradient (negStructalScore a b ρ A) x = 0) :
+    IsCritical (negStructalScore a b ρ) x ∧
+      IsClarkeStationary (lovoMin (negStructalScore a b ρ)) x ∧
+      (0 : E) ∈ convexHull ℝ ((fun A => gradient (negStructalScore a b ρ A) x) ''
+        activeMin (negStructalScore a b ρ) x) := by
+  obtain ⟨A, hA, hz⟩ := hc
+  have hd : DifferentiableAt ℝ (negStructalScore a b ρ A) x :=
+    ((contDiff_dpScores a b hρ A).neg.differentiable one_ne_zero).differentiableAt
+  have hg : HasGradientAt (negStructalScore a b ρ A) 0 x := hz ▸ hd.hasGradientAt
+  have h : IsCritical (negStructalScore a b ρ) x :=
+    ⟨A, hA, by simpa using hg.hasFDerivAt⟩
+  exact ⟨h, stationary_of_critical h⟩
+
+end SmoothDisplacements
+
 /-- For two atom lists and a rigid displacement parametrization on a real Hilbert space, suppose
 that each displaced position depends continuously differentiably on the parameter. At any local
-maximum of the dynamic program's value, all maximizing correspondence scores have zero gradient
-and the value function is Clarke stationary. Derived here from the STRUCTAL and LOVO models in
-Martínez, Andreani and Martínez (2007), Results and Methods. -/
+maximum of the dynamic program's value, all maximizing correspondence scores have zero gradient.
+The parameter is LOVO max-critical and the value function is Clarke stationary there. Derived
+here from the STRUCTAL and LOVO models of Martínez, Andreani and Martínez (2007), Results and
+Methods. -/
 theorem structalDP_localMax {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (a b : List Position) {ρ : E → Position ≃ᵃⁱ[ℝ] Position}
     (hρ : ∀ q, ContDiff ℝ 1 fun y => ρ y q) {x : E}
     (hx : IsLocalMax (fun y => structalDP a b (ρ y)) x) :
     (∀ A ∈ activeMax (dpScores a b ρ) x, gradient (dpScores a b ρ A) x = 0) ∧
-      IsClarkeStationary (fun y => structalDP a b (ρ y)) x := by
+      IsMaxCritical (dpScores a b ρ) x ∧ IsClarkeStationary (fun y => structalDP a b (ρ y)) x := by
   have he : (fun y => structalDP a b (ρ y)) = lovoMax (dpScores a b ρ) :=
     funext (structalDP_eq_lovoMax a b ρ)
   rw [he] at hx ⊢
   obtain ⟨hz, hc⟩ := critical_of_localMax hx fun A _ =>
     ((contDiff_dpScores a b hρ A).differentiable one_ne_zero).differentiableAt
-  exact ⟨hz, hc.isClarkeStationary⟩
+  exact ⟨hz, hc, hc.isClarkeStationary⟩
 
 /-- For a finite nonempty score family on any parameter space, suppose a branch is active at each
 iterate and the displacement step does not lower its score. The envelope values are then
 nondecreasing. Derived here from the active-step inequality of Martínez, Andreani and Martínez
 (2007), Results, allowing equality. -/
-theorem monotone_of_active_steps {ι E : Type*} [Fintype ι] [Nonempty ι]
+private theorem monotone_of_active_steps {ι E : Type*} [Fintype ι] [Nonempty ι]
     {f : ι → E → ℝ} {x : ℕ → E} {ν : ℕ → ι} (ha : ∀ k, ν k ∈ activeMax f (x k))
     (hs : ∀ k, f (ν k) (x k) ≤ f (ν k) (x (k + 1))) : Monotone fun k => lovoMax f (x k) :=
   monotone_nat_of_le_succ fun k => lovoMax_le_of_mem_activeMax (ha k) (hs k)
@@ -296,7 +345,7 @@ at each step the chosen correspondence is active, its score strictly improves, a
 displacement globally maximizes that correspondence's score. The `N` chosen correspondences
 are distinct, so `N` is at most their total number. Derived here for exact displacement fits;
 Martínez, Andreani and Martínez (2007), Results, only requires improvement for its ascent step. -/
-theorem exact_ascent_bound {ι E : Type*} [Fintype ι] [Nonempty ι] (N : ℕ)
+private theorem exact_ascent_bound {ι E : Type*} [Fintype ι] [Nonempty ι] (N : ℕ)
     {f : ι → E → ℝ} {x : ℕ → E} {ν : ℕ → ι}
     (ha : ∀ k < N, ν k ∈ activeMax f (x k))
     (hs : ∀ k < N, f (ν k) (x k) < f (ν k) (x (k + 1)))
@@ -334,7 +383,7 @@ displacement requires a strict score gain there over the old index. Then only fi
 iterations change the chosen index, even if there are idle steps. Derived here for exact fits
 and strict tie handling, not claimed for the line search of Martínez, Andreani and Martínez
 (2007), Results. -/
-theorem finite_switches_of_exact_fit {ι E : Type*} [Fintype ι] [Nonempty ι]
+private theorem finite_switches_of_exact_fit {ι E : Type*} [Fintype ι] [Nonempty ι]
     {f : ι → E → ℝ} {x : ℕ → E} {ν : ℕ → ι} (ha : ∀ k, ν k ∈ activeMax f (x k))
     (hfit : ∀ k y, f (ν k) y ≤ f (ν k) (x (k + 1)))
     (hs : ∀ k, ν (k + 1) ≠ ν k → f (ν k) (x (k + 1)) < f (ν (k + 1)) (x (k + 1))) :
@@ -358,6 +407,46 @@ theorem finite_switches_of_exact_fit {ι E : Type*} [Fintype ι] [Nonempty ι]
     · exact (distinct j k h he.symm).elim
   let : Finite S := Finite.of_injective _ hi
   exact Set.toFinite S
+
+section AlignmentAscent
+
+variable {E : Type*} (a b : List Position) (ρ : E → Position ≃ᵃⁱ[ℝ] Position)
+  {x : ℕ → E} {ν : ℕ → Correspondence a.length b.length}
+
+/-- For two atom lists and any rigid displacement parametrization, if every iterate selects a
+maximizing correspondence and the next displacement does not lower that correspondence's
+STRUCTAL score, the optimal DP scores form a nondecreasing sequence. Derived here from the
+active-score ascent argument of Martínez, Andreani and Martínez (2007), Results, allowing ties. -/
+theorem structalDP_monotone (ha : ∀ k, ν k ∈ activeMax (dpScores a b ρ) (x k))
+    (hs : ∀ k, dpScores a b ρ (ν k) (x k) ≤ dpScores a b ρ (ν k) (x (k + 1))) :
+    Monotone fun k => structalDP a b (ρ (x k)) := by
+  simpa only [structalDP_eq_lovoMax a b ρ] using monotone_of_active_steps ha hs
+
+/-- For two atom lists and any rigid displacement parametrization, suppose each of the first `N`
+steps selects a maximizing correspondence, strictly improves its STRUCTAL score and attains its
+maximum over all parameters at the new displacement. These `N` correspondences are distinct, so
+`N` is at most the number of monotone correspondences between the two index sequences. Derived
+here for exact fits, not for the line search of Martínez, Andreani and Martínez (2007), Results. -/
+theorem structal_exact_ascent_bound (N : ℕ) (ha : ∀ k < N, ν k ∈ activeMax (dpScores a b ρ) (x k))
+    (hs : ∀ k < N, dpScores a b ρ (ν k) (x k) < dpScores a b ρ (ν k) (x (k + 1)))
+    (hfit : ∀ k < N, ∀ y, dpScores a b ρ (ν k) y ≤ dpScores a b ρ (ν k) (x (k + 1))) :
+    Function.Injective (fun k : Fin N => ν k) ∧
+      N ≤ Fintype.card (Correspondence a.length b.length) :=
+  exact_ascent_bound N ha hs hfit
+
+/-- For two atom lists and any rigid displacement parametrization, suppose each chosen
+correspondence is maximizing and the next displacement attains its best STRUCTAL score over
+all parameters. If switching at that displacement requires a strict score gain over the old
+correspondence, only finitely many iterations switch. Derived here for exact fits and strict
+reselection; Martínez, Andreani and Martínez (2007), Results, use a line search instead. -/
+theorem structal_finite_switches (ha : ∀ k, ν k ∈ activeMax (dpScores a b ρ) (x k))
+    (hfit : ∀ k y, dpScores a b ρ (ν k) y ≤ dpScores a b ρ (ν k) (x (k + 1)))
+    (hs : ∀ k, ν (k + 1) ≠ ν k →
+      dpScores a b ρ (ν k) (x (k + 1)) < dpScores a b ρ (ν (k + 1)) (x (k + 1))) :
+    {k : ℕ | ν (k + 1) ≠ ν k}.Finite :=
+  finite_switches_of_exact_fit ha hfit hs
+
+end AlignmentAscent
 
 /-! ## An oscillating RMSD-based alternation -/
 
