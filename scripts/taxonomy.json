@@ -31888,6 +31888,7 @@
   "WantedExt/GameTheory/DynamicExchangeWanted": {"to": "GameTheory/matching-markets", "title": "Dynamic matching markets"},
   "WantedExt/GameTheory/SlotSpecificPrioritiesWanted": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
   "WantedExt/InformationTheory/ReedMullerLocalListDecodingWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
+  "WantedExt/InformationTheory/ReedMullerPuncturedLineDecodingWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/Logic/CountingCTLWanted": {"to": "Logic/temporal-logic", "title": "Counting temporal logics"},
   "WantedExt/Logic/FischerLadnerClosureWanted": {"to": "Logic/modal-logic", "title": "Propositional dynamic logic"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
