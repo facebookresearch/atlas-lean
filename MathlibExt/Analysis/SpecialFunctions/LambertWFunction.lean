@@ -104,32 +104,30 @@ public theorem lambertCutoff_pow_mul_exp (n : ℕ) (hn : 1 < n) (a : ℝ) {c : �
     one_div_mul_cancel hd, Real.rpow_one] at hmul
   exact hmul
 
+/-- The Lambert map $h(y) = y e^y$ has derivative $e^y (1 + y)$ at every real $y$. -/
+private theorem hasDerivAt_lambertMap (y : ℝ) :
+    HasDerivAt lambertMap (Real.exp y * (1 + y)) y := by
+  have h := (hasDerivAt_id y).mul (Real.hasDerivAt_exp y)
+  -- `lambertMap` unfolds to `fun y => y * Real.exp y`.
+  change HasDerivAt lambertMap (1 * Real.exp y + y * Real.exp y) y at h
+  rwa [show 1 * Real.exp y + y * Real.exp y = Real.exp y * (1 + y) by ring] at h
+
+/-- The Lambert map $h(y) = y e^y$ is continuous on $\mathbb{R}$. -/
+private theorem continuous_lambertMap : Continuous lambertMap :=
+  continuous_id.mul Real.continuous_exp
+
 /-- **Principal-branch preimages of the Lambert map.** Let $h(y) = y e^y$ be the Lambert map on
 the real numbers. Every real $x > -e^{-1}$ has exactly one preimage $y > -1$ under $h$, that is,
 there is exactly one real number $y > -1$ with $y e^y = x$. -/
 public theorem existsUnique_lambertMap_preimage (x : ℝ)
     (hx : -Real.exp (-1) < x) :
     ∃! y : { y : ℝ // -1 < y }, lambertMap y.val = x := by
-  have hlam : ∀ y : ℝ, HasDerivAt lambertMap (1 * Real.exp y + y * Real.exp y) y := by
-    intro y
-    have h := (hasDerivAt_id y).mul (Real.hasDerivAt_exp y)
-    -- `lambertMap` unfolds to `fun y => y * Real.exp y`.
-    change HasDerivAt lambertMap (1 * Real.exp y + y * Real.exp y) y
-    exact h
-  have hderiv_eq : ∀ y : ℝ, deriv lambertMap y = Real.exp y * (1 + y) := by
-    intro y
-    have e := (hlam y).deriv
-    have : 1 * Real.exp y + y * Real.exp y = Real.exp y * (1 + y) := by ring
-    rw [this] at e
-    exact e
-  have hcont : Continuous lambertMap :=
-    continuous_iff_continuousAt.mpr fun y => (hlam y).continuousAt
   have hcontOn : ContinuousOn lambertMap (Set.Ioi (-1 : ℝ)) :=
-    hcont.continuousOn
+    continuous_lambertMap.continuousOn
   have hderiv_pos : ∀ y ∈ Set.Ioi (-1 : ℝ), 0 < deriv lambertMap y := by
     intro y hy
     have hy_lt : (-1 : ℝ) < y := hy
-    rw [hderiv_eq y]
+    rw [(hasDerivAt_lambertMap y).deriv]
     exact mul_pos (Real.exp_pos y) (by linarith)
   have hmono : StrictMonoOn lambertMap (Set.Ioi (-1 : ℝ)) :=
     strictMonoOn_of_deriv_pos (convex_Ioi _) hcontOn (by
@@ -161,14 +159,12 @@ public theorem existsUnique_lambertMap_preimage (x : ℝ)
           mul_le_mul_of_nonneg_left h1exp hb_nonneg
   -- Lower bound: continuity at `-1` gives a point `a = -1 + δ / 2`
   -- in the domain with `lambertMap a < x`.
-  have h_neg1 : lambertMap (-1) = -Real.exp (-1) := by
-    change (-1 : ℝ) * Real.exp (-1) = -Real.exp (-1)
-    ring
+  have h_neg1 : lambertMap (-1) = -Real.exp (-1) := by rw [lambertMap_apply, neg_one_mul]
   have h_lt_neg1 : lambertMap (-1) < x := by
     rw [h_neg1]
     exact hx
   have h_eps_pos : 0 < x - lambertMap (-1) := by linarith
-  have hcont_neg1 : ContinuousAt lambertMap (-1) := hcont.continuousAt
+  have hcont_neg1 : ContinuousAt lambertMap (-1) := continuous_lambertMap.continuousAt
   obtain ⟨δ, hδ_pos, hδ_ball⟩ :=
     Metric.continuousAt_iff.mp hcont_neg1 _ h_eps_pos
   have hδ2_pos : 0 < δ / 2 := by linarith
@@ -214,16 +210,10 @@ public theorem existsUnique_lambertMap_preimage (x : ℝ)
 /-- **Antitonicity of the lower branch of the Lambert map.** The real Lambert map
 $y \mapsto y e^y$ is strictly decreasing on $(-\infty,-1]$. -/
 public theorem lambertMap_strictAntiOn_Iic : StrictAntiOn lambertMap (Set.Iic (-1 : ℝ)) := by
-  have hlam (y : ℝ) : HasDerivAt lambertMap (Real.exp y * (1 + y)) y := by
-    have h := (hasDerivAt_id y).mul (Real.hasDerivAt_exp y)
-    change HasDerivAt lambertMap (1 * Real.exp y + y * Real.exp y) y at h
-    rwa [show 1 * Real.exp y + y * Real.exp y = Real.exp y * (1 + y) by ring] at h
-  have hcont : Continuous lambertMap :=
-    continuous_iff_continuousAt.mpr fun y => (hlam y).continuousAt
-  refine strictAntiOn_of_deriv_neg (convex_Iic _) hcont.continuousOn ?_
+  refine strictAntiOn_of_deriv_neg (convex_Iic _) continuous_lambertMap.continuousOn ?_
   intro y hy
   rw [interior_Iic] at hy
-  rw [(hlam y).deriv]
+  rw [(hasDerivAt_lambertMap y).deriv]
   exact mul_neg_of_pos_of_neg (Real.exp_pos y) (by linarith [show y < -1 from hy])
 
 /-- **Lower-branch preimages of the Lambert map.** Let $h(y) = y e^y$ be the Lambert map on the
@@ -240,7 +230,6 @@ Article 24.5.7, Section 3.1 (the lower branch `W₋₁`). -/
 public theorem existsUnique_lambertMap_lower_preimage {x : ℝ}
     (hx1 : -Real.exp (-1) ≤ x) (hx0 : x < 0) :
     ∃! y : { y : ℝ // y ≤ -1 }, lambertMap y.val = x := by
-  have hcont : Continuous lambertMap := continuous_id.mul Real.continuous_exp
   have ht : Filter.Tendsto lambertMap Filter.atBot (nhds 0) := by
     have h2 : Filter.Tendsto (fun y : ℝ => -((-y) ^ 1 * Real.exp (-(-y)))) Filter.atBot
         (nhds (-0)) :=
@@ -250,11 +239,9 @@ public theorem existsUnique_lambertMap_lower_preimage {x : ℝ}
   obtain ⟨y₀, hy₀⟩ := Filter.eventually_atBot.1
     ((ht.eventually (lt_mem_nhds hx0)).and (Filter.eventually_le_atBot (-1 : ℝ)))
   have h1 := hy₀ (y₀ ⊓ -1) inf_le_left
-  have hl : lambertMap (-1) = -Real.exp (-1) := by
-    change (-1 : ℝ) * Real.exp (-1) = -Real.exp (-1)
-    ring
+  have hl : lambertMap (-1) = -Real.exp (-1) := by rw [lambertMap_apply, neg_one_mul]
   obtain ⟨y, hy, hyx⟩ := intermediate_value_Icc' (show y₀ ⊓ -1 ≤ -1 from inf_le_right)
-    hcont.continuousOn ⟨by rw [hl]; exact hx1, h1.1.le⟩
+    continuous_lambertMap.continuousOn ⟨by rw [hl]; exact hx1, h1.1.le⟩
   refine ⟨⟨y, hy.2⟩, hyx, fun z hz => Subtype.ext ?_⟩
   exact lambertMap_strictAntiOn_Iic.injOn z.property hy.2 (hz.trans hyx.symm)
 

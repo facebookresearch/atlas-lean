@@ -12,3 +12,7 @@
 - [Yamada–Watanabe theorem: weak existence and pathwise uniqueness](yamada-watanabe-theorem-weak-existence-pathwise.md)
 - [Comparison theorem for one-dimensional stochastic differential equations](comparison-theorem-for-one-dimensional-sdes.md)
 - [Time discretization of the Ornstein–Uhlenbeck process](ou-time-discretization/README.md)
+- [Brownian quadratic variation and the Itô–Stratonovich comparison](ito-stratonovich-capstone/README.md)
+- [Continuous semimartingales, Burkholder–Davis–Gundy inequalities, and Girsanov theory](continuous-semimartingales-bdg-and-girsanov/README.md)
+- [Feynman–Kac representation, Stroock–Varadhan martingale problems, and SDE duality](feynman-kac-and-stroock-varadhan/README.md)
+- [Malliavin calculus and the rough-path SDE bridge](malliavin-calculus-and-rough-sdes/README.md)

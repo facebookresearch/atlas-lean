@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/Trie.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95e2f6a2161a6e1a58d48035b0632f6d688eeb567cd87a968b53935c68293f7d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "220de2ffad44efb1aa76dc58aacdac6cc61fcd8c6b900db63b39d1dee8075af1"}
+  ]
+}

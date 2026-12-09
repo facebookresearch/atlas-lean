@@ -14,18 +14,6 @@ $$
 4. The [standard boost](time-dilation-length-contraction-and-simultaneity.md) with speed $v = c\tanh\theta$, written in rapidity form $c t' = c t \cosh\theta - x \sinh\theta$, $x' = x \cosh\theta - c t \sinh\theta$, maps $W$ to itself and acts by $\eta \mapsto \eta - \theta$, with $\rho$, $y$, $z$ fixed.
 5. No future-directed causal curve starting at an event with $x \le c t$ meets $W$. Hence an observer of part 3 receives no signal from the region $x \le ct$. Its boundary is the null hyperplane $x = ct$, and the part $x = ct > 0$ of it, which bounds $W$, is the future horizon of the wedge.
 
-## Depends on
-
-- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md): the standard boost acting in part 4
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Parts 1 and 2: $(x, ct)$ are hyperbolic polar coordinates, and $-c^2 dt^2 + dx^2 = -\rho^2 d\eta^2 + d\rho^2$ follows from $\cosh^2 - \sinh^2 = 1$. Part 3: along the curve $d\eta/d\tau = c/\rho_0$, the four-velocity is $U = c(\cosh\eta, \sinh\eta)$ in $(ct, x)$ components, and $dU/d\tau = (c^2/\rho_0)(\sinh\eta, \cosh\eta)$ has Minkowski norm $c^2/\rho_0$. Part 4 is the addition formula for hyperbolic functions. Part 5: along a future-directed causal curve $x - ct$ is non-increasing, since $|dx| \le c\,dt$. The wedge is the local model of a non-extremal horizon: near the horizon of a Schwarzschild black hole the metric takes this form, with $\eta = t/(4M)$ in geometric units ([Rindler limit near the Schwarzschild horizon](../../physical-cosmology/black-holes/rindler-limit-near-the-schwarzschild-horizon.md)).
-
 ## Sources
 
 - David Tong, *General Relativity*, [chapter 1](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S1.html), University of Cambridge lecture notes, §1.2.4, Eq. (1.26): set $\rho=\rho_{\rm Tong}+c^2/a$, $x=x_{\rm Tong}+c^2/a$ and $\eta=a\tau/c$ to recover the chart of part 1.

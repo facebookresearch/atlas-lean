@@ -12,14 +12,16 @@ where $T(x)=\chi\,s(x)\otimes s(x)+l(x)\otimes l(x)$, $\chi\in[0,1]$, is a stres
 
 Forces have finite range on the torus, $F(x-x',T(x))=0$ for $|x-x'|\ge 1/2$. The model is the overdamped limit of Newtonian particles with friction, and for $\chi=1$ the Kücken–Champod force reduces to an isotropic gradient flow.
 
-**Proposition.** Let $T$ be spatially homogeneous with $s=(0,1)$ and $l=(1,0)$. Let $d\in(0,1]$ with $n=1/d\in\mathbb N$ and let $N$ be a multiple of $n$. Then $n$ parallel equidistant vertical lines at spacing $d$, each carrying $N/n$ particles uniformly spaced along it, form a steady state for either force family.
+**Proposition.** Let $T$ be spatially homogeneous with $s=(0,1)$ and $l=(1,0)$. Let $d\in(0,1]$ with $n=1/d\in\mathbb N$ and let $N$ be a positive multiple of $n$. Then the $n$ parallel equidistant vertical lines at spacing $d$, each carrying $N/n$ particles uniformly spaced along it at the same heights on every line, namely the particles at $\bar x_j=\frac1N\big(j-j\bmod\frac Nn,\;n\,(j\bmod\frac Nn)\big)$ for $j=0,\dots,N-1$, form a steady state for either force family.
 
-Any other spatially homogeneous tensor field is reduced to this one by a rotation, and translates of steady states are steady states. Stripe patterns of this kind are the building blocks for simulating fingerprint ridges, where $l$ follows the observed ridge orientation field and the spacing is controlled by rescaling the force coefficients.
+## Remarks
 
-## Expansion
+**The source's version.** B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser and C.-B. Schönlieb, arXiv:1711.07417v1, Proposition 3.1: "Given $d \in (0, 1]$ such that $n := \frac{1}{d} \in \mathbb{N}$ and let $N \in \mathbb{N}$ be given such that $\frac{N}{n} \in \mathbb{N}$. Then $n$ parallel equidistant vertical lines of distance $d$ of uniformly distributed particles along each line are a steady state to the particle model (1.1) for forces of the form (1.2) or (1.3) where the repulsion and attraction forces are of the form (1.5) and (1.6), respectively."
 
-Both force families are odd in $d$, $F(-d,T)=-F(d,T)$ (Newton's third law). Take a particle on one line. The other particles on its own line come in pairs symmetric about it, whose forces cancel. When $N/n$ is even, the unpaired particle sits at distance exactly $1/2$ and contributes nothing because of the cutoff. The lines themselves come in symmetric pairs on the torus, except, for even $n$, the line at horizontal distance $1/2$, which is out of range. Every particle therefore feels zero net force. Whether such stripes are stable depends on how they are aligned with $s$, and that question is separate from this existence statement.
+The source leaves implicit that the particles sit at the same heights on every line: in the proof of Proposition 3.1 it writes "Without loss of generality we assume that the positions of the particles are given by" the positions $\bar x_j$ of the proposition above.
+
+**The source's claims beyond the statement above.** Section 3.1: "For spatially homogeneous tensor fields $T$ it is sufficient to restrict ourselves to the tensor field given by $s = (0, 1)$ and $l = (1, 0)$ since stationary solutions to the Kücken-Champod model for any other tensor field can be obtained by coordinate transform [11]." and "Further note that steady states are translation invariant, i.e. if $x_1, \dots, x_N$ is a steady state, so is $x_1 + z, \dots, x_N + z$ for any $z \in \mathbb{R}^2$."
 
 ## Sources
 
-- B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser, C.-B. Schönlieb, "An Anisotropic Interaction Model for Simulating Fingerprints", arXiv:1711.07417 (2017), Section 1 (particle model and forces), Section 2 (Kücken–Champod and bio-inspired force coefficients, general setting), Section 3.1 (Proposition 3.1), <https://doi.org/10.48550/arXiv.1711.07417>.
+- B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser, C.-B. Schönlieb, "An Anisotropic Interaction Model for Simulating Fingerprints", arXiv:1711.07417v1 (2017), Section 1 (particle model and forces), Section 2 (Kücken–Champod and bio-inspired force coefficients, general setting), Section 3.1 (Proposition 3.1), <https://doi.org/10.48550/arXiv.1711.07417>; refereed version: Journal of Mathematical Biology 78 (2019), no. 7, 2171–2206, <https://doi.org/10.1007/s00285-019-01338-3>.
