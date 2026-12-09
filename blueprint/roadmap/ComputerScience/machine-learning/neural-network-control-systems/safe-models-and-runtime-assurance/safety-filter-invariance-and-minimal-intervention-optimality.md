@@ -1,6 +1,6 @@
 # Forward invariance and zero-intervention optimality of CBF safety filters
 
-Whenever $K_{\mathrm{cbf}}(x)$ is nonempty, closed, and convex (on $\mathcal{C}$ in discrete time, or on an open neighborhood $D \supseteq \mathcal{C}$ in continuous time), the CBF safety filter renders $\mathcal{C}$ forward invariant while leaving already-safe actions unaltered.
+Whenever $K_{\mathrm{cbf}}(x)$ is nonempty, closed, and convex, the CBF safety filter is the unique minimal intervention and leaves already-safe actions unaltered, and in discrete time it renders $\mathcal{C}$ forward invariant.
 
 Let $\pi_\theta : X \to \mathbb{R}^m$ be an arbitrary learned policy wrapped by the minimum-intervention CBF safety filter $\pi_{\mathrm{safe}}(x) = \arg\min_{u \in K_{\mathrm{cbf}}(x)} \frac{1}{2}\|u - \pi_\theta(x)\|_2^2$, where $K_{\mathrm{cbf}}(x) \subseteq U$ is nonempty, closed, and convex for every $x \in \mathcal{C} = \{x : h(x) \ge 0\}$.
 
@@ -10,7 +10,7 @@ Then:
 
 2. **Zero intervention on safe actions.** $\pi_{\mathrm{safe}}(x) = \pi_\theta(x)$ if and only if $\pi_\theta(x) \in K_{\mathrm{cbf}}(x)$.
 
-3. **Policy-agnostic safety guarantee.** In discrete time, every trajectory from $x_0 \in \mathcal{C}$ under $\pi_{\mathrm{safe}}$ remains in $\mathcal{C}$ for all $k \in \mathbb{N}$ regardless of $\pi_\theta$; in continuous-time control-affine dynamics $\dot{x} = f(x) + g(x) u$ with locally Lipschitz $f, g$, $h \in C^1(D)$ on an open neighborhood $D \supseteq \mathcal{C}$, extended class-$\mathcal{K}$ function $\alpha$, and $\pi_{\mathrm{safe}}$ locally Lipschitz with $\pi_{\mathrm{safe}}(x) \in K_{\mathrm{cbf}}(x)$ for every $x \in D$, every solution from $x(0) \in \mathcal{C}$ remains in $\mathcal{C}$ on its maximal interval of existence.
+3. **Policy-agnostic safety guarantee.** In discrete time, every trajectory from $x_0 \in \mathcal{C}$ under $\pi_{\mathrm{safe}}$ remains in $\mathcal{C}$ for all $k \in \mathbb{N}$ regardless of $\pi_\theta$. The continuous-time counterpart is part 1 of [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md).
 
 ## Depends on
 

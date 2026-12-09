@@ -2,7 +2,7 @@
 
 Calibrating a weighted maximum-over-time nonconformity score on $n$ exchangeable trajectory rollouts certifies simultaneous error balls $\|y_t - \hat{y}_t\| \le r_t$ across an entire horizon $t = 1, \dots, H$ with probability at least $1 - \alpha$.
 
-Let $H \ge 1$, $n \ge 1$, and $\alpha \in (0, 1)$, and let $Y^{(1)}, \dots, Y^{(n)}, Y^{(n+1)}$ be exchangeable random trajectories in $(\mathbb{R}^d)^H$ with corresponding fixed-model predictions $\hat{Y}^{(i)} = (\hat{y}^{(i)}_1, \dots, \hat{y}^{(i)}_H)$. Fix strictly positive per-step normalization constants $\sigma_1, \dots, \sigma_H > 0$, and define the **trajectory nonconformity score**
+Let $H \ge 1$, $n \ge 1$, and $\alpha \in (0, 1)$, and let $(Y^{(1)}, \hat{Y}^{(1)}), \dots, (Y^{(n+1)}, \hat{Y}^{(n+1)})$ be exchangeable pairs of trajectories $Y^{(i)} \in (\mathbb{R}^d)^H$ and corresponding fixed-model predictions $\hat{Y}^{(i)} = (\hat{y}^{(i)}_1, \dots, \hat{y}^{(i)}_H)$. Fix strictly positive per-step normalization constants $\sigma_1, \dots, \sigma_H > 0$, and define the **trajectory nonconformity score**
 
 $$
 R^{(i)} = \max_{1 \le t \le H} \frac{\|y^{(i)}_t - \hat{y}^{(i)}_t\|_2}{\sigma_t}, \qquad i \in \{1, \dots, n + 1\}.
@@ -14,7 +14,7 @@ Then:
 
 1. **Simultaneous horizon coverage.** $\Pr\bigl(\|y^{(n+1)}_t - \hat{y}^{(n+1)}_t\|_2 \le r_t \text{ for all } t \in \{1, \dots, H\}\bigr) \ge 1 - \alpha$.
 
-2. **Safe planning transfer.** If a controller commits to an open-loop plan $(x_1, \dots, x_H)$ (independent of the unobserved test realization $Y^{(n+1)}$ given $\hat{Y}^{(n+1)}$ and the calibration data) satisfying a $1$-Lipschitz safety margin $c(x_t, \hat{y}^{(n+1)}_t) \ge r_t$ at every step $t \in \{1, \dots, H\}$ (for example, obstacle clearance $\|x_t - \hat{y}^{(n+1)}_t\|_2 \ge d_{\mathrm{safe}} + r_t$), then the true safety constraint $c(x_t, y^{(n+1)}_t) \ge 0$ holds simultaneously for all $t \in \{1, \dots, H\}$ with probability at least $1 - \alpha$.
+2. **Safe planning transfer.** If a controller commits to an open-loop plan $(x_1, \dots, x_H)$ (independent of the unobserved test realization $Y^{(n+1)}$ given $\hat{Y}^{(n+1)}$ and the calibration data) satisfying a safety margin $c(x_t, \hat{y}^{(n+1)}_t) \ge r_t$ where $c$ is $1$-Lipschitz in its second argument at every step $t \in \{1, \dots, H\}$ (for example, obstacle clearance $\|x_t - \hat{y}^{(n+1)}_t\|_2 \ge d_{\mathrm{safe}} + r_t$), then the true safety constraint $c(x_t, y^{(n+1)}_t) \ge 0$ holds simultaneously for all $t \in \{1, \dots, H\}$ with probability at least $1 - \alpha$.
 
 **Proof.** The event $\{\forall t \in \{1, \dots, H\},\; \|y^{(n+1)}_t - \hat{y}^{(n+1)}_t\|_2 \le \sigma_t q_{1 - \alpha}\}$ is identical to $\{R^{(n+1)} \le q_{1 - \alpha}\}$, which has probability at least $1 - \alpha$ by split conformal coverage on the exchangeable scalar scores $R^{(1)}, \dots, R^{(n+1)}$. On this event, $1$-Lipschitzness of $c$ implies $c(x_t, y^{(n+1)}_t) \ge c(x_t, \hat{y}^{(n+1)}_t) - \|y^{(n+1)}_t - \hat{y}^{(n+1)}_t\|_2 \ge 0$ for all $t$.
 

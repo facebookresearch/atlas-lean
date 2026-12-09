@@ -12,7 +12,7 @@ $$
 \Pr\bigl(Y_{n+1} \in \hat{C}_n(X_{n+1})\bigr) \ge 1 - \alpha - \sum_{i=1}^{n} \tilde{w}_i\, d_{\mathrm{TV}}\bigl(R(Z),\, R(Z^{(i)})\bigr),
 $$
 
-where $d_{\mathrm{TV}}(P, Q) = \sup_A |P(A) - Q(A)|$. When $Z$ is exchangeable, every $d_{\mathrm{TV}}(R(Z), R(Z^{(i)})) = 0$ and the exact finite-sample $1 - \alpha$ guarantee is recovered.
+where $d_{\mathrm{TV}}(P, Q) = \sup_A |P(A) - Q(A)|$. When $Z$ is exchangeable, every $d_{\mathrm{TV}}(R(Z), R(Z^{(i)})) = 0$ and the finite-sample $1 - \alpha$ lower bound is recovered.
 
 ## Depends on
 
