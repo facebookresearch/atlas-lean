@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Biology.LaminarPatterns
+import Domains.Biology.PatternFormation.LaminarPatterns
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -31,7 +31,7 @@ formation by lateral-inhibition in 2D and 3D bilayer geometries", IMA Journal of
 Mathematics (2022), https://doi.org/10.1093/imamat/hxac011.
 -/
 
-namespace CSLibExtTest.Biology.LaminarPatterns
+namespace DomainsTest.Biology.PatternFormation.LaminarPatterns
 
 open WantedExt.Biology.LaminarPatternsWanted
 open CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
@@ -154,4 +154,4 @@ private theorem both_layers :
   · simpa only [laminarState, ↓reduceIte, hL.1] using hL.2
   · simpa only [laminarState, Bool.false_eq_true, ↓reduceIte, hB.1] using hB.2
 
-end CSLibExtTest.Biology.LaminarPatterns
+end DomainsTest.Biology.PatternFormation.LaminarPatterns
