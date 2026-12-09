@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.LinearAlgebra.Quotient.Defs
+public import MathlibExt.Analysis.SpecialFunctions.Elliptic.WeierstrassCurveUniformizationMetric
 
 namespace MathlibExt.Analysis.WeierstrassParametrizationGroupIsomorphismWanted
 
@@ -32,7 +33,7 @@ Springer, 2009, Proposition VI.3.6, with the coordinate normalization `y = Y/2`;
 NIST Digital Library of Mathematical Functions, §23.10, equation 23.10.1
 (https://dlmf.nist.gov/23.10). -/
 theorem_wanted weierstrass_parametrization_group_isomorphism (L : PeriodPair) :
-    let E : WeierstrassCurve ℂ := ⟨0, 0, 0, -L.g₂ / 4, -L.g₃ / 4⟩
+    let E : WeierstrassCurve ℂ := L.weierstrassCurve
     E.IsElliptic ∧
       ∃ Φ : ℂ → E.toAffine.Point,
         (∀ z : ℂ, z ∈ L.lattice → Φ z = 0) ∧
