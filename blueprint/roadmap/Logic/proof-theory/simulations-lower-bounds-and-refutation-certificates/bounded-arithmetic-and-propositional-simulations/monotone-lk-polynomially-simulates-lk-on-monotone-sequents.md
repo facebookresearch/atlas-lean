@@ -20,7 +20,9 @@ Monotone threshold formulas of polynomial size come from the logarithmic-depth A
 
 ## Proof depends on
 
-- [Edge expanders exist provably in $VNC^1$](vnc1-proves-existence-of-edge-expanders.md)
+- [Edge expanders in $VNC^1$ with at least $a$ vertices](edge-expanders-in-vnc-1-with-at-least-a-vertices.md)
+- [Edge expanders in $VNC^1$ on exactly $a$ vertices](edge-expanders-in-vnc-1-on-exactly-a-vertices.md)
+- [Bipartite vertex expanders in $VNC^1$ of any size](bipartite-vertex-expanders-in-vnc-1-of-any-size.md)
 
 ## Sources
 
