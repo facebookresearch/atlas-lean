@@ -14,12 +14,6 @@ with $K_t$ drawn at random and the absolute difference taken between the integer
 
 **SALSA PICANTE's choice.** Random test vectors $a_t$ with all coordinates independent and uniform in $[0,q)$, and a supplied offset-batch law; it compares $M(a+Ke_i)$ with $M(a)$ rather than with the true label as in SALSA's Algorithm 2.
 
-## Expansion
-
-Statement prerequisites:
-
-- [LWE with a prescribed secret distribution](../small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
-
 ## Sources
 
 - Cathy Yuanchen Li, Emily Wenger, Zeyuan Allen-Zhu, François Charton, Kristin Lauter, "SALSA VERDE: a machine learning attack on Learning With Errors with sparse small secrets", Advances in Neural Information Processing Systems 36 (NeurIPS 2023); numbers from arXiv:2306.11641v2, Section 2 (secret recovery) and Section 3 (partial and full recovery).

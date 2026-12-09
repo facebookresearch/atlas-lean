@@ -19,3 +19,7 @@
 - [The integral `q`-expansion of the `j`-function](j-function-q-expansion-int.md)
 - [The conjugates of `j(Nτ)` in normal form](exists-j-function-hecke-diag-matrix-smul.md)
 - [`j(Nτ)` is invariant under `Γ₀(N)`](j-function-hecke-diag-matrix-smul-of-mem.md)
+- [Jq Int](jq-int.md)
+- [Coeff Map jq Int](coeff-map-jq-int.md)
+- [The Kronecker congruence on `q`-expansions](map-eval-jq-int-zmod.md)
+- [Kronecker congruence for the modular polynomial](map-zmod-eq.md)
