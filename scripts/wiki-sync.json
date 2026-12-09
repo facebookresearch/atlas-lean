@@ -109096,6 +109096,7 @@
 "MathlibExt.Economics.PublicGood.sum_marginalBenefit_eq_marginalCost": "d455bb1bca43755d",
 "MathlibExt.Economics.PublicGood.sum_marginalBenefit_eq_marginalCost_of_isLocalMaxOn": "4eff4547efc347de",
 "MathlibExt.Economics.PublicGood.surplus": "f8e79f5448f5eb60",
+"MathlibExt.Economics.RandomTechniquesAndSupplyChainsWanted.randomTechniquesAndSupplyChains": "1ded4c9eedb4bc90",
 "MathlibExt.Economics.RevealedPreference.DemandData": "d25d2bf9bd5ea11b",
 "MathlibExt.Economics.RevealedPreference.DemandData.DirectlyRevealedPreferred": "6239a76ea9c92102",
 "MathlibExt.Economics.RevealedPreference.DemandData.GARP": "db1001c4f8eff2d1",
