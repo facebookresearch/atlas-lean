@@ -6,7 +6,7 @@ Let $\mathbb{k}$ be a nontrivially normed field, $E$ a normed space over $\mathb
 
 A Lie group is a group on which one can do calculus: the group operations are smooth maps. Classical examples are $\mathbb{R}^n$ under addition, the circle of unit complex numbers, and the matrix groups such as $GL_n(\mathbb{R})$, $SO(n)$ and $SL_n(\mathbb{C})$. Because the definition allows any nontrivially normed field, any normed space and models with corners, it also covers complex and $p$-adic Lie groups and infinite-dimensional ones, such as the group of invertible elements of a complete normed algebra.
 
-Smoothness of the operations is strong. Translations $h\mapsto gh$ are diffeomorphisms, so the group looks the same near every point, and much of its structure is governed by what happens near the identity: this is what the Lie algebra captures. The basic consequences listed below are that inversion is smooth, that a Lie group is in particular a topological group, and that products of Lie groups are Lie groups.
+Smoothness of the operations is strong. Translations $h\mapsto gh$ are diffeomorphisms, so the group looks the same near every point, and much of its structure is governed by what happens near the identity: this is what the Lie algebra captures. The statements listed below record that inversion is smooth (the defining axiom, restated as a theorem), and derive that a Lie group is in particular a topological group and that products of Lie groups are Lie groups.
 
 ## Statements
 

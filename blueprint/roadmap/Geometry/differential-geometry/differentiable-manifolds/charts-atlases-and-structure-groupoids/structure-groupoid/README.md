@@ -14,7 +14,7 @@ Structomorphisms are the isomorphisms of the theory: homeomorphisms that look li
 - [Charted space with transition maps in a groupoid](transition-maps-in-a-structure-groupoid.md) — what it means for a charted space to carry the structure.
 - [Maximal atlas for a structure groupoid](maximal-atlas-for-a-structure-groupoid.md) — all charts compatible with the atlas.
 - [Structomorphism between charted spaces](structomorphism-between-charted-spaces.md) — the isomorphisms for a groupoid.
-- [Property lifted through the preferred charts](property-lifted-through-preferred-charts.md) — how properties in the model become properties of maps between charted spaces.
+- [Property lifted through the preferred charts](property-lifted-through-preferred-charts.md) — not itself about groupoids: how properties in the model become properties of maps between charted spaces; for properties invariant under the groupoid, the result does not depend on the charts.
 
 ## Sources
 

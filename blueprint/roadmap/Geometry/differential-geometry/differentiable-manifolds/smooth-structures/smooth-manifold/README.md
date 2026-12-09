@@ -15,8 +15,8 @@ Examples: $\mathbb{R}^d$ modelled on itself; the sphere with stereographic chart
 - [Maximal atlas of a manifold](maximal-atlas-of-a-manifold.md) — all charts compatible with the atlas.
 - [Product of two manifolds](product-of-two-manifolds.md) — a first construction of new manifolds.
 - [Disjoint union of two manifolds](disjoint-union-of-two-manifolds.md) — another construction of new manifolds.
-- [Tangent space at a point](tangent-space-at-a-point.md) — where derivatives of maps between manifolds take values.
+- [Tangent space at a point](tangent-space-at-a-point.md) — the vector space in which derivatives at a point are taken, a copy of $E$.
 
 ## Sources
 
-- Mathlib, [`Mathlib/Geometry/Manifold/IsManifold/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/Basic.lean#L673 "contDiffGroupoid"), where the declarations of this card are stated.
+- Mathlib, [`Mathlib/Geometry/Manifold/IsManifold/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/IsManifold/Basic.lean#L777 "IsManifold"), where the declarations of this card are stated.

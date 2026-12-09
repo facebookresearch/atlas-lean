@@ -6,12 +6,15 @@ Let $\mathbb{K}$ be a nontrivially normed field, let $n\in\mathbb{N}\cup\{\infty
 
 A submersion is a map that, near each point, looks like the projection $\mathbb{R}^m\times\mathbb{R}^k\to\mathbb{R}^m$ onto the first factor. Typical examples are the projection of a product $M\times P\to M$ and the bundle projection of a vector bundle. Because of the normal form, the fibres of a submersion are locally like slices $\{a\}\times\mathbb{R}^k$, which is the reason regular level sets are submanifolds.
 
-For finite-dimensional real manifolds without boundary and $n\ge1$, the normal form is equivalent, by the inverse function theorem, to surjectivity of the differential $df_x$ at every point. Requiring the normal form directly also makes sense for manifolds modelled on infinite-dimensional spaces, where a complement $F$, playing the role of the kernel of the differential, has to be supplied. The pointwise notion fixes one point; the global notion asks for it at every point with a single $F$.
+For finite-dimensional real manifolds without boundary and $n\ge1$, a $C^n$ map has this normal form at every point exactly when its differential $df_x$ is surjective at every point (by the inverse function theorem). Requiring the normal form directly also makes sense for manifolds modelled on infinite-dimensional spaces, where a complement $F$, playing the role of the kernel of the differential, has to be supplied. The pointwise notion fixes one point; the global notion asks for it at every point with a single $F$. Submersions compose, and when the source model has no boundary they are open maps.
 
 ## Statements
 
 - [Submersions](submersion.md) — the main definition, at every point with one complement.
 - [Submersion at a point](submersion-at-a-point.md) — the same normal form required at a single point.
+- [Submersions at a point are closed under composition](comp-2.md) — for models without boundary.
+- [Submersions are closed under composition](comp-4.md) — the same for submersions.
+- [Submersions are open maps](is-open-map.md) — when the model of the source has no boundary.
 
 ## Sources
 

@@ -1,3 +1,3 @@
-# The sphere minus two antipodal points is homeomorphic to punctured Euclidean space
+# Stereographic homeomorphism from the sphere minus two antipodal points onto punctured Euclidean space
 
 Doubly-punctured sphere `≃ₜ` punctured Euclidean space via stereographic projection.

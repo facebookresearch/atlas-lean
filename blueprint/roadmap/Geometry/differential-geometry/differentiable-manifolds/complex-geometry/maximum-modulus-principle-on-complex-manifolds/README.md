@@ -4,7 +4,7 @@ Let $E$ and $F$ be complex normed vector spaces, let $I$ be a model with corners
 
 ## Idea
 
-In a chart around $c$ the function becomes a holomorphic map on an open subset of a complex normed space, and the classical maximum modulus principle applies there: the modulus of a holomorphic function cannot have a strict bump. Globally, on a compact manifold $\|f\|$ attains a maximum somewhere; the set where it is attained is then open as well as closed, so on each connected piece $\|f\|$ is constant, and a short extra argument upgrades this to $f$ itself being constant.
+In a chart around $c$ the function becomes a holomorphic map on an open subset of a complex normed space, and the classical maximum modulus principle applies there: the modulus of a holomorphic function cannot have a strict bump. Globally, each connected piece of a compact manifold is open and closed, hence compact, so $\|f\|$ attains a maximum on it; the set where that maximum is attained is open (by the local statement) and closed, so $\|f\|$ is constant on the piece, and a short extra argument upgrades this to $f$ itself being constant.
 
 This is a sharp difference from real smooth manifolds, which carry many nonconstant smooth functions (bump functions). For example, every holomorphic function on the Riemann sphere or on a complex torus is constant, which is why one studies meromorphic functions or sections of line bundles on compact complex manifolds instead.
 

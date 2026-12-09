@@ -4,7 +4,7 @@ Let $\mathbb{k}$ be a nontrivially normed field, $M$ a topological space charted
 
 ## Idea
 
-A local diffeomorphism looks like a diffeomorphism near each point, but need not be injective or surjective globally. The map $t\mapsto(\cos t,\sin t)$ from $\mathbb{R}$ to the circle is a smooth local diffeomorphism that wraps the line infinitely often around the circle; $z\mapsto z^2$ on $\mathbb{C}\setminus\{0\}$ is another, two-to-one. Local diffeomorphisms are open maps, and a bijective one is a diffeomorphism: the local inverses fit together into a global inverse that is $C^n$.
+A local diffeomorphism looks like a diffeomorphism near each point, but need not be injective or surjective globally. The map $t\mapsto(\cos t,\sin t)$ from $\mathbb{R}$ to the circle is a smooth local diffeomorphism that wraps the line infinitely often around the circle; $z\mapsto z^2$ on $\mathbb{C}\setminus\{0\}$ is another, two-to-one. Local diffeomorphisms are open maps, and a bijective one is a diffeomorphism: the local inverses fit together into a global inverse that is $C^n$. Being a local diffeomorphism at a point depends only on the map near that point, and composing a continuous map with a local diffeomorphism neither creates nor destroys its smoothness.
 
 ## Statements
 
@@ -12,6 +12,10 @@ A local diffeomorphism looks like a diffeomorphism near each point, but need not
 - [Local diffeomorphism at a point](local-diffeomorphism-at-a-point.md) — the pointwise notion.
 - [Local diffeomorphisms are open maps](local-diffeomorphisms-are-open-maps.md) — a basic topological consequence.
 - [A bijective local diffeomorphism is a diffeomorphism](bijective-local-diffeo-is-a-diffeomorphism.md) — the link with global diffeomorphisms.
+- [Local diffeomorphisms only depend on germs](congr-of-eventually-eq.md) — a map that agrees with a local diffeomorphism near a point is one at that point.
+- [A local diffeomorphism at a point is Cⁿ near it](eventually-cont-mdiff-at.md) — smoothness on a whole neighbourhood.
+- [Smoothness through a local diffeomorphism](cont-mdiff-iff-comp.md) — a continuous map into the source is Cⁿ exactly when its composite with the local diffeomorphism is.
+- [Smoothness at a point through a local diffeomorphism](cont-mdiff-at-of-comp.md) — the pointwise form of one direction.
 
 ## Sources
 

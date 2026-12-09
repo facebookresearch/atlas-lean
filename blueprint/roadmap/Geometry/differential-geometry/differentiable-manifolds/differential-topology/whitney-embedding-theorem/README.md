@@ -4,7 +4,7 @@ Let $E$ be a finite-dimensional real normed vector space, let $I$ be a model wit
 
 ## Idea
 
-Cover the compact manifold by finitely many charts $\varphi_1,\dots,\varphi_k$ and choose smooth bump functions $\rho_i$ such that the open sets where $\rho_i=1$ already cover $M$, each $\rho_i$ supported inside the domain of $\varphi_i$. The map $x\mapsto(\rho_1(x)\varphi_1(x),\rho_1(x),\dots,\rho_k(x)\varphi_k(x),\rho_k(x))$ is smooth, injective, and near each point one of its components is a chart, so its differential is injective. An injective continuous map from a compact space to a Hausdorff space is a closed embedding.
+Cover the compact manifold by finitely many charts $\varphi_1,\dots,\varphi_k$ and choose smooth bump functions $\rho_i$ such that the interiors of the sets where $\rho_i=1$ already cover $M$ (every point has a neighbourhood on which some $\rho_i$ is identically $1$), each $\rho_i$ supported inside the domain of $\varphi_i$. The map $x\mapsto(\rho_1(x)\varphi_1(x),\rho_1(x),\dots,\rho_k(x)\varphi_k(x),\rho_k(x))$ is smooth, injective, and near each point one of its components is a chart, so its differential is injective. An injective continuous map from a compact space to a Hausdorff space is a closed embedding.
 
 This is the easy form of Whitney's theorem: it gives some Euclidean space, with no control on the dimension. The sharper results embed an $m$-dimensional manifold into $\mathbb{R}^{2m+1}$ (weak form) or $\mathbb{R}^{2m}$ (strong form) and need Sard's theorem or more. Its use is conceptual: every compact abstract manifold is a submanifold of some $\mathbb{R}^n$.
 
