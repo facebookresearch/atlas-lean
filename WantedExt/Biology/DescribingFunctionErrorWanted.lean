@@ -21,8 +21,9 @@ public import Domains.Biology.DescribingFunctionError
 /-!
 # Total-variation error bound for describing function approximations
 
-`fourierTail_error_bound` is proved in `Domains.Biology.DescribingFunctionError`,
-and `partialFourierSum` and `meanSquareError` are defined there.
+The theorem `fourierTail_error_bound` is proved in
+`Domains.Biology.DescribingFunctionError`, and the definitions
+`partialFourierSum` and `meanSquareError` are defined there.
 -/
 
 @[expose] public section
