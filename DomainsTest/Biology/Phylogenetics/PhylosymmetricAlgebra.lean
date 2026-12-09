@@ -74,7 +74,8 @@ theorem mem_internalNodes_H₀ {C : Finset (Fin 5)}
   rwa [internalNodes_H₀]
 
 theorem children_univ :
-    ({0, 1} : Finset (Fin 5)) ∈ children H₀ univ ∧ ({2, 3, 4} : Finset (Fin 5)) ∈ children H₀ univ := by
+    ({0, 1} : Finset (Fin 5)) ∈ children H₀ univ ∧
+      ({2, 3, 4} : Finset (Fin 5)) ∈ children H₀ univ := by
   simp only [MultifurcatingHistories.mem_children]
   decide
 
