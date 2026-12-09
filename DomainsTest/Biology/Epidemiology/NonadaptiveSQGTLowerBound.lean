@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.NonadaptiveSQGTLowerBound
+import Domains.Biology.Epidemiology.NonadaptiveSQGTLowerBound
 import Mathlib.Probability.Distributions.Uniform
 
 /-!
