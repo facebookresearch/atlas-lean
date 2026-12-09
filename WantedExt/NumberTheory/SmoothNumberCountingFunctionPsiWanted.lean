@@ -38,7 +38,7 @@ set of primes $P = \{p \text{ prime} : p \le y\}$:
 $$\Psi(x, y) = \#\{n : 1 \le n \le x,\ P^+(n) \le y\}.$$
 
 Sources: A. Hildebrand and G. Tenenbaum, *Integers without large prime factors*,
-J. Théor. Nombres Bordeaux 5 (1993), no. 2, 411–484, Section 1,
+J. Théor. Nombres Bordeaux 5 (1993), no. 2, 411–484, §0 (Introduction), p. 412,
 <https://doi.org/10.5802/jtnb.101>; G. Tenenbaum, *Introduction to Analytic and Probabilistic
 Number Theory*, 3rd ed., AMS Graduate Studies in Mathematics 163 (2015), Chapter III.5,
 Section 5.1, p. 512, <https://doi.org/10.1090/gsm/163>. -/
