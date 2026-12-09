@@ -13,13 +13,16 @@ A pull request joins a batch when:
 
 - it comes from an onboarded contributor and is not a draft;
 - it has a GitHub approval at its exact current head from someone other than
-  its author: a code owner, or the maintainers' review account
-  ([Codex review retired](#codex-review-retired) says who may approve). A new
+  its author: a code owner, or the maintainers' review account. A new
   commit needs a fresh review;
 - each file whose code owner must be a maintainer (workflows, files that the
   required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
   has that code owner's approval;
 - no person's change request stands at its head.
+
+Codex review is retired: no pull request needs it.
+[Codex review retired](#codex-review-retired) says which approval each pull
+request needs instead.
 
 Maintainers resolve mechanical conflicts in the batch; otherwise the pull
 request waits until its author merges `main` into it. When a review's findings
