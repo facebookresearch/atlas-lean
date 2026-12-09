@@ -1,12 +1,12 @@
 # Product weights for an open Jackson network
 
-Given an open Jackson network with single servers and a strictly positive traffic solution $\Lambda$ with $\Lambda_i<\mu_i$ for every station $i$, put $\rho_i=\Lambda_i/\mu_i$. The Jackson product weights on the queue-length state space $S=\mathbb Z_{\ge0}^N$ are
+Given an open Jackson network with single servers and a traffic solution $\Lambda$ with $0\le\Lambda_i<\mu_i$ for every station $i$, put $\rho_i=\Lambda_i/\mu_i$. The Jackson product weights on the queue-length state space $S=\mathbb Z_{\ge0}^N$ are
 
 $$
 \pi(n)=\prod_{i=1}^N (1-\rho_i)\rho_i^{n_i}\qquad(n\in S).
 $$
 
-Each factor uses the geometric law on the number of failures, starting at zero, rather than the number of trials, starting at one.
+Each factor uses the geometric law on the number of failures, starting at zero, rather than the number of trials, starting at one. The zeroth power is $1$ also when $\rho_i=0$.
 
 ## Depends on
 

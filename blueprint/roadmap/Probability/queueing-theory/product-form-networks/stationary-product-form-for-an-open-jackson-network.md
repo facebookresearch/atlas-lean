@@ -1,6 +1,6 @@
 # Product-form stationary distribution of an open Jackson network
 
-In an open Jackson network with single servers, let $\Lambda$ be the unique solution of the traffic equations. Immediate feedback to the same station is allowed. Suppose $\rho_i=\Lambda_i/\mu_i<1$ for every station $i$. The queue-length chain has a unique stationary distribution, the Jackson product law
+In an open Jackson network with single servers, let $\Lambda$ be the unique solution of the traffic equations and suppose $0\le\Lambda_i<\mu_i$ for every station $i$. Immediate feedback to the same station is allowed. With $\rho_i=\Lambda_i/\mu_i$, the queue-length chain has a unique stationary distribution, the Jackson product law
 
 $$
 \pi(n)=\prod_{i=1}^N (1-\rho_i)\rho_i^{n_i}
@@ -23,7 +23,7 @@ In particular, under this law the counts at a fixed time are independent, with s
 
 ## Expansion
 
-Link the normalization of the finite product and the direct global-balance verification for routing that allows immediate feedback. In that verification, distinguish the service completions that leave the queue-length vector unchanged from the off-diagonal transitions of the generator.
+Link the normalization of the finite product and a direct global-balance verification under $0\le\Lambda_i<\mu_i$. Distinguish same-station completions from off-diagonal transitions and use identities that do not divide by $\Lambda_i$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Unique traffic solution for an open Jackson network
 
-For an open Jackson network, the traffic equations have exactly one solution $\Lambda$ among real row vectors of length $N$. Every coordinate of this solution is strictly positive. With $I$ the $N\times N$ identity, the solution is
+For an open Jackson network, the traffic equations have exactly one solution $\Lambda$ among real row vectors of length $N$. With $I$ the $N\times N$ identity, the solution is
 
 $$
 \Lambda=\lambda(I-P)^{-1}=\lambda\sum_{k=0}^\infty P^k,
@@ -21,7 +21,7 @@ where the matrix series converges entrywise and starts with $P^0=I$.
 
 ## Expansion
 
-Link the passage from absorption at the exterior to the spectral-radius bound for the internal routing block. Separate the use of invertibility to establish uniqueness among real row vectors from the use of positive-probability paths from the exterior to establish positivity in every coordinate of the solution.
+Link the passage from absorption at the exterior to the spectral-radius bound for the internal routing block, and the passage from invertibility to uniqueness among real row vectors.
 
 ## Sources
 
