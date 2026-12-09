@@ -197335,6 +197335,7 @@
 "WantedExt.Economics.ProductionEconomyWalrasianEquilibriumWanted.walrasianEquilibriumSpecification": "e524ae94d41d931b",
 "WantedExt.Economics.ProductionNetworkDegreeBoundsWanted.productionNetwork_indegreeOutdegreeBounds": "6b1c2c4a3cd92521",
 "WantedExt.Economics.ProductionNetworkWithEntryWanted.productionNetworkWithEntry": "ce9e28ef0c0ef83d",
+"WantedExt.Economics.RandomFullMatchingIndependentInTypesWanted.randomFullMatchingIndependentInTypes": "9d269e71035e5dc7",
 "WantedExt.Economics.RobustMoralHazardTeamsWanted.AlignsAgentsInterests": "551db4ab1705ea0a",
 "WantedExt.Economics.RobustMoralHazardTeamsWanted.BudgetBalanced": "b28916caa6f7dbb1",
 "WantedExt.Economics.RobustMoralHazardTeamsWanted.KnownTechnology": "068038014b7c91db",
