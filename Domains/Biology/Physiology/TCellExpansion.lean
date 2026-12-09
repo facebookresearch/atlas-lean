@@ -54,7 +54,7 @@ https://doi.org/10.1038/nri1550.
 
 open Set Filter Topology
 
-namespace Domains.Biology.TCellExpansion
+namespace Domains.Biology.Physiology.TCellExpansion
 
 open MathlibExt.Analysis.ODE.ExponentialGrowth
 
@@ -411,4 +411,4 @@ public theorem programmed_tcell_expansion_memory_scaling
       have hsub : t - Ton = 0 := (mul_eq_zero.mp hexp).resolve_left hc
       exact sub_eq_zero.mp hsub
 
-end Domains.Biology.TCellExpansion
+end Domains.Biology.Physiology.TCellExpansion
