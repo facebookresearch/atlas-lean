@@ -192053,6 +192053,7 @@
 "WantedExt.Biology.EpistasisPropagationWanted.relativeEffect": "7326c10ff3d7b151",
 "WantedExt.Biology.EpistasisPropagationWanted.replaceModule": "b2f9584b38147f7f",
 "WantedExt.Biology.EqualDiffusionStabilityWanted.isHurwitz_sub_smul_diagonal_of_forall_eq": "0b98e0de652c8363",
+"WantedExt.Biology.EquilibriumNoRatchetWanted.equilibrium_no_ratchet": "89e7bcf9574dd0b8",
 "WantedExt.Biology.ErlangReproductionNumberWanted.erlangGrowthConversion": "3a20250ae29d95f0",
 "WantedExt.Biology.ErlangReproductionNumberWanted.infectiousProbability": "2d5575e7e8f2714b",
 "WantedExt.Biology.ErlangReproductionNumberWanted.reproductionNumber_erlang": "c6f48d82896a2ff8",
