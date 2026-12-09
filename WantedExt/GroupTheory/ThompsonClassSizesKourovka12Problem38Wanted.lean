@@ -55,9 +55,10 @@ def simpleGroupRecognizedByClassSizes : Prop :=
     Nonempty (G ≃* H)
 
 /--
-**Thompson's conjecture on conjugacy class sizes is true.** For all finite groups $G$ and $H$, if
-$G$ is simple and non-abelian, $H$ has trivial centre, and $G$ and $H$ have the same set of
-conjugacy class sizes, then $G$ and $H$ are isomorphic.
+**Thompson's conjecture on conjugacy class sizes, as a statement to prove.**
+The statement that for all finite groups $G$ and $H$, if $G$ is simple and non-abelian, $H$ has
+trivial centre, and $G$ and $H$ have the same set of conjugacy class sizes, then $G$ and $H$ are
+isomorphic.
 
 The Kourovka Notebook's Archive of Solved Problems answers Problem 12.38: "Yes, it is true. The
 final step of the proof is in the paper (I. B. Gorshkov, Commun. Algebra, 47, no. 12 (2019),
