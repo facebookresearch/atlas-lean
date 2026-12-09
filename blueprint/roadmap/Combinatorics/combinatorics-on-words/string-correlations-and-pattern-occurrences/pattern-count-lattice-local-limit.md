@@ -14,10 +14,10 @@ In the independent-letter model on at least two letters with all probabilities p
 ## Depends on
 
 - [Weighted autocorrelation of a pattern in a Markov text](weighted-markov-pattern-autocorrelation.md)
+- [Asymptotic variance of overlapping Markov pattern counts](markov-pattern-count-variance.md): the slope $c_1$.
 
 ## Proof depends on
 
-- [Asymptotic variance of overlapping Markov pattern counts](markov-pattern-count-variance.md)
 - [Exact mean in a stationary Markov text](pattern-occurrence-moments/expected-occurrences-markov.md)
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the simple dominant eigenvalue and the spectral gap.
 - [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): the independent-letter case.
@@ -31,4 +31,4 @@ For independent letters choose $b\ne h_m$. From the suffix consisting only of $b
 ## Sources
 
 - M. Régnier and W. Szpankowski, *On Pattern Frequency Occurrences in a Markovian Sequence*, Algorithmica 22 (1998), 631–649, Theorem 2.2(iii), equation (23) and §3.3C, <https://doi.org/10.1007/PL00009244>. The point-probability statement here uses the explicit lattice condition, not primitivity alone.
-- H.-K. Hwang, *Large deviations of combinatorial distributions. II. Local limit theorems*, Annals of Applied Probability 8 (1998), 163–181, <https://doi.org/10.1214/aoap/1027961038>: the analytic local-limit method.
+- P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009, Theorem IX.14, pp. 696–697, <https://ac.cs.princeton.edu/home/AC.pdf>. The near-zero Perron term supplies the quasi-power approximation and the strict spectral bound away from zero supplies condition (82).

@@ -18,4 +18,4 @@ For $r\ge1$ the positive-count series is $z^m p(D_H(z)+z-1)^{r-1}/D_H(z)^{r+1}$.
 
 ## Sources
 
-- M. Régnier and W. Szpankowski, *On Pattern Frequency Occurrences in a Markovian Sequence*, Algorithmica 22 (1998), 631–649, Theorem 2.2(ii), equations (20)–(22) and §3.3B, <https://doi.org/10.1007/PL00009244> ([author copy](https://www.cs.purdue.edu/homes/spa/papers/frequency.ps)). The fixed-count estimate assumes the stated unique simple dominant zero.
+- M. Régnier and W. Szpankowski, *On Pattern Frequency Occurrences in a Markovian Sequence*, Algorithmica 22 (1998), 631–649, Theorem 2.2(ii), equations (20)–(22) and §3.3B, <https://doi.org/10.1007/PL00009244> ([author copy](https://www.cs.purdue.edu/homes/spa/papers/frequency.ps)). The binomial coefficient is the coefficient of $(1-z/\rho_H)^{-j}$ in the proof of §3.3B; the estimate assumes the stated unique simple dominant zero.
