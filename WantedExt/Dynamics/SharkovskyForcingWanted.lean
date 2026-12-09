@@ -11,7 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Subsingleton
 public import Mathlib.Order.Interval.Set.Defs
 public import MathlibExt.Dynamics.Periodic.LiYorke
-public import WantedExt.Dynamics.SharkovskyOrderWanted
+public import MathlibExt.Dynamics.SharkovskyOrder
 
 /-! # Sharkovsky forcing theorem -/
 
