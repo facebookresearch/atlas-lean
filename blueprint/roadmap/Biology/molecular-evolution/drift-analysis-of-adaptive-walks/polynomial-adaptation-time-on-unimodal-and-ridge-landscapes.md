@@ -27,7 +27,7 @@ Its proof is that of the source below, as the Expansion describes.
 
 ## Related topics
 
-- [Logarithmic selection threshold for adaptation on additive landscapes](logarithmic-selection-threshold-for-adaptation-on-additive-landscapes.md): the additive case, which needs selection strength growing logarithmically in the number of sites.
+- [Logarithmic selection threshold for adaptation on additive landscapes](fast-adaptation-on-equal-effects-above-threshold.md): the additive case, which needs selection strength growing logarithmically in the number of sites.
 
 ## Expansion
 
