@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
   `2/3`.
 * Three agents with nonnegative values on five goods: a complete allocation gives every agent at
   least three quarters of its maximin share, and one gives every agent at least two thirds.
-* The α-MMS predicates: at `α = 1` they give the MMS predicate, and outside `(0, 1]` they are false.
+* The α-MMS predicates: at `α = 1` they give the MMS predicate, and at `α = 0` it is false.
 -/
 
 open MathlibExt.GameTheory.FairDivision.Indivisible
@@ -40,7 +40,7 @@ private theorem vals_nonneg : ∀ i g, 0 ≤ vals i g := by
   intro i g
   fin_cases i <;> fin_cases g <;> norm_num [vals]
 
--- A complete allocation gives every agent at least `2 · 3 / (3 · 3 - 1) = 3/4` of its maximin share.
+-- A complete allocation gives every agent at least `6 / 8 = 3/4` of its maximin share.
 example : ∃ A : Fin 5 → Fin 3, ∀ i, 3 / 4 * maximinShare vals i ≤ value vals A i := by
   obtain ⟨⟨A, hA⟩, -⟩ := exists_alphaMMS_two_thirds vals vals_nonneg
   rw [(alphaMMSPredicates vals).2.1] at hA

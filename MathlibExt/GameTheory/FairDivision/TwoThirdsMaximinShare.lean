@@ -38,6 +38,8 @@ The proof is by induction on the number `n` of agents, for the ratio `r_n = 2n /
 `n ≥ 2` agents, the instance is replaced by its ordered instance (`ordered_instance_reduction`), in
 which every agent's values decrease along the goods `0, …, m - 1`. Then:
 
+This is Garg and Taki's route (reductions, then bag filling from seeded bags), run at `r_n`.
+
 * if some agent values the good `0`, or the pair of goods `n - 1` and `n`, at least `r_n` times its
   maximin share, it receives that bundle; the other agents' maximin shares for the other goods do
   not drop (`maximinShare_le_restrictedMaximinShare_and_alphaMMS`), and the induction hypothesis,
@@ -50,16 +52,18 @@ which every agent's values decrease along the goods `0, …, m - 1`. Then:
   An agent's value for all goods is at least `n μ_i = r_n μ_i + (n - 1) · 3 r_n μ_i / 2`
   (`card_mul_maximinShare_le_sum`, `mmsRatio_add_mul`), which is exactly what bag filling needs.
 
-Public helpers: `maximinShare_nonneg`, `card_mul_maximinShare_le_sum`, `unionList` and its lemmas,
-`exists_bagFilling`, `mmsRatio` and its lemmas, `exists_of_reduction`, `seedBag`, `bagPool` and
-their lemmas, `exists_mmsRatio_ordered` and `exists_mmsRatio_aux`.
+Public helpers: `maximinShare_nonneg`, `unionList` and its lemmas, `exists_bagFilling`, `mmsRatio`
+and its lemmas, `exists_of_reduction`, `seedBag`, `bagPool` and their lemmas,
+`exists_mmsRatio_ordered` and `exists_mmsRatio_aux`.
 
 ## References
 
 * D. Kurokawa, A. D. Procaccia and J. Wang, *Fair enough: guaranteeing approximate maximin shares*,
   Journal of the ACM 65(2) (2018), Article 8.
-* J. Garg, P. McGlaughlin and S. Taki, *Approximating maximin share allocations*, 2nd Symposium on
-  Simplicity in Algorithms (SOSA 2019), OASIcs 69, 20:1–20:11.
+* S. Barman and S. K. Krishnamurthy, *Approximation algorithms for maximin fair division*, ACM
+  Transactions on Economics and Computation 8(1) (2020), 1–28.
+* J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*, Artificial
+  Intelligence 300 (2021), 103547.
 -/
 
 @[expose] public section
@@ -114,7 +118,7 @@ theorem maximinShare_nonneg (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) 
   exact Finset.sum_nonneg fun g _ => hv i g
 
 -- An agent's maximin share is at most its proportional share: `n μ_i ≤ v_i(M)`.
-theorem card_mul_maximinShare_le_sum (v : ι → γ → ℝ) (i : ι) :
+private theorem card_mul_maximinShare_le_sum (v : ι → γ → ℝ) (i : ι) :
     (Fintype.card ι : ℝ) * maximinShare v i ≤ ∑ g, v i g := by
   have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
   obtain ⟨A, -, hA⟩ := Finset.mem_image.mp (Finset.max'_mem
@@ -146,6 +150,7 @@ def unionList (L : List (Finset γ)) : Finset γ :=
   L.foldr (· ∪ ·) ∅
 
 omit [DecidableEq ι] in
+-- The goods of a nonempty list of bundles.
 theorem unionList_cons (S : Finset γ) (L : List (Finset γ)) :
     unionList (S :: L) = S ∪ unionList L := rfl
 
@@ -392,20 +397,23 @@ end BagFilling
 
 /-! ### The ratio `2n / (3n - 1)` -/
 
--- The ratio `2n / (3n - 1)` of the maximin share that `n` agents can all be guaranteed.
+-- A fraction `2n / (3n - 1)` of the maximin share that all `n` agents can be guaranteed at once.
 noncomputable def mmsRatio (n : ℕ) : ℝ := 2 * n / (3 * n - 1)
 
+-- The ratio is positive.
 theorem mmsRatio_pos {n : ℕ} (hn : 1 ≤ n) : 0 < mmsRatio n := by
   have : (1 : ℝ) ≤ n := by exact_mod_cast hn
   unfold mmsRatio
   exact div_pos (by linarith) (by linarith)
 
+-- The ratio is at most `1`.
 theorem mmsRatio_le_one {n : ℕ} (hn : 1 ≤ n) : mmsRatio n ≤ 1 := by
   have : (1 : ℝ) ≤ n := by exact_mod_cast hn
   unfold mmsRatio
   rw [div_le_one (by linarith)]
   linarith
 
+-- The ratio exceeds `2/3`.
 theorem two_thirds_lt_mmsRatio {n : ℕ} (hn : 1 ≤ n) : 2 / 3 < mmsRatio n := by
   have : (1 : ℝ) ≤ n := by exact_mod_cast hn
   unfold mmsRatio
@@ -535,6 +543,7 @@ def seedBag (n m k : ℕ) : Finset (Fin m) :=
 def bagPool (n m : ℕ) : Finset (Fin m) :=
   Finset.univ.filter fun g => 2 * n ≤ (g : ℕ)
 
+-- The seeds are pairwise disjoint.
 theorem pairwise_disjoint_seedBag (n m : ℕ) :
     ((List.range n).map (seedBag n m)).Pairwise Disjoint := by
   rw [List.pairwise_map]
@@ -545,6 +554,7 @@ theorem pairwise_disjoint_seedBag (n m : ℕ) :
   simp only [seedBag, Finset.mem_filter, Finset.mem_univ, true_and] at hg hg'
   omega
 
+-- The seeds are disjoint from the pool.
 theorem disjoint_seedBag_bagPool (n m : ℕ) :
     ∀ S ∈ (List.range n).map (seedBag n m), Disjoint S (bagPool n m) := by
   intro S hS
@@ -555,6 +565,7 @@ theorem disjoint_seedBag_bagPool (n m : ℕ) :
   simp only [seedBag, bagPool, Finset.mem_filter, Finset.mem_univ, true_and] at hg hg'
   omega
 
+-- The seeds and the pool hold every good.
 theorem unionList_seedBag_union_bagPool (n m : ℕ) :
     unionList ((List.range n).map (seedBag n m)) ∪ bagPool n m = Finset.univ := by
   ext g
@@ -797,13 +808,19 @@ copy on A. D. Procaccia's homepage), Theorem 3.1, whose first sentence states th
 $\gamma_n$-MMS allocation exists, with
 $\gamma_n = \frac{2 n_{\mathrm{odd}}}{3 n_{\mathrm{odd}} - 1} > \frac23$ for the largest odd
 number $n_{\mathrm{odd}}$ at most $n$; the source proves it in Section 3.1 with its Algorithm 1,
-which uses picking, cut and choose for two players and envy-cycle elimination. The ratio
-$\frac{2n}{3n - 1}$, which is $\gamma_n$ for odd $n$ and smaller for even $n$, and its proof are
-derived here, after the proof of the $\frac23$ bound by J. Garg, P. McGlaughlin and S. Taki,
-"Approximating maximin share allocations", 2nd Symposium on Simplicity in Algorithms (SOSA 2019),
-OASIcs 69, 20:1–20:11, Section 3, which passes to ordered instances, gives single goods and pairs
-of goods away, and fills bags that start from at most one good each; the bags here start from
-pairs of goods, the `k`-th most and the `k`-th least valuable of the `2n` most valuable goods. -/
+which uses picking, cut and choose for two players and envy-cycle elimination. The bound
+$\frac{2n}{3n - 1}$ for every $n$, which is $\gamma_n$ for odd $n$ and smaller for even $n$, is
+Theorem 1 of S. Barman and S. K. Krishnamurthy, "Approximation algorithms for maximin fair
+division", ACM Transactions on Economics and Computation 8(1) (2020), 1–28 (EC 2017); numbering of
+arXiv:1703.01851v3 (the version read), where it is proved by envy-cycle elimination on ordered
+instances. The proof here follows the route of J. Garg and S. Taki, "An improved approximation
+algorithm for maximin shares", Artificial Intelligence 300 (2021), 103547; numbering of
+arXiv:1903.00029v3 (the version read): the valid reductions $\{g_1\}$ and $\{g_n, g_{n+1}\}$ of
+Section 3.1, then bag filling from the bags $\{g_k, g_{2n+1-k}\}$ of equation (3) with the other
+goods (Section 3.2, Algorithm 3), run here at the ratio $\frac{2n}{3n - 1}$ rather than
+$\frac34$. The bound $\frac32 \cdot \frac{2n}{3n - 1} \mu_i$ on a bag that agent $i$ does not take,
+and the identity $r + (n - 1) \cdot \frac32 r = n$ for $r = \frac{2n}{3n - 1}$, are derived
+here. -/
 theorem exists_alphaMMS_two_thirds {ι : Type u} {γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq γ] [DecidableEq ι] [Nonempty ι] (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
     (∃ A : γ → ι, (alphaMMSPredicates v).1.1
