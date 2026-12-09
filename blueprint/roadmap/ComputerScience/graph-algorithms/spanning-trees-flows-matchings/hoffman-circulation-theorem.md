@@ -1,6 +1,8 @@
 # Hoffman's circulation theorem
 
-Let $D = (V, A)$ be a finite directed graph with real bounds $d \le c$ on the arcs. There is a circulation $f$ with $d \le f \le c$ if and only if $d(\delta^{\mathrm{in}}(U)) \le c(\delta^{\mathrm{out}}(U))$ for every $U \subseteq V$; if $d$ and $c$ are integral and such a circulation exists, an integral one exists. With prescribed net inflows $b_v$, $\sum_v b_v = 0$, a flow with $d \le f \le c$ and $f(\delta^{\mathrm{in}}(v)) - f(\delta^{\mathrm{out}}(v)) = b_v$ exists if and only if $b(S) \le c(\delta^{\mathrm{in}}(S)) - d(\delta^{\mathrm{out}}(S))$ for every $S \subseteq V$, with an integral flow for integral data; this follows by adding one vertex $r$ and, for each $v$, an arc from $v$ to $r$ with both bounds $b_v$ when $b_v \ge 0$ and an arc from $r$ to $v$ with both bounds $-b_v$ when $b_v < 0$. (With net outflows, replace $b$ by $-b$.)
+Let $V$ and $E$ be finite sets of vertices and arcs, where each arc $e \in E$ runs from its tail $t(e) \in V$ to its head $h(e) \in V$; loops and parallel arcs are allowed. Let $d, c \colon E \to \mathbb{R}$ be bounds with $d \le c$. For $X \subseteq V$, let $\delta^{\mathrm{in}}(X)$ be the set of arcs with head in $X$ and tail outside $X$, let $\delta^{\mathrm{out}}(X)$ be the set of arcs with tail in $X$ and head outside $X$, and write $g(F) = \sum_{e \in F} g(e)$ for $g \colon E \to \mathbb{R}$ and $F \subseteq E$. A *circulation* is a map $f \colon E \to \mathbb{R}$ with $f(\delta^{\mathrm{in}}(\{v\})) = f(\delta^{\mathrm{out}}(\{v\}))$ for every vertex $v$.
+
+**Theorem.** There is a circulation $f$ with $d \le f \le c$ if and only if $d(\delta^{\mathrm{in}}(X)) \le c(\delta^{\mathrm{out}}(X))$ for every $X \subseteq V$.
 
 ## Sources
 
