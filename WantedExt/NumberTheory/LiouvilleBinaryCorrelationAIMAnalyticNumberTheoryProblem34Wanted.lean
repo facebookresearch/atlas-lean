@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.LiouvilleBinaryCorrelationAIMAnalyticNumberThe
 /-!
 Source: AimPL: Sarnak's conjecture, Section 5 (Special correlations), Problem 5.1,
 http://aimpl.org/sarnakconjecture/5/. UnsolvedMath record UM-20000670
-(`AIM-ANALYTIC_NUMBER_THEORY-0034`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-ANALYTIC_NUMBER_THEORY-0034`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The list states the inequality without a range for `N`. It fails, with equality, at `N = 2, 3, 5,
 10` (for `N = 10` every term `λ(n) λ(10 - n)` is `1`), and Mangerel's paper, which answers the

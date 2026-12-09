@@ -25,38 +25,42 @@ open Asymptotics Filter
 
 namespace Real
 
+/-- For `0 < a` and `0 < b`, `log b - log a ≤ b / a - 1`. -/
+private lemma log_sub_log_le_div_sub_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    Real.log b - Real.log a ≤ b / a - 1 := by
+  rw [← Real.log_div hb.ne' ha.ne']
+  exact Real.log_le_sub_one_of_pos (div_pos hb ha)
+
+/-- For `2 ≤ x`, we have `(⌊x⌋₊)⁻¹ ≤ 2 / x`, since `x / 2 ≤ ⌊x⌋₊`. -/
+private lemma inv_natCast_floor_le_inv_mul_two {x : ℝ} (hx : 2 ≤ x) :
+    ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ ≤ x⁻¹ * 2 := by
+  have hx2_pos : (0 : ℝ) < x / 2 := by linarith
+  have h_half : x / 2 ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by
+    rw [natCast_floor_eq_intCast_floor (by linarith : (0 : ℝ) ≤ x)]
+    exact (Int.div_two_lt_floor (by linarith : (1 : ℝ) ≤ x)).le
+  calc ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ = 1 / ((⌊x⌋₊ : ℕ) : ℝ) := by rw [one_div]
+    _ ≤ 1 / (x / 2) := one_div_le_one_div_of_le hx2_pos h_half
+    _ = x⁻¹ * 2 := by field_simp
+
 /-- Elementary floor–logarithm estimate used for the harmonic error term. -/
 private lemma aux_norm_log_natCast_floor_sub_log :
     ∀ᶠ x : ℝ in atTop, ‖Real.log (⌊x⌋₊ : ℝ) - Real.log x‖ ≤ x⁻¹ * 2 := by
   filter_upwards [eventually_ge_atTop 2] with x hx
   have hx0 : (0 : ℝ) ≤ x := by linarith
   have hx_pos : (0 : ℝ) < x := by linarith
-  have hx_ne : x ≠ 0 := ne_of_gt hx_pos
   have hN_le : ((⌊x⌋₊ : ℕ) : ℝ) ≤ x := Nat.floor_le hx0
   have hN_lt : x < ((⌊x⌋₊ : ℕ) : ℝ) + 1 := Nat.lt_floor_add_one x
-  have hn_ne : ⌊x⌋₊ ≠ 0 := by
-    intro h
-    rw [h] at hN_lt
-    simp at hN_lt
-    linarith
   have hn_pos : (0 : ℝ) < ((⌊x⌋₊ : ℕ) : ℝ) :=
-    Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn_ne)
-  have hn_ne' : ((⌊x⌋₊ : ℕ) : ℝ) ≠ 0 := ne_of_gt hn_pos
+    Nat.cast_pos.mpr (Nat.floor_pos.mpr (by linarith))
   have hlog_mono : Real.log ((⌊x⌋₊ : ℕ) : ℝ) ≤ Real.log x := by
     apply Real.log_le_log
     · exact hn_pos
     · exact hN_le
-  have hdiv_pos : (0 : ℝ) < x / ((⌊x⌋₊ : ℕ) : ℝ) := div_pos hx_pos hn_pos
-  have hlog_le : Real.log (x / ((⌊x⌋₊ : ℕ) : ℝ)) ≤ x / ((⌊x⌋₊ : ℕ) : ℝ) - 1 :=
-    Real.log_le_sub_one_of_pos hdiv_pos
-  have hlog_eq : Real.log (x / ((⌊x⌋₊ : ℕ) : ℝ))
-      = Real.log x - Real.log ((⌊x⌋₊ : ℕ) : ℝ) :=
-    Real.log_div hx_ne hn_ne'
   have hnorm_eq : ‖Real.log ((⌊x⌋₊ : ℕ) : ℝ) - Real.log x‖
-      = Real.log (x / ((⌊x⌋₊ : ℕ) : ℝ)) := by
+      = Real.log x - Real.log ((⌊x⌋₊ : ℕ) : ℝ) := by
     rw [Real.norm_eq_abs,
       abs_of_nonpos (by linarith : Real.log ((⌊x⌋₊ : ℕ) : ℝ) - Real.log x ≤ 0)]
-    linarith [hlog_eq]
+    ring
   have hfrac_eq : x / ((⌊x⌋₊ : ℕ) : ℝ) - 1
       = (x - ((⌊x⌋₊ : ℕ) : ℝ)) / ((⌊x⌋₊ : ℕ) : ℝ) := by
     field_simp
@@ -64,23 +68,14 @@ private lemma aux_norm_log_natCast_floor_sub_log :
       ≤ 1 / ((⌊x⌋₊ : ℕ) : ℝ) := by
     gcongr
     linarith
-  have hx2_pos : (0 : ℝ) < x / 2 := by linarith
-  have h_half : x / 2 ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by
-    have hn1 : (1 : ℝ) ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by
-      exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn_ne
-    linarith
-  have hn_inv_le : ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ ≤ x⁻¹ * 2 := by
-    calc ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ = 1 / ((⌊x⌋₊ : ℕ) : ℝ) := by rw [one_div]
-      _ ≤ 1 / (x / 2) := one_div_le_one_div_of_le hx2_pos h_half
-      _ = x⁻¹ * 2 := by field_simp
   have hfrac : x / ((⌊x⌋₊ : ℕ) : ℝ) - 1 ≤ x⁻¹ * 2 := by
     rw [hfrac_eq]
     calc (x - ((⌊x⌋₊ : ℕ) : ℝ)) / ((⌊x⌋₊ : ℕ) : ℝ)
         ≤ 1 / ((⌊x⌋₊ : ℕ) : ℝ) := hfrac_le1
       _ = ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ := by rw [one_div]
-      _ ≤ x⁻¹ * 2 := hn_inv_le
+      _ ≤ x⁻¹ * 2 := inv_natCast_floor_le_inv_mul_two hx
   rw [hnorm_eq]
-  exact le_trans hlog_le hfrac
+  exact le_trans (log_sub_log_le_div_sub_one hn_pos hx_pos) hfrac
 
 @[expose] public section
 
@@ -97,40 +92,23 @@ theorem isBigO_harmonic_floor_sub_log_sub_eulerMascheroniConstant :
   have hx_ne : x ≠ 0 := ne_of_gt hx_pos
   have hx0 : (0 : ℝ) ≤ x := le_of_lt hx_pos
   have hN_le : ((⌊x⌋₊ : ℕ) : ℝ) ≤ x := Nat.floor_le hx0
-  have hN_lt : x < ((⌊x⌋₊ : ℕ) : ℝ) + 1 := Nat.lt_floor_add_one x
-  have hn_ne : ⌊x⌋₊ ≠ 0 := by
-    intro h
-    rw [h] at hN_lt
-    simp at hN_lt
-    linarith
+  have hn_ne : ⌊x⌋₊ ≠ 0 := (Nat.floor_pos.mpr (by linarith)).ne'
   have hn_pos : (0 : ℝ) < ((⌊x⌋₊ : ℕ) : ℝ) :=
     Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn_ne)
-  have hn_ne' : ((⌊x⌋₊ : ℕ) : ℝ) ≠ 0 := ne_of_gt hn_pos
-  have hn1 : (1 : ℝ) ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by
-    exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn_ne
   have hNp1_pos : (0 : ℝ) < ((⌊x⌋₊ : ℕ) : ℝ) + 1 := by linarith
-  have hNp1_ne : ((⌊x⌋₊ : ℕ) : ℝ) + 1 ≠ 0 := ne_of_gt hNp1_pos
   have h1 := Real.eulerMascheroniSeq_lt_eulerMascheroniConstant ⌊x⌋₊
   have h2 := Real.eulerMascheroniConstant_lt_eulerMascheroniSeq' ⌊x⌋₊
   unfold Real.eulerMascheroniSeq at h1
   unfold Real.eulerMascheroniSeq' at h2
   rw [ite_eq_right hn_ne] at h2
-  have hdiv_pos' : (0 : ℝ) < (((⌊x⌋₊ : ℕ) : ℝ) + 1) / ((⌊x⌋₊ : ℕ) : ℝ) :=
-    div_pos hNp1_pos hn_pos
-  have hlog_le' : Real.log ((((⌊x⌋₊ : ℕ) : ℝ) + 1) / ((⌊x⌋₊ : ℕ) : ℝ))
-      ≤ ((((⌊x⌋₊ : ℕ) : ℝ) + 1) / ((⌊x⌋₊ : ℕ) : ℝ)) - 1 :=
-    Real.log_le_sub_one_of_pos hdiv_pos'
-  have hlog_eq' : Real.log ((((⌊x⌋₊ : ℕ) : ℝ) + 1) / ((⌊x⌋₊ : ℕ) : ℝ))
-      = Real.log (((⌊x⌋₊ : ℕ) : ℝ) + 1) - Real.log ((⌊x⌋₊ : ℕ) : ℝ) :=
-    Real.log_div hNp1_ne hn_ne'
   have hfrac_eq' : ((((⌊x⌋₊ : ℕ) : ℝ) + 1) / ((⌊x⌋₊ : ℕ) : ℝ)) - 1
       = ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ := by
     field_simp
     ring
   have hdiff_le : Real.log (((⌊x⌋₊ : ℕ) : ℝ) + 1) - Real.log ((⌊x⌋₊ : ℕ) : ℝ)
       ≤ ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ := by
-    rw [← hlog_eq', ← hfrac_eq']
-    exact hlog_le'
+    rw [← hfrac_eq']
+    exact log_sub_log_le_div_sub_one hn_pos hNp1_pos
   have hH_pos : (0 : ℝ) < (harmonic ⌊x⌋₊ : ℝ) - Real.eulerMascheroniConstant
       - Real.log ((⌊x⌋₊ : ℕ) : ℝ) := by linarith
   have hH_upper : (harmonic ⌊x⌋₊ : ℝ) - Real.eulerMascheroniConstant
@@ -146,12 +124,7 @@ theorem isBigO_harmonic_floor_sub_log_sub_eulerMascheroniConstant :
       - Real.log ((⌊x⌋₊ : ℕ) : ℝ)‖ ≤ ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ := by
     rw [Real.norm_eq_abs]
     exact abs_le.mpr ⟨by linarith, hH_le⟩
-  have hx2_pos : (0 : ℝ) < x / 2 := by linarith
-  have h_half : x / 2 ≤ ((⌊x⌋₊ : ℕ) : ℝ) := by linarith
-  have hn_inv_le : ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ ≤ x⁻¹ * 2 := by
-    calc ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ = 1 / ((⌊x⌋₊ : ℕ) : ℝ) := by rw [one_div]
-      _ ≤ 1 / (x / 2) := one_div_le_one_div_of_le hx2_pos h_half
-      _ = x⁻¹ * 2 := by field_simp
+  have hn_inv_le : ((⌊x⌋₊ : ℕ) : ℝ)⁻¹ ≤ x⁻¹ * 2 := inv_natCast_floor_le_inv_mul_two hx2
   have hnorm_inv : ‖(x⁻¹ : ℝ)‖ = x⁻¹ := by
     rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hx_pos)]
   have htri : ‖(harmonic ⌊x⌋₊ : ℝ) - Real.log x - Real.eulerMascheroniConstant‖

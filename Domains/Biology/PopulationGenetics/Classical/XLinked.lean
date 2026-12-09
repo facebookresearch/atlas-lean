@@ -94,22 +94,18 @@ theorem snd_iterate_sub_pbar (x : ℝ × ℝ) (t : ℕ) :
       -2 * ((step^[t] x).1 - (step^[t] x).2) / 3 := by linarith
   rw [hlin, h2]; ring
 
+/-- A real sequence `f` with `f t - c = (-1/2)^t * a` for every `t` tends to `c`. -/
+private theorem tendsto_of_sub_eq_pow (f : ℕ → ℝ) (c a : ℝ)
+    (hf : ∀ t, f t - c = (-1 / 2 : ℝ) ^ t * a) : Tendsto f atTop (𝓝 c) := by
+  rw [← tendsto_sub_nhds_zero_iff, funext hf, ← zero_mul a]
+  exact (tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by norm_num)).mul_const a
+
 theorem tendsto_fst_iterate (x : ℝ × ℝ) :
-    Tendsto (fun t : ℕ => (step^[t] x).1) atTop (𝓝 (pbar x)) := by
-  have h : Tendsto (fun t : ℕ => (-1 / 2 : ℝ) ^ t * (x.1 - pbar x) + pbar x) atTop
-      (𝓝 (0 * (x.1 - pbar x) + pbar x)) :=
-    ((tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by norm_num)).mul_const _).add_const _
-  rw [zero_mul, zero_add] at h
-  refine h.congr fun t => ?_
-  linarith [fst_iterate_sub_pbar x t]
+    Tendsto (fun t : ℕ => (step^[t] x).1) atTop (𝓝 (pbar x)) :=
+  tendsto_of_sub_eq_pow _ (pbar x) (x.1 - pbar x) (fst_iterate_sub_pbar x)
 
 theorem tendsto_snd_iterate (x : ℝ × ℝ) :
-    Tendsto (fun t : ℕ => (step^[t] x).2) atTop (𝓝 (pbar x)) := by
-  have h : Tendsto (fun t : ℕ => (-1 / 2 : ℝ) ^ t * (x.2 - pbar x) + pbar x) atTop
-      (𝓝 (0 * (x.2 - pbar x) + pbar x)) :=
-    ((tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by norm_num)).mul_const _).add_const _
-  rw [zero_mul, zero_add] at h
-  refine h.congr fun t => ?_
-  linarith [snd_iterate_sub_pbar x t]
+    Tendsto (fun t : ℕ => (step^[t] x).2) atTop (𝓝 (pbar x)) :=
+  tendsto_of_sub_eq_pow _ (pbar x) (x.2 - pbar x) (snd_iterate_sub_pbar x)
 
 end MathlibExt.Biology.PopulationGenetics.Classical.XLinked

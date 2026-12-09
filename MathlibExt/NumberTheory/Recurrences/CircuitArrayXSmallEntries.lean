@@ -70,19 +70,32 @@ private theorem firstTriangle (r : ℕ) (hr : 2 ≤ r) :
   | right => exact (circuitGrid_eq_one β 1).2.1 r 1 le_rfl hr
   | base => exact (circuitGrid_eq_one β 1).2.2 r 1 le_rfl (by omega)
 
+-- A linear numerator with constant coefficient −1 cannot vanish in ℚ(X).
+private theorem linear_sub_one_ne_zero (n : ℕ) : (n : RatFunc ℚ) * x - 1 ≠ 0 := by
+  have hp : (n : Polynomial ℚ) * Polynomial.X - 1 ≠ 0 := by
+    intro h
+    simpa using congrArg (Polynomial.eval 0) h
+  simpa only [map_sub, map_mul, map_natCast, map_one, RatFunc.algebraMap_X] using
+    RatFunc.algebraMap_ne_zero hp
+
+/-- The denominators $X$, $X - 1$ and $3X - 3$ are nonzero in $\mathbb{Q}(X)$. -/
+private theorem denominators_ne_zero : x ≠ 0 ∧ x - 1 ≠ 0 ∧ 3 * x - 3 ≠ 0 := by
+  have h₁ : x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 1
+  refine ⟨RatFunc.X_ne_zero, h₁, ?_⟩
+  rw [show 3 * x - 3 = 3 * (x - 1) by ring]
+  exact mul_ne_zero (by norm_num) h₁
+
+/-- With $z = (X - 3)/X$, the edge sum $2 + z$ equals $(3X - 3)/X$. -/
+private theorem two_add_z : 2 + z = (3 * x - 3) / x := by
+  field_simp [RatFunc.X_ne_zero]
+  ring
+
 private theorem firstColumnTwo (r : ℕ) (hr : 3 ≤ r) :
     circuitGrid β 2 r 1 = pairedTriangle p q := by
-  have hx : x ≠ 0 := RatFunc.X_ne_zero
-  have hx1 : x - 1 ≠ 0 := by
-    simpa using RatFunc.algebraMap_ne_zero (Polynomial.X_sub_C_ne_zero (1 : ℚ))
-  have hd : 3 * x - 3 ≠ 0 := by
-    rw [show 3 * x - 3 = 3 * (x - 1) by ring]
-    exact mul_ne_zero (by norm_num) hx1
-  have hden : z + 1 + 1 = (3 * x - 3) / x := by field_simp; ring
-  have hden' : 2 + z = (3 * x - 3) / x := by field_simp; ring
+  obtain ⟨hx, hx1, hd⟩ := denominators_ne_zero
   have hright : circuitRightEdge (pairedTriangle z 1) (fun _ => 1) (fun _ => 1) = q := by
     norm_num [circuitRightEdge, circuitTopArm, circuitLeftArm, circuitRightArm, circuitDelta,
-      circuitY, pairedTriangle, hden']
+      circuitY, pairedTriangle, two_add_z]
     field_simp
     ring
   funext e
@@ -91,7 +104,8 @@ private theorem firstColumnTwo (r : ℕ) (hr : 3 ≤ r) :
     change circuitPerimeter (circuitGrid β 1 r 1) (circuitGrid β 1 (r + 1) 1) = p
     rw [firstTriangle r (by omega), firstTriangle (r + 1) (by omega)]
     rw [(circuitReduction_of_right_eq_base _ (pairedTriangle z 1) rfl rfl).1]
-    simp only [pairedTriangle, mul_one, hden]
+    simp only [pairedTriangle, mul_one]
+    rw [show z + 1 + 1 = 2 + z by ring, two_add_z]
     field_simp
   | right =>
     rw [circuitGrid_succ_right _ _ _ _ (by omega), firstTriangle r (by omega),
@@ -112,90 +126,17 @@ private theorem secondColumnTwo (r : ℕ) (hr : 4 ≤ r) :
     rw [circuitGrid_succ_left _ _ _ _ (by omega), firstTriangle r (by omega),
       circuitGrid_eq_one_fun β 1 r 2 (by omega) (by omega),
       circuitGrid_eq_one_fun β 1 (r + 1) 2 (by omega) (by omega)]
-    have hx : x ≠ 0 := RatFunc.X_ne_zero
-    have hx1 : x - 1 ≠ 0 := by
-      simpa using RatFunc.algebraMap_ne_zero (Polynomial.X_sub_C_ne_zero (1 : ℚ))
-    have hd : 3 * x - 3 ≠ 0 := by
-      rw [show 3 * x - 3 = 3 * (x - 1) by ring]
-      exact mul_ne_zero (by norm_num) hx1
-    have hden : 2 + z = (3 * x - 3) / x := by field_simp; ring
+    obtain ⟨hx, hx1, hd⟩ := denominators_ne_zero
     norm_num [circuitLeftEdge, circuitTopArm, circuitLeftArm, circuitRightArm, circuitDelta,
-      circuitY, pairedTriangle, hden]
+      circuitY, pairedTriangle, two_add_z]
     field_simp
     ring
   | right => exact (circuitGrid_eq_one β 2).2.1 r 2 le_rfl hr
   | base => exact (circuitGrid_eq_one β 2).2.2 r 2 le_rfl (by omega)
 
--- A linear numerator with constant coefficient −1 cannot vanish in ℚ(X).
-private theorem linear_sub_one_ne_zero (n : ℕ) : (n : RatFunc ℚ) * x - 1 ≠ 0 := by
-  have hp : (n : Polynomial ℚ) * Polynomial.X - 1 ≠ 0 := by
-    intro h
-    simpa using congrArg (Polynomial.eval 0) h
-  simpa only [map_sub, map_mul, map_natCast, map_one, RatFunc.algebraMap_X] using
-    RatFunc.algebraMap_ne_zero hp
-
-/-- **Three small entries of the one-variable circuit array.** The diagonal entry in column $2$,
-the interior left entry in row $2$ and column $3$, and the right entry in row $1$ and column $2$
-have the rational-function values shown in Table 2. -/
-public theorem circuitArrayX_small_entries :
-    circuitArrayX 2 2 = p ∧ circuitArrayX 2 3 = (78 * x ^ 2 - 72 * x + 26) / (9 * x - 1) ^ 2 ∧
-      circuitArrayX 1 2 = q := by
-  refine ⟨?_, ?_, ?_⟩
-  · change circuitGrid β 2 3 1 .left = p
-    rw [firstColumnTwo 3 (by omega)]
-    rfl
-  · change circuitGrid β 3 5 2 .left = _
-    rw [circuitGrid_succ_left β 2 5 2 (by omega), firstColumnTwo 5 (by omega),
-      secondColumnTwo 5 (by omega), secondColumnTwo 6 (by omega)]
-    rw [(circuitReduction_of_right_eq_base _ _ rfl rfl).2.1]
-    have hx : x ≠ 0 := RatFunc.X_ne_zero
-    have h₁ : x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 1
-    have h₃ : 3 * x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 3
-    have h₉ : 9 * x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 9
-    have hd : 3 * x - 3 ≠ 0 := by
-      rw [show 3 * x - 3 = 3 * (x - 1) by ring]
-      exact mul_ne_zero (by norm_num) h₁
-    simp only [pairedTriangle, mul_one]
-    rw [show p + q + q = 8 / 3 by field_simp; ring,
-      show f + 1 + 1 = (9 * x - 1) / (3 * x) by field_simp; ring]
-    field_simp
-    ring
-  · change circuitGrid β 2 3 1 .right = q
-    rw [firstColumnTwo 3 (by omega)]
-    rfl
-
--- With y = 9^k X, absorb the factor 1/3 into the denominator of the closed form.
-private noncomputable def rowTwoClosed (k : ℕ) : RatFunc ℚ :=
-  let y := (9 : RatFunc ℚ) ^ k * x
-  (9 * 9 ^ k - 3 - 8 * (2 * (k : RatFunc ℚ) + 1) * y + 3 * y ^ 2 - y * x) /
-    (3 * (y - 1) ^ 2)
-
 -- The two equal right edges in the row-two triangle have this value in column k + 2.
 private noncomputable def rowTwoRight (y : RatFunc ℚ) : RatFunc ℚ :=
   (3 * y - 1) / (3 * (y - 1))
-
--- The cleared sum of the three edges has nonzero constant coefficient 9 * 9^k - 1.
-private theorem rowTwo_edge_sum_ne_zero (k : ℕ)
-    (h : (9 : RatFunc ℚ) ^ k * x - 1 ≠ 0) :
-    let y := (9 : RatFunc ℚ) ^ k * x
-    rowTwoClosed k + rowTwoRight y + rowTwoRight y ≠ 0 := by
-  dsimp only
-  let P : Polynomial ℚ := (9 : Polynomial ℚ) ^ k * Polynomial.X
-  have hp : (9 : Polynomial ℚ) * 9 ^ k - 1 - 16 * ((k : Polynomial ℚ) + 1) * P +
-      9 * P ^ 2 - P * Polynomial.X ≠ 0 := by
-    intro he
-    have h0 := congrArg (Polynomial.eval 0) he
-    simp [P] at h0
-    have hk : (1 : ℚ) ≤ 9 ^ k := one_le_pow₀ (by norm_num)
-    linarith
-  have hn := RatFunc.algebraMap_ne_zero hp
-  simp only [P, map_add, map_sub, map_mul, map_pow, map_natCast, map_ofNat, map_one,
-    RatFunc.algebraMap_X] at hn
-  intro hz
-  apply hn
-  dsimp only [rowTwoClosed, rowTwoRight] at hz
-  field_simp at hz
-  linear_combination hz
 
 -- In the interior step, the right and base edges match in each input triangle.
 -- Cancellation of the common numerator 3y - 1 in the two star arms yields a linear
@@ -229,12 +170,67 @@ private theorem rowTwo_left_value (l y : RatFunc ℚ) (hy : y ≠ 0) (h₁ : y -
       field_simp
       ring
 
+/-- **Three small entries of the one-variable circuit array.** The diagonal entry in column $2$,
+the interior left entry in row $2$ and column $3$, and the right entry in row $1$ and column $2$
+have the rational-function values shown in Table 2. -/
+public theorem circuitArrayX_small_entries :
+    circuitArrayX 2 2 = p ∧ circuitArrayX 2 3 = (78 * x ^ 2 - 72 * x + 26) / (9 * x - 1) ^ 2 ∧
+      circuitArrayX 1 2 = q := by
+  refine ⟨?_, ?_, ?_⟩
+  · change circuitGrid β 2 3 1 .left = p
+    rw [firstColumnTwo 3 (by omega)]
+    rfl
+  · change circuitGrid β 3 5 2 .left = _
+    rw [circuitGrid_succ_left β 2 5 2 (by omega), firstColumnTwo 5 (by omega),
+      secondColumnTwo 5 (by omega), secondColumnTwo 6 (by omega)]
+    obtain ⟨hx, h₁, hd⟩ := denominators_ne_zero
+    have h₃ : 3 * x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 3
+    have h₉ : 9 * x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 9
+    have hq : q = rowTwoRight x := by rw [rowTwoRight]; ring
+    have hsum : p + rowTwoRight x + rowTwoRight x ≠ 0 := by
+      rw [← hq, show p + q + q = 8 / 3 by field_simp; ring]
+      norm_num
+    rw [hq, rowTwo_left_value p x hx h₁ h₃ hsum]
+    field_simp
+    ring
+  · change circuitGrid β 2 3 1 .right = q
+    rw [firstColumnTwo 3 (by omega)]
+    rfl
+
+-- With y = 9^k X, absorb the factor 1/3 into the denominator of the closed form.
+private noncomputable def rowTwoClosed (k : ℕ) : RatFunc ℚ :=
+  let y := (9 : RatFunc ℚ) ^ k * x
+  (9 * 9 ^ k - 3 - 8 * (2 * (k : RatFunc ℚ) + 1) * y + 3 * y ^ 2 - y * x) /
+    (3 * (y - 1) ^ 2)
+
+-- The cleared sum of the three edges has nonzero constant coefficient 9 * 9^k - 1.
+private theorem rowTwo_edge_sum_ne_zero (k : ℕ)
+    (h : (9 : RatFunc ℚ) ^ k * x - 1 ≠ 0) :
+    let y := (9 : RatFunc ℚ) ^ k * x
+    rowTwoClosed k + rowTwoRight y + rowTwoRight y ≠ 0 := by
+  dsimp only
+  let P : Polynomial ℚ := (9 : Polynomial ℚ) ^ k * Polynomial.X
+  have hp : (9 : Polynomial ℚ) * 9 ^ k - 1 - 16 * ((k : Polynomial ℚ) + 1) * P +
+      9 * P ^ 2 - P * Polynomial.X ≠ 0 := by
+    intro he
+    have h0 := congrArg (Polynomial.eval 0) he
+    simp [P] at h0
+    have hk : (1 : ℚ) ≤ 9 ^ k := one_le_pow₀ (by norm_num)
+    linarith
+  have hn := RatFunc.algebraMap_ne_zero hp
+  simp only [P, map_add, map_sub, map_mul, map_pow, map_natCast, map_ofNat, map_one,
+    RatFunc.algebraMap_X] at hn
+  intro hz
+  apply hn
+  dsimp only [rowTwoClosed, rowTwoRight] at hz
+  field_simp at hz
+  linear_combination hz
+
 private theorem rowTwo_eq (k : ℕ) : circuitArrayX 2 (k + 2) = rowTwoClosed k := by
   induction k with
   | zero =>
     rw [circuitArrayX_small_entries.1]
-    have h₁ : x - 1 ≠ 0 := by simpa using linear_sub_one_ne_zero 1
-    rw [show 3 * x - 3 = 3 * (x - 1) by ring]
+    obtain ⟨-, h₁, hd⟩ := denominators_ne_zero
     norm_num [rowTwoClosed]
     field_simp
     ring
