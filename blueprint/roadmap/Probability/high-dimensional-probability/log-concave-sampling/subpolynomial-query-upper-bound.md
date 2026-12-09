@@ -1,4 +1,6 @@
-# Subpolynomial upper bound for log-concave sampling
+# Claimed subpolynomial upper bound for log-concave sampling
+
+OpenAI's preprint of 26 September 2026 is cited for the following claim (Theorem 8.5). The source is a preprint; no published version is listed.
 
 Let $Q(d)$ be the least deterministic query budget for sampling the Gibbs law of any admissible $V$ on $\mathbb R^d$: $V$ is $C^2$, $V(0)=0$, $\nabla V(0)=0$, and $I\preceq\nabla^2 V\preceq 2I$ everywhere. Set $Q(d)=+\infty$ if no finite budget works. For every real $\eta>0$ there is a finite constant $C_\eta$, independent of $d$ and $V$, such that
 
