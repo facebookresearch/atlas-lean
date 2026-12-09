@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SingleInputStructuralControllability
+import MathlibExt.Analysis.Control.SingleInputStructuralControllability
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Order.Bounds.Basic
