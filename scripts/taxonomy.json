@@ -2688,6 +2688,7 @@
   "WantedExt/TheoryOfComputation/TalagrandVarianceWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Query and communication measures"},
   "WantedExt/TheoryOfComputation/ThreeXorToExactThreeCNFWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability"},
   "WantedExt/TheoryOfComputation/TranslationalTilingsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
+  "WantedExt/TheoryOfComputation/TrapdoorClawFreeWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
   "WantedExt/TheoryOfComputation/TwoDimensionalAutomataWanted": {"to": "TheoryOfComputation/regular-languages", "title": "Two-dimensional automata"},
