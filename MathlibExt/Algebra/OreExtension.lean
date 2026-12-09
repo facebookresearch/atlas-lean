@@ -58,9 +58,9 @@ from `(a • x) * r = a • (x * r)`, by induction on the first factor.
 
 * F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras proves multivariate
   identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy
-  on the INRIA SpecFun web site: §1.1, equations (1.1)–(1.4) (p. 192); §1.2, Definition 1.1 and
-  Table 2 (p. 194) and Proposition 1.1 (p. 195), credited there to P. M. Cohn, *Free Rings and
-  Their Relations* (1971), p. 35.
+  on the INRIA SpecFun web site: §1.1, equations (1.1)–(1.4) (p. 192); Table 2 (p. 194); §1.2,
+  Definition 1.1 (p. 194) and Proposition 1.1 (p. 195), credited there to P. M. Cohn, *Free Rings
+  and Their Relations* (1971), p. 35.
 -/
 
 @[expose] public section
@@ -561,9 +561,9 @@ $K[x][\partial; \sigma, \delta]$ of $K[x]$:
 
 Source: F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras proves multivariate
 identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on
-the INRIA SpecFun web site: Table 2 (§1.2, p. 194), its rows "Differentiation", "Shift",
+the INRIA SpecFun web site: Table 2 (p. 194), its rows "Differentiation", "Shift",
 "Difference" and "q-Dilation", stated there for coefficients in a field containing
-$\mathbb{Q}(X)$ (p. 194), with the commutation rules (1.1)–(1.3) (§1.1, p. 192); the statement
+$\mathbb{Q}(X)$ (p. 195), with the commutation rules (1.1)–(1.3) (§1.1, p. 192); the statement
 for $K[x]$ over a commutative ring $K$ is derived here. -/
 theorem X_mul_C_X_specializations (K : Type*) [CommRing K] (q : K) :
     (X * C Polynomial.X : OreExtension (Polynomial K) (RingHom.id (Polynomial K))
