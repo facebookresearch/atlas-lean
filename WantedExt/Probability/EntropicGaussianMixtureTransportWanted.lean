@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.LatentVariable.GaussianMixtureFullCov
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import MathlibExt.LinearAlgebra.Matrix.PrescribedMarginScaling
 public import MathlibExt.MeasureTheory.OptimalTransport.MongeKantorovich
 
 /-!
@@ -114,7 +115,7 @@ matrices `w` with nonnegative entries, row sums `pᵢ` and column sums `qⱼ`.
 Source: Yachimura et al. (2024), Theory of EGOT, (2). -/
 def transportPolytope {k l : ℕ} (p : Fin k → ℝ) (q : Fin l → ℝ) :
     Set (Matrix (Fin k) (Fin l) ℝ) :=
-  {w | (∀ i j, 0 ≤ w i j) ∧ (∀ i, ∑ j, w i j = p i) ∧ (∀ j, ∑ i, w i j = q j)}
+  {w | (∀ i j, 0 ≤ w i j) ∧ SinkhornMargins.HasMargins w p q}
 
 /-- **Plan entropy.** For a real `k × l` matrix `w`, take `−∑ i,j, wᵢⱼ (log wᵢⱼ − 1)` with
 `Real.log`; a zero entry contributes zero. The mass term is included.
@@ -124,7 +125,7 @@ noncomputable def planEntropy {k l : ℕ} (w : Matrix (Fin k) (Fin l) ℝ) : ℝ
   -(∑ i, ∑ j, w i j * (Real.log (w i j) - 1))
 
 /-- **Component cost matrix.** For valid mixtures `P, Q` in the same `ℝⁿ`, entry `(i,j)` is
-`gaussianCost mᵢ m'ⱼ Sᵢ Rⱼ`, the squared transport cost between those two Gaussian components.
+`gaussianCost mᵢ m'ⱼ Sᵢ Rⱼ`.
 
 Source: Yachimura et al. (2024), Theory of EGOT, (2). -/
 noncomputable def pairCosts {n k l : ℕ} (P : ValidParams n k) (Q : ValidParams n l) :
@@ -169,8 +170,8 @@ def IsFiniteGaussianMixture {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
     ∑ i, a i = 1 ∧ (∀ i, IsGaussian (η i)) ∧ γ = ∑ i, (a i : ℝ≥0∞) • η i
 
 /-- **Mixture couplings.** For valid mixtures `P, Q` in `ℝⁿ`, take all probability couplings
-of `law P` and `law Q` that are finite Gaussian mixtures on the joint space. Their component
-marginals need not be the labelled components of `P, Q`.
+of `law P` and `law Q` that are finite Gaussian mixtures on the joint space. Membership constrains
+the two marginal measures; it does not prescribe a labeling of the joint components.
 
 Source: Delon and Desolneux (2020), Definition 2; Yachimura et al. (2024), (4). -/
 def mixtureCouplings {n k l : ℕ} (P : ValidParams n k) (Q : ValidParams n l) :
