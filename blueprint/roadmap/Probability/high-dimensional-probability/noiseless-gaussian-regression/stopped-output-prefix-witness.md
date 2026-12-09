@@ -14,6 +14,8 @@ On every input, the original terminal tag is $(t,F_t)$ for some $0\le t\le T$. T
 
 - [Run](run-2.md)
 
+## Proof sketch
+
 While the learner is active its state agrees with the forced run. The first stop fixes that time and state permanently, including a stop at initialization. If there is no earlier stop, the horizon supplies the tag.
 
 ## Sources

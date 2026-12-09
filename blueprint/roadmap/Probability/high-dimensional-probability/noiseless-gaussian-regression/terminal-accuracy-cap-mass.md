@@ -16,6 +16,8 @@ In particular, for a fixed unit estimate $y$, the same bound holds if the first 
 
 ## Proof depends on
 
+## Proof sketch
+
 The spherical mass of any ambient ball of radius $u>0$ is at most $3\cdot4^d u^k$ for integers $0\le k\le d-1$. Apply this with $k=2a$ to the smaller of the two balls and use $\min(r,\varepsilon)^{2a}\le r^a\varepsilon^a$.
 
 ## Sources

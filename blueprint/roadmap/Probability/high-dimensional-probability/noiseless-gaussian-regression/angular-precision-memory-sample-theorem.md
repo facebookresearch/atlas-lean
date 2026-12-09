@@ -26,6 +26,8 @@ $$
 - [Uniform angular success at a finite sample budget](finite-budget-angular-success.md)
 - [Reflection bounds angular success below a linear sample budget](reflection-at-constant-accuracy.md)
 
+## Proof sketch
+
 For fixed $A$, take $q=\lfloor(d-1)/4\rfloor$ and $a=2q$. The logarithm of the per-block factor is $d\log32768+(M/q)\log2$, at most a constant depending on $A$ times $d$. Reflection supplies $d\le4T$, so even the extra block from rounding is affordable. Comparing the accumulated block cost with $a\log(1/\varepsilon)$ gives the first bound. For the second, take $A=1$: eventually $M(d)\le d^2$. A guarantee for **every** signal implies the uniform-prior guarantee by integration of the original jointly measurable experiment. No converse, or claim that each individual signal is hard for every learner, is needed.
 
 ## Sources

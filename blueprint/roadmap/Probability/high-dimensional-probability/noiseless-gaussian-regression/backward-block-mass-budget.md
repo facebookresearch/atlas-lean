@@ -22,6 +22,8 @@ The state is prescribed, not conditioned on the event that the learner reached i
 
 ## Proof depends on
 
+## Proof sketch
+
 For a block of $m\le q$ rows the route is a measurable function of the whole block and its labels. The localized projection estimate and finite Hölder inequality multiply the local-mass coefficient by at most $32768^d|J|^{1/q}$: the moment parameter in the one-block estimate is $q-1$, so $q-1+m\le a$. Unroll complete blocks backwards and apply the same bound to the last short block. This gives a floor plus one, including when $q$ divides $k$.
 
 ## Sources

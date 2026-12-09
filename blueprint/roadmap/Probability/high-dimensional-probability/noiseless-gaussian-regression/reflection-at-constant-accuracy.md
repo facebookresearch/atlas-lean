@@ -9,6 +9,8 @@ Let $d>0$ and let an admissible seeded learner observe at most $T$ exact Gaussia
 
 ## Proof depends on
 
+## Proof sketch
+
 Reflect the signal in the span of the pre-generated rows. Reflection preserves the sphere prior and every observed label, so the learner returns the same estimate for the original and reflected signals at a fixed seed. If both estimates succeed, the two signals have chord distance at most $2\varepsilon$. Spherical isotropy controls the mass of such nearly fixed signals via the dimension of the row span, which is at most $T$.
 
 ## Sources
