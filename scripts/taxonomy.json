@@ -26399,6 +26399,7 @@
   "WantedExt/Biology/ReplicatorVolumeConservationWanted": {"to": "Biology/population-dynamics", "title": "Replicator dynamics"},
   "WantedExt/Biology/ReporterScalingInvarianceWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Reporter gene transcription reconstruction"},
   "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
+  "WantedExt/Biology/ResamplingGenealogyKingmanWanted": {"to": "Biology/coalescent-theory/multiple-merger-coalescents", "title": "Kingman limit of Cannings models"},
   "WantedExt/Biology/ResidualVariationIntoleranceScoreWanted": {"to": "Biology/statistical-genetics", "title": "Gene constraint scores (pLI and LOEUF)"},
   "WantedExt/Biology/ResistanceAcquisitionWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/ResourceConsumerGlobalAttractionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
