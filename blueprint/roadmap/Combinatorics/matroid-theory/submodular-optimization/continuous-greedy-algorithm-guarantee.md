@@ -31,7 +31,9 @@ Integrating the differential inequality $\frac{d}{dt}(\mathrm{OPT} - F(y(t))) \l
 ## Depends on
 
 - [Multilinear extension of a submodular function](multilinear-extension-of-submodular-function.md)
-- [Matroid independence and base polytopes](../matroid-polytopes-and-polymatroids/matroid-independence-and-base-polytopes.md)
+- [Matroid independence polytope](../matroid-polytopes-and-polymatroids/matroid-independence-polytope.md)
+- [Matroid polytope points obey rank inequalities](../matroid-polytopes-and-polymatroids/matroid-polytope-points-obey-rank-inequalities.md)
+- [Matroid base polytope and the rank hyperplane](../matroid-polytopes-and-polymatroids/matroid-base-polytope-and-the-rank-hyperplane.md)
 
 ## Proof depends on
 

@@ -30,7 +30,9 @@ Weak duality implies that $\chi^{I^*}$ maximizes $w^\top x$ over $\{x \ge 0 : x(
 
 ## Depends on
 
-- [Matroid independence and base polytopes](matroid-independence-and-base-polytopes.md)
+- [Matroid independence polytope](matroid-independence-polytope.md)
+- [Matroid polytope points obey rank inequalities](matroid-polytope-points-obey-rank-inequalities.md)
+- [Matroid base polytope and the rank hyperplane](matroid-base-polytope-and-the-rank-hyperplane.md)
 - [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on

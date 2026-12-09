@@ -14,7 +14,9 @@ By exchange convexity of the multilinear extension along $\chi^{\{i\}} - \chi^{\
 
 ## Depends on
 
-- [Matroid independence and base polytopes](../matroid-polytopes-and-polymatroids/matroid-independence-and-base-polytopes.md)
+- [Matroid independence polytope](../matroid-polytopes-and-polymatroids/matroid-independence-polytope.md)
+- [Matroid polytope points obey rank inequalities](../matroid-polytopes-and-polymatroids/matroid-polytope-points-obey-rank-inequalities.md)
+- [Matroid base polytope and the rank hyperplane](../matroid-polytopes-and-polymatroids/matroid-base-polytope-and-the-rank-hyperplane.md)
 - [Continuous greedy algorithm for monotone submodular maximization](continuous-greedy-algorithm-guarantee.md)
 
 ## Proof depends on

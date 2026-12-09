@@ -24,7 +24,9 @@ Since $\mathcal{I}_1 \cap \mathcal{I}_2$ is hereditary, any element $e$ with $w_
 
 ## Depends on
 
-- [Matroid independence and base polytopes](matroid-independence-and-base-polytopes.md)
+- [Matroid independence polytope](matroid-independence-polytope.md)
+- [Matroid polytope points obey rank inequalities](matroid-polytope-points-obey-rank-inequalities.md)
+- [Matroid base polytope and the rank hyperplane](matroid-base-polytope-and-the-rank-hyperplane.md)
 - [Edmonds' matroid intersection theorem](../matroid-intersection-theorem/edmonds-matroid-intersection.md)
 - [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
 
