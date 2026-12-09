@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted
+public import Domains.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionDefs
 
 @[expose] public section
 
