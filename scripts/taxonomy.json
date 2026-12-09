@@ -26320,7 +26320,7 @@
   "WantedExt/Biology/ThresholdAndPacketWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/Tkf91DistanceWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Distance estimation from sequence lengths under TKF91", "folder": "distance-estimation-from-sequence-lengths-under-tkf91"},
   "WantedExt/Biology/TotalCorrelationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
-  "WantedExt/Biology/TotalSubstrateWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Total and reverse quasi-steady-state reductions", "folder": "total-and-reverse-qssa"},
+  "Domains/Biology/Dynamics/TotalSubstrate": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Total and reverse quasi-steady-state reductions", "folder": "total-and-reverse-qssa"},
   "WantedExt/Biology/TraceNormalizedWishartWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/TracingDelayWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Branching-process approximation of early epidemics"},
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
