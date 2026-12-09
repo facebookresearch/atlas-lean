@@ -13,3 +13,9 @@
 
 - [Craig interpolation, semantic form](exists-interpolant.md)
 - [Craig interpolation for classical natural deduction](exists-interpolant-cpl.md)
+
+## Resolution refutations
+
+- [Resolution refutations with set-valued clauses](resolution-refutations-with-set-clauses.md)
+- [McMillan labels of a resolution refutation](mcmillan-labels-of-a-resolution-dag.md)
+- [Construction time for McMillan labels](constructing-labels-of-a-preclassified-resolution-dag.md)
