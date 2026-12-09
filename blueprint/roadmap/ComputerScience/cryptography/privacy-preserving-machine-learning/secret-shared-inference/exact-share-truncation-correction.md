@@ -10,17 +10,13 @@ $$
 
 The identity holds for every pair of shares, with no failure event and no $\pm1$ error, in contrast to [local share truncation](local-share-truncation.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Exact division of two additive shares by a public integer](share-division-correction-theorem.md)
-
 ## Expansion
 
 Specialize the division theorem to $n=2^\ell$, $d=2^s$: $n^0=0$, $n^1=2^{\ell-s}$, $B=0$ and $A=a_0^0+a_1^0\in[0,2^{s+1})$, so $1-C=\mathbf 1\{A\ge2^s\}$. The source's Algorithm 5 computes arithmetic shares of $\mathrm{corr}$ from a DReLU call and a $\binom41$-OT, and of the carry by a millionaires' comparison of the low parts followed by a Boolean-to-arithmetic conversion; that protocol and its hybrid security are a separate page.
+
+Proof prerequisites:
+
+- [Exact division of two additive shares by a public integer](share-division-correction-theorem.md)
 
 ## Sources
 

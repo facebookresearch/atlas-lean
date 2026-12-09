@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/StronglyRegularLambdaOneRankThree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b9b6a342368da7282bcd36eaec5daccc28a4c209297c1cd5fb1dcdddca2a1a3", "rationale": "Formalize the q = 5 counterexample to Kourovka Problem 10.28 and preserve the statements and public declaration names from the original deferred module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

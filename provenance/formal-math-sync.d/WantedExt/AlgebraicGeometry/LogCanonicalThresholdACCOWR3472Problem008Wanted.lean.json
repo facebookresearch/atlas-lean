@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/AlgebraicGeometry/LogCanonicalThresholdACCOWR3472Problem008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e5b8ddebeb7557f657afcdd4cda445e261430fd26e5e424ddfc955ac94cb3bda", "rationale": "ATLAS-side docstring edit not in formal-math: the lctAtOrigin docstring calls it the real-valued analytic threshold, 0 when the admissible exponents are unbounded, and says that it agrees with lct_0 for nonzero ideals vanishing at the origin but not for the unit ideal. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f5c1d22e9c0bb8e442fdcaba4445524d19aa8941f5d394d3fc42b4946d8934d6"}
+  ]
+}

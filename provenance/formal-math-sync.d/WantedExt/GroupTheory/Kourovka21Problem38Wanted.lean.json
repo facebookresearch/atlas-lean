@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/Kourovka21Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e35ef8a4480a5d193719bc48451d7d6bc69a23b0e7f53d0e00aaf3df95d644f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "d2021b7047bf14f1e54a34e2e19268d5e2a3f6b2a48bb4290d62f9c8b4a033f3"}
+  ]
+}

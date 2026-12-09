@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/EndomorphismPartialIsomorphismCountKourovka19Problem20Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7ea913aa5c80a3cb3d32f099475c6c17a216c69b800c9977a787ea9982922e8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d19eedfd5cbaa7277611df4c009c5757493a06e6aa99e3ee0d7bab5eb59dc212"}
+  ]
+}

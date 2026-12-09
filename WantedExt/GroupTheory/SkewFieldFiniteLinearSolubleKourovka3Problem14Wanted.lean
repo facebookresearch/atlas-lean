@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.SkewFieldFiniteLinearSolubleKourovka3Problem14W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.14 (A. E.
-Zalesskiĭ). UnsolvedMath record UM-00700168 (`KOU-3.14`), dataset ulamai/UnsolvedMath v1.8.0.
+Zalesskiĭ). UnsolvedMath record UM-00700168 (`KOU-3.14`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Matrix groups are subgroups of the unit group of `Matrix (Fin n) (Fin n) T`, `T` a division ring of
 characteristic zero in `Type`; `f` depends on `n` only.

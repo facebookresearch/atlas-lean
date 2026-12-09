@@ -3,7 +3,9 @@
 Hausdorff measures and dimension, dimension functions and codimension, fractal sets such as attractors of iterated function systems, and the measure and dimension of distance sets.
 
 - [Hausdorff measure](hausdorff-measure/README.md)
+- [Null images of differentiable maps](null-images-of-differentiable-maps/README.md)
 - [Hausdorff dimension function](dimension-functions-for-hausdorff-measures/README.md)
+- [Euclidean Hausdorff measure](euclidean-hausdorff-measure/README.md)
 - [Falconer distance set problem](falconer-distance-set-problem/README.md)
 - [Hausdorff codimension](hausdorff-codimension/README.md)
 - [Moran's equality for self-similar sets](hausdorff-dimension-of-self-similar-sets/README.md)
@@ -20,7 +22,7 @@ Hausdorff measures and dimension, dimension functions and codimension, fractal s
 
 ## Related topics
 
-- [Unit-speed parametrisation of a regular space curve](../../Geometry/curves-and-surfaces/regular-curve-unit-speed-parametrisation.md): each compact subarc factors through its variation-length interval.
+- [Unit-speed parametrisation of a regular space curve](../../Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/regular-curve-unit-speed-parametrisation.md): each compact subarc factors through its variation-length interval.
 
 ## Sources
 

@@ -30,11 +30,11 @@ private theorem c4Sq_sums_differences_single_add_const (x y : ℤ) :
   dsimp only
   refine ⟨?_, ?_, ?_⟩
   · funext i
-    fin_cases i <;> simp [c4SqB, Pi.single_apply] <;> ring
+    fin_cases i <;> simp [c4SqB_apply, Pi.single_apply] <;> ring
   · funext i
-    fin_cases i <;> simp [c4SqC, Pi.single_apply]
+    fin_cases i <;> simp [c4SqC_apply, Pi.single_apply]
   · funext i
-    fin_cases i <;> simp [c4SqD, Pi.single_apply]
+    fin_cases i <;> simp [c4SqD_eq, Pi.single_apply]
 
 private def delta : Fin 4 × Fin 4 → ℤ := Pi.single 0 1
 
@@ -92,5 +92,100 @@ example :
 example : (circulant delta).det ≡ Zsqrtd.norm (c4SqGamma delta) [ZMOD 2] := by
   obtain ⟨h₁, h₂, h₃, h₄⟩ := c4Sq_groupDet_congr_mod_two delta
   exact h₁.trans (h₂.trans (h₃.trans h₄))
+
+private def primeInDet (p : Fin 4 × Fin 4) : ℤ :=
+  ![![1, 3, 0, 0], ![1, 0, 0, 0], ![-1, 0, 0, 0], ![0, 0, 0, 0]] p.1 p.2
+
+private def primeInBeta (p : Fin 4 × Fin 4) : ℤ :=
+  ![![1, 1, -1, 1], ![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 0]] p.1 p.2
+
+private def primeInGamma (p : Fin 4 × Fin 4) : ℤ :=
+  ![![1, 1, 1, -1], ![0, 0, 0, 0], ![1, 0, 0, 0], ![1, 0, 0, 0]] p.1 p.2
+
+-- Here the even crossing for b is zero modulo four. Its determinant contributes 13;
+-- the two norms are 100 and 160 and neither contributes that prime.
+example :
+    let a := primeInDet
+    let b := c4SqB a
+    let c := c4SqC a
+    (13 : ℤ) ∈ primesFiveModEight ∧
+      b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
+      b 0 * b 1 + b 2 * b 3 ≡ 0 [ZMOD 4] ∧
+      circulantDetFour b = 16 * 13 ∧ circulantDetFour c = 16 ∧
+      (c4SqBeta a).norm = 100 ∧ (c4SqGamma a).norm = 160 ∧
+      circulantDetFour b * circulantDetFour c * ((c4SqBeta a).norm * (c4SqGamma a).norm) =
+        2 ^ 15 * 13 * (2 * 62 + 1) := by
+  have hb : c4SqB primeInDet = ![4, 1, -1, 0] := by
+    funext i
+    fin_cases i <;> rw [c4SqB_apply] <;> decide
+  have hc : c4SqC primeInDet = ![-2, 1, -1, 0] := by
+    funext i
+    fin_cases i <;> rw [c4SqC_apply] <;> decide
+  obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq primeInDet
+  dsimp only
+  refine ⟨five_thirteen_mem_primesFiveModEight.2, ?_⟩
+  rw [hb, hc, hβ, hγ, c4SqD_eq]
+  simp only [circulantDetFour_eq]
+  decide
+
+-- Both determinants are 16, and the even crossings are 2 modulo 4. The norm of β
+-- contributes 5 through 20, while γ has norm 32.
+example :
+    let a := primeInBeta
+    let b := c4SqB a
+    let c := c4SqC a
+    (5 : ℤ) ∈ primesFiveModEight ∧
+      b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
+      b 0 * b 1 + b 2 * b 3 ≡ 2 [ZMOD 4] ∧ c 0 * c 1 + c 2 * c 3 ≡ 2 [ZMOD 4] ∧
+      circulantDetFour b = 16 ∧ circulantDetFour c = 16 ∧
+      (c4SqBeta a).norm = 4 * 5 ∧ (c4SqGamma a).norm = 32 ∧
+      circulantDetFour b * circulantDetFour c * ((c4SqBeta a).norm * (c4SqGamma a).norm) =
+        2 ^ 15 * 5 * (2 * 0 + 1) := by
+  have hb : c4SqB primeInBeta = ![2, 1, 1, 0] := by
+    funext i
+    fin_cases i <;> rw [c4SqB_apply] <;> decide
+  have hc : c4SqC primeInBeta = ![-2, 1, -1, 0] := by
+    funext i
+    fin_cases i <;> rw [c4SqC_apply] <;> decide
+  obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq primeInBeta
+  dsimp only
+  refine ⟨five_thirteen_mem_primesFiveModEight.1, ?_⟩
+  rw [hb, hc, hβ, hγ, c4SqD_eq]
+  simp only [circulantDetFour_eq]
+  decide
+
+-- The other crossing is now the one congruent to 2 modulo 4; the roles of β and γ reverse.
+private theorem prime_in_gamma_computation :
+    let a := primeInGamma
+    let b := c4SqB a
+    let c := c4SqC a
+    (5 : ℤ) ∈ primesFiveModEight ∧
+      b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2] ∧
+      b 0 * b 3 + b 2 * b 1 ≡ 2 [ZMOD 4] ∧ c 0 * c 3 + c 2 * c 1 ≡ 2 [ZMOD 4] ∧
+      circulantDetFour b * circulantDetFour c = 256 ∧
+      (c4SqBeta a).norm = 32 ∧ (c4SqGamma a).norm = 4 * 5 ∧
+      circulantDetFour b * circulantDetFour c * ((c4SqBeta a).norm * (c4SqGamma a).norm) =
+        2 ^ 15 * 5 * (2 * 0 + 1) := by
+  have hb : c4SqB primeInGamma = ![2, 0, 1, 1] := by
+    funext i
+    fin_cases i <;> rw [c4SqB_apply] <;> decide
+  have hc : c4SqC primeInGamma = ![2, 0, 1, 1] := by
+    funext i
+    fin_cases i <;> rw [c4SqC_apply] <;> decide
+  obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq primeInGamma
+  dsimp only
+  refine ⟨five_thirteen_mem_primesFiveModEight.1, ?_⟩
+  rw [hb, hc, hβ, hγ, c4SqD_eq]
+  simp only [circulantDetFour_eq]
+  decide
+
+example :
+    let a := primeInGamma
+    ∃ p ∈ primesFiveModEight, ∃ m : ℤ,
+      circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) *
+        ((c4SqBeta a).norm * (c4SqGamma a).norm) = 2 ^ 15 * p * (2 * m + 1) := by
+  obtain ⟨_, h₀, h₁, _, _, hD, hβ, hγ, _⟩ := prime_in_gamma_computation
+  exact c4Sq_groupDet_factors_prime_factor primeInGamma h₀ h₁
+    ⟨0, by rw [hD]; decide⟩ ⟨2, by rw [hβ, hγ]; decide⟩
 
 end MetaMathlibExt.C4SqParityTest

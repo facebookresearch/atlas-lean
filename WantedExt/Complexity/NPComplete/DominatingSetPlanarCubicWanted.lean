@@ -24,9 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarCubicDefs
 
 @[expose] public section
 
@@ -44,10 +42,10 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e., a subset 
 
 The instance, its graph, the simple-edge-list well-formedness and the question are those of
 `CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]). The instance class is that of
-`WantedExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeWanted` (`0 < K ≤ |V|`,
-planarity as the repository's `SimpleGraph.IsPlanar`, every degree at most `3`), reused
-unchanged, plus Mathlib's `SimpleGraph.IsRegularOfDegree 3`: every vertex has degree exactly
-`3`. The degree bound of the reused class is then implied.
+`CSLibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeDefs` (`0 < K ≤ |V|`, planarity as
+the repository's `SimpleGraph.IsPlanar`, every degree at most `3`), reused unchanged, plus Mathlib's
+`SimpleGraph.IsRegularOfDegree 3`: every vertex has degree exactly `3`. The degree bound of the
+reused class is then implied.
 
 Membership in NP: the certificate is `V'`; degrees are checked directly and planarity in linear
 time (Hopcroft and Tarjan, J. ACM 21 (1974), 549-568). Hardness: Johnson records the result,
@@ -62,22 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed instance of DOMINATING SET on planar graphs of
-maximum degree `3` (so `0 < K ≤ |V|` and the graph is planar) whose graph is regular of
-degree `3`. -/
-def WellFormed (i : DominatingSetInstance) : Prop :=
-  DominatingSetPlanarMaxDegreeThree.WellFormed i ∧ (Graph i).IsRegularOfDegree 3
-
-open Classical in
-/-- DOMINATING SET on planar cubic graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetPlanarCubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
-  | none => false
 
 /-- **DOMINATING SET on planar cubic graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

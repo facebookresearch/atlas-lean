@@ -29,6 +29,7 @@ public import MathlibExt.Algebra.DeepPowerSumCongruences.PadicInt
 public import MathlibExt.Algebra.DeepPowerSumCongruences.Newton
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClassDisjointProduct
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionIntegrality
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionProduct
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PowerSumExp
 
@@ -116,19 +117,6 @@ public theorem_wanted artinHasse_coeff_den_not_dvd (p : ℕ) [Fact p.Prime] (n :
     ¬ p ∣ (PowerSeries.coeff n (PowerSeries.subst
       (PowerSeries.mk fun m : ℕ => if p ^ Nat.log p m = m then (m : ℚ)⁻¹ else 0)
       (PowerSeries.exp ℚ) : PowerSeries ℚ)).den
-
-/-- **$g_\lambda$ is $p$-integral.** Let $p$ be a prime, $\sigma$ a finite set of variables and
-$\lambda$ a partition of $n$. Every coefficient of the $p$-equivalence class sum $g_\lambda$ in
-$\mathbb{Q}[x_i : i \in \sigma]$ is a rational number whose denominator in lowest terms is not
-divisible by $p$.
-
-This is the paper's $g_\lambda \in \Lambda_{\mathbb{Z}_{(p)}}$, in finitely many variables.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 36 (`integers-2024-A46-prop-36`). -/
-public theorem_wanted pEquivClassSum_coeff_den_not_dvd (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] {n : ℕ} (l : n.Partition) (m : σ →₀ ℕ) :
-    ¬ p ∣ ((pEquivClassSum σ p l.parts).coeff m).den
 
 end
 

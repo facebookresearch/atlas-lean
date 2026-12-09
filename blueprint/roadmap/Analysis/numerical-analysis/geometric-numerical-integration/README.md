@@ -9,6 +9,7 @@ One-step methods that reproduce a structural property of the exact flow: time re
 - [Runge–Kutta methods preserving quadratic invariants](runge-kutta-methods-preserving-quadratic-invariants.md)
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)
 - [Long-time energy conservation of the Störmer–Verlet method](long-time-energy-conservation-of-the-stormer-verlet-method.md)
+- [Structure-preserving phase-field integrators](structure-preserving-phase-field-integrators/README.md)
 
 ## Related topics
 
@@ -19,3 +20,15 @@ One-step methods that reproduce a structural property of the exact flow: time re
 
 - E. Hairer, C. Lubich and G. Wanner, Geometric numerical integration illustrated by the Störmer–Verlet method, *Acta Numerica* 12 (2003) 399–450, author version in the HAL open archive (hal-04957214v1), Sections 1–5. <https://hal.science/hal-04957214>
 - D. Cohen, *Geometric numerical integration*, course summaries, summer semester 2012, summaries of Chapters 3 and 5. <https://www.math.chalmers.se/~cohend/Teach/GeoSS12/z3.pdf>, <https://www.math.chalmers.se/~cohend/Teach/GeoSS12/z5.pdf>
+
+- [Staggered form of consecutive Verlet steps](staggered-leapfrog-eq-stormer-verlet.md)
+
+- [Change from velocity to momentum](stormer-verlet-momentum-eq.md)
+
+- [Momentum change for a positive definite mass matrix](stormer-verlet-momentum-eq-of-pos-def.md)
+
+- [Momentum step with a singular mass](stormer-verlet-momentum-of-not-is-unit-d.md)
+
+- [Position recurrence for two consecutive Verlet steps](stormer-verlet-position-recurrence.md)
+
+- [Störmer recurrence along a numerical trajectory](stormer-verlet-trajectory-position-recur.md)

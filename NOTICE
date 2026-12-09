@@ -25,7 +25,26 @@ Additional source notices
 - `MathlibExt/CategoryTheory/TrivialBundleWithFiberTerminal.lean`: adapts
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
-  See `BACKPORTS.md` for the immutable source and removal condition.
+  See `MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
+- The CDIS probability modules of `MathlibExt`, listed in
+  `docs/provenance/cdis-probability-migration.md`: they formalize statements of
+  the probability chapters of CDIS, *Calcul Différentiel, Intégral et
+  Stochastique*, the Mines Paris course by Sébastien Boisgérault, Thomas Romary,
+  Emilie Chautru and Pauline Bernard (https://github.com/boisgera/CDIS, commit
+  afa15a2, licensed under CC BY-NC-SA 4.0). The selection of the statements and
+  the statement ids that the docstrings cite come from the course; no course
+  prose or proof is reproduced, and the Lean code is original.
+- `scripts/pipeline_health.py`: adapts code of TauCetiTools
+  (https://github.com/TauCetiProject/TauCetiTools, commit
+  79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,
+  released under Apache 2.0:
+  - `tauceti_tools/assets/scripts/pipeline_health.py`: the per-stage arithmetic
+    (the Kaplan-Meier median dwell, survival at a stall horizon, the filling and
+    stall tests and the cause of a fall in merges). Author: Kim Morrison.
+  - `tauceti_tools/assets/scripts/pr_lifecycle.py`: the grouping of waiting
+    spells. Author: Kim Morrison.
+  - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
+    Kim Morrison and David Roe.
 
 A02: enriched categories, functors, and Reedy structures
 
@@ -446,6 +465,21 @@ Files:
 
   MathlibExt/LinearAlgebra/Matrix/Stable.lean
   MathlibExtTest/LinearAlgebra/Matrix/Stable.lean
+
+/-
+Author: @toskua
+-/
+
+
+Nonunital commutator Lie source attribution
+-----------------------------------------
+
+The original source authorship notice is retained for this contributed module.
+Its source revision and original fingerprint remain in the module's source record.
+This attribution does not change applicable license terms.
+
+Files:
+  MathlibExt/Algebra/Lie/OfNonUnitalAssociative.lean
 
 /-
 Author: @toskua

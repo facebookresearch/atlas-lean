@@ -1,4 +1,4 @@
-# Some odd $p$-group has exactly $p - 1$ conjugacy classes of maximum size
+# Kourovka 14.92 on odd $p$-groups with $p - 1$ classes of maximum size, as a statement
 
 There exist an odd
 prime $p$ and a finite $p$-group with exactly $p - 1$ conjugacy classes of maximum size.

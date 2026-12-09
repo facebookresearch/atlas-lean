@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Combinatorics.Enumerative.Partition.GenFun
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.Data.Int.Interval
+public import Mathlib.RingTheory.PowerSeries.Expand
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
-import Mathlib.Combinatorics.Enumerative.Partition.GenFun
-import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
@@ -73,13 +74,19 @@ namespace overpartitionOdd_square_recurrence
 open PowerSeries
 open scoped PowerSeries.WithPiTopology
 
-private noncomputable abbrev oddSeries :=
+/-- **Generating function of overpartitions into odd parts.** Each positive
+multiplicity of an odd part size is weighted by two, for its two overlining choices,
+and partitions with an even part contribute nothing. -/
+public noncomputable abbrev _root_.MetaMathlibExt.overpartitionOddPartsSeries :=
   Nat.Partition.genFun (fun i _ => if Odd i then (2 : ℤ) else 0)
 
 private noncomputable abbrev allSeries := Nat.Partition.genFun (fun _ _ => (2 : ℤ))
 
-/-- Each distinct size in an odd partition may be overlined independently. -/
-private theorem coeff_oddSeries (n : ℕ) : oddSeries.coeff n = overpartitionOddPartsCount n := by
+/-- **Coefficients of the odd-part overpartition series.** The coefficient at `X^n`
+counts the overpartitions of `n` into odd parts, since each distinct size in an odd
+partition may be overlined independently. -/
+public theorem _root_.MetaMathlibExt.coeff_overpartitionOddPartsSeries (n : ℕ) :
+    overpartitionOddPartsSeries.coeff n = overpartitionOddPartsCount n := by
   classical
   let eligible (p : n.Partition) := ∀ a ∈ p.parts, Odd a
   let e : {O : Nat.Overpartition n // eligible O.toPartition} ≃
@@ -152,7 +159,8 @@ private lemma expand_factor (i : ℕ) (hi : i ≠ 0) :
   exact mul_right_cancel₀ (sub_ne _ hn) (h.trans (factor_mul_sub _ hn).symm)
 
 private lemma hasProd_oddSeries :
-    HasProd (fun j : ℕ => if Odd (j + 1) then factor (j + 1) else 1) oddSeries := by
+    HasProd (fun j : ℕ => if Odd (j + 1) then factor (j + 1) else 1)
+      overpartitionOddPartsSeries := by
   apply (Nat.Partition.hasProd_genFun (fun i _ => if Odd i then (2 : ℤ) else 0)).congr_fun
   intro j
   by_cases h : Odd (j + 1) <;> simp [h, factor, PowerSeries.smul_eq_C_mul]
@@ -169,7 +177,7 @@ private lemma continuous_expand_two : Continuous (expand 2 two_ne_zero (R := ℤ
 /-- Multiplication by the twisted unrestricted series cancels each odd-part factor.
 The remaining even-part factors give the unrestricted series at `X²`. -/
 private lemma odd_mul_rescale_all :
-    oddSeries * rescale (-1 : ℤ) allSeries = expand 2 two_ne_zero allSeries := by
+    overpartitionOddPartsSeries * rescale (-1 : ℤ) allSeries = expand 2 two_ne_zero allSeries := by
   have hAll : HasProd (fun j => factor (j + 1)) allSeries :=
     Nat.Partition.hasProd_genFun _
   have hR : Continuous (rescale (-1 : ℤ)) := by
@@ -180,7 +188,7 @@ private lemma odd_mul_rescale_all :
     simp only [coeff_rescale]
     exact ((WithPiTopology.continuous_coeff ℤ n).const_mul _).tendsto F
   let f (j : ℕ) : ℤ⟦X⟧ := if Odd (j + 1) then 1 else factor (j + 1)
-  have hP : HasProd f (oddSeries * rescale (-1 : ℤ) allSeries) :=
+  have hP : HasProd f (overpartitionOddPartsSeries * rescale (-1 : ℤ) allSeries) :=
     (hasProd_oddSeries.mul (hAll.map _ hR)).congr_fun fun j =>
       (rescale_factor _ j.succ_ne_zero).symm
   have hEven : HasProd (fun j => f (2 * j)) 1 := by
@@ -199,7 +207,7 @@ private noncomputable abbrev shiftedTheta :=
   expand 2 two_ne_zero (rescale (-1 : ℤ) squareThetaSeries)
 
 /-- If `G` counts all overpartitions, then `θ(X) G(-X) = θ(-X²) G(X²) = 1`. -/
-private lemma series_identity : shiftedTheta * oddSeries = squareThetaSeries := by
+private lemma series_identity : shiftedTheta * overpartitionOddPartsSeries = squareThetaSeries := by
   have h : squareThetaSeries * rescale (-1 : ℤ) allSeries = 1 := theta_mul_rescale_genFun
   have hr := congrArg (rescale (-1 : ℤ)) h
   simp only [map_mul, rescale_rescale, neg_mul_neg, one_mul, rescale_one, RingHom.id_apply,
@@ -207,9 +215,10 @@ private lemma series_identity : shiftedTheta * oddSeries = squareThetaSeries := 
   have he := congrArg (expand 2 two_ne_zero (R := ℤ)) hr
   rw [map_mul, map_one] at he
   calc
-    shiftedTheta * oddSeries =
-        (shiftedTheta * (oddSeries * rescale (-1 : ℤ) allSeries)) * squareThetaSeries := by
-          linear_combination -(shiftedTheta * oddSeries) * h
+    shiftedTheta * overpartitionOddPartsSeries =
+        shiftedTheta * (overpartitionOddPartsSeries * rescale (-1 : ℤ) allSeries) *
+          squareThetaSeries := by
+          linear_combination -(shiftedTheta * overpartitionOddPartsSeries) * h
     _ = squareThetaSeries := by rw [odd_mul_rescale_all, he, one_mul]
 
 private lemma shifted_at_square (k : ℕ) (hk : k ≠ 0) :
@@ -235,13 +244,17 @@ private lemma shifted_off_square (i : ℕ) (hi : i ≠ 0) (h : ∀ k : ℕ, 2 * 
       ite_eq_right hs, mul_zero]
   · exact coeff_expand_of_not_dvd _ _ _ hd
 
-/- Multiplying by Euler's product cancels the denominator at each odd part size. -/
-private lemma odd_mul_pentagonal {D : ℤ⟦X⟧}
+/-- **Euler cancellation for the odd-part overpartition series.** If `D` is the
+coefficientwise product of `1 + X^(2*j+1)` over natural numbers `j`, then Euler's
+pentagonal series times the odd-part overpartition series equals `D` times Euler's
+pentagonal series at `X²`. -/
+public lemma _root_.MetaMathlibExt.pentagonal_mul_overpartitionOddPartsSeries {D : ℤ⟦X⟧}
     (hD : HasProd (fun j : ℕ => (1 : ℤ⟦X⟧) + X ^ (2 * j + 1)) D) :
-    pentagonalSeries ℤ * oddSeries = expand 2 two_ne_zero (pentagonalSeries ℤ) * D := by
+    pentagonalSeries ℤ * overpartitionOddPartsSeries =
+      expand 2 two_ne_zero (pentagonalSeries ℤ) * D := by
   let f (j : ℕ) : ℤ⟦X⟧ := if Odd (j + 1) then 1 + X ^ (j + 1) else 1 - X ^ (j + 1)
   have hEuler := WithPiTopology.hasProd_one_sub_X_pow ℤ
-  have hcancel : HasProd f (oddSeries * pentagonalSeries ℤ) := by
+  have hcancel : HasProd f (overpartitionOddPartsSeries * pentagonalSeries ℤ) := by
     refine (hasProd_oddSeries.mul hEuler).congr_fun fun j => ?_
     by_cases hj : Odd (j + 1) <;> simp [f, hj, factor_mul_sub]
   have hsplit : HasProd f (D * expand 2 two_ne_zero (pentagonalSeries ℤ)) := by
@@ -271,16 +284,7 @@ private lemma coeff_expanded_pentagonal_mul (d : ℕ) (hd : d ≠ 0) (F : ℤ⟦
     _ = ∑ j ∈ s.filter (fun j => d * pentagonal j ≤ n),
           (j.negOnePow : ℤ) * coeff (n - d * pentagonal j) F := by
       rw [Finset.sum_comm, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      by_cases hj : d * pentagonal j ≤ n
-      · rw [ite_eq_left hj, Finset.sum_eq_single_of_mem (d * pentagonal j)
-          (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))]
-        · simp
-        · intro i _ hi
-          simp [Ne.symm hi]
-      · rw [ite_eq_right hj]
-        refine Finset.sum_eq_zero fun i hi => ite_eq_right fun h => hj ?_
-        exact h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      simp only [Finset.sum_ite_eq, Finset.mem_range, Nat.lt_succ_iff]
     _ = _ := by
       symm
       refine Finset.sum_nbij' (fun k => -k) (fun j => -j) ?_ ?_ ?_ ?_ ?_
@@ -346,12 +350,12 @@ public theorem overpartitionOdd_square_recurrence (n : ℕ) :
   have h₀ : shiftedTheta.coeff 0 = 1 := by
     simpa [shiftedTheta, PowerSeries.coeff_expand, PowerSeries.coeff_rescale] using
       coeff_squareThetaSeries_small.1
-  rw [Finset.sum_insert hzero, h₀, one_mul, Nat.sub_zero, coeff_oddSeries,
+  rw [Finset.sum_insert hzero, h₀, one_mul, Nat.sub_zero, coeff_overpartitionOddPartsSeries,
     Finset.sum_image hinj, Finset.mul_sum]
   congr 1
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk₁ := (Finset.mem_Icc.mp (Finset.mem_filter.mp hk).1).1
-  rw [shifted_at_square k (by omega), coeff_oddSeries, mul_assoc]
+  rw [shifted_at_square k (by omega), coeff_overpartitionOddPartsSeries, mul_assoc]
 
 open PowerSeries overpartitionOdd_square_recurrence in
 /-- **Overpartitions into odd parts and partitions into distinct odd parts.** Let
@@ -381,11 +385,12 @@ public theorem overpartitionOdd_pentagonal_sum_eq_oddDistincts (n : ℕ) :
   have h₂nat (k : ℤ) : (k * (3 * k + 1)).toNat = 2 * pentagonal (-k) := by
     rw [h₂, Int.toNat_natCast]
   simp only [h₁, ← pentagonal_neg, h₂le]
-  have hl := coeff_expanded_pentagonal_mul 1 one_ne_zero oddSeries n
+  have hl := coeff_expanded_pentagonal_mul 1 one_ne_zero overpartitionOddPartsSeries n
   have hr := coeff_expanded_pentagonal_mul 2 two_ne_zero D n
-  simp only [expand_one_apply, one_mul, coeff_oddSeries] at hl
+  simp only [expand_one_apply, one_mul, coeff_overpartitionOddPartsSeries] at hl
   simp only [hcoeff] at hr
-  refine hl.symm.trans ((congrArg (coeff n) (odd_mul_pentagonal hD)).trans (hr.trans ?_))
+  have hprod := congrArg (coeff n) (pentagonal_mul_overpartitionOddPartsSeries hD)
+  refine hl.symm.trans (hprod.trans (hr.trans ?_))
   exact Finset.sum_congr rfl fun k _ => by rw [h₂nat k]
 
 open PowerSeries overpartitionOdd_square_recurrence in
@@ -413,19 +418,20 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
     change coeff i (PowerSeries.mk fun m => (partitionFunction m : ℤ)) = _
     rw [mk_partitionFunction_eq_genFun, Nat.Partition.coeff_genFun]
     simp [Finsupp.prod_fun_one]
-  have hseries : (pentagonalSeries ℤ * oddSeries) * P = oddSeries := by
+  have hseries :
+      (pentagonalSeries ℤ * overpartitionOddPartsSeries) * P = overpartitionOddPartsSeries := by
     rw [mul_comm _ P, ← mul_assoc, mk_partitionFunction_mul_pentagonalSeries, one_mul]
   -- Equation (2.5) follows coefficientwise from the two proved pentagonal identities.
-  have hcoeff (i : ℕ) : coeff i (pentagonalSeries ℤ * oddSeries) =
+  have hcoeff (i : ℕ) : coeff i (pentagonalSeries ℤ * overpartitionOddPartsSeries) =
       ∑ k ∈ s i, if e k = i then w k else 0 := by
-    have h := coeff_expanded_pentagonal_mul 1 one_ne_zero oddSeries i
-    simp only [expand_one_apply, one_mul, coeff_oddSeries] at h
+    have h := coeff_expanded_pentagonal_mul 1 one_ne_zero overpartitionOddPartsSeries i
+    simp only [expand_one_apply, one_mul, coeff_overpartitionOddPartsSeries] at h
     rw [h]
     simpa only [← cast_pentagonal_neg, Int.toNat_natCast, Int.ofNat_le, Int.ofNat_inj, s, e, w]
       using (overpartitionOdd_pentagonal_sum_eq_oddDistincts i).trans
         (oddDistincts_pentagonal_recurrence i)
   -- All contributing indices at degree i ≤ n already lie in [-i, i].
-  have hcoeff' (i : ℕ) (hi : i ≤ n) : coeff i (pentagonalSeries ℤ * oddSeries) =
+  have hcoeff' (i : ℕ) (hi : i ≤ n) : coeff i (pentagonalSeries ℤ * overpartitionOddPartsSeries) =
       ∑ k ∈ s n, if e k = i then w k else 0 := by
     rw [hcoeff]
     apply Finset.sum_subset
@@ -440,7 +446,8 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
   simp only [← cast_pentagonal_neg, Int.toNat_natCast, Int.ofNat_le]
   change _ = ∑ k ∈ (s n).filter (fun k => e k ≤ n),
     w k * (Fintype.card (Nat.Partition (n - e k)) : ℤ)
-  rw [← coeff_oddSeries, ← hseries, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  rw [← coeff_overpartitionOddPartsSeries, ← hseries, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   calc
     _ = ∑ i ∈ Finset.range (n + 1), ∑ k ∈ s n,
         if e k = i then w k * (Fintype.card (Nat.Partition (n - i)) : ℤ) else 0 := by
@@ -449,15 +456,23 @@ public theorem overpartitionOdd_eq_sum_partition_pentagonal (n : ℕ) :
       simp only [ite_mul, zero_mul]
     _ = _ := by
       rw [Finset.sum_comm, Finset.sum_filter]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      by_cases hk : e k ≤ n
-      · rw [ite_eq_left hk, Finset.sum_eq_single_of_mem (e k)
-          (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))]
-        · simp
-        · intro i _ hi
-          simp [Ne.symm hi]
-      · rw [ite_eq_right hk]
-        refine Finset.sum_eq_zero fun i hi => ite_eq_right fun h => hk ?_
-        exact h ▸ Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      simp only [Finset.sum_ite_eq, Finset.mem_range, Nat.lt_succ_iff]
+
+/-- **Pentagonal recurrence for overpartitions into odd parts.** Let $\mathrm{po}(j)$ be the
+number of overpartitions of $j$ into odd parts. For every natural number $n$, the sum
+$\sum_k (-1)^k \, \mathrm{po}(n - k(3k+1)/2)$ over the integers $k$ with $k(3k+1)/2 \le n$
+equals $(-1)^{\lceil m/2 \rceil}$ if $n = m(3m+1)/2$ for some integer $m$, and $0$ otherwise.
+
+Such an $m$ is unique, since the numbers $m(3m+1)/2$ with $m$ an integer are distinct.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 3 (`integers-2026-A60-thm-3`). -/
+public theorem overpartitionOdd_pentagonal_recurrence (n : ℕ) :
+    ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
+        (-1 : ℤ) ^ k.natAbs
+          * (overpartitionOddPartsCount (n - (k * (3 * k + 1) / 2).toNat) : ℤ)
+      = ∑ m ∈ Finset.Icc (-(n : ℤ)) n,
+          if m * (3 * m + 1) / 2 = n then (-1 : ℤ) ^ ((m + 1) / 2).natAbs else 0 :=
+  (overpartitionOdd_pentagonal_sum_eq_oddDistincts n).trans (oddDistincts_pentagonal_recurrence n)
 
 end MetaMathlibExt

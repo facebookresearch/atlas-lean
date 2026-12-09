@@ -4,6 +4,7 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 
 - [Adic completion](adic-completion/README.md)
 - [Krull dimension](krull-dimension/README.md)
+- [Length of modules](length-of-modules/README.md)
 - [Local rings and residue fields](local-rings-and-residue-fields/README.md)
 - [Maximal ideals in integral extensions of local rings](maximal-ideals-in-integral-extensions-of-local-r/README.md)
 - [Reconstructing complete local rings from quotients](reconstructing-complete-local-rings-from-quotien/README.md)
@@ -11,6 +12,7 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 - [Depth and regular sequences](depth-and-regular-sequences/README.md)
 - [Flat local maps reflect integrally closed domains](is-domain-and-is-integrally-closed-of-fl.md)
 - [Faithfully Flat](of-faithfully-flat.md)
+- [Roots of unity congruent to one modulo `ℓ ^ m`, `ℓ ^ m ≥ 3`, are trivial](eq-one-of-pow-eq-one-of-nat-cast-pow-dvd.md)
 - [Length bound for a quotient containing a kernel](length-quotient-le-of-ker-le.md)
 - [Regular sequence on a module](regular-sequence.md)
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](artin-rees-lemma.md)

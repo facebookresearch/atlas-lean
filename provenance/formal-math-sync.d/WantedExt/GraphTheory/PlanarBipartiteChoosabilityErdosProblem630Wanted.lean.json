@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/PlanarBipartiteChoosabilityErdosProblem630Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cab3d031c017291529a74aff16d360ae4a6ba66eb15c80d6640d6fd95a7da527", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dbd02cbf2b8c17b119624b642ed7b05a298960453fb3c8cccd37b86968b969b5"}
+  ]
+}

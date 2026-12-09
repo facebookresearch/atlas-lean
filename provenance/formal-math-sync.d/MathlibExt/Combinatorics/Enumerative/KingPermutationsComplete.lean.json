@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/KingPermutationsComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c5c68c547087b1c9055e699cf6188e2e7c44fbefd8217277a8b74c57f4a75084", "rationale": "Prove all 4 remaining theorem_wanted statements (Theorems 3-4 and Corollaries 5-6) from retired WantedExt/Combinatorics/Enumerative/KingPermutationsWanted.lean and promote all declarations to MathlibExt."}
+  ]
+}

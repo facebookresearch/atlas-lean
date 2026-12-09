@@ -32,7 +32,7 @@ From `WantedExt/GroupTheory/ChernikovSubgroupLatticeDimensionKourovka11Problem11
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.116 (L. N. Shevrin). UnsolvedMath record
-UM-00700808 (`KOU-11.116`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700808 (`KOU-11.116`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A quasicyclic group is an infinite abelian group all of whose proper subgroups are finite (this
 characterizes the Prüfer groups `C_{p^∞}`). A Chernikov group is `IsChernikov` of
@@ -590,7 +590,7 @@ private theorem dimensionOfCore {D G : Type} [AddCommGroup D] [Group G]
     rw [← he] at hg ⊢
     exact hs (x := Multiplicative.toAdd a⁻¹) hg
 
-/-- **Subgroup lattices of Chernikov groups without a quasicyclic square have finite dimension.**
+/-- **Finite lattice dimension for Chernikov groups without a quasicyclic square, as a statement.**
 Let $G$ be a Chernikov group, that is, a group with a normal subgroup of finite index isomorphic to
 a direct product of finitely many quasicyclic groups (infinite abelian groups all of whose proper
 subgroups are finite). Suppose that $G$ does not contain a direct product of two quasicyclic groups

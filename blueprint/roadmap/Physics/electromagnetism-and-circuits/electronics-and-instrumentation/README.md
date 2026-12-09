@@ -14,3 +14,4 @@ digital-to-analog converters.
 - [Shot noise of an ideal photodetector](shot-noise-of-an-ideal-photodetector/README.md)
 - [Square-law MOS transistor](square-law-mos-transistor/README.md)
 - [Synchronizer settling budgets](synchronizer-settling-budgets/README.md)
+- [Resistive sensor readout](resistive-readout/README.md)

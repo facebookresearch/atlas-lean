@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/W4PathDominoTilings.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "067ed11d05bf480c44a1ab7359bc00aadcff1ae9aef4ec8b5069d98ca6105047", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "2b061a882d10d3d96f0bf5bb76e1bf2a1347b39e1ffe5d039b17d68383c4c1a4"}
+  ]
+}

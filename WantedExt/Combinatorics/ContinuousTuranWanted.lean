@@ -26,48 +26,20 @@ public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
 public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
+public import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
 
 public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 public import MathlibExt.Combinatorics.ContinuousTuranProjection
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
 namespace MetaMathlibExt
 
 @[expose] public section
-
-
-/-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
-continuous Turán number $\mathrm{opx}(n, P)$ is a continuous function of $n$ on $(0, \infty)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 2.7
-(`integers-2024-A1-prop-2-7`). -/
-public theorem_wanted opx_continuousOn (P : Set (ℝ × ℝ)) : ContinuousOn (fun n => opx n P) (Set.Ioi
-0)
-
-/-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
-$c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
-horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
-Then for every $y \in [0, n]$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
-one-dimensional Lebesgue measure at most $c$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.8
-(`integers-2024-A1-lem-2-8`). -/
-public theorem_wanted volume_section_le_of_segment_free {a b c n : ℝ} (hc : 0 ≤ c) {S : Set (ℝ × ℝ)}
-    (hS : IsOpen S) (hSn : S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n)
-    (hfree : ¬ PointSetContainsPattern S (Set.Icc a (a + c) ×ˢ {b})) :
-    ∀ y ∈ Set.Icc 0 n, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c
-
-/-- **Extending a pattern by a horizontal segment at its right edge.** Let
-$P \subseteq \mathbb{R}^2$ and $(x_0, y_0) \in P$ with $x \le x_0$ for every $(x, y) \in P$, and let
-$c \ge 0$ and $n > 0$ be real numbers. Then
-$$\operatorname{opx}(n, P \cup ([x_0, x_0 + c] \times \{y_0\})) \le \operatorname{opx}(n, P) + cn.$$
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.9
-(`integers-2024-A1-lem-2-9`). -/
-public theorem_wanted opx_union_segment_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 ≤ c) (hn : 0 < n) :
-    opx n (P ∪ Set.Icc x₀ (x₀ + c) ×ˢ {y₀}) ≤ opx n P + c * n
 
 /-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
 $(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
@@ -127,23 +99,6 @@ P.Nonempty) :
     (fun n : ℝ => opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))}) =Θ[Filter.atTop]
       (fun n : ℝ => n ^ 2)
 
-/-- **Continuous Turán number of the graph of an increasing function.** Let $a > 0$ and $b$ be real
-numbers and let $f : \mathbb{R} \to \mathbb{R}$ be strictly increasing on $[0, a]$ with
-$(f(t) - f(s)) / (t - s) \le b$ for all $s < t$ in $[0, a]$. Then the graph
-$P = \{(t, f(t)) : t \in [0, a]\}$ satisfies $\operatorname{opx}(n, P) = \Theta(n)$ as the real
-number $n$ tends to infinity.
-
-The hypothesis $a > 0$ is needed: for $a = 0$ the set $P$ is a single point and
-$\operatorname{opx}(n, P) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.3
-(`integers-2024-A1-thm-4-3`). -/
-public theorem_wanted opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f : ℝ → ℝ}
-    (hf : StrictMonoOn f (Set.Icc 0 a))
-    (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
-    (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
-
-
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
 length $s$ at heights $c$ and $2c$. Then, as the real number $n$ tends to infinity with $s$ and
@@ -186,73 +141,6 @@ public theorem_wanted opx_horizontal_segments_isBigO {k : ℕ} (a b y : Fin k �
     (hy : Function.Injective y) :
     (fun n : ℝ => opx n (⋃ i, Set.Icc (a i) (b i) ×ˢ {y i})) =O[Filter.atTop] (fun n : ℝ => n)
 
-/-- **Containment of a point pattern in a set of grid cells.** A set of cells
-$A \subseteq \mathbb{N} \times \mathbb{N}$, each cell written (column, row), contains a set
-$P \subseteq \mathbb{R}^2$ when there are maps $f_X, f_Y : \mathbb{R} \to \mathbb{N}$ such that
-$f_X$ is strictly increasing on the set of $x$-coordinates of points of $P$, $f_Y$ is strictly
-increasing on the set of $y$-coordinates of points of $P$, and $(f_X(x), f_Y(y)) \in A$ for every
-$(x, y) \in P$.
-
-For finite $P$ this is containment of the 0-1 matrix $M_P$ of $P$ (rows of $P$ listed bottom to
-top; flipping the rows of both matrices preserves containment).
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(0-1 matrix containment and the matrix `M_P` of a finite point set). -/
-public def CellsContainPattern (A : Set (ℕ × ℕ)) (P : Set (ℝ × ℝ)) : Prop :=
-  ∃ fX fY : ℝ → ℕ, StrictMonoOn fX (Prod.fst '' P) ∧ StrictMonoOn fY (Prod.snd '' P) ∧
-    ∀ p ∈ P, (fX p.1, fY p.2) ∈ A
-
-/-- **0-1 matrix extremal function of a point pattern.** For a natural number $n$ and a set
-$P \subseteq \mathbb{R}^2$, $\mathrm{ex}(n, M_P)$ is the largest number of cells of the
-$n \times n$ grid $\{0, \dots, n - 1\}^2$ forming a set that does not contain $P$ (cells contain
-$P$ when there are strictly increasing maps from the $x$-coordinates of $P$ to columns and from the
-$y$-coordinates of $P$ to rows that send every point of $P$ to a cell of the set), and $0$ if there
-is no such set (as for $P = \emptyset$). For finite $P$ this is the 0-1 matrix extremal function
-$\mathrm{ex}(n, M_P)$, the maximum number of ones in an $n \times n$ 0-1 matrix that does not
-contain the 0-1 matrix $M_P$ of $P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public noncomputable def patternEx (n : ℕ) (P : Set (ℝ × ℝ)) : ℕ :=
-  sSup {k | ∃ A : Finset (ℕ × ℕ), A ⊆ Finset.range n ×ˢ Finset.range n ∧ A.card = k ∧
-    ¬ CellsContainPattern (A : Set (ℕ × ℕ)) P}
-
-/-- **The extremal function of the empty pattern vanishes.** For every natural number $n$,
-$\operatorname{ex}(n, M_\emptyset) = 0$, since every set of cells contains the empty pattern.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public theorem patternEx_empty (n : ℕ) : patternEx n ∅ = 0 := by
-  have h : ∀ A : Set (ℕ × ℕ), CellsContainPattern A ∅ :=
-    fun A => ⟨fun _ => 0, fun _ => 0, by simp [StrictMonoOn], by simp [StrictMonoOn], by simp⟩
-  simp [patternEx, h]
-
-/-- **The extremal function of a single point vanishes.** For every natural number $n$ and every
-point $p \in \mathbb{R}^2$, the 0-1 matrix extremal function of the one-point pattern $\{p\}$ on
-the $n \times n$ grid is zero: $\mathrm{ex}(n, M_{\{p\}}) = 0$. Indeed, a single point is contained
-in every nonempty set of cells.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public theorem patternEx_singleton (n : ℕ) (p : ℝ × ℝ) : patternEx n {p} = 0 := by
-  apply Nat.eq_zero_of_le_zero
-  apply csSup_le'
-  rintro k ⟨A, -, rfl, hA⟩
-  rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · simp
-  · exact absurd ⟨fun _ => a.1, fun _ => a.2, by simp, by simp, by simpa using ha⟩ hA
-
-/-- **Trivial upper bound for the 0-1 matrix extremal function.** Let $n$ be a natural number and
-$P \subseteq \mathbb{R}^2$ a set, and let $\mathrm{ex}(n, M_P)$ be the largest number of cells of
-the $n \times n$ grid $\{0, \dots, n - 1\}^2$ forming a set that does not contain $P$ ($0$ if
-there is no such set). Then $\mathrm{ex}(n, M_P) \le n^2$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public theorem patternEx_le_sq (n : ℕ) (P : Set (ℝ × ℝ)) : patternEx n P ≤ n ^ 2 := by
-  apply csSup_le'
-  rintro k ⟨A, hA, rfl, -⟩
-  simpa [sq] using Finset.card_le_card hA
 
 /-- **Inverse Ackermann function.** For a natural number $n$, the inverse Ackermann function
 $\alpha(n)$ is the least natural number $k$ with $n \le A(k, k)$, where $A$ is the two-argument
@@ -306,40 +194,6 @@ public theorem inverseAckermann_eight : inverseAckermann 8 = 3 := by
   refine ⟨by simp, fun k hk => ?_⟩
   interval_cases k <;> simp
 
-/-- **Continuous Turán numbers versus 0-1 matrix extremal functions.** Let $P$ be a finite subset
-of $\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix
-extremal function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
-$\mathrm{opx}(n, P) = \Theta(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers,
-with constants depending on $P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.1
-(`integers-2024-A1-thm-3-1`). -/
-public theorem_wanted opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
-
-/-- **Lower bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
-$\mathbb{R}^2$. For a natural number $n$, write $\mathrm{opx}(n, P)$ for the continuous Turán
-number of $P$ (the supremum of the Lebesgue measures of the open subsets of $[0, n]^2$ that do not
-contain $P$, or $0$ if there are none) and $\mathrm{ex}(n, M_P)$ for the 0-1 matrix extremal
-function of $P$ on the $n \times n$ grid. Then $\mathrm{ex}(n, M_P) = O(\mathrm{opx}(n, P))$ as
-$n \to \infty$ through the natural numbers; that is,
-$\mathrm{opx}(n, P) = \Omega(\mathrm{ex}(n, M_P))$, with constants depending on $P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.2
-(`integers-2024-A1-thm-3-2`). -/
-public theorem_wanted patternEx_isBigO_opx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => (patternEx n P : ℝ)) =O[Filter.atTop] (fun n : ℕ => opx n P)
-
-/-- **Upper bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
-$\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix extremal
-function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
-$\mathrm{opx}(n, P) = O(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.3
-(`integers-2024-A1-thm-3-3`). -/
-public theorem_wanted opx_isBigO_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
-
 /-- **Linear bound for permutation-like point patterns.** There is a real constant $C$ such that
 for every real $c > 0$ there is a real constant $K$ with the following property. Let
 $P \subseteq \mathbb{R}^2$ be a finite set of $k$ points whose $x$-coordinates are pairwise
@@ -380,18 +234,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted exists_opx_isBigO_rpow {P : Set (ℝ × ℝ)} (hP : P.Finite) :
     ∃ ε : ℝ, 0 < ε ∧
       (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (2 - ε))
-
-/-- **Continuous Turán number of a grid with two columns.** Let $X$ and $Y$ be finite sets of real
-numbers with $|X| = 2$ and $|Y| \ge 2$, and let $P = X \times Y$ be the grid with $2$ columns and
-$|Y|$ rows. Then $\operatorname{opx}(n, P) = \Theta(n^{3/2})$ as the natural number $n$ tends to
-infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.7
-(`integers-2024-A1-cor-3-7`), first sentence. -/
-public theorem_wanted opx_grid_two_columns_isTheta {X Y : Finset ℝ} (hX : X.card = 2)
-    (hY : 2 ≤ Y.card) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ))
 
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
@@ -477,43 +319,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
 
-/-- **Continuity of the d-dimensional continuous Turán number.** For every natural number $d$
-and every $P \subseteq \mathbb{R}^d$, the $d$-dimensional continuous Turán number
-$\mathrm{opx}(n, P, d)$ is a continuous function of $n$ on $(0, \infty)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.4
-(`integers-2024-A1-prop-5-4`). -/
-public theorem_wanted opxD_continuousOn {d : ℕ} (P : Set (Fin d → ℝ)) :
-    ContinuousOn (fun n => opxD d n P) (Set.Ioi 0)
-
-
-/-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
-whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be
-the set obtained by deleting the last coordinate of each point of $P$. Then for every real number
-$n$, $\mathrm{opx}(n, P, d + 1) = n \cdot \mathrm{opx}(n, \mathrm{Pr}(P), d)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.6
-(`integers-2024-A1-prop-5-6`). -/
-public theorem_wanted opxD_eq_mul_opxD_init {d : ℕ} (n : ℝ) {P : Set (Fin (d + 1) → ℝ)}
-    (hP : ∃ z, ∀ p ∈ P, p (Fin.last d) = z) :
-    opxD (d + 1) n P = n * opxD d n (Fin.init '' P)
-
-/-- **Rational points of an embedded open planar set.** Let $m$ be a natural number and let
-$P \subseteq \mathbb{R}^2$ be a nonempty open set. Let
-$P' = P \times \{0\}^{m+1} \subseteq \mathbb{R}^{m+3}$, and let $Q_{P'}$ be the set of points of
-$P'$ all of whose coordinates are rational. Then $\mathrm{opx}(n, Q_{P'}, m + 3) = \Theta(n^{m+3})$
-as the real number $n$ tends to infinity.
-
-Nonemptiness is added: for $P = \emptyset$ the set $Q_{P'}$ is empty.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.7
-(`integers-2024-A1-cor-5-7`). -/
-public theorem_wanted opxD_rational_points_embed_isTheta (m : ℕ) {P : Set (ℝ × ℝ)}
-    (hP : IsOpen P) (hne : P.Nonempty) :
-    (fun n : ℝ => opxD (m + 3) n {v | (v 0, v 1) ∈ P ∧
-        (∀ i : Fin (m + 3), 2 ≤ (i : ℕ) → v i = 0) ∧ ∀ i, ∃ q : ℚ, v i = q}) =Θ[Filter.atTop]
-      (fun n : ℝ => n ^ (m + 3))
-
 /-- **Nonempty open patterns in dimension at least two.** Let $d \ge 2$, let
 $P \subseteq \mathbb{R}^d$ be a nonempty open set, and let $Q_P$ be the set of points of $P$ all
 of whose coordinates are rational. Then, as the real number $n \to \infty$,
@@ -530,28 +335,6 @@ public theorem_wanted opxD_open_isTheta {d : ℕ} (hd : 2 ≤ d) {P : Set (Fin d
     (fun n : ℝ => opxD d n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ d) ∧
       (fun n : ℝ => opxD d n {p ∈ P | ∀ i, ∃ q : ℚ, p i = q}) =Θ[Filter.atTop]
         (fun n : ℝ => n ^ d)
-
-/-- **Dilation bound for the d-dimensional continuous Turán number.** Let $d$ be a natural
-number, let $P \subseteq \mathbb{R}^d$ be finite and let $c_1, c_2, q, n$ be real numbers with
-$c_1 > 0$, $q > 1$ and $n > 0$. Suppose that for every coordinate $i$ and all $p, p' \in P$ with
-$p_i < p'_i$ such that no $r \in P$ has $p_i < r_i < p'_i$, we have
-$c_1 \le p'_i - p_i \le c_2$. Let $qP = \{q p : p \in P\}$ and
-$m = \lceil q c_2 / c_1 \rceil + 1$. Then the $d$-dimensional continuous Turán number
-$\mathrm{opx}$ satisfies
-$$
-\mathrm{opx}(n, qP, d) \le
-m^d \, \mathrm{opx}(\lceil \lceil n / c_1 \rceil / m \rceil \, c_1, P, d).
-$$
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.10
-(`integers-2024-A1-lem-5-10`). -/
-public theorem_wanted opxD_dilate_le {d : ℕ} {P : Set (Fin d → ℝ)} (hP : P.Finite)
-    {c₁ c₂ q n : ℝ} (hc : 0 < c₁) (hq : 1 < q) (hn : 0 < n)
-    (hgap : ∀ i, ∀ p ∈ P, ∀ p' ∈ P, p i < p' i → (∀ r ∈ P, ¬ (p i < r i ∧ r i < p' i)) →
-      c₁ ≤ p' i - p i ∧ p' i - p i ≤ c₂) :
-    opxD d n ((fun p => q • p) '' P) ≤
-      ((⌈q * c₂ / c₁⌉ : ℝ) + 1) ^ d *
-        opxD d ((⌈(⌈n / c₁⌉ : ℝ) / ((⌈q * c₂ / c₁⌉ : ℝ) + 1)⌉ : ℝ) * c₁) P
 
 /-- **Higher-dimensional continuous Turán numbers versus extremal functions.** Let $d$ be a
 natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then the $d$-dimensional continuous

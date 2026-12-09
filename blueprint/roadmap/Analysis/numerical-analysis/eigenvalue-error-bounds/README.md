@@ -7,7 +7,8 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Kato–Temple inequality](kato-temple-inequality.md)
 - [Rayleigh quotient error and the spectral gap](rayleigh-quotient-error-and-the-spectral-gap.md)
 - [Residual bound on the angle to an eigenspace](eigenvector-angle-residual-bound.md)
-- [An isolated union of Gerschgorin discs holds as many eigenvalues as discs](gerschgorin-discs-isolated-union-counts-eigenvalues.md)
+- [Eigenvalue multisets depend continuously on the matrix](eigenvalue-multisets-depend-continuously-on-the-matrix.md)
+- [An isolated union of Gerschgorin discs holds as many eigenvalues as discs](eigenvalue-count-in-isolated-gerschgorin-discs.md)
 - [Davis–Kahan sin θ theorem with a population eigengap](davis-kahan-sin-theta-theorem.md)
 
 ## The power method
@@ -18,9 +19,26 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Convergence of the power method](convergence-of-the-power-method.md)
 - [Convergence of the power method with max-component normalization](normalized-power-method-converges.md)
 - [Convergence of inverse iteration](convergence-of-inverse-iteration.md)
+- [Spectral Projector](spectral-projector.md)
 - [Convergence of subspace iteration](subspace-iteration-converges.md)
 - [Wielandt deflation](wielandt-deflation.md)
 - [Gerschgorin's circle theorem](gerschgorin-circle-theorem.md)
+
+## Spectral projectors from an internal sum of generalized eigenspaces
+
+- [Spectral projector onto a generalized eigenspace](projector.md)
+- [Projector apply mem](projector-apply-mem.md)
+- [Projector eq self of mem](projector-eq-self-of-mem.md)
+- [Projector eq zero of mem](projector-eq-zero-of-mem.md)
+- [Range projector](range-projector.md)
+- [Projector mul self](projector-mul-self.md)
+- [Projector mul of ne](projector-mul-of-ne.md)
+- [Sum projector](sum-projector.md)
+- [Eq projector of range of mul](eq-projector-of-range-of-mul.md)
+
+## Davis–Kahan bounds with a population eigengap
+
+- [Sin Principal Angles Norm](sin-principal-angles-norm.md)
 
 ## Related topics
 

@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.BinomialParitySum
 public import MathlibExt.NumberTheory.BinomialParitySumFive
@@ -18,91 +16,21 @@ public import MathlibExt.NumberTheory.PadovanSequence
 public import MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence
 public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseAddSubSucc
 public import MathlibExt.NumberTheory.BinomialParityDoubledRunLength
+public import MathlibExt.NumberTheory.BinomialModTwoRunLengthPadovanThree
+public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseSevenMulSubPadovanFive
+public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseSubSixMulNarayanaCows
 
 /-!
 # Sums of products of binomial coefficients mod 2 as run length transforms
 
-Statements from Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2
-and 2-Regular Sequences*, INTEGERS 24 (2024), Article A73 (arXiv:2309.04012).
+This module re-exports a proved statement from Narad Rampersad and Max Wiebe, *Sums of Products of
+Binomial Coefficients Mod 2 and 2-Regular Sequences*, INTEGERS 24 (2024), Article A73
+(arXiv:2309.04012), and any definitions that moved with it, from
+`MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseSubSixMulNarayanaCows`,
+along with its other imports.
 
 The paper studies `T(n) = ∑_{k=0}^{n} [binom(a₁n + a₂k, a₃n + a₄k) binom(n, k) mod 2]`. Each summand
 is written `(binom(·, ·) * binom(n, k)) % 2` in `ℕ`. The run length transform of `S` sends `n` to
 the product of `S(ℓ)` over the lengths `ℓ` of the maximal runs of `1`s in the binary expansion of
 `n` (the paper's example `T(11) = S(1) S(2)`; its display writes a sum by mistake).
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Rampersad–Wiebe Theorem 2.** Let $(F_j)_{j \ge 0}$ be the Fibonacci numbers, $F_0 = 0$,
-$F_1 = 1$, and let $T$ be the run length transform of $S(i) = F_{i+1}$, i.e. of
-$1, 1, 2, 3, 5, 8, \dots$. Then for every natural number $n$,
-$\sum_{k=0}^{n} \left(\binom{n - k}{2k} \binom{n}{k} \bmod 2\right) = T(n)$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 2. -/
-public theorem_wanted runLengthTransform_choose_sub_two_mul_fib (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n - k).choose (2 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) n
-
-
-/-- **Rampersad–Wiebe Theorem 7.** Let $(N_j)_{j \ge 0}$ be Narayana's cows sequence, $N_0 = 0$,
-$N_1 = N_2 = 1$ and $N_j = N_{j-1} + N_{j-3}$ for $j \ge 3$, and let $T$ be the run length
-transform of $S(i) = N_{i+1}$, i.e. of $1, 1, 1, 2, 3, 4, 6, 9, \dots$. Then for every natural
-number $n$, $\sum_{k=0}^{n} \left(\binom{n - k}{6k} \binom{n}{k} \bmod 2\right) = T(n)$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 7. -/
-public theorem_wanted runLengthTransform_choose_sub_six_mul_narayanaCows (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n - k).choose (6 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (narayanaCowsSequence (i + 1) : ℤ)) n
-
-/-- **Sum of $\binom{n+2k}{2n-k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
-natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+2k}{2n-k}\binom{n}{k} \bmod 2\bigr)$
-equals the value at $n$ of the run length transform of the sequence $S$ with $S(0) = S(1) = 1$
-and $S(i) = L_{i-2}$ for $i \ge 2$, where $L_0 = 2, L_1 = 1, L_2 = 3, \dots$ are the Lucas
-numbers; that is, $S$ is $1, 1, 2, 1, 3, 4, 7, 11, \dots$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 9. -/
-public theorem_wanted runLengthTransform_choose_add_two_mul_two_mul_sub_lucas (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n + 2 * k).choose (2 * n - k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => if i < 2 then 1 else (lucasNumber (i - 2) : ℤ)) n
-
-/-- **Rampersad–Wiebe Theorem 12.** Let $(p_j)_{j \ge 0}$ be the shifted Padovan sequence,
-$p_0 = 1$, $p_1 = 0$, $p_2 = 1$ and $p_{j+3} = p_{j+1} + p_j$, and let $T$ be the run length
-transform of $S(i) = p_{i+2}$, i.e. of $1, 1, 1, 2, 2, 3, 4, 5, \dots$ (the Padovan numbers,
-OEIS A000931, from offset $5$). Then for every natural number $n$,
-$\sum_{k=0}^{n} \left(\binom{7k - n}{n + k} \binom{n}{k} \bmod 2\right) = T(n)$, where a binomial
-coefficient $\binom{a}{b}$ with $a < 0$ is $0$.
-
-Equivalently, a negative top entry $7k - n$ may be replaced by $0$, since the bottom entry $n + k$
-is then positive.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 12. -/
-public theorem_wanted runLengthTransform_choose_seven_mul_sub_padovan_five (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((7 * k - n).choose (n + k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (shiftedPadovanSequence (i + 2) : ℤ)) n
-
-/-- **Sum of $\binom{n+7k}{3n+k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
-natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+7k}{3n+k}\binom{n}{k} \bmod 2\bigr)$
-equals the value at $n$ of the run length transform of the shifted Padovan sequence $P$, given by
-$P(0) = 1$, $P(1) = 0$, $P(2) = 1$ and $P(i + 3) = P(i + 1) + P(i)$, that is,
-$1, 0, 1, 1, 1, 2, 2, 3, \dots$ (the Padovan numbers, OEIS A000931, from offset $3$).
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 13. -/
-public theorem_wanted runLengthTransform_choose_add_seven_mul_padovan_three (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n + 7 * k).choose (3 * n + k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (shiftedPadovanSequence i : ℤ)) n
-
-end
-
-end MetaMathlibExt

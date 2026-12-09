@@ -68,6 +68,52 @@ namespace PeriodicPlanarDualPair
 
 /-! ## A. Rotated matched crossings -/
 
+omit [Countable V] in
+/-- If every edge arc of `E` stays within `B ≥ 0`, in each coordinate, of its first endpoint,
+then extending the arc of an open walk `p` from `x` to `y` in the rectangle `[a, b] × [c, d]`
+by the edge arcs of `hx : x ~ x'` (reversed, at the start) and `hy : y ~ y'` (at the end)
+gives a path lying in `[a - B, b + B] × [c - B, d + B]`. -/
+private lemma extendedOpenRectWalkArc_range_subset (E : PeriodicPlaneEmbedding P) {B : ℝ}
+    (hBpos : 0 ≤ B)
+    (hB : ∀ {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
+      |E.coordinates (E.edgeArc hxy t - E.vertex x) i| ≤ B)
+    {a b c d : ℝ} {eta : ConfigSpace (Sym2 (E.RectVertex a b c d))}
+    {x y : E.RectVertex a b c d} (p : (openSub (E.rectGraph a b c d) eta).Walk x y)
+    {x' y' : V} (hx : P.graph.Adj x.1 x') (hy : P.graph.Adj y.1 y') :
+    Set.range ((E.edgeArc hx).symm.trans
+      ((E.walkArc (x := x.1) (y := y.1) (p.map (E.openRectHom a b c d eta))).trans
+        (E.edgeArc hy))) ⊆
+      E.planeRect (a - B) (b + B) (c - B) (d + B) := by
+  intro z hz
+  simp only [Path.trans_range, Path.symm_range, Set.mem_union] at hz
+  rcases hz with ⟨t, rfl⟩ | hcore | ⟨t, rfl⟩
+  · exact E.edgeArc_mem_expanded_planeRect hB hx x.2 t
+  · exact E.openRectWalkArc_range_subset hBpos hB p hcore
+  · exact E.edgeArc_mem_expanded_planeRect hB hy y.2 t
+
+omit [Countable V] in
+/-- Let every edge arc of `E` stay within `B`, in each coordinate, of its first endpoint, and
+extend a path `gamma` from `E.vertex u` to `E.vertex v` by the edge arcs of `hx : u ~ x`
+(reversed, at the start) and `hy : v ~ y` (at the end). A point `z` of the extended path whose
+`i`-th coordinate lies strictly between `E.vertexCoord u i + B` and `E.vertexCoord v i - B`
+lies on `gamma`. -/
+private lemma mem_range_of_mem_extendedArc_range (E : PeriodicPlaneEmbedding P) {B : ℝ}
+    (hB : ∀ {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
+      |E.coordinates (E.edgeArc hxy t - E.vertex x) i| ≤ B)
+    {u v x y : V} (hx : P.graph.Adj u x) (hy : P.graph.Adj v y)
+    (gamma : Path (E.vertex u) (E.vertex v)) {z : ℂ}
+    (hz : z ∈ Set.range ((E.edgeArc hx).symm.trans (gamma.trans (E.edgeArc hy))))
+    (i : Fin 2) (hzu : E.vertexCoord u i + B < E.coordinates z i)
+    (hzv : E.coordinates z i < E.vertexCoord v i - B) :
+    z ∈ Set.range gamma := by
+  simp only [Path.trans_range, Path.symm_range, Set.mem_union] at hz
+  rcases hz with ⟨r, rfl⟩ | hcore | ⟨r, rfl⟩
+  · have hu := E.edgeArc_coord_le_vertex_add hB hx r i
+    linarith
+  · exact hcore
+  · have hu := E.vertex_sub_le_edgeArc_coord hB hy r i
+    linarith
+
 /-- A primal vertical crossing of `[a + 4B, b - 4B] × [c, d]` and a dual horizontal crossing of
 `[a, b] × [c + 4B, d - 4B]` cannot both occur. This is the rotated form of
 `matchedCrossingEvents_disjoint`, proved by the same argument with the axes exchanged. -/
@@ -143,60 +189,42 @@ lemma matchedVerticalHorizontalCrossingEvents_disjoint
     linarith
   have hetaRect : Set.range eta ⊆
       D.primalEmbedding.planeRect
-        ((a + 4 * B) - B) ((b - 4 * B) + B) (c - B) (d + B) := by
-    intro z hz
-    dsimp only [eta] at hz
-    rw [Path.trans_range] at hz
-    rcases hz with hbottom | hrest
-    · rw [Path.symm_range] at hbottom
-      obtain ⟨t, rfl⟩ := hbottom
-      exact D.primalEmbedding.edgeArc_mem_expanded_planeRect hBp hxb xp.2 t
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | htop
-      · exact D.primalEmbedding.openRectWalkArc_range_subset
-          hBpos.le hBp p hcore
-      · obtain ⟨t, rfl⟩ := htop
-        exact D.primalEmbedding.edgeArc_mem_expanded_planeRect hBp hxt yp.2 t
+        ((a + 4 * B) - B) ((b - 4 * B) + B) (c - B) (d + B) :=
+    extendedOpenRectWalkArc_range_subset D.primalEmbedding hBpos.le hBp p hxb hxt
   have hgammaRectDual : Set.range gamma ⊆
       D.dualEmbedding.planeRect
-        (a - B) (b + B) ((c + 4 * B) - B) ((d - 4 * B) + B) := by
-    intro z hz
-    dsimp only [gamma] at hz
-    rw [Path.trans_range] at hz
-    rcases hz with hleft | hrest
-    · rw [Path.symm_range] at hleft
-      obtain ⟨t, rfl⟩ := hleft
-      exact D.dualEmbedding.edgeArc_mem_expanded_planeRect hBd hxl xd.2 t
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | hright
-      · exact D.dualEmbedding.openRectWalkArc_range_subset
-          hBpos.le hBd q hcore
-      · obtain ⟨t, rfl⟩ := hright
-        exact D.dualEmbedding.edgeArc_mem_expanded_planeRect hBd hxr yd.2 t
+        (a - B) (b + B) ((c + 4 * B) - B) ((d - 4 * B) + B) :=
+    extendedOpenRectWalkArc_range_subset D.dualEmbedding hBpos.le hBd q hxl hxr
+  have hgammaBox : ∀ t : unitInterval,
+      a - B ≤ D.primalEmbedding.coordinates (gamma t) 0 ∧
+      D.primalEmbedding.coordinates (gamma t) 0 ≤ b + B ∧
+      (c + 4 * B) - B ≤ D.primalEmbedding.coordinates (gamma t) 1 ∧
+      D.primalEmbedding.coordinates (gamma t) 1 ≤ (d - 4 * B) + B := by
+    intro t
+    have ht := hgammaRectDual ⟨t, rfl⟩
+    rw [D.dual_planeRect_eq] at ht
+    exact ht
+  have hetaBox : ∀ t : unitInterval,
+      (a + 4 * B) - B ≤ D.primalEmbedding.coordinates (eta t) 0 ∧
+      D.primalEmbedding.coordinates (eta t) 0 ≤ (b - 4 * B) + B ∧
+      c - B ≤ D.primalEmbedding.coordinates (eta t) 1 ∧
+      D.primalEmbedding.coordinates (eta t) 1 ≤ d + B :=
+    fun t => hetaRect ⟨t, rfl⟩
   let gammaC := gamma.map D.primalEmbedding.coordinates.continuous
   let etaC := eta.map D.primalEmbedding.coordinates.continuous
   have hgammaY : ∀ t : unitInterval,
       c < gammaC t 1 ∧ gammaC t 1 < d := by
     intro t
-    have ht := hgammaRectDual ⟨t, rfl⟩
-    rw [D.dual_planeRect_eq] at ht
+    have ht := hgammaBox t
     change c < D.primalEmbedding.coordinates (gamma t) 1 ∧
       D.primalEmbedding.coordinates (gamma t) 1 < d
-    change a - B ≤ D.primalEmbedding.coordinates (gamma t) 0 ∧
-      D.primalEmbedding.coordinates (gamma t) 0 ≤ b + B ∧
-      (c + 4 * B) - B ≤ D.primalEmbedding.coordinates (gamma t) 1 ∧
-      D.primalEmbedding.coordinates (gamma t) 1 ≤ (d - 4 * B) + B at ht
     constructor <;> linarith
   have hetaX : ∀ t : unitInterval,
       a < etaC t 0 ∧ etaC t 0 < b := by
     intro t
-    have ht := hetaRect ⟨t, rfl⟩
+    have ht := hetaBox t
     change a < D.primalEmbedding.coordinates (eta t) 0 ∧
       D.primalEmbedding.coordinates (eta t) 0 < b
-    change (a + 4 * B) - B ≤ D.primalEmbedding.coordinates (eta t) 0 ∧
-      D.primalEmbedding.coordinates (eta t) 0 ≤ (b - 4 * B) + B ∧
-      c - B ≤ D.primalEmbedding.coordinates (eta t) 1 ∧
-      D.primalEmbedding.coordinates (eta t) 1 ≤ d + B at ht
     constructor <;> linarith
   have hgammaLeft : D.primalEmbedding.coordinates
       (D.dualEmbedding.vertex xl) 0 < a := by
@@ -224,57 +252,18 @@ lemma matchedVerticalHorizontalCrossingEvents_disjoint
   have hcross : gamma t = eta s := by
     apply D.primalEmbedding.coordinates.injective
     simpa [gammaC, etaC] using hcrossC
-  have htRect := hgammaRectDual ⟨t, rfl⟩
-  rw [D.dual_planeRect_eq] at htRect
-  have hsRect := hetaRect ⟨s, rfl⟩
-  change a - B ≤ D.primalEmbedding.coordinates (gamma t) 0 ∧
-    D.primalEmbedding.coordinates (gamma t) 0 ≤ b + B ∧
-    (c + 4 * B) - B ≤ D.primalEmbedding.coordinates (gamma t) 1 ∧
-    D.primalEmbedding.coordinates (gamma t) 1 ≤ (d - 4 * B) + B at htRect
-  change (a + 4 * B) - B ≤ D.primalEmbedding.coordinates (eta s) 0 ∧
-    D.primalEmbedding.coordinates (eta s) 0 ≤ (b - 4 * B) + B ∧
-    c - B ≤ D.primalEmbedding.coordinates (eta s) 1 ∧
-    D.primalEmbedding.coordinates (eta s) 1 ≤ d + B at hsRect
+  have htRect := hgammaBox t
+  have hsRect := hetaBox s
   have htCore : gamma t ∈ Set.range gamma0 := by
-    have ht : gamma t ∈ Set.range gamma := ⟨t, rfl⟩
-    dsimp only [gamma] at ht
-    rw [Path.trans_range] at ht
-    rcases ht with hleft | hrest
-    · rw [Path.symm_range] at hleft
-      obtain ⟨r, hr⟩ := hleft
-      have hu := D.dualEmbedding.edgeArc_coord_le_vertex_add hBd hxl r 0
-      rw [hr] at hu
-      rw [← D.coordinates_eq] at hu
-      rw [hcross] at hu
+    apply mem_range_of_mem_extendedArc_range D.dualEmbedding hBd hxl hxr gamma0 ⟨t, rfl⟩ 0
+    all_goals
+      rw [← D.coordinates_eq, hcross]
       linarith
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | hright
-      · exact hcore
-      · obtain ⟨r, hr⟩ := hright
-        have hu := D.dualEmbedding.vertex_sub_le_edgeArc_coord hBd hxr r 0
-        rw [hr] at hu
-        rw [← D.coordinates_eq] at hu
-        rw [hcross] at hu
-        linarith
   have hsCore : eta s ∈ Set.range eta0 := by
-    have hs : eta s ∈ Set.range eta := ⟨s, rfl⟩
-    dsimp only [eta] at hs
-    rw [Path.trans_range] at hs
-    rcases hs with hbottom | hrest
-    · rw [Path.symm_range] at hbottom
-      obtain ⟨r, hr⟩ := hbottom
-      have hu := D.primalEmbedding.edgeArc_coord_le_vertex_add hBp hxb r 1
-      rw [hr] at hu
-      rw [← hcross] at hu
+    apply mem_range_of_mem_extendedArc_range D.primalEmbedding hBp hxb hxt eta0 ⟨s, rfl⟩ 1
+    all_goals
+      rw [← hcross]
       linarith
-    · simp only [Path.trans_range, Set.mem_union] at hrest
-      rcases hrest with hcore | htop
-      · exact hcore
-      · obtain ⟨r, hr⟩ := htop
-        have hu := D.primalEmbedding.vertex_sub_le_edgeArc_coord hBp hxt r 1
-        rw [hr] at hu
-        rw [← hcross] at hu
-        linarith
   have hdisj := D.no_openRectWalkArc_crossing omega p q hpNotNil hqNotNil
   exact Set.disjoint_left.mp hdisj hsCore (hcross ▸ htCore)
 
