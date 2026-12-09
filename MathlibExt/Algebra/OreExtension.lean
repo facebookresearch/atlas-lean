@@ -75,7 +75,7 @@ Source: introduced here, for the $\sigma$-derivations of F. Chyzak and B. Salvy,
 "Non-commutative elimination in Ore algebras proves multivariate identities", *Journal of
 Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on the INRIA SpecFun web
 site: Definition 1.1 and equation (1.9) (§1.2, p. 194), which are stated there for an integral
-domain $A$. -/
+domain $A$, of characteristic $0$ by the article's convention (§1.2, p. 194). -/
 structure SigmaDerivation {R : Type*} [Ring R] (σ : R →+* R) extends R →+ R where
   map_mul' (a b : R) : toFun (a * b) = σ a * toFun b + toFun a * b
 
@@ -156,7 +156,8 @@ Source: introduced here, for the skew polynomial ring $A[\partial; \sigma, \delt
 F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras proves multivariate
 identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on
 the INRIA SpecFun web site: Definition 1.1 (§1.2, p. 194), which is stated there for an integral
-domain $A$, with the product defined by associativity from the commutation rule (1.8). -/
+domain $A$, of characteristic $0$ by the article's convention (§1.2, p. 194), with the product
+defined by associativity from the commutation rule (1.8). -/
 def OreExtension (R : Type*) [Ring R] (σ : R →+* R) (_δ : SigmaDerivation σ) : Type _ := ℕ →₀ R
 
 namespace OreExtension
@@ -350,10 +351,11 @@ theorem monomial_eq (k : ℕ) (a : R) : (monomial k a : OreExtension R σ δ) = 
 $\sigma : R \to R$ a unital ring endomorphism and $\delta$ a left $\sigma$-derivation of $R$.
 In the free left $R$-module $\bigoplus_{k \ge 0} R\,\partial^k$ of finite sums
 $\sum_k a_k \partial^k$, write $a\partial^k$ for the element with coefficient $a$ at $k$ and
-$0$ elsewhere, $\partial = 1\partial^1$ and $1 = 1\partial^0$. A map $m$ from pairs of elements to
-elements is the multiplication of the Ore skew-polynomial ring $R[\partial; \sigma, \delta]$
-(`OreExtension`) if and only if it is additive in each argument and associative, has $1$ as a
-two-sided identity, and satisfies, for all $a \in R$, all elements $P$ and all $k \in \mathbb{N}$:
+$0$ elsewhere, $\partial^k = 1\partial^k$, $\partial = \partial^1$ and $1 = \partial^0$. A map
+$m$ from pairs of elements to elements is the multiplication of the Ore skew-polynomial ring
+$R[\partial; \sigma, \delta]$ if and only if it is additive in each argument and associative, has
+$1$ as a two-sided identity, and satisfies, for all $a \in R$, all elements $P$ and all
+$k \in \mathbb{N}$:
 $m(a\partial^0, P) = aP$ (left multiplication by $a\partial^0$ is the module action of $a$),
 $m(\partial, \partial^k) = \partial^{k+1}$, and
 $m(\partial, a\partial^0) = \sigma(a)\partial + \delta(a)\partial^0$. In particular exactly one
@@ -363,7 +365,8 @@ Source: F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras pro
 identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on
 the INRIA SpecFun web site: Definition 1.1 (§1.2, p. 194) defines the product of
 $A[\partial; \sigma, \delta]$ by associativity from the commutation rule (1.8), for an integral
-domain $A$; the existence and uniqueness of such a product are derived here. -/
+domain $A$ of characteristic $0$; the existence and uniqueness of such a product are derived
+here. -/
 theorem eq_mul_iff (m : OreExtension R σ δ → OreExtension R σ δ → OreExtension R σ δ) :
     m = (fun p q => p * q) ↔
       (∀ p q r, m p (q + r) = m p q + m p r) ∧ (∀ p q r, m (p + q) r = m p r + m q r) ∧
@@ -523,9 +526,9 @@ Source: F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras pro
 identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on
 the INRIA SpecFun web site: Proposition 1.1 (§1.2, p. 195), credited there to P. M. Cohn, *Free
 Rings and Their Relations* (1971), p. 35, states that $A[\partial; \sigma, \delta]$ is an integral
-domain for an integral domain $A$ and any ring endomorphism $\sigma$ of $A$, "due to the existence
-of a degree function". The statement for an injective $\sigma$ and the degree formula, from the
-leading coefficient $a_m \sigma^m(b_n)$ of the product of
+domain for an integral domain $A$ of characteristic $0$ and any ring endomorphism $\sigma$ of $A$,
+"due to the existence of a degree function". The statement for an injective $\sigma$ and the
+degree formula, from the leading coefficient $a_m \sigma^m(b_n)$ of the product of
 $a_m\partial^m + \cdots$ and $b_n\partial^n + \cdots$, are derived here. -/
 theorem isDomain_and_natDegree_mul [IsDomain R] (hσ : Function.Injective σ) :
     IsDomain (OreExtension R σ δ) ∧ ∀ p q : OreExtension R σ δ, p ≠ 0 → q ≠ 0 →
@@ -559,7 +562,9 @@ $K[x][\partial; \sigma, \delta]$ of $K[x]$:
 Source: F. Chyzak and B. Salvy, "Non-commutative elimination in Ore algebras proves multivariate
 identities", *Journal of Symbolic Computation* 26 (1998), 187–227, read in the authors' copy on
 the INRIA SpecFun web site: Table 2 (§1.2, p. 194), its rows "Differentiation", "Shift",
-"Difference" and "q-Dilation", with the commutation rules (1.1)–(1.3) (§1.1, p. 192). -/
+"Difference" and "q-Dilation", stated there for coefficients in a field containing
+$\mathbb{Q}(X)$ (p. 194), with the commutation rules (1.1)–(1.3) (§1.1, p. 192); the statement
+for $K[x]$ over a commutative ring $K$ is derived here. -/
 theorem X_mul_C_X_specializations (K : Type*) [CommRing K] (q : K) :
     (X * C Polynomial.X : OreExtension (Polynomial K) (RingHom.id (Polynomial K))
         (SigmaDerivation.polynomialDerivative K)) = C Polynomial.X * X + 1 ∧
