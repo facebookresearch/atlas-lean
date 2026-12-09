@@ -44,8 +44,9 @@ The folder has pages for:
    for $r \in \mathbb{Z}$, and their analogues for $B_{\mathrm{cris}}^+$ with $r \ge 0$ (§7.2.3, Theorem 7.26 (2)–(3));
 4. the Frobenius eigenspaces $P^+_{h,d} = (B_{\mathrm{cris}}^+)^{\varphi^h = p^d}$, which are $\mathbb{Q}_p$-vector spaces and
    not rings in general ($t \in P^+_{1,1}$, while $t^2 \in P^+_{1,2}$), with $B_e = B_{\mathrm{cris}}^{\varphi = 1}$
-   (Definition 7.27, Theorem 7.28 (1)–(3)), Colmez's fundamental lemma and Lubin–Tate elements (§7.4, Theorem 7.41,
-   Propositions 7.42–7.46), and the ring $B_e$ as an almost Euclidean, hence principal ideal, domain
+   (Definition 7.27, Theorem 7.28 (1)–(3)), Lubin–Tate elements (§7.3.2, Definition 7.36, Proposition 7.37),
+   Colmez's fundamental lemma (§7.4, Theorem 7.41, with Propositions 7.42, 7.44 and 7.46, Remark 7.43 and
+   Lemma 7.45), and the ring $B_e$ as an almost Euclidean, hence principal ideal, domain
    (Definition 7.50, Proposition 7.51, Theorem 7.53);
 5. the Dieudonné–Manin classification of $\varphi$-modules over $K_0$ and the slope filtration of a $\varphi$-module by
    its Newton slopes, which Fontaine–Ouyang call its Harder–Narasimhan filtration (Theorem 8.25, Corollary 8.26,
@@ -66,6 +67,7 @@ The folder has pages for:
 - [Colmez's Fundamental Lemma](colmez-fundamental-lemma.md)
 - [B_e is an almost Euclidean, hence principal ideal, domain](b-e-is-a-principal-ideal-domain.md)
 - [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md)
+- [Fontaine's equivalence for Z_p-representations and étale φ-modules over O_E](fontaine-integral-phi-module-equivalence.md)
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md)
 - [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md)
 - [Purity of the graded pieces of the slope filtration](purity-of-the-graded-pieces-of-the-slope-filtration.md)
@@ -76,11 +78,10 @@ The folder has pages for:
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
-  archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
+- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft, the authors' copy
+  at <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.4, §1.5, Chapters 4–9, at the locators above.
-- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: §14.1 (the Tate–Sen conditions, in Sen's situation for an
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §14.1 (the Tate–Sen conditions, in Sen's situation for an
   infinitely ramified character whose image contains $\mathbb{Z}_p$ as an open subgroup, Lemma 14.1.3, and Lemma
   14.1.9 for an infinitely ramified $\mathbb{Z}_p$-extension with a topological generator of its Galois group), §14.3 (Propositions 14.3.2 and
   14.3.3, and the proof of Theorem 14.3.4), Lemma 3.2.6 (completed unramified descent).

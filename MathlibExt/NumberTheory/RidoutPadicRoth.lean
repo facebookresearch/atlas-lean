@@ -78,16 +78,16 @@ private theorem ridout_prime_power_product_dvd_int (S : Finset Nat.Primes)
 private theorem ridout_prime_power_product_dvd_nat (S : Finset Nat.Primes)
     (n : ℕ) :
     (∏ l ∈ S, l.1 ^ padicValNat l.1 n) ∣ n := by
-  exact_mod_cast (show
-    ((∏ l ∈ S, l.1 ^ padicValNat l.1 n : ℕ) : ℤ) ∣ (n : ℤ) by
-      push_cast
-      apply Finset.prod_dvd_of_coprime
-      · rintro l hl k hk hlk
-        exact (Nat.coprime_pow_primes _ _ l.2 k.2
-          (Subtype.coe_ne_coe.mpr hlk)).isCoprime
-      · intro l hl
-        rw [Nat.padicValNat_def]
-        exact_mod_cast pow_multiplicity_dvd l.1 n)
+  have h := ridout_prime_power_product_dvd_int S n
+  simp_rw [padicValInt.of_nat, ← Nat.padicValNat_def] at h
+  exact_mod_cast h
+
+/-- If `|q| ≤ C` in `ℝ`, then the numerator of `q` satisfies `|q.num| ≤ C * q.den`. -/
+private theorem ridout_abs_num_le (q : ℚ) (C : ℝ) (h : |(q : ℝ)| ≤ C) :
+    |(q.num : ℝ)| ≤ C * q.den := by
+  have hden : (0 : ℝ) < q.den := by positivity
+  rw [Rat.cast_def, abs_div, abs_of_pos hden] at h
+  exact (div_le_iff₀ hden).mp h
 
 private theorem ridout_finite_rat_of_abs_le_of_den_le (B : ℝ) (N : ℕ) :
     Set.Finite {q : ℚ | |(q : ℝ)| ≤ B ∧ q.den ≤ N} := by
@@ -96,14 +96,10 @@ private theorem ridout_finite_rat_of_abs_le_of_den_le (B : ℝ) (N : ℕ) :
   apply Set.Finite.of_finite_image (f := f)
   · refine ((Set.finite_Icc (-K) K).prod (Set.finite_Icc 0 N)).subset ?_
     rintro _ ⟨q, hq, rfl⟩
-    have hden0 : (0 : ℝ) ≤ q.den := by positivity
     have hB : 0 ≤ B := (abs_nonneg (q : ℝ)).trans hq.1
-    have hnum : |(q.num : ℝ)| ≤ B * N := by
-      calc
-        |(q.num : ℝ)| = |(q : ℝ)| * q.den := by
-          rw [Rat.cast_def, abs_div, abs_of_pos (by positivity : (0 : ℝ) < q.den)]
-          field_simp
-        _ ≤ B * N := mul_le_mul hq.1 (by exact_mod_cast hq.2) hden0 hB
+    have hnum : |(q.num : ℝ)| ≤ B * N :=
+      (ridout_abs_num_le q B hq.1).trans
+        (mul_le_mul_of_nonneg_left (by exact_mod_cast hq.2) hB)
     have hnumKReal : |(q.num : ℝ)| ≤ (K : ℝ) :=
       hnum.trans (Int.le_ceil (B * N))
     have hnumK : |q.num| ≤ K := by exact_mod_cast hnumKReal
@@ -125,6 +121,19 @@ private def ridoutHeight (r : ℚ) : ℕ :=
 private theorem ridout_height_pos (r : ℚ) : 0 < ridoutHeight r := by
   exact lt_of_lt_of_le r.pos (le_max_right _ _)
 
+/-- For `r ≠ 0`, the `S`-parts of the numerator and denominator of `r` are bounded by
+`|r.num|` and `r.den` respectively. -/
+private theorem ridout_parts_le (S : Finset Nat.Primes) (r : ℚ) (hr : r ≠ 0) :
+    ridoutNumPart S r ≤ r.num.natAbs ∧ ridoutDenPart S r ≤ r.den := by
+  have hnumDvd := ridout_prime_power_product_dvd_int S r.num
+  have hdenDvd := ridout_prime_power_product_dvd_nat S r.den
+  have hnum : ridoutNumPart S r ≤ r.num.natAbs := by
+    dsimp [ridoutNumPart]
+    exact_mod_cast Int.natAbs_le_of_dvd_ne_zero hnumDvd (Rat.num_ne_zero.mpr hr)
+  have hden : ridoutDenPart S r ≤ r.den := by
+    exact Nat.le_of_dvd r.pos (by simpa [ridoutDenPart] using hdenDvd)
+  exact ⟨hnum, hden⟩
+
 private theorem ridout_basic_bounds (ξ ε : ℝ) (S : Finset Nat.Primes)
     (r : ℚ) (hr : r ≠ 0)
     (happrox :
@@ -137,13 +146,7 @@ private theorem ridout_basic_bounds (ξ ε : ℝ) (S : Finset Nat.Primes)
       |ξ - (r : ℝ)| <
         ((ridoutNumPart S r * ridoutDenPart S r : ℕ) : ℝ) *
           (((ridoutHeight r : ℕ) : ℝ) ^ (2 + ε))⁻¹ := by
-  have hnumDvd := ridout_prime_power_product_dvd_int S r.num
-  have hdenDvd := ridout_prime_power_product_dvd_nat S r.den
-  have hnum : ridoutNumPart S r ≤ r.num.natAbs := by
-    dsimp [ridoutNumPart]
-    exact_mod_cast Int.natAbs_le_of_dvd_ne_zero hnumDvd (Rat.num_ne_zero.mpr hr)
-  have hden : ridoutDenPart S r ≤ r.den := by
-    exact Nat.le_of_dvd r.pos (by simpa [ridoutDenPart] using hdenDvd)
+  obtain ⟨hnum, hden⟩ := ridout_parts_le S r hr
   have hparts : (0 : ℝ) <
       ((ridoutNumPart S r * ridoutDenPart S r : ℕ) : ℝ) := by
     exact_mod_cast Nat.mul_pos
@@ -163,13 +166,7 @@ private theorem ridout_basic_bounds (ξ ε : ℝ) (S : Finset Nat.Primes)
 private theorem ridout_parts_le_height_sq (S : Finset Nat.Primes)
     (r : ℚ) (hr : r ≠ 0) :
     ridoutNumPart S r * ridoutDenPart S r ≤ ridoutHeight r ^ 2 := by
-  have hnumDvd := ridout_prime_power_product_dvd_int S r.num
-  have hdenDvd := ridout_prime_power_product_dvd_nat S r.den
-  have hnum : ridoutNumPart S r ≤ r.num.natAbs := by
-    dsimp [ridoutNumPart]
-    exact_mod_cast Int.natAbs_le_of_dvd_ne_zero hnumDvd (Rat.num_ne_zero.mpr hr)
-  have hden : ridoutDenPart S r ≤ r.den := by
-    exact Nat.le_of_dvd r.pos (by simpa [ridoutDenPart] using hdenDvd)
+  obtain ⟨hnum, hden⟩ := ridout_parts_le S r hr
   calc
     ridoutNumPart S r * ridoutDenPart S r ≤ r.num.natAbs * r.den :=
       Nat.mul_le_mul hnum hden
@@ -272,11 +269,7 @@ private theorem ridout_num_le_den_sq (ξ ε : ℝ) (hε : 0 < ε)
   have habs := ridout_abs_rat_le ξ ε hε S r hr happrox
   have hnum : |(r.num : ℝ)| ≤ (r.den : ℝ) ^ 2 := by
     calc
-      |(r.num : ℝ)| = |(r : ℝ)| * r.den := by
-        rw [Rat.cast_def, abs_div, abs_of_pos (by positivity : (0 : ℝ) < r.den)]
-        field_simp
-      _ ≤ (|ξ| + 1) * r.den :=
-        mul_le_mul_of_nonneg_right habs (by positivity)
+      |(r.num : ℝ)| ≤ (|ξ| + 1) * r.den := ridout_abs_num_le r (|ξ| + 1) habs
       _ ≤ (r.den : ℝ) * r.den :=
         mul_le_mul_of_nonneg_right hlarge (by positivity)
       _ = (r.den : ℝ) ^ 2 := by ring
@@ -506,24 +499,18 @@ private theorem ridout_exists_core_bucket (ξ ε : ℝ) (hε : 0 < ε)
     rw [hpartsEq]
     rw [← hupperExp]
     exact hprod.2
-  have hbasic := ridout_basic_bounds ξ ε S r hr happrox
+  obtain ⟨hnumPart, hdenPart⟩ := ridout_parts_le S r hr
   have habs := ridout_abs_rat_le ξ ε hε S r hr happrox
   have hnumC : (r.num.natAbs : ℝ) ≤ (|ξ| + 1) * r.den := by
-    calc
-      (r.num.natAbs : ℝ) = |(r.num : ℝ)| := by
-        simp only [Nat.cast_natAbs, Int.cast_abs]
-      _ = |(r : ℝ)| * r.den := by
-        rw [Rat.cast_def, abs_div, abs_of_pos (by positivity : (0 : ℝ) < r.den)]
-        field_simp
-      _ ≤ (|ξ| + 1) * r.den :=
-        mul_le_mul_of_nonneg_right habs (by positivity)
+    simpa only [Nat.cast_natAbs, Int.cast_abs] using
+      ridout_abs_num_le r (|ξ| + 1) habs
   have hpartsC :
       ((ridoutNumPart S r * ridoutDenPart S r : ℕ) : ℝ) ≤
         (|ξ| + 1) * (r.den : ℝ) ^ 2 := by
     calc
       ((ridoutNumPart S r * ridoutDenPart S r : ℕ) : ℝ) ≤
           (r.num.natAbs : ℝ) * r.den := by
-        exact_mod_cast Nat.mul_le_mul hbasic.1 hbasic.2.1
+        exact_mod_cast Nat.mul_le_mul hnumPart hdenPart
       _ ≤ ((|ξ| + 1) * r.den) * r.den :=
         mul_le_mul_of_nonneg_right hnumC (by positivity)
       _ = (|ξ| + 1) * (r.den : ℝ) ^ 2 := by ring
@@ -575,27 +562,12 @@ private theorem ridout_exists_core_bucket (ξ ε : ℝ) (hε : 0 < ε)
   let a : ↥S → ℕ := fun i ↦ padicValInt i.1.1 r.num
   let b : ↥S → ℕ := fun i ↦ padicValNat i.1.1 r.den
   refine ⟨a, b, ?_, ?_, ?_, ?_⟩
-  · dsimp [a]
-    push_cast
-    apply Fintype.prod_dvd_of_coprime
-    · intro i j hij
-      have hpne : i.1.1 ≠ j.1.1 := fun h ↦
-        hij (Subtype.ext (Nat.Primes.coe_nat_injective h))
-      exact (Nat.coprime_pow_primes _ _ i.1.2 j.1.2 hpne).isCoprime
-    · intro i
-      exact padicValInt_dvd r.num
-  · dsimp [b]
-    exact_mod_cast (show
-      ((∏ i : ↥S, i.1.1 ^ padicValNat i.1.1 r.den : ℕ) : ℤ) ∣ (r.den : ℤ) by
-        push_cast
-        apply Fintype.prod_dvd_of_coprime
-        · intro i j hij
-          have hpne : i.1.1 ≠ j.1.1 := fun h ↦
-            hij (Subtype.ext (Nat.Primes.coe_nat_injective h))
-          exact (Nat.coprime_pow_primes _ _ i.1.2 j.1.2 hpne).isCoprime
-        · intro i
-          rw [Nat.padicValNat_def]
-          exact_mod_cast pow_multiplicity_dvd i.1.1 r.den)
+  · show ((∏ i : ↥S, i.1.1 ^ padicValInt i.1.1 r.num : ℕ) : ℤ) ∣ r.num
+    rw [Finset.prod_coe_sort S (fun q ↦ q.1 ^ padicValInt q.1 r.num)]
+    exact ridout_prime_power_product_dvd_int S r.num
+  · show (∏ i : ↥S, i.1.1 ^ padicValNat i.1.1 r.den) ∣ r.den
+    rw [Finset.prod_coe_sort S (fun q ↦ q.1 ^ padicValNat q.1 r.den)]
+    exact ridout_prime_power_product_dvd_nat S r.den
   · intro i
     exact (hk i).1
   · intro i

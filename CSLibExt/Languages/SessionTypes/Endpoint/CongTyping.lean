@@ -43,12 +43,8 @@ theorem HasType.par_assoc {n : Nat} {Δ : Context} {p q r : Proc}
 theorem HasType.par_assoc_reverse {n : Nat} {Δ : Context} {p q r : Proc}
     (h : HasType n Δ (.par p (.par q r))) :
     HasType n Δ (.par (.par p q) r) := by
-  obtain ⟨A, Γ, rfl, hd, hp, hqr⟩ := h.par_inv
-  obtain ⟨B, C, rfl, hbc, hq, hr⟩ := hqr.par_inv
-  obtain ⟨hab, hac⟩ := (Finmap.disjoint_union_right A B C).mp hd
-  rw [← Finmap.union_assoc]
-  exact HasType.par ((Finmap.disjoint_union_left A B C).mpr ⟨hac, hbc⟩)
-    (HasType.par hab hp hq) hr
+  -- p | (q | r) ~> (q | r) | p ~> q | (r | p) ~> (r | p) | q ~> r | (p | q) ~> (p | q) | r
+  exact h.par_comm.par_assoc.par_comm.par_assoc.par_comm
 
 /-- Adding a parallel nil allocates it no ownership; no active slot is dropped. -/
 theorem HasType.par_nil_intro {n : Nat} {Δ : Context} {p : Proc}

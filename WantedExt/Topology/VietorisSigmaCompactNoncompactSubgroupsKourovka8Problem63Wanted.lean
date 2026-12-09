@@ -28,7 +28,8 @@ namespace MathlibExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.63 (I. V.
-Protasov). UnsolvedMath record UM-00700512 (`KOU-8.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700512 (`KOU-8.63`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is a Hausdorff locally compact topological group. The `E`-topology on the closed subgroups is
 the Vietoris topology, with subbase `{H | H ⊆ U}` and `{H | H ∩ U ≠ ∅}`, `U` open (Protasov writes

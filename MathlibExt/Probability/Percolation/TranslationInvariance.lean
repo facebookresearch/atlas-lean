@@ -88,17 +88,16 @@ theorem mem_crossingEventFrom {y : Site d} {n : ℕ} {ω : ConfigSpace (Sym2 (Si
 theorem crossingEventFrom_origin (n : ℕ) :
     crossingEventFrom d (origin d) n = crossingEvent d n := rfl
 
+/-- For any predicate `P` on sites, the event that `x` is joined by an open path to some site
+satisfying `P` is measurable. -/
+private lemma measurableSet_setOf_connected_and (x : Site d) (P : Site d → Prop) :
+    MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | ∃ v, Connected d ω x v ∧ P v} := by
+  rw [ofPred_exists]
+  exact MeasurableSet.iUnion fun v => (measurableSet_connected x v).inter (.const (P v))
+
 theorem measurableSet_crossingEventFrom (y : Site d) (n : ℕ) :
-    MeasurableSet (crossingEventFrom d y n) := by
-  have hrw : crossingEventFrom d y n
-      = ⋃ v ∈ (box d (n - 1))ᶜ,
-          {ω : ConfigSpace (Sym2 (Site d)) | Connected d ω y v} := by
-    ext ω
-    simp only [mem_crossingEventFrom, Set.mem_iUnion, Set.mem_compl_iff, Set.mem_ofPred_eq]
-    exact ⟨fun ⟨v, hc, hv⟩ => ⟨v, hv, hc⟩, fun ⟨v, hv, hc⟩ => ⟨v, hc, hv⟩⟩
-  rw [hrw]
-  exact MeasurableSet.biUnion (Set.to_countable _)
-    (fun v _ => measurableSet_connected y v)
+    MeasurableSet (crossingEventFrom d y n) :=
+  measurableSet_setOf_connected_and y (· ∉ box d (n - 1))
 
 theorem crossingEventFrom_eq_preimage (y : Site d) (n : ℕ) :
     crossingEventFrom d y n
@@ -144,15 +143,9 @@ theorem crossProbFrom_le (p : ℝ≥0) (hp : p ≤ 1) (y : Site d) {L m n : ℕ}
   set μ := bernoulliProductMeasure (E := Sym2 (Site d)) p hp with hμ
   set g := Multiplicative.ofAdd (-y) with hg
   set B := {ω : ConfigSpace (Sym2 (Site d)) |
-      ∃ v, Connected d ω (origin d) v ∧ (v + y) ∉ box d (n - 1)} with hB
-  have hBmeas : MeasurableSet B := by
-    have hrw : B = ⋃ v ∈ {v : Site d | (v + y) ∉ box d (n - 1)},
-        {ω : ConfigSpace (Sym2 (Site d)) | Connected d ω (origin d) v} := by
-      ext ω; simp only [hB, Set.mem_ofPred_eq, Set.mem_iUnion]
-      exact ⟨fun ⟨v, hc, hv⟩ => ⟨v, hv, hc⟩, fun ⟨v, hv, hc⟩ => ⟨v, hc, hv⟩⟩
-    rw [hrw]
-    exact MeasurableSet.biUnion (Set.to_countable _)
-      (fun v _ => measurableSet_connected (origin d) v)
+      ∃ v, Connected d ω (origin d) v ∧ (v + y) ∉ box d (n - 1)}
+  have hBmeas : MeasurableSet B :=
+    measurableSet_setOf_connected_and (origin d) (fun v => v + y ∉ box d (n - 1))
   have hpres := (bernoulli_translationInvariant (E := Sym2 (Site d))
     (G := Multiplicative (Site d)) p hp) g
   have hstep1 : μ.real (crossingEventFrom d y n) = μ.real B := by

@@ -1,5 +1,11 @@
 # Valid Utility Games
 
+- [Profile](profile.md)
+- [Chosen](chosen.md)
+- [Chosen Without](chosen-without-2.md)
+- [Marginal Value](marginal-value-2.md)
+- [Predicates](predicates.md)
+- [Valid, basic, and monotone utility games](utility-game-predicates.md)
 - [Valid and basic utility games](valid-and-basic-utility-games.md)
 - [Vetta's competitive facility location game](vettas-competitive-facility-location-game.md)
 - [Price of anarchy at most 2 for monotone valid utility games](price-of-anarchy-at-most-2-for-monotone-valid-utility-games.md)

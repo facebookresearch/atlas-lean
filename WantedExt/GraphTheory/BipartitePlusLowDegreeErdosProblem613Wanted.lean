@@ -25,7 +25,8 @@ namespace MathlibExt.GraphTheory.BipartitePlusLowDegreeErdosProblem613Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #613, https://www.erdosproblems.com/613 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006951 (`EP-613`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006951 (`EP-613`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Graphs are finite, on `Fin m` for any `m`; the union is `G = B ⊔ D` with `B.IsBipartite` and every
 vertex of degree less than `n` in `D`. Equivalently the problem asks whether `r̂(K_{1,n}, 𝓕) =
