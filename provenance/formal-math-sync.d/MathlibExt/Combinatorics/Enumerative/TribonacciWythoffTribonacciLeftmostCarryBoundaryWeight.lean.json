@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TribonacciWythoffTribonacciLeftmostCarryBoundaryWeight.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5534fc0f09ee99b3617ceecef5b71367ecaf3439aee3fa15d7d7d89a57d95310", "rationale": "Moved `tribonacciImproperWeight` from WantedExt/Combinatorics/Enumerative/TribonacciWythoffWanted.lean when `tribonacciLeftmostCarry_boundary_weight` was proved, preserving their names, definitions and statements."}
+  ]
+}
