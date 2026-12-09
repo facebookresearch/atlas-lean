@@ -508,6 +508,198 @@ private theorem env_outer {own : Edge ι → Option ι} (h2 : P2 w own)
     rw [B_outer_ne hyi] at hz
     exact (hval z).trans_lt hz
 
+-- An inner step keeps the invariants and raises the total value.
+private theorem inner_step {own : Edge ι → Option ι} (hor : IsOrient own) (hefx : IsEFX w own)
+    (hK2 : K2 w own) {a : ι} {e : Edge ι} (he : e ∈ U own a) (hlt : w a (B own a) < w a {e}) :
+    IsOrient (inner own a e) ∧ IsEFX w (inner own a e) ∧ K2 w (inner own a e) ∧
+      Phi w own < Phi w (inner own a e) ∧ (Special w own → Special w (inner own a e)) := by
+  obtain ⟨hnone, hae⟩ := mem_U.1 he
+  have hval : ∀ z, w z (B own z) ≤ w z (B (inner own a e) z) := fun z => by
+    by_cases hz : z = a
+    · subst hz
+      rw [B_inner_self]
+      exact hlt.le
+    · rw [B_inner_ne hz hnone]
+  have henv := fun {y} (hy : Env w (inner own a e) y) => env_inner hw hirr hK2 he hlt hy
+  refine ⟨fun g c hg => ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [inner] at hg
+    by_cases h1 : g = e
+    · simp only [h1, ↓reduceIte, Option.some.injEq] at hg
+      subst hg
+      exact h1 ▸ hae
+    · simp only [h1, ↓reduceIte] at hg
+      by_cases h2 : own g = some a
+      · simp [h2] at hg
+      · simp only [h2, ↓reduceIte] at hg
+        exact hor g c hg
+  · refine efx_of_single hw fun b hb g hg => ?_
+    obtain ⟨hba, hb'⟩ := henv hb
+    rw [B_inner_ne hba hnone] at hg ⊢
+    obtain ⟨x, hxb, hB, -⟩ := env_single hw hirr hor hefx hb'
+    rw [hB] at hg ⊢
+    rw [mem_singleton.1 hg]
+    simp
+  · intro c f hf hltc x hx hxc
+    obtain ⟨hf1, hcf⟩ := mem_U.1 hf
+    obtain ⟨-, hf2⟩ := inner_eq_none.1 hf1
+    rcases hf2 with hfn | hfa
+    · obtain ⟨h1, h2⟩ := hK2 c f (mem_U.2 ⟨hfn, hcf⟩) ((hval c).trans_lt hltc) x hx hxc
+      exact ⟨h1.trans (hval x), fun h => h2 (henv h).2⟩
+    · have haf : a ∈ f.1 := hor f a hfa
+      have hfB : w a {f} ≤ w a (B own a) := hw a (singleton_subset_iff.2 (mem_B.2 hfa))
+      by_cases hca : c = a
+      · subst hca
+        rw [B_inner_self] at hltc
+        linarith
+      · have hxa : x = a := by
+          have := eq_edgeOf hca hcf haf
+          rw [this] at hx
+          simp only [edgeOf, Sym2.mem_iff] at hx
+          exact hx.resolve_left hxc
+        subst hxa
+        refine ⟨?_, fun h => (henv h).1 rfl⟩
+        rw [B_inner_self]
+        linarith
+  · exact Finset.sum_lt_sum (fun z _ => hval z) ⟨a, mem_univ _, by rw [B_inner_self]; exact hlt⟩
+  · rintro ⟨k, g, hkg, hk, hg⟩
+    by_cases hka : k = a
+    · refine ⟨a, e, B_inner_self own a e, fun h => (henv h).1 rfl, fun x hx h => ?_⟩
+      obtain ⟨hxa, hx'⟩ := henv h
+      exact (hK2 a e he hlt x hx hxa).2 hx'
+    · exact ⟨k, g, by rw [B_inner_ne hka hnone]; exact hkg, fun h => hk (henv h).2,
+        fun x hx h => hg x hx (henv h).2⟩
+
+-- An outer step from a state with property (2) keeps the invariants and raises the total value.
+private theorem outer_step {own : Edge ι → Option ι} (hor : IsOrient own) (hefx : IsEFX w own)
+    (h2 : P2 w own) {i : ι} (hi : Env w own i) (hlt : w i (B own i) < w i (U own i)) :
+    IsOrient (outer own i) ∧ IsEFX w (outer own i) ∧ K2 w (outer own i) ∧
+      Phi w own < Phi w (outer own i) ∧ (Special w own → Special w (outer own i)) := by
+  have hval : ∀ z, w z (B own z) ≤ w z (B (outer own i) z) := fun z => by
+    by_cases hz : z = i
+    · subst hz
+      rw [B_outer_self]
+      exact hlt.le
+    · rw [B_outer_ne hz]
+  have henv := fun {y} (hy : Env w (outer own i) y) => env_outer hw hirr h2 hlt hy
+  refine ⟨fun g c hg => ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [outer] at hg
+    by_cases h1 : g ∈ U own i
+    · simp only [h1, ↓reduceIte, Option.some.injEq] at hg
+      subst hg
+      exact (mem_U.1 h1).2
+    · simp only [h1, ↓reduceIte] at hg
+      by_cases h3 : own g = some i
+      · simp [h3] at hg
+      · simp only [h3, ↓reduceIte] at hg
+        exact hor g c hg
+  · refine efx_of_single hw fun b hb g hg => ?_
+    obtain ⟨hbi, hb'⟩ := henv hb
+    rw [B_outer_ne hbi] at hg ⊢
+    obtain ⟨x, hxb, hB, -⟩ := env_single hw hirr hor hefx hb'
+    rw [hB] at hg ⊢
+    rw [mem_singleton.1 hg]
+    simp
+  · intro c f hf hltc x hx hxc
+    obtain ⟨hf1, hcf⟩ := mem_U.1 hf
+    obtain ⟨-, hf2⟩ := outer_eq_none.1 hf1
+    rcases hf2 with hfn | hfi
+    · exact absurd ((h2 c f (mem_U.2 ⟨hfn, hcf⟩)).trans (hval c)) (not_le.2 hltc)
+    · have hif : i ∈ f.1 := hor f i hfi
+      have hfB : w i {f} ≤ w i (B own i) := hw i (singleton_subset_iff.2 (mem_B.2 hfi))
+      by_cases hci : c = i
+      · subst hci
+        rw [B_outer_self] at hltc
+        linarith
+      · have hxi : x = i := by
+          have := eq_edgeOf hci hcf hif
+          rw [this] at hx
+          simp only [edgeOf, Sym2.mem_iff] at hx
+          exact hx.resolve_left hxc
+        subst hxi
+        refine ⟨?_, fun h => (henv h).1 rfl⟩
+        rw [B_outer_self]
+        linarith
+  · exact Finset.sum_lt_sum (fun z _ => hval z) ⟨i, mem_univ _, by rw [B_outer_self]; exact hlt⟩
+  · rintro ⟨k, g, hkg, hk, hg⟩
+    have hki : k ≠ i := by
+      rintro rfl
+      exact hk hi
+    exact ⟨k, g, by rw [B_outer_ne hki]; exact hkg, fun h => hk (henv h).2,
+      fun x hx h => hg x hx (henv h).2⟩
+
+omit hw in
+-- The source's Claim 10: with properties (1)–(3), the special agent is safe for every envied
+-- agent, so property (4) holds.
+private theorem p4_of_special {own : Edge ι → Option ι} (h3 : P3 w own)
+    (hsp : Special w own) : P4 w own := by
+  obtain ⟨k, g, hkg, hk, hg⟩ := hsp
+  intro f _ hall
+  refine ⟨k, fun x hx => ⟨hk, ?_⟩⟩
+  have hxe := hall x hx
+  have hxg : x ∉ g.1 := fun h => hg x h hxe
+  calc w x (B own k ∪ U own x) = w x (U own x) := by
+        refine w_congr hirr x fun e hex => ?_
+        rw [hkg, mem_union, mem_singleton]
+        constructor
+        · rintro (rfl | h)
+          · exact absurd hex hxg
+          · exact h
+        · exact Or.inr
+    _ ≤ w x (B own x) := h3 x hxe
+
+-- From a state with the invariants and a special agent, a state of maximal total value among
+-- them has properties (1), (2) and (4).
+private theorem exists_final {own0 : Edge ι → Option ι} (hor : IsOrient own0)
+    (hefx : IsEFX w own0) (hK2 : K2 w own0) (hsp : Special w own0) :
+    ∃ own, IsOrient own ∧ IsEFX w own ∧ P2 w own ∧ P4 w own := by
+  classical
+  let S : Finset (Edge ι → Option ι) :=
+    univ.filter fun own => IsOrient own ∧ IsEFX w own ∧ K2 w own ∧ Special w own
+  obtain ⟨own, hmem, hmax⟩ := exists_max_image S (Phi w)
+    ⟨own0, mem_filter.2 ⟨mem_univ _, hor, hefx, hK2, hsp⟩⟩
+  obtain ⟨-, hor', hefx', hK2', hsp'⟩ := mem_filter.1 hmem
+  have h2 : P2 w own := by
+    by_contra h
+    simp only [P2, not_forall, not_le] at h
+    obtain ⟨a, e, he, hlt⟩ := h
+    obtain ⟨h1, h2, h3, h4, h5⟩ := inner_step hw hirr hor' hefx' hK2' he hlt
+    exact absurd (hmax _ (mem_filter.2 ⟨mem_univ _, h1, h2, h3, h5 hsp'⟩)) (not_le.2 h4)
+  have h3 : P3 w own := by
+    by_contra h
+    simp only [P3, not_forall, not_le] at h
+    obtain ⟨i, hi, hlt⟩ := h
+    obtain ⟨h1, h2', h3, h4, h5⟩ := outer_step hw hirr hor' hefx' h2 hi hlt
+    exact absurd (hmax _ (mem_filter.2 ⟨mem_univ _, h1, h2', h3, h5 hsp'⟩)) (not_le.2 h4)
+  exact ⟨own, hor', hefx', h2, p4_of_special hirr h3 hsp'⟩
+
+-- The source's Lemma 9: from an EFX orientation with property (2) but not (3), one round of
+-- Algorithm 2 reaches a state with the invariants and a special agent.
+private theorem special_of_not_p3 {own : Edge ι → Option ι} (hor : IsOrient own)
+    (hefx : IsEFX w own) (h2 : P2 w own) (h3 : ¬ P3 w own) :
+    ∃ own', IsOrient own' ∧ IsEFX w own' ∧ K2 w own' ∧ Special w own' := by
+  simp only [P3, not_forall, not_le] at h3
+  obtain ⟨i, hi, hlt⟩ := h3
+  obtain ⟨hor1, hefx1, hK21, -, -⟩ := outer_step hw hirr hor hefx h2 hi hlt
+  obtain ⟨m, hmi, hB, hm⟩ := env_single hw hirr hor hefx hi
+  set f := edgeOf m i hmi
+  have hfi : own f = some i := mem_B.1 (by rw [hB]; exact mem_singleton_self f)
+  have hfU : f ∈ U (outer own i) m := by
+    refine mem_U.2 ⟨outer_eq_none.2 ⟨fun h => ?_, Or.inr hfi⟩, by simp [f, edgeOf]⟩
+    rw [(mem_U.1 h).1] at hfi
+    cases hfi
+  have hlt' : w m (B (outer own i) m) < w m {f} := by
+    rw [B_outer_ne hmi]
+    exact hm
+  obtain ⟨hor2, hefx2, hK22, -, -⟩ := inner_step hw hirr hor1 hefx1 hK21 hfU hlt'
+  refine ⟨_, hor2, hefx2, hK22, m, f, B_inner_self _ m f,
+    fun h => (env_inner hw hirr hK21 hfU hlt' h).1 rfl, fun x hx h => ?_⟩
+  obtain ⟨hxm, hx'⟩ := env_inner hw hirr hK21 hfU hlt' h
+  have hxi : x = i := by
+    simp only [f, edgeOf, Sym2.mem_iff] at hx
+    exact hx.resolve_left hxm
+  subst hxi
+  exact (env_outer hw hirr h2 hlt hx').1 rfl
+
 end Steps
 
 end Core
