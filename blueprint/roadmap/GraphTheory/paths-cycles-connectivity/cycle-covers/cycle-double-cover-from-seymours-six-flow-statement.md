@@ -5,7 +5,7 @@ Assume every finite bridgeless loopless multigraph admits an integer flow with $
 ## Depends on
 
 - [Circuits and double covers of finite loopless multigraphs](loopless-multigraph-circuit-cover.md)
-- [Cubic expansion and finite group flows](cubic-expansion-and-finite-group-flows.md)
+- [Rotation systems and cubic expansion of a loopless multigraph](rotation-systems-and-cubic-expansion.md)
 
 ## Proof depends on
 

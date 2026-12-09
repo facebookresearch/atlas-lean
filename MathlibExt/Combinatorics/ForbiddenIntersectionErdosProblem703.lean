@@ -27,7 +27,7 @@ that for all `εn < r < (1/2 - ε) n` we have `T(n, r) < (2 - δ)^n`?
 The Frankl–Rödl theorem gives an exponential bound for families avoiding one intersection size.
 
 Source: T. F. Bloom, Erdős Problems, Problem #703, https://www.erdosproblems.com/703 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006986 (`EP-703`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006986 (`EP-703`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `T(n, r) < (2 - δ)^n` is stated as: every family with the property has fewer than `(2 - δ)^n`
 members. The condition is read literally for all `A, B ∈ 𝓕` (including `A = B`); with distinct pairs

@@ -16,6 +16,8 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsBipReadabilityLeStrictP4NumberOfIsC4Free
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipOverlapLabelingLtOfFinite
+public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardReadabilityLtDivLog
+public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipReadabilityLtDivLog
 
 /-!
 # Readability of trees, `C₄`-free graphs and almost all graphs
@@ -36,8 +38,12 @@ digraphs*, arXiv:1504.04616 (2015), about the readability of bipartite graphs an
   `c > 0` (Theorem 4.1; the digraph case, `tendsto_card_overlapLabeling_lt_of_finite`, is
   proved in
   `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite`,
-  and `tendsto_card_bipOverlapLabeling_lt_of_finite` is proved in
-  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipOverlapLabelingLtOfFinite`).
+  `tendsto_card_bipOverlapLabeling_lt_of_finite` is proved in
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipOverlapLabelingLtOfFinite`,
+  `tendsto_card_readability_lt_div_log` is proved in
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardReadabilityLtDivLog`,
+  and `tendsto_card_bipReadability_lt_div_log` is proved in
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipReadabilityLtDivLog`).
   A graph is a relation `Fin n → Fin n → Prop`, so there are `2 ^ (n ^ 2)` of them.
 -/
 
@@ -58,28 +64,5 @@ digraphs*, arXiv:1504.04616 (2015), Theorem 3.1 and Lemma 3.3. -/
 public theorem_wanted bipReadability_le_p4Number_of_isTree {S P : Type u} [Finite S]
     [Finite P] (R : S → P → Prop) (hT : (bipGraph R).IsTree) :
     bipReadability R ≤ p4Number R
-
-/-- **Almost all bipartite graphs have large readability.**
-There is `c > 0` such that the fraction of relations `G : Fin n → Fin n → Prop` with
-`bipReadability G < c n / log n` tends to `0` as `n → ∞`.
-
-Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
-digraphs*, arXiv:1504.04616 (2015), Theorem 4.1 (proof in Section 4.1 and Appendix A.4). -/
-public theorem_wanted tendsto_card_bipReadability_lt_div_log :
-    ∃ c : ℝ, 0 < c ∧ Tendsto (fun n : ℕ =>
-      (Nat.card {G : Fin n → Fin n → Prop // (bipReadability G : ℝ) < c * n / Real.log n} : ℝ) /
-        2 ^ (n ^ 2)) atTop (𝓝 0)
-
-/-- **Almost all digraphs have large readability.**
-There is `c > 0` such that the fraction of relations `G : Fin n → Fin n → Prop` whose digraph
-`⟨G⟩` has `readability ⟨G⟩ < c n / log n` tends to `0` as `n → ∞`.
-
-Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
-digraphs*, arXiv:1504.04616 (2015), Theorem 4.1 (proof in Section 4.1 and Appendix A.4). -/
-public theorem_wanted tendsto_card_readability_lt_div_log :
-    ∃ c : ℝ, 0 < c ∧ Tendsto (fun n : ℕ =>
-      (Nat.card {G : Fin n → Fin n → Prop //
-        (readability (⟨G⟩ : Digraph (Fin n)) : ℝ) < c * n / Real.log n} : ℝ) /
-        2 ^ (n ^ 2)) atTop (𝓝 0)
 
 end MathlibExt.Combinatorics.Digraph.OverlapReadability
