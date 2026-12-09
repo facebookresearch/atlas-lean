@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.GameTheory.StablePaths
 import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
-import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.FinCases
 
@@ -63,7 +63,7 @@ two instances.
   IEEE/ACM Transactions on Networking 10 (2002), 232–243.
 -/
 
-public section
+@[expose] public section
 
 namespace MathlibExt.GameTheory.StablePaths
 
