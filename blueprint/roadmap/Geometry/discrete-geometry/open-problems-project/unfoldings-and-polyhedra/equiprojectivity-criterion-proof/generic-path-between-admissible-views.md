@@ -12,7 +12,9 @@ For a full-dimensional convex polytope in $\mathbb R^3$, two admissible unit pro
 - A path between points off a finite collection of great circles can avoid their pairwise intersection points and meet the circles transversely at finitely many points.
 - At a point of a single circle, a sufficiently small segment of the path can use the arc normal to that circle and no other circle.
 
-Use a piecewise smooth path with finitely many transverse crossings and no crossing at a circle intersection. For example, perturb a path made of finitely many great-circle arcs, moving any intermediate endpoints off the given circles and avoiding the finitely many intersections of distinct circles. This leaves only single-circle crossings. Around each crossing use a small neighborhood not meeting any other circle and replace the path locally by one crossing along the normal arc. Between successive crossings, the signs of the dot products with all facet normals stay fixed. This connects view directions; it does not assert that projection sides move continuously through the excluded directions.
+## Expansion
+
+A good expansion states Hasan and Lubiw’s Lemma 3.1 for admissible endpoints, distinguishes one facet from two parallel facets, and specifies the local orthogonal crossing condition.
 
 ## Sources
 
