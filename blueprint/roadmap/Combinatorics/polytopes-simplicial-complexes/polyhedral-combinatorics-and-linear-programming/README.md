@@ -2,7 +2,7 @@
 
 Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl decompositions, Meyer's integer hull theorem, simplex pivoting and Bland's anti-cycling rule, total unimodularity, Hilbert bases and TDI, Chvátal–Gomory closures and finite rank, separation–optimization equivalence, and the worked $K_3$/$C_4$ matching-polytope capstone.
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [Recession cone and lineality space of an H-polyhedron](polyhedral-cone-and-recession-cone.md)
 - [Fourier–Motzkin elimination](fourier-motzkin-elimination.md)
 - [Farkas–Minkowski–Weyl theorem for cones](farkas-minkowski-weyl-cone-theorem.md)
 - [Minkowski–Weyl decomposition theorem for polyhedra](minkowski-weyl-polyhedron-decomposition.md)
@@ -25,12 +25,13 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Is Feasible Basis](is-feasible-basis.md)
 - [Is Nondegenerate Basis](is-nondegenerate-basis.md)
 - [Is Leaving Index](is-leaving-index.md)
+- [Polyhedra and cones: basic definitions](polyhedra-and-cones-basic-definitions/README.md)
 
 ## Related topics
 
 - [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): Farkas alternatives, weak and strong linear programming duality, and basic feasible solutions.
-- [Total dual integrality](../../../Geometry/convex-geometry/total-dual-integrality/README.md): totally dual integral systems and the Edmonds–Giles integrality theorem.
-- [Integer programming](../../../Geometry/convex-geometry/integer-programming/README.md): branch and bound and single-cut Chvátal–Gomory validity.
+- [Total dual integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/README.md): totally dual integral systems and the Edmonds–Giles integrality theorem.
+- [Integer programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/README.md): branch and bound and single-cut Chvátal–Gomory validity.
 - [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): central-cut volume reduction and geometric point finding.
 - [Matching polytope](../../../GraphTheory/matchings-and-flows/matching-polytope/README.md): Edmonds' odd-set description of the matching and perfect matching polytopes.
 - [Linear programming and flows](../../../ComputerScience/graph-algorithms/linear-programming-and-flows/README.md): algorithmic simplex and minimum-cost flow overview.
