@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPhiDisse
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionRatioFourOne
+public import MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionCube
 
 /-!
 # Congruences for `spt2‾(n)` (statements)
@@ -28,6 +29,8 @@ stated with `f_k = (q^k;q^k)_∞ = qPochhammerInfRaw (q^k) (q^k)` for complex `�
 Ramanujan's `ψ(q) = f_2^2/f_1`, `ψ(-q) = f_1 f_4/f_2`, `φ(-q) = f_1^2/f_2` substituted.
 The dissection `qPochhammer_three_dissection_ratio_four_one` is proved in
 `MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionRatioFourOne`.
+The dissection `qPochhammer_three_dissection_cube` is proved in
+`MathlibExt.NumberTheory.OverpartitionSpt2CongruencesQPochhammerThreeDissectionCube`.
 -/
 
 namespace MetaMathlibExt
@@ -139,30 +142,6 @@ public theorem_wanted overpartitionSpt2_prime_congruence
     (p k m : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p)
     (hp8 : p % 8 = 5 ∨ p % 8 = 7) (hm : ¬p ∣ m) :
     overpartitionSpt2 (32 * p ^ (2 * k + 1) * m + 24 * p ^ (2 * k + 2)) % 4 = 0
-
-/--
-**The 3-dissection of $f_1^3$ for complex $q$.** Let $q$ be a complex number with $|q| < 1$, and
-for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{m \ge 1} (1 - q^{km})$ be the raw infinite
-q-Pochhammer product with $a = q^k$ and base $q^k$. Then
-
-$$
-f_1^3 = \frac{f_6 f_9^6}{f_3 f_{18}^3} + 4 q^3 \frac{f_3^2 f_{18}^6}{f_6^2 f_9^3} - 3 q f_9^3.
-$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2.
--/
-public theorem_wanted qPochhammer_three_dissection_cube (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw q q ^ 3 =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 6 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 3) +
-      4 * q ^ 3 * qPochhammerInfRaw (q ^ 3) (q ^ 3) ^ 2 *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 6 /
-        (qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 2 *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 3) -
-      3 * q * qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 3
 
 end
 

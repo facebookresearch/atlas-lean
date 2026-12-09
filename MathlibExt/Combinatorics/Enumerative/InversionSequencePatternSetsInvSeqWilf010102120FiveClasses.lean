@@ -62,7 +62,7 @@ private theorem allowed_iff (asc : Bool) (mode : Fin 3) (x y z : ℕ) :
   · exact allowed_iff_1 asc x y z
   · exact allowed_iff_2 asc x y z
 
-private def Bound (l : List ℕ) : Prop := ∀ i (hi : i < l.length), l[i] ≤ i
+open invSeq_wilf_000_010_100_120_101_110 (IsInversion)
 
 private def Valid (asc : Bool) (mode : Fin 3) (a : ℕ) (r : List ℕ) : Prop :=
   (∀ x ∈ r, x ≤ a) ∧ (a :: r).Triplewise (Allowed asc mode)
@@ -133,7 +133,7 @@ private theorem join (asc : Bool) (mode : Fin 3) (p : List ℕ) (a : ℕ) (r : L
     fin_cases mode <;> cases asc <;> simp [Allowed] <;> omega
 
 private theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
-    (hb : Bound (p ++ a :: r)) : Bound p ∧ a ≤ p.length := by
+    (hb : IsInversion (p ++ a :: r)) : IsInversion p ∧ a ≤ p.length := by
   constructor
   · intro i hi
     have h := hb i (by simp; omega)
@@ -141,8 +141,8 @@ private theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
     exact h
   · simpa using hb p.length (by simp)
 
-private theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : Bound p)
-    (ha : a ≤ p.length) (hr : ∀ x ∈ r, x ≤ a) : Bound (p ++ a :: r) := by
+private theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : IsInversion p)
+    (ha : a ≤ p.length) (hr : ∀ x ∈ r, x ≤ a) : IsInversion (p ++ a :: r) := by
   intro i hi
   by_cases hip : i < p.length
   · simpa [List.getElem_append_left hip] using hp i hip
@@ -179,7 +179,7 @@ private theorem changeTail_join (f : ℕ → List ℕ → List ℕ) (p : List �
   simp
 
 private abbrev Words (asc : Bool) (mode : Fin 3) (n : ℕ) :=
-  {l : List ℕ // l.Triplewise (Allowed asc mode) ∧ Bound l ∧ l.length = n}
+  {l : List ℕ // l.Triplewise (Allowed asc mode) ∧ IsInversion l ∧ l.length = n}
 
 private theorem indexed_iff (asc : Bool) (mode : Fin 3) {n : ℕ} (e : Fin n → ℕ) :
     (∀ p ∈ patterns asc mode, ¬ InvSeqContainsPattern e p) ↔
@@ -201,8 +201,8 @@ private theorem indexed_iff (asc : Bool) (mode : Fin 3) {n : ℕ} (e : Fin n →
 private noncomputable def indexedEquiv (asc : Bool) (mode : Fin 3) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ patterns asc mode,
       ¬ InvSeqContainsPattern e p} ≃ Words asc mode n := by
-  have bound (e : Fin n → ℕ) : Bound (List.ofFn e) ↔ ∀ i, e i ≤ i := by
-    simp [Bound, Fin.forall_iff]
+  have bound (e : Fin n → ℕ) : IsInversion (List.ofFn e) ↔ ∀ i, e i ≤ i := by
+    simp [IsInversion, Fin.forall_iff]
   refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (indexed_iff asc mode e.1).mp e.2.2,
     (bound e.1).mpr e.2.1, List.length_ofFn⟩) ⟨?_, ?_⟩
   · exact fun _ _ h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h))
@@ -220,12 +220,12 @@ private structure TailMap (f : ℕ → List ℕ → List ℕ) (asc : Bool) (mode
 
 private theorem changeTail_data (f : ℕ → List ℕ → List ℕ) (asc : Bool) (mode : Fin 3)
     (asc' : Bool) (mode' : Fin 3) (hf : TailMap f asc mode asc' mode')
-    (l : List ℕ) (ht : l.Triplewise (Allowed asc mode)) (hb : Bound l) :
-    (changeTail f l).Triplewise (Allowed asc' mode') ∧ Bound (changeTail f l) ∧
+    (l : List ℕ) (ht : l.Triplewise (Allowed asc mode)) (hb : IsInversion l) :
+    (changeTail f l).Triplewise (Allowed asc' mode') ∧ IsInversion (changeTail f l) ∧
       (changeTail f l).length = l.length := by
   by_cases hl : 0 < l.length
   · obtain ⟨p, a, r, heq, hp, hr, hsort, hsep⟩ := decompose asc mode l ht hl
-    have hb' : Bound (p ++ a :: r) := heq ▸ hb
+    have hb' : IsInversion (p ++ a :: r) := heq ▸ hb
     rw [heq, changeTail_join f p a r hp hr.1]
     have hout := hf.valid a r hr
     have hsep' : ∀ x ∈ p, ∀ y ∈ f a r, x < y := by
@@ -238,7 +238,7 @@ private theorem changeTail_data (f : ℕ → List ℕ → List ℕ) (asc : Bool)
       by simp [hf.length a r hr]⟩
   · have he : l = [] := List.length_eq_zero_iff.mp (by omega)
     subst l
-    simp [changeTail, Bound]
+    simp [changeTail, IsInversion]
 
 private theorem changeTail_inverse (f g : ℕ → List ℕ → List ℕ) (asc : Bool)
     (mode : Fin 3) (asc' : Bool) (mode' : Fin 3) (hf : TailMap f asc mode asc' mode')

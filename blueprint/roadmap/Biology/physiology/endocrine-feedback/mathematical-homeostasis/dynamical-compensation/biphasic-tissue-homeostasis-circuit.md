@@ -11,37 +11,13 @@ where $Z\ge0$ is the cell mass, $y>0$ the input, $\lambda_+$ and $\lambda_-$ the
 - *monophasic*: $\lambda_+(y)=y/10$ and $\lambda_-(y)=0.5$;
 - *biphasic*: $\lambda_+(y)=\dfrac{4.8}{1+(7/y)^5}$ and $\lambda_-(y)=\dfrac{6}{1+(8/y)^5}+0.1$;
 
-with $M=25$ and $\mu=0.25$. Solutions start with $Z(0)\ge0$ and $y(0)>0$. A *sensing mutant* with a $k$-fold misreading of $y$, $k>0$, is a second population with
+with $M=25$ and $\mu=0.25$. Solutions are taken on an interval $[0,T]$, $T>0$, with one-sided derivatives at its ends, and have $Z\ge0$ and $y>0$ throughout, including at $t=0$. A *sensing mutant* with a $k$-fold misreading of $y$, $k>0$, is a second population, of mass $Z_{mut}\ge0$, with
 
 $$\dot Z_{mut}=Z_{mut}\,\lambda(ky),\qquad \dot y=\mu\bigl(M-(Z+Z_{mut})y\bigr).$$
 
 ## Remarks
 
-Background from the source, not part of the definition.
-
-In the biphasic instance, net growth is negative at low and high $y$ and positive in between. From simulations of these instances, the source argues that such control eliminates mutants that misread $y$ strongly, while mutants with a mild misreading can still have a growth advantage; no general result of this kind is stated here.
-
-Here the cells increase the removal of $y$, so steady states with $Z>0$ satisfy $\lambda(y_{st})=0$ and $Z_{st}y_{st}=M$.
-
-In the monophasic instance $\lambda$ is increasing in $y$.
-
-In the biphasic instance $\lambda$ is negative at low and high $y$ and positive in between; the source states that this biphasic curve crosses zero twice, with the stable steady state at $y=y_{ST}$ and an unstable fixed point at $y_{UST}>y_{ST}$.
-
-## Context
-
-The source simulated a fourfold sensing mutant, $k=4$, which takes over the monophasic instance and is eliminated from the biphasic one. From these simulations and the shape of the biphasic growth curve, it argues that biphasic control avoids invasion by mutants with strong activation or inactivation of sensing, that mutants whose misread level of the normal signal $y_{ST}$ lies between $y_{ST}$ and $y_{UST}$ have a growth advantage, and that selection is frequency-dependent: a mutant that arises at high enough frequency can shift $y$ to a level that it misreads as $y_{ST}$. Its simulations show a second, unstable steady state and collapse toward $Z=0$ for some initial conditions with small $Z$ or large $y$; it proposes this tradeoff as a mechanism behind glucotoxicity in pancreatic $\beta$ cells. These are simulation findings and interpretations for the simulated instances, not theorems for other rates or parameters.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This page is a definition with the source's simulated instances. The source describes the biphasic class qualitatively (the growth rate increasing at low and decreasing at high $y$) and gives no general definition beyond these instances, so no general biphasic class is defined here. The biphasic rates are defined for $y>0$; the conditions $y(0)>0$ and $k>0$ are taken here.
+The source's claims beyond the statement above. After Eq. (12) (Materials and Methods): "This equation means that Z increases the degradation rate of y, and at steady state, we get $Z_{st} y_{st} = M$." On the biphasic circuit (Results): "The biphasic response curve crosses zero twice and therefore introduces a new unstable fixed point, denoted by a white circle in Fig 1 E and F. The stable fixed point (full black circle) still exists, and the circuit can maintain the cell concentration constant in the face of small fluctuations around this fixed point." In the legend of Figure 1, of a mutant with a strong activation of the sensing of $y$: in the monophasic circuit, "This mutant has a selective advantage and takes over the population"; in the biphasic circuit, "This mutant has a selective disadvantage and is thus eliminated." (Results): "Thus, mutants with strong inactivation (or strong activation) in the response to y have a fitness disadvantage (Fig 1 H)."
 
 ## Sources
 

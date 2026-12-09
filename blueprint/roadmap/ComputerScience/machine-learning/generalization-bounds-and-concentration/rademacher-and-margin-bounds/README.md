@@ -11,3 +11,5 @@
 - [Rademacher complexity of VC classes without a logarithmic factor](rademacher-complexity-of-vc-classes-by-chaining.md)
 - [Uniform-in-margin bounds for convex combinations of base classifiers](convex-hull-uniform-margin-bounds.md)
 - [Margin generalization bounds for AdaBoost independent of the number of rounds](adaboost-uniform-margin-generalization-bound.md)
+- [Localized Rademacher complexities and fast rates](localized-rademacher-and-fast-rates/README.md)
+- [Small-ball method and minimax aggregation](small-ball-and-aggregation/README.md)
