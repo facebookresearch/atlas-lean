@@ -12,6 +12,7 @@ import subprocess
 import re
 import tempfile
 import time
+import sys
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -126,9 +127,202 @@ class Fixture(unittest.TestCase):
         self.assertTrue(any(text in line for line in lines), f"{text!r} not among {level}s {lines}")
 
 
+class GraphFolder(Fixture):
+    """The wiki's move from blueprint/ to graph/ (scripts/graph/graph_folder.py): the check names every path in the
+    head's folder and reads the base in it, so that the move is the rename of one folder and changes no page."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.addCleanup(check_pages.use_folder, check_pages.VAULT.rstrip("/"))
+        # The base before the move has blueprint/, whichever folder the fixture wrote its wiki in: the move's sweep
+        # rewrites the fixtures' paths to graph/.
+        if (self.repo.root / "graph").is_dir():
+            self.repo.git("mv", "graph", "blueprint")
+            self.base = self.repo.commit({}, "the wiki before the move")
+
+    def moved(self, files: dict[str, str | None] | None = None) -> str:
+        self.repo.git("mv", "blueprint", "graph")
+        return self.repo.commit(files or {}, "move")
+
+    def checked(self, head: str, base: str | None = None) -> check_pages.Check:
+        with patch.object(wiki, "ROOT", self.repo.root):
+            found = check_pages.Check(check_pages.Git(self.repo.root), base or self.base, head, None)
+            found.run()
+        self.assertEqual([finding.line() for finding in found.findings if finding.check == "internal"], [])
+        return found
+
+    def test_the_move_alone_is_a_rename_and_changes_nothing(self) -> None:
+        head = self.moved()
+        # Git, comparing the two commits as they are, finds every file of the folder renamed, and nothing else.
+        status = self.repo.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", self.base, head).splitlines()
+        self.assertEqual(len(status), len([path for path in BASE if path.startswith(("blueprint/", "graph/"))]))
+        self.assertTrue(all(line.startswith("R100\tblueprint/") for line in status), status)
+        # The check reads the base in the head's folder: no page, row or ledger row changes.
+        check = self.checked(head)
+        self.assertEqual((check_pages.VAULT, check_pages.ROADMAP), ("graph/", "graph/roadmap/"))
+        self.assertEqual(check.changes, [])
+        self.assertEqual(check.findings, [])
+        self.assertEqual(check.counted["pages"], 0)
+        self.assertEqual(sorted(check.base.entries), sorted(check.head.entries))
+        self.assertIn("graph/roadmap/Algebra/b.md", check.head.entries)
+        # As the command says it, from the repository.
+        out = io.StringIO()
+        with patch.object(wiki, "ROOT", self.repo.root), patch.object(check_pages, "ROOT", self.repo.root), \
+                redirect_stdout(out):
+            status = check_pages.main(["--base", self.base, "--head", head])
+        self.assertEqual(status, 0, out.getvalue())
+        self.assertIn("0 pages", out.getvalue())
+
+    def test_a_change_made_with_the_move_is_found_in_the_head_s_folder(self) -> None:
+        head = self.moved({"graph/roadmap/Algebra/b.md": "# B\n\nSee [C](c.md).\n\n## A section\n"})
+        check = self.checked(head)
+        self.assertEqual(check.changes, [("M", "graph/roadmap/Algebra/b.md", "graph/roadmap/Algebra/b.md")])
+        self.assertFound(check.findings, "links", "links 'c.md' to graph/roadmap/Algebra/c.md, which the head")
+        self.assertFalse([finding for finding in check.findings if "blueprint/" in finding.line()], check.findings)
+
+    def test_a_page_moved_with_the_move_needs_its_ledger_row_as_before(self) -> None:
+        self.repo.git("mv", "blueprint", "graph")
+        self.repo.move("graph/roadmap/Algebra/groups/g.md", "graph/roadmap/Algebra/groups/sub/g.md")
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/sub/README.md": "# Sub\n\n- [G](g.md)\n",
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\n- [Sub](sub/README.md)\n",
+            "graph/links/Algebra.jsonl": (BASE.get("blueprint/links/Algebra.jsonl")
+                                          or BASE["graph/links/Algebra.jsonl"]).replace(
+                "Algebra/groups/g.md", "Algebra/groups/sub/g.md") + row("Algebra/groups/sub/README.md", af(7)) + "\n",
+            "scripts/card-moves.d/20261201T000000Z-sub.jsonl": json.dumps(
+                {"page": "Algebra/groups/g", "to": "Algebra/groups/sub/g", "article_id": af(6)}) + "\n"})
+        check = self.checked(head)
+        self.assertIn(("R", "graph/roadmap/Algebra/groups/g.md", "graph/roadmap/Algebra/groups/sub/g.md"),
+                      check.changes)
+        self.assertFound(check.findings, "links", "links '../b.md' to graph/roadmap/Algebra/groups/b.md")
+        self.assertFound(check.findings, "links", "the page moved from graph/roadmap/Algebra/groups/g.md")
+
+    def test_both_commits_after_the_move_are_read_in_graph(self) -> None:
+        base = self.moved()
+        head = self.repo.commit({"graph/roadmap/Algebra/b.md": "# B\n\nSee [C](c.md).\n\n## A section\n"})
+        check = self.checked(head, base)
+        self.assertEqual(check.changes, [("M", "graph/roadmap/Algebra/b.md", "graph/roadmap/Algebra/b.md")])
+        self.assertFound(check.findings, "links", "links 'c.md' to graph/roadmap/Algebra/c.md, which the head")
+
+    def test_a_head_with_both_folders_cannot_be_checked(self) -> None:
+        head = self.moved({"blueprint/roadmap/Algebra/new.md": "# New\n"})
+        with patch.object(wiki, "ROOT", self.repo.root), self.assertRaises(check_pages.graph_folder.FolderError):
+            check_pages.Check(check_pages.Git(self.repo.root), self.base, head, None)
+        # Only a links file left under blueprint/ by a pull request made before the move: both folders as well.
+        head = self.moved({"blueprint/links/B.jsonl": "{}\n"})
+        with patch.object(wiki, "ROOT", self.repo.root), \
+                self.assertRaisesRegex(check_pages.graph_folder.FolderError, "has both graph/ and blueprint/"):
+            check_pages.Check(check_pages.Git(self.repo.root), self.base, head, None)
+
+
+class NoCleanPassOnAWrongRoot(unittest.TestCase):
+    """check_pages, sync_wiki and graph_batch, run by their paths in scripts/graph/ and through the shims at the old
+    paths, refuse a tree with no roadmap, or a checkout whose layout is not the data's (scripts of one layout laid
+    over data of the other), loudly, rather than report "0 pages" or "in step"."""
+
+    MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/generate_wiki.py", "graph/graph_batch.py",
+               "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py",
+               "website/check_blueprint_site.py", "landing/merged_list.py",
+               "check_pages.py", "sync_wiki.py", "graph_batch.py")
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="wrong-root-test-")).resolve()
+        self.addCleanup(shutil.rmtree, self.root)
+        scripts = Path(check_pages.__file__).resolve().parents[1]
+        for name in self.MODULES:
+            (self.root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(scripts / name, self.root / "scripts" / name)
+        (self.root / "website").mkdir()
+        shutil.copyfile(scripts.parent / "website" / "mkdocs.yml", self.root / "website" / "mkdocs.yml")
+        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\nwebsite/\n")
+        self.git("init", "-q", "-b", "main")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, files: dict[str, str]) -> str:
+        for path, text in files.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", "commit")
+        return self.git("rev-parse", "HEAD")
+
+    def run_tool(self, *argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, *argv], cwd=self.root, capture_output=True, text=True,
+                              env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+
+    def refused(self, base: str, message: str) -> None:
+        for path in ("scripts/graph/check_pages.py", "scripts/check_pages.py"):
+            with self.subTest(path=path):
+                ran = self.run_tool(path, "--base", base, "--head", "HEAD")
+                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+                self.assertIn(message, ran.stderr)
+                self.assertNotIn("0 pages", ran.stdout)
+        for path in ("scripts/graph/sync_wiki.py", "scripts/sync_wiki.py"):
+            with self.subTest(path=path):
+                ran = self.run_tool(path, "declarations", "--base", base, "--check")
+                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+                self.assertIn(message, ran.stderr)
+                self.assertNotIn("In step: yes", ran.stdout)
+        for path in ("scripts/graph/graph_batch.py", "scripts/graph_batch.py"):
+            with self.subTest(path=path):
+                ran = self.run_tool(path, "base")
+                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+                self.assertIn(message, ran.stderr)
+
+    def test_a_head_with_a_file_left_under_blueprint_after_the_move_is_refused(self) -> None:
+        # A pull request made before the move adds a links file under blueprint/ and merges after it: the head has both
+        # folders, refused by every tool, never read as graph/ with the leftover silently unread (graph_folder).
+        files = {"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": "",
+                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
+        base = self.commit(files)
+        self.git("mv", "blueprint", "graph")
+        self.commit({"blueprint/links/B.jsonl": "{}\n"})
+        self.refused(base, "has both graph/ and blueprint/")
+
+    def test_a_tree_with_no_roadmap_is_refused(self) -> None:
+        base = self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n", "scripts/../README.md": "x\n"})
+        self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n\ntheorem u : True := trivial\n"})
+        self.refused(base, "has neither graph/roadmap nor blueprint/roadmap")
+
+    def test_a_base_with_no_roadmap_is_refused(self) -> None:
+        # The library fails closed (graph_folder.at, through laid_out): a base with neither folder is no empty wiki.
+        base = self.commit({"MathlibExt/Basic.lean": "theorem t : True := trivial\n"})
+        self.commit({"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": ""})
+        message = f"the commit {base} has neither graph/roadmap nor blueprint/roadmap"
+        for argv in (("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD"),
+                     ("scripts/check_pages.py", "--base", base, "--head", "HEAD"),
+                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check"),
+                     ("scripts/sync_wiki.py", "declarations", "--base", base, "--check")):
+            with self.subTest(argv=argv):
+                ran = self.run_tool(*argv)
+                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+                self.assertIn(message, ran.stderr)
+                self.assertNotIn("In step: yes", ran.stdout)
+                self.assertNotIn("0 pages", ran.stdout)
+
+    def test_a_checkout_in_another_layout_than_its_data_is_refused(self) -> None:
+        files = {"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": "",
+                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n"}
+        base = self.commit(files)
+        self.git("mv", "blueprint", "graph")
+        self.commit({})
+        # The data back in blueprint/ on disk while HEAD has graph/: the layouts differ.
+        self.git("mv", "graph", "blueprint")
+        self.refused(base, "different layouts")
+        # And the page check run from a checkout in blueprint/ on a head in graph/.
+        self.git("reset", "-q", "--hard", base)
+        ran = self.run_tool("scripts/graph/check_pages.py", "--base", base, "--head", "main@{1}")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn("different layouts", ran.stderr)
+
+
 class Imports(unittest.TestCase):
     def test_every_name_the_check_imports_is_still_there(self) -> None:
-        modules = {"sync_wiki": sync, "graph_batch": graph_batch, "generate_wiki": wiki, "card_moves": card_moves}
+        modules = {"sync_wiki": sync, "graph_batch": graph_batch, "generate_wiki": wiki, "card_moves": card_moves,
+                   "graph_folder": check_pages.graph_folder}
         for module, names in check_pages.IMPORTED.items():
             found = modules.get(module) or importlib.import_module(module)
             for name in names:

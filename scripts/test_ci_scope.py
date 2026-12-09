@@ -28,6 +28,10 @@ import ci_scope  # noqa: E402
 SKIPPED = [
     "blueprint/roadmap/Algebra/README.md",
     "blueprint/links/Algebra.jsonl",
+    # The wiki's folder after its move.
+    "graph/roadmap/Algebra/README.md",
+    "graph/links/Algebra.jsonl",
+    "graph/README.md",
     "scripts/taxonomy.json",
     "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
@@ -64,6 +68,9 @@ BUILT = [
     "README.MD",
     "blueprint",
     "Blueprint/links/Algebra.jsonl",
+    "graph",
+    "Graph/links/Algebra.jsonl",
+    "scripts/graph/graph_folder.py",
     "v1/Atlas.lean",
 ]
 
@@ -84,6 +91,7 @@ TOOL_TESTS = [
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
     "scripts/metrics test_pipeline_health.py",
+    "scripts/graph test_graph_folder.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]

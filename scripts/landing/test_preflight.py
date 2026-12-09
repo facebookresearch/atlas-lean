@@ -736,6 +736,10 @@ class CheckCodeTests(unittest.TestCase):
         for mode in ("120000", "160000", "100755"):  # a link, a submodule, an executable: no regular file
             self.assertTrue(preflight.is_check_code("blueprint/links/x.jsonl", mode), mode)
         self.assertFalse(preflight.is_check_code("blueprint/links/x.jsonl", "100644"))  # a regular record
+        # The wiki's folder after its move, graph/, holds the same records and settings.
+        self.assertFalse(preflight.is_check_code("graph/links/x.jsonl", "100644"))
+        for path in ("graph/links/schema.json", "graph/links/_defaults.json", "graph/atlas.json", "graph/roadmap/run.sh"):
+            self.assertTrue(preflight.is_check_code(path), path)
         for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
                      "README.md", "docs/infra/version-bumps.md", "MathlibExt/X.lean", "docs/X.lean",
@@ -778,12 +782,14 @@ class CheckCodeTests(unittest.TestCase):
             self.skipTest("not in a checkout of the repository")
         records = {r.split("\t", 1)[1]: r.split("\t", 1)[0].split() for r in found.stdout.split("\0") if "\t" in r}
         modes = {path: record[0] for path, record in records.items()}
+        # The wiki's links, in its folder at HEAD: graph/ once it has moved there, blueprint/ before.
+        links = "graph/links/" if any(path.startswith("graph/roadmap/") for path in records) else "blueprint/links/"
         churning = [entry for entry in preflight.DATA if entry.startswith(  # the records that churn, as DATA lists them
-            ("scripts/taxonomy.json", "scripts/wiki-sync.json", "blueprint/links/"))]
+            ("scripts/taxonomy.json", "scripts/wiki-sync.json", links))]
         hot = [path for path, mode in modes.items() if mode == "100644" and not preflight.is_code_kind(path, mode)
                and any(preflight._layout(path.split("/"), entry.split("/")) for entry in churning)]  # (a shard
         # named package.json is a manifest by its name: code, which a change to it shows by needing a hand check)
-        for layout in ("scripts/taxonomy.json", "blueprint/links/"):
+        for layout in ("scripts/taxonomy.json", links):
             self.assertTrue([path for path in hot if path.startswith(layout)], layout)  # the repository keeps them so
         self.assertEqual([path for path in hot if preflight.is_check_code(path, modes[path])], [])
         reader = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"], stdin=subprocess.PIPE,
