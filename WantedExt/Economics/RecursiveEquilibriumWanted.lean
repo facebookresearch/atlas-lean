@@ -160,7 +160,7 @@ def isRecursiveEquilibrium (E : MarkovianProductionEconomy)
           p t w = (F.price s).weights ∧ x t w = (F.consumption s).val ∧
             a t w = (F.storage s).val
 
-/-- **Recursive equilibrium of a Markovian production economy.**
+/-- **Recursive equilibrium with finite expected utility on every admissible consumption stream.**
 
 For a complete separable metric Borel shock space with a Markov transition kernel,
 finitely many nonempty household types and commodities, measurable nonnegative
@@ -168,6 +168,9 @@ endowments and linear storage matrices, and a measurable constant-returns produc
 correspondence, let `K` be any subset of the nonnegative capital holdings supported
 on goods with positive aggregate storage output somewhere. Prices are in the standard
 simplex; consumption and storage policies are nonnegative functions on `Z × K`.
+
+For each household, Bernoulli utility is jointly measurable in the current shock and the
+consumption bundle.
 
 The recursive-equilibrium type is
 `{F : RecursivePolicies E K // isRecursiveEquilibrium E K F}`: the same policies
