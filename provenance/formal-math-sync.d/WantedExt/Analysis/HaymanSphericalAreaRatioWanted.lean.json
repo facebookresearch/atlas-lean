@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/HaymanSphericalAreaRatioWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53c744212cad404f1eca87e3376f2bf4f2f9b176680caf026845d946a13c9c6d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "76348ecbad0afb44aada2795fdaca7950f17681c56bbca7a601ce9bc691663dc"}
+  ]
+}

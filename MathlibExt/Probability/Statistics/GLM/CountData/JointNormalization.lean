@@ -132,9 +132,12 @@ private theorem hasSum_row [Fintype J] (hM : M.Valid) (g : G) :
   simpa using MetaMathlibExt.hasSum_prod_pi (f := fun j => M.countPMF g j) (a := fun _ => 1)
     (countPMF_nonneg hM g) (hasSum_countPMF hM g)
 
-/-- **Joint normalization.** On the parameter domain, the likelihood of the count matrix (the
-product of the entry masses over all genes and samples) sums to `1` over all count matrices
-`Y : G → J → ℕ`: it is a probability mass function on count matrices. -/
+/-- **Joint normalization of the count-matrix likelihood.** Consider a valid count-matrix model with
+finitely many units and samples for units $g$, samples $j$ and conditions $c$: each sample $j$ is a
+replicate of a condition $c(j)$ with exposure (size factor) $s_j \ge 0$, each unit $g$ has a valid
+count law $L_g$ (Poisson, or negative binomial with positive shape) and a rate $\lambda_{g,c} > 0$
+in each condition, and the count $Y_{gj}$ has law $L_g$ at mean $\mu_{gj} = s_j\lambda_{g,c(j)}$.
+Then the likelihood $\prod_g\prod_jP(Y_{gj})$ sums to $1$ over all count matrices $Y$. -/
 theorem hasSum_likelihood [Fintype G] [Fintype J] (hM : M.Valid) : HasSum M.likelihood 1 := by
   have h := MetaMathlibExt.hasSum_prod_pi (f := fun g (y : J → ℕ) => ∏ j, M.countPMF g j (y j))
     (a := fun _ => 1)
@@ -195,10 +198,10 @@ theorem rate_eq_of_likelihood_eq [Fintype G] [Fintype J] (hM : M.Valid) (hM' : M
     M.rate g (M.condition j) = M'.rate g (M'.condition j) :=
   rate_eq_of_countPMF_eq hM hM' g hs hj (countPMF_eq_of_likelihood_eq hM hM' h g j)
 
-/-- **The count law of an entry with positive mean determines the gene's law.** Its mean is
-`mean g j` and its variance is `mean + α mean²`; for `mean > 0` this fixes the dispersion `α`,
-and the dispersion fixes the law (`CountLaw.eq_of_dispersion_eq`). No knowledge of the library
-sizes of the second model is needed. -/
+/-- **The law of an entry with positive mean determines the unit’s count law.** For two valid
+count-matrix models, if sample $j$ has positive exposure in the first and unit $g$ has the same
+count law in sample $j$ in both, then $g$ has the same count law (Poisson, or negative binomial with
+the same shape) in both. -/
 theorem law_eq_of_countPMF_eq (hM : M.Valid) (hM' : M'.Valid) (g : G) {j : J}
     (hj : 0 < M.librarySize j) (h : M.countPMF g j = M'.countPMF g j) :
     M.law g = M'.law g := by
@@ -221,9 +224,10 @@ theorem law_eq_of_likelihood_eq [Fintype G] [Fintype J] (hM : M.Valid) (hM' : M'
     M.law g = M'.law g :=
   law_eq_of_countPMF_eq hM hM' g hj (countPMF_eq_of_likelihood_eq hM hM' h g j)
 
-/-- **Joint identifiability.** For valid models with the same, positive library sizes and at
-least one sample, the joint law of the count matrix determines the count law of every gene and the
-rate of every gene in the condition of every sample, and conversely. -/
+/-- **Joint identifiability of count-matrix models.** For two valid count-matrix models with
+finitely many units and samples, at least one sample, the same exposures and all exposures positive,
+the likelihoods on count matrices (see `CountModel.likelihood`) agree if and only if every unit has
+the same count law in both and the same rate in the condition of every sample. -/
 theorem likelihood_eq_iff [Fintype G] [Fintype J] [Nonempty J] (hM : M.Valid) (hM' : M'.Valid)
     (hs : M.librarySize = M'.librarySize) (hpos : ∀ j, 0 < M.librarySize j) :
     M.likelihood = M'.likelihood ↔
@@ -237,9 +241,10 @@ theorem likelihood_eq_iff [Fintype G] [Fintype J] [Nonempty J] (hM : M.Valid) (h
     funext Y
     simp only [likelihood, countPMF, mean, hlaw, hrate, hs]
 
-/-- **Parameter identifiability with a known design.** If two valid models share the condition
-map (every condition having a replicate) and the positive library sizes, and there is at least
-one sample, equal joint laws force equal models: the parameters `(law, rate)` are identified. -/
+/-- **Parameter identifiability of count-matrix models with a known design.** For two valid
+count-matrix models with finitely many units and samples, at least one sample, the same condition
+map (every condition having a sample) and the same positive exposures, equal likelihoods (see
+`CountModel.likelihood`) force equal models: count laws and rates are identified. -/
 theorem eq_of_likelihood_eq [Fintype G] [Fintype J] [Nonempty J] (hM : M.Valid)
     (hM' : M'.Valid) (hc : M.condition = M'.condition) (hsurj : Function.Surjective M.condition)
     (hs : M.librarySize = M'.librarySize) (hpos : ∀ j, 0 < M.librarySize j)
@@ -274,11 +279,9 @@ theorem mean_rescale (M : CountModel G J C) {t : ℝ} (ht : t ≠ 0) (g : G) (j 
   simp only [mean, rescale]
   field_simp
 
-/-- **Rescaling leaves the likelihood function unchanged.** Multiplying every library size by
-`t ≠ 0` and dividing every rate by `t` leaves every entry mean, hence the likelihood function,
-unchanged. For a valid model and `0 < t` the rescaled model is also valid (`valid_rescale`), so
-the two have the same joint law; this is why `rate_eq_of_likelihood_eq` and `likelihood_eq_iff`
-take the library sizes as known. -/
+/-- **Rescaling leaves the likelihood unchanged.** For a count-matrix model with finitely many units
+and samples and $t \ne 0$, the model with exposures multiplied by $t$ and rates divided by $t$ has
+the same likelihood function (see `CountModel.likelihood`). -/
 theorem likelihood_rescale [Fintype G] [Fintype J] (M : CountModel G J C) {t : ℝ} (ht : t ≠ 0) :
     (M.rescale t).likelihood = M.likelihood := by
   funext Y

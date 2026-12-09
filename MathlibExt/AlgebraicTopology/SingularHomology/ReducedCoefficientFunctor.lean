@@ -105,34 +105,9 @@ theorem reducedSingularHomologyCoefficientMap_comp_ι
     simpa only [reducedSingularHomologyCoefficientKernelFunctor] using
       (kernel.ι (singularHomologyAugmentationCoefficient C n)).naturality f
   rw [h]
-  have hR : (reducedSingularHomologyCoefficientObjIso C n R).inv ≫
-          ((evaluation C (TopCat.{w} ⥤ C)).obj R).map
-            (kernel.ι (singularHomologyAugmentationCoefficient C n)) =
-        reducedSingularHomologyι C R n := by
-    change (PreservesKernel.iso ((evaluation C (TopCat.{w} ⥤ C)).obj R)
-        (singularHomologyAugmentationCoefficient C n)).inv ≫
-          ((evaluation C (TopCat.{w} ⥤ C)).obj R).map
-            (kernel.ι (singularHomologyAugmentationCoefficient C n)) =
-        kernel.ι (((evaluation C (TopCat.{w} ⥤ C)).obj R).map
-          (singularHomologyAugmentationCoefficient C n))
-    exact (PreservesKernel.iso_inv_ι ((evaluation C (TopCat.{w} ⥤ C)).obj R)
-      (singularHomologyAugmentationCoefficient C n))
-  change (reducedSingularHomologyCoefficientObjIso C n R).inv ≫
-          ((evaluation C (TopCat.{w} ⥤ C)).obj R).map
-            (kernel.ι (singularHomologyAugmentationCoefficient C n)) ≫
-          (singularHomologyFunctor C n).map f =
-        reducedSingularHomologyι C R n ≫ (singularHomologyFunctor C n).map f
-  calc (reducedSingularHomologyCoefficientObjIso C n R).inv ≫
-          ((evaluation C (TopCat.{w} ⥤ C)).obj R).map
-            (kernel.ι (singularHomologyAugmentationCoefficient C n)) ≫
-          (singularHomologyFunctor C n).map f
-      = ((reducedSingularHomologyCoefficientObjIso C n R).inv ≫
-          ((evaluation C (TopCat.{w} ⥤ C)).obj R).map
-            (kernel.ι (singularHomologyAugmentationCoefficient C n))) ≫
-          (singularHomologyFunctor C n).map f := by
-        rw [Category.assoc]
-      _ = reducedSingularHomologyι C R n ≫ (singularHomologyFunctor C n).map f := by
-        rw [hR]
+  exact (Iso.inv_comp_eq _).2
+    (reducedSingularHomologyCoefficientObjIso_hom_ι_assoc C n R
+      ((singularHomologyFunctor C n).map f)).symm
 
 /-- Reduced singular homology, with the existing fixed-coefficient functors as objects. -/
 noncomputable def reducedSingularHomologyCoefficientFunctor (n : ℕ) :

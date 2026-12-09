@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PairwiseCoprimeFreeSetsErdosProblem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b56e5366d3c0711f2d5e363f7f6f5a70afadadfb998c5e80bb3a28acc442baa6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cf0eeca6457cabe2b874808407e14b4594f241a27405fa6395f02baa7ef10006"}
+  ]
+}
