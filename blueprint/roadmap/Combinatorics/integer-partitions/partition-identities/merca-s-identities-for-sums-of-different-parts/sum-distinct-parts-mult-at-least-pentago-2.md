@@ -9,8 +9,6 @@ $$
 = \sum_{j \ge 0,\ mj \le n} j\, R(n - mj).
 $$
 
-The paper says $m \ge 0$; for $m = 0$ the right side diverges.
-
 ## Sources
 
 - Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024), Article A15, Theorem 9 (ii).
