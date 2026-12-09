@@ -19,7 +19,7 @@ The effective state matrix of the nodal model is `A - Matrix.diagonal p`.
 Structural controllability chooses the available parameters while preserving
 all a-priori-zero entries. One scalar input may drive every node.
 
-This module re-exports the proved statement, and the definitions that moved
+This module re-exports the proved statement, and any definitions that moved
 with it, from `Domains.Biology.SingleInputStructuralControllability`, along
 with its other imports `Batteries.Util.ProofWanted` and
 `MathlibExt.Analysis.Control.DiscreteReachabilityMatrix`.
