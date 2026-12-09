@@ -1,16 +1,10 @@
 # Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection
 
-Let $K \ge 2$, let $Q = (q_{ij})_{i,j=1}^K$ be a rate matrix, with $q_{ij} \ge 0$ for $i \ne j$ and $\sum_{j=1}^K q_{ij} = 0$ for every $i$, and let $\sigma_1, \ldots, \sigma_K$ be real genic selection coefficients; for $i \ne j$, $q_{ij}$ is the scaled rate at which a gene of type $i$ mutates to type $j$. Let $\Delta_{K-1} = \{x \in [0, 1]^K : \sum_{i=1}^K x_i = 1\}$. The $K$-allele Wright–Fisher generator with mutation matrix $Q$ and genic selection $\sigma$ is the operator $L$ on the restrictions to $\Delta_{K-1}$ of the twice continuously differentiable functions $f$ on $\mathbb R^K$, the partial derivatives of such a restriction being the restrictions of those of $f$, given by
+Let `$K \ge 2$`, let `$Q = (q_{ij})_{i,j=1}^K$` be a rate matrix, with `$q_{ij} \ge 0$` for `$i \ne j$` and `$\sum_{j=1}^K q_{ij} = 0$` for every `$i$`, and let `$\sigma_1, \ldots, \sigma_K$` be real genic selection coefficients; for `$i \ne j$`, `$q_{ij}$` is the scaled rate at which a gene of type `$i$` mutates to type `$j$`. Let `$\Delta_{K-1} = \{x \in [0, 1]^K : \sum_{i=1}^K x_i = 1\}$`. The `$K$`-allele Wright–Fisher generator with mutation matrix `$Q$` and genic selection `$\sigma$` is the operator `$L$` on the restrictions to `$\Delta_{K-1}$` of the twice continuously differentiable functions `$f$` on `$\mathbb R^K$`, the partial derivatives of such a restriction being the restrictions of those of `$f$`, given by
 
 $$Lf(x) = \frac12\sum_{i,j=1}^K x_i(\delta_{ij} - x_j)\,\partial_i\partial_jf(x) + \sum_{i=1}^K b_i(x)\,\partial_if(x), \qquad b_i(x) = \sum_{j=1}^K x_jq_{ji} + x_i\Bigl(\sigma_i - \sum_{j=1}^K\sigma_jx_j\Bigr),$$
 
-for $x \in \Delta_{K-1}$.
-
-## Remarks
-
-Durrett derives these coefficients for the $K$-allele Moran model with $2N$ genes, in which type $i$ has fitness $1 - s_i$ and mutates to type $j$ at rate $\mu_{ij}$, run at rate $N$: with $\beta_{ij} = N\mu_{ij}$, $\beta_{i\cdot} = \sum_j\beta_{ij}$ ($\mu_{ii} = 0$) and $\gamma_i = Ns_i$, the drift is $-x_i\beta_{i\cdot} + \sum_jx_j\beta_{ji} + x_i\sum_jx_j(\gamma_j - \gamma_i)$ and the covariance is $x_i(\delta_{ij} - x_j)$. The Wright–Fisher model with $2N$ genes gives the same limit with $\beta_{ij} = 2N\mu_{ij}$ and $\gamma_i = 2Ns_i$ (p. 315); in his two-allele Examples 7.4 and 7.5, $\mu$ is a mutation probability per generation and time is in units of $2N$ generations. In the notation here, $q_{ij} = \beta_{ij}$ for $i \ne j$, $q_{ii} = -\beta_{i\cdot}$ and $\sigma_i = -\gamma_i$. In his proof of the stationary law under selection he subtracts $\gamma_K$ from every $\gamma_j$, noting that this does not change the generator, because $\sum_ix_i = 1$.
-
-Barbour, Ethier and Griffiths write the generator with a general infinitesimal matrix $(\gamma_{ij})$ for mutation and a real symmetric matrix $(\sigma_{ij})$ for diploid selection, with drift $\sum_j\gamma_{ji}x_j + x_i\bigl(\sum_j\sigma_{ij}x_j - \sum_{k,l}\sigma_{kl}x_kx_l\bigr)$; the domain above is theirs, and they attribute this formulation to Sato (1978). [Parent-independent mutation](k-allele-generator-with-parent-independent-mutation.md) is the case $q_{ij} = \frac\theta2\nu_j$ for $i \ne j$.
+for `$x \in \Delta_{K-1}$`.
 
 ## Expansion
 

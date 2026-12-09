@@ -26680,6 +26680,7 @@
   "WantedExt/Biology/WobblePairingWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Sequence recognition"},
   "WantedExt/Biology/WordSurprisalWanted": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
+  "WantedExt/Biology/WrightFisherGeneratorWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with selection and mutation"},
   "WantedExt/Biology/WrightFisherSPDEWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Spatial Wright–Fisher SPDE"},
   "WantedExt/Biology/YieldOptimizationWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Yield optimization in constraint-based models"},
   "WantedExt/Biology/YuleSecondMomentWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
