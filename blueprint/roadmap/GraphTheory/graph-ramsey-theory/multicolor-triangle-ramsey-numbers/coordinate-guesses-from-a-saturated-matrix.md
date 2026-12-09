@@ -1,6 +1,6 @@
 # Coordinate guesses from a saturated matrix
 
-This construction follows the openai/ten-proofs development at revision 94bc0feb. Let $H>0$, let $m\le s$ be natural numbers, and let $A:[s]\times[H]^m\to[H]$ be saturated. For a target word $y\in[H]^s$, its exceptional columns are
+This construction is stated as defined in OpenAI's ten-proofs formal development at revision 94bc0feb, which is unrefereed. Let $H>0$, let $m\le s$ be natural numbers, and let $A:[s]\times[H]^m\to[H]$ be saturated. For a target word $y\in[H]^s$, its exceptional columns are
 
 $$
 E_y=\{z\in[H]^m:\ A(r,z)\ne y_r\text{ for every }r\in[s]\}.
@@ -14,4 +14,4 @@ The construction indexes those columns by the injection $\iota_y:E_y\hookrightar
 
 ## Sources
 
-- [OpenAI, exceptional columns, their indexing, `backwardGuess`, and `forwardGuess`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L1869-L1920)
+- [Claimed statement: `exceptionalColumns`, `backwardGuess` and `forwardGuess`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L1869-L1920)
