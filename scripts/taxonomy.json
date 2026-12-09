@@ -2211,6 +2211,7 @@
   "WantedExt/ComputerScience/CBCMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
   "WantedExt/ComputerScience/CappedBlockRejectionSamplingWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sampling from Fair Coins and Stability of Oracle Programs", "folder": "sampling-from-fair-coins-and-oracle-stability"},
   "WantedExt/ComputerScience/CatoniLogLaplaceWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
+  "WantedExt/ComputerScience/CellSamplingWanted": {"to": "ComputerScience/data-structures", "title": "Cell Sampling and Super-Logarithmic Lower Bounds", "folder": "cell-sampling-and-range-counting-lower-bounds"},
   "WantedExt/ComputerScience/CenteredBinomialPolynomialNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/CircularQueueCacheWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
   "WantedExt/ComputerScience/CircularRegressionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
