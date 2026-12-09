@@ -30,9 +30,9 @@ functions on `ℝ`: if `Si > Sj` then `Fi = shiftDilateTruncate Fj D A S`, and i
 So the relative transformation between two such distributions is again a shift, a
 dilation and a left truncation, identified without knowing `F₀`.
 
-The two equalities are algebraic in `F₀`: the statement takes `F₀ : ℝ → ℝ` to be any
-function, with no monotonicity or limit hypotheses, since their proof uses no property
-of the distribution function beyond its values.
+The statement takes `F₀ : ℝ → ℝ` to be any function, with no monotonicity or limit
+hypotheses. It generalises the source's Lemma 1, which states it for a cumulative
+distribution function `F₀`; the source does not state it for other functions.
 
 Source: P.-P. Combes, G. Duranton, L. Gobillon, D. Puga and S. Roux, "The productivity
 advantages of large cities: distinguishing agglomeration from firm selection",
