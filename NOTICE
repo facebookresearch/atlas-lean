@@ -26,6 +26,14 @@ Additional source notices
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
   See `MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
+- The CDIS probability modules of `MathlibExt`, listed in
+  `docs/provenance/cdis-probability-migration.md`: they formalize statements of
+  the probability chapters of CDIS, *Calcul Différentiel, Intégral et
+  Stochastique*, the Mines Paris course by Sébastien Boisgérault, Thomas Romary,
+  Emilie Chautru and Pauline Bernard (https://github.com/boisgera/CDIS, commit
+  afa15a2, licensed under CC BY-NC-SA 4.0). The selection of the statements and
+  the statement ids that the docstrings cite come from the course; no course
+  prose or proof is reproduced, and the Lean code is original.
 - `scripts/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,

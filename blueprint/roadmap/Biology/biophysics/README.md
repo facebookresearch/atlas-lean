@@ -10,3 +10,5 @@ Physical models of biological molecules and membranes: statistics of polymer cha
 - [Biological engineering: transport and optical measurements](biological-engineering/README.md)
 - [Protein-folding energy landscapes](protein-folding-energy-landscapes/README.md)
 - [Brownian ratchets and molecular motors](brownian-ratchets-and-molecular-motors/README.md)
+- [Active soft matter and nematodynamics](active-soft-matter/README.md)
+- [Cardiac and muscular tissue continuum mechanobiology](cardiac-and-muscular-mechanobiology/README.md)
