@@ -24,26 +24,26 @@ import Mathlib.Tactic
 /-!
 # Skew-heap carrier and merge
 
-Binary trees, the heap predicate, and skew-heap merge: the plain
-binary-tree carrier `Tree` (book `'a tree`), `size`, `height`,
-`mset_tree`, `set_tree`, `heap`, the skew merge with its size /
-multiset / set / heap correctness lemmas, the alternative `merge2`
-(with the Lean-only `set_merge2` / `heap_merge2`), the naive merge of
-§14.1 (Exercise 14.2), and the priority-queue operations
-`insert` / `delMin` / `getMin` defined from `merge` as in §14.1.
+A functional skew heap and its correctness lemmas. The carrier is a
+binary tree with constructors `leaf` and `node l a r`; this dedicated
+`Tree` keeps the constructor order and recursive equations of the
+cited formalization direct, rather than translating every equation
+to Mathlib's `BinaryTree`, whose node constructor takes the label
+first. The module defines size, height, multiset and set of labels,
+the heap predicate, skew `merge`, the alternative `merge2`, a naive
+merge without the skew swap, and `insert`, `delMin`, and `getMin`.
+The raw `delMin` and `getMin` operations remove or inspect the root;
+that root is a minimum only under the heap invariant. `getMin` is
+`Option`-valued, with `none` on `leaf`.
 
-Source: the AFP entry `Skew Heap` (Tobias Nipkow, 2014; BSD),
-`thys/Skew_Heap/Skew_Heap.thy`
-(https://isa-afp.org/entries/Skew_Heap.html), for `merge`, `merge2`,
-and their size / multiset / set / heap lemmas. The `heap` predicate
-follows `HOL-Data_Structures.Heaps` and book section 14.1; `set_tree`
-and `size` follow book Ch. 4. The definitions and proofs are
-re-established in Lean; Isabelle-derived names are kept for
-traceability to those sources.
-Deliberate divergences from the Isabelle sources, preserved here:
-`getMin` is `Option`-valued (Isabelle's `get_min` is partial on
-`Leaf`); `set_tree` is defined recursively (Ch. 4 / HOL-Library)
-with `set_mset_tree` as the proved lemma `toSet_eq`.
+References: T. Nipkow, "Skew Heap", Archive of Formal Proofs
+(2014, BSD), `thys/Skew_Heap/Skew_Heap.thy`
+(https://isa-afp.org/entries/Skew_Heap.html); T. Nipkow (ed.),
+*Functional Data Structures and Algorithms: A Proof Assistant
+Approach*, ACM Books, 2025, Chapter 4, §14.1, and Chapter 22, for a
+textbook treatment of the tree, priority-queue, and skew-heap
+definitions. Names follow the terminology of the cited
+formalization where that aids traceability.
 -/
 
 @[expose] public section
@@ -58,13 +58,19 @@ namespace SkewHeap
 variable {α : Type u}
 
 
-/-- Binary trees, the book's `'a tree`: `leaf` is `⟨⟩`, `node l a r` is `⟨l; a; r⟩`. -/
+/-- A finite binary tree with labels in `α`: either `leaf`, or
+`node l a r` with left subtree `l`, label `a`, and right subtree `r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+Chapter 4.) -/
 inductive Tree (α : Type u) where
   | leaf : Tree α
   | node : Tree α → α → Tree α → Tree α
 deriving DecidableEq
 
-/-- `size t`: number of nodes of `t` (book `|t|`). -/
+/-- The number of labelled nodes in a tree: `size .leaf = 0` and
+`size (.node l a r) = size l + size r + 1`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+Chapter 4.) -/
 def size : Tree α → ℕ
   | .leaf => 0
   | .node l _ r => size l + size r + 1
@@ -73,7 +79,11 @@ def size : Tree α → ℕ
 @[simp] theorem size_node (l : Tree α) (a : α) (r : Tree α) :
     size (.node l a r) = size l + size r + 1 := rfl
 
-/-- `height t`: number of nodes on a longest root-to-leaf path. -/
+/-- The height of a tree, counted in labelled nodes:
+`height .leaf = 0` and
+`height (.node l a r) = max (height l) (height r) + 1`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+Chapter 4.) -/
 def height : Tree α → ℕ
   | .leaf => 0
   | .node l _ r => max (height l) (height r) + 1
@@ -82,7 +92,11 @@ def height : Tree α → ℕ
 @[simp] theorem height_node (l : Tree α) (a : α) (r : Tree α) :
     height (.node l a r) = max (height l) (height r) + 1 := rfl
 
-/-- `mset_tree t`: the multiset of elements of `t` (book `mset_tree`). -/
+/-- The multiset of labels in a tree: `toMultiset .leaf = 0` and
+`toMultiset (.node l a r) =
+toMultiset l + ({a} : Multiset α) + toMultiset r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1, `mset_tree`.) -/
 def toMultiset : Tree α → Multiset α
   | .leaf => 0
   | .node l a r => toMultiset l + ({a} : Multiset α) + toMultiset r
@@ -91,10 +105,8 @@ def toMultiset : Tree α → Multiset α
 @[simp] theorem toMultiset_node (l : Tree α) (a : α) (r : Tree α) :
     toMultiset (.node l a r) = toMultiset l + ({a} : Multiset α) + toMultiset r := rfl
 
-/-- `set_mset s`: the set underlying a multiset (Isabelle `set_mset`).
-Mathlib has no `Multiset.toSet` in this toolchain (checked with
-Loogle: only `Multiset.toFinset`, which needs `DecidableEq`), so it is
-defined here as `{x | x ∈ s}`. -/
+/-- The set underlying a multiset `s`, defined as `{x | x ∈ s}`; no
+decidable equality on `α` is assumed. -/
 def msetToSet (s : Multiset α) : Set α := {x | x ∈ s}
 
 theorem msetToSet_add (s t : Multiset α) :
@@ -107,9 +119,10 @@ theorem msetToSet_singleton (a : α) : msetToSet {a} = {a} := by
 theorem msetToSet_zero : msetToSet (0 : Multiset α) = ∅ := by
   ext x; simp [msetToSet]
 
-/-- `set_tree t`: the set of elements of `t` (book Ch. 4 `set_tree`,
-HOL-Library). Defined by the same recursion as in the book, not as
-a composition with `mset_tree`. -/
+/-- The set of labels in a tree, defined recursively by
+`toSet .leaf = ∅` and `toSet (.node l a r) = toSet l ∪ {a} ∪ toSet r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+Chapter 4, `set_tree`.) -/
 def toSet : Tree α → Set α
   | .leaf => ∅
   | .node l a r => toSet l ∪ {a} ∪ toSet r
@@ -119,8 +132,7 @@ def toSet : Tree α → Set α
 @[simp] theorem toSet_node (l : Tree α) (a : α) (r : Tree α) :
     toSet (.node l a r) = toSet l ∪ {a} ∪ toSet r := rfl
 
-/-- `set_mset_tree`: `set_tree t = set_mset (mset_tree t)`.
-In Isabelle this is a lemma, proved by induction; here too. -/
+/-- For every tree `t`, `toSet t = msetToSet (toMultiset t)`. -/
 theorem toSet_eq (t : Tree α) : toSet t = msetToSet (toMultiset t) := by
   induction t with
   | leaf => simp [msetToSet]
@@ -128,26 +140,29 @@ theorem toSet_eq (t : Tree α) : toSet t = msetToSet (toMultiset t) := by
     rw [toSet_node, toMultiset_node, msetToSet_add, msetToSet_add,
       msetToSet_singleton, ← ihl, ← ihr]
 
-/-- Membership in the multiset is membership in the set. -/
+/-- For every label `x` and tree `t`,
+`x ∈ toMultiset t ↔ x ∈ toSet t`. -/
 theorem mem_toMultiset_iff_mem_toSet (x : α) (t : Tree α) :
     x ∈ toMultiset t ↔ x ∈ toSet t := by
   rw [toSet_eq]; exact Iff.rfl
 
-/-- The book's (§14.1) order for `mset_tree` of a node:
-`{#a#} + mset_tree l + mset_tree r`. Isabelle/HOL's `mset_tree`
-puts the singleton in the middle (`toMultiset_node`); the two agree
-because multiset addition is commutative. -/
+/-- For all trees `l` and `r` and every label `a`,
+`toMultiset (.node l a r) =
+({a} : Multiset α) + toMultiset l + toMultiset r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1.) -/
 theorem toMultiset_node_alt (l : Tree α) (a : α) (r : Tree α) :
     toMultiset (.node l a r) = ({a} : Multiset α) + toMultiset l + toMultiset r := by
   rw [toMultiset_node]; ac_rfl
 
 variable {α : Type u} [LinearOrder α]
 
-/-- `heap t`: `t` is heap-ordered (every node's value is ≤ every value
-in its subtrees). This is the definition from
-`HOL-Data_Structures.Heaps` (Isabelle distribution, not in the AFP
-tree): `heap Leaf = True`, and for a node, both subtrees are heaps and
-the root is ≤ every element of both subtrees. -/
+/-- Heap order on a tree over a linearly ordered type:
+`heap .leaf` is `True`, and `heap (.node l a r)` says that `l` and
+`r` are heap-ordered, every label in `toSet l` is at least `a`, and
+every label in `toSet r` is at least `a`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1.) -/
 def heap : Tree α → Prop
   | .leaf => True
   | .node l a r => heap l ∧ heap r ∧ (∀ x ∈ toSet l, a ≤ x) ∧ (∀ y ∈ toSet r, a ≤ y)
@@ -159,7 +174,8 @@ theorem heap_node {l r : Tree α} {a : α} :
       heap l ∧ heap r ∧ (∀ x ∈ toSet l, a ≤ x) ∧ (∀ y ∈ toSet r, a ≤ y) :=
   Iff.rfl
 
-/-- Every element of a heap-ordered node is ≥ the node's value. -/
+/-- If `heap (.node l a r)`, then `a ≤ x` for every
+`x ∈ toSet (.node l a r)`. -/
 theorem heap_all_ge {l r : Tree α} {a : α} (h : heap (.node l a r)) :
     ∀ x ∈ toSet (.node l a r), a ≤ x := by
   rw [heap_node] at h
@@ -171,10 +187,11 @@ theorem heap_all_ge {l r : Tree α} {a : α} (h : heap (.node l a r)) :
   · exact le_refl _
   · exact h.2.2.2 x hx
 
-/-- The book's (§14.1) form of `heap` on a node: the root is ≤ every
-element of `set_tree l ∪ set_tree r`. Equivalent to the conjunction
-of the two subtree bounds used in the `heap` definition (which follows
-`HOL-Data_Structures.Heaps`). -/
+/-- For all trees `l` and `r` and every label `a`,
+`heap (.node l a r) ↔
+(∀ x ∈ toSet l ∪ toSet r, a ≤ x) ∧ heap l ∧ heap r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1.) -/
 theorem heap_node_union {l r : Tree α} {a : α} :
     heap (.node l a r) ↔
       (∀ x ∈ toSet l ∪ toSet r, a ≤ x) ∧ heap l ∧ heap r := by
@@ -191,7 +208,8 @@ theorem heap_node_union {l r : Tree α} {a : α} :
     · intro x hx; exact hunion x (Or.inl hx)
     · intro x hx; exact hunion x (Or.inr hx)
 
-/-- Every element of a heap-ordered node, in multiset form. -/
+/-- If `heap (.node l a r)`, then `a ≤ x` for every
+`x ∈ toMultiset (.node l a r)`. -/
 theorem heap_all_ge_mset {l r : Tree α} {a : α} (h : heap (.node l a r)) :
     ∀ x ∈ toMultiset (.node l a r), a ≤ x :=
   fun x hx => heap_all_ge h x ((mem_toMultiset_iff_mem_toSet x _).mp hx)
@@ -203,10 +221,13 @@ theorem heap_singleton (a : α) : heap (.node .leaf a .leaf) := by
 
 /- ## §22.1: `merge` -/
 
-/-- Skew-heap merge: keep the smaller root, merge the other tree
-against that root's right child, and swap the children at every node
-on the merge path. The recursive-equation counter `T_merge` follows
-these same branches. -/
+/-- Skew-heap merge over a linearly ordered type. A `leaf` on either
+side returns the other tree. For nodes, if `a1 ≤ a2` then
+`merge (.node l1 a1 r1) (.node l2 a2 r2) =
+.node (merge (.node l2 a2 r2) r1) a1 l1`; otherwise it is
+`.node (merge (.node l1 a1 r1) r2) a2 l2`. Thus equal roots take the
+first branch, and the children are swapped at every recursive node.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `merge`.) -/
 def merge : Tree α → Tree α → Tree α
   | .leaf, t => t
   | t, .leaf => t
@@ -223,13 +244,12 @@ theorem merge_leaf_right (t : Tree α) : merge t .leaf = t := by
   | leaf => simp [merge]
   | node l a r => simp [merge]
 
-theorem merge_node_node (l1 _a1 r1 l2 _a2 r2 : Tree α) (v1 v2 : α) :
+theorem merge_node_node (l1 r1 l2 r2 : Tree α) (v1 v2 : α) :
     merge (.node l1 v1 r1) (.node l2 v2 r2) =
       (if v1 ≤ v2 then .node (merge (.node l2 v2 r2) r1) v1 l1
        else .node (merge (.node l1 v1 r1) r2) v2 l2) := by
   simp [merge]
 
-/-- `merge_code`: the `case`-based reformulation of `merge`. -/
 theorem merge_code (t1 t2 : Tree α) :
     merge t1 t2 =
       match t1, t2 with
@@ -245,7 +265,9 @@ theorem merge_code (t1 t2 : Tree α) :
     | leaf => simp [merge]
     | node l2 a2 r2 => simp [merge]
 
-/-- Book #1: `size_merge`. -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`size (merge t1 t2) = size t1 + size t2`, with no heap hypothesis.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `size_merge`.) -/
 theorem size_merge (t1 t2 : Tree α) : size (merge t1 t2) = size t1 + size t2 := by
   induction t1, t2 using merge.induct with
   | case1 t => simp [merge]
@@ -253,7 +275,10 @@ theorem size_merge (t1 t2 : Tree α) : size (merge t1 t2) = size t1 + size t2 :=
   | case3 l1 a1 r1 l2 a2 r2 h ih => simp [merge, h, ih]; omega
   | case4 l1 a1 r1 l2 a2 r2 h ih => simp [merge, h, ih]; omega
 
-/-- Book #2: `mset_merge`. -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`toMultiset (merge t1 t2) = toMultiset t1 + toMultiset t2`, with no
+heap hypothesis. (T. Nipkow, "Skew Heap", AFP 2014,
+`Skew_Heap.thy`, `mset_merge`.) -/
 theorem mset_merge (t1 t2 : Tree α) :
     toMultiset (merge t1 t2) = toMultiset t1 + toMultiset t2 := by
   induction t1, t2 using merge.induct with
@@ -262,13 +287,14 @@ theorem mset_merge (t1 t2 : Tree α) :
   | case3 l1 a1 r1 l2 a2 r2 h ih => simp [merge, h, ih]; ac_rfl
   | case4 l1 a1 r1 l2 a2 r2 h ih => simp [merge, h, ih]; ac_rfl
 
-/-- `set_merge`. Isabelle proves this by `metis` from `mset_merge`,
-`set_mset_tree`, and `set_mset_union`; this proof has exactly that
-shape: `set_merge` is a corollary of `mset_merge`. -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`toSet (merge t1 t2) = toSet t1 ∪ toSet t2`, with no heap hypothesis.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `set_merge`.) -/
 theorem set_merge (t1 t2 : Tree α) : toSet (merge t1 t2) = toSet t1 ∪ toSet t2 := by
   simp [toSet_eq, mset_merge, msetToSet_add]
 
-/-- Book #3: `heap_merge`. -/
+/-- If `heap t1` and `heap t2`, then `heap (merge t1 t2)`.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `heap_merge`.) -/
 theorem heap_merge {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
     heap (merge t1 t2) := by
   induction t1, t2 using merge.induct with
@@ -300,23 +326,37 @@ theorem heap_merge {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
     · exact le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
     · exact h2'.2.2.2 x hx
 
-/-- The `Heap_Merge` locale (`HOL-Data_Structures.Heaps`), as a structure:
-a merge operation together with its two defining properties.
-Isabelle's locale also defines `insert`, `del_min`, `get_min` from
-`merge`; in this file those are the file-level `insert` / `delMin` /
-`getMin` below, defined from `SkewHeap.merge` in exactly the same way. -/
+/-- A merge operation on trees over a linearly ordered type, with two
+proof fields: for all trees `t1` and `t2`,
+`toMultiset (merge t1 t2) = toMultiset t1 + toMultiset t2`, and
+whenever `heap t1` and `heap t2`, `heap (merge t1 t2)`. The
+multiset field has no heap hypotheses, so this structure strengthens
+the corresponding `Heap_Merge` locale contract, whose multiset
+clause assumes both inputs are heaps.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1.) -/
 structure HeapMerge (α : Type u) [LinearOrder α] where
   merge : Tree α → Tree α → Tree α
   mset_merge : ∀ t1 t2, toMultiset (merge t1 t2) = toMultiset t1 + toMultiset t2
   heap_merge : ∀ {t1 t2}, heap t1 → heap t2 → heap (merge t1 t2)
 
-/-- The `interpretation skew_heap: Heap_Merge` at the end of `Skew_Heap.thy`. -/
+/-- Skew-heap `merge` packaged as a `HeapMerge`: its operation is
+`merge`, its all-trees multiset proof is `mset_merge`, and its
+heap-preservation proof is `heap_merge`.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`.) -/
 def skewHeapMerge : HeapMerge α where
   merge := merge
   mset_merge := mset_merge
   heap_merge := heap_merge
 
-/-- The alternative `merge2`, which always walks to the `Leaf` of both heaps. -/
+/-- An alternative skew merge over a linearly ordered type.
+`merge2 .leaf .leaf = .leaf`;
+`merge2 .leaf (.node l2 a2 r2) = .node (merge2 r2 .leaf) a2 l2`;
+`merge2 (.node l1 a1 r1) .leaf = .node (merge2 r1 .leaf) a1 l1`.
+For two nodes it uses the same `a1 ≤ a2` branch and child swap as
+`merge`, recursively with `merge2`. Unlike `merge`, a leaf beside a
+node does not stop the recursion immediately.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `merge2`.) -/
 def merge2 : Tree α → Tree α → Tree α
   | .leaf, .leaf => .leaf
   | .leaf, .node l2 a2 r2 => .node (merge2 r2 .leaf) a2 l2
@@ -327,7 +367,9 @@ def merge2 : Tree α → Tree α → Tree α
 termination_by t1 t2 => size t1 + size t2
 decreasing_by (all_goals simp only [size_node]; omega)
 
-/-- `size_merge2`. -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`size (merge2 t1 t2) = size t1 + size t2`, with no heap hypothesis.
+(T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `size_merge2`.) -/
 theorem size_merge2 (t1 t2 : Tree α) : size (merge2 t1 t2) = size t1 + size t2 := by
   induction t1, t2 using merge2.induct with
   | case1 => simp [merge2]
@@ -336,8 +378,10 @@ theorem size_merge2 (t1 t2 : Tree α) : size (merge2 t1 t2) = size t1 + size t2 
   | case4 l1 a1 r1 l2 a2 r2 h ih => simp [merge2, h, ih]; omega
   | case5 l1 a1 r1 l2 a2 r2 h ih => simp [merge2, h, ih]; omega
 
-/-- `mset_merge2`. This is an additional Lean lemma: Isabelle's
-`Skew_Heap.thy` proves `size_merge2` but not the multiset version. -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`toMultiset (merge2 t1 t2) = toMultiset t1 + toMultiset t2`, with no
+heap hypothesis. Derived here for the `merge2` of T. Nipkow,
+"Skew Heap", AFP 2014, `Skew_Heap.thy`. -/
 theorem mset_merge2 (t1 t2 : Tree α) :
     toMultiset (merge2 t1 t2) = toMultiset t1 + toMultiset t2 := by
   induction t1, t2 using merge2.induct with
@@ -349,22 +393,23 @@ theorem mset_merge2 (t1 t2 : Tree α) :
 
 /- ## Priority-queue operations (§14.1, via `merge`) -/
 
-/-- `insert a t = merge ⟨⟨⟩; a; ⟨⟩⟩ t`. -/
+/-- Insert a label by skew-merging its singleton tree first:
+`insert a t = merge (.node .leaf a .leaf) t`. No heap hypothesis is
+part of the definition. (T. Nipkow (ed.), *Functional Data Structures
+and Algorithms*, 2025, §14.1.) -/
 def insert (a : α) (t : Tree α) : Tree α := merge (.node .leaf a .leaf) t
 
-/-- `delMin`: remove the root (the minimum), merging its subtrees. -/
+/-- Remove the root of a tree: `delMin .leaf = .leaf` and
+`delMin (.node l a r) = merge l r`. The removed root is a minimum
+only when the input satisfies `heap`; without that invariant this is
+only root removal. (T. Nipkow (ed.), *Functional Data Structures and
+Algorithms*, 2025, §14.1.) -/
 def delMin : Tree α → Tree α
   | .leaf => .leaf
   | .node l _ r => merge l r
 
-/-- Non-vacuity checks: concrete counterexamples showing the
-definitions are not trivial / vacuous (e.g. `merge` is not
-commutative, `heap` is not always true, `Phi` is not always `0`).
-These are proved theorems, not random tests: the `plausible` tactic
-cannot be used for this out of the box, because it needs
-`SampleableExt` instances for the custom `Tree` type and decidable
-predicates (`heap` is a `Prop`, not `Decidable`), and deriving those
-instances in this file would pollute the development. -/
+/-- There are trees `t1` and `t2` over `ℕ` such that
+`merge t1 t2 ≠ merge t2 t1`. -/
 theorem merge_not_commutative :
     ∃ t1 t2 : Tree ℕ,
       merge t1 t2 ≠ merge t2 t1 := by
@@ -383,9 +428,12 @@ theorem insert_changes : ∃ (a : ℕ) (t : Tree ℕ), insert a t ≠ t := by
   refine ⟨0, .leaf, ?_⟩
   simp [insert, merge]
 
-/-- `getMin`: the root value, if any. Isabelle's `get_min` is a total
-function that is unspecified on `Leaf` (partial in the book's sense);
-here that partiality is made explicit with `Option`. -/
+/-- Inspect the root of a tree: `getMin .leaf = none` and
+`getMin (.node l a r) = some a`. The root is a minimum only when the
+input satisfies `heap`; for example, a tree with root `9` and a left
+child labelled `1` returns `some 9`. (T. Nipkow (ed.), *Functional
+Data Structures and Algorithms*, 2025, §14.1, with the empty case
+made explicit by `Option`.) -/
 def getMin : Tree α → Option α
   | .leaf => none
   | .node _ a _ => some a
@@ -409,7 +457,11 @@ theorem mset_delMin_node (l : Tree α) (a : α) (r : Tree α) :
     toMultiset (delMin (.node l a r)) = toMultiset l + toMultiset r := by
   simp [delMin_node, mset_merge]
 
-/-- Deleting the minimum removes exactly the root element. -/
+/-- For all trees `l` and `r` and every label `a`,
+`toMultiset (delMin (.node l a r)) + {a} =
+toMultiset (.node l a r)`. Thus root removal deletes exactly one
+occurrence of the root label, including when that label is duplicated
+and with no heap hypothesis. -/
 theorem mset_delMin_add (l : Tree α) (a : α) (r : Tree α) :
     toMultiset (delMin (.node l a r)) + {a} = toMultiset (.node l a r) := by
   simp [delMin_node, mset_merge, toMultiset_node]; ac_rfl
@@ -432,7 +484,8 @@ theorem getMin_le {t : Tree α} (h : heap t) {m : α} (hm : getMin t = some m) :
     exact heap_all_ge h
 
 omit [LinearOrder α] in
-/-- The minimum is itself an element of the tree. -/
+/-- If `getMin t = some m`, then `m ∈ toSet t`. No heap hypothesis is
+needed: `m` is the root label. -/
 theorem getMin_mem {t : Tree α} {m : α} (hm : getMin t = some m) : m ∈ toSet t := by
   cases t with
   | leaf => simp [getMin] at hm
@@ -443,13 +496,16 @@ theorem getMin_mem {t : Tree α} {m : α} (hm : getMin t = some m) : m ∈ toSet
 
 /- ## `merge2`: set and heap properties -/
 
-/-- `set_merge2`: the set version of `mset_merge2` (no Isabelle
-counterpart, like `mset_merge2`). -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`toSet (merge2 t1 t2) = toSet t1 ∪ toSet t2`, with no heap
+hypothesis. Derived here for the `merge2` of T. Nipkow, "Skew Heap",
+AFP 2014, `Skew_Heap.thy`. -/
 theorem set_merge2 (t1 t2 : Tree α) : toSet (merge2 t1 t2) = toSet t1 ∪ toSet t2 := by
   simp [toSet_eq, mset_merge2, msetToSet_add]
 
-/-- `heap_merge2`: `merge2` preserves `heap` (no Isabelle
-counterpart; Isabelle's `Skew_Heap.thy` proves only `size_merge2`). -/
+/-- If `heap t1` and `heap t2`, then `heap (merge2 t1 t2)`. Derived
+here for the `merge2` of T. Nipkow, "Skew Heap", AFP 2014,
+`Skew_Heap.thy`. -/
 theorem heap_merge2 {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
     heap (merge2 t1 t2) := by
   induction t1, t2 using merge2.induct with
@@ -505,10 +561,15 @@ theorem heap_merge2 {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
 
 /- ## The naive merge (§14.1) -/
 
-/-- The "tempting" merge function from §14.1: same as `merge` but
-without swapping the children. Functionally correct (Exercise 14.2),
-but it can produce very unbalanced heaps — the motivation for skew
-heaps, which swap on every node of the merge path. -/
+/-- Naive heap merge over a linearly ordered type. A `leaf` on either
+side returns the other tree. For nodes, if `a1 ≤ a2` then
+`naiveMerge (.node l1 a1 r1) (.node l2 a2 r2) =
+.node l1 a1 (naiveMerge r1 (.node l2 a2 r2))`; otherwise it is
+`.node l2 a2 (naiveMerge (.node l1 a1 r1) r2)`. In particular, the
+recursive result stays in the right subtree rather than being swapped
+to the left as in skew `merge`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1.) -/
 def naiveMerge : Tree α → Tree α → Tree α
   | .leaf, t => t
   | t, .leaf => t
@@ -525,13 +586,16 @@ theorem naiveMerge_leaf_right (t : Tree α) : naiveMerge t .leaf = t := by
   | leaf => simp [naiveMerge]
   | node l a r => simp [naiveMerge]
 
-theorem naiveMerge_node_node (l1 _a1 r1 l2 _a2 r2 : Tree α) (v1 v2 : α) :
+theorem naiveMerge_node_node (l1 r1 l2 r2 : Tree α) (v1 v2 : α) :
     naiveMerge (.node l1 v1 r1) (.node l2 v2 r2) =
       (if v1 ≤ v2 then .node l1 v1 (naiveMerge r1 (.node l2 v2 r2))
        else .node l2 v2 (naiveMerge (.node l1 v1 r1) r2)) := by
   simp [naiveMerge]
 
-/-- `size` of the naive merge (Exercise 14.2). -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`size (naiveMerge t1 t2) = size t1 + size t2`, with no heap
+hypothesis. Derived here for the naive merge in T. Nipkow (ed.),
+*Functional Data Structures and Algorithms*, 2025, §14.1. -/
 theorem size_naiveMerge (t1 t2 : Tree α) :
     size (naiveMerge t1 t2) = size t1 + size t2 := by
   induction t1, t2 using naiveMerge.induct with
@@ -540,7 +604,10 @@ theorem size_naiveMerge (t1 t2 : Tree α) :
   | case3 l1 a1 r1 l2 a2 r2 h ih => simp [naiveMerge, h, ih]; omega
   | case4 l1 a1 r1 l2 a2 r2 h ih => simp [naiveMerge, h, ih]; omega
 
-/-- `mset` of the naive merge (Exercise 14.2). -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`toMultiset (naiveMerge t1 t2) = toMultiset t1 + toMultiset t2`, with
+no heap hypothesis. (T. Nipkow (ed.), *Functional Data Structures and
+Algorithms*, 2025, Exercise 14.2.) -/
 theorem mset_naiveMerge (t1 t2 : Tree α) :
     toMultiset (naiveMerge t1 t2) = toMultiset t1 + toMultiset t2 := by
   induction t1, t2 using naiveMerge.induct with
@@ -549,12 +616,16 @@ theorem mset_naiveMerge (t1 t2 : Tree α) :
   | case3 l1 a1 r1 l2 a2 r2 h ih => simp [naiveMerge, h, ih]; ac_rfl
   | case4 l1 a1 r1 l2 a2 r2 h ih => simp [naiveMerge, h, ih]; ac_rfl
 
-/-- `set` of the naive merge. -/
+/-- For all trees `t1` and `t2` over a linearly ordered type,
+`toSet (naiveMerge t1 t2) = toSet t1 ∪ toSet t2`, with no heap
+hypothesis. -/
 theorem set_naiveMerge (t1 t2 : Tree α) :
     toSet (naiveMerge t1 t2) = toSet t1 ∪ toSet t2 := by
   simp [toSet_eq, mset_naiveMerge, msetToSet_add]
 
-/-- `heap` for the naive merge (Exercise 14.2). -/
+/-- If `heap t1` and `heap t2`, then `heap (naiveMerge t1 t2)`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+Exercise 14.2.) -/
 theorem heap_naiveMerge {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
     heap (naiveMerge t1 t2) := by
   induction t1, t2 using naiveMerge.induct with

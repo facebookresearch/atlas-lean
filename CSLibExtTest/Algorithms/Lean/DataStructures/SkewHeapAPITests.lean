@@ -86,6 +86,27 @@ example (k : ℕ) :
         height (List.foldl (fun t a => insert a t) SkewHeap.Tree.leaf ns) = k :=
   exercise_22_1 k
 
+-- The same exact-length existential in `foldr` form.
+example (k : ℕ) :
+    ∃ ns : List ℕ,
+      ns.length = k ∧
+        height (List.foldr (fun a t => insert a t) SkewHeap.Tree.leaf ns) = k :=
+  exercise_22_1_foldr k
+
+/-- A two-input history: insert `1` and `0` into separate empty
+heaps, then merge the two results. -/
+def mergeHistory : RoseTree (PQOp ℕ) :=
+  .T .merge [.T (.insert 1) [.T .empty []], .T (.insert 0) [.T .empty []]]
+
+example : wf skewAmortized mergeHistory := by
+  simp [mergeHistory, wf, skewAmortized, pqArity]
+
+example : cost_sum skewAmortized mergeHistory ≤ U_sum skewAmortized mergeHistory :=
+  skew_t_sum_le_U_sum (by simp [mergeHistory, wf, skewAmortized, pqArity])
+
+example : getMin (state skewAmortized mergeHistory) = some 0 := by
+  simp [mergeHistory, state, skewAmortized, skewExec, SkewHeap.insert, merge, getMin]
+
 -- Check the framework specialisation: total cost is bounded by total `U`.
 example {ot : RoseTree (PQOp α)} (hw : wf skewAmortized ot) :
     cost_sum skewAmortized ot ≤ U_sum skewAmortized ot :=

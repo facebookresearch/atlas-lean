@@ -79,8 +79,8 @@ example :
 -- Queue with `adjust`: enqueue into `([1], [2])`.
 example :
     (queue2Cost (.enq 5) [([1], [2])] : ℝ) +
-      queue2Phi (queue2Exec (.enq 5) [([1], [2])]) =
-      queue2Phi ([1], [2]) + 2 :=
+      queuePhi (queue2Exec (.enq 5) [([1], [2])]) =
+      queuePhi ([1], [2]) + 2 :=
   queue2Enq_sum 5 [1] [2]
 
 -- Queue with `balance`: enqueue into `([1], [2])` within the `+ 3` bound.
@@ -101,7 +101,7 @@ example : Int.ceil ((2 : ℝ) * ((5 : ℕ) : ℝ)) = (10 : ℤ) := by
 example :
     (dynTab2Cost .ins [(5, 5)] : ℝ) +
       dynTab2Phi 2 2 (dynTab2Exec 2 .ins [(5, 5)]) -
-      dynTab2Phi 2 2 (5, 5) ≤ dynTab2U 2 2 .ins [(5, 5)] := by
+      dynTab2Phi 2 2 (5, 5) ≤ dynTab2U 2 .ins [(5, 5)] := by
   rw [dynTab2Cost_ins, dynTab2Exec_ins, dynTab2U_ins]
   have hins : dynTab2Ins 2 (5, 5) = (6, 10) := by
     simp only [dynTab2Ins]

@@ -17,19 +17,18 @@ public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.ExamplesTablesQu
 /-!
 # Amortized analysis
 
-The generic amortized-analysis frameworks and their examples,
-ported from the AFP entry `Amortized_Complexity`: the rose-tree
-framework (`Amortized.Framework`), the unary sequence framework
-(`Amortized.Unary`), logarithm lemmas (`Amortized.LogLemmas`), and
-the framework examples (`Amortized.Examples`,
-`Amortized.ExamplesTablesQueues`). The skew-heap instantiation
-lives in `SkewHeap.Amortized`.
+Generic potential-method frameworks and data-structure instances:
+the rose-tree framework (`Amortized.Framework`), the unary sequence
+framework (`Amortized.Unary`), logarithm lemmas
+(`Amortized.LogLemmas`), and binary-counter, multipop,
+dynamic-table, and queue instances (`Amortized.Examples`,
+`Amortized.ExamplesTablesQueues`). The skew-heap instantiation is in
+`SkewHeap.Amortized`.
 
-Source: the AFP entry `Amortized Complexity`, as cited in
-full in each submodule (`Amortized.Framework`,
-`Amortized.Unary`, `Amortized.LogLemmas`, `Amortized.Examples`,
-`Amortized.ExamplesTablesQueues`); the skew-heap instantiation
-lives in `SkewHeap.Amortized`.
+References: T. Nipkow, "Amortized Complexity", Archive of Formal
+Proofs (2014, BSD), as cited in each submodule; T. Nipkow (ed.),
+*Functional Data Structures and Algorithms: A Proof Assistant
+Approach*, ACM Books, 2025, Chapter 19, for a textbook treatment.
 -/
 
 @[expose] public section
