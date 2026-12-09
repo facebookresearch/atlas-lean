@@ -6,3 +6,4 @@ Topology applied to data: nerves and the Čech and Vietoris–Rips complexes of 
 - [Persistence modules and barcodes](persistence-modules-and-barcodes/README.md)
 - [Persistent homology of simplicial filtrations](persistent-homology-of-simplicial-filtrations/README.md)
 - [Mapper](mapper/README.md)
+- [Graph Laplacians and manifold learning](graph-laplacians-and-manifold-learning/README.md)

@@ -1,4 +1,7 @@
-# Answer table of the XOR law
+# The empty-conditioning-set oracle on three nodes
 
-The answer table of the XOR law on endpoint-free queries of distinct nodes: independent
-exactly given the empty set.
+For any two nodes of the three-node
+structure and any conditioning set $S$, the oracle answers ‘independent’ if and only if $S$ is
+empty.
+
+See also: [Agreement with the XOR law](law-oracle-xor-net-iff.md).

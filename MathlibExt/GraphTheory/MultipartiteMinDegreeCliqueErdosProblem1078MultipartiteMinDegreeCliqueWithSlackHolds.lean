@@ -283,13 +283,16 @@ private theorem balanced_escape (r n : ℕ) (hn : 0 < n)
   · exact fun ⟨v, hv, ha⟩ => hfree ⟨v, mem_union_right _ hv, ha⟩
 
 /--
-Resolved true: Haxell and Szabó determined the sharp threshold `(r - 1) n - ⌈s n / (2s - 1)⌉`,
-`s = ⌊r / 2⌋`, for the minimum degree (erdosproblems.com/1078): a larger minimum degree forces a
-`K_r`. Since `⌈s n / (2s - 1)⌉ ≥ n / 2 + n / (2 (2s - 1))`, the slack `ε r = 1 / (4 (2s - 1))` (for
-`r ≥ 2`) works: a minimum degree of at least `(r - 3/2 - ε r) n` exceeds the threshold by at least
-`n / (4 (2s - 1)) > 0`, and `ε r → 0`. Source: T. F. Bloom, Erdős Problems, Problem #1078,
-https://www.erdosproblems.com/1078 (status PROVED; records the sharp threshold); resolution: P. E.
-Haxell and T. Szabó, Odd independent transversals are odd, Combin. Probab. Comput. 15 (2006).
+Resolved true (erdosproblems.com/1078). The slack is `ε r = 1 / (4 (r + 1))`, which is positive
+for every natural `r` and tends to `0`. For `r ≥ 2`, `n ≥ 1` and a graph on `Fin r × Fin n` with no
+edges inside a part and minimum degree at least `(r - 3/2 - ε r) n`, every vertex has at most
+`(1/2 + ε r) n` non-neighbours in the other parts. Haxell's independent-transversal argument then
+gives an independent transversal of the graph of missing cross-part edges, which is a `K_r` of the
+original graph. Sources: T. F. Bloom, Erdős Problems, Problem #1078,
+https://www.erdosproblems.com/1078; P. E. Haxell, A note on vertex list colouring,
+Combin. Probab. Comput. 10 (2001), 345–347. Context: P. E. Haxell and T. Szabó, Odd independent
+transversals are odd, Combin. Probab. Comput. 15 (2006), determine the sharp threshold
+`(r - 1) n - ⌈s n / (2s - 1)⌉`, `s = ⌊r / 2⌋`, for the minimum degree.
 -/
 public theorem multipartiteMinDegreeCliqueWithSlack_holds :
     multipartiteMinDegreeCliqueWithSlack

@@ -4,7 +4,9 @@ Let $(A, \to)$ be an [abstract reduction system](abstract-reduction-system.md). 
 
 **Proof.** Starting from $b$, choose successors $b = b_0 \to b_1 \to \cdots$ as long as the current element is reducible. By termination the chain stops, at an element in normal form, which is a normal form of $b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Abstract reduction system](abstract-reduction-system.md)
 
