@@ -1,25 +1,14 @@
-# Greedy stationary control policies for undesirable stationary mass
+# Conservative SSD control never increases undesirable stationary mass
 
 **Setting.** The state space $\{0,1\}^n$ of a gene network chain with transition matrix $P$ is split into desirable states $D$ and undesirable states $U$ (e.g. by the value of a target gene). A **stationary control policy** for a control gene $g$ is a map $u_g : \{0,1\}^n \to \{0,1\}$; $u_g(x) = 1$ means that in state $x$ the value of $g$ is flipped before the next transition, which replaces row $p_x$ by $p_{\tilde x}$ ($\tilde x$ = $x$ with $g$ flipped). The objective is to minimize the undesirable stationary mass $\pi_U = \sum_{x\in U}\pi_x$ of the controlled chain.
 
-**Policies.**
-- *Mean first passage time (MFPT):* with $K_U$ (from $D$ to $U$) and $K_D$ (from $U$ to $D$) the mean first passage times, flip in a desirable $x$ if $K_U(\tilde x) - K_U(x) \ge \lambda$ and in an undesirable $x$ if $K_D(x) - K_D(\tilde x) \ge \lambda$.
-- *Steady-state distribution (SSD):* for each pair $(x,\tilde x)$, compute the undesirable mass $\tilde\pi_U(x)$, $\tilde\pi_U(\tilde x)$ after the corresponding one-row perturbation, and control toward the smaller one when it is below $\pi_U$; combine all such decisions.
-- *Conservative SSD (CSSD):* starting from $P_0 = P$, at iteration $k$ choose among undecided states the one-row perturbation of $P_{k-1}$ with the largest decrease of undesirable mass, apply it only if the mass decreases, and update $\pi$ and $Z$ exactly; stop when no perturbation decreases the mass.
+Start with the stationary probability row vector $\pi_0$ of $P_0=P$ and its fundamental matrix $Z_0$, with all states undecided. Consider any $K$ accepted CSSD steps. At step $k<K$, each undecided $y$ gives a candidate by replacing row $y$ of $P_k$ by row $\tilde y$ of $P_0$. Compute each candidate vector from $\pi_k,Z_k$ by the rank-one update (11) of Qian et al. Choose a candidate of least undesirable mass and accept it only if that mass is strictly below $\sum_{y\in U}\pi_k(y)$. Take its matrix and vector as $P_{k+1}$ and $\pi_{k+1}$, update $Z_{k+1}$ by (12) for the same perturbation, and remove both the chosen state and its flipped partner from the undecided set.
 
-**Theorem.** If CSSD performs $K$ iterations producing $P_0, P_1, \dots, P_K$, then
+**Theorem.** Assume that $P_0,\ldots,P_K$ and all candidates considered in these steps are row-stochastic and irreducible. For any $0\le i\le j\le K$ and stationary row vectors $\rho_i$ of $P_i$ and $\rho_j$ of $P_j$, each of total mass one, $\sum_{y\in U}\rho_j(y)\le\sum_{y\in U}\rho_i(y)$.
 
-$$\pi_U(P_K) \le \pi_U(P_{K-1}) \le \cdots \le \pi_U(P_0) = \pi_U,$$
+## Remarks
 
-so the derived policy never increases the undesirable stationary mass. MFPT and SSD carry no such guarantee, because their independently chosen one-row changes interact.
-
-## Depends on
-
-- [Stationary distribution of a rank-one perturbed gene network chain](stationary-distribution-of-a-rank-one-perturbed-gene-network-chain.md)
-
-## Expansion
-
-Each CSSD step is a single-row (rank-one) perturbation of the current matrix, so the exact new stationary distribution and fundamental matrix follow from the rank-one update formulas, and the step is accepted only when the exact undesirable mass decreases; induction on $k$ gives monotonicity. The SSD and MFPT policies cost $O(2^n)$ decisions with one analytic evaluation each, while CSSD trades extra iterations for the guarantee; all avoid the $O(2^{2^n})$ search over policies and the cost-function tuning of discounted dynamic programming.
+The source's claims beyond the statement above. Of its MFPT, BOA and SSD control policies, the source says that "there is no theoretical guarantee that applying these control policies will lead to the reduction of the stationary mass for undesirable states" (Qian, Ivanov, Ghaffari and Dougherty 2009, Methods, "Conservative steady-state distribution (CSSD) control policy").
 
 ## Sources
 

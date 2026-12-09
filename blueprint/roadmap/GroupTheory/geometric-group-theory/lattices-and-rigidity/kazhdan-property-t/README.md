@@ -16,3 +16,4 @@ Almost-invariant vectors and property (T) for locally compact groups, its first 
 - [Kazhdan's property (T) for SL_n(R), n at least 3](property-t-for-sl-n-r.md)
 - [Kazhdan's property (T) for almost simple algebraic groups of rank at least 2](property-t-for-higher-rank-simple-lie-groups.md)
 - [Kazhdan's property (T) for SL_n(Z), n at least 3](property-t-for-sl-n-z.md)
+- [Characterisations of Kazhdan's property (T) for locally compact groups](has-property-t-spec.md)
