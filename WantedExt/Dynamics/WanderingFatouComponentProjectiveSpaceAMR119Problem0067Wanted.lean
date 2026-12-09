@@ -26,7 +26,7 @@ namespace MathlibExt.Dynamics.WanderingFatouComponentProjectiveSpaceAMR119Proble
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 70. UnsolvedMath record UM-00800271
-(`AMR-119-0067`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0067`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Maps are holomorphic self-maps of degree `d ≥ 2`, the setting of the list's section on dynamics on
 `ℙᵏ` (degree one maps are automorphisms), given by lifts as in the Problem 68 module. The Fatou set
