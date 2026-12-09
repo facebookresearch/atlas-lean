@@ -4,7 +4,7 @@
 
 $$d_{\mathrm{tr}}(u,v) = \max_{k,l}\big|u_k - v_k - u_l + v_l\big| = \max_i(u_i - v_i) - \min_i(u_i - v_i).$$
 
-Phylogenetic trees with $m$ leaves embed as tree metrics (or ultrametrics) in $\mathbb{R}^{\binom m2}/\mathbb{R}\mathbf{1}$, $e = \binom m2$: the space of tree metrics is the tropical Grassmannian $\mathrm{Gr}(2,m)$ (four-point condition), and the space of ultrametrics is the tropicalization of the linear space of the complete graph, a tropical linear space, so both are natural ambient spaces for tropical statistics.
+Phylogenetic trees with $m$ leaves embed as tree metrics (or ultrametrics) in $\mathbb{R}^{\binom m2}/\mathbb{R}\mathbf{1}$, $e = \binom m2$; the space of ultrametrics is the tropicalization of the linear space of the complete graph, a tropical linear space, and both are natural ambient spaces for tropical statistics.
 
 A **tropical hyperplane** is the set of $x$ at which $\max_i(x_i - v_i)$ is attained at least twice, for some $v \in \mathbb{R}^e$; it is the Stiefel tropical linear space of an $(e-1)\times e$ tropical matrix, i.e. the tropical linear space of the tropical Plücker vector $\omega \mapsto \mathrm{tdet}(A_\omega)$. For an $e\times e$ tropical matrix $A$, with $\mathrm{tdet}\,A = \max_{\sigma\in S_e}\sum_i a_{i\sigma(i)}$ attained at $\sigma_{\mathrm{opt}}$, the **tropical volume** is the gap between the best and second-best permutation,
 

@@ -4,9 +4,11 @@ Let $n \ge 3$ and let $\mathrm{BHV}_n$ be the Billera–Holmes–Vogtmann space 
 
 **Theorem.** Let $n\ge5$. The action of $S_n$ on $\mathrm{BHV}_n$ by permuting leaf labels is faithful, and it is the whole isometry group: $\mathrm{Isom}(\mathrm{BHV}_n)\cong S_n$, and every isometry is induced by a unique permutation of the leaf labels.
 
-The two smaller cases are exceptions. For $n=3$ there is a single orthant $\mathbb R_{\ge0}^0$, so $\mathrm{BHV}_3$ is a point and its isometry group is trivial. For $n=4$ there are three orthants $\mathbb R_{\ge0}$, one for each split $\{12|34\},\{13|24\},\{14|23\}$, glued at their origins, so $\mathrm{BHV}_4$ is a tripod of three rays and its isometry group is $S_3$; leaf permutations induce all of these isometries through the surjection $S_4\to S_3$ on the three splits, whose kernel is the Klein four-group, so the action is not faithful.
+In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and tree space has orthants of dimension $n-2$, the statement reads: for $n\ge4$ the isometry group is $S_{n+1}$, acting faithfully by relabeling.
 
-In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and tree space has orthants of dimension $n-2$, the statement reads: for $n\ge4$ the isometry group is $S_{n+1}$, acting faithfully by relabeling; for $n=2$ it is trivial and for $n=3$ it is $S_3$.
+## Remarks
+
+In the source, Theorem 2.1 prints "For $n \ge 3$, the isometry group of $\text{BHV}_n$ is isomorphic to $S_n$. These isometries correspond to permutation of leaf labels." As printed, it fails for $n = 3$ and $n = 4$: see the Expansion.
 
 ## Depends on
 
@@ -14,6 +16,8 @@ In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and
 - [BHV distance](../phylogenetic-tree-space/bhv-dist.md)
 
 ## Expansion
+
+- Check (derived, not stated in the source) that $\mathrm{BHV}_3$ is a point, with trivial isometry group, and that $\mathrm{BHV}_4$ is a tripod of three rays $\mathbb R_{\ge0}$, one for each split $\{12|34\},\{13|24\},\{14|23\}$, glued at their origins, with isometry group $S_3$, induced by leaf permutations through the surjection $S_4\to S_3$ on the three splits, whose kernel is the Klein four-group, so that the action is not faithful; in the convention with leaves $0,1,\dots,n$ these are the cases $n=2$ and $n=3$.
 
 Permuting leaf labels clearly gives isometries, and for $n\ge5$ a nontrivial permutation moves some split, so the action is faithful; the content is the converse. The proof has three stages, each for $n\ge5$.
 
