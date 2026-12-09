@@ -17,14 +17,6 @@ $$
 
 In first-order time-dependent perturbation theory, a constant coupling $V$ between two levels of Bohr frequency $\omega_0$, switched on at time $0$ with time dependence $e^{-i\omega s}$, gives the transition amplitude $-(i/\hbar)V\int_0^te^{i(\omega_0-\omega)s}\,ds$ and so the probability $|V|^2F_t(\omega-\omega_0)/\hbar^2$; the small-coupling expansion of the [Rabi formula](rabi-formula-for-a-rotating-two-level-drive.md), $|\Omega|^2\sin^2(\Delta t/2)/\Delta^2=\tfrac14|\Omega|^2F_t(\Delta)$, agrees with it. Feynman's absorption of light with a spread of frequencies, weighted by its intensity per unit frequency, then gives a probability proportional to $t$. The theorem is the mathematical step; the validity of the first-order approximation is a separate physical assumption.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For part 1, substitute $u=xt/2$: $\int F_t=2t\int_{\mathbb R}\sin^2u/u^2\,du=2\pi t$, using $\int_{\mathbb R}\sin^2u/u^2\,du=\pi$. For part 2 write $F_t(x)/t=tK(tx)$ with $K(y)=\sin^2(y/2)/(y/2)^2$, so $K\ge0$, $\int K=2\pi$ and $K(y)\le\min(1,4/y^2)$. Given $\varepsilon>0$ choose $\delta>0$ with $|g(\omega)-g(\omega_0)|<\varepsilon$ for $|\omega-\omega_0|<\delta$. The part of $\frac1t\int(g(\omega)-g(\omega_0))F_t(\omega-\omega_0)\,d\omega$ over $|\omega-\omega_0|<\delta$ is at most $2\pi\varepsilon$; on $|\omega-\omega_0|\ge\delta$ the kernel is at most $4/(t\delta^2)$, so that part is at most $4\|g\|_1/(t\delta^2)$, and the integral of $g(\omega_0)tK(t(\omega-\omega_0))$ over that set is at most $|g(\omega_0)|\int_{|y|\ge t\delta}K$, both tending to $0$.
