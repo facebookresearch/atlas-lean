@@ -10,18 +10,6 @@ Let $d \in \mathbb{N}$, let $f : \mathbb{R}^d \to Y$ be a measurable base classi
 
 Then the unconditional probability (over both stages of Monte Carlo draws) that CERTIFY returns a non-abstaining pair $(\hat{c}_A, R)$ for which there exists $\delta \in \mathbb{R}^d$ with $\|\delta\|_2 < R$ at which $\hat{c}_A$ is not the unique smoothed prediction is at most $\alpha$. Failure of uniqueness means that some $c \ne \hat{c}_A$ satisfies $p_{\hat{c}_A}(x+\delta) \le p_c(x+\delta)$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Certified radius for randomized smoothing](../randomized-smoothing-the-certified-radius/smoothed-prob-lt-of-norm-lt-quantile.md)
-- [One-sided coverage of the Clopper–Pearson lower limit](../../../../Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/clopper-pearson-lower-coverage.md)
-
-Proof prerequisites:
-
-- [Certified radius for randomized smoothing](../randomized-smoothing-the-certified-radius/smoothed-prob-lt-of-norm-lt-quantile.md)
-- [One-sided coverage of the Clopper–Pearson lower limit](../../../../Probability/hypothesis-testing/exact-binomial-tests-and-the-clopper-pearson-int/clopper-pearson-lower-coverage.md)
-
 ## Sources
 
 - J. M. Cohen, E. Rosenfeld, and J. Z. Kolter, *Certified adversarial robustness via randomized smoothing*, Proceedings of the 36th International Conference on Machine Learning (ICML 2019), PMLR 97, 1310–1320, Proposition 2 and Section 3.2. <https://proceedings.mlr.press/v97/cohen19c.html>
