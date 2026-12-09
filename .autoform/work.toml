@@ -5,13 +5,14 @@ schema = "autoform-work-profile/v1"
 [tasks]
 # The repository's own picker: the published tasks.json, minus the tasks open and recently merged pull requests
 # take. The worker runs it once more, before it hands a draft in, and reads its taken_by. Each run gets one copy of
-# the task list, which the worker also maps the picker's answer with.
-command = ["python3", "scripts/next_task.py", "--json", "--count", "100000"]
+# the task list, which the worker also maps the picker's answer with. The worker is assigned proofs only, so it asks
+# for them with --type proof rather than taking the default allocation, whose next can hold graph rows.
+command = ["python3", "scripts/next_task.py", "--json", "--count", "100000", "--type", "proof"]
 tasks_option = "--tasks"
 source = "https://facebookresearch.github.io/atlas-lean/tasks.json"
 taken_module = "scripts/next_task.py"
 phases = ["proof"]
-# An open `[Claim]` issue claims the tasks it names (CONTRIBUTING.md, "Claim the work you start").
+# An open `[Claim]` issue claims the tasks it names (docs/contributing/picking-work.md, "Claim the work you start").
 claim_issues = "[Claim]"
 
 [verify]
@@ -29,17 +30,19 @@ branch_prefix = "autoform-work/"
 # Proofs of ready statements cite the tracking issue without taking it on (CONTRIBUTING.md).
 body_lines = ["Part of #6002."]
 blueprint = "blueprint"
-# Claim each task at once with a draft pull request (CONTRIBUTING.md, "Claim the work you start").
+# Claim each task at once with a draft pull request (docs/contributing/picking-work.md, "Claim the work you start").
 claim = "draft"
 
 [review]
 # Codex reviews only when a maintainer asks for it, so the loop waits for no review bot. The reviewer reads these
 # files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer, and
-# graph-sync batches, which REVIEWING.md has verified with scripts/graph_batch.py from main, which it cannot run.
-guide = ["REVIEWING.md", ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md", "docs/BLUEPRINT.md",
-         "WantedExt/README.md"]
+# graph-sync batches, which docs/contributing/reviewing.md has verified with scripts/graph_batch.py from main, which it
+# cannot run. The atlas-review-pr skill gives the steps of a review.
+guide = ["docs/contributing/reviewing.md", ".agents/skills/atlas-review-pr/SKILL.md",
+         ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md",
+         "docs/contributing/working.md", "docs/contributing/graph-in-pull-requests.md", "docs/BLUEPRINT.md", "WantedExt/README.md"]
 claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
-skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/REVIEWING.md", "/AGENTS.md", "/.agents/", "/.claude/",
+skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/AGENTS.md", "/CLAUDE.md", "/.agents/", "/.claude/",
               "/.autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]
 skip_trailers = ["Graph-sync-base", "Graph-sync-through"]
 max_lines = 2000

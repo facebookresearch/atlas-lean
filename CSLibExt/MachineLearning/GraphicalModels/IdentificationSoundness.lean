@@ -71,7 +71,7 @@ assignment.
 * `BayesNet.ID_sound` holds for every finite network with latent set `L` whose latent projection
   is the input graph, with no semi-Markovian hypothesis. `BayesNet.ID_sound_of_mem_tianClass`
   specializes it to `tianClass`, whose extra condition (no latent node a descendant of an
-  observed node) is Tian and Pearl's 2002 semi-Markovian hypothesis (AAAI-02, p. 568). The
+  observed node) is Tian and Pearl's 2002 semi-Markovian hypothesis (AAAI-02, p. 569). The
   models of the AAAI 2006 source satisfy it, since their unobservable variables, distributed by
   `P(U)`, are not determined by any other variable (p. 1220). The stronger normal form in which
   each latent node is a root with exactly two observed children is the convention of Tian and
@@ -358,20 +358,6 @@ theorem condChain_eval_qFactor
     ext x
     simp only [Set.mem_union, Set.mem_compl_iff, Finset.mem_coe, Finset.mem_sdiff]
     tauto
-  have hsub1 : ∀ i ∈ S, ({i} ∪ D.filter (fun u => σ u < σ i)) ⊆ D := by
-    intro i hi x hx
-    simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_filter] at hx
-    rcases hx with rfl | ⟨hxD, -⟩
-    · exact hSD hi
-    · exact hxD
-  have hanc1 : ∀ i ∈ S, ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D →
-      w ∈ ({i} ∪ D.filter (fun u => σ u < σ i)) → u ∈ ({i} ∪ D.filter (fun u => σ u < σ i)) := by
-    intro i hi u w huw huD hw
-    simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_filter] at hw ⊢
-    have hlt : σ u < σ w := hσ huw
-    rcases hw with rfl | ⟨-, hlt2⟩
-    · exact Or.inr ⟨huD, hlt⟩
-    · exact Or.inr ⟨huD, lt_trans hlt hlt2⟩
   have hsub0 : ∀ i : {i : Fin n // i ∉ L}, (D.filter (fun u => σ u < σ i)) ⊆ D :=
     fun i => Finset.filter_subset _ _
   have hanc0 : ∀ i : {i : Fin n // i ∉ L}, ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D →
@@ -379,6 +365,15 @@ theorem condChain_eval_qFactor
     intro i u w huw huD hw
     simp only [Finset.mem_filter] at hw ⊢
     exact ⟨huD, lt_trans (hσ huw) hw.2⟩
+  have hsub1 : ∀ i ∈ S, ({i} ∪ D.filter (fun u => σ u < σ i)) ⊆ D :=
+    fun i hi => Finset.union_subset (Finset.singleton_subset_iff.mpr (hSD hi)) (hsub0 i)
+  have hanc1 : ∀ i ∈ S, ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D →
+      w ∈ ({i} ∪ D.filter (fun u => σ u < σ i)) → u ∈ ({i} ∪ D.filter (fun u => σ u < σ i)) := by
+    intro i hi u w huw huD hw
+    rcases Finset.mem_union.mp hw with hwi | hw
+    · rw [Finset.mem_singleton.mp hwi] at huw
+      exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨huD, hσ huw⟩)
+    · exact Finset.mem_union_right _ (hanc0 i huw huD hw)
   have hfactor : ∀ i ∈ S,
       marginal (b.qFactor L D) (↑({i} ∪ D.filter (fun u => σ u < σ i)) ∪ (↑D)ᶜ) v /
         marginal (b.qFactor L D) (↑(D.filter (fun u => σ u < σ i)) ∪ (↑D)ᶜ) v =
@@ -426,6 +421,30 @@ private theorem ids_aux_line4_elem
   have hDD : D \ (D \ S) = S := Finset.sdiff_sdiff_eq_self hSD
   rw [hDD, Finset.sdiff_self, Finset.coe_empty, Set.compl_empty]
   exact marginal_univ _ _
+
+/-- **Restriction of the effect of `do(X)` to a subset (lines 2 and 3 of ID).** Let a Bayesian
+network whose nodes take values in a finite nonempty type have latent node set `L`, and let
+`C ⊆ D`, `X` and `Y` be sets of observed nodes with `Y ⊆ C` and `X`, `Y` disjoint, such that
+every parent in `D`, in the latent projection, of a node of `C` outside `X` lies in `C`. Then at
+every observed assignment `v`, the sum of `Q[C ∖ X]` over the values of the nodes of
+`(C ∖ X) ∖ Y` equals the sum of `Q[D ∖ X]` over the values of the nodes of `(D ∖ X) ∖ Y`. -/
+private theorem marginal_qFactor_sdiff_restrict {C D X Y : Finset {i : Fin n // i ∉ L}}
+    (hCD : C ⊆ D) (hYC : Y ⊆ C) (hXY : Disjoint X Y)
+    (hCcl : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D → w ∈ C → w ∉ X → u ∈ C)
+    (v : {i : Fin n // i ∉ L} → α) :
+    marginal (b.qFactor L (C \ X)) (↑((C \ X) \ Y))ᶜ v
+      = marginal (b.qFactor L (D \ X)) (↑((D \ X) \ Y))ᶜ v := by
+  have hAH : C \ X ⊆ D \ X := Finset.sdiff_subset_sdiff hCD (fun x hx => hx)
+  have hanc : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D \ X → w ∈ C \ X → u ∈ C \ X := by
+    intro u w huw hu hw
+    obtain ⟨huD, huX⟩ := Finset.mem_sdiff.mp hu
+    obtain ⟨hwC, hwX⟩ := Finset.mem_sdiff.mp hw
+    exact Finset.mem_sdiff.mpr ⟨hCcl huw huD hwC hwX, huX⟩
+  have hsub : (D \ X) ∩ Y ⊆ C \ X := by
+    intro y hy
+    obtain ⟨-, hyY⟩ := Finset.mem_inter.mp hy
+    exact Finset.mem_sdiff.mpr ⟨hYC hyY, (Finset.disjoint_right.mp hXY) hyY⟩
+  exact (marginal_qFactor_restrict b L hAH hanc hsub v).symm
 
 /-! ### The recursion invariant -/
 
@@ -484,55 +503,27 @@ theorem idRec_sound
       simp only [Finset.mem_sdiff, Finset.mem_inter]
       tauto
     rw [ih', hAX]
-    have hAH : (b.latentProjection L).ancIn D Y \ X ⊆ D \ X :=
-      Finset.sdiff_subset_sdiff hAD (fun x hx => hx)
-    have hanc : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D \ X →
-        w ∈ (b.latentProjection L).ancIn D Y \ X →
-        u ∈ (b.latentProjection L).ancIn D Y \ X := by
-      intro u w huw hu hw
-      obtain ⟨huD, huX⟩ := Finset.mem_sdiff.mp hu
-      obtain ⟨hwA, -⟩ := Finset.mem_sdiff.mp hw
-      exact Finset.mem_sdiff.mpr
-        ⟨ADMG.ancIn_closed (b.latentProjection L) huw huD hwA, huX⟩
-    have hsub : (D \ X) ∩ Y ⊆ (b.latentProjection L).ancIn D Y \ X := by
-      intro y hy
-      obtain ⟨-, hyY⟩ := Finset.mem_inter.mp hy
-      exact Finset.mem_sdiff.mpr ⟨hYA hyY, (Finset.disjoint_right.mp hXY) hyY⟩
-    exact (marginal_qFactor_restrict b L hAH hanc hsub v).symm
+    exact marginal_qFactor_sdiff_restrict b L hAD hYA hXY
+      (fun u w huw hu hw _ => ADMG.ancIn_closed (b.latentProjection L) huw hu hw) v
   · intro Y X D P hne hA' hW ih e v hP hXD hYD hXY h
     rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_left hW] at h
     obtain ⟨-, ⟨hXD', hYD', hXY'⟩, -, -, -⟩ :=
       ADMG.idRec_invariants (b.latentProjection L) hXD hYD hXY
     have ih' := ih e v hP hXD' hYD' hXY' h
+    have hCD : (b.latentProjection L).ancCut D X Y ⊆ D := by
+      classical
+      unfold ADMG.ancCut
+      exact Finset.filter_subset _ _
     have hDW : D \ (X ∪ (D \ X) \ (b.latentProjection L).ancCut D X Y)
-        = (D \ X) \ ((D \ X) \ (b.latentProjection L).ancCut D X Y) := by
+        = (b.latentProjection L).ancCut D X Y \ X := by
       ext a
+      have haD := @hCD a
       simp only [Finset.mem_sdiff, Finset.mem_union]
       tauto
     rw [ih', hDW]
-    have hAH : (D \ X) \ ((D \ X) \ (b.latentProjection L).ancCut D X Y) ⊆ D \ X :=
-      Finset.sdiff_subset
-    have hanc : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → u ∈ D \ X →
-        w ∈ (D \ X) \ ((D \ X) \ (b.latentProjection L).ancCut D X Y) →
-        u ∈ (D \ X) \ ((D \ X) \ (b.latentProjection L).ancCut D X Y) := by
-      intro u w huw hu hw
-      obtain ⟨huD, -⟩ := Finset.mem_sdiff.mp hu
-      obtain ⟨hwDX, hwW⟩ := Finset.mem_sdiff.mp hw
-      have hwC : w ∈ (b.latentProjection L).ancCut D X Y := by
-        by_contra hwC
-        exact hwW (Finset.mem_sdiff.mpr ⟨hwDX, hwC⟩)
-      have hwX : w ∉ X := (Finset.mem_sdiff.mp hwDX).2
-      have huC : u ∈ (b.latentProjection L).ancCut D X Y :=
-        ADMG.ancCut_closed (b.latentProjection L) huw huD hwC hwX
-      exact Finset.mem_sdiff.mpr ⟨hu, fun huW => (Finset.mem_sdiff.mp huW).2 huC⟩
-    have hsub : (D \ X) ∩ Y
-        ⊆ (D \ X) \ ((D \ X) \ (b.latentProjection L).ancCut D X Y) := by
-      intro y hy
-      obtain ⟨hyDX, hyY⟩ := Finset.mem_inter.mp hy
-      have hyC : y ∈ (b.latentProjection L).ancCut D X Y :=
-        ADMG.subset_ancCut (b.latentProjection L) hYD hyY
-      exact Finset.mem_sdiff.mpr ⟨hyDX, fun hyW => (Finset.mem_sdiff.mp hyW).2 hyC⟩
-    exact (marginal_qFactor_restrict b L hAH hanc hsub v).symm
+    exact marginal_qFactor_sdiff_restrict b L hCD
+      (ADMG.subset_ancCut (b.latentProjection L) hYD) hXY
+      (fun u w huw hu hw hwX => ADMG.ancCut_closed (b.latentProjection L) huw hu hw hwX) v
   · intro Y X D P hne hA' hW' hT ih e v hP hXD hYD hXY h
     rw [ADMG.idRec.eq_def, ite_eq_right hne, dite_eq_right hA', dite_eq_right hW',
       dite_eq_left hT] at h
@@ -912,7 +903,7 @@ returns an expression `e` for the effect of `do(X)` on `Y`, then for every Bayes
 observed node, latent projection `G`, observed law strictly positive at every observed
 assignment), `e` evaluated against that network's observed law equals its effect `P_x(y)` at
 every observed assignment. The descendant condition is Tian and Pearl's 2002 semi-Markovian
-hypothesis (AAAI-02, p. 568), which `ID_sound` shows is not needed. Nothing is claimed when ID
+hypothesis (AAAI-02, p. 569), which `ID_sound` shows is not needed. Nothing is claimed when ID
 returns a failure pair. -/
 theorem ID_sound_of_mem_tianClass {G : ADMG {i : Fin n // i ∉ L}}
     {σ : {i : Fin n // i ∉ L} ≃ Fin (Fintype.card {i : Fin n // i ∉ L})}

@@ -4,9 +4,9 @@ The two-sorted theory $V^0$ (for $\mathsf{AC}^0$) proves the soundness of bounde
 
 The theories $V^0$ and $VNC^1$, the classes $\Sigma^B_i$ and the predicates $\mathrm{Fla}$, $\vDash$, $\mathrm{Taut}$, $\mathrm{Prf}_{F_d}$ and $\mathrm{Prf}_F$ are as on [the two-sorted theories page](two-sorted-theories-v0-and-vnc1.md); $\mathrm{Ref}_F$ is the two-sorted [reflection principle](../optimal-proof-systems-and-incompleteness/reflection-principle-of-a-proof-system.md) for Frege.
 
-**Theorem.** (a) $V^0$ proves, for every $d$, the soundness of depth-$d$ Frege: $\forall A\,\forall\Pi\,(\mathrm{Prf}_{F_d}(\Pi,A)\to\mathrm{Taut}(A))$. (b) $VNC^1$ proves the soundness of Frege. (c) If $\varphi(\bar x,\bar X)$ is $\Sigma^B_0$ and $V^0\vdash\forall\bar X\,\forall\bar x\,\varphi$, then the propositional translations $\llbracket\varphi\rrbracket_{\bar m,\bar n}$ have bounded-depth Frege proofs of length polynomial in $\max(\bar m,\bar n)$; if $VNC^1\vdash\forall\bar X\,\forall\bar x\,\varphi$, they have polynomial-length Frege proofs. These proofs are computable in polynomial time from $(\bar m,\bar n)$. (d) If $V^0\vdash\mathrm{Ref}_F$, then bounded-depth Frege p-simulates Frege.
+**Theorem.** (a) $V^0$ proves, for every $d$, the soundness of depth-$d$ Frege: $\forall A\,\forall\Pi\,(\mathrm{Prf}_{F_d}(\Pi,A)\to\mathrm{Taut}(A))$. (b) $VNC^1$ proves the soundness of Frege. (c) If $\varphi(\bar x,\bar X)$ is $\Sigma^B_0$ and $V^0\vdash\forall\bar X\,\forall\bar x\,\varphi$, then the propositional translations $[\![\varphi]\!]_{\bar m,\bar n}$ have bounded-depth Frege proofs of length polynomial in $\max(\bar m,\bar n)$; if $VNC^1\vdash\forall\bar X\,\forall\bar x\,\varphi$, they have polynomial-length Frege proofs. These proofs are computable in polynomial time from $(\bar m,\bar n)$. (d) If $V^0\vdash\mathrm{Ref}_F$, then bounded-depth Frege p-simulates Frege.
 
-The translation $\llbracket\cdot\rrbracket$ evaluates atomic number formulas, turns string atoms into propositional variables, and turns bounded number quantifiers into conjunctions and disjunctions.
+The translation $[\![\cdot]\!]$ evaluates atomic number formulas, turns string atoms into propositional variables, and turns bounded number quantifiers into conjunctions and disjunctions.
 
 ## Expansion
 

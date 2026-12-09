@@ -22,7 +22,7 @@
 - [Zenkov's group `L₂(27) ⋊ ⟨φ⟩` (Kourovka 18.31)](group.md)
 - [Order of Zenkov's group](card-group.md)
 - [Zenkov's group is a `D_π`-group for `π = {3, 13}`](is-dpi-group-2-2.md)
-- [Three Hall π-subgroups need not meet in the π-core](three-hall-subgroups-intersect-in-core-r.md)
+- [Negation of three Hall π-subgroups of a $D_\pi$-group meeting in its π-core, as a statement](three-hall-subgroups-intersect-in-core-r.md)
 - [$\pi$-numbers](is-pi-number-2.md)
 - [Hall $\pi$-subgroups](is-hall-pi-subgroup-2.md)
 - [$D_\pi$-groups](is-dpi.md)

@@ -1,6 +1,6 @@
-# Uniform competitive-ability distributions are the equilibrium strategies
+# Equilibrium strategies of the competitive-ability games
 
-**Game.** There are $n \ge 2$ competing species. In the discrete model the possible competitive abilities are $x_j = j/M$, $j = 0,\dots,M$, and a strategy is a map $B : \{x_j\} \to [0,\infty)$ with abundance $|B| = \sum_j B(x_j) > 0$ and mean competitive ability
+**Game.** There are $n \ge 2$ competing species. In the discrete model, for an integer $M \ge 0$, the possible competitive abilities are $x_j = j/M$, $j = 0,\dots,M$, when $M \ge 1$, and the single ability $x_0 = 0$ when $M = 0$; a strategy is a map $B : \{x_j\} \to [0,\infty)$ with abundance $|B| = \sum_j B(x_j) > 0$ and mean competitive ability
 
 $$\mathrm{MCA}(B) = \frac{1}{|B|}\sum_{j=0}^M x_j B(x_j) \le \frac12;$$
 
@@ -12,17 +12,13 @@ In the continuous model a strategy is a continuous $f : [0,1] \to [0,\infty)$ wi
 
 $$\wp(f_k; f_{-k}) = \frac{1}{\sum_\ell F_\ell(1)}\int_0^1 f_k(x)\Big[\int_0^x \sum_\ell f_\ell(t)\,dt - \int_x^1 \sum_\ell f_\ell(t)\,dt\Big]dx.$$
 
-An equilibrium point is a profile from which no species can raise its payoff by changing only its own strategy.
+An equilibrium point is a profile from which no species can raise its payoff by changing only its own strategy. Definition 3 of the source: "In both cases, the strategies that comprise an equilibrium point are equilibrium strategies."
 
 **Theorem.**
 1. Discrete model, $M$ odd: the equilibrium strategies are exactly the strategies with the same positive value at every $x_j$ (uniform over all abilities).
-2. Discrete model, $M$ even: $B$ is an equilibrium strategy iff $\mathrm{MCA}(B) = \tfrac12$, $B(x_{2j}) = B(x_0)$ and $B(x_{2j+1}) = B(x_1)$ for all $j$.
+2. Discrete model, $M$ even, $M \ge 2$: $B$ is an equilibrium strategy iff $\mathrm{MCA}(B) = \tfrac12$, $B(x_{2j}) = B(x_0)$ and $B(x_{2j+1}) = B(x_1)$ for $j = 0, \dots, M/2$ (the latter for $2j + 1 \le M$).
 3. Continuous model: a strategy is an equilibrium strategy iff it is a positive constant function.
-4. In every case, sums of equilibrium strategies are equilibrium strategies, any collection of equilibrium strategies is an equilibrium point, and every equilibrium point consists of equilibrium strategies.
-
-## Expansion
-
-Because encounters are zero-sum, competition within a species does not change its abundance, and the payoff reduces to how a species' ability distribution fares against the pooled distribution of all others. A uniform distribution makes every competitor's expected gain from any ability level balance exactly, so no deviation with mean at most $\tfrac12$ improves its payoff; conversely, for any strategy that is not an equilibrium strategy (for odd $M$ and in the continuous model these are exactly the non-uniform strategies; for even $M$ the alternating strategies of item 2 cannot be beaten) one can construct a competitor with the same mean that beats it, for instance against an invariant (point-mass) strategy a "Lake Wobegon" distribution placing one individual at ability $0$ and the rest slightly above the mean. Biologically, the equilibria have maximal phenotypic heterogeneity, coexist with every strategy of equal mean, resist invasion, and persist even from much lower abundance, whereas invariant species can be driven extinct.
+4. In the discrete model for every $M \ge 0$, and in the continuous model, the sum of two or more equilibrium strategies is an equilibrium strategy, any collection of equilibrium strategies is an equilibrium point, and every equilibrium point consists of equilibrium strategies.
 
 ## Sources
 

@@ -121,9 +121,9 @@ def axiomTrichotomy : PresburgerLanguage.Sentence :=
 `∀y⃗ [φ(0, y⃗) → (∀x (φ(x, y⃗) → φ(S x, y⃗))) → ∀x φ(x, y⃗)]`.
 The body is built with the parameters free, then `BoundedFormula.relabel` turns the
 parameters into bound variables and `.alls` universally closes over them. This is the
-standard induction schema with parameters, as in the textbook.
-Source: H. Enderton, A Mathematical Introduction to Logic, 2nd ed., Academic Press, 2001,
-§3.2. -/
+standard induction schema with parameters.
+Source: H. B. Enderton, *A Mathematical Introduction to Logic*, 2nd ed. (2001), §3.7,
+pp. 269–270 (the induction axioms of Peano arithmetic). -/
 def inductionAxiom {k : ℕ} (φ : PresburgerLanguage.BoundedFormula (Fin k) 1) :
     PresburgerLanguage.Sentence :=
   (((instantiate zeroTerm φ).relabel (Sum.inr : Fin k → Empty ⊕ Fin k)).imp

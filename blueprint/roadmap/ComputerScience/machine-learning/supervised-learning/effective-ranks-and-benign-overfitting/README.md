@@ -13,12 +13,14 @@ relations between them (their Lemma 5).
 - [$r_k \le R_k$](eff-rank-le-eff-rank-large.md)
 - [$R_k \le r_k^2$](eff-rank-large-le-eff-rank-sq.md)
 - [Benign overfitting of minimum-norm interpolation in linear regression](benign-overfitting-of-minimum-norm-interpolation-in-linear-r.md)
+- [Proportional-limit random-feature and kernel regression asymptotics](proportional-random-features-and-kernel-asymptotics/README.md)
 
 ## Supporting lemmas
 
 - [The tail sum is at least its first term](le-tsum-tail.md)
 - [The tail sum of squares is at least the first square](sq-le-tsum-sq-tail.md)
 - [Tail sum of squares against the tail sum](tsum-sq-tail-le.md)
+- [Double descent and overparameterized regression](double-descent-and-overparameterized-regression/README.md)
 
 ## Related topics
 

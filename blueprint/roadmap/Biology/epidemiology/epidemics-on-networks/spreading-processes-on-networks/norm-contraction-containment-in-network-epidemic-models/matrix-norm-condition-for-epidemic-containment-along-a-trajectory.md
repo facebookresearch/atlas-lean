@@ -16,13 +16,13 @@ $$\big\|\mathcal I+\Psi(\bar x(t),\bar u(t))\big\|_q\le c\qquad\text{for all }t\
 
 Then (i) $\|\bar I(t)\|_q\le c^{\,t-t_0}\|\bar I(t_0)\|_q$ and (ii) $\|\delta I(t)\|_q\le c^{\,t-t_0}\|\delta I(t_0)\|_q$ for all $t\ge t_0$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 Part (i) is submultiplicativity of the induced norm applied to the product of one-step matrices. For part (ii), $B_2=\mathcal I+\Psi$ is entrywise nonnegative because each region loses at most all of its infected in one day, $B_1=\mathcal I+\Psi+\Gamma\le B_2$ because $\Gamma\le0$, and $B_1\ge0$ because $\sum_q\phi_{qk}I_q/N^{p}_k\le1$; for nonnegative matrices $0\le B_1\le B_2$ implies $\|B_1\|_q\le\|B_2\|_q$, so the same contraction factor applies. With $q=1$, (i) says total infections decrease and (ii) says each infection generates on average fewer than one new infection along the trajectory, a time-varying network analogue of an effective reproduction number below one, for which no closed form is available in such models. With $q=\infty$, the largest regional variation of infected decreases, which also prevents amplification of bounded disturbances. The source imposes the condition as a constraint in a model predictive controller that schedules intermittent regional distancing, travel and testing measures for a three-region model of Italy, and shows it reduces to a known condition for network SIS models.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 

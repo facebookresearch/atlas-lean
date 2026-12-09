@@ -13,3 +13,8 @@
 - [Counting uniform prediction errors](uniform-error-eq-count.md)
 - [Counting failed samples](learns-uniform-examples-iff-count.md)
 - [Equivalence to CSLib's realizable uniform PAC predicate](exists-learns-uniform-examples-iff-is-pa.md)
+- [Low Degree Indices](low-degree-indices.md)
+- [Empirical Coeff](empirical-coeff.md)
+- [Rounded Coeff](rounded-coeff.md)
+- [Reconstruction](reconstruction.md)
+- [Fourier Learner](fourier-learner.md)
