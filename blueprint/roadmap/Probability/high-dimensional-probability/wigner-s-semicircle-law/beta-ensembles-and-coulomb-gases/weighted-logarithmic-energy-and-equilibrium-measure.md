@@ -1,6 +1,10 @@
-# Weighted logarithmic energy and equilibrium measure
+# Weighted logarithmic energy
 
-For an admissible external field $V$ on a closed set $\Sigma_0 \subseteq \mathbb{C}$ (in particular $\Sigma_0 = \mathbb{R}$ or $\mathbb{C}$), the weighted logarithmic energy functional is $I_V(\mu) = \iint \log|x - y|^{-1}\, d\mu(x)\, d\mu(y) + \int V(x)\, d\mu(x)$ on $\mathcal{P}(\Sigma_0)$, and its minimizer is the equilibrium measure $\mu_V$.
+For an admissible external field $V$ on a closed set $\Sigma_0 \subseteq \mathbb{C}$ (in particular
+$\Sigma_0 = \mathbb{R}$ or $\mathbb{C}$), the weighted logarithmic energy functional on
+$\mathcal{P}(\Sigma_0)$ is
+$I_V(\mu) = \iint \bigl(\log|x - y|^{-1} + \tfrac12(V(x) + V(y))\bigr)\, d\mu(x)\, d\mu(y)$, which
+equals $\iint \log|x - y|^{-1}\, d\mu(x)\, d\mu(y) + \int V\, d\mu$ when $\int V\, d\mu < \infty$.
 
 Let $\Sigma_0 \subseteq \mathbb{C}$ be a closed set of positive logarithmic capacity (for one-dimensional $\beta$-ensembles, $\Sigma_0 = \mathbb{R}$; for two-dimensional Coulomb gases, $\Sigma_0 = \mathbb{C}$). A lower semicontinuous function $V : \Sigma_0 \to (-\infty, \infty]$ is an **admissible external field** if:
 
@@ -13,19 +17,16 @@ $$
 I_V(\mu) := \iint_{\Sigma_0 \times \Sigma_0} \left(\log \frac{1}{|x - y|} + \frac{V(x) + V(y)}{2}\right) d\mu(x)\, d\mu(y) \in (-\infty, \infty],
 $$
 
-where the symmetrized integrand $\log|x - y|^{-1} + \frac{1}{2}(V(x) + V(y))$ is bounded below on $\Sigma_0 \times \Sigma_0$ by admissibility, so the integral is unconditionally well-defined without $\infty - \infty$ ambiguity (and reduces to $\iint \log|x - y|^{-1}\, d\mu(x)\, d\mu(y) + \int V\, d\mu$ whenever $\int V\, d\mu < \infty$). A probability measure $\mu_V \in \mathcal{P}(\Sigma_0)$ attaining $I_V(\mu_V) = \inf_{\mu \in \mathcal{P}(\Sigma_0)} I_V(\mu)$ is called the **equilibrium measure** associated with $V$.
+where the symmetrized integrand $\log|x - y|^{-1} + \frac{1}{2}(V(x) + V(y))$ is bounded below on
+$\Sigma_0 \times \Sigma_0$ by admissibility, so the integral is unconditionally well-defined without
+$\infty - \infty$ ambiguity (and reduces to
+$\iint \log|x - y|^{-1}\, d\mu(x)\, d\mu(y) + \int V\, d\mu$ whenever $\int V\, d\mu < \infty$).
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
-- [The Ben Arous–Guionnet rate function](../../../large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate.md)
-
-Proof prerequisites:
-
-- [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
-- [The Ben Arous–Guionnet rate function](../../../large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate.md)
+An equilibrium measure of $I_V$ (a probability measure on $\Sigma_0$ attaining
+$\inf_{\mu \in \mathcal{P}(\Sigma_0)} I_V(\mu)$) is defined on
+[Is Equilibrium Measure](is-equilibrium-measure.md).
 
 ## Sources
 

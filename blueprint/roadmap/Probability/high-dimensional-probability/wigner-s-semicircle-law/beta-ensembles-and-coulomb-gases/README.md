@@ -6,7 +6,7 @@ General one-dimensional $\beta$-ensembles with confining potentials, Dumitriu–
 - [Dumitriu–Edelman tridiagonal matrix model for Gaussian beta-ensembles](dumitriu-edelman-hermite-beta-tridiagonal-model.md)
 - [Dumitriu–Edelman bidiagonal matrix model for Laguerre beta-ensembles](dumitriu-edelman-laguerre-beta-bidiagonal-model.md)
 - [Is Equilibrium Measure](is-equilibrium-measure.md)
-- [Weighted logarithmic energy and equilibrium measure](weighted-logarithmic-energy-and-equilibrium-measure.md)
+- [Weighted logarithmic energy](weighted-logarithmic-energy-and-equilibrium-measure.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
 - [One-cut regular equilibrium density and spectral curve](one-cut-regular-equilibrium-density-formula.md)
 - [Schwinger–Dyson (loop) equations for one-dimensional beta-ensembles](loop-equations-for-one-dimensional-beta-ensembles.md)

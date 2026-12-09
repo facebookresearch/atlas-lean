@@ -49,7 +49,7 @@ public noncomputable def weightedLogarithmicKernel (S : Set ℂ) (V : S → ERea
     ((1 / 2 : ℝ) : EReal) * (V x + V y)
 
 /-- An equilibrium measure for a weighted energy functional is a Borel probability
-measure attaining its infimum over all Borel probabilities on `S`. -/
+measure attaining its infimum over all Borel probabilities on $S$. -/
 public def IsEquilibriumMeasure (S : Set ℂ) (I : ProbabilityMeasure S → EReal)
     (μ : ProbabilityMeasure S) : Prop :=
   I μ = ⨅ ν : ProbabilityMeasure S, I ν
