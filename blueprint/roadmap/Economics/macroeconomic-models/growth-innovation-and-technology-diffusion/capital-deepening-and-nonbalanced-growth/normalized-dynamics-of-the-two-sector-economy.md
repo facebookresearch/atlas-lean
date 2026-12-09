@@ -45,4 +45,4 @@ None.
 
 ## Sources
 
-- D. Acemoglu and V. Guerrieri, "Capital deepening and nonbalanced economic growth", *Journal of Political Economy* 116(3):467–498, 2008, <https://doi.org/10.1086/589523>, Section II.D, problem (SP′), equations (25)–(29), Assumptions 1 and 2 and Proposition 3, with Appendix A (printed pp.472, 478–480, 493).
+- D. Acemoglu and V. Guerrieri, "Capital deepening and nonbalanced economic growth", *Journal of Political Economy* 116(3):467–498, 2008, <https://doi.org/10.1086/589523>, Section II.A, Assumption 1 (printed p.472); Section II.D, problem (SP′), equations (25)–(29), Assumption 2 and Proposition 3 (printed pp.478–480); Appendix A (printed p.493).
