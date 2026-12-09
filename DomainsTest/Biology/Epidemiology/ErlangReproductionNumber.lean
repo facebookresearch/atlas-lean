@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ErlangReproductionNumber
+import Domains.Biology.Epidemiology.ErlangReproductionNumber
 
 /-!
 # Tests for Erlang reproduction-number conversion
 
-`DomainsTest.Biology.ErlangReproductionNumber` exercises the renewal theorem at positive rates
-with two latent and infectious stages, its one-stage SEIR specialization, both limits,
-both monotonicity conclusions, generation-law normalization, and doubling time.
+`DomainsTest.Biology.Epidemiology.ErlangReproductionNumber` exercises the renewal theorem at
+positive rates with two latent and infectious stages, its one-stage SEIR specialization, both
+limits, both monotonicity conclusions, generation-law normalization, and doubling time.
 -/
 
 open Filter MeasureTheory Set
