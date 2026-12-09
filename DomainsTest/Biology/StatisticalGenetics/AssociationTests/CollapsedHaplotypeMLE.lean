@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CollapsedHaplotypeMLE
+import Domains.Biology.StatisticalGenetics.AssociationTests.CollapsedHaplotypeMLE
 import Mathlib.Basic.ENNReal.BigOperators
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

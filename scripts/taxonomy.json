@@ -25708,7 +25708,7 @@
   "WantedExt/Biology/CoarsenedSignalEquilibriumWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Antibiotic treatment games with resistance depletion", "folder": "antibiotic-treatment-games-with-resistance-depletion"},
   "WantedExt/Biology/CoevolvingRockPaperScissorsWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/CoinfectionAggregationWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Slow–fast coinfection by opportunistic diseases"},
-  "WantedExt/Biology/CollapsedHaplotypeMLEWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Haplotype frequencies from pooled genotypes"},
+  "Domains/Biology/StatisticalGenetics/AssociationTests/CollapsedHaplotypeMLE": {"to": "Biology/statistical-genetics/association-tests", "title": "Haplotype frequencies from pooled genotypes"},
   "WantedExt/Biology/ColocPriorSensitivityWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/CommonBranchLengthWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic diversity"},
   "WantedExt/Biology/CommunityDistanceWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic diversity"},
