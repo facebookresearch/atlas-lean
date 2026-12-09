@@ -8,23 +8,13 @@ $$
 \widehat{\mathcal{H}[x]}(\xi) = -i\,\operatorname{sgn}(\xi)\,\hat{x}(\xi) \qquad \text{for a.e. } \xi \in \mathbb{R},
 $$
 
-where $\operatorname{sgn}(\xi) = 1$ for $\xi > 0$, $-1$ for $\xi < 0$, and $0$ at $\xi = 0$ (equivalently, on Schwartz functions, by the Cauchy principal value $\mathcal{H}[x](t) = \frac{1}{\pi}\lim_{\varepsilon \downarrow 0}\int_{|t-\tau| > \varepsilon} \frac{x(\tau)}{t - \tau}\,d\tau$). The **Gabor analytic signal** associated with $x$ is the complex-valued function
+where $\operatorname{sgn}(\xi)$ is $1$ at positive frequencies, $-1$ at negative frequencies, and $0$ at zero. If a Schwartz function $f$ represents $x$, then for almost every $t$,
 
 $$
-x_a(t) = x(t) + i\,\mathcal{H}[x](t).
+\mathcal H[x](t)=\frac{1}{\pi}\lim_{\varepsilon\downarrow0}\int_{|t-s|>\varepsilon}\frac{f(s)}{t-s}\,ds.
 $$
 
-Its **instantaneous amplitude** (envelope) is $A(t) = |x_a(t)| \ge 0$, and at every point $t$ where $x_a(t) \ne 0$, its **instantaneous phase** is $\phi(t) = \arg(x_a(t)) \in (-\pi, \pi]$ satisfying $x_a(t) = A(t) e^{i\phi(t)}$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
-
-Proof prerequisites:
-
-- [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+The **Gabor analytic signal** is the element $x_a=x+i\mathcal H[x]$ of $L^2(\mathbb R,\mathbb C)$. For the chosen representative of $x_a$, its **instantaneous amplitude** is $A(t)=|x_a(t)|$. Where $x_a(t)\ne0$, its **instantaneous phase** is $\phi(t)=\arg x_a(t)\in(-\pi,\pi]$, and $x_a(t)=A(t)e^{i\phi(t)}$.
 
 ## Sources
 
