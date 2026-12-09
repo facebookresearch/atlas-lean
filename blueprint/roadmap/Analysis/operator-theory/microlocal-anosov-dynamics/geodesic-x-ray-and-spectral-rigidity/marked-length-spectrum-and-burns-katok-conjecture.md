@@ -16,7 +16,7 @@ Two Anosov metrics $g_1, g_2$ on $M$ are defined to be **marked-length-spectrum 
 
 ## Depends on
 
-- [Shortest geodesics in a free homotopy class](../../../../Geometry/riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md)
+- [Shortest geodesics in a free homotopy class](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md)
 - [Geodesic flows on negatively curved manifolds are contact Anosov](../anosov-and-contact-flows/geodesic-flow-negative-curvature-is-contact-anosov.md)
 
 ## Proof depends on
