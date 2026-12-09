@@ -2,7 +2,7 @@
 
 Thomson's multitaper spectral estimator averages direct periodograms computed with the leading $K$ orthogonal Slepian tapers, trading a controlled frequency resolution $2W$ for dramatically lower variance and minimal broadband leakage.
 
-**Definition.** Let $x = (x_0, \dots, x_{N-1})^{\mathsf{T}}$ be a finite sample of length $N \ge 1$ from a zero-mean weakly stationary discrete-time process with spectral density $S(f)$ on $[-1/2, 1/2]$. Fix a half-bandwidth $W \in (0, 1/2)$ and a taper count $K \in \{1, \dots, N\}$ (canonically $K = \lfloor 2 N W \rfloor - 1$ when $2 N W \ge 2$). For each $k \in \{0, \dots, K - 1\}$, the $k$-th **tapered Fourier transform** (eigencoefficient) and $k$-th **direct eigenspectrum** are
+**Definition.** Let $x = (x_0, \dots, x_{N-1})^{\mathsf{T}}$ be a finite sample of length $N \ge 1$ from a zero-mean weakly stationary discrete-time process with spectral density $S(f)$ on $[-1/2, 1/2]$. Fix a half-bandwidth $W \in (0, 1/2)$ and a taper count $K \in \{1, \dots, N\}$. For each $k \in \{0, \dots, K - 1\}$, the $k$-th **tapered Fourier transform** (eigencoefficient) and $k$-th **direct eigenspectrum** are
 
 $$
 J_k(f) = \sum_{n=0}^{N-1} v_n^{(k)}(N, W)\,x_n\,e^{-2\pi i f n}, \qquad \hat{S}_k^{\mathrm{mt}}(f) = |J_k(f)|^2.

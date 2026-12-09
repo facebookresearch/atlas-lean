@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/LaymanBinomialTransformHankel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bd728a980bce6a5f4c2c689048b0ea7c029c2357b42d5ea0af1fadbb6317e45e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1ba7769a5370e906e91d803574a1d8d85d7a0d72dc0f103ecc8ae0de0c37821f"}
+  ]
+}

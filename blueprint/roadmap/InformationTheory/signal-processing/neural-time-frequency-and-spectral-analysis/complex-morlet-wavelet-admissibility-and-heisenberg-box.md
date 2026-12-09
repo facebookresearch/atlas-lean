@@ -12,7 +12,7 @@ $$
 
 Then $1 + e^{-\omega_0^2} - 2 e^{-3\omega_0^2/4} > 0$ for all $\omega_0 > 0$, $\|\psi_{\omega_0}\|_{L^2(\mathbb{R})} = 1$, $\int_{\mathbb{R}} \psi_{\omega_0}(t)\,dt = \hat{\psi}_{\omega_0}(0) = 0$, its angular Fourier transform is $\hat{\psi}_{\omega_0}(\omega) = c_{\omega_0}\,\sqrt{2}\,\pi^{1/4}\bigl(e^{-(\omega - \omega_0)^2/2} - e^{-\omega_0^2/2} e^{-\omega^2/2}\bigr)$, and $\psi_{\omega_0}$ is strictly admissible ($0 < C_{\psi_{\omega_0}} < \infty$).
 
-2. **Heisenberg optimality and constant-$Q$ boxes:** For the Gaussian-modulated atom $\phi_{\omega_0}(t) = \pi^{-1/4} e^{i\omega_0 t - t^2/2}$ (which differs from $\psi_{\omega_0}$ by $O(e^{-\omega_0^2/2})$, less than $10^{-7}$ for $\omega_0 \ge 6$), every dilated translate $\phi_{\omega_0, u, s}(t) = s^{-1/2}\phi_{\omega_0}((t - u)/s)$ ($u \in \mathbb{R}, s > 0$) has time center $u$, angular-frequency center $\omega_0 / s$, standard deviations
+2. **Heisenberg optimality and constant-$Q$ boxes:** For the Gaussian-modulated atom $\phi_{\omega_0}(t) = \pi^{-1/4} e^{i\omega_0 t - t^2/2}$, every dilated translate $\phi_{\omega_0, u, s}(t) = s^{-1/2}\phi_{\omega_0}((t - u)/s)$ ($u \in \mathbb{R}, s > 0$) has time center $u$, angular-frequency center $\omega_0 / s$, standard deviations
 
 $$
 \sigma_t(s) = \frac{s}{\sqrt{2}}, \qquad \sigma_\omega(s) = \frac{1}{\sqrt{2}\,s},
