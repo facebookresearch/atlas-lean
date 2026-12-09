@@ -17,7 +17,7 @@ import Mathlib.Analysis.Convex.Radon
 /-!
 # Dual Helly number of a concept class
 
-For a concept class `H`, the version space `setVersionSpace` over a set of
+For a binary concept class `H`, the version space `setVersionSpace` over a set of
 labelled examples, the dual Helly number `dualHellyNumber` (the least bound on
 inconsistent subsets), hollow stars `IsHollowStar` and their supremum
 `hollowStarNumber`, the combinatorial closedness predicate `IsHellyClosed`,
@@ -36,6 +36,9 @@ explicit vertex set.
 O. Bousquet, S. Hanneke, S. Moran and N. Zhivotovskiy,
 *Proper Learning, Helly Number, and an Optimal SVM Bound*, COLT 2020,
 arXiv:2005.11818, Definitions 2 and 3, Lemma 5 and Examples 1 and 3.
+
+The paper assumes at least three classifiers. The comparison for binary classes with fewer than
+three classifiers and the dimension-zero halfspace case are derived here.
 -/
 
 @[expose] public section
@@ -921,7 +924,10 @@ the zero functional allowed, have hollow star number `n + 2`, including `n = 0`.
 
 Source: O. Bousquet, S. Hanneke, S. Moran and N. Zhivotovskiy,
 *Proper Learning, Helly Number, and an Optimal SVM Bound*, COLT 2020,
-arXiv:2005.11818, Definitions 2 and 3, Lemma 5 and Examples 1 and 3. -/
+arXiv:2005.11818, Definitions 2 and 3, Lemma 5 and Examples 1 and 3.
+
+The paper assumes at least three classifiers. The comparison for binary classes with fewer than
+three classifiers and the dimension-zero halfspace case are derived here. -/
 public theorem hollowStarNumber_le_dualHellyNumber {X : Type*} (H : ConceptClass X Bool) :
     hollowStarNumber H ≤ dualHellyNumber H ∧
       ((dualHellyNumber H < ⊤ ∨ IsHellyClosed H) →
