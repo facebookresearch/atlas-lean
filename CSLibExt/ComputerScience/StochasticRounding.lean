@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Numerical.FloatingPoint
+public import CSLibExt.Algorithms.Lean.Numerical.StochasticRoundingError
 public import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.Data.Int.Interval
@@ -228,71 +229,21 @@ private theorem relative_endpoint (x r B : ℝ) (hx : x ≠ 0)
   · rw [abs_div]
     exact (div_le_iff₀ (abs_pos.mpr hx)).mpr h
 
-private theorem grid_mem (t : ℕ) (ht : 1 ≤ t) (qmin qmax e m : ℤ)
-    (he₁ : qmin ≤ e) (he₂ : e ≤ qmax) (hm : |m| ≤ 2 ^ t)
-    (hc : |m| = 2 ^ t → e + 1 ≤ qmax) :
-    IsFloatIn t qmin qmax ((m : ℝ) * 2 ^ e) := by
-  rcases hm.lt_or_eq with hm | hm
-  · exact ⟨m, e, hm, he₁, he₂, rfl⟩
-  · have hpow : (2 : ℤ) ^ t = 2 * 2 ^ (t - 1) := by
-      rw [← pow_succ', Nat.sub_add_cancel ht]
-    have hlt : |(2 : ℤ) ^ (t - 1)| < 2 ^ t := by
-      rw [abs_of_pos (by positivity), hpow]
-      have : (0 : ℤ) < 2 ^ (t - 1) := by positivity
-      omega
-    rcases (abs_eq (by positivity)).mp hm with hm' | hm'
-    · refine ⟨2 ^ (t - 1), e + 1, hlt, by omega, hc hm, ?_⟩
-      rw [hm', zpow_add_one₀ two_ne_zero]
-      push_cast [hpow]
-      ring
-    · refine ⟨-2 ^ (t - 1), e + 1, by simpa using hlt, by omega, hc hm, ?_⟩
-      rw [hm', zpow_add_one₀ two_ne_zero]
-      push_cast [hpow]
-      ring
+/-- A rounding pair gives main's `Neighbors` with the same endpoints. -/
+private def toNeighbors {F : Set ℝ} {x lower upper : ℝ} (h : IsRoundingPair F x lower upper) :
+    _root_.Cslib.Algorithms.Lean.Numerical.StochasticRounding.Neighbors F x :=
+  ⟨lower, upper, h.1, h.2⟩
 
-private theorem grid_bounds (t : ℕ) (ht : 1 ≤ t) (x : ℝ) (hx : x ≠ 0) :
-    let e := ulpExp t x
-    let y := x / (2 : ℝ) ^ e
-    |⌊y⌋| ≤ (2 : ℤ) ^ t ∧ |⌈y⌉| ≤ (2 : ℤ) ^ t ∧
-    (⌊y⌋ : ℝ) * 2 ^ e ≤ x ∧ x ≤ (⌈y⌉ : ℝ) * 2 ^ e ∧
-    x - (⌊y⌋ : ℝ) * 2 ^ e ≤ (2 : ℝ) ^ e ∧
-    (⌈y⌉ : ℝ) * 2 ^ e - x ≤ (2 : ℝ) ^ e ∧
-    (2 : ℝ) ^ e ≤ (2 * (2 : ℝ) ^ (-(t : ℤ))) * |x| := by
-  dsimp only
-  let e := ulpExp t x
-  let y := x / (2 : ℝ) ^ e
-  have he : (0 : ℝ) < 2 ^ e := two_zpow_pos e
-  have hy := (scaled_bounds ht hx).2
-  change |y| < (2 : ℝ) ^ t at hy
-  have hy' : -((2 : ℤ) ^ t : ℝ) ≤ y ∧ y ≤ ((2 : ℤ) ^ t : ℝ) := by
-    push_cast
-    exact ⟨(abs_lt.mp hy).1.le, (abs_lt.mp hy).2.le⟩
-  have hfloor : -(2 : ℤ) ^ t ≤ ⌊y⌋ := Int.le_floor.mpr (by simpa using hy'.1)
-  have hceil : ⌈y⌉ ≤ (2 : ℤ) ^ t := Int.ceil_le.mpr (by simpa using hy'.2)
-  have hfc := Int.floor_le_ceil y
-  have hax : (⌊y⌋ : ℝ) * 2 ^ e ≤ x := (le_div_iff₀ he).mp (Int.floor_le y)
-  have hxb : x ≤ (⌈y⌉ : ℝ) * 2 ^ e := (div_le_iff₀ he).mp (Int.le_ceil y)
-  have hxa : x - (⌊y⌋ : ℝ) * 2 ^ e ≤ (2 : ℝ) ^ e := by
-    have h := (div_lt_iff₀ he).mp (Int.lt_floor_add_one y)
-    nlinarith
-  have hbx : (⌈y⌉ : ℝ) * 2 ^ e - x ≤ (2 : ℝ) ^ e := by
-    have h := mul_lt_mul_of_pos_right (Int.ceil_lt_add_one y) he
-    dsimp [y] at h
-    rw [add_mul, div_mul_cancel₀ _ he.ne'] at h
-    linarith
-  have hscale : (2 : ℝ) ^ e ≤ (2 * (2 : ℝ) ^ (-(t : ℤ))) * |x| := by
-    have h := (scaled_bounds ht hx).1
-    change (2 : ℝ) ^ (t - 1) ≤ |x / 2 ^ e| at h
-    rw [abs_div, abs_of_pos he, le_div_iff₀ he] at h
-    have hpow : (2 * (2 : ℝ) ^ (-(t : ℤ))) * (2 : ℝ) ^ (t - 1) = 1 := by
-      rw [← zpow_natCast, mul_assoc, ← zpow_add₀ two_ne_zero]
-      have ht' : -(t : ℤ) + ((t - 1 : ℕ) : ℤ) = -1 := by omega
-      rw [ht']
-      norm_num
-    simpa only [← mul_assoc, hpow, one_mul] using
-      mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ 2 * (2 : ℝ) ^ (-(t : ℤ)))
-  exact ⟨abs_le.mpr ⟨hfloor, hfc.trans hceil⟩,
-    abs_le.mpr ⟨hfloor.trans hfc, hceil⟩, hax, hxb, hxa, hbx, hscale⟩
+private theorem endpoints_of_abs {x lower upper B : ℝ} (hB : 0 ≤ B)
+    (hl : |lower - x| ≤ B * |x|) (hu : |upper - x| ≤ B * |x|) :
+    ∀ r : ℝ, r = lower ∨ r = upper → ∃ δ : ℝ, r = x * (1 + δ) ∧ |δ| ≤ B := by
+  intro r hr
+  have hr' : |r - x| ≤ B * |x| := by rcases hr with rfl | rfl <;> assumption
+  by_cases hx : x = 0
+  · subst hx
+    have : r = 0 := by simpa using hr'
+    exact ⟨0, by simp [this], by simpa using hB⟩
+  · exact relative_endpoint x r B hx hr'
 
 private theorem unbounded_spec (t : ℕ) (ht : 1 ≤ t) (x : ℝ) :
     (∃ δ : ℝ, fl t x = x * (1 + δ) ∧ |δ| ≤ (2 : ℝ) ^ (-(t : ℤ))) ∧
@@ -303,80 +254,21 @@ private theorem unbounded_spec (t : ℕ) (ht : 1 ≤ t) (x : ℝ) :
   refine ⟨?_, ?_⟩
   · obtain ⟨δ, hδ, hfl⟩ := exists_fl_eq_mul_one_add (p := t) x
     exact ⟨δ, hfl, hδ⟩
-  · by_cases hx : x = 0
-    · subst x
-      have h0 : IsFloat t (0 : ℝ) := by simpa [fl_zero] using isFloat_fl ht (0 : ℝ)
-      refine ⟨0, 0, ⟨⟨⟨h0, le_rfl⟩, fun _ h => h.2⟩,
-        ⟨⟨h0, le_rfl⟩, fun _ h => h.2⟩⟩, ?_⟩
-      intro r hr
-      have hr' : r = 0 := hr.elim id id
-      exact ⟨0, by simp [hr'], by simp⟩
-    · let e := ulpExp t x
-      let y := x / (2 : ℝ) ^ e
-      obtain ⟨hm, hn, hax, hxb, hxa, hbx, hscale⟩ := grid_bounds t ht x hx
-      have ha : IsFloat t ((⌊y⌋ : ℝ) * 2 ^ e) :=
-        (grid_mem t ht e (e + 1) e ⌊y⌋ le_rfl (by omega) hm (by omega)).isFloat
-      have hb : IsFloat t ((⌈y⌉ : ℝ) * 2 ^ e) :=
-        (grid_mem t ht e (e + 1) e ⌈y⌉ le_rfl (by omega) hn (by omega)).isFloat
-      obtain ⟨lower, upper, hpair, hal, hub⟩ := pair_of_nearest {r : ℝ | IsFloat t r}
-        (fun z => ⟨fl t z, isFloat_fl ht z,
-          fun _ hs => abs_fl_sub_le_of_isFloat ht z hs⟩)
-        x _ _ ha hb hax hxb
-      refine ⟨lower, upper, hpair, ?_⟩
-      intro r hr
-      apply relative_endpoint x r _ hx
-      rcases hr with rfl | rfl
-      · rw [abs_of_nonpos (sub_nonpos.mpr hpair.1.1.2)]
-        linarith
-      · rw [abs_of_nonneg (sub_nonneg.mpr hpair.2.1.2)]
-        linarith
-
-private theorem bounded_grid (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ) (x : ℝ)
-    (hlo : (2 : ℝ) ^ (qmin + ((t : ℤ) - 1)) ≤ |x|)
-    (hhi : |x| ≤ ((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax) :
-    let e := ulpExp t x
-    let y := x / (2 : ℝ) ^ e
-    IsFloatIn t qmin qmax ((⌊y⌋ : ℝ) * 2 ^ e) ∧
-    IsFloatIn t qmin qmax ((⌈y⌉ : ℝ) * 2 ^ e) := by
-  dsimp only
-  let e := ulpExp t x
-  let y := x / (2 : ℝ) ^ e
-  have hax : 0 < |x| := lt_of_lt_of_le (two_zpow_pos _) hlo
-  have hx : x ≠ 0 := abs_pos.mp hax
-  have hlog₁ : qmin + ((t : ℤ) - 1) ≤ Int.log 2 |x| := by
-    simpa using (Int.zpow_le_iff_le_log (b := 2) (by norm_num) hax).mp hlo
-  have hlt : |x| < (2 : ℝ) ^ (qmax + t) := by
-    rw [zpow_add₀ two_ne_zero, zpow_natCast, mul_comm]
-    nlinarith [two_zpow_pos (K := ℝ) qmax]
-  have hlog₂ : Int.log 2 |x| < qmax + t := by
-    simpa using (Int.lt_zpow_iff_log_lt (b := 2) (by norm_num) hax).mp hlt
-  have he₁ : qmin ≤ e := by dsimp [e, ulpExp]; omega
-  have he₂ : e ≤ qmax := by dsimp [e, ulpExp]; omega
-  obtain ⟨hm, hn, _, _, _, _, _⟩ := grid_bounds t ht x hx
-  have hc : ∀ m : ℤ, (m = ⌊y⌋ ∨ m = ⌈y⌉) → |m| = 2 ^ t → e + 1 ≤ qmax := by
-    intro m hm' hm2
-    by_contra he
-    have heq : e = qmax := by omega
-    have hy : |y| ≤ (2 : ℝ) ^ t - 1 := by
-      dsimp [y]
-      rw [abs_div, abs_of_pos (two_zpow_pos (K := ℝ) e), div_le_iff₀ (two_zpow_pos e), heq]
-      exact hhi
-    have hy' : -(((2 : ℤ) ^ t - 1) : ℝ) ≤ y ∧
-        y ≤ (((2 : ℤ) ^ t - 1) : ℝ) := by
-      push_cast
-      exact abs_le.mp hy
-    have hfloor : -((2 : ℤ) ^ t - 1) ≤ ⌊y⌋ :=
-      Int.le_floor.mpr (by simpa using hy'.1)
-    have hceil : ⌈y⌉ ≤ (2 : ℤ) ^ t - 1 :=
-      Int.ceil_le.mpr (by simpa using hy'.2)
-    have hfc := Int.floor_le_ceil y
-    have hmle : |m| ≤ 2 ^ t - 1 := by
-      rcases hm' with rfl | rfl
-      · exact abs_le.mpr ⟨hfloor, hfc.trans hceil⟩
-      · exact abs_le.mpr ⟨hfloor.trans hfc, hceil⟩
-    omega
-  exact ⟨grid_mem t ht qmin qmax e ⌊y⌋ he₁ he₂ hm (hc _ (Or.inl rfl)),
-    grid_mem t ht qmin qmax e ⌈y⌉ he₁ he₂ hn (hc _ (Or.inr rfl))⟩
+  · obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt |x| (by norm_num : (1 : ℝ) < 2)
+    have h1 : |(1 : ℤ)| < 2 ^ t := by
+      have h2 : (2 : ℤ) ≤ 2 ^ t := by
+        simpa using pow_le_pow_right₀ (by norm_num : (1 : ℤ) ≤ 2) ht
+      rw [abs_one]
+      omega
+    have hb : IsFloat t ((2 : ℝ) ^ n) := ⟨1, n, h1, by simp⟩
+    have ha : IsFloat t (-(2 : ℝ) ^ n) := ⟨-1, n, by simpa using h1, by simp⟩
+    obtain ⟨lower, upper, hpair, -, -⟩ := pair_of_nearest {r : ℝ | IsFloat t r}
+      (fun z => ⟨fl t z, isFloat_fl ht z,
+        fun _ hs => abs_fl_sub_le_of_isFloat ht z hs⟩)
+      x _ _ ha hb (by linarith [neg_abs_le x]) (by linarith [le_abs_self x])
+    obtain ⟨hl, hu⟩ :=
+      _root_.Cslib.Algorithms.Lean.Numerical.StochasticRounding.abs_sub_le ht (toNeighbors hpair)
+    exact ⟨lower, upper, hpair, endpoints_of_abs (by positivity) hl hu⟩
 
 private theorem bounded_finite (t : ℕ) (qmin qmax : ℤ) :
     Set.Finite {r : ℝ | IsFloatIn t qmin qmax r} := by
@@ -388,34 +280,32 @@ private theorem bounded_finite (t : ℕ) (qmin qmax : ℤ) :
   refine ⟨(m, e), ⟨?_, ⟨he₁, he₂⟩⟩, rfl⟩
   exact abs_le.mp hm.le
 
-private theorem bounded_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ) (_hq : qmin ≤ qmax)
+private theorem bounded_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ) (hq : qmin ≤ qmax)
     (x : ℝ) (hlo : (2 : ℝ) ^ (qmin + ((t : ℤ) - 1)) ≤ |x|)
     (hhi : |x| ≤ ((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax) :
     ∃ lower upper : ℝ,
       IsRoundingPair {r : ℝ | IsFloatIn t qmin qmax r} x lower upper ∧
       ∀ r : ℝ, r = lower ∨ r = upper →
         ∃ δ : ℝ, r = x * (1 + δ) ∧ |δ| ≤ 2 * (2 : ℝ) ^ (-(t : ℤ)) := by
-  have hx : x ≠ 0 := abs_pos.mp (lt_of_lt_of_le (two_zpow_pos _) hlo)
   let F := {r : ℝ | IsFloatIn t qmin qmax r}
-  let e := ulpExp t x
-  let y := x / (2 : ℝ) ^ e
-  obtain ⟨hm, hn, hax, hxb, hxa, hbx, hscale⟩ := grid_bounds t ht x hx
-  obtain ⟨ha, hb⟩ := bounded_grid t ht qmin qmax x hlo hhi
+  have h1 : (1 : ℤ) ≤ 2 ^ t := one_le_pow₀ (by norm_num)
+  have hm : |(2 : ℤ) ^ t - 1| < 2 ^ t := by
+    rw [abs_of_nonneg (by omega)]
+    omega
+  have hb : IsFloatIn t qmin qmax (((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax) :=
+    ⟨2 ^ t - 1, qmax, hm, hq, le_rfl, by push_cast; ring⟩
+  have ha : IsFloatIn t qmin qmax (-(((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax)) :=
+    ⟨-(2 ^ t - 1), qmax, by rwa [abs_neg], hq, le_rfl, by push_cast; ring⟩
   have hfin : F.Finite := bounded_finite t qmin qmax
-  have hS : (F ∩ Set.Iic x).Nonempty := ⟨(⌊y⌋ : ℝ) * 2 ^ e, ha, hax⟩
-  have hT : (F ∩ Set.Ici x).Nonempty := ⟨(⌈y⌉ : ℝ) * 2 ^ e, hb, hxb⟩
-  have hl := hS.isGreatest_csSup (hfin.inter_of_left _)
-  have hu := hT.isLeast_csInf (hfin.inter_of_left _)
-  refine ⟨sSup (F ∩ Set.Iic x), sInf (F ∩ Set.Ici x), ⟨hl, hu⟩, ?_⟩
-  have hal := hl.2 ⟨ha, hax⟩
-  have hub := hu.2 ⟨hb, hxb⟩
-  intro r hr
-  apply relative_endpoint x r _ hx
-  rcases hr with rfl | rfl
-  · rw [abs_of_nonpos (sub_nonpos.mpr hl.1.2)]
-    linarith
-  · rw [abs_of_nonneg (sub_nonneg.mpr hu.1.2)]
-    linarith
+  have hS : (F ∩ Set.Iic x).Nonempty :=
+    ⟨-(((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax), ha, show _ ≤ x by linarith [neg_abs_le x]⟩
+  have hT : (F ∩ Set.Ici x).Nonempty :=
+    ⟨((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax, hb, show x ≤ _ by linarith [le_abs_self x]⟩
+  have hpair : IsRoundingPair F x (sSup (F ∩ Set.Iic x)) (sInf (F ∩ Set.Ici x)) :=
+    ⟨hS.isGreatest_csSup (hfin.inter_of_left _), hT.isLeast_csInf (hfin.inter_of_left _)⟩
+  obtain ⟨hl, hu⟩ := _root_.Cslib.Algorithms.Lean.Numerical.StochasticRounding.abs_sub_le_of_normal
+    ht hlo hhi (toNeighbors hpair)
+  exact ⟨_, _, hpair, endpoints_of_abs (by positivity) hl hu⟩
 
 private theorem subnormal_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ)
     (hq : qmin ≤ qmax) :
