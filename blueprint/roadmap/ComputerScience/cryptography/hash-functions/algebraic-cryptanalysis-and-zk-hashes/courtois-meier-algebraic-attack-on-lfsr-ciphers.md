@@ -1,6 +1,6 @@
 # Courtois–Meier algebraic linearization attack on LFSR stream ciphers
 
-Given a filter or combiner LFSR stream cipher on an $n$-bit state whose Boolean output function $f$ has algebraic immunity $D = \mathrm{AI}(f)$, observing $O(N_D)$ keystream bits (with $N_D = \sum_{i=0}^D \binom{n}{i}$) yields degree-$D$ equations solvable by linearization in $O(N_D^\omega)$ operations.
+Given a filter or combiner LFSR stream cipher on an $n$-bit state whose Boolean output function $f$ has algebraic immunity $D = \mathrm{AI}(f)$, each keystream bit yields an equation of degree at most $D$ in the initial state, and, assuming the equations collected from $O(N_D)$ keystream bits (with $N_D = \sum_{i=0}^D \binom{n}{i}$) have full rank over the monomials of degree at most $D$, linearization solves them in $O(N_D^\omega)$ operations.
 
 Let $L : \mathbb{F}_2^n \to \mathbb{F}_2^n$ be an $\mathbb{F}_2$-linear state-update map (such as one or several LFSRs) and let $f : \mathbb{F}_2^n \to \mathbb{F}_2$ be a Boolean filter function with algebraic immunity $D = \mathrm{AI}(f) \ge 1$, producing keystream bits $z_t = f(L^t(s))$ ($t = 0, 1, \dots, T - 1$) from secret initial state $s \in \mathbb{F}_2^n$.
 
@@ -15,10 +15,6 @@ O\!\left(N_D^{\omega}\right) = O\!\left(\left(\sum_{i=0}^D \binom{n}{i}\right)^{
 $$
 
 bit operations (where $\omega \in [2, 3]$ is the linear-algebra exponent), regardless of how high $\deg(f)$ itself may be.
-
-## Proof sketch
-
-Whenever $z_t = f(L^t(s)) = 1$, the annihilator identity $f \cdot g_1 = 0$ evaluates at $L^t(s)$ to $1 \cdot g_1(L^t(s)) = 0$. Symmetrically, whenever $z_t = 0$, $(1 \oplus f) \cdot g_0 = 0$ evaluates to $1 \cdot g_0(L^t(s)) = 0$. Substituting the linear expressions for the coordinates of $L^t(s)$ into a polynomial of degree at most $D$ never increases total degree (and reducing modulo $s_j^2 - s_j$ preserves degree $\le D$). Once $N_D$ linearly independent equations over the $N_D$ squarefree monomials of degree $\le D$ are collected, Gaussian elimination in $O(N_D^{\omega})$ operations solves for the degree-$1$ variables $s_1, \dots, s_n$ directly.
 
 ## Depends on
 
