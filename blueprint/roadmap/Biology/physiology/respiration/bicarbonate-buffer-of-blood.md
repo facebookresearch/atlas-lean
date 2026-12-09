@@ -10,21 +10,15 @@ $$
 \mathrm{pH}=6.1+\log_{10}\frac{[\mathrm{HCO_3^-}]}{0.03\,P_{\mathrm{CO_2}}}.
 $$
 
-## Context
-
-Undergraduate biochemistry and physiology. The page is the [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md) for the acid–base pair that buffers blood, with the dissolved carbon dioxide written through its partial pressure. The textbook source states that bicarbonate and carbonic acid are present in blood in a 20 to 1 ratio when the pH is in the normal range. The page says nothing about how the body regulates the two quantities (lungs for carbon dioxide, kidneys for bicarbonate), about other buffers such as proteins and phosphate, or about the clinical interpretation of a blood-gas result.
-
-## Depends on
-
-- [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
-
-## Proof depends on
-
-- [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
-
 ## Expansion
 
-*Worked value from the cited guide.* For $[\mathrm{HCO_3^-}]=7$ mmol/L and $P_{\mathrm{CO_2}}=22$ mmHg, $0.03\cdot22=0.66$, $7/0.66\approx10.6$ and $\mathrm{pH}=6.1+\log_{10}10.6\approx7.13$. The guide prints $7.125$ for this calculation and reports a measured pH of $7.12$ for the same sample, which it calls consistent.
+Statement prerequisites:
+
+- [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
+
+Proof prerequisites:
+
+- [Henderson–Hasselbalch equation](../../biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
 
 ## Sources
 
