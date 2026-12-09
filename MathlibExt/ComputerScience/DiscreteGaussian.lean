@@ -102,10 +102,10 @@ real inner-product space, let `s > 0`, and let `c` be any center. The Gaussian f
 its sum over that set. The lattice mass is positive and finite, and there is a probability
 mass function on `L` assigning to each point its Gaussian weight divided by the lattice mass.
 
-Set mass takes values in the extended nonnegative reals since a countable set can have infinite
-mass. Discreteness and full rank are expressed by `DiscreteTopology L` and `IsZLattice ℝ L`;
-finite-dimensionality supplies the ambient dimension. No convergence hypothesis is imposed on
-`L`: finiteness of its mass is part of the conclusion.
+Gaussian mass takes values in the extended nonnegative reals. Discreteness and full rank are
+expressed by `DiscreteTopology L` and `IsZLattice ℝ L`; finite-dimensionality supplies the ambient
+dimension. No convergence hypothesis is imposed on `L`: finiteness of its mass is part of the
+conclusion.
 
 Sources: D. Micciancio and O. Regev, "Worst-Case to Average-Case Reductions Based on Gaussian
 Measures", SIAM Journal on Computing 37(1), 2007; O. Regev, "On Lattices, Learning with Errors,
