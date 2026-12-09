@@ -11,11 +11,9 @@ Package-based software distributions describe each package by its dependencies, 
 
 **Definition (installability).** A package $\pi$ is *installable* in $R$ when some healthy installation contains $\pi$; a set $\Pi \subseteq P$ is *co-installable* when some healthy installation contains $\Pi$.
 
-**Boundary cases.** Distinguish $D(\pi)=\emptyset$ (no dependency clauses to check) from $D(\pi)=\{\emptyset\}$ (one clause that no installation can satisfy). A cycle is not itself a reason to reject a package: if $a$ requires $b$, $b$ requires $a$, and there are no conflicts, $\{a,b\}$ is healthy. The definition asks for a simultaneous installation, not for an installation order.
+**Example.** In Example 1 of Mancinelli et al. (p. 202), $D(a) = \{\{b\}, \{c, d\}, \{d, e\}, \{d, f\}\}$, $D(b) = \{\{g\}\}$, $D(c) = \{\{g, h, i\}\}$, $D(d) = \{\{h, i\}\}$, $D(e) = D(f) = \{\{j\}\}$, other packages have no dependencies, and the conflicts are $c$–$e$, $e$–$i$, $g$–$h$ (all packages distinct units). Installable packages need not be co-installable (Example 2, p. 203): if $a$ depends on $c$, $b$ on $d$, and $c$ conflicts with $d$, then $a$ and $b$ are each installable but $\{a, b\}$ is not co-installable.
 
-**Example.** Let $D(a) = \{\{b\}, \{c, d\}, \{d, e\}, \{d, f\}\}$, $D(b) = \{\{g\}\}$, $D(c) = \{\{g, h, i\}\}$, $D(d) = \{\{h, i\}\}$, $D(e) = D(f) = \{\{j\}\}$, other packages without dependencies, and conflicts $c$–$e$, $e$–$i$, $g$–$h$ (all packages distinct units). Then $\{a, b, d, g, i\}$ is healthy, so $a$ is installable. Installable packages need not be co-installable: if $a$ depends on $c$, $b$ on $d$, and $c$ conflicts with $d$, then $a$ and $b$ are each installable but $\{a, b\}$ is not co-installable.
-
-**Proposition (subrepositories suffice).** The *dependency closure* $\Delta(\Pi)$ is the least superset of $\Pi$ containing every member of every $d \in D(\rho)$ for each $\rho$ in it. Let $R|_\pi$ be the repository with packages $\Delta(\{\pi\})$ and $D$, $C$ restricted to them. Then $\pi$ is installable in $R$ if and only if it is installable in $R|_\pi$. Indeed, if $I$ is healthy in $R$ then $I \cap \Delta(\{\pi\})$ is healthy in $R|_\pi$, since every dependency of a package in the closure lies inside the closure; conversely a healthy installation of $R|_\pi$ is healthy in $R$, as dependencies and conflicts of its packages are unchanged.
+**Proposition (subrepositories suffice).** The *dependency closure* $\Delta(\Pi)$ is the least superset of $\Pi$ containing every member of every $d \in D(\rho)$ for each $\rho$ in it. Let $R|_\pi$ be the repository with packages $\Delta(\{\pi\})$ and $D$, $C$ restricted to them. Then $\pi$ is installable in $R$ if and only if it is installable in $R|_\pi$.
 
 ## Depends on
 

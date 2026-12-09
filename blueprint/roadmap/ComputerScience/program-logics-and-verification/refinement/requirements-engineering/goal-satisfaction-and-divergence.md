@@ -26,8 +26,6 @@ $$
 \{B\} \cup \{G_j : j \neq i\} \cup Dom \not\models \mathit{false} \quad\text{(minimality)}.
 $$
 
-**Example.** With $Dom = \emptyset$, take $G_1 = \Box(p \to \Diamond q)$ and $G_2 = \Box \neg q$, and $B = \Diamond p$. Then $\{B, G_1, G_2\}$ is unsatisfiable (a position with $p$ forces a later $q$, which $G_2$ forbids); $\{B, G_2\}$ is satisfied by the history with $p$ always true and $q$ always false; $\{B, G_1\}$ is satisfied by the history with $p$ and $q$ always true. $B$ is not $\mathit{false}$, and it is not equivalent to $\neg(G_1 \wedge G_2)$: a history where $p$ never holds and $q$ holds at the start satisfies $\neg G_2$, hence $\neg(G_1 \wedge G_2)$, but not $B$. So $G_1$ and $G_2$ are divergent.
-
 ## Depends on
 
 - [The always operator of LTL](../../../../Logic/temporal-logic/linear-temporal-logic/always.md)

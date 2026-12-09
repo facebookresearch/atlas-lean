@@ -17,15 +17,11 @@ Delta debugging repeatedly tests subsets and complements of a failure-inducing i
 
 **Proof.** *Invariant:* every call $\mathit{ddmin}_2(c', n)$ has $c' \subseteq c_\times$, $\mathit{test}(c') = \times$, and $2 \le n \le |c'|$ whenever $|c'| \ge 2$. It holds initially (if $|c_\times| = 1$ the first call returns at once). Reducing to $\Delta_i$ or $\nabla_i$ keeps a failing subset; for $\nabla_i$ with $n \ge 3$, the other $n - 1$ parts are non-empty and disjoint, so $|\nabla_i| \ge n - 1 = \max(n - 1, 2)$; for $n = 2$ the new granularity $2$ is admissible whenever $|\nabla_i| \ge 2$. Increasing granularity keeps $n' = \min(|c'|, 2n) \le |c'|$.
 
-*Termination:* the pair $(|c'|, |c'| - n)$ decreases lexicographically at every recursive call: reductions replace $c'$ by a proper subset (each part and each complement is proper because $n \ge 2$ parts are non-empty), and increasing granularity keeps $c'$ and strictly increases $n$.
+*Termination:* Zeller and Hildebrandt bound the number of tests performed by $\mathit{ddmin}$ (Section III-C, Proposition 12, author copy p. 6), showing that it terminates.
 
 *1-minimality:* the result is returned either when $|c'| \le 1$, where $c' \setminus \{\delta\} = \emptyset$ and $\mathit{test}(\emptyset) = \checkmark$; or in the "done" case, where $n \ge |c'|$, hence $n = |c'|$ by the invariant, so every part is a singleton $\{\delta_i\}$, the complements $\nabla_i = c' \setminus \{\delta_i\}$ range over all one-element removals, and none of them fails. $\square$
 
 **Example.** With $c_\times = \{1, \ldots, 8\}$ and a failure that needs changes $1$, $7$ and $8$ together, ddmin returns $\{1, 7, 8\}$ after 19 distinct tests in the source's worked example.
-
-**Unresolved is not pass.** Consider two changes $a,b$. Let the empty test pass, let each singleton be unresolved, and let $\{a,b\}$ fail. At granularity two, both parts and both complements are singletons, so neither branch reduces the input. The returned pair is 1-minimal although neither deletion passes. No assumption that failure is monotone under adding changes is used.
-
-**Not a global minimum.** 1-minimality does not imply that no smaller failing subset exists: if $\mathit{test}(c) = \times$ exactly for $c \in \{\{1, 2\}, \{3\}, c_\times\}$ with $c_\times = \{1, 2, 3\}$, then $\{1, 2\}$ is 1-minimal while $\{3\}$ is smaller.
 
 ## Depends on
 
@@ -37,4 +33,4 @@ None.
 
 ## Sources
 
-- Andreas Zeller and Ralf Hildebrandt, "Simplifying and Isolating Failure-Inducing Input", *IEEE Transactions on Software Engineering* 28(2):183–200, February 2002, [source text](https://doi.org/10.1109/32.988498); authors' copy [source text](https://www.st.cs.uni-saarland.de/papers/tse2002/tse2002.pdf): Section II (changes, test cases, the function *test* with $\mathit{test}(\emptyset) = \checkmark$ and $\mathit{test}(c_\times) = \times$, Definitions 5–6, Corollary 7); Section III-A, Definitions 8–10 (global minimum, local minimum, $n$-minimal and 1-minimal test cases) and the remark that a test case with one change is minimal, author copy p. 4; Fig. 5 (the minimizing Delta Debugging algorithm, with its recursion invariant $\mathit{test}(c'_\times) = \times \wedge n \le |c'_\times|$), p. 5; Fig. 6 (worked example, result $\{1, 7, 8\}$ after 19 tests), pp. 5–6; Section III-C, Proposition 11 (ddmin minimizes), p. 6.
+- Andreas Zeller and Ralf Hildebrandt, "Simplifying and Isolating Failure-Inducing Input", *IEEE Transactions on Software Engineering* 28(2):183–200, February 2002, [source text](https://doi.org/10.1109/32.988498); authors' copy [source text](https://www.st.cs.uni-saarland.de/papers/tse2002/tse2002.pdf): Section II (changes, test cases, the function *test* with $\mathit{test}(\emptyset) = \checkmark$ and $\mathit{test}(c_\times) = \times$, Definitions 5–6, Corollary 7); Section III-A, Definitions 8–10 (global minimum, local minimum, $n$-minimal and 1-minimal test cases) and the remark that a test case with one change is minimal, author copy p. 4; Fig. 5 (the minimizing Delta Debugging algorithm, with its recursion invariant $\mathit{test}(c'_\times) = \times \wedge n \le |c'_\times|$), p. 5; Fig. 6 (worked example, result $\{1, 7, 8\}$ after 19 tests), pp. 5–6; Section III-C, Proposition 11 (ddmin minimizes) and Proposition 12 (worst-case number of tests), p. 6.

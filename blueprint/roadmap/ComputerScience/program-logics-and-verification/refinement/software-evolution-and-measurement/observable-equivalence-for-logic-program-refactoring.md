@@ -14,8 +14,6 @@ Here the stable models are those of the linked normal-program reduct. If there i
 
 **Equivalence.** Programs $P$ and $Q$ are equivalent with respect to this guide when $\operatorname{Obs}(P,I)=\operatorname{Obs}(Q,I)$ for every admissible $I$. Refactoring with respect to the guide preserves exactly this external behavior.
 
-**Example.** Fix one admissible input with no facts and one output atom $o$. The rule $h\leftarrow\operatorname{not}\,h$ has no stable model, hence no possible output. The fact $h$ alone has a stable model, but $h$ is hidden: the only possible output is the empty set. These two programs are not equivalent, although $o$ occurs in neither. Projection is performed **on each model before collecting the outputs**; taking the union of the visible atoms would lose this distinction.
-
 ## Depends on
 
 - [Stable models of a normal logic program](../../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)

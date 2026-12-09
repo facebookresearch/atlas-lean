@@ -12,7 +12,7 @@ $$
 v(G) = e - n + 2 ,
 $$
 
-where $e$ counts edges with multiplicity, not just distinct ordered pairs of vertices. For natural-number arithmetic use $(e+2)-n$, or compute $e-n+2$ in the integers. Truncating $e-n$ before adding $2$ gives the wrong answer on a straight-line graph: two vertices and one edge have complexity $1$, not $2$.
+where $e$ counts edges with multiplicity, not just distinct ordered pairs of vertices.
 
 For a program made of $k$ such graphs (a main program and $k - 1$ subroutines, taken as a graph with $k$ connected components and $n$, $e$ counted over all of them), $v = e - n + 2k$.
 

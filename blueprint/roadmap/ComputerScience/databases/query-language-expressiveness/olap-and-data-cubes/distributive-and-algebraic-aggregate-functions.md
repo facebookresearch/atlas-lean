@@ -19,9 +19,7 @@ $$
 =\frac{\sum_{j=1}^{J}\mathrm{SUM}(X_j)}{\sum_{j=1}^{J}\mathrm{COUNT}(X_j)}.
 $$
 
-The numerator adds each input exactly once, counting multiplicity, and the denominator counts those same inputs. The summary has two numeric fields; that does not mean arbitrary-precision sums and counts occupy a fixed number of bits.
-
-Gray and coauthors call an aggregate *algebraic* when subgroups can be summarized by a fixed-size record such as this one. Their distinction from *holistic* aggregates concerns how much information must actually be retained, not merely how many fields are named: a field containing the original bag still stores that bag. They give median, most frequent value and rank as examples of the holistic class. This is the paper's informal storage classification, not a lower bound over arbitrary mathematical encodings.
+Gray and coauthors call an aggregate *algebraic* when subgroups can be summarized by a fixed-size record such as this one, and *holistic* otherwise; they give median, most frequent value and rank as examples of the holistic class.
 
 **Proposition (super-aggregates from sub-aggregates).** In the data cube of $R$ under a distributive $F$ with combiner $G$, let $i \in S$ and $u \in \pi_{S \setminus \{i\}}(R)$. Then the value of $\mathrm{cell}_{S \setminus \{i\}}(u)$ is $G$ applied to the bag of values of the cells $\mathrm{cell}_S(u, x)$ for the values $x$ with $(u, x) \in \pi_S(R)$.
 
@@ -30,12 +28,12 @@ Gray and coauthors call an aggregate *algebraic* when subgroups can be summarize
 Hence a cube of a distributive aggregate can be computed from the core by aggregating away one dimension at a time; for $F = G$ this is the source's rule
 
 $$
-\mathrm{CUBE}(\mathrm{ALL}, x_2, \ldots, x_N) = F(\{\!\{\mathrm{CUBE}(i, x_2, \ldots, x_N) : i\}\!\}).
+\mathrm{CUBE}(\mathrm{ALL}, x_2, \ldots, x_N) = F(\{\!\{\mathrm{CUBE}(i, x_2, \ldots, x_N) : i\}\!\}),
 $$
 
-Here $i$ ranges over the observed groups. Each group contributes one occurrence of its subtotal: if two distinct groups each sum to 7, the combined SUM is 14, not 7.
+where $i$ ranges over the observed groups.
 
-For AVG, the intermediate state of a bag $A$ is $s(A)=(\mathrm{SUM}(A),|A|)\in\mathbb Q\times\mathbb N$. Merge states by $(x,n)\oplus(y,m)=(x+y,n+m)$. Then $s(A\uplus B)=s(A)\oplus s(B)$; associativity and commutativity follow componentwise. The empty partial state $(0,0)$ is an identity for merging, **not** an average. Finalize $(x,n)$ as $x/n$ only when $n>0$, as it is for an observed group. For the groups $[0,0,0]$ and $[4]$, the merged state $(4,4)$ gives $1$; averaging the group averages gives $2$.
+For AVG, Gray and coauthors (§5, printed p. 11) maintain the sum-and-count summary $(\mathrm{SUM}(A), \mathrm{COUNT}(A))$ for each subgroup, combine subgroup summaries by summing partial sums and partial counts, and divide the combined sum by the combined count.
 
 ## Depends on
 
