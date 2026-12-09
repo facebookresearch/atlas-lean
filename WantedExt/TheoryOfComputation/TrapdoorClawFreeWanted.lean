@@ -34,7 +34,10 @@ local instance : MeasurableSpace Bits := ⊤
 /-- The unary security parameter and a public key or trapdoor. -/
 def context (n : ℕ+) (k : Bits) : Context := (List.replicate n.val true, k)
 
-/-- Uniform quantum circuit data, with classical processing of all measured qubits. -/
+/-- Quantum circuit data: an ancilla count given by a polynomial in the input length, a list of
+encoded two-local gates for each input, and a classical output map applied to the input and all
+measured qubits. Polynomial-time generation and well-formed gates are the conditions of
+`QuantumProgram.IsQPT`. -/
 structure QuantumProgram where
   ancillas : Polynomial ℕ
   gates : Bits → List QGate
@@ -65,8 +68,14 @@ noncomputable def QuantumProgram.prob (A : QuantumProgram) (u : Bits) (E : Bits 
     if E (A.output (u, List.ofFn fun i : Fin (A.qubits u) => decide (qBit i.val s.val = 1)))
     then Complex.normSq (A.state u s) else 0
 
-/-- Data shared by the exact and noisy specifications. Finite spaces are represented by
-finite sets of bitstrings. None of correctness, efficiency or hardness is implicit. -/
+/-- Data shared by the exact and noisy specifications: for each security parameter, a joint
+distribution of public keys and trapdoors, finite sets of bitstrings for the domain and the
+codomain, and a mask width; an evaluation map and an inversion map, each taking the unary parameter
+with a key or a trapdoor, a branch bit and a bitstring; for each parameter, key, branch and
+bitstring, a density and an approximating density on bitstrings; for each parameter and key, a
+matching relation on bitstrings; an injection map and its decoder, each taking the unary parameter
+and a bitstring; and for each parameter, key, branch and bitstring, a set of good masks. None of
+correctness, efficiency or hardness is implicit. -/
 structure Family where
   keys : ℕ+ → PMF (Bits × Bits)
   domain : ℕ+ → Finset Bits
@@ -85,8 +94,10 @@ structure Family where
 def Family.Generated (S : Family) (n : ℕ+) (k t : Bits) : Prop :=
   (k, t) ∈ (S.keys n).support
 
-/-- Efficient generation uses the exact fair-bit sampler with a negligible time-overrun
-convention. All public data, trapdoors and elements have polynomially bounded encodings. -/
+/-- Efficient generation uses the exact fair-bit sampler with a negligible time-overrun convention;
+inversion is computable in polynomial time; the domain and the codomain are nonempty for every
+parameter; and generated public keys and trapdoors, and all domain and codomain elements, have
+lengths bounded by one polynomial in the parameter. -/
 def Family.Common (S : Family) : Prop :=
   (∃ G : TailAlgorithm, ∀ n, G.Realizes n [] ((S.keys n).map bitEncode)) ∧
     IsPolyTime S.invert ∧
@@ -95,21 +106,27 @@ def Family.Common (S : Family) : Prop :=
       k.length ≤ p.eval n.val ∧ t.length ≤ p.eval n.val ∧
         ∀ z ∈ S.domain n ∪ S.codomain n, z.length ≤ p.eval n.val
 
-/-- The adversary receives only the unary parameter and public key. The trapdoor is sampled
-with that key, but is absent from the circuit input and the event's arguments. -/
+/-- The key-averaged weight of an event: the sum, over key-trapdoor pairs, of the pair's generation
+probability times the program's `QuantumProgram.prob` of the event at that parameter and key, on
+input the encoded unary parameter and public key; a probability for programs satisfying
+`QuantumProgram.IsQPT`. The adversary receives only the unary parameter and public key. The trapdoor
+is sampled with that key, but is absent from the circuit input and the event's arguments. -/
 noncomputable def Family.experiment (S : Family) (A : QuantumProgram)
     (E : ℕ+ → Bits → Bits → Prop) (n : ℕ+) : ℝ :=
   ∑' kt : Bits × Bits, ((S.keys n) kt).toReal *
     A.prob (bitEncode (context n kt.1)) (E n kt.1)
 
-/-- The exact claw event rejects malformed outputs and points outside the domain. -/
+/-- The exact claw event: the output decodes to a pair of domain points whose images under the key's
+branch-false and branch-true maps are equal. Malformed outputs and points outside the domain are
+rejected. -/
 def Family.Claw (S : Family) (n : ℕ+) (k z : Bits) : Prop :=
   ∃ x₀ ∈ S.domain n, ∃ x₁ ∈ S.domain n,
     bitDecode z = some (x₀, x₁) ∧
       S.eval (context n k, false, x₀) = S.eval (context n k, true, x₁)
 
-/-- Two injective public maps with the same image, efficient trapdoor inversion on that
-image, and negligible claw-finding probability against every uniform QPT program. -/
+/-- `Common`, polynomial-time evaluation, and, for every generated key, two injective maps (branch
+false and branch true) from the domain into the codomain with the same image, inverted on the domain
+by the trapdoor; and negligible `Claw`-finding probability against every uniform QPT program. -/
 def Family.Exact (S : Family) : Prop :=
   S.Common ∧ IsPolyTime S.eval ∧
     (∀ n k t, S.Generated n k t →
@@ -126,8 +143,11 @@ def Family.Exact (S : Family) : Prop :=
 def parity (d u v : Bits) : Bool :=
   (List.zipWith Bool.and d (List.zipWith Bool.xor u v)).foldl Bool.xor false
 
-/-- Correct predicted parity in the exact bitstring variant; both preimages are existentially
-recovered from the equal-image relation, while only the chosen one is in the output. -/
+/-- Correct predicted parity in the exact bitstring variant: the output decodes to a branch bit, a
+domain point, a nonzero mask of the family's width and a bit, where the point is the branch's member
+of a pair of domain points with equal images under the two maps, and the bit is the parity of the
+mask times the XOR of the pair. Both preimages are existentially recovered from the equal-image
+relation, while only the chosen one is in the output. -/
 def Family.ExactHardcore (S : Family) (n : ℕ+) (k z : Bits) : Prop :=
   ∃ (b : Bool) (x d : Bits) (c : Bool), bitDecode z = some (b, x, d, c) ∧
     d.length = S.width n ∧ d ≠ List.replicate (S.width n) false ∧
@@ -136,9 +156,11 @@ def Family.ExactHardcore (S : Family) (n : ℕ+) (k z : Bits) : Prop :=
       S.eval (context n k, false, x₀) = S.eval (context n k, true, x₁) ∧
       c = parity d x₀ x₁
 
-/-- The ideal adaptive-hardcore-bit refinement: the domain is all width-bit strings, and
-only the nonnegative excess of success over `1/2` is bounded by a negligible function.
-`NegligibleAdv` supplies an upper bound; success below `1/2` incurs zero excess. -/
+/-- The ideal adaptive-hardcore-bit refinement of `Exact`: a polynomial-time map sends the unary
+parameter to a string whose length is the width, the width is positive, the domain is all width-bit
+strings, and for every uniform QPT program only the nonnegative excess of its `ExactHardcore`
+success over $1/2$ is bounded by a negligible function. `NegligibleAdv` supplies an upper bound;
+success below $1/2$ incurs zero excess. -/
 def Family.AdaptiveExact (S : Family) : Prop :=
   S.Exact ∧
     (∃ W : Bits → Bits, IsPolyTime W ∧
@@ -148,7 +170,12 @@ def Family.AdaptiveExact (S : Family) : Prop :=
     ∀ A : QuantumProgram, A.IsQPT → NegligibleAdv fun n =>
       if hn : 0 < n then max (S.experiment A S.ExactHardcore ⟨n, hn⟩ - 1 / 2) 0 else 0
 
-/-- `H` or its last-bit flip, with a mask in both partners' good sets. -/
+/-- The noisy adaptive-hardcore-bit event: the output decodes to a branch bit, a domain point, a
+mask and a bit, where the point is the branch's member of a matched pair of domain points, the mask
+lies in both partners' good sets, and the bit, XORed with the flip bit, is the parity of the mask
+times the XOR of the injection images of the pair. With the flip bit false this is the set H_k of
+Definition 3.1, item 4(b), of Brakerski, Christiano, Mahadev, Vazirani and Vidick, arXiv:1804.00640;
+with it true, that set with its last bit flipped. -/
 def Family.Hardcore (S : Family) (flip : Bool) (n : ℕ+) (k z : Bits) : Prop :=
   ∃ (b : Bool) (x d : Bits) (c : Bool), bitDecode z = some (b, x, d, c) ∧
     ∃ x₀ ∈ S.domain n, ∃ x₁ ∈ S.domain n,
@@ -157,8 +184,12 @@ def Family.Hardcore (S : Family) (flip : Bool) (n : ℕ+) (k z : Bits) : Prop :=
       Bool.xor c flip = parity d
         (S.injection ((context n k).1, x₀)) (S.injection ((context n k).1, x₁))
 
-/-- The normalized range superposition, using self-delimiting encodings of `(x,y)` in an
-output register of fixed size. The length bound in `RangePreparation` prevents truncation. -/
+/-- The range superposition of the approximating densities in a register of m qubits: the basis
+state indexed by the self-delimiting encoding of a domain-codomain pair has amplitude the square
+root of the approximating density at that pair divided by the square root of the domain size, as in
+equation (13) of Brakerski, Christiano, Mahadev, Vazirani and Vidick, arXiv:1804.00640.
+`RangePreparation` requires every such encoding to fit in the register and the state to have unit
+norm. -/
 noncomputable def Family.rangeState (S : Family) (n : ℕ+) (k : Bits) (b : Bool) (m : ℕ) :
     Fin (2 ^ m) → ℂ :=
   fun s => ∑ x ∈ S.domain n, ∑ y ∈ S.codomain n,
@@ -166,13 +197,14 @@ noncomputable def Family.rangeState (S : Family) (n : ℕ+) (k : Bits) (b : Bool
       (Real.sqrt ((S.approximation n k b x y).toReal) /
         Real.sqrt (S.domain n).card : ℝ) else 0
 
-/-- A single uniform QPT procedure approximates the pure range state, with one nonnegative
-negligible bound on squared Euclidean error for every generated key and branch. The error
-is `sqNorm` of the amplitude difference from a normalized target tensor a normalized ancillary
-state, multiplied by a unit complex phase. Thus approximation concerns the quantum state,
-including relative phases, rather than only its measurement distribution. Squared Euclidean
-error is negligible exactly when Euclidean error is negligible. This precision convention
-allows the rational-entry gate model to approximate square-root-density amplitudes. -/
+/-- A single uniform QPT procedure, on input the encoded unary parameter, key and branch,
+approximates the pure range state (`rangeState`) on its m low-order qubits, for one polynomial m in
+the parameter that is at most the procedure's number of qubits on that input and at least the length
+of every self-delimiting encoding of a domain-codomain pair, with one nonnegative negligible bound
+on squared Euclidean error for every generated key and branch. The range state has unit norm, and
+the error is `sqNorm` of the amplitude difference from that state tensor a normalized ancillary
+state, multiplied by a unit complex phase. Thus approximation concerns the quantum state, including
+relative phases, rather than only its measurement distribution. -/
 def Family.RangePreparation (S : Family) : Prop :=
   ∃ A : QuantumProgram, A.IsQPT ∧ ∃ (p : Polynomial ℕ) (ε : ℕ → ℝ),
     (∀ n, 0 ≤ ε n) ∧ NegligibleAdv ε ∧
@@ -201,9 +233,14 @@ def Family.NoisyPair (S : Family) : Prop :=
     ∀ x₀ ∈ S.domain n, ∀ x₁ ∈ S.domain n,
       S.density n k false x₀ = S.density n k true x₁ ↔ (x₀, x₁) ∈ S.matching n k
 
-/-- Public support checks and inversion of both partners for the approximating densities.
-The uniform-domain expected squared Hellinger error has one negligible bound for all keys
-and branches, as in equation (3) and Definition 3.1(3) of the source. -/
+/-- `RangePreparation`, and for every generated key, branch and domain point: the approximating
+density is supported in the codomain; a polynomial-time check, given the key but not the trapdoor,
+decides for each codomain point whether it is in that support; and when the point is the branch's
+member of a matched pair, the trapdoor inverts every support point to the first partner on branch
+false and to the second partner on branch true. The uniform-domain expected squared Hellinger error
+between the densities and the approximating densities has one negligible bound for all keys and
+branches, as in equation (3) and Definition 3.1, item 3, of Brakerski, Christiano, Mahadev, Vazirani
+and Vidick, arXiv:1804.00640. -/
 def Family.Approximation (S : Family) : Prop :=
   S.RangePreparation ∧
     (∃ check : Context × Bool × Bits × Bits → Bool, IsPolyTime check ∧
@@ -220,9 +257,10 @@ def Family.Approximation (S : Family) : Prop :=
           (S.density n k b x).toMeasure (S.approximation n k b x).toMeasure ^ 2) /
         (S.domain n).card ≤ ε n.val
 
-/-- Efficient injective bit encoding with efficient inverse on its range, and trapdoor
-checks of good width-bit masks. Good sets may contain the zero mask; excluded fractions
-have one uniform negligible bound. -/
+/-- Efficient injective bit encoding of the domain into width-bit strings, with efficient inverse on
+its range; a width bounded by a polynomial in the parameter; and polynomial-time trapdoor checks of
+good width-bit masks. Good sets may contain the zero mask; excluded fractions have one uniform
+negligible bound. -/
 def Family.GoodMasks (S : Family) : Prop :=
   IsPolyTime S.injection ∧ IsPolyTime S.decodeInjection ∧
     (∃ p : Polynomial ℕ, ∀ n, S.width n ≤ p.eval n.val) ∧
@@ -240,8 +278,9 @@ def Family.GoodMasks (S : Family) : Prop :=
       (Set.ncard {d : Fin (S.width n) → Bool | List.ofFn d ∉ S.good n k b x} : ℝ) /
         2 ^ S.width n ≤ ε n.val
 
-/-- The noisy adaptive-hardcore-bit condition measures the absolute difference between the
-correct and flipped events; invalid outputs contribute to neither event. -/
+/-- The noisy (NTCF) variant: `Common`, `NoisyPair`, `Approximation` and `GoodMasks`, and for every
+uniform QPT program the absolute difference between its success on `Hardcore` and on the flipped
+event is bounded by a negligible function. Invalid outputs contribute to neither event. -/
 def Family.Noisy (S : Family) : Prop :=
   S.Common ∧ S.NoisyPair ∧ S.Approximation ∧ S.GoodMasks ∧
     ∀ A : QuantumProgram, A.IsQPT → NegligibleAdv fun n =>
