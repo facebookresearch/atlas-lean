@@ -25,20 +25,23 @@ open ProbabilityCurrentContinuity
 open scoped BigOperators
 
 /-- **Madelung hydrodynamic form of the Schrödinger equation.**
-Let `U`, `I`, `m`, `ℏ`, `q`, `φ`, `A` be as for the probability current in an electromagnetic
-field, let `R : I × U → (0, ∞)` and `S : I × U → ℝ` each have continuous partial derivatives
-of first order in `t` and up to second order in the space variables, and put
-`ψ = R * exp (i * S / ℏ)` and `v = m⁻¹ * (∇S - q * A)`. Then `ψ` solves the Schrödinger
-equation with potentials `(φ, A)` on `I × U` if and only if, on `I × U`,
+Let `U ⊆ ℝ³` be open and `I ⊆ ℝ` an open interval, let `m > 0`, `ℏ > 0` and `q` be real,
+let `φ : I × U → ℝ` be continuous and `A : I × U → ℝ³` continuous with continuous first
+partial derivatives in the space variables, let `R : I × U → (0, ∞)` and `S : I × U → ℝ` each
+have continuous partial derivatives of first order in `t` and up to second order in the space
+variables, and put `ψ = R * exp (i * S / ℏ)`, `D = -i * ℏ * ∇ - q * A` and
+`v = m⁻¹ * (∇S - q * A)`. Then `ψ` solves the Schrödinger equation
+`i * ℏ * ∂tψ = (2 * m)⁻¹ * D·(D ψ) + q * φ * ψ` on `I × U` if and only if, on `I × U`,
 `∂t(R²) + ∇·(R² * v) = 0` and `∂tS + (m/2) * |v|² + q * φ - (ℏ²/2m) * (ΔR/R) = 0`.
-In that case the probability current of `ψ` is `J = R² * v`, so the first equation is the
+In that case the probability current `J = m⁻¹ * Re (conj ψ * D ψ)` of `ψ` is `J = R² * v`,
+so the first equation is the
 continuity equation for `ρ = R²`. Moreover, when `R` is three times, `S` twice, and `φ`
 and `A` once continuously differentiable in all variables, the Hamilton–Jacobi equation
 implies the Euler-type equation `m * (∂t + v·∇)v = q * (E + v×B) + ∇((ℏ²/2m) * ΔR/R)`
 with `E = -∇φ - ∂tA` and `B = ∇×A`, where `ΔR/R = Δ√ρ/√ρ` since `ρ = R²`.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
-Vol. III, New Millennium Edition, Section 21-8, with Sections 21-2 and 21-4: the source
+Vol. III, New Millennium Edition, Section 21-8, with Sections 21-1, 21-2 and 21-5: the source
 writes the wave function through its density and phase and derives the hydrodynamic
 equations of motion with the quantum-mechanical term. This statement assumes in addition
 the continuity and differentiability hypotheses on `φ`, `A`, `R` and `S` stated above,
