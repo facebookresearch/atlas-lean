@@ -9,3 +9,4 @@
 - [Deflection](deflection.md)
 - [Is Half Line Jet](is-half-line-jet.md)
 - [Is Point Load Solution](is-point-load-solution.md)
+- [Kirchhoff elastic rods and nonlinear buckling](kirchhoff-elastic-rods/README.md)

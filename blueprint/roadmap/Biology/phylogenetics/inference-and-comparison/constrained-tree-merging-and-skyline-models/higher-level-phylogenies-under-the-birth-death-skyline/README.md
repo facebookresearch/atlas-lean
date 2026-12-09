@@ -17,4 +17,4 @@ Likelihood-based inference of time-varying speciation and extinction rates from 
 - [Upper Law](upper-law.md)
 - [Clade Law](clade-law.md)
 - [Surviving Lineage Law](surviving-lineage-law.md)
-- [Clade sizes enter the higher-level phylogeny likelihood only through total richness](clade-sizes-enter-the-likelihood-only-through-total-richness.md)
+- [Clade sizes enter the higher-level phylogeny likelihood only through total richness, as a statement to prove](clade-sizes-enter-the-likelihood-only-through-total-richness.md)

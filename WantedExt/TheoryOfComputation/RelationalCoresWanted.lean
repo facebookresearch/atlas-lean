@@ -55,10 +55,10 @@ def HasCore (A C : FinRelStruct) : Prop :=
 def HomomorphicallyEquivalent (A B : FinRelStruct) : Prop :=
   HomExists A B ∧ HomExists B A
 
-/-- **Cores of finite relational structures.** For a finite well-formed structure `A`, a
-bijective endomorphism is equivalently an automorphism. Minimum-image endomorphisms exist;
-each of their images admits an induced structure, and every such induced structure is a
-core of `A`.
+/-- **Existence of cores of a finite relational structure.** For a finite well-formed
+structure `A`, a bijective endomorphism is equivalently an automorphism. Minimum-image
+endomorphisms exist; each of their images admits an induced structure, and every such
+induced structure is a core of `A`.
 
 The existing representation has a finite nonempty domain and a finite signature whose
 arities are positive. Bijectivity and inverses concern only that domain. The definition

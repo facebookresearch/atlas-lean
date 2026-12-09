@@ -27,7 +27,7 @@ First observe that for any optimal dual solution $(y^*, z^*) \ge 0$ of Edmonds' 
 ## Depends on
 
 - [Edmonds' matching polytope theorem](../matching-polytope/matching-polytope-eq.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 

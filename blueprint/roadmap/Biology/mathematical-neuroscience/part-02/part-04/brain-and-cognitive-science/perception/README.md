@@ -10,11 +10,15 @@ An observer can change how often they say “yes” without detecting signals an
 
 - [Causal inference in multisensory perception: common cause versus segregation](causal-inference-common-cause-versus-segregation.md)
 
+- [Criterion Location](criterion-location.md)
+
 - [Joint Posterior](joint-posterior.md)
 
 - [Joint Prior](joint-prior.md)
 
 - [Likelihood](likelihood.md)
+
+- [Likelihood Ratio](likelihood-ratio.md)
 
 - [Observation Density](observation-density.md)
 

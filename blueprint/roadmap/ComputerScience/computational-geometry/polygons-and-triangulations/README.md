@@ -37,3 +37,4 @@
 - [Face pair](face-pair.md)
 - [Card eq two](card-eq-two.md)
 - [Vertical Ray Parity](vertical-ray-parity.md)
+- [Polygons and triangulations](is-simple-polygon.md)
