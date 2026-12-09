@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/MorseTheorySharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d154188949a894e672dacb472afa6ca0324f043ca5f08fe53138c41bd863db8", "rationale": "Moved `IsCriticalPoint`, `localHessian`, `IsNondegenerateCritical`, `IsMorseFunction`, `morseIndex`, `morseCount`, `bettiNumber` from WantedExt/Geometry/MorseTheoryShared.lean, preserving their names and definitions."}
+  ]
+}
