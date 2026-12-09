@@ -1,9 +1,11 @@
 site_name: "ATLAS"
 
 # `autoform render` writes this directory from blueprint/. The vault stays the
-# source of truth; everything here is regenerated.
-docs_dir: site-src
-site_dir: site
+# source of truth; everything here is regenerated. MkDocs reads these two paths,
+# like the hooks and custom_dir below, relative to this file: both directories
+# are at the repository's root.
+docs_dir: ../site-src
+site_dir: ../site
 use_directory_urls: false
 # blueprint/migrations/ holds the records of the pinned-bump tooling
 # (scripts/bump/), not wiki pages, so the site leaves them out. Only the
