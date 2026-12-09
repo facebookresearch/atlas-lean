@@ -578,6 +578,8 @@ private theorem sharpness_alignment :
     simp
   · intro O hO
     exact sharp_alignment_violation C hC O hO
+-- The sharpness clauses keep the frozen statement's names for hypotheses they do not use.
+set_option linter.unusedVariables false in
 /--
 **Davis–Kahan sin θ theorem with a population eigengap.** Let `S` and `Shat` be real
 symmetric `p × p` matrices with eigenvalues `ev 0 ≥ ⋯ ≥ ev (p - 1)` and
@@ -595,22 +597,26 @@ column of `V` (resp. `Vhat`) is an eigenvector of `S` (resp. `Shat`) for the eig
 `ev (r - 1 + j)` (resp. `evhat (r - 1 + j)`). Write `σ₀ ≥ ⋯ ≥ σ_{d-1}` for the singular
 values of `Vhatᵀ * V`, `θᵢ = arccos σᵢ` for the principal angles, and `sinΘ(Vhat, V)`
 for the diagonal matrix with entries `sin θᵢ`. Then, with `‖·‖` the Frobenius norm on
-matrices and the operator norm on continuous linear maps,
+matrices and `‖Shat - S‖_op` the operator norm
+`‖(Matrix.toEuclideanLin (Shat - S)).toContinuousLinearMap‖`,
 
-`‖sinΘ(Vhat, V)‖ ≤ 2 * min (√d * ‖Shat - S‖) ‖Shat - S‖ / δ`, and
+`‖sinΘ(Vhat, V)‖ ≤ 2 * min (√d * ‖Shat - S‖_op) ‖Shat - S‖ / δ`, and
 
 there is an orthogonal `d × d` matrix `O` with
-`‖Vhat * O - V‖ ≤ 2 ^ (3/2) * min (√d * ‖Shat - S‖) ‖Shat - S‖ / δ`.
+`‖Vhat * O - V‖ ≤ 2 ^ (3/2) * min (√d * ‖Shat - S‖_op) ‖Shat - S‖ / δ`.
 
 When `r = 1` and `s = p` (so `d = p`), `‖sinΘ(Vhat, V)‖ = 0` and there is orthogonal
 `O` with `‖Vhat * O - V‖ = 0`, the page's infinite-gap zero bounds (equal to `≤ 0`
 since norms are nonnegative). For a single eigenvector, `r = s = j` and `d = 1`, the
 column index is `r - 1 + 0 = j - 1`, `sinΘ` is the `1 × 1` diagonal with entry
 `sin (arccos σ₀)` whose Frobenius norm is `|sin …| = sin …` (as
-`sin (arccos σ) = √(1 - σ ^ 2) ≥ 0`), and `min (√1 * ‖Shat - S‖) ‖Shat - S‖ = ‖Shat - S‖`
-since `√1 = 1` and the operator norm is at most the Frobenius norm; hence the first
-bound is Corollary 3,
-`sin θ ≤ 2 * ‖Shat - S‖ / min (ev (j - 2) - ev (j - 1)) (ev (j - 1) - ev j)`.
+`sin (arccos σ) = √(1 - σ ^ 2) ≥ 0`), and
+`min (√1 * ‖Shat - S‖_op) ‖Shat - S‖ = ‖Shat - S‖_op` since `√1 = 1` and the operator norm
+is at most the Frobenius norm. Hence the first bound is Corollary 3: when `1 < j < p`,
+`sin θ ≤ 2 * ‖Shat - S‖_op / min (ev (j - 2) - ev (j - 1)) (ev (j - 1) - ev j)`; when
+`j = 1 < p`, only the right gap applies and `sin θ ≤ 2 * ‖Shat - S‖_op / (ev 0 - ev 1)`; and
+when `1 < j = p`, only the left gap applies and
+`sin θ ≤ 2 * ‖Shat - S‖_op / (ev (p - 2) - ev (p - 1))`.
 Both constants `2` and `2 ^ (3/2)` are sharp: every `C < 2` (resp. `C < 2 ^ (3/2)`)
 admits admissible data as above violating the corresponding bound with `C` in place of
 the constant, with the alignment bound failing for every orthogonal `O`.
