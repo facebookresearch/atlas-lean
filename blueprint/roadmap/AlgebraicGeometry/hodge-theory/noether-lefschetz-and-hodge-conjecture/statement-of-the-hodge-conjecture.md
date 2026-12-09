@@ -10,11 +10,11 @@ $$\mathrm{cl}_{\mathbb{Q}} : \mathrm{CH}^p(X) \otimes_{\mathbb{Z}} \mathbb{Q} \l
 
 is surjective.
 
-**Known codimensions and essential hypotheses.**
+**Direct codimensions and essential hypotheses.**
 
 - **Trivial cases ($p = 0, n$):** $\mathrm{Hdg}^0(X, \mathbb{Q}) = \mathbb{Q} \cdot [X]$ and $\mathrm{Hdg}^{2n}(X, \mathbb{Q}) = \mathbb{Q} \cdot [\mathrm{pt}]$.
 - **Divisors ($p = 1$):** holds unconditionally (even integrally) by the Lefschetz $(1,1)$ theorem.
-- **Curves ($p = n - 1$):** follows from $p = 1$ and the Hard Lefschetz isomorphism $L^{n-2} : H^2(X, \mathbb{Q}) \xrightarrow{\sim} H^{2n-2}(X, \mathbb{Q})$ (which preserves algebraic classes because $L$ is intersection with a hyperplane section). Thus the conjecture holds for all smooth projective varieties of dimension $n \le 3$; the first open case is $n = 4, p = 2$.
+- **Curves ($p = n - 1$):** follows from $p = 1$ and the Hard Lefschetz isomorphism $L^{n-2} : H^2(X, \mathbb{Q}) \xrightarrow{\sim} H^{2n-2}(X, \mathbb{Q})$ (which preserves algebraic classes because $L$ is intersection with a hyperplane section). Thus the conjecture holds for all smooth projective varieties of dimension $n \le 3$; the first case these arguments leave is $n = 4$, $p = 2$.
 - **Necessity of rational coefficients and projectivity:** the integral version $\mathrm{CH}^p(X) \to \mathrm{Hdg}^{2p}(X, \mathbb{Z})$ fails in general (Atiyah–Hirzebruch for torsion classes, Kollár for non-torsion classes), and the Kähler version for non-projective compact Kähler manifolds fails even rationally (Voisin).
 
 ## Depends on
