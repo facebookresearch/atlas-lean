@@ -1,4 +1,5 @@
 # ReLU networks
 
-A ReLU network: every layer applies `posPart` coordinatewise after an
-affine map with the given weights and biases.
+A network is a ReLU network if, for each layer, there exist weights and
+biases such that on every input the layer applies their affine map followed by the coordinatewise
+positive part.

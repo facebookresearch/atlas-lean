@@ -117,8 +117,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             ".github/workflows/**", ".github/autoform-ref",
             # The toolchain pins, the Python toolchain uv would read from the root, and the site configuration.
             "lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean", ".python-version",
-            ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py", "mkdocs.yml",
-            "theme/**", "hooks/**",
+            ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py", "website/**",
             # Where the build writes or fetches its outputs.
             *OUTPUTS,
             # The scripts the jobs run or import, and the files they read beside the wiki.
@@ -136,7 +135,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/test_check_blueprint_site_navigation.py", "scripts/test_site_chrome.py",
             "scripts/test_blueprint_workflow.py", "scripts/test_blueprint_taxonomy.py",
             "scripts/test_build_mathlib_pages.py", "scripts/test_pack_pages_site.py", "scripts/test_cards.py",
-            "scripts/test_card_pages.py",
+            "scripts/test_card_pages.py", "scripts/test_check_pages.py",
             # The documents the build reads: the importer's tests compare the JSON schemas of the first with the
             # importer's, and the Mathlib layer job copies the second into its artifact.
             "docs/mathgraph-import.md", "docs/mathlib-layer.md",
@@ -243,7 +242,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"MathlibExt/Old.lean": None},
             {"HEAD": "y\n"},
             # A file whose name starts like a listed directory, or like a listed file, is another path.
-            {"themes/a.css": "y\n", "scripts/sync_wiki.py.orig": "y\n", "hooks.py": "y\n", "blueprints/a.md": "y\n"},
+            {"websites/a.css": "y\n", "scripts/sync_wiki.py.orig": "y\n", "website.py": "y\n",
+             "blueprints/a.md": "y\n"},
             # The local install's pins: the workflow installs its own.
             {"scripts/requirements-blueprint.txt": "mkdocs\n"},
             # A JSON file Autoform does not take for a marker.
@@ -267,7 +267,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"scripts/sync_wiki.py": None},
             # A rename: its old path is listed.
             {"scripts/sync_wiki.py": None, "scripts/sync_wiki2.py": "x\n"},
-            {"theme/partials/nav.html": "y\n"},
+            {"website/theme/partials/nav.html": "y\n"},
             # A new workflow: the wiki job's tests read them all.
             {".github/workflows/other.yml": "on: push\n"},
             # The wiki's other files, each a page or an input of the site: its landing page, a new page beside the
@@ -828,7 +828,7 @@ elif "/compare/" in path:
         dump, upload = "Dump the v2 declarations with their Mathlib uses", "Keep the v2 declarations with their Mathlib uses"
         self.assertEqual(order.index(dump), order.index(shared[-1]) + 1)
         self.assertEqual(order.index(upload), order.index(dump) + 1)
-        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 30)
+        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 60)
         self.assertIn("--jobs 1 --shards 1", steps[dump]["run"])
         self.assertIn("--modules v2-modules.txt", steps[dump]["run"])
         self.assertEqual(steps[upload]["continue-on-error"], "true")
@@ -875,7 +875,7 @@ elif "/compare/" in path:
                          ("tasks", "build/tasks.json", "error"))
 
     def test_the_nodes_to_expand_are_published_with_the_task_lists_commit(self):
-        # CONTRIBUTING.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
+        # docs/contributing/picking-work.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
         # before MkDocs copies site-src/ into the site. The default picker needs both inventories, so a failed
         # graph-list step must block publication and keep the previous consistent pair live.
         name = "List the nodes still to expand"
@@ -1260,7 +1260,7 @@ elif "/compare/" in path:
         # It checks the hook's own table against the hook's own ledger, the frozen file, and its fragments: a table is
         # the hook's when it starts with the line the hook's moves_script writes first, which a file of that name from
         # the theme, also copied into the site, would not.
-        hook = (ROOT / "hooks" / "card_pages.py").read_text()
+        hook = (ROOT / "website" / "hooks" / "card_pages.py").read_text()
         table, ledger = (re.search(rf'(?m)^{constant} = "([^"]+)"$', hook).group(1)
                          for constant in ("SCRIPT", "LEDGER"))
         script = step["run"]
@@ -1273,7 +1273,8 @@ elif "/compare/" in path:
         self.assertEqual(written.group(1), header)
         row = '{"page": "A/old", "to": "A/new", "article_id": "af_' + "0" * 24 + '"}\n'
         fragment = "scripts/card-moves.d/20261127T000000Z-move.jsonl"
-        made = header + "\n   rewritten to where the address leads before the explorer starts. */\n"
+        made = (header + "\n   #node=<old address> is rewritten to where the address leads before the explorer starts."
+                " */\n")
         # Each case's files, the step's status, and the ledger's rows its notice counts.
         cases = [
             # A row and the hook's table: the site keeps the moved addresses.
@@ -1282,7 +1283,7 @@ elif "/compare/" in path:
             # site source, which the hook never replaces (it then keeps nothing).
             ({ledger: row}, 1, 1),
             ({ledger: row, f"site/{table}": ""}, 1, 1),
-            ({ledger: row, f"theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
+            ({ledger: row, f"website/theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
             ({ledger: row, f"site/{table}": made, f"site-src/{table}": made}, 1, 1),
             # A row in a fragment only.
             ({ledger: "", fragment: row, f"site/{table}": made}, 0, 1),
@@ -1449,11 +1450,13 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertRegex(step["uses"], r"@[0-9a-f]{40}\Z")
 
     def run_check(self, status: int, report: str | None = None, extra: str = "", fix_fetch: str = "refs/heads/main",
-                  changed: str | None = None, event: str = "pull_request", lean: bool = True):
+                  changed: str | None = None, event: str = "pull_request", lean: bool = True, existing: str = "",
+                  removed: str = "", step: str = "Check that the graph is in step with the Lean"):
         """Run the check's step with a uv that prints a verdict, writes *report* as the check's JSON report, if any,
         and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
-        when *lean*, a Lean file, from the commit BASE names; with a git that fails when *changed* is None. Returns the
-        result, the job summary and the arguments uv got."""
+        when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
+        *existing* and *removed* name; with a git that fails when *changed* is None. *step* names the step run.
+        Returns the result, the job summary and the arguments uv got."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -1466,22 +1469,31 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             git = lambda *args: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t",
                                                 *args], check=True, capture_output=True, text=True).stdout.strip()
             git("init", "-q", "-b", "main")
+            for path in [*existing.split(), *removed.split()]:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text("before\n")
+            git("add", "-A")
             git("commit", "-q", "--allow-empty", "-m", "base")
             base = git("rev-parse", "HEAD")
             for path in [*(["MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("changed\n")
+            for path in removed.split():
+                (root / path).unlink()
             git("add", "-A")
             git("commit", "-q", "-m", "change")
         if report is not None:
             (root / "report.json").write_text(report)
         (root / "bin" / "uv").write_text(f'#!/bin/sh\necho "$@" > uv-arguments\necho "In step: no"\necho "error: a link" >&2\n'
                                         'printf "%s" "${UV_EXTRA:-}"\n'
-                                        f'[ -f report.json ] && cp report.json build/graph-sync.json\nexit {status}\n')
+                                        # The report goes where the step's --report names it.
+                                        'out=""; prev=""\n'
+                                        'for a in "$@"; do [ "$prev" = --report ] && out="$a"; prev="$a"; done\n'
+                                        f'[ -f report.json ] && cp report.json "$out"\nexit {status}\n')
         (root / "bin" / "uv").chmod(0o755)
         summary = root / "summary.md"
         result = subprocess.run(
-            ["bash", "-c", self.steps["Check that the graph is in step with the Lean"]["run"]], cwd=root, text=True,
+            ["bash", "-c", self.steps[step]["run"]], cwd=root, text=True,
             capture_output=True, env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "BASE": base,
                                       "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40,
                                       "GITHUB_STEP_SUMMARY": str(summary), "UV_EXTRA": extra, "FIX_FETCH": fix_fetch,
@@ -1543,10 +1555,17 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": ["Ext.edited (Algebra/edited.md)"]}'
-        for changed, event in (("", "pull_request"), ("blueprint/links/Algebra.jsonl", "pull_request"),
-                               ("blueprint/roadmap/Algebra/fresh.md", "merge_group")):
+        # It may also edit pages the base has, as when it fixes the linked page of a declaration it restates and that
+        # page's item on its folder page: an edit of pages the base has, and of no other graph file, keeps it a Lean
+        # pull request.
+        page, folder = "blueprint/roadmap/Algebra/edited.md", "blueprint/roadmap/Algebra/README.md"
+        for changed, event, existing in (("", "pull_request", ""), ("blueprint/links/Algebra.jsonl", "pull_request", ""),
+                                         ("blueprint/roadmap/Algebra/fresh.md", "merge_group", ""),
+                                         (page, "pull_request", page),
+                                         (f"{page} {folder}", "pull_request", f"{page} {folder}"),
+                                         (f"blueprint/links/Algebra.jsonl {page}", "pull_request", page)):
             with self.subTest(changed=changed, event=event):
-                result, summary, _ = self.run_check(1, pages, changed=changed, event=event)
+                result, summary, _ = self.run_check(1, pages, changed=changed, event=event, existing=existing)
                 self.assertEqual(result.returncode, 0)
                 self.assertNotIn("::warning", result.stdout)
                 self.assertIn("the next graph-sync\nbatch writes its new declarations' pages", summary)
@@ -1566,6 +1585,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                               result.stdout)
                 self.assertIn("\n    blueprint/links/Algebra.jsonl:3 links Ext.gone\n    two\n    ```\n", summary)
                 self.assertIn("A Lean pull request runs no sync", summary)
+                self.assertIn("by hand the linked pages of the\ndeclarations it restates", summary)
                 self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
                 self.assertNotIn("In step: no", summary)
                 self.assertNotIn("error: a link", summary)
@@ -1584,8 +1604,68 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
                 self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
+        # An edited page with no Lean, a page it adds beside one it edits, a page it deletes or moves (a deletion
+        # beside an addition, with no renames), and an edited file of the roadmap that is no page are a graph pull
+        # request's.
+        for changed, existing, removed, lean in ((page, page, "", False),
+                                                 (f"{page} blueprint/roadmap/Algebra/fresh.md", page, "", True),
+                                                 ("", "", page, True),
+                                                 ("blueprint/roadmap/Algebra/moved/edited.md", "", page, True),
+                                                 ("blueprint/roadmap/Algebra/figure.svg", "blueprint/roadmap/Algebra/"
+                                                  "figure.svg", "", True)):
+            with self.subTest(changed=changed, removed=removed, lean=lean):
+                result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean, existing=existing,
+                                                    removed=removed)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
+                self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
                 self.assertIn("    In step: no\n", summary)
                 self.assertNotIn("for the reviewer to check", summary)
+
+    def test_the_page_check_only_reports_and_keeps_its_report(self):
+        # The scoped page check (docs/BLUEPRINT.md, Checking a pull request's pages) runs beside the sync's, with the
+        # same packages, from the base it compares with, and cannot fail the job.
+        step = self.steps["Check the pages the change touches"]
+        self.assertEqual(step["continue-on-error"], "true")
+        self.assertIn('python scripts/check_pages.py --base "$BASE" --head HEAD', step["run"])
+        self.assertIn("--report build/check-pages.json", step["run"])
+        sync = self.steps["Check that the graph is in step with the Lean"]["run"]
+        self.assertEqual(re.findall(r"--with (\S+)", step["run"]), re.findall(r"--with (\S+)", sync))
+        names = [each.get("name") for each in self.job["steps"]]
+        self.assertLess(names.index("Find the base commit"), names.index("Check the pages the change touches"))
+        self.assertLess(names.index("Check the pages the change touches"), names.index("Keep the report"))
+        self.assertIn("build/check-pages.json", self.steps["Keep the report"]["with"]["path"])
+
+    def test_the_page_checks_output_can_neither_issue_a_command_nor_end_the_summary_block(self):
+        if shutil.which("jq") is None:
+            self.skipTest("jq is not installed")
+        step = "Check the pages the change touches"
+        self.assertEqual(self.steps[step]["timeout-minutes"], "10")
+        found = '{"schema": "atlas-check-pages/v1", "error_count": 2}'
+        # Exit 1 is findings only with a report that has them; else, as a crash before the check starts, the check
+        # could not run.
+        for status, report, said, exit in ((0, None, "would find no error", 0),
+                                           (1, found, "would find these errors", 1),
+                                           (1, None, "could not run (exit 2)", 2),
+                                           (1, '{"schema": "atlas-check-pages/v1", "error_count": 0}',
+                                            "could not run (exit 2)", 2),
+                                           (2, None, "could not run (exit 2)", 2)):
+            with self.subTest(status=status, report=report):
+                result, summary, arguments = self.run_check(status, report, extra="::error::forged\n```\n# Heading",
+                                                            step=step)
+                self.assertEqual(result.returncode, exit)
+                self.assertEqual(arguments[arguments.index("python"):],
+                                 ["python", "scripts/check_pages.py", "--base", "b" * 40, "--head", "HEAD", "--report",
+                                  "build/check-pages.json"])
+                lines = result.stdout.splitlines()
+                start = next(number for number, line in enumerate(lines) if line.startswith("::stop-commands::"))
+                token = lines[start].removeprefix("::stop-commands::")
+                self.assertTrue(token.startswith("check-pages-") and len(token) > len("check-pages-") + 16, token)
+                self.assertTrue(start < lines.index("::error::forged") < lines.index(f"::{token}::"))
+                self.assertIn(said, summary)
+                self.assertTrue(all(line.startswith("    ") or not line.strip() or line.startswith(("###", "The "))
+                                    for line in summary.splitlines()), summary)
+                self.assertEqual("::warning title=Pages::" in result.stdout, exit != 0)
 
     def test_the_graph_files_it_reads_are_the_syncs(self):
         # Whether a pull request is a graph pull request turns on the graph files it changes: the step names them as

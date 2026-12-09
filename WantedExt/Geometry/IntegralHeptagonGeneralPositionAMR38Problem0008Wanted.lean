@@ -28,7 +28,7 @@ namespace MathlibExt.Geometry.IntegralHeptagonGeneralPositionAMR38Problem0008Wan
 /-!
 Source: D. Eppstein, The Geometry Junkyard: Open Problems, Integer distances,
 https://ics.uci.edu/~eppstein/junkyard/open.html. UnsolvedMath record UM-03900008 (`AMR-038-0008`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points of the Euclidean plane; 'no four on a circle' is `¬ EuclideanGeometry.Cospherical` for four
 distinct points (in the plane, cospherical means concyclic); integer distances are natural numbers.
