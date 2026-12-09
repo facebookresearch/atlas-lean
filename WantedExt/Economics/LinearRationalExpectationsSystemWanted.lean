@@ -72,9 +72,15 @@ is explicit so conditional expectations cannot use their non-integrable default.
 Stochastic equalities and bounds are almost everywhere. Neither predicate is
 required to hold for any process.
 
-Source: O. J. Blanchard and C. M. Kahn, "The Solution of Linear Difference Models
-under Rational Expectations", Econometrica 48(5):1305–1311 (1980), Section 1,
-equations (1)–(3), pp. 1305–1306, https://doi.org/10.2307/1912186. -/
+Source: O. J. Blanchard and C. M. Kahn, “The Solution of Linear Difference Models
+under Rational Expectations”, Econometrica 48 (1980), 1305–1311,
+https://doi.org/10.2307/1912186, for the state–jump model. The two conditional
+first-moment bounds above are the conventions adopted here.
+
+Source: R. Kollmann and S. Zeugner, “Blanchard and Kahn’s (1980) Solution for a
+Linear Rational Expectations Model with One State Variable and One Jump Variable:
+The Correct Formula”, The Manchester School 86 (2018), 49–51, Appendix (A1),
+https://doi.org/10.1111/manc.12180, for the general block equation. -/
 def_wanted linearRationalExpectationsSystem (Ω : Type*) [mΩ : MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (ℱ : Filtration ℕ mΩ)
     (n₁ n₂ k : ℕ) (hn : 1 ≤ n₁ + n₂)
