@@ -31850,6 +31850,7 @@
   "WantedExt/Economics/ContinuousInclusionWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
   "WantedExt/Economics/DifferentialInformationEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Large economies and asymmetric information"},
+  "WantedExt/Economics/DistortedEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/DiverselyNaiveWanted": {"to": "Economics/information-economics-and-contracts", "title": "Screening"},
   "WantedExt/Economics/EconomyWithCollateralizedSecuritiesWanted": {"to": "Economics/general-equilibrium", "title": "Incomplete markets and collateral"},
   "WantedExt/Economics/EfficientRoundaboutEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
