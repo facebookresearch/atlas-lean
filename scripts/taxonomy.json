@@ -29804,6 +29804,7 @@
   "WantedExt/Physics/MachConeWanted": {"to": "Physics/waves-and-acoustics", "title": "Sound in gases"},
   "WantedExt/Physics/NoetherPointSymmetryWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Noether symmetries and conservation"},
   "WantedExt/Physics/NonParalyzableDeadTimeWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
+  "WantedExt/Physics/OccupationKetsWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum field theory foundations: the free real scalar field"},
   "WantedExt/Physics/OneLoopBetaCoefficientWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/Physics/OneMagnonStatesWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/PDGravityCompensationWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
