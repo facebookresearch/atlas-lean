@@ -26129,7 +26129,7 @@
   "WantedExt/Biology/PosteriorCausalVariantCountWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/PosteriorGeneticLiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/PosteriorModelPriorConversionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Bayesian species delimitation under the multispecies coalescent", "folder": "bayesian-species-delimitation"},
-  "WantedExt/Biology/PosteriorSurvivalHazardWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Risch recurrence-risk ratios for multilocus traits"},
+  "Domains/Biology/StatisticalGenetics/PosteriorSurvivalHazard": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Risch recurrence-risk ratios for multilocus traits"},
   "WantedExt/Biology/PotentialDiffusionFittingWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/PowerLawEnrichmentCalibrationWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/PreBotzingerThreeNeuronWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology", "folder": "mathematical-respiratory-physiology"},
