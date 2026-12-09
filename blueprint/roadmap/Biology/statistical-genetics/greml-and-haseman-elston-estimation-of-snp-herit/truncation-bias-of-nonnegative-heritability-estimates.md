@@ -18,9 +18,13 @@ For $\psi_0=0$, $b_D=2\sigma_0/\sqrt{2\pi}=2b_T$. For $\psi_0>0$, $b_T/\Phi(a)<b
 
 **The source's claims beyond the statement above.**
 
+D. Steinsaltz, A. Dahl and K. W. Wachter (2020), section "Bias from rejecting negative heritability estimates", the first paragraph after Equation (5): "When $\mathit{\Psi}_0 = 0$ we have a nonnegligible positive bias of approximately the same size as the SE $\sigma_0$, and will thus be highly relevant for any statistical tests of the null hypothesis $\mathit{\Psi}_0 = 0$."
+
 > Truncation at zero will at least be recognizable, whereas tacit rejection of negative estimates may leave no trace due to publication bias. If we have an ensemble of $\hat\psi$ estimates that have been selected to be nonnegative, the average has a conditioning bias that is identical to the expression in (5) divided by $\Phi(\psi_0/\sigma_0):=\mathbb{P}\{X>-\psi_0/\sigma_0\}$. In the special case $\mathit{\Psi}_0 = 0$, this doubles the bias relative to truncation.
 
 — D. Steinsaltz, A. Dahl and K. W. Wachter (2020), section "Bias from rejecting negative heritability estimates", the second paragraph after Equation (5).
+
+The source states this without proof. It does not hold for $\psi_0 > 0$; see the description for a counterexample.
 
 ## Sources
 

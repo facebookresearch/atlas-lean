@@ -2,6 +2,8 @@
 
 Quasimorphisms, homogenization, exact bounded cohomology sequence in degree two, commutator length and stable commutator length, Bavard duality, Brooks counting quasimorphisms on free groups, evaluation of scl([a, b]) = 1/2 in F_2 via Duncan-Howie and Culler, infinite-dimensionality of H^2_b(F_2, R), vanishing on Z^2, and Calegari's rationality theorem.
 
+- [Defect of a real-valued function on a group](quasimorphism-defect.md)
+- [(Real) quasimorphism on a group](is-quasimorphism.md)
 - [Quasimorphism and defect](quasimorphism-and-defect.md)
 - [Homogeneous quasimorphism](homogeneous-quasimorphism.md)
 - [Homogenization of a quasimorphism](homogenization-of-a-quasimorphism.md)

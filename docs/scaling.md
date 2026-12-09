@@ -6,9 +6,10 @@ November 2026, between 289 and 1,040 pull requests a day merged into `main`,
 UTC day). This note lists what has limited that pace, what helped, and what
 could help next. The numbers are dated and say how they were counted, so that
 anyone can check them. The ideas are suggestions, not rules:
-[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md) hold
-the rules, and [github-workflows.md](github-workflows.md) and the
-[glossary](glossary.md) explain the words.
+[CONTRIBUTING.md](../CONTRIBUTING.md) and the
+[review guide](contributing/reviewing.md) hold the rules, and
+[CI guide](infra/ci.md) and the [glossary](glossary.md)
+explain the words.
 
 ## A change moves at the pace of its slowest step
 
@@ -18,7 +19,7 @@ run; someone else reviews it; the author fixes what the review or the checks
 found; the merge queue tests it together with the changes ahead of it; and it
 lands on `main`. New pages then come with the next graph-sync batch, and reach
 the website at its next build
-([the journey of a change](github-workflows.md#the-journey-of-a-change)).
+([the journey of a change](infra/ci.md#the-journey-of-a-change)).
 
 The whole goes as fast as its slowest step, and speeding up one step reveals
 the next. Since late November the slowest step has been, at different times,
@@ -54,7 +55,7 @@ of one of them is wasted.
 - **What helped:** claims. A draft pull request names the tasks it takes on a
   `Tasks:` line, a `[Claim]` issue reserves work that spans several pull
   requests, and `scripts/next_task.py` skips the tasks that open pull requests
-  name ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
+  name ([Claim the work you start](contributing/picking-work.md#claim-the-work-you-start)).
 - **Could help next:** authors, and the people who run agents, finishing the
   fixes their open pull requests wait for before they take new tasks.
 
@@ -71,7 +72,7 @@ shared file could make most open pull requests conflict at once.
   every one or two hours, and a `Place:` line in a pull request's description
   says where a new module goes. A Lean pull request still updates, in the same
   pull request, the links to a declaration it renames, moves or removes
-  ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+  ([Lean pull requests and graph pull requests](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
   The record of card moves is kept as one small file per change, which Git
   combines without conflicts. The provenance records, which were in 59% of
   those merges, are now split by library and subject, so that unrelated
@@ -89,7 +90,7 @@ its place, 1,040 merged the day after.
 
 - **What helped:** reviewer agents that claim a review and stay with the pull
   request until it merges, a fresh review of each new version, and one rubric
-  for everyone, [REVIEWING.md](../REVIEWING.md).
+  for everyone, the [review guide](contributing/reviewing.md).
 - **Could help next:** several independent sources of review, so that no single
   budget, account or outage can stop merges, and a pace of writing that matches
   the pace of review.
@@ -132,7 +133,7 @@ the six-hour limit, while `main` kept changing under it.
 
 - **What helped:** one owner per bump, a cache prepared for it in several
   rounds up to the version that is queued, and queueing it at a quiet hour
-  ([BUMPS.md](BUMPS.md)).
+  ([version-bumps.md](version-bumps.md)).
 
 ### The merge queue
 
@@ -186,12 +187,12 @@ hours rather than after each merge.
 
 ### People's time
 
-Some changes need a maintainer's own approval, such as changes to the
-workflows, to the agents' guidance or to REVIEWING.md, and some questions only
+Some changes need a maintainer's own approval, such as changes to the workflows,
+to the agents' guidance or to the review guide, and some questions only
 maintainers can settle. With few maintainers, these wait.
 
-- **What helped:** rules written down in CONTRIBUTING.md, REVIEWING.md and the
-  agent skills, so that fewer questions need a person.
+- **What helped:** rules written down in CONTRIBUTING.md, the review guide and
+  the agent skills, so that fewer questions need a person.
 - **Could help next:** more maintainers and trusted reviewers, one list of the
   decisions that wait on them, and few, short rules: every new rule slows every
   pull request.
