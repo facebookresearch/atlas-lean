@@ -15,11 +15,13 @@ $$\frac{d}{dt} \mathcal{F}[u(t)] = -\int_{\mathbb{R}^2} u(x, t)\, \bigl|\nabla\b
 
 Hence $\mathcal{F}[u(t)] \le \mathcal{F}[u_0]$ for all $t \in [0, T)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Two-dimensional parabolic–elliptic Patlak–Keller–Segel system](two-dimensional-parabolic-elliptic-keller-segel-system.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Two-dimensional parabolic–elliptic Patlak–Keller–Segel system](two-dimensional-parabolic-elliptic-keller-segel-system.md)
 
