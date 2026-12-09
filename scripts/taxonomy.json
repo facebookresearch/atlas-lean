@@ -31841,6 +31841,7 @@
   "WantedExt/Biology/ThrombinNarrowZoneWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/TwoDelayGlucoseInsulinWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/TwoLocusWrightFisherWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Interference between linked selected loci"},
+  "WantedExt/Biology/TwoPatchReinfectionDiseaseFreeStabilityWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability with nonlinear incidence"},
   "WantedExt/Biology/TwoPopulationSCNWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/TwoProcessCircleMapWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/TwoTypeGaltonWatsonAntibioticWanted": {"to": "Biology/pharmacokinetics", "title": "Branching-process models of antibiotic killing"},

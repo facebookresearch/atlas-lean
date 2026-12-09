@@ -196926,6 +196926,7 @@
 "WantedExt.Biology.TwoLocusWrightFisherWanted.haploidFitness": "2ed692cb61149aaf",
 "WantedExt.Biology.TwoLocusWrightFisherWanted.propagules": "ce76de79e00bc9de",
 "WantedExt.Biology.TwoLocusWrightFisherWanted.twoLocusHaploidWrightFisherChain": "3462b099cd75f2ad",
+"WantedExt.Biology.TwoPatchReinfectionDiseaseFreeStabilityWanted.diseaseFree_locallyAsymptoticallyStable": "764d329fbe11575b",
 "WantedExt.Biology.TwoPopulationSCNWanted.OrderParameterSpec": "b27482da96b2399a",
 "WantedExt.Biology.TwoPopulationSCNWanted.lightFraction": "26a6c57d6cb321ff",
 "WantedExt.Biology.TwoPopulationSCNWanted.meanPhase": "7543a6832900dc26",
