@@ -19,3 +19,5 @@
 - [Weighted Edmonds Matrix prod nonmatching](weighted-edmonds-matrix-prod-nonmatching.md)
 - [Tutte's matrix theorem and Lovász's randomized matching test](tutte-matrix-theorem.md)
 - [Isolating weights determine the minimum perfect matching through the determinant](mvv-isolating-determinant.md)
+- [Edmonds Det](edmonds-det.md)
+- [Edmonds Singular Fraction](edmonds-singular-fraction.md)

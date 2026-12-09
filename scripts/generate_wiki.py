@@ -1792,8 +1792,7 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
         "roadmap article, which `scripts/sync_wiki.py declarations` writes from its docstring; a",
         "declaration the Lean index does not select waits for an editor. The counts below are of",
         "documented non-instance declarations, so they include any whose article that sync has",
-        "yet to write. The standalone `Atlas/` developments are not decomposed yet,",
-        "and the archived v1 release is not part of the wiki. Progress percentages and target",
+        "yet to write. The archived v1 release is not part of the wiki. Progress percentages and target",
         "counts cover only the decomposed rows below; they are not repository-wide coverage.",
         "",
         "| Area | Coverage | Evidence |",
@@ -1901,11 +1900,10 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     dependency edges from ``dependency_file`` (default sources/v2/lean-dependencies.json) when it exists.
     Every article's Target is added to ``rendered`` when given, and each documented declaration the Lean index
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
-    # The archived v1 release and the standalone code under Atlas/ are not part of
-    # the wiki, and both declare many v2 names again. Autoform selects neither
-    # declaration of a name declared twice, so indexing them would leave those
-    # articles unlinked.
-    index = index or index_project(ROOT, exclude_roots=("v1", "Atlas"))
+    # The archived v1 release is not part of the wiki, and it declares many v2
+    # names again. Autoform selects neither declaration of a name declared twice,
+    # so indexing it would leave those articles unlinked.
+    index = index or index_project(ROOT, exclude_roots=("v1",))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}
@@ -1970,8 +1968,6 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
         )
     coverage = v2_coverage + [
         ("v2 tests (MathlibExtTest, CSLibExtTest, PhyslibExtTest, DomainsTest)", "OUT", "Tests and diagnostics rather than mathematical results."),
-        # No file counts: the Pages build leaves Atlas/ out of its checkout.
-        ("Atlas/CDISProbability", "OUT", "Standalone Lake project with its own course roadmap in Atlas/CDISProbability/roadmap."),
     ]
     root = ROADMAP / "README.md"
     files[root] = render_roadmap_root(taxonomy, subjects, previous(root))

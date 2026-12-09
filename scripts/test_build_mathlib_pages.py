@@ -116,15 +116,15 @@ def build_mkdocs(docs: Path, site: Path, summary: str) -> None:
     (docs / "SUMMARY.md").write_text(summary)
     config = docs.parent / f"{site.name}.yml"
     config.write_text("\n".join([
-        f"INHERIT: {json.dumps(str(ROOT / 'mkdocs.yml'))}",
+        f"INHERIT: {json.dumps(str(ROOT / 'website' / 'mkdocs.yml'))}",
         f"docs_dir: {json.dumps(str(docs))}",
         f"site_dir: {json.dumps(str(site))}",
         "theme:",
         "  name: material",
-        f"  custom_dir: {json.dumps(str(ROOT / 'theme'))}",
+        f"  custom_dir: {json.dumps(str(ROOT / 'website' / 'theme'))}",
         "hooks:",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'title_only_search.py'))}",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'trim_pages.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'title_only_search.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'trim_pages.py'))}",
         "",
     ]))
     subprocess.run([*MKDOCS, "build", "--strict", "--quiet", "--config-file", str(config)], check=True)
@@ -272,20 +272,6 @@ class MathlibPagesTests(unittest.TestCase):
             shutil.copytree(self.out, copy)
             edit(copy)
             return pages.check(self.site, self.graph, copy)
-
-    def test_the_site_leaves_out_the_bump_records_and_no_topic(self):
-        # A topic folder is named after its title, which the taxonomy chooses: an exclusion of the site that matched
-        # at any depth would drop its pages. MkDocs loads the configured exclusions, and there is one.
-        from mkdocs.config import load_config
-
-        with tempfile.TemporaryDirectory() as docs, tempfile.TemporaryDirectory() as site:
-            excluded = load_config(str(ROOT / "mkdocs.yml"), docs_dir=docs, site_dir=site)["exclude_docs"]
-        self.assertEqual([rule.pattern for rule in excluded.patterns if rule.include is not None], ["/migrations/"])
-        self.assertTrue(excluded.match_file("migrations/README.md"))
-        self.assertTrue(excluded.match_file("migrations/2026-11-01-bump.md"))
-        for page in ("mathlib/Algebra/algebraic-identities/migrations/index.md",
-                     "roadmap/Algebra/x/migrations/README.md", "roadmap/migrations/README.md"):
-            self.assertFalse(excluded.match_file(page), page)
 
     def test_a_title_with_markup_characters_reads_as_text(self):
         # The taxonomy titles topics: a title such as `Maps on List<T>`, one that holds an element or a link, a

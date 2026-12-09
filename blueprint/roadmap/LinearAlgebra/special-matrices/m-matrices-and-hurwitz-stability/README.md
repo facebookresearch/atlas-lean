@@ -4,7 +4,6 @@
 - [Collatz–Wielandt lower bound](collatz-wielandt-bound/README.md)
 - [Spectral radius bound from a positive vector](spectral-radius-le-of-positive-vector.md)
 - [No nonnegative recycle balance at spectral radius at least one](no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md)
-- [Hurwitz criterion for $2 \times 2$ real matrices](hurwitz-criterion-for-two-by-two-matrices.md)
 - [Spectrally arbitrary sign patterns](spectrally-arbitrary-sign-patterns/README.md)
 - [Is Nonsingular MMatrix diagonal](is-nonsingular-mmatrix-diagonal.md)
 - [Is Hurwitz transpose iff](is-hurwitz-transpose-iff.md)
@@ -41,3 +40,4 @@
 - [The Perron root is the largest real part of an eigenvalue](forall-re-le-iff.md)
 - [The Perron bound after an affine change](re-le-of-mem-spectrum-smul-add.md)
 - [Decay along a nonnegative left eigenvector](dot-product-le-exp-mul-of-vec-mul-eq-smu.md)
+- [Hurwitz criterion for a `3 × 3` matrix with a decoupled last coordinate](is-hurwitz-of-col-two-eq-zero.md)
