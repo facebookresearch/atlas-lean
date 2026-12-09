@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ConditionalGranger
+public import Domains.Biology.StatisticalGenetics.ConditionalGranger
 
 /-!
 # Conditional Granger corollaries
