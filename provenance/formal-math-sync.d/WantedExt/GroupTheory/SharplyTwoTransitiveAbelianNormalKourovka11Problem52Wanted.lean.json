@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SharplyTwoTransitiveAbelianNormalKourovka11Problem52Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fa0406c7c60bfe5135e5780a2e181b6324d19bb7360cea92cef185e38ac0eb07", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "abc3877948f7ee48afe9576ccc05dafd08c067ffba5f9e29b0cdc8ac702eec2d"}
+  ]
+}

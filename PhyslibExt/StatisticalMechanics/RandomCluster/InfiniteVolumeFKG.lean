@@ -65,6 +65,34 @@ variable {d : ℕ}
 ## A. The FKG inequality for the free measures
 -/
 
+/-- Lifting the FKG inequality to a smaller box: let `N ≤ m`, let `μ` be a measure on
+configurations of `ℤ^d` and `w` a real weight on configurations of `Λ_m` such that
+`μ.real (boxRestrict d m ⁻¹' T) = ∑ ω, 1_T(ω) * w(ω)` for every set `T` of configurations of
+`Λ_m`, and suppose `(∑ ω, w(ω) * 1_A(ω)) * (∑ ω, w(ω) * 1_B(ω)) ≤ ∑ ω, w(ω) * 1_{A ∩ B}(ω)` for
+all increasing `A`, `B`. Then for increasing `S₁`, `S₂` on `Λ_N`, the cylinder events
+`Eᵢ = boxRestrict d N ⁻¹' Sᵢ` satisfy `μ.real E₁ * μ.real E₂ ≤ μ.real (E₁ ∩ E₂)`. -/
+private lemma fkg_cylinder_lift {N m : ℕ} (hNm : N ≤ m)
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (w : ConfigSpace (Sym2 (boxVerts d m)) → ℝ)
+    (hμ : ∀ T, μ.real (boxRestrict d m ⁻¹' T) = ∑ ω, T.indicator (fun _ => (1 : ℝ)) ω * w ω)
+    (hw : ∀ {A B : Set (ConfigSpace (Sym2 (boxVerts d m)))}, IsIncreasing A → IsIncreasing B →
+      (∑ ω, w ω * A.indicator (fun _ => (1 : ℝ)) ω)
+          * (∑ ω, w ω * B.indicator (fun _ => (1 : ℝ)) ω)
+        ≤ ∑ ω, w ω * (A ∩ B).indicator (fun _ => (1 : ℝ)) ω)
+    {S₁ S₂ : Set (ConfigSpace (Sym2 (boxVerts d N)))}
+    (hS₁ : IsIncreasing S₁) (hS₂ : IsIncreasing S₂) :
+    μ.real (boxRestrict d N ⁻¹' S₁) * μ.real (boxRestrict d N ⁻¹' S₂)
+      ≤ μ.real (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
+  have hinc : ∀ {S : Set (ConfigSpace (Sym2 (boxVerts d N)))}, IsIncreasing S →
+      IsIncreasing (boxRestrictLE d hNm ⁻¹' S) :=
+    fun hS a b hab ha => hS (boxRestrictLE_monotone d hNm hab) ha
+  have heq : ∀ S : Set (ConfigSpace (Sym2 (boxVerts d N))),
+      boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' (boxRestrictLE d hNm ⁻¹' S) := by
+    intro S; ext ω; simp only [Set.mem_preimage, boxRestrictLE_boxRestrict]
+  rw [heq S₁, heq S₂, ← Set.preimage_inter, hμ, hμ, hμ]
+  simp_rw [mul_comm (Set.indicator _ _ _) (w _)]
+  exact hw (hinc hS₁) (hinc hS₂)
+
 /-- FKG inequality for the free box measure `φ⁰_m` (`q = 2`) on two increasing cylinder events of a
 smaller box `Λ_N`, `N ≤ m`. -/
 lemma freeFiniteMeasure_fkg (N m : ℕ) (hNm : N ≤ m) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
@@ -77,35 +105,38 @@ lemma freeFiniteMeasure_fkg (N m : ℕ) (hNm : N ≤ m) {p : ℝ} (hp : 0 < p) (
       ≤ (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
           : Measure (ConfigSpace (Sym2 (Site d)))).real
             (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
-  set T₁ := boxRestrictLE d hNm ⁻¹' S₁ with hT₁
-  set T₂ := boxRestrictLE d hNm ⁻¹' S₂ with hT₂
-  have hT₁inc : IsIncreasing T₁ := fun a b hab ha => hS₁ (boxRestrictLE_monotone d hNm hab) ha
-  have hT₂inc : IsIncreasing T₂ := fun a b hab ha => hS₂ (boxRestrictLE_monotone d hNm hab) ha
-  have heq₁ : boxRestrict d N ⁻¹' S₁ = boxRestrict d m ⁻¹' T₁ := by
-    ext ω; simp only [hT₁, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have heq₂ : boxRestrict d N ⁻¹' S₂ = boxRestrict d m ⁻¹' T₂ := by
-    ext ω; simp only [hT₂, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have hmeas₁ : MeasurableSet (boxRestrict d m ⁻¹' T₁) :=
-    (continuous_boxRestrict d m).measurable (MeasurableSet.of_discrete)
-  have hmeas₂ : MeasurableSet (boxRestrict d m ⁻¹' T₂) :=
-    (continuous_boxRestrict d m).measurable (MeasurableSet.of_discrete)
-  have hmeascap : MeasurableSet (boxRestrict d m ⁻¹' (T₁ ∩ T₂)) :=
-    (continuous_boxRestrict d m).measurable (MeasurableSet.of_discrete)
-  rw [heq₁, heq₂, ← Set.preimage_inter,
-    freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (by norm_num) T₁ hmeas₁,
-    freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (by norm_num) T₂ hmeas₂,
-    freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (by norm_num) (T₁ ∩ T₂) hmeascap]
-  have hfkg := fkProb_positively_associated_events (boxGraph d m) hp hp1
-    (by norm_num : (1 : ℝ) ≤ 2) hT₁inc hT₂inc
-  calc (∑ ω, T₁.indicator (fun _ => (1 : ℝ)) ω * fkProb (boxGraph d m) p 2 ω)
-        * (∑ ω, T₂.indicator (fun _ => (1 : ℝ)) ω * fkProb (boxGraph d m) p 2 ω)
-      = (∑ ω, fkProb (boxGraph d m) p 2 ω * T₁.indicator (fun _ => (1 : ℝ)) ω)
-        * (∑ ω, fkProb (boxGraph d m) p 2 ω * T₂.indicator (fun _ => (1 : ℝ)) ω) := by
-        rw [Finset.sum_congr rfl (fun ω _ => mul_comm _ _),
-          Finset.sum_congr rfl (fun ω _ => mul_comm (T₂.indicator _ ω) _)]
-    _ ≤ ∑ ω, fkProb (boxGraph d m) p 2 ω * (T₁ ∩ T₂).indicator (fun _ => (1 : ℝ)) ω := hfkg
-    _ = ∑ ω, (T₁ ∩ T₂).indicator (fun _ => (1 : ℝ)) ω * fkProb (boxGraph d m) p 2 ω :=
-        Finset.sum_congr rfl (fun ω _ => mul_comm _ _)
+  exact fkg_cylinder_lift hNm (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2))
+    (fkProb (boxGraph d m) p 2)
+    (fun T => freeFiniteMeasure_real_boxRestrictEvent m hp hp1 (by norm_num) T
+      (measurableSet_boxRestrict_preimage m T))
+    (fkProb_positively_associated_events (boxGraph d m) hp hp1 (by norm_num : (1 : ℝ) ≤ 2))
+    hS₁ hS₂
+
+/-- The FKG inequality passes to limits: let `μ m` (`m : ℕ`) and `ν` be measures on
+configurations of `ℤ^d`, and write `Eᵢ = boxRestrict d N ⁻¹' Sᵢ`. Suppose that for every
+`m ≥ N` and all increasing `S₁`, `S₂` on `Λ_N`,
+`(μ m).real E₁ * (μ m).real E₂ ≤ (μ m).real (E₁ ∩ E₂)`, and that
+`(μ m).real (boxRestrict d N ⁻¹' S)` tends to `ν.real (boxRestrict d N ⁻¹' S)` as `m → ∞` for
+every increasing `S` on `Λ_N`. Then `ν.real E₁ * ν.real E₂ ≤ ν.real (E₁ ∩ E₂)` for all
+increasing `S₁`, `S₂` on `Λ_N`. -/
+private lemma fkg_of_tendsto (N : ℕ) (μ : ℕ → Measure (ConfigSpace (Sym2 (Site d))))
+    (ν : Measure (ConfigSpace (Sym2 (Site d))))
+    (hconv : ∀ {S : Set (ConfigSpace (Sym2 (boxVerts d N)))}, IsIncreasing S →
+      Tendsto (fun m => (μ m).real (boxRestrict d N ⁻¹' S)) atTop
+        (𝓝 (ν.real (boxRestrict d N ⁻¹' S))))
+    (hfin : ∀ m ≥ N, ∀ {S₁ S₂ : Set (ConfigSpace (Sym2 (boxVerts d N)))},
+      IsIncreasing S₁ → IsIncreasing S₂ →
+        (μ m).real (boxRestrict d N ⁻¹' S₁) * (μ m).real (boxRestrict d N ⁻¹' S₂)
+          ≤ (μ m).real (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂))
+    {S₁ S₂ : Set (ConfigSpace (Sym2 (boxVerts d N)))}
+    (hS₁ : IsIncreasing S₁) (hS₂ : IsIncreasing S₂) :
+    ν.real (boxRestrict d N ⁻¹' S₁) * ν.real (boxRestrict d N ⁻¹' S₂)
+      ≤ ν.real (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
+  rw [← Set.preimage_inter]
+  refine le_of_tendsto_of_tendsto ((hconv hS₁).mul (hconv hS₂)) (hconv (hS₁.inter hS₂)) ?_
+  filter_upwards [eventually_ge_atTop N] with m hNm
+  rw [Set.preimage_inter]
+  exact hfin m hNm hS₁ hS₂
 
 /-- FKG inequality for the free infinite-volume measure at `q = 2` on increasing cylinder events of
 a box. -/
@@ -119,27 +150,9 @@ lemma ivp_iv_fkg (N : ℕ) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
       ≤ (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
           : Measure (ConfigSpace (Sym2 (Site d)))).real
             (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
-  have hcap : IsIncreasing (S₁ ∩ S₂) := hS₁.inter hS₂
-  have heqcap : boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂
-      = boxRestrict d N ⁻¹' (S₁ ∩ S₂) := (Set.preimage_inter).symm
-  rw [heqcap]
-  have hlim₁ := fk_free_infinite_measure N hp hp1 hS₁
-  have hlim₂ := fk_free_infinite_measure N hp hp1 hS₂
-  have hlimcap := fk_free_infinite_measure N hp hp1 hcap
-  have hprod := hlim₁.mul hlim₂
-  have heventually :
-      ∀ᶠ m in atTop,
-        (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (boxRestrict d N ⁻¹' S₁)
-          * (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (boxRestrict d N ⁻¹' S₂)
-          ≤ (freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real
-                (boxRestrict d N ⁻¹' (S₁ ∩ S₂)) := by
-    filter_upwards [eventually_ge_atTop N] with m hNm
-    have h := freeFiniteMeasure_fkg N m hNm hp hp1 hS₁ hS₂
-    rwa [← Set.preimage_inter] at h
-  exact le_of_tendsto_of_tendsto hprod hlimcap heventually
+  exact fkg_of_tendsto N (fun m => freeFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2))
+    (freeInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)) (fk_free_infinite_measure N hp hp1)
+    (fun m hNm => freeFiniteMeasure_fkg N m hNm hp hp1) hS₁ hS₂
 
 /-!
 ## B. The FKG inequality for the wired measures
@@ -191,40 +204,13 @@ lemma wiredFiniteMeasure_fkg (N m : ℕ) (hNm : N ≤ m) {p : ℝ} (hp : 0 < p) 
       ≤ (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
           : Measure (ConfigSpace (Sym2 (Site d)))).real
             (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
-  set T₁ := boxRestrictLE d hNm ⁻¹' S₁ with hT₁
-  set T₂ := boxRestrictLE d hNm ⁻¹' S₂ with hT₂
-  have hT₁inc : IsIncreasing T₁ := fun a b hab ha => hS₁ (boxRestrictLE_monotone d hNm hab) ha
-  have hT₂inc : IsIncreasing T₂ := fun a b hab ha => hS₂ (boxRestrictLE_monotone d hNm hab) ha
-  have heq₁ : boxRestrict d N ⁻¹' S₁ = boxRestrict d m ⁻¹' T₁ := by
-    ext ω; simp only [hT₁, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have heq₂ : boxRestrict d N ⁻¹' S₂ = boxRestrict d m ⁻¹' T₂ := by
-    ext ω; simp only [hT₂, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have hmeas₁ : MeasurableSet (boxRestrict d m ⁻¹' T₁) :=
-    (continuous_boxRestrict d m).measurable (MeasurableSet.of_discrete)
-  have hmeas₂ : MeasurableSet (boxRestrict d m ⁻¹' T₂) :=
-    (continuous_boxRestrict d m).measurable (MeasurableSet.of_discrete)
-  have hmeascap : MeasurableSet (boxRestrict d m ⁻¹' (T₁ ∩ T₂)) :=
-    (continuous_boxRestrict d m).measurable (MeasurableSet.of_discrete)
-  rw [heq₁, heq₂, ← Set.preimage_inter,
-    wiredFiniteMeasure_real_boxRestrictEvent m hp hp1 T₁ hmeas₁,
-    wiredFiniteMeasure_real_boxRestrictEvent m hp hp1 T₂ hmeas₂,
-    wiredFiniteMeasure_real_boxRestrictEvent m hp hp1 (T₁ ∩ T₂) hmeascap]
-  have hfkg := wiredFkProb_positively_associated_events (boxGraph d m) (boxBoundary d m)
-    hp hp1 (by norm_num : (1 : ℝ) ≤ 2) hT₁inc hT₂inc
-  calc (∑ ω, T₁.indicator (fun _ => (1 : ℝ)) ω * wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω)
-        * (∑ ω, T₂.indicator (fun _ => (1 : ℝ)) ω
-            * wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω)
-      = (∑ ω, wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω
-            * T₁.indicator (fun _ => (1 : ℝ)) ω)
-        * (∑ ω, wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω
-            * T₂.indicator (fun _ => (1 : ℝ)) ω) := by
-        rw [Finset.sum_congr rfl (fun ω _ => mul_comm _ _),
-          Finset.sum_congr rfl (fun ω _ => mul_comm (T₂.indicator _ ω) _)]
-    _ ≤ ∑ ω, wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω
-          * (T₁ ∩ T₂).indicator (fun _ => (1 : ℝ)) ω := hfkg
-    _ = ∑ ω, (T₁ ∩ T₂).indicator (fun _ => (1 : ℝ)) ω
-          * wiredFkProb (boxGraph d m) (boxBoundary d m) p 2 ω :=
-        Finset.sum_congr rfl (fun ω _ => mul_comm _ _)
+  exact fkg_cylinder_lift hNm (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2))
+    (wiredFkProb (boxGraph d m) (boxBoundary d m) p 2)
+    (fun T => wiredFiniteMeasure_real_boxRestrictEvent m hp hp1 T
+      (measurableSet_boxRestrict_preimage m T))
+    (wiredFkProb_positively_associated_events (boxGraph d m) (boxBoundary d m) hp hp1
+      (by norm_num : (1 : ℝ) ≤ 2))
+    hS₁ hS₂
 
 /-- FKG inequality for the wired infinite-volume measure at `q = 2` on increasing cylinder events of
 a box. -/
@@ -238,27 +224,9 @@ lemma ivp_iv_fkg_wired (N : ℕ) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
       ≤ (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)
           : Measure (ConfigSpace (Sym2 (Site d)))).real
             (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
-  have hcap : IsIncreasing (S₁ ∩ S₂) := hS₁.inter hS₂
-  have heqcap : boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂
-      = boxRestrict d N ⁻¹' (S₁ ∩ S₂) := (Set.preimage_inter).symm
-  rw [heqcap]
-  have hlim₁ := fk_wired_infinite_measure N hp hp1 hS₁
-  have hlim₂ := fk_wired_infinite_measure N hp hp1 hS₂
-  have hlimcap := fk_wired_infinite_measure N hp hp1 hcap
-  have hprod := hlim₁.mul hlim₂
-  have heventually :
-      ∀ᶠ m in atTop,
-        (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-            : Measure (ConfigSpace (Sym2 (Site d)))).real (boxRestrict d N ⁻¹' S₁)
-          * (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real (boxRestrict d N ⁻¹' S₂)
-          ≤ (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
-              : Measure (ConfigSpace (Sym2 (Site d)))).real
-                (boxRestrict d N ⁻¹' (S₁ ∩ S₂)) := by
-    filter_upwards [eventually_ge_atTop N] with m hNm
-    have h := wiredFiniteMeasure_fkg N m hNm hp hp1 hS₁ hS₂
-    rwa [← Set.preimage_inter] at h
-  exact le_of_tendsto_of_tendsto hprod hlimcap heventually
+  exact fkg_of_tendsto N (fun m => wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2))
+    (wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2)) (fk_wired_infinite_measure N hp hp1)
+    (fun m hNm => wiredFiniteMeasure_fkg N m hNm hp hp1) hS₁ hS₂
 
 /-!
 ## C. Ordering of the infinite-volume measures
