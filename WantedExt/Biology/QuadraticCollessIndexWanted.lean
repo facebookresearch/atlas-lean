@@ -18,10 +18,10 @@ public import WantedExt.Biology.YuleSecondMomentWanted
 # Extremal values and moments of the quadratic Colless index
 
 The quadratic Colless index of a rooted binary tree sums the squares of the balance values of its
-internal vertices. Coronado, Mir and Rosselló show that, over the trees with $n$ leaves, it is
-least exactly at the maximally balanced trees and greatest exactly at the caterpillars, and they
-compute its mean and variance under the uniform and Yule models. The trees are taken on the
-leaves $1, \dots, n$, the label sets on which the Yule probabilities `yuleLaw` of
+internal vertices. Bartoszek, Coronado, Mir and Rosselló show that, over the trees with $n$
+leaves, it is least exactly at the maximally balanced trees and greatest exactly at the
+caterpillars, and they compute its mean and variance under the uniform and Yule models. The trees
+are taken on the leaves $1, \dots, n$, the label sets on which the Yule probabilities `yuleLaw` of
 `WantedExt.Biology.YuleSecondMomentWanted` are defined; the uniform model gives each of these
 trees the same weight.
 
@@ -39,8 +39,12 @@ trees the same weight.
 
 ## References
 
+* K. Bartoszek, T. M. Coronado, A. Mir and F. Rosselló, *Squaring within the Colless index yields
+  a better balance index*, Mathematical Biosciences 331 (2021), 108503,
+  https://doi.org/10.1016/j.mbs.2020.108503; not read for this pull request.
 * T. M. Coronado, A. Mir and F. Rosselló, *Squaring within the Colless index yields a better
-  balance index*, arXiv:2007.14731 (2020), https://doi.org/10.48550/arXiv.2007.14731.
+  balance index*, arXiv:2007.14731v1 (2020), https://doi.org/10.48550/arXiv.2007.14731: the
+  version read, whose numbering the locators of this module follow.
 -/
 
 @[expose] public section
@@ -61,22 +65,31 @@ private theorem balanceValues_swap {α : Type*} {s t : PlaneTree α} (h : PlaneT
 over its internal vertices, of the squares of their balance values, the balance value of an
 internal vertex being the absolute difference between the numbers of leaves below its two children.
 
-Source: Coronado, Mir and Rosselló, "Squaring within the Colless index yields a better balance
-index", arXiv:2007.14731 (2020), Section 3 (p. 5), https://doi.org/10.48550/arXiv.2007.14731. -/
+Source: K. Bartoszek, T. M. Coronado, A. Mir and F. Rosselló, "Squaring within the Colless index
+yields a better balance index", Mathematical Biosciences 331 (2021), 108503,
+https://doi.org/10.1016/j.mbs.2020.108503; numbering of arXiv:2007.14731v1 (2020), by T. M.
+Coronado, A. Mir and F. Rosselló (the version read), https://doi.org/10.48550/arXiv.2007.14731:
+Section 3 (p. 5). -/
 def quadraticCollessIndex {α : Type*} {X : Finset α} : RootedBinaryTree X → ℕ :=
   RootedBinaryTree.lift (fun t => (t.balanceValues.map (· ^ 2)).sum)
     (fun h => by rw [balanceValues_swap h])
 
 /-- **Caterpillar.** A planar rooted binary tree is a caterpillar when it is a single leaf, or when
-one of the two subtrees of its root is a single leaf and the other is a caterpillar. -/
+one of the two subtrees of its root is a single leaf and the other is a caterpillar.
+
+Source: K. Bartoszek, T. M. Coronado, A. Mir and F. Rosselló, "Squaring within the Colless index
+yields a better balance index", Mathematical Biosciences 331 (2021), 108503,
+https://doi.org/10.1016/j.mbs.2020.108503; numbering of arXiv:2007.14731v1 (2020), by T. M.
+Coronado, A. Mir and F. Rosselló (the version read), https://doi.org/10.48550/arXiv.2007.14731:
+the comb $K_n$, Section 2.1 (p. 4). -/
 def IsCaterpillar {α : Type*} : PlaneTree α → Prop
   | .leaf _ => True
   | .node (.leaf _) r => IsCaterpillar r
   | .node l (.leaf _) => IsCaterpillar l
   | .node (.node _ _) (.node _ _) => False
 
-/-- **Extremal values and moments of the quadratic Colless index** (Coronado, Mir and Rosselló
-2020). Consider the rooted binary trees on the leaves $1, \dots, n$, and write $QC$ for the
+/-- **Extremal values and moments of the quadratic Colless index** (Bartoszek, Coronado, Mir and
+Rosselló 2021). Consider the rooted binary trees on the leaves $1, \dots, n$, and write $QC$ for the
 quadratic Colless index and $C$ for the Colless index. Such a tree is *maximally balanced* when
 each internal vertex has balance value $0$ or $1$, that is, splits its $k$ descendant leaves into
 parts of sizes $\lceil k/2 \rceil$ and $\lfloor k/2 \rfloor$, and it is a *caterpillar* when it has
@@ -98,11 +111,13 @@ a drawing that is a caterpillar.
   $H^{(2)}_n = \sum_{i=1}^n 1/i^2$, $QC$ has mean $n(n+1) - 2nH_n$ and variance
   $\frac13 n \left(n^3 - 8n^2 + 50n - 1 - 30H_n - 12nH^{(2)}_n\right)$.
 
-Source: Tomás M. Coronado, Arnau Mir and Francesc Rosselló, "Squaring within the Colless index
-yields a better balance index", arXiv:2007.14731 (2020),
-https://doi.org/10.48550/arXiv.2007.14731: the maximally balanced trees (Section 2, p. 4), the
-definition of the index and the examples (Section 3, p. 5), Lemma 2 (pp. 5–6), Theorem 3
-(p. 6), Theorem 4 (pp. 6–7), Theorem 5 (p. 7) and Theorem 6 (p. 8). -/
+Source: K. Bartoszek, T. M. Coronado, A. Mir and F. Rosselló, "Squaring within the Colless index
+yields a better balance index", Mathematical Biosciences 331 (2021), 108503,
+https://doi.org/10.1016/j.mbs.2020.108503; numbering of arXiv:2007.14731v1 (2020), by T. M.
+Coronado, A. Mir and F. Rosselló (the version read), https://doi.org/10.48550/arXiv.2007.14731:
+the maximally balanced trees (Section 2, p. 4), the definition of the index and the examples
+(Section 3, p. 5), Lemma 2 (pp. 5–6), Theorem 3 (p. 6), Theorem 4 (pp. 6–7), Theorem 5 (p. 7) and
+Theorem 6 (p. 8). -/
 public theorem_wanted quadraticCollessIndex_extremal_and_moments :
     let maximallyBalanced : (n : ℕ) → RootedBinaryTree (Finset.Icc 1 n) → Prop := fun n T =>
       ∃ s : PlaneTree.On (Finset.Icc 1 n), (⟦s⟧ : RootedBinaryTree (Finset.Icc 1 n)) = T ∧
