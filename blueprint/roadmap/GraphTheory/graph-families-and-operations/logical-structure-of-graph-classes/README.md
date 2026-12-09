@@ -2,7 +2,7 @@
 
 - [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
-- [Adler–Adler: a monotone graph class is nowhere dense iff stable iff dependent](monotone-graph-classes-nowhere-dense-iff-stable-iff-dependent.md)
+- [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
 - [The Flipper game characterizes monadically stable graph classes](flipper-game-characterizes-monadic-stability.md)
 - [Flip-breakability characterizes monadically dependent graph classes](flip-breakability-characterizes-monadic-dependence.md)
 - [Flip-width](flip-width.md)
