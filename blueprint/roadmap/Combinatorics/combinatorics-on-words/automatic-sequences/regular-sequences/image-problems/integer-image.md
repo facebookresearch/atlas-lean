@@ -1,6 +1,6 @@
 # Equality of the image with the integers is undecidable
 
-Fix an integer $k\ge 2$ and a set $S\supseteq\mathbb Z$. Given a finitely represented $k$-regular sequence $f$ with values in $S$, it is undecidable whether
+Fix an integer $k\ge 2$. Theorem J allows a set of term values $S\supseteq\mathbb Z$. Even when the input is a linear representation of an integer-valued $k$-regular sequence $f$, given by a row vector, a column vector and $k$ digit matrices, all over $\mathbb Z$, it is undecidable whether
 
 $$
 \{f(n):n\in\mathbb N_0\}=\mathbb Z.

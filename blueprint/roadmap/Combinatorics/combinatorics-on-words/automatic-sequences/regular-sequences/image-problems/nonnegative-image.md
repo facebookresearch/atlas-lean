@@ -1,12 +1,10 @@
 # Equality of the image with the nonnegative integers is undecidable
 
-Fix an integer $k\ge 2$ and a set $S\supseteq\mathbb N_0$. Given a finitely represented $k$-regular sequence $f$ with values in $S$, it is undecidable whether
+Fix an integer $k\ge 2$. Theorem I allows a set of term values $S\supseteq\mathbb N_0$. Even when the input is a linear representation of a $k$-regular sequence $f$ with nonnegative terms, given by a row vector, a column vector and $k$ digit matrices, all over $\mathbb Z$, it is undecidable whether
 
 $$
 \{f(n):n\in\mathbb N_0\}=\mathbb N_0.
 $$
-
-The equality asks for the whole image, not merely containment. The hard instances have nonnegative terms and integer linear representations.
 
 For $p\in\mathbb Z[X_1,\ldots,X_t]$, choose $K=k^r>t$ with $r\ge 1$. Let $h(m)$ be $p$ evaluated on the counts of digits $1,\ldots,t$ in $(m)_K$. Interleave the two sequences by setting $f(2m)=m+1$ and $f(2m+1)=h(m)^2$. This effective perfect shuffle has only nonnegative values. Its even positions give every positive integer, so the image equals $\mathbb N_0$ exactly when the odd positions supply zero, that is, when $p$ has a zero in $\mathbb N_0^t$.
 

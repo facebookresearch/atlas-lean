@@ -1,6 +1,6 @@
 # Regularity of a value’s preimage is undecidable
 
-Fix an integer $k\ge 2$ and a set $S\supseteq\mathbb N_0$. Given a finitely represented $k$-regular sequence $f$ with values in $S$ and a value $q\in S$, it is undecidable whether the language
+Fix an integer $k\ge 2$. Theorem H allows a set of term values $S\supseteq\mathbb N_0$ and a target $q\in S$. The problem is undecidable already for the following inputs: an integer $q\in\mathbb N_0$ and a linear representation of a $k$-regular sequence $f$ with nonnegative terms, given by a row vector, a column vector and $k$ digit matrices, all over $\mathbb Z$. The question is whether the language
 
 $$
 \{(n)_k:n\in\mathbb N_0,\ f(n)=q\}
