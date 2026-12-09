@@ -197447,6 +197447,7 @@
 "WantedExt.EarthScience.water_equivalent_depth": "2d1790420ece5057",
 "WantedExt.Economics.AffineOrderEquivalenceWanted.affineOrderEquivalence": "60df0940bdf684b0",
 "WantedExt.Economics.BasicEconomyWanted.basicEconomyPredicates": "99acccddde0d21af",
+"WantedExt.Economics.BayesianPersuasionWithSignalsWanted.bayesianPersuasionWithSignals": "c29f412c8988b434",
 "WantedExt.Economics.BilinearFlowSurplusWanted.HasSingleIndexRepresentation": "fa00aeb8512e8545",
 "WantedExt.Economics.BilinearFlowSurplusWanted.bilinearFlowSurplus": "86d82eaf34474ae8",
 "WantedExt.Economics.BilinearFlowSurplusWanted.boundedBelowInterval": "738729179ce19088",
