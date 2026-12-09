@@ -19,15 +19,22 @@ public import Mathlib.Order.Bounds.Defs
 
 namespace WantedExt.Biology.TwoProcessCircleMapWanted
 
-/-- A threshold with circadian period one and baseline `H₀`. -/
+/-- The threshold $H_0 + a \sin(2\pi t)$ at time `t`, with baseline `H₀`, circadian amplitude `a`
+and circadian period one. -/
 noncomputable def threshold (H₀ a t : ℝ) : ℝ :=
   H₀ + a * Real.sin (2 * Real.pi * t)
 
-/-- Sleep pressure starting on the upper threshold at `t₀`, with sleep asymptote zero. -/
+/-- Sleep pressure at time `t` in a sleep that starts at time `t₀` on the upper threshold
+(baseline $H_0^+ =$ `H₀plus`, amplitude `a`, time constant `χs`):
+$\mathrm{threshold}(H_0^+, a, t_0) \exp((t_0 - t) / \chi_s)$. For a time constant $\chi_s > 0$ it
+tends to the sleep asymptote zero as `t` grows. -/
 noncomputable def sleepPressure (χs a H₀plus t t₀ : ℝ) : ℝ :=
   threshold H₀plus a t₀ * Real.exp ((t₀ - t) / χs)
 
-/-- Wake pressure starting on the lower threshold at `t₀`, with wake asymptote one. -/
+/-- Wake pressure at time `t` in a wake that starts at time `t₀` on the lower threshold
+(baseline $H_0^- =$ `H₀minus`, amplitude `a`, time constant `χw`):
+$1 - (1 - \mathrm{threshold}(H_0^-, a, t_0)) \exp((t_0 - t) / \chi_w)$. For a time constant
+$\chi_w > 0$ it tends to the wake asymptote one as `t` grows. -/
 noncomputable def wakePressure (χw a H₀minus t t₀ : ℝ) : ℝ :=
   1 - (1 - threshold H₀minus a t₀) * Real.exp ((t₀ - t) / χw)
 
@@ -35,7 +42,7 @@ noncomputable def wakePressure (χw a H₀minus t t₀ : ℝ) : ℝ :=
 def sleepMap (Td Tu : ℝ → ℝ) : ℝ → ℝ :=
   Tu ∘ Td
 
-/-- The sleep map modulo one on the half-open interval representing `ℝ / ℤ`. -/
+/-- The sleep map modulo one on the half-open interval representing $\mathbb{R} / \mathbb{Z}$. -/
 noncomputable def circleMap (Td Tu : ℝ → ℝ) :
     Set.Ico (0 : ℝ) 1 → Set.Ico (0 : ℝ) 1 :=
   fun t₀ => ⟨Int.fract (sleepMap Td Tu t₀),
@@ -48,17 +55,13 @@ def IsPeriodicOrbit (Td Tu : ℝ → ℝ) (p q : ℕ) (t₀ : ℝ) : Prop :=
     ∀ j : ℕ, 1 ≤ j → j < p →
       (sleepMap Td Tu)^[j] t₀ - t₀ ∉ Set.range (fun n : ℕ => (n : ℝ))
 
-/-- The normalized two-process model has down and up maps selecting the first threshold
+/-- **Down and up maps of the two-process model of sleep regulation.**
+The normalized two-process model has down and up maps selecting the first threshold
 hits strictly after each starting time. Time has circadian period one, and sleep and wake
-pressure have asymptotes zero and one. The thresholds are `H₀± + a sin (2πt)`, with positive
-time constants, nonnegative amplitude (including zero), and
-`a < H₀minus < H₀plus < 1 - a`.
-
-For the resulting pair `(Td, Tu)`, `sleepMap Td Tu = Tu ∘ Td`; `circleMap Td Tu` maps
-`[0, 1)` into itself by taking the fractional part of the next sleep onset.
-`IsPeriodicOrbit Td Tu p q t₀` means that positive natural numbers `p` and `q` satisfy
-`(sleepMap Td Tu)^[p] t₀ = t₀ + q`, with no natural-number displacement at iterations
-`1 ≤ j < p`. No monotonicity or continuity of the maps is assumed.
+pressure have asymptotes zero and one. The thresholds are $H_0^{\pm} + a \sin(2\pi t)$ at time
+$t$, for baselines $H_0^- =$ `H₀minus` and $H_0^+ =$ `H₀plus` and amplitude $a$, with positive
+time constants, nonnegative amplitude (including zero), and $a < H_0^- < H_0^+ < 1 - a$. No
+monotonicity or continuity of the maps is assumed.
 
 Source: M. P. Bailey, G. Derks and A. C. Skeldon, "Circle maps with gaps: Understanding
 the dynamics of the two-process model for sleep–wake regulation", European Journal of
