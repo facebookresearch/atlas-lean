@@ -9,3 +9,6 @@ Models of neural circuits and of the computations attributed to them: excitatory
 - [Non-topographical contrast enhancement](non-topographical-contrast-enhancement/README.md)
 - [Reinforcement-learning models of choice](reinforcement-learning-models-of-choice/README.md)
 - [Motif-cumulant expansion of network coherence](motif-cumulant-expansion-of-network-coherence/README.md)
+- [Continuous ring attractors](continuous-ring-attractors/README.md)
+- [Balanced excitation–inhibition networks](balanced-excitation-inhibition/README.md)
+- [Chaotic rate-network dynamical mean-field theory](chaotic-rate-network-dmft/README.md)

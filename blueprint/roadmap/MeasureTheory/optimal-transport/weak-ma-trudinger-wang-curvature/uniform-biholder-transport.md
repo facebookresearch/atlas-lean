@@ -10,7 +10,7 @@ Figalli, Gallouët and Rifford (2015) give (MTW) and the convexity of all inject
 
 ## Depends on
 
-- [Riemannian volume](../../../Geometry/riemannian-geometry/riemannian-volume/riemannian-volume.md)
+- [Riemannian volume](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Proof depends on
 

@@ -23,7 +23,7 @@ Then:
 ## Background
 
 - [Rodrigues' formula and exponential coordinates of rotations](rodrigues-formula-and-exponential-coordinates-of-rotations.md): matrix exponential on $\mathfrak{so}(3)$ using $[\hat\omega]^3 = -[\hat\omega]$.
-- [Lie group](../../../Geometry/differential-topology/lie-group.md): general smooth Lie group framework.
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md): general smooth Lie group framework.
 
 ## Sources
 

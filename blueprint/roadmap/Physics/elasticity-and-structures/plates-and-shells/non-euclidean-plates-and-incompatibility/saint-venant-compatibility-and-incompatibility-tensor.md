@@ -28,8 +28,8 @@ $$
 
 ## Proof depends on
 
-- [Poincaré lemma on Euclidean space](../../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/poincare-lemma-euclidean.md)
-- [Local primitives of closed forms](../../../../Geometry/differential-topology/local-primitives-of-closed-forms.md)
+- [Poincaré lemma on Euclidean space](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/poincare-lemma-euclidean.md)
+- [Local primitives of closed forms](../../../../Geometry/differential-geometry/differentiable-manifolds/local-primitives-of-closed-forms.md)
 
 ## Sources
 
