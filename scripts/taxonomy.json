@@ -28806,6 +28806,7 @@
   "WantedExt/GameTheory/FairConnectionGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
   "WantedExt/GameTheory/FiniteComputableGameWinnerUndecidableWanted": {"to": "GameTheory/combinatorial-games", "title": "Computability of winning strategies"},
   "WantedExt/GameTheory/GameWithIncompleteInformationWanted": {"to": "GameTheory/mechanism-design", "title": "Indirect Mechanisms and Ex-Post Implementation"},
+  "WantedExt/GameTheory/KalaiCondorcetWanted": {"to": "GameTheory/social-choice", "title": "Aggregation theorems: Condorcet winners, impartiality and binary evaluations", "folder": "aggregation-theorems"},
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU Games"},
   "WantedExt/GameTheory/LocalSwapInequalityWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/MarginalVectorsCoreConvexWanted": {"to": "GameTheory/cooperative-games", "title": "Shapley value"},
