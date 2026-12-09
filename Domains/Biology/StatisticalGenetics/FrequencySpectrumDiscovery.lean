@@ -47,9 +47,10 @@ Source: J. Zou, G. Valiant, P. Valiant, K. Karczewski, S. O. Chan, K. Samocha, M
 S. Sunyaev, M. Daly and D. G. MacArthur, "Quantifying unobserved protein-coding variants
 in human populations provides a roadmap for large-scale sequencing projects", Nature
 Communications 7 (2016), 13293, https://doi.org/10.1038/ncomms13293, Methods, "UnseenEst
-algorithm". The source states the expected-spectrum and discovery-curve formulas; it does
-not prove the monotonicity, concavity, increment, singleton and limit clauses of item 2,
-nor item 3.
+algorithm". Zou et al. describe the expected spectrum and the expected number of distinct variants.
+Their variant-frequency histogram uses fractions of variants; the formulas here use numbers of sites
+at positive frequencies. The increment and singleton identities, monotonicity, concavity, limit and
+moment results are not attributed to the paper.
 -/
 
 open Finset
@@ -439,9 +440,11 @@ alleles, each site independently Binomial (`siteSampleProb`), and let `Fᵢ`
    a cohort of `k` alleles, and for every `k` there are two such histograms whose
    discovery curves differ at some `N > k`.
 
-Source: Zou et al. (2016), https://doi.org/10.1038/ncomms13293. The source states the two
-formulas; it does not prove the monotonicity, concavity, increment, singleton and limit
-clauses of item 2, or item 3. -/
+Source: Zou et al. (2016), https://doi.org/10.1038/ncomms13293. Zou et al. describe the expected
+spectrum and the expected number of distinct variants. Their variant-frequency histogram uses
+fractions of variants; the formulas here use numbers of sites at positive frequencies. The increment
+and singleton identities, monotonicity, concavity, limit and moment results are not attributed to
+the paper. -/
 public theorem expectedSpectrum_discoveryCurve (X : Finset ℝ) (h : ℝ → ℕ)
     (hX : ∀ x ∈ X, 0 < x ∧ x ≤ 1)
     (hsupp : ∀ x ∉ X, h x = 0) :
