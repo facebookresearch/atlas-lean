@@ -18,7 +18,7 @@ $$
 \frac{1}{Y} \Delta^2 \Phi = -\frac{1}{2} [w, w] = -\det D^2 w,
 $$
 
-where $\Delta^2 = (\partial_x^2 + \partial_y^2)^2$ is the planar biharmonic operator and $[\cdot, \cdot]$ is the Monge–Ampère bracket. Because $Y > 0$ and $|\nu| < 1$, the denominator $1 - \nu^2 > 0$ never vanishes and both $D > 0$ and $1/Y > 0$ are strictly positive and finite.
+where $\Delta^2 = (\partial_x^2 + \partial_y^2)^2$ is the planar biharmonic operator and $[\cdot, \cdot]$ is the Monge–Ampère bracket.
 
 ## Depends on
 
