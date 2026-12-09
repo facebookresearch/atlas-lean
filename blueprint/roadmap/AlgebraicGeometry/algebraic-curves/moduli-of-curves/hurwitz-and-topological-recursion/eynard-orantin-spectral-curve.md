@@ -13,11 +13,13 @@ $$B(z_1, z_2) = \left( \frac{1}{(z_1 - z_2)^2} + O(1) \right) dz_1 \, dz_2 \qqua
 
 On $\Sigma = \mathbb{P}^1$, the canonical choice is $B(z_1, z_2) = \frac{dz_1 \, dz_2}{(z_1 - z_2)^2}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
 
