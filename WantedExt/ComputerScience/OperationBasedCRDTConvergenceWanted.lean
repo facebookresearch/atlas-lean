@@ -16,53 +16,30 @@ namespace Cslib.Distributed.Replication
 
 open LamportClock
 
-public def replicaUpdates {Replica : Type*} [DecidableEq Replica]
-    (tr : List (Event Replica)) (r : Replica) : List ℕ :=
-  tr.zipIdx.filterMap fun (e, i) =>
-    if e.proc = r then
-      match e.recvFrom with
-      | none => some i
-      | some u => (tr[u]?).bind fun issue =>
-          if issue.recvFrom = none then some u else none
-    else none
-
-/-- A duplicate-free list of issued update occurrences, with every causal predecessor already
-present and each update enabled at its application. Its folds describe reachable states,
-including prefixes of reordered concurrent deliveries. -/
-public def validUpdatePrefix {Replica State : Type*}
-    (tr : List (Event Replica)) (initial : State)
-    (applyUpdate : ℕ → State → State) (enabled : ℕ → State → Prop)
-    (xs : List ℕ) : Prop :=
-  xs.Nodup ∧
-    (∀ u ∈ xs, ∃ issue : Event Replica, tr[u]? = some issue ∧ issue.recvFrom = none) ∧
-    ∀ (ys : List ℕ) u (zs : List ℕ), xs = ys ++ u :: zs →
-      (∀ v, Relation.TransGen (DirectlyBefore tr) v u → v ∈ ys) ∧
-        enabled u (ys.foldl (fun s v => applyUpdate v s) initial)
-
-/-- **Convergence of operation-based CRDTs.** An operation-based replicated object with a
-common initial state, exactly-once eventual delivery to every replica, causal delivery,
-terminating methods, and satisfied delivery preconditions satisfies strong eventual consistency
-if concurrent updates commute on reachable states where both are enabled and preserve each
-other's enabledness.
+/-- **Convergence of operation-based CRDTs.** An operation-based replicated object with a common
+initial state, exactly-once eventual delivery to every replica, causal delivery, terminating
+methods, and satisfied delivery preconditions satisfies strong eventual consistency if concurrent
+updates commute on reachable states where both are enabled and preserve each other's enabledness.
 
 Growing finite event prefixes represent the history. An issue's position identifies its update
 occurrence; issuing applies it locally, and receipts naming non-issues carry no update. Replica
-states are folds of their chronological update lists, whose sets are the history's delivered
-sets. Effectors are total extensions of their enabled behavior. Both effectors and enabledness
-respect the chosen state equivalence, so equivalent states support the same subsequent updates.
-Commutation is required only after a `validUpdatePrefix` excluding the two pending occurrences,
-where both preconditions hold. These prefixes range over all causally valid enabled reorderings,
-including intermediate prefixes, rather than just the observed replica lists. Commutation also
-preserves both preconditions. Each actual delivery is enabled at its own prefix state.
+states are folds of their chronological update lists, whose sets are the history's delivered sets.
+Effectors are total extensions of their enabled behavior. Both effectors and enabledness respect the
+chosen state equivalence, so equivalent states support the same subsequent updates. Commutation is
+required only after a `validUpdatePrefix` excluding the two pending occurrences, where both
+preconditions hold. These prefixes range over all causally valid enabled reorderings, including
+intermediate prefixes, rather than just the observed replica lists. Commutation also preserves both
+preconditions. After any valid update prefix, an unapplied issued occurrence is enabled if all its
+causal predecessors are present.
 
 Strong convergence compares correct replicas at independently chosen observation ticks: equal
 delivered-update sets imply equivalent states immediately. Termination concerns every started
-method. Causal delivery alone permits repeated or missing deliveries; relaxing exactly-once
-delivery requires an additional condition such as idempotence of repeated effectors.
+method.
 
-Source: M. Shapiro, N. Preguiça, C. Baquero and M. Zawirski,
-"Conflict-free replicated data types", SSS 2011, LNCS 6976, Springer;
-INRIA research report RR-7687, Theorem 2.2. -/
+Trace formulation after Shapiro, Preguiça, Baquero and Zawirski, *Conflict-free Replicated Data
+Types*, SSS 2011, §2.4, Theorem 2 (RR-7687 v2, Theorem 2.2). This formulation assumes eventual
+delivery even to replicas not designated correct; the source's liveness argument requires delivery
+to correct recipients. -/
 public theorem_wanted strongEventualConsistency_of_concurrent_commute
     {Replica State : Type*} [DecidableEq Replica]
     (H : History Replica ℕ State) (stateEq : Setoid State)
@@ -95,9 +72,11 @@ public theorem_wanted strongEventualConsistency_of_concurrent_commute
       enabled a s → enabled b s →
         enabled a (applyUpdate b s) ∧ enabled b (applyUpdate a s) ∧
           stateEq.r (applyUpdate b (applyUpdate a s)) (applyUpdate a (applyUpdate b s)))
-    (hprecondition : ∀ r t (xs : List ℕ) u (ys : List ℕ),
-      replicaUpdates (tr t) r = xs ++ u :: ys →
-      enabled u (xs.foldl (fun s v => applyUpdate v s) (H.states 0 r))) :
+    (hprecondition : ∀ t (xs : List ℕ) u (issue : Event Replica),
+      validUpdatePrefix (tr t) initial applyUpdate enabled xs →
+      (tr t)[u]? = some issue → issue.recvFrom = none → u ∉ xs →
+      (∀ v, Relation.TransGen (DirectlyBefore (tr t)) v u → v ∈ xs) →
+      enabled u (xs.foldl (fun s v => applyUpdate v s) initial)) :
     StrongEventualConsistency H stateEq
 
 end Cslib.Distributed.Replication
