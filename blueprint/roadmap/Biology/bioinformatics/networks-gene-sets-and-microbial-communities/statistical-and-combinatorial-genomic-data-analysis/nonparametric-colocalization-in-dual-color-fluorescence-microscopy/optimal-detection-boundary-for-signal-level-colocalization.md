@@ -6,7 +6,7 @@ For independent copies $(X,Y), (\tilde X,\tilde Y)\sim F$ define the conditional
 
 $$T(\eta_X,\eta_Y) = \mathbb{P}\{(X-\tilde X)(Y-\tilde Y)>0\mid \cdot\} - \mathbb{P}\{(X-\tilde X)(Y-\tilde Y)<0\mid\cdot\},$$
 
-conditioning on $X,\tilde X>\eta_X$ and $Y,\tilde Y>\eta_Y$, and the signal mass $V(\eta_X,\eta_Y) = 1 + F(\eta_X,\eta_Y) - F_X(\eta_X) - F_Y(\eta_Y) = \mathbb{P}(X>\eta_X, Y>\eta_Y)$. Under $H_0$, $T\equiv0$; under $H_1$, $\sup T>0$.
+conditioning on $X,\tilde X>\eta_X$ and $Y,\tilde Y>\eta_Y$, and the signal mass $V(\eta_X,\eta_Y) = 1 + F(\eta_X,\eta_Y) - F_X(\eta_X) - F_Y(\eta_Y) = \mathbb{P}(X>\eta_X, Y>\eta_Y)$.
 
 **Theorem.** Let $\Delta$ reject $H_0$ when the [maximal thresholded Kendall tau statistic](maximal-thresholded-kendall-tau-colocalization-statistic.md) $\tau^*$ exceeds its null $(1-\alpha)$-quantile.
 
@@ -15,11 +15,9 @@ conditioning on $X,\tilde X>\eta_X$ and $Y,\tilde Y>\eta_Y$, and the signal mass
 
 Both bounds involve the scale $\log\log n/n$. The consistency condition uses $\sup_{S_\delta}VT^2$; the lower bound in item 2 uses the supremum over all thresholds with positive signal mass.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Maximal thresholded Kendall tau colocalization statistic](maximal-thresholded-kendall-tau-colocalization-statistic.md)
+The source's claims beyond the statement above. Wang et al., arXiv:1710.00965v1, Section III-A, before Theorem 1: “under null hypothesis $H_0$, $T(\eta_X,\eta_Y)=0$, for all $\eta_X,\eta_Y$; while under the alternative hypothesis $H_1$, $\sup_{\eta_X,\eta_Y}T(\eta_X,\eta_Y)>0$.” Theorem 1, condition (3): “$\sup_{\eta_X,\eta_Y}V(\eta_X,\eta_Y)\cdot T^2(\eta_X,\eta_Y)\gg {\log\log n\over n}$.” After condition (4): “we accept $H_0$ with probability tending to $1-\alpha$ as if $H_0$ holds.”
 
 ## Sources
 
