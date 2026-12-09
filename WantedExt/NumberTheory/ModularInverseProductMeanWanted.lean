@@ -17,27 +17,13 @@ public import MathlibExt.NumberTheory.ModularInverseProductMeanCoprimeSumMulAddi
 public import MathlibExt.NumberTheory.ReciprocalRootDistanceSum
 public import MathlibExt.NumberTheory.ModularInverseProductMeanWeightedRootDistance
 public import MathlibExt.NumberTheory.DivisorGCDSum
+public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumTwoErrorLarge
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Complex Finset
-
-/-- **The modular product sum $S_k(n, m)$.** For natural numbers $k$, $n$ and $m$, the modular
-product sum $S_k(n, m)$ is the natural number
-$$S_k(n, m) = \sum a_1 a_2 \cdots a_k,$$
-the sum running over all $k$-tuples $(a_1, \dots, a_k) \in \{1, \dots, n\}^k$ such that every
-$a_j$ is coprime to $n$ and $a_1 a_2 \cdots a_k \equiv m \pmod n$. For $k = 2$ and $m = 1$ this is
-the sum of the products $a \bar{a}$, where $a$ runs over the numbers in $\{1, \dots, n\}$ coprime
-to $n$ and $\bar{a} \in \{1, \dots, n\}$ is the inverse of $a$ modulo $n$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, equation (2). -/
-public def modularProductSum (k n m : ℕ) : ℕ :=
-  ∑ a ∈ Fintype.piFinset (fun _ : Fin k => Icc 1 n) with
-      (∀ j, Nat.Coprime (a j) n) ∧ (∏ j, a j) ≡ m [MOD n],
-    ∏ j, a j
 
 /-- **The modular product sum $S_2(3, 1)$.** The modular product sum satisfies $S_2(3, 1) = 5$:
 the pairs $(a_1, a_2) \in \{1, 2, 3\}^2$ of numbers coprime to $3$ with $a_1 a_2 \equiv 1 \pmod 3$
@@ -147,21 +133,6 @@ public theorem_wanted modularProductSum_two_mean_square {ε : ℝ} (hε : 0 < ε
             ((modularProductSum 2 n m : ℝ) - (n : ℝ) ^ 2 * n.totient / 4) ^ 2) -
           5 * xuZhangConstant n / 144 * ((n : ℝ) * n.totient) ^ 3| ≤
         C * (n : ℝ) ^ (5 + ε)
-
-/-- **Large values of the error in the modular product sum $S_2(n, m)$.** Let $\varphi$ be Euler's
-totient function and $S_2(n, m)$ the modular product sum. There are a real number $c > 0$ and a
-natural number $N$ such that every odd natural number $n \ge N$ admits a natural number $m$ with
-$1 \le m \le n$ and $\gcd(m, n) = 1$ for which
-
-$$\left| S_2(n, m) - \frac{n^2 \varphi(n)}{4} \right| \ge c \, n^{3/2} \varphi(n).$$
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Theorem 4. -/
-public theorem_wanted modularProductSum_two_error_large :
-    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Odd n →
-      ∃ m ∈ Icc 1 n, Nat.Coprime m n ∧
-        c * (n : ℝ) ^ ((3 : ℝ) / 2) * n.totient ≤
-          |(modularProductSum 2 n m : ℝ) - (n : ℝ) ^ 2 * n.totient / 4|
 
 open Classical in
 /-- **Xu–Zhang twisted fourth moment of weighted character sums.** Let $\varphi$ be Euler's totient

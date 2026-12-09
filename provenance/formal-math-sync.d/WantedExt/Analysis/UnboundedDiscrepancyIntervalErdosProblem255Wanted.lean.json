@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/UnboundedDiscrepancyIntervalErdosProblem255Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "07ba74bde2c08301016dcd6c219801f49dfd177d00e05c02c7238424fc7fc272", "rationale": "ATLAS-side docstring edit not in formal-math: the unboundedDiscrepancyInterval docstring names the sequence and the unnormalised discrepancy #{n < N : z n in [a, b]} - N (b - a) (#12038). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bab526aff7c5e421c22c9abc3a2a1b20369e33c0705ff8bf488a7f3f5e741bb4"}
+  ]
+}

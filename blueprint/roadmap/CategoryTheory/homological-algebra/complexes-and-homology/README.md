@@ -14,6 +14,9 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Additive functors and endpoint cofree complexes](additive-functors-and-endpoint-cofree-complexes/README.md)
 - [Additivity of finite-length Euler characteristics](additivity-of-finite-length-euler-characteristic/README.md)
 - [Adjoint derivations and the exterior CE boundary](adjoint-derivations-and-the-exterior-ce-boundary/README.md)
+- [Bounded ambient acyclic filtrations](bounded-ambient-acyclic-filtrations/README.md)
+- [Bounded ambient acyclic top kernels](bounded-ambient-acyclic-top-kernels/README.md)
+- [Bounded ambient acyclic truncations](bounded-ambient-acyclic-truncations/README.md)
 - [Canonical cycles, image, and homology sequences](canonical-cycles-image-and-homology-sequences/README.md)
 - [Canonical exterior Chevalley–Eilenberg models](canonical-exterior-chevalley-eilenberg-models/README.md)
 - [Canonical generators of mixed-complex Connes tails](canonical-generators-of-mixed-complex-connes-tai/README.md)
@@ -100,6 +103,9 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Functors preserving homology](functors-preserving-homology/README.md)
 
 - [Derived balanced tensor hom](derived-balanced-tensor-hom.md)
+- [Component](component.md)
+- [Degree](degree.md)
+- [Pure](pure.md)
 - [Balanced tensor complex](balanced-tensor-complex.md)
 
 - [Derived Hochschild homology, Morita invariance, and excision](derived-hochschild-morita-excision.md)

@@ -15,3 +15,5 @@ Population models of viruses and tumours within a host, of competing microbial p
 - [Redox threshold of the Great Oxidation Event](redox-threshold.md)
 - [Redox threshold model of the Great Oxidation Event](redox-threshold-model-of-the-great-oxidation-event.md)
 - [Public-good cheating in the chemostat](public-good-cheating-in-the-chemostat/README.md)
+- [The public-good chemostat](field.md)
+- [The public-good chemostat with an enzyme–substrate complex](complex-field.md)

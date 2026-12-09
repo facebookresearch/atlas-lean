@@ -24,3 +24,5 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 - [Logistic branching processes](logistic-branching-processes/README.md)
 
 - [Reduced splitting trees](reduced-splitting-trees/README.md)
+
+- [Generation intensities of branching processes](generation-intensities-of-branching-processes/README.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DenseSetBoundedDenominatorErdosProblem310Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ca8f1e6d16e33c244cd86ab77e48f102ac1645145c4039a492aa96773cbc8f4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4ccd670dd2e5dde1ed6ebc1d6d79b8e63217b79a8378ecb9fb1f1caaf6d4f282"}
+  ]
+}

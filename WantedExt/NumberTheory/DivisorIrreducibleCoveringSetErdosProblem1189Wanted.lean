@@ -31,7 +31,7 @@ namespace MathlibExt.NumberTheory.DivisorIrreducibleCoveringSetErdosProblem1189W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1189, https://www.erdosproblems.com/1189 (status
-OPEN). UnsolvedMath record UM-30007230 (`EP-1189`), dataset ulamai/UnsolvedMath v1.8.0.
+OPEN). UnsolvedMath record UM-30007230 (`EP-1189`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A covering set is a finite set `S` of naturals `> 1` with residues `a n`, `n ∈ S`, such that the
 classes `(a n, n)` form an `Int.IsCoveringSystem` (MathlibExt). The divisors `> 1` of `n` are

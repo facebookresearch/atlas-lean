@@ -11,23 +11,16 @@ defines a quantum, and the probability that a susceptible is infected is
 
 $$P = 1 - \exp\!\left(-\frac{I q p t}{Q}\right).$$
 
-Equivalently, the expected number of new cases among $S$ susceptibles is $SP$. For a target
-infection probability $P^\ast \in (0,1)$, the ventilation rate must satisfy
+The expected number of new cases among $S$ susceptibles is $SP$. For a target infection probability
+$P^\ast \in (0,1)$, the condition $P \le P^\ast$ holds if and only if
 
 $$Q \ \ge\ \frac{I q p t}{-\ln(1 - P^\ast)} .$$
 
-## Expansion
+## Remarks
 
-In a well-mixed space the quanta concentration $C$ obeys $V\dot C = Iq - QC$ for room volume $V$,
-which relaxes to $C = Iq/Q$ on the time scale $V/Q$; the equation takes $C$ at this steady state
-throughout the exposure and neglects other removal (deposition, inactivation, filtration), which
-can be added to $Q$ as equivalent ventilation. Inhalation is taken as a Poisson process of quanta
-with mean $Cpt$, so the probability of inhaling at least one, which is the probability of infection
-when one quantum suffices to infect, is $1 - e^{-Cpt}$. Solving $P \le P^\ast$ for $Q$ gives the
-ventilation bound, which is linear in the emission rate $q$ and the exposure time $t$. In Dai and
-Zhao's study, $q$ for an infector is fitted so that the Wells–Riley case count matches a
-reproduction number, and the bound is used to show that common ventilation rates are too low to
-keep $P$ below 1% over long exposures.
+The source's claims beyond the statement above. “the quantum generation rate (q) by a COVID-19
+infector was obtained using a reproductive number-based fitting approach” — H. Dai and B. Zhao
+(2020), publisher’s *Additional Details*, “Description”, doi:10.1007/s12273-020-0703-5.
 
 ## Sources
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/CohnTwiceSquareLucas.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe4374f92d8dfd211e67541627dbbe725647d7b301d270eca182c49a3c24dc8c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e68bbec9e6729fbd75594176267ac317dc13ecf6258daf22852a11b61940f3d3"}
+  ]
+}

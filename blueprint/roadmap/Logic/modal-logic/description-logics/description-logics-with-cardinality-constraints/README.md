@@ -2,6 +2,8 @@
 
 The description logics ALCSCC, ALCSCC++ and their relatives with set and cardinality constraints, and the undecidability of their reasoning problems.
 
+Without inverse roles, concept satisfiability in $\mathcal{ALCSCC}^{++}$ is NEXPTIME-complete for both unary and binary encodings of the numbers in concept descriptions (Baader, Bednarczyk and Rudolph, [ECAI 2020](https://doi.org/10.3233/FAIA200146), §3, Theorem 5, p. 618, [published proceedings PDF](https://ddll.inf.tu-dresden.de/w/images/1/16/FAIA-325-FAIA200146.pdf)). With inverse roles, the satisfiability problem is undecidable.
+
 - [Set Term](set-term.md)
 - [Integer Term](integer-term.md)
 - [Constraint](constraint.md)
@@ -25,6 +27,9 @@ The description logics ALCSCC, ALCSCC++ and their relatives with set and cardina
 - [Finite Entails](finite-entails.md)
 - [The description logic ALCSCC++ with global and local cardinality constraints](alcscc-with-global-and-local-cardinality.md)
 - [The description logic ALCSCC](the-description-logic-alcscc.md)
-- [Concept satisfiability in ALCISCC++ is undecidable](concept-satisfiability-in-alciscc-is.md)
+- [Inverse-role constraints for multiplying concept cardinalities](alciscc-cardinality-product-constraints.md)
+- [The inverse-role constraints force a product of cardinalities](alciscc-product-constraints-force-cardinality.md)
+- [Hilbert's tenth problem reduces to ALCISCC++ concept satisfiability](hilbert-tenth-to-alciscc-satisfiability.md)
+- [Concept satisfiability in ALCISCC++ is undecidable](alciscc-concept-satisfiability-undecidable.md)
 - [Consistency in ALCSCC++ with an infinite concrete domain that defines equality is undecidable](consistency-in-alcscc-with-global-cardinality.md)
 - [Consistency in SSCC is undecidable](consistency-in-sscc-is-undecidable.md)

@@ -23,7 +23,6 @@ Specific undecidable problems and the reductions proving them undecidable: the P
 
 - [Counter systems and vector addition systems](counter-and-vector-addition-systems/README.md)
 - [Extended finite automata](extended-finite-automata/README.md)
-- [Extended Finite Automata](extended-finite-automata-2/README.md)
 - [Automata over data and structures](automata-over-data-and-structures/README.md)
 - [Matrix problems and dynamical systems](matrix-and-dynamical-systems/README.md)
 - [Undecidable games and puzzles](undecidable-games-and-puzzles/README.md)
