@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PermutationSymmetry
+import MathlibExt.Analysis.Control.PermutationSymmetry
 import Mathlib.RepresentationTheory.Maschke
 
 /-!
