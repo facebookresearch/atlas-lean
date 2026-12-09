@@ -25425,6 +25425,7 @@
   "WantedExt/Analysis/AMR22Problem5019Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Collingwood's problem on asymptotic values"},
   "WantedExt/Analysis/AMR22Problem7082Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Holomorphic motions"},
   "WantedExt/Analysis/AMR36Problem0003Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Briot–Bouquet equations"},
+  "WantedExt/Analysis/AdjointGradientWanted": {"to": "Analysis/numerical-analysis", "title": "Adjoint formula for the gradient of an implicitly defined output"},
   "WantedExt/Analysis/AnalyticCapacitySemiadditivityAMR22Problem7039Wanted": {"to": "Analysis/potential-theory", "title": "Analytic capacity"},
   "WantedExt/Analysis/Approximation/ChebyshevInterpolationWanted": {"to": "Analysis/approximation-theory", "title": "Chebyshev series and interpolation"},
   "WantedExt/Analysis/Approximation/SparseRecoveryRIPWanted": {"to": "Analysis/approximation-theory", "title": "Sparse recovery under the restricted isometry property"},

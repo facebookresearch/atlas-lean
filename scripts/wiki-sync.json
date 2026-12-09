@@ -150657,6 +150657,7 @@
 "MetaMathlibExt.adjMatrix_pow_weighted_walk_sum": "d5649fba538b944a",
 "MetaMathlibExt.adjacent_sum_mem_sumsetTrivialElements": "bbbc91164891b81c",
 "MetaMathlibExt.adjoin_le_adjoin_of_cyclotomicTraceDist_lt": "02348e9359496f5f",
+"MetaMathlibExt.adjoint_gradient_eq": "3f9493bf9021ed04",
 "MetaMathlibExt.adjustedSytHookCount_generatingFunction": "7215f4fdd0345957",
 "MetaMathlibExt.adlerBlockLabels": "b6f8d599f8cd2efe",
 "MetaMathlibExt.adlerBlockLabels_subset": "1edf7309adc306b0",
