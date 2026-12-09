@@ -1,7 +1,5 @@
 # Bayesian species delimitation under the multispecies coalescent
 
-- [Guide Tree](guide-tree.md)
-- [Guide Tree count](guide-tree-count.md)
 - [Internal Clades](internal-clades.md)
 - [Ancestor Closed](ancestor-closed.md)
 - [Representation](representation.md)
@@ -11,11 +9,11 @@
 - [Species Count](species-count.md)
 - [Label Species Tree](label-species-tree.md)
 - [Species Tree](species-tree.md)
-- [Compatible History](compatible-history.md)
 - [Weight](weight.md)
 - [Prior Sample](prior-sample.md)
 - [Normalizer](normalizer.md)
 - [Species Probability](species-probability.md)
 - [Probability Vector](probability-vector.md)
+- [Yang–Rannala proportional priors](species-count-prior-probabilities.md)
 - [Proportional priors on joint species-delimitation and species-tree models](proportional-priors-on-species-delimitation-and-species-tree-models.md)
 - [Converting posterior model probabilities between priors](converting-posterior-model-probabilities-between-priors.md)

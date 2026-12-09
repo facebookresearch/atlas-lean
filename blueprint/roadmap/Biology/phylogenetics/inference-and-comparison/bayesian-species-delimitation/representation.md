@@ -1,4 +1,6 @@
 # Representation
 
-A representation retains its guide tree even when another guide gives the same model.
-The selected drawing only names its internal nodes by clades.
+A representation of a joint species-delimitation and species-tree model on `s` populations:
+a guide tree together with an ancestor-closed set (`AncestorClosed`) of internal clades of a
+chosen drawing of it, the internal nodes kept resolved. It keeps its guide tree even when another
+guide tree gives the same model.

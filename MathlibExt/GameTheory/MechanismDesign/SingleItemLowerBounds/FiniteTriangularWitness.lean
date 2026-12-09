@@ -129,7 +129,10 @@ noncomputable def jinFourFiniteTopMass : Fin 4 → ℝ :=
   ![jinFourFiniteθ₀.r / (jinFourFiniteθ₀.v + jinFourFiniteθ₀.r),
     jinFourθ₁.r / (jinFourθ₁.v + jinFourθ₁.r), jinFourθ₂.r / (jinFourθ₂.v + jinFourθ₂.r), 1]
 
-/-- **All four laws are finite triangular laws**, with the posted tops and top masses. -/
+/-- **The four clipped buyers have finite triangular laws.** The laws `jinFourFiniteLaws` (`TRI(∞)`
+clipped at `16`, `triLaw jinFourθ₁`, `triLaw jinFourθ₂`, the point mass at `0.7231`) are finite
+triangular laws with tops `16`, `1157/625`, `97/100` and `7231/10000` and top-atom masses `1/17`,
+`1459/5000`, `3069/5000` and `1` (`jinFourFiniteTops`, `jinFourFiniteTopMass`). -/
 theorem isFiniteTriangularLawWith_jinFourFinite (i : Fin 4) :
     IsFiniteTriangularLawWith (jinFourFiniteLaws i) (jinFourFiniteTops i)
       (jinFourFiniteTopMass i) := by
@@ -321,7 +324,8 @@ theorem jinFourFinite_reserveTops :
     jinFourθ₂]
   simp
 
-/-- **The reserve `16` sells at the tie** and earns `16 / 17`. -/
+/-- **The anonymous reserve `16` earns `16 / 17` from the clipped buyers.** For the four clipped
+buyers `jinFourFiniteLaws`, the anonymous reserve auction with reserve `16` earns `16 / 17`. -/
 theorem jinFourFinite_anonymousReserveRevenue_top :
     anonymousReserveRevenue jinFourFiniteLaws 16 = ENNReal.ofReal (16 / 17) := by
   rw [anonymousReserveRevenue_eq_ofReal_integral jinFourFiniteLaws jinFourFinite_price_le
@@ -371,7 +375,9 @@ theorem jinFourFinite_anonymousReserveBenchmark_mem :
   rw [jinFourFinite_anonymousReserveBenchmark_eq]
   exact jinFour_anonymousReserveBenchmark_mem
 
-/-- **The reserve `16` and every reserve above it earn strictly less than the benchmark.** -/
+/-- **For the clipped buyers, reserves at or above `16` are not optimal.** For `jinFourFiniteLaws`
+and every reserve `r ≥ 16`, the anonymous reserve revenue at `r` is strictly below the anonymous
+reserve benchmark. -/
 theorem jinFourFinite_anonymousReserveRevenue_lt_of_top_le {r : ℝ} (hr : 16 ≤ r) :
     anonymousReserveRevenue jinFourFiniteLaws r <
       anonymousReserveBenchmark jinFourFiniteLaws := by
@@ -429,7 +435,9 @@ theorem capTri_top_atom {N : ℝ} (hN : 1 < N) : acceptProb (triLaw (capTriθ hN
   field_simp
   ring
 
-/-- Both laws are finite triangular laws, with tops `N` and `1` and top masses `1 / N` and `1`. -/
+/-- **`TRI(N, 1/N)` and the point mass at `1` are finite triangular laws.** For `N > 1`, the two
+laws of `capTriLaws hN`, `TRI(N, 1/N)` and the point mass at `1`, are finite triangular laws with
+tops `N` and `1` and top-atom masses `1 / N` and `1`. -/
 theorem isFiniteTriangularLawWith_capTri {N : ℝ} (hN : 1 < N) (i : Fin 2) :
     IsFiniteTriangularLawWith (capTriLaws hN i) (![N, 1] i)
       (![(capTriθ hN).r / ((capTriθ hN).v + (capTriθ hN).r), 1] i) := by
