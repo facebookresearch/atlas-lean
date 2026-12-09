@@ -144,7 +144,7 @@ $T_{(x,v)} SM$ at every $(x,v) \in SM$: $T_{(x,v)} SM = \mathcal{H}(x,v) \oplus 
 
 Sources: G. P. Paternain, *Geodesic Flows*, Progress in Mathematics 180, Birkhäuser, 1999, §1.3,
 https://doi.org/10.1007/978-1-4612-1600-1; G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric
-Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.5,
+Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6,
 https://doi.org/10.1017/9781009039901. -/
 public theorem_wanted horizontal_vertical_isCompl
     [I.Boundaryless] [T2Space M] [I_SM.Boundaryless]
