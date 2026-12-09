@@ -319,7 +319,7 @@ public theorem subtractive_vs_multiplicative_normalization
     exact subtractive_evolution n hn' a b τ S w hw hw0
   · intro δ hδ hδ0
     refine ⟨?_, ?_⟩
-    · intro t ht
+    · intro t _
       have hsum : u ⬝ᵥ (e + Real.exp ((a / τ) * t) • δ) = S := by
         simp [dotProduct_add, dotProduct_smul, he, hδ, smul_eq_mul]
       have hd := ((((hasDerivAt_id t).const_mul (a / τ)).exp).smul_const δ).const_add e
