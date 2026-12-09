@@ -34,7 +34,7 @@ patterns for metabolite identification*, Bioinformatics 25 (2009), 218–224, §
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.IsotopePeakFolding
+namespace Domains.Biology.Omics.IsotopePeakFolding
 
 open Polynomial Finset Chemistry.Spectrometry
 
@@ -547,4 +547,4 @@ theorem assemble_work (groups : List Pattern) (K : ℕ) :
 
 end
 
-end Domains.Biology.Bioinformatics.IsotopePeakFolding
+end Domains.Biology.Omics.IsotopePeakFolding
