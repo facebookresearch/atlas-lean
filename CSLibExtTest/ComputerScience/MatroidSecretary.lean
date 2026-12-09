@@ -48,7 +48,7 @@ def testInstance : Instance (Fin 2) :=
 def testStrategy : Strategy (Fin 2 × ℝ≥0) Bool := fun _ ↦ true
 
 /-- Every strategy is feasible for the free test matroid. -/
-theorem feasible_of_free (A : Strategy (Fin 2 × ℝ≥0) Bool) :
+private theorem feasible_of_free (A : Strategy (Fin 2 × ℝ≥0) Bool) :
     Feasible testInstance.matroid A := by
   refine ⟨Matroid.freeOn_ground, fun P _ σ k ↦ Matroid.freeOn_indep (Set.subset_univ _)⟩
 
@@ -97,7 +97,7 @@ theorem opt_eq_totalWeight : testInstance.opt =
   exact le_antisymm (hub h.1) (h.2 hmem)
 
 /-- The total test weight is three. -/
-theorem total_eq_three : ∑ e ∈ Finset.univ, testInstance.weight e = 3 := by
+private theorem total_eq_three : ∑ e ∈ Finset.univ, testInstance.weight e = 3 := by
   have hw0 : testInstance.weight 0 = 1 := rfl
   have hw1 : testInstance.weight 1 = 2 := rfl
   norm_num [Fin.sum_univ_two, hw0, hw1]
@@ -140,32 +140,21 @@ def rankOneMatroid : Matroid (Fin 2) :=
       simp)).matroid
 
 /-- The rank-one matroid has the whole type as its ground set. -/
-theorem rankOneMatroid_ground : rankOneMatroid.E = Set.univ := rfl
+private theorem rankOneMatroid_ground : rankOneMatroid.E = Set.univ := rfl
 
 /-- In the rank-one matroid, independence is having at most one element. -/
-theorem rankOne_indep_iff (I : Set (Fin 2)) :
+private theorem rankOne_indep_iff (I : Set (Fin 2)) :
     rankOneMatroid.Indep I ↔ I.Subsingleton := Iff.rfl
 
 /-- Rank-one test instance: the rank-one matroid on two elements with the test weights. -/
 def rankOneInstance : Instance (Fin 2) :=
-  ⟨rankOneMatroid, rankOneMatroid_ground, testWeight⟩
-
-/-- Every element of `Fin 2` is zero or one. -/
-theorem fin_two_eq_zero_or_one (x : Fin 2) : x = 0 ∨ x = 1 := by
-  have hx := x.2
-  have h : x.val = 0 ∨ x.val = 1 := by omega
-  rcases h with h | h
-  · exact Or.inl (Fin.ext h)
-  · exact Or.inr (Fin.ext h)
+  ⟨rankOneMatroid, rfl, testWeight⟩
 
 /-- The rank-one weights are bounded by two. -/
-theorem rankOne_weight_le_two (e : Fin 2) : rankOneInstance.weight e ≤ 2 := by
-  have hw0 : rankOneInstance.weight 0 = 1 := rfl
-  have hw1 : rankOneInstance.weight 1 = 2 := rfl
-  rcases fin_two_eq_zero_or_one e with rfl | rfl
-  · rw [hw0]
-    exact one_le_two
-  · rw [hw1]
+private theorem rankOne_weight_le_two (e : Fin 2) : rankOneInstance.weight e ≤ 2 := by
+  have h : ∀ e : Fin 2, rankOneInstance.weight e ≤ 2 :=
+    Fin.forall_fin_two.mpr ⟨one_le_two, le_rfl⟩
+  exact h e
 
 /-- On the rank-one instance the optimum is two. -/
 theorem rankOne_opt : rankOneInstance.opt = 2 := by
@@ -197,7 +186,7 @@ theorem rankOne_opt : rankOneInstance.opt = 2 := by
   exact h1.unique ⟨hmem, hub⟩
 
 /-- The rank-one total weight is three. -/
-theorem rankOne_total_eq_three :
+private theorem rankOne_total_eq_three :
     ∑ e ∈ Finset.univ, rankOneInstance.weight e = 3 := total_eq_three
 
 /-- On the rank-one instance the optimum is strictly less than the total weight. -/
@@ -207,14 +196,14 @@ theorem rankOne_opt_lt_total :
   norm_num
 
 /-- The run of the accept-all strategy answers every request. -/
-theorem runFrom_const_true {E : Type*} (past σ : List (E × ℝ≥0)) :
+private theorem runFrom_const_true {E : Type*} (past σ : List (E × ℝ≥0)) :
     runFrom (fun _ ↦ true) past σ = σ.map fun r ↦ (r, true) := by
   induction σ generalizing past with
   | nil => rfl
   | cons r σ ih => simp [runFrom, ih]
 
 /-- The accept-all strategy accepts every arrival. -/
-theorem accepted_const_true {E : Type*} [Fintype E] [DecidableEq E]
+private theorem accepted_const_true {E : Type*} [DecidableEq E]
     (xs : List (E × ℝ≥0)) :
     accepted (fun _ ↦ true) xs = (xs.map Prod.fst).toFinset := by
   ext e
@@ -227,7 +216,7 @@ theorem accepted_const_true {E : Type*} [Fintype E] [DecidableEq E]
     exact ⟨(r, true), ⟨r, hr, rfl⟩, by simp⟩
 
 /-- The accept-all strategy accepts every element on arrivals. -/
-theorem accepted_arrivals_const_true (P : Instance (Fin 2)) (σ : ArrivalOrder (Fin 2)) :
+private theorem accepted_arrivals_const_true (P : Instance (Fin 2)) (σ : ArrivalOrder (Fin 2)) :
     accepted testStrategy (P.arrivals σ) = Finset.univ := by
   have hA : testStrategy = (fun _ : List (Fin 2 × ℝ≥0) ↦ true) := rfl
   rw [hA, accepted_const_true]
@@ -239,7 +228,7 @@ theorem accepted_arrivals_const_true (P : Instance (Fin 2)) (σ : ArrivalOrder (
   rw [σ.apply_symm_apply e]
 
 /-- The accept-all strategy is infeasible for the rank-one matroid. -/
-theorem not_feasible_acceptAll_rankOne : ¬ Feasible rankOneMatroid testStrategy := by
+private theorem not_feasible_acceptAll_rankOne : ¬ Feasible rankOneMatroid testStrategy := by
   rintro ⟨-, hdep⟩
   have h := hdep rankOneInstance rfl ((Fintype.equivFin (Fin 2)).symm)
     (rankOneInstance.arrivals ((Fintype.equivFin (Fin 2)).symm)).length
@@ -253,12 +242,12 @@ theorem not_feasible_acceptAll_rankOne : ¬ Feasible rankOneMatroid testStrategy
 def acceptFirst : Strategy (Fin 2 × ℝ≥0) Bool := fun xs ↦ decide (xs.length ≤ 1)
 
 /-- The accepted set on no arrivals is empty. -/
-theorem accepted_nil {E : Type*} [Fintype E] (A : Strategy (E × ℝ≥0) Bool) :
+private theorem accepted_nil {E : Type*} (A : Strategy (E × ℝ≥0) Bool) :
     accepted A [] = ∅ := by
   simp [accepted, run_nil]
 
 /-- Membership in the accepted set over an appended arrival. -/
-theorem accepted_append_mem {E : Type*} [Fintype E] (A : Strategy (E × ℝ≥0) Bool)
+private theorem accepted_append_mem {E : Type*} (A : Strategy (E × ℝ≥0) Bool)
     (xs : List (E × ℝ≥0)) (r : E × ℝ≥0) (e : E) :
     e ∈ accepted A (xs ++ [r]) ↔
       e ∈ accepted A xs ∨ (A (xs ++ [r]) = true ∧ e = r.1) := by
@@ -267,7 +256,7 @@ theorem accepted_append_mem {E : Type*} [Fintype E] (A : Strategy (E × ℝ≥0)
   cases hd : A (xs ++ [r]) <;> simp [List.filterMap_nil]
 
 /-- The accept-first strategy is feasible for the rank-one matroid. -/
-theorem feasible_acceptFirst : Feasible rankOneMatroid acceptFirst := by
+private theorem feasible_acceptFirst : Feasible rankOneMatroid acceptFirst := by
   refine ⟨rankOneMatroid_ground, fun P _ σ k ↦ (rankOne_indep_iff _).mpr ?_⟩
   induction k with
   | zero =>
