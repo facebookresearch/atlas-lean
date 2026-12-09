@@ -24,19 +24,13 @@ def exponentialSeriesDomain (a : ℕ → ℂ) : Set ℂ :=
     (fun n : ℕ => ∑ k ∈ Finset.range n, a k * z ^ k / (k.factorial : ℂ))
     atTop (𝓝 s)}
 
-/-- **Poisson generating function of a sequence.** For a complex sequence `a`, the
-Poisson generating function is the function `α` on the convergence domain of
-`∑ₖ a k * z ^ k / k!` defined by `α(z) = exp(-z) * ∑ₖ a k * z ^ k / k!`.
-Convergence and the sum are understood as the limit of partial sums in natural
-index order, so conditionally convergent boundary points are included.
-
-At a nonnegative real `λ` where the series converges absolutely, the same formula
-is the Poisson-weighted average `∑ₖ (exp(-λ) * λ ^ k / k!) * a k`. The weights
-are the masses at the natural numbers of `poissonProbMeasure λ`.
+/-- **Poisson generating function of a sequence.**
+For a complex sequence $(a_k)_{k\ge0}$, the domain consists of the points $z\in\mathbb C$ where
+$\sum_{k\ge0}a_k z^k/k!$ converges in increasing index order. If $s$ is its sum,
+the Poisson generating function takes the value $e^{-z}s$ at $z$.
 
 Source: Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*,
-1st ed., Cambridge University Press, 2009, §VIII.5.3, definition and
-interpretation immediately preceding equation (60), p. 572,
+1st ed., Cambridge University Press, 2009, §VIII.5.3, p. 572, before Eq. (60),
 <https://ac.cs.princeton.edu/home/AC.pdf>. -/
 def_wanted poissonGeneratingFunction (a : ℕ → ℂ) :
     {α : exponentialSeriesDomain a → ℂ //
