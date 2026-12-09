@@ -9,7 +9,9 @@ $$\Delta_L = \{t : V(t) > L\}, \qquad \tau_\varphi = \min\{t \in \Delta_L : t \e
 with $\min \emptyset = +\infty$; since $\Delta_L$ contains no day before $t_0$, these minima exist, and $t_{\mathrm{iso}}$ is the day the individual isolates. $\mathbb{E}$ denotes expectation over the random individual $(V, F, t_s)$ and its phase $\varphi$, and we assume $\mathbb{E}\big[\sum_t F(t)\big] < \infty$ and $\mathbb{E}\big[\sum_{t < t_s} F(t)\big] > 0$. The infectiousness emitted before isolation on day $u$ is $\sum_{t < u} F(t)$. The reproduction number is the expected number of secondary infections caused by one infected individual: $R$ is its value under screening together with symptom-driven self-isolation, so that the individual isolates on day $t_{\mathrm{iso}}$, and $R_{\mathrm{sym}}$ is its value with symptom-driven self-isolation only, so that the individual isolates on day $t_s$. An individual's expected number of secondary infections is proportional to the infectiousness emitted before isolation when there is one constant $c > 0$, the same with and without screening, such that an individual isolating on day $u$ has expected number of secondary infections $c \sum_{t < u} F(t)$.
 
 **Theorem.** In a population of independent infected individuals whose expected number of secondary infections is proportional to the infectiousness emitted before isolation, the reproduction number under screening is
+
 $$R = R_{\mathrm{sym}} \cdot \frac{\mathbb{E}\big[\sum_{t < t_{\mathrm{iso}}} F(t)\big]}{\mathbb{E}\big[\sum_{t < t_s} F(t)\big]},$$
+
 where $R_{\mathrm{sym}}$ is the reproduction number with symptom-driven self-isolation only and expectations are over individuals and phases; it is a ratio of expectations, not the mean of individual ratios.
 
 ## Depends on
