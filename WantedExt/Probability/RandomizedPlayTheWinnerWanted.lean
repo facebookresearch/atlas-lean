@@ -15,11 +15,11 @@ open MeasureTheory
 
 namespace WantedExt.Probability
 
-/-- **Randomized play-the-winner urn model.** The specified value is a proposition
-that holds exactly when the given treatment, outcome, and urn-count processes on a
-probability space satisfy the Wei–Durham randomized play-the-winner conditions below.
-The parameters satisfy `pA, pB ∈ [0, 1]`, with failure probabilities `1 - pA, 1 - pB`,
-and `uA, uB, β > 0`.
+/-- **Randomized play-the-winner urn model.** The predicate holds exactly when the treatment
+assignments `T`, binary outcomes `Y`, and arm-A and arm-B urn counts `UA` and `UB` on a probability
+space satisfy the Wei–Durham rules below. The success probabilities for arms A and B are `pA, pB ∈
+[0, 1]`, with failure probabilities `1 - pA, 1 - pB`, respectively. The initial counts `uA, uB` and
+reinforcement increment `β` are positive.
 
 Observation `n` represents subject `n + 1`; `true` encodes arm A and success, and
 `false` encodes arm B and failure. The history after `n` subjects is exactly the
@@ -36,9 +36,11 @@ pointwise for every `n`:
 `UA (n + 1) = UA n + β * 1_{T n = A, Y n = 1} + β * 1_{T n = B, Y n = 0}` and
 `UB (n + 1) = UB n + β * 1_{T n = B, Y n = 1} + β * 1_{T n = A, Y n = 0}`.
 
-Sources: L. J. Wei and S. Durham, "The randomized play-the-winner rule in medical trials",
+Source: L. J. Wei and S. Durham, "The randomized play-the-winner rule in medical trials",
 *Journal of the American Statistical Association* 73(364) (1978), 840–843, Section 2,
-https://doi.org/10.1080/01621459.1978.10480109; W. F. Rosenberger and J. M. Lachin,
+https://doi.org/10.1080/01621459.1978.10480109.
+
+Source: W. F. Rosenberger and J. M. Lachin,
 *Randomization in Clinical Trials: Theory and Practice*, 2nd ed., Wiley (2016), Chapter 10,
 https://doi.org/10.1002/9781118742112. -/
 public def_wanted IsRandomizedPlayTheWinner {Ω : Type*} [mΩ : MeasurableSpace Ω]
