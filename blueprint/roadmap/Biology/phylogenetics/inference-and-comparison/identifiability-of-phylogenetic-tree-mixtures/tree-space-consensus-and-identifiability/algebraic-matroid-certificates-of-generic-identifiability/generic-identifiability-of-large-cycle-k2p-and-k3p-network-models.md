@@ -8,13 +8,13 @@ $$\dim(V_{N_1}\cap V_{N_2})<\min(\dim V_{N_1},\dim V_{N_2}).$$
 
 The key steps are: for a $k_1$-cycle network $N_1$ and a $k_2$-cycle network $N_2$ with $2\le k_1<k_2\le4$, $V_{N_2}\not\subseteq V_{N_1}$; distinct 4-leaf 4-cycle networks have mutually non-contained varieties; and each 5-leaf 4-cycle network variety is not contained in the 5-leaf 5-cycle (sunlet) variety.
 
-## Depends on
-
-- [Coordinate projection matroid certificate of generic identifiability](coordinate-projection-matroid-certificate-of-generic-identifiability.md)
-
 ## Expansion
 
 The small-network non-containments are certified by coordinate sets that are independent in the matroid of one network variety but dependent in the other, computed from Jacobians of the Fourier parametrizations. These are exactly the base cases of the reduction of Gross and Long, who proved identifiability of large-cycle networks under the Jukes–Cantor model: their reduction lemmas carry over to K2P and K3P once the base cases hold, giving $V_{N_1}\not\subseteq V_{N_2}$ and $V_{N_2}\not\subseteq V_{N_1}$ for any two distinct large-cycle networks, and mutual non-containment of irreducible varieties gives the dimension inequality. The same computations also separate 3-cycle from 4-cycle networks, while trees can never be generically identified from cycle networks.
+
+Statement prerequisites:
+
+- [Coordinate projection matroid certificate of generic identifiability](coordinate-projection-matroid-certificate-of-generic-identifiability.md)
 
 ## Sources
 
