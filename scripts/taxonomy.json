@@ -26898,6 +26898,7 @@
   "WantedExt/Combinatorics/LocallySparseTripleSystemErdosProblem1076Wanted": {"to": "Combinatorics/extremal-set-theory/hypergraph-turan", "title": "Locally sparse triple systems"},
   "WantedExt/Combinatorics/LorentzianPolynomialsWanted": {"to": "Combinatorics/matroid-theory", "title": "Lorentzian polynomials"},
   "WantedExt/Combinatorics/LorentzianToolboxWanted": {"to": "Combinatorics/matroid-theory", "title": "Lorentzian polynomials"},
+  "WantedExt/Combinatorics/LovaszExtensionWanted": {"to": "Combinatorics/matroid-theory", "title": "Submodular optimization"},
   "WantedExt/Combinatorics/MatchingPolytopeWanted": {"to": "GraphTheory/matchings-and-flows", "title": "Matching polytope"},
   "WantedExt/Combinatorics/Matroid/SeparatePackingCoveringWanted": {"to": "Combinatorics/matroid-theory", "title": "Matroid intersection theorem"},
   "WantedExt/Combinatorics/MatroidCharacteristicPolynomialLogConcaveAMR156Problem0026Wanted": {"to": "Combinatorics/matroid-theory", "title": "Heron–Rota–Welsh conjecture"},

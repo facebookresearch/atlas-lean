@@ -105490,6 +105490,7 @@
 "MathlibExt.Combinatorics.LorentzianToolboxWanted.small_indep": "cb708e515bdda5c6",
 "MathlibExt.Combinatorics.LorentzianToolboxWanted.stable_mem_L": "f078289320e93ded",
 "MathlibExt.Combinatorics.LorentzianToolboxWanted.zero_mem_L": "e8690f584584c4e4",
+"MathlibExt.Combinatorics.LovaszExtensionWanted.lovaszExtension": "cb3dabfe4a8efb2a",
 "MathlibExt.Combinatorics.MajorityIsLeastStableAMR127Problem0009Wanted.IsLinearThresholdFunction": "8036d6b420c21a4c",
 "MathlibExt.Combinatorics.MajorityIsLeastStableAMR127Problem0009Wanted.MajorityIsLeastStableFor": "45a528d429e71b8b",
 "MathlibExt.Combinatorics.MajorityIsLeastStableAMR127Problem0009Wanted.majority": "24ad8baca37a5e14",
