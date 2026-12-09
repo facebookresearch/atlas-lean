@@ -14,8 +14,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests of the phylogenetic tree space definitions
 
-Thick partitions on four leaves, the origin of tree space (the tree with no interior edge), a
-geodesic and a midpoint on the real line, and one step of the iterated centroid.
+Thick partitions on four leaves, the origin of tree space (the tree with no interior edge), the
+nonnegativity of the distance, a geodesic and a midpoint on the real line, one step of the
+iterated centroid, and the two-point case of the centroid function.
 -/
 
 open WantedExt.Biology.ComputationalBiology.PhylogeneticTreeSpaceWanted
@@ -54,3 +55,14 @@ example : IsMidpoint (0 : ℝ) 2 1 ∧ ¬ IsMidpoint (0 : ℝ) 2 0 := by
 -- One centroid step replaces each point by the value of `c'` on the family omitting it.
 example (c' : (Fin 2 → ℝ) → ℝ) (Y : Fin 3 → ℝ) (i : Fin 3) :
     centroidStep c' Y i = c' fun j => Y (i.succAbove j) := rfl
+
+-- The distance is nonnegative: every segmented path has nonnegative length.
+example (n : ℕ) (x y : TreeSpace n) : 0 ≤ bhvDist x y := by
+  unfold bhvDist
+  refine Real.sInf_nonneg ?_
+  rintro L ⟨k, p, -, -, -, rfl⟩
+  exact Finset.sum_nonneg fun i _ => Real.sqrt_nonneg _
+
+-- For two points, a centroid function is one whose value is a midpoint of the two points.
+example (c : (Fin 2 → ℝ) → ℝ) : IsCentroidFn 0 c ↔ ∀ Y, IsMidpoint (Y 0) (Y 1) (c Y) :=
+  Iff.rfl
