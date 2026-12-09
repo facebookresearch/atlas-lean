@@ -15783,6 +15783,7 @@
   "Domains/Chemistry/Transport/StirredTankStepResponse": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "Domains/EarthScience/FieldWaterBudgetCappedLosses": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "Domains/EarthScience/NutrientHarvestBudget": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
+  "Domains/EarthScience/SalinityTracerResidual": {"to": "EarthScience/geochemistry-and-biogeochemical-cycles", "title": "Oceanography and marine biogeochemistry", "folder": "oceanographic-sections"},
   "Domains/Economics/Accounting/BalancedNotCorrect": {"to": "Economics/financial-accounting", "title": "Limits of the trial balance"},
   "Domains/Economics/Accounting/CashConversionCycle": {"to": "Economics/financial-accounting", "title": "Cash conversion cycle"},
   "Domains/Economics/Accounting/CashFlowStatement": {"to": "Economics/financial-accounting", "title": "Cash flow statement"},
