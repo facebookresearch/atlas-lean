@@ -191374,6 +191374,7 @@
 "WantedExt.Biology.CovariancePlasticityWanted.covariance_plasticity": "21b88c82f1e6e580",
 "WantedExt.Biology.CovariancePlasticityWanted.inputCovariance": "e06df88e9732ad22",
 "WantedExt.Biology.CoverageMECWanted.coverage_mec": "f88c41e349f37922",
+"WantedExt.Biology.CredibleSetPriorPredictiveWanted.credibleSet_priorPredictive_coverage": "666466e92bcd812b",
 "WantedExt.Biology.CriticalBirthDeathSampleWanted.BirthDeathNoise": "08e80098598e9fab",
 "WantedExt.Biology.CriticalBirthDeathSampleWanted.conditionedLaw": "3a76b3f16517c341",
 "WantedExt.Biology.CriticalBirthDeathSampleWanted.genealogy": "64cc7c482980b5fa",

@@ -25925,6 +25925,7 @@
   "WantedExt/Biology/CoupledLimitCycleSynchronizationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/CoupledPopulationGrowthRateWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CoverageMECWanted": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
+  "WantedExt/Biology/CredibleSetPriorPredictiveWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Simulation-based validation of Bayesian models"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CrossTraitLaplacianWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/CrownSurvivalConditioningWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
