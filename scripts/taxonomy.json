@@ -30781,6 +30781,7 @@
   "WantedExt/SetTheory/DushnikMillerWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/ErdosRadoWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/InfinitaryCombinatorics/FiniteDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
+  "WantedExt/SetTheory/MeasurableNormalMeasureWanted": {"to": "SetTheory/large-cardinals", "title": "Measures and ultrapowers"},
   "WantedExt/SetTheory/NoHomogeneousSetOfSuccessorWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/SmallDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
   "WantedExt/SetTheory/SupercompactWanted": {"to": "SetTheory/large-cardinals", "title": "Supercompactness"},
