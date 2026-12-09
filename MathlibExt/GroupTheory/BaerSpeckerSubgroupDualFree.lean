@@ -32,7 +32,8 @@ a basis of its dual.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.24 (G. M.
-Bergman). UnsolvedMath record UM-00701326 (`KOU-17.24`), dataset ulamai/UnsolvedMath v1.8.0.
+Bergman). UnsolvedMath record UM-00701326 (`KOU-17.24`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ℤ^ω` is `ℕ → ℤ`, the dual of `H` is `Hom(H, ℤ) = H →+ ℤ` as a `ℤ`-module, free means `Module.Free
 ℤ`, and uncountable rank means `ℵ₀ < Module.rank`.

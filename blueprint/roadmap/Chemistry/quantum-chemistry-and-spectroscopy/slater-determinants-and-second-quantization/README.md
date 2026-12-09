@@ -3,6 +3,7 @@
 Slater determinants, the Slater–Condon rules, fermionic creation and annihilation operators and the second-quantized electronic Hamiltonian.
 
 - [Slater determinant](slater-determinant.md)
+- [Overlap of two Slater determinants](overlap-of-two-slater-determinants.md)
 - [Slater–Condon rules for one-electron operators](slater-condon-rules-one-electron.md)
 - [Slater–Condon rules for two-electron operators](slater-condon-rules-two-electron.md)
 - [Energy form of Slater determinants](energy-form-of-slater-determinants.md)
