@@ -17,11 +17,13 @@ $p^*$ is the uniform lottery.
 3. $\sigma_{\{p\}}(u) = u \cdot p$; in particular $\sigma_{\{p^*\}} = 0$;
 4. if $0 \le \varepsilon \le 1/|Z|$ and $C = \{p \in \Delta(Z) : \|p - p^*\| \le \varepsilon\}$, then $\sigma_C$ is the constant $\varepsilon$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites.
 
