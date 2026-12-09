@@ -24,7 +24,7 @@ $$\lambda_{3\pm}=\tfrac12\Big[\eta_{ur}+\eta_{ru}\pm\sqrt{(\eta_{ur}-\eta_{ru})^
 
 Both $\lambda_{3\pm}<0$ iff $\eta_{ur}+\eta_{ru}<0$ and $\delta_{ru}\delta_{ur}<\eta_{ur}\eta_{ru}$. Dividing by $(\mu_u+\gamma_u)(\mu_r+\gamma_r)$ gives the stated conditions: the product inequality forces $\eta_{ur},\eta_{ru}$ to share a sign, and the sum condition makes both negative. Without movement the region is the unit square $\mathcal R_{0u},\mathcal R_{0r}<1$; movement enlarges it.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hurwitz criterion for $2 \times 2$ real matrices](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
