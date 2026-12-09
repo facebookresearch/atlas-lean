@@ -209,8 +209,10 @@ theorem ofDerivation_inv (e : FramedSquareZeroExtension S M)
     IsIso.inv_eq_of_hom_inv_id (C := FramedSquareZeroExtension S M)
       (f := (ofDerivation e d : e ⟶ e)) (g := (ofDerivation e (-d) : e ⟶ e))
       (ofDerivation_comp_neg e d)
-  simpa only [← Groupoid.inv_eq_inv (C := FramedSquareZeroExtension S M)
-    (ofDerivation e d : e ⟶ e)] using hInv
+  change @Groupoid.inv (FramedSquareZeroExtension S M) _ e e
+    (ofDerivation e d) = ofDerivation e (-d)
+  exact (Groupoid.inv_eq_inv (C := FramedSquareZeroExtension S M)
+    (ofDerivation e d : e ⟶ e)).trans hInv
 
 /-- Distinct derivations give distinct actual framed morphisms. -/
 theorem ofDerivation_injective (e : FramedSquareZeroExtension S M) :

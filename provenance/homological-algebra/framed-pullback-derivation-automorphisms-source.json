@@ -17,9 +17,9 @@
   "source_files": [
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/FromDerivation.lean",
-      "sha256": "6d5fc818c6c7a86e160f4887ea250e1c5bec0336f094d192cbf9f828e579753d",
-      "bytes": 9375,
-      "lines": 232,
+      "sha256": "1ee691221a3d30df0104fb970e5a847e961f3eacc35e2e5d3b31011d47841d2a",
+      "bytes": 9447,
+      "lines": 231,
       "role": "producer",
       "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/FromDerivation.lean",
       "variant": "native square-zero lift, 232-line variant",
@@ -27,9 +27,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/ToDerivation.lean",
-      "sha256": "bc9391e54ad6444b3459ca637d316492f45a6c9f166d79050d652189cc1d67ef",
-      "bytes": 10087,
-      "lines": 235,
+      "sha256": "cd826c1530992548a2ed660a95420d45d0348e2e2c67e6a9ebdcfbb1ec9e3de6",
+      "bytes": 10164,
+      "lines": 237,
       "role": "producer",
       "source_origin": "framed-derivation-api-source-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/ToDerivation.lean",
       "variant": "explicit final reverse source",
