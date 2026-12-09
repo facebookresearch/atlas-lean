@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 
 /-! # Tests for domain-specific spatial topography -/
 
-namespace Biology.Omics.SpatialTopography
+namespace Domains.Biology.Omics.DomainSpecificSpatialTopography
 
 example {tissue : Set (ℝ × ℝ)} {G : ℕ} (h : tissue.Nonempty) : IsEmpty (Model tissue 0 G) := by
   obtain ⟨x, hx⟩ := h
@@ -65,23 +65,31 @@ private theorem boundary_values (shift : ℝ) (g : Fin 2) :
 
 -- Repeated location indices remain two observations; neither product is an average.
 example (m : Model Plane 2 2) (law : ℝ → PMF ℕ) (x : Plane) (k : ℕ) :
-    (Observations.mk (fun _ : Fin 2 => x) (fun _ (_ : Fin 2) => k)).likelihood law m =
+    (Observations.mk (fun _ : Fin 2 => x) (fun _ (_ : Fin 2) => k)).likelihood (fun _ => law) m =
       ((law (m.expression 0 x) k).toReal * (law (m.expression 1 x) k).toReal) ^ 2 := by
   simp [Observations.likelihood, Fin.prod_univ_two]
   ring
 
+-- The two rows have the same expression at the same location. Each row's law places all
+-- its mass on its own count; using the first law twice would instead give likelihood zero.
+example (m : Model Plane 2 2) (x : Plane) :
+    let a : Observations Plane 2 2 := ⟨fun _ => x, fun i _ => i.val⟩
+    a.likelihood (fun i _ => PMF.pure i.val) m = 1 ∧
+      a.likelihood (fun _ _ => PMF.pure 0) m = 0 := by
+  norm_num [Observations.likelihood, Fin.prod_univ_two, PMF.pure_apply]
+
 example {tissue : Set (ℝ × ℝ)} {P G : ℕ} (a : Observations tissue 0 G)
-    (m : Model tissue P G) (law : ℝ → PMF ℕ) :
+    (m : Model tissue P G) (law : Fin 0 → ℝ → PMF ℕ) :
     a.likelihood law m = 1 ∧ a.logLikelihood law m = 0 ∧ IsMaximumLikelihood a law m := by
   simp [Observations.likelihood, Observations.logLikelihood, IsMaximumLikelihood, isMaxOn_univ_iff]
 
 example {tissue : Set (ℝ × ℝ)} {P N : ℕ} (a : Observations tissue N 0)
-    (m : Model tissue P 0) (law : ℝ → PMF ℕ) :
+    (m : Model tissue P 0) (law : Fin N → ℝ → PMF ℕ) :
     a.likelihood law m = 1 ∧ a.logLikelihood law m = 0 := by
   simp [Observations.likelihood, Observations.logLikelihood]
 
 -- This law gives different count masses to the same observation when its expression changes.
-private noncomputable def thresholdLaw (z : ℝ) : PMF ℕ :=
+private noncomputable def thresholdLaw (_ : Fin 2) (z : ℝ) : PMF ℕ :=
   PMF.pure (if 10 ≤ z then 1 else 0)
 
 private def sample : Observations Plane 2 2 where
@@ -119,10 +127,10 @@ private noncomputable def fairCount : PMF ℕ :=
     {0, 1} (by norm_num [← ENNReal.ofReal_add]) (fun _ hk => ite_eq_right hk)
 
 example (m : Model Plane 2 2) :
-    sample.likelihood (fun _ => fairCount) m = 1 / 16 ∧
-      sample.logLikelihood (fun _ => fairCount) m = (Real.log (1 / 16) : EReal) := by
-  have hL : sample.likelihood (fun _ => fairCount) m = 1 / 16 := by
+    sample.likelihood (fun _ _ => fairCount) m = 1 / 16 ∧
+      sample.logLikelihood (fun _ _ => fairCount) m = (Real.log (1 / 16) : EReal) := by
+  have hL : sample.likelihood (fun _ _ => fairCount) m = 1 / 16 := by
     norm_num [Observations.likelihood, sample, Fin.prod_univ_two, fairCount, PMF.ofFinset_apply]
   exact ⟨hL, by rw [sample.logLikelihood_eq_log, hL, ENNReal.log_ofReal_of_pos (by norm_num)]⟩
 
-end Biology.Omics.SpatialTopography
+end Domains.Biology.Omics.DomainSpecificSpatialTopography

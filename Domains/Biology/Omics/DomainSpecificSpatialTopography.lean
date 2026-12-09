@@ -13,44 +13,57 @@ public import Mathlib.Order.Filter.Extr
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import MathlibExt.Analysis.SpecialFunctions.Log.ENNRealLogProd
 
 /-!
 # Domain-specific spatial topography
 
-At a measured location in a tissue slice, the same domain selects the response for every gene.
-Each domain has its own continuously differentiable scalar coordinate, and a gene's response
-there is affine in that coordinate. The differential formula below is for a single smooth
-piece; no differentiation across boundaries or integration on disconnected sets is needed.
+All genes share the domain assignment and the isodepth of each domain. Slopes and intercepts
+vary by gene and domain. The differential below is for one smooth piece, not across boundaries.
+The count law is fixed when comparing models, but can depend on the observation. In particular,
+the UMI model at row `i` can use the Poisson law with mean `Uᵢ exp(z)` at log expression `z`.
 
 Source: U. Chitra, S. Dan, F. Krienen and B. J. Raphael, “GASTON-Mix: a unified model of spatial
 gradients and domains using spatial mixture-of-experts”, *Bioinformatics* (2025), §2.3,
-equations (4)–(8), <https://doi.org/10.1093/bioinformatics/btaf254>.
+equations (4)–(8), and §2.5, <https://doi.org/10.1093/bioinformatics/btaf254>.
 -/
 
 @[expose] public section
 
-namespace Biology.Omics.SpatialTopography
+namespace Domains.Biology.Omics.DomainSpecificSpatialTopography
 
-/-- An admissible model on a tissue slice. Membership supplies binary indicators on the plane;
-exactly one is active on the tissue, with no constraint on the shapes of their level sets.
-A domain's coordinate is shared across genes, but its slopes and intercepts need not be. -/
+/-- **Domain-specific spatial topography model.** For a tissue subset of `ℝ²`, `P` domains and
+`G` genes, each tissue point belongs to exactly one region. Each domain has a `C¹` real depth
+on the plane and a real slope and intercept per gene. No shape, nonemptiness, or off-tissue
+partition condition is imposed on the regions.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (4)–(8). -/
 structure Model (tissue : Set (ℝ × ℝ)) (P G : ℕ) where
-  /-- The set where the indicator for a domain is one. Only its trace on the tissue is used. -/
+  /-- **Region of domain `p`.** A subset of `ℝ²` for each of the `P` labels; membership is the
+  domain indicator. Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3. -/
   region : Fin P → Set (ℝ × ℝ)
-  /-- The indicators form a one-hot assignment on the tissue. -/
+  /-- **One-hot assignment.** Each tissue point belongs to exactly one region.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8). -/
   oneHot : ∀ x ∈ tissue, ∃! p, x ∈ region p
-  /-- One scalar isodepth on the plane per domain. -/
+  /-- **Domain isodepth.** Each domain has one real-valued coordinate function on the plane.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3. -/
   depth : Fin P → ℝ × ℝ → ℝ
-  /-- Each isodepth is continuously differentiable. -/
+  /-- **Smoothness of isodepth.** For each domain `p`, `depth p` is `C¹` on all of `ℝ²`.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8). -/
   depth_contDiff : ∀ p, ContDiff ℝ 1 (depth p)
-  /-- Slope of a gene's affine response in the selected domain. -/
+  /-- **Response slope.** A real coefficient `βₚᵍ` for each domain and gene.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (6). -/
   slope : Fin P → Fin G → ℝ
-  /-- Intercept of that response; it need not vanish. -/
+  /-- **Response intercept.** A real offset `αₚᵍ` for each domain and gene.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (6). -/
   intercept : Fin P → Fin G → ℝ
 
 variable {tissue : Set (ℝ × ℝ)} {P G N : ℕ}
 
-/-- The model's binary indicators sum to one at every tissue point. -/
+/-- **Indicator normalization.** For any model and any tissue point `x`, the real-valued
+region indicators satisfy `∑ p, 1_{region p}(x) = 1`.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8). -/
 theorem Model.sum_indicator_one (m : Model tissue P G) (x : tissue) :
     ∑ p, (m.region p).indicator (fun _ => (1 : ℝ)) x = 1 := by
   classical
@@ -60,28 +73,44 @@ theorem Model.sum_indicator_one (m : Model tissue P G) (x : tissue) :
     exact Set.indicator_of_notMem (fun hj' => hj (h j hj')) _
   · simp
 
-/-- The smooth expression piece before multiplication by the domain indicator (equation (6)). -/
+/-- **Affine expression piece.** At any point `x` of the plane, the response for domain `p`
+and gene `g` is `slope p g * depth p x + intercept p g`, before applying the indicator.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (6). -/
 def Model.piece (m : Model tissue P G) (p : Fin P) (g : Fin G) (x : ℝ × ℝ) : ℝ :=
   m.slope p g * m.depth p x + m.intercept p g
 
-/-- Each expression piece is continuously differentiable regardless of the shape of its domain. -/
+/-- **Smoothness of a piece.** For every domain `p` and gene `g` of a model, the affine
+function of the `C¹` depth, `piece p g`, is `C¹` on the plane.
+
+Source: derived here from Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (6). -/
 theorem Model.contDiff_piece (m : Model tissue P G) (p : Fin P) (g : Fin G) :
     ContDiff ℝ 1 (m.piece p g) :=
   (contDiff_const.mul (m.depth_contDiff p)).add contDiff_const
 
-/-- The differential of a domain piece is a constant multiple of its isodepth differential
-(equation (5), in covector form). -/
+/-- **Differential of a piece.** At every point `x` of the plane, the Fréchet derivative of
+`piece p g` is `slope p g` times the derivative of `depth p` at `x`. This concerns the smooth
+piece, not the indicator or the tissue expression across a region boundary.
+
+Source: derived here in covector form from Chitra et al., doi:10.1093/bioinformatics/btaf254,
+§2.3, (5)–(6). -/
 theorem Model.fderiv_piece (m : Model tissue P G) (p : Fin P) (g : Fin G) (x : ℝ × ℝ) :
     fderiv ℝ (m.piece p g) x = m.slope p g • fderiv ℝ (m.depth p) x := by
   exact ((((m.depth_contDiff p).differentiable_one x).hasFDerivAt.const_mul
     (m.slope p g)).add_const (m.intercept p g)).fderiv
 
-/-- The tissue expression is the sum of the affine pieces restricted by their indicators
-(equations (4) and (7)). -/
+/-- **Tissue expression.** For gene `g` and tissue point `x`, sum `piece p g x` over the
+regions containing `x`, with zero contribution from every other region.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (4) and (7). -/
 noncomputable def Model.expression (m : Model tissue P G) (g : Fin G) (x : tissue) : ℝ :=
   ∑ p, (m.region p).indicator (m.piece p g) x
 
-/-- At a tissue point in domain `p`, precisely that domain's affine response survives. -/
+/-- **Expression on its region.** For any model, gene `g` and tissue point `x` in region `p`,
+`expression g x = piece p g x`.
+
+Source: derived here from the one-hot constraint and (7) of Chitra et al.,
+doi:10.1093/bioinformatics/btaf254, §2.3. -/
 theorem Model.expression_of_mem (m : Model tissue P G) (g : Fin G) (x : tissue) (p : Fin P)
     (hp : (x : ℝ × ℝ) ∈ m.region p) : m.expression g x = m.piece p g x := by
   classical
@@ -92,23 +121,35 @@ theorem Model.expression_of_mem (m : Model tissue P G) (g : Fin G) (x : tissue) 
     exact Set.indicator_of_notMem (fun h => hj ((hq j h).trans (hq p hp).symm)) _
   · simp
 
-/-- Finite observations: each row is a tissue location and each entry is a count there.
-Locations may repeat; repeated observations remain separate factors of the likelihood. -/
+/-- **Finite count observations.** Each of `N` rows specifies a tissue location and one
+natural-number count for each of `G` genes. Distinct rows may share the same location.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §§2.3 and 2.5. -/
 structure Observations (tissue : Set (ℝ × ℝ)) (N G : ℕ) where
-  /-- Location of each observation, constrained to lie on the tissue. -/
+  /-- **Observation location.** Row `i` specifies a point of the tissue.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3. -/
   spot : Fin N → tissue
-  /-- Observed count for each location index and gene. -/
+  /-- **Observed gene count.** A natural-number count for each observation index and gene.
+  Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.5. -/
   count : Fin N → Fin G → ℕ
 
-/-- The real likelihood, a product of conditional count probabilities. The conditional count
-law is fixed for the comparison; it is not part of the fitted model. -/
-noncomputable def Observations.likelihood (a : Observations tissue N G) (law : ℝ → PMF ℕ)
-    (m : Model tissue P G) : ℝ :=
-  ∏ g, ∏ i, ((law (m.expression g (a.spot i))) (a.count i g)).toReal
+/-- **Count likelihood.** Given a fixed family `law i z` of count distributions indexed by
+observation `i` and expression `z`, take the product over genes `g` and rows `i` of the real
+mass assigned to `count i g` at `z = m.expression g (a.spot i)`. An empty product is one.
+The family can use row-specific UMI totals; it is not part of the fitted model.
 
-/-- The real likelihood is a product of probabilities and hence belongs to the unit interval. -/
-theorem Observations.likelihood_mem_unitInterval (a : Observations tissue N G) (law : ℝ → PMF ℕ)
-    (m : Model tissue P G) : a.likelihood law m ∈ Set.Icc 0 1 := by
+Source: product form of Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8),
+with the row-dependent probability model of §2.5. -/
+noncomputable def Observations.likelihood (a : Observations tissue N G) (law : Fin N → ℝ → PMF ℕ)
+    (m : Model tissue P G) : ℝ :=
+  ∏ g, ∏ i, ((law i (m.expression g (a.spot i))) (a.count i g)).toReal
+
+/-- **Range of the likelihood.** For any finite counts, observation-indexed count laws and
+admissible model, the real product likelihood lies in the closed interval `[0, 1]`.
+
+Source: derived here from the bounds on each probability mass. -/
+theorem Observations.likelihood_mem_unitInterval (a : Observations tissue N G)
+    (law : Fin N → ℝ → PMF ℕ) (m : Model tissue P G) : a.likelihood law m ∈ Set.Icc 0 1 := by
   unfold Observations.likelihood
   constructor
   · exact Finset.prod_nonneg fun _ _ => Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
@@ -117,42 +158,49 @@ theorem Observations.likelihood_mem_unitInterval (a : Observations tissue N G) (
     apply Finset.prod_le_one₀ (fun _ _ => ENNReal.toReal_nonneg)
     intro i _
     simpa using ENNReal.toReal_mono ENNReal.one_ne_top
-      ((law (m.expression g (a.spot i))).coe_le_one (a.count i g))
+      ((law i (m.expression g (a.spot i))).coe_le_one (a.count i g))
 
-/-- Equation (8): sum the log mass of the observed count over genes and observation indices.
-An impossible observation contributes negative infinity, not the totalized real `log 0`. -/
-noncomputable def Observations.logLikelihood (a : Observations tissue N G) (law : ℝ → PMF ℕ)
+/-- **Summed log likelihood.** For the fixed laws `law i z`, sum over genes `g` and rows `i`
+the extended-real logarithm of the mass of `count i g` at `z = m.expression g (a.spot i)`.
+An impossible count contributes `⊥`; an empty sum is zero.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8), and §2.5. -/
+noncomputable def Observations.logLikelihood (a : Observations tissue N G) (law : Fin N → ℝ → PMF ℕ)
     (m : Model tissue P G) : EReal :=
-  ∑ g, ∑ i, ENNReal.log ((law (m.expression g (a.spot i))) (a.count i g))
+  ∑ g, ∑ i, ENNReal.log ((law i (m.expression g (a.spot i))) (a.count i g))
 
-private theorem log_finset_prod {ι : Type*} (s : Finset ι) (f : ι → ENNReal) :
-    ENNReal.log (∏ i ∈ s, f i) = ∑ i ∈ s, ENNReal.log (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => simp [hi, ENNReal.log_mul_add, ih]
+/-- **Log of the product likelihood.** For any finite observations, row-specific count laws
+and model, the summed log likelihood equals `ENNReal.log (ENNReal.ofReal (a.likelihood law m))`,
+including when the likelihood vanishes.
 
-/-- Logging the product gives the sum in (8), including when a factor is zero. -/
-theorem Observations.logLikelihood_eq_log (a : Observations tissue N G) (law : ℝ → PMF ℕ)
+Source: derived here for the objective of Chitra et al., doi:10.1093/bioinformatics/btaf254,
+§2.3, (8). -/
+theorem Observations.logLikelihood_eq_log (a : Observations tissue N G) (law : Fin N → ℝ → PMF ℕ)
     (m : Model tissue P G) :
     a.logLikelihood law m = ENNReal.log (ENNReal.ofReal (a.likelihood law m)) := by
   unfold Observations.likelihood Observations.logLikelihood
   rw [ENNReal.ofReal_prod_of_nonneg
-    (fun _ _ => Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg), log_finset_prod]
+    (fun _ _ => Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg), ENNReal.log_prod]
   congr 1
   funext g
-  rw [ENNReal.ofReal_prod_of_nonneg (fun _ _ => ENNReal.toReal_nonneg), log_finset_prod]
+  rw [ENNReal.ofReal_prod_of_nonneg (fun _ _ => ENNReal.toReal_nonneg), ENNReal.log_prod]
   simp only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)]
 
-/-- A solution of the domain-specific spatial topography problem: a choice of assignment,
-coordinates, slopes and intercepts whose count likelihood is at least that of every admissible
-choice for the same tissue, observations and count law. This does not assert attainment. -/
-def IsMaximumLikelihood (a : Observations tissue N G) (law : ℝ → PMF ℕ)
+/-- **Maximum-likelihood model.** For fixed observations `a`, laws `law i z`, tissue and
+numbers of domains and genes, `m` has likelihood at least as large as that of every admissible
+model on the same tissue with those dimensions. This does not assert attainment.
+
+Source: Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8), and §2.5. -/
+def IsMaximumLikelihood (a : Observations tissue N G) (law : Fin N → ℝ → PMF ℕ)
     (m : Model tissue P G) : Prop :=
   IsMaxOn (a.likelihood law) Set.univ m
 
-/-- The real-product and summed-log formulations select exactly the same models. -/
-theorem isMaximumLikelihood_iff (a : Observations tissue N G) (law : ℝ → PMF ℕ)
+/-- **Equivalent likelihood maximizers.** With observations and row-specific laws fixed, `m`
+maximizes the product likelihood if and only if every admissible `other` has summed log
+likelihood at most that of `m`. Models assigning zero mass to a count are included.
+
+Source: derived here for Chitra et al., doi:10.1093/bioinformatics/btaf254, §2.3, (8). -/
+theorem isMaximumLikelihood_iff (a : Observations tissue N G) (law : Fin N → ℝ → PMF ℕ)
     (m : Model tissue P G) : IsMaximumLikelihood a law m ↔
       ∀ other : Model tissue P G, a.logLikelihood law other ≤ a.logLikelihood law m := by
   rw [IsMaximumLikelihood, isMaxOn_univ_iff]
@@ -161,4 +209,4 @@ theorem isMaximumLikelihood_iff (a : Observations tissue N G) (law : ℝ → PMF
   rw [a.logLikelihood_eq_log, a.logLikelihood_eq_log, ENNReal.log_le_log_iff]
   exact (ENNReal.ofReal_le_ofReal_iff (a.likelihood_mem_unitInterval law m).1).symm
 
-end Biology.Omics.SpatialTopography
+end Domains.Biology.Omics.DomainSpecificSpatialTopography
