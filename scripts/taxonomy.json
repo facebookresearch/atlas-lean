@@ -2831,6 +2831,7 @@
   "WantedExt/Physics/TwoLevelParamagnetWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
   "WantedExt/Physics/TwoRegimeDryingWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Drying and evaporation"},
   "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
+  "WantedExt/Physics/TwoTemperatureRatchetPawlWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "WantedExt/Physics/TwoWireFourWireResistanceWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout", "folder": "resistive-readout"},
   "WantedExt/Physics/UniformlyChargedBallWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},

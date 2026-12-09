@@ -11,17 +11,13 @@ Let $\nu,\varepsilon,\theta,T_1,T_2>0$ and load torque $L\ge0$. The mean net for
 
 Item 4 is an identity of the two-rate model, not a claim that a real device attains it: when heat conducted between the baths through the mechanical coupling is included, the engine is irreversible and its efficiency is below the Carnot value.
 
-## Depends on
-
-- [Carnot efficiency of a reversible engine](../../../Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/carnot-efficiency.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Items 1 to 3 compare the two exponents, using that $x\mapsto e^{-x}$ is strictly decreasing. Item 4 substitutes $\varepsilon+L^*\theta = \varepsilon T_1/T_2$. The caveat is the analysis of the coupled model in the second source.
+
+Statement prerequisites:
+
+- [Carnot efficiency of a reversible engine](../../../Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/carnot-efficiency.md)
 
 ## Sources
 
