@@ -22,6 +22,7 @@ import Mathlib.Tactic.NormNum.LegendreSymbol
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCarmichaelOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryFiveCarmichaelPairsOfPrimeKTuples
 
 namespace MetaMathlibExt
 
@@ -62,24 +63,6 @@ equation (6) and the example `m = 6601`. -/
 theorem lucasDigitSum_five_seven_6601 : lucasDigitSum 5 7 6601 = -7 := by
   have hj : jacobiSym 5 7 = -1 := by norm_num
   norm_num [lucasDigitSum, hj]
-
-/-- **Secondary $D$-Carmichael number.** Let $D$ be an integer. A natural number $n$ is a
-secondary $D$-Carmichael number when $n$ is a $D$-Carmichael number,
-$|s_p(n) - \varepsilon_n| \le 2 (p - \varepsilon_p)$ for every prime $p \mid n$, and
-$|s_p(n) - \varepsilon_n| > p - \varepsilon_p$ for some prime $p \mid n$, where
-$\varepsilon_m = \left(\frac{D}{m}\right)$ is the Jacobi symbol and $s_p(n) = \sum_i c_i
-\varepsilon_p^i$ is the extended digit sum of the base-$p$ expansion $n = \sum_i c_i p^i$.
-
-In the paper's terms, $n$ has degree exactly two: the number $d_p$ with
-$s_p(n) = \varepsilon_n + d_p (p - \varepsilon_p)$ satisfies $|d_p| \le 2$ for every prime
-$p \mid n$ and $|d_p| > 1$ for some.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Definition 3. -/
-def IsSecondaryDCarmichael (D : ℤ) (n : ℕ) : Prop :=
-  IsDCarmichael D n ∧
-    (∀ p ∈ n.primeFactors, |lucasDigitSum D p n - jacobiSym D n| ≤ 2 * (p - jacobiSym D p)) ∧
-    ∃ p ∈ n.primeFactors, p - jacobiSym D p < |lucasDigitSum D p n - jacobiSym D n|
 
 /-- **Primary $D$-Carmichael numbers are $D$-Carmichael.** For every integer $D$ and natural
 number $n$, if $n$ is a primary $D$-Carmichael number, then $n$ is a $D$-Carmichael number.
@@ -208,33 +191,6 @@ public theorem_wanted isUniversalLinearDForm_chernick {D : ℤ} {p₁ p₂ p₃ 
     (hc₁₂ : IsCoprime c₁ c₂) (hc₁₃ : IsCoprime c₁ c₃) (hc₂₃ : IsCoprime c₂ c₃) :
     IsUniversalLinearDForm D [jacobiSym D p₁, jacobiSym D p₂, jacobiSym D p₃]
       [(D * c₁ ^ 2 * c₂ * c₃, p₁), (D * c₁ * c₂ ^ 2 * c₃, p₂), (D * c₁ * c₂ * c₃ ^ 2, p₃)]
-
-/-- **Primary and secondary $5$-Carmichael numbers from prime quadruples.** Assume the prime
-$k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
-of linear forms $a_i x + b_i$ with integers $a_i \ge 1$ and $b_i$ such that for every prime
-$\ell$ there is an integer $x$ with $\ell \nmid \prod_i (a_i x + b_i)$, there are infinitely
-many natural numbers $x$ at which every $a_i x + b_i$ is a positive prime.
-For a natural number $x$ put $p = 30x + 17$, $q = 30x + 19$, $r = 180x + 107$ and
-$s = 180x + 109$. Then, first, for every natural number $x$ with $p$, $q$, $r$ and $s$ all
-prime, $pqr$ and $pqs$ are primary $5$-Carmichael numbers and $pqrs$ is a secondary
-$5$-Carmichael number; and second, there are infinitely many natural numbers $x$ with $p$,
-$q$, $r$ and $s$ all prime.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 8 (`integers-2026-A102-thm-8`). -/
-public theorem_wanted primaryFiveCarmichael_pairs_of_primeKTuples
-    (hk : ∀ l : List (ℤ × ℤ), (∀ ab ∈ l, 1 ≤ ab.1) →
-      (∀ ℓ : ℕ, ℓ.Prime → ∃ x : ℤ, ¬ (ℓ : ℤ) ∣ (l.map fun ab => ab.1 * x + ab.2).prod) →
-      {x : ℕ | ∀ ab ∈ l,
-        0 < ab.1 * (x : ℤ) + ab.2 ∧ (ab.1 * (x : ℤ) + ab.2).natAbs.Prime}.Infinite) :
-    (∀ x : ℕ, (30 * x + 17).Prime → (30 * x + 19).Prime → (180 * x + 107).Prime →
-      (180 * x + 109).Prime →
-      IsPrimaryDCarmichael 5 ((30 * x + 17) * (30 * x + 19) * (180 * x + 107)) ∧
-      IsPrimaryDCarmichael 5 ((30 * x + 17) * (30 * x + 19) * (180 * x + 109)) ∧
-      IsSecondaryDCarmichael 5
-        ((30 * x + 17) * (30 * x + 19) * (180 * x + 107) * (180 * x + 109))) ∧
-    {x : ℕ | (30 * x + 17).Prime ∧ (30 * x + 19).Prime ∧ (180 * x + 107).Prime ∧
-      (180 * x + 109).Prime}.Infinite
 
 /-- **Primary and secondary $13$-Carmichael numbers from prime quadruples.** Assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
