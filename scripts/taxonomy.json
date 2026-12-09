@@ -25454,6 +25454,7 @@
   "WantedExt/Analysis/BergerCoburnHeatFlowWanted": {"to": "Analysis/operator-theory/integral-and-multiplication", "title": "Toeplitz operators on the Fock space"},
   "WantedExt/Analysis/BlaschkeProductFiberAMR22Problem5066Wanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Fibers of infinite Blaschke products"},
   "WantedExt/Analysis/BoundedAnalyticInfiniteRadialLengthWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Radial variation of bounded analytic functions"},
+  "WantedExt/Analysis/BourgainSpaceWanted": {"to": "Analysis/harmonic-analysis", "title": "Dispersive equations and Bourgain spaces"},
   "WantedExt/Analysis/BrannanCoefficientAMR22Problem5044Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/Calculus/TaylorCoefficientCompositionWanted": {"to": "NumberTheory/zeta-l-functions/multiple-zeta-values", "title": "Multiple zeta values"},
   "WantedExt/Analysis/CentralPathCurvatureIntegralOWR783Problem004Wanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Curvature of the central path in linear programming"},
