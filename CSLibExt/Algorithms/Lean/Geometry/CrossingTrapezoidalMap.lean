@@ -38,8 +38,11 @@ local notation "Pt" => ℝ × ℝ
 local notation "Seg" => Pt × Pt
 local notation "seg[" s "]" => segment ℝ (s : Seg).1 s.2
 
-/-- **Events of a segment arrangement.** These are the endpoints of input segments and all
-points at which two distinct input segments meet. A shared endpoint is just one event. -/
+/-- **Sweep events of a finite segment set.** A point belongs to `events S` if there is a
+bijection `e` from `Fin (Fintype.card ↥S)` to the elements of `S` for which the point belongs
+to `segmentSweepEvents` of the indexed family `fun i => (e i).val`.
+
+Source: derived here from `segmentSweepEvents`. -/
 def events (S : Finset Seg) : Set Pt :=
   {p | ∃ e : Fin (Fintype.card (↥S)) ≃ ↥S, p ∈ segmentSweepEvents (fun i => (e i).val)}
 
@@ -68,9 +71,12 @@ theorem mem_events_iff {S : Finset Seg} {p : Pt} :
   ext p
   simp [mem_events_iff]
 
-/-- **General position in the closed unit square.** Segments are oriented left to right.
-Distinct segments meet in at most one point, either a common endpoint or a point interior to
-both, no three contain the same point, and distinct events have distinct abscissas. -/
+/-- **General position in the closed unit square.** Each segment lies in $[0,1]^2$ and starts
+strictly to the left of its end. Two distinct segments meet at most once; any meeting point is
+an endpoint of both or has abscissa strictly between the endpoint abscissas of each. No three
+distinct segments share a point, and distinct events have distinct abscissas.
+
+Source: derived here; these are the hypotheses used for the unit-square model. -/
 structure InGeneralPosition (S : Finset Seg) : Prop where
   ordered : ∀ s ∈ S, s.1.1 < s.2.1
   inside : ∀ s ∈ S, seg[s] ⊆ Icc 0 1 ×ˢ Icc 0 1
@@ -82,20 +88,29 @@ structure InGeneralPosition (S : Finset Seg) : Prop where
     seg[s] ∩ seg[t] ∩ seg[u] = ∅
   distinctX : (events S).InjOn Prod.fst
 
-/-- **Vertical extension from a point.** A point $p$ in the closed unit square belongs to the
-extension from $e$ if $p_x=e_x$ and no point $(p_x,y)$ with $y$ strictly between $e_y$ and
-$p_y$ lies on a box edge or an input segment. The strict inequality allows the first hit. -/
+/-- **Vertical extension from a point.** A point $p$ belongs to the extension from $e$ exactly
+when $p$ is in the closed unit square, $p_x=e_x$, and no point $(p_x,y)$ strictly between
+$e_y$ and $p_y$ lies on an input segment or on any of the lines $x=0$, $x=1$, $y=0$, $y=1$.
+The open interval excludes its endpoints, so reaching a blocker is allowed.
+
+Source: ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 10, Definition 10.1, p. 100.
+The closed-square convention and blocking-line formula are specified here. -/
 def verticalExtension (S : Finset Seg) (e : Pt) : Set Pt :=
   {p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 | e.1 = p.1 ∧
     ¬ ∃ y ∈ Ioo (min e.2 p.2) (max e.2 p.2),
       p.1 = 0 ∨ p.1 = 1 ∨ y = 0 ∨ y = 1 ∨ ∃ s ∈ S, (p.1, y) ∈ seg[s]}
 
 /-- **Vertical walls of an arrangement.** The union of `verticalExtension S e` over all
-$e$ in `events S`, including proper crossings and shared endpoints. -/
+$e$ in `events S`, including proper crossings and shared endpoints.
+
+Source: ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 10, Definition 10.1, p. 100.
+Here the walls are modeled as a union of point sets. -/
 def walls (S : Finset Seg) : Set Pt := ⋃ e ∈ events S, verticalExtension S e
 
-/-- If $e$ is an event of $S$ in the closed unit square, then $e$ belongs to `walls S`.
-This includes events on the boundary of the square. -/
+/-- **An event lies on its wall.** If `e ∈ events S` and $e$ is in the closed unit square,
+then `e ∈ walls S`.
+
+Source: derived here. -/
 theorem mem_walls_of_event {S : Finset Seg} {e : Pt} (he : e ∈ events S)
     (hbox : e ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) : e ∈ walls S := by
   unfold walls
@@ -103,16 +118,22 @@ theorem mem_walls_of_event {S : Finset Seg} {e : Pt} (he : e ∈ events S)
   refine ⟨hbox, rfl, ?_⟩
   simp
 
-/-- **Input strokes.** The union of the given closed line segments. -/
+/-- **Input strokes.** The union of the given closed line segments.
+
+Source: derived here from the input segments. -/
 def strokes (S : Finset Seg) : Set Pt := ⋃ s ∈ S, seg[s]
 
 /-- **Free region.** The interior $(0,1)^2$ of the unit square, minus the union of the
-input strokes and the vertical walls. -/
+input strokes and the vertical walls.
+
+Source: derived here from the unit-square construction. -/
 def freeRegion (S : Finset Seg) : Set Pt :=
   (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) \ (strokes S ∪ walls S)
 
 /-- **Cell data.** A set of points called vertices and two families of point sets called edges
-and faces. The record imposes no incidence, openness or shape conditions on these sets. -/
+and faces. The record imposes no incidence, openness or shape conditions on these sets.
+
+Source: derived here as a record of point sets. -/
 structure Cells where
   vertices : Set Pt
   edges : Set (Set Pt)
@@ -122,7 +143,9 @@ structure Cells where
 the four corners, the events, and the wall points that meet a stroke or a horizontal box edge.
 The edges are the connected components of the union of the box boundary, strokes, and walls
 after removing $V$. The faces are the connected components of `freeRegion S`. These sets are
-defined without assuming general position or a particular face shape. -/
+defined without assuming general position or a particular face shape.
+
+Source: ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 10, Definition 10.1, p. 100. -/
 def trapezoidalMap (S : Finset Seg) : Cells :=
   let box : Set Pt := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1
   let boundary := box \ (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1)
@@ -136,7 +159,10 @@ def trapezoidalMap (S : Finset Seg) : Cells :=
 /-- **Trapezoidal bounds.** There are $l<r$ and functions $a,b$ such that $F$ consists exactly
 of the points $(x,y)$ with $l<x<r$ and $a(x)<y<b(x)$. On $[l,r]$ the graphs of $a$ and $b$
 lie on their respective supports, each an input segment or a horizontal box edge, and
-$a(x)≤b(x)$. At least one of the endpoint gaps is positive: $a(l)<b(l)$ or $a(r)<b(r)$. -/
+$a(x)≤b(x)$. At least one of the endpoint gaps is positive: $a(l)<b(l)$ or $a(r)<b(r)$.
+
+Source: derived here as a support-function formulation of the face shape in ETH Zürich,
+*Computational Geometry* (autumn 2013), Chapter 10, p. 100. -/
 def HasTrapezoidalBounds (S : Finset Seg) (F : Set Pt) : Prop :=
   let supports : Set Seg := (S : Set Seg) ∪ {((0, 0), (1, 0)), ((0, 1), (1, 1))}
   ∃ b ∈ supports, ∃ t ∈ supports, ∃ l r : ℝ, ∃ low high : ℝ → ℝ, l < r ∧
