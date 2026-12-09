@@ -1,11 +1,10 @@
 # Statistical and multiparameter TDA
 
-Statistical inference, outlier-robust filtrations, and multidimensional persistence invariants: distance-to-a-measure (DTM) stability and outlier checks, persistence diagram confidence sets, persistence landscape stability and Banach-space CLT, Reeb graphs and 1D Mapper convergence, and multiparameter persistence modules.
+Statistical inference, outlier-robust filtrations, and multidimensional persistence invariants: distance-to-a-measure (DTM) stability, persistence diagram confidence sets, persistence landscape stability and Banach-space CLT, Reeb graphs and 1D Mapper convergence, and multiparameter persistence modules.
 
 - [Distance-to-a-measure function](distance-to-a-measure.md)
 - [Wasserstein stability of distance-to-a-measure persistence](dtm-wasserstein-stability.md)
 - [DTM support approximation and Wasserstein contamination stability](dtm-support-approximation-and-outlier-robustness.md)
-- [Hypothesis-removal check: outlier jump in Hausdorff persistence versus DTM stability](outlier-sensitivity-hausdorff-vs-dtm-check.md)
 - [Confidence sets for persistence diagrams via subsampling and bootstrap](persistence-diagram-confidence-sets.md)
 - [Stability of persistence landscapes](persistence-landscape-stability.md)
 - [Strong law of large numbers and Banach-space CLT for persistence landscapes](persistence-landscape-slln-and-banach-clt.md)

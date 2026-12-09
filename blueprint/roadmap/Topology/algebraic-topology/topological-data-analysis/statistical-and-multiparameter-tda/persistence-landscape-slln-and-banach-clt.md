@@ -26,5 +26,5 @@ weakly in $L^p(\mathbb{N}_{\ge 1} \times \mathbb{R})$, where $G$ is a centered G
 
 ## Sources
 
-- P. Bubenik, [Statistical topological data analysis using persistence landscapes](https://www.jmlr.org/papers/v16/bubenik15a.html), *Journal of Machine Learning Research* 16 (2015), 77–102, §3.2, Theorems 9 and 10 (Theorems 3.4 and 3.5 and Corollary 3.6 in the arXiv version).
+- P. Bubenik, [Statistical topological data analysis using persistence landscapes](https://www.jmlr.org/papers/v16/bubenik15a.html), *Journal of Machine Learning Research* 16 (2015), 77–102, §3.3, Theorems 9 and 10 and Corollary 11 (background in §3.2).
 - M. Ledoux and M. Talagrand, [*Probability in Banach Spaces: Isoperimetry and Processes*](https://doi.org/10.1007/978-3-642-20212-4), Springer, 1991, Chapter 7 (Corollary 7.10) and Chapter 10 (Theorem 10.5).
