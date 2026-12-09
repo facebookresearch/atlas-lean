@@ -25,9 +25,8 @@ nonempty corpus of complete sentences is `k`.
 Ordinary sentence tokens exclude `stop`. The sentence branch of `perTokenPerplexity` starts
 with an empty history for each sentence, scores its tokens in order and then one final `stop`,
 and normalizes by the positive total number of scored positions, including those stops.
-A marker supplied only as initial context is incorporated in `q` and is not an output.
-The result includes the stop-only vocabulary and nonempty corpora of empty sentences,
-whose perplexity is `1`.
+A marker supplied only as initial context is not scored.
+If `stop` is the only output, every nonempty corpus of empty sentences has perplexity `1`.
 
 Source: Michael Collins, *Language Modeling*, §1.3.3, uniform-model example on p. 10,
 https://www.cs.columbia.edu/~mcollins/lm-spring2013.pdf. -/
