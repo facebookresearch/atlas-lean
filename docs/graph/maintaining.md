@@ -61,11 +61,7 @@ alone, and reports it for an editor to place. It never puts a new page in a card
 
 Every page under `blueprint/roadmap/` needs a row in `blueprint/links/`
 (`lean-facts` fails otherwise); a folder page takes its sibling folders'
-navigation. A display formula `$$…$$` is a Markdown block of its own, with a
-blank line before and after it, indented by four spaces inside a list item;
-otherwise it renders as inline math, and the website check fails on an unpaired
-delimiter or a `$` attached to TeX-shaped text. Markdown drops the backslash of
-`\$`, so write a literal dollar of that shape as `&#36;` or inside inline code.
+navigation.
 
 Changing AutoformBot needs a reviewed `.github/autoform-ref` update and passing
 tests.
