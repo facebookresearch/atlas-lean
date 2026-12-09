@@ -6,7 +6,7 @@ Proof. Let $0 < \varepsilon < \beta$. For large $a$, $a + (\beta - \varepsilon)\
 
 ## Depends on
 
-- [The Erlang-C delay probability and the mean wait in the M/M/s queue](erlang-c-delay-probability-and-mean-wait.md): the Erlang-C delay probability.
+- [Erlang-C probability that an arriving customer waits](erlang-c-arrival-delay-probability.md): the delay probability for each integer server count.
 
 ## Proof depends on
 
