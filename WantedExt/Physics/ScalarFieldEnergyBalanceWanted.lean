@@ -35,7 +35,8 @@ right, so the outward flux at the left endpoint is `-j(t, a)`.
 Source: David Tong, *Classical Field Theory*, §1.1.1, Eqs. (1.10)–(1.15);
 §1.3.2, Eqs. (1.43)–(1.47); §1.3.1, Eqs. (1.34)–(1.35),
 https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S1.html.
-The interval and polynomial specialize these formulas to one spatial dimension. -/
+The finite-interval balance is the one-dimensional specialization of the finite-volume flux law
+(1.35) for this energy current. -/
 public theorem_wanted scalar_field_energy_balance
     (a b : ℝ) (hab : a < b) (I : Set ℝ) (hI : IsOpen I)
     (hInterval : I.OrdConnected) (c ω₀ : ℝ) (hc : 0 < c)
