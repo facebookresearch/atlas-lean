@@ -85,9 +85,6 @@ Convergence is assumed, not concluded: integrability of each `f1`, `f2` on
 condition is exactly `Eσ = ∑ a b, (∫_Omega f1 + ∫_Omega f2)`. The source
 states no finiteness result.
 
-`0 < zc ≤ 1` on `Omega` and `sHat + tHat + uHat = 0` follow from these
-definitions (the limits are determined such that `xa`, `xb` and `zc` lie
-between `0` and `1`); they are recorded here, not as separate formal claims.
 `0 < s` renders the physical `s = (p_A + p_B)² > 0` region. The finite
 `Flavor` type renders the sum over quark flavors. The phenomenological fit
 of the quark–quark cross section is not part of the definition.
