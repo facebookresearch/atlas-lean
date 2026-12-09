@@ -1,14 +1,14 @@
 # Proportion of trees sharing k splits with a fixed tree
 
-**Setting.** Let $UB(n)$ be the set of unrooted binary phylogenetic trees on $n$ labelled leaves, so $|UB(n)|=(2n-5)!!$. A split of a tree is the bipartition of the leaves obtained by deleting one edge; it is non-trivial if both parts have at least two leaves, and a binary tree with $n$ leaves has $i_0=n-3$ non-trivial splits.
+**Setting.** Let $n\ge3$, and let $UB(n)$ be the set of unrooted binary phylogenetic trees on $n$ labelled leaves. A split of a tree is the bipartition of the leaves obtained by deleting one edge; it is non-trivial if both parts have at least two leaves.
 
-**Theorem.** Let $T_0$ be any phylogenetic tree on $n$ leaves with $i_0$ internal edges, and let $\pi_k(T_0)$ be the proportion of trees in $UB(n)$ that share at least $k$ non-trivial splits with $T_0$. Then
+**Theorem.** Let $S_0$ be a set of pairwise compatible non-trivial splits of the $n$ leaves, let $i_0=|S_0|$, and let $\pi_k(S_0)$ be the proportion of trees in $UB(n)$ that have at least $k$ of the splits in $S_0$. Then
 
-$$\pi_k(T_0)\le\frac{1}{2^k\,k!}\qquad\text{for }k=1,2,\dots,i_0,$$
+$$\pi_k(S_0)\le\frac{1}{2^k\,k!}\qquad\text{for }k=1,2,\dots,i_0,$$
 
-and $\pi_k(T_0)=0$ for $k>i_0$.
+and $\pi_k(S_0)=0$ for $k>i_0$.
 
-In particular, a uniformly random binary tree shares even one non-trivial split with a fixed tree with probability at most $1/2$, and the probability of sharing many splits decays faster than exponentially in $k$, uniformly in $n$.
+In particular, a uniformly random binary tree shares even one non-trivial split with a fixed tree with probability at most $1/2$.
 
 ## Sources
 
