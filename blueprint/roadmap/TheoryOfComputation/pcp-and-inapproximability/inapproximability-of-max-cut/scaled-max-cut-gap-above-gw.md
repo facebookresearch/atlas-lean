@@ -6,7 +6,7 @@ Input clauses have three signed literals with canonically framed little-endian b
 
 Khot, Kindler, Mossel and O'Donnell (2007) reduce the Unique Games problem to approximating Max-Cut within $\alpha_{\mathrm{GW}}+\varepsilon$ for every $\varepsilon>0$, so that the Goemans–Williamson algorithm is optimal if the Unique Games Conjecture holds. A proof of the statement here has been claimed in an OpenAI preprint, "A Direct Proof of Optimal Max-Cut Hardness" (23 September 2026).
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Depends on
 

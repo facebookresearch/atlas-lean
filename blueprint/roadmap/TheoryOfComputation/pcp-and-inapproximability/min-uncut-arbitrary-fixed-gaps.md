@@ -6,7 +6,7 @@ For each $K$, there are polynomials $p_K,q_K$ in the bit length of the formula a
 
 Agarwal, Charikar, Makarychev and Makarychev (2005) note that Min UnCut and Min 2CNF Deletion are both known to be Max SNP-hard, and that "if the Unique Games Conjecture holds true, then Min 2CNF Deletion cannot be approximated within any constant factor"; Khot (2002) shows that his Unique Games Conjecture would make it NP-hard, for any $1/2<t<1$ and all sufficiently small $\epsilon>0$, to distinguish instances of 2-Linear-Equations mod 2 in which a $1-\epsilon$ fraction of the equations can be satisfied from those in which no assignment satisfies more than a $1-\epsilon^t$ fraction. A proof of the statement here has been claimed in an OpenAI preprint, "Constant-factor hardness of Min-UnCut" (23 September 2026).
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Depends on
 

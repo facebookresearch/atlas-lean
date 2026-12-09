@@ -14,7 +14,7 @@ The same upper bound holds for the supremum over strategies, without requiring a
 
 Quantum analogues of Raz's parallel repetition theorem have been proved for many special classes of games, but, as Yuen (2016) writes, "for general entangled games no parallel repetition theorem was known"; he proved that the entangled value of a two-player game of entangled value less than $1$, repeated $n$ times in parallel, is at most $c_G n^{-1/4}\log n$, and writes that exponential decay "remains an important open problem". A proof of the statement here has been claimed in an OpenAI preprint, "Threshold parallel repetition for finite-dimensional entangled games" (25 September 2026, Theorem 1.1, which claims the rate $\delta^5$; the weaker rate $\delta^{13}$ stated here follows, as the preprint notes in §1.2).
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Depends on
 
