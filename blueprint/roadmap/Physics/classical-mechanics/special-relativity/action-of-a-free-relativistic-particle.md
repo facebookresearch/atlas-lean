@@ -28,7 +28,7 @@ For $m = 0$ the Lagrangian vanishes identically and the statements above degener
 
 ## Expansion
 
-Part 1: differentiate $L$; the inverse map follows by solving $|p|^2 = m^2 |v|^2 / (1 - |v|^2/c^2)$ for $|v|$. Part 2: $p \cdot v - L = \gamma m |v|^2 + m c^2 / \gamma = \gamma m c^2$; the Hamiltonian then follows from the energy–momentum relation. Part 3: $L$ does not depend on $x$, so the Euler–Lagrange equation says $p(\dot x)$ is constant, and by part 1 so is $\dot x$. Part 4 is the binomial series of $\sqrt{1 - u}$ with a remainder bound on $u \le v_0^2 / c^2 < 1$. Part 5 is the invariance of $c^2\,dt^2 - |dx|^2$. A good expansion separates the proper-time functional, the Legendre map, and the nonrelativistic limit; coupling the action to a four-potential gives the relativistic form of [the charged-particle Lagrangian](../hamiltonian-and-lagrangian-mechanics/charged-particle-in-an-electromagnetic-field.md).
+Part 1: differentiate $L$; the inverse map follows by solving $|p|^2 = m^2 |v|^2 / (1 - |v|^2/c^2)$ for $|v|$. Part 2: $p \cdot v - L = \gamma m |v|^2 + m c^2 / \gamma = \gamma m c^2$; the Hamiltonian then follows from the energy–momentum relation. Part 3: $L$ does not depend on $x$, so the Euler–Lagrange equation says $p(\dot x)$ is constant, and by part 1 so is $\dot x$. Part 4 is the binomial series of $\sqrt{1 - u}$ with a remainder bound on $u \le v_0^2 / c^2 < 1$. Part 5 is the invariance of $c^2\,dt^2 - |dx|^2$. A good expansion separates the proper-time functional, the Legendre map, and the nonrelativistic limit; coupling the action to a four-potential gives the relativistic form of [the charged-particle Lagrangian](../hamiltonian-and-lagrangian-mechanics/lorentz-force-from-a-charged-particle-lagrangian.md).
 
 ## Sources
 

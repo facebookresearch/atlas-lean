@@ -2,7 +2,7 @@
 
 Quantum mechanics of an electric charge $e$ in the field of a magnetic monopole $g$ is consistent only if $eg/\hbar$ is a half-integer multiple: wave functions on the two halves of space can be glued by a single-valued phase exactly when $2eg/\hbar \in \mathbb{Z}$, in the units fixed below.
 
-Let $e, g \in \mathbb{R}$ and $\hbar > 0$. On $X = \mathbb{R}^3 \setminus \{0\}$ consider the monopole field $B = g\, \hat r / r^2$, whose flux through every sphere about the origin is $4\pi g$, and the charged-particle Hamiltonian $H = |p - eA|^2/(2m)$ with $p = -i\hbar\nabla$, as in [the charged-particle Lagrangian](../classical-mechanics/hamiltonian-and-lagrangian-mechanics/charged-particle-in-an-electromagnetic-field.md). In spherical coordinates let
+Let $e, g \in \mathbb{R}$ and $\hbar > 0$. On $X = \mathbb{R}^3 \setminus \{0\}$ consider the monopole field $B = g\, \hat r / r^2$, whose flux through every sphere about the origin is $4\pi g$, and the charged-particle Hamiltonian $H = |p - eA|^2/(2m)$ with $p = -i\hbar\nabla$, as in [the charged-particle Lagrangian](../classical-mechanics/hamiltonian-and-lagrangian-mechanics/lorentz-force-from-a-charged-particle-lagrangian.md). In spherical coordinates let
 
 $$
 A_N = \frac{g(1 - \cos\theta)}{r \sin\theta}\, \hat\varphi \ \text{ on } U_N = X \setminus \{\theta = \pi\}, \qquad A_S = -\frac{g(1 + \cos\theta)}{r \sin\theta}\, \hat\varphi \ \text{ on } U_S = X \setminus \{\theta = 0\} .
@@ -17,11 +17,11 @@ If a single monopole of charge $g \neq 0$ exists, part 3 forces every electric c
 
 ## Depends on
 
-- [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](../classical-mechanics/hamiltonian-and-lagrangian-mechanics/charged-particle-in-an-electromagnetic-field.md): the minimal-coupling Hamiltonian and its gauge transformations
+- [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](../classical-mechanics/hamiltonian-and-lagrangian-mechanics/lorentz-force-from-a-charged-particle-lagrangian.md): the minimal-coupling Hamiltonian and its gauge transformations
 
 ## Proof depends on
 
-- [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](../classical-mechanics/hamiltonian-and-lagrangian-mechanics/charged-particle-in-an-electromagnetic-field.md): the gauge transformation law $A \mapsto A + \nabla\lambda$, which quantum mechanically multiplies wave functions by $e^{ie\lambda/\hbar}$
+- [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](../classical-mechanics/hamiltonian-and-lagrangian-mechanics/lorentz-force-from-a-charged-particle-lagrangian.md): the gauge transformation law $A \mapsto A + \nabla\lambda$, which quantum mechanically multiplies wave functions by $e^{ie\lambda/\hbar}$
 
 ## Expansion
 
