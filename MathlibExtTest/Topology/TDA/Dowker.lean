@@ -26,6 +26,27 @@ example {U V : Type*} (d : U → V → ℝ) (r : ℝ) (u : U) (h : ∀ v, r < d 
   rintro ⟨_, v, hv⟩
   exact (h v).not_ge (hv u (Finset.mem_singleton_self u))
 
+-- In this two-by-two matrix each row has a zero, but no column witnesses both rows at zero.
+private def twoPointMatrix (u v : Bool) : ℝ := if u = v then 0 else 1
+
+example : ({false} : Finset Bool) ∈ dowkerComplex twoPointMatrix 0 ∧
+    ({true} : Finset Bool) ∈ dowkerComplex twoPointMatrix 0 ∧
+    ({false, true} : Finset Bool) ∉ dowkerComplex twoPointMatrix 0 := by
+  have singleton (u : Bool) : ({u} : Finset Bool) ∈ dowkerComplex twoPointMatrix 0 := by
+    refine ⟨Finset.singleton_nonempty u, u, ?_⟩
+    intro w hw
+    have hwu : w = u := Finset.mem_singleton.mp hw
+    subst w
+    change twoPointMatrix u u ≤ 0
+    simp [twoPointMatrix]
+  refine ⟨singleton false, singleton true, ?_⟩
+  rintro ⟨_, v, hv⟩
+  have hf : twoPointMatrix false v ≤ 0 := hv false (by simp)
+  have ht : twoPointMatrix true v ≤ 0 := hv true (by simp)
+  cases v with
+  | false => exact (not_le_of_gt (zero_lt_one : (0 : ℝ) < 1)) ht
+  | true => exact (not_le_of_gt (zero_lt_one : (0 : ℝ) < 1)) hf
+
 example (b : PersistenceBar) (hb : b.death = ⊤) : lifespan b = Set.Ici b.birth := by
   ext r
   simp [lifespan, hb]

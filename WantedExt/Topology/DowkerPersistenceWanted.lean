@@ -18,7 +18,9 @@ public import MathlibExt.Topology.TDA.Dowker
 # Functorial Dowker persistence of two finite point clouds
 
 The row and column filtrations use the same cross-distances in opposite orders. The functorial
-Dowker theorem compares their realizations, their persistent homology and their barcodes.
+Dowker theorem compares their realizations, their persistent homology and their barcodes. Below
+the smallest cross-distance both complexes are empty. If either cloud is empty, both complexes
+are empty at every scale.
 -/
 
 @[expose] public section
@@ -41,8 +43,7 @@ Source: Chowdhury and Mémoli, *A functorial Dowker theorem and persistent homol
 networks*, J. Appl. Comput. Topol. 2 (2018), 115–175, doi:10.1007/s41468-018-0020-6,
 arXiv:1608.05432v3, Theorem 3 and Corollary 20. Theorem 3 compares two nonempty relations:
 its construction gives a homotopy equivalence from each relation alone, and the witness choices
-give contiguous maps across scales, so a single family `f` suffices. Below the smallest
-cross-distance both complexes are empty; they are empty at all scales if either cloud is empty.
+give contiguous maps across scales, so a single family `f` suffices.
 Stolz et al., Bull. Math. Biol. 86 (2024), Theorem 2, doi:10.1007/s11538-024-01353-6, state
 the two-population diagram equality with coefficients in the two-element field. -/
 theorem_wanted functorial_dowker_persistence {M : Type u} [MetricSpace M] (U V : Finset M) :
