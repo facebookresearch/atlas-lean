@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Order.Monotone.Defs
@@ -114,49 +113,38 @@ theorem maxMinDebt_eq_down {S : Type*} (d : S → ℝ) (b : S ≃ Bool)
     (h : IsDownUpLabelling d b) : maxMinDebt d b = d (b.symm false) :=
   min_eq_right h
 
-/-- **Two-period collateral economy with debt contracts.** For finite investors `H` and
-terminal states `S`, and an economy `E` satisfying `EconomyConditions`, the defined object is
-the collateral-equilibrium predicate `C` specified by
-`∀ p π a, C p π a ↔ isCollateralEquilibrium E.val p π a`.
-The subtype specifies this predicate for the given economy.
+/-- **Collateral equilibrium in a two-period economy with nonrecourse debt.**
+For finite sets of investors and terminal states, this defines the equilibrium predicate
+on an asset price, a price for each available debt contract, and a plan for each investor.
+There is one consumption good and one financial asset, which gives no direct utility.
+Dividends, goods endowments and initial asset holdings are nonnegative. Aggregate goods
+endowment at the root is positive, as are aggregate resources including dividends at each
+terminal state. Each available contract promises a positive amount in every terminal state.
+Each investor has nonnegative subjective probabilities summing to one, a real discount
+factor and a utility differentiable, concave and strictly increasing on nonnegative
+consumption. Expected utility is root utility plus discounted expected terminal utility.
 
-The conditions on `E` require nonnegative dividends, endowments and initial asset holdings,
-positive aggregate root endowment and terminal resources including initial-asset dividends,
-positive contract promises, nonnegative subjective probabilities summing to one, and utilities
-differentiable, concave and strictly increasing on `[0, ∞)`. Discounts are real parameters.
-The root is `none : Option S` and terminal state `s` is `some s`. Expected utility is
-`U_h(c) = u_h(c₀) + β_h ∑ s, γ_hs u_h(c_s)`; the financial asset gives no direct utility.
+Asset and contract prices are nonnegative, as are asset holdings and consumption at each node.
+A positive contract position is a sale; a negative position is a purchase. Each unit sold
+requires one unit of the asset and delivers the smaller of its promise and the state dividend.
+Root consumption net of endowment plus the cost of net asset purchases cannot exceed net
+receipts from contract sales. At each terminal state, consumption net of endowment cannot
+exceed asset dividends less net contract deliveries. For an infinite menu the families of
+signed sale proceeds, signed deliveries in each state, and positive positions must be summable.
 
-The defining predicate requires `p ≥ 0`, every `π_j ≥ 0`, and every investor's plan in
-`budgetSet E.val h p π`. This set consists of nonnegative consumption and asset holdings,
-real contract positions (positive for sales, negative for purchases), and the inequalities
-`c₀ - e_h₀ + p (y - y_h₀) ≤ ∑ j, φ_j π_j`,
-`c_s - e_hs ≤ y d_s - ∑ j, φ_j min(j, d_s)`, and `∑ j, max(0, φ_j) ≤ y`.
-One asset unit backs each sold contract; nonrecourse delivery is `min(j, d_s)`.
-The contract set may be infinite: these are unconditional real sums and feasibility explicitly
-requires summability of payments, deliveries in each state, and positive positions.
-For finite contract sets they are finite sums.
-
-The remaining defining conditions are root-good clearing `∑ h, (c_h₀ - e_h₀) = 0`,
-terminal-good clearing `∑ h, (c_hs - e_hs) = ∑ h, y_h d_s` for every `s`, asset clearing
-`∑ h, (y_h - y_h₀) = 0`, contract clearing `∑ h, φ_hj = 0` for every `j`, and
-`U_h(b.consumption) ≤ U_h(a_h.consumption)` for every `h` and every alternative
-`b ∈ budgetSet E.val h p π`.
-
-The associated loan-to-value definition is `π_j / p` on `p > 0`.
-The binomial specialization uses `b : S ≃ Bool`, with `true = U` and `false = D`.
-At `d := E.val.dividend`, the associated max-min promise is `min(d_U, d_D)`;
-the proved helpers say that a promise never defaults iff it is at most that minimum, and
-that the minimum equals `d_D` when `d_D ≤ d_U`. The source's nondegenerate convention
-is `0 < d_D < d_U`. These describe the helper definitions, not additional equilibrium
-conditions or an assertion of equilibrium existence.
+The predicate holds exactly when each investor chooses a feasible plan maximizing expected
+utility, root consumption equals aggregate root endowment, and terminal consumption in each
+state equals aggregate endowment plus asset dividends there (consumption is aggregated over
+investors in both cases). Total asset holdings equal initial supply and net positions sum to
+zero for every contract. This defines equilibrium; it does not assert that one exists.
 
 Source: A. Fostel and J. Geanakoplos, "Leverage and default in binomial economies:
 a complete characterization", Econometrica 83(6) (2015), 2191–2229,
 https://doi.org/10.3982/ECTA11618, Sections 3.1–3.2 (including Section 3.2.1, footnote 13). -/
-def_wanted two_period_collateral_economy {H S : Type*} [Fintype H] [Fintype S]
+def two_period_collateral_economy {H S : Type*} [Fintype H] [Fintype S]
     (E : {E : DebtEconomyData H S // EconomyConditions E}) :
     {C : ℝ → (E.val.contracts → ℝ) → (H → DebtPlan S E.val.contracts) → Prop //
-      ∀ p π a, C p π a ↔ isCollateralEquilibrium E.val p π a}
+      ∀ p π a, C p π a ↔ isCollateralEquilibrium E.val p π a} :=
+  ⟨isCollateralEquilibrium E.val, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Economics.TwoPeriodCollateralEconomyWanted
