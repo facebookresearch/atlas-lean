@@ -159,39 +159,49 @@ def indistinguishable (μ ν : ℕ → PMF Bits) : Prop :=
     AsymptoticallySecure (fun n D => advantage (observe c n (μ n) D) (observe c n (ν n) D))
       (admissible c)
 
-/-- **The evasive LWE assumption.** For the efficient sampler specified by `F`, this is the
-proposition
-`(B, sᵀB + e₁ᵀ, sᵀP + e₂ᵀ, aux) ≈c (B, c₁ᵀ, c₂ᵀ, aux)` implies
-`(B, sᵀB + e₁ᵀ, K, aux) ≈c (B, c₁ᵀ, K, aux)`.
-Here `P` has size `n × m'`, `B` has size `n × m`, and `K` is an integer `m × m'` matrix;
-`BK = P` is modulo `q`. The sampler and key generation are independent. Secrets and random
-rows are independent uniform residues; the two error vectors have independent centered
-integer discrete-Gaussian coordinates, reduced modulo `q`, with widths `errorWidth₁` and
-`errorWidth₂`. All three Gaussian widths, `errorWidth₁`, `errorWidth₂`, and `preimageWidth`,
-are positive. Conditional on generated keys and sampler outputs, each successful `K` has
-probability proportional to `exp (-π ‖K‖²_F / preimageWidth²)` on the entire preimage fibre.
-The trapdoor is used by the efficient preimage sampler and is never in either public view.
+/-- **A public-matrix LWE condition with an independent uniform secret.**
+At security parameter $n\in\mathbb N$, let $m,m'$ be dimensions and let $q>0$ be a modulus.
+One polynomial in $n$ bounds both dimensions and the binary length of $q$.
+A sampler returns an $n\times m'$ residue matrix $P$ and an auxiliary word $a$.
+One polynomial-time evaluator uses unary $n$ and polynomially many fair bits;
+in the public-coin case $a$ includes those bits. Independently, a key generator returns
+an $n\times m$ residue matrix $B$ and a private trapdoor. The marginal law of $B$ is
+negligibly close to uniform in statistical distance.
 
-The following explicit conventions make the idealized page total. Trapdoor generation's
-matrix marginal is negligibly statistically distant from uniform. A preimage sampler returns
-`none` exactly for an empty fibre; the total probability of failure or of an entry exceeding
-the positive polynomial cutoff is negligible, and twice that cutoff is less than `q`.
-There is no bounded-support assertion about an untruncated Gaussian. The matrix dimensions
-`m` and `m'` and the modulus bit length `q.size` are polynomially bounded in `n`.
-Sampler coins have a polynomial fair-bit budget and a single polynomial-time evaluator;
-when `publicCoin = true`, `aux` includes all those coins.
-Key generation and preimage sampling use `TailAlgorithm`'s almost-sure termination and
-negligible polynomial-time-overrun convention. Both indistinguishability clauses use the same
-uniform polynomial-time bitstring algorithms with arbitrary polynomial fair-bit budgets and
-canonical binary encodings. The error vectors reuse `lweErrors` from the LWE module.
-This defines an assumption for this sampler; it does not assert that the implication holds.
+Take an independent uniform secret row $s$ of length $n$. Let $e_1,e_2$ be independent
+error rows of lengths $m,m'$, independent of the keys, sampler and secret. Their entries
+are independent centred integer Gaussians reduced modulo $q$; at positive width $w_i$
+the integer mass at $z$ is proportional to $\exp(-\pi z^2/w_i^2)$.
+Write $u=sB+e_1$ and $v=sP+e_2$ over the residues modulo $q$. Let $c_1,c_2$ be fresh
+independent uniform residue rows of the same lengths as $u,v$, respectively.
 
-Sources: H. Wee, "Optimal Broadcast Encryption and CP-ABE from Evasive Lattice Assumptions",
-EUROCRYPT (2022); R. Tsabary, "Candidate Witness Encryption from Lattice Techniques", CRYPTO
-(2022); V. Vaikuntanathan, H. Wee and D. Wichs, "Witness Encryption and Null-IO from Evasive
-LWE", ASIACRYPT (2022), https://eprint.iacr.org/2022/1140. -/
-def_wanted evasiveLWE (m m' q : ℕ → ℕ) [∀ n, NeZero (q n)] (F : Family m m' q)
-    (_hValid : Valid m m' q F) :
+Given a generated key and a sampler output in their supports, the trapdoor sampler
+returns failure on an empty fibre. Otherwise it returns an integer $m\times m'$ matrix $K$
+with $BK=P\pmod q$; its law on the entire fibre has mass proportional to
+$\exp(-\pi\lVert K\rVert_F^2/w_K^2)$, where $w_K>0$ and the norm is Frobenius.
+For a positive polynomial cutoff $t$ with $2t(n)<q$, failure or an absolute entry
+larger than $t(n)$ has negligible probability. Write $k$ for the tagged result, including
+failure. Key generation and preimage sampling each use one fair-bit algorithm that halts
+almost surely and has a negligible polynomial-time overrun probability on its polynomial
+input envelope for each positive $n$. All supported preimage inputs fit that envelope.
+
+For this family the condition is the following implication:
+$(B,u,v,a)\approx_c(B,c_1,c_2,a)$ implies $(B,u,k,a)\approx_c(B,c_1,k,a)$.
+Here $\approx_c$ means negligible absolute acceptance-probability difference for each
+uniform polynomial-time distinguisher on unary $n$ and canonically encoded inputs, with
+any polynomial budget of fair bits. This specifies a proposition; it does not prove it.
+
+Source: V. Vaikuntanathan, H. Wee and D. Wichs, “Witness Encryption and Null-IO from
+Evasive LWE”, ASIACRYPT 2022, §§1.3 and 3, equations (3)–(4), for comparison: their
+own games hide the matrix and use a jointly sampled secret.
+
+Source: H. Wee, “Optimal Broadcast Encryption and CP-ABE from Evasive Lattice
+Assumptions”, EUROCRYPT 2022, for a related public-matrix assumption.
+
+Source: R. Tsabary, “Candidate Witness Encryption from Lattice Techniques”, CRYPTO 2022,
+for a related formulation. -/
+def_wanted publicMatrixUniformSecretEvasiveLWE (m m' q : ℕ → ℕ) [∀ n, NeZero (q n)]
+    (F : Family m m' q) (_hValid : Valid m m' q F) :
     {E : Prop // E ↔
       (indistinguishable (antecedent m m' q F false) (antecedent m m' q F true) →
         indistinguishable (consequent m m' q F false) (consequent m m' q F true))}
