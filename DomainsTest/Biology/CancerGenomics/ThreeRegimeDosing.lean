@@ -20,19 +20,19 @@ example : channelObjective 2 (-2) 1 = 1 := by
   norm_num [channelObjective]
 
 -- No dose when the potential is at least `-a`.
-example : optimalDose 1 0 3 = 0 := by
-  norm_num [optimalDose]
+example : Real.saturatingArgmin 1 0 3 = 0 := by
+  norm_num [Real.saturatingArgmin]
 
 -- The maximal dose when the potential is at most `-a (1 + m)²`.
-example : optimalDose 1 (-20) 3 = 3 := by
-  norm_num [optimalDose]
+example : Real.saturatingArgmin 1 (-20) 3 = 3 := by
+  norm_num [Real.saturatingArgmin]
 
 -- In between, the interior dose `-1 + √(-φ / a)`: here `-1 + √4 = 1`.
-example : optimalDose 1 (-4) 3 = 1 := by
+example : Real.saturatingArgmin 1 (-4) 3 = 1 := by
   have h : Real.sqrt 4 = 2 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num]
     exact Real.sqrt_sq (by norm_num)
-  norm_num [optimalDose, h]
+  norm_num [Real.saturatingArgmin, h]
 
 -- The Hamiltonian adds the two channel objectives to the dose-free part.
 example : hamiltonian 5 2 1 (-2) 0 (1, 0) = 6 := by

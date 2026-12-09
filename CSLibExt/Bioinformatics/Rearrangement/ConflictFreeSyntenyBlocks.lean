@@ -282,24 +282,6 @@ private theorem in_component_of_bracket [Finite V] {C E : (D.retained k).Connect
   · have h := reached_between e hE hx ⟨chrom_eq hs, Or.inr ⟨hfst, hgt⟩⟩
     exact (SimpleGraph.ConnectedComponent.sound h).symm.trans hs
 
-/-- Closed rank interval spanned by a component on one axis, tagged by chromosome. -/
-def rankSpan (C : (D.retained k).ConnectedComponent) (t : Bool) : Set (ℕ × ℕ) :=
-  {p | ∃ a ∈ C.supp, ∃ b ∈ C.supp, D.chrom t a = p.1 ∧ p.2 ∈ Set.Icc (D.rank t a) (D.rank t b)}
-
-/-- The closed rank spans of distinct output blocks are disjoint on each genome, even if the
-blocks came from the same original component. This is stronger than disjoint vertex supports. -/
-theorem disjoint_rankSpan [Finite V] {C E : (D.retained k).ConnectedComponent}
-    (hC : D.IsBlock k C) (hE : D.IsBlock k E) (hne : C ≠ E) (t : Bool) :
-    Disjoint (D.rankSpan C t) (D.rankSpan E t) := by
-  apply Set.disjoint_left.mpr
-  rintro p ⟨a, ha, b, hb, hca, lab, rab⟩ ⟨u, hu, v, hv, hcu, luv, ruv⟩
-  have hc := hcu.trans hca.symm
-  rcases le_total (D.rank t a) (D.rank t u) with h | h
-  · exact hne (C.eq_of_common_vertex
-      (in_component_of_bracket hE hu ha hb hc h (luv.trans rab)) hu)
-  · exact hne (C.eq_of_common_vertex ha
-      (in_component_of_bracket hC ha hu hv hc.symm h (lab.trans ruv)))
-
 /-- A single anchor attains the lower (`upper = false`) or upper endpoint on the given genome. -/
 def IsEnd (C : (D.retained k).ConnectedComponent) (t upper : Bool) (a : V) : Prop :=
   a ∈ C.supp ∧ ∀ x ∈ C.supp, if upper then D.rank t x ≤ D.rank t a else D.rank t a ≤ D.rank t x
@@ -394,5 +376,18 @@ theorem disjoint_span [Finite V] {C E : (D.retained k).ConnectedComponent}
   · exact hne (C.eq_of_common_vertex ha (in_component_of_bracket hC ha hu hv cau h hav))
 
 end MarkerIntervals
+
+/-- Closed rank interval spanned by a component on one axis, tagged by chromosome. -/
+def rankSpan (C : (D.retained k).ConnectedComponent) (t : Bool) : Set (ℕ × ℕ) :=
+  {p | ∃ a ∈ C.supp, ∃ b ∈ C.supp, D.chrom t a = p.1 ∧ p.2 ∈ Set.Icc (D.rank t a) (D.rank t b)}
+
+/-- The closed rank spans of distinct output blocks are disjoint on each genome, even if the
+blocks came from the same original component. This is stronger than disjoint vertex supports. -/
+theorem disjoint_rankSpan [Finite V] {C E : (D.retained k).ConnectedComponent}
+    (hC : D.IsBlock k C) (hE : D.IsBlock k E) (hne : C ≠ E) (t : Bool) :
+    Disjoint (D.rankSpan C t) (D.rankSpan E t) :=
+  -- Ranks themselves are marker intervals of length zero, whose `span` is `rankSpan`.
+  let M : MarkerIntervals ℕ D := ⟨D.rank, D.rank, fun _ _ ↦ le_rfl, fun _ _ _ _ ↦ id⟩
+  M.disjoint_span hC hE hne t
 end Anchors
 end Cslib.Bioinformatics.Rearrangement.Synteny

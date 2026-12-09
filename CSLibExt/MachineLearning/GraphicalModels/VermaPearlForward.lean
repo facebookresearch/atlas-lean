@@ -32,7 +32,8 @@ open Finset BayesianDirichlet
 variable {α β : Type*}
 
 -- Symmetry of the Pa mirror (mirrors of the BayesNet symmetry family in CausalBayesNet)
-/-- toward Verma-Pearl Lemma 1 (arXiv:1304.1108): blocking at `u, m, w` ignores direction. -/
+/-- **Blocking ignores the direction of traversal.** For any parent-set structure, set Z and nodes
+u, m, w, the triple (u, m, w) is blocked at m by Z if and only if (w, m, u) is blocked at m by Z. -/
 theorem blockedAtPa_comm {V : Type*} {Pa : V → Finset V} {Z : Set V} {u m w : V} :
     BlockedAtPa Pa Z u m w ↔ BlockedAtPa Pa Z w m u := by
   unfold BlockedAtPa
@@ -81,7 +82,13 @@ theorem DSeparatedPa.symm {V : Type*} {Pa : V → Finset V} {X Y Z : Set V}
   rwa [List.reverse_reverse] at h2
 
 -- Adjacent vertices are never d-separated (Lemma 1, (1) => (2)); no acyclicity needed
-/-- Verma-Pearl Lemma 1 (1) ⇒ (2) (arXiv:1304.1108): adjacent ⇒ unseparable. -/
+/-- **Adjacent nodes are never d-separated in a structure.** In any structure given by finite parent
+sets, if $u$ and $w$ are adjacent ($u \in \mathrm{Pa}(w)$ or $w \in \mathrm{Pa}(u)$) then $\{u\}$
+and $\{w\}$ are not d-separated by any conditioning set $Z$.
+
+Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
+1990*, arXiv:1304.1108, Lemma 1, (1) implies (2), for a DAG. Its proof sketch: "That (1) implies (2)
+follows from the fact that a link is a path which cannot be de-activated". -/
 theorem not_dSeparatedPa_of_adjacent {V : Type*} {Pa : V → Finset V} {u w : V}
     (h : Adjacent Pa u w) (Z : Set V) : ¬DSeparatedPa Pa {u} {w} Z := by
   intro hds
@@ -143,7 +150,9 @@ private lemma localMarkov_aux_forward {V : Type*} {Pa : V → Finset V}
       exact localMarkov_aux_cycle hacy (Finset.mem_coe.mp hdZ) hid
 
 -- Local Markov property for structures (mirror of BayesNet.dSeparated_localMarkov)
-/-- toward Verma-Pearl Lemma 1 (2) ⇒ (1) (arXiv:1304.1108): the local Markov separator. -/
+/-- **Local Markov separator.** In an acyclic parent-set structure the parents of w d-separate {w}
+from the nodes that are neither descendants nor parents of w. This supplies a separator towards
+Verma–Pearl, Lemma 1 (arXiv:1304.1108). -/
 theorem dSeparatedPa_localMarkov {V : Type*} {Pa : V → Finset V} (h : IsAcyclic Pa) (w : V) :
     DSeparatedPa Pa {w} {u | ¬IsDescendantPa Pa w u ∧ u ∉ Pa w} ↑(Pa w) := by
   intro x hx y hy p hp
@@ -176,7 +185,12 @@ theorem dSeparatedPa_localMarkov {V : Type*} {Pa : V → Finset V} (h : IsAcycli
         exact ⟨0, by simp, Or.inr ⟨fun hh => hnot hh.1, Finset.mem_coe.mpr hva⟩⟩
 
 -- The parent separator: parents of the later vertex (w later: u is not a descendant of w)
-/-- Verma-Pearl Lemma 1 (2) ⇒ (1) (arXiv:1304.1108) with `Pa w` in place of the combined parent set. -/
+/-- **Nonadjacent nodes are separated by parents.** Let $V$ be a set of variables and $\mathrm{Pa}$
+a parent-set structure on $V$ (each $v$ has a finite set $\mathrm{Pa}(v)$ of parents) that is
+acyclic: no variable is its own proper ancestor. Let $u, w \in V$ be nonadjacent, with $u$ not a
+descendant of $w$, where every variable counts as its own descendant (so $u \ne w$). Then
+$\mathrm{Pa}(w)$ d-separates $\{u\}$ from $\{w\}$ (a one-sided parent-set variant of Verma and
+Pearl, Lemma 1(4)). -/
 theorem dSeparatedPa_parents_of_not_adjacent {V : Type*} {Pa : V → Finset V} (h : IsAcyclic Pa)
     {u w : V} (hnd : ¬IsDescendantPa Pa w u) (hna : ¬Adjacent Pa u w) :
     DSeparatedPa Pa {u} {w} ↑(Pa w) := by
@@ -191,7 +205,9 @@ theorem dSeparatedPa_parents_of_not_adjacent {V : Type*} {Pa : V → Finset V} (
   exact DSeparatedPa.symm h1
 
 -- Lemma 1, (1) <=> (2), for structures
-/-- Verma-Pearl Lemma 1 (1) ⇔ (2) (arXiv:1304.1108), for distinct nodes. -/
+/-- **Adjacent exactly when no set d-separates.** In an acyclic parent-set structure two distinct
+nodes are adjacent if and only if no conditioning set d-separates them (Verma–Pearl, Lemma 1(1)–(2),
+arXiv:1304.1108). -/
 theorem adjacent_iff_forall_not_dSeparatedPa {V : Type*} {Pa : V → Finset V} (h : IsAcyclic Pa)
     {u w : V} (huw : u ≠ w) : Adjacent Pa u w ↔ ∀ Z, ¬DSeparatedPa Pa {u} {w} Z := by
   constructor
@@ -215,7 +231,12 @@ theorem adjacent_iff_forall_not_dSeparatedPa {V : Type*} {Pa : V → Finset V} (
     · exact absurd (dSeparatedPa_parents_of_not_adjacent h hwu hna) (hall _)
 
 -- Collider vs separator (Lemma 2, per-separator form; the PC-orientation interface)
-/-- Verma-Pearl Lemma 2 (arXiv:1304.1108), per separator: collider iff `c ∉ S`. -/
+/-- **Collider exactly when outside a separating set.** Let $V$ be a set of variables and
+$\mathrm{Pa}$ a parent-set structure on $V$ (each $v$ has a finite set $\mathrm{Pa}(v)$ of parents)
+that is acyclic: no variable is its own proper ancestor. Let $a, c, b \in V$ with $a$ adjacent to
+$c$, $c$ adjacent to $b$ and $a \ne b$, and let $S \subseteq V$ d-separate $\{a\}$ from $\{b\}$.
+Then $a \to c \leftarrow b$ is a collider (both $a$ and $b$ are parents of $c$) if and only if
+$c \notin S$. This is a per-separator formulation of Verma and Pearl's Lemma 2. -/
 theorem collider_iff_not_mem_of_dSeparatedPa {V : Type*} {Pa : V → Finset V} (h : IsAcyclic Pa)
     {a c b : V} (hac : Adjacent Pa a c) (hcb : Adjacent Pa c b) (hab : a ≠ b) {S : Set V}
     (hS : DSeparatedPa Pa {a} {b} S) : (a ∈ Pa c ∧ b ∈ Pa c) ↔ c ∉ S := by
@@ -262,7 +283,12 @@ theorem collider_iff_not_mem_of_dSeparatedPa {V : Type*} {Pa : V → Finset V} (
     · exact hcnS hmem
 
 -- (=>) direction, skeleton
-/-- Verma-Pearl Theorem 1 (⇒) (arXiv:1304.1108): same d-separations, same links. -/
+/-- **Same d-separations give the same adjacencies.** Let $\mathrm{Pa}$ and $\mathrm{Pa}'$ be
+acyclic parent-set structures on a set $V$ with the same d-separations: for all sets
+$X, Y, Z \subseteq V$, $Z$ d-separates $X$ from $Y$ in $\mathrm{Pa}$ if and only if it does in
+$\mathrm{Pa}'$. Then for all $u, w \in V$, $u$ and $w$ are adjacent in $\mathrm{Pa}$ if and only if
+they are adjacent in $\mathrm{Pa}'$ (Verma and Pearl, §2, after Lemma 1; the skeleton part of the
+forward implication of Theorem 1). -/
 theorem adjacent_iff_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset V}
     (h : IsAcyclic Pa) (h' : IsAcyclic Pa')
     (hds : ∀ X Y Z, DSeparatedPa Pa X Y Z ↔ DSeparatedPa Pa' X Y Z) (u w : V) :
@@ -283,7 +309,13 @@ theorem adjacent_iff_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset V}
       exact hall Z ((hds {u} {w} Z).mp hcon)
 
 -- (=>) direction, v-structures
-/-- Verma-Pearl Theorem 1 (⇒) (arXiv:1304.1108): same uncoupled head-to-head nodes. -/
+/-- **Same d-separations give the same v-structures.** Let $\mathrm{Pa}$ and $\mathrm{Pa}'$ be
+acyclic parent-set structures on a set $V$ with the same d-separations: for all sets
+$X, Y, Z \subseteq V$, $Z$ d-separates $X$ from $Y$ in $\mathrm{Pa}$ if and only if it does in
+$\mathrm{Pa}'$. Then for all $u, w, z \in V$, $u \to w \leftarrow z$ is a v-structure of
+$\mathrm{Pa}$ (with $u \ne z$ nonadjacent parents of $w$) if and only if it is a v-structure of
+$\mathrm{Pa}'$ (Verma and Pearl, Theorem 1, the unshielded-collider part of the forward
+implication). -/
 theorem isVStructure_iff_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset V}
     (h : IsAcyclic Pa) (h' : IsAcyclic Pa')
     (hds : ∀ X Y Z, DSeparatedPa Pa X Y Z ↔ DSeparatedPa Pa' X Y Z) (u w z : V) :
@@ -328,7 +360,13 @@ theorem isVStructure_iff_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset 
     exact ⟨huz, hmem.1, hmem.2, hna⟩
 
 -- The assembled equivalence on structures (reverse: dSeparatedPa_iff_of_markovEquivalent).
-/-- Verma-Pearl Theorem 1 (arXiv:1304.1108) on structures. -/
+/-- **Verma–Pearl characterization of Markov equivalence.** Two acyclic parent-set structures on the
+same finite vertex set have the same adjacencies and v-structures if and only if they have the same
+d-separation relations for all vertex sets (structural form of Verma–Pearl, Theorem 1,
+arXiv:1304.1108).
+
+Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
+1990*, Theorem 1. -/
 theorem markovEquivalent_iff_dSeparatedPa_iff {V : Type*} [DecidableEq V] [Finite V]
     {Pa Pa' : V → Finset V} (h : IsAcyclic Pa) (h' : IsAcyclic Pa') :
     ((∀ u w, Adjacent Pa u w ↔ Adjacent Pa' u w) ∧
@@ -342,7 +380,15 @@ theorem markovEquivalent_iff_dSeparatedPa_iff {V : Type*} [DecidableEq V] [Finit
       fun u w z => isVStructure_iff_of_dSeparatedPa_iff h h' hds u w z⟩
 
 -- The same for networks, along a relabeling (reverse: BayesNet.dSeparated_iff_of_markovEquivalent)
-/-- Verma-Pearl Theorem 1 (arXiv:1304.1108) for networks, along a relabeling. -/
+/-- **Verma–Pearl characterization of Markov equivalence for Bayesian networks.** For two Bayesian
+networks on $n$ variables and a relabeling $e$ of the variables, the networks have the same
+adjacencies and the same v-structures along $e$ if and only if they have the same d-separation
+relations along $e$: $X$ and $Y$ are d-separated by $Z$ in the first network exactly when $e(X)$ and
+$e(Y)$ are d-separated by $e(Z)$ in the second.
+
+Source: T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI
+1990*, §2, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation
+formulation along a relabeling); arXiv:1304.1108. -/
 theorem BayesNet.markovEquivalent_iff_dSeparated_iff {n : ℕ} (b : BayesNet α n)
     (b' : BayesNet β n) (e : Fin n ≃ Fin n) :
     ((∀ i j, b.Adj i j ↔ b'.Adj (e i) (e j)) ∧

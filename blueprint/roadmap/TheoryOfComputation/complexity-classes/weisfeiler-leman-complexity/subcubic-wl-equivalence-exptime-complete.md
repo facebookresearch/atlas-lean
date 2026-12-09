@@ -4,19 +4,15 @@ Given binary $k\ge2$ and a pair of uncolored simple graphs encoded by their sepa
 
 On graphs without the connectivity and degree restrictions, Berkholz writes that "Regarding the classical complexity, $L^k$-equivalence as well as $C^k$-equivalence is complete for polynomial time [9], but it is an open problem whether the problems are complete for EXPTIME when $k$ is part of the input" (Section 4). Seppelt proves as his Theorem 5 that "The problem of deciding given graphs $G$ and $H$ and an integer $k \in \mathbb{N}$ whether $G$ and $H$ are $k$-WL indistinguishable is coNP-hard under polynomial-time many-one reductions", and writes that "Theorem 5 is a first step towards resolving a question posed by Berkholz [7]: Is the decision problem in Theorem 5 EXPTIME-complete?" (Section 1, p. 82:3). Lichter, Raßmann and Schweitzer prove as their Theorem 19 that "The problem of deciding, for a given pair of graphs $G$ and $H$ and a natural number $k\geq 1$, whether $G\equiv_{k\text{-}\mathrm{WL}}H$ is co-NP-hard, both over uncolored simple graphs, and over simple graphs with $4$-bounded abelian color classes" (Section 5). A 2026 preprint claims a proof of the statement: OpenAI, "Variable-dimension Weisfeiler–Leman equivalence on general and subcubic graphs", writes "Deciding joint-update k-dimensional Weisfeiler–Leman equivalence is EXPTIME-complete when the two graphs are given by explicit adjacency matrices and $k \ge 2$ is encoded in binary. The result holds even for connected simple uncolored graphs of equal positive order and maximum degree at most three" (abstract) and states as its Theorem 1.1 "Both WL-Equiv and Subcubic-WL-Equiv are EXPTIME-complete under deterministic polynomial-time many-one reductions" (Section 1).
 
+## Expansion
+
+A good expansion gives pages for connected graphs of maximum degree at most three, the joint $k$-dimensional Weisfeiler–Leman refinement, the graph and dimension encodings, and EXPTIME and polynomial-time many-one reductions in the finite multitape model, and states the upper bound and the hardness for this restricted class on their own pages, separately from the [unrestricted statement](variable-dimension-wl-equivalence-exptime-complete.md). It gives pages to the results the sources prove on unrestricted graphs, Seppelt's Theorem 5 and Lichter, Raßmann and Schweitzer's Theorem 19.
+
 ## Depends on
 
 - [Finite multitape computation and full-tape binary output](../time-and-space-classes-on-multi-tape-machines/finite-multitape-word-computations.md)
 - For each graph, the order is encoded by as many $1$ bits as the numeral has bits, a $0$ delimiter, and the binary digits of its order, least significant first; the full row-major binary matrix follows. The two encodings are concatenated, then the dimension is written using the same framing as the orders.
 - Connected positive-order subcubic inputs and exact graph-code validity.
-
-## Proof outline
-
-A plan for a statement that no refereed source proves.
-
-Demonstrate that reductions produce the restricted class without changing acceptance, and that membership is decided on all encoded words. The unrestricted language alone cannot establish hardness under this promise.
-
-- Hardness transformation with connectivity, subcubic degree and same-order guarantees, and the inherited exponential upper bound after checking those restrictions.
 
 ## Sources
 
