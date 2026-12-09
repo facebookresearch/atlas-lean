@@ -26340,6 +26340,7 @@
   "WantedExt/Biology/ReliabilityMatrixWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/ReplicatorPolynomialPersistenceWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/ReplicatorVolumeConservationWanted": {"to": "Biology/population-dynamics", "title": "Replicator dynamics"},
+  "WantedExt/Biology/ReporterDiffusionModelWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Reporter gene transcription reconstruction"},
   "WantedExt/Biology/ReporterScalingInvarianceWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Reporter gene transcription reconstruction"},
   "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/ResidualVariationIntoleranceScoreWanted": {"to": "Biology/statistical-genetics", "title": "Gene constraint scores (pLI and LOEUF)"},
