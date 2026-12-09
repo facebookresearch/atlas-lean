@@ -14,5 +14,4 @@ Reversing selected edge orientations and negating their labels gives a bijection
 
 ## Sources
 
-- [CDCLean, `GeneralGraph.lean` at `577e9d9`](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/GeneralGraph.lean#L54-L77) (signed and nowhere-zero flows); [`Basic.lean` at the same revision](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/Basic.lean#L21-L25) (the group $\Gamma=\mathbb F_2^3$).
-- Z. Dvořák, B. Mohar, and R. Šámal, [*Exponentially Many Nowhere-Zero $\mathbb Z_3$-, $\mathbb Z_4$-, and $\mathbb Z_6$-Flows*](https://doi.org/10.1007/s00493-019-3882-x), *Combinatorica*, §1 ([author version](https://arxiv.org/html/1708.09579v2#S1)): reversing an edge and changing the sign of its label preserves Kirchhoff's law.
+- Z. Dvořák, B. Mohar, and R. Šámal, [*Exponentially Many Nowhere-Zero $\mathbb Z_3$-, $\mathbb Z_4$-, and $\mathbb Z_6$-Flows*](https://doi.org/10.1007/s00493-019-3882-x), *Combinatorica* 39(6) (2019), 1237–1253, §1 ([author version](https://arxiv.org/html/1708.09579v2#S1)): reversing an edge and changing the sign of its label preserves Kirchhoff's law.

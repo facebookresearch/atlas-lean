@@ -13,6 +13,10 @@ In particular, a two-element fiber gives two different parallel ring edges, inde
 
 - [Circuits and double covers of finite loopless multigraphs](loopless-multigraph-circuit-cover.md): the underlying multigraph model with distinct edge objects.
 
+## Expansion
+
+State, with a settling source, that every finite loopless bridgeless multigraph has a rotation system, and that for every rotation system the cubic expansion is loopless, has every vertex of degree three, and is bridgeless whenever the multigraph is.
+
 ## Sources
 
-- [CDCLean, `Expansion.lean` at `577e9d9`](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/Expansion.lean#L19-L27) (rotation systems) and [the expansion construction](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/Expansion.lean#L197-L263) (half-edge vertices and separately indexed spokes and rings).
+- E. Eiben, R. Jajcay and P. Šparl, “Symmetry properties of generalized graph truncations”, *J. Combin. Theory Ser. B* 137 (2019), 291–315, <https://doi.org/10.1016/j.jctb.2019.01.002>; author copy [arXiv:1704.07165v1](https://arxiv.org/abs/1704.07165v1), §2: the generalized truncation, a related construction for regular graphs.
