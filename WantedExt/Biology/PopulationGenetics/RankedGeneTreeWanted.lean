@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeTotalRateStrictAnti
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -58,14 +59,6 @@ theorem_wanted boundaryMass_condition (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) {ℓ : ℕ} (hℓ : ℓ ∈ Icc (minimumLineages S G (e.val + 1)) n) :
     boundaryMass S G (e.val + 1) ℓ = ∑ k ∈ Icc (max ℓ (minimumLineages S G e.val)) n,
       intervalMass (epoch S e).1 G (n - k) (k - ℓ) (epoch S e).2 * boundaryMass S G e.val k
-
-/-- In finite epoch $e<n-2$ let $P$ be its populations. If
-$q+m<n$ and every block after $q+m$ prescribed mergers lies in a population of $P$, then
-$r_j=\operatorname{totalRate}(P,G,q+j)$ strictly decreases for $0\le j\le m$: whenever
-$j<k$ one has $r_k<r_j$. The last rate may be zero; when $m=0$ there is no pair to compare. -/
-theorem_wanted totalRate_strictAnti (S : DatedTree n) (G : RankedHistory n)
-    (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
-    StrictAnti fun j : Fin (m + 1) => totalRate (epoch S e).1 G (q + j.val)
 
 /-- Let $e<n-2$ be a finite epoch with populations $P$ and
 duration $t=a_{e+1}-a_e$. Assume $q+m<n$ and every lineage block after $q+m$ prescribed
