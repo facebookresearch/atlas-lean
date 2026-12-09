@@ -31859,7 +31859,6 @@
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/LeontiefInverseSmallerWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
-  "WantedExt/Economics/LocalPolynomialRegressionDiscontinuityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/LogWealthWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/LundbergStockInvestmentWanted": {"to": "Economics/actuarial-mathematics", "title": "Ruin and dividend theory"},
   "WantedExt/Economics/MarkovMultiplicativeProcessWithResetWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
