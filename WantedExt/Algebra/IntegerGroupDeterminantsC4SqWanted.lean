@@ -25,6 +25,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqParity
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqBasicMembers
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqOddMemIntegerGroupDeterminantsC4Sq
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqNormBetaGammaPrimeFactor
+public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqIntegerGroupDeterminantsTwoPowFifteen
 
 /-!
 # Integer group determinants for `C₄ × C₄` (Yamaguchi–Yamaguchi)
@@ -117,17 +118,6 @@ public theorem_wanted c4Sq_integerGroupDeterminants_four_factor_members (k l m n
         integerGroupDeterminants (Fin 4 × Fin 4) ∧
       (16 * k + 5) * (16 * l - 3) * (16 * m + 5) * (16 * n + 5) ∈
         integerGroupDeterminants (Fin 4 × Fin 4)
-
-/-- **Integer group determinants of $C_4^2$ of the form $2^{15} p (2m + 1)$.** Let $P$ be
-the set of positive primes $p \equiv 5 \pmod 8$. For every integer $m$ and every $p \in P$, the
-integer $2^{15} p (2m + 1)$ lies in the set $S(C_4^2)$ of integer group determinants of
-$C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 22 (`integers-2024-A30-lem-22`). -/
-public theorem_wanted c4Sq_integerGroupDeterminants_two_pow_fifteen (m p : ℤ)
-    (hp : p ∈ primesFiveModEight) :
-    2 ^ 15 * p * (2 * m + 1) ∈ integerGroupDeterminants (Fin 4 × Fin 4)
 
 /-- **Integer group determinants of $C_4 \times C_4$.** Let $C_4$ be the cyclic group of order
 $4$, let $S(C_4^2)$ be the set of integer group determinants of $C_4 \times C_4$, let $P$ be the

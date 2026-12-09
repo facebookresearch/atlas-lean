@@ -10,17 +10,7 @@ $$
 
 The first term measures approximation quality of $V_h$, while the second term measures the nonconforming consistency error (for example, inter-element jump residuals in the Crouzeix–Raviart element or discontinuous Galerkin methods). Unlike Strang's first lemma, which treats variational crimes inside $V_h \subset V$, the second lemma applies whenever $V_h \not\subset V$.
 
-## Depends on
-
-- [Strang's first lemma](../../strang-s-lemma/strang-first-lemma.md)
-- [Céa's lemma, infimum form](../../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
-
-## Proof depends on
-
-- [Strang's first lemma](../../strang-s-lemma/strang-first-lemma.md)
-- [Céa's lemma, infimum form](../../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
-
 ## Sources
 
-- [S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element Methods*, 3rd ed., Springer, 2008](https://doi.org/10.1007/978-0-387-75934-0), Chapter 10, Section 10.1, Lemma 10.1.7, pp. 272–273.
+- [S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element Methods*, 3rd ed., Springer, 2008](https://doi.org/10.1007/978-0-387-75934-0), Chapter 10, Section 10.1, (10.1.1) Lemma, p. 272, which states the estimate for subspaces $V$ and $V_h$ of a Hilbert space $H$; the statement above is its generalisation to a normed space $V(h)$.
 - [P. G. Ciarlet, *The Finite Element Method for Elliptic Problems*, SIAM Classics, 2002](https://doi.org/10.1137/1.9780898719208), Chapter 4, Theorem 4.2.2, p. 210.

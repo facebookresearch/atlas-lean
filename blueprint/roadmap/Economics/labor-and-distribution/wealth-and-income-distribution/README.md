@@ -36,3 +36,5 @@ Theory of the cross-sectional distribution of wealth and income: when the tails 
 - [Stationary distributions of the actual type](is-stationary-type-distribution.md)
 - [Average reset rate](reset-rate.md)
 - [Kernel and notation of the reset model](reset-model.md)
+- [Gamma](gamma.md)
+- [Stationary density](stationary-density.md)

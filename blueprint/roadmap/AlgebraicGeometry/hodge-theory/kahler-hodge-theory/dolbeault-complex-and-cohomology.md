@@ -21,12 +21,12 @@ $$H^{p,q}_{\bar\partial}(X) \xrightarrow{\;\sim\;} H^q(X, \Omega^p_X).$$
 ## Depends on
 
 - [Hermitian and Kähler manifolds](hermitian-and-kahler-manifolds.md)
-- [De Rham complex and de Rham cohomology](../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [De Rham complex and de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 
 ## Proof depends on
 
 - [Hermitian and Kähler manifolds](hermitian-and-kahler-manifolds.md)
-- [De Rham complex and de Rham cohomology](../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [De Rham complex and de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 
 ## Sources
 

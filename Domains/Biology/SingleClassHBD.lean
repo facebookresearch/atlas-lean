@@ -45,14 +45,17 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 open scoped ENNReal BigOperators
 
-/-- The two-state law with mixing coefficient ρ: mass ρ on the HBD state (`true`) and 1 − ρ on
-the non-HBD state (`false`); it is the law redrawn after a coancestry change and the stationary
-law. -/
+/-- The two-state law with mixing coefficient $\rho$: mass $\rho$ on the HBD state (`true`) and
+$1 - \rho$ on the non-HBD state (`false`). Its stationarity for `transition` is part of
+`singleClassHBD_specification`. -/
 noncomputable def stateMass (ρ : unitInterval) (s : Bool) : ℝ :=
   if s then (ρ : ℝ) else 1 - (ρ : ℝ)
 
-/-- Retain the state with probability `exp (-R * d)`; after a coancestry change,
-redraw it from `stateMass ρ`. Distances are in Morgans. -/
+/-- Transition weight for rate $R$, mixing coefficient $\rho$ and distance $d$: retain the state
+with weight $e^{-R d}$; after a coancestry change, redraw it from the two-state law `stateMass`, so
+the entry from $s$ to $t$ is $e^{-R d}\,[s = t] + (1 - e^{-R d})\,\pi_\rho(t)$ with
+$\pi_\rho(\mathtt{true}) = \rho$ and $\pi_\rho(\mathtt{false}) = 1 - \rho$. For $R > 0$ and
+$d \ge 0$ these weights are transition probabilities. Distances are in Morgans. -/
 noncomputable def transition (R : ℝ) (ρ : unitInterval) (d : ℝ) (s t : Bool) : ℝ :=
   Real.exp (-R * d) * (if s = t then 1 else 0) +
     (1 - Real.exp (-R * d)) * stateMass ρ t
@@ -64,7 +67,10 @@ noncomputable def emission {A : Type*} (p : PMF A) (s : Bool) : PMF (Sym2 A) :=
   if s then p.map (fun a => Sym2.mk a a)
   else (offspring (iidGenotype p)).map (fun g => Sym2.mk g.1 g.2)
 
-/-- Stationary-initialized hidden-path mass on `n + 1` markers and `n` gaps. -/
+/-- Hidden-path weight on $n + 1$ markers and $n$ gaps, for rate $R$ and mixing coefficient $\rho$:
+the `stateMass` of the first state times the product of the `transition` entries along the path. For
+$R > 0$ and nonnegative gaps it is the probability of the path for the chain started from
+`stateMass`. -/
 noncomputable def pathMass (n : ℕ) (d : ℕ → ℝ) (R : ℝ) (ρ : unitInterval)
     (s : Fin (n + 1) → Bool) : ℝ :=
   stateMass ρ (s 0) * ∏ j : Fin n, transition R ρ (d j) (s j.castSucc) (s j.succ)
@@ -85,8 +91,8 @@ noncomputable def likelihood {A : Type*} (n : ℕ) (d : ℕ → ℝ) (R : ℝ)
     (ρ : unitInterval) (p : ℕ → PMF A) (g : ℕ → Sym2 A) : ℝ :=
   ∑ t : Bool, forward d R ρ p g n t
 
-/-- The parameter set {(R, ρ) : R > 0, 0 < ρ < 1} over which the likelihood is maximised
-numerically. -/
+/-- The parameter domain for likelihood fitting: pairs of a rate $R > 0$ and a mixing coefficient
+$0 < \rho < 1$. -/
 def fittingDomain : Set (ℝ × unitInterval) :=
   {θ | 0 < θ.1 ∧ 0 < (θ.2 : ℝ) ∧ (θ.2 : ℝ) < 1}
 
@@ -97,14 +103,20 @@ noncomputable def likelihoodFits {A : Type*} (n : ℕ) (d : ℕ → ℝ)
   {θ | θ ∈ fittingDomain ∧ ∀ η ∈ fittingDomain,
     likelihood n d η.1 η.2 p g ≤ likelihood n d θ.1 θ.2 p g}
 
-/-- Positive number of elementary HBD segments before the first non-HBD redraw.
-Mathlib's geometric law counts failures, so it is shifted by one. -/
+/-- For the mixing coefficient $\rho$, the pushforward by the successor map of Mathlib's geometric
+law `geometricMeasure` with parameter $1 - \rho$; that law counts failures, so it is shifted by one.
+For $\rho < 1$ it is the law of the positive number of elementary HBD segments before the first
+non-HBD redraw. -/
 noncomputable def segmentCount (ρ : unitInterval) : Measure ℕ :=
   Measure.map Nat.succ (geometricMeasure (unitInterval.symm ρ))
 
-/-- A maximal HBD tract is a geometric number of independent exponential
-coancestry segments, independent also of the redraws. Lengths are in Morgans;
-these are untruncated tracts, before censoring at chromosome boundaries. -/
+/-- For rate $R$ and mixing coefficient $\rho$, the corresponding mixture of sums: over $k$, the
+mass at $k$ of `geometricMeasure` with parameter $1 - \rho$ times the law of the sum of $k + 1$
+independent draws from the exponential law `expMeasure` of rate $R$. Conditional on count $k + 1$,
+the tract model uses the sum of $k + 1$ independent rate-$R$ exponential lengths. For $\rho < 1$ and
+$R > 0$ it is the law of a maximal HBD tract, a positive geometric number of exponential coancestry
+segments. Lengths are in Morgans; these are untruncated tracts, before censoring at chromosome
+boundaries. -/
 noncomputable def tractLaw (R : ℝ) (ρ : unitInterval) : Measure ℝ :=
   Measure.sum fun k : ℕ => (geometricMeasure (unitInterval.symm ρ) {k}) •
     Measure.map (fun x : Fin (k + 1) → ℝ => ∑ i, x i)
@@ -529,14 +541,12 @@ alleles form a finite nonempty type and each marker has a normalized law `p`.
 Given the hidden states, marker emissions are independent, as expressed by
 the product in the observation-law clause.
 
-Under the continuous coancestry renewal interpretation, elementary lengths
-are independent exponentials of rate `R`, independently of state redraws.
-Their mean is `1 / R`; the number of consecutive HBD segments is positive
-geometric with success probability `1 - ρ`. Their sum, an untruncated IBD
-tract, is exponential of rate `R * (1 - ρ)` and has mean `1 / (R * (1 - ρ))`.
-The forward algorithm equals the observed likelihood obtained by summing over
-hidden paths. Numerical fitting maximizes this objective on `fittingDomain`,
-as specified by `likelihoodFits`; no optimizer or maximum-existence claim is made.
+Conditional on a count of `k + 1` segments, the tract model uses the sum of
+`k + 1` independent rate-`R` exponential lengths. Their mean is `1 / R`; the
+number of consecutive HBD segments is positive geometric with success
+probability `1 - ρ`. Their sum, an untruncated IBD tract, is exponential of rate
+`R * (1 - ρ)` and has mean `1 / (R * (1 - ρ))`. The forward algorithm equals the
+observed likelihood obtained by summing over hidden paths.
 
 Source: T. Druet and M. Gautier, "A hidden Markov model to estimate
 homozygous-by-descent probabilities associated with nested layers of ancestors",

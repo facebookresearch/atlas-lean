@@ -22,5 +22,5 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 
 ## Related topics
 
-- [Riemannian and Finsler geometry](../../../../Geometry/riemannian-geometry/README.md)
-- [Chern–Weil theory and characteristic classes](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/README.md)
+- [Riemannian and Finsler geometry](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/README.md)
+- [Chern–Weil theory and characteristic classes](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/README.md)
