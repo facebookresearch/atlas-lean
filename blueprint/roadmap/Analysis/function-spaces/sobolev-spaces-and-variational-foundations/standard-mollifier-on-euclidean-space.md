@@ -16,11 +16,13 @@ $$
 u_\varepsilon(x) = (\eta_\varepsilon * u)(x) = \int_U \eta_\varepsilon(x - y) u(y)\,dy = \int_{B(0,\varepsilon)} \eta_\varepsilon(y) u(x - y)\,dy.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
