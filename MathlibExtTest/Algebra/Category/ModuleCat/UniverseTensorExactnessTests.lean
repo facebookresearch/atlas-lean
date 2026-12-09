@@ -93,4 +93,83 @@ example :
       (tensorIso.{0, 1} ℤ M M).hom ≫ (toOriginal.{0, 1} ℤ).map (twice ⊗ₘ 𝟙 M) :=
   tensorIso_naturality ℤ twice (𝟙 M)
 
+/- The higher coefficient universe also contains nonflat integral modules.
+The colimit-preserving left tensor functor must not be mistaken for a functor
+preserving injections: tensoring the injective doubling map kills a detected
+nonzero tensor with a characteristic-two coefficient. -/
+
+private abbrev Torsion := ULift.{1} (ZMod 2)
+
+private def torsionLifted : ModuleCat.{1} S := by
+  letI : Module S Torsion :=
+    Module.compHom Torsion (ULift.ringEquiv : S ≃+* ℤ).toRingHom
+  exact ModuleCat.of S Torsion
+
+private abbrev T₀ : Modules.{0, 1} ℤ := (toOriginal.{0, 1} ℤ).obj torsionLifted
+private def torsionOne : T₀ := ULift.up (1 : ZMod 2)
+private def integerOne : M₀ := ULift.up (1 : ℤ)
+private def torsionWord : T₀ ⊗[ℤ] M₀ := torsionOne ⊗ₜ[ℤ] integerOne
+
+private def torsionDown : T₀ →ₗ[ℤ] ZMod 2 where
+  toFun x := x.down
+  map_add' _ _ := rfl
+  map_smul' r x := by
+    change (r • x.down : ZMod 2) = r • x.down
+    rfl
+
+private def torsionDetector : T₀ ⊗[ℤ] M₀ →ₗ[ℤ] ZMod 2 :=
+  (TensorProduct.rid ℤ (ZMod 2)).toLinearMap.comp (TensorProduct.map torsionDown down)
+
+private lemma torsionDetector_word : torsionDetector torsionWord = 1 := by
+  change (TensorProduct.rid ℤ (ZMod 2))
+    (TensorProduct.map torsionDown down (torsionOne ⊗ₜ[ℤ] integerOne)) = 1
+  rw [TensorProduct.map_tmul, TensorProduct.rid_tmul]
+  change (1 : ℤ) • (1 : ZMod 2) = 1
+  exact one_smul ℤ (1 : ZMod 2)
+
+private lemma torsionWord_ne_zero : torsionWord ≠ 0 := by
+  intro h
+  have hd := congrArg torsionDetector h
+  have hz : (1 : ZMod 2) = 0 :=
+    torsionDetector_word.symm.trans (hd.trans torsionDetector.map_zero)
+  exact (by decide : (1 : ZMod 2) ≠ 0) hz
+
+private lemma doubling_injective :
+    Function.Injective ((toOriginal.{0, 1} ℤ).map twice).hom := by
+  intro x y h
+  apply ULift.ext
+  have hd := congrArg (fun z : M₀ => z.down) h
+  change (2 : ℤ) * x.down = 2 * y.down at hd
+  exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) hd
+
+private lemma tensor_doubling_word :
+    ((tensorLeft T₀).map ((toOriginal.{0, 1} ℤ).map twice)).hom torsionWord = 0 := by
+  change (TensorProduct.map LinearMap.id ((toOriginal.{0, 1} ℤ).map twice).hom)
+    (torsionOne ⊗ₜ[ℤ] integerOne) = 0
+  rw [TensorProduct.map_tmul]
+  change torsionOne ⊗ₜ[ℤ] (integerOne + integerOne) = 0
+  rw [TensorProduct.tmul_add, ← TensorProduct.add_tmul]
+  have ht : torsionOne + torsionOne = 0 := by
+    apply ULift.ext
+    change (1 + 1 : ZMod 2) = 0
+    decide
+  rw [ht, TensorProduct.zero_tmul]
+
+example : PreservesColimits (tensorLeft T₀) := inferInstance
+
+example : Function.Injective ((toOriginal.{0, 1} ℤ).map twice).hom := doubling_injective
+
+example : torsionWord ≠ 0 := torsionWord_ne_zero
+
+example :
+    ((tensorLeft T₀).map ((toOriginal.{0, 1} ℤ).map twice)).hom torsionWord = 0 :=
+  tensor_doubling_word
+
+example : ¬ Function.Injective
+    ((tensorLeft T₀).map ((toOriginal.{0, 1} ℤ).map twice)).hom := by
+  intro hinj
+  have hzero :=
+    ((tensorLeft T₀).map ((toOriginal.{0, 1} ℤ).map twice)).hom.map_zero
+  exact torsionWord_ne_zero (hinj (tensor_doubling_word.trans hzero.symm))
+
 end UniverseTensorExactnessTests
