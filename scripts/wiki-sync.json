@@ -191990,7 +191990,7 @@
 "WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted.backwardBifurcation_bistableParams": "138d4cbc54fcffdf",
 "WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted.exists_unique_solution": "847ac3c6fca13dd7",
 "WantedExt.Biology.Epidemiology.LogisticDelayEpidemicWanted.positivity_boundedness_and_characteristic_roots": "2f6118c8bac89a39",
-"WantedExt.Biology.Epidemiology.LogisticSIRDoubleZeroBifurcationWanted.double_zero_bifurcation": "4d130a45948e1e1d",
+"WantedExt.Biology.Epidemiology.LogisticSIRDoubleZeroBifurcationWanted.double_zero_bifurcation": "3dba383b11224c0f",
 "WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params": "a3fc54969efb019a",
 "WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params.R₀": "2e9bee49f4640c6b",
 "WantedExt.Biology.Epidemiology.LogisticSIRThresholdBelyakovWanted.Params.diseaseFreeEq": "9f974ea7b3afb18e",

@@ -1,45 +1,37 @@
 # Double-zero bifurcation of the SIR model with logistic susceptibles and constant vaccination
 
-**Model.** Let $A, \beta, m, \mu, d, g > 0$ (carrying capacity of susceptibles, transmission rate, birth rate, natural death rate, disease-induced death rate, recovery rate), let $p \ge 0$ be the proportion of newborns successfully vaccinated, and put $\sigma = \mu + d$. Susceptibles grow logistically and a constant vaccination flux $pm$ is removed from them. Since the recovered class decouples, the dynamics reduce to
+**Model.** Let $A, \beta, m, \mu, d, g > 0$ (carrying capacity of susceptibles, transmission rate, birth rate, natural death rate, disease-induced death rate, recovery rate), put $\sigma = \mu + d$ and $\mathcal{R}_0 = A\beta/(\sigma+g)$. The bifurcation parameters are $r > 0$ and $p \ge 0$, the proportion of newborns successfully vaccinated; $r$ keeps $A, \beta, m$ fixed and sets the removal rate to $c_r = A\beta/r$, so that $c_r = \sigma + g$ at $r = \mathcal{R}_0$. The reduced system is
 
-$$\dot S = S(A - S) - \beta I S - p m, \qquad \dot I = \beta I S - (\sigma + g) I,$$
+$$\dot S = S(A - S) - \beta I S - p m, \qquad \dot I = \beta I S - c_r I,$$
 
-on $(S, I) \in [0,\infty)^2$, extended by $\dot S = 0$, $\dot I = -(\sigma+g) I$ on the line $S = 0$. The basic reproduction number (computed at $p = 0$) is
+on $(S, I) \in [0,\infty)^2$, extended by $\dot S = 0$, $\dot I = -c_r I$ on the line $S = 0$; at $(r, p) = (\mathcal{R}_0, 0)$ its field, Jacobian and endemic equilibrium are those of the model without vaccination. A trajectory is a continuous map $x : [0,\infty) \to [0,\infty)^2$ that satisfies the integral equation of the extended field. Write
 
-$$\mathcal{R}_0 = \frac{A\beta}{\sigma + g}.$$
+$$p_{SN} = \frac{A^2}{4m},\quad p_T(r) = \frac{A^2}{m}\frac{r-1}{r^2},\quad p_H(r) = \frac{A^2}{m r^2},\quad p_B(r) = \frac{\big(-2\beta + 1 + 2\sqrt{\beta(r+\beta-2)}\big)A^2}{m r^2},$$
 
-**Invariant region.** The set $\mathcal{M} = \{(S,I) : 0 \le S \le A,\ 0 \le S + I \le A(\sigma+g+A)/(\sigma+g)\}$ is positively invariant.
+$E_0^p = \big(\tfrac{A - \sqrt{A^2-4pm}}{2}, 0\big)$, $E_1^p = \big(\tfrac{A + \sqrt{A^2-4pm}}{2}, 0\big)$, $E_2 = \big(\tfrac{c_r}{\beta}, \tfrac{-pm\beta^2 + A c_r \beta - c_r^2}{\beta^2 c_r}\big)$, and $J$ for the Jacobian of the field at $E_2$ (at the given $r$ and $p$).
 
-**Equilibria.** For $p \le A^2/(4m)$ there are two disease-free equilibria and, formally, one endemic equilibrium:
+**Theorem (double-zero bifurcation diagram).** For all such $A, \beta, m, \mu, d, g$:
 
-$$E_0^p = \Big(\tfrac{A - \sqrt{A^2 - 4pm}}{2}, 0\Big), \quad E_1^p = \Big(\tfrac{A + \sqrt{A^2 - 4pm}}{2}, 0\Big), \quad E_2^p = \Big(\tfrac{\sigma+g}{\beta}, \tfrac{-pm\beta^2 + A(\sigma+g)\beta - (\sigma+g)^2}{\beta^2(\sigma+g)}\Big).$$
+1. For every $r > 0$ and $p \ge 0$ the extended field has a unique semiflow of trajectories on $[0,\infty)^2$, and the region $\{(S, I) \in [0,\infty)^2 : S \le A,\ S + I \le A(c_r + A)/c_r\}$ is positively invariant under it.
+2. For every $r > 0$ and $p \ge 0$, the zeros of the field are exactly $E_2$ and, when $p \le p_{SN}$, $E_0^p$ and $E_1^p$; $E_2$ lies in the open quadrant exactly when $r > 1$ and $p < p_T(r)$; and the zeros of the extended field in $[0,\infty)^2$ are $(0, 0)$ and the zeros of the field with $S > 0$.
+3. At $(r, p) = (2, p_{SN})$, $E_2 = (A/2, 0)$ and $J$ is a nonzero nilpotent matrix with characteristic polynomial $X^2$.
+4. At $r = 2$: for $0 \le p < p_{SN}$, $E_0^p \ne E_1^p$ and both are zeros of the field; at $p = p_{SN}$ both equal $(A/2, 0)$; and at $(S, I, p) = (A/2, 0, p_{SN})$ the $\dot S$-component has derivative $-m$ in $p$ and second derivative $-2$ in $S$. For every $r > 0$ and $p > p_{SN}$ there is no zero $(S, 0)$ with $S > 0$.
+5. At $(r, p) = (1, 0)$, $E_2 = E_1^0$; for $p = 0$ and $r$ slightly below $1$, $E_2$ is a saddle and $E_1^0$ a stable node, and for $r$ slightly above $1$, $E_2$ is a stable node and $E_1^0$ a saddle. For $1 < r < 2$, $E_2 = E_1^p$ at $p = p_T(r)$; for $p$ slightly below $p_T(r)$, $E_2$ is a stable node and $E_1^p$ a saddle, and slightly above, $E_2$ is a saddle and $E_1^p$ a stable node. For $r > 2$, $E_2 = E_0^p$ at $p = p_T(r)$; for $p$ slightly below $p_T(r)$, $E_2$ is an unstable node and $E_0^p$ a saddle, and slightly above, $E_2$ is a saddle and $E_0^p$ an unstable node.
+6. For $r > 0$ with $\beta(r + \beta - 2) > 0$, the discriminant $(\operatorname{tr} J)^2 - 4\det J$ vanishes at $p = p_B(r)$; for $p$ slightly below $p_B(r)$ it is negative and the eigenvalues of $J$ are non-real, and slightly above it is positive and they are real.
+7. For every $r_0 > 2$, with $p = p_H(r_0)$ fixed: at $r = r_0$, $\operatorname{tr} J = 0 < \det J$, and $\operatorname{tr} J$ has derivative $2A/r_0^2$ in $r$ and $m r_0/A$ in $p$; for $r$ slightly below $r_0$, $E_2$ is a stable focus and the field has a nonconstant periodic orbit in the open quadrant along which the integral of the trace of the Jacobian over one period is positive, and these orbits lie within any given distance of $E_2$ once $r$ is close enough to $r_0$; for $r$ slightly above $r_0$, $E_2$ is an unstable focus.
+8. For every $r > 0$, at $p = p_H(r)$, $\operatorname{tr} J = 0$ and $\det J = c_r^2(r-2)/\beta$; for $1 < r < 2$ the $I$-coordinate of $E_2$ is then negative and $E_2$ is a saddle.
+9. $p_T(r) < p_{SN}$ for $r > 1$, $r \ne 2$; $p_T(2) = p_H(2) = p_B(2) = p_{SN}$; and $p_H(r) < p_T(r) < p_{SN}$ for $r > 2$.
+10. There is a nonempty open set of parameters $(r, p)$ with $r > 2$ and $0 < p < p_H(r)$ at which the initial states in the invariant region whose $I$-coordinate stays eventually above some positive constant form a measurable set of positive Lebesgue measure; and there is such a nonempty open set at which, moreover, the basin of $E_2$ is a bounded, open, connected subset of the invariant region containing $E_2$ whose boundary is a nonconstant periodic orbit in the open quadrant along which the integral of the trace of the Jacobian over one period is positive.
+11. For $0 < r < 1$ and every $p \ge 0$, $I(t) \to 0$ from every initial state in $[0,\infty)^2$.
 
-**Theorem (codimension-two organizing centre).** In the parameter plane $(\mathcal{R}_0, p)$, the endemic equilibrium $E_2^p$ undergoes a double-zero bifurcation at
+The source does not prove the well-posedness in item 1, the derivative values in items 4 and 7, the types of $E_2$ outside the open quadrant in items 5 and 8, the node classifications where it says sink or source, the positive integral in items 7 and 10 (it says unstable periodic solution), the determinant value in item 8, the basin identification in item 10, or item 11.
 
-$$(\mathcal{R}_0^\star, p^\star) = \Big(2, \frac{A^2}{4m}\Big),$$
+## Remarks
 
-where the Jacobian at $E_2^p$ is nilpotent with a double zero eigenvalue. The following curves pass through this point; all but the heteroclinic-cycle curve are derived analytically, and that one is only located numerically:
+The source's claims beyond the statement above.
 
-- saddle-node curve $\mathbf{SN}$: $p = A^2/(4m)$;
-- transcritical curve $\mathbf{T}$: $p = \dfrac{A^2}{m}\dfrac{\mathcal{R}_0 - 1}{\mathcal{R}_0^2}$;
-- Belyakov transition curve $\mathbf{B_t}$ (eigenvalues of the Jacobian at $E_2^p$ change between real and non-real): $p = \dfrac{\big(-2\beta + 1 + 2\sqrt{\beta(\mathcal{R}_0 + \beta - 2)}\big)A^2}{m\mathcal{R}_0^2}$ (defined for $\beta(\mathcal{R}_0 + \beta - 2) > 0$);
-- heteroclinic-cycle curve (located numerically, not proved): for $A = 1.1$, $\beta = 1.3$, $m = 0.35$ the source fits thirteen computed points by $p \approx 4.495\,\mathcal{R}_0^{-2.313} - 0.039$;
-- Hopf curve $\mathbf{H}$: $p = \dfrac{A^2}{m\mathcal{R}_0^2}$, $\mathcal{R}_0 \ge 2$.
-
-On the Hopf curve with $\mathcal{R}_0 > 2$ (where $p_H < p_T$), the equilibrium $E_2^p$ undergoes a **subcritical** Hopf bifurcation, producing an unstable periodic orbit as $\mathcal{R}_0$ increases. Writing $p_{SN}, p_T, p_H$ for the right-hand sides of the $\mathbf{SN}$, $\mathbf{T}$ and $\mathbf{H}$ curves, one has $p_T(\mathcal{R}_0) < p_{SN}(\mathcal{R}_0)$ for $\mathcal{R}_0 > 1$, $\mathcal{R}_0 \ne 2$; all three coincide at $\mathcal{R}_0 = 2$; and $p_H < p_T < p_{SN}$ for $\mathcal{R}_0 > 2$.
-
-Theorem A of the source prints $\mathbf{H}$ as the set of all $(\mathcal{R}_0, p) \in (\mathbb{R}_0^+)^2$ with $p = A^2/(m\mathcal{R}_0^2)$, and its Lemma 8 reads "If $p = p_H(\mathcal{R}_0)$, then $E_2^p$ undergoes a subcritical Hopf bifurcation [...]", with no restriction on $\mathcal{R}_0$. Where the source defines $p_H$, however, it takes $[2, +\infty[$ as its domain, and this page keeps that restriction. For $1 < \mathcal{R}_0 < 2$ the point $p = p_H(\mathcal{R}_0)$ lies above $p_T(\mathcal{R}_0)$, so the $I$-coordinate of $E_2^p$ is negative, and the Jacobian at $E_2^p$ has zero trace and determinant $(\sigma+g)^2(\mathcal{R}_0 - 2)/\beta < 0$: $E_2^p$ is a saddle there, not a Hopf point.
-
-**Consequence.** There are open regions of the $(\mathcal{R}_0, p)$ plane in which the disease persists on a set of initial conditions of positive measure, including a region where an unstable limit cycle born at the Hopf curve bounds the basin of the endemic equilibrium; in the source's high-vaccination regions F, G and H the disease disappears for almost all initial conditions, but mainly because the carrying capacity $A$ is small, not because of the vaccination.
-
-## Expansion
-
-At $(\mathcal{R}_0, p) = (2, A^2/(4m))$ one has $pm\beta^2 = (\sigma+g)^2$, so the trace of the Jacobian at $E_2^p$ vanishes, and the lower-left entry $(-pm\beta^2 + A(\sigma+g)\beta - (\sigma+g)^2)/(\beta(\sigma+g))$ also vanishes; the Jacobian becomes $\begin{pmatrix} 0 & -(\sigma+g) \\ 0 & 0 \end{pmatrix}$. Instead of checking the normal-form nondegeneracy conditions, the authors verify analytically each codimension-one curve through this point: $E_0^p$ and $E_1^p$ collide when $A^2 = 4pm$ (saddle-node); $E_2^p$ crosses $E_0^p$ or $E_1^p$ when its $I$-coordinate vanishes (transcritical); the trace vanishes when $pm\beta^2 = (\sigma+g)^2$, i.e. $p = A^2/(m\mathcal{R}_0^2)$, and the real part of the eigenvalues has derivative $A/(2\mathcal{R}_0^2) \ne 0$ in $\mathcal{R}_0$ there (Hopf). The heteroclinic curve connecting the saddles $E_0^p$ and $E_1^p$ is located numerically at thirteen parameter points and fitted by $y = a x^b + c$.
-
-Statement prerequisites:
-
-- [Threshold and Belyakov transition of the logistic SIR model without vaccination](threshold-and-belyakov-transition-of-the-logistic-sir-model-without-vaccination.md)
-- [Solution of the Kermack–McKendrick SIR system](../kermack-mckendrick-sir-model/is-solution.md)
+- "In the regions F, G and H, the high vaccination does not play a major role in the elimination of the disease because the carrying capacity $A$ is small compared with the number of *Infected* individuals that are being generated." (Section 4.3)
+- "F and G: The equilibrium $E_{2}^{p}$ is unstable and all initial conditions are in a region conducive to the disappearance of the disease." and "H: No endemic equilibria exist. The equilibria $E_{0}^{p}$ and $E_{1}^{p}$ repel Lebesgue almost all trajectories towards the origin." (Section 7, simulations of Figure 5 with $A = 1.1$, $\beta = 1.3$, $m = \sigma = g = 0.35$)
 
 ## Sources
 
