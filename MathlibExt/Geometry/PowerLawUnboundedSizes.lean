@@ -20,7 +20,7 @@ unboundedness of the set, and the quotient identity for real powers of a positiv
 
 ## Main results
 
-* `WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes`,
+* `MathlibExt.Geometry.PowerLawUnboundedSizes.powerLawBoundsAlongUnboundedSizes`,
   declared in this module, gives arbitrarily large strict witnesses and rules out an
   eventual upper bound.
 
@@ -36,7 +36,6 @@ namespace MathlibExt.Geometry.PowerLawUnboundedSizes
 /-- On an unbounded set of positive natural numbers, a uniform positive lower bound of
 exponent `b` exceeds every positive multiple of exponent `a < b` at arbitrarily large
 members. Consequently, no positive multiple of exponent `a` is an eventual upper bound.
-This is an unproved claim.
 
 Source: ATLAS, "Power-law bounds along unbounded sizes"; the mathlib Community,
 [`tendsto_rpow_atTop`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean#L30-L39)
