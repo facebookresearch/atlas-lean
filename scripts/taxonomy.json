@@ -28418,7 +28418,7 @@
   "WantedExt/ComputerScience/AsynchronousStochasticApproximationBoundednessWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Temporal-difference learning"},
   "WantedExt/ComputerScience/AttackerKnowledgeWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
   "WantedExt/ComputerScience/AttentionNadarayaWatsonWanted": {"to": "ComputerScience/machine-learning/attention-and-low-rank-adaptation", "title": "In-context learning theory"},
-  "WantedExt/ComputerScience/AuthenticatedEncryptionWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric encryption security notions"},
+  "WantedExt/ComputerScience/AuthenticatedEncryptionWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric Encryption Security Notions"},
   "WantedExt/ComputerScience/AutomataTraceInclusionWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Completeness of simulation methods"},
   "WantedExt/ComputerScience/AuxiliaryVariablesOfParallelProgramWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/BANLogicWanted": {"to": "ComputerScience/computer-security", "title": "Symbolic protocol analysis"},
