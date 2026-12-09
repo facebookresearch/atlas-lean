@@ -2777,6 +2777,7 @@
   "WantedExt/Physics/MeanAbsorbedDoseWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/MilneEddingtonResidualIntensityWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/MinimumEffortInterceptWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Minimum-effort intercept guidance is proportional navigation"},
+  "WantedExt/Physics/MinimumImageCutoffWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Interatomic pair potentials"},
   "WantedExt/Physics/MinkowskiConformalCompactificationWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Conformal compactification of Minkowski space"},
   "WantedExt/Physics/MomentumFluxBulkCenteredWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma"},
   "WantedExt/Physics/MottVariableRangeHoppingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
