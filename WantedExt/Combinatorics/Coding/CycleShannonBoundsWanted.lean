@@ -22,7 +22,6 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNine
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
-public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026Construction
 
 /-!
 # Known cycle-capacity construction and rate requests
@@ -42,8 +41,7 @@ lower bound `bpz2026CycleNineteenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`. The
 Itty–Rosin–Carstensen–Reichman lower bound `ittyRosinCarstensenReichman2026LowerBound` is proved
 in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound`.
-`ittyRosinCarstensenReichman2026Construction` is proved in
-`MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026Construction`.
+`ittyRosinCarstensenReichman2026Construction` is proved in the same module.
 `bpz2026CycleSevenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
