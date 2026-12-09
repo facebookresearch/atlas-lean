@@ -166,6 +166,16 @@ private theorem integrable_loss_comp {K : Set E} {ℓ : E → 𝒵 → ℝ}
   rw [Real.norm_eq_abs]
   exact (hbd _ (hvK ω) _).trans (le_abs_self M)
 
+omit [NormedAddCommGroup E] [BorelSpace E] [SecondCountableTopology E] in
+/-- For a jointly measurable loss with `|ℓ w z| ≤ M` for all `w ∈ K`, the loss
+`z ↦ ℓ v z` of a fixed predictor `v ∈ K` is integrable under a probability measure. -/
+private theorem integrable_loss_of_mem {ν : Measure 𝒵} [IsProbabilityMeasure ν]
+    {K : Set E} {ℓ : E → 𝒵 → ℝ} (hℓ : Measurable (Function.uncurry ℓ)) {M : ℝ}
+    (hbd : ∀ w ∈ K, ∀ z, |ℓ w z| ≤ M) {v : E} (hv : v ∈ K) :
+    Integrable (fun z => ℓ v z) ν :=
+  integrable_loss_comp (v := fun _ => v) (ζ := id) hℓ hbd (fun _ => hv)
+    measurable_const measurable_id
+
 /-- The uniform weights over `T` rounds sum to one. -/
 private theorem sum_inv_range {T : ℕ} (hT : 0 < T) :
     ∑ _ ∈ Finset.range T, (T : ℝ)⁻¹ = 1 := by
@@ -201,31 +211,18 @@ private theorem risk_average_le [NormedSpace ℝ E] {ν : Measure 𝒵}
       (sum_inv_range hT) (fun t _ => hwK t ω)
     rw [Finset.smul_sum]
     simpa only [smul_eq_mul] using h
-  have hmeas : ∀ (v : E), Measurable fun z => ℓ v z :=
-    fun v => hℓ.comp (measurable_const.prodMk measurable_id)
-  have hint1 : Integrable (fun z => ℓ ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω) z) ν := by
-    apply Integrable.of_bound (hmeas _).aestronglyMeasurable |M|
-    filter_upwards with z
-    rw [Real.norm_eq_abs]
-    exact (hbd _ (average_mem hK hwK hT ω) z).trans (le_abs_self M)
+  have hint1 : Integrable (fun z => ℓ ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω) z) ν :=
+    integrable_loss_of_mem hℓ hbd (average_mem hK hwK hT ω)
+  have hloss : ∀ t, Integrable (fun z => ℓ (w t ω) z) ν :=
+    fun t => integrable_loss_of_mem hℓ hbd (hwK t ω)
   have hint2 : Integrable
-      (fun z => ∑ t ∈ Finset.range T, (T : ℝ)⁻¹ * ℓ (w t ω) z) ν := by
-    apply integrable_finsetSum _ (fun t _ => ?_)
-    apply Integrable.const_mul _ (T : ℝ)⁻¹
-    apply Integrable.of_bound (hmeas _).aestronglyMeasurable |M|
-    filter_upwards with z
-    rw [Real.norm_eq_abs]
-    exact (hbd _ (hwK t ω) z).trans (le_abs_self M)
+      (fun z => ∑ t ∈ Finset.range T, (T : ℝ)⁻¹ * ℓ (w t ω) z) ν :=
+    integrable_finsetSum _ (fun t _ => (hloss t).const_mul _)
   calc risk ℓ ν ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω)
         = ∫ z, ℓ ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, w t ω) z ∂ν := rfl
       _ ≤ ∫ z, (∑ t ∈ Finset.range T, (T : ℝ)⁻¹ * ℓ (w t ω) z) ∂ν :=
           integral_mono_ae hint1 hint2 (ae_of_all ν hpt)
       _ = ∑ t ∈ Finset.range T, (T : ℝ)⁻¹ * risk ℓ ν (w t ω) := by
-          have hloss : ∀ t, Integrable (fun z => ℓ (w t ω) z) ν := fun t => by
-            apply Integrable.of_bound (hmeas _).aestronglyMeasurable |M|
-            filter_upwards with z
-            rw [Real.norm_eq_abs]
-            exact (hbd _ (hwK t ω) z).trans (le_abs_self M)
           rw [integral_finsetSum _ (fun t _ => (hloss t).const_mul _)]
           apply Finset.sum_congr rfl
           intro t _
@@ -537,14 +534,7 @@ theorem integral_risk_ogd_average_le {ν : Measure 𝒵} [IsProbabilityMeasure �
     (fun t => ogdIter_measurable_past (η := D / (G * √T)) hproj hg t) hu hT
     (fun ω => ogdIter_regret_le hproj hprojK hu hprojstar hsub hG hD hgb hx0
       hdist hT ω)
-  have hRT : G * D * √(T : ℝ) / T = G * D / √(T : ℝ) := by
-    set s : ℝ := √(T : ℝ) with hsdef
-    have e2 : (T : ℝ) = s * s := by
-      rw [hsdef]
-      exact (Real.mul_self_sqrt (Nat.cast_nonneg T)).symm
-    rw [e2]
-    field_simp
-  rwa [hRT] at h
+  rwa [mul_div_assoc, Real.sqrt_div_self', mul_one_div] at h
 
 end OGDExpectation
 
@@ -564,30 +554,11 @@ private theorem condExp_loss_eq_risk {ν : Measure 𝒵} [IsProbabilityMeasure �
       =ᵐ[μ] fun ω => risk ℓ ν (X ω).val := by
   classical
   have hXm0 : Measurable X := measurable_of_past hZ t hXm
-  have hf : Integrable (fun ω => ℓ (X ω).val (Z t ω)) μ := by
-    apply Integrable.of_bound
-      (hℓ.comp (hXm0.subtype_coe.prodMk (hZ t))).aestronglyMeasurable |M|
-    filter_upwards with ω
-    rw [Real.norm_eq_abs]
-    exact (hbd _ (X ω).property _).trans (le_abs_self M)
-  have hgbound : ∀ ω, ‖risk ℓ ν (X ω).val‖ ≤ |M| := by
-    intro ω
-    have h : ∀ᵐ z ∂ν, ‖ℓ (X ω).val z‖ ≤ |M| := by
-      filter_upwards with z
-      rw [Real.norm_eq_abs]
-      exact (hbd _ (X ω).property z).trans (le_abs_self M)
-    have hle := norm_integral_le_of_norm_le_const (μ := ν)
-      (f := fun z => ℓ (X ω).val z) h
-    rw [probReal_univ, mul_one] at hle
-    exact hle
-  have hgM : AEStronglyMeasurable (fun ω => risk ℓ ν (X ω).val) μ :=
-    ((measurable_risk hℓ).comp hXm0.subtype_coe).aestronglyMeasurable
+  have hf : Integrable (fun ω => ℓ (X ω).val (Z t ω)) μ :=
+    integrable_loss_comp hℓ hbd (fun ω => (X ω).property) hXm0.subtype_coe (hZ t)
   have hg_int : ∀ s, MeasurableSet[pastSigma Z t] s → μ s < ⊤ →
-      IntegrableOn (fun ω => risk ℓ ν (X ω).val) s μ := by
-    intro s _ _
-    apply Integrable.of_bound hgM.restrict |M|
-    filter_upwards with ω
-    exact hgbound ω
+      IntegrableOn (fun ω => risk ℓ ν (X ω).val) s μ := fun _ _ _ =>
+    (integrable_risk_comp hℓ hbd (fun ω => (X ω).property) hXm0.subtype_coe).integrableOn
   have hg_eq : ∀ s, MeasurableSet[pastSigma Z t] s → μ s < ⊤ →
       ∫ x in s, risk ℓ ν (X x).val ∂μ
         = ∫ x in s, ℓ (X x).val (Z t x) ∂μ := by
@@ -912,14 +883,6 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
         h.neg
       have h3 : μ[Zneg j | ℱ i] =ᵐ[μ] Zneg i := hneg.trans h2
       exact h3
-  have hint_fixed : ∀ v ∈ K, Integrable (fun z => ℓ v z) ν := by
-    intro v hv
-    apply Integrable.of_bound
-      (hℓ.comp ((measurable_const : Measurable fun _ : 𝒵 => v).prodMk
-        measurable_id)).aestronglyMeasurable (|a| ⊔ |b|)
-    filter_upwards with z
-    rw [Real.norm_eq_abs]
-    exact hbd v hv z
   have hriskIcc : ∀ v ∈ K, risk ℓ ν v ∈ Set.Icc a b := by
     intro v hv
     rw [Set.mem_Icc]
@@ -928,14 +891,16 @@ theorem measureReal_risk_average_gt_le {ν : Measure 𝒵} [IsProbabilityMeasure
         rw [integral_const, probReal_univ, one_smul]
       rw [← h1]
       change ∫ _, a ∂ν ≤ ∫ z, ℓ v z ∂ν
-      apply integral_mono_ae (integrable_const a) (hint_fixed v hv)
+      apply integral_mono_ae (integrable_const a)
+        (integrable_loss_of_mem hℓ hbd hv)
       filter_upwards with z
       exact (Set.mem_Icc.mp (hIcc v hv z)).1
     · have h1 : ∫ _ : 𝒵, b ∂ν = b := by
         rw [integral_const, probReal_univ, one_smul]
       rw [← h1]
       change ∫ z, ℓ v z ∂ν ≤ ∫ _, b ∂ν
-      apply integral_mono_ae (hint_fixed v hv) (integrable_const b)
+      apply integral_mono_ae (integrable_loss_of_mem hℓ hbd hv)
+        (integrable_const b)
       filter_upwards with z
       exact (Set.mem_Icc.mp (hIcc v hv z)).2
   have hDbound : ∀ t ω, |D t ω| ≤ 2 * (b - a) := by
@@ -1165,15 +1130,7 @@ theorem measureReal_risk_ogd_average_gt_le {ν : Measure 𝒵} [IsProbabilityMea
     (fun t => ogdIter_measurable_past (η := D / (G * √T)) hproj hg t) hu hT
     (fun ω => ogdIter_regret_le hproj hprojK hu hprojstar hsub hG hD hgb hx0
       hdist hT ω) hδ0
-  have hRT : G * D * √(T : ℝ) / T = G * D / √(T : ℝ) := by
-    set s : ℝ := √(T : ℝ) with hsdef
-    have e2 : (T : ℝ) = s * s := by
-      rw [hsdef]
-      exact (Real.mul_self_sqrt (Nat.cast_nonneg T)).symm
-    rw [e2]
-    field_simp
-  rw [hRT] at h
-  exact h
+  rwa [mul_div_assoc, Real.sqrt_div_self', mul_one_div] at h
 
 end OGDHighProbability
 
