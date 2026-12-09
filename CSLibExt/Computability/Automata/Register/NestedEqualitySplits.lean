@@ -19,15 +19,16 @@ import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
 
 /-!
-# Imaginary support system, split bounds, and Corollary 1 for nested equality atoms
+# Imaginary support system, split bounds, and configuration bounds for nested equality atoms
 
 Least supports fail in the real sort of nested equality atoms `(Atom₁ × Atom₂, =₁, =)`
-(`not_supportIntersection_nestedEqStructure`), leaving multi-register `NRA ∩ co-NRA = DRA` open in
-Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021). Passing to the two-sorted imaginary domain
+(`not_supportIntersection_nestedEqStructure`). Passing to the two-sorted imaginary domain
 `NestedImag Atom₁ Atom₂ := Atom₁ ⊕ (Atom₁ × Atom₂)` — consisting of `=₁`-equivalence classes
 `Sum.inl a` together with atom pairs `Sum.inr (a, b)` under deductive closure
 `dcl (Sum.inr (a, b)) = {Sum.inl a, Sum.inr (a, b)}` — equips the automorphism group
-`RelAut (nestedEqStructure Atom₁ Atom₂)` with a `DclSystem` structure (`dclSystem_nestedEq`).
+`RelAut (nestedEqStructure Atom₁ Atom₂)` with a `DclSystem` structure (`dclSystem_nestedEq`), used
+for a restricted case (nested equality atoms) of the deterministic-collapse question
+`NRA ∩ co-NRA = DRA` for register automata, related to Klin, Lasota and Toruńczyk (FoSSaCS 2021).
 
 ## Main definitions
 
@@ -42,15 +43,18 @@ Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021). Passing to the two-sor
 
 * `realSupport_of_supports`: for nonempty `Atom₂`, every finite imaginary support `S` of `x` yields
   a real pair support `P : Finset (Atom₁ × Atom₂)` of `x` with `P.card ≤ S.card`.
-* `hasAtMostOrbits_config_nestedEq`: `Config Q (Atom₁ × Atom₂) r` has at most
-  `Nat.card Q * (r * r + 1) ^ r` orbits under `RelAut (nestedEqStructure Atom₁ Atom₂)`.
-* `card_le_of_nonemptyReachable_nestedEq`: **Corollary 1 for nested equality atoms** (arbitrary
-  number of registers `r`).
+* For finite control and two infinite atom sorts, `hasAtMostOrbits_config_nestedEq` bounds the
+  number of configuration orbits by the number of states times $(r^2+1)^r$, where $r$ is the
+  register count.
+* `card_le_of_nonemptyReachable_nestedEq`: for a universal unambiguous automaton with finite
+  control over two infinite nested equality sorts and any number of registers `r`, after any fixed
+  word at most `nestedUniversalBound Q r` reachable configurations have nonempty continuation
+  language.
 
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 2, 6, 7, and 9.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
 -/
 
 @[expose] public section
@@ -91,7 +95,9 @@ theorem nestedImag_smul_inl (π : RelAut (nestedEqStructure Atom₁ Atom₂)) (a
 theorem nestedImag_smul_inr (π : RelAut (nestedEqStructure Atom₁ Atom₂)) (p : Atom₁ × Atom₂) :
     (π • (Sum.inr p : NestedImag Atom₁ Atom₂)) = Sum.inr (π • p) := rfl
 
-/-- Deductive closure of an element of `NestedImag Atom₁ Atom₂`. -/
+/-- On the class-and-pair imaginary domain of nested equality atoms with decidable equality on both
+sorts, a class closes to its singleton; a pair closes to the set consisting of the pair and its
+first-coordinate class. -/
 def nestedDcl [DecidableEq Atom₁] [DecidableEq Atom₂] :
     NestedImag Atom₁ Atom₂ → Finset (NestedImag Atom₁ Atom₂)
   | .inl a => {Sum.inl a}
@@ -575,7 +581,7 @@ theorem realSupport_of_supports {X : Type*} [Nonempty Atom₂]
 
 end ImaginaryAction
 
-/-! ### Orbit bounds on configurations and Corollary 1 for nested equality atoms -/
+/-! ### Configuration orbit bounds and reachable-configuration bounds for nested equality atoms -/
 
 section ConfigAndUniversalBound
 
@@ -755,19 +761,19 @@ theorem card_dclSupp_configNestedFSSet_le {Atom₁ Atom₂ S Q : Type*}
     _ ≤ r * 2 := Nat.mul_le_mul_right 2 c.card_atoms_le
     _ = 2 * r := Nat.mul_comm r 2
 
-/-- The bound `dclPartitionSizeBound (fun N => N + N * N) (nQ * (r * r + 1) ^ r) (2 * r)`;
-`card_le_of_nonemptyReachable_nestedEq` shows it bounds nonempty reachable configurations when
-`nQ = Nat.card Q`. -/
+/-- Numerical bound for a universal unambiguous automaton over two infinite nested equality sorts
+with $n$ states and $r$ registers: after any fixed word, at most this many reachable configurations
+have nonempty continuation language. -/
 def nestedUniversalBoundNum (nQ r : ℕ) : ℕ :=
   dclPartitionSizeBound (fun N => N + N * N) (nQ * (r * r + 1) ^ r) (2 * r)
 
-/-- The bound `nestedUniversalBoundNum (Nat.card Q) r` for a finite state type `Q`;
-`card_le_of_nonemptyReachable_nestedEq` shows it bounds nonempty reachable configurations. -/
+/-- The same per-word bound, evaluated at the cardinality of the finite state type and the register
+count, for a universal unambiguous automaton over two infinite nested equality sorts. -/
 noncomputable def nestedUniversalBound (Q : Type*) [Finite Q] (r : ℕ) : ℕ :=
   nestedUniversalBoundNum (Nat.card Q) r
 
-/-- **Corollary 1 over nested equality atoms** (extending Klin, Lasota, and Toruńczyk, FoSSaCS
-2021, Corollary 1 to multi-register automata over `(Atom₁ × Atom₂, =₁, =)`): let `Atom₁` and
+/-- **Reachable-configuration bound over nested equality atoms** (multi-register automata over
+`(Atom₁ × Atom₂, =₁, =)`, building on Klin, Lasota and Toruńczyk, FoSSaCS 2021): let `Atom₁` and
 `Atom₂` be infinite and `Q` finite. If the `r`-register automaton `A` is unambiguous and accepts
 every word, then for every word `w`, any finite set `Y` consisting exactly of the configurations
 reachable along `w` with nonempty configuration language has `Y.card ≤ nestedUniversalBound Q r`. -/

@@ -12,7 +12,7 @@ import CSLibExt.Computability.Automata.Register.NestedEqualityDecision
 public meta import CSLibExt.Computability.Automata.Register.NestedEqualityDecision
 
 /-!
-# Tests for the Section 9 Conjecture and multi-register decision procedures on `(ℕ × ℕ, =₁, =)`
+# Tests for determinization and multi-register decision procedures on `(ℕ × ℕ, =₁, =)`
 
 Unit and `#guard` tests exercising `dclSystem_nestedEq`, `realSupport_of_supports`,
 `hasAtMostOrbits_config_nestedEq`, `card_le_of_nonemptyReachable_nestedEq`,
@@ -113,7 +113,7 @@ example {Q₁ Q₂ : Type} [Finite Q₁] [Finite Q₂] {L : Language (Bool × (�
         D.IsDeterministic ∧ D.language = L :=
   exists_dra_of_complementary_nras_nestedEq A B hA hB
 
-/-! ### Executable `#guard` checks and Theorem 4 equivalences on 2-register RAs -/
+/-! ### Executable `#guard` checks and decision-procedure equivalences on 2-register RAs -/
 
 /-- Two-state control with an accepting loop `p` and a dead state `d`. -/
 private inductive NestedDeadState

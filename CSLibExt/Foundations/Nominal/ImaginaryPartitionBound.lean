@@ -19,18 +19,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Bounded size of finite partitions over imaginary support systems
 
-This module proves Lemma 4 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) over any deductively
-closed imaginary support system `DclSystem G Imag` (`DclSupport`, `ImaginarySplits`):
+This module proves a partition-size bound, building on Klin, Lasota and Toruńczyk (FoSSaCS 2021),
+over any deductively closed imaginary support system `DclSystem G Imag` (`DclSupport`,
+`ImaginarySplits`):
 
-* `dclPartitionSizeBound`: explicit computable bound on the size of a finite partition from an
-  equivariant, orbit-finite family of `DclFSSet`s, specializing definitionally to
-  `partitionSizeBound` for `DclSystem.ofPerm`.
-* `DclSystem.card_le_of_isFinitePartition`: **Lemma 4** over `DclSystem`.
+* `dclPartitionSizeBound`: explicit bound relative to the supplied container function on the size
+  of a finite partition from an equivariant, orbit-finite family of `DclFSSet`s, specializing
+  definitionally to `partitionSizeBound` for `DclSystem.ofPerm`.
+* `DclSystem.card_le_of_isFinitePartition`: for a `G`-invariant family with at most `l` orbits and
+  least closed supports of size at most `d`, every finite partition into nonempty pairwise disjoint
+  family members has at most `dclPartitionSizeBound sys.univBound l d` blocks.
 
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 6 and 9, Lemma 4.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
 -/
 
 @[expose] public section
@@ -39,9 +42,10 @@ namespace Cslib.Nominal
 
 open scoped Pointwise
 
-/-- The bound formula `2 * (l * (univBound k + 1) ^ d + 2 * k * (d + 1) * k)` with
-`k := splitSupportBound (2 * d) l d`; `DclSystem.card_le_of_isFinitePartition` shows it bounds the
-cardinality of any finite partition of `X` drawn from `ℱ`. -/
+/-- Numerical partition-size bound for a family invariant under the group action, with at most $l$
+orbits and least closed supports of size at most $d$, using the support system’s container bound.
+It applies to finite partitions into nonempty, pairwise disjoint family members covering the whole
+space. -/
 def dclPartitionSizeBound (univBound : ℕ → ℕ) (l d : ℕ) : ℕ :=
   let k := splitSupportBound (2 * d) l d
   2 * (l * (univBound k + 1) ^ d + 2 * k * (d + 1) * k)
@@ -91,7 +95,7 @@ private theorem nat_le_of_two_pow_le_mul_pow_dcl {a d k n : ℕ}
     change n ≤ 2 * (a + b * k)
     omega
 
-/-- **Lemma 4 over `DclSystem`** (generalizing Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Lemma 4):
+/-- **Partition bound over `DclSystem`** (building on Klin, Lasota and Toruńczyk, FoSSaCS 2021):
 for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]` and a `G`-invariant family `ℱ`
 of `DclFSSet`s with at most `l` orbits under `G` and `(sys.dclSupp F).card ≤ d` for all `F ∈ ℱ`,
 every finite partition `P ⊆ ℱ` of `X` into nonempty pairwise disjoint subsets has cardinality at
