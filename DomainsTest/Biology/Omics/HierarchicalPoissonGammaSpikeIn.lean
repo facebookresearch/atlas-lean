@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.HierarchicalPoissonGammaSpikeIn
+import Domains.Biology.Omics.HierarchicalPoissonGammaSpikeIn
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -22,8 +22,8 @@ and the spike-in negative-binomial law with size `2` and mean `8`.
 
 ## Main results
 
-* `DomainsTest.Biology.HierarchicalPoissonGammaSpikeIn.concrete_model` checks both gene branches
-  and the Gamma effects at the stated parameters.
+* `DomainsTest.Biology.Omics.HierarchicalPoissonGammaSpikeIn.concrete_model` checks both gene
+  branches and the Gamma effects at the stated parameters.
 
 Source: C. A. Vallejos, J. C. Marioni and S. Richardson, "BASiCS: Bayesian Analysis
 of Single-Cell Sequencing Data", PLoS Computational Biology 11(6) (2015), e1004333,
@@ -31,13 +31,13 @@ Materials and Methods, "The BASiCS model", Equations (1)-(5),
 https://doi.org/10.1371/journal.pcbi.1004333, PMCID PMC4480965.
 -/
 
-namespace DomainsTest.Biology.HierarchicalPoissonGammaSpikeIn
+namespace DomainsTest.Biology.Omics.HierarchicalPoissonGammaSpikeIn
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.HierarchicalPoissonGammaSpikeInWanted
 open scoped NNReal ENNReal
 
-/-- `DomainsTest.Biology.HierarchicalPoissonGammaSpikeIn.concrete_model` specializes the
+/-- `DomainsTest.Biology.Omics.HierarchicalPoissonGammaSpikeIn.concrete_model` specializes the
 model to the positive parameters above, under a probability measure, measurability of counts and
 effects, independent Gamma laws and the conditional product-Poisson likelihood. -/
 private theorem concrete_model
@@ -81,4 +81,4 @@ private theorem concrete_model
       norm_num [marginalVariance, marginalMean, biologicalIndicator]
   · convert h.2.2.2.2.2.2 1 0 (by norm_num) using 1; norm_num
 
-end DomainsTest.Biology.HierarchicalPoissonGammaSpikeIn
+end DomainsTest.Biology.Omics.HierarchicalPoissonGammaSpikeIn
