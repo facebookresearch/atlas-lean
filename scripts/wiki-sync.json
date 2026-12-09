@@ -51366,6 +51366,7 @@
 "Cslib.MachineLearning.RecursiveLeastSquares.designMatrix": "03b92ce876e303b4",
 "Cslib.MachineLearning.RecursiveLeastSquares.ridge_le_rls_fst": "802d456fbf92a631",
 "Cslib.MachineLearning.RecursiveLeastSquares.rls_fst_eq_ridgeEstimate": "93cbe5905c0f5476",
+"Cslib.MachineLearning.Robustness.certify_failure_probability_le": "e0a7afe3548f6d02",
 "Cslib.MachineLearning.Robustness.smoothedProb": "efbd933ffd2d45d5",
 "Cslib.MachineLearning.Robustness.smoothedProb_eq_multivariateGaussian": "01830e60dcbcb152",
 "Cslib.MachineLearning.Robustness.smoothedProb_lower": "d76b33f8241ea57c",
