@@ -25,23 +25,23 @@ the boundary (Kurowski, Krause, Mizuguchi, Grindrod and Van Gorder, 2017, Eqs. (
 
 * `grindrodFitnessGradientDispersal`: for classical solutions of the model, the smoothing
   relation for positive `εᵢ`; for `εᵢ = 0`, `φᵢ = Eᵢ` and the velocity is the gradient of the
-  fecundity; the transport flux `δᵢ ∇uᵢ - uᵢ wᵢ` vanishes on the boundary; under the stated
-  integrability and Gauss–Green hypotheses, only the reaction term changes the total population
-  `∫_Ω uᵢ`; and the classification of the three interaction types.
+  fecundity; the transport flux `δᵢ ∇uᵢ - uᵢ wᵢ` has zero normal component on the boundary;
+  under the stated integrability and Gauss–Green hypotheses, only the reaction term changes the
+  total population `∫_Ω uᵢ`; and the classification of the three interaction types.
 
 ## Implementation notes
 
 The definitions keep the names, the namespace and the docstrings they had as wanted statements,
 and the statement of `grindrodFitnessGradientDispersal` is unchanged. The proof is derived here.
-The boundary flux vanishes because `wᵢ = ∇φᵢ` on the closure of `Ω` and both normal derivatives
-vanish. For `εᵢ = 0`, `φᵢ = Eᵢ` on the open set `Ω`, so the two functions have the same gradient.
-For the balance law, the time derivative of `∫_Ω uᵢ` is the integral of the right-hand side of
-the model equation; the divergence of the flux is `δᵢ Δuᵢ - ∇ · (uᵢ wᵢ)`, as the divergence of
-the gradient of a twice differentiable function is its Laplacian (derived here in an orthonormal
-basis), so the Gauss–Green identity and the zero boundary flux make the diffusion and transport
-terms integrate to zero. Some hypotheses of the statement, the outward normal, the admissibility
-of the parameters and the nonnegativity of the densities, belong to the model and are not used
-by the proof.
+The normal component of the flux vanishes on the boundary because `wᵢ = ∇φᵢ` on the closure of
+`Ω` and both normal derivatives vanish. For `εᵢ = 0`, `φᵢ = Eᵢ` on the open set `Ω`, so the two
+functions have the same gradient. For the balance law, the time derivative of `∫_Ω uᵢ` is the
+integral of the right-hand side of the model equation; the divergence of the flux is
+`δᵢ Δuᵢ - ∇ · (uᵢ wᵢ)`, as the divergence of the gradient of a twice differentiable function is
+its Laplacian (derived here in an orthonormal basis), so the Gauss–Green identity and the zero
+normal flux on the boundary make the diffusion and transport terms integrate to zero. Some
+hypotheses of the statement, the outward normal, the admissibility of the parameters and the
+nonnegativity of the densities, belong to the model and are not used by the proof.
 
 ## References
 
@@ -238,7 +238,7 @@ theorem grindrodFitnessGradientDispersal
       (HasInteractionType Ω p .predatorPrey ↔
         (∀ x ∈ Ω, p.A 1 x = 0) ∧ p.a 1 < 0)) := by
   have hΩo : IsOpen Ω := hΩ.1
-  -- The transport flux vanishes on the boundary.
+  -- The transport flux has zero normal component on the boundary.
   have hflux0 : ∀ i t x, 0 < t → x ∈ frontier Ω → ⟪n x, flux p u w i t x⟫_ℝ = 0 := by
     intro i t x ht hx
     have hw : w i t x = gradient (φ i t) x :=
