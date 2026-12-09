@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ConnectomeLaplacian
+import Domains.Biology.Neuroscience.ConnectomeLaplacian
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -19,7 +19,7 @@ Concrete paths, triangles, and disconnected mixtures exercise
 `Connectome.normalizedLaplacian_spectrum`.
 -/
 
-namespace DomainsTest.Biology.ConnectomeLaplacian
+namespace DomainsTest.Biology.Neuroscience.ConnectomeLaplacian
 
 open Matrix WeightedGraphSignal Connectome
 
@@ -255,4 +255,4 @@ example : (normalized_symmetric mixed mixed_symm).eigenvalues
   ⟨(normalizedLaplacian_spectrum mixed mixed_symm mixed_nonneg mixed_diag mixed_degree
     (by decide)).2.2.2.mpr ⟨_, mixed_bipartite⟩, ⟨_, mixed_triangle_not_bipartite⟩⟩
 
-end DomainsTest.Biology.ConnectomeLaplacian
+end DomainsTest.Biology.Neuroscience.ConnectomeLaplacian
