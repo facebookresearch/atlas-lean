@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.PublicKey.BitwiseEncryption
 public import CSLibExt.Crypto.PublicKey.BitwiseSubroutine
+public import CSLibExt.ComputerScience.BitwiseEncryptionPubCPASecureBitwiseSchemeDirect
 
 @[expose] public section
 
@@ -82,37 +83,6 @@ theorem_wanted pubCPASecure_bitwiseScheme_with_time
             B.guess pk c (r, j, rs) ∧
           (bitwiseReductionRun choose guess encrypt b pk r j rs c).2 ≤
             tA + ℓ n * tEnc
-
-/-- **Bitwise encryption preserves CPA security with an ℓ-factor loss.** The scheme
-`bitwiseScheme (E n) (ℓ n)` encrypts each bit independently under the same public key. For every
-word adversary `A`, its CPA advantage is at most `ℓ n` times that of
-`directBitwiseReduction (encR n) (ρ n) A` against the single-bit scheme.
-
-Encryption is represented by an algorithm `encR` and a coin law `ρ` independent of the key and
-message. For the asymptotic consequence, word lengths are eventually polynomially bounded, and the
-admissible class of single-bit adversary families contains the direct reductions of all admissible
-word adversary families; then CPA security of the single-bit scheme against the admissible
-single-bit adversaries implies CPA security of the bitwise scheme against the admissible word
-adversaries. Adversary and encryption coin types are nonempty.
-
-Source: S. Goldwasser and S. Micali, "Probabilistic Encryption", Journal of Computer and System
-Sciences 28(2), 1984; J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition,
-CRC Press, 2020, the hybrid argument extending single-bit public-key encryption to messages. -/
-theorem_wanted pubCPASecure_bitwiseScheme_direct {PK SK C Rnd R : ℕ → Type*}
-    [∀ n, Nonempty (R n)] [∀ n, Nonempty (Rnd n)]
-    (E : (n : ℕ) → PKEScheme Bool (PK n) (SK n) (C n)) (ℓ : ℕ → ℕ)
-    (encR : (n : ℕ) → PK n → Bool → Rnd n → C n) (ρ : (n : ℕ) → PMF (Rnd n))
-    (hE : ∀ n pk m, (E n).enc pk m = (ρ n).map (encR n pk m))
-    (AdmA : ((n : ℕ) → PubCPAAdversary (Fin (ℓ n) → Bool) (PK n) (Fin (ℓ n) → C n) (R n)) → Prop)
-    (AdmB : ((n : ℕ) → PubCPAAdversary Bool (PK n) (C n) (R n × ℕ × (Fin (ℓ n) → Rnd n))) →
-      Prop) :
-    (∀ n (A : PubCPAAdversary (Fin (ℓ n) → Bool) (PK n) (Fin (ℓ n) → C n) (R n)),
-      pubCpaAdvantage (bitwiseScheme (E n) (ℓ n)) A ≤
-        (ℓ n : ℝ) * pubCpaAdvantage (E n) (directBitwiseReduction (encR n) (ρ n) A)) ∧
-    ((∃ d N : ℕ, ∀ n, N ≤ n → ℓ n ≤ n ^ d) →
-      (∀ A, AdmA A → AdmB fun n => directBitwiseReduction (encR n) (ρ n) (A n)) →
-      PubCPASecure E (fun n => R n × ℕ × (Fin (ℓ n) → Rnd n)) AdmB →
-      PubCPASecure (fun n => bitwiseScheme (E n) (ℓ n)) R AdmA)
 
 end Cslib.Crypto.PublicKey
 
