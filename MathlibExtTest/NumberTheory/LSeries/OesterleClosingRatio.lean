@@ -24,4 +24,6 @@ example :
       rw [show (104976 : ℝ) = 324 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       norm_num)
 
+#check @MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le_of_kappa
+
 end OesterleClosingRatioTest
