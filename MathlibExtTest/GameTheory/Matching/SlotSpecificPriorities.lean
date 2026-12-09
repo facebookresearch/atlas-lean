@@ -17,19 +17,21 @@ import Mathlib.Data.Fintype.Option
 
 /-! # Tests for matching with slot-specific priorities
 
-`branch2`: one branch with two slots and four contracts, agent `0` naming contracts `0` and `1`,
-agents `1` and `2` naming contracts `2` and `3`. The first slot ranks `2 ≻ 0 ≻ 3 ≻ ∅ ≻ 1`, the
-second `1 ≻ 3 ≻ ∅ ≻ 0 ≻ 2`. From all four contracts the slots take `2` and then `1`; contract `0`
-is rejected and removing it changes no slot. Without agent `0`'s contracts the slots take `2` and
-`3`, and adding them leaves the first slot unchanged and gives the second slot `1`, which it ranks
-above `3`.
+`agent4`, `branch4`, `q2`, `prio2`: one branch with two slots and four contracts, agent `0`
+naming contracts `0` and `1`, agents `1` and `2` naming contracts `2` and `3`. The first slot ranks
+`2 ≻ 0 ≻ 3 ≻ ∅ ≻ 1`, the second `1 ≻ 3 ≻ ∅ ≻ 0 ≻ 2`. From all four contracts the slots take `2`
+and then `1`; contract `0` is rejected and removing it changes no slot. Without agent `0`'s
+contracts the slots take `2` and `3`, and adding them leaves the first slot unchanged and gives
+the second slot `1`, which it ranks above `3`.
 
-`pair`: one branch with one slot and two agents with one contract each, the slot ranking agent
-`1`'s contract above agent `0`'s. The slot-outcome giving the slot to agent `1` is slot-stable, and
-the one giving it to agent `0` is blocked by agent `1`.
+`agent2`, `branch2`, `q1`, `pref2`, `prio1`: one branch with one slot and two agents with one
+contract each, the slot ranking agent `1`'s contract above agent `0`'s. The slot-outcome giving the
+slot to agent `1` is slot-stable, the one giving it to agent `0` is blocked by agent `1`, and the
+one with both slot-contracts at the slot is not slot-stable.
 
-For the incentive properties: a constant mechanism is strategy-proof and group strategy-proof, and
-a mechanism that gives an agent the acceptable contract it reports to like less is not.
+For the incentive properties: a constant mechanism is strategy-proof and group strategy-proof,
+and, with one agent and two acceptable contracts (`agentOne`, `prefOne`), the mechanism `worse`,
+which gives the agent the contract it reports to like less, is not strategy-proof.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.SlotSpecificPriorities

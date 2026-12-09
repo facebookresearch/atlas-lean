@@ -215,8 +215,8 @@ preferences, the slots' priorities and precedence orders held fixed, to the outc
 run with that order.
 
 Here a proposal order selects the agent from the list of the proposals made so far and the set of
-the agents that may propose, and the process is run for as many steps as there are contracts,
-after which no agent can propose.
+the agents that may propose, and the process is run for as many steps as there are contracts, a
+step at which no agent can be selected leaving the offers unchanged.
 
 Source: introduced here, for the cumulative offer process and the cumulative offer mechanism of
 S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical
