@@ -18,15 +18,14 @@ import Mathlib.Tactic.Ring
 
 Baker, Gibbons and Murphy's model of a relational contract between an upstream party, who takes
 costly actions and produces a good with an asset, and a downstream party, who owns the asset under
-employment. Each period the good's value to the downstream party is `Q_H` or `Q_L` and its value
-in an alternative use is `P_H` or `P_L`, with weights `q(a)` and `p(a)` of the high values
-(probabilities in the source) under the upstream party's actions `a`, and both parties discount
-at the interest rate `r`. A
-relational-employment contract pays a salary `s` each period and a bonus `b_{ij}` when
-`(Q, P) = (Q_i, P_j)`; it is self-enforcing when neither party prefers to renege on a bonus, a
-party that reneges triggering spot governance forever, under the ownership that is then
-efficient. Some salary makes the contract self-enforcing exactly when the spread of the bonuses is
-at most the present value of the surplus over the best spot fallback.
+employment. Each period an outcome has labels `i, j ∈ {H, L}`, with the good's value `Q_i` to the
+downstream party and its value `P_j` in an alternative use, and with weights `q(a)` of `i = H` and
+`p(a)` of `j = H` (probabilities in the source) under the upstream party's actions `a`; both
+parties discount at the interest rate `r`. A relational-employment contract pays a salary `s` each
+period and a bonus `b_{ij}` on the outcome labelled `(i, j)`; it is self-enforcing when neither
+party prefers to renege on a bonus, a party that reneges triggering spot governance forever, under
+the ownership that is then efficient. Some salary makes the contract self-enforcing exactly when
+the spread of the bonuses is at most the present value of the surplus over the best spot fallback.
 
 ## Main statements
 
@@ -244,10 +243,10 @@ theorem exists_salary_iff (r : ℝ) (hr : 0 < r) (b : Level → Level → ℝ) (
 
 /-- **Self-enforcing relational employment contracts.** An upstream and a downstream party, both
 risk neutral with interest rate `r > 0` per period, trade a good produced each period with an
-asset. Under the upstream party's actions `a`, at cost `c(a)`, the good's value to the downstream
-party is `Q_H` or `Q_L` and its value in an alternative use is `P_H` or `P_L`, with real weights
-`q(a)` and `p(a)` of the high values; the realization `(Q_i, P_j)` has the weight `w_{ij}(a)`, the
-product of `q(a)` or `1 - q(a)` (for `i = H` or `L`) and `p(a)` or `1 - p(a)` (for `j = H` or `L`).
+asset. Under the upstream party's actions `a`, at cost `c(a)`, an outcome has labels
+`i, j ∈ {H, L}` and associated values `Q_i` to the downstream party and `P_j` in the alternative
+use. Its real weight `w_{ij}(a)` is the product of the two label weights: `q(a)` for `i = H` or
+`1 - q(a)` for `i = L`, and `p(a)` for `j = H` or `1 - p(a)` for `j = L`.
 Write `ΔQ = Q_H - Q_L` and `ΔP = P_H - P_L`. Under spot outsourcing with the actions `a^SO`
 the price is `(Q_i + P_j) / 2`,
 so the upstream party gets `U_SO = (1/2)[Q_L + q ΔQ] + (1/2)[P_L + p ΔP] - c` and the downstream
@@ -255,7 +254,7 @@ party `D_SO = (1/2)[Q_L + q ΔQ] - (1/2)[P_L + p ΔP]`, with `q, p, c` at `a^SO`
 `S_SO = Q_L + q(a^SO) ΔQ - c(a^SO)`; under spot employment the upstream party gets `U_SE = 0`, the
 downstream party `D_SE = Q_L`, and the surplus is `S_SE = Q_L`. A relational-employment contract
 `(s, {b_{ij}})`, under which the downstream party owns the asset, pays the salary `s` each period
-and the bonus `b_{ij}` when `(Q, P) = (Q_i, P_j)`, `i, j ∈ {H, L}`; with the actions `a^RE` the
+and the bonus `b_{ij}` on the outcome labelled `(i, j)`; with the actions `a^RE` the
 upstream party gets `U_RE = s + ∑_{i,j} b_{ij} w_{ij}(a^RE) - c(a^RE)`, the downstream
 party `D_RE = Q_L + q(a^RE) ΔQ - (U_RE + c(a^RE))`, and the surplus is
 `S_RE = Q_L + q(a^RE) ΔQ - c(a^RE)`. With trigger strategies, a party that reneges triggers spot
@@ -267,7 +266,8 @@ for all `i, j`. Then for given bonuses there is a salary `s` for which the contr
 self-enforcing if and only if
 `max_{i,j} b_{ij} - min_{i,j} b_{ij} ≤ (S_RE - max(S_SE, S_SO)) / r`.
 
-Source's version: Baker, Gibbons and Murphy take `P_L < P_H < Q_L < Q_H`, actions a vector with
+Source's version: Baker, Gibbons and Murphy take `P_L < P_H < Q_L < Q_H`, so that the values
+determine the labels and the bonus is paid when `(Q, P) = (Q_i, P_j)`, actions a vector with
 `c(0) = q(0) = p(0) = 0`, `q` and `p` probabilities, and `a^SO` and `a^RE` the upstream party's
 optimal actions under spot outsourcing and under the contract, and treat the strict cases
 `S_SE > S_SO` (the asset is kept) and `S_SO > S_SE` (it is sold); the theorem holds without these
