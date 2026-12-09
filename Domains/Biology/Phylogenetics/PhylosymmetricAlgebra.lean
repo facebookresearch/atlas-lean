@@ -50,6 +50,14 @@ Following Hendriksen and Shore (2020):
   algebra closed under products exactly when one of them is the parent of the other or they are
   siblings with the same number of leaves.
 
+## Implementation notes
+
+The source defines tree-induced graph sets by properties of their graphs (its Definition 4) and
+matches them with the sets of mrca graphs of trees (its Theorem 1 and the remark after its
+Definition 5). Here `treeInducedGraphSet` defines the tree-induced graph set of a hierarchy
+directly, as the set of the mrca graphs of its non-leaf vertices, and `treeInducedGraphSet_bijOn`
+is a bijection onto these sets.
+
 The proofs write minus the Laplacian of the mrca graph of the vertex with cluster `C` as
 `-L(K_C) + ∑_E L(K_E)`, over the children `E` of `C`, where `K_S` is the complete graph on `S`
 (`SimpleGraph.completeOn`), and multiply such matrices with
@@ -278,10 +286,10 @@ whose leaves are the states `X`, with rates `ω` at its vertices. The rate matri
 has entry `Q_{xy} = ω(mrca(x, y))`, the rate at the most recent common ancestor of `x` and `y`, for
 states `x ≠ y`, and each diagonal entry is minus the sum of the other entries of its row.
 
-Source: introduced here, for the model of M. Hendriksen and J. A. Shore, "Phylosymmetric algebras:
-mathematical properties of a new tool in phylogenetics", arXiv:2009.11599v1 (2020), Abstract and
-Section 1, in which the rate of change between two states is the rate at their most recent common
-ancestor; the diagonal entries are chosen here so that each row sums to zero. -/
+Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
+tool in phylogenetics", arXiv:2009.11599v1 (2020): the rate of change between two states is the rate
+at their most recent common ancestor (Abstract and Section 1), and the diagonal entries are chosen
+to give zero row sums (Section 2, Example 1). -/
 noncomputable def modelRateMatrix (H : Finset (Finset X)) (ω : Finset X → ℝ) : Matrix X X ℝ :=
   fun x y => if x = y then -∑ z ∈ univ.erase x, ω (mrca H x z) else ω (mrca H x y)
 
@@ -868,13 +876,11 @@ leaves are the states `X`. Its tree-induced graph set is the set of the mrca gra
 vertices, where the mrca graph of a non-leaf vertex `u` is the graph on `X` with an edge `{x, y}`
 exactly when `x ≠ y` and `u` is the most recent common ancestor of `x` and `y`.
 
-Source's version: tree-induced graph sets are defined there by intrinsic properties (Definition 4),
-and the set of mrca graphs of a tree is the one that Theorem 1 matches with the tree; here the set
-of a tree is defined directly.
-
-Source: introduced here, for the set of mrca graphs of a tree in M. Hendriksen and J. A. Shore,
+Source: introduced here, for the tree-induced graph sets of M. Hendriksen and J. A. Shore,
 "Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics",
-arXiv:2009.11599v1 (2020), Section 3, Theorem 1 and the remark after Definition 5. -/
+arXiv:2009.11599v1 (2020), Section 3, which are defined there by properties of their graphs
+(Definition 4), the set of mrca graphs of a tree being the tree-induced graph set of that tree
+(Theorem 1 and the remark after Definition 5). -/
 def treeInducedGraphSet (H : Finset (Finset X)) : Set (SimpleGraph X) :=
   vertexGraph H '' ↑(internalNodes H)
 

@@ -36,9 +36,9 @@ namespace Matrix
 
 variable {V R : Type*} [Fintype V] [Ring R]
 
-/-- **A matrix with zero row sums is determined by its off-diagonal entries.** Two square
-matrices `A` and `B` whose rows all sum to zero (`A *ᵥ 1 = 0` and `B *ᵥ 1 = 0`) and whose
-off-diagonal entries agree (`A x y = B x y` for `x ≠ y`) are equal.
+/-- **A matrix with zero row sums is determined by its off-diagonal entries.** Let `A` and `B` be
+square matrices with entries in a ring, every row of each summing to `0`. If their off-diagonal
+entries agree, `A_{xy} = B_{xy}` for all `x ≠ y`, then `A = B`.
 
 Source: derived here. -/
 theorem eq_of_offDiag_of_mulVec_one {A B : Matrix V V R} (hA : A *ᵥ 1 = 0) (hB : B *ᵥ 1 = 0)
