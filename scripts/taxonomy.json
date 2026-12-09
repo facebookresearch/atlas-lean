@@ -31597,6 +31597,7 @@
   "WantedExt/Biology/OverdampedSmoluchowskiWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/PermutationSymmetryWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Symmetry and network observability"},
+  "WantedExt/Biology/PhylogenyKmerInconsistencyWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/SingleInputUpstreamControllabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Structural controllability with nodal dynamics"},
   "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static energy-balance estimates"},
   "WantedExt/Biology/StemCellDivisionWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
