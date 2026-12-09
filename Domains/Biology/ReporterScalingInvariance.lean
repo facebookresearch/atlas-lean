@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 /-!
 # Scaling invariance of the mRNA–protein reporter mean model
@@ -21,6 +23,13 @@ If only `M̃ = sM * M` and `P̃ = sP * P` are observed for unknown scales `sM, s
 rescaled pair solves the same system with `τ̃ = sM * τ`, `α̃ = (sP / sM) * α` and unchanged
 `δm, δp`: the degradation rates are invariant under the rescaling, while `τ` and `α` cannot
 be identified beyond the measurement scales.
+
+## Main results
+
+* `WantedExt.Biology.ReporterScalingInvarianceWanted.IsReporterSolution`: the reporter mean
+  model predicate, with `M' = τ - δm * M` and `P' = α * M - δp * P` everywhere.
+* `WantedExt.Biology.ReporterScalingInvarianceWanted.rescaled_isReporterSolution`: scaling
+  invariance of the mean model under positive measurement scales.
 
 ## References
 
@@ -52,11 +61,28 @@ Source: B. Finkenstädt et al., "Reconstruction of transcriptional dynamics from
 reporter data using differential equations", Bioinformatics 24 (2008), no. 24, 2901–2907,
 Section 2, Eq. (1),
 https://doi.org/10.1093/bioinformatics/btn562. -/
-public theorem_wanted rescaled_isReporterSolution
+public theorem rescaled_isReporterSolution
     (τ M P : ℝ → ℝ) (α δm δp sM sP : ℝ)
     (h : IsReporterSolution τ M P α δm δp)
     (hsM : 0 < sM) (hsP : 0 < sP) :
     IsReporterSolution (fun t => sM * τ t) (fun t => sM * M t) (fun t => sP * P t)
-      ((sP / sM) * α) δm δp
+      ((sP / sM) * α) δm δp := by
+  obtain ⟨hτ, hα, hδm, hδp, hderiv⟩ := h
+  have hsM_ne : sM ≠ 0 := ne_of_gt hsM
+  refine ⟨?_, ?_, hδm, hδp, ?_⟩
+  · intro t
+    exact mul_nonneg hsM.le (hτ t)
+  · exact mul_pos (div_pos hsP hsM) hα
+  · intro t
+    obtain ⟨hM, hP⟩ := hderiv t
+    have hM' : HasDerivAt (fun t => sM * M t) (sM * (τ t - δm * M t)) t :=
+      HasDerivAt.const_mul sM hM
+    have hP' : HasDerivAt (fun t => sP * P t) (sP * (α * M t - δp * P t)) t :=
+      HasDerivAt.const_mul sP hP
+    have eM : sM * (τ t - δm * M t) = sM * τ t - δm * (sM * M t) := by ring
+    have eP : sP * (α * M t - δp * P t)
+        = ((sP / sM) * α) * (sM * M t) - δp * (sP * P t) := by
+      field_simp
+    exact ⟨eM ▸ hM', eP ▸ hP'⟩
 
 end WantedExt.Biology.ReporterScalingInvarianceWanted
