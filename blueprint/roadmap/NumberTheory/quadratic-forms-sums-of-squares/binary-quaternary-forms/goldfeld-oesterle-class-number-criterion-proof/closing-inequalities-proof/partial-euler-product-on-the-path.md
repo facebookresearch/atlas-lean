@@ -17,12 +17,9 @@ This form is stronger than Oesterlé's (3.5.4), a supremum over $\Delta$.
 
 Oesterlé prints the product in (3.5.4) over $P(d)$ (p. 318); this page takes the primes of $P(d)$ below $U$, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
 
-## Proof
+## Expansion
 
-For $p \in P_U(d)$ and $\operatorname{Re} s \ge 3/4$, $|G_p(s)| \le (1 + p^{-1/4})^2$ and $|G_p(1)| \ge (1 - p^{-1/2})^2$, whose ratio is
-at most $(1 - p^{-1/4})^{-2}$; at the possible prime $p \ge V$, (C2) bounds $|G_p(s)|/|G_p(1)|$ by $\alpha_4$.
-
-## Depends on
+Statement prerequisites:
 
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $G_p$ and $G(U, s)$
 
