@@ -50,7 +50,7 @@ whenever `z i < a i`, and `r i w - r i (z i) ≤ θ * (w - z i)` for every `w �
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
 Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3 (Algorithm 4, lines
 1–10). -/
-theorem lemma8_select (hv : ∀ i, a i < r i (a i)) (hlow : r₀ + ∑ i, r i 0 ≤ 1)
+private theorem lemma8_select (hv : ∀ i, a i < r i (a i)) (hlow : r₀ + ∑ i, r i 0 ≤ 1)
     (hhigh : 1 ≤ r₀ + ∑ i, r i (a i)) :
     r₀ + ∑ i, r i 0 = 1 ∨
       ∃ θ, 1 < θ ∧ ∃ z : Fin n → ℝ, (∀ i, 0 ≤ z i ∧ z i ≤ a i) ∧ r₀ + ∑ i, r i (z i) = 1 ∧
@@ -83,11 +83,11 @@ variable (hshape : ∀ i, Lemma2Shape (r i) (a i))
 include hshape
 
 /-- **Normalization of the equal-revenue buyer mass to one.** For `n` curves with `Lemma2Shape
-(r i) (a i)` and `a i < r i (a i)`, `1 / 2 ≤ r₀`, `r₀ + ∑ i, r i 0 ≤ 1 ≤ r₀ + ∑ i, r i (a i)`,
-and `apRevenueAt (Fin.cons (equalRevenueLaw r₀) (fun i => valueLaw (r i))) p ≤ 1` for all `p >
-1`: there exist cuts `z : Fin n → ℝ` with `0 ≤ z i ≤ a i` such that `virtualObjective r₀ r ≤
-virtualObjective 1 (fun i => shift (r i) (a i) (z i))` and `apRevenueAt (Fin.cons
-(equalRevenueLaw 1) (fun i => valueLaw (shift (r i) (a i) (z i)))) p ≤ 1` for every `p > 1`.
+(r i) (a i)` and `a i < r i (a i)`, `1 / 2 ≤ r₀`, and `apRevenueAt (Fin.cons (equalRevenueLaw
+r₀) (fun i => valueLaw (r i))) p ≤ 1` for all `p > 1`: there exist cuts `z : Fin n → ℝ` with `0
+≤ z i ≤ a i` such that `virtualObjective r₀ r ≤ virtualObjective 1 (fun i => shift (r i) (a i)
+(z i))` and `apRevenueAt (Fin.cons (equalRevenueLaw 1) (fun i => valueLaw (shift (r i) (a i) (z
+i)))) p ≤ 1` for every `p > 1`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
 Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3 (Lemma 8). -/
