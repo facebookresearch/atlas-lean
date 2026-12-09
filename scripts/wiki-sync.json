@@ -197360,6 +197360,7 @@
 "WantedExt.Economics.ShallowLakeWanted.shallowLakeModel": "5bdeca4ddd811f39",
 "WantedExt.Economics.TwoRiskBernoulliIndividualModel.twoRiskBernoulliIndividualModel": "5794bb521c74b3ba",
 "WantedExt.Economics.VariableInputOutputMultiplierWanted.variableInputOutputMultiplier": "5df254e92d1be996",
+"WantedExt.Economics.VariationalInequalitiesAsOptimizationWanted.variationalInequality_optimization": "b388edf9c551edee",
 "WantedExt.Economics.economy_with_collateralized_securities": "1fa597ff1acdd37b",
 "WantedExt.Economics.principal_components_solve_factor_least_squares": "3ffb92ea4c069030",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.EnviesPool": "5c5249441ecd9a05",

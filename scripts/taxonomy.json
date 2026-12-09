@@ -31809,6 +31809,7 @@
   "WantedExt/Economics/TwoLocationPlanningWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/TwoRiskBernoulliIndividualModelWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/VariableInputOutputMultiplierWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
+  "WantedExt/Economics/VariationalInequalitiesAsOptimizationWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/WangTransformWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/GameTheory/DynamicExchangeWanted": {"to": "GameTheory/matching-markets", "title": "Dynamic matching markets"},
   "WantedExt/GameTheory/SlotSpecificPrioritiesWanted": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
