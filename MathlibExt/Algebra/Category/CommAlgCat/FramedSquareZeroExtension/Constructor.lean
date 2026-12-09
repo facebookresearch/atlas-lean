@@ -59,12 +59,18 @@ theorem kernelCotangent_mk_injective
     (hsq : projectionKernel proj * projectionKernel proj = ⊥) :
     Function.Injective
       (Algebra.Extension.Cotangent.mk (P := projectionExtension proj hproj)) := by
+  let P := projectionExtension proj hproj
+  have hsqP : P.ker * P.ker = ⊥ := by
+    change projectionKernel proj * projectionKernel proj = ⊥
+    exact hsq
+  have hpow : P.ker ^ 2 = ⊥ := by
+    rw [Submodule.pow_succ, Submodule.pow_one, hsqP]
   intro x y hxy
-  apply Subtype.ext
-  have hmem := (Algebra.Extension.Cotangent.mk_eq_mk_iff_sub_mem
-    (P := projectionExtension proj hproj) x y).1 hxy
-  change x.val - y.val ∈ projectionKernel proj ^ 2 at hmem
-  simpa only [pow_two, hsq, Submodule.mem_bot, sub_eq_zero] using hmem
+  have hmem : (x : P.Ring) - (y : P.Ring) ∈ P.ker ^ 2 :=
+    (Algebra.Extension.Cotangent.mk_eq_mk_iff_sub_mem (P := P) x y).1 hxy
+  have hzero : (x : P.Ring) - (y : P.Ring) = 0 :=
+    Ideal.mem_bot.mp (hpow ▸ hmem)
+  exact Subtype.ext (sub_eq_zero.mp hzero)
 
 /-- The quotient map identifies the actual square-zero kernel with the cotangent space. -/
 def kernelCotangentAddEquiv
@@ -134,7 +140,13 @@ def kernelLinearEquivOfLiftCompatible
     letI := kernelModule proj hproj hsq
     ↥(projectionKernel proj) ≃ₗ[↥S] M.carrier := by
   letI := kernelModule proj hproj hsq
-  refine { α with map_smul' := ?_ }
+  refine
+    { toFun := α
+      invFun := α.symm
+      left_inv := α.symm_apply_apply
+      right_inv := α.apply_symm_apply
+      map_add' := α.map_add
+      map_smul' := ?_ }
   intro s x
   obtain ⟨lift, hlift⟩ := hproj s
   have hx : (s • x : ↥(projectionKernel proj)) = lift • x := by
@@ -193,6 +205,8 @@ theorem ofAdditiveFraming_kerIso_apply
     (hα : ∀ (lift : ↥E) (x : ↥(projectionKernel proj)),
       α (lift • x) = proj.hom lift • α x)
     (x : ↥(projectionKernel proj)) :
-    (ofAdditiveFraming proj hproj hsq α hα).kerIso x = α x := rfl
+    (ofAdditiveFraming proj hproj hsq α hα).kerIso x = α x := by
+  unfold ofAdditiveFraming kernelLinearEquivOfLiftCompatible
+  rfl
 
 end CommAlgCat.FramedSquareZeroExtension
