@@ -142,47 +142,6 @@ theorem lintegral_mul_eq_of_normalized_smul
 
 variable {f : X → ℂ} {w₁ w₂ : X → ℝ}
 
-/-- Integrability of an invariant complex function times a nonnegative real
-weight is independent of the weight when both orbit averages are one on the
-function's support. Neither weighted function is required to be integrable. -/
-theorem integrable_mul_iff_of_normalized_smul
-    (hact : Measurable fun p : A × X => p.1 • p.2)
-    (hμ : ∀ a : A, MeasurePreserving (fun x : X => a • x) μ μ)
-    (hf : Measurable f) (hfinv : ∀ (a : A) (x : X), f (a • x) = f x)
-    (hw₁ : Measurable w₁) (hw₂ : Measurable w₂)
-    (hw₁0 : ∀ x, 0 ≤ w₁ x) (hw₂0 : ∀ x, 0 ≤ w₂ x)
-    (h₁ : ∀ x, f x ≠ 0 → ∫⁻ a, ENNReal.ofReal (w₁ (a • x)) ∂τ = 1)
-    (h₂ : ∀ x, f x ≠ 0 → ∫⁻ a, ENNReal.ofReal (w₂ (a • x)) ∂τ = 1) :
-    Integrable (fun x => f x * (w₁ x : ℂ)) μ ↔
-      Integrable (fun x => f x * (w₂ x : ℂ)) μ := by
-  have hne (x : X) (hx : ‖f x‖ₑ ≠ 0) : f x ≠ 0 :=
-    fun h0 => hx (by rw [h0, enorm_zero])
-  have hnorm := lintegral_mul_eq_of_normalized_smul τ μ hact hμ
-    (f := fun x => ‖f x‖ₑ) (w₁ := fun x => ENNReal.ofReal (w₁ x))
-    (w₂ := fun x => ENNReal.ofReal (w₂ x)) hf.eNorm
-    (fun a x => by simp only [hfinv])
-    (ENNReal.measurable_ofReal.comp hw₁) (ENNReal.measurable_ofReal.comp hw₂)
-    (fun x hx => h₁ x (hne x hx)) (fun x hx => h₂ x (hne x hx))
-  have hmeas₁ : AEStronglyMeasurable (fun x => f x * (w₁ x : ℂ)) μ :=
-    (hf.mul (Complex.measurable_ofReal.comp hw₁)).aestronglyMeasurable
-  have hmeas₂ : AEStronglyMeasurable (fun x => f x * (w₂ x : ℂ)) μ :=
-    (hf.mul (Complex.measurable_ofReal.comp hw₂)).aestronglyMeasurable
-  constructor
-  · intro hi
-    refine ⟨hmeas₂, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
-    simp_rw [enorm_mul_ofReal_nonneg (hw₂0 _)]
-    rw [← hnorm]
-    simpa only [enorm_mul_ofReal_nonneg (hw₁0 _)] using
-      hasFiniteIntegral_iff_enorm.mp hi.2
-  · intro hi
-    refine ⟨hmeas₁, ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
-    simp_rw [enorm_mul_ofReal_nonneg (hw₁0 _)]
-    rw [hnorm]
-    simpa only [enorm_mul_ofReal_nonneg (hw₂0 _)] using
-      hasFiniteIntegral_iff_enorm.mp hi.2
-
 private theorem lintegral_ofReal_comp_mul_eq
     (hact : Measurable fun p : A × X => p.1 • p.2)
     (hμ : ∀ a : A, MeasurePreserving (fun x : X => a • x) μ μ)
@@ -208,6 +167,42 @@ private theorem lintegral_ofReal_comp_mul_eq
   simpa only [← ENNReal.ofReal_mul' (hw₁0 _),
     ← ENNReal.ofReal_mul' (hw₂0 _)] using h
 
+/-- Integrability of an invariant complex function times a nonnegative real
+weight is independent of the weight when both orbit averages are one on the
+function's support. Neither weighted function is required to be integrable. -/
+theorem integrable_mul_iff_of_normalized_smul
+    (hact : Measurable fun p : A × X => p.1 • p.2)
+    (hμ : ∀ a : A, MeasurePreserving (fun x : X => a • x) μ μ)
+    (hf : Measurable f) (hfinv : ∀ (a : A) (x : X), f (a • x) = f x)
+    (hw₁ : Measurable w₁) (hw₂ : Measurable w₂)
+    (hw₁0 : ∀ x, 0 ≤ w₁ x) (hw₂0 : ∀ x, 0 ≤ w₂ x)
+    (h₁ : ∀ x, f x ≠ 0 → ∫⁻ a, ENNReal.ofReal (w₁ (a • x)) ∂τ = 1)
+    (h₂ : ∀ x, f x ≠ 0 → ∫⁻ a, ENNReal.ofReal (w₂ (a • x)) ∂τ = 1) :
+    Integrable (fun x => f x * (w₁ x : ℂ)) μ ↔
+      Integrable (fun x => f x * (w₂ x : ℂ)) μ := by
+  have hnorm := lintegral_ofReal_comp_mul_eq τ μ hact hμ hf hfinv
+    (fun z => ‖z‖) measurable_norm norm_zero hw₁ hw₂ hw₁0 hw₂0 h₁ h₂
+  simp only [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm] at hnorm
+  have hmeas₁ : AEStronglyMeasurable (fun x => f x * (w₁ x : ℂ)) μ :=
+    (hf.mul (Complex.measurable_ofReal.comp hw₁)).aestronglyMeasurable
+  have hmeas₂ : AEStronglyMeasurable (fun x => f x * (w₂ x : ℂ)) μ :=
+    (hf.mul (Complex.measurable_ofReal.comp hw₂)).aestronglyMeasurable
+  constructor
+  · intro hi
+    refine ⟨hmeas₂, ?_⟩
+    rw [hasFiniteIntegral_iff_enorm]
+    simp_rw [enorm_mul_ofReal_nonneg (hw₂0 _)]
+    rw [← hnorm]
+    simpa only [enorm_mul_ofReal_nonneg (hw₁0 _)] using
+      hasFiniteIntegral_iff_enorm.mp hi.2
+  · intro hi
+    refine ⟨hmeas₁, ?_⟩
+    rw [hasFiniteIntegral_iff_enorm]
+    simp_rw [enorm_mul_ofReal_nonneg (hw₁0 _)]
+    rw [hnorm]
+    simpa only [enorm_mul_ofReal_nonneg (hw₂0 _)] using
+      hasFiniteIntegral_iff_enorm.mp hi.2
+
 /-- Weighted integrals of an invariant complex function agree for nonnegative
 orbit-normalized cutoffs. If one weighted function is not integrable, neither
 is the other, and both Bochner integrals are zero. -/
@@ -231,24 +226,22 @@ theorem integral_mul_eq_of_normalized_smul
         RCLike.re (f x * (w x : ℂ)) = Complex.re (f x) * w x := by simp
     have him (w : X → ℝ) (x : X) :
         RCLike.im (f x * (w x : ℂ)) = Complex.im (f x) * w x := by simp
-    have hreI {w : X → ℝ} (hw : Integrable (fun x => f x * (w x : ℂ)) μ) :
-        ∫ x, RCLike.re (f x * (w x : ℂ)) ∂μ =
-          (∫⁻ x, ENNReal.ofReal (Complex.re (f x) * w x) ∂μ).toReal -
-            (∫⁻ x, ENNReal.ofReal ((-Complex.re (f x)) * w x) ∂μ).toReal := by
-      rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hw.re]
-      simp only [hre, neg_mul]
-    have himI {w : X → ℝ} (hw : Integrable (fun x => f x * (w x : ℂ)) μ) :
-        ∫ x, RCLike.im (f x * (w x : ℂ)) ∂μ =
-          (∫⁻ x, ENNReal.ofReal (Complex.im (f x) * w x) ∂μ).toReal -
-            (∫⁻ x, ENNReal.ofReal ((-Complex.im (f x)) * w x) ∂μ).toReal := by
-      rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hw.im]
-      simp only [him, neg_mul]
-    rw [← integral_re_add_im hi, ← integral_re_add_im hi₂,
-      hreI hi, hreI hi₂, himI hi, himI hi₂,
-      key Complex.re Complex.measurable_re Complex.zero_re,
-      key (fun z => -Complex.re z) Complex.measurable_re.neg (by simp),
-      key Complex.im Complex.measurable_im Complex.zero_im,
-      key (fun z => -Complex.im z) Complex.measurable_im.neg (by simp)]
+    -- A real part `ℓ (f x) * w x` has the same integral for both weights:
+    -- split it into positive and negative parts and apply `key` to each.
+    have part (ℓ : ℂ → ℝ) (hℓ : Measurable ℓ) (hℓ0 : ℓ 0 = 0)
+        (hℓ₁ : Integrable (fun x => ℓ (f x) * w₁ x) μ)
+        (hℓ₂ : Integrable (fun x => ℓ (f x) * w₂ x) μ) :
+        ∫ x, ℓ (f x) * w₁ x ∂μ = ∫ x, ℓ (f x) * w₂ x ∂μ := by
+      rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hℓ₁,
+        integral_eq_lintegral_pos_part_sub_lintegral_neg_part hℓ₂]
+      simp only [← neg_mul]
+      rw [key ℓ hℓ hℓ0, key (fun z => -ℓ z) hℓ.neg (by simp [hℓ0])]
+    rw [← integral_re_add_im hi, ← integral_re_add_im hi₂]
+    simp only [hre, him]
+    rw [part Complex.re Complex.measurable_re Complex.zero_re
+        (by simpa only [hre] using hi.re) (by simpa only [hre] using hi₂.re),
+      part Complex.im Complex.measurable_im Complex.zero_im
+        (by simpa only [him] using hi.im) (by simpa only [him] using hi₂.im)]
   · rw [integral_undef hi, integral_undef (fun h => hi (hiff.mpr h))]
 
 end Action
@@ -273,15 +266,13 @@ theorem integral_mul_eq_of_normalized_subgroup
     (hT.comp measurable_fst).mul measurable_snd
   have hμ (t : T) : MeasurePreserving (fun x : G => t • x) μ μ :=
     measurePreserving_mul_left μ (t : G)
-  apply integral_mul_eq_of_normalized_smul τ μ hact hμ hf hfinv
-    hw₁ hw₂ hw₁0 hw₂0
-  · intro x hx
-    change ∫⁻ t : T, ENNReal.ofReal (w₁ ((t : G) * x)) ∂τ = 1
-    rw [← ofReal_integral_eq_lintegral_ofReal (integrable_of_integral_eq_one (h₁ x hx))
-      (Filter.Eventually.of_forall fun t => hw₁0 _), h₁ x hx, ENNReal.ofReal_one]
-  · intro x hx
-    change ∫⁻ t : T, ENNReal.ofReal (w₂ ((t : G) * x)) ∂τ = 1
-    rw [← ofReal_integral_eq_lintegral_ofReal (integrable_of_integral_eq_one (h₂ x hx))
-      (Filter.Eventually.of_forall fun t => hw₂0 _), h₂ x hx, ENNReal.ofReal_one]
+  -- A nonnegative weight with orbit integral one has `ofReal` orbit lintegral one.
+  have hnorm {w : G → ℝ} (hw0 : ∀ x, 0 ≤ w x) {x : G}
+      (h : ∫ t : T, w ((t : G) * x) ∂τ = 1) :
+      ∫⁻ t : T, ENNReal.ofReal (w ((t : G) * x)) ∂τ = 1 := by
+    rw [← ofReal_integral_eq_lintegral_ofReal (integrable_of_integral_eq_one h)
+      (Filter.Eventually.of_forall fun t => hw0 _), h, ENNReal.ofReal_one]
+  exact integral_mul_eq_of_normalized_smul τ μ hact hμ hf hfinv hw₁ hw₂ hw₁0 hw₂0
+    (fun x hx => hnorm hw₁0 (h₁ x hx)) (fun x hx => hnorm hw₂0 (h₂ x hx))
 
 end MeasureTheory
