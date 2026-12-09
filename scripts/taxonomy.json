@@ -28728,6 +28728,7 @@
   "WantedExt/EarthScience/DifferentialLevelingRunWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/FixedAreaTallyWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Forestry and forest inventory", "folder": "forest-inventory"},
   "WantedExt/GameTheory/BinaryAdditiveValuationsWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
+  "WantedExt/GameTheory/CadetBranchingWithPriceResponsivenessWanted": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
   "WantedExt/GameTheory/CutoffEquilibriumWanted": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
   "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},

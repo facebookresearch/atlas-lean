@@ -197536,6 +197536,7 @@
 "WantedExt.GameTheory.PartialEFXAllocationWanted.additive_efx_iff": "9f3e0aa008346ee8",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.partialEFXPredicate": "ff4010d24da94d66",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.unallocatedPool": "f9db8dca208bcb69",
+"WantedExt.GameTheory.cadetBranchingWithPriceResponsiveness": "4fa9a918808ab9ea",
 "WantedExt.GameTheory.gameWithIncompleteInformation": "6f0390f63af5d38f",
 "WantedExt.GameTheory.indirectMechanism": "0f9da405e449f9c3",
 "WantedExt.GameTheory.matchingContest": "3e976ae5c04e3228",
