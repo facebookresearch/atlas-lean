@@ -22,8 +22,8 @@ at the optical axis for positive focal length and pixel pitch.
 
 ## Main results
 
-* `WantedExt.Physics.angular_sampling`: the inverse projection on the strict tangent branch,
-  the on-axis derivative, and the angular sampling per pixel.
+* `WantedExt.Physics.angular_sampling` in `MathlibExt.Physics.AngularSampling`: the inverse
+  projection on the strict tangent branch, the on-axis derivative, and angular sampling per pixel.
 
 ## References
 
