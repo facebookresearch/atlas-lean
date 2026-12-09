@@ -8,8 +8,11 @@ Row $i$ of an RS generator matrix attaining the pattern is the evaluation vector
 
 ## Depends on
 
-- [Zero patterns and the GM-MDS condition](gm-mds-zero-patterns.md)
 - [Reed-Solomon code](../reed-solomon-codes/code.md)
+
+## Proof depends on
+
+- [Zero patterns and the GM-MDS condition](gm-mds-zero-patterns.md)
 
 ## Sources
 
