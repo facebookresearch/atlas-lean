@@ -28639,6 +28639,7 @@
   "WantedExt/ComputerScience/VanEmdeBoasLayoutWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-Oblivious Search Trees and Recursive Layouts", "folder": "cache-oblivious-search-trees-and-layouts"},
   "WantedExt/ComputerScience/VariationalQuantumEigensolverWanted": {"to": "ComputerScience/quantum-algorithms", "title": "Variational quantum eigensolver"},
   "WantedExt/ComputerScience/VerificationCommandExecutionsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Verification-condition generation"},
+  "WantedExt/ComputerScience/VerificationModuloAxiomsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/VoronoiDiagramWanted": {"to": "ComputerScience/computational-geometry", "title": "Voronoi diagrams"},
   "WantedExt/ComputerScience/WcagContrastAndTargetSizeWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "WantedExt/ComputerScience/WiedemannTowerWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
