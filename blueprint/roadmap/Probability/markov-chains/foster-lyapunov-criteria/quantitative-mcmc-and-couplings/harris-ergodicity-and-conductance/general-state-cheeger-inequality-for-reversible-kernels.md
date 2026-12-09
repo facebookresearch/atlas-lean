@@ -2,10 +2,10 @@
 
 The Lawler–Sokal generalization of Cheeger's inequality sandwiches the $L^2(\pi)$ spectral gap $\gamma$ of any reversible Markov kernel on a general probability space between $k^2 / 8$ and $k$ in terms of its product-normalized conductance $k$.
 
-Let $(\mathcal{X}, \mathcal{B}, \pi)$ be a probability space and let $P$ be a Markov transition kernel reversible with respect to $\pi$. Let $\mathcal{E}(f, f) = \frac{1}{2} \iint (f(x) - f(y))^2 \, \pi(dx) P(x, dy)$ be its Dirichlet form on $L^2(\pi)$, let $\gamma = \inf\{\mathcal{E}(f, f) / \operatorname{Var}_\pi(f) : f \in L^2(\pi), \, \operatorname{Var}_\pi(f) > 0\}$ be the right spectral gap of $I - P$, and define the **Lawler–Sokal conductance** $k$ and the standard **conductance** $\Phi$ by
+Let $(\mathcal{X}, \mathcal{B}, \pi)$ be a probability space and let $P$ be a Markov transition kernel reversible with respect to $\pi$. Let $\mathcal{E}(f, f) = \frac{1}{2} \iint (f(x) - f(y))^2 \, \pi(dx) P(x, dy)$ be its Dirichlet form on $L^2(\pi)$, let $\gamma = \inf\{\mathcal{E}(f, f) / \operatorname{Var}_\pi(f) : f \in L^2(\pi), \, \operatorname{Var}_\pi(f) > 0\}$ be the right spectral gap of $I - P$, and define the **Lawler–Sokal conductance** $k$ by
 
 $$
-k := \inf \left\{ \frac{\int_A P(x, A^c) \, \pi(dx)}{\pi(A)\pi(A^c)} : A \in \mathcal{B}, \; 0 < \pi(A) < 1 \right\}, \qquad \Phi := \inf \left\{ \frac{\int_A P(x, A^c) \, \pi(dx)}{\pi(A)} : A \in \mathcal{B}, \; 0 < \pi(A) \le \frac{1}{2} \right\}.
+k := \inf \left\{ \frac{\int_A P(x, A^c) \, \pi(dx)}{\pi(A)\pi(A^c)} : A \in \mathcal{B}, \; 0 < \pi(A) < 1 \right\}.
 $$
 
 Then
@@ -13,10 +13,6 @@ Then
 $$
 \frac{k^2}{8} \le \gamma \le k.
 $$
-
-## Proof sketch
-
-For the upper bound $\gamma \le k$, substitute $f = \mathbf{1}_A - \pi(A)$ for any $0 < \pi(A) < 1$ into the Rayleigh quotient, giving $\mathcal{E}(f, f) / \operatorname{Var}_\pi(f) = Q(A, A^c) / (\pi(A)\pi(A^c))$. For the lower bound $\gamma \ge k^2 / 8$, shift any nonconstant $f \in L^2(\pi)$ by a median $m$ so that $\pi(f > m) \le 1/2$ and $\pi(f < m) \le 1/2$, decompose into positive and negative parts $g_+ = (f - m)_+$ and $g_- = (m - f)_+$, and apply the coarea formula with Cauchy–Schwarz on the reversible edge measure $\pi(dx)P(x, dy)$.
 
 ## Depends on
 

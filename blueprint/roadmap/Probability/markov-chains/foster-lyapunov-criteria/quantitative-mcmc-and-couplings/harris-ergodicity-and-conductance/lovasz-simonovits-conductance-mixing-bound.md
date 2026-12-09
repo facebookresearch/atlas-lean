@@ -8,10 +8,6 @@ $$
 \|\mu_0 P^t - \pi\|_{\mathrm{TV}} \le M s + M \left(1 - \frac{\Phi_s^2}{2}\right)^t.
 $$
 
-## Proof sketch
-
-Define the concave profile $h_t(u) = \sup\{\int g \, d(\mu_0 P^t) - u : g : \mathcal{X} \to [0, 1] \text{ measurable}, \, \int g \, d\pi = u\}$ over fractional sets of stationary mass $u \in [0, 1]$ (which handles possible atoms of $\pi$). Laziness and reversibility imply the averaging inequality $h_{t+1}(u) \le \frac{1}{2}(h_t(u - \Delta) + h_t(u + \Delta))$ with step $\Delta = 2 \Phi_s \min(u - s, 1 - u - s)$ for $u \in (s, 1 - s)$. Comparing against the barrier $H_t(u) = M s + M \sqrt{\min(u - s, 1 - u - s)} \, (1 - \Phi_s^2/2)^t$ on $[s, 1 - s]$ by induction on $t$ yields $h_t(u) \le H_t(u)$ and hence the total-variation bound.
-
 ## Depends on
 
 - [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
