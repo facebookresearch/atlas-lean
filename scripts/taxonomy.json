@@ -31626,6 +31626,7 @@
   "WantedExt/EarthScience/EventSedimentLoadWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Highway runoff monitoring"},
   "WantedExt/Economics/AsymmetricLaplaceWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/BilinearFlowSurplusWanted": {"to": "Economics/labor-and-distribution", "title": "Single-index representation of multidimensional types"},
+  "WantedExt/Economics/ContinuousInclusionWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
