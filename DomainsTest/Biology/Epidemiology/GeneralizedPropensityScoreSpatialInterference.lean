@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.GeneralizedPropensityScoreSpatialInterference
+public import Domains.Biology.Epidemiology.GeneralizedPropensityScoreSpatialInterference
 
 import Mathlib.Tactic.Linarith
 
@@ -16,11 +16,11 @@ import Mathlib.Tactic.Linarith
 
 ## Main results
 
-`DomainsTest.Biology.GeneralizedPropensityScoreSpatialInterference.mean_increment`
+`DomainsTest.Biology.Epidemiology.GeneralizedPropensityScoreSpatialInterference.mean_increment`
 derives the conditional potential-mean contrast between exposure pairs `(1, 2)`
 and `(4, 6)` for both score representations, with direct slope `2` and spillover slope `3`.
 
-`DomainsTest.Biology.GeneralizedPropensityScoreSpatialInterference.increment_of_identification`
+`DomainsTest.Biology.Epidemiology.GeneralizedPropensityScoreSpatialInterference.increment_of_identification`
 extracts this contrast from the common conditional-mean version.
 
 Source: A. Giffin, B. J. Reich, S. Yang et al., "Generalized propensity score
@@ -31,7 +31,7 @@ Theorem 1 and Corollary 1.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.GeneralizedPropensityScoreSpatialInterference
+namespace DomainsTest.Biology.Epidemiology.GeneralizedPropensityScoreSpatialInterference
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.GeneralizedPropensityScoreSpatialInterferenceWanted
@@ -54,7 +54,7 @@ private theorem increment_of_identification {Ω S : Type*} [MeasurableSpace Ω]
   change _ - _ = (18 : ℝ)
   linarith
 
-/-- `DomainsTest.Biology.GeneralizedPropensityScoreSpatialInterference.mean_increment`
+/-- `DomainsTest.Biology.Epidemiology.GeneralizedPropensityScoreSpatialInterference.mean_increment`
 uses both score conclusions to obtain a conditional mean increment of `18` for
 exposure changes of `3` and `4`, with slopes `2` and `3`. -/
 public theorem mean_increment
@@ -123,4 +123,4 @@ public theorem mean_increment
     exact increment_of_identification μ _ (potential s) (Y s) _ _
       (hresult.2 r parameter family hp hf hmass hinjective hlaw s (hp s))
 
-end DomainsTest.Biology.GeneralizedPropensityScoreSpatialInterference
+end DomainsTest.Biology.Epidemiology.GeneralizedPropensityScoreSpatialInterference
