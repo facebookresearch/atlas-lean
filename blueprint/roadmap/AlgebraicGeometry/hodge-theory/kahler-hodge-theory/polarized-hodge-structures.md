@@ -14,12 +14,12 @@ Every Hodge substructure $W \subseteq H$ of a polarized rational Hodge structure
 ## Depends on
 
 - [Hodge–Riemann bilinear relations](hodge-riemann-bilinear-relations.md)
-- [Pure Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/pure-hodge-structure.md)
+- [Pure Hodge Structure](../rational-hodge-structures/pure-hodge-structure.md)
 
 ## Proof depends on
 
 - [Hodge–Riemann bilinear relations](hodge-riemann-bilinear-relations.md)
-- [Pure Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/pure-hodge-structure.md)
+- [Pure Hodge Structure](../rational-hodge-structures/pure-hodge-structure.md)
 
 ## Sources
 

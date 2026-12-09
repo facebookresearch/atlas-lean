@@ -29,13 +29,13 @@ A full expansion should decompose Schmid's proof into:
 
 - [Monodromy theorem and monodromy weight filtration](monodromy-theorem-and-weight-filtration.md)
 - [Period domains and compact duals](period-domains-and-compact-duals.md)
-- [Polarized Period Variation](../../../Geometry/not-yet-classified/limiting-hodge-structures/polarized-period-variation.md)
+- [Polarized Period Variation](../limiting-hodge-structures/polarized-period-variation.md)
 
 ## Proof depends on
 
 - [Monodromy theorem and monodromy weight filtration](monodromy-theorem-and-weight-filtration.md)
 - [Period domains and compact duals](period-domains-and-compact-duals.md)
-- [Polarized Period Variation](../../../Geometry/not-yet-classified/limiting-hodge-structures/polarized-period-variation.md)
+- [Polarized Period Variation](../limiting-hodge-structures/polarized-period-variation.md)
 
 ## Sources
 

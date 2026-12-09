@@ -16,13 +16,13 @@ A **polarization** on $(\mathbb{V}_{\mathbb{Z}}, \mathcal{F}^\bullet)$ is a flat
 
 - [Polarized Hodge structures](../kahler-hodge-theory/polarized-hodge-structures.md)
 - [Fibre monodromy and local coefficients](../../../Topology/algebraic-topology/spectral-sequences/local-coefficient-monodromy.md)
-- [Polarized Period Variation](../../../Geometry/not-yet-classified/limiting-hodge-structures/polarized-period-variation.md)
+- [Polarized Period Variation](../limiting-hodge-structures/polarized-period-variation.md)
 
 ## Proof depends on
 
 - [Polarized Hodge structures](../kahler-hodge-theory/polarized-hodge-structures.md)
 - [Fibre monodromy and local coefficients](../../../Topology/algebraic-topology/spectral-sequences/local-coefficient-monodromy.md)
-- [Polarized Period Variation](../../../Geometry/not-yet-classified/limiting-hodge-structures/polarized-period-variation.md)
+- [Polarized Period Variation](../limiting-hodge-structures/polarized-period-variation.md)
 
 ## Sources
 
