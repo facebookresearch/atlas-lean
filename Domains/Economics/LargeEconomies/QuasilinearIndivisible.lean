@@ -52,7 +52,8 @@ The definitions take every supply vector `q` and every measure `η`; the source'
 `q ∈ (0, 1)^G` and `η` a probability measure.
 
 Public helpers: `TypeSpace`, `bundleValue`, `value`, `marginal`, `IsFeasible`, `demand`,
-`welfare`, `value_sub_eq_sum`, `mem_demand_iff` and `single_mem_demand_iff`.
+`welfare`, `measurable_bundleValue`, `value_sub_eq_sum`, `mem_demand_iff` and
+`single_mem_demand_iff`.
 
 ## References
 
@@ -180,7 +181,19 @@ $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
 noncomputable def maxWelfare (q : G → ℝ) (η : Measure (TypeSpace G)) : ℝ :=
   sSup (welfare η '' {x | IsFeasible q η x})
 
-/-! ### Demand -/
+/-! ### Measurability and demand -/
+
+-- The value of a bundle is a measurable function of the type, for the Lebesgue σ-algebra.
+omit [DecidableEq G] in
+theorem measurable_bundleValue (S : Finset G) :
+    Measurable fun u : TypeSpace G => bundleValue u S := by
+  unfold bundleValue
+  by_cases h : S.Nonempty
+  · simp only [h, ↓reduceDIte]
+    exact (measurable_pi_apply (⟨S, h⟩ : {S : Finset G // S.Nonempty})).mono
+      le_eventuallyMeasurableSpace le_rfl
+  · simp only [h, ↓reduceDIte]
+    exact measurable_const
 
 -- Utility minus expenditure is the average, under `x`, of the net values `u(S) - ∑_{g ∈ S} p g`.
 theorem value_sub_eq_sum (p : G → ℝ) (u : TypeSpace G) (x : StdSimplex ℝ (Finset G)) :
