@@ -61,7 +61,7 @@ theorem proj_framingInclusion (f : FramedSquareZeroExtension S P) (p : P.carrier
 
 /-- The coefficient map followed by the target inverse framing, linear over
 the ground ring through the restricted base action. -/
-private def targetInclusion (f : FramedSquareZeroExtension S P)
+def pushoutTargetInclusion (f : FramedSquareZeroExtension S P)
     (ψ : N.carrier →ₗ[↥S] P.carrier) :
     letI : Module k N.carrier := Module.compHom N.carrier (algebraMap k ↥S)
     letI : Module k P.carrier := Module.compHom P.carrier (algebraMap k ↥S)
@@ -74,11 +74,11 @@ private def targetInclusion (f : FramedSquareZeroExtension S P)
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   exact f.framingInclusion.comp (ψ.restrictScalars k)
 
-private theorem targetInclusion_smul
+theorem pushoutTargetInclusion_smul
     {φ : M.carrier →ₗ[↥S] N.carrier} {ψ : N.carrier →ₗ[↥S] P.carrier}
     {e : FramedSquareZeroExtension S M} {f : FramedSquareZeroExtension S P}
     (r : RelativeHom (ψ.comp φ) e f) (a : ↥e.E) (n : N.carrier) :
-    targetInclusion f ψ (e.proj.hom a • n) = r.hom a * targetInclusion f ψ n := by
+    pushoutTargetInclusion f ψ (e.proj.hom a • n) = r.hom a * pushoutTargetInclusion f ψ n := by
   letI := f.kerMod
   change (f.kerIso.symm (ψ (e.proj.hom a • n))).val =
     r.hom a * (f.kerIso.symm (ψ n)).val
@@ -86,7 +86,7 @@ private theorem targetInclusion_smul
   exact f.smul_eq_lift_mul (e.proj.hom a) (f.kerIso.symm (ψ n)) (r.hom a)
     (r.map_proj a)
 
-private def pushoutLift (e : FramedSquareZeroExtension S M)
+def pushoutLift (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f) :
     e.pushoutAmbient N ⟶ f.E := by
@@ -97,21 +97,21 @@ private def pushoutLift (e : FramedSquareZeroExtension S M)
   letI := e.pushoutScalarTower N
   letI := e.pushoutOppositeScalarTower N
   exact CommAlgCat.ofHom
-    (TrivSqZeroExt.lift r.hom.hom (targetInclusion f ψ)
+    (TrivSqZeroExt.lift r.hom.hom (pushoutTargetInclusion f ψ)
       (fun n m => f.framingInclusion_mul (ψ n) (ψ m))
-      (fun a n => targetInclusion_smul r a n)
+      (fun a n => pushoutTargetInclusion_smul r a n)
       (fun a n => by
-        change targetInclusion f ψ (e.proj.hom a • n) =
-          targetInclusion f ψ n * r.hom a
-        rw [targetInclusion_smul r a n, mul_comm]))
+        change pushoutTargetInclusion f ψ (e.proj.hom a • n) =
+          pushoutTargetInclusion f ψ n * r.hom a
+        rw [pushoutTargetInclusion_smul r a n, mul_comm]))
 
-private theorem pushoutLift_apply (e : FramedSquareZeroExtension S M)
+theorem pushoutLift_apply (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f)
     (x : ↥(e.pushoutAmbient N)) :
     (pushoutLift e φ ψ r).hom x = r.hom x.fst + f.framingInclusion (ψ x.snd) := rfl
 
-private theorem pushoutLift_eq_zero (e : FramedSquareZeroExtension S M)
+theorem pushoutLift_eq_zero (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f)
     (x : ↥(e.pushoutAmbient N)) (hx : x ∈ e.pushoutIdeal φ) :
@@ -122,38 +122,54 @@ private theorem pushoutLift_eq_zero (e : FramedSquareZeroExtension S M)
     f.framingInclusion (ψ x.snd) = 0
   rw [← map_add, ← ψ.map_add, hsum, map_zero, map_zero]
 
-private def pushoutDescAlgebra (e : FramedSquareZeroExtension S M)
+def pushoutDescAlgebra (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f) :
     e.pushoutQuotient φ ⟶ f.E :=
   CommAlgCat.ofHom (Ideal.Quotient.liftₐ (e.pushoutIdeal φ)
     (pushoutLift e φ ψ r).hom (pushoutLift_eq_zero e φ ψ r))
 
-private theorem pushoutDescAlgebra_mk (e : FramedSquareZeroExtension S M)
+theorem pushoutDescAlgebra_mk (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f)
     (x : ↥(e.pushoutAmbient N)) :
     (pushoutDescAlgebra e φ ψ r).hom ((e.pushoutQuotientMk φ).hom x) =
       r.hom x.fst + f.framingInclusion (ψ x.snd) := rfl
 
-private theorem pushoutDescAlgebra_inl (e : FramedSquareZeroExtension S M)
+theorem pushoutDescAlgebra_inl (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f)
     (a : ↥e.E) :
     (pushoutDescAlgebra e φ ψ r).hom ((e.pushoutInl φ).hom a) = r.hom a := by
-  rw [e.pushoutInl_apply, pushoutDescAlgebra_mk]
-  simp
+  let x : ↥(e.pushoutAmbient N) := (e.pushoutAmbientInl N).hom a
+  have hx : (e.pushoutInl φ).hom a = (e.pushoutQuotientMk φ).hom x := rfl
+  have hdesc := pushoutDescAlgebra_mk e φ ψ r x
+  change (pushoutDescAlgebra e φ ψ r).hom ((e.pushoutQuotientMk φ).hom x) =
+    r.hom a + f.framingInclusion (ψ (0 : N.carrier)) at hdesc
+  calc
+    _ = (pushoutDescAlgebra e φ ψ r).hom ((e.pushoutQuotientMk φ).hom x) :=
+      congrArg (pushoutDescAlgebra e φ ψ r).hom hx
+    _ = r.hom a + f.framingInclusion (ψ (0 : N.carrier)) := hdesc
+    _ = r.hom a := by rw [map_zero, map_zero, add_zero]
 
-private theorem pushoutDescAlgebra_inr (e : FramedSquareZeroExtension S M)
+theorem pushoutDescAlgebra_inr (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f)
     (n : N.carrier) :
     (pushoutDescAlgebra e φ ψ r).hom (e.pushoutInr φ n) =
       f.framingInclusion (ψ n) := by
-  rw [e.pushoutInr_apply, pushoutDescAlgebra_mk]
-  simp
+  let x : ↥(e.pushoutAmbient N) := e.pushoutAmbientInr N n
+  have hx : e.pushoutInr φ n = (e.pushoutQuotientMk φ).hom x := rfl
+  have hdesc := pushoutDescAlgebra_mk e φ ψ r x
+  change (pushoutDescAlgebra e φ ψ r).hom ((e.pushoutQuotientMk φ).hom x) =
+    r.hom (0 : ↥e.E) + f.framingInclusion (ψ n) at hdesc
+  calc
+    _ = (pushoutDescAlgebra e φ ψ r).hom ((e.pushoutQuotientMk φ).hom x) :=
+      congrArg (pushoutDescAlgebra e φ ψ r).hom hx
+    _ = r.hom (0 : ↥e.E) + f.framingInclusion (ψ n) := hdesc
+    _ = f.framingInclusion (ψ n) := by rw [map_zero, zero_add]
 
-private theorem pushoutDescAlgebra_proj (e : FramedSquareZeroExtension S M)
+theorem pushoutDescAlgebra_proj (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier)
     {f : FramedSquareZeroExtension S P} (r : RelativeHom (ψ.comp φ) e f) :
     pushoutDescAlgebra e φ ψ r ≫ f.proj = e.pushoutQuotientProj φ := by
@@ -264,16 +280,32 @@ theorem pushoutRelativeHom_ext (e : FramedSquareZeroExtension S M)
       (e.pushoutRelativeHom φ).hom ≫ h.hom) : g = h := by
   apply RelativeHom.ext
   apply CommAlgCat.hom_ext
+  let g₀ : ↥(e.pushoutQuotient φ) →ₐ[k] ↥f.E := g.hom.hom
+  let h₀ : ↥(e.pushoutQuotient φ) →ₐ[k] ↥f.E := h.hom.hom
+  suffices hgh : g₀ = h₀ from hgh
   apply AlgHom.ext
   intro q
-  obtain ⟨x, rfl⟩ := e.pushoutQuotientMk_surjective φ q
-  have hvalue := congrArg (fun F : e.E ⟶ f.E => F.hom x.fst) hcomp
-  change g.hom ((e.pushoutInl φ).hom x.fst) =
-    h.hom ((e.pushoutInl φ).hom x.fst) at hvalue
-  change g.hom ((e.pushoutQuotientMk φ).hom x) =
-    h.hom ((e.pushoutQuotientMk φ).hom x)
-  rw [e.pushoutQuotientMk_eq_inl_add_inr φ x, map_add, map_add,
-    g.pushoutInr_apply, h.pushoutInr_apply, hvalue]
+  obtain ⟨x, hx⟩ := e.pushoutQuotientMk_surjective φ q
+  let x₀ : TrivSqZeroExt ↥e.E N.carrier := x
+  have hvalue := congrArg (fun F : e.E ⟶ f.E => F.hom x₀.fst) hcomp
+  change g₀ ((e.pushoutInl φ).hom x₀.fst) =
+    h₀ ((e.pushoutInl φ).hom x₀.fst) at hvalue
+  have hcoords : (e.pushoutQuotientMk φ).hom x =
+      (e.pushoutInl φ).hom x₀.fst + e.pushoutInr φ x₀.snd :=
+    e.pushoutQuotientMk_eq_inl_add_inr φ x
+  have hg : g₀ (e.pushoutInr φ x₀.snd) = f.framingInclusion (ψ x₀.snd) :=
+    g.pushoutInr_apply x₀.snd
+  have hh : h₀ (e.pushoutInr φ x₀.snd) = f.framingInclusion (ψ x₀.snd) :=
+    h.pushoutInr_apply x₀.snd
+  calc
+    g₀ q = g₀ ((e.pushoutQuotientMk φ).hom x) := congrArg g₀ hx.symm
+    _ = g₀ ((e.pushoutInl φ).hom x₀.fst) + g₀ (e.pushoutInr φ x₀.snd) :=
+      (congrArg g₀ hcoords).trans (g₀.map_add _ _)
+    _ = h₀ ((e.pushoutInl φ).hom x₀.fst) + h₀ (e.pushoutInr φ x₀.snd) :=
+      congrArg₂ (fun a b : ↥f.E => a + b) hvalue (hg.trans hh.symm)
+    _ = h₀ ((e.pushoutQuotientMk φ).hom x) :=
+      ((congrArg h₀ hcoords).trans (h₀.map_add _ _)).symm
+    _ = h₀ q := congrArg h₀ hx
 
 /-- Any relative map satisfying the actual factorization equation is the descended map. -/
 theorem pushoutDescRelative_unique (e : FramedSquareZeroExtension S M)

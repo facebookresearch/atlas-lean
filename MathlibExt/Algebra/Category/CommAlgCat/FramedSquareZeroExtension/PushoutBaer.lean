@@ -122,27 +122,48 @@ theorem baerSumMap_proj (f₁ : RelativeHom φ e₁ e₁') (f₂ : RelativeHom �
     (x : ↥(e₁.baerQuotient e₂)) :
     (e₁'.baerQuotientProj e₂').hom ((baerSumMap f₁ f₂).hom x) =
       (e₁.baerQuotientProj e₂).hom x := by
-  obtain ⟨x, rfl⟩ := Ideal.Quotient.mkₐ_surjective k (e₁.baerIdeal e₂) x
-  rw [baerSumMap_mk, e₁'.baerQuotientProj_mk, e₁.baerQuotientProj_mk]
-  exact baerFiberMap_proj f₁ f₂ x
+  let x₀ : ↥(e₁.baerFiber e₂) ⧸ e₁.baerIdeal e₂ := x
+  obtain ⟨y, hy⟩ := Ideal.Quotient.mkₐ_surjective k (e₁.baerIdeal e₂) x₀
+  let q : ↥(e₁.baerQuotient e₂) := Ideal.Quotient.mk (e₁.baerIdeal e₂) y
+  let q' : ↥(e₁'.baerQuotient e₂') :=
+    Ideal.Quotient.mk (e₁'.baerIdeal e₂') (baerFiberMap f₁ f₂ y)
+  have hq : q = x := hy
+  have hmap : (baerSumMap f₁ f₂).hom q = q' := baerSumMap_mk f₁ f₂ y
+  have hproj : (e₁'.baerQuotientProj e₂').hom q' =
+      e₁'.baerFiberProj e₂' (baerFiberMap f₁ f₂ y) :=
+    e₁'.baerQuotientProj_mk e₂' (baerFiberMap f₁ f₂ y)
+  have hsource : (e₁.baerQuotientProj e₂).hom q = e₁.baerFiberProj e₂ y :=
+    e₁.baerQuotientProj_mk e₂ y
+  calc
+    _ = (e₁'.baerQuotientProj e₂').hom ((baerSumMap f₁ f₂).hom q) :=
+      congrArg (fun z : ↥(e₁.baerQuotient e₂) =>
+        (e₁'.baerQuotientProj e₂').hom ((baerSumMap f₁ f₂).hom z)) hq.symm
+    _ = (e₁'.baerQuotientProj e₂').hom q' :=
+      congrArg (e₁'.baerQuotientProj e₂').hom hmap
+    _ = e₁'.baerFiberProj e₂' (baerFiberMap f₁ f₂ y) := hproj
+    _ = e₁.baerFiberProj e₂ y := baerFiberMap_proj f₁ f₂ y
+    _ = (e₁.baerQuotientProj e₂).hom q := hsource.symm
+    _ = (e₁.baerQuotientProj e₂).hom x := congrArg (e₁.baerQuotientProj e₂).hom hq
 
 /-- Relative maps over the same coefficient map induce a relative map on Baer representatives. -/
 def baerSumRep (f₁ : RelativeHom φ e₁ e₁') (f₂ : RelativeHom φ e₂ e₂') :
-    RelativeHom φ (e₁.baerSumRep e₂) (e₁'.baerSumRep e₂') where
-  hom := baerSumMap f₁ f₂
-  comm := by
+    RelativeHom φ (e₁.baerSumRep e₂) (e₁'.baerSumRep e₂') := by
+  let g : (e₁.baerSumRep e₂).E ⟶ (e₁'.baerSumRep e₂').E := baerSumMap f₁ f₂
+  refine { hom := g, comm := ?_, frame := ?_ }
+  ·
     ext x
     exact baerSumMap_proj f₁ f₂ x
-  frame x hx := by
+  · intro x hx
     obtain ⟨z, rfl⟩ := e₁.baerKernelMap_surjective e₂ x
     let z' := baerFiberKernelMap f₁ f₂ z
     have hsub :
-        (⟨(baerSumMap f₁ f₂).hom (e₁.baerKernelMap e₂ z).val, hx⟩ :
+        (⟨g.hom (e₁.baerKernelMap e₂ z).val, hx⟩ :
           ↥(e₁'.baerSumRep e₂').ker) = e₁'.baerKernelMap e₂' z' := by
       apply Subtype.ext
       exact baerSumMap_mk f₁ f₂ z.val
-    rw [hsub]
     calc
+      _ = (e₁'.baerSumRep e₂').kerIso (e₁'.baerKernelMap e₂' z') :=
+        congrArg (e₁'.baerSumRep e₂').kerIso hsub
       _ = e₁'.baerFiberKernelSum e₂' z' :=
         (e₁'.baerSumRep_kerIso_map e₂' z').trans (e₁'.baerFiberKernelSum_apply e₂' z').symm
       _ = φ (e₁.baerFiberKernelSum e₂ z) := baerFiberKernelMap_sum f₁ f₂ z
@@ -153,16 +174,21 @@ def baerSumRep (f₁ : RelativeHom φ e₁ e₁') (f₂ : RelativeHom φ e₂ e�
 /-- The relative Baer map retains the actual quotient algebra map. -/
 @[simp]
 theorem baerSumRep_hom (f₁ : RelativeHom φ e₁ e₁') (f₂ : RelativeHom φ e₂ e₂') :
-    (f₁.baerSumRep f₂).hom = baerSumMap f₁ f₂ := rfl
+    (f₁.baerSumRep f₂).hom = baerSumMap f₁ f₂ := by
+  unfold baerSumRep
+  rfl
 
 /-- Negating both framings retains the actual algebra map and coefficient map. -/
 def neg {e : FramedSquareZeroExtension S M} {f : FramedSquareZeroExtension S N}
-    (h : RelativeHom φ e f) : RelativeHom φ e.neg f.neg where
-  hom := h.hom
-  comm := h.comm
-  frame x hx := by
-    change -(f.kerIso ⟨h.hom x.val, hx⟩) = φ (-(e.kerIso x))
-    rw [h.frame, φ.map_neg]
+    (h : RelativeHom φ e f) : RelativeHom φ e.neg f.neg := by
+  unfold CommAlgCat.FramedSquareZeroExtension.neg CommAlgCat.FramedSquareZeroExtension.reframe
+  refine { hom := h.hom, comm := h.comm, frame := ?_ }
+  intro x hx
+  have hf := h.frame x hx
+  calc
+    _ = -(f.kerIso ⟨h.hom x.val, hx⟩) := rfl
+    _ = -(φ (e.kerIso x)) := congrArg Neg.neg hf
+    _ = φ (-(e.kerIso x)) := (φ.map_neg (e.kerIso x)).symm
 
 end RelativeHom
 
@@ -265,6 +291,8 @@ theorem exalcommPushout_neg (φ : M.carrier →ₗ[↥S] N.carrier) (x : Exalcom
     exalcommPushout φ (-x) = -(exalcommPushout φ x) := by
   refine _root_.Quotient.inductionOn x ?_
   intro e
+  change exalcommPushout φ (-(_root_.Quotient.mk' e : Exalcomm S M)) =
+    -(exalcommPushout φ (_root_.Quotient.mk' e : Exalcomm S M))
   simp only [exalcomm_neg_mk, exalcommPushout_mk]
   exact _root_.Quotient.sound (pushout_neg_equiv e φ)
 
@@ -274,6 +302,11 @@ theorem exalcommPushout_add (φ : M.carrier →ₗ[↥S] N.carrier) (x y : Exalc
     exalcommPushout φ (x + y) = exalcommPushout φ x + exalcommPushout φ y := by
   refine _root_.Quotient.inductionOn₂ x y ?_
   intro e₁ e₂
+  change exalcommPushout φ
+      ((_root_.Quotient.mk' e₁ : Exalcomm S M) +
+        (_root_.Quotient.mk' e₂ : Exalcomm S M)) =
+    exalcommPushout φ (_root_.Quotient.mk' e₁ : Exalcomm S M) +
+      exalcommPushout φ (_root_.Quotient.mk' e₂ : Exalcomm S M)
   simp only [exalcomm_mk_add_mk, exalcommPushout_mk]
   exact _root_.Quotient.sound (pushout_baerSumRep_equiv e₁ e₂ φ)
 
@@ -293,6 +326,8 @@ theorem exalcommPushout_zeroCoefficient (x : Exalcomm S M) :
     exalcommPushout (0 : M.carrier →ₗ[↥S] N.carrier) x = 0 := by
   refine _root_.Quotient.inductionOn x ?_
   intro e
+  change exalcommPushout (0 : M.carrier →ₗ[↥S] N.carrier)
+      (_root_.Quotient.mk' e : Exalcomm S M) = (0 : Exalcomm S N)
   rw [exalcommPushout_mk, exalcomm_zero_eq S N]
   exact _root_.Quotient.sound (pushout_zero_equiv e N)
 
@@ -302,6 +337,8 @@ theorem exalcommPushout_negCoefficient (x : Exalcomm S M) :
     exalcommPushout (-(LinearMap.id : M.carrier →ₗ[↥S] M.carrier)) x = -x := by
   refine _root_.Quotient.inductionOn x ?_
   intro e
+  change exalcommPushout (-(LinearMap.id : M.carrier →ₗ[↥S] M.carrier))
+      (_root_.Quotient.mk' e : Exalcomm S M) = -(_root_.Quotient.mk' e : Exalcomm S M)
   rw [exalcommPushout_mk, exalcomm_neg_mk]
   change _root_.Quotient.mk' (e.pushout (LinearEquiv.neg ↥S).toLinearMap) =
     _root_.Quotient.mk' (e.reframe (LinearEquiv.neg ↥S))
@@ -313,6 +350,8 @@ theorem exalcommPushout_id (x : Exalcomm S M) :
     exalcommPushout (LinearMap.id : M.carrier →ₗ[↥S] M.carrier) x = x := by
   refine _root_.Quotient.inductionOn x ?_
   intro e
+  change exalcommPushout (LinearMap.id : M.carrier →ₗ[↥S] M.carrier)
+      (_root_.Quotient.mk' e : Exalcomm S M) = (_root_.Quotient.mk' e : Exalcomm S M)
   rw [exalcommPushout_mk]
   exact _root_.Quotient.sound (pushoutIdentityHom e).equiv
 
@@ -322,6 +361,9 @@ theorem exalcommPushout_comp (φ : M.carrier →ₗ[↥S] N.carrier)
     exalcommPushout ψ (exalcommPushout φ x) = exalcommPushout (ψ.comp φ) x := by
   refine _root_.Quotient.inductionOn x ?_
   intro e
+  change exalcommPushout ψ
+      (exalcommPushout φ (_root_.Quotient.mk' e : Exalcomm S M)) =
+    exalcommPushout (ψ.comp φ) (_root_.Quotient.mk' e : Exalcomm S M)
   simp only [exalcommPushout_mk]
   exact _root_.Quotient.sound (pushoutCompositionHom e φ ψ).equiv
 

@@ -111,9 +111,12 @@ theorem pushout_kerIso_symm_val (e : FramedSquareZeroExtension S M)
 theorem pushoutInr_injective (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) : Function.Injective (e.pushoutInr φ) := by
   intro n m h
-  apply (e.pushout φ).kerIso.symm.injective
-  apply Subtype.ext
-  simpa only [pushout_kerIso_symm_val] using h
+  have hk : e.pushoutKernelMap φ (e.pushoutAmbientKernelInr N n) =
+      e.pushoutKernelMap φ (e.pushoutAmbientKernelInr N m) := by
+    apply Subtype.ext
+    simpa only [pushoutKernelMap_val, pushoutAmbientKernelInr, pushoutInr_apply] using h
+  have hn := congrArg (e.pushoutKernelAddEquiv φ) hk
+  simpa only [pushoutKernelAddEquiv_inr] using hn
 
 /-- Every actual quotient-kernel element is its new coefficient inclusion. -/
 theorem pushout_kernel_eq_inr (e : FramedSquareZeroExtension S M)
@@ -128,27 +131,46 @@ theorem pushout_kernel_eq_iff (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (x y : ↥(e.pushout φ).ker) :
     (e.pushout φ).kerIso x = (e.pushout φ).kerIso y ↔ x = y := by
   constructor
-  · exact (e.pushout φ).kerIso.injective
+  · intro h
+    have hi := congrArg (e.pushout φ).kerIso.symm h
+    simpa only [LinearEquiv.symm_apply_apply] using hi
   · rintro rfl
     rfl
 
+/-- The quotient-kernel framing sends the original kernel inclusion through φ. -/
+theorem pushoutKernelAddEquiv_inl (e : FramedSquareZeroExtension S M)
+    (φ : M.carrier →ₗ[↥S] N.carrier) (x : ↥e.ker)
+    (hx : (e.pushoutInl φ).hom x.val ∈ projectionKernel (e.pushoutQuotientProj φ)) :
+    e.pushoutKernelAddEquiv φ ⟨(e.pushoutInl φ).hom x.val, hx⟩ = φ (e.kerIso x) := by
+  let z := e.pushoutAmbientKernelInr N (φ (e.kerIso x))
+  have hk : (⟨(e.pushoutInl φ).hom x.val, hx⟩ :
+      ↥(projectionKernel (e.pushoutQuotientProj φ))) = e.pushoutKernelMap φ z := by
+    apply Subtype.ext
+    rw [pushoutKernelMap_val]
+    simpa only [z, pushoutAmbientKernelInr, pushoutInr_apply] using
+      e.pushoutInl_kernel φ x
+  have hframe := congrArg (e.pushoutKernelAddEquiv φ) hk
+  simpa only [z, pushoutKernelAddEquiv_inr] using hframe
+
 /-- The original extension maps over S and realizes the specified coefficient map on kernels. -/
 def pushoutRelativeHom (e : FramedSquareZeroExtension S M)
-    (φ : M.carrier →ₗ[↥S] N.carrier) : RelativeHom φ e (e.pushout φ) where
-  hom := e.pushoutInl φ
-  comm := e.pushoutInl_proj φ
-  frame x hx := by
-    have hn := e.pushoutInr_mem φ (φ (e.kerIso x))
-    have h : (⟨(e.pushoutInl φ).hom x.val, hx⟩ : ↥(e.pushout φ).ker) =
-        ⟨e.pushoutInr φ (φ (e.kerIso x)), hn⟩ :=
-      Subtype.ext (e.pushoutInl_kernel φ x)
-    rw [h, pushout_kerIso_inr]
+    (φ : M.carrier →ₗ[↥S] N.carrier) : RelativeHom φ e (e.pushout φ) := by
+  unfold pushout ofAdditiveFraming
+  refine
+    { hom := e.pushoutInl φ
+      comm := e.pushoutInl_proj φ
+      frame := ?_ }
+  intro x hx
+  dsimp only [kernelLinearEquivOfLiftCompatible]
+  exact pushoutKernelAddEquiv_inl e φ x hx
 
 /-- The canonical relative map has the literal source inclusion as its algebra map. -/
 @[simp]
 theorem pushoutRelativeHom_hom (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) :
-    (e.pushoutRelativeHom φ).hom = e.pushoutInl φ := rfl
+    (e.pushoutRelativeHom φ).hom = e.pushoutInl φ := by
+  unfold pushoutRelativeHom
+  rfl
 
 /-- The actual induced kernel map has the prescribed coefficient value in the fixed framings. -/
 @[simp]
