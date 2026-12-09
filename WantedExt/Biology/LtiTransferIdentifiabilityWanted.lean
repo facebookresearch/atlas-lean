@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Data.Set.Countable
 public import Mathlib.Data.List.OfFn
+public import Domains.Biology.LtiTransferIdentifiabilityTransferDegreeBounds
 
 /-!
 # Structural identifiability from canonical LTI transfer coefficients
@@ -29,25 +30,6 @@ namespace WantedExt.Biology.LtiTransferIdentifiabilityWanted
 
 open MeasureTheory
 open scoped Matrix BigOperators
-
-/-- An LTI structure `ẋ = A(θ)x + B(θ)u`, `y = C(θ)x`, `x(0) = x₀(θ)`,
-parameterized by an open subset of real parameter space. -/
-structure LTIStructure (n m k p : ℕ) where
-  Theta : Set (Fin p → ℝ)
-  Theta_open : IsOpen Theta
-  A : (Fin p → ℝ) → Matrix (Fin n) (Fin n) ℝ
-  B : (Fin p → ℝ) → Matrix (Fin n) (Fin m) ℝ
-  C : (Fin p → ℝ) → Matrix (Fin k) (Fin n) ℝ
-  x0 : (Fin p → ℝ) → (Fin n → ℝ)
-
-/-- A compartmental matrix has nonnegative off-diagonal entries and
-nonpositive column sums. -/
-def IsCompartmentalMatrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  (∀ i j, i ≠ j → 0 ≤ M i j) ∧ (∀ j, ∑ i, M i j ≤ 0)
-
-/-- The state matrix is compartmental throughout the parameter domain. -/
-def IsCompartmental {n m k p : ℕ} (S : LTIStructure n m k p) : Prop :=
-  ∀ θ ∈ S.Theta, IsCompartmentalMatrix (S.A θ)
 
 /-- Admissible inputs on the observation interval `[0, τ]`: the inputs `u : ℝ → ℝᵐ` continuous on
 `[0, τ]`. -/
@@ -94,23 +76,6 @@ def StructUnidentifiable {n m k p : ℕ} (S : LTIStructure n m k p)
     (τ : ℝ) : Prop :=
   ∀ᵐ θ ∂(volume.restrict S.Theta), ¬ (indistinguishableSet S τ θ).Countable
 
-/-- The resolvent `(sIₙ - A(θ))⁻¹` over rational functions. -/
-noncomputable def resolvent {n m k p : ℕ} (S : LTIStructure n m k p)
-    (θ : Fin p → ℝ) : Matrix (Fin n) (Fin n) (RatFunc ℝ) :=
-  ((RatFunc.X : RatFunc ℝ) • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ)) -
-    (S.A θ).map RatFunc.C)⁻¹
-
-/-- The initial-condition transfer `V = C(sI - A)⁻¹x₀`. -/
-noncomputable def transferV {n m k p : ℕ} (S : LTIStructure n m k p)
-    (θ : Fin p → ℝ) : Fin k → RatFunc ℝ :=
-  ((S.C θ).map RatFunc.C).mulVec
-    ((resolvent S θ).mulVec (fun i => RatFunc.C (S.x0 θ i)))
-
-/-- The input transfer `W = C(sI - A)⁻¹B`. -/
-noncomputable def transferW {n m k p : ℕ} (S : LTIStructure n m k p)
-    (θ : Fin p → ℝ) : Matrix (Fin k) (Fin m) (RatFunc ℝ) :=
-  (S.C θ).map RatFunc.C * resolvent S θ * (S.B θ).map RatFunc.C
-
 /-- A fixed block of canonical coefficients of `f`: the coefficients of degrees `0, …, n` of the
 numerator `RatFunc.num f`, then those of degrees `0, …, n` of the monic denominator
 `RatFunc.denom f` (`f` in lowest terms); coefficients of degree above `n` are not recorded. -/
@@ -132,30 +97,6 @@ test equations in `Θ`. -/
 noncomputable def invariantFiber {n m k p : ℕ} (S : LTIStructure n m k p)
     (θ : Fin p → ℝ) : Set (Fin p → ℝ) :=
   {θ' ∈ S.Theta | transferInvariants S θ' = transferInvariants S θ}
-
-/-- **Degree bounds for LTI transfer functions.** Let `n, k, p > 0`, let `Θ` be nonempty and
-`τ > 0`. For every `θ ∈ Θ`, each entry of `V = C(sI - A)⁻¹x₀` and of `W = C(sI - A)⁻¹B`, in
-lowest terms, has denominator degree at most `n`; if the structure is compartmental, each has
-numerator degree at most `n - 1`. The hypotheses are those of the whole test: positive state,
-output and parameter dimensions, a nonempty open parameter domain, a positive observation
-horizon `τ`, and, when there are no inputs, an initial state that is not an equilibrium
-(`A(θ) x₀(θ) ≠ 0`) for almost every parameter.
-
-Source: J. M. Whyte, "Model Structures and Structural Identifiability: What?
-Why? How?", MATRIX Book Series, Springer, 2021, pp. 185–213,
-https://doi.org/10.1007/978-3-030-62497-2_10; preprint arXiv:2101.06382,
-https://doi.org/10.48550/arXiv.2101.06382 (transfer-matrix definition and degree property). -/
-theorem_wanted transfer_degree_bounds (n m k p : ℕ)
-    (hn : 0 < n) (hk : 0 < k) (hp : 0 < p)
-    (S : LTIStructure n m k p) (hΘ : S.Theta.Nonempty)
-    (τ : ℝ) (hτ : 0 < τ)
-    (heq : m = 0 → ∀ᵐ θ ∂(volume.restrict S.Theta),
-      (S.A θ).mulVec (S.x0 θ) ≠ 0) :
-    (∀ θ ∈ S.Theta, ∀ i, (transferV S θ i).denom.natDegree ≤ n) ∧
-    (∀ θ ∈ S.Theta, ∀ i j, (transferW S θ i j).denom.natDegree ≤ n) ∧
-    (IsCompartmental S → ∀ θ ∈ S.Theta,
-      (∀ i, (transferV S θ i).num.natDegree ≤ n - 1) ∧
-      (∀ i j, (transferW S θ i j).num.natDegree ≤ n - 1))
 
 /-- **Transfer-function invariants are complete.** Let `n, k, p > 0`, let `Θ` be nonempty and
 `τ > 0`, and let the admissible inputs be all inputs continuous on `[0, τ]`. For `θ, θ' ∈ Θ`,

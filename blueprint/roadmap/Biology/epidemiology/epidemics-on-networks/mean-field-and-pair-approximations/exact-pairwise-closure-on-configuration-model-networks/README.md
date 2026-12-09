@@ -5,7 +5,6 @@ Pairwise (pair-approximation) SIR models close the hierarchy of moment equations
 - [Poisson Type](poisson-type.md)
 - [Has Constant Degree Ratio](has-constant-degree-ratio.md)
 - [Poisson-type degree distributions](poisson-type-degree-distributions.md)
-- [Pairing](pairing.md)
 - [Pairs](pairs.md)
 - [Triples](triples.md)
 - [Step Paths](step-paths.md)

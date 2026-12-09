@@ -1,4 +1,3 @@
 # Closure Term
 
-At zero susceptible count the closure term is zero; its incident pairs and triples
-are also zero. Thus total division introduces no epidemiological convention.
+The pairwise closure term `κ · [AS] · [SI] / [S]`, set to `0` when `[S] = 0`.

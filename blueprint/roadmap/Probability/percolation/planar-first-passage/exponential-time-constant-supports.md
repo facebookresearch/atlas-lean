@@ -12,7 +12,7 @@ For every $v$ with $\mu(v)=1$, there is a unique continuous linear $\ell$ satisf
 
 ## Proof depends on
 
-- [Differentiability of the planar Gamma first-passage norm](gamma-time-constant-differentiability.md)
+- [Regular boundary charts for the planar Gamma time constant](regular-boundary-charts-for-the-planar-gamma-time-constant.md)
 
 ## Proof outline
 

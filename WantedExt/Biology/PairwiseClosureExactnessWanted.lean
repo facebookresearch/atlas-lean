@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.PoissonTypeDegreeDistributionsWanted
+public import WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Data.Matrix.Basic
@@ -20,88 +21,67 @@ namespace WantedExt.Biology.PairwiseClosureExactnessWanted
 
 open MeasureTheory ProbabilityTheory MathlibExt.Probability
 open WantedExt.Biology.PoissonTypeDegreeDistributionsWanted
+open WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted
 open scoped BigOperators Topology
 
-inductive Health
-  | S | I | R
-  deriving DecidableEq
-
-instance : Fintype Health := by
-  refine ⟨{.S, .I, .R}, ?_⟩
-  intro x
-  cases x <;> simp
-
-/-- A configuration-model graph is a perfect matching of labelled half-edges. -/
-abbrev Pairing (N : ℕ) (d : Fin N → ℕ) :=
-  {p : Equiv.Perm (Σ v : Fin N, Fin (d v)) //
-    ∀ h, p (p h) = h ∧ p h ≠ h}
-
-noncomputable def edges (N : ℕ) (d : Fin N → ℕ) (p : Pairing N d)
-    (v w : Fin N) : ℕ := by
-  classical
-  exact ∑ h : Fin (d v), if (p.val ⟨v, h⟩).1 = w then 1 else 0
-
-noncomputable def nodes (N : ℕ) (x : Fin N → Health) (A : Health) : ℕ := by
-  classical
-  exact ∑ v : Fin N, if x v = A then 1 else 0
-
-/-- Ordered edges, with self-loops excluded. Parallel edges retain their multiplicity. -/
-noncomputable def pairs (N : ℕ) (d : Fin N → ℕ) (p : Pairing N d)
-    (x : Fin N → Health) (A B : Health) : ℕ := by
+/-- The pair count `[AB]`: the number of ordered edges `(v, w)` with `v ≠ w`, `v` in state `A` and
+`w` in state `B` under the configuration `x`. Self-loops are excluded; parallel edges count with
+their multiplicity. -/
+noncomputable def pairs (N : ℕ) (d : Fin N → ℕ) (p : Matching d)
+    (x : Fin N → Fin 3) (A B : Fin 3) : ℕ := by
   classical
   exact ∑ v : Fin N, ∑ w : Fin N,
-    if v ≠ w ∧ x v = A ∧ x w = B then edges N d p v w else 0
+    if v ≠ w ∧ x v = A ∧ x w = B then mult p v w else 0
 
-/-- Connected ordered triples have three distinct vertices and distinguished incident edges. -/
-noncomputable def triples (N : ℕ) (d : Fin N → ℕ) (p : Pairing N d)
-    (x : Fin N → Health) (A B C : Health) : ℕ := by
+/-- The triple count `[ABC]`: the number of paths `v – w – z` through three distinct vertices with
+`v` in state `A`, `w` in state `B` and `z` in state `C` under the configuration `x`; each choice of
+an edge between `v` and `w` and of an edge between `w` and `z` counts once, so parallel edges count
+with their multiplicity. -/
+noncomputable def triples (N : ℕ) (d : Fin N → ℕ) (p : Matching d)
+    (x : Fin N → Fin 3) (A B C : Fin 3) : ℕ := by
   classical
   exact ∑ v : Fin N, ∑ w : Fin N, ∑ z : Fin N,
     if v ≠ w ∧ w ≠ z ∧ v ≠ z ∧ x v = A ∧ x w = B ∧ x z = C
-      then edges N d p v w * edges N d p w z else 0
-
-noncomputable def jumpRate (N : ℕ) (d : Fin N → ℕ) (p : Pairing N d)
-    (β γ : ℝ) (x y : Fin N → Health) : ℝ := by
-  classical
-  exact ∑ v : Fin N,
-    if x v = .S ∧ y = Function.update x v .I then
-      β * ∑ w : Fin N, if x w = .I then (edges N d p v w : ℝ) else 0
-    else if x v = .I ∧ y = Function.update x v .R then γ else 0
-
-noncomputable def generator (N : ℕ) (d : Fin N → ℕ) (p : Pairing N d)
-    (β γ : ℝ) : Matrix (Fin N → Health) (Fin N → Health) ℝ := by
-  classical
-  exact fun x y => if x = y then -∑ z, jumpRate N d p β γ x z
-    else jumpRate N d p β γ x y
+      then mult p v w * mult p w z else 0
 
 /-- Right-continuous finite-state paths with left limits on nonnegative time. -/
-def StepPaths (Ω : Type*) (N : ℕ) (X : ℝ → Ω → Fin N → Health) : Prop :=
+def StepPaths (Ω : Type*) (N : ℕ) (X : ℝ → Ω → Fin N → Fin 3) : Prop :=
   (∀ ω t, 0 ≤ t → ∃ δ : ℝ, 0 < δ ∧
     ∀ u ∈ Set.Ico t (t + δ), X u ω = X t ω) ∧
   (∀ ω t, 0 < t → ∃ δ : ℝ, 0 < δ ∧
     ∀ u ∈ Set.Ioo (max 0 (t - δ)) t,
       ∀ v ∈ Set.Ioo (max 0 (t - δ)) t, X u ω = X v ω)
 
-/-- Uniform random pairing, independent Bernoulli seeding, and the finite-state Markov law
-with transition matrix `exp(t Q)`. The cylinder formula conditions on the entire finite past. -/
+/-- The SIR epidemic on a uniform random configuration-model graph, with vertex states coded `0`
+(susceptible), `1` (infectious) and `2` (recovered). The pairing `G` is uniform over all pairings of
+the half-edges and independent of the initial states, in which each vertex is independently
+susceptible with probability `s₀` and otherwise infectious (none recovered). Sample paths are
+right-continuous with left limits on `t ≥ 0`. Given the pairing and the states at any finitely many
+earlier times `u_j ≤ s`, the state at time `s + t` has transition matrix `exp(t Q)` from the state
+at time `s`, where `Q` is the rate matrix in which a susceptible vertex becomes infectious at rate
+`β` times its number of edges to infectious vertices and an infectious vertex recovers at rate `γ`.
+-/
 def ConfigurationSIR (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
-    (N : ℕ) (d : Fin N → ℕ) (G : Ω → Pairing N d)
-    (X : ℝ → Ω → Fin N → Health) (β γ s₀ : ℝ) : Prop :=
+    (N : ℕ) (d : Fin N → ℕ) (G : Ω → Matching d)
+    (X : ℝ → Ω → Fin N → Fin 3) (β γ s₀ : ℝ) : Prop :=
   StepPaths Ω N X ∧
   (∀ p, MeasurableSet {ω | G ω = p}) ∧
   (∀ t, 0 ≤ t → ∀ x, MeasurableSet {ω | X t ω = x}) ∧
   (∀ p x, P.real {ω | G ω = p ∧ X 0 ω = x} =
-    (1 / (Nat.card (Pairing N d) : ℝ)) *
-      ∏ v : Fin N, (if x v = .S then s₀ else if x v = .I then 1 - s₀ else 0)) ∧
-  ∀ (m : ℕ) (u : Fin m → ℝ) (a : Fin m → Fin N → Health)
-    (s t : ℝ) (p : Pairing N d) (x y : Fin N → Health),
+    (1 / (Nat.card (Matching d) : ℝ)) *
+      ∏ v : Fin N, (if x v = 0 then s₀ else if x v = 1 then 1 - s₀ else 0)) ∧
+  ∀ (m : ℕ) (u : Fin m → ℝ) (a : Fin m → Fin N → Fin 3)
+    (s t : ℝ) (p : Matching d) (x y : Fin N → Fin 3),
     0 ≤ s → 0 ≤ t → (∀ j, 0 ≤ u j ∧ u j ≤ s) →
     P.real {ω | G ω = p ∧ X s ω = x ∧ (∀ j, X (u j) ω = a j) ∧ X (s + t) ω = y} =
       P.real {ω | G ω = p ∧ X s ω = x ∧ ∀ j, X (u j) ω = a j} *
-        NormedSpace.exp (t • generator N d p β γ) x y
+        NormedSpace.exp (t • sirRateMatrix (mult p) β γ) x y
 
-/-- Empirical degree laws and second moments converge; graphs have a positive number of
-vertices and an even number of half-edges. This excludes outliers invisible to the degree law. -/
+/-- A sequence of degree sequences approximating the degree law `ν`: every graph has at least one
+vertex and an even number of half-edges, the number of vertices tends to infinity, for every `k` the
+fraction of vertices of degree `k` tends to `ν {k}`, and the mean squared degree tends to the second
+moment of `ν`. The second-moment condition excludes a vanishing fraction of very high degrees that
+the degree law cannot see. -/
 def DegreeApproximation (ν : Measure ℕ) (size : ℕ → ℕ)
     (d : (j : ℕ) → Fin (size j) → ℕ) : Prop :=
   (∀ j, 0 < size j ∧ Even (∑ v, d j v)) ∧
@@ -112,28 +92,28 @@ def DegreeApproximation (ν : Measure ℕ) (size : ℕ → ℕ)
   Filter.Tendsto (fun j => (∑ v : Fin (size j), (d j v : ℝ) ^ 2) / size j)
     Filter.atTop (𝓝 (∫ k : ℕ, (k : ℝ) ^ 2 ∂ν))
 
-/-- Uniform convergence in probability on every compact time interval. The event formulation
-avoids taking a real supremum of a potentially unbounded family. -/
+/-- Uniform convergence in probability on compact time intervals: `f_j → g` uniformly on `[0, T]` in
+probability, for every `T ≥ 0`. The event formulation avoids taking a real supremum of a potentially
+unbounded family. -/
 def UCP (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
     (f : ℕ → ℝ → Ω → ℝ) (g : ℝ → ℝ) : Prop :=
   ∀ T : ℝ, 0 ≤ T → ∀ ε : ℝ, 0 < ε →
     Filter.Tendsto (fun j => P {ω | ∃ t ∈ Set.Icc 0 T, ε ≤ |f j t ω - g t|})
       Filter.atTop (𝓝 0)
 
-/-- At zero susceptible count the closure term is zero; its incident pairs and triples
-are also zero. Thus total division introduces no epidemiological convention. -/
+/-- The pairwise closure term `κ · [AS] · [SI] / [S]`, set to `0` when `[S] = 0`. -/
 noncomputable def closureTerm (κ S AS SI : ℝ) : ℝ := if S = 0 then 0 else κ * AS * SI / S
 
 def ExactClosure (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
     (size : ℕ → ℕ) (d : (j : ℕ) → Fin (size j) → ℕ)
-    (G : (j : ℕ) → Ω → Pairing (size j) (d j))
-    (X : (j : ℕ) → ℝ → Ω → Fin (size j) → Health) (κ : ℝ) : Prop :=
-  ∀ A ∈ ({Health.S, Health.I} : Set Health), UCP Ω P
+    (G : (j : ℕ) → Ω → Matching (d j))
+    (X : (j : ℕ) → ℝ → Ω → Fin (size j) → Fin 3) (κ : ℝ) : Prop :=
+  ∀ A ∈ ({0, 1} : Set (Fin 3)), UCP Ω P
     (fun j t ω =>
-      ((triples (size j) (d j) (G j ω) (X j t ω) A .S .I : ℝ) -
-        closureTerm κ (nodes (size j) (X j t ω) .S)
-          (pairs (size j) (d j) (G j ω) (X j t ω) A .S)
-          (pairs (size j) (d j) (G j ω) (X j t ω) .S .I)) / size j)
+      ((triples (size j) (d j) (G j ω) (X j t ω) A 0 1 : ℝ) -
+        closureTerm κ (count 0 (X j t ω))
+          (pairs (size j) (d j) (G j ω) (X j t ω) A 0)
+          (pairs (size j) (d j) (G j ω) (X j t ω) 0 1)) / size j)
     (fun _ => 0)
 
 noncomputable def ψ₁ (ν : Measure ℕ) : ℝ → ℝ :=
@@ -233,9 +213,16 @@ noncomputable def edgeDSA (ν : Measure ℕ) (s₀ : ℝ) (e : EdgeCurve) : DSAC
     fun t => s₀ * ψ₁ ν (e.θ t) * e.φI t,
     fun t => s₀ * pgf id ν (e.θ t), e.i⟩
 
-/-- Dynamical survival analysis, Eqs. (8)–(9), with independent susceptible seeding `s₀`.
-The pair densities are per initial vertex, so the degree-dependent pair coefficient is
-`ψ₂ ν xθ / (s₀ * (ψ₁ ν xθ)^2)`. -/
+/-- The dynamical survival analysis (DSA) system written with densities per vertex of the graph,
+under independent susceptible seeding with probability `s₀` (`ψ` the degree generating function,
+right derivatives at `t = 0`): `x_θ' = −β x_SI / (s₀ ψ'(x_θ))`,
+`x_SS' = −2β x_SS x_SI ψ''(x_θ) / (s₀ ψ'(x_θ)²)`,
+`x_SI' = β (x_SS − x_SI) x_SI ψ''(x_θ) / (s₀ ψ'(x_θ)²) − (β + γ) x_SI`, `x_S' = −β x_SI`,
+`x_I' = β x_SI − γ x_I`, with `x_θ(0) = 1`, `x_SS(0) = s₀² ψ'(1)`, `x_SI(0) = s₀ (1 − s₀) ψ'(1)`,
+`x_S(0) = s₀`, `x_I(0) = 1 − s₀`, and `0 < x_θ ≤ 1`, `x_S > 0`, `x_SS, x_SI, x_I ≥ 0` for `t ≥ 0`.
+Kiss, Kenah and Rempała (2023), Eqs. (8)–(9), state the system per initially susceptible vertex,
+with coefficients `ψ''(x_θ)/ψ'(x_θ)²` and `1/ψ'(x_θ)` and initial values `x_S(0) = 1`, `x_I(0) = ρ`,
+`x_SS(0) = μ`, `x_SI(0) = μρ`. -/
 noncomputable def DSA (ν : Measure ℕ) (β γ s₀ : ℝ) (z : DSACurve) : Prop :=
   z.xθ 0 = 1 ∧ z.xSS 0 = s₀ ^ 2 * ψ₁ ν 1 ∧
   z.xSI 0 = s₀ * (1 - s₀) * ψ₁ ν 1 ∧ z.xS 0 = s₀ ∧ z.xI 0 = 1 - s₀ ∧
@@ -293,8 +280,8 @@ theorem_wanted pairwiseClosure_exactness
     (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ν : Measure ℕ) [IsProbabilityMeasure ν]
     (size : ℕ → ℕ) (d : (j : ℕ) → Fin (size j) → ℕ)
-    (G : (j : ℕ) → Ω → Pairing (size j) (d j))
-    (X : (j : ℕ) → ℝ → Ω → Fin (size j) → Health)
+    (G : (j : ℕ) → Ω → Matching (d j))
+    (X : (j : ℕ) → ℝ → Ω → Fin (size j) → Fin 3)
     (β γ s₀ κ : ℝ) (hβ : 0 < β) (hγ : 0 ≤ γ) (hs₀ : 0 < s₀ ∧ s₀ < 1)
     (hκ : 0 ≤ κ) (hmean : 0 < ψ₁ ν 1)
     (hdegree : DegreeApproximation ν size d)
@@ -315,10 +302,10 @@ theorem_wanted pairwiseClosure_exactness
     (∀ p : unitInterval, 0 < (p : ℝ) → ν = binomial 1 p →
       ExactClosure Ω P size d G X 0) ∧
     (∀ j, (∀ v, d j v ≤ 1) → ∀ ω t A,
-      triples (size j) (d j) (G j ω) (X j t ω) A .S .I = 0 ∧
-      closureTerm 0 (nodes (size j) (X j t ω) .S)
-        (pairs (size j) (d j) (G j ω) (X j t ω) A .S)
-        (pairs (size j) (d j) (G j ω) (X j t ω) .S .I) = 0) ∧
+      triples (size j) (d j) (G j ω) (X j t ω) A 0 1 = 0 ∧
+      closureTerm 0 (count 0 (X j t ω))
+        (pairs (size j) (d j) (G j ω) (X j t ω) A 0)
+        (pairs (size j) (d j) (G j ω) (X j t ω) 0 1) = 0) ∧
     (ExactClosure Ω P size d G X κ → EquivalentSystems ν κ β γ s₀)
 
 end WantedExt.Biology.PairwiseClosureExactnessWanted
