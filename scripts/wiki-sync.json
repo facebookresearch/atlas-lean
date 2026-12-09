@@ -92123,6 +92123,7 @@
 "MathlibExt.Analysis.Control.RiccatiObserver.observerArgument": "eb39c388dfb06853",
 "MathlibExt.Analysis.Control.RiccatiObserver.riccatiMatrix": "07c01804f32ef800",
 "MathlibExt.Analysis.Control.RiccatiObserver.riccati_inequality_observer": "c087524617a22faf",
+"MathlibExt.Analysis.Control.VanishingForcingWanted.tendsto_zero_of_vanishing_forcing_and_detectable_finite_cost": "e95154573b3ad4b9",
 "MathlibExt.Analysis.Control.accessibilitySpace": "a020816f32131096",
 "MathlibExt.Analysis.Control.accessibilitySpace_nonholonomicFields_eq_top": "e21c9a101a86f2cf",
 "MathlibExt.Analysis.Control.control_barrier_forward_invariant_and_filter": "1413c43b5918d1da",
