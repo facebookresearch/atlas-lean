@@ -22,7 +22,8 @@ recursion at two or more cells, and decay at infinity. The imported
 cell fractions in `(α, 1)` and at `{1}`, and the diploid allele-frequency law on `(f, 1/4)`.
 
 At cell-fraction threshold `1/2`, the subclonal minus clonal count equals `u`, and for fixed
-`u > 0` the two counts become close in *relative* terms as turnover approaches one. A single interior allele-frequency
+`u > 0` the two counts become close in *relative* terms as turnover approaches one. A single
+interior allele-frequency
 window already determines the same scaled mutation probability as the whole frequency curve.
 These are consequences of the first-step equations, not estimates from tumour data.
 
