@@ -10,7 +10,7 @@ $$
 \frac{1}{C\, \mu^2}\, |\log \mu|^{2/3}\, \bigl(\log\log |\log \mu|\bigr)^{-(3 + \delta)} \le \liminf_{N \to \infty} \widehat{D}_N(\mu) \le \limsup_{N \to \infty} \widehat{D}_N(\mu) \le \frac{C}{\mu^2}\, |\log \mu|^{2/3}\, \bigl(\log\log |\log \mu|\bigr)^{3 + \delta}.
 $$
 
-Moreover, by Tauberian inversion of the Laplace upper bound, the infinite-volume real-time bulk diffusivity satisfies $\limsup_{N \to \infty} D_N(t) \lesssim \bigl(1 + \log(1 + t)\bigr)^{2/3 + o(1)}$ for large $t$ (extending Yau's $(\log t)^{2/3}$ law for 2D asymmetric simple exclusion to the continuum SPDE).
+In the source's words, D(t) grows like $(\log t)^{2/3}$ 'at least in a weak Tauberian sense' (after Theorem 3.1.1); the source calls the result an analogue of Yau's $(\log t)^{2/3}$ law for 2D ASEP in the continuum.
 
 ## Depends on
 
@@ -26,9 +26,9 @@ Moreover, by Tauberian inversion of the Laplace upper bound, the infinite-volume
 
 Decompose the Haunschmid-Sibitz–De Gaspari $(\log t)^{2/3}$ superdiffusivity proof for 2D stochastic Burgers into four milestones:
 1. **Anisotropic resolvent recursion on $\bigoplus_{n=2}^M \mathcal{H}_n$:** set up the alternating Schur-complement operators $\mathcal{S}^{(M)}_n$ for the 2D SBE generator on $\mathbb{T}^2_N$ with directional factor $(\mathfrak{w} \cdot k)^2$ (Haunschmid-Sibitz 2024, Chapter 3, Sections 3.2–3.3).
-2. **Angular integration and the $G^{-1/2}$ exponent mechanism:** evaluate the diagonal momentum loop integral with directional denominator $\mu + |k_1|^2 + |k_2|^2 + (\mathfrak{w}\cdot k_1)^2 G + (\mathfrak{w}\cdot k_2)^2 G$, showing that the angular integral over $\cos^2 \theta$ scales as $G^{-1/2}$ rather than $G^{-1}$, yielding the fixed-point scaling $\widetilde{G}(x) \asymp \int_x^1 \frac{dr}{r G(r)^{1/2}} \implies G(r) \asymp |\log r|^{2/3}$ (Section 3.4).
+2. **Angular integration:** evaluate the diagonal momentum loop integral with directional denominator $\mu + |k_1|^2 + |k_2|^2 + (\mathfrak{w}\cdot k_1)^2 G + (\mathfrak{w}\cdot k_2)^2 G$ (Section 3.4).
 3. **Iteration and triple-log error control:** apply the replacement lemma iteratively up to optimal truncation depth to derive the upper and lower bounds with $(\log\log|\log \mu|)^{\pm(3 + \delta)}$ corrections for every $\delta \in (0, 1)$ (Theorem 3.1.1).
-4. **Infinite-volume limit and Tauberian upper bound:** pass to $\liminf_N$ and $\limsup_N$ over $\mathbb{T}^2_N$ and apply Tauberian inversion to obtain the large-time upper bound on $D_N(t)$.
+4. **Infinite-volume limit and Tauberian upper bound:** pass to $\liminf_N$ and $\limsup_N$ over $\mathbb{T}^2_N$.
 
 ## Sources
 
