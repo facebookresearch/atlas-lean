@@ -4,6 +4,8 @@ Let $P=\{uu^{\mathsf T}:u\in\mathbb R^4,\|u\|_2=1\}$ in the space of real $4\tim
 
 Borsuk (1933) asked whether each bounded set in $n$-dimensional Euclidean space with at least two points can be divided into $n+1$ parts of smaller diameter. As of 9 December 2026, the lowest dimension in which this is known to fail in the refereed literature is $64$ (Jenrich and Brouwer, 2014). A proof of the statement here has been claimed in an OpenAI preprint, "A nine-dimensional counterexample to Borsuk's covering assertion" (23 September 2026), Theorem 1.1.
 
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+
 ## Depends on
 
 - [Borsuk cover predicate](has-borsuk-cover.md)
