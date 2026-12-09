@@ -569,10 +569,13 @@ satisfy `du/dt = 𝓛(G) u` coordinatewise via `HasDerivAt` and conserve total p
 any two times. When the graph is strongly connected (`IsIrreducible Q`), the kernel is spanned by
 the positive matrix-tree weights `treeWeight Q`; the normalized weights are the unique
 steady-state probabilities. At
-equilibrium, individual edges `E` with endpoints `src`, `tgt`, positive rates `rate` and reverse
-pairing `rev` (`IsEdgeReversal`, summing to `W` via `IsSummedRates`) are pairwise balanced
-(`rho (src e) * rate e = rho (tgt e) * rate (rev e)`); the weights with `ρ r = 1` equal the
-reversible edge-path products `edgePathWeight`, hence are path-independent. A graph is strongly
+equilibrium, when the graph is strongly connected (`IsIrreducible Q`), take individual edges `E`
+with endpoints `src`, `tgt` and no loops (`src e ≠ tgt e`), positive rates `rate` and reverse
+pairing `rev` (`IsEdgeReversal`, summing to `W` via `IsSummedRates`), and a steady state `rho`
+with `rho j > 0` for every `j` and `rho r = 1` whose edges are pairwise balanced
+(`rho (src e) * rate e = rho (tgt e) * rate (rev e)` for every `e`). Then `rho j` equals the
+reversible edge-path product `edgePathWeight` along every edge path from `r` to `j`, hence is
+path-independent. A graph is strongly
 connected iff every vertex is the root of a spanning in-tree (`IsInTree`) of positive-rate
 edges. Each terminal component contributes the
 basis vector `terminalBasis` (tree formula within, zero elsewhere); every steady state vanishes
