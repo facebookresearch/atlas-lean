@@ -18,11 +18,7 @@ No supercriticality assumption is needed for this limit to exist.
 
 - [Reconstruction advantage as an average of conditional-law distances](advantage-as-mean-conditional-distance.md)
 
-## Proof outline
-
-A single random transition, independent of the root given the current observation, grows the boundary by one level. Applying it to each conditional law and to their marginal cannot increase their total variation distances.
-
 ## Sources
 
-- [OpenAI, the observation-growth kernel, `observedAdvantage_antitone` and `observedAdvantage_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Observation.lean#L218-L267), specialized to [fixed offspring](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.lean#L68-L73).
+- [OpenAI, the observation-growth kernel, `observedAdvantage_antitone` and `observedAdvantage_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Observation.lean#L218-L267), specialized to [Claimed statement: conventions (fixed offspring)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.lean#L68-L73).
 - [Contraction of the advantage under a common observation kernel](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Basic.lean#L272-L281).
