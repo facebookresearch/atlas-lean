@@ -1,4 +1,4 @@
-# Negation of Köthe's conjecture for sums of nil left ideals, as a statement
+# Negation of Köthe's conjecture for sums of nil left ideals
 
 There exist a ring $R$ (associative, with identity) and nil left
 ideals $I$ and $J$ of $R$ (left ideals all of whose elements are nilpotent) such that the sum
