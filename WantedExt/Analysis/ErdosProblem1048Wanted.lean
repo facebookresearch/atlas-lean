@@ -69,45 +69,55 @@ def conjecture : Prop :=
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
-/-- `X ^ n - r ^ n` has `n` components (established). -/
+/-- The statement that for `r > 1` and `n ≥ 1` the closed unit sublevel set of `X ^ n - r ^ n` has
+exactly `n` connected components. -/
 def componentCount : Prop :=
   ∀ (r : ℝ) (_hr : 1 < r) (n : ℕ) (_hn : 1 ≤ n)
     (f : ℂ[X]) (_hf : f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n)),
     {C : Set ℂ | ∃ z ∈ levelSet f, C = connectedComponentIn (levelSet f) z}.ncard = n
 
-/-- Their diameters tend to `0` (established). -/
+/-- The statement that for every `r > 1` and `ε > 0`, for all sufficiently large `n`, every
+connected component of the closed unit sublevel set of `X ^ n - r ^ n` has diameter less
+than `ε`. -/
 def smallDiameter : Prop :=
   ∀ (r : ℝ) (_hr : 1 < r) (ε : ℝ) (_hε : 0 < ε),
     ∀ᶠ n : ℕ in atTop, ∀ f : ℂ[X], f = (X : ℂ[X]) ^ n - C ((r : ℂ) ^ n) →
       ∀ z ∈ levelSet f,
         Metric.ediam (connectedComponentIn (levelSet f) z) < ENNReal.ofReal ε
 
-/-- The positive `2 - r` bound for `r ≤ 1` (established). -/
+/-- The statement of the positive `2 - r` bound for `0 < r ≤ 1`. -/
 def positiveLeOne : Prop :=
   ∀ (r : ℝ) (_hr₀ : 0 < r) (_hr₁ : r ≤ 1) (f : ℂ[X])
     (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     ∃ z ∈ openLevelSet f, ENNReal.ofReal (2 - r) <
       Metric.ediam (connectedComponentIn (openLevelSet f) z)
 
-/-- The diameter-`2` bound at `0` for `r ≤ 1 / 2` (established). -/
+/-- The statement that for `0 ≤ r ≤ 1 / 2`, every monic polynomial of positive degree whose roots
+all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of diameter
+at least `2`. -/
 def positiveLeHalf : Prop :=
   ∀ (r : ℝ) (_hr₀ : 0 ≤ r) (_hr₁ : r ≤ 1 / 2) (f : ℂ[X])
     (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     2 ≤ Metric.ediam (connectedComponentIn (levelSet f) 0)
 
-/-- `X ^ n` shows the diameter-`2` bound is best possible (established). -/
+/-- The statement that the component containing `0` in the closed unit sublevel set of `X ^ n` has
+diameter `2` for `n ≥ 1`. -/
 def monomialDiameter : Prop :=
   ∀ (n : ℕ) (_hn : 1 ≤ n),
     Metric.ediam (connectedComponentIn (levelSet ((X : ℂ[X]) ^ n)) 0) = 2
 
-/-- The `1 / r` bound in the middle range (established). -/
+/-- The statement that for `1 / 2 < r ≤ (√5 - 1) / 2`, every monic polynomial of positive degree
+whose roots all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set
+of diameter greater than `1 / r`. -/
 def positiveMidLower : Prop :=
   ∀ (r : ℝ) (_hr₀ : 1 / 2 < r)
     (_hr₁ : r ≤ (Real.sqrt 5 - 1) / 2) (f : ℂ[X]) (_hmonic : f.Monic)
     (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     ENNReal.ofReal (1 / r) < Metric.ediam (connectedComponentIn (levelSet f) 0)
 
-/-- The `2 - r ^ 2` bound in the upper range (established). -/
+/-- The statement that for `(√5 - 1) / 2 ≤ r ≤ 1`, every monic polynomial of positive degree whose
+roots all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
+diameter greater than `2 - r ^ 2`. -/
 def positiveMidUpper : Prop :=
   ∀ (r : ℝ) (_hr₀ : (Real.sqrt 5 - 1) / 2 ≤ r)
     (_hr₁ : r ≤ 1) (f : ℂ[X]) (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1)

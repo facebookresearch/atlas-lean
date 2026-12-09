@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Analysis/ErdosProblem1043Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1933844dce5b8a117cd3b80a6cacde3e179b12084cd0b9b165c5620e1a31a9fb", "rationale": "Adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1043.lean` (commit f87fce5f938c694fd9bae38ce737f8d16415a1f5) after the Meta header.", "upstream_sha256": "1bfe18a6c52be97e61aeb0b0b4f816d1c44ca965b3265ee9ae67450a79d1f849"}
+    {"path": "WantedExt/Analysis/ErdosProblem1043Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c849c6b7f1f65f2cec07d4d8bd54aed90f2ab6a0749b63de537efc37d2be587e", "rationale": "Adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1043.lean` (commit f87fce5f938c694fd9bae38ce737f8d16415a1f5) after the Meta header. Also: the statement docstrings no longer end with \"(established)\"; each names its statement neutrally.", "upstream_sha256": "1bfe18a6c52be97e61aeb0b0b4f816d1c44ca965b3265ee9ae67450a79d1f849"}
   ]
 }
