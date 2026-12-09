@@ -78,10 +78,10 @@ $y \in [0,1]^{n \times k}$. Both depend only on $a_1, \dots, a_t$.
    $\mathbb{E}[f(A_1, \dots, A_t)] = \mathbb{E}\big[\sum_j P_t(A)(j)\, f(A_1, \dots, A_{t-1}, j)\big]$, the
    [expectation](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
    being a finite sum. For every arm $i$, $\hat Y_t(a)(i)$ is the
-   [EXP3 importance-weighted loss estimate](../../../../Probability/moments/exp3-loss-estimator/loss-est.md)
+   [EXP3 importance-weighted loss estimate](../../online-learning-and-boosting/exp3-loss-estimator/loss-est.md)
    $\hat l_{a_t,i}$ for the $k$ arms (numbered from $0$ there), the vector $p = P_t(a)$, which depends only on
    $a_1, \dots, a_{t-1}$, and the losses $l = (y_{t,j})_{j \le k}$. As $P_t(A)(i) \ne 0$,
-   [its unbiasedness](../../../../Probability/moments/exp3-loss-estimator/loss-est-expectation.md) gives
+   [its unbiasedness](../../online-learning-and-boosting/exp3-loss-estimator/loss-est-expectation.md) gives
    $\sum_j P_t(A)(j)\, \hat l_{j,i} = y_{t,i}$, so $\mathbb{E}[\hat Y_t(A)(i)] = y_{t,i}$. In the same way,
    $\mathbb{E}\big[y_{t,A_t}^2 / P_t(A)(A_t)\big] = \sum_j y_{t,j}^2 \le k$.
 4. *Conclusion.* By steps 2 and 3, linearity and monotonicity of the expectation, the expectation of the first bound of

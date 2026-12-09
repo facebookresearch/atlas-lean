@@ -14,7 +14,7 @@ import CSLibExt.MachineLearning.PACLearning.Growth
 import CSLibExt.MachineLearning.PACLearning.RiskBridge
 import MathlibExt.Probability.UniformLaws
 import MathlibExt.Probability.Statistics.Learning.Rademacher
-import MathlibExt.Probability.LearningTheory.NoFreeLunch
+import CSLibExt.MachineLearning.PACLearning.NoFreeLunch
 import Mathlib.Probability.UniformOn
 import Mathlib.Data.Nat.Choose.Bounds
 

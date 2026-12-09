@@ -15,7 +15,7 @@ public import MathlibExt.QuantumInformation.Finite.QuantumFourierTransform
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Data.Nat.Totient
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import MathlibExt.Quantum.PhaseEstimationAnalytic
+import CSLibExt.Algorithms.Quantum.PhaseEstimationAnalytic
 import MathlibExt.Quantum.RootsFilter
 
 /-!

@@ -12,7 +12,7 @@ public import Cslib.Foundations.Relation.RelatesInSteps
 public import Mathlib.Basic.Real.ENatENNReal
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Finset.Max
-import MathlibExt.Robotics.Hybrid.RankedResponse
+import CSLibExt.Robotics.Hybrid.RankedResponse
 
 /-!
 # Feasible navigation functions and first arrival

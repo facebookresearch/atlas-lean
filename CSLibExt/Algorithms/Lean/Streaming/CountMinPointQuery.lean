@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.CountMin
 public import CSLibExt.Algorithms.Lean.DataStructures.UniversalHashing
-public import MathlibExt.Complexity.AffineHash
+public import CSLibExt.Complexity.AffineHash
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Algebra.BigOperators.Ring.Finset

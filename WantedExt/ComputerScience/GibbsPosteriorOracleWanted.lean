@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.DonskerVaradhan
-public import MathlibExt.Probability.PACBayes
+public import CSLibExt.MachineLearning.GeneralizationBounds.PACBayes
 
 @[expose] public section
 

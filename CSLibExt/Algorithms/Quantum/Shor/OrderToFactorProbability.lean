@@ -12,7 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Factorization.PrimePow
 public import Mathlib.Data.ZMod.Units
 public import Mathlib.GroupTheory.OrderOfElement
-public import MathlibExt.Quantum.ShorGoodUnits
+public import CSLibExt.Algorithms.Quantum.ShorGoodUnits
 
 import Mathlib.Algebra.Group.Pi.Units
 import Mathlib.Data.ZMod.QuotientRing

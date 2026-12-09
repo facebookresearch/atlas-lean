@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.InformationTheory.Hamming
-public import MathlibExt.Computability.CommunicationComplexity.Minimax
+public import CSLibExt.Complexity.CommunicationComplexity.Minimax
 
 @[expose] public section
 

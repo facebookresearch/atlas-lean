@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Computability.CommunicationComplexity.Deterministic
-public import MathlibExt.Computability.CommunicationComplexity.Randomized
-public import MathlibExt.Computability.CommunicationComplexity.Minimax
+public import CSLibExt.Complexity.CommunicationComplexity.Deterministic
+public import CSLibExt.Complexity.CommunicationComplexity.Randomized
+public import CSLibExt.Complexity.CommunicationComplexity.Minimax
 
 /-!
 # One-way communication complexity

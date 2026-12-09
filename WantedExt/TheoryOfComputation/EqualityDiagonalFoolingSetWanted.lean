@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.FoolingSet
-public import MathlibExt.Computability.CommunicationComplexity.Deterministic
+public import CSLibExt.Complexity.CommunicationComplexity.Deterministic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Pi
 

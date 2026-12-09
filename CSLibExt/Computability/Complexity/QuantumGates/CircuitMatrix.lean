@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.QuantumGates.CircuitSemantics
-public import MathlibExt.Quantum.BlockEncoding
+public import CSLibExt.Algorithms.Quantum.BlockEncoding
 
 /-!
 # Circuit matrices and register-pair layouts

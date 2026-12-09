@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Coding.QuantumCodeDistance
-import MathlibExt.Quantum.PauliExpansion
+import CSLibExt.QuantumInformation.PauliExpansion
 import Mathlib.LinearAlgebra.Trace
 
 /-!

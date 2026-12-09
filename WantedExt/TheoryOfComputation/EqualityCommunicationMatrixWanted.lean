@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Computability.CommunicationComplexity.Deterministic
+public import CSLibExt.Complexity.CommunicationComplexity.Deterministic
 
 @[expose] public section
 

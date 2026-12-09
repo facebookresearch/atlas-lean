@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.QuantumGates.GateAction
-public import MathlibExt.QuantumInformation.Finite.QuantumFourierTransformDFT
-public import MathlibExt.Quantum.UnitaryErrorBudget
+public import CSLibExt.Algorithms.Quantum.QuantumFourierTransformDFT
+public import CSLibExt.Algorithms.Quantum.UnitaryErrorBudget
 
 /-!
 # Exact circuit for the quantum Fourier transform

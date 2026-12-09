@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/TheoryOfComputation/ChomskySchutzenberger.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79fbcf8cd957ca25dc76838de72f1de91e61c394ec6b633037a76ce88c427522", "rationale": "Moved computer-science module from MathlibExt to CSLibExt (Part of #5426)"}
+  ]
+}

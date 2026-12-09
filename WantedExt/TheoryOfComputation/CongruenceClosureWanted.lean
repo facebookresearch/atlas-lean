@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Batteries.Data.UnionFind.Basic
-public import MathlibExt.Logic.CongruenceClosure
+public import CSLibExt.AutomatedReasoning.CongruenceClosure
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Finset.Dedup
 public import Mathlib.Data.Finset.Union

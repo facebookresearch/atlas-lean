@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import MathlibExt.Quantum.PauliXZ
+public import CSLibExt.QuantumInformation.PauliXZ
 import Cslib.Crypto.Protocols.PerfectSecrecy.Basic
 
 /-!

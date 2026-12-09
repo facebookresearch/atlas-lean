@@ -13,7 +13,7 @@ public import Mathlib.Computability.MyhillNerode
 public import Mathlib.Computability.NFA
 public import Mathlib.Data.List.Infix
 public import Mathlib.Logic.Relation
-public import MathlibExt.ComputerScience.SuffixTrie
+public import CSLibExt.ComputerScience.SuffixTrie
 
 @[expose] public section
 

@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.ConditionalEntropy
-public import MathlibExt.Complexity.AffineHash
+public import CSLibExt.Complexity.AffineHash
 public import Cslib.Probability.PMF
 public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.Algebra.Algebra.Basic

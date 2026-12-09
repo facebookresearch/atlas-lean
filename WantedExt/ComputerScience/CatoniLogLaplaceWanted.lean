@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.DonskerVaradhanFormula
-public import MathlibExt.Probability.PACBayes
+public import CSLibExt.MachineLearning.GeneralizationBounds.PACBayes
 public import Mathlib.Analysis.Convex.Function
 
 /-!
