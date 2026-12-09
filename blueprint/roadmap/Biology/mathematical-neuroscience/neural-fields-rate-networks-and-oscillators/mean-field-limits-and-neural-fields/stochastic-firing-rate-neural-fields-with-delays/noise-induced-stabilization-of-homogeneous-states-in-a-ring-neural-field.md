@@ -34,7 +34,10 @@ below which $(\mu_0,v_0)$ is unstable and two further homogeneous equilibria exi
 
 ## Depends on
 
-- [Gaussian moment equations of the stochastic firing-rate neural field](gaussian-moment-equations-of-the-stochastic-firing-rate-neural-field.md)
+- [Gaussian closure of the firing-rate mean field](gaussian-closure-of-the-firing-rate-mean-field.md)
+- [Variance floor and Lipschitz averaged sigmoid](variance-floor-and-lipschitz-averaged-sigmoid.md)
+- [Well-posedness of the P-population moment system](well-posedness-of-the-p-population-moment-system.md)
+- [Well-posedness of the neural-field moment system](well-posedness-of-the-neural-field-moment-system.md)
 
 ## Proof sketch
 
