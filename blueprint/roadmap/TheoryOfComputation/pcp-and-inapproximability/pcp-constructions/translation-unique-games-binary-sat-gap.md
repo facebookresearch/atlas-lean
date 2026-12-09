@@ -6,7 +6,7 @@ For a satisfiable canonically encoded three-slot CNF, some vertex labeling satis
 
 Khot (2002) conjectured that for arbitrarily small $\zeta,\delta>0$ there is a constant $k(\zeta,\delta)$ such that it is NP-hard to determine whether a unique 2-prover game with answers from a domain of size $k$ has value at least $1-\zeta$ or at most $\delta$, and called it "an important open problem to prove (or disprove)" the conjecture; Khot, Minzer and Safra (2023) write that "the correctness of the conjecture itself remains open", and prove the 2-to-2 Games Conjecture "(albeit with imperfect completeness)". A proof of the statement here has been claimed in an OpenAI preprint, "The Unique Games Theorem" (23 September 2026).
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Depends on
 
