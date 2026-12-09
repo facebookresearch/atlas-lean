@@ -101,11 +101,12 @@ index sets is assumed.
 The Gaussian data-fission prerequisite supplies the pseudo-GWAS split context;
 no Gaussian law or unproved prerequisite is assumed here.
 
-Sources: L. Xu, Y. Dong, X. Zeng, Z. Bian, G. Zhou, L. Guan and H. Zhao,
+Source: L. Xu, Y. Dong, X. Zeng, Z. Bian, G. Zhou, L. Guan and H. Zhao,
 "MIXPRS enables multi-population and multi-method polygenic risk scores using summary
 statistics", Nature Genetics (2026), Methods, Steps 2–3 and Algorithm 1,
-https://doi.org/10.1038/s41588-026-02637-4;
-C. L. Lawson and R. J. Hanson, Solving Least Squares Problems, SIAM (1995). -/
+https://doi.org/10.1038/s41588-026-02637-4.
+
+Source: C. L. Lawson and R. J. Hanson, Solving Least Squares Problems, SIAM (1995). -/
 public theorem_wanted summaryStatisticNNLS
     (m mfull r : ℕ) (hr : 0 < r) (n : Fin 4 → ℕ) (hn : ∀ s, 0 < n s)
     (X : (s : Fin 4) → Matrix (Fin (n s)) (Fin m) ℝ)
