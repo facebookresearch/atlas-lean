@@ -5,13 +5,11 @@ An Eynard–Orantin spectral curve is a quadruple $(\Sigma, x, y, B)$ consisting
 Formally, a **(regular) Eynard–Orantin spectral curve** consists of:
 
 1. a Riemann surface $\Sigma$ (not necessarily compact or connected);
-2. two meromorphic functions $x, y \colon \Sigma \to \mathbb{P}^1$ such that the ramification locus $\mathcal{R} := \{a \in \Sigma : dx(a) = 0\}$ is finite, every $a \in \mathcal{R}$ is a simple zero of $dx$ (so locally $x(z) - x(a) \sim \zeta^2$ in a local coordinate $\zeta$ near $a$), and $dy(a) \ne 0$ (regularity, ensuring $(y(z) - y(\sigma_a(z)))\,dx(z)$ has a double zero at $z = a$);
+2. two meromorphic functions $x, y \colon \Sigma \to \mathbb{P}^1$ such that the ramification locus $\mathcal{R} := \{a \in \Sigma : dx(a) = 0\}$ is finite, every $a \in \mathcal{R}$ is a simple zero of $dx$, and $dy(a) \ne 0$;
 3. near each ramification point $a \in \mathcal{R}$, the unique nontrivial local holomorphic **Galois involution** $\sigma_a \colon U_a \to U_a$ satisfying $x(\sigma_a(z)) = x(z)$ and $\sigma_a(a) = a$;
 4. a symmetric meromorphic bidifferential $B(z_1, z_2) = \omega_{0,2}(z_1, z_2) \in H^0(\Sigma \times \Sigma, K_\Sigma \boxtimes K_\Sigma(2\Delta))$ holomorphic away from the diagonal $\Delta \subset \Sigma \times \Sigma$ with local expansion
 
 $$B(z_1, z_2) = \left( \frac{1}{(z_1 - z_2)^2} + O(1) \right) dz_1 \, dz_2 \qquad (z_1 \to z_2).$$
-
-On $\Sigma = \mathbb{P}^1$, the canonical choice is $B(z_1, z_2) = \frac{dz_1 \, dz_2}{(z_1 - z_2)^2}$.
 
 ## Sources
 

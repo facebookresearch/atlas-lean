@@ -24,15 +24,15 @@ namespace WantedExt.AlgebraicGeometry.EynardOrantinSpectralCurve
 
 universe u
 
-/-- `coordinateFunction f e z` is `f (e.symm z)` read in `ℂ`, with `∞` sent to the junk
-value `0` via `OnePoint.elim 0 id`. Outside `e.target` the value is junk. The value at a pole
-is discarded when computing meromorphic orders. `OnePoint ℂ` represents the projective line,
-as in `OnePoint.equivProjectivization`. -/
+/-- **Coordinate function of a map to the projective line.** `coordinateFunction f e z` is
+`f (e.symm z)` read in `ℂ`, with `∞` sent to the junk value `0` via `OnePoint.elim 0 id`. Outside
+`e.target` the value is junk. The value at a pole is discarded when computing meromorphic orders.
+`OnePoint ℂ` represents the projective line, as in `OnePoint.equivProjectivization`. -/
 def coordinateFunction {S : Type u} [TopologicalSpace S]
     (f : S → OnePoint ℂ) (e : OpenPartialHomeomorph S ℂ) : ℂ → ℂ :=
   fun z ↦ (f (e.symm z)).elim 0 id
 
-/-- Meromorphic maps to the projective line, specified by their scalar meromorphic germs.
+/-- **Meromorphic map to the projective line.** A map specified by its scalar meromorphic germs.
 Nonnegative order uses the holomorphic value; negative order uses the point at infinity. -/
 def IsMeromorphicMap {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ S]
     (f : S → OnePoint ℂ) : Prop :=
@@ -43,23 +43,24 @@ def IsMeromorphicMap {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ S]
         f a = (g (e a) : OnePoint ℂ)) ∨
       (meromorphicOrderAt g (e a) < 0 ∧ f a = OnePoint.infty))
 
-/-- Zeros of the meromorphic differential `dx`, detected in source charts. Positive order
-includes a locally zero differential; the simple-zero condition excludes that case. -/
+/-- **Ramification locus of a meromorphic map.** Zeros of the meromorphic differential `dx`,
+detected in source charts. Positive order includes a locally zero differential; the simple-zero
+condition excludes that case. -/
 def ramificationLocus {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ S]
     (x : S → OnePoint ℂ) : Set S :=
   {a | ∃ e ∈ atlas ℂ S, a ∈ e.source ∧
     0 < meromorphicOrderAt (deriv (coordinateFunction x e)) (e a)}
 
-/-- A family of chart-indexed coefficient functions. `B e₁ e₂ (z₁, z₂)` is meant as the
-coefficient of `dz₁ dz₂` in the charts `e₁, e₂`. No compatibility is imposed here;
-`IsFundamentalBidifferential` imposes the tensor overlap law that makes it a section. -/
+/-- **Chart-indexed bidifferential coefficients.** A family of coefficient functions, one per pair
+of charts. `B e₁ e₂ (z₁, z₂)` is meant as the coefficient of `dz₁ dz₂` in the charts `e₁, e₂`. No
+compatibility is imposed here; `IsFundamentalBidifferential` imposes the tensor overlap law that
+makes it a section. -/
 abbrev Bidifferential (S : Type u) [TopologicalSpace S] :=
   OpenPartialHomeomorph S ℂ → OpenPartialHomeomorph S ℂ → (ℂ × ℂ) → ℂ
 
-/-- A symmetric fundamental bidifferential. The overlap law is the tensor transformation law.
-Analyticity off the diagonal and an analytic remainder after subtracting the normalized double
-pole specify a meromorphic section of `K_S ⊠ K_S(2Δ)`; diagonal coefficient values are
-immaterial. -/
+/-- **Symmetric fundamental bidifferential.** The overlap law is the tensor transformation law.
+Analyticity off the diagonal and an analytic remainder after subtracting the normalized double pole
+specify a meromorphic section of `K_S ⊠ K_S(2Δ)`; diagonal coefficient values are immaterial. -/
 def IsFundamentalBidifferential {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ S]
     (B : Bidifferential S) : Prop :=
   (∀ e₁ ∈ atlas ℂ S, ∀ e₂ ∈ atlas ℂ S,
@@ -79,9 +80,9 @@ def IsFundamentalBidifferential {S : Type u} [TopologicalSpace S] [ChartedSpace 
       ∀ᶠ z in 𝓝 (e a, e a), z.1 ≠ z.2 →
         B e e z = ((z.1 - z.2) ^ 2)⁻¹ + h z)
 
-/-- A nonidentity holomorphic involution on an open neighborhood, fixing `a` and preserving `x`.
-The map is extended outside `U` only to use the ambient manifold API; nonidentity is a germ
-condition, and no property is imposed on its extension. -/
+/-- **Local Galois involution at a ramification point.** A nonidentity holomorphic involution on an
+open neighborhood, fixing `a` and preserving `x`. The map is extended outside `U` only to use the
+ambient manifold API; nonidentity is a germ condition, and nothing is imposed on its extension. -/
 def IsLocalGaloisInvolution {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ S]
     (x : S → OnePoint ℂ) (a : S) (U : Set S) (σ : S → S) : Prop :=
   IsOpen U ∧ a ∈ U ∧ MapsTo σ U U ∧
@@ -96,8 +97,7 @@ of `dx` is finite with simple zeros, and `dy` is nonzero there. At each such poi
 nonidentity local holomorphic involution fixing that point and preserving `x`, unique as a germ
 among such involutions. The symmetric
 bidifferential `B = ω₀,₂` is holomorphic off the diagonal and has expansion
-`((z₁ - z₂)⁻² + O(1)) dz₁ dz₂`, with holomorphic remainder. The local orders also record quadratic
-ramification and the double zero of `(y - y ∘ σ) dx`.
+`((z₁ - z₂)⁻² + O(1)) dz₁ dz₂`, with holomorphic remainder.
 
 No compactness, connectedness, or nonemptiness is required. The finite values and holomorphic
 representatives of `x` and `y` at ramification points make the differential evaluations precise.
@@ -120,16 +120,10 @@ public def_wanted regularSpectralCurve
           AnalyticAt ℂ (coordinateFunction x e) (e a) ∧
           AnalyticAt ℂ (coordinateFunction y e) (e a) ∧
           meromorphicOrderAt (deriv (coordinateFunction x e)) (e a) = (1 : ℤ) ∧
-          deriv (coordinateFunction y e) (e a) ≠ 0 ∧
-          meromorphicOrderAt (fun z ↦ coordinateFunction x e z -
-            coordinateFunction x e (e a)) (e a) = (2 : ℤ)) ∧
+          deriv (coordinateFunction y e) (e a) ≠ 0) ∧
         (∀ a ∈ ramificationLocus x, ∃ U σ,
           IsLocalGaloisInvolution x a U σ ∧
-          (∀ V τ, IsLocalGaloisInvolution x a V τ → σ =ᶠ[𝓝 a] τ) ∧
-          (∀ e ∈ atlas ℂ S, a ∈ e.source →
-            meromorphicOrderAt (fun z ↦
-              (coordinateFunction y e z - (y (σ (e.symm z))).elim 0 id) *
-                deriv (coordinateFunction x e) z) (e a) = (2 : ℤ))) ∧
+          (∀ V τ, IsLocalGaloisInvolution x a V τ → σ =ᶠ[𝓝 a] τ)) ∧
         IsFundamentalBidifferential B}
 
 end WantedExt.AlgebraicGeometry.EynardOrantinSpectralCurve
