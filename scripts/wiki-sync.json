@@ -167916,6 +167916,7 @@
 "PhyslibExt.Circuits.UniformOhmicBar.uniformAxialField": "84d87287f874d0af",
 "PhyslibExt.Circuits.UniformOhmicBar.voltage_eq_resistance_mul_terminalCurrent": "98b01fc0fe6a0ea5",
 "PhyslibExt.Circuits.UniformOhmicBar.voltage_mul_terminalCurrent_nonneg": "5b02fd3cb391f84c",
+"PhyslibExt.ClassicalMechanics.ScalarField.timeTranslationCurrent": "a7c3bdaa9fc6a628",
 "PhyslibExt.ClassicalMechanics.WaveEquation.Scalar.deriv_deriv_scalarWaveField": "0bda3e669aa39b81",
 "PhyslibExt.ClassicalMechanics.WaveEquation.Scalar.laplacianVec_scalarWaveField": "d66dc09ca3059d15",
 "PhyslibExt.ClassicalMechanics.WaveEquation.Scalar.scalarWaveField": "15170c1f4ebf1b07",

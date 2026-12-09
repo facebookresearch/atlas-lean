@@ -30391,6 +30391,7 @@
   "PhyslibExt/ClassicalMechanics/Acoustics/Transmission": {"to": "Physics/waves-and-acoustics", "title": "Acoustic power transmission"},
   "PhyslibExt/ClassicalMechanics/RelativeOscillator": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Base-excited oscillator"},
   "PhyslibExt/ClassicalMechanics/RelativeOscillatorPlant": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Base-excited oscillator"},
+  "PhyslibExt/ClassicalMechanics/ScalarField/EnergyCurrent": {"to": "Physics/fields-electromagnetism", "title": "Classical field theory: from action to boundary flux", "folder": "classical-field-theory"},
   "PhyslibExt/ClassicalMechanics/WaveEquation/Scalar": {"to": "Physics/waves-and-acoustics", "title": "Travelling-wave solutions of the wave equation"},
   "PhyslibExt/ClassicalMechanics/WaveEquation/WaveConventions": {"to": "Physics/waves-and-acoustics", "title": "Frequency, wavenumber and wavelength"},
   "PhyslibExt/EarthScience/ConservativeForceWork": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Work of a conservative force"},
