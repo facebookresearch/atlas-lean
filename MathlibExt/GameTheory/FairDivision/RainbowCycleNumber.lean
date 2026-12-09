@@ -31,16 +31,15 @@ import Mathlib.Tactic.Ring
 /-!
 # The rainbow cycle number
 
-The rainbow cycle number `R(d)` (`rainbowCycleNumber`, moved here from `WantedExt` with its name,
-signature and docstring unchanged, together with `RainbowCycleNumber.HasRainbowCycle` and
-`RainbowCycleNumber.AdmissiblePartCount`) is the largest number of nonempty parts of at most `d`
+The rainbow cycle number `R(d)` (`rainbowCycleNumber`, with `RainbowCycleNumber.HasRainbowCycle`
+and `RainbowCycleNumber.AdmissiblePartCount`) is the largest number of nonempty parts of at most `d`
 vertices each in a partite digraph in which every vertex has an incoming neighbour in each other
 part and no directed cycle visits a part twice. It satisfies `d ≤ R(d) ≤ d ^ 4 + d`, and
 `R(d) ≤ (1 + o(1)) d log d`.
 
 ## Main results
 
-* `rainbowCycleNumber`: the rainbow cycle number, realized; that it exists is the bound
+* `rainbowCycleNumber`: the rainbow cycle number, whose existence is the bound
   `R(d) ≤ d ^ 4 + d`.
 * `rainbowCycleNumber_bounds`: the theorem.
 
@@ -71,19 +70,22 @@ part and no directed cycle visits a part twice. It satisfies `d ≤ R(d) ≤ d ^
   `k (1 - 1/d) ^ (k - 1) ≤ k exp (-(k - 1)/d)`, which decreases in `k ≥ d`
   (`RainbowCycleNumber.mul_exp_le_mul_exp`), and `log d = o(d ^ ε)`.
 
-Public helpers: `RainbowCycleNumber.HasRainbowCycle` and `RainbowCycleNumber.AdmissiblePartCount`
-(moved with the definition), and the lemmas named above, with
+Public helpers: `RainbowCycleNumber.HasRainbowCycle` and `RainbowCycleNumber.AdmissiblePartCount`,
+and the lemmas named above, with
 `RainbowCycleNumber.hasRainbowCycle_of_seq`, `RainbowCycleNumber.le_of_admissiblePartCount`,
 `RainbowCycleNumber.admissiblePartCount_one` and
 `RainbowCycleNumber.one_le_mul_pow_of_admissiblePartCount`.
 
 ## References
 
-* B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta and P. Misra, *Improving EFX guarantees through
-  rainbow cycle number*, EC 2021, arXiv:2103.01628.
+* B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta and P. Misra, *Improving envy freeness up to any
+  good guarantees through rainbow cycle number*, Mathematics of Operations Research 49(4) (2024),
+  2323–2340 (EC 2021: *Improving EFX guarantees through rainbow cycle number*); numbering of
+  arXiv:2103.01628v1 (the version read).
 * H. Akrami, N. Alon, B. R. Chaudhury, J. Garg, K. Mehlhorn and R. Mehta, *EFX: a simpler approach
-  and an (almost) optimal guarantee via rainbow cycle number*, EC 2023; Operations Research (2024);
-  arXiv:2205.07638.
+  and an (almost) optimal guarantee via rainbow cycle number*, EC 2023; Operations Research 73(2)
+  (2025), 738–751; numbering of arXiv:2205.07638v2 (the version read, titled *EFX allocations:
+  simplifications and improvements*).
 -/
 
 namespace MetaMathlibExt
@@ -815,17 +817,18 @@ nonempty parts of at most `d` vertices each, in which every vertex has an incomi
 other part, has a rainbow cycle: a directed cycle of positive length whose vertices lie in pairwise
 distinct parts (`RainbowCycleNumber.HasRainbowCycle`).
 
-Source: Theorem 3 of B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta and P. Misra, "Improving EFX
-guarantees through rainbow cycle number", EC 2021, arXiv:2103.01628 (version 1, the version read),
-for `R(d) ≤ d ^ 4 + d` and the rainbow cycle; the source proves it in Section 5 by backward tracing
-and pigeonhole, rerouting through bypass parts that it chooses with representative sets, and the
-proof here chooses them greedily. The lower bound `R(d) ≥ d` is the source's Lemma 22, with its
-digraph. The bound `(1 + o(1)) d log d` is Theorem 11 of H. Akrami, N. Alon, B. R. Chaudhury,
-J. Garg, K. Mehlhorn and R. Mehta, "EFX allocations: simplifications and improvements",
-arXiv:2205.07638 (version 2, the version read; published as "EFX: a simpler approach and an
-(almost) optimal guarantee via rainbow cycle number", EC 2023, Operations Research 2024), stated
-there as `R(d) ≤ (1 + o(1)) d log d`; the source proves it by a probabilistic argument over the
-choices of one vertex per part, and the proof here counts those choices instead. -/
+Source: B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta and P. Misra, "Improving envy freeness up
+to any good guarantees through rainbow cycle number", Mathematics of Operations Research 49(4)
+(2024), 2323–2340 (EC 2021: "Improving EFX guarantees through rainbow cycle number"); numbering of
+arXiv:2103.01628v1 (the version read): Theorem 3, for `R(d) ≤ d ^ 4 + d` and the rainbow cycle,
+which the source proves in Section 5 by backward tracing and pigeonhole, rerouting through bypass
+parts that it chooses with representative sets, while the proof here chooses them greedily; and
+Lemma 22, with its digraph, for `R(d) ≥ d`. H. Akrami, N. Alon, B. R. Chaudhury, J. Garg,
+K. Mehlhorn and R. Mehta, "EFX: a simpler approach and an (almost) optimal guarantee via rainbow
+cycle number", EC 2023; Operations Research 73(2) (2025), 738–751; numbering of arXiv:2205.07638v2
+(the version read, titled "EFX allocations: simplifications and improvements"): Theorem 11, stated
+there as `R(d) ≤ (1 + o(1)) d log d`, which the source proves by a probabilistic argument over the
+choices of one vertex per part, while the proof here counts those choices instead. -/
 theorem rainbowCycleNumber_bounds :
     (∀ d (hd : 1 ≤ d), d ≤ (rainbowCycleNumber d hd).1 ∧ (rainbowCycleNumber d hd).1 ≤ d ^ 4 + d) ∧
     (∀ {n k d : ℕ} (G : Digraph (Fin n)) (part : Fin n → Fin k), Function.Surjective part →

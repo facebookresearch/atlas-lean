@@ -16,9 +16,9 @@ import Mathlib.Tactic.NormNum
 
 * `R(1) = 1`: two parts of one vertex each force a rainbow cycle of length two, and the theorem's
   lower bound gives `R(1) ≥ 1`.
-* `d ≤ R(d) ≤ d ^ 4 + d` for `d = 2`.
-* No admissible digraph has two parts of at most two vertices each and seven parts, as
-  `7 (1 - 1/2) ^ 6 < 1`.
+* `R(2) = 2`: the theorem gives `R(2) ≥ 2`, and `k (1 - 1/2) ^ (k - 1) < 1` for every `k ≥ 3`, so
+  no admissible digraph has three or more parts of at most two vertices each.
+* Seven parts of at most two vertices each are not admissible, as `7 (1 - 1/2) ^ 6 = 7/64 < 1`.
 * The asymptotic bound with `ε = 1`: `R(d) ≤ 2 d log d` for large `d`.
 -/
 
@@ -69,6 +69,32 @@ example : (rainbowCycleNumber 1 le_rfl).1 = 1 := by
 example : 2 ≤ (rainbowCycleNumber 2 (by norm_num)).1 ∧
     (rainbowCycleNumber 2 (by norm_num)).1 ≤ 18 :=
   rainbowCycleNumber_bounds.1 2 (by norm_num)
+
+-- `k (1 - 1/2) ^ (k - 1) < 1` for every `k ≥ 3`.
+private theorem mul_half_pow_lt_one (k : ℕ) (hk : 3 ≤ k) :
+    (k : ℝ) * (1 - 1 / (2 : ℝ)) ^ (k - 1) < 1 := by
+  induction k, hk using Nat.le_induction with
+  | base => norm_num
+  | succ k hk ih =>
+    have hpow : (1 - 1 / (2 : ℝ)) ^ (k + 1 - 1) = (1 - 1 / (2 : ℝ)) ^ (k - 1) * (1 / 2) := by
+      rw [show k + 1 - 1 = (k - 1) + 1 by omega, pow_succ]
+      norm_num
+    rw [hpow]
+    have h0 : (0 : ℝ) ≤ (1 - 1 / (2 : ℝ)) ^ (k - 1) := by positivity
+    have hk' : (3 : ℝ) ≤ k := by exact_mod_cast hk
+    push_cast
+    nlinarith
+
+-- `R(2) = 2`.
+example : (rainbowCycleNumber 2 (by norm_num)).1 = 2 := by
+  have hlow := (rainbowCycleNumber_bounds.1 2 (by norm_num)).1
+  have hadm := (rainbowCycleNumber 2 (by norm_num)).2.1
+  by_contra hne
+  have hr3 : 3 ≤ (rainbowCycleNumber 2 (by norm_num)).1 := by omega
+  have key := RainbowCycleNumber.one_le_mul_pow_of_admissiblePartCount hadm (by omega)
+  have := mul_half_pow_lt_one _ hr3
+  push_cast at key this
+  linarith
 
 -- Seven parts of at most two vertices each are not admissible: `7 (1 - 1/2) ^ 6 = 7/64 < 1`.
 example : ¬ RainbowCycleNumber.AdmissiblePartCount 2 7 := fun h => by
