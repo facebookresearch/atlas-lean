@@ -28527,6 +28527,7 @@
   "WantedExt/ComputerScience/MeanFieldRepresentationWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Two-layer neural networks and Barron space"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/MerkleStateExtractionWanted": {"to": "ComputerScience/cryptography/hash-functions", "title": "Hash constructions and idealized models"},
+  "WantedExt/ComputerScience/MetricKMedianApproximationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Deterministic metric k-median approximation within arbitrary positive slack of 1 + 2/e"},
   "WantedExt/ComputerScience/MinkowskiConvexPolygonsWanted": {"to": "ComputerScience/computational-geometry", "title": "Minkowski sums"},
   "WantedExt/ComputerScience/MixedMomentGrowthWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/MonogenicAffineIntVASSReachabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
