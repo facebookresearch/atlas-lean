@@ -9,7 +9,9 @@ A *Kripke model* is a triple $\mathcal{C} = (C, \le, \Vdash)$ of a nonempty set 
 
 Hence $c \Vdash \neg\varphi$ iff no $c' \ge c$ forces $\varphi$. Write $\mathcal{C} \Vdash \varphi$ when every state forces $\varphi$, and $\mathcal{C} \Vdash \Gamma$ when $\mathcal{C} \Vdash \psi$ for all $\psi \in \Gamma$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partial order](../../../Order/ordered-sets/partial-order.md)
 - [Natural deduction for intuitionistic propositional logic](natural-deduction-for-intuitionistic-propositional-logic.md)
