@@ -9,14 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Geometry.PolygonComplementComponents
-public import WantedExt.Geometry.SegmentVisibilityShared
+public import MathlibExt.Geometry.SegmentVisibilitySharedDefs
 
 /-!
 # The upper component bound for a simple polygon
 
-The geometric assertion is stated for the cyclic vertex data themselves. It assumes neither a
-Jordan parametrization nor a partition or covering of the complement by two connected pieces.
+For cyclically indexed vertices in the real plane, the polygon boundary is the union of the
+closed segments joining each vertex to its successor.
 -/
 
 public section
@@ -25,12 +26,15 @@ namespace EuclideanGeometry
 
 open MathlibExt.Geometry.SegmentVisibilityShared
 
-/-- **The complement of a simple polygon has at most two connected components.** The boundary
-is the union of all closed cyclic edges, including the last-to-first edge. Components are
-those of its *entire* complement, not just points on generic vertical lines. The statement
-needs neither distinct vertex abscissas nor the at-least-two assertion based on ray parity.
+/-- **The complement of a simple polygon has at most two connected components.** Let
+$v_0,\ldots,v_{n-1}$ be vertices in $\mathbb R^2$, indexed modulo $n$, and write
+$E_i=[v_i,v_{i+1}]$ for the closed edge to the next vertex. Suppose $n\ge3$ and
+$v_i\ne v_{i+1}$ for every $i$. For distinct $i,j$, suppose that $E_i\cap E_j=\{v_j\}$
+if $j=i+1$, that $E_i\cap E_j=\{v_i\}$ if $i=j+1$, and that $E_i\cap E_j=\varnothing$
+otherwise. Then the subspace $\mathbb R^2\setminus\bigcup_{i=0}^{n-1}E_i$ has at most two
+connected components.
 
-J. Erickson, *Computational Topology* (2023), chapter 1, §1.2, Lemma ≤2, p. 3. -/
+Source: J. Erickson, *Simple Polygons* (2023), §1.2, Lemma ≤2, p. 3. -/
 public theorem_wanted simplePolygon_complement_components_le_two {n : ℕ}
     {v : Fin n → ℝ × ℝ} (hsimple : IsSimplePolygon v) :
     ENat.card (ConnectedComponents ↥(⋃ i, edge v i)ᶜ) ≤ 2

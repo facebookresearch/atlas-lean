@@ -4,4 +4,8 @@ Directed functional connectivity between neurons can be inferred model-free from
 
 - [Transfer entropy](transfer-entropy.md)
 - [Generalized transfer entropy with same-bin interactions and state conditioning](generalized-transfer-entropy-with-same-bin-interactions-and-state-conditioning.md)
+- [Delay State](delay-state.md)
+- [Own Future Sufficient](own-future-sufficient.md)
+- [Transfer Entropy SPO](transfer-entropy-spo.md)
+- [Transfer Entropy SPO maximal at interaction Delay](transfer-entropy-spo-maximal-at-interact.md)
 - [Delay reconstruction by self-prediction-optimal transfer entropy](delay-reconstruction-by-self-prediction-optimal-transfer-entropy.md)

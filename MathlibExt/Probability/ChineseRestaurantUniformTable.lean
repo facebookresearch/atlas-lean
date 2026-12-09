@@ -28,8 +28,9 @@ a uniform random permutation), write `K_k` for the number of tables of `CRP(k)` 
 
 `P(the uniformly chosen table of CRP(n) has s customers) = e_{n - s} / s`
 
-(Freund and Siri-Jégousse 2014, Lemma 2(c) with the remark after it; Lemma 2.3 c) of the preprint
-arXiv:1301.2908v2), and for `n ≥ 1` the probability is `0` for every other `s`.
+(Freund and Siri-Jégousse 2014, Lemma 2(c) with the remark after it; Lemma 2.3 c) and the note
+after it, in the preprint arXiv:1301.2908v2), and for `n ≥ 1` the probability is `0` for every
+other `s`.
 The proof fixes the set `T` of the last `s` customers: they form one table exactly when
 customer `n - s` opens a new table and the next `s - 1` customers all join it, which has
 probability `(s - 1)! (n - s)! / n!` whatever the first `n - s` customers did, and then there
@@ -51,7 +52,8 @@ is one more table than among the first `n - s` customers. Exchangeability
 
 * F. Freund and A. Siri-Jégousse, *Minimal clade size in the Bolthausen–Sznitman coalescent*,
   J. Appl. Probab. 51 (2014), 657–668, doi:10.1239/jap/1409932665, Lemma 2(c) and the remark
-  after it (p. 662); Lemma 2.3 c) of the preprint arXiv:1301.2908v2.
+  after it (p. 662); Lemma 2.3 c) and the note after it, in the preprint
+  arXiv:1301.2908v2.
 * J. Pitman, *Combinatorial Stochastic Processes*, Lecture Notes in Math. 1875 (2006), ch. 3.
 -/
 
@@ -147,28 +149,30 @@ private lemma last_notMem_map_castSucc {n : ℕ} (B : Finset (Fin n)) :
     Fin.last n ∉ B.map Fin.castSuccEmb := by
   simp [Fin.castSucc_ne_last]
 
+/-- A finset of `Fin (n + 1)` containing `Fin.last n` is not the image under `Fin.castSucc` of
+any member of `S`. -/
+private lemma notMem_map_castSucc_of_last_mem {n : ℕ} {S : Finset (Finset (Fin n))}
+    {X : Finset (Fin (n + 1))} (hX : Fin.last n ∈ X) :
+    X ∉ S.map (mapEmbedding Fin.castSuccEmb).toEmbedding := by
+  intro h
+  obtain ⟨B, -, rfl⟩ := mem_map.1 h
+  exact last_notMem_map_castSucc B hX
+
 /-- After a new table, the blocks are those of `π` and one more. -/
 private lemma card_parts_seat_none {n : ℕ} (π : Finpartition (univ : Finset (Fin n))) :
     #(seat π none).parts = #π.parts + 1 := by
   simp only [seat, parts_newTable]
-  rw [card_insert_of_notMem, card_map]
-  intro h
-  obtain ⟨B, -, hB⟩ := mem_map.1 h
-  rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply] at hB
-  exact last_notMem_map_castSucc B (hB ▸ mem_singleton_self _)
+  rw [card_insert_of_notMem (notMem_map_castSucc_of_last_mem (mem_singleton_self _)), card_map]
 
 /-- Joining a table does not change the number of tables. -/
 private lemma card_parts_seat_some {n : ℕ} (π : Finpartition (univ : Finset (Fin n)))
     (B : π.parts) : #(seat π (some B)).parts = #π.parts := by
   obtain ⟨B, hB⟩ := B
   simp only [seat, parts_joinTable]
-  rw [card_insert_of_notMem, card_map, card_erase_of_mem hB]
-  · have := (show π.parts.Nonempty from ⟨B, hB⟩).card_pos
-    omega
-  · intro h
-    obtain ⟨C, -, hC⟩ := mem_map.1 h
-    rw [RelEmbedding.coe_toEmbedding, mapEmbedding_apply] at hC
-    exact last_notMem_map_castSucc C (hC ▸ mem_insert_self _ _)
+  rw [card_insert_of_notMem (notMem_map_castSucc_of_last_mem (mem_insert_self _ _)), card_map,
+    card_erase_of_mem hB]
+  have := (show π.parts.Nonempty from ⟨B, hB⟩).card_pos
+  omega
 
 /-- A block of `seat π c` that contains the new customer is the new table or the joined table
 with the new customer. -/
@@ -178,15 +182,8 @@ private lemma eq_of_last_mem_parts_seat {n : ℕ} (π : Finpartition (univ : Fin
     match c with
     | none => X = {Fin.last n}
     | some B => X = insert (Fin.last n) (B.1.map Fin.castSuccEmb) := by
-  rcases c with _ | ⟨B, hB⟩
-  · simp only [seat, parts_newTable, mem_insert, mem_map] at hX
-    rcases hX with rfl | ⟨C, -, rfl⟩
-    · rfl
-    · simp [Fin.castSucc_ne_last] at hl
-  · simp only [seat, parts_joinTable, mem_insert, mem_map] at hX
-    rcases hX with rfl | ⟨C, -, rfl⟩
-    · rfl
-    · simp [Fin.castSucc_ne_last] at hl
+  rcases c with _ | ⟨B, hB⟩ <;> simp only [seat, parts_newTable, parts_joinTable] at hX <;>
+    exact (mem_insert.1 hX).resolve_right (notMem_map_castSucc_of_last_mem hl)
 
 /-- The last customer alone is a table exactly after a new table. -/
 private lemma lastBlock_one_mem_seat_iff {k : ℕ} (π : Finpartition (univ : Finset (Fin k)))
@@ -372,9 +369,9 @@ private lemma uniformTableSize_one_toReal_eq_sum {n : ℕ} (hn : 1 ≤ n) (s : �
     simp
 
 /-- **Size of a uniformly chosen table of the standard Chinese restaurant process**
-(Freund–Siri-Jégousse 2014, Lemma 2(c) and the remark after it; preprint Lemma 2.3 c)): for
-`1 ≤ s ≤ n`, the probability that a uniformly chosen table of `CRP(n)` (`θ = 1`) has `s` customers
-is `E[1 / (K_{n - s} + 1)] / s`, where `K_k` is the number of tables of `CRP(k)`. -/
+(Freund–Siri-Jégousse 2014, Lemma 2(c) and the remark after it; preprint Lemma 2.3 c) and the note
+after it): for `1 ≤ s ≤ n`, the probability that a uniformly chosen table of `CRP(n)` (`θ = 1`) has
+`s` customers is `E[1 / (K_{n - s} + 1)] / s`, where `K_k` is the number of tables of `CRP(k)`. -/
 theorem uniformTableSize_one_apply {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
     (uniformTableSize 1 one_pos n s).toReal = meanInvTablesAddOne (n - s) / s := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + s := ⟨n - s, by omega⟩

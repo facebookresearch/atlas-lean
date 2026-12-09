@@ -1,0 +1,3 @@
+# Landau Siegel Zero Existence refuted
+
+The question is whether there is a Landau–Siegel zero of quality at least $2$, that is, a real primitive Dirichlet character $\chi$ modulo $D$ with $L(\beta,\chi) = 0$ at $\beta = 1 - 1/(\eta \log D)$ for some $\eta \geq 2$; of the related question of the real exceptional character, Iwaniec (2006, p. 97) writes: "In this article I will tell the story how the existence or the non-existence of such a character shaped developments in arithmetic" (H. Iwaniec, Conversations on the exceptional character, in: Analytic Number Theory, Lecture Notes in Math. 1891, Springer (2006), 97–132).

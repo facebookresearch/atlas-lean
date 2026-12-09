@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.ProductSetIntersectionErdosProblem443Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #443, https://www.erdosproblems.com/443 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006874 (`EP-443`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006874 (`EP-443`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Both questions require `m ≠ n` (for `m = n` the two sets coincide and have `⌊m/2⌋` elements); by
 symmetry `n < m`. `m/2` is floor division. The two yes/no questions are separate targets; the first

@@ -52,10 +52,8 @@ set_option autoImplicit false
 
 namespace Cslib.MachineLearning
 
-/-- Softmax over a finite index set: the shared `Real.softmax` API.
-
-If the index set is empty this uses Lean's totalized division; the
-normalization theorem below is stated for a nonempty index set. -/
+/-- **Softmax.** For a finite index set $\iota$ and $x \in \mathbb{R}^\iota$,
+$\operatorname{softmax}(x)_i = e^{x_i} / \sum_{j} e^{x_j}$. -/
 noncomputable def softmax {ι : Type*} [Fintype ι] (x : ι → ℝ) : ι → ℝ :=
   Real.softmax x
 

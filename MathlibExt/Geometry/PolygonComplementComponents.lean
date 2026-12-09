@@ -14,9 +14,9 @@ public import Mathlib.Topology.Connected.Clopen
 /-!
 # Counting components covered by two families of cells
 
-In the slab proof for a polygon boundary, the cells on each side are connected through shared
-walls. A cell can carry both labels: the component *upper* bound does not need the two sides
-to be disjoint. The lemmas here isolate this topological counting step from the planar proof.
+Erickson's slab proof groups the cells of a polygon complement into two families. The
+counting step concerns preconnected cells joined within each family by chains of nonempty
+intersections.
 
 ## Reference
 
@@ -75,17 +75,24 @@ private theorem componentFamily_cells_le_two {ι κ : Type*} (left : ι → Set 
   componentFamily_union_le_two (IsPreconnected.iUnion_of_reflTransGen hl hLeft)
     (IsPreconnected.iUnion_of_reflTransGen hr hRight)
 
-/-- **Two preconnected pieces give at most two components.** Overlap and empty pieces are
-allowed. The estimate is on the components of the union, not on the number of cells. -/
+/-- **Two preconnected sets give at most two components.** If $U$ and $V$ are preconnected
+subsets of a topological space $X$, then the subspace $U \cup V$ has at most two connected
+components: `ENat.card (ConnectedComponents ↥(u ∪ v)) ≤ 2`.
+
+Source: derived here. -/
 theorem connectedComponents_union_le_two {u v : Set X} (hu : IsPreconnected u)
     (hv : IsPreconnected v) : ENat.card (ConnectedComponents ↥(u ∪ v)) ≤ 2 :=
   (ENat.card_congr (componentFamilyEquiv (u ∪ v))).trans_le
     ((ENat.card_coe_set_eq _).trans_le (componentFamily_union_le_two hu hv))
 
-/-- **Wall-connected cell families.** If each label covers preconnected cells and its cell
-intersection graph is connected by finite chains, their combined union has at most two
-components. The intersection is required to contain a point; adjacent closures alone do not
-suffice. The two index types need not be inhabited or disjoint. -/
+/-- **Two families of preconnected cells give at most two components.** Let $(L_i)_{i\in I}$
+and $(R_j)_{j\in J}$ be families of preconnected subsets of a topological space $X$.
+Suppose any two indices in $I$ are joined by a finite chain of indices in $I$ whose
+consecutive cells have nonempty intersection, and the same holds within $J$. A chain from
+an index to itself may have length zero. Then the subspace
+$(\bigcup_{i\in I} L_i) \cup (\bigcup_{j\in J} R_j)$ has at most two connected components.
+
+Source: derived here. -/
 theorem connectedComponents_cells_le_two {ι κ : Type*} (left : ι → Set X) (right : κ → Set X)
     (hl : ∀ i, IsPreconnected (left i)) (hr : ∀ j, IsPreconnected (right j))
     (hLeft : ∀ i j, Relation.ReflTransGen (fun a b => (left a ∩ left b).Nonempty) i j)

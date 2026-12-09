@@ -29,7 +29,7 @@ namespace MathlibExt.GraphTheory.ThomassenEdgeDisjointHamiltonCyclesOpenGardenPr
 /-!
 Source: Open Problem Garden, Edge-disjoint Hamilton cycles in highly strongly connected tournaments
 (node 47031; C. Thomassen), http://www.openproblemgarden.org/op/edge_disjoint_hamilton_cycles.
-UnsolvedMath record UM-00003278 (`OPG-47031`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003278 (`OPG-47031`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A tournament on `Fin n` is an arc relation as in `IsTournament` (irreflexive, exactly one arc
 between distinct vertices). Strongly `k`-connected means more than `k` vertices and strongly

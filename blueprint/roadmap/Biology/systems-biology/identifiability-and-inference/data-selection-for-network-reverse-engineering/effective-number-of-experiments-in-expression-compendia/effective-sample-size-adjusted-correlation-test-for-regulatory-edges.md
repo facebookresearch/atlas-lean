@@ -1,6 +1,6 @@
 # Effective-sample-size adjusted correlation test for regulatory edges
 
-Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-gene correlations $\hat\Sigma_{ii'}$ and [effective number of experiments](effective-numbers-of-genes-and-experiments-coincide.md) $n_{\mathrm{eff}} > 3$. The **$n_{\mathrm{eff}}$-adjusted relevance network** for transcriptional regulatory network inference is:
+Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-gene correlations $\hat\Sigma_{ii'}$ and [effective number of experiments](n-eff.md) $n_{\mathrm{eff}} > 3$. The **$n_{\mathrm{eff}}$-adjusted relevance network** for transcriptional regulatory network inference is:
 
 1. compute the Fisher transforms $z_{ii'} = \frac12 \log \frac{1 + \hat\Sigma_{ii'}}{1 - \hat\Sigma_{ii'}}$ for all gene pairs $i < i'$;
 2. compute a two-sided p-value for each gene pair from the reference law $z_{ii'} \sim N\big(0, (n_{\mathrm{eff}} - 3)^{-1}\big)$;
@@ -13,9 +13,11 @@ Let $X$ be a doubly standardized $p \times n$ expression compendium with gene-ge
 
 For independent bivariate normal samples Fisher's transform is variance-stabilizing, with variance approximately $(n - 3)^{-1}$ whatever the true correlation. When experiments are dependent the variance of sample correlations scales like $n_{\mathrm{eff}}^{-1}$ rather than $n^{-1}$, and the source substitutes $n_{\mathrm{eff}}$ in the nominal formula as an approximation in the spirit of empirical-null modeling. On the *E. coli* compendium, the nominal false discovery rate obtained this way closely matched the empirical false discovery rate measured against a curated database of known regulatory interactions.
 
-## Depends on
+Statement prerequisites:
 
-- [Effective numbers of genes and of experiments coincide](effective-numbers-of-genes-and-experiments-coincide.md)
+- [Doubly Standardized](doubly-standardized.md)
+- [Sample second-moment matrix](../../../../../Probability/linear-models-multivariate/gaussian-graphical-models/sample-cov.md)
+- [N Eff](n-eff.md)
 - [Benjamini–Hochberg rejection set](../../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
 
 ## Sources

@@ -10,11 +10,13 @@ in $\mathrm{SL}(2,\mathbb{Z})$ freely generate a free subgroup of rank $2$.
 
 Proof sketch: for the linear action on $\mathbb{R}^2$ and the disjoint non-empty sets $A=\{(x,y):|x|>|y|\}$ and $B=\{(x,y):|x|<|y|\}$, one has $a^n\cdot B\subseteq A$ and $b^n\cdot A\subseteq B$ for every integer $n\ne0$. By the ping-pong lemma for free products, applied to the two infinite cyclic groups $\langle a\rangle$ and $\langle b\rangle$, the subgroup $\langle a,b\rangle$ is their free product $\mathbb{Z}\ast\mathbb{Z}$, a free group of rank $2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Free group](../../free-groups/free-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Ping-pong lemma for free products](ping-pong-lemma-for-free-products.md)
 

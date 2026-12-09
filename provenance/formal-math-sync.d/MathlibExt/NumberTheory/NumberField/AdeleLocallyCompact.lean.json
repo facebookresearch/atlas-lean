@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NumberField/AdeleLocallyCompact.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "97812a03a215b7661a282888629111d1ad003cb78ffa9f81530bf8fbd178d23f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973); register the finite residue field of the adic completion integers as instances, in subring and valued-field notation; derive the adic-completeness instance from the general Dedekind-domain theorem `adicCompletionIntegers_isAdicComplete` instead of reproving it by compactness Also: the Anthropic copyright line of the adapted anthropics/fermats-last-theorem material now quotes that repository's NOTICE verbatim (\"Copyright 2026 Anthropic, PBC\").", "upstream_sha256": "8546ec1f9dd26f8ed6f13fd7a441a7ba276870fa10659162aefcf3e50ac78cb9"}
+  ]
+}

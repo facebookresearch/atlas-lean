@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Sequences/GeneratingFunctionTermExtraction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a0317cfe803907d7cbcc639dae75d2a8982dcca46f9b65dec145b390c8eb1a3b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves the power and geometric steps with Mathlib lemmas (quality pass); no statement or docstring changes.", "upstream_sha256": "1528434d6c4c6a549dc19efdffe99c19eda14f83c06c922e07cb3fe19cf8b0f9"}
+  ]
+}

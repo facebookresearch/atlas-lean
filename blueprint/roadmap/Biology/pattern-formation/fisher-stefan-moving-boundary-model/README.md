@@ -5,3 +5,4 @@ The Fisher–KPP equation posed on a domain whose edge moves according to a one-
 - [Invading and receding Fisher–Stefan travelling waves](fisher-stefan-travelling-waves.md)
 - [Stationary and slow Fisher–Stefan waves](stationary-and-slow-fisher-stefan-waves.md)
 - [Fast receding Fisher–Stefan waves](fast-receding-fisher-stefan-waves.md)
+- [Is Fisher Stefan Wave](is-fisher-stefan-wave.md)

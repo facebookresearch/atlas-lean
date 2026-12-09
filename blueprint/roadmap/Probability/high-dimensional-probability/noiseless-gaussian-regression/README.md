@@ -2,7 +2,8 @@
 
 - [Actual-row density bounds with conditional row information](actual-row-conditional-information-bounds.md)
 - [Smoothed and exact Gaussian density bounds with actual rows](actual-row-smoothed-and-exact-bounds.md)
-- [Inverse Gram-volume moments from all-scale ball control](all-scale-inverse-gram-volume.md)
+- [Greedy-order inverse Gram-volume moment under all-scale ball control](greedy-order-inverse-gram-volume-moment.md)
+- [Inverse Gram-volume moments without a support bound](inverse-gram-volume-moments-without-a-support-bound.md)
 - [Ambient Gram and ellipsoid estimates for finite-memory Gaussian regression](ambient-gram-ellipsoid-and-memory-precision.md)
 - [Conditional row information under deterministic message refinement](conditional-row-information-refinement.md)
 - [Gaussian row replacement at the critical block width](critical-row-replacement.md)
@@ -23,6 +24,16 @@
 
 - [Conditional information from marginal kernels](conditional-information-from-marginal-kernels.md)
 - [Noiseless Gaussian row and label density models](gaussian-projection-density-model.md)
+- [Learner](learner.md)
+- [Run Status](run-status.md)
+- [Start](start.md)
+- [Run](run-2.md)
+- [Terminal](terminal.md)
+- [Estimate](estimate.md)
+- [Admissible](admissible.md)
+- [Success](success.md)
+- [Uniform Success](uniform-success-2.md)
+- [Learner Specification](learner-specification.md)
 - [Seeded finite-state noiseless Gaussian learner](seeded-noiseless-gaussian-learner.md)
 
 - [Models for noiseless Gaussian regression](models/README.md)
@@ -146,3 +157,4 @@
 - [Terminal output mass](output-law-apply.md)
 - [Measurable row Labels](measurable-row-labels.md)
 - [Measurable exposed Joint Map](measurable-exposed-joint-map.md)
+- [Run to Kernel](run-to-kernel.md)

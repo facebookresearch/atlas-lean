@@ -59,55 +59,60 @@ def hannerEqualityConjecture : Prop :=
           MetaMathlibExt.IsHannerPolytope K)
 
 /--
-Claimed to hold (unrefereed): A comparator-accepted Lean proof (standard axioms, independently replayed) of a
-statement that implies both registered targets after routine Fin n -> R / EuclideanSpace and
-Hanner-class bridging. This records only the registered targets as reported, unrefereed. Retained
-companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target conjecture:
-Targets: every n>0, compact convex origin-symmetric K with 0 in interior: 4^n <= n!|K||K°|, and
-equality iff IsHannerPolytope K (Hanner class closed under invertible linear maps). Lean: same
-hypotheses (nonempty interior + symmetry), coordinate polar on Fin n -> R (same as Euclidean
-polar/volume), inequality and equality iff linear image of Hanner (intervals, products, joins
-via Fin.append); the two Hanner classes coincide. A comparator-accepted Lean proof (standard
-axioms, independently replayed) of a statement that implies both registered targets after
-routine Fin n -> R / EuclideanSpace and Hanner-class bridging. Source: OpenAI, The symmetric
-Mahler conjecture and its equality cases (preprint, Sep 22 2026; openai/math family 087),
-https://raw.githubusercontent.com/openai/math/main/preprints/The-symmetric-Mahler-conjecture-and-its-equality-cases-September-22-2026/paper.pdf;
-Published Lean statement and solution interface for SymmetricMahlerVolume,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/MahlerConjecture.lean;
-J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus (Zenodo, Oct 2026),
-https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct 2026),
-https://postcutoff.com/science/openai-math/; R. Assouline, Notes on OpenAI's proof of the
-symmetric Mahler conjecture (work in progress, Nov 2026),
-https://rotemassouline.github.io/symmetric-mahler/. Moved from
-`OpenConjectures/Geometry/SymmetricMahlerVolume`.
+The statement that for every `n > 0` and every compact convex `K ⊆ ℝⁿ` (`EuclideanSpace ℝ (Fin n)`)
+with `0` in its interior and `x ∈ K ↔ -x ∈ K` for every `x`,
+`4 ^ n ≤ n! * volume K * volume (polarSet K)` in `ℝ≥0∞`, where
+`polarSet K = {y | ∀ x ∈ K, ⟪x, y⟫_ℝ ≤ 1}` and `volume` is Lebesgue measure.
+
+Fradelizi, Meyer and Zvavitch (2023; arXiv v1) state this inequality, with equality exactly for
+Hanner polytopes, as their Conjecture 2, and write (§1) that "to find the exact lower bounds is
+still an open conjecture".
+
+They write (§1) that "Mahler gave exact lower bounds for P(K) for n = 2 both in the general case and
+in the centrally symmetric case", citing Mahler (1938) and Mahler (1939), and present (§1;
+attributed in §3.5) "a very recent solution for symmetric 3-dimensional bodies", due to Iriyeh and
+Shibata (2020).
+
+OpenAI, The symmetric Mahler conjecture and its equality cases, OpenAI Math Release preprint
+(22 September 2026, github.com/openai/math), claims a proof in every dimension; it is unrefereed.
+
+Source: M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity,
+De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (quoted from arXiv:2301.06131v1); K.
+Mahler, Ein Minimalproblem für konvexe Polygone, Mathematica (Zutphen) B 7 (1938), 118–127, and Ein
+Übertragungsprinzip für konvexe Körper, Časopis Pěst. Mat. Fys. 68 (1939), no. 3, 93–102,
+doi:10.21136/CPMF.1939.109441, as cited by Fradelizi, Meyer and Zvavitch; H. Iriyeh and M. Shibata,
+Symmetric Mahler's conjecture for the volume product in the 3-dimensional case, Duke Math. J. 169
+(2020), no. 6, 1077–1134, doi:10.1215/00127094-2019-0072.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
 /--
-Claimed to hold (unrefereed): A comparator-accepted Lean proof (standard axioms, independently replayed) of a
-statement that implies both registered targets after routine Fin n -> R / EuclideanSpace and
-Hanner-class bridging. This records only the registered targets as reported, unrefereed. Retained
-companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-hannerEqualityConjecture: Targets: every n>0, compact convex origin-symmetric K with 0 in
-interior: 4^n <= n!|K||K°|, and equality iff IsHannerPolytope K (Hanner class closed under
-invertible linear maps). Lean: same hypotheses (nonempty interior + symmetry), coordinate polar
-on Fin n -> R (same as Euclidean polar/volume), inequality and equality iff linear image of
-Hanner (intervals, products, joins via Fin.append); the two Hanner classes coincide. A
-comparator-accepted Lean proof (standard axioms, independently replayed) of a statement that
-implies both registered targets after routine Fin n -> R / EuclideanSpace and Hanner-class
-bridging. Source: OpenAI, The symmetric Mahler conjecture and its equality cases (preprint, Sep
-22 2026; openai/math family 087),
-https://raw.githubusercontent.com/openai/math/main/preprints/The-symmetric-Mahler-conjecture-and-its-equality-cases-September-22-2026/paper.pdf;
-Published Lean statement and solution interface for SymmetricMahlerVolume,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/MahlerConjecture.lean;
-J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus (Zenodo, Oct 2026),
-https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct 2026),
-https://postcutoff.com/science/openai-math/; R. Assouline, Notes on OpenAI's proof of the
-symmetric Mahler conjecture (work in progress, Nov 2026),
-https://rotemassouline.github.io/symmetric-mahler/. Moved from
-`OpenConjectures/Geometry/SymmetricMahlerVolume`.
+The statement that for every `n > 0` and every compact convex `K ⊆ ℝⁿ` (`EuclideanSpace ℝ (Fin n)`)
+with `0` in its interior and `x ∈ K ↔ -x ∈ K` for every `x`,
+`n! * volume K * volume (polarSet K) = 4 ^ n` in `ℝ≥0∞` if and only if `IsHannerPolytope K`. Here
+`polarSet K = {y | ∀ x ∈ K, ⟪x, y⟫_ℝ ≤ 1}`, `volume` is Lebesgue measure, and the Hanner polytopes
+are the smallest family containing `[-1, 1] ⊆ ℝ¹` and closed under invertible linear images and
+under `ℓ∞` sums (products) and `ℓ1` sums (convex hulls of `K × {0} ∪ {0} × L`) of two Hanner
+polytopes of positive dimensions.
+
+Fradelizi, Meyer and Zvavitch (2023; arXiv v1) include this characterisation in their Conjecture 2
+("with equality if and only if K is a Hanner polytope") and write (§1) that "to find the exact lower
+bounds is still an open conjecture".
+
+They write (§3) that the case of equality in dimension 2 "was obtained [...] by Reisner [...] for
+centrally symmetric bodies", citing Reisner (1985). Iriyeh and Shibata (2020, abstract) show that
+for every 3-dimensional centrally symmetric convex body K "the volume product |K||K∘| is greater
+than or equal to 32/3 with equality if and only if K or K∘ is a parallelepiped".
+
+OpenAI, The symmetric Mahler conjecture and its equality cases, OpenAI Math Release preprint
+(22 September 2026, github.com/openai/math), claims a proof in every dimension; it is unrefereed.
+
+Source: M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity,
+De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (quoted from arXiv:2301.06131v1); S.
+Reisner, Random polytopes and the volume-product of symmetric convex bodies, Math. Scand. 57 (1985),
+386–392, doi:10.7146/math.scand.a-12124; H. Iriyeh and M. Shibata, Symmetric Mahler's conjecture for
+the volume product in the 3-dimensional case, Duke Math. J. 169 (2020), no. 6, 1077–1134,
+doi:10.1215/00127094-2019-0072, abstract.
 -/
 public theorem_wanted hannerEqualityConjecture_holds : hannerEqualityConjecture
 

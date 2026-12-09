@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SidonAsymptoticBasisErdosProblem157Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f8e02d776bf5db7232460767f232d6906a0b6b21d2e97f9c30e9b80cf66dd0dd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8dc15b299be821af566a9f8df2f2e6f4d41e5d52d1dd4bc792783425e8dbe709"}
+  ]
+}

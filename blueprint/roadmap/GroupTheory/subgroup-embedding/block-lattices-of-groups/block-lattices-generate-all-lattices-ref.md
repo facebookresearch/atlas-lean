@@ -1,4 +1,4 @@
-# Smirnov's negative answer to Kourovka Problem 11.93
+# Negation of block lattices of finite groups generating all lattices, as a statement
 
 The block lattices of finite groups do
 not generate the variety of all lattices: there are lattice terms $p$ and $q$ such that $p$ and $q$
