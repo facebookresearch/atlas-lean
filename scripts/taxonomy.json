@@ -28792,6 +28792,7 @@
   "WantedExt/Dynamics/BernoulliShiftFactorNonamenableAMR11Problem0034Wanted": {"to": "Dynamics/ergodic-theory", "title": "Factors of Bernoulli shifts"},
   "WantedExt/Dynamics/BilliardTablesAndFlowsWanted": {"to": "Dynamics/smooth-dynamics", "title": "Undecidable billiard trajectory problems"},
   "WantedExt/Dynamics/BourgainErgodicWanted": {"to": "Dynamics/ergodic-theory", "title": "Bourgain's polynomial ergodic theorem"},
+  "WantedExt/Dynamics/CausalStatesPrescientWanted": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Self-organized criticality and multiscale emergence", "folder": "self-organized-criticality-and-emergence"},
   "WantedExt/Dynamics/CremerCriticalPointAccessibleAMR52Problem0030Wanted": {"to": "Dynamics/complex-dynamics", "title": "Local connectivity of quadratic Julia sets"},
   "WantedExt/Dynamics/CubicParameterJordanBoundaryWanted": {"to": "Dynamics/complex-dynamics", "title": "Parameter space of cubic polynomials"},
   "WantedExt/Dynamics/DiffusivelyCoupledOscillatorsWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
