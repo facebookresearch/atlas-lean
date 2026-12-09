@@ -67,7 +67,7 @@ def conjecture : Prop :=
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
-/-- The 3.3 projection bound (established). -/
+/-- The statement of the 3.3 projection bound. -/
 def weakVariant : Prop :=
   ∀ (f : ℂ[X]), f.Monic → f.degree ≥ 1 →
     ∃ (u : ℂ), ‖u‖ = 1 ∧

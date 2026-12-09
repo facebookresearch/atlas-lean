@@ -74,7 +74,10 @@ def conjecture : Prop :=
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
-/-- Pommerenke's asymptotic non-convex family (established). -/
+/-- The statement that for all sufficiently large `k` there is `δ > 0` such that, for every real `a`
+strictly between `(1 + 1 / k) * k ^ (1 / (k + 1))` and that value plus `δ`, the closed unit sublevel
+set of `X ^ k * (X - a)` has exactly `2` connected components and the one containing `0` is not
+convex. -/
 def pommerenke : Prop :=
   ∀ᶠ k : ℕ in Filter.atTop, ∃ δ : ℝ, 0 < δ ∧ ∀ a : ℝ,
     (1 + 1 / (k : ℝ)) * (k : ℝ) ^ ((1 : ℝ) / ((k : ℝ) + 1)) < a →
@@ -83,21 +86,24 @@ def pommerenke : Prop :=
         ¬ Convex ℝ
           (connectedComponentIn (sublevelSet (X ^ k * (X - C (a : ℂ))) 1) 0)
 
-/-- Goodman's explicit non-convex example (established). -/
+/-- The statement about the components of Goodman's explicit sublevel set. -/
 def goodman : Prop :=
   (componentsIn (strictSublevelSet ((X ^ 2 + 1) * (X - C 2) ^ 2)
       ((5 : ℝ) ^ ((3 : ℝ) / 2) / 4))).ncard = 3 ∧
     ∃ t ∈ componentsIn (strictSublevelSet ((X ^ 2 + 1) * (X - C 2) ^ 2)
       ((5 : ℝ) ^ ((3 : ℝ) / 2) / 4)), ¬ Convex ℝ t
 
-/-- Goodman's non-convex example with simple roots (established). -/
+/-- The statement that some monic polynomial `f` of degree `4` with `4` distinct roots and some
+`c > 0` give a closed sublevel set `{z : ‖f z‖ ≤ c}` with exactly `4` connected components, at least
+one of them not convex. -/
 def goodmanSimpleRoots : Prop :=
   ∃ (f : ℂ[X]) (c : ℝ), f.Monic ∧ f.natDegree = 4 ∧
     (f.rootSet ℂ).ncard = 4 ∧ 0 < c ∧
     (componentsIn (sublevelSet f c)).ncard = 4 ∧
     ∃ t ∈ componentsIn (sublevelSet f c), ¬ Convex ℝ t
 
-/-- The referee's non-convex example (established). -/
+/-- The statement that the strict sublevel set of `X * (X ^ 5 - 1)` at level `5 * 6 ^ (-6 / 5)` has
+exactly `6` connected components, at least one of them not convex. -/
 def referee : Prop :=
   (componentsIn (strictSublevelSet (X * (X ^ 5 - 1))
       (5 * (6 : ℝ) ^ (-(6 : ℝ) / 5)))).ncard = 6 ∧
