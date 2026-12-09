@@ -6,11 +6,9 @@ $$h_p(\lambda)=\sum_{n=0}^m \frac{(3n)!}{(n!)^3}\lambda^{p-1-n}.$$
 
 As a coefficient identity this holds for all parameter values.
 
-## Proof sketch
+## Expansion
 
-Choose the four displayed monomials respectively $a,b,c,d$ times. The powers of $w,x,y$ are $a+b+2c,b+3d,2a+b+c$. They are all $p-1$ precisely when $a=c=d=n$ and $b=p-1-3n$. Thus the integral coefficient before reduction is the sum of $(-1)^n\binom{p-1}{n,n,n,p-1-3n}\lambda^{p-1-n}$ over $3n\le p-1$. Since $p\ne3$, the upper bound is $m$. Reducing the falling product $(p-1)\cdots(p-3n)$ gives $(-1)^{3n}(3n)!$, which cancels the sign $(-1)^n$. All factorials being divided by are units in $\mathbb F_p$.
-
-## Depends on
+Statement prerequisites:
 
 No page: the statement is self-contained.
 

@@ -26492,6 +26492,7 @@
   "WantedExt/AlgebraicGeometry/DirectSummandWanted": {"to": "RingTheory/modules", "title": "Direct summand theorem"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/CasselsTatePairingWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Cassels–Tate pairing"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/MazurTorsionBoundWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Mazur's torsion theorem"},
+  "WantedExt/AlgebraicGeometry/EllipticCurve/OneThirdFamilyHasseWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Supersingular elliptic curves"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/OneThirdFamilyWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Supersingular elliptic curves"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/WaterhouseTracesWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Point counts and Frobenius traces"},
   "WantedExt/AlgebraicGeometry/EssentialDimensionSymmetricWanted": {"to": "FieldTheory/galois-theory", "title": "Essential dimension of symmetric groups"},

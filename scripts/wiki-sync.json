@@ -164520,6 +164520,8 @@
 "MetaMathlibExt.oneTBonacciPolynomial_succ_of_le": "a3174b3b50b29e8e",
 "MetaMathlibExt.oneTBonacciPolynomial_succ_of_lt": "1e642b76a669da90",
 "MetaMathlibExt.oneTBonacciPolynomial_zero": "cdaba209e4964d41",
+"MetaMathlibExt.oneThirdFamilyPoly": "6c18056b678b0dca",
+"MetaMathlibExt.oneThirdFamily_hasseCoeff": "e607b0305126934f",
 "MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j": "72009257d3c89b12",
 "MetaMathlibExt.one_X_mem_polyFareySeries": "97da138aab353f5b",
 "MetaMathlibExt.one_add_mul_rpow_inv_gt": "adf12c698ec671ae",
