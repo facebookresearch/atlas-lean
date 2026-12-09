@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.TransferEntropyDelay
+public import Domains.Biology.Neuroscience.TransferEntropyDelay
 
 /-!
 # Consequences of maximality at the interaction delay
@@ -20,7 +20,7 @@ when the positive-lag maximizer is unique, using
 
 public section
 
-namespace DomainsTest.Biology.TransferEntropyDelay
+namespace DomainsTest.Biology.Neuroscience.TransferEntropyDelay
 
 open MeasureTheory WantedExt.Biology.TransferEntropyDelayWanted
 open scoped ENNReal ProbabilityTheory
@@ -64,4 +64,4 @@ example
   intro h
   exact hne (hrecover hunique u hu ((heq u hu).mpr h))
 
-end DomainsTest.Biology.TransferEntropyDelay
+end DomainsTest.Biology.Neuroscience.TransferEntropyDelay
