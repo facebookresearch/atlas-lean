@@ -20730,6 +20730,7 @@
   "MathlibExt/GroupTheory/PermutingConjugatesSimpleGroupKourovka10Problem66": {"to": "GroupTheory/subgroup-embedding", "title": "Subgroups permuting with their conjugates"},
   "MathlibExt/GroupTheory/PolyInfiniteCyclicOuterAutomorphismKourovka13Problem23": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Outer automorphisms of poly-infinite-cyclic groups"},
   "MathlibExt/GroupTheory/PolynormalParanormalSubgroupKourovka14Problem50": {"to": "GroupTheory/subgroup-embedding", "title": "Polynormal and paranormal subgroups"},
+  "MathlibExt/GroupTheory/PrenexSentenceShared": {"to": "GroupTheory/varieties-and-equations", "title": "First-order sentences of groups in prenex form"},
   "MathlibExt/GroupTheory/ProfiniteCNGroupNotProsolubleKourovka20Problem90": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Profinite CN-groups"},
   "MathlibExt/GroupTheory/ProjectiveDiscrete": {"to": "GroupTheory/linear-groups", "title": "Discrete projective actions"},
   "MathlibExt/GroupTheory/ProjectiveGroupRingModuleFreeKourovka11Problem5": {"to": "GroupTheory/group-rings", "title": "Projective modules over group rings"},

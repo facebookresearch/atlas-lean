@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/FreeGroupElementaryTheoryDecidableKourovka1Problem29Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b48996965b81cc3bf7882a9439059a97c75aa48508b894a780c9a07f9020167e", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c63dba00bb5a6bbfbb250c4e3a53e3f163d4ac0584286bc406038217ae268a6d"}
+    {"path": "WantedExt/GroupTheory/FreeGroupElementaryTheoryDecidableKourovka1Problem29Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "06e39f258fdb67d9ca346df7856966a5fb61e5386ab1dbee13c7d19117e47d33", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: Import the prenex sentence definitions from their new proved home, MathlibExt/GroupTheory/PrenexSentenceShared.lean.", "upstream_sha256": "c63dba00bb5a6bbfbb250c4e3a53e3f163d4ac0584286bc406038217ae268a6d"}
   ]
 }
