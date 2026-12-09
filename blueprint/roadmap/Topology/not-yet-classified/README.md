@@ -2,6 +2,22 @@
 
 Topics added since this subject's fields were last revised.
 
+## Mathematical overview
+
+This index keeps topics whose permanent place in the subject has not been settled. Use the routes below to find related material; the full index remains under Contents.
+
+**Simplicial methods.** Start with [simplicial sets and realization](../simplicial-homotopy-theory/README.md) and the separate [marked simplicial sets](../simplicial-homotopy-theory/marked-simplicial-sets/README.md) route. The kind of marking and the category of diagrams matter for each construction.
+
+**Homology and cohomology of spaces and pairs.** Read [homology and cohomology](../algebraic-topology/homology-cohomology/README.md) for singular, reduced and relative theories, and [homotopy of spaces](../algebraic-topology/homotopy-theory/README.md) for cone, suspension and related constructions on spaces.
+
+**Model categories and relative cells.** Follow [model categories and homotopical algebra](../homotopical-algebra/README.md) and [Reedy model structures and factorizations](../homotopical-algebra/reedy-model-structures-and-factorizations/README.md). Individual latching or matching constructions are not complete model structures.
+
+**Spectra and K-theory.** The [stable homotopy route](../algebraic-topology/stable-homotopy-theory/README.md) concerns spectra and stabilization. [Finite Waldhausen constructions](../homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/README.md) are a neighboring algebraic K-theory route, not a replacement for specific K-theory comparison results.
+
+**Spaces and categorical methods.** For point-set topics, see [general topology](../general-topology/README.md) and [categories of spaces and locales](../categorical-topology/README.md). For abstract categorical structure, see [monoidal categories](../../CategoryTheory/monoidal-categories/README.md) and [localization](../../CategoryTheory/localization-of-categories/README.md).
+
+## Contents
+
 - [Add Basepoint](add-basepoint/README.md)
 - [Algebra](algebra/README.md)
 - [Alternating Face Map Complex](alternating-face-map-complex/README.md)

@@ -1,6 +1,16 @@
-# Model categories and homotopical algebra
+# Homotopy Theory
+
+## Mathematical overview
 
 Quillen model categories and categories with fibrations, cofibrations and weak equivalences: fibrant and cofibrant objects, cylinders, path objects and homotopies, homotopy categories and the fundamental lemma, Reedy categories and relative cell complexes; localization of categories as such is in Category theory.
+
+Start with [the development of model categories](model-category-development/README.md) and [Quillen equivalences](quillen-equivalences-and-their-recognition/README.md). For models of spaces, follow [simplicial sets and Kan complexes](../simplicial-homotopy-theory/README.md). For stabilization, see [spectra](../algebraic-topology/stable-homotopy-theory/README.md); [chromatic homotopy](../algebraic-topology/chromatic-homotopy-theory/README.md) develops periodic phenomena in stable homotopy theory. Ordinary invariants such as [singular homology](../algebraic-topology/homology-cohomology/singular-homology/README.md) are in Algebraic Topology.
+
+### Sources
+
+- Paul G. Goerss and John F. Jardine, [*Simplicial Homotopy Theory*](https://link.springer.com/book/10.1007/978-3-0346-0189-4), Birkhäuser, 1999; Chapter II (homotopy theory of model categories).
+
+## Contents
 
 - [Development of model categories](model-category-development/README.md)
 - [Quillen adjunctions and Quillen functors](quillen-adjunctions-and-quillen-functors/README.md)

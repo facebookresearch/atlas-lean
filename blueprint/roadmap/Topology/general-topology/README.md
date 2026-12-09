@@ -1,6 +1,18 @@
-# General topology
+# General Topology
+
+## Mathematical overview
 
 Point-set topology of topological and metric spaces: connectedness, separation and cardinal invariants, homogeneous spaces, direct and inverse limits of spaces, restricted products, and dimension theory.
+
+Begin with [topological spaces](../topological-spaces/topological-space.md), [continuous maps](../topological-spaces/continuous-map.md), and [homeomorphisms](../topological-spaces/homeomorphism.md). For constructions of spaces, see [subspaces, quotients, and products](../topological-spaces/subspace-quotient-and-dependent-product-topologi/README.md).
+
+Then consider the properties of these spaces: [connectedness](connectedness/README.md), [separation](hausdorff-separation/README.md), [compactness](../compactness/README.md), and [dimension](covering-and-inductive-dimension/README.md). [Metric spaces](../metric-spaces/README.md) and [uniform spaces](../uniform-spaces/README.md) add structure for limits and completion. Point-set properties do not require this extra structure unless the individual statement says so.
+
+### Sources
+
+- James R. Munkres, [*Topology*](https://www.pearson.com/en-us/subject-catalog/p/Munkres-Topology-Classic-Version-2nd-Edition/P200000006299), second edition, Part I, Chapters 2–8.
+
+## Contents
 
 - [Bounded components of the complement](bounded-components-of-the-complement/README.md)
 - [Connectedness](connectedness/README.md)
