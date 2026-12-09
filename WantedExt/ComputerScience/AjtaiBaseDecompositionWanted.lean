@@ -69,7 +69,11 @@ strong sampling and relaxed binding impose no hypotheses here.
 
 Source: Dan Boneh and Binyi Chen, *LatticeFold: A Lattice-based Folding Scheme and its
 Applications to Succinct Proof Systems*, ASIACRYPT 2025,
-[IACR ePrint 2024/257](https://eprint.iacr.org/2024/257). -/
+[IACR ePrint 2024/257](https://eprint.iacr.org/2024/257), §3.2.2 (equation (11) and Figure 2),
+for splitting a witness into `k` digit vectors with `w = ∑ i, b^i w_i` and recombining their
+commitments and multilinear-extension evaluations with the same powers of `b`; there `b^k = B`,
+`‖w‖∞ < B < q/2` and the digits have coefficients of absolute value less than `b`. The balanced
+form for odd `b`, uniqueness and the counted Horner check are not stated there. -/
 theorem_wanted ajtaiBaseDecomposition {q j m n k : ℕ} (b : ℕ)
     (hb : Odd b) (hb₃ : 3 ≤ b) (w : Fin m → AjtaiRing q j)
     (hw : ajtaiVectorNorm w < (b : ℝ) ^ k / 2)
