@@ -60,10 +60,10 @@ the supremum `M_k` is not Mathlib's junk value `0`.
 
 @[expose] public section
 
-namespace WantedExt.NumberTheory.MaynardVariationalBounds
-
 open MathlibExt.NumberTheory.GPYMaynard MeasureTheory Set Filter Topology ProbabilityTheory
 open scoped ENNReal
+
+namespace WantedExt.NumberTheory.MaynardVariationalBounds
 
 /-- The unbounded test function `∏ xᵢ^(-2/5) (1 - ∑ xᵢ)` on the open simplex. -/
 private noncomputable def testFn {N : ℕ} (x : Fin N → ℝ) : ℝ :=
@@ -121,19 +121,43 @@ private theorem measurable_testFn (N : ℕ) : Measurable (testFn (N := N)) := by
   refine Measurable.ite (measurableSet_cornerSimplex N) ?_ measurable_const
   fun_prop
 
-private theorem integral_testFn_sq (N : ℕ) :
-    ∫ x in Icc (0 : Fin N → ℝ) 1, testFn x ^ 2 = multiBeta (dirParam N 3) := by
+end WantedExt.NumberTheory.MaynardVariationalBounds
+
+namespace MathlibExt.NumberTheory.MaynardVariationalBounds
+
+open WantedExt.NumberTheory.MaynardVariationalBounds
+
+/-- If `ENNReal.ofReal (f x ^ 2)` is the Dirichlet density with parameters `(1/5, …, 1/5, a)`
+for every `x`, where `0 < a`, then `f ^ 2` is integrable on `ℝᴺ` and its integral over the cube
+`[0, 1]ᴺ` is `multiBeta (dirParam N a)`. -/
+private theorem integrable_sq_and_setIntegral_sq_eq_multiBeta {N : ℕ} {a : ℝ} (ha : 0 < a)
+    {f : (Fin N → ℝ) → ℝ}
+    (hf : ∀ x, ENNReal.ofReal (f x ^ 2) = dirichletDensity (dirParam N a) x) :
+    Integrable (fun x => f x ^ 2) ∧
+      ∫ x in Icc (0 : Fin N → ℝ) 1, f x ^ 2 = multiBeta (dirParam N a) := by
+  have h1 : ∀ x, f x ^ 2 = (dirichletDensity (dirParam N a) x).toReal :=
+    fun x => by rw [← hf, ENNReal.toReal_ofReal (sq_nonneg _)]
+  have hlin := lintegral_dirichletDensity (dirParam_pos N ha)
+  simp_rw [h1]
+  refine ⟨integrable_toReal_of_lintegral_ne_top (measurable_dirichletDensity _).aemeasurable
+    (by rw [hlin]; exact ENNReal.ofReal_ne_top), ?_⟩
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_]
-  · have h1 : ∀ x : Fin N → ℝ, testFn x ^ 2 = (dirichletDensity (dirParam N 3) x).toReal :=
-      fun x => by rw [← ofReal_testFn_sq, ENNReal.toReal_ofReal (sq_nonneg _)]
-    simp_rw [h1]
-    rw [integral_toReal (measurable_dirichletDensity _).aemeasurable
-      (ae_of_all _ fun x => by rw [← ofReal_testFn_sq]; exact ENNReal.ofReal_lt_top),
-      lintegral_dirichletDensity (dirParam_pos N (by norm_num)),
-      ENNReal.toReal_ofReal (multiBeta_pos (dirParam_pos N (by norm_num)) (by omega)).le]
-  · unfold testFn
+  · rw [integral_toReal (measurable_dirichletDensity _).aemeasurable
+      (ae_of_all _ fun x => by rw [← hf]; exact ENNReal.ofReal_lt_top), hlin,
+      ENNReal.toReal_ofReal (multiBeta_pos (dirParam_pos N ha) N.succ_ne_zero).le]
+  · unfold dirichletDensity
     rw [ite_eq_right fun h => hx (mem_Icc_of_simplex h)]
     simp
+
+end MathlibExt.NumberTheory.MaynardVariationalBounds
+
+namespace WantedExt.NumberTheory.MaynardVariationalBounds
+
+open MathlibExt.NumberTheory.MaynardVariationalBounds
+
+private theorem integral_testFn_sq (N : ℕ) :
+    ∫ x in Icc (0 : Fin N → ℝ) 1, testFn x ^ 2 = multiBeta (dirParam N 3) :=
+  (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_testFn_sq).2
 
 /-- The profile of the inner integral: `∏ yⱼ^(-2/5) (1 - ∑ yⱼ)^(8/5)` on the open simplex. -/
 private noncomputable def psi {n : ℕ} (y : Fin n → ℝ) : ℝ :=
@@ -384,27 +408,13 @@ private theorem ofReal_psi_sq {n : ℕ} (y : Fin n → ℝ) :
   · simp
 
 private theorem integrable_psi_sq (n : ℕ) :
-    Integrable (fun y : Fin n → ℝ => psi y ^ 2) := by
-  have h1 : ∀ y : Fin n → ℝ, psi y ^ 2 = (dirichletDensity (dirParam n (21 / 5)) y).toReal :=
-    fun y => by rw [← ofReal_psi_sq, ENNReal.toReal_ofReal (sq_nonneg _)]
-  simp_rw [h1]
-  refine integrable_toReal_of_lintegral_ne_top (measurable_dirichletDensity _).aemeasurable ?_
-  rw [lintegral_dirichletDensity (dirParam_pos n (by norm_num))]
-  exact ENNReal.ofReal_ne_top
+    Integrable (fun y : Fin n → ℝ => psi y ^ 2) :=
+  (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_psi_sq).1
 
 private theorem integral_psi_sq (n : ℕ) :
     ∫ y, psi y ^ 2 ∂(Measure.pi fun _ : Fin n => μ₁) = multiBeta (dirParam n (21 / 5)) := by
-  rw [← restrict_Icc_eq_pi, setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy => ?_]
-  · have h1 : ∀ y : Fin n → ℝ, psi y ^ 2 = (dirichletDensity (dirParam n (21 / 5)) y).toReal :=
-      fun y => by rw [← ofReal_psi_sq, ENNReal.toReal_ofReal (sq_nonneg _)]
-    simp_rw [h1]
-    rw [integral_toReal (measurable_dirichletDensity _).aemeasurable
-      (ae_of_all _ fun y => by rw [← ofReal_psi_sq]; exact ENNReal.ofReal_lt_top),
-      lintegral_dirichletDensity (dirParam_pos n (by norm_num)),
-      ENNReal.toReal_ofReal (multiBeta_pos (dirParam_pos n (by norm_num)) (by omega)).le]
-  · unfold psi
-    rw [ite_eq_right fun h => hy (mem_Icc_of_simplex h)]
-    simp
+  rw [← restrict_Icc_eq_pi]
+  exact (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_psi_sq).2
 
 private theorem measurable_psi (n : ℕ) : Measurable (psi (n := n)) := by
   refine Measurable.ite (measurableSet_cornerSimplex n) ?_ measurable_const
@@ -458,13 +468,8 @@ private theorem tendsto_truncFn {N : ℕ} (x : Fin N → ℝ) :
   filter_upwards [eventually_ge_atTop ⌈testFn x⌉₊] with M hM
   exact min_eq_left ((Nat.le_ceil _).trans (by exact_mod_cast hM))
 
-private theorem integrable_testFn_sq (N : ℕ) : Integrable (fun x : Fin N → ℝ => testFn x ^ 2) := by
-  have h1 : ∀ x : Fin N → ℝ, testFn x ^ 2 = (dirichletDensity (dirParam N 3) x).toReal :=
-    fun x => by rw [← ofReal_testFn_sq, ENNReal.toReal_ofReal (sq_nonneg _)]
-  simp_rw [h1]
-  refine integrable_toReal_of_lintegral_ne_top (measurable_dirichletDensity _).aemeasurable ?_
-  rw [lintegral_dirichletDensity (dirParam_pos N (by norm_num))]
-  exact ENNReal.ofReal_ne_top
+private theorem integrable_testFn_sq (N : ℕ) : Integrable (fun x : Fin N → ℝ => testFn x ^ 2) :=
+  (integrable_sq_and_setIntegral_sq_eq_multiBeta (by norm_num) ofReal_testFn_sq).1
 
 private theorem maynardI_truncFn_le (N M : ℕ) : maynardI N (truncFn M) ≤ maynardI N testFn := by
   unfold maynardI

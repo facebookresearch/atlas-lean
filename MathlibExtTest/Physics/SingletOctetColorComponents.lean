@@ -15,8 +15,8 @@ import MathlibExt.Physics.SingletOctetColorComponents
 The trace orthonormality is exercised on the diagonal at `λ₈` and off the diagonal, the
 scalar-line and traceless-subspace memberships at nonzero amplitudes, the Hilbert–Schmidt
 norms evaluated at concrete amplitudes, the orthogonality at nonzero amplitudes, the
-representation expansion through its trace at general amplitudes, and the conjugation action
-through a tracelessness corollary.
+theorem's representation expansion through its trace at general amplitudes, and the conjugation
+action through a tracelessness corollary.
 
 Sources: D. Tong, *The Standard Model*, §3.1.4, Eq. (3.25),
 https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf;
@@ -102,23 +102,19 @@ example : Matrix.trace (((((2 : ℂ) / (Real.sqrt 3 : ℂ)) •
   obtain ⟨-, -, -, h4, -⟩ := MathlibExt.Physics.singlet_octet_color_components
   exact (h4 2 (fun _ => 1)).2.2
 
-/-- The representation expansion at amplitudes `S` and `O` has trace `S * √3`. -/
-example (S : ℂ) (O : Fin 8 → ℂ)
-    (ρ : Representation ℂ (Matrix.specialUnitaryGroup (Fin 3) ℂ) (Fin 3 → ℂ))
-    (σ : Representation ℂ (Matrix.specialUnitaryGroup (Fin 3) ℂ) (Fin 8 → ℂ))
-    (e : Representation.Equiv (ρ.tprod ρ.dual)
-      ((Representation.trivial ℂ (Matrix.specialUnitaryGroup (Fin 3) ℂ) ℂ).prod σ))
-    (hexp : ∀ (S : ℂ) (O : Fin 8 → ℂ),
-      (((TensorProduct.comm ℂ (Fin 3 → ℂ) (Module.Dual ℂ (Fin 3 → ℂ))).trans
-        (dualTensorHomEquiv ℂ (Fin 3 → ℂ) (Fin 3 → ℂ))).trans LinearMap.toMatrix')
-        (e.symm (S, O)) =
-        (S / (Real.sqrt 3 : ℂ)) • 1 +
-          ∑ a, (O a / (Real.sqrt (1 / 2 : ℝ) : ℂ)) • ((1 / 2 : ℂ) •
-            (SULieAlgebra.gellMannMatrices
-              (SULieAlgebra.GellMannIndex.equivThree.symm a)).1)) :
-    Matrix.trace ((((TensorProduct.comm ℂ (Fin 3 → ℂ) (Module.Dual ℂ (Fin 3 → ℂ))).trans
-        (dualTensorHomEquiv ℂ (Fin 3 → ℂ) (Fin 3 → ℂ))).trans LinearMap.toMatrix')
-        (e.symm (S, O))) = S * (Real.sqrt 3 : ℂ) := by
+/-- The theorem's representation expansion at amplitudes `S` and `O` has trace `S * √3`. -/
+example (S : ℂ) (O : Fin 8 → ℂ) :
+    let ρ : Representation ℂ (Matrix.specialUnitaryGroup (Fin 3) ℂ) (Fin 3 → ℂ) :=
+      Matrix.toLinAlgEquiv'.toMonoidHom.comp (Matrix.specialUnitaryGroup (Fin 3) ℂ).subtype
+    ∃ σ : Representation ℂ (Matrix.specialUnitaryGroup (Fin 3) ℂ) (Fin 8 → ℂ),
+      ∃ e : Representation.Equiv (ρ.tprod ρ.dual)
+          ((Representation.trivial ℂ (Matrix.specialUnitaryGroup (Fin 3) ℂ) ℂ).prod σ),
+        Matrix.trace ((((TensorProduct.comm ℂ (Fin 3 → ℂ) (Module.Dual ℂ (Fin 3 → ℂ))).trans
+          (dualTensorHomEquiv ℂ (Fin 3 → ℂ) (Fin 3 → ℂ))).trans LinearMap.toMatrix')
+          (e.symm (S, O))) = S * (Real.sqrt 3 : ℂ) := by
+  intro ρ
+  obtain ⟨-, h2, -, -, ⟨σ, e, hexp, -⟩⟩ := MathlibExt.Physics.singlet_octet_color_components
+  refine ⟨σ, e, ?_⟩
   have hsq : (Real.sqrt 3 : ℂ) * (Real.sqrt 3 : ℂ) = 3 := by
     have h := Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
     have hsq2 : (((Real.sqrt 3) ^ 2 : ℝ) : ℂ) = ((3 : ℝ) : ℂ) := by exact_mod_cast h
@@ -127,7 +123,6 @@ example (S : ℂ) (O : Fin 8 → ℂ)
     exact hsq2
   have hne : (Real.sqrt 3 : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by norm_num))
-  obtain ⟨-, h2, -, -, -⟩ := MathlibExt.Physics.singlet_octet_color_components
   have hoct : Matrix.trace (∑ a, (O a / (Real.sqrt (1 / 2 : ℝ) : ℂ)) • ((1 / 2 : ℂ) •
       (SULieAlgebra.gellMannMatrices (SULieAlgebra.GellMannIndex.equivThree.symm a)).1)) = 0 := by
     have hm := (h2 S O).2

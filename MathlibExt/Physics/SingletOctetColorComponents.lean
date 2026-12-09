@@ -16,7 +16,7 @@ public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.Spec
 At fixed external coordinates, the three-color quark–antiquark representation of `SU(3)`
 decomposes as `3 ⊗ conjugate 3 = 1 ⊕ 8`, with the normalized singlet and octet components
 `S I₃ / √3` and `∑ a, Oᵃ Tᵃ / √T_F` built from the Gell-Mann matrices. This module proves
-`WantedExt.Physics.singlet_octet_color_components`: the trace orthonormality of the
+`MathlibExt.Physics.singlet_octet_color_components`: the trace orthonormality of the
 generators, the membership of the components in the scalar line and the traceless subspace,
 their complementarity and dimensions, the Hilbert–Schmidt norms and orthogonality, and the
 representation equivalence with trivial singlet action and octet conjugation action.
@@ -479,10 +479,6 @@ private noncomputable abbrev pairMat :
     ((Fin 3 → ℂ) ⊗[ℂ] Module.Dual ℂ (Fin 3 → ℂ)) ≃ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ :=
   ((TensorProduct.comm ℂ (Fin 3 → ℂ) (Module.Dual ℂ (Fin 3 → ℂ))).trans
     (dualTensorHomEquiv ℂ (Fin 3 → ℂ) (Fin 3 → ℂ))).trans LinearMap.toMatrix'
-
-private theorem rho_apply (U : Gsub) (v : Fin 3 → ℂ) :
-    rho U v = (U : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ v :=
-  Matrix.toLinAlgEquiv'_apply _ _
 
 private theorem toMatrix_rho (U : Gsub) :
     LinearMap.toMatrix' (rho U) = (U : Matrix (Fin 3) (Fin 3) ℂ) :=
