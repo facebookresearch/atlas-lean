@@ -924,7 +924,6 @@ public theorem dStatistic_central_limit
       CLTConditions μ X Y (∫ ω, Y 0 ω ∂μ) ∧
         StandardNormalLimit μ X Y (∫ ω, Y 0 ω ∂μ))
     := by
-  have _hF := ℱ
   have _hmart := hmartingale
   have h1 : ∀ i, ∫ ω, numX models i ω ∂μ = 0 :=
     fun i => meanNumX_zero μ models hweights i
