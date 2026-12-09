@@ -28911,6 +28911,7 @@
   "WantedExt/GroupTheory/AutFnAutomaticQuestion73Wanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Automaticity of automorphism groups of free groups"},
   "WantedExt/GroupTheory/AutFreeGroupCommutatorLengthKourovka14Problem15Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Commutator width"},
   "WantedExt/GroupTheory/AutFreeGroupWordProblemPolyTimeKourovka16Problem109Wanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Word problem for automorphism groups of free groups"},
+  "WantedExt/GroupTheory/AutomatonSemigroupWanted": {"to": "GroupTheory/semigroups-and-monoids", "title": "Automaton semigroups"},
   "WantedExt/GroupTheory/AutomorphismFewFixedPointsPGroupKourovka10Problem68Wanted": {"to": "GroupTheory/automorphisms/fixed-points-of-automorphisms", "title": "Almost regular automorphisms of p-groups"},
   "WantedExt/GroupTheory/AutomorphismGroupOrderTotientKourovka15Problem43Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Orders of automorphism groups"},
   "WantedExt/GroupTheory/BaerSuzukiPeriodicBinaryFiniteKourovka11Problem11Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Baer–Suzuki theorem"},
