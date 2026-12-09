@@ -1,12 +1,10 @@
 # Poisson generating function of a sequence
 
-For a complex sequence $(a_k)_{k\ge0}$ (including real sequences), its Poisson generating function on the domain of convergence of its exponential series is $\alpha(z)=e^{-z}\sum_{k\ge0}a_kz^k/k!$. At a nonnegative real $\lambda$ in this domain where the series converges absolutely, $\alpha(\lambda)$ is the Poisson-weighted average of the $a_k$, with weight $e^{-\lambda}\lambda^k/k!$ at $k$.
+For a complex sequence $(a_k)_{k\ge0}$, suppose that $\sum_{k\ge0}a_k z^k/k!$ converges to $s$ in increasing index order. The Poisson generating function is defined at each such $z\in\mathbb C$ by $\alpha(z)=e^{-z}s$.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Poisson law as a probability measure](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md)
+Flajolet and Sedgewick (§VIII.5.3, p. 572, before Eq. (60)) give a probabilistic interpretation. At a nonnegative real $\lambda$ where the series converges absolutely, $\alpha(\lambda)$ is the mean of the sequence under the Poisson law of parameter $\lambda$. The [mass at index $k$](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure-real-singleton.md) is $e^{-\lambda}\lambda^k/k!$.
 
 ## Sources
 
