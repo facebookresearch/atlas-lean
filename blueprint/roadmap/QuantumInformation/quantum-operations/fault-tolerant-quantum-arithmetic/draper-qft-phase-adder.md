@@ -14,7 +14,7 @@ $$
 
 using $0$ carry ancillas and $n$ single-qubit phase rotations inside the Fourier basis (or controlled-$R_k$ gates for quantum-register addition (Beauregard 2003, Fig. 2) $|a\rangle |b\rangle \mapsto |a\rangle |(a + b) \bmod 2^n\rangle$).
 
-**(2) Banded approximate QFT variant.** Ignoring all controlled-phase rotations $R_k$ with $k > k_{\max}$ introduces an error proportional to $n 2^{-k_{\max}}$, so one can choose $k_{\max} \in O(\lg(n/\varepsilon))$; the approximate QFT on $n$ qubits requires $O(n \lg n)$ gates (Beauregard 2003, Section 2.5).
+**(2) Banded approximate QFT variant.** Ignoring all controlled-phase rotations $R_k$ with $k > k_{\max}$ introduces an error proportional to $n 2^{-k_{\max}}$, so for an error $\varepsilon > 0$ one can choose $k_{\max} \in O(\lg(n/\varepsilon))$; the approximate QFT on $n$ qubits requires $O(n \lg n)$ gates (Beauregard 2003, Section 2.5).
 
 ## Depends on
 

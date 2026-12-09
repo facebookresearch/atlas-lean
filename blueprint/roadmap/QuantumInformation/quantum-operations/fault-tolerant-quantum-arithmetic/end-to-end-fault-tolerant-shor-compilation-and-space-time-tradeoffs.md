@@ -10,7 +10,7 @@ Consider the end-to-end fault-tolerant compilation of Shor's factoring algorithm
 
 This is an umbrella frontier node. A complete expansion adds self-contained pages for:
 
-- **Oblivious carry runways and coset modular representation:** Formal correctness and error-budget analysis of Gidney's coset encoding of residues modulo $N$ and piecewise carry-runway parallel adders whose Toffoli count and workspace overheads are linear in the number of pieces $\lceil n / c_{\mathrm{sep}} \rceil$ but only logarithmic in $n$ (Gidney–Ekerå 2021, Section 2).
+- **Oblivious carry runways and coset modular representation:** Formal correctness and error-budget analysis of Gidney's coset encoding of residues modulo $N$ and piecewise carry-runway parallel adders whose Toffoli count and workspace overheads are linear in the number of pieces $\lceil n / c_{\mathrm{sep}} \rceil$, where $c_{\mathrm{sep}}$ is the runway spacing, but only logarithmic in $n$ (Gidney–Ekerå 2021, Section 2).
 - **2D nearest-neighbor and multimode routing volume bounds:** Explicit space-time overhead for lattice-surgery routing of windowed modular exponentiation on planar 2D grids versus random-access multimode/qLDPC memory architectures (Gouzien–Sangouard 2021; Gouzien et al. 2023; Roffe et al. 2023).
 - **Sub-cubic multiplication in fault-tolerant factoring:** Space–time tradeoff analysis of reversible Karatsuba and FFT-based modular multiplication versus schoolbook windowed multiplication at finite vs. asymptotic $n$.
 - **Bridging exact finite-gate-set factoring:** Connecting approximate windowed fault-tolerant Shor circuits to the exact probability-one finite-gate-set factoring framework.

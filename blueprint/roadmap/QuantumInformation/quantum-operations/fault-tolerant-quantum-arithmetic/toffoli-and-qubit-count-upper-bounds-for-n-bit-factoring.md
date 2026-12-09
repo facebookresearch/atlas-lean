@@ -1,12 +1,12 @@
 # Qubit-count and Toffoli-count upper bounds for $n$-bit Shor factoring
 
-Compiling $n$-bit integer factoring ($2^{n-1} \le N < 2^n$) via Shor's algorithm admits explicit space–time tradeoffs: $2n + 3$ qubits with $O(n^3 \lg n)$ elementary gates (Beauregard), $2n + 2$ qubits with $O(n^3 \log n)$ Toffolis (Häner–Roetteler–Svore), and $3n + O(\lg n)$ qubits with a Toffoli count of leading term $24 n_e n^2 / \lg^2 n$ (Gidney–Ekerå windowed arithmetic).
+Compiling $n$-bit integer factoring ($2^{n-1} \le N < 2^n$) via Shor's algorithm admits explicit space–time tradeoffs: $2n + 3$ qubits with $O(n^3 \lg n)$ elementary gates (Beauregard), $2n + 2$ qubits with $O(n^3 \log n)$ Toffolis (Häner–Roetteler–Svore), and $3n + O(\lg n)$ qubits with a Toffoli count of leading term $24 n_e n^2 / \lg^2 n$ for an $n_e$-qubit exponent (Gidney–Ekerå windowed arithmetic).
 
 Let $N = pq$ be an $n$-bit odd semiprime ($2^{n-1} \le N < 2^n$, $n \ge 4$).
 
 **(Theorem, Beauregard 2003; Häner–Roetteler–Svore 2017; Gidney–Ekerå 2021).** The quantum part of Shor's algorithm for $N$ admits the following logical compilations:
 
-**(1) Minimum-qubit QFT compilation (Beauregard 2003).** Using Draper's QFT modular adder with the approximate QFT ($k_{\max} = O(\lg n)$) and the Griffiths–Niu semiclassical QFT achieves
+**(1) Minimum-qubit QFT compilation (Beauregard 2003).** Using Draper's QFT modular adder with the approximate QFT (phase rotations beyond a cutoff $k_{\max} = O(\lg n)$ dropped) and the Griffiths–Niu semiclassical QFT achieves
 
 $$
 Q = 2n + 3 \text{ logical qubits}, \qquad G = O(n^3 \lg n) \text{ elementary gates in depth } O(n^3)
