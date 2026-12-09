@@ -28,7 +28,7 @@ otherwise; moreover `a(n, m) = a(n - 1, m) + a(n - 2, m) - a(n - 3, m) + a(n - 3
 
 As in the paper, the proof extracts coefficients of a generating function. Removing the leading
 descending pair gives `A_{m+2} = P A_m` in `ℤ⟦X⟧`, where `A_m = ∑ₙ a(n, m) xⁿ` and
-`P = ∑ₛ ⌊(s - 1) / 2⌋ xˢ = x³ / ((1 - x)² (1 + x))`. Hence
+`P = ∑_{s ≥ 1} ⌊(s - 1) / 2⌋ xˢ = x³ / ((1 - x)² (1 + x))`. Hence
 `A_m = x^(m + h) (1 - x)^{-m} (1 + x)^{-h}`; the alternating sum is the convolution of the
 coefficients of the last two factors, and the recurrence is the coefficient form of
 `(1 - x - x² + x³) A_m = x³ A_{m-2}`.
@@ -57,7 +57,8 @@ private noncomputable def geomSeries : PowerSeries ℤ :=
 private noncomputable def negSeries : PowerSeries ℤ :=
   mk fun j ↦ (-1 : ℤ) ^ j
 
-/-- The series `∑ₛ ⌊(s - 1) / 2⌋ xˢ` counting descending pairs `(a, b)`, `a > b ≥ 1`, by weight. -/
+/-- The series `∑_{s ≥ 1} ⌊(s - 1) / 2⌋ xˢ` counting descending pairs `(a, b)`,
+`a > b ≥ 1`, by weight. -/
 private noncomputable def pairSeries : PowerSeries ℤ :=
   mk fun s ↦ (((s - 1) / 2 : ℕ) : ℤ)
 
