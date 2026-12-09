@@ -27,8 +27,8 @@ The BUILD construction uses
 `WantedExt.Biology.AhoTreeCharacterizationWanted.ahoTree`.
 `WantedExt.Biology.AhoTreeCharacterizationWanted.LeastResolved` describes
 explaining hierarchies with no redundant inner cluster.
-An explaining hierarchy has a least resolved contraction, and BUILD reconstructs
-any least resolved explaining hierarchy from its informative triples.
+Every best match graph has a least resolved explaining hierarchy, and BUILD
+reconstructs any least resolved explaining hierarchy from its informative triples.
 
 ## Main results
 

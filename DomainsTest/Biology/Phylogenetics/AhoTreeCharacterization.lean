@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.AhoTreeCharacterization
+public import Domains.Biology.Phylogenetics.AhoTreeCharacterization
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -20,10 +20,10 @@ and to exclude an edgeless graph with two used colours.
 
 ## Main results
 
-* `DomainsTest.Biology.AhoTreeCharacterization.star_builds`
-* `DomainsTest.Biology.AhoTreeCharacterization.emptyGraph_rejected`
-* `DomainsTest.Biology.AhoTreeCharacterization.disconnected_builds`
-* `DomainsTest.Biology.AhoTreeCharacterization.leastResolved_unique`
+* `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.star_builds`
+* `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.emptyGraph_rejected`
+* `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.disconnected_builds`
+* `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.leastResolved_unique`
 
 Source: D. Schaller et al., "Corrigendum to 'Best match graphs'", Journal of Mathematical
 Biology 82 (2021), 47, Definition 1, Corollary 1, Theorem 1 and corrected Algorithm 1,
@@ -34,7 +34,7 @@ https://doi.org/10.1007/s00285-019-01332-9.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.AhoTreeCharacterization
+namespace DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization
 
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open WantedExt.Biology.AhoTreeCharacterizationWanted
@@ -96,7 +96,7 @@ private theorem star_leastResolved : LeastResolved star completeGraph colour := 
   · simp only [Finset.card_singleton] at hcard
     omega
 
-/-- `DomainsTest.Biology.AhoTreeCharacterization.star_builds` identifies the
+/-- `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.star_builds` identifies the
 three-leaf multifurcating Aho tree and its unique least resolved explaining hierarchy. -/
 private theorem star_builds : ahoTree (informativeTriples completeGraph colour) = some star ∧
     ∀ H : Finset (Finset (Fin 3)), LeastResolved H completeGraph colour → H = star := by
@@ -122,7 +122,7 @@ private theorem emptyGraph_not_bestMatch : ¬ IsBestMatchGraph emptyGraph colour
   rw [hH.2] at hArc
   exact hArc
 
-/-- `DomainsTest.Biology.AhoTreeCharacterization.emptyGraph_rejected` exercises
+/-- `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.emptyGraph_rejected` exercises
 the reverse implication on an edgeless graph with two used colours. -/
 private theorem emptyGraph_rejected : ¬ ∃ H : Finset (Finset (Fin 3)),
     ahoTree (informativeTriples emptyGraph colour) = some H ∧ Explains H emptyGraph colour := by
@@ -158,7 +158,7 @@ private theorem pairedHierarchy_explains : Explains pairedHierarchy pairedGraph 
     simp [pairedColour, pairedGraph, lcaCluster, pairedHierarchy,
       Finset.subset_iff, Fin.forall_fin_succ]
 
-/-- `DomainsTest.Biology.AhoTreeCharacterization.disconnected_builds` applies the
+/-- `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.disconnected_builds` applies the
 characterization to two disjoint, nontrivial best match components. -/
 private theorem disconnected_builds : ∃ H : Finset (Finset (Fin 4)),
     ahoTree (informativeTriples pairedGraph pairedColour) = some H ∧
@@ -167,7 +167,7 @@ private theorem disconnected_builds : ∃ H : Finset (Finset (Fin 4)),
     (Fin 4) 2 pairedGraph pairedColour pairedColour_surjective).1.mp
       ⟨pairedHierarchy, pairedHierarchy_explains⟩
 
-/-- `DomainsTest.Biology.AhoTreeCharacterization.leastResolved_unique` compares
+/-- `DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization.leastResolved_unique` compares
 any two least resolved explaining hierarchies directly as cluster systems. -/
 public theorem leastResolved_unique
     (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
@@ -178,4 +178,4 @@ public theorem leastResolved_unique
     (isBestMatchGraph_iff_ahoTree_explains α n G σ hσ).2 ⟨H, hH.1⟩
   exact (huniq H hH).trans (huniq H' hH').symm
 
-end DomainsTest.Biology.AhoTreeCharacterization
+end DomainsTest.Biology.Phylogenetics.AhoTreeCharacterization
