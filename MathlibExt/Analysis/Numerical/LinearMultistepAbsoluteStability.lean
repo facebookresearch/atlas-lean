@@ -56,8 +56,8 @@ def IsAbsolutelyStable (m : LinearMultistepData k) (w : ℂ) : Prop :=
 /-- **Region of absolute stability.** The region is the set of all $w∈ℂ$ at which the
 method is absolutely stable: $R_A=\{w∈ℂ : m.\mathrm{IsAbsolutelyStable}(w)\}$.
 
-Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
-and Exercise 6(a), p. 53. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §4,
+Definition 10, p. 53. -/
 def absoluteStabilityRegion (m : LinearMultistepData k) : Set ℂ := {w | m.IsAbsolutelyStable w}
 
 /-- **Membership in the stability region.** A complex parameter $w$ belongs to the stability
@@ -209,8 +209,8 @@ theorem testEquation_update_iff (m : LinearMultistepData k) (w : ℂ) (y : ℕ �
 /-- **Stability polynomial of explicit Euler.** If a one-step method has $ρ(z)=z-1$ and
 $σ(z)=1$, then for every $w∈ℂ$ its stability polynomial is $π_w(z)=z-(1+w)$.
 
-Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
-and Exercise 6(a), p. 53. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §4,
+Definition 10, p. 53, and Exercise 6(a), p. 54. -/
 theorem stabilityPolynomial_of_explicitEuler {m : LinearMultistepData 1}
     (hρ : m.rho = X - 1) (hσ : m.sigma = 1) (w : ℂ) :
     m.stabilityPolynomial w = X - C (1 + w) := by
@@ -219,8 +219,8 @@ theorem stabilityPolynomial_of_explicitEuler {m : LinearMultistepData 1}
 /-- **Stability disk of explicit Euler.** If a one-step method has $ρ(z)=z-1$ and $σ(z)=1$,
 then its stability region is the open disk $\{w∈ℂ : |1+w|<1\}$.
 
-Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
-and Exercise 6(a), p. 53. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §4,
+Definition 10, p. 53, and Exercise 6(a), p. 54. -/
 theorem absoluteStabilityRegion_of_explicitEuler {m : LinearMultistepData 1}
     (hρ : m.rho = X - 1) (hσ : m.sigma = 1) :
     m.absoluteStabilityRegion = {w : ℂ | ‖1 + w‖ < 1} := by
@@ -234,8 +234,10 @@ open Filter Topology in
 $σ(z)=1$, any real $h>0$ and $λ∈ℂ$, the parameter $hλ$ belongs to its stability region if and
 only if $(1+hλ)^n y₀→0$ as $n→∞$ for every $y₀∈ℂ$.
 
-Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
-and Exercise 6(a), p. 53. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §4,
+Definition 10, p. 53, and Exercise 6(a), p. 54, for the region; §2.5, pp. 19–20, for the decay
+of the Euler iterates when $λ$ is real and negative. The equivalence for complex $λ$ is derived
+here. -/
 theorem explicitEuler_mem_iff_decay {m : LinearMultistepData 1}
     (hρ : m.rho = X - 1) (hσ : m.sigma = 1) {h : ℝ} (hh : 0 < h) (lam : ℂ) :
     (h : ℂ) * lam ∈ m.absoluteStabilityRegion ↔
