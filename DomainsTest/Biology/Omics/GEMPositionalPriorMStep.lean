@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.GEMPositionalPriorMStep
+public import Domains.Biology.Omics.GEMPositionalPriorMStep
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -26,9 +26,9 @@ exactly at the cutoff and rescue the third, leaving equal mass on the first and 
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.GEMPositionalPriorMStep
+namespace DomainsTest.Biology.Omics.GEMPositionalPriorMStep
 
-open Domains.Biology.Bioinformatics.GEMPositionalPriorMStep
+open Domains.Biology.Omics.GEMPositionalPriorMStep
 open Cslib.Bioinformatics.Regulatory MathlibExt.Probability.FiniteDist
 
 private noncomputable def oldMix : Fin 3 → ℝ := ![1 / 2, 1 / 4, 1 / 4]
@@ -125,4 +125,4 @@ example : ∃ x : Fin 3 → ℝ, IsDist x ∧ (∀ j, 0 < x j) ∧ x 2 < 1 / 100
     untruncated_unbounded (3 / 4) (fun _ => 0) (effectiveCount oldMix spatial) 2
       (by rw [counts_eq]; norm_num) 10 (ε := 1 / 100) (by norm_num)
 
-end DomainsTest.Biology.Bioinformatics.GEMPositionalPriorMStep
+end DomainsTest.Biology.Omics.GEMPositionalPriorMStep
