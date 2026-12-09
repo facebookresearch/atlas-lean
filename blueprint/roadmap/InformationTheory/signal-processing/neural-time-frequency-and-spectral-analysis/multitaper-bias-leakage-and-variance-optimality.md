@@ -26,8 +26,6 @@ $$
 
 For real white Gaussian noise $x_n \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma^2)$, the same $\chi^2_{2K}$ law holds asymptotically as $N \to \infty$ for every $f \in (0, 1/2)$ (and $\frac{K}{\sigma^2}\hat{S}^{\mathrm{mt}}(f) \sim \chi^2_K$ at $f \in \{0, 1/2\}$).
 
-**Proof sketch.** Substituting $R(m - n) = \int_{-1/2}^{1/2} S(f') e^{2\pi i f'(m-n)}\,df'$ into $\mathbb{E}[|J_k(f)|^2]$ yields the convolution identity; the Ky Fan extremal principle for the trace of $H^{\mathsf{T}} T(N, W) H$ over $H^{\mathsf{T}} H = I_K$ gives the unique minimum broadband leakage. For complex white Gaussian noise, $J_k(f) = \langle \tilde{v}^{(k)}, x \rangle$ with orthonormal columns $\tilde{v}_n^{(k)} = v_n^{(k)} e^{2\pi i f n}$, so unitary invariance of $\mathcal{CN}(0, \sigma^2 I_N)$ implies $J_0(f), \dots, J_{K-1}(f)$ are i.i.d. $\mathcal{CN}(0, \sigma^2)$, making $2|J_k(f)|^2/\sigma^2 \stackrel{\text{i.i.d.}}{\sim} \chi^2_2$.
-
 ## Depends on
 
 - [Thomson's multitaper spectral estimator](thomson-multitaper-spectral-estimator.md)

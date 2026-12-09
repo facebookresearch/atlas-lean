@@ -14,8 +14,6 @@ $$
 
 3. **Quadrature orthogonality and energy doubling:** $\langle x, \mathcal{H}[x] \rangle_{L^2} = 0$ and $\|x_a\|_{L^2}^2 = \|x\|_{L^2}^2 + \|\mathcal{H}[x]\|_{L^2}^2 = 2\,\|x\|_{L^2}^2$.
 
-**Proof sketch.** Linearity of the Fourier transform yields $\widehat{x_a}(\xi) = \hat{x}(\xi) + i(-i\,\operatorname{sgn}(\xi))\hat{x}(\xi) = (1 + \operatorname{sgn}(\xi))\hat{x}(\xi)$ a.e. Since $|-i\,\operatorname{sgn}(\xi)| = 1$ and $(-i\,\operatorname{sgn}(\xi))^2 = -1$ for $\xi \ne 0$, Plancherel's theorem gives $\|\mathcal{H}[x]\|_{L^2} = \|x\|_{L^2}$ and $\mathcal{H}^2 = -I$. Because $x$ is real, $|\hat{x}(-\xi)|^2 = |\hat{x}(\xi)|^2$ is even while $\operatorname{sgn}(\xi)$ is odd, so $\langle x, \mathcal{H}[x]\rangle_{L^2} = \int_{\mathbb{R}} i\,\operatorname{sgn}(\xi)|\hat{x}(\xi)|^2\,d\xi = 0$, whence $\|x_a\|_{L^2}^2 = 2\|x\|_{L^2}^2$.
-
 ## Depends on
 
 - [Hilbert transform and Gabor analytic signal](hilbert-transform-and-analytic-signal.md)
