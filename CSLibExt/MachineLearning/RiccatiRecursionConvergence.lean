@@ -721,4 +721,246 @@ theorem tendsto_riccatiCostToGo [DecidableEq σ] {κ : Type*} [Fintype κ] {C : 
   have h2 := quad_eq_lyapunov_sum hR hP hfix k x
   linarith
 
+/-! ### The geometric rate -/
+
+omit [Fintype ι] [DecidableEq ι] in
+-- The entrywise `ℓ¹` norm of a square matrix.
+theorem entrySum_nonneg (X : Matrix σ σ ℝ) : 0 ≤ ∑ i, ∑ j, |X i j| :=
+  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+
+omit [Fintype ι] [DecidableEq ι] in
+-- The entrywise `ℓ¹` norm is submultiplicative.
+theorem entrySum_mul_le (X Y : Matrix σ σ ℝ) :
+    ∑ i, ∑ j, |(X * Y) i j| ≤ (∑ i, ∑ j, |X i j|) * ∑ i, ∑ j, |Y i j| := by
+  calc ∑ i, ∑ j, |(X * Y) i j| ≤ ∑ i, ∑ j, ∑ k, |X i k| * |Y k j| := by
+        refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+        rw [Matrix.mul_apply]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans_eq ?_
+        simp [abs_mul]
+    _ = ∑ i, ∑ k, |X i k| * ∑ j, |Y k j| := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun k _ => (Finset.mul_sum _ _ _).symm
+    _ ≤ ∑ i, ∑ k, |X i k| * ∑ k', ∑ j, |Y k' j| := by
+        refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => ?_
+        exact mul_le_mul_of_nonneg_left
+          (Finset.single_le_sum (f := fun k' => ∑ j, |Y k' j|)
+            (fun k' _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ k))
+          (abs_nonneg _)
+    _ = (∑ i, ∑ k, |X i k|) * ∑ k', ∑ j, |Y k' j| := by
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl fun i _ => (Finset.sum_mul _ _ _).symm
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem entrySum_transpose (X : Matrix σ σ ℝ) : ∑ i, ∑ j, |Xᵀ i j| = ∑ i, ∑ j, |X i j| := by
+  rw [Finset.sum_comm]
+  rfl
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem continuous_entrySum : Continuous fun X : Matrix σ σ ℝ => ∑ i, ∑ j, |X i j| :=
+  continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
+    (continuous_id.matrix_elem i j).abs
+
+omit [Fintype ι] [DecidableEq ι] in
+-- A seminorm is bounded by a multiple of the entrywise `ℓ¹` norm.
+theorem seminorm_le_entrySum [DecidableEq σ] (p : Seminorm ℝ (Matrix σ σ ℝ)) (E : Matrix σ σ ℝ) :
+    p E ≤ (∑ i, ∑ j, p (Matrix.single i j 1)) * ∑ i, ∑ j, |E i j| := by
+  have hsub : ∀ x y : Matrix σ σ ℝ, p (x + y) ≤ p x + p y := map_add_le_add p
+  have hsum : ∀ (s : Finset σ) (g : σ → Matrix σ σ ℝ), p (∑ i ∈ s, g i) ≤ ∑ i ∈ s, p (g i) :=
+    fun s g => Finset.le_sum_of_subadditive p (map_zero p).le hsub s g
+  have hbound : ∀ i j, p (Matrix.single i j 1) ≤ ∑ i, ∑ j, p (Matrix.single i j 1) := by
+    intro i j
+    refine (Finset.single_le_sum (f := fun j => p (Matrix.single i j 1))
+      (fun j _ => apply_nonneg p _) (Finset.mem_univ j)).trans ?_
+    exact Finset.single_le_sum (f := fun i => ∑ j, p (Matrix.single i j 1))
+      (fun i _ => Finset.sum_nonneg fun j _ => apply_nonneg p _) (Finset.mem_univ i)
+  conv_lhs => rw [Matrix.matrix_eq_sum_single E]
+  calc p (∑ i, ∑ j, Matrix.single i j (E i j)) ≤ ∑ i, ∑ j, p (Matrix.single i j (E i j)) :=
+        (hsum _ _).trans (Finset.sum_le_sum fun i _ => hsum _ _)
+    _ = ∑ i, ∑ j, |E i j| * p (Matrix.single i j 1) := by
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        rw [show Matrix.single i j (E i j) = E i j • Matrix.single i j (1 : ℝ) by
+          rw [Matrix.smul_single, smul_eq_mul, mul_one], map_smul_eq_mul, Real.norm_eq_abs]
+    _ ≤ ∑ i, ∑ j, |E i j| * ∑ i, ∑ j, p (Matrix.single i j 1) :=
+        Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+          mul_le_mul_of_nonneg_left (hbound i j) (abs_nonneg _)
+    _ = (∑ i, ∑ j, p (Matrix.single i j 1)) * ∑ i, ∑ j, |E i j| := by
+        rw [mul_comm, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun i _ => (Finset.sum_mul _ _ _).symm
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Ordered products `Ψ a * Ψ (a + 1) * ⋯ * Ψ (a + n - 1)`. -/
+def prodFrom [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a : ℕ) : ℕ → Matrix σ σ ℝ
+  | 0 => 1
+  | n + 1 => prodFrom Ψ a n * Ψ (a + n)
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem prodFrom_add [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a n k : ℕ) :
+    prodFrom Ψ a (n + k) = prodFrom Ψ a n * prodFrom Ψ (a + n) k := by
+  induction k with
+  | zero => simp [prodFrom]
+  | succ k ih => rw [← add_assoc, prodFrom, ih, prodFrom, Matrix.mul_assoc, add_assoc]
+
+omit [Fintype ι] [DecidableEq ι] in
+-- Ordered products of a sequence converging to a convergent matrix are bounded.
+theorem exists_entrySum_prodFrom_le [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
+    {Ψ : ℕ → Matrix σ σ ℝ} (hΨ : Tendsto Ψ atTop (𝓝 Φ)) :
+    ∃ c, ∀ n, ∑ i, ∑ j, |prodFrom Ψ 0 n i j| ≤ c := by
+  set N : Matrix σ σ ℝ → ℝ := fun X => ∑ i, ∑ j, |X i j| with hN
+  have hNmul : ∀ X Y, N (X * Y) ≤ N X * N Y := entrySum_mul_le
+  have hN0 : ∀ X, 0 ≤ N X := entrySum_nonneg
+  have hpow : Tendsto (fun k => N (Φ ^ k)) atTop (𝓝 0) := by
+    have := (continuous_entrySum.tendsto 0).comp hΦ.tendsto_pow
+    simp only [Matrix.zero_apply, abs_zero, Finset.sum_const_zero] at this
+    exact this
+  obtain ⟨m, hm⟩ := Filter.eventually_atTop.1
+    (hpow.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
+  have hm' : N (Φ ^ (m + 1)) < 1 / 2 := hm (m + 1) (Nat.le_succ m)
+  have hblock : ∀ n, Tendsto (fun j => prodFrom Ψ j n) atTop (𝓝 (Φ ^ n)) := by
+    intro n
+    induction n with
+    | zero => simp [prodFrom]
+    | succ n ih =>
+      simp only [prodFrom, pow_succ]
+      exact ih.mul (hΨ.comp (tendsto_add_atTop_nat n))
+  obtain ⟨J, hJ⟩ := Filter.eventually_atTop.1
+    (((continuous_entrySum.tendsto _).comp (hblock (m + 1))).eventually (gt_mem_nhds hm'))
+  obtain ⟨L, hL⟩ := ((continuous_entrySum.tendsto _).comp hΨ).bddAbove_range
+  set L' := max L 1 with hL'
+  have hL1 : 1 ≤ L' := le_max_right _ _
+  have hLΨ : ∀ j, N (Ψ j) ≤ L' := fun j => (hL ⟨j, rfl⟩).trans (le_max_left _ _)
+  have hgen : ∀ a n, N (prodFrom Ψ a n) ≤ N 1 * L' ^ n := by
+    intro a n
+    induction n with
+    | zero => simp [prodFrom]
+    | succ n ih =>
+      calc N (prodFrom Ψ a (n + 1)) ≤ N (prodFrom Ψ a n) * N (Ψ (a + n)) := hNmul _ _
+        _ ≤ N 1 * L' ^ n * L' :=
+            mul_le_mul ih (hLΨ _) (hN0 _) (mul_nonneg (hN0 _) (pow_nonneg (by linarith) _))
+        _ = N 1 * L' ^ (n + 1) := by ring
+  have hq : ∀ q, N (prodFrom Ψ J (q * (m + 1))) ≤ N 1 := by
+    intro q
+    induction q with
+    | zero => simp [prodFrom]
+    | succ q ih =>
+      rw [Nat.succ_mul, prodFrom_add]
+      calc N (prodFrom Ψ J (q * (m + 1)) * prodFrom Ψ (J + q * (m + 1)) (m + 1)) ≤
+            N (prodFrom Ψ J (q * (m + 1))) * N (prodFrom Ψ (J + q * (m + 1)) (m + 1)) :=
+            hNmul _ _
+        _ ≤ N 1 * 1 := mul_le_mul ih ((hJ _ (Nat.le_add_right _ _)).le.trans (by norm_num))
+            (hN0 _) (hN0 _)
+        _ = N 1 := mul_one _
+  refine ⟨N 1 * L' ^ J + N 1 * L' ^ J * N 1 * (N 1 * L' ^ (m + 1)), fun n => ?_⟩
+  have hA : 0 ≤ N 1 * L' ^ J := mul_nonneg (hN0 _) (pow_nonneg (by linarith) _)
+  have hB : 0 ≤ N 1 * L' ^ J * N 1 * (N 1 * L' ^ (m + 1)) :=
+    mul_nonneg (mul_nonneg hA (hN0 _)) (mul_nonneg (hN0 _) (pow_nonneg (by linarith) _))
+  change N (prodFrom Ψ 0 n) ≤ _
+  rcases le_or_gt n J with h | h
+  · calc N (prodFrom Ψ 0 n) ≤ N 1 * L' ^ n := hgen 0 n
+      _ ≤ N 1 * L' ^ J := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL1 h) (hN0 _)
+      _ ≤ _ := le_add_of_nonneg_right hB
+  · obtain ⟨q, r, hr, hn⟩ : ∃ q r, r < m + 1 ∧ n = J + (q * (m + 1) + r) :=
+      ⟨(n - J) / (m + 1), (n - J) % (m + 1), Nat.mod_lt _ (Nat.succ_pos m), by
+        have := Nat.div_add_mod (n - J) (m + 1)
+        rw [mul_comm] at this
+        omega⟩
+    rw [hn, prodFrom_add, prodFrom_add]
+    calc N (prodFrom Ψ 0 J * (prodFrom Ψ (0 + J) (q * (m + 1)) *
+          prodFrom Ψ (0 + J + q * (m + 1)) r)) ≤
+          N (prodFrom Ψ 0 J) * (N (prodFrom Ψ (0 + J) (q * (m + 1))) *
+            N (prodFrom Ψ (0 + J + q * (m + 1)) r)) :=
+          (hNmul _ _).trans (mul_le_mul_of_nonneg_left (hNmul _ _) (hN0 _))
+      _ ≤ (N 1 * L' ^ J) * (N 1 * (N 1 * L' ^ (m + 1))) := by
+          refine mul_le_mul (hgen 0 J) (mul_le_mul ?_ ?_ (hN0 _) (hN0 _))
+            (mul_nonneg (hN0 _) (hN0 _)) hA
+          · simpa using hq q
+          · exact (hgen _ r).trans (mul_le_mul_of_nonneg_left
+              (pow_le_pow_right₀ hL1 hr.le) (hN0 _))
+      _ = N 1 * L' ^ J * N 1 * (N 1 * L' ^ (m + 1)) := by ring
+      _ ≤ _ := le_add_of_nonneg_left hA
+
+-- The gain is continuous at every positive semidefinite matrix.
+theorem continuousAt_riccatiGain (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef) :
+    ContinuousAt (riccatiGain A B R) P := by
+  have hdet : IsUnit (R + Bᵀ * P * B).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (posDef_add_of_posSemidef hR hP).isUnit
+  have hc : Continuous fun M : Matrix σ σ ℝ => R + Bᵀ * M * B :=
+    continuous_const.add ((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const)
+  have hinv : ContinuousAt (fun M : Matrix σ σ ℝ => (R + Bᵀ * M * B)⁻¹) P := by
+    have h0 : ContinuousAt Ring.inverse (R + Bᵀ * P * B).det := by
+      have := NormedRing.inverse_continuousAt hdet.unit
+      rwa [IsUnit.unit_spec] at this
+    exact (continuousAt_matrix_inv _ h0).comp (f := fun M : Matrix σ σ ℝ => R + Bᵀ * M * B)
+      hc.continuousAt
+  have c3 : Continuous fun M : Matrix σ σ ℝ => Bᵀ * M * A :=
+    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
+  unfold riccatiGain
+  exact ContinuousAt.matrix_mul' hinv (c3.continuousAt (x := P))
+
+-- The error after `j` steps: `M_j - P = (Ψ_0 ⋯ Ψ_{j-1})ᵀ (M_0 - P) (A - B K)^j`.
+theorem riccatiCostToGo_sub_eq [DecidableEq σ] (hQ : Q.PosSemidef) (hR : R.PosDef)
+    {P : Matrix σ σ ℝ} (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
+    {M₀ : Matrix σ σ ℝ} (hM₀ : M₀.PosSemidef) (j : ℕ) :
+    riccatiCostToGo A B Q R M₀ j - P =
+      (prodFrom (fun i => A - B * riccatiGain A B R (riccatiCostToGo A B Q R M₀ i)) 0 j)ᵀ *
+        (M₀ - P) * (A - B * riccatiGain A B R P) ^ j := by
+  induction j with
+  | zero => simp [riccatiCostToGo, prodFrom]
+  | succ j ih =>
+    have hj := riccatiCostToGo_posSemidef (A := A) (B := B) hQ hR hM₀ j
+    have hd := riccatiMap_sub_riccatiMap (A := A) (B := B) (Q := Q)
+      (transpose_eq_of_posSemidef hj) (transpose_eq_of_posSemidef hR.posSemidef)
+      (isUnit_det_of_posSemidef hR hj) (isUnit_det_of_posSemidef hR hP)
+    change riccatiMap A B Q R (riccatiCostToGo A B Q R M₀ j) - P = _
+    conv_lhs => rw [← hfix]
+    rw [hd, ih, prodFrom, zero_add, transpose_mul, pow_succ]
+    simp only [Matrix.mul_assoc]
+
+-- The geometric rate in the entrywise `ℓ¹` norm.
+theorem exists_entrySum_riccatiCostToGo_sub_le [DecidableEq σ] {κ : Type*} [Fintype κ]
+    {C : Matrix κ σ ℝ} (hQC : Q = Cᵀ * C) (hR : R.PosDef) (hdet : IsDetectable C A)
+    {P : Matrix σ σ ℝ} (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
+    (hlim0 : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P)) {M₀ : Matrix σ σ ℝ}
+    (hM₀ : M₀.PosSemidef) :
+    ∃ a θ : ℝ, 0 ≤ a ∧ 0 < θ ∧ θ < 1 ∧
+      ∀ j, ∑ i, ∑ k, |(riccatiCostToGo A B Q R M₀ j - P) i k| ≤ a * θ ^ j := by
+  have hQ : Q.PosSemidef := hQC ▸ posSemidef_transpose_mul_self' C
+  have hΦ := isConvergent_sub_gain hQC hR hP hfix hdet
+  have hconv := tendsto_riccatiCostToGo hQC hR hdet hP hfix hlim0 hM₀
+  have hBX : Continuous fun X : Matrix ι σ ℝ => B * X := continuous_const.matrix_mul continuous_id
+  have hΨ : Tendsto (fun i => A - B * riccatiGain A B R (riccatiCostToGo A B Q R M₀ i)) atTop
+      (𝓝 (A - B * riccatiGain A B R P)) :=
+    tendsto_const_nhds.sub
+      ((hBX.tendsto _).comp ((continuousAt_riccatiGain hR hP).tendsto.comp hconv))
+  obtain ⟨c, hc⟩ := exists_entrySum_prodFrom_le hΦ hΨ
+  obtain ⟨Cφ, r, hC, hr0, hr1, hb⟩ := hΦ.exists_abs_pow_le
+  set θ := max r (1 / 2) with hθ
+  have hθ0 : 0 < θ := lt_max_of_lt_right (by norm_num)
+  have hθ1 : θ < 1 := max_lt hr1 (by norm_num)
+  have hc0 : 0 ≤ c := (entrySum_nonneg _).trans (hc 0)
+  refine ⟨c * (∑ i, ∑ k, |(M₀ - P) i k|) * ((Fintype.card σ : ℝ) ^ 2 * Cφ), θ,
+    mul_nonneg (mul_nonneg hc0 (entrySum_nonneg _)) (mul_nonneg (by positivity) hC), hθ0, hθ1,
+    fun j => ?_⟩
+  have hpowΦ : ∑ i, ∑ k, |((A - B * riccatiGain A B R P) ^ j) i k| ≤
+      (Fintype.card σ : ℝ) ^ 2 * Cφ * θ ^ j := by
+    calc ∑ i, ∑ k, |((A - B * riccatiGain A B R P) ^ j) i k| ≤ ∑ i : σ, ∑ k : σ, Cφ * r ^ j :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => hb j i k
+      _ = (Fintype.card σ : ℝ) ^ 2 * Cφ * r ^ j := by
+          simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+          ring
+      _ ≤ (Fintype.card σ : ℝ) ^ 2 * Cφ * θ ^ j :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr0 (le_max_left _ _) j)
+            (mul_nonneg (by positivity) hC)
+  rw [riccatiCostToGo_sub_eq hQ hR hP hfix hM₀ j]
+  calc _ ≤ (∑ i, ∑ k, |(prodFrom (fun i => A - B * riccatiGain A B R
+          (riccatiCostToGo A B Q R M₀ i)) 0 j)ᵀ i k|) * (∑ i, ∑ k, |(M₀ - P) i k|) *
+          ∑ i, ∑ k, |((A - B * riccatiGain A B R P) ^ j) i k| :=
+        (entrySum_mul_le _ _).trans
+          (mul_le_mul_of_nonneg_right (entrySum_mul_le _ _) (entrySum_nonneg _))
+    _ ≤ c * (∑ i, ∑ k, |(M₀ - P) i k|) * ((Fintype.card σ : ℝ) ^ 2 * Cφ * θ ^ j) := by
+        rw [entrySum_transpose]
+        exact mul_le_mul (mul_le_mul_of_nonneg_right (hc j) (entrySum_nonneg _)) hpowΦ
+          (entrySum_nonneg _) (mul_nonneg hc0 (entrySum_nonneg _))
+    _ = _ := by ring
+
 end CSLibExt.MachineLearning.LinearQuadraticRegulator
