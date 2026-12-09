@@ -2267,6 +2267,7 @@
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/Economics/PositiveHomogeneousUnbiasedEstimatorWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities"},
   "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
+  "WantedExt/Economics/RobustMoralHazardTeamsWanted": {"to": "Economics/information-economics-and-contracts", "title": "Moral hazard"},
   "WantedExt/Economics/UtilityImprovingConsumptionWanted": {"to": "Economics/labor-and-distribution", "title": "Persistent inequality with missing credit markets"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
