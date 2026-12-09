@@ -25,7 +25,7 @@ Both run times grow with the Clifford-gate count $c$ and are exponential only in
 
 ## Expansion
 
-Derived here; no cited source states it. For every integer $t \ge 1$, $\chi(|T\rangle^{\otimes t}) \le 7^{\lceil t/6 \rceil}$. Clifford unitaries map stabilizer states to stabilizer states, so $\chi$ is invariant under them, and $|T\rangle^{\otimes s}$ has the same rank as $|H\rangle^{\otimes s}$. Splitting the $t$ copies into $\lceil t/6 \rceil$ blocks of at most six, each block has rank at most $7$ by the bounds of Bravyi, Smith and Smolin ($\chi(|H\rangle) = 2$ and $\chi_s \le 2, 3, 4, 6, 7$ for $s = 2, \dots, 6$), and submultiplicativity gives the claim.
+- Prove (derived, not stated in the sources) that $\chi(|T\rangle^{\otimes t}) \le 7^{\lceil t/6 \rceil}$ for every integer $t \ge 1$, from the Clifford invariance of $\chi$, the equivalence of $|T\rangle$ and $|H\rangle$ modulo Clifford gates, the bounds of Bravyi, Smith and Smolin for up to six copies, and submultiplicativity.
 
 ## Depends on
 

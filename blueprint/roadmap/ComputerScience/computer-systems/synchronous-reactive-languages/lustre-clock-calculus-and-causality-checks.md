@@ -33,7 +33,7 @@ None.
 
 ## Expansion
 
-Derived here; no cited source states it. Write $x_k$ for the $k$-th value of $x$. Since $b$ has the values $(\mathit{true}, \mathit{false}, \mathit{true}, \mathit{false}, \dots)$, the flow $x \mathbin{\mathtt{when}} b$ has the values $(x_1, x_3, x_5, \dots)$; plain data-flow semantics pairs the $n$-th values of the two operands of $+$, so the $n$-th value of $y$ is $x_n + x_{2n-1}$ and needs the $n$-th and the $(2n-1)$-th values of $x$. When $x_{2n-1}$ arrives, the $n - 1$ values $x_{n+1}, \dots, x_{2n-1}$ are still needed for later values of $y$, so no bounded memory suffices.
+- Check (derived, not stated in the source) that, under plain data-flow semantics, the $n$-th value of $y = x + (x \mathbin{\mathtt{when}} b)$ is $x_n + x_{2n-1}$, so that no bounded memory suffices.
 
 ## Sources
 

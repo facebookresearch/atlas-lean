@@ -1,6 +1,6 @@
 # Local operations and classical communication (LOCC) and separable operations
 
-LOCC instruments are those implemented by local quantum instruments on $\mathcal{H}_A$ and $\mathcal{H}_B$ coordinated by classical communication, in finitely many rounds ($\mathrm{LOCC}_{\mathbb{N}}$) or also as limits of protocols with an unbounded number of rounds ($\mathrm{LOCC}$); for instruments over a sufficiently large index set, Chitambar, Leung, Mančinska, Ozols and Winter state the strict chain $\mathrm{LOCC}_1 \subsetneq \mathrm{LOCC}_{\mathbb{N}} \subsetneq \mathrm{LOCC} \subsetneq \overline{\mathrm{LOCC}} \subsetneq \mathrm{SEP}$, and every LOCC channel preserves separability.
+LOCC instruments are those implemented by local quantum instruments on $\mathcal{H}_A$ and $\mathcal{H}_B$ coordinated by classical communication, in finitely many rounds ($\mathrm{LOCC}_{\mathbb{N}}$) or also as limits of protocols with an unbounded number of rounds ($\mathrm{LOCC}$); for instruments over a sufficiently large index set and local dimensions $d_A, d_B \ge 2$, Chitambar, Leung, Mančinska, Ozols and Winter state the strict chain $\mathrm{LOCC}_1 \subsetneq \mathrm{LOCC}_{\mathbb{N}} \subsetneq \mathrm{LOCC} \subsetneq \overline{\mathrm{LOCC}} \subsetneq \mathrm{SEP}$, and every LOCC channel preserves separability.
 
 Let $\mathcal{H}_A, \mathcal{H}_B$ be finite-dimensional complex Hilbert spaces of positive dimensions $d_A, d_B \ge 1$.
 
@@ -26,11 +26,11 @@ $$
 \mathrm{LOCC}_1 \subsetneq \mathrm{LOCC}_r \subsetneq \mathrm{LOCC}_{r+1} \subsetneq \mathrm{LOCC}_{\mathbb{N}} \subsetneq \mathrm{LOCC} \subsetneq \overline{\mathrm{LOCC}} \subsetneq \mathrm{SEP} \subsetneq \mathrm{PPT}
 $$
 
-for every $r \ge 2$ (Section 2.3, equation (3)). For two qubits, Section 4 exhibits an instrument in $\overline{\mathrm{LOCC}}$ that is not in $\mathrm{LOCC}$.
+for every $r \ge 2$ (Section 2.3, equation (3)); the page asserts this chain for $d_A, d_B \ge 2$ only, since the source states it without a condition on the local dimensions and it is not strict when $d_A = 1$ or $d_B = 1$ (see the Expansion). For two qubits, Section 4 exhibits an instrument in $\overline{\mathrm{LOCC}}$ that is not in $\mathrm{LOCC}$.
 
 ## Expansion
 
-Derived here; no cited source states it. The chain in (2) is not strict in every dimension. If $d_A = 1$, each map of an instrument on $\mathcal{L}(\mathcal{H}_A \otimes \mathcal{H}_B)$ acts on $B$ alone, so every instrument is one-way local with respect to $B$, the only channel of party $A$ being the identity; hence $\mathrm{LOCC}_1$, and with it every class in the chain, consists of all instruments with the given index set. The same holds if $d_B = 1$. Strict inclusions therefore require $d_A, d_B \ge 2$; the source states equation (3) without a condition on the local dimensions, and Section 4 works with two qubits.
+- Check (derived, not stated in the source) that the chain in (2) is not strict when $d_A = 1$ or $d_B = 1$: then every instrument is one-way local with respect to the other party, so every class in the chain consists of all instruments with the given index set.
 
 ## Depends on
 

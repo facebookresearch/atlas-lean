@@ -16,13 +16,8 @@ provided the raw error rate is below a constant threshold that depends on the ch
 
 ## Expansion
 
-Derived here; no cited source states it. Suppose the subroutine satisfies $q(p) \le A p^d$ for every input error rate $p$ that occurs, with constants $A > 0$ and $d \ge 2$, and that $1 - P_s(p) \le B p$ and $P_s(p) \ge P_{\min} > 0$ for constants $B$ and $P_{\min}$; suppose also that the inputs of each level are arranged as in the Setting, so that this bound can be applied level by level. Write $p_m$ for the error rate after $m$ levels and $u_m = A^{1/(d-1)} p_m$. Then $u_{m+1} \le u_m^d$, so $u_m \le u_0^{d^m}$, and if $p_0 \le \frac{1}{2} A^{-1/(d-1)}$ then
-
-$$
-p_m \le A^{-1/(d-1)}\bigl(A^{1/(d-1)} p_0\bigr)^{d^m} \le A^{-1/(d-1)}\, 2^{-d^m}.
-$$
-
-For a target $\varepsilon < p_0$, the number of levels $m = \left\lceil \log_d \log_2\!\bigl(1/(A^{1/(d-1)} \varepsilon)\bigr) \right\rceil$ therefore gives $p_m \le \varepsilon$, and $d^m \le d \log_2\!\bigl(1/(A^{1/(d-1)} \varepsilon)\bigr) = O(\log(1/\varepsilon))$. Each level consumes $n/k$ inputs per output on success, so the expected number of raw states per output is at most $(n/k)^m \prod_{j=0}^{m-1} P_s(p_j)^{-1}$. Here $(n/k)^m = (d^m)^{\log_d(n/k)} = O(\log^{\gamma}(1/\varepsilon))$ with $\gamma = \log_d(n/k)$, and the product is bounded independently of $m$ because $\sum_j p_j$ converges. For the $15$-to-$1$ protocol, the coefficient $35$ describes only the leading small-error behaviour, so a constant $A$ valid over the whole range of inputs has to be fixed separately.
+- Prove (derived, not stated in the sources) that if $q(p) \le A p^d$ for every input error rate that occurs, $1 - P_s(p) \le B p$ and $P_s(p) \ge P_{\min} > 0$, with the inputs of each level arranged as in the Setting, then for $p_0 \le \frac{1}{2} A^{-1/(d-1)}$ the error rate after $m$ levels satisfies $p_m \le A^{-1/(d-1)}\, 2^{-d^m}$, $m = \left\lceil \log_d \log_2\!\bigl(1/(A^{1/(d-1)} \varepsilon)\bigr) \right\rceil$ levels give $p_m \le \varepsilon$, and the expected number of raw states per output is $O(\log^{\gamma}(1/\varepsilon))$ with $\gamma = \log_d(n/k)$.
+- For the $15$-to-$1$ protocol, fix a constant $A$ valid over the whole range of inputs, since the coefficient $35$ describes only the leading small-error behaviour (derived, not stated in the sources).
 
 ## Depends on
 
