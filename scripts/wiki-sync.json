@@ -197158,6 +197158,7 @@
 "WantedExt.Economics.MarriageMarketWithNoisySignals.matchingEquilibriumSpecification": "17a9e439a5883f02",
 "WantedExt.Economics.MarriageMarketWithNoisySignals.survival": "cbde948c3f2a8aac",
 "WantedExt.Economics.NondifferentiableFunctionalImpossibility.no_unbiased_or_regular_estimator_of_nondifferentiable": "24eef6b86233e345",
+"WantedExt.Economics.NowhereEquivalenceWanted.IsNowhereEquivalent": "e637103d5435fe13",
 "WantedExt.Economics.OnTheJobSearchWanted.onTheJobSearchValues": "a8e98cc20e5dcfbb",
 "WantedExt.Economics.ParametricSubmodelsWanted.HasQuadraticMeanDerivative": "698aeabcd79c7491",
 "WantedExt.Economics.ParametricSubmodelsWanted.SemiparametricDifferentialStructure": "0b24fc74bbdc30f5",
