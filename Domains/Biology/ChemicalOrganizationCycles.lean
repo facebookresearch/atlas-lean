@@ -258,9 +258,10 @@ contains a closed set `A`, then `B \ A` contains a cycle. **Organizations differ
 cycles.** If `O1 ⊂ O2` are reactive organizations, then `O2` contains a cycle not contained
 in `O1`. **Organizations are ordered like their cycle sets.** For reactive organizations,
 species-set inclusion holds exactly when cycle-set inclusion holds. **Nonminimal
-organizations contain a cycle.** Every reactive organization strictly above some closed set
-contains a cycle; this is the paper's "every reactive organization other than the smallest
-one", since the smallest organization is the (closed) closure of the inflow.
+organizations contain a cycle.** Every reactive organization strictly above some closed set contains
+a cycle. The source states this as "every reactive organization other than the smallest one"; the
+two forms agree because the smallest organization is the closure of the inflow, a closed set, but
+this declaration does not prove that identification.
 
 Species and reactions range over finite types (`[Fintype S]`, `[Fintype ρ]`), and species
 have decidable equality (`[DecidableEq S]`).
