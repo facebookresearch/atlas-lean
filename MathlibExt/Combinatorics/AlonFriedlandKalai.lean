@@ -225,11 +225,13 @@ lemma nmask_sound (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) (hne : ∃ j < 
 
 /-! ### The sequence and its checked facts -/
 
-/-- Ning’s 76-term zero-sumfree sequence `S′` in `(ℤ/6)^15` (arXiv:2612.06621v1, §4). He
-applies the automorphism `u ↦ u + f₁ + f₂ + f₃` to the exponent-six specialization of the
-construction of Gao, Geroldinger, Wang and Zeng (arXiv:2611.24775v3, Lemma 3.1 and Theorem 1.1).
-The list consists of three blocks of 19 terms on four coordinates each, four terms each on
-coordinates `12` and `13`, and eleven terms with coordinate `14` equal to one. -/
+/-- Ning’s 76-term zero-sumfree sequence `S′` in `(ℤ/6)^15`. The list consists of three blocks
+of 19 terms on four coordinates each, four terms each on coordinates `12` and `13`, and eleven
+terms with coordinate `14` equal to one.
+
+Source: B. Ning, arXiv:2612.06621v1, §4. The sequence is the image under `u ↦ u + f₁ + f₂ + f₃`
+of the exponent-six specialization of the construction of W. Gao, A. Geroldinger, G. Wang and
+X. Zeng, arXiv:2611.24775v3, Lemma 3.1 and proof of Theorem 1.1. -/
 def Sp : List (List ℕ) :=
   [[1, 1, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -1241,9 +1243,9 @@ def LGraph.HasDivisibleSubgraph {V E : Type} [DecidableEq V] (k : ℕ) (G : LGra
 multigraph with `n ≥ 3` vertices and more than `(k - 1) * n` edges has a nonempty set of edges
 in which every vertex has degree divisible by `k`. The subtraction is in the natural numbers.
 
-For positive `k` this is Conjecture 3.7 of Alon, Friedland and Kalai, *Regular subgraphs of
-almost regular graphs*, J. Combin. Theory Ser. B 37 (1984), 79–91, as stated by Ning
-(arXiv:2612.06621v1, Conjecture 1). -/
+Source: N. Alon, S. Friedland and G. Kalai, *Regular subgraphs of almost regular graphs*,
+J. Combin. Theory Ser. B 37 (1984), 79–91, Conjecture 3.7, p. 85, for positive `k`, as stated
+in B. Ning, arXiv:2612.06621v1, Conjecture 1, p. 2. -/
 def AFKConjecture (k : ℕ) : Prop :=
   ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (G : LGraph V E),
     3 ≤ Fintype.card V → (k - 1) * Fintype.card V < Fintype.card E →
@@ -1253,9 +1255,10 @@ def AFKConjecture (k : ℕ) : Prop :=
 with `265` vertices and `1326 = 5 * 265 + 1` edges in which no nonempty set of edges gives
 every vertex a degree divisible by `6`.
 
-This formalizes the multigraph case of Ning’s Theorem 3(i) at `t = 6` (arXiv:2612.06621v1,
-preprint), using a sequence obtained from Gao, Geroldinger, Wang and Zeng (arXiv:2611.24775,
-preprint). -/
+Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
+(unrefereed preprint), Theorem 3(i) at `t = 6` (pp. 2–3, proof in §4), using a sequence obtained
+from the construction of W. Gao, A. Geroldinger, G. Wang and X. Zeng, arXiv:2611.24775v3
+(unrefereed preprint). -/
 theorem not_afk_six : ¬ AFKConjecture 6 := by
   intro h
   obtain ⟨T, hT, hdiv⟩ := h (Fin 265) Edge ⟨ends, ends_loopless⟩ (by simp)
