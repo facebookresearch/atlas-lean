@@ -8,15 +8,13 @@ $$\operatorname{trop}(f)(w) = \bigoplus_{u \in \operatorname{supp}(f)} \bigl(v(c
 
 The **Newton polytope** $\operatorname{Newt}(f) = \operatorname{conv}(\operatorname{supp}(f)) \subset \mathbb{R}^n$ acquires its **regular polyhedral subdivision** $\Delta_v(f)$ by projecting to $\mathbb{R}^n$ the lower faces of the lifted polytope $\operatorname{conv}\{(u, v(c_u)) : u \in \operatorname{supp}(f)\} + \{0\} \times \mathbb{R}_{\ge 0} \subset \mathbb{R}^{n+1}$. The bend (non-differentiability) locus of $\operatorname{trop}(f)$ is the tropical hypersurface $\operatorname{trop}(V(f))$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Value of one term of a tropical polynomial](../../varieties-and-projective-geometry/tropical-varieties/trop-term.md)
 - [Tropical hypersurface](../../varieties-and-projective-geometry/tropical-varieties/tropical-hypersurface.md)
 - [Newton polygon](../../../Algebra/polynomials/newton-polygon/newton-polygon.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

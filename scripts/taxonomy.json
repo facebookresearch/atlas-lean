@@ -25396,6 +25396,7 @@
   "WantedExt/AlgebraicGeometry/RelativeCalabiYauFoundationsWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry", "title": "Calabi–Yau structures and cyclic homology of dg categories"},
   "WantedExt/AlgebraicGeometry/SeshadriConstantWanted": {"to": "AlgebraicGeometry/birational-geometry", "title": "Seshadri constants of points in the plane"},
   "WantedExt/AlgebraicGeometry/TopologicalReconstructionWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Topological reconstruction of varieties"},
+  "WantedExt/AlgebraicGeometry/TropicalPolynomialWanted": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Tropical geometry and Payne's limit theorem", "folder": "tropical-geometry"},
   "WantedExt/AlgebraicGeometry/TropicalVarietyWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Tropical varieties"},
   "WantedExt/AlgebraicGeometry/VeryAmpleStructureSheafWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Isogenies over a field"},
   "WantedExt/AlgebraicGeometry/WeilConjecturesWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Weil conjectures"},
