@@ -33,8 +33,12 @@ inductive Body (Atom : Type u) (n : ℕ) where
   | neg : Body Atom n → Body Atom n
   | least : Body Atom n → Body Atom n
 
-/-- Predicate indices are de Bruijn indices. The guard flag records the immediate parent,
-so an intervening Boolean connective does not count as a direct next guard. -/
+/-- Predicate indices are de Bruijn indices. The predicate holds when every occurrence of the
+predicate variable with index $x$ (shifted under each least fixpoint) lies under an even number of
+negations if the polarity flag is true and under an odd number if it is false, and has a next
+operator as its immediate parent (for an occurrence at the root, the guard flag says whether the
+enclosing parent is a next). An intervening Boolean connective or fixpoint therefore does not count
+as a direct next guard. -/
 def Body.positiveGuarded {Atom : Type u} {n : ℕ} :
     Body Atom n → ℕ → Bool → Bool → Prop
   | .atom _ _, _, _, _ => True
@@ -121,7 +125,9 @@ def satisfies {Atom : Type u}
   | _, .existsPath φ, paths => ∃ t ∈ traces, satisfies denote traces φ (Fin.cons t paths)
   | _, .forallPath φ, paths => ∀ t ∈ traces, satisfies denote traces φ (Fin.cons t paths)
 
-/-- The source uses a single initial state and a total transition relation. -/
+/-- A Kripke structure with finitely many states, a single initial state and a total transition
+relation, in which every state has a successor; this is the form of Kripke structure the source
+uses. -/
 structure FiniteModel (State : Type v) (Atom : Type u) where
   kripke : Cslib.KripkeStructure State Atom
   initialState : State
