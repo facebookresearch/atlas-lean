@@ -189413,6 +189413,7 @@
 "WantedExt.Biology.BCMRuleWanted.response": "d3d8f56e0b74271c",
 "WantedExt.Biology.BCMRuleWanted.thresholdField": "57deeb32ad37fec6",
 "WantedExt.Biology.BCMRuleWanted.weightField": "3ab0974d703636c8",
+"WantedExt.Biology.BCMSelectivityWanted.adiabatic_two_input_selectivity": "a49e28796f2dd115",
 "WantedExt.Biology.BDeuExpansionWanted.bdeuLocalScore_expansion_le": "f8ed57c1e7b59269",
 "WantedExt.Biology.BDeuPurityWanted.IsPureRow": "bb9689ae040ba79d",
 "WantedExt.Biology.BDeuPurityWanted.bdeuLocalScore": "b0b73b36a3e4cfa7",
