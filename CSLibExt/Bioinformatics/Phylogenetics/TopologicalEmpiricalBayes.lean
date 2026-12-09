@@ -29,39 +29,41 @@ reconstructed state is then a state of largest posterior probability
 
 ## Main definitions
 
-* `tebPosterior tree prior π D d a`: the topological empirical Bayes posterior probability of
-  state `a` at the ancestral node for the column `d`, with the topologies `tree u`, their prior
-  probabilities `prior u`, the state probabilities `π`, and the data `D` that weight the topologies.
+* `tebPosterior tree prior π D d a`: the topological empirical Bayes posterior of state `a` at the
+  ancestral node for the column `d`, with the topologies `tree u`, their prior weights `prior u`,
+  the state weights `π`, and the data `D` that weight the topologies.
 
 ## Main results
 
-* `tebPosterior_unique`: with a single topology, the posterior is the marginal posterior of
-  Eq. (1).
-* `tebPosterior_column`: when the topologies are weighted by the column itself, the posterior is the
-  ratio of Eq. (3) of the source, the form used by Huelsenbeck and Bollback (2001) and by
-  Pagel et al. (2004) (not read).
+* `tebPosterior_unique`: with a single topology whose prior weight times the likelihood of the
+  alignment is nonzero, the posterior is the marginal posterior of Eq. (1).
+* `tebPosterior_column`: when the topologies are weighted by the column itself and the column has
+  nonzero likelihood on every topology, the posterior is the ratio of Eq. (3) of the source, the
+  form used by Huelsenbeck and Bollback (2001) and by Pagel et al. (2004) (not read).
 
 ## Implementation notes
 
 Each topology is a `FelsensteinPruning.Tree` rooted at the ancestral node, the most recent common
 ancestor of a fixed set of taxa on every topology (Hanson-Smith, Kolaczkowski and Thornton), so the
-likelihood of the column given state `a` at the node is `prune d (tree u) a`, and the likelihood
-of a site is `likelihood`, with the state probabilities `π` at the root. For a reversible model
-with stationary distribution `π`, the likelihood does not depend on where the tree is rooted, and
-an ancestral node with three neighbours becomes a root with two children through an edge with the
+likelihood of the column given state `a` at the node is `prune d (tree u) a`, and the likelihood of
+a site is `likelihood`, with the state weights `π` at the root. For a reversible model with
+stationary distribution `π`, the likelihood does not depend on where the tree is rooted, and an
+ancestral node with three neighbours becomes a root with two children through an edge with the
 identity as its transition weights. In the source the transition weights on each topology are the
-maximum-likelihood estimates of its branch lengths and model parameters (whence "empirical
-Bayes"), and `π` is the model's equilibrium distribution; the definitions take any weights.
+maximum-likelihood estimates of its branch lengths and model parameters (whence "empirical Bayes").
 
-The data `D` that weight the topologies are an alignment, one family of leaf weights per site,
-and the weight of a topology uses the product of its site likelihoods. The source writes the
-weight of a topology as its posterior given the column `d` itself (its Eq. (2)), which is `D`
-with a single site whose leaf weights are `d`; `tebPosterior_column` shows that this weighting gives
-the source's Eq. (3). With a whole alignment as `D`, the weights are the posterior probabilities of
-the topologies given the alignment.
+The data `D` that weight the topologies are an alignment, one family of leaf weights per site, and
+the weight of a topology uses the product of its site likelihoods. The source writes the weight of a
+topology as its posterior given the column `d` itself (its Eq. (2)), which is `D` with a single site
+whose leaf weights are `d`; `tebPosterior_column` shows that this weighting gives the source's
+Eq. (3). With a whole alignment as `D`, the weights are the empirical Bayes posteriors of the
+topologies given the alignment, and the posterior need not equal the ratio of Eq. (3).
 
-Divisions by zero give `0`: a topology under which the column has likelihood `0` contributes
-nothing, and if every topology has prior times likelihood of `D` equal to `0`, the posterior is `0`.
+The definition takes any weights in a semifield; in the source they are probabilities: the prior
+probabilities of the topologies, the model's equilibrium frequencies `π` and its transition
+probabilities. Divisions by zero give `0`: a topology under which the column has likelihood `0`
+contributes nothing, and if the prior weights times the likelihoods of `D` sum to `0` over the
+topologies, the posterior of every state is `0`.
 
 ## References
 
@@ -89,14 +91,17 @@ variable {L : Type u} {S : Type v} {R : Type w} [Semifield R] [Fintype S]
 
 /-- **Topological empirical Bayes posterior of an ancestral state.** Given a finite set of
 topologies, each a rooted binary tree whose root stands for the ancestral node and whose edges carry
-transition weights, a prior probability for each topology, state probabilities `π`, an alignment `D`
-(leaf weights at each of its sites) and a column `d` (leaf weights), the posterior probability of
-state `a` at the ancestral node is the sum over the topologies `t` of two factors. The first is the
-empirical Bayes posterior probability of `t`: its prior probability times the likelihood of `D` on
-`t`, the product over the sites of the site likelihoods with root distribution `π`, divided by the
-sum of these products over all topologies. The second is the marginal posterior probability of `a`
-on `t`: `π a` times the likelihood of `d` given state `a` at the root of `t`, divided by the sum of
-these products over all states.
+transition weights, a prior weight for each topology, state weights `π`, an alignment `D` (leaf
+weights at each of its sites) and a column `d` (leaf weights), the topological empirical Bayes
+posterior of state `a` at the ancestral node is the sum over the topologies `t` of the product of
+two factors. The first is the empirical Bayes posterior of `t`: its prior weight times the
+likelihood of `D` on `t`, the product over the sites of the site likelihoods with the state weights
+`π` at the root, divided by the sum of these products over all topologies. The second is the
+marginal posterior of `a` on `t`: `π a` times the likelihood of `d` given state `a` at the root of
+`t`, divided by the sum of these products over all states. A quotient whose denominator is `0` is
+read as `0`: a topology on which the products of the second factor sum to `0` over the states
+contributes nothing, and if the products of the first factor sum to `0` over the topologies, as when
+each of them is `0`, the posterior of every state is `0`.
 
 Source: V. Hanson-Smith, B. Kolaczkowski and J. W. Thornton, *Robustness of ancestral sequence
 reconstruction to phylogenetic uncertainty*, Mol. Biol. Evol. 27(9) (2010), 1988–1999,
@@ -107,8 +112,8 @@ def tebPosterior (tree : T → Tree L S R) (prior : T → R) (π : S → R) (D :
       (∑ t', prior t' * ∏ k, likelihood (D k) (tree t') π) *
     (π a * prune d (tree t) a / ∑ b, π b * prune d (tree t) b)
 
-/-- **Marginal posterior on one topology.** With a single topology `t`, whose prior probability
-times the likelihood of the alignment `D` is nonzero, the topological empirical Bayes posterior of
+/-- **Marginal posterior on one topology.** With a single topology `t`, whose prior weight times
+the likelihood of the alignment `D` is nonzero, the topological empirical Bayes posterior of
 state `a` is the marginal posterior of `a` on `t`: `π a` times the likelihood of the column `d`
 given state `a` at the root of `t`, divided by the sum of these products over all states.
 
@@ -124,7 +129,7 @@ theorem tebPosterior_unique [Unique T] (tree : T → Tree L S R) (prior : T → 
 /-- **Integrating over topologies with the column's own weights.** When the topologies are weighted
 by the column `d` itself, a single site, and the column has nonzero likelihood on every topology,
 the topological empirical Bayes posterior of state `a` is the sum over the topologies `t` of the
-prior probability of `t` times `π a` times the likelihood of `d` given state `a` at the root of `t`,
+prior weight of `t` times `π a` times the likelihood of `d` given state `a` at the root of `t`,
 divided by the same sum over the topologies and all states.
 
 Source: V. Hanson-Smith, B. Kolaczkowski and J. W. Thornton, *Robustness of ancestral sequence
