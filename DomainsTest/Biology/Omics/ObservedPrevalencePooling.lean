@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ObservedPrevalencePooling
+import Domains.Biology.Omics.ObservedPrevalencePooling
 
 /-!
 # Tests for observed prevalence after pooling two site-visits

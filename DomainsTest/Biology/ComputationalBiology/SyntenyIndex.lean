@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SyntenyIndex
+import Domains.Biology.ComputationalBiology.SyntenyIndex
 
 /-!
 # Numerical regressions for the chance-low synteny index bound

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SexBiasedAdmixturePulse
+import Domains.Biology.PopulationGenetics.Admixture.SexBiasedAdmixturePulse
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MetabolicLabellingKinetics
+import Domains.Biology.Transcriptomics.MetabolicLabellingKinetics
 
 /-!
 # Tests for metabolic-labelling kinetics of new and total RNA
