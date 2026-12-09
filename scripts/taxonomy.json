@@ -2329,6 +2329,7 @@
   "WantedExt/Geometry/PolygonRaySeparationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "WantedExt/Geometry/PowerLawUnboundedSizesWanted": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
   "WantedExt/Geometry/ProjectivelyUniquePolytopesOWR11136Problem019Wanted": {"to": "Geometry/convex-geometry", "title": "Hanner polytopes"},
+  "WantedExt/Geometry/ProperCrossingConflictGraphWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "WantedExt/Geometry/RichLinesSzemerediTrotterErdosProblem1069Wanted": {"to": "Geometry/discrete-geometry", "title": "Rich lines and the Szemerédi–Trotter bound"},
   "WantedExt/Geometry/RupertPropertyConvexPolyhedraWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Rupert property of convex polyhedra"},
   "WantedExt/Geometry/SchurDiameterSimplexOWR12330Problem006Wanted": {"to": "Geometry/discrete-geometry", "title": "Schur's conjecture on diameter simplices"},
