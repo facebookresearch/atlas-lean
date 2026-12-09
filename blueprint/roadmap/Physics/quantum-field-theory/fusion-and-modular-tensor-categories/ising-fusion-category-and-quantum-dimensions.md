@@ -32,7 +32,7 @@ $$
 \dim(\mathrm{Ising}) = d_1^2 + d_\sigma^2 + d_\psi^2 = 1 + 2 + 1 = 4, \qquad \mathcal{D} = \sqrt{\dim(\mathrm{Ising})} = 2.
 $$
 
-4. The simple object $\sigma$ has no tensor inverse in $\mathrm{Ising}$: by the Frobenius–Perron characterization of invertible objects, every invertible object $a$ satisfies $a \otimes a^* \cong 1$ and $\operatorname{FPdim}(a) = 1$, whereas $d_\sigma = \sqrt{2} > 1$ (and $\sigma \otimes \sigma^* \cong 1 \oplus \psi \not\cong 1$). Thus $\sigma$ witnesses a genuine non-invertible categorical symmetry (the Kramers–Wannier duality defect).
+4. The simple object $\sigma$ has no tensor inverse in $\mathrm{Ising}$: by the Frobenius–Perron characterization of invertible objects, every invertible object $a$ satisfies $a \otimes a^* \cong 1$ and $\operatorname{FPdim}(a) = 1$, whereas $d_\sigma = \sqrt{2} > 1$ (and $\sigma \otimes \sigma^* \cong 1 \oplus \psi \not\cong 1$).
 
 ## Depends on
 

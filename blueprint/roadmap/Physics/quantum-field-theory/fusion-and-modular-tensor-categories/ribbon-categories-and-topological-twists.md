@@ -8,7 +8,7 @@ $$
 \theta_{X \otimes Y} = c_{Y,X} \circ c_{X,Y} \circ (\theta_X \otimes \theta_Y), \qquad \theta_{X^*} = (\theta_X)^*, \qquad \theta_{\mathbf{1}} = \mathrm{id}_{\mathbf{1}}.
 $$
 
-Ribbon structures on a braided fusion category $\mathcal{B}$ are in canonical bijection with [spherical structures](pivotal-and-spherical-fusion-categories.md) $j$ on $\mathcal{B}$ via the Drinfeld isomorphism $u_X : X \xrightarrow{\sim} X^{**}$ (defined from the braiding and evaluation/coevaluation), with $\theta_X = j_X^{-1} \circ u_X$.
+Ribbon structures on a braided fusion category $\mathcal{B}$ are in canonical bijection with [spherical structures](pivotal-and-spherical-fusion-categories.md) $j$ on $\mathcal{B}$ via the Drinfeld isomorphism $u_X : X \xrightarrow{\sim} X^{**}$ (defined from the braiding and evaluation/coevaluation), with $\theta_X = u_X^{-1} \circ j_X$, where $u_X = (\mathrm{ev}_X \otimes \mathrm{id}_{X^{**}}) \circ (c_{X,X^*} \otimes \mathrm{id}_{X^{**}}) \circ (\mathrm{id}_X \otimes \mathrm{coev}_{X^*})$.
 
 On each simple object $X_a \in \mathrm{Irr}(\mathcal{B})$, Schur's lemma identifies $\theta_{X_a} = \theta_a \, \mathrm{id}_{X_a}$ with a nonzero scalar $\theta_a \in \mathbb{C}^\times$ satisfying $\theta_{\mathbf{1}} = 1$ and $\theta_{a^*} = \theta_a$. In terms of the skeletal [$R$-symbols](braiding-r-symbols-and-hexagon-equations.md) (in the multiplicity-free case with $N_{ab}^c = 1$), the balancing axiom takes the form
 
