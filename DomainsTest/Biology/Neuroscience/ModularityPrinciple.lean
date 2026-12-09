@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ModularityPrinciple
+import Domains.Biology.Neuroscience.ModularityPrinciple
 
 /-!
 # Tests for the modularity principle
