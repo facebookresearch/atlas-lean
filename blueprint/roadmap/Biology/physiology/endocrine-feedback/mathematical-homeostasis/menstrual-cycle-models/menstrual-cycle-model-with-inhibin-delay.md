@@ -20,19 +20,7 @@ $$\frac{d}{dt}PrF=c_4LH\,SeF-c_5LH^\gamma PrF,\qquad \frac{d}{dt}Ov_1=c_5LH^\gam
 
 $$\frac{d}{dt}Lut_1=d_2Ov_2-k_1Lut_1,\qquad \frac{d}{dt}Lut_i=k_{i-1}Lut_{i-1}-k_iLut_i\quad(i=2,3,4).$$
 
-## Context
-
-The model has $42$ parameters, whose fitted values the source lists in its Table 1 (all positive except $p_0=0$). In the source, estradiol acts on LH in two ways: it inhibits release, through the denominator $1+c_{LH,E}E_2$, and at high levels promotes synthesis, through the Hill term in $E_2$.
-
-For the fitted values the source reports, from simulation, a stable $28$-day periodic solution that matches daily hormone data, and finds that the $36$-hour inhibin delay improves the fit. The source's saddle-node, transcritical and degenerate Hopf bifurcations, found by numerical continuation in three parameters, are numerical findings. The model describes average daily hormone levels and gives no clinical recommendation.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Each equation holds at every time $t$ with two-sided derivatives, and $LH^\alpha$, $LH^\beta$ and $LH^\gamma$ are real powers of the nonnegative concentration $LH$.
 
 ## Expansion
 

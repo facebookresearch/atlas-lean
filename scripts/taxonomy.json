@@ -26223,6 +26223,7 @@
   "WantedExt/Biology/MeanArterialPressureWanted": {"to": "Biology/physiology/circulation", "title": "Mean arterial pressure"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/MembraneFreeEnergyWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
+  "WantedExt/Biology/MenstrualCycleInhibinDelayWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/MessagePassingEBCMWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/MetabolicLabellingKineticsWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MetabolitePolytopeEnzymeCostWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Enzyme cost and proteome allocation"},
