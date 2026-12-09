@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.FitnessVarianceMutationSelectionBalance
+public import Domains.Biology.StatisticalGenetics.FitnessVarianceMutationSelectionBalance
 
 /-!
 # Tests for fitness variance at mutation–selection balance
@@ -21,11 +21,11 @@ set_option linter.privateModule false
 
 @[expose] public section
 
-namespace DomainsTest.Biology.FitnessVarianceMutationSelectionBalance
+namespace DomainsTest.Biology.StatisticalGenetics.FitnessVarianceMutationSelectionBalance
 
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval
-open Domains.Biology.FitnessVarianceMutationSelectionBalance
+open Domains.Biology.StatisticalGenetics.FitnessVarianceMutationSelectionBalance
 open MathlibExt.Biology.PopulationGenetics.MutationSelectionBalance
 
 /-! ### A two-site instance (`s = (1/4, 1/3)`, `u = (1/100, 1/200)`, `ε = 1/10`) -/
@@ -189,4 +189,4 @@ example : 2 * (∑ i, uTest i) * ((∑ i, uTest i * sTest i) / (∑ i, uTest i))
 example : (3 / 2 : ℝ) * epsTest = 3 / 20 := by
   norm_num [epsTest]
 
-end DomainsTest.Biology.FitnessVarianceMutationSelectionBalance
+end DomainsTest.Biology.StatisticalGenetics.FitnessVarianceMutationSelectionBalance
