@@ -20,8 +20,8 @@ population models), `Biophysics` (compartment and pharmacokinetic models), `Omic
 (compositional normalization of count data), `Immunology` (population coverage of peptide
 vaccines), `Demography` (life-table quantities, crude and standardized rates over population
 categories, and Leslie-matrix demography), `Physiology` (respiratory ventilation quantities),
-`PatternFormation` (linear stability of uniform self-propelled particle densities, and
-lateral-inhibition laminar patterns of cell layers).
+`PatternFormation` (linear stability of uniform self-propelled particle densities),
+`ComputationalBiology`, `Biochemistry`, `Neuroscience`, `Transcriptomics`, `Diagnostics`.
 Distributions, Markov chains, statistics and
 combinatorics that are not specific to biology go under `MathlibExt/Probability/…` or
 `MathlibExt/Combinatorics/…`.
