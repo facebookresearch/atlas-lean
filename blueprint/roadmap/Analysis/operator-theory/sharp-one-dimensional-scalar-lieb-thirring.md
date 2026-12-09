@@ -8,7 +8,7 @@ $$
 
 The supremum of the ratio over admissible $W$ with positive potential integral is $C_\gamma$, both using $M_\gamma$ and restricting to single normalized eigenvectors. The admissible potential $(r+1)\operatorname{sech}^2(rx)$, $r=(\gamma-1/2)^{-1}$, has positive potential integral and achieves equality in the full bound. This is scalar and does not classify other equality cases.
 
-Frank, Gontier and Lewin (2021) "disprove part of a conjecture of Lieb and Thirring": the best constant "is never given by the one-bound state case when $\kappa>\max(0,2-d/2)$ in space dimension $d\geq1$", which in dimension one is the range $\kappa>3/2$. A proof for the remaining one-dimensional range $1/2<\gamma<3/2$ has been claimed in an OpenAI preprint, "Sharp one-dimensional Lieb–Thirring constants" (23 September 2026).
+Frank, Gontier and Lewin (2021) write that "The remaining part of the Lieb-Thirring conjecture, namely, the equality $L_{\kappa,1}=L^{(1)}_{\kappa,1}$ for all $1/2<\kappa<3/2$, has been confirmed by numerical experiments in [Lev14] but it is still open" (their Section 1.1.3; $L^{(1)}_{\kappa,1}$ is the one-bound-state constant). A proof has been claimed in an OpenAI preprint, "Sharp one-dimensional Lieb–Thirring constants" (23 September 2026).
 
 ## Expansion
 
@@ -17,5 +17,6 @@ Frank, Gontier and Lewin (2021) "disprove part of a conjecture of Lieb and Thirr
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.SharpLiebThirring.sharp_lieb_thirring` in the challenge file [lean/ComparatorChallenges/LiebThirring.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LiebThirring.lean#L81-L95), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LiebThirring.json), which permits only the axioms propext, Quot.sound and Classical.choice.
-- R. L. Frank, D. Gontier and M. Lewin, *The nonlinear Schrödinger equation for orthonormal functions II: application to Lieb–Thirring inequalities*, Comm. Math. Phys. 384 (2021), 1783–1828, <https://doi.org/10.1007/s00220-021-04039-5>: abstract; read in [arXiv:2002.04964v3](https://arxiv.org/abs/2002.04964v3).
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/262.md)
+- R. L. Frank, D. Gontier and M. Lewin, *The nonlinear Schrödinger equation for orthonormal functions II: application to Lieb–Thirring inequalities*, Comm. Math. Phys. 384 (2021), 1783–1828, <https://doi.org/10.1007/s00220-021-04039-5>: abstract and Section 1.1.3; read in [arXiv:2002.04964v3](https://arxiv.org/abs/2002.04964v3).
 - OpenAI, *Sharp one-dimensional Lieb–Thirring constants* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Sharp-One-Dimensional-Lieb-Thirring-Constants-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.

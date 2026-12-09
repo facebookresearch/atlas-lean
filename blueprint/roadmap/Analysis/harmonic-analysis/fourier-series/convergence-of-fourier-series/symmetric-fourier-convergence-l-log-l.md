@@ -12,12 +12,9 @@ Lie (2017) poses as his "Main Question" the behaviour of the "(almost everywhere
 
 - Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
 
-## Consequences
-
-This implies [Carleson's $L^2$ convergence theorem](carleson-ae-tendsto.md): on the finite-measure circle, $|f|\log(2+|f|)$ is integrable for $f\in L^2$. Pull the almost-everywhere conclusion back from the circle and then use periodicity.
-
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.FourierLLogL.paperMain` in the challenge file [lean/ComparatorChallenges/FourierLLogL.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FourierLLogL.lean#L12-L22), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FourierLLogL.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/075.md)
 - V. Lie, *Pointwise convergence of Fourier series (I). On a conjecture of Konyagin*, J. Eur. Math. Soc. 19 (2017), 1655–1728, <https://doi.org/10.4171/JEMS/703>: Section 1 (the Main Question and the results recorded after Open Problem A); read in [arXiv:1408.4783](https://arxiv.org/abs/1408.4783).
 - OpenAI, *Almost-everywhere Fourier convergence in L log L* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Almost-everywhere-Fourier-convergence-in-L-log-L-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.

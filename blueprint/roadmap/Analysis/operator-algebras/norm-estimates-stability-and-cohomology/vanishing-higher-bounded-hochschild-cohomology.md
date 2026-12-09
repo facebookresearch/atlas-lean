@@ -17,5 +17,6 @@ Christensen, Pop, Sinclair and Smith (2003) recall that, after the Kadison–Sak
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.BoundedHochschild.KadisonRingrose.main_result` in the challenge file [lean/ComparatorChallenges/KadisonRingrose.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KadisonRingrose.lean#L30-L36), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KadisonRingrose.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/295.md)
 - E. Christensen, F. Pop, A. M. Sinclair and R. R. Smith, *Property Γ factors and the Hochschild cohomology problem*, Proc. Natl. Acad. Sci. USA 100 (2003), 3865–3869, <https://doi.org/10.1073/pnas.0737489100>: Section 1.
 - OpenAI, *Vanishing of higher bounded Hochschild cohomology* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Vanishing-of-higher-bounded-Hochschild-cohomology-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
