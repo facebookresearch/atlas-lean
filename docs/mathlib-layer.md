@@ -1,22 +1,21 @@
 # The Mathlib layer of the graph
 
-The graph also covers Mathlib at the pinned revision: one
-node per Mathlib declaration a mathematician could cite, statement and proof
-edges between them computed from compiled Lean, bridge edges from ATLAS's
-pages to the Mathlib nodes they use, and each node's topic in
-`scripts/taxonomy.json`. `scripts/dump_mathlib_dependencies.lean` reads the
-compiled constants and `scripts/extract_mathlib_graph.py` builds the files
-below. The workflow's `build the Mathlib layer` job uploads them as the
-`mathlib-graph` artifact, with this page as `SCHEMA.md`, except the two dumps:
-the v2 one is that job's `v2-mathlib-dump` artifact and the Mathlib one
-depends only on the pinned Mathlib. Like the v2 dependency dump, they are build outputs and are
-never committed. [Building](#building) gives the commands, and
-`docs/graph/mathlib-pages.md` describes the pages built from the layer.
+The graph also covers Mathlib at the pinned revision: one node per Mathlib
+declaration a mathematician could cite, statement and proof edges between them
+from compiled Lean, bridge edges from ATLAS's pages to the Mathlib nodes they
+use, and each node's topic in `scripts/taxonomy.json`.
+`scripts/dump_mathlib_dependencies.lean` reads the compiled constants and
+`scripts/extract_mathlib_graph.py` builds the files below. The workflow's
+`build the Mathlib layer` job uploads them as the `mathlib-graph` artifact, with
+this page as `SCHEMA.md`, except the two dumps: the v2 dump is that job's
+`v2-mathlib-dump` artifact, and the Mathlib dump is not kept as an artifact.
+They are build outputs, never committed. [Mathlib pages](graph/mathlib-pages.md)
+describes the pages built from the layer.
 
 ## Nodes
 
 Every constant declared in a Mathlib module gets a dump row. A constant is a
-node unless the first of these rules that applies removes it; `graph-meta.json`
+node unless the first rule below that applies removes it; `graph-meta.json`
 counts what each rule removes, with examples.
 
 | Rule | Removes |
@@ -35,78 +34,62 @@ counts what each rule removes, with examples.
 | `metaprogramming` | `meta` or `unsafe` constants (syntax, delaborators, tactic extensions); names under `Mathlib`, `Lean`, `Qq`, `Aesop`, `ProofWidgets` or `Plausible` (`Mathlib.Meta.NormNum.*`); types that use Lean's expressions, syntax, names, levels or elaboration monads, `Qq` or `ProofWidgets`; instances of a class under `Lean` (`Lean.Grind.CommRing`, `Lean.ToExpr`) or of `Repr`, `ToString`, `Std.ToFormat` or `Hashable` |
 | `data_field` | the projection of a structure's own field that is not a proposition (`Norm.norm`, `Subgroup.carrier`): uses of it reach the structure through its type |
 
-What remains are theorems, definitions, abbreviations (reducible definitions),
-structures, classes, inductive types, instances, the fields of structures and
-classes that state axioms (`Semigroup.mul_assoc`), and parent projections
-(`Ring.toSemiring`, an instance, and `RingHom.toMonoidHom`, a definition).
-Instances and parent projections are nodes so that edges stop at them: the
-body of an instance of a class of data, or of a parent projection that rebuilds
-its parent from fields, holds proofs of axioms, and reaching through it would
-make every statement that uses it depend on those proofs.
+What remains are theorems, definitions, abbreviations, structures, classes,
+inductive types, instances, the fields of structures and classes that state
+axioms (`Semigroup.mul_assoc`), and parent projections (`Ring.toSemiring`,
+`RingHom.toMonoidHom`). Instances and parent projections are nodes so that edges
+stop at them instead of reaching the proofs inside them.
 
 ## Edges
 
-Edges follow `scripts/extract_v2_lean_dependencies.py`, which tells constants
-apart by the kind Lean compiles them to. A node's statement edges come from its
-type, and also from its value when that value is part of what it states: the
-body of a definition, an abbreviation or an instance of a class of data (all
-compiled as definitions), and an inductive type's constructors. Such nodes get
-no proof edges. A theorem's proof, including that of an instance of a
-proposition (`Fact (Nat.Prime 2)`, `IsScalarTower R S M`), which Lean compiles
-as a theorem, and an `opaque` body give proof edges, minus the statement ones. A use that is not a node reaches the
-nodes behind it: through what a hidden constant states (its type, and its body
-if it is a definition) for statement edges, through everything it uses for
-proof edges. Statement edges inside a group of nodes that reach each other
-(mutual inductive types or definitions) are left out and the group is listed;
-the statement graph is then acyclic, and `graph-meta.json` records the check.
-Uses of constants outside Mathlib (Lean core, Batteries) are not recorded:
-those libraries cannot reach Mathlib.
+Edges follow `scripts/extract_v2_lean_dependencies.py`, by the kind Lean
+compiles each constant to:
+
+- A node's statement edges come from its type, and from its value when that
+  value is part of what it states: the body of a definition, an abbreviation or
+  an instance of a class of data, and an inductive type's constructors. Such
+  nodes get no proof edges.
+- A theorem's proof, an instance of a proposition's included, and an `opaque`
+  body give proof edges, minus the statement ones.
+- A use of a constant that is no node reaches the nodes behind it: through what
+  it states (its type, and its body if it is a definition) for statement edges,
+  through everything it uses for proof edges.
+- Statement edges inside a group of nodes that reach each other (mutual
+  inductive types or definitions) are left out and the group is listed, so the
+  statement graph is acyclic; `graph-meta.json` records the check.
+- Uses of constants outside Mathlib (Lean core, Batteries) are not recorded.
 
 Bridge edges apply the same rules to ATLAS's pages (the Lean names that
 `blueprint/links` annotations link, as Autoform reads them) over the v2 and
-Mathlib constants together, and keep the edges whose target is a Mathlib node.
-A declaration a row lists as a duplicate of its page's counts as that page's
-page, as in the v2 extraction: another page's use of it is a direct use
-of the page, and to the page itself it is part of the page, whose
-edges reach what the duplicate uses: as directly as the duplicate does where
-the page names it, and otherwise as through a hidden constant.
-The bridge refuses a duplicate, or warns about one, as the extraction does;
-with `--articles`, which comes with no Lean sources to tell a deleted
-declaration from an incomplete dump, it refuses a duplicate its dump lacks.
-Uses of CSLib, Physlib and other libraries are not followed. With `--check-v2`,
-as the workflow runs it, the same computation must give exactly the pages
-and ATLAS-to-ATLAS edges of `build/lean-dependencies.json`: a page only one
-side has, or different edges, fails the run.
+Mathlib constants together, and keep the edges whose target is a Mathlib node. A
+declaration a row lists under `duplicates` counts as part of its page, as in the
+v2 extraction. Uses of CSLib, Physlib and other libraries are not followed. With
+`--check-v2`, as the workflow runs it, the same computation must give exactly
+the pages and ATLAS-to-ATLAS edges of `build/lean-dependencies.json`.
 
 ## Topics
 
 `join` resolves each node's module key (`Mathlib/Topology/Basic`) in the
-`placements` of `scripts/taxonomy.json` (or of the files it is given): the
-module's own key, else its nearest placed directory, as `generate_wiki.py`
-places ATLAS's modules. A key's value is exactly `{"to":
-"Subject/field[/subfield...]", "title": "..."}`, or `{"exclude": "reason"}` as the
-classification proposals write it; a top-level `mathlib_exclusions` map (`{key:
-reason}`) excludes too, and its keys must be Mathlib keys. Keys of the ATLAS
-libraries are left alone. The bare key `Mathlib` belongs to the root file
-`Mathlib.lean` only and is never a fallback. A malformed value, or a key placed
-twice differently or both placed and excluded, is an error. A node without a
-placement is unplaced, never excluded; exclusions annotate nodes and remove
-neither nodes nor edges.
+`placements` of `scripts/taxonomy.json`: the module's own key, else its nearest
+placed directory, as `generate_wiki.py` places ATLAS's modules. A key's value is
+exactly `{"to": "Subject/field[/subfield...]", "title": "..."}` or
+`{"exclude": "reason"}`; a top-level `mathlib_exclusions` map (`{key: reason}`)
+excludes too, and its keys must be Mathlib keys. The bare key `Mathlib` belongs
+to `Mathlib.lean` only and is never a fallback. A malformed value, or a key
+placed twice differently or both placed and excluded, is an error. A node
+without a placement is unplaced; exclusions annotate nodes and remove neither
+nodes nor edges.
 
-Placement targets are checked against the fields and subfields of `--taxonomy`
-(default `scripts/taxonomy.json`, which must exist and define fields) and those
-that the given classification proposals add in `new_fields` and
-`new_subfields`. `join-report.json` lists every target that matches neither,
-with the keys that use it; with `--strict`, as the workflow runs it, such a
-target fails the run. Unplaced nodes are reported and never fail it, so the
-layer builds before Mathlib's placements exist.
+Placement targets must be fields or subfields of `--taxonomy` (default
+`scripts/taxonomy.json`) or of the classification proposals' `new_fields` and
+`new_subfields`. `join-report.json` lists every other target; with `--strict`,
+as the workflow runs it, one fails the run. Unplaced nodes are reported and
+never fail it.
 
 ## Files
 
-All JSON lines files are gzipped and sorted. Their uncompressed content is
-deterministic: identical inputs give identical JSON lines. The gzip bytes are
-identical too when the same zlib version compresses them (the gzip header
-holds no time stamp); another zlib can compress the same content differently.
+All JSON lines files are gzipped and sorted; identical inputs give identical
+uncompressed content.
 
 `mathlib-dump.jsonl.gz`: one row per constant declared in a Mathlib module.
 
@@ -132,9 +115,9 @@ holds no time stamp); another zlib can compress the same content differently.
 | `type`, `value` | the Mathlib constants its type and its value use (an inductive type's value: its constructors' types) |
 
 `v2-mathlib-dump.jsonl.gz` has the same rows for the constants of the v2
-modules, keeping uses of v2 and Mathlib constants. Each dump has a
-`*-meta.json` with the Lean version, the package revisions, the ATLAS commit,
-the module and row counts, and the run times.
+modules, keeping uses of v2 and Mathlib constants. Each dump has a `*-meta.json`
+with the Lean version, the package revisions, the ATLAS commit, the module and
+row counts, and the run times.
 
 `nodes.jsonl.gz`: one row per node.
 
@@ -152,16 +135,16 @@ the module and row counts, and the run times.
 | `instance_of` | an instance's class |
 | `projection_of`, `parent_projection` | for a field or a parent projection, the structure it belongs to; `true` for a parent projection: the dump's `parent_projection`, or any subobject field (an embedded parent, an indirect parent's included) |
 
-`edges.jsonl.gz`: one row per edge, `{source, target, kind, part, direct,
-through}`. `kind` is `statement` or `proof`; `part` is `type` for a statement
-edge its type gives, `value` for one only its value gives and for every proof
-edge; `direct` says whether the source uses the target itself; for an edge that
-only passes through hidden constants, `through` lists the rules of the first
-hidden constants on its way (`private`, `lean:internal`, `excluded_module`,
-`data_field`, ...).
+`edges.jsonl.gz`: one row per edge,
+`{source, target, kind, part, direct, through}`. `kind` is `statement` or
+`proof`; `part` is `type` for a statement edge its type gives, `value` for one
+only its value gives and for every proof edge; `direct` says whether the source
+uses the target itself; for an edge that only passes through hidden constants,
+`through` lists the rules of the first hidden constants on its way (`private`,
+`lean:internal`, `excluded_module`, `data_field`, ...).
 
-`bridge-edges.jsonl.gz`: the same fields for edges from ATLAS pages to
-Mathlib nodes, with `library` (`MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` or
+`bridge-edges.jsonl.gz`: the same fields for edges from ATLAS pages to Mathlib
+nodes, with `library` (`MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` or
 `WantedExt`); `through` may name `atlas_non_article`, an ATLAS constant no page
 links.
 
@@ -174,25 +157,20 @@ examples, mutual groups and cycle checks, edge counts by how they are produced,
 the bridge's agreement with the v2 extraction; the join's inputs, its node and
 module counts by placed, excluded and unplaced, the unplaced modules, the
 placement keys that match no node, and the targets that name no field
-(`targets_not_in_taxonomy`). `stats.json` summarises them: nodes by kind and Mathlib
-directory, edges by kind, weak components, the most used nodes, ATLAS pages
-with a bridge edge, topics, versions and run times.
+(`targets_not_in_taxonomy`). `stats.json` summarises them: nodes by kind and
+Mathlib directory, edges by kind, weak components, the most used nodes, ATLAS
+pages with a bridge edge, topics, versions and run times.
 
 ## Building
 
 The workflow's `build the Mathlib layer` job builds the layer beside
-`build the wiki`. It restores the same builds, builds what they lack and makes
-the v2 extraction as `build the wiki` does, then dumps the v2 declarations with
-their Mathlib uses. A failure fails that job's check only; it never holds back
-the website or its deployment, which do not read the layer. The edges of the
-website's own Mathlib-credited pages come from the `build the wiki` job's
-registry ([Mathlib-credited
-pages](graph/maintaining.md#mathlib-credited-pages)), not from this layer. The
-dump of the Mathlib declarations and the graph `graph` builds from it depend
-only on the pins and the scripts that make them: runs other than PRs keep them
-in a `mathlib-graph-*` cache, and a run that restores it skips them. `stats`
-therefore takes the layer's ATLAS commit from the v2 dump. After the build and
-the v2 extraction ([Local environment and
+`build the wiki`, from the same builds and v2 extraction. A failure fails that
+job alone; the website does not read the layer. The edges of the website's own
+Mathlib-credited pages come from the `build the wiki` job's registry
+([Mathlib-credited pages](graph/maintaining.md#mathlib-credited-pages)), not
+from this layer. Runs other than pull requests cache the Mathlib dump and its
+graph, which depend only on the pins and the scripts, in a `mathlib-graph-*`
+cache. After the build and the v2 extraction ([Local environment and
 tests](infra/website.md#local-environment-and-tests)):
 
 ```sh
@@ -210,6 +188,5 @@ python scripts/extract_mathlib_graph.py join --strict mathlib-graph
 python scripts/extract_mathlib_graph.py stats mathlib-graph
 ```
 
-`dump` runs `scripts/dump_mathlib_dependencies.lean` in shards that each
-import every listed module (about 9 GB each, mostly shared `.olean` pages);
-`--jobs` sets how many run at once.
+`dump` runs in shards that each import every listed module and take about 9 GB
+of memory, mostly shared `.olean` pages; `--jobs` sets how many run at once.
