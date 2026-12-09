@@ -1,4 +1,4 @@
-# Hamidoune's reverse-connectivity conjecture fails for every $r \ge 3$
+# Negation of Hamidoune's reverse-connectivity conjecture for some r ≥ 3, as a statement
 
 For no natural
 number $r \ge 3$ does the following hold: every digraph $D$ without loops or parallel arcs on a

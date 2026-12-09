@@ -1,13 +1,18 @@
 # Computer systems
 
 - [Clocked digital datapaths](digital-computer-design/README.md)
+- [Cluster placement and elastic scaling](cluster-placement-and-elastic-scaling/README.md)
 - [Congestion control](congestion-control/README.md)
 - [Consistent hashing](consistent-hashing/README.md)
 - [Load balancing](load-balancing/README.md)
 - [Memory models and coherence](memory-models-and-coherence/README.md)
+- [Multi resource fair allocation](multi-resource-fair-allocation/README.md)
 - [Network calculus](network-calculus/README.md)
 - [Os resource management](os-resource-management/README.md)
+- [Processor pipelines](processor-pipelines/README.md)
+- [Slotted aloha random access](slotted-aloha-random-access/README.md)
 - [Working sets](working-sets/README.md)
+- [Wormhole routing deadlock](wormhole-routing-deadlock/README.md)
 - [Synchronous reactive languages](synchronous-reactive-languages/README.md)
 - [Verification of stateful networks](stateful-network-verification/README.md)
 - [Human computer interaction](human-computer-interaction/README.md)

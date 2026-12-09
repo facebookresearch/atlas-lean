@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/CoveringConsecutiveIntegersErdosProblem275Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ac289412130554923dce58435cb8609a0d5b1de41b4b26da33dcb1b9e50a67d", "rationale": "Move the Erdős Problem 275 proposition and its proved theorem to MathlibExt, preserving both names and docstrings and re-exporting them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fd8bedfe62ee57e517fafe650fb9bc868aeaafd00b0733a05820f56a90e8f7ce"}
+  ]
+}

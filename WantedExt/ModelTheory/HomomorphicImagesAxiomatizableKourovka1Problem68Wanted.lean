@@ -27,7 +27,7 @@ namespace MathlibExt.ModelTheory.HomomorphicImagesAxiomatizableKourovka1Problem6
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.68 (A.
 Tarski; Yu. I. Merzlyakov). UnsolvedMath record UM-00700059 (`KOU-1.68`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A class of groups is a predicate on groups in `Type`; it is axiomatizable if it is the class of
 models of some first-order theory of the language of groups `groupLanguage` (MathlibExt), with the

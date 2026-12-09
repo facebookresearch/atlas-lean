@@ -39,3 +39,13 @@ Weak convergence and convergence in probability, tightness and Prokhorov's theor
 - [Bray-Curtis dissimilarity](bray-curtis-dissimilarity/README.md)
 
 - [First-success output laws](first-success-output-laws/README.md)
+
+- [A Hahn set gives a test function attaining twice the total variation](integral-sub-integral-eq-two-mul-total-v.md)
+
+- [Expectations of bounded test functions differ by at most twice the total variation](integral-sub-integral-le-two-mul-total-v.md)
+
+- [Twice the total variation is the largest difference of bounded expectations](is-greatest-integral-sub-integral.md)
+
+- [Point masses miss the total variation between two uniform laws on the real line](tsum-singleton-sub-eq-zero-and-two-mul-t.md)
+
+- [Total variation norm of discrete laws is the l1 distance of their masses](tv-dist-to-measure-eq-tsum-abs-sub.md)

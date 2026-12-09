@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.BipartiteSubgraphEdwardsExcessErdosProblem127Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #127, https://www.erdosproblems.com/127 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006732 (`EP-127`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006732 (`EP-127`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Since every `f(m)` is finite, an infinite sequence with `f(mᵢ) → ∞` exists if and only if `f` is
 unbounded, which is stated without naming `f`: for every `K` some `m` has every finite graph with

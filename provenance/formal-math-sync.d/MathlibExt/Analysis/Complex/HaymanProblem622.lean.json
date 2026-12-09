@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/HaymanProblem622.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49e5a97c9be536954a091e55bd5f57d56ae7fffa587840a309b834183cf08254", "rationale": "Moved from WantedExt/Analysis/HaymanProblem622Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/HaymanProblem622Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/CommutatorWidthRatioKourovka16Problem8.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9adb13892c961973ed6ad3694f49d1b110814036d144cf5c6d96982b837bfe06", "rationale": "Moved from WantedExt/GroupTheory/CommutatorWidthRatioKourovka16Problem8Wanted.lean when the commutator width ratio was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/CommutatorWidthRatioKourovka16Problem8Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of maxCommutatorWidthRatioIsOneSixth_holds a neutral bold title naming the statement."}
+  ]
+}

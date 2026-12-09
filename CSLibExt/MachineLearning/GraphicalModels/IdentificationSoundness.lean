@@ -71,7 +71,7 @@ assignment.
 * `BayesNet.ID_sound` holds for every finite network with latent set `L` whose latent projection
   is the input graph, with no semi-Markovian hypothesis. `BayesNet.ID_sound_of_mem_tianClass`
   specializes it to `tianClass`, whose extra condition (no latent node a descendant of an
-  observed node) is Tian and Pearl's 2002 semi-Markovian hypothesis (AAAI-02, p. 568). The
+  observed node) is Tian and Pearl's 2002 semi-Markovian hypothesis (AAAI-02, p. 569). The
   models of the AAAI 2006 source satisfy it, since their unobservable variables, distributed by
   `P(U)`, are not determined by any other variable (p. 1220). The stronger normal form in which
   each latent node is a root with exactly two observed children is the convention of Tian and
@@ -903,7 +903,7 @@ returns an expression `e` for the effect of `do(X)` on `Y`, then for every Bayes
 observed node, latent projection `G`, observed law strictly positive at every observed
 assignment), `e` evaluated against that network's observed law equals its effect `P_x(y)` at
 every observed assignment. The descendant condition is Tian and Pearl's 2002 semi-Markovian
-hypothesis (AAAI-02, p. 568), which `ID_sound` shows is not needed. Nothing is claimed when ID
+hypothesis (AAAI-02, p. 569), which `ID_sound` shows is not needed. Nothing is claimed when ID
 returns a failure pair. -/
 theorem ID_sound_of_mem_tianClass {G : ADMG {i : Fin n // i ∉ L}}
     {σ : {i : Fin n // i ∉ L} ≃ Fin (Fintype.card {i : Fin n // i ∉ L})}

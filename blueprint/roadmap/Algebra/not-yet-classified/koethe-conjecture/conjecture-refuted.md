@@ -1,10 +1,20 @@
-# Conjecture refuted
+# Negation of Köthe's conjecture
 
-Claimed not to hold (unrefereed): Explicit counterexample (via Krempa's matrix form) plus a second independent
-construction. Ring theorists Boehmler, Marczinzik co-authors; Greenfeld-King-Vendramin
-independent. Krempa equivalence is classical; target is the one-sided nil ideal form. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
+The negation of `conjecture`, as a statement: there are a ring
+`R` in which every two-sided ideal consisting of nilpotent elements is `⊥`, and an additive subgroup
+`L ≠ ⊥` of `R` consisting of nilpotent elements such that `r * x ∈ L` for all `r : R` and `x ∈ L`,
+or `x * r ∈ L` for all `r : R` and `x ∈ L`.
+
+Smoktunowicz (2006, §2) writes that "Köthe conjectured that a ring R with no nonzero nil (two-sided)
+ideals would also have no nonzero nil one-sided ideals" and that "This conjecture is still open
+despite the attention of many noncommutative algebraists". The unrefereed preprint T. Adamczewski,
+B. Böhmler and R. Marczinzik, "A counterexample to Köthe's conjecture and a question of Rowen",
+arXiv:2609.07996 (2026), claims a counterexample to Köthe's conjecture in the form "In a ring R, the
+sum of two nil left ideals is nil" (Conjecture 1.1 and Theorem 1.1). The unrefereed preprint B.
+Greenfeld, G. King and L. Vendramin, "The Köthe conjecture via point modules", arXiv:2609.15080
+(2026), claims "a finitely generated, graded, nil algebra, admitting a point module, and therefore
+refuting the Köthe Conjecture" (Theorem 1.1).
 
 ## Sources
 
-- Tom Adamczewski, Bernhard Boehmler and Rene Marczinzik, A counterexample to Koethe's conjecture and a question of Rowen (2026), https://arxiv.org/abs/2609.07996; B. Greenfeld, B. King and L. Vendramin, The Koethe conjecture via point modules (2026), https://arxiv.org/abs/2609.15080. Moved from `OpenConjectures/Algebra/KoetheConjecture`.
+- G. Köthe, Die Struktur der Ringe, deren Restklassenring nach dem Radikal vollständig reduzibel ist, Math. Z. 32 (1930), 161–186, https://doi.org/10.1007/BF01194626; A. Smoktunowicz, Some results in noncommutative ring theory, in Proceedings of the International Congress of Mathematicians (Madrid, 2006), Vol. II, European Mathematical Society, 2006, 259–269, §2, https://doi.org/10.4171/022-2/12; T. Adamczewski, B. Böhmler and R. Marczinzik, A counterexample to Köthe's conjecture and a question of Rowen, arXiv:2609.07996 (2026), https://arxiv.org/abs/2609.07996; B. Greenfeld, G. King and L. Vendramin, The Köthe conjecture via point modules, arXiv:2609.15080 (2026), https://arxiv.org/abs/2609.15080.

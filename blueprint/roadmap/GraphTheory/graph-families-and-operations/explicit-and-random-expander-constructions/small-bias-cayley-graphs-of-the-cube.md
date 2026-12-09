@@ -8,7 +8,8 @@ Translating by $s_j$ multiplies the character $\chi_a$ by $\chi_a(s_j)$, so each
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../expander-graph-operations/spectral-expansion.md)
+- [Normalized Walk](../expander-graph-operations/walk-operator.md)
 
 ## Proof depends on
 
