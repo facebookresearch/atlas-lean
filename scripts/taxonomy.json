@@ -26039,6 +26039,7 @@
   "WantedExt/Biology/HierarchicalTimescalesWanted": {"to": "Biology/mathematical-neuroscience", "title": "Timescale hierarchy in multiareal cortex"},
   "WantedExt/Biology/HigherLevelPhylogenyRichnessWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/HillGeneNetworkSmallGainWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Passivity-based stability of gene regulatory networks"},
+  "WantedExt/Biology/HoltPulliamSourceSinkWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/HonestHypocriticalStabilityWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/HopfTorusPersistenceWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural networks, fields and perception"},
   "WantedExt/Biology/HorvitzThompsonWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
