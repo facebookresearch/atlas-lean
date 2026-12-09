@@ -8,7 +8,9 @@ This page concerns the Penner–Waterman poset $\mathcal{P}^r_{f,k}$ of regular 
 
 **Chains.** A *chain* in a poset is a totally ordered subset $x_0 < x_1 < \dots < x_t$, of *length* $t$; it is *maximal* if no element of the poset can be added to it while keeping it totally ordered. A poset is *pure* if all its maximal chains have the same finite length.
 
-**Theorem.** Let $f \ge 3$, $k \ge 1$ and $f \ge 2k$. For every $r \ge 0$, $\mathcal{P}^r_{f,k}$ is pure: all its maximal chains have the same finite length.
+**Theorem.** Let $f \ge 3$, $k \ge 1$ and $f \ge 2k$. For every $r \ge 0$, $\mathcal{P}^r_{f,k}$ is pure: every maximal chain has exactly $N = k(2f - 2k + 1) + r - f - 1$ elements, so its length, the rank in the usual sense, is $N - 1$. Since minimal elements have one arc and each cover relation adds one arc, $N$ is also the largest number of arcs in a diagram of $\mathcal{P}^r_{f,k}$. The source states $N$ as the rank; its proof counts the elements $S_1 \prec \dots \prec S_t$ of a maximal chain, and its Figure 2 ($f = 4$, $k = 1$: ten vertices, ten edges) shows chains of length $1 = N - 1$.
+
+For $k = 1$ and $r = 0$ this gives $N = f - 2$ arcs (the diagonals of a triangulation of an $(f+1)$-gon) and chains of length $f - 3$.
 
 For example, for $f = 4$, $k = 1$ and $r = 0$ the poset is isomorphic to the poset of triangulations of a pentagon: it has five one-arc diagrams and five two-arc diagrams, and every maximal chain consists of a one-arc diagram below a two-arc diagram.
 

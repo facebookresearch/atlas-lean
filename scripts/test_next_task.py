@@ -935,13 +935,41 @@ class Priorities(unittest.TestCase):
                     self.assertEqual((code, out), (1, ""), source)
                     self.assertIn(message, err, source)
 
-    def test_the_committed_weights_name_subjects_and_fields_of_the_taxonomy(self) -> None:
+    @staticmethod
+    def taxonomy_places(taxonomy: dict) -> set[str]:
+        """Every folder the taxonomy registers, as a weight names it: each subject, and below it each field and each
+        subfield at any depth (subfields may hold subfields of their own, as generate_wiki.taxonomy_folders walks them)."""
+        places = set(taxonomy["subjects"])
+
+        def walk(specs: list, prefix: str) -> None:
+            for spec in specs:
+                path = f"{prefix}/{spec['slug']}"
+                places.add(path)
+                walk(spec.get("subfields", []), path)
+
+        for subject, entry in taxonomy["subjects"].items():
+            walk(entry.get("fields", []), subject)
+        return places
+
+    def unregistered(self, weights: dict, taxonomy: dict) -> list[str]:
+        return sorted(set(weights) - self.taxonomy_places(taxonomy))
+
+    def test_the_committed_weights_name_folders_of_the_taxonomy(self) -> None:
         # A name the taxonomy does not have, such as one a rename left behind, would weigh nothing.
         taxonomy = json.loads((COMMITTED.parent.parent / "scripts" / "taxonomy.json").read_text())
-        places = set(taxonomy["subjects"]) | {f"{subject}/{field['slug']}"
-                                              for subject, entry in taxonomy["subjects"].items()
-                                              for field in entry.get("fields", [])}
-        self.assertEqual(sorted(set(next_task.load_priorities(COMMITTED)["weights"]) - places), [])
+        self.assertEqual(self.unregistered(next_task.load_priorities(COMMITTED)["weights"], taxonomy), [])
+
+    def test_a_weight_may_name_a_subfield_at_any_depth_but_no_unknown_folder(self) -> None:
+        taxonomy = {"subjects": {"Geometry": {"fields": [
+            {"slug": "differential-geometry", "subfields": [
+                {"slug": "differentiable-manifolds", "subfields": [{"slug": "riemannian-geometry"}]}]}]}}}
+        registered = {"Geometry": 1, "Geometry/differential-geometry/differentiable-manifolds": 0.5,
+                      "Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry": 2}
+        self.assertEqual(self.unregistered(registered, taxonomy), [])
+        stale = {"Geometry/differential-topology": 0.5,
+                 "Geometry/differential-geometry/differentiable-manifolds/differential-topology": 0.5}
+        self.assertEqual(self.unregistered(stale, taxonomy), sorted(stale))
+
 
 
 class Requests(unittest.TestCase):

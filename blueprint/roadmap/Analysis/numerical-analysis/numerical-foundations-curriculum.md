@@ -130,7 +130,7 @@ Outcomes: approximate the range of a matrix by random sampling and bound the exp
 
 - [Randomized range finder](../../LinearAlgebra/matrix-decompositions/randomized-range-finder/README.md).
 - [Randomized numerical linear algebra](../../LinearAlgebra/matrix-decompositions/randomized-numerical-linear-algebra/README.md): the [randomized Kaczmarz method](../../LinearAlgebra/matrix-decompositions/randomized-numerical-linear-algebra/randomized-kaczmarz-converges-in-expectation.md) and the [Rademacher trace estimator](../../LinearAlgebra/matrix-decompositions/randomized-numerical-linear-algebra/girard-hutchinson-trace-estimators.md), with [Hutchinson's randomized trace estimator](../../Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/hutchinson-randomized-trace-estimator.md).
-- The [Johnson–Lindenstrauss lemma](../../Geometry/metric-geometry/johnson-lindenstrauss.md) and [matrix concentration inequalities](../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md).
+- The [Johnson–Lindenstrauss lemma](../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md) and [matrix concentration inequalities](../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md).
 
 Project: compute a rank-$k$ approximation of an image or a kernel matrix by the randomized range finder with and without power iterations, and compare with the truncated SVD; estimate the trace of a matrix function with the Hutchinson estimator and check the predicted variance.
 
