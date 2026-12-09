@@ -11,6 +11,10 @@ the infimum and supremum being taken over all adversaries. The *qualitative* set
 - [MDP](mdp.md)
 - [Adversary](adversary.md)
 
+## Proof depends on
+
+- [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
+
 ## Sources
 
 - V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 4 (introduction) and Section 4.1.

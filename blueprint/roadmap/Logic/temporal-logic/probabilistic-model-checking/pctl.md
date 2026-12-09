@@ -12,6 +12,10 @@ where $c$ is an atomic proposition, ${\bowtie} \in \{\le, <, \ge, >\}$, $p \in [
 - [Adversary](adversary.md)
 - [Discrete-time Markov chains](discrete-time-markov-chains.md)
 
+## Proof depends on
+
+- [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
+
 ## Sources
 
 - V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 6.1, Definitions 12 and 13.
