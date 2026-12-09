@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.POAGapHeuristic
+public import CSLibExt.Bioinformatics.Alignment.POAGapHeuristicAStar
 
 /-!
 # Checks for the partial order alignment gap heuristic
@@ -21,10 +21,10 @@ The two character nodes in the chain `0 → 1 → 2 → 3` both carry `A`; `3` i
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.POAGapHeuristic
+namespace Cslib.Bioinformatics.Alignment.POAGapHeuristicAStar.Tests
 
 open Cslib.Bioinformatics.Alignment.POAGapHeuristic
-open Domains.Biology.Bioinformatics.POAGapHeuristic Relation
+open Relation
 
 private def chain : POAGraph (Fin 4) Char where
   graph := ⟨fun u v => v.val = u.val + 1⟩
@@ -121,4 +121,4 @@ example : alignmentAStar (Fintype.equivFin (Fin 10 × Fin 3)).symm GreedyExample
   have upper : d ≤ 1 := least.2 ⟨GreedyExample.deleteC, GreedyExample.counterexample.1⟩
   exact (le_antisymm upper (hq ▸ GreedyExample.counterexample.2.1 q)) ▸ result
 
-end DomainsTest.Biology.Bioinformatics.POAGapHeuristic
+end Cslib.Bioinformatics.Alignment.POAGapHeuristicAStar.Tests
