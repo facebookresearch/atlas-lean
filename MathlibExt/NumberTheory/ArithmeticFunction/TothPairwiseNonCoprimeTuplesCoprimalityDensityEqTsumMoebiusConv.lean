@@ -441,53 +441,16 @@ private lemma sum_fiber {k N : ℕ} (φ : (Fin k → ℕ) → ℝ) :
     rw [← hpos m hm i, ← hpos m' hm' i]
     exact congrArg (· + 1) this
 
-end CoprimalityDensityMoebiusConv
-
--- The hypothesis `2 ≤ k` of the source is not needed for the series identity.
-open CoprimalityDensityMoebiusConv in
-set_option linter.unusedVariables false in
-/-- **Möbius-convolution series for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $A_G$ be its coprimality density. Let $\delta_G(n_1, \dots, n_k)$ be $1$ if
-$\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$ otherwise, and for a tuple
-$n = (n_1, \dots, n_k)$ of positive integers let
-$$(\mu * \delta_G)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k}
-\mu(d_1) \cdots \mu(d_k) \, \delta_G(n_1/d_1, \dots, n_k/d_k),$$
-the sum running over positive divisors $d_i$ of $n_i$, where $\mu$ is the Möbius function. Then
-$$A_G = \sum_{n_1, \dots, n_k \ge 1} \frac{(\mu * \delta_G)(n)}{n_1 \cdots n_k}.$$
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
-public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
-    coprimalityDensity E =
-      ∑' n : Fin k → ℕ,
-        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
-            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
-              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
-          ∏ i, ((n i : ℝ) + 1) := by
-  set G : ℕ → ℝ := fun N => ∑ m ∈ Nat.finMulAntidiag k N, term E m with hGdef
+-- Share the absolute-convergence estimates with the finite inclusion–exclusion corollary.
+private theorem summable_abs_density_terms {k : ℕ} (E : Finset (Fin k × Fin k))
+    (hE : ∀ e ∈ E, e.1 < e.2) :
+    (Summable fun N : ℕ => ∑ m ∈ Nat.finMulAntidiag k N, |term E m|) ∧
+      Summable (fun n : Fin k → ℕ => |term E (fun i => n i + 1)|) := by
   set Ga : ℕ → ℝ := fun N => ∑ m ∈ Nat.finMulAntidiag k N, |term E m| with hGadef
-  have hfun : (fun n : Fin k → ℕ => (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
-            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
-              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
-          ∏ i, ((n i : ℝ) + 1)) = fun n => term E (fun i => n i + 1) := by
-    funext n
-    unfold term conv
-    push_cast
-    rfl
-  rw [hfun]
-  have hG1 : G 1 = 1 := by
-    simp only [hGdef, Nat.finMulAntidiag_one, sum_singleton, term_one]
   have hGa1 : Ga 1 = 1 := by
     simp only [hGadef, Nat.finMulAntidiag_one, sum_singleton, term_one, abs_one]
-  have hGmul : ∀ {m n : ℕ}, Nat.Coprime m n → G (m * n) = G m * G n := fun hmn =>
-    sum_finMulAntidiag_mul _ (term_mul E) hmn
   have hGamul : ∀ {m n : ℕ}, Nat.Coprime m n → Ga (m * n) = Ga m * Ga n := fun hmn =>
     sum_finMulAntidiag_mul _ (fun a b hab => by rw [term_mul E a b hab, abs_mul]) hmn
-  have hG0 : G 0 = 0 := by
-    simp [hGdef, Nat.finMulAntidiag_zero_right]
   have hGa_nonneg : ∀ N, 0 ≤ Ga N := fun N => sum_nonneg fun _ _ => abs_nonneg _
   let Gc : ArithmeticFunction ℂ :=
     ⟨fun N => ((Ga N : ℝ) : ℂ), by simp [hGadef, Nat.finMulAntidiag_zero_right]⟩
@@ -523,9 +486,6 @@ public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
               rw [one_div_pow]
               field_simp
               ring
-  have hsumG : Summable (fun N => ‖G N‖) :=
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun N => abs_sum_le_sum_abs _ _) hsumGa
-  have heuler := EulerProduct.eulerProduct_tprod hG1 hGmul hsumG hG0
   set P : (Fin k → ℕ) → ℕ := fun n => ∏ i, (n i + 1)
   have hsumF : Summable (fun n : Fin k → ℕ => |term E (fun i => n i + 1)|) := by
     refine summable_of_sum_le (c := ∑' N, Ga N) (fun n => abs_nonneg _) fun u => ?_
@@ -541,6 +501,55 @@ public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
           rw [mem_filter] at hn
           exact mem_fiber_iff.2 hn.2
       _ ≤ ∑' N, Ga N := Summable.sum_le_tsum _ (fun N _ => hGa_nonneg N) hsumGa
+  exact ⟨hsumGa, hsumF⟩
+
+end CoprimalityDensityMoebiusConv
+
+-- The hypothesis `2 ≤ k` of the source is not needed for the series identity.
+open CoprimalityDensityMoebiusConv in
+set_option linter.unusedVariables false in
+/-- **Möbius-convolution series for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
+pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
+$E$, and let $A_G$ be its coprimality density. Let $\delta_G(n_1, \dots, n_k)$ be $1$ if
+$\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$ otherwise, and for a tuple
+$n = (n_1, \dots, n_k)$ of positive integers let
+$$(\mu * \delta_G)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k}
+\mu(d_1) \cdots \mu(d_k) \, \delta_G(n_1/d_1, \dots, n_k/d_k),$$
+the sum running over positive divisors $d_i$ of $n_i$, where $\mu$ is the Möbius function. Then
+$$A_G = \sum_{n_1, \dots, n_k \ge 1} \frac{(\mu * \delta_G)(n)}{n_1 \cdots n_k}.$$
+
+Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
+Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
+(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
+public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
+    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
+    coprimalityDensity E =
+      ∑' n : Fin k → ℕ,
+        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
+          ∏ i, ((n i : ℝ) + 1) := by
+  set G : ℕ → ℝ := fun N => ∑ m ∈ Nat.finMulAntidiag k N, term E m with hGdef
+  have hfun : (fun n : Fin k → ℕ => (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
+          ∏ i, ((n i : ℝ) + 1)) = fun n => term E (fun i => n i + 1) := by
+    funext n
+    unfold term conv
+    push_cast
+    rfl
+  rw [hfun]
+  have hG1 : G 1 = 1 := by
+    simp only [hGdef, Nat.finMulAntidiag_one, sum_singleton, term_one]
+  have hGmul : ∀ {m n : ℕ}, Nat.Coprime m n → G (m * n) = G m * G n := fun hmn =>
+    sum_finMulAntidiag_mul _ (term_mul E) hmn
+  have hG0 : G 0 = 0 := by
+    simp [hGdef, Nat.finMulAntidiag_zero_right]
+  obtain ⟨hsumGa, hsumF⟩ := summable_abs_density_terms E hE
+  have hsumG : Summable (fun N => ‖G N‖) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun N => abs_sum_le_sum_abs _ _) hsumGa
+  have heuler := EulerProduct.eulerProduct_tprod hG1 hGmul hsumG hG0
+  set P : (Fin k → ℕ) → ℕ := fun n => ∏ i, (n i + 1)
   have hfib := (hsumF.of_abs.hasSum).tsum_fiberwise P
   have hfib' : (fun N => ∑' b : ↑(P ⁻¹' {N}), term E (fun i => (b : Fin k → ℕ) i + 1)) = G := by
     funext N
@@ -569,5 +578,87 @@ public theorem coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
     simp only [hGdef, sum_term_prime_pow E hp]
     rw [sum_eq_zero fun F _ => ?_, zero_div]
     rw [ite_eq_right (by have := hcard F; omega), mul_zero]
+
+open CoprimalityDensityMoebiusConv in
+/-- **The Möbius series for pairwise non-coprime tuples equals the inclusion–exclusion sum.**
+Let $k \ge 2$. For a $k$-tuple $n = (n_1, \dots, n_k)$ of positive integers let $\beta(n) = 1$
+if the number of coprime pairs of $n$ is $0$, that is, if $\gcd(n_i, n_j) \ne 1$ for all
+$1 \le i < j \le k$, and $\beta(n) = 0$ otherwise. Let
+$(\mu * \beta)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k} \mu(d_1) \cdots \mu(d_k)\,
+\beta(n_1/d_1, \dots, n_k/d_k)$, where $\mu$ is the Möbius function. Then
+$$
+\sum_{n} \frac{(\mu * \beta)(n)}{n_1 \cdots n_k}
+  = \sum_{j=0}^{k(k-1)/2} (-1)^j \sum_{|E| = j} A_E,
+$$
+where the left sum runs over all $k$-tuples $n$ of positive integers, the inner sum on the right
+runs over all sets $E$ of $j$ pairs $(i, i')$ with $1 \le i < i' \le k$, and $A_E$ is the
+coprimality density of the graph on $\{1, \dots, k\}$ with edge set $E$.
+
+In the source the common value is the density $C_k$ of pairwise non-coprime $k$-tuples. The
+asymptotic count of such tuples is the case $r = 0$ of the count of $k$-tuples with exactly $r$
+coprime pairs.
+
+Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
+Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
+(2024), Article 24.8.5, Corollary 12 (`jis-2024-24.8.5-cor-12`). -/
+public theorem pairwise_non_coprime_density_eq_tsum_moebius_conv {k : ℕ}
+    (hk : 2 ≤ k) :
+    ∑' n : Fin k → ℕ,
+        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+              (if coprimePairCount (fun i => (n i + 1) / d i) = 0 then 1 else 0)) /
+          ∏ i, ((n i : ℝ) + 1) =
+      ∑ j ∈ range (k * (k - 1) / 2 + 1), (-1 : ℝ) ^ j *
+        ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
+          coprimalityDensity E := by
+  classical
+  let edges : Finset (Fin k × Fin k) := univ.filter fun e => e.1 < e.2
+  let sizes := range (k * (k - 1) / 2 + 1)
+  let g (E : Finset (Fin k × Fin k)) (n : Fin k → ℕ) := term E (fun i => n i + 1)
+  let b (n : Fin k → ℕ) : ℝ :=
+    (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+      (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+        (if coprimePairCount (fun i => (n i + 1) / d i) = 0 then 1 else 0)) /
+      ∏ i, ((n i : ℝ) + 1)
+  change (∑' n, b n) = ∑ j ∈ sizes, (-1 : ℝ) ^ j *
+    ∑ E ∈ edges.powersetCard j, coprimalityDensity E
+  have hedge (j : ℕ) {E : Finset (Fin k × Fin k)} (hE : E ∈ edges.powersetCard j) :
+      ∀ e ∈ E, e.1 < e.2 := by
+    intro e he
+    have he' : e ∈ edges := (mem_powersetCard.mp hE).1 he
+    exact (mem_filter.mp he').2
+  have hsize : Icc 0 (k * (k - 1) / 2) = sizes := by
+    ext j
+    simp [sizes, Nat.lt_succ_iff]
+  have hind (n : Fin k → ℕ) : (if coprimePairCount n = 0 then 1 else 0 : ℝ) =
+      ∑ j ∈ sizes, (-1 : ℝ) ^ j *
+        ∑ E ∈ edges.powersetCard j, (coprimalityIndicator E n : ℝ) := by
+    have h := exactly_coprime_pairs_inclusion_exclusion hk 0 n
+    rw [hsize] at h
+    simp only [Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, mul_one] at h
+    have hR := congrArg (fun z : ℤ => (z : ℝ)) h
+    push_cast at hR
+    exact hR
+  -- Convolution is linear in the indicator; all sums at a single tuple are finite.
+  have hpoint (n : Fin k → ℕ) : b n =
+      ∑ j ∈ sizes, (-1 : ℝ) ^ j * ∑ E ∈ edges.powersetCard j, g E n := by
+    simp only [b, g, term, conv, Nat.cast_add, Nat.cast_one, hind, sum_div, mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun j _ => ?_
+    rw [sum_comm]
+    refine sum_congr rfl fun E _ => sum_congr rfl fun d _ => ?_
+    ring
+  have hs (j : ℕ) (E : Finset (Fin k × Fin k)) (hE : E ∈ edges.powersetCard j) :
+      Summable (g E) := (summable_abs_density_terms E (hedge j hE)).2.of_abs
+  have hgroup (j : ℕ) : Summable (fun n : Fin k → ℕ =>
+      (-1 : ℝ) ^ j * ∑ E ∈ edges.powersetCard j, g E n) :=
+    (summable_sum fun E hE => hs j E hE).mul_left _
+  rw [tsum_congr hpoint, Summable.tsum_finsetSum (fun j _ => hgroup j)]
+  refine sum_congr rfl fun j _ => ?_
+  rw [tsum_mul_left, Summable.tsum_finsetSum (fun E hE => hs j E hE)]
+  congr 1
+  refine sum_congr rfl fun E hE => ?_
+  simpa only [g, term, conv, Nat.cast_add, Nat.cast_one] using
+    (coprimalityDensity_eq_tsum_moebius_conv hk E (hedge j hE)).symm
 
 end MetaMathlibExt
