@@ -36,9 +36,13 @@ def nonsplitClass : Exalcomm S M := Quotient.mk' extension
 
 theorem nonsplitClass_ne_zero : nonsplitClass ≠ 0 := by
   change (Quotient.mk' extension : Exalcomm S M) ≠ 0
-  exact exalcomm_mk_ne_zero_of_natCast S M extension 2 (by norm_num) (by
-    change (2 : ZMod 4) ≠ 0
-    norm_num)
+  exact exalcomm_mk_ne_zero_of_natCast S M extension 2
+    (by
+      change (2 : ZMod 2) = 0
+      exact ZMod.natCast_self 2)
+    (by
+      change (2 : ZMod 4) ≠ 0
+      exact two_nonzero)
 
 theorem negative_class_eq_self : -nonsplitClass = nonsplitClass := by
   change -(Quotient.mk' extension : Exalcomm S M) = Quotient.mk' extension
@@ -56,10 +60,12 @@ theorem nonzero_two_torsion : nonsplitClass ≠ 0 ∧ nonsplitClass + nonsplitCl
 
 theorem actual_baer_sum_equiv_split :
     (extension.baerSumRep extension).Equiv (FramedSquareZeroExtension.split S M) := by
-  apply Quotient.exact
-  change (Quotient.mk' (extension.baerSumRep extension) : Exalcomm S M) =
-    Quotient.mk' (FramedSquareZeroExtension.split S M)
-  rw [← exalcomm_mk_add_mk S M extension extension, ← exalcomm_zero_eq S M]
-  exact nonsplitClass_add_self
+  exact @Quotient.exact (FramedSquareZeroExtension S M)
+    (FramedSquareZeroExtension.setoid S M)
+    (extension.baerSumRep extension) (FramedSquareZeroExtension.split S M) (by
+      change (Quotient.mk' (extension.baerSumRep extension) : Exalcomm S M) =
+        Quotient.mk' (FramedSquareZeroExtension.split S M)
+      rw [← exalcomm_mk_add_mk S M extension extension, ← exalcomm_zero_eq S M]
+      exact nonsplitClass_add_self)
 
 end MathlibExtTest.SquareZeroZModFourBaerGroup
