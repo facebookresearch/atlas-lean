@@ -1,0 +1,258 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
+public import Mathlib.Data.Sym.Card
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Tactic.Linarith
+
+/-!
+# EFX allocations exist for graphical valuations
+
+WORK IN PROGRESS
+-/
+
+set_option autoImplicit false
+
+namespace MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
+
+open Finset
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-! ### The complete graph -/
+
+-- The edges of the complete graph on the agents.
+private abbrev Edge (ι : Type*) := {s : Sym2 ι // ¬ s.IsDiag}
+
+private instance : Fintype (Edge ι) := Subtype.fintype _
+
+section Core
+
+variable (w : ι → Finset (Edge ι) → ℝ)
+
+-- The bundle of agent `a` in a partial allocation `own`, where `own e = none` leaves `e`
+-- unallocated.
+private def B (own : Edge ι → Option ι) (a : ι) : Finset (Edge ι) :=
+  univ.filter fun e => own e = some a
+
+-- The unallocated edges at agent `a`.
+private def U (own : Edge ι → Option ι) (a : ι) : Finset (Edge ι) :=
+  univ.filter fun e => own e = none ∧ a ∈ e.1
+
+-- Agent `a` is envied.
+private def Env (own : Edge ι → Option ι) (a : ι) : Prop :=
+  ∃ b, w b (B own b) < w b (B own a)
+
+-- `own` gives every edge to one of its endpoints, if to anyone.
+private def IsOrient (own : Edge ι → Option ι) : Prop :=
+  ∀ e a, own e = some a → a ∈ e.1
+
+private def IsEFX (own : Edge ι → Option ι) : Prop :=
+  ∀ a b, ∀ g ∈ B own b, w a ((B own b).erase g) ≤ w a (B own a)
+
+-- Every agent values its bundle at least as much as each unallocated edge at it.
+private def P2 (own : Edge ι → Option ι) : Prop :=
+  ∀ a, ∀ e ∈ U own a, w a {e} ≤ w a (B own a)
+
+-- Every envied agent values its bundle at least as much as all unallocated edges at it.
+private def P3 (own : Edge ι → Option ι) : Prop :=
+  ∀ a, Env w own a → w a (U own a) ≤ w a (B own a)
+
+-- `k` is safe for `i`: unenvied, and `i` would not envy it even with all of `i`'s unallocated
+-- edges added.
+private def Safe (own : Edge ι → Option ι) (i k : ι) : Prop :=
+  ¬ Env w own k ∧ w i (B own k ∪ U own i) ≤ w i (B own i)
+
+-- Every unallocated edge between two envied agents has an agent safe for both.
+private def P4 (own : Edge ι → Option ι) : Prop :=
+  ∀ e : Edge ι, own e = none → (∀ x ∈ e.1, Env w own x) → ∃ k, ∀ x ∈ e.1, Safe w own x k
+
+variable {w}
+
+section Values
+
+variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
+include hirr
+
+private theorem w_union_irrel (i : ι) (R : Finset (Edge ι)) :
+    ∀ T : Finset (Edge ι), (∀ e ∈ T, i ∉ e.1) → w i (R ∪ T) = w i R := by
+  intro T
+  induction T using Finset.induction_on with
+  | empty => intro; simp
+  | insert e T he ih =>
+    intro hT
+    rw [union_insert, hirr i e _ (hT e (mem_insert_self e T))]
+    exact ih fun x hx => hT x (mem_insert_of_mem hx)
+
+-- An agent's value depends only on the edges at it.
+private theorem w_congr (i : ι) {S T : Finset (Edge ι)}
+    (h : ∀ e, i ∈ e.1 → (e ∈ S ↔ e ∈ T)) : w i S = w i T := by
+  have key : ∀ S : Finset (Edge ι), w i S = w i (S.filter fun e => i ∈ e.1) := fun S => by
+    have := w_union_irrel hirr i (S.filter fun e => i ∈ e.1) (S.filter fun e => i ∉ e.1)
+      (fun e he => (mem_filter.1 he).2)
+    rw [filter_union_filter_not_eq] at this
+    exact this
+  rw [key S, key T]
+  congr 1
+  ext e
+  simp only [mem_filter]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨(h e h2).1 h1, h2⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨(h e h2).2 h1, h2⟩
+
+end Values
+
+-- The edge between two distinct agents.
+private def edgeOf (a b : ι) (h : a ≠ b) : Edge ι := ⟨s(a, b), by simpa using h⟩
+
+omit [Fintype ι] in
+private theorem eq_edgeOf {a b : ι} (h : a ≠ b) {e : Edge ι} (ha : a ∈ e.1) (hb : b ∈ e.1) :
+    e = edgeOf a b h := by
+  apply Subtype.ext
+  exact (Sym2.mem_and_mem_iff h).1 ⟨ha, hb⟩
+
+private theorem mem_B {own : Edge ι → Option ι} {a : ι} {e : Edge ι} :
+    e ∈ B own a ↔ own e = some a := by
+  simp [B]
+
+private theorem mem_U {own : Edge ι → Option ι} {a : ι} {e : Edge ι} :
+    e ∈ U own a ↔ own e = none ∧ a ∈ e.1 := by
+  simp [U]
+
+section Park
+
+variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
+include hw hirr
+
+-- The source's Lemma 13: a partial EFX orientation with properties (2) and (4) extends to a
+-- complete EFX allocation, by giving each unallocated edge to an unenvied endpoint, or else to an
+-- agent safe for both endpoints.
+private theorem exists_complete {own : Edge ι → Option ι} (hor : IsOrient own)
+    (hefx : IsEFX w own) (h2 : P2 w own) (h4 : P4 w own) :
+    ∃ A : Edge ι → ι, ∀ a b, ∀ g ∈ univ.filter (fun e => A e = b),
+      w a ((univ.filter fun e => A e = b).erase g) ≤ w a (univ.filter fun e => A e = a) := by
+  classical
+  let park : Edge ι → ι := fun e =>
+    if h : ∃ x ∈ e.1, ¬ Env w own x then Classical.choose h
+    else if h' : ∃ k, ∀ x ∈ e.1, Safe w own x k then Classical.choose h'
+    else (Quot.out e.1).1
+  let A : Edge ι → ι := fun e => (own e).getD (park e)
+  set T : ι → Finset (Edge ι) := fun b => univ.filter fun e => A e = b with hT
+  have hA : ∀ e, A e = (own e).getD (park e) := fun e => rfl
+  -- Parked edges go to unenvied agents.
+  have hpark : ∀ e, own e = none → ¬ Env w own (park e) := by
+    intro e he
+    by_cases h : ∃ x ∈ e.1, ¬ Env w own x
+    · simp only [park, h, ↓reduceDIte]
+      exact (Classical.choose_spec h).2
+    · have h' : ∃ k, ∀ x ∈ e.1, Safe w own x k := by
+        push Not at h
+        exact h4 e he h
+      simp only [park, h, h', ↓reduceDIte]
+      exact ((Classical.choose_spec h') (Quot.out e.1).1 (Sym2.out_fst_mem e.1)).1
+  have hBT : ∀ b, B own b ⊆ T b := fun b e he => by
+    simp only [hT, mem_filter, mem_univ, true_and, hA, mem_B.1 he, Option.getD_some]
+  refine ⟨A, fun a b g hg => ?_⟩
+  have hmonoT : w a ((T b).erase g) ≤ w a (T b) := hw a (erase_subset g _)
+  change w a ((T b).erase g) ≤ w a (T a)
+  have haT : w a (B own a) ≤ w a (T a) := hw a (hBT a)
+  by_cases hab : a = b
+  · subst hab
+    exact hmonoT
+  by_cases henv : Env w own b
+  · -- Nothing is parked at an envied agent.
+    have hTB : T b = B own b := by
+      ext e
+      simp only [hT, mem_filter, mem_univ, true_and, mem_B, hA]
+      cases he : own e with
+      | none =>
+        simp only [Option.getD_none, reduceCtorEq, iff_false]
+        intro hpe
+        exact hpark e he (hpe ▸ henv)
+      | some c => simp
+    have hg' : g ∈ B own b := by rw [← hTB]; exact hg
+    rw [hTB]
+    exact (hefx a b g hg').trans haT
+  · suffices hle : w a (T b) ≤ w a (B own a) by linarith
+    by_cases hs : ∃ e, own e = none ∧ a ∈ e.1 ∧ (¬ ∃ x ∈ e.1, ¬ Env w own x) ∧ park e = b
+    · -- `b` holds a parked edge at `a` because it is safe for `a`.
+      obtain ⟨e, he, hae, hno, hpe⟩ := hs
+      have h' : ∃ k, ∀ x ∈ e.1, Safe w own x k := by
+        push Not at hno
+        exact h4 e he hno
+      have hsafe : Safe w own a b := by
+        have := (Classical.choose_spec h') a hae
+        simp only [park, hno, h', ↓reduceDIte] at hpe
+        rwa [hpe] at this
+      calc w a (T b) = w a ((T b).filter fun e => a ∈ e.1) :=
+            w_congr hirr a fun e he => by simp [he]
+        _ ≤ w a (B own b ∪ U own a) := by
+            apply hw a
+            intro x hx
+            simp only [hT, mem_filter, mem_univ, true_and, hA] at hx
+            obtain ⟨hx1, hx2⟩ := hx
+            cases hox : own x with
+            | none => exact mem_union_right _ (mem_U.2 ⟨hox, hx2⟩)
+            | some c =>
+              rw [hox, Option.getD_some] at hx1
+              exact mem_union_left _ (mem_B.2 (hx1 ▸ hox))
+        _ ≤ w a (B own a) := hsafe.2
+    · -- Otherwise only the edge between `a` and `b` matters.
+      push Not at hs
+      set e0 := edgeOf a b hab
+      have hsub : (T b).filter (fun e => a ∈ e.1) ⊆ {e0} := by
+        intro x hx
+        simp only [hT, mem_filter, mem_univ, true_and, hA] at hx
+        obtain ⟨hx1, hx2⟩ := hx
+        rw [mem_singleton]
+        cases hox : own x with
+        | none =>
+          rw [hox, Option.getD_none] at hx1
+          by_cases hfree : ∃ y ∈ x.1, ¬ Env w own y
+          · have hb : b ∈ x.1 := by
+              have := (Classical.choose_spec hfree).1
+              simp only [park, hfree, ↓reduceDIte] at hx1
+              rwa [hx1] at this
+            exact eq_edgeOf hab hx2 hb
+          · push Not at hfree
+            exact absurd hx1 (hs x hox hx2 hfree)
+        | some c =>
+          rw [hox, Option.getD_some] at hx1
+          exact eq_edgeOf hab hx2 (hor x b (hx1 ▸ hox))
+      have hcongr : w a (T b) = w a ((T b).filter fun e => a ∈ e.1) :=
+        w_congr hirr a fun e he => by simp [he]
+      rw [hcongr]
+      rcases subset_singleton_iff.1 hsub with h0 | h0
+      · rw [h0]
+        exact hw a (empty_subset _)
+      · rw [h0]
+        have he0 : e0 ∈ T b := by
+          have : e0 ∈ (T b).filter (fun e => a ∈ e.1) := by rw [h0]; exact mem_singleton_self _
+          exact (mem_filter.1 this).1
+        simp only [hT, mem_filter, mem_univ, true_and, hA] at he0
+        cases ho : own e0 with
+        | none =>
+          exact h2 a e0 (mem_U.2 ⟨ho, by simp [e0, edgeOf]⟩)
+        | some c =>
+          rw [ho, Option.getD_some] at he0
+          have hmem : e0 ∈ B own b := mem_B.2 (he0 ▸ ho)
+          have h1 : w a {e0} ≤ w a (B own b) := hw a (singleton_subset_iff.2 hmem)
+          have h2' : ¬ w a (B own a) < w a (B own b) := fun hlt => henv ⟨a, hlt⟩
+          push Not at h2'
+          linarith
+
+end Park
+
+end Core
+
+end MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
