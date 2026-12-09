@@ -27,6 +27,7 @@ Fix $a_0\in A$ and vary the input arbitrarily on $F_n$, fixing it equal to $a_0$
 ## Proof depends on
 
 - [Finite thickening is negligible along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
+- [Pattern entropy upper bound](folner-pattern-entropy-le-log-card.md)
 
 ## Sources
 
