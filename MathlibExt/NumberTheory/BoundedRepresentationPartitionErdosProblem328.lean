@@ -44,8 +44,9 @@ turn a monochromatic four-vertex set into six representations.
   three. Each sum has at most six representations, whereas Ramsey's theorem forces the six
   edges on four vertices into one part.
 
-Source: T. F. Bloom, Erdős Problems, Problem #328, https://www.erdosproblems.com/328 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006825 (`EP-328`), dataset ulamai/UnsolvedMath v1.8.0,
+Source: T. F. Bloom, Erdős Problems, Problem #328, https://www.erdosproblems.com/328 (page last
+edited 6 April 2026; read 9 December 2026 from a copy crawled 28 November 2026; the live page
+returned errors). UnsolvedMath record UM-30006825 (`EP-328`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 J. Nešetřil and V. Rödl, Two proofs in combinatorial number theory, Proc. Amer. Math. Soc.
 (1985), 185–188. P. Erdős, Some applications of Ramsey's theorem to additive number theory,
@@ -65,9 +66,10 @@ noncomputable def sumRepCount (A : Set ℕ) (n : ℕ) : ℕ :=
 /-
 `1_A ∗ 1_A(n)` counts ordered pairs. `C` ranges over integers `C ≥ 3`: for non-integer `C` the
 single part `A` already works, and for `C = 1, 2` the claim fails for trivial reasons (a singleton,
-resp. an infinite Sidon set), which would make the refutation vacuous; the cases `C = 3, 4` are the
-ones Erdős settled. formal-conjectures `ErdosProblems/328.lean` quantifies over all `C > 0`, so its
-refutation is witnessed by `C = 1` (no code imported).
+resp. an infinite Sidon set), which would make the refutation vacuous; the record says Erdős had
+shown the answer is no for `C = 3, 4` and infinitely many other values of `C`. formal-conjectures
+`ErdosProblems/328.lean` quantifies over all `C > 0`, so its refutation is witnessed by `C = 1` (no
+code imported).
 -/
 
 /-- Erdős Problem 328 (Erdős-Newman) for integers `C ≥ 3`: there is `t = t(C)` such that every
@@ -180,16 +182,19 @@ private theorem monochromatic_count {N : ℕ} (S : Finset (Fin N)) (hS : S.card 
     exact hA _ hcomp
   · exact edgeValue_injective.injOn
 
-/--
-Resolved false: Erdős showed that for `C = 3, 4` (and infinitely many other `C`) no uniform `t(C)`
-exists, and Nešetřil and Rödl showed the answer is no for every `C`, even when `t` may depend on
-`A`. erdosproblems.com/328 lists the problem as disproved. Source: T. F. Bloom, Erdős Problems,
-Problem #328, https://www.erdosproblems.com/328 (status DISPROVED (LEAN)); resolution: J. Nešetřil
-and V. Rödl, Two proofs in combinatorial number theory, Proc. Amer. Math. Soc. (1985), 185-188; P.
-Erdős, Some applications of Ramsey's theorem to additive number theory, European J. Combin. (1980),
-43-46, erdosproblems.com/328: Nešetřil and Rödl showed the answer is no for all C (even if t may
-depend on A); Erdős had shown no for C = 3, 4 and infinitely many other C,
-https://www.erdosproblems.com/328.
+/-- **Sets with bounded representation counts need not split.** Erdős Problem 328
+(Erdős–Newman) fails for integer bounds: it is not the case that for every integer $C \ge 3$
+there is $t$ such that every $A \subseteq \mathbb{N}$ with $1_A * 1_A(n) \le C$ for all $n$ is a
+disjoint union of $t$ sets $A_i$ with $1_{A_i} * 1_{A_i}(n) < C$ for all $i$ and $n$. Here
+$1_A * 1_A(n)$ counts the ordered pairs $(a, b) \in A \times A$ with $a + b = n$.
+
+T. F. Bloom, Erdős Problems, Problem #328, https://www.erdosproblems.com/328 (page last edited
+6 April 2026; read 9 December 2026 from a copy crawled 28 November 2026; the live page returned
+errors), records that Erdős had shown the answer is no for $C = 3, 4$ and infinitely many other
+values of $C$ (P. Erdős, Some applications of Ramsey's theorem to additive number theory,
+European J. Combin. (1980), 43–46), and that Nešetřil and Rödl have shown the answer is no for
+all $C$, even if $t$ is also allowed to depend on $A$ (J. Nešetřil and V. Rödl, Two proofs in
+combinatorial number theory, Proc. Amer. Math. Soc. (1985), 185–188).
 -/
 public theorem boundedRepresentationPartition_refuted : ¬ boundedRepresentationPartition := by
   classical
