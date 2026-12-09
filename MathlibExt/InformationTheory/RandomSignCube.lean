@@ -110,8 +110,8 @@ theorem randomSignJointMass_statistic (ε : ℝ) (f : BoolCube n → Bool) (b : 
   intro x _
   cases b <;> cases h : f x <;> norm_num [Function.comp_def, h, signMass, cubeVal]
 
-/-- Every atom of the randomized-sign joint weight is nonnegative for an admissible flip
-probability and sign profile. -/
+/-- For `0 ≤ ε ≤ 1` and `−1 ≤ u(x) ≤ 1` for every word `x`, every value
+`randomSignJointMass ε u b y` is nonnegative. -/
 theorem randomSignJointMass_nonneg (ε : ℝ) (hε : ε ∈ Set.Icc 0 1) (u : BoolCube n → ℝ)
     (hu : ∀ x, u x ∈ Set.Icc (-1) 1) (b : Bool) (y : BoolCube n) :
     0 ≤ randomSignJointMass ε u b y := by
@@ -140,12 +140,14 @@ noncomputable def randomSignJoint (ε : ℝ) (hε : ε ∈ Set.Icc 0 1) (u : Boo
     Nat.cast_ofNat, mul_one_div]
   simp
 
-/-- The PMF evaluated at `(b, y)` is the nonnegative extended-real form of the joint weight. -/
+/-- For `0 ≤ ε ≤ 1` and `−1 ≤ u(x) ≤ 1` for every word `x`, the mass of
+`randomSignJoint ε hε u hu` at `(b, y)` is `ENNReal.ofReal (randomSignJointMass ε u b y)`. -/
 @[simp] theorem randomSignJoint_apply (ε : ℝ) (hε : ε ∈ Set.Icc 0 1) (u : BoolCube n → ℝ)
     (hu : ∀ x, u x ∈ Set.Icc (-1) 1) (b : Bool) (y : BoolCube n) :
     randomSignJoint ε hε u hu (b, y) = ENNReal.ofReal (randomSignJointMass ε u b y) := rfl
 
-/-- The real value of a joint-PMF atom is its real-valued joint weight. -/
+/-- For `0 ≤ ε ≤ 1` and `−1 ≤ u(x) ≤ 1` for every word `x`, the real number that the mass of
+`randomSignJoint ε hε u hu` at `(b, y)` gives is `randomSignJointMass ε u b y`. -/
 theorem toReal_randomSignJoint_apply (ε : ℝ) (hε : ε ∈ Set.Icc 0 1) (u : BoolCube n → ℝ)
     (hu : ∀ x, u x ∈ Set.Icc (-1) 1) (b : Bool) (y : BoolCube n) :
     (randomSignJoint ε hε u hu (b, y)).toReal = randomSignJointMass ε u b y := by
