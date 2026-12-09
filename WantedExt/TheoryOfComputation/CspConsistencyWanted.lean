@@ -181,12 +181,10 @@ domains to a cycle-consistent, irreducible instance with exactly the same full s
 Time is measured by `Cslib.Complexity.IsPolyTime` on the prerequisite's canonical binary
 natural-number, list, product, and Boolean encodings; `true` is the failure flag.
 
-This is the algebraic formulation used in Zhuk's algorithm: input domains must be
-subuniverses of the common WNU operation. Projected scopes list each chosen variable once.
-The failure alternative avoids requiring nonempty output domains on unsatisfiable inputs.
-Paths, linkedness, fragmentation, projected subinstances, subdirectness, and strict
-weakening are specified above; the algorithm's implementation and proof are deferred.
-The template is the finite relational structure used by `MetaMathlibExt.Complexity.CSP.cspDec`.
+This is the algebraic formulation used in Zhuk's algorithm: input domains must be subuniverses of
+the common WNU operation. Projected scopes list each chosen variable once. The failure alternative
+avoids requiring nonempty output domains on unsatisfiable inputs. The template is the finite
+relational structure used by `MetaMathlibExt.Complexity.CSP.cspDec`.
 
 Source: Dmitriy Zhuk, "A Proof of the CSP Dichotomy Conjecture", FOCS (2017),
 Journal of the ACM (2020), arXiv:1704.01914. -/

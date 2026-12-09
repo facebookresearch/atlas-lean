@@ -6,6 +6,10 @@ $$\Re^{*}f(\underline{x},x_{n})=\int_{Q}e^{-2\pi i(\underline{x}\cdot y+x_{n}\Ph
 
 "an adjoint restriction operator associated to the surface $\{(y,\Phi(y)):y\in Q\}$", and "For $0<p,q\leq\infty$, we use $R^{*}(p\to q)$ to denote the estimate $\|\Re^{*}f\|_{q}\lesssim\|f\|_{p}$ for all test functions $f$, with the constant depending only on $n$ and $A$." The *restriction conjecture*, their Conjecture 2.1, states that "$R^{*}(p\to q)$ holds whenever $q>\frac{2n}{n-1}$ and $p^{\prime}\leq\frac{n-1}{n+1}q$."
 
+## Expansion
+
+A good expansion gives pages for an elliptic phase function on $Q=[-1,1]^{n-1}$, the adjoint restriction operator $\Re^*$ and the estimate $R^*(p\to q)$, following Tao, Vargas and Vega (Section 2). It gives each case the sources record its own page: the necessity of the two conditions, which Tao, Vargas and Vega call well known; the case $n=2$ (Carleson and Sjölin); the Tomas–Stein estimate $R^*(2\to\frac{2(n+1)}{n-1})$; and Guth's bound in $\mathbb R^3$ for exponents $q>3.25$ with $p=\infty$ (Theorem 0.1). It also gives a page to the decomposition of the unit sphere into finitely many graphs of such phases, which Tao, Vargas and Vega state in Section 2.
+
 ## Remarks
 
 Tao, Vargas and Vega add: "These conditions are well known to be best possible (see e.g. [26]). This conjecture has been verified for $n=2$ [7], but remains open in higher dimensions." Reference [7] is Carleson and Sjölin. Their Section 2 notes that "any smooth compact convex surface can be decomposed into finitely many graphs whose graphing function (after an affine transformation) obeys the above properties. In particular, the unit sphere can be decomposed in this manner." They add that "The classical theorem of Tomas and Stein states that $R^{*}(2\to\frac{2(n+1)}{n-1})=R^{*}_{s}(\frac{2(n+1)}{n-1})$ for any $n\geq 2$".
