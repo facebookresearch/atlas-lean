@@ -23,12 +23,14 @@ $$
 
 If $g$ is not in the image, the minimum on the left is positive because $S$ is finite and nonempty. The inequality therefore gives a ball about $g$ missing *every* $f_x$. This proves closedness in $V$, not in the whole space of bounded functions. For a singleton $X$, $f_o=0$ and $V=\{0\}$; for empty $X$ the empty map into $\{0\}$ already has closed image.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md)
 

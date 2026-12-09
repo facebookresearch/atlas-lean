@@ -116197,6 +116197,7 @@
 "MathlibExt.Geometry.Manifold.TubularNeighborhoodWanted.tubular_smoothRetraction": "d7191477eb6c6c7c",
 "MathlibExt.Geometry.MetricCompatibilityShared.IsMetricCompatible": "721ae4bd73615caf",
 "MathlibExt.Geometry.MetricCompatibilityShared.IsMetricCompatible.of_isMetricCompatible": "38ec10cac04b0ed4",
+"MathlibExt.Geometry.MetricSpaceClosedEmbeddingWanted.exists_isometry_closed_range": "190ee6211856510e",
 "MathlibExt.Geometry.MilnorConjectureKirbyProblem515Wanted.milnorFiniteGeneration": "93765815c0803631",
 "MathlibExt.Geometry.MilnorConjectureKirbyProblem515Wanted.milnorFiniteGenerationInSomeDimensionAtLeastSix": "afa6f470e9264ff6",
 "MathlibExt.Geometry.MilnorConjectureKirbyProblem515Wanted.milnorFiniteGenerationInSomeDimensionAtLeastSix_refuted": "6cc8b1ea15729311",
