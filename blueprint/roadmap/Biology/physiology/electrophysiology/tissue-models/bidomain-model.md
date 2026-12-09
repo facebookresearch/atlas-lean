@@ -18,11 +18,11 @@ potentials and by initial data for the transmembrane potential only:
 
 $$u_j = 0 \ \text{ on } (0, T) \times \partial\Omega \quad (j = i, e), \qquad v(0, x) = v_0(x) \ \text{ for } x \in \Omega.$$
 
-A solution is understood in the following weak sense. The potentials $u_i, u_e$ are functions on $Q_T$ with $v = u_i - u_e$ at every point of $Q_T$, the boundary and initial values above holding pointwise. They lie in $L^2(Q_T)$, as do spatial weak gradients $\nabla u_i, \nabla u_e$, and for almost every $t \in (0, T)$ the slices $u_i(t, \cdot)$ and $u_e(t, \cdot)$ belong to $H^1_0(\Omega)$. For every $\psi \in C_c^\infty((-\infty, T))$ and $\varphi \in C_c^\infty(\Omega)$, every term paired below is Lebesgue integrable, and
+A solution is understood in the weak sense of the source's Definition 4.1, in the following form. The potentials $u_i, u_e$ are functions on $\mathbb{R} \times \mathbb{R}^3$ with $v = u_i - u_e$ at every point of $Q_T$, the boundary and initial values above holding pointwise. They lie in $L^2(Q_T)$, as do spatial weak gradients $\nabla u_i, \nabla u_e$, and for almost every $t \in (0, T)$ the slices $u_i(t, \cdot)$ and $u_e(t, \cdot)$ belong to $H^1_0(\Omega)$. The time derivative of $v$ lies in $L^2(0, T; (H^1_0(\Omega))')$: $\partial_t v = f_0 + \operatorname{div} F$ in the sense of distributions on $Q_T$ for some $f_0 \in L^2(Q_T)$ and $F \in L^2(Q_T; \mathbb{R}^3)$. For every $\psi \in C_c^\infty((-\infty, T))$ and $\varphi \in C_c^\infty(\Omega)$, every term paired below is Lebesgue integrable, and
 
 $$\int_{Q_T} \Big(-c_m v\, \psi'(t)\varphi \pm \psi(t)\, M_j \nabla u_j \cdot \nabla\varphi + \psi(t)\, h(t, x, v)\,\varphi - \psi(t)\, I_{\mathrm{app}}\,\varphi\Big)\, dx\, dt = c_m\, \psi(0) \int_\Omega v_0\, \varphi\, dx,$$
 
-with the sign $+$ for $j = i$ and $-$ for $j = e$. No separate initial values or time derivatives of $u_i$ and $u_e$ are required.
+with the sign $+$ for $j = i$ and $-$ for $j = e$. No separate initial values or time derivatives of $u_i$ and $u_e$ are required. The source tests the equations against $\varphi_j \in L^2(0, T; H^1_0(\Omega))$ and states $v(0) = v_0$ in place of the initial term.
 
 The source's standing hypotheses on the data are as follows. $\Omega$ is a bounded open subset of $\mathbb{R}^3$ with
 smooth boundary (the source says "say $C^2$") and $T > 0$. The conductivities satisfy the source's sufficient
@@ -49,4 +49,4 @@ the outer unit normal, could be treated as well; this page uses the Dirichlet co
   model of cardiac tissue", *Networks and Heterogeneous Media* 1(1) (2006), 185–218,
   <https://doi.org/10.3934/nhm.2006.1.185>; published version, Section 1 (pp. 185–186): Eqs. (1)–(3) and the remark
   on Neumann conditions that follows them; Section 3.1 (p. 190): the boundary regularity; Section 3.2 (pp. 191–192):
-  the domain, conditions (22)–(23), Remark 3.2 on the conductivities, and conditions (24)–(26) on $h$ with $p = 2$.
+  the domain, conditions (22)–(23), Remark 3.2 on the conductivities, and conditions (24)–(26) on $h$ with $p = 2$; Section 4 (p. 194): Definition 4.1 (weak solution).
