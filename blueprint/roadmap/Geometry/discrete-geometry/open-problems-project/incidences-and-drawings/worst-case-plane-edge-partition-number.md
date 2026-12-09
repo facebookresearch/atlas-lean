@@ -4,7 +4,7 @@
 
 The drawing on $P$ is fixed before choosing the colors. In geometric thickness of an abstract graph one may instead choose the straight-line drawing to minimize the number of classes. Nor is it required here that a class be connected, acyclic, or spanning. In particular, [a counterexample to plane spanning tree partitions](../../part-04/partitioning-complete-geometric-graphs-into-plan/plane-spanning-tree-partition-refuted.md) does not by itself give the same lower bound for partitions into unrestricted plane subgraphs.
 
-The [convex-position construction](convex-crossing-family-lower-bound.md) forces at least $\lfloor n/2\rfloor$ colors. There is a [sublinear saving from $n$ for arbitrary point sets](sublinear-saving-for-plane-edge-partitions.md), and a [fixed-proportion saving for dense point sets](plane-partitions-for-dense-point-sets/dense-plane-partition-theorem.md). The related question of a bound $cn$ with a single absolute $c<1$ concerns **all** point sets, not only dense sets.
+The [convex-position construction](convex-crossing-family-lower-bound.md) forces at least $\lfloor n/2\rfloor$ colors. There is a [sublinear saving from $n$ for arbitrary point sets](sublinear-plane-edge-partition-proof/sublinear-saving-for-plane-edge-partitions.md), and a [fixed-proportion saving for dense point sets](plane-partitions-for-dense-point-sets/dense-plane-partition-theorem.md). The related question of a bound $cn$ with a single absolute $c<1$ concerns **all** point sets, not only dense sets.
 
 ## Depends on
 
