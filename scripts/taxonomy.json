@@ -28617,6 +28617,7 @@
   "WantedExt/ComputerScience/SigmaLanguageReductionEfficientWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocol Language Reductions"},
   "WantedExt/ComputerScience/SigmaLanguageReductionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
   "WantedExt/ComputerScience/SignPreservationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
+  "WantedExt/ComputerScience/SignedMaskCorrelationMatrixCompositionWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Constructions: Even–Mansour, Feistel and SPN", "folder": "block-cipher-constructions"},
   "WantedExt/ComputerScience/SignedMaskCorrelationMatrixWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Constructions: Even–Mansour, Feistel and SPN", "folder": "block-cipher-constructions"},
   "WantedExt/ComputerScience/SiteReliabilityWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Site reliability at an attained forecast value"},
   "WantedExt/ComputerScience/SizeChangeTerminationWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
