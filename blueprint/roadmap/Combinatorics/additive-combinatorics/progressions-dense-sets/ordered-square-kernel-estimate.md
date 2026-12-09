@@ -8,8 +8,6 @@ $$
 \left|D\!\!\sum_{\substack{\xi\in\mathbb Q/\mathbb Z,\ q(\xi)\le H\\q(\xi)\ \mathrm{squarefree},\ \gcd(q(\xi),D)=1}} g(\xi)\widehat F(-\xi)\widehat J(\xi)\right|\ll H^{-1/3}.
 $$
 
-The ordering makes the model for positive shifts applicable in one direction; the signed kernel itself is supported on actual positive squares. In the application $F$ and $J$ restrict a single square-difference-free set to earlier and later intervals. Normalizing their coefficients by $D/|I_i|$ instead of $1/N$ changes the bound for the sum without the prefactor $D$ to $O(H^{-1/3}DN^2/(|I_1||I_2|))$.
-
 This step follows the argument of a 2026 unrefereed preprint.
 
 ## Depends on

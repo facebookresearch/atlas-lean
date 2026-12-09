@@ -1,12 +1,12 @@
 # Cancellation on good residue assignments
 
-For each $p\in\mathcal P_N$, let $\varepsilon_p\le\mu_p$ be the exceptional submeasure of Proposition 3.1, of mass $\eta_p\le p^{-4}$. For sufficiently large $N$, any square-difference-free $A\subseteq[N]$, and **each** good assignment $s$, put $G_{s_v}=L_{[N],\mathcal P_N,Q}f_{s_v}$. There is an absolute constant $C$ such that
+For each $p\in\mathcal P_N$, let $\varepsilon_p\le\mu_p$ be the exceptional submeasure as defined in the claimed preprint, Prop. 3.1 (p. 8), as on the signed square-difference functional page, of mass $\eta_p\le p^{-4}$. For sufficiently large $N$, any square-difference-free $A\subseteq[N]$, and **each** good assignment $s$, put $G_{s_v}=L_{[N],\mathcal P_N,Q}f_{s_v}$. There is an absolute constant $C$ such that
 
 $$
 \left|\int\prod_{v\in V}G_{s_v}(z_v)\,d\!\bigotimes_{p\in\mathcal P_N}(\mu_p-\varepsilon_p)\right|\le C N^{-\sigma_0}.
 $$
 
-The law here is **not** the full product law. After division by $1-\eta_p$, each nonexceptional factor has a uniform marginal on pairs with strict square increment along a directed cycle edge. Partition $[N]$ into consecutive intervals. If the cycle labels do not all select the same interval, some directed edge goes from an earlier interval to a later one. After truncating the other slots, the ordered kernel estimate bounds that edge. The all-equal interval assignments are bounded separately. Multiplying the normalized bound by $\prod_p(1-\eta_p)\le1$ recovers the displayed submeasure bound. This argument does not require the lifts to be pointwise nonnegative.
+The law here is **not** the full product law.
 
 This step follows the argument of a 2026 unrefereed preprint.
 
