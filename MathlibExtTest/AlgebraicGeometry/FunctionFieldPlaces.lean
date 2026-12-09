@@ -80,7 +80,7 @@ example :
     Submodule.Quotient.mk (p := integralAdele K (RatFunc K) ⊔
       (IsScalarTower.toAlgHom K (RatFunc K) (Adele K (RatFunc K))).toLinearMap.range)
       (Adele.principal K (RatFunc.X : RatFunc K)) = 0 := by
-  refine ⟨fun h ↦ not_mem_inftyValuationSubring K (h (infinityPlace K)), ?_⟩
+  refine ⟨fun h ↦ not_mem_inftyValuationSubring K (mem_integralAdele.mp h (infinityPlace K)), ?_⟩
   apply (Submodule.Quotient.mk_eq_zero _).2
   exact Submodule.mem_sup_right ⟨RatFunc.X, rfl⟩
 
@@ -90,12 +90,13 @@ example :
       ((AlgebraicCurve.curveAdeleEquiv (Adele.principal K (RatFunc.X : RatFunc K))).val
         (AlgebraicCurve.curvePlaceEquiv (infinityPlace K))) ≤ 1 := by
   intro h
+  simp only [AlgebraicCurve.coe_curveAdeleEquiv_apply, Equiv.symm_apply_apply,
+    Adele.principal_apply] at h
   have hp := (AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).adicValuation_le_one_iff.mp h
-  change (RatFunc.X : RatFunc K) = 0 ∨ 0 ≤
-    (AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).ord RatFunc.X at hp
-  exact not_mem_inftyValuationSubring K
-    ((AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).mem_of_ord_nonneg RatFunc.X_ne_zero
-      (hp.resolve_left RatFunc.X_ne_zero))
+  have hm := (AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).mem_of_ord_nonneg
+    RatFunc.X_ne_zero (hp.resolve_left RatFunc.X_ne_zero)
+  rw [AlgebraicCurve.curvePlaceEquiv_toValuationSubring] at hm
+  exact not_mem_inftyValuationSubring K hm
 
 end
 

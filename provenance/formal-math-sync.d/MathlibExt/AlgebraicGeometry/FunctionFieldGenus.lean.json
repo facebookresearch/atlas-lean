@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/AlgebraicGeometry/FunctionFieldGenus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "124c57fe80bef96923ea14936a1452cc92b05642b495b14c16bda108cb5bae2d", "rationale": "Move the integral adeles and base-field algebra out of FaltingsWanted. Realize the scalar tower and the genus as the dimension of the quotient by integral and principal adeles."}
+    {"path": "MathlibExt/AlgebraicGeometry/FunctionFieldGenus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3c0da079877f498d4b6ee00c300fe0a7a181c779257723105564e7eae509899", "rationale": "Move the integral adeles and base-field algebra out of FaltingsWanted, give the coordinatewise membership criterion, and realize the scalar tower and the genus quotient by integral and principal adeles."}
   ]
 }

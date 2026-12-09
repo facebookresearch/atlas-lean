@@ -33,8 +33,11 @@ local notation "ValPlace" =>
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [BundledFunctionField K F]
 
-/-- Identify the proper valuation subalgebras of the function field with the discrete places
-of the algebraic-curve presentation, without extending the base field. -/
+/-- **Places over the chosen field.** For a finite extension `F/K(t)`, send a proper valuation
+`K`-subalgebra to the curve place with the same valuation ring, and conversely forget the proof
+of principality. Both maps use the given `K`.
+
+Source: derived here. -/
 def curvePlaceEquiv : ValPlace K F ≃ AlgebraicCurve.Place K F where
   toFun v := by
     let x := algebraMap (RatFunc K) F RatFunc.X
@@ -54,6 +57,20 @@ def curvePlaceEquiv : ValPlace K F ≃ AlgebraicCurve.Place K F where
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- **Valuation ring of a reindexed place.** For a finite extension `F/K(t)` and a valuation
+place `v`, `(curvePlaceEquiv v).toValuationSubring = v.toValuationSubring`.
+
+Source: derived here. -/
+@[simp] theorem curvePlaceEquiv_toValuationSubring (v : ValPlace K F) :
+    (curvePlaceEquiv v).toValuationSubring = v.toValuationSubring := rfl
+
+/-- **Valuation ring of an inversely reindexed place.** For a finite extension `F/K(t)` and a
+curve place `w`, `(curvePlaceEquiv.symm w).toValuationSubring = w.toValuationSubring`.
+
+Source: derived here. -/
+@[simp] theorem curvePlaceEquiv_symm_toValuationSubring (w : AlgebraicCurve.Place K F) :
+    (curvePlaceEquiv.symm w).toValuationSubring = w.toValuationSubring := rfl
+
 omit [BundledFunctionField K F] in
 private lemma adic_le_one_iff_mem (v : AlgebraicCurve.Place K F) (x : F) :
     v.adicValuation x ≤ 1 ↔ x ∈ v.toValuationSubring := by
@@ -61,8 +78,12 @@ private lemma adic_le_one_iff_mem (v : AlgebraicCurve.Place K F) (x : F) :
   · simp
   · rw [v.adicValuation_le_one_iff, or_iff_right hx, v.mem_iff_ord_nonneg hx]
 
-/-- Reindex the restricted-product adeles as families on curve places. The finite set of poles
-is transported by the same equivalence as the coordinates. -/
+/-- **Adelic reindexing over the chosen field.** For a finite extension `F/K(t)`, this
+`K`-linear equivalence sends a restricted-product adele `a` to the family
+`w ↦ a (curvePlaceEquiv.symm w)` on curve places. Its inverse sends `b` to
+`v ↦ b (curvePlaceEquiv v)`.
+
+Source: derived here. -/
 def curveAdeleEquiv : Adele K F ≃ₗ[K] AlgebraicCurve.adeleSpace K F where
   toFun a := ⟨fun v ↦ a (curvePlaceEquiv.symm v), by
     apply AlgebraicCurve.mem_adeleSpace_iff_finite.mpr
@@ -78,49 +99,80 @@ def curveAdeleEquiv : Adele K F ≃ₗ[K] AlgebraicCurve.adeleSpace K F where
     apply h.subset
     intro v hv hl
     exact hv ((adic_le_one_iff_mem (curvePlaceEquiv v) _).1 hl)⟩
-  left_inv a := by ext v; change a (curvePlaceEquiv.symm (curvePlaceEquiv v)) = a v; simp
-  right_inv a := by ext v; change a.val (curvePlaceEquiv (curvePlaceEquiv.symm v)) = a.val v; simp
+  left_inv a := rfl
+  right_inv a := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Reindexing identifies the integral adeles with the bounded adeles of the zero divisor. -/
-lemma map_integralAdele : (integralAdele K F).map curveAdeleEquiv.toLinearMap =
+/-- **Coordinate of a reindexed adele.** For a finite extension `F/K(t)`, an adele `a`
+and a curve place `w`, the `w`-coordinate of `curveAdeleEquiv a` is `a (curvePlaceEquiv.symm w)`.
+
+Source: derived here. -/
+@[simp] theorem coe_curveAdeleEquiv_apply (a : Adele K F) (w : AlgebraicCurve.Place K F) :
+    (curveAdeleEquiv a : AlgebraicCurve.Place K F → F) w = a (curvePlaceEquiv.symm w) := rfl
+
+/-- **Coordinate of an inversely reindexed adele.** For a finite extension `F/K(t)`, a curve
+adele `a` and a valuation place `v`, the `v`-coordinate of `curveAdeleEquiv.symm a` equals the
+`curvePlaceEquiv v`-coordinate of `a`.
+
+Source: derived here. -/
+@[simp] theorem curveAdeleEquiv_symm_apply (a : adeleSpace K F) (v : ValPlace K F) :
+    (curveAdeleEquiv.symm a) v = (a : AlgebraicCurve.Place K F → F) (curvePlaceEquiv v) := rfl
+
+/-- **Reindexing the integral subspace.** For a finite extension `F/K(t)`, the image of
+`integralAdele K F` under `curveAdeleEquiv` is the inverse image of `adeleBdd 0` under the
+inclusion of `adeleSpace K F` into all families on curve places.
+
+Source: derived here. -/
+lemma map_integralAdele_curveAdeleEquiv : (integralAdele K F).map curveAdeleEquiv.toLinearMap =
     (AlgebraicCurve.adeleBdd (0 : AlgebraicCurve.Divisor K F)).comap
       (AlgebraicCurve.adeleSpace K F).subtype := by
   ext a
-  rw [Submodule.mem_map_equiv]
-  change (∀ v : ValPlace K F, a.val (curvePlaceEquiv v) ∈ v) ↔
-    ∀ v : AlgebraicCurve.Place K F, v.adicValuation (a.val v) ≤ WithZero.exp (0 : ℤ)
-  simp only [WithZero.exp_zero, adic_le_one_iff_mem]
+  rw [Submodule.mem_map_equiv, mem_integralAdele, Submodule.mem_comap, mem_adeleBdd,
+    Submodule.coe_subtype]
+  simp only [curveAdeleEquiv_symm_apply, Finsupp.zero_apply, WithZero.exp_zero, adic_le_one_iff_mem]
   constructor
+  · intro h w
+    have hw : a.val (curvePlaceEquiv (curvePlaceEquiv.symm w)) ∈
+        (curvePlaceEquiv.symm w).toValuationSubring := h (curvePlaceEquiv.symm w)
+    simpa only [Equiv.apply_symm_apply, curvePlaceEquiv_symm_toValuationSubring] using hw
   · intro h v
-    have hv := h (curvePlaceEquiv.symm v)
-    rw [Equiv.apply_symm_apply] at hv
+    have hv := h (curvePlaceEquiv v)
+    rw [curvePlaceEquiv_toValuationSubring] at hv
     exact hv
-  · exact fun h v ↦ h (curvePlaceEquiv v)
 
-/-- The principal adelic subspace maps onto precisely the global diagonal families. -/
-lemma map_principalAdele :
+/-- **Reindexing the principal subspace.** For a finite extension `F/K(t)`, `curveAdeleEquiv`
+sends the range of the `K`-linear map `F → Adele K F` underlying `IsScalarTower.toAlgHom` onto the
+inverse image of the global diagonal `globalSub K F` under the inclusion of `adeleSpace K F`.
+
+Source: derived here. -/
+lemma map_range_toAlgHom_curveAdeleEquiv :
     (IsScalarTower.toAlgHom K F (Adele K F)).toLinearMap.range.map curveAdeleEquiv.toLinearMap =
       (AlgebraicCurve.globalSub K F).comap (AlgebraicCurve.adeleSpace K F).subtype := by
   ext a
-  rw [Submodule.mem_map_equiv]
+  rw [Submodule.mem_map_equiv, Submodule.mem_comap, Submodule.coe_subtype]
   constructor
   · rintro ⟨f, hf⟩
     refine ⟨f, funext fun v ↦ ?_⟩
-    have h := congrArg (fun z : Adele K F ↦ z (curvePlaceEquiv.symm v)) hf
-    change f = a.val (curvePlaceEquiv (curvePlaceEquiv.symm v)) at h
-    simpa using h
+    have h : (Adele.principal K f) (curvePlaceEquiv.symm v) =
+        (curveAdeleEquiv.symm a) (curvePlaceEquiv.symm v) :=
+      congrArg (fun z : Adele K F ↦ z (curvePlaceEquiv.symm v)) hf
+    rw [diagonalHom_apply]
+    simpa only [Adele.principal_apply, curveAdeleEquiv_symm_apply, Equiv.apply_symm_apply] using h
   · rintro ⟨f, hf⟩
-    exact ⟨f, by ext v; exact congrFun hf (curvePlaceEquiv v)⟩
+    refine ⟨f, ?_⟩
+    ext v
+    exact (congrFun hf (curvePlaceEquiv v)).trans (curveAdeleEquiv_symm_apply a v).symm
 
-/-- The LeanEval adelic genus equals the index of specialty of the zero divisor when both use
-the same base field `K`: reindexing identifies the integral and principal subspaces and hence
-the quotients. No assumption that `K` is the full constant field is needed for this comparison. -/
+/-- **Genus as the index at the zero divisor.** For a finite extension `F/K(t)`,
+`genus K F = indexOfSpecialty (0 : Divisor K F)`. Both quotient dimensions are taken over `K`;
+there is no full-constant-field hypothesis.
+
+Source: derived here. -/
 theorem genus_eq_indexOfSpecialty :
     genus K F = AlgebraicCurve.indexOfSpecialty (0 : AlgebraicCurve.Divisor K F) := by
   apply LinearEquiv.finrank_eq
   apply Submodule.Quotient.equiv _ _ curveAdeleEquiv
-  rw [Submodule.map_sup, map_integralAdele, map_principalAdele]
+  rw [Submodule.map_sup, map_integralAdele_curveAdeleEquiv, map_range_toAlgHom_curveAdeleEquiv]
 
 end AlgebraicCurve

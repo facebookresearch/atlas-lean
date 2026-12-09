@@ -53,6 +53,10 @@ open scoped RestrictedProduct
 open RestrictedProduct
 
 set_option linter.dupNamespace false in
+/-- **Base-field algebra on the adeles.** For a field extension `F/K`, the scalar map sends
+`c : K` to the constant adele with value `algebraMap K F c` at every place.
+
+Source: LeanEval, problem `faltings` (revision `38361be`). -/
 instance instAlgebraAdele_1 : Algebra K (Adele K F) where
   __ := RestrictedProduct.instModuleCoeOfSMulMemClass ..
   algebraMap.toFun x := ⟨fun _ ↦ algebraMap K F x, .of_forall fun _ ↦ algebraMap_mem ..⟩
@@ -64,9 +68,11 @@ instance instAlgebraAdele_1 : Algebra K (Adele K F) where
   smul_def' _ _ := by ext; apply Algebra.smul_def
 
 set_option linter.dupNamespace false in
-/-- The scalar tower for the adele algebra, whose algebra map is pinned to the principal
-embedding by `instAlgebraAdele_algebraMap`.
-Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
+/-- **Scalar tower on the adeles.** For a finite extension `F/K(t)`, the base-field action,
+field action and multiplication on `Adele K F` form the tower `K → F → Adele K F`, where the
+second map sends a field element to its principal adele.
+
+Source: LeanEval, problem `faltings` (revision `38361be`). -/
 instance instIsScalarTowerAdele [BundledFunctionField K F] :
     IsScalarTower K F (Adele K F) :=
   .of_algebraMap_eq fun _ ↦ rfl
@@ -75,13 +81,22 @@ set_option linter.dupNamespace false in
 /-- **Integral adeles.** Let $F$ be a field and $K$ a field with $F$ a $K$-algebra. The integral
 adeles $\mathcal{A}_F(0)$ form the $K$-subspace of the adele ring $\mathcal{A}_F$ of $F/K$
 consisting of the adeles $\alpha = (\alpha_P)_P$ whose coordinate $\alpha_P$ lies in the
-valuation ring $\mathcal{O}_P$ of $P$ for every place $P$ of $F/K$. See [Stichtenoth,
-Definition 1.5.3]. -/
+valuation ring $\mathcal{O}_P$ of $P$ for every place $P$ of $F/K$.
+
+Source: Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Definition 1.5.3. -/
 def integralAdele : Submodule K (Adele K F) where
   carrier := {x | ∀ v, x v ∈ v}
   add_mem' h₁ h₂ v := add_mem (h₁ v) (h₂ v)
   zero_mem' _ := zero_mem _
   smul_mem' _ _ h v := v.smul_mem (h v) _
+
+set_option linter.dupNamespace false in
+/-- **Membership in the integral adeles.** For a field extension `F/K`, an adele `x` belongs to
+`integralAdele K F` if and only if `x v ∈ v` at every place `v` of `F/K`.
+
+Source: derived here. -/
+@[simp] theorem mem_integralAdele {K F : Type*} [Field K] [Field F] [Algebra K F]
+    {x : Adele K F} : x ∈ integralAdele K F ↔ ∀ v, x v ∈ v := Iff.rfl
 
 set_option linter.dupNamespace false in
 /-- **Adelic genus over the chosen base field.** For a finite extension $F/K(t)$, take the
@@ -95,7 +110,6 @@ noncomputable def genus [BundledFunctionField K F] : ℕ :=
   Module.finrank K
     (Adele K F ⧸ integralAdele K F ⊔ (IsScalarTower.toAlgHom K F _).toLinearMap.range)
 
-/- The genus is the finrank of the adele class quotient. -/
 set_option linter.dupNamespace false in
 /-- **Adelic dimension formula over the chosen base.** The LeanEval genus of $F/K$ equals the
 $K$-finrank of the adeles modulo the sum of the integral adeles and the principal image of $F$.
