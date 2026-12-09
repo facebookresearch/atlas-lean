@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.ExponentiallyScaledOdds
+public import Domains.Biology.StatisticalGenetics.ExponentiallyScaledOdds
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Data.Fin.VecNotation
 
