@@ -96,8 +96,7 @@ of `dx` is finite with simple zeros, and `dy` is nonzero there. At each such poi
 nonidentity local holomorphic involution fixing that point and preserving `x`, unique as a germ
 among such involutions. The symmetric
 bidifferential `B = ω₀,₂` is holomorphic off the diagonal and has expansion
-`((z₁ - z₂)⁻² + O(1)) dz₁ dz₂`, with holomorphic remainder. The local orders also record quadratic
-ramification and the double zero of `(y - y ∘ σ) dx`.
+`((z₁ - z₂)⁻² + O(1)) dz₁ dz₂`, with holomorphic remainder.
 
 No compactness, connectedness, or nonemptiness is required. The finite values and holomorphic
 representatives of `x` and `y` at ramification points make the differential evaluations precise.
@@ -120,16 +119,10 @@ public def_wanted regularSpectralCurve
           AnalyticAt ℂ (coordinateFunction x e) (e a) ∧
           AnalyticAt ℂ (coordinateFunction y e) (e a) ∧
           meromorphicOrderAt (deriv (coordinateFunction x e)) (e a) = (1 : ℤ) ∧
-          deriv (coordinateFunction y e) (e a) ≠ 0 ∧
-          meromorphicOrderAt (fun z ↦ coordinateFunction x e z -
-            coordinateFunction x e (e a)) (e a) = (2 : ℤ)) ∧
+          deriv (coordinateFunction y e) (e a) ≠ 0) ∧
         (∀ a ∈ ramificationLocus x, ∃ U σ,
           IsLocalGaloisInvolution x a U σ ∧
-          (∀ V τ, IsLocalGaloisInvolution x a V τ → σ =ᶠ[𝓝 a] τ) ∧
-          (∀ e ∈ atlas ℂ S, a ∈ e.source →
-            meromorphicOrderAt (fun z ↦
-              (coordinateFunction y e z - (y (σ (e.symm z))).elim 0 id) *
-                deriv (coordinateFunction x e) z) (e a) = (2 : ℤ))) ∧
+          (∀ V τ, IsLocalGaloisInvolution x a V τ → σ =ᶠ[𝓝 a] τ)) ∧
         IsFundamentalBidifferential B}
 
 end WantedExt.AlgebraicGeometry.EynardOrantinSpectralCurve
