@@ -38,6 +38,7 @@ mutation then comes at rate $N\mu$, $\mu(\tau_m - \sigma_{m-1}) \to 0$ in probab
 ## Depends on
 
 - [Moran model with successive neutral mutations](moran-model-with-successive-neutral-mutations.md)
+- [Waiting Time](waiting-time.md)
 
 ## Proof depends on
 
