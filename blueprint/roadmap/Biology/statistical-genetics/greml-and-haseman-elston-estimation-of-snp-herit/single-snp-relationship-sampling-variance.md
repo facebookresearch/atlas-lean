@@ -12,7 +12,7 @@ $\mathrm{Binomial}(2, p_s)$) and whose allele counts $x_{js}$ and $x_{ks}$ are i
    from above and as $p$ tends to $1$ from below;
 3. at every SNP $s$, the GCTA diagonal estimator of $j$,
 
-   $$\tilde A_{js} = 1 + \frac{x_{js}^2 - (1 + 2p_s)x_{js} + 2p_s^2}{2p_s(1 - p_s)},$$
+    $$\tilde A_{js} = 1 + \frac{x_{js}^2 - (1 + 2p_s)x_{js} + 2p_s^2}{2p_s(1 - p_s)},$$
 
    has mean $1$ and variance $1$;
 4. if the pairs $(x_{js}, x_{ks})$ of different SNPs are pairwise independent, the genetic relationship
