@@ -17,19 +17,21 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # Monotonicity of the Rachford–Rice function
 
 For nonnegative normalized feed fractions and positive equilibrium ratios,
-the declaration `WantedExt.Chemistry.rachford_rice_monotonicity` below gives the
+the declaration `Domains.Chemistry.rachford_rice_monotonicity` below gives the
 derivative and endpoint values of the Rachford–Rice function. If a positive-feed
 component has `K ≠ 1`, then the derivative is negative on `[0, 1]` and the function
-is strictly decreasing on `[0, 1]`. Under this same hypothesis, continuity gives an
-interior root exactly when `g 0 > 0` and `g 1 < 0`, equivalently when both
-`∑ i, z i * K i > 1` and `∑ i, z i / K i > 1`,
-and strict decrease gives uniqueness of roots in `[0, 1]`. The theorem also
+is strictly decreasing on `[0, 1]`. Under this same hypothesis, there is an interior
+root exactly when `g 0 > 0` and `g 1 < 0`, equivalently when both
+`∑ i, z i * K i > 1` and `∑ i, z i / K i > 1`: continuity, through
+`intermediate_value_Ioo'`, gives the 'if' direction, and strict decrease, comparing
+`g β = 0` with `g 0` and `g 1`, gives the 'only if' direction. Strict decrease also gives
+uniqueness of roots in `[0, 1]`. The theorem also
 characterizes endpoint roots. If every positive-feed component has `K = 1`, the
 function vanishes for every real argument.
 
 ## Main results
 
-- `WantedExt.Chemistry.rachford_rice_monotonicity`: endpoint values and derivatives
+- `Domains.Chemistry.rachford_rice_monotonicity`: endpoint values and derivatives
   on `[0, 1]`; strict decrease on `[0, 1]`, interior-root criteria and root uniqueness
   under `∃ i, 0 < z i ∧ K i ≠ 1`; endpoint-root criteria (unconditionally); vanishing
   for every real argument when every positive-feed component has `K = 1`.
