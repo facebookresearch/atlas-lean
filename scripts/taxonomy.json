@@ -28864,7 +28864,7 @@
   "WantedExt/GraphTheory/FlowPolynomialRealRootsOpenGardenProblem135Wanted": {"to": "GraphTheory/matchings-and-flows", "title": "Flow polynomials"},
   "WantedExt/GraphTheory/ForbiddenSubgraphCountErdosProblem59Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Counting H-free graphs"},
   "WantedExt/GraphTheory/FordFulkersonIrrationalNonconvergenceWanted": {"to": "GraphTheory/matchings-and-flows", "title": "T-joins, dijoins, arborescences, and multicommodity flows", "folder": "t-joins-dijoins-and-network-flows"},
-  "WantedExt/GraphTheory/FordFulkersonTerminationWanted": {"to": "GraphTheory/matchings-and-flows", "title": "T-joins, dijoins, arborescences, and multicommodity flows"},
+  "MathlibExt/GraphTheory/FordFulkersonTermination": {"to": "GraphTheory/matchings-and-flows", "title": "T-joins, dijoins, arborescences, and multicommodity flows"},
   "WantedExt/GraphTheory/FourCycleExtremalAsymptoticErdosProblem765Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Four-cycle-free graphs"},
   "WantedExt/GraphTheory/GirthCycleLengthsErdosProblem752Wanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Cycle lengths and circumference"},
   "WantedExt/GraphTheory/HypercubeHexagonFreeErdosProblem666Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán problems in the hypercube"},
