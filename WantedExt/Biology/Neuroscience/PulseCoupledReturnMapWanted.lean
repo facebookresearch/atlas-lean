@@ -39,12 +39,12 @@ def noAbsorptionSet {N K : ℕ} (f g : ℝ → ℝ) (s : ℕ → ℝ)
 hypotheses (`StateFunction`), and let the group pulse strengths satisfy `s k > 0` for every
 group size `k ≥ 1`. Fix a partition of the `N` oscillators into `K ≥ 2` classes, given by a
 surjective `part : Fin N → Fin K` (surjectivity says every class is nonempty), and one class
-`c₀` of it. Let `Z = firingSection part c₀` be the set of configurations whose groups are
-exactly these classes and whose oscillators in `c₀` have phase `0` (so the other `K - 1` groups
-have phases in `(0, 1)`, pairwise distinct). Let `D = noAbsorptionSet f g s part c₀` be the set
-of `φ ∈ Z` such that each of the next `K` firings still has `K` groups, that is, no absorption
-occurs. Then the return map `R = returnMap f g s K = fire^[K]` maps `D` into `Z` (each group
-fires once, `c₀` last), and `R` is injective on `D`.
+`c₀` of it. Let `Z = firingSection part c₀` be the set of configurations in which the
+oscillators of `c₀` have phase `0`, the other oscillators have phases in `(0, 1)`, and two
+oscillators have the same phase exactly when they are in the same class. Let
+`D = noAbsorptionSet f g s part c₀` be the set of `φ ∈ Z` such that each of `fire^[1] φ`, …,
+`fire^[K] φ` takes exactly `K` distinct phase values. Then the return map
+`R = returnMap f g s K = fire^[K]` maps `D` into `Z`, and `R` is injective on `D`.
 
 Source: R. E. Mirollo and S. H. Strogatz, "Synchronization of pulse-coupled biological
 oscillators", SIAM J. Appl. Math. 50 (1990) 1645–1662, Sections 3.1–3.2 and 3.5, the return map
