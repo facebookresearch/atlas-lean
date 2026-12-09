@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CovariancePlasticity
+import Domains.Biology.Neuroscience.CovariancePlasticity
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -22,10 +22,14 @@ bounds for perturbations of each equilibrium.
 
 ## Main results
 
-* `DomainsTest.Biology.CovariancePlasticity.diagonal_top` verifies the simple top eigenvector.
-* `DomainsTest.Biology.CovariancePlasticity.positive_projection` tests convergence to `(1, 0)`.
-* `DomainsTest.Biology.CovariancePlasticity.negative_projection` tests convergence to `(-1, 0)`.
-* `DomainsTest.Biology.CovariancePlasticity.perturbation_decay` tests both local estimates.
+* `DomainsTest.Biology.Neuroscience.CovariancePlasticity.diagonal_top` verifies the simple top
+  eigenvector.
+* `DomainsTest.Biology.Neuroscience.CovariancePlasticity.positive_projection` tests convergence to
+  `(1, 0)`.
+* `DomainsTest.Biology.Neuroscience.CovariancePlasticity.negative_projection` tests convergence to
+  `(-1, 0)`.
+* `DomainsTest.Biology.Neuroscience.CovariancePlasticity.perturbation_decay` tests both local
+  estimates.
 
 Sources: T. J. Sejnowski, "Storing covariance with nonlinearly interacting neurons",
 J. Math. Biol. 4 (1977), 303–321, https://doi.org/10.1007/BF00275079;
@@ -35,7 +39,7 @@ P. Dayan and L. F. Abbott, Theoretical Neuroscience (2001), Ch. 8, §8.2,
 https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/.
 -/
 
-namespace DomainsTest.Biology.CovariancePlasticity
+namespace DomainsTest.Biology.Neuroscience.CovariancePlasticity
 
 open MeasureTheory Matrix Filter Topology
 open WantedExt.Biology.CovariancePlasticityWanted
@@ -138,4 +142,4 @@ private theorem perturbation_decay {Ω : Type*} [MeasurableSpace Ω]
       ext i; fin_cases i <;> simp
     simpa only [hinit, hn, he] using (hd w hw).2 (by simpa only [hinit, hn] using hε) t ht
 
-end DomainsTest.Biology.CovariancePlasticity
+end DomainsTest.Biology.Neuroscience.CovariancePlasticity
