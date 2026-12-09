@@ -4,7 +4,7 @@ Let $N \ge 2$, and for $f : \Omega_h \to \mathbb{R}$ and $g : \Gamma_h \to \math
 
 $$\max_{\bar\Omega_h} |u_h| \le \frac18 \max_{\Omega_h} |f| + \max_{\Gamma_h} |g| .$$
 
-The bound is uniform in $h$, so the solution map $(f, g) \mapsto u_h$ is bounded in the maximum norm independently of the mesh. The comparison function $\varphi(x) = \tfrac14\bigl[(x_1 - \tfrac12)^2 + (x_2 - \tfrac12)^2\bigr]$ satisfies $\Delta_h \varphi = 1$ and $0 \le \varphi \le \tfrac18$, and the [discrete maximum principle](discrete-maximum-principle-for-the-five-point-laplacian.md) applied to $\pm u_h + \|f\|_\infty \varphi$ gives the estimate.
+The bound is uniform in $h$, so the solution map $(f, g) \mapsto u_h$ is bounded in the maximum norm independently of the mesh. The comparison function $\varphi(x) = \tfrac14\bigl[(x_1 - \tfrac12)^2 + (x_2 - \tfrac12)^2\bigr]$ satisfies $\Delta_h \varphi = 1$ and $0 \le \varphi \le \tfrac18$, and the [discrete maximum principle](discrete-maximum-principle-five-point-laplacian.md) applied to $\pm u_h + \|f\|_\infty \varphi$ gives the estimate.
 
 ## Depends on
 
@@ -12,7 +12,8 @@ The bound is uniform in $h$, so the solution map $(f, g) \mapsto u_h$ is bounded
 
 ## Proof depends on
 
-- [Discrete maximum principle for the five-point Laplacian](discrete-maximum-principle-for-the-five-point-laplacian.md)
+- [Discrete maximum principle, five-point Laplacian](discrete-maximum-principle-five-point-laplacian.md)
+- [Unique solvability, five-point Dirichlet problem](unique-solvability-five-point-dirichlet-problem.md)
 
 ## Sources
 
