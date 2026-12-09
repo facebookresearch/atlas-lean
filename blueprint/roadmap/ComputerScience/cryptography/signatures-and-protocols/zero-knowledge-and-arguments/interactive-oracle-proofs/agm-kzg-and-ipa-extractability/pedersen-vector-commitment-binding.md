@@ -10,16 +10,14 @@ $$
 
 **Lemma.** Under the discrete logarithm assumption in $\mathbb{G}$, Pedersen vector commitments are computationally binding: every probabilistic polynomial-time adversary outputs two distinct openings $(\vec{a}, r) \ne (\vec{a}', r')$ with $\mathsf{Com}(\vec{a}; r) = \mathsf{Com}(\vec{a}'; r')$ with negligible probability.
 
-## Proof sketch
+## Expansion
 
-Two distinct openings of one commitment give a nontrivial discrete-logarithm relation among $(g_1, \dots, g_n, h)$, and finding such a relation is as hard as computing discrete logarithms (Bootle et al., Sections 2.1–2.2).
-
-## Depends on
+Statement prerequisites:
 
 - [Pedersen commitment value](../../../commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/commit-value.md)
 - [Discrete-logarithm advantage](../../../../public-key/hardness-assumptions/dlog-advantage.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pedersen commitment value](../../../commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/commit-value.md)
 - [Computational binding of Pedersen commitments from the discrete logarithm](../../../commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/binding-advantage-le.md)

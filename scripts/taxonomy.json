@@ -28647,6 +28647,7 @@
   "WantedExt/ComputerScience/ParsingExpressionGrammarsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Lexing and parsing"},
   "WantedExt/ComputerScience/PartiallyPersistentLinkedStructuresWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Advanced data structures"},
   "WantedExt/ComputerScience/PatternAvoidanceWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Pattern-Avoiding Access in Binary Search Trees", "folder": "pattern-avoiding-bst-access"},
+  "WantedExt/ComputerScience/PedersenVectorBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/PerTokenPerplexityWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
   "WantedExt/ComputerScience/PermutationInvariantLearnersWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "WantedExt/ComputerScience/PivotalCoalitionsWanted": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
