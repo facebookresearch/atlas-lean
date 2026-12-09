@@ -27,7 +27,7 @@ public import MathlibExt.GroupTheory.TDLCEmbeddingCompactlyGeneratedOWR14298004P
 Source: Open problems on TDLC-groups (I. Leary and I. Castellano), in Mini-Workshop: Homological
 aspects of TDLC-groups, Oberwolfach Reports 20 (2023), no. 55, p. 3135, Question 5, DOI
 10.4171/OWR/2023/55. UnsolvedMath record UM-30005706 (`OWR-14298004-014`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A TDLC group is a totally disconnected locally compact topological group; compactly generated means
 generated as a group by a compact subset. An embedding is a continuous injective homomorphism with

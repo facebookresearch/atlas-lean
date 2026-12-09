@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/FibonacciHeap/DecreaseKey.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "55c8b5425c41079f180bfe0a8b5c0b17fc1a4099315df9cc2ebe2a8486e20cb8", "rationale": "Record the ATLAS-side changes already merged in fe958fe9484462f202f86e975aaff8dd18a5d407 (CSLibExt/Algorithms: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "642968b72b16f63df7c240a1fe98202d202db2bdb9ffd49ff89f63f4e376616c"}
+  ]
+}

@@ -11,9 +11,10 @@ Theorems/
 Thm_Polynomial_shellRecurrent_finsum_line_of_separatedRational_of_shellRecurrence.lean
 from Fermat's Last Theorem in Lean 4, revision
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC. Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Apache License, Version 2.0.
 The published source names no individual author. Applications and boundary
-proofs here are new, not copied from another candidate or diagnostic reviewer.
+proofs here are new.
 -/
 module
 
