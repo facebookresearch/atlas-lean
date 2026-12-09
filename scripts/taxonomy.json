@@ -31395,6 +31395,7 @@
   "WantedExt/GroupTheory/CompactGroupElementarySylowComplementKourovka3Problem58Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Complements in profinite groups"},
   "WantedExt/GroupTheory/CompactPGroupFiniteCentralizersKourovka9Problem34Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Compact periodic groups"},
   "WantedExt/GroupTheory/CompactPeriodicLocallyFiniteKourovka3Problem41Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Compact periodic groups"},
+  "WantedExt/GroupTheory/CompleteGroupWanted": {"to": "GroupTheory/automorphisms", "title": "Inner automorphisms and characteristic subgroups"},
   "WantedExt/GroupTheory/CongruenceKernelFreeProfiniteKourovka3Problem40Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Congruence kernel of SL(2, Z)"},
   "WantedExt/GroupTheory/ConjugacyClassPElementsPGroupKourovka5Problem32Wanted": {"to": "GroupTheory/conjugacy-classes", "title": "Conjugacy classes of p-elements"},
   "WantedExt/GroupTheory/ConjugacySeparableTwoGeneratorEmbeddingKourovka8Problem71Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Conjugacy separability"},

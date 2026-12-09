@@ -1,8 +1,10 @@
 # Complete group
 
-A group $G$ is *complete* if the conjugation homomorphism $G \to \operatorname{Aut}(G)$, $g \mapsto i_g$ with $i_g(h) = g h g^{-1}$, is an isomorphism. Since its kernel is the center, $G$ is complete exactly when $Z(G) = 1$ and every automorphism of $G$ is inner.
+A group `$G$` is _complete_ if the conjugation homomorphism `$G \to \operatorname{Aut}(G)$`, `$g \mapsto i_g$` with `$i_g(h) = g h g^{-1}$`, is an isomorphism. Since its kernel is the center, `$G$` is complete exactly when `$Z(G) = 1$` and every automorphism of `$G$` is inner.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kernel of a homomorphism from a group](../../group-basics/group-homomorphism-kernel.md), for the kernel of conjugation
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the defining isomorphism
@@ -11,7 +13,7 @@ A group $G$ is *complete* if the conjugation homomorphism $G \to \operatorname{A
 - [Automorphism group](automorphism-group.md), for $\operatorname{Aut}(G)$
 - [Center of a group](../../group-basics/group-center.md), for $Z(G)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [The inner automorphism group is isomorphic to the quotient by the center](the-inner-automorphism-group-is-the-quotient-by-the-center.md), for the reformulation through the center
 
