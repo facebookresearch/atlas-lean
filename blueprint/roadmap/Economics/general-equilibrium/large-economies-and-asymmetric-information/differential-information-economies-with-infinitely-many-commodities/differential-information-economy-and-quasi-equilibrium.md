@@ -16,14 +16,6 @@ An *allocation* is a list $(x_i)_{i \in I}$ with $x_i \in X_i$. It is *feasible*
 
 Feasibility requires exact market clearing, with no free disposal, and the price functional is not required to be positive; Pareto optimality is relative to the given information structure.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. Podczeck and N. C. Yannelis, "Equilibrium theory with asymmetric information and with infinitely many commodities", *Journal of Economic Theory* 141:152–183, 2008, <https://doi.org/10.1016/j.jet.2007.09.011>: Section 2 (ordered spaces, Riesz spaces, order ideals, quasi-interior points) and Section 3 (the differential information economy, allocations, quasi-equilibrium and equilibrium, assumptions (A1)–(A7) and Theorem 1).
