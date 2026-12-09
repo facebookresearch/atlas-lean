@@ -14,14 +14,6 @@ When $\sigma > 1$, the endpoint pair $P_\sigma = (2, \frac{2\sigma}{\sigma - 1})
 - **Wave admissible** ($\sigma = (d-1)/2$, $d \ge 2$): $\frac{2}{q} + \frac{d-1}{r} \le \frac{d-1}{2}$ with $(q, r, d) \neq (2, \infty, 3)$;
 - **Sharp Airy admissible** ($\sigma = 1/3$): $\frac{3}{q} + \frac{1}{r} = \frac{1}{2}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Keel and T. Tao, *Endpoint Strichartz estimates*, Amer. J. Math. 120(5) (1998), 955–980, §1, (1.4), [DOI: 10.1353/ajm.1998.0039](https://doi.org/10.1353/ajm.1998.0039).
