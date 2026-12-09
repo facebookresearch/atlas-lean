@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TriangularStripTilings.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c02cf57833b392bbdc5dcaafa0ec50f1613294b3418edc533967522f76cff26b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a4a98229e846e3f524d8d0dc9de33d837f23b2f207b86c166b837c2e4907becb"}
+  ]
+}
