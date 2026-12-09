@@ -4,7 +4,10 @@ There are a nonempty finite family $\mathcal F$ of connected bipartite cyclic gr
 
 ## Depends on
 
-- [Extremal number and compactness of a forbidden family](extremal-number-of-a-forbidden-family.md)
+- [Extremal number for one forbidden graph](../extremal-number-for-one-forbidden-graph.md)
+- [The family extremal number on labelled hosts](labelled-family-extremal-number.md)
+- [Cyclic forbidden families](cyclic-forbidden-families.md)
+- [Compact forbidden families](compact-forbidden-families.md)
 
 ## Proof depends on
 
@@ -17,4 +20,5 @@ Take sixteenth roots of the extremal-number upper bound using nonnegativity, and
 ## Sources
 
 - [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 10](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)
-- [Pinned source: `compactnessCounterexample_bigO`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L72-L85)
+- [Pinned statement: `compactnessCounterexample_bigO`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L72-L85)
+- [Proof of `compactnessCounterexample_bigO`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L9348-L9371)
