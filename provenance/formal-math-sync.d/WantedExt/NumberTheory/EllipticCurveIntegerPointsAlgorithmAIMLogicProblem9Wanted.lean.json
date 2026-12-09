@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/EllipticCurveIntegerPointsAlgorithmAIMLogicProblem9Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59d4caa9244367ef48356a30c312b927eea04f38d8e02383ae996cec5c6abe3d", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "35278ad08517ee96018c4f229972b23f3c870cd9e4b9d9edb42771cb50f50f6f"}
+  ]
+}

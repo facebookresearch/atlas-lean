@@ -9,7 +9,6 @@
 - [Family-history risk with competing risks](family-history-risk-with-competing-risks/README.md)
 - [Genetic susceptibility from twin concordance](genetic-susceptibility-from-twin-concordance/README.md)
 - [Familial relative risk explained under a log-additive model](familial-relative-risk-explained-under-a-log-additive-model.md)
-- [Proportion of familial relative risk explained by a set of variants](proportion-explained.md)
 - [Bias correction, sign and selection of the proportion of familial relative risk explained](familial-relative-risk-proportion-explai.md)
 - [Log-risk score variance and log recurrence-risk ratio behind the proportion explained](familial-relative-risk-proportion-explai-2.md)
 - [Genotype law of two relatives sharing alleles identical by descent](ibd-pair-law.md)

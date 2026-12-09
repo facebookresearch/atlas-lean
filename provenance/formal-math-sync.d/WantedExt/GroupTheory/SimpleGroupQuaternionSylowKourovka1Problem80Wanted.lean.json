@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SimpleGroupQuaternionSylowKourovka1Problem80Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d0293bd133fea7d615c196fd4d741468daaac9b2b1040da81204d99880f35d81", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ae63b2f3e3e10039e839720c35061f407c9f46090b77b0f876bfa9449f87e472"}
+  ]
+}

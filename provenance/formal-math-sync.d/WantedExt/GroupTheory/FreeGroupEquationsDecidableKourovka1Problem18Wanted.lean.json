@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeGroupEquationsDecidableKourovka1Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "698eda3531d24f6d4383ec9d2e4f7778b8c72e0c84a29008e8507d49c35ca5b0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2f9ee05c8208a2a81606b36c3e78b6be5c8388742796ed0408c6c7728a000dcd"}
+  ]
+}

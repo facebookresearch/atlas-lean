@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.TotientPreimageRatioErdosProblem694Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #694, https://www.erdosproblems.com/694 (status SOLVED
-(LEAN)). UnsolvedMath record UM-00002263 (`EP-694`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00002263 (`EP-694`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The preimage `φ⁻¹(n)` is finite and nonempty for the admissible `n ≥ 1`, so `sSup`/`sInf` are its
 largest and smallest elements; the maximum over `1 ≤ n ≤ x` is the `sSup` of a finite nonempty set

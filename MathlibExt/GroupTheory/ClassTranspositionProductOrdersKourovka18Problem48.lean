@@ -33,7 +33,7 @@ the definition, see 17.57.)
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.48 (S. Kohl). UnsolvedMath record
-UM-00701477 (`KOU-18.48`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701477 (`KOU-18.48`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Kourovka 17.57: for `0 ≤ r < m` let `r(m) = {r + k m | k ∈ ℤ}`; for disjoint `r₁(m₁)`, `r₂(m₂)` the
 class transposition `τ_{r₁(m₁), r₂(m₂)}` interchanges `r₁ + k m₁` and `r₂ + k m₂` for each `k ∈ ℤ`
@@ -756,9 +756,9 @@ private theorem TranspositionPair.order_dvd_factorial (P : TranspositionPair)
   simpa only [IsPeriodicPt, IsFixedPt, f, Equiv.Perm.iterate_eq_pow] using h
 
 /--
-**Products of two class transpositions have only finitely many orders.** The claim of Kourovka
-Problem 18.48 holds: the set of positive integers $k$ such that $\sigma\tau$ has order $k$ for some
-class transpositions $\sigma$ and $\tau$ of $\mathbb{Z}$ is finite.
+**Finitely many orders of products of two class transpositions of $\mathbb{Z}$, as a statement.**
+The claim of Kourovka Problem 18.48 holds: the set of positive integers $k$ such that $\sigma\tau$
+has order $k$ for some class transpositions $\sigma$ and $\tau$ of $\mathbb{Z}$ is finite.
 
 Iskra (2026), accepted in the Kourovka Notebook (21st issue), proves that every finite order of a
 product of two class transpositions divides $840$.

@@ -24,11 +24,13 @@ has the exact form of the averaged Oja flow for $C$. If $C$ has a simple strictl
 
 **Derivation.** Because $v - \bar{v} = w^\top(u - \bar{u})$ has zero mean, $\mathbb{E}[(v - \bar{v})\bar{u}] = 0$, so subtracting the mean from either $v$ alone or both $v$ and $u$ yields the identical drift $C w$. Rescaling time by $\tilde{t} = t / \tau_w$ reduces the normalized flow directly to the averaged Oja equation on the positive semidefinite matrix $C$, to which the Oja convergence and exponential-stability theorems apply verbatim.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
 - [Convergence of the averaged Oja rule](../../../../convergence-of-oja-s-principal-component-rule/tendsto-oja.md)

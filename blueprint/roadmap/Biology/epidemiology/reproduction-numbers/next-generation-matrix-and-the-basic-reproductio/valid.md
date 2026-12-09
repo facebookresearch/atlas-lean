@@ -1,4 +1,4 @@
-# Admissible parameters
+# Admissible parameters of the leaky-vaccine model
 
 `Λ, μ > 0`, `0 ≤ ρ, η, ϕ ≤ 1`, `0 ≤ φ ≤ ω`, and every other
 rate and modification parameter nonnegative.
