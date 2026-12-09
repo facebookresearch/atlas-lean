@@ -1,6 +1,6 @@
 # Adjacent large faces cannot both have first charge seven
 
-Consider the parity embedding in the real projective plane in the proof of the triangle-free thrackle bound, after reduction to a $2$-connected graph on more than three vertices. Unless the graph has $12$ vertices and $14$ edges, two distinct faces of size at least $8$ sharing an edge cannot both have first charge exactly $7$.
+Let $G$ be a $2$-connected, triangle-free finite simple graph on $n>3$ vertices with a topological thrackle drawing. Fix a parity embedding of $G$ in the real projective plane and assign each face its first charge. Unless $G$ has $12$ vertices and $14$ edges, two distinct faces of size at least $8$ sharing an edge cannot both have first charge exactly $7$.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Record the forbidden configurations used by the proof (a $4$-cycle and two $6$-c
 
 ## Sources
 
-- R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §3, reduction in the proof of Lemma 2, p. 162, and Proposition 2 and its proof, p. 163.
+- R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §3, Proposition 2 and its proof, p. 163. The setting is the triangle-free thrackle in Lemma 2, after the $2$-connectivity reduction and choice of embedding on p. 162.
