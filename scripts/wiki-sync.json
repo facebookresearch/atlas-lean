@@ -192142,6 +192142,7 @@
 "WantedExt.Biology.GammaGompertzMakehamWanted.marginalHazard": "17c24ca966ee7d8a",
 "WantedExt.Biology.GastricMotilityCouplingWanted.chainNeighbours": "4413a376eccb078a",
 "WantedExt.Biology.GastricMotilityCouplingWanted.electricalAndSecondMessengerCoupling": "836b88e7e04cdd4a",
+"WantedExt.Biology.GaussianCueCombinationWanted.maximum_likelihood_gaussian_cue_combination": "ce0ec1129657629c",
 "WantedExt.Biology.GaussianDataFissionWanted.gaussian_data_fission": "dfe6ab54dfb76501",
 "WantedExt.Biology.GaussianDataFissionWanted.pseudoTrain": "bf246ddc58bff531",
 "WantedExt.Biology.GaussianDataFissionWanted.pseudoTune": "0bc37efa1df27c18",
