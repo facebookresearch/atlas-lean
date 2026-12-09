@@ -218,8 +218,8 @@ private theorem seq_not_normable : ¬ AdmitsBanachNorm Seq := by
   exact (mem_ball_zero_iff.mp hlt).ne hunit
 
 /--
-**Negative answer to Scottish Book Problem 15.1.** The Mazur–Orlicz claim of Problem 15.1 is
-false: there is a real vector space $E$ with a topology that is of type (F) and contains a
+**Negation of Scottish Book Problem 15.1, as a statement.** The Mazur–Orlicz claim of Problem 15.1
+is false: there is a real vector space $E$ with a topology that is of type (F) and contains a
 bounded sphere, but is not of type (B).
 
 Source: S. Mazur and

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ConjugacyClassPElementsPGroupKourovka5Problem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "418c4945bf31ddf292b2325697361937d8e0285ac51b34c41088fd20a3e443e5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1acf944921bca34d4f547ac3517dade4cb11bc7d87628e038aedb7633948bdfc"}
+  ]
+}
