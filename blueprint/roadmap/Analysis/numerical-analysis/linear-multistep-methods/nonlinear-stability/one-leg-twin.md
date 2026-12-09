@@ -6,7 +6,9 @@ $$\rho(E) y_n = h\, s\, f\big(\sigma(E) y_n / s\big), \qquad\text{which for } \s
 
 Its step equation contains a single evaluation point for $f$, and it does not change when the multistep equation is multiplied by a nonzero constant. For example, the one-leg twin of the trapezium rule is the implicit midpoint rule $y_{n+1} - y_n = h f(\tfrac12(y_{n+1} + y_n))$, also when the trapezium rule is written $2(y_{n+1} - y_n) = h(f(y_n) + f(y_{n+1}))$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear multistep method](../linear-multistep-method.md)
 

@@ -14,27 +14,18 @@ $$\dot x = A_cx - B_c\,g(C_cx) + l,\qquad A_c = \begin{pmatrix}A & 0\\ D & C\end
 
 where $A = \operatorname{diag}(-k_{m_i})$, $C = \operatorname{diag}(-k_{p_j})$, $D$ holds the translation constants, $B_{ij}\in\{0, -\alpha_{ij}, \alpha_{ij}\}$ encodes no regulation, activation ($+\alpha_{ij}g$ requires $B_{ij} = -\alpha_{ij}$) or repression ($\alpha_{ij} - \alpha_{ij}g$ requires $B_{ij} = \alpha_{ij}$), and $l$ collects the constant parts $\alpha_{ij}$ of repressor terms.
 
-**Sector condition.** For $H \ge 1$, $g$ is increasing with $0 \le g' \le \gamma$ on $[0,\infty)$ for a constant $\gamma$, so componentwise $0 \le \big(g(p+e) - g(p)\big)e \le \gamma e^2$ and $\lvert g(p+e) - g(p)\rvert \le \gamma\lvert e\rvert$.
+**Theorem (small-gain criterion).** Let all $k_{m_i}, k_{p_j} > 0$, all $\alpha_{ij} \ge 0$, all entries of $D$ be $\ge 0$, $\beta > 0$ and the real Hill coefficient $H \ge 1$. Let $\gamma$ be a constant with $0 \le \big(g(p+e) - g(p)\big)e \le \gamma e^2$ and $\lvert g(p+e) - g(p)\rvert \le \gamma\lvert e\rvert$ whenever $p \ge 0$ and $p + e \ge 0$, and let $x^\ast \in \mathbb{R}^{n+m}_{\ge0}$ be an equilibrium. Then:
 
-**State space.** Concentrations are nonnegative, and the sector condition holds only there. Assume all $\alpha_{ij} \ge 0$ and all translation constants (the entries of $D$) $\ge 0$. Then the closed nonnegative orthant $\mathbb{R}^{n+m}_{\ge0}$ is forward invariant: every regulation term $b_{ij}(p_j)$ lies in $[0,\alpha_{ij}]$ for $p_j \ge 0$, so $\dot m_i \ge 0$ when $m_i = 0$, and $\dot p_j \ge 0$ when $p_j = 0$ and $m \ge 0$.
+1. $\gamma > 0$ and $A_c$ is Hurwitz.
+2. The closed nonnegative orthant $\mathbb{R}^{n+m}_{\ge0}$ is forward invariant: every solution defined for all $t \ge 0$ with $x(0) \in \mathbb{R}^{n+m}_{\ge0}$ stays in it.
+3. There is a symmetric positive definite $P$ with $A_c^{\mathsf T}P + PA_c + PB_cB_c^{\mathsf T}P + \gamma^2 C_c^{\mathsf T}C_c \prec 0$ if and only if $\sup_\omega\lVert G(i\omega)\rVert_2 < 1/\gamma$, where $G(s) = C_c(sI - A_c)^{-1}B_c$ and $\lVert\cdot\rVert_2$ is the induced Euclidean norm (the bounded-real lemma).
+4. If these equivalent conditions hold, $x^\ast$ is globally exponentially stable relative to the orthant: there are $K, c > 0$ with $\lVert x(t) - x^\ast\rVert \le K e^{-ct}\lVert x(0) - x^\ast\rVert$ for all $t \ge 0$ and every solution defined for all $t \ge 0$ with $x(0) \in \mathbb{R}^{n+m}_{\ge0}$, and $x^\ast$ is the only equilibrium in the orthant.
 
-**Theorem (small-gain criterion).** Let all $k_{m_i}, k_{p_j} > 0$, $\alpha_{ij} \ge 0$, $D \ge 0$ entrywise, $H \ge 1$, and let $x^\ast \in \mathbb{R}^{n+m}_{\ge0}$ be an equilibrium. If there is a symmetric positive definite $P$ with
+The page assumes one sector constant $\gamma$ for $g$ on $[0,\infty)$ and states nothing about the existence of solutions.
 
-$$A_c^{\mathsf T}P + PA_c + PB_cB_c^{\mathsf T}P + \gamma^2 C_c^{\mathsf T}C_c \prec 0$$
+## Remarks
 
-(by the bounded-real lemma, equivalently $\sup_\omega\lVert G(i\omega)\rVert < 1/\gamma$ for $G(s) = C_c(sI - A_c)^{-1}B_c$, $A_c$ being Hurwitz), then $x^\ast$ is globally exponentially stable relative to the nonnegative orthant: there are $K, c > 0$ with $\lVert x(t) - x^\ast\rVert \le K e^{-ct}\lVert x(0) - x^\ast\rVert$ for every solution with $x(0) \in \mathbb{R}^{n+m}_{\ge0}$. In particular $x^\ast$ is the only equilibrium in the orthant.
-
-The conclusion does not extend to the whole state space, where the slope bound of the sector condition fails. For one gene with $H = \beta = 1$, unit decay and translation constants and an activation coefficient $1/2$, the system is $\dot m = -m + p/(2(1+p))$, $\dot p = m - p$; $P = \operatorname{diag}(2, 1)$ satisfies the strict inequality with $\gamma = 1$, and $(0,0)$ is the equilibrium in the orthant, but $(-1/2, -1/2)$ is a second equilibrium outside it.
-
-The source states instead a passivity criterion (its Lemma 1: $G$ strictly positive real, $PA_c + A_c^{\mathsf T}P = -Q$ and $PB_c = C_c^{\mathsf T}$). Its hypotheses can never hold for this model: $C_cB_c = 0$, so $PB_c = C_c^{\mathsf T}$ would give $B_c^{\mathsf T}PB_c = 0$, hence $B_c = 0$ and $C_c = 0$; equivalently $G(s) = (sI - C)^{-1}D(sI - A)^{-1}B$ has relative degree two and is never positive real.
-
-## Expansion
-
-Along a solution in the orthant, $C_cx$ and $C_cx^\ast$ are nonnegative, so the sector condition applies. With $e = x - x^\ast$ the error obeys $\dot e = A_ce - B_c\varphi$, $\varphi = g(C_ce + C_cx^\ast) - g(C_cx^\ast)$, with $\lVert\varphi\rVert \le \gamma\lVert C_ce\rVert$. For $V(e) = e^{\mathsf T}Pe$,
-
-$$\dot V = e^{\mathsf T}(A_c^{\mathsf T}P + PA_c)e - 2e^{\mathsf T}PB_c\varphi \le e^{\mathsf T}(A_c^{\mathsf T}P + PA_c + PB_cB_c^{\mathsf T}P)e + \lVert\varphi\rVert^2 \le e^{\mathsf T}\big(A_c^{\mathsf T}P + PA_c + PB_cB_c^{\mathsf T}P + \gamma^2C_c^{\mathsf T}C_c\big)e,$$
-
-which is at most $-c\lVert e\rVert^2$ for some $c > 0$, giving exponential decay of $V$. Stability so holds for every nonlinearity with slopes in $[0,\gamma]$, not just one Hill function. The same Lyapunov function, augmented with parameter-error terms, underlies adaptive control laws that steer the network to a desired steady state by adjusting transcription rates and keep errors bounded under bounded additive noise.
+The source's claims beyond the statement above. Methods, Lemma 1: "The system (7) is globally exponentially stable if the transfer function matrix $G(s) = C_c(sI - A_C)^{-1}B_c$ is strictly positive real". Methods, Remark 2: "While applying the small gain theorem, with the consideration of the sector parameter γ, we can get the sufficient and necessary condition: $\sup_\omega |G(j\omega)| < 1/\gamma$, $\omega \in \Re$. Since the necessary condition is not involved in the following control design, we ignore the proof here."
 
 ## Sources
 

@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.ZassenhausConjectureKourovka17Problem67Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.67 (V. D.
-Mazurov). UnsolvedMath record UM-00701369 (`KOU-17.67`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00701369 (`KOU-17.67`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ℤG` and `ℚG` are `MonoidAlgebra ℤ G` and `MonoidAlgebra ℚ G`, `ℤG` maps to `ℚG` by
 `MonoidAlgebra.mapRingHom G (Int.castRingHom ℚ)`, conjugation is by a unit of `ℚG`, and `±g` is

@@ -214,12 +214,8 @@ lemma abl_origin_row_tsum_eq {d : Nat} (J : Sym2 (Site d) → Real)
     (hJsupport : ∀ x y, ¬ (hypercubicLattice d).Adj x y → J s(x, y) = 0) :
     (∑' y, if (hypercubicLattice d).Adj (0 : Site d) y
         then J s(0, y) else 0) =
-      ∑' y, J s((0 : Site d), y) := by
-  apply tsum_congr
-  intro y
-  by_cases h : (hypercubicLattice d).Adj (0 : Site d) y
-  · rw [ite_eq_left h]
-  · rw [ite_eq_right h, hJsupport 0 y h]
+      ∑' y, J s((0 : Site d), y) :=
+  tsum_congr fun y => ite_eq_left_iff.mpr fun h => (hJsupport 0 y h).symm
 
 /-- The Aizenman–Barsky inequality on `ℤ^d`: `∂_β M ≤ |J| M ∂_h M` with `|J| = ∑_y J_{0y}`.
 Reference: M. Aizenman, D. J. Barsky, "Sharpness of the phase transition in percolation models",
@@ -244,12 +240,8 @@ theorem abl_aizenmanBarsky_hypercubic {d : Nat}
       (∑' y, J s((0 : Site d), y)) := by
   have hmasked : Summable (fun y =>
       if (hypercubicLattice d).Adj (0 : Site d) y
-        then J s(0, y) else 0) := by
-    apply hsum0.congr
-    intro y
-    by_cases h : (hypercubicLattice d).Adj (0 : Site d) y
-    · rw [ite_eq_left h]
-    · rw [ite_eq_right h, hJsupport 0 y h]
+        then J s(0, y) else 0) :=
+    hsum0.congr fun y => left_eq_ite_iff.mpr (hJsupport 0 y)
   have h := abl_aizenmanBarsky_hypercubic_neighbourSum
     J hJ hJsupport hJinv hmasked
   rwa [abl_origin_row_tsum_eq J hJsupport] at h

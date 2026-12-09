@@ -6,6 +6,6 @@ connectedness. Statements retain their ordinary-category or topos hypotheses as 
 The underlying adjunction calculus belongs in
 [adjunctions and Kan extensions](../../adjunctions-and-kan-extensions/README.md) and
 [monads](../../monads/README.md). Particular smooth models belong in
-[well-adapted models](../../../Geometry/synthetic-differential-geometry/well-adapted-models/README.md).
+[well-adapted models](../../../Geometry/differential-geometry/synthetic-differential-geometry/well-adapted-models/README.md).
 
 ## Topics

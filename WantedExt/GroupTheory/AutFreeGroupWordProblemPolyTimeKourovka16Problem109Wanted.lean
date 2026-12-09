@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.AutFreeGroupWordProblemPolyTimeKourovka16Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.109 (V. E.
-Shpilrain). UnsolvedMath record UM-00701300 (`KOU-16.109`), dataset ulamai/UnsolvedMath v1.8.0.
+Shpilrain). UnsolvedMath record UM-00701300 (`KOU-16.109`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Polynomial time is the repository's bitstring complexity class `P`
 (`MetaMathlibExt.ComplexityTheory`). A word over a finite generating family `gens : Fin k → Aut(Fₙ)`

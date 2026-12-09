@@ -4,13 +4,13 @@
 
 $$P_1 = \Pr\big(\text{gene tree } ((a_1, a_2), b)\big) \qquad \text{(Eq. 5)}$$
 
-under the multispecies coalescent, possibly with migration. Without migration $P_1$ ranges from $1/3$ (all three sequences exchangeable) to $1$; with migration $P_1 \in [0, 1]$.
+under the multispecies coalescent, possibly with migration. Without migration $P_1$ ranges from $1/3$ (all three sequences exchangeable) to $1$.
 
 **Definition.** The genealogical divergence index is the rescaling
 
 $$\mathrm{gdi} = \frac{3P_1 - 1}{2} \qquad \text{(Eq. 6)},$$
 
-so $\mathrm{gdi} \in [0, 1]$ without migration and $\mathrm{gdi} \in [-1/2, 1]$ with migration. (Source slip: Leaché et al. state that $P_1$ ranges from $1/3$ to $1$ and $\mathrm{gdi}$ from $0$ to $1$ under the model with migration. With migration $P_1$ can be arbitrarily close to $0$: if lineages migrate, backward in time, only from $A$ into $B$, then letting $\theta_A \to \infty$, $\theta_B = 4N_B\mu \to 0$ and the expected number of migrations of an $A$ lineage before $\tau_{AB}$ tend to $\infty$ gives $P_1 \to 0$ and $\mathrm{gdi} \to -1/2$.)
+so $\mathrm{gdi} \in [0, 1]$ without migration.
 
 **Proposition (no migration).** Without gene flow,
 

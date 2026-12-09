@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.RNTildeGroupNormalSubgroupKourovka8Problem17Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.17 (Sh. S.
-Kemkhadze). UnsolvedMath record UM-00700469 (`KOU-8.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Kemkhadze). UnsolvedMath record UM-00700469 (`KOU-8.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `RN` is the Kurosh-Chernikov class of groups with a solvable normal system: a normal system (a
 complete chain of subgroups in which the lower member of every jump is normal in the upper one;
