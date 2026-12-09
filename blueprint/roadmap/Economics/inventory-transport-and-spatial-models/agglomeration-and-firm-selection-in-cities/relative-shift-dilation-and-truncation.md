@@ -15,17 +15,7 @@ $$D = \frac{D_i}{D_j}, \qquad A = A_i - D A_j, \qquad S = \frac{S_i - S_j}{1 - S
 
 So the relative transformation between two such distributions is again a shift, a dilation and a left truncation, identified without knowing $\tilde F$; only $A$, $D$ and $S$, not the city-level parameters, are recovered.
 
-The two equalities are algebraic in $\tilde F$: they hold for any real-valued function, with no monotonicity or limit hypotheses, since their proof uses no property of the distribution function beyond its values.
-
-## Expansion
-
-Statement prerequisites:
-
-No page.
-
-Proof prerequisites:
-
-No page.
+The two equalities hold for any function $\tilde F : \mathbb R \to \mathbb R$, with no monotonicity or limit hypotheses. This generalises Lemma 1 of the source, which states it for a cumulative distribution function $\tilde F$; the source does not state it for other functions.
 
 ## Sources
 
