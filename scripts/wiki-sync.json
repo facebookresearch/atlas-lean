@@ -193278,6 +193278,7 @@
 "WantedExt.Biology.LeafDepthMetaconceptWanted.leafDepthMetaconcept": "2e8e84de1c50ab5c",
 "WantedExt.Biology.LeafDepthMetaconceptWanted.leafDepthMetaconcept_spec": "167afa230ebf32f4",
 "WantedExt.Biology.LeafDepthMetaconceptWanted.leafDepthSequence": "844795ee5997c5a7",
+"WantedExt.Biology.LeastSquaresFlowEstimateWanted.leastSquaresFlowEstimate": "5ef706bf17c03ce5",
 "WantedExt.Biology.LiabilityThresholdScoreWanted.liability_threshold_score_test": "f1a7ce4d9f63df68",
 "WantedExt.Biology.LiabilityThresholdScoreWanted.logLikelihood": "769d134477d5633d",
 "WantedExt.Biology.LiabilityThresholdScoreWanted.ltVarianceEstimator": "b0df77a9ddc5479c",
