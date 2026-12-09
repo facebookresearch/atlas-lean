@@ -40,4 +40,4 @@ division rate $b(t,x)$.
 
 ## Sources
 
-- E. Ventre, A. Forrow, N. Gadhiwala, P. Chakraborty, O. Angel, G. Schiebinger, "Trajectory inference for a branching SDE model of cell differentiation via lineage tracing", Journal of Mathematical Biology 92(5) (2026) 68, <https://doi.org/10.1007/s00285-026-02375-5> (PMC13090286). Section 3.2, Corollary 6 and its proof, Section 5 (bias under death and subsampling, Proposition 9).
+- E. Ventre, A. Forrow, N. Gadhiwala, P. Chakraborty, O. Angel, G. Schiebinger, "Trajectory inference for a branching SDE model of cell differentiation via lineage tracing", Journal of Mathematical Biology 92(5) (2026) 68, <https://doi.org/10.1007/s00285-026-02375-5> (PMC13090286). Section 3.2, Corollary 6, its proof and the paragraph after it (Assumption 4, zero death rate).
