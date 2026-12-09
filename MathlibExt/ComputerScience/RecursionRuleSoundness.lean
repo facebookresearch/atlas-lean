@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Data.Set.Insert
+public import Mathlib.Data.Set.Defs
+import Mathlib.Data.Set.Insert
 
 /-!
 # Soundness of Hoare logic with a recursive procedure
@@ -17,6 +17,14 @@ public import Mathlib.Data.Set.Insert
 The language and partial-correctness calculus follow T. Nipkow,
 "Hoare logics for recursive procedures and unbounded nondeterminism",
 CSL 2002, LNCS 2471, Sections 2–3.
+
+This module defines commands with one parameterless procedure (`Cmd`), terminating big-step
+executions (`Exec`), call-depth-indexed executions (`ExecAt`), assertions and Hoare triples
+(`Assertion`, `Triple`), validity and contextual validity, both plain and at call depth `n`
+(`Valid`, `ValidAt`, `ContextValid`, `ContextValidAt`), and derivability in the
+partial-correctness calculus (`Derivable`). The main result, `derivable_contextualSoundness`,
+states that every derivable contextual judgement is contextually valid at every call depth
+and for ordinary terminating execution.
 -/
 
 public section
@@ -150,6 +158,150 @@ inductive Derivable {Aux : Type v} {State : Type u} (body : Cmd State) :
       (h : Derivable body {⟨P, .call, Q⟩} ⟨P, body, Q⟩) :
       Derivable body ∅ ⟨P, .call, Q⟩
 
+/-- Every depth-indexed execution is an ordinary terminating execution, by induction on the
+depth-indexed derivation. -/
+private theorem execAt_to_exec {State : Type u} (body : Cmd State) (n : Nat) (c : Cmd State)
+    (s t : State) (h : ExecAt body n c s t) : Exec body c s t := by
+  induction h with
+  | action h => exact Exec.action h
+  | seq _ _ ih₁ ih₂ => exact Exec.seq ih₁ ih₂
+  | iteTrue hb _ ih => exact Exec.iteTrue hb ih
+  | iteFalse hb _ ih => exact Exec.iteFalse hb ih
+  | whileFalse hb => exact Exec.whileFalse hb
+  | whileTrue hb _ _ ih₁ ih₂ => exact Exec.whileTrue hb ih₁ ih₂
+  | call _ ih => exact Exec.call ih
+
+/-- Depth-indexed executions are monotone in the depth index: an execution at depth `n` is also
+an execution at every greater depth `m`. -/
+private theorem execAt_mono {State : Type u} (body : Cmd State) {n : Nat} (m : Nat)
+    {c : Cmd State} {s t : State} (hle : n ≤ m) (h : ExecAt body n c s t) :
+    ExecAt body m c s t := by
+  induction h generalizing m with
+  | action h => exact ExecAt.action h
+  | seq _ _ ih₁ ih₂ => exact ExecAt.seq (ih₁ m hle) (ih₂ m hle)
+  | iteTrue hb _ ih => exact ExecAt.iteTrue hb (ih m hle)
+  | iteFalse hb _ ih => exact ExecAt.iteFalse hb (ih m hle)
+  | whileFalse hb => exact ExecAt.whileFalse hb
+  | whileTrue hb _ _ ih₁ ih₂ => exact ExecAt.whileTrue hb (ih₁ m hle) (ih₂ m hle)
+  | call _ ih =>
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (n := m) (by omega)
+      exact ExecAt.call (ih k (Nat.le_of_succ_le_succ hle))
+
+/-- Every terminating execution runs at some call depth, by induction on the execution
+derivation; derivations combined by sequencing or loop iteration are joined at the maximum
+of their depths using monotonicity. -/
+private theorem exec_to_execAt {State : Type u} (body : Cmd State) (c : Cmd State) (s t : State)
+    (h : Exec body c s t) : ∃ n, ExecAt body n c s t := by
+  induction h with
+  | action h => exact ⟨0, ExecAt.action h⟩
+  | seq _ _ ih₁ ih₂ =>
+      obtain ⟨n₁, e₁⟩ := ih₁
+      obtain ⟨n₂, e₂⟩ := ih₂
+      exact ⟨max n₁ n₂, ExecAt.seq (execAt_mono body (max n₁ n₂) (Nat.le_max_left n₁ n₂) e₁)
+        (execAt_mono body (max n₁ n₂) (Nat.le_max_right n₁ n₂) e₂)⟩
+  | iteTrue hb _ ih =>
+      obtain ⟨n, e⟩ := ih
+      exact ⟨n, ExecAt.iteTrue hb e⟩
+  | iteFalse hb _ ih =>
+      obtain ⟨n, e⟩ := ih
+      exact ⟨n, ExecAt.iteFalse hb e⟩
+  | whileFalse hb => exact ⟨0, ExecAt.whileFalse hb⟩
+  | whileTrue hb _ _ ih₁ ih₂ =>
+      obtain ⟨n₁, e₁⟩ := ih₁
+      obtain ⟨n₂, e₂⟩ := ih₂
+      exact ⟨max n₁ n₂,
+        ExecAt.whileTrue hb (execAt_mono body (max n₁ n₂) (Nat.le_max_left n₁ n₂) e₁)
+          (execAt_mono body (max n₁ n₂) (Nat.le_max_right n₁ n₂) e₂)⟩
+  | call _ ih =>
+      obtain ⟨n, e⟩ := ih
+      exact ⟨n + 1, ExecAt.call e⟩
+
+/-- Plain validity implies validity at every depth, since every depth-indexed execution is an
+ordinary terminating execution. -/
+private theorem validAt_of_valid {Aux : Type v} {State : Type u} (body : Cmd State) (n : Nat)
+    (tr : Triple Aux State) (h : Valid body tr) : ValidAt body n tr := by
+  intro z s t hP hexec
+  exact h z s t hP (execAt_to_exec body n tr.command s t hexec)
+
+/-- The while rule preserves validity at depth `n`: if the body preserves `P` under guard `b`,
+then the loop establishes `P` with a false guard. The proof is by induction on the
+depth-indexed execution derivation with the depth and loop command fixed, so the motive
+carries both equations and impossible cases are discharged by constructor discrimination. -/
+private theorem validAt_while_aux {Aux : Type v} {State : Type u} (body : Cmd State) (n : Nat)
+    (P : Assertion Aux State) (b : State → Prop) (c : Cmd State)
+    (hbody : ValidAt body n ⟨fun z s => P z s ∧ b s, c, P⟩) (z : Aux) (s t : State)
+    (hPs : P z s) (hexec : ExecAt body n (.while b c) s t) : P z t ∧ ¬ b t := by
+  refine ExecAt.rec
+    (motive := fun (n' : Nat) (c' : Cmd State) (s' t' : State) (_ : ExecAt body n' c' s' t') =>
+      n = n' → c' = .while b c → P z s' → P z t' ∧ ¬ b t')
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ hexec rfl rfl hPs
+  · intro _ _ _ _ _ _ heq _
+    nomatch heq
+  · intro _ _ _ _ _ _ _ _ _ _ _ heq _
+    nomatch heq
+  · intro _ _ _ _ _ _ _ _ _ _ heq _
+    nomatch heq
+  · intro _ _ _ _ _ _ _ _ _ _ heq _
+    nomatch heq
+  · intro _ _ _ _ hb heq_n heq hPs'
+    subst heq_n
+    simp only [Cmd.while.injEq] at heq
+    obtain ⟨rfl, _⟩ := heq
+    exact ⟨hPs', hb⟩
+  · intro _ _ _ _ _ _ hb h₁ _ _ ih₂ heq_n heq hPs'
+    subst heq_n
+    simp only [Cmd.while.injEq] at heq
+    obtain ⟨rfl, rfl⟩ := heq
+    exact ih₂ rfl rfl (hbody z _ _ ⟨hPs', hb⟩ h₁)
+  · intro _ _ _ _ _ _ heq _
+    nomatch heq
+
+/-- Every derivable contextual judgement is contextually valid at every call depth, by induction
+on the derivation. The recursion case additionally inducts on the depth: depth zero is vacuous
+for calls, and the successor case applies the derivation induction hypothesis at the smaller
+depth with the depth induction hypothesis as the assumed triple. -/
+private theorem derivable_contextValidAt {Aux : Type v} {State : Type u} (body : Cmd State)
+    (C : Set (Triple Aux State)) (tr : Triple Aux State) (h : Derivable body C tr) :
+    ∀ n, ContextValidAt body n C tr := by
+  induction h with
+  | action C f Q =>
+      intro n hctx z s t hP hexec
+      cases hexec with
+      | action hmem => exact hP t hmem
+  | seq _ _ ih₁ ih₂ =>
+      intro n hctx z s r hP hexec
+      cases hexec with
+      | seq e₁ e₂ => exact ih₂ n hctx z _ r (ih₁ n hctx z s _ hP e₁) e₂
+  | ite _ _ ih₁ ih₂ =>
+      intro n hctx z s t hP hexec
+      cases hexec with
+      | iteTrue hb e => exact ih₁ n hctx z s t ⟨hP, hb⟩ e
+      | iteFalse hb e => exact ih₂ n hctx z s t ⟨hP, hb⟩ e
+  | «while» _ ih =>
+      intro n hctx z s t hP hexec
+      exact validAt_while_aux body n _ _ _ (ih n hctx) z s t hP hexec
+  | consequence _ hcon ih =>
+      intro n hctx z s t hP hexec
+      exact hcon s t (fun z' hP' => ih n hctx z' s t hP' hexec) z hP
+  | assumption =>
+      intro n hctx
+      exact hctx _ rfl
+  | recursion _ ih =>
+      intro n
+      induction n with
+      | zero =>
+          intro hctx z s t hP hexec
+          cases hexec
+      | succ n ihN =>
+          intro hctx z s t hP hexec
+          cases hexec with
+          | call e =>
+              refine ih n ?_ z s t hP e
+              intro a ha
+              rw [Set.mem_singleton_iff] at ha
+              subst ha
+              exact ihN (fun a hm => absurd hm (Set.notMem_empty a))
+
 /-- **Soundness of the recursion rule and the Hoare calculus.** Every derivable contextual
 judgement is contextually valid at every procedure-call depth and is consequently contextually
 valid for ordinary terminating execution. No bound is imposed on nondeterministic successor
@@ -163,9 +315,15 @@ CSL 2002, LNCS 2471, Sections 2–3, especially the soundness theorem in Section
 https://www21.in.tum.de/~nipkow/pubs/csl02.pdf.
 See also K. R. Apt, F. S. de Boer and E.-R. Olderog,
 *Verification of Sequential and Concurrent Programs*, third edition, Springer, 2009. -/
-theorem_wanted derivable_contextualSoundness {Aux : Type v} {State : Type u}
+public theorem derivable_contextualSoundness {Aux : Type v} {State : Type u}
     (body : Cmd State) (C : Set (Triple Aux State)) (P Q : Assertion Aux State)
     (c : Cmd State) (h : Derivable body C ⟨P, c, Q⟩) :
     (∀ n : Nat, ContextValidAt body n C ⟨P, c, Q⟩) ∧ ContextValid body C ⟨P, c, Q⟩
+    := by
+  refine ⟨derivable_contextValidAt body C ⟨P, c, Q⟩ h, ?_⟩
+  intro hctx z s t hP hexec
+  obtain ⟨n, hn⟩ := exec_to_execAt body c s t hexec
+  exact derivable_contextValidAt body C ⟨P, c, Q⟩ h n
+    (fun a ha => validAt_of_valid body n a (hctx a ha)) z s t hP hn
 
 end Cslib.RecursiveHoare
