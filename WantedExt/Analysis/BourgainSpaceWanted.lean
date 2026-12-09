@@ -89,8 +89,8 @@ The Euclidean dual has Lebesgue measure, and the integer dual has counting measu
 The torus core consists of spatial periodizations of Euclidean Schwartz functions;
 its transform uses the normalized unit-torus Fourier coefficients and the time Fourier
 transform. Each completion is realized as the closed span of its weighted Fourier image
-in `L²`, with the inherited Hilbert norm. Finiteness is required by `MemLp`: for an
-arbitrary continuous dispersion the full Schwartz space need not have finite norm.
+in `L²`, with the inherited Hilbert norm. The closed span uses only core functions whose weighted
+Fourier transforms belong to `L²`.
 
 For every nonempty open or closed interval `I`, including a closed singleton, restriction
 means the completed quotient by the closed span of core functions vanishing on `I`.
@@ -99,10 +99,12 @@ Thus `X^{s,b}(I) = X^{s,b}/N_I`, and its norm is
 This completion-of-core-restrictions convention specifies restriction without assigning
 pointwise values to arbitrary completed elements.
 
-Sources: J. Bourgain, *Fourier transform restriction phenomena for certain lattice subsets
+Source: J. Bourgain, *Fourier transform restriction phenomena for certain lattice subsets
 and applications to nonlinear evolution equations, Part I: Schrödinger equations* (1993),
-[DOI: 10.1007/bf01896020](https://doi.org/10.1007/bf01896020);
-T. Tao, *Nonlinear Dispersive Equations: Local and Global Analysis* (2006), §2.6,
+[DOI: 10.1007/bf01896020](https://doi.org/10.1007/bf01896020).
+
+Source: T. Tao, *Nonlinear Dispersive Equations: Local and Global Analysis* (2006), §2.6 (global
+weighted norms, in the author's Fourier convention),
 [DOI: 10.1090/cbms/106](https://doi.org/10.1090/cbms/106). -/
 def_wanted bourgainSpace (d : ℕ) (s b : ℝ)
     (hE : Spatial d → ℝ) (_hE : Continuous hE)
