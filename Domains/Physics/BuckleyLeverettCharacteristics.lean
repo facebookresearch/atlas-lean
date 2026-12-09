@@ -17,15 +17,14 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Buckley–Leverett characteristics before shocks
 
-For a jointly continuously differentiable saturation field on an open space-time domain,
-a continuously differentiable fractional flow on an open saturation domain containing the
-field's values, positive constant porosity and constant total flux, the saturation equation
-gives zero derivative of saturation along a continuously differentiable characteristic on an
-open time domain, with the characteristic staying in the space-time domain. When the time domain
-is also preconnected and contains the reference time, saturation equals its reference value and
-the characteristic is affine. Zero total flux is allowed. The proof uses the chain rule and
-constancy of functions with zero derivative. Shocks, entropy solutions and the Welge construction
-are outside this result.
+For a jointly continuously differentiable saturation field on an open space-time domain, a
+continuously differentiable fractional flow on an open saturation domain containing the field's
+values, positive constant porosity and constant total flux, the saturation equation gives zero
+derivative of saturation along a continuously differentiable characteristic on an open, preconnected
+time domain containing the reference time, with the characteristic staying in the space-time domain.
+Saturation equals its reference value there, and the characteristic is affine. Zero total flux is
+allowed. The proof uses the chain rule and constancy of functions with zero derivative. Shocks,
+entropy solutions and the Welge construction are outside this result.
 
 ## Main results
 
