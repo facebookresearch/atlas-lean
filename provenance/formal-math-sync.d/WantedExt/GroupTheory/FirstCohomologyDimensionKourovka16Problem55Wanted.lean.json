@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/FirstCohomologyDimensionKourovka16Problem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e04531a9d8e2fd488b7e8ca59158c5f7423fa06d804a29c7d3ae504961d98c17", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bfce2b2485acf3872a4b6baa88bea9a72db4ceca81a3d6f267eab25b78ca14a5"}
+    {"path": "WantedExt/GroupTheory/FirstCohomologyDimensionKourovka16Problem55Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9c3bcdb520594e7aedd99722fbddbbe67d5d4a6513cc18dfe21bf9b8ee747c7b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "bfce2b2485acf3872a4b6baa88bea9a72db4ceca81a3d6f267eab25b78ca14a5"}
   ]
 }

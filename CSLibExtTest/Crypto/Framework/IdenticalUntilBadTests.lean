@@ -17,6 +17,8 @@ For Boolean states, `true` is bad. A `true` query raises the bad flag in the two
 sticky handlers. The handlers agree on good-to-good transitions but give different
 answers on entering a bad state and on starting from one. Changing an answer on a
 good-to-good transition or clearing the bad flag violates the condition.
+The last example runs an oracle program against a handler with point-mass coins,
+which is running it on that coin.
 -/
 
 namespace Cslib.Crypto.FrameworkTests.IdenticalUntilBad
@@ -101,5 +103,10 @@ example : IdenticalUntilBad (Set.univ : Set Bool) leftHandler resetFlag := by
   · intro s _ q
     rw [Set.preimage_univ]
     exact ⟨Set.subset_univ _, Set.subset_univ _⟩
+
+example {σ X Y α R : Type*} (H : σ → X → PMF (Y × σ)) (r : R)
+    (A : R → Cslib.Crypto.Framework.OracleComp X Y α) (σ0 : σ) :
+    Cslib.Crypto.Framework.runCoinsStateful H (PMF.pure r) A σ0 = runState H (A r) σ0 := by
+  simp [Cslib.Crypto.Framework.runCoinsStateful]
 
 end Cslib.Crypto.FrameworkTests.IdenticalUntilBad

@@ -4,3 +4,4 @@ Spaces of continuous maps with the compact-open topology, bounded continuous fun
 
 - [Stone–Weierstrass theorem for star subalgebras](stone-weierstrass-star-subalgebra.md)
 - [Compact-open maps into a discrete space](discrete-topology-of-compact-domain.md)
+- [Stone–Weierstrass theorem for lattices of continuous functions](stone-weierstrass-lattice.md)

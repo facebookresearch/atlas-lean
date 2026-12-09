@@ -2,7 +2,7 @@
 
 In an anisotropic rigid continuum with thermal conductivity tensor $\mathbf{K}$, Fourier's constitutive law $\mathbf{q} = -\mathbf{K}\nabla T$ yields local thermal entropy production $\sigma_s = T^{-2}(\nabla T)^\mathsf{T}\mathbf{K}\nabla T$, which is nonnegative for all gradients iff the symmetric part of $\mathbf{K}$ is positive semidefinite.
 
-Let $\Omega \subseteq \mathbb{R}^3$ be an open rigid solid with positive density $\rho(\mathbf{x}) > 0$, positive specific heat capacity $c_v(\mathbf{x}) > 0$, positive temperature field $T(\mathbf{x}, t) > 0$, volumetric heat source $\dot q(\mathbf{x}, t)$, and $3\times 3$ real **thermal conductivity tensor** $\mathbf{K}(\mathbf{x})$.
+Let $\Omega \subseteq \mathbb{R}^3$ be an open rigid solid with positive density $\rho(\mathbf{x}) > 0$, positive specific heat capacity $c_v(\mathbf{x}) > 0$, positive temperature field $T(\mathbf{x}, t) > 0$, volumetric heat source $\dot q(\mathbf{x}, t)$, and $3\times 3$ real **thermal conductivity tensor** $\mathbf{K}(\mathbf{x})$. For each time, temperature and heat flux are differentiable in space on $\Omega$; for each point of $\Omega$, temperature is differentiable in time.
 
 **1. Anisotropic Fourier constitutive law.** The local heat-flux vector $\mathbf{q}(\mathbf{x}, t) \in \mathbb{R}^3$ is linearly related to the temperature gradient by
 
@@ -10,7 +10,7 @@ $$
 \mathbf{q} = -\mathbf{K}\,\nabla T.
 $$
 
-**2. Continuum energy balance (anisotropic heat equation).** Combining local energy conservation $\rho c_v \partial_t T + \nabla\cdot\mathbf{q} = \dot q$ with Fourier's law produces the parabolic conduction equation
+**2. Continuum energy balance (anisotropic heat equation).** Combining local energy conservation $\rho c_v \partial_t T + \nabla\cdot\mathbf{q} = \dot q$ with Fourier's law produces the conduction equation
 
 $$
 \rho c_v \frac{\partial T}{\partial t} = \nabla\cdot(\mathbf{K}\nabla T) + \dot q.
@@ -27,14 +27,6 @@ Hence $\sigma_s \ge 0$ holds for every temperature gradient $\nabla T \in \mathb
 ## Context
 
 Generalizes one-dimensional scalar thermal-resistance conduction to three-dimensional anisotropic crystals and connects Fourier's law directly to the local second law of irreversible thermodynamics.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Expansion
 

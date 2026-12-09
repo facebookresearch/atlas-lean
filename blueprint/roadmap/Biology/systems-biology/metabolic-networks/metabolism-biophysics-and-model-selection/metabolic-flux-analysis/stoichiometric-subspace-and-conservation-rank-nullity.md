@@ -10,14 +10,6 @@ For a metabolic network with stoichiometric matrix $S \in \mathbb{R}^{m \times r
 2. **Orthogonal decompositions:** $\mathbb{R}^r = \ker(S) \oplus \operatorname{im}(S^\top)$ and $\mathbb{R}^m = \operatorname{im}(S) \oplus \ker(S^\top)$ as orthogonal direct sums under the standard Euclidean inner product.
 3. **Conserved moieties:** For every $c \in \ker(S^\top)$ (i.e. $S^\top c = 0$) and every differentiable trajectory $x(t)$ solving $\dot{x}(t) = S v(t)$ on $[0, T]$, the linear pool $c^\top x(t)$ is time-invariant: $c^\top x(t) = c^\top x(0)$ for all $t \in [0, T]$, so $x(t) - x(0) \in \operatorname{im}(S)$ for all $t \in [0, T]$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. Ø. Palsson, *Systems Biology: Constraint-based Reconstruction and Analysis*, Cambridge University Press (2015), Part III (stoichiometric matrix subspaces and conservation pools). <https://doi.org/10.1017/cbo9781139854610>
