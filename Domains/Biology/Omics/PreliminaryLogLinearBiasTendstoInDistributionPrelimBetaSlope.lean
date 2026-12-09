@@ -18,15 +18,19 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 /-!
 # Asymptotic normality of a preliminary slope estimator
 
-For each sample size `n` the preliminary slope estimator `β^*_{jk}` of a taxon `j` and a
-covariate `k` other than the intercept is a weighted sum of the independent errors with weights
-from the least-squares matrix; its sandwich variance is the variance of that sum. The
-Lyapunov condition holds because no sample dominates the slope weights while the error
-variances stay away from zero, so the Lindeberg–Feller theorem gives convergence in
-distribution of the studentized estimator to the standard normal law.
+Fix a taxon `j` and a covariate `k` other than the intercept `k₀`. For each sample size `n`
+with `(X n)ᵀ * X n` invertible, the preliminary slope estimator `β^*_{jk}` minus
+`b_{jk} + δ_{n,k}` is the weighted sum `∑ i, (B_n)_{ki} e_{n,ij}` of the errors, with weights
+from the least-squares matrix `B_n`; centering the errors does not change it, because the slope
+weights sum to zero. For independent errors, the `(k, k)` entry of the sandwich matrix is the
+variance of that sum. The uniform `(2 + η)`-moment bound, the variance floor `σ₀` and the
+condition that no sample dominates the slope weights give the Lyapunov condition, so the
+Lindeberg–Feller theorem gives convergence in distribution of the sum, divided by the square
+root of that sandwich entry, to the standard normal law.
 
-* `tendstoInDistribution_prelimBeta_slope`: the studentized preliminary slope estimator
-  converges in distribution to `N(0, 1)`.
+* `tendstoInDistribution_prelimBeta_slope`: the preliminary slope estimator minus
+  `b_{jk} + δ_{n,k}`, divided by the square root of the `(k, k)` sandwich entry, converges in
+  distribution to `N(0, 1)`.
 
 Source: H. Lin and S. D. Peddada, “Multigroup analysis of compositions of microbiomes with
 covariate adjustments and repeated measures”, *Nature Methods* 21 (2024), 83–91, Methods,
@@ -611,10 +615,10 @@ private lemma ols_row_sum_eq_zero {m κ : Type*} [Fintype m] [DecidableEq m] [Fi
   rw [Matrix.one_apply_ne hk] at hkk0
   exact hkk0
 
-/-- If `(X n)ᵀ * X n` is invertible and `k ≠ k₀`, the preliminary slope estimator
-from the sample-centered log counts minus `b j k + δ_{n,k}` equals
-`∑ i, (B_n)_{ki} e_{n,ij}`. Centering the errors does not change this sum, because
-the slope weights sum to zero. -/
+/-- If column `k₀` of every `X n` is the intercept (`X n i k₀ = 1`), `(X n)ᵀ * X n` is
+invertible and `k ≠ k₀`, the preliminary slope estimator from the sample-centered log counts
+minus `b j k + δ_{n,k}` equals `∑ i, (B_n)_{ki} e_{n,ij}`. Centering the errors does not change
+this sum, because the slope weights sum to zero. -/
 private lemma prelimBeta_sub_eq_weighted_sum
     {κ τ : Type*} [Fintype κ] [DecidableEq κ] [Fintype τ]
     {Ω : Type*}
