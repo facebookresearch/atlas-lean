@@ -25953,7 +25953,7 @@
   "WantedExt/Biology/GeneTreeBranchRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/GeneralPhylogeneticNetworkCountWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/GeneralizedEstimatingEquationsWanted": {"to": "Biology/statistical-genetics/semiparametric-and-rank-based-methods", "title": "Generalized estimating equations"},
-  "WantedExt/Biology/GenealogicalDivergenceIndexWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
+  "Domains/Biology/PopulationGenetics/Coalescent/GenealogicalDivergenceIndex": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/GaussianSignalDetectionWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
   "WantedExt/Biology/GeneralizedOaxacaBlinderWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
