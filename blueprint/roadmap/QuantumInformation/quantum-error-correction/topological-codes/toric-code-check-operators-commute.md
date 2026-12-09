@@ -1,12 +1,10 @@
 # The toric code check operators commute
 
-For the [toric code](toric-code.md) on the $L \times L$ torus, every vertex operator $A_s$ commutes with every face
+For the [toric code](toric-code.md) on the $L \times L$ torus with $L \ge 2$, every vertex operator $A_s$ commutes with every face
 operator $B_p$, because $\mathrm{star}(s)$ and $\partial p$ share either $0$ or $2$ edges; vertex operators commute among
 themselves, and so do face operators. Moreover
 
-$$\prod_{s} A_s = I, \qquad \prod_{p} B_p = I ,$$
-
-since every edge lies in exactly two stars and in exactly two face boundaries, and $X^2 = Z^2 = I$.
+$$\prod_{s} A_s = I, \qquad \prod_{p} B_p = I .$$
 
 ## Expansion
 
@@ -17,6 +15,8 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Pauli operators commute exactly when their symplectic product vanishes](../stabilizer-formalism/pauli-operators-commute-iff-symplectic-product-vanishes.md)
+
+Proof step (derived, not stated in the source or the declaration): every edge lies in exactly two stars and in exactly two face boundaries, so, with $X^2 = Z^2 = I$, each product is the identity.
 
 ## Sources
 
