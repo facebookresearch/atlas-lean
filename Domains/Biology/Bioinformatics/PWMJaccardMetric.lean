@@ -202,15 +202,6 @@ theorem one_sub_bestIndex (B : Background) (M N : Model) :
   simp_rw [index_eq_one_sub_dist]
   exact (distance_eq_one_sub_max B M N).symm
 
-/-- Under a positive strand-symmetric law an explicit finite set of shifts and orientations
-contains a maximizer over *all* alignments (all-shifts version of Vorontsov et al.). -/
-theorem bestIndex_attained (B : Background) (M N : Model) :
-    ∃ g ∈ candidates M N, alignedIndex B.law (cylinder M) (place g (cylinder N)) =
-      bestIndex B.law M N := by
-  obtain ⟨g, hg, he⟩ := distance_attained_in_candidates B M N
-  refine ⟨g, hg, ?_⟩
-  rw [index_eq_one_sub_dist, he, ← one_sub_bestIndex, sub_sub_cancel]
-
 /-- On nonempty models under a positive strand-symmetric law, one minus the all-shifts
 similarity is a pseudometric; zero means word-set equality after padding and an optional
 reverse complement (Vorontsov et al., Appendix, with all integer shifts). -/
@@ -230,9 +221,10 @@ theorem allShifts_metric (B : Background) :
 def modelsAtLevel (B : Background) (q : ℝ) : Set (Models B) :=
   {M | thresholdPValue B.law M.matrix M.threshold = q}
 
-/-- At a fixed P-value, the metric on the separated quotient is one minus the best all-shifts
-similarity; classes coincide precisely for word sets agreeing after padding and an optional
-reverse complement (Vorontsov et al., Appendix, with all integer shifts). -/
+/-- For nonempty threshold languages at a fixed P-value under a full-support i.i.d. law with
+`p(A) = p(T)` and `p(C) = p(G)`, the quotient distance is one minus the best all-shifts similarity.
+Classes coincide exactly when the word sets agree after padding and an optional reverse complement
+(Vorontsov et al., Appendix, with all integer shifts). -/
 theorem fixedLevel_quotient (B : Background) (q : ℝ) (M N : modelsAtLevel B q) :
     dist (SeparationQuotient.mk M) (SeparationQuotient.mk N) = 1 - bestIndex B.law M.val N.val ∧
     (SeparationQuotient.mk M = SeparationQuotient.mk N ↔ ∃ (flip : Bool) (l r l' r' : ℕ),
@@ -303,6 +295,66 @@ private theorem reflect_place (N : Model) (k : ℤ) : place (.sr k) (cylinder N)
   change -k - (j.val : ℤ) = 1 - (N.width : ℤ) - k + (↑(N.width - (j.val + 1)) : ℤ)
   have := j.isLt
   omega
+
+private theorem disjoint_shift_of_bounds (M N : Model) (k : ℤ)
+    (h : (M.width : ℤ) ≤ k ∨ k + N.width ≤ 0) : Disjoint (sites M 1) (sites N (.r k)) := by
+  apply Finset.disjoint_left.mpr
+  intro z hz hz'
+  obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hz
+  obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hz'
+  change (0 : ℤ) + i.val = z at hi
+  change k + (j.val : ℤ) = z at hj
+  have := i.isLt
+  have := j.isLt
+  omega
+
+private theorem candidate_represents (p : PMF (Fin 4)) (M N : Model) (g : DihedralGroup 0) :
+    ∃ h ∈ candidates M N, alignedIndex p (cylinder M) (place h (cylinder N)) =
+      alignedIndex p (cylinder M) (place g (cylinder N)) := by
+  let K : ℤ := M.width + N.width
+  have hK : K = (M.width : ℤ) + N.width := rfl
+  have rot (k : ℤ) (hk : -K ≤ k ∧ k ≤ K) : DihedralGroup.r (n := 0) k ∈ candidates M N :=
+    Finset.mem_union_left _ (Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr hk, rfl⟩)
+  have ref (k : ℤ) (hk : -K ≤ k ∧ k ≤ K) : DihedralGroup.sr (n := 0) k ∈ candidates M N :=
+    Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr hk, rfl⟩)
+  have same (U : Model) (i j : ℤ) (hi : (M.width : ℤ) ≤ i ∨ i + U.width ≤ 0)
+      (hj : (M.width : ℤ) ≤ j ∨ j + U.width ≤ 0) :
+      alignedIndex p (cylinder M) (place (.r i) (cylinder U)) =
+        alignedIndex p (cylinder M) (place (.r j) (cylinder U)) :=
+    (disjoint_shift_index p M U i (disjoint_shift_of_bounds M U i hi)).trans
+      (disjoint_shift_index p M U j (disjoint_shift_of_bounds M U j hj)).symm
+  cases g with
+  | r k =>
+    change ℤ at k
+    by_cases hk : -K ≤ k ∧ k ≤ K
+    · exact ⟨_, rot k hk, rfl⟩
+    · exact ⟨_, rot K (by omega), same N K k (by omega) (by omega)⟩
+  | sr k =>
+    change ℤ at k
+    by_cases hk : -K ≤ k ∧ k ≤ K
+    · exact ⟨_, ref k hk, rfl⟩
+    · refine ⟨_, ref (-K) (by omega), ?_⟩
+      rw [reflect_place N (-K), reflect_place N k]
+      apply same N.reverseComplement
+      · left
+        change (M.width : ℤ) ≤ 1 - (N.width : ℤ) - -K
+        omega
+      · change (M.width : ℤ) ≤ 1 - (N.width : ℤ) - k ∨ 1 - (N.width : ℤ) - k + N.width ≤ 0
+        omega
+
+/-- For any i.i.d. letter law, the supremum over all integer shifts and both orientations is
+attained in the finite set `candidates`, taking zero similarity for a null union. No strand
+symmetry or full support is needed (all-shifts version of Vorontsov et al.). -/
+theorem bestIndex_attained (p : PMF (Fin 4)) (M N : Model) :
+    ∃ g ∈ candidates M N, alignedIndex p (cylinder M) (place g (cylinder N)) =
+      bestIndex p M N := by
+  let J := fun g => alignedIndex p (cylinder M) (place g (cylinder N))
+  obtain ⟨u, hu, _⟩ := candidate_represents p M N 1
+  obtain ⟨g, hg, hmax⟩ := (candidates M N).exists_max_image J ⟨u, hu⟩
+  have upper (k : DihedralGroup 0) : J k ≤ J g := by
+    obtain ⟨h, hh, he⟩ := candidate_represents p M N k
+    exact (show J h = J k from he) ▸ hmax h hh
+  exact ⟨g, hg, (le_ciSup ⟨_, forall_mem_range.mpr upper⟩ g).antisymm (ciSup_le upper)⟩
 
 private theorem ratio_bound (p : PMF (Fin 4)) (S T : Clopens (ℤ → Fin 4))
     (hs : 0 < (sequenceLaw p).real S) :
