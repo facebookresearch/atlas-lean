@@ -23,12 +23,7 @@ with $p = 1$ for SAV-BDF1 and $p = 2$ for SAV-BDF2.
 
 ## Expansion
 
-A complete breakdown of this frontier node should separate the following sub-results:
-
-1. Uniform-in-$n$ a priori $H^1(\Omega)$ stability inherited directly from unconditional SAV modified energy dissipation.
-2. Uniform $H^2(\Omega)$ stability via an inductive bootstrap argument using discrete Agmon/Sobolev $H^2(\Omega) \hookrightarrow L^\infty(\Omega)$ embeddings in $d \le 3$ (Shen–Xu 2018, Section 2).
-3. Local Lipschitz bounds for the normalized functional derivative $b(u) = E_1'(u)/\sqrt{E_1(u) + C_0}$ on bounded $H^2$ balls.
-4. Discrete Gronwall error closure for the coupled $(e_u^n, e_r^n)$ system yielding $O(\Delta t)$ for SAV-BDF1 and $O(\Delta t^2)$ for SAV-BDF2 (Shen–Xu 2018, Theorems 2.1 and 3.1).
+Add pages, each with its source (Shen–Xu 2018), for: the uniform $H^1$ and $H^2$ stability of the SAV schemes; the local Lipschitz bounds for $b(u) = E_1'(u)/\sqrt{E_1(u) + C_0}$; and the error estimates $O(\Delta t)$ for SAV-BDF1 and $O(\Delta t^2)$ for SAV-BDF2 (Theorems 2.1 and 3.1).
 
 ## Sources
 

@@ -42,12 +42,7 @@ The same $\Gamma$-limit holds under a prescribed mass constraint $\int_\Omega u\
 
 ## Expansion
 
-A complete breakdown of this frontier node should separate the following sub-results:
-
-1. Definition of $BV(\Omega)$ and Caccioppoli perimeter $\operatorname{Per}_\Omega(E)$, plus the coarea formula for $W^{1,1}$ functions.
-2. Modica–Mortola transformation $\Phi(t) = \int_{-1}^t \sqrt{2 F(s)}\,ds$ and the AM–GM lower bound $\mathcal{F}_\varepsilon(u) \ge \int_\Omega |\nabla(\Phi \circ u)|\,dx$, yielding both $L^1$ compactness and the $\Gamma$-liminf inequality.
-3. Optimal one-dimensional heteroclinic standing-wave profile $q'(r) = \sqrt{2 F(q(r))}$ ($q(r) = \tanh(r / \sqrt{2})$ for $F(s) = \frac{1}{4}(s^2 - 1)^2$) solving the equipartition ODE.
-4. Construction of the recovery sequence $u_\varepsilon(x) = q(d_E(x) / \varepsilon)$ via smooth-boundary approximation of finite-perimeter sets and signed distance functions.
+Add pages, each with its source, for: functions of bounded variation, the perimeter and the coarea formula; the Modica–Mortola lower bound and the $\Gamma$-liminf inequality; the one-dimensional optimal profile; and the recovery sequence.
 
 ## Sources
 
