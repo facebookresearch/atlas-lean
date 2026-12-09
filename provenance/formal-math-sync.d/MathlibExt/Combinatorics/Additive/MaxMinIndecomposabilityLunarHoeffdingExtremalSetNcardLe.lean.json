@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/MaxMinIndecomposabilityLunarHoeffdingExtremalSetNcardLe.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2c9f45fb2ae58bc13f8534bcf4a68f44dcd6352c66df79677f4f5af0b03a149", "rationale": "Moved `lunarLevelCount`, `lunarHoeffdingExtremalSet` from WantedExt/Combinatorics/Additive/MaxMinIndecomposabilityWanted.lean when `lunarHoeffdingExtremalSet_ncard_le` was proved, preserving their names, definitions and statements. Remove the unused Pointwise, Filter and Topology namespace opening; preserve all remaining proof tokens. Qualify the bounded-factor and valid-level source interpretation, document the total level-count extensions, and test the zero-product distinction without changing the definitions or bound. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

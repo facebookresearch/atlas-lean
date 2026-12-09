@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUnique
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMarkovHasUniqueMaxTripleOfCongruenceCountLeTwo
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnLabelInjectiveIndexStrictMono
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTripleReachable
 
 namespace MetaMathlibExt
 
@@ -157,30 +158,6 @@ public theorem genCohnPQR1_det (k : ℕ) (ℓ : ℤ) :
     (genCohnP1 k ℓ).det = 1 ∧ (genCohnQ1 k ℓ).det = 1 ∧ (genCohnR1 k ℓ).det = 1 := by
   refine ⟨?_, ?_, ?_⟩ <;>
     simp [genCohnP1, genCohnQ1, genCohnR1, Matrix.det_fin_two_of] <;> ring
-
-/-- **Cohn steps reach every generalized Markov triple whose middle entry is largest.** Let
-$k \in \mathbb{N}$ and let $S$ be the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$.
-Call $(P, Q, R) \mapsto (P, PQ - S, Q)$ the left step and $(P, Q, R) \mapsto (Q, QR - S, R)$ the
-right step. For every $k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$,
-there is a $k$-generalized Cohn triple $(P_0, Q_0, R_0)$ associated with $(1, 1, 1)$ and a
-finite sequence of left and right steps taking it to a $k$-generalized Cohn triple associated
-with $(a, b, c)$. For any $k$-generalized Cohn triple $(P,Q,R)$ associated with $(a,b,c)$, the
-$(1, 2)$-entries of the left step $(P, PQ - S, Q)$ are
-$(a, \lfloor (a^2 + kab + b^2)/c \rfloor, b)$ and those of the right step $(Q, QR - S, R)$ are
-$(b, \lfloor (b^2 + kbc + c^2)/a \rfloor, c)$: on $(1, 2)$-entries the steps are the left and
-right Vieta jumpings of $(a, b, c)$.
-
-Source: Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.10. -/
-public theorem_wanted genCohnTriple_reachable (k : ℕ) :
-    (∀ a b c, IsGenMarkovTriple k a b c → a ≤ b → c ≤ b →
-      ∃ P₀ Q₀ R₀ w, IsGenCohnTriple k P₀ Q₀ R₀ 1 1 1 ∧
-        (let T := genCohnPath k (P₀, Q₀, R₀) w
-         IsGenCohnTriple k T.1 T.2.1 T.2.2 a b c)) ∧
-    ∀ P Q R a b c d, IsGenCohnTriple k P Q R a b c →
-      (genCohnStep k d (P, Q, R)).1 0 1 = (genMarkovVieta k d (a, b, c)).1 ∧
-        (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
-        (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
 /-- **The middle matrix of the root of $\mathrm{GCT}(k, \ell)$ has label $1/1$.** For every
 natural number $k$ and every integer $\ell$, the second entry of the root vertex of the
