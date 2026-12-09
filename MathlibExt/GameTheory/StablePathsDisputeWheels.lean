@@ -10,7 +10,9 @@ module
 
 public import MathlibExt.GameTheory.StablePaths
 import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Tactic.FinCases
 
 /-!
 # Without a dispute wheel, a stable paths problem has a unique stable assignment
@@ -763,5 +765,313 @@ theorem eventually_eq_isStable (hno : ∀ (k : ℕ) [NeZero k], IsEmpty (Dispute
 end Dynamics
 
 end Instance
+
+/-! ### Instances given by vertex sequences -/
+
+section Lists
+
+variable {V : Type*} [Finite V] [DecidableEq V] {G : SimpleGraph V} {d : V}
+
+-- The instance whose permitted walks at `u` are those whose vertex sequences are listed in
+-- `allowed u`, an earlier entry ranking higher.
+def Instance.ofLists (allowed : V → List (List V)) (hnodup : ∀ u, ∀ l ∈ allowed u, l.Nodup)
+    (hd : [d] ∈ allowed d) : Instance G d where
+  permitted u := {p | p.support ∈ allowed u}
+  isPath_of_mem {u _} hp := (Walk.isPath_def _).2 (hnodup u _ hp)
+  nil_mem := by simpa using hd
+  rank {u} p := if u = d then 0 else (allowed u).length - (allowed u).idxOf p.val.support
+  rank_pos {u} p hu := by
+    have := List.idxOf_lt_length_of_mem (l := allowed u) p.prop
+    simp only [hu, ↓reduceIte]
+    omega
+  rank_nil := by simp
+  rank_ne_of_snd_ne {u} p q hu hsnd hrank := by
+    apply hsnd
+    have ha := List.idxOf_lt_length_of_mem (l := allowed u) p.prop
+    have hb := List.idxOf_lt_length_of_mem (l := allowed u) q.prop
+    simp only [hu, ↓reduceIte] at hrank
+    have hidx : (allowed u).idxOf p.val.support = (allowed u).idxOf q.val.support := by omega
+    rw [Walk.ext_support ((List.idxOf_inj p.prop).1 hidx)]
+
+variable (G d) in
+-- The stability conditions of `Instance.ofLists`, stated on the vertex sequences `s u` of the
+-- selected routes: the destination selects `[d]`, every selected sequence is listed, and away from
+-- the destination a selected sequence extends a neighbour's selected sequence by one vertex and
+-- ranks at least as high as every listed one-vertex extension.
+abbrev SequenceStable (allowed : V → List (List V)) (s : V → Option (List V)) : Prop :=
+  s d = some [d] ∧ ∀ u, (∀ l ∈ s u, l ∈ allowed u) ∧
+    (u ≠ d → (∀ l ∈ s u, ∃ v, G.Adj u v ∧ s v = some l.tail ∧ l = u :: l.tail) ∧
+      ∀ v, G.Adj u v → ∀ l' ∈ s v, u :: l' ∈ allowed u →
+        (allowed u).length - (allowed u).idxOf (u :: l') ≤
+          (s u).elim 0 (fun l => (allowed u).length - (allowed u).idxOf l))
+
+variable {allowed : V → List (List V)} {hnodup : ∀ u, ∀ l ∈ allowed u, l.Nodup}
+  {hd : [d] ∈ allowed d}
+
+local notation "LI" => (Instance.ofLists (G := G) allowed hnodup hd)
+
+-- The vertex sequences of the routes an assignment selects.
+def Instance.sequences (π : (u : V) → Option {p // p ∈ Instance.permitted LI u}) :
+    V → Option (List V) :=
+  fun u => (π u).map fun p => p.val.support
+
+-- A walk is permitted in `Instance.ofLists` when its vertex sequence is listed.
+theorem Instance.mem_ofLists_permitted {u : V} {p : G.Walk u d} :
+    p ∈ Instance.permitted LI u ↔ p.support ∈ allowed u :=
+  Iff.rfl
+
+-- An assignment of `Instance.ofLists` is determined by its vertex sequences.
+theorem Instance.eq_of_sequences_eq {π π' : (u : V) → Option {p // p ∈ Instance.permitted LI u}}
+    (h : Instance.sequences π = Instance.sequences π') : π = π' := by
+  funext u
+  have hu := congrFun h u
+  simp only [Instance.sequences] at hu
+  cases hπ : π u with
+  | none =>
+    rw [hπ, Option.map_none] at hu
+    cases hπ' : π' u with
+    | none => rfl
+    | some _ => rw [hπ', Option.map_some] at hu; cases hu
+  | some p =>
+    rw [hπ, Option.map_some] at hu
+    cases hπ' : π' u with
+    | none => rw [hπ', Option.map_none] at hu; cases hu
+    | some p' =>
+      rw [hπ', Option.map_some] at hu
+      exact congrArg some (Subtype.ext (Walk.ext_support (Option.some_injective _ hu)))
+
+-- An assignment of `Instance.ofLists` is stable exactly when its vertex sequences satisfy the
+-- stability conditions on sequences.
+theorem Instance.isStable_ofLists_iff (π : (u : V) → Option {p // p ∈ Instance.permitted LI u}) :
+    (LI).IsStable π ↔ SequenceStable G d allowed (Instance.sequences π) := by
+  rw [Instance.isStable_iff]
+  have hrank : ∀ {u} (p : {p // p ∈ Instance.permitted LI u}), u ≠ d →
+      (LI).rank p = (allowed u).length - (allowed u).idxOf p.val.support := by
+    intro u p hu
+    change (if u = d then 0 else _) = _
+    simp only [hu, ↓reduceIte]
+  have helim : ∀ {u}, u ≠ d → ((π u).elim 0 fun a => (LI).rank a) =
+      (Instance.sequences π u).elim 0 (fun l => (allowed u).length - (allowed u).idxOf l) := by
+    intro u hu
+    cases h : π u with
+    | none => simp [Instance.sequences, h]
+    | some a => simp [Instance.sequences, h, hrank a hu]
+  constructor
+  · rintro ⟨hdst, hloc⟩
+    refine ⟨by simp [Instance.sequences, hdst], fun u => ⟨fun l hl => ?_, fun hu => ⟨fun l hl => ?_,
+      fun v hadj l' hv hmem => ?_⟩⟩⟩
+    · obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.1 (Option.mem_def.1 hl)
+      exact p.prop
+    · obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.1 (Option.mem_def.1 hl)
+      obtain ⟨v, e, q, hq, hpq⟩ := (hloc u hu).1 p hp
+      refine ⟨v, e, ?_, by rw [hpq, Walk.support_cons, List.tail_cons]⟩
+      simp [Instance.sequences, hq, hpq, Walk.support_cons]
+    · obtain ⟨q, hq, rfl⟩ := Option.map_eq_some_iff.1 (Option.mem_def.1 hv)
+      have hle := (hloc u hu).2 ⟨Walk.cons hadj q.val, by
+          change (Walk.cons hadj q.val).support ∈ allowed u
+          rw [Walk.support_cons]
+          exact hmem⟩ v hadj q hq rfl
+      rw [hrank _ hu, helim hu] at hle
+      simpa [Walk.support_cons] using hle
+  · rintro ⟨hdst, hloc⟩
+    refine ⟨?_, fun u hu => ⟨fun p hp => ?_, fun p v e q hq hpq => ?_⟩⟩
+    · obtain ⟨p, hp, hps⟩ := Option.map_eq_some_iff.1 hdst
+      rw [hp]
+      exact congrArg some (Subtype.ext (Walk.ext_support (by simpa using hps)))
+    · obtain ⟨v, hadj, hv, hpl⟩ :=
+        ((hloc u).2 hu).1 p.val.support (by simp [Instance.sequences, hp])
+      obtain ⟨q, hq, hql⟩ := Option.map_eq_some_iff.1 hv
+      exact ⟨v, hadj, q, hq, Walk.ext_support (by rw [hpl, Walk.support_cons, hql])⟩
+    · have hle := ((hloc u).2 hu).2 v e q.val.support (by simp [Instance.sequences, hq])
+        (by
+          have := p.prop
+          rw [hpq] at this
+          change (Walk.cons e q.val).support ∈ allowed u at this
+          rwa [Walk.support_cons] at this)
+      rw [hrank p hu, helim hu, hpq, Walk.support_cons]
+      exact hle
+
+-- Vertex sequences that routes realize come from an assignment.
+theorem Instance.exists_sequences_eq (s : V → Option (List V))
+    (hs : ∀ u l, s u = some l → ∃ p : {p // p ∈ Instance.permitted LI u}, p.val.support = l) :
+    ∃ π : (u : V) → Option {p // p ∈ Instance.permitted LI u}, Instance.sequences π = s := by
+  choose f hf using hs
+  refine ⟨fun u => match h : s u with | none => none | some l => some (f u l h), ?_⟩
+  funext u
+  simp only [Instance.sequences]
+  split
+  · next h => rw [h, Option.map_none]
+  · next l h => rw [Option.map_some, hf, h]
+
+-- The options for the vertex sequence selected at `u`.
+theorem Instance.sequences_mem (π : (u : V) → Option {p // p ∈ Instance.permitted LI u}) (u : V) :
+    Instance.sequences π u ∈ none :: (allowed u).map some := by
+  cases h : π u with
+  | none => simp [Instance.sequences, h]
+  | some p =>
+    simp only [Instance.sequences, h, Option.map_some, List.mem_cons, reduceCtorEq, false_or,
+      List.mem_map, Option.some.injEq, exists_eq_right]
+    exact p.prop
+
+end Lists
+
+/-! ### BAD GADGET and DISAGREE -/
+
+-- The edges of BAD GADGET: the destination `0` is adjacent to `1`, `2` and `3`, and the other
+-- edges are `{1, 2}`, `{1, 3}`, `{2, 4}` and `{3, 4}`.
+def badGadgetEdges : List (Sym2 (Fin 5)) :=
+  [s(0, 1), s(0, 2), s(0, 3), s(1, 2), s(1, 3), s(2, 4), s(3, 4)]
+
+-- The graph of BAD GADGET.
+def badGadgetGraph : SimpleGraph (Fin 5) where
+  Adj a b := a ≠ b ∧ s(a, b) ∈ badGadgetEdges
+  symm := ⟨fun a b h => ⟨h.1.symm, by rw [show s(b, a) = s(a, b) from Sym2.eq_swap]; exact h.2⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+instance : DecidableRel badGadgetGraph.Adj := fun a b =>
+  inferInstanceAs (Decidable (a ≠ b ∧ s(a, b) ∈ badGadgetEdges))
+
+-- The permitted paths of BAD GADGET, best first: `1` prefers `1 3 0` to `1 0`, `2` prefers
+-- `2 1 0` to `2 0`, `3` prefers `3 4 2 0` to `3 0`, and `4` prefers `4 2 0` to `4 3 0`.
+def badGadgetPaths : Fin 5 → List (List (Fin 5)) :=
+  ![[[0]], [[1, 3, 0], [1, 0]], [[2, 1, 0], [2, 0]], [[3, 4, 2, 0], [3, 0]], [[4, 2, 0], [4, 3, 0]]]
+
+-- BAD GADGET, with destination `0`.
+def badGadget : Instance badGadgetGraph 0 :=
+  Instance.ofLists badGadgetPaths (by decide) (by decide)
+
+-- The permitted paths of DISAGREE, on the triangle, best first: `1` prefers `1 2 0` to `1 0`,
+-- and `2` prefers `2 1 0` to `2 0`.
+def disagreePaths : Fin 3 → List (List (Fin 3)) :=
+  ![[[0]], [[1, 2, 0], [1, 0]], [[2, 1, 0], [2, 0]]]
+
+-- DISAGREE, with destination `0`.
+def disagree : Instance (⊤ : SimpleGraph (Fin 3)) 0 :=
+  Instance.ofLists disagreePaths (by decide) (by decide)
+
+-- BAD GADGET has no stable assignment.
+theorem badGadget_not_isStable (π : (u : Fin 5) → Option Route(badGadget, u)) :
+    ¬ badGadget.IsStable π := by
+  intro h
+  have hs := (Instance.isStable_ofLists_iff (allowed := badGadgetPaths) (hnodup := by decide)
+    (hd := by decide) π).1 h
+  have key : ∀ a ∈ none :: (badGadgetPaths 0).map some, ∀ b ∈ none :: (badGadgetPaths 1).map some,
+      ∀ c ∈ none :: (badGadgetPaths 2).map some, ∀ e ∈ none :: (badGadgetPaths 3).map some,
+      ∀ f ∈ none :: (badGadgetPaths 4).map some,
+        ¬ SequenceStable badGadgetGraph 0 badGadgetPaths ![a, b, c, e, f] := by
+    decide +kernel
+  have heq : Instance.sequences π = ![Instance.sequences π 0, Instance.sequences π 1,
+      Instance.sequences π 2, Instance.sequences π 3, Instance.sequences π 4] := by
+    funext u
+    fin_cases u <;> rfl
+  rw [heq] at hs
+  exact key _ (Instance.sequences_mem π 0) _ (Instance.sequences_mem π 1) _
+    (Instance.sequences_mem π 2) _ (Instance.sequences_mem π 3) _ (Instance.sequences_mem π 4) hs
+
+-- The walks of BAD GADGET's dispute wheel.
+private def bg10 : badGadgetGraph.Walk 1 0 := .cons (by decide) .nil
+private def bg20 : badGadgetGraph.Walk 2 0 := .cons (by decide) .nil
+private def bg30 : badGadgetGraph.Walk 3 0 := .cons (by decide) .nil
+private def bg13 : badGadgetGraph.Walk 1 3 := .cons (by decide) .nil
+private def bg342 : badGadgetGraph.Walk 3 2 := .cons (v := 4) (by decide) (.cons (by decide) .nil)
+private def bg21 : badGadgetGraph.Walk 2 1 := .cons (by decide) .nil
+
+-- A dispute wheel of BAD GADGET, with pivots `1`, `3` and `2`.
+theorem badGadget_disputeWheel : Nonempty (DisputeWheel badGadget 3) := ⟨{
+  pivot := ![1, 3, 2]
+  spoke := fun i => match i with
+    | ⟨0, _⟩ => ⟨bg10, show bg10.support ∈ badGadgetPaths 1 by decide⟩
+    | ⟨1, _⟩ => ⟨bg30, show bg30.support ∈ badGadgetPaths 3 by decide⟩
+    | ⟨2, _⟩ => ⟨bg20, show bg20.support ∈ badGadgetPaths 2 by decide⟩
+    | ⟨n + 3, h⟩ => absurd h (by omega)
+  rim := fun i => match i with
+    | ⟨0, _⟩ => bg13
+    | ⟨1, _⟩ => bg342
+    | ⟨2, _⟩ => bg21
+    | ⟨n + 3, h⟩ => absurd h (by omega)
+  rim_pos := by decide
+  splice_mem := fun i => Instance.mem_ofLists_permitted.2 (by fin_cases i <;> decide)
+  rank_le := by decide }⟩
+
+-- DISAGREE has exactly two stable assignments.
+theorem disagree_isStable : ∃ π₁ π₂ : (u : Fin 3) → Option Route(disagree, u),
+    disagree.IsStable π₁ ∧ disagree.IsStable π₂ ∧ π₁ ≠ π₂ ∧
+      ∀ π, disagree.IsStable π → π = π₁ ∨ π = π₂ := by
+  have hiff := fun π => Instance.isStable_ofLists_iff (G := ⊤) (d := (0 : Fin 3))
+    (allowed := disagreePaths) (hnodup := by decide) (hd := by decide) π
+  obtain ⟨π₁, h₁⟩ := Instance.exists_sequences_eq (G := ⊤) (d := (0 : Fin 3))
+    (allowed := disagreePaths) (hnodup := by decide) (hd := by decide)
+    ![some [0], some [1, 2, 0], some [2, 0]] (by
+      intro u l h
+      fin_cases u <;> cases h
+      · exact ⟨⟨Walk.nil, Instance.mem_ofLists_permitted.2 (by decide)⟩, rfl⟩
+      · exact ⟨⟨Walk.cons (v := 2) (by decide) (Walk.cons (by decide) Walk.nil),
+          Instance.mem_ofLists_permitted.2 (by decide)⟩, rfl⟩
+      · exact ⟨⟨Walk.cons (by decide) Walk.nil, Instance.mem_ofLists_permitted.2 (by decide)⟩,
+          rfl⟩)
+  obtain ⟨π₂, h₂⟩ := Instance.exists_sequences_eq (G := ⊤) (d := (0 : Fin 3))
+    (allowed := disagreePaths) (hnodup := by decide) (hd := by decide)
+    ![some [0], some [1, 0], some [2, 1, 0]] (by
+      intro u l h
+      fin_cases u <;> cases h
+      · exact ⟨⟨Walk.nil, Instance.mem_ofLists_permitted.2 (by decide)⟩, rfl⟩
+      · exact ⟨⟨Walk.cons (by decide) Walk.nil, Instance.mem_ofLists_permitted.2 (by decide)⟩,
+          rfl⟩
+      · exact ⟨⟨Walk.cons (v := 1) (by decide) (Walk.cons (by decide) Walk.nil),
+          Instance.mem_ofLists_permitted.2 (by decide)⟩, rfl⟩)
+  refine ⟨π₁, π₂, (hiff π₁).2 (by rw [h₁]; decide), (hiff π₂).2 (by rw [h₂]; decide),
+    fun h => ?_, fun π hπ => ?_⟩
+  · have := congrFun (congrArg Instance.sequences h) 1
+    rw [h₁, h₂] at this
+    exact absurd this (by decide)
+  · have hs := (hiff π).1 hπ
+    have key : ∀ b ∈ none :: (disagreePaths 1).map some, ∀ c ∈ none :: (disagreePaths 2).map some,
+        SequenceStable ⊤ 0 disagreePaths ![some [0], b, c] →
+          (b = some [1, 2, 0] ∧ c = some [2, 0]) ∨ (b = some [1, 0] ∧ c = some [2, 1, 0]) := by
+      intro b hb c hc
+      have hb' : b ∈ [none, some [1, 2, 0], some [1, 0]] := hb
+      have hc' : c ∈ [none, some [2, 1, 0], some [2, 0]] := hc
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb' hc'
+      rcases hb' with rfl | rfl | rfl <;> rcases hc' with rfl | rfl | rfl <;> decide
+    have ha : Instance.sequences π 0 = some [0] := hs.1
+    have heq : Instance.sequences π = ![some [0], Instance.sequences π 1,
+        Instance.sequences π 2] := by
+      funext u
+      fin_cases u
+      · exact ha
+      · rfl
+      · rfl
+    rw [heq] at hs
+    rcases key _ (Instance.sequences_mem π 1) _ (Instance.sequences_mem π 2) hs with
+      ⟨hb, hc⟩ | ⟨hb, hc⟩
+    · refine Or.inl (Instance.eq_of_sequences_eq ?_)
+      rw [h₁]
+      funext u
+      fin_cases u <;> simp [ha, hb, hc]
+    · refine Or.inr (Instance.eq_of_sequences_eq ?_)
+      rw [h₂]
+      funext u
+      fin_cases u <;> simp [ha, hb, hc]
+
+-- The walks of DISAGREE's dispute wheel.
+private def dg10 : (⊤ : SimpleGraph (Fin 3)).Walk 1 0 := .cons (by decide) .nil
+private def dg20 : (⊤ : SimpleGraph (Fin 3)).Walk 2 0 := .cons (by decide) .nil
+private def dg12 : (⊤ : SimpleGraph (Fin 3)).Walk 1 2 := .cons (by decide) .nil
+private def dg21 : (⊤ : SimpleGraph (Fin 3)).Walk 2 1 := .cons (by decide) .nil
+
+-- A dispute wheel of DISAGREE, with pivots `1` and `2`.
+theorem disagree_disputeWheel : Nonempty (DisputeWheel disagree 2) := ⟨{
+  pivot := ![1, 2]
+  spoke := fun i => match i with
+    | ⟨0, _⟩ => ⟨dg10, show dg10.support ∈ disagreePaths 1 by decide⟩
+    | ⟨1, _⟩ => ⟨dg20, show dg20.support ∈ disagreePaths 2 by decide⟩
+    | ⟨n + 2, h⟩ => absurd h (by omega)
+  rim := fun i => match i with
+    | ⟨0, _⟩ => dg12
+    | ⟨1, _⟩ => dg21
+    | ⟨n + 2, h⟩ => absurd h (by omega)
+  rim_pos := by decide
+  splice_mem := fun i => Instance.mem_ofLists_permitted.2 (by fin_cases i <;> decide)
+  rank_le := by decide }⟩
 
 end MathlibExt.GameTheory.StablePaths
