@@ -46,7 +46,12 @@ Swain 2008).
   `Gamma(shape a, rate b)` is `NB(a, a / b)`.
 * `hasSum_negBinomialReal`, `hasSum_mul_negBinomialReal`, `variance_negBinomial`: normalization,
   mean `μ` and variance `μ + μ² / θ`.
+* `hasSum_mul_negBinomialPMF`: the mean `r (1 - p) / p` of `negBinomialPMF r p`.
 * `exp_neg_le_negBinomialReal_zero`: `P(0) = (θ / (θ + μ)) ^ θ ≥ e^{-μ}`.
+* `negBinomialReal_pos_of_imp`, `hasSum_sq_sub_mul_negBinomialReal`: positivity on the support and
+  the second factorial moment `μ² / θ + μ²`.
+* `negBinomialReal_inv_eq_gamma`, `log_negBinomialReal_inv`: the mass and log-mass in the
+  dispersion parametrization `θ = 1 / ϕ`, with Gamma functions in place of the rising factorial.
 * `gammaPDFReal_posterior`, `posterior_predictive_gammaPoisson`: **Gamma–Poisson conjugacy.**
   After observing `k` from `Po(Λ)`, `Λ ~ Gamma(a, b)`, the posterior is `Gamma(a + k, b + 1)` and
   the posterior predictive law of a new count is `NB(a + k, (a + k) / (b + 1))`.
@@ -74,9 +79,9 @@ namespace ProbabilityTheory
 
 /-- The negative binomial mass function with size `θ` and mean `μ`:
 `NB(k; θ, μ) = θ⁽ᵏ⁾ / k! · (θ / (θ + μ)) ^ θ · (μ / (θ + μ)) ^ k`, with the rising factorial
-`θ⁽ᵏ⁾ = Γ(θ + k) / Γ(θ)` and a real power `(θ / (θ + μ)) ^ θ`. The parameter domain is `θ > 0`,
-`μ ≥ 0`; at `μ = 0` it is the point mass at `0`. Outside the domain the formula is not a
-probability mass function. -/
+`θ⁽ᵏ⁾ = θ (θ + 1) ⋯ (θ + k - 1)` (`= Γ(θ + k) / Γ(θ)` for `θ > 0`) and a real power
+`(θ / (θ + μ)) ^ θ`. The parameter domain is `θ > 0`,
+`μ ≥ 0`; at `μ = 0` it is the point mass at `0` (`negBinomialReal_mean_zero`). -/
 noncomputable def negBinomialReal (θ μ : ℝ) (k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval θ / k ! * (θ / (θ + μ)) ^ θ * (μ / (θ + μ)) ^ k
 
@@ -94,6 +99,14 @@ theorem negBinomialReal_eq_negBinomialPMF {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 
 /-- The negative binomial mass function is nonnegative on the parameter domain. -/
 theorem negBinomialReal_nonneg {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (k : ℕ) :
     0 ≤ negBinomialReal θ μ k := by
+  have h := ascPochhammer_pos k θ hθ
+  unfold negBinomialReal
+  positivity
+
+/-- For size `θ > 0` and mean `μ > 0` every count `k` has positive negative binomial mass
+`NB(k; θ, μ) > 0`, the count `0` included. -/
+theorem negBinomialReal_pos {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ) (k : ℕ) :
+    0 < negBinomialReal θ μ k := by
   have h := ascPochhammer_pos k θ hθ
   unfold negBinomialReal
   positivity
@@ -200,6 +213,29 @@ theorem hasSum_mul_negBinomialReal {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ)
       (integrable_id_gammaMeasure hθ hb)
     rwa [funext (poissonMixtureReal_gammaMeasure_mean hθ hμ), integral_id_gammaMeasure hθ hb,
       div_div_cancel₀ hθ.ne'] at h
+
+/-- **Mean in the success-probability parametrization.** For a real shape `r ≥ 0` and a success
+probability `p ∈ (0, 1]`, `∑ₖ k · negBinomialPMF r p k = r (1 - p) / p`.
+
+Source: derived here: for `r > 0` it is `hasSum_mul_negBinomialReal` at `μ = r (1 - p) / p`, since
+`r / (r + μ) = p` (`negBinomialReal_eq_negBinomialPMF`); for `r = 0` every term vanishes. -/
+theorem hasSum_mul_negBinomialPMF {r p : ℝ} (hr : 0 ≤ r) (hp : 0 < p) (hp1 : p ≤ 1) :
+    HasSum (fun k : ℕ => (k : ℝ) * negBinomialPMF r p k) (r * (1 - p) / p) := by
+  rcases hr.eq_or_lt with rfl | hr
+  · have h0 : (fun k : ℕ => (k : ℝ) * negBinomialPMF 0 p k) = fun _ => 0 := by
+      funext k
+      rcases k with _ | k
+      · simp
+      · simp [negBinomialPMF]
+    rw [h0, zero_mul, zero_div]
+    exact hasSum_zero
+  · have hμ : 0 ≤ r * (1 - p) / p := div_nonneg (mul_nonneg hr.le (by linarith)) hp.le
+    have hq : r / (r + r * (1 - p) / p) = p := by
+      field_simp
+      ring
+    have h := hasSum_mul_negBinomialReal hr hμ
+    simp_rw [negBinomialReal_eq_negBinomialPMF hr hμ, hq] at h
+    exact h
 
 /-- **Second moment.** For `θ > 0` and `μ ≥ 0`, `E N² = μ + μ² / θ + μ²`. -/
 theorem hasSum_sq_negBinomialReal {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
@@ -412,5 +448,70 @@ theorem fano_negBinomial {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   field_simp
 
 end GeneExpression
+
+section Dispersion
+
+/-- **Positivity on the support.** For size `θ > 0` and mean `μ ≥ 0`, `NB(k; θ, μ) > 0` whenever
+`μ > 0` or `k = 0`: the hypothesis `μ = 0 → k = 0` excludes only `μ = 0 < k`, where the mass is
+`0` (`negBinomialReal_mean_zero`). -/
+theorem negBinomialReal_pos_of_imp {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) {k : ℕ}
+    (hk : μ = 0 → k = 0) : 0 < negBinomialReal θ μ k := by
+  rcases hμ.eq_or_lt with h | h
+  · rw [← h, hk h.symm, negBinomialReal_mean_zero hθ]
+    simp
+  · exact negBinomialReal_pos hθ h k
+
+/-- **Second factorial moment.** For size `θ > 0` and mean `μ ≥ 0`,
+`∑ₖ (k² - k) NB(k; θ, μ) = μ² / θ + μ²`; at `θ = 1 / ϕ` this is `μ² (ϕ + 1)`. -/
+theorem hasSum_sq_sub_mul_negBinomialReal {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
+    HasSum (fun k : ℕ => ((k : ℝ) ^ 2 - k) * negBinomialReal θ μ k) (μ ^ 2 / θ + μ ^ 2) := by
+  have h := (hasSum_sq_negBinomialReal hθ hμ).sub (hasSum_mul_negBinomialReal hθ hμ)
+  convert h using 1
+  · funext k
+    ring
+  · ring
+
+/-- **Dispersion form of the mass.** For dispersion `ϕ > 0` and mean `ν ≥ 0`,
+`NB(y; 1 / ϕ, ν) = Γ(y + 1/ϕ) / (Γ(1/ϕ) y!) · (1 / (1 + ν ϕ)) ^ (1/ϕ) · (ν ϕ / (1 + ν ϕ)) ^ y`,
+with a real power `^ (1/ϕ)` and a natural power `^ y` (so `0 ^ 0 = 1` at `ν = y = 0`). -/
+theorem negBinomialReal_inv_eq_gamma {ϕ ν : ℝ} (hϕ : 0 < ϕ) (hν : 0 ≤ ν) (y : ℕ) :
+    negBinomialReal ϕ⁻¹ ν y =
+      Real.Gamma (y + ϕ⁻¹) / (Real.Gamma ϕ⁻¹ * y !) * (1 / (1 + ν * ϕ)) ^ ϕ⁻¹ *
+        (ν * ϕ / (1 + ν * ϕ)) ^ y := by
+  have ha : 0 < ϕ⁻¹ := inv_pos.2 hϕ
+  have hd : 0 < 1 + ν * ϕ := by positivity
+  have h1 : ϕ⁻¹ / (ϕ⁻¹ + ν) = 1 / (1 + ν * ϕ) := by
+    field_simp
+  have h2 : ν / (ϕ⁻¹ + ν) = ν * ϕ / (1 + ν * ϕ) := by
+    field_simp
+  have hG := Gamma_add_nat_eq ha y
+  have hG0 : Real.Gamma ϕ⁻¹ ≠ 0 := (Real.Gamma_pos_of_pos ha).ne'
+  rw [negBinomialReal, h1, h2, add_comm (y : ℝ), hG]
+  field_simp
+
+/-- **Log-mass in dispersion form.** For `ϕ > 0`, `ν ≥ 0` and `y = 0` whenever `ν = 0`,
+`Real.log NB(y; 1/ϕ, ν) = log Γ(y + 1/ϕ) - log Γ(1/ϕ) - log y! - (y + 1/ϕ) log(1 + ν ϕ) +`
+`y log ϕ + y log ν`. At `ν = y = 0` both sides are `0`, the last term by `y = 0`. The excluded
+case `ν = 0 < y` has mass `0`, whose `Real.log` is `0` by Lean's convention, not `-∞`. -/
+theorem log_negBinomialReal_inv {ϕ ν : ℝ} (hϕ : 0 < ϕ) (hν : 0 ≤ ν) {y : ℕ}
+    (hy : ν = 0 → y = 0) :
+    Real.log (negBinomialReal ϕ⁻¹ ν y) =
+      Real.log (Real.Gamma (y + ϕ⁻¹)) - Real.log (Real.Gamma ϕ⁻¹) - Real.log (y ! : ℝ) -
+        (y + ϕ⁻¹) * Real.log (1 + ν * ϕ) + y * Real.log ϕ + y * Real.log ν := by
+  have ha : 0 < ϕ⁻¹ := inv_pos.2 hϕ
+  rcases hν.eq_or_lt with h | h
+  · rw [← h, hy h.symm, negBinomialReal_mean_zero ha]
+    simp
+  · have hd : 0 < 1 + ν * ϕ := by positivity
+    have hG1 : 0 < Real.Gamma (y + ϕ⁻¹) := Real.Gamma_pos_of_pos (by positivity)
+    have hG2 : 0 < Real.Gamma ϕ⁻¹ := Real.Gamma_pos_of_pos ha
+    have hf : (0 : ℝ) < y ! := by exact_mod_cast Nat.factorial_pos y
+    rw [negBinomialReal_inv_eq_gamma hϕ hν, Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (by positivity) (by positivity), Real.log_div hG1.ne' (by positivity),
+      Real.log_mul hG2.ne' hf.ne', Real.log_rpow (by positivity), Real.log_pow, one_div,
+      Real.log_inv, Real.log_div (by positivity) hd.ne', Real.log_mul h.ne' hϕ.ne']
+    ring
+
+end Dispersion
 
 end ProbabilityTheory

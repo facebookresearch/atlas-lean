@@ -21,13 +21,9 @@ doi:10.1016/S0377-2217(02)00767-1 (abstract only; the full text was not availabl
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsLateJobsDefs
 
 @[expose] public section
 
@@ -53,7 +49,7 @@ is whether some feasible schedule has at most `K` late jobs (`ΣU_j ≤ K`).
 This is Brucker and Knust's `O3|p_ij=1;chains|ΣU_i`, which they classify as minimal NP-hard in the
 strong sense, citing Timkovsky (2003), whose abstract describes reductions between identical
 parallel machines and unit-time shops and between preemptions and chains; the full text was not
-available. It differs from the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsWanted`) only
+available. It differs from the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsDefs`) only
 in the machine order of a job's operations, which is free here. The instance type (the due dates
 `d_j` of the jobs `0, …, n - 1`, one listed number per job; the chain arcs `(i, j)`, job `i`
 immediately preceding job `j`; the bound `K`) and the well-formedness (the arcs form chains: they
@@ -77,35 +73,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some unit-time three-machine open-shop schedule obeying the chain arcs has at most `K` late
-jobs: jobs `j` whose completion time `C_j` (the latest `σ k j + 1`) exceeds the due date `d_j`. -/
-def O3UnitChainsLateJobsFeasible (i : F3UnitChainsLateJobsInstance) : Prop :=
-  ∃ σ : Fin 3 → Fin i.1.length → ℕ, IsUnitOpenShopSchedule 3 i.1.length i.2.1 σ ∧
-    (Finset.univ.filter fun j : Fin i.1.length =>
-      i.1.get j < completionTime (fun _ _ => 1) (fun j k => σ k j) j).card ≤ i.2.2
+/-- **OPEN SHOP `O3|p_ij=1;chains|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted o3UnitChainsLateJobs_mem_NP :
+    o3UnitChainsLateJobsDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `O3|p_ij=1;chains|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def o3UnitChainsLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ O3UnitChainsLateJobsFeasible i)
-  | none => false
+/-- **SAT reduces to OPEN SHOP `O3|p_ij=1;chains|ΣU_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **OPEN SHOP `O3|p_ij=1;chains|ΣU_i` is NP-complete.** Source: Brucker and Knust's
-classification (strongly NP-hard), citing Timkovsky (2003). -/
-public theorem_wanted o3UnitChainsLateJobs_npComplete :
-    o3UnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L o3UnitChainsLateJobsDec
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Timkovsky (2003). -/
+public theorem_wanted satDec_polyManyOneRed_o3UnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o3UnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsLateJobs

@@ -24,21 +24,25 @@ namespace MathlibExt.NumberTheory.EgyptianLeastStartBoundErdosProblem294Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #294, https://www.erdosproblems.com/294 (status
-PROVED). UnsolvedMath record UM-30006810 (`EP-294`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006810 (`EP-294`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-The estimate is stated as the bounds recorded as the solution (up to `(log log N)^{O(1)}`): `N /
-((log N)(log log N)³ (log log log N)^K) ≪ t(N) ≪ N / log N` for some constant `K`, with `≪` as
-`IsBigO` at infinity. `t(N)` ranges over positive `t` (`t(N) ≤ N + 1`). Compared with the
-formal-conjectures statement `ErdosProblems/294.lean` (equivalent; no code imported).
+The estimate is stated as the bounds recorded as the solution (up to `(log log N)^{O(1)}`):
+`N / ((log N)(log log N)³ (log log log N)^K) ≪ t(N) ≪ N / log N` for some constant `K`, with `≪` as
+`IsBigO` at infinity. `t(N)` ranges over positive `t` (`t(N) ≤ N + 1`; elementary, not proved here).
+Compared with the formal-conjectures statement `ErdosProblems/294.lean` (equivalent; no code
+imported).
 -/
 
 open Filter Asymptotics
 
-/-- `1 = 1/n₁ + ⋯ + 1/n_k` has a solution with `t = n₁ < ⋯ < n_k ≤ N`. -/
+/-- Some finite `S ⊆ ℕ` with least element `t` and all elements `≤ N` has `∑_{n ∈ S} 1/n = 1` in
+`ℚ`. For `t ≥ 1`: `1 = 1/n₁ + ⋯ + 1/n_k` has a solution with `t = n₁ < ⋯ < n_k ≤ N`. For `t = 0`,
+as `1/0 = 0` in `ℚ`, it holds exactly when `N ≥ 1` (take `S = {0, 1}`). -/
 def HasSolutionFrom (t N : ℕ) : Prop :=
   ∃ S : Finset ℕ, t ∈ S ∧ (∀ n ∈ S, t ≤ n ∧ n ≤ N) ∧ ∑ n ∈ S, (1 : ℚ) / n = 1
 
-/-- `t(N)`: the least positive integer `t` for which there is no such solution (`t(N) ≤ N + 1`). -/
+/-- `t(N)`: the least positive integer `t` for which there is no such solution. Not proved here:
+`t(N) ≤ N + 1`, since `t = N + 1` has no solution (elementary). -/
 noncomputable def leastStartWithoutSolution (N : ℕ) : ℕ :=
   sInf {t | 0 < t ∧ ¬ HasSolutionFrom t N}
 

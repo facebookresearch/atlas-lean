@@ -1,0 +1,16 @@
+# Identification and non-identification
+
+- [Non-identification of the average treatment effect](treatment-effect-nonidentification/README.md)
+- [Two-point indistinguishability](two-point-lower-bound.md)
+- [Estimation lower bound from non-identification](exists-measure-real-failure-ge-half.md)
+- [Equal product laws have equal margins](has-law-of-has-law-tuple-pi-of-mem.md)
+- [Identification lifts to the i.i.d. sample model](of-n-sample.md)
+- [Two-point lower bound for randomized estimators](exists-measure-real-failure-ge-half-kern.md)
+- [Observed data triple of a treatment study](obs-datum.md)
+- [Observational law of a treatment study](obs-law.md)
+- [Propensity read from an observational law](propensity-from-law.md)
+- [Inverse-probability-weighted treatment effect functional](ipw-ate.md)
+- [Identification of the average treatment effect from the observational law by inverse probability weighting](ate-eq-ipw-ate-obs-law.md)
+- [The average treatment effect is identified by the observational law](ate-is-identified-by-observational-law.md)
+- [Is Identified By](is-identified-by.md)
+- [Equal laws with different estimands refute identification](not-is-identified-by-of-eq-of-ne.md)

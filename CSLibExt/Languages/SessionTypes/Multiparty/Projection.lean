@@ -209,7 +209,8 @@ mutual
 /-- Projection of a global type onto one participant (Def. 4.1, finite
 fragment): principals send, receive, select or branch; a third party follows
 messages and needs every choice branch to project to brace-equal types
-(plain merging); reflexive interactions are undefined. -/
+(plain merging). A reflexive interaction has no projection onto its
+principal; a third party still projects it as above. -/
 def GlobalType.project {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] : GlobalType P S L → P → Option (LocalType P S L)
   | .end, _ => some .end
@@ -305,369 +306,122 @@ def GlobalType.Branches.labelsCheck {P S L : Type} [DecidableEq L] :
     decide (label ∉ tail.labels) && head.labelsCheck && tail.labelsCheck
 end
 
-/-- The Boolean checker decides label well-formedness of global types. -/
-theorem GlobalType.labelsCheck_iff {P S L : Type} [DecidableEq L]
-    (G : GlobalType P S L) :
-    G.labelsCheck = true ↔ G.LabelsWellFormed := by
-  have key : (∀ G : GlobalType P S L,
-    G.labelsCheck = true ↔ G.LabelsWellFormed) ∧
+/-- Assuming decidable equality on labels, the Boolean checkers decide label
+well-formedness of global types and of global branch lists, and
+label-well-formed branch lists have duplicate-free labels. -/
+private theorem GlobalType.labelsCheck_iff_and_branches_nodup {P S L : Type}
+    [DecidableEq L] :
+    (∀ G : GlobalType P S L, G.labelsCheck = true ↔ G.LabelsWellFormed) ∧
     (∀ bs : GlobalType.Branches P S L,
       (bs.labelsCheck = true ↔ bs.LabelsWellFormed) ∧
         (bs.LabelsWellFormed → bs.labels.Nodup)) := by
-    refine ⟨fun G => ?_, fun bs => ?_⟩
-    · apply GlobalType.rec
-        (motive_1 := fun G => G.labelsCheck = true ↔ G.LabelsWellFormed)
-        (motive_2 := fun bs => (bs.labelsCheck = true ↔
-          bs.LabelsWellFormed) ∧ (bs.LabelsWellFormed → bs.labels.Nodup))
-      · exact Iff.intro (fun _ => GlobalType.LabelsWellFormed.end)
-          (fun _ => rfl)
-      · intro sender receiver payload next ih
-        constructor
-        · intro hcheck
-          change next.labelsCheck = true at hcheck
-          exact GlobalType.LabelsWellFormed.msg (ih.mp hcheck)
-        · intro hwf
-          cases hwf with
-          | msg hnext =>
-            change next.labelsCheck = true
-            exact ih.mpr hnext
-      · intro sender receiver branches ih
-        constructor
-        · intro hcheck
-          change ((!branches.labels.isEmpty &&
-            decide branches.labels.Nodup && branches.labelsCheck) = true)
-            at hcheck
-          have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-          have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-          have ha := hsplit2.1
-          have hbranches := ih.1.mp hsplit1.2
-          have hne : branches ≠ .nil := by
-            cases branches with
-            | nil =>
-              change (false = true) at ha
-              cases ha
-            | cons label head tail =>
-              intro hcontra
-              cases hcontra
-          exact GlobalType.LabelsWellFormed.choice hne hbranches
-        · intro hwf
-          cases hwf with
-          | choice hne hbranches =>
-            have hcheck_branches := ih.1.mpr hbranches
-            have hnodup := ih.2 hbranches
-            have hdec : decide branches.labels.Nodup = true :=
-              decide_eq_true hnodup
-            have hisempty : (!branches.labels.isEmpty) = true := by
-              cases branches with
-              | nil =>
-                cases hne rfl
-              | cons label head tail =>
-                rfl
-            change ((!branches.labels.isEmpty &&
-              decide branches.labels.Nodup && branches.labelsCheck) = true)
-            rw [hisempty, hdec, hcheck_branches]
+  let globalMotive : GlobalType P S L → Prop :=
+    fun G => G.labelsCheck = true ↔ G.LabelsWellFormed
+  let branchesMotive : GlobalType.Branches P S L → Prop :=
+    fun bs => (bs.labelsCheck = true ↔ bs.LabelsWellFormed) ∧
+      (bs.LabelsWellFormed → bs.labels.Nodup)
+  refine ⟨@GlobalType.rec P S L globalMotive branchesMotive
+      ?hend ?hmsg ?hchoice ?hnil ?hcons,
+    @GlobalType.Branches.rec P S L globalMotive branchesMotive
+      ?hend ?hmsg ?hchoice ?hnil ?hcons⟩
+  case hend =>
+    exact Iff.intro (fun _ => GlobalType.LabelsWellFormed.end)
+      (fun _ => rfl)
+  case hmsg =>
+    intro sender receiver payload next ih
+    constructor
+    · intro hcheck
+      change next.labelsCheck = true at hcheck
+      exact GlobalType.LabelsWellFormed.msg (ih.mp hcheck)
+    · intro hwf
+      cases hwf with
+      | msg hnext =>
+        change next.labelsCheck = true
+        exact ih.mpr hnext
+  case hchoice =>
+    intro sender receiver branches ih
+    constructor
+    · intro hcheck
+      change ((!branches.labels.isEmpty &&
+        decide branches.labels.Nodup && branches.labelsCheck) = true)
+        at hcheck
+      have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
+      have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
+      have ha := hsplit2.1
+      have hbranches := ih.1.mp hsplit1.2
+      have hne : branches ≠ .nil := by
+        cases branches with
+        | nil =>
+          change (false = true) at ha
+          cases ha
+        | cons label head tail =>
+          intro hcontra
+          cases hcontra
+      exact GlobalType.LabelsWellFormed.choice hne hbranches
+    · intro hwf
+      cases hwf with
+      | choice hne hbranches =>
+        have hcheck_branches := ih.1.mpr hbranches
+        have hnodup := ih.2 hbranches
+        have hdec : decide branches.labels.Nodup = true :=
+          decide_eq_true hnodup
+        have hisempty : (!branches.labels.isEmpty) = true := by
+          cases branches with
+          | nil =>
+            cases hne rfl
+          | cons label head tail =>
             rfl
-      · constructor
-        · exact Iff.intro (fun _ => GlobalType.Branches.LabelsWellFormed.nil)
-            (fun _ => rfl)
-        · intro _
-          exact List.nodup_nil
-      · intro label head tail ih_head ih_tail
-        constructor
-        · constructor
-          · intro hcheck
-            change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-              tail.labelsCheck) = true) at hcheck
-            have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-            have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-            have hdec := hsplit2.1
-            have hmem := of_decide_eq_true hdec
-            have hhead := ih_head.mp hsplit2.2
-            have htail := ih_tail.1.mp hsplit1.2
-            exact GlobalType.Branches.LabelsWellFormed.cons hmem hhead htail
-          · intro hwf
-            cases hwf with
-            | cons hmem hhead htail =>
-              have hdec : decide (label ∉ tail.labels) = true :=
-                decide_eq_true hmem
-              have hhead_check := ih_head.mpr hhead
-              have htail_check := ih_tail.1.mpr htail
-              change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-                tail.labelsCheck) = true)
-              rw [hdec, hhead_check, htail_check]
-              rfl
-        · intro hwf
-          cases hwf with
-          | cons hmem hhead htail =>
-            exact List.nodup_cons.mpr ⟨hmem, ih_tail.2 htail⟩
-    · apply GlobalType.Branches.rec
-        (motive_1 := fun G => G.labelsCheck = true ↔ G.LabelsWellFormed)
-        (motive_2 := fun bs => (bs.labelsCheck = true ↔
-          bs.LabelsWellFormed) ∧ (bs.LabelsWellFormed → bs.labels.Nodup))
-      · exact Iff.intro (fun _ => GlobalType.LabelsWellFormed.end)
-          (fun _ => rfl)
-      · intro sender receiver payload next ih
-        constructor
-        · intro hcheck
-          change next.labelsCheck = true at hcheck
-          exact GlobalType.LabelsWellFormed.msg (ih.mp hcheck)
-        · intro hwf
-          cases hwf with
-          | msg hnext =>
-            change next.labelsCheck = true
-            exact ih.mpr hnext
-      · intro sender receiver branches ih
-        constructor
-        · intro hcheck
-          change ((!branches.labels.isEmpty &&
-            decide branches.labels.Nodup && branches.labelsCheck) = true)
-            at hcheck
-          have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-          have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-          have ha := hsplit2.1
-          have hbranches := ih.1.mp hsplit1.2
-          have hne : branches ≠ .nil := by
-            cases branches with
-            | nil =>
-              change (false = true) at ha
-              cases ha
-            | cons label head tail =>
-              intro hcontra
-              cases hcontra
-          exact GlobalType.LabelsWellFormed.choice hne hbranches
-        · intro hwf
-          cases hwf with
-          | choice hne hbranches =>
-            have hcheck_branches := ih.1.mpr hbranches
-            have hnodup := ih.2 hbranches
-            have hdec : decide branches.labels.Nodup = true :=
-              decide_eq_true hnodup
-            have hisempty : (!branches.labels.isEmpty) = true := by
-              cases branches with
-              | nil =>
-                cases hne rfl
-              | cons label head tail =>
-                rfl
-            change ((!branches.labels.isEmpty &&
-              decide branches.labels.Nodup && branches.labelsCheck) = true)
-            rw [hisempty, hdec, hcheck_branches]
-            rfl
-      · constructor
-        · exact Iff.intro (fun _ => GlobalType.Branches.LabelsWellFormed.nil)
-            (fun _ => rfl)
-        · intro _
-          exact List.nodup_nil
-      · intro label head tail ih_head ih_tail
-        constructor
-        · constructor
-          · intro hcheck
-            change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-              tail.labelsCheck) = true) at hcheck
-            have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-            have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-            have hdec := hsplit2.1
-            have hmem := of_decide_eq_true hdec
-            have hhead := ih_head.mp hsplit2.2
-            have htail := ih_tail.1.mp hsplit1.2
-            exact GlobalType.Branches.LabelsWellFormed.cons hmem hhead htail
-          · intro hwf
-            cases hwf with
-            | cons hmem hhead htail =>
-              have hdec : decide (label ∉ tail.labels) = true :=
-                decide_eq_true hmem
-              have hhead_check := ih_head.mpr hhead
-              have htail_check := ih_tail.1.mpr htail
-              change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-                tail.labelsCheck) = true)
-              rw [hdec, hhead_check, htail_check]
-              rfl
-        · intro hwf
-          cases hwf with
-          | cons hmem hhead htail =>
-            exact List.nodup_cons.mpr ⟨hmem, ih_tail.2 htail⟩
-  exact key.1 G
+        change ((!branches.labels.isEmpty &&
+          decide branches.labels.Nodup && branches.labelsCheck) = true)
+        rw [hisempty, hdec, hcheck_branches]
+        rfl
+  case hnil =>
+    constructor
+    · exact Iff.intro (fun _ => GlobalType.Branches.LabelsWellFormed.nil)
+        (fun _ => rfl)
+    · intro _
+      exact List.nodup_nil
+  case hcons =>
+    intro label head tail ih_head ih_tail
+    constructor
+    · constructor
+      · intro hcheck
+        change ((decide (label ∉ tail.labels) && head.labelsCheck &&
+          tail.labelsCheck) = true) at hcheck
+        have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
+        have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
+        have hdec := hsplit2.1
+        have hmem := of_decide_eq_true hdec
+        have hhead := ih_head.mp hsplit2.2
+        have htail := ih_tail.1.mp hsplit1.2
+        exact GlobalType.Branches.LabelsWellFormed.cons hmem hhead htail
+      · intro hwf
+        cases hwf with
+        | cons hmem hhead htail =>
+          have hdec : decide (label ∉ tail.labels) = true :=
+            decide_eq_true hmem
+          have hhead_check := ih_head.mpr hhead
+          have htail_check := ih_tail.1.mpr htail
+          change ((decide (label ∉ tail.labels) && head.labelsCheck &&
+            tail.labelsCheck) = true)
+          rw [hdec, hhead_check, htail_check]
+          rfl
+    · intro hwf
+      cases hwf with
+      | cons hmem hhead htail =>
+        exact List.nodup_cons.mpr ⟨hmem, ih_tail.2 htail⟩
+
+/-- The Boolean checker decides label well-formedness of global types. -/
+theorem GlobalType.labelsCheck_iff {P S L : Type} [DecidableEq L]
+    (G : GlobalType P S L) :
+    G.labelsCheck = true ↔ G.LabelsWellFormed :=
+  GlobalType.labelsCheck_iff_and_branches_nodup.1 G
 
 /-- The Boolean checker decides label well-formedness of branch lists. -/
 theorem GlobalType.Branches.labelsCheck_iff {P S L : Type} [DecidableEq L]
     (branches : GlobalType.Branches P S L) :
-    branches.labelsCheck = true ↔ branches.LabelsWellFormed := by
-  have key : (∀ G : GlobalType P S L,
-    G.labelsCheck = true ↔ G.LabelsWellFormed) ∧
-    (∀ bs : GlobalType.Branches P S L,
-      (bs.labelsCheck = true ↔ bs.LabelsWellFormed) ∧
-        (bs.LabelsWellFormed → bs.labels.Nodup)) := by
-    refine ⟨fun G => ?_, fun bs => ?_⟩
-    · apply GlobalType.rec
-        (motive_1 := fun G => G.labelsCheck = true ↔ G.LabelsWellFormed)
-        (motive_2 := fun bs => (bs.labelsCheck = true ↔
-          bs.LabelsWellFormed) ∧ (bs.LabelsWellFormed → bs.labels.Nodup))
-      · exact Iff.intro (fun _ => GlobalType.LabelsWellFormed.end)
-          (fun _ => rfl)
-      · intro sender receiver payload next ih
-        constructor
-        · intro hcheck
-          change next.labelsCheck = true at hcheck
-          exact GlobalType.LabelsWellFormed.msg (ih.mp hcheck)
-        · intro hwf
-          cases hwf with
-          | msg hnext =>
-            change next.labelsCheck = true
-            exact ih.mpr hnext
-      · intro sender receiver branches ih
-        constructor
-        · intro hcheck
-          change ((!branches.labels.isEmpty &&
-            decide branches.labels.Nodup && branches.labelsCheck) = true)
-            at hcheck
-          have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-          have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-          have ha := hsplit2.1
-          have hbranches := ih.1.mp hsplit1.2
-          have hne : branches ≠ .nil := by
-            cases branches with
-            | nil =>
-              change (false = true) at ha
-              cases ha
-            | cons label head tail =>
-              intro hcontra
-              cases hcontra
-          exact GlobalType.LabelsWellFormed.choice hne hbranches
-        · intro hwf
-          cases hwf with
-          | choice hne hbranches =>
-            have hcheck_branches := ih.1.mpr hbranches
-            have hnodup := ih.2 hbranches
-            have hdec : decide branches.labels.Nodup = true :=
-              decide_eq_true hnodup
-            have hisempty : (!branches.labels.isEmpty) = true := by
-              cases branches with
-              | nil =>
-                cases hne rfl
-              | cons label head tail =>
-                rfl
-            change ((!branches.labels.isEmpty &&
-              decide branches.labels.Nodup && branches.labelsCheck) = true)
-            rw [hisempty, hdec, hcheck_branches]
-            rfl
-      · constructor
-        · exact Iff.intro (fun _ => GlobalType.Branches.LabelsWellFormed.nil)
-            (fun _ => rfl)
-        · intro _
-          exact List.nodup_nil
-      · intro label head tail ih_head ih_tail
-        constructor
-        · constructor
-          · intro hcheck
-            change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-              tail.labelsCheck) = true) at hcheck
-            have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-            have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-            have hdec := hsplit2.1
-            have hmem := of_decide_eq_true hdec
-            have hhead := ih_head.mp hsplit2.2
-            have htail := ih_tail.1.mp hsplit1.2
-            exact GlobalType.Branches.LabelsWellFormed.cons hmem hhead htail
-          · intro hwf
-            cases hwf with
-            | cons hmem hhead htail =>
-              have hdec : decide (label ∉ tail.labels) = true :=
-                decide_eq_true hmem
-              have hhead_check := ih_head.mpr hhead
-              have htail_check := ih_tail.1.mpr htail
-              change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-                tail.labelsCheck) = true)
-              rw [hdec, hhead_check, htail_check]
-              rfl
-        · intro hwf
-          cases hwf with
-          | cons hmem hhead htail =>
-            exact List.nodup_cons.mpr ⟨hmem, ih_tail.2 htail⟩
-    · apply GlobalType.Branches.rec
-        (motive_1 := fun G => G.labelsCheck = true ↔ G.LabelsWellFormed)
-        (motive_2 := fun bs => (bs.labelsCheck = true ↔
-          bs.LabelsWellFormed) ∧ (bs.LabelsWellFormed → bs.labels.Nodup))
-      · exact Iff.intro (fun _ => GlobalType.LabelsWellFormed.end)
-          (fun _ => rfl)
-      · intro sender receiver payload next ih
-        constructor
-        · intro hcheck
-          change next.labelsCheck = true at hcheck
-          exact GlobalType.LabelsWellFormed.msg (ih.mp hcheck)
-        · intro hwf
-          cases hwf with
-          | msg hnext =>
-            change next.labelsCheck = true
-            exact ih.mpr hnext
-      · intro sender receiver branches ih
-        constructor
-        · intro hcheck
-          change ((!branches.labels.isEmpty &&
-            decide branches.labels.Nodup && branches.labelsCheck) = true)
-            at hcheck
-          have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-          have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-          have ha := hsplit2.1
-          have hbranches := ih.1.mp hsplit1.2
-          have hne : branches ≠ .nil := by
-            cases branches with
-            | nil =>
-              change (false = true) at ha
-              cases ha
-            | cons label head tail =>
-              intro hcontra
-              cases hcontra
-          exact GlobalType.LabelsWellFormed.choice hne hbranches
-        · intro hwf
-          cases hwf with
-          | choice hne hbranches =>
-            have hcheck_branches := ih.1.mpr hbranches
-            have hnodup := ih.2 hbranches
-            have hdec : decide branches.labels.Nodup = true :=
-              decide_eq_true hnodup
-            have hisempty : (!branches.labels.isEmpty) = true := by
-              cases branches with
-              | nil =>
-                cases hne rfl
-              | cons label head tail =>
-                rfl
-            change ((!branches.labels.isEmpty &&
-              decide branches.labels.Nodup && branches.labelsCheck) = true)
-            rw [hisempty, hdec, hcheck_branches]
-            rfl
-      · constructor
-        · exact Iff.intro (fun _ => GlobalType.Branches.LabelsWellFormed.nil)
-            (fun _ => rfl)
-        · intro _
-          exact List.nodup_nil
-      · intro label head tail ih_head ih_tail
-        constructor
-        · constructor
-          · intro hcheck
-            change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-              tail.labelsCheck) = true) at hcheck
-            have hsplit1 := (Bool.and_eq_true _ _).mp hcheck
-            have hsplit2 := (Bool.and_eq_true _ _).mp hsplit1.1
-            have hdec := hsplit2.1
-            have hmem := of_decide_eq_true hdec
-            have hhead := ih_head.mp hsplit2.2
-            have htail := ih_tail.1.mp hsplit1.2
-            exact GlobalType.Branches.LabelsWellFormed.cons hmem hhead htail
-          · intro hwf
-            cases hwf with
-            | cons hmem hhead htail =>
-              have hdec : decide (label ∉ tail.labels) = true :=
-                decide_eq_true hmem
-              have hhead_check := ih_head.mpr hhead
-              have htail_check := ih_tail.1.mpr htail
-              change ((decide (label ∉ tail.labels) && head.labelsCheck &&
-                tail.labelsCheck) = true)
-              rw [hdec, hhead_check, htail_check]
-              rfl
-        · intro hwf
-          cases hwf with
-          | cons hmem hhead htail =>
-            exact List.nodup_cons.mpr ⟨hmem, ih_tail.2 htail⟩
-  exact (key.2 branches).1
+    branches.labelsCheck = true ↔ branches.LabelsWellFormed :=
+  (GlobalType.labelsCheck_iff_and_branches_nodup.2 branches).1
 
 /-- Well-formed global types: label-well-formed and projectable at every
 participant (coherence specialized to the finite participant-addressed
@@ -796,111 +550,15 @@ theorem GlobalType.project_erase_dual {P S L : Type} [DecidableEq P]
           bs.projectBranches q = some bsq ∧ bsp.erase = bsq.erase.dual)
     · exact ⟨LocalType.end, LocalType.end, rfl, rfl, rfl⟩
     · intro sender receiver payload next hside hnext ih
-      cases hside with
-      | inl h =>
-        have hsender := h.1
-        have hreceiver := h.2
-        subst sender
-        subst receiver
-        have ⟨tp_next, tq_next, h_next_p, h_next_q, h_ih⟩ := ih
-        have h_proj_p : GlobalType.project (GlobalType.msg p q payload next) p =
-          some (LocalType.send q payload tp_next) := by
-          change (if p = p then
-            (if p = q then none else
-              (next.project p).map (LocalType.send q payload)) else _) = _
-          rw [ite_eq_left rfl, ite_eq_right hne, h_next_p, Option.map_some]
-        have hqp : q ≠ p := fun h => hne h.symm
-        have h_proj_q : GlobalType.project (GlobalType.msg p q payload next) q =
-          some (LocalType.recv p payload tq_next) := by
-          change (if q = p then _ else
-            (if q = q then (next.project q).map (LocalType.recv p payload)
-              else _)) = _
-          rw [ite_eq_right hqp, ite_eq_left rfl, h_next_q, Option.map_some]
-        have h_erase : (LocalType.send q payload tp_next).erase =
-          (LocalType.recv p payload tq_next).erase.dual := by
-          change BranchingType.send payload tp_next.erase =
-            BranchingType.send payload (tq_next.erase.dual)
-          rw [h_ih]
-        exact ⟨_, _, h_proj_p, h_proj_q, h_erase⟩
-      | inr h =>
-        have hsender := h.1
-        have hreceiver := h.2
-        subst sender
-        subst receiver
-        have ⟨tp_next, tq_next, h_next_p, h_next_q, h_ih⟩ := ih
-        have hpq : p ≠ q := hne
-        have h_proj_p : GlobalType.project (GlobalType.msg q p payload next) p =
-          some (LocalType.recv q payload tp_next) := by
-          change (if p = q then _ else
-            (if p = p then (next.project p).map (LocalType.recv q payload)
-              else _)) = _
-          rw [ite_eq_right hpq, ite_eq_left rfl, h_next_p, Option.map_some]
-        have h_proj_q : GlobalType.project (GlobalType.msg q p payload next) q =
-          some (LocalType.send p payload tq_next) := by
-          change (if q = q then
-            (if q = p then none else
-              (next.project q).map (LocalType.send p payload)) else _) = _
-          have hqp2 : q ≠ p := fun h => hne h.symm
-          rw [ite_eq_left rfl, ite_eq_right hqp2, h_next_q, Option.map_some]
-        have h_erase : (LocalType.recv q payload tp_next).erase =
-          (LocalType.send p payload tq_next).erase.dual := by
-          change BranchingType.recv payload tp_next.erase =
-            BranchingType.recv payload (tq_next.erase.dual)
-          rw [h_ih]
-        exact ⟨_, _, h_proj_p, h_proj_q, h_erase⟩
+      obtain ⟨tp_next, tq_next, h_next_p, h_next_q, h_ih⟩ := ih
+      rcases hside with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        simp [GlobalType.project, LocalType.erase, BranchingType.dual, hne,
+          hne.symm, h_next_p, h_next_q, h_ih]
     · intro sender receiver branches hside hbranches ih
-      cases hside with
-      | inl h =>
-        have hsender := h.1
-        have hreceiver := h.2
-        subst sender
-        subst receiver
-        have ⟨bsp, bsq, h_b_p, h_b_q, h_ih⟩ := ih
-        have h_proj_p : GlobalType.project (GlobalType.choice p q branches) p =
-          some (LocalType.select q bsp) := by
-          change (if p = p then
-            (if p = q then none else
-              (branches.projectBranches p).map (LocalType.select q)) else _) = _
-          rw [ite_eq_left rfl, ite_eq_right hne, h_b_p, Option.map_some]
-        have hqp : q ≠ p := fun h => hne h.symm
-        have h_proj_q : GlobalType.project (GlobalType.choice p q branches) q =
-          some (LocalType.branch p bsq) := by
-          change (if q = p then _ else
-            (if q = q then (branches.projectBranches q).map (LocalType.branch p)
-              else _)) = _
-          rw [ite_eq_right hqp, ite_eq_left rfl, h_b_q, Option.map_some]
-        have h_erase : (LocalType.select q bsp).erase =
-          (LocalType.branch p bsq).erase.dual := by
-          change BranchingType.select bsp.erase =
-            BranchingType.select (bsq.erase.dual)
-          rw [h_ih]
-        exact ⟨_, _, h_proj_p, h_proj_q, h_erase⟩
-      | inr h =>
-        have hsender := h.1
-        have hreceiver := h.2
-        subst sender
-        subst receiver
-        have ⟨bsp, bsq, h_b_p, h_b_q, h_ih⟩ := ih
-        have hpq : p ≠ q := hne
-        have h_proj_p : GlobalType.project (GlobalType.choice q p branches) p =
-          some (LocalType.branch q bsp) := by
-          change (if p = q then _ else
-            (if p = p then (branches.projectBranches p).map (LocalType.branch q)
-              else _)) = _
-          rw [ite_eq_right hpq, ite_eq_left rfl, h_b_p, Option.map_some]
-        have h_proj_q : GlobalType.project (GlobalType.choice q p branches) q =
-          some (LocalType.select p bsq) := by
-          change (if q = q then
-            (if q = p then none else
-              (branches.projectBranches q).map (LocalType.select p)) else _) = _
-          have hqp2 : q ≠ p := fun h => hne h.symm
-          rw [ite_eq_left rfl, ite_eq_right hqp2, h_b_q, Option.map_some]
-        have h_erase : (LocalType.branch q bsp).erase =
-          (LocalType.select p bsq).erase.dual := by
-          change BranchingType.branch bsp.erase =
-            BranchingType.branch (bsq.erase.dual)
-          rw [h_ih]
-        exact ⟨_, _, h_proj_p, h_proj_q, h_erase⟩
+      obtain ⟨bsp, bsq, h_b_p, h_b_q, h_ih⟩ := ih
+      rcases hside with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        simp [GlobalType.project, LocalType.erase, BranchingType.dual, hne,
+          hne.symm, h_b_p, h_b_q, h_ih]
     · exact ⟨LocalType.Branches.nil, LocalType.Branches.nil, rfl, rfl, rfl⟩
     · intro label head tail hhead htail ih_head ih_tail
       have ⟨tp_hp, tq_hq, h_hp_p, h_hq_q, h_ih_h⟩ := ih_head

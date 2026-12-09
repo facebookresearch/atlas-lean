@@ -186,46 +186,14 @@ private theorem wanted_T_double (p : ℕ) [Fact (Nat.Prime p)] (n : ℕ) :
           + 5 * (2 ^ (n + 1) * (Nat.fib (n + 1) : ZMod p))
         = 2 ^ ((n + 1) + 1)
           * ((Nat.fib (n + 1) : ZMod p) + (Nat.fib ((n + 1) + 2) : ZMod p)) := by
-      have hH := wanted_half_add5 p n
-      have hF : 2 ^ (n + 1)
-            * (((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
-              + 5 * (Nat.fib (n + 1) : ZMod p))
-          = 2 ^ (n + 1)
-            * (2 * ((Nat.fib (n + 1) : ZMod p) + (Nat.fib (n + 3) : ZMod p))) := by
-        rw [hH]
-      have hL : 2 ^ (n + 1) * ((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
-            + 5 * (2 ^ (n + 1) * (Nat.fib (n + 1) : ZMod p))
-          = 2 ^ (n + 1)
-            * (((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
-              + 5 * (Nat.fib (n + 1) : ZMod p)) := by
-        ring
       have hQ : (n + 1) + 2 = n + 3 := by omega
-      rw [hL, hF, hQ]
-      have hE2 : (n + 1) + 1 = n + 2 := by omega
-      have hP2 : (2 : ZMod p) ^ ((n + 1) + 1) = 2 ^ (n + 1) * 2 := by
-        rw [hE2, pow_succ]
-      rw [hP2]
-      ring
+      rw [hQ]
+      linear_combination (2 : ZMod p) ^ (n + 1) * wanted_half_add5 p n
     have hB : 2 ^ (n + 1) * ((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
           + 2 ^ (n + 1) * (Nat.fib (n + 1) : ZMod p)
         = 2 ^ ((n + 1) + 1) * (Nat.fib ((n + 1) + 1) : ZMod p) := by
-      have hH := wanted_half_add p n
-      have hF : 2 ^ (n + 1)
-            * (((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
-              + (Nat.fib (n + 1) : ZMod p))
-          = 2 ^ (n + 1) * (2 * (Nat.fib (n + 2) : ZMod p)) := by
-        rw [hH]
-      have hL : 2 ^ (n + 1) * ((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
-            + 2 ^ (n + 1) * (Nat.fib (n + 1) : ZMod p)
-          = 2 ^ (n + 1)
-            * (((Nat.fib n : ZMod p) + (Nat.fib (n + 2) : ZMod p))
-              + (Nat.fib (n + 1) : ZMod p)) := by
-        ring
-      rw [hL, hF, hP]
-      have hP2 : (2 : ZMod p) ^ ((n + 1) + 1) = 2 ^ (n + 1) * 2 := by
-        rw [hP, pow_succ]
-      rw [hP2]
-      ring
+      rw [hP]
+      linear_combination (2 : ZMod p) ^ (n + 1) * wanted_half_add p n
     rw [hE] at hA
     rw [hP] at hB
     rw [hA, hB]
@@ -348,57 +316,45 @@ private theorem wanted_fib_two_mul_eq (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p �
     ring
   rw [hFac, hL, hF, mul_one]
 
--- Helper: Fib mod 5 has period 20 (step).
-private theorem wanted_fib_mod5_period (n : ℕ) :
-    Nat.fib (n + 20) % 5 = Nat.fib n % 5 := by
+/-- If the Fibonacci numbers mod `m` at indices `P` and `P + 1` agree with those at `0` and `1`,
+then the Fibonacci sequence mod `m` is periodic with period `P`. -/
+private theorem fib_add_period_mod (m P : ℕ) (h0 : Nat.fib P % m = Nat.fib 0 % m)
+    (h1 : Nat.fib (P + 1) % m = Nat.fib 1 % m) (n : ℕ) :
+    Nat.fib (n + P) % m = Nat.fib n % m := by
   induction n using Nat.twoStepInduction with
-  | zero => decide
-  | one => decide
+  | zero => rw [zero_add, h0]
+  | one => rw [add_comm, h1]
   | more n ih1 ih2 =>
-    have e1 : (n + 2) + 20 = (n + 20) + 2 := by omega
-    have e2 : (n + 20) + 1 = (n + 1) + 20 := by omega
-    have f1 : Nat.fib ((n + 20) + 2) = Nat.fib (n + 20) + Nat.fib ((n + 20) + 1) :=
-      Nat.fib_add_two
-    have f2 : Nat.fib (n + 2) = Nat.fib n + Nat.fib (n + 1) := Nat.fib_add_two
-    rw [e1, f1, e2, f2]
+    have e1 : (n + 2) + P = (n + P) + 2 := by omega
+    have e2 : (n + P) + 1 = (n + 1) + P := by omega
+    rw [e1, Nat.fib_add_two, e2, Nat.fib_add_two]
     conv_lhs => rw [Nat.add_mod]
     conv_rhs => rw [Nat.add_mod]
     rw [ih1, ih2]
+
+-- Helper: Fib mod 5 has period 20 (step).
+private theorem wanted_fib_mod5_period (n : ℕ) :
+    Nat.fib (n + 20) % 5 = Nat.fib n % 5 :=
+  fib_add_period_mod 5 20 (by decide) (by decide) n
 
 -- Helper: Fib mod 5, multiples of 20.
 private theorem wanted_fib_mod5_mul (k r : ℕ) :
     Nat.fib (20 * k + r) % 5 = Nat.fib r % 5 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have e : 20 * (k + 1) + r = (20 * k + r) + 20 := by ring
-    rw [e, wanted_fib_mod5_period, ih]
+  have hPeriod : Function.Periodic (fun n : ℕ => Nat.fib n % 5) 20 := wanted_fib_mod5_period
+  rw [Nat.add_comm (20 * k) r, Nat.mul_comm 20 k]
+  exact Function.Periodic.nat_mul hPeriod k r
 
 -- Helper: Fib mod 2 has period 3 (step).
 private theorem wanted_fib_mod2_period (n : ℕ) :
-    Nat.fib (n + 3) % 2 = Nat.fib n % 2 := by
-  induction n using Nat.twoStepInduction with
-  | zero => decide
-  | one => decide
-  | more n ih1 ih2 =>
-    have e1 : (n + 2) + 3 = (n + 3) + 2 := by omega
-    have e2 : (n + 3) + 1 = (n + 1) + 3 := by omega
-    have f1 : Nat.fib ((n + 3) + 2) = Nat.fib (n + 3) + Nat.fib ((n + 3) + 1) :=
-      Nat.fib_add_two
-    have f2 : Nat.fib (n + 2) = Nat.fib n + Nat.fib (n + 1) := Nat.fib_add_two
-    rw [e1, f1, e2, f2]
-    conv_lhs => rw [Nat.add_mod]
-    conv_rhs => rw [Nat.add_mod]
-    rw [ih1, ih2]
+    Nat.fib (n + 3) % 2 = Nat.fib n % 2 :=
+  fib_add_period_mod 2 3 (by decide) (by decide) n
 
 -- Helper: Fib mod 2, multiples of 3.
 private theorem wanted_fib_mod2_mul (k r : ℕ) :
     Nat.fib (3 * k + r) % 2 = Nat.fib r % 2 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have e : 3 * (k + 1) + r = (3 * k + r) + 3 := by ring
-    rw [e, wanted_fib_mod2_period, ih]
+  have hPeriod : Function.Periodic (fun n : ℕ => Nat.fib n % 2) 3 := wanted_fib_mod2_period
+  rw [Nat.add_comm (3 * k) r, Nat.mul_comm 3 k]
+  exact Function.Periodic.nat_mul hPeriod k r
 
 -- Helper: F_{2p} is odd for prime p > 3.
 private theorem wanted_fib_two_mul_odd (p : ℕ) (hp : Nat.Prime p) (hp3 : p ≠ 3) :
@@ -614,7 +570,7 @@ theorem infinitely_many_primes_fibonacci_pseudoprime :
   have hInf : {p : ℕ | p.Prime ∧ 5 < p}.Infinite := by
     have hEq : {p : ℕ | p.Prime ∧ 5 < p} = {p : ℕ | p.Prime} \ Set.Iic 5 := by
       ext p
-      simp only [Set.mem_setOf_eq, Set.mem_diff, Set.mem_Iic, not_le]
+      simp only [Set.mem_ofPred_eq, Set.mem_diff, Set.mem_Iic, not_le]
     rw [hEq]
     exact Nat.infinite_setOfPred_prime.sdiff (Set.finite_Iic 5)
   exact Set.Infinite.mono hSub hInf

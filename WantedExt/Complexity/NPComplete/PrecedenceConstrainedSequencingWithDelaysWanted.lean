@@ -24,17 +24,13 @@ non-negative time-lags").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Logic.Relation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSequencingWithDelaysDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSequencingWithDelays
-
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
 
 /-!
 # PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS is NP-complete
@@ -50,7 +46,7 @@ The tasks are `0, ..., n - 1`, one listed delay per task, and the edges are list
 `(i, j)`, required to form an acyclic relation (no task reaches itself along edges). Start times
 are written `S(t) = σ(t) + 1` with `σ : T → ℕ`; injectivity of `S` is the one-processor
 condition for unit-time tasks (`IsOneProcessorSchedule` with all lengths `1`, reused from
-`SequencingToMinimizeWeightedTardinessWanted`), the delay constraint reads
+`SequencingToMinimizeWeightedTardinessDefs`), the delay constraint reads
 `σ(tᵢ) + d(tᵢ) < σ(tⱼ)`, and the finish time bound reads `σ(t) + 1 ≤ K`. With all delays equal
 to one value `l` the problem is `1|prec(l); pᵢ = 1|C_max`
 (`PrecedenceTimeLagMakespanWanted`), which gives NP-hardness. Binary encoding of all numbers.
@@ -59,58 +55,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the delays `[d(t₀), …, d(t_{n-1})]` of the tasks, the edges `(i, j)` of the
-precedence graph, the bound `D` and the bound `K`. -/
-abbrev PrecedenceConstrainedSequencingWithDelaysInstance := List ℕ × List (ℕ × ℕ) × ℕ × ℕ
+/-- **PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceConstrainedSequencingWithDelays_mem_NP :
+    precedenceConstrainedSequencingWithDelaysDec ∈ Cslib.Complexity.NP
 
-/-- The tasks of the instance, `Fin n` for `n` listed delays. -/
-abbrev Task (i : PrecedenceConstrainedSequencingWithDelaysInstance) : Type := Fin i.1.length
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The edge relation of the precedence graph: `t → t'` when the pair `(t, t')` is listed. -/
-def Edge (i : PrecedenceConstrainedSequencingWithDelaysInstance) (t t' : Task i) : Prop :=
-  ((t : ℕ), (t' : ℕ)) ∈ i.2.1
-
-/-- The delay `d(t)` of task `t`. -/
-def delay (i : PrecedenceConstrainedSequencingWithDelaysInstance) (t : Task i) : ℕ :=
-  i.1.get t
-
-/-- Well-formedness of an instance: every listed edge joins two tasks, the edge relation is
-acyclic, `D` is positive, every delay is at most `D`, and `K` is positive. -/
-def WellFormed (i : PrecedenceConstrainedSequencingWithDelaysInstance) : Prop :=
-  (∀ e ∈ i.2.1, e.1 < i.1.length ∧ e.2 < i.1.length) ∧
-    (∀ t : Task i, ¬ Relation.TransGen (Edge i) t t) ∧
-    0 < i.2.2.1 ∧ (∀ d ∈ i.1, d ≤ i.2.2.1) ∧ 0 < i.2.2.2
-
-/-- Some one-processor schedule of the unit-time tasks (start times `S(t) = σ(t) + 1`) obeys
-every delay (`t → t'` implies `σ(t) + d(t) < σ(t')`) and has finish time at most `K`. -/
-def PrecedenceConstrainedSequencingWithDelaysFeasible
-    (i : PrecedenceConstrainedSequencingWithDelaysInstance) : Prop :=
-  ∃ σ : Task i → ℕ, IsOneProcessorSchedule (fun _ => 1) σ ∧
-    (∀ t t', Edge i t t' → σ t + delay i t < σ t') ∧ ∀ t, σ t + 1 ≤ i.2.2.2
-
-open Classical in
-/-- PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS as a decision problem over bitstrings. -/
-noncomputable def precedenceConstrainedSequencingWithDelaysDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceConstrainedSequencingWithDelaysInstance) x with
-  | some i => decide (WellFormed i ∧ PrecedenceConstrainedSequencingWithDelaysFeasible i)
-  | none => false
-
-/-- **PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS is NP-complete.** Source: Crescenzi and
-Kann, MINIMUM PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS; Bernstein, Rodeh and Gertner (1989);
-Leung, Vornberger and Witthoff (1984) for equal delays. -/
-public theorem_wanted precedenceConstrainedSequencingWithDelays_npComplete :
-    precedenceConstrainedSequencingWithDelaysDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSequencingWithDelaysDec
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM PRECEDENCE CONSTRAINED
+SEQUENCING WITH DELAYS; Bernstein, Rodeh and Gertner (1989); Leung, Vornberger and Witthoff (1984)
+for equal delays. -/
+public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSequencingWithDelays :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceConstrainedSequencingWithDelaysDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSequencingWithDelays

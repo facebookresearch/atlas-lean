@@ -50,7 +50,7 @@ variable {S O : Type*} [Fintype S] [Fintype O]
 /-! ## Proof helpers for the finite real-valued total
 
 Small `Fin.snoc` and `extend` facts supporting the `snoc` recurrence of
-the joint law and, through it, the factorization below. -/
+the joint weight and, through it, the factorization below. -/
 
 /-- `Fin.snoc` applied at a `castSucc` index. -/
 private theorem snoc_castSucc_apply {α : Type*} (t : ℕ) (p : Fin (t + 1) → α)
@@ -76,7 +76,7 @@ theorem extend_apply_le (t : ℕ) (v : Fin (t + 1) → O) (i : ℕ)
   simp only [extend]
   rw [dite_eq_left hi]
 
-/-- Multi-time `snoc` recurrence for the joint law: extending path and
+/-- Multi-time `snoc` recurrence for the joint weight: extending path and
 string by one step multiplies the joint weight by the transition and
 emission weights of the new step. -/
 theorem jointProb_snoc (h : HMM S O ℝ) (t : ℕ)
@@ -204,7 +204,6 @@ private theorem obsWeight_snoc (h : HMM S O ℝ) (t : ℕ)
   simp only [obsWeight]
   rw [Fin.prod_univ_castSucc]
   simp only [snoc_castSucc_apply, snoc_last_apply]
-  try ring
 
 /-- `pathWeight` is nonnegative. -/
 private theorem pathWeight_nonneg (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
@@ -376,9 +375,10 @@ theorem obsPMF_apply (h : HMM S O ℝ) (hN : Normalized h) (t : ℕ)
       rw [hzz, hxx]
       exact step _ _ _ _
 
-/-- Prior/emission factorization of the joint law. No positivity
-hypothesis: zero transition or emission cells are allowed and make
-both sides zero through the corresponding factor. -/
+/-- Prior/emission factorization of the joint weight. No positivity
+hypothesis: zero transition or emission cells are allowed. A zero transition
+or emission used by this path and string makes both sides zero; an unused zero
+cell has no effect. -/
 theorem jointProb_factor (h : HMM S O ℝ) (t : ℕ)
     (z : Fin (t + 1) → S) (x : Fin (t + 1) → O) :
     jointProb S O h t (z, x) = pathWeight h t z * obsWeight h t z x := by

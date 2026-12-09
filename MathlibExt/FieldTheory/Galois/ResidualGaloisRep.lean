@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -106,6 +106,12 @@ public abbrev baseChange (K : Type v) [Field K] [Algebra k K]
     obtain ⟨L, hL, h1⟩ := ρ.factorsThroughFiniteLevel
     exact ⟨L, hL, fun σ hσ => by
       rw [MonoidHom.coe_mk, OneHom.coe_mk, h1 σ hσ, LinearMap.baseChange_one]⟩
+
+/-- Scalar extension of a residual representation along a ring homomorphism of fields. -/
+public def baseChangeAlong {K : Type v} [Field K] (φ : k →+* K)
+    (ρ : ResidualGaloisRep k) : ResidualGaloisRep K :=
+  letI : Algebra k K := φ.toAlgebra
+  ρ.baseChange K
 
 /-- A residual representation is absolutely irreducible if its scalar
 extension to an algebraic closure of the coefficient field is irreducible. -/

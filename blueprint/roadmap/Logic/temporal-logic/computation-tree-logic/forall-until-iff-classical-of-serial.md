@@ -1,4 +1,4 @@
-# Classical form of $\mathsf{A}(\varphi\,\mathsf{U}\,\psi)$ on serial systems
+# Classical form of $\mathsf{A}\lbrack \varphi\,\mathsf{U}\,\psi\rbrack$ on serial systems
 
 Let $s$ be a
 state of a serial labelled transition system with an atom valuation, and let $\varphi$ and $\psi$

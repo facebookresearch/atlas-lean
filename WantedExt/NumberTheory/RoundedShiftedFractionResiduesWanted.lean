@@ -14,172 +14,29 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import MathlibExt.NumberTheory.AlternatingReciprocalIntegral
 public import MathlibExt.NumberTheory.AlternatingSumFloorDiv
 public import MathlibExt.NumberTheory.CeilQuotientOddCount
+public import MathlibExt.NumberTheory.DicksonTwoSquareDivisors
 public import MathlibExt.NumberTheory.DivisorCountBound
+public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
+public import MathlibExt.NumberTheory.JacobiTwoSquareDivisors
 public import MathlibExt.NumberTheory.RoundQuotientOddCount
+public import MathlibExt.NumberTheory.RoundedQuotientLatticeDisc
 public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
+public import MathlibExt.Geometry.LatticePointAsymptotics
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesFloorQuotientOddCountAsymptotic
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountAsymptoticSeries
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountOneAsymptoticSeries
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountAsymptoticIntegral
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountDivTendsto
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter Topology
-
-/-- **Residue counts of the shifted floor sequence.** For a natural number $n$, real numbers
-$\alpha$ and $\nu$, an integer $r$ and a natural number $m$, the count
-$\mathcal N_{n,\alpha,\nu,r,m}$ is the number of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$. In other words, it counts the terms of
-the $\alpha$-shifted, $\nu$-offset floor sequence
-$\lfloor (n - \nu)/1 + \alpha \rfloor, \dots, \lfloor (n - \nu)/n + \alpha \rfloor$ that are
-congruent to $r$ modulo $m$, where congruence modulo $0$ means equality.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Section 4 (definition of `𝓝_{n,α,ν,r,m}`). -/
-public noncomputable def shiftedFloorResidueCount (n : ℕ) (α ν : ℝ) (r : ℤ)
-    (m : ℕ) : ℕ :=
-  ((Finset.Icc 1 n).filter
-    (fun k : ℕ => ⌊((n : ℝ) - ν) / (k : ℝ) + α⌋ ≡ r [ZMOD m])).card
-
-/-- **Every term is counted modulo one.** For a natural number $n$, real numbers $\alpha$ and
-$\nu$, an integer $r$ and a natural number $m$, let $\mathcal N_{n,\alpha,\nu,r,m}$ be the number
-of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$. Then $\mathcal N_{n,\alpha,\nu,r,1} = n$
-for every natural number $n$, all real numbers $\alpha$ and $\nu$ and every integer $r$.
-
-This is the remark after equation (4.2) of the paper.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Section 4. -/
-public theorem shiftedFloorResidueCount_modulus_one (n : ℕ) (α ν : ℝ)
-    (r : ℤ) : shiftedFloorResidueCount n α ν r 1 = n := by
-  unfold shiftedFloorResidueCount
-  rw [Finset.filter_true_of_mem (fun k _ => by simp [Int.ModEq])]
-  simp
-
-/-- **Dirichlet's asymptotic for the divisor summatory function.** Let $\tau(m)$ be the number of
-positive divisors of $m$, let $D(x) = \sum_{1 \le m \le x} \tau(m)$ for real $x$, and let
-$\gamma$ be the Euler–Mascheroni constant. There is a real constant $C$ such that
-$|D(x) - (x \log x + (2\gamma - 1)\, x)| \le C \sqrt{x}$ for every real $x \ge 1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 6 (`jis-2024-24.2.5-thm-6`). -/
-public theorem_wanted divisor_summatory_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (m.divisors.card : ℝ)) -
-          (x * Real.log x + (2 * Real.eulerMascheroniConstant - 1) * x)| ≤
-        C * Real.sqrt x
-
-/-- **Asymptotics of the floor parity count.** Let $\mathcal{F}_n$ be the number of integers $k$
-with $1 \le k \le n$ for which $\lfloor n/k \rfloor$ is odd. There is a real constant $C$ such
-that $|\mathcal{F}_n - n \log 2| \le C \sqrt{n}$ for every integer $n \ge 1$, and
-$\mathcal{F}_n / n \to \log 2$ as $n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 7 (`jis-2024-24.2.5-prop-7`). -/
-public theorem_wanted floorQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(floorQuotientOddCount n : ℝ) - n * Real.log 2| ≤ C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (floorQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (Real.log 2))
-
-/-- **Asymptotics of the ceiling parity count.** Let $\mathcal{C}_n$ be the number of integers
-$k$ with $1 \le k \le n$ for which $\lceil n/k \rceil$ is odd. There is a real constant $C$ such
-that $|\mathcal{C}_n - (1 - \log 2)\, n| \le C \sqrt{n}$ for every integer $n \ge 1$, and
-$\mathcal{C}_n / n \to 1 - \log 2$ as $n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 10 (`jis-2024-24.2.5-cor-10`). -/
-public theorem_wanted ceilQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(ceilQuotientOddCount n : ℝ) - (1 - Real.log 2) * n| ≤
-        C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (ceilQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (1 - Real.log 2))
-
-/-- **Divisor-sum formula for the rounding sequence parity count.** For a positive integer $k$
-and $r \in \{1, 3\}$, let $d_{r,4}(k)$ be the number of positive divisors of $k$ congruent to
-$r$ modulo $4$. Then for every natural number $n$, the rounding sequence parity count
-$\mathcal{R}_n$ satisfies $\mathcal{R}_n = -n + \sum_{k=1}^{2n} (d_{1,4}(k) - d_{3,4}(k))$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Lemma 15 (`jis-2024-24.2.5-lem-15`). -/
-public theorem_wanted roundQuotientOddCount_eq_sum_divisor_difference (n : ℕ) :
-    (roundQuotientOddCount n : ℤ) =
-      -n + ∑ k ∈ Finset.Icc 1 (2 * n),
-        (((k.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
-          (k.divisors.filter (fun d : ℕ => d % 4 = 3)).card)
-
-/-- **Jacobi's formula for the number of representations as a sum of two squares.** For every
-integer $n \ge 1$, the number $r_2(n)$ of pairs $(a, b) \in \mathbb{Z}^2$ with $a^2 + b^2 = n$
-equals $4\,(d_{1,4}(n) - d_{3,4}(n))$, where $d_{r,4}(n)$ is the number of positive divisors of
-$n$ congruent to $r$ modulo $4$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 16 (`jis-2024-24.2.5-thm-16`). -/
-public theorem_wanted card_sq_add_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 = n} : ℤ) =
-      4 * (((n.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
-        (n.divisors.filter (fun d : ℕ => d % 4 = 3)).card)
-
-/-- **Lattice points in the disc of radius $\sqrt{2n}$.** For every natural number $n$, the
-number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + y^2 \le 2n$ equals
-$4\,\mathcal{R}_n + 4n + 1$, where $\mathcal{R}_n$ is the number of $k \in \{1, \dots, n\}$ for
-which the nearest integer to $n/k$, with half-integers rounded up, is odd. At $n = 0$ both sides
-are $1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 17 (`jis-2024-24.2.5-prop-17`). -/
-public theorem_wanted card_lattice_disc_two_mul (n : ℕ) :
-    Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 ≤ 2 * n} =
-      4 * roundQuotientOddCount n + 4 * n + 1
-
-/-- **The rounding sequence parity count drops by at most one.** For every natural number $n$,
-the rounding sequence parity count $\mathcal{R}$ satisfies
-$\mathcal{R}_{n+1} \ge \mathcal{R}_n - 1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 19 (`jis-2024-24.2.5-cor-19`). -/
-public theorem_wanted roundQuotientOddCount_sub_one_le_succ (n : ℕ) :
-    (roundQuotientOddCount n : ℤ) - 1 ≤ roundQuotientOddCount (n + 1)
-
-/-- **Gauss's bound for lattice points in a disc.** There is a constant $C$ such that for every
-real $x \ge 1$, the number $N(x)$ of integer pairs $(a, b)$ with $a^2 + b^2 \le x$ satisfies
-$|N(x) - \pi x| \le C \sqrt{x}$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 20 (`jis-2024-24.2.5-thm-20`). -/
-public theorem_wanted gauss_circle_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
-          Real.pi * x| ≤ C * Real.sqrt x
-
-/-- **Asymptotic density of odd rounded quotients.** There is a constant $C$ such that the
-rounding sequence parity count $\mathcal{R}_n$ satisfies $|\mathcal{R}_n - (\pi/2 - 1)n| \le
-C\sqrt{n}$ for every natural number $n \ge 1$; moreover $\mathcal{R}_n / n \to \pi/2 - 1$ as
-$n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 21 (`jis-2024-24.2.5-prop-21`). -/
-public theorem_wanted roundQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(roundQuotientOddCount n : ℝ) - (Real.pi / 2 - 1) * n| ≤
-        C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (roundQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (Real.pi / 2 - 1))
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
 numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$,
@@ -215,112 +72,6 @@ public theorem_wanted shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
         ∑ i ∈ Finset.range (n + 1),
           (⌊((n : ℝ) - ν) / (r + i * m - α)⌋ -
             ⌊((n : ℝ) - ν) / (r + 1 + i * m - α)⌋)
-
-/-- **Series asymptotics for the shifted floor residue counts with $2 \le r \le m$.** Let $r$ and
-$m$ be natural numbers with $2 \le r \le m$, and let $\alpha$ and $\nu$ be real numbers with
-$0 \le \alpha < 1$ and $0 \le \nu < 1$. For a natural number $n$ let
-$\mathcal N_{n,\alpha,\nu,r,m}$ be the number of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and put
-
-$$S = \sum_{i \ge 0} \Bigl( \frac{1}{r + im - \alpha} - \frac{1}{r + 1 + im - \alpha} \Bigr).$$
-
-Then there is a constant $C$ such that
-$\bigl| \mathcal N_{n,\alpha,\nu,r,m} - nS \bigr| \le C \sqrt n$ for every natural number
-$n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 34 (`jis-2024-24.2.5-cor-34`). -/
-public theorem_wanted shiftedFloorResidueCount_asymptotic_series (r m : ℕ)
-    (hr : 2 ≤ r) (hrm : r ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1)
-    (hν₀ : 0 ≤ ν) (hν₁ : ν < 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν r m : ℝ) -
-          n * ∑' i : ℕ, (1 / ((r : ℝ) + i * m - α) - 1 / ((r : ℝ) + 1 + i * m - α))|
-        ≤ C * Real.sqrt n
-
-/-- **Series asymptotics for the shifted floor residue count with $r = 1$.** Let $m \ge 2$ be a
-natural number and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$ and
-$0 \le \nu < 1$. For a natural number $n$ let $\mathcal N_{n,\alpha,\nu,1,m}$ be the number of
-integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv 1 \pmod m$, and put
-
-$$S = \sum_{i \ge 0} \Bigl( \frac{1}{1 + im - \alpha} - \frac{1}{2 + im - \alpha} \Bigr).$$
-
-Then there is a constant $C$ such that
-
-$$\Bigl| \mathcal N_{n,\alpha,\nu,1,m} - \Bigl( -\frac{\alpha n}{1 - \alpha} + nS \Bigr) \Bigr| \le
-C \sqrt n$$
-
-for every natural number $n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 35 (`jis-2024-24.2.5-cor-35`). -/
-public theorem_wanted shiftedFloorResidueCount_one_asymptotic_series (m : ℕ)
-    (hm : 2 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν 1 m : ℝ) -
-          (-α * n / (1 - α) +
-            n * ∑' i : ℕ, (1 / (1 + (i : ℝ) * m - α) - 1 / (2 + (i : ℝ) * m - α)))|
-        ≤ C * Real.sqrt n
-
-/-- **Integral asymptotics for the shifted floor residue counts.** Let $m \ge 1$ be a natural
-number and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$ and $0 \le \nu < 1$.
-For natural numbers $n$ and $r$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be the number of integers $k$
-with $1 \le k \le n$ such that $\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and put
-
-$$I_r = \int_0^1 \frac{(1 - x)\, x^{r - 1 - \alpha}}{1 - x^m} \, dx.$$
-
-Then there is a constant $C$ such that
-
-$$\Bigl| \mathcal N_{n,\alpha,\nu,1,m} - \Bigl( -\frac{\alpha n}{1 - \alpha} + n I_1 \Bigr) \Bigr|
-\le C \sqrt n$$
-
-for every natural number $n \ge 1$ with $\nu \le n\alpha$, and for every natural number $r$ with
-$2 \le r \le m$ there is a constant $C_r$ such that
-$\bigl| \mathcal N_{n,\alpha,\nu,r,m} - n I_r \bigr| \le C_r \sqrt n$ for every natural number
-$n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 37 (`jis-2024-24.2.5-thm-37`). -/
-public theorem_wanted shiftedFloorResidueCount_asymptotic_integral (m : ℕ)
-    (hm : 1 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν 1 m : ℝ) -
-          (-α * n / (1 - α) +
-            n * ∫ x in (0 : ℝ)..1, (1 - x) * x ^ (-α) / (1 - x ^ m))|
-        ≤ C * Real.sqrt n) ∧
-    ∀ r : ℕ, 2 ≤ r → r ≤ m →
-      ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-        |(shiftedFloorResidueCount n α ν r m : ℝ) -
-            n * ∫ x in (0 : ℝ)..1, (1 - x) * x ^ ((r : ℝ) - 1 - α) / (1 - x ^ m)|
-          ≤ C * Real.sqrt n
-
-/-- **Limiting densities of the shifted floor residue counts.** Let $r$ and $m$ be natural
-numbers with $1 \le r \le m$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$
-and $0 \le \nu < 1$. For a natural number $n$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be the number
-of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and for a natural number $s$ put
-
-$$I_s = \int_0^1 \frac{(1 - x)\, x^{s - 1 - \alpha}}{1 - x^m} \, dx.$$
-
-Then, as $n \to \infty$, $\mathcal N_{n,\alpha,\nu,r,m}/n$ tends to $-\alpha/(1 - \alpha) + I_1$
-if $r = 1$ and to $I_r$ if $r \ge 2$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 38 (`jis-2024-24.2.5-cor-38`). -/
-public theorem_wanted shiftedFloorResidueCount_div_tendsto (r m : ℕ)
-    (hr : 1 ≤ r) (hrm : r ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1)
-    (hν₀ : 0 ≤ ν) (hν₁ : ν < 1) :
-    Tendsto (fun n : ℕ => (shiftedFloorResidueCount n α ν r m : ℝ) / n) atTop
-      (𝓝 (if r = 1 then
-          -α / (1 - α) + ∫ x in (0 : ℝ)..1, (1 - x) * x ^ (-α) / (1 - x ^ m)
-        else ∫ x in (0 : ℝ)..1, (1 - x) * x ^ ((r : ℝ) - 1 - α) / (1 - x ^ m)))
 
 /-- **Lattice points in the disc of radius $\sqrt{n}$ via shifted floor sequences.** For every
 natural number $n$, the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + y^2 \le n$ equals
@@ -400,46 +151,6 @@ public theorem_wanted card_hexagonal_lattice_disc_eq (n : ℕ) :
       1 + 6 * shiftedFloorResidueCount n 0 0 1 3 ∧
     shiftedFloorResidueCount n 0 0 1 3 =
       ((Finset.Icc 1 n).filter (fun k => n / k % 3 = 1)).card
-
-/-- **Dickson's divisor formula for $x^2 + 2y^2$.** For every integer $n \ge 1$, the number of
-pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 = n$ equals
-$2\,(d_1(n) + d_3(n) - d_5(n) - d_7(n))$, where $d_r(n)$ denotes the number of positive divisors
-$d$ of $n$ with $d \equiv r \pmod 8$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 48 (`jis-2024-24.2.5-prop-48`). -/
-public theorem_wanted card_sq_add_two_mul_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = n} : ℤ) =
-      2 * (((n.divisors.filter (fun d : ℕ => d % 8 = 1)).card : ℤ) +
-        (n.divisors.filter (fun d : ℕ => d % 8 = 3)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 5)).card -
-        (n.divisors.filter (fun d : ℕ => d % 8 = 7)).card)
-
-/-- **Lattice points in the ellipse $x^2 + 2y^2 \le n$.** For a natural number $n$, let $F(n)$ be
-the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + 2y^2 \le n$, and let
-$\mathcal{N}_{N,\alpha,\nu,r,m}$ be the number of $k \in \{1, \dots, N\}$ with
-$\lfloor (N - \nu)/k + \alpha \rfloor \equiv r \pmod m$. Then $F(0) = 1$, $F(1) = 3$,
-$F(2) = 5$ and $F(5) = 11$. For every natural number $n \notin \{1, 2, 5\}$, writing
-$N = \lceil n/4 \rceil$ and $\theta = \{-n/4\}$ for the fractional part of $-n/4$,
-$F(n) = 1 + 2\,\mathcal{N}_{N,3/4,\theta,1,2} + 2\,\mathcal{N}_{N,1/4,\theta,1,2} +
-2n + 2\lfloor n/3 \rfloor - 4N$. This formula includes $n = 0$, where both sides are $1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 49 (`jis-2024-24.2.5-cor-49`). -/
-public theorem_wanted card_sq_add_two_mul_sq_ellipse_eq :
-    Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ 0} = 1 ∧
-    Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ 1} = 3 ∧
-    Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ 2} = 5 ∧
-    Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ 5} = 11 ∧
-    ∀ n : ℕ, n ≠ 1 → n ≠ 2 → n ≠ 5 →
-      (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ n} : ℤ) =
-        1 + 2 * shiftedFloorResidueCount ⌈(n : ℝ) / 4⌉₊ (3 / 4)
-            (Int.fract (-(n : ℝ) / 4)) 1 2 +
-          2 * shiftedFloorResidueCount ⌈(n : ℝ) / 4⌉₊ (1 / 4)
-            (Int.fract (-(n : ℝ) / 4)) 1 2 +
-          2 * n + 2 * (n / 3 : ℕ) - 4 * ⌈(n : ℝ) / 4⌉₊
 
 end
 

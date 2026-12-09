@@ -5,3 +5,6 @@ Inequalities comparing probabilities of monotone or disjointly occurring events 
 - [Harris, FKG and BK inequalities](harris-fkg-bk/README.md)
 - [Reimer's inequality](reimer-inequality/README.md)
 - [Stochastic domination and Strassen's theorem](stochastic-domination-and-strassen-s-theorem/README.md)
+- [First-Order Stochastic Domination](first-order-stochastic-domination/README.md)
+- [Benjamini–Kalai–Schramm noise sensitivity](noise-sensitivity/README.md)
+- [Convex order and martingale couplings](convex-order-and-martingale-couplings/README.md)

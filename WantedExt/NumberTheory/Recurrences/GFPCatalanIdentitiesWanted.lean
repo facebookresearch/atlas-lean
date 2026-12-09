@@ -21,7 +21,9 @@ coefficients are restricted to `ℤ[x]`; the identities hold without the paper's
 assumptions on `p₁`, `d`, `g`, except Proposition 5.2, whose negative-index terms need
 `g(x) ≠ 0`. Identities with a factor `1/2^{n-1}` or `1/α` are stated with
 cleared denominators. Section 5 evaluates the polynomials at a real `x` with
-`d(x)² + 4 g(x) ≥ 0`, so that the square root is real.
+`d(x)² + 4 g(x) ≥ 0`, so that the square root is real. The identity
+`gfp_fib_binomial_sum_eq_integral` is proved in the imported module
+`MathlibExt.NumberTheory.Recurrences.GFPCatalanIdentitiesGfpFibBinomialSumEqIntegral`.
 
 Section 4 uses the sums `T_ℓ(n; t) = ∑_i C(n, i) t^{⌊i/ℓ⌋}` and
 `T_{ℓ,s}(n; t) = ∑_i C(n, ℓ i + s) t^i` ((4.1), (4.2)) for `t` in a commutative ring; they are
@@ -40,10 +42,17 @@ public import MathlibExt.Data.Nat.Choose.AlternatingRowSums
 public import MathlibExt.Data.Nat.Choose.AlternatingShiftedSum
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 public import MathlibExt.NumberTheory.Recurrences.EvenBinomialAlternatingSum
+public import MathlibExt.NumberTheory.Recurrences.FibonacciStewartIntegral
 public import MathlibExt.NumberTheory.Recurrences.FloorPowBinomialSum
+public import MathlibExt.NumberTheory.Recurrences.GFPFibCatalan
+public import MathlibExt.NumberTheory.Recurrences.GFPFibIntegral
 public import MathlibExt.NumberTheory.Recurrences.GFPFibSumChoose
 public import MathlibExt.NumberTheory.Recurrences.GFPLucasCatalan
 public import MathlibExt.NumberTheory.Recurrences.OddBinomialAlternatingSum
+public import MathlibExt.NumberTheory.Recurrences.WebbParberryBinomial
+public import MathlibExt.NumberTheory.Recurrences.SignedFibonacciBinomialIntegral
+public import MathlibExt.NumberTheory.Recurrences.GFPCatalanIdentitiesSectionBinomialSumGeneratingFunction
+public import MathlibExt.NumberTheory.Recurrences.GFPCatalanIdentitiesGfpFibBinomialSumEqIntegral
 
 namespace MetaMathlibExt
 
@@ -71,140 +80,8 @@ public theorem_wanted gfp_lucas_eq_sum_choose {α p₀ : ℤ} (hα : α * p₀ =
       ∑ i ∈ range (n / 2 + 1),
         ((n * (n - i).choose i / (n - i) : ℕ) : ℤ[X]) * d ^ (n - 2 * i) * g ^ i
 
-/-- **Webb–Parberry binomial identity.** For natural numbers $m < n$,
-$$\binom{n-m-1}{m} = 2^{2m-n+1} \sum_{j=m}^{\lfloor (n-1)/2 \rfloor} \binom{j}{m} \binom{n}{2j+1},$$
-an identity of rational numbers in which the exponent $2m-n+1$ may be negative.
+-- The Webb–Parberry identity is proved in the imported `WebbParberryBinomial` module.
 
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Lemma 3.2 (1) (`fq-2024-florez11012023-lem-3.2`). -/
-public theorem_wanted choose_sub_sub_one_eq_two_zpow_mul_sum {m n : ℕ} (hmn : m < n) :
-    ((n - m - 1).choose m : ℚ) =
-      (2 : ℚ) ^ (2 * (m : ℤ) - n + 1) *
-        ∑ j ∈ Icc m ((n - 1) / 2), (j.choose m : ℚ) * (n.choose (2 * j + 1) : ℚ)
-
-/-- **Catalan identity for Fibonacci-type generalized Fibonacci polynomials.** Let $d$ and $g$ be
-polynomials with integer coefficients, and let $F_n$ be the generalized Fibonacci polynomials
-defined by $F_0 = 0$, $F_1 = 1$ and $F_{n+2} = d F_{n+1} + g F_n$. Then for every natural number
-$n$ (for $n = 0$ both sides are $0$),
-$$2^{n-1} F_n = \sum_{i=0}^{\lfloor (n-1)/2 \rfloor} \binom{n}{2i+1} d^{n-2i-1} (4g + d^2)^i.$$
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Theorem 3.3 (1) (`fq-2024-florez11012023-thm-3.3`). -/
-public theorem_wanted gfp_fib_catalan (d g : ℤ[X]) (n : ℕ) :
-    2 ^ (n - 1) * generalizedFibonacciPolynomial 0 1 d g n =
-      ∑ i ∈ range ((n - 1) / 2 + 1),
-        (n.choose (2 * i + 1) : ℤ[X]) * d ^ (n - 2 * i - 1) * (4 * g + d ^ 2) ^ i
-
-/-- **Generating function of the floor-exponent binomial sums.** Let $R$ be a commutative ring,
-$t \in R$ and $\ell \ge 1$ an integer, and for $n \ge 0$ let
-$T_\ell(n; t) = \sum_{i=0}^{n} \binom{n}{i} t^{\lfloor i/\ell \rfloor}$. Then in the ring $R[[x]]$
-of formal power series,
-$$\Big(\sum_{n \ge 0} T_\ell(n; t)\, x^n\Big) \big((1-x)^\ell - t x^\ell\big)
-  = \sum_{k=0}^{\ell-1} \Big(\sum_{i=0}^{k} (-1)^i \binom{i+\ell-k-1}{i}\Big) x^k.$$
-
-So the generating function of the $T_\ell(n; t)$ is this polynomial divided by the series
-$(1-x)^\ell - t x^\ell$, which is invertible since its constant term is $1$.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Theorem 4.4 (`fq-2024-florez11012023-thm-4.4`). -/
-public theorem_wanted floorPowBinomialSum_generatingFunction {R : Type*} [CommRing R] (t : R)
-    {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
-    PowerSeries.mk (fun n => ∑ i ∈ range (n + 1), (n.choose i : R) * t ^ (i / ℓ)) *
-        ((1 - PowerSeries.X) ^ ℓ - PowerSeries.C t * PowerSeries.X ^ ℓ) =
-      ∑ k ∈ range ℓ, PowerSeries.C (∑ i ∈ range (k + 1),
-        (-1 : R) ^ i * ((i + ℓ - k - 1).choose i : R)) * PowerSeries.X ^ k
-
-/-- **Generating function of the binomial section sums.** Let $R$ be a commutative ring, $t \in R$,
-and let $\ell$ and $s$ be natural numbers with $s < \ell$. Put
-$T_{\ell,s}(n; t) = \sum_{i=0}^{n} \binom{n}{\ell i + s} t^i$. Then, as formal power series in $x$
-over $R$,
-$$\Big( \sum_{n \ge 0} T_{\ell,s}(n; t) x^n \Big) \big( (1-x)^\ell - t x^\ell \big) =
-\sum_{k=0}^{\ell-1} \Big( \sum_{i=0}^{k} (-1)^i \binom{\ell}{i} \sum_{r=0}^{k} \binom{k-i}{r\ell+s}
-t^r \Big) x^k.$$
-That is, the generating function of $T_{\ell,s}(n; t)$ is this polynomial divided by
-$(1-x)^\ell - t x^\ell$.
-
-The printed numerator in the source has $t^t$, a typo for $t^r$ ($r$ is the summation index), and
-the range $s < \ell$ is the one of (4.4). For $s \ge \ell$ the identity fails: for $\ell = 1$,
-$s = 1$, $t = 2$ the left side is $x/(1-x)$ and the right side is $0$.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Theorem 4.5 (`fq-2024-florez11012023-thm-4.5`). -/
-public theorem_wanted sectionBinomialSum_generatingFunction {R : Type*} [CommRing R] (t : R)
-    {ℓ s : ℕ} (hs : s < ℓ) :
-    PowerSeries.mk (fun n => ∑ i ∈ range (n + 1), (n.choose (ℓ * i + s) : R) * t ^ i) *
-        ((1 - PowerSeries.X) ^ ℓ - PowerSeries.C t * PowerSeries.X ^ ℓ) =
-      ∑ k ∈ range ℓ, PowerSeries.C (∑ i ∈ range (k + 1), (-1 : R) ^ i * (ℓ.choose i : R) *
-        ∑ r ∈ range (k + 1), ((k - i).choose (r * ℓ + s) : R) * t ^ r) * PowerSeries.X ^ k
-
-/-- **Integral representation of Fibonacci-type generalized Fibonacci polynomials.** Let $d$ and
-$g$ be polynomials with integer coefficients, and let $F_n$ be the generalized Fibonacci
-polynomials defined by $F_0 = 0$, $F_1 = 1$ and $F_{n+2} = d F_{n+1} + g F_n$. If $x$ is a real
-number with $d(x)^2 + 4 g(x) \ge 0$, then for every $n \ge 2$,
-$$F_n(x) = \frac{n}{2^n} \int_{-1}^{1} \left( d(x) + y \sqrt{d(x)^2 + 4 g(x)} \right)^{n-1} dy.$$
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Proposition 5.1 (`fq-2024-florez11012023-prop-5.1`). -/
-public theorem_wanted gfp_fib_eval_eq_integral (d g : ℤ[X]) (x : ℝ)
-    (hx : 0 ≤ aeval x d ^ 2 + 4 * aeval x g) {n : ℕ} (hn : 2 ≤ n) :
-    aeval x (generalizedFibonacciPolynomial 0 1 d g n) =
-      n / 2 ^ n * ∫ y in (-1 : ℝ)..1,
-        (aeval x d + y * Real.sqrt (aeval x d ^ 2 + 4 * aeval x g)) ^ (n - 1)
-
-/-- **Stewart's integral formula for the Fibonacci numbers.** For every integer $n \ge 1$, the
-$n$-th Fibonacci number $F_n$ (with $F_0 = 0$ and $F_1 = 1$) satisfies
-$$F_n = \frac{n}{2^n} \int_{-1}^{1} \left(1 + y\sqrt{5}\right)^{n-1} dy.$$
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Corollary 5.1 (`fq-2024-florez11012023-cor-5.1`). -/
-public theorem_wanted fib_eq_integral_one_add_mul_sqrt_five {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.fib n : ℝ) = n / 2 ^ n * ∫ y in (-1 : ℝ)..1, (1 + y * Real.sqrt 5) ^ (n - 1)
-
-/-- **Binomial sum of generalized Fibonacci polynomials as an integral.** Let $d$ and $g$ be
-polynomials with integer coefficients, let $F_m$ be the generalized Fibonacci polynomials with
-$F_0 = 0$, $F_1 = 1$ and $F_{m+2} = d F_{m+1} + g F_m$, and let $x$ be a real number with
-$d(x)^2 + 4 g(x) \ge 0$ and $g(x) \ne 0$. Let $\Phi \colon \mathbb{Z} \to \mathbb{R}$ satisfy
-$\Phi(m) = F_m(x)$ for $m \ge 0$ and $\Phi(m+2) = d(x) \Phi(m+1) + g(x) \Phi(m)$ for every integer
-$m$. Then for every real $k \ge 2$ and every integer $n \ge 1$,
-$$\sum_{i=0}^{n} (-1)^{n+1} \binom{n}{i} (k+1)^i (k-1)^{n-i} g(x)^i \, \Phi(n-2i)
-  = n \int_{-k}^{k} \Big(y \sqrt{d(x)^2 + 4 g(x)} + d(x)\Big)^{n-1} dy.$$
-
-The extension $\Phi$ of $m \mapsto F_m(x)$ to negative indices exists only when $g(x) \ne 0$: if
-$g(x) = 0$, the recurrence at $m = -1$ forces $F_1(x) = d(x) F_0(x) = 0$.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Proposition 5.2 (`fq-2024-florez11012023-prop-5.2`). -/
-public theorem_wanted gfp_fib_binomial_sum_eq_integral (d g : ℤ[X]) (x : ℝ)
-    (hx : 0 ≤ aeval x d ^ 2 + 4 * aeval x g) (hg : aeval x g ≠ 0) (F : ℤ → ℝ)
-    (hF : ∀ m : ℕ, F m = aeval x (generalizedFibonacciPolynomial 0 1 d g m))
-    (hrec : ∀ m : ℤ, F (m + 2) = aeval x d * F (m + 1) + aeval x g * F m)
-    {k : ℝ} (hk : 2 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
-    ∑ i ∈ range (n + 1), (-1) ^ (n + 1) * (n.choose i : ℝ) * (k + 1) ^ i * (k - 1) ^ (n - i) *
-        aeval x g ^ i * F ((n : ℤ) - 2 * i) =
-      n * ∫ y in -k..k, (y * Real.sqrt (aeval x d ^ 2 + 4 * aeval x g) + aeval x d) ^ (n - 1)
-
-/-- **Binomial sum of Fibonacci numbers as an integral.** Let $F \colon \mathbb{Z} \to \mathbb{R}$
-be a function whose value $F_m$ at every $m \ge 0$ is the $m$-th Fibonacci number (with $F_0 = 0$
-and $F_1 = 1$) and which satisfies $F_{m+2} = F_{m+1} + F_m$ for every integer $m$. Then for every
-real $k \ge 2$ and every integer $n \ge 1$,
-$$\sum_{i=0}^{n} (-1)^{n+1} \binom{n}{i} (k+1)^i (k-1)^{n-i} F_{n-2i}
-  = n \int_{-k}^{k} (\sqrt{5}\, y + 1)^{n-1} \, dy.$$
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Corollary 5.2 (`fq-2024-florez11012023-cor-5.2`). -/
-public theorem_wanted fib_binomial_sum_eq_integral (F : ℤ → ℝ) (hF : ∀ m : ℕ, F m = Nat.fib m)
-    (hrec : ∀ m : ℤ, F (m + 2) = F (m + 1) + F m) {k : ℝ} (hk : 2 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
-    ∑ i ∈ range (n + 1), (-1) ^ (n + 1) * (n.choose i : ℝ) * (k + 1) ^ i * (k - 1) ^ (n - i) *
-        F ((n : ℤ) - 2 * i) =
-      n * ∫ y in -k..k, (Real.sqrt 5 * y + 1) ^ (n - 1)
 
 end
 

@@ -22,11 +22,12 @@ doi:10.1016/j.dam.2021.05.021, Table 1 (row K3,3-FREE*, column DOM SET: "N [GJ]"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -43,7 +44,7 @@ INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`, and 
 `V' ⊆ V` with `|V'| ≤ K` such that for all `u ∈ V - V'` there is a `v ∈ V'` for which
 `{u, v} ∈ E`?
 
-This is the restriction of DOMINATING SET (`WantedExt.Complexity.NPComplete.DominatingSetWanted`,
+This is the restriction of DOMINATING SET (`CSLibExt.Complexity.NPComplete.DominatingSetDefs`,
 [GT2]) to the class that Johnson's 1985 table calls "K3,3-free" and de Figueiredo et al. call
 K3,3-FREE*: "the class of graphs that contain no subgraphs homeomorphic to K3,3; in other words,
 the class of graphs that do not contain K3,3 as a topological minor". The instance, the graph,
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- `G` has a subgraph homeomorphic to `K₃,₃` (a subdivision of `K₃,₃`): distinct branch vertices
@@ -93,13 +92,18 @@ noncomputable def dominatingSetK33FreeDec :
   | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
   | none => false
 
-/-- **DOMINATING SET is NP-complete for K₃,₃-free graphs.** Source: Garey and Johnson (1979),
-[GT2], comment; Johnson (1985), Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022),
-Table 1. -/
-public theorem_wanted dominatingSetK33Free_npComplete :
-    dominatingSetK33FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetK33FreeDec
+/-- **DOMINATING SET belongs to NP for K₃,₃-free graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetK33Free_mem_NP :
+    dominatingSetK33FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DOMINATING SET for K₃,₃-free graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment; Johnson (1985),
+Table 1; de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetK33Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetK33FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetK33Free

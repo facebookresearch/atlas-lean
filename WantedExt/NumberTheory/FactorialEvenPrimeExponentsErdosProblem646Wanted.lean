@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.FactorialEvenPrimeExponentsErdosProblem646Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #646, https://www.erdosproblems.com/646 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006966 (`EP-646`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006966 (`EP-646`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Divisible by an even power of `p`' means that the exact power of `p` dividing `n!` is even
 (`padicValNat p n!` even); the primes form a finite set. Compared with the formal-conjectures
@@ -39,9 +39,10 @@ def factorialEvenExponentsInfinite : Prop :=
     {n : ℕ | ∀ p ∈ S, Even (padicValNat p n.factorial)}.Infinite
 
 /--
-Resolved true: Berend proved that for any finite set of primes the `n` for which every exponent
-`v_p(n!)` is even form an infinite set with bounded gaps; erdosproblems.com/646 lists the problem as
-proved. Source: T. F. Bloom, Erdős Problems, Problem #646, https://www.erdosproblems.com/646 (status
+Resolved true: Berend proved that for any finite set of primes there are infinitely many `n` for
+which every exponent `v_p(n!)` is even, and also, which is not proved here, that these `n` have
+bounded gaps; erdosproblems.com/646 lists the problem as proved. Source: T. F. Bloom, Erdős
+Problems, Problem #646, https://www.erdosproblems.com/646 (status
 PROVED (LEAN)); resolution: D. Berend, On the parity of exponents in the factorization of n!, J.
 Number Theory (1997), 13-19, erdosproblems.com/646: the answer is yes, proved by Berend, who further
 proved that the sequence of such n has bounded gaps, https://www.erdosproblems.com/646.

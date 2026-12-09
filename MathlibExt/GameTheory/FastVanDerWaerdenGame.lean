@@ -13,6 +13,7 @@ public import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Symmetry types of rational sets in the van der Waerden game
@@ -51,6 +52,25 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
 Definition 2. -/
 def IsSymmetricOfType (S : Finset ℚ) (i j : Fin S.card) : Prop :=
   i < j ∧ IsRatCopy (S.erase (S.orderEmbOfFin rfl j)) (S.erase (S.orderEmbOfFin rfl i))
+
+/-- **Reflections of finite sets of rationals.** Let $A$ and $B$ be finite sets of rational
+numbers. $B$ is a reflection of $A$ if there are rationals $a < 0$ and $b$ such that
+$B = aA + b = \{ax + b : x \in A\}$.
+
+Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
+Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Section 6. -/
+def IsRatReflection (A B : Finset ℚ) : Prop :=
+  ∃ a b : ℚ, a < 0 ∧ B = A.image fun x => a * x + b
+
+/-- **The zero-geometric set $S_2(n, k)$.** For a natural number $n$ and a rational number $k$,
+$S_2(n, k)$ is the finite set of rationals $\{0\} \cup \{k^i : 0 \le i < n - 1\}$, that is,
+$\{0, 1, k, \dots, k^{n-2}\}$ when $n \ge 2$ and $\{0\}$ when $n \le 1$.
+
+Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
+Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
+Definition 3. -/
+def zeroGeometricSet (n : ℕ) (k : ℚ) : Finset ℚ :=
+  insert 0 ((range (n - 1)).image fun i => k ^ i)
 
 end
 
@@ -232,6 +252,23 @@ private theorem not_two_middle_types {S : Finset ℚ} (hn : S.card = 4) {a b c d
   rw [hsum] at hrel
   exact no_rat_root hc (by nlinarith only [hrel])
 
+/-- **Possible types of a symmetric set.** Let $S$ be a finite set of rational numbers with
+$n \ge 4$ elements. If $S$ is symmetric of type $(i, j)$, with positions counted from $0$, then
+$(i, j)$ is $(0, n - 1)$, $(1, n - 1)$ or $(0, n - 2)$. In the paper's one-based numbering these
+are the types $(1, n)$, $(2, n)$ and $(1, n - 1)$.
+
+Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
+Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Lemma 2
+(`integers-2026-A40-lem-2`). -/
+public theorem isSymmetricOfType_cases (S : Finset ℚ) (hS : 4 ≤ S.card)
+    (i j : Fin S.card) (h : IsSymmetricOfType S i j) :
+    (i.val = 0 ∧ j.val = S.card - 1) ∨ (i.val = 1 ∧ j.val = S.card - 1) ∨
+      (i.val = 0 ∧ j.val = S.card - 2) := by
+  obtain ⟨hij, a, b, ha, himage⟩ := h
+  have hj_lt := j.isLt
+  obtain ⟨hi, hj, hend⟩ := (rankMatch_of_image ha himage).endpoints hS hij hj_lt
+  omega
+
 /-- **Uniqueness of the symmetry type.** A finite set $S$ of rational numbers with at least
 four elements is symmetric of at most one type: if $S$ is symmetric of types $(i, j)$ and
 $(i', j')$, then $i = i'$ and $j = j'$.
@@ -274,5 +311,140 @@ public theorem isSymmetricOfType_unique (S : Finset ℚ) (hS : 4 ≤ S.card)
       (by simpa only [hi₂, hj₂] using g)
   · exact not_two_middle_types hn ha (by simpa only [hi₁, hj₁] using g)
       (by simpa only [hi₂, hj₂] using f)
+
+private theorem mem_iff_exists_entry (S : Finset ℚ) (y : ℚ) :
+    y ∈ S ↔ ∃ r < S.card, entry S r = y := by
+  constructor
+  · intro hy
+    obtain ⟨r, hr⟩ := (S.orderIsoOfFin rfl).surjective ⟨y, hy⟩
+    exact ⟨r, r.isLt, by
+      simpa only [entry, dite_eq_left r.isLt, ← coe_orderIsoOfFin_apply] using
+        congrArg Subtype.val hr⟩
+  · rintro ⟨r, hr, rfl⟩
+    simpa only [entry, dite_eq_left hr] using S.orderEmbOfFin_mem rfl ⟨r, hr⟩
+
+-- From a normalized rank enumeration, the first entry is zero and the rest are powers.
+private theorem zeroGeometricSet_eq_image_of_steps (S : Finset ℚ) (x : ℕ → ℚ)
+    (g : ℚ → ℚ) (k : ℚ) (hn : 2 ≤ S.card)
+    (hx : ∀ y, y ∈ S ↔ ∃ r < S.card, x r = y)
+    (h0 : g (x 0) = 0) (h1 : g (x 1) = 1)
+    (hstep : ∀ r, 1 ≤ r → r + 1 < S.card → g (x (r + 1)) = k * g (x r)) :
+    zeroGeometricSet S.card k = S.image g := by
+  have hpow (t : ℕ) (ht : t + 1 < S.card) : g (x (t + 1)) = k ^ t := by
+    induction t with
+    | zero => simpa using h1
+    | succ t ih => rw [hstep (t + 1) (by omega) ht, ih (by omega), pow_succ']
+  ext y
+  simp only [zeroGeometricSet, mem_insert, mem_image, mem_range]
+  constructor
+  · rintro (rfl | ⟨t, ht, rfl⟩)
+    · exact ⟨x 0, (hx _).mpr ⟨0, by omega, rfl⟩, h0⟩
+    · exact ⟨x (t + 1), (hx _).mpr ⟨t + 1, by omega, rfl⟩, hpow t (by omega)⟩
+  · rintro ⟨z, hz, rfl⟩
+    obtain ⟨r, hr, rfl⟩ := (hx z).mp hz
+    cases r with
+    | zero => exact Or.inl h0
+    | succ t => exact Or.inr ⟨t, by omega, (hpow t hr).symm⟩
+
+private theorem zeroGeometricSet_copy_of_rankMatch {S : Finset ℚ} {a b : ℚ}
+    (hn : 3 ≤ S.card) (h : RankMatch S 1 (S.card - 1) a b) :
+    ∃ k : ℚ, 1 < k ∧ IsRatCopy S (zeroGeometricSet S.card k) := by
+  let d := entry S 1 - entry S 0
+  have hd : 0 < d := sub_pos.mpr (entry_lt (by omega) (by omega))
+  have hfix := h.before (k := 0) (by omega) (by omega) (by omega)
+  have hgap (r : ℕ) (hr : 1 ≤ r) (hrn : r + 1 < S.card) :
+      entry S (r + 1) - entry S 0 = a * (entry S r - entry S 0) := by
+    have hs := h.shift (k := r) (by omega) hr (by omega)
+    linear_combination hfix - hs
+  have ha : 1 < a := by
+    by_contra! hle
+    have hmul : a * d ≤ d := by simpa using mul_le_mul_of_nonneg_right hle hd.le
+    have hstep : entry S 2 - entry S 0 = a * d := hgap 1 (by omega) (by omega)
+    have hlt : entry S 1 < entry S 2 := entry_lt (by omega) (by omega)
+    dsimp [d] at hmul hstep
+    linarith only [hlt, hmul, hstep]
+  refine ⟨a, ha, d⁻¹, -(d⁻¹ * entry S 0), inv_pos.mpr hd, ?_⟩
+  apply zeroGeometricSet_eq_image_of_steps S (entry S) _ a (by omega)
+    (mem_iff_exists_entry S)
+  · ring
+  · calc
+      _ = d⁻¹ * d := by dsimp [d]; ring
+      _ = 1 := inv_mul_cancel₀ hd.ne'
+  · intro r hr hrn
+    calc
+      _ = d⁻¹ * (entry S (r + 1) - entry S 0) := by ring
+      _ = _ := by rw [hgap r hr hrn]; ring
+
+private theorem zeroGeometricSet_reflection_of_rankMatch {S : Finset ℚ} {a b : ℚ}
+    (hn : 3 ≤ S.card) (ha : 0 < a) (h : RankMatch S 0 (S.card - 2) a b) :
+    ∃ k : ℚ, 1 < k ∧ IsRatReflection S (zeroGeometricSet S.card k) := by
+  let x (r : ℕ) := entry S (S.card - 1 - r)
+  have hlt (r s : ℕ) (hrs : r < s) (hs : s < S.card) : x s < x r :=
+    entry_lt (by omega) (by omega)
+  let d := x 0 - x 1
+  have hd : 0 < d := sub_pos.mpr (hlt 0 1 (by omega) (by omega))
+  have hx (y : ℚ) : y ∈ S ↔ ∃ r < S.card, x r = y := by
+    rw [mem_iff_exists_entry]
+    constructor
+    · rintro ⟨r, hr, he⟩
+      exact ⟨S.card - 1 - r, by omega, by
+        simpa only [x, show S.card - 1 - (S.card - 1 - r) = r by omega] using he⟩
+    · rintro ⟨r, hr, he⟩
+      exact ⟨S.card - 1 - r, by omega, he⟩
+  have hfix : a * x 0 + b = x 0 := by
+    simpa only [x, Nat.sub_zero, show S.card - 2 + 1 = S.card - 1 by omega] using
+      h.after (k := S.card - 2) (by omega) (by omega) le_rfl
+  have hgap (r : ℕ) (hr : 1 ≤ r) (hrn : r + 1 < S.card) :
+      x 0 - x r = a * (x 0 - x (r + 1)) := by
+    have hs : a * x (r + 1) + b = x r := by
+      simpa only [x, show S.card - 1 - (r + 1) + 1 = S.card - 1 - r by omega] using
+        h.shift (k := S.card - 1 - (r + 1)) (by omega) (by omega) (by omega)
+    linear_combination hs - hfix
+  have hrev (r : ℕ) (hr : 1 ≤ r) (hrn : r + 1 < S.card) :
+      a⁻¹ * (x 0 - x r) = x 0 - x (r + 1) := by
+    rw [hgap r hr hrn, ← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
+  have hk : 1 < a⁻¹ := by
+    by_contra! hle
+    have hmul : a⁻¹ * d ≤ d := by simpa using mul_le_mul_of_nonneg_right hle hd.le
+    have hstep : a⁻¹ * d = x 0 - x 2 := hrev 1 (by omega) (by omega)
+    dsimp [d] at hmul hstep
+    linarith only [hlt 1 2 (by omega) (by omega), hmul, hstep]
+  refine ⟨a⁻¹, hk, -d⁻¹, d⁻¹ * x 0, neg_neg_of_pos (inv_pos.mpr hd), ?_⟩
+  apply zeroGeometricSet_eq_image_of_steps S x _ a⁻¹ (by omega) hx
+  · ring
+  · calc
+      _ = d⁻¹ * d := by dsimp [d]; ring
+      _ = 1 := inv_mul_cancel₀ hd.ne'
+  · intro r hr hrn
+    calc
+      _ = d⁻¹ * (x 0 - x (r + 1)) := by ring
+      _ = _ := by rw [← hrev r hr hrn]; ring
+
+/-- **Zero-geometric copies of symmetric sets.** Let $S = \{s_0 < s_1 < \dots < s_{n-1}\}$ be a
+finite set of $n$ rational numbers, and let $i, j < n$ be such that $S$ is symmetric of type
+$(i, j)$, with positions counted from $0$. If $i = 1$ and $j = n - 1$, then there is a rational
+number $k > 1$ such that the zero-geometric set $S_2(n, k)$ is a copy of $S$. If $i = 0$ and
+$j = n - 2$, then there is a rational number $k > 1$ such that $S_2(n, k)$ is a reflection of $S$.
+
+In the paper's one-based numbering these are the types $(2, n)$ and $(1, n - 1)$.
+
+Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
+Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Lemma 4
+(`integers-2026-A40-lem-4`). -/
+public theorem zeroGeometricSet_of_isSymmetricOfType (S : Finset ℚ)
+    (i j : Fin S.card) (h : IsSymmetricOfType S i j) :
+    (i.val = 1 → j.val = S.card - 1 →
+        ∃ k : ℚ, 1 < k ∧ IsRatCopy S (zeroGeometricSet S.card k)) ∧
+      (i.val = 0 → j.val = S.card - 2 →
+        ∃ k : ℚ, 1 < k ∧ IsRatReflection S (zeroGeometricSet S.card k)) := by
+  obtain ⟨hij, a, b, ha, himage⟩ := h
+  have hrank := rankMatch_of_image ha himage
+  have hij' : i.val < j.val := hij
+  constructor
+  · intro hi hj
+    exact zeroGeometricSet_copy_of_rankMatch (by omega) (by simpa only [hi, hj] using hrank)
+  · intro hi hj
+    exact zeroGeometricSet_reflection_of_rankMatch (by omega) ha
+      (by simpa only [hi, hj] using hrank)
 
 end MetaMathlibExt.FastVanDerWaerdenGame

@@ -1,5 +1,6 @@
 # Exact binomial tests and the Clopper–Pearson interval
 
+- [Conditional binomial tests](conditional-binomial-tests/README.md)
 - [Upper tail of the binomial law](upper-tail-binomial.md)
 - [Exact binomial test of a one-sided null p ≤ p₀](is-valid-pvalue-upper-tail-pvalue-binomi.md)
 - [Lower tail of the binomial law](binomial-real-iic.md)
@@ -28,3 +29,19 @@
 - [Coverage of the Clopper–Pearson interval](clopper-pearson-coverage.md)
 
 - [Statistical certification of simulators by exact finite-sample tests](statistical-certification-of-simulators-by-exact.md)
+- [Exact conditional tests for Poisson rates](exact-conditional-tests-for-poisson-rates/README.md)
+- [Quantile cut of the one-sided binomial test](binom-quantile-cut.md)
+- [The quantile cut is at most the number of trials](binom-quantile-cut-le.md)
+- [The tail at the quantile cut reaches the level](le-binom-tail-binom-quantile-cut.md)
+- [Past the quantile cut the tail is less than the level](binom-tail-lt-of-binom-quantile-cut-lt.md)
+- [The quantile cut is the largest admissible cut](is-greatest-binom-quantile-cut.md)
+- [Identifying the quantile cut](binom-quantile-cut-eq-of-le-of-lt.md)
+- [The binomial upper tail is nondecreasing in the number of trials](binom-tail-mono-trials.md)
+- [Acceptance probability of the binomial quantile test](le-binom-tail-binom-quantile-cut-of-le.md)
+- [Validity of the binomial quantile test](measure-real-lt-binom-quantile-cut-le.md)
+- [Alternative level of the binomial quantile test](binom-alt-level.md)
+- [The alternative level is interior](binom-alt-level-mem-ioo.md)
+- [Acceptance probability at the alternative level](binom-tail-binom-alt-level.md)
+- [Uniqueness of the alternative level](eq-binom-alt-level-of-binom-tail-eq.md)
+- [The alternative level is at most the null success probability](binom-alt-level-le.md)
+- [Under the alternative level the test accepts with probability less than `1 - α`](binom-tail-lt-of-lt-binom-alt-level.md)

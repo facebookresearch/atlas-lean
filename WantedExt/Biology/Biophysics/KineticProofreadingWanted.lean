@@ -1,0 +1,74 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Hopfield kinetic proofreading
+
+Hopfield (1974) compares the error fraction `f` (incorrect over correct product formation rate,
+at equal substrate concentrations) of two pseudo-first-order mass-action schemes on one
+recognition site `c` with a correct substrate `C` and an incorrect substrate `D`.
+
+* Scheme [1]: `S + c ⇌ Sc` (on `k'_S`, off `k_S`) and `Sc → product` (rate `W`), for
+  `S ∈ {C, D}`. With `k'_C = k'_D` the steady-state error fraction is
+  `f = (W + k_C) / (W + k_D)` (Eq. [3]); when `k_C ≤ k_D` it is at least `f₀ = k_C / k_D`, the
+  source's minimum error fraction, which it approaches as `W → 0`.
+* Scheme [4]: `S + c ⇌ Sc` (on `k'_S`, off `k_S`), `Sc ⇌ Sc*` (forward `m'`, backward `m`,
+  nonspecific), `Sc* → S + c` (rate `l_S`) with reverse `S + c → Sc*` (rate `l'_S`), and
+  `Sc* → product` (rate `W`). For the full scheme, with every rate positive, the steady-state
+  error fraction is Eq. [5]. The definition `errorFraction` and the theorem
+  `le_errorFraction_of_equilibrium` are in the namespace
+  `Domains.Biology.Biophysics.KineticProofreading` of
+  `Domains.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium`.
+
+The theorem `oneStage_errorFraction` is proved, and the definition `OneStageSteady` is defined,
+in `Domains.Biology.Biophysics.KineticProofreadingOneStageErrorFraction`; this module holds
+the scheme [4] statements.
+
+Not stated here: the source's driven scheme [9], where the back reaction `m` and the direct
+entry `l'_S` are negligible and the error fraction is `f ≈ f₀²` (text after Eq. [9], with the
+driving condition Eq. [10]), since the source gives it only as an approximation; and
+multi-stage proofreading (`f₀^{n+1}`).
+
+Sources: J. J. Hopfield, "Kinetic proofreading: a new mechanism for reducing errors in
+biosynthetic processes requiring high specificity", Proc. Natl. Acad. Sci. USA 71 (1974)
+4135–4139, Eqs. [1]–[6]; Eqs. [9]–[10] for the driven scheme, which is not stated.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Domains.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium
+public import Domains.Biology.Biophysics.KineticProofreadingOneStageErrorFraction
+
+@[expose] public section
+
+namespace WantedExt.Biology.Biophysics.KineticProofreadingWanted
+
+/-- The steady-state equations of scheme [4] for one substrate `S`: the complexes `Sc`
+(concentration `x`) and `Sc*` (concentration `y`) satisfy
+`k'_S c - k_S x - m' x + m y = 0` and `m' x - m y - l_S y + l'_S c - W y = 0`. -/
+def TwoStageSteady (kOn kOff m' m l l' W c x y : ℝ) : Prop :=
+  kOn * c - kOff * x - m' * x + m * y = 0 ∧ m' * x - m * y - l * y + l' * c - W * y = 0
+
+open Domains.Biology.Biophysics.KineticProofreading in
+/-- **Two-stage error fraction** (Hopfield 1974, Eqs. [4]–[5]). Let all rates
+`k'_C, k'_D, k_C, k_D, m', m, l_C, l_D, l'_C, l'_D, W > 0` and the free site concentration
+`c > 0`: the full scheme [4], with every step present. Let `(x_C, y_C)` and `(x_D, y_D)` satisfy
+the steady-state equations of scheme [4] for `C` and `D`. Then the product flux ratio
+`W y_D / (W y_C)` equals Eq. [5], which the source gives as the error fraction of "the full
+reaction of Eq. [4]", with no special supposition about the on-rates.
+
+Source: Hopfield (1974), Eq. [5]. -/
+theorem_wanted twoStage_errorFraction (kC kD kOnC kOnD m' m lC lD l'C l'D W c xC yC xD yD : ℝ)
+    (hkC : 0 < kC) (hkD : 0 < kD) (hkOnC : 0 < kOnC) (hkOnD : 0 < kOnD) (hm' : 0 < m')
+    (hm : 0 < m) (hlC : 0 < lC) (hlD : 0 < lD) (hl'C : 0 < l'C) (hl'D : 0 < l'D) (hW : 0 < W)
+    (hc : 0 < c) (hC : TwoStageSteady kOnC kC m' m lC l'C W c xC yC)
+    (hD : TwoStageSteady kOnD kD m' m lD l'D W c xD yD) :
+    W * yD / (W * yC) = errorFraction kC kD kOnC kOnD m' m lC lD l'C l'D W
+
+end WantedExt.Biology.Biophysics.KineticProofreadingWanted

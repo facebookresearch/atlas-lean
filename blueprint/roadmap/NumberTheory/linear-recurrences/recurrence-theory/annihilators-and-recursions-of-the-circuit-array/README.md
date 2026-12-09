@@ -27,14 +27,27 @@
 - [Multivariable circuit array](circuit-array-m.md)
 - [First entries of the circuit array](circuit-array-small.md)
 - [First entry of the one-variable circuit array](circuit-array-x-zero-one.md)
+- [Left edges after a reduction](circuit-grid-succ-left.md)
+- [Right edges after a reduction](circuit-grid-succ-right.md)
+- [Bases after a reduction](circuit-grid-succ-base.md)
+- [Interior edges stay one](circuit-grid-eq-one.md)
+- [Interior triangles stay all-one](circuit-grid-eq-one-fun.md)
+- [Front of the left boundary](circuit-grid-front.md)
 - [First entries of the left diagonal of the multivariable circuit array](circuit-array-m-diagonal.md)
+- [The row-one front value is nonsingular](front-nonsingular.md)
+- [Right edge on the left front](right-edge-value.md)
 
 ## Section 4
 
 - [Column recursion for the one-variable circuit array](circuit-array-x-inductive.md)
+- [Nonsingularity for the one-variable left front](circuit-array-x-front-nonsingular.md)
 - [Row zero of the one-variable circuit array](circuit-array-x-row-zero.md)
 - [Row one of the one-variable circuit array](circuit-array-x-row-one.md)
 - [Row two of the one-variable circuit array](circuit-array-x-row-two.md)
 - [Row 0 of the multivariable circuit array](circuit-array-m-row-zero.md)
 - [Row 1 of the multivariable circuit array](circuit-array-m-row-one.md)
 - [Row 2 of the multivariable circuit array](circuit-array-m-row-two.md)
+
+## Right-edge reduction for row one of the one-variable circuit array
+
+- [Grid reduction for a row-one entry](circuit-array-x-row-one-reduce.md)

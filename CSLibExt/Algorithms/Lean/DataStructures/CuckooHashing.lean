@@ -273,91 +273,107 @@ def insertAux (table : CuckooHashing K V m h1 h2) (cur : K × V) (first : Bool) 
               ⟨table.table1, table.table2.set (h2 cur.1).val (some cur) (h2 cur.1).isLt⟩
               occ true fuel
 
+omit [DecidableEq K] in
+/--
+**Induction principle for the eviction loop.** Let $P(T, c, T')$ be a property of a starting
+table $T$, a key–value pair $c = (k, v)$ and a resulting table $T'$. Suppose the following hold
+for every starting table $T$ and every key–value pair $c = (k, v)$:
+* if slot $h_1(k)$ of the first table of $T$ is empty, then $P(T, c, T')$ holds for the table
+  $T'$ obtained from $T$ by writing $c$ into that slot;
+* if slot $h_1(k)$ of the first table of $T$ holds a pair $o$, and $T_1$ is $T$ with $c$ written
+  into that slot, then $P(T_1, o, T')$ implies $P(T, c, T')$ for every table $T'$;
+* the same two statements hold for slot $h_2(k)$ of the second table.
+
+Then, for either starting table and any fuel, if the eviction loop on $T$ and $c$ returns $T'$,
+then $P(T, c, T')$ holds.
+-/
+private theorem insertAux_induction
+    (P : CuckooHashing K V m h1 h2 → K × V → CuckooHashing K V m h1 h2 → Prop)
+    (done1 : ∀ (table : CuckooHashing K V m h1 h2) (cur : K × V),
+      table.table1.get (h1 cur.1) = none →
+      P table cur ⟨table.table1.set (h1 cur.1).val (some cur) (h1 cur.1).isLt, table.table2⟩)
+    (evict1 : ∀ (table : CuckooHashing K V m h1 h2) (cur occ : K × V)
+      (updated : CuckooHashing K V m h1 h2), table.table1.get (h1 cur.1) = some occ →
+      P ⟨table.table1.set (h1 cur.1).val (some cur) (h1 cur.1).isLt, table.table2⟩ occ updated →
+      P table cur updated)
+    (done2 : ∀ (table : CuckooHashing K V m h1 h2) (cur : K × V),
+      table.table2.get (h2 cur.1) = none →
+      P table cur ⟨table.table1, table.table2.set (h2 cur.1).val (some cur) (h2 cur.1).isLt⟩)
+    (evict2 : ∀ (table : CuckooHashing K V m h1 h2) (cur occ : K × V)
+      (updated : CuckooHashing K V m h1 h2), table.table2.get (h2 cur.1) = some occ →
+      P ⟨table.table1, table.table2.set (h2 cur.1).val (some cur) (h2 cur.1).isLt⟩ occ updated →
+      P table cur updated)
+    (table : CuckooHashing K V m h1 h2) (cur : K × V) (first : Bool) (fuel : Nat)
+    (updated : CuckooHashing K V m h1 h2)
+    (inserted : insertAux table cur first fuel = some updated) :
+    P table cur updated := by
+  induction fuel generalizing table cur first with
+  | zero => simp [insertAux] at inserted
+  | succ fuel ih =>
+      cases first with
+      | true =>
+          cases slot : table.table1.get (h1 cur.1) with
+          | none =>
+              simp [insertAux, slot] at inserted
+              rw [← inserted]
+              exact done1 table cur slot
+          | some occ =>
+              simp [insertAux, slot] at inserted
+              exact evict1 table cur occ updated slot (ih _ _ _ inserted)
+      | false =>
+          cases slot : table.table2.get (h2 cur.1) with
+          | none =>
+              simp [insertAux, slot] at inserted
+              rw [← inserted]
+              exact done2 table cur slot
+          | some occ =>
+              simp [insertAux, slot] at inserted
+              exact evict2 table cur occ updated slot (ih _ _ _ inserted)
+
 private theorem stored_insertAux (table : CuckooHashing K V m h1 h2) (cur : K × V)
     (first : Bool) :
     ∀ (fuel : Nat) (updated : CuckooHashing K V m h1 h2),
       insertAux table cur first fuel = some updated →
       Stored updated cur.1 cur.2 ∧ ∀ (key : K) (value : V),
         Stored table key value → Stored updated key value := by
-  intro fuel
-  induction fuel generalizing table cur first with
-  | zero =>
-      intro updated inserted
-      simp [insertAux] at inserted
-  | succ fuel ih =>
-      intro updated inserted
-      obtain ⟨ck, cv⟩ := cur
-      cases first with
-      | true =>
-          cases slot : table.table1.get (h1 ck) with
-          | none =>
-              have hUpdated : updated =
-                  ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt, table.table2⟩ := by
-                have step : insertAux table (ck, cv) true (fuel + 1) =
-                    some ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt,
-                      table.table2⟩ := by
-                  simp [insertAux, slot]
-                rw [step] at inserted
-                exact (Option.some.inj inserted).symm
-              subst hUpdated
-              constructor
-              · exact stored_update1_self table (h1 ck) ck cv
-              · intro key value stored
-                apply stored_update1_of_stored_ne table (h1 ck) (some (ck, cv)) stored
-                rw [slot]
-                simp
-          | some occ =>
-              obtain ⟨ok, ov⟩ := occ
-              have hrec : insertAux
-                  ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt, table.table2⟩
-                  (ok, ov) false fuel = some updated := by
-                simpa [insertAux, slot] using inserted
-              obtain ⟨hcur, hmono⟩ := ih _ _ _ _ hrec
-              constructor
-              · exact hmono ck cv (stored_update1_self table (h1 ck) ck cv)
-              · intro key value stored
-                by_cases atSlot : table.table1.get (h1 ck) = some (key, value)
-                · rw [slot] at atSlot
-                  simp only [Option.some.injEq, Prod.mk.injEq] at atSlot
-                  obtain ⟨rfl, rfl⟩ := atSlot
-                  exact hcur
-                · exact hmono key value
-                    (stored_update1_of_stored_ne table (h1 ck) (some (ck, cv)) stored atSlot)
-      | false =>
-          cases slot : table.table2.get (h2 ck) with
-          | none =>
-              have hUpdated : updated =
-                  ⟨table.table1, table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩ := by
-                have step : insertAux table (ck, cv) false (fuel + 1) =
-                    some ⟨table.table1,
-                      table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩ := by
-                  simp [insertAux, slot]
-                rw [step] at inserted
-                exact (Option.some.inj inserted).symm
-              subst hUpdated
-              constructor
-              · exact stored_update2_self table (h2 ck) ck cv
-              · intro key value stored
-                apply stored_update2_of_stored_ne table (h2 ck) (some (ck, cv)) stored
-                rw [slot]
-                simp
-          | some occ =>
-              obtain ⟨ok, ov⟩ := occ
-              have hrec : insertAux
-                  ⟨table.table1, table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩
-                  (ok, ov) true fuel = some updated := by
-                simpa [insertAux, slot] using inserted
-              obtain ⟨hcur, hmono⟩ := ih _ _ _ _ hrec
-              constructor
-              · exact hmono ck cv (stored_update2_self table (h2 ck) ck cv)
-              · intro key value stored
-                by_cases atSlot : table.table2.get (h2 ck) = some (key, value)
-                · rw [slot] at atSlot
-                  simp only [Option.some.injEq, Prod.mk.injEq] at atSlot
-                  obtain ⟨rfl, rfl⟩ := atSlot
-                  exact hcur
-                · exact hmono key value
-                    (stored_update2_of_stored_ne table (h2 ck) (some (ck, cv)) stored atSlot)
+  intro fuel updated inserted
+  refine insertAux_induction (fun table cur updated => Stored updated cur.1 cur.2 ∧
+      ∀ (key : K) (value : V), Stored table key value → Stored updated key value)
+    ?_ ?_ ?_ ?_ table cur first fuel updated inserted
+  · intro table cur slot
+    constructor
+    · exact stored_update1_self table (h1 cur.1) cur.1 cur.2
+    · intro key value stored
+      apply stored_update1_of_stored_ne table (h1 cur.1) (some cur) stored
+      rw [slot]
+      simp
+  · intro table cur occ updated slot ⟨hcur, hmono⟩
+    constructor
+    · exact hmono cur.1 cur.2 (stored_update1_self table (h1 cur.1) cur.1 cur.2)
+    · intro key value stored
+      by_cases atSlot : table.table1.get (h1 cur.1) = some (key, value)
+      · rw [slot] at atSlot
+        obtain rfl := Option.some.inj atSlot
+        exact hcur
+      · exact hmono key value
+          (stored_update1_of_stored_ne table (h1 cur.1) (some cur) stored atSlot)
+  · intro table cur slot
+    constructor
+    · exact stored_update2_self table (h2 cur.1) cur.1 cur.2
+    · intro key value stored
+      apply stored_update2_of_stored_ne table (h2 cur.1) (some cur) stored
+      rw [slot]
+      simp
+  · intro table cur occ updated slot ⟨hcur, hmono⟩
+    constructor
+    · exact hmono cur.1 cur.2 (stored_update2_self table (h2 cur.1) cur.1 cur.2)
+    · intro key value stored
+      by_cases atSlot : table.table2.get (h2 cur.1) = some (key, value)
+      · rw [slot] at atSlot
+        obtain rfl := Option.some.inj atSlot
+        exact hcur
+      · exact hmono key value
+          (stored_update2_of_stored_ne table (h2 cur.1) (some cur) stored atSlot)
 
 private theorem stored_of_stored_insertAux (table : CuckooHashing K V m h1 h2) (cur : K × V)
     (first : Bool) :
@@ -365,127 +381,48 @@ private theorem stored_of_stored_insertAux (table : CuckooHashing K V m h1 h2) (
       insertAux table cur first fuel = some updated →
       ∀ (key : K) (value : V), Stored updated key value →
         Stored table key value ∨ (key, value) = cur := by
-  intro fuel
-  induction fuel generalizing table cur first with
-  | zero =>
-      intro updated inserted
-      simp [insertAux] at inserted
-  | succ fuel ih =>
-      intro updated inserted key value stored
-      obtain ⟨ck, cv⟩ := cur
-      cases first with
-      | true =>
-          cases slot : table.table1.get (h1 ck) with
-          | none =>
-              have hUpdated : updated =
-                  ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt, table.table2⟩ := by
-                have step : insertAux table (ck, cv) true (fuel + 1) =
-                    some ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt,
-                      table.table2⟩ := by
-                  simp [insertAux, slot]
-                rw [step] at inserted
-                exact (Option.some.inj inserted).symm
-              subst hUpdated
-              rcases stored_update1_elim table (h1 ck) (some (ck, cv)) stored with
-                heq | hold
-              · exact Or.inr (Option.some.inj heq).symm
-              · exact Or.inl hold
-          | some occ =>
-              obtain ⟨ok, ov⟩ := occ
-              have hrec : insertAux
-                  ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt, table.table2⟩
-                  (ok, ov) false fuel = some updated := by
-                simpa [insertAux, slot] using inserted
-              rcases ih _ _ _ _ hrec key value stored with hold | heq
-              · rcases stored_update1_elim table (h1 ck) (some (ck, cv)) hold with
-                  heq' | hold'
-                · exact Or.inr (Option.some.inj heq').symm
-                · exact Or.inl hold'
-              · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
-                exact Or.inl (Or.inl ⟨h1 ck, slot⟩)
-      | false =>
-          cases slot : table.table2.get (h2 ck) with
-          | none =>
-              have hUpdated : updated =
-                  ⟨table.table1, table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩ := by
-                have step : insertAux table (ck, cv) false (fuel + 1) =
-                    some ⟨table.table1,
-                      table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩ := by
-                  simp [insertAux, slot]
-                rw [step] at inserted
-                exact (Option.some.inj inserted).symm
-              subst hUpdated
-              rcases stored_update2_elim table (h2 ck) (some (ck, cv)) stored with
-                heq | hold
-              · exact Or.inr (Option.some.inj heq).symm
-              · exact Or.inl hold
-          | some occ =>
-              obtain ⟨ok, ov⟩ := occ
-              have hrec : insertAux
-                  ⟨table.table1, table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩
-                  (ok, ov) true fuel = some updated := by
-                simpa [insertAux, slot] using inserted
-              rcases ih _ _ _ _ hrec key value stored with hold | heq
-              · rcases stored_update2_elim table (h2 ck) (some (ck, cv)) hold with
-                  heq' | hold'
-                · exact Or.inr (Option.some.inj heq').symm
-                · exact Or.inl hold'
-              · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
-                exact Or.inl (Or.inr ⟨h2 ck, slot⟩)
+  intro fuel updated inserted
+  refine insertAux_induction (fun table cur updated => ∀ (key : K) (value : V),
+      Stored updated key value → Stored table key value ∨ (key, value) = cur)
+    ?_ ?_ ?_ ?_ table cur first fuel updated inserted
+  · intro table cur _ key value stored
+    rcases stored_update1_elim table (h1 cur.1) (some cur) stored with heq | hold
+    · exact Or.inr (Option.some.inj heq).symm
+    · exact Or.inl hold
+  · intro table cur occ updated slot ih key value stored
+    rcases ih key value stored with hold | heq
+    · rcases stored_update1_elim table (h1 cur.1) (some cur) hold with heq' | hold'
+      · exact Or.inr (Option.some.inj heq').symm
+      · exact Or.inl hold'
+    · subst heq
+      exact Or.inl (Or.inl ⟨h1 cur.1, slot⟩)
+  · intro table cur _ key value stored
+    rcases stored_update2_elim table (h2 cur.1) (some cur) stored with heq | hold
+    · exact Or.inr (Option.some.inj heq).symm
+    · exact Or.inl hold
+  · intro table cur occ updated slot ih key value stored
+    rcases ih key value stored with hold | heq
+    · rcases stored_update2_elim table (h2 cur.1) (some cur) hold with heq' | hold'
+      · exact Or.inr (Option.some.inj heq').symm
+      · exact Or.inl hold'
+    · subst heq
+      exact Or.inl (Or.inr ⟨h2 cur.1, slot⟩)
 
 private theorem valid_insertAux (table : CuckooHashing K V m h1 h2) (cur : K × V)
     (first : Bool) :
     ∀ (fuel : Nat) (updated : CuckooHashing K V m h1 h2),
       insertAux table cur first fuel = some updated → Valid table → Valid updated := by
-  intro fuel
-  induction fuel generalizing table cur first with
-  | zero =>
-      intro updated inserted
-      simp [insertAux] at inserted
-  | succ fuel ih =>
-      intro updated inserted valid
-      obtain ⟨ck, cv⟩ := cur
-      cases first with
-      | true =>
-          cases slot : table.table1.get (h1 ck) with
-          | none =>
-              have hUpdated : updated =
-                  ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt, table.table2⟩ := by
-                have step : insertAux table (ck, cv) true (fuel + 1) =
-                    some ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt,
-                      table.table2⟩ := by
-                  simp [insertAux, slot]
-                rw [step] at inserted
-                exact (Option.some.inj inserted).symm
-              subst hUpdated
-              exact valid_update1 table ck cv valid
-          | some occ =>
-              obtain ⟨ok, ov⟩ := occ
-              have hrec : insertAux
-                  ⟨table.table1.set (h1 ck).val (some (ck, cv)) (h1 ck).isLt, table.table2⟩
-                  (ok, ov) false fuel = some updated := by
-                simpa [insertAux, slot] using inserted
-              exact ih _ _ _ _ hrec (valid_update1 table ck cv valid)
-      | false =>
-          cases slot : table.table2.get (h2 ck) with
-          | none =>
-              have hUpdated : updated =
-                  ⟨table.table1, table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩ := by
-                have step : insertAux table (ck, cv) false (fuel + 1) =
-                    some ⟨table.table1,
-                      table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩ := by
-                  simp [insertAux, slot]
-                rw [step] at inserted
-                exact (Option.some.inj inserted).symm
-              subst hUpdated
-              exact valid_update2 table ck cv valid
-          | some occ =>
-              obtain ⟨ok, ov⟩ := occ
-              have hrec : insertAux
-                  ⟨table.table1, table.table2.set (h2 ck).val (some (ck, cv)) (h2 ck).isLt⟩
-                  (ok, ov) true fuel = some updated := by
-                simpa [insertAux, slot] using inserted
-              exact ih _ _ _ _ hrec (valid_update2 table ck cv valid)
+  intro fuel updated inserted
+  refine insertAux_induction (fun table _ updated => Valid table → Valid updated)
+    ?_ ?_ ?_ ?_ table cur first fuel updated inserted
+  · intro table cur _ valid
+    exact valid_update1 table cur.1 cur.2 valid
+  · intro table cur _ _ _ ih valid
+    exact ih (valid_update1 table cur.1 cur.2 valid)
+  · intro table cur _ valid
+    exact valid_update2 table cur.1 cur.2 valid
+  · intro table cur _ _ _ ih valid
+    exact ih (valid_update2 table cur.1 cur.2 valid)
 
 /--
 **Cuckoo hash table lookup.** For a cuckoo hash table $T$ with hash functions $h_1$ and $h_2$ and a
@@ -746,7 +683,7 @@ private theorem stored_replace1_elim (table : CuckooHashing K V m h1 h2)
         exact absurd (valid.1 i _ _ hi).symm same
       · exact Or.inr ⟨Or.inl ⟨i, hi⟩, hother⟩
   · by_cases dup : slotHasKey (table.table2.get (h2 key)) key = true
-    · rw [if_pos dup] at hi
+    · rw [ite_eq_left dup] at hi
       by_cases same : h2 key = i
       · subst i
         rw [get_set_self] at hi
@@ -756,7 +693,7 @@ private theorem stored_replace1_elim (table : CuckooHashing K V m h1 h2)
         · subst hother
           exact absurd (valid.2 i _ _ hi).symm same
         · exact Or.inr ⟨Or.inr ⟨i, hi⟩, hother⟩
-    · rw [if_neg dup] at hi
+    · rw [ite_eq_right dup] at hi
       by_cases hother : other = key
       · subst hother
         have hi2 : i = h2 other := valid.2 i _ _ hi
@@ -791,6 +728,41 @@ private theorem stored_replace2_elim (table : CuckooHashing K V m h1 h2)
       · exact Or.inr ⟨Or.inr ⟨i, hi⟩, hother⟩
 
 /--
+**The three outcomes of a successful cuckoo insertion.** Suppose inserting the binding
+$k \mapsto v$ into a cuckoo hash table $T$ with fuel $f$ succeeds and returns $T'$. Then one of
+the following holds:
+* slot $h_1(k)$ of the first table of $T$ holds a binding for $k$, and $T'$ is $T$ with that slot
+  overwritten by $(k, v)$ and with slot $h_2(k)$ of the second table cleared if it also holds a
+  binding for $k$;
+* slot $h_1(k)$ of the first table holds no binding for $k$, slot $h_2(k)$ of the second table
+  does, and $T'$ is $T$ with slot $h_2(k)$ of the second table overwritten by $(k, v)$;
+* neither slot holds a binding for $k$, and the eviction loop on $T$ and $(k, v)$, starting with
+  the first table, with fuel $f$, returns $T'$.
+-/
+private theorem insert_cases (table : CuckooHashing K V m h1 h2) (key : K) (value : V)
+    (fuel : Nat) (updated : CuckooHashing K V m h1 h2)
+    (inserted : insert table key value fuel = some updated) :
+    (slotHasKey (table.table1.get (h1 key)) key = true ∧
+      updated = ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
+        if slotHasKey (table.table2.get (h2 key)) key then
+          table.table2.set (h2 key).val none (h2 key).isLt
+        else table.table2⟩) ∨
+    (¬ slotHasKey (table.table1.get (h1 key)) key = true ∧
+      slotHasKey (table.table2.get (h2 key)) key = true ∧
+      updated = ⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩) ∨
+    (¬ slotHasKey (table.table1.get (h1 key)) key = true ∧
+      ¬ slotHasKey (table.table2.get (h2 key)) key = true ∧
+      insertAux table (key, value) true fuel = some updated) := by
+  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
+  · rw [insert, ite_eq_left hasFirst] at inserted
+    exact Or.inl ⟨hasFirst, (Option.some.inj inserted).symm⟩
+  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
+    · rw [insert, ite_eq_right hasFirst, ite_eq_left hasSecond] at inserted
+      exact Or.inr (Or.inl ⟨hasFirst, hasSecond, (Option.some.inj inserted).symm⟩)
+    · rw [insert, ite_eq_right hasFirst, ite_eq_right hasSecond] at inserted
+      exact Or.inr (Or.inr ⟨hasFirst, hasSecond, inserted⟩)
+
+/--
 **Cuckoo insertion stores the inserted binding.** Let $T$ be a cuckoo hash table with hash
 functions $h_1$ and $h_2$. If inserting (or replacing) the binding $k \mapsto v$ in $T$ with fuel
 $f$ succeeds and returns the table $T'$, then the binding $k \mapsto v$ is stored in some slot of
@@ -800,36 +772,11 @@ public theorem stored_insert (table : CuckooHashing K V m h1 h2) (key : K) (valu
     (fuel : Nat) (updated : CuckooHashing K V m h1 h2)
     (inserted : insert table key value fuel = some updated) :
     Stored updated key value := by
-  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
-  · have hUpdated : updated =
-        ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-          if slotHasKey (table.table2.get (h2 key)) key then
-            table.table2.set (h2 key).val none (h2 key).isLt
-          else table.table2⟩ := by
-      have step : insert table key value fuel =
-          some ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-            if slotHasKey (table.table2.get (h2 key)) key then
-              table.table2.set (h2 key).val none (h2 key).isLt
-            else table.table2⟩ := by
-        simp [insert, hasFirst]
-      rw [step] at inserted
-      exact (Option.some.inj inserted).symm
-    subst hUpdated
-    exact Or.inl ⟨h1 key, get_set_self table.table1 (h1 key) (some (key, value))⟩
-  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
-    · have hUpdated : updated =
-          ⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-        have step : insert table key value fuel =
-            some ⟨table.table1,
-              table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-          simp [insert, hasFirst, hasSecond]
-        rw [step] at inserted
-        exact (Option.some.inj inserted).symm
-      subst hUpdated
-      exact stored_update2_self table (h2 key) key value
-    · have hAux : insertAux table (key, value) true fuel = some updated := by
-        simpa [insert, hasFirst, hasSecond] using inserted
-      exact (stored_insertAux table (key, value) true fuel updated hAux).1
+  rcases insert_cases table key value fuel updated inserted with
+    ⟨-, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, hAux⟩
+  · exact Or.inl ⟨h1 key, get_set_self table.table1 (h1 key) (some (key, value))⟩
+  · exact stored_update2_self table (h2 key) key value
+  · exact (stored_insertAux table (key, value) true fuel updated hAux).1
 
 /--
 **Cuckoo insertion preserves the placement invariant.** Let $T$ be a cuckoo hash table that
@@ -841,40 +788,15 @@ public theorem valid_insert (table : CuckooHashing K V m h1 h2) (key : K) (value
     (fuel : Nat) (updated : CuckooHashing K V m h1 h2)
     (inserted : insert table key value fuel = some updated) (valid : Valid table) :
     Valid updated := by
-  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
-  · have hUpdated : updated =
-        ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-          if slotHasKey (table.table2.get (h2 key)) key then
-            table.table2.set (h2 key).val none (h2 key).isLt
-          else table.table2⟩ := by
-      have step : insert table key value fuel =
-          some ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-            if slotHasKey (table.table2.get (h2 key)) key then
-              table.table2.set (h2 key).val none (h2 key).isLt
-            else table.table2⟩ := by
-        simp [insert, hasFirst]
-      rw [step] at inserted
-      exact (Option.some.inj inserted).symm
-    subst hUpdated
-    by_cases dup : slotHasKey (table.table2.get (h2 key)) key = true
-    · rw [if_pos dup]
+  rcases insert_cases table key value fuel updated inserted with
+    ⟨-, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, hAux⟩
+  · by_cases dup : slotHasKey (table.table2.get (h2 key)) key = true
+    · rw [ite_eq_left dup]
       exact valid_clear2 _ (h2 key) (valid_update1 table key value valid)
-    · rw [if_neg dup]
+    · rw [ite_eq_right dup]
       exact valid_update1 table key value valid
-  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
-    · have hUpdated : updated =
-          ⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-        have step : insert table key value fuel =
-            some ⟨table.table1,
-              table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-          simp [insert, hasFirst, hasSecond]
-        rw [step] at inserted
-        exact (Option.some.inj inserted).symm
-      subst hUpdated
-      exact valid_update2 table key value valid
-    · have hAux : insertAux table (key, value) true fuel = some updated := by
-        simpa [insert, hasFirst, hasSecond] using inserted
-      exact valid_insertAux table (key, value) true fuel updated hAux valid
+  · exact valid_update2 table key value valid
+  · exact valid_insertAux table (key, value) true fuel updated hAux valid
 
 /-- **Cuckoo insertion preserves key determinism.** Let $T$ be a cuckoo hash table that
 satisfies the placement invariant and is key-deterministic. If inserting a key $k$ with value
@@ -885,22 +807,9 @@ public theorem keyDet_insert (table : CuckooHashing K V m h1 h2) (key : K) (valu
     (inserted : insert table key value fuel = some updated)
     (valid : Valid table) (det : KeyDet table) :
     KeyDet updated := by
-  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
-  · have hUpdated : updated =
-        ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-          if slotHasKey (table.table2.get (h2 key)) key then
-            table.table2.set (h2 key).val none (h2 key).isLt
-          else table.table2⟩ := by
-      have step : insert table key value fuel =
-          some ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-            if slotHasKey (table.table2.get (h2 key)) key then
-              table.table2.set (h2 key).val none (h2 key).isLt
-            else table.table2⟩ := by
-        simp [insert, hasFirst]
-      rw [step] at inserted
-      exact (Option.some.inj inserted).symm
-    subst hUpdated
-    intro other v₁ v₂ stored₁ stored₂
+  rcases insert_cases table key value fuel updated inserted with
+    ⟨-, rfl⟩ | ⟨hasFirst, -, rfl⟩ | ⟨hasFirst, hasSecond, hAux⟩
+  · intro other v₁ v₂ stored₁ stored₂
     rcases stored_replace1_elim table valid key value stored₁ with ⟨hk₁, hv₁⟩ | ⟨hold₁, hne₁⟩
     · rcases stored_replace1_elim table valid key value stored₂ with ⟨-, hv₂⟩ | ⟨-, hne₂⟩
       · rw [hv₁, hv₂]
@@ -908,49 +817,37 @@ public theorem keyDet_insert (table : CuckooHashing K V m h1 h2) (key : K) (valu
     · rcases stored_replace1_elim table valid key value stored₂ with ⟨hk₂, -⟩ | ⟨hold₂, -⟩
       · exact absurd hk₂ hne₁
       · exact det other v₁ v₂ hold₁ hold₂
-  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
-    · have hUpdated : updated =
-          ⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-        have step : insert table key value fuel =
-            some ⟨table.table1,
-              table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-          simp [insert, hasFirst, hasSecond]
-        rw [step] at inserted
-        exact (Option.some.inj inserted).symm
-      subst hUpdated
-      intro other v₁ v₂ stored₁ stored₂
-      rcases stored_replace2_elim table valid key value hasFirst stored₁ with
-        ⟨hk₁, hv₁⟩ | ⟨hold₁, hne₁⟩
-      · rcases stored_replace2_elim table valid key value hasFirst stored₂ with
-          ⟨-, hv₂⟩ | ⟨-, hne₂⟩
-        · rw [hv₁, hv₂]
-        · exact absurd hk₁ hne₂
-      · rcases stored_replace2_elim table valid key value hasFirst stored₂ with
-          ⟨hk₂, -⟩ | ⟨hold₂, -⟩
-        · exact absurd hk₂ hne₁
-        · exact det other v₁ v₂ hold₁ hold₂
-    · have hAux : insertAux table (key, value) true fuel = some updated := by
-        simpa [insert, hasFirst, hasSecond] using inserted
-      have absent : ∀ v₀, ¬ Stored table key v₀ := by
-        intro v₀ stored₀
-        rcases stored_at_hash table valid key v₀ stored₀ with atFirst | atSecond
-        · exact hasFirst (slotHasKey_iff.mpr ⟨v₀, atFirst⟩)
-        · exact hasSecond (slotHasKey_iff.mpr ⟨v₀, atSecond⟩)
-      intro other v₁ v₂ stored₁ stored₂
-      rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
-        other v₁ stored₁ with hold₁ | heq₁
-      · rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
-          other v₂ stored₂ with hold₂ | heq₂
-        · exact det other v₁ v₂ hold₁ hold₂
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq₂
-          exact absurd hold₁ (absent v₁)
-      · rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
-          other v₂ stored₂ with hold₂ | heq₂
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq₁
-          exact absurd hold₂ (absent v₂)
-        · have e₁ : v₁ = value := (Prod.mk.inj heq₁).2
-          have e₂ : v₂ = value := (Prod.mk.inj heq₂).2
-          rw [e₁, e₂]
+  · intro other v₁ v₂ stored₁ stored₂
+    rcases stored_replace2_elim table valid key value hasFirst stored₁ with
+      ⟨hk₁, hv₁⟩ | ⟨hold₁, hne₁⟩
+    · rcases stored_replace2_elim table valid key value hasFirst stored₂ with
+        ⟨-, hv₂⟩ | ⟨-, hne₂⟩
+      · rw [hv₁, hv₂]
+      · exact absurd hk₁ hne₂
+    · rcases stored_replace2_elim table valid key value hasFirst stored₂ with
+        ⟨hk₂, -⟩ | ⟨hold₂, -⟩
+      · exact absurd hk₂ hne₁
+      · exact det other v₁ v₂ hold₁ hold₂
+  · have absent : ∀ v₀, ¬ Stored table key v₀ := by
+      intro v₀ stored₀
+      rcases stored_at_hash table valid key v₀ stored₀ with atFirst | atSecond
+      · exact hasFirst (slotHasKey_iff.mpr ⟨v₀, atFirst⟩)
+      · exact hasSecond (slotHasKey_iff.mpr ⟨v₀, atSecond⟩)
+    intro other v₁ v₂ stored₁ stored₂
+    rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
+      other v₁ stored₁ with hold₁ | heq₁
+    · rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
+        other v₂ stored₂ with hold₂ | heq₂
+      · exact det other v₁ v₂ hold₁ hold₂
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq₂
+        exact absurd hold₁ (absent v₁)
+    · rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
+        other v₂ stored₂ with hold₂ | heq₂
+      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq₁
+        exact absurd hold₂ (absent v₂)
+      · have e₁ : v₁ = value := (Prod.mk.inj heq₁).2
+        have e₂ : v₂ = value := (Prod.mk.inj heq₂).2
+        rw [e₁, e₂]
 
 /--
 **Cuckoo lookup returns an inserted value.** Let $T$ be a cuckoo hash table with hash functions
@@ -962,66 +859,10 @@ public theorem lookup_insert (table : CuckooHashing K V m h1 h2) (valid : Valid 
     (det : KeyDet table) (key : K) (value : V) (fuel : Nat)
     (updated : CuckooHashing K V m h1 h2)
     (inserted : insert table key value fuel = some updated) :
-    lookup updated key = some value := by
-  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
-  · have hUpdated : updated =
-        ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-          if slotHasKey (table.table2.get (h2 key)) key then
-            table.table2.set (h2 key).val none (h2 key).isLt
-          else table.table2⟩ := by
-      have step : insert table key value fuel =
-          some ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-            if slotHasKey (table.table2.get (h2 key)) key then
-              table.table2.set (h2 key).val none (h2 key).isLt
-            else table.table2⟩ := by
-        simp [insert, hasFirst]
-      rw [step] at inserted
-      exact (Option.some.inj inserted).symm
-    subst hUpdated
-    exact lookup_eq_some_of_table1 _ key value
-      (get_set_self table.table1 (h1 key) (some (key, value)))
-  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
-    · have hUpdated : updated =
-          ⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-        have step : insert table key value fuel =
-            some ⟨table.table1,
-              table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-          simp [insert, hasFirst, hasSecond]
-        rw [step] at inserted
-        exact (Option.some.inj inserted).symm
-      subst hUpdated
-      apply lookup_eq_some_of_table2 _ key value
-        (get_set_self table.table2 (h2 key) (some (key, value)))
-      intro v₁ hv
-      have hasKey : slotHasKey (table.table1.get (h1 key)) key = true :=
-        slotHasKey_iff.mpr ⟨v₁, hv⟩
-      exact hasFirst hasKey
-    · have hAux : insertAux table (key, value) true fuel = some updated := by
-        simpa [insert, hasFirst, hasSecond] using inserted
-      have absent : ∀ v₀, ¬ Stored table key v₀ := by
-        intro v₀ stored₀
-        rcases stored_at_hash table valid key v₀ stored₀ with atFirst | atSecond
-        · exact hasFirst (slotHasKey_iff.mpr ⟨v₀, atFirst⟩)
-        · exact hasSecond (slotHasKey_iff.mpr ⟨v₀, atSecond⟩)
-      have detUpdated : KeyDet updated := by
-        intro other v₁ v₂ stored₁ stored₂
-        rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
-          other v₁ stored₁ with hold₁ | heq₁
-        · rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
-            other v₂ stored₂ with hold₂ | heq₂
-          · exact det other v₁ v₂ hold₁ hold₂
-          · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq₂
-            exact absurd hold₁ (absent v₁)
-        · rcases stored_of_stored_insertAux table (key, value) true fuel updated hAux
-            other v₂ stored₂ with hold₂ | heq₂
-          · obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq₁
-            exact absurd hold₂ (absent v₂)
-          · have e₁ : v₁ = value := (Prod.mk.inj heq₁).2
-            have e₂ : v₂ = value := (Prod.mk.inj heq₂).2
-            rw [e₁, e₂]
-      exact lookup_eq_some_of_stored updated
-        (valid_insertAux table (key, value) true fuel updated hAux valid) detUpdated
-        key value (stored_insertAux table (key, value) true fuel updated hAux).1
+    lookup updated key = some value :=
+  lookup_eq_some_of_stored updated (valid_insert table key value fuel updated inserted valid)
+    (keyDet_insert table key value fuel updated inserted valid det) key value
+    (stored_insert table key value fuel updated inserted)
 
 /--
 **Cuckoo insertion preserves the bindings of other keys.** Let $T$ be a cuckoo hash table with hash
@@ -1036,22 +877,9 @@ public theorem stored_insert_iff_of_ne (table : CuckooHashing K V m h1 h2)
     (inserted : insert table key value fuel = some updated)
     {other : K} {otherValue : V} (different : other ≠ key) :
     Stored updated other otherValue ↔ Stored table other otherValue := by
-  by_cases hasFirst : slotHasKey (table.table1.get (h1 key)) key = true
-  · have hUpdated : updated =
-        ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-          if slotHasKey (table.table2.get (h2 key)) key then
-            table.table2.set (h2 key).val none (h2 key).isLt
-          else table.table2⟩ := by
-      have step : insert table key value fuel =
-          some ⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
-            if slotHasKey (table.table2.get (h2 key)) key then
-              table.table2.set (h2 key).val none (h2 key).isLt
-            else table.table2⟩ := by
-        simp [insert, hasFirst]
-      rw [step] at inserted
-      exact (Option.some.inj inserted).symm
-    subst hUpdated
-    obtain ⟨v₀, hv₀⟩ := slotHasKey_iff.mp hasFirst
+  rcases insert_cases table key value fuel updated inserted with
+    ⟨hasFirst, rfl⟩ | ⟨hasFirst, hasSecond, rfl⟩ | ⟨-, -, hAux⟩
+  · obtain ⟨v₀, hv₀⟩ := slotHasKey_iff.mp hasFirst
     have notAtFirst : table.table1.get (h1 key) ≠ some (other, otherValue) := by
       rw [hv₀]
       intro hEq
@@ -1068,7 +896,7 @@ public theorem stored_insert_iff_of_ne (table : CuckooHashing K V m h1 h2)
           other otherValue :=
         stored_update1_of_stored_ne table (h1 key) (some (key, value)) stored notAtFirst
       by_cases dup : slotHasKey (table.table2.get (h2 key)) key = true
-      · rw [if_pos dup]
+      · rw [ite_eq_left dup]
         obtain ⟨v₁, hv₁⟩ := slotHasKey_iff.mp dup
         have notAtSecond : table.table2.get (h2 key) ≠ some (other, otherValue) := by
           rw [hv₁]
@@ -1078,43 +906,31 @@ public theorem stored_insert_iff_of_ne (table : CuckooHashing K V m h1 h2)
           (⟨table.table1.set (h1 key).val (some (key, value)) (h1 key).isLt,
             table.table2⟩ : CuckooHashing K V m h1 h2)
           (h2 key) none step1 notAtSecond
-      · rw [if_neg dup]
+      · rw [ite_eq_right dup]
         exact step1
-  · by_cases hasSecond : slotHasKey (table.table2.get (h2 key)) key = true
-    · have hUpdated : updated =
-          ⟨table.table1, table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-        have step : insert table key value fuel =
-            some ⟨table.table1,
-              table.table2.set (h2 key).val (some (key, value)) (h2 key).isLt⟩ := by
-          simp [insert, hasFirst, hasSecond]
-        rw [step] at inserted
-        exact (Option.some.inj inserted).symm
-      subst hUpdated
-      obtain ⟨v₀, hv₀⟩ := slotHasKey_iff.mp hasSecond
-      have notAtSecond : table.table2.get (h2 key) ≠ some (other, otherValue) := by
-        rw [hv₀]
-        intro hEq
-        exact different (Prod.mk.inj (Option.some.inj hEq)).1.symm
-      constructor
-      · intro stored
-        rcases stored_replace2_elim table valid key value hasFirst stored with
-          ⟨hk, -⟩ | ⟨hold, -⟩
-        · exact absurd hk different
-        · exact hold
-      · intro stored
-        exact stored_update2_of_stored_ne table (h2 key) (some (key, value))
-          stored notAtSecond
-    · have hAux : insertAux table (key, value) true fuel = some updated := by
-        simpa [insert, hasFirst, hasSecond] using inserted
-      constructor
-      · intro stored
-        rcases stored_of_stored_insertAux table (key, value) true fuel updated
-          hAux other otherValue stored with hold | heq
-        · exact hold
-        · exact absurd (Prod.mk.inj heq).1 different
-      · intro stored
-        exact (stored_insertAux table (key, value) true fuel updated hAux).2
-          other otherValue stored
+  · obtain ⟨v₀, hv₀⟩ := slotHasKey_iff.mp hasSecond
+    have notAtSecond : table.table2.get (h2 key) ≠ some (other, otherValue) := by
+      rw [hv₀]
+      intro hEq
+      exact different (Prod.mk.inj (Option.some.inj hEq)).1.symm
+    constructor
+    · intro stored
+      rcases stored_replace2_elim table valid key value hasFirst stored with
+        ⟨hk, -⟩ | ⟨hold, -⟩
+      · exact absurd hk different
+      · exact hold
+    · intro stored
+      exact stored_update2_of_stored_ne table (h2 key) (some (key, value))
+        stored notAtSecond
+  · constructor
+    · intro stored
+      rcases stored_of_stored_insertAux table (key, value) true fuel updated
+        hAux other otherValue stored with hold | heq
+      · exact hold
+      · exact absurd (Prod.mk.inj heq).1 different
+    · intro stored
+      exact (stored_insertAux table (key, value) true fuel updated hAux).2
+        other otherValue stored
 
 /--
 **Cuckoo insertion leaves lookups of other keys unchanged.** Let $T$ be a cuckoo hash table with
