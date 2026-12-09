@@ -2,7 +2,7 @@
 
 In a symmetric electrolyte with Boltzmann-distributed ions, the linearized Poisson–Boltzmann equation makes the potential of a charged plane decay as $e^{-x/D}$, where $D$ is the Debye length $\sqrt{\epsilon kT/(2 n_0 q_e^2)}$.
 
-Let $n_0 > 0$ (the number density of ions of each sign far from the plane), $q_e > 0$, $T > 0$, $k > 0$, and let $\epsilon > 0$ be the absolute permittivity of the solvent (the cited calculation uses $\epsilon_0$). A plane at $x = 0$ carries the surface charge density $\sigma$, the region $x < 0$ is field-free (as inside the source's colloid particle), and the region $x > 0$ holds monovalent ions of charges $\pm q_e$. The one-dimensional Poisson–Boltzmann equation there is
+Let $n_0 > 0$ (the number density of ions of each sign far from the plane), $q_e > 0$, $T > 0$, $k > 0$, and let $\epsilon > 0$ be the absolute permittivity of the solvent (the cited calculation uses $\epsilon_0$). A plane at $x = 0$ carries the surface charge density $\sigma$, the region $x < 0$ is field-free (as inside the source's colloid particle), and the region $x > 0$ holds monovalent ions of charges $\pm q_e$. The one-dimensional Poisson–Boltzmann equation for the electrostatic potential $\phi$ there is
 
 $$\phi''(x) = -\frac{q_e n_0}{\epsilon} \big(e^{-q_e\phi/kT} - e^{q_e\phi/kT}\big) = \frac{2 q_e n_0}{\epsilon} \sinh\frac{q_e \phi}{kT} .$$
 
