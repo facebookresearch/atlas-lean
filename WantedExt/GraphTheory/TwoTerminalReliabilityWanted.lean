@@ -80,8 +80,9 @@ theorem_wanted cutEdge_iff_reliability {V : Type*} [Fintype V] [DecidableEq V]
 /-- **Degree-two upper bound.**
 Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(i), doi:10.1186/1748-7188-5-34.
 
-In a finite simple graph, assume `s` has exactly the two distinct neighbors `u,v` and `0 < p < 1`.
-For any `t ≠ s`, the two-point probability from `s` to `t` is strictly less than `2*p - p^2`. -/
+In a finite simple graph, suppose `s` has exactly the two distinct neighbors `u,v`. Retain each
+edge label independently with probability `p`, where `0 < p < 1`. For any `t ≠ s`, the two-point
+probability at `p` from `s` to `t` is strictly less than `2*p - p^2`. -/
 theorem_wanted reliability_lt_two_mul_sub_sq {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) (t : V) (ht : t ≠ s) :
@@ -97,9 +98,10 @@ theorem_wanted reliability_neighbors_eq {V : Type*} [Finite V] (G : SimpleGraph 
     let B : BondGraph V G.edgeSet := ⟨Subtype.val⟩
     B.twoPoint p s u = B.twoPoint p s v
 
-/-- **Strict comparison with a neighbor.** In a finite simple graph, suppose `0 < p < 1`, `u,v`
-are distinct, and the neighbor set of `s` is `{u,v}`. For `t` distinct from `s,u,v`, the
-two-point probability from `s` to `t` is strictly smaller than that from `s` to `u`.
+/-- **Strict comparison with a neighbor.** In a finite simple graph, retain each edge label
+independently with probability `p`, where `0 < p < 1`. Suppose `s` has exactly the two distinct
+neighbors `u,v`. For `t` distinct from `s,u,v`, the two-point probability at `p` from `s` to `t`
+is strictly smaller than that from `s` to `u`.
 Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(ii), doi:10.1186/1748-7188-5-34. -/
 theorem_wanted reliability_lt_neighbor {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
@@ -108,10 +110,11 @@ theorem_wanted reliability_lt_neighbor {V : Type*} [Finite V] (G : SimpleGraph V
     let B : BondGraph V G.edgeSet := ⟨Subtype.val⟩
     B.twoPoint p s t < B.twoPoint p s u
 
-/-- **Strict maximum for a reachable target.** In a finite simple graph, suppose `0 < p < 1`,
-`s` has exactly the two distinct neighbors `u,v`, and `t` is distinct from `s,u,v`. Here `t` is
-assumed reachable from `s`. Then `R(s,t) < max (R(u,t)) (R(v,t))` for the graph's two-point
-probability `R`.
+/-- **Strict maximum for a reachable target.** In a finite simple graph, let `R(x,y)` be the
+two-point probability at `p` from `x` to `y` when each edge label is retained independently with
+probability `p`, where `0 < p < 1`. Suppose `s` has exactly the two distinct neighbors `u,v` and
+`t` is distinct from `s,u,v`. Here `t` is assumed reachable from `s`. Then
+`R(s,t) < max (R(u,t)) (R(v,t))`.
 Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(iii), doi:10.1186/1748-7188-5-34. -/
 theorem_wanted reliability_lt_max_neighbors {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
