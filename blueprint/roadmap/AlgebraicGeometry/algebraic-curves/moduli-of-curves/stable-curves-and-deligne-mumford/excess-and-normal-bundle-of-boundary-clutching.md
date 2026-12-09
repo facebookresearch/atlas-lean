@@ -8,11 +8,11 @@ $$\mathcal{N}_{\xi_\Gamma} \cong \bigoplus_{e \in E(\Gamma)} \left(\mathbb{L}_{h
 
 In rational Chow $A^1(\overline{\mathcal{M}}_\Gamma, \mathbb{Q})$ for one-edge boundary clutching morphisms:
 
-1. **Asymmetric separating clutching** $\xi_{h,S}$ (with $(h, S) \ne (g - h, S^c)$, so $\xi_{h,S}$ is a closed embedding onto $\Delta_{h,S}$): the self-intersection formula holds without excess terms:
+1. **Non-self-intersecting asymmetric separating clutching**: when $(h, S) \ne (g - h, S^c)$ and no stable curve of type $(g, n)$ carries two distinct nodes of type $(h, S)$ (the latter condition fails if and only if $S = \emptyset$ with $g \ge 2h$ and $(g - 2h, n) \ne (0, 0)$, or $S^c = \emptyset$ with $g \ge 2(g - h)$ and $(2h - g, n) \ne (0, 0)$), the fibre product of $\xi_{h,S}$ with itself reduces to the diagonal, so the self-intersection formula holds without excess terms:
 
 $$\xi_{h,S}^* (\xi_{h,S})_*(1) = c_1(\mathcal{N}_{\xi_{h,S}}) = -\psi_\star - \psi_\bullet;$$
 
-2. **Self-intersecting or symmetric clutching** ($\xi_{\mathrm{irr}}$, and $\xi_{g/2, \emptyset}$ when $n = 0$ and $g$ is even): because $\xi$ is only unramified and not a closed embedding, the excess-intersection pullback $\xi^* \xi_*(1)$ equals the sum of the normal-bundle term $c_1(\mathcal{N}_\xi) = -\psi_h - \psi_{h'}$ (counted with multiplicity $2$ for the two branch orderings on $\Delta_{\mathrm{irr}}$ or the vertex swap on $\Delta_{g/2,\emptyset}$) plus the transverse boundary pushforwards from the locus of curves carrying an additional node of the same topological type (Graber–Pandharipande 2003, Appendix A).
+2. **Self-intersecting or symmetric clutching** ($\xi_{\mathrm{irr}}$, symmetric $\xi_{g/2, \emptyset}$ when $n = 0$ and $g$ is even, and any separating $\xi_{h,S}$ admitting curves with two nodes of type $(h, S)$, such as $(g, n) = (3, 0)$ with $(h, S) = (1, \emptyset)$): the excess-intersection pullback $\xi^* \xi_*(1)$ equals the normal-bundle term $c_1(\mathcal{N}_\xi) = -\psi_h - \psi_{h'}$ (counted with multiplicity $|\operatorname{Aut}(\Gamma)|$, namely $2$ for $\xi_{\mathrm{irr}}$ and symmetric $\xi_{g/2,\emptyset}$, and $1$ otherwise) plus the transverse boundary pushforwards from two-edge strata whose two nodes each have the same topological type (for instance, $\xi_{1,\emptyset}^* (\xi_{1,\emptyset})_*(1) = -\psi_\star - \psi_\bullet + \operatorname{pr}_2^* \delta_{1,\emptyset}$ on $\overline{\mathcal{M}}_{1,1} \times \overline{\mathcal{M}}_{2,1}$; Graber–Pandharipande 2003, Appendix A).
 
 ## Depends on
 
