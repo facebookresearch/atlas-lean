@@ -28,9 +28,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutIdeal.lean",
-      "bytes": 10552,
-      "lines": 238,
-      "sha256": "de1dcdeceea41fcd34e3b355375522668f7be856b2eafc4136065f16b3fee2c6",
+      "bytes": 13664,
+      "lines": 287,
+      "sha256": "eca68877b8dce773a047f022ac146aed3df4e21e60801d20863f52ca70a408dc",
       "role": "producer"
     },
     {

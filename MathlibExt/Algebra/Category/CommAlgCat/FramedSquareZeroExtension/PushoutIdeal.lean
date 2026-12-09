@@ -78,6 +78,7 @@ theorem mem_pushoutIdeal_iff (e : FramedSquareZeroExtension S M)
     exact ⟨hi, hsum⟩
   · rintro ⟨hi, hsum⟩
     have hx : (e.pushoutAmbientProj N).hom x = 0 := by
+      change e.proj.hom x.fst = 0
       exact RingHom.mem_ker.mp (e.ker_eq ▸ hi)
     exact ⟨hx, hsum⟩
 
@@ -125,40 +126,62 @@ def pushoutQuotient (e : FramedSquareZeroExtension S M)
 /-- The ambient algebra maps to the coefficient-pushout quotient. -/
 def pushoutQuotientMk (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) :
-    e.pushoutAmbient N ⟶ e.pushoutQuotient φ :=
-  CommAlgCat.ofHom (Ideal.Quotient.mkₐ k (e.pushoutIdeal φ))
+    e.pushoutAmbient N ⟶ e.pushoutQuotient φ := by
+  letI : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  letI : Algebra k ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).algebra
+  exact CommAlgCat.ofHom (X := ↥(e.pushoutAmbient N)) (Y := ↥(e.pushoutQuotient φ))
+    (Ideal.Quotient.mkₐ (A := ↥(e.pushoutAmbient N)) k (e.pushoutIdeal φ))
 
 /-- The quotient map is the literal native quotient map. -/
 @[simp]
 theorem pushoutQuotientMk_apply (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (x : ↥(e.pushoutAmbient N)) :
-    (e.pushoutQuotientMk φ).hom x = Ideal.Quotient.mk (e.pushoutIdeal φ) x := rfl
+    (e.pushoutQuotientMk φ).hom x = Ideal.Quotient.mk (e.pushoutIdeal φ) x := by
+  let : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  let : Algebra k ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).algebra
+  exact congrFun
+    (Ideal.Quotient.mkₐ_eq_mk (A := ↥(e.pushoutAmbient N)) k (e.pushoutIdeal φ)) x
 
 /-- Every element of the quotient has an actual ambient representative. -/
 theorem pushoutQuotientMk_surjective (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) :
-    Function.Surjective (e.pushoutQuotientMk φ).hom :=
-  Ideal.Quotient.mkₐ_surjective k (e.pushoutIdeal φ)
+    Function.Surjective (e.pushoutQuotientMk φ).hom := by
+  let : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  let : Algebra k ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).algebra
+  exact Ideal.Quotient.mkₐ_surjective (A := ↥(e.pushoutAmbient N)) k (e.pushoutIdeal φ)
 
 /-- A representative vanishes in the quotient precisely when it lies in the relation ideal. -/
 @[simp]
 theorem pushoutQuotientMk_eq_zero_iff (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (x : ↥(e.pushoutAmbient N)) :
-    (e.pushoutQuotientMk φ).hom x = 0 ↔ x ∈ e.pushoutIdeal φ :=
-  Ideal.Quotient.eq_zero_iff_mem
+    (e.pushoutQuotientMk φ).hom x = 0 ↔ x ∈ e.pushoutIdeal φ := by
+  let : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  have hmk := e.pushoutQuotientMk_apply φ x
+  have hzero := Ideal.Quotient.eq_zero_iff_mem
+    (R := ↥(e.pushoutAmbient N)) (I := e.pushoutIdeal φ) (a := x)
+  exact ⟨fun hx => hzero.mp (hmk.symm.trans hx), fun hx => hmk.trans (hzero.mpr hx)⟩
 
 /-- The original projection descends since every relation has zero base coordinate. -/
 def pushoutQuotientProj (e : FramedSquareZeroExtension S M)
-    (φ : M.carrier →ₗ[↥S] N.carrier) : e.pushoutQuotient φ ⟶ S :=
-  CommAlgCat.ofHom (Ideal.Quotient.liftₐ (e.pushoutIdeal φ)
-    (e.pushoutAmbientProj N).hom (fun _ hx => e.pushoutIdeal_le_ker φ hx))
+    (φ : M.carrier →ₗ[↥S] N.carrier) : e.pushoutQuotient φ ⟶ S := by
+  letI : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  letI : Algebra k ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).algebra
+  exact CommAlgCat.ofHom (X := ↥(e.pushoutQuotient φ)) (Y := ↥S)
+    (Ideal.Quotient.liftₐ (A := ↥(e.pushoutAmbient N)) (e.pushoutIdeal φ)
+      (e.pushoutAmbientProj N).hom (fun x hx =>
+        show (e.pushoutAmbientProj N).hom x = 0 from e.pushoutIdeal_le_ker φ hx))
 
 /-- The descended projection evaluates on representatives using the ambient projection. -/
 @[simp]
 theorem pushoutQuotientProj_mk (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (x : ↥(e.pushoutAmbient N)) :
     (e.pushoutQuotientProj φ).hom ((e.pushoutQuotientMk φ).hom x) =
-      (e.pushoutAmbientProj N).hom x := rfl
+      (e.pushoutAmbientProj N).hom x := by
+  let : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  let : Algebra k ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).algebra
+  exact AlgHom.congr_fun (Ideal.Quotient.liftₐ_comp (A := ↥(e.pushoutAmbient N))
+    (e.pushoutIdeal φ) (e.pushoutAmbientProj N).hom (fun y hy =>
+      show (e.pushoutAmbientProj N).hom y = 0 from e.pushoutIdeal_le_ker φ hy)) x
 
 /-- The coefficient-pushout projection is surjective. -/
 theorem pushoutQuotientProj_surjective (e : FramedSquareZeroExtension S M)
@@ -166,7 +189,7 @@ theorem pushoutQuotientProj_surjective (e : FramedSquareZeroExtension S M)
     Function.Surjective (e.pushoutQuotientProj φ).hom := by
   intro s
   obtain ⟨x, hx⟩ := e.pushoutAmbientProj_surjective N s
-  exact ⟨(e.pushoutQuotientMk φ).hom x, hx⟩
+  exact ⟨(e.pushoutQuotientMk φ).hom x, (e.pushoutQuotientProj_mk φ x).trans hx⟩
 
 /-- The original extension maps to its coefficient-pushout algebra. -/
 def pushoutInl (e : FramedSquareZeroExtension S M)
@@ -185,8 +208,14 @@ theorem pushoutInl_apply (e : FramedSquareZeroExtension S M)
 theorem pushoutInl_proj (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) :
     e.pushoutInl φ ≫ e.pushoutQuotientProj φ = e.proj := by
-  ext a
-  rfl
+  apply CommAlgCat.hom_ext
+  apply AlgHom.ext
+  intro a
+  calc
+    (e.pushoutQuotientProj φ).hom ((e.pushoutInl φ).hom a) =
+        (e.pushoutAmbientProj N).hom ((e.pushoutAmbientInl N).hom a) :=
+      e.pushoutQuotientProj_mk φ ((e.pushoutAmbientInl N).hom a)
+    _ = e.proj.hom a := rfl
 
 /-- Coefficients map k-linearly into the quotient through their second ambient coordinate. -/
 def pushoutInr (e : FramedSquareZeroExtension S M)
@@ -207,6 +236,9 @@ theorem pushoutInr_apply (e : FramedSquareZeroExtension S M)
 theorem pushoutInr_proj (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (n : N.carrier) :
     (e.pushoutQuotientProj φ).hom (e.pushoutInr φ n) = 0 := by
+  change (e.pushoutQuotientProj φ).hom
+    ((e.pushoutQuotientMk φ).hom (e.pushoutAmbientInr N n)) = 0
+  rw [e.pushoutQuotientProj_mk]
   change e.proj.hom 0 = 0
   exact map_zero _
 
@@ -214,25 +246,42 @@ theorem pushoutInr_proj (e : FramedSquareZeroExtension S M)
 theorem pushoutInl_kernel (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (i : ↥e.ker) :
     (e.pushoutInl φ).hom i.val = e.pushoutInr φ (φ (e.kerIso i)) := by
-  apply sub_eq_zero.mp
-  change (e.pushoutQuotientMk φ).hom (TrivSqZeroExt.inl i.val) -
-    (e.pushoutQuotientMk φ).hom (TrivSqZeroExt.inr (φ (e.kerIso i))) = 0
-  rw [← map_sub]
-  apply (e.pushoutQuotientMk_eq_zero_iff φ _).mpr
-  have hgraph := e.pushoutGraph_mem φ i
-  convert hgraph using 1
-  apply TrivSqZeroExt.ext <;> simp
+  let : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  let u : ↥(e.pushoutAmbient N) := (e.pushoutAmbientInl N).hom i.val
+  let v : ↥(e.pushoutAmbient N) := e.pushoutAmbientInr N (φ (e.kerIso i))
+  let g : ↥(e.pushoutAmbient N) := (i.val, -φ (e.kerIso i))
+  have hg : g ∈ e.pushoutIdeal φ := e.pushoutGraph_mem φ i
+  have hrel : u - v = g := by
+    apply TrivSqZeroExt.ext
+    · change i.val - 0 = i.val
+      exact sub_zero _
+    · change 0 - φ (e.kerIso i) = -φ (e.kerIso i)
+      exact zero_sub _
+  have hzero : (e.pushoutQuotientMk φ).hom (u - v) = 0 :=
+    (e.pushoutQuotientMk_eq_zero_iff φ (u - v)).mpr (hrel.symm ▸ hg)
+  have hdiff : (e.pushoutQuotientMk φ).hom u - (e.pushoutQuotientMk φ).hom v = 0 :=
+    ((e.pushoutQuotientMk φ).hom.map_sub u v).symm.trans hzero
+  exact sub_eq_zero.mp hdiff
 
 /-- A quotient element is the sum of its source and coefficient coordinates. -/
 theorem pushoutQuotientMk_eq_inl_add_inr (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (x : ↥(e.pushoutAmbient N)) :
     (e.pushoutQuotientMk φ).hom x =
       (e.pushoutInl φ).hom x.fst + e.pushoutInr φ x.snd := by
-  change (e.pushoutQuotientMk φ).hom x =
-    (e.pushoutQuotientMk φ).hom (TrivSqZeroExt.inl x.fst) +
-      (e.pushoutQuotientMk φ).hom (TrivSqZeroExt.inr x.snd)
-  rw [← map_add]
-  apply congrArg (e.pushoutQuotientMk φ).hom
-  apply TrivSqZeroExt.ext <;> simp
+  let : CommRing ↥(e.pushoutAmbient N) := (e.pushoutAmbient N).commRing
+  let u : ↥(e.pushoutAmbient N) := (e.pushoutAmbientInl N).hom x.fst
+  let v : ↥(e.pushoutAmbient N) := e.pushoutAmbientInr N x.snd
+  have hx : x = u + v := by
+    apply TrivSqZeroExt.ext
+    · change x.fst = x.fst + 0
+      exact (add_zero _).symm
+    · change x.snd = 0 + x.snd
+      exact (zero_add _).symm
+  calc
+    (e.pushoutQuotientMk φ).hom x = (e.pushoutQuotientMk φ).hom (u + v) :=
+      congrArg (e.pushoutQuotientMk φ).hom hx
+    _ = (e.pushoutQuotientMk φ).hom u + (e.pushoutQuotientMk φ).hom v :=
+      (e.pushoutQuotientMk φ).hom.map_add u v
+    _ = (e.pushoutInl φ).hom x.fst + e.pushoutInr φ x.snd := rfl
 
 end CommAlgCat.FramedSquareZeroExtension
