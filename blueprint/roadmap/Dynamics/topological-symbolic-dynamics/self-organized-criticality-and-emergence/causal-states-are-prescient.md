@@ -1,6 +1,6 @@
 # Causal states are prescient
 
-For a stationary finite-alphabet process with finitely many causal states, the causal state is a sufficient statistic of the past for predicting the future.
+For a stationary finite-alphabet process with finitely many causal states, the causal state is a sufficient statistic of the past for predicting the future: for every finite past window and every finite future window, the past block and the future block are conditionally independent given the causal state.
 
 ## Statement
 
@@ -20,12 +20,14 @@ $$
 
 By definition of $\sim_\varepsilon$, the conditional law of $S_0^{(L)}$ given $\overleftarrow{S}_0$ equals its conditional law given $\mathcal{S}_0$ a.s., so $\mathcal{S}_0$ is sufficient for every finite future block $S_0^{(L)}$ (and hence by cylinder generation for $\overrightarrow{S}_0$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Causal-state equivalence and epsilon-machine representation](causal-state-equivalence-and-epsilon-machine.md)
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Causal-state equivalence and epsilon-machine representation](causal-state-equivalence-and-epsilon-machine.md)
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
