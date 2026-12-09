@@ -78,8 +78,8 @@ $|u_n-y(x)|<ε$ for every trace $u$ of the method with starts $η(h)$ and every 
 $nh=x-x₀$.
 
 Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §3.4,
-Definition 7, equation (51) and the following paragraph, pp. 29–30; G. Dahlquist, *Math. Scand.*
-4 (1956), 33–53. The strip-wide Lipschitz hypothesis is used here. -/
+Definition 7, equation (51) and the following paragraph, pp. 29–30. The strip-wide Lipschitz
+hypothesis is used here. -/
 def IsConvergent {k : ℕ} (m : LinearMultistepData k) : Prop :=
   ∀ (x₀ X y₀ : ℝ), x₀ ≤ X → ∀ f : ℝ → ℝ → ℝ,
     ContinuousOn (Function.uncurry f) (Icc x₀ X ×ˢ univ) →
