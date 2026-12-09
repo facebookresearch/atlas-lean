@@ -18,8 +18,9 @@ import Mathlib.Tactic.Ring
 # Insert exits and expected contributions in profile HMMs
 
 We use the complete-walk law of `Cslib.Bioinformatics.HMM.ProfileHMM.hit_contrib`.
-Walks start at begin and terminate at end; `hit` counts visits after begin. Match and delete
-nodes are numbered `1, …, L`, and the internal inserts are `1, …, L - 1`.
+Walks start at begin and terminate at end. In a stochastic profile, `hit` is the probability
+that a complete walk visits the state at least once after begin. Match and delete nodes are
+numbered `1, …, L`, and the internal inserts are `1, …, L - 1`.
 That theorem gives the initial and forward hitting probabilities, their Plan7 specialization,
 match and insert contributions, the linear-time forward pass, and the expected length and
 logo width. Here the insert-to-match factor is computed at a finite horizon and as a sum over
@@ -125,14 +126,17 @@ theorem hasSum_walkFrom_insert_exit_match (hi : 1 ≤ i) (hiL : i < L) (w : List
   simpa only [walkFrom_insert_exit_match] using
     (hasSum_insert_exit_match hs hi hiL).mul_right (h.walkFrom (.M, i + 1) w)
 
-/-- `μ` is the unique solution of the first-step balance `x = A(I,M) + A(I,I) x`.
+/-- For an internal insert in an `IsStochastic` profile, the self-loop probability `q = A(I,I)`
+is less than one, and `μ` is the unique solution of the first-step balance `x = A(I,M) + q x`.
 Source: insert exit in Schuster-Böckler, Schultz and Rahmann (2004), Proposition 1. -/
 theorem matchExit_balance_iff (hi : 1 ≤ i) (hiL : i < L) (x : ℝ) :
     x = h.trans i .I .M + h.trans i .I .I * x ↔ x = matchExit h i := by
   rw [matchExit, eq_div_iff (sub_pos.mpr (hs.self_lt_one i hi hiL)).ne']
   constructor <;> intro hx <;> linarith only [hx]
 
-/-- In Plan7, deletes cannot enter insert and every internal insert exits to match.
+/-- In an `IsStochastic` Plan7 profile, a delete cannot enter an insert. Starting at an internal
+insert, the path exits to the next match with probability one because its self-loop has `q < 1`
+and Plan7 forbids an exit to delete.
 Source: Schuster-Böckler, Schultz and Rahmann (2004), Background and Proposition 1. -/
 theorem plan7_insert_exit (hp : h.IsPlan7) (hi : 1 ≤ i) (hiL : i < L) :
     h.trans i .D .I = 0 ∧ matchExit h i = 1 := by
