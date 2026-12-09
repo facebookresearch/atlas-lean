@@ -13,10 +13,10 @@ import CSLibExt.Foundations.Nominal.ImaginaryPartitionBound
 /-!
 # Tests for deductively closed imaginary support systems, splits, and partition bounds
 
-Unit tests exercising `DclSystem.ofPerm`, `dclSupp`, `dclSuppOver`, Lemma 2
-(`hasAtMostOrbits_add_constants`), the `ofPerm` specializations of `dclSplitOrbitBound` and
-`dclPartitionSizeBound`, Lemma 1 (`splits_support_card_le`, `hasAtMostOrbits_splits`,
-`orbitFinite_splits`), and Lemma 4 (`card_le_of_isFinitePartition`) on concrete instances over `ℕ`.
+Unit tests exercising `DclSystem.ofPerm`, `dclSupp`, `dclSuppOver`,
+`hasAtMostOrbits_add_constants`, the `ofPerm` specializations of `dclSplitOrbitBound` and
+`dclPartitionSizeBound`, the split bounds `splits_support_card_le`, `hasAtMostOrbits_splits` and
+`orbitFinite_splits`, and `card_le_of_isFinitePartition` on concrete instances over `ℕ`.
 -/
 
 namespace Cslib.Nominal.ImaginarySplitsTests
@@ -161,8 +161,7 @@ example :
     · exact ⟨singDcl 0, Or.inl rfl, hx⟩
     · exact ⟨complSingDcl 0, Or.inr rfl, hx⟩
 
-/-- Relative support `dclSuppOver {0} 0 = ∅` and Lemma 2 (`hasAtMostOrbits_add_constants`) on `ℕ`.
--/
+/-- Relative support `dclSuppOver {0} 0 = ∅` and `hasAtMostOrbits_add_constants` on `ℕ`. -/
 example :
     (DclSystem.ofPerm ℕ).dclSuppOver {0} (0 : ℕ) = ∅ ∧
       HasAtMostOrbits (dclFixing (Equiv.Perm ℕ) ((∅ : Finset ℕ) ∪ {0}))

@@ -23,7 +23,7 @@ namespace Cslib.Automata.Register.HierarchicalEqualityAtomsTests
 
 open Cslib.Nominal Cslib.Language Cslib.Automata.Register
 
-/-- Homogeneity and exact subsupports across depths `d = 0, 1, 2, 3`. -/
+/-- Homogeneity and exact subsupports at depths 0, 1 and 3. -/
 example :
     (Homogeneous (hierEqStructure ℕ 0) ∧
       HasSubsupports (RelAut (hierEqStructure ℕ 0)) (HierAtom ℕ 0)) ∧
@@ -35,8 +35,7 @@ example :
    ⟨homogeneous_hierEqStructure ℕ 1, hasSubsupports_hierEqStructure ℕ 1⟩,
    ⟨homogeneous_hierEqStructure ℕ 3, hasSubsupports_hierEqStructure ℕ 3⟩⟩
 
-/-- Theorem 3 (`draRecognizable_iff_orbitFinite_nerodeClass_hierEq`) at depth `d = 0` and `d = 3`.
--/
+/-- `draRecognizable_iff_orbitFinite_nerodeClass_hierEq` at depth `d = 0` and `d = 3`. -/
 example {L₀ : Language (Bool × HierAtom ℕ 0)}
     (hL₀ : IsEquivariantLang (RelAut (hierEqStructure ℕ 0)) L₀)
     {L₃ : Language (Bool × HierAtom ℕ 3)}

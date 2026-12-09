@@ -18,11 +18,11 @@ import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
 
 /-!
-# Deductively closed imaginary support systems and Lemma 2
+# Deductively closed imaginary support systems and adding constants
 
-Over structures such as nested equality atoms `(ℕ², =₁, =)` (Section 2 of Klin, Lasota, and
-Toruńczyk, FoSSaCS 2021), least supports fail in the real sort, blocking a direct application of
-Section 6's split combinatorics. Passing to an imaginary sort `Imag` equipped with an equivariant,
+Over structures such as nested equality atoms `(ℕ², =₁, =)`, least supports fail in the real sort,
+blocking a direct application of split combinatorics (building on Klin, Lasota and Toruńczyk,
+FoSSaCS 2021). Passing to an imaginary sort `Imag` equipped with an equivariant,
 idempotent, stabilizer-preserving deductive closure `dcl : Imag → Finset Imag` restores least
 `dcl`-closed supports and relative orbit bounds.
 
@@ -34,22 +34,23 @@ idempotent, stabilizer-preserving deductive closure `dcl : Imag → Finset Imag`
 * `Cslib.Nominal.DclNominalSet G Imag X`: a `G`-set `X` whose elements admit finite supports in
   `Imag`.
 * `Cslib.Nominal.DclFSSet G Imag X`: finitely supported subsets of `X` over `(G, Imag)`.
-* `Cslib.Nominal.DclSystem.dclSupp`, `Cslib.Nominal.DclSystem.dclSuppOver`: unique least
-  `dcl`-closed supports and relative supports over `dcl`-closed constant sets.
+* `Cslib.Nominal.DclSystem.dclSupp`, `Cslib.Nominal.DclSystem.dclSuppOver`: least finite
+  closed supports (`dclSupp`) and relative supports obtained by subtracting the constants
+  (`dclSuppOver`).
 * `Cslib.Nominal.DclSystem.ofPerm`: the canonical `DclSystem (Equiv.Perm Atom) Atom` over pure
   equality atoms with `dcl a = {a}` and `univBound = id`.
 
 ## Main results
 
 * `DclSystem.dclSupp_subset_of_isClosed`: minimality of `dclSupp` among `dcl`-closed supports.
-* `DclSystem.hasAtMostOrbits_add_constants`: **Lemma 2** over any `DclSystem` — adding a constant
+* `DclSystem.hasAtMostOrbits_add_constants`: over any `DclSystem`, adding a constant
   set `T` with `C ∪ T` `dcl`-closed multiplies the orbit count `l` of a family of relative
   dimension at most `d` by at most `(|T| + 1) ^ d`.
 
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 5, 6, and 9, Lemma 2.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
 -/
 
 @[expose] public section
@@ -392,7 +393,7 @@ theorem smul_eq_of_eqOn_dclSupp (sys : DclSystem G Imag) {g₁ g₂ : G} {x : X}
   calc g₁ • x = g₂ • ((g₂⁻¹ * g₁) • x) := by rw [← mul_smul, mul_inv_cancel_left]
     _ = g₂ • x := by rw [hfix]
 
-/-! ### Relative least supports over `dcl`-closed constants -/
+/-! ### Relative supports over `dcl`-closed constants -/
 
 /-- The relative imaginary support of `x` over `C`: `sys.dclSupp x \ C`. It supports `x` under
 `dclFixing G C` (`dclSuppOver_supports`). -/
@@ -480,9 +481,9 @@ theorem dclSuppOver_interInvariant_subset (sys : DclSystem G Imag) {C : Finset I
   obtain ⟨huI, huC⟩ := Finset.mem_sdiff.mp hu
   exact (Finset.mem_union.mp (hsub huI)).resolve_left huC
 
-/-! ### Lemma 2: Adding constants to a `DclSystem` -/
+/-! ### Adding constants to a `DclSystem` -/
 
-/-- **Lemma 2 over `DclSystem`** (generalizing Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Lemma 2):
+/-- **Adding constants over `DclSystem`** (building on Klin, Lasota and Toruńczyk, FoSSaCS 2021):
 for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]` and `dcl`-closed sets `C` and
 `C ∪ T`, any `dclFixing G C`-invariant set `K ⊆ X` with at most `l` orbits under `dclFixing G C`
 and `(sys.dclSuppOver C x).card ≤ d` for all `x ∈ K` has at most `l * (T.card + 1) ^ d` orbits

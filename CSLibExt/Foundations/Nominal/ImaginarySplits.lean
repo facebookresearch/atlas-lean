@@ -18,20 +18,21 @@ import Mathlib.Data.Finset.Max
 /-!
 # Splits and partition bounds over imaginary support systems
 
-This module proves Lemmas 3 and 1 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) over any
-deductively closed imaginary support system `DclSystem G Imag` (`DclSupport`):
+This module proves a split-support lemma and split support and orbit bounds, building on Klin,
+Lasota and Toruńczyk (FoSSaCS 2021), over any deductively closed imaginary support system
+`DclSystem G Imag` (`DclSupport`):
 
-* `dclSplitOrbitBound`: explicit elementary bounds parameterized by the
+* `dclSplitOrbitBound`: an explicit bound in terms of the
   system's universal-container function `univBound`, specializing definitionally to
   `splitOrbitBound` when `univBound = id` (`DclSystem.ofPerm`).
-* `DclSystem.exists_support_of_isSplitOn`: **Lemma 3** over `DclSystem`.
+* `DclSystem.exists_support_of_isSplitOn`: bounded common supports for splits over `DclSystem`.
 * `DclSystem.splits_support_card_le`, `DclSystem.hasAtMostOrbits_splits`,
-  `DclSystem.orbitFinite_splits`: **Lemma 1** over `DclSystem`.
+  `DclSystem.orbitFinite_splits`: support and orbit bounds for splits over `DclSystem`.
 
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 6 and 9, Lemmas 1 and 3.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
 -/
 
 @[expose] public section
@@ -40,8 +41,8 @@ namespace Cslib.Nominal
 
 open scoped Pointwise
 
-/-- The formula `2 ^ (l * (univBound (splitSupportBound (2 * d) l d) + 1) ^ d)`;
-`DclSystem.hasAtMostOrbits_splits` shows it bounds the number of `G`-orbits of splits. -/
+/-- Numerical orbit bound for splits of a group-invariant family with at most $l$ orbits and least
+closed supports of size at most $d$, evaluated using the support system’s container bound. -/
 def dclSplitOrbitBound (univBound : ℕ → ℕ) (l d : ℕ) : ℕ :=
   2 ^ (l * (univBound (splitSupportBound (2 * d) l d) + 1) ^ d)
 
@@ -174,7 +175,8 @@ private theorem freshOrbit_inter_self (sys : DclSystem G Imag) {C : Finset Imag}
       (sys.freshOrbit_invariant C F) F
     exact ⟨π, y, ⟨hyF, hySharp⟩, Finset.disjoint_of_subset_right hsub hdisj, rfl⟩
 
-/-- **Claim 1** in Lemma 3 over `DclSystem`: if `𝒲` covers `D`, then `D = ⋃_{F ∈ 𝒲} F♯`. -/
+/-- **Cover step** for `exists_support_of_isSplitOn` over `DclSystem`: if `𝒲` covers `D`, then
+`D = ⋃_{F ∈ 𝒲} F♯`. -/
 private theorem cover_by_freshOrbit (sys : DclSystem G Imag) {C : Finset Imag}
     (hC : sys.IsClosed C) {D : Set X} (hD : ∀ π : dclFixing G C, π.1 • D = D)
     {𝒲 : Finset (DclFSSet G Imag X)} (hcov : ∀ x ∈ D, ∃ F ∈ 𝒲, x ∈ F.carrier)
@@ -217,8 +219,8 @@ private theorem cover_by_freshOrbit (sys : DclSystem G Imag) {C : Finset Imag}
     rw [hAC] at hgdisj
     exact Finset.disjoint_of_subset_right hFB hgdisj
 
-/-- **Claim 2** in Lemma 3 over `DclSystem`: when `y ∈ F♯` has relative support disjoint from that
-of `F`, we have `y ∈ F`. -/
+/-- **Disjoint-support step** for `exists_support_of_isSplitOn` over `DclSystem`: when `y ∈ F♯` has
+relative support disjoint from that of `F`, we have `y ∈ F`. -/
 private theorem mem_of_freshOrbit_eq_of_disjoint (sys : DclSystem G Imag) {C : Finset Imag}
     (hC : sys.IsClosed C) {F : DclFSSet G Imag X} {y : X} (hy : y ∈ sys.freshOrbit C F)
     (hdisj : Disjoint (sys.dclSuppOver C y) (sys.dclSuppOver C F)) :
@@ -262,8 +264,9 @@ private theorem mem_of_freshOrbit_eq_of_disjoint (sys : DclSystem G Imag) {C : F
   have hmem : θ' • x ∈ (θ' • F).carrier := Set.smul_mem_smul_set hxF
   rwa [hθx, hθF] at hmem
 
-/-- **Claim 3** in Lemma 3 over `DclSystem`: if `H ⊆ F♯` is nonempty and disjoint from `F`, then
-`F` and `H` share at least one element of relative imaginary support over `C`. -/
+/-- **Shared-support step** for `exists_support_of_isSplitOn` over `DclSystem`: if `H ⊆ F♯` is
+nonempty and disjoint from `F`, then `F` and `H` share at least one element of relative imaginary
+support over `C`. -/
 private theorem not_disjoint_dclSuppOver_of_disjoint_carrier (sys : DclSystem G Imag)
     {C : Finset Imag} (hC : sys.IsClosed C) {F H : DclFSSet G Imag X}
     (hHF : H.carrier ⊆ sys.freshOrbit C F) (hdisjFH : Disjoint F.carrier H.carrier)
@@ -346,7 +349,7 @@ private theorem supports_empty_biUnion_dcl (sys : DclSystem G Imag) {C : Finset 
   rw [hfix] at hmem
   exact hmem
 
-/-- **Lemma 3 over `DclSystem`** (generalizing Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Lemma 3):
+/-- **Split supports over `DclSystem`** (building on Klin, Lasota and Toruńczyk, FoSSaCS 2021):
 for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]`, let `C` be `dcl`-closed,
 `D ⊆ X` be `dclFixing G C`-invariant, and `ℱ` be a `dclFixing G C`-invariant family of finitely
 supported subsets of `D` with at most `l` orbits under `dclFixing G C` and
@@ -688,7 +691,7 @@ theorem exists_support_of_isSplitOn (sys : DclSystem G Imag) :
       _ ≤ l * (d + splitSupportBound k (l * (d + 1) ^ d) d) :=
           Nat.mul_le_mul_right _ hreps_card
 
-/-- **Lemma 1 (support bound) over `DclSystem`**: for a `DclNominalSet` `X` over `(G, Imag)` with
+/-- **Support bound for splits over `DclSystem`**: for a `DclNominalSet` `X` over `(G, Imag)` with
 `[DecidableEq Imag]`, if `ℱ` is a `G`-invariant family of `DclFSSet`s with at most `l` orbits under
 `G` and `(sys.dclSupp F).card ≤ d` for all `F ∈ ℱ`, then every split `(U, V)` of
 `DclFSSet.carrier '' ℱ` has a `dcl`-closed `S` with `S.card ≤ splitSupportBound (2 * d) l d`
@@ -749,8 +752,8 @@ theorem splits_support_card_le (sys : DclSystem G Imag) {ℱ : Set (DclFSSet G I
   · intro g hg
     exact hSV ⟨g, mem_dclFixing_iff.mpr fun _ h => absurd h (Finset.notMem_empty _)⟩ hg
 
-/-- **Lemma 1 (orbit bound) over `DclSystem`** (generalizing Klin, Lasota, and Toruńczyk, FoSSaCS
-2021, Lemma 1): for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]`, if `ℱ` is a
+/-- **Orbit bound for splits over `DclSystem`** (building on Klin, Lasota and Toruńczyk, FoSSaCS
+2021): for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]`, if `ℱ` is a
 `G`-invariant family of `DclFSSet`s with at most `l` orbits under `G` and `(sys.dclSupp F).card ≤ d`
 for all `F ∈ ℱ`, then the set of splits of `DclFSSet.carrier '' ℱ` has at most
 `dclSplitOrbitBound sys.univBound l d` orbits under `G`. -/
@@ -851,7 +854,7 @@ theorem hasAtMostOrbits_splits (sys : DclSystem G Imag) {ℱ : Set (DclFSSet G I
     change g⁻¹ • repP (sig (g • p)) hBmem = p
     rw [hEq, inv_smul_smul]
 
-/-- **Lemma 1 over `DclSystem`, orbit-finite form**: for a `DclNominalSet` `X` over `(G, Imag)`
+/-- **Orbit-finiteness of splits over `DclSystem`**: for a `DclNominalSet` `X` over `(G, Imag)`
 with `[DecidableEq Imag]`, if `ℱ` is a `G`-invariant family of `DclFSSet`s with at most `l` orbits
 under `G` and `(sys.dclSupp F).card ≤ d` for every `F ∈ ℱ`, then the set of splits `(U, V)` of
 `DclFSSet.carrier '' ℱ` is orbit-finite under `G` (stated as `OrbitFinite G A` for an arbitrary
