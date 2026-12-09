@@ -29946,6 +29946,7 @@
   "WantedExt/Probability/SimpleRandomWalkMaximumWanted": {"to": "Probability/random-walks", "title": "Maximum of a Fair Simple Walk", "folder": "simple-walk-maximum"},
   "WantedExt/Probability/Statistics/CovarianceBandingWanted": {"to": "Probability/linear-models-multivariate", "title": "Regularized covariance estimation by banding"},
   "WantedExt/Probability/Statistics/DKWInequalityWanted": {"to": "Probability/nonparametric-survival", "title": "Glivenko–Cantelli theorem"},
+  "WantedExt/Probability/Statistics/DecisionCurveNetBenefitWanted": {"to": "Probability/bayesian-statistics/decision-theory", "title": "Diagnostic ROC and decision-curve net benefit"},
   "WantedExt/Probability/Statistics/DerSimonianLairdWanted": {"to": "Probability/hypothesis-testing", "title": "Meta-analysis"},
   "WantedExt/Probability/Statistics/EfficiencyWanted": {"to": "Probability/statistical-estimation", "title": "Asymptotic efficiency and adaptive estimation"},
   "WantedExt/Probability/Statistics/FiellerRatioWanted": {"to": "Probability/statistical-estimation", "title": "Ratio and tolerance estimators"},
