@@ -18,6 +18,12 @@ potentials and by initial data for the transmembrane potential only:
 
 $$u_j = 0 \ \text{ on } (0, T) \times \partial\Omega \quad (j = i, e), \qquad v(0, x) = v_0(x) \ \text{ for } x \in \Omega.$$
 
+A solution is understood in the following weak sense. The potentials $u_i, u_e$ are functions on $Q_T$ with $v = u_i - u_e$ at every point of $Q_T$, the boundary and initial values above holding pointwise. They lie in $L^2(Q_T)$, as do spatial weak gradients $\nabla u_i, \nabla u_e$, and for almost every $t \in (0, T)$ the slices $u_i(t, \cdot)$ and $u_e(t, \cdot)$ belong to $H^1_0(\Omega)$. For every $\psi \in C_c^\infty((-\infty, T))$ and $\varphi \in C_c^\infty(\Omega)$, every term paired below is Lebesgue integrable, and
+
+$$\int_{Q_T} \Big(-c_m v\, \psi'(t)\varphi \pm \psi(t)\, M_j \nabla u_j \cdot \nabla\varphi + \psi(t)\, h(t, x, v)\,\varphi - \psi(t)\, I_{\mathrm{app}}\,\varphi\Big)\, dx\, dt = c_m\, \psi(0) \int_\Omega v_0\, \varphi\, dx,$$
+
+with the sign $+$ for $j = i$ and $-$ for $j = e$. No separate initial values or time derivatives of $u_i$ and $u_e$ are required.
+
 The source's standing hypotheses on the data are as follows. $\Omega$ is a bounded open subset of $\mathbb{R}^3$ with
 smooth boundary (the source says "say $C^2$") and $T > 0$. The conductivities satisfy the source's sufficient
 conditions for the bidomain case: $M_j \in L^\infty(Q_T; \mathbb{R}^{3\times3})$ with $M_j(t, x)\xi \cdot \xi \ge C_M'|\xi|^2$ for
@@ -36,10 +42,6 @@ constant $C_h' > 0$.
 Only $v$ is differentiated in time, and no initial data are imposed on $u_i$ or $u_e$ separately; the source calls
 the system a degenerate reaction–diffusion system. The source notes that Neumann conditions $(M_j(t, x)\nabla u_j) \cdot \eta = 0$ on $(0, T) \times \partial\Omega$, $j = i, e$, with $\eta$
 the outer unit normal, could be treated as well; this page uses the Dirichlet conditions.
-
-## Depends on
-
-## Proof depends on
 
 ## Sources
 
