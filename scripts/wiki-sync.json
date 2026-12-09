@@ -135355,6 +135355,7 @@
 "Matrix.sqEuclideanDistMatrix": "60b2d51b46ed2875",
 "Matrix.sqrtRowSumUnit": "6a832c3081567076",
 "Matrix.sqrtRowSumUnit_dotProduct_self": "42dbc2c2a877704d",
+"Matrix.stationary_iteration_convergence": "fa1de839d86a3042",
 "Matrix.stein_equation_of_diagonalizable": "175b6cce3e4962ef",
 "Matrix.sub_mul_sum_dotProduct_eq_of_blockTridiagonal": "bb6086e8ed4bd6a6",
 "Matrix.sum_antidiagonal_coeff_charpolyRev_smul_pow_eq_zero": "c291751de1c956d6",
