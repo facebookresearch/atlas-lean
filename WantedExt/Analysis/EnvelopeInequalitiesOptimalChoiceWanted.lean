@@ -20,10 +20,11 @@ namespace MathlibExt.Envelope
 value function over the choice set `U`, and let `t ∈ [0, 1]` with `xstar ∈ U` attaining the
 supremum (`F (xstar, t) = V t`). Finiteness of `V` on `[0, 1]` is stated as `U` nonempty
 (`hU`) together with each fibre bounded above (`hbdd`). If the partial derivative `ft` of
-`s ↦ F (xstar, s)` at `t` exists within `[0, 1]` (one-sided at an endpoint), then the
-one-sided derivatives of `V` within `[0, 1]` satisfy `V'(t-) ≤ ft` when `0 < t` and
-`ft ≤ V'(t+)` when `t < 1`, and at an interior point differentiability of `V` within
-`[0, 1]` forces the derivative to equal `ft`.
+`s ↦ F (xstar, s)` at `t` exists within `[0, 1]` (one-sided at an endpoint), then:
+
+- if `0 < t` and `V` has a left derivative at `t`, then `V'(t-) ≤ ft`;
+- if `t < 1` and `V` has a right derivative at `t`, then `ft ≤ V'(t+)`;
+- if `0 < t < 1` and `V` is differentiable at `t`, then `V'(t) = ft`.
 
 Source: P. Milgrom and I. Segal, "Envelope Theorems for Arbitrary Choice Sets", Econometrica
 70(2) (2002), 583–601, https://doi.org/10.1111/1468-0262.00296, Section 2, Theorem 1
