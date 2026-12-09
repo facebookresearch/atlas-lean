@@ -29,7 +29,7 @@ semantic identity in the sense of the W3C *SKOS Reference* (2009), §10.6.8.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.AtomicCrosswalk
+namespace Domains.Biology.Omics.AtomicCrosswalk
 
 open scoped BigOperators
 
@@ -117,7 +117,7 @@ theorem pushforward_eq_zero_of_unused [Fintype I] [DecidableEq K] [AddCommMonoid
 
 /-- The fibers over the image are nonempty, distinct targets have disjoint fibers, and the union
 of the fibers over the image is the whole source. Source: ATLAS, *A crosswalk on atomic
-categories*; Lehman, Leighton and Meyer, §11.2.3. -/
+categories*. -/
 theorem fibers_partition [Fintype I] [DecidableEq I] [DecidableEq K] (f : I → K) :
     (∀ k ∈ Finset.univ.image f, (sourceFiber f k).Nonempty) ∧
     Pairwise (fun k l => Disjoint (sourceFiber f k) (sourceFiber f l)) ∧
@@ -134,25 +134,29 @@ theorem fibers_partition [Fintype I] [DecidableEq I] [DecidableEq K] (f : I → 
       (mem i _).2 rfl⟩
 
 /-- Summing the coarse histogram over the finite target release preserves total mass.
-Source: Lehman, Leighton and Meyer, §11.2.3, Rule 11.2.2, applied to the fibers. -/
+Source: generalises Lehman, Leighton and Meyer, §11.2.3, Rule 11.2.2 (the Sum Rule: the size of a
+union of disjoint finite sets is the sum of their sizes) from sizes to masses summed over the
+fibers of $f$. -/
 theorem sum_pushforward [Fintype I] [Fintype K] [DecidableEq K] [AddCommMonoid A]
     (f : I → K) (n : I → A) : ∑ k, pushforward f n k = ∑ i, n i := by
   change (∑ k, ∑ i with f i = k, n i) = ∑ i, n i
   apply Finset.sum_fiberwise_of_maps_to
   exact fun i _ => Finset.mem_univ (f i)
 
-/-- An unmapped atom of mass one has no targets and contributes zero to the coarse total.
+/-- In a one-atom example with the two Boolean targets, the empty crosswalk leaves the atom of
+mass one unmapped: its target count is zero, the source total is one and the coarse total is zero.
 Source: ATLAS, *A crosswalk on atomic categories*. -/
 theorem unmapped_loses_mass :
     let M : Unit → Bool → Prop := fun _ _ => False
     let n : Unit → ℕ := fun _ => 1
     targetCount M () = 0 ∧ (∑ i, n i) = 1 ∧ (∑ k, wholeCount M n k) = 0 := by decide
 
-/-- An atom of mass one related to both Boolean targets contributes two to the coarse total.
+/-- In a one-atom example with the two Boolean targets, relating the atom of mass one to both
+targets gives target count two, source total one and coarse total two.
 Source: ATLAS, *A crosswalk on atomic categories*. -/
 theorem ambiguous_doubles_mass :
     let M : Unit → Bool → Prop := fun _ _ => True
     let n : Unit → ℕ := fun _ => 1
     targetCount M () = 2 ∧ (∑ i, n i) = 1 ∧ (∑ k, wholeCount M n k) = 2 := by decide
 
-end Domains.Biology.Bioinformatics.AtomicCrosswalk
+end Domains.Biology.Omics.AtomicCrosswalk
