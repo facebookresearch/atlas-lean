@@ -1,14 +1,12 @@
 # Transfer to a shorter square-step interval
 
-Let $N$ be sufficiently large and let $A\subseteq[N]$ have no positive square difference. Take $B\subseteq\mathcal P_N$ with $q_B\le N^\tau$. Write $S=\mathcal P_N\setminus B$, $D=M_0q_B$, $N'=\lceil N/D^2\rceil$, and $\lambda=D^2N'/N$. For arbitrary choices $s_v\pmod{M_0}$ and $z_{B,v}\in X_B$, one per slot, set $g_v=(L_{[N],\mathcal P_N,Q} f_{s_v})(z_{B,v},\cdot)$. The mixed comparison, including identical choices in every slot, is
+Let $N$ be sufficiently large and let $A\subseteq[N]$ have no positive square difference. Take $B\subseteq\mathcal P_N$ with $q_B\le N^\tau$. Write $S=\mathcal P_N\setminus B$, $D=M_0q_B$, $N'=\lceil N/D^2\rceil$, and $\lambda=D^2N'/N$. For arbitrary choices $s_v\pmod{M_0}$ and $z_{B,v}\in X_B$, one per slot, set $g_v=(\mathcal L_{[N],\mathcal P_N,Q} f_{s_v})(z_{B,v},\cdot)$. The mixed comparison, including identical choices in every slot, is
 
 $$
 |Z_S((g_v)_v)|\le \lambda^d\mathcal Y(N')+C_{\rm tr}N^{-\sigma_0},\qquad 1\le N'<N.
 $$
 
-The threshold and $C_{\rm tr}$ are uniform in $A,B$ and all the slot choices. For one combined class $a\pmod D$, there are exactly $D$ representatives $1\le j\le D^2$ with $j\equiv a\pmod D$. Its children are $A'_j=\{t\in[N']:D^2(t-1)+j\in A\}$. Padded points past $N$ contribute zero. A positive square difference $m^2$ in a child would give $(Dm)^2$ in $A$.
-
-Equation (7.15) expresses the low part of each frozen lift as $\lambda$ times the **average**, not the sum, of the children's truncated lifts after translation and inverse-square dilation. Truncation and signed Hölder give the comparison for independent slot choices. The only ceiling factor is $1\le\lambda<1+D^2/N$; in particular $\lambda^d\le(1+M_0^2 N^{2\tau-1})^d$. The comparison holds for every specification, not just a good one.
+The threshold and $C_{\rm tr}$ are uniform in $A,B$ and all the slot choices.
 
 This step follows the argument of a 2026 unrefereed preprint.
 
