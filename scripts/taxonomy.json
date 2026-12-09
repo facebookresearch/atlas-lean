@@ -26507,7 +26507,7 @@
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/TraitInvasionSpeedWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/TransEthnicFineMappingWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
-  "WantedExt/Biology/TransferEntropyDelayWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
+  "Domains/Biology/Neuroscience/TransferEntropyDelay": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "WantedExt/Biology/TransferLearningWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/TransientBirthDeathOccupationWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/TransmissionDivergenceMixedPoissonWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
