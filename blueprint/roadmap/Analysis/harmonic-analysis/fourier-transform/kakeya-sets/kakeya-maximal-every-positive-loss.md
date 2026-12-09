@@ -6,6 +6,10 @@ $$
 \Big\|\sum_{T\in\mathbb{T}}\chi_{T}\Big\|_{\frac{d}{d-1}}\leq C\Big(\frac{1}{\delta}\Big)^{\frac{n}{d}-1+\varepsilon}\Big(\sum_{T\in\mathbb{T}}|T|\Big)^{\frac{d-1}{d}}.\qquad(1.1)
 $$
 
+## Expansion
+
+A good expansion gives pages for a $1\times\delta$ tube in $\mathbb R^n$, its coaxial line, and a family of tubes whose coaxial lines point in $\delta$-separated directions, and states the estimate (1.1) for each $1\le d\le n$ from them, following Wang and Zahl (Section 1). It gives its own page to the case $n=2$, which Wang and Zahl credit to Córdoba, following Córdoba (1977), and to the maximal-operator form quoted from the OpenAI manuscript, an unrefereed preprint (Section 1.1), for the operator that takes $f$ to the largest average of $|f|$ on a unit $\delta$-tube in each direction.
+
 ## Remarks
 
 Wang and Zahl record the case $n=2$: "The Kakeya set conjecture and Kakeya maximal conjecture were proved for $n=2$ by Davies [10] and Cordoba [9], respectively." (*J. Amer. Math. Soc.* 39 (2026), Section 1). Their 2025 preprint says: "While we do not resolve the Kakeya maximal function conjecture in $\mathbb{R}^3$, the weaker statement given in Theorem 1.2 is nonetheless sufficient to obtain Theorem 1.1." (Section 1). See also [the Kakeya conjecture on the Hausdorff dimension of Kakeya sets](full-hausdorff-dimension-every-euclidean-kakeya-set.md).

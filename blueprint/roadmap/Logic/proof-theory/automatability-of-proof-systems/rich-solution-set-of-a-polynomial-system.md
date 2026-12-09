@@ -8,13 +8,11 @@ The set $S$ is **$(\delta,k,\varepsilon)$-rich up to degree $d$** for $(P,Q)$ wh
 2. For every $c\in\ker M$ there exist real polynomials $\lambda_i$ such that $c^{\mathsf T}v_d=\sum_i\lambda_i p_i$, each nonzero product of total degree at most $k$.
 3. For every $a\in S$ and every $q\in Q$, $q(a)>\varepsilon$. This clause is vacuous if $Q$ is empty.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Monomials of bounded total degree, polynomial identities, the kernel of a real matrix and the eigenvalues of a real symmetric matrix. The moment matrix here is the uniform average over actual points, not an arbitrary pseudoexpectation.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
