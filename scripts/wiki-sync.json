@@ -50646,7 +50646,7 @@
 "Cslib.MachineLearning.InformationTheory.ofReal_infoGain": "5ef33bff8810c6c0",
 "Cslib.MachineLearning.InformationTheory.perTokenPerplexity": "0f1973a2c78ec2ec",
 "Cslib.MachineLearning.InformationTheory.perTokenPerplexity_spec": "baa6dea8cd18b3e7",
-"Cslib.MachineLearning.InformationTheory.perTokenPerplexity_uniform": "d9ce25b61489c398",
+"Cslib.MachineLearning.InformationTheory.perTokenPerplexity_uniform": "9f7f5fac63ab4cb1",
 "Cslib.MachineLearning.InformationTheory.tokenStreamSample": "7940cced45ac9dab",
 "Cslib.MachineLearning.KLRegularizedReward.bot_lt_objective_iff": "d68fcc4f85385ea1",
 "Cslib.MachineLearning.KLRegularizedReward.objective": "26cd0d28fa88e6b7",
