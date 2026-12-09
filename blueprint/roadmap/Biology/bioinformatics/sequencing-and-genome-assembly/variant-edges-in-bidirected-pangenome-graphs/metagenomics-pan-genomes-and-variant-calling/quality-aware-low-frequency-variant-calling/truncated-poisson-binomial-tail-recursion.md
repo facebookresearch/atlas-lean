@@ -4,9 +4,7 @@ Let $p_1, \dots, p_N \in [0, 1]$ be the error probabilities of the
 [Poisson-binomial null for variant bases](poisson-binomial-null-for-variant-bases-from-base-qualities.md),
 fix an observed count $K \ge 1$, and write $\pi_n$ and $S_n = T_K(p_1, \dots, p_n)$ for the
 [Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf.md) and
-[upper tail](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail.md) of the first $n$ trials. By the
-[tail after adding a trial](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail-cons-succ.md), applied with $a = p_n$,
-$q = (p_1, \dots, p_{n-1})$ and $k = K - 1$ (the law does not depend on the order of the trials),
+[upper tail](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail.md) of the first $n$ trials. Then
 
 $$S_n = S_{n-1} + p_n\, \pi_{n-1}(K - 1), \qquad S_0 = 0 .$$
 
