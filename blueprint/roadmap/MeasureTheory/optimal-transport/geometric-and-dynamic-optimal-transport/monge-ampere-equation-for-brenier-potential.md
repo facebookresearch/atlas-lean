@@ -16,9 +16,7 @@ $$
 \det\bigl(D^2_A \psi(x)\bigr)\, g\bigl(\nabla \psi(x)\bigr) = f(x).
 $$
 
-When $\psi \in C^2(\Omega_0)$ on a domain $\Omega_0$ where $g(\nabla\psi) > 0$, this holds classically as $\det(D^2 \psi(x)) = f(x) / g(\nabla\psi(x))$.
-
-**Proof sketch.** Part (1) is the definition of the pushforward $(\nabla\psi)_\# \mu = \nu$. For (2), McCann's change-of-variables argument restricts $\nabla\psi$ to the full-$\mu$-measure set $E$ of Aleksandrov second-differentiability points of $\psi$ on which $\nabla\psi$ is injective (obtained from the inverse Brenier map $\nabla\psi^*$), and applies the area formula to the locally Lipschitz/approximate-differentiable map $\nabla\psi|_E$ to identify the pushforward density of $\mu$ as $f(x) / \det(D^2_A \psi(x)) = g(\nabla\psi(x))$ for $\mu$-a.e. $x$.
+When $\psi \in C^2(\Omega_0)$ on a domain $\Omega_0$ where $g(\nabla\psi) > 0$, and $f$ and $g$ are continuous, this holds at every point of $\Omega_0$ as $\det(D^2 \psi(x)) = f(x) / g(\nabla\psi(x))$.
 
 ## Depends on
 
