@@ -22,8 +22,7 @@ notions are not vacuous:
 * from the initial state with inputs `false, false` the value `true` is not reachable;
 * the two input messages, which go to different processes, commute (`mTr_comm`);
 * `adopt` satisfies the hypotheses of `exists_bivalent_start` (both values decidable, and a
-  decision reachable without any one process), so they are jointly satisfiable. The proof is the
-  reviewer's probe from the review of this change set.
+  decision reachable without any one process), so they are jointly satisfiable.
 -/
 
 @[expose] public section

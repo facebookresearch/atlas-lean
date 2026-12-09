@@ -95,7 +95,8 @@ done
 # The fixture runs preflight without recursively running this test suite.
 cp "$REPO_ROOT/scripts/"{check.sh,check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/"
-touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,REVIEWING.md}
+mkdir -p "$TMP_ROOT/repo/docs/contributing"
+touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
 touch "$TMP_ROOT/repo/scripts/"{check_copyright.py,check_formal_math_sync.py}
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"

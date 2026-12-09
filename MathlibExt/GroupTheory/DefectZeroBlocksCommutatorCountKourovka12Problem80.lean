@@ -227,8 +227,8 @@ private theorem character_count : Nat.card (defectZeroCharacters 2 A₅) = 1 := 
   simpa using hs
 
 /--
-**Kourovka Problem 12.80(b) has a negative answer.** It is not true that for every prime $p$ and
-every finite simple group $G$ whose order is divisible by $p$, the number of irreducible complex
+**Negation of Kourovka Problem 12.80(b), as a statement.** It is not true that for every prime $p$
+and every finite simple group $G$ whose order is divisible by $p$, the number of irreducible complex
 characters of $G$ of $p$-defect zero equals the number of conjugacy classes of $G$ containing an
 element $g$ for which the number of pairs $(x, y) \in G \times G$ with
 $[x, y] = x y x^{-1} y^{-1} = g$ is not divisible by $p$.
@@ -253,11 +253,11 @@ public theorem simpleDefectZeroBlocksEqNondivisibleClasses_refuted :
   contradiction
 
 /--
-**Kourovka Problem 12.80(a) has a negative answer.** It is not true that for every prime $p$ and
-every finite group $G$ whose order is divisible by $p$, the number of irreducible complex characters
-of $G$ of $p$-defect zero equals the number of conjugacy classes of $G$ containing an element $g$
-for which the number of pairs $(x, y) \in G \times G$ with $[x, y] = x y x^{-1} y^{-1} = g$ is not
-divisible by $p$.
+**Negation of Kourovka Problem 12.80(a), as a statement.** It is not true that for every prime $p$
+and every finite group $G$ whose order is divisible by $p$, the number of irreducible complex
+characters of $G$ of $p$-defect zero equals the number of conjugacy classes of $G$ containing an
+element $g$ for which the number of pairs $(x, y) \in G \times G$ with
+$[x, y] = x y x^{-1} y^{-1} = g$ is not divisible by $p$.
 
 L. Barker's counterexample: for $p = 2$ and $G = \mathbb{Z}_3 \times S_3$ there are three
 irreducible characters of degree $2$, all of $2$-defect zero (so three $2$-blocks of defect zero),

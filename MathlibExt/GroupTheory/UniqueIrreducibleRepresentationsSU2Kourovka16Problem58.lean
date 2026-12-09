@@ -166,10 +166,10 @@ private theorem exists_trace_sqrt_two : ∃ g : SU, g.val.trace = (Real.sqrt 2 :
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   · simp [Matrix.trace, Fin.sum_univ_two, r]
 
-/-- **McKay's question 16.58 has a negative answer.** It is not the case that a group has exactly
-one irreducible complex representation of each dimension $n \ge 1$, up to equivalence, if and only
-if it is isomorphic to $\mathrm{SU}_2(\mathbb{C})$. Here a representation of dimension $n$ is any
-homomorphism to $\mathrm{GL}_n(\mathbb{C})$ of abstract groups, with no continuity required.
+/-- **Negation of McKay's question 16.58, as a statement.** It is not the case that a group has
+exactly one irreducible complex representation of each dimension $n \ge 1$, up to equivalence, if
+and only if it is isomorphic to $\mathrm{SU}_2(\mathbb{C})$. Here a representation of dimension $n$
+is any homomorphism to $\mathrm{GL}_n(\mathbb{C})$ of abstract groups, with no continuity required.
 
 Applying a field automorphism $\varphi$ of $\mathbb{C}$ to matrix entries gives irreducible
 $2$-dimensional representations $x \mapsto x^\varphi$ of the abstract group
