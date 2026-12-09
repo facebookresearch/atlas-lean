@@ -66,16 +66,23 @@ Source: Christian Táfula, *Knights Are 24/13 Times Faster than the King*, The F
 public noncomputable def pieceDistance (A : Finset (ℤ × ℤ)) (p : ℤ × ℤ) : ℕ :=
   if p = 0 then 0 else sInf {h : ℕ | 1 ≤ h ∧ p ∈ h • A}
 
-private theorem distance_le_of_mem {A : Finset (ℤ × ℤ)} {p : ℤ × ℤ} {n : ℕ}
-    (hp : p ∈ n • A) : pieceDistance A p ≤ n := by
+/-- If `p ∈ n • A`, then `p` lies in the `pieceDistance A p`-fold sumset of `A` and
+`pieceDistance A p ≤ n`. -/
+private theorem distance_spec_of_mem {A : Finset (ℤ × ℤ)} {p : ℤ × ℤ} {n : ℕ}
+    (hp : p ∈ n • A) : p ∈ pieceDistance A p • A ∧ pieceDistance A p ≤ n := by
   by_cases hzero : p = 0
   · simp [pieceDistance, hzero]
   · have hn : 1 ≤ n := by
       cases n with
       | zero => exact (hzero (by simpa using hp)).elim
       | succ n => exact Nat.succ_le_succ (Nat.zero_le n)
+    have hs : n ∈ {h : ℕ | 1 ≤ h ∧ p ∈ h • A} := ⟨hn, hp⟩
     rw [pieceDistance, ite_eq_right hzero]
-    exact Nat.sInf_le ⟨hn, hp⟩
+    exact ⟨(Nat.sInf_mem ⟨n, hs⟩).2, Nat.sInf_le hs⟩
+
+private theorem distance_le_of_mem {A : Finset (ℤ × ℤ)} {p : ℤ × ℤ} {n : ℕ}
+    (hp : p ∈ n • A) : pieceDistance A p ≤ n :=
+  (distance_spec_of_mem hp).2
 
 private theorem mem_fold_add {A : Finset (ℤ × ℤ)} {p q : ℤ × ℤ} {m n : ℕ}
     (hp : p ∈ m • A) (hq : q ∈ n • A) : p + q ∈ (m + n) • A := by
@@ -285,17 +292,8 @@ public theorem knight_distance_uniform_on_box :
 
 -- A path witness rules out the empty infimum in the definition of the distance.
 private theorem mem_distance_fold {A : Finset (ℤ × ℤ)} {p : ℤ × ℤ} {n : ℕ}
-    (hp : p ∈ n • A) : p ∈ pieceDistance A p • A := by
-  by_cases hzero : p = 0
-  · subst p
-    simp [pieceDistance]
-  · have hn : 1 ≤ n := by
-      cases n with
-      | zero => exact (hzero (by simpa using hp)).elim
-      | succ n => exact Nat.succ_le_succ (Nat.zero_le n)
-    have hs : ({h : ℕ | 1 ≤ h ∧ p ∈ h • A} : Set ℕ).Nonempty := ⟨n, hn, hp⟩
-    rw [pieceDistance, ite_eq_right hzero]
-    exact (Nat.sInf_mem hs).2
+    (hp : p ∈ n • A) : p ∈ pieceDistance A p • A :=
+  (distance_spec_of_mem hp).1
 
 private theorem knight_move_bounds {a b : ℕ} (hab : a ≤ b) {u : ℤ × ℤ}
     (hu : u ∈ knightMoves (a : ℤ) (b : ℤ)) :

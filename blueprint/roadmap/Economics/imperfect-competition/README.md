@@ -7,6 +7,7 @@ Markets in which firms have market power: monopoly pricing and the Lerner rule, 
 - [Lerner rule](lerner-rule/README.md)
 - [Monopoly with linear demand](monopoly-with-linear-demand/README.md)
 - [Monopsony and the minimum wage](monopsony-and-the-minimum-wage/README.md)
+- [Structural industrial organization and dynamic market design](structural-io-and-market-design/README.md)
 - [Two-sided platforms](two-sided-platforms/README.md)
 - [Price discrimination](price-discrimination/README.md)
 - [Monopolistic competition](monopolistic-competition/README.md)
