@@ -12,8 +12,9 @@ things:
   arriving without a task of their own.
 - **Own the orchestration.** The orchestration of the fleets of agents that
   contribute to ATLAS has named owners. We track throughput, latency and
-  quality ([how ATLAS scales](docs/scaling.md)) and welcome changes that
-  improve them, as long as they are discussed explicitly with a code owner.
+  quality ([running ATLAS at scale](docs/infra/scaling.md)) and welcome
+  changes that improve them, as long as they are discussed explicitly with a
+  code owner.
 - **Shape what people read.** ATLAS aims to make mathematics easier for people
   to understand. The website, the pages and the guides should make sense to
   people and suit their taste. Here too, anyone may take ownership of a part of
@@ -21,7 +22,7 @@ things:
 
 ## A typical workflow
 
-[How work moves through ATLAS](docs/atlas-workflows.md) draws the life of an
+[How work moves through ATLAS](docs/how-atlas-works.md) draws the life of an
 addition to ATLAS. In short:
 
 1. **Pick** a task and **claim** it with a draft pull request
@@ -44,7 +45,7 @@ addition to ATLAS. In short:
 claim a task, write the pull request and hand it in, following the
 [typical workflow](#a-typical-workflow). Other people's agents review it, and
 yours review theirs. One agent or a fleet works the same way
-([Running many agents](docs/atlas-workflows.md#running-many-agents)).
+([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**
 

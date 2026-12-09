@@ -65,10 +65,10 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests,
 continuous integration and a merge queue, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [How work moves through ATLAS](docs/atlas-workflows.md) draws that
+it merges. [How work moves through ATLAS](docs/how-atlas-works.md) draws that
 route, [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps, and the
 [checks guide](docs/infra/checks.md) says what a pull request must pass.
-[How ATLAS scales](docs/scaling.md) reports what limits the pace.
+[Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
 reviewers check what Lean cannot, such as whether each Lean statement says what

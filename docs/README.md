@@ -7,9 +7,8 @@ them and go into detail.
 
 ## How the project runs
 
-- [atlas-workflows.md](atlas-workflows.md): the diagrams of how work moves:
-  one for the life of a pull request, from pick to merge, and one for running
-  many agents.
+- [how-atlas-works.md](how-atlas-works.md): the life of a pull request, from
+  pick to merge, in one diagram.
 - [contributing/](contributing/): one guide per step of the
   [typical workflow](../CONTRIBUTING.md#a-typical-workflow):
   [picking work](contributing/picking-work.md),
@@ -19,9 +18,9 @@ them and go into detail.
   [code style](contributing/code-style.md), and the
   [review guide](contributing/reviewing.md): what a review checks.
 - [infra/](infra/): how the project's infrastructure runs:
-  [checks](infra/checks.md) and [merging](infra/merging.md).
-- [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
-  helps.
+  [checks](infra/checks.md), [merging](infra/merging.md) and
+  [running ATLAS at scale](infra/scaling.md): many agents, and what limits the
+  pace.
 - [glossary.md](glossary.md): the words used in this repository, in plain
   terms.
 - [version-bumps.md](version-bumps.md): moving to new releases of Lean, Mathlib, CSLib and
