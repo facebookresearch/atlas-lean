@@ -218,14 +218,8 @@ private theorem IsVCLTree.exists_forall_eq {H : ConceptClass X Bool} {d : ℕ∞
   rw [this]
   simp [-List.ofFn_succ]
 
-/-- **The points of a node of a VCL tree are shattered.** Let `H` be a class of Boolean concepts on
-`X` and let `x` be a VCL tree of depth `d` for `H`. Then at every node `u` at level `k < d` the
-`k + 1` points `x_u^0, …, x_u^k` are pairwise distinct, and `H` shatters the set they form.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
-Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): the remark after
-Definition 1.8, p. 6, that along each path of a VCL tree one meets shattered sets of increasing
-size; derived here: the statement for every node, with the points distinct. -/
+-- The points at a node of a VCL tree are pairwise distinct and shattered by the class (the
+-- remark after Definition 1.8 of Bousquet, Hanneke, Moran, van Handel and Yehudayoff).
 theorem IsVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {d : ℕ∞}
     {x : (u : {u : List (List Bool) // IsVCLAddress u ∧ (u.length : ℕ∞) < d}) →
       Fin (u.1.length + 1) → X}
@@ -254,14 +248,7 @@ theorem IsVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {d : ℕ�
       rw [Set.mem_preimage, Set.mem_singleton_iff, hh m]
       simpa using hz
 
-/-- **A node at level `n` of a VCL tree carries `n + 1` shattered points.** If a class `H` of
-Boolean concepts admits a VCL tree of depth `d` and `n < d`, then `H` shatters a set of `n + 1`
-points of `X`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
-Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): the remark after
-Definition 1.8, p. 6, that along each path of a VCL tree one meets shattered sets of increasing
-size; derived here: the count `n + 1` at level `n`. -/
+-- A node at level `n` of a VCL tree carries `n + 1` points shattered by the class.
 theorem HasVCLTree.exists_setShatters {H : ConceptClass X Bool} {d : ℕ∞} (hT : HasVCLTree H d)
     (n : ℕ) (hn : (n : ℕ∞) < d) : ∃ W : Finset X, W.card = n + 1 ∧ SetShatters H ↑W := by
   classical
@@ -317,14 +304,7 @@ private theorem IsKVCLTree.exists_forall_eq {H : ConceptClass X Bool} {k : ℕ} 
   rw [this]
   simp
 
-/-- **The points of a node of a `k`-VCL tree are shattered.** Let `H` be a class of Boolean concepts
-on `X` and let `x` be a `k`-VCL tree of depth `d` shattered by `H`. Then at every node `u` at level
-`s < d` the `k` points `x_u^0, …, x_u^{k-1}` are pairwise distinct, and `H` shatters the set they
-form.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definitions 2.9 and 2.11, pp. 10–11; derived here. -/
+-- The points at a node of a `k`-VCL tree are pairwise distinct and shattered by the class.
 theorem IsKVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {k : ℕ} {d : ℕ∞}
     {x : {u : List (Fin k → Bool) // (u.length : ℕ∞) < d} → Fin k → X}
     (hx : IsKVCLTree H k d x) (u : List (Fin k → Bool)) (hu : (u.length : ℕ∞) < d) :
@@ -352,13 +332,7 @@ theorem IsKVCLTree.injective_and_setShatters {H : ConceptClass X Bool} {k : ℕ}
       rw [Set.mem_preimage, Set.mem_singleton_iff, hh m]
       simpa using hz
 
-/-- **The root of a `k`-VCL tree carries `k` shattered points.** If a class `H` of Boolean concepts
-shatters a `k`-VCL tree of depth `d ≥ 1`, then `H` shatters a set of `k` points of `X`, those at the
-root.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definitions 2.9 and 2.11, pp. 10–11; derived here. -/
+-- The root of a `k`-VCL tree of positive depth carries `k` points shattered by the class.
 theorem HasKVCLTree.exists_setShatters {H : ConceptClass X Bool} {k : ℕ} {d : ℕ∞}
     (hT : HasKVCLTree H k d) (hd : 0 < d) :
     ∃ W : Finset X, W.card = k ∧ SetShatters H ↑W := by
@@ -384,12 +358,7 @@ theorem vclDimension_le_vcDim {H : ConceptClass X Bool} (hH : HasFiniteVCDim H) 
   obtain ⟨W, hW, hs⟩ := hk.exists_setShatters (by simp)
   exact_mod_cast le_csSup hH ⟨W, hW, hs⟩
 
-/-- **Monotonicity of `k`-VCL trees in the depth.** If a class `H` of Boolean concepts shatters a
-`k`-VCL tree of depth `d`, then it shatters one of every depth `d' ≤ d`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definitions 2.9 and 2.11, pp. 10–11; derived here. -/
+-- Shattered `k`-VCL trees pass to smaller depths.
 theorem HasKVCLTree.mono {H : ConceptClass X Bool} {k : ℕ} {d d' : ℕ∞} (hT : HasKVCLTree H k d)
     (hd : d' ≤ d) : HasKVCLTree H k d' := by
   obtain ⟨x, hx⟩ := hT
@@ -397,13 +366,8 @@ theorem HasKVCLTree.mono {H : ConceptClass X Bool} {k : ℕ} {d d' : ℕ∞} (hT
   obtain ⟨h, hH, hh⟩ := hx y (le_trans hy hd)
   exact ⟨h, hH, fun s j => hh s j⟩
 
-/-- **Monotonicity of `k`-VCL trees in `k`.** If a class `H` of Boolean concepts shatters a `k`-VCL
-tree of depth `d`, then it shatters a `k'`-VCL tree of depth `d` for every `k' ≤ k`: keep the first
-`k'` points of every node, and follow the edges whose labels extend the given ones by `0`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definitions 2.9, 2.11 and 2.14, pp. 10–11; derived here. -/
+-- Shattered `k`-VCL trees pass to smaller `k`: keep the first `k'` points of every node, and
+-- follow the edges whose labels extend the given ones by zeros.
 theorem HasKVCLTree.of_le {H : ConceptClass X Bool} {k k' : ℕ} {d : ℕ∞} (hT : HasKVCLTree H k d)
     (hk : k' ≤ k) : HasKVCLTree H k' d := by
   obtain ⟨x, hx⟩ := hT
@@ -442,23 +406,12 @@ theorem le_vclDimension_iff {H : ConceptClass X Bool} {k : ℕ} (hk : 1 ≤ k) :
   have : k ≤ k - 1 := by exact_mod_cast this
   omega
 
-/-- **Classes of VCL dimension zero.** The VCL dimension of a class `H` of Boolean concepts is `0`
-exactly when `H` shatters no infinite `1`-VCL tree.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definition 2.14, p. 11. -/
+-- `VCL(H) = 0` exactly when the class shatters no infinite `1`-VCL tree.
 theorem vclDimension_eq_zero_iff {H : ConceptClass X Bool} :
     vclDimension H = 0 ↔ ¬ HasKVCLTree H 1 ⊤ := by
   rw [← le_vclDimension_iff le_rfl, Nat.cast_one, not_le, Order.lt_one_iff]
 
-/-- **Classes of infinite VCL dimension.** The VCL dimension of a class `H` of Boolean concepts is
-`∞` exactly when `H` shatters an infinite `k`-VCL tree for every `k`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definition 2.14, p. 11, which sets `VCL(H) = ∞` when `H` shatters infinite `k`-VCL trees for
-arbitrarily large `k`. -/
+-- `VCL(H) = ∞` exactly when the class shatters an infinite `k`-VCL tree for every `k`.
 theorem vclDimension_eq_top_iff {H : ConceptClass X Bool} :
     vclDimension H = ⊤ ↔ ∀ k : ℕ, HasKVCLTree H k ⊤ := by
   refine ⟨fun h k => ?_, fun h => ?_⟩
@@ -524,14 +477,9 @@ private theorem vclPad_take (w : List Bool) (n : ℕ) : vclPad (w.take n) = (vcl
   refine List.ext_getElem (by simp [length_vclPad]) fun i h1 h2 => ?_
   simp [vclPad]
 
-/-- **A VCL tree gives a Littlestone tree.** If a class `H` of Boolean concepts admits a VCL tree of
-depth `d`, then it admits a Littlestone tree of depth `d`: label the node of the Littlestone tree at
-the binary word `w` by the first point of the node of the VCL tree reached along the edges whose
-labels are the bits of `w`, each followed by zeros.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
-Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): Section 5.1, p. 26, which
-states it for infinite trees; derived here: the statement for every depth `d`. -/
+-- A VCL tree gives a Littlestone tree of the same depth: label the node at the binary word `w`
+-- by the first point of the node of the VCL tree reached along the edges whose labels are the
+-- bits of `w`, each followed by zeros.
 theorem HasVCLTree.hasLittlestoneTree {H : ConceptClass X Bool} {d : ℕ∞} (hT : HasVCLTree H d) :
     HasLittlestoneTree H d := by
   obtain ⟨x, hx⟩ := hT
@@ -619,15 +567,7 @@ private theorem hasKVCLTree_succ_of_hasInfiniteVCLTree {H : ConceptClass X Bool}
     ⟨isVCLAddress_kvclPad m _, by simp⟩ j.val hj (by rw [length_kvclPad]; omega)] at this
   rw [this, getElem_kvclPad m y s.val s.isLt j]
 
-/-- **An infinite VCL tree gives infinite `k`-VCL trees.** If a class `H` of Boolean concepts has an
-infinite VCL tree, then it shatters an infinite `k`-VCL tree for every `k`: for `k ≥ 1`, start at a
-node at level `k - 1`, keep the first `k` points of every node below it, and follow the edges whose
-labels extend the given ones by zeros.
-
-Source: derived here; O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Section 3, p. 17, which places the `d`-VCL trees between the `1`-VCL trees and the infinite
-VCL trees, there called strong VCL trees (Definitions 2.12 and 2.13, p. 11). -/
+-- An infinite VCL tree gives an infinite `k`-VCL tree for every `k`.
 theorem hasKVCLTree_of_hasInfiniteVCLTree {H : ConceptClass X Bool} (hT : hasInfiniteVCLTree H)
     (k : ℕ) : HasKVCLTree H k ⊤ := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -635,13 +575,7 @@ theorem hasKVCLTree_of_hasInfiniteVCLTree {H : ConceptClass X Bool} (hT : hasInf
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
     exact hasKVCLTree_succ_of_hasInfiniteVCLTree hT m
 
-/-- **Classes with an infinite VCL tree have infinite VCL dimension.** If a class `H` of Boolean
-concepts has an infinite VCL tree, then `VCL(H) = ∞`.
-
-Source: derived here; O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Section 1.1, footnote 2, p. 5, which treats the classes with an infinite strong VCL tree as a
-case of `VCL(H) = ∞`. -/
+-- A class with an infinite VCL tree has infinite VCL dimension.
 theorem vclDimension_eq_top_of_hasInfiniteVCLTree {H : ConceptClass X Bool}
     (hT : hasInfiniteVCLTree H) : vclDimension H = ⊤ :=
   vclDimension_eq_top_iff.2 (hasKVCLTree_of_hasInfiniteVCLTree hT)
