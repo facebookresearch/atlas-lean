@@ -16,7 +16,7 @@ $$ R_{ct} = R_0 - \tfrac12\,p\,p_{\mathrm{obs}}\,e^{-(\alpha+\sigma)T}\,R_0(R_0+
 
 $$ R_{ct} = R_0 - \tfrac12\,p\,p_{\mathrm{obs}}\,\frac{R_0(R_0+1)}{1 + T(\alpha+\sigma)} + O(p^2). $$
 
-In both cases the effect of tracing depends on the delay only through $T(\alpha+\sigma)$, the mean delay divided by the mean infectious period. Since $1/(1+x) > e^{-x}$ for $x > 0$, a random (exponential) delay reduces $R$ more than a fixed delay with the same mean: its effect decays polynomially in $T$ instead of exponentially.
+In both cases the effect of tracing depends on the delay only through $T(\alpha+\sigma)$, the mean delay divided by the mean infectious period. Since $1/(1+x) > e^{-x}$ for $x > 0$, when $p_{\mathrm{obs}} > 0$ a random (exponential) delay reduces $R$ more, to first order in $p$, than a fixed delay with the same mean: its effect decays polynomially in $T$ instead of exponentially.
 
 ## Expansion
 
