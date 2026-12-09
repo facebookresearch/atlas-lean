@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.FilamentAngleBistability
+import Domains.Biology.Dynamics.FilamentAngleBistability
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -23,7 +23,7 @@ from an interior angle, and edge motion for each of two nonzero force imbalances
 
 ## Main results
 
-`DomainsTest.Biology.FilamentAngleBistability.concrete_myosin` checks the strict stiffness
+`DomainsTest.Biology.Dynamics.FilamentAngleBistability.concrete_myosin` checks the strict stiffness
 hypothesis for these parameters.
 
 ## References
@@ -33,7 +33,7 @@ bistability of lamellipodial fragments", Journal of Mathematical Biology 74 (201
 Lemma 1 and Theorem 2, https://doi.org/10.1007/s00285-016-1008-2.
 -/
 
-namespace DomainsTest.Biology.FilamentAngleBistability
+namespace DomainsTest.Biology.Dynamics.FilamentAngleBistability
 
 open WantedExt.Biology.FilamentAngleBistabilityWanted
 open MathlibExt.Dynamics.EquilibriumStability
@@ -112,4 +112,4 @@ example : ∃ ε : ℝ, 0 < ε ∧ ∀ σ : ℝ, σ = 1 ∨ σ = -1 →
     hexists ((b + c) / 2) ⟨by linarith, by linarith⟩,
     (hedge c (Or.inr rfl)).1 1, (hedge a (Or.inl rfl)).2⟩
 
-end DomainsTest.Biology.FilamentAngleBistability
+end DomainsTest.Biology.Dynamics.FilamentAngleBistability
