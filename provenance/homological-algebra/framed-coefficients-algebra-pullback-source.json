@@ -96,7 +96,7 @@
   ],
   "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "Graph": "new",
-  "Native": "PENDING",
+  "Native": "PRIVATE_SOURCE_VERIFIED; hosted CI and full Main are not claimed",
   "compiled_acceptance": false,
   "native_validation": {
     "new_producers": 11,
