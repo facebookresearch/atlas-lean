@@ -19,7 +19,7 @@ the number of rooted binary trees on $n$ labeled leaves.
 
 **Birth-process subclass.** Restricting to $v[j] \in \{0, \dots, j-1\}$ gives the $(n-1)!$ trees in which every newly added leaf forms a cherry with an earlier leaf (an "ordered" tree). For $n \ge 3$, $(n-1)! < (2n-3)!!$, so this simpler encoding is not surjective; for $n = 2$ both sets have one member.
 
-**Moves.** Changing one entry of $v$ moves the tree by a subtree prune-and-regraft-like operation, so there are $O(n^2)$ single-entry neighbors, and local search over $v$ explores the whole tree space.
+**Moves.** Call two trees regraft-like neighbours when, for some $2 \le j < n$, both are obtained from one tree on leaves $0, \dots, j-1$ by attaching leaf $j$ at two different labels and then attaching leaves $j+1, \dots, n-1$ at the same labels in both. Two vectors of $\mathcal V_n$ differ in exactly one entry if and only if their trees are regraft-like neighbours. Each tree has exactly $(n-1)(n-2) \le n^2$ regraft-like neighbours, and any two trees are joined by a chain of regraft-like moves. The source states that these moves are like subtree prune-and-regraft and number $O(n^2)$. The source counts these moves exactly: $\sum_{j=1}^{n-1} 2(j-1) = (n-1)(n-2)$ (Appendix, "Number of moves").
 
 ## Expansion
 
