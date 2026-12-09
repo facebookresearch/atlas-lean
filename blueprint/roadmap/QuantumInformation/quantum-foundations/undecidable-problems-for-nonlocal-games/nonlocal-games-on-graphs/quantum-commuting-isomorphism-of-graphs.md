@@ -2,7 +2,7 @@
 
 Two graphs are quantum commuting isomorphic when the $(G,H)$-isomorphism game, in which each player receives a vertex of either graph and must answer with a vertex of the other graph preserving equality and adjacency, has a perfect commuting-operator strategy.
 
-**Graphs.** $G$ and $H$ are finite, undirected, loopless simple graphs. For vertices $x, y$ of one graph, $\mathrm{rel}(x, y)$ records whether $x = y$, whether $x$ and $y$ are adjacent, or whether they are distinct and non-adjacent.
+**Graphs.** $G$ and $H$ are finite, undirected, loopless simple graphs, not both without vertices, so that the question set $V(G) \sqcup V(H)$ below is nonempty and the uniform choice of question pairs is defined. For vertices $x, y$ of one graph, $\mathrm{rel}(x, y)$ records whether $x = y$, whether $x$ and $y$ are adjacent, or whether they are distinct and non-adjacent.
 
 **The $(G,H)$-isomorphism game.** Both players' question and answer sets are $V(G) \sqcup V(H)$, and question pairs are drawn uniformly. Alice receives $x_A$ and answers $y_A$; Bob receives $x_B$ and answers $y_B$. They win when
 
