@@ -196741,6 +196741,7 @@
 "WantedExt.Biology.TwoVariantLogisticWanted.derivedFrequency": "580ef598a16179a4",
 "WantedExt.Biology.TwoVariantLogisticWanted.regressionLogLikelihood": "023ccc846577d351",
 "WantedExt.Biology.TwoVariantLogisticWanted.two_variant_logistic_replacement": "dc834a027dfacb7b",
+"WantedExt.Biology.TypedAncestralSelectionGraphWanted.typedAncestralSelectionGraph": "2c9b5c7ea511f6f9",
 "WantedExt.Biology.UltrasingularSelfSimilarWanted.IsAdmissibleProfile": "c897f3070d7ebcbc",
 "WantedExt.Biology.UltrasingularSelfSimilarWanted.IsCutoff": "b8a912613cfc36d0",
 "WantedExt.Biology.UltrasingularSelfSimilarWanted.IsTestFunction": "c99acc8b9e17be66",
