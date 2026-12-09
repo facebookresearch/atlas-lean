@@ -26714,6 +26714,7 @@
   "WantedExt/Biology/UltrasingularSelfSimilarWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/UniformAncestralLineageWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/UniformClockTreePriorWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
+  "WantedExt/Biology/UniformDistributionMomentApproximationWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "WantedExt/Biology/UniformOnKClusteringWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/UniformSPPLinearStabilityWanted": {"to": "Biology/pattern-formation", "title": "Hyperbolic leader–follower swarm models"},
   "WantedExt/Biology/UniformSusceptibilityGlobalStabilityWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
