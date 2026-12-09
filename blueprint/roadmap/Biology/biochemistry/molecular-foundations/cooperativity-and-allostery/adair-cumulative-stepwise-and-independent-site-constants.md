@@ -36,12 +36,12 @@ When all intermediate Adair coefficients are positive, cumulative constants equa
 
 - [Equilibrium occupancy of one class of independent binding sites](../ligand-binding-equilibria/single-class-binding-isotherm.md) treats the single-site hyperbolic isotherm directly.
 
-## Proof sketch
+## Expansion
 
-Part 1 is immediate by telescoping $\prod_{j=1}^i (\beta_j / \beta_{j-1}) = \beta_i / \beta_0 = \beta_i$, with positivity of $\beta_1, \dots, \beta_{N-1}$ necessary and sufficient for every ratio $K_i = \beta_i / \beta_{i-1}$ ($1 \le i \le N$) to have nonzero denominator and positive value (since $\beta_0 = 1$ and $\beta_N > 0$). For part 2, summing $K^i$ over all $\binom{N}{i}$ subsets of size $i$ gives $\beta_i = \binom{N}{i} K^i$, whence $K_i = \beta_i / \beta_{i-1} = \frac{N - i + 1}{i} K$ and $P(x) = \sum_{i=0}^N \binom{N}{i} (K x)^i = (1 + K x)^N$ by the binomial theorem. Setting $\theta = K x / (1 + K x)$ gives $1 - \theta = 1 / (1 + K x)$ and $p_i(x) = \binom{N}{i} \theta^i (1 - \theta)^{N - i}$, whose mean is $N \theta$, yielding $Y(x) = \theta$.
+- Prove the lemma: part 1 by telescoping the stepwise ratios $\beta_j/\beta_{j-1}$, and part 2 by summing the microscopic weight $K^i$ over the $\binom{N}{i}$ subsets of size $i$, which gives $\beta_i = \binom{N}{i}K^i$ (in Kaihnsa et al.'s notation, $a_k = \binom{N}{k}K^k$ for $w_i = K$ and $w_I = 1$ when $|I| > 1$), and then the binomial theorem for $P$, the ligation-state law and $Y$ (derived, not stated in the source).
 
 ## Sources
 
 - M. I. Stefan and N. Le Novère, "Cooperative binding", *PLoS Computational Biology* 9(6) (2013), e1003106, <https://doi.org/10.1371/journal.pcbi.1003106> (PMC3699289): sections "The Adair Equation" and "The Klotz Equation" (stepwise constants and statistical factors for identical independent sites).
-- N. Kaihnsa, Y. Ren, M. Safey El Din and J. W. R. Martini, "Cooperativity, absolute interaction, and algebraic optimization", *Journal of Mathematical Biology* 81(4–5) (2020), 1169–1191, <https://doi.org/10.1007/s00285-020-01540-8> (PMC7557646): Section 2, Definition 2.2 ($a_k = \sum_{|I|=k} \prod_{I' \subseteq I} w_{I'}$). The specialization $w_i = K$, $w_I = 1$ for $|I| > 1$, giving $a_k = \binom{N}{k} K^k$, is derived in the proof sketch; the source does not state it.
+- N. Kaihnsa, Y. Ren, M. Safey El Din and J. W. R. Martini, "Cooperativity, absolute interaction, and algebraic optimization", *Journal of Mathematical Biology* 81(4–5) (2020), 1169–1191, <https://doi.org/10.1007/s00285-020-01540-8> (PMC7557646): Section 2, Definition 2.2 ($a_k = \sum_{|I|=k} \prod_{I' \subseteq I} w_{I'}$). The specialization $w_i = K$, $w_I = 1$ for $|I| > 1$, giving $a_k = \binom{N}{k} K^k$, is derived (see the Expansion); the source does not state it.
 - H. Abeliovich, "An empirical extremum principle for the Hill coefficient in ligand-protein interactions showing negative cooperativity", *Biophysical Journal* 89(1) (2005), 76–79, <https://doi.org/10.1529/biophysj.105.060194> (PMC1366580): section "Theory" (binomial distribution for $N$ noncooperative identical sites).
