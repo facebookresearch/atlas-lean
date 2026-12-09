@@ -13,6 +13,7 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
+import Mathlib.NumberTheory.SmoothNumbers
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -171,9 +172,7 @@ private theorem lifted_return (p : ℕ) (A : Matrix (Fin 2) (Fin 2) ℤ)
     simpa [reduce, m, B, Matrix.one_apply] using
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ (m * p)).mpr (hd i j)
 
-private def smallPrimes (B : ℕ) : Finset ℕ := (range (B + 1)).filter Nat.Prime
-
-private def smoothMultiple (n B : ℕ) : ℕ := n * ∏ p ∈ smallPrimes B, primeCofactor p
+private def smoothMultiple (n B : ℕ) : ℕ := n * ∏ p ∈ Nat.primesBelow (B + 1), primeCofactor p
 
 private theorem cofactor_support (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
     (hd : q ∣ primeCofactor p) : q ≤ max 3 p := by
@@ -199,7 +198,7 @@ private theorem cofactor_coprime (p : ℕ) (hp : p.Prime) : (primeCofactor p).Co
 private theorem smooth_support (n B : ℕ) (hB : 3 ≤ B)
     (hn : ∀ p : ℕ, p.Prime → p ∣ n → p ≤ B) :
     ∀ p : ℕ, p.Prime → p ∣ smoothMultiple n B → p ≤ B := by
-  have hprod (s : Finset ℕ) (hs : s ⊆ smallPrimes B) :
+  have hprod (s : Finset ℕ) (hs : s ⊆ Nat.primesBelow (B + 1)) :
       ∀ p : ℕ, p.Prime → p ∣ ∏ q ∈ s, primeCofactor q → p ≤ B := by
     induction s using Finset.induction_on with
     | empty =>
@@ -210,15 +209,15 @@ private theorem smooth_support (n B : ℕ) (hB : 3 ≤ B)
       intro p hp hd
       rw [prod_insert hqs] at hd
       rcases hp.dvd_mul.mp hd with hd | hd
-      · have hq := mem_filter.mp (hs (mem_insert_self q s))
+      · have hq := Nat.mem_primesBelow.mp (hs (mem_insert_self q s))
         have hle := cofactor_support q p hq.2 hp hd
-        have hqB := mem_range.mp hq.1
+        have hqB := hq.1
         omega
       · exact ih (fun _ ht => hs (mem_insert_of_mem ht)) p hp hd
   intro p hp hd
   rcases hp.dvd_mul.mp hd with hd | hd
   · exact hn p hp hd
-  · exact hprod (smallPrimes B) (fun _ h => h) p hp hd
+  · exact hprod (Nat.primesBelow (B + 1)) (fun _ h => h) p hp hd
 
 private theorem smooth_exists (params : LucasSequenceParams) (n B : ℕ) (hn : 0 < n)
     (hB : 3 ≤ B) (hnB : ∀ p : ℕ, p.Prime → p ∣ n → p ≤ B)
@@ -230,7 +229,7 @@ private theorem smooth_exists (params : LucasSequenceParams) (n B : ℕ) (hn : 0
     apply Nat.mul_pos hn
     apply Finset.prod_pos
     intro p hp
-    have hp' := (mem_filter.mp hp).2
+    have hp' := (Nat.mem_primesBelow.mp hp).2
     exact Nat.mul_pos (pow_pos (Nat.sub_pos_of_lt hp'.one_lt) _)
       (by omega)
   have hsupport := smooth_support n B hB hnB
@@ -253,7 +252,7 @@ private theorem smooth_exists (params : LucasSequenceParams) (n B : ℕ) (hn : 0
     | succ k =>
       have hpx : p ∣ x := (dvd_pow_self p (Nat.succ_ne_zero k)).trans hpk
       have hpB := hsupport p hp hpx
-      have hpMem : p ∈ smallPrimes B := mem_filter.mpr ⟨mem_range.mpr (by omega), hp⟩
+      have hpMem : p ∈ Nat.primesBelow (B + 1) := Nat.mem_primesBelow.mpr ⟨by omega, hp⟩
       have hcof : primeCofactor p ∣ x :=
         (dvd_prod_of_mem _ hpMem).trans (dvd_mul_left _ n)
       have hexp : (p * primeCofactor p) * p ^ k ∣ x := by
