@@ -655,7 +655,8 @@ it gains from the dropping strategy `(P'_c, q_c)`.
 Source: F. Kojima and P. A. Pathak, "Incentives and stability in large two-sided matching
 markets", American Economic Review 99(3) (2009), 608–627 (read in the published article posted by
 MIT Economics, and its online appendix on the American Economic Association site), Lemma 1
-(Section I.B) and its proof in Appendix B.1.1. -/
+(Section I.C) and its proof in Appendix B.1.1; the case of an outcome above the true quota, which
+the source's proof does not cover, is derived here, by responsiveness. -/
 theorem exists_droppingStrategy_ge [Fintype S] [DecidableEq S] [Finite C] [DecidableEq C]
     (M : ResponsiveMarket S C) {φ : Mechanism S C} (hφ : IsStableMechanism φ) (c : C)
     (P : StrictTotalOrder (Option S)) (k : ℕ) :

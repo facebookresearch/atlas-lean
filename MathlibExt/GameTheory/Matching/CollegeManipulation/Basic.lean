@@ -63,8 +63,8 @@ students that is responsive to its list and quota:
 
 Source: introduced here, for the markets of F. Kojima and P. A. Pathak, "Incentives and stability
 in large two-sided matching markets", American Economic Review 99(3) (2009), 608–627 (read in the
-published article posted by MIT Economics), Section I.A, which have finitely many students and
-colleges. The source states responsiveness informally, as the ranking of a student being
+published article posted by MIT Economics), Section I.A, whose sets of students and colleges are
+implicitly finite. The source states responsiveness informally, as the ranking of a student being
 independent of her colleagues and every set exceeding the quota being unacceptable, and cites
 A. E. Roth, "The college admissions problem is not equivalent to the marriage problem", Journal of
 Economic Theory 36 (1985), 277–288 (not read here), for a formal definition; the three conditions
@@ -124,7 +124,8 @@ under the true profile.
 
 Source: F. Kojima and P. A. Pathak, "Incentives and stability in large two-sided matching
 markets", American Economic Review 99(3) (2009), 608–627 (read in the published article posted by
-MIT Economics), Section I.B, Definition 1, for any mechanism. -/
+MIT Economics), Section I.B, Definition 1, for the student-optimal stable mechanism and reported
+quotas from 1 to `q_c`; here for any mechanism and any reported quota. -/
 def GainsFrom (M : ResponsiveMarket S C) (φ : Mechanism S C) (c : C)
     (P : StrictTotalOrder (Option S)) (k : ℕ) : Prop :=
   (M.setPrefs c).lt
@@ -139,7 +140,7 @@ true list, and any two students acceptable under `P'` are ranked by `P'` as by t
 
 Source: F. Kojima and P. A. Pathak, "Incentives and stability in large two-sided matching
 markets", American Economic Review 99(3) (2009), 608–627 (read in the published article posted by
-MIT Economics, and its online appendix on the American Economic Association site), Section I.B,
+MIT Economics, and its online appendix on the American Economic Association site), Section I.C,
 footnote 17, and Appendix B.1. -/
 def IsDroppingStrategy (M : ResponsiveMarket S C) (c : C) (P : StrictTotalOrder (Option S)) :
     Prop :=
