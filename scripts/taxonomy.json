@@ -29459,6 +29459,7 @@
   "WantedExt/NumberTheory/FranelLandauTheoremWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Franel–Landau theorem"},
   "WantedExt/NumberTheory/FriedlanderIwaniecWanted": {"to": "NumberTheory/distribution-of-primes/prime-patterns", "title": "Friedlander–Iwaniec theorem"},
   "WantedExt/NumberTheory/FunctionFieldMultiplicityWanted": {"to": "NumberTheory/function-fields", "title": "Prime factors of given multiplicity in h-free polynomials"},
+  "WantedExt/NumberTheory/GPYSieveWeightsWanted": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "Sieve theory and prime gaps"},
   "WantedExt/NumberTheory/GaussKuzminSymmetryWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin masses of continued fraction strings"},
   "WantedExt/NumberTheory/GcdArithmeticTermWanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Arithmetic terms for the greatest common divisor"},
   "WantedExt/NumberTheory/GcdLucasTheoremWanted": {"to": "NumberTheory/special-numbers/binomial-coefficients", "title": "Greatest common divisors of radical-expansion coefficients"},
