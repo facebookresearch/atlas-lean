@@ -130,7 +130,8 @@ inclusion of finite sets into types: for every automorphism `σ` and every finit
 fibre as `σ` does. No connectedness of `X` is needed.
 
 Source: The Stacks Project, Definition 58.6.1
-([Tag 0BNC](https://stacks.math.columbia.edu/tag/0BNC)). -/
+([Tag 0BNC](https://stacks.math.columbia.edu/tag/0BNC)), for connected schemes.
+The comparison for arbitrary schemes is derived here. -/
 theorem exists_continuousMulEquiv_autFintypeFibreFunctor [IsAlgClosed K]
     (x : Spec (.of K) ⟶ X) :
     ∃ e : Aut (fintypeFibreFunctor x) ≃ₜ* ArithmeticFundamentalGroup x,
