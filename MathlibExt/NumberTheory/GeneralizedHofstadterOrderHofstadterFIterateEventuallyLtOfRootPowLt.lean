@@ -371,7 +371,14 @@ private lemma function_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     ((hofL k (hofstadterF k m) : ℝ) / hofstadterF k m) = (hofstadterF k m : ℝ) / m
   field_simp [hl, hp]
 
-private lemma iterate_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
+/-- **Growth rate of an iterated Hofstadter function.** Let $k \ge 1$, let $a > 0$ be a root of
+$X^k + X - 1$, and let $F_k$ be the generalized Hofstadter function. For every $j \ge 0$,
+$F_k^j(n)/n$ tends to $a^j$ as $n$ tends to infinity.
+
+Source: Letouzey, Li, and Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H,
+and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, in the theorem on limits
+and letter frequencies. -/
+public theorem tendsto_hofstadterF_iterate_div {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     (ha : 0 < a ∧ a ^ k + a - 1 = 0) (j : ℕ) :
     Tendsto (fun n => ((hofstadterF k)^[j] n : ℝ) / n) atTop (𝓝 (a ^ j)) := by
   have hb := hofstadterF_iterate_basic (j := 1) le_rfl hk
@@ -409,7 +416,8 @@ public theorem hofstadterF_iterate_eventually_lt_of_root_pow_lt {k k' : ℕ} (hk
     (hk' : 1 ≤ k') (j j' : ℕ) {α α' : ℝ} (hα : 0 < α ∧ α ^ k + α - 1 = 0)
     (hα' : 0 < α' ∧ α' ^ k' + α' - 1 = 0) (hlt : α ^ j < α' ^ j') :
     ∀ᶠ n in atTop, (hofstadterF k)^[j] n < (hofstadterF k')^[j'] n := by
-  have h := (iterate_limit hk hα j).eventually_lt (iterate_limit hk' hα' j') hlt
+  have h := (tendsto_hofstadterF_iterate_div hk hα j).eventually_lt
+    (tendsto_hofstadterF_iterate_div hk' hα' j') hlt
   filter_upwards [h, eventually_ge_atTop 1] with n hn hnp
   have hp : 0 < (n : ℝ) := by exact_mod_cast hnp
   exact_mod_cast (div_lt_div_iff_of_pos_right hp).mp hn

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e1deb0f2bdd45ef8dd364b833b8c3b74537cfdadcd66acb0b06c3dd79346c3f9", "rationale": "Expose the existing growth-rate theorem for iterated Hofstadter functions so the unique-preimage count can use it without importing private declarations."}
+  ]
+}
