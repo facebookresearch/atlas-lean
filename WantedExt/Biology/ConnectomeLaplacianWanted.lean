@@ -69,14 +69,15 @@ theorem_wanted normalizedLaplacian_spectrum {V : Type*} [Fintype V] [DecidableEq
     Module.finrank ℝ (WeightedGraphSignal.normalized W).mulVecLin.ker =
         Nat.card (posWeightGraph W).ConnectedComponent
       ∧ (0 < (WeightedGraphSignal.normalized_symmetric W hW).eigenvalues
-          finrank_euclideanSpace ⟨Fintype.card V - 2, by omega⟩ ↔
+          finrank_euclideanSpace
+          ⟨Fintype.card V - 2, Nat.sub_lt (Nat.lt_of_lt_of_le Nat.zero_lt_two hN) Nat.zero_lt_two⟩ ↔
           (posWeightGraph W).Connected)
       ∧ ((posWeightGraph W).Connected →
           ∀ x : V → ℝ, (WeightedGraphSignal.normalized W) *ᵥ x = 0 ↔
             ∃ c : ℝ, x = c • (‖WeightedGraphSignal.scaled W 1‖⁻¹ •
               ⇑(WeightedGraphSignal.scaled W 1)))
       ∧ ((WeightedGraphSignal.normalized_symmetric W hW).eigenvalues
-            finrank_euclideanSpace ⟨0, by omega⟩ = 2 ↔
+            finrank_euclideanSpace ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hN⟩ = 2 ↔
           ∃ c : (posWeightGraph W).ConnectedComponent, IsBipartiteComponent W c)
 
 end Connectome
