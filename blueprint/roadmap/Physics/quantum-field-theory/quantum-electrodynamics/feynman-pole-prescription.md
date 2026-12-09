@@ -22,14 +22,6 @@ which holds because $(\not p - m)(\not p + m) = (p^2 - m^2)\,1$ by the Clifford 
 
 Conventions: $\hbar = c = 1$; $E = (m^2 + \mathbf{p}^2)^{1/2}$ when the page is applied to a particle of mass $m > 0$. Feynman's rule replaces $m$ by $m - i\delta'$ with $\delta' > 0$ (p. 757). The root $E'$ of $E'^2 = (m - i\delta')^2 + \mathbf{p}^2$ with positive real part is then $E' = \tilde E - i\delta$ with $\tilde E = \operatorname{Re} E' > 0$ and $\delta = m\delta'/\tilde E > 0$ (compare the imaginary parts of $E'^2$), so the theorem applies with $\tilde E$ in place of $E$ whenever $\delta < \tilde E$. As $\delta' \to 0^+$, $\tilde E \to E$ and $\delta \to 0$, so the two shifts give the same limiting prescription; at finite $\delta'$ the pole $E'$ differs from $E - i\delta$ when $\mathbf{p} \ne 0$, since then $\tilde E \ne E$. The opposite prescription (both poles below the axis) gives the retarded kernel, zero for $t < 0$; Feynman states this for a positive imaginary part of $p_4$, which gives the kernel $K_0$, zero for $t_2 < t_1$ (p. 757).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For $t > 0$ close the contour in the lower half plane, where $e^{-ip_4 t}$ decays, and pick up the residue at $E_\delta$ (clockwise, factor $-2\pi i$); for $t < 0$ close above and pick up $-E_\delta$. Jordan's lemma applies since the rational factor is $O(|p_4|^{-2})$; at $t = 0$ either closure works. Convergence as $\delta \to 0^+$ follows from the closed form. The matrix identity above is a direct consequence of the Clifford relation. The retarded kernel is the boundary value with both poles below the real axis; this page is the time-ordered (Feynman) choice.

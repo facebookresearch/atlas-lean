@@ -29869,6 +29869,7 @@
   "WantedExt/Physics/EquivalentDoseWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/ExponentialMagneticScreeningWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
+  "WantedExt/Physics/FeynmanPolePrescriptionWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
   "WantedExt/Physics/FeynmanPositiveFrequencyDeltaWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
   "WantedExt/Physics/FiniteSquareWellWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FirstOrderChargeCurrentWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma"},
