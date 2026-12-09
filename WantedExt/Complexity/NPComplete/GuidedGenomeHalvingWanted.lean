@@ -31,7 +31,9 @@ occurs once, in one of its two orientations. -/
 def WellFormed (n χ : ℕ) (g : Genome ℕ) : Prop :=
   g.length = χ ∧ (∀ c ∈ g, c ≠ []) ∧ (g.flatten.map Prod.fst).Perm (List.range' 1 n)
 
-/-- There are `2 * χ` nonempty chromosomes, with both labeled copies of every symbol. -/
+/-- A doubled genome on $1, \dots, n$: there are $2 \chi$ nonempty chromosomes, and each labeled
+copy $(i, \mathrm{false})$ and $(i, \mathrm{true})$ of each symbol $i \in \{1, \dots, n\}$ occurs
+exactly once, in one of its two orientations; no other symbol occurs. -/
 def WellFormedDoubled (n χ : ℕ) (g : DoubledGenome) : Prop :=
   g.length = 2 * χ ∧ (∀ c ∈ g, c ≠ []) ∧
     (g.flatten.map Prod.fst).Perm
@@ -90,9 +92,13 @@ constant copy labels to the two inputs. -/
 def medianTerminal (p q : Genome ℕ) : DoubledGenome :=
   labelCopies (fun _ => false) p ++ labelCopies (fun _ => true) q
 
-/-- If an ancestor and labeling minimize the guided score for the terminal genome made
-from `p` and `q`, using `r` as the outgroup, erasing its labels yields a breakpoint median
-of `p`, `q`, and `r`. No constant-label restriction is imposed on the minimizing witness.
+/-- **An optimal guided halving solution gives a breakpoint median.** Let `p`, `q`, `r` and `a` be
+signed genomes on $1, \dots, n$, each with `χ` nonempty linear chromosomes and each symbol occurring
+once. If the ancestor `a` with the labeling `label` minimizes the guided score for the terminal
+genome made from `p` and `q`, with `r` as the outgroup, among all such genomes and all labelings,
+then `a` is a breakpoint median of `p`, `q` and `r` among all such genomes: no such genome has a
+smaller sum of breakpoint distances to `p`, `q` and `r`. No constant-label restriction is imposed on
+the minimizing witness.
 
 Source: C. Zheng, Q. Zhu, Z. Adam and D. Sankoff, *Guided genome halving: hardness, heuristics
 and the history of the Hemiascomycetes*, Bioinformatics 24 (2008), i96–i104, Section 5,
