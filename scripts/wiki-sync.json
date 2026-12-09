@@ -109117,7 +109117,7 @@
 "MathlibExt.Economics.StolperSamuelson.IsCostMinimizingAt.hasFDerivAt": "53247d77317c0595",
 "MathlibExt.Economics.StolperSamuelson.rental_magnified_wage_falls": "d1a3b4356be7eca0",
 "MathlibExt.Economics.StolperSamuelson.wage_magnified_rental_falls": "22d9eb56d2fd0e74",
-"MathlibExt.Economics.StrongBlackwellDominanceWanted.strongBlackwellDominance_iff_revealOrRefine": "35259e63da2a85f6",
+"MathlibExt.Economics.StrongBlackwellDominanceTypeSpacesWanted.strongBlackwellDominance_typeSpace_iff": "35259e63da2a85f6",
 "MathlibExt.Economics.SystemReliability.Aggregation": "28f0c85e1dac6a76",
 "MathlibExt.Economics.SystemReliability.Aggregation.eval": "0b24d11e7a882601",
 "MathlibExt.Economics.SystemReliability.IsStandaloneOptimum": "be79714b64ec6475",
