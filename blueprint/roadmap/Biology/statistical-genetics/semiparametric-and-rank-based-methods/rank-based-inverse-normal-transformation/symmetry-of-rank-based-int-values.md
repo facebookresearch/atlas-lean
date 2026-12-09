@@ -14,6 +14,10 @@ The value for rank $r \in \{1, \dots, n\}$ is $\Phi^{-1}\!\left(\frac{r - c}{n +
 
 Symmetry holds since $\frac{(n+1-r) - c}{n+1-2c} = 1 - \frac{r - c}{n+1-2c}$ and $\Phi^{-1}(1-u) = -\Phi^{-1}(u)$.
 
+## Depends on
+
+- [Rank-based inverse normal transform with offset](rank-based-inverse-normal-transform-with-offset.md)
+
 ## Sources
 
 - Z. R. McCaw, J. M. Lane, R. Saxena, S. Redline and X. Lin, "Operating characteristics of the rank-based inverse normal transformation for quantitative trait analysis in genome-wide association studies", Biometrics 76 (2020), <https://doi.org/10.1111/biom.13214> (PMC8643141); preprint version <https://doi.org/10.1101/635706>, section 2.3.

@@ -14,6 +14,7 @@ Let $F_W$ be the common continuous distribution function of the $W_i$, $F_W(w) =
 
 - [Probability integral transform](../../../../Probability/distributions/distribution-functions/copulas/map-cdf-eq-uniform.md)
 - [Glivenko–Cantelli theorem](../../../../Probability/nonparametric-survival/glivenko-cantelli-theorem/glivenko-cantelli.md)
+- [Rank-based inverse normal transform with offset](rank-based-inverse-normal-transform-with-offset.md)
 
 ## Expansion
 
