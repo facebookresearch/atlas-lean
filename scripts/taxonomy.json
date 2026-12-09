@@ -26430,6 +26430,7 @@
   "WantedExt/Biology/ReverseTwoStageLeastSquaresWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/ReversibilityClassesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
   "WantedExt/Biology/ReversingMyxobacteriaWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
+  "WantedExt/Biology/RewardPosteriorWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
   "WantedExt/Biology/RhoDatingWanted": {"to": "Biology/molecular-evolution", "title": "Rho statistic dating of lineages"},
   "WantedExt/Biology/RibosomeFlowUniversalityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Ribosome flow model with random rates"},
   "WantedExt/Biology/RibosomeFlowWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Generalized ribosome flow models"},
