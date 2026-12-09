@@ -16,18 +16,20 @@ open MeasureTheory ProbabilityTheory
 namespace MathlibExt.ComputerScience.ScoreBinMixture
 
 /-- **Event probability within a score bin as a mixture over sites.** For a binary label
-(`true` represents `1`), a site and a score with finite ranges, and a positive-mass score bin,
-the conditional event probability is the sum of the within-bin site weights times the
-site-and-bin conditional event rates. The index `I` contains exactly the positive-mass joint
-cells, so the rates `r` are indexed only by those cells. The measurable event, site fibres,
-and score supply the standard measurability conditions for the law of total probability.
+(`true` represents `1`), a finite-range site and a finite-range score taking values in `[0,1]`, and
+a positive-mass score bin, the conditional event probability is the sum of the within-bin site
+weights times the site-and-bin conditional event rates. The index `I` contains exactly the
+positive-mass joint cells, so the rates `r` are indexed only by those cells. The measurable event,
+site fibres, and score supply the standard measurability conditions for the law of total
+probability.
 
-Sources: H. Pishro-Nik, *Introduction to Probability, Statistics, and Random Processes*
-(2014), §1.4.2, [Law of Total Probability]
-(https://www.probabilitycourse.com/chapter1/1_4_2_total_probability.php), applied under the
-conditional law given the score; Vaicenavicius et al., *Evaluating model calibration in
-classification* (2019), §3.1, [Calibration functions]
-(https://proceedings.mlr.press/v89/vaicenavicius19a/vaicenavicius19a.pdf). -/
+Source: H. Pishro-Nik, *Introduction to Probability, Statistics, and Random Processes*
+(2014), §1.4.2, “Law of Total Probability”, applied under the conditional law of the score bin.
+https://www.probabilitycourse.com/chapter1/1_4_2_total_probability.php
+
+Source: J. Vaicenavicius et al., *Evaluating model calibration in classification*
+(2019), §3.1, equation (4), for the conditional-label interpretation of calibration.
+https://proceedings.mlr.press/v89/vaicenavicius19a/vaicenavicius19a.pdf -/
 public theorem_wanted event_probability_eq_sum_site_weight_mul_rate
     {Ω Γ : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
     (Y : Ω → Bool) (G : Ω → Γ) (S : Ω → ℝ)
