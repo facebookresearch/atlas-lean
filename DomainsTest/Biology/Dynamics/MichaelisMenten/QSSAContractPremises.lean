@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.QSSAContractPremises
+import Domains.Biology.Dynamics.MichaelisMenten.QSSAContractPremises
 
 /-! Tests for satisfiability of the Michaelis–Menten QSSA trajectory premises: on the
 concrete parameter set `k₁ = kb = k₂ = s₀ = T = 1`, `e₀ = 1/100`, each clause of
@@ -16,10 +16,10 @@ concrete parameter set `k₁ = kb = k₂ = s₀ = T = 1`, `e₀ = 1/100`, each c
 the witnesses are evaluated at interior points, and the premises are also instantiated
 with no backward rate (`kb = 0`). -/
 
-namespace DomainsTest.Biology.QSSAContractPremises
+namespace DomainsTest.Biology.Dynamics.MichaelisMenten.QSSAContractPremises
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
-open Domains.Biology.QSSAContractPremises
+open Domains.Biology.Dynamics.MichaelisMenten.QSSAContractPremises
 
 /-! ### The concrete instance -/
 
@@ -82,4 +82,4 @@ example :
     (by norm_num)
   exact ⟨h.1, (h.2.2 one_pos).1⟩
 
-end DomainsTest.Biology.QSSAContractPremises
+end DomainsTest.Biology.Dynamics.MichaelisMenten.QSSAContractPremises

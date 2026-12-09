@@ -36,7 +36,7 @@ This states satisfiability of the trajectory premises; it asserts neither QSSA e
 
 @[expose] public section
 
-namespace Domains.Biology.QSSAContractPremises
+namespace Domains.Biology.Dynamics.MichaelisMenten.QSSAContractPremises
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 
@@ -94,4 +94,4 @@ public theorem contract_premises_satisfiable (k₁ kb k₂ s₀ e₀ T : ℝ)
   · intro hT
     exact ⟨mul_pos htS hT, fun δ hδ => ⟨⟨T, hT.le, le_rfl⟩, ⟨δ, le_rfl, hδ.2⟩⟩⟩
 
-end Domains.Biology.QSSAContractPremises
+end Domains.Biology.Dynamics.MichaelisMenten.QSSAContractPremises
