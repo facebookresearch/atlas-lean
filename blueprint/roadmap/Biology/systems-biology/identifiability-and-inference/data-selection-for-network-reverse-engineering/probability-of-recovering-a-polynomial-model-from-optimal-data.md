@@ -20,10 +20,6 @@ In particular, recovering $f$ requires at least as many data points as $f$ has t
 
 — E. Delgado-Eckert, arXiv:0706.3234v1, Section 4, third item of the last list, p. 16.
 
-## Proof sketch
-
-The orthogonal solution equals $f$ iff $f \in \mathrm{span}(u_{s+1}, \dots, u_d)$, i.e. iff every monomial of $f$ is among the $m$ completing monomials. General position guarantees that every $m$-subset of monomials completes the kernel basis, so the completing set is a uniformly random $m$-subset of $q^n$ monomials, and the probability that it contains the $t$ given monomials is $\binom{q^n - t}{m - t}/\binom{q^n}{m}$. Optimal sets can be built as the variety of a subspace in general position satisfying a codimension condition. Cancelling factorials gives the product form.
-
 ## Sources
 
 - Edgar Delgado-Eckert, "Reverse Engineering Time Discrete Finite Dynamical Systems: A Feasible Undertaking?", *PLoS ONE* 4 (2009), e4939, <https://doi.org/10.1371/journal.pone.0004939>. Preprint version: arXiv:0706.3234 (2007), Section 3 (orthogonal solutions, general position, optimal data sets and the probability formula), <https://doi.org/10.48550/arXiv.0706.3234>.
