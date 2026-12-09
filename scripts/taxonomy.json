@@ -32022,6 +32022,7 @@
   "WantedExt/Economics/DistortedEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/DiverselyNaiveWanted": {"to": "Economics/information-economics-and-contracts", "title": "Screening"},
   "WantedExt/Economics/EconomyWithCollateralizedSecuritiesWanted": {"to": "Economics/general-equilibrium", "title": "Incomplete markets and collateral"},
+  "WantedExt/Economics/EfficientProductionEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/EfficientRoundaboutEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/FlowUtilitySingleCrossingWanted": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
