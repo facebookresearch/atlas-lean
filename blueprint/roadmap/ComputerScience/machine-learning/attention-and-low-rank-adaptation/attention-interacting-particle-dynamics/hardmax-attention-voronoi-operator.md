@@ -1,6 +1,6 @@
-# Zero-temperature hardmax attention and spherical Voronoi cells
+# Zero-temperature hardmax attention
 
-In the zero-temperature limit $\beta \to +\infty$, softmax attention concentrates uniformly on the tokens maximizing the query-key inner product, partitioning the sphere into spherical Voronoi cells.
+In the zero-temperature limit $\beta \to +\infty$, softmax attention concentrates uniformly on the tokens maximizing the query-key inner product.
 
 Let $d \ge 2$, $n \ge 2$, and let $Q, K, V \in \mathbb{R}^{d \times d}$. Given token positions $x = (x_1, \dots, x_n) \in (\mathbb{S}^{d-1})^n$, for each $i \in \{1, \dots, n\}$ define the **maximizing neighbor set**
 
