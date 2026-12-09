@@ -31572,7 +31572,7 @@
   "MathlibExt/QuantumInformation/QuditPauli": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/Analysis/ScalarModelReferenceAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "WantedExt/Biology/AntibioticTimeMachineWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
-  "WantedExt/Biology/BiochemicalEpistasisMobiusWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
+  "Domains/Biology/PopulationGenetics/BiochemicalEpistasisMobius": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/BulkSurfaceOligomerizationWanted": {"to": "Biology/pattern-formation", "title": "Wave-pinning and local perturbation analysis"},
   "WantedExt/Biology/ConditionalGrangerWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Conditional Granger causality network inference"},
   "WantedExt/Biology/ConservationFullJacobianWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
