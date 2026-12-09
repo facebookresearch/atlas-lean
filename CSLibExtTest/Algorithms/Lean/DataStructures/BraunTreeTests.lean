@@ -40,11 +40,11 @@ example : msetTree (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) =
     ({1, 2} : Multiset ℕ) := by
   decide
 
-/-- `insert` preserves `braun` and `Heap` (theorem applications). -/
+/-- `insert` preserves `braun` and `CartesianTree.HeapOrdered` (theorem applications). -/
 example : braun (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) :=
   braun_insert 2 (braun_insert 1 trivial)
 
-example : Heap (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) :=
+example : CartesianTree.HeapOrdered (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) :=
   heap_insert 2 (heap_insert 1 trivial)
 
 /-- `delLeft` removes the leftmost element. -/

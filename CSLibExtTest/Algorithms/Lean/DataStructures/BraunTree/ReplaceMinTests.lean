@@ -16,7 +16,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ReplaceMin
 
 Concrete computations for the second deletion implementation
 (`BraunTree.ReplaceMin`), plus the `replaceMin_siftDown` bridge and
-the `braun`/`Heap`/multiset preservation theorems applied to small
+the `braun`/`CartesianTree.HeapOrdered`/multiset preservation theorems applied to small
 trees.
 -/
 
@@ -72,15 +72,15 @@ example : delMin2 (Node (Node (Node Leaf 4 Leaf) 2
       (Node Leaf 4 Leaf) := by
   simp [delMin2, heapMerge]
 
-/-- `delMin2` preserves `braun` and `Heap`, and removes the minimum
+/-- `delMin2` preserves `braun` and `CartesianTree.HeapOrdered`, and removes the minimum
     from the multiset (theorem applications). -/
 example : braun (delMin2 (Node (Node Leaf 2 Leaf) 1
     Leaf)) :=
   braun_delMin2 (by simp [braun, numNodes])
 
-example : Heap (delMin2 (Node (Node Leaf 2 Leaf) 1
+example : CartesianTree.HeapOrdered (delMin2 (Node (Node Leaf 2 Leaf) 1
     Leaf)) :=
-  heap_delMin2 (by simp [Heap, msetTree]) (by simp [braun, numNodes])
+  heap_delMin2 (by simp [heap_node, heap_leaf, msetTree]) (by simp [braun, numNodes])
 
 example : msetTree (delMin2 (Node (Node Leaf 2 Leaf) 1
     Leaf)) =

@@ -69,7 +69,7 @@ example : (heapify 2 [5, 1, 4, 2]).2 = [5, 1, 4, 2].drop 2 :=
 
 /-- `heapify_correct` on an example: numNodes, heap, Braun, multiset. -/
 example : numNodes (heapify 2 [5, 1, 4, 2]).1 = 2 ∧
-    Heap (heapify 2 [5, 1, 4, 2]).1 ∧ braun (heapify 2 [5, 1, 4, 2]).1 ∧
+    CartesianTree.HeapOrdered (heapify 2 [5, 1, 4, 2]).1 ∧ braun (heapify 2 [5, 1, 4, 2]).1 ∧
     msetTree (heapify 2 [5, 1, 4, 2]).1 = (([5, 1] : List Nat) : Multiset Nat) := by
   obtain ⟨h1, h2, h3, h4⟩ := heapify_correct 2 [5, 1, 4, 2] (by decide)
     (heapify 2 [5, 1, 4, 2]).1 (heapify 2 [5, 1, 4, 2]).2 rfl

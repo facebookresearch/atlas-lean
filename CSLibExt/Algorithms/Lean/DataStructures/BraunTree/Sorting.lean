@@ -117,7 +117,7 @@ def heapOfA : List α → BinaryTree α
   | a :: as => insert a (heapOfA as)
 
 /-- The heap built by repeated insertion satisfies the heap invariant. -/
-theorem heap_heapOfA (xs : List α) : Heap (heapOfA xs) := by
+theorem heap_heapOfA (xs : List α) : CartesianTree.HeapOrdered (heapOfA xs) := by
   induction xs with
   | nil => exact trivial
   | cons a as ih => exact heap_insert a ih
@@ -264,13 +264,14 @@ private theorem heapify_snd_tup {n : ℕ} {xs : List α} {t : BinaryTree α} {ys
   exact h2
 
 /-- Correctness of the `heapify` construction: if `heapify n xs = (t, ys)`
-    and `n ≤ xs.length`, then `numNodes t = n`, `Heap t`, `braun t`, and
+    and `n ≤ xs.length`, then `numNodes t = n`, `CartesianTree.HeapOrdered t`, `braun t`, and
     `msetTree t` is the multiset of `xs.take n`. Proved by strong
     induction on `n`. -/
 theorem heapify_correct : ∀ (n : ℕ) (xs : List α),
     n ≤ xs.length → ∀ (t : BinaryTree α) (ys : List α),
     heapify n xs = (t, ys) →
-    numNodes t = n ∧ Heap t ∧ braun t ∧ msetTree t = (xs.take n : Multiset α) := by
+    numNodes t = n ∧ CartesianTree.HeapOrdered t ∧ braun t ∧
+      msetTree t = (xs.take n : Multiset α) := by
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -347,7 +348,7 @@ theorem braun_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
 
 /-- The heap built by `heapify` satisfies the heap invariant, when `n ≤ xs.length`. -/
 theorem heap_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
-    Heap (heapify n xs).1 := by
+    CartesianTree.HeapOrdered (heapify n xs).1 := by
   cases h : heapify n xs with
   | mk t ys =>
       have hc := heapify_correct n xs hn t ys h
@@ -369,7 +370,9 @@ theorem mset_heapify {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
 /-- Step-counting sift-down (Sorting version; see header). The extra
     fourth equation (`Node Leaf x₁ r₁, a, Leaf -> 1`) totalises an input
     left uncovered by the other equations; it is Braun-impossible unless
-    `r₁ = Leaf`, where the second equation (`= 2`) takes precedence. -/
+    `r₁ = Leaf`, where the second equation (`= 2`) takes precedence. The
+    fifth equation (`Node (Node …) …, a, Leaf -> 1`) totalises the
+    remaining Braun-impossible gap. -/
 def tSiftDown : BinaryTree α → α → BinaryTree α → ℕ
   | Leaf, _, _ => 1
   | Node Leaf _ Leaf, _, Leaf => 2
@@ -640,18 +643,21 @@ theorem mset_mergeHeaps_sort (l r : BinaryTree α) :
       rw [m2, m3]
       ac_rfl
 
-/-- Merging two heaps yields a heap: `Heap (mergeHeaps l r)` when `Heap l` and `Heap r`, with no
-    `braun` hypothesis. -/
-theorem mergeHeaps_heap {l r : BinaryTree α} (hl : Heap l) (hr : Heap r) :
-    Heap (mergeHeaps l r) := by
+/-- Merging two heaps yields a heap:
+    `CartesianTree.HeapOrdered (mergeHeaps l r)` when
+    `CartesianTree.HeapOrdered l` and `CartesianTree.HeapOrdered r`, with
+    no `braun` hypothesis. -/
+theorem mergeHeaps_heap {l r : BinaryTree α} (hl : CartesianTree.HeapOrdered l)
+    (hr : CartesianTree.HeapOrdered r) :
+    CartesianTree.HeapOrdered (mergeHeaps l r) := by
   induction l, r using mergeHeaps.induct with
   | case1 r => simpa [mergeHeaps] using hr
   | case2 l => simpa [mergeHeaps] using hl
   | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      have hhl : Heap (Node l₁ a₁ r₁) := hl
+      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
       rw [heap_node] at hhl
       obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hih : Heap (mergeHeaps l₁ r₁) := ih hhl1 hhr1
+      have hih : CartesianTree.HeapOrdered (mergeHeaps l₁ r₁) := ih hhl1 hhr1
       have hmerge : mergeHeaps (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
           = Node (mergeHeaps l₁ r₁) a₁ (Node l₂ a₂ r₂) := by
         simp [mergeHeaps, hle]
@@ -671,13 +677,13 @@ theorem mergeHeaps_heap {l r : BinaryTree α} (hl : Heap l) (hr : Heap r) :
       · intro y hy
         exact le_trans hle (heap_root_le hr y hy)
   | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      have hhl : Heap (Node l₁ a₁ r₁) := hl
+      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
       rw [heap_node] at hhl
       obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hhr : Heap (Node l₂ a₂ r₂) := hr
+      have hhr : CartesianTree.HeapOrdered (Node l₂ a₂ r₂) := hr
       rw [heap_node] at hhr
       obtain ⟨_, _, hhr1, hhr2⟩ := hhr
-      have hih : Heap (mergeHeaps l₂ r₂) := ih hhr1 hhr2
+      have hih : CartesianTree.HeapOrdered (mergeHeaps l₂ r₂) := ih hhr1 hhr2
       have hmerge : mergeHeaps (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
           = Node (Node l₁ a₁ r₁) a₂ (mergeHeaps l₂ r₂) := by
         simp [mergeHeaps, hle]
@@ -766,9 +772,10 @@ theorem mset_listOfA : ∀ (t : BinaryTree α), ((listOfA t : List α) : Multise
           ac_rfl
 
 /-- Extraction by repeated merging produces a sorted list:
-    `List.Pairwise (· ≤ ·) (listOfA t)` when `Heap t`, with no `braun`
+    `List.Pairwise (· ≤ ·) (listOfA t)` when `CartesianTree.HeapOrdered t`, with no `braun`
     hypothesis, by strong induction on `numNodes t`. -/
-theorem sorted_listOfA : ∀ (t : BinaryTree α), Heap t → List.Pairwise (· ≤ ·) (listOfA t) := by
+theorem sorted_listOfA : ∀ (t : BinaryTree α), CartesianTree.HeapOrdered t →
+    List.Pairwise (· ≤ ·) (listOfA t) := by
   intro t
   induction h : numNodes t using Nat.strong_induction_on generalizing t with
   | _ m ih =>
@@ -776,7 +783,7 @@ theorem sorted_listOfA : ∀ (t : BinaryTree α), Heap t → List.Pairwise (· �
       | nil => intro _; simp [listOfA]
       | node a l r =>
           intro ht
-          have htNode : Heap (Node l a r) := ht
+          have htNode : CartesianTree.HeapOrdered (Node l a r) := ht
           rw [heap_node] at ht
           obtain ⟨_, _, htl, htr⟩ := ht
           rw [listOfA_node]
@@ -864,7 +871,7 @@ theorem tMergeHeaps_height (l r : BinaryTree α) :
 
 /-- Step-count bound for extraction by merging, proved by strong
     induction on `numNodes t`: if `height t ≤ n` then `tListOfA t ≤ 2 * n * numNodes t`,
-    for every `t`, with no `braun` / `Heap` hypothesis. It is the bound
+    for every `t`, with no `braun` / `CartesianTree.HeapOrdered` hypothesis. It is the bound
     itself, not an induction principle; `tListOfA_bound` instantiates it
     at `n = height t`. -/
 theorem tListOfA_induct : ∀ (t : BinaryTree α) (n : ℕ),
@@ -1060,9 +1067,9 @@ theorem set_listOfB : ∀ (t : BinaryTree α), braun t →
               exact Multiset.count_pos.mpr hy_mset
 
 /-- Extraction by repeated deletion produces a sorted list:
-    `List.Pairwise (· ≤ ·) (listOfB' t)` when `braun t` and `Heap t`,
+    `List.Pairwise (· ≤ ·) (listOfB' t)` when `braun t` and `CartesianTree.HeapOrdered t`,
     by strong induction on `numNodes t`. -/
-theorem sorted_listOfB : ∀ (t : BinaryTree α), braun t → Heap t →
+theorem sorted_listOfB : ∀ (t : BinaryTree α), braun t → CartesianTree.HeapOrdered t →
     List.Pairwise (· ≤ ·) (listOfB' t) := by
   intro t
   induction h : numNodes t using Nat.strong_induction_on generalizing t with
@@ -1072,7 +1079,7 @@ theorem sorted_listOfB : ∀ (t : BinaryTree α), braun t → Heap t →
       | node a l r =>
           intro hb ht
           rw [listOfB'_node hb]
-          have htNode : Heap (Node l a r) := ht
+          have htNode : CartesianTree.HeapOrdered (Node l a r) := ht
           have hlt : numNodes (delMin (Node l a r)) < m := by
             have hsz := size_delMin (t := Node l a r) hb
             have : numNodes (Node l a r) = m := h
@@ -1177,7 +1184,7 @@ theorem tListOfB'_node {l : BinaryTree α} {a : α} {r : BinaryTree α}
 
 omit [LinearOrder α] in
 /-- Step-count bound for `tDelLeft`: `tDelLeft t ≤ 2 * height t` for non-empty `t`, with no
-    `braun` / `Heap` hypothesis. -/
+    `braun` / `CartesianTree.HeapOrdered` hypothesis. -/
 theorem tDelLeft_bound {t : BinaryTree α} (ht : t ≠ Leaf) :
     tDelLeft t ≤ 2 * height t := by
   induction t with
