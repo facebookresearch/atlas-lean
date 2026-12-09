@@ -22,7 +22,9 @@ namespace WantedExt.Physics
 
 open scoped Matrix Matrix.Norms.Elementwise
 
-/-- The hat map `ω ↦ !![0, -ω 2, ω 1; ω 2, 0, -ω 0; -ω 1, ω 0, 0]` is a real linear
+/-- **The hat map identifies the cross product with the matrix commutator on so(3).**
+
+The hat map `ω ↦ !![0, -ω 2, ω 1; ω 2, 0, -ω 0; -ω 1, ω 0, 0]` is a real linear
 bijection onto `so(3) = {A | Aᵀ = -A}`. It acts by `hat ω *ᵥ x = ω ⨯₃ x` and identifies
 the cross product with the matrix commutator `comm A B = A * B - B * A`, including the cyclic
 nested-commutator Jacobi identity. With `normSq ω = ∑ i, ω i ^ 2`, the Euclidean squared norm,
@@ -34,9 +36,11 @@ Curves are represented by ambient real matrix-valued functions that are `C¹` an
 curve on `(-ε, ε)` through the identity has `deriv R 0 ∈ so(3)`. On any open time domain, both
 `deriv R t * (R t)ᵀ` and `(R t)ᵀ * deriv R t` belong to `so(3)` at every time in the domain.
 
-Sources: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
 Cambridge University Press, 2017, Section 3.2.2, Propositions 3.8 and 3.9, pp. 76–79,
-https://doi.org/10.1017/9781316661239; R. M. Murray, Z. Li and S. S. Sastry,
+https://doi.org/10.1017/9781316661239.
+
+Source: R. M. Murray, Z. Li and S. S. Sastry,
 *A Mathematical Introduction to Robotic Manipulation*, CRC Press, 1994, Chapter 2,
 Sections 2.2.1–2.2.2, Lemmas 2.1 and 2.3, and Section 2.4.1, Lemma 2.12, pp. 23–28 and 51–52,
 https://doi.org/10.1201/9781315136370. -/
