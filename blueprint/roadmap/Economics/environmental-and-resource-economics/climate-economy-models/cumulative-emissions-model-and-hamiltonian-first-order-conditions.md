@@ -14,11 +14,7 @@ $$
 \dot S = E, \qquad \dot T = \varepsilon(\zeta S - T), \qquad \dot{\hat k} = \hat q - \hat c - (\delta + n + g)\hat k.
 $$
 
-Consumption per capita is $c = \hat c\, e^{gt}$, and welfare is $\int_0^\infty e^{(n - \rho)t}\, c^{1-\eta}/(1 - \eta)\, dt$. Since $c^{1-\eta} = \hat c^{1-\eta} e^{(1-\eta)gt}$, the integrand equals $e^{-rt}\, \hat c^{1-\eta}/(1-\eta)$ with
-
-$$
-r = \rho - n + (\eta - 1)g.
-$$
+Write $r = \rho - n + (\eta - 1)g$.
 
 **Hamiltonian.** With multipliers $\lambda_S$, $\lambda_T$ and $\lambda_{\hat k}$, written so that $\lambda_S$ and $\lambda_T$ are the prices of a reduction in $S$ and in $T$, the current-value Hamiltonian is
 
@@ -32,7 +28,7 @@ $$
 \frac{\partial H}{\partial \hat c} = 0, \qquad \frac{\partial H}{\partial E} = 0, \qquad \dot\lambda_S = r\lambda_S + \frac{\partial H}{\partial S}, \qquad \dot\lambda_T = r\lambda_T + \frac{\partial H}{\partial T}, \qquad \dot\lambda_{\hat k} = r\lambda_{\hat k} - \frac{\partial H}{\partial \hat k},
 $$
 
-the signs of the first two costate equations reflecting that $\lambda_S$ and $\lambda_T$ enter $H$ with a minus sign. The source calls these conditions necessary for a maximum. This page uses them only as hypotheses and makes no claim that a path satisfying them exists, is optimal, or that optimal paths satisfy them.
+the signs of the first two costate equations reflecting that $\lambda_S$ and $\lambda_T$ enter $H$ with a minus sign. This page uses them only as hypotheses and makes no claim that a path satisfying them exists, is optimal, or that optimal paths satisfy them.
 
 **Theorem.** On an interval where the first-order conditions hold, with $\hat q$ evaluated along the path:
 
@@ -81,16 +77,6 @@ and substituting $r = \rho - n + (\eta - 1)g$ gives
 $$
 \partial\hat q/\partial\hat k - \delta = \eta\,\dot{\hat c}/\hat c + \rho + \eta g.
 $$
-
-Part 1 is the source's statement that the social cost of carbon equals the marginal abatement cost, and part 4 is the Ramsey rule.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

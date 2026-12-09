@@ -17,6 +17,7 @@ Abstract reduction systems, confluence and termination, reduction and simplifica
 - [Simplification orderings contain the embedding](simplification-orderings-contain-the-embedding.md)
 - [Kruskal's tree theorem](kruskal-s-tree-theorem.md)
 - [Simplification orderings over a finite signature are well-founded](dershowitz-s-theorem-on-simplification-orderings.md)
+- [Lpo Data](lpo-data.md)
 - [Lexicographic path ordering](lexicographic-path-ordering.md)
 - [Variable condition for the lexicographic path ordering](lpo-variable-condition.md)
 - [The lexicographic path ordering is a simplification ordering](lpo-is-a-simplification-ordering.md)
