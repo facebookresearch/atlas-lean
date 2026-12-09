@@ -39,10 +39,11 @@ envy-free up to one good, Pareto optimal and group strategyproof
   `IsParetoOptimal` apply to them. `IsMaxNashWelfareTie v A` says that `A` is a maximum Nash
   welfare allocation whose value vector is greatest in `Lex (ι → ℝ)` among those of all maximum
   Nash welfare allocations.
-* The source's Theorem 5 (Appendix B) shows why the goods that no agent values stay unallocated:
-  no deterministic rule can always return a maximum Nash welfare allocation, always allocate all
-  goods and be strategyproof, already for two agents and six goods, since an agent can gain by
-  hiding that it values some goods.
+* The source's Theorem 5 (Appendix B, in the numbering of arXiv:2007.06073v2, the version read)
+  shows why the goods that no agent values stay unallocated: no deterministic rule can always
+  return a maximum Nash welfare allocation, always allocate all goods and be strategyproof,
+  already for two agents and six goods, since an agent can gain by hiding that it values some
+  goods.
 * With binary valuations, a maximum Nash welfare allocation of the valued goods gives every good to
   an agent who values it (`heldByLikers_of_isMaxNashWelfare`), so an agent's value is the number
   of its goods. In the graph of such an allocation, `i → j` when `i` values a good of `j`
