@@ -1,24 +1,40 @@
 # Zimm–Bragg model of the helix–coil transition
 
-The Zimm–Bragg model treats a chain of $n$ segments, each helical or coil, weighting a configuration by $s^{n_H}\sigma^{\nu_H}$ for $n_H$ helical segments in $\nu_H$ helical stretches; its partition function is $q(n)=(1\;0)\,M^n\,(1\;1)^{\mathsf T}$ with the transfer matrix $M=\begin{pmatrix}1&\sigma s\\1&s\end{pmatrix}$.
+The Zimm–Bragg model treats a finite chain of $n$ segments, each in a coil ($C$) or helical ($H$) state, assigning statistical weight $s^{n_H}\sigma^{\nu_H}$ to a configuration with $n_H$ helical segments arranged in $\nu_H$ maximal helical stretches, with transfer matrix $M = \begin{pmatrix} 1 & \sigma s \\ 1 & s \end{pmatrix}$.
 
-**Definition.** A configuration of a chain of $n\ge1$ segments is a word in $\{C,H\}^n$ (coil or helix). For a configuration let $n_H$ be its number of $H$ segments and $\nu_H$ its number of maximal runs of consecutive $H$ (helical stretches). At temperature $T>0$ the propagation weight $s>0$ and the nucleation weight $\sigma>0$ are
+**Definition.** Fix a chain length $n \ge 1$ and positive parameters $s > 0$ (helical propagation weight) and $\sigma > 0$ (helical nucleation weight). A **configuration** is a word $w = (w_1, \dots, w_n) \in \{C, H\}^n$. Define:
 
-$$s=e^{-\Delta g_{HC}/k_BT}=e^{-\Delta G_{HC}/RT},\qquad \sigma=e^{-\Delta g_{\mathrm{nuc}}/k_BT}=e^{-\Delta G_{\mathrm{nuc}}/RT},$$
+1. its **helical segment count**
 
-with molecular free energies $\Delta g$ (per segment for propagation, per stretch for nucleation) paired with $k_B$, or the corresponding molar free energies $\Delta G$ paired with $R$. The statistical weight of a configuration is $s^{n_H}\sigma^{\nu_H}$ (the all-coil chain has weight $1$), the conformational partition function is the sum of the weights of all $2^n$ configurations, and the fractional helicity is
+    $$
+    n_H(w) = \big|\{j \in \{1, \dots, n\} : w_j = H\}\big|;
+    $$
 
-$$q(n)=\sum_{\text{configurations}}s^{n_H}\sigma^{\nu_H},\qquad \theta_H=\frac{\langle n_H\rangle}{n}=\frac{s}{n}\,\frac{\partial\ln q}{\partial s}\Big|_{\sigma\ \text{fixed}}.$$
+2. its **number of maximal helical stretches** (runs of consecutive $H$ segments)
 
-**Transfer-matrix form.** With states ordered $(C,H)$ and $M_{ab}$ the weight of appending a segment in state $b$ after one in state $a$ (the chain is preceded by a virtual coil segment),
+    $$
+    \nu_H(w) = \big|\{j \in \{1, \dots, n\} : w_j = H \text{ and } (j = 1 \text{ or } w_{j-1} = C)\}\big|.
+    $$
 
-$$M=\begin{pmatrix}1&\sigma s\\1&s\end{pmatrix},\qquad q(n)=\begin{pmatrix}1&0\end{pmatrix}M^{n}\begin{pmatrix}1\\1\end{pmatrix}.$$
+The **statistical weight** of $w$ is $s^{n_H(w)} \sigma^{\nu_H(w)}$ (so the all-coil configuration $C^n$ has weight $1$). The **conformational partition function** is the polynomial in $s$ and $\sigma$
 
-For $\sigma=1$ the segments are independent, $q(n)=(1+s)^n$ and $\theta_H=s/(1+s)$. The physically cooperative regime is $0<\sigma<1$ (a nucleation penalty, typically $\sigma\ll1$) with $s$ near $1$; $\sigma>1$ is algebraically allowed but does not describe nucleation-limited helix formation.
+$$
+q(n; s, \sigma) = \sum_{w \in \{C, H\}^n} s^{n_H(w)} \sigma^{\nu_H(w)},
+$$
 
-## Context
+and the **fractional helicity** is the ensemble mean of $n_H / n$:
 
-Graduate biophysics. The model explains why helix formation in polypeptides and the melting of long DNA sharpen with chain length: nucleating a helical stretch is costly ($\sigma\ll1$) while extending it is cheap. Seelig and Seelig apply a Zimm–Bragg-type cooperative multistate model to protein unfolding.
+$$
+\theta_H(n; s, \sigma) = \frac{\langle n_H \rangle}{n} = \frac{1}{n\,q(n; s, \sigma)} \sum_{w \in \{C, H\}^n} n_H(w)\,s^{n_H(w)}\sigma^{\nu_H(w)} = \frac{s}{n}\,\frac{\partial \ln q(n; s, \sigma)}{\partial s},
+$$
+
+with $\sigma$ held fixed in the derivative. With states ordered $(C, H)$, the **Zimm–Bragg transfer matrix** is
+
+$$
+M(s, \sigma) = \begin{pmatrix} 1 & \sigma s \\ 1 & s \end{pmatrix},
+$$
+
+where $M_{ab}$ is the weight factor for appending a segment in state $b$ after a segment in state $a$ (with a virtual initial coil preceding site $1$). In the thermodynamic parameterization at temperature $T > 0$, $s = e^{-\Delta G_{HC}/(R T)}$ and $\sigma = e^{-\Delta G_{\mathrm{nuc}}/(R T)}$ (equivalently with molecular free energies and $k_B T$).
 
 ## Depends on
 
@@ -28,13 +44,8 @@ Graduate biophysics. The model explains why helix formation in polypeptides and 
 
 - [Mean occupancy as a logarithmic derivative of the binding polynomial](../cooperativity-and-allostery/mean-occupancy-as-logarithmic-derivative.md)
 
-## Expansion
-
-The helicity formula is the logarithmic-derivative identity applied to $q$ as a polynomial in $s$ with coefficients depending on the fixed $\sigma$. The transfer-matrix identity is proved by induction on $n$: the row vector $(1\;0)M^{k}$ has entries equal to the total weight of length-$k$ configurations ending in $C$ and in $H$, because appending $H$ after $C$ (or after the virtual initial coil) opens a new stretch (factor $\sigma s$), appending $H$ after $H$ extends one (factor $s$), and appending $C$ costs $1$; each stretch thus receives exactly one factor $\sigma$. The independent case follows from the binomial theorem. Both identities were also checked by brute-force enumeration for small $n$.
-
-Remaining decomposition before the page can be marked ready: (i) the induction for the transfer-matrix identity written as a lemma; (ii) the counting of maximal runs ($\nu_H$) defined combinatorially, without the source's truncation formula for the maximal number of stretches, which is not needed.
-
 ## Sources
 
-- A. Tokmakoff, *Concepts in Biophysical Chemistry*, LibreTexts, Section 18.1 "Helix–Coil Transition" (read at [chem.libretexts.org](https://chem.libretexts.org/Bookshelves/Biological_Chemistry/Concepts_in_Biophysical_Chemistry_%28Tokmakoff%29/05:_Cooperativity/18:_Cooperativity/18.01:_HelixCoil_Transition)), subsections "Non-cooperative Model" ($q=(1+s)^n$, $\theta_H=s/(1+s)$), "Cooperative Zimm–Bragg Model" (weights $s^{n_H}\sigma^{\nu_H}$ with $k_BT$ in the exponents) and "Multiple stretches" (transfer matrix $\mathbf M$).
-- J. Seelig and A. Seelig, "Protein unfolding—thermodynamic perspectives and unfolding models", *International Journal of Molecular Sciences* 24(6) (2023), 5457, [www.mdpi.com](https://www.mdpi.com/1422-0067/24/6/5457); open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC10049513/) (abstract and keywords: Zimm–Bragg theory applied to protein unfolding; context only).
+- J. Seelig and A. Seelig, "Protein Unfolding—Thermodynamic Perspectives and Unfolding Models", *International Journal of Molecular Sciences* 24(6) (2023), 5457, <https://doi.org/10.3390/ijms24065457> (PMC10049513): section "2.2.2. Statistical-Mechanical Models", part (c), Eq. (29) (Zimm–Bragg transfer matrix and open-boundary partition function).
+- J. Schreck and J.-M. Yuan, "Statistical Mechanical Treatments of Protein Amyloid Formation", *International Journal of Molecular Sciences* 14(9) (2013), 17420–17452, <https://doi.org/10.3390/ijms140917420> (PMC3794734): section "3.1. Partition Function for Helix-Coil Transitions in Proteins", Table 1 and Eqs. (2)–(3) (nearest-neighbor pair weights $cc, hc \mapsto 1$, $ch \mapsto \sigma s$, $hh \mapsto s$, and transfer matrix), and section "3.2. Thermodynamic Properties of Proteins", Eq. (6) (helicity logarithmic derivative normalized by chain length $N_H = n$).
+- A. Tokmakoff, *Concepts in Biophysical Chemistry* (graduate lecture notes, page modified 2025-02-11), Section 18.1 "Helix–Coil Transition" (<https://chem.libretexts.org/Bookshelves/Biological_Chemistry/Concepts_in_Biophysical_Chemistry_%28Tokmakoff%29/05:_Cooperativity/18:_Cooperativity/18.01:_HelixCoil_Transition>): subsections "Cooperative Zimm–Bragg Model" (weights $s^{n_H}\sigma^{\nu_H}$) and "Multiple stretches" (transfer matrix $M$ in $(C, H)$ order and helicity formula).

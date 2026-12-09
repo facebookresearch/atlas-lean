@@ -30,14 +30,6 @@ $d_{SK}(0)\in[0,1]$. The displayed equation specifies the gate's initial-value
 problem and the algebraic quantities specify its outputs. It does not specify the separate single-cell current or
 calcium-dynamics models.
 
-## Scope
-
-The source also discusses ICC modulation, which is not included in this definition.
-
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - O. N. Athavale, R. Avci, A. R. Clark, M. R. Di Natale, X. Wang, J. B. Furness, Z. Liu, L. K. Cheng, P. Du, "Neural regulation of slow waves and phasic contractions in the distal stomach: a mathematical model", *Journal of Neural Engineering* 20(6), 066040, published open-access version, sections 2.2–2.4, Eqs. (1)–(2), (5)–(6), (9) and (16)–(20), <https://doi.org/10.1088/1741-2552/ad1610>.

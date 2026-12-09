@@ -102,10 +102,15 @@ private lemma tendsto_classicalQuinticScalar {x : ℝ} (hx : x ∈ Ioc 0 1) :
 
 variable {m n r : ℕ}
 
-/-- With $p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with
-positive singular values in $(0,1]$ converges to the canonical polar factor. See *The Polar
-Express*, arXiv:2505.16932v5, §1.2, for the polynomial. Monotone convergence on $(0,1]$
-follows from $p(x)-x=x(1-x^2)(7-3x^2)/8$ and $p'(x)=15(1-x^2)^2/8$. -/
+-- Monotone convergence on $(0,1]$ follows from $p(x)-x=x(1-x^2)(7-3x^2)/8$ and
+-- $p'(x)=15(1-x^2)^2/8$.
+/-- **Convergence of the classical quintic iteration to the polar factor.** With
+$p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with positive singular
+values in $(0,1]$ converges to the canonical polar factor.
+
+Source: N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express: Optimal Matrix Sign
+Methods and Their Application to the Muon Algorithm*, ICLR 2026, §1.2, for the polynomial (also
+arXiv:2505.16932v5, §1.2). -/
 public theorem tendsto_polarClassicalQuintic_iterate (X : Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hX : X = U * diagonal s * Vᵀ)
