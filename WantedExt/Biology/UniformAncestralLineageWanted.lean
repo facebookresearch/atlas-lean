@@ -78,7 +78,7 @@ abbrev Lineage := (j : ℕ) × (Fin j → ReproductionEvent)
 /-- The ancestral event sequence of a specified terminal vertex. -/
 def vertexLineage (u : BranchingNoise) (a : List ℕ) : Lineage :=
   let h := ancestralEvents u a
-  ⟨h.length, fun i => h[i]⟩
+  ⟨h.length, fun i => h.get i⟩
 
 /-- Uniform sampling among extant vertices. Each vertex, including vertices with identical
 event sequences, contributes weight `1 / population T u`; extinction gives the zero measure. -/
