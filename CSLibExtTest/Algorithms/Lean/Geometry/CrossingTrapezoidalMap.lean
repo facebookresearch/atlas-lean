@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import CSLibExt.Algorithms.Lean.Geometry.CrossingTrapezoidalMap
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -65,6 +67,34 @@ example : ((0, 1 / 4) : Pt) ∉ verticalExtension ∅ (0, 3 / 4) := by
 -- A crossing in the interior is a launch point of the union of walls, not just an event.
 example : ((1 / 2, 1 / 2) : Pt) ∈ walls pair :=
   mem_walls_of_event midpoint_event (by norm_num)
+
+-- Below the crossing neither stroke can block the vertical ray: at x = 1/2 both have y = 1/2.
+private theorem lower_wall {y : ℝ} (hy : y ∈ Icc (0 : ℝ) (1 / 2)) :
+    ((1 / 2, y) : Pt) ∈ walls pair := by
+  classical
+  unfold walls
+  refine mem_iUnion₂.mpr ⟨_, midpoint_event, ?_⟩
+  refine ⟨⟨by norm_num, hy.1, hy.2.trans (by norm_num)⟩, rfl, ?_⟩
+  rintro ⟨z, hz, h⟩
+  change z ∈ Ioo (min (1 / 2 : ℝ) y) (max (1 / 2 : ℝ) y) at hz
+  rw [min_eq_right hy.2, max_eq_left hy.2] at hz
+  rcases h with hx | hx | rfl | rfl | ⟨s, hs, hseg⟩
+  · norm_num at hx
+  · norm_num at hx
+  · linarith [hy.1, hz.1]
+  · linarith [hz.2]
+  · obtain ⟨a, b, _, _, hab, he⟩ := hseg
+    have hx := congrArg Prod.fst he
+    have hz' := congrArg Prod.snd he
+    simp only [pair, Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with rfl | rfl <;> norm_num [rising, falling] at hx hz' <;> linarith [hz.2]
+
+-- An interior point of the wall is not just its launch point.
+example : ((1 / 2, 1 / 4) : Pt) ∈ walls pair := lower_wall (by norm_num)
+
+-- The wall meets the bottom edge away from every input endpoint and every corner.
+example : ((1 / 2, 0) : Pt) ∈ (trapezoidalMap pair).vertices :=
+  Or.inr ⟨lower_wall (by norm_num), Or.inr (Or.inl rfl)⟩
 
 -- With no input there are no walls, and the map has exactly the four corners as vertices.
 example : walls (∅ : Finset Seg) = ∅ := by simp [walls]
