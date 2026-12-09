@@ -117,9 +117,10 @@ noncomputable def augBackStep {d : ℕ}
     (δc : AugState d) : AugState d :=
   (ContinuousLinearMap.adjoint (fderiv ℝ M x) δc.1 + δc.2 • ∇ ell x, δc.2)
 
-/-- Backward pass through the first `n` augmented layers, starting from
-an output cotangent: apply the layer steps from the last layer to the
-first. -/
+/-- **Backward pass through the augmented layers.** Backward pass through the first $n$ augmented
+layers for input $x$, starting from an output cotangent: apply the backward steps of layers
+$n-1, \dots, 0$ in turn, the step of layer $k$ at the forward activation $x_k$, where $x_0 = x$ and
+$x_{k+1} = M_k(x_k)$; for $n = 0$ the cotangent is returned unchanged. -/
 noncomputable def augBack {d : ℕ}
     (M : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (ell : ℕ → EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -168,8 +169,10 @@ theorem augForward_snd {d : ℕ}
         Finset.sum_range_succ]
       ring
 
-/-- Total cost through the augmented pass equals `b x` plus all stage
-losses plus the final loss. -/
+/-- **Total cost through the augmented forward pass.** For every $n$, the final readout after $n$
+augmented layers, started from the lifted input $(x, b(x))$, equals
+$b(x) + \sum_{k<n} \ell_k(x_k) + \ell_N(x_n)$, where $x_0 = x$, $x_{k+1} = M_k(x_k)$ is the physical
+trajectory. -/
 theorem aug_totalCost_eq {d : ℕ}
     (M : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (ell : ℕ → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -192,14 +195,15 @@ theorem grad_add {d : ℕ} (f g : EuclideanSpace ℝ (Fin d) → ℝ)
   rw [inner_gradient_left, hfg, add_apply, inner_add_left, ← inner_gradient_left,
     ← inner_gradient_left]
 
-/-- Finite-horizon adjoint via augmented-state backpropagation (CORRECTED):
-the gradient of the total cost at `x` is the backward pass (the `δ`
-recursion through the augmented layers, starting from the cotangent
-`(∇ ellN (x_n), 1)` of the final readout) PLUS the lift pullback, the
-initial-cost gradient `∇ b x`. The lift `(x ↦ (x, b x))` contributes
-`∇ b x` because the accumulator cotangent is `1`. No inner-product
-structure on the augmented product is used. Differentiability is
-required only at the forward activations (and at `x` for the lift). -/
+/-- **Adjoint method by augmented-state backpropagation.** Finite-horizon adjoint method by
+augmented-state backpropagation. Let $M_k$ be the layer maps on $\mathbb{R}^d$, $\ell_k$ the stage
+losses, $b$ an initial cost, $\ell_N$ a final loss, and $x_0 = x$, $x_{k+1} = M_k(x_k)$ the
+trajectory. Assume that $M_k$ and $\ell_k$ are differentiable at $x_k$ for every $k < n$, that $b$
+is differentiable at $x$, and that $\ell_N$ is differentiable at $x_n$. Then the gradient at $x$ of
+the total cost $b(x) + \sum_{k < n} \ell_k(x_k) + \ell_N(x_n)$ equals the physical component of the
+backward pass through the $n$ augmented layers, started from the cotangent $(\nabla \ell_N(x_n), 1)$
+of the final readout, plus the gradient $\nabla b(x)$ contributed by the lift $x \mapsto (x, b(x))$.
+No inner-product structure on the augmented product space is used. -/
 theorem aug_gradient_eq_backward {d : ℕ}
     (M : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (ell : ℕ → EuclideanSpace ℝ (Fin d) → ℝ)
