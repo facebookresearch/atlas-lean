@@ -134,18 +134,26 @@ theorem basePullbackPushoutHom_mk_val
       (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).hom z)).val =
       ((e.pushoutQuotientMk φ).hom (z.fst.val.1, z.snd), z.fst.val.2) := by
   rw [basePullbackPushoutHom, pushoutDesc_mk]
-  have hframe : (((e.pushout φ).basePullback f).framingInclusion z.snd).val =
-      (e.pushoutInr φ z.snd, 0) := by
-    change (((e.pushout φ).basePullback f).kerIso.symm z.snd).val.val = _
-    rw [basePullback_kerIso_symm_val, pushout_kerIso_symm_val]
-  change ((e.basePullbackPushoutInl f φ).hom z.fst).val +
-      (((e.pushout φ).basePullback f).framingInclusion z.snd).val = _
+  change TrivSqZeroExt ↥(e.basePullback f).E
+    ((ModuleCat.restrictScalars f.hom.toRingHom).obj N).carrier at z
+  let a : ↥(e.basePullbackRing f) := z.fst
+  let n' : ((ModuleCat.restrictScalars f.hom.toRingHom).obj N).carrier := z.snd
+  let n : N.carrier := n'
+  change ((e.basePullbackPushoutInl f φ).hom a).val +
+      (((e.pushout φ).basePullback f).framingInclusion n').val =
+    ((e.pushoutQuotientMk φ).hom (a.val.1, n), a.val.2)
+  have hframe : (((e.pushout φ).basePullback f).framingInclusion n').val =
+      (e.pushoutInr φ n, 0) := by
+    change (((e.pushout φ).basePullback f).kerIso.symm n').val.val = _
+    rw [basePullback_kerIso_symm_val]
+    change (((e.pushout φ).kerIso.symm n).val, (0 : S')) = (e.pushoutInr φ n, 0)
+    rw [pushout_kerIso_symm_val]
   rw [basePullbackPushoutInl_val, hframe]
   apply Prod.ext
-  · change (e.pushoutInl φ).hom z.fst.val.1 + e.pushoutInr φ z.snd =
-      (e.pushoutQuotientMk φ).hom (z.fst.val.1, z.snd)
-    exact (e.pushoutQuotientMk_eq_inl_add_inr φ (z.fst.val.1, z.snd)).symm
-  · exact add_zero z.fst.val.2
+  · change (e.pushoutInl φ).hom a.val.1 + e.pushoutInr φ n =
+      (e.pushoutQuotientMk φ).hom (a.val.1, n)
+    exact (e.pushoutQuotientMk_eq_inl_add_inr φ (a.val.1, n)).symm
+  · exact add_zero a.val.2
 
 /-- Base pullback commutes with arbitrary coefficient pushout as a framed isomorphism.
 The inverse is the explicit quotient map; invertibility is earned by `Hom.iso`. -/
