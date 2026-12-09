@@ -1,6 +1,7 @@
 # Propositional proof complexity
 
 - [Cook–Reckhow propositional proof systems](cookreckhow-propositional-proof-systems.md)
+- [Formula](formula.md)
 - [Cook–Reckhow proof systems for a language](proof-systems-for-a-language.md)
 - [The language of encoded propositional tautologies](encoded-language-of-propositional-tautologies.md)
 - [Polynomial bounds on proof length in symbols](polynomial-bounds-on-proof-word-length.md)

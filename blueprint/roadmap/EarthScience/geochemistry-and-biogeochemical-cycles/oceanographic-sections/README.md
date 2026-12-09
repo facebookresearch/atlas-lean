@@ -12,3 +12,9 @@ A bottle can tell us how much dissolved material was present when it closed. To 
 ## Why these four readings?
 
 [Oregon State's 2025–26 Oceanography BS/HBS catalog](https://catalog.oregonstate.edu/archives/2025-2026/college-departments/earth-ocean-atmospheric-sciences/oceanography-bs-hbs/oceanography-bs-hbs.pdf), p. 1, distinguishes physical (OC 298), chemical (350), biological (202 and 340) and geological oceanography (360), alongside field courses (295 and 296) and data analysis (301). The [University of Washington's BS Oceanography course sequence](https://www.ocean.washington.edu/story/Bachelor+of+Science+Degree+-+Oceanography+Courses) starts with interactions among the four sciences (OCEAN 200); OCEAN 210 includes water-mass identification and budgets. Its chemical, geological, physical and biological courses feed into field-experiment design and cruise-data interpretation (443 and 444). The order above is a route through one shared problem, not either university's degree plan.
+
+- [Salinity by mass](salinity-by-mass.md)
+
+- [Salinity-inferred fraction of source water B](salinity-fraction-b.md)
+
+- [Two-endmember salinity fractions and tracer residual](salinity-two-endmember-tracer-residual.md)

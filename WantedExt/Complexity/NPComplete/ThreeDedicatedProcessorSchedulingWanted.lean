@@ -24,8 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingDefs
 
 @[expose] public section
 
@@ -61,32 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the tasks, each with its length and its list of required processors, and the
-bound `K`. -/
-abbrev ThreeDedicatedProcessorSchedulingInstance := List (ℕ × List ℕ) × ℕ
-
-/-- Well-formedness of an instance: every task has a positive length and a nonempty set of
-required processors, listed without repetitions, all below `3`; and `0 < K`. -/
-def WellFormed (i : ThreeDedicatedProcessorSchedulingInstance) : Prop :=
-  (∀ t ∈ i.1, 0 < t.1 ∧ t.2 ≠ [] ∧ t.2.Nodup ∧ ∀ k ∈ t.2, k < 3) ∧ 0 < i.2
-
-/-- There are start times `s` with makespan at most `K` such that any two different tasks with a
-common required processor are processed in disjoint time intervals. -/
-def ThreeDedicatedProcessorSchedulingFeasible (i : ThreeDedicatedProcessorSchedulingInstance) :
-    Prop :=
-  ∃ s : Fin i.1.length → ℕ, (∀ j, s j + (i.1.get j).1 ≤ i.2) ∧
-    ∀ j j', j ≠ j' → (∃ k ∈ (i.1.get j).2, k ∈ (i.1.get j').2) →
-      s j + (i.1.get j).1 ≤ s j' ∨ s j' + (i.1.get j').1 ≤ s j
-
-open Classical in
-/-- 3-DEDICATED PROCESSOR SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def threeDedicatedProcessorSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeDedicatedProcessorSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeDedicatedProcessorSchedulingFeasible i)
-  | none => false
 
 /-- **3-DEDICATED PROCESSOR SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
