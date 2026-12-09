@@ -26,26 +26,36 @@ length at most `d`, the empty path included, be realized.
 
 ## Main definitions
 
-* `IsVCLAddress`, `IsVCLTree`, `HasVCLTree`, `hasInfiniteVCLTree`: VCL trees.
-* `IsKVCLTree`, `HasKVCLTree`, `vclDimension`: `k`-VCL trees and the VCL dimension.
+* `IsVCLTree`, `hasInfiniteVCLTree`: VCL trees and infinite VCL trees, with the auxiliary
+  `IsVCLAddress` (the addresses of the nodes) and `HasVCLTree` (a VCL tree of a given depth exists).
+* `IsKVCLTree`, `vclDimension`: `k`-VCL trees and the VCL dimension, with the auxiliary
+  `HasKVCLTree` (a shattered `k`-VCL tree of a given depth exists).
 
 ## Main results
 
-* `HasVCLTree.exists_setShatters`: a node at level `n` of a VCL tree carries `n + 1` points
-  shattered by `H`; so a class of finite VC dimension has no infinite VCL tree
-  (`not_hasInfiniteVCLTree_of_hasFiniteVCDim`).
-* `HasKVCLTree.exists_setShatters` and `vclDimension_le_vcDim`: the root of a `k`-VCL tree carries
-  `k` shattered points, so the VCL dimension is at most the VC dimension.
-* `HasKVCLTree.of_le` and `le_vclDimension_iff`: shattered infinite `k`-VCL trees pass to smaller
-  `k`, so the VCL dimension is the largest such `k` (`vclDimension_eq_zero_iff`,
-  `vclDimension_eq_top_iff`).
+* `not_hasInfiniteVCLTree_of_hasFiniteVCDim`: a class of finite VC dimension has no infinite VCL
+  tree.
+* `vclDimension_le_vcDim`: the VCL dimension is at most the VC dimension.
+* `le_vclDimension_iff`: the VCL dimension is the largest `k` for which the class shatters an
+  infinite `k`-VCL tree.
 * `hasKVCLTree_one_iff`: `1`-VCL trees are the Littlestone trees.
-* `HasVCLTree.hasLittlestoneTree` and `hasInfiniteLittlestoneTree_of_hasInfiniteVCLTree`: a VCL
-  tree gives a Littlestone tree of the same depth.
-* `hasKVCLTree_of_hasInfiniteVCLTree` and `vclDimension_eq_top_of_hasInfiniteVCLTree`: an infinite
-  VCL tree gives infinite `k`-VCL trees for every `k`, so its class has infinite VCL dimension.
+* `hasInfiniteLittlestoneTree_of_hasInfiniteVCLTree`: an infinite VCL tree gives an infinite
+  Littlestone tree.
 * `hasInfiniteVCLTree_univ`: the class of all concepts on an infinite domain has an infinite VCL
   tree.
+
+## Supporting lemmas
+
+* `IsVCLTree.injective_and_setShatters`, `HasVCLTree.exists_setShatters`: a node at level `n` of a
+  VCL tree carries `n + 1` points shattered by the class.
+* `IsKVCLTree.injective_and_setShatters`, `HasKVCLTree.exists_setShatters`: the root of a `k`-VCL
+  tree carries `k` shattered points.
+* `HasKVCLTree.mono`, `HasKVCLTree.of_le`: shattered `k`-VCL trees pass to smaller depths and to
+  smaller `k`; `vclDimension_eq_zero_iff`, `vclDimension_eq_top_iff`: the other two clauses of the
+  definition of the VCL dimension.
+* `HasVCLTree.hasLittlestoneTree`: a VCL tree gives a Littlestone tree of the same depth.
+* `hasKVCLTree_of_hasInfiniteVCLTree`, `vclDimension_eq_top_of_hasInfiniteVCLTree`: an infinite
+  VCL tree gives infinite `k`-VCL trees for every `k`, so its class has infinite VCL dimension.
 
 ## Implementation notes
 
@@ -78,19 +88,15 @@ variable {X : Type*}
 
 /-! ### VCL trees -/
 
-/-- **Addresses of the nodes of a VCL tree.** A list `u = (u_0, …, u_{k-1})` of binary words is the
-address of a node at level `k` of a VCL tree when, for every `i < k`, the word `u_i` has length
-`i + 1`: the edge from a node at level `i` to one of its children is labelled by a binary word of
-length `i + 1`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
-Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): Definition 1.8, p. 6,
-which indexes the nodes at level `k` by `{0,1}^1 × ⋯ × {0,1}^k`. -/
+-- The addresses of the nodes at level `k` of a VCL tree: lists of `k` binary words, the `i`-th of
+-- length `i + 1` (Definition 1.8 of Bousquet, Hanneke, Moran, van Handel and Yehudayoff indexes
+-- the nodes at level `k` by `{0,1}^1 × ⋯ × {0,1}^k`).
 def IsVCLAddress (u : List (List Bool)) : Prop :=
   ∀ (i : ℕ) (hi : i < u.length), (u[i]'hi).length = i + 1
 
 /-- **VCL trees.** Let `H` be a class of Boolean concepts on `X` and `d ≤ ∞`. A VCL tree of depth
-`d` for `H` assigns to each node at level `k < d`, with address `u` (`IsVCLAddress`), a tuple
+`d` for `H` assigns to each node at level `k < d`, addressed by the list `u = (u_0, …, u_{k-1})` of
+the labels of the edges from the root to it, `u_i` a binary word of length `i + 1`, a tuple
 `x_u = (x_u^0, …, x_u^k)` of `k + 1` points of `X`, such that every path from the root of length at
 most `d` is realized by a concept of `H`: for every list of labels `y = (y_0, …, y_{m-1})` with
 `y_k` a binary word of length `k + 1` and `m ≤ d`, there is `h ∈ H` with `h(x_u^i) = (y_k)_i` for
@@ -114,11 +120,7 @@ def IsVCLTree (H : ConceptClass X Bool) (d : ℕ∞)
         (y[k.val])[i.val]'(lt_of_lt_of_eq i.isLt (by
           rw [List.length_take_of_le (Nat.le_of_lt k.isLt), hy k.val k.isLt]))
 
-/-- **Existence of a VCL tree.** The class `H` admits a VCL tree of depth `d`, including `d = ∞`:
-some labelling of the nodes satisfies `IsVCLTree`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
-Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): Definition 1.8, p. 6. -/
+-- The class admits a VCL tree of depth `d`, including `d = ⊤`.
 def HasVCLTree (H : ConceptClass X Bool) (d : ℕ∞) : Prop :=
   ∃ x, IsVCLTree H d x
 
@@ -141,11 +143,11 @@ of `H`: for every list `y = (y_0, …, y_{t-1})` of labels in `{0,1}^k` with `t 
 with `h(x_u^j) = (y_s)_j` for every `s < t` and `j < k`, where `u = (y_0, …, y_{s-1})`. The empty
 path is included, so the condition also asks that `H` be nonempty.
 
-Source: introduced here, for the shattered `d`-VCL trees of depth `ℓ` of O. Bousquet, S. Hanneke,
-S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained Distribution-Dependent Learning
-Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version read): Definitions 2.9 and 2.11,
-pp. 10–11, which are stated there with nodes at the levels `0, …, ℓ` and for the paths of lengths
-`1 ≤ t ≤ ℓ`. -/
+Source: introduced here, for the `d`-VCL trees of depth `ℓ` that a class shatters, whose nodes carry
+`d` points (here `k`) and whose depth is `ℓ` (here `d`), of O. Bousquet, S. Hanneke, S. Moran, J.
+Shafer and I. Tolstikhin, *Fine-Grained Distribution-Dependent Learning Curves*, COLT 2023,
+numbering of arXiv:2208.14615v2 (the version read): Definitions 2.9 and 2.11, pp. 10–11, which are
+stated there with nodes at the levels `0, …, ℓ` and for the paths of lengths `1 ≤ t ≤ ℓ`. -/
 def IsKVCLTree (H : ConceptClass X Bool) (k : ℕ) (d : ℕ∞)
     (x : {u : List (Fin k → Bool) // (u.length : ℕ∞) < d} → Fin k → X) : Prop :=
   ∀ (y : List (Fin k → Bool)) (hy : (y.length : ℕ∞) ≤ d), ∃ h ∈ H, ∀ (s : Fin y.length) (j : Fin k),
@@ -153,24 +155,19 @@ def IsKVCLTree (H : ConceptClass X Bool) (k : ℕ) (d : ℕ∞)
       rw [List.length_take_of_le (Nat.le_of_lt s.isLt)]
       exact lt_of_lt_of_le (by exact_mod_cast s.isLt) hy⟩ j) = y[s.val] j
 
-/-- **Existence of a `k`-VCL tree.** The class `H` shatters a `k`-VCL tree of depth `d`, including
-`d = ∞`: some labelling of the nodes satisfies `IsKVCLTree`.
-
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definitions 2.9 and 2.11, pp. 10–11. -/
+-- The class shatters a `k`-VCL tree of depth `d`, including `d = ⊤`.
 def HasKVCLTree (H : ConceptClass X Bool) (k : ℕ) (d : ℕ∞) : Prop :=
   ∃ x, IsKVCLTree H k d x
 
 /-- **The VCL dimension.** The Vapnik–Chervonenkis–Littlestone dimension of a class `H` of Boolean
-concepts is the supremum, in the extended natural numbers, of the `k` such that `H` shatters an
-infinite `k`-VCL tree; it is `0` when there is no such `k`. It is the largest such `k` when these
-`k` are bounded and `∞` otherwise (`le_vclDimension_iff`, `vclDimension_eq_zero_iff`,
-`vclDimension_eq_top_iff`).
+concepts is the supremum, in the extended natural numbers, of the natural numbers `k` such that `H`
+shatters an infinite `k`-VCL tree; it is `0` when there is no such `k`.
 
-Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
-Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Definition 2.14, p. 11. -/
+Source: introduced here, for the VCL dimension of O. Bousquet, S. Hanneke, S. Moran, J. Shafer and
+I. Tolstikhin, *Fine-Grained Distribution-Dependent Learning Curves*, COLT 2023, numbering of
+arXiv:2208.14615v2 (the version read): Definition 2.14, p. 11, which defines `VCL(H)` as the largest
+`d ≥ 0` such that `H` shatters an infinite `d`-VCL tree, as `0` if `H` shatters no infinite `1`-VCL
+tree, and as `∞` if `H` shatters infinite `d`-VCL trees for `d` arbitrarily large. -/
 noncomputable def vclDimension (H : ConceptClass X Bool) : ℕ∞ :=
   sSup {d : ℕ∞ | ∃ k : ℕ, d = k ∧ HasKVCLTree H k ⊤}
 
@@ -350,7 +347,8 @@ points shattered by `H`.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, J. Shafer and I. Tolstikhin, *Fine-Grained
 Distribution-Dependent Learning Curves*, COLT 2023, numbering of arXiv:2208.14615v2 (the version
-read): Section 1.1, p. 4, which states `VCL(H) ≤ VC(H)` for every class of finite VC dimension. -/
+read): Section 1.1, p. 4, which states `VCL(H) ≤ VC(H)` for every class of finite VC dimension;
+derived here: the proof. -/
 theorem vclDimension_le_vcDim {H : ConceptClass X Bool} (hH : HasFiniteVCDim H) :
     vclDimension H ≤ vcDim H := by
   refine sSup_le fun d ⟨k, hd, hk⟩ => ?_
@@ -499,7 +497,8 @@ theorem HasVCLTree.hasLittlestoneTree {H : ConceptClass X Bool} {d : ℕ∞} (hT
 with an infinite VCL tree has an infinite Littlestone tree.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of Universal
-Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): Section 5.1, p. 26. -/
+Learning*, STOC 2021, numbering of arXiv:2011.04483v1 (the version read): Section 5.1, p. 26;
+derived here: the proof. -/
 theorem hasInfiniteLittlestoneTree_of_hasInfiniteVCLTree {H : ConceptClass X Bool}
     (hT : hasInfiniteVCLTree H) : hasInfiniteLittlestoneTree H :=
   HasVCLTree.hasLittlestoneTree hT
