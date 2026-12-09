@@ -8,19 +8,27 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.IndSheafPushforwardModels
+public import MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 import Mathlib.CategoryTheory.Limits.Indization.Category
 import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Mathlib.Topology.Sheaves.Functors
+import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
 
 /-!
-# Additivity of the actual ind-sheaf proper direct image
+# Additivity of the actual ind-sheaf proper direct image and inverse image
 
 The prescribed compact-Yoneda left Kan extension of compact-support pushforward
-is additive.
+is additive. The same argument applies to inverse image: its compact-generator
+functor consists of the compact-sheaf inclusion, ordinary sheaf pullback, and
+the embedding of ordinary sheaves given by restricted Yoneda.
 
-Source: D'Agnolo--Kashiwara1311.2374v2, Sections2.2/3.2/3.3;
-Kashiwara--Schapira, Ind-sheaves.
+## References
+
+* Andrea D’Agnolo and Masaki Kashiwara, *Riemann-Hilbert correspondence for holonomic D-modules*,
+  Publications Mathématiques de l'IHÉS 123 (2016), pp. 69–197, §§2.2 and 3.2–3.3.
+* Masaki Kashiwara and Pierre Schapira, *Ind-sheaves*, Astérisque 271 (2001), Chapter 4.
+* Masaki Kashiwara and Pierre Schapira, *Categories and Sheaves*, Springer (2006), Chapter 6.
 -/
 
 set_option autoImplicit false
@@ -29,7 +37,7 @@ set_option backward.isDefEq.respectTransparency.instanceSearchTypes false
 set_option backward.isDefEq.respectTransparency.types false
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.IndSheafSourceRequests
+namespace MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
@@ -104,6 +112,58 @@ private theorem pointwiseAdditive {C B H : Type*}
       α.app c ≫ G.map φ ≫ (G.map a + G.map b)
     simpa only [Preadditive.comp_add, ← G.map_comp] using
       extensionUnit_map_add L F G α c (φ ≫ a) (φ ≫ b)
+
+open _root_.Opposite
+open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
+open MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
+
+/-- **Restricted Yoneda comparison.** Including an ordinary sheaf's ind-realization
+into presheaves gives the ordinary Yoneda presheaf restricted to compact sheaves. -/
+def ordinaryToIndCompInclusion (k : Type) [Field k] (X : TopCat.{0})
+    (S : OrdinaryIndSource k X) :
+    ordinaryToInd k X S ⋙ Ind.inclusion (CompactSheaf k X) ≅
+      yoneda ⋙ (Functor.whiskeringLeft (CompactSheaf k X)ᵒᵖ (OrdinarySheaf k X)ᵒᵖ Type).obj
+        (compactAsOrdinary k X).op :=
+  Functor.isoWhiskerLeft (ObjectProperty.lift _ _ _)
+    (Functor.isoWhiskerRight (Ind.equivalence (CompactSheaf k X)).counitIso (ObjectProperty.ι _))
+
+section
+
+local instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
+    [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive
+
+/-- **Additivity of the ordinary embedding.** For a compact-sheaf source over a field $k$ and
+ordinary Ind realization data $S$, the embedding of ordinary sheaves preserves morphism sums. -/
+theorem ordinaryToInd_additive (k : Type) [Field k] (X : TopCat.{0})
+    [CompactSheafSource k X] (S : OrdinaryIndSource k X) : (ordinaryToInd k X S).Additive := by
+  have : PreservesFiniteLimits (ordinaryToInd k X S ⋙ Ind.inclusion (CompactSheaf k X)) :=
+    preservesFiniteLimits_of_natIso (ordinaryToIndCompInclusion k X S).symm
+  have : PreservesFiniteLimits (ordinaryToInd k X S) :=
+    preservesFiniteLimits_of_reflects_of_preserves _ (Ind.inclusion (CompactSheaf k X))
+  exact preservesFiniteLimits_le_additiveFunctor _ _ _ inferInstance
+
+/-- The same actual inverse-image extension is additive. -/
+theorem actual_ind_inverse_image_additive (k : Type) [Field k] (X Y : TopCat.{0})
+    [CompactSheafSource k X] [CompactSheafSource k Y]
+    (f : X ⟶ Y) (S : OrdinaryIndSource k X) (D : IndInverseImageSource k f S) :
+    (indInverseImage k f S D).Additive := by
+  let := indPointwise (inverseImageGenerators k f S)
+  let := inverseImageGenerators_additive k f S (ordinaryToInd_additive k X S)
+  have := indInverseImage_isLeftKanExtension k f S D
+  exact pointwiseAdditive Ind.yoneda (inverseImageGenerators k f S)
+    (indInverseImage k f S D) (inverseImageGeneratorUnit k f S D)
+    (Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension _ _)
+
+end
+
+end MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
+
+namespace WantedExt.AlgebraicGeometry.IndSheafSourceRequests
+
+open _root_.CategoryTheory _root_.CategoryTheory.Limits
+open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
+open MathlibExt.AlgebraicGeometry.IndSheafPushforwardModels
+open MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 
 /-- The native compact-generator extension has its ordinary additive structure. -/
 theorem actual_ind_proper_image_additive (k : Type) [Field k]

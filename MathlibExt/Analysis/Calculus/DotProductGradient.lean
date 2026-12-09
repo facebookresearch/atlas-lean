@@ -25,7 +25,7 @@ with a gradient `g` represented by the continuous linear functional `dotL g : v 
 transfers the result to Mathlib's gradient API on `EuclideanSpace ℝ ι`.
 
 * `dotL`, `dotL_apply`, `hasFDerivAt_dotProduct`: the functional `v ↦ v ⬝ᵥ x` and the derivative
-  of a linear form.
+  of a linear form; `hasDerivWithinAt_dotProduct`: the derivative of `τ ↦ v ⬝ᵥ x τ` along a curve.
 * `hasGradientAt_ofLp`: a Fréchet derivative `dotL g` at `z` is the gradient `g` of the
   corresponding function on `EuclideanSpace ℝ ι` (`HasGradientAt`).
 * `hasDerivAt_line_of_hasFDerivAt`: the directional derivative along `t ↦ z + t • v` is `v ⬝ᵥ g`.
@@ -53,6 +53,22 @@ theorem hasFDerivAt_dotProduct (x w : ι → ℝ) : HasFDerivAt (fun w => w ⬝�
   convert (dotL x).hasFDerivAt (x := w) using 1
   funext v
   simp
+
+/-- **Derivative of the dot product with a fixed vector along a curve.** Let $\iota$ be a finite
+type, $v \in \mathbb{R}^\iota$, $s \subseteq \mathbb{R}$ and $t \in \mathbb{R}$. If
+$x : \mathbb{R} \to \mathbb{R}^\iota$ has derivative $x'$ within $s$ at $t$, then
+$\tau \mapsto v \cdot x(\tau)$ has derivative $v \cdot x'$ within $s$ at $t$.
+
+Source: derived here. -/
+theorem hasDerivWithinAt_dotProduct {x : ℝ → ι → ℝ} {x' : ι → ℝ} {s : Set ℝ} {t : ℝ}
+    (v : ι → ℝ) (hx : HasDerivWithinAt x x' s t) :
+    HasDerivWithinAt (fun τ => v ⬝ᵥ x τ) (v ⬝ᵥ x') s t := by
+  have h := (hasFDerivAt_dotProduct v (x t)).comp_hasDerivWithinAt t hx
+  rw [dotL_apply] at h
+  convert h using 1
+  · ext τ
+    simp [dotProduct_comm]
+  · rw [dotProduct_comm]
 
 /-- **A Fréchet derivative given by a dot product is a gradient.** Let $\iota$ be a finite type,
 let $f : \mathbb{R}^\iota \to \mathbb{R}$ and $g, z \in \mathbb{R}^\iota$, and suppose that, for the

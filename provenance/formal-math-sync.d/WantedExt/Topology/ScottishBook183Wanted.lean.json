@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/ScottishBook183Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3e65bf8da32a82e664e3d196d65b6133775b1a1f8784b7dd4b32ecb06b46a066", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "d0b125f880e31d5d2b99babe075167f3962894d755323ac950f76e499336bcde"}
+  ]
+}

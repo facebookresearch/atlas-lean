@@ -1,6 +1,8 @@
-# Superposition calculus
+# The ordered superposition inference relation
 
-Work with clauses over a signature $\Sigma$ whose only predicate is equality and which contains at least one constant symbol (a fresh constant is added otherwise), so that the set $T_\Sigma(\emptyset)$ of ground terms is nonempty and every clause has ground instances; all ground instances, Herbrand-style term algebras and term-generated models in this chapter are taken over $\Sigma$. A clause is a finite multiset of literals $s \approx t$ and $s \not\approx t$, with $\approx$ symmetric and variables implicitly universally quantified. The premises of an inference are first replaced by variants with pairwise disjoint variables, also when both premises of a superposition inference are copies of one clause. The inference rules are:
+Fix a ranked first-order signature $\Sigma$ with at least one constant. Equality is the only predicate and is interpreted as identity. Clauses are finite multisets of positive and negative equations between finite terms, with variables universally quantified. The constant ensures a nonempty ground term algebra; this is a convention for the chapter. Write the rules modulo symmetry of equality. For an inference with two premises, choose copies with disjoint variable sets, including for two copies of the same clause. The displayed conclusion uses the common substitution on both premises.
+
+The inference rules are:
 
 - **Positive superposition:** from $D' \vee t \approx t'$ and $C' \vee s[u] \approx s'$ derive $(D' \vee C' \vee s[t'] \approx s')\sigma$;
 - **Negative superposition:** from $D' \vee t \approx t'$ and $C' \vee s[u] \not\approx s'$ derive $(D' \vee C' \vee s[t'] \not\approx s')\sigma$;
@@ -9,16 +11,19 @@ Work with clauses over a signature $\Sigma$ whose only predicate is equality and
 
 where in the superposition rules $\sigma$ is a most general unifier of $t$ and $u$ and $u$ is not a variable.
 
-Without the constant, ground instances may not exist: over a signature with only a unary function symbol, the clause $x \not\approx x$ is unsatisfiable but has no ground instance, so every notion defined through ground instances would hold vacuously for it.
-
-Let $\succ$ be a [reduction ordering](../term-rewriting/reduction-ordering.md) that is total on ground terms. A positive literal $s \approx t$ is assigned the multiset $\{s, t\}$ and a negative literal $s \not\approx t$ the multiset $\{s, s, t, t\}$; literals are compared by the multiset extension $\succ_L$ of $\succ$ on these multisets, and clauses by the multiset extension $\succ_C$ of $\succ_L$. An inference is performed only if, after applying the unifier to the premises: in superposition inferences the left premise is not greater than or equal to the right one; the last displayed literal of each premise is maximal in it, and strictly maximal for positive literals in superposition inferences; and in these literals the left-hand side is neither smaller than nor equal to the right-hand side, except in equality resolution.
+Fix a reduction ordering on terms that is total on ground terms. Represent a positive equation by the multiset of its two sides and a negative equation by two copies of each side. The multiset extension orders literals by these multisets; its next multiset extension gives the clause ordering. Check eligibility **after** applying the displayed most general unifier. In a superposition inference the left premise must not be greater than or equal to the right one. The last displayed literal of each premise must be maximal: no other occurrence is greater. For a positive last literal in a superposition inference it must be strictly maximal: no other occurrence is greater or equal. Except in equality resolution, the left side of each such literal must not be smaller than or equal to its right side. These are restrictions on inference instances, not conclusions about satisfiability.
 
 ## Depends on
 
+- [Ranked first-order terms](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 - [Reduction ordering](../term-rewriting/reduction-ordering.md)
+- [Multiset extension of an ordering](../term-rewriting/termination/multiset-extension-of-an-ordering.md)
 - [Most general unifier](../first-order-unification/is-mgu.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+
+## Proof depends on
+
+None. This page defines the object or relation above.
 
 ## Sources
 
-- U. Waldmann, *Automated Reasoning II*, lecture notes, Max Planck Institute for Informatics, summer semester 2024, <https://rg1-teaching.mpi-inf.mpg.de/autrea2-ss24/notes-current.pdf>, Section 3.3, inference rules, orderings and ordering restrictions, pp. 52–53.
+- U. Waldmann, [*Automated Reasoning II*](https://rg1-teaching.mpi-inf.mpg.de/autrea2-ss24/notes-current.pdf), summer term 2024, §3.2, p. 49 (symmetry convention), §3.3, pp. 52–53 (the four schemata, the two multiset orderings and their restrictions). The nonempty ground signature and fresh premise variables are conventions of this presentation.

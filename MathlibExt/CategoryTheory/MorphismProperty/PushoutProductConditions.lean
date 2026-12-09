@@ -12,10 +12,14 @@ public import Mathlib.CategoryTheory.LiftingProperties.PushoutProduct
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 
 /-!
-# Property-level pushout-product and pullback-Hom conditions
+# Pushout-product and pullback-Hom conditions on morphism properties
 
-The unchanged source classes and lifting-adjunction proof are independent
-of cartesian tensor and belong to the generic morphism-property owner.
+In a closed monoidal category with pushouts and pullbacks, `PushoutProductLe P Q R` states
+that the pushout-product of a `P`-map and a `Q`-map belongs to `R`. The dual
+`PullbackHomLe P Q R` states that the pullback-Hom of a `P`-map against a `Q`-map belongs to `R`.
+
+The tensor–Hom lifting adjunction identifies `P □ Q ≤ R.llp` with `P ⋔ R ≤ Q.rlp`.
+See Hovey, *Model Categories*, Lemma 4.2.2.
 -/
 
 @[expose] public section
@@ -33,19 +37,20 @@ variable {C : Type u} [Category.{v} C]
 variable [HasPushouts C] [HasPullbacks C]
 variable [MonoidalCategory C] [MonoidalClosed C]
 
-/-- The pushout-product of a P-map and a Q-map is an R-map. -/
+/-- Every pushout-product of a morphism in `P` and a morphism in `Q` belongs to `R`. -/
 def PushoutProductLe (P Q R : MorphismProperty C) : Prop :=
   ∀ ⦃A B K L : C⦄ (i : A ⟶ B) (j : K ⟶ L),
     P i → Q j → R ((Arrow.mk i □ Arrow.mk j).hom)
 
-/-- The pullback-Hom of a P-map against a Q-map is an R-map. -/
+/-- Every pullback-Hom of a morphism in `P` against a morphism in `Q` belongs to `R`. -/
 def PullbackHomLe (P Q R : MorphismProperty C) : Prop :=
   ∀ ⦃A B X Y : C⦄ (i : A ⟶ B) (p : X ⟶ Y),
     P i → Q p →
       R (((Opposite.op (Arrow.mk i)) ⋔ Arrow.mk p).hom)
 
-/-- The pushout-product condition against a left orthogonal is equivalent to
-the corresponding pullback-Hom condition against a right orthogonal. -/
+/-- In a closed monoidal category with pushouts and pullbacks, every `P □ Q` map has the left
+lifting property against `R` if and only if every `P ⋔ R` map has the right lifting property
+against `Q` (Hovey, Lemma 4.2.2). -/
 theorem pushoutProduct_le_llp_iff_pullbackHom_le_rlp
     (P Q R : MorphismProperty C) :
     PushoutProductLe P Q R.llp ↔ PullbackHomLe P R Q.rlp := by

@@ -28,7 +28,8 @@ namespace MathlibExt.GraphTheory.BalancedSubgraphLogDensityErdosProblem803Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #803, https://www.erdosproblems.com/803 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007041 (`EP-803`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007041 (`EP-803`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `D`-balanced is `MathlibExt`'s `SimpleGraph.IsBalanced` applied to the subgraph as a graph on its
 vertex set; subgraphs need not be induced. The constants `D` and `c` come before `m`, as 'absolute'

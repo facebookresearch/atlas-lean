@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -276,8 +276,8 @@ private theorem relIndex_mapGL_aux (Γ : Subgroup SL(2, ℤ)) :
   rw [← Subgroup.index_comap, Subgroup.comap_map_eq_self_of_injective
     Matrix.SpecialLinearGroup.mapGL_injective]
 
-/-- **Sturm bound for `Γ₀(N)`.** A modular form on `Γ₀(N)` of weight `k`
-whose `q`-expansion coefficients vanish for every
+/-- **Sturm bound for `Γ₀(N)`.** For `N ≥ 1`, a modular form on `Γ₀(N)` of
+weight `k` whose `q`-expansion coefficients vanish for every
 `n ≤ (k * (Γ₀ N).index).toNat / 12` is zero. For negative `k` the bound is
 `0`, so this requires the constant coefficient to vanish. -/
 public theorem ModularForm.sturm_bound_Gamma0 (N : ℕ) [NeZero N] {k : ℤ}

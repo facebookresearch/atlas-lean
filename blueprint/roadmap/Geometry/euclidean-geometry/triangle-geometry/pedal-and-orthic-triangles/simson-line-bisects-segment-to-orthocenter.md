@@ -1,0 +1,11 @@
+# The Simson line bisects the segment to the orthocenter
+
+Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Euclidean affine space, so that $ABC$ is a nondegenerate triangle. Write $|XY|$ for the distance between points $X$ and $Y$, $\angle XYZ \in [0, \pi]$ for the unoriented angle at $Y$ between distinct points $X \ne Y \ne Z$, and $a = |BC|$, $b = |CA|$, $c = |AB|$ for the side lengths. Let $\Gamma$ be the circumcircle and $H$ the orthocenter, the common point of the three altitudes. For a point $P$ of $\Gamma$, let $X$, $Y$, $Z$ be the orthogonal projections of $P$ to the lines $BC$, $CA$ and $AB$. Then $X$, $Y$, $Z$ and the midpoint $(P + H)/2$ of the segment $PH$ lie on one line, the Simson line of $P$, and $(P + H)/2$ lies on the nine-point circle of the triangle.
+
+Both conclusions also apply when $P$ is a vertex, even if $P=H$.
+
+## Sources
+
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §327, p. 207, https://archive.org/details/bwb_P9-AFM-481.
+- Paul Yiu, *Introduction to the Geometry of the Triangle*, lecture notes, Florida Atlantic University, version 13.0411, April 2013, §5.3, Exercise 2, p. 67, https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf.
+- Wikipedia, *Simson line*, revision 1371079326, section on properties, https://en.wikipedia.org/w/index.php?title=Simson_line&oldid=1371079326.

@@ -21,6 +21,10 @@ right-tensor transport. Their Quillen proofs require the selected
 pushout-product laws and a cofibrant tensor factor. No unit witness is used.
 The right-tensor Hom correspondence, unit and counit retain the original
 braiding and closed evaluation maps.
+
+## References
+
+* M. Hovey, *Model Categories*, Remark 4.2.3.
 -/
 
 @[expose] public section
@@ -40,14 +44,15 @@ section ClosedAdjunction
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
   [BraidedCategory C] [MonoidalClosed C]
 
-/-- The actual right tensor adjunction, obtained from the specified closed
-adjunction through the specified braiding. Its right adjoint is unchanged. -/
+/-- In a braided closed monoidal category, transport the left tensor adjunction through the
+given braiding to `tensorRight K ⊣ ihom K`. This structural adjunction is defined for any
+`K`, before any model or cofibrancy condition. -/
 noncomputable def tensorRightIhomAdjunction (K : C) :
     tensorRight K ⊣ ihom K :=
   (ihom.adjunction K).ofNatIsoLeft (tensorLeftIsoTensorRight K)
 
-/-- The right tensor transpose is the original closed transpose after the
-literal braiding from left tensor to right tensor. -/
+/-- In a braided closed monoidal category, the transpose of `X ⊗ K ⟶ Y` is ordinary closed
+currying after the given map `(β_ K X).hom`; no model or cofibrancy hypothesis is used. -/
 @[simp, nolint simpNF] -- simpNF only sees `tensorRight` unfolding in the hom type
 theorem tensorRightIhomAdjunction_homEquiv_apply
     (K : C) {X Y : C} (f : X ⊗ K ⟶ Y) :
@@ -56,8 +61,8 @@ theorem tensorRightIhomAdjunction_homEquiv_apply
   rw [tensorRightIhomAdjunction, Adjunction.homEquiv_ofNatIsoLeft_apply]
   exact MonoidalClosed.homEquiv_apply_eq _
 
-/-- The inverse right tensor transpose uses the inverse of the same
-braiding and the original closed uncurrying map. -/
+/-- In a braided closed monoidal category, the inverse transpose of `X ⟶ ihom K Y` is `(β_ K
+X).inv` followed by ordinary closed uncurrying. -/
 @[simp, nolint simpNF] -- simpNF only sees `tensorRight` unfolding in the hom type
 theorem tensorRightIhomAdjunction_homEquiv_symm_apply
     (K : C) {X Y : C} (g : X ⟶ (ihom K).obj Y) :
@@ -83,20 +88,6 @@ theorem tensorRightIhomAdjunction_counit_app (K Y : C) :
       (β_ K ((ihom K).obj Y)).inv ≫ (ihom.ev K).app Y :=
   rfl
 
-/-- The right transpose preserves the original source-map action. -/
-theorem tensorRightIhomAdjunction_homEquiv_naturality_left
-    (K : C) {X X' Y : C} (a : X' ⟶ X) (f : X ⊗ K ⟶ Y) :
-    (tensorRightIhomAdjunction K).homEquiv X' Y ((a ▷ K) ≫ f) =
-      a ≫ (tensorRightIhomAdjunction K).homEquiv X Y f :=
-  (tensorRightIhomAdjunction K).homEquiv_naturality_left a f
-
-/-- The right transpose preserves the original target-map action. -/
-theorem tensorRightIhomAdjunction_homEquiv_naturality_right
-    (K : C) {X Y Y' : C} (f : X ⊗ K ⟶ Y) (b : Y ⟶ Y') :
-    (tensorRightIhomAdjunction K).homEquiv X Y' (f ≫ b) =
-      (tensorRightIhomAdjunction K).homEquiv X Y f ≫ (ihom K).map b :=
-  (tensorRightIhomAdjunction K).homEquiv_naturality_right f b
-
 end ClosedAdjunction
 
 namespace MonoidalPushoutProductAxiom
@@ -106,8 +97,9 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 variable (hPP : MonoidalPushoutProductAxiom C)
 include hPP
 
-/-- The original fixed-left closed tensor adjunction is Quillen from the
-pushout-product part of the axioms alone. -/
+/-- Under the pushout-product laws in a braided closed monoidal model-category setting,
+tensoring on the left by cofibrant `K` is left Quillen, with `ihom K` as right adjoint.
+Initial preservation follows from the tensor adjunctions; no unit witness is needed. -/
 theorem ihomAdjunction_isQuillenAdjunction
     (K : C) [IsCofibrant K] :
     (ihom.adjunction K).IsQuillenAdjunction where
@@ -115,8 +107,10 @@ theorem ihomAdjunction_isQuillenAdjunction
   preservesTrivialCofibrations :=
     fun _ _ i hi ↦ hPP.whiskerLeft_mem_trivialCofibrations K i hi
 
-/-- The original fixed-right tensor adjunction is Quillen. This proof uses
-the actual right initial-map pushout comparison and the left trivial law. -/
+/-- Under the pushout-product laws in a braided closed monoidal model-category setting,
+tensoring on the right by cofibrant `K` is left Quillen for the braided transported
+adjunction. Its proof uses the ordinary cofibration law, the left-trivial law and the
+horizontal initial-map comparison. -/
 theorem tensorRightIhomAdjunction_isQuillenAdjunction
     (K : C) [IsCofibrant K] :
     (tensorRightIhomAdjunction K).IsQuillenAdjunction where
@@ -124,8 +118,9 @@ theorem tensorRightIhomAdjunction_isQuillenAdjunction
   preservesTrivialCofibrations :=
     fun _ _ i hi ↦ hPP.whiskerRight_mem_trivialCofibrations i K hi
 
-/-- The internal Hom by a cofibrant object preserves actual fibrations,
-before the unit condition has been established. -/
+/-- Under the pushout-product laws in a braided closed monoidal model-category setting, internal
+Hom from cofibrant `K` preserves fibrations, as the right adjoint of the resulting left
+Quillen tensor functor. -/
 theorem ihom_mem_fibrations
     (K : C) [IsCofibrant K] {X Y : C} (p : X ⟶ Y)
     (hp : fibrations C p) : fibrations C ((ihom K).map p) := by
@@ -134,7 +129,8 @@ theorem ihom_mem_fibrations
   exact Adjunction.IsQuillenAdjunction.preservesFibrations
     (adj := ihom.adjunction K) p hp
 
-/-- The same internal-Hom functor preserves actual trivial fibrations. -/
+/-- Under the pushout-product laws in a braided closed monoidal model-category setting, internal
+Hom from cofibrant `K` preserves trivial fibrations. -/
 theorem ihom_mem_trivialFibrations
     (K : C) [IsCofibrant K] {X Y : C} (p : X ⟶ Y)
     (hp : trivialFibrations C p) : trivialFibrations C ((ihom K).map p) := by
@@ -143,8 +139,8 @@ theorem ihom_mem_trivialFibrations
   exact Adjunction.IsQuillenAdjunction.preservesTrivialFibrations
     (adj := ihom.adjunction K) p hp
 
-/-- Internal Hom from a cofibrant factor into a fibrant object is fibrant,
-for the actual selected model and closed structure. -/
+/-- For the pushout-product-compatible closed structure in the braided monoidal model-category
+setting, internal Hom from cofibrant `K` into fibrant `Y` is fibrant. -/
 theorem isFibrant_ihom_obj (K Y : C) [IsCofibrant K] [IsFibrant Y] :
     IsFibrant ((ihom K).obj Y) := by
   let _ : (ihom.adjunction K).IsQuillenAdjunction :=

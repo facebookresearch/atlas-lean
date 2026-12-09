@@ -125,37 +125,16 @@ private theorem numInt (x : ℝ) (hirr : Irrational x) (n : ℕ) :
 
 end alternatingSeries_contFract_twoStepPattern
 
-set_option linter.unusedVariables false in
-/-- **Alternating series with a two-step continued fraction pattern.** Let $(u_i)_{i \ge 0}$ be
-positive integers with $u_0 = 1$, and let $x$ be an irrational real number with
-$\sum_{i \ge 0} (-1)^i / u_i = x$. Write $x = [a_0; a_1, a_2, \dots]$ for its continued fraction
-expansion and $p_n / q_n = [a_0; a_1, \dots, a_n]$ for its convergents, with $q_0 = 1$ and
-$q_1 = a_1$. Suppose that for every $n \ge 0$ we have
-$\sum_{i=0}^{n} (-1)^i / u_i = p_{n+1} / q_{n+1}$, $u_{2n+1} \mid u_{2n+2}$ and
-$u_{2n+3} = \bigl(\prod_{j=0}^{n} u_{2j+2} / u_{2j+1}\bigr)^2 + u_{2n+2}$. Then
-(i) $u_n = q_n q_{n+1}$ for every $n \ge 0$, (ii) for every $n \ge 0$ there is a natural number
-$m$ with $a_{2n+3} = m \, q_{2n+1}$, and (iii) $a_{2n+2} = 1$ for every $n \ge 1$.
-
-Part (iii) is stated only for $n \ge 1$, because it can fail at $n = 0$: the continued fraction
-$[0; 1, 2, 1, 1, 4, 1, 32, 1, 1280, \dots]$, continued by $a_{2n+4} = 1$ and
-$a_{2n+3} = q_{2n+1}$, with $u_n = q_n q_{n+1}$ (here $q = 1, 1, 3, 4, 7, 32, 39, 1280, \dots$)
-satisfies every hypothesis and has $a_2 = 2$.
-
-Source: Khalil Ayadi, Chiheb Ben Bechir, and Maher Saadaoui, *Continued Fractions with
-Predictable Patterns and Transcendental Numbers*, Journal of Integer Sequences 28 (2025),
-Article 25.1.4, Theorem 4 (`jis-2025-25.1.4-thm-4`). -/
-public theorem alternatingSeries_contFract_twoStepPattern (x : ℝ) (hirr : Irrational x)
-    (u : ℕ → ℕ) (hu : ∀ i, 0 < u i) (hu₀ : u 0 = 1)
-    (hsum : HasSum (fun i : ℕ => (-1 : ℝ) ^ i / u i) x)
+-- Isolate the convergent identities that depend only on the alternating partial sums.
+private theorem alternatingConvergentData (x : ℝ) (hirr : Irrational x) (u : ℕ → ℕ)
+    (hu : ∀ n, 0 < u n) (hu₀ : u 0 = 1)
     (hconv : ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i / u i =
-      (GenContFract.of x).nums (n + 1) / (GenContFract.of x).dens (n + 1))
-    (hdvd : ∀ n : ℕ, u (2 * n + 1) ∣ u (2 * n + 2))
-    (hrec : ∀ n : ℕ, (u (2 * n + 3) : ℚ) =
-      (∏ j ∈ Finset.range (n + 1), (u (2 * j + 2) : ℚ) / u (2 * j + 1)) ^ 2 + u (2 * n + 2)) :
-    (∀ n : ℕ, (u n : ℝ) = (GenContFract.of x).dens n * (GenContFract.of x).dens (n + 1)) ∧
-      (∀ n : ℕ, ∃ m : ℕ, (GenContFract.of x).partDens.get? (2 * n + 2) =
-        some ((GenContFract.of x).dens (2 * n + 1) * m)) ∧
-      ∀ n : ℕ, 1 ≤ n → (GenContFract.of x).partDens.get? (2 * n + 1) = some 1 := by
+      (GenContFract.of x).nums (n + 1) / (GenContFract.of x).dens (n + 1)) :
+    ∃ Q A : ℕ → ℕ, (∀ n, 0 < Q n) ∧
+      (∀ n, (GenContFract.of x).dens n = (Q n : ℝ)) ∧
+      (∀ n, (GenContFract.of x).partDens.get? n = some (A n : ℝ)) ∧ Q 0 = 1 ∧ Q 1 = 1 ∧
+      (∀ n, Q (n + 2) = A (n + 1) * Q (n + 1) + Q n) ∧
+      (∀ n, Nat.Coprime (Q n) (Q (n + 1))) ∧ ∀ n, u n = Q n * Q (n + 1) := by
   have hnot := alternatingSeries_contFract_twoStepPattern.notTerminated x hirr
   have hstream := alternatingSeries_contFract_twoStepPattern.stream_some x hirr
   choose Q hQ using alternatingSeries_contFract_twoStepPattern.denNat x hirr
@@ -171,12 +150,6 @@ public theorem alternatingSeries_contFract_twoStepPattern (x : ℝ) (hirr : Irra
     rw [GenContFract.zeroth_den_eq_one] at h
     exact_mod_cast h.symm
   have hQposR : ∀ n, (0 : ℝ) < (Q n : ℝ) := fun n => by exact_mod_cast hQpos n
-  have hQmono : ∀ n, Q n ≤ Q (n + 1) := by
-    intro n
-    have h := GenContFract.of_den_mono (v := x) (n := n)
-    rw [hQeq n, hQeq (n + 1)] at h
-    exact_mod_cast h
-  have hQle : ∀ m n, m ≤ n → Q m ≤ Q n := fun _ _ h => monotone_nat_of_le_succ hQmono h
   -- The denominator recurrence, in natural numbers.
   have hdenRecNat : ∀ n, Q (n + 2) = A (n + 1) * Q (n + 1) + Q n := by
     intro n
@@ -312,10 +285,46 @@ public theorem alternatingSeries_contFract_twoStepPattern (x : ℝ) (hirr : Irra
     intro n
     have h := huR n
     exact_mod_cast h
-  have hprod : ∀ n : ℕ, (u n : ℝ) =
+  exact ⟨Q, A, hQpos, hQeq, hAeq, hQ0, hQ1, hdenRecNat, hcoprime, huQNat⟩
+
+set_option linter.unusedVariables false in
+/-- **Alternating series with a two-step continued fraction pattern.** Let $(u_i)_{i \ge 0}$ be
+positive integers with $u_0 = 1$, and let $x$ be an irrational real number with
+$\sum_{i \ge 0} (-1)^i / u_i = x$. Write $x = [a_0; a_1, a_2, \dots]$ for its continued fraction
+expansion and $p_n / q_n = [a_0; a_1, \dots, a_n]$ for its convergents, with $q_0 = 1$ and
+$q_1 = a_1$. Suppose that for every $n \ge 0$ we have
+$\sum_{i=0}^{n} (-1)^i / u_i = p_{n+1} / q_{n+1}$, $u_{2n+1} \mid u_{2n+2}$ and
+$u_{2n+3} = \bigl(\prod_{j=0}^{n} u_{2j+2} / u_{2j+1}\bigr)^2 + u_{2n+2}$. Then
+(i) $u_n = q_n q_{n+1}$ for every $n \ge 0$, (ii) for every $n \ge 0$ there is a natural number
+$m$ with $a_{2n+3} = m \, q_{2n+1}$, and (iii) $a_{2n+2} = 1$ for every $n \ge 1$.
+
+Part (iii) is stated only for $n \ge 1$, because it can fail at $n = 0$: the continued fraction
+$[0; 1, 2, 1, 1, 4, 1, 32, 1, 1280, \dots]$, continued by $a_{2n+4} = 1$ and
+$a_{2n+3} = q_{2n+1}$, with $u_n = q_n q_{n+1}$ (here $q = 1, 1, 3, 4, 7, 32, 39, 1280, \dots$)
+satisfies every hypothesis and has $a_2 = 2$.
+
+Source: Khalil Ayadi, Chiheb Ben Bechir, and Maher Saadaoui, *Continued Fractions with
+Predictable Patterns and Transcendental Numbers*, Journal of Integer Sequences 28 (2025),
+Article 25.1.4, Theorem 4 (`jis-2025-25.1.4-thm-4`). -/
+public theorem alternatingSeries_contFract_twoStepPattern (x : ℝ) (hirr : Irrational x)
+    (u : ℕ → ℕ) (hu : ∀ i, 0 < u i) (hu₀ : u 0 = 1)
+    (hsum : HasSum (fun i : ℕ => (-1 : ℝ) ^ i / u i) x)
+    (hconv : ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i / u i =
+      (GenContFract.of x).nums (n + 1) / (GenContFract.of x).dens (n + 1))
+    (hdvd : ∀ n : ℕ, u (2 * n + 1) ∣ u (2 * n + 2))
+    (hrec : ∀ n : ℕ, (u (2 * n + 3) : ℚ) =
+      (∏ j ∈ Finset.range (n + 1), (u (2 * j + 2) : ℚ) / u (2 * j + 1)) ^ 2 + u (2 * n + 2)) :
+    (∀ n : ℕ, (u n : ℝ) = (GenContFract.of x).dens n * (GenContFract.of x).dens (n + 1)) ∧
+      (∀ n : ℕ, ∃ m : ℕ, (GenContFract.of x).partDens.get? (2 * n + 2) =
+        some ((GenContFract.of x).dens (2 * n + 1) * m)) ∧
+      ∀ n : ℕ, 1 ≤ n → (GenContFract.of x).partDens.get? (2 * n + 1) = some 1 := by
+  obtain ⟨Q, A, hQpos, hQeq, hAeq, _, hQ1, hdenRecNat, hcoprime, huQNat⟩ :=
+    alternatingConvergentData x hirr u hu hu₀ hconv
+  have hQposR (n : ℕ) : (0 : ℝ) < Q n := by exact_mod_cast hQpos n
+  have huR (n : ℕ) : (u n : ℝ) = Q n * (Q (n + 1) : ℝ) := by exact_mod_cast huQNat n
+  have hprod (n : ℕ) : (u n : ℝ) =
       (GenContFract.of x).dens n * (GenContFract.of x).dens (n + 1) := by
-    intro n
-    rw [huR n, hQeq n, hQeq (n + 1)]
+    rw [huR, hQeq, hQeq]
   -- The telescoping product in the recurrence.
   have hprodReal : ∀ n, ∏ j ∈ Finset.range (n + 1),
       (u (2 * j + 2) : ℝ) / (u (2 * j + 1) : ℝ) = (Q (2 * n + 3) : ℝ) := by
@@ -411,5 +420,95 @@ public theorem alternatingSeries_contFract_twoStepPattern (x : ℝ) (hirr : Irra
     have e : 2 * (m + 1) + 1 = 2 * m + 3 := by ring
     rw [e, hAeq (2 * m + 3), hA3 m]
     simp
+
+-- In the reverse product, each quotient of adjacent terms cancels an intermediate
+-- convergent denominator. The last denominator is either Q₀ or Q₁, both one.
+private theorem reverseDenProduct (u Q : ℕ → ℕ) (hu : ∀ i, u i = Q i * Q (i + 1))
+    (hq : ∀ i, 0 < Q i) (hz : Q 0 = 1) (ho : Q 1 = 1) (r : ℕ) :
+    (∏ j ∈ Finset.range (r / 2 + 1), (u (r - 2 * j + 1) : ℚ) / u (r - 2 * j)) = Q (r + 2) := by
+  have ratio (i : ℕ) : (u (i + 1) : ℚ) / u i = (Q (i + 2) : ℚ) / Q i := by
+    rw [hu (i + 1), hu i]
+    push_cast
+    rw [mul_comm (Q i : ℚ)]
+    exact mul_div_mul_left _ _ (by exact_mod_cast (hq (i + 1)).ne')
+  induction r using Nat.twoStepInduction with
+  | zero => simpa [hz, Finset.prod_range_one] using ratio 0
+  | one => simpa [ho, Finset.prod_range_one] using ratio 1
+  | more r ih _ =>
+    rw [show (r + 2) / 2 + 1 = (r / 2 + 1) + 1 by omega, Finset.prod_range_succ']
+    simp only [show ∀ j, r + 2 - 2 * (j + 1) = r - 2 * j by intro j; omega,
+      Nat.mul_zero, Nat.sub_zero, ih, ratio (r + 2)]
+    field_simp [show (Q (r + 2) : ℚ) ≠ 0 by exact_mod_cast (hq _).ne']
+
+set_option linter.unusedVariables false in
+/-- **Alternating series with a three-step continued fraction pattern.** Let $(u_i)_{i \ge 0}$
+be positive integers with $u_0 = 1$, and let $x$ be an irrational real number with
+$\sum_{i \ge 0} (-1)^i / u_i = x$. Write $x = [a_0; a_1, a_2, \dots]$ for its continued fraction
+expansion and $p_n / q_n = [a_0; a_1, \dots, a_n]$ for its convergents, with $q_0 = 1$ and
+$q_1 = a_1$. Suppose that for every $n \ge 0$ we have
+$\sum_{i=0}^{n} (-1)^i / u_i = p_{n+1} / q_{n+1}$, $u_{3n+2} \mid u_{3n+3}$,
+$u_{3n+2} - u_{3n+1} = \bigl(\prod_{j=0}^{\lfloor 3n/2 \rfloor} u_{3n-2j+1} / u_{3n-2j}\bigr)^2$
+and $u_{3n+4} - u_{3n+3} = (u_{3n+3} / u_{3n+2})^2 (u_{3n+2} - u_{3n+1})$. Then
+(i) $u_n = q_n q_{n+1}$ for every $n \ge 0$, (ii) for every $n \ge 0$ there is a natural number
+$m$ with $a_{3n+4} = m \, q_{3n+2}$, and (iii) $a_{3n+3} = 1$ for every $n \ge 0$ and
+$a_{3n+2} = 1$ for every $n \ge 1$.
+
+The product runs over the quotients $u_{k+1} / u_k$ for $k = 3n, 3n - 2, 3n - 4, \dots$, ending
+at $k = 1$ when $n$ is odd and at $k = 0$ when $n$ is even. The condition $a_{3n+2} = 1$ is
+stated only for $n \ge 1$, because it can fail at $n = 0$: start with $[0; 1, 2]$ and take
+$a_{3n+3} = a_{3n+5} = 1$ and $a_{3n+4} = q_{3n+2}$ for every $n \ge 0$. With
+$u_n = q_n q_{n+1}$ this continued fraction satisfies the hypotheses and has $a_2 = 2$.
+
+Source: Khalil Ayadi, Chiheb Ben Bechir, and Maher Saadaoui, *Continued Fractions with
+Predictable Patterns and Transcendental Numbers*, Journal of Integer Sequences 28 (2025),
+Article 25.1.4, Theorem 10 (`jis-2025-25.1.4-thm-10`). -/
+public theorem alternatingSeries_contFract_threeStepPattern (x : ℝ) (hirr : Irrational x)
+    (u : ℕ → ℕ) (hu : ∀ i, 0 < u i) (hu₀ : u 0 = 1)
+    (hsum : HasSum (fun i : ℕ => (-1 : ℝ) ^ i / u i) x)
+    (hconv : ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), (-1 : ℝ) ^ i / u i =
+      (GenContFract.of x).nums (n + 1) / (GenContFract.of x).dens (n + 1))
+    (hdvd : ∀ n : ℕ, u (3 * n + 2) ∣ u (3 * n + 3))
+    (hrec₁ : ∀ n : ℕ, (u (3 * n + 2) : ℚ) - u (3 * n + 1) =
+      (∏ j ∈ Finset.range (3 * n / 2 + 1), (u (3 * n - 2 * j + 1) : ℚ) / u (3 * n - 2 * j)) ^ 2)
+    (hrec₂ : ∀ n : ℕ, (u (3 * n + 4) : ℚ) - u (3 * n + 3) =
+      ((u (3 * n + 3) : ℚ) / u (3 * n + 2)) ^ 2 * (u (3 * n + 2) - u (3 * n + 1))) :
+    (∀ n : ℕ, (u n : ℝ) = (GenContFract.of x).dens n * (GenContFract.of x).dens (n + 1)) ∧
+      (∀ n : ℕ, ∃ m : ℕ, (GenContFract.of x).partDens.get? (3 * n + 3) =
+        some ((GenContFract.of x).dens (3 * n + 2) * m)) ∧
+      (∀ n : ℕ, (GenContFract.of x).partDens.get? (3 * n + 2) = some 1) ∧
+      ∀ n : ℕ, 1 ≤ n → (GenContFract.of x).partDens.get? (3 * n + 1) = some 1 := by
+  obtain ⟨Q, A, hpos, hQ, hA, h0, h1, rec, cop, huQ⟩ :=
+    alternatingConvergentData x hirr u hu hu₀ hconv
+  have prod (j : ℕ) : (u j : ℚ) = (Q j : ℚ) * Q (j + 1) := by exact_mod_cast huQ j
+  have pos (j : ℕ) : (0 : ℚ) < Q j := by exact_mod_cast hpos j
+  -- The two differences of adjacent u's are squares of convergent denominators.
+  have first (n : ℕ) : (u (3*n+2) : ℚ) - u (3*n+1) = (Q (3*n+2) : ℚ)^2 := by
+    simpa only [reverseDenProduct u Q huQ hpos h0 h1] using hrec₁ n
+  have ratio (j : ℕ) : (u (j + 1) : ℚ) / u j = (Q (j + 2) : ℚ) / Q j := by
+    rw [prod (j + 1), prod j, mul_comm (Q j : ℚ)]
+    exact mul_div_mul_left _ _ (pos (j+1)).ne'
+  have second (n : ℕ) : (u (3*n+4) : ℚ) - u (3*n+3) = (Q (3*n+4) : ℚ)^2 := by
+    rw [hrec₂ n, first n, ratio (3*n+2), div_pow]
+    exact div_mul_cancel₀ _ (pow_ne_zero _ (pos _).ne')
+  have unit (j : ℕ) (h : (u (j+1) : ℚ) - u j = (Q (j+1) : ℚ)^2) : A (j+1) = 1 := by
+    rw [prod (j+1), prod j, rec j] at h
+    push_cast at h
+    have hmul : (Q (j+1) : ℚ)^2 * (A (j+1) : ℚ) = (Q (j+1) : ℚ)^2 * 1 := by
+      nlinarith only [h]
+    exact_mod_cast mul_left_cancel₀ (pow_ne_zero 2 (pos (j+1)).ne') hmul
+  refine ⟨fun n => ?_, fun n => ?_, fun n => ?_, fun n hn => ?_⟩
+  · rw [hQ, hQ]; exact_mod_cast huQ n
+  · let j := 3*n+2
+    have hd : u j ∣ u (j+1) := hdvd n
+    rw [huQ j, huQ (j+1), Nat.mul_comm (Q j) (Q (j+1))] at hd
+    have hdiv := (Nat.mul_dvd_mul_iff_left (hpos (j+1))).mp hd
+    rw [rec j, Nat.dvd_add_self_right] at hdiv
+    have hdA : Q j ∣ A (j+1) := (cop j).dvd_of_dvd_mul_right hdiv
+    obtain ⟨m,hm⟩ := hdA
+    refine ⟨m, ?_⟩
+    rw [hA, hQ]; exact congrArg some (by exact_mod_cast hm)
+  · rw [hA, unit (3*n+1) (first n), Nat.cast_one]
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k+1 := ⟨n-1, by omega⟩
+    rw [show 3*(k+1)+1 = (3*k+3)+1 by omega, hA, unit (3*k+3) (second k), Nat.cast_one]
 
 end MetaMathlibExt

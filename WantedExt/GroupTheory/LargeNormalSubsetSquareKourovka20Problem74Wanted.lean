@@ -29,12 +29,11 @@ namespace MathlibExt.GroupTheory.LargeNormalSubsetSquareKourovka20Problem74Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.74 (L. Pyber). UnsolvedMath record
-UM-00701732 (`KOU-20.74`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701732 (`KOU-20.74`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A normal subset is closed under conjugation. "Only finitely many groups" (up to isomorphism) is
-stated as a bound on their orders, which is equivalent since there are finitely many groups of each
-order; for (b) it is a bound on the prime `p`, with `PSL(2, p) = Matrix.ProjectiveSpecialLinearGroup
-(Fin 2) (ZMod p)`.
+stated as a bound on their orders; for (b) it is a bound on the prime `p`, with
+`PSL(2, p) = Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)`.
 -/
 
 end MathlibExt.GroupTheory.LargeNormalSubsetSquareKourovka20Problem74Wanted

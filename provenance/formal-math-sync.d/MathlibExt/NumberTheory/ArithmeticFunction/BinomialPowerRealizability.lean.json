@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/BinomialPowerRealizability.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93dec3bcd97957d2d794fd4eaf38ef44062344e9d44411ba6ee5fe6091a177bc", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: Prove Zhang’s binomial congruence at prime multiples using the existing private prime-power lemmas. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e53e844f00fd0007bc1f4c703d76362a6ebe7833080f321fd448f82a30492c0a"}
+  ]
+}

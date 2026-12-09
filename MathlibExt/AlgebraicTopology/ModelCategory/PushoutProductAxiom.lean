@@ -16,10 +16,14 @@ public import MathlibExt.CategoryTheory.Monoidal.PushoutProductInitial
 /-!
 # The pushout-product part of the monoidal model axioms
 
-The three pushout-product laws are recorded independently of a unit witness.
-They concern the selected model structure and its actual tensor. Tensor
-cofibrancy and preservation below use only these laws and the literal
-initial-map pushout-product comparisons.
+The three laws concern pushout-products of two cofibrations, or of one trivial cofibration and
+another cofibration, in the selected monoidal model-category setting. They are independent of a
+unit witness. The generic fixed-right map-property result also requires isomorphism stability
+and preservation of the two stated empty colimits.
+
+Tensor cofibrancy and fixed-left preservation use the braided closed setting to supply the
+required initial-preservation hypotheses; fixed-right preservation uses closedness and the
+horizontal initial-map comparison, with braiding omitted.
 -/
 
 @[expose] public section
@@ -40,9 +44,10 @@ section RightTensorProperty
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
   [CategoryWithCofibrations C] [HasInitial C] [HasPushouts C]
 
-/-- Right tensor by a cofibrant object preserves the specified map
-property from its right-factor pushout-product law. Only the two actual
-empty-diagram preservation hypotheses are required. -/
+/-- In a monoidal category with cofibrations, an initial object and pushouts, right tensor by
+cofibrant `K` preserves an isomorphism-stable property `P` under `PushoutProductLe P
+(cofibrations C) P`. For `i : A ⟶ B` in `P`, both `tensorLeft A` and `tensorLeft B` must
+preserve the empty colimit. -/
 theorem whiskerRight_mem_of_isCofibrant
     (P : MorphismProperty C) [P.RespectsIso]
     (hPP : PushoutProductLe P (cofibrations C) P)
@@ -61,38 +66,12 @@ end RightTensorProperty
 
 variable (C : Type u) [Category.{v} C] [ModelCategory C] [MonoidalCategory C]
 
-/-- The pushout-product laws for a selected model structure, with no unit
-axiom or tensor-unit cofibrancy included. -/
-structure MonoidalPushoutProductAxiom : Prop where
-  /-- Both cofibration factors give an actual tensor cofibration. -/
-  cofibration_pushoutProduct :
-    PushoutProductLe (cofibrations C) (cofibrations C) (cofibrations C)
-  /-- A trivial left factor gives an actual tensor trivial cofibration. -/
-  trivial_pushoutProduct_left :
-    PushoutProductLe (trivialCofibrations C) (cofibrations C)
-      (trivialCofibrations C)
-  /-- A trivial right factor gives an actual tensor trivial cofibration. -/
-  trivial_pushoutProduct_right :
-    PushoutProductLe (cofibrations C) (trivialCofibrations C)
-      (trivialCofibrations C)
 
 variable {C}
 
-/-- The full monoidal model axioms supply their pushout-product part. This
-extraction does not select or compare a unit replacement. -/
-theorem IsClosedSymmetricMonoidalModelCategory.pushoutProductAxiom
-    [SymmetricCategory C] [MonoidalClosed C]
-    [IsClosedSymmetricMonoidalModelCategory C] :
-    MonoidalPushoutProductAxiom C where
-  cofibration_pushoutProduct :=
-    IsClosedSymmetricMonoidalModelCategory.cofibration_pushoutProduct
-  trivial_pushoutProduct_left :=
-    IsClosedSymmetricMonoidalModelCategory.trivial_pushoutProduct_left
-  trivial_pushoutProduct_right :=
-    IsClosedSymmetricMonoidalModelCategory.trivial_pushoutProduct_right
-
-/-- In a braided category the actual whole-arrow pushout-product braiding
-derives the right trivial branch from the left one. -/
+/-- For a selected monoidal model structure in a braided category, the ordinary cofibration
+pushout-product law together with the left-trivial law gives all three pushout-product laws.
+The whole-arrow braiding derives the cofibration-by-trivial-cofibration right branch. -/
 theorem monoidalPushoutProductAxiom_of_left [BraidedCategory C]
     (hC : PushoutProductLe (cofibrations C) (cofibrations C) (cofibrations C))
     (hT : PushoutProductLe (trivialCofibrations C) (cofibrations C)
@@ -112,20 +91,25 @@ variable [BraidedCategory C] [MonoidalClosed C]
 variable (hPP : MonoidalPushoutProductAxiom C)
 include hPP
 
-/-- Cofibrant objects have cofibrant tensor products before any unit axiom
-has been verified. -/
+/-- In a braided closed monoidal model-category setting with the given pushout-product laws, two
+cofibrant objects have cofibrant tensor product. The tensor adjunctions supply the required
+empty-colimit preservation; no unit axiom is needed. -/
 theorem isCofibrant_tensorObj (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     IsCofibrant (X ⊗ Y) :=
   isCofibrant_tensorObj_of_pushoutProduct hPP.cofibration_pushoutProduct X Y
 
-/-- Left tensor by a cofibrant object preserves actual cofibrations. -/
+/-- Under the pushout-product laws in a braided closed monoidal model-category setting, left
+tensor by cofibrant `K` preserves cofibrations. The tensor adjunctions supply empty-colimit
+preservation at both arrow endpoints. -/
 theorem whiskerLeft_mem_cofibrations
     (K : C) [IsCofibrant K] {A B : C} (i : A ⟶ B)
     (hi : cofibrations C i) : cofibrations C (K ◁ i) :=
   whiskerLeft_mem_of_isCofibrant (cofibrations C)
     hPP.cofibration_pushoutProduct K i hi
 
-/-- Left tensor by a cofibrant object preserves actual trivial cofibrations. -/
+/-- Under the pushout-product laws in a braided closed monoidal model-category setting, left
+tensor by cofibrant `K` preserves trivial cofibrations, using the cofibration-by-trivial-
+cofibration law and initial preservation. -/
 theorem whiskerLeft_mem_trivialCofibrations
     (K : C) [IsCofibrant K] {A B : C} (i : A ⟶ B)
     (hi : trivialCofibrations C i) : trivialCofibrations C (K ◁ i) :=
@@ -133,8 +117,9 @@ theorem whiskerLeft_mem_trivialCofibrations
     hPP.trivial_pushoutProduct_right K i hi
 
 omit [BraidedCategory C] in
-/-- Right tensor by a cofibrant object preserves actual cofibrations, using
-the horizontal initial-map pushout and its whole Arrow isomorphism. -/
+/-- Under the pushout-product laws in a closed monoidal model-category setting, right tensor by
+cofibrant `K` preserves cofibrations. Closedness supplies empty-colimit preservation by left
+tensor at both arrow endpoints; the horizontal initial-map comparison needs no braiding. -/
 theorem whiskerRight_mem_cofibrations
     {A B : C} (i : A ⟶ B) (K : C) [IsCofibrant K]
     (hi : cofibrations C i) : cofibrations C (i ▷ K) :=
@@ -142,16 +127,19 @@ theorem whiskerRight_mem_cofibrations
     hPP.cofibration_pushoutProduct i K hi
 
 omit [BraidedCategory C] in
-/-- Right tensor by a cofibrant object preserves actual trivial cofibrations
-without introducing a unit witness. -/
+/-- Under the pushout-product laws in a closed monoidal model-category setting, right tensor by
+cofibrant `K` preserves trivial cofibrations. This uses the trivial-cofibration-by-
+cofibration law and empty-colimit preservation by left tensor at both arrow endpoints, with
+braiding omitted. -/
 theorem whiskerRight_mem_trivialCofibrations
     {A B : C} (i : A ⟶ B) (K : C) [IsCofibrant K]
     (hi : trivialCofibrations C i) : trivialCofibrations C (i ▷ K) :=
   whiskerRight_mem_of_isCofibrant (trivialCofibrations C)
     hPP.trivial_pushoutProduct_left i K hi
 
-/-- Finite tensor powers use the separately stated true cofibrancy of the
-unit for degree zero. -/
+/-- In the braided closed pushout-product setting, a cofibrant coordinate `K` and cofibrant
+ordinary unit give cofibrant finite powers, including degree zero. The tensor adjunctions
+provide empty-colimit preservation throughout the induction. -/
 theorem isCofibrant_tensorPowObj
     (K : C) [IsCofibrant K] [IsCofibrant (𝟙_ C)] (r : ℕ) :
     IsCofibrant (TensorPower.tensorPowObj K r) := by

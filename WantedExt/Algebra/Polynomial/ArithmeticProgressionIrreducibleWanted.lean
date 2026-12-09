@@ -23,6 +23,9 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionPrimitiveRoot
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyFloorLamPowEq
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyIrreducible
 
 /-!
 # Irreducibility of polynomials with coefficients in an arithmetic progression
@@ -43,18 +46,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Irreducibility of polynomials with coefficients in an arithmetic progression.** Let
-$m \ge 2$ and let $a$, $d$ be coprime positive integers with $m^2 d^2 < 8a$. Then the polynomial
-$a x^m + (a + d) x^{m-1} + \cdots + (a + (m - 1)d) x + (a + md)$ is irreducible in
-$\mathbb{Z}[x]$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 2
-(`integers-2026-A92-thm-2`). -/
-public theorem_wanted arithProgPoly_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
-    (hd : 0 < d) (hcop : Nat.Coprime a d) (hbig : m ^ 2 * d ^ 2 < 8 * a) :
-    Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i))
-
 /-- **The arithmetic-progression quartic is not a product of two quadratics.** Let $a$, $d$ be
 coprime integers with $0 < d \le a$. Then the polynomial
 $a x^4 + (a + d) x^3 + (a + 2d) x^2 + (a + 3d) x + (a + 4d)$ is not the product of two
@@ -68,38 +59,7 @@ public theorem_wanted arithProgPoly_four_not_mul_quadratics {a d : ℕ} (hd : 0 
     ¬ ∃ g h : ℤ[X], g.natDegree = 2 ∧ h.natDegree = 2 ∧
       ∑ i ∈ Finset.range 5, C ((a : ℤ) + i * d) * X ^ (4 - i) = g * h
 
-/-- **Irreducibility when $d$ has a primitive-root prime factor.** Let $m \ge 2$ with $m + 1$
-prime, and let $a$, $d$ be coprime positive integers. Suppose $d$ has a prime divisor $p$ that is
-not divisible by $m + 1$ and whose residue modulo $m + 1$ has multiplicative order $m$ (that is,
-$p$ is a primitive root modulo $m + 1$). Then the polynomial
-$a x^m + (a + d) x^{m-1} + \cdots + (a + (m - 1)d) x + (a + md)$ is irreducible in
-$\mathbb{Z}[x]$.
 
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 6
-(`integers-2026-A92-prop-6`). -/
-public theorem_wanted arithProgPoly_irreducible_of_primitiveRoot {m a d p : ℕ} (hm : 2 ≤ m)
-    (hprime : (m + 1).Prime) (ha : 0 < a) (hd : 0 < d) (hcop : Nat.Coprime a d)
-    (hp : p.Prime) (hpd : p ∣ d) (hpm : ¬ (m + 1) ∣ p)
-    (hroot : orderOf (p : ZMod (m + 1)) = m) :
-    Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i))
-
-
-/-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
-$d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
-$p(m - p)d^2 < 2a$. If $\lambda > 0$ is a real number with
-$a \lambda^{m+2} + (a - d) \lambda^{m+1} - (a + (m + 1)d) \lambda - (a + md) = 0$, then
-$\lfloor a \lambda^p \rfloor = a + pd - 1$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 5
-(`integers-2026-A92-prop-5`). -/
-public theorem_wanted arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
-    (hd : 0 < d) (p : ℕ) (hp1 : 1 ≤ p) (hpm : p ≤ m - 1) (had : p * (m - p) * d ^ 2 < 2 * a)
-    (lam : ℝ) (hlam : 0 < lam)
-    (hG : (a : ℝ) * lam ^ (m + 2) + ((a : ℝ) - d) * lam ^ (m + 1) -
-      ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) :
-    ⌊(a : ℝ) * lam ^ p⌋ = (a : ℤ) + p * d - 1
 
 /-- **Exact floors at powers of the auxiliary root (all exponents).** Let $m \ge 2$, let $a$, $d$
 be positive integers with $m^2 d^2 < 8a$, and let $\lambda > 0$ be a real number with

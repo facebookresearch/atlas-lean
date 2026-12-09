@@ -1,5 +1,6 @@
 # Expected shortfall
 
+- [Joint Chance Constraint](joint-chance-constraint.md)
 - [Law of a loss on a finite sample space](loss-law.md)
 - [Expected shortfall via the Rockafellar–Uryasev formula](expected-shortfall.md)
 - [Expected shortfall as an integral of quantiles](quantile-expected-shortfall.md)
@@ -10,6 +11,7 @@
 - [Subadditivity of expected shortfall](expected-shortfall-add-le.md)
 - [Lift Cost](lift-cost.md)
 - [Threshold Cost](threshold-cost.md)
+- [Is Least range threshold Cost](is-least-range-threshold-cost.md)
 - [Feasible Lift](feasible-lift.md)
 - [CVaR minimization over finitely many scenarios as a linear program](cvar-minimization-as-a-linear-program.md)
 - [Union-bound approximation of a joint chance constraint](union-bound-approximation-of-joint-chance-constraints.md)

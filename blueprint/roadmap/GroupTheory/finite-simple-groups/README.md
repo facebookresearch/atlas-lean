@@ -8,6 +8,7 @@ Finite simple and almost simple groups and the local analysis behind their class
 - [Brauer–Suzuki theorem](brauer-suzuki-theorem/README.md)
 - [Centralizer indices in finite simple groups](centralizer-indices-in-finite-simple-groups/README.md)
 - [Commutators of classes of involutions](commutators-of-classes-of-involutions/README.md)
+- [Composition series and the Holder program](composition-series-and-the-holder-program/README.md)
 - [Finite simple groups of bounded exponent](finite-simple-groups-of-bounded-exponent/README.md)
 - [Glauberman Z*-theorem](glauberman-z-theorem/README.md)
 - [Involution centralizers](involution-centralizers/README.md)
@@ -18,3 +19,4 @@ Finite simple and almost simple groups and the local analysis behind their class
 - [Sylow 2-subgroups of simple groups](sylow-2-subgroups-of-simple-groups/README.md)
 - [Brauer–Fowler theorem](brauer-fowler.md)
 - [Gorenstein–Walter theorem](gorenstein-walter.md)
+- [Babai's diameter conjecture for finite simple groups](babai-diameter-conjecture/README.md)

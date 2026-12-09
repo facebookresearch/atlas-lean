@@ -16,15 +16,17 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedCofibrantExt
 public import Mathlib.CategoryTheory.Monoidal.Multifunctor
 
 /-!
-# Coherence of the original chosen derived tensor
+# Monoidal structure on the homotopy category
 
-The carrier is the canonical weak localization. Its tensor, associator, unitors
-and projection are the previously constructed actual Q/R functors and maps.
-Every coherence statement explicitly installs the chosen tensor structure for
-its original replacement data. Coherence is proved using the actual
-ordinary computation on cofibrant objects and the original Q counit naturality.
+Let `C` be a monoidal model category with tensor criteria and functorial cofibrant replacement
+`Q`. Its canonical weak-equivalence localization has tensor induced by `QX ⊗ QY` and unit
+`π(𝟙_ C)`. The replacement counits define its associator and unitors.
 
-Source: Hovey, *Model Categories*, Theorem 4.3.2.
+Their computations on cofibrant objects reduce the pentagon and triangle to the corresponding
+identities in `C`. Localization and extension from cofibrant objects give both coherence
+identities on all of `Ho`, hence a monoidal category structure.
+
+See Hovey, *Model Categories*, Theorem 4.3.2.
 -/
 
 
@@ -52,9 +54,10 @@ namespace MonoidalHo
 
 variable [MonoidalCategory C] [TensorCriteria C]
 
-/-- Every monoidal data field is the previously constructed actual derived field. -/
+/-- The derived tensor, unit `π(𝟙_ C)`, associator and unitors define monoidal structure data on
+`Ho`. -/
 @[instance_reducible]
-def monoidalStruct (d : GeneratedFunctorialReplacements.Data (C := C)) :
+def monoidalStruct (d : CofibrantReplacementData (C := C)) :
     MonoidalCategoryStruct (Ho) where
   tensorObj X Y := ((tensor d).obj X).obj Y
   whiskerLeft X _ _ f := ((tensor d).obj X).map f
@@ -64,15 +67,16 @@ def monoidalStruct (d : GeneratedFunctorialReplacements.Data (C := C)) :
   leftUnitor X := (derivedLeftUnitor d).app X
   rightUnitor X := (derivedRightUnitor d).app X
 
-variable (d : GeneratedFunctorialReplacements.Data (C := C))
+variable (d : CofibrantReplacementData (C := C))
 
-/-- The original pushout-product axiom makes the tensor of actual cofibrant sources cofibrant. -/
+/-- Tensor criteria imply that the tensor of two cofibrant objects is cofibrant. -/
 local instance tensorCofibrant {X Y : C} [IsCofibrant X] [IsCofibrant Y] : IsCofibrant (X ⊗ Y) :=
-  tensor_isCofibrant X Y
+  TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) X Y
 
 include d
 
-/-- The exact ordinary computation isomorphism on the original cofibrant endpoints. -/
+/-- For cofibrant `X,Y`, the tensor computation isomorphism identifies `πX ⊗ πY` with `π(X ⊗
+Y)`. -/
 def μ (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     letI : MonoidalCategoryStruct Ho := monoidalStruct d
     (π).obj X ⊗ (π).obj Y ≅ (π).obj (X ⊗ Y) := by
@@ -194,19 +198,21 @@ theorem μ_inv_natural_right (X : C) {Y Y' : C} (f : Y ⟶ Y')
   rw [← μ_natural_right_assoc]
   simp only [Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- The associator source computation is the exact original associator and both Q-counit
-calculations. -/
+/-- For cofibrant `X,Y,Z`, the derived associator is the projected associator conjugated by the
+tensor computation isomorphisms. -/
 theorem associator_hom_app (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     letI : MonoidalCategoryStruct Ho := monoidalStruct d
-    letI := tensor_isCofibrant X Y
-    letI := tensor_isCofibrant Y Z
+    letI := TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) X Y
+    letI := TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) Y Z
     (α_ ((π).obj X) ((π).obj Y) ((π).obj Z)).hom =
       (μ d X Y).hom ▷ (π).obj Z ≫ (μ d (X ⊗ Y) Z).hom ≫
         (π).map (α_ X Y Z).hom ≫ (μ d X (Y ⊗ Z)).inv ≫
           (π).obj X ◁ (μ d Y Z).inv := by
   let _ : MonoidalCategoryStruct Ho := monoidalStruct d
-  let _ : IsCofibrant (X ⊗ Y) := tensor_isCofibrant X Y
-  let _ : IsCofibrant (Y ⊗ Z) := tensor_isCofibrant Y Z
+  let _ : IsCofibrant (X ⊗ Y) :=
+    TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) X Y
+  let _ : IsCofibrant (Y ⊗ Z) :=
+    TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) Y Z
   change (((derivedAssociator d).hom.app ((weakEquivalences C).Q.obj X)).app
       ((weakEquivalences C).Q.obj Y)).app ((weakEquivalences C).Q.obj Z) =
     ((tensor d).map (cofibrantComparison d X Y).hom).app ((weakEquivalences C).Q.obj Z) ≫
@@ -217,14 +223,14 @@ theorem associator_hom_app (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibr
   dsimp [leftCofibrantComparison, rightCofibrantComparison] at h
   simpa only [Category.assoc] using h
 
-/-- The two complete derived pentagon paths agree, from the original point-set pentagon
-and the exact ordinary computations on all original cofibrant objects. -/
+/-- The two pentagon composites of the derived associator agree on all objects of `Ho`, by the
+pentagon in `C` and extension from cofibrant objects. -/
 theorem pentagon_natTrans :
     letI : MonoidalCategoryStruct Ho := monoidalStruct d
     ofBifunctor.Pentagon.firstMap (tensor d) (derivedAssociator d) =
       ofBifunctor.Pentagon.secondMap (tensor d) (derivedAssociator d) := by
   let _ : MonoidalCategoryStruct Ho := monoidalStruct d
-  apply GeneratedFunctorialReplacements.natTrans₄_ext_cofibrant d
+  apply HomotopicalAlgebra.natTrans₄_ext_cofibrant
   intro X₁ X₂ X₃ X₄ _ _ _ _
   change MonoidalCategory.Pentagon ((π).obj X₁) ((π).obj X₂)
     ((π).obj X₃) ((π).obj X₄)
@@ -271,7 +277,8 @@ theorem pentagon_natTrans :
     Category.id_comp, whisker_exchange_assoc, ← comp_whiskerRight_assoc, Iso.inv_hom_id,
     id_whiskerRight, ← whiskerLeft_comp, whiskerLeft_id]
 
-/-- The full derived unit triangle holds with the original tensor unit and actual Q-unit map. -/
+/-- The derived associator and unitors satisfy the triangle on all objects of `Ho`, with unit
+`π(𝟙_ C)`. -/
 theorem triangle_natTrans :
     letI : MonoidalCategoryStruct Ho := monoidalStruct d
     ofBifunctor.Triangle.firstMap (tensor d) ((π).obj (𝟙_ C))
@@ -279,12 +286,12 @@ theorem triangle_natTrans :
     ofBifunctor.Triangle.secondMap (tensor d) ((π).obj (𝟙_ C))
       (derivedRightUnitor d) := by
   let _ : MonoidalCategoryStruct Ho := monoidalStruct d
-  apply GeneratedFunctorialReplacements.natTrans₂_ext_cofibrant d
+  apply HomotopicalAlgebra.natTrans₂_ext_cofibrant
   intro X Y _ _
   exact derivedTriangle_cofibrant d X Y
 
-/-- The actual chosen derived tensor, associator and both unitors form a complete monoidal
-category. -/
+/-- Tensor criteria and functorial cofibrant replacement give a monoidal category structure on
+`Ho`, with tensor induced by `QX ⊗ QY` and unit `π(𝟙_ C)`. -/
 @[instance_reducible]
 def monoidalCategory : MonoidalCategory (Ho) := by
   let _ : MonoidalCategoryStruct Ho := monoidalStruct d

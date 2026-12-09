@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/InnerProductSpace/ToeplitzHausdorff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1cd087dc26d5dbbe120d22b66d49a813398cc469fe8225f03b81254f0b5df019", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change d3e24b8bc (Analysis: address review of the Mathlib-duplicate pilot) Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a5ccccb22d9e79f8854eea967479b5a69738317f2b366b3aad89ee63f4b5e5e7"}
+  ]
+}

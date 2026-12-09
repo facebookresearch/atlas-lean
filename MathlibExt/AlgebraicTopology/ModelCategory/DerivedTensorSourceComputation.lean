@@ -15,14 +15,19 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceAsso
 public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceUnit
 
 /-!
-# Original computation maps for the full chosen derived tensor coherence
+# Computation of the derived associator and unitors
 
-The original Q counits compare both actual nested derived tensor words with
-the corresponding ordinary tensor words on cofibrant endpoints. All three
-variable naturalities and the associator computation use those same maps.
-The unit computations retain the actual Q-unit counit and original unitors.
+In a monoidal model category with tensor criteria and functorial cofibrant replacement `Q`,
+the maps `qX ⊗ qY` define comparisons from the derived tensor to the projected tensor at
+arbitrary objects. Cofibrancy of both objects is sufficient for these comparisons to be
+isomorphisms.
 
-Source: Hovey, *Model Categories*, Theorem 4.3.2, printed pp. 116–117.
+The nested comparisons commute with the associator. On three cofibrant objects they identify
+the derived associator with the projected associator. The derived unitors are the ordinary
+comparisons at the tensor unit followed by the projected unitors; the triangle calculation
+requires cofibrancy only of its two variable objects.
+
+See Hovey, *Model Categories*, Theorem 4.3.2.
 -/
 
 
@@ -47,29 +52,25 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 local notation "Ho" => MorphismProperty.Localization (weakEquivalences C)
 local notation "π" => MorphismProperty.Q (weakEquivalences C)
 
-/-- Closure uses the actual original pushout-product axiom. -/
-theorem tensor_isCofibrant (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
-    IsCofibrant (X ⊗ Y) :=
-  ((inferInstance : TensorCriteria C)).isCofibrant_tensorObj X Y
-
-/-- The actual left nested tensor projection comparison. -/
-def leftBracketComparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
+/-- The localization comparison from the left-bracketed derived tensor to `π(Q(QX ⊗ QY) ⊗ QZ)`. -/
+def leftBracketComparison (d : CofibrantReplacementData (C := C)) (X Y Z : C) :
     ((tensor d).obj (((tensor d).obj ((π).obj X)).obj ((π).obj Y))).obj ((π).obj Z) ≅
       (π).obj (d.Q.obj (d.Q.obj X ⊗ d.Q.obj Y) ⊗ d.Q.obj Z) :=
   (((Localization.Lifting₃.iso π π π (weakEquivalences C) (weakEquivalences C)
     (weakEquivalences C) (rawLeftBracket d)
     (bifunctorComp₁₂ (tensor d) (tensor d))).app X).app Y).app Z
 
-/-- The actual right nested tensor projection comparison. -/
-def rightBracketComparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
+/-- The localization comparison from the right-bracketed derived tensor to `π(QX ⊗ Q(QY ⊗ QZ))`. -/
+def rightBracketComparison (d : CofibrantReplacementData (C := C)) (X Y Z : C) :
     ((tensor d).obj ((π).obj X)).obj (((tensor d).obj ((π).obj Y)).obj ((π).obj Z)) ≅
       (π).obj (d.Q.obj X ⊗ d.Q.obj (d.Q.obj Y ⊗ d.Q.obj Z)) :=
   (((Localization.Lifting₃.iso π π π (weakEquivalences C) (weakEquivalences C)
     (weakEquivalences C) (rawRightBracket d)
     (bifunctorComp₂₃ (tensor d) (tensor d))).app X).app Y).app Z
 
-/-- The left projection uses exactly the two original bifunctor comparisons. -/
-theorem leftBracketComparison_hom (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
+/-- The left-bracket comparison is the inner replacement comparison followed by the outer
+replacement comparison. -/
+theorem leftBracketComparison_hom (d : CofibrantReplacementData (C := C)) (X Y Z : C) :
     (leftBracketComparison d X Y Z).hom =
       ((tensor d).map (comparison d X Y).hom).app ((π).obj Z) ≫
         (comparison d (d.Q.obj X ⊗ d.Q.obj Y) Z).hom := by
@@ -77,8 +78,9 @@ theorem leftBracketComparison_hom (d : GeneratedFunctorialReplacements.Data (C :
     comparison, projectionIso]
   rfl
 
-/-- The right projection uses the same two comparisons in the other order. -/
-theorem rightBracketComparison_hom (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
+/-- The right-bracket comparison is the inner replacement comparison followed by the outer
+replacement comparison. -/
+theorem rightBracketComparison_hom (d : CofibrantReplacementData (C := C)) (X Y Z : C) :
     (rightBracketComparison d X Y Z).hom =
       ((tensor d).obj ((π).obj X)).map (comparison d Y Z).hom ≫
         (comparison d X (d.Q.obj Y ⊗ d.Q.obj Z)).hom := by
@@ -86,8 +88,47 @@ theorem rightBracketComparison_hom (d : GeneratedFunctorialReplacements.Data (C 
     comparison, projectionIso]
   rfl
 
-/-- The lifted associator keeps both original Q contractions and the original associator. -/
-theorem derivedAssociator_hom_source (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- The comparison from the derived tensor of `πX,πY` to `π(X ⊗ Y)`, given by the replacement
+comparison followed by `π(qX ⊗ qY)`. It is invertible when both objects are cofibrant. -/
+def ordinaryComparison (d : CofibrantReplacementData (C := C)) (X Y : C) :
+    ((tensor d).obj ((π).obj X)).obj ((π).obj Y) ⟶ (π).obj (X ⊗ Y) :=
+  (comparison d X Y).hom ≫ cofibrantComparisonMap d X Y
+
+/-- For cofibrant `X,Y`, the ordinary comparison is the forward map of the tensor computation
+isomorphism. -/
+theorem ordinaryComparison_cofibrant (d : CofibrantReplacementData (C := C))
+    (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
+    ordinaryComparison d X Y = (cofibrantComparison d X Y).hom := rfl
+
+/-- The ordinary tensor comparison is natural in every first-variable map, with arbitrary
+objects. -/
+@[reassoc]
+theorem ordinaryComparison_naturality_left (d : CofibrantReplacementData (C := C))
+    {X X' : C} (f : X ⟶ X') (Y : C) :
+    ((tensor d).map ((π).map f)).app ((π).obj Y) ≫ ordinaryComparison d X' Y =
+      ordinaryComparison d X Y ≫ (π).map (f ▷ Y) := by
+  unfold ordinaryComparison
+  rw [reassoc_of% comparison_naturality_left d f Y]
+  have h := cofibrantComparisonMap_naturality d f (𝟙 Y)
+  simpa only [CategoryTheory.Functor.map_id, tensorHom_id, Category.assoc] using
+    (comparison d X Y).hom ≫= h
+
+/-- The ordinary tensor comparison is natural in every second-variable map, with arbitrary
+objects. -/
+@[reassoc]
+theorem ordinaryComparison_naturality_right (d : CofibrantReplacementData (C := C))
+    (X : C) {Y Y' : C} (f : Y ⟶ Y') :
+    ((tensor d).obj ((π).obj X)).map ((π).map f) ≫ ordinaryComparison d X Y' =
+      ordinaryComparison d X Y ≫ (π).map (X ◁ f) := by
+  unfold ordinaryComparison
+  rw [reassoc_of% comparison_naturality_right d X f]
+  have h := cofibrantComparisonMap_naturality d (𝟙 X) f
+  simpa only [CategoryTheory.Functor.map_id, id_tensorHom, Category.assoc] using
+    (comparison d X Y).hom ≫= h
+
+/-- At projected objects, the derived associator is the bracket comparison, counit-contraction
+associator, and inverse opposite bracket comparison. -/
+theorem derivedAssociator_hom_source (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     (((derivedAssociator d).hom.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =
       (leftBracketComparison d X Y Z).hom ≫
@@ -98,54 +139,43 @@ theorem derivedAssociator_hom_source (d : GeneratedFunctorialReplacements.Data (
     (bifunctorComp₁₂ (tensor d) (tensor d)) (bifunctorComp₂₃ (tensor d) (tensor d))
     (rawBracketAssociator d).hom X Y Z
 
-/-- Every original map in the first variable commutes with the ordinary cofibrant computation. -/
+/-- For cofibrant `X,X′,Y`, the tensor computation isomorphism is natural in `f : X ⟶ X′`. -/
 @[reassoc]
-theorem cofibrantComparison_naturality_left (d : GeneratedFunctorialReplacements.Data (C := C))
+theorem cofibrantComparison_naturality_left (d : CofibrantReplacementData (C := C))
     {X X' : C} (f : X ⟶ X') (Y : C) [IsCofibrant X] [IsCofibrant X'] [IsCofibrant Y] :
     ((tensor d).map ((π).map f)).app ((π).obj Y) ≫ (cofibrantComparison d X' Y).hom =
       (cofibrantComparison d X Y).hom ≫ (π).map (f ▷ Y) := by
-  rw [cofibrantComparison_hom, cofibrantComparison_hom,
-    reassoc_of% comparison_naturality_left d f Y]
-  have h := cofibrantComparisonMap_naturality d f (𝟙 Y)
-  simpa only [CategoryTheory.Functor.map_id, tensorHom_id,
-    cofibrantComparisonMap, Category.assoc] using
-    (comparison d X Y).hom ≫= h
+  rw [← ordinaryComparison_cofibrant, ← ordinaryComparison_cofibrant]
+  exact ordinaryComparison_naturality_left d f Y
 
-/-- Every original second-variable map retains both actual Q counits in the computation. -/
+/-- For cofibrant `X,Y,Y′`, the tensor computation isomorphism is natural in `f : Y ⟶ Y′`. -/
 @[reassoc]
-theorem cofibrantComparison_naturality_right (d : GeneratedFunctorialReplacements.Data (C := C))
+theorem cofibrantComparison_naturality_right (d : CofibrantReplacementData (C := C))
     (X : C) {Y Y' : C} (f : Y ⟶ Y') [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Y'] :
     ((tensor d).obj ((π).obj X)).map ((π).map f) ≫ (cofibrantComparison d X Y').hom =
       (cofibrantComparison d X Y).hom ≫ (π).map (X ◁ f) := by
-  rw [cofibrantComparison_hom, cofibrantComparison_hom,
-    reassoc_of% comparison_naturality_right d X f]
-  have h := cofibrantComparisonMap_naturality d (𝟙 X) f
-  simpa only [CategoryTheory.Functor.map_id, id_tensorHom,
-    cofibrantComparisonMap, Category.assoc] using
-    (comparison d X Y).hom ≫= h
+  rw [← ordinaryComparison_cofibrant, ← ordinaryComparison_cofibrant]
+  exact ordinaryComparison_naturality_right d X f
 
-/-- The actual original counits define an ordinary comparison at every endpoint.
-It is invertible when both endpoints are cofibrant, as proved separately. -/
-def ordinaryComparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y : C) :
-    ((tensor d).obj ((π).obj X)).obj ((π).obj Y) ⟶ (π).obj (X ⊗ Y) :=
-  (comparison d X Y).hom ≫ cofibrantComparisonMap d X Y
-
-/-- The full left nested ordinary comparison keeps both actual inner and outer counits. -/
-def leftOrdinaryComparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
+/-- The comparison from the left-bracketed derived tensor to `π((X ⊗ Y) ⊗ Z)`, applying the
+inner and then outer counit-tensor comparison. -/
+def leftOrdinaryComparison (d : CofibrantReplacementData (C := C)) (X Y Z : C) :
     ((tensor d).obj (((tensor d).obj ((π).obj X)).obj ((π).obj Y))).obj ((π).obj Z) ⟶
       (π).obj ((X ⊗ Y) ⊗ Z) :=
   ((tensor d).map (ordinaryComparison d X Y)).app ((π).obj Z) ≫
     ordinaryComparison d (X ⊗ Y) Z
 
-/-- The corresponding right nested comparison uses the same Q counits. -/
-def rightOrdinaryComparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
+/-- The comparison from the right-bracketed derived tensor to `π(X ⊗ (Y ⊗ Z))`, applying the
+inner and then outer counit-tensor comparison. -/
+def rightOrdinaryComparison (d : CofibrantReplacementData (C := C)) (X Y Z : C) :
     ((tensor d).obj ((π).obj X)).obj (((tensor d).obj ((π).obj Y)).obj ((π).obj Z)) ⟶
       (π).obj (X ⊗ (Y ⊗ Z)) :=
   ((tensor d).obj ((π).obj X)).map (ordinaryComparison d Y Z) ≫
     ordinaryComparison d X (Y ⊗ Z)
 
-/-- The left nested Q counits contract to the original three-factor counit tensor. -/
-theorem leftOrdinaryComparison_contract (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- The left-bracketed ordinary comparison factors through the left replacement contraction and
+`π((qX ⊗ qY) ⊗ qZ)`. -/
+theorem leftOrdinaryComparison_contract (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     leftOrdinaryComparison d X Y Z = (leftBracketComparison d X Y Z).hom ≫
       (((leftBracketContraction d).app X).app Y).app Z ≫
@@ -163,8 +193,9 @@ theorem leftOrdinaryComparison_contract (d : GeneratedFunctorialReplacements.Dat
   simp only [Functor.map_comp, NatTrans.comp_app, Category.assoc]
   rw [reassoc_of% comparison_naturality_left d f Z, ← (π).map_comp, ht, (π).map_comp]
 
-/-- The right nested contractions retain the same original three-factor maps. -/
-theorem rightOrdinaryComparison_contract (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- The right-bracketed ordinary comparison factors through the right replacement contraction
+and `π(qX ⊗ (qY ⊗ qZ))`. -/
+theorem rightOrdinaryComparison_contract (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     rightOrdinaryComparison d X Y Z = (rightBracketComparison d X Y Z).hom ≫
       (((rightBracketContraction d).app X).app Y).app Z ≫
@@ -182,8 +213,9 @@ theorem rightOrdinaryComparison_contract (d : GeneratedFunctorialReplacements.Da
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% comparison_naturality_right d X f, ← (π).map_comp, ht, (π).map_comp]
 
-/-- The raw associator contracts to the original associator with the same source maps. -/
-theorem rawBracketAssociator_contract (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- The counit-contraction associator commutes with the two bracket contractions and the
+projected associator at `QX,QY,QZ`. -/
+theorem rawBracketAssociator_contract (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     (((rawBracketAssociator d).hom.app X).app Y).app Z ≫
         (((rightBracketContraction d).app X).app Y).app Z =
@@ -195,11 +227,10 @@ theorem rawBracketAssociator_contract (d : GeneratedFunctorialReplacements.Data 
     L.hom ≫ (π).map (α_ (d.Q.obj X) (d.Q.obj Y) (d.Q.obj Z)).hom
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- The complete derived associator commutes with the actual ordinary tensor comparison.
-This equation uses every original endpoint; invertibility is needed only when cancelling
-the ordinary computation on cofibrant endpoints. -/
+/-- For arbitrary `X,Y,Z`, the derived associator commutes with the nested ordinary comparisons
+and the projected associator at `X,Y,Z`. -/
 @[reassoc]
-theorem derivedAssociator_ordinaryComparison (d : GeneratedFunctorialReplacements.Data (C := C))
+theorem derivedAssociator_ordinaryComparison (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     (((derivedAssociator d).hom.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) ≫
         rightOrdinaryComparison d X Y Z =
@@ -212,42 +243,43 @@ theorem derivedAssociator_ordinaryComparison (d : GeneratedFunctorialReplacement
   simp only [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.id_obj] at h
   rw [← h]
 
-/-- The ordinary two-factor map is the same original cofibrant computation map. -/
-theorem ordinaryComparison_cofibrant (d : GeneratedFunctorialReplacements.Data (C := C))
-    (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
-    ordinaryComparison d X Y = (cofibrantComparison d X Y).hom := rfl
-
-/-- The left nested computation is invertible at its actual cofibrant tensor endpoints. -/
-def leftCofibrantComparison (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- For three cofibrant objects, the left-bracketed derived tensor is isomorphic to `π((X ⊗ Y) ⊗
+Z)`. Tensor cofibrancy gives the required intermediate cofibrant object. -/
+def leftCofibrantComparison (d : CofibrantReplacementData (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     ((tensor d).obj (((tensor d).obj ((π).obj X)).obj ((π).obj Y))).obj ((π).obj Z) ≅
       (π).obj ((X ⊗ Y) ⊗ Z) := by
-  let _ : IsCofibrant (X ⊗ Y) := tensor_isCofibrant X Y
+  let _ : IsCofibrant (X ⊗ Y) :=
+    TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) X Y
   exact ((tensor d).mapIso (cofibrantComparison d X Y)).app ((π).obj Z) ≪≫
     cofibrantComparison d (X ⊗ Y) Z
 
-/-- The right nested computation uses the same actual cofibrant factors and counits. -/
-def rightCofibrantComparison (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- For three cofibrant objects, the right-bracketed derived tensor is isomorphic to `π(X ⊗ (Y ⊗
+Z))`. Tensor cofibrancy gives the required intermediate cofibrant object. -/
+def rightCofibrantComparison (d : CofibrantReplacementData (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     ((tensor d).obj ((π).obj X)).obj (((tensor d).obj ((π).obj Y)).obj ((π).obj Z)) ≅
       (π).obj (X ⊗ (Y ⊗ Z)) := by
-  let _ : IsCofibrant (Y ⊗ Z) := tensor_isCofibrant Y Z
+  let _ : IsCofibrant (Y ⊗ Z) :=
+    TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) Y Z
   exact ((tensor d).obj ((π).obj X)).mapIso (cofibrantComparison d Y Z) ≪≫
     cofibrantComparison d X (Y ⊗ Z)
 
-/-- The left nested isomorphism retains the actual ordinary comparison function. -/
-theorem leftCofibrantComparison_hom (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- The forward map of the left-bracketed computation isomorphism is the left ordinary
+comparison. -/
+theorem leftCofibrantComparison_hom (d : CofibrantReplacementData (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (leftCofibrantComparison d X Y Z).hom = leftOrdinaryComparison d X Y Z := rfl
 
-/-- The same ordinary right comparison is the hom of its actual cofibrant isomorphism. -/
-theorem rightCofibrantComparison_hom (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- The forward map of the right-bracketed computation isomorphism is the right ordinary
+comparison. -/
+theorem rightCofibrantComparison_hom (d : CofibrantReplacementData (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (rightCofibrantComparison d X Y Z).hom = rightOrdinaryComparison d X Y Z := rfl
 
-/-- The actual derived associator on cofibrant representatives is exactly the original
-associator between both full computation isomorphisms. -/
-theorem derivedAssociator_cofibrant (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- For three cofibrant objects, the derived associator is the projected associator conjugated
+by the left and right tensor computation isomorphisms. -/
+theorem derivedAssociator_cofibrant (d : CofibrantReplacementData (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (((derivedAssociator d).hom.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =
       (leftCofibrantComparison d X Y Z).hom ≫ (π).map (α_ X Y Z).hom ≫
@@ -257,9 +289,9 @@ theorem derivedAssociator_cofibrant (d : GeneratedFunctorialReplacements.Data (C
   rw [leftCofibrantComparison_hom, rightCofibrantComparison_hom]
   exact derivedAssociator_ordinaryComparison d X Y Z
 
-/-- The inverse derived associator keeps the inverse original associator and the same
-two actual computation isomorphisms in the opposite order. -/
-theorem derivedAssociator_inv_cofibrant (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- For three cofibrant objects, the inverse derived associator is the projected inverse
+associator conjugated by the right and left tensor computation isomorphisms. -/
+theorem derivedAssociator_inv_cofibrant (d : CofibrantReplacementData (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (((derivedAssociator d).inv.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =
       (rightCofibrantComparison d X Y Z).hom ≫ (π).map (α_ X Y Z).inv ≫
@@ -274,35 +306,9 @@ theorem derivedAssociator_inv_cofibrant (d : GeneratedFunctorialReplacements.Dat
   simpa only [A, Iso.app_inv, Iso.trans_inv, Iso.symm_inv, CategoryTheory.Functor.mapIso_inv,
     Category.assoc] using hi
 
-/-- All original first-variable arrows commute with the ordinary comparison, including
-the fixed actual unit endpoint when it is not cofibrant. -/
-@[reassoc]
-theorem ordinaryComparison_naturality_left (d : GeneratedFunctorialReplacements.Data (C := C))
-    {X X' : C} (f : X ⟶ X') (Y : C) :
-    ((tensor d).map ((π).map f)).app ((π).obj Y) ≫ ordinaryComparison d X' Y =
-      ordinaryComparison d X Y ≫ (π).map (f ▷ Y) := by
-  unfold ordinaryComparison
-  rw [reassoc_of% comparison_naturality_left d f Y]
-  have h := cofibrantComparisonMap_naturality d f (𝟙 Y)
-  simpa only [CategoryTheory.Functor.map_id, tensorHom_id, Category.assoc] using
-    (comparison d X Y).hom ≫= h
-
-/-- The same comparison retains every original second-variable arrow and actual counit. -/
-@[reassoc]
-theorem ordinaryComparison_naturality_right (d : GeneratedFunctorialReplacements.Data (C := C))
-    (X : C) {Y Y' : C} (f : Y ⟶ Y') :
-    ((tensor d).obj ((π).obj X)).map ((π).map f) ≫ ordinaryComparison d X Y' =
-      ordinaryComparison d X Y ≫ (π).map (X ◁ f) := by
-  unfold ordinaryComparison
-  rw [reassoc_of% comparison_naturality_right d X f]
-  have h := cofibrantComparisonMap_naturality d (𝟙 X) f
-  simpa only [CategoryTheory.Functor.map_id, id_tensorHom, Category.assoc] using
-    (comparison d X Y).hom ≫= h
-
 omit [TensorCriteria C] in
-/-- The exact original left-unit point-set map is the ordinary comparison followed by
-the original left unitor; its Q-unit source is unchanged. -/
-theorem leftUnitOriginal_tensorCounit (d : GeneratedFunctorialReplacements.Data (C := C)) (X : C) :
+/-- The left point-set unit map is `(q_unit ⊗ qX) ≫ λ_X`. -/
+theorem leftUnitOriginal_tensorCounit (d : CofibrantReplacementData (C := C)) (X : C) :
     (leftUnitOriginal d).app X = (d.q.app (𝟙_ C) ⊗ₘ d.q.app X) ≫ (λ_ X).hom := by
   rw [leftUnitOriginal_app]
   let qX : d.Q.obj X ⟶ X := d.q.app X
@@ -311,8 +317,8 @@ theorem leftUnitOriginal_tensorCounit (d : GeneratedFunctorialReplacements.Data 
   rw [tensorHom_def, Category.assoc, leftUnitor_naturality qX]
 
 omit [TensorCriteria C] in
-/-- The right-unit calculation keeps the same original Q-unit and input counits. -/
-theorem rightUnitOriginal_tensorCounit (d : GeneratedFunctorialReplacements.Data (C := C)) (X : C) :
+/-- The right point-set unit map is `(qX ⊗ q_unit) ≫ ρ_X`. -/
+theorem rightUnitOriginal_tensorCounit (d : CofibrantReplacementData (C := C)) (X : C) :
     (rightUnitOriginal d).app X = (d.q.app X ⊗ₘ d.q.app (𝟙_ C)) ≫ (ρ_ X).hom := by
   rw [rightUnitOriginal_app]
   let qX : d.Q.obj X ⟶ X := d.q.app X
@@ -320,8 +326,9 @@ theorem rightUnitOriginal_tensorCounit (d : GeneratedFunctorialReplacements.Data
   change (d.Q.obj X ◁ qUnit) ≫ (ρ_ (d.Q.obj X)).hom ≫ qX = (qX ⊗ₘ qUnit) ≫ (ρ_ X).hom
   rw [tensorHom_def', Category.assoc, rightUnitor_naturality qX]
 
-/-- The full derived left unitor retains the actual ordinary comparison and original unitor. -/
-theorem derivedLeftUnitor_hom_source (d : GeneratedFunctorialReplacements.Data (C := C)) (X : C) :
+/-- At `πX`, the derived left unitor is the ordinary comparison at `(𝟙_ C,X)` followed by the
+projected left unitor. -/
+theorem derivedLeftUnitor_hom_source (d : CofibrantReplacementData (C := C)) (X : C) :
     (derivedLeftUnitor d).hom.app ((π).obj X) =
       ordinaryComparison d (𝟙_ C) X ≫ (π).map (λ_ X).hom := by
   dsimp [derivedLeftUnitor]
@@ -330,8 +337,9 @@ theorem derivedLeftUnitor_hom_source (d : GeneratedFunctorialReplacements.Data (
   rw [Category.comp_id, leftUnitRaw_app, leftUnitOriginal_tensorCounit, (π).map_comp]
   simp only [ordinaryComparison, cofibrantComparisonMap, Category.assoc]
 
-/-- The actual derived right unitor uses the same full ordinary comparison on the other side. -/
-theorem derivedRightUnitor_hom_source (d : GeneratedFunctorialReplacements.Data (C := C)) (X : C) :
+/-- At `πX`, the derived right unitor is the ordinary comparison at `(X,𝟙_ C)` followed by the
+projected right unitor. -/
+theorem derivedRightUnitor_hom_source (d : CofibrantReplacementData (C := C)) (X : C) :
     (derivedRightUnitor d).hom.app ((π).obj X) =
       ordinaryComparison d X (𝟙_ C) ≫ (π).map (ρ_ X).hom := by
   dsimp [derivedRightUnitor]
@@ -340,9 +348,9 @@ theorem derivedRightUnitor_hom_source (d : GeneratedFunctorialReplacements.Data 
   rw [Category.comp_id, rightUnitRaw_app, rightUnitOriginal_tensorCounit, (π).map_comp]
   simp only [ordinaryComparison, cofibrantComparisonMap, Category.assoc]
 
-/-- The full source unit triangle follows from the original triangle and actual Q-unit witness.
-Only the two variable endpoints are cofibrant; the tensor unit is unrestricted. -/
-theorem derivedTriangle_cofibrant (d : GeneratedFunctorialReplacements.Data (C := C))
+/-- For cofibrant `X,Y`, the derived associator and unitors satisfy the triangle at `(πX,π(𝟙_
+C),πY)`. The unit-replacement witness supplies the required unit comparison. -/
+theorem derivedTriangle_cofibrant (d : CofibrantReplacementData (C := C))
     (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     (((derivedAssociator d).hom.app ((π).obj X)).app ((π).obj (𝟙_ C))).app ((π).obj Y) ≫
         ((tensor d).obj ((π).obj X)).map ((derivedLeftUnitor d).hom.app ((π).obj Y)) =

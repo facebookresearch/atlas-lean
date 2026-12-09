@@ -15,6 +15,12 @@ The statement `isGreatest_primeIndexHeight_level` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel`.
 The statement `sum_height_asymptotic` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic`.
+The statement `matula_isGreatest_level` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel`.
+The statement `canonicalSeq_averageOrder` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder`.
+The statement `canonicalSeq_planePartitionProfile_growth` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth`.
 
 A height function is a completely additive `H : ℕ → ℕ` (on positive integers) with `H(p) ≥ 1`
 for every prime `p` and only finitely many primes at each height `n ≥ 1`. Primes are indexed
@@ -28,6 +34,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import MathlibExt.NumberTheory.BalLogarithmicIntegralSum
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.Iterative
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel
@@ -35,25 +42,15 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeightExistsHeightFuncti
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter
-
-/-- **Largest number at a given Matula height.** Write $p_i$ for the $i$-th prime, indexed from
-one ($p_1 = 2$), and let $H$ be a function from the natural numbers to themselves that is
-completely additive on the positive integers and satisfies $H(p_i) = H(i) + 1$ for every $i \ge 1$
-(Matula's height function). Then for every $n \ge 4$ the largest positive integer $m$ with
-$H(m) = n$ is the Gutman–Ivić maximal Matula number $P(n)$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Proposition 5
-(`integers-2026-A116-prop-5`). -/
-public theorem_wanted matula_isGreatest_level {H : ℕ → ℕ} (hH : IsCompletelyAdditiveNat H)
-    (hM : ∀ i, 1 ≤ i → H (nthPrimeOne i) = H i + 1) {n : ℕ} (hn : 4 ≤ n) :
-    IsGreatest {m : ℕ | 0 < m ∧ H m = n} (matulaMax n)
 
 /-- **Rosser–Schoenfeld bounds for the $k$-th prime.** Write $p_k$ for the $k$-th prime, indexed
 from one ($p_1 = 2$). There is a natural number $k_0$ such that every $k \ge k_0$ satisfies
@@ -138,119 +135,6 @@ public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHei
       Asymptotics.IsEquivalent atTop
         (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
         (fun x : ℝ => A / r * x ^ r)
-
-/-- **Inverting a polynomial profile.** Let $\pi : \mathbb{N} \to \mathbb{N}$ be a sequence with
-cumulative profile $\Pi_k = \sum_{j=1}^{k} \pi_j$, let $k(i)$ be its block index (the least $k$
-with $i \le \Pi_k$, and $0$ if there is none), let $H_{\mathrm{seq}}$ be its canonical sequential
-realization, and write $p_i$ for the $i$-th prime, indexed from one. Let $C > 0$ and $\alpha > 0$
-be real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Then $k(i) \sim (i/C)^{1/\alpha}$
-as $i \to \infty$, and $H_{\mathrm{seq}}(p_i) = k(i)$ for every $i \ge 1$.
-
-The paper also assumes that $\Pi_k$ is eventually strictly increasing; that hypothesis is dropped
-here, since $\Pi$ is nondecreasing, which suffices.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 4 (`integers-2026-A116-lem-4`). -/
-public theorem_wanted seqHeightIndex_isEquivalent {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
-    (hα : 0 < α)
-    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
-      (fun k : ℕ => C * (k : ℝ) ^ α)) :
-    Asymptotics.IsEquivalent atTop (fun i : ℕ => (seqHeightIndex π i : ℝ))
-        (fun i : ℕ => ((i : ℝ) / C) ^ (1 / α)) ∧
-      ∀ i, 1 ≤ i → canonicalSeqHeight π (nthPrimeOne i) = seqHeightIndex π i
-
-/-- **A logarithmic-integral sum.** For every real $\beta > 0$,
-$$\sum_{i=2}^{m} \frac{i^{\beta - 1}}{\log i} \sim \frac{m^\beta}{\beta \log m}$$
-as $m \to \infty$ through the natural numbers.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 5 (`integers-2026-A116-lem-5`). -/
-public theorem_wanted sum_rpow_div_log_isEquivalent {β : ℝ} (hβ : 0 < β) :
-    Asymptotics.IsEquivalent atTop
-      (fun m : ℕ => ∑ i ∈ Finset.Icc 2 m, (i : ℝ) ^ (β - 1) / Real.log i)
-      (fun m : ℕ => (m : ℝ) ^ β / (β * Real.log m))
-
-/-- **Prime-harmonic growth of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be
-a sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let
-$H_{\mathrm{seq}}$ be its canonical sequential realization, and suppose that $C > 0$ and
-$\alpha > 0$ are real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Write
-$S(x) = \sum_{p \le x} H_{\mathrm{seq}}(p)/p$, the sum over primes $p \le x$, and let $m(x)$ be
-the number of primes $p \le x$. Then, as $x \to \infty$ over the reals,
-$S(x) \sim \frac{\alpha}{C^{1/\alpha}} \cdot \frac{m(x)^{1/\alpha}}{\log m(x)}$ and
-$S(x) = \Theta\bigl(x^{1/\alpha} / (\log x)^{1+1/\alpha}\bigr)$, where $f = \Theta(g)$ means
-$f = O(g)$ and $g = O(f)$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Theorem 5 (`integers-2026-A116-thm-5`). -/
-public theorem_wanted canonicalSeq_primeHarmonicSum {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
-    (hα : 0 < α)
-    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
-      (fun k : ℕ => C * (k : ℝ) ^ α)) :
-    Asymptotics.IsEquivalent atTop
-        (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight π p : ℝ) / p)
-        (fun x : ℝ => α / C ^ (1 / α) *
-          ((Nat.primeCounting ⌊x⌋₊ : ℝ) ^ (1 / α) / Real.log (Nat.primeCounting ⌊x⌋₊))) ∧
-      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight π p : ℝ) / p) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 / α) / Real.log x ^ (1 + 1 / α))
-
-/-- **Average order of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be a
-sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let
-$H_{\mathrm{seq}}$ be its canonical sequential realization, and suppose that $C > 0$ and
-$\alpha > 0$ are real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Then, as
-$x \to \infty$ over the reals, each of the three functions
-$x \sum_{p \le x} H_{\mathrm{seq}}(p)/p$, $\sum_{p \le x} H_{\mathrm{seq}}(p) \log x / \log p$
-(both sums over primes $p \le x$) and $\sum_{1 \le n \le x} H_{\mathrm{seq}}(n)$ is
-$\Theta\bigl(x^{1+1/\alpha} / (\log x)^{1+1/\alpha}\bigr)$, where $f = \Theta(g)$ means
-$f = O(g)$ and $g = O(f)$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Corollary 2 (`integers-2026-A116-cor-2`),
-statement read from the journal PDF (the corpus record carries the prose of Section 7.6 that
-follows it). -/
-public theorem_wanted canonicalSeq_averageOrder {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
-    (hα : 0 < α)
-    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
-      (fun k : ℕ => C * (k : ℝ) ^ α)) :
-    (fun x : ℝ => x * ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-        (canonicalSeqHeight π p : ℝ) / p) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 + 1 / α) / Real.log x ^ (1 + 1 / α)) ∧
-      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-        (canonicalSeqHeight π p : ℝ) * (Real.log x / Real.log p)) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 + 1 / α) / Real.log x ^ (1 + 1 / α)) ∧
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (canonicalSeqHeight π n : ℝ)) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 + 1 / α) / Real.log x ^ (1 + 1 / α))
-
-/-- **Growth for the plane partition profile.** Let $H_{\mathrm{seq}}$ be the canonical
-sequential realization of the profile $\pi_k = k$ for $k \ge 1$, let
-$S(x) = \sum_{p \le x} H_{\mathrm{seq}}(p)/p$ (the sum over primes $p \le x$) and
-$F(x) = \sum_{1 \le n \le x} H_{\mathrm{seq}}(n)$, and let $m(x)$ be the number of primes
-$p \le x$. Then, as $x \to \infty$ over the reals,
-$S(x) \sim 2\sqrt{2}\, \sqrt{m(x)} / \log m(x)$,
-$S(x) = \Theta\bigl(x^{1/2} / (\log x)^{3/2}\bigr)$, $F(x) = \Theta\bigl(x\, S(x)\bigr)$ and
-$F(x) = \Theta\bigl(x^{3/2} / (\log x)^{3/2}\bigr)$, where $f = \Theta(g)$ means $f = O(g)$ and
-$g = O(f)$.
-
-Here the partial sums are $k(k+1)/2 \sim k^2/2$, so this is the case $\alpha = 2$, $C = 1/2$ of
-the general growth laws.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Corollary 4 (`integers-2026-A116-cor-4`). -/
-public theorem_wanted canonicalSeq_planePartitionProfile_growth :
-    Asymptotics.IsEquivalent atTop
-        (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight (fun k => k) p : ℝ) / p)
-        (fun x : ℝ => 2 * Real.sqrt 2 *
-          (Real.sqrt (Nat.primeCounting ⌊x⌋₊) / Real.log (Nat.primeCounting ⌊x⌋₊))) ∧
-      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight (fun k => k) p : ℝ) / p) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 / 2 : ℝ) / Real.log x ^ (3 / 2 : ℝ)) ∧
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (canonicalSeqHeight (fun k => k) n : ℝ)) =Θ[atTop]
-        (fun x : ℝ => x * ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight (fun k => k) p : ℝ) / p) ∧
-      (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (canonicalSeqHeight (fun k => k) n : ℝ)) =Θ[atTop]
-        (fun x : ℝ => x ^ (3 / 2 : ℝ) / Real.log x ^ (3 / 2 : ℝ))
 
 end
 

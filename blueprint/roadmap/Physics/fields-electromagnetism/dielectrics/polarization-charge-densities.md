@@ -12,17 +12,13 @@ $$\phi(x) = \frac{1}{4\pi\epsilon_0} \Big( \int_V \frac{\rho_{\mathrm{pol}}(y)}{
 
 with $n$ the outward unit normal on the faces of $V$. The total polarization charge $\int_V \rho_{\mathrm{pol}} + \oint_{\partial V} \sigma_{\mathrm{pol}}$ is zero.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Divergence theorem for the six faces of a box](../../not-yet-classified/part-01/box-terminal-flux/sum-box-outward-flux-eq-integral-diverge.md)
-
 ## Expansion
 
 For fixed $x \notin V$ the map $y \mapsto 1/|x - y|$ is smooth near $V$ and $\nabla_y (1/|x - y|) = (x - y)/|x - y|^3$. Apply the divergence theorem on the box to $J(y) = P(y)/|x - y|$, whose divergence is $(\nabla\cdot P)/|x - y| + P \cdot (x - y)/|x - y|^3$. For the total charge apply it to $J = P$. The source uses these charges to rewrite Gauss's law in a dielectric as $\nabla\cdot(\epsilon_0 E + P) = \rho_{\mathrm{free}}$.
+
+Proof prerequisites:
+
+- [Divergence theorem for the six faces of a box](../electromagnetic-fields-and-waves/charge-conservation-through-the-faces-of-a-box/sum-box-outward-flux-eq-integral-diverge.md)
 
 ## Sources
 

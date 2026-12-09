@@ -1,8 +1,7 @@
-# A polynormal subgroup that is not paranormal (Kourovka 14.50 refuted)
+# Negation of Kourovka 14.50 on polynormal and paranormal subgroups, as a statement
 
 There is a finite
-group $G$ with a subgroup $A$ that is polynormal but not paranormal. So the conjecture of
-Kourovka Problem 14.50 is false.
+group $G$ with a subgroup $A$ that is polynormal but not paranormal.
 
 ## Sources
 

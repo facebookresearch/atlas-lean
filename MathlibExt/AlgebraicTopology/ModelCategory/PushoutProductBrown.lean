@@ -17,11 +17,15 @@ public import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
 /-!
 # Brown invariance before the unit axiom
 
-Tensor weak preservation is deduced from the actual pushout-product
-Quillen adjunctions. The endpoints of the weak map and the tensor factor
-are cofibrant. A separate general Brown lemma retains any caller-supplied
-Brown or coproduct factorization; neither tensor result selects a unit
-replacement or assumes a monoidal-model unit witness.
+A left Quillen functor sends a weak map to a weak map using any supplied cofibrant Brown
+factorization; its section is a cofibration, and the theorem does not require the original
+endpoints to be cofibrant. Preservation at cofibrant source and target uses the stronger
+endpoint theorem from `QuillenBrown`, without an additional fold-factor witness.
+
+The tensor results use the pushout-product Quillen adjunctions in the braided closed monoidal
+model-category setting and a cofibrant fixed tensor factor. Endpoint-only Brown preservation
+additionally assumes both map endpoints cofibrant. These results conclude weak preservation, not
+factor-data readbacks, and do not use a unit witness.
 -/
 
 @[expose] public section
@@ -40,8 +44,10 @@ variable {C : Type u₁} [Category.{v₁} C] [ModelCategory C]
   {D : Type u₂} [Category.{v₂} D] [ModelCategory D]
   {L : C ⥤ D} {R : D ⥤ C} {adj : L ⊣ R}
 
-/-- Brown's proof for the caller's actual factorization. Its middle object,
-cofibration, trivial fibration and cofibrant section are retained literally. -/
+/-- For a left Quillen functor `L`, a weak map `f` and its supplied cofibrant Brown
+factorization `h`, conclude `WeakEquivalence (L.map f)`. The proof uses the factor maps and
+the cofibration section `h.s`; the theorem does not assume cofibrancy of the original source
+or target. -/
 theorem map_weakEquivalence_of_cofibrantBrownFactorization
     {X Y : C} (f : X ⟶ Y) (h : CofibrantBrownFactorization f)
     [IsQuillenAdjunction adj] [WeakEquivalence f] :
@@ -63,19 +69,6 @@ theorem map_weakEquivalence_of_cofibrantBrownFactorization
   rw [← h.fac, L.map_comp]
   infer_instance
 
-/-- Brown invariance can use exactly the factorization of the caller's
-coproduct fold map. No factorization is rerun or chosen from `Nonempty`. -/
-theorem map_weakEquivalence_of_coproductFactorization
-    {X Y : C} (f : X ⟶ Y)
-    (h : MorphismProperty.MapFactorizationData
-      (HomotopicalAlgebra.cofibrations C) (HomotopicalAlgebra.trivialFibrations C)
-      (coprod.desc f (𝟙 Y)))
-    [IsQuillenAdjunction adj] [WeakEquivalence f]
-    [IsCofibrant X] [IsCofibrant Y] :
-    WeakEquivalence (L.map f) :=
-  map_weakEquivalence_of_cofibrantBrownFactorization (adj := adj) f
-    (CofibrantBrownFactorization.mk' f h)
-
 end CategoryTheory.Adjunction.IsQuillenAdjunction
 
 namespace HomotopicalAlgebra.MonoidalPushoutProductAxiom
@@ -85,8 +78,9 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 variable (hPP : MonoidalPushoutProductAxiom C)
 include hPP
 
-/-- Left tensor preserves a weak map using its same given Brown
-factorization, once the actual tensor factor is cofibrant. -/
+/-- In the braided closed pushout-product model-category setting, left tensor by cofibrant `K`
+sends weak `f` to a weak map using its supplied Brown factorization. No separate cofibrancy
+hypothesis on the original endpoints is required by this supplied-factorization theorem. -/
 theorem whiskerLeft_weakEquivalence_of_cofibrantBrownFactorization
     (K : C) [IsCofibrant K] {X Y : C} (f : X ⟶ Y)
     (h : CofibrantBrownFactorization f) [WeakEquivalence f] :
@@ -96,8 +90,9 @@ theorem whiskerLeft_weakEquivalence_of_cofibrantBrownFactorization
   exact Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_cofibrantBrownFactorization
     (adj := ihom.adjunction K) f h
 
-/-- Right tensor preserves a weak map using its same given Brown
-factorization and the actual right-tensor adjunction. -/
+/-- In the braided closed pushout-product model-category setting, right tensor by cofibrant `K`
+sends weak `f` to a weak map using its supplied Brown factorization and the transported
+tensor adjunction, without separate cofibrancy hypotheses on the original endpoints. -/
 theorem whiskerRight_weakEquivalence_of_cofibrantBrownFactorization
     {X Y : C} (f : X ⟶ Y) (K : C) [IsCofibrant K]
     (h : CofibrantBrownFactorization f) [WeakEquivalence f] :
@@ -107,8 +102,9 @@ theorem whiskerRight_weakEquivalence_of_cofibrantBrownFactorization
   exact Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_cofibrantBrownFactorization
     (adj := tensorRightIhomAdjunction K) f h
 
-/-- Actual left tensor weak preservation between both cofibrant endpoints
-follows from pushout-products and Brown, without a unit axiom. -/
+/-- In the braided closed pushout-product model-category setting, left tensor by cofibrant `K`
+preserves a weak map whose source and target are both cofibrant, by Quillen Brown
+preservation; no unit axiom is needed. -/
 theorem whiskerLeft_weakEquivalence_of_cofibrant
     (K : C) [IsCofibrant K] {X Y : C} (f : X ⟶ Y)
     [WeakEquivalence f] [IsCofibrant X] [IsCofibrant Y] :
@@ -118,8 +114,9 @@ theorem whiskerLeft_weakEquivalence_of_cofibrant
   exact Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_cofibrant
     (adj := ihom.adjunction K) f
 
-/-- Actual right tensor weak preservation between both cofibrant endpoints
-uses the pushout-product precursor and the specified right adjunction. -/
+/-- In the braided closed pushout-product model-category setting, right tensor by cofibrant `K`
+preserves a weak map with both endpoints cofibrant, using the transported Quillen adjunction
+and Brown preservation. -/
 theorem whiskerRight_weakEquivalence_of_cofibrant
     {X Y : C} (f : X ⟶ Y) (K : C) [IsCofibrant K]
     [WeakEquivalence f] [IsCofibrant X] [IsCofibrant Y] :
@@ -129,30 +126,9 @@ theorem whiskerRight_weakEquivalence_of_cofibrant
   exact Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_cofibrant
     (adj := tensorRightIhomAdjunction K) f
 
-/-- A caller's coproduct fold factor gives the actual left tensor weak
-map, with the original middle object and both factor legs. -/
-theorem whiskerLeft_weakEquivalence_of_coproductFactorization
-    (K : C) [IsCofibrant K] {X Y : C} (f : X ⟶ Y)
-    (h : MorphismProperty.MapFactorizationData
-      (cofibrations C) (trivialFibrations C) (coprod.desc f (𝟙 Y)))
-    [WeakEquivalence f] [IsCofibrant X] [IsCofibrant Y] :
-    WeakEquivalence (K ◁ f) :=
-  hPP.whiskerLeft_weakEquivalence_of_cofibrantBrownFactorization K f
-    (CofibrantBrownFactorization.mk' f h)
-
-/-- The same caller's coproduct fold factor gives the right tensor weak
-map; it is not replaced by a tensor-specific factorization. -/
-theorem whiskerRight_weakEquivalence_of_coproductFactorization
-    {X Y : C} (f : X ⟶ Y) (K : C) [IsCofibrant K]
-    (h : MorphismProperty.MapFactorizationData
-      (cofibrations C) (trivialFibrations C) (coprod.desc f (𝟙 Y)))
-    [WeakEquivalence f] [IsCofibrant X] [IsCofibrant Y] :
-    WeakEquivalence (f ▷ K) :=
-  hPP.whiskerRight_weakEquivalence_of_cofibrantBrownFactorization f K
-    (CofibrantBrownFactorization.mk' f h)
-
-/-- Membership form of the left tensor Brown theorem, with both true
-cofibrant endpoints supplied explicitly. -/
+/-- In the braided closed pushout-product model-category setting, a weak map between two
+explicitly supplied cofibrant endpoints remains weak after left tensor by the explicitly
+supplied cofibrant factor `K`. -/
 theorem whiskerLeft_mem_weakEquivalences
     (K : C) (hK : IsCofibrant K) {X Y : C} (f : X ⟶ Y)
     (hX : IsCofibrant X) (hY : IsCofibrant Y) (hf : weakEquivalences C f) :
@@ -164,8 +140,9 @@ theorem whiskerLeft_mem_weakEquivalences
   let _ : WeakEquivalence (K ◁ f) := hPP.whiskerLeft_weakEquivalence_of_cofibrant K f
   exact mem_weakEquivalences _
 
-/-- Membership form of the right tensor Brown theorem for the same
-original map and both true cofibrant endpoints. -/
+/-- In the braided closed pushout-product model-category setting, a weak map between two
+explicitly supplied cofibrant endpoints remains weak after right tensor by the explicitly
+supplied cofibrant factor `K`. -/
 theorem whiskerRight_mem_weakEquivalences
     {X Y : C} (f : X ⟶ Y) (K : C) (hK : IsCofibrant K)
     (hX : IsCofibrant X) (hY : IsCofibrant Y) (hf : weakEquivalences C f) :
@@ -177,8 +154,9 @@ theorem whiskerRight_mem_weakEquivalences
   let _ : WeakEquivalence (f ▷ K) := hPP.whiskerRight_weakEquivalence_of_cofibrant f K
   exact mem_weakEquivalences _
 
-/-- The literal tensor of two weak equivalences between cofibrant objects
-is weak. The proof factors that same tensor map into its two whiskers. -/
+/-- Under the pushout-product compatibility laws in a braided closed monoidal model category,
+the tensor of two weak maps with all four endpoints cofibrant is weak, by factoring that
+tensor into the two weak whiskers. -/
 theorem tensorHom_weakEquivalence
     {X Y A B : C} (f : X ⟶ Y) (g : A ⟶ B)
     [WeakEquivalence f] [WeakEquivalence g]
@@ -189,8 +167,9 @@ theorem tensorHom_weakEquivalence
   rw [tensorHom_def]
   infer_instance
 
-/-- Actual internal Hom by a cofibrant factor preserves weak maps between
-fibrant targets, using the same closed Quillen right adjoint. -/
+/-- Under the pushout-product laws in a braided closed monoidal model category, internal Hom
+from cofibrant `K` preserves a weak map between fibrant source and target, by the associated
+right Quillen functor. -/
 theorem ihom_weakEquivalence_of_fibrant
     (K : C) [IsCofibrant K] {X Y : C} (f : X ⟶ Y)
     [WeakEquivalence f] [IsFibrant X] [IsFibrant Y] :

@@ -5,9 +5,13 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+-- Author: @toskua, Avocado
 module
 
 public import MathlibExt.CategoryTheory.Monad.MonoidalBar
+public import MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Free.Basic
+public import MathlibExt.CategoryTheory.Monoidal.ModLimits
 public import Mathlib.CategoryTheory.Monad.Limits
 public import Mathlib.CategoryTheory.Monad.Monadicity
 public import Mathlib.CategoryTheory.Presentable.Adjunction

@@ -13,17 +13,15 @@ module
 public import MathlibExt.AlgebraicTopology.ModelCategory.MonoidalUnitFromPushoutProduct
 
 /-!
-# Comparing an explicit unit witness with the original chosen replacement
+# Comparing an established unit witness with a supplied replacement
 
-An already established, explicitly supplied unit witness compares to any
-other actual cofibrant unit replacement through the original lifting
-square. Pushout-product Brown invariance verifies the same new map on
-both tensor sides. No unit witness or replacement is chosen from
-`Nonempty`, and no equality between replacement algorithms is asserted.
+An explicit existing witness `w` and a map `q : Q ⟶ 𝟙_ C` with cofibrant domain give a lifting
+comparison into `w.Q`. The comparison is weak whenever `q` is a weak equivalence. In the braided
+closed pushout-product setting, Brown preservation between these cofibrant replacement sources
+transports the established unit conditions to `q` at each cofibrant tensor factor.
 
-This comparison applies when a unit witness is already available. The
-construction of a first native ordinary unit witness uses true sphere-unit
-cofibrancy in `MonoidalUnitFromPushoutProduct`.
+This route retains the supplied source and map and requires an existing witness, rather than
+cofibrancy of the ordinary unit or a selection from the unit axiom's nonemptiness.
 -/
 
 @[expose] public section
@@ -43,8 +41,9 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C] [MonoidalCategory C]
 
 namespace MonoidalUnitAxiomWitness
 
-/-- The actual lifting comparison from the supplied replacement into an
-explicit established witness, over the same actual tensor unit. -/
+/-- An established one-sided unit witness `w` and any map `q : Q ⟶ 𝟙_ C` with cofibrant domain
+give a lift `Q ⟶ w.Q` over the unit, using the trivial fibration `w.q`. No weak-equivalence
+hypothesis on `q` is needed to construct the lift. -/
 noncomputable def comparison (w : MonoidalUnitAxiomWitness C)
     {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q) : Q ⟶ w.Q := by
   let _ : Cofibration (initial.to Q) := hQ
@@ -55,7 +54,9 @@ noncomputable def comparison (w : MonoidalUnitAxiomWitness C)
     ⟨initialIsInitial.hom_ext _ _⟩
   exact sq.lift
 
-/-- The chosen comparison retains the original right factor equation. -/
+/-- For an established witness `w` and any unit map `q` with cofibrant domain, the chosen lift
+satisfies `w.comparison q hQ ≫ w.q = q`; constructing this factor equation does not require
+`q` weak. -/
 @[reassoc]
 theorem comparison_fac (w : MonoidalUnitAxiomWitness C)
     {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q) :
@@ -68,17 +69,18 @@ theorem comparison_fac (w : MonoidalUnitAxiomWitness C)
     ⟨initialIsInitial.hom_ext _ _⟩
   exact sq.fac_right
 
-/-- Both comparison endpoints are the original cofibrant sources, and
-its weakness follows from the same original comparison equation. -/
+/-- A weak map `q` from a cofibrant object to the unit gives a weak comparison into
+an established unit witness, by its factor equation and two-out-of-three. -/
 theorem comparison_weak (w : MonoidalUnitAxiomWitness C)
     {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q)
-    (hq : trivialFibrations C q) : weakEquivalences C (w.comparison q hQ) := by
+    (hq : weakEquivalences C q) : weakEquivalences C (w.comparison q hQ) := by
   apply (weakEquivalences C).of_postcomp (w.comparison q hQ) w.q w.q_trivialFibration.2
   rw [w.comparison_fac]
-  exact hq.2
+  exact hq
 
-/-- The witness's left tensor condition supplies the actual right tensor
-condition through the whole braiding Arrow isomorphism. -/
+/-- In a braided monoidal model-category setting, an established witness `w` gives
+`weakEquivalences C (X ◁ w.q)` for cofibrant `X` from its stored condition on `w.q ▷ X`,
+through the whole-arrow braiding isomorphism. -/
 theorem tensorLeft_weak [BraidedCategory C] (w : MonoidalUnitAxiomWitness C)
     (X : C) (hX : IsCofibrant X) : weakEquivalences C (X ◁ w.q) := by
   let e : Arrow.mk (w.q ▷ X) ≅ Arrow.mk (X ◁ w.q) :=
@@ -93,48 +95,54 @@ variable [BraidedCategory C] [MonoidalClosed C]
 variable (hPP : MonoidalPushoutProductAxiom C)
 include hPP
 
-/-- The original comparison tensor is weak by PP-only Brown invariance
-between the two true cofibrant replacement sources. -/
+/-- In the braided closed pushout-product setting, an established unit witness `w`, cofibrant
+`Q`, weak map `q : Q ⟶ 𝟙_ C`, and cofibrant tensor factor `X` make `w.comparison q
+hQ ▷ X` weak. Ordinary-unit cofibrancy is not assumed. -/
 theorem unitWitness_comparison_whiskerRight_weak
     (w : MonoidalUnitAxiomWitness C) {Q : C} (q : Q ⟶ 𝟙_ C)
-    (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
+    (hQ : IsCofibrant Q) (hq : weakEquivalences C q)
     (X : C) (hX : IsCofibrant X) :
     weakEquivalences C (w.comparison q hQ ▷ X) :=
   hPP.whiskerRight_mem_weakEquivalences (w.comparison q hQ) X hX hQ w.Q_cofibrant
     (w.comparison_weak q hQ hq)
 
-/-- The same actual comparison is weak on the other tensor side. -/
+/-- In the braided closed pushout-product setting, an established unit witness `w`, cofibrant
+`Q`, weak map `q : Q ⟶ 𝟙_ C`, and cofibrant tensor factor `X` make `X ◁
+w.comparison q hQ` weak. Ordinary-unit cofibrancy is not assumed. -/
 theorem unitWitness_comparison_whiskerLeft_weak
     (w : MonoidalUnitAxiomWitness C) {Q : C} (q : Q ⟶ 𝟙_ C)
-    (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
+    (hQ : IsCofibrant Q) (hq : weakEquivalences C q)
     (X : C) (hX : IsCofibrant X) :
     weakEquivalences C (X ◁ w.comparison q hQ) :=
   hPP.whiskerLeft_mem_weakEquivalences X hX (w.comparison q hQ) hQ w.Q_cofibrant
     (w.comparison_weak q hQ hq)
 
-/-- The explicit old witness and actual comparison verify the same given
-replacement map on the left tensor side, without unit cofibrancy. -/
+/-- In the braided closed pushout-product setting, an established unit witness `w`, cofibrant
+`Q`, weak map `q : Q ⟶ 𝟙_ C`, and cofibrant tensor factor `X` make `q ▷ X` weak.
+Ordinary-unit cofibrancy is not assumed. -/
 theorem unitReplacement_whiskerRight_weak_of_witness
     (w : MonoidalUnitAxiomWitness C) {Q : C} (q : Q ⟶ 𝟙_ C)
-    (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
+    (hQ : IsCofibrant Q) (hq : weakEquivalences C q)
     (X : C) (hX : IsCofibrant X) : weakEquivalences C (q ▷ X) := by
   rw [← w.comparison_fac q hQ, comp_whiskerRight]
   exact (weakEquivalences C).comp_mem _ _
     (hPP.unitWitness_comparison_whiskerRight_weak w q hQ hq X hX) (w.tensor_weak X hX)
 
-/-- The same original map is weak on the right tensor side, with the
-braiding counterpart of the explicit old witness. -/
+/-- In the braided closed pushout-product setting, an established unit witness `w`, cofibrant
+`Q`, weak map `q : Q ⟶ 𝟙_ C`, and cofibrant tensor factor `X` make `X ◁ q` weak.
+Ordinary-unit cofibrancy is not assumed. -/
 theorem unitReplacement_whiskerLeft_weak_of_witness
     (w : MonoidalUnitAxiomWitness C) {Q : C} (q : Q ⟶ 𝟙_ C)
-    (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
+    (hQ : IsCofibrant Q) (hq : weakEquivalences C q)
     (X : C) (hX : IsCofibrant X) : weakEquivalences C (X ◁ q) := by
   rw [← w.comparison_fac q hQ, whiskerLeft_comp]
   exact (weakEquivalences C).comp_mem _ _
     (hPP.unitWitness_comparison_whiskerLeft_weak w q hQ hq X hX) (w.tensorLeft_weak X hX)
 
-/-- The complete new witness contains exactly the supplied original
-replacement and map. Its tensor law follows from the original lifting
-comparison and PP Brown invariance. -/
+/-- In the braided closed pushout-product setting, an established witness `w`, a supplied
+cofibrant source `Q` and trivial fibration `q` to the unit give a new witness with exactly
+`Q,q`. Its tensor condition is verified at cofibrant `X`; no ordinary-unit cofibrancy is
+required. -/
 noncomputable def unitAxiomWitnessOfReplacementAndWitness
     (w : MonoidalUnitAxiomWitness C) {Q : C} (q : Q ⟶ 𝟙_ C)
     (hQ : IsCofibrant Q) (hq : trivialFibrations C q) : MonoidalUnitAxiomWitness C where
@@ -142,10 +150,12 @@ noncomputable def unitAxiomWitnessOfReplacementAndWitness
   q := q
   Q_cofibrant := hQ
   q_trivialFibration := hq
-  tensor_weak X hX := hPP.unitReplacement_whiskerRight_weak_of_witness w q hQ hq X hX
+  tensor_weak X hX := hPP.unitReplacement_whiskerRight_weak_of_witness w q hQ hq.2 X hX
 
-/-- The same caller-supplied initial-unit factor yields the new witness.
-The actual established witness is passed explicitly. -/
+/-- In the braided closed pushout-product setting, an established witness `w` and a supplied
+cofibration/trivial-fibration factorization of the initial-unit map give a witness with
+exactly the factor's middle object and right map, without assuming the ordinary unit
+cofibrant. -/
 noncomputable def unitAxiomWitnessOfUnitFactorAndWitness
     (w : MonoidalUnitAxiomWitness C)
     (d : MapFactorizationData (cofibrations C) (trivialFibrations C)
@@ -168,7 +178,9 @@ theorem unitAxiomWitnessOfUnitFactorAndWitness_q
     (hPP.unitAxiomWitnessOfUnitFactorAndWitness w d).q = d.p :=
   rfl
 
-/-- The new unit witness preserves the original supplied factor equation. -/
+/-- In the braided closed pushout-product setting, the existing witness and supplied initial-
+unit cofibration/trivial-fibration factor give the new witness's original factor equation.
+Ordinary-unit cofibrancy is not required. -/
 theorem unitAxiomWitnessOfUnitFactorAndWitness_fac
     (w : MonoidalUnitAxiomWitness C)
     (d : MapFactorizationData (cofibrations C) (trivialFibrations C)

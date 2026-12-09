@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/FactorialEvenPrimeExponentsErdosProblem646Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0f760e37f329b351f812fb65b6accbe379bcf48f32c03f6a7a395f36f3eb46fa", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `factorialEvenExponentsInfinite_holds` to MathlibExt/NumberTheory/FactorialEvenPrimeExponentsErdosProblem646.lean and re-export it here.", "upstream_sha256": "01032fdce4ca44ca4d4fcb7bad5f0965ef23ed7ebfcccef187b23938a9a00f91"}
+  ]
+}

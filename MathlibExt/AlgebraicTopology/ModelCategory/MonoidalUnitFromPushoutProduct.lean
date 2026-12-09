@@ -13,17 +13,17 @@ module
 public import MathlibExt.AlgebraicTopology.ModelCategory.PushoutProductBrown
 
 /-!
-# Unit axioms for the original chosen replacement
+# Unit axioms for a supplied replacement of a cofibrant ordinary unit
 
-True cofibrancy of the tensor unit and the pushout-product laws verify the
-unit axiom for any supplied cofibrant unit replacement. The same argument
-applies to the original factorization of the initial unit map. All objects,
-factor maps and unitors below are those supplied by the caller; no default
-replacement is selected from an existential monoidal-model witness.
+In the braided closed pushout-product model-category setting, cofibrancy of the ordinary tensor
+unit and of a supplied replacement source `Q`, together with a trivial fibration `q : Q ⟶ 𝟙_ C`,
+proves both unit tensor conditions at cofibrant `X`. The constructors retain the supplied
+object, map or initial-unit factorization.
 
-When the unit is not known to be cofibrant, a final comparison uses an
-explicit, already established unit witness. That comparison is separate
-from the cofibrant-unit construction.
+An initial-unit factorization proves its middle object cofibrant; ordinary unit cofibrancy
+remains a separate input to the unit-witness constructors. The companion
+`MonoidalUnitReplacementComparison` supplies the different route from an already established
+witness without ordinary-unit cofibrancy.
 -/
 
 @[expose] public section
@@ -65,20 +65,6 @@ theorem rightUnitReplacementMap_app {Q : C} (q : Q ⟶ 𝟙_ C) (X : C) :
     (rightUnitReplacementMap q).app X = (X ◁ q) ≫ (ρ_ X).hom :=
   rfl
 
-/-- Left unit comparison is natural in every original input morphism. -/
-theorem leftUnitReplacementMap_naturality
-    {Q X Y : C} (q : Q ⟶ 𝟙_ C) (f : X ⟶ Y) :
-    (Q ◁ f) ≫ (q ▷ Y) ≫ (λ_ Y).hom =
-      ((q ▷ X) ≫ (λ_ X).hom) ≫ f :=
-  (leftUnitReplacementMap q).naturality f
-
-/-- Right unit comparison is natural in every original input morphism. -/
-theorem rightUnitReplacementMap_naturality
-    {Q X Y : C} (q : Q ⟶ 𝟙_ C) (f : X ⟶ Y) :
-    (f ▷ Q) ≫ (Y ◁ q) ≫ (ρ_ Y).hom =
-      ((X ◁ q) ≫ (ρ_ X).hom) ≫ f :=
-  (rightUnitReplacementMap q).naturality f
-
 /-- A specified comparison over the same unit preserves the entire left
 unit natural transformation, including every tensor and unitor map. -/
 theorem leftUnitReplacementMap_comparison
@@ -109,24 +95,25 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 variable (hPP : MonoidalPushoutProductAxiom C)
 include hPP
 
-/-- A true cofibrant unit verifies the left tensor unit condition for the
-actual supplied replacement map. -/
+/-- In the braided closed pushout-product model-category setting, a cofibrant ordinary unit,
+cofibrant `Q`, trivial fibration `q : Q ⟶ 𝟙_ C`, and cofibrant `X` make `q ▷ X` weak. -/
 theorem unitReplacement_whiskerRight_weak
     [IsCofibrant (𝟙_ C)] {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q)
     (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
     weakEquivalences C (q ▷ X) :=
   hPP.whiskerRight_mem_weakEquivalences q X inferInstance hQ inferInstance hq.2
 
-/-- The same true cofibrant unit and the same replacement map verify the
-right tensor unit condition. -/
+/-- In the braided closed pushout-product model-category setting, a cofibrant ordinary unit,
+cofibrant `Q`, trivial fibration `q : Q ⟶ 𝟙_ C`, and cofibrant `X` make `X ◁ q` weak. -/
 theorem unitReplacement_whiskerLeft_weak
     [IsCofibrant (𝟙_ C)] {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q)
     (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
     weakEquivalences C (X ◁ q) :=
   hPP.whiskerLeft_mem_weakEquivalences X inferInstance q hQ inferInstance hq.2
 
-/-- The actual left unitor composite of the given replacement is weak on
-each cofibrant object. -/
+/-- In the braided closed pushout-product model-category setting, a cofibrant ordinary unit,
+cofibrant `Q`, trivial fibration `q : Q ⟶ 𝟙_ C`, and cofibrant `X` make the composite `(q ▷
+X) ≫ (λ_ X).hom` weak. -/
 theorem leftUnitReplacementMap_weak
     [IsCofibrant (𝟙_ C)] {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q)
     (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
@@ -136,7 +123,9 @@ theorem leftUnitReplacementMap_weak
   rw [leftUnitReplacementMap_app]
   exact mem_weakEquivalences _
 
-/-- The actual right unitor composite of the same replacement is weak. -/
+/-- In the braided closed pushout-product model-category setting, a cofibrant ordinary unit,
+cofibrant `Q`, trivial fibration `q : Q ⟶ 𝟙_ C`, and cofibrant `X` make the composite `(X ◁
+q) ≫ (ρ_ X).hom` weak. -/
 theorem rightUnitReplacementMap_weak
     [IsCofibrant (𝟙_ C)] {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q)
     (hq : trivialFibrations C q) (X : C) [IsCofibrant X] :
@@ -146,8 +135,9 @@ theorem rightUnitReplacementMap_weak
   rw [rightUnitReplacementMap_app]
   exact mem_weakEquivalences _
 
-/-- The unit witness contains the same given cofibrant replacement object
-and map. Its tensor condition is proved from PP and true unit cofibrancy. -/
+/-- In the braided closed pushout-product model-category setting with cofibrant ordinary unit, a
+given cofibrant `Q` and trivial fibration `q : Q ⟶ 𝟙_ C` give a unit witness retaining
+exactly `Q,q` and the unit tensor condition for every cofibrant `X`. -/
 noncomputable def unitAxiomWitnessOfCofibrantUnit
     [IsCofibrant (𝟙_ C)] {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q)
     (hq : trivialFibrations C q) : MonoidalUnitAxiomWitness C where
@@ -174,16 +164,18 @@ theorem unitAxiomWitnessOfCofibrantUnit_q
   rfl
 
 omit hPP [BraidedCategory C] [MonoidalClosed C] in
-/-- The original factorization of the initial unit map already proves
-cofibrancy of its own middle object. No replacement algorithm is chosen. -/
+/-- A supplied factorization of the initial-to-unit map into a cofibration and trivial fibration
+proves its middle object `d.Z` cofibrant. This conclusion does not assert cofibrancy of the
+ordinary tensor unit. -/
 theorem isCofibrant_unitFactor
     (d : MapFactorizationData (cofibrations C) (trivialFibrations C)
       (initial.to (𝟙_ C))) : IsCofibrant d.Z := by
   exact (isCofibrant_iff_of_isInitial d.i initialIsInitial).mpr
     ((cofibration_iff _).mpr d.hi)
 
-/-- The actual supplied initial-unit factor yields the unit witness, with
-exactly its original middle object and right factor. -/
+/-- In the braided closed pushout-product setting with separately assumed cofibrant ordinary
+unit, a supplied initial-unit cofibration/trivial-fibration factorization gives a witness
+with `Q = d.Z` and `q = d.p`. -/
 noncomputable def unitAxiomWitnessOfUnitFactor
     [IsCofibrant (𝟙_ C)]
     (d : MapFactorizationData (cofibrations C) (trivialFibrations C)
@@ -206,7 +198,9 @@ theorem unitAxiomWitnessOfUnitFactor_q
     (hPP.unitAxiomWitnessOfUnitFactor d).q = d.p :=
   rfl
 
-/-- The original factor equation is preserved by the selected unit witness. -/
+/-- Under the braided closed pushout-product laws and separately assumed ordinary-unit
+cofibrancy, the witness from the supplied initial-unit factor retains its original factor
+equation. -/
 theorem unitAxiomWitnessOfUnitFactor_fac
     [IsCofibrant (𝟙_ C)]
     (d : MapFactorizationData (cofibrations C) (trivialFibrations C)
@@ -214,21 +208,9 @@ theorem unitAxiomWitnessOfUnitFactor_fac
     d.i ≫ (hPP.unitAxiomWitnessOfUnitFactor d).q = initial.to (𝟙_ C) :=
   d.fac
 
-omit [BraidedCategory C] in
-/-- PP and true unit cofibrancy give the full monoidal model axiom record
-using the caller's original factor, rather than the identity replacement. -/
-theorem monoidalModelOfUnitFactor
-    [SymmetricCategory C] [IsCofibrant (𝟙_ C)]
-    (d : MapFactorizationData (cofibrations C) (trivialFibrations C)
-      (initial.to (𝟙_ C))) :
-    IsClosedSymmetricMonoidalModelCategory C where
-  cofibration_pushoutProduct := hPP.cofibration_pushoutProduct
-  trivial_pushoutProduct_left := hPP.trivial_pushoutProduct_left
-  trivial_pushoutProduct_right := hPP.trivial_pushoutProduct_right
-  unit_axiom := ⟨hPP.unitAxiomWitnessOfUnitFactor d⟩
-
-/-- The whole original functorial factorization supplies its literal
-initial-unit factor to the unit construction. -/
+/-- In the braided closed pushout-product setting with separately assumed cofibrant ordinary
+unit, a supplied cofibration/trivial-fibration functorial factorization gives the unit
+witness at its actual initial-unit middle object and right map. -/
 noncomputable def unitAxiomWitnessOfFunctorialFactorization
     [IsCofibrant (𝟙_ C)]
     (F : FunctorialFactorizationData (cofibrations C) (trivialFibrations C)) :

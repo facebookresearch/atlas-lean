@@ -6,20 +6,35 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 
 - [Nash's theorem](nash-s-theorem/README.md)
 - [Von Neumann's minimax theorem](von-neumann-s-minimax-theorem/README.md)
+- [Weighted congestion games](weighted-congestion-games/README.md)
 - [Bimatrix games and the Lemke–Howson algorithm](bimatrix-games-and-the-lemke-howson-algorithm/README.md)
 - [Potential games](potential-games/README.md)
+- [Potential games in strategic form](potential-games-in-strategic-form/README.md)
 - [Selfish load balancing](selfish-load-balancing/README.md)
 - [Selfish routing and the price of anarchy](selfish-routing-and-the-price-of-anarchy/README.md)
+- [Singleton congestion games](singleton-congestion-games/README.md)
+- [Stackelberg commitment](stackelberg-commitment/README.md)
+- [Support enumeration](support-enumeration/README.md)
+- [Verification of Nash equilibria](verification-of-nash-equilibria/README.md)
 - [Atomic congestion games with affine delays](atomic-congestion-games-with-affine-delays/README.md)
+- [Best responses to the history of play](best-responses-to-the-history-of-play/README.md)
 - [No-regret dynamics](no-regret-dynamics/README.md)
+- [Price of anarchy](price-of-anarchy/README.md)
+- [Regret and empirical equilibria](regret-and-empirical-equilibria/README.md)
+- [Regrets and cycling in matrix games](regrets-and-cycling-in-matrix-games/README.md)
+- [Payoff computations for perfect-information trees](payoff-computations-for-perfect-information-tree/README.md)
+- [Population contests](population-contests/README.md)
 - [Correlated equilibria](correlated-equilibria/README.md)
+- [Empirical joint laws of repeated play](empirical-joint-laws-of-repeated-play/README.md)
 - [Evolutionarily stable strategies in asymmetric games](evolutionarily-stable-strategies-in-asymmetric-g/README.md)
+- [Evolutionary dynamics and revision protocols](evolutionary-dynamics-and-revision-protocols/README.md)
 - [Common knowledge and the agreement theorem](common-knowledge-and-the-agreement-theorem/README.md)
 - [Blackwell approachability](blackwell-approachability/README.md)
 - [Adaptive heuristics](adaptive-heuristics/README.md)
 - [Mean field games](mean-field-games/README.md)
 - [Mixed equilibrium support condition](mixed-equilibrium-support-condition/README.md)
 - [Extensive-form, repeated and Bayesian games](extensive-form-repeated-and-bayesian-games/README.md)
+- [Feasible and individually rational payoffs](feasible-and-individually-rational-payoffs/README.md)
 - [Best-response (support) condition](best-response-condition.md)
 - [Explicit encoding and size of finite games](explicit-encoding-and-size-of-finite-games.md)
 - [Equilibrium search problems](equilibrium-search-problems.md)
@@ -27,6 +42,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
 - [Optimal mixed strategy to commit to (two-player normal form)](optimal-mixed-strategy-to-commit-to.md)
 - [Commitment is worth at least any Nash equilibrium](commitment-is-worth-at-least-any-nash-equilibrium.md)
+- [Simultaneous-move games: a semester course](simultaneous-move-games-course/README.md)
 
 ## Related topics
 
@@ -42,3 +58,36 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Optimal rate of sequential calibration](optimal-rate-of-sequential-calibration.md)
 
 - [Maximum number of Nash equilibria in bimatrix games](maximum-number-of-nash-equilibria-in-bimatrix-games.md)
+
+## Explicit encodings of finite games with rational payoffs
+
+- [Explicit finite game with rational payoffs](explicit-game.md)
+- [Strategy](strategy.md)
+- [Profile](profile.md)
+- [Binary size of a rational number](rat-bit-length.md)
+- [Header size of an explicit game](header-bit-length.md)
+- [Payoff-table size of an explicit game](table-bit-length.md)
+- [Size of an explicit game](size.md)
+- [Rat Bit Length zero](rat-bit-length-zero.md)
+- [Rat Bit Length neg](rat-bit-length-neg.md)
+- [Two le rat Bit Length](two-le-rat-bit-length.md)
+- [Card profile](card-profile.md)
+- [Two mul card le table Bit Length](two-mul-card-le-table-bit-length.md)
+- [Realization of an explicit game](to-strategic-game.md)
+- [To Strategic Game payoff](to-strategic-game-payoff.md)
+- [Explicit bimatrix game with rational payoffs](explicit-bimatrix.md)
+- [View an explicit bimatrix game as a two-player explicit game:](to-explicit-game.md)
+- [To Explicit Game payoff zero](to-explicit-game-payoff-zero.md)
+- [To Explicit Game payoff one](to-explicit-game-payoff-one.md)
+- [Size of an explicit bimatrix game](size-2.md)
+- [Size eq](size-eq.md)
+- [Real Row Payoff](real-row-payoff.md)
+- [Real Col Payoff](real-col-payoff.md)
+
+## Finite-game payoff computations
+
+- [Expected payoff at a pure profile](expected-payoff-single.md)
+
+## Exact potentials and unilateral profile comparisons
+
+- [Exactness on unilateral pairs](is-exact-potential-iff-forall-eq-off.md)

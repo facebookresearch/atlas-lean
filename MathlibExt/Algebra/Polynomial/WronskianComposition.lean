@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -229,14 +229,14 @@ include huv hu hU in
 private theorem U_eq : U = hom (max s.natDegree t.natDegree) u v s := by
   refine eq_of_eval_eq_off_finite (finite_setOf_isRoot (ne_zero_of_isCoprime_of_pos huv hu).2)
     fun x hx => ?_
-  simp only [Set.mem_setOf_eq, IsRoot.def] at hx
+  simp only [Set.mem_ofPred_eq, IsRoot.def] at hx
   rw [hU x hx, eval_hom_div (le_max_left _ _) hx]
 
 include huv hu hV in
 private theorem V_eq : V = hom (max s.natDegree t.natDegree) u v t := by
   refine eq_of_eval_eq_off_finite (finite_setOf_isRoot (ne_zero_of_isCoprime_of_pos huv hu).2)
     fun x hx => ?_
-  simp only [Set.mem_setOf_eq, IsRoot.def] at hx
+  simp only [Set.mem_ofPred_eq, IsRoot.def] at hx
   rw [hV x hx, eval_hom_div (le_max_right _ _) hx]
 
 include huv hu hst hs hU hV in
@@ -343,8 +343,7 @@ private theorem main : IsCoprime U V ∧ 0 < max U.natDegree V.natDegree ∧ wro
     rw [U_eq huv hu hU, V_eq huv hu hV]
     exact max_le (natDegree_hom_le _ _ _ _) (natDegree_hom_le _ _ _ _)
   refine ⟨hcop, ?_, ?_⟩
-  ·
-    by_contra h0
+  · by_contra h0
     push Not at h0
     have h1 : (fib U V c₀).card ≤ 0 := by
       refine (card_fib_le U V c₀).trans ((natDegree_sub_C_mul_le U V c₀).trans h0)
@@ -354,15 +353,13 @@ private theorem main : IsCoprime U V ∧ 0 < max U.natDegree V.natDegree ∧ wro
 
     obtain ⟨q, hq⟩ := ExpChar.exists k
     rcases hq with _ | ⟨hprime, _⟩
-    ·
-      have hU0 : U.natDegree = 0 := derivative_eq_zero.mp hdU
+    · have hU0 : U.natDegree = 0 := derivative_eq_zero.mp hdU
       have hV0 : V.natDegree = 0 := derivative_eq_zero.mp hdV
       have h1 : (fib U V c₀).card ≤ 0 := by
         refine (card_fib_le U V c₀).trans ((natDegree_sub_C_mul_le U V c₀).trans ?_)
         rw [hU0, hV0, max_self]
       omega
-    ·
-      haveI := Fact.mk hprime
+    · haveI := Fact.mk hprime
       have hq0 : q ≠ 0 := hprime.ne_zero
       have eU : U = expand k q (contract q U) := (expand_contract q hdU hq0).symm
       have eV : V = expand k q (contract q V) := (expand_contract q hdV hq0).symm

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/AntiferromagneticIsingGlauberMixingAIMProbabilityProblem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83599dc73af1d1da2669b2ce44db1095c3215d68f85836c5793f1a6dd0a1bd36", "rationale": "ATLAS-side docstring edit not in formal-math: the glauberMatrix docstring says that it is a transition matrix only for n > 0; for n = 0 its single entry is 0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bc3b5546d4244ee715c37aa22e0569dfb2e7915bcd5fa6b31c5b08b532462854"}
+  ]
+}
