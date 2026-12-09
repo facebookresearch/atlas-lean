@@ -645,4 +645,74 @@ private theorem lab_spec {m : ℕ} (hm : 0 < m) (e : Fin (k + 1) ≃ ι) (w : ι
 
 end Labels
 
+/-! ### Rounding a Kuhn chain -/
+
+section Chain
+
+variable {k m : ℕ}
+
+-- A Kuhn chain of `k + 1` valid vertices.
+private structure IsChain (k m : ℕ) (Y : Fin (k + 1) → Fin (k + 2) → ℕ) : Prop where
+  valid : ∀ r, Valid m (Y r)
+  mono : ∀ r r', r ≤ r' → ∀ l, Y r l ≤ Y r' l
+  near : ∀ r r' l, Y r' l ≤ Y r l + 1
+  sum : ∀ r, ∑ l, Y r l = ∑ l, Y 0 l + r
+
+-- Every inner knife moves along the chain.
+private theorem IsChain.moves {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsChain k m Y)
+    (l : Fin (k + 2)) (h0 : 0 < (l : ℕ)) (hl : (l : ℕ) < k + 1) :
+    Y (Fin.last k) l = Y 0 l + 1 := by
+  set d : Fin (k + 2) → ℕ := fun l => Y (Fin.last k) l - Y 0 l
+  have hd1 : ∀ l, d l ≤ 1 := fun l => by
+    have := hY.near 0 (Fin.last k) l
+    simp only [d]
+    omega
+  have hle : ∀ l, Y 0 l ≤ Y (Fin.last k) l := hY.mono 0 _ (Fin.zero_le _)
+  have hsum : ∑ l, d l = k := by
+    have h1 := hY.sum (Fin.last k)
+    have h2 : ∑ l, Y (Fin.last k) l = ∑ l, (Y 0 l + d l) :=
+      sum_congr rfl fun l _ => by have := hle l; simp only [d]; omega
+    rw [h2, sum_add_distrib] at h1
+    simp only [Fin.val_last] at h1
+    omega
+  have hd0 : d 0 = 0 := by
+    have := (hY.valid (Fin.last k)).1
+    have := (hY.valid 0).1
+    simp only [d]
+    omega
+  have hdl : d (Fin.last (k + 1)) = 0 := by
+    have := (hY.valid (Fin.last k)).2.1
+    have := (hY.valid 0).2.1
+    simp only [d]
+    omega
+  by_contra hne
+  have hdl0 : d l = 0 := by
+    have h1 := hle l
+    have h2 := hd1 l
+    simp only [d] at h2 ⊢
+    omega
+  -- The sum of `d` over all knives is at most the number `k - 1` of other inner knives.
+  have hsub : ∑ l', d l' ≤ ∑ l' ∈ (univ.erase 0).erase (Fin.last (k + 1)) |>.erase l, 1 := by
+    rw [← sum_erase_add _ _ (mem_univ (0 : Fin (k + 2))), hd0, add_zero]
+    have hlast : Fin.last (k + 1) ∈ univ.erase (0 : Fin (k + 2)) :=
+      mem_erase.2 ⟨fun h => by simp [Fin.ext_iff] at h, mem_univ _⟩
+    rw [← sum_erase_add _ _ hlast, hdl, add_zero]
+    have hlm : l ∈ (univ.erase (0 : Fin (k + 2))).erase (Fin.last (k + 1)) :=
+      mem_erase.2 ⟨fun h => by simp [h] at hl, mem_erase.2 ⟨fun h => by simp [h] at h0,
+        mem_univ _⟩⟩
+    rw [← sum_erase_add _ _ hlm, hdl0, add_zero]
+    exact sum_le_sum fun l' _ => hd1 l'
+  rw [sum_const, smul_eq_mul, mul_one] at hsub
+  have hcard :
+      (((univ.erase (0 : Fin (k + 2))).erase (Fin.last (k + 1))).erase l).card = k - 1 := by
+    rw [card_erase_of_mem, card_erase_of_mem, card_erase_of_mem (mem_univ _), card_univ,
+      Fintype.card_fin]
+    · omega
+    · exact mem_erase.2 ⟨fun h => by simp [Fin.ext_iff] at h, mem_univ _⟩
+    · exact mem_erase.2 ⟨fun h => by simp [h] at hl, mem_erase.2 ⟨fun h => by simp [h] at h0,
+        mem_univ _⟩⟩
+  omega
+
+end Chain
+
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
