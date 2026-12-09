@@ -265,13 +265,19 @@ private theorem value_mixS : value sonia mixS = 3 / 4 := by
     ite_true, bvS_zero, bvS_one]
   norm_num
 
+-- The largest absolute bundle value is integrable under the two-type distribution, so efficiency
+-- and `W*(q)` are defined.
+private theorem integrable_maxAbsValue : Integrable (fun u => maxAbsValue u) η :=
+  ((integrable_dirac (by simp)).smul_measure (by simp)).add_measure
+    ((integrable_dirac (by simp)).smul_measure (by simp))
+
 private theorem welfare_alloc : welfare η alloc = 5 / 8 := by
   rw [welfare, integral_η, alloc_charlie, alloc_sonia, value_mixC, value_mixS]
   norm_num
 
 -- The allocation is efficient: Charlie's and Sonia's utilities minus expenditure are maximal, and
 -- every feasible allocation has expenditure `p · q = 1/2`.
-private theorem isEfficient_alloc : IsEfficient q η alloc := by
+private theorem isEfficient_alloc : IsEfficient q η integrable_maxAbsValue alloc := by
   refine ⟨isFeasible_alloc, fun y hy => ?_⟩
   have hfeas := hy.2
   rw [integral_η] at hfeas
@@ -285,10 +291,10 @@ private theorem isEfficient_alloc : IsEfficient q η alloc := by
   simp only [smul_eq_mul]
   linarith
 
-example : IsEfficient q η alloc := isEfficient_alloc
+example : IsEfficient q η integrable_maxAbsValue alloc := isEfficient_alloc
 
 -- The maximal welfare is `5/8`.
-example : maxWelfare q η = 5 / 8 := by
+example : maxWelfare q η integrable_maxAbsValue = 5 / 8 := by
   rw [maxWelfare, ← welfare_alloc]
   refine IsGreatest.csSup_eq ⟨⟨alloc, isFeasible_alloc, rfl⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩

@@ -27,7 +27,9 @@ is measurable and clears every market exactly. The demand of a type at prices `p
 distributions over bundles that maximize utility minus expenditure, and a competitive equilibrium
 is a price vector with a feasible allocation that gives every type a distribution it demands.
 Welfare is the integral of utility; an efficient allocation maximizes it among the feasible ones,
-and `W*(q)` is its supremum.
+and `W*(q)` is its supremum. Efficiency and `W*(q)` are defined for the type distributions under
+which the largest absolute value of a bundle is integrable, so that the welfare of every measurable
+allocation, and so of every feasible one, is a true integral.
 
 ## Main definitions
 
@@ -46,20 +48,29 @@ map into `ℝ^X`. Full support of `η` is Mathlib's `MeasureTheory.Measure.IsOpe
 Feasibility and welfare use Bochner integrals, and `W*(q)` is a real supremum, so Lean's
 conventions apply: the integral of a non-integrable function is `0`, and `sSup` of a set that is
 empty or unbounded above is `0`. Feasibility asks for measurability, and the integrand `x̃(x(u))`
-is bounded, so for a finite measure `η` the integral in it is a true one. Welfare is a true
-integral when, for instance, `∫ ‖u‖ dη(u)` is finite.
+is bounded, so for a finite measure `η` the integral in it is a true one.
 
-The definitions take every supply vector `q` and every measure `η`; the source's economies have
-`q ∈ (0, 1)^G` and `η` a probability measure.
+With welfare, the convention would change the answer: a feasible allocation whose welfare is
+`-∞` would score `0`, and could beat the true optimum. So `IsEfficient` and `maxWelfare` take as
+an argument a proof that `u ↦ max_S |u(S)|` (`maxAbsValue`) is `η`-integrable. This bounds the
+utility `|u(x(u))|` of every allocation, so every measurable allocation has integrable utility
+(`integrable_value`), welfare compares true integrals, and the welfare of the feasible allocations
+is bounded above by `∫ max_S |u(S)| dη(u)` (`welfare_le_integral_maxAbsValue`); `W*(q)` is then
+`0` only by convention when no allocation is feasible. This is a sufficient restriction of the
+formalization, not a hypothesis of the source.
+
+The definitions take every supply vector `q`, and `IsCompetitiveEquilibrium` every measure `η`;
+the source's economies have `q ∈ (0, 1)^G` and `η` a probability measure.
 
 Public helpers: `TypeSpace`, `bundleValue`, `value`, `marginal`, `IsFeasible`, `demand`,
-`welfare`, `measurable_bundleValue`, `value_sub_eq_sum`, `mem_demand_iff` and
+`welfare`, `maxAbsValue`, `measurable_bundleValue`, `abs_value_le_maxAbsValue`,
+`integrable_value`, `welfare_le_integral_maxAbsValue`, `value_sub_eq_sum`, `mem_demand_iff` and
 `single_mem_demand_iff`.
 
 ## References
 
 * E. M. Azevedo, E. G. Weyl and A. White, *Walrasian equilibrium in large, quasilinear markets*,
-  Theoretical Economics 8 (2013), 281–290.
+  Theoretical Economics 8 (2013), 281–290 (the published version, the version read).
 -/
 
 @[expose] public section
@@ -116,10 +127,15 @@ def IsFeasible (q : G → ℝ) (η : Measure (TypeSpace G))
 def demand (p : G → ℝ) (u : TypeSpace G) : Set (StdSimplex ℝ (Finset G)) :=
   {x | ∀ y, value u y - ∑ g, p g * marginal y g ≤ value u x - ∑ g, p g * marginal x g}
 
--- The welfare `W(x) = ∫ u(x(u)) dη(u)` of the allocation `x`.
+-- The welfare `W(x) = ∫ u(x(u)) dη(u)` of the allocation `x`, a Bochner integral (`0` when the
+-- utility is not integrable).
 noncomputable def welfare (η : Measure (TypeSpace G))
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : ℝ :=
   ∫ u, value u (x u) ∂η
+
+-- The largest absolute value `max_S |u(S)|` of a bundle for the type `u`.
+noncomputable def maxAbsValue (u : TypeSpace G) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty fun S => |bundleValue u S|
 
 /-! ### Competitive equilibrium, efficiency and maximal welfare -/
 
@@ -140,10 +156,11 @@ $D(p, u) = \operatorname{arg\,max}_{x \in \Delta_X} \bigl(u(x) - p \cdot \tilde 
 vector $p$ and an allocation $x$ form a competitive equilibrium of $(q, \eta)$ when $x$ is
 feasible and $x(u) \in D(p, u)$ for every type $u \in U$.
 
-Source: introduced here, for the competitive equilibrium of E. M. Azevedo, E. G. Weyl and
-A. White, "Walrasian equilibrium in large, quasilinear markets", *Theoretical Economics* 8 (2013),
-281–290 (the published version, the version read), Section 3, pp. 284–285, which is stated there
-for economies, with $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
+Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
+markets", *Theoretical Economics* 8 (2013), 281–290 (the published version, the version read),
+Section 3, pp. 284–285, the competitive equilibrium of an economy, with $q \in (0, 1)^G$ and $\eta$
+a probability measure. Introduced here: every supply vector $q \in \mathbb{R}^G$ and every measure
+$\eta$. -/
 def IsCompetitiveEquilibrium (q : G → ℝ) (η : Measure (TypeSpace G)) (p : G → ℝ)
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : Prop :=
   IsFeasible q η x ∧ ∀ u, x u ∈ demand p u
@@ -158,17 +175,22 @@ numeraire and given by its values at the nonempty bundles, so that the type spac
 $\mathbb{R}^{2^{|G|} - 1}$, with the Lebesgue σ-algebra; it is extended linearly to $\Delta_X$ by
 $u(x) = \sum_S x(S)\, u(S)$. Given a supply vector $q \in \mathbb{R}^G$ and a measure $\eta$ on
 $U$, an allocation $x : U \to \Delta_X$ is feasible when it is measurable (each weight
-$u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, and its welfare is
-$W(x) = \int_U u(x(u))\, d\eta(u)$; both are Bochner integrals, the first taken to be $0$ when
-$u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable and the second taken to be $0$ when
-$u \mapsto u(x(u))$ is not $\eta$-integrable. A feasible allocation is efficient when no feasible
-allocation has higher welfare.
+$u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, a Bochner integral, taken
+to be $0$ when $u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable. Let the largest absolute
+bundle value $u \mapsto \max_S |u(S)|$ be $\eta$-integrable (`maxAbsValue`), a hypothesis that the
+definition takes as an argument. Then every feasible allocation $x$ has an $\eta$-integrable
+utility, as $|u(x(u))| \le \max_S |u(S)|$, and its welfare is $W(x) = \int_U u(x(u))\, d\eta(u)$.
+A feasible allocation is efficient when no feasible allocation has higher welfare.
 
-Source: introduced here, for the efficient allocations of E. M. Azevedo, E. G. Weyl and
-A. White, "Walrasian equilibrium in large, quasilinear markets", *Theoretical Economics* 8 (2013),
-281–290 (the published version, the version read), Section 3, pp. 284–285, which is stated there
-for economies, with $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
+Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
+markets", *Theoretical Economics* 8 (2013), 281–290 (the published version, the version read),
+Section 3, pp. 284–285, the efficient allocations of an economy, with $q \in (0, 1)^G$ and $\eta$ a
+probability measure. Introduced here: every supply vector $q \in \mathbb{R}^G$, and every measure
+$\eta$ under which $u \mapsto \max_S |u(S)|$ is $\eta$-integrable; this integrability is a
+sufficient restriction of the formalization, not a hypothesis of the source, under which welfare
+is a true integral for every allocation that it compares. -/
 def IsEfficient (q : G → ℝ) (η : Measure (TypeSpace G))
+    (_hη : Integrable (fun u => maxAbsValue u) η)
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : Prop :=
   IsFeasible q η x ∧ ∀ y, IsFeasible q η y → welfare η y ≤ welfare η x
 
@@ -182,18 +204,24 @@ numeraire and given by its values at the nonempty bundles, so that the type spac
 $\mathbb{R}^{2^{|G|} - 1}$, with the Lebesgue σ-algebra; it is extended linearly to $\Delta_X$ by
 $u(x) = \sum_S x(S)\, u(S)$. Given a supply vector $q \in \mathbb{R}^G$ and a measure $\eta$ on
 $U$, an allocation $x : U \to \Delta_X$ is feasible when it is measurable (each weight
-$u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, and its welfare is
-$W(x) = \int_U u(x(u))\, d\eta(u)$; both are Bochner integrals, the first taken to be $0$ when
-$u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable and the second taken to be $0$ when
-$u \mapsto u(x(u))$ is not $\eta$-integrable. The maximal welfare $W^*(q)$ is the supremum of $W$
-over the feasible allocations, taken to be $0$ when this set of values is empty or unbounded
-above.
+$u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, a Bochner integral, taken
+to be $0$ when $u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable. Let the largest absolute
+bundle value $u \mapsto \max_S |u(S)|$ be $\eta$-integrable (`maxAbsValue`), a hypothesis that the
+definition takes as an argument. Then every feasible allocation $x$ has an $\eta$-integrable
+utility, as $|u(x(u))| \le \max_S |u(S)|$, and its welfare is $W(x) = \int_U u(x(u))\, d\eta(u)$,
+at most $\int_U \max_S |u(S)|\, d\eta(u)$. The maximal welfare $W^*(q)$ is the supremum of $W$
+over the feasible allocations, taken to be $0$ when no allocation is feasible.
 
-Source: introduced here, for the maximal welfare $W^*(q)$ of E. M. Azevedo, E. G. Weyl and
-A. White, "Walrasian equilibrium in large, quasilinear markets", *Theoretical Economics* 8 (2013),
-281–290 (the published version, the version read), Section 3, pp. 284–285, which is stated there
-for economies, with $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
-noncomputable def maxWelfare (q : G → ℝ) (η : Measure (TypeSpace G)) : ℝ :=
+Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
+markets", *Theoretical Economics* 8 (2013), 281–290 (the published version, the version read),
+Section 3, pp. 284–285, the maximal welfare $W^*(q)$ of an economy, with $q \in (0, 1)^G$ and
+$\eta$ a probability measure. Introduced here: every supply vector $q \in \mathbb{R}^G$, every
+measure $\eta$ under which $u \mapsto \max_S |u(S)|$ is $\eta$-integrable, and the value $0$ when
+no allocation is feasible; the integrability is a sufficient restriction of the formalization, not
+a hypothesis of the source, under which welfare is a true integral for every allocation that it
+compares. -/
+noncomputable def maxWelfare (q : G → ℝ) (η : Measure (TypeSpace G))
+    (_hη : Integrable (fun u => maxAbsValue u) η) : ℝ :=
   sSup (welfare η '' {x | IsFeasible q η x})
 
 /-! ### Measurability and demand -/
@@ -209,6 +237,39 @@ theorem measurable_bundleValue (S : Finset G) :
       le_eventuallyMeasurableSpace le_rfl
   · simp only [h, ↓reduceDIte]
     exact measurable_const
+
+-- The utility of a distribution over bundles is at most the largest absolute bundle value.
+omit [DecidableEq G] in
+theorem abs_value_le_maxAbsValue (u : TypeSpace G) (x : StdSimplex ℝ (Finset G)) :
+    |value u x| ≤ maxAbsValue u := by
+  calc |value u x| ≤ ∑ S, |x.weights S * bundleValue u S| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ S, x.weights S * |bundleValue u S| := Finset.sum_congr rfl fun S _ => by
+          rw [abs_mul, abs_of_nonneg (x.weights_nonneg S)]
+    _ ≤ ∑ S, x.weights S * maxAbsValue u := Finset.sum_le_sum fun S _ =>
+          mul_le_mul_of_nonneg_left
+            (Finset.le_sup' (fun S => |bundleValue u S|) (Finset.mem_univ S)) (x.weights_nonneg S)
+    _ = maxAbsValue u := by rw [← Finset.sum_mul, x.total_of_fintype, one_mul]
+
+-- When the largest absolute bundle value is integrable, every measurable allocation has an
+-- integrable utility.
+omit [DecidableEq G] in
+theorem integrable_value {η : Measure (TypeSpace G)} (hη : Integrable (fun u => maxAbsValue u) η)
+    {x : TypeSpace G → StdSimplex ℝ (Finset G)} (hx : ∀ S, Measurable fun u => (x u).weights S) :
+    Integrable (fun u => value u (x u)) η := by
+  refine hη.mono' ?_ (Filter.Eventually.of_forall fun u => ?_)
+  · exact (Finset.measurable_sum _ fun S _ => (hx S).mul (measurable_bundleValue S))
+      |>.aestronglyMeasurable
+  · rw [Real.norm_eq_abs]
+    exact abs_value_le_maxAbsValue u (x u)
+
+-- Then the welfare of every measurable allocation is at most `∫ max_S |u(S)| dη(u)`.
+omit [DecidableEq G] in
+theorem welfare_le_integral_maxAbsValue {η : Measure (TypeSpace G)}
+    (hη : Integrable (fun u => maxAbsValue u) η) {x : TypeSpace G → StdSimplex ℝ (Finset G)}
+    (hx : ∀ S, Measurable fun u => (x u).weights S) :
+    welfare η x ≤ ∫ u, maxAbsValue u ∂η :=
+  integral_mono (integrable_value hη hx) hη fun u => (le_abs_self _).trans
+    (abs_value_le_maxAbsValue u (x u))
 
 -- Utility minus expenditure is the average, under `x`, of the net values `u(S) - ∑_{g ∈ S} p g`.
 theorem value_sub_eq_sum (p : G → ℝ) (u : TypeSpace G) (x : StdSimplex ℝ (Finset G)) :
