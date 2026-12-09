@@ -19,11 +19,12 @@ exactly the same reads.
 
 The statement here assumes that the repeated factor is nonempty, that the copies of the repeat
 are pairwise disjoint and lie inside the sequence (through `IsTripleRepeat`), that every read
-starts early enough to have its `L` letters inside the sequence, and that `2 ≤ L`. It assumes in
-addition that the letters following the first two copies differ, which is what makes the exchange
-of the two gaps change the sequence. The conclusion gives a different sequence of the same length
-together with a list of starting positions in it, of the same length as `T`, at which the reads
-are exactly the reads observed in `s`, in the same order.
+starts early enough to have its `L` letters inside the sequence, and that `2 ≤ L`. The
+triple-repeat statement assumes in addition that the letters following the first two copies
+differ, which is what makes the exchange of the two gaps change the sequence. The conclusion
+gives a different sequence of the same length together with a list of starting positions in it,
+of the same length as `T`, at which the reads are exactly the reads observed in `s`, in the same
+order.
 
 The exchange of the segments lying between the repeats is already proved for window lengths at
 or below the critical length, where no read can reach across a copy, in
@@ -31,9 +32,9 @@ or below the critical length, where no read can reach across a copy, in
 (`exists_confusable_of_interleaved` and `exists_confusable_of_tripleRepeat`).
 `exists_confusable_of_unbridged_interleaved` is proved in
 `Domains.Biology.ComputationalBiology.ShotgunAssemblyBridgingExistsConfusableOfUnbridgedInterleaved`.
-What is deferred here is the general case for a triple repeat, in which reads may be longer than
-the repeats and the exchange has to be followed through the positions of the individual unbridged
-reads rather than through the whole window multiset.
+What is deferred here is the general case for the triple repeat, in which reads may be longer
+than the repeats and the exchange has to be followed through the positions of the individual
+unbridged reads rather than through the whole window multiset.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
