@@ -1,39 +1,23 @@
 # Single-switch optimal intervention maximizing final susceptibles
 
-**Model.** Susceptible and infected fractions $x, y$ follow the SIR model with a controlled reproduction number $\sigma(t) \in [0, \sigma_0]$ on a finite window $[0, T]$ and $\sigma = \sigma_0$ afterwards:
+**Model.** Let $\gamma>0$, $\sigma_0>0$, $T>0$ and an initial state $x_0>0$, $y_0>0$ with $x_0+y_0\le1$. Let $(S,I,R)$ be the uncontrolled SIR trajectory
 
-$$x' = -\gamma\sigma(t)\, x y, \qquad y' = \gamma\sigma(t)\, x y - \gamma y, \qquad (x_0, y_0) \in \{x_0 > 0,\ y_0 > 0,\ x_0 + y_0 \le 1\},$$
+$$S'=-\gamma\sigma_0 SI,\qquad I'=\gamma\sigma_0 SI-\gamma I,\qquad R'=\gamma I,\qquad S(0)=x_0,\ I(0)=y_0.$$
 
-with recovery rate $\gamma > 0$ and basic reproduction number $\sigma_0 > 0$. The goal is to maximize the final susceptible fraction $x_\infty = \lim_{t\to\infty} x(t)$, i.e. to minimize the eventual number ever infected.
+A controlled trajectory $(x,y)$ on $[0,T]$ from $(x_0,y_0)$ for a control $\sigma$ solves $x'=-\gamma\sigma(t)xy$, $y'=\gamma\sigma(t)xy-\gamma y$; a control is admissible when it is measurable with $0\le\sigma(t)\le\sigma_0$ for almost every $t\in[0,T]$. The final susceptible fraction reached when the epidemic runs on with $\sigma=\sigma_0$ after $T$ is
 
-**Final size from any state.** For the uncontrolled flow, $\mu(x, y) = x\, e^{-\sigma_0(x + y)}$ is a first integral, and the eventual susceptible fraction from state $(x, y)$ is
+$$x_\infty(x,y)=-\frac{1}{\sigma_0}W_0\big(-\sigma_0\,x\,e^{-\sigma_0(x+y)}\big),$$
 
-$$x_\infty(x, y) = -\frac{1}{\sigma_0} W_0\big(-\sigma_0\, \mu(x, y)\big),$$
+with $W_0$ the principal branch of the Lambert $W$ function.
 
-with $W_0$ the principal branch of the Lambert $W$ function; it increases with $\mu$, and along a controlled trajectory
+**Theorem.** Let the switching time $t^\ast$ be $0$ if $x_0\le\dfrac{1}{\sigma_0(1-e^{-\gamma T})}$, and otherwise the unique $t^\ast\in(0,T)$ with
 
-$$\frac{d}{dt}\, x_\infty\big(x(t), y(t)\big) = \frac{\gamma\, y\, x_\infty}{1 - \sigma_0 x_\infty}\,\big(\sigma_0 - \sigma(t)\big) \ \ge 0 .$$
+$$S(t^\ast)=\frac{1}{\sigma_0\big(1-e^{-\gamma(T-t^\ast)}\big)},$$
 
-Hence every admissible control weakly increases $x_\infty$, and $x_\infty(x_0, y_0) \le x_\infty(x(T), y(T)) \le 1/\sigma_0$.
+and let $(x^\ast,y^\ast)$ be a controlled trajectory on $[0,T]$ from $(x_0,y_0)$ for the single-switch control $\sigma^\ast(t)=\sigma_0$ for $t<t^\ast$ and $\sigma^\ast(t)=0$ for $t^\ast\le t\le T$. Then for every admissible control $\sigma$ and every controlled trajectory $(x,y)$ on $[0,T]$ from $(x_0,y_0)$ for $\sigma$:
 
-**Theorem.** With no running cost, the problem of maximizing $x_\infty(x(T), y(T))$ over measurable $\sigma : [0,T] \to [0, \sigma_0]$ has a unique solution, the single-switch bang–bang control
-
-$$\sigma^\ast(t) = \begin{cases} \sigma_0, & t < t^\ast,\\ 0, & t^\ast < t \le T, \end{cases}$$
-
-where $t^\ast = 0$ if $x_0 \le \dfrac{1}{\sigma_0(1 - e^{-\gamma T})}$, and otherwise $t^\ast \in (0, T)$ is the unique solution of
-
-$$x(t^\ast; \sigma_0, x_0, y_0) = \frac{1}{\sigma_0\big(1 - e^{-\gamma(T - t^\ast)}\big)} .$$
-
-That is, the epidemic runs uncontrolled until the susceptible fraction falls to this moving threshold, and the strongest intervention is applied for the rest of the window.
-
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-- [Limits and final size of the SIR epidemic](../../../sir-seir-and-sis-models/global-behaviour-of-the-sir-model/tendsto-final-size.md)
-
-## Expansion
-
-Since $\mu' = \gamma y(\sigma_0 - \sigma)\mu$, maximizing $x_\infty$ is equivalent to maximizing $I = \int_0^T y(\tau)(\sigma_0 - \sigma(\tau))\, d\tau$. Pontryagin's principle with Hamiltonian $H = -\lambda_1\gamma\sigma x y + \lambda_2\gamma y(\sigma x - 1)$ gives $\partial H/\partial\sigma = (\lambda_2 - \lambda_1)\gamma x y$, so optimal controls are bang–bang; a singular arc would force $\lambda_1 = \lambda_2$ on all of $[0,T]$, contradicting the terminal conditions derived from the partial derivatives of $x_\infty$. An optimal control must also reach its terminal state in minimum time, and among bang–bang paths between two states the fastest makes all its horizontal ($\sigma = \sigma_0$) and vertical ($\sigma = 0$) travel at the largest possible $y$, which forces a single switch from $\sigma_0$ to $0$. For such a control $I = \frac{\sigma_0}{\gamma}\, y(t^\ast)\big(1 - e^{-\gamma(T - t^\ast)}\big)$, and $dI/dt^\ast = \sigma_0 y(t^\ast)\big[\sigma_0 x(t^\ast)(1 - e^{-\gamma(T - t^\ast)}) - 1\big]$ vanishes exactly at the stated threshold. The result is not obtained from standard Pontryagin sufficiency conditions because the SIR right-hand side is nonconvex; with a running cost of control the optimum becomes continuous and is computed numerically.
+1. $x_\infty\big(x(T),y(T)\big)\le x_\infty\big(x^\ast(T),y^\ast(T)\big)$;
+2. if equality holds, then $\sigma(t)=\sigma^\ast(t)$ for almost every $t\in[0,T]$.
 
 ## Sources
 

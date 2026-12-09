@@ -9,6 +9,7 @@ Let $N(a, t)$ be the smallest time $s \ge t$ with $(a, s) \in Y$ (or $\infty$), 
 ## Depends on
 
 - [Arborally satisfied point sets](arborally-satisfied-set.md)
+- [Arborally satisfied superset of an access sequence](is-arborally-satisfied-superset.md)
 - [Point set of an access sequence and touched set of a BST execution](access-point-set.md)
 
 ## Sources

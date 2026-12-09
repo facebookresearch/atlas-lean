@@ -12,39 +12,12 @@ and likewise for $(\tilde s, \tilde c)$. If $s(0) = \tilde s(0)$ and $c(0) = \ti
 $s(t) = \tilde s(t)$ and $c(t) = \tilde c(t)$ for every $t \in [0, t_1]$. No sign condition on the
 rate constants or the data is needed.
 
-## Expansion
-
-Write $x = (s, c)$ and $F(x) = (-k_1 (e_0 - c) s + k_b c,\ k_1 (e_0 - c) s - (k_b + k_2) c)$, an
-autonomous polynomial field on $\mathbb{R}^2$. Both curves are differentiable, hence continuous, on
-the compact window, so they lie in a bounded set; a polynomial field is Lipschitz with some constant
-$K$ on the closed ball of radius $r = 1$ around that bounded set. Apply the tube bootstrap with
-$f = (s, c)$, $g = (\tilde s, \tilde c)$, $T = t_1$, perturbation size $0$ and initial distance $0$:
-the Gronwall bound is $G \equiv 0 < r$, so $\|f(t) - g(t)\| \le 0$ on $[0, t_1]$. For $t_1 = 0$ the
-claim is the initial condition.
-
-The window form matters for the QSSA contract, whose solutions are assumed only on
-$[0, t_S T]$: the global estimates of the substrate and of the complex apply to a window solution only
-after this identification.
-
-Statement prerequisites:
-
-- [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
-- [Solution of the Michaelis–Menten mass-action system](../is-solution.md)
-
-Proof prerequisites:
-
-- [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
-- [A global solution solves the system on every window](is-solution-on-2.md)
-- [Tube bootstrap for perturbed trajectories](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/tube-bootstrap.md)
-
 ## Sources
 
 - G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
   Mathematics 140, American Mathematical Society (2012), Theorem 2.2 (Picard–Lindelöf) and the
   opening uniqueness argument of Section 2.6, pp. 38 and 50–51 in the
   [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
-  Apply local uniqueness to the autonomous polynomial field $F$ above; the continuation
-  argument extends equality to the common window, with its endpoints handled by continuity.
 - Model background: J. Eilertsen, S. Schnell and S. Walcher, "Rigorous estimates for the quasi-steady state approximation
   of the Michaelis–Menten reaction mechanism at low enzyme concentrations", *Nonlinear Analysis: Real World Applications* 78 (2024), 104088, <https://doi.org/10.1016/j.nonrwa.2024.104088>; locators from the version read, arXiv:2305.12602v2 (2024),
   Section 1, Eq. (1) (the system in the variables $s, c$ with $e = e_0 - c$ and data $s(0) = s_0$,

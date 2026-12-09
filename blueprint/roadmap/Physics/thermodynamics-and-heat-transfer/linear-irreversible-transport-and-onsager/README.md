@@ -3,6 +3,9 @@
 Anisotropic Fourier heat conduction and entropy production, local bilinear entropy balance, positive semidefiniteness of linear phenomenological transport matrices, Onsager–Casimir reciprocity, Soret–Dufour coupling, Kelvin thermoelectric relations, and Prigogine minimum entropy production.
 
 - [Anisotropic Fourier law of heat conduction and positive entropy production](anisotropic-fourier-heat-conduction-and-entropy-production.md)
+- [Entropy Material Deriv](entropy-material-deriv.md)
+- [Entropy Divergence](entropy-divergence.md)
+- [Entropy Viscous Power](entropy-viscous-power.md)
 - [Local entropy balance and bilinear entropy production in multicomponent continua](local-entropy-balance-and-bilinear-dissipation.md)
 - [Linear phenomenological transport laws and second-law positive semidefiniteness](linear-phenomenological-transport-and-positive-semidefiniteness.md)
 - [Onsager–Casimir reciprocal relations for linear transport coefficients](onsager-casimir-reciprocal-relations.md)

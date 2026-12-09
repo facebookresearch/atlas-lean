@@ -16,13 +16,13 @@ $$
 
 ## Proof depends on
 
-- [Fourier bounds from complementary partial-permutation coset caps](fourier-bound-from-coset-caps.md)
+- [Squared operator-norm bound from complementary coset caps](operator-norm-bound-from-complementary-coset-caps.md)
 
 A reciprocal-degree estimate uniform in $n$, with the nontrivial-degree contribution vanishing, and the block Fourier estimate at those constants and exponent.
 
 ## Expansion
 
-Separate bounded reciprocal sums from their restricted asymptotic. For the Fourier estimate verify that the dimensions indexing the constant agree with the irreducible index in the [complementary-coset estimate](fourier-bound-from-coset-caps.md), then specialize at $b=8$, $B=4$, $u=1$ and take the square root.
+Separate bounded reciprocal sums from their restricted asymptotic. For the Fourier estimate verify that the dimensions indexing the constant agree with the irreducible index in the [complementary coset-cap setup](complementary-permutation-coset-caps.md), then specialize at $b=8$, $B=4$, $u=1$ and take the square root.
 
 ## Sources
 

@@ -419,6 +419,38 @@ private theorem cell_recurrence (items : List Item) (capacity : Nat)
       (cell table i (c - (items.get idx).weight) (by omega) (by omega))
       (ho i c (by omega) hc) (ho i _ (by omega) (by omega)))
 
+/-- Assume `i + 1 ≤ items.toArray.size` and `c ≤ capacity`. In a table whose cells are all
+optimal, if cell `(i + 1, c)` differs from cell `(i, c)`, then the item `idx` at position `i`
+has weight at most `c`, including it beats skipping it strictly, and cell `(i + 1, c)` equals
+`cell (i, c - weight) + value` for that item. -/
+private theorem cell_include_of_ne (items : List Item) (capacity : Nat)
+    (table : Table capacity items.toArray.size)
+    (ho : ∀ p c (hp : p ≤ items.toArray.size) (hc : c ≤ capacity),
+      CellOptimal items p c (cell table p c hp hc))
+    (i c : Nat) (hi : i + 1 ≤ items.toArray.size) (hc : c ≤ capacity)
+    (idx : Fin items.length) (hidx : idx.val = i)
+    (hne : cell table (i + 1) c hi hc ≠ cell table i c (by omega) hc) :
+    (items.get idx).weight ≤ c ∧
+      cell table i c (by omega) hc <
+        cell table i (c - (items.get idx).weight) (by omega) (by omega) + (items.get idx).value ∧
+      cell table (i + 1) c hi hc =
+        cell table i (c - (items.get idx).weight) (by omega) (by omega) +
+          (items.get idx).value := by
+  subst hidx
+  have hrec := cell_recurrence items capacity table ho idx c hi hc
+  simp only [Fin.eta] at hrec
+  have hfit : (items.get idx).weight ≤ c := by
+    by_contra hnot
+    simp only [hnot, ↓reduceIte] at hrec
+    exact hne hrec
+  simp only [hfit, ↓reduceIte] at hrec
+  have hbetter : cell table idx c (by omega) hc <
+      cell table idx (c - (items.get idx).weight) (by omega) (by omega) +
+        (items.get idx).value := by
+    by_contra hnot
+    exact hne (hrec.trans (max_eq_left (Nat.le_of_not_gt hnot)))
+  exact ⟨hfit, hbetter, by rw [hrec, max_eq_right hbetter.le]⟩
+
 private theorem reconstruct_correct (items : List Item) (capacity : Nat)
     (table : Table capacity items.toArray.size)
     (ho : ∀ p c (hp : p ≤ items.toArray.size) (hc : c ≤ capacity),
@@ -444,31 +476,8 @@ private theorem reconstruct_correct (items : List Item) (capacity : Nat)
         simp only [TimeM.ret_bind, TimeM.ret_pure]
         let idx : Fin items.length :=
           ⟨i, by simpa using (show i < items.toArray.size from by omega)⟩
-        have hrec := cell_recurrence items capacity table ho i c hi hc
-        change cell table (i + 1) c hi hc ≠ cell table i c (by omega) hc at hne
-        change cell table (i + 1) c hi hc =
-          if (items.get idx).weight ≤ c then max (cell table i c (by omega) hc)
-            (cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-              (items.get idx).value)
-          else cell table i c (by omega) hc at hrec
-        have hfit : (items.get idx).weight ≤ c := by
-          by_contra hnot
-          simp only [hnot, ↓reduceIte] at hrec
-          exact hne hrec
-        simp only [hfit, ↓reduceIte] at hrec
-        have hbetter : cell table i c (by omega) hc <
-            cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-              (items.get idx).value := by
-          by_contra hnot
-          have hmax : max (cell table i c (by omega) hc)
-              (cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-                (items.get idx).value) = cell table i c (by omega) hc := by
-            exact max_eq_left (Nat.le_of_not_gt hnot)
-          exact hne (hrec.trans hmax)
-        have hcurrent : cell table (i + 1) c hi hc =
-            cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-              (items.get idx).value := by
-          rw [hrec, max_eq_right hbetter.le]
+        obtain ⟨hfit, hbetter, hcurrent⟩ :=
+          cell_include_of_ne items capacity table ho i c hi hc idx rfl hne
         obtain ⟨hwithin, hfeasible, hvalue⟩ :=
           ih (c - (items.get idx).weight) (by omega) (by omega)
         have hnotmem : idx ∉
@@ -562,27 +571,8 @@ private theorem reconstruct_laterExcludedFirst (items : List Item) (capacity : N
             hfeasible (hvalue.trans heq)
       · rename_i hne
         simp only [TimeM.ret_bind, TimeM.ret_pure]
-        have hrec := cell_recurrence items capacity table ho i c hi hc
-        change cell table (i + 1) c hi hc ≠ cell table i c (by omega) hc at hne
-        change cell table (i + 1) c hi hc =
-          if (items.get idx).weight ≤ c then max (cell table i c (by omega) hc)
-            (cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-              (items.get idx).value)
-          else cell table i c (by omega) hc at hrec
-        have hfit : (items.get idx).weight ≤ c := by
-          by_contra hnot
-          simp only [hnot, ↓reduceIte] at hrec
-          exact hne hrec
-        simp only [hfit, ↓reduceIte] at hrec
-        have hbetter : cell table i c (by omega) hc <
-            cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-              (items.get idx).value := by
-          by_contra hnot
-          exact hne (hrec.trans (max_eq_left (Nat.le_of_not_gt hnot)))
-        have hcurrent : cell table (i + 1) c hi hc =
-            cell table i (c - (items.get idx).weight) (by omega) (by omega) +
-              (items.get idx).value := by
-          rw [hrec, max_eq_right hbetter.le]
+        obtain ⟨hfit, hbetter, hcurrent⟩ :=
+          cell_include_of_ne items capacity table ho i c hi hc idx rfl hne
         -- Every optimal selection for row `i + 1` uses item `i`.
         have hidx : idx ∈ T := by
           by_contra hnot

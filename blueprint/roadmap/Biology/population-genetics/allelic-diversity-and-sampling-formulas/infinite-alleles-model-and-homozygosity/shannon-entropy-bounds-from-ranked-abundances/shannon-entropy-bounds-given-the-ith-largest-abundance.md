@@ -1,28 +1,44 @@
 # Shannon entropy bounds given the i-th largest abundance
 
-Let $\mathbf p = (p_1, \dots, p_n)$ with $p_1 \ge \dots \ge p_n \ge 0$, $\sum p_j = 1$, and Shannon entropy $H(\mathbf p) = \sum_j h(p_j)$ with $h(x) = -x\log x$. Fix an index $2 \le i \le n$ and the value $p_i \in [0, 1/i]$ of the $i$-th largest entry.
+Let $2 \le i \le n$. A ranked
+frequency vector of length $n$ is a vector $p = (p_0, \dots, p_{n-1})$ of reals, indexed from $0$,
+with $p_0 \ge p_1 \ge \dots \ge p_{n-1} \ge 0$ and $\sum_j p_j = 1$; its $i$-th largest entry is
+$p_{i-1}$. Its Shannon entropy is $H(p) = \sum_j h(p_j)$, where $h(x) = -x \cdot \log x$,
+$h(0) = 0$ and $\log$ is the natural logarithm. For real $x$ put
 
-**Upper bound.** $H$ is maximized by
+$$H_{\max}(x, n) = \begin{cases}
+i \cdot h(x) + (n - i) \cdot h\!\left(\dfrac{1 - i \cdot x}{n - i}\right), & x \ge 1/n, \\
+(i - 1) \cdot h\!\left(\dfrac{1 - (n - i + 1) \cdot x}{i - 1}\right) + (n - i + 1) \cdot h(x),
+& x < 1/n,
+\end{cases}$$
 
-$$\mathbf p' = \begin{cases} \bigl(\underbrace{p_i, \dots, p_i}_{i}, \underbrace{\tfrac{1 - i p_i}{n-i}, \dots, \tfrac{1 - i p_i}{n-i}}_{n-i}\bigr), & p_i \ge \tfrac1n,\\[4pt] \bigl(\underbrace{\tfrac{1 - (n-i+1)p_i}{i-1}, \dots, \tfrac{1 - (n-i+1)p_i}{i-1}}_{i-1}, \underbrace{p_i, \dots, p_i}_{n-i+1}\bigr), & p_i < \tfrac1n,\end{cases}$$
+$$H_{\min}(x) = h\bigl(1 - (i - 1) \cdot x\bigr) + (i - 1) \cdot h(x),$$
 
-so
+where for $i = n$ the term $(n - i) \cdot h\bigl((1 - i \cdot x)/(n - i)\bigr)$ is $0$, as its
+factor $n - i$ is $0$ (Lean also reads $(1 - i \cdot x)/0$ as $0$); for $i = n$ the first case
+meets $[0, 1/i]$ only at $x = 1/n$.
 
-$$H_{\max}(p_i, n) = \begin{cases} i\, h(p_i) + (n-i)\, h\!\left(\dfrac{1 - i p_i}{n-i}\right), & p_i \ge \tfrac1n,\\[6pt] (i-1)\, h\!\left(\dfrac{1 - (n-i+1)p_i}{i-1}\right) + (n-i+1)\, h(p_i), & p_i < \tfrac1n.\end{cases}$$
+1. Every ranked frequency vector $p$ of length $n$ with $p_{i-1} = x$ satisfies $0 \le x \le 1/i$
+   and $H_{\min}(x) \le H(p) \le H_{\max}(x, n)$.
+2. For $1/n \le x \le 1/i$, the vector $p'$ of length $n$ with $p'_j = x$ for $j < i$ and
+   $p'_j = (1 - i \cdot x)/(n - i)$ for $i \le j < n$ (no such $j$ when $i = n$) is a ranked
+   frequency vector with $p'_{i-1} = x$ and
+   $H(p') = i \cdot h(x) + (n - i) \cdot h\bigl((1 - i \cdot x)/(n - i)\bigr)$.
+3. For $0 \le x < 1/n$, the vector $p'$ of length $n$ with
+   $p'_j = (1 - (n - i + 1) \cdot x)/(i - 1)$ for $j < i - 1$ and $p'_j = x$ for $i - 1 \le j < n$
+   is a ranked frequency vector with $p'_{i-1} = x$ and
+   $H(p') = (i - 1) \cdot h\bigl((1 - (n - i + 1) \cdot x)/(i - 1)\bigr) + (n - i + 1) \cdot h(x)$.
+4. For $0 \le x \le 1/i$, the vector $p''$ of length $n$ with $p''_0 = 1 - (i - 1) \cdot x$,
+   $p''_j = x$ for $1 \le j < i$ and $p''_j = 0$ for $i \le j < n$ is a ranked frequency vector
+   with $p''_{i-1} = x$ and $H(p'') = H_{\min}(x)$.
+5. $H_{\max}(x, n)$ and $H_{\min}(x)$ both tend to $\log i$ as $x$ tends to $1/i$ from below.
+6. For every $\varepsilon > 0$ there is $\delta > 0$ such that every ranked frequency vector $p$ of
+   length $n$ with $p_{i-1} > 1/i - \delta$ satisfies $\lvert H(p) - \log i \rvert < \varepsilon$:
+   as the $i$-th largest entry tends to $1/i$, the entropy is forced to $\log i$, and for $i = 2$,
+   as $p_1$ tends to $1/2$, to $\log 2$.
 
-**Lower bound.** $H$ is minimized by $\mathbf p'' = (1 - (i-1)p_i, p_i, \dots, p_i, 0, \dots, 0)$ with $i-1$ entries equal to $p_i$, so
-
-$$H_{\min}(p_i, n) = h\bigl(1 - (i-1)p_i\bigr) + (i-1)\, h(p_i).$$
-
-As $p_i \to 1/i$ both bounds approach $\log i$. For $i = 2$ and $p_2 \to 1/2$ the entropy is forced to $\log 2$.
-
-## Depends on
-
-- [Shannon entropy bounds given the largest abundance](shannon-entropy-bounds-given-the-largest-abundance.md)
-
-## Expansion
-
-As for the largest abundance, the proof combines Schur-concavity of $H$ with majorization. Among ordered vectors with $i$-th entry $p_i$, $\mathbf p'$ (all entries as equal as the ordering and the unit sum allow) is majorized by every other vector, and $\mathbf p''$ (entries $2, \dots, i$ equal to $p_i$ and all remaining mass on the first entry) majorizes every other vector. The case split at $p_i = 1/n$ records whether the entries after the $i$-th or before it absorb the leftover mass. For $n = 3$ the bounds for fixed $p_1$ and fixed $p_2$ coincide where they share a single free variable, a consistency check given in the source.
+So, for every $x \in [0, 1/i]$, $H_{\max}(x, n)$ and $H_{\min}(x)$ are the largest and the
+smallest entropy of a ranked frequency vector of length $n$ whose $i$-th largest entry is $x$.
 
 ## Sources
 

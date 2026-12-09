@@ -25,3 +25,45 @@
 - [Exponential state cost of complementing two-way NFAs](two-way-nfa-complementation-state-bound.md)
 - [Joint two-way complementation and determinization bounds for relational liveness](relational-liveness-joint-state-lower-bounds.md)
 - [Two-way Parikh automata](two-way-parikh-automata/README.md)
+
+## Decision problems for two-way Parikh automata
+
+- [Decidable On](decidable-on.md)
+- [Complete On](complete-on.md)
+- [Translates](translates.md)
+- [Universal](universal.md)
+- [Comparable](comparable.md)
+- [Included](included.md)
+- [Equivalent](equivalent.md)
+- [Co NEXP](co-nexp.md)
+
+## Two-way Parikh automata on marked finite words
+
+- [Term](term.md)
+- [Formula](formula.md)
+- [Symbol](symbol.md)
+- [State](state.md)
+- [Edge](edge.md)
+- [Machine](machine.md)
+- [Valid](valid.md)
+- [Crosses](crosses.md)
+- [Follows](follows.md)
+- [Route](route.md)
+- [Cuts](cuts.md)
+- [Control Accepts](control-accepts.md)
+- [Value](value.md)
+- [Passes](passes.md)
+- [Accepts](accepts.md)
+- [KVisit](kvisit.md)
+- [Bounded Visit](bounded-visit.md)
+- [One Way](one-way.md)
+- [Deterministic](deterministic.md)
+- [Unambiguous](unambiguous.md)
+
+## Finite binary descriptions of two-way Parikh automata
+
+- [Token](token.md)
+- [Code](code.md)
+- [Sign Magnitude](sign-magnitude.md)
+- [Encode](encode.md)
+- [Encode Pair](encode-pair.md)
