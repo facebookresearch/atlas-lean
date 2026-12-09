@@ -16,10 +16,6 @@ $$0 \leftrightarrow A \quad 2A \leftrightarrow 3A.$$
 
 "However, adding the reaction $A \to B$ to the network yields a network with no positive steady states (for any choice of rate constants). Indeed, the concentration of $B$ goes to $\infty$."
 
-## Expansion
-
-With at-most-monomolecular reactants each component of $f_\kappa$ is affine in $x$: $f_\kappa(x) = Mx + b$ with a constant matrix $M = df_\kappa(x)$, and $Mv \in S$ for every $v$ because $f_\kappa$ takes values in $S$. The steady states in $P$ are therefore the points of the nonnegative orthant that solve the linear system $Mx + b = 0$, $\langle x - x_0, v \rangle = 0$ for $v$ in a basis of $S^\perp$: the intersection of an affine solution set with $\mathbb{R}^s_{\ge 0}$, which need not itself be affine (for $0 \leftarrow A \rightarrow 2A$ with equal rates it is $[0,\infty)$). If $x^* \ne x^{**}$ are two positive steady states in $P$, then $x^* - x^{**}$ is a nonzero vector of $S$ with $M(x^* - x^{**}) = 0$, so $M|_S : S \to S$ has a nontrivial kernel and is not onto $S$. Since $M$ does not depend on the point, every steady state in $P$ is then degenerate. Hence $P$ contains at most one nondegenerate positive steady state. The counterexample to lifting shows that results transferring multistationarity from a subnetwork to the full network need extra hypotheses, for instance that both networks contain all inflow and outflow reactions (Joshi–Shiu).
-
 ## Sources
 
 - E. Gross, H. Harrington, N. Meshkat and A. Shiu, "Joining and decomposing reaction networks", Journal of Mathematical Biology (2020), Section 5 (Definitions 5.1–5.2, Proposition 5.3, Remark 5.4, Example 5.5), <https://doi.org/10.1007/s00285-020-01477-y>.

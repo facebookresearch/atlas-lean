@@ -9,5 +9,5 @@
 ## Sources
 
 - F. Deng, W. Cui, L. Wang, "A highly accurate heuristic algorithm for the haplotype assembly
-  problem", BMC Genomics 14(Suppl 2) (2013) S2, Methods, Eqs. 1-4 and Theorem 1,
+  problem", BMC Genomics 14(Suppl 2) (2013) S2, Methods, Eqs. (3)–(4) and Theorem 1,
   <https://doi.org/10.1186/1471-2164-14-s2-s2> (PMC3582451).
