@@ -451,7 +451,7 @@ public theorem generalizedPropensityScore_spatialInterference
       (hconsistency s) (fun x => volume.withDensity (density s x)) id
       (measurable_withDensity (hmeas_density s))
       (fun t ht => (Measure.measurable_coe ht).ennreal_toReal) (hdensity s)
-  · intro r parameter family hparameter hfamily hmass hinjective hfamily_law s hs
+  · intro r parameter family _ hfamily _ _ hfamily_law s hs
     exact score_identifies_of_law μ A X (spatialExposure ν kernel field s)
       (potential s) (Y s) hA hX (hexposure s) (hpotential s) (hunconfounded s)
       (density s) (hdensity s) β₀ δ₁ δ₂ (fun x => h x s) (error s) (hh s)
