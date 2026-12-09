@@ -22,7 +22,8 @@ not in general the dual of the product of the original codes.
 
 ## Reference
 
-A. Leverrier and G. Zémor, [*Quantum Tanner codes*, §3.5, p. 15](https://arxiv.org/pdf/2202.13641#page=15).
+A. Leverrier and G. Zémor, *Quantum Tanner codes*,
+[arXiv:2202.13641v3, §3.5, p. 15](https://arxiv.org/pdf/2202.13641v3#page=15).
 Their definitions are for binary codes of equal length. The linear identities below also hold
 over any field, with distinct finite coordinate sets for the rows and columns.
 -/
@@ -36,11 +37,21 @@ open scoped BigOperators
 
 variable {F A B : Type*} [Field F]
 
-/-- Words on `A × B` whose column at each `j : B` is a codeword of `C`. -/
+/-- **Column constraints.** For a field $F$, index sets $A,B$ and a linear code $C\subseteq F^A$,
+`columnCode C B` is the subspace $\{x\in F^{A\times B}\mid \forall j\in B,\ x(-,j)\in C\}$.
+There is no constraint relating different columns.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The source uses binary codes of equal finite length; the index sets here are arbitrary. -/
 def columnCode (C : LinearCode F A) (B : Type*) : LinearCode F (A × B) :=
   ⨅ j : B, C.comap (LinearMap.funLeft F F (fun i : A => (i, j)))
 
-/-- Words on `A × B` whose row at each `i : A` is a codeword of `D`. -/
+/-- **Row constraints.** For a field $F$, index sets $A,B$ and a linear code $D\subseteq F^B$,
+`rowCode A D` is the subspace $\{x\in F^{A\times B}\mid \forall i\in A,\ x(i,-)\in D\}$.
+There is no constraint relating different rows.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The source uses binary codes of equal finite length; the index sets here are arbitrary. -/
 def rowCode (A : Type*) (D : LinearCode F B) : LinearCode F (A × B) :=
   ⨅ i : A, D.comap (LinearMap.funLeft F F (fun j : B => (i, j)))
 
@@ -52,8 +63,12 @@ theorem mem_rowCode {D : LinearCode F B} {x : A × B → F} :
     x ∈ rowCode A D ↔ ∀ i, (fun j => x (i, j)) ∈ D := by
   simp only [rowCode, Submodule.mem_iInf, Submodule.mem_comap]; rfl
 
-/-- **Tensor code.** A word lies in `tensorCode C D` precisely when its columns lie in `C`
-and its rows in `D`. The indices of a coordinate are ordered (row, column). -/
+/-- **Tensor code.** For linear codes $C\subseteq F^A$ and $D\subseteq F^B$ over a field $F$,
+$C\otimes D$ is the intersection of the column and row constraints on $F^{A\times B}$:
+$x$ belongs exactly when $x(-,j)\in C$ for every $j\in B$ and $x(i,-)\in D$ for every $i\in A$.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The source uses binary codes of equal finite length; the index sets here are arbitrary. -/
 def tensorCode (C : LinearCode F A) (D : LinearCode F B) : LinearCode F (A × B) :=
   columnCode C B ⊓ rowCode A D
 
@@ -61,8 +76,12 @@ theorem mem_tensorCode {C : LinearCode F A} {D : LinearCode F B} {x : A × B →
     x ∈ tensorCode C D ↔ (∀ j, (fun i => x (i, j)) ∈ C) ∧ (∀ i, (fun j => x (i, j)) ∈ D) :=
   and_congr mem_columnCode mem_rowCode
 
-/-- **Dual tensor code.** A sum of two words, one satisfying all column constraints and the
-other satisfying all row constraints. Neither summand need satisfy the other constraints. -/
+/-- **Dual tensor code.** For linear codes $C\subseteq F^A$ and $D\subseteq F^B$ over a field
+$F$, $C\boxplus D$ is the sum of the column and row subspaces of $F^{A\times B}$. Its words
+are the sums $u+v$ with $u(-,j)\in C$ for every $j\in B$ and $v(i,-)\in D$ for every $i\in A$.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The source uses binary codes of equal finite length; the index sets here are arbitrary. -/
 def dualTensorCode (C : LinearCode F A) (D : LinearCode F B) : LinearCode F (A × B) :=
   columnCode C B ⊔ rowCode A D
 
@@ -86,7 +105,12 @@ theorem mem_dualTensorCode {C : LinearCode F A} {D : LinearCode F B} {x : A × B
   ext x
   simp [mem_tensorCode, mem_rowCode]
 
-/-- In the sum description the unconstrained factor is the entire coordinate space. -/
+/-- **Dual tensor code as a sum of tensor codes.** For linear codes $C\subseteq F^A$ and
+$D\subseteq F^B$ over a field $F$, with no finiteness assumption on $A,B$,
+$C\boxplus D=(C\otimes F^B)+(F^A\otimes D)$, where $+$ is subspace sum.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The source uses binary codes of equal finite length; the index sets here are arbitrary. -/
 theorem dualTensorCode_eq_sup (C : LinearCode F A) (D : LinearCode F B) :
     dualTensorCode C D = tensorCode C (⊤ : LinearCode F B) ⊔ tensorCode (⊤ : LinearCode F A) D := by
   simp [dualTensorCode]
@@ -95,7 +119,12 @@ section Duality
 
 variable [Fintype A] [Fintype B]
 
-/-- Testing a word against column-only and row-only words recovers the two local dual codes. -/
+/-- **Orthogonal complement of the dual tensor code.** Let $F$ be a field, $A,B$ finite index
+sets and $C\subseteq F^A$, $D\subseteq F^B$ linear codes. With orthogonal complements taken
+for the coordinate dot products, $(C\boxplus D)^\perp=C^\perp\otimes D^\perp$.
+
+Source: derived here from the column and row constraints; compare the duality identity of
+Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15. -/
 theorem dual_dualTensorCode (C : LinearCode F A) (D : LinearCode F B) :
     (dualTensorCode C D).dual = tensorCode C.dual D.dual := by
   classical
@@ -143,15 +172,23 @@ theorem dual_dualTensorCode (C : LinearCode F A) (D : LinearCode F B) :
       exact Finset.sum_eq_zero fun i _ => mem_dual.mp (hr i) _ (hv i)
     rw [hcol, hrow, add_zero]
 
-/-- **Duality identity.** The sum code is the orthogonal complement of the product of the
-component duals, under the dot product on the product coordinate set. -/
+/-- **Dual tensor code as an orthogonal complement.** For finite index sets $A,B$ and linear
+codes $C\subseteq F^A$, $D\subseteq F^B$ over a field $F$, the dot-product duality formula is
+$C\boxplus D=(C^\perp\otimes D^\perp)^\perp$.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The extension from binary codes of equal length to these fields and index sets is derived here. -/
 theorem dualTensorCode_eq_dual (C : LinearCode F A) (D : LinearCode F B) :
     dualTensorCode C D = (tensorCode C.dual D.dual).dual := by
   rw [← dual_dualTensorCode, dual_dual]
 
 end Duality
 
-/-- Applying a linear functional to each column takes a linear combination of the rows. -/
+/-- **Applying a functional to the columns.** Let $I$ be finite, $D\subseteq F^B$ a linear
+code over a field $F$, and $f:F^I\to F$ linear. If every row $v_i$ lies in $D$, then
+$j\mapsto f(i\mapsto v_i(j))$ also lies in $D$.
+
+Source: derived here. -/
 private theorem apply_columns_mem {I : Type*} [Finite I] {D : LinearCode F B}
     (f : (I → F) →ₗ[F] F) (v : I → B → F) (hv : ∀ i, v i ∈ D) :
     (fun j => f (fun i => v i j)) ∈ D := by
@@ -171,7 +208,11 @@ section Dimension
 
 variable {I : Type*} [Finite I] {C : LinearCode F A} (D : LinearCode F B)
 
-/-- Interpret an array of coefficient rows in the basis `b` of the column code. -/
+/-- **Encoding coefficient rows.** Given a finite basis $(b_k)_{k\in I}$ of $C\subseteq F^A$
+and a code $D\subseteq F^B$ over a field $F$, this is the linear map from $D^I$ to
+$C\otimes D$ sending $(t_k)$ to the word whose column at $j$ is $\sum_{k\in I}t_k(j)b_k$.
+
+Source: derived here. -/
 private def encodeColumns (b : Basis I F C) : (I → D) →ₗ[F] tensorCode C D where
   toFun t := ⟨fun p => (b.equivFun.symm (fun k => (t k).val p.2)).val p.1, mem_tensorCode.mpr ⟨
     fun j => (b.equivFun.symm (fun k => (t k).val j)).property,
@@ -216,8 +257,12 @@ private theorem encodeColumns_bijective [Finite A] (b : Basis I F C) :
 
 end Dimension
 
-/-- **Dimension of a tensor code.** In a basis of the column code, the coefficient rows
-are independently arbitrary words of the row code, so the two component dimensions multiply. -/
+/-- **Dimension of a tensor code.** For a field $F$, finite index sets $A,B$, and linear
+codes $C\subseteq F^A$, $D\subseteq F^B$, the dimensions of the component codes give
+$\dim_F(C\otimes D)=\dim_F C\cdot\dim_F D$.
+
+Source: Leverrier and Zémor, *Quantum Tanner codes*, arXiv:2202.13641v3, §3.5, p. 15.
+The extension from binary codes of equal length to these fields and index sets is derived here. -/
 theorem finrank_tensorCode [Finite A] [Finite B] (C : LinearCode F A) (D : LinearCode F B) :
     finrank F (tensorCode C D) = finrank F C * finrank F D := by
   classical
