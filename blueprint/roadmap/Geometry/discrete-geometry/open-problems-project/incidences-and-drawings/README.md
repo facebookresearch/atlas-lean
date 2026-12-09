@@ -61,7 +61,7 @@
 - TOPP 70: [Incoming-edge pruning in a Yao–Yao graph](incoming-pruning-in-a-yao-yao-graph.md)
 - TOPP 70: [Yao–Yao graphs have degree at most twice the cone count](degree-bound-for-yao-yao-graphs.md)
 - TOPP 70: [Proof that large-even Yao–Yao graphs are spanners](large-even-yao-yao-spanner-proof/README.md)
-- TOPP 70: [Odd Yao–Yao graphs have no uniform stretch bound](odd-yao-yao-graphs-have-unbounded-stretch.md)
+- TOPP 70: [Proof roadmap for the odd Yao–Yao counterexamples](odd-yao-yao-nonspanner-proof/README.md)
 - TOPP 70: [Which Yao–Yao cone counts admit a uniform stretch bound?](spanner-cone-counts-for-yao-yao-graphs.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
