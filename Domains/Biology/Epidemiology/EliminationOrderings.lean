@@ -26,7 +26,7 @@ https://doi.org/10.1016/j.jtbi.2018.07.007.
 
 @[expose] public section
 
-namespace Domains.Biology.EliminationOrderings
+namespace Domains.Biology.Epidemiology.EliminationOrderings
 
 open Domains.Biology.Epidemiology.EliminationOrdering
 
@@ -54,9 +54,9 @@ and durations, nonnegative case costs with `β + γ > 0`, and the exact linear m
 `ΔC = η T (β + γ) (R₂ - R₁) < 0`; `T₁ > T₂` also gives `ΔC < 0`. The identity uses the
 linear model, not the approximation `Vᵢ ≈ η (Rⱼ - 1)` or the prevalence model
 `Vᵢ = η (1 - 1 / Rⱼ)`: for `β = γ = η = T = 1` and `(R₁, R₂) = (6/5, 11/10)`, the latter
-gives `-3/20` rather than `-1/5`. With saturated vulnerabilities `V₁ = V₂ = V > 0`, equal
-positive durations and `γ > 0`, `ΔC = V T γ (R₁ - R₂) > 0`, so B is cheaper. Positivity is
-explicit where division or a strict comparison requires it.
+gives `-3/20` rather than `-1/5`. With saturated vulnerabilities `V₁ = V₂ = V > 0`,
+`R₁ > R₂ > 1`, equal positive durations and `γ > 0`, `ΔC = V T γ (R₁ - R₂) > 0`, so B is
+cheaper. Positivity is explicit where division or a strict comparison requires it.
 
 Source: N. Chitnis, A. Schapira, C. Schindler, M. A. Penny and T. A. Smith, *Mathematical
 analysis to prioritise strategies for malaria elimination*, Journal of Theoretical Biology
@@ -127,4 +127,4 @@ public theorem burden_and_cost_comparison_of_elimination_orderings :
   · intro b₁ b₂
     exact (burdenA_eq_burdenB_iff_div b₁ b₂ one_pos one_pos).mpr rfl
 
-end Domains.Biology.EliminationOrderings
+end Domains.Biology.Epidemiology.EliminationOrderings
