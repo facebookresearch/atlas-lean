@@ -280,16 +280,21 @@ def basePullbackFactorBase (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
       comm := e.basePullbackLift_proj f r.hom (d.proj ≫ g) hcompat
       frame := ?_ }
   intro x hx
+  let liftedFrame : M.carrier := (e.basePullback f).kerIso
+    ⟨(e.basePullbackLift f r.hom (d.proj ≫ g) hcompat).hom x.val, hx⟩
+  let originalFrame : M.carrier :=
+    e.kerIso ⟨r.hom x.val, r.ker_mem x.val x.property⟩
+  let directCoefficient : M.carrier := (BaseHom.compCoefficient g f β
+    (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))) (d.kerIso x)
+  let iteratedCoefficient : M.carrier := β (d.kerIso x)
+  change liftedFrame = iteratedCoefficient
   calc
-    (e.basePullback f).kerIso
-        ⟨(e.basePullbackLift f r.hom (d.proj ≫ g) hcompat).hom x.val, hx⟩ =
-        e.kerIso ⟨r.hom x.val, r.ker_mem x.val x.property⟩ :=
+    liftedFrame = originalFrame :=
       basePullbackLift_frame e f r.hom (d.proj ≫ g) hcompat x.val hx
         (r.ker_mem x.val x.property)
-    _ = (BaseHom.compCoefficient g f β
-        (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))) (d.kerIso x) :=
+    _ = directCoefficient :=
       r.frame x (r.ker_mem x.val x.property)
-    _ = β (d.kerIso x) :=
+    _ = iteratedCoefficient :=
       BaseHom.compCoefficient_apply g f β
         (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M)) (d.kerIso x)
 
@@ -302,8 +307,8 @@ theorem basePullbackFactorBase_fst (e : FramedSquareZeroExtension S M) (f : S' �
     (r : BaseHom (g ≫ f) (BaseHom.compCoefficient g f β
       (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))) d e) :
     (e.basePullbackFactorBase f g β r).hom ≫ (e.basePullbackToOriginal f).hom = r.hom := by
-  change e.basePullbackLift f r.hom (d.proj ≫ g)
-    (r.comm.trans (Category.assoc d.proj g f).symm) ≫ e.basePullbackFst f = r.hom
+  dsimp only [basePullbackFactorBase, basePullbackToOriginal, basePullback,
+    ofAdditiveFraming]
   exact e.basePullbackLift_fst f r.hom (d.proj ≫ g)
     (r.comm.trans (Category.assoc d.proj g f).symm)
 

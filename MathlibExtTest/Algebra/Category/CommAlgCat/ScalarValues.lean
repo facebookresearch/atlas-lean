@@ -34,7 +34,7 @@ namespace MathlibExtTest.FramedSquareZeroScalarValues
 private abbrev S : CommAlgCat ℤ := CommAlgCat.of ℤ (ZMod 3)
 private abbrev M : ModuleCat (ZMod 3) := ModuleCat.of (ZMod 3) (ZMod 3)
 
-local instance : Module ↥S (Exalcomm S M) :=
+private noncomputable instance : Module ↥S (Exalcomm S M) :=
   CommAlgCat.instModuleExalcomm S M
 
 /-- The extension class underlying the nonsplit inverse witness. -/
@@ -79,7 +79,7 @@ private theorem linear_double_on_scalar_two :
 private abbrev S₂ := SquareZeroZModFour.S
 private abbrev c₂ := SquareZeroZModFourBaerGroup.nonsplitClass
 
-local instance : Module ↥S₂ (Exalcomm S₂ SquareZeroZModFour.M) :=
+private noncomputable instance : Module ↥S₂ (Exalcomm S₂ SquareZeroZModFour.M) :=
   CommAlgCat.instModuleExalcomm S₂ SquareZeroZModFour.M
 
 /-- The retained nonzero ZMod4 class has both zero group double and zero base-scalar double. -/
