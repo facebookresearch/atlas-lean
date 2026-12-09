@@ -18,7 +18,7 @@ Any contract induces some best-response action $i$ and satisfies that action's i
 
 ## Proof depends on
 
-- [Linear programs are solvable in polynomial time](../../../../Geometry/convex-geometry/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
+- [Linear programs are solvable in polynomial time](../../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
 
 ## Sources
 

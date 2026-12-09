@@ -588,14 +588,14 @@ end EtaleDvrAux
 open Polynomial IsLocalRing
 open scoped EtaleDvrAux
 
-/-- Existence of a finite étale faithfully flat local DVR extension
+/-- Existence of a finite étale local DVR extension
 realizing a finite separable residue extension.
 
 Let `W` be a discrete valuation ring complete for its maximal-ideal adic
 topology, and let `k` be a finite separable extension of its residue
 field. Then there is a discrete valuation ring `W'` in the same universe,
 complete for its maximal-ideal adic topology, with a finite free (hence
-flat) and finite étale `W`-algebra structure, faithfully flat, whose
+flat) and finite étale `W`-algebra structure, with injective structure map, whose
 maximal ideal is the extension of the maximal ideal of `W` and whose
 residue field is isomorphic to `k` compatibly with the residue maps.
 The ranks agree, there are only finitely many `W`-algebra

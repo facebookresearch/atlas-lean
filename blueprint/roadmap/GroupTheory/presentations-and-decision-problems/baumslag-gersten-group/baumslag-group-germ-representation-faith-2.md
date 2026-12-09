@@ -1,4 +1,4 @@
-# Baumslag's germ representation is not faithful
+# Negation of faithfulness of Baumslag's germ representation (Kourovka 17.99), as a statement
 
 Let $B$ be Baumslag's group
 $\langle a, b \mid (bab^{-1})\, a\, (bab^{-1})^{-1} = a^2 \rangle$, let $f(x) = 2x$ and
@@ -12,4 +12,4 @@ large real $x$, but the image of $w$ in $B$ is not trivial.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.99 (A. Yu. Olshanskii); resolution: C.-F. Nyberg-Brodda, The Baumslag-Gersten group and a problem of Olshanskii, preprint, arXiv:2606.27408 (2026), abstract (the representation of BG(1, 2) by germs is not faithful: an explicit non-trivial element of its kernel); the Kourovka Notebook (21st issue) marks 17.99 solved (No, it is not), https://arxiv.org/abs/2606.27408.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.99 (A. Yu. Olshanskii); C.-F. Nyberg-Brodda, The Baumslag-Gersten group and a problem of Olshanskii, preprint, arXiv:2606.27408 (2026), abstract (the representation of BG(1, 2) by germs is not faithful: an explicit non-trivial element of its kernel); the Kourovka Notebook (21st issue, arXiv:1401.0300v49) marks 17.99 solved (No, it is not), https://arxiv.org/abs/2606.27408.
