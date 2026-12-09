@@ -25553,6 +25553,7 @@
   "WantedExt/Analysis/SpecialFunctions/RamanujanMasterTheoremWanted": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Ramanujan's master theorem"},
   "WantedExt/Analysis/SpecifiedJiangSuModelsWanted": {"to": "Analysis/operator-algebras", "title": "Traces, finiteness and regularity"},
   "WantedExt/Analysis/SpectralInterpolationWanted": {"to": "Analysis/numerical-analysis", "title": "Spectral collocation methods"},
+  "WantedExt/Analysis/SteinEquationWanted": {"to": "Analysis/ordinary-differential-equations", "title": "Stability of linear systems"},
   "WantedExt/Analysis/SubspaceIterationWanted": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
   "WantedExt/Analysis/SupremumOfSelectorProcessesWanted": {"to": "Probability/high-dimensional-probability", "title": "Suprema of selector and empirical processes"},
   "WantedExt/Analysis/TenMartiniWanted": {"to": "Analysis/operator-theory/spectral-theory", "title": "Almost Mathieu operator"},
