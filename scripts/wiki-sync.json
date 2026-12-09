@@ -204726,6 +204726,7 @@
 "WantedExt.Probability.stationary_birth_death_reversible": "8f4af1002c1a2595",
 "WantedExt.Probability.threeStatePoisson_reconstruction_above_kestenStigum": "dd4aed8340d0c954",
 "WantedExt.Probability.threeStateReconstruction_regularTree_aboveKestenStigum": "24c8dba70f1afc6c",
+"WantedExt.QuantumInformation.ErrorSyndromeWanted.errorSyndrome": "1574d895d6c4789d",
 "WantedExt.QuantumInformation.GraphStateWanted.graphCZ": "aa17bb0eb026329a",
 "WantedExt.QuantumInformation.GraphStateWanted.graphCorr": "d7e7cc554a6da735",
 "WantedExt.QuantumInformation.GraphStateWanted.graphStateVec": "a181693043723a6f",
