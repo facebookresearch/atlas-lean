@@ -41,24 +41,11 @@ public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicSpeci
 public import MathlibExt.Analysis.NorlundSeriesTsumOddHarmonicDivAndCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomDivChooseMulCentralBinomMulSq
+public import MathlibExt.Analysis.NorlundSeriesTsumTwoPowProdEqNegPiMulTan
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Adegoke–Frontczak series for the tangent.** For every complex number $z$ with
-$-\frac12 < \operatorname{Re} z < \frac12$,
-$$
-\sum_{n \ge 0} \frac{2^{n+1}}{n+1} \prod_{j=0}^{n} \frac{2z - j}{2z - (2j+1)} = -\pi \tan(\pi z).
-$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 2 (`integers-2025-A18-thm-2`). -/
-public theorem_wanted tsum_two_pow_prod_eq_neg_pi_mul_tan {z : ℂ} (hz₁ : -1 / 2 < z.re)
-    (hz₂ : z.re < 1 / 2) :
-    ∑' n : ℕ, (2 : ℂ) ^ (n + 1) / ((n : ℂ) + 1) *
-        ∏ j ∈ Finset.range (n + 1), (2 * z - j) / (2 * z - (2 * j + 1)) =
-      -(Real.pi : ℂ) * Complex.tan (Real.pi * z)
 
 /-- **A Catalan series weighted by harmonic numbers of complex argument.** Let $z$ be a complex
 number with $\operatorname{Re} z > 0$, let $\binom{n+z}{n} = \prod_{j=1}^{n} \frac{z + j}{j}$, let
