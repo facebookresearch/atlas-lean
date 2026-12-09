@@ -8,26 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.ComputerScience.PrivateInformationRetrieval
+import CSLibExt.Crypto.Protocols.PrivateInformationRetrievalSchemes
 import Cslib.Probability.PMF
 import Mathlib.Tactic.FinCases
 
 /-!
 # Private information retrieval checks
 
-The private definitions `MathlibExtTest.ComputerScience.PrivateInformationRetrieval.visible`
-and `MathlibExtTest.ComputerScience.PrivateInformationRetrieval.sharing` give a two-server,
+The private definitions `CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.visible`
+and `CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.sharing` give a two-server,
 two-entry scheme. A fair random bit masks the requested index in the second query; each
 server returns the database, and the retained index selects the requested entry.
 
-The private lemmas `MathlibExtTest.ComputerScience.PrivateInformationRetrieval.marginal`,
-`MathlibExtTest.ComputerScience.PrivateInformationRetrieval.single_private`, and
-`MathlibExtTest.ComputerScience.PrivateInformationRetrieval.one_private` establish marginal
+The private lemmas `CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.marginal`,
+`CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.single_private`, and
+`CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.one_private` establish marginal
 privacy and apply the proved `1`-privacy equivalence. The private definition
-`MathlibExtTest.ComputerScience.PrivateInformationRetrieval.servers` selects both servers.
-The private lemmas `MathlibExtTest.ComputerScience.PrivateInformationRetrieval.tuple_parity`,
-`MathlibExtTest.ComputerScience.PrivateInformationRetrieval.coalition_parity`, and
-`MathlibExtTest.ComputerScience.PrivateInformationRetrieval.joint_distance` recover the
+`CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.servers` selects both servers.
+The private lemmas `CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.tuple_parity`,
+`CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.coalition_parity`, and
+`CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes.joint_distance` recover the
 index from both queries and compute statistical distance one for distinct indices.
 Examples test repeated servers, failure of `2`-privacy, preservation of algorithms,
 correctness, both statistical privacy predicates, and six-bit communication.
@@ -36,7 +36,7 @@ B. Chor, O. Goldreich, E. Kushilevitz, and M. Sudan, *Private Information Retrie
 Journal of the ACM, 1998.
 -/
 
-namespace MathlibExtTest.ComputerScience.PrivateInformationRetrieval
+namespace CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes
 
 open Cslib.Crypto.PrivateInformationRetrieval
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv StatisticallyClose)
@@ -186,4 +186,4 @@ example : sharing.toIndexed.communication = 6 := by
   rw [hc]
   decide
 
-end MathlibExtTest.ComputerScience.PrivateInformationRetrieval
+end CSLibExtTest.Crypto.Protocols.PrivateInformationRetrievalSchemes
