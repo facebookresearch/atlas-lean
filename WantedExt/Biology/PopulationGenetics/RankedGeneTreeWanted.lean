@@ -10,6 +10,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -37,22 +39,6 @@ open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 open Finset
 
 variable {n : ℕ}
-
-/-- For $n\ge2$ leaves and $0\le r\le n-2$ finite epochs,
-$B_r(\ell)>0$ if and only if $g_r\le\ell\le n$. Here $B_r$ is the ordered-prefix boundary
-mass and $g_r$ the LCA cutoff for that history on the dated tree with strictly ordered ages. -/
-theorem_wanted boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n)
-    {r ℓ : ℕ} (hr : r ≤ n - 2) :
-    0 < boundaryMass S G r ℓ ↔ ℓ ∈ Icc (minimumLineages S G r) n
-
-/-- For $n\ge2$ leaves the ranked probability is
-$P(G\mid S)=\sum_{\ell=g_{n-2}}^n B_{n-2}(\ell)/H_\ell$ (Theorem 1), where $B$ is the
-mass of the prescribed prefix at the root boundary and $g$ its minimum-lineage cutoff.
-The divisor $H_\ell=\ell!(\ell-1)!/2^{\ell-1}$ counts complete pair-merger histories of
-$\ell$ surviving lineages, not unranked topologies. -/
-theorem_wanted rankedProbability_root (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
-    rankedProbability S G = ∑ ℓ ∈ Icc (minimumLineages S G (n - 2)) n,
-      boundaryMass S G (n - 2) ℓ / (Fintype.card (RankedHistory ℓ) : ℝ)
 
 /-- For a finite epoch $0\le e<n-2$ with populations $P$ and
 duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
@@ -82,7 +68,7 @@ identifies the ordered waiting-time integral, including final survival, with the
 
 $$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
 
-The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one. -/
+$m=0$ gives ordinary survival, with denominator one. -/
 theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2

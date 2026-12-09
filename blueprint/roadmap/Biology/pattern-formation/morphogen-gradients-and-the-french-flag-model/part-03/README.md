@@ -8,3 +8,4 @@
 - [Reaction-diffusion with line-supported production](reaction-diffusion-with-line-supported-production/README.md)
 - [Receptor-mediated morphogen transport](receptor-mediated-morphogen-transport/README.md)
 - [Turing patterns in inflammation models](turing-patterns-in-inflammation-models/README.md)
+- [Positional information as a nested density integral](positional-information-eq-density-integr.md)

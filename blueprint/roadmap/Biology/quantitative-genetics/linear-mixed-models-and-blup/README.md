@@ -52,6 +52,12 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 ## Additive–dominance confounding in the DGBLUP marker model
 
 - [Confounding of additive and dominance marker effects with two genotype classes](not-injective-of-two-genotype-classes.md)
+## Cross Population BLUP
+- [Effect Covariance](effect-covariance.md)
+- [Genotype Design](genotype-design.md)
+- [Population Blocks](population-blocks.md)
+- [Residual Covariance](residual-covariance.md)
+- [Target Design](target-design.md)
 
 ## Pseudo Expectation Gauss Seidel
 

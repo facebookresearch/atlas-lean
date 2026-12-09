@@ -2,6 +2,10 @@
 
 Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, Poisson manifolds and their symplectic foliation, and geometric Hamilton–Jacobi theory.
 
+- [Legendre Form In Chart](legendre-form-in-chart.md)
+- [Legendre Smooth Form](legendre-smooth-form.md)
+- [Legendre Exterior Derivative](legendre-exterior-derivative.md)
+- [Legendre Symplectic Form](legendre-symplectic-form.md)
 - [Legendre transform and hyperregular Lagrangians](legendre-transform-and-hyperregular-lagrangian.md)
 - [Equivalence of Euler–Lagrange and Hamiltonian dynamics](euler-lagrange-hamilton-equivalence.md)
 - [Poisson manifolds and Hamiltonian vector fields](poisson-manifold-and-hamiltonian-vector-fields.md)

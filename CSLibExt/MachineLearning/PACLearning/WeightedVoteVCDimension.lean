@@ -513,11 +513,9 @@ private theorem invert_two_pow_le (m L : ℕ) (hm : 1 ≤ m) (hL : 1 ≤ L)
 
 /-- Trace-growth comparison for weighted votes.
 
-For `m` sample points, the number of vote patterns is bounded by the base
-growth at `m` to the power `T` times the growth of homogeneous linear
-thresholds in `T` coordinates at `m`. Padding needs only `0 < T` to supply
-`m` distinct feature vectors; the hypothesis `3 ≤ T` is the source regime
-for this statement. Repeated feature vectors on the sample are allowed. -/
+For `m` sample points, the number of vote patterns is bounded by the base growth at `m` to the power
+`T` times the growth of homogeneous linear thresholds in `T` coordinates at `m`. The statement
+assumes `3 ≤ T` (the source's regime). Repeated feature vectors on the sample are allowed. -/
 theorem growthFunction_weightedVote_le {α : Type*} (B : ConceptClass α Bool)
     (T m : ℕ) (hT : 3 ≤ T) :
     growthFunction (weightedVoteClass B T) m ≤

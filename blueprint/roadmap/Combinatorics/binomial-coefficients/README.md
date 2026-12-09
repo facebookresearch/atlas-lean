@@ -5,3 +5,6 @@ Binomial, multinomial and generalized binomial coefficients and closed-form eval
 - [Binomial sums and hypergeometric identities](binomial-sums/README.md)
 - [Central binomial coefficients and harmonic sums](central-binomial-harmonic-sums/README.md)
 - [Generalized binomial coefficients and Pascal-like triangles](generalized-binomial-coefficients/README.md)
+- [Gosper and Petkovšek hypergeometric summation](gosper-petkovsek-summation/README.md)
+- [Wilf–Zeilberger pairs and creative telescoping](wilf-zeilberger-creative-telescoping/README.md)
+- [q-Analogues and multivariate Wilf–Zeilberger telescoping](q-and-multivariate-wz-telescoping/README.md)

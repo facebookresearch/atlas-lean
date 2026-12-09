@@ -29,8 +29,9 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-/-- Stereographic snap of a rational approximation `w` of a point of the unit sphere in
-`ℚ^(n+1)`: project from the pole `-(sign w_k) e_k`, then invert exactly over `ℚ`. -/
+/-- **Stereographic snap to the rational sphere.** Stereographic snap of a rational approximation
+`w` of a point of the unit sphere in `ℚ^(n+1)`: project from the pole `-s e_k`, where `s = 1` if
+`0 ≤ w k` and `s = -1` otherwise, then invert exactly over `ℚ`. -/
 def stereoSnap {n : ℕ} (w : Fin (n + 1) → ℚ) (k : Fin (n + 1)) : Fin (n + 1) → ℚ :=
   let s : ℚ := if 0 ≤ w k then 1 else -1
   let t : Fin (n + 1) → ℚ := fun j => if j = k then 0 else w j / (1 + s * w k)
@@ -188,7 +189,9 @@ theorem stereoSnap_eq_self {n : ℕ} {z : Fin (n + 1) → ℚ} (hz : ∑ j, z j 
     (fun j => if j = k then (0 : ℚ)
       else z j / (1 + (if 0 ≤ z k then (1 : ℚ) else -1) * z k)) htk htj hD _ rfl
 
-/-- A largest-magnitude coordinate of `w` (the first one on ties). -/
+/-- **First index of maximum coordinate magnitude.** For a rational vector `w : Fin (n + 1) → ℚ`,
+`poleIndex w` is an index `k` of a coordinate of largest absolute value, `|w j| ≤ |w k|` for all
+`j`; on ties it is the first such index. -/
 def poleIndex {n : ℕ} (w : Fin (n + 1) → ℚ) : Fin (n + 1) :=
   (List.finRange (n + 1)).foldl (fun b j => if |w b| < |w j| then j else b) 0
 
@@ -243,13 +246,17 @@ theorem abs_le_abs_poleIndex {n : ℕ} (w : Fin (n + 1) → ℚ) (j : Fin (n + 1
 /-- The snapping map with the frozen pole rule. -/
 def snap {n : ℕ} (w : Fin (n + 1) → ℚ) : Fin (n + 1) → ℚ := stereoSnap w (poleIndex w)
 
-/-- Inverse stereographic map `ℝ^n → S^n ⊂ ℝ^(n+1)` from the pole `-e_0`. -/
+/-- **Inverse stereographic map.** The inverse stereographic map `ℝ^n → ℝ^(n+1)` from the pole
+`-e_0`: it sends `t` to the point with coordinate `0` equal to `(1 - ‖t‖ ^ 2) / (1 + ‖t‖ ^ 2)` and
+remaining coordinates `2 * t j / (1 + ‖t‖ ^ 2)`. -/
 noncomputable def invStereo {n : ℕ} (t : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 (Fin.cons ((1 - ‖t‖ ^ 2) / (1 + ‖t‖ ^ 2))
     (fun j => 2 * t j / (1 + ‖t‖ ^ 2)))
 
-/-- Constant certificate: the inverse stereographic map is `2`-Lipschitz. -/
+/-- **The inverse stereographic map is 2-Lipschitz.** For every `n`, the inverse stereographic map
+`ℝ^n → ℝ^(n+1)` from the pole `-e_0`, `t ↦ ((1 - ‖t‖ ^ 2) / (1 + ‖t‖ ^ 2), 2 t / (1 + ‖t‖ ^ 2))`, is
+`2`-Lipschitz for the Euclidean distances. -/
 theorem lipschitzWith_invStereo (n : ℕ) :
     LipschitzWith 2 (invStereo (n := n)) := by
   refine LipschitzWith.of_dist_le_mul fun t u => ?_
@@ -740,8 +747,15 @@ private theorem dist_circle_aux {k : Fin 2} {z : EuclideanSpace ℝ (Fin 2)} (hz
   rw [dist_eq_norm]
   exact hfin
 
-/-- `S^1` snapping: per-coordinate input error `δ ≤ 1/4` gives distance at most `3 δ` when
-the pole is opposite in sign to a largest-magnitude input coordinate. -/
+/-- **Stereographic snapping to rational points of the circle.** Let `z` be a unit vector in `ℝ²`
+and let `w ∈ ℚ²` approximate it coordinatewise, `|w j - z j| ≤ δ` for every `j`, with `δ ≤ 1/4`. If
+`k` is a coordinate of largest magnitude of `w` (`|w j| ≤ |w k|` for all `j`), then `stereoSnap w k`
+lies within Euclidean distance `3 * δ` of `z`.
+
+Here `stereoSnap w k` is the rational point obtained by projecting `w` stereographically from the
+pole `-(sign w_k) e_k` (with sign `+1` when `w k ≥ 0`) and inverting the projection exactly over
+`ℚ`. For membership in the unit circle, see `MathlibExt.Quantum.RationalSnapping.sum_sq_stereoSnap`.
+-/
 theorem dist_stereoSnap_le_circle {z : EuclideanSpace ℝ (Fin 2)} (hz : ‖z‖ = 1)
     {w : Fin 2 → ℚ} {δ : ℝ} (hδ : δ ≤ 1 / 4) (hw : ∀ j, |(w j : ℝ) - z j| ≤ δ)
     {k : Fin 2} (hk : ∀ j, |w j| ≤ |w k|) :
@@ -1255,7 +1269,15 @@ private theorem dist_three_sphere_aux {k : Fin 4} {z : EuclideanSpace ℝ (Fin 4
   rw [dist_eq_norm]
   exact hfin
 
-/-- `S^3` snapping: per-coordinate input error `δ ≤ 1/8` gives distance at most `4 δ`. -/
+/-- **Stereographic snapping to rational points of the 3-sphere.** Let `z` be a unit vector in `ℝ⁴`
+and let `w ∈ ℚ⁴` approximate it coordinatewise, `|w j - z j| ≤ δ` for every `j`, with `δ ≤ 1/8`. If
+`k` is a coordinate of largest magnitude of `w` (`|w j| ≤ |w k|` for all `j`), then `stereoSnap w k`
+lies within Euclidean distance `4 * δ` of `z`.
+
+Here `stereoSnap w k` is the rational point obtained by projecting `w` stereographically from the
+pole `-(sign w_k) e_k` (with sign `+1` when `w k ≥ 0`) and inverting the projection exactly over
+`ℚ`. For membership in the unit sphere, see `MathlibExt.Quantum.RationalSnapping.sum_sq_stereoSnap`.
+-/
 theorem dist_stereoSnap_le_three_sphere {z : EuclideanSpace ℝ (Fin 4)} (hz : ‖z‖ = 1)
     {w : Fin 4 → ℚ} {δ : ℝ} (hδ : δ ≤ 1 / 8) (hw : ∀ j, |(w j : ℝ) - z j| ≤ δ)
     {k : Fin 4} (hk : ∀ j, |w j| ≤ |w k|) :
@@ -1331,13 +1353,21 @@ theorem dist_stereoSnap_le_three_sphere {z : EuclideanSpace ℝ (Fin 4)} (hz : �
     (by rw [hRQ]; push_cast; simp only [])
     (toEuclid (stereoSnap w k)) hX δ hδ hw hkR hwk
 
-/-- Circle snap inherits the three-delta circle bound. -/
+/-- **Rational snapping to the circle is within 3δ.** For a unit vector $z \in \mathbb{R}^2$ and a
+rational vector $w$ with $\lvert w_j - z_j\rvert \le \delta$ for each coordinate, where
+$\delta \le 1/4$, the Euclidean distance from $\operatorname{snap}(w)$ to $z$ is at most $3\delta$.
+For membership of $\operatorname{snap}(w)$ in the unit circle, see
+`MathlibExt.Quantum.RationalSnapping.sum_sq_stereoSnap`. -/
 theorem dist_snap_le_circle {z : EuclideanSpace ℝ (Fin 2)} (hz : ‖z‖ = 1) {w : Fin 2 → ℚ}
     {δ : ℝ} (hδ : δ ≤ 1 / 4) (hw : ∀ j, |(w j : ℝ) - z j| ≤ δ) :
     dist (toEuclid (snap w)) z ≤ 3 * δ :=
   dist_stereoSnap_le_circle hz hδ hw (abs_le_abs_poleIndex w)
 
-/-- Three-sphere snap inherits the four-delta sphere bound. -/
+/-- **Rational snapping on the three-sphere.** Let $z$ be a unit vector in $\mathbb{R}^4$ and
+$w \in \mathbb{Q}^4$ with $|w_j - z_j| \le \delta$ for every $j$, where $\delta \le 1/8$. The
+stereographic snap of $w$ (take the first index $k$ maximising $|w_k|$, project from the pole
+opposite in sign to $w_k$, then invert exactly over $\mathbb{Q}$) lies within distance $4\delta$ of
+$z$. -/
 theorem dist_snap_le_three_sphere {z : EuclideanSpace ℝ (Fin 4)} (hz : ‖z‖ = 1)
     {w : Fin 4 → ℚ} {δ : ℝ} (hδ : δ ≤ 1 / 8) (hw : ∀ j, |(w j : ℝ) - z j| ≤ δ) :
     dist (toEuclid (snap w)) z ≤ 4 * δ :=

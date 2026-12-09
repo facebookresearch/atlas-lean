@@ -6,11 +6,7 @@ $$M_{\bar\theta}(\theta)=\frac1{Z_d}\exp\Big(-\frac1{d\,|\cos(\theta-\bar\theta)
 
 the generalized von Mises distribution, where $Z_d=\int_{\cos\theta>0}\exp\big(-\frac1{d\cos\theta}\big)\,d\theta$. The reversal rate $\Lambda(\sigma,s)$ vanishes for $s\in[0,1]$ (refractory period) and depends on the opposing density $\sigma$ for $s>1$.
 
-**Equilibria.** The nematic alignment operator has the equilibria $\bar f(\theta)=\rho_+M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)>0$ and $\rho_-M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)<0$: two counter-moving populations of densities $\rho_\pm(s)$ along a common axis $\bar\theta$ (defined modulo $\pi$). By the source's Lemma 2.2, its generalized collision invariants associated with $\bar\theta$ are spanned by $\psi^\pm_{\bar\theta}(\theta,s)=H\big(\pm\cos(\theta-\bar\theta)\big)\psi_0(s)$, with $H$ the Heaviside function and $\psi_0$ an arbitrary function of $s$, and $g_{\bar\theta}(\theta,s)=g(\theta-\bar\theta)$, where
-
-$$g(\theta)=-\int_0^\theta\frac{\int_\beta^{\pi/2}\sin2\alpha\,\exp\big(-\frac1{d\cos\alpha}\big)\,d\alpha}{\cos^2\beta\,\exp\big(\frac1{d\cos\beta}\big)}\,d\beta\qquad\text{for }\theta\in[0,\pi/2],$$
-
-extended to $[-\pi,\pi)$ by $g(-\theta)=-g(\theta)$ and $g(\pi-\theta)=-g(\theta)$. This $g$ enters the coefficients $d_2$ and $\mu$ below.
+**Equilibria.** The nematic alignment operator has the equilibria $\bar f(\theta)=\rho_+M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)\gt 0$ and $\rho_-M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)\lt 0$: two counter-moving populations of densities $\rho_\pm(s)$ along a common axis $\bar\theta$ (defined modulo $\pi$). Given an angle of lines $\bar\theta$, a *generalized collision invariant* (GCI) associated with $\bar\theta$ is a function $\Psi_{\bar\theta}(\theta,s)$ on $[-\pi,\pi)\times[0,\infty)$ such that $\iint Q_{{\rm al},\bar\theta}(f)\,\Psi_{\bar\theta}(\theta,s)\,d\theta\,ds=0$ for all $f$ with $\bar\theta_f=\bar\theta$, where $Q_{{\rm al},\bar\theta}$ is the operator $Q_{\rm al}$ below with $\bar\theta_f$ replaced by $\bar\theta$. By the source's Lemma 2.2, the space of GCIs associated with $\bar\theta$ is spanned by $\psi^\pm_{\bar\theta}(\theta,s)=H\big(\pm\cos(\theta-\bar\theta)\big)\psi_0(s)$, with $H$ the Heaviside function and $\psi_0$ an arbitrary function of $s$, and by $g_{\bar\theta}(\theta,s)=g(\theta-\bar\theta)$, where $g$ is a function of $\theta\in[-\pi,\pi)$ alone with $g(-\theta)=-g(\theta)$ and $g(\pi-\theta)=-g(\theta)$. This $g$ enters the coefficients $d_2$ and $\mu$ below.
 
 **Theorem (formal hydrodynamic limit).** In the hydrodynamic scaling of the kinetic equation (the source's (2.9)–(2.10)), with local interactions, the rescaled distribution $f^\varepsilon(x,\theta,s,t)$ solves
 
@@ -36,11 +32,13 @@ and coefficients
 
 $$d_1=\langle\cos\rangle_M,\qquad d_2=\frac{\langle g\sin/\cos\rangle_M}{\langle g\sin/\cos^2\rangle_M},\qquad \mu=d\,\frac{\langle g\sin\rangle_M}{\langle g\sin/\cos^2\rangle_M}.$$
 
-Reversed cells re-enter the opposite group at age zero, so the age structure carries the refractory memory that produces counter-propagating rippling waves.
+## Remarks
 
-## Expansion
+**The source's version.** Lemma 2.2 reads: "Given an angle of lines $\bar{\theta}$, the space of GCIs of $Q_{\text{al}}$ associated with $\bar{\theta}$ is spanned by $\psi_{\bar{\theta}}^{\pm}(\theta, s) := H(\pm \cos(\theta - \bar{\theta}))\psi_0(s)$ and $g_{\bar{\theta}}(\theta, s) := g(\theta - \bar{\theta})$ where $H$ denotes the Heaviside function,
 
-The kinetic equation for $f(x,\theta,s,t)$ combines free transport, ageing at rate $1/T$, the nematic alignment operator and a reversal operator that moves mass between half-circles. At leading order $f$ lies in the kernel of the alignment operator, which forces the two-population generalized von Mises form. The alignment operator does not conserve momentum, so the evolution of $\bar\theta$ is closed with generalized collision invariants (the self-organized hydrodynamics method): integrating the kinetic equation against them removes the singular term and yields the transport equations for $\rho_\pm$ and the orientation equation. Discretizing age into a refractory class and a sensitive class gives a two-age macroscopic model whose numerics reproduce the reversal-driven waves seen in experiments.
+$$g(\theta) = - \int_{0}^{\theta} \frac{\int_{\beta}^{\pi/2} \sin 2\alpha \exp\left(-\frac{1}{d \cos \alpha}\right) d\alpha}{\cos^2 \beta \exp\left(\frac{1}{d \cos \beta}\right)} d\beta \quad \text{for } \theta \in [0, \pi/2]$$
+
+which is extended to $[-\pi, \pi)$ by $g(-\theta) = -g(\theta)$ and $g(\pi - \theta) = -g(\theta)$, and $\psi_0(s)$ is an arbitrary functions of $s$." (upright H and d set italic) (Section 2.2.1, Lemma 2.2). The source prints $\exp(\frac{1}{d\cos\beta})$ in the denominator; the authors' companion paper (*DCDS-B* 22 (2017), Lemma 3.12; (3.35) in arXiv:1509.03124v1) prints $\exp(-\frac{\kappa}{\cos\beta})$.
 
 ## Sources
 
