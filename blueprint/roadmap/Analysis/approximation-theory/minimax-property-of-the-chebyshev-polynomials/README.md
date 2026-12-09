@@ -10,6 +10,7 @@ Among monic real polynomials of degree $n$, $2^{1-n}T_n$ has the least maximum m
 - [Minimax property of the Chebyshev polynomials](inv-two-pow-le-of-forall-abs-eval-le.md)
 - [Uniqueness of the Chebyshev minimax polynomial](eq-chebyshev-monic-of-forall-abs-eval-le.md)
 - [The minimal maximum modulus of a monic polynomial on [-1, 1]](is-least-chebyshev-monic.md)
+- [Normalized Chebyshev bound on a positive interval](normalized-chebyshev-bound-on-a-positive-interval.md)
 
 ## Related topics
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LacunaryReciprocalSumsRationalsErdosProblem355Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "751eb83a005cafc5bd0910cffd85a3bd1ee525d4369b5ac94eee0b5daf3648c6", "rationale": "Also: Move the proved `lacunaryReciprocalSumsContainRationalInterval_holds` to MathlibExt/NumberTheory/LacunaryReciprocalSumsRationalsErdosProblem355.lean and re-export it here.", "upstream_sha256": "e2f65cd319132358059bc0b624ca1aee2abd951a01b741892b7321fef33ebf6f"}
+  ]
+}
