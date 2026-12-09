@@ -16,11 +16,13 @@ $$
 
 Its **instantaneous amplitude** (envelope) is $A(t) = |x_a(t)| \ge 0$, and at every point $t$ where $x_a(t) \ne 0$, its **instantaneous phase** is $\phi(t) = \arg(x_a(t)) \in (-\pi, \pi]$ satisfying $x_a(t) = A(t) e^{i\phi(t)}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
