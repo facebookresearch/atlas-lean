@@ -57,7 +57,7 @@ with `requests.Nodup` and point set `P(X) = {(xₜ + 1, t + 1) | t < m}` in `ℝ
 `p, q ∈ P(X)` and `p.2 < q.2` is unsatisfied when no other `r ∈ P(X)` lies in the
 closed rectangle `r.1 ∈ uIcc p.1 q.1 ∧ r.2 ∈ uIcc p.2 q.2`. Two rectangles are
 independent when both are unsatisfied and no corner of either lies strictly inside
-(`uIoo`) the other. A family requires each member unsatisfied (covering size `< 2`)
+(`uIoo`) the other. A family requires each member unsatisfied
 and each distinct pair independent. Times are distinct by construction; `Nodup`
 gives distinct keys, so distinct points differ in both coordinates.
 
