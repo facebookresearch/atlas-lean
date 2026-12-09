@@ -28,8 +28,7 @@ either endpoint is optimal.
 * H. D. Mittelmann and F. Vallentin, *High-accuracy semidefinite programming bounds for kissing
   numbers*, Experimental Mathematics **19** (2010), 175–179. <https://arxiv.org/abs/0902.1105>
 * D. Davis, P. Ivanisvili, T. Tao and contributors, *Optimization Constants in Mathematics*,
-  [constant
-29](https://github.com/teorth/optimizationproblems/blob/2d4c0317dcb1170f17f5eb1577bf8dbefbeccf50/constants/29a.md).
+  [constant 29](https://github.com/teorth/optimizationproblems/blob/2d4c0317dcb1170f17f5eb1577bf8dbefbeccf50/constants/29a.md).
 -/
 
 @[expose] public section
