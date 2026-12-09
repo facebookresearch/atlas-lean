@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.StatisticalGenetics.LDScore
 public import Mathlib.Probability.Moments.Variance
+import Domains.Biology.StatisticalGenetics.GenomicPrediction
 
 /-!
 # GRM-based heritability: Haseman–Elston regression
@@ -179,21 +180,24 @@ theorem heRSS_eq_heRSS_heEstimate_iff (A : Matrix (Fin N) (Fin N) ℝ) (y : Fin 
 
 variable {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
 
+/-- If every `f_p` with `p ∈ s` is square integrable, then
+`∫ (∑_{p ∈ s} a_p f_p) (∑_{q ∈ s} c_q f_q) = ∑_{p ∈ s} ∑_{q ∈ s} a_p c_q ∫ f_p f_q`: the
+identity `GenomicPrediction.integral_sum_mul_sum`, reindexed from `↥s` to `s`. -/
+private theorem integral_sum_mul_sum {ι : Type*} (s : Finset ι) (f : ι → Ω → ℝ) (a c : ι → ℝ)
+    (hf : ∀ p ∈ s, MemLp (f p) 2 μ) :
+    ∫ ω, (∑ p ∈ s, a p * f p ω) * (∑ q ∈ s, c q * f q ω) ∂μ =
+      ∑ p ∈ s, ∑ q ∈ s, a p * c q * ∫ ω, f p ω * f q ω ∂μ := by
+  simp_rw [← Finset.sum_coe_sort s]
+  exact GenomicPrediction.integral_sum_mul_sum
+    (fun p : s => f p) (fun p : s => f p) (fun p : s => a p) (fun p : s => c p)
+    (fun p => hf p.val p.property) (fun p => hf p.val p.property)
+
 private theorem integral_weighted_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : ι → Ω → ℝ) (a c b : ι → ℝ) (hf : ∀ k, MemLp (f k) 2 μ)
     (hm : ∀ k l, ∫ ω, f k ω * f l ω ∂μ = if k = l then b k else 0) :
     ∫ ω, (∑ k, a k * f k ω) * (∑ l, c l * f l ω) ∂μ = ∑ k, a k * c k * b k := by
-  have hp (k l : ι) : Integrable (fun ω => (a k * c l) * (f k ω * f l ω)) μ :=
-    ((hf k).integrable_mul (hf l)).const_mul _
-  have he (ω : Ω) : (∑ k, a k * f k ω) * (∑ l, c l * f l ω) =
-      ∑ k, ∑ l, (a k * c l) * (f k ω * f l ω) := by
-    rw [Finset.sum_mul_sum]
-    exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
-  simp_rw [he]
-  rw [integral_finsetSum Finset.univ (fun k _ =>
-    integrable_finsetSum Finset.univ (fun l _ => hp k l))]
-  simp_rw [integral_finsetSum Finset.univ (fun l _ => hp _ l)]
-  simp_rw [integral_const_mul, hm, mul_ite, mul_zero]
+  rw [GenomicPrediction.integral_sum_mul_sum f f a c hf hf]
+  simp_rw [hm, mul_ite, mul_zero]
   simp
 
 /-- The phenotype `y = X β + ε` of the LD-score model is square integrable. -/
@@ -303,16 +307,8 @@ private theorem integral_sq_sum_le {ι : Type*} (s : Finset ι) (d : ι → Ω �
     (hC : ∀ p ∈ s, ∑ q ∈ s, |∫ ω, d p ω * d q ω ∂μ| ≤ C) :
     ∫ ω, (∑ p ∈ s, w p * d p ω) ^ 2 ∂μ ≤ C * ∑ p ∈ s, w p ^ 2 := by
   set K : ι → ι → ℝ := fun p q => ∫ ω, d p ω * d q ω ∂μ with hK
-  have hp : ∀ p ∈ s, ∀ q ∈ s, Integrable (fun ω => (w p * w q) * (d p ω * d q ω)) μ :=
-    fun p hp q hq => ((hd p hp).integrable_mul (hd q hq)).const_mul _
-  have he (ω : Ω) : (∑ p ∈ s, w p * d p ω) ^ 2 =
-      ∑ p ∈ s, ∑ q ∈ s, (w p * w q) * (d p ω * d q ω) := by
-    rw [pow_two, Finset.sum_mul_sum]
-    exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
-  simp_rw [he]
-  rw [integral_finsetSum s (fun p hp' => integrable_finsetSum s (fun q hq => hp p hp' q hq))]
-  rw [Finset.sum_congr rfl fun p hp' => integral_finsetSum s (fun q hq => hp p hp' q hq)]
-  simp_rw [integral_const_mul]
+  conv_lhs => simp only [pow_two]
+  rw [integral_sum_mul_sum s d w w hd]
   have hKc (p q : ι) : |K p q| = |K q p| := by simp only [hK, mul_comm]
   have hterm (p q : ι) : w p * w q * K p q ≤ (w p ^ 2 * |K p q| + w q ^ 2 * |K q p|) / 2 := by
     rw [← hKc p q]
