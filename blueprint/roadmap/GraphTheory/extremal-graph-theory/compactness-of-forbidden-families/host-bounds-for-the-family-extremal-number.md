@@ -1,10 +1,8 @@
 # Bounding the family extremal number host by host
 
+The following is claimed in OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), in `familyExtremal_real_le_of_forall_free`.
+
 Let $\mathcal F$ be a finite forbidden family, $n\in\mathbb N$, and $B\ge 0$ a real number. If $|E(G)|\le B$ for every $\mathcal F$-free host $G$ on $[n]$, then $\operatorname{ex}(n,\mathcal F)\le B$, with edge counts and the extremal number viewed as real numbers.
-
-## Proof sketch
-
-Each admissible edge count is a natural number at most $\lfloor B\rfloor$. The finite supremum therefore has the same upper bound, and $\lfloor B\rfloor\le B$. Nonnegativity matters when there are no admissible hosts: their supremum is still $0$.
 
 ## Depends on
 
