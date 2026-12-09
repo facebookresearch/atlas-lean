@@ -5,7 +5,11 @@ This page defines PC-Select, a linear mixed model for genome-wide association. P
 **Setting.** In a genome-wide association study, a linear mixed model gives each candidate SNP a Wald statistic after fitting a random effect with covariance proportional to a genetic relationship matrix (GRM) built from a set of background SNPs. Restricting the GRM to the SNPs most associated with the phenotype raises power when few SNPs are causal, because the random effect then models the actual genetic architecture rather than an infinitesimal one. The restricted GRM, however, no longer captures population structure.
 
 **Notation.** For $n$ individuals, the phenotype $y \in \mathbb{R}^n$, the covariates $X$ and the genotype matrix $W$ (individuals by SNPs) are mean centered. Each genotype column is divided by $\sqrt{2\hat p(1-\hat p)}$, where $\hat p$ is the estimated minor allele frequency. For a candidate SNP with genotype vector $w$, the mixed model is
-$$y = w\beta + X\alpha + u + \varepsilon,\qquad u \sim N(0, \sigma_g^2 K),\quad \varepsilon \sim N(0, \sigma_e^2 I).$$
+
+$$
+y = w\beta + X\alpha + u + \varepsilon,\qquad u \sim N(0, \sigma_g^2 K),\quad \varepsilon \sim N(0, \sigma_e^2 I).
+$$
+
 Here $\beta$ is the coefficient of the candidate SNP, $\alpha$ is the vector of covariate weights, $K$ is the GRM, $\sigma_g^2$ and $\sigma_e^2$ are the genetic and residual variance components, and $I$ is the $n \times n$ identity. Let $V = \sigma_g^2 K + \sigma_e^2 I$ and $Q = [w; X]$. Then $\hat\beta$ is the first entry of $(Q^\top V^{-1} Q)^{-1} Q^\top V^{-1} y$, $\operatorname{var}(\hat\beta)$ is the $(1,1)$ entry of $(Q^\top V^{-1} Q)^{-1}$, and the Wald statistic is $\hat\beta^2/\operatorname{var}(\hat\beta)$. The top $k$ principal components of the genotype matrix are the $k$ leading eigenvectors of $WW^\top$, formed from all of the genotype data. The background SNPs are ranked by their linear-regression Wald statistic, which is the same statistic with $\sigma_g^2$ fixed to $0$. Ten-fold cross-validation on predictive log-likelihood chooses how many top-ranked SNPs form the GRM.
 
 **Definition.** PC-Select fits the mixed model with the top $k$ principal components of the genotype matrix included as fixed effects (a fixed $k = 5$ in the reported analyses, or $k$ chosen by cross-validation or Tracy–Widom statistics), the GRM being built from a cross-validated subset of the most associated background SNPs. The variance components are estimated by restricted maximum likelihood.
