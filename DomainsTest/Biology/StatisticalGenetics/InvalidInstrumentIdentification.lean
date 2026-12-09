@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.InvalidInstrumentIdentification
+import Domains.Biology.StatisticalGenetics.InvalidInstrumentIdentification
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
