@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.TradingNetwork.Basic
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.FixedPoints
 
 /-!
@@ -363,6 +365,86 @@ theorem isChainStable_network (hp : N.step p = p) : N.IsChainStable (network p) 
   exact hcA (m - 1) (by omega) (mem_network.2 ⟨hfwd _ (by omega), h2'⟩)
 
 end FixedPoint
+
+/-! ### Weak preference and choice from larger sets -/
+
+variable (N) in
+/- Agent `i` weakly prefers `S` to `T`: `S` comes no later than `T` in its list of sets. -/
+def WeaklyPrefers (i : I) (S T : Finset X) : Prop := (N.pref i).idxOf S ≤ (N.pref i).idxOf T
+
+-- The agent's choice exists in its list: the empty set is listed.
+private theorem exists_find?_eq_some (i : I) (T : Finset X) :
+    ∃ B, (N.pref i).find? (fun A ↦ decide (A ⊆ T)) = some B := by
+  have h0 : (∅ : Finset X) ∈ N.pref i := (N.mem_pref i ∅).2 (empty_subset _)
+  cases hf : (N.pref i).find? (fun A ↦ decide (A ⊆ T)) with
+  | none => exact absurd (List.find?_eq_none.1 hf ∅ h0) (by simp)
+  | some B => exact ⟨B, rfl⟩
+
+/- Choosing from a larger set is weakly better. -/
+theorem weaklyPrefers_choice_of_subset (i : I) {S S' : Finset X} (h : S ⊆ S') :
+    N.WeaklyPrefers i (N.choice i S') (N.choice i S) := by
+  obtain ⟨B, hB⟩ := exists_find?_eq_some (N := N) i S
+  obtain ⟨B', hB'⟩ := exists_find?_eq_some (N := N) i S'
+  obtain ⟨hcB, hBS, l₁, l₂, hL, hl₁⟩ := Contracts.Market.rankedChoice_spec hB
+  obtain ⟨hcB', hB'S, l₁', l₂', hL', hl₁'⟩ := Contracts.Market.rankedChoice_spec hB'
+  unfold WeaklyPrefers choice
+  rw [hcB, hcB']
+  have hBl : B ∉ l₁ := fun hm ↦ hl₁ B hm hBS
+  have hB'l : B' ∉ l₁' := fun hm ↦ hl₁' B' hm hB'S
+  have hi : (N.pref i).idxOf B = l₁.length := by
+    rw [hL, List.idxOf_append]
+    simp [hBl]
+  have hi' : (N.pref i).idxOf B' = l₁'.length := by
+    rw [hL', List.idxOf_append]
+    simp [hB'l]
+  rw [hi, hi']
+  by_contra hlt
+  push Not at hlt
+  have hget : (N.pref i)[l₁.length]'(by rw [hL]; simp) = B := by
+    simp [hL]
+  have hget' : (N.pref i)[l₁.length]'(by rw [hL]; simp) = l₁'[l₁.length] := by
+    simp only [hL']
+    rw [List.getElem_append_left hlt]
+  have hmem : B ∈ l₁' := by
+    rw [← hget, hget']
+    exact List.getElem_mem _
+  exact hl₁' B hmem (hBS.trans h)
+
+/-! ### The fixed points of Ostrovsky's map -/
+
+section Lattice
+
+noncomputable local instance : CompleteLattice (Finset X) := Fintype.toCompleteLattice _
+
+variable (N) in
+/- Ostrovsky's map as a monotone map. -/
+def stepHom : PreNetwork X →o PreNetwork X := ⟨N.step, step_mono⟩
+
+-- Every set of fixed points has a least fixed upper bound.
+private theorem exists_isLeast_upperBounds (S : Set (PreNetwork X))
+    (hS : ∀ p ∈ S, N.step p = p) :
+    ∃ q, N.step q = q ∧ IsLeast (upperBounds S ∩ {p | N.step p = p}) q := by
+  have hu : sSup S ≤ N.stepHom (sSup S) := sSup_le fun p hp ↦ by
+    rw [← hS p hp]
+    exact step_mono (show p ≤ sSup S from le_sSup hp)
+  set q := N.stepHom.nextFixed (sSup S) hu
+  refine ⟨q, q.2, ⟨⟨fun p hp ↦ (le_sSup hp).trans (N.stepHom.le_nextFixed hu), q.2⟩, ?_⟩⟩
+  rintro r ⟨hr, hrf⟩
+  exact N.stepHom.nextFixed_le hu (y := ⟨r, hrf⟩) (sSup_le hr)
+
+-- Every set of fixed points has a greatest fixed lower bound.
+private theorem exists_isGreatest_lowerBounds (S : Set (PreNetwork X))
+    (hS : ∀ p ∈ S, N.step p = p) :
+    ∃ q, N.step q = q ∧ IsGreatest (lowerBounds S ∩ {p | N.step p = p}) q := by
+  have hu : N.stepHom (sInf S) ≤ sInf S := le_sInf fun p hp ↦ by
+    rw [← hS p hp]
+    exact step_mono (show sInf S ≤ p from sInf_le hp)
+  set q := N.stepHom.prevFixed (sInf S) hu
+  refine ⟨q, q.2, ⟨⟨fun p hp ↦ (N.stepHom.prevFixed_le hu).trans (sInf_le hp), q.2⟩, ?_⟩⟩
+  rintro r ⟨hr, hrf⟩
+  exact N.stepHom.le_prevFixed hu (y := ⟨r, hrf⟩) (le_sInf hr)
+
+end Lattice
 
 end AcyclicTradingNetwork
 
