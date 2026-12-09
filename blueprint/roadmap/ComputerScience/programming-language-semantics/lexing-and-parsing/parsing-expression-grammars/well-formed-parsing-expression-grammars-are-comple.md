@@ -15,7 +15,9 @@ Let $G$ be a [parsing expression grammar](parsing-expression-grammars.md).
 
 ## Proof depends on
 
-- [The interpretation of a parsing expression grammar is a function](the-interpretation-of-a-parsing-expression-grammar.md)
+- [PEG outputs are prefixes of the input](peg-outputs-are-prefixes-of-the-input.md)
+- [PEG interpretation is a partial function](peg-interpretation-is-a-partial-function.md)
+- [The star-loop condition for PEGs](the-star-loop-condition-for-pegs.md)
 
 ## Sources
 
