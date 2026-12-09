@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.PoissonSpikeCountEncoding
+import Domains.Biology.Neuroscience.PoissonSpikeCountEncoding
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
@@ -17,18 +17,19 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for Poisson spike-count encoding
 
-The model in `DomainsTest.Biology.PoissonSpikeCountEncoding` has two channels with exposures
-`(2, 3)` and two stimuli with rates `(1, 2)` and `(3, 1)`. The independent Poisson means are
-therefore `(2, 6)` and `(6, 3)`. Tests use both stimuli and count vectors containing zero and
+The model in `DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding` has two channels with
+exposures `(2, 3)` and two stimuli with rates `(1, 2)` and `(3, 1)`. The independent Poisson means
+are therefore `(2, 6)` and `(6, 3)`. Tests use both stimuli and count vectors containing zero and
 positive observations. An additional example checks the empty index type.
 
 ## Main results
 
-* `DomainsTest.Biology.PoissonSpikeCountEncoding.Δ` and
-  `DomainsTest.Biology.PoissonSpikeCountEncoding.r` specify the exposures and stimulus rates;
-  `DomainsTest.Biology.PoissonSpikeCountEncoding.P` is their product-Poisson response law.
-* `DomainsTest.Biology.PoissonSpikeCountEncoding.likelihood` applies
-  `Domains.Biology.PoissonSpikeCountEncoding.poisson_spike_count_likelihood` to this
+* `DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding.Δ` and
+  `DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding.r` specify the exposures and stimulus
+  rates; `DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding.P` is their product-Poisson
+  response law.
+* `DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding.likelihood` applies
+  `WantedExt.Biology.PoissonSpikeCountEncodingWanted.poisson_spike_count_likelihood` to this
   model. The examples evaluate its likelihood at `(0, 2)` and `(3, 0)`.
 
 Sources: W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics* (Cambridge
@@ -37,11 +38,11 @@ https://neuronaldynamics.epfl.ch/online/Ch10.S2.html; §11.3.1, Fig. 11.10,
 https://neuronaldynamics.epfl.ch/online/Ch11.S3.html.
 -/
 
-namespace DomainsTest.Biology.PoissonSpikeCountEncoding
+namespace DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.PoissonLikelihood
-open Domains.Biology.PoissonSpikeCountEncoding
+open WantedExt.Biology.PoissonSpikeCountEncodingWanted
 open scoped NNReal
 
 private noncomputable def Δ : Fin 2 → ℝ≥0 := ![2, 3]
@@ -90,4 +91,4 @@ example : (Measure.pi fun _ : Fin 0 => poissonMeasure 1).real Set.univ = 1 := by
       (fun _ => measurable_id.aemeasurable)) () (fun _ => 0)
   convert h using 1 <;> simp
 
-end DomainsTest.Biology.PoissonSpikeCountEncoding
+end DomainsTest.Biology.Neuroscience.PoissonSpikeCountEncoding
