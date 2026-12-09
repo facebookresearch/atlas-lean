@@ -9777,6 +9777,7 @@
 "CategoryTheory.IsPushout.isSplitMono_biprodInrCorner": "444141b5a6f84b8a",
 "CategoryTheory.IsPushout.mono_biprodInrCorner": "238073c7ff8e9c77",
 "CategoryTheory.IsRingHom.ofPointLaws": "48609bcab736ec2f",
+"CategoryTheory.IsStrongMonad": "fa61b56b014d4234",
 "CategoryTheory.IsWeakEquivalence": "acaa11c5782f6b53",
 "CategoryTheory.Iso.normalized_conjugate_square": "836102d6aee07006",
 "CategoryTheory.IsoComma": "f4bc4619d6f5ba99",
