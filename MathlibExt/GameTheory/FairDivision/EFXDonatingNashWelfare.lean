@@ -353,4 +353,214 @@ private theorem half_le (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
 
 end Path
 
+/-! ### The trimming process -/
+
+section Process
+
+variable (v : ι → γ → ℝ) (X : γ → ι)
+
+-- `Z b` is EFX-feasible for agent `a`, and better for `a` than its own trimmed bundle `Z a`
+-- unless `b = a`.
+private def Edge (Z : ι → Finset γ) (a b : ι) : Prop :=
+  (∀ k, ∀ g ∈ Z k, bundleValue v a ((Z k).erase g) ≤ bundleValue v a (Z b)) ∧
+    (b ≠ a → bundleValue v a (Z a) < bundleValue v a (Z b))
+
+-- The invariants of the process: trimmed bundles `Z b ⊆ X b` and a partial matching `M` of the
+-- agents to them by edges, every bundle that nobody holds is untouched, every agent keeps at
+-- least half of its value for its own bundle, and some bundle is untouched.
+private structure Inv (Z : ι → Finset γ) (M : ι → Option ι) : Prop where
+  sub : ∀ b, Z b ⊆ bundle X b
+  inj : ∀ a a' b, M a = some b → M a' = some b → a = a'
+  edge : ∀ a b, M a = some b → Edge v Z a b
+  free : ∀ b, (∀ a, M a ≠ some b) → Z b = bundle X b
+  half : ∀ b, value v X b ≤ 2 * bundleValue v b (Z b)
+  untouched : ∃ u, Z u = bundle X u
+
+-- The measure of the process: goods left, then agents not matched to their own bundles, then
+-- unmatched agents.
+private def measure (Z : ι → Finset γ) (M : ι → Option ι) : ℕ × ℕ × ℕ :=
+  (∑ b, (Z b).card, Fintype.card ι - (univ.filter fun a => M a = some a).card,
+    Fintype.card ι - (univ.filter fun a => M a ≠ none).card)
+
+private def Lt (p q : ℕ × ℕ × ℕ) : Prop := Prod.Lex (· < ·) (Prod.Lex (· < ·) (· < ·)) p q
+
+private theorem lt_wellFounded : WellFounded Lt :=
+  WellFounded.prod_lex wellFounded_lt (WellFounded.prod_lex wellFounded_lt wellFounded_lt)
+
+omit [Fintype γ] [DecidableEq ι] [DecidableEq γ] in
+-- If every bundle is held, every agent is matched.
+private theorem all_matched {M : ι → Option ι}
+    (hinj : ∀ a a' b, M a = some b → M a' = some b → a = a')
+    (hall : ∀ b, ∃ a, M a = some b) (a : ι) : M a ≠ none := by
+  choose h hh using hall
+  have hinjh : Function.Injective h := fun b b' e => by
+    have h1 := hh b
+    rw [e, hh b'] at h1
+    exact (Option.some_injective _ h1).symm
+  obtain ⟨b, rfl⟩ := (Finite.injective_iff_surjective.1 hinjh) a
+  rw [hh b]
+  exact Option.some_ne_none b
+
+variable {v X}
+
+-- An edge stays an edge when bundles other than its target are trimmed.
+private theorem Edge.mono (hv : ∀ i g, 0 ≤ v i g) {Z Z' : ι → Finset γ} {a b : ι}
+    (h : Edge v Z a b) (hZ : ∀ k, Z' k ⊆ Z k) (hb : Z' b = Z b) : Edge v Z' a b := by
+  refine ⟨fun k g hg => ?_, fun hba => ?_⟩
+  · calc bundleValue v a ((Z' k).erase g) ≤ bundleValue v a ((Z k).erase g) :=
+          bundleValue_mono hv a (erase_subset_erase g (hZ k))
+      _ ≤ bundleValue v a (Z b) := h.1 k g (hZ k hg)
+      _ = bundleValue v a (Z' b) := by rw [hb]
+  · calc bundleValue v a (Z' a) ≤ bundleValue v a (Z a) := bundleValue_mono hv a (hZ a)
+      _ < bundleValue v a (Z b) := h.2 hba
+      _ = bundleValue v a (Z' b) := by rw [hb]
+
+-- One step of the process from a state with an unmatched agent.
+private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
+    (hpos : ∀ i, 0 < value v X i) {Z : ι → Finset γ} {M : ι → Option ι} (h : Inv v X Z M)
+    {i : ι} (hi : M i = none) :
+    ∃ Z' M', Inv v X Z' M' ∧ Lt (measure Z' M') (measure Z M) := by
+  classical
+  have hcard_id : ∀ M : ι → Option ι,
+      (univ.filter fun a => M a = some a).card ≤ Fintype.card ι := fun M => card_le_univ _
+  have hcard_m : ∀ M : ι → Option ι,
+      (univ.filter fun a => M a ≠ none).card ≤ Fintype.card ι := fun M => card_le_univ _
+  by_cases hA : ∃ b, (∀ a, M a ≠ some b) ∧ Edge v Z i b
+  · -- Match `i` to a free bundle.
+    obtain ⟨b, hbfree, hedge⟩ := hA
+    set M' := Function.update M i (some b) with hM'
+    have hM'eq : ∀ a c, M' a = some c ↔ (a = i ∧ c = b) ∨ (a ≠ i ∧ M a = some c) := by
+      intro a c
+      by_cases hai : a = i
+      · subst hai
+        simp [hM', eq_comm]
+      · simp [hM', Function.update_apply, hai]
+    refine ⟨Z, M', ⟨h.sub, fun a a' c ha ha' => ?_, fun a c ha => ?_, fun c hc => ?_, h.half,
+      h.untouched⟩, ?_⟩
+    · rcases (hM'eq a c).1 ha with ⟨ha1, hc1⟩ | ⟨-, hMa⟩ <;>
+        rcases (hM'eq a' c).1 ha' with ⟨ha2, hc2⟩ | ⟨-, hMa'⟩
+      · exact ha1.trans ha2.symm
+      · subst hc1
+        exact absurd hMa' (hbfree a')
+      · subst hc2
+        exact absurd hMa (hbfree a)
+      · exact h.inj a a' c hMa hMa'
+    · rcases (hM'eq a c).1 ha with ⟨rfl, rfl⟩ | ⟨-, ha⟩
+      · exact hedge
+      · exact h.edge a c ha
+    · refine h.free c fun a ha => ?_
+      by_cases hai : a = i
+      · rw [hai, hi] at ha
+        simp at ha
+      · exact hc a ((hM'eq a c).2 (Or.inr ⟨hai, ha⟩))
+    · -- One more agent is matched, and no identity pair is lost.
+      have hm : (univ.filter fun a => M' a ≠ none).card =
+          (univ.filter fun a => M a ≠ none).card + 1 := by
+        have : (univ.filter fun a => M' a ≠ none) =
+            insert i (univ.filter fun a => M a ≠ none) := by
+          ext a
+          by_cases hai : a = i
+          · subst hai
+            simp [hM']
+          · simp [hM', Function.update_apply, hai]
+        rw [this, card_insert_of_notMem (by simp [hi])]
+      have hid : (univ.filter fun a => M a = some a).card ≤
+          (univ.filter fun a => M' a = some a).card := by
+        refine card_le_card fun a ha => ?_
+        simp only [mem_filter, mem_univ, true_and] at ha ⊢
+        by_cases hai : a = i
+        · rw [hai, hi] at ha
+          simp at ha
+        · exact (hM'eq a a).2 (Or.inr ⟨hai, ha⟩)
+      have hm' := hcard_m M'
+      have hid' := hcard_id M'
+      unfold Lt measure
+      rcases hid.lt_or_eq with hlt | heq
+      · exact Prod.Lex.right _ (Prod.Lex.left _ _ (by omega))
+      · rw [heq]
+        exact Prod.Lex.right _ (Prod.Lex.right _ (by omega))
+  push Not at hA
+  by_cases hB : Edge v Z i i
+  · -- Give `i` its own bundle, taken from its holder.
+    have hheld : ∃ k, M k = some i := by
+      by_contra hno
+      push Not at hno
+      exact hA i hno hB
+    obtain ⟨k, hk⟩ := hheld
+    have hki : k ≠ i := by
+      rintro rfl
+      rw [hi] at hk
+      simp at hk
+    set M' := Function.update (Function.update M k none) i (some i) with hM'
+    have hM'eq : ∀ a c, M' a = some c ↔ (a = i ∧ c = i) ∨ (a ≠ i ∧ a ≠ k ∧ M a = some c) := by
+      intro a c
+      by_cases hai : a = i
+      · subst hai
+        simp [hM', eq_comm]
+      · by_cases hak : a = k
+        · subst hak
+          simp [hM', Function.update_apply, hai]
+        · simp [hM', Function.update_apply, hai, hak]
+    refine ⟨Z, M', ⟨h.sub, fun a a' c ha ha' => ?_, fun a c ha => ?_, fun c hc => ?_, h.half,
+      h.untouched⟩, ?_⟩
+    · rcases (hM'eq a c).1 ha with ⟨ha1, hc1⟩ | ⟨-, hak, hMa⟩ <;>
+        rcases (hM'eq a' c).1 ha' with ⟨ha2, hc2⟩ | ⟨-, hak', hMa'⟩
+      · exact ha1.trans ha2.symm
+      · subst hc1
+        exact absurd (h.inj _ _ _ hMa' hk) hak'
+      · subst hc2
+        exact absurd (h.inj _ _ _ hMa hk) hak
+      · exact h.inj a a' c hMa hMa'
+    · rcases (hM'eq a c).1 ha with ⟨rfl, rfl⟩ | ⟨-, -, ha⟩
+      · exact hB
+      · exact h.edge a c ha
+    · refine h.free c fun a ha => ?_
+      by_cases hai : a = i
+      · rw [hai, hi] at ha
+        simp at ha
+      by_cases hak : a = k
+      · rw [hak, hk] at ha
+        cases ha
+        exact hc i ((hM'eq i i).2 (Or.inl ⟨rfl, rfl⟩))
+      · exact hc a ((hM'eq a c).2 (Or.inr ⟨hai, hak, ha⟩))
+    · -- One more identity pair, and as many matched agents.
+      have hm : (univ.filter fun a => M' a ≠ none).card =
+          (univ.filter fun a => M a ≠ none).card := by
+        have : (univ.filter fun a => M' a ≠ none) =
+            insert i ((univ.filter fun a => M a ≠ none).erase k) := by
+          ext a
+          by_cases hai : a = i
+          · subst hai
+            simp [hM']
+          · by_cases hak : a = k
+            · subst hak
+              simp [hM', Function.update_apply, hai]
+            · simp [hM', Function.update_apply, hai, hak]
+        rw [this, card_insert_of_notMem (by simp [hi]), card_erase_of_mem (by simp [hk])]
+        have : 0 < (univ.filter fun a => M a ≠ none).card := card_pos.2 ⟨k, by simp [hk]⟩
+        omega
+      have hid : (univ.filter fun a => M' a = some a).card =
+          (univ.filter fun a => M a = some a).card + 1 := by
+        have : (univ.filter fun a => M' a = some a) =
+            insert i (univ.filter fun a => M a = some a) := by
+          ext a
+          simp only [mem_filter, mem_univ, true_and, mem_insert]
+          rw [hM'eq a a]
+          by_cases hai : a = i
+          · simp [hai]
+          · by_cases hak : a = k
+            · subst hak
+              simp only [hai, false_and, ne_eq, not_true_eq_false, and_false, false_or, hk]
+              exact ⟨False.elim, fun h' => hki (Option.some_injective _ h').symm⟩
+            · simp [hai, hak]
+        rw [this, card_insert_of_notMem (by simp [hi])]
+      have hid' := hcard_id M'
+      unfold Lt measure
+      rw [hm]
+      exact Prod.Lex.right _ (Prod.Lex.left _ _ (by omega))
+  · -- Trim the robust demand of `i`.
+    sorry
+
+end Process
+
 end MathlibExt.GameTheory.FairDivision.EFXDonatingNashWelfare
