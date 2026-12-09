@@ -26659,6 +26659,7 @@
   "WantedExt/Biology/TwoDoseMeaslesEndemicWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Two-dose vaccination measles model"},
   "WantedExt/Biology/TwoDoseMeaslesThresholdWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Two-dose vaccination measles model"},
   "WantedExt/Biology/TwoVariantLogisticWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Two-variant logistic replacement and the selection coefficient"},
+  "WantedExt/Biology/TypedAncestralSelectionGraphWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Selection duality and general one-dimensional diffusions"},
   "WantedExt/Biology/UltrasingularSelfSimilarWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/UniformAncestralLineageWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/UniformClockTreePriorWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
