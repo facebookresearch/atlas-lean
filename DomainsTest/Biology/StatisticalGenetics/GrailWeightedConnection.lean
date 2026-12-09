@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.GrailWeightedConnection
+import Domains.Biology.StatisticalGenetics.GrailWeightedConnection
 import Mathlib.Tactic.FinCases
 
 /-!
