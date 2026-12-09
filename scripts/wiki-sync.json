@@ -42112,6 +42112,7 @@
 "Cslib.EnhancedTargetCollisionResistanceWanted.tcrToEtcr": "28147954f855674b",
 "Cslib.EnhancedTargetCollisionResistanceWanted.uniformHashFamily": "36aedc0f6bd4aa4c",
 "Cslib.Epistemic.AnnFormula": "d0d345a9340df9ec",
+"Cslib.Epistemic.AnnFormula.IsBasic": "8f2fdfff1ab4750a",
 "Cslib.Epistemic.AnnFormula.toFormula": "87382eafdaa227f7",
 "Cslib.Epistemic.Formula": "218d24884bbf123a",
 "Cslib.Epistemic.Formula.AnnCommonFree": "ebc8352352cfbeca",

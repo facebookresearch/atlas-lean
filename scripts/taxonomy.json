@@ -5593,6 +5593,7 @@
   "CSLibExt/Logics/CTLStarSubstitution": {"to": "Logic/temporal-logic", "title": "CTL star formula substitution"},
   "CSLibExt/Logics/DL/EvolutionFlow": {"to": "Analysis/control-theory", "title": "Hybrid systems"},
   "CSLibExt/Logics/DiscountedLTL": {"to": "Logic/temporal-logic", "title": "Quantitative temporal logics"},
+  "CSLibExt/Logics/Epistemic/AnnFormulaConnectives": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "CSLibExt/Logics/Epistemic/Basic": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "CSLibExt/Logics/Epistemic/CommonKnowledge": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "CSLibExt/Logics/Epistemic/PublicAnnouncement": {"to": "Logic/modal-logic", "title": "Modal logics of model change"},
