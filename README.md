@@ -97,13 +97,14 @@ The root Lake package is organized into the following libraries:
 | [`PhyslibExtTest/`](PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`WantedExt/`](WantedExt/README.md) | Target statements: established results awaiting Lean proofs, and open problems |
+| [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
 ## Contributing
 
 Writing Lean is only one way to help: you can also check a page against its
 source, review an area, or propose a target.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how, and
+the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 ## Related projects
 
