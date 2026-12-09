@@ -18,8 +18,6 @@ $$
 
 In particular, in $I\Delta_0$ every provably total $\Delta_0$-definable function has polynomial growth in its numerical inputs (so exponentiation $2^x$ is not provably total in $I\Delta_0$), and in $S_2$ every provably total boundedly definable function has output binary length bounded by a polynomial in the input binary lengths.
 
-**Proof sketch.** Formulate $T$ in a sequent calculus (or use a compactness/cut-elimination argument): by free-cut elimination, any proof of $\longrightarrow \exists y\, \varphi(\bar{x}, y)$ contains only bounded formulas and subformulas of $\exists y\, \varphi(\bar{x}, y)$. A structural induction on the free-cut-free derivation replaces each unbounded existential occurrence of $\exists y\, \varphi$ by $\exists y \le t$ for a term $t$ built from the witnessing terms appearing in the derivation's $\exists$-right rules and the bounding terms of induction inferences.
-
 ## Depends on
 
 - [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)

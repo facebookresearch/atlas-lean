@@ -9,8 +9,6 @@ Let $i \ge 1$ be an integer (for $i = 0$, take $\mathrm{PV}_1$ in place of $T^0_
 1. If $T^i_2 = S^{i+1}_2$ (equivalently $T^i_2 \vdash \Sigma^b_{i+1}\text{-}\mathrm{PIND}$), then $\Sigma^p_{i+2} = \Pi^p_{i+2}$, so the polynomial hierarchy collapses to the $(i+2)$-nd level: $\mathrm{PH} = \Sigma^p_{i+2}$.
 2. Because each $S^i_2$ and $T^i_2$ ($i \ge 1$) is finitely axiomatizable and $S_2 = \bigcup_{i \ge 1} T^i_2$, if $S_2$ is finitely axiomatizable, then $T^i_2 = S^{i+1}_2$ for some $i \ge 1$, and therefore the polynomial hierarchy collapses.
 
-**Proof sketch.** Suppose $T^i_2 = S^{i+1}_2$. In $S^{i+1}_2$, one proves a $\forall \exists \forall$-sentence (with $\Sigma^b_i$ body) asserting the existence of a lexicographically maximal witness for a canonical $\Sigma^p_{i+1}$-complete problem. Because $T^i_2$ proves this sentence, the KPT witnessing theorem yields a constant number $k \ge 1$ of $\Box^p_{i+1}$-computable student functions $f_1, \dots, f_k$ that interactively identify a valid witness after at most $k$ counterexamples from a teacher. Using this $k$-round interactive protocol places $\Sigma^p_{i+1}$ inside $\Delta^p_{i+1}/\mathrm{poly}$ and collapses $\Sigma^p_{i+2} = \Pi^p_{i+2}$.
-
 ## Depends on
 
 - [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)

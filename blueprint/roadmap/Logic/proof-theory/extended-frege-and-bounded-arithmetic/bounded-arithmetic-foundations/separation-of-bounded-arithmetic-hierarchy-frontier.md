@@ -1,12 +1,12 @@
 # Unrelativized separation and finite axiomatizability of S_2 frontier
 
-Open frontier: whether the unrelativized bounded arithmetic hierarchy $S^1_2 \subseteq T^1_2 \subseteq S^2_2 \subseteq \dots$ is strict, whether $S_2$ is finitely axiomatizable, and whether $S^i_2 = T^i_2$ implies a collapse of the polynomial hierarchy.
+Questions recorded as open by Buss (1995, Section 1): whether the unrelativized bounded arithmetic hierarchy $S^1_2 \subseteq T^1_2 \subseteq S^2_2 \subseteq \dots$ is strict, whether $S_2$ is finitely axiomatizable, and whether $S^i_2 = T^i_2$ implies a collapse of the polynomial hierarchy.
 
 This frontier umbrella records the main open metamathematical questions governing the unrelativized hierarchy of Buss's bounded arithmetic theories $S^i_2$, $T^i_2$, and $S_2$ (Buss 1995; Krajíček 1995):
 
-1. **Unrelativized separation ($S^i_2 \stackrel{?}{\subsetneq} T^i_2 \stackrel{?}{\subsetneq} S^{i+1}_2$ for $i \ge 1$):** While all relativized inclusions $S^i_2(\alpha) \subsetneq T^i_2(\alpha) \subsetneq S^{i+1}_2(\alpha)$ are strict for $i \ge 1$, unconditional unrelativized separation of the fragments $S^i_2$ and $T^i_2$ ($i \ge 1$) remains open.
-2. **Finite axiomatizability of $S_2$ (equivalently $I\Delta_0 + \Omega_1$):** By Buss's theorem, $S_2$ is finitely axiomatizable if and only if $S_2$ proves that $\mathrm{PH}$ collapses. Settling whether $S_2$ is finitely axiomatizable without assuming the non-collapse of $\mathrm{PH}$ remains open.
-3. **Status of $S^i_2 = T^i_2$:** Whereas $T^i_2 = S^{i+1}_2$ collapses $\mathrm{PH}$ (Krajíček–Pudlák–Takeuti; Buss; Zambella), it remains open whether $S^i_2 = T^i_2$ implies a collapse of $\mathrm{PH}$ beyond Krajíček's collapse $\mathrm{P}^{\Sigma^p_i[O(\log n)]} = \mathrm{P}^{\Sigma^p_i}$ and Buss–Krajíček's $\mathrm{PLS}^{\Sigma^p_{i-1}} = \mathrm{FP}^{\Sigma^p_{i-1}}$.
+1. **Unrelativized separation ($S^i_2 \stackrel{?}{\subsetneq} T^i_2 \stackrel{?}{\subsetneq} S^{i+1}_2$ for $i \ge 1$):** While all relativized inclusions $S^i_2(\alpha) \subsetneq T^i_2(\alpha) \subsetneq S^{i+1}_2(\alpha)$ are strict for $i \ge 1$, Buss (1995, Section 1) records that, apart from $S^0_2 \ne T^0_2$, it is not known whether the unrelativized fragments are distinct.
+2. **Finite axiomatizability of $S_2$ (equivalently $I\Delta_0 + \Omega_1$):** By Buss's theorem, $S_2$ is finitely axiomatizable if and only if $S_2$ proves that $\mathrm{PH}$ collapses. Buss (1995, Section 1) writes that he does not expect to show, with current techniques, that the collapse of $\mathrm{PH}$ is equivalent to the finite axiomatizability of $S_2$.
+3. **Status of $S^i_2 = T^i_2$:** Whereas $T^i_2 = S^{i+1}_2$ collapses $\mathrm{PH}$ (Krajíček–Pudlák–Takeuti; Buss; Zambella), Buss (1995, Section 1) records as open whether $S^i_2 = T^i_2$ implies a collapse of $\mathrm{PH}$; Krajíček showed that it implies $\le^p_{tt}(\Sigma^p_i) = \le^p_T(\Sigma^p_i)$.
 
 ## Expansion
 

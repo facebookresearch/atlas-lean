@@ -10,8 +10,6 @@ Let $V^1 = V^0 + \Sigma^B_1\text{-}\mathrm{COMP}$ be the two-sorted theory for p
 2. *Exact characterization of $\mathrm{FP}$:* A two-sorted function (taking unary number inputs and binary string inputs) is $\Sigma^B_1$-definable in $V^1$ if and only if it is computable in deterministic polynomial time.
 3. Furthermore, $V^1$ proves the $\Sigma^B_1$-replacement axiom scheme $\mathrm{BB}\Sigma^B_1$ (collection for $\Sigma^B_1$-formulas), and the conservative extension $V^1(VPV)$ in the language of $VPV$ is $\forall \Sigma^B_1$-conservative over $VPV$.
 
-**Proof sketch.** Every polynomial-time function is computed by a Turing machine whose polynomial-length computation table exists by $\Sigma^B_1\text{-}\mathrm{IND}$ (encoding each configuration as a string and iterating polynomially many steps via $\Sigma^B_0$-comprehension), so every $\mathrm{FP}$ function is $\Sigma^B_1$-definable in $V^1$. Conversely, free-cut elimination in the two-sorted sequent calculus $\mathrm{LK}^2\text{-}V^1$ witnesses every sequent in a proof of $\exists Y\, \varphi$ by polynomial-time functions, where each $\Sigma^B_1$-induction inference iterates a polynomial-time step function $n$ times (the unary number parameter $n$ plays the role of $|x|$ in one-sorted $S^1_2$).
-
 ## Depends on
 
 - [Cook–Nguyen two-sorted theory V^1](two-sorted-theory-v1.md)
