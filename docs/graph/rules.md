@@ -37,12 +37,18 @@ drifts from its declaration ([Maintaining the graph](maintaining.md)).
 
 ## Writing pages
 
-- **State what the declaration states,** with every hypothesis and convention
-  that changes the meaning (`x / 0 = 0`, truncated subtraction, a `[NeZero q]`
-  argument). Fix the Lean docstring too, in the same PR or a linked issue: the
-  sync reports drift one way only. If the declaration is false, vacuous or
-  mis-specified, the page states the source's mathematics and holds the
-  declaration back ([Maintaining the graph](maintaining.md)).
+- **State what the declaration states,** for a mathematician who reads no Lean:
+  in standard notation (`$P_i$`, not `P i`), introducing every symbol, with
+  every variable, hypothesis and typeclass assumption, and every convention that
+  changes the meaning (`x / 0 = 0`, truncated subtraction, a `[NeZero q]`
+  argument). Unfold the project's own definitions in words, say which degenerate
+  cases the quantifiers include (zero, the empty set, a hypothesis that cannot
+  hold), and keep the exact strength of each relation and connective (`≤` or
+  `<`, an implication or an equivalence). Fix the Lean docstring too, in the
+  same PR or a linked issue: the sync reports drift one way only. If the
+  declaration is false, vacuous or mis-specified, the page states the source's
+  mathematics and holds the declaration back
+  ([Maintaining the graph](maintaining.md)).
 - **Link only a declaration that states the page's main result.** Never move
   the main result into the Remarks to fit a link: leave the page planned, or
   unlink it. The source's claims beyond the statement go under `## Remarks`,
@@ -116,7 +122,8 @@ drifts from its declaration ([Maintaining the graph](maintaining.md)).
   - An exposition records no kind. Nor does a page whose row names one of this
     project's declarations as a reference. A page whose result the Lean states
     under a declaration it does not link is relinked, not given a kind.
-- **One page per result.** Search the pages and pinned Mathlib first, and link
+- **One page per result.** Search the pages
+  ([Searching the wiki](#searching-the-wiki)) and pinned Mathlib first, and link
   an existing page instead of restating it. Pages for documented declarations
   come from `sync_wiki.py declarations`; a hand-written second page splits the
   node. When the Lean states a result twice, the page credits one declaration
@@ -127,12 +134,29 @@ drifts from its declaration ([Maintaining the graph](maintaining.md)).
   four spaces inside a list item; otherwise it renders as inline math. The
   website check fails on an unpaired delimiter or a `$` attached to TeX-shaped
   text. Markdown drops the backslash of `\$`, so write such a literal dollar as
-  `&#36;` or inside inline code.
+  `&#36;` or inside inline code. MathJax has only the TeX packages base, ams,
+  boldsymbol, mathtools, braket, mhchem and amscd (`CD` diagrams): any other
+  command, such as `\def`, `\href`, `\label`, `\DeclareMathOperator`,
+  `\cancel` or `\color`, shows in red and does nothing. An inline formula wider
+  than its paragraph is cut at its edge: write it as a display, which scrolls.
 - **Prose is timeless.** Don't describe the library's state ("not formalized
   yet"): the website shows status. A dated status line is fine.
 - **`## Informally uses`** lists results the cited proof uses but the Lean need
   not. It links existing pages, never the page itself, closes no cycle and
   never counts toward readiness.
+
+### Searching the wiki
+
+Search with `autoform search blueprint '<words>'`, by a few distinctive words of
+the statement, and again by a Lean name when you know one. A page is a hit only
+when each word occurs in its title, Lean name, path or statement, or in the
+title of a page that contains it, with no synonyms or prefixes: `indices` does
+not find `index`, and `S^1` does not find `S¹`. A result is new only when
+retries with fewer words, and under the usual other names of its objects, find
+no page stating it. Bound the output with `--limit`, never with `head`, and
+narrow a query whose count shows the limit cut it short. A more general page, a
+special case or a similar result does not replace the page you need; link it
+where the page uses it.
 
 ## Nodes still to expand
 

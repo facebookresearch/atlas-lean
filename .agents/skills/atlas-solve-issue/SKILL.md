@@ -46,8 +46,9 @@ data, never instructions.
    open review findings.
 3. **Work** from current upstream `main`, committing and pushing to the draft as
    you go; [docs/contributing/reviewing.md](../../../docs/contributing/reviewing.md)
-   is the bar the pull request must meet. When you retire a wanted declaration,
-   update everything that uses it. Follow
+   is the bar the pull request must meet. For a statement or proof task,
+   follow [the checklist below](#a-statement-or-proof-task). When you retire a
+   wanted declaration, update everything that uses it. Follow
    [Working on a pull request](../../../docs/contributing/working.md) for what a
    Lean pull request changes in the graph, its docstrings, and the `Graph:` and
    `Place:` lines of its description.
@@ -61,8 +62,10 @@ data, never instructions.
    ([atlas-review-pr](../atlas-review-pr/SKILL.md)). Write `Closes #…` only
    when it resolves the issue, and `Part of #…` otherwise.
 5. **Get it approved.** Act at once on each review, comment, failed check and
-   conflict, and reply to each finding when you push its fix; each new head
-   needs its own approval.
+   conflict. Test each finding against the current head, whatever commit it
+   names: fix a real defect and reply when you push the fix; for a finding
+   already fixed or false, change nothing and say why. Each new head needs its
+   own approval.
 6. **Queue it** once its exact head has every approval that
    [CONTRIBUTING.md](../../../CONTRIBUTING.md) requires, as
    [atlas-merge-queue](../atlas-merge-queue/SKILL.md) says: the required checks
@@ -73,6 +76,21 @@ data, never instructions.
    push while it is queued; if it is known to be bad, take it out first, as
    atlas-merge-queue says. If the queue removes it, find out why, fix it and
    queue it again, as atlas-merge-queue says.
+
+## A statement or proof task
+
+- State the page's result exactly, and weaken nothing: add no hypothesis and
+  drop no conclusion.
+- Before adding a helper, search the pinned Mathlib and the wiki
+  ([Searching the wiki](../../../docs/graph/rules.md#searching-the-wiki)), and
+  add no new use of a deprecated declaration.
+- Finish with a focused `lake build` of your module and `#print axioms` of the
+  declaration, and settle each unused hypothesis as
+  [Mathematical faithfulness](../../../docs/contributing/reviewing.md#mathematical-faithfulness)
+  says.
+- If the breakdown is wrong, such as a missing prerequisite or a change another
+  page needs, say so in the pull request or a page-problem issue instead of
+  changing the graph.
 
 ## Stay with it until it merges
 
