@@ -12,11 +12,12 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.NormNum
 
 /-!
-# Erdős Problem 119 for repeated roots at one
+# Erdős Problem 119 on two unit-circle sequences
 
 For the constant unit-circle sequence `1`, the sup norms are `2 ^ n`.
 The three corollaries exercise the limsup, infinitely frequent polynomial growth, and
-summed-growth assertions on this sequence.
+summed-growth assertions on this sequence, and then on the non-constant sequence whose roots
+alternate between `1` and `-1`.
 -/
 
 namespace MathlibExtTest.Analysis.ErdosProblem119
@@ -58,5 +59,26 @@ example : ∃ (c : ℝ) (_hc : 0 < c), Infinite {n : ℕ | (2 : ℝ) ^ n > (n : 
 example : ∃ (c : ℝ) (_hc : 0 < c), ∀ᶠ n in atTop,
     ∑ k ∈ range n, (2 : ℝ) ^ k > (n : ℝ) ^ (1 + c) := by
   simpa only [constant_M] using conjecture_holds.2.2 (fun _ => 1) (by intro i; simp)
+
+-- A non-constant unit-circle sequence: the roots alternate between `1` and `-1`.
+private noncomputable def alternating (i : ℕ) : ℂ := (-1) ^ i
+
+private theorem norm_alternating (i : ℕ) : ‖alternating i‖ = 1 := by
+  simp [alternating]
+
+-- Its degree-two polynomial is `w ^ 2 - 1`, so the roots are not all equal.
+example (w : ℂ) : p alternating 2 w = w ^ 2 - 1 := by
+  simp [p, alternating, prod_range_succ]
+  ring
+
+example : atTop.limsup (fun n => (M alternating n : EReal)) = ⊤ :=
+  conjecture_holds.1 alternating norm_alternating
+
+example : ∃ (c : ℝ) (_hc : c > 0), Infinite {n : ℕ | M alternating n > n ^ c} :=
+  conjecture_holds.2.1 alternating norm_alternating
+
+example : ∃ (c : ℝ) (_hc : c > 0), ∀ᶠ n in atTop,
+    ∑ k ∈ range n, M alternating k > n ^ (1 + c) :=
+  conjecture_holds.2.2 alternating norm_alternating
 
 end MathlibExtTest.Analysis.ErdosProblem119

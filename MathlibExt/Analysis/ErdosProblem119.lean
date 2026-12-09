@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/119.lean` (google-deepmind/formal-conjectures, commit
+d6021979ba13230b2a15645546926be31c669b09):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 Portions of the private proof helpers are adapted from
 `src/latest/ErdosProblems/Erdos119.lean` in `plby/lean-proofs`, revision
 `1268917deaaaa0d674f651287027baa26cea9920`.
@@ -540,18 +550,13 @@ private lemma tsum_cube_mul_geometric_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
       rw [tsum_choose_mul_geometric_of_norm_lt_one (𝕜 := ℝ) 3 hnorm]
       ring
 
+-- Mathlib's `Real.hasSum_pow_div_log_of_abs_lt_one`, reindexed to start at `m = 0`, where the
+-- term `r ^ 0 / 0` is `0`.
 private lemma hasSum_pow_div (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r < 1) :
     HasSum (fun m : ℕ ↦ r ^ m / m) (-Real.log (1 - r)) := by
-  have hnorm : ‖(r : ℂ)‖ < 1 := by
-    simpa [Real.norm_of_nonneg hr0] using hr1
-  have hs := Complex.hasSum_re
-    (Complex.hasSum_taylorSeries_neg_log hnorm)
-  have hone : ‖(1 : ℂ) - (r : ℂ)‖ = 1 - r := by
-    rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real]
-    exact abs_of_pos (sub_pos.mpr hr1)
-  simpa only [← Complex.ofReal_pow, Complex.div_natCast_re,
-    Complex.ofReal_re, Complex.neg_re, Complex.log_re,
-    hone, neg_neg] using hs
+  have h := Real.hasSum_pow_div_log_of_abs_lt_one (abs_lt.mpr ⟨by linarith, hr1⟩)
+  refine (hasSum_nat_add_iff' 1).mp ?_
+  simpa [Nat.cast_add, Nat.cast_one] using h
 
 private lemma pairEnergy_lower_bound (z : ℕ → ℂ) (hz : ∀ i, ‖z i‖ = 1)
     (n : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
