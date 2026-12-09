@@ -4,14 +4,15 @@ Let $X$ be a nonempty convex subset of a real vector space, and let $u_1, u_2 : 
 
 **Lemma.** There are $\alpha \ge 0$ and $\beta \in \mathbb R$ with $u_2 = \alpha u_1 + \beta$ if and only if $u_1(x) \ge u_1(y)$ implies $u_2(x) \ge u_2(y)$ for all $x, y \in X$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites.
-
 
 ## Sources
 
