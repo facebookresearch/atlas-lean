@@ -100,8 +100,7 @@ noncomputable def transition (P : Kernel State Trajectory) (t : ℝ≥0) : Kerne
   P.map (fun ω => ω t)
 
 /-- The continuous Markov diffusion solving the Kolmogorov SDE, specified by its
-martingale problem on compactly supported `C²` tests. Under the standing assumptions this
-is the law of the unique global strong solution. Face preservation and the Feller property
+martingale problem on compactly supported $C^2$ tests. Face preservation and the Feller property
 are the consequences recorded in Section 3, Lemma 3.1 of Hening–Nguyen–Schreiber. -/
 structure IsKolmogorovDiffusion (d : KolmogorovData) (P : Kernel State Trajectory) : Prop where
   probability : IsMarkovKernel P
@@ -182,10 +181,11 @@ interior initial state. If the sum is negative, almost surely all weak occupatio
 points are convex combinations of the three axis measures and the least abundant species
 has strictly negative upper exponential growth rate. No conclusion is asserted at zero.
 
-The continuous-path martingale problem specifies the SDE in law with covariance `ΓᵀΓ`;
-its Markov, face-preserving and Feller properties are supplied by source Lemma 3.1.
-The axis-rate integrability and resident zero rates in the type (a) hypothesis are supplied
-by the source's standing assumptions and Proposition 3.1.
+The SDE (covariance `ΓᵀΓ`) enters through its martingale problem on continuous paths; this
+declaration does not prove that this martingale problem determines the law of the strong solution;
+its Markov, face-preserving and Feller properties are supplied by source Lemma 3.1. The axis-rate
+integrability and resident zero rates in the type (a) hypothesis are supplied by the source's
+standing assumptions and Proposition 3.1.
 
 Source: A. Hening, D. H. Nguyen, S. J. Schreiber, "A classification of the dynamics of
 three-dimensional stochastic ecological systems" (2020), Sections 2–3, Theorem 3.1,
