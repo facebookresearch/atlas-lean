@@ -32,7 +32,7 @@ namespace NoncrossingColoredDiagrams
 
 /-- **Crossing chords.** The chords `ab` and `cd` cross if `c` is strictly between `a` and
 `b` in cyclic order and `d` strictly between `b` and `a`, or conversely with `c,d` exchanged.
-Source: Marsh and Schroll, §3 (noncrossing diagrams). -/
+Source: Marsh and Schroll, §2 (noncrossing diagrams). -/
 def ChordsCross {n : ℕ} (a b c d : Fin n) : Prop :=
   (sbtw a c b ∧ sbtw b d a) ∨ (sbtw a d b ∧ sbtw b c a)
 
@@ -53,7 +53,7 @@ def ColorMatchings.graph {k m : ℕ} (M : ColorMatchings k m) : SimpleGraph (Fin
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- **Boundary slot.** Color `c < m` in block `x < k` has index `x * m + c` among the
-`k * m` slots, starting at zero. Source: indexing convention for Marsh and Schroll, §3. -/
+`k * m` slots, starting at zero. Source: indexing convention for Marsh and Schroll, §2. -/
 def slot {k m : ℕ} (x : Fin k) (c : Fin m) : Fin (k * m) :=
   ⟨x.val * m + c.val, by
     calc
@@ -63,7 +63,7 @@ def slot {k m : ℕ} (x : Fin k) (c : Fin m) : Fin (k * m) :=
 
 /-- **Connected noncrossing diagram.** The matchings on `k` blocks with `m` slots per block
 have connected underlying graph. No two occupied slots give crossing chords between their
-respective same-color partner slots. Source: Marsh and Schroll, §3. -/
+respective same-color partner slots. Source: Marsh and Schroll, §2. -/
 @[ext] structure Diagram (k m : ℕ) extends ColorMatchings k m where
   connected : toColorMatchings.graph.Connected
   noncrossing : ∀ c d x y, act c x ≠ x → act d y ≠ y →
@@ -110,32 +110,32 @@ def RootedTree (k m : ℕ) := Quot fun A B : ColoredTree k m × Fin k =>
 
 /-- **Side colors.** A partial assignment of `m` colors to unordered pairs of the `n`
 polygon vertices. `none` denotes an absent segment; no dissection conditions are imposed here.
-Source: encoding of Marsh and Schroll, §3. -/
+Source: encoding of Marsh and Schroll, §2. -/
 abbrev SideColors (n m : ℕ) := Sym2 (Fin n) → Option (Fin m)
 
 /-- **Face vertex set.** `F` is inclusion-maximal among sets for which no segment joining
 two members crosses a segment assigned a color by `s`. Source: encoding of the faces in
-Marsh and Schroll, §3. -/
+Marsh and Schroll, §2. -/
 def IsFace {n m : ℕ} (s : SideColors n m) (F : Finset (Fin n)) : Prop :=
   Maximal (fun A : Finset (Fin n) => ∀ a ∈ A, ∀ b ∈ A, ∀ c d,
     (s s(c, d)).isSome → ¬ ChordsCross a b c d) F
 
 /-- **Clockwise face coloring.** `F` is exactly the image of an injective `m`-term list
 of vertices. Every increasing triple occurs in strict cyclic order, and the side from
-vertex `i` to its cyclic successor has color `i`. Source: Marsh and Schroll, §3. -/
+vertex `i` to its cyclic successor has color `i`. Source: Marsh and Schroll, §2. -/
 def FaceColors {n m : ℕ} (s : SideColors n m) (F : Finset (Fin n)) : Prop :=
   ∃ v : Fin m → Fin n, Function.Injective v ∧ (∀ x, x ∈ F ↔ ∃ i, v i = x) ∧
     (∀ i j l, i < j → j < l → sbtw (v i) (v j) (v l)) ∧
     ∀ i, s s(v i, v (finRotate m i)) = some i
 
 /-- **Polygon size.** The boundary size parameter is `(m − 2) * k + 2`, with subtraction
-in the natural numbers. Source: Marsh and Schroll, §3. -/
+in the natural numbers. Source: Marsh and Schroll, §2. -/
 abbrev polygonSize (k m : ℕ) := (m - 2) * k + 2
 
 /-- **Face-rooted labeled dissection.** On the polygon of size `(m − 2) * k + 2`, no loop
 is present, every boundary side is present, and no present segments cross. There are exactly
 `k` faces; all satisfy `FaceColors` and the chosen root is one of them.
-Source: Marsh and Schroll, §3. -/
+Source: Marsh and Schroll, §2. -/
 structure RootedDissection (k m : ℕ) where
   side : SideColors (polygonSize k m) m
   noLoops : ∀ a, side s(a, a) = none
@@ -155,13 +155,13 @@ def RootedDissection.IsRotation {k m : ℕ} (A B : RootedDissection k m) : Prop 
     B.side s(finCycle t a, finCycle t b) = A.side s(a, b)) ∧
     ∀ a, finCycle t a ∈ B.root ↔ a ∈ A.root
 
-/-- **Rooted angulations up to rotation.** The quotient of face-rooted colored dissections
-by cyclic shifts preserving all side colors and the root. Source: Marsh and Schroll, §3. -/
+/-- **Rooted angulations up to rotation.** Two face-rooted colored dissections are identified
+when one cyclic shift carries the side colors and root of one to those of the other.
+Source: Marsh and Schroll, §3. -/
 def RootedAngulation (k m : ℕ) := Quot (@RootedDissection.IsRotation k m)
 
 /-- **Two-color component.** `x` is reachable from `a` by zero or more applications of
-color `i` or `j`. For a colored tree and distinct colors this selects the whole maximal
-alternating chain. Source: encoding of Marsh and Schroll, Definition 4.1. -/
+color `i` or `j`. Source: encoding of Marsh and Schroll, Definition 4.1. -/
 def ColorMatchings.OnChain {k m : ℕ} (T : ColorMatchings k m) (i j : Fin m) (a x : Fin k) : Prop :=
   Relation.ReflTransGen (fun u v => T.act i u = v ∨ T.act j u = v) a x
 
