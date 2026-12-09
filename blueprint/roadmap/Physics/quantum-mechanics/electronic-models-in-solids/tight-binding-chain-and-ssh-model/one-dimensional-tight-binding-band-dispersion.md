@@ -24,19 +24,6 @@ $$
 
 If instead $t < 0$, the dispersion keeps the same formula with $E_{\min} = \varepsilon_0 - 2|t|$ at $k = \pm\pi/a$, $E_{\max} = \varepsilon_0 + 2|t|$ at $k = 0$, and bandwidth $4|t|$; if $t = 0$, the band collapses to the flat level $\varepsilon_0$ of width $0$.
 
-## Context
-
-Single-band tight-binding dispersion. On a finite periodic chain of $N \ge 1$ sites with Born–von Kármán boundary conditions $\psi_{n+N} = \psi_n$, the allowed momenta are the $N$ quantized values $k_m = \frac{2\pi m}{Na}$ lying in $[-\pi/a, \pi/a)$, whose eigenvalues sample the same curve $E(k_m)$.
-
-## Depends on
-
-- [Tight-binding chain with a single impurity site: bounded self-adjointness and free dispersion](../../postulates-of-finite-dimensional-quantum-mechani/tight-binding-impurity-chain.md)
-- [First Brillouin zone](../../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md)
-
-## Proof depends on
-
-- [Tight-binding chain with a single impurity site: bounded self-adjointness and free dispersion](../../postulates-of-finite-dimensional-quantum-mechani/tight-binding-impurity-chain.md)
-
 ## Expansion
 
 Substituting $\psi_k(n) = e^{ikna}$ into $(H\psi_k)_n$ gives
@@ -46,6 +33,15 @@ $$
 $$
 
 Because $\cos$ maps $[-\pi, \pi]$ onto $[-1, 1]$ with $\cos(0) = 1$ and $\cos(\pm\pi) = -1$ and $t > 0$, the image of $[-\pi/a, \pi/a]$ is $[\varepsilon_0 - 2t, \varepsilon_0 + 2t]$ of width $4t$. Parseval's identity conjugates $H$ to multiplication by $E(k)$, whose essential range equals its continuous image.
+
+Statement prerequisites:
+
+- [Tight-binding chain with a single impurity site: bounded self-adjointness and free dispersion](../../postulates-of-finite-dimensional-quantum-mechani/tight-binding-impurity-chain.md)
+- [First Brillouin zone](../../../../Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/first-brillouin-zone.md)
+
+Proof prerequisites:
+
+- [Tight-binding chain with a single impurity site: bounded self-adjointness and free dispersion](../../postulates-of-finite-dimensional-quantum-mechani/tight-binding-impurity-chain.md)
 
 ## Sources
 
