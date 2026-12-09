@@ -23,29 +23,45 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Lattice gas and Ising model correspondence
 
-`WantedExt.StatisticalMechanics.occ` and `WantedExt.StatisticalMechanics.occBond` describe
-occupations. `WantedExt.StatisticalMechanics.grandWeight`,
-`WantedExt.StatisticalMechanics.grandPartition`, and `WantedExt.StatisticalMechanics.grandProb`
-describe the lattice gas. `WantedExt.StatisticalMechanics.isingHamilGeneral`,
-`WantedExt.StatisticalMechanics.isingWeightGeneral`, `WantedExt.StatisticalMechanics.isingZGeneral`,
-and `WantedExt.StatisticalMechanics.isingProbGeneral` describe the corresponding Ising model.
+The grand-canonical lattice gas on a finite graph, the Ising model with a site-dependent field,
+and the change of variables `n_x = (1 + σ_x)/2` that identifies them.
 
-## Main results
+## i. Overview
 
-`WantedExt.StatisticalMechanics.latticeGas_ising_correspondence` proves the partition-function,
-probability, expectation, and covariance identities on a finite nonempty graph for real
-coupling and chemical potential and positive inverse temperature. On regular graphs it also
-proves the uniform-field, zero-field, pressure, and density formulas; nonzero coupling gives
-the rescaling to the unit-coupling Hamiltonian and partition function.
+A configuration `n : StatMech.ConfigSpace V` is read both as a lattice-gas configuration, with
+occupation `WantedExt.StatisticalMechanics.occ n x ∈ {0, 1}`, and as an Ising configuration, with
+spin `StatMech.Ising.spin n x ∈ {1, -1}`; the change of variables `n_x = (1 + σ_x)/2` is then the
+identity. `WantedExt.StatisticalMechanics.occBond`, `WantedExt.StatisticalMechanics.grandWeight`,
+`WantedExt.StatisticalMechanics.grandPartition` and `WantedExt.StatisticalMechanics.grandProb`
+describe the lattice gas; `WantedExt.StatisticalMechanics.isingHamilGeneral`,
+`WantedExt.StatisticalMechanics.isingWeightGeneral`, `WantedExt.StatisticalMechanics.isingZGeneral`
+and `WantedExt.StatisticalMechanics.isingProbGeneral` describe the Ising model with coupling `J`
+and site-dependent field `h`.
 
-## References
+## ii. Key results
 
-T. D. Lee and C. N. Yang, "Statistical Theory of Equations of State and
-Phase Transitions. II. Lattice Gas and Ising Model", Physical Review 87 (1952),
-410–419, doi:10.1103/PhysRev.87.410; D. Arovas, Thermodynamics and Statistical
-Mechanics, Sec. 7.2, "Fluids, Magnets, and the Ising Model"; L. Susskind, The
-Theoretical Minimum, Statistical Mechanics (Spring 2013), lecture 10,
-"Liquid-gas phase transition".
+- `WantedExt.StatisticalMechanics.latticeGas_ising_correspondence` : on a finite nonempty graph,
+  for real coupling and chemical potential and positive inverse temperature, the
+  partition-function, probability, expectation and covariance identities; on regular graphs, the
+  uniform-field, zero-field, pressure and density formulas, and for nonzero coupling the rescaling
+  to the unit-coupling Hamiltonian and partition function
+
+## iii. Table of contents
+
+- A. The lattice gas
+- B. The Ising model with a site-dependent field
+- C. The change of variables
+- D. Probabilities, means and covariances
+- E. The uniform field and the correspondence
+
+## iv. References
+
+- T. D. Lee and C. N. Yang, "Statistical Theory of Equations of State and Phase Transitions. II.
+  Lattice Gas and Ising Model", Physical Review 87 (1952), 410–419, doi:10.1103/PhysRev.87.410
+- D. Arovas, Thermodynamics and Statistical Mechanics, Sec. 7.2, "Fluids, Magnets, and the Ising
+  Model"
+- L. Susskind, The Theoretical Minimum, Statistical Mechanics (Spring 2013), lecture 10,
+  "Liquid-gas phase transition"
 -/
 
 @[expose] public section
@@ -53,6 +69,8 @@ Theoretical Minimum, Statistical Mechanics (Spring 2013), lecture 10,
 open scoped BigOperators
 
 namespace WantedExt.StatisticalMechanics
+
+/-! ## A. The lattice gas -/
 
 /-- **Lattice-gas occupation number.** The occupation number `n_x ∈ {0, 1}` of the lattice-gas
 configuration `n` at `x`. -/
@@ -84,6 +102,8 @@ noncomputable def grandProb {V : Type*} [Fintype V] [DecidableEq V]
     (n : StatMech.ConfigSpace V) : ℝ :=
   grandWeight G β ε μ n / grandPartition G β ε μ
 
+/-! ## B. The Ising model with a site-dependent field -/
+
 /-- **Ising Hamiltonian with a site-dependent field.** The Ising Hamiltonian
 `H^Is(σ) = -J ∑_{xy ∈ E(G)} σ_x σ_y - ∑_x h_x σ_x` with coupling `J` and site-dependent
 field `h`. -/
@@ -112,6 +132,8 @@ noncomputable def isingProbGeneral {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β J : ℝ) (h : V → ℝ)
     (s : StatMech.ConfigSpace V) : ℝ :=
   isingWeightGeneral G β J h s / isingZGeneral G β J h
+
+/-! ## C. The change of variables -/
 
 private lemma occ_spin {V : Type*} (s : StatMech.ConfigSpace V) (x : V) :
     occ s x = (1 + StatMech.Ising.spin s x) / 2 := by
@@ -201,6 +223,8 @@ private lemma partition_factor {V : Type*} [Fintype V] [DecidableEq V]
   simp_rw [weight_factor]
   rw [Finset.mul_sum]
 
+/-! ## D. Probabilities, means and covariances -/
+
 private lemma general_partition_pos {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β J : ℝ) (h : V → ℝ) :
     0 < isingZGeneral G β J h := by
@@ -263,6 +287,8 @@ private lemma covariance_occ {V : Type*} [Fintype V] [DecidableEq V]
     affine_mean _ _ (general_prob_sum G β (ε / 4) _),
     affine_mean _ _ (general_prob_sum G β (ε / 4) _)]
   ring
+
+/-! ## E. The uniform field and the correspondence -/
 
 private lemma uniform_bridge {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β J h : ℝ) (hJ : J ≠ 0) :
