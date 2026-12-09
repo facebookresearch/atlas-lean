@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Conserved combinations in multispecies transport on a box
 
-`WantedExt.EarthScience.multispecies_transport_conserved_combinations` proves the weighted
+`PhyslibExt.EarthScience.multispecies_transport_conserved_combinations` proves the weighted
 integral balance and conservation under zero total weighted outward flux on a nondegenerate
 rectangular box. Joint smoothness is required only on an open neighbourhood of the space-time
 box. The proof differentiates under the integral, cancels the weighted reactions, and applies
@@ -25,7 +25,7 @@ the divergence theorem for boxes.
 
 ## Main results
 
-- `WantedExt.EarthScience.multispecies_transport_conserved_combinations`.
+- `PhyslibExt.EarthScience.multispecies_transport_conserved_combinations`.
 
 ## References
 
