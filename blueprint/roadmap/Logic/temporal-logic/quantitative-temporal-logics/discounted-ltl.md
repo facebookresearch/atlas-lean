@@ -28,6 +28,14 @@ and $[\![\pi, \varphi \oplus \psi]\!] = \tfrac{1}{2}\big([\![\pi, \varphi]\!] + 
 
 **Validity.** For a fixed set $\mathcal{D}$, whose functions occur in formulas as symbols, the *validity problem* asks, given a formula $\varphi$ over $AP$ and a threshold $v \in [0,1]$, whether $[\![\pi, \varphi]\!] > v$ for every $\pi \in (2^{AP})^\omega$; as an input, $v$ is a rational number.
 
+## Depends on
+
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Almagor, U. Boker and O. Kupferman, "Discounting in LTL", in *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2014)*, Lecture Notes in Computer Science 8413, Springer, 2014, pp. 424–439, doi:10.1007/978-3-642-54862-8_37; read as arXiv:1406.4249v2, <https://arxiv.org/abs/1406.4249v2>: Section 2 (discounting functions, syntax and semantics of discounted LTL) and the subsection "Adding the Average Operator" (the average operator and the validity problem).
