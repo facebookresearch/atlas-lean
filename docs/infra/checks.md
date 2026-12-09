@@ -56,7 +56,7 @@ counts as passed:
   `scripts/ci_scope.py` decides.
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
   when every changed path is graph data, documentation, or a Lean file of the
-  libraries or under `provenance/` (`ATLAS_TOOL_TESTS`).
+  libraries (`ATLAS_TOOL_TESTS`).
 - Pushes to `main` run every check and every test.
 
 Resolve a merge conflict before you expect a pull request's checks. A pull

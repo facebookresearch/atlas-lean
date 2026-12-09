@@ -254,8 +254,8 @@ that PRs that change only Lean library files, `scripts/taxonomy.json`,
 about 50 minutes for the build, while the tests that read such files still run:
 some check the committed taxonomy as the `build the wiki` job, the Mathlib
 layer's strict join and the Mathlib pages read it. A PR that changes only Lean
-library files those tests do not read, provenance and documentation skips them
-too: `scripts/ci_scope.py` lists the four Lean modules and the document the
+library files those tests do not read and documentation skips them too:
+`scripts/ci_scope.py` lists the four Lean modules and the document the
 tests read besides the graph's data and their own code. `lean-facts` turns a
 renamed or deleted declaration into an unlinked page rather than a failure, CI's
 `check the graph` checks the graph as committed and, on every PR and merge

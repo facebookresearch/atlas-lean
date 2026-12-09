@@ -29,15 +29,10 @@ from unittest import mock
 
 sys.dont_write_bytecode = True  # a checkout may track scripts/__pycache__ files, which these imports would rewrite
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_formal_math_sync as fms  # noqa: E402
 import remerge_bookkeeping as rb  # noqa: E402
 
-rb.load_scripts()  # as main() does once its own-code check passes
-
 SCRIPTS = Path(__file__).resolve().parent
-HEADER = {"schema_version": 2, "upstream": {"repository": fms.UPSTREAM_REPOSITORY, "commit": "0" * 40},
-          "lean_toolchain": "leanprover/lean4:v4.0.0", "roots": list(fms.ROOTS)}
-UPSTREAM = "a" * 64
+LINKS = "blueprint/links/Algebra.jsonl"
 
 # A stand-in for the repository's sync: `declarations --base REV` writes the digest of each docstring of the Lean files
 # changed since REV into scripts/wiki-sync.json, and its folder-page helpers list an item after its neighbours.
@@ -143,7 +138,7 @@ def main():
             state[name] = hashlib.sha256(doc.encode()).hexdigest()[:16]
     if (ROOT / "probe-the-child").exists():  # what this child sees, for the environment test
         import os
-        sys.path.insert(0, str(Path(__file__).resolve().parent))  # as the checker does for its own imports
+        sys.path.insert(0, str(Path(__file__).resolve().parent))  # as a script does for its own imports
         try:
             import remerge_probe  # only the merge has it
             imported = "imported"
@@ -159,6 +154,19 @@ def main():
 if __name__ == "__main__":
     main()
 '''
+# The stand-in sync importing a module of main's scripts/, as the real one imports main's other scripts: the script pins
+# that module with the sync.
+SYNC_HELPER = "WHO = 'main'\n"
+SYNC_WITH_HELPER = "import sync_helper  # noqa: F401\n" + FAKE_SYNC
+
+# A stand-in for main's card_moves.py: its check passes unless the merge holds a file named fail-the-check.
+FAKE_CARD_MOVES = '''
+import sys
+from pathlib import Path
+
+assert sys.argv[1:3] == ["check", "--base"], sys.argv
+sys.exit(1 if (Path(__file__).resolve().parent.parent / "fail-the-check").exists() else 0)
+'''
 
 
 def lean(name: str, lines: int = 24, change: dict[int, str] | None = None) -> str:
@@ -166,11 +174,21 @@ def lean(name: str, lines: int = 24, change: dict[int, str] | None = None) -> st
     body = [f"theorem {name}_{i} : {i} = {i} := rfl" for i in range(lines)]
     for number, text in (change or {}).items():
         body[number] = text
-    return fms.META + "\n" + "\n".join(body) + "\n"
+    return "\n".join(body) + "\n"
 
 
 def digest(doc: str) -> str:
     return hashlib.sha256(doc.encode()).hexdigest()[:16]
+
+
+def baseline(entries: dict[str, str]) -> str:
+    """scripts/wiki-sync.json holding these docstring digests."""
+    return json.dumps({"docstrings": dict(sorted(entries.items()))}, indent=0) + "\n"
+
+
+def link(number: int, page: str) -> str:
+    """A links file's row: an article id and its page."""
+    return json.dumps({"id": f"af_{number}", "subject": [{"uri": page}]}) + "\n"
 
 
 class Fixture:
@@ -181,10 +199,9 @@ class Fixture:
         root.mkdir()
         self.git("init", "-q", "-b", "main")
         (root / "scripts").mkdir()
-        # main's copy of the code the script itself runs (rb.own_code), as it must be where it runs from.
-        for name in ("check_formal_math_sync.py", "check_copyright.py", "remerge_bookkeeping.py",
-                     "bump/bump_branch.py"):
-            (root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
+        # main's copy of this script, as it must be where it runs from (rb.own_code_check), and another of main's
+        # scripts.
+        for name in ("check_copyright.py", "remerge_bookkeeping.py"):
             shutil.copy(SCRIPTS / name, root / "scripts" / name)
 
     def git(self, *args: str) -> str:
@@ -202,40 +219,6 @@ class Fixture:
 
     def checkout(self, branch: str, new: bool = False) -> None:
         self.git("checkout", "-q", *(["-b"] if new else []), branch)
-
-    def ledger(self, rows: list[dict], modules: set[str] = frozenset()) -> None:
-        """Write the whole ledger: these rows, those in *modules* in their module files, the others in shards."""
-        directory = self.root / fms.shard_directory(Path(fms.MANIFEST))
-        if directory.exists():
-            shutil.rmtree(directory)
-        manifest = {**HEADER, "rows": sorted(rows, key=lambda row: row["path"])}
-        for path, text in fms.manifest_documents(Path(fms.MANIFEST), manifest, set(modules)).items():
-            self.write(path.as_posix(), text)
-
-    def lean(self, path: str, text: str) -> dict:
-        """Write a Lean file and return its diverged row."""
-        self.write(path, text)
-        return self.row(path, "base change.")
-
-    def row(self, path: str, rationale: str) -> dict:
-        return {"path": path, "disposition": "diverged", "rationale": rationale, "backport": "pending",
-                "upstream_sha256": UPSTREAM,
-                "published_sha256": hashlib.sha256((self.root / path).read_bytes()).hexdigest()}
-
-    def record(self, path: str, rationale: str, backport: str = "pending") -> None:
-        """Record a divergence with the checker's own command, as a pull request does."""
-        subprocess.run([sys.executable, "scripts/check_formal_math_sync.py", "--record-divergence", path,
-                        "--rationale", rationale, "--backport", backport], cwd=self.root, check=True,
-                       capture_output=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
-
-    def merge_resolving_ours(self, other: str, message: str) -> None:
-        """Merge *other* into the current branch, taking the current branch's side of every conflict."""
-        done = subprocess.run(["git", "-C", str(self.root), "merge", "-q", "--no-ff", "-m", message, other],
-                              capture_output=True, text=True, check=False)
-        if done.returncode:
-            self.git("checkout", "--ours", "--", ".")
-            self.git("add", "-A")
-            self.git("commit", "-q", "--no-edit")
 
     def blob(self, revision: str, path: str) -> str:
         return self.git("show", f"{revision}:{path}")
@@ -276,11 +259,6 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(self.repo.git("status", "--porcelain"), "")
         self.assertEqual(len(self.repo.git("worktree", "list").splitlines()), 1)
 
-    def base_ledger(self, names: list[str], modules: set[str] = frozenset()) -> list[dict]:
-        rows = [self.repo.lean(f"MathlibExt/Algebra/{name}.lean", lean(name)) for name in names]
-        self.repo.ledger(rows, {f"MathlibExt/Algebra/{name}.lean" for name in modules})
-        return rows
-
     def assert_proof(self, report: dict) -> None:
         proof = report["proof"]
         self.assertTrue(proof["ok"], proof)
@@ -288,11 +266,26 @@ class RemergeTests(unittest.TestCase):
         self.assertLessEqual({entry["path"] for entry in proof["differences_from_merge_tree"]},
                              set(report["resolved_files"]))
         self.assertEqual(proof["conflict_markers_left"], [])
-        checker = next(entry for entry in report["checks"] if entry["name"] == "formal-math sync manifest")
-        self.assertEqual(checker["status"], "passed", checker.get("output"))
+
+    def links_conflict(self, repo: Fixture | None = None, *, base: dict[str, str] | None = None,
+                       head: dict[str, str] | None = None, main: dict[str, str] | None = None) -> tuple[str, str]:
+        """A conflict in a links file only: each side adds a row, and writes its own *base*, *head* or *main* files.
+        Returns the head and main commits."""
+        repo = repo or self.repo
+        commits = []
+        for number, (branch, files) in enumerate((("base", base), ("pr", head), ("main", main))):
+            if branch == "pr":
+                repo.checkout("pr", new=True)
+            elif branch == "main":
+                repo.checkout("main")
+            repo.write(LINKS, link(1, "a.md") + ("", link(2, "b.md"), link(3, "c.md"))[number])
+            for path, text in (files or {}).items():
+                repo.write(path, text)
+            commits.append(repo.commit(branch))
+        return commits[1], commits[2]
 
     def test_a_clean_merge_is_left_alone(self) -> None:
-        self.base_ledger(["A1", "A2"])
+        self.repo.write("MathlibExt/Algebra/A1.lean", lean("A1"))
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
         self.repo.write("MathlibExt/Algebra/New.lean", lean("New"))
@@ -307,30 +300,12 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(self.repo.git("branch", "--list", "remerge/*"), "")
         self.assert_untouched()
 
-    def test_a_shard_conflict_merges_rows_and_moves_the_heads_row_to_its_module_file(self) -> None:
-        rows = self.base_ledger(["A1", "A2", "A3", "A4"])
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        # An older pull request edits its row in place, in the legacy shard.
-        self.repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={3: "theorem pr : 1 = 1 := rfl"}))
-        rows[1] = self.repo.row("MathlibExt/Algebra/A2.lean", "base change. Also: the head's change")
-        self.repo.ledger(rows)
-        head = self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write("MathlibExt/Algebra/A3.lean", lean("A3", change={3: "theorem main : 2 = 2 := rfl"}))
-        self.repo.record("MathlibExt/Algebra/A3.lean", "base change. Also: main's change")
-        main = self.repo.commit("main")
+    def test_commit_makes_the_merge_on_a_local_branch(self) -> None:
+        head, main = self.links_conflict()
         status, report = self.run_script("--commit", "--branch", "remerge/pr")
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        self.assertEqual([entry["path"] for entry in report["conflicts"]],
-                         ["provenance/formal-math-sync.d/MathlibExt/Algebra.json"])
-        provenance = report["resolutions"]["provenance"]
-        self.assertEqual(provenance["moved_to_module_files"], ["MathlibExt/Algebra/A2.lean"])
-        self.assertEqual(provenance["rows_from_head"], ["MathlibExt/Algebra/A2.lean"])
-        self.assertEqual(provenance["rerecorded"], [])
+        self.assertEqual([entry["path"] for entry in report["conflicts"]], [LINKS])
         self.assert_proof(report)
-        self.assertEqual(report["proof"]["ledger"]["rows"], {"head": 4, "main": 4, "result": 4})
-        self.assertEqual(report["proof"]["ledger"]["dropped"], [])
         # The merge commit: on the branch, with the head and main as parents, by the environment's identity.
         commit = report["commit"]
         self.assertEqual(self.repo.git("rev-parse", "remerge/pr"), commit)
@@ -338,133 +313,36 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(self.repo.git("log", "-1", "--format=%an <%ae>|%cn", commit),
                          "Test Author <author@example.com>|Test Author")
         self.assertEqual(self.repo.git("rev-parse", f"{commit}^{{tree}}"), report["result_tree"])
-        shard = json.loads(self.repo.blob(commit, "provenance/formal-math-sync.d/MathlibExt/Algebra.json"))
-        self.assertEqual([row["path"] for row in shard["rows"]], ["MathlibExt/Algebra/A1.lean",
-                                                                  "MathlibExt/Algebra/A4.lean"])
-        moved = json.loads(self.repo.blob(commit, "provenance/formal-math-sync.d/MathlibExt/Algebra/A2.lean.json"))
-        self.assertEqual(moved["rows"], [rows[1]])
-        kept = json.loads(self.repo.blob(commit, "provenance/formal-math-sync.d/MathlibExt/Algebra/A3.lean.json"))
-        self.assertEqual(kept["rows"][0]["rationale"], "base change. Also: main's change")
+        self.assertEqual(self.repo.blob(commit, LINKS) + "\n", link(1, "a.md") + link(2, "b.md") + link(3, "c.md"))
         self.assertTrue(report["commit_message"].startswith("Merge main into pr: resolve bookkeeping conflicts"))
         self.assert_untouched()
 
-    def test_a_row_both_sides_diverged_is_recorded_again_from_the_merged_file(self) -> None:
-        self.base_ledger(["X", "Y"], modules={"X"})
-        self.repo.commit("base")
-        path = "MathlibExt/Algebra/X.lean"
-        self.repo.checkout("pr", new=True)
-        self.repo.write(path, lean("X", change={2: "theorem head_edit : 1 = 1 := rfl"}))
-        self.repo.record(path, "base change. Also: the head's change.")
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write(path, lean("X", change={20: "theorem main_edit : 2 = 2 := rfl"}))
-        self.repo.record(path, "base change. Also: main's change.")
-        self.repo.commit("main")
-        status, report = self.run_script()
-        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        self.assert_proof(report)
-        merged = lean("X", change={2: "theorem head_edit : 1 = 1 := rfl", 20: "theorem main_edit : 2 = 2 := rfl"})
-        rerecorded = report["proof"]["ledger"]["rerecorded"]
-        self.assertEqual(rerecorded, [{"path": path, "published_sha256": hashlib.sha256(merged.encode()).hexdigest(),
-                                       "matches_file": True}])
-        row = json.loads(rb.Repo(self.repo.root).run("cat-file", "blob", f"{report['result_tree']}:"
-                                                     f"provenance/formal-math-sync.d/{path}.json")[1])["rows"][0]
-        self.assertEqual(row["rationale"], "base change. Also: main's change. Also: the head's change.")
-        self.assertEqual(row["upstream_sha256"], UPSTREAM)
-        self.assertNotIn("commit", report)  # a dry run
-        self.assert_untouched()
-
-    def both_changed(self, name: str, head: tuple[dict[int, str], str, str], main: tuple[dict[int, str], str, str],
-                     extra: dict[str, tuple[str, str, str]] | None = None) -> tuple[int, dict, Fixture]:
-        """A repository where both sides record a divergence of X, each with its edit of the file, rationale and
-        backport, and each side's version of any *extra* files (by path: base, head, main)."""
-        repo = Fixture(self.temp / name)
-        if extra:
-            repo.write("scripts/sync_wiki.py", FAKE_SYNC)
-        path = "MathlibExt/Algebra/X.lean"
-        rows = [repo.lean(f"MathlibExt/Algebra/{n}.lean", lean(n)) for n in ("X", "Y")]
-        repo.ledger(rows, {path})
-        for number, (branch, side) in enumerate((("base", None), ("pr", head), ("main", main))):
-            if branch == "pr":
-                repo.checkout("pr", new=True)
-            elif branch == "main":
-                repo.checkout("main")
-            if side is not None:
-                repo.write(path, lean("X", change=side[0]))
-                repo.record(path, side[1], side[2])
-            for extra_path, texts in (extra or {}).items():
-                repo.write(extra_path, texts[number])
-            repo.commit(branch)
-        with mock.patch.object(rb, "autoform_available", return_value=True):
-            status, report = self.run_script(repo=repo)
-        return status, report, repo
-
-    def test_a_row_both_sides_changed_follows_the_bump_branch_rule(self) -> None:
-        url, other = "https://example.invalid/backport/1", "https://example.invalid/backport/2"
-        head_edit, main_edit = {2: "theorem head_edit : 1 = 1 := rfl"}, {20: "theorem main_edit : 2 = 2 := rfl"}
-        # main's backport URL is kept, as a three-way merge of the field keeps it.
-        status, report, repo = self.both_changed("url", (head_edit, "base change. Also: h.", "pending"),
-                                                 (main_edit, "base change. Also: m.", url))
-        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        self.assert_proof(report)
-        row = json.loads(repo.blob(report["result_tree"],
-                                   "provenance/formal-math-sync.d/MathlibExt/Algebra/X.lean.json"))["rows"][0]
-        self.assertEqual((row["backport"], row["rationale"]), (url, "base change. Also: m. Also: h."))
-        self.assertEqual(report["resolutions"]["provenance"]["merged_by_the_bump_rule"][0]["row"], row)
-        refused = {
-            "two URLs": ((head_edit, "base change. Also: h.", other), (main_edit, "base change. Also: m.", url),
-                         "both sides changed its 'backport'"),
-            "both rewrote": ((head_edit, "The head's account.", "pending"),
-                             (main_edit, "Main's account.", "pending"), "write one rationale"),
-            "same change": ((head_edit, "base change. Also: h.", "pending"),
-                            (head_edit, "base change. Also: m.", "pending"), "describe the same change differently"),
-        }
-        for name, (head, main, why) in refused.items():
-            with self.subTest(case=name):
-                status, report, repo = self.both_changed(name.replace(" ", "-"), head, main)
-                self.assertEqual(status, rb.EXIT_REFUSED, report.get("reason"))
-                self.assertIn(why, report["reason"])
-                self.assertNotIn("bump", report["reason"])
-                self.assertEqual(repo.git("status", "--porcelain"), "")
-
-    def test_the_proof_rejects_a_recorded_row_that_is_not_the_rules(self) -> None:
-        rules = rb.bump_rules()
-        real = rules.merge_both_changed
-
-        def different(*args):  # the rule's row with a field the checker does not record
-            row, whose, problem = real(*args)
-            return ({**row, "upstream_commit": "f" * 40} if row else row), whose, problem
-        head = ({2: "theorem head_edit : 1 = 1 := rfl"}, "base change. Also: h.", "pending")
-        main = ({20: "theorem main_edit : 2 = 2 := rfl"}, "base change. Also: m.", "pending")
-        with mock.patch.object(rules, "merge_both_changed", different):
-            status, report, _ = self.both_changed("not-the-rule", head, main)
-        self.assertEqual(status, rb.EXIT_REFUSED, report.get("reason"))
-        self.assertIn("mechanical proof failed", report["reason"])
-        self.assertEqual(report["proof"]["ledger"]["unexplained"], ["MathlibExt/Algebra/X.lean"])
-
-    def test_a_row_recorded_again_alongside_a_folder_page_or_the_baseline(self) -> None:
-        def baseline(entries: dict[str, str]) -> str:
-            return json.dumps({"docstrings": dict(sorted(entries.items()))}, indent=0) + "\n"
-        head = ({2: "theorem head_edit : 1 = 1 := rfl"}, "base change. Also: h.", "pending")
-        main = ({20: "theorem main_edit : 2 = 2 := rfl"}, "base change. Also: m.", "pending")
+    def test_a_folder_page_and_the_baseline_together(self) -> None:
+        # Each step is judged by the files it writes: the baseline's regeneration runs on the regenerated folder page.
         page = "blueprint/roadmap/Algebra/README.md"
         start = "# Algebra\n\n- [A](a.md)\n"
-        cases = {
-            "folder-page": {page: (start, start + "- [B](b.md)\n", start + "- [C](c.md)\n")},
-            "baseline": {rb.WIKI_SYNC: (baseline({"a": "0" * 16}), baseline({"a": "0" * 16, "h": "1" * 16}),
-                                        baseline({"a": "0" * 16, "m": "2" * 16}))},
-        }
-        for name, extra in cases.items():
-            with self.subTest(case=name):
-                status, report, repo = self.both_changed(name, head, main, extra)
-                self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-                self.assert_proof(report)
-                self.assertEqual(len(report["proof"]["ledger"]["rerecorded"]), 1)
-                self.assertIn("provenance/formal-math-sync.d/MathlibExt/Algebra/X.lean.json", report["resolved_files"])
-                self.assertIn(next(iter(extra)), report["resolved_files"])
+        self.repo.write("scripts/sync_wiki.py", FAKE_SYNC)
+        for number, branch in enumerate(("base", "pr", "main")):
+            if branch == "pr":
+                self.repo.checkout("pr", new=True)
+            elif branch == "main":
+                self.repo.checkout("main")
+            self.repo.write(page, start + ("", "- [B](b.md)\n", "- [C](c.md)\n")[number])
+            self.repo.write(rb.WIKI_SYNC, baseline({"a": "0" * 16, **({}, {"h": "1" * 16}, {"m": "2" * 16})[number]}))
+            self.repo.commit(branch)
+        with mock.patch.object(rb, "autoform_available", return_value=True):
+            status, report = self.run_script()
+        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
+        self.assert_proof(report)
+        self.assertEqual(sorted(report["resolved_files"]), [page, rb.WIKI_SYNC])
+        self.assertEqual(self.repo.blob(report["result_tree"], page) + "\n", start + "- [B](b.md)\n- [C](c.md)\n")
+        self.assertEqual(json.loads(self.repo.blob(report["result_tree"], rb.WIKI_SYNC))["docstrings"],
+                         {"a": "0" * 16, "m": "2" * 16})
+        self.assertEqual(report["resolutions"]["wiki_sync"]["head_changes_not_kept"], ["h"])
+        self.assert_untouched()
 
     def test_several_merge_bases_after_criss_cross_merges(self) -> None:
-        rows = self.base_ledger(["A1", "A2", "A3", "A4"])
+        self.repo.write(LINKS, link(1, "a.md"))
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
         self.repo.write("MathlibExt/Head.lean", lean("Head"))
@@ -475,160 +353,51 @@ class RemergeTests(unittest.TestCase):
         self.repo.git("merge", "-q", "--no-ff", "-m", "main merges an early head", "pr~0")
         self.repo.checkout("pr")
         self.repo.git("merge", "-q", "--no-ff", "-m", "the head merges main", "main~1")
-        self.repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={3: "theorem pr : 1 = 1 := rfl"}))
-        rows[1] = self.repo.row("MathlibExt/Algebra/A2.lean", "base change. Also: the head's change")
-        self.repo.ledger(rows)
+        self.repo.write(LINKS, link(1, "a.md") + link(2, "b.md"))
         self.repo.commit("pr 2")
         self.repo.checkout("main")
-        self.repo.write("MathlibExt/Algebra/A3.lean", lean("A3", change={3: "theorem main : 2 = 2 := rfl"}))
-        self.repo.record("MathlibExt/Algebra/A3.lean", "base change. Also: main's change")
+        self.repo.write(LINKS, link(1, "a.md") + link(3, "c.md"))
         self.repo.commit("main 2")
         status, report = self.run_script()
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
         self.assertEqual(len(report["merge_bases"]), 2)
         self.assert_proof(report)
-        self.assertEqual(report["resolutions"]["provenance"]["rows_from_head"], ["MathlibExt/Algebra/A2.lean"])
-        self.assertEqual(report["proof"]["ledger"]["rows"], {"head": 4, "main": 4, "result": 4})
-
-    def test_a_row_the_merge_bases_disagree_on_is_refused(self) -> None:
-        # Each side changes X's rationale, then each merges the other keeping its own row: the two merge bases hold
-        # different rows, the head holds one and main the other. Git would conflict; the script must not pick one.
-        rows = self.base_ledger(["A1", "X"], modules={"X"})
-        self.repo.commit("base")
-        x = "MathlibExt/Algebra/X.lean"
-        self.repo.checkout("pr", new=True)
-        self.repo.ledger([rows[0], {**rows[1], "rationale": "base change. Also: the head's note"}], {x})
-        self.repo.commit("pr 1")
-        self.repo.checkout("main")
-        self.repo.ledger([rows[0], {**rows[1], "rationale": "base change. Also: main's note"}], {x})
-        self.repo.commit("main 1")
-        self.repo.merge_resolving_ours("pr", "main merges an early head")
-        self.repo.checkout("pr")
-        self.repo.merge_resolving_ours("main~1", "the head merges main")
-        status, report = self.run_script()
-        self.assertEqual(status, rb.EXIT_REFUSED, report.get("reason"))
-        self.assertEqual(len(report["merge_bases"]), 2)
-        self.assertIn("merge bases disagree", report["reason"])
-        self.assert_untouched()
+        self.assertEqual(self.repo.blob(report["result_tree"], LINKS) + "\n",
+                         link(1, "a.md") + link(2, "b.md") + link(3, "c.md"))
 
     def test_no_bytecode_is_written_even_where_a_checkout_tracks_it(self) -> None:
-        # The repository tracks a compiled check_copyright under scripts/__pycache__ (main did): recording a row again
-        # imports it in the worktree, and must not rewrite it, which would be a change outside the resolved files.
+        # The repository tracks a compiled sync under scripts/__pycache__ (main once tracked such files): running main's
+        # sync on the worktree must not rewrite it, which would be a change outside the resolved files.
         os.environ.pop("PYTHONDONTWRITEBYTECODE", None)
-        self.repo.write(f"scripts/__pycache__/check_copyright.{sys.implementation.cache_tag}.pyc", "stale")
-        self.base_ledger(["X", "Y"], modules={"X"})
-        self.repo.commit("base")
-        path = "MathlibExt/Algebra/X.lean"
-        self.repo.checkout("pr", new=True)
-        self.repo.write(path, lean("X", change={2: "theorem head_edit : 1 = 1 := rfl"}))
-        self.repo.record(path, "base change. Also: the head's change.")
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write(path, lean("X", change={20: "theorem main_edit : 2 = 2 := rfl"}))
-        self.repo.record(path, "base change. Also: main's change.")
-        self.repo.commit("main")
-        status, report = self.run_script()
+        self.repo.write(f"scripts/__pycache__/sync_wiki.{sys.implementation.cache_tag}.pyc", "stale")
+        self.repo.write("scripts/sync_wiki.py", FAKE_SYNC)
+        for number, branch in enumerate(("base", "pr", "main")):
+            if branch == "pr":
+                self.repo.checkout("pr", new=True)
+            elif branch == "main":
+                self.repo.checkout("main")
+            self.repo.write(rb.WIKI_SYNC, baseline({"a": "0" * 16, **({}, {"h": "1" * 16}, {"m": "2" * 16})[number]}))
+            self.repo.commit(branch)
+        with mock.patch.object(rb, "autoform_available", return_value=True):
+            status, report = self.run_script()
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
         self.assert_proof(report)
-        self.assertEqual(len(report["proof"]["ledger"]["rerecorded"]), 1)
+        self.assertEqual(report["resolved_files"], [rb.WIKI_SYNC])
         self.assert_untouched()
         # Nor does running the script write any in the checkout it runs from.
         copy = self.temp / "copy" / "scripts"
         copy.mkdir(parents=True)
-        for name in ("remerge_bookkeeping.py", "check_formal_math_sync.py", "check_copyright.py"):
-            shutil.copy(SCRIPTS / name, copy / name)
+        shutil.copy(SCRIPTS / "remerge_bookkeeping.py", copy / "remerge_bookkeeping.py")
         done = subprocess.run([sys.executable, str(copy / "remerge_bookkeeping.py"), "--help"], capture_output=True,
                               text=True, check=False)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertFalse((copy / "__pycache__").exists())
-
-    def test_a_shard_main_emptied_takes_the_heads_edit_in_its_module_file(self) -> None:
-        # Four rows, so that Git sees no module file as a rename of the shard (a one-row shard may be).
-        rows = self.base_ledger(["A1", "A2", "A3", "A4"])
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Algebra/A1.lean", lean("A1", change={5: "theorem pr : 1 = 1 := rfl"}))
-        head_row = self.repo.row("MathlibExt/Algebra/A1.lean", "base change. Also: the head's change")
-        self.repo.ledger([head_row, *rows[1:]])
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        # A conversion on main moves every row of the shard, unchanged, to its module file: the shard goes.
-        self.repo.ledger(rows, {row["path"] for row in rows})
-        self.repo.commit("main")
-        shard = "provenance/formal-math-sync.d/MathlibExt/Algebra.json"
-        status, report = self.run_script()
-        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        self.assertEqual([(entry["path"], sorted(entry["stages"])) for entry in report["conflicts"]],
-                         [(shard, ["1", "2"])])
-        self.assert_proof(report)
-        tree = report["result_tree"]
-        self.assertEqual(self.repo.git("ls-tree", "--name-only", tree, shard), "")
-        module = json.loads(self.repo.blob(tree, "provenance/formal-math-sync.d/MathlibExt/Algebra/A1.lean.json"))
-        self.assertEqual(module["rows"], [head_row])
-        self.assertIn("provenance/formal-math-sync.d/MathlibExt/Algebra/A1.lean.json", report["resolved_files"])
-        self.assertEqual(report["proof"]["ledger"]["rows"]["result"], 4)
-
-    def test_a_small_shard_main_emptied_is_merged_by_rows_whatever_git_calls_a_rename(self) -> None:
-        # With two rows, Git reads the shard's deletion and a module file's creation as a rename, and moves the head's
-        # edit of the shard into that module file: the merge by rows does not depend on what Git calls a rename.
-        rows = self.base_ledger(["A1", "A2"])
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={5: "theorem pr : 1 = 1 := rfl"}))
-        head_row = self.repo.row("MathlibExt/Algebra/A2.lean", "base change. Also: the head's change")
-        self.repo.ledger([rows[0], head_row])
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.ledger(rows, {row["path"] for row in rows})
-        self.repo.commit("main")
-        status, report = self.run_script()
-        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        self.assert_proof(report)
-        tree = report["result_tree"]
-        files = self.repo.git("ls-tree", "-r", "--name-only", tree, "provenance/formal-math-sync.d").split("\n")
-        self.assertEqual(files, ["provenance/formal-math-sync.d/MathlibExt/Algebra/A1.lean.json",
-                                 "provenance/formal-math-sync.d/MathlibExt/Algebra/A2.lean.json"])
-        for row in (rows[0], head_row):
-            module = json.loads(self.repo.blob(tree, f"provenance/formal-math-sync.d/{row['path']}.json"))
-            self.assertEqual(module["rows"], [row])
-
-    def test_a_row_only_the_head_keeps_is_recorded_again_or_retired_to_match_the_merged_file(self) -> None:
-        # Main lost the rows of X and Y (as a merge of a stacked branch can lose them), changed X and deleted Y. The
-        # head keeps both rows unchanged: the merge keeps them too, recorded again from the merged X, and Y retired.
-        rows = self.base_ledger(["A1", "A2", "A3", "A4", "X", "Y"])
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Algebra/A4.lean", lean("A4", change={3: "theorem pr : 1 = 1 := rfl"}))
-        rows[3] = self.repo.row("MathlibExt/Algebra/A4.lean", "base change. Also: the head's change")
-        self.repo.ledger(rows)
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write("MathlibExt/Algebra/X.lean", lean("X", change={7: "theorem main : 2 = 2 := rfl"}))
-        (self.repo.root / "MathlibExt/Algebra/Y.lean").unlink()
-        self.repo.ledger(rows[:4])
-        self.repo.commit("main")
-        status, report = self.run_script()
-        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
-        self.assert_proof(report)
-        provenance = report["resolutions"]["provenance"]
-        self.assertEqual(provenance["recorded_again_from_the_merged_file"], ["MathlibExt/Algebra/X.lean"])
-        self.assertEqual(provenance["retired_as_the_merge_removed_the_file"], ["MathlibExt/Algebra/Y.lean"])
-        tree = report["result_tree"]
-        x = json.loads(self.repo.blob(tree, "provenance/formal-math-sync.d/MathlibExt/Algebra/X.lean.json"))["rows"][0]
-        merged = lean("X", change={7: "theorem main : 2 = 2 := rfl"})
-        self.assertEqual(x["published_sha256"], hashlib.sha256(merged.encode()).hexdigest())
-        self.assertEqual(x["rationale"], "base change. Also: recorded again from the merged file after merging main.")
-        y = json.loads(self.repo.blob(tree, "provenance/formal-math-sync.d/MathlibExt/Algebra/Y.lean.json"))["rows"][0]
-        self.assertEqual((y["disposition"], y["published_sha256"]), ("retired", rows[5]["published_sha256"]))
-        self.assertEqual(y["line_fingerprint"], fms.line_fingerprint(lean("Y")))
-        self.assertEqual(report["proof"]["ledger"]["rows"], {"head": 6, "main": 4, "result": 6})
 
     def test_links_rows_merge_by_article_id_in_page_order(self) -> None:
         def row(page: str, number: int) -> str:
             return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/{page}"}],
                                "id": f"af_{number:024x}"})
         path = "blueprint/links/Algebra.jsonl"
-        self.base_ledger(["A1"])
         self.repo.write(path, row("README.md", 1) + "\n" + row("a.md", 2) + "\n" + row("d.md", 5) + "\n")
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -652,7 +421,6 @@ class RemergeTests(unittest.TestCase):
             return json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/{page}"}],
                                "id": f"af_{number:024x}"})
         path = "blueprint/links/Algebra.jsonl"
-        self.base_ledger(["A1"])
         self.repo.write(path, "\n".join([row("a.md", 1), row("c.md", 3), row("e.md", 5)]) + "\n")
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -670,7 +438,6 @@ class RemergeTests(unittest.TestCase):
 
     def test_links_rows_both_sides_changed_are_refused(self) -> None:
         path = "blueprint/links/Algebra.jsonl"
-        self.base_ledger(["A1"])
         self.repo.write(path, '{"id": "af_1", "subject": [{"uri": "../roadmap/Algebra/a.md"}]}\n')
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -691,7 +458,6 @@ class RemergeTests(unittest.TestCase):
             return ("{\n" + ' "schema": "atlas-wiki-taxonomy/v1",\n "regions": {"R": ["Algebra"]},\n'
                     ' "placements": {\n' + ",\n".join(entries) + "\n },\n"
                     ' "mathlib_exclusions": {\n' + ",\n".join(excluded) + "\n }\n}\n")
-        self.base_ledger(["A1"])
         self.repo.write(rb.TAXONOMY, taxonomy(["A", "D"], ["X"]))
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -709,19 +475,16 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual((stats["entries"]["result"], stats["head_added"]), (4, 1))
 
     def test_the_docstring_baseline_is_regenerated_by_the_merged_trees_sync(self) -> None:
-        def baseline(entries: dict[str, str]) -> str:
-            return json.dumps({"docstrings": dict(sorted(entries.items()))}, indent=0) + "\n"
-        self.base_ledger(["A1"])
         self.repo.write("scripts/sync_wiki.py", FAKE_SYNC)
         self.repo.write(rb.WIKI_SYNC, baseline({"a": "0" * 16, "z": "1" * 16}))
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Foo.lean", fms.META + "\n/-- Foo holds. -/\ntheorem foo : True := trivial\n")
+        self.repo.write("MathlibExt/Foo.lean", "/-- Foo holds. -/\ntheorem foo : True := trivial\n")
         # A stale digest, as an older head may carry: the regeneration, not the head, decides the entry.
         self.repo.write(rb.WIKI_SYNC, baseline({"a": "0" * 16, "foo": "f" * 16, "z": "1" * 16}))
         self.repo.commit("pr")
         self.repo.checkout("main")
-        self.repo.write("MathlibExt/Bar.lean", fms.META + "\n/-- Bar holds. -/\ntheorem bar : True := trivial\n")
+        self.repo.write("MathlibExt/Bar.lean", "/-- Bar holds. -/\ntheorem bar : True := trivial\n")
         self.repo.write(rb.WIKI_SYNC, baseline({"a": "0" * 16, "bar": digest("Bar holds."), "z": "1" * 16}))
         self.repo.commit("main")
         with mock.patch.object(rb, "autoform_available", return_value=False):
@@ -740,11 +503,9 @@ class RemergeTests(unittest.TestCase):
         self.assert_untouched()
 
     def test_children_get_a_scrubbed_environment_and_none_of_the_merges_code(self) -> None:
-        def baseline(entries: dict[str, str]) -> str:
-            return json.dumps({"docstrings": dict(sorted(entries.items()))}, indent=0) + "\n"
-        self.base_ledger(["A1"])
         self.repo.git("config", "credential.helper", "store")
-        self.repo.write("scripts/sync_wiki.py", FAKE_SYNC)
+        self.repo.write("scripts/sync_wiki.py", SYNC_WITH_HELPER)
+        self.repo.write("scripts/sync_helper.py", SYNC_HELPER)
         self.repo.write("probe-the-child", "")
         self.repo.write(rb.WIKI_SYNC, baseline({"a": "0" * 16}))
         self.repo.commit("base")
@@ -774,7 +535,7 @@ class RemergeTests(unittest.TestCase):
         self.assertFalse(marker.exists())  # the children's git is never the head's ./git
         self.assertEqual(report["pinned"]["files"], {
             path: self.repo.git("rev-parse", f"main:{path}")
-            for path in ("scripts/check_copyright.py", "scripts/check_formal_math_sync.py", "scripts/sync_wiki.py")})
+            for path in ("scripts/sync_helper.py", "scripts/sync_wiki.py")})
 
     def test_no_filter_lfs_or_hook_of_the_system_or_the_repository_runs(self) -> None:
         # main's own attributes name filters that the system's and the repository's configuration define, and the
@@ -789,7 +550,6 @@ class RemergeTests(unittest.TestCase):
                           '\trequired = true\n[filter "lfs"]\n'
                           f'\tsmudge = {spy} lfs-smudge\n\tclean = {spy} lfs-clean\n\trequired = true\n')
         path = "blueprint/links/Algebra.jsonl"
-        self.base_ledger(["A1"])
         self.repo.write(".gitattributes", "blueprint/links/*.jsonl filter=spylocal\n*.txt filter=spysystem\n"
                                           "*.bin filter=lfs\n*.md filter=spyglobal\n*.cfg filter=spyworktree\n")
         self.repo.write("settings.cfg", "settings\n")
@@ -840,22 +600,8 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(self.repo.blob(report["result_tree"], path).count("af_"), 3)
         self.assertEqual(self.repo.blob(report["result_tree"], "notes.txt"), "notes")
 
-    def links_conflict(self) -> None:
-        """A conflict in a links file only: each side adds a row."""
-        path = "blueprint/links/Algebra.jsonl"
-        first = '{"id": "af_1", "subject": [{"uri": "a.md"}]}\n'
-        self.base_ledger(["A1"])
-        self.repo.write(path, first)
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write(path, first + '{"id": "af_2", "subject": [{"uri": "b.md"}]}\n')
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write(path, first + '{"id": "af_3", "subject": [{"uri": "c.md"}]}\n')
-        self.repo.commit("main")
-
     def test_a_run_from_a_checkout_whose_scripts_are_not_mains_is_refused(self) -> None:
-        self.links_conflict()
+        self.links_conflict(base={"scripts/tools/helper.py": SYNC_HELPER})  # main's scripts/ has a folder too
         status, report = self.run_script()
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
         own = report["own_code"]
@@ -864,19 +610,20 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual((own["differing"], own["extra"], own["ignored_bytecode"]), ([], [], []))
         scripts = self.repo.root / "scripts"
         cases = {
-            "a changed file": (lambda: (scripts / "bump" / "bump_branch.py").write_text("raise SystemExit\n"),
-                               "scripts/bump/bump_branch.py"),
+            "a changed file": (lambda: (scripts / "tools" / "helper.py").write_text("raise SystemExit\n"),
+                               "scripts/tools/helper.py"),
             "a missing file": (lambda: (scripts / "check_copyright.py").unlink(), "scripts/check_copyright.py"),
             "an extra module": (lambda: (scripts / "random.py").write_text("x = 1\n"), "scripts/random.py"),
-            "an extra file in a folder": (lambda: (scripts / "bump" / "x.so").write_bytes(b"\0"), "scripts/bump/x.so"),
+            "an extra file in a folder": (lambda: (scripts / "tools" / "x.so").write_bytes(b"\0"),
+                                          "scripts/tools/x.so"),
             "a tracked file of a __pycache__ folder": (lambda: self.track(scripts / "__pycache__" / "x.pyc"),
                                                         "scripts/__pycache__/x.pyc"),
         }
         for name, (change, path) in cases.items():
             with self.subTest(case=name):
                 change()
-                # Refused before anything of that checkout is imported, and before Git merges anything.
-                with mock.patch.object(rb, "load_scripts", side_effect=AssertionError("imported")):
+                # Refused before anything else, and before Git merges anything.
+                with mock.patch.object(rb, "resolve", side_effect=AssertionError("resolved")):
                     status, report = self.run_script()
                 self.assertEqual(status, rb.EXIT_REFUSED, report.get("reason"))
                 self.assertEqual(report["refused_paths"], [path])
@@ -904,12 +651,11 @@ class RemergeTests(unittest.TestCase):
     def test_the_heads_code_never_runs_in_this_process(self) -> None:
         # Run as an operator would, from the fixture's own checkout, which a pull request's branch (or a stale
         # checkout) could make hold: a module named like a standard one, which a standard module would import in its
-        # place (scripts/ is first on the import path of `python3 scripts/...`); a module named like one this script
-        # imports when it is loaded; and cached bytecode that Python would load in place of a module's source,
-        # tracked or not.
+        # place (scripts/ is first on the import path of `python3 scripts/...`), and cached bytecode that Python would
+        # load in place of a module's source, tracked or not.
         self.links_conflict()
         marker = self.temp / "ran"
-        attack = f"import pathlib\npathlib.Path({str(marker)!r}).write_text(__name__)\nMETA = ''\n"
+        attack = f"import pathlib\npathlib.Path({str(marker)!r}).write_text(__name__)\n"
         scripts = self.repo.root / "scripts"
         source = self.temp / "check_copyright.py"
         source.write_text(attack)
@@ -952,23 +698,9 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(status, "resolved", report.get("reason"))
         self.assertEqual(report["own_code"]["ignored_bytecode"], [cached])
 
-    def test_loading_this_scripts_code_leaves_its_folder_off_the_import_path(self) -> None:
-        saved = {name: sys.modules.pop(name) for name in ("check_formal_math_sync", "remerge_bump_rules")
-                 if name in sys.modules}
-        def on_the_path() -> bool:
-            return os.path.realpath(SCRIPTS) in [os.path.realpath(entry or os.curdir) for entry in sys.path]
-        try:
-            rb.load_scripts()
-            self.assertFalse(on_the_path())  # the checker puts it there
-            rb.bump_rules()
-            self.assertFalse(on_the_path())  # and so does bump_branch.py
-        finally:
-            sys.modules.update(saved)
-            rb.load_scripts()
-
     def test_a_head_that_changes_what_the_script_runs_is_refused(self) -> None:
-        for path, text in (("scripts/check_copyright.py", "\nprint('the head runs')\n"),
-                           ("scripts/check_formal_math_sync.py", "\nraise SystemExit(0)\n"),
+        for path, text in (("scripts/sync_wiki.py", "\nraise SystemExit(0)\n"),
+                           ("scripts/sync_helper.py", "\nprint('the head runs')\n"),
                            ("website/mkdocs.yml", "markdown_extensions:\n  - toc\n"),
                            (".gitattributes", "*.lean filter=lfs diff=lfs merge=lfs -text\n"),
                            ("MathlibExt/.gitattributes", "*.lean filter=lfs\n"),
@@ -976,19 +708,9 @@ class RemergeTests(unittest.TestCase):
                            (".gitmodules", "[submodule \"x\"]\n\tpath = x\n\turl = https://example.invalid/x\n")):
             with self.subTest(path=path):
                 repo = Fixture(self.temp / path.replace("/", "-"))
-                repo.write("website/mkdocs.yml", "site_name: test\n")
-                rows = [repo.lean(f"MathlibExt/Algebra/{name}.lean", lean(name)) for name in ("A1", "A2", "A3")]
-                repo.ledger(rows)
-                repo.commit("base")
-                repo.checkout("pr", new=True)
-                repo.write("MathlibExt/Algebra/A1.lean", lean("A1", change={5: "theorem pr : 1 = 1 := rfl"}))
-                repo.ledger([repo.row("MathlibExt/Algebra/A1.lean", "head"), *rows[1:]])
-                repo.write(path, ((repo.root / path).read_text() if (repo.root / path).exists() else "") + text)
-                repo.commit("pr")
-                repo.checkout("main")
-                repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={5: "theorem main : 2 = 2 := rfl"}))
-                repo.ledger([rows[0], repo.row("MathlibExt/Algebra/A2.lean", "main"), rows[2]])
-                repo.commit("main")
+                main_files = {"website/mkdocs.yml": "site_name: test\n", "scripts/sync_wiki.py": SYNC_WITH_HELPER,
+                              "scripts/sync_helper.py": SYNC_HELPER}
+                self.links_conflict(repo, base=main_files, head={path: main_files.get(path, "") + text})
                 status, report = self.run_script(repo=repo)
                 self.assertEqual(status, rb.EXIT_REFUSED, report.get("reason"))
                 self.assertEqual(report["refused_paths"], [path])
@@ -998,7 +720,6 @@ class RemergeTests(unittest.TestCase):
 
     def test_a_folder_page_lists_the_heads_items_again_with_the_merged_trees_sync(self) -> None:
         page = "blueprint/roadmap/Algebra/README.md"
-        self.base_ledger(["A1"])
         self.repo.write("scripts/sync_wiki.py", FAKE_SYNC)
         self.repo.write(page, "# Algebra\n\nIntro.\n\n- [A](a.md)\n- [D](d.md)\n")
         self.repo.commit("base")
@@ -1031,7 +752,6 @@ class RemergeTests(unittest.TestCase):
             shutil.copy(SCRIPTS.parent / "website" / "mkdocs.yml", repo.root / "website" / "mkdocs.yml")
         else:
             repo.write("scripts/sync_wiki.py", FAKE_SYNC)
-        repo.ledger([repo.lean("MathlibExt/Algebra/A1.lean", lean("A1"))])
         versions = pages or {"README.md": (base, head, main)}
         for number, branch in enumerate(("base", "pr", "main")):
             if branch == "pr":
@@ -1172,7 +892,6 @@ class RemergeTests(unittest.TestCase):
 
     def test_a_folder_page_hunk_with_prose_is_refused(self) -> None:
         page = "blueprint/roadmap/Algebra/README.md"
-        self.base_ledger(["A1"])
         self.repo.write(page, "# Algebra\n\n- [A](a.md)\n")
         self.repo.commit("base")
         self.repo.checkout("pr", new=True)
@@ -1188,45 +907,23 @@ class RemergeTests(unittest.TestCase):
         self.assert_untouched()
 
     def test_a_lean_conflict_is_refused_and_leaves_everything_as_it_was(self) -> None:
-        rows = self.base_ledger(["A1", "A2"])
-        self.repo.write("MathlibExt/Plain.lean", lean("Plain"))
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Plain.lean", lean("Plain", change={4: "theorem pr : 1 = 1 := rfl"}))
-        self.repo.write("MathlibExt/Algebra/A1.lean", lean("A1", change={5: "theorem pr : 1 = 1 := rfl"}))
-        self.repo.ledger([self.repo.row("MathlibExt/Algebra/A1.lean", "head"), rows[1]])
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write("MathlibExt/Plain.lean", lean("Plain", change={4: "theorem main : 2 = 2 := rfl"}))
-        self.repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={5: "theorem main : 2 = 2 := rfl"}))
-        self.repo.ledger([rows[0], self.repo.row("MathlibExt/Algebra/A2.lean", "main")])
-        self.repo.commit("main")
+        plain = "MathlibExt/Plain.lean"
+        self.links_conflict(base={plain: lean("Plain")},
+                            head={plain: lean("Plain", change={4: "theorem pr : 1 = 1 := rfl"})},
+                            main={plain: lean("Plain", change={4: "theorem main : 2 = 2 := rfl"})})
         before = self.repo.git("for-each-ref")
         status, report = self.run_script("--commit")
         self.assertEqual(status, rb.EXIT_REFUSED)
         self.assertEqual(report["status"], "refused")
-        self.assertEqual(report["refused_paths"], ["MathlibExt/Plain.lean"])
+        self.assertEqual(report["refused_paths"], [plain])
         self.assertEqual({entry["path"]: entry["kind"] for entry in report["conflicts"]},
-                         {"MathlibExt/Plain.lean": "not bookkeeping",
-                          "provenance/formal-math-sync.d/MathlibExt/Algebra.json": "provenance"})
+                         {plain: "not bookkeeping", LINKS: "links"})
         self.assertEqual(self.repo.git("for-each-ref"), before)
         self.assert_untouched()
 
     def test_the_proof_names_every_difference_from_gits_merge(self) -> None:
-        rows = self.base_ledger(["A1", "A2", "A3"])
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Algebra/A1.lean", lean("A1", change={5: "theorem pr : 1 = 1 := rfl"}))
-        self.repo.ledger([self.repo.row("MathlibExt/Algebra/A1.lean", "head"), *rows[1:]])
-        self.repo.write("MathlibExt/Algebra/Fresh.lean", lean("Fresh"))  # merges cleanly; must stay as merged
-        self.repo.record("MathlibExt/Algebra/Fresh.lean", "a row only the head has")
-        head = self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={5: "theorem main : 2 = 2 := rfl"}))
-        self.repo.ledger([rows[0], self.repo.row("MathlibExt/Algebra/A2.lean", "main"), rows[2]])
-        self.repo.write("MathlibExt/Algebra/Later.lean", lean("Later"))
-        self.repo.record("MathlibExt/Algebra/Later.lean", "a row only main has")
-        main = self.repo.commit("main")
+        fresh, later = "MathlibExt/Algebra/Fresh.lean", "MathlibExt/Algebra/Later.lean"  # merge cleanly; stay as merged
+        head, main = self.links_conflict(head={fresh: lean("Fresh")}, main={later: lean("Later")})
         status, report = self.run_script("--json")
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
         self.assert_proof(report)
@@ -1238,15 +935,29 @@ class RemergeTests(unittest.TestCase):
         self.assertEqual(proof["merge_tree"], merged)
         self.assertEqual(self.repo.git("diff-tree", "-r", "--name-only", merged, proof["result_tree"]).split("\n"),
                          [entry["path"] for entry in proof["differences_from_merge_tree"]])
-        self.assertEqual(sorted(report["resolved_files"]), [
-            "provenance/formal-math-sync.d/MathlibExt/Algebra.json",
-            "provenance/formal-math-sync.d/MathlibExt/Algebra/A1.lean.json"])
-        self.assertEqual(self.repo.git("rev-parse", f"{proof['result_tree']}:MathlibExt/Algebra/Fresh.lean"),
-                         self.repo.git("rev-parse", f"{head}:MathlibExt/Algebra/Fresh.lean"))
-        self.assertEqual(proof["ledger"]["rows"], {"head": 4, "main": 4, "result": 5})
-        self.assertEqual(proof["ledger"]["dropped"], [])
+        self.assertEqual(report["resolved_files"], [LINKS])
+        for path, side in ((fresh, head), (later, main)):
+            self.assertEqual(self.repo.git("rev-parse", f"{proof['result_tree']}:{path}"),
+                             self.repo.git("rev-parse", f"{side}:{path}"))
         build = next(entry for entry in report["checks"] if entry["name"] == "build")
         self.assertEqual(build["status"], "skipped")
+
+    def test_mains_checks_run_on_the_merge_and_a_failed_one_commits_nothing(self) -> None:
+        self.links_conflict(base={"scripts/card_moves.py": FAKE_CARD_MOVES})
+        status, report = self.run_script("--commit")
+        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
+        check = next(entry for entry in report["checks"] if entry["name"] == "graph: move ledger")
+        self.assertEqual(check["status"], "passed", check.get("output"))
+        self.assertIn("scripts/card_moves.py", report["pinned"]["files"])
+        repo = Fixture(self.temp / "failing")
+        self.links_conflict(repo, base={"scripts/card_moves.py": FAKE_CARD_MOVES}, head={"fail-the-check": ""})
+        status, report = self.run_script("--commit", repo=repo)
+        self.assertEqual(status, rb.EXIT_CHECKS, report.get("reason"))
+        self.assertEqual(report["status"], "checks-failed")
+        self.assertIn("graph: move ledger", report["reason"])
+        self.assertNotIn("commit", report)
+        self.assertEqual(repo.git("branch", "--list", "remerge/*"), "")
+        self.assertEqual(repo.git("status", "--porcelain"), "")
 
     def test_the_proof_catches_a_change_outside_the_resolved_files(self) -> None:
         links = "blueprint/links/Algebra.jsonl"
@@ -1254,36 +965,24 @@ class RemergeTests(unittest.TestCase):
         repo = mock.Mock()
         repo.entries.return_value = {}
         repo.run.return_value = (0, f"M\0{links}\0".encode())
-        found = rb.proof(repo, {"resolved_files": [links], "resolutions": {}}, merge, "t1", "h", "m", {}, set(),
-                         {"links": [links]})
+        found = rb.proof(repo, {"resolved_files": [links], "resolutions": {}}, merge, "t1", {"links": [links]})
         self.assertTrue(found["ok"], found)
         repo.run.return_value = (0, f"M\0{links}\0M\0b.lean\0".encode())
-        found = rb.proof(repo, {"resolved_files": [links], "resolutions": {}}, merge, "t1", "h", "m", {}, set(),
-                         {"links": [links]})
+        found = rb.proof(repo, {"resolved_files": [links], "resolutions": {}}, merge, "t1", {"links": [links]})
         self.assertFalse(found["ok"])
         self.assertEqual(found["outside_resolved_files"], ["b.lean"])
         # A resolved file must be a bookkeeping file, whatever the list of resolved files says.
-        found = rb.proof(repo, {"resolved_files": [links, "b.lean"], "resolutions": {}}, merge, "t1", "h", "m", {},
-                         set(), {"links": [links]})
+        found = rb.proof(repo, {"resolved_files": [links, "b.lean"], "resolutions": {}}, merge, "t1",
+                         {"links": [links]})
         self.assertFalse(found["ok"])
         self.assertEqual(found["resolved_files_not_bookkeeping"], ["b.lean"])
 
     def test_a_refusal_while_proving_is_reported_as_a_refusal(self) -> None:
-        rows = self.base_ledger(["A1", "A2", "A3", "A4"])
-        self.repo.commit("base")
-        self.repo.checkout("pr", new=True)
-        self.repo.write("MathlibExt/Algebra/A2.lean", lean("A2", change={3: "theorem pr : 1 = 1 := rfl"}))
-        rows[1] = self.repo.row("MathlibExt/Algebra/A2.lean", "base change. Also: the head's change")
-        self.repo.ledger(rows)
-        self.repo.commit("pr")
-        self.repo.checkout("main")
-        self.repo.write("MathlibExt/Algebra/A3.lean", lean("A3", change={3: "theorem main : 2 = 2 := rfl"}))
-        self.repo.record("MathlibExt/Algebra/A3.lean", "base change. Also: main's change")
-        self.repo.commit("main")
-        with mock.patch.object(rb, "ledger_proof", side_effect=rb.Refusal("cannot read the ledger")):
+        self.links_conflict()
+        with mock.patch.object(rb, "proof", side_effect=rb.Refusal("cannot prove it")):
             status, report = self.run_script()
         self.assertEqual(status, rb.EXIT_REFUSED)
-        self.assertEqual((report["status"], report["reason"]), ("refused", "cannot read the ledger"))
+        self.assertEqual((report["status"], report["reason"]), ("refused", "cannot prove it"))
         self.assert_untouched()
 
 
@@ -1374,13 +1073,25 @@ class UnitTests(unittest.TestCase):
                 finder.find_spec("linked", [str(worktree / "scripts")])
             self.assertIsNone(finder.find_spec("json"))
 
+    def test_blobs_come_from_one_batch_and_anything_but_a_blob_is_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            subprocess.run(["git", "init", "-q", temp], check=True)
+            repo = rb.Repo(Path(temp))
+            one, two, empty = (repo.hash_blob(data) for data in (b"one\n", b"two\nlines\0\n", b""))
+            self.assertEqual(repo.blobs([one, two, empty, one]), [b"one\n", b"two\nlines\0\n", b"", b"one\n"])
+            self.assertEqual(repo.blobs([]), [])
+            tree = repo.text("write-tree")  # the empty tree: an object, but not a blob
+            for oids in ([one, "0" * 40], [tree]):
+                with self.subTest(oids=oids), self.assertRaises(rb.GitError):
+                    repo.blobs(oids)
+
     def test_kinds(self) -> None:
-        self.assertEqual(rb.kind_of("provenance/formal-math-sync.d/MathlibExt/Algebra.json"), "provenance")
-        self.assertEqual(rb.kind_of("provenance/formal-math-sync.d/MathlibExt/Algebra/X.lean.json"), "provenance")
         self.assertEqual(rb.kind_of("blueprint/links/Algebra.jsonl"), "links")
+        self.assertEqual(rb.kind_of("scripts/taxonomy.json"), "taxonomy")
+        self.assertEqual(rb.kind_of("scripts/wiki-sync.json"), "wiki-sync")
         self.assertEqual(rb.kind_of("blueprint/roadmap/Algebra/rings/README.md"), "folder-page")
         for path in ("MathlibExt/Algebra/X.lean", "blueprint/roadmap/Algebra/page.md", "blueprint/coverage/README.md",
-                     "provenance/functional-analysis/source-revisions.json", "scripts/check.sh"):
+                     "scripts/check.sh"):
             with self.subTest(path=path):
                 self.assertIsNone(rb.kind_of(path))
 

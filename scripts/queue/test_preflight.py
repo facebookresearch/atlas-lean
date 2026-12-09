@@ -5,7 +5,6 @@
 """
 from __future__ import annotations
 
-import ast
 import contextlib
 import copy
 import datetime as dt
@@ -729,57 +728,45 @@ class CheckCodeTests(unittest.TestCase):
                      "scripts/queue/fixtures/preflight/github_6650.json", "tools/lint", "v1/Atlas/targets.yaml",
                      "blueprint/records/Ledger.json", "config/checks.list", "Makefile",
                      "website/hooks/card_pages.py",
-                     "provenance/sync.py", "blueprint/roadmap/run.sh", "provenance/check.awk", "scripts/card-moves.d/0002",
-                     "blueprint/links/rules.cfg", "provenance/limits.txt", "provenance/record.schema.json",
-                     "blueprint/links/schema.json", "provenance/limits.json", "blueprint/links/_defaults.json",
-                     "blueprint/atlas.json", "blueprint/priorities.json",  # settings that scripts read
-                     "provenance/formal-math-sync.d/policy.json", "provenance/formal-math-sync.d/PhyslibExt.json",
-                     "provenance/formal-math-sync.d/Domains/A.json",  # no shard the sync writes
-                     "provenance/formal-math-sync.d/MathlibExt/A/policy.json",  # nor a deeper file but a module file
-                     "provenance/formal-math-sync.d/PhyslibExt/A/X.lean.json"):  # nor one outside the sync's libraries
+                     "blueprint/roadmap/run.sh", "scripts/card-moves.d/0002", "scripts/card-moves.d/limits.json",
+                     "blueprint/links/rules.cfg", "blueprint/links/schema.json", "blueprint/links/_defaults.json",
+                     "blueprint/atlas.json", "blueprint/priorities.json"):  # settings that scripts read
             self.assertTrue(preflight.is_check_code(path), path)  # unlisted, or code by its kind wherever it is
         self.assertTrue(preflight.is_check_code("scripts/taxonomy.json", "100755"))  # runs, whatever its name
-        for path in ("provenance/.gitattributes", "blueprint/roadmap/.gitattributes", "blueprint/links/.gitignore"):
+        for path in ("blueprint/roadmap/.gitattributes", "blueprint/links/.gitignore"):
             self.assertTrue(preflight.is_check_code(path), path)  # git's own configuration, wherever it is
         self.assertTrue(preflight.is_check_code("lakefile.lean"))  # Lake's configuration, though written in Lean
         for mode in ("120000", "160000", "100755"):  # a link, a submodule, an executable: no regular file
-            self.assertTrue(preflight.is_check_code("provenance/policy", mode), mode)
-        self.assertFalse(preflight.is_check_code("provenance/formal-math-sync.d/MathlibExt/x.json", "100644"))  # a regular record
+            self.assertTrue(preflight.is_check_code("blueprint/links/x.jsonl", mode), mode)
+        self.assertFalse(preflight.is_check_code("blueprint/links/x.jsonl", "100644"))  # a regular record
         for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
-                     "provenance/formal-math-sync.json", "provenance/formal-math-sync.d/MathlibExt/Analysis.json",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
                      "README.md", "docs/infra/version-bumps.md", "MathlibExt/X.lean", "docs/teaching/examples/X.lean",
-                     "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE",
-                     "provenance/x/source/MathlibExt/A.txt", "provenance/fa/cstar/files-01.jsonl",
-                     "provenance/fa/cstar/environment.json",
-                     "provenance/formal-math-sync.d/CSLibExt.json",  # (a library's root modules)
-                     "provenance/formal-math-sync.d/MathlibExt/X.lean.json",  # module files, one record each
-                     "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",
-                     "provenance/formal-math-sync.d/MathlibExtTest/A/B/C.lean.json"):
+                     "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
         self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
         self.assertTrue(preflight.is_code_change("Makefile", {"000000", "000000"}))  # gone on both sides: by name
 
     def test_what_the_data_guard_catches(self):
-        d = "provenance/formal-math-sync.d/MathlibExt"
+        d = "blueprint/links"
         blobs = {"one": '{"run": "x"}\r{"run": "y\u2028z\u0085w"}\r\n{"run": "v"}\n', "list": '{"limit": "normal.cfg"}', "plain": '["a.md"]',
-                 "up": '{"p": "./scripts/../scripts/check.py"}', "package": '{"bin": "provenance/sync.py"}',
-                 "link": '{"use": "provenance/policy"}'}
+                 "up": '{"p": "./scripts/../scripts/check.py"}', "package": '{"bin": "blueprint/sync.py"}',
+                 "link": '{"use": "blueprint/policy"}'}
         records = {"scripts/card-moves.d/a.jsonl": ["100644", "blob", "one"], "scripts/taxonomy.json": ["100644", "blob", "plain"],
-                   f"{d}/sel.json": ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
-                   f"{d}/p.json": ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
+                   f"{d}/sel.jsonl": ["100644", "blob", "list"], f"{d}/normal.cfg": ["100644", "blob", "n"],
+                   f"{d}/p.jsonl": ["100644", "blob", "up"], "scripts/check.py": ["100644", "blob", "c"],
                    "a.md": ["100644", "blob", "m"], f"{d}/package.json": ["100644", "blob", "package"],
-                   "provenance/sync.py": ["100644", "blob", "s"], f"{d}/limits.json": ["100644", "blob", "link"],
-                   "provenance/policy": ["120000", "blob", "p"]}
+                   "blueprint/sync.py": ["100644", "blob", "s"], f"{d}/limits.jsonl": ["100644", "blob", "link"],
+                   "blueprint/policy": ["120000", "blob", "p"]}
         read = []
         reader = lambda oid: read.append(oid) or blobs[oid]  # noqa: E731
         self.assertEqual(data_naming_other_files(records, reader),
-                         {f"{d}/sel.json": [f"{d}/normal.cfg"],  # beside the file that names it
-                          f"{d}/limits.json": ["provenance/policy"],  # a link under data is no data
-                          f"{d}/p.json": ["scripts/check.py"]})  # however it is spelled; a manifest is code
+                         {f"{d}/sel.jsonl": [f"{d}/normal.cfg"],  # beside the file that names it
+                          f"{d}/limits.jsonl": ["blueprint/policy"],  # a link under data is no data
+                          f"{d}/p.jsonl": ["scripts/check.py"]})  # however it is spelled; a manifest is code
         self.assertIn("one", read)  # the JSONL file, read as JSONL
-        records[f"{d}/b.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
+        records["scripts/wiki-sync.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
         read.clear()
         with self.assertRaises(ValueError):  # read again as what that file is: two documents are no JSON
             data_naming_other_files(records, reader)
@@ -795,18 +782,13 @@ class CheckCodeTests(unittest.TestCase):
         records = {r.split("\t", 1)[1]: r.split("\t", 1)[0].split() for r in found.stdout.split("\0") if "\t" in r}
         modes = {path: record[0] for path, record in records.items()}
         churning = [entry for entry in preflight.DATA if entry.startswith(  # the records that churn, as DATA lists them
-            ("scripts/taxonomy.json", "scripts/wiki-sync.json", "provenance/formal-math-sync.d/", "blueprint/links/"))]
+            ("scripts/taxonomy.json", "scripts/wiki-sync.json", "blueprint/links/"))]
         hot = [path for path, mode in modes.items() if mode == "100644" and not preflight.is_code_kind(path, mode)
                and any(preflight._layout(path.split("/"), entry.split("/")) for entry in churning)]  # (a shard
         # named package.json is a manifest by its name: code, which a change to it shows by needing a hand check)
-        for layout in ("scripts/taxonomy.json", "provenance/formal-math-sync.d/", "blueprint/links/"):
+        for layout in ("scripts/taxonomy.json", "blueprint/links/"):
             self.assertTrue([path for path in hot if path.startswith(layout)], layout)  # the repository keeps them so
         self.assertEqual([path for path in hot if preflight.is_check_code(path, modes[path])], [])
-        sync = subprocess.run(["git", "-C", str(root), "show", "HEAD:scripts/check_formal_math_sync.py"],
-                              capture_output=True, text=True, check=True).stdout
-        roots = next(ast.literal_eval(node.value) for node in ast.parse(sync).body if isinstance(node, ast.Assign)
-                     and [getattr(target, "id", None) for target in node.targets] == ["ROOTS"])
-        self.assertEqual(preflight._SYNC_ROOTS, roots)  # the shards that the sync writes, and no others
         reader = subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE)
 
@@ -1949,7 +1931,7 @@ class GitTests(unittest.TestCase):
                  "scripts/graph_check.py": "open('scripts/taxonomy.json')\n", "scripts/taxonomy.json": "{}\n"})
         base = r.commit("Merge pull request #289 from x")
         proof = r.pull(290, {"scripts/taxonomy.json": "{\"key\": 1}\n", "MathlibExt/P.lean": "def p := 1\n",
-                             "provenance/formal-math-sync.d/MathlibExt/P.json": "[]\n", "blueprint/links/P.jsonl": "{}\n",
+                             "blueprint/links/P.jsonl": "{}\n",
                              "blueprint/roadmap/P/README.md": "p\n"}, base=base)
         checker = r.pull(291, {"scripts/graph_check.py": "pass\n"}, base=base)
         self.git.ensure()
@@ -2051,7 +2033,7 @@ class GitTests(unittest.TestCase):
         links = r.pull(318, {"blueprint/links/X.jsonl": "{}\n", "scripts/taxonomy.json": "{\"q\": 1}\n"}, base=tested)
         git(r.path, "checkout", "-q", "main")
         r.write({"scripts/queue/fixtures/x.json": "{\"y\": 1}\n", "scripts/taxonomy.json": "{\"m\": 1}\n",
-                 "provenance/formal-math-sync.d/MathlibExt/P.json": "[]\n"})
+                 "blueprint/links/M.jsonl": "{}\n"})
         git(r.path, "update-index", "--chmod=-x", "tools/lint")
         main = r.commit("Merge pull request #319 from x")  # after CI: a fixture, a lost bit, and data
         self.git.ensure()
@@ -3880,7 +3862,7 @@ class EvaluateTests(unittest.TestCase):
         facts["simulation"]["main"] = {"clean": False, "files": ["b"]}
         self.assertEqual(self.failed(facts)["conflicts"]["items"], ["b"])
         facts = ready_facts()
-        facts["simulation"]["entries"][0].update(clean=False, files=["provenance/formal-math-sync.json"])
+        facts["simulation"]["entries"][0].update(clean=False, files=["scripts/taxonomy.json"])
         result = preflight.evaluate(facts, NOW)
         self.assertIn("queue will remove it", result["warnings"][0])
         self.assertIn("the 0 queued pull requests ahead", result["checks"][4]["detail"])

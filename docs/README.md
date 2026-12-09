@@ -40,6 +40,10 @@ them and go into detail.
   framework.
 - [logics.md](logics.md): program logics and verification conditions.
 - [specifications.md](specifications.md): relational specifications.
+- [synthetic-geometry-foundations.md](synthetic-geometry-foundations.md):
+  mates, Beck–Chevalley, slice pullbacks and generalized elements.
+- [synthetic-geometry-modal-foundations.md](synthetic-geometry-modal-foundations.md):
+  cohesive adjoint strings, modal absorption and pushout/pullback adjunctions.
 
 ## Records and guides
 
@@ -65,7 +69,6 @@ them and go into detail.
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [Taxonomy of disease](teaching/disease-taxonomy.md): undergraduate episode counts, graduate crosswalks and held-out subtype comparisons, with a reuse and gap ledger.
 - [Upper-division seismology and inverse geophysics](teaching/seismology-and-inverse-geophysics.md): follow an elastic wave to an arrival pick and test what two travel times can resolve.
-- [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
   courses, books and papers to the graph.
 - [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
