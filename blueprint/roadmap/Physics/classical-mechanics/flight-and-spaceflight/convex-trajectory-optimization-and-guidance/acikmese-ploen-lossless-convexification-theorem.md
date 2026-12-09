@@ -1,0 +1,29 @@
+# Açıkmeşe–Ploen lossless convexification theorem
+
+Under controllability and the transversality condition excluding singular arcs where $B^\top \lambda(t) = 0$ on a set of positive measure, every optimal solution $(x^\star, u^\star, \sigma^\star)$ of the relaxed convex thrust problem satisfies $\|u^\star(t)\|_2 = \sigma^\star(t)$ almost everywhere, hence solves the original nonconvex problem globally.
+
+Consider the relaxed convex optimal control problem on $[0, t_f]$ ($t_f > 0$) minimizing $\int_0^{t_f}\sigma(t)\,dt$ subject to $\dot x = Ax + Bu + w$, $x(0) = x_0$, $x(t_f) = x_f$, and $(u(t), \sigma(t)) \in \mathcal{U}_{\mathrm{cvx}} = \{(u, \sigma) : \|u\|_2 \le \sigma,\; \rho_1 \le \sigma \le \rho_2,\; \hat n^\top u \ge \sigma\cos\theta_{\max}\}$ with $0 < \rho_1 < \rho_2$ and $\theta_{\max} \in (0, \pi/2]$ (or unconstrained pointing $\theta_{\max} = \pi$). Assume that $(A, B)$ is controllable ($\operatorname{rank}[B, AB, \dots, A^{n-1}B] = n$) and that the Pontryagin adjoint trajectory $\lambda(t)$ is nonzero ($\lambda \not\equiv 0$, which holds automatically when the unconstrained minimum-fuel optimum is not already attained on the interior of the feasible set, or under the Açıkmeşe–Blackmore boundary transversality condition).
+
+**Theorem (Açıkmeşe–Ploen / Açıkmeşe–Blackmore lossless convexification).** Suppose $(x^\star, u^\star, \sigma^\star)$ is an optimal solution of the relaxed convex problem whose nonzero adjoint primer vector $p(t) = B^\top \lambda(t)$ satisfies the **lossless transversality condition**: for $\theta_{\max} = \pi$, $p(t) \neq 0$ a.e. (automatically guaranteed when $\lambda \not\equiv 0$ and $(A, B)$ is controllable with no active state constraints); for $\theta_{\max} \in (0, \pi/2]$, the projection $(I_m - \hat n\hat n^\top) p(t)$ vanishes on at most a set of measure zero (automatically guaranteed when $\lambda \not\equiv 0$ and $(A, B(I_m - \hat n\hat n^\top))$ is controllable with no active state constraints, which rules out both $p(t) = 0$ and $p(t) = -c\hat n$ on any set of positive measure). Then:
+1. **Tightness of the cone relaxation.** $\|u^\star(t)\|_2 = \sigma^\star(t)$ for almost every $t \in [0, t_f]$.
+2. **Global optimality for the nonconvex problem.** Consequently, $u^\star(t) \in \mathcal{U}_{\mathrm{nc}}$ a.e., and $(x^\star, u^\star)$ is a globally optimal solution of the original nonconvex minimum-fuel guidance problem with identical optimal cost.
+3. **Extremal thrust-magnitude structure.** When $\theta_{\max} = \pi$ and $\lambda_0 = -1$, $\sigma^\star(t) = \rho_2$ where $\|p(t)\|_2 > 1$ and $\sigma^\star(t) = \rho_1$ where $\|p(t)\|_2 < 1$ (bang–bang between minimum and maximum throttle).
+
+**Proof.** Apply the Pontryagin maximum principle to the relaxed convex problem. With Hamiltonian $H = \lambda^\top(Ax + w) + p(t)^\top u + \lambda_0 \sigma$ ($\lambda_0 \le 0$), pointwise maximization over $(u, \sigma) \in \mathcal{U}_{\mathrm{cvx}}$ decomposes for fixed $\sigma \in [\rho_1, \rho_2]$ into maximizing the linear functional $u \mapsto p(t)^\top u$ over the compact convex cap $\{u : \|u\|_2 \le \sigma,\; \hat n^\top u \ge \sigma\cos\theta_{\max}\}$. Whenever $p(t) \neq 0$ (and, for $\theta_{\max} \in (0, \pi/2]$, whenever $p(t)$ is not a negative scalar multiple of $\hat n$), the maximum of $p(t)^\top u$ over this cap is attained strictly on the spherical boundary $\|u\|_2 = \sigma$: indeed, if $\|u\|_2 < \sigma$, moving in a feasible direction having positive inner product with $p(t)$ strictly increases $p(t)^\top u$ (for $\theta_{\max} = \pi$, simply taking $u = \sigma p(t)/\|p(t)\|_2$; for $\theta_{\max} \in (0, \pi/2]$, projecting $p(t)$ onto the cone boundary or along $p(t)$ increases $p(t)^\top u$ strictly unless $p(t) = -c\hat n$ with $c \ge 0$). Under controllability of $(A, B)$ with no active state constraints, $\lambda(t) = e^{-A^\top t}\lambda(0) \not\equiv 0$ implies the real-analytic vector $p(t) = B^\top e^{-A^\top t}\lambda(0)$ vanishes at only finitely many points, so $\|u^\star(t)\|_2 = \sigma^\star(t)$ a.e. Since every feasible trajectory of the nonconvex problem is feasible for the relaxed problem with $\sigma = \|u\|_2$ and the same cost, a relaxed minimizer that lies in $\mathcal{U}_{\mathrm{nc}}$ a.e. is necessarily globally optimal for the nonconvex problem.
+
+## Depends on
+
+- [Pontryagin maximum principle for fixed-time optimal control](pontryagin-maximum-principle-for-fixed-time-optimal-control.md)
+- [Bang–off–bang structure of minimum-fuel linear thruster control](bang-bang-structure-of-minimum-fuel-linear-thruster-control.md)
+- [Convex relaxation of lower-bounded thrust and pointing constraints](relaxed-convex-powered-descent-control-problem.md)
+
+## Proof depends on
+
+- [Pontryagin maximum principle for fixed-time optimal control](pontryagin-maximum-principle-for-fixed-time-optimal-control.md)
+- [Convex relaxation of lower-bounded thrust and pointing constraints](relaxed-convex-powered-descent-control-problem.md)
+
+## Sources
+
+- B. Açıkmeşe and S. R. Ploen, *Convex programming approach to powered descent guidance for Mars landing*, Journal of Guidance, Control, and Dynamics 30(5) (2007), 1353–1366, [doi:10.2514/1.27553](https://doi.org/10.2514/1.27553), Theorem 1 (Lossless convexification of lower-bounded thrust).
+- B. Açıkmeşe and L. Blackmore, *Lossless convexification of a class of optimal control problems with non-convex control constraints*, Automatica 47(2) (2011), 341–347, [doi:10.1016/j.automatica.2010.10.037](https://doi.org/10.1016/j.automatica.2010.10.037), Theorem 1 and Corollary 1 (Controllability and transversality conditions).
+- M. W. Harris and B. Açıkmeşe, *Lossless convexification of non-convex optimal control problems for state constrained linear systems*, Automatica 50(9) (2014), 2304–2311, [doi:10.1016/j.automatica.2014.06.008](https://doi.org/10.1016/j.automatica.2014.06.008), Theorem 1 (Extension with state constraints and pointing cones).

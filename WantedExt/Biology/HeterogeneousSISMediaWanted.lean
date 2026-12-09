@@ -59,10 +59,9 @@ noncomputable def Params.theta {n : ℕ} (P : Params n) (i : Fin n → ℝ) : �
 noncomputable def Params.mediaResponse {n : ℕ} (P : Params n) (M : ℝ) (k : Fin n) : ℝ :=
   degree k * M / (P.a + degree k * M)
 
-/-- The infection and media equations of Wang et al. (2013), model (1)–(2), at a state `(i, M)`:
-the infection component at degree index `k` is `β (1 - P(M, k)) d_k (1 - i_k) Θ(i) - μ i_k`,
-and the media component is `m₀ + ω N ∑ₖ p_k i_k - λ M`, where `d_k = degree k`, `P` is
-`mediaResponse` and `Θ` is `theta`. -/
+/-- The infection and media equations: for each degree class `k`,
+`di_k/dt = β (1 - P(M, k)) k (1 - i_k) Θ - μ i_k`, and `dM/dt = m₀ + ω N ∑_k p(k) i_k - λ M`
+(Wang et al. (2013), model (1)–(2), with `β, μ, a, ω, λ > 0` and `m₀ ≥ 0`). -/
 noncomputable def Params.field {n : ℕ} (P : Params n) (x : State n) : State n :=
   (fun k => P.beta * (1 - P.mediaResponse x.2 k) * degree k * (1 - x.1 k) *
       P.theta x.1 - P.mu * x.1 k,

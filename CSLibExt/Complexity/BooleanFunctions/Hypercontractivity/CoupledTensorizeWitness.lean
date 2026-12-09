@@ -121,15 +121,18 @@ theorem ctp_pchar_zeroone (p : ℝ) (ω : ConfigSpace (Fin 2)) :
   unfold ptn_pchar
   rw [Finset.prod_insert (by decide), Finset.prod_singleton]
 
+/-- For `0 < p < 1`, if `a = c / σ ^ k` with `σ = ptn_sigma p`, then
+`(a / σ) ^ 2 = c ^ 2 / (p * (1 - p)) ^ (k + 1)`. -/
+private theorem ctp_sq_div_sigma_pow {p a c : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (k : ℕ)
+    (ha : a = c / ptn_sigma p ^ k) :
+    (a / ptn_sigma p) ^ 2 = c ^ 2 / (p * (1 - p)) ^ (k + 1) := by
+  rw [ha, div_div, ← pow_succ, div_pow, ← pow_mul, mul_comm (k + 1) 2, pow_mul,
+    ptn_sigma_sq hp0 hp1]
+
 theorem ctp_coeff_zero_sq_div :
     (ptn_coeff (9/10 : ℝ) ctp_f {0} / ptn_sigma (9/10)) ^ 2 = 1 / 100 := by
-  have hp0 : (0:ℝ) < 9/10 := by norm_num
-  have hp1 : (9/10 : ℝ) < 1 := by norm_num
-  have hσ2 : ptn_sigma (9/10 : ℝ) ^ 2 = (9/10) * (1 - 9/10) := ptn_sigma_sq hp0 hp1
-  have hσpos : 0 < ptn_sigma (9/10 : ℝ) := ptn_sigma_pos hp0 hp1
-  have hσne : ptn_sigma (9/10 : ℝ) ≠ 0 := hσpos.ne'
   have hc : ptn_coeff (9/10 : ℝ) ctp_f {0}
-      = (9/1000 : ℝ) / ptn_sigma (9/10) := by
+      = (9/1000 : ℝ) / ptn_sigma (9/10) ^ 1 := by
     unfold ptn_coeff
     rw [ctp_expect_fin2]
     simp only [ctp_pchar_zero, ctp_cfg_zero, ctp_f_ff, ctp_f_ft, ctp_f_tf, ctp_f_tt]
@@ -137,18 +140,11 @@ theorem ctp_coeff_zero_sq_div :
     simp only [Bool.false_eq_true, ite_false, ite_true]
     field_simp
     ring
-  rw [hc, div_div]
-  rw [div_pow]
-  rw [show (ptn_sigma (9/10 : ℝ) * ptn_sigma (9/10)) = ptn_sigma (9/10) ^ 2 by ring, hσ2]
+  rw [ctp_sq_div_sigma_pow (by norm_num) (by norm_num) 1 hc]
   norm_num
 
 theorem ctp_coeff_zeroone_sq_div :
     (ptn_coeff (9/10 : ℝ) ctp_f ({0,1} : Finset (Fin 2)) / ptn_sigma (9/10)) ^ 2 = 9 / 100 := by
-  have hp0 : (0:ℝ) < 9/10 := by norm_num
-  have hp1 : (9/10 : ℝ) < 1 := by norm_num
-  have hσ2 : ptn_sigma (9/10 : ℝ) ^ 2 = (9/10) * (1 - 9/10) := ptn_sigma_sq hp0 hp1
-  have hσpos : 0 < ptn_sigma (9/10 : ℝ) := ptn_sigma_pos hp0 hp1
-  have hσne : ptn_sigma (9/10 : ℝ) ≠ 0 := hσpos.ne'
   have hc : ptn_coeff (9/10 : ℝ) ctp_f ({0,1} : Finset (Fin 2))
       = (-(81/10000) : ℝ) / ptn_sigma (9/10) ^ 2 := by
     unfold ptn_coeff
@@ -157,12 +153,9 @@ theorem ctp_coeff_zeroone_sq_div :
       ctp_f_tt]
     rw [ctp_psi_eval, ctp_psi_eval]
     simp only [Bool.false_eq_true, ite_false, ite_true]
-    rw [show ptn_sigma (9/10 : ℝ) ^ 2 = ptn_sigma (9/10) * ptn_sigma (9/10) by ring]
     field_simp
     ring
-  rw [hc, div_div, div_pow]
-  rw [show (ptn_sigma (9/10 : ℝ) ^ 2 * ptn_sigma (9/10)) ^ 2
-      = (ptn_sigma (9/10 : ℝ) ^ 2) ^ 3 by ring, hσ2]
+  rw [ctp_sq_div_sigma_pow (by norm_num) (by norm_num) 2 hc]
   norm_num
 
 theorem ctp_OR_infl0 :
