@@ -24,7 +24,7 @@ concentration on the plane with third coordinate zero.
 
 ## Main results
 
-* `WantedExt.Physics.perpendicularAxis_momentsOfInertia`, declared in the module
+* `MathlibExt.Physics.perpendicularAxis_momentsOfInertia`, declared in the module
   `MathlibExt.Physics.PerpendicularAxisTheorem`, proves the residual identity, its nonnegativity,
   and the equivalence between equality of moments and concentration on the plane.
 
