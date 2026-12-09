@@ -2,7 +2,7 @@
 
 For a real polynomial $F$, a periodic orbit of the system $\dot x=y-F(x),\ \dot y=-x$ is the image of a nonconstant solution $z:\mathbb R\to\mathbb R^2$ solving the differential equation at all times, with some period $T>0$. Its image $C$ is a limit cycle if some open set containing $C$ contains no other complete periodic-orbit image. This is the statement that for every real polynomial $F$ of degree at most five, the system has at most two limit cycles, counting distinct images, not times, parameterizations or periods. There are no restrictions on signs, parity or hyperbolicity, and the zero polynomial is included.
 
-Lins, de Melo and Pugh conjectured in 1977 that the classical Liénard equation of degree $n\ge3$ has at most $\lfloor(n-1)/2\rfloor$ limit cycles. Li and Llibre (2012) proved the case $n=4$, recalled the counterexamples of Dumortier, Panazzolo and Roussarie for $n=7$ and of De Maesschalck and Dumortier for $n\ge6$, and wrote that only the case $n=5$, the statement here, then remained open. A proof of the statement here has been claimed in an OpenAI preprint, "Two limit cycles for quintic Liénard systems" (24 September 2026).
+Lins, de Melo and Pugh conjectured in 1977 that the classical Liénard equation of degree $n\ge3$ has at most $\lfloor(n-1)/2\rfloor$ limit cycles. Li and Llibre (2012) proved the case $n=4$, recalled the counterexamples of Dumortier, Panazzolo and Roussarie for $n=7$ and of De Maesschalck and Dumortier for $n\ge6$, and wrote that, as of 2012, only the case $n=5$, the statement here, remained open. A proof of the statement here has been claimed in an OpenAI preprint, "Two limit cycles for quintic Liénard systems" (24 September 2026).
 
 ## Sources
 
