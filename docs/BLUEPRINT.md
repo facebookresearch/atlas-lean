@@ -30,8 +30,7 @@ What a PR may change in the graph, and how to expand a node, is in
   reviewed full commit in `.github/autoform-ref`.
 
 The HTML site, compiled dependency dump, `site-src/`, and `site/` are build
-outputs, not committed sources. `blueprint/migrations/` remains the existing
-migration ledger and is excluded from the published book.
+outputs, not committed sources.
 
 The article corpus preserves the wiki's edited prose. It is not an
 assertion that every article matches the latest Lean statement. Declaration

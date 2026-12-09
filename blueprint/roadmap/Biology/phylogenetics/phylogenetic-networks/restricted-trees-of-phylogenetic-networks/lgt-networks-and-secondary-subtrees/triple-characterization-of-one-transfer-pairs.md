@@ -6,7 +6,13 @@ This page asks which pairs of phylogenetic trees on the same labels arise as the
 
 **Restricted LGT networks.** $N$ is *restricted* if (a) no principal child of a principally elementary node is principally elementary; (b) the target of a secondary arc is never principally elementary; (c) for every secondary arc $(u,h)$ there is no principal path $u \leadsto h$; and (d) for every secondary arc $(u,h)$ with $z = \mathrm{LCA}_{T_0(N)}(u,h)$, the lowest common ancestor of $u$ and $h$ in $T_0(N)$, the principal path $z \leadsto h$ has some intermediate node that is not principally elementary.
 
-**Trees and triples.** A *phylogenetic tree* on $S$ is a rooted tree without elementary nodes whose leaves are bijectively labelled by $S$. On three different labels $x,y,z$ a tree induces the rooted triple $((x,y),z)$ when some node is an ancestor of $x$ and $y$ but not of $z$. The *principal-secondary condition on triples* is a condition on the pair $(T,T')$ stated entirely through the rooted triples that $T$ and $T'$ induce on sets of three different labels of $S$.
+**Trees and triples.** A *phylogenetic tree* on $S$ is a rooted tree without elementary nodes whose leaves are bijectively labelled by $S$. For three different labels $x, y, z$, write $T_{x,y,z}$ for the triple that $T$ induces on $\{x,y,z\}$: the rooted triple $((x,y),z)$ when some node is an ancestor of $x$ and $y$ but not of $z$, and the unresolved triple $(x,y,z)$ when no node is an ancestor of exactly two of the three labels. Two phylogenetic trees $T, T'$ on $S$ satisfy the *principal-secondary condition on triples* if there exist $k, l, m \ge 1$ and non-empty, pairwise disjoint subsets $A_1, \dots, A_k, B, C_1, \dots, C_{l-1}, C_{l,1}, \dots, C_{l,m}$ of $S$, with $C_l = \bigcup_{i=1}^m C_{l,i}$, such that for all $x, y, z \in S$:
+
+1. if $x \in \bigcup_{i=1}^k A_i$, $y \in B$ and $z \in \bigcup_{i=1}^l C_i$, then $T_{x,y,z} = ((x,y),z)$ and $T'_{x,y,z} = ((y,z),x)$;
+2. if $x \in B$, $y \in A_j$ and $z \in A_i$ for some $1 \le i < j \le k$, then $T_{x,y,z} = ((x,y),z)$ and $T'_{x,y,z} = ((y,z),x)$;
+3. if $x \in C_i$, $y \in C_j$ and $z \in B$ for some $1 \le i < j \le l$, then $T_{x,y,z} = ((x,y),z)$ and $T'_{x,y,z} = ((y,z),x)$;
+4. if $x \in C_{l,i}$, $y \in C_{l,j}$ and $z \in B$ for some $1 \le i < j \le m$, then $T_{x,y,z} = ((x,y),z)$ and $T'_{x,y,z} = (x,y,z)$;
+5. if $x, y, z$ satisfy none of the previous conditions, then $T_{x,y,z} = T'_{x,y,z}$.
 
 **Theorem.** Equivalent conditions on triples characterize these pairs: for phylogenetic trees $T, T'$ on the same labels, there is a restricted LGT network $N$ with a secondary arc $e$ such that $T = \tilde T_0(N)$ and $T' = \tilde T_e(N)$ if and only if $T$ and $T'$ satisfy the principal-secondary condition on triples.
 

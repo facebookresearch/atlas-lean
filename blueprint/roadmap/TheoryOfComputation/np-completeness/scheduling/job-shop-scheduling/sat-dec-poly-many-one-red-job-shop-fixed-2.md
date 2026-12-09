@@ -4,5 +4,7 @@
 every fixed `k ≥ 3`.** The reduction is polynomial-time and preserves the decision on every bit
 string.
 
-For the underlying NP-hardness result: Sotskov and Shakhlevich (1995) (`J3|n=3|C_max`); Middendorf
-and Timkovsky (1999); Brucker and Knust, *Complexity results for scheduling problems*.
+For the underlying NP-hardness result: per Brucker and Knust, *Complexity results for scheduling
+problems*, class "Job-shop problems without preemption", $J3|n = 3|C_{\max}$ is NP-hard, citing
+Sotskov and Shakhlevich (1995) (the special case with $m = 3$ machines and $k = 3$ jobs, common due
+dates, unit weights and bound $K = 0$).

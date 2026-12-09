@@ -6,7 +6,18 @@ This page asks which pairs of different phylogenetic trees on the same labels ar
 
 **Restricted LGT networks.** $N$ is *restricted* if (a) no principal child of a principally elementary node is principally elementary; (b) the target of a secondary arc is never principally elementary; (c) for every secondary arc $(u,h)$ there is no principal path $u \leadsto h$; and (d) for every secondary arc $(u,h)$ with $z = \mathrm{LCA}_{T_0(N)}(u,h)$, the lowest common ancestor of $u$ and $h$ in $T_0(N)$, the principal path $z \leadsto h$ has some intermediate node that is not principally elementary.
 
-**Trees and clusters.** A *phylogenetic tree* on $S$ is a rooted tree without elementary nodes whose leaves are bijectively labelled by $S$. The *cluster* of a node is the set of labels of the leaves below it. The *principal-secondary condition on clusters* is a condition on the pair $(T,T')$ made of six parts, (a) to (f), stated through the clusters of $T$ and $T'$: part (a) concerns the symmetric difference of the sets of clusters of the two trees, arranged in chains, and parts (b) to (f) ask whether certain sets are clusters of the trees or subsets of some specific sets of leaves.
+**Trees and clusters.** A *phylogenetic tree* on $S$ is a rooted tree without elementary nodes whose leaves are bijectively labelled by $S$. The *cluster* of a node is the set of labels of the leaves below it. Write $C(T)$ for the set of clusters of $T$, ordered by inclusion. A *segment* of a poset is a chain such that every element of the poset lying between the ends of the chain also belongs to the chain. Two phylogenetic trees $T, T'$ on $S$ satisfy the *principal-secondary condition on clusters* if:
+
+- (a) the symmetric difference of $C(T)$ and $C(T')$ can be written as follows: there exist $k, l \ge 1$ such that
+    - $C(T) \setminus C(T')$ consists (at most) of two maximal disjoint segments in $C(T)$, $U_k \subsetneq \cdots \subsetneq U_1$ and $W_{l_0} \subsetneq \cdots \subsetneq W_1$, with $l - 1 \le l_0 \le l$;
+    - $C(T') \setminus C(T)$ consists (at most) of two maximal disjoint segments in $C(T')$, $U'_{k_0} \subsetneq \cdots \subsetneq U'_1$ and $W'_l \subsetneq \cdots \subsetneq W'_1$, with $k - 1 \le k_0 \le k$;
+    - if $l = 1$ and $l_0 = l - 1$ (respectively, if $k = 1$ and $k_0 = k - 1$), the chain $W_{l_0} \subsetneq \cdots \subsetneq W_1$ (respectively, $U'_{k_0} \subsetneq \cdots \subsetneq U'_1$) does not exist, and then $C(T) \setminus C(T')$ (respectively, $C(T') \setminus C(T)$) consists only of the other segment;
+    - if $C(T) \setminus C(T')$ (respectively, $C(T') \setminus C(T)$) consists of two maximal disjoint segments, then $U_1 \cap W_1 = \emptyset$ (respectively, $U'_1 \cap W'_1 = \emptyset$);
+- (b) the minimal elements of these chains satisfy $U_k \cap W'_l \in C(T) \cap C(T')$; write $B = U_k \cap W'_l$;
+- (c) $A_k = U_k \setminus B$ satisfies $A_k \in C(T')$; if $k_0 = k - 1$, then $A_k \in C(T)$; if $k_0 = k$, then $U'_k = A_k \notin C(T)$;
+- (d) $C_l = W'_l \setminus B$ satisfies $C_l \in C(T)$; if $l_0 = l - 1$, then $C_l \in C(T')$; if $l_0 = l$, then $W_l = C_l \notin C(T')$;
+- (e) if $k > 1$, then $A_k \subsetneq U'_{k-1}$, and, setting $U'_k = A_k$ (even when $k_0 = k - 1$), $U_i \setminus U_{i+1} = U'_i \setminus U'_{i+1}$ for every $i = 1, \dots, k - 1$;
+- (f) if $l > 1$, then $C_l \subsetneq W_{l-1}$, and, setting $W_l = C_l$ (even when $l_0 = l - 1$), $W_i \setminus W_{i+1} = W'_i \setminus W'_{i+1}$ for every $i = 1, \dots, l - 1$.
 
 **Theorem.** Of the equivalent conditions on triples and on clusters, the one on clusters reads as follows: for two different phylogenetic trees $T \ne T'$ on the same labels, there is a restricted LGT network $N$ with a secondary arc $e$ such that $T = \tilde T_0(N)$ and $T' = \tilde T_e(N)$ if and only if $T$ and $T'$ satisfy the principal-secondary condition on clusters.
 
