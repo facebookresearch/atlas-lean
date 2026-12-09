@@ -112,9 +112,12 @@ def triple : Protocol :=
 
 def allDose : Protocol := .misses (fun k => if 0 ≤ k then (k : ℝ) + 1 else 0)
 
-/-- Real pullback amplitude, with `tsum`'s value zero on nonsummable sequences.
-The result asserts almost-sure summability; deterministic worst cases instead use
-`extendedExposure`, which retains infinite sums. -/
+/-- The pullback amplitude of protocol `q` under the adherence record `ξ`, with per-interval
+survival fraction $\alpha$: the real series
+$\sum_{n \in \mathbb N} \alpha^n \operatorname{dose}(q, \xi, -n)$, the doses at times
+$0, -1, -2, \dots$ weighted by $\alpha^n$. As a `tsum` it is $0$ when the series is not summable;
+`nonadherent_bolus_dosing` states almost-sure summability for admissible protocols, and
+`extendedExposure` keeps divergent sums. -/
 noncomputable def amplitude (α : ℝ) (q : Protocol) (ξ : Adherence) : ℝ :=
   ∑' n : ℕ, α ^ n * dose q ξ (-(n : ℤ))
 
@@ -123,8 +126,12 @@ noncomputable def perfectAmplitude (α : ℝ) : ℝ := ∑' n : ℕ, α ^ n
 noncomputable def concentration (α D F V τ a t : ℝ) : ℝ :=
   α ^ (t / τ) * (D * F / V) * a
 
-/-- Concentration just after dose `N`. The deterministic `c₀` is immediately before
-the dose at time zero; the sum includes both doses zero and `N`. -/
+/-- For per-interval survival fraction $\alpha$, dose size $D$, bioavailability $F$ and distribution
+volume $V$, the concentration just after dose `N`:
+$c_0 \alpha^N + \frac{DF}{V} \sum_{j=0}^{N} \alpha^{N-j} \operatorname{dose}(q, \xi, j)$, where the
+deterministic `c₀` is the concentration immediately before the dose at time zero and
+$\operatorname{dose}(q, \xi, j)$ is the amount protocol `q` gives at time `j` under the adherence
+record `ξ`; the sum includes both doses zero and `N`. -/
 noncomputable def postBolus (α D F V c₀ : ℝ) (q : Protocol)
     (N : ℕ) (ξ : Adherence) : ℝ :=
   c₀ * α ^ N + D * F / V *
@@ -146,20 +153,57 @@ noncomputable def meanExposure (μ : Measure Adherence) (α : ℝ) (q : Protocol
 noncomputable def rmsDeviation (μ : Measure Adherence) (α : ℝ) (q : Protocol) : ℝ :=
   Real.sqrt (∫ ξ, (relativeExposure α q ξ - 1) ^ 2 ∂μ)
 
-/-- The coefficient-of-variation interpretation is restricted to positive mean. -/
+/-- For protocol `q` and per-interval survival fraction $\alpha$, the coefficient of variation of
+the relative exposure $\operatorname{relativeExposure}(\alpha, q)$ under the adherence law `μ`:
+$\sqrt{\operatorname{variance}(\operatorname{relativeExposure}(\alpha, q), \mu)}$ divided by
+$\operatorname{meanExposure}(\mu, \alpha, q)$, with Mathlib's `variance` and
+$\operatorname{meanExposure}(\mu, \alpha, q)$ equal to
+$\int \operatorname{relativeExposure}(\alpha, q, \xi)\, d\mu(\xi)$. It is read as a coefficient of
+variation only when that mean is positive. -/
 noncomputable def coefficientVariation (μ : Measure Adherence) (α : ℝ)
     (q : Protocol) : ℝ :=
   Real.sqrt (variance (relativeExposure α q) μ) / meanExposure μ α q
 
-/-- Nonnegative series in the extended reals, retaining divergent exposures. -/
+/-- For protocol `q`, adherence record `ξ` and per-interval survival fraction $\alpha$, the relative
+exposure as a series in $[0, \infty]$: the sum over $n \in \mathbb N$ of
+$\operatorname{ENNReal.ofReal}((1 - \alpha) \alpha^n \operatorname{dose}(q, \xi, -n))$, each term
+taken through `ENNReal.ofReal` (negative terms count as $0$); a divergent series has value $\infty$,
+so divergent exposures are retained. -/
 noncomputable def extendedExposure (α : ℝ) (q : Protocol) (ξ : Adherence) : ℝ≥0∞ :=
   ∑' n : ℕ, ENNReal.ofReal ((1 - α) * α ^ n * dose q ξ (-(n : ℤ)))
 
 noncomputable def worstExposure (α : ℝ) (q : Protocol) : ℝ≥0∞ :=
   ⨆ ξ : Adherence, extendedExposure α q ξ
 
-/-- All real moments below are finite. Convergence refers to moments of laws,
-not convergence in `Lʳ` of the original forward-process coupling. -/
+/-- The large-time properties of protocol `q` under the adherence law `μ`, with parameters `α`, `D`,
+`F`, `V`, `kₑ`, `τ` and `c₀`: every dose $\operatorname{dose}(q, \cdot, n)$ is measurable; for
+`μ`-almost every adherence record $\xi$, $\sum_n \alpha^n \operatorname{dose}(q, \xi, -n)$ is
+summable; $\operatorname{amplitude}(\alpha, q)$ is almost everywhere measurable and almost surely
+nonnegative, and $|\operatorname{amplitude}(\alpha, q)|^r$ is integrable for every real $r > 0$; for
+every `t` with $0 \le t < \tau$,
+$\operatorname{forwardConcentration}(\alpha, D, F, V, \tau, c_0, q, N, t)$ converges in distribution
+as $N \to \infty$ to
+$\operatorname{concentration}(\alpha, D, F, V, \tau, \operatorname{amplitude}(\alpha, q, \xi), t)$,
+and for every real $r > 0$ the `r`-th powers of the absolute values of all of them are integrable
+and the integrals for the forward concentrations converge to that of the limit (convergence of
+moments of laws, not $L^r$ convergence of the forward process); for every `ξ`,
+$\operatorname{concentration}(\alpha, D, F, V, \tau, \operatorname{amplitude}(\alpha, q, \xi))$ is
+interval integrable on $[0, \tau]$,
+$\operatorname{intervalExposure}(\alpha, D, F, V, \tau, \operatorname{amplitude}(\alpha, q, \xi))$
+equals $\frac{DF}{V k_e} \operatorname{relativeExposure}(\alpha, q, \xi)$, and
+$\operatorname{relativeExposure}(\alpha, q, \xi)$ equals $\operatorname{amplitude}(\alpha, q, \xi)$
+divided by $\operatorname{perfectAmplitude}(\alpha)$,
+$\operatorname{intervalExposure}(\alpha, D, F, V, \tau, \operatorname{amplitude}(\alpha, q, \xi))$
+divided by
+$\operatorname{intervalExposure}(\alpha, D, F, V, \tau, \operatorname{perfectAmplitude}(\alpha))$
+and, for $0 \le t < \tau$,
+$\operatorname{concentration}(\alpha, D, F, V, \tau, \operatorname{amplitude}(\alpha, q, \xi), t)$
+divided by
+$\operatorname{concentration}(\alpha, D, F, V, \tau, \operatorname{perfectAmplitude}(\alpha), t)$;
+almost surely $\operatorname{extendedExposure}(\alpha, q, \xi)$ equals
+$\operatorname{ENNReal.ofReal}(\operatorname{relativeExposure}(\alpha, q, \xi))$; and
+$\operatorname{relativeExposure}(\alpha, q)$, $(\operatorname{relativeExposure}(\alpha, q) - 1)^2$
+and $\operatorname{relativeExposure}(\alpha, q)^2$ are integrable. -/
 def protocolLimit (μ : Measure Adherence) [IsProbabilityMeasure μ]
     (α D F V kₑ τ c₀ : ℝ) (q : Protocol) : Prop :=
   (∀ n : ℤ, Measurable (fun ξ => dose q ξ n)) ∧
@@ -190,19 +234,154 @@ def protocolLimit (μ : Measure Adherence) [IsProbabilityMeasure μ]
   Integrable (fun ξ => (relativeExposure α q ξ - 1) ^ 2) μ ∧
   Integrable (fun ξ => (relativeExposure α q ξ) ^ 2) μ
 
-/-- Nonadherent periodic bolus dosing and relative exposure for finite-memory and
-linearly bounded consecutive-miss protocols. The product law supplies two-sided
-i.i.d. Bernoulli adherence. The jump recurrence and between-dose derivative specify
-the impulsive one-compartment model. `c₀ ≥ 0` is finite and deterministic, immediately
-before the first bolus; observations at `Nτ + t`, `0 ≤ t < τ`, are post-bolus.
-Histories without an earlier success follow `missHistory`'s explicit convention,
-an almost-surely irrelevant choice that is also used in the deterministic supremum.
-Worst-case exposure uses an extended nonnegative sum and supremum, so infinite
-exposures are retained. `protocolLimit` states every positive absolute moment's
-convergence and finiteness, not forward-coupling `Lʳ` convergence. Its ratio identities
-express independence of within-interval time and of `D`, `F`, and `V`; `α` is fixed.
-The definitions `meanExposure`, `rmsDeviation`, `coefficientVariation` (positive
-mean), and `worstExposure` give the page's four statistics.
+/-- A one-compartment first-order elimination model with periodic scheduled bolus doses and
+independent Bernoulli adherence defines finite-memory and consecutive-miss dosing protocols, their
+large-time random pullback concentration, and dimensionless exposure statistics relative to perfect
+adherence.
+
+**One-compartment elimination and perfect adherence.** Fix dose size $D > 0$, bioavailability
+$F \in (0, 1]$, distribution volume $V > 0$, elimination rate $k_e > 0$, and dosing interval
+$\tau > 0$. Define the per-interval survival fraction
+
+$$
+\alpha = e^{-k_e \tau} \in (0, 1).
+$$
+
+The impulsive one-compartment model is represented by exponential washout between scheduled boluses
+and concentration jumps of $DF f_n/V$ at times $n\tau$. Fix a finite deterministic concentration
+$c_0 \ge 0$ immediately before the bolus at time zero. Writing $c_N^+$ for concentration
+immediately after dose $N$, the model satisfies
+
+$$
+c_0^+ = c_0 + \frac{DF}{V}f_0,\qquad
+c_{N+1}^+ = \alpha c_N^+ + \frac{DF}{V}f_{N+1},
+$$
+
+and
+
+$$
+c(N\tau+t)=\alpha^{t/\tau}c_N^+,\qquad
+\frac{d}{dt}c(N\tau+t)=-k_e c(N\tau+t),\qquad 0\le t<\tau.
+$$
+
+A perfectly adherent patient ($f_n \equiv 1$) approaches the periodic limit
+
+$$
+C^{\mathrm{perf}}(t) = \alpha^{t/\tau} \frac{DF}{V} A^{\mathrm{perf}}, \qquad
+A^{\mathrm{perf}} = \sum_{n=0}^\infty \alpha^n = \frac{1}{1 - \alpha}, \qquad
+t \in [0, \tau),
+$$
+
+with single-interval exposure
+
+$$
+\mathrm{AUC}^{\mathrm{perf}} = \int_0^\tau C^{\mathrm{perf}}(t)\,dt = \frac{DF}{V k_e}.
+$$
+
+**Adherence process and Markov history chains.** Fix adherence probability $p \in (0, 1)$, and let
+$\{\xi_n\}_{n \in \mathbb{Z}}$ be i.i.d. $\mathrm{Bernoulli}(p)$ random variables ($\xi_n = 1$
+with probability $p$ if the $n$th dose is taken; $\xi_n = 0$ with probability $1 - p$ if
+missed). Their law is the product of Bernoulli measures on $\{0,1\}^{\mathbb Z}$. Two stationary
+Markov history chains are used:
+
+1. _Finite-memory history chain (__$m \ge 0$__)._ Set
+$X_n = (\xi_{n-m}, \dots, \xi_n) \in \{0, 1\}^{m+1}$ and index states as
+$x = (x_{-m}, \dots, x_0) \in \{0, 1\}^{m+1}$. The transition matrix
+$P \in \mathbb{R}^{2^{m+1} \times 2^{m+1}}$ has entries $P(x, y) = p$ if $y_0 = 1$, $1 - p$
+if $y_0 = 0$, whenever $(x_{-m+1}, \dots, x_0) = (y_{-m}, \dots, y_{-1})$, and $0$ otherwise.
+Its stationary distribution is
+
+$$
+\pi(x) = p^{s(x)}(1 - p)^{m + 1 - s(x)}, \qquad s(x) = \sum_{j=-m}^0 x_j.
+$$
+
+A finite-memory **dosing protocol** is a map $f : \{0, 1\}^{m+1} \to [0, \infty)$, with dose
+multiplier $f_n = f(X_n)$.
+
+2. _Consecutive-miss history chain on_ _$\mathbb{Z}$__._ Define $X_n \in \mathbb{Z}$ by
+$X_n = 0$ if $\xi_n = \xi_{n-1} = 1$, $X_n = k \ge 1$ if $\xi_n = 1$,
+$\xi_{n-1} = \dots = \xi_{n-k} = 0$, $\xi_{n-k-1} = 1$, and $X_n = -k \le -1$ if
+$\xi_n = \dots = \xi_{n-k+1} = 0$, $\xi_{n-k} = 1$. If there is no preceding success, set
+$X_n=0$ at a successful dose and $X_n=-1$ at a missed dose. Almost surely every integer time has
+a success at or before it. The same conventions apply to deterministic sequences in the worst-case
+supremum.
+
+Its stationary law on $\mathbb{Z}$ is $\pi(k) = p^2(1 - p)^k$ for $k \ge 0$ and
+$\pi(-k) = p(1 - p)^k$ for $k \ge 1$. A linearly bounded protocol is
+$f : \mathbb{Z} \to [0, \infty)$ satisfying $0 \le f(k) \le B_0 |k| + B_1$ for constants
+$B_0, B_1 > 0$.
+
+**Canonical protocols.** Each protocol sets $f_n = 0$ whenever $\xi_n = 0$, and when
+$\xi_n = 1$ specifies:
+
+- _single dose_ ($m = 0$): $f_n^{\mathrm{single}} = 1$;
+- _boost_ ($m = 1$, parameter $b \ge 0$): $f_n^{\mathrm{boost}} = 1$ if $\xi_{n-1} = 1$, and
+$1 + b$ if $\xi_{n-1} = 0$ (specializing to _single_ at $b = 0$, _double_ at $b = 1$,
+_fractional_ at $b = \alpha$, and _$1.5$__-dose_ at $b = 1/2$);
+- _triple dose_ ($m = 2$): $f_n^{\mathrm{triple}} = 1$ if $\xi_{n-1} = 1$, $2$ if
+$\xi_{n-1} = 0, \xi_{n-2} = 1$, and $3$ if $\xi_{n-1} = \xi_{n-2} = 0$;
+- _all dose_ (consecutive-miss chain): $f^{\mathrm{all}}(k) = k + 1$ for $k \ge 0$ and $0$ for
+$k < 0$.
+
+These canonical protocols satisfy their respective nonnegativity and boundedness conditions.
+
+**Large-time concentration and relative exposure.** For any finite-memory or linearly bounded
+protocol, the random pullback series
+
+$$
+A = \sum_{n=0}^\infty \alpha^n f(X_{-n})
+$$
+
+converges almost surely. Its real-valued definition is assigned zero on nonsummable sequences. Doses
+are measurable, $A$ is almost-everywhere measurable and nonnegative, and every positive absolute
+moment of $A$ is finite.
+
+With the deterministic initialization and post-bolus convention above, the finite-horizon
+concentration is
+
+$$
+c(N\tau+t)
+=
+\alpha^{t/\tau}
+\left(
+c_0\alpha^N+\frac{DF}{V}\sum_{j=0}^{N}\alpha^{N-j}f(X_j)
+\right).
+$$
+
+It converges in distribution as $N\to\infty$ to $C(t) = \alpha^{t/\tau} \frac{DF}{V} A$ for
+$t \in [0, \tau)$. For every real $r>0$, both finite-horizon and limiting absolute moments are
+finite, and
+
+$$
+\mathbb E\!\left[|c(N\tau+t)|^r\right]
+\longrightarrow
+\mathbb E\!\left[|C(t)|^r\right].
+$$
+
+This is convergence of moments of the laws, not convergence in $L^r$ on the original
+forward-process coupling. The limiting concentration is interval integrable, with interval exposure
+$\mathrm{AUC} = \int_0^\tau C(t)\,dt$ satisfying
+
+$$
+\mathrm{AUC}=\frac{DF}{Vk_e}(1-\alpha)A.
+$$
+
+The **relative exposure** random variable is
+
+$$
+Z = \frac{\mathrm{AUC}}{\mathrm{AUC}^{\mathrm{perf}}} = \frac{C(t)}{C^{\mathrm{perf}}(t)}
+= \frac{A}{A^{\mathrm{perf}}} = (1 - \alpha) A,
+$$
+
+independent of $t \in [0, \tau)$ and of $D, F, V$, with the protocol and $\alpha$ fixed. Its
+mean and second moment, and the second moment of $Z-1$, are finite.
+
+The extended sum
+$Z_{\mathrm{ext}}(\xi) = \sum_{n \ge 0} (1-\alpha)\alpha^n f(X_{-n}(\xi)) \in [0, \infty]$
+(`extendedExposure`) equals $Z$ almost surely. The mean, relative root-mean-square deviation,
+coefficient of variation and worst-case relative exposure are the separate definitions
+`meanExposure`, `rmsDeviation`, `coefficientVariation` and `worstExposure`; this declaration states
+none of their values.
 
 Sources: Elijah D. Counterman and Sean D. Lawley, "What should patients do if they
 miss a dose of medication? A theoretical approach", Journal of Pharmacokinetics
