@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/GroupLawsSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ecaf23422ce988ef1b65f692f9004334542a24fd4b18dacb53e9e110283d370a", "rationale": "Moved `LawConsequence`, `HasIndependentLawBasis`, `QuasiIdentityConsequence`, `HasIndependentQuasiIdentityBasis` from WantedExt/GroupTheory/GroupLawsShared.lean, preserving their names and definitions."}
+  ]
+}
