@@ -6,20 +6,6 @@ $$
 \angle EDH = \angle HDF, \qquad \angle FEH = \angle HED, \qquad \angle DFH = \angle HFE.
 $$
 
-The hypothesis is needed. For a right angle at $A$ two of the feet equal $A$ and the orthic triangle is degenerate. For an obtuse angle at $A$ the triangle $DEF$ is also the orthic triangle of the acute triangle $HBC$, whose orthocenter is $A$, so the incenter of $DEF$ is $A$ and $H$ is one of its excenters.
-
-## Proof sketch
-
-The proof is an angle chase in the cyclic quadrilaterals $BCEF$, $CAFD$ and $ABDE$, each with two right angles over a side, and $AFHE$, $BDHF$, $CEHD$; the circles come from Thales' theorem, and the inscribed angle theorem then equates the angles; both are Mathlib results, the latter in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
-
-## Depends on
-
-None among the graph's pages: the statement uses only the feet of the altitudes and the orthocenter, which it defines, and the incenter of a triangle, which it names and characterizes.
-
-## Proof depends on
-
-None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
-
 ## Sources
 
 - Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §253 d, p. 163, https://archive.org/details/bwb_P9-AFM-481.
