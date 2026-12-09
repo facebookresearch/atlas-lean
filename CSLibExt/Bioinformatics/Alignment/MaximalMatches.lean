@@ -17,8 +17,10 @@ public import Mathlib.Data.Set.Card
 
 MUMmer seeds a whole-genome alignment with the exact matches between a reference `R` and a query
 `Q` that are maximal in length and at least `L` letters long: all of them, the maximal exact
-matches (MEMs); by default only those whose string occurs exactly once in the reference, the
-maximal unique matches (MUMs); or those whose string occurs exactly once in both strings.
+matches (MEMs); only those whose string occurs exactly once in the reference, the maximal unique
+matches (MUMs), which the `mummer` program of the MUMmer3 NUCmer pipeline finds by default
+(Marçais et al. 2018, MUMmer3 implementation); or those whose string occurs exactly once in both
+strings.
 
 Positions are zero-based: the match `(i, j, len)` pairs the window `R[i, i + len)` with the window
 `Q[j, j + len)`, and is the match `(i + 1, j + 1, len)` of one-based positions.
