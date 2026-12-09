@@ -1,7 +1,17 @@
 # The Long Code and Håstad's Optimal Inapproximability
 
 - [A constant-gap linear-equations problem over GF(2) is NP-hard](gap-linear-equations-over-gf2-np-hard.md)
+- [A folded table commutes with Boolean complementation](is-folded.md)
+- [A long-code specification pairs coordinate tables with their folding and distance laws](long-code-folded-specification.md)
 - [Long code and folded tables](long-code-and-folded-tables.md)
+- [Three-variable XOR constraints](xor-constraint.md)
+- [Satisfaction of an XOR constraint](xor-constraint-sat.md)
+- [The four-clause gadget](xor-gadget.md)
+- [The CNF of an XOR system](xor-sys-cnf.md)
+- [Clauses satisfied by a list assignment](satisfied-count.md)
+- [Equations of an XOR system satisfied by a list assignment](xor-sys-sat-count.md)
+- [Optimum of an XOR system](xor-sys-opt.md)
+- [Optimum of a CNF formula](cnf-opt-val.md)
 - [Four-clause gadget from 3-variable XOR constraints to exact 3-CNF](four-clause-xor-to-e3cnf-gadget.md)
 - [Håstad's noisy 3-bit linear test on a projection](hastad-noisy-three-bit-linear-test.md)
 - [Fourier expansion and completeness of Håstad's 3-bit test](fourier-expansion-of-hastads-test.md)

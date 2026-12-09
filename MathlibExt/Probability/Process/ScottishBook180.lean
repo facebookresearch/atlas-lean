@@ -65,14 +65,19 @@ def ScottishBookProblem180Claim : Prop :=
           (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))
 
 /--
-**Scottish Book Problem 180 fails.** The claim of Scottish Book Problem 180 is false: there are a
-probability space $(\Omega, \mu)$ carrying a measurable random variable uniformly distributed on
-$[0, 1]$ and a stationary random function $v$ on $\Omega$ with every $v_t$ measurable, such that
-no measurable random variable $A : \Omega \to \mathbb{R}$ uniformly distributed on $[0, 1]$ and no
-map $\varphi : \mathbb{R} \to \Omega$ satisfy both $A(\varphi(\alpha)) = \alpha$ for every
+**Negation of Scottish Book Problem 180, as a statement.** This states the negation of the claim of
+Scottish Book Problem 180, in the following form: there are a probability space $(\Omega, \mu)$
+carrying a measurable random variable uniformly distributed on $[0, 1]$ and a stationary random
+function $v$ on $\Omega$ with every $v_t$ measurable, such that no measurable random variable
+$A : \Omega \to \mathbb{R}$ uniformly distributed on $[0, 1]$ and no map
+$\varphi : \mathbb{R} \to \Omega$ satisfy both $A(\varphi(\alpha)) = \alpha$ for every
 $\alpha \in [0, 1]$ and, for all real $t_1 \ne t_2$, the independence of
-$\alpha \mapsto v_{t_1}(\varphi(\alpha))$ and $\alpha \mapsto v_{t_2}(\varphi(\alpha))$ with
-respect to Lebesgue measure on $[0, 1]$.
+$\alpha \mapsto v_{t_1}(\varphi(\alpha))$ and $\alpha \mapsto v_{t_2}(\varphi(\alpha))$ with respect
+to Lebesgue measure on $[0, 1]$.
+
+As of 7 December 2026, the Lean statement `scottishBook180_refuted` is proved in this library (Lean
+4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 A counterexample is $\Omega = \mathbb{R}$ with $\mu$ Lebesgue measure restricted to $[0, 1]$, the
 identity as uniform variable, and $v_t(\omega) = \omega - 1/2$ for every $t$, which is stationary

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/RandomRegularIndependenceRatioAMR11Problem0018Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "edd04efb182949e1023e51cf670a92a156fdb55acabb22ac8030c4845afcb76e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a9e183a5ea34603c4f2aaf6a81e63d248233a86642cb9e4aaad561e9392f2e9"}
+  ]
+}

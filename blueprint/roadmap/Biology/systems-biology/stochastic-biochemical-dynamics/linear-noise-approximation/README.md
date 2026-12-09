@@ -12,3 +12,4 @@ The linear noise approximation describes a density-dependent reaction network of
 - [Power spectral density of linear noise models](power-spectral-density-of-linear-noise-models/README.md)
 - [Jump-diffusion approximation of reaction networks](jump-diffusion-approximation-of-reaction-networks/README.md)
 - [Aggregation of the chemical master equation](aggregation-of-the-chemical-master-equation/README.md)
+- [Stochastic chemical kinetics](stochastic-chemical-kinetics/README.md)

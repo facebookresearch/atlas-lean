@@ -21,4 +21,4 @@
 - [General position in projective space is monotone in the dimension](mono-2.md)
 - [Convex position threshold](convex-position-threshold.md)
 - [Erdős Problem 651: exponential growth of convex position thresholds](convex-position-threshold-exponential.md)
-- [Erdős Problem 651 has a negative answer](convex-position-threshold-exponential-re.md)
+- [Negation of Erdős Problem 651, as a statement to prove](convex-position-threshold-exponential-re.md)

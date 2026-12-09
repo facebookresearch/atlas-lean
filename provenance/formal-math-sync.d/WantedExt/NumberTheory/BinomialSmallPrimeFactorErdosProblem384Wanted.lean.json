@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BinomialSmallPrimeFactorErdosProblem384Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e20d00810272fc2a9ec37e335cc9c38cd8b131a97c1fd278e736c7f88ade6ee1", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a55870b62bfa47cf0837bfa1ca59b55453692aef0d72fb2b0d3e15c93ad261d2"}
+  ]
+}

@@ -1,51 +1,64 @@
 # Donnan membrane equilibrium
 
-When a membrane separates a salt solution from a solution containing an impermeant ion, for NaCl at $c_1$ against $\mathrm{R^+Cl^-}$ at $c_2$ in equal fixed volumes the NaCl concentration transferred at ideal equilibrium is $\alpha=c_1^2/(2c_1+c_2)$; for $c_2>0$ the ions distribute unequally, with $\phi_{\mathrm{II}}-\phi_{\mathrm I}=\frac{RT}{F}\ln(1+c_2/c_1)$.
+In a two-compartment Gibbs–Donnan equilibrium, every permeating ion obeys the common valence-normalized ratio $(c_{i,2}/c_{i,1})^{1/z_i} = \exp(-F\Delta\phi/(RT))$; in the equal-volume uni-univalent case with NaCl at $c_1 > 0$ against $\mathrm{R}^+\mathrm{Cl}^-$ at $c_2 \ge 0$, the unique equilibrium salt transfer is $\alpha = c_1^2/(2 c_1 + c_2)$ and the membrane potential is $\Delta\phi = \frac{RT}{F}\ln(1 + c_2/c_1)$.
 
-**Setting.** Two compartments I and II of equal, fixed volume at a common temperature $T>0$ are separated by a membrane permeable to $\mathrm{Na^+}$ and $\mathrm{Cl^-}$ but not to the cation $\mathrm{R^+}$. Solvent exchange and pressure contributions to the ionic chemical potentials are neglected (common reference pressure), both bulk solutions are electrically neutral, and activities are replaced by concentrations (ideal solutions). Initially I contains NaCl at concentration $c_1>0$ and II contains $\mathrm{R^+Cl^-}$ at $c_2\ge0$. At equilibrium a concentration $\alpha$ of NaCl has moved from I to II:
+**Setting.** Work in the [two-compartment Gibbs–Donnan equilibrium model](donnan-two-compartment-equilibrium-model.md) with $R, T, F > 0$, membrane potential $\Delta\phi = \phi_2 - \phi_1$, permeating ions $i = 1, \dots, n$ ($z_i \in \mathbb{Z} \setminus \{0\}$, $c_{i,1}, c_{i,2} > 0$), and impermeant charge equivalents $Q_1, Q_2$.
 
-$$\text{I: }[\mathrm{Na^+}]=[\mathrm{Cl^-}]=c_1-\alpha;\qquad \text{II: }[\mathrm{Na^+}]=\alpha,\ [\mathrm{R^+}]=c_2,\ [\mathrm{Cl^-}]=c_2+\alpha.$$
+Initially compartment 1 contains NaCl at concentration $c_1>0$ and compartment 2 contains $\mathrm{R^+Cl^-}$ at $c_2\ge0$. At equilibrium a concentration $\alpha$ of NaCl has moved from 1 to 2:
 
-**Statement.**
+$$\text{1: }[\mathrm{Na^+}]=[\mathrm{Cl^-}]=c_1-\alpha;\qquad \text{2: }[\mathrm{Na^+}]=\alpha,\ [\mathrm{R^+}]=c_2,\ [\mathrm{Cl^-}]=c_2+\alpha.$$
 
-1. Equality of the electrochemical potentials of $\mathrm{Na^+}$ and of $\mathrm{Cl^-}$ across the membrane implies equality of the chemical potential of the neutral salt (the electrical terms cancel in the sum), which is the Donnan product rule
+**Theorem.**
 
-$$[\mathrm{Na^+}]_{\mathrm I}[\mathrm{Cl^-}]_{\mathrm I}=[\mathrm{Na^+}]_{\mathrm{II}}[\mathrm{Cl^-}]_{\mathrm{II}},\qquad (c_1-\alpha)^2=\alpha\,(c_2+\alpha),$$
+1. *Multi-ion Gibbs–Donnan ratio law.* For every permeating ion species $i \in \{1, \dots, n\}$,
 
-whose unique solution with $0<\alpha<c_1$ is
+    $$
+    \Delta\phi = -\frac{R T}{z_i F}\ln\frac{c_{i,2}}{c_{i,1}} = \frac{R T}{z_i F}\ln\frac{c_{i,1}}{c_{i,2}},
+    $$
 
-$$\alpha=\frac{c_1^2}{2c_1+c_2},\qquad \frac{\alpha}{c_1}=\frac{c_1}{2c_1+c_2}.$$
+    and consequently the valence-normalized concentration ratio takes the same species-independent value across all permeating ions:
 
-So $\alpha/c_1=1/2$ (equal distribution) only when $c_2=0$, and $\alpha/c_1$ decreases toward $0$ as $c_2$ grows.
+    $$
+    \left(\frac{c_{i,2}}{c_{i,1}}\right)^{1/z_i} = \exp\!\left(-\frac{F\,\Delta\phi}{R T}\right) \qquad (i = 1, \dots, n).
+    $$
 
-2. The individual ion equilibria then fix the membrane potential $\Delta\phi=\phi_{\mathrm{II}}-\phi_{\mathrm I}$:
+2. *Uni-univalent product rule and closed-form transfer.* In the equal-volume uni-univalent specialization ($V_1 = V_2 > 0$, $\mathrm{Na}^+$ and $\mathrm{Cl}^-$ with $Q_1 = 0$, $Q_2 = c_2 \ge 0$, initial NaCl concentration $c_1 > 0$ in compartment 1), with the set-up above, equality of the electrochemical potentials of $\mathrm{Na}^+$ and of $\mathrm{Cl}^-$ across the membrane implies the Donnan product rule:
 
-$$\Delta\phi=\frac{RT}{F}\ln\frac{[\mathrm{Na^+}]_{\mathrm I}}{[\mathrm{Na^+}]_{\mathrm{II}}}=\frac{RT}{F}\ln\frac{c_1-\alpha}{\alpha}=\frac{RT}{F}\ln\!\left(1+\frac{c_2}{c_1}\right)\ge0,$$
+    $$
+    c_{\mathrm{Na},1}\,c_{\mathrm{Cl},1} = c_{\mathrm{Na},2}\,c_{\mathrm{Cl},2}, \qquad (c_1 - \alpha)^2 = \alpha(c_2 + \alpha),
+    $$
 
-and the $\mathrm{Cl^-}$ equilibrium gives the same value by the product rule. Compartment II, holding the impermeant cation, is at the higher potential for $c_2>0$ (the potentials are equal at $c_2=0$); replacing $\mathrm{R^+}$ by an analogous monovalent impermeant anion reverses the sign, and other valences require the general form $z_iF\Delta\phi=RT\ln(c_{i,\mathrm I}/c_{i,\mathrm{II}})$ rather than this uni-univalent algebra.
+    which has a unique solution $\alpha \in (0, c_1)$, namely
 
-With a solvent-permeable membrane and free volumes, solvent would also have to equilibrate, which in general produces an osmotic pressure difference or a volume change; that is outside this fixed-volume model.
+    $$
+    \alpha = \frac{c_1^2}{2 c_1 + c_2}, \qquad \frac{\alpha}{c_1} = \frac{c_1}{2 c_1 + c_2}.
+    $$
 
-## Context
+    In particular, $\alpha / c_1 = 1/2$ if and only if $c_2 = 0$, and $\alpha / c_1 \to 0$ as $c_2 \to \infty$ at fixed $c_1 > 0$.
 
-Undergraduate to graduate physiology and physical biochemistry. The principal application is to charged macromolecules (proteins, nucleic acids, polyelectrolyte gels) that cannot cross a membrane: their counter-ions are retained and small ions distribute unequally, which also produces an osmotic-pressure difference and a membrane potential. Charged polymer systems such as the cationic dendrimer–anionic RNA complexes and aldehyde-dextran hydrogels described by Conde et al. (2016) are polyelectrolyte systems where Donnan effects can arise, though that paper does not analyze them.
+3. *Membrane potential.* At that unique uni-univalent equilibrium,
+
+    $$
+    \Delta\phi = \frac{R T}{F}\ln\frac{c_1 - \alpha}{\alpha} = \frac{R T}{F}\ln\!\left(1 + \frac{c_2}{c_1}\right) \ge 0,
+    $$
+
+    with $\Delta\phi = 0$ if and only if $c_2 = 0$ and $\Delta\phi > 0$ whenever $c_2 > 0$.
 
 ## Depends on
 
+- [Two-compartment Gibbs–Donnan equilibrium model](donnan-two-compartment-equilibrium-model.md)
 - [Molar electrochemical potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md)
 
 ## Proof depends on
 
-None.
+- [Two-compartment Gibbs–Donnan equilibrium model](donnan-two-compartment-equilibrium-model.md)
+- [For zF ≠ 0, equal electrochemical potentials iff the Nernst voltage](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential-eq-iff.md)
 
 ## Expansion
 
-Proof: with ideal electrochemical potentials $\mu_i=\mu_i^\circ+RT\ln(c_i/c^\circ)+z_iF\phi$, equality for $\mathrm{Na^+}$ ($z=1$) and $\mathrm{Cl^-}$ ($z=-1$) across the membrane gives item 2 directly, and adding the two equalities eliminates $\phi$ and gives the product rule. Expanding, $c_1^2-2\alpha c_1=\alpha c_2$ is linear in $\alpha$. Substituting $\alpha$ gives $(c_1-\alpha)/\alpha=(c_1+c_2)/c_1$. The equal-volume assumption is implicit in the source's bookkeeping (the same $\alpha$ is lost from I and gained by II); unequal volumes change the conservation relation but not the product rule.
-
-Remaining decomposition before the page can be marked ready: (i) the fixed-volume, neglected-pressure model as an explicit definition; (ii) a page for the general multi-ion, multi-valence Donnan equilibrium (needed before any statement about other valences), and (iii) the coupled osmotic problem as a separate page.
+Remaining decomposition before the page can be marked ready: one page each for the multi-ion ratio law, the uni-univalent product rule and salt transfer, and the uni-univalent membrane potential, each resting on a source whose text states it.
 
 ## Sources
 
+- J. Waniewski, M. Pietribiasi and L. Pstras, "Calculation of the Gibbs–Donnan factors for multi-ion solutions with non-permeating charge on both sides of a permselective membrane", *Scientific Reports* 11 (2021), 22150, <https://doi.org/10.1038/s41598-021-00899-y> (PMC8589849): section "The Gibbs–Donnan theory for multi-ion solutions", Eqs. (1)–(4) and (7) (Nernst potential and common valence-normalized Gibbs–Donnan ratio); section "Equilibrium distribution of permeating ions among compartments", Eqs. (34)–(40) and (46)–(48) (closed-form mass-balanced uni-univalent equilibrium).
 - M. J. Blandamer and J. C. R. Reis, *Topics in Thermodynamics of Solutions and Liquid Mixtures*, LibreTexts, Section 1.14.21 "Donnan Membrane Equilibria" (read at [chem.libretexts.org](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Topics_in_Thermodynamics_of_Solutions_and_Liquid_Mixtures/01%3A_Modules/1.24%3A_Misc/1.14.21%3A_Donnan_Membrane_Equilibria)): the two-compartment set-up at common $T$ and $p$, the chemical-potential equality, the product relation, Donnan's equation $\alpha^{\mathrm{eq}}/c_1=c_1/(2c_1+c_2)$ and its footnote derivation (the membrane potential is not stated in this section).
-- J. Waniewski, M. Pietribiasi and L. Pstras, "Calculation of the Gibbs–Donnan factors for multi-ion solutions with non-permeating charge on both sides of a permselective membrane", *Scientific Reports* 11 (2021), 22150, [doi.org](https://doi.org/10.1038/s41598-021-00899-y); open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC8589849/), general theoretical derivation: the paragraph stating that equilibrium requires equal electrochemical potentials of each permeating ion (with no hydrostatic-pressure contribution and no solvent osmotic shift considered), Eq. 3, $V^{\mathrm{Nernst}}=-\frac{RT}{z_iF}\ln\frac{a_{i,2}}{a_{i,1}}$, and the following assumption of ideal solutions, $a_i=c_i$. With compartments $1\to\mathrm I$, $2\to\mathrm{II}$ and $V^{\mathrm{Nernst}}$ read as $\phi_{\mathrm{II}}-\phi_{\mathrm I}$ (the orientation implied by equal electrochemical potentials), Eq. 3 for $\mathrm{Na^+}$ ($z=1$) is the first equality of item 2; the closed form in $c_1,c_2$ is this page's substitution of the sourced $\alpha$ of item 1.
-- J. Conde, N. Oliva, M. Atilano, H. S. Song and N. Artzi, "Self-assembled RNA-triple-helix hydrogel scaffold for microRNA modulation in the tumour microenvironment", *Nature Materials* 15(3) (2016), 353–363, [doi.org](https://doi.org/10.1038/nmat4497); author manuscript read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC6594154/) (context only: electrostatic complexation of cationic dendrimer amines with RNA phosphates).

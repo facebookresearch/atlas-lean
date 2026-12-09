@@ -19,6 +19,9 @@ The Cossey–Hawkes theorem realizes every finite set of powers of a prime `p` c
 as the set of conjugacy class sizes of a finite `p`-group. We use a group of triples with a
 bilinear multiplication term. Its values on individual blocks fill nested coordinate subspaces,
 so the largest active block determines a class size.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-14.77`), CC BY 4.0.
 -/
 
 @[expose] public section

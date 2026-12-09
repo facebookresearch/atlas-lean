@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/IndexedMinQueue/Correctness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e680672ae4fa6ca279bf8e37d4fd4c17b49c51897657e9827f575563d39db6ed", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "8391e78ef02dd13f391d2f48ab34eecab8ee4a9e", "upstream_sha256": "56f77e64b84c769939e7d72eb92ca2219ccf59812911d70398f947b518612ea8"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CentralizerDimensionSocleQuotientKourovka19Problem101Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f2ed2a8caed3436247764024ceca523952f21b66c308a517fa50efcf1f42b46", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree); Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cb2d0b78544c3f6ede8d976e6550463cbef945245ff9cfe1490c35dee99652be"}
+  ]
+}

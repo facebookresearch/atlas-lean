@@ -23,6 +23,15 @@ The denotational semantics of PCF uses the ω-chain variant: ω-complete partial
 - [Scott continuity of the least-fixed-point operator](lfp-scott-continuous.md)
 - [The least-fixed-point operator as a Scott-continuous map](lfp-hom.md)
 
+## Flat domains and their ω-continuous maps
+
+- [Eq none or eq of le](eq-none-or-eq-of-le.md)
+- [Monotone of none le](monotone-of-none-le.md)
+- [Chains in a flat domain are eventually constant](exists-forall-eq-sup.md)
+- [Monotone maps out of a flat domain are ω-continuous](flat-scott-continuous.md)
+- [Monotone unary maps of flat domains](flat.md)
+- [Curried maps of three flat arguments](flat-2.md)
+
 ## Related topics
 
 - [Continuous lattices](../continuous-lattices/README.md): Scott's class of domains, defined by the way-below relation.

@@ -29,7 +29,7 @@ namespace MathlibExt.Dynamics.BasinOfInfinityJohnDomainAMR52Problem0025Wanted
 Source: L. Carleson, Geometry of Julia sets, in J. Milnor (ed.), Problems in holomorphic dynamics
 (Stony Brook, 1992), arXiv:math/9205209; Stony Brook - Open Problems in Dynamical Systems, 1992,
 Carleson 4, https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record
-UM-05300025 (`AMR-052-0025`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-05300025 (`AMR-052-0025`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The answer is stated, as Carleson, Jones and Yoccoz prove it, for every complex polynomial `P` of
 degree at least `2` and its basin of infinity `A_∞ = {z : P^n(z) → ∞}` (the Fatou set at Carleson's

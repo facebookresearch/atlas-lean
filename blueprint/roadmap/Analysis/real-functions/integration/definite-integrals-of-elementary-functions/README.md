@@ -2,3 +2,5 @@
 
 - [Inner integral of the exponential kernel](integral-exp-neg-mul-abs-sub.md)
 - [Double integral of the exponential kernel over a square](integral-integral-exp-neg-mul-abs-sub.md)
+- [Integral affine reciprocal](integral-affine-reciprocal.md)
+- [Integral quadratic](integral-quadratic.md)

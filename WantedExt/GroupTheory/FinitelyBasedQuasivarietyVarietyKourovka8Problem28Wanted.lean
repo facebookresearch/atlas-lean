@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FinitelyBasedQuasivarietyVarietyKourovka8Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.28 (A. V.
-Kuznetsov). UnsolvedMath record UM-00700480 (`KOU-8.28`), dataset ulamai/UnsolvedMath v1.8.0.
+Kuznetsov). UnsolvedMath record UM-00700480 (`KOU-8.28`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Quasi-identities and their models are `QuasiIdentity` and `Models` from
 `MathlibExt/GroupTheory/QuasivarietyMaximalSubquasivarietiesKourovka14Problem25.lean`. A

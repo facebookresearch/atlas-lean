@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/SiegelJuliaLocallyConnectedAMR52Problem0034Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a146dce4b092de9b7819770747006e0fd4e509be6dadb843dff54f98628a584", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "103d8ef47f3e9ae1fd69a22906b2dc650215f3e4dc8c483150ecacd84c41bfb6"}
+  ]
+}

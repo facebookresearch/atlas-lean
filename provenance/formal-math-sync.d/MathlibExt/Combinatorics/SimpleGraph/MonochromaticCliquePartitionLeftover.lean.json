@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/MonochromaticCliquePartitionLeftover.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af19cd7ccf96a4c12ba338aad1ae1e9e2fb65a19110c22708f1a96270c32a724", "rationale": "Move the declarations from WantedExt/Combinatorics/MonochromaticCliquePartitionLeftoverErdosProblem1015Wanted.lean when proving the wanted theorem, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MonochromaticCliquePartitionLeftoverErdosProblem1015Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The module docstring now also carries the module docstring of WantedExt/Combinatorics/MonochromaticCliquePartitionLeftoverErdosProblem1015Wanted.lean (record id UM-30007126, with its source and scope notes), which was lost when #7568 deleted that file as this module took its theorem. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
