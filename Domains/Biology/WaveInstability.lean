@@ -309,8 +309,8 @@ system needs to develop wave instabilities is $3$.
 Source: E. Villar-Sepúlveda and A. R. Champneys, "General conditions for Turing and wave
 instabilities in reaction–diffusion systems", Journal of Mathematical Biology 86 (2023), 39,
 Section 3, "Wave instability for n≤3": Lemma 8 and its proof for 1, and Proposition 1 and its
-proof, with Lemmas 9 and 11, for 2 and 3; the value of $\mu^*$ and the matrix showing that $3$
-is attained are derived here. -/
+proof, with Lemmas 9 and 11, for 2 and 3; the value of $\mu^*$, the cases $n \le 1$ and the
+matrix showing that $3$ is attained are derived here. -/
 theorem waveNeutralMode_needs_three_components :
     (∀ J : Matrix (Fin 2) (Fin 2) ℝ, J.IsHurwitz →
       ∀ d : Fin 2 → ℝ, (∀ i, 0 ≤ d i) → ∀ μ : ℝ, 0 < μ →
