@@ -55,17 +55,17 @@ definite on `uᗮ`, and `σ² ≥ 0`.
 
 Along each proper-time integral curve, `θ' = -θ²/3 - σ² - Ric(u,u)`. Timelike convergence
 `Ric(v,v) ≥ 0` for every timelike `v`, or just `Ric(u,u) ≥ 0` along the curve,
-implies `θ' ≤ -θ²/3`. A closed interval `[a,b]` on which the congruence remains regular and
-`θ(a) < 0` satisfies `b-a < 3/|θ(a)|`, so no
-finite regular expansion can persist through the indicated time.
+implies `θ' ≤ -θ²/3`. Under either condition, a closed interval `[a,b]` on which the congruence
+remains regular and `θ(a) < 0` satisfies `b-a < 3/|θ(a)|`, so no finite regular expansion can
+persist through the indicated time.
 
-If the unit future timelike normal geodesic extends smoothly through `a + 3/|θ(a)|`
-and has `Ric(c',c') ≥ 0` up to that time (in particular under timelike convergence),
-it has a focal point to the local orthogonal spacelike leaf through its initial point in
-`(a,a + 3/|θ(a)|]`. Focality is stated by a smooth nonzero normal Jacobi field with
-`J(a) ∈ uᗮ`, `D J(a) = ∇_(J(a)) u`, and `J(t) = 0`. The helper expresses
-`D J = J'`, `D J' = -R(J,c')c'` by metric pairings with every vector field differentiable
-at the tested point; derivatives on the closed interval are one-sided at its endpoints.
+If `θ(a) < 0` at its initial point and the unit future timelike normal geodesic extends smoothly
+through `a + 3/|θ(a)|` and has `Ric(c',c') ≥ 0` up to that time (in particular under timelike
+convergence), it has a focal point to the local orthogonal spacelike leaf through its initial point
+in `(a,a + 3/|θ(a)|]`. Focality is stated by a smooth nonzero normal Jacobi field with `J(a) ∈ uᗮ`,
+`D J(a) = ∇_(J(a)) u`, and `J(t) = 0`. The helper expresses `D J = J'`, `D J' = -R(J,c')c'` by
+metric pairings with every vector field differentiable at the tested point; derivatives on the
+closed interval are one-sided at its endpoints.
 
 For the stress endomorphism `A` defined by `T(v,w) = g(A v,w)`, with `T = tr A`, the
 trace-reversed Einstein equation without cosmological constant,
