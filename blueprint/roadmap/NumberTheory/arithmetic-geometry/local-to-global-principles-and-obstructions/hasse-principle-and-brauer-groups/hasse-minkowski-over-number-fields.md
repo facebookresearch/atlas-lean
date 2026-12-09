@@ -4,7 +4,7 @@ A nondegenerate quadratic form over an arbitrary number field $K$ represents zer
 
 **Theorem (Hasse–Minkowski over a number field).** Let $K$ be a number field and let $q \colon V \to K$ be a nondegenerate quadratic form on a finite-dimensional $K$-vector space $V$ of dimension $n \ge 1$. For each place $v$ of $K$, let $q_v$ be the base change of $q$ to the completion $K_v$. Then there exists a nonzero vector $x \in V$ with $q(x) = 0$ if and only if for every place $v$ of $K$ there exists a nonzero vector $x_v \in V \otimes_K K_v$ with $q_v(x_v) = 0$.
 
-Equivalently, for every $a \in K^\times$, $q$ represents $a$ over $K$ if and only if $q_v$ represents $a$ over $K_v$ for every place $v$ of $K$ (applied to the nondegenerate form $q \perp \langle -a \rangle$). In projective terms, every smooth quadric hypersurface $Q \subset \mathbb{P}^{n-1}_K$ ($n \ge 3$) satisfies the Hasse principle: $Q(K) \ne \emptyset$ if and only if $Q(\mathbb{A}_K) \ne \emptyset$.
+Equivalently, for every $a \in K^\times$, $q$ represents $a$ over $K$ if and only if $q_v$ represents $a$ over $K_v$ for every place $v$ of $K$. In projective terms, every smooth quadric hypersurface $Q \subset \mathbb{P}^{n-1}_K$ ($n \ge 3$) satisfies the Hasse principle: $Q(K) \ne \emptyset$ if and only if $Q(\mathbb{A}_K) \ne \emptyset$.
 
 ## Expansion
 

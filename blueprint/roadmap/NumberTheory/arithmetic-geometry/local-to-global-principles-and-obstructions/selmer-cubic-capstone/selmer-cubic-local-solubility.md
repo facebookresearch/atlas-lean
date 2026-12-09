@@ -26,4 +26,4 @@ Consequently, $C(\mathbb{A}_{\mathbb{Q}}) = \prod_v C(\mathbb{Q}_v) \ne \emptyse
 
 - Ernst S. Selmer, *The Diophantine equation $ax^3 + by^3 + cz^3 = 0$*, Acta Mathematica 85 (1951), 203–362, §9, <https://doi.org/10.1007/BF02395746>.
 - J. W. S. Cassels, *Lectures on Elliptic Curves*, London Mathematical Society Student Texts 24, Cambridge University Press, 1991, Chapter 18, <https://doi.org/10.1017/CBO9781139172530>.
-- Bjorn Poonen, *Rational Points on Varieties*, Graduate Studies in Mathematics 186, American Mathematical Society, 2017, §8.3, <https://doi.org/10.1090/gsm/186>.
+- Barry Mazur, *On the passage from local to global in number theory*, Bulletin of the American Mathematical Society 29 (1993), no. 1, 14–50, Theorem 1 with its Commentary, and §9, <https://doi.org/10.1090/S0273-0979-1993-00414-2>.

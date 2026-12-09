@@ -37,4 +37,4 @@ This is a landmark counterexample whose complete verification requires:
 
 - Alexei N. Skorobogatov, *Beyond the Manin obstruction*, Inventiones Mathematicae 135 (1999), no. 2, 399–424, §3, <https://doi.org/10.1007/s002220050291>.
 - Alexei N. Skorobogatov, *Torsors and Rational Points*, Cambridge Tracts in Mathematics 144, Cambridge University Press, 2001, §8.1, <https://doi.org/10.1017/CBO9780511549588>.
-- Bjorn Poonen, *Rational Points on Varieties*, Graduate Studies in Mathematics 186, American Mathematical Society, 2017, §8.5, <https://doi.org/10.1090/gsm/186>.
+- Bjorn Poonen, *Rational Points on Varieties*, Graduate Studies in Mathematics 186, American Mathematical Society, 2017, §8.6.1, <https://doi.org/10.1090/gsm/186>.
