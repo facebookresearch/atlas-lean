@@ -1,6 +1,6 @@
 # Transfer to a shorter square-step interval
 
-Let $N$ be sufficiently large and let $A\subseteq[N]$ have no positive square difference. Take $B\subseteq\mathcal P_N$ with $q_B\le N^\tau$. Write $S=\mathcal P_N\setminus B$, $D=M_0q_B$, $N'=\lceil N/D^2\rceil$, and $\lambda=D^2N'/N$. For arbitrary choices $s_v\pmod{M_0}$ and $z_{B,v}\in X_B$, one per slot, set $g_v=(L_{[N],\mathcal P_N,Q} f_{s_v})(z_{B,v},\cdot)$. The mixed comparison, including identical choices in every slot, is
+Let $N$ be sufficiently large and let $A\subseteq[N]$ have no positive square difference. Take $B\subseteq\mathcal P_N$ with $q_B\le N^\tau$. Write $S=\mathcal P_N\setminus B$, $D=M_0q_B$, $N'=\lceil N/D^2\rceil$, and $\lambda=D^2N'/N$. For arbitrary choices $s_v\pmod{M_0}$ and $z_{B,v}\in X_B$, one per slot, set $g_v=(\mathcal L_{[N],\mathcal P_N,Q} f_{s_v})(z_{B,v},\cdot)$. The mixed comparison, including identical choices in every slot, is
 
 $$
 |Z_S((g_v)_v)|\le \lambda^d\mathcal Y(N')+C_{\rm tr}N^{-\sigma_0},\qquad 1\le N'<N.
