@@ -40,6 +40,8 @@ def basePullbackPushoutInl (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
     e.basePullbackRing f ⟶ (e.pushout φ).basePullbackRing f :=
   (e.pushout φ).basePullbackLift f (e.basePullbackFst f ≫ e.pushoutInl φ)
     (e.basePullbackProj f) (by
+      change (e.basePullbackFst f ≫ e.pushoutInl φ) ≫ e.pushoutQuotientProj φ =
+        e.basePullbackProj f ≫ f
       rw [Category.assoc, e.pushoutInl_proj φ]
       exact e.basePullback_comm f)
 
@@ -66,7 +68,8 @@ theorem basePullbackPushoutInl_frame (e : FramedSquareZeroExtension S M) (f : S'
       projectionKernel ((e.pushout φ).basePullbackProj f)) :
     (e.pushout φ).basePullbackKernelAddEquiv f
         ⟨(e.basePullbackPushoutInl f φ).hom x.val, hx⟩ =
-      ((ModuleCat.restrictScalars f.hom.toRingHom).map (ModuleCat.ofHom φ)).hom
+      ((ModuleCat.restrictScalars f.hom.toRingHom).map
+        (ModuleCat.ofHom (X := M) (Y := N) φ)).hom
         (e.basePullbackKernelAddEquiv f x) := by
   have hcoord : (e.pushout φ).basePullbackKernelFst f
       ⟨(e.basePullbackPushoutInl f φ).hom x.val, hx⟩ =
@@ -84,35 +87,41 @@ section Comparison
 variable (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
 variable (φ : M.carrier →ₗ[↥S] N.carrier)
 
-local notation "φ'" =>
-  ((ModuleCat.restrictScalars f.hom.toRingHom).map (ModuleCat.ofHom φ)).hom
-
 /-- Pulling back the actual coefficient inclusion gives the restricted relative map. -/
 def basePullbackPushoutRelativeHom :
-    RelativeHom φ' (e.basePullback f) ((e.pushout φ).basePullback f) where
+    RelativeHom (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)
+      (e.basePullback f) ((e.pushout φ).basePullback f) where
   hom := e.basePullbackPushoutInl f φ
   comm := e.basePullbackPushoutInl_proj f φ
   frame x hx := e.basePullbackPushoutInl_frame f φ x hx
 
 /-- The universal quotient descent is a fixed-coefficient framed extension map. -/
 def basePullbackPushoutHom :
-    Hom ((e.basePullback f).pushout φ') ((e.pushout φ).basePullback f) :=
-  (e.basePullback f).pushoutDesc φ' (e.basePullbackPushoutRelativeHom f φ)
+    Hom ((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom))
+      ((e.pushout φ).basePullback f) :=
+  (e.basePullback f).pushoutDesc (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)
+    (e.basePullbackPushoutRelativeHom f φ)
 
 /-- Descent preserves the actual projection to S′. -/
 theorem basePullbackPushoutHom_proj :
     (e.basePullbackPushoutHom f φ).hom ≫ ((e.pushout φ).basePullback f).proj =
-      ((e.basePullback f).pushout φ').proj :=
+      ((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).proj :=
   (e.basePullbackPushoutHom f φ).comm
 
 /-- Descent induces the identity in the fixed restricted coefficient framing. -/
 theorem basePullbackPushoutHom_frame
-    (x : ↥((e.basePullback f).pushout φ').ker)
+    (x : ↥((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).ker)
     (hx : (e.basePullbackPushoutHom f φ).hom x.val ∈
       ((e.pushout φ).basePullback f).ker) :
     ((e.pushout φ).basePullback f).kerIso
         ⟨(e.basePullbackPushoutHom f φ).hom x.val, hx⟩ =
-      ((e.basePullback f).pushout φ').kerIso x :=
+      ((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).kerIso x :=
   (e.basePullbackPushoutHom f φ).frame x hx
 
 /-- The actual descended quotient map sends [((x,s′),n)] to ([x,n],s′). -/
@@ -121,7 +130,8 @@ theorem basePullbackPushoutHom_mk_val
     (z : ↥((e.basePullback f).pushoutAmbient
       ((ModuleCat.restrictScalars f.hom.toRingHom).obj N))) :
     ((e.basePullbackPushoutHom f φ).hom
-        (((e.basePullback f).pushoutQuotientMk φ').hom z)).val =
+        (((e.basePullback f).pushoutQuotientMk (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).hom z)).val =
       ((e.pushoutQuotientMk φ).hom (z.fst.val.1, z.snd), z.fst.val.2) := by
   rw [basePullbackPushoutHom, pushoutDesc_mk]
   have hframe : (((e.pushout φ).basePullback f).framingInclusion z.snd).val =
@@ -140,7 +150,9 @@ theorem basePullbackPushoutHom_mk_val
 /-- Base pullback commutes with arbitrary coefficient pushout as a framed isomorphism.
 The inverse is the explicit quotient map; invertibility is earned by `Hom.iso`. -/
 def basePullbackPushoutIso :
-    (e.pushout φ).basePullback f ≅ (e.basePullback f).pushout φ' where
+    (e.pushout φ).basePullback f ≅
+      (e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom) where
   hom := (e.basePullbackPushoutHom f φ).inv
   inv := e.basePullbackPushoutHom f φ
   hom_inv_id := Hom.inv_comp (e.basePullbackPushoutHom f φ)
@@ -153,7 +165,9 @@ theorem basePullbackPushoutIso_inv :
 
 /-- The forward framed isomorphism also preserves the actual projection to S′. -/
 theorem basePullbackPushoutIso_hom_proj :
-    (e.basePullbackPushoutIso f φ).hom.hom ≫ ((e.basePullback f).pushout φ').proj =
+    (e.basePullbackPushoutIso f φ).hom.hom ≫
+      ((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).proj =
       ((e.pushout φ).basePullback f).proj :=
   (e.basePullbackPushoutIso f φ).hom.comm
 
@@ -161,8 +175,10 @@ theorem basePullbackPushoutIso_hom_proj :
 theorem basePullbackPushoutIso_hom_frame
     (x : ↥((e.pushout φ).basePullback f).ker)
     (hx : (e.basePullbackPushoutIso f φ).hom.hom x.val ∈
-      ((e.basePullback f).pushout φ').ker) :
-    ((e.basePullback f).pushout φ').kerIso
+      ((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).ker) :
+    ((e.basePullback f).pushout (((ModuleCat.restrictScalars f.hom.toRingHom).map
+      (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)).kerIso
         ⟨(e.basePullbackPushoutIso f φ).hom.hom x.val, hx⟩ =
       ((e.pushout φ).basePullback f).kerIso x :=
   (e.basePullbackPushoutIso f φ).hom.frame x hx
