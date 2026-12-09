@@ -10,13 +10,22 @@ Here $N$ and $F$ are arbitrary natural numbers, including zero; the indices are 
 
 A competitive equilibrium is defined in the usual way, with all agents taking prices as given. Specifically, each firm chooses nonnegative factor and intermediate inputs to maximize $p_i A_i F_i(l_i,x_i) - \sum_f w_f l_{if} - \sum_j p_j x_{ij}$ at fixed prices and wages. Profits satisfy $\pi_i = p_i y_i - \sum_f w_f l_{if} - \sum_j p_j x_{ij}$. The household chooses nonnegative consumption to maximize $D(c)$ subject to the budget equality above.
 
-Write $Y(A_1, \dots, A_N)$ for aggregate output of a supplied competitive-equilibrium selection, defined exactly on technology vectors admitting a competitive equilibrium. Its value equals the aggregate output of the selected allocation. Neither equilibrium existence for every positive technology vector nor uniqueness is asserted. The _steady state_ is $A = (1, \dots, 1)$. This is a normalization of the technology vector, without an assertion that it admits equilibrium. The _sales share_ (Domar weight) of producer $i$ is
+Write $Y(A_1, \dots, A_N)$ for aggregate output of a supplied competitive-equilibrium selection,
+defined exactly on technology vectors admitting a competitive equilibrium. Its value equals the
+aggregate output of the selected allocation. Neither equilibrium existence for every positive
+technology vector nor uniqueness is asserted. The steady-state technology vector is the all-ones
+vector and admits a competitive equilibrium, so its selected output is defined. The _sales share_
+(Domar weight) of producer $i$ is
 
 $$\lambda_i = \frac{p_i y_i}{\sum_{j} p_j c_j},$$
 
 the sales of $i$ as a fraction of nominal GDP. Division is total real division, so the expression equals zero when nominal final expenditure is zero; the interpretation as a fraction of nominal GDP applies when that expenditure is nonzero.
 
-The efficient production economy is the type of all supplied economy data satisfying these defining conditions. Each member supplies its fixed factor supplies, production functions, household aggregator, equilibrium selection, output function, and steady-state technology vector.
+The efficient production economy is the type of all supplied economy data satisfying these defining
+conditions. Each member supplies its fixed factor supplies, production functions, household
+aggregator, equilibrium selection, output function, and steady-state technology vector. At each
+admitted technology vector, the selected allocation maximises final demand over all nonnegative
+allocations satisfying the production equations and the goods and factor balances.
 
 ## Sources
 
