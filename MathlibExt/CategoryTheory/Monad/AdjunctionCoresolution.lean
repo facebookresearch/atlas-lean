@@ -176,7 +176,7 @@ theorem adjunctionCoresolutionRetraction_coface_succ (adj : F ⊣ R) (n : ℕ)
     _ = (F.map (barEtaAtPos T (n + 1) i.succ X) ≫ F.map qY) ≫ εY :=
       (Category.assoc _ _ _).symm
     _ = (F.map qX ≫ F.map (T.map g)) ≫ εY :=
-      congrArg (fun h : F.obj ((monadPow T (n + 2)).obj X) ⟶ F.obj (T.obj powY) =>
+      congrArg (fun h : F.obj powY ⟶ F.obj (T.obj powY) =>
         h ≫ εY) hmap
     _ = F.map qX ≫ (F.map (T.map g) ≫ εY) := Category.assoc _ _ _
     _ = F.map qX ≫ (εX ≫ F.map g) :=
