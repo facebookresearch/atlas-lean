@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.ProfileHMMHittingProbabilities
+public import Domains.Biology.ComputationalBiology.ProfileHMMHittingProbabilities
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 
@@ -25,10 +25,10 @@ Source: Schuster-Böckler, Schultz and Rahmann (2004), Propositions 1–3.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.ProfileHMMHittingProbabilities
+namespace DomainsTest.Biology.ComputationalBiology.ProfileHMMHittingProbabilities
 
 open Cslib.Bioinformatics.HMM ProfileHMM
-open Domains.Biology.Bioinformatics.ProfileHMMHittingProbabilities
+open Domains.Biology.ComputationalBiology.ProfileHMMHittingProbabilities
 
 private noncomputable def trans (plan7 : Bool) : ℕ → ProfileState → ProfileState → ℝ
   | 0, .M, .M => 2 / 3
@@ -216,4 +216,4 @@ example : ¬ trapped.IsStochastic ∧ trapped.hit .M 1 = 1 / 2 ∧
   · simp only [trapped_hit]
     norm_num [visitsFrom, next, trapped, trappedTrans]
 
-end DomainsTest.Biology.Bioinformatics.ProfileHMMHittingProbabilities
+end DomainsTest.Biology.ComputationalBiology.ProfileHMMHittingProbabilities
