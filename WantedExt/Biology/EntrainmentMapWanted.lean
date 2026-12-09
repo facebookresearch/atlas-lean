@@ -14,7 +14,7 @@ public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import Mathlib.Dynamics.FixedPoints.Basic
 public import Mathlib.Tactic.NormNum
-public import Domains.Biology.EntrainmentMap
+public import Domains.Biology.Physiology.EntrainmentMapFormula
 
 /-! # Entrainment map of a forced circadian oscillator -/
 
