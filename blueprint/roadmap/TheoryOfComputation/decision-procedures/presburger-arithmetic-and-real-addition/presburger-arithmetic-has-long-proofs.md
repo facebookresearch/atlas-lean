@@ -1,12 +1,6 @@
 # Proofs in Presburger arithmetic are doubly exponentially long
 
-Let PA be as in the [Fischer–Rabin lower bound](fischer-rabin-lower-bound-for-presburger-arithmetic.md). There is a constant $c > 0$ such that for every system of axioms AX, in the language of PA or an extension of it, such that a sentence of the language of PA is provable from AX exactly when it belongs to PA, and such that whether a sentence is an axiom can be decided in time polynomial in its length, there is an $n_0$ such that for every $n > n_0$ some sentence of length $n$ in PA has no proof from AX with at most $2^{2^{cn}}$ symbols.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Fischer–Rabin lower bound for Presburger arithmetic](fischer-rabin-lower-bound-for-presburger-arithmetic.md)
+Let PA be as in the [Fischer–Rabin lower bound](fischer-rabin-lower-bound-for-presburger-arithmetic.md). In the quantification below, the Presburger language embeds injectively in the extended language, whose function and relation symbols have injective natural-number codes separately at each arity. The axiom recogniser accepts exactly the codes of axioms and rejects every other binary word. A proof is a classical natural-deduction certificate with equality, whose conclusion is the translated sentence with empty context. Its symbols are the bits counted by `proofLength` for the entire annotated sequent list, including contexts, conclusions, rule parameters and premise indices. There is a constant $c > 0$ such that for every system of axioms AX, in the language of PA or an extension of it, such that a sentence of the language of PA is provable from AX exactly when it belongs to PA, and such that whether a sentence is an axiom can be decided in time polynomial in its length, there is an $n_0$ such that for every $n > n_0$ some sentence of length $n$ in PA has no proof from AX with at most $2^{2^{cn}}$ symbols.
 
 ## Sources
 
