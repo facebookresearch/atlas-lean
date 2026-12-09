@@ -10,15 +10,13 @@ Then $f$ has exactly one minimizer $K$ over the plane, $f(K) < f(X)$ for every p
 
 The minimization is over the whole plane, not only over the triangle.
 
-## Proof sketch
+## Expansion
 
-The signed distances $(x, y, z)$ of a point to the three side lines, positive towards the triangle, satisfy $a x + b y + c z = 2\Delta$, where $\Delta$ is the area, and the map from the plane to this plane of triples is an affine bijection. The minimum of $x^2 + y^2 + z^2$ on that plane is attained exactly at the multiple of $(a, b, c)$, whose point is interior and has distances proportional to the sides.
-
-## Depends on
+Statement prerequisites:
 
 None among the graph's pages: the opening defines the symmedians, and the statement itself characterizes $K$ as their common point.
 
-## Proof depends on
+Proof prerequisites:
 
 - [The distances from the symmedian point to the sides are proportional to the sides](symmedian-point-distances-proportional-to-sides.md)
 
