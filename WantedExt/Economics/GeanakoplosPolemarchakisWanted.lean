@@ -37,13 +37,16 @@ structure Economy (S L H : ℕ) where
   endowment : Fin (H + 1) → Consumption S L
   utility : Fin (H + 1) → Utility S L
 
-/-- **State-separable quadratic in a consumption plan.** For constant coefficients `c s`,
-linear coefficients `b s l` and quadratic coefficient matrices `Q s`, the state-separable
-polynomial
-`∑ s, (c s + ∑ l, b s l * (x s l : ℝ)) +
-  ∑ s, ∑ l, ∑ k, Q s l k * (x s l : ℝ) * (x s k : ℝ)`.
-It includes constant, linear and quadratic terms, with no factor of one-half. Every
-quadratic term uses goods in the same state, and no symmetry condition is imposed on `Q`. -/
+/-- **State-separable quadratic in a consumption plan.** For a nonnegative consumption plan $x$, let
+$c_s$ be a real constant, $b_{s\ell}$ a real linear coefficient, and $Q_{s\ell k}$ a real quadratic
+coefficient, with $s$ ranging over states and $\ell,k$ over goods. The value of the polynomial is
+
+$$
+\sum_s\left(c_s+\sum_\ell b_{s\ell}x_{s\ell}+\sum_{\ell,k}Q_{s\ell k}x_{s\ell}x_{sk}\right).
+$$
+
+Each quadratic term uses two goods in the same state. The sum uses ordered pairs of goods, with no
+factor of one-half and no symmetry requirement on the coefficients. -/
 def stateQuadratic (S L : ℕ) (c : Fin (S + 1) → ℝ)
     (b : Fin (S + 1) → Fin (L + 1) → ℝ)
     (Q : Fin (S + 1) → Matrix (Fin (L + 1)) (Fin (L + 1)) ℝ)
@@ -54,13 +57,14 @@ def stateQuadratic (S L : ℕ) (c : Fin (S + 1) → ℝ)
 abbrev Coordinates (S L H d : ℕ) :=
   ((Fin (H + 1) × Fin (S + 1) × Fin (L + 1)) ⊕ (Fin (H + 1) × Fin d)) → ℝ
 
-/-- **Endowment and utility-chart coordinates of an economy.** For chart centres `w h`, one
-per household, the real vector indexed by `.inl (h, s, l)` and `.inr (h, j)`. The endowment
-entries are copied unchanged: the entry at `.inl (h, s, l)` is `z.1.val h s l`. For each
-household, evaluate the chart selected at its centre on that household's utility parameter:
-the entry at `.inr (h, j)` is `chartAt (EuclideanSpace ℝ (Fin d)) (w h) (z.2 h) j`. The
-resulting real entries are chart coordinates when the parameter lies in that chart's source;
-outside the source they have no coordinate interpretation. -/
+/-- **Endowment and utility-chart coordinates of an economy.** Let $I$ be a set of endowment
+vectors. Write a point as $(e,u)$, where $e\in I$ and $u_h$ is the utility parameter of household
+$h$. For each household choose a centre $w_h$; write $D_h$ for the source of its chart and $f_h$ for
+the chart's underlying total function into $d$-dimensional real Euclidean space. The output is a
+real vector with two distinct blocks. Its endowment entry indexed by household $h$, state $s$ and
+good $\ell$ is $e_{hs\ell}$. Its utility entry indexed by household $h$ and coordinate $j$ is
+$(f_h(u_h))_j$. The latter entries are chart coordinates when $u_h\in D_h$; outside $D_h$ they have
+no coordinate interpretation. -/
 def economyCoordinates (S L H d : ℕ) (U : Type) [TopologicalSpace U]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) U] (I : Set (EndowmentVector S L H))
     (w : Fin (H + 1) → U) (z : I × (Fin (H + 1) → U)) : Coordinates S L H d :=
@@ -68,12 +72,11 @@ def economyCoordinates (S L H d : ℕ) (U : Type) [TopologicalSpace U]
     | .inl (h, s, l) => z.1.val h s l
     | .inr (h, j) => chartAt (EuclideanSpace ℝ (Fin d)) (w h) (z.2 h) j
 
-/-- **Domain of the endowment and utility-chart coordinates.** For chart centres `w h`, one per
-household, the pairs `z : I × (Fin (H + 1) → U)` consisting of an endowment in `I` and
-household utility parameters such that, for every `h`, `z.2 h` belongs to
-`(chartAt (EuclideanSpace ℝ (Fin d)) (w h)).source`. The first component's membership
-in `I` is enforced by its subtype; the displayed chart-source test is the remaining
-membership condition. -/
+/-- **Domain of the endowment and utility-chart coordinates.** Let $I$ be a set of endowment vectors
+and $U$ the charted utility parameter space. Choose a chart centre $w_h\in U$ for each household
+$h$, and let $D_h$ be the source of its chart. The domain consists of pairs $(e,u)$ with $e\in I$
+and one parameter $u_h\in U$ per household such that $u_h\in D_h$ for every $h$. The ambient product
+already requires $e\in I$; only the chart-source condition remains to be tested. -/
 def coordinateDomain (S L H d : ℕ) (U : Type) [TopologicalSpace U]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) U] (I : Set (EndowmentVector S L H))
     (w : Fin (H + 1) → U) : Set (I × (Fin (H + 1) → U)) :=
