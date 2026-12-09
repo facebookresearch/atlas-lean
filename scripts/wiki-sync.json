@@ -133491,6 +133491,7 @@
 "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.reindex": "ce708235dbbc50cd",
 "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.root": "230804bbcb15a75a",
 "MathlibExt.StatisticalMechanics.FreeIsingCylinderLawWanted.tree": "e07953b6b2ea3318",
+"MathlibExt.StatisticalMechanics.SphericalRiemannianDerivativesWanted.spherical_riemannian_derivatives": "2866da57c4eb2806",
 "MathlibExt.SupportingGradient.IsSupportingGradient": "7b9c484565da9ca2",
 "MathlibExt.SupportingGradient.isMinOn_of_convexOn_of_fderiv_nonneg": "5e61d0466109b8e5",
 "MathlibExt.SupportingGradient.isMinOn_of_isSupportingGradient": "aaf7dfd245a9800e",
