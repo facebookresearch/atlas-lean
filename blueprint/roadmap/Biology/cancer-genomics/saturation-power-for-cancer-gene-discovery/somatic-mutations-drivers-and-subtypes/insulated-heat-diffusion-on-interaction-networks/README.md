@@ -4,4 +4,6 @@ Network propagation of per-gene somatic mutation scores over a protein–protein
 
 - [Insulated heat diffusion matrix](insulated-heat-diffusion-matrix.md)
 - [Insulated heat diffusion matrix: Neumann series, column sums, random walk with restart, detailed balance and equilibrium](insulated-heat-diffusion-matrix-spec.md)
+- [Exchanged Heat Matrix](exchanged-heat-matrix.md)
+- [Hot Quiver](hot-quiver.md)
 - [Exchanged heat and hot subnetworks](exchanged-heat-and-hot-subnetworks.md)
