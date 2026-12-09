@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84944e4ea3ff06d3b1fa5c9c59636870dd752b08119cc12e471c5082f02f086e", "rationale": "Moved `AvoidsPowerOfTwoSums`, `powerOfTwoSumFreeLowerDensityAboveThird` from WantedExt/NumberTheory/PowerOfTwoSumFreeDensityErdosProblem1136Wanted.lean when `powerOfTwoSumFreeLowerDensityAboveThird_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
