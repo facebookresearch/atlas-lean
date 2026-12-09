@@ -12,7 +12,7 @@ $$
 
 is strictly stationary: $(X_{T+h})_{T \in \mathbb{R}}$ and $(X_T)_{T \in \mathbb{R}}$ have the same finite-dimensional distributions for every $h \in \mathbb{R}$. Conversely, if $(X_T)_{T \in \mathbb{R}}$ is strictly stationary, then $Y_t = t^H X_{\ln t}$ ($t > 0$) is $H$-self-similar, and the two maps are mutual inverses.
 
-**Persistence correspondence.** Because $e^{-HT} > 0$, the sign of $Y_t$ agrees with the sign of $X_{\ln t}$ for every $t > 0$. Setting $T = \ln s$ gives, for any $0 < t_0 < t$,
+**Persistence correspondence.** Assume in addition that $Y$ (equivalently $X$) has continuous sample paths. Because $e^{-HT} > 0$, the sign of $Y_t$ agrees with the sign of $X_{\ln t}$ for every $t > 0$. Setting $T = \ln s$ gives, for any $0 < t_0 < t$,
 
 $$
 \mathbb{P}\!\left(\inf_{s \in [t_0, t]} Y_s \ge 0\right) = \mathbb{P}\!\left(\inf_{T \in [0, \ln(t / t_0)]} X_T \ge 0\right),
@@ -30,5 +30,5 @@ so an exponential persistence rate $\theta$ for $X$ is equivalent to power-law p
 
 ## Sources
 
-- J. Lamperti, *Semi-stable stochastic processes*, Trans. Amer. Math. Soc. 104(1) (1962), 62–78, Theorem 2, [AMS](https://doi.org/10.1090/S0002-9947-1962-0138128-7).
+- J. Lamperti, *Semi-stable stochastic processes*, Trans. Amer. Math. Soc. 104(1) (1962), 62–78, §1, the correspondence (7), p. 64, [AMS](https://doi.org/10.1090/S0002-9947-1962-0138128-7).
 - A. J. Bray, S. N. Majumdar, and G. Schehr, *Persistence and first-passage properties in nonequilibrium systems*, Adv. Phys. 62(3) (2013), 225–361, Section 2.2, [Taylor & Francis](https://doi.org/10.1080/00018732.2013.803819).
