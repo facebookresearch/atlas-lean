@@ -13,8 +13,15 @@
 - [Of Tangent Space](of-tangent-space.md)
 - [Of Tangent Space apply apply](of-tangent-space-apply-apply.md)
 - [Hfdifferential of Tangent Space](hfdifferential-of-tangent-space.md)
+- [Differential of a smooth map at a point, acting on derivations](differential-smooth-map.md)
+
+## Locality
+
 - [Locality of point derivations](apply-eq-zero-of-eventually-eq-zero.md)
 - [Locality of point derivations](apply-eq-of-eventually-eq.md)
+
+## Chart
+
 - [Of Tangent Space surjective](of-tangent-space-surjective.md)
 - [Of Tangent Space injective](of-tangent-space-injective.md)
 - [Equiv Tangent Space](equiv-tangent-space.md)
@@ -23,14 +30,7 @@
 - [Mfderiv equiv Tangent Space](mfderiv-equiv-tangent-space.md)
 - [Equiv Tangent Space eq iff](equiv-tangent-space-eq-iff.md)
 - [Equiv Tangent Space hfdifferential](equiv-tangent-space-hfdifferential.md)
-- [Point derivations on a vector space](exists-unique-eq-fderiv.md)
-- [Differential of a smooth map at a point, acting on derivations](differential-smooth-map.md)
-
-## Locality
-
-
-## Chart
-
 
 ## Vector Space
 
+- [Point derivations on a vector space](exists-unique-eq-fderiv.md)
