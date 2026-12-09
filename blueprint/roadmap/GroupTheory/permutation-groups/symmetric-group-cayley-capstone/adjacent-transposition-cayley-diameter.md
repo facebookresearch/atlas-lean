@@ -6,7 +6,7 @@ Let $n \ge 2$ and let $S_{\mathrm{adj}} = \{(1\,2), (2\,3), \dots, (n-1\,n)\} \s
 
 $$\mathrm{diam}\bigl(\mathrm{Cay}(S_n, S_{\mathrm{adj}})\bigr) = \binom{n}{2} = \frac{n(n - 1)}{2}.$$
 
-Moreover, the reverse permutation $w_0 \in S_n$ defined by $w_0(i) = n + 1 - i$ is the unique element of $S_n$ at distance $\frac{n(n - 1)}{2}$ from the identity (uniquely attaining the maximum of $\binom{n}{2}$ inversions, so every vertex $g \in S_n$ has a unique antipodal vertex $g w_0$ at distance $\frac{n(n - 1)}{2}$).
+Moreover, the reverse permutation $w_0 \in S_n$ defined by $w_0(i) = n + 1 - i$ is the unique element of $S_n$ at distance $\frac{n(n - 1)}{2}$ from the identity.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ Moreover, the reverse permutation $w_0 \in S_n$ defined by $w_0(i) = n + 1 - i$ 
 
 ## Proof depends on
 
-- [Inversion number of a permutation](permutation-inversion-number.md)
+- [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
 - [Word length in adjacent transpositions equals inversion number](adjacent-transposition-length-equals-inversion-number.md)
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 

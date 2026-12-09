@@ -9,5 +9,5 @@ Groups acting on sets: orbits, stabilizers, fixed-point counts, transitivity, ba
 - [Symmetric and alternating groups](symmetric-groups/README.md)
 - [Group actions](group-actions/README.md)
 - [Permutoids and developability](permutoids-and-developability/README.md)
-- [Symmetric group Cayley metrics and $S_4$ worked capstone](symmetric-group-cayley-capstone/README.md)
+- [Symmetric group Cayley metrics](symmetric-group-cayley-capstone/README.md)
 - [Permutation sorting diameters](permutation-sorting-diameters/README.md)
