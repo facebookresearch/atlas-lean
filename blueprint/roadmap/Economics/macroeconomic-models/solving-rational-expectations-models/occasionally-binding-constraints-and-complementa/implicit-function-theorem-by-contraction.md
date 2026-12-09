@@ -26,7 +26,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Fixed points of maps contracting on a complete invariant set](../../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
 
 ## Sources
 
