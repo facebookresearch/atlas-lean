@@ -1,25 +1,13 @@
 # Impredicative invariants paradox
 
-In any higher-order separation logic with a masked update modality, invariants that open without a later together with a one-way two-state token protocol make the logic inconsistent; the later in Iris's invariant rule cannot simply be dropped.
+The invariant and token rules below entail a mask-1 update of falsity.
 
-**Theorem.** Assume a higher-order separation logic with the persistence modality $\square$ and an update modality $|\!\Rrightarrow_{\mathsf{m}}$ indexed by two masks $\mathsf{m} \in \{0, 1\}$, each a strong monad with respect to $\ast$, with $|\!\Rrightarrow_0 P \vdash |\!\Rrightarrow_1 P$. Assume a type $I$ and a connective $\boxed{\cdot}^{\cdot} : I \to \mathit{iProp} \to \mathit{iProp}$ with
+**Theorem.** Let the assertions form a frame and a unital commutative quantale on the same order, with separating product $\ast$ satisfying $P\ast Q\vdash P$ for all $P,Q$. Interpret existential quantification by joins. Assume a monotone persistence operator satisfying [the persistence laws](is-persistence-modality.md) and two monotone updates $U_0,U_1$, written $|\!\Rrightarrow_0,|\!\Rrightarrow_1$, each satisfying [the strong-update laws](is-strong-update.md), with $U_0P\vdash U_1P$ for every $P$. Assume a type $I$ and a connective $\boxed{\cdot}^{\cdot} : I \to \mathit{iProp} \to \mathit{iProp}$ with
 
 - $P \vdash |\!\Rrightarrow_1 \exists \iota.\ \boxed{P}^{\iota}$ and $\boxed{P}^{\iota} \vdash \square \boxed{P}^{\iota}$;
 - if $P \ast Q \vdash |\!\Rrightarrow_0 (P \ast R)$ then $\boxed{P}^{\iota} \ast Q \vdash |\!\Rrightarrow_1 R$.
 
 Finally assume a type $G$ and $S, F : G \to \mathit{iProp}$ with $\mathrm{True} \vdash |\!\Rrightarrow_0 \exists \gamma.\ S(\gamma)$, $S(\gamma) \vdash |\!\Rrightarrow_0 F(\gamma)$, $S(\gamma) \ast F(\gamma) \vdash \mathrm{False}$ and $F(\gamma) \vdash F(\gamma) \ast F(\gamma)$. Then $\mathrm{True} \vdash |\!\Rrightarrow_1 \mathrm{False}$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Following the source's documentation: define $\gamma \mapsto P \triangleq \exists \iota.\ \boxed{S(\gamma) \lor (F(\gamma) \ast \square P)}^{\iota}$, which is persistent; allocation follows from token allocation, mask weakening and invariant allocation; opening both invariants named by $\gamma$ without a later gives $\gamma \mapsto P \ast \gamma \mapsto Q \ast \square P \vdash |\!\Rrightarrow_1 \square Q$; and this weak agreement replays the liar argument with $A(\gamma) \triangleq \exists P.\ \square(P \Rightarrow |\!\Rrightarrow_1 \mathrm{False}) \land \gamma \mapsto P$. All Iris versions satisfy every hypothesis except opening without a later.
 
 ## Sources
 
