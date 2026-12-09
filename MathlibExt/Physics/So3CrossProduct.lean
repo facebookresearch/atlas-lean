@@ -29,7 +29,7 @@ for matrix-valued derivatives on open domains, including the tangent statement a
 
 ## Main results
 
-- `WantedExt.Physics.so3_crossProduct`: the linear equivalence, hat formula, action,
+- `MathlibExt.Physics.so3_crossProduct`: the linear equivalence, hat formula, action,
   commutator, Jacobi identity, powers, conjugation and rotation-curve tangent statements.
 
 ## References
