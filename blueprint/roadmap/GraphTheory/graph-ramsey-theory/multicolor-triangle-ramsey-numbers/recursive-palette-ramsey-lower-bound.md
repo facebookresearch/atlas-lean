@@ -12,7 +12,9 @@ The power and the comparison are in the reals, with natural exponent $q$. This b
 
 ## Proof depends on
 
-- [Recursive separated-palette colorings](recursive-separated-palette-colorings.md)
+- [Edge coloring for one palette stage](palette-stage-edge-coloring.md)
+- [Triangle-freeness of a stage coloring](triangle-freeness-of-a-stage-coloring.md)
+- [Order invariant for a palette stage](palette-stage-order-bound.md)
 
 ## Expansion
 
@@ -20,4 +22,4 @@ Separate the recursive construction of a triangle-free coloring from its order e
 
 ## Sources
 
-- [Pinned recursive palette lower bound](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L2159-L2165)
+- [Pinned recursive palette lower bound and use of the terminal stage witness](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean#L2159-L2168)
