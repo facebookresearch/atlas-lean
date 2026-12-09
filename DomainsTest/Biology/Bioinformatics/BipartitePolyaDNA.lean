@@ -21,13 +21,13 @@ namespace DomainsTest.Biology.Bioinformatics.BipartitePolyaDNA
 
 open Domains.Biology.Bioinformatics.BipartitePolyaDNA
 
-example : (inventory (fun c : Fin 2 => c.val + 1) 2).coeff 4 = 1 := by
-  simp [inventory, Fin.sum_univ_two, Polynomial.coeff_X_pow]
+example : (blockInventory 2 2).coeff 4 = 1 := by
+  simp [blockInventory, Fin.sum_univ_two, Polynomial.coeff_X_pow]
 
 -- On the smallest even polygon one reflection swaps the two AT positions but fixes the GC
 -- positions. Applying the same reflection to both parts would give the wrong orbit count.
-example : (blockAction 2).onSum (.sr 0) (.inl 0) = .inl 1 ∧
-    (blockAction 2).onSum (.sr 0) (.inr 0) = .inr 0 := by decide
+example : blockAction 2 (.sr 0) (.inl 0) = .inl 1 ∧
+    blockAction 2 (.sr 0) (.inr 0) = .inr 0 := by decide
 
 -- Counts checked against the quotient, not just the arithmetic expression defining a coefficient.
 example : chainCount 1 2 3 = 1 := by
