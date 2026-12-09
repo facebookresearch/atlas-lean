@@ -4,7 +4,7 @@ Let $\phi$ be holomorphic near $0\in\mathbb C^m$, $m\ge1$, with $\phi(0)=0$, $D\
 
 ## Proof depends on
 
-- [Inverse function theorem on manifolds](../../../../../Geometry/differential-topology/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
+- [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 
 ## Sources
 

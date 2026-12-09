@@ -4,7 +4,7 @@ Place the real affine plane tangent to the unit sphere $S$, and let $o$ be the c
 
 ## Depends on
 
-- [Great circle set](../../../riemannian-geometry/geodesics-of-the-round-sphere/great-circle-set.md)
+- [Great circle set](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-set.md)
 
 ## Sources
 

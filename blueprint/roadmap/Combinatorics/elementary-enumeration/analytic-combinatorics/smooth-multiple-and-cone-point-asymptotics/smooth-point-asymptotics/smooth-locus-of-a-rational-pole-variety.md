@@ -9,7 +9,7 @@ Let $P,Q\in\mathbb C[z_1,\ldots,z_d]$ be coprime, with $Q\ne0$, and write $q$ fo
 ## Proof depends on
 
 - [Nonremovable singularities of a reduced rational function](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/singular-locus-of-reduced-rational-function.md)
-- [Inverse function theorem on manifolds](../../../../../Geometry/differential-topology/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
+- [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 
 ## Sources
 
