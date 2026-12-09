@@ -28969,6 +28969,7 @@
   "WantedExt/GroupTheory/AutomorphismGroupOrderTotientKourovka15Problem43Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Orders of automorphism groups"},
   "WantedExt/GroupTheory/BaerSuzukiPeriodicBinaryFiniteKourovka11Problem11Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Baer–Suzuki theorem"},
   "WantedExt/GroupTheory/BaerSuzukiWanted": {"to": "GroupTheory/finite-simple-groups", "title": "Baer–Suzuki theorem"},
+  "WantedExt/GroupTheory/BaumslagSolitarWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/BenderSuzukiWanted": {"to": "GroupTheory/finite-simple-groups", "title": "Bender–Suzuki theorem"},
   "WantedExt/GroupTheory/BraidConjugacyProblemKourovka1Problem11Wanted": {"to": "GroupTheory/presentations-and-decision-problems/braid-and-artin", "title": "Conjugacy problem in braid groups"},
   "WantedExt/GroupTheory/BraidConjugatorLengthKourovka19Problem81Wanted": {"to": "GroupTheory/presentations-and-decision-problems/braid-and-artin", "title": "Conjugators in braid groups"},

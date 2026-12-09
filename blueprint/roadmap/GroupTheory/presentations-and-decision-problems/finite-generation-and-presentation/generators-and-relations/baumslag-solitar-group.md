@@ -6,13 +6,11 @@ $$
 BS(m,n)=\langle a,b\mid b\,a^m\,b^{-1}=a^n\rangle .
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group given by generators and relations](presented-group.md)
-
-## Proof depends on
-
-None.
 
 ## Background
 
