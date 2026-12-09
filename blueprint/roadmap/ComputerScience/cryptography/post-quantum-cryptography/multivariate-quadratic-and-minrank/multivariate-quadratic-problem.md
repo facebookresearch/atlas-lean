@@ -13,13 +13,11 @@ $$
 
 When $q = 2$, the field identities $x_i^2 = x_i$ absorb diagonal quadratic terms into the linear part, so each $p_k$ has $\binom{n}{2} + n + 1$ distinct coefficients.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Boolean Ideal](../../../../Algebra/polynomials/multilinearization-of-multivariate-polynomials/boolean-ideal.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

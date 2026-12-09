@@ -164305,6 +164305,7 @@
 "Multiset.noOppositePairs_singleton": "c21edf688853e8ec",
 "Multiset.scanToList": "9e548e4e5f4dc202",
 "Multiset.toFinsupp_coe_list_eq_sum": "019756dace012660",
+"MultivariateQuadratic.multivariateQuadratic": "2236010f56a25847",
 "Mumford.PeriodDatum": "0b9ea7ea533c60fa",
 "Mumford.PeriodDatum.HeckeAdjointable": "edb8ff273945c01e",
 "Mumford.PeriodDatum.IsTorsionOf": "9abd1ec81de08ba2",

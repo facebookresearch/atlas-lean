@@ -28536,6 +28536,7 @@
   "WantedExt/ComputerScience/MultiChallengeCPAWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Modes of Operation"},
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocols and Fiat–Shamir"},
   "WantedExt/ComputerScience/MultiaccuratePredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Multicalibration and Multiaccuracy"},
+  "WantedExt/ComputerScience/MultivariateQuadraticWanted": {"to": "ComputerScience/cryptography", "title": "Post-quantum cryptography"},
   "WantedExt/ComputerScience/NaorReingoldWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/NatarajanLemmaWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "WantedExt/ComputerScience/NegacyclicExponentExtractionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
