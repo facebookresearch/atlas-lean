@@ -9,7 +9,7 @@ Every hinged figure with simple oriented polygonal pieces has a refinement consi
 
 ## Proof depends on
 
-- Triangulation of simple polygons by diagonals and removing edges from cycles of a connected graph until it is a tree.
+- [Triangulation theorem for simple polygons](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/triangulation-theorem-for-simple-polygons.md) and removing edges from cycles of a connected graph until it is a tree.
 - The triangle incenter angle identity: if $I$ is the incenter of $ABC$, then $\angle BIC = 90^\circ + \angle A/2$, and likewise after cyclically permuting the vertices.
 - The boundary traversal of a treelike hinged figure and the refinement construction of Abbott et al., Theorem 12 and Figure 10.
 
