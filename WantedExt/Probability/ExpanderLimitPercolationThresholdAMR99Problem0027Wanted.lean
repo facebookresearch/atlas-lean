@@ -31,7 +31,7 @@ namespace MathlibExt.Probability.ExpanderLimitPercolationThresholdAMR99Problem00
 /-!
 Source: I. Benjamini, Coarse Geometry and Randomness (Saint-Flour lecture notes 2011; Lecture Notes
 in Mathematics 2100, Springer 2013), Open problem 5.10, PDF p. 40. UnsolvedMath record UM-10000027
-(`AMR-099-0027`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-099-0027`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Benjamini's Definition 1.8 defines expander families of finite `d`-regular graphs, but Section 5.2
 uses the term for the infinite transitive graphs of Section 5.1: Open problem 5.10 is presented as a

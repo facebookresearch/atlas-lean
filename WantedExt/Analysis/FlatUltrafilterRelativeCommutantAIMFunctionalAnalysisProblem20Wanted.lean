@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.FlatUltrafilterRelativeCommutantAIMFunctionalAnaly
 /-!
 Source: AimPL: Set theory and C* algebras, Section 1 (Ultrapowers), Problem 1.4,
 http://aimpl.org/settheorycstar/1/. UnsolvedMath record UM-20001461
-(`AIM-FUNCTIONAL_ANALYSIS-0020`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-FUNCTIONAL_ANALYSIS-0020`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H = ℓ²(ℕ)`, a separable infinite-dimensional Hilbert space. The norm ultrapower `B(H)^U` is the
 algebra of bounded sequences of operators modulo those with `‖xₙ‖ → 0` along `U`, and `B(H)` sits in

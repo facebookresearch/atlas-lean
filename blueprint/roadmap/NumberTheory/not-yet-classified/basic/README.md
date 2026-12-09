@@ -1,0 +1,16 @@
+# Basic
+
+- [Is Numerical Semigroup](is-numerical-semigroup.md)
+- [Is Numerical Semigroup iff](is-numerical-semigroup-iff.md)
+- [Is Numerical Semigroup i Inf finset](is-numerical-semigroup-i-inf-finset.md)
+- [Numerical Semigroup Multiplicity](numerical-semigroup-multiplicity.md)
+- [Numerical Semigroup Multiplicity properties](numerical-semigroup-multiplicity-propert.md)
+- [Gap Bound](gap-bound.md)
+- [Mem of gap Bound le](mem-of-gap-bound-le.md)
+- [Gaps](gaps.md)
+- [Mem gaps](mem-gaps.md)
+- [Frobenius](frobenius.md)
+- [Le frobenius of not Mem](le-frobenius-of-not-mem.md)
+- [Frobenius eq nat Cast iff](frobenius-eq-nat-cast-iff.md)
+- [Frobenius eq neg one iff](frobenius-eq-neg-one-iff.md)
+- [Is Numerical Semigroup closure](is-numerical-semigroup-closure.md)

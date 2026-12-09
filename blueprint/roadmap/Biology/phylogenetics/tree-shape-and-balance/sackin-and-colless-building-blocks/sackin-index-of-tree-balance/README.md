@@ -2,6 +2,13 @@
 
 The Sackin index of a rooted tree, its extreme values among trees with a given number of leaves, the trees that attain them, and how many such trees there are, counted as unlabelled shapes or as ordered trees.
 
+- [Children](children.md)
+- [Rooted Tree Rep](rooted-tree-rep.md)
+- [Depth](depth.md)
+- [Leaves](leaves.md)
+- [Isomorphic](isomorphic.md)
+- [Rooted Tree Setoid](rooted-tree-setoid.md)
+- [Rooted Tree](rooted-tree.md)
 - [Sackin index of a rooted tree](sackin-index.md)
 - [Minimum Sackin index of a binary tree](extremal-values-of-the-sackin-index.md)
 - [Leaf depths of binary trees with minimal Sackin index](leaf-depths-of-binary-trees-with-minimal-sackin-index.md)

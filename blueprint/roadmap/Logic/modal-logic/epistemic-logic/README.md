@@ -34,7 +34,12 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [Agent 1 knows that agent 0 knows whether the coin is heads](muddy-know-one-knows-whether.md)
 - [Arbitrary, group and coalition announcement logics](quantified-public-announcement-logics.md)
 - [Model checking probabilistic knowledge under synchronous perfect recall is undecidable](probabilistic-knowledge-under-perfect-recall.md)
-- [Satisfiability of quantified announcement logics is undecidable](satisfiability-of-quantified-announcement-logics.md)
+- [Epistemic formula for Wang tile matching](wang-tiling-formula.md)
+- [Epistemic checkerboard model of a Wang tiling](wang-tiling-checkerboard-model.md)
+- [A Wang tiling satisfies the epistemic tile-matching formula](wang-tiling-model-satisfies-local-formula.md)
+- [Quadrant tiling reduces to quantified announcement satisfiability](quadrant-tiling-reduces-to-announcement-satisfiability.md)
+- [Multi-agent quantified announcement satisfiability is undecidable](multi-agent-quantified-satisfiability.md)
+- [Single-agent quantified announcement satisfiability is decidable](single-agent-quantified-satisfiability.md)
 
 - [Computing common knowledge on finite models](computing-common-knowledge-on-finite-models/README.md)
 - [Public announcement logic](public-announcement-logic/README.md)

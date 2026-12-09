@@ -4,6 +4,7 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 
 - [Compact subsets](compact-subsets/README.md)
 - [Maps from a compact space to a Hausdorff space](maps-from-compact-to-hausdorff/README.md)
+- [Extreme value theorem](extreme-value-theorem/README.md)
 - [The continuous image of a compact space is compact](compact-image.md)
 - [A closed subset of a compact space is compact](closed-subset-compact.md)
 - [Generalized tube lemma for a product of two compact sets](generalized-tube-lemma.md)

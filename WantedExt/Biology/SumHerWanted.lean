@@ -21,14 +21,17 @@ namespace WantedExt.Biology.SumHerWanted
 open MeasureTheory
 open MathlibExt.Biology.StatisticalGenetics
 
-/-- Annotation-based expected per-SNP heritability. At fitted parameters `τhat`, this is the
-plug-in estimate `e_j` reported by SumHer. -/
+/-- Annotation-based expected per-SNP heritability of SNP `j`: `∑ k, a j k * τ k`, for
+annotations `a j k` and parameters `τ k`. At fitted parameters `τhat`, this is the plug-in
+estimate `e_j` reported by SumHer. -/
 noncomputable def perSnpHeritability {m K : ℕ} (a : Fin m → Fin K → ℝ)
     (τ : Fin K → ℝ) (j : Fin m) : ℝ :=
   ∑ k, a j k * τ k
 
-/-- SumHer's baseline-one expected-statistic predictor, using reference-panel correlations
-and a prescribed neighborhood `W j` for each SNP. -/
+/-- SumHer's baseline-one expected-statistic predictor of SNP `j`:
+`1 + n * ∑ l ∈ W j, (LDScore.ldCorr C j l) ^ 2 * perSnpHeritability a τ l`, using the
+reference-panel correlations `LDScore.ldCorr C j l` and a prescribed neighborhood `W j` of
+each SNP. -/
 noncomputable def associationPredictor {q m K : ℕ} (n : ℕ)
     (C : Matrix (Fin q) (Fin m) ℝ) (W : Fin m → Finset (Fin m))
     (a : Fin m → Fin K → ℝ) (τ : Fin K → ℝ) (j : Fin m) : ℝ :=

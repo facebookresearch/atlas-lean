@@ -12,17 +12,7 @@ the probability over a uniform input $x$. The **difference distribution table** 
 
 For an iterated cipher with round functions $F_1,\dots,F_r$, a **differential characteristic** is a sequence of differences $\Delta_0,\Delta_1,\dots,\Delta_r$ in which the output difference of each round is the input difference of the next. For a substitution–permutation network, Heys estimates the probability of a characteristic as the product of the probabilities of the difference pairs of its active S-boxes, assuming that the difference pairs in different S-boxes and rounds are independent; this is an estimate, not the exact probability over uniform plaintexts and keys.
 
-## Remarks
-
-Basic facts: $P_F(0\to\Delta_{\mathrm{out}})$ is $1$ if $\Delta_{\mathrm{out}}=0$ and $0$ otherwise; for fixed $\Delta_{\mathrm{in}}$ the probabilities sum to $1$; for $\Delta_{\mathrm{in}}\ne0$ the counts are even, because $x$ and $x\oplus\Delta_{\mathrm{in}}$ are distinct and are counted together. For $F'(x)=F(x\oplus k)$ the transition probabilities do not depend on $k$, since $x\oplus k$ and $x\oplus\Delta\oplus k$ still differ by $\Delta$. Heys states these properties for the difference distribution table of an S-box.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+See also: [Zero input](differential-transition-prob-zero-input.md), [row sum](sum-differential-transition-prob.md), [even counts](even-differential-transition-count.md), [input translation](differential-transition-prob-xor-input.md).
 
 ## Sources
 

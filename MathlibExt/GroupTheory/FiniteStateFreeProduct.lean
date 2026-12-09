@@ -34,7 +34,8 @@ free product `G ∗ H` act faithfully on a regular rooted tree by finite state a
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.85 (V. I.
-Sushchanskiĭ). UnsolvedMath record UM-00701276 (`KOU-16.85`), dataset ulamai/UnsolvedMath v1.8.0.
+Sushchanskiĭ). UnsolvedMath record UM-00701276 (`KOU-16.85`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Trees, tree automorphisms and finite-state automorphisms are as in Problem 16.34. A group acts
 faithfully by finite-state automorphisms if it embeds in the finite-state automorphisms of the
