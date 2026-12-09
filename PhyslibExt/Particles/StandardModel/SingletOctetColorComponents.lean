@@ -11,25 +11,44 @@ module
 public import Mathlib.RepresentationTheory.Intertwining
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.SpecialCases
 
-/-! # Singlet and octet color components of a quark–antiquark pair
+/-!
+# Singlet and octet color components of a quark–antiquark pair
 
-At fixed external coordinates, the three-color quark–antiquark representation of `SU(3)`
-decomposes as `3 ⊗ conjugate 3 = 1 ⊕ 8`, with the normalized singlet and octet components
-`S I₃ / √3` and `∑ a, Oᵃ Tᵃ / √T_F` built from the Gell-Mann matrices. This module proves
-`MathlibExt.Physics.singlet_octet_color_components`: the trace orthonormality of the
-generators, the membership of the components in the scalar line and the traceless subspace,
-their complementarity and dimensions, the Hilbert–Schmidt norms and orthogonality, and the
+The quark–antiquark color representation of `SU(3)` decomposes as `3 ⊗ conjugate 3 = 1 ⊕ 8`.
+
+## i. Overview
+
+At fixed external coordinates, the three-color quark–antiquark representation of `SU(3)` decomposes
+as `3 ⊗ conjugate 3 = 1 ⊕ 8`, with the normalized singlet and octet components `S I₃ / √3` and
+`∑ a, Oᵃ Tᵃ / √T_F` built from the Gell-Mann matrices. This module proves the trace normalization of
+the generators, the membership of the components in the scalar line and the traceless subspace,
+their complementarity and dimensions, the squared Hilbert–Schmidt norms and orthogonality, and the
 representation equivalence with trivial singlet action and octet conjugation action.
 
-Sources: D. Tong, *The Standard Model*, §3.1.4, Eq. (3.25),
-https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf;
-N. Brambilla, A. Pineda, J. Soto and A. Vairo, *Effective-field theories for heavy quarkonium*,
-Eqs. (48) and (59), https://arxiv.org/pdf/hep-ph/0410047v2.
+## ii. Key results
+
+- `WantedExt.Physics.singlet_octet_color_components`: the singlet and octet decomposition, with the
+  generators' trace normalization, the components' squared norms and orthogonality, and the
+  representation equivalence.
+
+## iii. Table of contents
+
+- A. The singlet and octet decomposition
+
+## iv. References
+
+- D. Tong, *The Standard Model*, §3.1.4, Eq. (3.25),
+  https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf.
+- N. Brambilla, A. Pineda, J. Soto and A. Vairo, *Effective-field theories for heavy quarkonium*,
+  Eqs. (48) and (59), https://arxiv.org/pdf/hep-ph/0410047v2.
+
 -/
 
-namespace MathlibExt.Physics
+namespace WantedExt.Physics
 
 open scoped Matrix TensorProduct
+
+/-! ## A. The singlet and octet decomposition -/
 
 private noncomputable abbrev gmMat (a : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :=
   (SULieAlgebra.gellMannMatrices (SULieAlgebra.GellMannIndex.equivThree.symm a)).1
@@ -627,4 +646,4 @@ public theorem singlet_octet_color_components :
   refine ⟨fun a b => part1 a b, fun S O => part2 S O, part3, fun S O => part4 S O,
     part5⟩
 
-end MathlibExt.Physics
+end WantedExt.Physics
