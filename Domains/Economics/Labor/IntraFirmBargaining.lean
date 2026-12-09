@@ -68,9 +68,11 @@ compares the workers' payoffs when `G_n ≠ 0`, and the firm's when `F(n) - F(n 
   ((16), (17) and the comparison of the two solutions, p. 575).
 -/
 
-namespace MathlibExt.Economics.IntraFirmBargaining
+namespace MathlibExt.Economics.FirmWorkerGameWanted
 
-open Finset MathlibExt.GameTheory.ShapleyValue
+open MathlibExt.GameTheory.ShapleyValue
+
+set_option linter.unusedVariables false
 
 /-! ### The firm–worker game -/
 
@@ -89,11 +91,11 @@ Review of Economic Studies 86(2):564–592 (2019), https://doi.org/10.1093/restu
 §2.1 (production and workers’ outside payoffs, p. 568).
 Brügemann, Gautier and Menzio (§2.1, p. 568) impose the production assumptions at every
 nonnegative employment level; this game uses only levels from zero through `n`. -/
-noncomputable def firmWorkerGame (n : ℕ) (_hn : 1 ≤ n) (F : ℕ → ℝ)
-    (_hFpos : ∀ j ∈ Set.Icc 0 n, 0 < F j)
-    (_hFmono : StrictMonoOn F (Set.Icc 0 n))
-    (_hFconcave : StrictAntiOn (fun j : ℕ => F (j + 1) - F j) (Set.Ico 0 n))
-    (w : ℝ) (_hw : 0 ≤ w) :
+noncomputable def firmWorkerGame (n : ℕ) (hn : 1 ≤ n) (F : ℕ → ℝ)
+    (hFpos : ∀ j ∈ Set.Icc 0 n, 0 < F j)
+    (hFmono : StrictMonoOn F (Set.Icc 0 n))
+    (hFconcave : StrictAntiOn (fun j : ℕ => F (j + 1) - F j) (Set.Ico 0 n))
+    (w : ℝ) (hw : 0 ≤ w) :
     { v : CoopGame (Option (Fin n)) //
       ∀ S : Set (Option (Fin n)),
         let k := (Option.some ⁻¹' S).ncard
@@ -103,6 +105,12 @@ noncomputable def firmWorkerGame (n : ℕ) (_hn : 1 ≤ n) (F : ℕ → ℝ)
   ⟨⟨fun S => if none ∈ S then F (Option.some ⁻¹' S).ncard
       else ((Option.some ⁻¹' S).ncard : ℝ) * w, by simp⟩,
     fun S => ⟨fun h => by simp [h], fun h => by simp [h]⟩⟩
+
+end MathlibExt.Economics.FirmWorkerGameWanted
+
+namespace MathlibExt.Economics.IntraFirmBargaining
+
+open Finset MathlibExt.GameTheory.ShapleyValue MathlibExt.Economics.FirmWorkerGameWanted
 
 /-! ### The difference equations -/
 
@@ -410,9 +418,9 @@ private theorem szFirmPayoff_le_shapleyFirmPayoff {n : ℕ}
       exact_mod_cast (show 1 + (j + 1) < 2 ^ (j + 1) by omega)
     nlinarith
 
-/-- **Stole–Zwiebel game payoffs favor early workers.** Let `n ≥ 1`, let `F : ℕ → ℝ` be
-positive, strictly increasing and strictly concave on `{0, …, n}`, and let `w ≥ 0`. Let
-`π̃_0 = F(0)` and `π̃_j = π̃_{j-1} + G_j / 2^j` with `G_j = F(j) - π̃_{j-1} - j w` for `j ≥ 1`
+/-- **Stole–Zwiebel payoff formulas and comparison with Shapley values.** Let `n ≥ 1`, let
+`F : ℕ → ℝ` be positive, strictly increasing and strictly concave on `{0, …, n}`, and let `w ≥ 0`.
+Let `π̃_0 = F(0)` and `π̃_j = π̃_{j-1} + G_j / 2^j` with `G_j = F(j) - π̃_{j-1} - j w` for `j ≥ 1`
 (`szFirmPayoff`, `szGains`), and let the `i`-th of the `n` workers receive
 `w̃_{n,i} = w + G_n / 2^i` (`szWorkerPayoff`). Then:
 * the payoffs are efficient: `π̃_n + ∑_{i=1}^n w̃_{n,i} = F(n)`;
@@ -426,12 +434,11 @@ positive, strictly increasing and strictly concave on `{0, …, n}`, and let `w 
   `F(n) - F(n - 1) > w`, then the firm's payoff `π̃_n` is less than its Shapley value in the
   firm–worker game.
 
-Source's version: Brügemann, Gautier and Menzio obtain these payoffs as the subgame perfect
-equilibrium payoffs of the Stole–Zwiebel game as the breakdown probability vanishes (their
-Theorem 1), which is not stated here. They state that the workers' payoffs differ from their
-Shapley values for every ordering of `n ≥ 2` workers, with no condition on `G_n`, and that the
-firm's payoff differs from its Shapley value for every `n ≥ 2`, with no condition on the last
-worker's marginal product.
+Brügemann, Gautier and Menzio identify these formulas as subgame-perfect equilibrium payoffs when
+the gains from trade are nonnegative and the breakdown probability tends to zero (Theorem 1). That
+equilibrium characterization is not proved here. Their §2.3 compares the payoffs for two or more
+workers without excluding zero gains or assuming that the last worker's marginal product exceeds the
+outside wage.
 
 Source: B. Brügemann, P. Gautier and G. Menzio, *Intra firm bargaining and Shapley values*,
 Review of Economic Studies 86(2) (2019), §2.2, Theorem 1, (14) and (15) (p. 574), and §2.3
