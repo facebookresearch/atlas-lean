@@ -1,0 +1,89 @@
+{
+  "source_scope": "Coefficient pushouts, universal factorization and Baer-group functoriality",
+  "source_origin": "General MathlibExt APIs and coefficient clients",
+  "producer_source_revision": "f65b9f72fe3df5a19c8c8cceebe9bd8d81c23ac5",
+  "producer_source_revision_publication": "pending",
+  "original_authored_source_revision": "8f48dbf0efab67a77fef0058a553e75aa8214b6b",
+  "original_authored_source_revision_publication": "pending",
+  "client_origin": "MathlibExtTest semantic regressions",
+  "actual_public_parent": {
+    "PR": 28607,
+    "head": "2c06243c039035303ba18ebefe8f29433de92f9a",
+    "branch": "codex/framed-square-zero-baer-group-20261208"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Pushout.lean",
+      "bytes": 7090,
+      "lines": 160,
+      "sha256": "c5f856ca54705787b2392593645de8b6d427a541a58476cb3c3aefba32a6752a",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutBaer.lean",
+      "bytes": 15937,
+      "lines": 328,
+      "sha256": "ea975d060abcea24b9055d763ddadf08dfe7f656a2824831c60a503204858c54",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutIdeal.lean",
+      "bytes": 10552,
+      "lines": 238,
+      "sha256": "de1dcdeceea41fcd34e3b355375522668f7be856b2eafc4136065f16b3fee2c6",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutKernel.lean",
+      "bytes": 10750,
+      "lines": 219,
+      "sha256": "828bd6b0eee833a09e296c9bef0206771ced2f4a46c5be950a440c1dccfe6d5c",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutNaturality.lean",
+      "bytes": 15270,
+      "lines": 296,
+      "sha256": "c8ba80633f53e937e2abf619ef5110106b3168c151b85915754fdf3a6a0927a7",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutRing.lean",
+      "bytes": 13571,
+      "lines": 312,
+      "sha256": "72e959b83055bc458d42ec808aa536d01692cdb4a85701c6a8e5116719bef084",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutUniversal.lean",
+      "bytes": 19035,
+      "lines": 388,
+      "sha256": "777582e443b03366481d7f40318020a2ac6f9431294599a9bca1b121798d4f8e",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/RelativeHom.lean",
+      "bytes": 10128,
+      "lines": 277,
+      "sha256": "b7f986632bb1a5273714ecc9380b84b42452d15bac782b18d05a81ebc183c9e8",
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroCoefficientPushoutValues.lean",
+      "bytes": 9813,
+      "lines": 211,
+      "sha256": "304daf2df9ef5004c6520178ab99fd80e0ae7e7387c9c8e1498d4636cd87f801",
+      "role": "client"
+    }
+  ],
+  "preserved_original_client": {
+    "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroCoefficientPushoutValues.lean",
+    "source_revision": "8f48dbf0efab67a77fef0058a553e75aa8214b6b",
+    "sha256": "f65f049a53dc91cef768d75ad52838b9ab38a67e0bbf5c14bf3d693ae3c785bf",
+    "lines": 210
+  },
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "UNPERFORMED",
+  "compiled_acceptance": false
+}
