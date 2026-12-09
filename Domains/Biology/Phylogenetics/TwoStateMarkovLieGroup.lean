@@ -39,7 +39,7 @@ matrix group (`markovGroup`), whose elements are the matrices `markov a b` with 
 `0` (`generator_columns_zero`), and `perturb s` is the matrix `h_s`, of determinant `1`
 (`det_perturb`).
 
-Following Sumner (2012):
+Following Sumner:
 
 * `connectedComponentIn_markovMatrices`: `𝒢⁰` is the connected component of the identity, and
   the group is the disjoint union of `𝒢⁰` and its image under left multiplication by the swap
@@ -79,7 +79,10 @@ homeomorphism, not these two consequences.
 
 ## References
 
-* J. G. Sumner, *Lie geometry of 2x2 Markov matrices*, arXiv:1212.5311v1 (2012), Section 1.
+* J. G. Sumner, *Lie geometry of 2×2 Markov matrices*, Journal of Theoretical Biology 327 (2013),
+  88–90, doi:10.1016/j.jtbi.2013.01.026; not read for this pull request.
+* J. G. Sumner, *Lie geometry of 2x2 Markov matrices*, arXiv:1212.5311v1 (2012), Section 1; the
+  version read, whose numbering the docstrings cite.
 -/
 
 @[expose] public section
@@ -89,29 +92,34 @@ namespace Domains.Biology.Phylogenetics.TwoStateMarkovLieGroup
 open Finset Matrix
 
 /-- **Two-state general Markov model: a transition matrix.** For real numbers `a` and `b`, the 2×2
-real matrix with first column `(1 - a, a)` and second column `(b, 1 - b)`. In the model, its entry
-in row `i` and column `j` is the probability of a change from state `j` to state `i`, so `a` is that
-of a change from state `0` to state `1` and `b` that of a change from `1` to `0`.
+real matrix with first column `(1 - a, a)` and second column `(b, 1 - b)`. In the model, where `a`
+and `b` lie in `[0, 1]`, its entry in row `i` and column `j` is the probability of a change from
+state `j` to state `i`, so `a` is that of a change from state `0` to state `1` and `b` that of a
+change from `1` to `0`.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-the real 2×2 Markov matrices. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the real 2×2 Markov
+matrices. -/
 def markov (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1 - a, b; a, 1 - b]
 
 /-- **Two-state general Markov model: a rate matrix.** For real numbers `α` and `β`, the 2×2 real
-matrix with first column `(-α, α)` and second column `(β, -β)`. In the model, its entry in row `i`
-and column `j`, for `i ≠ j`, is the rate of a change from state `j` to state `i`, so `α` is that of
-a change from state `0` to state `1` and `β` that of a change from `1` to `0`.
+matrix with first column `(-α, α)` and second column `(β, -β)`. In the model, for nonnegative `α`
+and `β`, its entry in row `i` and column `j`, for `i ≠ j`, is the rate of a change from state `j` to
+state `i`, so `α` is that of a change from state `0` to state `1` and `β` that of a change from `1`
+to `0`.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-the matrix `Q` in the proof of Result 1 and in Corollary 1, with `α` and `β` real. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the matrix `Q` in the
+proof of Result 1 and in Corollary 1, with `α` and `β` real. -/
 def generator (α β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![-α, β; α, -β]
 
 /-- **Two-state general Markov model: the perturbations of the binary-symmetric model.** For a real
 number `s`, the matrix `h_s`: the two-state Markov matrix with parameters `s` and `-s`, whose first
 column is `(1 - s, s)` and second column `(-s, 1 + s)`.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-the matrix `h_s` after Result 4. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the matrix `h_s` after
+Result 4. -/
 def perturb (s : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := markov s (-s)
 
 -- `M` has unit columns when the all-ones row vector is fixed: every column sums to `1`.
@@ -150,9 +158,10 @@ theorem det_markov (a b : ℝ) : (markov a b).det = 1 - a - b := by
 subgroup of the general linear group of real 2×2 matrices formed by those whose columns each sum to
 `1`.
 
-Source: introduced here, for the matrix group `𝒢` of J. G. Sumner, "Lie geometry of 2x2 Markov
-matrices", arXiv:1212.5311v1 (2012), Section 1, which is defined there as the set of the two-state
-Markov matrices with parameters `a` and `b` such that `a + b ≠ 1`. -/
+Source: introduced here, for the matrix group `𝒢` of J. G. Sumner, "Lie geometry of 2×2 Markov
+matrices", Journal of Theoretical Biology 327 (2013), 88–90, numbering of arXiv:1212.5311v1 (the
+version read): Section 1, which is defined there as the set of the two-state Markov matrices with
+parameters `a` and `b` such that `a + b ≠ 1`. -/
 def markovGroup : Subgroup (GL (Fin 2) ℝ) where
   carrier := {M | HasUnitColumns (M : Matrix (Fin 2) (Fin 2) ℝ)}
   one_mem' := by
@@ -275,15 +284,15 @@ theorem swapMul_image_markovMatricesPos :
 /-- **Two-state general Markov model: the identity component of its matrix group.** The connected
 component of the identity in the group `𝒢` of invertible two-state Markov matrices is the set `𝒢⁰`
 of those of positive determinant; `𝒢` is the disjoint union of `𝒢⁰` and the image of `𝒢⁰` under left
-multiplication by the swap matrix `P = !![0, 1; 1, 0]`, which is a homeomorphism of the space of
-matrices.
+multiplication by the swap matrix `P`, whose first column is `(0, 1)` and second column `(1, 0)`;
+this left multiplication is a homeomorphism of the space of matrices.
 
 Source's version: Result 2 there states that `𝒢⁰` and `P𝒢⁰` are diffeomorphic as manifolds; here
 left multiplication by `P` is a homeomorphism of the space of 2×2 real matrices carrying one onto
 the other.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-Results 1, 2 and 3. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, Results 1, 2 and 3. -/
 theorem connectedComponentIn_markovMatrices :
     connectedComponentIn markovMatrices 1 = markovMatricesPos ∧
       markovMatrices = markovMatricesPos ∪ swapMul '' markovMatricesPos ∧
@@ -438,12 +447,12 @@ theorem det_exp_generator (α β : ℝ) :
     field_simp
     ring
 
-/-- **Two-state general Markov model: its transition matrices of positive determinant are
-exponentials of rate matrices.** A two-state Markov matrix has positive determinant exactly when it
-is the exponential `e^Q` of a rate matrix `Q = !![-α, β; α, -β]` with real `α` and `β`.
+/-- **Two-state general Markov model: exponentials of rate matrices.** A two-state Markov matrix
+has positive determinant exactly when it is the exponential `e^Q` of a rate matrix `Q` whose first
+column is `(-α, α)` and second column `(β, -β)`, for real `α` and `β`.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-Corollary 1. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, Corollary 1. -/
 theorem markovMatricesPos_eq_range_exp :
     markovMatricesPos = Set.range fun p : ℝ × ℝ => NormedSpace.exp (generator p.1 p.2) := by
   ext M
@@ -550,15 +559,15 @@ theorem markov_apply_one_zero (a b : ℝ) : markov a b 1 0 = a := by simp [marko
 
 theorem markov_apply_zero_one (a b : ℝ) : markov a b 0 1 = b := by simp [markov]
 
-/-- **Two-state general Markov model: a transition matrix as a binary-symmetric evolution with a
-perturbation.** Let `M` be a two-state Markov matrix of positive determinant `λ`, and let
-`t = -log λ`. Then `M = e^{Qt} h_s` for exactly one real `s`, where `Q` is the generator of the
-binary-symmetric model, and that `s` is `(a - b) / (2λ)` for the off-diagonal entries `a = M₁₀` and
-`b = M₀₁`. The matrix `M` is stochastic, that is `a` and `b` are nonnegative, exactly when
-`|s| ≤ (e^t - 1) / 2`.
+/-- **Two-state general Markov model: a binary-symmetric evolution and a perturbation.** Let `M` be
+a two-state Markov matrix of positive determinant `λ`, and let `t = -log λ`. Then `M = e^{Qt} h_s`
+for exactly one real `s`, where `Q` is the generator of the binary-symmetric model, and that `s` is
+`(a - b) / (2λ)` for the off-diagonal entries `a = M₁₀` and `b = M₀₁`. The matrix `M` is stochastic,
+that is `a` and `b` are nonnegative, exactly when `|s| ≤ (e^t - 1) / 2`.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-Result 6 and the inequality after it. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, Result 6 and the
+inequality after it. -/
 theorem factorization_two_state {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M ∈ markovMatricesPos) :
     (∃! s : ℝ, M = NormedSpace.exp
         (generator (-Real.log M.det / 2) (-Real.log M.det / 2)) * perturb s) ∧
@@ -667,8 +676,8 @@ theorem mem_span_generators {M : Matrix (Fin 2) (Fin 2) ℝ} :
 theorem generator_columns_zero (x y : ℝ) (j : Fin 2) : ∑ i, generator x y i j = 0 := by
   fin_cases j <;> simp [generator]
 
-/-- **Two-state general Markov model: the Lie algebra of its matrix group.** Write `L₁` and `L₂` for
-the rate matrices of the single changes `0 → 1` and `1 → 0`. Their real span is the space of 2×2
+/-- **Two-state general Markov model: the Lie algebra of its rate matrices.** Write `L₁` and `L₂`
+for the rate matrices of the single changes `0 → 1` and `1 → 0`. Their real span is the space of 2×2
 real matrices whose columns sum to `0`, and the Lie bracket satisfies `[L₁, L₂] = L₁ - L₂`. The line
 spanned by `L₁ - L₂` is an ideal of that span, neither `0` nor the whole span, and it is the only
 such ideal.
@@ -680,8 +689,9 @@ calls the line spanned by `L₁ - L₂` the only proper ideal; the zero ideal is
 is stated here as the only ideal other than the zero ideal and the whole algebra. The Lie bracket is
 written here as `X * Y - Y * X`, and an ideal as a subspace closed under brackets with the algebra.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-the tangent space `T₁(𝒢)` with its basis `L₁`, `L₂` and bracket, and Result 4. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the tangent space
+`T₁(𝒢)` with its basis `L₁`, `L₂` and bracket, and Result 4. -/
 theorem lieAlgebra_two_state :
     (∀ M : Matrix (Fin 2) (Fin 2) ℝ, M ∈ (Submodule.span ℝ
         {generator 1 0, generator 0 1} : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)) ↔
@@ -861,13 +871,13 @@ noncomputable def perturbHom : Multiplicative ℝ →* GL (Fin 2) ℝ where
       ((perturb s.toAdd) * (perturb t.toAdd) : Matrix (Fin 2) (Fin 2) ℝ) i j
     rw [perturb_add]
 
-/-- **Two-state general Markov model: the group of its transition matrices of positive
-determinant.** The invertible two-state Markov matrices of positive determinant, a subgroup of the
-general linear group.
+/-- **Two-state general Markov model: the subgroup of positive determinant.** The invertible
+two-state Markov matrices of positive determinant, a subgroup of the general linear group.
 
-Source: introduced here, for the subgroup `𝒢⁰` of J. G. Sumner, "Lie geometry of 2x2 Markov
-matrices", arXiv:1212.5311v1 (2012), Section 1, which is defined there as the connected component of
-the identity in `𝒢` and identified with the matrices of positive determinant (Result 1). -/
+Source: introduced here, for the subgroup `𝒢⁰` of J. G. Sumner, "Lie geometry of 2×2 Markov
+matrices", Journal of Theoretical Biology 327 (2013), 88–90, numbering of arXiv:1212.5311v1 (the
+version read): Section 1, which is defined there as the connected component of the identity in `𝒢`
+and identified with the matrices of positive determinant (Result 1). -/
 noncomputable def posMarkovGroup : Subgroup (GL (Fin 2) ℝ) := markovGroup ⊓ Matrix.GLPos (Fin 2) ℝ
 
 theorem mem_posMarkovGroup_iff {g : GL (Fin 2) ℝ} :
@@ -961,8 +971,9 @@ multiplicative group of the positive reals.
 Source's version: `ℋ` is described there through its tangent space at the identity; here the
 one-parameter subgroup and its entrywise derivative at `0` stand in for that description.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-the definition of `ℋ` after Result 4, and Result 5. -/
+Source: J. G. Sumner, "Lie geometry of 2×2 Markov matrices", Journal of Theoretical Biology 327
+(2013), 88–90, numbering of arXiv:1212.5311v1 (the version read): Section 1, the definition of `ℋ`
+after Result 4, and Result 5. -/
 theorem perturb_oneParameter_subgroup :
     (∀ s t : ℝ, perturb (s + t) = perturb s * perturb t) ∧
       (∀ i j : Fin 2, HasDerivAt (fun s : ℝ => perturb s i j)
