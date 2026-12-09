@@ -12,16 +12,6 @@ $$
 \mathbb E_\mu[e^{-\langle f,X_T\rangle}]=e^{-\langle u_T,\mu\rangle} .
 $$
 
-## Proof
-
-First take $m=\min_i f_i>0$. Comparison with the spatially constant solution $m/(1+cmt)$ bounds $u_t$ away from zero on $[0,T]$. Thus $H(s,x)=F_{u_{T-s}}(x)$, its time derivative and its generator are bounded on the time strip: a linear factor in $x$ is dominated by the exponential decay. Applying the time-dependent martingale formula to $H$ gives zero drift, since
-
-$$
-(\partial_s+\mathcal L)H(s,x)=H(s,x)\langle \dot u_{T-s}+cu_{T-s}^2-Au_{T-s},x\rangle=0 .
-$$
-
-For general $f\ge0$, apply this argument with initial data $f+\varepsilon\mathbf1$. Continuous dependence of the Riccati solution on its initial value gives convergence to $u$ on $[0,T]$. All the exponentials lie in $[0,1]$, so bounded convergence in the martingale identity gives the claim even when some coordinates of $f$ vanish. The expectation formula is the equality of the means at $s=T$ and $s=0$.
-
 ## Depends on
 
 - [The exponential Laplace test](laplace-test.md)
@@ -35,10 +25,10 @@ For general $f\ge0$, apply this argument with initial data $f+\varepsilon\mathbf
 
 ## Expansion
 
-Separate the time-dependent test lemma from the boundary argument. For strictly positive terminal data, freeze the exponent on each interval of a deterministic partition and pass to the limit in the compensated increments, as in Ethier and Kurtz, ch. 4, Lemma 3.4. For nonnegative terminal data, use Grönwall on a common bounded Riccati box for $f+\varepsilon\mathbf1$ and $f$, then pass to the limit after multiplying each martingale increment by a bounded past-measurable variable. No uniform positive lower bound in $\varepsilon$ is required for this last step.
+Split this node into two pages: a time-dependent exponential test, which passes from the fixed-time identities in the hypothesis to the martingale property of $F_{u_{T-s}}(X_s)$ for strictly positive terminal data (Ethier and Kurtz, ch. 4, Lemma 3.4), and the boundary step from strictly positive to nonnegative terminal data, through the comparison and continuous dependence of the Riccati solution (Fleischmann and Swart, Lemmas 25–26).
 
 ## Sources
 
 - E. Perkins, [*Dawson–Watanabe Superprocesses and Measure-valued Diffusions*](https://personal.math.ubc.ca/~perkins/stflour.pdf), §II.5, (II.5.5)–(II.5.7) and Proposition II.5.10: take zero growth, no occupation-time term and constant variance $\gamma$.
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, ch. 4, Lemma 3.4, (3.10)–(3.17), <https://www.cmat.edu.uy/~mordecki/digital-library/Ethier-Kurtz-Markov-Processes-Characterization-and-Convergence(2005).pdf> (time-dependent tests from fixed-time martingale identities).
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), <https://onlinelibrary.wiley.com/doi/book/10.1002/9780470316658>, ch. 4, Lemma 3.4, (3.10)–(3.17) (time-dependent tests from fixed-time martingale identities).
 - K. Fleischmann and J. M. Swart, [*Trimmed trees and embedded particle systems*](https://arxiv.org/pdf/math/0410113), §2.3.1, Lemmas 25–26 (comparison and continuous dependence).
