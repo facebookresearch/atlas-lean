@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/SegmentVisibilityShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a9d10a9c9c7f793da7532760c62078011a382a0edf6fff84f98a97297f3d689", "rationale": "Moved unchanged from WantedExt/Geometry/SegmentVisibilityShared.lean, with the same declarations under the same names, so that proofs can use `seg`, `SegAdj`, `IsDisjointSegmentFamily` and `IsRegion`."}
+  ]
+}
