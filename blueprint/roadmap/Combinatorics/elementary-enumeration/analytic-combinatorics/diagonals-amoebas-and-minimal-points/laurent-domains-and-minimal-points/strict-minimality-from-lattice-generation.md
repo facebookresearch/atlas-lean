@@ -4,7 +4,7 @@ Let $n\ge 1$ and let $J\in\mathbb R[z_1,\ldots,z_n]$ have nonnegative coefficien
 
 ## Expansion
 
-Determine the positive part of the convergence boundary without imposing any sign condition on the numerator. Where $J(r)<1$, use the geometric expansion of $1/(1-J)$, with absolute majorant at slightly larger radii, and multiply by the finite numerator. If $J(r)>1$, a positive zero at a strictly smaller dilation prevents convergence in a neighbourhood of $r$. When $J(r)=1$, approach the nonremovable singularity from smaller radii. Finally, on the fibre over such radii, equality in the triangle inequality and the value $J(z)=1$ force each individual monomial phase to be $1$. Use generation of the full integer lattice to recover every coordinate phase.
+Prove that the only zero of $H$ on the log-modulus fibre through a positive root $r$ of $H$ is $r$ itself.
 
 ## Depends on
 
