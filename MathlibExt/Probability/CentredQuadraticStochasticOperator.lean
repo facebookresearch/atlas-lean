@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansi
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
 public import MathlibExt.Probability.CharFunTaylorBounds
 public import MathlibExt.Probability.ClassicalLimitTheorems
+import MathlibExt.Analysis.Normed.Algebra.ExponentialLimit
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
@@ -37,10 +38,11 @@ of `(X + X') / 2 + Y` for independent `X ∼ F₁`, `X' ∼ F₂` and `Y ∼ G`.
 * `charFun_eq_of_tendsto_centredQSOIter`, `exists_tendsto_centredQSOIter_iff`: a weak limit `H`
   of the iterates satisfies `φ_H(s) = φ_H(s / 2) ^ 2 φ_G(s)`, and the probability measures that
   satisfy this equation for some `G` are exactly the weak limits of iterates;
+* `exists_tendsto_prod_charFun_of_norm_le`: if `‖1 - φ_G(t)‖ ≤ A ‖t‖ ^ p` near `0` with
+  `p > 1`, the products `∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge;
 * `exists_norm_one_sub_charFun_lt_of_tail_le`, `exists_tendsto_prod_charFun_of_tail_le`: on `ℝ`,
   a symmetric `G` with `G [x, ∞) ≤ C x ^ (-(1 + ε))` for `x > 0` and some `ε ∈ (0, 1)` has
-  `‖1 - φ_G(s)‖ < C' |s| ^ (1 + ε)` for `s ≠ 0`, and the products `∏_{j < n} φ_G(s / 2^j) ^ 2^j`
-  converge.
+  `‖1 - φ_G(s)‖ < C' |s| ^ (1 + ε)` for `s ≠ 0`, and the products converge.
 
 ## Implementation notes
 
@@ -58,11 +60,10 @@ supplies the limit measure (main's
 `s ^ 2 / 2 ∫ min (x ^ 2, s ^ (-2)) dG` plus twice `G` of `{|x| ≥ 1 / |s|}`, and the first
 integral by the layer-cake formula.
 
-Two results of the source are not stated here. Its Theorem 4.3 (iii) gives the convergence of the
-product, and the weak convergence of the laws whose characteristic functions are its partial
-products, under any bound `|1 - φ_G(s)| ≤ A |s| ^ p` near `0` with `p > 1`; only the convergence
-of the product under the bound of Proposition 5.1 is stated. Its Corollary 5.3 says that
-Cauchy-type tails put `G` in the domain of attraction of a Cauchy law.
+Two results of the source are not stated here. Its Theorem 4.3 (iii) also gives the weak
+convergence of the laws whose characteristic functions are the partial products; only the
+convergence of the product is stated. Its Corollary 5.3 says that Cauchy-type tails put `G` in the
+domain of attraction of a Cauchy law.
 
 ## References
 
@@ -79,18 +80,12 @@ open scoped InnerProductSpace RealInnerProductSpace
 
 namespace ProbabilityTheory
 
--- `‖a ^ N - 1‖ ≤ N ‖a - 1‖` for `‖a‖ ≤ 1`.
+-- `‖a ^ N - 1‖ ≤ N ‖a - 1‖` for `‖a‖ ≤ 1`, from main's `NormedSpace.norm_pow_sub_pow_le`.
 private theorem norm_pow_sub_one_le {a : ℂ} (ha : ‖a‖ ≤ 1) (N : ℕ) :
     ‖a ^ N - 1‖ ≤ N * ‖a - 1‖ := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have h : a ^ (N + 1) - 1 = a * (a ^ N - 1) + (a - 1) := by ring
-    rw [h]
-    calc ‖a * (a ^ N - 1) + (a - 1)‖ ≤ ‖a‖ * ‖a ^ N - 1‖ + ‖a - 1‖ := by
-          rw [← norm_mul]; exact norm_add_le _ _
-      _ ≤ 1 * (N * ‖a - 1‖) + ‖a - 1‖ := by gcongr
-      _ = ((N + 1 : ℕ) : ℝ) * ‖a - 1‖ := by push_cast; ring
+  have h := NormedSpace.norm_pow_sub_pow_le a 1 N
+  rw [one_pow, norm_one, max_eq_right ha, one_pow, mul_one] at h
+  exact h
 
 -- Products of complex numbers of norm at most `1` whose distances to `1` are summable converge
 -- (Mathlib's `multipliable_one_add_of_summable`), and the limit is within that sum of `1`.
@@ -425,6 +420,71 @@ theorem exists_tendsto_centredQSOIter_iff (H : ProbabilityMeasure E) :
     | succ n ih => rw [centredQSOIter, ih, hfix]
   exact ⟨H, G, by rw [hiter]; exact tendsto_const_nhds⟩
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- **Convergence of the infinite product under a power bound at the origin.** Let `G` be a
+probability measure on a real inner product space, and let `A`, `p > 1` and `t₀ > 0` be reals with
+`|1 - φ_G(t)| ≤ A ‖t‖ ^ p` for every `t ≠ 0` with `‖t‖ ≤ t₀`, where `φ_G` is the characteristic
+function of `G`. Then for every `s` the partial products `∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge as
+`n → ∞`.
+
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, Theorem 4.3 (iii) and Remark 4.4 (pp. 11–12), which give
+this convergence on `ℝ`, with `A > 0`, from the bound `|ln φ_G(s)| ≤ A |s| ^ p` for `|s| ≤ s₀`, and
+by Remark 4.4 from the same bound on `φ_G - 1`; the proof follows the source's, the factors
+`φ_G(s / 2^j) ^ 2^j` differing from `1` by amounts summable in `j`, and the statement on every real
+inner product space and for every real `A` is derived here. -/
+theorem exists_tendsto_prod_charFun_of_norm_le {G : ProbabilityMeasure E} {A p t₀ : ℝ}
+    (hp : 1 < p) (ht₀ : 0 < t₀)
+    (hbound : ∀ t : E, t ≠ 0 → ‖t‖ ≤ t₀ → ‖1 - charFun (G : Measure E) t‖ ≤ A * ‖t‖ ^ p)
+    (s : E) :
+    ∃ L : ℂ, Tendsto (fun n ↦ ∏ j ∈ range n,
+      charFun (G : Measure E) (((2 : ℝ) ^ j)⁻¹ • s) ^ 2 ^ j) atTop (𝓝 L) := by
+  set r : ℝ := (2 : ℝ) ^ (1 - p)
+  have hr0 : 0 ≤ r := Real.rpow_nonneg zero_le_two _
+  have hr1 : r < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
+  let c : ℕ → ℂ := fun j ↦ charFun (G : Measure E) (((2 : ℝ) ^ j)⁻¹ • s) ^ 2 ^ j
+  have hc1 : ∀ j, ‖c j‖ ≤ 1 := fun j ↦ by
+    simp only [c, norm_pow]
+    exact pow_le_one₀ (norm_nonneg _) (norm_charFun_le_one _)
+  have hsmall : ∀ᶠ j : ℕ in atTop, ‖((2 : ℝ) ^ j)⁻¹ • s‖ ≤ t₀ := by
+    have h : Tendsto (fun j : ℕ ↦ ‖((2 : ℝ) ^ j)⁻¹ • s‖) atTop (𝓝 0) := by
+      have h2 : Tendsto (fun j : ℕ ↦ ((2 : ℝ) ^ j)⁻¹) atTop (𝓝 0) :=
+        (tendsto_pow_atTop_atTop_of_one_lt one_lt_two).inv_tendsto_atTop
+      simpa [norm_smul] using (h2.mul_const ‖s‖)
+    exact h.eventually (ge_mem_nhds ht₀)
+  have hcb : ∀ᶠ j : ℕ in atTop, ‖‖c j - 1‖‖ ≤ max A 0 * ‖s‖ ^ p * r ^ j := by
+    filter_upwards [hsmall] with j hj
+    rw [norm_norm]
+    have h2j : (0 : ℝ) < 2 ^ j := by positivity
+    have hdev : ‖charFun (G : Measure E) (((2 : ℝ) ^ j)⁻¹ • s) - 1‖ ≤
+        max A 0 * ‖((2 : ℝ) ^ j)⁻¹ • s‖ ^ p := by
+      by_cases h0 : ((2 : ℝ) ^ j)⁻¹ • s = 0
+      · rw [h0, charFun_zero, probReal_univ, Complex.ofReal_one, sub_self, norm_zero]
+        exact mul_nonneg (le_max_right _ _) (Real.rpow_nonneg (norm_nonneg _) _)
+      · rw [norm_sub_rev]
+        exact (hbound _ h0 hj).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+          (Real.rpow_nonneg (norm_nonneg _) _))
+    calc ‖c j - 1‖
+        ≤ ((2 ^ j : ℕ) : ℝ) * ‖charFun (G : Measure E) (((2 : ℝ) ^ j)⁻¹ • s) - 1‖ :=
+          norm_pow_sub_one_le (norm_charFun_le_one _) _
+      _ ≤ ((2 ^ j : ℕ) : ℝ) * (max A 0 * ‖((2 : ℝ) ^ j)⁻¹ • s‖ ^ p) := by gcongr
+      _ = max A 0 * ‖s‖ ^ p * r ^ j := by
+          rw [norm_smul, norm_inv, norm_pow, Real.norm_two,
+            Real.mul_rpow (inv_pos.2 h2j).le (norm_nonneg _), Real.inv_rpow h2j.le,
+            ← Real.rpow_natCast (2 : ℝ) j, ← Real.rpow_mul zero_le_two,
+            show r ^ j = (2 : ℝ) ^ ((1 - p) * j) by
+              rw [← Real.rpow_natCast, ← Real.rpow_mul zero_le_two],
+            show ((1 - p) * (j : ℝ)) = (j : ℝ) - (j : ℝ) * p by ring,
+            Real.rpow_sub two_pos]
+          push_cast
+          rw [← Real.rpow_natCast (2 : ℝ) j]
+          field_simp
+  have hsum : Summable fun j ↦ ‖c j - 1‖ :=
+    Summable.of_norm_bounded_eventually_nat
+      ((summable_geometric_of_lt_one hr0 hr1).mul_left (max A 0 * ‖s‖ ^ p)) hcb
+  obtain ⟨L, hL, -⟩ := exists_tendsto_prod_of_summable hc1 hsum
+  exact ⟨L, hL⟩
+
 end General
 
 section Real
@@ -616,11 +676,11 @@ probability measure on `ℝ` with `G [x, ∞) ≤ C x ^ (-(1 + ε))` for every `
 `∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge as `n → ∞`, where `φ_G` is the characteristic function of
 `G`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
-read in the preprint arXiv:1511.07506v1, which derives the convergence of this product from the
-bound of Proposition 5.1 (pp. 13–14), with `C > 0`, through Theorem 4.3 (iii) and Remark 4.4 (pp.
-11–12); the proof follows the source's, the factors `φ_G(s / 2^j) ^ 2^j` differing from `1` by
-amounts summable in `j`, and the statement for every real `C` is derived here. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
+1813–1830, read in the preprint arXiv:1511.07506v1, which derives the convergence of this product
+from the bound of Proposition 5.1 (pp. 13–14), with `C > 0`, through Theorem 4.3 (iii) and
+Remark 4.4 (pp. 11–12); the proof follows the source's, through the bound of Proposition 5.1 with
+the exponent `p = 1 + ε`, and the statement for every real `C` is derived here. -/
 theorem exists_tendsto_prod_charFun_of_tail_le {G : ProbabilityMeasure ℝ}
     (hsymm : (G : Measure ℝ).map Neg.neg = G) {C ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1)
     (htail : ∀ x : ℝ, 0 < x → (G : Measure ℝ).real (Set.Ici x) ≤ C * x ^ (-(1 + ε)))
@@ -631,39 +691,11 @@ theorem exists_tendsto_prod_charFun_of_tail_le {G : ProbabilityMeasure ℝ}
   have htail₀ : ∀ x : ℝ, 0 < x → (G : Measure ℝ).real (Set.Ici x) ≤ C₀ * x ^ (-(1 + ε)) :=
     fun x hx ↦ (htail x hx).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hx.le _))
-  set K : ℝ := C₀ * (2 / (1 - ε) + 4)
-  set r : ℝ := (2 : ℝ) ^ (-ε)
-  have hr0 : 0 ≤ r := Real.rpow_nonneg zero_le_two _
-  have hr1 : r < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
-  let c : ℕ → ℂ := fun j ↦ charFun (G : Measure ℝ) (((2 : ℝ) ^ j)⁻¹ * s) ^ 2 ^ j
-  have hc1 : ∀ j, ‖c j‖ ≤ 1 := fun j ↦ by
-    simp only [c, norm_pow]
-    exact pow_le_one₀ (norm_nonneg _) (norm_charFun_le_one _)
-  have hcb : ∀ j, ‖c j - 1‖ ≤ K * |s| ^ (1 + ε) * r ^ j := fun j ↦ by
-    have h2j : (0 : ℝ) < 2 ^ j := by positivity
-    calc ‖c j - 1‖
-        ≤ ((2 ^ j : ℕ) : ℝ) * ‖charFun (G : Measure ℝ) (((2 : ℝ) ^ j)⁻¹ * s) - 1‖ :=
-          norm_pow_sub_one_le (norm_charFun_le_one _) _
-      _ ≤ ((2 ^ j : ℕ) : ℝ) * (K * |((2 : ℝ) ^ j)⁻¹ * s| ^ (1 + ε)) := by
-          gcongr
-          rw [norm_sub_rev]
-          exact norm_one_sub_charFun_le_of_tail_le hsymm hε₀ hε₁ htail₀ _
-      _ = K * |s| ^ (1 + ε) * r ^ j := by
-          rw [abs_mul, abs_of_pos (inv_pos.2 h2j),
-            Real.mul_rpow (inv_pos.2 h2j).le (abs_nonneg _), Real.inv_rpow h2j.le,
-            ← Real.rpow_natCast (2 : ℝ) j, ← Real.rpow_mul zero_le_two,
-            show r ^ j = (2 : ℝ) ^ (-ε * j) by
-              rw [← Real.rpow_natCast, ← Real.rpow_mul zero_le_two],
-            show (-ε * (j : ℝ)) = (j : ℝ) - (j : ℝ) * (1 + ε) by ring,
-            Real.rpow_sub two_pos]
-          push_cast
-          rw [← Real.rpow_natCast (2 : ℝ) j]
-          field_simp
-  have hsum : Summable fun j ↦ ‖c j - 1‖ :=
-    Summable.of_nonneg_of_le (fun j ↦ norm_nonneg _) hcb
-      ((summable_geometric_of_lt_one hr0 hr1).mul_left _)
-  obtain ⟨L, hL, -⟩ := exists_tendsto_prod_of_summable hc1 hsum
-  exact ⟨L, hL⟩
+  obtain ⟨L, hL⟩ := exists_tendsto_prod_charFun_of_norm_le (G := G) (A := C₀ * (2 / (1 - ε) + 4))
+    (by linarith : 1 < 1 + ε) one_pos (fun t _ _ ↦ by
+      rw [Real.norm_eq_abs]
+      exact norm_one_sub_charFun_le_of_tail_le hsymm hε₀ hε₁ htail₀ t) s
+  exact ⟨L, by simpa only [smul_eq_mul] using hL⟩
 
 end Real
 
