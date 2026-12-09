@@ -1,6 +1,6 @@
 # Walk series with additive marks
 
-Let $M$ be a real matrix on a finite state set $S$, with mark $f(u,v)\in\mathbb Z^d$ assigned to each ordered pair. Write $y^k=\prod_{r=1}^dy_r^{k_r}$ and set $B(y)_{uv}=M_{uv}y^{f(u,v)}$. For a walk $x=(x_0,\ldots,x_n)$, record its total mark as the sum of its step marks, and weight it by the product of its matrix entries. Then the series for walks from $i$ to $j$ is
+Let $M$ be a matrix indexed by a finite state set $S$, with mark $f(u,v)\in\mathbb Z^d$ assigned to each ordered pair. Write $y^k=\prod_{r=1}^dy_r^{k_r}$ and set $B(y)_{uv}=M_{uv}y^{f(u,v)}$. For a walk $x=(x_0,\ldots,x_n)$, record its total mark as the sum of its step marks, and weight it by the product of its matrix entries. Then the series for walks from $i$ to $j$ is
 
 $$
 \sum_{n\ge0}z^n\sum_{x_0=i,\,x_n=j}\left(\prod_{t=1}^n M_{x_{t-1},x_t}\right)y^{\sum_{t=1}^n f(x_{t-1},x_t)}=[(I-zB(y))^{-1}]_{ij}.
