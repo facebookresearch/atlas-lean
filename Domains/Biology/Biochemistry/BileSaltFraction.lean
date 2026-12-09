@@ -78,9 +78,14 @@ within `k` pH units of pKa the fraction lies between `1 / (1 + 10 ^ k)` and
 `Real.rpow`. This bundles `HendersonHasselbalch.henderson_hasselbalch` and
 `bileSaltFraction_bounds`.
 
-Sources: E. E. Abali, S. D. Cline, D. S. Franklin, and S. M. Viselli,
+Source: E. E. Abali, S. D. Cline, D. S. Franklin, and S. M. Viselli,
 *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer (2025), Chapter 18,
-Section V.A, "Structure"; J. McMurry, *Organic Chemistry*, OpenStax (2023), Section 26.2,
+Section V.A, "Structure", which gives a pKa of about 6 for the carboxyl group of a bile acid and
+says that in the duodenum (pH about 6) it is protonated in half of the molecules (the bile acids)
+and deprotonated in the rest (the bile salts). The fraction formula, the window bounds and the
+values `1 / 11` and `10 / 11` are derived here.
+
+Source: J. McMurry, *Organic Chemistry*, OpenStax (2023), Section 26.2,
 "Amino Acids and the Henderson–Hasselbalch Equation: Isoelectric Points",
 https://openstax.org/books/organic-chemistry/pages/26-2-amino-acids-and-the-henderson-hasselbalch-equation-isoelectric-points,
 which gives the Henderson–Hasselbalch relation and equal amounts of the two forms at
