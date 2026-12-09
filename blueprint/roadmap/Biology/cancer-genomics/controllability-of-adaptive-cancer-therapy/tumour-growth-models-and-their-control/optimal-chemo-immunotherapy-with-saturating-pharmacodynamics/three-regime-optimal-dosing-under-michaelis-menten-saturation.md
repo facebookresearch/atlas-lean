@@ -18,17 +18,21 @@ $$
 
 where $\Phi_u = -\alpha x\lambda_x - \kappa y\lambda_y + \psi x\lambda_z$ and $\Phi_v = \nu y\lambda_y$ are the switching potentials.
 
-**Proposition (pointwise minimizers).** For fixed $t$, the Hamiltonian minimizer in the chemotherapy channel is
+**Proposition (pointwise minimizers).** Fix $t$, and let $A, B > 0$ and $u_{\max}, v_{\max} \ge 0$. In the chemotherapy channel, $H$ depends on the dose only through $f_u(w) = A w + \Phi_u w/(1+w)$. The dose
 
 $$
 u^*(t) = \begin{cases} 0, & \Phi_u(t) \ge -A, \\ -1 + \sqrt{-\Phi_u(t)/A}, & -A(1 + u_{\max})^2 < \Phi_u(t) < -A, \\ u_{\max}, & \Phi_u(t) \le -A(1 + u_{\max})^2, \end{cases}
 $$
 
-and $v^*$ is given by the same formula with $(B, \Phi_v, v_{\max})$. On the interior regime the strict Legendre condition $\partial^2 H/\partial u^2 > 0$ holds, so the interior stationary point is the unique local minimizer.
+lies in $[0, u_{\max}]$ and minimizes $f_u$ over $[0, u_{\max}]$. At every $w \in [0, u_{\max}]$, $f_u'(w) = A + \Phi_u/(1+w)^2$ and $f_u''(w) = -2\Phi_u/(1+w)^3$. In the interior regime $-A(1 + u_{\max})^2 < \Phi_u < -A$, $u^*$ lies in $(0, u_{\max})$ and is a stationary point of $f_u$ at which the strict Legendre condition $f_u''(u^*) > 0$ holds, and it is the only local minimizer of $f_u$ on $[0, u_{\max}]$. The same holds for $v^*$ with $(B, \Phi_v, v_{\max})$, and $(u^*, v^*)$ minimizes $H$ over $[0, u_{\max}] \times [0, v_{\max}]$.
 
 ## Expansion
 
-$\partial H/\partial u = A + \Phi_u/(1+u)^2$ and $\partial^2 H/\partial u^2 = -2\Phi_u/(1+u)^3$. So $H$ is strictly convex in $u$ exactly when $\Phi_u < 0$, and stationarity gives $(1+u)^2 = -\Phi_u/A$. When $\Phi_u \ge -A$ the Hamiltonian is nondecreasing on $[0, u_{\max}]$; when $\Phi_u \le -A(1+u_{\max})^2$ it is nonincreasing. Projecting the stationary point onto the box gives the three regimes. Because the transcribed optimal control problem is nonconvex, global search (particle swarm) is used to find the switching structure before local SQP refinement.
+By these derivative formulas, $H$ is strictly convex in $u$ exactly when $\Phi_u < 0$, and stationarity gives $(1+u)^2 = -\Phi_u/A$. When $\Phi_u \ge -A$ the Hamiltonian is nondecreasing on $[0, u_{\max}]$; when $\Phi_u \le -A(1+u_{\max})^2$ it is nonincreasing. Projecting the stationary point onto the box gives the three regimes. Because the transcribed optimal control problem is nonconvex, global search (particle swarm) is used to find the switching structure before local SQP refinement.
+
+Related results:
+
+- [Pointwise minimizers of the model Hamiltonian, in iff form](../../hamiltonian-pointwise-minimizers.md)
 
 ## Sources
 
