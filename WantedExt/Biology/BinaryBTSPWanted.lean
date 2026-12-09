@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Neuroscience.BinaryBTSP
-public import Domains.Biology.BinaryBTSP
+public import Domains.Biology.Neuroscience.BinaryBTSPProbabilities
 
 @[expose] public section
 
