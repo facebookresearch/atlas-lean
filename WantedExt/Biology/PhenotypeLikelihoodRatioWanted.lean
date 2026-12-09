@@ -12,7 +12,7 @@ public import Domains.Biology.Diagnostics.BinaryObservation
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Data.Finset.Max
-public import Domains.Biology.PhenotypeLikelihoodRatio
+public import Domains.Biology.Diagnostics.PhenotypeLikelihoodRatio
 
 @[expose] public section
 

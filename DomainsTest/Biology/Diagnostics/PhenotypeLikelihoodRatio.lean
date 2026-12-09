@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PhenotypeLikelihoodRatio
+import Domains.Biology.Diagnostics.PhenotypeLikelihoodRatio
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 
@@ -19,7 +19,7 @@ Numeric corollaries exercise exact Bayes updating, independent observations,
 disease-mixture likelihoods, and the dependent-observation witness.
 -/
 
-namespace DomainsTest.Biology.PhenotypeLikelihoodRatio
+namespace DomainsTest.Biology.Diagnostics.PhenotypeLikelihoodRatio
 
 open MeasureTheory ProbabilityTheory Set
 open WantedExt.Biology.PhenotypeLikelihoodRatioWanted
@@ -284,4 +284,4 @@ example : ∃ (ν : Measure (Fin 4)) (D A : Set (Fin 4)), IsProbabilityMeasure �
   · rw [h2, hpost]
     norm_num
 
-end DomainsTest.Biology.PhenotypeLikelihoodRatio
+end DomainsTest.Biology.Diagnostics.PhenotypeLikelihoodRatio
