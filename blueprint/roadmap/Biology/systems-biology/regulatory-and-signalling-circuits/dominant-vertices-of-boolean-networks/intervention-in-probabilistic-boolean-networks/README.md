@@ -10,4 +10,4 @@ Therapeutic control of gene regulatory networks modelled as Boolean networks wit
 - [Flip Perturb](flip-perturb.md)
 - [Rank One Pi Update](rank-one-pi-update.md)
 - [Rank One ZUpdate](rank-one-zupdate.md)
-- [Greedy stationary control policies for undesirable stationary mass](greedy-stationary-control-policies-for-undesirable-stationary-mass.md)
+- [Conservative SSD control never increases undesirable stationary mass](greedy-stationary-control-policies-for-undesirable-stationary-mass.md)
