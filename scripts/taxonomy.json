@@ -26811,6 +26811,7 @@
   "WantedExt/Biology/CancerGenomics/ControllableSetsWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/CancerGenomics/CopyNumberProfileTransformationWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
   "WantedExt/Biology/CancerGenomics/CytotoxicPhenotypeEquilibriumWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
+  "WantedExt/Biology/CancerGenomics/DiploidIntervalAdjacencyDecompositionWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "WantedExt/Biology/CancerGenomics/DoubleObstaclePhaseFieldWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/CancerGenomics/DriftDivisionFokkerPlanckWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
   "WantedExt/Biology/CancerGenomics/DrugSanctuaryBranchingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
