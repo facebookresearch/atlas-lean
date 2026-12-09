@@ -2128,9 +2128,22 @@ lemma homFixedCoefficientUniversalCoefficientSequence_left_fixed_cycle
             ((HomologicalComplex.cyclesMap b n).hom z) := by
       change (HomologicalComplex.homologyMap b n).hom ((H.homologyπ n).hom z) =
         (K.homologyπ n).hom ((HomologicalComplex.cyclesMap b n).hom z) at hπ
-      dsimp only [b] at hπ
-      rw [HomologicalComplex.homologyMap_comp, AddCommGrpCat.comp_apply] at hπ
-      exact hπ
+      let f : H ⟶ homCochainComplex P Q := (homCyclesSequence P Q).f
+      let g : homCochainComplex P Q ⟶ K := (homFixedCoefficientIso P M).hom
+      have hChain : b = f ≫ g := by
+        change (f ≫ g : H ⟶ K) = f ≫ g
+        rfl
+      have hComp : (HomologicalComplex.homologyMap b n : H.homology n ⟶ K.homology n) =
+          HomologicalComplex.homologyMap f n ≫ HomologicalComplex.homologyMap g n :=
+        (congrArg (fun k : H ⟶ K => HomologicalComplex.homologyMap k n) hChain).trans
+          (HomologicalComplex.homologyMap_comp f g n)
+      have hPoint := ConcreteCategory.congr_hom hComp ((H.homologyπ n).hom z)
+      change (HomologicalComplex.homologyMap b n).hom ((H.homologyπ n).hom z) =
+        (HomologicalComplex.homologyMap f n ≫ HomologicalComplex.homologyMap g n).hom
+          ((H.homologyπ n).hom z) at hPoint
+      have hApply := AddCommGrpCat.comp_apply (HomologicalComplex.homologyMap f n)
+        (HomologicalComplex.homologyMap g n) ((H.homologyπ n).hom z)
+      exact (hPoint.trans hApply).symm.trans hπ
     exact hπ'.trans (congrArg (K.homologyπ n).hom hc)
   have h := homFixedCoefficientUniversalCoefficientSequence_left_representative
     P M n hP hI z

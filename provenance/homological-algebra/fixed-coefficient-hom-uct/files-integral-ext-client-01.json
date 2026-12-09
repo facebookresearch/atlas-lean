@@ -2,10 +2,10 @@
   "producer": {
     "path": "MathlibExt/Algebra/Homology/ChainComplex/HomFixedCoefficient.lean",
     "module": "MathlibExt.Algebra.Homology.ChainComplex.HomFixedCoefficient",
-    "bytes": 127920,
-    "lines": 2148,
-    "sha256": "568dd03944990b491cce193963183d97cfb46eebfb8eb7434390b4a920d5d8c1",
-    "blob_oid": "ea619d8d54ac4a9e69f621a8c8094ec6f7beff5b",
+    "bytes": 128854,
+    "lines": 2161,
+    "sha256": "255d1d5390dbb30bbaa561c537d8ab18183611f3023c563f572beb15cd9bbd02",
+    "blob_oid": "9ce53a42cbd3455f174869287fca29c89f5cf5ed",
     "prior_public_commit": "86bb8d757d48bccb59c4949c0e3389f79ebb0a20",
     "prior_public_blob": "7771806fd18ac4ae30768fc53d23f7e18d6a2d44",
     "prior_public_sha256": "2708a05a7e04e1db01b8abc3ac130ef8d71c06e30bc670c0f18c14a28d9f4ff9",
@@ -17,7 +17,11 @@
     "proof_repair_prior_public_sha256": "f41bd33a29d531ecc5a9f1eeb066692957795727daf4ff2694e463c6844dd6ab",
     "all67_statements_and_original2666_source_preserved": true,
     "only_two_reported_new_formula_proof_steps_changed": true,
-    "prior_native_input": "21 project modules passed, one failed with two errors, four blocked; no client cases or axiom audits ran."
+    "prior_native_input": "21 project modules passed, one failed with one error, four blocked; no client cases or axiom audits ran.",
+    "homology_application_repair_prior_public_commit": "a1c841bc197c2211300a467f812a453031e84de3",
+    "homology_application_repair_prior_public_blob": "ea619d8d54ac4a9e69f621a8c8094ec6f7beff5b",
+    "homology_application_repair_prior_public_sha256": "568dd03944990b491cce193963183d97cfb46eebfb8eb7434390b4a920d5d8c1",
+    "only_one_reported_homology_application_proof_step_changed": true
   },
   "client": {
     "path": "MathlibExtTest/Algebra/Homology/HomFixedCoefficientIntegralExtTests.lean",
