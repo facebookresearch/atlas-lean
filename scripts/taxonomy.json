@@ -31799,6 +31799,7 @@
   "WantedExt/Chemistry/RegularSolutionConvexityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
   "WantedExt/ComputerScience/BoundedDistanceDecodingWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/DeterministicOnlineBinPackingAlgorithmsWanted": {"to": "ComputerScience/online-algorithms", "title": "Bin Packing Heuristics and Online Lower Bounds"},
+  "WantedExt/ComputerScience/DifferenceBoundMatrixClosureWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/DoublePushoutGraphRewritingWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Abstract rewriting systems"},
   "WantedExt/ComputerScience/FiniteUnionNoTransitiveChainWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/FractionalSpanningTreePackingsWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
