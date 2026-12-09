@@ -24,7 +24,7 @@ in $(0,\infty)\times(\mu,\infty)\times(0,\infty)$.
 
 ## Expansion
 
-1. Uniqueness follows from a comparison principle with the given boundary data.
+1. Prove the uniqueness clause of item 2 by a comparison principle with the given boundary data, as in Section 4 of the source (Theorem 6).
 2. Check (derived, not stated in the source) that $\mu_1$ depends on the rate functions $\beta$, $\gamma$ themselves, not only on their bounds: rates that keep $I$ decaying for a long time and then raise $\beta$ produce a local minimum of $I$ below any threshold fixed in advance.
 
 ## Sources
