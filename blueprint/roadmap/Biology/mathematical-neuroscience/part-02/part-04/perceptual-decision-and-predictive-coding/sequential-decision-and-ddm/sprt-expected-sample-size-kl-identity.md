@@ -22,12 +22,14 @@ $$
 
 **Derivation.** Under $P_j^{\otimes \mathbb{N}}$, the increments $Z_i$ are i.i.d., integrable, and $Z_k$ is independent of $\mathcal{F}_{k-1}$. Because $N$ is an $\mathbb{N}$-valued stopping time with finite mean, Wald's equation gives $\mathbb{E}_j[\Lambda_N] = \mathbb{E}_j[Z_1]\,\mathbb{E}_j[N]$. Since $P_0 \ne P_1$, both Kullback–Leibler divergences are strictly positive, allowing exact division.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's equation](../../../../../../Probability/martingales/wald-s-equations/wald-s-equation/wald-equation.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's equation](../../../../../../Probability/martingales/wald-s-equations/wald-s-equation/wald-equation.md)
