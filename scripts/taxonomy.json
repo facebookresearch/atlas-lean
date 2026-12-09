@@ -2579,6 +2579,7 @@
   "WantedExt/StatisticalMechanics/PinnedIsingContractedFKWanted": {"to": "StatisticalMechanics/correlation-inequalities", "title": "Pinned Ising conditionals and the contracted FK law"},
   "WantedExt/StatisticalMechanics/RuellePairPotentialWanted": {"to": "StatisticalMechanics/ensembles-and-thermodynamic-limit", "title": "Ruelle's thermodynamic limit and pressure"},
   "WantedExt/StatisticalMechanics/SKHighTemperatureWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Sherrington–Kirkpatrick model"},
+  "WantedExt/StatisticalMechanics/SphericalRiemannianDerivativesWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "High-dimensional random landscapes and Kac–Rice complexity", "folder": "kac-rice-and-random-landscapes"},
   "WantedExt/StatisticalMechanics/TwoLevelSitesEnergyShellCountsWanted": {"to": "StatisticalMechanics/spin-models", "title": "Computing the energy-shell counts of two-level sites"},
   "WantedExt/StatisticalMechanics/VanHoveConvergenceWanted": {"to": "StatisticalMechanics/ensembles-and-thermodynamic-limit", "title": "Ruelle's thermodynamic limit and pressure"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
