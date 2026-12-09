@@ -189599,6 +189599,7 @@
 "WantedExt.Biology.AntibioticTimeMachineWanted.timeMachineDecision_npHard": "78402748a8edc2dc",
 "WantedExt.Biology.AntigenDrivenEffectorMemoryWanted.antigen_driven_effector_memory": "eb7ccf6cfaafa096",
 "WantedExt.Biology.AntigenDrivenEffectorMemoryWanted.effectorMemoryRates": "d488178e5686d5a2",
+"WantedExt.Biology.ApparentStabilizingSelectionWanted.apparent_stabilizing_selection_width_pure_pleiotropy": "c574c5327df454bc",
 "WantedExt.Biology.AscertainmentClockCalibrationWanted.DistinctTaxa": "86567256aaa0149a",
 "WantedExt.Biology.AscertainmentClockCalibrationWanted.IsBranch": "2ddeffda76861d07",
 "WantedExt.Biology.AscertainmentClockCalibrationWanted.SNPParameters": "d0d313a93491de31",
