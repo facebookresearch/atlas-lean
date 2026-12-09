@@ -40,7 +40,7 @@ space is injective.
 
 ## Main results
 
-* `Domains.Biology.MonomolecularNetworks.eq_of_pos_nondegenerate_steadyState`:
+* `Domains.Biology.Dynamics.MonomolecularNetworks.eq_of_pos_nondegenerate_steadyState`:
   two positive nondegenerate steady states in the same stoichiometric compatibility
   class of a monomolecular network are equal.
 
@@ -51,7 +51,7 @@ Proposition 5.3, `https://doi.org/10.1007/s00285-020-01477-y`.
 
 @[expose] public section
 
-namespace Domains.Biology.MonomolecularNetworks
+namespace Domains.Biology.Dynamics.MonomolecularNetworks
 
 open MathlibExt.Biology.Dynamics.ComplexBalanced
 
@@ -237,4 +237,4 @@ public theorem eq_of_pos_nondegenerate_steadyState {S ρ : Type*} [Fintype S] [F
     eq_zero_of_mem_of_map_eq N k (z := x - y) hxy h0 hmap
   exact sub_eq_zero.mp hxy0
 
-end Domains.Biology.MonomolecularNetworks
+end Domains.Biology.Dynamics.MonomolecularNetworks
