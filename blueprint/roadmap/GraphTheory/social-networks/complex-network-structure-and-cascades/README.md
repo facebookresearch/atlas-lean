@@ -25,7 +25,7 @@ Random-graph ensembles for heterogeneous complex networks, small-world clusterin
 
 ## Related topics
 
-- [The friendship paradox](../friendship-paradox.md), [Local clustering coefficient](../local-clustering-coefficient.md), [Betweenness centrality](../betweenness-centrality.md), and [Monotonicity and termination of irreversible threshold processes](../termination-of-threshold-activation-processes.md)
+- [The mean-degree friendship paradox](../the-mean-degree-friendship-paradox.md), [Local clustering coefficient](../local-clustering-coefficient.md), [Betweenness centrality](../betweenness-centrality.md), and [Monotonicity and termination of irreversible threshold processes](../termination-of-threshold-activation-processes.md)
 - [Connectivity threshold of random graphs](../../random-graphs/connectivity-threshold-of-random-graphs/README.md) and [Galton–Watson process](../../../Probability/branching-processes/galton-watson-process/README.md)
 - [Random-cluster model](../../../StatisticalMechanics/random-cluster-model/README.md) and [Sharpness of the phase transition for Bernoulli percolation](../../../Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/README.md)
 - [Dynamical Systems](../../../Dynamics/README.md)

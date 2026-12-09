@@ -14,7 +14,7 @@ Description logics extended by circumscription or by abstraction and refinement,
 - [Knowledge Base](knowledge-base.md)
 - [Semantics](semantics-3.md)
 - [Circumscribed description logic knowledge bases](circumscribed-description-logic-knowledge-bases.md)
-- [Circumscription in ALC with minimized or fixed roles is undecidable](circumscription-in-alc-with-minimized-or-fixed.md)
+- [Circumscription and roles](circumscription-and-roles/README.md)
 - [Description logics with abstraction and refinement](description-logics-with-abstraction-and.md)
 - [Variations of description logics with abstraction and refinement are undecidable](variations-of-description-logics-with.md)
 - [PTime query evaluation for ALCF ontologies is undecidable unless PTime = NP](ptime-query-evaluation-for-alcf-ontologies-is.md)

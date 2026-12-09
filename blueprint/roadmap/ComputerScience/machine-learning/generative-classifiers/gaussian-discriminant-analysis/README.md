@@ -19,7 +19,7 @@
 
 - [Likelihood in Gaussian discriminant analysis](likelihood.md)
 - [Members of a class in the data](members.md)
-- [Maximum likelihood class means](mle-mean.md)
+- [Class sample means](mle-mean.md)
 - [Maximum likelihood parameters of Gaussian discriminant analysis](mle.md)
 - [Maximum likelihood estimation](likelihood-le-mle.md)
 
@@ -27,7 +27,7 @@
 
 - [Within-class scatter matrix](scatter.md)
 - [Positive definiteness of the scatter matrix](pos-def-scatter.md)
-- [Maximum likelihood shared covariance](mle-cov.md)
+- [Pooled covariance estimate](mle-cov.md)
 - [Maximum likelihood covariance](likelihood-le-scatter-inv.md)
 - [Maximum likelihood estimation of Gaussian discriminant analysis](likelihood-le-mle-mle-cov.md)
-- [The estimated precision matrix is positive definite](pos-def-mle-cov-inv.md)
+- [Inverse of a positive-definite covariance estimate](pos-def-mle-cov-inv.md)
