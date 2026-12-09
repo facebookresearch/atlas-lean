@@ -117194,6 +117194,7 @@
 "MathlibExt.Geometry.SteinerRatioWanted.gilbertPollakUpperBound_wanted": "e2e62bead3eabadb",
 "MathlibExt.Geometry.SteinhausLatticeSetErdosProblem215Wanted.steinhausLatticeSetExists": "9dbf29b2865e19b6",
 "MathlibExt.Geometry.SteinhausLatticeSetErdosProblem215Wanted.steinhausLatticeSetExists_holds": "33ed84c209f9538e",
+"MathlibExt.Geometry.SymmedianPointMinimizerWanted.symmedianPointMinimizer_wanted": "d5ecbd8e42edd8c3",
 "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.AmbientSpace": "fae7cb113a6153c5",
 "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.IsAdmissibleMahlerBase": "7e199e7dca72b69c",
 "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.conjecture": "f1ee6bf0b052b6aa",
