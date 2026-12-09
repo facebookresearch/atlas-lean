@@ -6,4 +6,4 @@ $$|\operatorname{Perm}(\alpha)|=|\alpha|!.$$
 
 ## Sources
 
-- Mathlib, [`Fintype.card_perm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/Perm.lean#L155-L156).
+- Mathlib, [`Fintype.card_perm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/Perm.lean#L155 "Fintype.card_perm").
