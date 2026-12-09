@@ -1,5 +1,7 @@
 # Backward propagation of local mass through a finite-state stream
 
+The following is claimed in the openai/math noiseless Gaussian regression formal development (revision 3344da59).
+
 Let $\mu$ be a finite measure on $\mathbb R^d$, $d\ge1$, and $J$ a nonempty finite state space with measurable singletons. An update $\delta_{t,j}(x,y)\in J$ is measurable for every time and starting state. At any terminal time $t$ and state $j$, the measurable score $w_{t,j}(s)\in[0,1]$ is a function of the signal. Suppose that, for some $0<C<\infty$ and integers $q\ge2$, $2q\le a\le d$, all these scores satisfy
 
 $$
@@ -22,11 +24,7 @@ The state is prescribed, not conditioned on the event that the learner reached i
 
 ## Proof depends on
 
-## Proof sketch
-
-For a block of $m\le q$ rows the route is a measurable function of the whole block and its labels. The localized projection estimate and finite Hölder inequality multiply the local-mass coefficient by at most $32768^d|J|^{1/q}$: the moment parameter in the one-block estimate is $q-1$, so $q-1+m\le a$. Unroll complete blocks backwards and apply the same bound to the last short block. This gives a floor plus one, including when $q$ divides $k$.
-
 ## Sources
 
-- [Polynomial mass on closed balls](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Blocks.lean#L25-L27); [the one-block inequality, `blockValue_mass_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Blocks.lean#L358-L368).
-- [Continuation, block unrolling and the iterated bound `continuation_mass_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Stream.lean#L68-L192).
+- [Polynomial mass on closed balls](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Blocks.lean#L25-L27); [claimed proof of the one-block inequality, `blockValue_mass_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Blocks.lean#L358-L368).
+- [Claimed proof of the continuation, block unrolling and the iterated bound `continuation_mass_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Stream.lean#L68-L192).
