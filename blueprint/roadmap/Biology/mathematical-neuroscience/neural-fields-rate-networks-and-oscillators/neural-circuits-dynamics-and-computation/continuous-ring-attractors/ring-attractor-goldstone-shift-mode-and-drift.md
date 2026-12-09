@@ -14,6 +14,8 @@ $$
 (\mathcal{L} v)(\theta) = -v(\theta) + f'(\bar{h}(\theta)) \int_{-\pi}^{\pi} J(\theta - \theta') v(\theta')\,\frac{d\theta'}{2\pi}.
 $$
 
+where $\bar{h}(\theta) = \int_{-\pi}^{\pi} J(\theta - \theta')\bar{m}(\theta')\,\frac{d\theta'}{2\pi} + I_0$, so that $\bar{m} = f(\bar{h})$.
+
 1. *Neutral Goldstone shift mode:* Differentiating the equilibrium equation with respect to $\theta$ gives $\mathcal{L}(\bar{m}') = 0$, so $\psi_0 = \bar{m}' \not\equiv 0$ is a zero eigenfunction of $\mathcal{L}$.
 2. *Weak-input drift:* Equip $L^2(\mathbb{S}^1)$ with the normalized inner product $\langle u, v \rangle = (2\pi)^{-1}\int_{-\pi}^{\pi} u v\, d\theta$. Assume $0$ is a simple isolated eigenvalue of $\mathcal{L}$ with nonzero adjoint eigenfunction $\psi_0^\dagger$ ($\mathcal{L}^* \psi_0^\dagger = 0$) satisfying $\langle \psi_0^\dagger, \bar{m}' \rangle \ne 0$. Under a small input perturbation $\varepsilon\, \delta I(\theta)$, the bump phase $\theta_0(t)$ evolves to first order in $\varepsilon$ as
 

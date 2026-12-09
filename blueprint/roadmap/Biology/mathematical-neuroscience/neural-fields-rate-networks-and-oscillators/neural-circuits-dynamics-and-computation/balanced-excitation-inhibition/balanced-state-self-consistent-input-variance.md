@@ -4,7 +4,7 @@ In the sparse balanced limit, excitatory and inhibitory mean currents cancel whi
 
 **Theorem.** Consider a two-population excitatory–inhibitory balanced binary network with mean activities $m_E, m_I \in (0, 1)$:
 
-1. In the sparse limit ($1 \ll K \ll N_E, N_I$), conditional on the quenched random connectivity and uncorrelated presynaptic activities, the total input $u_i^\alpha(t)$ to a typical neuron in population $\alpha \in \{E, I\}$ has $O(1)$ total variance satisfying
+1. In the sparse limit ($1 \ll K \ll N_E, N_I$), averaging over the quenched random connectivity and assuming uncorrelated presynaptic activities, the total input $u_i^\alpha(t)$ to a typical neuron in population $\alpha \in \{E, I\}$ has $O(1)$ total variance satisfying
 
     $$
     \sigma_\alpha^2 = \operatorname{Var}\bigl(u_i^\alpha(t)\bigr) \longrightarrow J_{\alpha E}^2\, m_E + J_{\alpha I}^2\, m_I > 0
