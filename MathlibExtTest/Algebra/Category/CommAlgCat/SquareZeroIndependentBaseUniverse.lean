@@ -45,22 +45,27 @@ def residueLarge : SmallE ⟶ SmallS := CommAlgCat.ofHom
       exact map_intCast _ _ }
 
 def smallCarrierExtension : FramedSquareZeroExtension SmallS SmallM :=
-  FramedSquareZeroExtension.ofAdditiveFraming residueLarge residue_surjective
-    kernel_square_zero kernelFrame (by
+  FramedSquareZeroExtension.ofAdditiveFraming
+    (k := LargeBase) (S := SmallS) (E := SmallE) (M := SmallM)
+    residueLarge residue_surjective kernel_square_zero kernelFrame (by
       letI := kernelFrame.module (ZMod 2)
+      change ∀ (a : ZMod 4) (x : ↥kernel),
+        kernelFrame (a • x : ↥kernel) = residue.hom a * kernelFrame x
       intro a x
-      change kernelFrame (a • x : ↥kernel) = residue.hom a * kernelFrame x
-      have h : (residue.hom a • x : ↥kernel) = (a • x : ↥kernel) :=
-        Subtype.ext (kernel_lift_action (residue.hom a) x a rfl)
+      let s : ZMod 2 := residue.hom a
+      change kernelFrame (a • x : ↥kernel) = s * kernelFrame x
+      have h : (s • x : ↥kernel) = (a • x : ↥kernel) :=
+        Subtype.ext (kernel_lift_action s x a rfl)
       rw [← h]
-      exact (kernelFrame.linearEquiv (ZMod 2)).map_smul (residue.hom a) x)
+      exact (kernelFrame.linearEquiv (ZMod 2)).map_smul s x)
 
 theorem two_nonzero : (2 : ↥smallCarrierExtension.E) ≠ 0 := by
   change (2 : ZMod 4) ≠ 0
-  exact SquareZeroZModFour.two_nonzero
+  decide
 
 theorem frame_two : smallCarrierExtension.kerIso two = (1 : ZMod 2) := by
-  rw [smallCarrierExtension, FramedSquareZeroExtension.ofAdditiveFraming_kerIso_apply]
-  exact SquareZeroZModFour.frame_two
+  change (((2 : ZMod 4).val / 2 : ℕ) : ZMod 2) = 1
+  rw [ZMod.val_two_eq_two_mod]
+  norm_num
 
 end MathlibExtTest.SquareZeroIndependentBaseUniverse
