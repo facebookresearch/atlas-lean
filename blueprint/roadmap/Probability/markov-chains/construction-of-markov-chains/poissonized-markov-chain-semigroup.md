@@ -14,19 +14,8 @@ Here $K^0$ is the identity. In the supremum norm on bounded Borel functions the 
 - [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 
-## Proof
-
-Between successive rings $X$ takes the current value of the chain; it takes the new value at the ring. The Poisson clock has finitely many rings in every bounded interval almost surely, so these paths have the stated regularity.
-
-Fix $s,t\geq 0$, a bounded Borel $f$, and $H\in\mathcal F_s$. On $\{N_s=n\}$ the event $H$ is determined by the past clock and $Y_0,\ldots,Y_n$. Put $J=N_{s+t}-N_s$ and $p_j=e^{-ct}(ct)^j/j!$. The increment $J$ is independent of the past clock and the whole chain. For fixed $n,j$, apply this independence and the discrete Markov property to obtain
-
-$$\mathbb E[\mathbf 1_H\mathbf 1_{\{N_s=n,J=j\}}f(Y_{n+j})]=p_j\,\mathbb E[\mathbf 1_H\mathbf 1_{\{N_s=n\}}K^j f(Y_n)].$$
-
-Sum over $n$ and $j$, using boundedness of $f$, to obtain $\mathbb E[f(X_{s+t})\mid\mathcal F_s]=P_t f(X_s)$. Testing against the observed history rather than just the past of $X$ proves the Markov property for the stated larger filtration. In particular, a ring with $Y_{n+1}=Y_n$ causes no exception, and the transition law does not depend on $\mu$.
-
-The operator $K$ is a contraction in the supremum norm, so the series converges in operator norm and equals $e^{-ct}e^{ctK}=e^{tc(K-I)}$. Its derivative at zero in operator norm is $c(K-I)$.
-
 ## Sources
 
-- S. Jansen, *Markov jump processes*, lecture notes, Section 2.2 (embedded chain and holding-time construction on a general state space) and Appendix A.2 (bounded generator and the constant-rate factorization of its semigroup).
-- Indian Institute of Science, [*Uniformization of Markov Processes*](https://ece.iisc.ac.in/~parimal/courses/spqt/2023/lecture-19.pdf), Lecture 19 (2023), Section 2.1, Construction 2.1 and Theorem 2.2, for a countable-state uniformization with self-transitions. The tested conditional identity above gives the result in the stated general state space and observed filtration.
+- S. Jansen, *Markov jump processes*, lecture notes (26 January 2020), <https://www.math.lmu.de/~jansen/jump-processes.pdf>: Section 2.2 (jump-hold construction on a general measurable state space, for a jump kernel $\lambda(x)\Pi(x,dy)$ with $\Pi(x,E\setminus\{x\})=1$, so without self-transitions), Theorem 19 in Section 2.3.2 (the non-explosive jump-hold process is Markov for its natural filtration), and Appendix A.2, p. 18 and Proposition 29 (for bounded rates $P_t=\exp(tL)$ with $L=K-M_\lambda$; for a constant rate $P_t=\exp(-tM_\lambda)\exp(tK)$).
+- Indian Institute of Science, [*Uniformization of Markov Processes*](https://ece.iisc.ac.in/~parimal/courses/spqt/2023/lecture-19.pdf), Lecture 19 (2023), Section 2, equation (1) ($P(t)=e^{-\nu t}\sum_n(\nu t)^np^n/n!$ and $Q=-\nu(I-p)$ for a constant rate), and Section 2.1, Construction 2.1, Theorem 2.2 and Remark 4 (uniformization with self-transitions), all for a countable state space.
+- The statement generalises these sources: allowing self-transitions on a general state space, and the larger observed filtration $(\mathcal F_t)$, are derived, not stated in the sources.
