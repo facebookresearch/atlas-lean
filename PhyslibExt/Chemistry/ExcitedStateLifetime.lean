@@ -18,10 +18,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Lifetime of an excited state
 
-`WantedExt.Chemistry.excitedStateLifetime` and `WantedExt.Chemistry.radiativeLifetime`
-are reciprocal sums of first-order rate constants.
+First-order rate constants determine the total and radiative lifetimes of an excited state.
 
-## Main results
+## i. Overview
+
+`WantedExt.Chemistry.excitedStateLifetime` takes the reciprocal of the sum over all channels;
+`WantedExt.Chemistry.radiativeLifetime` sums over only the radiative channels before taking
+the reciprocal.
+
+## ii. Key results
 
 `WantedExt.Chemistry.excitedStateLifetime_firstOrder` shows that, for nonnegative rates
 with positive sum and a positive initial population obeying the first-order equation,
@@ -30,7 +35,11 @@ the population at the lifetime `τ` is `c0 / Real.exp 1`. It also shows that the
 When the radiative rates have a positive sum, it gives `τ ≤ τ₀`, with equality exactly
 when every non-radiative rate is zero.
 
-## Reference
+## iii. Table of contents
+
+- A. Lifetimes and first-order decay
+
+## iv. References
 
 Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition
 (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465,
@@ -49,6 +58,8 @@ public section
 namespace WantedExt.Chemistry
 
 open scoped BigOperators
+
+/-! ## A. Lifetimes and first-order decay -/
 
 /-- Lifetime of an excited state from its first-order rate constants: `1 / ∑ i, k i`.
 Meaningful for `0 < ∑ i, k i`, which `excitedStateLifetime_firstOrder` assumes; for
