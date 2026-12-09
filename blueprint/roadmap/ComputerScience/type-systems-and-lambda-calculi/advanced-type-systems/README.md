@@ -2,7 +2,10 @@
 
 - [Type safety of the linear lambda calculus](type-safety-of-the-linear-lambda-calculus.md)
 - [Pure type systems and the calculus of constructions](pure-type-systems-and-the-calculus-of.md)
-- [Algorithmic subtyping for kernel F-sub](algorithmic-subtyping-for-kernel-f-sub.md)
+- [Reflexivity of algorithmic F-sub subtyping](reflexivity-of-algorithmic-f-sub-subtyping.md)
+- [Transitivity of algorithmic F-sub subtyping](transitivity-of-algorithmic-f-sub-subtyping.md)
+- [Algorithmic subtyping matches declarative](algorithmic-subtyping-matches-declarative.md)
+- [Decidability of kernel F-sub subtyping](decidability-of-kernel-f-sub-subtyping.md)
 - [Encoding two-counter machines in full F-sub subtyping](encoding-two-counter-machines-in-full-f-sub.md)
 - [Subtyping in full F-sub is undecidable](subtyping-in-full-f-sub-is-undecidable.md)
 - [Iso-recursive types: safety without normalization](iso-recursive-types-safety-without-normalization.md)
