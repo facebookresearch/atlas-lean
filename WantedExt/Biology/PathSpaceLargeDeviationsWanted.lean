@@ -129,21 +129,24 @@ def mostLikely {g L : ℕ} (F : Fin g → ℝ) (q : Fin g → Fin g → ℝ)
         (tube p (1 / sizes n)) ≤ pathProb F q m (h 0) L (sizes n) (tube h (1 / sizes n))
 
 /-- Path-space large deviations for daily growth–mutation–selection chains.
-Mutation counts are independent Poisson counts conditioned on available cells, and
-selection is an independent sample of size `N`. The one-step cost is the infimum of
-Poisson mutation cost plus Kullback–Leibler selection cost. It is nonnegative and
-vanishes precisely at `meanMap`, the limit of the finite-population conditional means.
-On histograms with every coordinate greater than a fixed `a > 0`, the cost is smooth
-for sufficiently small mutation rates; its first-order expansion has an `O(m²)` remainder
-as `m → 0+` for each fixed pair of interior histograms.
+Assume g ≥ 2 genotypes with growth factors F j > 1, strictly increasing in j, and a mutation matrix
+q with nonnegative entries, zero diagonal and rows summing to 1. Mutation counts are independent
+Poisson counts conditioned on available cells, and selection is an independent sample of size `N`.
+The one-step cost is the infimum of Poisson mutation cost plus Kullback–Leibler selection cost. For
+every mutation rate 0 < m ≤ 10⁻⁶ and interior histograms H and G, it is nonnegative and vanishes
+precisely when G is `meanMap` at H, which for interior H is the limit of the finite-population
+conditional means. On histograms with every coordinate greater than a fixed `a > 0`, the cost is
+smooth for sufficiently small mutation rates; its first-order expansion has an `O(m²)` remainder as
+`m → 0+` for each fixed pair of interior histograms.
 
-For `L + 1` observations, paths start at the same histogram and tubes are closed in the
-coordinate sup-distance. Population sizes tend to infinity through positive integers
-for which the initial histogram is rational. Fixed interior tubes have normalized log
-probability tending to minus their infimum action; radius `1/N` tubes have limit minus
-the center's action. The mean trajectory is the unique zero-cost path. Most likely
-means maximal probability at exponential scale, equivalently minimum action among
-interior paths with the same endpoints; this does not assert a finite-`N` maximizer.
+For 0 < m ≤ 10⁻⁶, `L + 1` observations and an interior centre path, paths start at the same
+histogram and tubes are closed in the coordinate sup-distance. Population sizes tend to infinity
+through positive integers N for which the initial histogram is the empirical histogram of a sample
+of size N (N times it is an integer vector). Fixed interior tubes have normalized log probability
+tending to minus their infimum action; radius `1/N` tubes have limit minus the center's action. The
+mean trajectory is the unique zero-cost path. Most likely means maximal probability at exponential
+scale, equivalently minimum action among interior paths with the same endpoints; this does not
+assert a finite-`N` maximizer.
 
 Sources: Yingxue Su, Brett Geiger, Ilya Timofeyev, Andreas Mang and Robert Azencott,
 "Rare events analysis and computation for stochastic evolution of bacterial populations",
