@@ -26033,7 +26033,7 @@
   "WantedExt/Biology/InternodeDistanceVarianceWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Average internode distance species trees"},
   "WantedExt/Biology/IntronClustersWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/IntronJaccardWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Aberrant splicing detection"},
-  "WantedExt/Biology/InvalidInstrumentIdentificationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
+  "Domains/Biology/StatisticalGenetics/InvalidInstrumentIdentification": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/InverseInstantaneousCoalescenceRateWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
   "WantedExt/Biology/InvertedDirichletWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, drives, and polygenic adaptation"},
