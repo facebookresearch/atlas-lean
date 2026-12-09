@@ -27897,6 +27897,7 @@
   "WantedExt/Combinatorics/Tree/GeneralizedNNIWanted": {"to": "Biology/cancer-genomics", "title": "Tumour phylogenies and copy-number evolution"},
   "WantedExt/Combinatorics/TriangleRamseyMinimalThetaWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Ramsey graphs for the triangle"},
   "WantedExt/Combinatorics/TriangleTreeLocalRamseyWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Ramsey graphs for the triangle"},
+  "WantedExt/Combinatorics/UnimodularMatrixDiagonalWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Diagonals, amoebas and minimal points"},
   "WantedExt/Combinatorics/UnitDistanceConjectureFalseWanted": {"to": "Geometry/discrete-geometry", "title": "Distinct and unit distances"},
   "WantedExt/Combinatorics/UnitDistanceUpperBoundWanted": {"to": "Geometry/discrete-geometry", "title": "Distinct and unit distances"},
   "WantedExt/Combinatorics/UniversalCycleSubsetsWanted": {"to": "Combinatorics/combinatorics-on-words/finite-words", "title": "Universal cycles for k-subsets"},
