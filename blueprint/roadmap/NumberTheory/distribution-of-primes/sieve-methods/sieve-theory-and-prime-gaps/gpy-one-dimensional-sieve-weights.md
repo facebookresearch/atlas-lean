@@ -16,16 +16,12 @@ $$
 w_n := \bigl(\Lambda_R(n; \mathcal{H}, \ell)\bigr)^2 \ge 0.
 $$
 
-Increasing the exponent from $k$ (the classical Selberg weight for detecting $k$-tuples of primes simultaneously) to $k + \ell$ softens the sieve to detect integers $n$ for which $P_{\mathcal{H}}(n)$ has at most $k + \ell$ prime factors, which lets the GPY ratio exceed the two-prime detection threshold whenever the level of distribution $\theta$ of primes in arithmetic progressions satisfies $\theta > \tfrac{1}{2}$ (and reach the critical threshold $\theta = \tfrac{1}{2}$ for arbitrarily small relative gaps $o(\log p_n)$).
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Admissible finite sets of integers](../../prime-patterns/hardy-littlewood-prime-tuples-conjecture/is-admissible-finset.md)
 - [Möbius function](../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
