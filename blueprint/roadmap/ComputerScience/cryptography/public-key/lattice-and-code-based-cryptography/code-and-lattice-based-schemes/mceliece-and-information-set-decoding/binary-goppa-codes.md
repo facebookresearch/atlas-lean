@@ -16,11 +16,13 @@ $$
 
 Writing $H_{L,g} \in \mathbb{F}_{2^m}^{t \times n}$ with $(j, i)$-entry $\alpha_i^j g(\alpha_i)^{-1}$ for $0 \le j < t$ and expanding each entry in an $\mathbb{F}_2$-basis of $\mathbb{F}_{2^m}$ yields an $mt \times n$ binary parity-check matrix $H \in \mathbb{F}_2^{mt \times n}$ for $\Gamma(L, g)$, so the dimension $k = \dim_{\mathbb{F}_2} \Gamma(L, g)$ satisfies $k \ge \max(0, n - mt)$. When $g$ is irreducible over $\mathbb{F}_{2^m}$, $\Gamma(L, g)$ is called an *irreducible binary Goppa code*.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dual of the code with a given parity-check matrix](../../../../../../InformationTheory/error-correcting-codes/linear-codes/dual-of-parity-check.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Dual of the code with a given parity-check matrix](../../../../../../InformationTheory/error-correcting-codes/linear-codes/dual-of-parity-check.md)
 
