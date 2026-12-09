@@ -30,8 +30,7 @@ What a PR may change in the graph, and how to expand a node, is in
   reviewed full commit in `.github/autoform-ref`.
 
 The HTML site, compiled dependency dump, `site-src/`, and `site/` are build
-outputs, not committed sources. `blueprint/migrations/` remains the existing
-migration ledger and is excluded from the published book.
+outputs, not committed sources.
 
 The article corpus preserves the wiki's edited prose. It is not an
 assertion that every article matches the latest Lean statement. Declaration
@@ -1660,42 +1659,52 @@ to a whole block, so one bundle a folder saves both on every page. At the
 page's address, a small page with the same title names the page's bundle, where
 its member starts, its length and its last 8 bytes, the gzip trailer that holds
 the page's CRC-32 and length, and loads `javascripts/pages-packing.js`
-(`scripts/pages_packing.js`) as `pages-packing.js?v=2`, a version bumped
-whenever the small page's format changes, so that a new small page never runs
-an older cached script. The script fetches the member, asking for its bytes
-alone by range and cutting it from the whole bundle when the server sends that,
-checks that it is a gzip member with that trailer, inflates it with
-`DecompressionStream` and opens it in place of the small page, at the same
-address and anchor. GitHub Pages lets browsers keep a page for 10 minutes, so
-after a deploy a cached small page may name a place that the new bundle gives
-another page, or a cached bundle may hold another page where a new small page
-points: when the member does not check, or cannot be fetched or inflated, the
-script fetches the small page once more, past the cache, and the member it
-names then, past the cache too, or says why; it never opens another page. It
-also opens a small page of a copy made before bundles, which names its page's
-own `PAGE.gz` in its folder. The explorer and the project map fetch the pages
-they show: the script answers their fetch of a stored page with the inflated
-page, which it finds from the small page at the page's address in the same way,
-so the other pages that run either, the home page, `coverage/index.html`, the
-standalone map `dependencies/map/index.html` and the pages under `sources/`,
-load it first in their head, by the same versioned address. The project map's
-data under `dependencies/map/data/`, its parts, `search.json` and
-`relations.json`, and the explorer's scope and chapter data under
-`dependencies/scopes/` and `dependencies/chapters/` are stored gzipped too, as
-`FILE.gz` with nothing at their address: only the map and the explorer fetch
-them, and the script answers those fetches with the inflated file. In the
-copy's `dependencies/index.json`, each `data_url` that names such a file names
-its stored copy, `FILE.gz`, which the script answers the same way, and
-`dependencies/wiki-links.json` gives that index's SHA-256 as `index_sha256`, as
-the explorer requires; the `blueprint-site` artifact keeps both as built.
-Autoform's manifest of the render, `publication.json`, which nothing in the
-site reads, is stored the same way, as `publication.json.gz` with nothing at
-its address: on GitHub Pages it is published at `publication.json.gz`, not at
-`publication.json`, while the `blueprint-site` and `blueprint-site-full`
-artifacts keep it plain. The map's `index.json` and every other file are
-published as built: the pages that run the explorer preload the map's
-`index.json`; pages link to `dependencies/index.json` for download; and tools
-outside the site read `tasks.json`.
+(`scripts/pages_packing.js`) as `pages-packing.js?v=3`, a version bumped
+whenever the small page's format or the files the script answers with change,
+so that a new copy never runs an older cached script. The script fetches the
+member, asking for its bytes alone by range and cutting it from the whole
+bundle when the server sends that, checks that it is a gzip member with that
+trailer, inflates it with `DecompressionStream` and opens it in place of the
+small page, at the same address and anchor. GitHub Pages lets browsers keep a
+page for 10 minutes, so after a deploy a cached small page may name a place
+that the new bundle gives another page, or a cached bundle may hold another
+page where a new small page points: when the member does not check, or cannot
+be fetched or inflated, the script fetches the small page once more, past the
+cache, and the member it names then, past the cache too, or says why; it never
+opens another page. It also opens a small page of a copy made before bundles,
+which names its page's own `PAGE.gz` in its folder. The explorer and the
+project map fetch the pages they show: the script answers their fetch of a
+stored page with the inflated page, which it finds from the small page at the
+page's address in the same way, so the other pages that run either, the home
+page, `coverage/index.html`, the standalone map `dependencies/map/index.html`
+and the pages under `sources/`, load it first in their head, by the same
+versioned address. The project map's data under `dependencies/map/data/`, its
+parts, `search.json` and `relations.json`, and the explorer's scope and chapter
+data under `dependencies/scopes/` and `dependencies/chapters/` are stored
+gzipped too, as `FILE.gz` with nothing at their address: only the map and the
+explorer fetch them, and the script answers those fetches with the inflated
+file. In the copy's catalog, `dependencies/index.json`, each `data_url` that
+names such a file names its stored copy, `FILE.gz`, which the script answers
+the same way, and `dependencies/wiki-links.json` gives that catalog's SHA-256
+as `index_sha256`, as the explorer requires. The catalog is stored gzipped too,
+as `dependencies/index.json.gz`: the script answers the explorer's fetch of
+`dependencies/index.json` with it, inflated, so the explorer hashes those
+bytes, and the pages' links that download the catalog name
+`dependencies/index.json.gz`, which the browser saves gzipped. Its own address
+holds only a short note that names `index.json.gz`, so that a reader or a tool
+that asks there learns where the catalog is, and an explorer run by an older
+copy of the script, which fetches that address itself, finds no catalog and
+says so. Where the copy has no `dependencies/index.json.gz`, as a copy made
+before it was stored so, the script reads the catalog at its own address
+instead. The `blueprint-site` and `blueprint-site-full` artifacts keep the
+catalog, the wiki layer and the pages as built. Autoform's manifest of the
+render, `publication.json`, which nothing in the site reads, is stored the same
+way, as `publication.json.gz` with nothing at its address: on GitHub Pages it
+is published at `publication.json.gz`, not at `publication.json`, while the
+`blueprint-site` and `blueprint-site-full` artifacts keep it plain. The map's
+`index.json` and every other file are published as built: the pages that run
+the explorer preload the map's `index.json`, and tools outside the site read
+`tasks.json`.
 
 ```sh
 python scripts/pack_pages_site.py pack site-full site-pages
@@ -1705,13 +1714,14 @@ python scripts/pack_pages_site.py check site-full site-pages
 `pack` writes the GitHub Pages copy. `check` requires every file of the site to
 come back from it byte for byte, as its copy, by inflating its stored copy or
 its member of its folder's bundle, by removing the script tag `pack` added or
-by undoing the changes to `data_url` and `index_sha256` above, each small page
-to be the one `pack` writes and to name its page's member, with its trailer,
-where `pack` puts it, each member to be exactly the one `pack` writes and to
-inflate to the page, each bundle to hold its members and nothing else, each
-stored data file and `publication.json` to have no plain copy and no page to
-link to, preload or load it, each `data_url` that names a stored data file to
-name its stored copy, and the copy to have no other file.
+by undoing the changes to `data_url`, to `index_sha256` and to the links to the
+catalog above, each small page to be the one `pack` writes and to name its
+page's member, with its trailer, where `pack` puts it, each member to be
+exactly the one `pack` writes and to inflate to the page, each bundle to hold
+its members and nothing else, each stored data file, the catalog and
+`publication.json` to have no plain copy and no page to link to, preload or
+load it, the catalog's address to hold the note, each `data_url` that names a
+stored data file to name its stored copy, and the copy to have no other file.
 The wiki job packs and checks its site before uploading it; the Mathlib pages
 job does the same with the full site, on pull requests too. On the full site of
 27 November 2026 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under

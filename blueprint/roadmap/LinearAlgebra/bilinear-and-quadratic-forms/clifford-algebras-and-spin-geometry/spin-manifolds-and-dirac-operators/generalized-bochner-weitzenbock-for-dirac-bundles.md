@@ -27,12 +27,12 @@ with $R^S(X, Y) = [\nabla^S_X, \nabla^S_Y] - \nabla^S_{[X, Y]}$ denoting the cur
 ## Depends on
 
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
-- [Curvature two-form and Bianchi identity of a bundle connection](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
+- [Curvature two-form and Bianchi identity of a bundle connection](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
 
 ## Proof depends on
 
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
-- [Curvature two-form and Bianchi identity of a bundle connection](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
+- [Curvature two-form and Bianchi identity of a bundle connection](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
 
 ## Sources
 
