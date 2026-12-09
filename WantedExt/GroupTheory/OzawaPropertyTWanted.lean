@@ -46,8 +46,7 @@ on a complex Hilbert space with an almost invariant unit vector has a nonzero in
 vector — if and only if there exist $\lambda > 0$ and
 $\xi_1, \dots, \xi_k \in \mathbb{R}[G]$ with
 $\Delta_S^2 - \lambda \Delta_S = \sum_i \xi_i^* \xi_i$, where $\xi \mapsto \xi^*$ is the
-involution extending inversion on $G$. The finite generation hypothesis is kept to match the
-source; it also follows from the finite generating set via `Group.fg_iff`.
+involution extending inversion on $G$.
 
 Source: Narutaka Ozawa, *Noncommutative real algebraic geometry of Kazhdan's property (T)*,
 Journal of the Institute of Mathematics of Jussieu 15 (2016), 85–90,
