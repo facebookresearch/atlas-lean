@@ -397,9 +397,9 @@ private theorem pl_lower {S : Type*} (obs : S → Option (Fin 4)) (c : Fin 4)
       intro θ
       simp only [partialLikelihood, edgeProd]
       have hstay1 : jcProb 1 (jcDistance θ.1.1) c c = 1 - (θ.1.1 : ℝ) := by
-        rw [jcProb_jcDistance θ.1.1 c c, if_pos rfl]
+        rw [jcProb_jcDistance θ.1.1 c c, ite_eq_left rfl]
       have hstay2 : jcProb 1 (jcDistance θ.2.1) c c = 1 - (θ.2.1 : ℝ) := by
-        rw [jcProb_jcDistance θ.2.1 c c, if_pos rfl]
+        rw [jcProb_jcDistance θ.2.1 c c, ite_eq_left rfl]
       have hL : (1 - (θ.1.1 : ℝ)) * edgeProd l θ.1.2
           ≤ ∑ b, jcProb 1 (jcDistance θ.1.1) c b * partialLikelihood obs l θ.1.2 b := by
         have hnn : ∀ b ∈ (Finset.univ : Finset (Fin 4)),
@@ -573,27 +573,18 @@ private theorem exists_close {S : Type*} {R : ℕ} (A : Fin R → S → Option (
   refine ⟨θ, ?_⟩
   linarith
 
-/-- The optimized likelihood of a monotypic alignment is `(1/4)^R` on every topology. -/
+/-- The optimized likelihood of a monotypic alignment is `(1/4)^R` on every topology `T` with
+`WellFormed T`. -/
 private theorem ml_eq {S : Type*} [Fintype S] {R : ℕ} (A : Fin R → S → Option (Fin 4))
     (hA : Monotypic A) (T : Topology S) (hT : WellFormed T) :
     mlLikelihood A T = (1 / 4 : ℝ) ^ R := by
-  have hne : (Set.range (likelihood A T)).Nonempty :=
-    ⟨likelihood A T (constParams halfProb T), constParams halfProb T, rfl⟩
-  have hbdd : BddAbove (Set.range (likelihood A T)) := by
-    refine ⟨(1 / 4 : ℝ) ^ R, ?_⟩
-    rintro y ⟨θ, rfl⟩
+  refine csSup_eq_of_forall_le_of_forall_lt_exists_gt
+    ⟨likelihood A T (constParams halfProb T), constParams halfProb T, rfl⟩ ?_ ?_
+  · rintro y ⟨θ, rfl⟩
     exact likelihood_upper A hA T hT θ
-  apply le_antisymm
-  · apply csSup_le hne
-    rintro y ⟨θ, rfl⟩
-    exact likelihood_upper A hA T hT θ
-  · by_contra hlt
-    simp only [mlLikelihood, not_le] at hlt
-    have hdpos : 0 < (1 / 4 : ℝ) ^ R - sSup (Set.range (likelihood A T)) := sub_pos.mpr hlt
-    obtain ⟨θ, hθ⟩ := exists_close A hA T
-      (((1 / 4 : ℝ) ^ R - sSup (Set.range (likelihood A T))) / 2) (half_pos hdpos)
-    have hle : likelihood A T θ ≤ sSup (Set.range (likelihood A T)) := le_csSup hbdd ⟨θ, rfl⟩
-    linarith
+  · intro w hw
+    obtain ⟨θ, hθ⟩ := exists_close A hA T ((1 / 4 : ℝ) ^ R - w) (sub_pos.mpr hw)
+    exact ⟨likelihood A T θ, ⟨θ, rfl⟩, by linarith⟩
 
 /-- For a monotypic alignment of `R` sites on a finite taxon set, every rooted binary topology
 has optimized Jukes–Cantor likelihood `(1/4)^R` and is therefore maximum-likelihood optimal

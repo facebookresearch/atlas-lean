@@ -967,16 +967,9 @@ private theorem ch8e19EntryCoeff_norm_le (j : ℕ) :
   have hc : Continuous (ch8e19EntryCoeff j) := by
     unfold ch8e19EntryCoeff chapter7FallingGammaRatio
     fun_prop
-  have hcompact : IsCompact
-      (ch8e19EntryCoeff j '' Metric.sphere (0 : ℂ) (1 / 2 : ℝ)) :=
-    (isCompact_sphere (0 : ℂ) (1 / 2 : ℝ)).image_of_continuousOn hc.continuousOn
-  obtain ⟨C, hC⟩ := hcompact.isBounded.exists_norm_le
-  have hsphere : ((1 / 2 : ℝ) : ℂ) ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ) := by
-    simp
-  have hC0 : 0 ≤ C :=
-    (norm_nonneg (ch8e19EntryCoeff j (1 / 2 : ℝ))).trans
-      (hC _ ⟨_, hsphere, rfl⟩)
-  exact ⟨C, hC0, fun r hr ↦ hC _ ⟨r, hr, rfl⟩⟩
+  obtain ⟨C, hC⟩ :=
+    (isCompact_sphere (0 : ℂ) (1 / 2 : ℝ)).exists_bound_of_continuousOn hc.continuousOn
+  exact ⟨max C 0, le_max_right C 0, fun r hr ↦ (hC r hr).trans (le_max_left C 0)⟩
 
 private theorem ch8e19_entry1Term_norm_le_uniform (j : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ), ∀ x : ℕ,
@@ -1009,83 +1002,84 @@ private theorem ch8e19RemainderFactor_norm_le (N : ℕ) :
   have hc : Continuous (ch8e19RemainderFactor N) := by
     unfold ch8e19RemainderFactor chapter7FallingGammaRatio
     fun_prop
-  have hcompact : IsCompact
-      (ch8e19RemainderFactor N '' Metric.sphere (0 : ℂ) (1 / 2 : ℝ)) :=
-    (isCompact_sphere (0 : ℂ) (1 / 2 : ℝ)).image_of_continuousOn hc.continuousOn
-  obtain ⟨C, hC⟩ := hcompact.isBounded.exists_norm_le
-  have hsphere : ((1 / 2 : ℝ) : ℂ) ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ) := by
-    simp
-  have hC0 : 0 ≤ C :=
-    (norm_nonneg (ch8e19RemainderFactor N (1 / 2 : ℝ))).trans
-      (hC _ ⟨_, hsphere, rfl⟩)
-  exact ⟨C, hC0, fun r hr ↦ hC _ ⟨r, hr, rfl⟩⟩
+  obtain ⟨C, hC⟩ :=
+    (isCompact_sphere (0 : ℂ) (1 / 2 : ℝ)).exists_bound_of_continuousOn hc.continuousOn
+  exact ⟨max C 0, le_max_right C 0, fun r hr ↦ (hC r hr).trans (le_max_left C 0)⟩
 
 private theorem ch8e19Error_zero_eq (x : ℕ) (r : ℂ) :
     ch8e19Error 0 x r = chapter7Entry1Term r x 0 + ch8e19Error 1 x r := by
   simp [ch8e19Error]
 
+/-- For `0 < N`, the error `ch8e19Error N x r` is bounded by a constant times
+`x ^ (-2N + 1/2)`, uniformly for `r` on the circle `‖r‖ = 1/2` and natural numbers `x > 1`. -/
+private theorem ch8e19Error_norm_le (N : ℕ) (hN : 0 < N) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ), ∀ x : ℕ,
+      1 < x → ‖ch8e19Error N x r‖ ≤ C * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by
+  obtain ⟨CR, hCR0, hfactor⟩ := ch8e19RemainderFactor_norm_le N
+  obtain ⟨D, hD0, htail⟩ := ch8e19Tail_norm_le_uniform N hN
+  refine ⟨CR * D, mul_nonneg hCR0 hD0, ?_⟩
+  intro r hr x hx
+  have hrle : ‖r‖ ≤ (1 / 2 : ℝ) := (mem_sphere_zero_iff_norm.mp hr).le
+  rw [ch8e19Error_eq_tail N x hN hx hrle, norm_mul, norm_neg]
+  calc
+    ‖ch8e19RemainderFactor N r‖ * ‖ch8e19Tail N r x‖ ≤
+        CR * (D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) :=
+      mul_le_mul (hfactor r hr) (htail r hr x hx.le) (norm_nonneg _) hCR0
+    _ = CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by ring
+
 private theorem ch8e19Error_zero_norm_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ), ∀ x : ℕ,
       1 < x → ‖ch8e19Error 0 x r‖ ≤ C * Real.rpow (x : ℝ) (-1 / 2) := by
   obtain ⟨CT, hCT0, hterm⟩ := ch8e19_entry1Term_norm_le_uniform 0
-  obtain ⟨CR, hCR0, hfactor⟩ := ch8e19RemainderFactor_norm_le 1
-  obtain ⟨D, hD0, htail⟩ := ch8e19Tail_norm_le_uniform 1 (by omega)
-  refine ⟨CT + CR * D, add_nonneg hCT0 (mul_nonneg hCR0 hD0), ?_⟩
+  obtain ⟨CE, hCE0, herr⟩ := ch8e19Error_norm_le 1 (by omega)
+  refine ⟨CT + CE, add_nonneg hCT0 hCE0, ?_⟩
   intro r hr x hx
   have hxone : (1 : ℝ) ≤ x := by exact_mod_cast (le_of_lt hx)
   have hxnat : 1 ≤ x := le_of_lt hx
-  have hrnorm : ‖r‖ ≤ (1 / 2 : ℝ) := by
-    exact (le_of_eq (by simpa [Metric.mem_sphere] using hr))
-  have hpow : Real.rpow (x : ℝ) (-2 * (1 : ℝ) + 1 / 2) ≤
+  have hpow : Real.rpow (x : ℝ) (-2 * ((1 : ℕ) : ℝ) + 1 / 2) ≤
       Real.rpow (x : ℝ) (-1 / 2) := by
     apply Real.rpow_le_rpow_of_exponent_le hxone
     norm_num
-  have herr : ‖ch8e19Error 1 x r‖ ≤
-      CR * D * Real.rpow (x : ℝ) (-1 / 2) := by
-    rw [ch8e19Error_eq_tail 1 x (by omega) hx hrnorm, norm_mul, norm_neg]
-    have htail' : ‖ch8e19Tail 1 r x‖ ≤
-        D * Real.rpow (x : ℝ) (-2 * (1 : ℝ) + 1 / 2) := by
-      convert htail r hr x hxnat using 1
-      all_goals norm_num
-    calc
-      ‖ch8e19RemainderFactor 1 r‖ * ‖ch8e19Tail 1 r x‖ ≤
-          CR * (D * Real.rpow (x : ℝ) (-2 * (1 : ℝ) + 1 / 2)) := by
-        exact mul_le_mul (hfactor r hr) htail' (norm_nonneg _) hCR0
-      _ ≤ CR * (D * Real.rpow (x : ℝ) (-1 / 2)) := by
-        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow hD0) hCR0
-      _ = CR * D * Real.rpow (x : ℝ) (-1 / 2) := by ring
   rw [ch8e19Error_zero_eq]
   calc
     ‖chapter7Entry1Term r x 0 + ch8e19Error 1 x r‖ ≤
         ‖chapter7Entry1Term r x 0‖ + ‖ch8e19Error 1 x r‖ := norm_add_le _ _
     _ ≤ CT * Real.rpow (x : ℝ) (-1 / 2) +
-        CR * D * Real.rpow (x : ℝ) (-1 / 2) :=
+        CE * Real.rpow (x : ℝ) (-1 / 2) :=
       add_le_add (by
         convert hterm r hr x hxnat using 1
-        all_goals ring_nf) herr
-    _ = (CT + CR * D) * Real.rpow (x : ℝ) (-1 / 2) := by ring
+        all_goals ring_nf) ((herr r hr x hx).trans (mul_le_mul_of_nonneg_left hpow hCE0))
+    _ = (CT + CE) * Real.rpow (x : ℝ) (-1 / 2) := by ring
+
+/-- Cauchy estimate along a sequence: if, for every natural number `x > 1`, `F x` is
+complex-differentiable on the open disc of radius `1/2` about `0` and continuous on its closure,
+and `‖F x r‖ ≤ C * x ^ e` for all `r` with `‖r‖ = 1/2`, then the `m`-th derivative of `F x`
+at `0` is `O(x ^ e)` as `x → ∞`. -/
+private theorem ch8e19_iteratedDeriv_isBigO_of_sphere_bound (m : ℕ) (F : ℕ → ℂ → ℂ) (e C : ℝ)
+    (hF : ∀ x : ℕ, 1 < x → DiffContOnCl ℂ (F x) (Metric.ball 0 (1 / 2 : ℝ)))
+    (hC : ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ), ∀ x : ℕ, 1 < x →
+      ‖F x r‖ ≤ C * Real.rpow (x : ℝ) e) :
+    IsBigO atTop (fun x : ℕ ↦ iteratedDeriv m (F x) 0)
+      (fun x : ℕ ↦ Real.rpow (x : ℝ) e) := by
+  refine isBigO_iff.mpr ⟨(m.factorial : ℝ) * C / (1 / 2 : ℝ) ^ m, ?_⟩
+  filter_upwards [eventually_gt_atTop 1] with x hx
+  have hcauchy := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
+    m (by norm_num : (0 : ℝ) < 1 / 2) (hF x hx) (fun r hr ↦ hC r hr x hx)
+  have hnorm : ‖Real.rpow (x : ℝ) e‖ = Real.rpow (x : ℝ) e :=
+    Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)
+  calc
+    ‖iteratedDeriv m (F x) 0‖ ≤
+        (m.factorial : ℝ) * (C * Real.rpow (x : ℝ) e) / (1 / 2 : ℝ) ^ m := hcauchy
+    _ = ((m.factorial : ℝ) * C / (1 / 2 : ℝ) ^ m) * ‖Real.rpow (x : ℝ) e‖ := by
+      rw [hnorm]
+      ring
 
 private theorem ch8e19_iteratedDeriv_error_zero_isBigO (m : ℕ) :
     IsBigO atTop (fun x : ℕ ↦ iteratedDeriv m (ch8e19Error 0 x) 0)
       (fun x : ℕ ↦ Real.rpow (x : ℝ) (-1 / 2)) := by
-  obtain ⟨C, hC0, hC⟩ := ch8e19Error_zero_norm_le
-  refine isBigO_iff.mpr ⟨(m.factorial : ℝ) * C / (1 / 2 : ℝ) ^ m, ?_⟩
-  filter_upwards [eventually_gt_atTop 1] with x hx
-  have hcauchy := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
-    m (by norm_num : (0 : ℝ) < 1 / 2)
-    (ch8e19Error_diffContOnCl 0 x (by omega))
-    (fun r hr ↦ hC r hr x hx)
-  calc
-    ‖iteratedDeriv m (ch8e19Error 0 x) 0‖ ≤
-        (m.factorial : ℝ) * (C * Real.rpow (x : ℝ) (-1 / 2)) /
-          (1 / 2 : ℝ) ^ m := hcauchy
-    _ = ((m.factorial : ℝ) * C / (1 / 2 : ℝ) ^ m) *
-        ‖Real.rpow (x : ℝ) (-1 / 2)‖ := by
-      have hnorm : ‖Real.rpow (x : ℝ) (-1 / 2)‖ =
-          Real.rpow (x : ℝ) (-1 / 2) := by
-        exact Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)
-      rw [hnorm]
-      ring
+  obtain ⟨C, -, hC⟩ := ch8e19Error_zero_norm_le
+  exact ch8e19_iteratedDeriv_isBigO_of_sphere_bound m (ch8e19Error 0) (-1 / 2) C
+    (fun x hx ↦ ch8e19Error_diffContOnCl 0 x (by omega)) hC
 
 private theorem ch8e19_iteratedDeriv_error_zero_tendsto (m : ℕ) :
     Tendsto (fun x : ℕ ↦ iteratedDeriv m (ch8e19Error 0 x) 0) atTop (nhds 0) := by
@@ -1423,13 +1417,11 @@ private theorem ch8e19ScaledError_norm_le (N : ℕ) (hN : 0 < N) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ), ∀ x : ℕ,
       1 < x → ‖ch8e19ScaledError N x r‖ ≤
         C * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1) := by
-  obtain ⟨CR, hCR0, hfactor⟩ := ch8e19RemainderFactor_norm_le N
-  obtain ⟨D, hD0, htail⟩ := ch8e19Tail_norm_le_uniform N hN
-  refine ⟨CR * D, mul_nonneg hCR0 hD0, ?_⟩
+  obtain ⟨C, hC0, herr⟩ := ch8e19Error_norm_le N hN
+  refine ⟨C, hC0, ?_⟩
   intro r hr x hx
-  have hxnat : 1 ≤ x := le_of_lt hx
   have hxpos : 0 < (x : ℝ) := by positivity
-  have hxone : (1 : ℝ) ≤ x := by exact_mod_cast hxnat
+  have hxone : (1 : ℝ) ≤ x := by exact_mod_cast hx.le
   have hrnorm : ‖r‖ = (1 / 2 : ℝ) := by
     simpa [Metric.mem_sphere] using hr
   have hre : (-r).re ≤ (1 / 2 : ℝ) := by
@@ -1444,32 +1436,20 @@ private theorem ch8e19ScaledError_norm_le (N : ℕ) (hN : 0 < N) :
       Complex.norm_cpow_eq_rpow_re_of_pos hxpos _
     rw [hcpow]
     exact Real.rpow_le_rpow_of_exponent_le hxone hre
-  have hrle : ‖r‖ ≤ (1 / 2 : ℝ) := hrnorm.le
-  have herr : ‖ch8e19Error N x r‖ ≤
-      CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by
-    rw [ch8e19Error_eq_tail N x hN hx hrle, norm_mul, norm_neg]
-    have htail' : ‖ch8e19Tail N r x‖ ≤
-        D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by
-      convert htail r hr x hxnat using 1
-    calc
-      ‖ch8e19RemainderFactor N r‖ * ‖ch8e19Tail N r x‖ ≤
-          CR * (D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) :=
-        mul_le_mul (hfactor r hr) htail' (norm_nonneg _) hCR0
-      _ = CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by ring
   unfold ch8e19ScaledError
   rw [norm_mul]
   calc
     ‖chapter7NatCpow x (-r)‖ * ‖ch8e19Error N x r‖ ≤
         Real.rpow (x : ℝ) (1 / 2) *
-          (CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) :=
-      mul_le_mul hnat herr (norm_nonneg _) (Real.rpow_nonneg hxpos.le _)
-    _ = CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1) := by
+          (C * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) :=
+      mul_le_mul hnat (herr r hr x hx) (norm_nonneg _) (Real.rpow_nonneg hxpos.le _)
+    _ = C * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1) := by
       calc
         Real.rpow (x : ℝ) (1 / 2) *
-            (CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) =
-          CR * D * (Real.rpow (x : ℝ) (1 / 2) *
+            (C * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) =
+          C * (Real.rpow (x : ℝ) (1 / 2) *
             Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) := by ring
-        _ = CR * D * Real.rpow (x : ℝ)
+        _ = C * Real.rpow (x : ℝ)
             ((1 / 2 : ℝ) + (-2 * (N : ℝ) + 1 / 2)) := by
           congr 1
           exact (Real.rpow_add hxpos (1 / 2) (-2 * (N : ℝ) + 1 / 2)).symm
@@ -1480,25 +1460,9 @@ private theorem ch8e19ScaledError_norm_le (N : ℕ) (hN : 0 < N) :
 private theorem ch8e19_scaledError_deriv_isBigO_rpow (m N : ℕ) (hN : 0 < N) :
     IsBigO atTop (fun x : ℕ ↦ iteratedDeriv m (ch8e19ScaledError N x) 0)
       (fun x : ℕ ↦ Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1)) := by
-  obtain ⟨C, hC0, hC⟩ := ch8e19ScaledError_norm_le N hN
-  refine isBigO_iff.mpr ⟨(m.factorial : ℝ) * C / (1 / 2 : ℝ) ^ m, ?_⟩
-  filter_upwards [eventually_gt_atTop 1] with x hx
-  have hcauchy := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
-    m (by norm_num : (0 : ℝ) < 1 / 2)
-    (ch8e19ScaledError_diffContOnCl N x (by omega))
-    (fun r hr ↦ hC r hr x hx)
-  have hnorm : ‖Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1)‖ =
-      Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1) :=
-    Real.norm_of_nonneg (Real.rpow_nonneg (by positivity) _)
-  calc
-    ‖iteratedDeriv m (ch8e19ScaledError N x) 0‖ ≤
-        (m.factorial : ℝ) *
-          (C * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1)) /
-            (1 / 2 : ℝ) ^ m := hcauchy
-    _ = ((m.factorial : ℝ) * C / (1 / 2 : ℝ) ^ m) *
-        ‖Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1)‖ := by
-      rw [hnorm]
-      ring
+  obtain ⟨C, -, hC⟩ := ch8e19ScaledError_norm_le N hN
+  exact ch8e19_iteratedDeriv_isBigO_of_sphere_bound m (ch8e19ScaledError N)
+    (-2 * (N : ℝ) + 1) C (fun x hx ↦ ch8e19ScaledError_diffContOnCl N x (by omega)) hC
 
 private theorem ch8e19_scaledError_deriv_isBigO (n : ℕ) :
     IsBigO atTop (fun x : ℕ ↦ iteratedDeriv n (ch8e19ScaledError (n + 2) x) 0)

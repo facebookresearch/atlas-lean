@@ -15,10 +15,6 @@ $$S(b) = S_0 \int_0^\pi \frac{\sin\alpha}{2} \exp\bigl[-b\,(D_L \cos^2\alpha + D
 The mean diffusivity and the anisotropy are $\bar D = \tfrac13 D_L + \tfrac23 D_T$ and $D_{AN} = D_L - D_T$. The values of
 $D_L$ and $D_T$ are effective values for the voxel and are estimated by fitting $S(b)$ to multi-$b$ measurements.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - D. A. Yablonskiy, A. L. Sukstanskii, J. C. Leawoods, D. S. Gierada, G. L. Bretthorst, S. S. Lefrak, J. D. Cooper and M. S. Conradi, "Quantitative in vivo assessment of lung microstructure at the alveolar level with hyperpolarized ³He diffusion MRI", *Proceedings of the National Academy of Sciences* 99(5) (2002), 3111–3116, <https://doi.org/10.1073/pnas.052594699>; published version (open access; PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC122481/>), Theory: single-airway apparent diffusion coefficient (Equation 4), uniform orientation density $g(\alpha) = \sin\alpha/2$ and the voxel signal (Equation 5, first line), $\bar D$ and $D_{AN}$ (Equation 6), the assumption that all airways in a voxel are similar with effective $D_L$ and $D_T$.
