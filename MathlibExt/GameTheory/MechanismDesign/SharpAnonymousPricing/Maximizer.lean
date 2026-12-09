@@ -18,11 +18,13 @@ public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.ChopSi
 Restricting the compact parameter box to `rᵢ(0) ≤ cᵢ ≤ rᵢ(aᵢ)`, `0 ≤ dᵢ ≤ cᵢ` keeps the base point
 (`cᵢ = rᵢ(0)`, `dᵢ = 0`) and is closed. Every family curve is then Lemma-2-shaped
 (`lemma2Shape_raiseChop`, single-curve lane), and the named facts used to chop a family curve hold
-(`hull_facts`). At a saturated cap `cₖ = rₖ(aₖ)` the family curve is flat on `[0, aₖ]`
-(`raiseChop_saturated`): either `dₖ < cₖ`, and then the chord form of Lemma 6 fails and the re-chop
-`dₖ := cₖ` is an improving move inside the box (`saturated_rechop`), or `dₖ = cₖ` and buyer `k`
-is null (never sells at a positive price, `raiseChop_null`). A raise from an unsaturated point by
-`bullet1`/`bullet2` uses at most `Δ ≤ g(a) - g(0) = rₖ(aₖ) - cₖ`, so it stays inside the box.
+(`hull_facts`). At a saturated cap `c = r(a)`, the raised and chopped curve `g` equals `r(a) - d`
+on `[0, a]` when `d ≤ c` (`raiseChop_saturated`). If `d < c`, then `g(0) > 0` and
+`g(a) - g(0) ≤ a(1 + b)` for each `b ≥ 0` (`saturated_pos_and_endpoint_diff_le`); if `d = c`, the
+curve vanishes throughout `[0, 1]` (`raiseChop_null`). More generally, for `r(0) ≤ c ≤ r(a)` and
+`d ≤ c`, its endpoint values are `c - d` and `r(a) - d` (`raiseChop_values`). Thus any increment
+`Δ ≤ g(a) - g(0)` satisfies the upper-cap bound `c + Δ ≤ r(a)`
+(`add_le_peak_of_le_endpoint_diff`).
 
 U2 (the tail slope exceeds `1`: a seller affine on `[0, Q]` with slope `m` has every chord slope
 from `0` at most `m`, so the chord form of Lemma 6 or `g(0) = 0` gives `m > 1`) is proved inside
@@ -35,45 +37,38 @@ namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
 variable {r : ℝ → ℝ} {a c d : ℝ}
 
-/- `r a` is the maximum of a Lemma-2-shaped curve. -/
-lemma le_peak' (h : Lemma2Shape r a) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : r x ≤ r a := by
-  have h1a : 0 < 1 - a := by linarith [h.lt_one]
-  have hra0 : 0 ≤ r a := h.zero_nonneg.trans (h.mono ⟨le_rfl, h.pos.le⟩ ⟨h.pos.le, le_rfl⟩ h.pos.le)
-  rcases le_total x a with hxa | hxa
-  · exact h.mono ⟨hx.1, hxa⟩ ⟨h.pos.le, le_rfl⟩ hxa
-  · rw [h.lin x ⟨hxa, hx.2⟩, mul_div_assoc]
-    exact mul_le_of_le_one_right hra0 (by rw [div_le_one h1a]; linarith [hx.2])
-
-/-- Given `Lemma2Shape r a` and `r 0 ≤ c ≤ r a`, `hull r c 0 = c`, `hull r c a = r a`, and `hull
-r c` is nondecreasing on `[0, a]`. -/
+/-- Given `Lemma2Shape r a` and `r 0 ≤ c ≤ r a`, `interceptHull r c 0 = c`, `interceptHull r c a
+= r a`, and `interceptHull r c` is nondecreasing on `[0, a]`. -/
 theorem hull_facts (h : Lemma2Shape r a) (hc0 : r 0 ≤ c) (hca : c ≤ r a) :
-    hull r c 0 = c ∧ hull r c a = r a ∧ MonotoneOn (hull r c) (Icc 0 a) := by
+    interceptHull r c 0 = c ∧ interceptHull r c a = r a ∧
+      MonotoneOn (interceptHull r c) (Icc 0 a) := by
   have haI : a ∈ Icc (0 : ℝ) 1 := ⟨h.pos.le, h.lt_one.le⟩
-  have hcv : ConcaveOn ℝ (Icc 0 1) (hull r c) := concaveOn_hull h.cont
-  have hmaj : ((0 : ℝ), r a) ∈ majorants r c :=
-    ⟨hca, fun x hx => by simp only [zero_mul, zero_add]; exact le_peak' h hx⟩
-  have hle : ∀ x ∈ Icc (0 : ℝ) 1, hull r c x ≤ r a := fun x hx => by
-    have := hull_le_line hx hmaj; simpa using this
-  have ha : hull r c a = r a := le_antisymm (hle a haI) (le_hull h.cont haI)
-  have h0 : hull r c 0 = c := by
+  have hcv : ConcaveOn ℝ (Icc 0 1) (interceptHull r c) := concaveOn_interceptHull h.cont
+  have hmaj : ((0 : ℝ), r a) ∈ interceptMajorants r c :=
+    ⟨hca, fun x hx => by simp only [zero_mul, zero_add]; exact h.le_peak hx⟩
+  have hle : ∀ x ∈ Icc (0 : ℝ) 1, interceptHull r c x ≤ r a := fun x hx => by
+    have := interceptHull_le_line hx hmaj; simpa using this
+  have ha : interceptHull r c a = r a :=
+    le_antisymm (hle a haI) (le_interceptHull h.cont haI)
+  have h0 : interceptHull r c 0 = c := by
     rcases eq_or_lt_of_le hc0 with he | hs
-    · -- `c = r 0`: approximate from above with `abs_hull_sub_le` and `hull_le_add`
-      refine le_antisymm ?_ (c_le_hull_zero h.cont)
+    · -- `c = r 0`: approximate above via `abs_interceptHull_sub_le` and `interceptHull_le_add`
+      refine le_antisymm ?_ (le_interceptHull_zero h.cont)
       by_contra hlt
       push Not at hlt
-      set e := (hull r c 0 - c) / 3
+      set e := (interceptHull r c 0 - c) / 3
       have he0 : 0 < e := by simp only [e]; linarith
-      have hab := abs_hull_sub_le h.cont (c := c) (c' := c + e)
+      have hab := abs_interceptHull_sub_le h.cont (c := c) (c' := c + e)
         (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1)
       have hdiff : |c - (c + e)| = e := by
         rw [show c - (c + e) = -e by ring, abs_neg, abs_of_pos he0]
       rw [hdiff] at hab
-      have hz := hull_zero h.cont (show r 0 < c + e by rw [← he]; linarith)
+      have hz := interceptHull_zero h.cont (c := c + e) (by rw [← he]; linarith)
       have := (le_abs_self _).trans hab
       rw [hz] at this
       simp only [e] at this
       linarith
-    · exact hull_zero h.cont hs
+    · exact interceptHull_zero h.cont hs
   refine ⟨h0, ha, fun x hx y hy hxy => ?_⟩
   have hI : ∀ {x}, x ∈ Icc (0 : ℝ) a → x ∈ Icc (0 : ℝ) 1 := fun hx => ⟨hx.1, hx.2.trans h.lt_one.le⟩
   have hmin := hcv.ge_on_segment (hI hx) haI
@@ -81,51 +76,51 @@ theorem hull_facts (h : Lemma2Shape r a) (hc0 : r 0 ≤ c) (hca : c ≤ r a) :
   rw [ha] at hmin
   exact (le_min le_rfl (hle x (hI hx))).trans hmin
 
-/-- Given `Lemma2Shape r a`, `d ≤ r a`, and `q ∈ [0, a]`, `raiseChop r a (r a) d q = r a - d`. -/
+/-- Given `Lemma2Shape r a`, `d ≤ r a`, and `q ∈ [0, a]`, `hullChop r a (r a) d q = r a - d`. -/
 theorem raiseChop_saturated (h : Lemma2Shape r a) (hd : d ≤ r a) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) a) :
-    raiseChop r a (r a) d q = r a - d := by
+    hullChop r a (r a) d q = r a - d := by
   have h1a : 0 < 1 - a := by linarith [h.lt_one]
   obtain ⟨h0, ha, hmono⟩ := hull_facts h (h.mono ⟨le_rfl, h.pos.le⟩ ⟨h.pos.le, le_rfl⟩ h.pos.le)
     le_rfl
-  have hflat : hull r (r a) q = r a :=
+  have hflat : interceptHull r (r a) q = r a :=
     le_antisymm ((hmono hq ⟨h.pos.le, le_rfl⟩ hq.2).trans ha.le)
       (h0.symm.le.trans (hmono ⟨le_rfl, h.pos.le⟩ hq hq.1))
-  rw [raiseChop_apply, min_eq_left hq.2, hflat, ha]
+  rw [hullChop_apply, min_eq_left hq.2, hflat, ha]
   refine min_eq_left ?_
   have ht : 1 ≤ (1 - q) / (1 - a) := by rw [le_div_iff₀ h1a]; linarith [hq.2]
   rw [mul_div_assoc]
   nlinarith
 
-/-- Given `Lemma2Shape r a`, `d < r a`, and `b ≥ 0`, `0 < raiseChop r a (r a) d 0` and
-`raiseChop r a (r a) d a - raiseChop r a (r a) d 0 ≤ a * (1 + b)`. -/
-theorem saturated_rechop (h : Lemma2Shape r a) (hdc : d < r a) {b : ℝ}
+/-- Given `Lemma2Shape r a`, `d < r a`, and `b ≥ 0`, `0 < hullChop r a (r a) d 0` and
+`hullChop r a (r a) d a - hullChop r a (r a) d 0 ≤ a * (1 + b)`. -/
+theorem saturated_pos_and_endpoint_diff_le (h : Lemma2Shape r a) (hdc : d < r a) {b : ℝ}
     (hb : 0 ≤ b) :
-    0 < raiseChop r a (r a) d 0 ∧
-      raiseChop r a (r a) d a - raiseChop r a (r a) d 0 ≤ a * (1 + b) := by
+    0 < hullChop r a (r a) d 0 ∧
+      hullChop r a (r a) d a - hullChop r a (r a) d 0 ≤ a * (1 + b) := by
   rw [raiseChop_saturated h hdc.le ⟨le_rfl, h.pos.le⟩,
     raiseChop_saturated h hdc.le ⟨h.pos.le, le_rfl⟩]
   exact ⟨by linarith, by rw [sub_self]; exact mul_nonneg h.pos.le (by linarith)⟩
 
-/-- Given `Lemma2Shape r a` and `q ∈ [0, 1]`, `raiseChop r a (r a) (r a) q = 0`. -/
+/-- Given `Lemma2Shape r a` and `q ∈ [0, 1]`, `hullChop r a (r a) (r a) q = 0`. -/
 theorem raiseChop_null (h : Lemma2Shape r a) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
-    raiseChop r a (r a) (r a) q = 0 := by
+    hullChop r a (r a) (r a) q = 0 := by
   have h1a : 0 < 1 - a := by linarith [h.lt_one]
   rcases le_total q a with hqa | hqa
   · rw [raiseChop_saturated h le_rfl ⟨hq.1, hqa⟩, sub_self]
   · obtain ⟨-, ha, -⟩ := hull_facts h (h.mono ⟨le_rfl, h.pos.le⟩ ⟨h.pos.le, le_rfl⟩ h.pos.le)
       le_rfl
-    rw [raiseChop_apply, min_eq_right hqa, ha, sub_self]
+    rw [hullChop_apply, min_eq_right hqa, ha, sub_self]
     simp
 
-/-- Given `Lemma2Shape r a`, `r 0 ≤ c ≤ r a`, and `d ≤ c`, `raiseChop r a c d 0 = c - d` and
-`raiseChop r a c d a = r a - d`. -/
+/-- Given `Lemma2Shape r a`, `r 0 ≤ c ≤ r a`, and `d ≤ c`, `hullChop r a c d 0 = c - d` and
+`hullChop r a c d a = r a - d`. -/
 theorem raiseChop_values (h : Lemma2Shape r a) (hc0 : r 0 ≤ c) (hca : c ≤ r a) (hdc : d ≤ c) :
-    raiseChop r a c d 0 = c - d ∧ raiseChop r a c d a = r a - d := by
+    hullChop r a c d 0 = c - d ∧ hullChop r a c d a = r a - d := by
   have h1a : 0 < 1 - a := by linarith [h.lt_one]
   obtain ⟨h0, ha, hmono⟩ := hull_facts h hc0 hca
-  have hval : ∀ q ∈ Icc (0 : ℝ) a, raiseChop r a c d q = hull r c q - d := by
+  have hval : ∀ q ∈ Icc (0 : ℝ) a, hullChop r a c d q = interceptHull r c q - d := by
     intro q hq
-    rw [raiseChop_apply, min_eq_left hq.2]
+    rw [hullChop_apply, min_eq_left hq.2]
     refine min_eq_left ?_
     have ht : 1 ≤ (1 - q) / (1 - a) := by rw [le_div_iff₀ h1a]; linarith [hq.2]
     have hqa := hmono hq ⟨h.pos.le, le_rfl⟩ hq.2
@@ -134,10 +129,11 @@ theorem raiseChop_values (h : Lemma2Shape r a) (hc0 : r 0 ≤ c) (hca : c ≤ r 
   rw [hval 0 ⟨le_rfl, h.pos.le⟩, hval a ⟨h.pos.le, le_rfl⟩, h0, ha]
   exact ⟨rfl, rfl⟩
 
-/-- Given `Lemma2Shape r a`, `r 0 ≤ c ≤ r a`, `d ≤ c`, and `Δ ≤ raiseChop r a c d a - raiseChop
+/-- Given `Lemma2Shape r a`, `r 0 ≤ c ≤ r a`, `d ≤ c`, and `Δ ≤ hullChop r a c d a - hullChop
 r a c d 0`, we have `c + Δ ≤ r a`. -/
-theorem raise_stays_in_box (h : Lemma2Shape r a) (hc0 : r 0 ≤ c) (hca : c ≤ r a) (hdc : d ≤ c)
-    {Δ : ℝ} (hΔ : Δ ≤ raiseChop r a c d a - raiseChop r a c d 0) : c + Δ ≤ r a := by
+theorem add_le_peak_of_le_endpoint_diff (h : Lemma2Shape r a) (hc0 : r 0 ≤ c) (hca : c ≤ r a)
+    (hdc : d ≤ c)
+    {Δ : ℝ} (hΔ : Δ ≤ hullChop r a c d a - hullChop r a c d 0) : c + Δ ≤ r a := by
   obtain ⟨h0, ha⟩ := raiseChop_values h hc0 hca hdc
   rw [h0, ha] at hΔ; linarith
 

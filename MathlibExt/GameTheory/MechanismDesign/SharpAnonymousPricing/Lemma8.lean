@@ -28,8 +28,9 @@ with mass `1` and curves `shift rᵢ aᵢ zᵢ`.
   which every cut point still sells and which contains the monopoly price of every buyer cut
   strictly inside, if `r₀ ≥ 1/2` and the original instance earns at most `1` on `T`, the shifted
   instance earns no more than the original at every price in `T`.
-* `lemma8_feasible_above` (Analysis III, Case I): if every shifted curve lies below `θ q`, every
-  price `p > θ` earns `p/(p+1) ≤ 1` in the shifted instance.
+* `lemma8_feasible_above` (Analysis III, Case I): for positive prices above the common slope
+  bound of the shifted curves, `lemma8_feasible_above` bounds the shifted instance's
+  anonymous-pricing revenue by one.
 
 The choice of `θ` and of the cut points (Algorithm 4, lines 1–10) is not done here. -/
 
@@ -230,13 +231,13 @@ private lemma isProbabilityMeasure_cons {b : ℝ} (s : Fin n → ℝ → ℝ) (i
   · change IsProbabilityMeasure (valueLaw _); infer_instance
   · change IsProbabilityMeasure (valueLaw _); infer_instance
 
-/-- **Anonymous-pricing feasibility on a cut-selling price set after shifting.** For `n` curves
-with `Lemma2Shape (r i) (a i)` and `a i < r i (a i)`, cuts `0 ≤ z i ≤ a i`, `1 / 2 ≤ r₀`, `r₀ +
-∑ i, r i (z i) = 1`, and a price set `T ⊆ (1, ∞)` where every `p ∈ T` satisfies `p * z i ≤ r i
-(z i)`, every `i` with `z i < a i` has `r i (a i) / a i ∈ T`, and the original instance
+/-- **Anonymous-pricing revenue comparison on a cut-selling price set after shifting.** For `n`
+curves with `Lemma2Shape (r i) (a i)` and `a i < r i (a i)`, cuts `0 ≤ z i ≤ a i`, `1 / 2 ≤ r₀`,
+`r₀ + ∑ i, r i (z i) = 1`, and a price set `T ⊆ (1, ∞)` where every `p ∈ T` satisfies `p * z i ≤
+r i (z i)`, every `i` with `z i < a i` has `r i (a i) / a i ∈ T`, and the original instance
 `(equalRevenueLaw r₀, valueLaw (r i))` has `apRevenueAt ... p ≤ 1` for all `p ∈ T`: at every `p
-∈ T`, the shifted instance `(equalRevenueLaw 1, valueLaw (shift (r i) (a i) (z i)))` has
-`apRevenueAt ... p ≤ 1`.
+∈ T`, the shifted instance `(equalRevenueLaw 1, valueLaw (shift (r i) (a i) (z i)))` earns at
+most the original instance's `apRevenueAt` at `p`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
 Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, Appendix C.3 (Lemma 8,

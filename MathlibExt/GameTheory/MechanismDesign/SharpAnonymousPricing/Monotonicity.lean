@@ -20,18 +20,10 @@ JQ's Case I.1 reduction (and Lemma 2) raise a buyer's revenue curve pointwise an
 dominance). This file proves the corresponding statement for the virtual objective `Ψ` directly,
 without Fact 1:
 
-* `threshold_identity`: for a continuous concave curve and any `y`,
-  `r(0) + ∫_{(y,∞)} Pr[Φ ≥ x] dx = max_q (r(q) - y q)` (Main Lemma 4 for `r - y·id`; for `y < 0`
-  a derived extension, not a statement of the source);
-* `mixture_mono`: for `P` monotone with values in `[0, 1]`,
-  `r(0) + ∫_{(0,∞)} P(x) Pr[Φ ≥ x] dx` is monotone under pointwise domination of curves (a layer
-  cake over the levels of `P` reduces it to the threshold identity);
-* `virtualObjective_mono`: replacing one buyer's curve by a pointwise larger continuous concave
-  curve does not lower `Ψ = r₀ + Σ rᵢ(0) + ∫_{(0,∞)} (1 - ∏ᵢ (1 - Pr[Φᵢ ≥ x])) dx`.
-
-The statements are wrappers of the public `VirtualObjectiveMonotone`. The elementary helpers
-`rightSlope_sub_linear`, `concaveOn_sub_linear` and `exists_maximizer_sub_linear` are kept here for
-`TailorCutoff`; the public module has private copies. -/
+* `rightSlope_sub_linear`, `concaveOn_sub_linear`, and `exists_maximizer_sub_linear`: elementary
+  helpers for subtracting a linear function `y * q` from a revenue curve on `[0, 1]`.
+* `virtualObjective_mono`: adds the constant `r₀` to `sum_add_integral_virtualLaw_le_update`
+  from `VirtualObjectiveMonotone` for `virtualObjective`. -/
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
@@ -69,31 +61,8 @@ theorem exists_maximizer_sub_linear (hc : ContinuousOn r (Icc 0 1)) (y : ℝ) :
     (hc.sub (continuousOn_const.mul continuousOn_id) : ContinuousOn (fun x => r x - y * x) _)
   exact ⟨q, hq, fun x hx => hm hx⟩
 
-/- `r(0) + ∫_{(y,∞)} Pr[Φ ≥ x] dx = r(q) - y q` for a maximizer `q` of `r - y·id`, any `y`. -/
-theorem threshold_identity (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) {y : ℝ}
-    {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x - y * x ≤ r q - y * q) :
-    r 0 + ∫ x in Ioi y, vTail r x = r q - y * q :=
-  add_setIntegral_virtualLaw_real_Ici_eq_sub hr hc hq hmax
-
-/- The threshold quantity is monotone under pointwise domination. -/
-theorem threshold_mono {s : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
-    (hs : ConcaveOn ℝ (Icc 0 1) s) (hsc : ContinuousOn s (Icc 0 1))
-    (hle : ∀ q ∈ Icc (0 : ℝ) 1, r q ≤ s q) (y : ℝ) :
-    r 0 + ∫ x in Ioi y, vTail r x ≤ s 0 + ∫ x in Ioi y, vTail s x :=
-  add_setIntegral_virtualLaw_real_Ici_mono hr hc hs hsc hle y
-
-/- **Monotonicity of a mixed threshold functional.** -/
-theorem mixture_mono {s : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
-    (hs : ConcaveOn ℝ (Icc 0 1) s) (hsc : ContinuousOn s (Icc 0 1))
-    (hle : ∀ q ∈ Icc (0 : ℝ) 1, r q ≤ s q) {P : ℝ → ℝ} (hP : Monotone P)
-    (hP01 : ∀ x, P x ∈ Icc (0 : ℝ) 1) :
-    r 0 + ∫ x in Ioi 0, P x * vTail r x ≤ s 0 + ∫ x in Ioi 0, P x * vTail s x :=
-  add_integral_mul_virtualLaw_real_Ici_mono hr hc hs hsc hle hP hP01
-
-/-- **Pointwise monotonicity of the virtual objective in each buyer curve.** For `n` curves `r
-i` concave and continuous on `[0, 1]`, index `k : Fin n`, a concave continuous curve `s` on `[0,
-1]` with `r k q ≤ s q` for all `q ∈ [0, 1]`, and any real `r₀`, `virtualObjective r₀ r ≤
-virtualObjective r₀ (Function.update r k s)`. -/
+/- Adds the constant `r₀` to `sum_add_integral_virtualLaw_le_update` from
+`VirtualObjectiveMonotone` for `virtualObjective`. -/
 theorem virtualObjective_mono {n : ℕ} {r : Fin n → ℝ → ℝ} (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i))
     (hc : ∀ i, ContinuousOn (r i) (Icc 0 1)) (k : Fin n) {s : ℝ → ℝ}
     (hs : ConcaveOn ℝ (Icc 0 1) s) (hsc : ContinuousOn s (Icc 0 1))

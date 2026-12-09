@@ -22,6 +22,7 @@ Checks `raiseChop_values` and `raiseChop_null` on the symmetric tent curve `min 
 namespace MathlibExtTest.GameTheory.MechanismDesign.SharpAnonymousPricing.Maximizer
 
 open Set
+open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
 private def tentHalf (q : ℝ) : ℝ := min q (1 - q)
@@ -48,12 +49,16 @@ private lemma tentHalf_shape : Lemma2Shape tentHalf (1 / 2) where
     rw [hq', ha']; ring
 
 private theorem tentHalf_raiseChop_values :
-    raiseChop tentHalf (1 / 2) (1 / 4) (1 / 8) 0 = 1 / 8 ∧
-      raiseChop tentHalf (1 / 2) (1 / 4) (1 / 8) (1 / 2) = 3 / 8 := by
+    hullChop tentHalf (1 / 2) (1 / 4) (1 / 8) 0 = 1 / 8 ∧
+      hullChop tentHalf (1 / 2) (1 / 4) (1 / 8) (1 / 2) = 3 / 8 := by
   have h := raiseChop_values tentHalf_shape (c := 1 / 4) (d := 1 / 8)
     (by norm_num [tentHalf]) (by norm_num [tentHalf]) (by norm_num)
   norm_num [tentHalf] at h
   exact h
+
+private theorem tentHalf_raiseChop_null :
+    hullChop tentHalf (1 / 2) (tentHalf (1 / 2)) (tentHalf (1 / 2)) (1 / 4) = 0 :=
+  raiseChop_null tentHalf_shape ⟨by norm_num, by norm_num⟩
 
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.lemma2Shape_raiseChop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -67,8 +72,8 @@ private theorem tentHalf_raiseChop_values :
 #guard_msgs (whitespace := lax) in
 #print axioms raiseChop_values
 
-/-- info: 'MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.raise_stays_in_box' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.add_le_peak_of_le_endpoint_diff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms raise_stays_in_box
+#print axioms add_le_peak_of_le_endpoint_diff
 
 end MathlibExtTest.GameTheory.MechanismDesign.SharpAnonymousPricing.Maximizer
