@@ -69,13 +69,14 @@ draft, or hold a change request on it, until step 6.
 3. **Open the bump** when every pinned dependency has tagged `vX.Y.Z`. Commit
    the output of `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z` unchanged,
    so that `guard` accepts it. Put the remaining fixes in separate commits after
-   it. A bump is a Lean pull request and runs no wiki sync, but when it renames,
+   it. A bump is a Lean pull request and runs no sync, but when it renames,
    moves or removes a declaration it updates the links, `held` markers and
    `duplicates` entries that name it, when it changes what a linked declaration
    states it fixes the declaration's page, and it updates the rows of the
-   Mathlib-credited pages whose Mathlib declarations it moves
-   ([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph),
-   [Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages)).
+   Mathlib-credited pages whose Mathlib declarations it moves ([Say how a pull
+   request touches the
+   graph](../contributing/working.md#say-how-a-pull-request-touches-the-graph),
+   [Mathlib-credited pages](../graph/maintaining.md#mathlib-credited-pages)).
 
 4. **Keep it close to main.** Merge main in, never rebase, so the first commit
    stays exactly what `pinned_bump.py` produced:
@@ -221,7 +222,7 @@ draft, or hold a change request on it, until step 6.
    includes the pins, so after a bump every Blueprint Pages run builds the
    graph again until a run on main has saved it. Without a dispatch, the next
    scheduled run is at 03:17, 09:17, 15:17 or 21:17 UTC. Both scheduled and
-   dispatched runs on main publish the site when Pages publishing is enabled.
+   dispatched runs on main publish the website when Pages publishing is enabled.
 
    The queue removes any pull request whose merge group fails on the new
    toolchain, and its timeline says why. Its author merges main, fixes it, and
@@ -232,7 +233,7 @@ draft, or hold a change request on it, until step 6.
    new toolchain. Merge main into it and wait for CI and Codex before you queue
    it again. Preflight reports such a head as stale; run main's copy of it from
    a clean checkout of main, as the
-   [atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) skill
+   [atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill
    shows, never the copy on the pull request's branch. Don't queue stale heads
    in bulk. Each one that fails makes every merge group behind it fail and
    rebuild until the queue removes it.

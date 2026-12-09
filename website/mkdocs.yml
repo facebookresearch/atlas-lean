@@ -16,7 +16,7 @@ hooks:
   # and every page loses the indentation the theme writes.
   - hooks/trim_pages.py
   # Each card's folder page shows the card, and every address the card move
-  # ledger retired keeps leading to its page (docs/cards.md#reading), with the
+  # ledger retired keeps leading to its page (docs/graph/cards.md#reading), with the
   # ledger check's receipt of the commit being built. Without card data of that
   # commit, it shows no card but still keeps those addresses.
   - hooks/card_pages.py

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Make and check a graph-sync batch: the pull request that brings the wiki in step with all the Lean merged into
-`main` since the last batch (docs/BLUEPRINT.md, Graph-sync batches).
+`main` since the last batch (docs/graph/maintaining.md, Graph-sync batches).
 
     python3 scripts/graph_batch.py make [--base REV] [--bodies FILE] [--merged FILE] [--body FILE] [--held FILE]
         [--withhold FILE] [--release AF@PR:STATING=DECL[,DECL...]]...
@@ -117,7 +117,7 @@ batches takes a pull request's head as the second parent of the merge that lande
 a merge commit, as the merge queue lands it, never squashed or rebased, which no read of main's batches would see.
 verify takes a trailing head for neither a batch nor a refresh, and refuses it: before one lands, base, run on its
 landing simulated, re-checks each of its trailing merges as it will once the chain has landed, and a code owner
-certifies it (docs/BLUEPRINT.md, "Trailing merges").
+certifies it (docs/graph/maintaining.md, "Trailing merges").
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -276,7 +276,7 @@ ANY_CASE_GRAPH = re.compile(r"(?i:graph):[ \t]*(.*?)[ \t]*")
 # kind (sync_wiki.KINDS) states a definition, and links only a definition.
 RESULT_KINDS = frozenset({"theorem", "lemma"})
 # What the wiki's own extension on a planned page's row may hold for a batch to link the page: its kind and its
-# counterparts, which a linked row does not carry (docs/cards.md), and its seed, which it keeps.
+# counterparts, which a linked row does not carry (docs/graph/cards.md), and its seed, which it keeps.
 LINKABLE = frozenset({"kind", "counterpart", "seed"})
 # The opening of a fenced code block: at most three spaces, then a run of three or more backticks or tildes.
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
@@ -1522,7 +1522,7 @@ def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]
 
 def card_folders(commit: str) -> set[str]:
     """The folders of *commit*'s roadmap that are cards, by path from the roadmap: those whose folder page's own row
-    says so (docs/cards.md), each row read as the sync reads it (sync.read_rows) and joined to its page by its
+    says so (docs/graph/cards.md), each row read as the sync reads it (sync.read_rows) and joined to its page by its
     subject as Autoform finds it, over the links folder's defaults (sync.effective, sync.subject_of)."""
     defaults = blob(commit, "blueprint/links/_defaults.json")
     template = {} if defaults is None else sync.template_of(defaults)
@@ -2137,7 +2137,7 @@ def cut_exactly(page: str, text: str) -> bool:
 def linked_row(row: dict, name: str) -> dict | None:
     """*row*, a planned page's, linked to the project's declaration *name* as the sync links a page it writes
     (sync_wiki.crediting and settled): its Lean link right after its id, and without its kind and its counterparts,
-    which a linked row does not carry (docs/cards.md); its other keys kept, in their order. None when no such row
+    which a linked row does not carry (docs/graph/cards.md); its other keys kept, in their order. None when no such row
     credits the declaration, as when the links folder's defaults credit otherwise."""
     ends = sync.crediting(name)
     if ends is None:
@@ -2178,7 +2178,7 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     still pageless, which may state no other page a `Graph:` line names; it then writes the page's row as linked_row
     does and drops the page's own dependency sections (link_edits). It never links a page whose own dependency
     sections link any page (own_prerequisites): the batch cannot tell whether the declaration's Lean records that
-    prerequisite, as a linked page's must (docs/BLUEPRINT.md, "Leave no gaps"). Otherwise it links nothing, and gives
+    prerequisite, as a linked page's must (docs/graph/rules.md, "Leave no gaps"). Otherwise it links nothing, and gives
     no page to the pageless candidates in the page's topic, or to all the pageless candidates if none is there, of
     every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a candidate
     gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's topic or in
@@ -3831,10 +3831,10 @@ COUNTED_FORM = ("Past the bound still, the pages that an earlier merged batch le
                 "same reason, withholding the same declarations and named only by pull requests that batch covered, "
                 "are counted under that batch instead of each having a line; pages newly left, pages this batch "
                 "releases declarations for and pages whose reason changed keep theirs, and `verify` prints the full "
-                "lists ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).")
+                "lists ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)).")
 COMPACT_FORM = ("Past the bound even so, each page is given by its article id and the pull requests that name it, "
                 "on a line for each kind of reason, which counts its pages; `verify` prints the full lists, with the "
-                "declarations withheld for each page ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).")
+                "declarations withheld for each page ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)).")
 
 
 def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dict,
@@ -3872,7 +3872,7 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     lines = ["Graph: batch", "",
              f"Pages for the documented declarations that the Lean merged into `main` after `{base}`, up to `{head}`, "
              "left without one, made by `scripts/graph_batch.py make` "
-             "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).", "",
+             "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)).", "",
              f"- {len(missing)} new pages, for declarations of {len(modules)} modules; {folder_pages} folder pages "
              f"written or extended; {recorded} docstring digests written and {len(digests) - recorded} dropped.",
              f"- {len(plan.added)} modules placed in `scripts/taxonomy.json`, {len(plan.dropped)} placements of modules "
@@ -3971,7 +3971,7 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
                     "made after it with `--base` set to this one's base gives the others their pages. Until then, a "
                     "later batch may link the page to a later pull request's declaration, and those "
                     f"{shown} here then get their pages only from such a batch "
-                    "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches))"
+                    "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches))"
                     + (". A page on a hold list (`--held`), which its reason says, is left the same way whatever "
                        f"its candidates, and the batch commit's `{HELD_TRAILER}:` trailers record it"
                        if links.held else "") + end, ""]
@@ -4010,7 +4010,7 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             "Nothing placed them: they had no `Place:` line and took no placed module's declarations, or the notes "
             "below say why not. Placing one is a graph pull request that moves its pages; for one with no pages, in a "
             "folder with no subject, it also runs the whole-project sync, which writes them "
-            "([Maintaining articles](docs/BLUEPRINT.md#maintaining-articles)):", ""],
+            "([Maintaining the graph](docs/graph/maintaining.md)):", ""],
             [f"- `{module}`: " + (f"in `{subject}/not-yet-classified/`" if subject else
                                   "**no pages**, as its folder has no subject") for module, subject in plan.unplaced],
             f"{len(plan.unplaced)} new modules left unplaced, {sum(1 for _, subject in plan.unplaced if not subject)} "
@@ -4032,12 +4032,12 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             "The batch takes these folders past the number of articles `autoform audit` allows directly in one "
             "(`overfull-container`), or adds to them while they are past it already, counted as Autoform counts them. "
             "A batch is exactly what `make` writes, so an editor regroups each in a graph pull request "
-            "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)):", ""],
+            "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):", ""],
             [f"- `{folder.page}`: {folder.count} articles, past its limit of {folder.limit} ({folder.before} before)"
              for folder in folders],
             [f"The batch takes these {len(folders)} folders past the number of articles `autoform audit` allows "
              "directly in one, or adds to them while they are past it already: an editor regroups each in a graph pull "
-             "request ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). A line a folder gives how many "
+             "request ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). A line a folder gives how many "
              "articles it holds directly, its limit and how many it held before, too many to say in full here: "
              f"{pointer}", ""] + [f"- `{folder.page}`: {folder.count}, limit {folder.limit}, {folder.before} before"
                                   for folder in folders],
@@ -4360,7 +4360,7 @@ def refresh_description(commit: str, through: str, refreshed: str, onto: str, di
                               for key, (before, after) in items] + ["```", ""]
 
     lines = [f"Refreshes the graph-sync batch `{commit}`, made on `{through}`, with `main` at `{onto}`, made by "
-             "`scripts/graph_batch.py refresh` ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). Its merge "
+             "`scripts/graph_batch.py refresh` ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). Its merge "
              f"commit `{refreshed}` has the pull request's head as its first parent and `{onto}` as its second. Its "
              f"tree is the batch merged into `{onto}`: git merges every file but `{DIGESTS_PATH}` and "
              f"`{TAXONOMY_PATH}`, where `main` writes docstring digests and placements beside the batch's. From "

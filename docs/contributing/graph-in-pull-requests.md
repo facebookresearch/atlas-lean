@@ -13,7 +13,7 @@ A pull request changes the Lean or the graph:
 - **Lean side:** Lean files and their rows in `provenance/`. A **Lean pull
   request** changes these, and in the graph only what keeps `main`'s links
   whole and its linked pages true to the Lean (below). It runs no sync: the next
-  [graph-sync batch](../BLUEPRINT.md#graph-sync-batches) gives its new
+  [graph-sync batch](../graph/maintaining.md#graph-sync-batches) gives its new
   documented declarations their pages, annotation rows and folder lists, writes
   their docstring digests, and places the new modules that a `Place:` line names
   or that take declarations only of modules `scripts/taxonomy.json` already
@@ -22,7 +22,7 @@ A pull request changes the Lean or the graph:
   `scripts/wiki-sync.json`, the card move ledger (`scripts/card-moves.jsonl`
   and `scripts/card-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. A **graph pull request** changes the wiki.
-  It changes Lean only as the [graph rules](../BLUEPRINT.md#graph-rules)
+  It changes Lean only as the [graph rules](../graph/rules.md)
   allow, such as an expansion's wanted statements or the docstring a page's fix
   needs, and then runs the sync for its own declarations
   ([Graph PRs](#graph-prs-in-detail)). A pull request that changes both Lean
@@ -53,16 +53,16 @@ a fresh `main`, one at a time, every one or two hours: a maintainer,
 or an agent a maintainer runs, makes it, and someone else reviews it. When no
 batch has merged for several hours, any maintainer may make one. Pull
 requests opened before this rule may land with the graph files they carry.
-[Graph-sync batches](../BLUEPRINT.md#graph-sync-batches) says how a batch is
+[Graph-sync batches](../graph/maintaining.md#graph-sync-batches) says how a batch is
 made, and how far `main`'s graph and the site trail its Lean.
 
 ## The `Graph:` line
 
 Each pull request description has one `Graph:` line, which ties its Lean to the
-[graph](../BLUEPRINT.md#graph-rules). It lists the article ids (`af_…`) of the
+[graph](../graph/rules.md). It lists the article ids (`af_…`) of the
 pages the pull request proves, fixes or extends, such as the ready tasks it
 takes, and adds `new` when it adds documented declarations, which get pages
-under [Maintaining articles](../BLUEPRINT.md#maintaining-articles). It is
+under [Maintaining the graph](../graph/maintaining.md). It is
 `Graph: none` only when the pull request changes nothing the graph shows, and
 `Graph: batch` on a graph-sync batch. Name every planned page it proves, fixes
 or extends, compound ones included, which only several of its declarations state
@@ -70,7 +70,7 @@ together: the batch links a planned page only when a merged pull request's
 `Graph:` line names it, and otherwise gives a declaration that states it a page
 of its own where its module's pages go, so that one result has two pages; a
 compound page it leaves to an editor, holding back those declarations' pages
-([Graph-sync batches](../BLUEPRINT.md#graph-sync-batches)). The batch reads
+([Graph-sync batches](../graph/maintaining.md#graph-sync-batches)). The batch reads
 only the description of the pull request whose merge into `main` brings a
 declaration or module in, so that description carries its article ids and
 `Place:` lines. In a stack, the pull request whose merge into `main` brings in
@@ -99,7 +99,7 @@ requests name.
   their own entry or their folder's, all in one place: the batch gives it that
   place, and a line naming another place would leave it unplaced, as its moved
   pages already sit there. The batch reads the line once the pull request has
-  merged ([Graph-sync batches](../BLUEPRINT.md#graph-sync-batches)), so
+  merged ([Graph-sync batches](../graph/maintaining.md#graph-sync-batches)), so
   write it before then and don't edit the description afterwards: the batch
   leaves out every `Place:` line of a description edited after the merge. It
   also leaves out, with a note, one for a module whose pages are already
@@ -126,7 +126,7 @@ gets no pages at all.
 - **A docstring states what its declaration states.** Give the docstring of each
   documented declaration the pull request adds or changes exactly what the
   declaration states, every hypothesis and convention that changes the meaning
-  ([Writing pages](../BLUEPRINT.md#writing-pages)), and its source's credit,
+  ([Writing pages](../graph/rules.md#writing-pages)), and its source's credit,
   limited where the source does not cover a clause: "derived here" for a clause
   the Lean proves, or, in a wanted statement, whose Lean proves nothing yet,
   "The source does not prove …". It makes no mathematical claim beyond the
@@ -140,7 +140,7 @@ gets no pages at all.
   declaration. Update or remove a `held` marker or a `duplicates` entry that
   names it in the same way, and a Lean or Mathlib bump updates the row of a
   Mathlib-credited page whose declaration it moves
-  ([Mathlib-credited pages](../BLUEPRINT.md#mathlib-credited-pages)). These
+  ([Mathlib-credited pages](../graph/maintaining.md#mathlib-credited-pages)). These
   edits keep a Lean pull request a Lean pull request. `check the graph` fails
   on a link to a declaration the Lean lacks; a `held` marker or `duplicates`
   entry left naming one is reported only by the advisory `graph sync`, and stops
@@ -148,7 +148,7 @@ gets no pages at all.
 - **A restated declaration keeps its page true.** When the pull request changes
   what a declaration that a page links states, or points a page's link at a
   successor that states something else, fix the page by hand in the same pull
-  request, as [Writing pages](../BLUEPRINT.md#writing-pages) says for a linked
+  request, as [Writing pages](../graph/rules.md#writing-pages) says for a linked
   page: its statement then states exactly what the declaration states, and what
   its sources claim beyond that moves to its `## Remarks`. If the fix changes
   the page's title, change the page's item on its folder page to match. These
@@ -159,7 +159,7 @@ gets no pages at all.
   and writes its prerequisites, as for a declaration removed with no successor
   (below).
 - **A page's own declaration removed with no successor** leaves a planned page
-  ([Writing pages](../BLUEPRINT.md#writing-pages)), which needs its own
+  ([Writing pages](../graph/rules.md#writing-pages)), which needs its own
   prerequisites: remove the declaration in a graph pull request that unlinks
   the page and writes them.
 - **A changed docstring** of a declaration that has a page: `graph sync` lists
@@ -172,7 +172,7 @@ gets no pages at all.
 ## Graph PRs in detail
 
 A graph PR changes the ATLAS wiki; its content follows the
-[graph rules](../BLUEPRINT.md#graph-rules). Two kinds of wiki change don't
+[graph rules](../graph/rules.md). Two kinds of wiki change don't
 make a pull request one: a Lean pull request's edits for the declarations it
 renames, moves, removes or restates (links, `held` markers, `duplicates`
 entries and Mathlib-credited rows, and its fixes of the linked pages of the
@@ -182,7 +182,7 @@ graph](working.md#say-how-a-pull-request-touches-the-graph)),
 whose links `check the graph` checks and whose markers and entries
 `graph sync` reports, and a graph-sync batch, which
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
-what `main` merged ([Graph-sync batches](../BLUEPRINT.md#graph-sync-batches)).
+what `main` merged ([Graph-sync batches](../graph/maintaining.md#graph-sync-batches)).
 Neither needs an issue, but both need a code owner's approval, as every change
 to a code-owned path does, and a batch's reviewer
 runs `verify` on its exact head from an up-to-date checkout of `main`, never
@@ -203,7 +203,7 @@ needs a code owner's approval. Any other wiki change, a new place in
 - **An expansion changes no Lean outside `WantedExt`,** so its reviewer need
   not also review proofs.
 - **Leave what the tools own alone** ([What the tools
-  own](../BLUEPRINT.md#what-the-tools-own)).
+  own](../graph/rules.md#what-the-tools-own)).
 - **A code owner approves it** (`.github/CODEOWNERS`) after its last push (a
   new push dismisses earlier approvals). Codex review is retired;
   [How PRs merge](../infra/merging.md#how-prs-merge) says which other approval

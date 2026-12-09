@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep a Lean/Mathlib bump branch close to main. See docs/version-bumps.md.
+"""Keep a Lean/Mathlib bump branch close to main. See docs/infra/version-bumps.md.
 
     scripts/bump/bump_branch.py status [--main REF] [--json]
         How far the checked-out bump branch is behind main, whether merging main now

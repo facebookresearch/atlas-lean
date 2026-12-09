@@ -12,7 +12,7 @@ ATLAS revision (docs/mathlib-layer.md), and writes OUT: the same site plus one p
 `mathlib/`, grouped by the topics of scripts/taxonomy.json, with the site's links to Mathlib declarations pointed
 at those pages and each statement box listing the Mathlib declarations its Lean statement and proof use. `check`
 verifies OUT against SITE: every file of SITE is in OUT, unchanged apart from the links and additions `build`
-makes, and every link `build` writes resolves to the declaration it names. docs/mathlib-pages.md describes the
+makes, and every link `build` writes resolves to the declaration it names. docs/graph/mathlib-pages.md describes the
 pages and the link scheme.
 
 Module pages never move; index pages move when the taxonomy changes. The record of scripts/mathlib-moves.d says where
@@ -21,7 +21,7 @@ both ways and, on a pull request, its new rows. `moves` proposes rows for the in
 them to a new fragment; `check-moves` judges the head commit's new rows as a pull request's check does, for a pull
 request that changes the record alone, which the workflow does not build: with --graph a verification of record (exit
 0, 1, or 4 when the record cannot be established), with --modules advice (exit 3)
-(docs/mathlib-pages.md#moved-index-pages).
+(docs/graph/mathlib-pages.md#moved-index-pages).
 
 The pages' chrome (header, navigation, footer) comes from MkDocs with the site's own theme: MkDocs renders a
 placeholder page for each Mathlib page and the declarations are put in afterwards, since MkDocs would take hours
@@ -59,7 +59,7 @@ from types import ModuleType, SimpleNamespace
 from urllib.parse import quote, unquote_to_bytes, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from card_moves import content_problem, name_problem  # noqa: E402  (the fragments' rules, docs/cards.md)
+from card_moves import content_problem, name_problem  # noqa: E402  (the fragments' rules, docs/graph/cards.md)
 
 ROOT = Path(__file__).resolve().parent.parent
 TAXONOMY = ROOT / "scripts" / "taxonomy.json"
@@ -935,7 +935,7 @@ def atlas_topic_pages(info: Site, plan: Plan, taxonomy: dict | None = None) -> d
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Moved index pages (docs/mathlib-pages.md#moved-index-pages)
+# Moved index pages (docs/graph/mathlib-pages.md#moved-index-pages)
 #
 # Module pages never move. Index pages do, when the taxonomy changes: the root, a scope's group page (a scope with a
 # module) and a topic's page (a topic with at least two modules). The record of scripts/mathlib-moves.d, one fragment

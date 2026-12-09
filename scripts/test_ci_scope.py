@@ -36,7 +36,7 @@ SKIPPED = [
     "README.md",
     "docs/contributing/reviewing.md",
     "CONTRIBUTING.md",
-    "docs/BLUEPRINT.md",
+    "docs/graph/rules.md",
     "docs/teaching/README.md",
     "provenance/README.md",
     ".agents/skills/atlas-merge-queue/SKILL.md",
@@ -196,7 +196,7 @@ def decide_step(name: str = "changes", step_name: str = "Decide", workflow: str 
 
 class NeedsSiteTestsTests(unittest.TestCase):
     def test_lean_provenance_and_documentation_skip_the_site_tests(self):
-        for path in LEAN + ["README.md", "docs/BLUEPRINT.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
+        for path in LEAN + ["README.md", "docs/graph/rules.md", ".agents/skills/atlas-graph-pr/SKILL.md"]:
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_site_tests([path]))
         self.assertTrue(ci_scope.needs_site_tests([]))
