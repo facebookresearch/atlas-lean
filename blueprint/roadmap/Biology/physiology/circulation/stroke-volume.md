@@ -8,11 +8,9 @@ $$
 
 Equal volumes give zero stroke volume. For example, if a ventricle contains 130 mL before contraction and 60 mL afterward, its stroke volume is 70 mL. This is a volume, not a flow rate.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None; this is a definition for a single beat.
 

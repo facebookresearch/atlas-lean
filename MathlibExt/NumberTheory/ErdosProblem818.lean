@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/818.lean` (Formal Conjectures), for the conjecture statement.
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors
 -/
@@ -47,16 +47,19 @@ def conjecture : Prop :=
       c * (A.card : ℝ) ^ 2 / (Real.log (A.card : ℝ)) ^ C ≤ ((A * A).card : ℝ)
 
 /--
-**Erdős Problem 818 is true.** For every real $K > 0$ there are reals $C > 0$ and $c > 0$ such
-that every finite set $A$ of integers with $|A| \ge 2$ and $|A + A| \le K|A|$ satisfies
+**Erdős Problem 818, as a statement.** For every real $K > 0$ there are reals $C > 0$ and $c > 0$
+such that every finite set $A$ of integers with $|A| \ge 2$ and $|A + A| \le K|A|$ satisfies
 $c|A|^2 / (\log |A|)^C \le |A \cdot A|$. Here $A + A = \{a + b : a, b \in A\}$,
 $A \cdot A = \{ab : a, b \in A\}$ and $\log$ is the natural logarithm.
 
-József Solymosi proved a stronger bound, with a single logarithm in the denominator.
+erdosproblems.com/818 states: "This was proved by Solymosi [So09d], in the strong form
+$\lvert AA\rvert \gg \frac{\lvert A\rvert^2}{\log \lvert A\rvert}$."
 
-Source: József Solymosi, Bounding multiplicative energy by the sumset, Advances
-in Mathematics 222 (2009), 402–408, https://doi.org/10.1016/j.aim.2009.04.006. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem818`.
+Source: J. Solymosi, Bounding multiplicative energy by the sumset, Adv. Math. 222(2) (2009),
+402–408, https://doi.org/10.1016/j.aim.2009.04.006; T. F. Bloom, Erdős Problems, Problem #818,
+https://www.erdosproblems.com/818 (status record: teorth/erdosproblems at commit
+7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 15394–15398, informal status
+"proved", last update 2026-04-25).
 -/
 theorem conjecture_holds : conjecture := by
   classical

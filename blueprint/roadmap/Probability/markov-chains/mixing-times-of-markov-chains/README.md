@@ -21,6 +21,7 @@
 - [Path coupling](path-coupling/README.md)
 - [Glauber dynamics for proper colorings](glauber-dynamics-for-proper-colorings/README.md)
 - [Iterating a variance contraction](variance-iterate-le.md)
+- [Cutoff windows, the product condition, and sharp Markov-chain mixing](cutoff-phenomenon/README.md)
 
 ## Related topics
 

@@ -31,6 +31,9 @@ public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasDiscriminantCoprimality
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUCompositeOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsStrongLucasPseudoprime
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsStrongLucasPseudoprimeNatAbsLucasU
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasPseudoprimeNatAbsLucasUTwoMulDiv
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceProperties
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -183,55 +186,6 @@ public theorem isSuperPseudoprime_one_five_nine :
     | (exfalso; revert hd; norm_num)
 
 /-! ### Statements -/
-
-/-- **Properties of the rank of appearance in a Lucas sequence.** Let $U = U(P, Q)$ be the Lucas
-sequence with integer parameters $P$ and $Q \ne 0$, let $D = P^2 - 4Q$, let $\rho(m)$ be the rank
-of appearance of $m$ in $U$, and write $(a/n)$ for the Jacobi symbol. Let $r$ and $s$ range over
-positive integers and $p$ over primes. Then:
-(i) if $\gcd(r, Q) = 1$, then $r \mid U_s$ if and only if $\rho(r) \mid s$;
-(ii) if $p$ is odd and $p \nmid Q$, then $p \mid U_{p - (D/p)}$;
-(iii) if $p \mid D$ and $p \nmid Q$, then $\rho(p) = p$;
-(iv) if $p \nmid 2QD$, then $p \mid U_{(p - (D/p))/2}$ if and only if $(Q/p) = 1$;
-(v) if $p$ is odd, $p \nmid Q$, and $k \ge 0$ satisfies $\rho(p^k) = \rho(p)$ and
-$\rho(p^{k+1}) \ne \rho(p)$, then $\rho(p^j) = p^{\max(j - k, 0)} \rho(p)$ for every $j \ge 1$;
-(vi) if $\gcd(rs, Q) = 1$ and $r \mid s$, then $\rho(r) \mid \rho(s)$;
-(vii) if $\gcd(P, Q) = 1$, then $\gcd(U_r, U_s) = |U_{\gcd(r, s)}|$;
-(viii) if $\gcd(r, s) = 1$ and $\gcd(rs, Q) = 1$, then
-$\rho(rs) = \operatorname{lcm}(\rho(r), \rho(s))$;
-(ix) if $\gcd(P, Q) = 1$ and $p \mid Q$, then $p \nmid U_n$ for every $n \ge 1$;
-(x) if $\gcd(P, Q) = 1$, $p$ is odd and $p \nmid Q$, then $p \equiv (D/p) \pmod{\rho(p)}$.
-
-Part (v) fails for $p = 2$: for $(P, Q) = (1, -1)$ one has $\rho(2) = 3$, $\rho(4) = 6$ and
-$\rho(8) = 6 \ne 12$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 2.4 (`integers-2025-A107-thm-2-4`). -/
-public theorem_wanted lucasRankOfAppearance_properties (L : LucasSequenceParams) :
-    (∀ r s : ℕ, 0 < r → 0 < s → Int.gcd r L.q = 1 →
-      ((r : ℤ) ∣ lucasU L s ↔ lucasRankOfAppearance L r ∣ s)) ∧
-    (∀ p : ℕ, p.Prime → p ≠ 2 → ¬ (p : ℤ) ∣ L.q →
-      (p : ℤ) ∣ lucasU L ((p : ℤ) - jacobiSym (L.p ^ 2 - 4 * L.q) p).toNat) ∧
-    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ L.p ^ 2 - 4 * L.q → ¬ (p : ℤ) ∣ L.q →
-      lucasRankOfAppearance L p = p) ∧
-    (∀ p : ℕ, p.Prime → ¬ (p : ℤ) ∣ 2 * L.q * (L.p ^ 2 - 4 * L.q) →
-      ((p : ℤ) ∣ lucasU L (((p : ℤ) - jacobiSym (L.p ^ 2 - 4 * L.q) p).toNat / 2) ↔
-        jacobiSym L.q p = 1)) ∧
-    (∀ p k : ℕ, p.Prime → p ≠ 2 → ¬ (p : ℤ) ∣ L.q →
-      lucasRankOfAppearance L (p ^ k) = lucasRankOfAppearance L p →
-      lucasRankOfAppearance L (p ^ (k + 1)) ≠ lucasRankOfAppearance L p →
-      ∀ j : ℕ, 1 ≤ j →
-        lucasRankOfAppearance L (p ^ j) = p ^ (j - k) * lucasRankOfAppearance L p) ∧
-    (∀ r s : ℕ, 0 < r → 0 < s → Int.gcd ((r * s : ℕ) : ℤ) L.q = 1 → r ∣ s →
-      lucasRankOfAppearance L r ∣ lucasRankOfAppearance L s) ∧
-    (Int.gcd L.p L.q = 1 → ∀ r s : ℕ, 0 < r → 0 < s →
-      (Int.gcd (lucasU L r) (lucasU L s) : ℤ) = |lucasU L (Nat.gcd r s)|) ∧
-    (∀ r s : ℕ, 0 < r → 0 < s → Nat.gcd r s = 1 → Int.gcd ((r * s : ℕ) : ℤ) L.q = 1 →
-      lucasRankOfAppearance L (r * s) =
-        Nat.lcm (lucasRankOfAppearance L r) (lucasRankOfAppearance L s)) ∧
-    (Int.gcd L.p L.q = 1 → ∀ p : ℕ, p.Prime → (p : ℤ) ∣ L.q →
-      ∀ n : ℕ, 1 ≤ n → ¬ (p : ℤ) ∣ lucasU L n) ∧
-    (Int.gcd L.p L.q = 1 → ∀ p : ℕ, p.Prime → p ≠ 2 → ¬ (p : ℤ) ∣ L.q →
-      (p : ℤ) ≡ jacobiSym (L.p ^ 2 - 4 * L.q) p [ZMOD lucasRankOfAppearance L p])
 
 /-- **Strong Lucas pseudoprimes are Euler–Lucas pseudoprimes.** Let $P$ and $Q \ne 0$ be
 integers. Every strong Lucas pseudoprime with parameters $P$ and $Q$ is an Euler–Lucas
@@ -489,28 +443,6 @@ public theorem_wanted isSuperPseudoprime_natAbs_lucasU_two_mul_prime_div
       (lucasU ⟨ε, 2, by decide⟩ 26).natAbs = 181 ∧
       Nat.Prime 11 ∧ Nat.Prime 31 ∧ Nat.Prime 3739 ∧ Nat.Prime 181
 
-/-- **Strong Lucas pseudoprimes among the terms $|U_m|$.** Let $P, Q$ be integers with
-$\gcd(P, Q) = 1$ such that the Lucas pair $(P, Q)$ is nondegenerate and $D = P^2 - 4Q > 0$, and
-let $U_n$ be the Lucas sequence of $(P, Q)$. Suppose that $P$ is odd, or $P \equiv 0 \pmod 4$ and
-$Q \equiv -1 \pmod 4$, or $P \equiv 2 \pmod 4$ and $Q \equiv -1 \pmod 8$. Let $m \ge 5$ be an
-odd prime or a Lucas pseudoprime of the second kind with parameters $P, Q$, such that
-$\gcd(m, PQD) = 1$, such that $3 \nmid m$ if $P$ and $Q$ are both odd, and such that $|U_m|$ is
-not prime if $m$ is prime. Then $|U_m|$ is a strong Lucas pseudoprime with parameters $P, Q$.
-
-The source states the result for $N_1 = U_m$, which is positive by its Lemma 6.1.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.2 (`integers-2025-A107-thm-6-2`). -/
-public theorem_wanted isStrongLucasPseudoprime_natAbs_lucasU
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (m : ℕ) (hm5 : 5 ≤ m)
-    (hm : (m.Prime ∧ Odd m) ∨ IsLucasPseudoprimeSecondKind L m)
-    (hmD : Int.gcd m (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1)
-    (h3 : Odd L.p → Odd L.q → ¬ 3 ∣ m) (hcomp : m.Prime → ¬ (lucasU L m).natAbs.Prime)
-    (hPQ : Odd L.p ∨ (L.p ≡ 0 [ZMOD 4] ∧ L.q ≡ -1 [ZMOD 4]) ∨
-      (L.p ≡ 2 [ZMOD 4] ∧ L.q ≡ -1 [ZMOD 8])) :
-    IsStrongLucasPseudoprime L (lucasU L m).natAbs
-
 /-- **$|U_m|$ is a strong Lucas and Frobenius pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be
 integers with $Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$
 be the Lucas sequence $U(P, Q)$, and let $D = P^2 - 4Q$. Let $m \ge 5$ be either an odd prime or
@@ -533,29 +465,6 @@ public theorem_wanted lucasU_strong_frobenius_of_q_eq_one_or_neg_one
         (Odd L.p ∨ (Even L.p ∧ L.q = -1)) →
           IsStrongLucasPseudoprime L (lucasU L m).natAbs ∧
             IsLucasFrobeniusPseudoprime L (lucasU L m).natAbs)
-
-/-- **Lucas pseudoprimes from even-index Lucas terms divided by P.** Let $U$ be the Lucas sequence
-with parameters $P$ and $Q$ forming a nondegenerate Lucas pair, with $\gcd(P, Q) = 1$ and
-$D = P^2 - 4Q > 0$. Let $m \ge 5$ be either an odd prime or a Frobenius pseudoprime with
-parameters $P, Q$, such that $\gcd(m, PQD) = 1$, and $3 \nmid m$ if $P$ and $Q$ are both odd.
-Suppose that $P$ is odd, or $P \equiv 0 \pmod 4$ and $Q \equiv -1 \pmod 4$, or
-$P \equiv 2 \pmod 4$ and $Q \equiv -1 \pmod 8$. Then $N_2 = |U_{2m}/P|$ is a Lucas pseudoprime
-with parameters $P, Q$.
-
-Here $U_{2m}/P$ is the integer quotient, exact because $P \mid U_{2m}$; by Lemma 6.1 it is
-positive, so $N_2 = U_{2m}/P$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.5 (`integers-2025-A107-thm-6-5`). -/
-public theorem_wanted isLucasPseudoprime_natAbs_lucasU_two_mul_div
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (m : ℕ) (hm5 : 5 ≤ m)
-    (hm : (m.Prime ∧ Odd m) ∨ IsLucasFrobeniusPseudoprime L m)
-    (hmD : Int.gcd m (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1)
-    (h3 : Odd L.p → Odd L.q → ¬ 3 ∣ m)
-    (hPQ : Odd L.p ∨ (L.p ≡ 0 [ZMOD 4] ∧ L.q ≡ -1 [ZMOD 4]) ∨
-      (L.p ≡ 2 [ZMOD 4] ∧ L.q ≡ -1 [ZMOD 8])) :
-    IsLucasPseudoprime L (lucasU L (2 * m) / L.p).natAbs
 
 /-- **$|U_{2m}/P|$ is a Lucas pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be integers with
 $Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas

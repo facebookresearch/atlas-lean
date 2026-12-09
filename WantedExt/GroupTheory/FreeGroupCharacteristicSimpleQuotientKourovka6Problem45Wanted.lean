@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.FreeGroupCharacteristicSimpleQuotientKourovka6P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 6.45 (J. Wiegold). UnsolvedMath record
-UM-00700388 (`KOU-6.45`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700388 (`KOU-6.45`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The target is the resolving theorem for every rank `n ≥ 2` (the problem asks for one free group of
 finite rank; rank `1` has no infinite simple quotient). Characteristic is Mathlib's

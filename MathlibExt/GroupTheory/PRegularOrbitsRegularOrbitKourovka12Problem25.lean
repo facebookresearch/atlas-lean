@@ -21,6 +21,9 @@ Zenkov's counterexample to Kourovka Notebook Problem 12.25 has a `p`-regular orb
 for every prime and no regular orbit. We realize the action on five copies of the
 four-element field over the two-element field. The units act by independent coordinate
 multiplications, and a cyclic group of order five rotates the coordinates.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-12.25`), CC BY 4.0.
 -/
 
 noncomputable section

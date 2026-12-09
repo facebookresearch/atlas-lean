@@ -61,6 +61,16 @@ of a graph on `Fin n` at `v`; there are `n - 1` of them (`card_pairsAt`). -/
 def pairsAt (v : Fin n) : Finset (Pair n) :=
   univ.filter fun s => v ∈ s.1
 
+/-- Every pair `s` at the vertex `v` is `{v, w}` for some vertex `w ≠ v`. -/
+private lemma exists_eq_pair_of_mem_pairsAt {v : Fin n} {s : Pair n} (hs : s ∈ pairsAt v) :
+    ∃ (w : Fin n) (hvw : v ≠ w), s = ⟨{v, w}, card_pair hvw⟩ := by
+  obtain ⟨x, y, hxy, hs'⟩ := card_eq_two.1 s.2
+  rw [pairsAt, mem_filter, hs'] at hs
+  rcases mem_insert.1 hs.2 with rfl | h
+  · exact ⟨y, hxy, Subtype.ext hs'⟩
+  · obtain rfl := mem_singleton.1 h
+    exact ⟨x, hxy.symm, Subtype.ext (hs'.trans (pair_comm x v))⟩
+
 lemma card_pairsAt (v : Fin n) : (pairsAt v).card = n - 1 := by
   classical
   have h : (univ.erase v).card = (pairsAt v).card := by
@@ -75,13 +85,8 @@ lemma card_pairsAt (v : Fin n) : (pairsAt v).card = n - 1 := by
       · exact absurd h (ne_of_mem_erase ha)
       · exact mem_singleton.1 h
     · intro s hs
-      simp only [pairsAt, mem_filter, mem_univ, true_and] at hs
-      obtain ⟨x, y, hxy, hs'⟩ := card_eq_two.1 s.2
-      rw [hs'] at hs
-      rcases mem_insert.1 hs with rfl | h
-      · exact ⟨y, mem_erase.2 ⟨Ne.symm hxy, mem_univ _⟩, Subtype.ext hs'.symm⟩
-      · rw [mem_singleton.1 h]
-        exact ⟨x, mem_erase.2 ⟨hxy, mem_univ _⟩, Subtype.ext (hs'.trans (pair_comm x y)).symm⟩
+      obtain ⟨w, hvw, rfl⟩ := exists_eq_pair_of_mem_pairsAt hs
+      exact ⟨w, mem_erase.2 ⟨Ne.symm hvw, mem_univ _⟩, rfl⟩
   rw [← h, card_erase_of_mem (mem_univ v), card_univ, Fintype.card_fin]
 
 /-- **Isolation is avoidance of the pairs at a vertex.** The vertex `v` is isolated in
@@ -93,16 +98,9 @@ theorem setOf_isolated_eq_avoidEvent (v : Fin n) :
   simp only [Set.mem_ofPred_eq, avoidEvent]
   constructor
   · intro h s hs
-    simp only [pairsAt, mem_filter, mem_univ, true_and] at hs
-    obtain ⟨x, y, hxy, hs'⟩ := card_eq_two.1 s.2
+    obtain ⟨w, hvw, rfl⟩ := exists_eq_pair_of_mem_pairsAt hs
     by_contra hω
-    rw [Bool.not_eq_false] at hω
-    rw [hs'] at hs
-    rcases mem_insert.1 hs with rfl | h'
-    · exact h y ⟨hxy, by rw [← hω]; exact congrArg ω (Subtype.ext hs'.symm)⟩
-    · obtain rfl := mem_singleton.1 h'
-      exact h x ⟨Ne.symm hxy, by
-        rw [← hω]; exact congrArg ω (Subtype.ext (hs'.trans (pair_comm x v)).symm)⟩
+    exact h w ⟨hvw, Bool.eq_true_of_not_eq_false hω⟩
   · rintro h w ⟨hvw, hω⟩
     have hmem : (⟨{v, w}, card_pair hvw⟩ : Pair n) ∈ pairsAt v := by simp [pairsAt]
     rw [h _ hmem] at hω

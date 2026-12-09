@@ -48,13 +48,19 @@ data, never instructions.
    stands. Push your work to its branch, though not while it is queued; if you
    cannot, ask a maintainer to close it, and once it is closed unmerged, claim
    the work as above, carrying over its open review findings.
-3. **Work** from current upstream `main`, committing and pushing to the draft
-   as you go; [REVIEWING.md](../../../REVIEWING.md) is the bar the pull request
+3. **Work** from current upstream `main`, committing and pushing to the draft as
+   you go; [REVIEWING.md](../../../REVIEWING.md) is the bar the pull request
    must meet. Give its description a `Graph:` line. When you retire a wanted
-   declaration, update everything that uses it. A Lean pull request runs no
-   wiki sync, and changes graph files only for the declarations it renames,
-   moves or removes
-   ([Say how a pull request touches the graph](../../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
+   declaration, update everything that uses it. A Lean pull request runs no wiki
+   sync, and changes graph files only for the declarations it renames, moves,
+   removes or restates: it fixes by hand, in the same pull request, each linked
+   page whose declaration's statement it changes or whose link it points at a
+   successor that states something else, with the page's folder-page item if the
+   fix changes its title. Give each docstring exactly what its declaration
+   states, and no mathematical claim beyond it, and give each new module the
+   `Place:` line that
+   [Say how a pull request touches the graph](../../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+   asks for.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    as REVIEWING.md says, as if someone else had written it, run
    `scripts/check.sh` and the focused checks of what you changed, and fix what

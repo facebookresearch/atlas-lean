@@ -16,14 +16,6 @@ $$
 
 The last equation is the proteome allocation constraint: with proteome fractions $\phi_X=\phi_{X,0}+\Delta\phi_X$ of a carbon-intake sector, an enzyme sector and a ribosomal sector, growth-dependent parts $\Delta\phi_C=w_Cv_C$, $\Delta\phi_E=\sum_{i\in\mathcal E}w_i|v_i|$ and $\Delta\phi_R=w_R\lambda$, and a fixed housekeeping fraction $\phi_Q$, it is the sum rule $\phi_C+\phi_E+\phi_R+\phi_Q=1$ with $\phi_{\max}=1-\phi_Q-\phi_{C,0}-\phi_{E,0}-\phi_{R,0}$.
 
-## Depends on
-
-- [Feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Prerequisite.* The mass-balance and bound constraints are the [feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) with right-hand side $b=0$; the problem adds the allocation constraint and maximizes $\lambda$.
@@ -31,6 +23,10 @@ None.
 *Model assumptions behind the constraint.* The linear dependences $\phi_R=\phi_{R,0}+w_R\lambda$, $\phi_C=\phi_{C,0}+w_Cv_C$ and $\phi_i=\phi_{i,0}+w_i|v_i|$ are modelling assumptions motivated by measurements in carbon-limited growth of *Escherichia coli*; the absolute value charges a protein cost for either net direction of a reversible reaction. The source relates $w_C$ to Michaelis–Menten intake kinetics, $w_C=w_{C,0}(1+K_{M,g}/[g])$ at external sugar concentration $[g]$, and takes $w_i=1/\kappa_{\mathrm{cat},i}$, $\phi_{i,0}=0$ for an irreversible saturated enzyme. Numerical values of the weights and of $\phi_{\max}$ are fitted parameters, not part of the definition.
 
 *Linear-programming proposal.* The source proposes splitting a reversible flux as $v_i=v_i^+-v_i^-$ with $v_i^\pm\ge0$, $v_i^+\le u_i$ and $v_i^-\le-\ell_i$, and replacing $|v_i|$ by $v_i^++v_i^-$. The resulting constraints are linear when biomass composition is fixed; for growth-rate-dependent biomass composition, the source solves an LP, updates the biomass coefficients to the resulting growth rate, and repeats. The relation between this linear program and the problem defined above is not part of this page.
+
+Statement prerequisites:
+
+- [Feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
 
 ## Sources
 

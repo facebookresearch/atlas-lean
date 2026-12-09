@@ -46,4 +46,4 @@
 - [A squarefree sequence with property Q of density 6/π²](sharp-density-q-holds.md)
 - [Even or odd non-squarefree numbers up to a bound](even-or-odd-non-squarefree.md)
 - [Erdős Problem 844](conjecture.md)
-- [Erdős Problem 844 is true](conjecture-holds.md)
+- [Erdős Problem 844, as a statement](conjecture-holds.md)

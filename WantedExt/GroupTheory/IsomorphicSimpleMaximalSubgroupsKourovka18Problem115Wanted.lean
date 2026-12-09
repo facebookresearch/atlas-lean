@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.IsomorphicSimpleMaximalSubgroupsKourovka18Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.115 (P.
-Schmid). UnsolvedMath record UM-00701543 (`KOU-18.115`), dataset ulamai/UnsolvedMath v1.8.0.
+Schmid). UnsolvedMath record UM-00701543 (`KOU-18.115`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Maximal subgroups are coatoms of the subgroup lattice; conjugacy in `Aut G` means `φ(X) = Y` for
 some `φ : G ≃* G`. A finite simple group with a simple maximal subgroup is non-abelian, so the

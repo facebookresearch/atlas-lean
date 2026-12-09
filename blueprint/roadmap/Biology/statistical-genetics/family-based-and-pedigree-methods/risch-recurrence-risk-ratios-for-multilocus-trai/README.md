@@ -13,4 +13,4 @@
 - [Bias correction, sign and selection of the proportion of familial relative risk explained](familial-relative-risk-proportion-explai.md)
 - [Log-risk score variance and log recurrence-risk ratio behind the proportion explained](familial-relative-risk-proportion-explai-2.md)
 - [Genotype law of two relatives sharing alleles identical by descent](ibd-pair-law.md)
-- [Familial relative risk of one locus under the log-additive model](log-additive-recurrence-ratio.md)
+- [Recurrence-risk ratio of one locus under the log-additive model](log-additive-recurrence-ratio.md)

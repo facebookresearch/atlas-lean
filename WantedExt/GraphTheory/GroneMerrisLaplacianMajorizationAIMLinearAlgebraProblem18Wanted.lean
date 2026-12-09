@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.GroneMerrisLaplacianMajorizationAIMLinearAlgebr
 Source: AIM workshop Spectra of families of matrices described by graphs, digraphs, and sign
 patterns (October 2006), open questions prepared by I.-J. Kim and A. Wangsness Wehe, Question 6,
 https://aimath.org/WWN/matrixspectrum/matrixspectrum.pdf. UnsolvedMath record UM-20002224
-(`AIM-LINEAR_ALGEBRA-0018`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-LINEAR_ALGEBRA-0018`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite simple graphs on a finite type `V` with `n = |V|`. The Laplacian is Mathlib's
 `SimpleGraph.lapMatrix` (`D - A`) and its eigenvalues `λ₁ ≥ ⋯ ≥ λₙ` are

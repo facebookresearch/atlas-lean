@@ -30,7 +30,7 @@ From `WantedExt/GroupTheory/PeriodicSubgroupsInProductSetKourovka16Problem38Want
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.38 (F. de Giovanni). UnsolvedMath record
-UM-00701230 (`KOU-16.38`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701230 (`KOU-16.38`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Soluble is `Group.IsSolvable` (finite derived length), periodic means that every element has finite
 order, and `AB` is the pointwise product of the underlying sets; `G` may be infinite.

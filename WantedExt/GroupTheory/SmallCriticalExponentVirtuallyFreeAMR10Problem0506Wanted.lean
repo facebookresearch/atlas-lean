@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.SmallCriticalExponentVirtuallyFreeAMR10Problem0
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 5.6 (Misha
 Kapovich), https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record
-UM-01100506 (`AMR-010-0506`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-01100506 (`AMR-010-0506`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Isom(ℍⁿ)` is `O⁺(n, 1)`: matrices preserving `J = diag(-1, 1, …, 1)` with `A₀₀ > 0`, acting on the
 hyperboloid model; a Kleinian group is a discrete subgroup (`DiscreteTopology`, topology of `GL`).

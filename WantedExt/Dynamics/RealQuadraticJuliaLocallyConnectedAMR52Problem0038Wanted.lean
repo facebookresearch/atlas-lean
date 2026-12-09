@@ -27,7 +27,7 @@ namespace MathlibExt.Dynamics.RealQuadraticJuliaLocallyConnectedAMR52Problem0038
 Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
 Problems on local connectivity, Problem 13,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300038
-(`AMR-052-0038`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-052-0038`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Julia set of `z ↦ z² + c` is the boundary of the filled Julia set (points with bounded orbit),
 `juliaSet` of the module for `AMR-052-0041`, reused here; local connectivity is

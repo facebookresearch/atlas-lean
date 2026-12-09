@@ -2,6 +2,7 @@
 
 Metabolic control analysis for networks whose conserved pools make the full Jacobian singular: reduced coordinates, the reduced Jacobian, steady-state maps with fixed pool totals, control matrices, and the conditions under which summation and connectivity hold.
 
+- [Is Conserved Pool Presentation](is-conserved-pool-presentation.md)
 - [Reduced coordinates for conserved pools](conserved-pool-reduced-coordinates.md)
 - [Reduced Jacobian of a conserved-pool network](conserved-pool-reduced-jacobian.md)
 - [Conservation laws make the full Jacobian singular](full-jacobian-singular-under-conservation.md)

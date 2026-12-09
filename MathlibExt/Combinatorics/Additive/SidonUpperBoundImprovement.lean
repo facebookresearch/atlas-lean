@@ -23,7 +23,7 @@ The proof uses the two-window method of Carter, Hunter and O'Bryant
 
 Source: B. Green, 100 open problems, Problem 31 (manuscript, update of December 2025),
 https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf. UnsolvedMath record UM-00000162
-(`GREEN-074`), dataset ulamai/UnsolvedMath v1.8.0.
+(`GREEN-074`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `F(N)` is the largest size of a Sidon subset of `{1, …, N}` (MathlibExt `Set.IsSidon`: all pairwise
 sums distinct up to order). The target is the improvement of Lindström's upper bound recorded in

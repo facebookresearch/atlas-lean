@@ -33,7 +33,7 @@ From `WantedExt/GroupTheory/RationalPermutationGroupDisplacementKourovka20Proble
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.98 (N. M. Suchkov). UnsolvedMath record
-UM-00701756 (`KOU-20.98`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701756 (`KOU-20.98`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Permutations act on Lean's `ℕ` (from `0`); shifting by one does not change the differences. The
 Notebook's `ag` is the image of `a` under `g`, written `g a`; the differences are taken in `ℤ`. The

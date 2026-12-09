@@ -1,0 +1,8 @@
+# The gamma-plus-lethal DFE is finite
+
+For `β > 0` and `S̄ > 0`, `gammaLethalDFE p β S̄`
+is a finite measure.
+
+## Sources
+
+- N. Galtier and M. Rousselle, *How Much Does Ne Vary Among Species?*, Genetics 216 (2020) 559–572, doi:10.1534/genetics.120.303622, Materials and Methods, “Inference methods”.
