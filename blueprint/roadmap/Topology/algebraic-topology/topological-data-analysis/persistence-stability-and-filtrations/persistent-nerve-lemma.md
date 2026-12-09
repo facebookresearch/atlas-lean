@@ -12,12 +12,14 @@ For a finite point set $P \subset \mathbb{R}^d$ and covers by open balls, this g
 
 - [Nerve of a family of sets](../simplicial-complexes-from-point-clouds/nerve.md)
 - [Ambient Čech complex of a point set in Euclidean space](ambient-cech-complex.md)
-- [Nerve theorem for good covers](nerve-theorem.md)
+- [Nerve theorem for open good covers](nerve-theorem-for-open-good-covers.md)
+- [Nerve theorem for compact convex covers in R^d](nerve-theorem-for-compact-convex-covers-in-r-d.md)
 
 ## Proof depends on
 
 - [Nerve of a family of sets](../simplicial-complexes-from-point-clouds/nerve.md)
-- [Nerve theorem for good covers](nerve-theorem.md)
+- [Nerve theorem for open good covers](nerve-theorem-for-open-good-covers.md)
+- [Nerve theorem for compact convex covers in R^d](nerve-theorem-for-compact-convex-covers-in-r-d.md)
 
 ## Sources
 
