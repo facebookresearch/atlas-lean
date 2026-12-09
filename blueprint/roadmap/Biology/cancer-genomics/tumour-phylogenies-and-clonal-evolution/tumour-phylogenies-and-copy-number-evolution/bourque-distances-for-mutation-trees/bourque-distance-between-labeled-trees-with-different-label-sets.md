@@ -14,7 +14,7 @@ the sum over nontrivial bipartitions $P = \{C', C\setminus C'\}$ of $C$.
 
 ## Depends on
 
-- [Generalized NNI distance on node-labeled trees](generalized-nni-distance-on-node-labeled-trees.md)
+- [Generalized NNI distance on node-labeled trees](../gnni-dist-rf-bounds.md)
 - [Robinson–Foulds distance](../../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Expansion

@@ -26,3 +26,6 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 - [Compact Riesz representations](compact-riesz-representations/README.md)
 
 - [Sobolev classes on space-time cylinders](sobolev-classes-on-space-time-cylinders/README.md)
+
+- [Sobolev spaces and variational foundations](sobolev-spaces-and-variational-foundations/README.md)
+- [Variational and total variation regularization](variational-and-total-variation-regularization/README.md)

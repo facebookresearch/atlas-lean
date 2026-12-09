@@ -21,7 +21,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Normed.Group.AddTorsor
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-public import WantedExt.Geometry.SegmentVisibilityShared
+public import MathlibExt.Geometry.SegmentVisibilityShared
 
 @[expose] public section
 
