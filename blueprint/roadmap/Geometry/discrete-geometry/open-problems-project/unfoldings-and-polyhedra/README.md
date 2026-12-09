@@ -9,7 +9,7 @@
 - TOPP 43: [Unrestricted cuts on a closed polyhedron](unrestricted-cuts-on-a-closed-polyhedron.md)
 - [TOPP 47: Pieces and hinges of a hinged figure](pieces-and-hinges-of-a-hinged-figure.md)
 - [TOPP 47: Planar configurations of a hinged figure](planar-configurations-of-a-hinged-figure.md)
-- [TOPP 47: A moving chain for equal-area polygons](a-moving-chain-for-equal-area-polygons.md)
+- [TOPP 47: Moving hinged dissections of equal-area polygons](moving-hinged-dissections/README.md)
 - TOPP 62: [Volume enclosed by a perimeter-halving fold](volume-enclosed-by-a-perimeter-halving-fold.md)
 - TOPP 64: [Unfolding a genus-zero polycube on the square grid](unfolding-a-genus-zero-polycube-on-the-square-grid.md)
 - TOPP 72: [Immersed polyhedral spheres made from regular pentagons](immersed-polyhedral-spheres-made-from-regular-pentagons/README.md)
