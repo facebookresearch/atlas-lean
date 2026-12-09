@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/QuantumInformation/Finite/NoCloning.lean", "disposition": "retired", "line_fingerprint": ["039fbd75716d", "0675d5240b67", "06a183dccb71", "13da16b2a8ce", "163c5585c9e3", "1dc7f347c9ba", "21f29224bb65", "22a0a95a3594", "25714d13399d", "2a7cbe8e3db2", "2f685aea66d3", "356da924678e", "369f4f97163d", "38ef1f9abecf", "3dff840b8298", "43768fe8f1e6", "4423fd6ffc9b", "583d7841fa09", "58d533d3e35b", "60e06fa9b1f8", "667d6af08e57", "6db1e68a575f", "7120fba06f76", "71394f393125", "74730e54392c", "7c64df8336d5", "95da76010f9a", "a3d8975a9148", "a6dc453a5b06", "bbf32ff50f6a", "ca7fa21b249e", "ccdbdc775d22", "cfbb96b5e764", "d29ebda005f8", "d7d592ba3ab1", "d962e6da237c", "db5750bfa586", "e30acb21e4cd", "e4affb18a306", "ebbd5c0b2ed9", "f28184b95557", "fc007efd1afa", "fe7c979d8a13"], "published_sha256": "d14ae44bd728334b5419ed683d9ca72ebedd2b43799dd0e42b76160e698f42cf", "upstream_sha256": "6a95abac038b3cac8a603aae79b6691f816b7d3809b33f2af5ca6201e6745f81"}
+  ]
+}

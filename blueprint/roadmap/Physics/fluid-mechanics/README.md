@@ -27,3 +27,5 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Scalar shocks: jump relations for one-dimensional conservation laws](scalar-shocks-jump-relations-for-one-dimensional/README.md)
 - [Turbomachine rotors and actuator disks](rotor-ports/README.md)
 - [Rotational fluid motion](rotational-fluid-motion/README.md)
+- [Car Following Gain](car-following-gain/README.md)
+- [Car Following Threshold](car-following-threshold/README.md)

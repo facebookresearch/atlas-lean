@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.LinearAlgebra.Matrix.PlasticWork
+public import PhyslibExt.Mechanics.PlasticWork
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 

@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.PublicKey.SemanticSecurity
 public import CSLibExt.Probability.PMF
-public import MathlibExt.QuantumInformation.Finite.NoCloning
+public import PhyslibExt.QuantumInfo.Finite.NoCloning
 public import QuantumInfo.Measurements.POVM
 public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
 

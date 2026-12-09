@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.LinearAlgebra.Matrix.BiotSchur
+public import PhyslibExt.EarthScience.Geotechnical.BiotSchur
 public import MathlibExt.Analysis.ODE.Duhamel
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.Calculus.Deriv.Add

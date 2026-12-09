@@ -13,7 +13,6 @@ PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat a
 - [Linear-quadratic elliptic optimal control](linear-quadratic-elliptic-optimal-control/README.md)
 - [Lyapunov–Schmidt reduction for Turing pattern branches](lyapunov-schmidt-reduction-for-turing-pattern-br/README.md)
 - [Nonlinear Turing instability](nonlinear-turing-instability/README.md)
-- [Lumped thermal capacitance limit](lumped-thermal-capacitance-limit/README.md)
 - [One-phase Stefan problem](one-phase-stefan-problem/README.md)
 - [Pólya's conjecture on Laplacian eigenvalues](p-lya-s-conjecture-on-laplacian-eigenvalues/README.md)
 - [Radial symmetry of semilinear elliptic equations](radial-symmetry-of-semilinear-elliptic-equations/README.md)
