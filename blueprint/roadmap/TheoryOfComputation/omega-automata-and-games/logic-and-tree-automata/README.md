@@ -23,3 +23,4 @@
 - [Recognition by a finite tree automaton](is-recognizable-language.md)
 - [Determinism and target fibers](deterministic-iff-subsingleton-targets.md)
 - [Uniqueness of deterministic bottom-up runs](run-unique.md)
+- [The Rabin–Mostowski parity index problem for infinite-tree automata](rabin-mostowski-parity-index-problem.md)

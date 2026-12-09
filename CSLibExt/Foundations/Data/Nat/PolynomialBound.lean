@@ -25,8 +25,10 @@ The source's predicate `PB f := ∃ c, ∀ n, f n ≤ c * (n + 1) ^ c` is not co
 theorem proves that it is exactly CSLib's canonical `PolynomiallyBounded f`. This is only a
 numeric growth condition and makes no computability or running-time claim.
 
-Attribution notice: eth, a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section

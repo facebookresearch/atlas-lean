@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.RelativelyFreeFiniteAbelianNormalKourovka5Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.41 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00700323 (`KOU-5.41`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00700323 (`KOU-5.41`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Free in some variety (relatively free) is `IsRelativelyFree` of the Kourovka 12.31 entry, reused
 here: a generating family every assignment of which extends to an endomorphism of `G`; such a group

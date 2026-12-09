@@ -28,7 +28,8 @@ namespace MathlibExt.NumberTheory.HarmonicBlockOvershootErdosProblem314Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #314, https://www.erdosproblems.com/314 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 41. UnsolvedMath record UM-30006822 (`EP-314`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 41. UnsolvedMath record UM-30006822 (`EP-314`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "How small" is open-ended; the liminf question is stated. As `ε(n) ≥ 0` (not proved here),
 `liminf n² ε(n) = 0` is stated as: for every `δ > 0`, `n² ε(n) < δ` for infinitely many `n` (this

@@ -85,3 +85,7 @@
 - [The ordered Markov property is equivalent to factorization, for every finite value type](ordered-markov-iff-exists-bayes-net-prod.md)
 
 - [Factorization implies the ordered Markov property, for every finite value type](ordered-markov-prod-cpt.md)
+
+- [D-separation is compositional](union-right.md)
+
+- [D-separation is weakly transitive](weak-transitivity.md)

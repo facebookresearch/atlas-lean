@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/HarmonicBlockOvershootErdosProblem314Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac9152cbe7a729328cbd4a28a1564d89b19d71f9cb3d6908eab528d954818f2f", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "550257e062b5e8226ba1dcfc1ddea104518d22cce4d20844606e3b7a6e6a33da"}
+  ]
+}

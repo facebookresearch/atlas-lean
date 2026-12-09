@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f58b26702800b210734db83575b6bcb68987b7f9ac8ce4d566761e011db279fc", "rationale": "Moved `lineAvoidingBlockers` from WantedExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted.lean when `lineAvoidingBlockers_refuted` was proved, preserving its name, definition and namespace."}
+    {"path": "MathlibExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd5091641e6480698b4a545260a3f524c6daec70b24aa4e12abda07b5ba276f0", "rationale": "Moved `lineAvoidingBlockers` from WantedExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted.lean when `lineAvoidingBlockers_refuted` was proved, preserving its name, definition and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }

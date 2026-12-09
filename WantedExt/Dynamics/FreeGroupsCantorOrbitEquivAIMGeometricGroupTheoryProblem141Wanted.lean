@@ -27,7 +27,7 @@ namespace MathlibExt.Dynamics.FreeGroupsCantorOrbitEquivAIMGeometricGroupTheoryP
 /-!
 Source: AimPL: L² invariants for finitely generated groups, Problem 2.3 (K. Medynets),
 http://aimpl.org/l2invariantsgroups/2/. UnsolvedMath record UM-20001632
-(`AIM-GEOMETRIC_GROUP_THEORY-0141`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-GEOMETRIC_GROUP_THEORY-0141`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The question sits in the section on orbit equivalence of measure preserving actions, where free
 groups of different rank are not orbit equivalent (cost), and is read for the free groups `F₂` and

@@ -8,6 +8,10 @@ A search problem $\Pi$ is a relation between inputs $x$ and solutions $y$, and $
 
 Here $C_x:\{0,1\}^n\to\{0,1\}^{n+1}$ is the circuit that the reduction computes from the input $x$. The map $g$ turns any string $y$ outside the image of $C_x$ into a solution of $x$.
 
+## Remarks
+
+The larger class $\mathrm{PEPP}$ of Kleinberg, Korten, Mitropolsky and Papadimitriou is based on the empty pigeonhole principle with a single extra hole.
+
 ## Depends on
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)

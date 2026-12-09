@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-15.92`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-15.92`), CC BY 4.0.
 # Residually alternating quotients of the triangle groups (2, 3, n)
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 15.92 (J. Wiegold).
