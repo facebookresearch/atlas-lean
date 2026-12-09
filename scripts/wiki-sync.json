@@ -39267,7 +39267,7 @@
 "Cslib.Crypto.Protocols.LatticeFolding.ajtaiSuccess": "e675f5dd2ec3c7ba",
 "Cslib.Crypto.Protocols.LatticeFolding.ajtaiVectorNorm": "8eeb613574d393b8",
 "Cslib.Crypto.Protocols.LatticeFolding.constantTerm_exp_and_converse": "a7eb8f40ee49f38c",
-"Cslib.Crypto.Protocols.LatticeFolding.foldingWitnessNormBounds": "2405038644ce480c",
+"Cslib.Crypto.Protocols.LatticeFolding.foldingWitnessNormBounds": "a473babf2dbf6f5d",
 "Cslib.Crypto.Protocols.LatticeFolding.isStrongSamplingSet_iff": "e12fdc2476fb3e75",
 "Cslib.Crypto.Protocols.LatticeFolding.negacyclicConstantTerm": "01cb20de5ca0e069",
 "Cslib.Crypto.Protocols.LatticeFolding.negacyclicExp": "8e0b8f93d20ae9d8",
