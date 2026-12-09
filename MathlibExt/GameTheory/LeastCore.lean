@@ -48,7 +48,7 @@ The declarations keep the names under which `WantedExt` stated `largestExcess` a
 * M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of cooperative
   games*, Mathematical Programming 190 (2021), 135–170, Sections 1 and 2.1 (the published
   version, open access, the version read).
-* C. Li and V. Conitzer, *Cooperative Game Solution Concepts That Maximize Stability under
+* Y. Li and V. Conitzer, *Cooperative Game Solution Concepts That Maximize Stability under
   Noise*, AAAI 2015, 979–985, Definition 1 (the published version, open access, the version
   read).
 -/
@@ -147,7 +147,7 @@ payoff vectors $x$ with $\mu_v(x) \le \mu_v(x^0)$ for the equal split $x^0$.
 
 Source: M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of
 cooperative games*, Mathematical Programming 190 (2021), 135–170, Sections 1 and 2.1 (the
-published version, open access, the version read); C. Li and V. Conitzer, *Cooperative Game
+published version, open access, the version read); Y. Li and V. Conitzer, *Cooperative Game
 Solution Concepts That Maximize Stability under Noise*, AAAI 2015, Definition 1 (the published
 version, open access, the version read). -/
 theorem exists_isMinOn_largestExcess (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player) :
@@ -230,7 +230,7 @@ excess.
 
 Source: M. Benedek, J. Fliege and T.-D. Nguyen, *Finding and verifying the nucleolus of
 cooperative games*, Mathematical Programming 190 (2021), 135–170, Sections 1 and 2.1 (the
-published version, open access, the version read); C. Li and V. Conitzer, *Cooperative Game
+published version, open access, the version read); Y. Li and V. Conitzer, *Cooperative Game
 Solution Concepts That Maximize Stability under Noise*, AAAI 2015, Definition 1 (the published
 version, open access, the version read). -/
 theorem leastCore_linearProgram (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player)
