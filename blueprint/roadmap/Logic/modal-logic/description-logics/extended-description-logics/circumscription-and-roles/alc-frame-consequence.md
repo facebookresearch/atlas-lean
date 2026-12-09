@@ -4,14 +4,12 @@ For a finite set $R$ of role names, let $\mathrm{ALC}^{R}$ consist of the ALC co
 
 For a concept $C\in\mathrm{ALC}^{R}$, write $\mathcal F\models C$ if $C^{\mathcal I}=\Delta^{\mathcal F}$ in every interpretation $\mathcal I$ based on $\mathcal F$. In a pointed frame $(\mathcal F,d)$, where $d\in\Delta^{\mathcal F}$, write $(\mathcal F,d)\models C$ if $d\in C^{\mathcal I}$ in every such interpretation. For $C,D\in\mathrm{ALC}^{R}$, write $C\models_{\mathrm{fr}}D$ if for every $R$-frame $\mathcal F$, $\mathcal F\models C$ implies $\mathcal F\models D$. This compares frame validities, each of which independently quantifies over interpretations of concept names; it is not the implication $C^{\mathcal I}\subseteq D^{\mathcal I}$ in each interpretation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Concept](../../../alc-description-logic/concept.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
