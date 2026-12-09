@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.HuxleyMomentEquations
+import Domains.Biology.Physiology.HuxleyMomentEquations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -17,8 +17,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Tests of the Huxley moment equations
 
-The example in `DomainsTest.Biology.HuxleyMomentEquations` uses velocity `2`, zero binding
-and unbinding rate `3`. It derives total-moment decay at order zero and combines orders zero
+The example in `DomainsTest.Biology.Physiology.HuxleyMomentEquations` uses velocity `2`, zero
+binding and unbinding rate `3`. It derives total-moment decay at order zero and combines orders zero
 and one to show that the centroid has velocity `-2` when the total moment is nonzero.
 It assumes time and spatial differentiability, the kinetic equation, integrability of both
 moments and their weighted time and spatial derivatives, derivative interchange for both
@@ -34,7 +34,7 @@ of muscular contraction", Mathematical Biosciences 329 (2020), 108455,
 https://doi.org/10.1016/j.mbs.2020.108455, p. 2, §2.1 equation (1) and §2.2 equations (2)–(4).
 -/
 
-namespace DomainsTest.Biology.HuxleyMomentEquations
+namespace DomainsTest.Biology.Physiology.HuxleyMomentEquations
 
 open MeasureTheory Filter Topology Domains.Biology.Physiology.HuxleyMoments
   WantedExt.Biology.HuxleyMomentEquationsWanted
@@ -97,4 +97,4 @@ example (n : ℝ → ℝ → ℝ) (t : ℝ)
   field_simp
   ring
 
-end DomainsTest.Biology.HuxleyMomentEquations
+end DomainsTest.Biology.Physiology.HuxleyMomentEquations
