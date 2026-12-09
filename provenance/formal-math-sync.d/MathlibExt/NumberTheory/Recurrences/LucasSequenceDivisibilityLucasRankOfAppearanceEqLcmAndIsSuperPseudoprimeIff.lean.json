@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceDivisibilityLucasRankOfAppearanceEqLcmAndIsSuperPseudoprimeIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a4e7de88f4dcab02658be6436d8c4ad6c34c8d59df2ff2e00624afdc194889f", "rationale": "Moved `IsSuperPseudoprime` from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean when `lucasRankOfAppearance_eq_lcm_and_isSuperPseudoprime_iff` was proved, preserving their names, definitions and statements."}
+  ]
+}
