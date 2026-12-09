@@ -3,7 +3,7 @@
 A **distribution-moment approximation** closes the
 [moment equations of the Huxley crossbridge model](moment-equations-of-the-huxley-crossbridge-model.md) by assuming a form
 for the bond distribution in terms of its first moments. In the **uniform** approximation, $n(\cdot, t)$ is taken to be
-uniform with the same first three moments. With $M_0 > 0$ and $M_0 M_2 > M_1^2$, set
+uniform. With $M_0 > 0$ and $M_0 M_2 > M_1^2$, set
 
 $$x_0 = \frac{M_1}{M_0}, \qquad \Delta = \frac{\sqrt{3}}{M_0} \sqrt{M_0 M_2 - M_1^2}, \qquad n(x, t) = \begin{cases} \dfrac{M_0^2}{2 \sqrt{3} \sqrt{M_0 M_2 - M_1^2}}, & x \in [x_0 - \Delta, x_0 + \Delta], \\ 0, & \text{otherwise}, \end{cases}$$
 
