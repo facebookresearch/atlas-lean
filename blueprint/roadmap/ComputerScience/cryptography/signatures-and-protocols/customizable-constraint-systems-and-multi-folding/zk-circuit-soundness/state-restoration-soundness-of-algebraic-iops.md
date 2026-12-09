@@ -21,10 +21,6 @@ $$
 
 against any adversary making at most $Q$ queries to $H$ (avoiding the exponential $Q^\mu$ rewinding loss of naive forking analyses on $\mu$-round protocols; when $Q$ counts both prover and verifier oracle queries, the bound reads $Q \varepsilon_{\mathrm{rbr}}$). In the IOP setting, the analogous state-restoration soundness framework of Ben-Sasson–Chiesa–Spooner (2016) similarly controls non-interactive soundness linearly in the query budget.
 
-## Proof sketch
-
-Every accepting proof for $x \notin L$ begins at the doomed empty transcript $\tau_0 = (x)$ and ends at an alive complete transcript $\tau_\mu$ (since doomed full transcripts are rejected). Therefore, along the chain of prefixes $\tau_0, \tau_1, \dots, \tau_\mu$ of any forged proof, there must be at least one transition index $i \in \{1, \dots, \mu\}$ where $\tau_{i-1}$ is doomed and $(\tau_{i-1}, a_i, H(\mathrm{dom}, \mathrm{vk}, x, a_1, \dots, a_i))$ is alive. Because the strong Fiat–Shamir transcript binds the full prefix $(x, a_1, \dots, a_i)$, each random-oracle query fixes a unique $(\tau_{i-1}, a_i)$ before its uniform answer $r_i$ is sampled, flipping a doomed state to alive with probability at most $\varepsilon_{\mathrm{rbr}}$. The adversary makes at most $Q$ oracle queries and the verifier evaluates $H$ on at most $\mu$ unqueried round prefixes during verification, so a union bound over all at most $Q + \mu$ distinct oracle evaluations yields total forgery probability at most $(Q + \mu) \varepsilon_{\mathrm{rbr}}$.
-
 ## Depends on
 
 - [Algebraic Fiat–Shamir transcript model for multi-round proof systems](fiat-shamir-transcript-algebraic-soundness.md)
