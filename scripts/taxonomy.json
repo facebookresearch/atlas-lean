@@ -26389,6 +26389,7 @@
   "WantedExt/Biology/PairwiseHomoplasyWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Phylogenetic network identifiability, recombination tests, and tree-space geometry", "folder": "phylogenetic-network-identifiability-and-geometry"},
   "WantedExt/Biology/ParametricNeuralTuningWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
   "WantedExt/Biology/ParasiteClearanceHalfLifeWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
+  "WantedExt/Biology/PartialTreatmentCompetitiveExclusionWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Coexistence of drug-sensitive and resistant strains"},
   "WantedExt/Biology/PartiallySampledTransmissionTreeLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/StatisticalGenetics/BernsteinABOWanted": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
   "WantedExt/Biology/StatisticalGenetics/CaseOnlyInteractionWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
