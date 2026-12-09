@@ -197047,6 +197047,7 @@
 "WantedExt.Economics.CapitalResourceDirectedTechnicalChangeWanted.resourceProgress": "6089a32a376dfb46",
 "WantedExt.Economics.CapitalResourceDirectedTechnicalChangeWanted.varietyAggregate": "974d8200b6b51877",
 "WantedExt.Economics.ComonotonicImprovement.comonotonicImprovement": "1c89aeaf8534c34a",
+"WantedExt.Economics.EfficientRoundaboutEconomyWanted.efficientRoundaboutEconomy_tfp": "8ef7847cfe1e9a03",
 "WantedExt.Economics.FlowUtilitySingleCrossingWanted.flowUtility_optimalAction_increasing_singleCrossing": "df97546375fcb793",
 "WantedExt.Economics.InstrumentValidityWanted.iv_validity": "dff319ad1630cc6a",
 "WantedExt.Economics.LogWealthWanted.gamma": "466251598825f350",
