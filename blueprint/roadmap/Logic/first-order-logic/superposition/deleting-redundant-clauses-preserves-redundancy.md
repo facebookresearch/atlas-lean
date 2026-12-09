@@ -1,6 +1,6 @@
 # Deleting redundant clauses preserves redundancy
 
-Let $N$ and $D$ be clause sets. If every member of $D$ is redundant with respect to $N$, then every clause redundant with respect to $N$ is redundant with respect to $N\setminus D$. The hypothesis concerns the removed clauses themselves; it is not enough that their removal preserve satisfiability of $N$.
+Let $N$ and $D$ be clause sets. If every member of $D$ is redundant with respect to $N$, then every clause redundant with respect to $N$ is redundant with respect to $N\setminus D$. The hypothesis concerns the removed clauses themselves.
 
 ## Proof sketch
 
