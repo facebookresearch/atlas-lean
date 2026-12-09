@@ -44,28 +44,28 @@ noncomputable def capturedQueries {S w : Nat} {Q A : Type u} [Fintype Q]
   classical
   exact Finset.univ.filter fun q => (programs q).probedAddresses memory ⊆ C
 
-/-- **Cell-sampling lemma.** Fix an actual input `d` to a static cell-probe structure with
-`S` cells and at most `t` read/write occurrences per query, and a finite query type `Q`.
-For `2 * t ≤ Δ ≤ S`, sampling uniformly among all sets of exactly `Δ` addresses captures
-each query with probability at least `((Δ - t) / S) ^ t ≥ (Δ / (2 * S)) ^ t`.
-Some such set captures at least `|Q| * (Δ / (2 * S)) ^ t` queries, and each captured query
-returns `f (d, q)` on every initial memory agreeing with the actual memory on that set.
+/-- **A fixed-size cell sample captures many queries of a static data structure.**
+Let $f(d,q)$ be the required answer to query $q$ on input $d$. The structure has $S$ cells of
+$w$ bits, with $S\le 2^w$, and answers every query in a finite set $Q$ using at most $t$ read or
+write probes, counting repeats. Fix an input $d$ and suppose $2t\le\Delta\le S$.
 
-`Program.probedAddresses` is the finite set of distinct addresses read or written during
-the actual execution: it follows adaptive read branches and updates memory after writes.
-Repeated probes appear once in this set, but every occurrence counts toward `t` in
-`Program.run`. `cellSampleProbability` is the ratio of the number of `Δ`-address sets
-containing this set to the total number of `Δ`-address sets. `capturedQueries` is the finite
-set of queries whose actual execution addresses all lie in the sampled set. Agreement on
-its initial contents explicitly expresses that its addresses and contents determine answers.
+Choose $C$ uniformly among the sets of exactly $\Delta$ addresses. A query is captured if all
+addresses probed on the preprocessed memory for $d$ lie in $C$. Each fixed query is captured with
+probability at least $((\Delta-t)/S)^t$, which is at least $(\Delta/(2S))^t$. Some such $C$
+captures at least $|Q|(\Delta/(2S))^t$ queries. Each captured query $q$ returns $f(d,q)$ on every
+initial memory agreeing with the preprocessed memory on $C$.
 
-All ratios and cardinality bounds are real. Division by zero is zero and a zeroth power
-is one; thus empty memory (`S = Δ = t = 0`), zero probes, zero-width words, and an empty
-query type are allowed.
+`Program.probedAddresses` follows adaptive reads and updates memory after writes. It counts each
+address once; `Program.run` counts every probe. `cellSampleProbability` is the fraction of the
+samples containing all the probed addresses, and `capturedQueries` is the set of captured queries.
+The bounds use real arithmetic, with division by zero equal to zero and zeroth powers equal to one.
+Empty memory ($S=\Delta=t=0$), zero probes, zero-width words and an empty query set are allowed.
 
-Sources: R. Panigrahy, K. Talwar, and U. Wieder, "Lower Bounds on Near Neighbor Search via
-Metric Expansion", FOCS (2010), arXiv:1005.0418; K. G. Larsen, "Higher Cell Probe Lower
-Bounds for Evaluating Polynomials", FOCS (2012). -/
+Source: R. Panigrahy, K. Talwar and U. Wieder, "Lower Bounds on Near Neighbor Search via Metric
+Expansion", FOCS 2010, arXiv:1005.0418v1, §2.1, proof of Theorem 2.1 (cell-sampling method).
+
+Source: K. G. Larsen, "Higher Cell Probe Lower Bounds for Evaluating Polynomials", FOCS 2012
+(background on cell-probe lower bounds). -/
 theorem_wanted cellSampling {D Q A : Type u} [Fintype Q] (f : D × Q → A)
     (S w t Δ : Nat) (dataStructure : staticCellProbeStructure D Q A f S w t) (d : D)
     (hΔ_lower : 2 * t ≤ Δ) (hΔ_upper : Δ ≤ S) :
