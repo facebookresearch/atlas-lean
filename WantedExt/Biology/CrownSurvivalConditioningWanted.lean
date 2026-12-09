@@ -33,10 +33,11 @@ def AugmentedTree.Valid {Regime : Type*} : AugmentedTree Regime → ℝ → Prop
   | .speciation a left right, t =>
       0 ≤ a ∧ a ≤ t ∧ left.Valid a ∧ right.Valid a
 
-/-- Branchwise likelihood assembled from unit-terminal backward solutions `B i a t`,
-from younger age `a` to older age `t`. Tips have likelihood `1` (complete sampling),
-shifts pass the boundary likelihood to the new regime, and speciations multiply the
-two daughter likelihoods by the birth rate of the parent regime. -/
+/-- **Augmented tree likelihood.** Branchwise likelihood assembled from a supplied function `B i a
+t`, in the wanted statement a unit-terminal backward solution, from younger age `a` to older age
+`t`. Tips have likelihood `1` (complete sampling), shifts pass the boundary likelihood to the
+new regime, and speciations multiply the two daughter likelihoods by the birth rate of the
+parent regime. -/
 noncomputable def AugmentedTree.likelihood {Regime : Type*} (birth : Regime → ℝ≥0)
     (B : Regime → ℝ → ℝ → ℝ) : AugmentedTree Regime → Regime → ℝ → ℝ
   | .tip, i, t => B i 0 t
@@ -54,13 +55,17 @@ structure CrownHistory (Regime : Type*) where
 def CrownHistory.Valid {Regime : Type*} (h : CrownHistory Regime) : Prop :=
   0 ≤ h.crownAge ∧ h.left.Valid h.crownAge ∧ h.right.Valid h.crownAge
 
-/-- Unconditioned likelihood, including the speciation factor at the crown node. -/
+/-- **Crown history likelihood.** Unconditioned likelihood, including the speciation factor at the
+crown node. -/
 noncomputable def CrownHistory.likelihood {Regime : Type*} (birth : Regime → ℝ≥0)
     (B : Regime → ℝ → ℝ → ℝ) (h : CrownHistory Regime) : ℝ :=
   birth h.rootRegime * h.left.likelihood birth B h.rootRegime h.crownAge *
     h.right.likelihood birth B h.rootRegime h.crownAge
 
-/-- The survival divisor with background rates and shift law fixed. -/
+/-- The survival divisor of a crown history, `(1 - E_R(t₀))²`: `E_R(t₀)` is the probability
+that a lineage started in the root regime at the crown age leaves no sampled descendant under
+complete sampling (`f = 1`), with the rates, the background shift rate and the shift law
+fixed. -/
 noncomputable def survivalDivisor {Regime : Type*} [MeasurableSpace Regime]
     (ν : Measure Regime) (birth death : Regime → ℝ≥0) (η : ℝ≥0)
     (h : CrownHistory Regime) : ℝ :=
@@ -117,33 +122,33 @@ noncomputable def forcedShiftCrownSurvival {Regime : Type*} [MeasurableSpace Reg
 def singleShiftHistory {Regime : Type*} (i j : Regime) (t a : ℝ) : CrownHistory Regime :=
   ⟨i, t, .shift a j .tip, .tip⟩
 
-/-- **Crown-survival conditioning of a rate-shift likelihood.** Conditioning on survival
-of both crown lineages divides the branchwise likelihood, including speciation factors,
-by `(1 - E_R(t₀))²`. Every valid augmentation with the same root regime and crown age
-receives the same positive correction whenever `1 - E_R(t₀) > 0`.
+/-- **Crown-survival conditioning of a rate-shift likelihood.** The MEA scheme (the source's
+Equation (3)) divides the branchwise likelihood, including speciation factors, by `(1 -
+E_R(t₀))²`, computed from the root regime, the background shift rate and the shift law, not from
+the shifts placed on the history. Every valid augmentation with the same root regime and crown
+age gets the same positive divisor whenever `1 - E_R(t₀) > 0`.
 
-The correction also applies to a history with a shift to a regime with high extinction on
-one crown lineage. For a precise sufficient case, assume no background shifts, equal birth
-rates in the root and shifted regimes, a strictly larger death rate in the shifted regime,
-and `0 < a < t₀`. The forced shift follows the first daughter at each earlier birth, leaving
-side daughters unshifted. Its survival probability is defined by the branching noise, is
-strictly below `1 - E_R(t₀)`, and gives a strictly smaller probability of both crown lineages
-surviving than the unchanged divisor. Almost-sure resolution of the forced construction
-is included in this comparison, rather than assuming the survival inequality.
+The divisor ignores the augmentation, even for a history with a shift to a regime with high
+extinction on one crown lineage. For a precise sufficient case, assume no background shifts, equal
+birth rates in the root and shifted regimes, a strictly larger death rate in the shifted regime, and
+`0 < a < t₀`. The forced shift follows the first daughter at each earlier birth, leaving side
+daughters unshifted. Its survival probability is defined by the branching noise, is strictly below
+`1 - E_R(t₀)`, and gives a strictly smaller probability of both crown lineages surviving than the
+unchanged divisor. Almost-sure resolution of the forced construction is included in this comparison,
+rather than assuming the survival inequality.
 
-Complete sampling identifies the prerequisite's no-sampled-descendant probability with
-extinction. Regime law, rates, and background shift rate are fixed; rates are measurable
-and the ordinary construction resolves almost surely at finite horizons. `B i a` is a
-nonnegative unit-terminal backward solution, supplied without assuming the deferred
-`backward_equations`; multiplying by the younger boundary likelihood gives a branch's `D`.
-The normalization is required on valid histories with positive reference survival.
+Complete sampling identifies the prerequisite's no-sampled-descendant probability with extinction.
+Regime law, rates, and background shift rate are fixed; rates are measurable and the ordinary
+construction resolves almost surely at finite horizons. `B i a` is a nonnegative unit-terminal
+backward solution; multiplying by the younger boundary likelihood gives a branch's `D`. The
+normalization is required on valid histories with positive reference survival.
 
-Sources: D. L. Rabosky, J. S. Mitchell and J. Chang, "Is BAMM flawed? Theoretical and
-practical concerns in the analysis of multi-rate diversification models", Systematic
-Biology (2017), https://doi.org/10.1093/sysbio/syx037, section "Likelihoods of Rate-Shift
-Models", equations (1)–(3), Table 2; S. Nee, R. M. May and P. H. Harvey,
-"The reconstructed evolutionary process", Philosophical Transactions of the Royal
-Society B (1994). -/
+Sources: D. L. Rabosky, J. S. Mitchell and J. Chang, "Is BAMM flawed? Theoretical and practical
+concerns in the analysis of multi-rate diversification models", Systematic Biology (2017),
+https://doi.org/10.1093/sysbio/syx037, section "Likelihoods of Rate-Shift Models", subsection
+"Likelihood of Rate Shifts under MEA", equations (1)–(3), Table 2; S. Nee, R. M. May and P. H.
+Harvey, "The reconstructed evolutionary process", Philosophical Transactions of the Royal Society B
+(1994). -/
 public def_wanted crown_survival_conditioning {Regime : Type*} [MeasurableSpace Regime]
     (ν : Measure Regime) [IsProbabilityMeasure ν] (birth death : Regime → ℝ≥0) (η : ℝ≥0)
     (hbirth : Measurable birth) (hdeath : Measurable death)

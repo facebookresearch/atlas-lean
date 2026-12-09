@@ -100,8 +100,8 @@ theorem measureReal_lt_sup'_sub_two_mul_le [IsFiniteMeasure μ] {ι : Type*} [Fi
     _ = Fintype.card ι * η := by rw [sum_const, card_univ, nsmul_eq_mul]
 
 -- Hoeffding's inequality for the empirical frequency of `t` independent runs of a test that each
--- accept with probability `p`: the one-sided bounds for the acceptance indicators bound its upper
--- and its lower tail.
+-- accept with probability `p`: the two-sided bound for the acceptance indicators bounds both of
+-- its tails.
 theorem measureReal_lt_abs_card_div_sub_le [IsProbabilityMeasure μ] {t : ℕ}
     {X : Fin t → Ω → Bool} {p ε : ℝ} (hmeas : ∀ j, Measurable (X j)) (hind : iIndepFun X μ)
     (hp : ∀ j, μ.real {ω | X j ω} = p) (hε : 0 ≤ ε) :
@@ -132,36 +132,16 @@ theorem measureReal_lt_abs_card_div_sub_le [IsProbabilityMeasure μ] {t : ℕ}
   have hmeanavg : (1 / (t : ℝ)) * ∑ j : Fin t, ∫ ω, g (X j ω) ∂μ = p := by
     simp only [hmean, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
-  have hup : μ.real {ω | ε ≤ (#{j | X j ω} : ℝ) / t - p} ≤ exp (-2 * t * ε ^ 2) := by
-    have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_ge_le hZind hZmeas
-      hZrange hε
-    have e : {ω | ε ≤ (#{j | X j ω} : ℝ) / t - p} = {ω | ε ≤ (1 / (t : ℝ)) * ∑ j, g (X j ω) -
-        (1 / (t : ℝ)) * ∑ j, ∫ ω, g (X j ω) ∂μ} := by
-      ext ω
-      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, havg, hmeanavg]
-    rw [e]
-    exact h.trans_eq (by congr 1; ring)
-  have hlow : μ.real {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t} ≤ exp (-2 * t * ε ^ 2) := by
-    have h := MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le hZind hZmeas
-      hZrange hε
-    have e : {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t} = {ω | (1 / (t : ℝ)) * ∑ j, g (X j ω) -
-        (1 / (t : ℝ)) * ∑ j, ∫ ω, g (X j ω) ∂μ ≤ -ε} := by
-      ext ω
-      rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, havg, hmeanavg]
-      constructor <;> intro h <;> linarith
-    rw [e]
-    exact h.trans_eq (by congr 1; ring)
   calc μ.real {ω | ε < |(#{j | X j ω} : ℝ) / t - p|}
-      ≤ μ.real ({ω | ε ≤ (#{j | X j ω} : ℝ) / t - p} ∪ {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t}) := by
+      ≤ μ.real {ω | ε ≤ |(1 / (t : ℝ)) * ∑ j, g (X j ω) -
+          (1 / (t : ℝ)) * ∑ j, ∫ ω, g (X j ω) ∂μ|} := by
         refine measureReal_mono fun ω hω => ?_
-        simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
-        rcases lt_abs.1 hω with h | h
-        · exact Or.inl h.le
-        · exact Or.inr (by linarith)
-    _ ≤ μ.real {ω | ε ≤ (#{j | X j ω} : ℝ) / t - p} +
-          μ.real {ω | ε ≤ p - (#{j | X j ω} : ℝ) / t} := measureReal_union_le _ _
-    _ ≤ exp (-2 * t * ε ^ 2) + exp (-2 * t * ε ^ 2) := add_le_add hup hlow
-    _ = 2 * exp (-2 * t * ε ^ 2) := by ring
+        rw [Set.mem_ofPred_eq, havg, hmeanavg]
+        exact hω.le
+    _ ≤ 2 * exp (-2 * t * ε ^ 2 / (1 - 0) ^ 2) :=
+        MathlibExt.Probability.HoeffdingBounded.measureReal_abs_avg_sub_ge_le hZind hZmeas
+          hZrange hε
+    _ = 2 * exp (-2 * t * ε ^ 2) := by norm_num
 
 /-- **Selecting the best candidate by repeated trials.** Let `m > 0` candidates `i : Fin m` each
 be tested `t` times on a probability space `(Ω, μ)`, where `accept i j ω` says whether the `j`-th
