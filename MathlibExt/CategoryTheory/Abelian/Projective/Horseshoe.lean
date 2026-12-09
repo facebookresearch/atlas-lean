@@ -26,6 +26,12 @@ The middle differential has the two endpoint differentials on the
 diagonal, zero component from `P₁,n+1` to `P₃,n`, and a cross
 component from `P₃,n+1` to `P₁,n`. Only the supplied endpoint
 resolutions are needed for this construction.
+
+## Mathematical reference
+
+C. A. Weibel, *An Introduction to Homological Algebra*, Cambridge University
+Press, 1994: the horseshoe lemma and projective resolutions. The construction
+uses Mathlib's projective factorization and exact-sequence lifting APIs.
 -/
 
 @[expose] public section
@@ -553,8 +559,9 @@ namespace HorseshoeData
 /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and
 `P₁,P₃` projective resolutions of its endpoints. For horseshoe data `H` with middle resolution
 `P₂`, an endpoint coordinate specification identifies each
-`P₂,n` with `P₁,n ⊞ P₃,n`, identifies `i,p` with the left inclusion
-and right projection, and gives the endpoint block differential. -/
+`P₂,n` with `P₁,n ⊞ P₃,n` and identifies `i,p` with the left inclusion
+and right projection. The endpoint block differential then follows
+from the chain-map equations by `Spec.middle_d`. -/
 structure Spec (H : HorseshoeData hS P₁ P₃) where
   /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and
 `P₁,P₃` projective resolutions of its endpoints. For horseshoe data `H` with middle resolution
@@ -572,19 +579,98 @@ map `i_n : P₁,n → P₂,n` the left biproduct inclusion. -/
 `P₂`, the endpoint coordinate specification makes the degree-`n`
 map `p_n : P₂,n → P₃,n` the right biproduct projection. -/
   p_f (n : ℕ) : (middleXIso n).inv ≫ H.p.f n = biprod.snd
-  /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and
-`P₁,P₃` projective resolutions of its endpoints. For horseshoe data `H` with middle resolution
-`P₂`, the endpoint coordinate specification gives differential
-diagonals `d_P₁,d_P₃`, zero component `P₁,n+1 → P₃,n`, and the
-cross component `P₃,n+1 → P₁,n` extracted from the middle differential. -/
-  middle_d (n : ℕ) :
-    (middleXIso (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
-        (middleXIso n).hom =
+
+/-- Every horseshoe has endpoint coordinates: each degree row is short exact
+with projective right term, so its native splitting identifies the middle
+term with the endpoint biproduct. Coordinates are earned from these data. -/
+noncomputable def spec (H : HorseshoeData hS P₁ P₃) : H.Spec := by
+  let R (n : ℕ) : ShortComplex C :=
+    ShortComplex.mk (H.i.f n) (H.p.f n) (by
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n)
+  let s (n : ℕ) : (R n).Splitting := by
+    have hR : (R n).ShortExact := by
+      simpa only [R, ShortComplex.map, HomologicalComplex.eval] using
+        H.shortExact.map_of_exact (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
+    have : Projective (R n).X₃ := by
+      change Projective (P₃.complex.X n)
+      infer_instance
+    exact hR.splittingOfProjective
+  refine
+    { middleXIso := fun n => (s n).isoBinaryBiproduct
+      i_f := ?_
+      p_f := ?_ }
+  · intro n
+    change H.i.f n ≫ biprod.lift (s n).r (H.p.f n) = biprod.inl
+    apply biprod.hom_ext
+    · simpa only [R, Category.assoc, biprod.lift_fst, biprod.inl_fst] using (s n).f_r
+    · simpa only [R, Category.assoc, biprod.lift_snd, biprod.inl_snd,
+        HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n
+  · intro n
+    change biprod.desc (H.i.f n) (s n).s ≫ H.p.f n = biprod.snd
+    apply biprod.hom_ext'
+    · simpa only [R, ← Category.assoc, biprod.inl_desc, biprod.inl_snd,
+        HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n
+    · simpa only [R, ← Category.assoc, biprod.inr_desc, biprod.inr_snd] using (s n).s_g
+
+/-- Endpoint coordinates exist for any horseshoe with its stated projective
+endpoint resolutions and short exact row. -/
+theorem nonempty_spec (H : HorseshoeData hS P₁ P₃) : Nonempty H.Spec := ⟨H.spec⟩
+
+namespace Spec
+
+variable {hS P₁ P₃}
+
+/-- In any endpoint coordinates, the middle differential has the two
+endpoint differentials on its diagonal and zero left-to-right corner.
+The remaining corner is extracted from the actual middle differential.
+This formula follows from the two chain-map squares. -/
+theorem middle_d {H : HorseshoeData hS P₁ P₃} (sH : H.Spec) (n : ℕ) :
+    (sH.middleXIso (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+        (sH.middleXIso n).hom =
       Biprod.ofComponents (P₁.complex.d (n + 1) n) 0
         (biprod.inr ≫
-          ((middleXIso (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
-            (middleXIso n).hom) ≫ biprod.fst)
-        (P₃.complex.d (n + 1) n)
+          ((sH.middleXIso (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+            (sH.middleXIso n).hom) ≫ biprod.fst)
+        (P₃.complex.d (n + 1) n) := by
+  let M := (sH.middleXIso (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+    (sH.middleXIso n).hom
+  have hrow : biprod.inl ≫ M = P₁.complex.d (n + 1) n ≫ biprod.inl := by
+    calc
+      _ = H.i.f (n + 1) ≫ H.middle.complex.d (n + 1) n ≫
+          (sH.middleXIso n).hom := by
+        rw [← sH.i_f (n + 1)]
+        simp only [M, Category.assoc, Iso.hom_inv_id_assoc]
+      _ = P₁.complex.d (n + 1) n ≫ H.i.f n ≫ (sH.middleXIso n).hom := by
+        rw [← Category.assoc, H.i.comm, Category.assoc]
+      _ = _ := by rw [sH.i_f n]
+  have hcolumn : M ≫ biprod.snd = biprod.snd ≫ P₃.complex.d (n + 1) n := by
+    have hp : (sH.middleXIso n).hom ≫ biprod.snd = H.p.f n := by
+      rw [← sH.p_f n, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+    calc
+      _ = (sH.middleXIso (n + 1)).inv ≫ H.middle.complex.d (n + 1) n ≫
+          H.p.f n := by simp only [M, Category.assoc, hp]
+      _ = (sH.middleXIso (n + 1)).inv ≫ H.p.f (n + 1) ≫
+          P₃.complex.d (n + 1) n := by rw [← H.p.comm]
+      _ = _ := by rw [← Category.assoc, sH.p_f (n + 1)]
+  have e11 : P₁.complex.d (n + 1) n = biprod.inl ≫ M ≫ biprod.fst := by
+    simpa only [Category.assoc, biprod.inl_fst, Category.comp_id] using
+      (congrArg (fun k => k ≫ biprod.fst) hrow).symm
+  have e12 : (0 : P₁.complex.X (n + 1) ⟶ P₃.complex.X n) =
+      biprod.inl ≫ M ≫ biprod.snd := by
+    simpa only [Category.assoc, biprod.inl_snd, comp_zero] using
+      (congrArg (fun k => k ≫ biprod.snd) hrow).symm
+  have e22 : P₃.complex.d (n + 1) n = biprod.inr ≫ M ≫ biprod.snd := by
+    simpa only [← Category.assoc, biprod.inr_snd, Category.id_comp] using
+      (congrArg (fun k => biprod.inr ≫ k) hcolumn).symm
+  change M = Biprod.ofComponents (P₁.complex.d (n + 1) n) 0
+    (biprod.inr ≫ M ≫ biprod.fst) (P₃.complex.d (n + 1) n)
+  rw [e11, e12, e22]
+  exact (Biprod.ofComponents_eq M).symm
+
+end Spec
 
 end HorseshoeData
 
@@ -607,17 +693,13 @@ theorem horseshoe_spec_nonempty :
   refine
     { middleXIso := fun _ => Iso.refl _
       i_f := ?_
-      p_f := ?_
-      middle_d := ?_ }
+      p_f := ?_ }
   · intro n
     simp only [Iso.refl_hom]
     exact Category.comp_id _
   · intro n
     simp only [Iso.refl_inv]
     exact Category.id_comp _
-  · intro n
-    simp [H, horseshoeMiddleResolution, horseshoeMiddleComplex,
-      horseshoeMiddleDifferential]
 
 /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and
 `P₁,P₃` projective resolutions of its endpoints. The projective horseshoe construction chooses
@@ -638,8 +720,7 @@ noncomputable def horseshoe_spec : (horseshoe hS P₁ P₃).Spec :=
 /-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and
 `P₁,P₃` projective resolutions of its endpoints. The degree-`n` term of the constructed middle
 resolution
-has a chosen isomorphism with `P₁,n ⊞ P₃,n`, compatible with the
-endpoint inclusion and projection. -/
+is canonically isomorphic to `P₁,n ⊞ P₃,n`. -/
 noncomputable def horseshoe_middle_X_iso (n : ℕ) :
     (horseshoe hS P₁ P₃).middle.complex.X n ≅
       P₁.complex.X n ⊞ P₃.complex.X n :=
