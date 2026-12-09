@@ -50,7 +50,7 @@ structure LocalDecodingPredicates (Γ : Type*) (k n : ℕ) where
   locallyDecodable : Prop
   smoothDecoder : OracleDecoder Γ k n → Prop
 
-/-- A fixed identification of the Hadamard code's `2^k` positions with binary vectors. -/
+/-- A fixed identification of the Hadamard code's $2^k$ positions with binary vectors. -/
 noncomputable def hadamardPositionsEquiv (k : ℕ) :
     Fin (2 ^ k) ≃ (Fin k → ZMod 2) :=
   (Fintype.equivFinOfCardEq (Hadamard.card_positions k)).symm
@@ -81,7 +81,8 @@ success lower bound is represented by zero through `ENNReal.ofReal`.
 
 Sources: J. Katz and L. Trevisan, "On the Efficiency of Local Decoding Procedures for
 Error-Correcting Codes", STOC 2000; S. Yekhanin, "Locally Decodable Codes", Foundations and
-Trends in Theoretical Computer Science 6(3), 2012. -/
+Trends in Theoretical Computer Science 6(3), 2012. Katz and Trevisan's Definition 2 bounds the
+probability that a position is read, not its expected number of reads on every oracle word. -/
 def_wanted locallyDecodableCode {Γ : Type*} [Fintype Γ] [Nonempty Γ] [DecidableEq Γ]
     (k n q : ℕ) (hn : 0 < n) (δ c ε : ℝ)
     (hδ : δ ∈ Set.Icc 0 1) (hc : 0 ≤ c) (hε : ε ≤ 1 / 2)
