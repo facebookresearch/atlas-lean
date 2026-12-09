@@ -31555,6 +31555,7 @@
   "WantedExt/GroupTheory/StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49Wanted": {"to": "GroupTheory/orderable-groups", "title": "Strictly isolated subgroups and invariant orders"},
   "WantedExt/GroupTheory/StronglyThreeEmbeddedCentreKourovka6Problem42Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Strongly p-embedded subgroups"},
   "WantedExt/GroupTheory/SubdirectQuotientNilpotencyClassKourovka7Problem8Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Criteria for nilpotency"},
+  "WantedExt/GroupTheory/SubgroupGrowthWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Growth types and exponential growth"},
   "WantedExt/GroupTheory/SubnormalInFactorizedGroupKourovka9Problem64Wanted": {"to": "GroupTheory/factorized-groups", "title": "Subnormal subgroups of factorized groups"},
   "WantedExt/GroupTheory/SumOfElementOrdersNormalQuotientWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "WantedExt/GroupTheory/SupersolubleOddOrderInnerAutomorphismsKourovka6Problem20Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Groups with only inner automorphisms"},

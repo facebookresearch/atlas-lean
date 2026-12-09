@@ -120368,6 +120368,7 @@
 "MathlibExt.GroupTheory.SubdegreeFiniteDistinguishingSetKourovka19Problem89Wanted.closedSubdegreeFiniteDistinguishingSet_holds": "495ec1516c027167",
 "MathlibExt.GroupTheory.SubdirectQuotientNilpotencyClassKourovka7Problem8Wanted.subdirectQuotientClassUnbounded": "3f4637829f80e067",
 "MathlibExt.GroupTheory.SubdirectQuotientNilpotencyClassKourovka7Problem8Wanted.subdirectQuotientClassUnbounded_holds": "44f0e6937333f628",
+"MathlibExt.GroupTheory.SubgroupGrowthWanted.growth_quasiDominated_of_subgroup": "77769a20018078a2",
 "MathlibExt.GroupTheory.SubnormalInFactorizedGroupKourovka9Problem64Wanted.subnormalInBothFactorsSubnormal": "10c079878d5f97b1",
 "MathlibExt.GroupTheory.SubnormalInFactorizedGroupKourovka9Problem64Wanted.subnormalInBothFactorsSubnormal_refuted": "b6d98978b0998a31",
 "MathlibExt.GroupTheory.SubsetFactorizationCounterexamplesKourovka19Problem35Wanted.HasSubsetFactorization": "93ef5992c4e4eca2",
