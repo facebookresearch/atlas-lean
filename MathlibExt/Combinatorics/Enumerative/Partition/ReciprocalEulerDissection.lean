@@ -198,7 +198,7 @@ open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
 
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
+-- A complex function represented by an integer power series on the punctured unit disk.
 public def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
   ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
 
