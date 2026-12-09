@@ -18,6 +18,8 @@ $$I_n(a,z_f)=a\vartheta_n-\frac{n_c}{n}\ln M_c(q_n\vartheta_n)-\frac{n_v}{n}\ln 
 
 Activation must be rare, so its probability is a large deviation event. Cramér's theorem alone leaves a multiplicative error $e^{o(n)}$ that is too coarse to compare activation curves. For that reason, the proof uses the Chaganty–Sethuraman sharp large deviation theorem for independent, non-identically distributed sums, which is a Bahadur–Rao type expansion. Its conditions reduce to bounded log moment generating functions near the origin, a non-degenerate variance and decay of the characteristic function away from the tilting point. These conditions hold under the non-lattice and finite-moment assumptions.
 
+The hypothesis $\Lambda'(0)<a<\sup_\vartheta\Lambda'(\vartheta)$ corrects the source's Theorem 5, whose hypotheses ($an>\mathbb E[G_n(z_f)]$ and $a<\sup_\vartheta\Psi_n'(\vartheta)$ for each $n$) give only $\Lambda'(0)\le a$ in the limit. At $a=\Lambda'(0)$ with $\mathbb E[G_n(z_f)]/n-a=O(1/n)$, the tilting points satisfy $\vartheta_n=O(1/n)$, so Chaganty–Sethuraman's condition $\vartheta_n\sqrt n\to\infty$ fails. The source's proof takes the limit $C$ of $\vartheta_n$ to be strictly positive because $a>\Psi_n'(0)$ for each $n$, which needs the strict limit inequality. Without $a<\sup_\vartheta\Lambda'$, the limit equation $\Lambda'(\vartheta)=a$ has no solution and $\vartheta_n$ need not stay bounded.
+
 ## Sources
 
 - Hannah Mayer, Anton Bovier, "Stochastic Modelling of T-Cell-Activation", arXiv:1304.3786 (2013): Section 3, Theorem 5. <https://doi.org/10.48550/arXiv.1304.3786> Published version: Journal of Mathematical Biology 70 (2014) 99–132, <https://doi.org/10.1007/s00285-014-0759-x>.
