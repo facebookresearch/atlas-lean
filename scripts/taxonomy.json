@@ -26987,6 +26987,7 @@
   "WantedExt/Combinatorics/MonochromaticLinearEquationsWanted": {"to": "Combinatorics/ramsey-theory/schur-rado-theorems", "title": "Monochromatic solutions of linear equations"},
   "WantedExt/Combinatorics/MonochromaticSquareSumErdosProblem439Wanted": {"to": "Combinatorics/ramsey-theory/schur-rado-theorems", "title": "Monochromatic sums equal to perfect powers"},
   "WantedExt/Combinatorics/NonAveragingSetSizeErdosProblem186Wanted": {"to": "Combinatorics/additive-combinatorics/sum-free-sets", "title": "Non-averaging sets"},
+  "WantedExt/Combinatorics/OddFunctionsFourierWeightWanted": {"to": "Combinatorics/boolean-functions", "title": "Structure theorems for Boolean functions"},
   "WantedExt/Combinatorics/OffDiagonalVanDerWaerdenGrowthAIMCombinatoricsProblem90Wanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Van der Waerden numbers W(3, k)"},
   "WantedExt/Combinatorics/OrderedBinaryMatrixRemovalWanted": {"to": "Combinatorics/extremal-set-theory", "title": "Failure of polynomial removal for an explicit ordered binary matrix"},
   "WantedExt/Combinatorics/PartialHadamardWanted": {"to": "Combinatorics/designs-latin-squares", "title": "Partial Hadamard matrices"},
