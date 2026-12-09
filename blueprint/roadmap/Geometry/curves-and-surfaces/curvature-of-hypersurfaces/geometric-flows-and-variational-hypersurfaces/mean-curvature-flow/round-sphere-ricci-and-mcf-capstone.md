@@ -4,25 +4,23 @@ On the round $n$-sphere $S^n(R_0)$ ($n \ge 2$, $R_0 > 0$), Ricci flow shrinks $R
 
 Let $n \ge 2$, $R_0 > 0$, and let $S^n(R_0) = \{x \in \mathbb{R}^{n+1} : \|x\| = R_0\}$ carry the induced round metric $g_0 = R_0^2 g_{S^n(1)}$, where $g_{S^n(1)}$ is the unit round $n$-sphere metric satisfying $\operatorname{Ric}(g_{S^n(1)}) = (n - 1) g_{S^n(1)}$ and scalar curvature $R_{\mathrm{scal}}(g_{S^n(1)}) = n(n - 1)$.
 
-1. (**Exact solution of Hamilton's Ricci flow.**) Under the homothetic ansatz $g(t) = R(t)^2 g_{S^n(1)}$, scaling invariance of the Ricci tensor gives $\operatorname{Ric}(g(t)) = (n - 1) g_{S^n(1)} = \frac{n - 1}{R(t)^2} g(t)$. The Ricci flow equation $\partial_t g = -2\operatorname{Ric}(g)$ therefore reduces to the scalar ODE $\frac{d}{dt}(R(t)^2) = -2(n - 1)$ with $R(0)^2 = R_0^2$. By uniqueness of short-time Ricci flow, the unique maximal smooth solution exists on $[0, T_{\mathrm{RF}})$ with
+1. (**Exact solution of Hamilton's Ricci flow.**) The maximal smooth solution of the Ricci flow $\partial_t g = -2\operatorname{Ric}(g)$ with $g(0) = g_0$ is $g(t) = R(t)^2 g_{S^n(1)}$ on $[0, T_{\mathrm{RF}})$, where
 
 $$R(t)^2 = R_0^2 - 2(n - 1)t, \qquad T_{\mathrm{RF}} = \frac{R_0^2}{2(n - 1)},$$
 
-and its scalar curvature blows up at the sharp Type-I rate
+and its scalar curvature is
 
-$$R_{\mathrm{scal}}(t) = \frac{n(n - 1)}{R(t)^2} = \frac{n(n - 1)}{2(n - 1)(T_{\mathrm{RF}} - t)} = \frac{n}{2(T_{\mathrm{RF}} - t)} \qquad \text{for all } t \in [0, T_{\mathrm{RF}}),$$
+$$R_{\mathrm{scal}}(t) = \frac{n(n - 1)}{R(t)^2} = \frac{n(n - 1)}{2(n - 1)(T_{\mathrm{RF}} - t)} = \frac{n}{2(T_{\mathrm{RF}} - t)} \qquad \text{for all } t \in [0, T_{\mathrm{RF}}).$$
 
-attaining exact equality in the scalar-curvature minimum principle horizon bound $T_{\mathrm{RF}} = \frac{n}{2 R_{\min}(0)}$ and solving $\frac{d}{dt} R_{\mathrm{scal}} = 2|\operatorname{Ric}|_{g(t)}^2 = \frac{n}{2(T_{\mathrm{RF}} - t)^2}$.
+2. (**Exact solution of mean curvature flow in $\mathbb{R}^{n+1}$.**) The maximal smooth mean curvature flow $\partial_t X = -H\nu$ (outward unit normal $\nu$, scalar mean curvature $H$) starting from $S^n(R_0)$ is the family of concentric spheres $X(p, t) = R(t)\omega(p)$, $\omega \in S^n(1)$, on $[0, T_{\mathrm{MCF}})$, where
 
-2. (**Exact solution of mean curvature flow in $\mathbb{R}^{n+1}$.**) For the concentric sphere immersion $X(p, t) = R(t)\omega(p)$ ($\omega \in S^n(1)$) with outward unit normal $\nu = \omega$, every principal curvature equals $\kappa_i(t) = 1/R(t)$, so the scalar mean curvature is $H(t) = n/R(t)$ and $|A|^2(t) = n/R(t)^2$. The MCF equation $\partial_t X = -H\nu = -(n/R(t))\nu$ reduces to $R'(t) = -n/R(t)$, equivalently $\frac{d}{dt}(R(t)^2) = -2n$ with $R(0)^2 = R_0^2$. By uniqueness, the maximal smooth MCF exists on $[0, T_{\mathrm{MCF}})$ with
+$$R(t)^2 = R_0^2 - 2nt, \qquad T_{\mathrm{MCF}} = \frac{R_0^2}{2n},$$
 
-$$R(t)^2 = R_0^2 - 2nt, \qquad T_{\mathrm{MCF}} = \frac{R_0^2}{2n} = \frac{n - 1}{n}\,T_{\mathrm{RF}} < T_{\mathrm{RF}},$$
-
-and the squared norm of the second fundamental form satisfies Huisken's Type-I identity identically:
+and the squared norm of the second fundamental form is
 
 $$|A|^2(t) = \frac{n}{R(t)^2} = \frac{n}{2n(T_{\mathrm{MCF}} - t)} = \frac{1}{2(T_{\mathrm{MCF}} - t)}, \qquad |A|^2(t)\,(T_{\mathrm{MCF}} - t) = \frac{1}{2}$$
 
-for all $t \in [0, T_{\mathrm{MCF}})$, exhibiting $M_t = \sqrt{T_{\mathrm{MCF}} - t}\,S^n(\sqrt{2n})$ as an exact self-shrinker attaining equality in both Huisken's monotonicity formula and the mean-curvature horizon bound $T_{\mathrm{MCF}} = \frac{n}{2 H_{\min}(0)^2}$.
+for all $t \in [0, T_{\mathrm{MCF}})$.
 
 ## Depends on
 
