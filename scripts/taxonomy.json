@@ -2618,6 +2618,7 @@
   "WantedExt/TheoryOfComputation/AckermannReductionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/AlternatingProjectionsWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/AlternatingQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
+  "WantedExt/TheoryOfComputation/AnchoredNoisyRevealWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Interactive proofs"},
   "WantedExt/TheoryOfComputation/ArrayInsertionPSystemEmptinessWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "P systems with array insertion"},
   "WantedExt/TheoryOfComputation/BellantoniCookWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
   "WantedExt/TheoryOfComputation/BennettGillWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Proof Complexity Bounds and Barrier Frontiers", "folder": "proof-complexity-and-barrier-frontiers"},
