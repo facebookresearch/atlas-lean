@@ -130,7 +130,10 @@ In Lean, "supported on the actions maximizing $Q_k(x, \cdot)$" reads:
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient
 Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29
 (NIPS 2016), arXiv:1606.02647v2, Appendix B (p. 10): "It is obvious to see that this property
-holds if all policies $\pi_k$ are greedy w.r.t. $Q_k$." -/
+holds if all policies $\pi_k$ are greedy w.r.t. $Q_k$."
+The source states this for transition probabilities, each $P(\cdot \mid x, a)$ a probability
+distribution (Section 1), with every $\pi_k$ greedy; the declaration assumes only nonnegative
+transition values and leaves $\pi_0$ arbitrary (derived here). -/
 theorem isIncreasinglyGreedy_of_greedy [Nonempty A] {M : MDP S A ℝ}
     (hP : ∀ x a x', 0 ≤ M.prob x a x') {π : ℕ → StochasticPolicy S A} {Q : ℕ → S × A → ℝ}
     (hπ : ∀ k x a, (π (k + 1)).prob x a ≠ 0 → Q (k + 1) (x, a) = qMax (Q (k + 1)) x) :
