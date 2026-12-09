@@ -26,10 +26,6 @@ H_\kappa(s,m)&=ms^{1-\kappa}\log s+sm^{1-\kappa}\log m.
 \end{aligned}
 $$
 
-## Proof sketch
-
-At dyadic order the full trace is bounded by a product trace for the column and row sub-sweeps. Compare it to a trace on signed words with $l$ distinctly marked positions. For each placement, the type projections control the passage between column and row bounds. Summing the placements and applying the occurrence dimension bound leaves one saving of $l\log(N/l)$ in the exponent. The error terms are still present at this step; the uniform theorem absorbs them.
-
 ## Depends on
 
 - [Coordinate-fiber sweeps on the binary cube](../binary-sweep-step-law.md)
@@ -42,5 +38,5 @@ At dyadic order the full trace is bounded by a product trace for the column and 
 
 ## Sources
 
-- [`signed_sweep_recurrence`, statement and marked-trace proof](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/SweepRecurrence.lean#L28-L115).
+- [`signed_sweep_recurrence`, statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/SweepRecurrence.lean#L28-L115); a marked-trace proof has been claimed.
 - [Clipped child budget](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/BudgetBounds.lean#L10-L18); [local trace error](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/LocalTraceBudget.lean#L37-L39) and [typed line error](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/OccupiedTrace.lean#L38-L39); [clipping error and sum over placements](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/HoleCount.lean#L14-L32).
