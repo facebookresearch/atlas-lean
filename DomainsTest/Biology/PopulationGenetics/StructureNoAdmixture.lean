@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.StructureNoAdmixture
+import Domains.Biology.PopulationGenetics.StructureNoAdmixture
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
 
