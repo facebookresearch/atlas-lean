@@ -6,7 +6,7 @@ $$
 M_t=\sum_{k=1}^{N_t}H_{T_k}-\lambda\int_0^t H_s\,ds.
 $$
 
-Then $M_t/t\to0$ almost surely as $t\to\infty$ through real times. In particular, $M_{T_n}/T_n\to0$ almost surely, since $T_n\to\infty$ almost surely.
+Write $A_t=\lambda\int_0^t H_s^2\,ds$, the predictable quadratic variation of $M$. Then, almost surely, $M_t$ converges to a finite limit as $t\to\infty$ on the event $\{A_\infty<\infty\}$, and $M_t/(1+A_t)\to0$ on the event $\{A_\infty=\infty\}$.
 
 ## Depends on
 
@@ -18,18 +18,6 @@ Then $M_t/t\to0$ almost surely as $t\to\infty$ through real times. In particular
 - [Doob's finite-horizon maximal inequality](../martingales/doob-s-maximal-inequalities/doob-sq-maximal-ineq.md)
 - [First Borel–Cantelli lemma](../foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [Divergence of renewal epochs](../point-processes/renewal-processes/ae-tendsto-arrival-time.md)
-
-## Proof sketch
-
-The sum minus the time integral is the compensated Poisson integral $M_t=\int_{(0,t]}H_s\,d(N_s-\lambda s)$. It is a càdlàg martingale, and the isometry gives $\mathbb E[M_t^2]\le\lambda C^2t$. Apply Doob's inequality on nested finite dyadic grids of $[0,2^{m+1}]$, including both endpoints. By right-continuity the grid maxima increase to the supremum over the interval. Thus for every $\varepsilon>0$,
-
-$$
-\mathbb P\!\left(\sup_{0\le s\le 2^{m+1}}|M_s|>\varepsilon 2^m\right)
-\le \frac{4\,\mathbb E[M_{2^{m+1}}^2]}{\varepsilon^2 2^{2m}}
-\le \frac{8\lambda C^2}{\varepsilon^2 2^m}.
-$$
-
-The bound is summable in $m$. By Borel–Cantelli, eventually $|M_t|/t\le\varepsilon$ throughout each interval $[2^m,2^{m+1}]$. Taking $\varepsilon=1/j$ for all positive integers $j$ gives the limit on one event of probability one.
 
 ## Sources
 

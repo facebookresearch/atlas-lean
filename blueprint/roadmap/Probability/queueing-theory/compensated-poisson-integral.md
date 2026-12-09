@@ -25,12 +25,7 @@ $$
 - [Squared compensated Poisson martingale](../point-processes/poisson-processes/poisson-martingales/squared-compensated-poisson-martingale.md)
 - [Elementary integrand](../stochastic-calculus/it-integral/elementary-integrand.md)
 - [Density of elementary integrands](../stochastic-calculus/it-integral/is-ito-approximable-of-is-progressive.md)
-
-## Proof sketch
-
-For an elementary integrand, each coefficient is known at the left endpoint of its interval. The centered count increment on $(a,b]$ has conditional mean zero and conditional variance $\lambda(b-a)$ given $\mathcal F_a$. These are the same two moment calculations as for the natural filtration of $N$: here they hold for the stated filtration by the independence hypothesis. Thus the weighted increments form a martingale sum; its cross terms have expectation zero and its diagonal terms give the displayed isometry.
-
-On every finite interval, elementary predictable processes are dense in the predictable $L^2$ space for $d\mathbb P\,ds$. The isometry therefore extends the martingale integral to $H$. For bounded $H$ this agrees with integration against the counting measure minus integration against $\lambda\,ds$. The counting measure puts one atom at each $T_k$, giving the sum above.
+- [Compensated integrals against a Poisson point process](../infinite-divisibility-regular-variation/compensated-integrals-against-a-poisson-point-process.md)
 
 ## Sources
 
