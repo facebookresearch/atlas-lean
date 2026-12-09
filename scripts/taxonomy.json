@@ -29165,6 +29165,7 @@
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/BinaryRelativeEntropyWanted": {"to": "InformationTheory/entropy-and-mutual-information", "title": "Shannon entropy and Kullback–Leibler divergence"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
+  "WantedExt/InformationTheory/DiscreteProlateSpheroidalSequencesWanted": {"to": "InformationTheory/signal-processing", "title": "Neural time-frequency and multitaper spectral analysis", "folder": "neural-time-frequency-and-spectral-analysis"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/FirstOrderFilterFrequencyResponseWanted": {"to": "InformationTheory/signal-processing", "title": "Filters and frequency response"},
   "WantedExt/InformationTheory/FixedLengthCRCFramesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Bit-serial CRC and framing"},

@@ -79179,6 +79179,7 @@
 "InformationTheory.crossEntropy_eq_shannonEntropy_add_klDiv": "8a023b771f1d4006",
 "InformationTheory.crossEntropy_eq_shannonEntropy_iff": "e7b143f962b5a7d4",
 "InformationTheory.crossEntropy_pure": "d1a0588cf0d88516",
+"InformationTheory.discreteProlateSpheroidalSequences": "20f70cfeaa8ba5a3",
 "InformationTheory.distinguishedBound": "1abf8d532a0f2938",
 "InformationTheory.distinguishedBound_examples": "ec895652c666e4c6",
 "InformationTheory.distinguishedBound_spec": "1c21f02e8fb8e778",
