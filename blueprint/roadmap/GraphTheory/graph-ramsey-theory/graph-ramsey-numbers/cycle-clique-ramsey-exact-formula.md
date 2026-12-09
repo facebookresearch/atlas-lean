@@ -8,7 +8,7 @@ $$
 
 The statement also includes the classical value $R(C_3,K_3)=6$.
 
-Erdős, Faudree, Rousseau and Schelp conjectured, as stated in Conjecture 1 of D. West's REGS problem page "Cycle-complete Ramsey numbers" (REGS 2011), that "$R(C_m,K_n)=(m-1)(n-1)+1$ when $m\ge n\ge3$, where $C_m$ is the $m$-vertex cycle, except for the case $(m,n)=(3,3)$." A proof has been claimed in an OpenAI preprint, "Cycle–clique Ramsey numbers" (25 September 2026, Theorem 1.1). This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+Erdős, Faudree, Rousseau and Schelp conjectured, as stated in Conjecture 1 of D. West's REGS problem page "Cycle-complete Ramsey numbers" (REGS 2011), that "$R(C_m,K_n)=(m-1)(n-1)+1$ when $m\ge n\ge3$, where $C_m$ is the $m$-vertex cycle, except for the case $(m,n)=(3,3)$." A proof has been claimed in an OpenAI preprint, "Cycle–clique Ramsey numbers" (25 September 2026, Theorem 1.1). This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Depends on
 
