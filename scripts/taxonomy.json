@@ -31687,6 +31687,7 @@
   "WantedExt/EarthScience/EventSedimentLoadWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Highway runoff monitoring"},
   "WantedExt/Economics/AsymmetricLaplaceWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/BilinearFlowSurplusWanted": {"to": "Economics/labor-and-distribution", "title": "Single-index representation of multidimensional types"},
+  "WantedExt/Economics/BlackwellContractionWanted": {"to": "Economics/macroeconomic-models", "title": "Dynamic and stochastic macroeconomics"},
   "WantedExt/Economics/CapitalResourceDirectedTechnicalChangeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Growth and natural resources", "folder": "growth-and-resources"},
   "WantedExt/Economics/ComonotonicImprovementWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
