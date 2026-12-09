@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ActiveContractionTensor
+import Domains.Biology.Physiology.ActiveContractionTensor
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -35,7 +35,7 @@ and equations (4)–(9). Positivity of `lambdaA` is the page's condition.
 
 namespace DomainsTest.Biology.ActiveContractionTensor
 
-open Domains.Biology.ActiveContractionTensor
+open Domains.Biology.Physiology.ActiveContractionTensor
 
 private noncomputable def b : Module.Basis (Fin 3) ℝ (Fin 3 → ℝ) :=
   Pi.basisFun ℝ (Fin 3)

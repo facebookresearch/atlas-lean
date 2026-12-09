@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ExponentiallyScaledOdds
+import Domains.Biology.StatisticalGenetics.ExponentiallyScaledOdds
 
 /-! Tests for exponentially scaled odds: a two-by-two finite instance with one supporting
 item (posterior `3 / 4`, uncertain significance), a three-bit instance with one supporting
