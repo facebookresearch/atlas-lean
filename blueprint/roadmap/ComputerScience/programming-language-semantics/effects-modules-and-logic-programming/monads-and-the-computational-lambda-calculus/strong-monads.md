@@ -11,7 +11,9 @@ $t_{A,B} : A \times TB \to T(A \times B)$, the *tensorial strength*, such that
 The strength lets a computation use a value from its context: it interprets sequencing $\mathrm{let}\ x \Leftarrow e_1\ \mathrm{in}\ e_2$ when $e_2$ has other free variables. All
 monads of the examples in sets (partiality, nondeterminism, side effects, exceptions, continuations) are strong.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kleisli triples correspond to monads](kleisli-triples-correspond-to-monads.md)
 - [Terminal object](../../../../CategoryTheory/limits-and-colimits/shapes-of-limits/terminal-object.md)
