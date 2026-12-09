@@ -2664,6 +2664,7 @@
   "WantedExt/TheoryOfComputation/LocalTestConstraintGraphWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/LocallySamplableDistributionsWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Worst-Case and Meta-Complexity Characterizations of One-Way Functions", "folder": "worst-case-characterizations-of-one-way-functions"},
   "WantedExt/TheoryOfComputation/LocalTestWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
+  "WantedExt/TheoryOfComputation/LocallyDecodableCodeWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Locally Decodable Codes"},
   "WantedExt/TheoryOfComputation/LockSharingDeadlockAvoidanceWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/LongChoiceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance", "folder": "tfnp-hierarchies-and-avoidance"},
   "WantedExt/TheoryOfComputation/LongCodeFoldedWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability", "folder": "long-code-and-hastad-tests"},
