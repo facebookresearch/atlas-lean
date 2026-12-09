@@ -27111,6 +27111,7 @@
   "WantedExt/Biology/LocalFalseDiscoveryRateWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Adaptive shrinkage and the local false sign rate", "folder": "adaptive-shrinkage-and-local-false-sign-rate"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LocalizedHaplotypeClusterWanted": {"to": "Biology/statistical-genetics", "title": "Haplotype phasing and imputation"},
+  "WantedExt/Biology/LoeweShamCombinationWanted": {"to": "Biology/pharmacokinetics", "title": "Drug combination reference models"},
   "WantedExt/Biology/LogNormalDispersionShrinkageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LogisticMixedModelScoreWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO", "folder": "multi-locus-gwas-by-screening-and-em-bayesian-lasso"},

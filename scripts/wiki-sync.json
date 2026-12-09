@@ -200004,6 +200004,7 @@
 "WantedExt.Biology.LocalizedHaplotypeClusterWanted.hiddenPathWeight": "c00f473c839822e7",
 "WantedExt.Biology.LocalizedHaplotypeClusterWanted.layer": "89e6e6de3b25e8cd",
 "WantedExt.Biology.LocalizedHaplotypeClusterWanted.localizedHaplotypeCluster_inducedHMM": "99676e950aff8c72",
+"WantedExt.Biology.LoeweShamCombinationWanted.loeweAdditivity_shamCombination": "04726d5ef586fa99",
 "WantedExt.Biology.LogNormalDispersionShrinkageWanted.IsEmpiricalQuantile": "9a13bd66dfe223ab",
 "WantedExt.Biology.LogNormalDispersionShrinkageWanted.countLaw": "aa999590a8cb9ddb",
 "WantedExt.Biology.LogNormalDispersionShrinkageWanted.countMass": "39c64676ee597fb7",
