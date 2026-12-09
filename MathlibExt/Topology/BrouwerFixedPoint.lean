@@ -104,6 +104,15 @@ theorem continuous_of_continuous_weights {T X : Type*} [TopologicalSpace T] [Fin
   rw [(StdSimplex.isEmbedding_toFun_comp_weights ℝ X).continuous_iff]
   exact continuous_pi hg
 
+/-- If every continuous self-map of `A` has a fixed point, then so does every continuous self-map
+of `B`, when `r : A → B` and `s : B → A` are continuous and `r ∘ s = id`. -/
+private theorem exists_fixedPoint_of_retract {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
+    (hA : ∀ f : A → A, Continuous f → ∃ a, f a = a) {r : A → B} {s : B → A}
+    (hr : Continuous r) (hs : Continuous s) (hrs : ∀ b, r (s b) = b)
+    (g : B → B) (hg : Continuous g) : ∃ b, g b = b := by
+  obtain ⟨a, ha⟩ := hA (s ∘ g ∘ r) (hs.comp (hg.comp hr))
+  exact ⟨r a, by simpa [hrs] using congrArg r ha⟩
+
 /-- **Brouwer's fixed-point theorem for simplices with any finite vertex set.** Every
 continuous self-map of `Convexity.StdSimplex ℝ X`, for a finite nonempty type `X`, has a fixed
 point. Transported from the standard simplex
@@ -115,16 +124,10 @@ theorem exists_fixedPoint_of_finite {X : Type*} [Finite X] [Nonempty X]
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card X = k + 1 :=
     Nat.exists_eq_succ_of_ne_zero Fintype.card_ne_zero
   let e : X ≃ Fin (k + 1) := Fintype.equivFinOfCardEq hk
-  obtain ⟨y, hy⟩ := MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint_stdSimplex
-    (fun y => (f (y.map e.symm)).map e)
-    ((StdSimplex.continuous_map ℝ e).comp (hf.comp (StdSimplex.continuous_map ℝ e.symm)))
-  refine ⟨y.map e.symm, ?_⟩
-  have h1 : ((f (y.map e.symm)).map e).map e.symm = f (y.map e.symm) := by
-    rw [StdSimplex.map_map]
-    simp only [Equiv.symm_apply_apply]
-    exact StdSimplex.map_id (f (y.map e.symm))
-  rw [← h1]
-  exact congrArg (fun z => z.map e.symm) hy
+  exact exists_fixedPoint_of_retract
+    MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint_stdSimplex
+    (StdSimplex.continuous_map ℝ e.symm) (StdSimplex.continuous_map ℝ e)
+    (fun x => by rw [← StdSimplex.map_comp, Equiv.symm_comp_self, StdSimplex.map_id]) f hf
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)]
 
@@ -201,15 +204,9 @@ theorem exists_fixedPoint_pi {ι : Type*} [Finite ι] {S : ι → Type*} [∀ i,
   classical
   have := Fintype.ofFinite ι
   have : ∀ i, Fintype (S i) := fun i => Fintype.ofFinite (S i)
-  obtain ⟨p, hp⟩ := exists_fixedPoint_of_finite
-    (fun p => prodSimplex (g (fun i => p.map (fun s => s i))))
-    (continuous_prodSimplex.comp
-      (hg.comp (continuous_pi fun i => StdSimplex.continuous_map ℝ (fun s : ∀ i, S i => s i))))
-  refine ⟨fun i => p.map (fun s => s i), ?_⟩
-  funext i
-  have := congrArg (fun q => q.map (fun s => s i)) hp
-  simp only [marginal_prodSimplex] at this
-  exact this
+  exact exists_fixedPoint_of_retract exists_fixedPoint_of_finite
+    (continuous_pi fun i => StdSimplex.continuous_map ℝ (fun s : ∀ i, S i => s i))
+    continuous_prodSimplex (fun σ => funext (marginal_prodSimplex σ)) g hg
 
 end General
 

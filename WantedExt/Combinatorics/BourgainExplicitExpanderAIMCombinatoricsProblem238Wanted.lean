@@ -26,8 +26,9 @@ namespace MathlibExt.Combinatorics.BourgainExplicitExpanderAIMCombinatoricsProbl
 /-!
 Source: AIM workshop Recent trends in additive combinatorics (2004), problem list collected by E.
 Croot and V. F. Lev, https://aimath.org/WWN/additivecomb/additivecomb.pdf, Problem 3.1 (J.
-Bourgain). UnsolvedMath record UM-20001113 (`AIM-COMBINATORICS-0238`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Bourgain). UnsolvedMath record UM-20001113 (`AIM-COMBINATORICS-0238`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The explicit function is `f(x, y) = x² + xy` (Bourgain). `|A|, |B| ∼ p^{1/2}` is read as `p^{1/2} /
 C ≤ |A|, |B| ≤ C p^{1/2}` for an arbitrary constant `C ≥ 1`. The exponent `ε` is one constant for
