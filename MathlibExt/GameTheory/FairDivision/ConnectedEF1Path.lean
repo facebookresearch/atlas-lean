@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fintype.Card
+public import Mathlib.Basic.Real.Basic
 import MathlibExt.Analysis.Convex.KKM
 import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Topology.Algebra.Monoid
@@ -895,7 +896,7 @@ private theorem cut_le_succ {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsCh
     obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
     by_cases h : P (j' + 1) / 2 = P (j' + 1 + 1) / 2
     · have : GoesLeft P o (j' + 1 + 1) := Or.inl h
-      rw [if_pos this]
+      simp only [this, ↓reduceIte]
       split_ifs <;> omega
     · split_ifs <;> omega
 
@@ -913,5 +914,118 @@ private theorem cut_zero (P : ℕ → ℕ) (o : ℕ → Prop) : cut k m P o 0 = 
   simp [cut]
 
 end Round
+
+/-! ### Connected EF1 allocations -/
+
+open Classical in
+/-- **Connected EF1 allocations on a path exist.** Let the goods `0, 1, …, m - 1` lie on a path,
+and let finitely many agents, at least one, have monotone valuations $v_i$ of sets of goods. Then
+the goods can be divided into intervals, one per agent, so that the allocation is EF1 for
+connected bundles: for all agents $i$ and $j$, the bundle $A_j$ is empty or has a good $g$ such
+that $A_j \setminus \{g\}$ is an interval and $v_i(A_j \setminus \{g\}) \le v_i(A_i)$.
+
+Here an interval is a set `{g | a ≤ g < b}` of consecutive goods, possibly empty, and the bundles
+partition the goods: every good lies in exactly one bundle.
+
+Source's version: Igarashi states this for valuations of the connected bundles with
+$v_i(\emptyset) = 0$, and proves it by rounding a fully coloured simplex of Kuhn's triangulation of
+the knife positions; her virtual values give an empty interior bundle the value $0$, and her
+colours are the nonempty bundles. With these, her rounding lemma fails, so a corrected version
+is derived here: an interior bundle between two hidden goods is valued as those goods after the
+removal of the worse one, and the colours are the bundles between distinct knives.
+
+Source: A. Igarashi, *How to cut a discrete cake fairly*, Proceedings of the AAAI Conference on
+Artificial Intelligence 37(5) (2023), 5681–5688; numbering of arXiv:2209.01348v2 (the version
+read), <https://arxiv.org/abs/2209.01348>: Theorem 2, Algorithm 1 and Lemma 1 (pp. 7–16). -/
+public theorem exists_connected_ef1 {ι : Type*} [Fintype ι] [Nonempty ι] (m : ℕ)
+    (v : ι → Finset (Fin m) → ℝ) (hv : ∀ i, Monotone (v i)) :
+    ∃ A : ι → Finset (Fin m), (∀ g, ∃! i, g ∈ A i) ∧
+      (∀ i, ∃ a b : ℕ, ∀ g : Fin m, g ∈ A i ↔ a ≤ (g : ℕ) ∧ (g : ℕ) < b) ∧
+      ∀ i j, A j = ∅ ∨ ∃ g ∈ A j,
+        (∃ a b : ℕ, ∀ h : Fin m, h ∈ (A j).erase g ↔ a ≤ (h : ℕ) ∧ (h : ℕ) < b) ∧
+          v i ((A j).erase g) ≤ v i (A i) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exact ⟨fun _ => ∅, fun g => g.elim0, fun _ => ⟨0, 0, fun g => g.elim0⟩,
+      fun _ _ => Or.inl rfl⟩
+  obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι = k + 1 :=
+    ⟨Fintype.card ι - 1, by have := Fintype.card_pos (α := ι); omega⟩
+  set e : Fin (k + 1) ≃ ι := (Fintype.equivFinOfCardEq hk).symm
+  set w : ι → ℕ → ℕ → ℝ := fun i a b => v i (itv m a b)
+  have hw : ∀ i, IMono (w i) := fun i => iMono_of_monotone (hv i)
+  obtain ⟨Y, hYv, hYmono, hYnear, hYsum, hYinj⟩ :=
+    exists_chain m (lab e w) fun V hV => (lab_spec hm e w hV).1
+  have hY : IsChain k m Y := ⟨hYv, hYmono, hYnear, hYsum⟩
+  set c : ℕ → ℕ := cut k m (kn (Y 0)) (MovesFirst Y)
+  -- The owners of the chain's vertices are distinct.
+  set own : Fin (k + 1) → ι := fun r => owner e (Y r)
+  have hown : Function.Injective own := by
+    intro r r' h
+    have h0 := e.injective h
+    have h1 := congrArg Fin.val h0
+    simp only at h1
+    rw [hYsum r, hYsum r'] at h1
+    have h2 : (r : ℕ) % (k + 1) = r' % (k + 1) := Nat.ModEq.add_left_cancel' _ h1
+    rwa [Nat.mod_eq_of_lt r.2, Nat.mod_eq_of_lt r'.2, Fin.val_inj] at h2
+  set ρ := Equiv.ofBijective own
+    ((Fintype.bijective_iff_injective_and_card own).2 ⟨hown, by simp [hk]⟩)
+  -- Agent `i` owns the vertex `ρ.symm i` and gets the bundle of its label there.
+  set σ : ι → Fin (k + 1) := fun i => lab e w (Y (ρ.symm i))
+  have hσ : Function.Bijective σ :=
+    (Fintype.bijective_iff_injective_and_card σ).2
+      ⟨fun i i' h => ρ.symm.injective (hYinj h), by simp [hk]⟩
+  have hcm : ∀ j : Fin (k + 1), c (j + 1) ≤ m := fun j => by
+    have := cut_le hY (show (j : ℕ) + 1 ≤ k + 1 by omega) le_rfl
+    rwa [cut_last] at this
+  refine ⟨fun i => itv m (c (σ i)) (c ((σ i : ℕ) + 1)), fun g => ?_,
+    fun i => ⟨_, _, fun g => mem_itv⟩, fun i i' => ?_⟩
+  · -- Every good lies in exactly one bundle.
+    have hex : ∃ b : Fin (k + 1), c b ≤ g ∧ (g : ℕ) < c ((b : ℕ) + 1) := by
+      set S := univ.filter fun b : Fin (k + 1) => c b ≤ g
+      have hS : S.Nonempty := ⟨0, mem_filter.2 ⟨mem_univ _, by simp [c, cut_zero]⟩⟩
+      refine ⟨S.max' hS, (mem_filter.1 (S.max'_mem hS)).2, ?_⟩
+      by_contra hlt
+      push Not at hlt
+      by_cases hb : (S.max' hS : ℕ) + 1 < k + 1
+      · have hmem : (⟨(S.max' hS : ℕ) + 1, hb⟩ : Fin (k + 1)) ∈ S :=
+          mem_filter.2 ⟨mem_univ _, hlt⟩
+        have := S.le_max' _ hmem
+        rw [Fin.le_iff_val_le_val] at this
+        simp only at this
+        omega
+      · have : (S.max' hS : ℕ) + 1 = k + 1 := by omega
+        have hcl : c (k + 1) = m := cut_last _ _
+        rw [this, hcl] at hlt
+        exact absurd g.2 (not_lt.2 hlt)
+    obtain ⟨b, hb1, hb2⟩ := hex
+    obtain ⟨i, hi⟩ := hσ.2 b
+    refine ⟨i, ?_, fun i' hi' => ?_⟩
+    · show g ∈ itv m (c (σ i)) (c ((σ i : ℕ) + 1))
+      rw [hi]
+      exact mem_itv.2 ⟨hb1, hb2⟩
+    have hi'' : g ∈ itv m (c (σ i')) (c ((σ i' : ℕ) + 1)) := hi'
+    rw [mem_itv] at hi''
+    apply hσ.1
+    rw [hi]
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with h | h
+    · have : c ((σ i' : ℕ) + 1) ≤ c b := cut_le hY (show (σ i' : ℕ) + 1 ≤ b by exact h) (by omega)
+      omega
+    · have : c ((b : ℕ) + 1) ≤ c (σ i') := cut_le hY (show (b : ℕ) + 1 ≤ σ i' by exact h) (by omega)
+      omega
+  · -- EF1.
+    set r := ρ.symm i
+    have hri : own r = i := ρ.apply_symm_apply i
+    have hspec := lab_spec hm e w (hYv r)
+    have hown_r : owner e (Y r) = i := hri
+    rw [hown_r] at hspec
+    have hup := (round_bundle hY (hw i) r (σ i)).2
+    have hlow := (round_bundle hY (hw i) r (σ i')).1
+    have hmax : vhat (w i) (Y r) (σ i') ≤ vhat (w i) (Y r) (σ i) := by
+      by_cases hlt : Y r (σ i').castSucc < Y r (σ i').succ
+      · exact hspec.2 _ hlt
+      · exact vhat_le_of_eq (hw i) (hYv r).1
+          (le_antisymm ((hYv r).2.2 (Fin.castSucc_le_succ _)) (not_lt.1 hlt)) _
+    have := hlow.trans (hmax.trans hup)
+    exact exists_erase_of_vm_le (hcm (σ i')) this
 
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
