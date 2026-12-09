@@ -9,7 +9,7 @@ Let $(\Omega_n, \mathcal{F}_n)$ be measurable spaces and let $P_n, Q_n$ be proba
 3. Whenever $dQ_n/dP_n$ converges in distribution along a subsequence under $P_n$ to a $[0, \infty)$-valued random variable $V$, $\mathbb{E}[V] = 1$.
 4. For every sequence of measurable real random variables $T_n : \Omega_n \to \mathbb{R}$, $T_n \to 0$ in $P_n$-probability implies $T_n \to 0$ in $Q_n$-probability.
 
-In particular, when $dQ_n/dP_n \xrightarrow{d} V$ under $P_n$ along the full sequence, $Q_n \lhd P_n$ holds if and only if $\mathbb{E}[V] = 1$ (which holds for $V = e^{\Lambda}$ with $\Lambda \sim N(-\sigma^2/2, \sigma^2)$).
+In particular, when $dQ_n/dP_n \xrightarrow{d} V$ under $P_n$ along the full sequence, $Q_n \lhd P_n$ holds if and only if $\mathbb{E}[V] = 1$.
 
 ## Background
 
