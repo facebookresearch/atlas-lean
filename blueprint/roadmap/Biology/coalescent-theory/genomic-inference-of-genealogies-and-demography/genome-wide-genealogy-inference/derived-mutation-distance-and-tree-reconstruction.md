@@ -10,7 +10,7 @@ $$d(i, j) = \#\{\text{sites derived in } i \text{ and ancestral in } j\}.$$
 
 ## Depends on
 
-- [The Li–Stephens copying model](../../../population-structure/li-stephens-haplotype-copying-model/hmm.md)
+- [The Li–Stephens copying model](../../../population-structure/local-ancestry-and-admixture-ld/li-stephens-haplotype-copying-model/hmm.md)
 
 ## Expansion
 

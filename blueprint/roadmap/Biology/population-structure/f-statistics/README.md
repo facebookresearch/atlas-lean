@@ -1,4 +1,4 @@
-# f-statistics
+# Patterson's f-statistics and D-statistics
 
 The f2, f3 and f4 statistics of population allele frequencies and the tests and estimates built on them: definitions and identities, their expression through coalescence times, the space they span, the centred covariance they determine and the geometry of realizable f-statistics, the ABBA–BABA (D) test and unbiased f-statistic estimators, the negative-f3 and outgroup-f3 tests, the f4 ratio, admixture proportions from systems of f4 statistics (qpAdm) and the rank of the f4 matrix (qpWave).
 

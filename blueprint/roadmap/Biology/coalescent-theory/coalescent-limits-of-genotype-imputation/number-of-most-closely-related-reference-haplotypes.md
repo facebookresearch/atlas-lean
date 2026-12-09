@@ -19,7 +19,7 @@ In particular, however large the reference panel, the target typically has only 
 ## Depends on
 
 - [Kingman's coalescent](../coalescents/merger-rate-dirac-zero.md)
-- [The Li–Stephens copying model](../../population-structure/li-stephens-haplotype-copying-model/hmm.md)
+- [The Li–Stephens copying model](../../population-structure/local-ancestry-and-admixture-ld/li-stephens-haplotype-copying-model/hmm.md)
 
 ## Proof depends on
 

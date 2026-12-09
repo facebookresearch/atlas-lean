@@ -14,7 +14,7 @@ Only the relative age order of nearby alleles matters for topology, which is why
 
 ## Depends on
 
-- [The Li–Stephens copying model](../../../population-structure/li-stephens-haplotype-copying-model/hmm.md)
+- [The Li–Stephens copying model](../../../population-structure/local-ancestry-and-admixture-ld/li-stephens-haplotype-copying-model/hmm.md)
 
 ## Sources
 
