@@ -13331,7 +13331,7 @@
   "Mathlib/Topology/Ultrafilter": {"to": "Topology/topological-spaces", "title": "Neighbourhood filters and limits"},
   "Mathlib/Topology/UniformSpace/AbsoluteValue": {"to": "Topology/uniform-spaces", "title": "Uniform spaces and uniform continuity"},
   "Mathlib/Topology/UniformSpace/AbstractCompletion": {"to": "Topology/uniform-spaces", "title": "Hausdorff completion of uniform spaces"},
-  "Mathlib/Topology/UniformSpace/Ascoli": {"to": "Topology/general-topology/uniform-spaces", "title": "Arzelà–Ascoli theorem"},
+  "Mathlib/Topology/UniformSpace/Ascoli": {"to": "Topology/general-topology/uniform-spaces", "title": "Arzelà–Ascoli theorem", "folder": "pointwise-and-uniform-convergence-of-equicontinuous-families"},
   "Mathlib/Topology/UniformSpace/Basic": {"to": "Topology/uniform-spaces", "title": "Uniform spaces and uniform continuity"},
   "Mathlib/Topology/UniformSpace/Cauchy": {"to": "Topology/uniform-spaces", "title": "Cauchy filters, completeness and total boundedness"},
   "Mathlib/Topology/UniformSpace/Closeds": {"to": "Topology/uniform-spaces", "title": "Hausdorff uniformity on closed sets"},

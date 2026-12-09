@@ -16,4 +16,4 @@ The Hausdorff hypothesis cannot just be dropped. Give $D=\{0,1\}$ the discrete t
 
 ## Background
 
-- [Compact subsets](../compact-subsets/README.md)
+- [Compact subsets](../../general-topology/compactness/compact-subsets/README.md)
