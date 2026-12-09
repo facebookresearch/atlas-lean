@@ -31,7 +31,7 @@ units of `2N` generations) under a probability measure `P`, with `X 0 = p` almos
 `0 < p < x < 1`. Write `T_y = hittingAfter X {y} 0` for the first time `t ≥ 0` at which `X t = y`
 (`⊤` if there is none). The allele reaches `x` before it is lost with probability `p / x`; the time
 `T_x` is integrable on that event; and its conditional mean given the event is
-`2 ((1 - x) / x · log (1 - x) - (1 - p) / p · log (1 - p))` (Kimura and Ohta 1973), which tends to
+`2 ((1 - x) / x · log (1 - x) - (1 - p) / p · log (1 - p))`, which tends to
 `2 (1 + (1 - x) / x · log (1 - x))` as `p ↓ 0`.
 
 ## Main result
@@ -63,10 +63,8 @@ is used.
 
 ## References
 
-* M. Kimura and T. Ohta, *The age of a neutral mutant persisting in a finite population*,
-  Genetics 75 (1973), 199–212, p. 207 and Appendix.
 * R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008),
-  Example 7.11.
+  p. 263 and Example 7.11.
 -/
 
 @[expose] public section
@@ -934,8 +932,7 @@ frequency never equals $y$). Then:
     $$E_p[T_x \mid T_x < T_0] =
     2\Bigl(\frac{1 - x}{x}\log(1 - x) - \frac{1 - p}{p}\log(1 - p)\Bigr),$$
 
-    which, with time read in units of $2N$ generations, is the source's $4N$ times the bracket in
-    generations;
+    which, with time read in units of $2N$ generations, is $4N$ times the bracket in generations;
 
 4. as $p \downarrow 0$ it tends to $2\bigl(1 + \frac{1 - x}{x}\log(1 - x)\bigr)$: for every
     family of probability measures $P_p$, filtrations and processes $X^p$ on one measurable space,
@@ -944,21 +941,13 @@ frequency never equals $y$). Then:
     $E_p[T^p_x \mid T^p_x < T^p_0] \to 2\bigl(1 + \frac{1 - x}{x}\log(1 - x)\bigr)$ as
     $p \downarrow 0$, where $T^p_y$ is the first time $X^p$ equals $y$.
 
-Source's version: Kimura and Ohta give the probability $p / x$ that an allele at frequency $p$
-reaches the higher frequency $x$ before it is lost or fixed, and they give (15),
-$4N_e\{\frac{1 - x}{x}\log_e(1 - x) - \frac{1 - p}{p}\log_e(1 - p)\}$, as the average number of
-generations until a neutral allele reaches frequency $x$ for the first time starting from a lower
-frequency $p$, without writing the conditioning on reaching $x$ before loss, and its limit (16) as
-$p \to 0$; (15) is the neutral case (A2) of their general formula (A1). Durrett gives
-$P_x(T_z < T_y) = (x - y)/(z - y)$ for martingale diffusions. The integrability of $T_x$ on
-$\{T_x < T_0\}$ is derived here.
+Source's version: Durrett gives $P_x(T_z < T_y) = (x - y)/(z - y)$, for $y < x < z$, for a
+diffusion without drift, which is a martingale; item 1 is its case $y = 0$ and $z = x$, started at
+$p$. Items 2–4 are derived here.
 
-Source: M. Kimura and T. Ohta, "The age of a neutral mutant persisting in a finite population",
-Genetics 75 (1973), 199–212, https://doi.org/10.1093/genetics/75.1.199, read in the PubMed
-Central scan (PMC1212997): the probability $p / x$, (15) and (16), p. 207; (A1) and (A2),
-pp. 211–212. R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008),
-https://doi.org/10.1007/978-0-387-78168-6, read in the author's copy of the second edition:
-Example 7.11, p. 264. -/
+Source: R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008),
+https://doi.org/10.1007/978-0-387-78168-6, read in the author's copy of the second edition: the
+hitting times $T_a = \inf\{t : X_t = a\}$, p. 263; Example 7.11, p. 264. -/
 theorem neutral_mean_first_arrival_time {Ω : Type*} {mΩ : MeasurableSpace Ω} {x : ℝ}
     (hx0 : 0 < x) (hx1 : x < 1) :
     (∀ {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ}
