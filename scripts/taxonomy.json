@@ -31731,6 +31731,7 @@
   "WantedExt/Biology/CopulaCensoringIdentifiabilityWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/CopyNumberProfileWanted": {"to": "Biology/cancer-genomics", "title": "Phenotype-structured models of tumour evolution"},
   "WantedExt/Biology/CubicalRandomWalkWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
+  "WantedExt/Biology/DDCSubfunctionalizationProbabilityWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
   "WantedExt/Biology/DeBruijnExtensionWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Combinatorics of RNA structures, permutations and words"},
   "WantedExt/Biology/DiscreteSingleDelayWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/EntrainmentMapWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
