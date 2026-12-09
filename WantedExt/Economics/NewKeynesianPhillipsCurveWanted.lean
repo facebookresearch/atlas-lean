@@ -22,20 +22,19 @@ namespace MathlibExt.Economics.NewKeynesianPhillipsCurveWanted
 noncomputable def lambdaPC (β θ : ℝ) : ℝ :=
   (1 - θ) * (1 - β * θ) / θ
 
-/-- **New Keynesian Phillips curve from Calvo staggered pricing.** In a discrete-time
-economy with discount factor `β ∈ (0, 1)` and Calvo price-stickiness parameter
-`θ ∈ (0, 1)`, let `p` be the log aggregate price index, `π` inflation with
-`πₜ = pₜ - pₜ₋₁`, `pStar` the log optimal reset price, and `mc` the log-deviation of
-real marginal cost. Time-`t` information is the sub-σ-algebra `m t` of a probability
-space, so `μ[· | m t]` is the conditional expectation `𝔼ₜ`. Around a symmetric
-zero-inflation steady state, first-order log-linearization yields the aggregate
-price-index law of motion `πₜ = (1 - θ) (p*ₜ - pₜ₋₁)` and the optimal reset-price
-recursion `p*ₜ - pₜ₋₁ = (1 - βθ) ∑ₖ (βθ)ᵏ 𝔼ₜ[mcₜ₊ₖ + pₜ₊ₖ - pₜ₋₁]`, with uniformly
-bounded conditional expectations `𝔼ₜ[|mcₜ₊ₖ|] ≤ M` and `𝔼ₜ[|πₜ₊ₖ|] ≤ M` almost surely.
-Eliminating `p*ₜ - pₜ₋₁` gives the marginal-cost New Keynesian Phillips curve
-`πₜ = β 𝔼ₜ[πₜ₊₁] + λ mcₜ` with `λ = (1 - θ) (1 - βθ) / θ > 0`, and when
-`mcₜ = Θ xₜ` with `Θ > 0` the output-gap form `πₜ = β 𝔼ₜ[πₜ₊₁] + κ xₜ` with
-`κ = λ Θ > 0`.
+/-- **New Keynesian Phillips curve from Calvo staggered pricing.** In a discrete-time economy with
+discount factor `β ∈ (0, 1)` and Calvo price-stickiness parameter `θ ∈ (0, 1)`, let `p` be the log
+aggregate price index, `π` inflation with `πₜ = pₜ - pₜ₋₁`, `pStar` the log optimal reset price, and
+`mc` the log-deviation of real marginal cost. Time-`t` information is the sub-σ-algebra `m t` of a
+probability space with probability measure `μ`, so `μ[· | m t]` is the conditional expectation `𝔼ₜ`.
+Fix a date `t ≥ 1`. Assume the inflation identity and both log-linearized Calvo equations at every
+date `s ≥ 1`, written here at `t`: the aggregate price-index law of motion
+`πₜ = (1 - θ) (p*ₜ - pₜ₋₁)` and the optimal reset-price recursion
+`p*ₜ - pₜ₋₁ = (1 - βθ) ∑ₖ (βθ)ᵏ 𝔼ₜ[mcₜ₊ₖ + pₜ₊ₖ - pₜ₋₁]`, with a constant `M` such that
+`𝔼ₜ[|mcₜ₊ₖ|] ≤ M` and `𝔼ₜ[|πₜ₊ₖ|] ≤ M` almost surely for every `k ≥ 0`. Eliminating `p*ₜ - pₜ₋₁`
+gives the marginal-cost New Keynesian Phillips curve `πₜ = β 𝔼ₜ[πₜ₊₁] + λ mcₜ` with
+`λ = (1 - θ) (1 - βθ) / θ > 0`, and when `mcₜ = Θ xₜ` with `Θ > 0` the output-gap form
+`πₜ = β 𝔼ₜ[πₜ₊₁] + κ xₜ` with `κ = λ Θ > 0`.
 
 All four processes are integrable at every date; for the chosen `t`, `pₛ`, `πₛ` and
 `mcₛ` with `s ≤ t` are `m t`-measurable (known at `t`); the filtration is increasing;
