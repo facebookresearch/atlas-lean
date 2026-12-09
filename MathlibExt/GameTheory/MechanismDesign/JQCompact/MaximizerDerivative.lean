@@ -32,9 +32,9 @@ separate hypothesis wherever it is used, not part of (C0).
   `F < 1` above `β` and the strict endpoint condition, `HasDerivWithinAt F 0 (Ici β) β`. Above `β`
   every buyer sells along a rational formula (`sellers_of_isLexMax`,
   `pos_intercept_of_seller_of_isLexMax`), so `F` has a right derivative `d ≤ 0` there; `d < 0` is
-  excluded by the second bullet for a kinked seller and otherwise by a finite price just below `β`
-  with receipt above `1`. The conclusion is a derivative statement, not a consequence of upper
-  semicontinuity or of `β` being the last binding price alone.
+  excluded by a feasible intercept raise for a kinked seller and otherwise by a finite price just
+  below `β` with receipt above `1`. The conclusion is a derivative statement, not a consequence
+  of upper semicontinuity or of `β` being the last binding price alone.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous
 pricing", STOC 2019, arXiv:1811.00763v1, §4.3, Definition 2 (`∂₊AP(β) = 0`) and Case I.1
