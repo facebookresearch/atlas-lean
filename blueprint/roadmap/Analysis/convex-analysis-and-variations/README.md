@@ -15,6 +15,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Fenchel–Moreau theorem](fenchel-moreau-theorem/README.md)
 - [First-order conditions for convexity and optimality](first-order-conditions-for-convexity-and-optimal/README.md)
 - [Operations on finite distributions in the standard simplex](operations-on-finite-distributions-in-the-standa/README.md)
+- [Operations preserving convexity](operations-preserving-convexity/README.md)
 - [First-order conditions for convexity and optimality](first-order-conditions-for-convexity/README.md)
 - [Gradient descent](gradient-descent/README.md)
 - [Lagrange duality](lagrange-duality/README.md)

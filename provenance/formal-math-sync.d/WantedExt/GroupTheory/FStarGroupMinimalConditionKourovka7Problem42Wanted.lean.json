@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FStarGroupMinimalConditionKourovka7Problem42Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "31ae0bd3a4c078640b6b46bbbeae467372a238c6dc5cae19da622670d238afdf", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0dba8658b9bdf6efb69612cb1cf9e6b7d1d7c12d7d4d6776c6bece71dd15415e"}
+  ]
+}

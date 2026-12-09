@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.AntiRamseyCyclesErdosProblem1105Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1105, https://www.erdosproblems.com/1105 (status
-PROVED). UnsolvedMath record UM-00002492 (`EP-1105`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-00002492 (`EP-1105`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `AR(n, C_k)` is `MathlibExt`'s `SimpleGraph.antiRamseyNum (cycleGraph k) n`: the largest `m` such
 that some labeling of the edges of `K_n` onto `Fin m` has no rainbow copy of `C_k` (Mathlib's

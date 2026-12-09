@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.QuasiIdentityBasisFiniteGroupKourovka5Problem50
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.50 (D. M.
-Smirnov). UnsolvedMath record UM-00700331 (`KOU-5.50`), dataset ulamai/UnsolvedMath v1.8.0.
+Smirnov). UnsolvedMath record UM-00700331 (`KOU-5.50`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Quasi-laws are the quasi-identities `∀ x, (u₁ = 1 ∧ ⋯ ∧ uₖ = 1 → w = 1)` holding in the group
 (`QuasiIdentity` of the Kourovka 14.25 entry, reused here: premises and conclusion in a free group

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OutFreeGroupStableHomologyAMR109Problem0315Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e697bc7de27c227bc2aa445e6241fab531ea96fb8b0b921e959752ee042fca0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bc6c840e518b1a9486308fd7a2bae93340d3e46738c2559f7cc36a9a26d92129"}
+  ]
+}

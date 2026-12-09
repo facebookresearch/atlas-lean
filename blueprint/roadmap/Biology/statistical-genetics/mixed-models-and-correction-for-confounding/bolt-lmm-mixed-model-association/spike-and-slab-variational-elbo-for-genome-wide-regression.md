@@ -26,14 +26,14 @@ $$\mathcal L \approx -\sum_{b=1}^B \Big(\frac{1}{S}\sum_{s=1}^S \frac{\|y_b - X_
 
 which is maximized by stochastic gradient ascent. The fitted posterior mean gives leave-one-chromosome-out residual phenotypes for mixed-model association statistics. For binary traits the Gaussian likelihood is replaced by the logistic likelihood with the same prior and variational family.
 
-## Depends on
-
-- [Mean-field evidence lower bound](elbo.md)
-- [Two-Gaussian mixture prior on a SNP effect](mixture-prior.md): with $v_2 = 0$
-
 ## Expansion
 
 Both $q_j$ and $p_j$ put an atom at $0$ and a density on $\mathbb R \setminus \{0\}$, so the Radon–Nikodym derivative is $\psi_j/p_0$ on the atom and $\frac{(1-\psi_j)\,\mathcal N(\mu_j, s_j^2)}{(1-p_0)\,\mathcal N(0,\sigma^2)}$ elsewhere; integrating its logarithm against $q_j$ gives the three terms, and the KL of the factorized family is the sum over $j$. The slab weight $1 - \psi_j$ (not the spike weight) multiplies the Gaussian divergence. Compared with the infinitesimal Gaussian prior of standard mixed models, the spike lets most effects be exactly zero, which sharpens the leave-one-chromosome-out polygenic prediction and so increases association power. The sampled objective is noisy; the local reparameterization trick and antithetic variates reduce its variance.
+
+Statement prerequisites:
+
+- [Mean-field evidence lower bound](elbo.md)
+- [Two-Gaussian mixture prior on a SNP effect](mixture-prior.md): with $v_2 = 0$
 
 ## Sources
 

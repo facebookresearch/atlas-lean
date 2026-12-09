@@ -12,6 +12,7 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 ## Carbohydrate pathways
 
 - [Net reaction of glycolysis](net-reaction-of-glycolysis.md)
+- [Net reaction of alcoholic fermentation of glucose](net-reaction-of-alcoholic-fermentation-of-glucose.md)
 - [Net reaction of gluconeogenesis from pyruvate](net-reaction-of-gluconeogenesis-from-pyruvate.md)
 - [Oxidative phase of the pentose phosphate pathway](oxidative-phase-of-the-pentose-phosphate-pathway.md)
 - [Nonoxidative phase of the pentose phosphate pathway](nonoxidative-phase-of-the-pentose-phosphate-pathway.md)
@@ -38,6 +39,7 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 ## Lipid transport and ketone bodies
 
 - [Lipid transport and ketone bodies](lipid-transport-and-ketone-bodies/README.md)
+- [Static energy-balance estimates](static-energy-balance-estimates/README.md)
 
 ## Whole-body energy accounting
 

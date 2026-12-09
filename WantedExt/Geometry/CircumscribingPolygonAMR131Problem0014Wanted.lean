@@ -31,7 +31,7 @@ namespace MathlibExt.Geometry.CircumscribingPolygonAMR131Problem0014Wanted
 Source: S. K. Ghosh and P. P. Goswami, Unsolved problems in visibility graphs of points, segments
 and polygons, arXiv:1012.5187v4, Conjecture 9 (A. Mirzaian; Conjecture 8 in v1 and v2), published
 in ACM Comput. Surv. 46 (2013).
-UnsolvedMath record UM-00800545 (`AMR-131-0014`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00800545 (`AMR-131-0014`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Segments are given by an endpoint family `e : Fin (2m) → ℝ × ℝ`, segment `k` joining `e (2k)` and `e
 (2k + 1)`; they are nondegenerate and pairwise disjoint (closed segments). Two endpoints are

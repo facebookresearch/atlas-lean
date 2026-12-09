@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/HypergraphSizeRamseyBinomialAIMCombinatoricsProblem52Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "61fa6861b36047726e21b7af8c8ba186e338cafe13e3987a093e98c4a1b93a9e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "99db69a632b68d7acd6dced863f5bfcd7a569928fc1daf28eb78552422dd5308"}
+  ]
+}

@@ -30,7 +30,7 @@ namespace MathlibExt.Analysis.HankelDeterminantUnivalentAMR22Problem6014Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.14. UnsolvedMath record UM-02306014 (`AMR-022-6014`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The class `S` is `IsNormalizedUnivalent` (`WantedExt.Analysis.UnivalentClassSShared`): holomorphic
 and injective on the unit disc with `f 0 = 0` and `f' 0 = 1`; `a_n = f⁽ⁿ⁾(0)/n!` is `taylorCoeff`

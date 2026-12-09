@@ -22,7 +22,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.OddOrderNonabelianClassRatioWanted
 
-/-! Source record `KOU-21.88` (dataset id 2597), from ulamai/UnsolvedMath:
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.88`, dataset id 2597), CC BY 4.0, from ulamai/UnsolvedMath:
 "Is there a finite non-abelian group G of odd order, with k(G) conjugacy
 classes, such that k(G)/|G| = 1/17?" -/
 

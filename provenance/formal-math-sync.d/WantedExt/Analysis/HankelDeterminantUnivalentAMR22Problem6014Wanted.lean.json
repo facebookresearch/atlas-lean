@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/HankelDeterminantUnivalentAMR22Problem6014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5880ee5bf53f5b196c751142d32a2053cb74db46ea05dbfc9c4daa1df33b85d3", "rationale": "ATLAS-side docstring edit not in formal-math: the hankelDeterminantBound_holds docstring defines j_k as the exponent of the k-th root of the Hankel determinant bound, j_k = 3/(2k) - 1/2 - beta, below -1/2 for every k > 3/(2 beta) (#12038). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "530886f2cd3f654eeb779bdffc4f3d95a07d97c1013078df71f4755feca2ee2a"}
+  ]
+}

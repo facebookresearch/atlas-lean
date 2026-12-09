@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/OEIS/113250.lean` (google-deepmind/formal-conjectures, commit
+62f56e8e4dab933a720f649721875c478b0ecf1c): the definition of `a` and the statement of `conjecture`.
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import Mathlib.Algebra.Group.Even
@@ -19,12 +29,7 @@ import Mathlib.Tactic.Ring
 The recurrence `a` has square values at every odd index, as stated by `conjecture`
 and proved by `conjecture_holds`. The proof uses `a (n + 6) = 4096 * a n`.
 
-Source: OEIS A113250, https://oeis.org/A113250; Formal Conjectures OEIS/113250.lean,
-https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/113250.lean;
-KitaKen1/oeis-a113249-family-square-terms-lean, OeisA113249FamilyFC.lean, theorem
-oeis_a113250_conjecture_solved (commit 9b999db),
-https://github.com/KitaKen1/oeis-a113249-family-square-terms-lean/blob/9b999db08344184285e8050c2722c845fd5f5309/lean/OeisA113249FamilyFC.lean.
-Moved from `OpenConjectures/NumberTheory/OeisA113250`.
+Source: OEIS A113250, https://oeis.org/A113250.
 -/
 
 @[expose] public section
@@ -51,7 +56,11 @@ private theorem a_add_six (n : ℕ) : a (n + 6) = 4096 * a n := by
   rw [h6, h5, h4]
   ring
 
-/-- **Conjecture holds.** -/
+/-- Let `a : ℕ → ℤ` be given by `a 0 = -1`, `a 1 = 4`, `a 2 = 32`, `a 3 = 64` and
+`a (n + 4) = -4 * a (n + 3) + 64 * a (n + 1) + 256 * a n`. Then `a (2 * n + 1)` is the square of
+an integer for every `n ≥ 0`. This was conjectured in a comment on OEIS A113250, in the entry's
+original version by Creighton Dement, Nov 18 2005, for every sequence of the family to which `a`
+belongs (`a` is the case `m = 4`). -/
 public theorem conjecture_holds : conjecture := by
   intro n
   induction n using Nat.strong_induction_on with

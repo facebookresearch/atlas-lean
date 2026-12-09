@@ -6,7 +6,9 @@ The mean charge is an average over protonation states, not the charge of a domin
 
 - [Ionization constants of the twenty standard amino acids](ionization-constants-of-the-free-standard-amino-acids.md)
 - [Henderson–Hasselbalch equation](henderson-hasselbalch-equation.md)
+- [Buffer capacity of one acid–base pair](buffer-capacity-of-one-acid-base-pair.md)
 - [Proton binding polynomial and mean charge](proton-binding-polynomial-and-mean-charge.md)
 - [Mean charge of independent ionizable groups](mean-charge-of-independent-ionizable-groups.md)
 - [Isoelectric point](isoelectric-point.md)
 - [Isoelectric point of an amino acid with two ionizations](isoelectric-point-of-an-amino-acid-with-two-ionizations.md)
+- [pH optimum of an enzyme with two ionizing groups](ph-optimum-of-an-enzyme-with-two-ionizing-groups.md)

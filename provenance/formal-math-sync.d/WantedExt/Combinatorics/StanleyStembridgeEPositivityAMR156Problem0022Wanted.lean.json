@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/StanleyStembridgeEPositivityAMR156Problem0022Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc14cf81008ab9ff7480caa1ae147b6b7405e05022e8c2c1644596366b8e07e7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "db8e5c4ca5644a0d7261671f56a1e94944fb937ea6e036c6b8be6aef361c6433"}
+  ]
+}

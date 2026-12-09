@@ -54,14 +54,9 @@ def rev (X : Data C) : Data C where
       _ = X.δ (i.castSucc).rev ≫ X.δ j.rev := by rw [Fin.rev_castSucc]
   δ_comp_σ_of_le := by
     intro n i j h
-    have h_rev_cast_le : (j.castSucc).rev ≤ i.rev := by
-      rw [Fin.rev_le_rev]
+    have h_rev_lt : (j.rev).castSucc < i.rev := by
+      rw [Fin.castSucc_lt_iff_succ_le, ← Fin.rev_castSucc, Fin.rev_le_rev]
       exact h
-    have h_succ_le : (j.rev).succ ≤ i.rev := by
-      rw [Fin.rev_castSucc] at h_rev_cast_le
-      exact h_rev_cast_le
-    have h_rev_lt : (j.rev).castSucc < i.rev :=
-      lt_of_lt_of_le (Fin.castSucc_lt_succ (i := j.rev)) h_succ_le
     have h_eq := X.δ_comp_σ_of_gt h_rev_lt
     calc
       X.σ (j.succ).rev ≫ X.δ (i.castSucc).rev
@@ -82,15 +77,9 @@ def rev (X : Data C) : Data C where
       _ = 𝟙 _ := X.δ_comp_σ_self
   δ_comp_σ_of_gt := by
     intro n i j h
-    have h_rev_strict : i.rev < (j.castSucc).rev := by
-      rw [Fin.rev_lt_rev]
-      exact h
-    have h_rev_strict' : i.rev < (j.rev).succ := by
-      rw [Fin.rev_castSucc] at h_rev_strict
-      exact h_rev_strict
     have h_rev_le : i.rev ≤ (j.rev).castSucc := by
-      rw [Fin.le_castSucc_iff]
-      exact h_rev_strict'
+      rw [Fin.le_castSucc_iff, ← Fin.rev_castSucc, Fin.rev_lt_rev]
+      exact h
     have h_eq := X.δ_comp_σ_of_le h_rev_le
     calc
       X.σ (j.castSucc).rev ≫ X.δ (i.succ).rev
@@ -195,32 +184,12 @@ def revCompRevIso : revFunctor ⋙ revFunctor ≅ 𝟭 (Data C) :=
     (fun X =>
       { hom :=
           { app := fun _ => 𝟙 _
-            w_δ := by
-              intro n i
-              have h : i.rev.rev = i := Fin.rev_rev i
-              dsimp
-              rw [Category.id_comp, Category.comp_id]
-              exact congrArg (X.δ (n := n)) h.symm
-            w_σ := by
-              intro n i
-              have h : i.rev.rev = i := Fin.rev_rev i
-              dsimp
-              rw [Category.id_comp, Category.comp_id]
-              exact congrArg (X.σ (n := n)) h.symm }
+            w_δ i := by simp [Fin.rev_rev]
+            w_σ i := by simp [Fin.rev_rev] }
         inv :=
           { app := fun _ => 𝟙 _
-            w_δ := by
-              intro n i
-              have h : i.rev.rev = i := Fin.rev_rev i
-              dsimp
-              rw [Category.id_comp, Category.comp_id]
-              exact congrArg (X.δ (n := n)) h
-            w_σ := by
-              intro n i
-              have h : i.rev.rev = i := Fin.rev_rev i
-              dsimp
-              rw [Category.id_comp, Category.comp_id]
-              exact congrArg (X.σ (n := n)) h }
+            w_δ i := by simp [Fin.rev_rev]
+            w_σ i := by simp [Fin.rev_rev] }
         hom_inv_id := by
           apply Hom.ext
           intro n

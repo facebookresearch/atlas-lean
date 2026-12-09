@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 public import MathlibExt.NumberTheory.MultipleZeta.OkounkovSpan
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose
+public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -48,6 +49,8 @@ theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
+The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -423,18 +426,6 @@ public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × 
         (nhdsWithin 1 (Set.Iio 1))
         (nhds (multipleZetaValue (kQ.map Prod.fst) *
           ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
-
-/-- **The Takeyama–Bradley–Zhao model spans $\mathcal{Z}_q$.** Let $\overline{\mathbb{N}}$
-consist of the positive integers and one further symbol $\bar 1$. The space
-$\mathcal{Z}_q = \mathcal{Z}_{q,0}$ equals the $\mathbb{Q}$-linear span of the TBZ-qMZVs
-$\zeta_q^{\mathrm{TBZ}}(k_1, \dots, k_r)$ over all $r \ge 0$ and all
-$k_1, \dots, k_r \in \overline{\mathbb{N}}$ with $k_1 \ne 1$ when $r \ge 1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 6 (`integers-2024-A6-prop-6`). -/
-public theorem_wanted qMZVSpace_zero_eq_span_tbzQMZV :
-    qMZVSpace 0 = Submodule.span ℚ {f | ∃ k : List (Option ℕ),
-        (∀ j ∈ k, ∀ kⱼ ∈ j, 1 ≤ kⱼ) ∧ k.head? ≠ some (some 1) ∧ f = tbzQMZV k}
 
 /-- **Eulerian q-series.** For natural numbers $k$ and $m \ge 1$, the Eulerian $q$-series is
 $$

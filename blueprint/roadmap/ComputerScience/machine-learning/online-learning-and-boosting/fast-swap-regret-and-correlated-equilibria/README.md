@@ -1,5 +1,14 @@
 # Fast Swap Regret and Correlated Equilibria
 
+- [Tree Swap Block Size](tree-swap-block-size.md)
+- [Tree Swap Restart Size](tree-swap-restart-size.md)
+- [Tree Swap Digit](tree-swap-digit.md)
+- [Tree Swap Feedback](tree-swap-feedback.md)
+- [Regret Interaction](regret-interaction.md)
+- [Is Measurable Regret Learner](is-measurable-regret-learner.md)
+- [Is Regret Adversary](is-regret-adversary.md)
+- [Has Expected External Regret](has-expected-external-regret.md)
+- [Has Expected Swap Regret](has-expected-swap-regret.md)
 - [TreeSwap: swap regret from external regret on a tree of restarts](treeswap-algorithm.md)
 - [Multi-scale multiplicative weights for swap regret](multiscale-multiplicative-weights.md)
 - [Swap regret of the path mixture is controlled by external regret of the levels](treeswap-path-mixture-lemma.md)
