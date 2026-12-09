@@ -185,7 +185,8 @@ law in the oscillator model to be `gaussianReal 0 (k_B * T / κ).toNNReal`. The 
 space, the estimator's standard deviation is `sqrt (2 / n)` times that mean.
 
 The sample-mean identities, Chebyshev inequality, and strong law apply to `f ∘ X k`.
-The coordinate formulation uses the Bernoulli product measure. Correlated Markov-chain
+The oscillator clause samples the coordinates of the independent product measure
+`Measure.infinitePi fun _ => ν` of the Gaussian position law. Correlated Markov-chain
 samples are outside the assumptions.
 
 Source: N. Metropolis and S. Ulam, "The Monte Carlo Method", Journal of the American
