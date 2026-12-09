@@ -50,9 +50,13 @@ least feasible natural bound when one exists and infinity otherwise.
 
 Sources: Halley Goldberg, Valentine Kabanets, Zhenjian Lu and Igor C. Oliveira,
 "Probabilistic Kolmogorov Complexity with Applications to Average-Case Complexity",
-CCC 2022, ECCC TR22-072; Shuichi Hirahara, Rahul Ilango, Zhenjian Lu, Mikito Nanashima
-and Igor C. Oliveira, "A Duality Between One-Way Functions and Average-Case Symmetry
-of Information", STOC 2023, ECCC TR23-035. -/
+CCC 2022, ECCC TR22-072, Definition 17; Shuichi Hirahara, Rahul Ilango, Zhenjian Lu,
+Mikito Nanashima and Igor C. Oliveira, "A Duality Between One-Way Functions and
+Average-Case Symmetry of Information", STOC 2023, ECCC TR23-035, Section 2.1,
+Equation (6). Both sources define these measures for a fixed universal machine model
+(RAM machines in the first, a time-optimal Turing machine in the second) and take
+programs of length exactly `k`; this declaration takes an arbitrary interface `U` and
+programs of length at most `k`. -/
 def_wanted probabilisticTimeBoundedKolmogorovComplexity
     (U : List Bool → List Bool → List Bool → ℕ → Option (List Bool)) :
     {pK : (ℕ → List Bool → List Bool → ℕ∞) ×
