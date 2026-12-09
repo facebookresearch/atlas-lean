@@ -107,14 +107,15 @@ private def Pair.lift (q : Pair A B) : Pair (Maps A A) (Maps B B) where
     rw [q.retract, q.retract])
   approx f x := (q.approx _).trans (f.2.monotone (q.approx x))
 
-/-- A lattice together with its carrier, for iterating the function-space construction. -/
+/-- A stage is a type equipped with a complete lattice structure. -/
 structure Stage where
   carrier : Type u
   [lattice : CompleteLattice carrier]
 
 attribute [local instance] Stage.lattice
 
-/-- The tower `D₀ = A`, `Dₙ₊₁ = [Dₙ → Dₙ]`. -/
+/-- Starting from a complete lattice $A$, let $D_0 = A$. For each natural number $n$, $D_{n+1}$ is
+the complete lattice of Scott-continuous self-maps of $D_n$, ordered pointwise. -/
 def stage (A : Type u) [CompleteLattice A] : ℕ → Stage.{u}
   | 0 => ⟨A⟩
   | n + 1 => ⟨Maps (stage A n).carrier (stage A n).carrier⟩
