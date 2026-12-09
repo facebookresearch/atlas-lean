@@ -1,7 +1,5 @@
 # Ball existence theorem for minimizers in polyconvex nonlinear elasticity
 
-In three-dimensional nonlinear elasticity, a polyconvex and $(p, q, r)$-coercive stored-energy functional with $p \ge 2, q \ge p/(p-1), r > 1$ is sequentially weakly lower semicontinuous and attains its global minimum on the admissible space of orientation-preserving Sobolev deformations.
-
 **Theorem (Ball).** Let $\Omega \subset \mathbb{R}^3$ be a bounded connected open domain with Lipschitz boundary $\partial\Omega = \overline{\Gamma_0} \cup \overline{\Gamma_1}$ where $\Gamma_0$ has positive surface measure. Let $W \colon \mathbb{M}^3_+ \to \mathbb{R}$ be a polyconvex stored-energy function with continuous convex representative $\Phi(\mathbf{F}, \mathbf{H}, \delta)$ satisfying Ball $(p, q, r)$-coercivity with $p \ge 2$, $q \ge \frac{p}{p-1}$, $r > 1$, and $W(\mathbf{F}) \to +\infty$ as $\det\mathbf{F} \downarrow 0$. Define the admissible space
 
 $$

@@ -10,7 +10,7 @@ $$
 2 K_1 \ge K_2 + K_{24}, \qquad K_2 \ge |K_{24}|, \qquad K_3 \ge 0.
 $$
 
-(Note that $K_2 \ge |K_{24}|$ automatically implies $K_2 \ge 0$, $K_2 + K_{24} \ge 0$, and $K_2 - K_{24} \ge 0$, which with $2K_1 \ge K_2 + K_{24}$ implies $K_1 \ge 0$.) Strict positivity $f_{\mathrm{FO}}(\mathbf{e}_3, G) > 0$ for all nonzero $G$ holds if and only if all three inequalities are strict: $2 K_1 > K_2 + K_{24}$, $K_2 > |K_{24}|$, and $K_3 > 0$.
+Strict positivity $f_{\mathrm{FO}}(\mathbf{e}_3, G) > 0$ for all nonzero $G$ holds if and only if all three inequalities are strict: $2 K_1 > K_2 + K_{24}$, $K_2 > |K_{24}|$, and $K_3 > 0$.
 
 ## Depends on
 

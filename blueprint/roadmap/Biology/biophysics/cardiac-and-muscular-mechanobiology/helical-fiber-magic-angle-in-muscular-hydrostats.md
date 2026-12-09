@@ -16,7 +16,7 @@ $$
 \frac{\tan\theta}{\tan\theta_0} = \left(\frac{L_0}{L}\right)^{3/2}.
 $$
 
-**2. (Unique global minimum at $\theta^* = \arctan\sqrt{2}$.)** The squared fiber length $g(L) = \ell(L)^2 = \frac{L^2}{N^2} + \frac{4\pi V}{L}$ is strictly convex on $(0, \infty)$ ($g''(L) = \frac{2}{N^2} + \frac{8\pi V}{L^3} > 0$) and has a unique stationary point and global minimizer $L^* = (2\pi V N^2)^{1/3} > 0$, characterized by
+**2. (Unique global minimum at $\theta^* = \arctan\sqrt{2}$.)** The squared fiber length $g(L) = \ell(L)^2 = \frac{L^2}{N^2} + \frac{4\pi V}{L}$ has a unique global minimizer $L^*$ on $(0, \infty)$, characterized by
 
 $$
 \tan^2\theta(L^*) = 2 \qquad \Longleftrightarrow \qquad \theta^* = \arctan\bigl(\sqrt{2}\bigr) \approx 54.7356^\circ.
