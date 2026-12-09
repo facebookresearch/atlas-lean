@@ -12,17 +12,17 @@ A good expansion of this node links each prerequisite of its statement and proof
 
 ## Depends on
 
-- [n-connected pair of spaces](../../homotopy-theory/higher-homotopy-groups/n-connected-pair.md)
+- [n-connected pair of spaces](../../higher-homotopy/n-connected-pair.md)
 - [Relative singular homology of a pair of spaces](../singular-homology/relative-homology.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
 
 ## Proof depends on
 
-- [Homotopy groups of a connected CW pair and of its quotient](../../homotopy-theory/higher-homotopy-groups/cw-pair-quotient-homotopy-isomorphism.md)
+- [Homotopy groups of a connected CW pair and of its quotient](../../higher-homotopy/cw-pair-quotient-homotopy-isomorphism.md)
 - [The homology of a good pair is the reduced homology of its quotient](../singular-homology/good-pair-quotient-homology.md)
 - [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md)
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
 - [Naturality of the Hurewicz maps](hurewicz-map-naturality.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](hurewicz-theorem.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](../singular-homology/weak-equivalence-homology-isomorphism.md)

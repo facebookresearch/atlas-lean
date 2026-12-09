@@ -10,7 +10,7 @@ Then consider the properties of these spaces: [connectedness](connectedness/READ
 
 ### Sources
 
-- James R. Munkres, [*Topology*](https://www.pearson.com/en-us/subject-catalog/p/Munkres-Topology-Classic-Version-2nd-Edition/P200000006299), second edition, Part I, Chapters 2–8.
+James R. Munkres, [*Topology*](https://www.pearson.com/en-us/subject-catalog/p/Munkres-Topology-Classic-Version-2nd-Edition/P200000006299), second edition, Part I, Chapters 2–8.
 
 ## Contents
 

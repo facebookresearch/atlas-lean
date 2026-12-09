@@ -17,7 +17,7 @@ over $\mathbb Z$ with $G$.
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md): the chosen cell attachments give the successive skeleta.
+- [CW complexes](../cellular-methods/cw-complex.md): the chosen cell attachments give the successive skeleta.
 - [Relative homology](singular-homology/relative-homology.md)
 - [The long exact sequence of a pair](singular-homology/homology-long-exact-sequence-pair.md)
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)

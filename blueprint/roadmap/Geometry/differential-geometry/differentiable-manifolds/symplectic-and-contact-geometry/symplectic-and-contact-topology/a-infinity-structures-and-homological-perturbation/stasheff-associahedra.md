@@ -16,12 +16,12 @@ $$
 
 ## Depends on
 
-- [CW complexes](../../../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
+- [CW complexes](../../../../../../Topology/algebraic-topology/cellular-methods/cw-complex.md)
 - [Cellular chain complex](../../../../../../Topology/algebraic-topology/homology-cohomology/cellular-chain-complex.md)
 
 ## Proof depends on
 
-- [CW complexes](../../../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
+- [CW complexes](../../../../../../Topology/algebraic-topology/cellular-methods/cw-complex.md)
 - [Cellular chain complex](../../../../../../Topology/algebraic-topology/homology-cohomology/cellular-chain-complex.md)
 
 ## Sources

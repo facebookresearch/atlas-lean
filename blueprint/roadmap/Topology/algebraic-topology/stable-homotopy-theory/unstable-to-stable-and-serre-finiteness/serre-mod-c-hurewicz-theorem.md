@@ -15,7 +15,7 @@ Decompose Serre's proof into: (1) verification that the classes of finite abelia
 
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Homological Leray–Serre spectral sequence](../../spectral-sequences/homological-serre-spectral-sequence.md)
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
 
 ## Proof depends on
 
@@ -23,7 +23,7 @@ Decompose Serre's proof into: (1) verification that the classes of finite abelia
 - [Relative Hurewicz theorem: if (X, A) is (n−1)-connected with A simply connected and nonempty and n ≥ 2, then H_i(X, A) = 0 for i < n and the Hurewicz map π_n(X, A) → H_n(X, A) is an isomorphism](../../homology-cohomology/hurewicz-theorem/relative-hurewicz-theorem.md)
 - [Homological Leray–Serre spectral sequence](../../spectral-sequences/homological-serre-spectral-sequence.md)
 - [Long exact sequence of homotopy groups of a Serre fibration](fibration-homotopy-long-exact-sequence.md)
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
 
 ## Sources
 

@@ -17,9 +17,9 @@ A good expansion of this node links each prerequisite of its statement and proof
 
 - [Integral singular homology](integral-homology.md)
 - [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md)
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
 - [Relative singular homology of a pair of spaces](../singular-homology/relative-homology.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
 
 ## Proof depends on

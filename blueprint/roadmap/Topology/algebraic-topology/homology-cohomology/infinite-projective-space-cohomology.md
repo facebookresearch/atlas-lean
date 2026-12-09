@@ -10,7 +10,7 @@ does not allow infinitely many nonzero homogeneous terms.
 ## Depends on
 
 - [The cup product](cup-product.md)
-- [CW complexes](../homotopy-theory/cw-complex.md): the colimit topology is the one from the projective skeleta.
+- [CW complexes](../cellular-methods/cw-complex.md): the colimit topology is the one from the projective skeleta.
 
 ## Proof depends on
 
