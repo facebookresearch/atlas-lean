@@ -7,7 +7,7 @@ Let $\mathbb{K} \in \{\mathbb{Q}, \mathbb{R}\}$ and $n \in \mathbb{N}$. The *con
 By the [Minkowski–Weyl decomposition theorem](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/minkowski-weyl-polyhedron-decomposition.md), every nonempty $P \in \mathrm{Poly}_n(\mathbb{K})$ admits a *double description* $(\mathcal{C}, \mathcal{G})$ consisting of:
 
 1. **Constraint representation ($\mathcal{C}$):** a finite system of linear inequalities $A x \le b$ ($A \in \mathbb{K}^{m \times n}$, $b \in \mathbb{K}^m$) with $P = \{x \in \mathbb{K}^n \mid A x \le b\}$;
-2. **Generator frame ($\mathcal{G} = (V, R, L)$):** finite sets of generating points $V \subset \mathbb{K}^n$ (nonempty for $P \neq \emptyset$; vertices when $L = \emptyset$), rays $R \subset \mathbb{K}^n$, and lines $L \subset \mathbb{K}^n$ such that
+2. **Generator frame ($\mathcal{G} = (V, R, L)$):** finite sets of generating points $V \subset \mathbb{K}^n$ (nonempty for $P \neq \emptyset$; the vertices of $P$ for a minimal frame of a pointed polyhedron), rays $R \subset \mathbb{K}^n$, and lines $L \subset \mathbb{K}^n$ such that
 
 $$
 P = \mathrm{conv}(V) + \mathrm{cone}(R) + \mathrm{span}(L).

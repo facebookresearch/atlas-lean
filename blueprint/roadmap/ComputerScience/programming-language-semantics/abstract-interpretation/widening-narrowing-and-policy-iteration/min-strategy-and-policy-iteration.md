@@ -14,9 +14,9 @@ Starting from any initial policy $\pi_0 \in \Pi$, *downward min-policy iteration
 
 1. **Policy evaluation:** set $x_k = \operatorname{lfp}(F_{\pi_k})$.
 2. **Termination test:** if $F(x_k) = x_k$, stop and return $x_k$.
-3. **Policy improvement:** choose $\pi_{k+1} \in \Pi$ such that $(F_{\pi_{k+1}}(x_k))_i = (F(x_k))_i$ for every $i$, keeping $\pi_{k+1}(i) = \pi_k(i)$ whenever $(F(x_k))_i = (x_k)_i$.
+3. **Policy improvement:** choose $\pi_{k+1} \in \Pi$ such that $(F_{\pi_{k+1}}(x_k))_i = (F(x_k))_i$ for every $i$. (The page assumes the tie-breaking rule $\pi_{k+1}(i) = \pi_k(i)$ whenever $(F(x_k))_i = (x_k)_i$; Costan et al. require only $F_{\pi_{k+1}}(x_k) = F(x_k)$.)
 
-Dually, for monotone rational min/max affine equation systems, Gawlitza and Seidl's *upward max-strategy iteration* fixes one branch of each $\max$ operator to obtain a conjunctive ($\min$-only) system whose feasible solution is evaluated by linear programming, ascending toward the least fixed point.
+Dually, for systems of integer equations containing multiplication with positive constants, addition, minimum and maximum, Gawlitza and Seidl's *max-strategy iteration* selects one argument of every maximum expression; each resulting conjunctive (minimum-only) system, over a lattice instrumented to record the depth of recursive descents, has at most one feasible solution, its greatest solution, computed by a generalized Bellman–Ford algorithm, and the iteration computes the least solution of the original system.
 
 ## Depends on
 

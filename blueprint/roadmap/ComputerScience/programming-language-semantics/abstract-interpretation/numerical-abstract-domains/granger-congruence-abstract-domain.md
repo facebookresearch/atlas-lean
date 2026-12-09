@@ -1,6 +1,6 @@
 # Granger congruence abstract domain
 
-Granger's arithmetic congruence domain abstracts sets of integers by residue classes $a\mathbb{Z} + b$ (with $a \in \mathbb{N}$, $b \in \mathbb{Z}$) plus $\bot$, forming a complete lattice connected to the powerset of integers by a Galois insertion with exact join via greatest common divisors and exact meet via linear congruences.
+Granger's arithmetic congruence domain abstracts sets of integers by residue classes $a\mathbb{Z} + b$ (with $a \in \mathbb{N}$, $b \in \mathbb{Z}$) plus $\bot$, forming a complete lattice connected to the powerset of integers by a Galois insertion, with join via greatest common divisors and exact meet via linear congruences.
 
 The *Granger congruence lattice* is
 
