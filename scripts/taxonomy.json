@@ -26125,7 +26125,6 @@
   "WantedExt/Biology/LocalFalseDiscoveryRateWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Adaptive shrinkage and the local false sign rate"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LocalizedHaplotypeClusterWanted": {"to": "Biology/statistical-genetics", "title": "Haplotype phasing and imputation"},
-  "WantedExt/Biology/LoeweAdditivityWanted": {"to": "Biology/pharmacokinetics", "title": "Drug combination reference models"},
   "WantedExt/Biology/LogNormalDispersionShrinkageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LogisticDisplacementWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
