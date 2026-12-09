@@ -23,8 +23,9 @@ import Mathlib.Topology.Instances.Real.Lemmas
 
 Signed circulations, weighted length and ratio, and exact and approximate minima for finite
 endpoint-map multigraphs. A nonzero signed circulation exists exactly when the multigraph has an
-undirected circuit. The normalized feasible set is compact, so in that case a minimum is attained
-at weighted length one. A forest has only the zero circulation and no minimum-ratio cycle.
+undirected circuit. For strictly positive edge lengths, the normalized feasible set is compact,
+so when a circuit exists a minimum is attained at weighted length one. A forest has only the
+zero circulation and no minimum-ratio cycle.
 
 Sources: Li Chen et al., *Maximum Flow and Minimum-Cost Flow in Almost-Linear Time*, FOCS
 (2022), arXiv:2203.00671; Jan van den Brand et al., *A Deterministic Almost-Linear Time
