@@ -33,8 +33,9 @@ period `2π / ω₀`, and total variation at most the finite bound `V : ℝ≥0`
 `V² / (π ω₀ m)` for every `m ≥ 1`, including the first-harmonic case `m = 1`.
 
 The proof bounds Fourier coefficients using a monotone decomposition and the
-second mean-value theorem, then applies Parseval and Mathlib’s
-`sum_Ioc_inv_sq_le_sub` bound for the two-sided reciprocal-square tail.
+second mean-value theorem, then applies Parseval. Mathlib’s `sum_Ioc_inv_sq_le_sub` bounds
+the one-sided finite sum of `1 / i²` over `Ioc m n` by `1/m - 1/n`, which bounds each half of
+the reciprocal-square tail by `1/m`; adding the positive and negative halves gives `2/m`.
 
 Sources: C. R. Giardina and P. M. Chirlian, "Bounds on the truncation error of periodic
 signals", IEEE Transactions on Circuit Theory 19(2) (1972), 206–207; A. Dey

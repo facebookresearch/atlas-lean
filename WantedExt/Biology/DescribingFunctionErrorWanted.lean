@@ -29,8 +29,6 @@ where `partialFourierSum` and `meanSquareError` are defined.
 
 namespace WantedExt.Biology.DescribingFunctionErrorWanted
 
-open scoped BigOperators ENNReal NNReal
-
 /-- Describing function `N = 2C₁ / (-jb)`: the complex gain of the first
 harmonic `C₁` relative to the sinusoidal input of amplitude `b` (amplitude
 ratio and phase shift of the fundamental). -/
