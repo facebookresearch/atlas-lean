@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.LSeries.OesterleResidueRemainderBound
 public import MathlibExt.NumberTheory.LSeries.OesterleResidueNumeratorDeriv
 public import MathlibExt.Analysis.Complex.RectangleIntegralMulInvSubSq
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 
 /-!
@@ -277,6 +278,74 @@ theorem oesterleIntegral_partialEuler_eq (hd : 1 ≤ d) (hM : 0 < M)
   have hG1' : G 1 ≠ 0 := hG1
   field_simp
   ring
+
+/-- **Evaluation of `J(U)` by the residue theorem.** Let `-d` be a fundamental discriminant with
+`d > 4`, `M > 0`, `γ(s) = M^s Γ(s)²`, let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2),
+`G(U, s) = ∏_{p<U} G_p(s)`, and `J(U) = ∫_{(σ)} d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi`
+with
+`Ψ = L(ψ, ·)`, and fix `σ > 3/2`. Suppose that `Ψ` extends holomorphically (as `Ψ'`) to an open set
+`V` containing the half-plane `Re s ≥ 1`, with `γΨ'` of rapid decay in the vertical strips of
+`Re s ≥ 1`, and, completing Oesterlé's condition (C4), that `Ψ'` has a simple zero at `s = 1`:
+`Ψ'(s) = (s - 1) Ψ₁(s)` on `V` with `Ψ₁` holomorphic there and `Ψ₁(1) ≠ 0`. Choose `0 < η ≤ 1/4` and
+`η' > 0` with `[1 - η, σ] × [-η', η'] ⊆ V`, let `Δ` be the indented path with apex `1`,
+`φ(s) = γ(s) Ψ₁(s)`, `c₁ = φ(1) = M Ψ₁(1)` and `c₂ = φ'(1)/φ(1)`. Then for every real `U ≥ 1`,
+`G(U, 1) ≠ 0` and (Oesterlé's (3.2.1))
+`J(U) = c₁ G(U, 1) (log d + G'(U, 1)/G(U, 1) + c₂) + J₁(U)`, where
+`J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ'(s) G(U, s) (s - 1)^{-3} ds / 2πi` and `G'(U, s)` is the derivative in
+`s`. Moreover (3.2.2), with `c₃ = ∫_Δ |γ(s) Ψ'(s) (s - 1)^{-3}| |ds| / 2π`, which depends only on
+`Ψ`, `M` and `Δ`, `|J₁(U)| ≤ c₃ sup_{s ∈ Δ} |G(U, s)|`.
+
+On `Δ` and in the rectangle `[1 - η, σ] × [-η', η']`, `Ψ` denotes its holomorphic extension `Ψ'`.
+This combines `oesterleIntegral_partialEuler_eq` with `norm_residueRemainder_le_sSup`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3, condition (C4) (p. 314), and §3.2, the path
+`Δ`, (3.2.1), `c₁`, `c₂`, `c₃` and
+(3.2.2) (p. 315). -/
+theorem oesterleIntegral_partialEuler_eq_of_fundamental {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    (hM : 0 < M)
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    {V : Set ℂ} {Ψ' Ψ₁ : ℂ → ℂ} (hVo : IsOpen V) (hsub : {s : ℂ | 1 ≤ s.re} ⊆ V)
+    (hΨ'eq : ∀ s : ℂ, 1 < s.re → Ψ' s = LSeries ψ s)
+    (hdec : RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Ici 1))
+    (hΨ₁ : DifferentiableOn ℂ Ψ₁ V) (hΨfac : ∀ s ∈ V, Ψ' s = (s - 1) * Ψ₁ s) (hΨ₁1 : Ψ₁ 1 ≠ 0)
+    {σ : ℝ} (hσ : 3 / 2 < σ) {η η' : ℝ} (hη : 0 < η) (hη4 : η ≤ 1 / 4) (hη' : 0 < η')
+    (hR : Icc (1 - η) σ ×ℂ Icc (-η') η' ⊆ V) (U : ℝ) (_hU : 1 ≤ U) :
+    partialEuler α β α' β' U 1 ≠ 0 ∧
+      oesterleIntegral (d : ℝ) M ψ (partialEuler α β α' β' U) σ =
+        (M * Ψ₁ 1) * partialEuler α β α' β' U 1 *
+            (Real.log d + deriv (partialEuler α β α' β' U) 1 / partialEuler α β α' β' U 1 +
+              deriv (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ₁ s) 1 / (M * Ψ₁ 1)) +
+          residueRemainder (d : ℝ) M Ψ' (partialEuler α β α' β' U) η η' ∧
+      ‖residueRemainder (d : ℝ) M Ψ' (partialEuler α β α' β' U) η η'‖ ≤
+        residueRemainderConst M Ψ' η η' *
+          sSup ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') := by
+  have hd1 : (1 : ℝ) ≤ d := by
+    have : (4 : ℝ) < d := by exact_mod_cast hd
+    linarith
+  obtain ⟨h1, h2, -⟩ := oesterleIntegral_partialEuler_eq hd1 hM hC2 hVo hsub hΨ'eq hdec hΨ₁
+    hΨfac hΨ₁1 hσ hη hη4 hη' hR U
+  have hΔ : indentedPath η η' ⊆ V := by
+    intro s hs
+    rcases hs with (⟨hre, -⟩ | hseg) | hvert
+    · exact hsub (show (1 : ℝ) ≤ s.re by rw [hre])
+    · rw [Complex.mem_reProdIm, Set.mem_insert_iff, Set.mem_singleton_iff] at hseg
+      apply hR
+      rw [Complex.mem_reProdIm]
+      refine ⟨⟨hseg.1.1, by linarith [hseg.1.2]⟩, ?_⟩
+      rcases hseg.2 with h | h <;> rw [h] <;> constructor <;> linarith
+    · rw [Complex.mem_reProdIm, Set.mem_singleton_iff] at hvert
+      apply hR
+      rw [Complex.mem_reProdIm, hvert.1]
+      exact ⟨⟨le_rfl, by linarith⟩, hvert.2⟩
+  have hΨ' : DifferentiableOn ℂ Ψ' V := by
+    have : DifferentiableOn ℂ (fun s : ℂ => (s - 1) * Ψ₁ s) V :=
+      (differentiableOn_id.sub (differentiableOn_const 1)).mul hΨ₁
+    exact this.congr hΨfac
+  exact ⟨h1, h2,
+    (norm_residueRemainder_le_sSup hC2 U hd1 hM hη hη4 hη' hsub hΔ hΨ' hdec).2.2.2.2.2.2⟩
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt
