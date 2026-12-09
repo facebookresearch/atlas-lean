@@ -31878,7 +31878,7 @@
   "WantedExt/Physics/PolarizedBoxPotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
   "WantedExt/Physics/PrandtlRankineHugoniotWanted": {"to": "Physics/fluid-mechanics", "title": "Oblique shock waves"},
   "WantedExt/Physics/PrincipalEhresmannConnectionsWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Principal-bundle connections and Yang–Mills theory", "folder": "principal-bundles-and-yang-mills"},
-  "WantedExt/Physics/VoltmeterLoadingWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout"},
+  "WantedExt/Physics/VoltmeterLoadingWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout", "folder": "resistive-readout"},
   "WantedExt/Probability/RenewalProcessesWanted": {"to": "Probability/point-processes", "title": "Renewal processes"},
   "WantedExt/Probability/SchrammCharacterizationWanted": {"to": "Probability/percolation", "title": "Schramm–Loewner evolution and phase transitions", "folder": "schramm-loewner-evolution"},
   "WantedExt/Probability/ThresholdExcessWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
