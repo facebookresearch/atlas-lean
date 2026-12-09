@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ProductFormStationary
+import Domains.Biology.Biophysics.ProductFormStationary
 
 /-!
 # Tests for product-form stationary measures

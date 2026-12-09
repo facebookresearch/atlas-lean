@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LooplessFluxNotContainsLoopIffCertificates
+import Domains.Biology.Dynamics.LooplessFluxNotContainsLoopIffCertificates
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum

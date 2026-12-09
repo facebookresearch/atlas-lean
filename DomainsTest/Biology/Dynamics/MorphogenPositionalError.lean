@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MorphogenPositionalError
+import Domains.Biology.Dynamics.MorphogenPositionalError
 import Mathlib.Tactic.NormNum
 
 /-!

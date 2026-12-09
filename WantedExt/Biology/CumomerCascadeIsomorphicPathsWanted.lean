@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
-public import Domains.Biology.CumomerCascadeEdgeCounts
+public import Domains.Biology.Dynamics.CumomerCascadeEdgeCounts
 
 /-! # Isomorphic path copies in the cumomer cascade -/
 

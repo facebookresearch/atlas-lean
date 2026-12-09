@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.RobustLMICertificates
+public import Domains.Biology.Dynamics.RobustLMICertificates
 import Mathlib.Algebra.Order.Star.Real
 
 /-!

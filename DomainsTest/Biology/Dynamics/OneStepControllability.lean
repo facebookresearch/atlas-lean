@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.OneStepControllability
+import Domains.Biology.Dynamics.OneStepControllability
 import Mathlib.Data.Finset.Card
 import Mathlib.Logic.Function.Basic
 import Mathlib.Tactic.FinCases

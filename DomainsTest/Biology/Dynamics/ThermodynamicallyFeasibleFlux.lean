@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ThermodynamicallyFeasibleFlux
+import Domains.Biology.Dynamics.ThermodynamicallyFeasibleFlux
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CumomerCascadeEdgeCounts
+import Domains.Biology.Dynamics.CumomerCascadeEdgeCounts
 
 /-!
 # Tests for edge counts on the weight levels of the cumomer cascade

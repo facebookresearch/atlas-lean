@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.WildTypeMutantDynamics
+import Domains.Biology.Dynamics.WildTypeMutantDynamics
 
 /-! # Tests for wild-type and mutant dynamics under mutagenesis
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.GenerationTime
+import Domains.Biology.Dynamics.GenerationTime
 import Mathlib.Order.Interval.Set.OrdConnected
 import Mathlib.Tactic.NormNum
 

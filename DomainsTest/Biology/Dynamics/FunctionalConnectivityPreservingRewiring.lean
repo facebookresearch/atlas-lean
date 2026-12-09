@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.FunctionalConnectivityPreservingRewiring
+import Domains.Biology.Dynamics.FunctionalConnectivityPreservingRewiring
 
 /-! # Tests for functional-connectivity-preserving rewiring
 
