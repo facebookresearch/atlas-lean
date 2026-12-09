@@ -23,7 +23,8 @@ reconstruction error with an independent finite seed.
 
 * `WantedExt.Biology.NonadaptiveSQGTLowerBoundWanted.nonadaptive_test_lower_bound`:
   there exists a positive error threshold `ε`, depending only on `m` and `p` and uniform over
-  population sizes, test counts, pools, decoders and independent finite seeds, such that
+  population sizes, test counts, pools, decoders and independent finite seeds distributed by
+  a probability measure `μ` on `Fin r`, such that
   `errorProbability m p μ pools decode < ε` implies `n ≤ m * t` whenever `m ≥ 1` and `0 < p < 1`.
 
 ## References
@@ -497,6 +498,7 @@ private theorem masking_probability_lower_bound (n t m : ℕ) (hm : 1 ≤ m)
       rw [Real.exp_sum]
       exact Finset.prod_congr rfl (fun j _ => Real.exp_log (hq j).1)
     _ ≤ _ := masking_product_bound n t m p pools i
+
 
 private def flipAt (n : ℕ) (i : Fin n) : (Fin n → Bool) ≃ (Fin n → Bool) where
   toFun x := Function.update x i (Bool.not (x i))
