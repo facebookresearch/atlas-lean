@@ -2822,6 +2822,7 @@
   "WantedExt/Physics/TemperatureIntervalsWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Heat integration"},
   "WantedExt/Physics/ThermodynamicLegendreTransformsWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Macroscopic second law, Legendre potentials and Maxwell relations", "folder": "macroscopic-second-law-and-potentials"},
   "WantedExt/Physics/TightBindingDispersionWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
+  "WantedExt/Physics/TimelikeRaychaudhuriWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Causal hierarchy, singularity theorems and the Einstein Cauchy problem", "folder": "causal-hierarchy-and-einstein-cauchy-problem"},
   "WantedExt/Physics/TranslationInvariantNearestNeighbourHamiltoniansWanted": {"to": "Physics/quantum-mechanics", "title": "Undecidable problems in quantum physics"},
   "WantedExt/Physics/TriadAttitudeWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude and reaction wheels"},
   "WantedExt/Physics/TwistorIncidenceWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Twistor geometry"},
