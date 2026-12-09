@@ -21,11 +21,11 @@ $$
 
 ## Depends on
 
-- [Pontryagin classes via Chern–Weil theory](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/pontryagin-classes-via-chern-weil.md)
+- [Pontryagin classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/pontryagin-classes-via-chern-weil.md)
 
 ## Proof depends on
 
-- [Pontryagin classes via Chern–Weil theory](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/pontryagin-classes-via-chern-weil.md)
+- [Pontryagin classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/pontryagin-classes-via-chern-weil.md)
 
 ## Sources
 
