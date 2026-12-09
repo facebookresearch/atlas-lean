@@ -1028,4 +1028,87 @@ public theorem exists_connected_ef1 {ι : Type*} [Fintype ι] [Nonempty ι] (m :
     have := hlow.trans (hmax.trans hup)
     exact exists_erase_of_vm_le (hcm (σ i')) this
 
+-- EF1 for connected bundles gives EF2 for connected bundles.
+private theorem ef2_of_ef1 {m : ℕ} {v : Finset (Fin m) → ℝ} (hv : Monotone v) {A B : Finset (Fin m)}
+    (h : B = ∅ ∨ ∃ g ∈ B,
+      (∃ a b : ℕ, ∀ x : Fin m, x ∈ B.erase g ↔ a ≤ (x : ℕ) ∧ (x : ℕ) < b) ∧
+        v (B.erase g) ≤ v A) :
+    B.card ≤ 1 ∨ ∃ g ∈ B, ∃ g' ∈ B, g ≠ g' ∧
+      (∃ a b : ℕ, ∀ x : Fin m, x ∈ B \ {g, g'} ↔ a ≤ (x : ℕ) ∧ (x : ℕ) < b) ∧
+        v (B \ {g, g'}) ≤ v A := by
+  rcases h with rfl | ⟨g, hg, ⟨a, b, hab⟩, hle⟩
+  · simp
+  by_cases hcard : B.card ≤ 1
+  · exact Or.inl hcard
+  right
+  have hne : (B.erase g).Nonempty := by
+    rw [← card_pos, card_erase_of_mem hg]
+    omega
+  obtain ⟨x, hx⟩ := hne
+  have hax : a < b := by have := (hab x).1 hx; omega
+  have ha : a < m := by have := (hab x).1 hx; have := x.2; omega
+  set g' : Fin m := ⟨a, ha⟩
+  have hg' : g' ∈ B.erase g := (hab g').2 ⟨le_rfl, hax⟩
+  refine ⟨g, hg, g', (mem_erase.1 hg').2, fun h => (mem_erase.1 hg').1 h.symm, ⟨a + 1, b, ?_⟩, ?_⟩
+  · intro y
+    have := hab y
+    simp only [mem_sdiff, mem_insert, mem_singleton, mem_erase] at this ⊢
+    constructor
+    · rintro ⟨hy, hyg⟩
+      push Not at hyg
+      have h1 := this.1 ⟨hyg.1, hy⟩
+      have : (y : ℕ) ≠ a := fun h => hyg.2 (Fin.ext h)
+      omega
+    · intro hy
+      have h1 := this.2 ⟨by omega, hy.2⟩
+      refine ⟨h1.2, fun h => ?_⟩
+      rcases h with rfl | rfl
+      · exact h1.1 rfl
+      · simp [g'] at hy
+  · refine le_trans (hv fun y hy => ?_) hle
+    simp only [mem_sdiff, mem_insert, mem_singleton] at hy
+    push Not at hy
+    exact mem_erase.2 ⟨hy.2.1, hy.1⟩
+
+/-- **EF1 allocations with connected bundles on a path for up to four agents.** Let the goods
+`0, 1, …, m - 1` lie on a path, and let finitely many agents, at least one, have monotone valuations
+$v_i$ of sets of goods. An allocation is connected if every bundle is an interval of consecutive
+goods.
+* If there are at most four agents, there is a connected allocation that is EF1 for connected
+  bundles: for all agents $i$ and $j$, the bundle $A_j$ is empty or has a good $g$ such that
+  $A_j \setminus \{g\}$ is an interval and $v_i(A_j \setminus \{g\}) \le v_i(A_i)$.
+* For every number of agents, there is a connected allocation that is EF2 for connected bundles:
+  for all agents $i$ and $j$, the bundle $A_j$ has at most one good, or has two goods $g \ne g'$
+  such that $A_j \setminus \{g, g'\}$ is an interval and
+  $v_i(A_j \setminus \{g, g'\}) \le v_i(A_i)$.
+
+Here an interval is a set `{g | a ≤ g < b}` of consecutive goods, possibly empty, and the bundles
+partition the goods: every good lies in exactly one bundle.
+
+Source's version: Bilò, Caragiannis, Flammini, Igarashi, Monaco, Peters, Vinci and Zwicker state
+these for valuations of the connected bundles; they prove the case of two agents by a discrete
+cut-and-choose, of three agents by a discrete moving knife, and of four agents and EF2 by Sperner's
+lemma on Kuhn's triangulation of the knife positions. Here both parts follow from
+`exists_connected_ef1`.
+
+Source: V. Bilò, I. Caragiannis, M. Flammini, A. Igarashi, G. Monaco, D. Peters, C. Vinci and
+W. S. Zwicker, *Almost envy-free allocations with connected bundles*, Games and Economic Behavior
+131 (2022), 197–221; numbering of arXiv:1808.09406v2 (the version read),
+<https://arxiv.org/abs/1808.09406>: Definitions 2.1 and 5.1, Proposition 3.2 and Theorems 4.3,
+5.4 and 6.2 (pp. 4–19). -/
+public theorem exists_connected_ef1_of_card_le_four_and_ef2 {ι : Type*} [Fintype ι] [Nonempty ι]
+    (m : ℕ) (v : ι → Finset (Fin m) → ℝ) (hv : ∀ i, Monotone (v i)) :
+    (Fintype.card ι ≤ 4 → ∃ A : ι → Finset (Fin m), (∀ g, ∃! i, g ∈ A i) ∧
+      (∀ i, ∃ a b : ℕ, ∀ g : Fin m, g ∈ A i ↔ a ≤ (g : ℕ) ∧ (g : ℕ) < b) ∧
+      ∀ i j, A j = ∅ ∨ ∃ g ∈ A j,
+        (∃ a b : ℕ, ∀ h : Fin m, h ∈ (A j).erase g ↔ a ≤ (h : ℕ) ∧ (h : ℕ) < b) ∧
+          v i ((A j).erase g) ≤ v i (A i)) ∧
+    ∃ A : ι → Finset (Fin m), (∀ g, ∃! i, g ∈ A i) ∧
+      (∀ i, ∃ a b : ℕ, ∀ g : Fin m, g ∈ A i ↔ a ≤ (g : ℕ) ∧ (g : ℕ) < b) ∧
+      ∀ i j, (A j).card ≤ 1 ∨ ∃ g ∈ A j, ∃ g' ∈ A j, g ≠ g' ∧
+        (∃ a b : ℕ, ∀ h : Fin m, h ∈ A j \ {g, g'} ↔ a ≤ (h : ℕ) ∧ (h : ℕ) < b) ∧
+          v i (A j \ {g, g'}) ≤ v i (A i) := by
+  obtain ⟨A, hA1, hA2, hA3⟩ := exists_connected_ef1 m v hv
+  exact ⟨fun _ => ⟨A, hA1, hA2, hA3⟩, A, hA1, hA2, fun i j => ef2_of_ef1 (hv i) (hA3 i j)⟩
+
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
