@@ -21074,7 +21074,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/spiral-waves/README.md"}], "id": "af_5334c2ea404d94a66bf4adda"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/spiral-waves/response-function-drift-forces-for-spiral-waves.md"}], "id": "af_ac39f2f1d3c0040f2c182a7e", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/tissue-models/README.md"}], "id": "af_9a2f4296af4ae4a5f4dc323e"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/tissue-models/bidomain-model.md"}], "id": "af_ce22434fc7863e4f2fd9da55", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/tissue-models/bidomain-model.md"}], "id": "af_ce22434fc7863e4f2fd9da55", "object": [{"location": {"declaration": "WantedExt.Biology.BidomainModelWanted.bidomain_model"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/endocrine-and-metabolic-homeostasis-reading-guide.md"}], "id": "af_35b7c403853b829e8f968d64"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/gastrointestinal-physiology-reading-guide.md"}], "id": "af_476c2c9c88d4adb3a76f5a1b"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/hematopoietic-and-cellular-homeostasis/README.md"}], "id": "af_024f80167ffa7d91beeb3ef2"}
