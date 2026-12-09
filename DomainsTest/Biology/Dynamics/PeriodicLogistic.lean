@@ -7,14 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.PeriodicLogistic
+public import Domains.Biology.Dynamics.PeriodicLogistic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
 # Tests for the periodic logistic equation
 
-The examples in `DomainsTest.Biology.PeriodicLogistic` use period one. For the nonconstant
+The examples in `DomainsTest.Biology.Dynamics.PeriodicLogistic` use period one. For the nonconstant
 growth rate `1 + sin (2πt)`, they check a nonconstant positive periodic orbit, its integral
 formula, attraction of positive forward solutions and time average one. They also check
 extinction for the nonconstant zero-mean growth rate `sin (2πt)`, and retain explicit
@@ -23,7 +23,7 @@ nonconstant forward trajectories for constant growth rates two, minus one and ze
 
 @[expose] public section
 
-namespace DomainsTest.Biology.PeriodicLogistic
+namespace DomainsTest.Biology.Dynamics.PeriodicLogistic
 
 open Filter Set
 open scoped Topology
@@ -169,4 +169,4 @@ example : Tendsto (fun t : ℝ => 1 / (1 + t)) atTop (𝓝 (0 : ℝ)) := by
     change 0 ≤ t at ht
     exact (one_div_pos.mpr (by linarith : 0 < 1 + t)).le
 
-end DomainsTest.Biology.PeriodicLogistic
+end DomainsTest.Biology.Dynamics.PeriodicLogistic
