@@ -14,12 +14,6 @@ $$
 
 so the supremum is attained.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Graph filtration of a weighted complete graph](graph-filtration-of-a-weighted-complete-graph.md)
-
 ## Sources
 
 - M. K. Chung, H. Lee, A. DiChristofano, H. Ombao and V. Solo, “Exact topological inference of the resting-state brain networks in twins”, *Network Neuroscience* 3(3) (2019), 674–694, <https://doi.org/10.1162/netn_a_00091> (PMC6663192): section “Kolmogorov–Smirnov distance”, the definitions of $D_{KS}$ and its discretization $D_q$, the identity $D_{KS}=D_q$ when the filtration values run through all the sorted edge weights, Theorem 3 and Eq. (4); section “Graph filtration”, Definition 1.
