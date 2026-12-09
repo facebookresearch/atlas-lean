@@ -31879,6 +31879,7 @@
   "WantedExt/Chemistry/ExcitedStateLifetimeWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Photophysics of molecular emitters"},
   "WantedExt/Chemistry/LaminarPipeExitAgeWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/RegularSolutionConvexityWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
+  "WantedExt/Chemistry/ResidenceTimeConversionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/ValenceMaskingWanted": {"to": "Chemistry/chemical-informatics-and-molecular-design", "title": "Molecular string representations"},
   "WantedExt/ComputerScience/BoundedDistanceDecodingWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/DeterministicOnlineBinPackingAlgorithmsWanted": {"to": "ComputerScience/online-algorithms", "title": "Bin Packing Heuristics and Online Lower Bounds"},
