@@ -132,14 +132,22 @@ theorem integral_falseDiscoveryProportion_bhRejections_ateNulls_le_of_isPRDSOn
   integral_falseDiscoveryProportion_bhRejections_le_of_isPRDSOn μ p hp _ hprds
     (isValidPValue_of_mem_ateNulls hT hX hY₀ hY₁ hY₀i hY₁i hign hcal) q hq₀ hq₁
 
-/-- **Benjamini–Yekutieli controls the FDR over the causal nulls under arbitrary dependence.**
-Under strong ignorability given `X` of every endpoint with zero average treatment effect, with
-measurable p-values calibrated for the observed-data IPW null and no assumption on their joint
-law, the Benjamini–Hochberg procedure at the reduced level `q / H_m` (`H_m` the harmonic number)
-has false discovery rate over the causal nulls at most `q |ateNulls| / m`, for `q ∈ [0, 1]`.
-No power claim is made.
+/-- **Benjamini–Yekutieli over causal nulls.** Let $T$ be a measurable treatment event on a
+probability space, $X$ a measurable covariate with finitely many values, $e(x) = P(T \mid X = x)$
+the propensity score, and for endpoints $j = 1, \dots, m$ potential outcomes $Y_{0j}, Y_{1j}$ with
+observed outcome $Y_j = Y_{1j}$ on $T$ and $Y_{0j}$ off $T$. The causal nulls are the endpoints with
+integrable $Y_{1j} - Y_{0j}$ and $\mathbb{E}[Y_{1j} - Y_{0j}] = 0$; p-values are calibrated if $p_j$
+is valid whenever the weighted outcome difference
+$\mathbf 1_TY_j/e(X) - \mathbf 1_{T^c}Y_j/(1 - e(X))$ is integrable with expectation zero, that
+expectation being the inverse-probability-weighted contrast of $Y_j$. Suppose every causal-null
+endpoint has measurable, integrable potential outcomes and is strongly ignorable given $X$
+(positivity and exchangeability), and the p-values are calibrated. If the p-values are measurable
+and $q \in [0, 1]$, Benjamini–Hochberg at the reduced level $q/H_m$, $H_m = \sum_{k=1}^m1/k$, has
+false discovery rate over the causal nulls at most $q|H_0|/m$, under arbitrary dependence. Divisions
+use $x/0 = 0$, including when $m = 0$.
 
-Source: Benjamini & Yekutieli (2001), Theorem 1.3. -/
+Source: Benjamini & Yekutieli (2001), Theorem 1.3, for the harmonic adjustment and the FDR bound,
+not the causal identification. -/
 theorem integral_falseDiscoveryProportion_byRejections_ateNulls_le [IsProbabilityMeasure μ]
     {T : Set Ω} (hT : MeasurableSet T) {X : Ω → 𝒳} (hX : Measurable X)
     {Y₀ Y₁ : Fin m → Ω → ℝ} (hY₀ : ∀ j ∈ ateNulls μ Y₀ Y₁, Measurable (Y₀ j))
@@ -264,8 +272,9 @@ theorem holmRejections_untreated {α : ℝ} (hα : 0 ≤ α) :
   simp only [holmRejections, hidx, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
   norm_num [hα]
 
-/-- **Holm error control fails without positivity**: in the example the probability that Holm
-rejects a causal null is `1`, whatever the level `α ≥ 0`; for `α < 1` this exceeds `α`. -/
+/-- **Holm error control fails without positivity.** On a one-point space with nobody treated and
+potential outcomes $Y_0 = Y_1 = 1$ for a single endpoint (a causal null), with the constant p-value
+$0$, Holm at any level $\alpha \ge 0$ rejects the causal null with probability $1$. -/
 theorem measure_holm_familywiseError_untreated {α : ℝ} (hα : 0 ≤ α) :
     Measure.dirac () {_ω : Unit | (holmRejections α (fun _ => (0 : ℝ)) ∩
       ateNulls (Measure.dirac ()) untreatedOutcome untreatedOutcome).Nonempty} = 1 := by

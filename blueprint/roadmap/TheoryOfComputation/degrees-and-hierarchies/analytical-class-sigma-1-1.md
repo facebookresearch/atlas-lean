@@ -1,10 +1,8 @@
 # The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions
 
-A decision problem on the natural numbers is in $\Sigma^1_1$ if it asks for the existence of an infinite binary sequence satisfying an arithmetical condition; $\Sigma^1_1$-complete problems are not arithmetical, and in particular not decidable.
+A decision problem on the natural numbers is in $\Sigma^1_1$ if it asks for the existence of an infinite binary sequence satisfying an arithmetical condition.
 
-**Definition.** A decision problem $P : \mathbb{N} \to \{0, 1\}$ is in $\Sigma^1_1$ if it lies in $\Sigma^1_1$, the first existential level of the [analytical hierarchy](analytical-hierarchy/analytical-hierarchy.md). Equivalently (one existential quantifier over $2^{\mathbb{N}}$, equivalently over functions $\mathbb{N} \to \mathbb{N}$, in front of an arithmetical matrix), there is an arithmetical relation $R$, evaluated with an oracle $f$, such that $P(n) = 1$ exactly when there is $f \in 2^{\mathbb{N}}$ with $R^f(n)$. A problem is *$\Sigma^1_1$-hard* if every problem in $\Sigma^1_1$ many-one reduces to it, and *$\Sigma^1_1$-complete* if moreover it is in $\Sigma^1_1$. These are many-one reductions, as in the theorems that use this page; the hierarchy page defines hardness with injective computable reductions.
-
-Every arithmetical problem is in $\Sigma^1_1$, and a $\Sigma^1_1$-complete problem is not arithmetical; in particular it is undecidable.
+**Definition.** A decision problem $P : \mathbb{N} \to \{0, 1\}$ is in $\Sigma^1_1$ if there is an arithmetical relation $R$ such that $P(n) = 1$ exactly when there is $f \in 2^{\mathbb{N}}$ with $R^f(n)$, where $R^f$ is the relation $R$ with $f$ given as an oracle (Definition 6 of the source). A problem is *$\Sigma^1_1$-hard* if every problem in $\Sigma^1_1$ many-one reduces to it, and *$\Sigma^1_1$-complete* if moreover it is in $\Sigma^1_1$. These are many-one reductions, as in the theorems that use this page; the page on the [analytical hierarchy](analytical-hierarchy/analytical-hierarchy.md) defines hardness with injective computable reductions.
 
 ## Depends on
 
@@ -15,6 +13,10 @@ Every arithmetical problem is in $\Sigma^1_1$, and a $\Sigma^1_1$-complete probl
 ## Proof depends on
 
 None.
+
+## Remarks
+
+**The source's version.** Callard and Hellouin de Menibus, Section 2.2, after Definition 6: "All arithmetical sets are $\Sigma_1^1$. In terms of computational power, $\Sigma_1^1$ sets are (a lot) harder than arithmetical sets: to make an analogy between computability and topology, if $\Sigma_1^0$ sets correspond to the open sets, then $\Sigma_1^1$ sets are not even Borel."
 
 ## Sources
 

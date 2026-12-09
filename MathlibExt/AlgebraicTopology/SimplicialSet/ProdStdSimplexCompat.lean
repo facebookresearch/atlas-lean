@@ -18,8 +18,8 @@ module
 -- leanprover-community/mathlib4#42435 head
 -- `e09070f786c9fc0a688e6239d71230b618b045ff`, file
 -- `Mathlib/AlgebraicTopology/SimplicialSet/ProdStdSimplex.lean`,
--- blob `542f70ab67214aac96e30fd0acb210d0eb3d6a64`. See `BACKPORTS.md`
--- for the retained lemma, adaptations and removal condition. Seven of eight
+-- blob `542f70ab67214aac96e30fd0acb210d0eb3d6a64`. See
+-- [BACKPORTS.md](../../BACKPORTS.md) for the removal condition. Seven of eight
 -- declarations were already upstream in the historical Mathlib `v4.34.1` pin
 -- (`d13f23b723b8a846827a245b89c10fc7d3f11612`) at
 -- `Mathlib/AlgebraicTopology/SimplicialSet/ProdStdSimplex.lean`; those local copies

@@ -191,15 +191,17 @@ public theorem run_value {k : Nat} (bits : Vector Bool k) (n : Nat) :
     rw [run_ret_succ, increment_value, ih, Nat.mod_add_mod]
     rfl
 
+private lemma ofBoolListLE_replicate_false (k : Nat) :
+    (BitVec.ofBoolListLE (List.replicate k false)).toNat = 0 := by
+  induction k with
+  | zero => simp [BitVec.ofBoolListLE.eq_1]
+  | succ k ih =>
+    simp [List.replicate_succ, BitVec.ofBoolListLE.eq_2, BitVec.toNat_concat, ih]
+
 private lemma run_from_zero_value (k n : Nat) :
     (BitVec.ofBoolListLE (run (Vector.replicate k false) n).ret.toList).toNat =
       n % 2 ^ k := by
-  have zeros : (BitVec.ofBoolListLE (List.replicate k false)).toNat = 0 := by
-    induction k with
-    | zero => simp [BitVec.ofBoolListLE.eq_1]
-    | succ k ih =>
-      simp [List.replicate_succ, BitVec.ofBoolListLE.eq_2, BitVec.toNat_concat, ih]
-  rw [run_value, Vector.toList_replicate, zeros]
+  rw [run_value, Vector.toList_replicate, ofBoolListLE_replicate_false]
   simp only [Nat.zero_add]
 
 private lemma run_zero_bit (k n i : Nat) (hi : i < k) :
@@ -244,16 +246,18 @@ private def bitFlips (k i n : Nat) : Nat :=
         (run (Vector.replicate k false) (t + 1)).ret.toList.getD i false
       then 1 else 0).sum
 
+private lemma bitFlips_succ (k i n : Nat) :
+    bitFlips k i (n + 1) = bitFlips k i n +
+      if (run (Vector.replicate k false) n).ret.toList.getD i false ≠
+        (run (Vector.replicate k false) (n + 1)).ret.toList.getD i false
+      then 1 else 0 := by
+  simp [bitFlips, List.range_succ, List.map_append, List.sum_append]
+
 private lemma bitFlips_eq (k i n : Nat) (hi : i < k) : bitFlips k i n = n / 2 ^ i := by
   induction n with
   | zero => simp [bitFlips]
   | succ n ih =>
-    have recurrence : bitFlips k i (n + 1) = bitFlips k i n +
-        (if (run (Vector.replicate k false) n).ret.toList.getD i false ≠
-            (run (Vector.replicate k false) (n + 1)).ret.toList.getD i false
-          then 1 else 0) := by
-      simp [bitFlips, List.range_succ, List.map_append, List.sum_append]
-    rw [recurrence, ih, run_zero_flip k n i hi]
+    rw [bitFlips_succ, ih, run_zero_flip k n i hi]
     have lower : n / 2 ^ i ≤ (n + 1) / 2 ^ i := Nat.div_le_div_right (by omega)
     omega
 
@@ -319,13 +323,6 @@ private lemma increment_time_changes {k : Nat} (bits : Vector Bool k) :
   rw [carry_time_changedBits]
   simpa only [increment_toList, Vector.length_toList] using
     changedBits_indexed bits.toList (carry bits.toList).ret (carry_length bits.toList).symm
-
-private lemma bitFlips_succ (k i n : Nat) :
-    bitFlips k i (n + 1) = bitFlips k i n +
-      if (run (Vector.replicate k false) n).ret.toList.getD i false ≠
-        (run (Vector.replicate k false) (n + 1)).ret.toList.getD i false
-      then 1 else 0 := by
-  simp [bitFlips, List.range_succ, List.map_append, List.sum_append]
 
 private lemma run_time_bitFlips (k n : Nat) :
     (run (Vector.replicate k false) n).time =
@@ -452,13 +449,6 @@ private lemma boolSum_le_length (bits : List Bool) :
   induction bits with
   | nil => simp
   | cons bit bits ih => cases bit <;> simp_all <;> omega
-
-private lemma ofBoolListLE_replicate_false (k : Nat) :
-    (BitVec.ofBoolListLE (List.replicate k false)).toNat = 0 := by
-  induction k with
-  | zero => simp [BitVec.ofBoolListLE.eq_1]
-  | succ k ih =>
-    simp [List.replicate_succ, BitVec.ofBoolListLE.eq_2, BitVec.toNat_concat, ih]
 
 private lemma vector_eq_of_toList_eq {k : Nat} (left right : Vector Bool k)
     (h : left.toList = right.toList) : left = right := by
