@@ -42,7 +42,7 @@ Section 49, https://doi.org/10.1016/C2013-0-03799-1.
 
 open scoped Topology
 
-namespace MathlibExt.Physics
+namespace WantedExt.Physics
 
 
 private lemma quadratic_coordinates (A : Matrix (Fin 3) (Fin 3) ℝ)
@@ -185,4 +185,4 @@ public theorem anisotropic_fourier_entropy_production
     linarith
   · rw [hσ, hFourier x hx t, inner_neg_left, neg_neg, real_inner_comm]
 
-end MathlibExt.Physics
+end WantedExt.Physics
