@@ -1,12 +1,10 @@
 # Cell-sampling lemma
 
-Let a static cell-probe structure with `$S$` cells of `$w$` bits, `$S \le 2^w$`, answer every query in a finite, possibly empty query type `$\mathcal Q$` with at most `$t$` read or write probe occurrences, including repeats, and fix an actual input `$d$`. The query programs may use adaptive reads and writes. Let `$C$` be a uniformly random set of exactly `$\Delta$` cell addresses, `$2t \le \Delta \le S$`. For every fixed query `$q$`, the probability that all distinct cell addresses probed by `$q$` (on the actual input) lie in `$C$` is at least `$\left(\frac{\Delta - t}{S}\right)^{t} \ge \left(\frac{\Delta}{2S}\right)^{t}$`. This probability is the number of `$\Delta$`-address sets containing those addresses divided by the total number of `$\Delta$`-address sets. Hence some set of `$\Delta$` cells resolves at least `$|\mathcal{Q}| \left(\frac{\Delta}{2S}\right)^{t}$` queries: their answers are determined by the addresses and contents of the cells in `$C$`. Here a resolved query has all its actual execution addresses in `$C$`, and running its program on any initial memory agreeing with the preprocessed memory for `$d$` at every address in `$C$` returns `$f(d,q)$`. All ratios and cardinality bounds use real arithmetic, with division by zero equal to zero and zeroth powers equal to one; empty memory (`$S=\Delta=t=0$`), zero probes, and zero-width words are allowed.
+Let $f(d,q)$ be the required answer to query $q$ on input $d$. Consider a static cell-probe structure with $S$ cells of $w$ bits, where $S\le 2^w$, and a finite, possibly empty query set $\mathcal Q$. On each input it answers every query using at most $t$ read or write probes, counting repeats. Fix an input $d$ and sample a set $C$ uniformly from all sets of exactly $\Delta$ addresses, where $2t\le\Delta\le S$.
 
-## Expansion
+A query is captured if every distinct address read or written during its execution on the preprocessed memory for $d$ belongs to $C$. For each fixed query the capture probability is the fraction of the $\Delta$-address sets containing all those addresses. It is at least $((\Delta-t)/S)^t$, which is at least $(\Delta/(2S))^t$.
 
-Statement prerequisites:
-
-- [Static cell-probe structure with space $S$ and query time $t$](static-cell-probe-structure.md)
+Some such set $C$ captures at least $|\mathcal Q|(\Delta/(2S))^t$ queries. Each captured query $q$ returns $f(d,q)$ on every initial memory agreeing with the preprocessed memory on $C$, even when the program uses adaptive reads and writes. The bounds use real arithmetic, with division by zero equal to zero and zeroth powers equal to one. Empty memory ($S=\Delta=t=0$), zero probes and zero-width words are allowed.
 
 ## Sources
 
