@@ -55,13 +55,29 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
     ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem projectedTerm_eq_zero (p q : ℕ) (r : Fin (p + q + 1)) (s : Shuffle p q)
-    (hoff : r ≠ ⟨p, by omega⟩ ∨ s ≠ Shuffle.blockShuffle p q) :
-    projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0 := by
+/-- Let `X` and `Y` be simplicial objects in a preadditive monoidal category whose tensor is
+additive in each variable. Assume their alternating face-map complexes admit a tensor
+(`HomologicalComplex.HasTensor`). For natural degrees `p` and `q`, a `(p, q)` shuffle `s`, and a
+cut `0 ≤ r ≤ p + q`, consider the shuffle–Alexander–Whitney term with Dold–Kan normalisation:
+apply the tensor of the `PInfty` projectors in input degrees `p` and `q`, then the shuffle and
+the Alexander–Whitney cut, then the tensor of the `PInfty` projectors on the output complex in
+total degree `p + q`. This projected term is zero if `r ≠ p` or `s ≠ Shuffle.blockShuffle p q`.
+No value is asserted at the distinguished pair.
+
+The proof reuses the existing ATLAS bidegree vanishing computation. -/
+public theorem ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
+  let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
+  ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
+    r ≠ distinguishedCut ∨ s ≠ Shuffle.blockShuffle p q →
+      projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0 := by
+  dsimp only
+  intro r s hoff
   let t := p + q - r.val
   have hrt : r.val + t = p + q := by dsimp only [t]; omega
   let α := frontInclusion r.val t (p + q) hrt ≫ s.leftHom
   let β := backInclusion r.val t (p + q) hrt ≫ s.rightHom
+  -- Away from the distinguished pair, one component simplex map is non-monic, so its
+  -- degenerate contribution is killed by the corresponding target projector below.
   have hdeg : ¬ Mono α ∨ ¬ Mono β := by
     by_cases hα : Mono α
     · by_cases hβ : Mono β
@@ -123,6 +139,6 @@ public theorem ProjectedShuffleAlexanderWhitneyBidegreeIdentity (p q : ℕ) :
       else 0 := by
   apply projectedShuffleAlexanderWhitneyBidegreeIdentity_of_terms
   exact projectedShuffleAlexanderWhitneyTermIdentity_of_vanishing X Y p q
-    (projectedTerm_eq_zero X Y p q) (ProjectedDistinguishedTermIdentity X Y p q)
+    (ProjectedNonDistinguishedTermsVanish X Y p q) (ProjectedDistinguishedTermIdentity X Y p q)
 
 end AlgebraicTopology.EilenbergZilber

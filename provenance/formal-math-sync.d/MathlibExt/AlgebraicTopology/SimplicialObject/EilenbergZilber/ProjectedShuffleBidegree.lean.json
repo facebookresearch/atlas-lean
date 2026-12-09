@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ProjectedShuffleBidegree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7267dc6af30a055c5ee08aa1b2f07878bd73baf05657588a120d3f435bc137e2", "rationale": "Move and prove the projected shuffle–Alexander–Whitney bidegree identity from WantedExt/Topology/ProjectedShuffleRetractionWanted.lean, preserving the declaration name, statement, and docstring. Also: expose the existing off-pair vanishing proof as the public ProjectedNonDistinguishedTermsVanish theorem, and reuse it in the bidegree identity. Also: document the categorical hypotheses and both normalization projectors in the off-pair vanishing statement. Also: keep the non-monicity argument in a proof comment rather than in the published statement."}
+  ]
+}

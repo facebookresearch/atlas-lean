@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/ProjectedShuffleRetractionWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24fbe5d759bc6e9e9b70345e9f3dcc4221c74a84b88916ebbd243ed604338f94", "rationale": "Extract the four unproved projected shuffle retraction statements from MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ProjectedStrictRetractionReduction.lean and MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleRetractionCombinatorics.lean at Formal-Math 11faf00241b371826000ec82975d096d2ab584d0 into direct theorem_wanted declarations. There is no same-path upstream file. The two MathlibExt source records retain their original upstream hashes and revision. Also: Move the proved ProjectedDistinguishedTermIdentity to MathlibExt and re-export it here. Also: Move the proved ProjectedShuffleAlexanderWhitneyBidegreeIdentity to MathlibExt and re-export it here. Also: move the proved ProjectedNonDistinguishedTermsVanish to MathlibExt and re-export it here without changing the separate pointwise term identity."}
+  ]
+}
