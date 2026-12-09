@@ -12,10 +12,6 @@ $$
 
 while $2 \cdot 1 = 2 \not\equiv 0$ and $5 \cdot 4 = 20 \equiv 2 \not\equiv 0 \pmod 6$. More generally, over $\mathbb{Z}/N\mathbb{Z}$ where $N = p_1^{e_1} \cdots p_r^{e_r}$ has $r \ge 2$ distinct prime factors, the Chinese Remainder Theorem $\mathbb{Z}/N\mathbb{Z} \cong \prod_{j=1}^r \mathbb{Z}/p_j^{e_j}\mathbb{Z}$ produces exactly $2^r > 2$ idempotent roots of $x(x - 1) = 0$, breaking soundness of the binary-check gadget over every non-prime-power composite modulus $N$.
 
-## Proof sketch
-
-Direct evaluation of $x(x - 1) \bmod 6$ over $x \in \{0, 1, 2, 3, 4, 5\}$ yields $(0, 0, 2, 0, 0, 2)$, giving exact root set $\{0, 1, 3, 4\}$. Algebraically, by the Chinese Remainder Theorem, $\mathbb{Z}/6\mathbb{Z} \cong \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$ via $x \mapsto (x \bmod 2, x \bmod 3)$. Each factor is a field, so $x(x - 1) = 0$ holds independently in each coordinate iff $x \bmod 2 \in \{0, 1\}$ and $x \bmod 3 \in \{0, 1\}$, giving $2 \times 2 = 4$ idempotents: $(0, 0) \leftrightarrow 0$, $(1, 1) \leftrightarrow 1$, $(1, 0) \leftrightarrow 3$, and $(0, 1) \leftrightarrow 4$. More generally, each prime-power factor $\mathbb{Z}/p_j^{e_j}\mathbb{Z}$ is a local ring whose non-units form the unique maximal ideal $(p_j)$, so $x$ and $x - 1$ cannot both be non-units (their difference is $1$); hence $x(x - 1) = 0$ implies $x = 0$ or $x = 1$ in every factor, yielding exactly $2^r$ solutions in $\mathbb{Z}/N\mathbb{Z}$.
-
 ## Depends on
 
 - [Soundness of the quadratic binary-check gadget over an integral domain](binary-check-gadget-soundness-over-prime-field.md)

@@ -22,10 +22,6 @@ $$
 
 falsely certifying $a \in \{t_1, \dots, t_d\}$.
 
-## Proof sketch
-
-In the rational function field $\mathbb{F}(X)$, the fractions $\{(X + c)^{-1} : c \in \mathbb{F}\}$ are linearly independent over $\mathbb{F}$ (by uniqueness of partial fraction decomposition, or comparing residues at simple poles $X = -c$). Grouping equal entries of $f$ writes the left-hand side as $\sum_{c \in \mathbb{F}} \mu_c (X + c)^{-1}$ where $\mu_c = |\{i : f_i = c\}| \in \{0, 1, \dots, n\}$. Because $n < p$, for any $c$ occurring in $f$ we have $1 \le \mu_c \le n < p$, so $\mu_c \not\equiv 0 \pmod p$. Linear independence therefore forces every $c$ with $\mu_c \ge 1$ to appear on the right-hand side among $\{t_1, \dots, t_d\}$ with $m_j = \mu_{t_j} \bmod p$. When $p \le n$, $\mu_a = p \equiv 0 \pmod p$ cancels the pole at $X = -a$, refuting soundness. Clearing all distinct denominators yields a nonzero polynomial of degree at most $n + d - 1$, which vanishes on at most $n + d - 1$ points among the at least $|\mathbb{F}| - n - d$ non-pole field elements.
-
 ## Depends on
 
 - [Soundness of the Plookup sorted-difference lookup argument](plookup-lookup-argument-soundness.md)

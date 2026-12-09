@@ -16,10 +16,6 @@ $$
 
 Together, these two constraints are complete, sound, and output-deterministic for $S_{\mathrm{IsZero}}$ (though not strongly witness-deterministic at $x = 0$, where $y$ is arbitrary). However, **omitting** $\mathrm{out} \cdot x = 0$ (leaving only $\mathrm{out} = 1 - y \cdot x$) makes the gadget unsound: for every $x \neq 0$, the malicious witness $(y, \mathrm{out}) = (0, 1)$ satisfies $1 - 0 \cdot x = 1$, falsely certifying $x = 0$.
 
-## Proof sketch
-
-For (1), if $y x = 1$ then $x = 0$ would imply $0 = 1$, impossible in $\mathbb{F}_p$; conversely every nonzero $x$ in the field $\mathbb{F}_p$ has a unique inverse $y = x^{-1}$. For (2), setting $d = n = 0$ makes $q \cdot 0 = 0$ hold for all $p$ values of $q \in \mathbb{F}_p$. For (3), with both constraints: if $x = 0$ then $\mathrm{out} = 1 - y \cdot 0 = 1$ and $1 \cdot 0 = 0$; if $x \neq 0$ then $\mathrm{out} \cdot x = 0$ forces $\mathrm{out} = 0$ (since $\mathbb{F}_p$ is an integral domain), and $y = x^{-1}$ satisfies $0 = 1 - x^{-1} x$. Dropping $\mathrm{out} \cdot x = 0$ leaves $\mathrm{out} = 1 - y x$, which for any $x \neq 0$ is satisfied by $y = 0, \mathrm{out} = 1$ (and indeed by $y = (1 - c) x^{-1}$ for arbitrary output $c \in \mathbb{F}_p$).
-
 ## Depends on
 
 - [Completeness, soundness, and determinism of ZK arithmetic circuits](circuit-completeness-soundness-determinism.md)

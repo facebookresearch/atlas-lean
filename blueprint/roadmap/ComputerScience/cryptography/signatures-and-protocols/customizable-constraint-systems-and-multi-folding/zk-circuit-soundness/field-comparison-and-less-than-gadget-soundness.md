@@ -14,10 +14,6 @@ $$
 2. **Forgery without input range checks:** If $a, b$ are **not** independently range-checked to $[0, 2^k)$ (even with $2^{k+1} < p$), choosing $a = p - 1$ and $b = 0$ gives $a - b + 2^k \equiv 2^k - 1 \pmod p$, whose $(k+1)$-bit expansion has $c_k = 0$, outputting $\mathrm{out} = 1$ and falsely certifying $p - 1 < 0$.
 3. **Forgery when $2^k < p < 2^{k+1}$:** Even when $a, b \in [0, 2^k)$ are range-checked, violating $2^{k+1} < p$ allows wraparound forgery: taking $a = p - 2^k \in \{1, \dots, 2^k - 1\}$ and $b = 0$ yields $a - b + 2^k = p \equiv 0 \pmod p$, satisfied by $(c_0, \dots, c_k) = (0, \dots, 0)$ with $\mathrm{out} = 1$, falsely certifying $a < 0$.
 
-## Proof sketch
-
-Since $0 \le a \le 2^k - 1$ and $0 \le b \le 2^k - 1$, the integer $v = a - b + 2^k$ lies in $[1, 2^{k+1} - 1]$. When $2^{k+1} < p$, the $k + 1$ bit constraints $c_i(c_i - 1) = 0$ ensure $\sum_{i=0}^k 2^i c_i \in [0, 2^{k+1} - 1] \subset [0, p - 1]$, so equality in $\mathbb{F}_p$ lifts to $\mathbb{Z}$. Uniqueness of $(k+1)$-bit expansion gives $c_k = 0 \iff v < 2^k \iff a < b$, hence $\mathrm{out} = 1 - c_k = \mathbf{1}_{a < b}$. For (2), $a = p - 1, b = 0$ gives $(p - 1) - 0 + 2^k \equiv 2^k - 1 \pmod p$, solved by $c_0 = \dots = c_{k-1} = 1, c_k = 0$ and $\mathrm{out} = 1$. For (3), if $2^k < p < 2^{k+1}$ then $1 \le p - 2^k < 2^k$, so $a = p - 2^k, b = 0$ are valid in $[0, 2^k)$ yet $a - b + 2^k = p \equiv 0 \pmod p$, solved by $c_0 = \dots = c_k = 0$ and $\mathrm{out} = 1$.
-
 ## Depends on
 
 - [Soundness and completeness of the k-bit decomposition range-check gadget](soundness-of-bit-decomposition-range-check.md)

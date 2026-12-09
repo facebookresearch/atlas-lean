@@ -10,10 +10,6 @@ $$
 
 **Theorem.** For every $x \in R$, $x(x - 1) = 0$ holds in $R$ if and only if $x \in \{0, 1\}$. Consequently, $\mathcal{C}_{\mathrm{bool}}$ is both complete and sound for the Booleanity relation $S_{\mathrm{bool}} = \{0, 1\} \subseteq R$.
 
-## Proof sketch
-
-Completeness is immediate: substituting $x = 0$ gives $0 \cdot (-1) = 0$ and substituting $x = 1$ gives $1 \cdot 0 = 0$ in any ring. For soundness, suppose $x(x - 1) = 0$ in $R$. Because $R$ is an integral domain, a product of two elements vanishes only if at least one factor vanishes, so either $x = 0$ or $x - 1 = 0$, i.e., $x \in \{0, 1\}$.
-
 ## Depends on
 
 - [Completeness, soundness, and determinism of ZK arithmetic circuits](circuit-completeness-soundness-determinism.md)
