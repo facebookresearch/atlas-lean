@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Linkage
 public import MathlibExt.Probability.Statistics.MultipleTesting.Basic
 public import Mathlib.Probability.Independence.Basic
-public import Domains.Biology.HaldaneDigitalTwin
+public import Domains.Biology.StatisticalGenetics.HaldaneDigitalTwin
 
 /-!
 # Haldane inheritance and digital twin randomization

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.HaldaneDigitalTwin
+import Domains.Biology.StatisticalGenetics.HaldaneDigitalTwin
 
 /-!
 # Digital twin randomization tests
