@@ -10,7 +10,7 @@ $$
 M_\gamma\!\left(D \setminus \mathcal{T}_\gamma^{\mathrm{GFF}}(D)\right) = 0.
 $$
 
-2. **Singularity and exact dimension:** In particular, for every $\gamma \in (0, 2)$, $M_\gamma$ is almost surely mutually singular with respect to two-dimensional Lebesgue measure, carries no atoms, and has exact Hausdorff dimension $2 - \gamma^2/2$ (meaning $M_\gamma$ is supported on a Borel set of Hausdorff dimension $2 - \gamma^2/2$ while assigning measure $0$ to every Borel set of Hausdorff dimension strictly less than $2 - \gamma^2/2$).
+2. **Singularity and carrier dimension:** For every $\gamma \in (0, 2)$, $M_\gamma$ is almost surely mutually singular with respect to two-dimensional Lebesgue measure and is supported on a Borel set of Hausdorff dimension $2 - \gamma^2/2$.
 
 ## Depends on
 
@@ -29,5 +29,5 @@ $$
 
 - J.-P. Kahane, *Sur le chaos multiplicatif*, Ann. Sci. Math. Québec 9 (1985), 105–150.
 - N. Berestycki, *An elementary approach to Gaussian multiplicative chaos*, Electron. Commun. Probab. 22 (2017), no. 27, 1–12, [Project Euclid](https://doi.org/10.1214/17-ECP58), Theorem 1.1 and Section 3.
-- R. Rhodes and V. Vargas, *Gaussian multiplicative chaos and applications: a review*, Probab. Surv. 11 (2014), 315–392, [Project Euclid](https://doi.org/10.1214/13-PS218), Section 4, Theorem 4.1.
+- R. Rhodes and V. Vargas, *Gaussian multiplicative chaos and applications: a review*, Probab. Surv. 11 (2014), 315–392, [Project Euclid](https://doi.org/10.1214/13-PS218), Section 4, Theorems 4.1 and 4.2.
 - N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*, Cambridge Univ. Press (2025), [Cambridge University Press](https://doi.org/10.1017/9781009405492), Chapter 3.

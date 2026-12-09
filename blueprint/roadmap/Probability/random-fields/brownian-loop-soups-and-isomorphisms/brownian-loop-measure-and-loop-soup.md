@@ -12,7 +12,7 @@ $$
 
 Identifying rooted loops modulo cyclic time shift $\gamma(\cdot) \sim \gamma(\cdot + s \bmod t_\gamma)$ ($s \in [0, t_\gamma)$) yields the space of **unrooted continuous loops** in $D$. The pushforward of $\mu_D^{\mathrm{rooted}}$ under the root-forgetting quotient map is the **Brownian loop measure** $\mu_D^{\mathrm{loop}}$ on $D$.
 
-2. **Brownian loop soup:** For any intensity parameter $\alpha > 0$, the **Brownian loop soup** $\mathcal{L}_D^\alpha$ on $D$ is the Poisson point process on the space of unrooted continuous loops in $D$ with intensity measure $\alpha\,\mu_D^{\mathrm{loop}}$. In the conformal field theory and $\mathrm{CLE}_\kappa$ literature (Lawler, Sheffield–Werner, and Lupu), this intensity parameter is paired with the **central charge** $c := 2\alpha$, so that a loop soup of central charge $c > 0$ has intensity $\frac{c}{2}\,\mu_D^{\mathrm{loop}}$ (with $\alpha = 1/2$ corresponding to $c = 1$).
+2. **Brownian loop soup:** For any intensity parameter $\alpha > 0$, the **Brownian loop soup** $\mathcal{L}_D^\alpha$ on $D$ is the Poisson point process on the space of unrooted continuous loops in $D$ with intensity measure $\alpha\,\mu_D^{\mathrm{loop}}$. Following Lupu (Section 1, equations (1.1)–(1.2)), this intensity parameter is paired with the **central charge** $c := 2\alpha$, so that a loop soup of central charge $c > 0$ has intensity $\frac{c}{2}\,\mu_D^{\mathrm{loop}}$ (with $\alpha = 1/2$ corresponding to $c = 1$).
 
 ## Depends on
 
