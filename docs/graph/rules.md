@@ -73,7 +73,9 @@ drifts from its declaration ([Maintaining the graph](maintaining.md)).
     proves a named Lean statement. It settles exactly that statement: say when
     it covers only a special case or a statement of another form (unless the
     two are shown equivalent), and never say that Lean proves more than the
-    linked declarations do.
+    linked declarations do. A refutation settles only the form it refutes;
+    when that form is a special case of the page's statement, the statement's
+    refutation follows.
   - A paper accepted but not yet published settles what it proves when its
     acceptance is public and dated. Say so, as in `The arXiv listing states
     the paper was accepted to <journal> (arXiv:<id>v<k>, listing read

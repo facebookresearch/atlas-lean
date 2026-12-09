@@ -113,10 +113,9 @@ reviewer, a coordinator. Split it, or give each role its own.
   merges, and smaller pull requests, helped. Authors clearing what waits on
   them before taking new tasks would help more.
 - **Compiling Lean.** The nine libraries held about 35,800 Lean files on
-  1 December 2026: hours from scratch. Saved builds, skipped checks
-  ([What a pull request skips](checks.md#what-a-pull-request-skips)) and
-  `scripts/get_build.sh` helped. A public read-only build cache, as Mathlib
-  has, could help next.
+  1 December 2026: hours from scratch. Saved builds and skipped checks
+  ([What a pull request skips](checks.md#what-a-pull-request-skips)) helped.
+  A public read-only build cache, as Mathlib has, could help next.
 - **Lean and Mathlib bumps.** No saved build matches a bump; one owner and a
   warmed cache help ([version bumps](version-bumps.md)).
 - **Landing.** One failing pull request at landing costs everyone landing with
