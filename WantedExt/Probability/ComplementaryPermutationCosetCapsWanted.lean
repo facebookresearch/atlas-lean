@@ -6,6 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/OAI/RepresentationTheory/PartialPermutation/Model.lean`, lines 9–108, and the same
+definitions and statement in `lean/ComparatorChallenges/PartialPermutation.lean`, lines 9–108
+(`openai/math` at `fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`).
+The source files and the repository's license file name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+Adapted portions: `blockSubgroup` and `IrreducibleIndex`, kept under those names (the index
+here over Mathlib's left regular representation, `regularModule`, in place of `regularRep`);
+the finiteness instances `components_finite` and `irreducibleIndex_fintype`, restated as the
+`Fintype (IrreducibleIndex n)` instance; `IsUnitary`, `complexFourier`, `mass`, `LeftCosetCap`,
+`irreducibleDegree` (with `componentSimple` and `irreducibleSpace`) and
+`symmetricDegreeConstant` (with `inverseDegreeSum` and `symmetricInverseDegreeSum`), restated
+as the unitarity condition and the fields `fourier`, `mass`, `caps`, `d` and `C` of
+`CosetCapSetup` with their specifications; and the block hypotheses of
+`ComplementaryCosetsFiniteStatement`, restated as those of `complementaryPermutationCosetCaps`.
+-/
+
 module
 
 public import Batteries.Util.ProofWanted

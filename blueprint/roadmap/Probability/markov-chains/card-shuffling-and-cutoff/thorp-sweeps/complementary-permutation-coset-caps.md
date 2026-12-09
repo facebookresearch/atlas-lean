@@ -16,12 +16,6 @@ $$
 
 with the supremum read as the totalized real supremum. Boundedness of the set in this supremum is not part of the definition.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Fourier transform at a representation](../../../../RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/fourier.md)
-
 ## Sources
 
 - [`OAI.PartialPermutation` model definitions and finite comparison statement](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Model.lean#L9-L108).
