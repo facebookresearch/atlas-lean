@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/ErdosProblem353IsoscelesTriangleHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1f4a5d51d7dec269e3161fb9287613452253f0f6bb79b16399c8eace18dada4", "rationale": "Moved `isoscelesTriangle` from WantedExt/Geometry/ErdosProblem353Wanted.lean when `isoscelesTriangle_holds` was proved, preserving their names, definitions and statements. Also: credit the Formal Conjectures source of the adapted definition and statement, and list Koizumi's paper first with its theorem number."}
+    {"path": "MathlibExt/Geometry/ErdosProblem353IsoscelesTriangleHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f43c0f3f280bdd49e19305fa816f61ded2fdf8468bfebe15359b1a220ebdbf51", "rationale": "Moved `isoscelesTriangle` from WantedExt/Geometry/ErdosProblem353Wanted.lean when `isoscelesTriangle_holds` was proved, preserving their names, definitions and statements. Also: credit the Formal Conjectures source of the adapted definition and statement, and list Koizumi's paper first with its theorem number. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
   ]
 }

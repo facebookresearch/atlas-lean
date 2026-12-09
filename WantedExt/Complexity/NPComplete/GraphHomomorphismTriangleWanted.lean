@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphHomomorphismIdentificationWanted
+public import CSLibExt.Complexity.NPComplete.GraphHomomorphismTriangleDefs
 
 @[expose] public section
 
@@ -56,24 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count and edge list of `G`. -/
-abbrev GraphHomomorphismTriangleInstance := ℕ × List (ℕ × ℕ)
-
-/-- The GRAPH HOMOMORPHISM instance with graph `G` and `H` the triangle on `Fin 3`. -/
-abbrev withTriangle (i : GraphHomomorphismTriangleInstance) :
-    GraphHomomorphismIdentificationInstance :=
-  (i.1, i.2, 3, [(0, 1), (0, 2), (1, 2)])
-
-open Classical in
-/-- GRAPH HOMOMORPHISM onto a triangle as a decision problem over bitstrings. -/
-noncomputable def graphHomomorphismTriangleDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphHomomorphismTriangleInstance) x with
-  | some i => decide (GraphHomomorphismIdentification.WellFormed (withTriangle i) ∧
-      GraphHomomorphismIdentificationFeasible (withTriangle i))
-  | none => false
 
 /-- **GRAPH HOMOMORPHISM onto a triangle belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
