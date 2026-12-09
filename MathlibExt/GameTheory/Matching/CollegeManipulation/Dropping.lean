@@ -209,7 +209,7 @@ variable {q : C → ℕ} {sp : MPrefsSingle S C} {cp : WPrefsSingle S C} {c : C}
 
 -- An extreme element of a nonempty finite set under a transitive relation total on distinct
 -- elements.
-theorem exists_extreme {β : Type*} (r : β → β → Prop)
+theorem exists_extreme_of_trans_of_total {β : Type*} (r : β → β → Prop)
     (htrans : ∀ {a b d}, r a b → r b d → r a d) (htotal : ∀ {a b}, a ≠ b → r a b ∨ r b a) :
     ∀ F : Finset β, F.Nonempty → ∃ x ∈ F, ∀ y ∈ F, y ≠ x → r x y := by
   classical
@@ -308,7 +308,8 @@ private theorem exists_good_step (hA : ∀ x, (cp c).lt (some x) none ↔ x ∈ 
   obtain ⟨hIRs, hIRc, hrA, hblock⟩ := hν
   have hs₀ : ν.assign s₀ = none := (hblock s₀ d₀ hb).1
   -- The best blocking college of `s₀`.
-  obtain ⟨d, hdB, hdbest⟩ := exists_extreme (fun a b => (sp s₀).lt (some a) (some b))
+  obtain ⟨d, hdB, hdbest⟩ :=
+    exists_extreme_of_trans_of_total (fun a b => (sp s₀).lt (some a) (some b))
     (fun h k => (sp s₀).trans h k) (fun hne => (sp s₀).total fun e => hne (Option.some.inj e))
     (univ.filter fun e => Blocks sp cp ν s₀ e) ⟨d₀, mem_filter.2 ⟨mem_univ _, hb⟩⟩
   have hbd : Blocks sp cp ν s₀ d := (mem_filter.1 hdB).2
@@ -417,7 +418,8 @@ private theorem exists_good_step (hA : ∀ x, (cp c).lt (some x) none ↔ x ∈ 
       rcases hcol with ⟨h, -⟩ | h
       · exact absurd h hroom
       · exact h
-    obtain ⟨t, ht, htleast⟩ := exists_extreme (fun a b => (cp d).lt (some b) (some a))
+    obtain ⟨t, ht, htleast⟩ :=
+      exists_extreme_of_trans_of_total (fun a b => (cp d).lt (some b) (some a))
       (fun h k => (cp d).trans k h)
       (fun hne => ((cp d).total fun e => hne (Option.some.inj e)).symm)
       (roster ν.assign d) ⟨u, mem_roster.2 hu⟩

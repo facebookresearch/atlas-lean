@@ -48,7 +48,7 @@ own, except the students still to apply.
 For Lemma 3, the matching at the end, `μ'`, is completed as in the source: `c` admits its best
 students, under the dropping strategy, among those who prefer it to their colleges (`μ''`); then,
 while some college with a vacant seat is in a blocking pair, it admits its best blocking student,
-which ends at a stable matching `μ'''`. Each step is compared through `Dominates`: a set `Y`
+which ends at a stable matching `μ'''`. Each step is compared through domination: a set `Y`
 dominates `X` when every student of `X` outside `Y` is ranked below every student of `Y`, `Y`
 being full. Domination is transitive, `μ(c)` dominates `μ''(c)`, which dominates `μ'''(c)`, which
 dominates the outcome of the student-optimal stable mechanism under the dropping strategy, since
@@ -87,27 +87,27 @@ structure RCState (S C : Type*) where
   returned : Bool
 
 -- A least element of a nonempty finite set of students under a strict order.
-theorem exists_least (p : StrictTotalOrder (Option S)) {T : Finset S} (hT : T.Nonempty) :
+theorem exists_least_student (p : StrictTotalOrder (Option S)) {T : Finset S} (hT : T.Nonempty) :
     ∃ x ∈ T, ∀ y ∈ T, y ≠ x → p.lt (some y) (some x) :=
-  exists_extreme (fun a b => p.lt (some b) (some a)) (fun h k => p.trans k h)
+  exists_extreme_of_trans_of_total (fun a b => p.lt (some b) (some a)) (fun h k => p.trans k h)
     (fun hne => (p.total fun e => hne (Option.some.inj e)).symm) T hT
 
 -- The `p`-least student of `T`, if `T` is nonempty.
-noncomputable def leastOf (p : StrictTotalOrder (Option S)) (T : Finset S) : Option S :=
-  if h : T.Nonempty then some (exists_least p h).choose else none
+noncomputable def leastStudent (p : StrictTotalOrder (Option S)) (T : Finset S) : Option S :=
+  if h : T.Nonempty then some (exists_least_student p h).choose else none
 
--- `leastOf` gives a least element exactly when the set is nonempty.
-theorem leastOf_eq_some {p : StrictTotalOrder (Option S)} {T : Finset S} {s : S}
-    (h : leastOf p T = some s) : s ∈ T ∧ ∀ y ∈ T, y ≠ s → p.lt (some y) (some s) := by
-  unfold leastOf at h
+-- `leastStudent` gives a least element exactly when the set is nonempty.
+theorem leastStudent_eq_some {p : StrictTotalOrder (Option S)} {T : Finset S} {s : S}
+    (h : leastStudent p T = some s) : s ∈ T ∧ ∀ y ∈ T, y ≠ s → p.lt (some y) (some s) := by
+  unfold leastStudent at h
   split_ifs at h with hT
   cases Option.some.inj h
-  exact (exists_least p hT).choose_spec
+  exact (exists_least_student p hT).choose_spec
 
--- `leastOf` gives nothing exactly for the empty set.
-theorem leastOf_eq_none {p : StrictTotalOrder (Option S)} {T : Finset S} :
-    leastOf p T = none ↔ T = ∅ := by
-  unfold leastOf
+-- `leastStudent` gives nothing exactly for the empty set.
+theorem leastStudent_eq_none {p : StrictTotalOrder (Option S)} {T : Finset S} :
+    leastStudent p T = none ↔ T = ∅ := by
+  unfold leastStudent
   split_ifs with hT
   · constructor
     · intro h
@@ -118,8 +118,8 @@ theorem leastOf_eq_none {p : StrictTotalOrder (Option S)} {T : Finset S} :
   · exact ⟨fun _ => not_nonempty_iff_eq_empty.1 hT, fun _ => rfl⟩
 
 -- A student not ranked below an empty seat is ranked above it.
-theorem lt_none_of_not_lt {p : StrictTotalOrder (Option S)} {s : S} (h : ¬ p.lt none (some s)) :
-    p.lt (some s) none :=
+private theorem lt_none_of_not_lt {p : StrictTotalOrder (Option S)} {s : S}
+    (h : ¬ p.lt none (some s)) : p.lt (some s) none :=
   (p.total (Option.some_ne_none s)).resolve_right h
 
 section Algorithm
@@ -148,7 +148,7 @@ noncomputable def rcApply (σ : RCState S C) (s : S) : RCState S C :=
       { σ with assign := Function.update σ.assign s (some d), applied := insert (s, d) σ.applied,
                current := none }
     else if (cp d).lt (some s) none ∧ ∃ t ∈ roster σ.assign d, (cp d).lt (some s) (some t) then
-      match leastOf (cp d) (roster σ.assign d) with
+      match leastStudent (cp d) (roster σ.assign d) with
       | none => { σ with applied := insert (s, d) σ.applied }
       | some t =>
         { σ with assign := Function.update (Function.update σ.assign t none) s (some d),
@@ -162,7 +162,7 @@ noncomputable def rcStep (σ : RCState S C) : RCState S C :=
   else
     match σ.current with
     | none =>
-      match leastOf (cp c) σ.queue with
+      match leastStudent (cp c) σ.queue with
       | none => σ
       | some s => { σ with queue := σ.queue.erase s, current := some s }
     | some s => rcApply q sp cp c σ s
@@ -199,7 +199,7 @@ end Algorithm
 
 -- A map whose changes increase a bounded measure has reached a fixed point after one more
 -- iteration than the bound.
-theorem iterate_fixed_of_measure {X : Type*} (f : X → X) (m : X → ℕ) (K : ℕ)
+private theorem iterate_fixed_of_measure {X : Type*} (f : X → X) (m : X → ℕ) (K : ℕ)
     (hm : ∀ x, m x ≤ K) (hinc : ∀ x, f x ≠ x → m x < m (f x)) (x : X) :
     f (f^[K + 1] x) = f^[K + 1] x := by
   have key : ∀ n, f (f^[n] x) = f^[n] x ∨ n ≤ m (f^[n] x) := by
@@ -236,11 +236,11 @@ theorem rcStep_of_returned {σ : RCState S C} (h : σ.returned = true) :
 -- With no student applying and none left to process, the algorithm stays put.
 theorem rcStep_of_queue_eq_empty {σ : RCState S C} (hr : σ.returned = false)
     (hc : σ.current = none) (hq : σ.queue = ∅) : rcStep q sp cp c σ = σ := by
-  simp [rcStep, hr, hc, leastOf_eq_none.2 hq]
+  simp [rcStep, hr, hc, leastStudent_eq_none.2 hq]
 
 -- A round starts with the `P_c`-least student still to be processed.
 theorem rcStep_of_leastOf {σ : RCState S C} (hr : σ.returned = false) (hc : σ.current = none)
-    {s : S} (hs : leastOf (cp c) σ.queue = some s) :
+    {s : S} (hs : leastStudent (cp c) σ.queue = some s) :
     rcStep q sp cp c σ = { σ with queue := σ.queue.erase s, current := some s } := by
   simp [rcStep, hr, hc, hs]
 
@@ -274,13 +274,13 @@ theorem rcApply_of_full {σ : RCState S C} {s : S} {d : C}
     (h : nextCollege sp σ.applied s = some d) (hd : d ≠ c) (hacc : (cp d).lt (some s) none)
     (hv : ¬ (roster σ.assign d).card < q d)
     (hex : ∃ t ∈ roster σ.assign d, (cp d).lt (some s) (some t)) :
-    ∃ t, leastOf (cp d) (roster σ.assign d) = some t ∧
+    ∃ t, leastStudent (cp d) (roster σ.assign d) = some t ∧
       rcApply q sp cp c σ s =
         { σ with assign := Function.update (Function.update σ.assign t none) s (some d),
                  applied := insert (s, d) σ.applied, current := some t } := by
   obtain ⟨t₀, ht₀, hst₀⟩ := hex
-  have hne : leastOf (cp d) (roster σ.assign d) ≠ none := fun e => by
-    rw [leastOf_eq_none] at e
+  have hne : leastStudent (cp d) (roster σ.assign d) ≠ none := fun e => by
+    rw [leastStudent_eq_none] at e
     rw [e] at ht₀
     simp at ht₀
   obtain ⟨t, ht⟩ := Option.ne_none_iff_exists'.1 hne
@@ -338,11 +338,11 @@ theorem rcMeasure_lt (σ : RCState S C) (h : rcStep q sp cp c σ ≠ σ) :
   cases hr : σ.returned
   · cases hc : σ.current with
     | none =>
-      cases hl : leastOf (cp c) σ.queue with
-      | none => exact absurd (rcStep_of_queue_eq_empty hr hc (leastOf_eq_none.1 hl)) h
+      cases hl : leastStudent (cp c) σ.queue with
+      | none => exact absurd (rcStep_of_queue_eq_empty hr hc (leastStudent_eq_none.1 hl)) h
       | some s =>
         rw [rcStep_of_leastOf hr hc hl]
-        have hs := (leastOf_eq_some hl).1
+        have hs := (leastStudent_eq_some hl).1
         have hcard := card_erase_of_mem hs
         have hpos := card_pos.2 ⟨s, hs⟩
         unfold rcMeasure
@@ -414,7 +414,7 @@ theorem rejectionChains_done {B : Finset S}
   | none =>
     refine ⟨rfl, ?_⟩
     by_contra hq
-    obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.1 (fun e => hq (leastOf_eq_none.1 e))
+    obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.1 (fun e => hq (leastStudent_eq_none.1 e))
     rw [rcStep_of_leastOf hr hc hs] at hfix
     have := congrArg RCState.current hfix
     rw [hc] at this
@@ -528,9 +528,9 @@ theorem rcInv_init (B : Finset S) :
 
 -- Starting a round keeps the invariant.
 theorem rcInv_start {σ : RCState S C} (hI : RCInv q sp cp c B σ) (hc : σ.current = none)
-    {s : S} (hs : leastOf (cp c) σ.queue = some s) :
+    {s : S} (hs : leastStudent (cp c) σ.queue = some s) :
     RCInv q sp cp c B { σ with queue := σ.queue.erase s, current := some s } := by
-  have hsq := (leastOf_eq_some hs).1
+  have hsq := (leastStudent_eq_some hs).1
   refine ⟨hI.acc_applied, hI.applied_of_assign, hI.acc_assign, hI.capacity, hI.rejected,
     hI.roster_c, hI.applied_c, fun x hx => ?_, fun x hx => ?_, fun x hx hxq d hd => ?_⟩
   · have hxs : x = s := (Option.some.inj hx).symm
@@ -692,13 +692,13 @@ theorem rcInv_full {σ : RCState S C} (hI : RCInv q sp cp c B σ) {s : S}
     (hc : σ.current = some s) {d : C} (hn : nextCollege sp σ.applied s = some d) (hd : d ≠ c)
     (hacc : (cp d).lt (some s) none) (hv : ¬ (roster σ.assign d).card < q d)
     (hex : ∃ t ∈ roster σ.assign d, (cp d).lt (some s) (some t)) {t : S}
-    (ht : leastOf (cp d) (roster σ.assign d) = some t) :
+    (ht : leastStudent (cp d) (roster σ.assign d) = some t) :
     RCInv q sp cp c B
       { σ with assign := Function.update (Function.update σ.assign t none) s (some d),
                applied := insert (s, d) σ.applied, current := some t } := by
   have hs0 := hI.current_none s hc
   have hsd := nextCollege_eq_some_iff.1 hn
-  obtain ⟨htR, hleast⟩ := leastOf_eq_some ht
+  obtain ⟨htR, hleast⟩ := leastStudent_eq_some ht
   have ht0 : σ.assign t = some d := mem_roster.1 htR
   have hts : t ≠ s := fun e => by
     rw [e, hs0] at ht0
@@ -839,9 +839,9 @@ theorem rcInv_step {σ : RCState S C} (hI : RCInv q sp cp c B σ) :
   cases hr : σ.returned
   · cases hc : σ.current with
     | none =>
-      cases hl : leastOf (cp c) σ.queue with
+      cases hl : leastStudent (cp c) σ.queue with
       | none =>
-        rw [rcStep_of_queue_eq_empty hr hc (leastOf_eq_none.1 hl)]
+        rw [rcStep_of_queue_eq_empty hr hc (leastStudent_eq_none.1 hl)]
         exact hI
       | some s =>
         rw [rcStep_of_leastOf hr hc hl]
@@ -1034,11 +1034,11 @@ end LemmaTwo
 
 -- `Y` dominates `X` under the list `p` and quota `k`: each student of `X` outside `Y` is ranked
 -- below every student of `Y`, and `Y` is then full.
-def Dominates (p : StrictTotalOrder (Option S)) (k : ℕ) (Y X : Finset S) : Prop :=
+private def Dominates (p : StrictTotalOrder (Option S)) (k : ℕ) (Y X : Finset S) : Prop :=
   ∀ x ∈ X, x ∉ Y → Y.card = k ∧ ∀ y ∈ Y, p.lt (some y) (some x)
 
 -- Domination is transitive when the dominating set is within the quota.
-theorem Dominates.trans {p : StrictTotalOrder (Option S)} {k : ℕ} {X Y Z : Finset S}
+private theorem Dominates.trans {p : StrictTotalOrder (Option S)} {k : ℕ} {X Y Z : Finset S}
     (hZY : Dominates p k Z Y) (hYX : Dominates p k Y X) (hZ : Z.card ≤ k) :
     Dominates p k Z X := by
   intro x hx hxZ
@@ -1262,7 +1262,7 @@ private theorem satisfaction_le [Fintype C] (ν : Assignment S C q) :
 -- pair: individual rationality, every blocking pair involves a college with a vacant seat, of
 -- students it prefers to the blocking student, every student weakly prefers her college to her
 -- college in `ν₀`, and `c`'s students in `ν₀` dominate its students.
-structure VacancyInv (sp : MPrefsSingle S C) (cp : WPrefsSingle S C) (c : C)
+private structure VacancyInv (sp : MPrefsSingle S C) (cp : WPrefsSingle S C) (c : C)
     (ν₀ ν : Assignment S C q) : Prop where
   rational_s : ∀ s, ¬ (sp s).lt none (ν.assign s)
   rational_c : ∀ s d, ν.assign s = some d → ¬ (cp d).lt none (some s)
@@ -1279,7 +1279,8 @@ private theorem exists_vacancy_step [Fintype C] {ν₀ ν : Assignment S C q}
     ∃ ν' : Assignment S C q, VacancyInv sp cp c ν₀ ν' ∧
       satisfaction sp ν < satisfaction sp ν' := by
   classical
-  obtain ⟨x, hxT, hxbest⟩ := exists_extreme (fun a b => (cp d).lt (some a) (some b))
+  obtain ⟨x, hxT, hxbest⟩ :=
+    exists_extreme_of_trans_of_total (fun a b => (cp d).lt (some a) (some b))
     (fun h k => (cp d).trans h k) (fun hne => (cp d).total fun e => hne (Option.some.inj e))
     (univ.filter fun y => Blocks sp cp ν y d) ⟨s₀, mem_filter.2 ⟨mem_univ _, hb₀⟩⟩
   have hxb : Blocks sp cp ν x d := (mem_filter.1 hxT).2
@@ -1439,7 +1440,7 @@ private theorem exists_vacancy_step [Fintype C] {ν₀ ν : Assignment S C q}
 -- Filling vacant seats from a matching `ν₀` in which `c` is in no blocking pair and every blocking
 -- pair involves a college with a vacant seat ends at a stable matching, in which `c`'s students
 -- are dominated by its students in `ν₀`.
-theorem exists_isStable_of_vacancy [Finite C] (ν₀ : Assignment S C q)
+private theorem exists_isStable_of_vacancy [Finite C] (ν₀ : Assignment S C q)
     (hIR₀ : (∀ s, ¬ (sp s).lt none (ν₀.assign s)) ∧
       ∀ s d, ν₀.assign s = some d → ¬ (cp d).lt none (some s))
     (hB₀ : ∀ s d, Blocks sp cp ν₀ s d → (roster ν₀.assign d).card < q d ∧
@@ -1487,7 +1488,10 @@ dropping strategy `(P'_c, q_c)` of `c` is profitable: `c` weakly prefers `μ(c)`
 Source: F. Kojima and P. A. Pathak, "Incentives and stability in large two-sided matching
 markets", American Economic Review 99(3) (2009), 608–627 (read in the published article posted by
 MIT Economics, and its online appendix on the American Economic Association site), Appendix
-B.1.2, Lemma 2 and Lemma 3 (rejection chains) with their proofs. -/
+B.1.2, Lemma 2 and Lemma 3 (rejection chains) with their proofs; the proof's comparisons, which
+the source makes under `P'_c` and carries to `P_c` by the dropping property, are made here by
+domination (every student of one set outside the other is ranked below every student of the
+other, which is full), derived here. -/
 theorem not_lt_of_rejectionChains_returned_eq_false [Fintype S] [DecidableEq S] [Fintype C]
     [DecidableEq C] (M : ResponsiveMarket S C) (c : C)
     (hnr : ∀ B ⊆ roster (studentOptimalMechanism M.quota M.studentPrefs M.collegePrefs).assign c,
