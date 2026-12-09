@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.FickAlveolarCapillaryDiffusion
+import Domains.Biology.Physiology.FickAlveolarCapillaryDiffusion
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
@@ -32,7 +32,7 @@ J. B. West, Respiratory Physiology: The Essentials, 9th ed., Lippincott Williams
 & Wilkins (2012), Chapter 3.
 -/
 
-namespace DomainsTest.Biology.FickAlveolarCapillaryDiffusion
+namespace DomainsTest.Biology.Physiology.FickAlveolarCapillaryDiffusion
 
 open WantedExt.Biology.FickAlveolarCapillaryDiffusionWanted
 
@@ -194,4 +194,4 @@ private theorem hC0sol_back' : IsFickCapillarySolution 5 3 100 80 Set.univ
     (fun p => (2:ℝ) * p) (fun c => c / 2) (fun x => 2 * P0 x) :=
   hhenry.mpr ⟨hP0_0, (hhenry.mp hC0sol').2⟩
 
-end DomainsTest.Biology.FickAlveolarCapillaryDiffusion
+end DomainsTest.Biology.Physiology.FickAlveolarCapillaryDiffusion
