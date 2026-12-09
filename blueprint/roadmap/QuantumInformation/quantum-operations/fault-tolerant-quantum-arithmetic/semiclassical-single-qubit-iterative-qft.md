@@ -18,10 +18,6 @@ $$
 
 Consequently, the $2n$-qubit control register of Shor's algorithm collapses to $1$ logical qubit without altering the exact sampling probability of any outcome $x = \sum_{k=0}^{m-1} x_k 2^k \in \{0, \dots, 2^m - 1\}$.
 
-## Proof sketch
-
-On an eigenstate $|\psi\rangle$ with $U|\psi\rangle = e^{2\pi i \varphi}|\psi\rangle$ ($\varphi = 0.x_{m-1}\dots x_0$ in binary, or arbitrary $\varphi \in [0, 1)$ by linearity over the eigenbasis), wire $k = m - 1$ carries $\frac{1}{\sqrt{2}}(|0\rangle + e^{2\pi i \cdot 2^{m-1}\varphi}|1\rangle) = \frac{1}{\sqrt{2}}(|0\rangle + e^{i\pi x_0}|1\rangle)$ when $\varphi = x/2^m$, so applying $H$ and measuring yields the least-significant bit $x_0$ directly (stage $r = 1$, $\theta_1 = 0$). In the swap-free $\mathrm{QFT}_{2^m}^\dagger$ circuit, wire $m - r$ receives inverse controlled-phase rotations $R_{r - j + 1}^\dagger$ from wires $m - j$ ($1 \le j \le r - 1$), whose accumulated phase conditioned on outcomes $(x_0, \dots, x_{r-2})$ is $-\pi \sum_{j=1}^{r-1} x_{j-1} / 2^{r - j} = -\theta_r$ (for $r = 2$, $\theta_2 = \pi x_0 / 2$). By the principle of deferred measurement, measuring each wire immediately after its Hadamard gate and applying classical feed-forward $R_Z(-\theta_r)$ produces the identical joint probability distribution, decoupling all $m$ control wires in time so one qubit can be reset and reused.
-
 ## Depends on
 
 - [Quantum Fourier transform matrix](../quantum-fourier-transform/qft-matrix.md)

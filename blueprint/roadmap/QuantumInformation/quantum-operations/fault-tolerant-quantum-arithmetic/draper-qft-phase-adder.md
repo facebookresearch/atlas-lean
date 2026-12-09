@@ -1,6 +1,6 @@
 # Draper quantum Fourier-transform phase adder
 
-Conjugating a single-qubit diagonal phase layer $\Phi(c)$ (or controlled-phase rotations from $|a\rangle$) by the $n$-qubit quantum Fourier transform computes in-place addition $|b\rangle \mapsto |(b + c) \bmod 2^n\rangle$ with zero carry ancillas using $O(n^2)$ exact gates or $O(n \log(n/\varepsilon))$ approximate-QFT gates.
+Conjugating a single-qubit diagonal phase layer $\Phi(c)$ (or controlled-phase rotations from $|a\rangle$) by the $n$-qubit quantum Fourier transform computes in-place addition $|b\rangle \mapsto |(b + c) \bmod 2^n\rangle$ with zero carry ancillas using $O(n^2)$ exact gates or $O(n \lg n)$ approximate-QFT gates.
 
 Let $n \ge 1$ be an integer, let $\mathrm{QFT}_{2^n}$ denote the $n$-qubit quantum Fourier transform mapping $|b\rangle \mapsto 2^{-n/2} \sum_{y=0}^{2^n - 1} e^{2\pi i b y / 2^n} |y\rangle$ (with little-endian bit representation $b = \sum_{j=0}^{n-1} b_j 2^j$), and let $R_k = \operatorname{diag}(1, e^{2\pi i / 2^k})$ ($1 \le k \le n$) be the single-qubit dyadic phase rotation.
 
@@ -12,13 +12,9 @@ $$
 \mathrm{QFT}_{2^n}^\dagger\, \Phi(c)\, \mathrm{QFT}_{2^n} |b\rangle = |(b + c) \bmod 2^n\rangle,
 $$
 
-using $0$ carry ancillas and $n$ single-qubit phase rotations inside the Fourier basis (or $n(n + 1)/2 = O(n^2)$ controlled-$R_k$ gates for quantum-register addition $|a\rangle |b\rangle \mapsto |a\rangle |(a + b) \bmod 2^n\rangle$).
+using $0$ carry ancillas and $n$ single-qubit phase rotations inside the Fourier basis (or controlled-$R_k$ gates for quantum-register addition (Beauregard 2003, Fig. 2) $|a\rangle |b\rangle \mapsto |a\rangle |(a + b) \bmod 2^n\rangle$).
 
-**(2) Banded approximate QFT variant.** Truncating all controlled-phase rotations $R_k$ with $k > m = \lceil \log_2(n/\varepsilon) \rceil + O(1)$ approximates the QFT and Fourier adder to operator-norm error $\varepsilon > 0$ using $O(n \log(n/\varepsilon))$ controlled-phase gates (Barenco et al. 1996, Section III; Beauregard 2003, Section 2.1).
-
-## Proof sketch
-
-In the tensor-product factorization of the QFT, $\mathrm{QFT}_{2^n}|b\rangle = \bigotimes_{j=0}^{n-1} \frac{1}{\sqrt{2}}\bigl(|0\rangle + e^{2\pi i b / 2^{n - j}}|1\rangle\bigr)$. Applying $P_j(c) = \operatorname{diag}(1, e^{2\pi i c / 2^{n - j}})$ to the $j$-th factor multiplies the $|1\rangle$ amplitude by $e^{2\pi i c / 2^{n - j}}$, producing $\bigotimes_{j=0}^{n-1} \frac{1}{\sqrt{2}}\bigl(|0\rangle + e^{2\pi i (b + c) / 2^{n - j}}|1\rangle\bigr) = \mathrm{QFT}_{2^n}|(b + c) \bmod 2^n\rangle$ because $e^{2\pi i \cdot 2^n / 2^{n - j}} = e^{2\pi i \cdot 2^j} = 1$. Applying $\mathrm{QFT}_{2^n}^\dagger$ recovers $|(b + c) \bmod 2^n\rangle$. Dropping rotations $R_k$ with $k > m$ incurs at most $2\pi / 2^k$ operator-norm error per gate; summing over $n$ qubits and $k > m$ bounds the total error by $O(n \cdot 2^{-m}) \le \varepsilon$.
+**(2) Banded approximate QFT variant.** Ignoring all controlled-phase rotations $R_k$ with $k > k_{\max}$ introduces an error proportional to $n 2^{-k_{\max}}$, so for an error $\varepsilon > 0$ one can choose $k_{\max} \in O(\lg(n/\varepsilon))$; the approximate QFT on $n$ qubits requires $O(n \lg n)$ gates (Beauregard 2003, Section 2.5).
 
 ## Depends on
 

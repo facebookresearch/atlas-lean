@@ -10,22 +10,18 @@ Consider the end-to-end fault-tolerant compilation of Shor's factoring algorithm
 
 This is an umbrella frontier node. A complete expansion adds self-contained pages for:
 
-- **Oblivious carry runways and coset modular representation:** Formal correctness and error-budget analysis of Gidney's coset encoding of residues modulo $N$ and piecewise carry-runway parallel adders reducing addition depth from $O(n)$ to $O(\log n)$ (Gidney–Ekerå 2021, Section 2).
+- **Oblivious carry runways and coset modular representation:** Formal correctness and error-budget analysis of Gidney's coset encoding of residues modulo $N$ and piecewise carry-runway parallel adders whose Toffoli count and workspace overheads are linear in the number of pieces $\lceil n / c_{\mathrm{sep}} \rceil$, where $c_{\mathrm{sep}}$ is the runway spacing, but only logarithmic in $n$ (Gidney–Ekerå 2021, Section 2).
 - **2D nearest-neighbor and multimode routing volume bounds:** Explicit space-time overhead for lattice-surgery routing of windowed modular exponentiation on planar 2D grids versus random-access multimode/qLDPC memory architectures (Gouzien–Sangouard 2021; Gouzien et al. 2023; Roffe et al. 2023).
-- **Sub-cubic multiplication in fault-tolerant factoring:** Space–time tradeoff analysis of reversible Karatsuba and FFT-based modular multiplication ($O(n^{1.585})$ and $O(n \log n)$ Toffoli multipliers) versus schoolbook windowed multiplication at finite vs. asymptotic $n$.
+- **Sub-cubic multiplication in fault-tolerant factoring:** Space–time tradeoff analysis of reversible Karatsuba and FFT-based modular multiplication versus schoolbook windowed multiplication at finite vs. asymptotic $n$.
 - **Bridging exact finite-gate-set factoring:** Connecting approximate windowed fault-tolerant Shor circuits to the exact probability-one finite-gate-set factoring framework.
 
 ## Depends on
 
-- [Space-time overhead of $n$-bit Shor factoring under biased-noise Toffoli gates](space-time-overhead-of-shor-factoring-under-biased-noise-toffoli-gates.md)
-- [Qubit-count and bounded-fan-in gate/depth lower bounds for reversible arithmetic](qubit-count-and-fan-in-lower-bounds-for-reversible-arithmetic.md)
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
 - [Probability-one complete factoring with a fixed finite quantum gate set](../../../ComputerScience/quantum-algorithms/exact-factoring-over-a-fixed-gate-set.md)
 
 ## Proof depends on
 
-- [Space-time overhead of $n$-bit Shor factoring under biased-noise Toffoli gates](space-time-overhead-of-shor-factoring-under-biased-noise-toffoli-gates.md)
-- [Qubit-count and bounded-fan-in gate/depth lower bounds for reversible arithmetic](qubit-count-and-fan-in-lower-bounds-for-reversible-arithmetic.md)
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
 
 ## Sources
