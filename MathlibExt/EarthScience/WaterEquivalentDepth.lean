@@ -8,10 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 
-/-! # Water-equivalent depth of snow, firn and ice -/
+import Mathlib.Tactic.NormNum
+
+/-!
+# Water-equivalent depth of snow, firn and ice
+
+`WantedExt.EarthScience.waterDensity` fixes liquid-water density at `1000` kg/m³.
+`WantedExt.EarthScience.waterEquivalentDepth` converts an optional layer to water depth.
+
+## Main results
+
+`WantedExt.EarthScience.water_equivalent_depth` gives zero depth for an absent layer
+and characterises the converted depth of a layer with positive thickness and density
+by equal mass per horizontal area, using the nonzero liquid-water density.
+
+Source: J. G. Cogley et al., *Glossary of Glacier Mass Balance and Related Terms*
+(IACS/UNESCO, 2011), §4.1, “Mass balance of a column,” figure 1, and “Water equivalent,”
+printed p. 96.
+https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=106
+-/
+
+public section
 
 namespace WantedExt.EarthScience
 
@@ -39,9 +58,14 @@ Source: J. G. Cogley et al., *Glossary of Glacier Mass Balance and Related Terms
 (IACS/UNESCO, 2011), §4.1, “Mass balance of a column,” figure 1, and “Water equivalent,”
 printed p. 96.
 https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=106 -/
-public theorem_wanted water_equivalent_depth :
+public theorem water_equivalent_depth :
     waterEquivalentDepth none = 0 ∧
       ∀ (h ρ : ℝ) (hh : 0 < h) (hρ : 0 < ρ),
-        ∀ d : ℝ, waterDensity * d = ρ * h ↔ d = waterEquivalentDepth (some (h, ρ))
+        ∀ d : ℝ, waterDensity * d = ρ * h ↔ d = waterEquivalentDepth (some (h, ρ)) := by
+  refine ⟨rfl, ?_⟩
+  intro h ρ _ _ d
+  have hw : waterDensity ≠ 0 := by norm_num [waterDensity]
+  change waterDensity * d = ρ * h ↔ d = ρ * h / waterDensity
+  rw [eq_div_iff hw, mul_comm d waterDensity]
 
 end WantedExt.EarthScience
