@@ -89,7 +89,7 @@ jobs:
       # pages it edits (not adds, moves or deletes), and a merge group are held only to the
       # check's errors: their missing pages are the next graph-sync batch's (docs/BLUEPRINT.md,
       # Maintaining articles), and a Lean pull request fixes by hand the linked pages of the
-      # declarations it restates (CONTRIBUTING.md, Say how a pull request touches the graph).
+      # declarations it restates (docs/contributing/working.md, Say how a pull request touches the graph).
       - name: Check that the graph is in step with the Lean
         continue-on-error: true
         env:
@@ -163,7 +163,7 @@ jobs:
               echo "This change's Lean leaves links or markers behind. A Lean pull request runs no sync: fix in it"
               echo "what these errors name, by relinking or updating rows, and by hand the linked pages of the"
               echo "declarations it restates, with a page's folder-page item when its title changes; a page whose own"
-              echo "declaration goes with no successor is a graph pull request's (CONTRIBUTING.md, Say how a pull"
+              echo "declaration goes with no successor is a graph pull request's (docs/contributing/working.md, Say how a pull"
               echo "request touches the graph). The next graph-sync batch writes its pages."
               echo
               { jq -r '.errors // [] | .[]' build/graph-sync.json || true; } | shown 60000

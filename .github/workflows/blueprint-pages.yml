@@ -656,7 +656,7 @@ jobs:
           --require-declarations --ileans .lake/build/lib/lean
 
       # The formalization tasks Autoform finds ready (docs/BLUEPRINT.md, What the tools own), so that people and
-      # agents can pick one without building the project (CONTRIBUTING.md, Picking a task). The site publishes
+      # agents can pick one without building the project (docs/contributing/picking-work.md, Picking a task). The site publishes
       # them as tasks.json, with the commit they come from and the Autoform pin. Autoform's output must be one
       # object of its format, with tasks in it, each with its node, article id, ready phase and Lean declarations
       # (which only a statement still to write may lack), and no node or article id twice, as next_task.py checks
@@ -705,7 +705,7 @@ jobs:
 
       # The nodes still to expand (docs/BLUEPRINT.md, Nodes still to expand), from the index the render wrote, with
       # tasks.json's commit and date, so that the task picker's default/all and graph modes can check that both
-      # come from one build (CONTRIBUTING.md, Picking a task). This required input blocks publication on failure,
+      # come from one build (docs/contributing/picking-work.md, Picking a task). This required input blocks publication on failure,
       # leaving the last consistent tasks.json/graph-tasks.json pair live.
       - name: List the nodes still to expand
         run: |

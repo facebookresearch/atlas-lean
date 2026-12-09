@@ -1025,7 +1025,7 @@ jobs:
         run: |
           set -euo pipefail
           # A pull request must not be able to rewrite the policy used to review itself.
-          guide="$RUNNER_TEMP/REVIEWING.md"
+          guide="$RUNNER_TEMP/review-guide.md"
           if [[ -n "$BASE_SHA" ]]; then
             # The checkout is the (possibly fork) head repo, which may not
             # contain the base SHA if main advanced since the PR opened.
@@ -1034,13 +1034,25 @@ jobs:
             # the fetch is a no-op when the head already contains the base
             # SHA. --filter=blob:none, as in the checkout: with no local
             # ref to negotiate from, an unfiltered fetch downloads every
-            # blob in the base's history. git show then fetches only
-            # REVIEWING.md's blob if it is missing, and git checks it
-            # against the object ID in the base's tree.
+            # blob in the base's history. git show then fetches only the
+            # guide's blobs if they are missing, and git checks them
+            # against the object IDs in the base's tree.
             git fetch --no-tags --filter=blob:none "https://github.com/${{ github.repository }}.git" "$BASE_SHA" || true
-            git show "$BASE_SHA:REVIEWING.md" > "$guide"
+            rev="$BASE_SHA"
           else
-            git show "HEAD:REVIEWING.md" > "$guide"
+            rev="HEAD"
+          fi
+          # The review criteria are in docs/contributing/reviewing.md and the
+          # review procedure is in the atlas-review-pr skill. A base from
+          # before they moved there has both in REVIEWING.md.
+          if git rev-parse --verify --quiet "$rev:docs/contributing/reviewing.md" > /dev/null; then
+            {
+              git show "$rev:docs/contributing/reviewing.md"
+              printf '\n<!-- .agents/skills/atlas-review-pr/SKILL.md -->\n'
+              git show "$rev:.agents/skills/atlas-review-pr/SKILL.md"
+            } > "$guide"
+          else
+            git show "$rev:REVIEWING.md" > "$guide"
           fi
           test -s "$guide"
 
@@ -1074,12 +1086,14 @@ jobs:
         if: steps.check_auth.outputs.authorized == 'true' && steps.existing_verdict.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          # Reviews follow only the base branch's REVIEWING.md. Codex can also
-          # load agent instructions from its working directory, which is this
-          # checkout of the pull request: project settings and skills under
-          # .codex/, skills under .agents/, AGENTS.md. Delete such files and
-          # folders anywhere outside .git. The diff Codex reviews comes from
-          # the commits, so it still shows any change to them.
+          # Reviews follow only the base branch's review guide and review
+          # skill, which the step that loads the guide reads from its tree.
+          # Codex can also load agent instructions from its working directory,
+          # which is this checkout of the pull request: project settings and
+          # skills under .codex/, skills under .agents/, AGENTS.md. Delete
+          # such files and folders anywhere outside .git. The diff Codex
+          # reviews comes from the commits, so it still shows any change to
+          # them.
           names=(-name AGENTS.md -o -name AGENTS.override.md -o -name CLAUDE.md
             -o -name .agents -o -name .claude -o -name .codex)
           find . -path ./.git -prune -o \( "${names[@]}" \) -prune -exec rm -rf -- {} +
@@ -1107,7 +1121,7 @@ jobs:
           model_verbosity = "low"
           model_provider = "meta_model_api"
           sandbox_mode = "danger-full-access"
-          # REVIEWING.md is injected from the base branch; never load
+          # The review guide is injected from the base branch; never load
           # instructions from the untrusted pull-request checkout.
           project_doc_max_bytes = 0
           # Keep the skills list out of the prompt. Codex 0.155.1 cannot turn
@@ -1452,7 +1466,8 @@ jobs:
           # container receives the real provider credential.
           # The agent image has no Lean toolchain, so the review cannot build.
           # The CI workflow builds every PR and runs scripts/check.sh, and
-          # REVIEWING.md treats green CI as the proof that Lean accepts the code.
+          # the review guide treats green CI as the proof that Lean accepts
+          # the code.
           network="codex-review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           agent="codex-agent-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           io="$RUNNER_TEMP/codex-io"
@@ -1466,8 +1481,8 @@ jobs:
               "$BASE_SHA"...HEAD > "$diff_file"
           fi
           {
-            printf '%s\n' '<reviewing-guide source="trusted-base-branch-REVIEWING.md">'
-            cat "$RUNNER_TEMP/REVIEWING.md"
+            printf '%s\n' '<reviewing-guide source="trusted-base-branch">'
+            cat "$RUNNER_TEMP/review-guide.md"
             printf '%s\n' '</reviewing-guide>'
             printf '%s\n' '<github-context>'
             cat "$CONTEXT_FILE"
