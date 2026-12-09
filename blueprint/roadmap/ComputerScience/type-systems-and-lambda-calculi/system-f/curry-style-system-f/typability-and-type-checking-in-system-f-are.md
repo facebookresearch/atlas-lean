@@ -14,7 +14,8 @@ In [Curry-style System F](curry-style-system-f.md):
 
 ## Proof depends on
 
-- [Semi-unification is undecidable](semi-unification-is-undecidable.md)
+- [Two-inequality semi-unification is undecidable](two-inequality-semi-unification-is-undecidable.md)
+- [Left-uniform semi-unification is undecidable](left-uniform-semi-unification-is-undecidable.md)
 
 ## Sources
 
