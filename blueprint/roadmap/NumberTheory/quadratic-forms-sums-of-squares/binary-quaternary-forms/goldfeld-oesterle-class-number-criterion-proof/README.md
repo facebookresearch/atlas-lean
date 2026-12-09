@@ -2,7 +2,7 @@
 
 The steps of Oesterlé's proof of [his form of Goldfeld's class number criterion](../goldfeld-oesterle-class-number-criterion.md),
 following §§1 and 3 of his Bourbaki exposé 631: the arithmetic of reduced forms, the integrals of §3.3,
-the fundamental identity and the two estimates.
+the fundamental identity, the two estimates and the closing inequalities.
 
 - [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](dedekind-zeta-over-zeta-double-euler-product.md)
 - [$\zeta_K(s)$ and $\zeta_K(s)/\zeta(2s)$ as sums over reduced forms](zeta-over-zeta-double-reduced-forms.md)
@@ -23,3 +23,20 @@ the fundamental identity and the two estimates.
 - [Oesterlé's Proposition 1 b): the bound for $J_2$](proposition-one-bound-for-j-two.md)
 - [Oesterlé's Proposition 1 c): the bound for $J_3$](proposition-one-bound-for-j-three.md)
 - [Oesterlé's Proposition 1: bounds for $J_1$, $J_2$, $J_3$](j-u-star-proposition-one.md)
+- [The closing inequalities of Oesterlé's proof](closing-inequalities-proof/README.md)
+- [Assembling Oesterlé's Théorème 2](theorem-two-assembly/README.md)
+- [A product bound for the closing constants](exists-closing-primes-bounds.md)
+- [Reduced Forms First Coeffs](reduced-forms-first-coeffs.md)
+- [Reduced Forms Coeffs](reduced-forms-coeffs.md)
+- [Zeta Two Sq Coeffs](zeta-two-sq-coeffs.md)
+- [Nu](nu.md)
+- [Residue Integrand](residue-integrand.md)
+- [Indented Path](indented-path.md)
+- [Residue Remainder](residue-remainder.md)
+- [Residue Remainder Const](residue-remainder-const.md)
+- [Primitive representations by the reduced forms and square roots of the discriminant](sum-nat-card-primitive-representations.md)
+- [Summing the cap volumes of a reduced form](tsum-four-thirds-sqrt-max-pow-three-le.md)
+- [Summing the row bounds of a reduced form](tsum-tsum-max-sub-sq-sub-le.md)
+- [Comparing the values of a reduced form with a continuous measure](lintegral-reduced-form-values-le.md)
+- [The values of a reduced form below `x`, summed](tsum-tsum-max-sub-reduced-form-le.md)
+- [Square roots of a fundamental discriminant modulo `4n`](card-filter-sq-sub-dvd-eq-nu.md)

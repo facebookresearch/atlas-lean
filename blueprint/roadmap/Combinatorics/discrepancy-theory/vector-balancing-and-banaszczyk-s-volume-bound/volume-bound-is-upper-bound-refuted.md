@@ -1,4 +1,4 @@
-# Banaszczyk's volume bound is not an upper bound for vector balancing
+# Negation of Banaszczyk's volume bound as an upper bound for vector balancing, as a statement
 
 There are no real
 constants $C$ and $c$ such that for every natural number $d \ge 2$, all norms $X$ and $Y$ on

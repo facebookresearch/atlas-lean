@@ -123,6 +123,15 @@ private theorem hasDerivAt_weighted (θ σ y : ℝ) :
     ((hasDerivAt_id' y).const_sub 1)).const_mul θ
   exact h.congr_deriv (by ring)
 
+/-- The derivative `-(θ · u_σ'(0)) e^{-2σ(1 - y)}` of the weighted density `θ · u_σ(1 - y)`
+(`hasDerivAt_weighted`) has derivative `-(θ · u_σ'(0)) e^{-2σ(1 - y)} · 2σ` at every `y`. -/
+private theorem hasDerivAt_deriv_weighted (θ σ y : ℝ) :
+    HasDerivAt (fun y => -(θ * kimuraSlope σ) * exp (-2 * σ * (1 - y)))
+      (-(θ * kimuraSlope σ) * (exp (-2 * σ * (1 - y)) * (2 * σ))) y := by
+  refine HasDerivAt.const_mul _ ?_
+  convert (((hasDerivAt_id' y).const_sub 1).const_mul (-2 * σ)).exp using 1
+  ring
+
 /-- **Stationary forward equation (Sawyer–Hartl 1992).** On `(0, 1)` the weighted density
 `F(x) = x (1 - x) φ(x)` of the Poisson-random-field density solves the stationary
 Fokker–Planck equation `½ F'' - σ F' = 0` of the Wright–Fisher diffusion with genic selection
@@ -134,12 +143,7 @@ theorem forward_prfDensity (θ σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) 
       fun y => -(θ * kimuraSlope σ) * exp (-2 * σ * (1 - y)) :=
     (weighted_eventuallyEq θ σ hx).deriv.trans
       (Eventually.of_forall fun y => (hasDerivAt_weighted θ σ y).deriv)
-  have h2 : HasDerivAt (fun y => -(θ * kimuraSlope σ) * exp (-2 * σ * (1 - y)))
-      (-(θ * kimuraSlope σ) * (exp (-2 * σ * (1 - x)) * (2 * σ))) x := by
-    refine HasDerivAt.const_mul _ ?_
-    convert (((hasDerivAt_id' x).const_sub 1).const_mul (-2 * σ)).exp using 1
-    ring
-  rw [hD.deriv_eq, h2.deriv, hD.eq_of_nhds]
+  rw [hD.deriv_eq, (hasDerivAt_deriv_weighted θ σ x).deriv, hD.eq_of_nhds]
   ring
 
 /-- **Probability current.** On `(0, 1)` the current `J = σ F - F' / 2` of the stationary
@@ -171,29 +175,28 @@ theorem current_prfDensity_of_ne_zero (θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) {x 
   rw [current_prfDensity θ σ hx, kimuraSlope, ite_eq_right hσ]
   ring
 
+/-- Along a filter `l ≤ 𝓝 a` that contains `(0, 1)`, the weighted density `x (1 - x) φ(x)`
+tends to `θ · u_σ(1 - a)`. -/
+private theorem tendsto_weighted_prfDensity_of_le_nhds (θ σ : ℝ) {a : ℝ} {l : Filter ℝ}
+    (hl : l ≤ 𝓝 a) (hmem : Ioo (0 : ℝ) 1 ∈ l) :
+    Tendsto (fun y => y * (1 - y) * prfDensity θ σ y) l (𝓝 (θ * kimuraFixation σ (1 - a))) := by
+  refine ((hasDerivAt_weighted θ σ a).continuousAt.tendsto.mono_left hl).congr' ?_
+  filter_upwards [hmem] with y hy
+  exact (weighted_prfDensity θ σ hy).symm
+
 /-- **Boundary normalization at `0`.** As `x → 0⁺` the weighted density `x (1 - x) φ(x)` tends
 to `θ`. (This is not the probability current, which is `current_prfDensity`.) -/
 theorem tendsto_weighted_prfDensity_zero (θ σ : ℝ) :
     Tendsto (fun y => y * (1 - y) * prfDensity θ σ y) (𝓝[>] 0) (𝓝 θ) := by
-  have hc : Tendsto (fun y => θ * kimuraFixation σ (1 - y)) (𝓝[>] 0) (𝓝 θ) := by
-    have hcont : Continuous fun y : ℝ => θ * kimuraFixation σ (1 - y) :=
-      continuous_const.mul ((continuous_kimuraFixation σ).comp (continuous_const.sub continuous_id))
-    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
-  refine hc.congr' ?_
-  filter_upwards [Ioo_mem_nhdsGT (zero_lt_one' ℝ)] with y hy
-  exact (weighted_prfDensity θ σ hy).symm
+  simpa using tendsto_weighted_prfDensity_of_le_nhds θ σ nhdsWithin_le_nhds
+    (Ioo_mem_nhdsGT (zero_lt_one' ℝ))
 
 /-- **Boundary normalization at `1`.** As `x → 1⁻` the weighted density `x (1 - x) φ(x)` tends
 to `0`. -/
 theorem tendsto_weighted_prfDensity_one (θ σ : ℝ) :
     Tendsto (fun y => y * (1 - y) * prfDensity θ σ y) (𝓝[<] 1) (𝓝 0) := by
-  have hc : Tendsto (fun y => θ * kimuraFixation σ (1 - y)) (𝓝[<] 1) (𝓝 0) := by
-    have hcont : Continuous fun y : ℝ => θ * kimuraFixation σ (1 - y) :=
-      continuous_const.mul ((continuous_kimuraFixation σ).comp (continuous_const.sub continuous_id))
-    simpa using (hcont.tendsto 1).mono_left nhdsWithin_le_nhds
-  refine hc.congr' ?_
-  filter_upwards [Ioo_mem_nhdsLT (zero_lt_one' ℝ)] with y hy
-  exact (weighted_prfDensity θ σ hy).symm
+  simpa using tendsto_weighted_prfDensity_of_le_nhds θ σ nhdsWithin_le_nhds
+    (Ioo_mem_nhdsLT (zero_lt_one' ℝ))
 
 /-- The ODE characterization of the Poisson-random-field density for `θ ≠ 0`
 (`eq_prfDensity_of_forward` removes the hypothesis `θ ≠ 0`): a density `φ` on `(0, 1)`
@@ -259,34 +262,24 @@ theorem eq_prfDensity_of_forward {θ σ : ℝ} {φ F : ℝ → ℝ}
   rcases ne_or_eq θ 0 with hθ | rfl
   · exact eq_prfDensity_of_forward_of_ne_zero hθ hF hcont hdiff hdiff' hfwd h0 h1
   -- `θ = 0`: add the `θ = 1` weighted density `y ↦ u_σ(1 - y)` and use the `θ = 1` case.
-  have hKd : ∀ y, HasDerivAt (fun y => kimuraFixation σ (1 - y))
-      (-(kimuraSlope σ * exp (-2 * σ * (1 - y)))) y := fun y =>
-    ((hasDerivAt_kimuraFixation σ (1 - y)).comp y
-      ((hasDerivAt_id' y).const_sub 1)).congr_deriv (by ring)
-  have hKd' : ∀ y, HasDerivAt (fun y => -(kimuraSlope σ * exp (-2 * σ * (1 - y))))
-      (-(kimuraSlope σ * (exp (-2 * σ * (1 - y)) * (-2 * σ * -1)))) y := fun y =>
-    (((((hasDerivAt_id' y).const_sub 1).const_mul (-2 * σ)).exp).const_mul
-      (kimuraSlope σ)).neg.congr_deriv (by ring)
   have hFd : ∀ y ∈ Ioo (0 : ℝ) 1, HasDerivAt F (deriv F y) y := fun y hy =>
     (hdiff.differentiableAt (isOpen_Ioo.mem_nhds hy)).hasDerivAt
   have hF'd : ∀ y ∈ Ioo (0 : ℝ) 1, HasDerivAt (deriv F) (deriv (deriv F) y) y := fun y hy =>
     (hdiff'.differentiableAt (isOpen_Ioo.mem_nhds hy)).hasDerivAt
-  have hsum : ∀ y ∈ Ioo (0 : ℝ) 1, deriv (fun z => F z + kimuraFixation σ (1 - z)) y =
-      deriv F y + -(kimuraSlope σ * exp (-2 * σ * (1 - y))) := fun y hy =>
-    ((hFd y hy).add (hKd y)).deriv
-  have hsum2 : ∀ y ∈ Ioo (0 : ℝ) 1, HasDerivAt (deriv fun z => F z + kimuraFixation σ (1 - z))
-      (deriv (deriv F) y + -(kimuraSlope σ * (exp (-2 * σ * (1 - y)) * (-2 * σ * -1)))) y :=
-    fun y hy => ((hF'd y hy).add (hKd' y)).congr_of_eventuallyEq
+  have hsum : ∀ y ∈ Ioo (0 : ℝ) 1, deriv (fun z => F z + 1 * kimuraFixation σ (1 - z)) y =
+      deriv F y + -(1 * kimuraSlope σ) * exp (-2 * σ * (1 - y)) := fun y hy =>
+    ((hFd y hy).add (hasDerivAt_weighted 1 σ y)).deriv
+  have hsum2 : ∀ y ∈ Ioo (0 : ℝ) 1, HasDerivAt (deriv fun z => F z + 1 * kimuraFixation σ (1 - z))
+      (deriv (deriv F) y + -(1 * kimuraSlope σ) * (exp (-2 * σ * (1 - y)) * (2 * σ))) y :=
+    fun y hy => ((hF'd y hy).add (hasDerivAt_deriv_weighted 1 σ y)).congr_of_eventuallyEq
       (eventually_of_mem (isOpen_Ioo.mem_nhds hy) fun z hz => hsum z hz)
   have key := eq_prfDensity_of_forward_of_ne_zero (θ := 1) (σ := σ) one_ne_zero
-    (φ := fun y => φ y + prfDensity 1 σ y) (F := fun y => F y + kimuraFixation σ (1 - y))
-    (fun x hx => by
-      have hx0 : x * (1 - x) ≠ 0 := mul_ne_zero hx.1.ne' (sub_pos.2 hx.2).ne'
-      simp only [prfDensity]
-      rw [hF x hx, mul_add, mul_div_cancel₀ _ hx0, one_mul])
-    (hcont.add ((continuous_kimuraFixation σ).comp
-      (continuous_const.sub continuous_id)).continuousOn)
-    (fun y hy => ((hFd y hy).add (hKd y)).differentiableAt.differentiableWithinAt)
+    (φ := fun y => φ y + prfDensity 1 σ y) (F := fun y => F y + 1 * kimuraFixation σ (1 - y))
+    (fun x hx => by rw [hF x hx, mul_add, weighted_prfDensity 1 σ hx])
+    (hcont.add (continuousOn_of_forall_continuousAt fun y _ =>
+      (hasDerivAt_weighted 1 σ y).continuousAt))
+    (fun y hy =>
+      ((hFd y hy).add (hasDerivAt_weighted 1 σ y)).differentiableAt.differentiableWithinAt)
     (fun y hy => (hsum2 y hy).differentiableAt.differentiableWithinAt)
     (fun x hx => by
       rw [(hsum2 x hx).deriv, hsum x hx]
