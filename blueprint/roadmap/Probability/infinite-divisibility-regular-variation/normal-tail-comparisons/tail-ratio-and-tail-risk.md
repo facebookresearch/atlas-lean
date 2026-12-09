@@ -8,14 +8,6 @@ The random variable $z$ *exhibits tail risks* (relative to the normal distributi
 
 The ratio compares the probability of a decline of at least $\tau$ standard deviations with the same probability for a standard normal variable; the source notes that $r_z(\tau) < 1$ if and only if the probability of a $\tau$ standard deviation decline in $z$ is greater than the corresponding probability under the normal distribution. The page assumes that the ratio is $+\infty$ when the probability in the numerator is zero. Section II.A of the source discusses distributions with light tails that exhibit tail risks.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Acemoglu, A. Ozdaglar and A. Tahbaz-Salehi, "Microeconomic origins of macroeconomic tail risks", *American Economic Review* 107(1):54–108, 2017, <https://doi.org/10.1257/aer.20151086>: Section I (the economy, Proposition 1 and the Domar weights), Section II.A (equation (4), Definitions 1 and 2) and Section II.B (the tail ratios $R_n(\tau_n)$ and Definition 3).
