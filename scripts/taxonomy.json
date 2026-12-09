@@ -2540,7 +2540,7 @@
   "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
   "WantedExt/Physics/VelocityMomentsWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma physics"},
   "WantedExt/Physics/VirialTheoremWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
-  "WantedExt/Physics/VoltmeterLoadingWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout"},
+  "WantedExt/Physics/VoltmeterLoadingWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout", "folder": "resistive-readout"},
   "WantedExt/Probability/AbsoluteSpectralGapWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
   "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/MarkovPathMeasureWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},
