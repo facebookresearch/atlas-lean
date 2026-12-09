@@ -4,11 +4,13 @@ There are $n$ men and $k$ women with $n \ge k \ge 1$; the source writes the wome
 
 In the *matching contest* every agent simultaneously sends a signal $b \ge 0$. Agents on each side are ranked by their signals and matched assortatively: the man with the highest signal is matched with the woman with the highest signal, the second highest with the second highest, and so on, so the $n - k$ men with the lowest signals stay unmatched. Ties are broken at random. A man with attribute $x$ who sends $b$ and is matched to a woman with attribute $y$ gets net utility $xy - b$, and $-b$ if unmatched; women's payoffs are symmetric. A *symmetric strictly separating equilibrium* is a Bayesian equilibrium in which all men use one strictly increasing, differentiable signalling function $\beta$ of their attribute and all women one strictly increasing, differentiable function $\gamma$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets, distributions on intervals and expected payoffs.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
