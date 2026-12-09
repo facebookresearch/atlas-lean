@@ -57,36 +57,36 @@ abbrev pushoutOppositeModule (e : FramedSquareZeroExtension S M)
   exact Module.compHom N.carrier (RingEquiv.toOpposite ↥e.E).symm.toRingHom
 
 /-- The two E-actions on N agree. -/
-def pushoutCentralScalar (e : FramedSquareZeroExtension S M) (N : ModuleCat.{u} ↥S) :
+theorem pushoutCentralScalar (e : FramedSquareZeroExtension S M) (N : ModuleCat.{u} ↥S) :
     letI := e.pushoutModule N
     letI := e.pushoutOppositeModule N
     IsCentralScalar ↥e.E N.carrier := by
-  letI := e.pushoutModule N
-  letI := e.pushoutOppositeModule N
+  let := e.pushoutModule N
+  let := e.pushoutOppositeModule N
   exact ⟨fun _ _ => rfl⟩
 
 /-- The pulled-back E-action extends the given scalar action of k. -/
-def pushoutScalarTower (e : FramedSquareZeroExtension S M) (N : ModuleCat.{u} ↥S) :
+theorem pushoutScalarTower (e : FramedSquareZeroExtension S M) (N : ModuleCat.{u} ↥S) :
     letI := pushoutBaseModule N
     letI := e.pushoutModule N
     IsScalarTower k ↥e.E N.carrier := by
-  letI := pushoutBaseModule N
-  letI := e.pushoutModule N
+  let := pushoutBaseModule N
+  let := e.pushoutModule N
   apply IsScalarTower.of_algebraMap_smul
   intro a n
   change e.proj.hom (algebraMap k ↥e.E a) • n = algebraMap k ↥S a • n
   rw [e.proj.hom.commutes]
 
 /-- The right E-action also extends the same scalar action of k. -/
-def pushoutOppositeScalarTower (e : FramedSquareZeroExtension S M)
+theorem pushoutOppositeScalarTower (e : FramedSquareZeroExtension S M)
     (N : ModuleCat.{u} ↥S) :
     letI := pushoutBaseModule N
     letI := e.pushoutModule N
     letI := e.pushoutOppositeModule N
     IsScalarTower k (↥e.E)ᵐᵒᵖ N.carrier := by
-  letI := pushoutBaseModule N
-  letI := e.pushoutModule N
-  letI := e.pushoutOppositeModule N
+  let := pushoutBaseModule N
+  let := e.pushoutModule N
+  let := e.pushoutOppositeModule N
   apply IsScalarTower.of_algebraMap_smul
   intro a n
   change e.proj.hom ((RingEquiv.toOpposite ↥e.E).symm
@@ -224,10 +224,30 @@ def pushoutAmbientKernelSum (e : FramedSquareZeroExtension S M)
     ↥(RingHom.ker (e.pushoutAmbientProj N).hom.toRingHom) →+ N.carrier where
   toFun x := φ (e.pushoutAmbientKernelAddEquiv N x).1 +
     (e.pushoutAmbientKernelAddEquiv N x).2
-  map_zero' := by simp
+  map_zero' := by
+    have hzero : e.pushoutAmbientKernelAddEquiv N 0 =
+        (0 : M.carrier × N.carrier) := (e.pushoutAmbientKernelAddEquiv N).map_zero
+    calc
+      φ (e.pushoutAmbientKernelAddEquiv N 0).1 +
+          (e.pushoutAmbientKernelAddEquiv N 0).2 = φ 0 + 0 :=
+        congrArg (fun p : M.carrier × N.carrier => φ p.1 + p.2) hzero
+      _ = 0 := by rw [φ.map_zero, add_zero]
   map_add' x y := by
-    simp only [map_add, Prod.fst_add, Prod.snd_add]
-    simp only [add_assoc, add_left_comm, add_comm]
+    have hadd : e.pushoutAmbientKernelAddEquiv N (x + y) =
+        e.pushoutAmbientKernelAddEquiv N x + e.pushoutAmbientKernelAddEquiv N y :=
+      (e.pushoutAmbientKernelAddEquiv N).map_add x y
+    have hfst : (e.pushoutAmbientKernelAddEquiv N (x + y)).1 =
+        (e.pushoutAmbientKernelAddEquiv N x).1 + (e.pushoutAmbientKernelAddEquiv N y).1 :=
+      congrArg (fun p : M.carrier × N.carrier => p.1) hadd
+    have hsnd : (e.pushoutAmbientKernelAddEquiv N (x + y)).2 =
+        (e.pushoutAmbientKernelAddEquiv N x).2 + (e.pushoutAmbientKernelAddEquiv N y).2 :=
+      congrArg (fun p : M.carrier × N.carrier => p.2) hadd
+    change φ (e.pushoutAmbientKernelAddEquiv N (x + y)).1 +
+        (e.pushoutAmbientKernelAddEquiv N (x + y)).2 =
+      (φ (e.pushoutAmbientKernelAddEquiv N x).1 + (e.pushoutAmbientKernelAddEquiv N x).2) +
+        (φ (e.pushoutAmbientKernelAddEquiv N y).1 + (e.pushoutAmbientKernelAddEquiv N y).2)
+    rw [hfst, hsnd, φ.map_add]
+    exact add_add_add_comm _ _ _ _
 
 /-- The total kernel coordinate has the sign φ(m)+n. -/
 @[simp]
@@ -264,7 +284,8 @@ theorem pushoutAmbient_mul_kernel_mem (e : FramedSquareZeroExtension S M)
     (x : ↥(RingHom.ker (e.pushoutAmbientProj N).hom.toRingHom)) :
     a * x.val ∈ RingHom.ker (e.pushoutAmbientProj N).hom.toRingHom := by
   change (e.pushoutAmbientProj N).hom (a * x.val) = 0
-  rw [map_mul, x.property, mul_zero]
+  have hx : (e.pushoutAmbientProj N).hom x.val = 0 := x.property
+  rw [map_mul, hx, mul_zero]
 
 /-- The total coordinate of an ambient multiple is scaled by its image in S. -/
 theorem pushoutAmbientKernelSum_mul (e : FramedSquareZeroExtension S M)
@@ -274,7 +295,7 @@ theorem pushoutAmbientKernelSum_mul (e : FramedSquareZeroExtension S M)
     e.pushoutAmbientKernelSum φ
         ⟨a * x.val, e.pushoutAmbient_mul_kernel_mem N a x⟩ =
       (e.pushoutAmbientProj N).hom a • e.pushoutAmbientKernelSum φ x := by
-  letI := e.kerMod
+  let := e.kerMod
   have hfst :
       e.kerIso (e.pushoutAmbientKernelFst N
         ⟨a * x.val, e.pushoutAmbient_mul_kernel_mem N a x⟩) =
