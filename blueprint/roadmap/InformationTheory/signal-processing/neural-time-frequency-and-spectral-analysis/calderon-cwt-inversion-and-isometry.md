@@ -18,14 +18,6 @@ $$
 
 2. **$L^2$ reconstruction:** The truncated integrals $f_{\varepsilon, A}(t) = \frac{1}{C_\psi^+}\int_{\varepsilon}^A \int_{-\infty}^{\infty} W_\psi f(u, s)\,\psi_{u,s}(t)\,\frac{du\,ds}{s^2}$ converge to $f$ in $L^2(\mathbb{R})$ as $\varepsilon \downarrow 0$ and $A \to \infty$. If instead $\psi$ is an analytic wavelet ($\hat{\psi}(\omega) = 0$ for $\omega < 0$, $0 < C_\psi^+ < \infty$), the same identities hold for real signals $f \in L^2(\mathbb{R}, \mathbb{R})$ with $f$ replaced by its analytic signal $f_a$ (or taking $2\operatorname{Re}$ of the reconstruction, divided by $C_\psi^+$).
 
-**Proof sketch.** For fixed $s > 0$, $W_\psi f(\cdot, s)$ is the convolution of $f$ with $\tilde{\psi}_s(t) = s^{-1/2}\overline{\psi(-t/s)}$, whose angular Fourier transform is $\sqrt{s}\,\overline{\hat{\psi}(s\omega)}$. Applying Plancherel's theorem in $u$ and Tonelli/Fubini in $(\omega, s)$ yields
-
-$$
-\int_0^{\infty} \int_{-\infty}^{\infty} W_\psi f(u,s)\,\overline{W_\psi g(u,s)}\,\frac{du\,ds}{s^2} = \frac{1}{2\pi}\int_{-\infty}^{\infty} \hat{f}(\omega)\overline{\hat{g}(\omega)}\left(\int_0^{\infty} \frac{|\hat{\psi}(s\omega)|^2}{s}\,ds\right)d\omega.
-$$
-
-The substitution $v = s|\omega|$ evaluates the inner integral to $C_\psi^+$ for $\omega > 0$ and $C_\psi^-$ for $\omega < 0$, proving part 1; polarization and dominated convergence in frequency establish $L^2$ convergence in part 2.
-
 ## Depends on
 
 - [Continuous wavelet transform and Calderón admissibility](continuous-wavelet-transform-and-admissibility.md)

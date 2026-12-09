@@ -16,8 +16,6 @@ $$
 c_\alpha = 1 - \alpha^{1 / (K - 1)}.
 $$
 
-**Proof sketch.** Rescaling $J_x, J_y$ does not alter $\widehat{\gamma}_{xy}^2$, so assume $\sigma_x = \sigma_y = 1$. Conditioning on $u = J_y / \|J_y\|_2 \in \mathbb{C}^K$ and choosing a unitary matrix $U \in U(K)$ with $U u = e_1$, unitary invariance of $\mathcal{CN}(0, I_K)$ shows that $z = U J_x \sim \mathcal{CN}(0, I_K)$ is independent of $u$, and $\widehat{\gamma}_{xy}^2 = |z_1|^2 / \sum_{k=1}^K |z_k|^2$. Since $|z_1|^2, \dots, |z_K|^2$ are i.i.d. $\operatorname{Exp}(1)$ (i.e. $\operatorname{Gamma}(1, 1)$), the ratio $E_1 / (E_1 + \sum_{k=2}^K E_k)$ has law $\operatorname{Beta}(1, K - 1)$, whose survival integral is $(1 - c)^{K - 1}$.
-
 ## Depends on
 
 - [Multitaper magnitude-squared coherence estimator](magnitude-squared-coherence-estimator.md)

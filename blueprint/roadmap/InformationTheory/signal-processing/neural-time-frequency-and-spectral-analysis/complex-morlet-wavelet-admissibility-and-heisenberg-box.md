@@ -20,8 +20,6 @@ $$
 
 constant quality factor $(\omega_0 / s) / \sigma_\omega(s) = \sqrt{2}\,\omega_0$, and achieves equality in the Heisenberg uncertainty inequality: $\sigma_t(s)\,\sigma_\omega(s) = \frac{1}{2}$ (equivalently $\sigma_t(s)\,\sigma_\xi(s) = \frac{1}{4\pi}$ in cycles per unit time).
 
-**Proof sketch.** Standard Gaussian integrals give $\int_{\mathbb{R}} e^{i\omega_0 t - t^2/2}\,dt = \sqrt{2\pi} e^{-\omega_0^2/2} = \kappa_{\omega_0}\int_{\mathbb{R}} e^{-t^2/2}\,dt$, proving $\hat{\psi}_{\omega_0}(0) = 0$. Expanding $|e^{i\omega_0 t} - \kappa_{\omega_0}|^2 = 1 + \kappa_{\omega_0}^2 - 2\kappa_{\omega_0}\cos(\omega_0 t)$ against $\pi^{-1/2} e^{-t^2}$ gives $1 + e^{-\omega_0^2} - 2 e^{-3\omega_0^2/4} = (1 - e^{-\omega_0^2/2})^2 + 2e^{-\omega_0^2/2}(1 - e^{-\omega_0^2/4}) > 0$. Since $\hat{\psi}_{\omega_0}$ is smooth with $\hat{\psi}_{\omega_0}(0) = 0$ and Gaussian decay at $\pm\infty$, $|\hat{\psi}_{\omega_0}(\omega)|^2/|\omega| = O(|\omega|)$ near $0$, proving $C_{\psi_{\omega_0}} < \infty$. Part 2 follows from the second moment of the standard Gaussian density $\pi^{-1/2} e^{-t^2}$ ($\operatorname{Var} = 1/2$) in both time and angular frequency, saturating Heisenberg's inequality.
-
 ## Depends on
 
 - [Continuous wavelet transform and Calderón admissibility](continuous-wavelet-transform-and-admissibility.md)

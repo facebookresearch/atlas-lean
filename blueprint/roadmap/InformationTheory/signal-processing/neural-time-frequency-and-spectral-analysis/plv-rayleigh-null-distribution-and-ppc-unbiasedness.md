@@ -18,8 +18,6 @@ $$
 
 so $\lim_{N \to \infty} \mathbb{P}(N\,\operatorname{PLV}^2 \ge z) = e^{-z}$ for every $z \ge 0$.
 
-**Proof sketch.** Writing $u_n = e^{i\Delta\phi_n}$, independence gives $\mathbb{E}[u_j \overline{u_k}] = \mathbb{E}[u_j]\overline{\mathbb{E}[u_k]} = \rho^2$ for $j \ne k$ and $|u_n|^2 = 1$, so $\mathbb{E}[|\sum_n u_n|^2] = N + N(N - 1)\rho^2$, proving part 1 immediately and giving $\mathbb{E}[\operatorname{PPC}] = \frac{N(\rho^2 + (1-\rho^2)/N) - 1}{N - 1} = \rho^2$. Under the uniform null, the vectors $v_n = (\cos\Delta\phi_n, \sin\Delta\phi_n)^{\mathsf{T}}$ are i.i.d. with mean $0$ and covariance $\frac{1}{2} I_2$; by the bivariate central limit theorem, $\sqrt{2/N}\sum_{n=1}^N v_n \xrightarrow{d} \mathcal{N}(0, I_2)$, whose squared Euclidean norm $2 N\,\operatorname{PLV}^2$ converges to $\chi^2_2$.
-
 ## Depends on
 
 - [Phase-locking value (PLV) and debiased pairwise phase consistency (PPC)](phase-locking-value.md)

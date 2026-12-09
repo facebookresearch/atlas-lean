@@ -16,8 +16,6 @@ Then:
 
 3. **Sequential variational optimality:** For every $k \in \{0, \dots, N - 1\}$, $v^{(k)}(N, W)$ is the unique (up to sign) maximizer of $\beta^2(h; W)$ over unit-norm $h \in \mathbb{R}^N$ orthogonal to $v^{(0)}, \dots, v^{(k-1)}$, attaining $\beta^2(v^{(k)}; W) = \lambda_k(N, W)$.
 
-**Proof sketch.** Parseval's identity gives $\int_{-1/2}^{1/2} |H(f)|^2\,df = \|h\|_2^2$, while expanding $|H(f)|^2$ and integrating termwise over $[-W, W]$ produces $h^{\mathsf{T}} T(N, W) h$; since a nonzero trigonometric polynomial $H$ has only finitely many zeros, $0 < \int_{-W}^W |H|^2 < \int_{-1/2}^{1/2} |H|^2$. Direct entrywise algebra on the sinc kernel verifies $T M = M T$. Because $M$ is unreduced symmetric tridiagonal, its eigenvalues are simple, so $T$ is diagonalized by the unique eigenbasis of $M$. Slepian's oscillation theorem (Slepian 1978, Section 2.2) proves that the $k$-th eigenvector of $M$ has exactly $k$ sign changes and that $\lambda_k$ strictly decreases with $k$. Courant–Fischer variational characterization of eigenvalues then yields part 3.
-
 ## Depends on
 
 - [Slepian discrete prolate spheroidal sequences (DPSS)](discrete-prolate-spheroidal-sequences.md)

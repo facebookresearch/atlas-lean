@@ -23,10 +23,6 @@ while the number of eigenvalues satisfying $\lambda_k(N, W) \ge 1 - \varepsilon$
 - [Slepian discrete prolate spheroidal sequences (DPSS)](discrete-prolate-spheroidal-sequences.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
 
-## Expansion
-
-Break into three sub-results: (1) the second-moment trace asymptotic $\sum_{k=0}^{N-1} \lambda_k(1 - \lambda_k) = \operatorname{tr}(T - T^2) = \frac{1}{\pi^2}\log N + O(1)$ from the Dirichlet-kernel integral; (2) discrete-case eigenvalue plunge upper bounds (Karnik–Romberg–Davenport 2021) combined with the matching asymptotic lower bound from Slepian (1978) in step (3) establishing the count $\frac{2}{\pi^2}\log((1-\varepsilon)/\varepsilon)\log N + o(\log N)$ in $(\varepsilon, 1 - \varepsilon)$; (3) WKB / turning-point asymptotics of the commuting tridiagonal difference operator $M(N, W)$ (Slepian 1978, Section 2.5 and Section 3) giving the logistic profile $(1 + e^{\pi b})^{-1}$ and exponential decay of $1 - \lambda_k$ for fixed $k$.
-
 ## Sources
 
 - D. Slepian, "Prolate spheroidal wave functions, Fourier analysis, and uncertainty — V: The discrete case", *Bell System Technical Journal* 57(5) (1978), 1371–1430, Sections 2.5 and 3, [doi:10.1002/j.1538-7305.1978.tb02104.x](https://doi.org/10.1002/j.1538-7305.1978.tb02104.x).
