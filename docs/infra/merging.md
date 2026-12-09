@@ -1,13 +1,10 @@
 # Merging pull requests
 
-Step 5 of the [typical workflow](../../CONTRIBUTING.md#a-typical-workflow): how
-an approved pull request reaches `main`, and the checks it must pass.
-
 ## How PRs merge
 
-Maintainers merge approved pull requests in batches, several times a day,
-about every one to two hours when there is enough to merge. Do not push to
-`main` yourself, and do not rely on GitHub's merge queue or auto-merge.
+Maintainers merge approved pull requests in batches, about every one to two
+hours when there is enough to merge. Do not push to `main` yourself, and do not
+rely on GitHub's merge queue or auto-merge.
 
 A pull request joins a batch when:
 
@@ -23,9 +20,9 @@ A pull request joins a batch when:
 
 Maintainers resolve mechanical conflicts in the batch; otherwise the pull
 request waits until its author merges `main` into it. When a review's findings
-are mechanical, maintainers may also add their own fix commits on top, and a
-comment on the pull request lists them. Results of the GitHub workflows help
-but are not the gate: the checks on the combined batch are.
+are mechanical, maintainers may add their own fix commits on top, listed in a
+comment on the pull request. The GitHub workflows' results help, but the gate
+is the checks on the combined batch.
 
 ### Checks on the batch
 
@@ -51,11 +48,11 @@ batch once fixed; if it needs its author, a review or a comment says what.
 
 A batch is a branch made from the current `main`. Each pull request is merged
 at its approved head ("Merge pull request #N …"), followed by any fix commits.
-A last merge commit has the old `main` as its first parent and the batch as its
-second, so `main`'s first-parent history has one commit per batch, and `main`
-moves only if nobody pushed in between. GitHub then marks each pull request
-merged, since its head is in `main`. A pull request whose head moved after the
-batch was cut is closed, with a note naming the head that merged.
+A last merge commit has the old `main` as first parent and the batch as second,
+so `main`'s first-parent history has one commit per batch, and `main` moves
+only if nobody pushed in between. GitHub then marks each pull request merged,
+since its head is in `main`. A pull request whose head moved after the batch
+was cut is closed, with a note naming the head that merged.
 
 While a pull request waits:
 
@@ -113,105 +110,12 @@ maintainer posts in person that approves the head by its full commit SHA.
 
 ## GitHub's merge queue (not used today)
 
-`main`'s rules still configure GitHub's merge queue, but nothing lands
-through it today. If it is used again, this is how.
-
-Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
-an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
-NOT READY and what to do next. With `--enqueue` it queues a READY PR with
-`enqueuePullRequest`, pinned to the head it checked. The
-[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
-rules that no check enforces. Never push to a queued PR. Take a PR out of the
-middle of the queue only when it is known to be bad. After a bump, check PRs
-again before you queue them.
-
-### How the queue merges
-
-The queue tests a PR on top of the current `main` and the PRs queued ahead of
-it, and adds it to `main` as a merge commit only if the required checks pass on
-that combined tree (**Only merge non-failing pull requests**), so each commit
-the queue adds to `main`'s first-parent history has passed them on its own
-tree.
-
-### What preflight checks
-
-`python3 -I scripts/queue/preflight.py <number>` checks Codex's approval of the
-exact head and the required checks. It checks that CI tested the head on a
-`main` that has the current pins, less than 6 hours ago. It checks conflicts
-with `main` and the queued PRs, and declarations that a queued PR also adds.
-
-### Ways to queue a pull request
-
-Once the repository's **Allow auto-merge** setting is on, the Auto-merge
-workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
-into `main` that is not a draft, so that it joins the queue as soon as it has
-its approvals and its required checks pass. A PR that must not merge yet
-carries a change request or stays a draft.
-
-To queue a standalone PR, use one of:
-
-- **Merge when ready** in the PR's merge box. Someone with write access can
-  select it before the checks pass, even while the repository's **Allow
-  auto-merge** setting is off; the PR then joins the queue when they pass.
-- `gh pr merge <number>`, which needs the repository's **Allow auto-merge**
-  setting: on a queue branch, `gh` 2.105.0 asks GitHub to turn on auto-merge,
-  which GitHub refuses while that setting is off
-  ([cli/cli#13398](https://github.com/cli/cli/issues/13398)). With it on, the
-  PR is queued at once if its required checks have passed, and otherwise when
-  they pass. `--match-head-commit <sha>` checks the head only when you run the
-  command. The queue sets the merge method and the commit message, so
-  `--merge`, `--squash`, `--subject` and `--body` have no effect, and `gh`
-  refuses `--delete-branch`.
-- The GraphQL mutation `enqueuePullRequest` (`pullRequestId`, and
-  `expectedHeadOid` to pin the head). It queues the PR only if it can be queued
-  now, and otherwise returns an error that says why; it never merges directly.
-
-### Stacks, the API and the queue's limits
-
-To queue a stack of pull requests (its branches must be in this repository), use
-the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
-`"merge_action": "merge_queue"` on that PR. Either queues that PR together with
-every open PR below it in the stack.
-
-`main` refuses direct merges, including those of the REST endpoint
-`PUT /repos/{owner}/{repo}/pulls/{number}/merge`, which does not support merge
-queues, and of the GraphQL mutation `mergePullRequest`. Scripts and bots should
-use `enqueuePullRequest` for a standalone PR, or
-`PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
-`"merge_action": "merge_queue"`, which GitHub requires for a stack of pull
-requests; both only ever queue. `merge-async` answers `202` when it accepts the
-request, `200` if the PR is already queued or merged, and `409` if another
-request is pending; `GET .../merge-async/{uuid}` gives a request's result. A
-queue request is not a merge: read the PR's state afterwards to learn whether
-it was queued, merged, or removed from the queue.
-
-The queue builds up to 100 merge groups at once, and consecutive PRs that pass
-land together, up to 30 at a time; GitHub may exceed that by up to half to keep
-a stack together. The queue removes a PR whose required checks fail on its merge
-group, or do not conclude within 6 hours; the PR's timeline says why, and the
-PRs behind it rebuild without it. In a stack of pull requests, the PRs above it
-in the stack leave the queue too. Fix the PR and queue it again. To take a PR
-out of the queue, use **Remove from queue** on the PR or on the queue's page, or
-the GraphQL mutation `dequeuePullRequest` (for example through `gh api
-graphql`); there is no `gh pr` command for it.
-
-### The Merge queue retry workflow
-
-The Merge queue retry workflow (`.github/workflows/merge-queue-retry.yml`)
-re-runs a merge group's failed jobs once when every failed required check of
-that merge group failed for an infrastructure reason (a lost runner, or a
-truncated answer or server error from GitHub's API) while the PR is still
-queued with it, so that a flaky check does not remove the PR and
-restart the builds behind it. It never removes a PR from the queue; for other
-failures its run summary only records whether it would have removed the PR
-early. It records what it would do, and re-runs nothing, unless the repository
-variable `MERGE_QUEUE_RETRY` is `active`.
-
-### Queueing a bump
-
-Queue a Lean or Mathlib bump like any other PR, preferably at a quiet time. With
-new pins, CI can fetch Mathlib's cache but must rebuild ATLAS when there is no
-matching `.lake/build` cache; the v4.36.0 bump's PR build took 316 minutes.
-Merge groups behind the bump can build in parallel but cannot land ahead of it,
-and they may repeat that rebuild until a successful `main` build saves a cache
-for the new pins.
+`main`'s rules still configure GitHub's merge queue, but nothing lands through
+it today. It tests each entry on top of `main` and the entries ahead of it, and
+lands it only if the required checks pass on that tree. If it is used again,
+run `python3 -I scripts/queue/preflight.py <number>` from an up-to-date
+checkout of `main`, never from the pull request's branch, before you queue,
+and follow the
+[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill.
+Never push to a queued pull request.
+`.github/workflows/auto-merge.yml` and `merge-queue-retry.yml` serve it.
