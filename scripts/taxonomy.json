@@ -31936,7 +31936,6 @@
   "WantedExt/ComputerScience/FractionalSpanningTreePackingsWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/IntegralMinCostFlowWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/JarvisMarchWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
-  "WantedExt/ComputerScience/JobsSharingBinarySemaphoresWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "WantedExt/ComputerScience/KleisliTripleMonadWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/LinearProbingTombstonesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Tombstones, Anti-Clustering and Graveyard Hashing", "folder": "tombstones-and-anti-clustering"},
   "WantedExt/ComputerScience/MatroidSecretaryWanted": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
