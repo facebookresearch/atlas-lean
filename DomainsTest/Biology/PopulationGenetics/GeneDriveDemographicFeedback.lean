@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.GeneDriveDemographicFeedback
+import Domains.Biology.PopulationGenetics.GeneDriveDemographicFeedback
 
 /-!
 # Tests for gene-drive demographic feedback

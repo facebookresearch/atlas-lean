@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.AutotetraploidEquilibrium
+public import Domains.Biology.PopulationGenetics.AutotetraploidEquilibrium
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.TsodyksMarkram
+import Domains.Biology.Neuroscience.TsodyksMarkram
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.Order.Filter.AtTopBot.Group
 import Mathlib.Tactic.Linarith

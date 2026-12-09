@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.DriftCorrectedHaplotypeMoments
+public import Domains.Biology.PopulationGenetics.DriftCorrectedHaplotypeMoments
 
 /-!
 # Tests for drift-corrected haplotype moments

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CostIntegrationInvariance
+import Domains.Biology.Neuroscience.CostIntegrationInvariance
 import Mathlib.Probability.ProbabilityMassFunction.Monad
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
