@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CumomerCascadeIsomorphicPaths
+import Domains.Biology.Dynamics.CumomerCascadeIsomorphicPaths
 
 /-!
 # Tests for isomorphic path copies in the cumomer cascade
