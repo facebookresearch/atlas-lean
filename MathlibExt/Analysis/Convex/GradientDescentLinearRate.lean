@@ -89,62 +89,6 @@ private theorem gd_pl_ineq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
   have hstep3 := mul_le_mul_of_nonneg_left hstep1 hμnn
   exact le_trans hstep3 hstep2
 
-private theorem gd_onestep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {f : E → ℝ} {g : E → E} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
-    (hsmooth : ∀ x y, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
-    (hstrong : ∀ x y, f x + @inner ℝ E _ (g x) (y - x) + (μ / 2) * ‖y - x‖ ^ 2 ≤ f y)
-    (xstar : E) (x : E) :
-    f (x - (L⁻¹ : ℝ) • g x) - f xstar ≤ (1 - μ / L) * (f x - f xstar) := by
-  have hL : 0 < L := lt_of_lt_of_le hμ hμL
-  have hLne : L ≠ 0 := ne_of_gt hL
-  have hdesc := gd_descent hμ hμL hsmooth x
-  have hpl := gd_pl_ineq hμ hstrong xstar x
-  have hc : (0 : ℝ) ≤ 1 / (2 * L) := by positivity
-  have hmul := mul_le_mul_of_nonneg_left hpl hc
-  have h2Lne : (2 : ℝ) * L ≠ 0 := mul_ne_zero (by norm_num) hLne
-  have heq : (1 / (2 * L)) * (2 * μ * (f x - f xstar))
-      = (μ / L) * (f x - f xstar) := by
-    field_simp
-  rw [heq] at hmul
-  have hrhs : (1 - μ / L) * (f x - f xstar)
-      = (f x - f xstar) - (μ / L) * (f x - f xstar) := by ring
-  rw [hrhs]
-  have h1 : f (x - (L⁻¹ : ℝ) • g x) ≤ f x - (μ / L) * (f x - f xstar) := by
-    linarith [hdesc, hmul]
-  linarith [h1]
-
-/-- Linear convergence of gradient descent: if `f` has an `L`-Lipschitz
-gradient (the quadratic upper bound) and is `μ`-strongly convex (the
-quadratic lower bound), with `0 < μ ≤ L`, then gradient descent with
-step `1 / L` from any starting point converges linearly to the
-minimizer `xstar` in function value. -/
-theorem gd_linear_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {f : E → ℝ} {g : E → E} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
-    (hsmooth : ∀ x y, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
-    (hstrong : ∀ x y, f x + @inner ℝ E _ (g x) (y - x) + (μ / 2) * ‖y - x‖ ^ 2 ≤ f y)
-    (xstar : E) (hmin : ∀ y, f xstar ≤ f y) (x0 : E) (k : ℕ) :
-    f (gdIter g L x0 k) - f xstar ≤ (1 - μ / L) ^ k * (f x0 - f xstar) := by
-  have _hm := hmin
-  have hL : 0 < L := lt_of_lt_of_le hμ hμL
-  have hρ : (0 : ℝ) ≤ 1 - μ / L := by
-    have h1 : μ / L ≤ 1 := (div_le_one hL).mpr hμL
-    linarith [h1]
-  induction k with
-  | zero => simp [gdIter]
-  | succ k ih =>
-    have hx : gdIter g L x0 (k + 1)
-        = gdIter g L x0 k - (L⁻¹ : ℝ) • g (gdIter g L x0 k) := by
-      simp [gdIter]
-    rw [hx]
-    have hstep := gd_onestep hμ hμL hsmooth hstrong xstar (gdIter g L x0 k)
-    have hmul := mul_le_mul_of_nonneg_left ih hρ
-    have hpow : (1 - μ / L) ^ (k + 1) * (f x0 - f xstar)
-        = (1 - μ / L) * ((1 - μ / L) ^ k * (f x0 - f xstar)) := by
-      rw [pow_succ]
-      ring
-    rw [hpow]
-    exact le_trans hstep hmul
-
 private theorem gd_onestep_of_pl {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f : E → ℝ} {g : E → E} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
     (hsmooth : ∀ x y, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
@@ -202,6 +146,27 @@ theorem gd_linear_rate_of_pl {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
       ring
     rw [hpow]
     linarith [hstep, hmul, hnn k]
+
+private theorem gd_onestep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {f : E → ℝ} {g : E → E} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
+    (hsmooth : ∀ x y, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
+    (hstrong : ∀ x y, f x + @inner ℝ E _ (g x) (y - x) + (μ / 2) * ‖y - x‖ ^ 2 ≤ f y)
+    (xstar : E) (x : E) :
+    f (x - (L⁻¹ : ℝ) • g x) - f xstar ≤ (1 - μ / L) * (f x - f xstar) := by
+  exact gd_onestep_of_pl hμ hμL hsmooth xstar (gd_pl_ineq hμ hstrong xstar) x
+
+/-- Linear convergence of gradient descent: if `f` has an `L`-Lipschitz
+gradient (the quadratic upper bound) and is `μ`-strongly convex (the
+quadratic lower bound), with `0 < μ ≤ L`, then gradient descent with
+step `1 / L` from any starting point converges linearly to the
+minimizer `xstar` in function value. -/
+theorem gd_linear_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {f : E → ℝ} {g : E → E} {L μ : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L)
+    (hsmooth : ∀ x y, f y ≤ f x + @inner ℝ E _ (g x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
+    (hstrong : ∀ x y, f x + @inner ℝ E _ (g x) (y - x) + (μ / 2) * ‖y - x‖ ^ 2 ≤ f y)
+    (xstar : E) (hmin : ∀ y, f xstar ≤ f y) (x0 : E) (k : ℕ) :
+    f (gdIter g L x0 k) - f xstar ≤ (1 - μ / L) ^ k * (f x0 - f xstar) := by
+  exact gd_linear_rate_of_pl hμ hμL hsmooth xstar hmin (gd_pl_ineq hμ hstrong xstar) x0 k
 
 /-- Linear convergence of gradient descent for the Mathlib gradient map:
 if `f` is differentiable with `L`-Lipschitz gradient and satisfies the

@@ -2253,16 +2253,15 @@ private theorem coexist_cooccurring : ∃ (P : Params) (C : Costs) (k : ℕ),
 
 /-! ### The theorem -/
 
-/-- **Evolutionarily stable vaccination limits under dynamic vaccine availability.** Let the
-rates satisfy `λ > 0`, `r, d ≥ 0`, `b > d`, `ν_b > 0` and `ν_e ≥ 0`, and the costs
-`c_{v_2}, c̄_{v_2} > 0`. Write `ρ = λ / (r + b)`, `θ*_nv = 1 - 1 / ρ`, `ψ*_e` for the source's
-`(-(b + ν_b - ν_e) + √((b + ν_b - ν_e)² + 4 ν_e ν_b)) / (2 ν_e)` if `ν_e > 0` and
-`ν_b / (b + ν_b)` if `ν_e = 0`, `ψ*_o = ν_b / (b ρ - ν_e)`, `θ*_o = θ*_nv - ψ*_o`,
-`T = b ρ - ν_b / θ*_nv`, and, when `k` influencers are vaccinated, `h` for the net cost of
-vaccinating (`incentive`), `h_i = h(θ*_nv, 0)`, `h_v = h(0, ψ*_e)` and `h^o_v = h(θ*_o, ψ*_o)`.
-ESSS (`IsESSS`) are taken among the follow-the-crowd responses `π(β) = min {β ψ, 1}` (`fc β`)
-with `β ≥ 0`, and the limit of an ESSS is its state `x = (θ, ψ, η)`, with equilibrium response
-`q* = π(β)(θ, ψ)`. For every `k`:
+/-- **ESSS classification under dynamic vaccine supply.** Let the rates satisfy `λ > 0`, `r, d ≥ 0`,
+`b > d`, `ν_b > 0` and `ν_e ≥ 0`, and the costs `c_{v_2}, c̄_{v_2} > 0`. Write `ρ = λ / (r + b)`,
+`θ*_nv = 1 - 1 / ρ`, `ψ*_e` for the source's
+`(-(b + ν_b - ν_e) + √((b + ν_b - ν_e)² + 4 ν_e ν_b)) / (2 ν_e)` if `ν_e > 0` and `ν_b / (b + ν_b)`
+if `ν_e = 0`, `ψ*_o = ν_b / (b ρ - ν_e)`, `θ*_o = θ*_nv - ψ*_o`, `T = b ρ - ν_b / θ*_nv`, and, when
+`k` influencers are vaccinated, `h` for the net cost of vaccinating (`incentive`),
+`h_i = h(θ*_nv, 0)`, `h_v = h(0, ψ*_e)` and `h^o_v = h(θ*_o, ψ*_o)`. ESSS (`IsESSS`) are taken among
+the follow-the-crowd responses `π(β) = min {β ψ, 1}` (`fc β`) with `β ≥ 0`, and the limit of an ESSS
+is its state `x = (θ, ψ, η)`, with equilibrium response `q* = π(β)(θ, ψ)`. For every `k`:
 
 1. If `ρ ≤ 1` and `h(0, 0) > 0`, then `π(0)` is an ESSS with `q* = 0` and limit `(0, 0)`.
 

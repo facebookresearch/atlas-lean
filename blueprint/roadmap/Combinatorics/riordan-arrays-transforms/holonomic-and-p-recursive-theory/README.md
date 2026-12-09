@@ -1,0 +1,22 @@
+# Holonomic functions and P-recursive sequences
+
+Stanley's algebraic theory of D-finite formal power series and P-recursive sequences: equivalence between D-finiteness and P-recursiveness, effective closure under addition, Cauchy and Hadamard products, algebraic substitution, and affine subsequences, initial-value zero-testing, Lipshitz's diagonal theorem, and Birkhoff–Trjitzinsky formal asymptotic transfer.
+
+- [D-finite formal power series](d-finite-formal-power-series.md)
+- [P-recursive sequence over a field of characteristic zero](p-recursive-sequence-over-field.md)
+- [Stanley's equivalence between D-finite power series and P-recursive sequences](stanley-dfinite-precursive-equivalence.md)
+- [Effective closure of D-finite series under sum, product, derivative, and integral](dfinite-closure-sum-cauchy-derivative.md)
+- [Every algebraic formal power series is D-finite](algebraic-series-are-dfinite.md)
+- [Closure of D-finite power series under algebraic substitution](dfinite-closure-algebraic-substitution.md)
+- [Effective closure of P-recursive sequences under sum, Hadamard product, and Cauchy product](precursive-closure-sum-hadamard-cauchy.md)
+- [Closure of P-recursive sequences under affine subsequences and interlacing](precursive-closure-affine-subsequences.md)
+- [Initial-value uniqueness and finite zero-testing for P-recursive sequences](precursive-initial-value-uniqueness.md)
+- [Lipshitz's diagonal theorem for multivariate D-finite power series](lipshitz-diagonal-theorem.md)
+- [Birkhoff–Trjitzinsky formal asymptotic basis for P-recursive sequences](birkhoff-trjitzinsky-asymptotic-transfer.md)
+
+## Related topics
+
+- [P-recursive sequences](../../../NumberTheory/linear-recurrences/recurrence-theory/is-precursive-sequence.md): integer-valued linear recurrences with polynomial coefficients
+- [C-finite polynomial sequences](../sequence-transforms/is-cfinite-sequence.md): constant-coefficient special case of P-recursive sequences
+- [Hadamard products of rational series](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/hadamard-product-rational.md): rational special case of D-finite Hadamard closure
+- [Taylor's formula for formal power series](../../../RingTheory/formal-power-series/taylor-formula.md): formal differentiation and substitution in power-series rings

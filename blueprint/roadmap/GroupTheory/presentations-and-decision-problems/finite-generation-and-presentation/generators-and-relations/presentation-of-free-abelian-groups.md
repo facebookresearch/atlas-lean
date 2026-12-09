@@ -8,14 +8,16 @@ $$
 
 is isomorphic to $\mathbb{Z}^n$ by the isomorphism sending $a_i$ to the $i$-th standard basis vector $e_i$. Equivalently, $\mathbb{Z}^n$ with the basis $(e_i)$ satisfies the universal property of the free abelian group on $n$ generators.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the displayed isomorphism
 
 - [Group given by generators and relations](presented-group.md)
 - [Abelian group](../../../group-basics/abelian-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](universal-property-of-presented-groups.md)
 

@@ -23,9 +23,9 @@ The finite-particle domain `D = (K → ℕ) →₀ ℂ` has the conjugate-first 
 the complete Hilbert space `ℓ²(K → ℕ, ℂ)` is a linear isometry with dense range, so that
 space is its completion.
 
-The normalized occupation ket is the delta function `ket n = Finsupp.single n 1`, the
-vacuum is `ket 0`, and the unit occupation at `k` is `Pi.single k 1`. There are unique
-complex-linear creation, annihilation, and number endomorphisms of `D` with
+The occupation kets are the delta functions `ket n = Finsupp.single n 1`, which are orthonormal;
+the vacuum is `ket 0`, of norm one, and the unit occupation at `k` is `Pi.single k 1`.
+There are unique complex-linear creation, annihilation, and number endomorphisms of `D` with
 `creation k (ket n) = √(n k + 1) • ket (n + e k)`,
 `annihilation k (ket n) = √(n k) • ket (n - e k)` when `0 < n k`, and zero when `n k = 0`.
 The number operator is creation composed with annihilation, with annihilation applied first.

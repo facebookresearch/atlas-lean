@@ -1,5 +1,9 @@
 # Maximum-Entropy Rounding for Metric TSP
 
+- [Edges Within](edges-within.md)
+- [Edge Sum](edge-sum.md)
+- [Is Spanning Tree](is-spanning-tree.md)
+- [Spanning Tree Polytope](spanning-tree-polytope-2.md)
 - [Spanning tree polytope of a connected graph](spanning-tree-polytope.md)
 - [Strongly Rayleigh probability measures on subsets of a ground set](strongly-rayleigh-measure.md)
 - [Subtour elimination LP of a metric TSP instance](subtour-elimination-lp.md)

@@ -16,7 +16,7 @@ with $A \in \mathbb{R}^{c\times d}$, $\beta \in \mathbb{R}^d$, $V_g$ positive se
 
 1. $\operatorname{vec}(U^\top G) = (I_d \otimes U^\top)\operatorname{vec}(G)$ has covariance $V_g \otimes \operatorname{diag}(\lambda_i)$, and $U^\top E$ keeps covariance $V_e \otimes I_n$; reading the Kronecker structure row by row gives independent rows with covariance $\lambda_i V_g + V_e$.
 2. $S V_e S^\top = Q^\top Q = I_d$ and $S V_g S^\top = \operatorname{diag}(\delta_k)$, so a single $d \times d$ transformation simultaneously diagonalizes every row covariance.
-3. In these coordinates the generalized least-squares estimates of $(A, \beta)$ for fixed $(V_g, V_e)$ are weighted sums over $nd$ independent observations, and the expectation-maximization and Newton–Raphson updates for $(V_g, V_e)$ use only these sums. Compared with re-fitting by generic REML software, the per-SNP $O(n^3)$ cost disappears; the paper reports $O(n^3 + n^2 d + n^2 c + s(n^2 + t_1 n c^2 d^2 + t_2 n c^2 d^6))$ for $s$ SNPs with $t_1$ EM and $t_2$ NR iterations. The univariate case $d = 1$ recovers the rotation of the linked article.
+3. In these coordinates the generalized least-squares estimates of $(A, \beta)$ for fixed $(V_g, V_e)$ are weighted sums over $nd$ independent observations, and the expectation-maximization and Newton–Raphson updates for $(V_g, V_e)$ use only these sums.
 
 ## Sources
 

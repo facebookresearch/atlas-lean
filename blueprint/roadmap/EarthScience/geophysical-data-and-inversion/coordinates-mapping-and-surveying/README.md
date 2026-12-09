@@ -73,3 +73,6 @@ Ellipsoidal geodesics, datum transformations and precise grid-to-ground reductio
 - J. P. Snyder, [*Map Projections: A Working Manual* (1987)](https://pubs.usgs.gov/publication/pp1395), §2, pp. 8–10; §3, pp. 11–19 (including auxiliary latitudes, p. 13); §§4 and 10.
 
 - [Geodetic latitude](geodetic-latitude-2.md)
+- [Survey Observation Offset](survey-observation-offset.md)
+
+- [Survey Observation enu](survey-observation-enu.md)
