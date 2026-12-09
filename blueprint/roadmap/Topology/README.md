@@ -2,7 +2,7 @@
 
 ## Mathematical overview
 
-Topology studies spaces, continuous maps, and the structures and invariants that arise from them. Start with one of these seven routes.
+Topology studies spaces, continuous maps, and the structures and invariants that arise from them. Start with one of these eight routes.
 
 [General Topology](general-topology/README.md). Start with [topological spaces](topological-spaces/topological-space.md), [continuous maps](topological-spaces/continuous-map.md), [connectedness](general-topology/connectedness/README.md), [separation](general-topology/hausdorff-separation/README.md), and [compactness](compactness/README.md). Metric spaces, uniform spaces, and dimension theory develop these ideas further.
 
@@ -18,11 +18,7 @@ Topology studies spaces, continuous maps, and the structures and invariants that
 
 [Topological Groups](topological-groups/README.md). Study groups with continuous multiplication and inversion, from metrizability to profinite completion.
 
-### Topological algebra
-
-In a topological ring, addition, negation, and multiplication are continuous. For example, in the $I$-adic topology on a commutative ring, the powers of an ideal $I$ form a neighbourhood basis at zero. See [adic completion](../RingTheory/local-rings/adic-completion/README.md) for completion in this topology.
-
-[Topological Modules](topological-modules/README.md) covers modules with continuous addition and scalar multiplication, and the continuous linear maps between them. One example is the [weak-star topology](topological-modules/weak-star-topology.md) on a continuous dual, the topology of pointwise convergence on the original space. See [Modules](../RingTheory/modules/README.md) for algebraic module theory.
+[Topological Rings](topological-rings-fields/README.md). Study rings with continuous operations, including completion and the topologies on modules and vector spaces over them.
 
 ### Locales
 
@@ -44,6 +40,7 @@ infinite-dimensional topology.
 - [Computational Topology](computational-topology/README.md)
 - [Sheaves on Spaces](sheaves-on-spaces/README.md)
 - [Topological Groups](topological-groups/README.md)
+- [Topological Rings](topological-rings-fields/README.md)
 - [Topological spaces and continuous maps](topological-spaces/README.md)
 - [Descriptive set theory](descriptive-set-theory/README.md)
 - [Continuum theory and infinite-dimensional topology](continua-infinite-dimensional/README.md)
