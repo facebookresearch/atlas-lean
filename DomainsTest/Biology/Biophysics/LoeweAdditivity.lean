@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LoeweAdditivity
+import Domains.Biology.Biophysics.LoeweAdditivity
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -23,22 +23,22 @@ explicit combination indices with a negative dose component and a non-unit Hill 
 
 ## Main results
 
-* `DomainsTest.Biology.LoeweAdditivity.linear_inverse_unique`
-* `DomainsTest.Biology.LoeweAdditivity.linear_isobole`
-* `DomainsTest.Biology.LoeweAdditivity.linear_index_decreases`
-* `DomainsTest.Biology.LoeweAdditivity.linear_classifications`
-* `DomainsTest.Biology.LoeweAdditivity.single_agent_decreases`
-* `DomainsTest.Biology.LoeweAdditivity.hill_interior_attained`
-* `DomainsTest.Biology.LoeweAdditivity.hill_endpoints_excluded`
-* `DomainsTest.Biology.LoeweAdditivity.hill_signed_index`
-* `DomainsTest.Biology.LoeweAdditivity.hill_nonunit_exponent_index`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_inverse_unique`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_isobole`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_index_decreases`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_classifications`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.single_agent_decreases`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_interior_attained`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_endpoints_excluded`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_signed_index`
+* `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_nonunit_exponent_index`
 -/
 
-namespace DomainsTest.Biology.LoeweAdditivity
+namespace DomainsTest.Biology.Biophysics.LoeweAdditivity
 
 open MathlibExt.Biology.Biophysics.Pharmacodynamics
 open Domains.Biology.Biophysics.CombinationIndex
-open Domains.Biology.LoeweAdditivity
+open Domains.Biology.Biophysics.LoeweAdditivity
 
 private noncomputable def linearResponse : Fin 2 → ℝ → ℝ := ![id, fun C => C / 2]
 
@@ -75,13 +75,13 @@ private theorem mixedDose_nonneg : ∀ j : Fin 2, 0 ≤ (![1 / 4, 1 / 2] : Fin 2
   intro j
   fin_cases j <;> norm_num
 
-/-- `DomainsTest.Biology.LoeweAdditivity.linear_inverse_unique`: The second linear agent requires twice the concentration for effect `1 / 2`. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_inverse_unique`: The second linear agent requires twice the concentration for effect `1 / 2`. -/
 theorem linear_inverse_unique (C : ℝ) (hC : 0 ≤ C) : C / 2 = 1 / 2 ↔ C = 1 := by
   have h := (linearResult (![1 / 4, 1 / 2]) mixedDose_nonneg
     (Or.inl (by norm_num))).1 1 (1 / 2) (by norm_num) C hC
   simpa [linearResponse, linearInverse] using h
 
-/-- `DomainsTest.Biology.LoeweAdditivity.linear_isobole`: An interior mixture lies on the unit isobole for effect `1 / 2`. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_isobole`: An interior mixture lies on the unit isobole for effect `1 / 2`. -/
 theorem linear_isobole :
     ((1 / 4, 1 / 2) : ℝ × ℝ) ∈ segment ℝ (1 / 2, 0) (0, 1) := by
   have h := (linearResult (![1 / 4, 1 / 2]) mixedDose_nonneg
@@ -89,14 +89,14 @@ theorem linear_isobole :
   have hmem := h.mp (by norm_num [linearInverse])
   simpa [linearInverse] using hmem
 
-/-- `DomainsTest.Biology.LoeweAdditivity.linear_index_decreases`: Increasing the effect strictly decreases the index for two positive doses. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_index_decreases`: Increasing the effect strictly decreases the index for two positive doses. -/
 theorem linear_index_decreases :
     combinationIndex linearInverse (![1 / 4, 1 / 2]) (3 / 4) <
       combinationIndex linearInverse (![1 / 4, 1 / 2]) (1 / 4) := by
   exact (linearResult (![1 / 4, 1 / 2]) mixedDose_nonneg
     (Or.inl (by norm_num))).2.2.1 (by norm_num) (by norm_num) (by norm_num)
 
-/-- `DomainsTest.Biology.LoeweAdditivity.linear_classifications`: The additive effect and effects on either side exercise all three classifications. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.linear_classifications`: The additive effect and effects on either side exercise all three classifications. -/
 theorem linear_classifications :
     combinationIndex linearInverse (![1 / 4, 1 / 2]) (1 / 2) = 1 ∧
     1 < combinationIndex linearInverse (![1 / 4, 1 / 2]) (1 / 4) ∧
@@ -109,7 +109,7 @@ theorem linear_classifications :
     (classify (1 / 4) (by norm_num)).2.2.mpr (by norm_num),
     (classify (3 / 4) (by norm_num)).2.1.mpr (by norm_num)⟩
 
-/-- `DomainsTest.Biology.LoeweAdditivity.single_agent_decreases`: Either agent alone gives strict decrease, including a zero dose for the other agent. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.single_agent_decreases`: Either agent alone gives strict decrease, including a zero dose for the other agent. -/
 theorem single_agent_decreases :
     combinationIndex linearInverse (![1 / 2, 0]) (3 / 4) <
       combinationIndex linearInverse (![1 / 2, 0]) (1 / 4) ∧
@@ -141,7 +141,7 @@ private theorem hillResult :
   loeweAdditivity_characterization.2 hillBaseline hillUpper hillHalf (fun _ => 1)
     (by intro j; fin_cases j <;> norm_num [hillBaseline, hillUpper, hillHalf])
 
-/-- `DomainsTest.Biology.LoeweAdditivity.hill_interior_attained`: Effect `1 / 2` is attained by both distinct Hill curves. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_interior_attained`: Effect `1 / 2` is attained by both distinct Hill curves. -/
 theorem hill_interior_attained :
     (∃ C : ℝ, 0 < C ∧ response 0 1 1 1 C = 1 / 2) ∧
     (∃ C : ℝ, 0 < C ∧ response (1 / 4) (1 / 2) 2 1 C = 1 / 2) := by
@@ -152,7 +152,7 @@ theorem hill_interior_attained :
     norm_num [hillBaseline, hillUpper, hillHalf] at ht
     exact ht
 
-/-- `DomainsTest.Biology.LoeweAdditivity.hill_endpoints_excluded`: Both endpoints of the second Hill agent's range are excluded for positive doses. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_endpoints_excluded`: Both endpoints of the second Hill agent's range are excluded for positive doses. -/
 theorem hill_endpoints_excluded :
     ¬ (∃ C : ℝ, 0 < C ∧ response (1 / 4) (1 / 2) 2 1 C = 1 / 4) ∧
     ¬ (∃ C : ℝ, 0 < C ∧ response (1 / 4) (1 / 2) 2 1 C = 3 / 4) := by
@@ -162,7 +162,7 @@ theorem hill_endpoints_excluded :
   exact ⟨fun ⟨C, hC, heq⟩ => hlo C hC heq,
     fun ⟨C, hC, heq⟩ => hhi C hC heq⟩
 
-/-- `DomainsTest.Biology.LoeweAdditivity.hill_signed_index`: The explicit index holds for an arbitrary dose vector, including a negative component. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_signed_index`: The explicit index holds for an arbitrary dose vector, including a negative component. -/
 theorem hill_signed_index :
     combinationIndex
       (fun j => inverseConcentration (hillBaseline j) (hillUpper j - hillBaseline j)
@@ -172,7 +172,7 @@ theorem hill_signed_index :
   norm_num [hillBaseline, hillUpper, hillHalf] at h
   exact h
 
-/-- `DomainsTest.Biology.LoeweAdditivity.hill_nonunit_exponent_index`: A Hill coefficient of `2` contributes the nontrivial factor `4 ^ (-1 / 2) = 1 / 2`. -/
+/-- `DomainsTest.Biology.Biophysics.LoeweAdditivity.hill_nonunit_exponent_index`: A Hill coefficient of `2` contributes the nontrivial factor `4 ^ (-1 / 2) = 1 / 2`. -/
 theorem hill_nonunit_exponent_index :
     combinationIndex
       (fun j => inverseConcentration (hillBaseline j) (hillUpper j - hillBaseline j)
@@ -187,4 +187,4 @@ theorem hill_nonunit_exponent_index :
   norm_num [hillBaseline, hillUpper, hillHalf, Real.rpow_neg_one, hpow] at h
   simpa only [hillBaseline, hillUpper, hillHalf, neg_div] using h
 
-end DomainsTest.Biology.LoeweAdditivity
+end DomainsTest.Biology.Biophysics.LoeweAdditivity
