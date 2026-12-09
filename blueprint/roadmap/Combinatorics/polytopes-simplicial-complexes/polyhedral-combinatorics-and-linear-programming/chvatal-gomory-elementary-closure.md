@@ -16,14 +16,12 @@ with $P' = \emptyset$ whenever $P = \emptyset$. Each defining halfspace of $P'$ 
 3. The **iterated Chvátal–Gomory closures** are defined inductively by $P^{(0)} = P$ and $P^{(k+1)} = (P^{(k)})'$ for $k \in \mathbb{N}$.
 4. The **Chvátal–Gomory rank** of $P$ is the least integer $t \ge 0$ such that $P^{(t)} = \operatorname{conv}(P \cap \mathbb{Z}^n)$ (when such a $t$ exists).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
 - [Rational polyhedron](polyhedra-and-cones-basic-definitions/is-rational-polyhedron.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
