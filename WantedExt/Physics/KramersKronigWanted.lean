@@ -40,10 +40,14 @@ improper integral over `[ε, R]`.
 In particular, in a passive medium (`Im χ(ω') ≥ 0` for `ω' > 0`), if `Im χ(ω')/ω'` is
 integrable near `0`, then `χ(0) = (2/π) ∫₀^∞ Im χ(ω')/ω' dω' ≥ 0` as a real number.
 
-Sources: University of Rochester, PHY 415 (Fall 2023), "Unit 5-6: The Kramers-Kronig Relation", Eqs.
-(5.6.6), (5.6.8)–(5.6.9); MIT OpenCourseWare, 8.512 Theory of Solids II (Spring 2009), Lecture 3,
-§3.2, Eqs. (3.10)–(3.11); University of Washington, Chemistry 553 (Spring 2011), Lecture 20,
-"Kramer-Kronig Relations", Eq. (20.7). -/
+Sources: University of Rochester, PHY 415 (Fall 2023), "Unit 5-6: The Kramers-Kronig Relation",
+Eq. (5.6.6) (the principal value, by symmetric ε-excision) and Eqs. (5.6.8)–(5.6.9) (the two
+full-line relations); MIT OpenCourseWare, 8.512 Theory of Solids II (Spring 2009), Lecture 3, §3.2,
+Eqs. (3.10)–(3.11) (the two full-line relations as a principal-value pair with factor 1/π; their
+signs are not credited to these notes); University of Washington, Chemistry 553 (Spring 2011),
+Lecture 20, "Kramer-Kronig Relations", Eq. (20.7) (the two half-line forms). These notes do not
+state the joint ε → 0⁺, R → ∞ limit, the continuity, power-law and Hölder hypotheses, or the static
+sum rule. -/
 public theorem_wanted kramers_kronig {χ : ℂ → ℂ}
     (h_holo : DifferentiableOn ℂ χ {ω : ℂ | 0 < ω.im})
     (h_cont : ContinuousOn χ {ω : ℂ | 0 ≤ ω.im})
