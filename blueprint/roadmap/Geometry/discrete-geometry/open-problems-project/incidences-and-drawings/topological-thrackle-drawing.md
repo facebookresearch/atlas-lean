@@ -13,4 +13,4 @@ This is a drawing condition, not a theorem.
 ## Sources
 
 - R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), p. 160, abstract and §1.
-- [The Open Problems Project, problem 30](https://topp.openproblem.net/p30), “Thrackles,” for the smooth-arc convention.
+- [The Open Problems Project, problem 30](https://topp.openproblem.net/p30), “Thrackles,” for the problem statement.
