@@ -18,10 +18,6 @@ is $K$-regular over $\mathbb Z$. A finite representation can be computed from th
 - [Constant sequences are regular](is-kregular-sequence-const.md)
 - [Effective sums and products of regular sequences](pointwise-operations.md)
 
-## Proof outline
-
-For a fixed $d$, keep a counter initially zero and increment it precisely when the digit read equals $d$. The update on the pair consisting of the counter and the constant $1$ is linear over $\mathbb Z$. No digit is read at $n=0$, even when $d=0$. Evaluate $p$ on these counter sequences using its integer coefficients, sums and pointwise products.
-
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1.2 and Remark 1.1; the latter cites Allouche and Shallit, “The ring of $k$-regular sequences”, Theorem 6.1, for a single digit count.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1.2 and Remark 1.1; the latter cites Allouche and Shallit, “The ring of $k$-regular sequences”, Theorem 6.1, for a single digit count.

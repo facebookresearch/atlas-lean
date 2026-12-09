@@ -25,4 +25,4 @@ For each row $i$ and column $j$, the scalar sequence $n\mapsto e_i^{\mathsf T}F(
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1 (kernel containment), §1.4 (finite representations) and Lemma 3.4 with its proof.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1 (kernel containment), §1.4 (finite representations) and Lemma 3.4 with its proof.
