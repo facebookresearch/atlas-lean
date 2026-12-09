@@ -26512,6 +26512,7 @@
   "WantedExt/Biology/SpecimenPoolingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/SpiderFrechetMeanWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Sticky intrinsic means in tree space"},
   "WantedExt/Biology/SpikeAndSlabELBOWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
+  "WantedExt/Biology/SpiralWaveDriftForceWanted": {"to": "Biology/physiology/electrophysiology", "title": "Spiral waves and fibrillation", "folder": "spiral-waves"},
   "WantedExt/Biology/SplitSumWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/SquareSumDiffWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/StandardErrorSampleSizeWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
