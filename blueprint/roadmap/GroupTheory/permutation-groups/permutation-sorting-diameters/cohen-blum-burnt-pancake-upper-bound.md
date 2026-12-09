@@ -6,8 +6,6 @@ For every integer $n \ge 10$, the diameter $g(n)$ of the burnt pancake Cayley gr
 
 $$g(n) \le 2n - 2.$$
 
-The threshold $n \ge 10$ is necessary for the $-2$ savings: exact values satisfy $g(1) = 1$ and $g(n) = 2n$ for $2 \le n \le 5$ (for example, $g(2) = 4 > 2(2) - 2 = 2$). Earlier, Gates and Papadimitriou (1979, Theorem 3) established the bound $g(n) \le 2n + 3$ for all $n \ge 1$.
-
 ## Depends on
 
 - [Burnt pancake Cayley graph on the hyperoctahedral group](burnt-pancake-cayley-graph.md)
@@ -15,10 +13,6 @@ The threshold $n \ge 10$ is necessary for the $-2$ savings: exact values satisfy
 ## Proof depends on
 
 - [Burnt pancake Cayley graph on the hyperoctahedral group](burnt-pancake-cayley-graph.md)
-
-## Remarks
-
-Cibulka (2011), *On average and highest number of flips in pancake sorting*, Theoret. Comput. Sci. 412(8–10), 822–834, [DOI: 10.1016/j.tcs.2010.11.028](https://doi.org/10.1016/j.tcs.2010.11.028), established an average-case burnt-pancake sorting bound of $\frac{7}{4} n + O(1)$ flips, proved the lower bound $g(n) \ge \lfloor (3n + 3)/2 \rfloor$ for $n \ge 15$, and showed that $-I_{15}$ is not a worst-case burnt stack.
 
 ## Sources
 

@@ -6,8 +6,6 @@ For every integer $n \ge 2$, the diameter of the undirected LRX Cayley graph $\m
 
 $$\mathrm{diam}\bigl(\mathrm{Cay}(S_n, S_{\mathrm{LRX}})\bigr) \le 3\binom{n}{2} = \frac{3}{2} n(n - 1).$$
 
-As proved in Diaconis and Saloff-Coste (1993, Section 3, Example 1), inserting elements one by one into a sorted block at the bottom of the deck by rotating the next target element to the top, bubbling it past the unsorted prefix using alternating transpositions $X$ and cyclic shifts $L$, and rotating the enlarged block back to the bottom requires at most $3(n - i)$ steps at stage $i$ and therefore at most $3\binom{n}{2}$ steps in total.
-
 ## Depends on
 
 - [LRX cycle-plus-transposition Cayley graph of the symmetric group](lrx-cycle-transposition-cayley-graph.md)

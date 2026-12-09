@@ -18,7 +18,7 @@ Combinatorial sorting diameters of classical permutation Cayley graphs: prefix r
 
 ## Related topics
 
-- [Symmetric group Cayley metrics and $S_4$ worked capstone](../symmetric-group-cayley-capstone/README.md): adjacent-transposition and all-transposition diameters on $S_n$.
+- [Symmetric group Cayley metrics](../symmetric-group-cayley-capstone/README.md): adjacent-transposition and all-transposition diameters on $S_n$.
 - [Sorting by prefix transpositions](../../../Biology/bioinformatics/genome-rearrangements/sorting-by-prefix-transpositions/README.md): prefix-transposition diameter bounds.
 - [Sorting by prefix reversals (NP-completeness)](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/sorting-by-prefix-reversals/README.md): computational hardness of minimum pancake sorting.
 
