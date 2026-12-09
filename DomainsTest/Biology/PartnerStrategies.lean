@@ -22,6 +22,8 @@ With two donation games, benefits `b = ![2, 3]` and costs `c = ![1, 1]`, so
 gives a profile with defections in two distinct games on which its own cooperation
 probabilities satisfy the strict unlinked bounds, a partner for the all-cooperate and
 the all-defect first moves, and full cooperation after full cooperation.
+With three games, benefits `b = ![2, 3, 4]` and costs `c = ![1, 1, 1]`, the witness also
+satisfies both strict bounds and is a partner for the all-cooperate first move.
 
 ## References
 
@@ -84,5 +86,22 @@ private theorem coop_after_allC_witness :
   obtain ⟨p, hp, a, i, j, hP, -, -, -, -, -⟩ :=
     linked_partner_forgiving_after_two_defections 2 le_rfl ![2, 3] ![1, 1] hbc_two
   exact ⟨p, hp, fun k => coop_allC_of_isSelfCooperative (hP _ allC_first_move_mem).2 k⟩
+
+private theorem hbc_three : ∀ k : Fin 3, (0 : ℝ) < (![1, 1, 1] : Fin 3 → ℝ) k ∧
+    (![1, 1, 1] : Fin 3 → ℝ) k < (![2, 3, 4] : Fin 3 → ℝ) k := by
+  intro k
+  fin_cases k <;> simp
+
+private theorem three_game_partner_strict_bounds :
+    ∃ (p : Fin 3 → (Fin 3 → Bool) → ℝ) (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1)
+      (a : Fin 3 → Bool) (i j : Fin 3),
+      IsPartner ![2, 3, 4] ![1, 1, 1]
+        (reactive p (fun _ => 1) hp (fun _ => Set.right_mem_Icc.mpr zero_le_one)) ∧
+      i ≠ j ∧ a i = false ∧ a j = false ∧
+      1 - (![1, 1, 1] : Fin 3 → ℝ) i / (![2, 3, 4] : Fin 3 → ℝ) i < p i a ∧
+      p j a < 1 - (![1, 1, 1] : Fin 3 → ℝ) j / (![2, 3, 4] : Fin 3 → ℝ) j := by
+  obtain ⟨p, hp, a, i, j, hP, hij, hai, haj, hlo, hhi⟩ :=
+    linked_partner_forgiving_after_two_defections 3 (by decide) ![2, 3, 4] ![1, 1, 1] hbc_three
+  exact ⟨p, hp, a, i, j, hP _ _, hij, hai, haj, hlo, hhi⟩
 
 end DomainsTest.Biology.PartnerStrategies

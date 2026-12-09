@@ -18,9 +18,11 @@ for every first move and, after the profile in which the co-player defected exac
 `0` and `1`, cooperates in game `0` above the unlinked bound `1 - c 0 / b 0` and in game `1`
 below the unlinked bound `1 - c 1 / b 1`. The witness plays `1` after full cooperation, the
 balanced values `1 - (c 0 - θ) / b 0` and `1 - (c 1 + θ) / b 1` in games `0` and `1` after
-the two-defection profile, and the global floor `(1 - ∑ c / ∑ b) / 2` in every other case,
-for a small `θ > 0` with `θ < c 0` and `c 1 + θ < b 1`. The two balanced terms contribute
-exactly the defected costs, so the partner inequality holds at every profile. Generosity
+the two-defection profile, and the global floor `x = (1 - ∑ c / ∑ b) / 2` in every other case,
+for a small `θ > 0` with `θ < c 0` and `c 1 + θ < b 1`. At the two-defection profile the two
+balanced terms contribute exactly the defected costs `c 0 + c 1`, and the other games add
+nonnegative terms. At full cooperation both sides vanish. At every other profile the floor
+gives `∑ c ≤ (1 - x) * ∑ b`. So the partner inequality holds at every profile. Generosity
 gives self-cooperation for every first move, and the partner inequality in every profile
 gives the Nash property.
 
