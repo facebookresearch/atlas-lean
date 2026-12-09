@@ -5013,6 +5013,7 @@
   "CSLibExt/ComputerScience/LinearProbingAnalysis": {"to": "ComputerScience/data-structures/hashing", "title": "Analysis of linear probing"},
   "CSLibExt/ComputerScience/LinearProbingAnalysisTendstoInsertionCost": {"to": "ComputerScience/data-structures/hashing", "title": "Analysis of linear probing"},
   "CSLibExt/ComputerScience/PopekGoldberg": {"to": "ComputerScience/computer-systems", "title": "Os resource management"},
+  "CSLibExt/ComputerScience/ScalesAndExpressiveness": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "CSLibExt/ControlTheory/DiscreteTimeSystem": {"to": "Analysis/control-theory", "title": "Discrete-time systems and safety"},
   "CSLibExt/ControlTheory/HumanInTheLoop": {"to": "Analysis/control-theory", "title": "Human-in-the-loop control"},
   "CSLibExt/Crypto/CircularRegression": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
