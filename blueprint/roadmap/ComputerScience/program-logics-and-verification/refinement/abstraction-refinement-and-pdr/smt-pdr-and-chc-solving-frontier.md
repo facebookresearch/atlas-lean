@@ -26,4 +26,5 @@ A complete expansion splits this frontier umbrella into:
 ## Sources
 
 - K. Hoder and N. Bjørner, "Generalized property directed reachability", *SAT 2012*, LNCS 7317, Springer, 2012, pp. 157–171, <https://doi.org/10.1007/978-3-642-31612-8_13>
+- N. Bjørner, A. Gurfinkel, K. McMillan, and A. Rybalchenko, "Horn clause solvers for program verification", *Fields of Logic and Computation II*, LNCS 9300, Springer, 2015, pp. 24–51, <https://doi.org/10.1007/978-3-319-23506-6_4>
 - A. Komuravelli, A. Gurfinkel, and S. Chaki, "SMT-based model checking for recursive programs", *Formal Methods in System Design* 48(3):175–205, 2016, <https://doi.org/10.1007/s10703-016-0249-4>

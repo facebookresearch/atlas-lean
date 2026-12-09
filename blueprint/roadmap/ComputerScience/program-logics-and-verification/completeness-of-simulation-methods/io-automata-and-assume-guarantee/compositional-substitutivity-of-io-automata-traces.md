@@ -1,8 +1,8 @@
 # Compositional substitutivity of I/O automaton traces
 
-A sequence of external actions is a trace of a compatible parallel composition of I/O automata if and only if its projection to each component's external signature is a trace of that component, making trace inclusion a precongruence for parallel composition.
+A sequence of external actions is a trace of a strongly compatible countable parallel composition of I/O automata if and only if its projection to each component's external signature is a trace of that component, making trace inclusion a precongruence for parallel composition.
 
-Let $\{A_i\}_{i \in I}$ be a compatible countable family of [I/O automata](io-automata-and-compatibility.md) and let $A = \prod_{i \in I} A_i$ be their parallel composition. For any finite or infinite sequence $\beta$ of actions in $\mathrm{ext}(A)$ and any $i \in I$, write $\beta|_{\mathrm{ext}(A_i)}$ for the subsequence obtained by deleting all actions outside $\mathrm{ext}(A_i)$. Let $\mathrm{traces}(A)$ denote the set of all finite and infinite [traces](../forward-and-backward-simulations/automata-and-trace-inclusion.md) of $A$ (deleting internal actions from executions). Then:
+Let $\{A_i\}_{i \in I}$ be a strongly compatible countable family of [I/O automata](io-automata-and-compatibility.md) and let $A = \prod_{i \in I} A_i$ be their parallel composition. For any finite or infinite sequence $\beta$ of actions in $\mathrm{ext}(A)$ and any $i \in I$, write $\beta|_{\mathrm{ext}(A_i)}$ for the subsequence obtained by deleting all actions outside $\mathrm{ext}(A_i)$. Let $\mathrm{traces}(A)$ denote the set of all finite and infinite [traces](../forward-and-backward-simulations/automata-and-trace-inclusion.md) of $A$ (deleting internal actions from executions). Extending binary finite-behaviour [projection](../../../process-calculi/input-output-automata/beh-proj-left.md) and [pasting](../../../process-calculi/input-output-automata/beh-of-proj.md) to countable compositions and infinite or fair executions:
 
 1. **Trace projection and pasting.** For every sequence $\beta$ over $\mathrm{ext}(A)$,
 
@@ -12,7 +12,7 @@ $$
 
 The same characterization holds for finite traces $\mathrm{traces}^*(A)$ and for fair traces $\mathrm{fairtraces}(A)$.
 
-2. **Compositional substitutivity (precongruence).** Let $\{B_i\}_{i \in I}$ be a second compatible family of I/O automata with matching external signatures ($\mathrm{in}(A_i) = \mathrm{in}(B_i)$ and $\mathrm{out}(A_i) = \mathrm{out}(B_i)$ for every $i \in I$). If $\mathrm{traces}(A_i) \subseteq \mathrm{traces}(B_i)$ for every $i \in I$, then
+2. **Compositional substitutivity (precongruence).** Let $\{B_i\}_{i \in I}$ be a second strongly compatible family of I/O automata with matching external signatures ($\mathrm{in}(A_i) = \mathrm{in}(B_i)$ and $\mathrm{out}(A_i) = \mathrm{out}(B_i)$ for every $i \in I$). If $\mathrm{traces}(A_i) \subseteq \mathrm{traces}(B_i)$ for every $i \in I$, then
 
 $$
 \mathrm{traces}\Bigl(\prod_{i \in I} A_i\Bigr) \subseteq \mathrm{traces}\Bigl(\prod_{i \in I} B_i\Bigr)
@@ -24,13 +24,16 @@ Input-enabledness is not needed for the trace-projection equivalence itself, but
 
 ## Depends on
 
-- [Input/output automata, compatibility, and parallel composition](io-automata-and-compatibility.md)
+- [Input/output automata, strong compatibility, and parallel composition](io-automata-and-compatibility.md)
 - [Automata and trace inclusion](../forward-and-backward-simulations/automata-and-trace-inclusion.md)
 
 ## Proof depends on
 
-- [Input/output automata, compatibility, and parallel composition](io-automata-and-compatibility.md)
+- [Input/output automata, strong compatibility, and parallel composition](io-automata-and-compatibility.md)
 - [Automata and trace inclusion](../forward-and-backward-simulations/automata-and-trace-inclusion.md)
+- [Projection of a behaviour of a composition onto its first component](../../../process-calculi/input-output-automata/beh-proj-left.md)
+- [Projection of a behaviour of a composition onto its second component](../../../process-calculi/input-output-automata/beh-proj-right.md)
+- [Pasting behaviours of the components of a composition](../../../process-calculi/input-output-automata/beh-of-proj.md)
 
 ## Sources
 

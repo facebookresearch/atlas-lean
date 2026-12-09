@@ -1,8 +1,8 @@
 # Compositionality of forward simulations for I/O automata
 
-The componentwise product of forward simulations between compatible families of I/O automata with matching external signatures is a forward simulation between their parallel compositions, lifting simulation-based trace refinement compositionally.
+The componentwise product of forward simulations between strongly compatible families of I/O automata with matching external signatures is a forward simulation between their parallel compositions, lifting simulation-based trace refinement compositionally.
 
-Let $\{A_i\}_{i \in I}$ and $\{B_i\}_{i \in I}$ be compatible countable families of [I/O automata](io-automata-and-compatibility.md) with identical external signatures ($\mathrm{in}(A_i) = \mathrm{in}(B_i)$ and $\mathrm{out}(A_i) = \mathrm{out}(B_i)$ for every $i \in I$). Suppose that for every $i \in I$, $f_i \subseteq \mathrm{states}(A_i) \times \mathrm{states}(B_i)$ is a [forward simulation](../forward-and-backward-simulations/forward-simulations-are-sound.md) from $A_i$ to $B_i$.
+Let $\{A_i\}_{i \in I}$ and $\{B_i\}_{i \in I}$ be strongly compatible countable families of [I/O automata](io-automata-and-compatibility.md) with identical external signatures ($\mathrm{in}(A_i) = \mathrm{in}(B_i)$ and $\mathrm{out}(A_i) = \mathrm{out}(B_i)$ for every $i \in I$). Suppose that for every $i \in I$, $f_i \subseteq \mathrm{states}(A_i) \times \mathrm{states}(B_i)$ is a [forward simulation](../forward-and-backward-simulations/forward-simulations-are-sound.md) from $A_i$ to $B_i$.
 
 Define the product relation $f \subseteq \mathrm{states}\bigl(\prod_{i \in I} A_i\bigr) \times \mathrm{states}\bigl(\prod_{i \in I} B_i\bigr)$ by
 
@@ -17,12 +17,12 @@ Then:
 
 ## Depends on
 
-- [Input/output automata, compatibility, and parallel composition](io-automata-and-compatibility.md)
+- [Input/output automata, strong compatibility, and parallel composition](io-automata-and-compatibility.md)
 - [Forward simulations are sound for trace inclusion](../forward-and-backward-simulations/forward-simulations-are-sound.md)
 
 ## Proof depends on
 
-- [Input/output automata, compatibility, and parallel composition](io-automata-and-compatibility.md)
+- [Input/output automata, strong compatibility, and parallel composition](io-automata-and-compatibility.md)
 - [Forward simulations are sound for trace inclusion](../forward-and-backward-simulations/forward-simulations-are-sound.md)
 - [Compositional substitutivity of I/O automaton traces](compositional-substitutivity-of-io-automata-traces.md)
 

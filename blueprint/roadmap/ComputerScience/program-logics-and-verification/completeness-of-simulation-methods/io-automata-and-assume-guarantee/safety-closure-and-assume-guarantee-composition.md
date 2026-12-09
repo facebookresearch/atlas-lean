@@ -1,8 +1,8 @@
 # Safety closure and the strict assume–guarantee operator
 
-The safety closure of a behavior property captures all behaviors whose finite prefixes remain consistent with the property, and the Abadi–Lamport strict assume–guarantee operator $E \xrightarrow{+} M$ specifies that a component satisfies $M$ under $E$ and cannot violate $M$ before $E$ is violated.
+The safety closure of a behavior property captures all behaviors whose finite prefixes remain consistent with the property, and the Abadi–Lamport strict assume–guarantee operator $E \xrightarrow{+} M$ specifies that a behavior $\sigma$ satisfies $M$ under $E$ and whenever $\sigma|_k$ is consistent with $E$, $\sigma|_{k+1}$ is consistent with $M$.
 
-Let $\Sigma$ be a nonempty state space and let $\Sigma^\omega$ be the set of infinite state sequences $\sigma = (s_0, s_1, s_2, \dots)$. For $k \in \mathbb{N}$, write $\sigma|_k$ for the prefix of length $k$ (so $\sigma|_0 = \varepsilon$ is the empty prefix and $\sigma|_k = (s_0, \dots, s_{k-1})$ for $k \ge 1$). For any property $P \subseteq \Sigma^\omega$, let $\mathrm{Pref}(P) = \{\sigma|_k \mid \sigma \in P,\; k \in \mathbb{N}\}$ be its set of finite prefixes.
+Let $\Sigma$ be a nonempty state space and let $\Sigma^\omega$ be the set of infinite state sequences $\sigma = (s_0, s_1, s_2, \dots)$. For $k \in \mathbb{N}$, write $\sigma|_k$ for the prefix of length $k$ (so $\sigma|_0 = \varepsilon$ is the empty prefix and $\sigma|_k = (s_0, \dots, s_{k-1})$ for $k \ge 1$; note that *Composing Specifications* indexes $\sigma|_m$ so that it ends with $s_m$, which shifts the index by one without changing the defined set). For any property $P \subseteq \Sigma^\omega$, let $\mathrm{Pref}(P) = \{\sigma|_k \mid \sigma \in P,\; k \in \mathbb{N}\}$ be its set of finite prefixes.
 
 1. **Safety closure.** As in [machine closure and internal continuity](../auxiliary-variables-and-refinement-mappings/machine-closure-and-internal-continuity.md), the *safety closure* of $P \subseteq \Sigma^\omega$ is
 
