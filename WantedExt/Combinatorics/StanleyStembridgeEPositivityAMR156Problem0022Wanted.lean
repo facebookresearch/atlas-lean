@@ -84,9 +84,13 @@ def stanleyStembridge : Prop :=
     IsEPositive (chromaticSymmetricPoly (incomparabilityGraph P))
 
 /--
-**Hikita's theorem: the Stanley–Stembridge conjecture holds.** For every finite $(3+1)$-free
-partially ordered set $P$, the chromatic symmetric function in $|P|$ variables of the
-incomparability graph of $P$ is $e$-positive.
+**The Stanley–Stembridge conjecture, as a statement to prove.**
+The statement that for every finite $(3+1)$-free partially ordered set $P$, the chromatic symmetric
+function in $|P|$ variables of the incomparability graph of $P$ is $e$-positive.
+
+As of 7 December 2026, `stanleyStembridge_holds` is proved in T. Hikita, A proof of the
+Stanley–Stembridge conjecture, J. Amer. Math. Soc. (published online 28 August 2026),
+doi:10.1090/jams/1090; text read: arXiv:2410.12758v2, Corollary 1.8; not proved here.
 
 Source: R. P. Stanley,
 Positivity Problems and Conjectures in Algebraic Combinatorics (1999), Problem 21

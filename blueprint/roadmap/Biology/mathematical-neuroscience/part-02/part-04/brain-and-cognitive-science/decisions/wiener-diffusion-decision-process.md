@@ -25,10 +25,6 @@ boundaries are absorbing: the process is stopped at $T$.
 
 **Noise convention.** Before imposing the stopping rule, an increment $X_{t+h} - X_t$ of the free evidence process is normal with mean $vh$ and
 variance $s^2 h$; $s$ is the within-trial noise standard deviation per square root of unit time.
-Two fixed values of $s$ are in common use: $s = 0.1$ and $s = 1$. Parameter
-values reported under one convention must be rescaled before they are compared
-with values reported under the other (see
-[Scale invariance](diffusion-scaling-invariance.md)).
 
 **Edge cases.**
 
@@ -40,22 +36,9 @@ with values reported under the other (see
   within a trial, for instance with the direction of gaze, are outside this
   definition.
 
-## Worked example
+## Remarks
 
-With the convention $s = 0.1$, take $v = 0.2$, $a = 0.12$ and $z = a/2 = 0.06$
-(time in seconds). Over $h = 10$ ms the increment of $X$ has mean
-$0.2 \times 0.01 = 0.002$ and standard deviation $0.1 \times \sqrt{0.01} = 0.01$,
-so a single 10 ms step is dominated by noise, while the deterministic part alone
-would take $0.06 / 0.2 = 0.3$ s to cover the distance $a - z$ to the upper
-boundary.
-
-## Depends on
-
-- [Standard Brownian motion](../../../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md).
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Ratcliff and Tuerlinckx (2002), “The Diffusion Model”: “We fixed *s* at 0.1”. Ratcliff and McKoon (2008), §2, on the scale *s*: “if it were doubled, other parameters could be multiplied or divided by two to produce exactly the same fits of the model to data”.
 
 ## Sources
 

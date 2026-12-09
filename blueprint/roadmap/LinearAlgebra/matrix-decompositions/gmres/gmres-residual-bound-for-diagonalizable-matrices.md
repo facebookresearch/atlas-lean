@@ -25,7 +25,7 @@ Proof prerequisites:
 ## Related topics
 
 - [Bauer–Fike theorem for diagonalizable matrices](../../../Analysis/operator-theory/eigenvalue-inequalities/bauer-fike-theorem/exists-norm-sub-le-of-mem-spectrum-add.md): the same factor $\kappa_2(X)$ in eigenvalue perturbation.
-- [Convergence of MINRES for positive definite matrices](convergence-of-minres-for-positive-definite-matrices.md)
+- [Convergence of MINRES for positive definite matrices](minres-residual-bound-for-positive-definite-matrices.md)
 
 ## Sources
 

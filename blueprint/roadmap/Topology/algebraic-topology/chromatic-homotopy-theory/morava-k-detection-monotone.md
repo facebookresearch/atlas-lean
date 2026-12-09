@@ -39,7 +39,7 @@ so a nonzero finite $p$-local spectrum has nonzero $K(n)$-homology.
 ## Proof depends on
 
 - [Morava K-theory](morava-k-theory.md), for its relative cofiber construction and graded-field module argument.
-- [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md), to identify the height after localization.
+- [Height of a formal group law](../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md), to identify the height after localization.
 
 ## Expansion
 

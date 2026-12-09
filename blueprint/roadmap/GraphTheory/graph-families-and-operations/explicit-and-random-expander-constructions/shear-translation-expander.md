@@ -9,7 +9,8 @@ Pass to the discrete Fourier transform $F$ of $f$, so $F(0) = 0$ and squared cha
 ## Depends on
 
 - [Regular multigraph of a family of permutations (Schreier-type graph)](../expander-graph-operations/permutation-multigraph.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../expander-graph-operations/spectral-expansion.md)
+- [Lambda Two](../expander-graph-operations/second-eigenvalue.md)
 
 ## Proof depends on
 

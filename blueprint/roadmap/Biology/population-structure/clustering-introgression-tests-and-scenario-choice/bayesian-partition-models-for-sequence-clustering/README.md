@@ -6,6 +6,5 @@ Model-based clustering of aligned DNA sequences into genetically distinct groups
 - [Alignment](alignment.md)
 - [Frequency Prior](frequency-prior.md)
 - [Sequence Likelihood](sequence-likelihood.md)
-- [Site Integral eq multi Beta](site-integral-eq-multi-beta.md)
 - [Uniform On K dirichlet clustering](uniform-on-k-dirichlet-clustering.md)
 - [Uniform-on-k partition prior and Dirichlet–multinomial clustering likelihood](uniform-on-k-partition-prior-and-dirichlet-multinomial-clustering-likelihood.md)

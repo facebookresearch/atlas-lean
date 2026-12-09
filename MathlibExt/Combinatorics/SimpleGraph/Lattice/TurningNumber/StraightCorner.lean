@@ -53,6 +53,14 @@ theorem cornerWeight_eq_zero_of_two_dvd
   unfold cornerWeight
   rw [ite_eq_right hne1, ite_eq_right hne3]; ring
 
+/-- For a walk of nonzero length, if the walk goes straight at `pos d (i + 1)`, i.e.
+`d (i + 1) = d i`, and the vertex map `pos d` is injective, then no step `k` with a different
+direction `d k ≠ d i` starts or ends at `pos d (i + 1)`. -/
+private theorem pos_ne_of_dir_ne (d : Fin n → Fin 4) (hsimple : Function.Injective (pos d))
+    {i k : Fin n} (hstraight : d (i + 1) = d i) (hk : d k ≠ d i) :
+    pos d k ≠ pos d (i + 1) ∧ pos d (k + 1) ≠ pos d (i + 1) :=
+  ⟨fun h => hk (by rw [hsimple h, hstraight]), fun h => hk (by rw [add_right_cancel (hsimple h)])⟩
+
 /-- A vertex where the walk continues horizontally has weight `0`. -/
 theorem cornerWeight_straight_horiz (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (i : Fin n)
@@ -61,44 +69,24 @@ theorem cornerWeight_straight_horiz (d : Fin n → Fin 4) (hclosed : ∑ i, step
   set vx := (pos d (i + 1)).1 with hvx
   set vy := (pos d (i + 1)).2 with hvy
   have hpe : pos d (i + 1) = (vx, vy) := Prod.ext hvx.symm hvy.symm
-  have hhi1 : isHorizEdge (d (i + 1)) := by rw [hstraight]; exact hh
-  have hNW : rayParity d (vx - 1) vy = rayParity d vx vy := by
-    have hstr : ∀ k : Fin n, isVertEdge (d k) → (pos d k).1 = (vx - 1) + 1 →
-        ¬ (min ((pos d k).2) ((pos d (k + 1)).2) ≤ vy ∧
-            vy < max ((pos d k).2) ((pos d (k + 1)).2)) := by
-      intro k hvk hxk ⟨hmn, hmx⟩
-      have hxc := vert_x_const d hclosed k hvk
-      rcases vert_y_step d hclosed k hvk with hy | hy
-      · have hk0 : pos d k = pos d (i + 1) := by rw [hpe, Prod.ext_iff]; exact ⟨by omega, by omega⟩
-        rw [hsimple hk0] at hvk; exact not_isVert_of_isHoriz hhi1 hvk
-      · have hk1 : pos d (k + 1) = pos d (i + 1) := by
-          rw [hpe, Prod.ext_iff]; exact ⟨by rw [hxc]; omega, by omega⟩
-        have hki : k = i := add_right_cancel (hsimple hk1)
-        rw [hki] at hvk; exact not_isVert_of_isHoriz hh hvk
-    have h := rayParity_hstep d hclosed (vx - 1) vy hstr
-    rwa [show vx - 1 + 1 = vx from by ring] at h
-  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) := by
-    have hstr : ∀ k : Fin n, isVertEdge (d k) → (pos d k).1 = (vx - 1) + 1 →
-        ¬ (min ((pos d k).2) ((pos d (k + 1)).2) ≤ vy - 1 ∧
-           vy - 1 < max ((pos d k).2) ((pos d (k + 1)).2)) := by
-      intro k hvk hxk ⟨hmn, hmx⟩
-      have hxc := vert_x_const d hclosed k hvk
-      rcases vert_y_step d hclosed k hvk with hy | hy
-      · have hk1 : pos d (k + 1) = pos d (i + 1) := by
-          rw [hpe, Prod.ext_iff]; exact ⟨by rw [hxc]; omega, by omega⟩
-        have hki : k = i := add_right_cancel (hsimple hk1)
-        rw [hki] at hvk; exact not_isVert_of_isHoriz hh hvk
-      · have hk0 : pos d k = pos d (i + 1) := by rw [hpe, Prod.ext_iff]; exact ⟨by omega, by omega⟩
-        rw [hsimple hk0] at hvk; exact not_isVert_of_isHoriz hhi1 hvk
-    have h := rayParity_hstep d hclosed (vx - 1) (vy - 1) hstr
-    rwa [show vx - 1 + 1 = vx from by ring] at h
+  have hstr : ∀ b, (b = vy ∨ b = vy - 1) → ∀ k : Fin n, isVertEdge (d k) →
+      (pos d k).1 = (vx - 1) + 1 →
+      ¬ (min ((pos d k).2) ((pos d (k + 1)).2) ≤ b ∧ b < max ((pos d k).2) ((pos d (k + 1)).2)) := by
+    intro b hb k hvk hxk ⟨hmn, hmx⟩
+    obtain ⟨h0, h1⟩ :=
+      pos_ne_of_dir_ne d hsimple hstraight (fun h => not_isVert_of_isHoriz hh (h ▸ hvk))
+    have hxc := vert_x_const d hclosed k hvk
+    have hy := vert_y_step d hclosed k hvk
+    by_cases hyk : (pos d k).2 = vy
+    · exact h0 (by rw [hpe, Prod.ext_iff]; exact ⟨by omega, hyk⟩)
+    · exact h1 (by rw [hpe, Prod.ext_iff]; exact ⟨by rw [hxc]; omega, by omega⟩)
+  have hNW := rayParity_hstep d hclosed (vx - 1) vy (hstr vy (Or.inl rfl))
+  have hSW := rayParity_hstep d hclosed (vx - 1) (vy - 1) (hstr (vy - 1) (Or.inr rfl))
+  rw [sub_add_cancel] at hNW hSW
   apply cornerWeight_eq_zero_of_two_dvd d hclosed (pos d (i + 1))
-  have hz : (cornerCount (interiorCells d hclosed) (pos d (i + 1)) : ℤ)
-      = 2 * ((if rayParity d vx vy = 1 then (1 : ℤ) else 0)
-        + (if rayParity d vx (vy - 1) = 1 then 1 else 0)) := by
-    rw [hpe, cornerCount_interior_eq d hclosed vx vy, hNW, hSW]; ring
-  have : (2 : ℤ) ∣ (cornerCount (interiorCells d hclosed) (pos d (i + 1)) : ℤ) := ⟨_, hz⟩
-  exact_mod_cast this
+  have hcount := cornerCount_interior_eq d hclosed vx vy
+  rw [← hpe, hNW, hSW] at hcount
+  omega
 
 /-- A vertex where the walk continues vertically has weight `0`. -/
 theorem cornerWeight_straight_vert (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
@@ -108,44 +96,23 @@ theorem cornerWeight_straight_vert (d : Fin n → Fin 4) (hclosed : ∑ i, stepO
   set vx := (pos d (i + 1)).1 with hvx
   set vy := (pos d (i + 1)).2 with hvy
   have hpe : pos d (i + 1) = (vx, vy) := Prod.ext hvx.symm hvy.symm
-  have hvi1 : isVertEdge (d (i + 1)) := by rw [hstraight]; exact hv
-  have hSE : rayParity d vx (vy - 1) = rayParity d vx vy := by
-    have hstr : ∀ k : Fin n, isHorizEdge (d k) →
-        min ((pos d k).1) ((pos d (k + 1)).1) = vx → (pos d k).2 ≠ (vy - 1) + 1 := by
-      intro k hhk hmk hyk
-      rw [show (vy - 1) + 1 = vy from by ring] at hyk
-      have hyc := horiz_y_const d hclosed k hhk
-      rcases horiz_x_step d hclosed k hhk with hx | hx
-      · have hk0 : pos d k = pos d (i + 1) := by rw [hpe, Prod.ext_iff]; exact ⟨by omega, by omega⟩
-        rw [hsimple hk0] at hhk; exact not_isHoriz_of_isVert hvi1 hhk
-      · have hk1 : pos d (k + 1) = pos d (i + 1) := by
-          rw [hpe, Prod.ext_iff]; exact ⟨by omega, by rw [hyc]; omega⟩
-        have hki : k = i := add_right_cancel (hsimple hk1)
-        rw [hki] at hhk; exact not_isHoriz_of_isVert hv hhk
-    have h := rayParity_vstep d vx (vy - 1) hstr
-    rwa [show vy - 1 + 1 = vy from by ring] at h
-  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy := by
-    have hstr : ∀ k : Fin n, isHorizEdge (d k) →
-        min ((pos d k).1) ((pos d (k + 1)).1) = vx - 1 → (pos d k).2 ≠ (vy - 1) + 1 := by
-      intro k hhk hmk hyk
-      rw [show (vy - 1) + 1 = vy from by ring] at hyk
-      have hyc := horiz_y_const d hclosed k hhk
-      rcases horiz_x_step d hclosed k hhk with hx | hx
-      · have hk1 : pos d (k + 1) = pos d (i + 1) := by
-          rw [hpe, Prod.ext_iff]; exact ⟨by omega, by rw [hyc]; omega⟩
-        have hki : k = i := add_right_cancel (hsimple hk1)
-        rw [hki] at hhk; exact not_isHoriz_of_isVert hv hhk
-      · have hk0 : pos d k = pos d (i + 1) := by rw [hpe, Prod.ext_iff]; exact ⟨by omega, by omega⟩
-        rw [hsimple hk0] at hhk; exact not_isHoriz_of_isVert hvi1 hhk
-    have h := rayParity_vstep d (vx - 1) (vy - 1) hstr
-    rwa [show vy - 1 + 1 = vy from by ring] at h
+  have hstr : ∀ a, (a = vx ∨ a = vx - 1) → ∀ k : Fin n, isHorizEdge (d k) →
+      min ((pos d k).1) ((pos d (k + 1)).1) = a → (pos d k).2 ≠ (vy - 1) + 1 := by
+    intro a ha k hhk hmk hyk
+    obtain ⟨h0, h1⟩ :=
+      pos_ne_of_dir_ne d hsimple hstraight (fun h => not_isHoriz_of_isVert hv (h ▸ hhk))
+    have hyc := horiz_y_const d hclosed k hhk
+    have hx := horiz_x_step d hclosed k hhk
+    by_cases hxk : (pos d k).1 = vx
+    · exact h0 (by rw [hpe, Prod.ext_iff]; exact ⟨hxk, by omega⟩)
+    · exact h1 (by rw [hpe, Prod.ext_iff]; exact ⟨by omega, by rw [hyc]; omega⟩)
+  have hSE := rayParity_vstep d vx (vy - 1) (hstr vx (Or.inl rfl))
+  have hSW := rayParity_vstep d (vx - 1) (vy - 1) (hstr (vx - 1) (Or.inr rfl))
+  rw [sub_add_cancel] at hSE hSW
   apply cornerWeight_eq_zero_of_two_dvd d hclosed (pos d (i + 1))
-  have hz : (cornerCount (interiorCells d hclosed) (pos d (i + 1)) : ℤ)
-      = 2 * ((if rayParity d vx vy = 1 then (1 : ℤ) else 0)
-        + (if rayParity d (vx - 1) vy = 1 then 1 else 0)) := by
-    rw [hpe, cornerCount_interior_eq d hclosed vx vy, hSE, hSW]; ring
-  have : (2 : ℤ) ∣ (cornerCount (interiorCells d hclosed) (pos d (i + 1)) : ℤ) := ⟨_, hz⟩
-  exact_mod_cast this
+  have hcount := cornerCount_interior_eq d hclosed vx vy
+  rw [← hpe, hSE, hSW] at hcount
+  omega
 
 /-- A vertex where a simple closed walk goes straight has corner weight `0` for the interior. -/
 theorem cornerWeight_straight (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
