@@ -16,10 +16,10 @@ public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Projectivization.Basic
-public import MathlibExt.Physics.TwistorIncidenceMemProjTwistorIffTwistorForm
-public import MathlibExt.Physics.TwistorIncidenceMinkowskiHermitianParametrisation
-public import MathlibExt.Physics.TwistorIncidenceTwistorIncidentSmulIffAndProjTwistorIncident
-public import MathlibExt.Physics.TwistorIncidenceTwistorLineAtInfinityEqProjectiveLine
+public import PhyslibExt.Relativity.TwistorIncidenceMemProjTwistorIffTwistorForm
+public import PhyslibExt.Relativity.TwistorIncidenceMinkowskiHermitianParametrisation
+public import PhyslibExt.Relativity.TwistorIncidenceTwistorIncidentSmulIffAndProjTwistorIncident
+public import PhyslibExt.Relativity.TwistorIncidenceTwistorLineAtInfinityEqProjectiveLine
 
 /-! # Twistor space and the incidence relation
 

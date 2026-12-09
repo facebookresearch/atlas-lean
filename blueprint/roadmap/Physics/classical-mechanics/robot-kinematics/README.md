@@ -35,6 +35,7 @@ Rigid motions, Lie algebras of rotations and spatial velocities, exponential and
 - [Jacobian determinant and manipulability of the planar two-link revolute arm](planar-two-link-revolute-arm-jacobian-determinant-and-manipulability.md)
 - [Analytical inverse kinematics multiplicity of the planar two-link revolute arm](planar-two-link-revolute-arm-inverse-kinematics-multiplicity.md)
 - [Boundary and folded singularities of the planar two-link revolute arm](planar-two-link-revolute-arm-singularity-and-damped-control.md)
+- [Ideal unicycle has no lateral velocity](unicycle-no-lateral-velocity.md)
 
 ## Related topics
 

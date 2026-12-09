@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.QuantumInformation.QuditPauli
+public import PhyslibExt.QuantumInfo.QuditPauli
 public import CSLibExt.Coding.PauliGroup
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace

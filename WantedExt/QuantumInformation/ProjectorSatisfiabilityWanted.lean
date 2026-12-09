@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.QuantumInformation.Foundations.PartialBooleanAlgebra
-public import MathlibExt.QuantumInformation.ProjectorSatisfiabilityProjectorClassIsPartialBooleanAlgebra
-public import MathlibExt.QuantumInformation.ProjectorSatisfiabilitySatWeakEqSatStrongOfClosedUnderCollapse
+public import PhyslibExt.QuantumInfo.Foundations.PartialBooleanAlgebra
+public import PhyslibExt.QuantumInfo.ProjectorSatisfiabilityProjectorClassIsPartialBooleanAlgebra
+public import PhyslibExt.QuantumInfo.ProjectorSatisfiabilitySatWeakEqSatStrongOfClosedUnderCollapse
 
 /-!
 # Satisfiability in partial Boolean algebras of projectors: wanted statements

@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Complex.WindingNumber
-public import MathlibExt.Physics.ProbabilityCurrentContinuity
+public import PhyslibExt.QuantumMechanics.ProbabilityCurrentContinuity
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.CrossProduct

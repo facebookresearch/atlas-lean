@@ -21,3 +21,4 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 - [Macroscopic second law, Legendre potentials and Maxwell relations](macroscopic-second-law-and-potentials/README.md)
 - [Phase boundaries, throttling and third-law response limits](phase-boundaries-and-throttling/README.md)
 - [Linear irreversible transport and Onsager reciprocal relations](linear-irreversible-transport-and-onsager/README.md)
+- [Lumped thermal capacitance limit](lumped-thermal-capacitance-limit/README.md)

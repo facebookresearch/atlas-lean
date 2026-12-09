@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.SpinGlass.GaussianSKHeatBath
+public import PhyslibExt.StatisticalMechanics.SpinGlass.GaussianSKHeatBath
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 

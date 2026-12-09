@@ -19,7 +19,7 @@ Quantum operations and channels covers the physically allowed transformations of
 - [Hamiltonian simulation and product formulas](hamiltonian-simulation-and-product-formulas/README.md)
 - [LCU, quantum signal processing and QSVT](lcu-qsp-and-qsvt/README.md)
 - [Quantum walks, linear systems and adiabatic evolution](quantum-walks-linear-systems-and-adiabatic-evolution/README.md)
-
+- [Bosonic Fock states and passive beam splitters](bosonic-fock-states-and-passive-beam-splitters/README.md)
 
 ## Related topics
 

@@ -61,6 +61,19 @@ check_migrated_subjects() {
       fi
     done
   done
+  for root in MathlibExt MathlibExtTest; do
+    dest=PhyslibExt
+    [[ "$root" != MathlibExtTest ]] || dest=PhyslibExtTest
+    for subject in Physics EarthScience; do
+      old="$root/$subject"
+      [[ -d "$old" ]] || continue
+      first="$(find "$old" -type f -name '*.lean' -print -quit)" || return 1
+      if [[ -n "$first" ]]; then
+        echo "FAIL [placement]: move $first to $dest/${first#"$root/"}" >&2
+        return 1
+      fi
+    done
+  done
 }
 
 status=0

@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Numerical.PeriodicYeeEnergy
-public import MathlibExt.Analysis.Numerical.PeriodicYeeResidual
-public import MathlibExt.Analysis.Numerical.PeriodicYeeError
+public import PhyslibExt.Electromagnetism.Numerics.PeriodicYeeEnergy
+public import PhyslibExt.Electromagnetism.Numerics.PeriodicYeeResidual
+public import PhyslibExt.Electromagnetism.Numerics.PeriodicYeeError
 public import PhyslibExt.Electromagnetism.SeparableVacuumMaxwell
 public import Physlib.Electromagnetism.ThreeDimension.MaxwellEquations
 import Mathlib.Analysis.Real.Pi.Bounds
