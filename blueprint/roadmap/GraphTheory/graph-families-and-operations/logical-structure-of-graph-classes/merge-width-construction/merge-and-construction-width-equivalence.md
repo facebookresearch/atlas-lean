@@ -4,6 +4,8 @@ Dreier and Toruńczyk's Lemma 3.3 states that for every construction sequence of
 
 ## Proof sketch for equality of the minima
 
+On a one-vertex graph the initial construction state is already final: there is one part and no pair to resolve. Its width is $1$ at every radius, matching the one-state merge sequence under the convention of counting its sole state.
+
 **From construction to merge.** Record the current partition $\mathcal P_t$ and the set $R_t$ of all resolved pairs at each step. Between any two parts the still-unresolved pairs must agree in $G$: once their endpoints are in these parts, no later merge can separate them, and a resolution decides them together. This gives the homogeneity condition of a merge sequence. At a resolution $\mathcal P_{t-1}=\mathcal P_t$; at a merge $R_{t-1}=R_t$. Thus the offset pair $(\mathcal P_{t-1},R_t)$ used to measure width is an actual construction state in either case.
 
 **From merge to construction.** At the start of stage $t$, the current partition is $\mathcal P_t$ and the pairs already resolved form a subset of $R_t$. For each $A,B\in\mathcal P_t$ with $AB\subseteq R_{t+1}$, resolve their remaining pairs according to their common adjacency in $G$. Then perform binary merges within each part of $\mathcal P_{t+1}$ until that partition is reached. To see why the unresolved pairs stay homogeneous, consider a pair of old parts not resolved in this stage: it contains a pair outside $R_{t+1}$. This pair agrees both with the old unresolved pairs between those parts and with the default adjacency of the two new parts containing them. The induction starts with singletons. At the end resolve the sole part with itself.

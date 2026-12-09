@@ -10,13 +10,17 @@ A **merge sequence** of $G$ consists of states $(\mathcal P_1,R_1),\ldots,(\math
 
 Fix $r\in\mathbb N\cup\{\infty\}$. A part $A\in\mathcal P$ is **$r$-reachable** from $v$ if a path of length at most $r$ in $(V,R)$ goes from $v$ to a vertex of $A$. Paths use resolved pairs, whether edges or non-edges of $G$; the length-zero path counts the part containing $v$. At $r=\infty$ one counts the parts meeting the connected component of $v$ in $(V,R)$.
 
-Write $w_r(\mathcal P,R)$ for the maximum, over vertices $v$, of the number of parts $r$-reachable from $v$. The radius-$r$ width of a merge sequence is
+Write $w_r(\mathcal P,R)$ for the maximum, over vertices $v$, of the number of parts $r$-reachable from $v$. For $m\ge 2$, the radius-$r$ width of a merge sequence is
 
 $$
 \max_{2\le t\le m} w_r(\mathcal P_{t-1},R_t).
 $$
 
+If $m=1$, the singleton partition is already the one-part partition, so $G$ has one vertex. In this case take the width to be $w_r(\mathcal P_1,R_1)=1$: the length-zero path reaches the sole part. Equivalently, repeat the state once before taking the maximum.
+
 The indices matter: count the **old** parts using the **new** resolved pairs, before any of those parts are merged. The **radius-$r$ merge-width** $\mathrm{mw}_r(G)$ is the minimum of this width over all merge sequences of $G$. A class $\mathcal C$ has **bounded merge-width** if, for every finite $r\in\mathbb N$, there is a bound $k_r$ such that $\mathrm{mw}_r(G)\le k_r$ for every $G\in\mathcal C$. The bound may depend on $r$.
+
+A [construction sequence](merge-width-construction/construction-sequences.md) performs one merge or resolution at a time. The [width equivalence lemma](merge-width-construction/merge-and-construction-width-equivalence.md) shows that, for each $r$, minimizing the radius-$r$ width over construction sequences also gives $\mathrm{mw}_r(G)$.
 
 ## Depends on
 
