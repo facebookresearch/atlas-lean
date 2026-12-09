@@ -24,6 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Combinatorics.BridgeTorchParityInterpolation
 public import MathlibExt.Combinatorics.BridgeTorchReturnInequality
 public import MathlibExt.Combinatorics.BridgeTorchStar
+public import MathlibExt.Combinatorics.BridgeTorchThreeClosedForm
 public import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
 public import MathlibExt.Combinatorics.BridgeTorchThreeLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
@@ -35,6 +36,7 @@ public import MathlibExt.Combinatorics.BridgeTorchAdmissibleBagLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsExistsOptimalScheduleThreeFastestReturns
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsBridgeTimeTwoLeastTripsOfFastest
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsBridgeTimeThreeRecurrence
+public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsExistsIsAdmissibleBagBagWeightLeBridgeTimeThree
 
 set_option autoImplicit false
 
@@ -86,18 +88,6 @@ theorem forwardCrossings_returnCrossings_rightBank_example :
       rightBank 4 [{1, 2}, {1}] = {2} := by
   decide
 
-/-- **Closed form for capacity three.** Let $T_3(n)$ be the optimal crossing time of $n$ people
-with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. For every
-$n \ge 7$,
-$$T_3(n) = \frac{n^2}{6} + 2n - \frac{181}{36} + \frac{(-1)^n}{4} - \frac{2}{9}\cos(2n\pi/3).$$
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Theorem 20 (`jis-2026-26.5.6-thm-20`). -/
-public theorem_wanted bridgeTime_three_closed_form (n : ℕ) (hn : 7 ≤ n) :
-    (bridgeTime 3 n : ℝ) = (n : ℝ) ^ 2 / 6 + 2 * n - 181 / 36 + (-1 : ℝ) ^ n / 4 -
-      2 / 9 * Real.cos (2 * n * Real.pi / 3)
-
 
 /-- **A one-trip admissible bag for three people.** The multiset whose only member is the set
 $\{1, 2, 3\}$ is an admissible bag for $3$ people, and its weight for $3$ people is $3$.
@@ -119,16 +109,6 @@ theorem isAdmissibleBag_three_and_bagWeight :
       omega⟩
   · simp only [bagWeight, Multiset.map_singleton, Multiset.sum_singleton]
     norm_num [Finset.sup_insert, Finset.sum_insert]
-
-/-- **Some admissible bag weighs at most the capacity-3 optimal time.** For every natural number
-$n$, some admissible bag $F$ for $n$ people has weight $w(F)$ at most the capacity-3 optimal
-crossing time $T_3(n)$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 14 (`jis-2026-26.5.6-prop-14`), consequence. -/
-public theorem_wanted exists_isAdmissibleBag_bagWeight_le_bridgeTime_three (n : ℕ) :
-    ∃ F, IsAdmissibleBag n F ∧ bagWeight n F ≤ bridgeTime 3 n
 
 end
 

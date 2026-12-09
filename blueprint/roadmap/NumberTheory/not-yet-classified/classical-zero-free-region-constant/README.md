@@ -45,5 +45,5 @@
 - [Verified Critical Line Through Three Trillion holds](verified-critical-line-through-three-tri-2.md)
 - [Upper Bound BTY2026 unpublished Conditional holds](upper-bound-bty2026-unpublished-conditio-2.md)
 - [Lower Bound lowest Zero unconditional holds](lower-bound-lowest-zero-unconditional-ho.md)
-- [Lower Bound optimal assuming RH holds](lower-bound-optimal-assuming-rh-holds.md)
+- [The zero-free-region constant is 2 / log γ₁ under the Riemann hypothesis, as a statement](lower-bound-optimal-assuming-rh-holds.md)
 - [Prime Number Theorem Error Term holds](prime-number-theorem-error-term-holds.md)
