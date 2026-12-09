@@ -10,11 +10,9 @@ $$\psi(t) = \frac{1}{2 D_e(t)} \cdot \frac{1}{4\pi \sigma^2 t} \exp\left(-\frac{
 
 This $\psi$ is a first-order intensity, not the probability density of the time to the most recent common ancestor on the whole time axis: for constant $D_e$ and $r > 0$, $\psi(t) \sim t^{-1}/(8\pi D_e \sigma^2)$ as $t \to \infty$, so $\int_0^\infty \psi(t)\, dt = \infty$. Integrals of $\psi$ against factors that decay in $t$ (such as $e^{-2\mu t}$ or $e^{-2Lt}$) give first-order approximations to probabilities and expected counts.
 
-## Proof sketch
+## Expansion
 
-The two lineages move independently, so their difference is Gaussian with the sum of the two covariance matrices, $2\sigma^2 t I_2$, and mean equal to the initial separation; evaluating the planar Gaussian density at the origin gives $p(0,t)$. The local coalescence rate multiplies the probability density of being at distance zero: writing $\psi(t) = \int_{\mathbb{R}^2} p(x, t) \nu(x)\, dx$ for a coalescence kernel $\nu$ concentrated near the origin, and replacing $p(x,t)$ by $p(0,t)$ on the support of $\nu$, gives $\psi(t) \approx p(0,t) \int \nu = p(0,t)/(2D_e)$. The approximation ignores that coalesced lineages stay together (it does not discount the probability that coalescence already happened), which is accurate for well-separated samples and recent times and is why the total mass of $\psi$ need not be at most one.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Convolution powers of a Gaussian are Gaussian](../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/conv-pow-gaussian-real.md)
 
