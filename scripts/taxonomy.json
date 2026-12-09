@@ -28537,6 +28537,7 @@
   "WantedExt/ComputerScience/TimedBigStepSemanticsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic"},
   "WantedExt/ComputerScience/TorusLWESamplesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "WantedExt/ComputerScience/TotallyAsynchronousIterationModelWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
+  "WantedExt/ComputerScience/TrapezoidalMapInsertionWanted": {"to": "ComputerScience/computational-geometry", "title": "Point location"},
   "WantedExt/ComputerScience/TreapExpectedDepthWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
   "WantedExt/ComputerScience/TreeSwapWanted": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Fast Swap Regret and Correlated Equilibria"},
   "WantedExt/ComputerScience/UnclonableEncryptionWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
