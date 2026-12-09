@@ -10,8 +10,6 @@ Extend Buss's language $L_2$ with a new uninterpreted unary predicate symbol $\a
 2. For every integer $i \ge 1$, $T^i_2(\alpha) \subsetneq S^{i+1}_2(\alpha)$ (Krajíček–Pudlák–Takeuti 1991, combining the relativized KPT collapse theorem with the Yao–Håstad oracle separation of the polynomial hierarchy).
 3. Consequently, the relativized theory $S_2(\alpha)$ is not finitely axiomatizable.
 
-**Proof sketch.** For $S^i_2(\alpha) \subsetneq T^i_2(\alpha)$, Buss and Krajíček construct an oracle $\mathrm{PLS}^{\Sigma^p_{i-1}}$ problem whose local optimum cannot be found by any polynomial-time $\Sigma^p_{i-1}$-oracle machine making polynomially bounded queries, separating $T^i_2(\alpha)$ from $S^i_2(\alpha)$ via witnessing. For $T^i_2(\alpha) \subsetneq S^{i+1}_2(\alpha)$, the relativized Krajíček–Pudlák–Takeuti collapse theorem shows that $T^i_2(\alpha) = S^{i+1}_2(\alpha)$ would collapse the relativized polynomial hierarchy $\mathrm{PH}^A$ for every oracle $A$, contradicting Yao's (1985) and Håstad's (1986) theorem that there exists an oracle $A$ separating every level of $\mathrm{PH}^A$.
-
 ## Depends on
 
 - [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)

@@ -10,8 +10,6 @@ Let $i \ge 1$ be an integer, and let $\forall \exists \Sigma^b_{i+1}$ denote the
 2. In particular, $S^{i+1}_2$ is $\forall \Sigma^b_{i+1}$-conservative over $T^i_2$, so $T^i_2$ and $S^{i+1}_2$ have the same $\Sigma^b_{i+1}$-definable functions (namely $\Box^p_{i+1} = \mathrm{FP}^{\Sigma^p_i}$).
 3. Moreover, $T^i_2$ proves $\Delta^b_{i+1}\text{-}\mathrm{IND}$ (induction for predicates provably both $\Sigma^b_{i+1}$ and $\Pi^b_{i+1}$ in $T^i_2$), and $S^i_2$ proves strong $\Sigma^b_i$-replacement and $(\Sigma^b_{i+1} \cap \Pi^b_{i+1})\text{-}\mathrm{PIND}$.
 
-**Proof sketch.** Given a free-cut-free $S^{i+1}_2$-proof of $\forall \bar{x}\, \exists \bar{y}\, \varphi(\bar{x}, \bar{y})$, Buss's witnessing theorem extracts a polynomial-time oracle function in $\Box^p_{i+1}$ defined via $\Sigma^b_{i+1}$-formulas whose totality and correctness are verified directly in $T^i_2$ by simulating the $\Sigma^b_{i+1}$-PIND steps using $\Sigma^b_i$-IND (binary search over $\Sigma^p_i$ oracle queries).
-
 ## Depends on
 
 - [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)

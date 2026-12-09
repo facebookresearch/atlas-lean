@@ -12,8 +12,6 @@ together with the size bound $f(\bar{x}, y) \le b(\bar{x}, y)$ for all $\bar{x} 
 
 **Theorem (Cobham).** A total function $f : \mathbb{N}^k \to \mathbb{N}$ ($k \ge 1$) is computable in deterministic time polynomial in the binary lengths $|x_1|, \dots, |x_k|$ if and only if $f$ belongs to the smallest class $\mathcal{F}_{\mathrm{Cob}}$ containing the initial functions above and closed under composition and limited recursion on notation.
 
-**Proof sketch.** Every initial function is computable in polynomial time, composition preserves polynomial time, and limited recursion on notation iterates $|y|$ steps while keeping intermediate values below the polynomial-length bound $|b(\bar{x}, y)|$ (which is polynomial because $b \in \mathcal{F}_{\mathrm{Cob}}$), so $\mathcal{F}_{\mathrm{Cob}} \subseteq \mathrm{FP}$. Conversely, given a deterministic Turing machine running in time $p(|\bar{x}|)$, a single polynomial-length term built from $\#$ bounds the running time and tape encoding, and limited recursion on notation over a padding argument of length $p(|\bar{x}|)$ simulates the machine step-by-step from initial configuration to final output.
-
 ## Depends on
 
 - [Polynomial-time computability of a language](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)

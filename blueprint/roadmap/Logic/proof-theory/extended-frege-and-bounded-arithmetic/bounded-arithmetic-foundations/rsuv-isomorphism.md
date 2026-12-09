@@ -5,7 +5,7 @@ For every integer $i \ge 1$, Buss's one-sorted theory $S^i_2$ (respectively $T^i
 Let $i \ge 1$ be an integer. Consider on the one hand Buss's one-sorted theories $S^i_2$ and $T^i_2$ in language $L_2$, and on the other hand Cook and Nguyen's two-sorted theories in $\mathcal{L}^2_A$:
 
 - $V^i := V^0 + \Sigma^B_i\text{-}\mathrm{IND}$ (equivalently $V^0 + \Sigma^B_i\text{-}\mathrm{COMP}$, corresponding to Takeuti's $V^i_1$ in second-order bounded arithmetic); and
-- $TV^i$ (extending $V^0$ by $\Sigma^B_i$-induction over finite strings ordered lexicographically as binary numbers of length bounded by a number parameter $n$, corresponding to one-sorted $\Sigma^b_i\text{-}\mathrm{IND}$; note that Takeuti's $V^i_2$ is an exponential-level theory rather than $TV^i$).
+- $TV^i$ (extending $V^0$ by $\Sigma^B_i$-induction over finite strings ordered lexicographically as binary numbers of length bounded by a number parameter $n$, corresponding to one-sorted $\Sigma^b_i\text{-}\mathrm{IND}$).
 
 **Theorem (Razborov; Takeuti; Cook–Nguyen).** For every integer $i \ge 1$, there exist explicit syntactic translations $(\cdot)^\#$ from $\mathcal{L}^2_A$-sentences to $L_2$-sentences and $(\cdot)^\flat$ from $L_2$-sentences to $\mathcal{L}^2_A$-sentences (mapping two-sorted strings $X$ to one-sorted binary integers $x$ and two-sorted numbers $n$ to lengths $|y|$ of one-sorted numbers, and conversely) such that:
 
@@ -14,8 +14,6 @@ Let $i \ge 1$ be an integer. Consider on the one hand Buss's one-sorted theories
 3. The translations are mutually inverse up to provable equivalence in the respective theories: $V^i \vdash \Phi \leftrightarrow (\Phi^\#)^\flat$ and $S^i_2 \vdash \Psi \leftrightarrow (\Psi^\flat)^\#$.
 
 In particular, $S^1_2$ is RSUV-isomorphic to $V^1$, $T^1_2$ is RSUV-isomorphic to $TV^1$, and $S_2$ is RSUV-isomorphic to $V = \bigcup_{i \ge 1} V^i$.
-
-**Proof sketch.** Given a model $\mathcal{M} \models S^i_2$, define the two-sorted structure $\mathcal{M}^\flat = (\mathrm{Log}(\mathcal{M}), \mathcal{M})$ whose number sort consists of the lengths $\{|a| : a \in M\}$ and whose string sort consists of all elements of $M$ viewed via their binary bit expansions ($j \in X_a \iff \mathrm{Bit}(j, a) = 1$); $\Sigma^b_i\text{-}\mathrm{PIND}$ in $\mathcal{M}$ yields $\Sigma^B_i\text{-}\mathrm{IND}$ on $\mathrm{Log}(\mathcal{M})$. Conversely, given a two-sorted model $(N_1, N_2) \models V^i$, interpret one-sorted numbers as the finite binary strings in $N_2$ equipped with binary arithmetic and smash operations definable in $V^1 \subseteq V^i$, recovering $S^i_2$ (and similarly matching $\Sigma^b_i\text{-}\mathrm{IND}$ with $TV^i$).
 
 ## Depends on
 

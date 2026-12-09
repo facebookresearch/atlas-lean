@@ -16,7 +16,7 @@ $$
 \varphi(0) \wedge \forall x\,(\varphi(x) \to \varphi(x+1)) \to \forall x\, \varphi(x)
 $$
 
-for all $\Sigma^B_1$-formulas $\varphi(x)$. By a separate theorem of Cook and Nguyen (using a universal $\Sigma^B_1$ truth/satisfaction predicate), $V^1$ is finitely axiomatizable; it contains the weaker base-language theory $VP$ (also denoted $TV^0$ in $\mathcal{L}^2_A$, whose universal conservative extension in the polynomial-time function language is $VPV$, the two-sorted counterpart of $\mathrm{PV}_1$), and whether $VP = V^1$ is open (by RSUV and KPT, $VP = V^1$ would collapse $\mathrm{PH}$).
+for all $\Sigma^B_1$-formulas $\varphi(x)$. By a separate theorem of Cook and Nguyen (using a universal $\Sigma^B_1$ truth/satisfaction predicate), $V^1$ is finitely axiomatizable; it contains the weaker base-language theory $VP$ (also denoted $TV^0$ in $\mathcal{L}^2_A$, whose universal conservative extension in the polynomial-time function language is $VPV$, the two-sorted counterpart of $\mathrm{PV}_1$).
 
 ## Depends on
 
