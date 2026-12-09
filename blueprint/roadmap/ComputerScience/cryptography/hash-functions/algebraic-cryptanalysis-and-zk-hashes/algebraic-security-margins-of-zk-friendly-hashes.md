@@ -1,13 +1,13 @@
 # Algebraic security margins of arithmetization-oriented ZK hash functions
 
-Determining tight round numbers for ZK-friendly hashes (Poseidon, Rescue-Prime, Anemoi) remains an active frontier because structured round equations can exhibit weighted FreeLunch Gröbner bases, resultant degree drops, and sparse FGLM speedups below semi-regular complexity estimates.
+Tight round numbers for ZK-friendly hashes (Poseidon, Rescue-Prime, Anemoi) depend on algebraic attacks whose structured round equations can exhibit weighted FreeLunch Gröbner bases, resultant degree drops, and sparse FGLM speedups below semi-regular complexity estimates.
 
 For arithmetization-oriented sponge permutations $\Pi : \mathbb{F}_p^t \to \mathbb{F}_p^t$ deployed inside recursive SNARKs and STARKs, security at $\kappa$ bits requires resisting every known algebraic and statistical attack simultaneously:
 
 1. **Univariate and multivariate interpolation:** Total algebraic degree along arbitrary affine subspaces must prevent Jakobsen–Knudsen interpolation and higher-order differential distinguishers across all $R$ rounds, requiring MDS matrices free of partial-round invariant subspace trails.
 2. **Multivariate Gröbner-basis, resultant, and FreeLunch attacks:** The $\mathrm{CICO}_k$ polynomial system must resist not only dense grevlex $F_4/F_5$ under semi-regular estimates, but also weighted-order FreeLunch Gröbner bases, sparse Wiedemann FGLM conversion, Sylvester/Bézout resultant elimination, and fast univariate root finding over $\mathbb{F}_p$.
 
-Because exact solving degrees for structured chained AO ideals over large prime fields $\mathbb{F}_p$ are not governed by generic semi-regularity, establishing tight lower bounds on algebraic attack complexity for Poseidon, Rescue-Prime, Anemoi, and their successors remains an open frontier problem.
+This node covers lower bounds on algebraic attack complexity for Poseidon, Rescue-Prime, Anemoi, and their successors, whose exact solving degrees for structured chained AO ideals over large prime fields $\mathbb{F}_p$ are not governed by generic semi-regularity.
 
 ## Expansion
 
