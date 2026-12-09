@@ -18,14 +18,14 @@ $$
 
 - [Canonical contact structure on the unit tangent bundle](canonical-contact-structure-on-unit-tangent-bundle.md)
 - [Contact Anosov flow](contact-anosov-flow.md)
-- [Geodesic flow on the unit tangent bundle](../../../../Geometry/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
+- [Geodesic flow on the unit tangent bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
 
 ## Proof depends on
 
 - [Canonical contact structure on the unit tangent bundle](canonical-contact-structure-on-unit-tangent-bundle.md)
 - [Contact Anosov flow](contact-anosov-flow.md)
-- [Geodesic flow on the unit tangent bundle](../../../../Geometry/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
-- [Canonical symplectic structure on a cotangent bundle](../../../../Geometry/complex-and-symplectic-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
+- [Geodesic flow on the unit tangent bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
+- [Canonical symplectic structure on a cotangent bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
 
 ## Sources
 

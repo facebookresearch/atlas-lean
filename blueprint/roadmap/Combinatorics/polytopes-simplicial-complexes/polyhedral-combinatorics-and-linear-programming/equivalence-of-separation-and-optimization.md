@@ -23,8 +23,8 @@ A complete expansion breaks this umbrella theorem into the following modular sub
 ## Proof depends on
 
 - [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
-- [Vertices of standard-form polyhedra have small denominators](../../../Geometry/convex-geometry/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
-- [Near-optimal points round to optimal vertices](../../../Geometry/convex-geometry/polynomial-time-linear-programming/near-optimal-points-round-to-optimal-vertices.md)
+- [Vertices of standard-form polyhedra have small denominators](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
+- [Near-optimal points round to optimal vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/near-optimal-points-round-to-optimal-vertices.md)
 - [Polarity of separation and optimization](polarity-of-separation-and-optimization.md)
 
 ## Sources
