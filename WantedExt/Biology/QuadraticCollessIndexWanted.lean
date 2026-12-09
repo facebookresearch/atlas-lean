@@ -12,7 +12,6 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
-public import MathlibExt.Combinatorics.Enumerative.CollessIndex
 public import WantedExt.Biology.YuleSecondMomentWanted
 
 /-!
