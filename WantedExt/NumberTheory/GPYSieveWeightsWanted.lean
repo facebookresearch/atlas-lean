@@ -43,13 +43,16 @@ stated only for $0 < d$; the bundled coefficient function is indexed by $\mathbb
 extension $\lambda_0 := 0$, without evaluating the logarithmic formula at $0$. The detector
 sum ranges over $1 \le d \le \lfloor R \rfloor_+$ with $d \mid P_{\mathcal{H}}(n)$, which
 equals the displayed sum since $\lambda_d = 0$ for $d > R$. The source's distribution-level
-threshold claims (exceeding the two-prime detection threshold when $\theta > 1/2$, and
-arbitrarily small relative prime gaps at $\theta = 1/2$) are contextual applications of these
-weights, not defining conditions, and are not part of this definition.
+threshold results (Goldston–Pintz–Yıldırım, Ann. of Math. 170 (2009), Section 1: Theorem 1,
+if the primes have level of distribution $\theta > 1/2$, every admissible $k$-tuple with
+$k \ge C(\theta)$, for an explicit constant $C(\theta)$, contains at least two primes
+infinitely often; Theorem 2, unconditionally
+$\liminf_{n \to \infty} (p_{n+1} - p_n) / \log p_n = 0$) are contextual applications of
+these weights, not defining conditions, and are not part of this definition.
 
 Source: D. A. Goldston, J. Pintz, and C. Y. Yıldırım, *Primes in tuples I*,
-Ann. of Math. (2) 170 (2009), no. 2, 819–862, Section 2, equations (2.1)–(2.5),
-<https://doi.org/10.4007/annals.2009.170.819>. -/
+Ann. of Math. (2) 170 (2009), no. 2, 819–862, Section 2, (2.1), (2.8) and (2.13); Section 3,
+(3.1)–(3.3), <https://doi.org/10.4007/annals.2009.170.819>. -/
 public def_wanted gpySieveWeights (H : Finset ℤ) (k : ℕ) (hk : H.card = k)
     (hadm : IsAdmissibleFinset H) (hk2 : 2 ≤ k)
     (R : ℝ) (hR : 2 ≤ R) (l : ℕ) :
