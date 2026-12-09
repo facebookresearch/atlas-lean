@@ -4,7 +4,7 @@ When a learned dynamics model error bound $\varepsilon_k$ holds with per-step co
 
 Let $H \ge 1$ be a finite horizon, let $\delta \in (0, 1/H)$, and consider a stochastic or unknown discrete-time system $x_{k+1} = f(x_k, u_k, w_k)$ with learned nominal predictor $\hat{f}$ and $L_h$-Lipschitz barrier $h : X \to \mathbb{R}$ defining $\mathcal{C} = \{x : h(x) \ge 0\}$.
 
-Suppose that along a trajectory from $x_0 \in \mathcal{C}$ driven by the robustified CBF safety filter $u_k \in \widehat{K}_{\mathrm{rob}, k}(x_k) = \{u \in U : h(\hat{f}(x_k, u)) - L_h \varepsilon_k \ge (1 - \gamma) h(x_k)\}$ (assumed nonempty at each step $k < H$), the one-step prediction-error envelope satisfies
+Fix $\gamma \in (0, 1]$ and suppose that along a trajectory from $x_0 \in \mathcal{C}$ driven by the robustified CBF safety filter $u_k \in \widehat{K}_{\mathrm{rob}, k}(x_k) = \{u \in U : h(\hat{f}(x_k, u)) - L_h \varepsilon_k \ge (1 - \gamma) h(x_k)\}$ (assumed nonempty at each step $k < H$), the one-step prediction-error envelope satisfies
 
 $$
 \Pr\bigl(\|x_{k+1} - \hat{f}(x_k, u_k)\|_2 \le \varepsilon_k\bigr) \ge 1 - \delta \qquad \text{for every } k \in \{0, \dots, H - 1\}.

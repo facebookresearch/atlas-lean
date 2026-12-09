@@ -12,19 +12,22 @@ $$
 
 1. **Finite-horizon verification.** If $\widehat{\mathrm{Post}}^k(X_0) \subseteq S$ for every $k \in \{0, \dots, H\}$, then every true closed-loop trajectory from $X_0$ stays in $S$ for all $k \le H$.
 
-2. **Infinite-horizon reachability-certified shield (combining sound over-approximation with the simplex safety shield).** Define the runtime shield at state $x \in R$ that applies $u = N(x)$ if $\widehat{\mathrm{Post}}(\{x\}) \subseteq R$ (equivalently if the over-approximated next state under $N(x)$ and all $w \in W$ lies inside $R$) and switches to $u_{\mathrm{fb}}(x)$ otherwise. Then every closed-loop trajectory starting in $R$ stays in $R \subseteq S$ for all $k \in \mathbb{N}$, providing a sound decidable safety envelope despite the undecidability of exact NNCS reachability.
+2. **Infinite-horizon reachability-certified shield (combining sound over-approximation with the simplex safety shield).** Define the runtime shield at state $x \in R$ that applies $u = N(x)$ if $\widehat{\mathrm{Post}}(\{x\}) \subseteq R$ (equivalently if the over-approximated next state under $N(x)$ and all $w \in W$ lies inside $R$) and switches to $u_{\mathrm{fb}}(x)$ otherwise. Then every closed-loop trajectory starting in $R$ stays in $R \subseteq S$ for all $k \in \mathbb{N}$, providing a sound runtime safety envelope via one-step over-approximations despite the undecidability of exact NNCS reachability.
 
 ## Depends on
 
 - [Neural-network control systems](../neural-network-control-systems.md)
-- [Reachability for neural-network control systems is undecidable](../nncs-reachability-is-undecidable.md)
 - [The safe backward image of a backup-invariant set is invariant under the backup law](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/the-safe-backward-image-of-a-backup-invariant-set-is-invariant-under-the-backup-law.md)
-- [Safety of a sampled simplex architecture with latency](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/safety-of-a-sampled-simplex-architecture-with-latency.md)
 
 ## Proof depends on
 
 - [Runtime safety shield (simplex) over discrete dynamics](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-safety-shield-over-discrete-dynamics.md)
 - [The safe backward image of a backup-invariant set is invariant under the backup law](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/the-safe-backward-image-of-a-backup-invariant-set-is-invariant-under-the-backup-law.md)
+
+## Background
+
+- [NNCS reachability is undecidable](../nncs-reachability-is-undecidable.md): exact reachability undecidability motivating over-approximative certification
+- [Safety of a sampled simplex architecture with latency](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/safety-of-a-sampled-simplex-architecture-with-latency.md): latency-aware simplex architecture
 
 ## Sources
 

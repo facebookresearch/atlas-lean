@@ -10,7 +10,7 @@ $$
 K_{\mathrm{cbf}}(x) = \bigl\{u \in U : h\bigl(f(x, u)\bigr) - h(x) \ge -\gamma\, h(x)\bigr\} = \bigl\{u \in U : h\bigl(f(x, u)\bigr) \ge (1 - \gamma)\, h(x)\bigr\}
 $$
 
-is nonempty. (More generally, with $\alpha(r) \le r$, the condition reads $h(f(x, u)) \ge h(x) - \alpha(h(x))$ on $\mathcal{C}$.) Notice that $\gamma = 1$ reduces to the one-step invariance condition $h(f(x, u)) \ge 0$, while smaller $\gamma \in (0, 1)$ prevents rapid approach to the boundary $\partial \mathcal{C}$.
+is nonempty. (More generally, with $\alpha(r) \le r$, the condition reads $h(f(x, u)) \ge h(x) - \alpha(h(x))$ on $D$.) Notice that $\gamma = 1$ reduces to the one-step invariance condition $h(f(x, u)) \ge 0$, while smaller $\gamma \in (0, 1)$ prevents rapid approach to the boundary $\partial \mathcal{C}$.
 
 ## Depends on
 

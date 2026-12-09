@@ -1,6 +1,6 @@
 # Impossibility of finite-sample distribution-free conditional coverage
 
-No distribution-free prediction procedure can guarantee finite-sample covariate-conditional coverage $\Pr(Y \in C_n(X) \mid X = x) \ge 1 - \alpha$ across all continuous distributions without outputting prediction sets of infinite expected Lebesgue measure.
+No distribution-free prediction procedure can guarantee finite-sample covariate-conditional coverage $\Pr(Y \in C_n(X) \mid X = x) \ge 1 - \alpha$ across all distributions with nonatomic covariate marginal without outputting prediction sets of infinite expected Lebesgue measure.
 
 Let $d \ge 1$, $n \ge 1$, and $\alpha \in (0, 1)$, and let $\mathcal{P}$ be the class of all probability distributions $P$ on $\mathbb{R}^d \times \mathbb{R}$ whose marginal $P_X$ is nonatomic (in particular, all distributions with a continuous density on $\mathbb{R}^d \times \mathbb{R}$). Suppose $C_n : (\mathbb{R}^d \times \mathbb{R})^n \times \mathbb{R}^d \to \mathcal{B}(\mathbb{R})$ is a measurable prediction-set procedure that achieves **distribution-free finite-sample conditional coverage** at level $1 - \alpha$: for every $P \in \mathcal{P}$ and $P_X$-almost every $x \in \mathbb{R}^d$,
 
