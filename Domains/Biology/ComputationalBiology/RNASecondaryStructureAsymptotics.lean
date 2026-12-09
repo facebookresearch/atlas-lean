@@ -162,13 +162,13 @@ theorem unpaired_add_two_mul_card {m n : ℕ} {P : Finset (ℕ × ℕ)} (hP : P 
   rw [unpaired_eq_card_filter hP]
   exact card_filter_add_two_mul_card hP
 
-/-- **Unpaired points and base pairs** (Hofacker, Schuster and Stadler 1998, Remark 4.18): for
-every minimum hairpin size `m` and every `n`, `U_n + 2 P_n = n S_n`, where `U_n` and `P_n` are the
-numbers of unpaired points and of base pairs summed over all structures on `n` points. With
-Theorem 4.17 it gives `(P_n / S_n) / n → (1 - c_U) / 2` with
-`c_U = (2α + m(1 - 2α)) / (2 + m(1 - 2α))`, a limit the source does not display.
+/-- **Unpaired points and base pairs.** For every minimum hairpin size $m$ and every $n$,
+$U_n + 2 P_n = n S_n$, where $S_n$ is the number of secondary structures on $n$ points with
+minimum hairpin size $m$, and $U_n$ and $P_n$ are the numbers of unpaired points and of base
+pairs summed over all those structures.
 
-Source: Hofacker, Schuster and Stadler (1998), Remark 4.18. -/
+Source: I. L. Hofacker, P. Schuster and P. F. Stadler, *Combinatorics of RNA Secondary
+Structures*, SFI Working Paper 94-04-026, Remark 4.18, p. 16. -/
 theorem total_unpaired_add_two_mul_total_card (m n : ℕ) :
     total m n (unpaired n) + 2 * total m n Finset.card = n * S m n := by
   have h : ∀ P ∈ structs m n, (unpaired n P : ℝ) + 2 * (P.card : ℝ) = n := fun P hP => by
@@ -184,8 +184,8 @@ theorem S_pos (m n : ℕ) : 0 < S m n := by
   exact_mod_cast Finset.card_pos.mpr ⟨∅, h⟩
 
 -- For every real `c`, if `(U_n / S_n) / n → c` then `(P_n / S_n) / n → (1 - c) / 2`. With the
--- limit `c_U` of `(U_n / S_n) / n` (Theorem 4.17) this is the limit of base pairs stated in
--- `total_unpaired_add_two_mul_total_card`'s docstring.
+-- limit `c_U` of `(U_n / S_n) / n` (Theorem 4.17) this gives the limit of base pairs, using
+-- `total_unpaired_add_two_mul_total_card`.
 theorem tendsto_card_of_tendsto_unpaired (m : ℕ) {c : ℝ}
     (h : Tendsto (fun n : ℕ => total m n (unpaired n) / S m n / n) atTop (𝓝 c)) :
     Tendsto (fun n : ℕ => total m n Finset.card / S m n / n) atTop (𝓝 ((1 - c) / 2)) := by

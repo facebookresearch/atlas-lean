@@ -3,4 +3,6 @@
 The reduction is polynomial-time
 and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND22], comment.
+For the decision hardness, see Bhattacharyya, *A note on complexity of traveling tournament problem*
+(2009), §2, the Hamiltonian-cycle reduction immediately after the (1,2)-TSP definition. Garey and
+Johnson (1979), [ND22], comment, is a historical reference.
