@@ -75,7 +75,7 @@ private theorem output_length (n : ℕ) (hn : 0 < n) (taps : Finset (Fin n))
   simp [step, hlast]
 
 /-- **Linear feedback shift register recurrence.** For an `n`-bit state
-`(bₙ₋₁, …, b₀)` with taps in `{0, …, n - 1}`, each clock outputs the current `b₀`
+`(bₙ₋₁, …, b₀)` with taps in `{0, …, n - 1}`, each clock outputs the current `b₀`,
 computes `b = ∑ v ∈ taps, bᵥ` by XOR, and shifts to `(b, bₙ₋₁, …, b₁)`.
 Its output stream satisfies `yᵢ₊ₙ = ∑ v ∈ taps, yᵢ₊ᵥ`.
 The hypothesis $0 < n$ makes `b₀` available; no restriction is imposed on the taps or seed.
