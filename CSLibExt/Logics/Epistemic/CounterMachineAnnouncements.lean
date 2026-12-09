@@ -168,7 +168,8 @@ at the next program counter and each $c^{(r)}$ at the next value of counter $r$,
 $j$ prescribes (an increment of counter $r$ moves $c^{(r)}$ to $i_r + 1$; a decrement to
 $i_r - 1$, or leaves it at $0$; a jump to $q$ if counter $r$ is zero moves $p$ to $q$ when
 $i_r = 0$ and to $j + 1$ otherwise), the condition holding by default for an increment with
-$i_r + 1$ outside the word.
+$i_r + 1$ outside the word, and $\varphi_t$ failing at an instruction that names a register
+$r \geq K$.
 
 Source: introduced here, for the formula of D. Stan and A. W. Lin, *Regular model checking
 approach to knowledge reasoning over parameterized systems*, AAMAS 2021, 1254–1262, proof of
@@ -914,7 +915,8 @@ parameterized systems*, AAMAS 2021, 1254–1262, proof of Theorem 4.5 (numbering
 arXiv:2102.04361v3, the version read).
 
 Source's version: two-counter machines with a final state, from the configuration with both
-counters $0$. -/
+counters $0$, and the formula $p_{q_0} \wedge c^{(0)}_0 \wedge c^{(1)}_0 \wedge
+\{\varphi_m!\}\{\varphi_t!\}^* \bot$, for which the equivalence fails. -/
 theorem satSet_machineFormula_nonempty_iff [NeZero K] {prog : List CounterInstr}
     (hprog : ∀ ins ∈ prog, instrReg ins < K) (x : ℕ) :
     ((complete (Option (Fin K))).satSet (machineFormula prog x)).Nonempty ↔

@@ -303,7 +303,8 @@ index variables in $\mathbb{N}$. Satisfaction of a PPAL* formula at $s$ in the s
 $P$ is defined by recursion on the formula: $\top$ holds; $\varphi \wedge \psi$ when both hold;
 $\neg\varphi$ when $\varphi$ does not; $\exists i\, \varphi$ when $\varphi$ holds with $i$ valued
 at some $n < |s|$; $i = 0$, $i \bmod k = 0$ and $i = j + k$ when $\mu(i) = 0$,
-$\mu(i) \bmod k = 0$ and $\mu(i) = \mu(j) + k$; $p_i$ when $p \in L_{\mu(i)}(s)$;
+$\mu(i) \bmod k = 0$ and $\mu(i) = \mu(j) + k$, with $n \bmod 0 = n$, so that $i \bmod 0 = 0$
+holds when $\mu(i) = 0$; $p_i$ when $p \in L_{\mu(i)}(s)$;
 $\langle i \rangle \varphi$ when some state $t \in P$ with $s \to_{\mu(i)} t$ satisfies
 $\varphi$; $\{\varphi!\}\psi$ when, if $\varphi$ holds at $s$, then $\psi$ holds at $s$ in the
 substructure on the states of $P$ that satisfy $\varphi$ with the valuation $\mu$;
