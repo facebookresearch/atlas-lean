@@ -25,6 +25,6 @@ The square-difference sequence below follows the argument of a 2026 unrefereed p
 - [Positive proportion of good cycle residues](good-square-residue-assignments.md)
 - [Cancellation on good residue assignments](good-residue-square-contraction.md)
 - [The weighted recurrence over exceptional prime sets](exceptional-prime-recurrence.md)
-- [Power decay of the maximal signed functional](power-decay-of-square-difference-functional.md)
+- [Power decay of the diagonal functional $Y_J$](power-decay-of-square-difference-functional.md)
 - [A fixed power bound for square-difference-free sets](fixed-power-bound-for-square-difference-free-sets.md)
 - [Arithmetic progressions from divergent reciprocals](divergent-reciprocals-force-arithmetic-progressions.md)

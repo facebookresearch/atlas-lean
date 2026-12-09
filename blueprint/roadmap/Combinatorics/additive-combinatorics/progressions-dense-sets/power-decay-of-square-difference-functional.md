@@ -1,16 +1,12 @@
-# Power decay of the maximal signed functional
+# Power decay of the diagonal functional $Y_J$
 
-Fix a finite family of distinct small primes with modulus $M\ge2$ as in the weighted induction step. There are constants $a_0>0$ and $C_0\ge1$ such that for every $N\ge1$, every prime family $J$ satisfying that step's prime hypotheses at $N$, and every square-difference-free $A\subseteq\{0,\ldots,N-1\}$,
+Fix a finite family of distinct primes with modulus $M\ge2$ as in the weighted induction step. There are constants $a_0>0$ and $C_0\ge1$ such that for every $N\ge1$, every prime family $J$ satisfying that step's prime hypotheses at $N$, and every square-difference-free $A\subseteq\{0,\ldots,N-1\}$,
 
 $$
 Y_J(N,A)\le C_0 N^{-a_0}.
 $$
 
-In particular the same bound holds for the maximum over $A$. The constants may depend on the fixed small primes but not on $N$, $J$, or $A$. This is a bound on the functional itself; it uses no density lower bound.
-
-To choose an exponent, fix the good-residue proportion $\rho>0$ first. At $a=0$ the coefficient $M^{2a}(1-3\rho/4)$ is strictly below one. By continuity there exists $a_0$ with $0<a_0<\sigma_0$, $2a_0\le1$, and $\theta=M^{2a_0}(1-3\rho/4)<1$. No particular value of $a_0$ is asserted.
-
-The ceiling factor $(1+M^2 N^{2\tau-1})^d$ tends to one, and $E N^{a_0-\sigma_0}$ tends to zero. Choose a threshold at which both errors fit in the gap $1-\theta$. Enlarge $C_0$ to cover the finite initial range, including $N=1$. Strong induction then supplies the hypothesis at every smaller positive length: the prime family at $N$ still covers every prime required at $n<N$.
+The constants may depend on the fixed primes but not on $N$, $J$, or $A$.
 
 This step follows the argument of a 2026 unrefereed preprint.
 

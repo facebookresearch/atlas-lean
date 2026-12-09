@@ -8,8 +8,6 @@ $$
 \widehat g_I(\xi)=\frac{D}{|I|}\sum_{\substack{n\in I\cap A\\ n\equiv a\pmod D}} e(-n\xi).
 $$
 
-The cutoff condition keeps **all** characters on $X_B$ above this frequency. Summing them enforces the residue conditions by orthogonality. Neither square avoidance nor an induction hypothesis is needed for the identity.
-
 This step follows the argument of a 2026 unrefereed preprint.
 
 ## Depends on
