@@ -15,7 +15,7 @@ $$P(e) = \frac{n(e)}{n_p(e)} \ \text{if the parent of } e \text{ is the root, } 
 
 $$P(e_1 \mid e_2) = \frac{n(e_1)}{n_p(e_1)} \ \text{if the parent node of } e_1 \text{ is the child node of } e_2, \ 0 \text{ otherwise}.$$
 
-Each row is a probability vector because the counts of the outgoing edges of a node sum to the node count. Transition probabilities depend on $e_2$ only through its child node, so edges merging into a common node (which model historical recombination) share their future: given the cluster at marker $m$, the alleles at markers $m+1, m+2, \dots$ are independent of the alleles at markers $m, m-1, \dots$ (the Markov property defining the clusters).
+For $M \ge 1$ the initial probabilities sum to $1$, and the transition row of an edge whose child node is not the terminal node is a probability vector, because the counts of the outgoing edges of every nonterminal node sum to the node count; the row of an edge into the terminal node is zero, since no edge leaves the terminal node. Transition probabilities depend on $e_2$ only through its child node, so edges merging into a common node (which model historical recombination) share their future: given the cluster at marker $m$, the alleles at markers $m+1, m+2, \dots$ are independent of the alleles at markers $m, m-1, \dots$ (the Markov property defining the clusters).
 
 ## Expansion
 

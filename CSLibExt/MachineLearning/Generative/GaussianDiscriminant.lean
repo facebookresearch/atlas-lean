@@ -86,9 +86,15 @@ private noncomputable def normConst (S : Matrix ι ι ℝ) : ℝ :=
 private theorem normConst_pos {S : Matrix ι ι ℝ} (hS : 0 < S.det) : 0 < normConst S :=
   mul_pos (rpow_pos_of_pos (by positivity) _) (sqrt_pos.2 hS)
 
-/-- The Gaussian density with mean `μ` and precision matrix `S`: MathlibExt's
-`multivariateGaussianPDFReal` with covariance `S⁻¹`. For positive definite `S` it is the density
-of the Gaussian with covariance `S⁻¹` (`multivariateGaussian_eq_withDensity_gaussianDensity`). -/
+/-- **Multivariate Gaussian density with a precision matrix.** For a finite index set $\iota$, a
+mean $\mu \in \mathbb{R}^\iota$ and a real matrix $S$, the Gaussian density with mean $\mu$ and
+precision matrix $S$ is the multivariate Gaussian density formula on $\mathbb{R}^\iota$ with mean
+$\mu$ and $S^{-1}$ in place of the covariance; no condition is imposed on $S$. The formula follows
+the conventions of the multivariate Gaussian density function: the inverse of a singular matrix
+is $0$, $\sqrt{t} = 0$ for $t < 0$ and $1/0 = 0$.
+
+For positive definite $S$, see [The multivariate Gaussian law has the Gaussian
+density](multivariate-gaussian-eq-with-density-ga.md). -/
 noncomputable def gaussianDensity (S : Matrix ι ι ℝ) (μ x : ι → ℝ) : ℝ :=
   MetaMathlibExt.multivariateGaussianPDFReal (WithLp.toLp 2 μ) S⁻¹ (WithLp.toLp 2 x)
 
@@ -115,8 +121,9 @@ theorem gaussianDensity_pos {S : Matrix ι ι ℝ} (hS : 0 < S.det) (μ x : ι �
 
 omit [Fintype ι] [DecidableEq ι] in
 open scoped NNReal in
-/-- In dimension one, with precision `1 / v`, this is Mathlib's Gaussian density with variance
-`v`. -/
+/-- **One-dimensional Gaussian density.** For a variance $v > 0$ and real numbers $\mu$ and $x$, the
+one-dimensional Gaussian density with mean $\mu$ and precision $1/v$, evaluated at $x$, equals the
+density of the normal distribution $N(\mu, v)$ at $x$. -/
 theorem gaussianDensity_unit (μ x : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     gaussianDensity (Matrix.of fun _ _ : Unit => (v : ℝ)⁻¹) (fun _ => μ) (fun _ => x) =
       ProbabilityTheory.gaussianPDFReal μ v x := by
@@ -156,8 +163,11 @@ private theorem quad_sub {S : Matrix ι ι ℝ} (hS : Sᵀ = S) (x μ : ι → �
 
 /-! ## The posterior is a softmax of affine functions -/
 
-/-- Parameters of Gaussian discriminant analysis with a shared covariance: a class prior, class
-means, and the precision matrix (inverse covariance) shared by the classes. -/
+/-- **Parameters of Gaussian discriminant analysis.** The parameters of Gaussian discriminant
+analysis with a shared covariance on $\mathbb{R}^\iota$, for a finite index set $\iota$, and a
+finite set of classes $C$: a prior distribution on $C$, a point of the standard simplex, a mean
+$\mu_c \in \mathbb{R}^\iota$ for each class, and a real matrix $S$ shared by the classes in the role
+of the precision matrix. No condition is imposed on $S$. -/
 structure Params (C ι : Type*) where
   /-- The class prior. -/
   prior : StdSimplex ℝ C
@@ -170,14 +180,27 @@ namespace Params
 
 variable {C : Type*} [Fintype C]
 
-/-- The joint density of class `c` and features `x` (a density when the precision matrix is
-positive definite). -/
+/-- **Joint density of a class and features.** Consider Gaussian discriminant analysis on
+$\mathbb{R}^\iota$, for a finite index set $\iota$, with a finite set of classes, prior weights
+$\pi_c$, class means $\mu_c$ and a shared real matrix $S$ in the role of the precision matrix. The
+joint score of class $c$ and features $x$ is $\pi_c\, g_S(x; \mu_c)$, where $g_S(x; \mu)$ is [the
+Gaussian density formula](gaussian-density.md) with mean $\mu$ and $S^{-1}$ in place of the
+covariance. It is a joint density only when $S$ is positive definite. -/
 noncomputable def joint (p : Params C ι) (c : C) (x : ι → ℝ) : ℝ :=
   p.prior.weights c * gaussianDensity p.prec (p.mean c) x
 
-/-- The posterior score `joint c x / ∑ c', joint c' x`: the posterior probability of class `c`
-when the denominator is positive, in particular for a positive definite precision matrix (Lean's
-division makes every score `0` when the denominator is `0`). -/
+/-- **Posterior score of a class.** Consider Gaussian discriminant analysis on $\mathbb{R}^\iota$,
+for a finite index set $\iota$, with a finite set of classes $C$, prior weights $\pi_c$, class means
+$\mu_c$ and a shared real matrix $S$ in the role of the precision matrix. Write
+$j(c, x) = \pi_c\, g_S(x; \mu_c)$ for the joint score, where $g_S(x; \mu)$ is [the Gaussian density
+formula](gaussian-density.md) with mean $\mu$ and $S^{-1}$ in place of the covariance. The posterior
+score of class $c$ at $x$ is the class joint score divided by the sum of class joint scores,
+
+$$\frac{j(c, x)}{\sum_{c' \in C} j(c', x)},$$
+
+with value zero when the denominator is zero. This ratio alone is not a probabilistic
+identification: a positive denominator does not make it a Gaussian posterior, since $S^{-1}$ need
+not be a covariance matrix. -/
 noncomputable def posterior (p : Params C ι) (x : ι → ℝ) (c : C) : ℝ :=
   p.joint c x / ∑ c', p.joint c' x
 
@@ -188,8 +211,12 @@ noncomputable def discriminant (p : Params C ι) (c : C) (x : ι → ℝ) : ℝ 
 variable {p : Params C ι}
 
 omit [Fintype C] in
-/-- The joint density factors into the class-independent term `gaussianDensity p.prec 0 x` and the
-exponential of the discriminant. -/
+/-- **Joint density in Gaussian discriminant analysis.** Consider a Gaussian discriminant model on
+$\mathbb{R}^\iota$, for a finite index set $\iota$, with a finite set of classes, a prior on
+classes, class means, and a shared precision matrix $S$. If $S$ is positive definite and class $c$
+has positive prior probability, then the joint density of class $c$ and feature vector $x$ factors
+as the class-independent term (the Gaussian density with mean $0$ and precision $S$ at $x$) times
+the exponential of the discriminant of $c$ at $x$. -/
 theorem joint_eq (hS : p.prec.PosDef) {c : C} (hc : 0 < p.prior.weights c) (x : ι → ℝ) :
     p.joint c x = gaussianDensity p.prec 0 x * exp (p.discriminant c x) := by
   rw [joint, gaussianDensity_eq hS.det_pos, gaussianDensity_eq hS.det_pos, sub_zero, discriminant,
@@ -211,16 +238,33 @@ theorem posterior_eq_softmax (hS : p.prec.PosDef) (hprior : ∀ c, 0 < p.prior.w
     ← mul_sum, mul_div_mul_left _ _ hK.ne']
 
 omit [Fintype C] in
-/-- For classes of positive prior, comparing joint densities compares the affine
-discriminants. -/
+/-- **Comparing joint densities compares the discriminants.** Consider Gaussian discriminant
+analysis on $\mathbb{R}^\iota$, for a finite index set $\iota$, with a finite set of classes $C$,
+prior weights $\pi_c$, class means $\mu_c$ and a shared precision matrix $S$ that is positive
+definite. The joint density of class $c$ and features $x$ is
+$\pi_c\, \mathcal{N}(x; \mu_c, S^{-1})$, and the discriminant of class $c$ is
+$\delta_c(x) = \log \pi_c + (S \mu_c)^\top x - \tfrac12 \mu_c^\top S \mu_c$. For classes $c, c'$
+with $\pi_c > 0$ and $\pi_{c'} > 0$ and every $x \in \mathbb{R}^\iota$, the joint density of $c$ at
+$x$ is at most that of $c'$ if and only if $\delta_c(x) \le \delta_{c'}(x)$. -/
 theorem joint_le_joint_iff (hS : p.prec.PosDef) {c c' : C} (hc : 0 < p.prior.weights c)
     (hc' : 0 < p.prior.weights c') (x : ι → ℝ) :
     p.joint c x ≤ p.joint c' x ↔ p.discriminant c x ≤ p.discriminant c' x := by
   rw [joint_eq hS hc, joint_eq hS hc', mul_le_mul_iff_right₀ (gaussianDensity_pos hS.det_pos 0 x),
     exp_le_exp]
 
-/-- **Two classes**: with positive prior probabilities, the posterior of `true` is the logistic
-function of the affine function with weights `S (μ true - μ false)`. -/
+/-- **Two-class Gaussian discriminant analysis has a logistic posterior.** Consider Gaussian
+discriminant analysis on $\mathbb{R}^\iota$, for a finite index set $\iota$, with the two classes
+$\{\mathrm{true}, \mathrm{false}\}$, prior weights $\pi_{\mathrm{true}}, \pi_{\mathrm{false}} > 0$,
+class means $\mu_{\mathrm{true}}, \mu_{\mathrm{false}}$ and a shared precision matrix $S$ that is
+positive definite. Then for every $x$ the posterior probability of $\mathrm{true}$ is
+
+$$P(\mathrm{true} \mid x) = \sigma\Bigl(
+\bigl(S(\mu_{\mathrm{true}} - \mu_{\mathrm{false}})\bigr) \cdot x +
+\log\frac{\pi_{\mathrm{true}}}{\pi_{\mathrm{false}}} -
+\tfrac12\bigl(\mu_{\mathrm{true}}^\top S \mu_{\mathrm{true}} -
+\mu_{\mathrm{false}}^\top S \mu_{\mathrm{false}}\bigr) \Bigr),$$
+
+where $\sigma(z) = 1 / (1 + e^{-z})$ is the logistic function. -/
 theorem posterior_true_eq_sigmoid {q : Params Bool ι} (hS : q.prec.PosDef)
     (hprior : ∀ c, 0 < q.prior.weights c) (x : ι → ℝ) :
     q.posterior x true = sigmoid ((q.prec *ᵥ (q.mean true - q.mean false)) ⬝ᵥ x +
@@ -283,23 +327,35 @@ namespace Params
 
 variable {C : Type*} [Fintype C] [DecidableEq C] {m : ℕ} (y : Fin m → C) (x : Fin m → ι → ℝ)
 
-/-- The likelihood of labelled data `(y k, x k)`. -/
+/-- **Likelihood in Gaussian discriminant analysis.** Consider a Gaussian discriminant model on
+$\mathbb{R}^\iota$, for a finite index set $\iota$, with a finite set of classes, a prior on
+classes, class means, and a shared precision matrix $S$. Let $(y_k, x_k)_{k < m}$ be labelled data.
+The likelihood of the data is the product over examples of the joint score
+$\pi_{y_k}\, g_S(x_k; \mu_{y_k})$, where $g_S(x; \mu)$ is [the Gaussian density
+formula](gaussian-density.md) with mean $\mu$ and $S^{-1}$ in place of the covariance. It is the
+likelihood of a Gaussian model only when $S$ is positive definite. -/
 noncomputable def likelihood (p : Params C ι) : ℝ :=
   ∏ k, p.joint (y k) (x k)
 
-/-- The examples of class `c`. -/
+/-- **Members of a class in the data.** Given labels $y_k$ for $k < m$, the members of class $c$ are
+the indices $k < m$ with $y_k = c$. -/
 def members (c : C) : Finset (Fin m) :=
   univ.filter fun k => y k = c
 
-/-- The class sample means: Mathlib's `Finset.centerMass` of the examples of the class with unit
-weights, `(1 / |members y c|) ∑ x k`; it is `0` for a class without examples, by Lean's convention
-`0⁻¹ = 0`. -/
+/-- **Class sample means.** Let $(y_k, x_k)_{k < m}$ be labelled data with features
+$x_k \in \mathbb{R}^\iota$. The sample mean of class $c$ is the average
+$\frac{1}{|\{k : y_k = c\}|} \sum_{k : y_k = c} x_k$ of its examples, and $0$ for a class without
+examples. -/
 noncomputable def mleMean (c : C) : ι → ℝ :=
   (members y c).centerMass (fun _ => (1 : ℝ)) x
 
-/-- Estimates of the prior and means for a given precision matrix `S`: the class frequencies and
-the class sample means. When `S` is positive definite they maximize the likelihood
-(`likelihood_le_mle`). -/
+/-- **Maximum likelihood parameters of Gaussian discriminant analysis.** Let $(y_k, x_k)_{k < m}$ be
+labelled data, with labels in a finite nonempty set of classes and features
+$x_k \in \mathbb{R}^\iota$ for a finite index set $\iota$. For a given matrix $S$, the estimate
+takes as prior the class frequencies (the uniform distribution when there are no examples), as means
+the [class sample means](mle-mean.md), and $S$ unchanged as the precision matrix.
+
+For its optimality, see [Maximum likelihood estimation](likelihood-le-mle.md). -/
 noncomputable def mle [Nonempty C] (S : Matrix ι ι ℝ) : Params C ι where
   prior := Categorical.mle (NaiveBayes.classCount y)
   mean := mleMean y x
@@ -370,9 +426,11 @@ namespace Params
 
 variable {C : Type*} [Fintype C] [DecidableEq C] {m : ℕ} (y : Fin m → C) (x : Fin m → ι → ℝ)
 
-/-- The pooled scatter matrix of the residuals `x k - μ (y k)` about the class means `μ`:
-MathlibExt's `weightedScatter` of the residuals with unit weights about `0`, that is
-`(m : ℝ)⁻¹ ∑ (x k - μ (y k)) (x k - μ (y k))ᵀ` (`scatter_eq`); the zero matrix for `m = 0`. -/
+/-- **Within-class scatter matrix.** Let $(y_k, x_k)_{k < m}$ be labelled data with features
+$x_k \in \mathbb{R}^\iota$, for a finite index set $\iota$, and let $\mu_c \in \mathbb{R}^\iota$ for
+each label $c$. The pooled scatter matrix of the residuals about $\mu$ is
+$\frac{1}{m} \sum_k (x_k - \mu_{y_k})(x_k - \mu_{y_k})^{\mathsf{T}}$, and the zero matrix when
+$m = 0$. -/
 noncomputable def scatter (μ : C → ι → ℝ) : Matrix ι ι ℝ :=
   MetaMathlibExt.weightedScatter (fun _ => (1 : ℝ)) (fun k => WithLp.toLp 2 (x k - μ (y k))) 0
 
@@ -387,16 +445,25 @@ theorem scatter_transpose (μ : C → ι → ℝ) : (scatter y x μ)ᵀ = scatte
 
 omit [DecidableEq ι] [Fintype C] [DecidableEq C] in
 open scoped RealInnerProductSpace in
-/-- The pooled scatter matrix is positive definite when the residuals are not all in an affine
-hyperplane (`MetaMathlibExt.weightedScatter_posDef`). -/
+/-- **Positive definiteness of the scatter matrix.** Let $x_0, \dots, x_{m-1}$ be vectors in
+$\mathbb{R}^\iota$, for a finite index set $\iota$, with labels $y_k$, and let
+$\mu_c \in \mathbb{R}^\iota$ be a given center for each label $c$. The pooled scatter matrix of the
+residuals $x_k - \mu_{y_k}$ is positive definite when these residuals do not all lie in one affine
+hyperplane. -/
 theorem posDef_scatter (μ : C → ι → ℝ)
     (hspan : ∀ v : EuclideanSpace ℝ ι, v ≠ 0 →
       ∃ i j, ⟪v, WithLp.toLp 2 (x i - μ (y i))⟫ ≠ ⟪v, WithLp.toLp 2 (x j - μ (y j))⟫) :
     (scatter y x μ).PosDef :=
   MetaMathlibExt.weightedScatter_posDef (fun _ => one_pos) hspan 0
 
-/-- The covariance estimate: the scatter matrix about the class sample means. When it is positive
-definite it is the maximum likelihood covariance (`likelihood_le_mle_mleCov`). -/
+/-- **Pooled covariance estimate.** Let $(y_k, x_k)_{k < m}$ be labelled data, with labels in a
+finite set of classes and features $x_k \in \mathbb{R}^\iota$ for a finite index set $\iota$. The
+pooled covariance estimate is $m^{-1}$ times the sum of the residual outer products
+$(x_k - \bar{x}_{y_k})(x_k - \bar{x}_{y_k})^{\mathsf{T}}$ about the [class sample
+means](mle-mean.md) $\bar{x}_c$, and the zero matrix when $m = 0$.
+
+For its optimality, see [Maximum likelihood estimation of Gaussian discriminant
+analysis](likelihood-le-mle-mle-cov.md). -/
 noncomputable def mleCov : Matrix ι ι ℝ :=
   scatter y x (mleMean y x)
 
@@ -424,9 +491,10 @@ private theorem sum_quad_eq_trace (hm : 0 < m) (S : Matrix ι ι ℝ) (μ : C �
   exact sum_congr rfl fun k _ => quad_eq_trace S _
 
 omit [Fintype C] [DecidableEq C] in
-/-- **Maximum likelihood covariance**: for a fixed prior and fixed means, if the scatter matrix of
-the residuals is positive definite, its inverse maximizes the likelihood over positive definite
-precision matrices, that is, the scatter matrix is the maximum likelihood covariance. -/
+/-- **Maximum likelihood covariance**: for a fixed prior and fixed means, if the residual scatter
+matrix, $m^{-1}$ times the sum of the outer products of the residuals about the fixed means, is
+positive definite, its inverse maximizes the likelihood over positive definite precision matrices,
+that is, the scatter matrix is the maximum likelihood covariance. -/
 theorem likelihood_le_scatter_inv {p : Params C ι} (hS : p.prec.PosDef)
     (hT : (scatter y x p.mean).PosDef) :
     likelihood y x p ≤ likelihood y x ⟨p.prior, p.mean, (scatter y x p.mean)⁻¹⟩ := by
@@ -438,17 +506,19 @@ theorem likelihood_le_scatter_inv {p : Params C ι} (hS : p.prec.PosDef)
   rw [sum_quad_eq_trace y x hm, sum_quad_eq_trace y x hm]
   exact normConst_pow_mul_exp_le hS hT m
 
-/-- **Maximum likelihood estimation of Gaussian discriminant analysis**: if the scatter matrix
-about the class sample means is positive definite, the class frequencies, the class sample means
-and that scatter matrix (as covariance) maximize the likelihood over all priors, means and
-positive definite precision matrices. -/
+/-- **Maximum likelihood estimation of Gaussian discriminant analysis**: if the [covariance
+estimate](mle-cov.md), $m^{-1}$ times the sum of the residual outer products about the class sample
+means, is positive definite, the class frequencies, the class sample means and that matrix (as
+covariance) maximize the likelihood over all priors, means and positive definite precision matrices.
+-/
 theorem likelihood_le_mle_mleCov [Nonempty C] {p : Params C ι} (hS : p.prec.PosDef)
     (hT : (mleCov y x).PosDef) :
     likelihood y x p ≤ likelihood y x (mle y x (mleCov y x)⁻¹) :=
   (likelihood_le_mle y x hS).trans (likelihood_le_scatter_inv y x (p := mle y x p.prec) hS hT)
 
 omit [Fintype C] in
-/-- The estimated precision matrix is positive definite when the scatter matrix is. -/
+/-- **Inverse of a positive-definite covariance estimate.** The estimated precision matrix is
+positive definite when the scatter matrix is. -/
 theorem posDef_mleCov_inv (hT : (mleCov y x).PosDef) : ((mleCov y x)⁻¹).PosDef :=
   hT.inv
 

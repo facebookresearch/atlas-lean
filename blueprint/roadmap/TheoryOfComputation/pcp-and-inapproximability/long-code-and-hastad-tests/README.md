@@ -1,6 +1,8 @@
 # The Long Code and Håstad's Optimal Inapproximability
 
 - [A constant-gap linear-equations problem over GF(2) is NP-hard](gap-linear-equations-over-gf2-np-hard.md)
+- [A folded table commutes with Boolean complementation](is-folded.md)
+- [A long-code specification pairs coordinate tables with their folding and distance laws](long-code-folded-specification.md)
 - [Long code and folded tables](long-code-and-folded-tables.md)
 - [Three-variable XOR constraints](xor-constraint.md)
 - [Satisfaction of an XOR constraint](xor-constraint-sat.md)
