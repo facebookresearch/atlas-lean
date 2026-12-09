@@ -12,26 +12,6 @@ $$\mathrm{ISR}(t)=\sum_{n=1}^{N}J_n(t^-)\,\delta_{\text{fire},n}(t),$$
 
 with $\delta_{\text{fire},n}$ a unit impulse at each firing time of unit $n$.
 
-## Remarks
-
-Background from the source, not part of the definition.
-
-If $G(t)\to G_b>0$, then
-
-$$D_n(t)\to\frac{\rho_n}{k_n}\,\frac{G_b^{\gamma_n}}{G_b^{\gamma_n}+\Gamma_n^{\gamma_n}}+\bar D_n .$$
-
-## Context
-
-The model reproduces, by simulation, biphasic secretion in the perfused pancreas, ultradian and high-frequency oscillations and intravenous glucose tolerance tests when coupled to glucose and insulin kinetics; these are numerical findings. The source notes (Remark 1) that a basal packet $\bar D_n>0$ is needed to reproduce a first-phase peak when stimulation starts from zero glucose.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page covers only part of the source's model. It defines the units' response to a given glycemia; the positivity and continuity of $G$ and its definition on $[-\tau,\infty)$ are taken here, and initial values of $B_n$, $J_n$ and $D_n$ are not part of the definition. The source does not specify its firing rule when firing times are not isolated, and this page excludes such trajectories. This page is a definition. The source writes the jumps and releases as terms $(R_n-B_n)\,\delta\chi(\{G(t)<B_n(t)\})$ and $-J_n\,\delta\chi(\{G(t)<B_n(t)\})$, with $\chi$ a characteristic function and $\delta$ a Dirac term, and explains that this notation means that the unit fires whenever glycemia equals or exceeds its threshold, the threshold jumping to $R_n$ and the packet being emptied; the impulsive formulation above is that stated meaning, and the source does not give a measure-theoretic definition of the notation. The limit of $D_n$ is the source's Eq (3). The potentiation term is a [Hill response](../../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md) of $G(t-\tau)>0$ written out here.
