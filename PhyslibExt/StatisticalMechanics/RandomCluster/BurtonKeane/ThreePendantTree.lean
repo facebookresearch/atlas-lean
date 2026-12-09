@@ -51,34 +51,26 @@ namespace StatMech.Percolation
 private lemma tpt_degree_pos_of_connected {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
     {x y : V} (hxy : x ≠ y) : 1 ≤ G.degree x := by
-  have hr := hG.preconnected x y
-  have hex : ∃ z, G.Adj x z := by
-    obtain ⟨w⟩ := hr
-    cases w with
-    | nil => exact absurd rfl hxy
-    | cons h _ => exact ⟨_, h⟩
-  rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, G.degree_pos_iff_exists_adj]
-  exact hex
+  exact Nat.succ_le_of_lt ((hG.preconnected x y).degree_pos_left hxy)
 
 private lemma tpt_degree_pos_of_reachable_ne {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {x y : V}
     (hr : G.Reachable x y) (hxy : x ≠ y) : 1 ≤ G.degree x := by
-  have hex : ∃ z, G.Adj x z := by
-    obtain ⟨w⟩ := hr
-    cases w with
-    | nil => exact absurd rfl hxy
-    | cons h _ => exact ⟨_, h⟩
-  rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, G.degree_pos_iff_exists_adj]
-  exact hex
+  exact Nat.succ_le_of_lt (hr.degree_pos_left hxy)
 
 private lemma tpt_degree_mono {V : Type*} [Fintype V]
     {F G : SimpleGraph V} [DecidableRel F.Adj] [DecidableRel G.Adj]
     (hFG : F ≤ G) (x : V) : F.degree x ≤ G.degree x := by
-  rw [← F.card_neighborFinset_eq_degree, ← G.card_neighborFinset_eq_degree]
-  apply Finset.card_le_card
-  intro y hy
-  rw [SimpleGraph.mem_neighborFinset] at hy ⊢
-  exact hFG hy
+  exact SimpleGraph.degree_le_of_le (v := x) hFG
+
+/-- Let `H ≤ G` be simple graphs on a finite vertex type, both with decidable adjacency.
+If `G.degree x = 1` and `x` reaches some vertex `y ≠ x` in `H`, then `H.degree x = 1`. -/
+private lemma tpt_degree_eq_one_of_le {V : Type*} [Fintype V]
+    {H G : SimpleGraph V} [DecidableRel H.Adj] [DecidableRel G.Adj]
+    (hHG : H ≤ G) {x y : V} (hr : H.Reachable x y) (hxy : x ≠ y)
+    (hdeg : G.degree x = 1) : H.degree x = 1 :=
+  le_antisymm ((tpt_degree_mono hHG x).trans_eq hdeg)
+    (tpt_degree_pos_of_reachable_ne H hr hxy)
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -103,19 +95,9 @@ lemma three_pendant_vertices_have_tripod {V : Type*} [Fintype V] [DecidableEq V]
   let : DecidableRel S.Adj := Classical.decRel _
   have hpSdeg : ∀ i, S.degree (p i) = 1 := by
     intro i
-    have hj : ∃ j : Fin 3, i ≠ j := by
-      fin_cases i
-      · exact ⟨1, by decide⟩
-      · exact ⟨0, by decide⟩
-      · exact ⟨0, by decide⟩
-    obtain ⟨j, hij⟩ := hj
-    have hpne : p i ≠ p j := fun h => hij (hpinj h)
-    have hlo : 1 ≤ S.degree (p i) :=
-      tpt_degree_pos_of_connected S hStree.connected hpne
-    have hhi : S.degree (p i) ≤ 1 := by
-      rw [← hpdeg i]
-      exact tpt_degree_mono hSG (p i)
-    omega
+    obtain ⟨j, hji⟩ := exists_ne i
+    exact tpt_degree_eq_one_of_le hSG (hStree.connected.preconnected (p i) (p j))
+      (hpinj.ne hji.symm) (hpdeg i)
   let B : V → Prop := fun v => ∃ i, p i = v
   let : DecidablePred B := Classical.decPred _
   obtain ⟨F, hFdec, hFS, hFac, hFleaf, hFpres⟩ :=
@@ -127,18 +109,8 @@ lemma three_pendant_vertices_have_tripod {V : Type*} [Fintype V] [DecidableEq V]
     exact hStree.connected.preconnected _ _
   have hpFdeg : ∀ i, F.degree (p i) = 1 := by
     intro i
-    obtain ⟨j, hij⟩ : ∃ j : Fin 3, i ≠ j := by
-      fin_cases i
-      · exact ⟨1, by decide⟩
-      · exact ⟨0, by decide⟩
-      · exact ⟨0, by decide⟩
-    have hpne : p i ≠ p j := fun h => hij (hpinj h)
-    have hlo : 1 ≤ F.degree (p i) :=
-      tpt_degree_pos_of_reachable_ne F (hpFreach i j) hpne
-    have hhi : F.degree (p i) ≤ 1 := by
-      rw [← hpSdeg i]
-      exact tpt_degree_mono hFS (p i)
-    omega
+    obtain ⟨j, hji⟩ := exists_ne i
+    exact tpt_degree_eq_one_of_le hFS (hpFreach i j) (hpinj.ne hji.symm) (hpSdeg i)
   let C : Set V := {v | F.Reachable (p 0) v}
   let T : SimpleGraph C := F.induce C
   have hpC : ∀ i, p i ∈ C := fun i => hpFreach 0 i

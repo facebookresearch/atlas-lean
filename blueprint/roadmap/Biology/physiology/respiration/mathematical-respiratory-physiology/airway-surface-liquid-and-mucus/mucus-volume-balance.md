@@ -16,10 +16,7 @@ Let `δ(i) = R_A(i) − R_μ(i)` be the mucus thickness and `R_E(i) ≥ R_A(i)` 
 and write `c(i) = 2δ(i)(R_E(i) − R_A(i)) + δ(i)²`. Then the thin-layer balance of Equation (2),
 `4π R_E(i+1) δ(i+1) v(i+1) − 2π R_E(i) δ(i) v(i) − E(i) + B(i)`, equals
 `2π v(i+1) c(i+1) − π v(i) c(i)` exactly, and its absolute value is at most
-`2π |v(i+1)| c(i+1) + π |v(i)| c(i)`; each `c` vanishes to second order as the layers thin.
-The source approximates Equation (1) by Equation (2) when the layers are thin compared with
-`R_E`; exact annular-area identifications are not used, as they would force the mid-layer
-radius `R_E = (R_A + R_μ)/2 < R_A`, contrary to `R_A ≤ R_E`.
+`2π |v(i+1)| c(i+1) + π |v(i)| c(i)`. The exact error identity and bound are derived here.
 
 ## Sources
 

@@ -113,8 +113,13 @@ namespace BayesNet
 
 variable (b : BayesNet α n) (L : Finset (Fin n))
 
-/-- A directed path of length ≥ 1 from `u` to `w` whose internal vertices
-are latent (Evans APTS Def 15.1). -/
+/-- **Latent paths.** For a Bayesian network $b$ on the nodes $0, \dots, n - 1$ and a set $L$ of
+latent nodes, a latent path from $u$ to $w$ is a directed path of length $\ge 1$ from $u$ to $w$ in
+the graph of $b$ whose internal vertices all lie in $L$.
+
+Source: R. J. Evans, Causal Inference, APTS lecture notes,
+https://www.stats.ox.ac.uk/~evans/APTS/fp.html, Chapter 15, Definition 15.1 (the directed edges of
+the latent projection). -/
 def LatentPath (u w : Fin n) : Prop :=
   ∃ m, Relation.ReflTransGen (fun x y => b.Edge x y ∧ y ∈ L) u m ∧ b.Edge m w
 
@@ -132,7 +137,9 @@ theorem latentPath_of_edge_direct (l j : Fin n) (h : b.Edge l j) :
   ⟨l, Relation.ReflTransGen.refl, h⟩
 
 
-/-- Latent paths extend backward along latent edges. -/
+/-- **Latent paths extend backward along latent edges.** In the graph of a Bayesian network $b$ with
+a set $L$ of latent nodes, if $l' \to l$ is an edge with $l \in L$ and there is a latent path from
+$l$ to $u$, then there is a latent path from $l'$ to $u$. -/
 theorem latentPath_of_edge_latentPath (l' l u : Fin n) (h : b.Edge l' l) (hl : l ∈ L)
     (hpath : b.LatentPath L l u) : b.LatentPath L l' u := by
   obtain ⟨m, hseg, hedge⟩ := hpath
@@ -151,9 +158,15 @@ theorem transGen_latentPath_lt {a c : {v : Fin n // v ∉ L}}
   | single h => exact LatentPath.lt b L h
   | tail _ h ih => exact lt_trans ih (LatentPath.lt b L h)
 
-/-- The latent projection onto the observed nodes `{v // v ∉ L}`:
-directed edges for latent paths, bidirected edges for latent common
-causes (Evans APTS Def 15.1). -/
+/-- **Latent projection.** For a Bayesian network on nodes $0, \dots, n-1$ and a set $L$ of latent
+nodes, the latent projection is the acyclic directed mixed graph on the observed nodes (those not in
+$L$) with a directed edge $i \to j$ when the network has a directed path from $i$ to $j$ whose
+interior nodes all lie in $L$, and a bidirected edge $i \leftrightarrow j$ when $i \neq j$ and some
+latent node $t \in L$ has a directed path to $i$ and a directed path to $j$, each with all interior
+nodes in $L$.
+
+Source: R. J. Evans, Causal Inference, APTS lecture notes,
+https://www.stats.ox.ac.uk/~evans/APTS/fp.html, Chapter 15, Definition 15.1. -/
 def latentProjection : ADMG {v : Fin n // v ∉ L} where
   dir v w := b.LatentPath L v w
   bidir :=
@@ -177,7 +190,10 @@ theorem latentProjection_bidir_adj_iff (u w : {v : Fin n // v ∉ L}) :
   Iff.rfl
 
 
-/-- Directed projection edges are latent paths. -/
+/-- **Directed edges of the latent projection.** For a Bayesian network $b$ on the nodes
+$0, \dots, n - 1$ and a set $L$ of latent nodes, the latent projection onto the observed nodes has a
+directed edge $u \to w$ if and only if the graph of $b$ has a directed path of length at least $1$
+from $u$ to $w$ whose internal vertices all lie in $L$. -/
 theorem latentProjection_dir_iff (u w : {v : Fin n // v ∉ L}) :
     (b.latentProjection L).dir u w ↔ b.LatentPath L (u : Fin n) (w : Fin n) :=
   Iff.rfl

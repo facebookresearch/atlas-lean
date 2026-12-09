@@ -43,14 +43,14 @@ open TensorProduct
 
 namespace Algebra
 
-/-- The number of algebra maps from a finite algebra over a local ring to
-an arbitrary target field is bounded by the dimension of the special fibre.
+/-- **Bounding algebra maps by the special fiber.** Let `R` be a commutative local ring with residue
+field `κ`, let `B` be a commutative `R`-algebra that is finitely generated as an `R`-module, and let
+`Ω` be any field with an `R`-algebra structure. Then there are only finitely many `R`-algebra
+homomorphisms `B → Ω`, and their number is at most the dimension of the special fiber `κ ⊗_R B` over
+`κ`.
 
 No flatness hypothesis on the algebra and no algebraic closedness
-hypothesis on the target field are assumed: maps to the target are
-identified with maps out of the base change to the target, where they are
-linearly independent as linear maps, and the base change to the target is
-spanned by the images of a basis of the special fibre. -/
+hypothesis on the target field are assumed. -/
 public theorem card_algHom_le_finrank_residueField_tensorProduct
     (R : Type*) [CommRing R] [IsLocalRing R]
     (B : Type*) [CommRing B] [Algebra R B] [Module.Finite R B]
@@ -59,6 +59,9 @@ public theorem card_algHom_le_finrank_residueField_tensorProduct
       Nat.card (B →ₐ[R] Ω) ≤
         Module.finrank (IsLocalRing.ResidueField R)
           (TensorProduct R (IsLocalRing.ResidueField R) B) := by
+  -- Maps to the target are identified with maps out of the base change to the target, where they
+  -- are linearly independent as linear maps, and the base change to the target is spanned by the
+  -- images of chosen lifts in `B` of a basis of the special fibre.
   classical
   set κ := IsLocalRing.ResidueField R with hκ
   set d := Module.finrank κ (TensorProduct R κ B) with hd
