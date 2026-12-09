@@ -3330,6 +3330,32 @@ class StatementRetirement(Vault):
         self.assertEqual((status, errors), (0, ""))
         self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
 
+    def test_a_final_replacement_moves_out_only_after_the_retirement_that_freed_the_address(self) -> None:
+        # 20 is retired at g/node for 21, 21 at g/node-a for 24; 24 lives at g/node, then moves to g/moved.
+        g = self.g
+        self.remove(f"{g}/node-a.md")
+        self.leaf(f"{g}/moved.md", 24, facts=None)
+        first = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(21)}
+        second = {"statement": af(21), "page": f"{g}/node-a", "replaced_by": af(24)}
+        move = {"page": f"{g}/node", "to": f"{g}/moved", "article_id": af(24)}
+        self.assertEqual(self.check(first, second, move)[:2], (0, ""))
+        status, errors, _ = self.check(move, first, second)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it", errors)
+
+    def test_replacements_that_go_round_leave_no_final_replacement_to_move_out(self) -> None:
+        # 20 is retired at g/node for 21 and 21 at g/node-a for 20: the replacements go round, so the node has no
+        # final replacement, and a page move out of g/node is refused besides the round, whatever article moves.
+        g = self.g
+        self.remove(f"{g}/node-a.md")
+        first = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(21)}
+        back = {"statement": af(21), "page": f"{g}/node-a", "replaced_by": af(20)}
+        move = {"page": f"{g}/node", "to": f"{g}/node-b", "article_id": af(22)}
+        status, errors, made = self.check(first, back, move)
+        self.assertEqual((status, made), (1, None), errors)
+        self.assertIn(f"the replacements of {af(20)} go round", errors)
+        self.assertIn(f"{g}/node is the last address of the retired statement {af(20)} and moved", errors)
+
 
 class Fragments(Vault):
     """The move ledger as its frozen file and one fragment per change (docs/cards.md#move-ledger): read as one logical
@@ -3760,6 +3786,38 @@ class Fragments(Vault):
         self.assertEqual(status, 1)
         self.assertIn(reason, errors)
         self.assertIn(reason, self.strict(base))
+
+    def test_a_final_replacement_moves_out_of_an_address_retired_in_the_base(self) -> None:
+        # A published change retired p (20) in place for a new statement at g/p (25); this change moves 25 out of g/p
+        # to g/moved, in a new fragment. The required step (moves --base) and the card check both pass it; a move of
+        # another article out of g/p stays refused.
+        g = self.g
+        self.branch("first", self.base)
+        self.remove(f"{g}/p.md")
+        self.leaf(f"{g}/p.md", 25, facts=None)
+        self.fragment("20260101T000000Z-retire-p.jsonl",
+                      {"statement": af(20), "page": f"{g}/p", "replaced_by": af(25)})
+        self.commit("retire p in place")
+        published = self.merge("main", "first")
+        at_published = copy.deepcopy(self.rows)
+        self.branch("pr", published, at_published)
+        self.relocate(f"{g}/p.md", f"{g}/moved.md")
+        self.fragment("20260102T000000Z-move-out.jsonl", {"page": f"{g}/p", "to": f"{g}/moved", "article_id": af(25)})
+        self.commit("move the replacement out")
+        self.merge("main", "pr")
+        base = self.git("rev-parse", "HEAD^1").strip()
+        self.assertEqual(base, published)
+        self.assertEqual(self.moves("--base", base), (0, ""))
+        self.assertEqual(self.strict(base), [])
+        self.git("checkout", "-q", "-B", "other", published)
+        self.rows = copy.deepcopy(at_published)
+        self.relocate(f"{g}/q.md", f"{g}/elsewhere.md")
+        self.fragment("20260102T000000Z-move-out.jsonl",
+                      {"page": f"{g}/p", "to": f"{g}/elsewhere", "article_id": af(21)})
+        self.commit("move another article out")
+        status, errors = self.moves("--base", published)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{g}/p is the last address of the retired statement {af(20)} and moved", errors)
 
     def test_an_article_moves_into_an_address_once(self) -> None:
         # The base's frozen file moves p (20) from older to p. A later fragment moves it into p again, from second-old,
