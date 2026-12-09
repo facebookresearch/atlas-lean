@@ -17,11 +17,9 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 # Occupation kets and ladder maps on the finite-particle domain
 
 For a nonempty finite label type, occupations are unrestricted natural-valued functions.
-Finite complex superpositions carry the conjugate-first coordinate inner product. The private
-`MathlibExt.Physics.coordinateMap`, `MathlibExt.Physics.coordinateMap_inner`,
-`MathlibExt.Physics.occupationCore`, and `MathlibExt.Physics.coordinateMap_dense` construct its
-isometric dense inclusion into ℓ².
-These declarations belong to the namespace `MathlibExt.Physics`.
+Finite complex superpositions carry the conjugate-first coordinate inner product. Private helpers
+of this module construct its isometric dense inclusion into ℓ²: the coordinate map, its
+inner-product identity, the inner-product core and the density of the image.
 
 ## Main results
 
