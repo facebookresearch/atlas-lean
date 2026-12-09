@@ -93,10 +93,11 @@ For every natural `n > n₀`, there is a sentence `φ` of exactly binary length 
 deterministic case: the computation still has a next step after `k` steps. In the
 nondeterministic case, `NdNeedsMoreThan M φ k` holds: `φ` is true and no accepting computation
 halts at any step `j ≤ k`, so its shortest accepting computation exceeds `k`.
+The cited result motivates this formulation; no comparison of encodings is asserted.
 Source: M. J. Fischer and M. O. Rabin, "Super-exponential complexity of Presburger
-arithmetic", MIT Project MAC Technical Memorandum 43, 1974, also in Complexity of Computation,
-SIAM-AMS Proceedings 7:27–41, 1974, abstract and Section 1, Theorem 3;
-transcription at https://en.wikisource.org/wiki/Index:Super-exponential_Complexity_of_Presburger_Arithmetic_by_Fischer_and_Rabin_(1974)_-_MIT-LCS-TM-043.pdf -/
+arithmetic", Complexity of Computation, SIAM-AMS Proceedings 7:27–41, 1974; reprinted in
+B. F. Caviness et al. (eds.), Quantifier Elimination and Cylindrical Algebraic Decomposition,
+Springer, Vienna, 1998, pp. 122–135, doi:10.1007/978-3-7091-9459-1_5 (abstract). -/
 public theorem_wanted fischer_rabin_real_addition : ∃ d : ℝ, 0 < d ∧
     (∀ M : FRDetTM, DetDecides M → ∃ n₀ : ℕ, ∀ n > n₀, ∃ φ : RALang.Sentence,
       sentenceLength φ = n ∧ ∃ k : ℕ,
