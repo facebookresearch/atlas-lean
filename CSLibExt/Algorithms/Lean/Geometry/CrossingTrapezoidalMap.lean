@@ -46,7 +46,11 @@ Source: derived here from `segmentSweepEvents`. -/
 def events (S : Finset Seg) : Set Pt :=
   {p | ∃ e : Fin (Fintype.card (↥S)) ≃ ↥S, p ∈ segmentSweepEvents (fun i => (e i).val)}
 
--- Membership is independent of the enumeration used for the indexed sweep.
+/-- **Event membership.** For a finite set `S` of segments, `p ∈ events S` if and only if `p`
+is an endpoint of a segment in `S` or belongs to the closed segments of two distinct members
+of `S`.
+
+Source: derived here. -/
 theorem mem_events_iff {S : Finset Seg} {p : Pt} :
     p ∈ events S ↔ (∃ s ∈ S, p = s.1 ∨ p = s.2) ∨
       ∃ s ∈ S, ∃ t ∈ S, s ≠ t ∧ p ∈ seg[s] ∧ p ∈ seg[t] := by
@@ -67,6 +71,9 @@ theorem mem_events_iff {S : Finset Seg} {p : Pt} :
       · simpa using hp
       · simpa using hq
 
+/-- **Events of the empty arrangement.** The empty set of segments has no events: `events ∅ = ∅`.
+
+Source: derived here. -/
 @[simp] theorem events_empty : events (∅ : Finset Seg) = ∅ := by
   ext p
   simp [mem_events_iff]
@@ -76,16 +83,41 @@ strictly to the left of its end. Two distinct segments meet at most once; any me
 an endpoint of both or has abscissa strictly between the endpoint abscissas of each. No three
 distinct segments share a point, and distinct events have distinct abscissas.
 
-Source: derived here; these are the hypotheses used for the unit-square model. -/
+Source: ETH Zürich, *Computational Geometry* (autumn 2013), §10.1, assumes the unit square,
+nonvertical segments, the stated types of pairwise intersection, no triple intersection, and
+distinct abscissas for distinct events. Storing endpoints from left to right is local. -/
 structure InGeneralPosition (S : Finset Seg) : Prop where
+  /-- **Endpoint order.** Each segment in `S` starts strictly to the left of its end.
+
+  Source: derived here. -/
   ordered : ∀ s ∈ S, s.1.1 < s.2.1
+  /-- **Containment.** Every closed segment in `S` is contained in the closed unit square.
+
+  Source: derived here. -/
   inside : ∀ s ∈ S, seg[s] ⊆ Icc 0 1 ×ˢ Icc 0 1
+  /-- **Unique meeting point.** The intersection of two distinct segments of `S`
+  contains at most one point.
+
+  Source: derived here. -/
   uniqueMeet : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → (seg[s] ∩ seg[t]).Subsingleton
+  /-- **Types of meeting point.** If a point lies on two distinct segments of `S`,
+  it is an endpoint of both or its abscissa lies strictly between the endpoint abscissas
+  of each segment.
+
+  Source: derived here. -/
   meetKind : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ∀ p ∈ seg[s] ∩ seg[t],
     ((p = s.1 ∨ p = s.2) ∧ (p = t.1 ∨ p = t.2)) ∨
     (s.1.1 < p.1 ∧ p.1 < s.2.1 ∧ t.1.1 < p.1 ∧ p.1 < t.2.1)
+  /-- **No triple intersection.** The intersection of any three pairwise distinct
+  segments of `S` is empty.
+
+  Source: derived here. -/
   noTriple : ∀ s ∈ S, ∀ t ∈ S, ∀ u ∈ S, s ≠ t → s ≠ u → t ≠ u →
     seg[s] ∩ seg[t] ∩ seg[u] = ∅
+  /-- **Distinct event abscissas.** Two members of `events S` with the same first
+  coordinate are equal.
+
+  Source: derived here. -/
   distinctX : (events S).InjOn Prod.fst
 
 /-- **Vertical extension from a point.** A point $p$ belongs to the extension from $e$ exactly
@@ -135,8 +167,17 @@ and faces. The record imposes no incidence, openness or shape conditions on thes
 
 Source: derived here as a record of point sets. -/
 structure Cells where
+  /-- **Vertex data.** The set of planar points recorded as vertices.
+
+  Source: derived here. -/
   vertices : Set Pt
+  /-- **Edge data.** The family of sets of planar points recorded as edges.
+
+  Source: derived here. -/
   edges : Set (Set Pt)
+  /-- **Face data.** The family of sets of planar points recorded as faces.
+
+  Source: derived here. -/
   faces : Set (Set Pt)
 
 /-- **Trapezoidal map of possibly crossing segments.** Its vertex set $V$ is the union of
@@ -145,7 +186,9 @@ The edges are the connected components of the union of the box boundary, strokes
 after removing $V$. The faces are the connected components of `freeRegion S`. These sets are
 defined without assuming general position or a particular face shape.
 
-Source: ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 10, Definition 10.1, p. 100. -/
+Source: ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 10, Definition 10.1, p. 100.
+The source constructs the map under its general-position assumptions. Here the point-set
+formulas define `trapezoidalMap S` for any finite `S`; they assert no face-shape theorem. -/
 def trapezoidalMap (S : Finset Seg) : Cells :=
   let box : Set Pt := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1
   let boundary := box \ (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1)
