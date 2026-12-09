@@ -2,6 +2,10 @@
 
 Size-graded classes, ordinary and exponential generating functions, and construction rules for labelled and unlabelled objects. Marking variables record additional statistics such as the number of components.
 
+- [Ordinary symbolic method](ordinary-symbolic-method/README.md)
+
+- [Marked generating functions](marked-generating-functions/README.md)
+
 ## Related topics
 
 - [Formal power series](../../../../RingTheory/formal-power-series/README.md)

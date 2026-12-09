@@ -8,8 +8,6 @@ For a concept $C\in\mathrm{ALC}^{R}$, write $\mathcal F\models C$ if $C^{\mathca
 
 - [Concept](../../../alc-description-logic/concept.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
-- [A frame as a first-order structure](../../../standard-translation-of-modal-logic/frame-structure.md)
-- [Global validity in a Kripke model](../../../kripke-semantics/valid.md)
 
 ## Proof depends on
 
