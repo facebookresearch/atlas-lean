@@ -13,7 +13,7 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Strict encompassment tests
 
-Concrete strict-encompassment facts over a two-symbol test language
+Concrete strict-encompassment facts over a test language with two function symbols at each arity
 (`MathlibExtTest.Logic.StrictEncompassment.TestLang`), exercising transitivity,
 irreflexivity and well-foundedness of
 `MathlibExt.Logic.StrictEncompassmentWanted.strictEncompasses_transitive_irreflexive_wellFounded`
