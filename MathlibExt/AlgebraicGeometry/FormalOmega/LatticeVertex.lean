@@ -127,6 +127,14 @@ theorem eq_stdLattice_of_homothetic_of_le {L : Submodule R (Fin 2 → K)}
     exact IsLocalization.isInteger_mul hcinv (hu i)
   · rw [smul_smul, Units.mul_inv, one_smul]
 
+/-- A submodule `L ≤ R²` that contains `(1, 0)` but not `(0, 1)` is not homothetic to `R²`. -/
+private theorem not_homothetic_stdLattice_of_le {L : Submodule R (Fin 2 → K)}
+    (hle : L ≤ stdLattice R K) (he0 : (Pi.single 0 1 : Fin 2 → K) ∈ L)
+    (he1 : (Pi.single 1 1 : Fin 2 → K) ∉ L) : ¬ Homothetic (stdLattice R K) L := by
+  intro hhom
+  rw [eq_stdLattice_of_homothetic_of_le hhom hle he0 (Pi.single_eq_same 0 1)] at he1
+  exact he1 (single_one_mem_stdLattice R K 1)
+
 variable [IsFractionRing R K]
 
 /-- When `K` is the fraction field of `R`, the stabilizer of the standard vertex is `Kˣ · GL₂(R)`.
@@ -179,11 +187,9 @@ theorem latticeMap_diagSnd_lt_stdLattice {ϖ : R} (hϖ : Irreducible ϖ) :
 
 theorem not_homothetic_stdLattice_diagSnd {ϖ : R} (hϖ : Irreducible ϖ) :
     ¬ Homothetic (stdLattice R K)
-      (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K)) := by
-  intro hhom
-  exact latticeMap_diagSnd_ne_stdLattice hϖ
-    (eq_stdLattice_of_homothetic_of_le hhom (latticeMap_diagSnd_le_stdLattice hϖ.ne_zero)
-      (single_zero_one_mem_latticeMap_diagSnd _) (Pi.single_eq_same 0 1))
+      (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K)) :=
+  not_homothetic_stdLattice_of_le (latticeMap_diagSnd_le_stdLattice hϖ.ne_zero)
+    (single_zero_one_mem_latticeMap_diagSnd _) (single_one_one_notMem_latticeMap_diagSnd hϖ)
 
 /-- When `K` is the fraction field of `R` and `ϖ` is irreducible, `diag(1, ϖ)` moves the standard
 vertex. -/
@@ -237,30 +243,29 @@ theorem latticeMap_scalarGL_ne_latticeMap_diagSnd {ϖ : R} (hϖ : Irreducible ϖ
   rw [Pi.single_eq_same] at hweq
   exact hϖ.not_isUnit (isUnit_of_algebraMap_mul_eq_one hw hweq)
 
+/-- When `K` is the fraction field of `R` and `ϖ` is irreducible, `ϖ R²` is strictly contained in
+`diag(1, ϖ) R²`. -/
+private theorem latticeMap_scalarGL_lt_latticeMap_diagSnd {ϖ : R} (hϖ : Irreducible ϖ) :
+    latticeMap (scalarGL (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) <
+      latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) :=
+  lt_of_le_of_ne (latticeMap_scalarGL_le_latticeMap_diagSnd hϖ)
+    (latticeMap_scalarGL_ne_latticeMap_diagSnd hϖ)
+
 /-- When `K` is the fraction field of `R` and `ϖ` is irreducible, the lattices `R²` and
 `diag(1, ϖ) R²` are adjacent. -/
 theorem adjacentLattice_stdLattice_diagSnd {ϖ : R} (hϖ : Irreducible ϖ) :
     AdjacentLattice (stdLattice R K)
       (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K)) :=
-  ⟨ϖ, hϖ,
-    lt_of_le_of_ne (latticeMap_scalarGL_le_latticeMap_diagSnd hϖ)
-      (latticeMap_scalarGL_ne_latticeMap_diagSnd hϖ),
-    latticeMap_diagSnd_lt_stdLattice hϖ⟩
+  ⟨ϖ, hϖ, latticeMap_scalarGL_lt_latticeMap_diagSnd hϖ, latticeMap_diagSnd_lt_stdLattice hϖ⟩
 
 theorem adjacentLattice_diagSnd_diagSnd_sq {ϖ : R} (hϖ : Irreducible ϖ) :
     AdjacentLattice
       (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K))
       (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))
         (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K))) := by
-  have h₁ : latticeMap (scalarGL (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) <
-      latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) :=
-    lt_of_le_of_ne (latticeMap_scalarGL_le_latticeMap_diagSnd hϖ)
-      (latticeMap_scalarGL_ne_latticeMap_diagSnd hϖ)
-  have h₂ : latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K) <
-      stdLattice R K := latticeMap_diagSnd_lt_stdLattice hϖ
-  refine ⟨ϖ, hϖ, ?_, (latticeMap_lt_latticeMap_iff _).mpr h₂⟩
-  have h₃ := (latticeMap_lt_latticeMap_iff
-    (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))).mpr h₁
+  refine ⟨ϖ, hϖ, ?_, (latticeMap_lt_latticeMap_iff _).mpr (latticeMap_diagSnd_lt_stdLattice hϖ)⟩
+  have h₃ := (latticeMap_lt_latticeMap_iff (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))).mpr
+    (latticeMap_scalarGL_lt_latticeMap_diagSnd hϖ)
   rwa [← latticeMap_mul, ← scalarGL_mul_comm, latticeMap_mul] at h₃
 
 theorem latticeMap_diagSnd_sq_le_stdLattice {ϖ : R} (hϖ : Irreducible ϖ) :
@@ -274,29 +279,15 @@ theorem not_homothetic_stdLattice_diagSnd_sq {ϖ : R} (hϖ : Irreducible ϖ) :
     ¬ Homothetic (stdLattice R K)
       (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))
         (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K))) := by
-  intro hhom
-  have he0 : (Pi.single 0 1 : Fin 2 → K) ∈
-      latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))
-        (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K)) := by
-    have h5 := mulVec_mem_latticeMap (g := diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))
-      (single_zero_one_mem_latticeMap_diagSnd (R := R)
-        (unitOfNeZero (K := K) hϖ.ne_zero))
-    have h6 : ((diagSnd (unitOfNeZero (K := K) hϖ.ne_zero) :
-        Matrix.GeneralLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ
-        (Pi.single 0 1 : Fin 2 → K) = (Pi.single 0 1 : Fin 2 → K) := by
-      rw [diagSnd_mulVec]
-      funext i
-      fin_cases i <;> simp
-    rwa [h6] at h5
-  have heq := eq_stdLattice_of_homothetic_of_le hhom
-    (latticeMap_diagSnd_sq_le_stdLattice hϖ) he0 (Pi.single_eq_same 0 1)
-  have he1 : (Pi.single 1 1 : Fin 2 → K) ∈
-      latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero))
-        (latticeMap (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero)) (stdLattice R K)) := by
-    rw [heq]
-    exact single_one_mem_stdLattice R K 1
-  exact single_one_one_notMem_latticeMap_diagSnd hϖ
-    (latticeMap_mono _ (latticeMap_diagSnd_le_stdLattice hϖ.ne_zero) he1)
+  apply not_homothetic_stdLattice_of_le (latticeMap_diagSnd_sq_le_stdLattice hϖ)
+  · refine mem_latticeMap.mpr
+      ⟨(Pi.single 0 1 : Fin 2 → K), single_zero_one_mem_latticeMap_diagSnd _, ?_⟩
+    rw [diagSnd_mulVec]
+    funext i
+    fin_cases i <;> simp
+  · intro he1
+    exact single_one_one_notMem_latticeMap_diagSnd hϖ
+      (latticeMap_mono _ (latticeMap_diagSnd_le_stdLattice hϖ.ne_zero) he1)
 
 /-- When `K` is the fraction field of `R` and `ϖ` is irreducible, `diag(1, ϖ)²` moves the standard
 vertex. -/

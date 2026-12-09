@@ -1,26 +1,26 @@
 # Poisson snapshot theorem for birth–diffusion–death particles
 
-Particles are born at the points $0 > T_1 > T_2 > \dots$ of a stationary Poisson process of rate $\lambda$ on the negative half-line, at i.i.d. initial positions with density $f$ on an open domain $\Omega \subset \mathbb{R}^d$ with compact closure whose boundary points are all regular. Each particle then follows, independently and in nondimensional units, the diffusion
+Let $d \ge 1$, let $\Omega \subset \mathbb{R}^d$ be open with compact closure, and let $\lambda > 0$ and $\mu \ge 0$. Particles are born at the points $0 > T_1 > T_2 > \dots$ of a stationary Poisson process of rate $\lambda$ on the negative half-line, at i.i.d. initial positions $\xi_i$ with a probability density $f$ on $\Omega$ (or, in one dimension, at a point source, as below). Each particle then follows, independently and in nondimensional units, the diffusion
 
 $$ dX_i(t) = \alpha(X_i(t))\, dt + \sqrt{2}\, dB_i(t), \qquad t > T_i, \qquad X_i(T_i) = \xi_i , $$
 
-with generator $\mathcal{L}h = \alpha\cdot\nabla h + \Delta h$, switches from active to inactive at rate $\mu$ (degradation), and is lost forever when it first exits $\Omega$. Let $N(A)$ count the particles that are still active and inside $\Omega$ at the snapshot time $0$ and lie in $A \subseteq \Omega$.
+where the drift $\alpha$ is measurable, the $B_i$ are standard $d$-dimensional Brownian motions, and the diffusion is a weak solution with continuous paths from every starting point. Every boundary point of $\Omega$ is regular for this diffusion: started there, it is almost surely outside $\Omega$ at arbitrarily small positive times. Each particle switches from active to inactive at rate $\mu$ (degradation) and is lost forever when it first exits $\Omega$. Let $N(A)$ count the particles that are still active and have not left $\Omega$ at the snapshot time $0$ and lie in $A \subseteq \Omega$.
 
-**Theorem.** $N$ is a Poisson spatial point process on $\Omega$ whose intensity $u$ solves the boundary value problem
+**Theorem.** Almost surely $N(\Omega)$ is finite, and there is a measurable function $u \ge 0$, integrable on $\Omega$ and zero on $\partial\Omega$, that solves
 
-$$ \mathcal{L}^* u - \mu u = -\lambda f \ \text{ in } \Omega, \qquad u = 0 \ \text{ on } \partial\Omega, \qquad \mathcal{L}^* u = -\nabla\cdot(\alpha u) + \Delta u . $$
+$$ \mathcal{L}^* u - \mu u = -\lambda f \ \text{ in } \Omega, \qquad u = 0 \ \text{ on } \partial\Omega, \qquad \mathcal{L}^* u = -\nabla\cdot(\alpha u) + \Delta u , $$
 
-That is, for disjoint Borel sets $A_1, \dots, A_K$ the counts $N(A_k)$ are independent with $N(A_k) \sim \mathrm{Pois}\big(\int_{A_k} u(x)\,dx\big)$.
+in the transposition sense: for every $C^2$ function $h$ with compact support that vanishes on $\partial\Omega$, the function $u\,(\alpha\cdot\nabla h + \Delta h - \mu h)$ is integrable on $\Omega$ and
 
-In one dimension with $\Omega = (0,L)$, no drift and a point source at $z \in (0,L)$ (the source's (9), with $f$ replaced by $\delta_z$), the intensity is
+$$ \int_\Omega u\,(\alpha\cdot\nabla h + \Delta h - \mu h)\,dx = -\lambda \int_\Omega f\,h\,dx , $$
+
+and such that for disjoint Borel sets $A_1, \dots, A_K \subseteq \Omega$ the counts $N(A_k)$ are independent with $N(A_k) \sim \mathrm{Pois}\big(\int_{A_k} u(x)\,dx\big)$.
+
+The same holds in one dimension with $\Omega = (0,L)$, $L > 0$, drift zero on $\Omega$ and a point source at $z \in (0,L)$ (the source's (9), with $f$ replaced by $\delta_z$, so that the right side above is $-\lambda h(z)$). There, if $\mu > 0$, this $u$ satisfies, for $x \in (0,L)$,
 
 $$ u(x) = \frac{\lambda}{\sqrt\mu}\,\frac{\sinh\big(\sqrt\mu\,\min\{x,z\}\big)\,\sinh\big(\sqrt\mu\,(L - \max\{x,z\})\big)}{\sinh\big(\sqrt\mu\,L\big)} $$
 
 (the source's (10)).
-
-## Expansion
-
-Each particle born at time $T_i < 0$ contributes to the snapshot independently, and the marking theorem for Poisson processes shows that the surviving active particles form a Poisson process whose intensity at $x$ is $\lambda\int_0^\infty \int_\Omega f(y)\, e^{-\mu s} p^{\Omega}_s(y,x)\,dy\,ds$, with $p^\Omega$ the transition density of the diffusion killed at $\partial\Omega$. Integrating the killed forward equation $\partial_s p = \mathcal{L}^* p$ in $s$ shows that this resolvent solves the stated boundary value problem with homogeneous Dirichlet data. The theorem is the bridge between individual stochastic paths and a population-level elliptic PDE, without requiring enough particles to approximate a continuum density.
 
 ## Sources
 
