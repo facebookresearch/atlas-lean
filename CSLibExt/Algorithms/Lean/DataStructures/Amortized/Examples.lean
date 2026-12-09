@@ -22,25 +22,24 @@ public import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
 /-!
-# Amortized-analysis examples (1)
+# Binary counter, multipop, insert-only tables and two-list queues
 
-The framework examples of `Amortized_Examples.thy`, as
-`AmortizedData` instances: the binary counter (`Bin_Counter`, book
-§19.2; `binCounter_a_incr` says the amortized cost of `incr` is
-exactly 2), the stack with multipop (`Multipop`), dynamic tables,
-insert only (`Dyn_Tab1`, book §19.3.1), and the two-list queue
-(`Queue`, after Okasaki). These are the AFP formalisations under
-the generic framework; they are not the CLRS-style `TimeM`
-developments in `BinaryCounter`, `Stack/Multipop`,
-`DynamicTable`, and `Queue/Amortized` elsewhere in this library,
-which use different carriers and cost models.
+Rose-tree amortized structures for a binary counter, a stack with
+multipop, an insert-only dynamic table represented by occupied and
+allocated counts, and a two-list queue. Their carriers and stated
+cost units are those of the cited framework examples, distinct from
+other binary-counter, stack, dynamic-table, and queue developments
+with different cost models. Execution and cost functions are total;
+arity-mismatched cases have the fallback values stated in the
+instance documentation.
 
-Source: the AFP entry `Amortized Complexity` (Tobias Nipkow,
-2014; BSD), `thys/Amortized_Complexity/Amortized_Examples.thy`
-(https://isa-afp.org/entries/Amortized_Complexity.html)
-(`Bin_Counter`, `Multipop`, `Dyn_Tab1`, `Queue`). Book: Ch. 19
-sections 19.2-19.3. The instances and proofs are re-established in
-Lean; Isabelle-derived names are kept for traceability.
+References: T. Nipkow, "Amortized Complexity", Archive of Formal
+Proofs (2014, BSD),
+`thys/Amortized_Complexity/Amortized_Examples.thy`
+(https://isa-afp.org/entries/Amortized_Complexity.html);
+T. Nipkow (ed.), *Functional Data Structures and Algorithms: A Proof
+Assistant Approach*, ACM Books, 2025, §§19.2–19.3. Names follow the
+terminology of the cited formalization where that aids traceability.
 -/
 
 @[expose] public section
@@ -56,13 +55,9 @@ variable {β : Type u}
 
 /- ## Amortized examples (`Amortized_Examples.thy`) -/
 
-/-- The examples of the amortized framework in the same AFP entry:
-the binary counter (book §19.2), the stack with multipop, the
-dynamic tables (book §19.3) and the Okasaki queues. Each locale's
-`interpretation Amortized` becomes an `AmortizedData` instance.
-Isabelle's `fun` equations cover only arity-matching argument
-lists; as for `skewExec`/`skewCost`/`skewU`, Lean totalises them
-with fallbacks, never used on a `wf` history. -/
+/- The instances below totalize arity-mismatched argument lists as
+stated in their documentation; well-formed histories use only the
+arity-matching cases. -/
 
 /- ### Binary counter (`Bin_Counter`, book §19.2) -/
 
@@ -74,19 +69,35 @@ def binCounterArity : BinCounterOp → ℕ
   | .empty => 0
   | .incr => 1
 
-/-- `incr`: flip the leading `True`s until a `False` (or the end). -/
+/-- Increment a binary counter stored as a Boolean list, least
+significant bit first. The leading `true`s become `false` and the
+first `false` becomes `true`; if there is no `false`, a `true` is
+appended. In equations, `binCounterIncr [] = [true]`,
+`binCounterIncr (false :: bs) = true :: bs`, and
+`binCounterIncr (true :: bs) = false :: binCounterIncr bs`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`; T. Nipkow (ed.), *Functional Data
+Structures and Algorithms*, 2025, §19.2.) -/
 def binCounterIncr : List Bool → List Bool
   | [] => [true]
   | false :: bs => true :: bs
   | true :: bs => false :: binCounterIncr bs
 
-/-- `t_incr`: the time function of `incr`. -/
+/-- The natural-number recursive-equation count of binary-counter
+increment: `binCounterTIncr [] = 1`,
+`binCounterTIncr (false :: bs) = 1`, and
+`binCounterTIncr (true :: bs) = binCounterTIncr bs + 1`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`.) -/
 def binCounterTIncr : List Bool → ℕ
   | [] => 1
   | false :: _ => 1
   | true :: bs => binCounterTIncr bs + 1
 
-/-- `Φ bs`: the number of `True`s. -/
+/-- The binary-counter potential: the real cast of the number of
+`true` bits, `binCounterPhi bs = (bs.count true : ℝ)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`.) -/
 def binCounterPhi : List Bool → ℝ := fun bs => (bs.count true : ℝ)
 
 def binCounterExec : BinCounterOp → List (List Bool) → List Bool
@@ -118,7 +129,11 @@ theorem binCounterU_empty : binCounterU .empty [] = 1 := by simp [binCounterU]
 theorem binCounterU_incr (ss : List (List Bool)) : binCounterU .incr ss = 2 := by
   simp [binCounterU]
 
-/-- `a_incr`: the amortized cost of `incr` is exactly 2. -/
+/-- For every Boolean list `bs`,
+`(binCounterTIncr bs : ℝ) + binCounterPhi (binCounterIncr bs) -
+binCounterPhi bs = 2`, where the potential is the number of `true`
+bits. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `a_incr`.) -/
 theorem binCounter_a_incr (bs : List Bool) :
     (binCounterTIncr bs : ℝ) + binCounterPhi (binCounterIncr bs) -
       binCounterPhi bs = 2 := by
@@ -148,7 +163,15 @@ theorem binCounter_a_incr (bs : List Bool) :
       push_cast
       linarith
 
-/-- The `interpretation Amortized` for the binary counter. -/
+/-- The rose-tree amortized binary counter. `empty` has arity `0` and
+`incr` arity `1`; the invariant is `True`; the potential is the
+number of `true` bits. Empty execution returns `[]` for every
+argument list, increment on `[bs]` is `binCounterIncr bs`, and other
+increment argument lists return `[]`. Empty cost is `1`, increment
+on `[bs]` costs `binCounterTIncr bs`, and other increment argument
+lists cost `0`; the bounds are `1` for empty and `2` for increment.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Bin_Counter`.) -/
 def binCounterAmortized : AmortizedData BinCounterOp (List Bool) where
   arity := binCounterArity
   exec := binCounterExec
@@ -205,8 +228,10 @@ def multipopCost : MultipopOp β → List (List β) → ℕ
   | .pop n, [xs] => min n xs.length
   | _, _ => 0
 
-/-- `Φ xs = length xs`: the number of elements that a later `Pop`
-can remove. -/
+/-- The multipop-stack potential: the real cast of the stack length,
+`multipopPhi xs = (xs.length : ℝ)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`.) -/
 def multipopPhi : List β → ℝ := fun xs => (xs.length : ℝ)
 
 def multipopU : MultipopOp β → List (List β) → ℝ
@@ -241,7 +266,16 @@ theorem multipopU_push (x : β) (ss : List (List β)) : multipopU (.push x) ss =
 theorem multipopU_pop (n : ℕ) (ss : List (List β)) : multipopU (.pop n) ss = 0 := by
   simp [multipopU]
 
-/-- The `interpretation Amortized` for the stack with multipop. -/
+/-- The rose-tree amortized stack with multipop. `empty` has arity
+`0`; `push x` and `pop n` have arity `1`; the invariant is `True`;
+the potential is the stack length. Empty execution returns `[]` for
+every argument list, push on `[xs]` is `x :: xs`, pop on `[xs]` is
+`xs.drop n`, and other unary argument lists return `[]`. Empty and
+push cost `1` (push for every argument list), pop on `[xs]` costs
+`min n xs.length`, and other pop argument lists cost `0`; the bounds
+are `1` for empty, `2` for push, and `0` for pop.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Multipop`.) -/
 def multipopAmortized : AmortizedData (MultipopOp β) (List β) where
   arity := multipopArity
   exec := multipopExec
@@ -308,7 +342,12 @@ def multipopAmortized : AmortizedData (MultipopOp β) (List β) where
 
 /- ### Dynamic tables: insert only (`Dyn_Tab1`, book §19.3.1) -/
 
-/-- A table is `(n, l)`: `n` occupied cells out of `l` allocated. -/
+/-- The operations of the insert-only dynamic table: `empty`, whose
+arity-matching execution is the empty table `(0, 0)`, and `ins`,
+which inserts one element. Table states are pairs `(n, l)` of
+occupied and allocated cells.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab1`.) -/
 inductive DynTab1Op where
   | empty : DynTab1Op
   | ins : DynTab1Op
@@ -327,11 +366,17 @@ def dynTab1Cost : DynTab1Op → List (ℕ × ℕ) → ℕ
   | .ins, [(n, l)] => if n < l then 1 else n + 1
   | _, _ => 0
 
-/-- The invariant: `l = 0 → n = 0`, else `n ≤ l ∧ l < 2n`. -/
+/-- The insert-only dynamic-table invariant on `(n, l) : ℕ × ℕ`: if
+`l = 0` then `n = 0`, and otherwise `n ≤ l ∧ l < 2 * n`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab1`.) -/
 def dynTab1Inv : ℕ × ℕ → Prop
   | (n, l) => if l = 0 then n = 0 else n ≤ l ∧ l < 2 * n
 
-/-- `Φ (n, l) = 2n - l`. -/
+/-- The insert-only dynamic-table potential, real-valued:
+`dynTab1Phi (n, l) = 2 * (n : ℝ) - (l : ℝ)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab1`.) -/
 def dynTab1Phi : ℕ × ℕ → ℝ
   | (n, l) => 2 * (n : ℝ) - (l : ℝ)
 
@@ -354,7 +399,17 @@ theorem dynTab1U_empty : dynTab1U .empty [] = 1 := by simp [dynTab1U]
 
 theorem dynTab1U_ins (ss : List (ℕ × ℕ)) : dynTab1U .ins ss = 3 := by simp [dynTab1U]
 
-/-- The `interpretation Amortized` for dynamic tables, insert only. -/
+/-- The rose-tree amortized insert-only dynamic table, with states
+`(n, l) : ℕ × ℕ`. `empty` has arity `0` and `ins` arity `1`; the
+invariant is `dynTab1Inv` and the potential is `2 * n - l` over `ℝ`.
+Empty execution returns `(0, 0)` for every argument list; insertion
+on `[(n, l)]` returns
+`(n + 1, if n < l then l else if l = 0 then 1 else 2 * l)`, and other
+insertion argument lists return `(0, 0)`. Empty cost is `1`,
+insertion on `[(n, l)]` costs `if n < l then 1 else n + 1`, and other
+insertion argument lists cost `0`; the bounds are `1` for empty and
+`3` for insertion. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab1`.) -/
 def dynTab1Amortized : AmortizedData DynTab1Op (ℕ × ℕ) where
   arity := dynTab1Arity
   exec := dynTab1Exec
@@ -382,21 +437,23 @@ def dynTab1Amortized : AmortizedData DynTab1Op (ℕ × ℕ) where
           rw [dynTab1Exec_ins]
           by_cases hl : l = 0
           · subst hl
-            have hn : n = 0 := by simp [dynTab1Inv] at hinv; exact hinv
+            have hn : n = 0 := by simpa [dynTab1Inv] using hinv
             subst hn
             simp [dynTab1Inv]
           · have hn : n ≤ l ∧ l < 2 * n := by
               simp only [dynTab1Inv, ite_eq_right hl] at hinv
               exact hinv
             by_cases hnl : n < l
-            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) = (n + 1, l) := by
+            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) =
+                  (n + 1, l) := by
                 simp [hnl]
               rw [hexec]
               simp only [dynTab1Inv, ite_eq_right hl]
               refine ⟨by omega, by omega⟩
             · have hnl' : n = l := by omega
               subst hnl'
-              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) = (n + 1, 2 * n) := by
+              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) =
+                  (n + 1, 2 * n) := by
                 simp [hl]
               rw [hexec]
               have h2n : 2 * n ≠ 0 := by omega
@@ -406,10 +463,10 @@ def dynTab1Amortized : AmortizedData DynTab1Op (ℕ × ℕ) where
   ppos := by
     intro p hp
     obtain ⟨n, l⟩ := p
-    show (0 : ℝ) ≤ 2 * (n : ℝ) - (l : ℝ)
+    change (0 : ℝ) ≤ 2 * (n : ℝ) - (l : ℝ)
     by_cases hl : l = 0
     · subst hl
-      have hn : n = 0 := by simp [dynTab1Inv] at hp; exact hp
+      have hn : n = 0 := by simpa [dynTab1Inv] using hp
       simp [hn]
     · have hn : n ≤ l ∧ l < 2 * n := by
         simp only [dynTab1Inv, ite_eq_right hl] at hp
@@ -438,14 +495,15 @@ def dynTab1Amortized : AmortizedData DynTab1Op (ℕ × ℕ) where
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
           by_cases hl : l = 0
           · subst hl
-            have hn : n = 0 := by simp [dynTab1Inv] at hinv; exact hinv
+            have hn : n = 0 := by simpa [dynTab1Inv] using hinv
             subst hn
             norm_num [dynTab1Phi]
           · have hn : n ≤ l ∧ l < 2 * n := by
               simp only [dynTab1Inv, ite_eq_right hl] at hinv
               exact hinv
             by_cases hnl : n < l
-            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) = (n + 1, l) := by
+            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) =
+                  (n + 1, l) := by
                 simp [hnl]
               have hcost : (if n < l then (1 : ℕ) else n + 1) = 1 := by simp [hnl]
               have hphi : dynTab1Phi (n + 1, l) = dynTab1Phi (n, l) + 2 := by
@@ -457,7 +515,8 @@ def dynTab1Amortized : AmortizedData DynTab1Op (ℕ × ℕ) where
               linarith
             · have hnl' : n = l := by omega
               subst hnl'
-              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) = (n + 1, 2 * n) := by
+              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) =
+                  (n + 1, 2 * n) := by
                 simp [hl]
               have hcost : (if n < n then (1 : ℕ) else n + 1) = n + 1 := by simp
               have hphi : dynTab1Phi (n + 1, 2 * n) = 2 := by
@@ -484,8 +543,15 @@ def queueArity : QueueOp β → ℕ
   | .enq _ => 1
   | .deq => 1
 
-/-- The queue is `(xs, ys)`: `xs` in reverse order of arrival,
-`ys` in order. `deq` moves `xs` over when `ys` is empty. -/
+/-- Totalized execution of the two-list queue, whose state `(xs, ys)`
+has the back `xs` newest first and the front `ys` oldest first.
+Empty returns `([], [])` for every argument list; enqueue on
+`[(xs, ys)]` returns `(x :: xs, ys)`; dequeue on `[(xs, ys)]`
+returns `([], xs.reverse.tail)` if `ys = []` and `(xs, ys.tail)`
+otherwise. Every other unary argument list returns `([], [])`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue`, with arity-mismatched cases
+totalized as stated.) -/
 def queueExec : QueueOp β → List (List β × List β) → List β × List β
   | .empty, _ => ([], [])
   | .enq x, [(xs, ys)] => (x :: xs, ys)
@@ -498,7 +564,10 @@ def queueCost : QueueOp β → List (List β × List β) → ℕ
   | .deq, [(xs, ys)] => if ys = [] then xs.length else 0
   | _, _ => 0
 
-/-- `Φ (xs, ys) = length xs`: the elements waiting to be moved over. -/
+/-- The two-list-queue potential: the real cast of the back list's
+length, `queuePhi (xs, ys) = (xs.length : ℝ)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue`.) -/
 def queuePhi : List β × List β → ℝ := fun q => (q.1.length : ℝ)
 
 def queueU : QueueOp β → List (List β × List β) → ℝ
@@ -531,7 +600,15 @@ theorem queueU_enq (x : β) (ss : List (List β × List β)) : queueU (.enq x) s
 
 theorem queueU_deq (ss : List (List β × List β)) : queueU .deq ss = 0 := by simp [queueU]
 
-/-- The `interpretation Amortized` for the two-list queue. -/
+/-- The rose-tree amortized two-list queue. `empty` has arity `0`;
+enqueue and dequeue have arity `1`; the invariant is `True`; execution
+is `queueExec`; and the potential is the back list's length. Empty
+cost is `0`, enqueue on a singleton argument list costs `1`, dequeue
+on `[(xs, ys)]` costs `xs.length` if `ys = []` and `0` otherwise, and
+arity-mismatched unary argument lists cost `0`. The bounds are `0`
+for empty, `2` for enqueue, and `0` for dequeue.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue`.) -/
 def queueAmortized : AmortizedData (QueueOp β) (List β × List β) where
   arity := queueArity
   exec := queueExec

@@ -15,19 +15,19 @@ public import CSLibExt.Algorithms.Lean.DataStructures.SkewHeap.Amortized
 /-!
 # Skew heaps
 
-Skew heaps (Sleator–Tarjan) are heaps in the sense of §14.1 that
-implement mergeable priority queues, and can be viewed as a
-self-adjusting form of leftist heaps that attempt to maintain
-balance by unconditionally swapping all nodes on the merge path.
-Import the submodules separately when only one API is needed:
-`SkewHeap.Basic` (carrier, merge, operations),
-`SkewHeap.PriorityQueue` (the ADTs and the correctness proof),
-`SkewHeap.Amortized` (potential, Lemma 22.1, logarithmic amortized
-bounds, Exercise 22.1).
+Skew heaps are mergeable priority queues whose merge swaps the
+children at every node on the merge path. Import the submodules
+separately when only one API is needed: `SkewHeap.Basic` (carrier,
+merge, and operations), `SkewHeap.PriorityQueue` (abstract
+priority-queue structures and correctness), and
+`SkewHeap.Amortized` (potential, logarithmic amortized bounds, and
+exact-length linear-height insertion witnesses).
 
-Source: the AFP entries `Skew Heap` and `Amortized Complexity`
-and book Ch. 22, as cited in each submodule (`SkewHeap.Basic`,
-`SkewHeap.PriorityQueue`, `SkewHeap.Amortized`).
+References: T. Nipkow, "Skew Heap" and "Amortized Complexity",
+Archive of Formal Proofs (2014, BSD), as cited in each submodule;
+T. Nipkow (ed.), *Functional Data Structures and Algorithms: A Proof
+Assistant Approach*, ACM Books, 2025, §14.1 and Chapter 22, for a
+textbook treatment.
 -/
 
 @[expose] public section

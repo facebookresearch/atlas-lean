@@ -86,4 +86,29 @@ example : ∃ ns : List ℕ,
       height (List.foldl (fun t a => insert a t) SkewHeap.Tree.leaf ns) = 3 :=
   exercise_22_1 3
 
+-- The concrete empty heap has no root, and root deletion leaves it empty.
+example : getMin (SkewHeap.Tree.leaf : SkewHeap.Tree ℕ) = none := rfl
+
+example : delMin (SkewHeap.Tree.leaf : SkewHeap.Tree ℕ) = SkewHeap.Tree.leaf := rfl
+
+example : skewPQ.getMin skewPQ.empty = (none : Option ℕ) := rfl
+
+-- Duplicate minima: deleting the root removes one `0`, not both.
+example :
+    toMultiset (delMin (SkewHeap.Tree.node (singleton 0) 0 SkewHeap.Tree.leaf)) = {0} := by
+  simp [singleton, delMin, merge, toMultiset]
+
+example : getMin (SkewHeap.Tree.node (singleton 0) 0 SkewHeap.Tree.leaf) = some 0 := rfl
+
+-- Without heap order, the raw operations still inspect and remove the root.
+example : getMin (SkewHeap.Tree.node (singleton 1) 9 SkewHeap.Tree.leaf) = some 9 := rfl
+
+example : delMin (SkewHeap.Tree.node (singleton 1) 9 SkewHeap.Tree.leaf) = singleton 1 := by
+  simp [singleton, delMin, merge]
+
+example : ¬ heap (SkewHeap.Tree.node (singleton 1) 9 SkewHeap.Tree.leaf) := by
+  intro h
+  have hle := heap_all_ge h 1 (by simp [singleton, toSet_node, toSet_leaf])
+  norm_num at hle
+
 end Cslib.Algorithms.Lean.SkewHeapTests

@@ -24,22 +24,22 @@ import Mathlib.Tactic
 /-!
 # The priority-queue ADTs
 
-The ADTs `Priority_Queue` and `Priority_Queue_Merge` (book §14.1,
-Figs. 14.1-14.2) as structures, and the proof that skew heaps
-satisfy them (`skewPQ`, `skewPQMerge`) — the formal version of
-§22.1's claim that it is "straightforward to prove the correctness
-of the implementation w.r.t. the ADT `Priority_Queue_Merge`".
-`get_min` is `Option`-valued (partiality on the empty queue made
-explicit), and the `del_min` clause is stated in the equivalent
-additive form `mset (delMin q) + {m} = mset q` rather than the
-book's `mset q - {#get_min q#}`.
+Abstract priority-queue and mergeable-priority-queue structures, and
+proofs that skew heaps satisfy them. The minimum operation is
+`Option`-valued. In the abstract structure, the deletion and minimum
+clauses assume both the invariant and a nonempty abstraction
+multiset; they do not specify the minimum operation on an empty or
+non-invariant queue. Deletion is stated additively as
+`mset (delMin q) + {m} = mset q`, so exactly one occurrence of the
+returned minimum is removed. The concrete skew-heap empty queue is
+`leaf`, whose minimum operation returns `none`.
 
-Source: book section 14.1, Figs. 14.1-14.2 (the `Priority_Queue`
-and `Priority_Queue_Merge` ADTs), as interpreted for skew heaps in
-the AFP entry `Skew Heap`, `thys/Skew_Heap/Skew_Heap.thy`
-(https://isa-afp.org/entries/Skew_Heap.html). The structures and
-proofs are re-established in Lean; Isabelle-derived names are kept
-for traceability.
+References: T. Nipkow (ed.), *Functional Data Structures and
+Algorithms: A Proof Assistant Approach*, ACM Books, 2025, §14.1,
+Figures 14.1–14.2, and Chapter 22; T. Nipkow, "Skew Heap", Archive
+of Formal Proofs (2014, BSD), `thys/Skew_Heap/Skew_Heap.thy`
+(https://isa-afp.org/entries/Skew_Heap.html). Names follow the
+terminology of the cited sources where that aids traceability.
 -/
 
 @[expose] public section
@@ -56,22 +56,21 @@ variable {α : Type u} [LinearOrder α]
 
 /- ## ADT `Priority_Queue` / `Priority_Queue_Merge` (book §14.1, Figs. 14.1–14.2) -/
 
-/-- ADT `Priority_Queue` (book Fig. 14.1): interface, abstraction
-function `mset`, invariant `invar`, and the seven specification
-clauses (`empty`, `empty-inv`, `insert`, `insert-inv`, `del_min`,
-`del_min-inv`, `get_min`).
-
-Two renderings of Isabelle/HOL in the book are made explicit here:
-* The book's `get_min : 0q → 0a` is partial (unspecified on the
-  empty queue); here it is `Option`-valued, and the `del_min` /
-  `get_min` clauses are stated for `mset q ≠ 0`, exactly as in the
-  book, with the minimum produced as `some m`.
-* The book writes the `del_min` clause as
-  `mset (del_min q) = mset q - {#get_min q#}` (remove one occurrence
-  of the minimum). It is stated here in the equivalent additive form
-  `mset (del_min q) + {m} = mset q`, which is the form the
-  skew-heap proof produces directly (`mset_delMin_add`) and which
-  avoids committing to a particular multiset-difference operation. -/
+/-- An abstract priority queue with queue type `Q` and linearly
+ordered label type `α`, in a common universe. Its data are `empty`,
+`insert`, `delMin`, `getMin : Q → Option α`, an abstraction
+`mset : Q → Multiset α`, and an invariant `invar`. Its clauses say
+that `mset empty = 0` and `invar empty`; that if `invar q`, then
+`mset (insert x q) = mset q + {x}` and insertion preserves the
+invariant; and that if `invar q` and `mset q ≠ 0`, then deletion
+preserves the invariant, there is an `m` with `getMin q = some m` and
+`mset (delMin q) + {m} = mset q`, and there is an `m` with
+`getMin q = some m`, `m ∈ mset q`, and `m ≤ x` for every
+`x ∈ mset q`. The structure does not specify `getMin` or `delMin`
+when the abstraction is empty or the invariant fails.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1, Figure 14.1, with the minimum made `Option`-valued and
+deletion stated additively.) -/
 structure PriorityQueue (Q : Type u) (α : Type u) [LinearOrder α] where
   empty : Q
   insert : α → Q → Q
@@ -89,9 +88,13 @@ structure PriorityQueue (Q : Type u) (α : Type u) [LinearOrder α] where
   getMin_spec : ∀ {q}, invar q → mset q ≠ 0 →
     ∃ m, getMin q = some m ∧ m ∈ mset q ∧ ∀ x ∈ mset q, m ≤ x
 
-/-- ADT `Priority_Queue_Merge` (book Fig. 14.2): `Priority_Queue`
-plus `merge` and its two specification clauses (`merge`,
-`merge-inv`). -/
+/-- An abstract mergeable priority queue: a
+`toPQ : PriorityQueue Q α`, a binary `merge`, and proofs that
+whenever `toPQ.invar q1` and `toPQ.invar q2`,
+`toPQ.mset (merge q1 q2) = toPQ.mset q1 + toPQ.mset q2` and
+`toPQ.invar (merge q1 q2)`. No merge clause is stated for
+non-invariant inputs. (T. Nipkow (ed.), *Functional Data Structures
+and Algorithms*, 2025, §14.1, Figure 14.2.) -/
 structure PriorityQueueMerge (Q : Type u) (α : Type u) [LinearOrder α] where
   toPQ : PriorityQueue Q α
   merge : Q → Q → Q
@@ -100,8 +103,14 @@ structure PriorityQueueMerge (Q : Type u) (α : Type u) [LinearOrder α] where
   invar_merge : ∀ {q1 q2}, toPQ.invar q1 → toPQ.invar q2 →
     toPQ.invar (merge q1 q2)
 
-/-- Skew heaps satisfy ADT `Priority_Queue`, with `invar = heap`
-and `mset = mset_tree`, as in §14.1. -/
+/-- The skew-heap priority queue over a linearly ordered type. Its
+empty queue is `.leaf`; its operations are `insert`, `delMin`, and
+the root-inspection `getMin`; its abstraction is `toMultiset`; and
+its invariant is `heap`. In particular, the concrete empty queue's
+`getMin` is `none`, while the abstract deletion and minimum clauses
+apply only to heap-ordered trees with nonempty multiset.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, 2025,
+§14.1 and Chapter 22.) -/
 def skewPQ : PriorityQueue (Tree α) α where
   empty := .leaf
   insert := insert
@@ -127,11 +136,12 @@ def skewPQ : PriorityQueue (Tree α) α where
       · intro x hx
         exact heap_all_ge_mset h x hx
 
-/-- Skew heaps satisfy ADT `Priority_Queue_Merge` — the formal
-version of §22.1's claim that it is "straightforward to prove the
-correctness of the implementation w.r.t. the ADT
-`Priority_Queue_Merge`" (from `size_merge`/`mset_merge`/`heap_merge`
-for `merge`, plus `skewPQ` for the other operations). -/
+/-- The skew-heap mergeable priority queue: its underlying priority
+queue is `skewPQ`, its operation is skew `merge`, and its two proof
+fields are the multiset and heap-preservation properties required
+for heap-ordered inputs. (T. Nipkow (ed.), *Functional Data
+Structures and Algorithms*, 2025, §14.1 and Chapter 22;
+T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`.) -/
 def skewPQMerge : PriorityQueueMerge (Tree α) α where
   toPQ := skewPQ
   merge := merge

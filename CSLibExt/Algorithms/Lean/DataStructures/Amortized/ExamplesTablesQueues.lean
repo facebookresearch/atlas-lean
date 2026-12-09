@@ -17,6 +17,7 @@ Authors: Tobias Nipkow
 
 module
 
+public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Examples
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Framework
 public import Mathlib.Data.List.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
@@ -24,25 +25,25 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic
 
 /-!
-# Amortized-analysis examples (2)
+# Dynamic tables and adjusted or balanced queues
 
-The remaining framework examples of `Amortized_Examples.thy`, as
-`AmortizedData` instances: dynamic tables with insert and delete
-(`Dyn_Tab3`, book §19.3.2), the queue with `adjust` (`Queue2`), the
-queue with `balance` (`Queue3`), and dynamic tables with a
-generalised growth factor (`Dyn_Tab2`, `c > 1`,
-`a ≥ c / (c - 1)`, new size `⌈c * l⌉₊`). `dynTab3Phi` is
-`noncomputable` because its branch condition is a real comparison;
-`dynTab2Ins` / `dynTab2Amortized` are `noncomputable` because
-`Int.ceil` is.
+Rose-tree amortized structures for a dynamic table with insertion
+and deletion, a two-list queue that adjusts after each operation, a
+two-list queue that balances the back against the front, and a
+dynamic table with a real growth factor `c > 1` and potential
+coefficient `a ≥ c / (c - 1)`. Table states record only occupied and
+allocated counts. Execution and cost functions are total;
+arity-mismatched cases have the fallback values stated in the
+instance documentation.
 
-Source: the AFP entry `Amortized Complexity` (Tobias Nipkow,
-2014; BSD), `thys/Amortized_Complexity/Amortized_Examples.thy`
-(https://isa-afp.org/entries/Amortized_Complexity.html)
-(`Dyn_Tab3`, `Queue2`, `Queue3`, `Dyn_Tab2`). Book: Ch. 19
-section 19.3.2 and the `adjust` / `balance` queues. The instances
-and proofs are re-established in Lean; Isabelle-derived names are
-kept for traceability.
+References: T. Nipkow, "Amortized Complexity", Archive of Formal
+Proofs (2014, BSD),
+`thys/Amortized_Complexity/Amortized_Examples.thy`
+(https://isa-afp.org/entries/Amortized_Complexity.html);
+T. Nipkow (ed.), *Functional Data Structures and Algorithms: A Proof
+Assistant Approach*, ACM Books, 2025, §19.3.2 and the adjusted and
+balanced queues. Names follow the terminology of the cited
+formalization where that aids traceability.
 -/
 
 @[expose] public section
@@ -80,13 +81,21 @@ def dynTab3Cost : DynTab3Op → List (ℕ × ℕ) → ℕ
   | .del, [(n, l)] => if n ≤ 1 then 1 else if 4 * (n - 1) < l then n else 1
   | _, _ => 0
 
-/-- The invariant: `l = 0 → n = 0`, else `n ≤ l ∧ l ≤ 4n`. -/
+/-- The insert-and-delete dynamic-table invariant on
+`(n, l) : ℕ × ℕ`: if `l = 0` then `n = 0`, and otherwise
+`n ≤ l ∧ l ≤ 4 * n`. This is the cited formalization's invariant,
+stronger than a bare `n ≤ l` clause.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab3`.) -/
 def dynTab3Inv : ℕ × ℕ → Prop
   | (n, l) => if l = 0 then n = 0 else n ≤ l ∧ l ≤ 4 * n
 
-/-- `Φ (n, l) = if 2n < l then l/2 - n else 2n - l` (real division).
-Noncomputable because the branch condition is a real comparison
-(same reason as `skewU`). -/
+/-- The insert-and-delete dynamic-table potential, real-valued:
+`dynTab3Phi (n, l) =
+if 2 * (n : ℝ) < (l : ℝ) then (l : ℝ) / 2 - (n : ℝ)
+else 2 * (n : ℝ) - (l : ℝ)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab3`.) -/
 noncomputable def dynTab3Phi : ℕ × ℕ → ℝ
   | (n, l) => if 2 * (n : ℝ) < (l : ℝ) then (l : ℝ) / 2 - (n : ℝ) else 2 * (n : ℝ) - (l : ℝ)
 
@@ -121,8 +130,20 @@ theorem dynTab3U_ins (ss : List (ℕ × ℕ)) : dynTab3U .ins ss = 3 := by simp 
 
 theorem dynTab3U_del (ss : List (ℕ × ℕ)) : dynTab3U .del ss = 2 := by simp [dynTab3U]
 
-/-- The `interpretation Amortized` for dynamic tables, insert and delete.
-Noncomputable because `dynTab3Phi` is. -/
+/-- The rose-tree amortized dynamic table with insertion and
+deletion, with states `(n, l) : ℕ × ℕ`, invariant `dynTab3Inv`, and
+potential `dynTab3Phi`. `empty` has arity `0`; `ins` and `del` have
+arity `1`. Empty execution returns `(0, 0)` for every argument list.
+Insertion on `[(n, l)]` returns
+`(n + 1, if n < l then l else if l = 0 then 1 else 2 * l)`; deletion
+returns `(n - 1, if n ≤ 1 then 0 else if 4 * (n - 1) < l then l / 2
+else l)`, with truncated natural subtraction and division; other
+unary argument lists return `(0, 0)`. Empty cost is `1`; insertion
+costs `if n < l then 1 else n + 1`; deletion costs
+`if n ≤ 1 then 1 else if 4 * (n - 1) < l then n else 1`; other unary
+argument lists cost `0`. The bounds are `1`, `3`, and `2` for empty,
+insertion, and deletion. (T. Nipkow, "Amortized Complexity",
+AFP 2014, `Amortized_Examples.thy`, `Dyn_Tab3`.) -/
 noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
   arity := dynTab3Arity
   exec := dynTab3Exec
@@ -150,21 +171,23 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
           rw [dynTab3Exec_ins]
           by_cases hl : l = 0
           · subst hl
-            have hn : n = 0 := by simp [dynTab3Inv] at hinv; exact hinv
+            have hn : n = 0 := by simpa [dynTab3Inv] using hinv
             subst hn
             simp [dynTab3Inv]
           · have hn : n ≤ l ∧ l ≤ 4 * n := by
               simp only [dynTab3Inv, ite_eq_right hl] at hinv
               exact hinv
             by_cases hnl : n < l
-            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) = (n + 1, l) := by
+            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) =
+                  (n + 1, l) := by
                 rw [ite_eq_left hnl]
               rw [hexec]
               simp only [dynTab3Inv, ite_eq_right hl]
               exact ⟨by omega, by omega⟩
             · have hnl' : n = l := by omega
               subst hnl'
-              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) = (n + 1, 2 * n) := by
+              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) =
+                  (n + 1, 2 * n) := by
                 rw [ite_eq_right (Nat.lt_irrefl n), ite_eq_right hl]
               rw [hexec]
               have h2n : 2 * n ≠ 0 := by omega
@@ -185,12 +208,12 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
                 (n - 1, 0) := by simp [hn1]
             rw [hexec]
             have hgoal : dynTab3Inv (n - 1, 0) := by
-              show n - 1 = 0
+              change n - 1 = 0
               omega
             exact hgoal
           · have hl : l ≠ 0 := by
               by_contra hlc
-              have hn0 : n = 0 := by simp [dynTab3Inv, hlc] at hinv; exact hinv
+              have hn0 : n = 0 := by simpa [dynTab3Inv, hlc] using hinv
               omega
             have hn : n ≤ l ∧ l ≤ 4 * n := by
               simp only [dynTab3Inv, ite_eq_right hl] at hinv
@@ -240,14 +263,15 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
           by_cases hl : l = 0
           · subst hl
-            have hn : n = 0 := by simp [dynTab3Inv] at hinv; exact hinv
+            have hn : n = 0 := by simpa [dynTab3Inv] using hinv
             subst hn
             norm_num [dynTab3Phi]
           · have hn : n ≤ l ∧ l ≤ 4 * n := by
               simp only [dynTab3Inv, ite_eq_right hl] at hinv
               exact hinv
             by_cases hnl : n < l
-            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) = (n + 1, l) := by
+            · have hexec : (n + 1, if n < l then l else if l = 0 then 1 else 2 * l) =
+                  (n + 1, l) := by
                 rw [ite_eq_left hnl]
               have hcost : (if n < l then (1 : ℕ) else n + 1) = 1 := by rw [ite_eq_left hnl]
               by_cases hA : 2 * (n : ℝ) < (l : ℝ)
@@ -281,7 +305,8 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
                   linarith
             · have hnl' : n = l := by omega
               subst hnl'
-              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) = (n + 1, 2 * n) := by
+              have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) =
+                  (n + 1, 2 * n) := by
                 rw [ite_eq_right (Nat.lt_irrefl n), ite_eq_right hl]
               have hcost : (if n < n then (1 : ℕ) else n + 1) = n + 1 := by
                 rw [ite_eq_right (Nat.lt_irrefl n)]
@@ -324,7 +349,7 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
             linarith
           · have hl : l ≠ 0 := by
               by_contra hlc
-              have hn0 : n = 0 := by simp [dynTab3Inv, hlc] at hinv; exact hinv
+              have hn0 : n = 0 := by simpa [dynTab3Inv, hlc] using hinv
               omega
             have hn : n ≤ l ∧ l ≤ 4 * n := by
               simp only [dynTab3Inv, ite_eq_right hl] at hinv
@@ -416,7 +441,11 @@ def queue2Arity : Queue2Op β → ℕ
   | .enq _ => 1
   | .deq => 1
 
-/-- `adjust`: move `xs` over when `ys` is empty. -/
+/-- Adjust a two-list queue `(xs, ys)`, where `xs` is the back,
+newest first, and `ys` is the front, oldest first:
+`queue2Adjust (xs, ys) = if ys = [] then ([], xs.reverse)
+else (xs, ys)`. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue2`.) -/
 def queue2Adjust : List β × List β → List β × List β
   | (xs, ys) => if ys = [] then ([], xs.reverse) else (xs, ys)
 
@@ -431,9 +460,6 @@ def queue2Cost : Queue2Op β → List (List β × List β) → ℕ
   | .enq _, [(xs, ys)] => 1 + (if ys = [] then xs.length + 1 else 0)
   | .deq, [(xs, ys)] => if ys.tail = [] then xs.length else 0
   | _, _ => 0
-
-/-- `Φ (xs, ys) = length xs` (Isabelle's `size xs`). -/
-def queue2Phi : List β × List β → ℝ := fun q => (q.1.length : ℝ)
 
 def queue2U : Queue2Op β → List (List β × List β) → ℝ
   | .empty, _ => 0
@@ -472,16 +498,16 @@ theorem queue2U_enq (x : β) (ss : List (List β × List β)) : queue2U (.enq x)
 theorem queue2U_deq (ss : List (List β × List β)) : queue2U .deq ss = 0 := by simp [queue2U]
 
 theorem queue2Enq_sum (x : β) (xs ys : List β) :
-    (queue2Cost (.enq x) [(xs, ys)] : ℝ) + queue2Phi (queue2Exec (.enq x) [(xs, ys)]) =
-      queue2Phi (xs, ys) + 2 := by
+    (queue2Cost (.enq x) [(xs, ys)] : ℝ) + queuePhi (queue2Exec (.enq x) [(xs, ys)]) =
+      queuePhi (xs, ys) + 2 := by
   rw [queue2Cost_enq, queue2Exec_enq]
   by_cases h : ys = []
   · rw [ite_eq_left h]
     have hadj : queue2Adjust (x :: xs, ys) = ([], (x :: xs).reverse) := by
       rw [queue2Adjust_eq]
       simp [h]
-    have h0 : queue2Phi ([], (x :: xs).reverse) = 0 := by simp [queue2Phi]
-    have h1 : queue2Phi (xs, ys) = (xs.length : ℝ) := rfl
+    have h0 : queuePhi ([], (x :: xs).reverse) = 0 := by simp [queuePhi]
+    have h1 : queuePhi (xs, ys) = (xs.length : ℝ) := rfl
     rw [hadj, h0, h1]
     push_cast
     ring
@@ -489,8 +515,8 @@ theorem queue2Enq_sum (x : β) (xs ys : List β) :
     have hadj : queue2Adjust (x :: xs, ys) = (x :: xs, ys) := by
       rw [queue2Adjust_eq]
       simp [h]
-    have h1 : queue2Phi (x :: xs, ys) = queue2Phi (xs, ys) + 1 := by
-      simp only [queue2Phi, List.length_cons]
+    have h1 : queuePhi (x :: xs, ys) = queuePhi (xs, ys) + 1 := by
+      simp only [queuePhi, List.length_cons]
       push_cast
       ring
     rw [hadj, h1]
@@ -498,16 +524,16 @@ theorem queue2Enq_sum (x : β) (xs ys : List β) :
     ring
 
 theorem queue2Deq_sum (xs ys : List β) :
-    (queue2Cost .deq [(xs, ys)] : ℝ) + queue2Phi (queue2Exec .deq [(xs, ys)]) =
-      queue2Phi (xs, ys) := by
+    (queue2Cost .deq [(xs, ys)] : ℝ) + queuePhi (queue2Exec .deq [(xs, ys)]) =
+      queuePhi (xs, ys) := by
   rw [queue2Cost_deq, queue2Exec_deq]
   by_cases h : ys.tail = []
   · rw [ite_eq_left h]
     have hadj : queue2Adjust (xs, ys.tail) = ([], xs.reverse) := by
       rw [queue2Adjust_eq]
       simp [h]
-    have h0 : queue2Phi ([], xs.reverse) = 0 := by simp [queue2Phi]
-    have h1 : queue2Phi (xs, ys) = (xs.length : ℝ) := rfl
+    have h0 : queuePhi ([], xs.reverse) = 0 := by simp [queuePhi]
+    have h1 : queuePhi (xs, ys) = (xs.length : ℝ) := rfl
     rw [hadj, h0, h1]
     ring
   · rw [ite_eq_right h]
@@ -515,20 +541,31 @@ theorem queue2Deq_sum (xs ys : List β) :
       rw [queue2Adjust_eq]
       simp [h]
     rw [hadj]
-    simp [queue2Phi]
+    simp [queuePhi]
 
-/-- The `interpretation Amortized` for the queue with `adjust`. -/
+/-- The rose-tree amortized two-list queue with adjustment after each
+unary operation. `empty` has arity `0`; enqueue and dequeue have
+arity `1`; the invariant is `True`; and the potential is `queuePhi`,
+the back list's length. Empty execution returns `([], [])` for every
+argument list; enqueue on `[(xs, ys)]` is `queue2Adjust (x :: xs, ys)`;
+dequeue is `queue2Adjust (xs, ys.tail)`; other unary argument lists
+return `([], [])`. Empty cost is `0`; enqueue costs
+`1 + (if ys = [] then xs.length + 1 else 0)`; dequeue costs
+`if ys.tail = [] then xs.length else 0`; other unary argument lists
+cost `0`. The bounds are `0` for empty, `2` for enqueue, and `0` for
+dequeue. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue2`.) -/
 def queue2Amortized : AmortizedData (Queue2Op β) (List β × List β) where
   arity := queue2Arity
   exec := queue2Exec
   inv := fun _ => True
   cost := queue2Cost
-  Phi := queue2Phi
+  Phi := queuePhi
   U := queue2U
   inv_exec := by intro f ss _ _; trivial
   ppos := by
     intro s _
-    simp [queue2Phi]
+    simp [queuePhi]
   U_bound := by
     intro f ss _ hlen
     cases f with
@@ -537,7 +574,7 @@ def queue2Amortized : AmortizedData (Queue2Op β) (List β × List β) where
       | nil =>
         rw [queue2Exec_empty, queue2Cost_empty, queue2U_empty]
         simp only [List.map_nil, List.sum_nil]
-        simp [queue2Phi]
+        simp [queuePhi]
       | cons s ss => simp [queue2Arity] at hlen
     | enq x =>
       cases ss with
@@ -576,8 +613,12 @@ def queue3Arity : Queue3Op β → ℕ
   | .enq _ => 1
   | .deq => 1
 
-/-- `balance`: if the back list is too long, move it to the front
-(`ys @ rev xs`) and empty the back. -/
+/-- Balance a two-list queue `(xs, ys)`, where `xs` is the back,
+newest first, and `ys` is the front, oldest first. It is unchanged
+if `xs.length ≤ ys.length`, and otherwise equals
+`([], ys ++ xs.reverse)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue3`.) -/
 def queue3Balance : List β × List β → List β × List β
   | (xs, ys) => if xs.length ≤ ys.length then (xs, ys) else ([], ys ++ xs.reverse)
 
@@ -587,20 +628,33 @@ def queue3Exec : Queue3Op β → List (List β × List β) → List β × List �
   | .deq, [(xs, ys)] => queue3Balance (xs, ys.tail)
   | _, _ => ([], [])
 
-/-- Note the asymmetry in Isabelle's cost: `Deq` charges
-`size xs + (size ys - 1)` when it has to balance, i.e. it charges
-for the elements it moves. -/
+/-- The totalized natural-number cost of the balanced queue. Empty
+costs `0` for every argument list. Enqueue on `[(xs, ys)]` costs
+`1 + (if xs.length + 1 ≤ ys.length then 0 else
+xs.length + 1 + ys.length)`; dequeue on `[(xs, ys)]` costs
+`if xs.length ≤ ys.length - 1 then 0 else
+xs.length + (ys.length - 1)`, with truncated natural subtraction.
+Every other unary argument list costs `0`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue3`, with arity-mismatched cases
+totalized as stated.) -/
 def queue3Cost : Queue3Op β → List (List β × List β) → ℕ
   | .empty, _ => 0
   | .enq _, [(xs, ys)] => 1 + (if xs.length + 1 ≤ ys.length then 0 else xs.length + 1 + ys.length)
   | .deq, [(xs, ys)] => if xs.length ≤ ys.length - 1 then 0 else xs.length + (ys.length - 1)
   | _, _ => 0
 
-/-- The invariant: the back list is never longer than the front. -/
+/-- The balanced-queue invariant on a state `(xs, ys)`:
+`xs.length ≤ ys.length`, where `xs` is the back and `ys` the front.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue3`.) -/
 def queue3Inv : List β × List β → Prop
   | (xs, ys) => xs.length ≤ ys.length
 
-/-- `Φ (xs, ys) = 2 * length xs`. -/
+/-- The balanced-queue potential, real-valued:
+`queue3Phi (xs, ys) = 2 * (xs.length : ℝ)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue3`.) -/
 def queue3Phi : List β × List β → ℝ := fun q => 2 * (q.1.length : ℝ)
 
 def queue3U : Queue3Op β → List (List β × List β) → ℝ
@@ -709,7 +763,16 @@ theorem queue3Deq_bound (xs ys : List β) :
         rw [hcast]
         linarith [hleR2]
 
-/-- The `interpretation Amortized` for the queue with `balance`. -/
+/-- The rose-tree amortized balanced two-list queue. `empty` has
+arity `0`; enqueue and dequeue have arity `1`; the invariant is
+`xs.length ≤ ys.length`; the potential is twice the back length; and
+cost is `queue3Cost`. Empty execution returns `([], [])` for every
+argument list; enqueue on `[(xs, ys)]` is
+`queue3Balance (x :: xs, ys)`; dequeue is
+`queue3Balance (xs, ys.tail)`; other unary argument lists return
+`([], [])`. The bounds are `0` for empty, `3` for enqueue, and `0`
+for dequeue. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Queue3`.) -/
 def queue3Amortized : AmortizedData (Queue3Op β) (List β × List β) where
   arity := queue3Arity
   exec := queue3Exec
@@ -803,8 +866,13 @@ def dynTab2Arity : DynTab2Op → ℕ
   | .empty => 0
   | .ins => 1
 
-/-- `ins` with growth factor `c`: on overflow the size becomes
-`⌈c * l⌉₊`. Noncomputable because `Int.ceil` is. -/
+/-- Insert into a table state `(n, l)` with real parameter `c`, with
+no hypothesis on `c` in the definition:
+`dynTab2Ins c (n, l) = (n + 1, if n < l then l else if l = 0 then 1
+else Int.toNat (Int.ceil (c * (l : ℝ))))`. In particular, the empty
+table `(0, 0)` goes to `(1, 1)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab2`.) -/
 noncomputable def dynTab2Ins (c : ℝ) : ℕ × ℕ → ℕ × ℕ
   | (n, l) => (n + 1, if n < l then l else if l = 0 then 1 else Int.toNat (Int.ceil (c * (l : ℝ))))
 
@@ -818,16 +886,25 @@ def dynTab2Cost : DynTab2Op → List (ℕ × ℕ) → ℕ
   | .ins, [(n, l)] => if n < l then 1 else n + 1
   | _, _ => 0
 
-/-- The invariant, with `b = 1 / (c - 1)` folded in:
-`l = 0 → n = 0`, else `n ≤ l ∧ (b / a) * l ≤ n`. -/
+/-- The generalised-growth table invariant for real parameters `a`
+and `c`, with no hypotheses on them in the definition. On
+`(n, l) : ℕ × ℕ`, if `l = 0` then `n = 0`, and otherwise
+`n ≤ l ∧ (1 / (c - 1) / a) * (l : ℝ) ≤ (n : ℝ)`, using Lean's real
+division. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab2`.) -/
 def dynTab2Inv (a c : ℝ) : ℕ × ℕ → Prop
   | (n, l) => if l = 0 then n = 0 else n ≤ l ∧ (1 / (c - 1) / a) * (l : ℝ) ≤ (n : ℝ)
 
-/-- `Φ (n, l) = a * n - b * l` with `b = 1 / (c - 1)`. -/
+/-- The generalised-growth table potential for real parameters `a`
+and `c`, with no hypotheses on them in the definition:
+`dynTab2Phi a c (n, l) =
+a * (n : ℝ) - (1 / (c - 1)) * (l : ℝ)`, using Lean's real division.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab2`.) -/
 noncomputable def dynTab2Phi (a c : ℝ) : ℕ × ℕ → ℝ
   | (n, l) => a * (n : ℝ) - (1 / (c - 1)) * (l : ℝ)
 
-def dynTab2U (a _c : ℝ) : DynTab2Op → List (ℕ × ℕ) → ℝ
+def dynTab2U (a : ℝ) : DynTab2Op → List (ℕ × ℕ) → ℝ
   | .empty, _ => 1
   | .ins, _ => a + 1
 
@@ -841,14 +918,22 @@ theorem dynTab2Cost_empty : dynTab2Cost .empty [] = 1 := by simp [dynTab2Cost]
 theorem dynTab2Cost_ins (n l : ℕ) :
     dynTab2Cost .ins [(n, l)] = if n < l then 1 else n + 1 := by simp [dynTab2Cost]
 
-theorem dynTab2U_empty (a c : ℝ) : dynTab2U a c .empty [] = 1 := by simp [dynTab2U]
+theorem dynTab2U_empty (a : ℝ) : dynTab2U a .empty [] = 1 := by simp [dynTab2U]
 
-theorem dynTab2U_ins (a c : ℝ) (ss : List (ℕ × ℕ)) : dynTab2U a c .ins ss = a + 1 := by
+theorem dynTab2U_ins (a : ℝ) (ss : List (ℕ × ℕ)) : dynTab2U a .ins ss = a + 1 := by
   simp [dynTab2U]
 
-/-- The `interpretation Amortized` for dynamic tables with growth
-factor `c`, for `c > 1` and `a ≥ c / (c - 1)` (the locale
-`Dyn_Tab2`'s parameters and assumptions). -/
+/-- The rose-tree amortized dynamic table with real growth factor
+`c` and coefficient `a`, assuming `1 < c` and `c / (c - 1) ≤ a`.
+States are `(n, l) : ℕ × ℕ`; `empty` has arity `0` and `ins` arity
+`1`; the invariant and potential are `dynTab2Inv a c` and
+`dynTab2Phi a c`. Empty execution returns `(0, 0)` for every argument
+list, insertion on `[(n, l)]` is `dynTab2Ins c (n, l)`, and other
+insertion argument lists return `(0, 0)`. Empty cost is `1`,
+insertion on `[(n, l)]` costs `if n < l then 1 else n + 1`, and other
+insertion argument lists cost `0`; the bounds are `1` for empty and
+`a + 1` for insertion. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Examples.thy`, `Dyn_Tab2`.) -/
 noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) ≤ a) :
     AmortizedData DynTab2Op (ℕ × ℕ) where
   arity := dynTab2Arity
@@ -856,7 +941,7 @@ noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) �
   inv := dynTab2Inv a c
   cost := dynTab2Cost
   Phi := dynTab2Phi a c
-  U := dynTab2U a c
+  U := dynTab2U a
   inv_exec := by
     have hc1 : (0 : ℝ) < c - 1 := by linarith
     have hcpos : (0 : ℝ) < c := by linarith
@@ -886,7 +971,7 @@ noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) �
           rw [dynTab2Exec_ins]
           by_cases hl : l = 0
           · subst hl
-            have hn : n = 0 := by simp [dynTab2Inv] at hinv; exact hinv
+            have hn : n = 0 := by simpa [dynTab2Inv] using hinv
             subst hn
             have hexec : dynTab2Ins c (0, 0) = (1, 1) := by
               change (0 + 1, if (0 : ℕ) < 0 then (0 : ℕ) else
@@ -977,12 +1062,12 @@ noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) �
     obtain ⟨n, l⟩ := p
     by_cases hl : l = 0
     · subst hl
-      have hn : n = 0 := by simp [dynTab2Inv] at hp; exact hp
+      have hn : n = 0 := by simpa [dynTab2Inv] using hp
       simp [dynTab2Phi, hn]
     · have hn : n ≤ l ∧ (1 / (c - 1) / a) * (l : ℝ) ≤ (n : ℝ) := by
         simp only [dynTab2Inv, ite_eq_right hl] at hp
         exact hp
-      show (0 : ℝ) ≤ a * (n : ℝ) - (1 / (c - 1)) * (l : ℝ)
+      change (0 : ℝ) ≤ a * (n : ℝ) - (1 / (c - 1)) * (l : ℝ)
       have hid : a * (n : ℝ) - (1 / (c - 1)) * (l : ℝ) =
           a * ((n : ℝ) - (1 / (c - 1) / a) * (l : ℝ)) := by
         field_simp
@@ -1017,7 +1102,7 @@ noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) �
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
           by_cases hl : l = 0
           · subst hl
-            have hn : n = 0 := by simp [dynTab2Inv] at hinv; exact hinv
+            have hn : n = 0 := by simpa [dynTab2Inv] using hinv
             subst hn
             have hexec : dynTab2Ins c (0, 0) = (1, 1) := by
               change (0 + 1, if (0 : ℕ) < 0 then (0 : ℕ) else

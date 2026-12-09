@@ -25,23 +25,22 @@ import Mathlib.Tactic
 /-!
 # The unary (sequence) amortized framework
 
-The `Amortized` locale of `Amortized_Framework0.thy`: operations act
-on a single state type, in a sequence starting from `init`.
-Superseded by the rose-tree framework in `Amortized.Framework`, but
-still of interest because of its simplicity — and it is the form
-closest to the book's presentation (Ch. 19: a sequence of
-operations from an initial state, `Phi init = 0`). The telescoping
-results (`unary_aeq`, `unary_TA`, `unary_ub`) are specializations of
-the generic potential-method API in `PotentialMethod`; the Isabelle
-names are retained here as compatibility wrappers. `unary_aa1` is the
-locale's own per-operation `U` bound.
+A sequence form of the potential method: unary operations act on one
+state type, starting from an initial state whose potential is zero.
+The rose-tree framework in `Amortized.Framework` also allows
+operations of other arities. The telescoping results `unary_aeq`,
+`unary_TA`, and `unary_ub` are specializations of the generic
+potential-method API in `PotentialMethod`; `unary_aa1` is the
+structure's per-operation bound along a run.
 
-Source: the AFP entry `Amortized Complexity` (Tobias Nipkow,
-2014; BSD), `thys/Amortized_Complexity/Amortized_Framework0.thy`
-(https://isa-afp.org/entries/Amortized_Complexity.html), the unary
-`Amortized` locale. Book: Ch. 19, a sequence of operations from an
-initial state. The structure and proofs are re-established in Lean;
-Isabelle-derived names are kept for traceability.
+References: T. Nipkow, "Amortized Complexity", Archive of Formal
+Proofs (2014, BSD),
+`thys/Amortized_Complexity/Amortized_Framework0.thy`
+(https://isa-afp.org/entries/Amortized_Complexity.html); T. Nipkow
+(ed.), *Functional Data Structures and Algorithms: A Proof Assistant
+Approach*, ACM Books, 2025, Chapter 19, for a textbook treatment of
+operation sequences and the potential method. Names follow the
+terminology of the cited formalization where that aids traceability.
 -/
 
 @[expose] public section
@@ -57,13 +56,16 @@ variable {Op State : Type u}
 
 /- ## The unary (sequence) amortized framework (`Amortized_Framework0.thy`) -/
 
-/-- The `Amortized` locale of `Amortized_Framework0.thy`: operations
-act on a single state type, in a *sequence* starting from `init`.
-Superseded by `AmortizedData` (which allows operations of arbitrary
-arity and rose-tree histories), but still of interest because of its
-simplicity — and it is the form closest to the book's presentation
-(Ch. 19: a sequence of operations from an initial state, `Φ init = 0`).
-Isabelle's `T` is real-valued here, as in that theory. -/
+/-- A unary amortized structure with operation type `Op` and state
+type `State`, in a common universe. Its data are an initial state
+`init`, a transition `nxt : Op → State → State`, an invariant
+`inv`, and real-valued actual cost `T`, potential `Phi`, and bound
+`U`. Its proof fields say that `init` satisfies the invariant,
+every transition preserves it, `Phi` is nonnegative on invariant
+states, `Phi init = 0`, and, for every invariant state `s` and
+operation `f`, `T f s + Phi (nxt f s) - Phi s ≤ U f s`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`, locale `Amortized`.) -/
 structure UnaryAmortized (Op State : Type u) where
   init : State
   nxt : Op → State → State
@@ -77,30 +79,41 @@ structure UnaryAmortized (Op State : Type u) where
   p0 : Phi init = 0
   U_bound : ∀ {f s}, inv s → T f s + Phi (nxt f s) - Phi s ≤ U f s
 
-/-- `state f n`: the state after performing the first `n` operations
-of the sequence `f`. -/
+/-- The run of a unary amortized structure `A` under the operation
+sequence `f : ℕ → Op`, defined by `unaryState A f 0 = A.init` and
+`unaryState A f (n + 1) = A.nxt (f n) (unaryState A f n)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`.) -/
 def unaryState (A : UnaryAmortized Op State) (f : ℕ → Op) : ℕ → State
   | 0 => A.init
   | n + 1 => A.nxt (f n) (unaryState A f n)
 
-/-- `A f i`: the amortized cost of the `i`-th operation. This is
-`PotentialMethod.amortizedCost` specialized to the run `unaryState A f`
-with actual costs `A.T (f i) (unaryState A f i)`; the Isabelle name is
-retained as a compatibility wrapper. -/
+/-- The amortized cost of operation `i` in the run of `A` under
+`f : ℕ → Op`: `PotentialMethod.amortizedCost A.Phi (unaryState A f)
+(fun i => A.T (f i) (unaryState A f i)) i`, that is, the actual cost
+plus the potential of state `i + 1` minus the potential of state `i`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`.) -/
 def unaryA (A : UnaryAmortized Op State) (f : ℕ → Op) (i : ℕ) : ℝ :=
   PotentialMethod.amortizedCost A.Phi (unaryState A f)
     (fun i => A.T (f i) (unaryState A f i)) i
 
-/-- `inv_state`. -/
+/-- For every unary amortized structure `A`, operation sequence
+`f : ℕ → Op`, and natural number `n`,
+`A.inv (unaryState A f n)`. (T. Nipkow, "Amortized Complexity",
+AFP 2014, `Amortized_Framework0.thy`, `inv_state`.) -/
 theorem unary_inv_state (A : UnaryAmortized Op State) (f : ℕ → Op) (n : ℕ) :
     A.inv (unaryState A f n) := by
   induction n with
   | zero => exact A.inv_init
   | succ n ih => exact A.inv_nxt ih
 
-/-- `aeq`: telescoping, `∑ T = ∑ A - Φ (state n)`.
-Specialization of `PotentialMethod.sum_cost_eq` (the `Φ (state 0)` term
-vanishes by `p0`). -/
+/-- For every unary amortized structure `A`, operation sequence
+`f : ℕ → Op`, and natural number `n`,
+`∑ i ∈ Finset.range n, A.T (f i) (unaryState A f i) =
+(∑ i ∈ Finset.range n, unaryA A f i) - A.Phi (unaryState A f n)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`, `aeq`.) -/
 theorem unary_aeq (A : UnaryAmortized Op State) (f : ℕ → Op) (n : ℕ) :
     (∑ i ∈ Finset.range n, A.T (f i) (unaryState A f i)) =
       (∑ i ∈ Finset.range n, unaryA A f i) - A.Phi (unaryState A f n) := by
@@ -118,10 +131,12 @@ theorem unary_aeq (A : UnaryAmortized Op State) (f : ℕ → Op) (n : ℕ) :
         Finset.sum_congr rfl (fun i _ => rfl)
         rw [hsum]
 
-/-- `TA`: total actual cost ≤ total amortized cost.
-Specialization of
-`PotentialMethod.sum_cost_le_sum_amortizedCost_of_nonneg` (initial
-potential zero by `p0`, potential nonnegative by `ppos`). -/
+/-- For every unary amortized structure `A`, operation sequence
+`f : ℕ → Op`, and natural number `n`,
+`∑ i ∈ Finset.range n, A.T (f i) (unaryState A f i) ≤
+∑ i ∈ Finset.range n, unaryA A f i`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`, `TA`.) -/
 theorem unary_TA (A : UnaryAmortized Op State) (f : ℕ → Op) (n : ℕ) :
     (∑ i ∈ Finset.range n, A.T (f i) (unaryState A f i)) ≤
       (∑ i ∈ Finset.range n, unaryA A f i) := by
@@ -136,15 +151,21 @@ theorem unary_TA (A : UnaryAmortized Op State) (f : ℕ → Op) (n : ℕ) :
   rw [hsum] at h
   exact h
 
-/-- `aa1`: one operation's amortized cost is bounded by `U`. -/
+/-- For every unary amortized structure `A`, operation sequence
+`f : ℕ → Op`, and index `i`,
+`unaryA A f i ≤ A.U (f i) (unaryState A f i)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`, `aa1`.) -/
 theorem unary_aa1 (A : UnaryAmortized Op State) (f : ℕ → Op) (i : ℕ) :
     unaryA A f i ≤ A.U (f i) (unaryState A f i) :=
   A.U_bound (unary_inv_state A f i)
 
-/-- `ub`: total actual cost ≤ total `U` bound.
-Specialization of `PotentialMethod.sum_cost_le_of_amortizedCost_le`
-with per-operation bound `unary_aa1` (the final-potential term is
-nonpositive by `ppos`). -/
+/-- For every unary amortized structure `A`, operation sequence
+`f : ℕ → Op`, and natural number `n`,
+`∑ i ∈ Finset.range n, A.T (f i) (unaryState A f i) ≤
+∑ i ∈ Finset.range n, A.U (f i) (unaryState A f i)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework0.thy`, `ub`.) -/
 theorem unary_ub (A : UnaryAmortized Op State) (f : ℕ → Op) (n : ℕ) :
     (∑ i ∈ Finset.range n, A.T (f i) (unaryState A f i)) ≤
       (∑ i ∈ Finset.range n, A.U (f i) (unaryState A f i)) := by
