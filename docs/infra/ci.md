@@ -81,7 +81,6 @@ change. Here is what the automation does along it:
 | Public references | Looks for private references that must not be published | Every pull request and merge group | Not yet: it is advisory |
 | Graph sync | Reports links and pages that a change leaves out of date | Every pull request and merge group | No: it only reports |
 | Check workflows | Checks the workflow files themselves | Pull requests that change `.github/` | No |
-| Binary64 conformance | Checks Lean's arithmetic on floating-point numbers, the way computers store numbers such as 3.14 | When its tests or the Lean version change | No |
 | Bump pinned Lean/Mathlib release | Opens a pull request for a new release of Lean and its libraries | Every Monday | No |
 | Bump build cache | Compiles a version change ahead of time, so that the queue need not | By hand, before the change is queued | No |
 
@@ -237,19 +236,10 @@ runs on pull requests that change `.github/`. It checks the workflow files for
 mistakes, and checks that every outside building block they use (an *action*)
 is pinned to one exact version, so that nobody can swap it for another.
 
-**Binary64 conformance**
-([`float-conformance.yml`](../../.github/workflows/float-conformance.yml)) runs
-when its tests, its own file or the Lean version change. Computers store
-numbers with a fractional part, such as 3.14, in a standard 64-bit format
-called binary64. On a fixed set of test cases, this workflow checks that
-Lean's model of adding and multiplying such numbers gives the same results, bit
-for bit, as a reference library and as the processor itself; when the result
-is "not a number", it only checks that all three agree on that.
-
 ### Moving to new versions of Lean and Mathlib
 
 A *bump* moves ATLAS to new releases of Lean, Mathlib, CSLib and Physlib at
-once ([BUMPS.md](../BUMPS.md)). Besides the bump guard above, two workflows help.
+once ([version-bumps.md](../version-bumps.md)). Besides the bump guard above, two workflows help.
 
 **Bump pinned Lean/Mathlib release**
 ([`bump-pinned-release.yml`](../../.github/workflows/bump-pinned-release.yml))
@@ -266,7 +256,7 @@ scratch: the build of the bump to Lean v4.36.0 took 316 minutes, close to the
 six-hour limit. A maintainer starts it by hand for a version of the bump they
 reviewed: first as soon as the bump passes the guard, again after bringing in
 the latest `main`, and last for the version that will be queued
-([BUMPS.md](../BUMPS.md)). It runs on a large machine, where a build from scratch
+([version-bumps.md](../version-bumps.md)). It runs on a large machine, where a build from scratch
 that takes hours on a standard machine took 49 minutes on 24 November 2026, and
 saves the result where the bump's own checks and the merge groups find it.
 

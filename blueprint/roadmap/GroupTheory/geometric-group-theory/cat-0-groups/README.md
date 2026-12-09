@@ -7,3 +7,6 @@
 - [Limit groups](is-limit-group.md)
 - [Bestvina Question 3.5 (limit groups are CAT(0))](limit-groups-are-catzero.md)
 - [Limit groups are CAT(0)](limit-groups-are-catzero-holds.md)
+- [CAT(0) geometry, fixed-point theorems, and the Flat Torus theorem](cat-0-geometry-and-flat-torus/README.md)
+- [CAT(0) cube complexes and Haglund–Wise special cube complexes](cube-complexes/README.md)
+- [Coxeter groups, the Davis complex, and Tits buildings](coxeter-groups-and-buildings/README.md)
