@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LocallyFiniteSimpleMinTwoPSLKourovka5Problem19Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eba62ed27621eedb26ba454b6812e16e52801683b14e784b1aa633c5da3db870", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the proved involution-centralizer module for the locally finite field definition. Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "39fac1dcaae10503b46a3dd6c26c1556dcaee11efdfdc18255bc948283e8e2d3"}
+  ]
+}

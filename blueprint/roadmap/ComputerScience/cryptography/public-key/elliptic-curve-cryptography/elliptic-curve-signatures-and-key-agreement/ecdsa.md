@@ -23,17 +23,13 @@ This page states the mathematical core of ECDSA as specified in FIPS 186-5; the 
 
 The standard requires the domain parameters to be valid and recommends validating $Q$. Galbraith presents the same equations for an arbitrary group of prime order $n$ with a map $F:G\to\mathbb{Z}/n\mathbb{Z}$ in place of $R\mapsto\bar x_R\bmod n$.
 
-## Depends on
-
-- [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The two rejections have different reasons: with $s=0$ the inverse $s^{-1}$ used in verification does not exist, and with $r=0$ the value $s=k^{-1}e$ does not depend on the private key $d$. Correctness is a separate page; unforgeability is not claimed here.
+
+Statement prerequisites:
+
+- [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
 
 ## Sources
 

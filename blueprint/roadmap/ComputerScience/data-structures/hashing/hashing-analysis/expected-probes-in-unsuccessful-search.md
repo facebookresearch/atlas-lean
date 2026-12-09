@@ -2,14 +2,16 @@
 
 Consider an open-addressing table with $m\ge 1$ slots, of which $n<m$ are occupied. Fix an absent query key whose probe sequence is a uniformly random permutation of the slots, independent of the occupied set. Count each slot inspected by lookup, including the first empty slot where it stops. With load $\alpha=n/m$, the expected number of probes is at most $1/(1-\alpha)$. This includes the empty table, where lookup takes one probe.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Open-addressing hash table](../open-addressing/open-addressing.md)
 - [Lookup in an open-addressing table](../open-addressing/lookup.md)
 - [Uniformly random rearrangement of a list](../../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
 - [Expected running time](../../../randomized-algorithms/average-case-running-time/expected-time.md), for the expectation of a finite probe count.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Probe-prefix bound for open addressing](../open-addressing/first-k-probes-bound.md)
 - [Sum of a convergent geometric series](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)

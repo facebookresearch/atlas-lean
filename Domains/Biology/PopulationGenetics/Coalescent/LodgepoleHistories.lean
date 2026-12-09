@@ -385,6 +385,24 @@ private noncomputable def lpCondEquiv (n : ℕ) :
   left_inv p := rfl
   right_inv q := rfl
 
+/-- A sequence on `Fin n` that rises by at most `1` from each index to the next rises by at most
+`d` over `d` steps: `f j ≤ f i + d` whenever `j = i + d`. -/
+private theorem le_add_of_forall_succ_le_add_one {n : ℕ} {f : Fin n → ℕ}
+    (hs : ∀ i j : Fin n, (j : ℕ) = i + 1 → f j ≤ f i + 1) (d : ℕ) (i j : Fin n)
+    (h : (j : ℕ) = i + d) : f j ≤ f i + d := by
+  cases n with
+  | zero => exact Fin.elim0 i
+  | succ k =>
+    -- `t ↦ t - f t` is monotone, by the one-step bound
+    have hmono : Monotone fun t : Fin (k + 1) => ((t : ℕ) : ℤ) - (f t : ℤ) :=
+      Fin.monotone_iff_le_succ.2 fun t => by
+        have := hs (Fin.castSucc t) t.succ (by simp)
+        simp only [Fin.val_castSucc, Fin.val_succ]
+        omega
+    have := hmono (show i ≤ j by rw [Fin.le_iff_val_le_val]; omega)
+    simp only at this
+    omega
+
 /-- Main-branch depth sequences and up-step height sequences correspond through
 `yᵢ = i + 1 - sᵢ`. -/
 private theorem sum_monoSeqs (n : ℕ) (f : ℕ → ℕ) :
@@ -405,16 +423,8 @@ private theorem sum_monoSeqs (n : ℕ) (f : ℕ → ℕ) :
     simp only [monoSeqs, mem_filter, Fintype.mem_piFinset, mem_range]
     refine ⟨fun i => by have := hy.1 i; omega, fun i j hij => ?_⟩
     -- `y j ≤ y i + (j - i)` along the chain from `i` to `j`
-    have key : ∀ d (i j : Fin n), (j : ℕ) = i + d → y j ≤ y i + d := by
-      intro d
-      induction d with
-      | zero => intro i j h; rw [Fin.ext (show (j : ℕ) = i by omega)]; omega
-      | succ d ihd =>
-        intro i j h
-        have := hy.2.2 ⟨i + d, by omega⟩ j (by simp; omega)
-        have := ihd i ⟨i + d, by omega⟩ rfl
-        omega
-    have := key ((j : ℕ) - i) i j (by rw [Fin.le_iff_val_le_val] at hij; omega)
+    have := le_add_of_forall_succ_le_add_one hy.2.2 ((j : ℕ) - i) i j
+      (by rw [Fin.le_iff_val_le_val] at hij; omega)
     omega
   · intro s hs
     simp only [monoSeqs, mem_filter, Fintype.mem_piFinset, mem_range] at hs
@@ -426,17 +436,9 @@ private theorem sum_monoSeqs (n : ℕ) (f : ℕ → ℕ) :
     rw [DyckWord.mem_upStepHeightSeqs] at hy
     funext i
     have h1 := hy.1 i
-    -- `yᵢ ≤ i + 1`
-    have hb : ∀ k (i : Fin n), (i : ℕ) = k → y i ≤ k + 1 := by
-      intro k
-      induction k with
-      | zero => intro i hi; exact (hy.2.1 i hi).le
-      | succ k ihk =>
-        intro i hi
-        have := hy.2.2 ⟨k, by omega⟩ i (by simp [hi])
-        have := ihk ⟨k, by omega⟩ rfl
-        omega
-    have := hb i i rfl
+    -- `yᵢ ≤ y₀ + i ≤ i + 1`
+    have := hy.2.1 ⟨0, i.pos⟩ rfl
+    have := le_add_of_forall_succ_le_add_one hy.2.2 i ⟨0, i.pos⟩ i (by simp)
     dsimp only
     omega
   · intro s _
@@ -484,16 +486,12 @@ theorem mem_lodgepoleVectors {n : ℕ} (a : Fin n → ℕ) :
   · rintro ⟨hbox, h0, hs⟩
     exact ⟨fun i => (mem_Icc.1 (hbox i)).1, h0, hs⟩
   · rintro ⟨h2, h0, hs⟩
-    have hbound : ∀ k (i : Fin n), (i : ℕ) = k → a i ≤ k + 2 := by
-      intro k
-      induction k with
-      | zero => intro i hi; have := h0 i hi; omega
-      | succ k ihk =>
-        intro i hi
-        have := hs ⟨k, by omega⟩ i (by simp [hi])
-        have := ihk ⟨k, by omega⟩ rfl
-        omega
-    exact ⟨fun i => mem_Icc.2 ⟨h2 i, hbound i i rfl⟩, h0, hs⟩
+    -- `aᵢ ≤ a₀ + i = i + 2`
+    have hbound (i : Fin n) : a i ≤ i + 2 := by
+      have := h0 ⟨0, i.pos⟩ rfl
+      have := le_add_of_forall_succ_le_add_one hs i ⟨0, i.pos⟩ i (by simp)
+      omega
+    exact ⟨fun i => mem_Icc.2 ⟨h2 i, hbound i⟩, h0, hs⟩
 
 private theorem sum_lodgepoleVectors (n : ℕ) :
     ∑ a ∈ lodgepoleVectors n, ∏ i, a i = ∑ y ∈ DyckWord.upStepHeightSeqs n, ∏ i, (y i + 1) := by
@@ -825,6 +823,25 @@ private theorem two_pow_mul_factorial_le_doubleFactorial (n : ℕ) : 2 ^ n * n !
       Nat.factorial_succ, pow_succ]
     nlinarith [ih, Nat.zero_le (2 ^ n * n !)]
 
+/-- For `n ≥ 3`, the number of matching coalescent histories of `lodgepole n` is at least
+`2^n n! / 3`. -/
+private theorem two_pow_mul_factorial_div_three_le_numMatchingHistories_lodgepole (n : ℕ)
+    (hn : 3 ≤ n) : (2 : ℝ) ^ n * n ! / 3 ≤ numMatchingHistories (lodgepole n) := by
+  have hD : ((2 ^ n * n ! : ℕ) : ℝ) ≤ (2 * n + 1)‼ := by
+    exact_mod_cast two_pow_mul_factorial_le_doubleFactorial n
+  have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+  calc (2 : ℝ) ^ n * n ! / 3 ≤ ((2 * n + 1)‼ : ℝ) / 3 := by
+        push_cast at hD
+        exact div_le_div_of_nonneg_right hD (by norm_num)
+    _ ≤ ((2 * n + 1)‼ : ℝ) * ((n : ℝ) - 2) / n := by
+        have hD0 : (0 : ℝ) ≤ (2 * n + 1)‼ := by positivity
+        rw [mul_div_assoc]
+        have : (1 : ℝ) / 3 ≤ ((n : ℝ) - 2) / n := by
+          rw [div_le_div_iff₀ (by norm_num) (by linarith)]
+          linarith
+        nlinarith
+    _ ≤ _ := le_numMatchingHistories_lodgepole n (by omega)
+
 /-- **Super-exponential growth** (Disanto and Rosenberg, Corollary 1): for every base `b`, the
 number of matching coalescent histories of `λₙ` is eventually at least `b^m`, where `m = 2 n + 1`
 is the number of taxa. -/
@@ -835,19 +852,6 @@ theorem eventually_pow_le_numMatchingHistories_lodgepole (b : ℝ) :
   filter_upwards [ht.eventually (gt_mem_nhds hε), eventually_ge_atTop 3] with n hn hn3
   rw [numLeaves_lodgepole]
   have hfac : (0 : ℝ) < n ! := by exact_mod_cast Nat.factorial_pos n
-  -- `(2 n + 1)‼ ≥ 2^n n!`
-  have hD : ((2 ^ n * n ! : ℕ) : ℝ) ≤ (2 * n + 1)‼ := by
-    exact_mod_cast two_pow_mul_factorial_le_doubleFactorial n
-  have hlow := le_numMatchingHistories_lodgepole n (by omega)
-  have hn3' : (3 : ℝ) ≤ n := by exact_mod_cast hn3
-  have hthird : ((2 * n + 1)‼ : ℝ) / 3 ≤ numMatchingHistories (lodgepole n) := by
-    refine le_trans ?_ hlow
-    have hD0 : (0 : ℝ) ≤ (2 * n + 1)‼ := by positivity
-    rw [mul_div_assoc]
-    have : (1 : ℝ) / 3 ≤ ((n : ℝ) - 2) / n := by
-      rw [div_le_div_iff₀ (by norm_num) (by linarith)]
-      linarith
-    nlinarith
   have hpow : (b ^ 2 / 2) ^ n * (3 * (|b| + 1)) ≤ n ! := by
     have h1 : (b ^ 2 / 2) ^ n / n ! < 1 / (3 * (|b| + 1)) := hn
     rw [div_lt_div_iff₀ hfac (by positivity), one_mul] at h1
@@ -862,10 +866,7 @@ theorem eventually_pow_le_numMatchingHistories_lodgepole (b : ℝ) :
         rw [le_div_iff₀ (by norm_num)]
         have h2 : (0 : ℝ) ≤ 2 ^ n := by positivity
         nlinarith
-    _ ≤ ((2 * n + 1)‼ : ℝ) / 3 := by
-        push_cast at hD
-        exact div_le_div_of_nonneg_right hD (by norm_num)
-    _ ≤ _ := hthird
+    _ ≤ _ := two_pow_mul_factorial_div_three_le_numMatchingHistories_lodgepole n hn3
 
 /-- **Growth in the number of taxa** (Disanto and Rosenberg, Corollary 1, eq. 21): as the odd
 number `m` of taxa grows, `h_{(m-1)/2} ∼ m‼ ∼ √2 (√((m + 1) / e))^(m + 1)`. -/
@@ -969,17 +970,6 @@ theorem pow_le_historiesRatio (m : ℕ) (hm : Odd m) (h7 : 7 ≤ m) :
       _ ≤ _ := div_le_div_of_nonneg_right hmax (by linarith)
   refine le_trans ?_ hR
   -- `hₙ ≥ (2 n + 1)‼ / 3 ≥ 2^n n! / 3 ≥ √(2 π n) (2 n / e)^n / 3`
-  have hnr : (3 : ℝ) ≤ n := by exact_mod_cast hn3
-  have hthird : ((2 * n + 1)‼ : ℝ) / 3 ≤ h := by
-    refine le_trans ?_ (le_numMatchingHistories_lodgepole n (by omega))
-    have hD0 : (0 : ℝ) ≤ (2 * n + 1)‼ := by positivity
-    rw [mul_div_assoc]
-    have : (1 : ℝ) / 3 ≤ ((n : ℝ) - 2) / n := by
-      rw [div_le_div_iff₀ (by norm_num) (by linarith)]
-      linarith
-    nlinarith
-  have hD : ((2 ^ n * n ! : ℕ) : ℝ) ≤ (2 * n + 1)‼ := by
-    exact_mod_cast two_pow_mul_factorial_le_doubleFactorial n
   have hst := Stirling.le_factorial_stirling n
   have he : (0 : ℝ) < Real.exp 1 := Real.exp_pos 1
   set x := ((2 : ℝ) * n / Real.exp 1) ^ n with hx
@@ -988,8 +978,7 @@ theorem pow_le_historiesRatio (m : ℕ) (hm : Odd m) (h7 : 7 ≤ m) :
   have hsq2 : √(2 * Real.pi * n) = √(2 * n) * √Real.pi := by
     rw [← Real.sqrt_mul (by positivity)]; ring_nf
   have hlow : x * √(2 * n) * √Real.pi / 3 ≤ h := by
-    refine le_trans ?_ (le_trans (div_le_div_of_nonneg_right hD (by norm_num)) hthird)
-    push_cast
+    refine le_trans ?_ (two_pow_mul_factorial_div_three_le_numMatchingHistories_lodgepole n hn3)
     rw [div_le_div_iff_of_pos_right (by norm_num), ← hxe, mul_assoc, mul_assoc, ← hsq2]
     nlinarith [pow_pos (show (0 : ℝ) < 2 by norm_num) n]
   -- `(√(2 n) / (4 √e))^(2 n + 1) · 16^n = (2 n / e)^n √(2 n) / (4 √e)`

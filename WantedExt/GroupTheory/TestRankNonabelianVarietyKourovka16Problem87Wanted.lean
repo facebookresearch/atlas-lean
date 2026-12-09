@@ -28,7 +28,7 @@ Problem 16.87 from `MathlibExt.GroupTheory.TestRankNonabelianVarietyKourovka16Pr
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.87 (E. I. Timoshenko). UnsolvedMath
-record UM-00701278 (`KOU-16.87`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701278 (`KOU-16.87`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A variety is given by a set of laws `W ⊆ FreeGroup ℕ`; a group lies in it when every law takes the
 value `1` under every substitution. `G_r` is `Fᵣ` modulo its verbal subgroup, the normal closure of

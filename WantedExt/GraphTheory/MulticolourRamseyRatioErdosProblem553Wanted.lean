@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.MulticolourRamseyRatioErdosProblem553Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #553, https://www.erdosproblems.com/553 (status
-PROVED). UnsolvedMath record UM-30006931 (`EP-553`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006931 (`EP-553`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Colourings for `R(3, 3, n)` are functions `Sym2 (Fin m) → Fin 3` on the pairs of `Fin m`; only pairs
 of distinct vertices matter. `R(3, n)` is MathlibExt's `SimpleGraph.graphRamsey 3 n` (a graph on

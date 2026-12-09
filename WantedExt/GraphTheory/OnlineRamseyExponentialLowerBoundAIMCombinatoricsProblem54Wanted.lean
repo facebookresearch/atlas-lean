@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.OnlineRamseyExponentialLowerBoundAIMCombinatori
 /-!
 Source: AIM workshop Graph Ramsey theory, problem list, https://www.overleaf.com/read/mnvcscjjysvg,
 Problem 7 (online Ramsey numbers). UnsolvedMath record UM-20000929 (`AIM-COMBINATORICS-0054`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The online Ramsey game is the one of Conlon, Fox, Grinshpun and He: on the vertex set `ℕ`, Builder
 draws a new edge each turn and Painter colours it red or blue; `r̃(n, n)` is the least number of

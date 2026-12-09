@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.PGroupOrderDividesAutKourovka12Problem77Wanted
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.77
 (well-known problem; A. I. Starostin). UnsolvedMath record UM-00700895 (`KOU-12.77`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Aut(P)` is `MulAut P`. The target is stated for some prime `p` (the strongest true form,
 existential when refuted, as in WantedExt/Sources/UnsolvedMath.md), so its refutation asserts a

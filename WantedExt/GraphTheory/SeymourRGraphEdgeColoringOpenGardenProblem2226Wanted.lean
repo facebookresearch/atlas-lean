@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.SeymourRGraphEdgeColoringOpenGardenProblem2226W
 /-!
 Source: Open Problem Garden, Seymour's r-graph conjecture (node 2226; P. D. Seymour),
 http://www.openproblemgarden.org/op/seymours_r_graph_conjecture. UnsolvedMath record UM-00003203
-(`OPG-2226`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OPG-2226`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite loopless multigraphs, as in Seymour's setting and in Chen-Jing-Zang (for simple
 graphs Vizing's theorem gives the bound): the edge `e` joins `src e ≠ tgt e`, and parallel edges are

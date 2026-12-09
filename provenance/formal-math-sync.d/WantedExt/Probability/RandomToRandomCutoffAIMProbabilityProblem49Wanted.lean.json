@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/RandomToRandomCutoffAIMProbabilityProblem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d94e6a0968bf9345977d5c0063b3dce3c59707de469d5b5bdd018f94d54bd674", "rationale": "ATLAS-side docstring edit not in formal-math: the randomToRandomStep docstring says that it is a step law only for n > 0 and is the zero function for n = 0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b9a2c2930685d7507f0989142a040fc52bd88fcb5e900ebfd48d016780cd820b"}
+  ]
+}

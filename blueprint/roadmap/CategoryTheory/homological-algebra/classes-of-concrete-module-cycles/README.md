@@ -8,3 +8,4 @@
 - [Zero Differential Class Map eq module Cat Cycle Class](zero-differential-class-map-eq-module-ca.md)
 - [Module Cat Cycle Class zero](module-cat-cycle-class-zero.md)
 - [Module Cat Cycle Class smul](module-cat-cycle-class-smul.md)
+- [Homology modules of a chain complex of $R$-modules: $H_n(C) = \ker \partial_n / \operatorname{im} \partial_{n+1}$, the $n$-cycles modulo the $n$-boundaries](homology-of-chain-complex.md)

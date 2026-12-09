@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/CanonicalLineRealInterlacing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fca9f46a9f5a7595243a64a440245e23dca4ee56d2a65a93bd9854bc4e238910", "rationale": "Prove Kölbl’s Proposition 3 on fixed-degree limits of real interlacing, using the unchanged definitions and theorem statement from WantedExt/Combinatorics/CanonicalLineEhrhartWanted.lean. Also: Clarify that the bounded-root argument uses coefficientwise convergence to nonzero limits and eventual equality with their degrees."}
+  ]
+}

@@ -7,14 +7,6 @@ $$
 =\sum_{x\in P}\ \sum_{\substack{r\in D_x\\ \#F_x(r)\ge t}}\#F_x(r).
 $$
 
-## Depends on
-
-- [Distinct distances from a pin](distinct-distances-from.md)
-
-## Remarks
-
-For a fixed $x$, restrict $P\setminus\{x\}$ to the partners $y$ with $\#F_x(d(y,x))\ge t$ and count that set by the fibers of $y\mapsto d(y,x)$. The image consists of exactly the displayed radii. The restriction keeps each qualifying fiber in full, so it contributes its cardinality, not one. Summing over $x$ counts each ordered pair once. For empty sets and singletons both sides are zero.
-
 ## Sources
 
 - The mathlib Community, [*mathlib4*, `Finset.card_eq_sum_card_image`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L1017-L1023), for counting a finite set by the fibers over its image.

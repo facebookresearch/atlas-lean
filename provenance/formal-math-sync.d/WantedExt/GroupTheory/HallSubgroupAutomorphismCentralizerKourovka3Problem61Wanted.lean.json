@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/HallSubgroupAutomorphismCentralizerKourovka3Problem61Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "510e8e6b63d967ac4706eb28b632ae9b5de51a33e00e6c5f79907a611ed79cbf", "rationale": "Import the Hall π-subgroup definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "948445b032370022eec859d1f194c0271d3ed475ab7ecc815344acae6a500489"}
+  ]
+}

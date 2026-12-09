@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.BraidRootsConjugateKourovka10Problem23Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.23 (G. S.
-Makanin). UnsolvedMath record UM-00700638 (`KOU-10.23`), dataset ulamai/UnsolvedMath v1.8.0.
+Makanin). UnsolvedMath record UM-00700638 (`KOU-10.23`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `Bₙ` is `BraidGroup n` of `BraidGroupShared`, the Artin group of type `A_{n-1}`, i.e. Artin's
 presentation on `σ₁, …, σₙ₋₁`. Uniqueness up to conjugation: `α ^ k = β ^ k` with `k ≥ 1` implies

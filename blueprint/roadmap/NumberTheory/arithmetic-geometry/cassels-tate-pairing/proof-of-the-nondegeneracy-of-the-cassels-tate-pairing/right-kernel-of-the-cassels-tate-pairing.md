@@ -22,7 +22,7 @@ $R = \text{Ш}(K, A^\vee)(m)_{\mathrm{div}}$.
 - [The left kernel of the Cassels–Tate pairing is the divisible subgroup](left-kernel-of-the-cassels-tate-pairing.md), applied to $A$ and to $A^\vee$
 - [The Cassels–Tate pairing kills the divisible subgroups](cassels-tate-pairing-kills-divisible-subgroups.md)
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the biduality $A \cong A^{\vee\vee}$ (its item 4)
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for the finiteness of $N(B)$ (its item 3)
+- [Finiteness of the Selmer groups](../selmer-and-shafarevich-tate-groups/finiteness-of-selmer-groups.md), for the finiteness of $N(B)$ (its item 3)
 
 ## Sources
 

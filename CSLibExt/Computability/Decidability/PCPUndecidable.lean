@@ -529,6 +529,78 @@ theorem tm0HaltsOn_of_reaches {l : List Γ} {c : TM0.Cfg Γ Λ}
     TM0HaltsOn M l :=
   Part.dom_iff_mem.mpr ⟨_, Part.mem_map _ (StateTransition.mem_eval.2 ⟨h, hc⟩)⟩
 
+variable (M) in
+/-- **Rewriting at a state symbol.** Let $M$ be a single-tape Turing machine with finitely many
+states and tape symbols, and let $\sqcup$ be its blank symbol. For words $u$, $v$ and a state $q$,
+the successor of $u\,q\,v$ is defined as follows. If $v$ does not begin with a tape symbol, there
+is none. If $v = a\,v'$ for a tape symbol $a$: when $M$ has no transition from $q$ reading $a$,
+it is $u\,H\,v'$, where $H$ is the halting symbol; when $M$ writes $b$ and enters $q'$, it is
+$u\,q'\,b\,v'$; when $M$ moves right and enters $q'$, it is $u\,a\,q'\,\sqcup \dashv v''$ if
+$v' = {\dashv}\,v''$ for the right end marker $\dashv$, it is $u\,a\,q'\,c\,v''$ if
+$v' = c\,v''$ for a tape symbol $c$, and there is none otherwise; when $M$ moves left and enters
+$q'$, it is $u' \vdash q'\,\sqcup\,a\,v'$ if $u = u' \vdash$ for the left end marker $\vdash$, it
+is $u'\,q'\,c\,a\,v'$ if $u = u'\,c$ for a tape symbol $c$, and there is none otherwise. -/
+def nextState (pre : List (TMSym Γ Λ)) (q : Λ) : List (TMSym Γ Λ) → Option (List (TMSym Γ Λ))
+  | tape a :: post' =>
+    match M q a with
+    | none => some (pre ++ halt :: post')
+    | some (q', .write b) => some (pre ++ state q' :: tape b :: post')
+    | some (q', .move .right) =>
+      match post' with
+      | rend :: post'' => some (pre ++ tape a :: state q' :: tape default :: rend :: post'')
+      | tape c :: post'' => some (pre ++ tape a :: state q' :: tape c :: post'')
+      | _ => none
+    | some (q', .move .left) =>
+      match pre.getLast? with
+      | some lend => some (pre.dropLast ++ lend :: state q' :: tape default :: tape a :: post')
+      | some (tape c) => some (pre.dropLast ++ state q' :: tape c :: tape a :: post')
+      | _ => none
+  | _ => none
+
+/-- **A rewrite at the control symbol.** Let $M$ be a single-tape machine with finite tape
+alphabet and finite set of states. Let $x$ be a control symbol (a state symbol or the halting
+symbol $H$) and let $u$ and $v$ be words that contain no control symbol. If $u\,x\,v$ rewrites in
+one step to $w'$ under the rules of $M$, then either $x$ is a state symbol $q$ and the successor of
+$u\,q\,v$ under the rules for $q$ is defined and equals $w'$, or $x = H$ and either $u = u'\,c$ for
+a word $u'$ and a tape symbol $c$ with $w' = u'\,H\,v$, or $v = c\,v'$ for a tape symbol $c$ and a
+word $v'$ with $w' = u\,H\,v'$. -/
+theorem step_result {pre post w' : List (TMSym Γ Λ)} {x : TMSym Γ Λ} (hx : IsCtl x)
+    (hpre : ∀ y ∈ pre, ¬IsCtl y) (hpost : ∀ y ∈ post, ¬IsCtl y)
+    (h : Step (rules M) (pre ++ x :: post) w') :
+    (∃ q, x = state q ∧ nextState M pre q post = some w') ∨
+      (x = halt ∧ ((∃ pre' c, pre = pre' ++ [tape c] ∧ w' = pre' ++ halt :: post) ∨
+        (∃ c post', post = tape c :: post' ∧ w' = pre ++ halt :: post'))) := by
+  generalize hw : pre ++ x :: post = w at h
+  rcases h with @⟨l, r, u, v, hr⟩
+  rcases cases_of_mem_rules hr with
+    ⟨q, a, hM, rfl, rfl⟩ | ⟨q, a, q', b, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ |
+    ⟨q, a, q', c₀, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ | ⟨q, a, q', c₀, hM, rfl, rfl⟩ |
+    ⟨c₀, rfl, rfl⟩ | ⟨c₀, rfl, rfl⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a]) hpre hpost
+      trivial hw.symm
+    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a]) hpre hpost
+      trivial hw.symm
+    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a, rend]) hpre
+      hpost trivial hw.symm
+    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a, tape c₀]) hpre
+      hpost trivial hw.symm
+    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := [lend]) (x := state q) (s := [tape a]) hpre hpost
+      trivial hw.symm
+    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := [tape c₀]) (x := state q) (s := [tape a]) hpre
+      hpost trivial hw.symm
+    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := [tape c₀]) (x := halt) (s := []) hpre hpost
+      trivial hw.symm
+    exact Or.inr ⟨rfl, Or.inl ⟨u, c₀, rfl, by simp⟩⟩
+  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := halt) (s := [tape c₀]) hpre hpost
+      trivial hw.symm
+    exact Or.inr ⟨rfl, Or.inr ⟨c₀, v, rfl, by simp⟩⟩
+
 /-- **Every rewrite preserves the invariant of reachable words.** Let $M$ be a single-tape machine
 with finite tape alphabet and finite set of states, and let $l$ be an input word. Write $\vdash$
 and $\dashv$ for the left and right end markers and $H$ for the halting symbol. A word $w$
@@ -541,131 +613,60 @@ invariant and rewrites in one step to $w'$ under the rules of $M$, then $w'$ sat
 invariant. -/
 theorem Inv.step {l : List Γ} {w w' : List (TMSym Γ Λ)} (hw : Inv M l w)
     (hs : Step (rules M) w w') : Inv M l w' := by
-  obtain ⟨u, v, hr⟩ := hs
-  rename_i lhs rhs
-  rcases hw with ⟨c, hreach, q₀, h, Lw, R, rfl, hw⟩ | ⟨hhalt, X, Y, hw⟩
+  rcases hw with ⟨c, hreach, q₀, h, Lw, R, rfl, rfl⟩ | ⟨hhalt, X, Y, rfl⟩
   · -- the word spells a reachable configuration: `A q₀ B`
-    have hA := notCtl_lend_map (Λ := Λ) Lw
     have hB : ∀ s ∈ (tape h :: (R.map tape ++ [rend]) : List (TMSym Γ Λ)), ¬IsCtl s := by
       intro s hs
       rcases List.mem_cons.mp hs with rfl | hs
       · exact id
       · exact notCtl_map_rend R s hs
-    have hw' : u ++ lhs ++ v = (lend :: Lw.map tape) ++ state q₀ :: (tape h :: (R.map tape ++
-        [rend])) := by
-      simpa [spell] using hw
-    rcases cases_of_mem_rules hr with
-      ⟨q, a, hM, rfl, rfl⟩ | ⟨q, a, q', b, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ |
-      ⟨q, a, q', c₀, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ | ⟨q, a, q', c₀, hM, rfl, rfl⟩ |
-      ⟨c₀, rfl, rfl⟩ | ⟨c₀, rfl, rfl⟩
-    · -- halting: the machine halts here, and the erasing phase starts
-      obtain ⟨hu, hq, hsv⟩ := split_site (p := []) (x := state q) (s := [tape a]) hA hB trivial hw'
-      obtain rfl := TMSym.state.inj hq
-      simp only [List.append_nil] at hu
-      subst hu
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨ha, rfl⟩ := List.cons.inj hsv
-      obtain rfl := TMSym.tape.inj ha
-      refine Or.inr ⟨tm0HaltsOn_of_reaches hreach (step_none hM), Lw, R, ?_⟩
-      simp
-    · -- write
-      obtain ⟨hu, hq, hsv⟩ := split_site (p := []) (x := state q) (s := [tape a]) hA hB trivial hw'
-      obtain rfl := TMSym.state.inj hq
-      simp only [List.append_nil] at hu
-      subst hu
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨ha, rfl⟩ := List.cons.inj hsv
-      obtain rfl := TMSym.tape.inj ha
-      refine Or.inl ⟨_, hreach.tail (step_write hM), q', b, Lw, R, rfl, ?_⟩
-      simp [spell]
-    · -- move right at the right end
-      obtain ⟨hu, hq, hsv⟩ :=
-        split_site (p := []) (x := state q) (s := [tape a, rend]) hA hB trivial hw'
-      obtain rfl := TMSym.state.inj hq
-      simp only [List.append_nil] at hu
-      subst hu
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨ha, hsv₁⟩ := List.cons.inj hsv
-      obtain rfl := TMSym.tape.inj ha
-      obtain ⟨rfl, rfl⟩ := eq_of_rend_cons_eq hsv₁
-      refine Or.inl ⟨_, hreach.tail (step_right hM), q', default, Lw ++ [a], [], ?_, ?_⟩
-      · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
-      · simp [spell]
-    · -- move right
-      obtain ⟨hu, hq, hsv⟩ :=
-        split_site (p := []) (x := state q) (s := [tape a, tape c₀]) hA hB trivial hw'
-      obtain rfl := TMSym.state.inj hq
-      simp only [List.append_nil] at hu
-      subst hu
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨ha, hsv₁⟩ := List.cons.inj hsv
-      obtain rfl := TMSym.tape.inj ha
-      obtain ⟨R₀, rfl, rfl⟩ := eq_of_tape_cons_eq hsv₁
-      refine Or.inl ⟨_, hreach.tail (step_right hM), q', c₀, Lw ++ [a], R₀, ?_, ?_⟩
-      · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
-      · simp [spell]
-    · -- move left at the left end
-      obtain ⟨hup, hq, hsv⟩ :=
-        split_site (p := [lend]) (x := state q) (s := [tape a]) hA hB trivial hw'
-      obtain rfl := TMSym.state.inj hq
-      obtain ⟨rfl, rfl⟩ := eq_of_append_lend_eq hup
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨ha, rfl⟩ := List.cons.inj hsv
-      obtain rfl := TMSym.tape.inj ha
-      refine Or.inl ⟨_, hreach.tail (step_left hM), q', default, [], a :: R, ?_, ?_⟩
-      · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
-      · simp [spell]
-    · -- move left
-      obtain ⟨hup, hq, hsv⟩ :=
-        split_site (p := [tape c₀]) (x := state q) (s := [tape a]) hA hB trivial hw'
-      obtain rfl := TMSym.state.inj hq
-      obtain ⟨L₀, rfl, rfl⟩ := eq_of_append_tape_eq hup
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨ha, rfl⟩ := List.cons.inj hsv
-      obtain rfl := TMSym.tape.inj ha
-      refine Or.inl ⟨_, hreach.tail (step_left hM), q', c₀, L₀, a :: R, ?_, ?_⟩
-      · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
-      · simp [spell]
-    · obtain ⟨-, hq, -⟩ := split_site (p := [tape c₀]) (x := halt) (s := []) hA hB trivial hw'
-      cases hq
-    · obtain ⟨-, hq, -⟩ := split_site (p := []) (x := halt) (s := [tape c₀]) hA hB trivial hw'
-      cases hq
+    rcases step_result (pre := lend :: Lw.map tape) (x := state q₀)
+        (post := tape h :: (R.map tape ++ [rend])) trivial (notCtl_lend_map Lw) hB
+        (by simpa [spell] using hs) with ⟨q, hq, hnext⟩ | ⟨hq, -⟩
+    · obtain rfl := TMSym.state.inj hq
+      rcases hM : M q₀ h with _ | ⟨q', (_ | _) | b⟩
+      · -- halting: the machine halts here, and the erasing phase starts
+        simp [nextState, hM] at hnext
+        subst hnext
+        exact Or.inr ⟨tm0HaltsOn_of_reaches hreach (step_none hM), Lw, R, by simp⟩
+      · -- move left
+        rcases List.eq_nil_or_concat Lw with rfl | ⟨Lw₀, c₀, rfl⟩
+        · simp [nextState, hM] at hnext
+          subst hnext
+          refine Or.inl ⟨_, hreach.tail (step_left hM), q', default, [], h :: R, ?_, ?_⟩
+          · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
+          · simp [spell]
+        · simp [nextState, hM, List.getLast?_cons, List.dropLast_cons_of_ne_nil] at hnext
+          subst hnext
+          refine Or.inl ⟨_, hreach.tail (step_left hM), q', c₀, Lw₀, h :: R, ?_, ?_⟩
+          · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
+          · simp [spell]
+      · -- move right
+        rcases R with _ | ⟨c₀, R₀⟩
+        · simp [nextState, hM] at hnext
+          subst hnext
+          refine Or.inl ⟨_, hreach.tail (step_right hM), q', default, Lw ++ [h], [], ?_, ?_⟩
+          · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
+          · simp [spell]
+        · simp [nextState, hM] at hnext
+          subst hnext
+          refine Or.inl ⟨_, hreach.tail (step_right hM), q', c₀, Lw ++ [h], R₀, ?_, ?_⟩
+          · simp [ListBlank.head_mk, ListBlank.tail_mk, ListBlank.cons_mk]
+          · simp [spell]
+      · -- write
+        simp [nextState, hM] at hnext
+        subst hnext
+        refine Or.inl ⟨_, hreach.tail (step_write hM), q', b, Lw, R, rfl, ?_⟩
+        simp [spell]
+    · cases hq
   · -- the erasing phase: `A H B`
-    have hA := notCtl_lend_map (Λ := Λ) X
-    have hB := notCtl_map_rend (Λ := Λ) Y
-    have hw' : u ++ lhs ++ v = (lend :: X.map tape) ++ halt :: (Y.map tape ++ [rend]) := by
-      simpa using hw
-    rcases cases_of_mem_rules hr with
-      ⟨q, a, hM, rfl, rfl⟩ | ⟨q, a, q', b, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ |
-      ⟨q, a, q', c₀, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ | ⟨q, a, q', c₀, hM, rfl, rfl⟩ |
-      ⟨c₀, rfl, rfl⟩ | ⟨c₀, rfl, rfl⟩
-    · obtain ⟨-, hq, -⟩ :=
-        split_site (p := []) (x := state q) (s := [tape a]) hA hB trivial hw'
-      cases hq
-    · obtain ⟨-, hq, -⟩ :=
-        split_site (p := []) (x := state q) (s := [tape a]) hA hB trivial hw'
-      cases hq
-    · obtain ⟨-, hq, -⟩ :=
-        split_site (p := []) (x := state q) (s := [tape a, rend]) hA hB trivial hw'
-      cases hq
-    · obtain ⟨-, hq, -⟩ :=
-        split_site (p := []) (x := state q) (s := [tape a, tape c₀]) hA hB trivial hw'
-      cases hq
-    · obtain ⟨-, hq, -⟩ := split_site (p := [lend]) (x := state q) (s := [tape a]) hA hB trivial hw'
-      cases hq
-    · obtain ⟨-, hq, -⟩ :=
-        split_site (p := [tape c₀]) (x := state q) (s := [tape a]) hA hB trivial hw'
-      cases hq
-    · obtain ⟨hup, -, hsv⟩ := split_site (p := [tape c₀]) (x := halt) (s := []) hA hB trivial hw'
-      simp only [List.nil_append] at hsv
-      subst hsv
-      obtain ⟨X₀, rfl, rfl⟩ := eq_of_append_tape_eq hup
+    rcases step_result (pre := lend :: X.map tape) (x := halt) (post := Y.map tape ++ [rend])
+        trivial (notCtl_lend_map X) (notCtl_map_rend Y) (by simpa using hs) with
+      ⟨q, hq, -⟩ | ⟨-, ⟨pre', c, hpre, rfl⟩ | ⟨c, post', hpost, rfl⟩⟩
+    · cases hq
+    · obtain ⟨X₀, rfl, rfl⟩ := eq_of_append_tape_eq hpre.symm
       exact Or.inr ⟨hhalt, X₀, Y, by simp⟩
-    · obtain ⟨hu, -, hsv⟩ := split_site (p := []) (x := halt) (s := [tape c₀]) hA hB trivial hw'
-      simp only [List.append_nil] at hu
-      subst hu
-      simp only [List.cons_append, List.nil_append] at hsv
-      obtain ⟨Y₀, rfl, rfl⟩ := eq_of_tape_cons_eq hsv
+    · obtain ⟨Y₀, rfl, rfl⟩ := eq_of_tape_cons_eq hpost.symm
       exact Or.inr ⟨hhalt, X, Y₀, by simp⟩
 
 omit [Inhabited Λ] [Fintype Γ] [Fintype Λ] in
@@ -740,6 +741,25 @@ namespace Cslib.Decidability
 
 open Turing Rewriting TMRewriting
 
+/-- **Some single-tape machine with finitely many states has an undecidable halting problem.**
+There are inhabited finite types $\Gamma$ and $\Lambda$, a primitive recursive coding of $\Gamma$
+and of the symbols of the rewriting system over $\Gamma$ and $\Lambda$, and a single-tape Turing
+machine $M$ with tape alphabet $\Gamma$ and states $\Lambda$, such that no multi-stack Turing
+machine decides the set of inputs on which $M$ halts. -/
+private theorem exists_fintype_not_tm2Decidable_tm0HaltsOn :
+    ∃ (Γ Λ : Type) (_ : Inhabited Γ) (_ : Inhabited Λ) (_ : Fintype Γ) (_ : Fintype Λ)
+      (_ : Primcodable Γ) (_ : Primcodable (TMSym Γ Λ)) (M : TM0.Machine Γ Λ),
+      ¬TM2Decidable (TM0HaltsOn M) := by
+  obtain ⟨Γ, Λ, _, _, _, _, _, M, S, hS, hund⟩ := exists_not_tm2Decidable_tm0HaltsOn
+  classical
+  let _ : Inhabited (↑S : Set Λ) := ⟨⟨default, hS.1⟩⟩
+  let _ : Fintype (↑S : Set Λ) := inferInstanceAs (Fintype {x // x ∈ S})
+  let _ : Primcodable (TMSym Γ (↑S : Set Λ)) := primcodableOfFintype _
+  have hM : TM0HaltsOn (MetaMathlibExt.TM0Restrict.restrict hS) = TM0HaltsOn M := funext fun l ↦ by
+    simp only [TM0HaltsOn, MetaMathlibExt.TM0Restrict.eval_restrict hS rfl l]
+  exact ⟨Γ, (↑S : Set Λ), inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, MetaMathlibExt.TM0Restrict.restrict hS, hM ▸ hund⟩
+
 /-- **Reachability for string rewriting is undecidable.** There is a finite alphabet $\alpha$,
 with a primitive recursive coding of its letters by natural numbers, such that no multi-stack
 Turing machine decides, for a finite list $R$ of rewriting rules over $\alpha$ and words $x$ and
@@ -748,17 +768,9 @@ and $x$ rewrites to $y$ in zero or more steps of $R$. -/
 theorem exists_not_tm2Decidable_sr :
     ∃ (α : Type) (_ : Fintype α) (_ : Primcodable α),
       ¬TM2Decidable fun I : List (Rule α) × List α × List α ↦ NonemptyRules I.1 ∧ SR I := by
-  obtain ⟨Γ, Λ, _, _, _, _, _, M, S, hS, hund⟩ := exists_not_tm2Decidable_tm0HaltsOn
-  classical
-  let _ : Inhabited (↑S : Set Λ) := ⟨⟨default, hS.1⟩⟩
-  let _ : Fintype (↑S : Set Λ) := inferInstanceAs (Fintype {x // x ∈ S})
-  let _ : Primcodable (TMSym Γ (↑S : Set Λ)) := primcodableOfFintype _
-  have hM : TM0HaltsOn (MetaMathlibExt.TM0Restrict.restrict hS) = TM0HaltsOn M := funext fun l ↦ by
-    simp only [TM0HaltsOn, MetaMathlibExt.TM0Restrict.eval_restrict hS rfl l]
-  refine ⟨TMSym Γ (↑S : Set Λ), inferInstance, inferInstance, fun h ↦ hund ?_⟩
-  rw [← hM]
-  exact tm2Decidable_of_manyOneReducible
-    (manyOneReducible_tm0HaltsOn_sr (MetaMathlibExt.TM0Restrict.restrict hS)) h
+  obtain ⟨Γ, Λ, _, _, _, _, _, _, M, hund⟩ := exists_fintype_not_tm2Decidable_tm0HaltsOn
+  exact ⟨TMSym Γ Λ, inferInstance, inferInstance, fun h ↦
+    hund (tm2Decidable_of_manyOneReducible (manyOneReducible_tm0HaltsOn_sr M) h)⟩
 
 /-- **MPCP is undecidable.** There is a finite alphabet $\alpha$, with a primitive recursive
 coding of its letters by natural numbers, such that no multi-stack Turing machine decides, for
@@ -840,80 +852,7 @@ theorem exists_split_of_ctlCount_eq_one :
       · exact fun hc ↦ hy (isCtlB_iff.mpr hc)
       · exact hpre z hz
 
-variable [Inhabited Γ] [Inhabited Λ] [Fintype Γ] [Fintype Λ] (M : TM0.Machine Γ Λ)
-
-/-- **Rewriting at a state symbol.** Let $M$ be a single-tape Turing machine with finitely many
-states and tape symbols, and let $\sqcup$ be its blank symbol. For words $u$, $v$ and a state $q$,
-the successor of $u\,q\,v$ is defined as follows. If $v$ does not begin with a tape symbol, there
-is none. If $v = a\,v'$ for a tape symbol $a$: when $M$ has no transition from $q$ reading $a$,
-it is $u\,H\,v'$, where $H$ is the halting symbol; when $M$ writes $b$ and enters $q'$, it is
-$u\,q'\,b\,v'$; when $M$ moves right and enters $q'$, it is $u\,a\,q'\,\sqcup \dashv v''$ if
-$v' = {\dashv}\,v''$ for the right end marker $\dashv$, it is $u\,a\,q'\,c\,v''$ if
-$v' = c\,v''$ for a tape symbol $c$, and there is none otherwise; when $M$ moves left and enters
-$q'$, it is $u' \vdash q'\,\sqcup\,a\,v'$ if $u = u' \vdash$ for the left end marker $\vdash$, it
-is $u'\,q'\,c\,a\,v'$ if $u = u'\,c$ for a tape symbol $c$, and there is none otherwise. -/
-def nextState (pre : List (TMSym Γ Λ)) (q : Λ) : List (TMSym Γ Λ) → Option (List (TMSym Γ Λ))
-  | tape a :: post' =>
-    match M q a with
-    | none => some (pre ++ halt :: post')
-    | some (q', .write b) => some (pre ++ state q' :: tape b :: post')
-    | some (q', .move .right) =>
-      match post' with
-      | rend :: post'' => some (pre ++ tape a :: state q' :: tape default :: rend :: post'')
-      | tape c :: post'' => some (pre ++ tape a :: state q' :: tape c :: post'')
-      | _ => none
-    | some (q', .move .left) =>
-      match pre.getLast? with
-      | some lend => some (pre.dropLast ++ lend :: state q' :: tape default :: tape a :: post')
-      | some (tape c) => some (pre.dropLast ++ state q' :: tape c :: tape a :: post')
-      | _ => none
-  | _ => none
-
-variable {M}
-
-/-- **A rewrite at the control symbol.** Let $M$ be a single-tape machine with finite tape
-alphabet and finite set of states. Let $x$ be a control symbol (a state symbol or the halting
-symbol $H$) and let $u$ and $v$ be words that contain no control symbol. If $u\,x\,v$ rewrites in
-one step to $w'$ under the rules of $M$, then either $x$ is a state symbol $q$ and the successor of
-$u\,q\,v$ under the rules for $q$ is defined and equals $w'$, or $x = H$ and either $u = u'\,c$ for
-a word $u'$ and a tape symbol $c$ with $w' = u'\,H\,v$, or $v = c\,v'$ for a tape symbol $c$ and a
-word $v'$ with $w' = u\,H\,v'$. -/
-theorem step_result {pre post w' : List (TMSym Γ Λ)} {x : TMSym Γ Λ} (hx : IsCtl x)
-    (hpre : ∀ y ∈ pre, ¬IsCtl y) (hpost : ∀ y ∈ post, ¬IsCtl y)
-    (h : Step (rules M) (pre ++ x :: post) w') :
-    (∃ q, x = state q ∧ nextState M pre q post = some w') ∨
-      (x = halt ∧ ((∃ pre' c, pre = pre' ++ [tape c] ∧ w' = pre' ++ halt :: post) ∨
-        (∃ c post', post = tape c :: post' ∧ w' = pre ++ halt :: post'))) := by
-  generalize hw : pre ++ x :: post = w at h
-  rcases h with @⟨l, r, u, v, hr⟩
-  rcases cases_of_mem_rules hr with
-    ⟨q, a, hM, rfl, rfl⟩ | ⟨q, a, q', b, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ |
-    ⟨q, a, q', c₀, hM, rfl, rfl⟩ | ⟨q, a, q', hM, rfl, rfl⟩ | ⟨q, a, q', c₀, hM, rfl, rfl⟩ |
-    ⟨c₀, rfl, rfl⟩ | ⟨c₀, rfl, rfl⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a]) hpre hpost
-      trivial hw.symm
-    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a]) hpre hpost
-      trivial hw.symm
-    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a, rend]) hpre
-      hpost trivial hw.symm
-    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := state q) (s := [tape a, tape c₀]) hpre
-      hpost trivial hw.symm
-    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := [lend]) (x := state q) (s := [tape a]) hpre hpost
-      trivial hw.symm
-    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := [tape c₀]) (x := state q) (s := [tape a]) hpre
-      hpost trivial hw.symm
-    exact Or.inl ⟨q, rfl, by simp [nextState, hM]⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := [tape c₀]) (x := halt) (s := []) hpre hpost
-      trivial hw.symm
-    exact Or.inr ⟨rfl, Or.inl ⟨u, c₀, rfl, by simp⟩⟩
-  · obtain ⟨rfl, rfl, rfl⟩ := split_site (p := []) (x := halt) (s := [tape c₀]) hpre hpost
-      trivial hw.symm
-    exact Or.inr ⟨rfl, Or.inr ⟨c₀, v, rfl, by simp⟩⟩
+variable [Inhabited Γ] [Inhabited Λ] [Fintype Γ] [Fintype Λ] {M : TM0.Machine Γ Λ}
 
 /-- **Rewriting preserves the number of control symbols.** Let $M$ be a single-tape Turing
 machine with finitely many states and tape symbols, and call the states and the halting symbol
@@ -1091,18 +1030,9 @@ reflexive, symmetric and transitive closure of one-step rewriting by $R$. -/
 theorem exists_not_tm2Decidable_eqvGen :
     ∃ (α : Type) (_ : Fintype α) (_ : Primcodable α) (R : List (Rule α)),
       ¬TM2Decidable fun p : List α × List α ↦ EqvGen (Step R) p.1 p.2 := by
-  obtain ⟨Γ, Λ, _, _, _, _, _, M, S, hS, hund⟩ := exists_not_tm2Decidable_tm0HaltsOn
-  classical
-  let _ : Inhabited (↑S : Set Λ) := ⟨⟨default, hS.1⟩⟩
-  let _ : Fintype (↑S : Set Λ) := inferInstanceAs (Fintype {x // x ∈ S})
-  let _ : Primcodable (TMSym Γ (↑S : Set Λ)) := primcodableOfFintype _
-  have hM : TM0HaltsOn (MetaMathlibExt.TM0Restrict.restrict hS) = TM0HaltsOn M := funext fun l ↦ by
-    simp only [TM0HaltsOn, MetaMathlibExt.TM0Restrict.eval_restrict hS rfl l]
-  refine ⟨TMSym Γ (↑S : Set Λ), inferInstance, inferInstance,
-    rules (MetaMathlibExt.TM0Restrict.restrict hS), fun h ↦ hund ?_⟩
-  rw [← hM]
-  exact tm2Decidable_of_manyOneReducible
-    (manyOneReducible_tm0HaltsOn_eqvGen (MetaMathlibExt.TM0Restrict.restrict hS)) h
+  obtain ⟨Γ, Λ, _, _, _, _, _, _, M, hund⟩ := exists_fintype_not_tm2Decidable_tm0HaltsOn
+  exact ⟨TMSym Γ Λ, inferInstance, inferInstance, rules M, fun h ↦
+    hund (tm2Decidable_of_manyOneReducible (manyOneReducible_tm0HaltsOn_eqvGen M) h)⟩
 
 /-- **The uniform word problem for Thue systems is undecidable.** There is a finite alphabet
 $\alpha$, with a primitive recursive coding of its letters by natural numbers, such that no

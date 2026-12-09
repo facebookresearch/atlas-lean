@@ -25,7 +25,8 @@ We prove that every finite group is isomorphic to the outer automorphism group o
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.59 (D.
-MacHale). UnsolvedMath record UM-00701251 (`KOU-16.59`), dataset ulamai/UnsolvedMath v1.8.0.
+MacHale). UnsolvedMath record UM-00701251 (`KOU-16.59`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `K ≅ Aut G / Inn G` is stated as a surjective homomorphism `Aut G → K` whose kernel is the group of
 inner automorphisms (the range of `MulAut.conj`), equivalent by the first isomorphism theorem.
@@ -1041,8 +1042,8 @@ private theorem realize_finite_group (K : Type) [Group K] [Finite K] :
 
 end Realization
 /--
-**Every finite group is the outer automorphism group of a finite group.** For every finite group
-$K$ there are a finite group $G$ and a surjective homomorphism $\mathrm{Aut}(G) \to K$ whose
+**Kourovka 16.59 on finite groups as outer automorphism groups, as a statement.** For every finite
+group $K$ there are a finite group $G$ and a surjective homomorphism $\mathrm{Aut}(G) \to K$ whose
 kernel is the group $\mathrm{Inn}(G)$ of inner automorphisms of $G$; equivalently,
 $\mathrm{Out}(G) = \mathrm{Aut}(G) / \mathrm{Inn}(G)$ is isomorphic to $K$. That is, the answer
 to Kourovka Problem 16.59 is positive.

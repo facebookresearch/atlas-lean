@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SimpleGroupLawUnboundedOrdersKourovka1Problem83Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3a47e833deed2d20f0673aecb4bdc69dc1f619d077107cdbeda994fcd6fd396", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bb8dd5d6ba0476a64ff266d6f1b49a4a10251e095cc73b5344c4c4658bf69561"}
+  ]
+}

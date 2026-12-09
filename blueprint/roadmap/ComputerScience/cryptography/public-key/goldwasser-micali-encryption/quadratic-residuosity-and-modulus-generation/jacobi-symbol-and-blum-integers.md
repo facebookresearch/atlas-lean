@@ -2,7 +2,9 @@
 
 For $N = pq$ with distinct odd primes, the *Jacobi symbol* of a unit $x$ is $J_N(x) = \left(\frac{x}{p}\right)\left(\frac{x}{q}\right)$, computable in polynomial time without the factorization. Let $\mathcal{J}_N^{+1}$ be the units with symbol $+1$, $\mathcal{QR}_N$ the squares, and $\mathcal{QNR}_N^{+1} = \mathcal{J}_N^{+1} \setminus \mathcal{QR}_N$ the *pseudosquares*. $N$ is a *Blum integer* if $p \equiv q \equiv 3 \pmod 4$. The *quadratic residuosity assumption* states that a uniform element of $\mathcal{QR}_N$ and a uniform element of $\mathcal{QNR}_N^{+1}$ are computationally indistinguishable given $N$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The residuosity experiment](../qr-exp.md)
 - [RSA key](../../rsa-cryptosystem/key.md)

@@ -32,7 +32,8 @@ namespace MathlibExt.GroupTheory.NilpotentHirschLengthAbelianRankKourovka8Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.76 (John S.
-Wilson). UnsolvedMath record UM-00700524 (`KOU-8.76`), dataset ulamai/UnsolvedMath v1.8.0.
+Wilson). UnsolvedMath record UM-00700524 (`KOU-8.76`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Only the yes/no question is formalized; the request to describe the behaviour of `f(n)` is
 open-ended. The torsion-free rank of an abelian group is the largest number of independent elements,

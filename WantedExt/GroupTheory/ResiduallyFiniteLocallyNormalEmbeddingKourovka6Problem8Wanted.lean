@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.ResiduallyFiniteLocallyNormalEmbeddingKourovka6
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.8 (Yu. M.
-Gorchakov). UnsolvedMath record UM-00700355 (`KOU-6.8`), dataset ulamai/UnsolvedMath v1.8.0.
+Gorchakov). UnsolvedMath record UM-00700355 (`KOU-6.8`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group is locally normal when every finite subset lies in a finite normal subgroup
 (`IsLocallyNormal` of `GroupClassesShared`); residually finite is Mathlib's

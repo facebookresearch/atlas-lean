@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.AngularSynchronizationSDPTightnessAMR27Problem1
 Source: A. S. Bandeira, Ten Lectures and Forty-Two Open Problems in the Mathematics of Data Science
 (2015-2016), Section 10.2, Open Problem 10.2,
 https://afonsobandeira.wordpress.com/2015/12/09/42l10psynchronization/. UnsolvedMath record
-UM-02801002 (`AMR-027-1002`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02801002 (`AMR-027-1002`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The noise model and problem (P) are those of
 `WantedExt/Probability/AngularSynchronizationShared.lean`. The relaxation is Zhong-Boumal's (SDP),
