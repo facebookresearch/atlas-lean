@@ -279,7 +279,8 @@ For fixed positive `t`, the rate tends to `r^t` along any sequence of integer sa
 limit, without requiring `r*q^k` to be integral. For fixed `m` it tends to zero.
 The limits concern the same combinatorial rate identified with the recovery probability;
 they apply whenever optimal data with those sample sizes exist. The finite-field hypothesis
-ensures `q > 1`. The complement formulation uses an algebraic bilinear form, rather than a
+ensures `q > 1`. The complement formulation is a direct-sum complement of submodules, the
+direct-sum formulation of general position, rather than an orthogonal complement for a
 positive-definite real or complex inner product.
 
 The source states the fixed-fraction approximation for `r = m/q^n` with `0 < r < 1`,
