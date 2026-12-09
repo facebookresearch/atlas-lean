@@ -17,7 +17,43 @@ import Mathlib.Tactic.Linarith
 /-!
 # EFX allocations exist for graphical valuations
 
-WORK IN PROGRESS
+When the goods are the edges of a graph whose vertices are the agents, and each agent's monotone
+valuation ignores the edges not incident to it, a complete EFX allocation exists
+(`exists_isComplete_efx_of_graphical`).
+
+## Main results
+
+* `exists_isComplete_efx_of_graphical`: EFX allocations exist for graphical valuations.
+
+## Implementation notes
+
+The proof follows §4 of Christodoulou, Fiat, Koutsoupias and Sgouritsa, with their algorithms
+replaced by choices of maximal total value. Edges of value `0` complete the graph, so the goods
+are the edges of the complete graph on the agents. With at most two agents there is at most one
+edge, and any allocation is EFX. Otherwise:
+* A single-edge orientation exists (orient a Hamiltonian cycle), and one of maximal total value
+  plays the part of the output of the source's Algorithm 1 (`exists_initial`): it is EFX, every
+  agent values its edge at least as much as each unallocated edge at it (property (2)), and
+  following from any agent the other endpoint of its edge reaches an unenvied agent, since
+  rotating the edges around a cycle of envied agents would raise the total value.
+* If an envied agent prefers its unallocated edges to its bundle, one round of the source's
+  Algorithm 2 (`outer`, then `inner`) gives a state with a special agent: an unenvied agent
+  holding one edge whose other endpoint is unenvied (the source's Lemma 9). Otherwise, if an
+  unallocated edge joins two envied agents with no agent safe for both, the source's Lemma 11
+  gives such a state by moving edges along the chains of envied agents (`lemma11_cycle`,
+  `lemma11_case1`, `lemma11_case2`).
+* Among the EFX orientations with a special agent in which every violation of property (2) points
+  at an unenvied agent that does not want the edge, one of maximal total value has properties (2)
+  and (3), since the steps of Algorithm 2 raise the total value and stay in that class. The special
+  agent is then safe for every envied agent (the source's Claim 10), which is property (4).
+* Each remaining edge goes to an unenvied endpoint, or else to an agent safe for both endpoints
+  (the source's Lemma 13).
+
+## References
+
+* G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
+  EC 2023; numbering of the authors' version *EFX Allocations on Graphs* of 15 March 2025 (the
+  version read): §4, Theorem 3.
 -/
 
 set_option autoImplicit false
@@ -975,7 +1011,7 @@ private theorem chain_inj {P : ι → Prop} {f : ι → ι} {a : ι} {q : ℕ}
   · exact h
   · exact absurd heq.symm (key t₂ t₁ h h1)
 
--- The agents `f (f^[t] a)` for `t < q`, which receive the edge of the previous agent.
+-- `E` with the edge of `f^[t] a` moved to the next agent `f^[t + 1] a`, for each `t < q`.
 open scoped Classical in
 private noncomputable def shiftE (E : ι → Edge ι) (f : ι → ι) (a : ι) (q : ℕ) : ι → Edge ι :=
   fun y => if h : ∃ t < q, f^[t + 1] a = y then E (f^[Nat.find h] a) else E y
