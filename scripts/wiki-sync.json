@@ -203909,6 +203909,7 @@
 "WantedExt.Combinatorics.Enumerative.SymmetricNoncrossingArcDiagramsWanted.symmetricArcDiagram_enumeration": "c25272396ee34938",
 "WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted.chordSeries_eq_chordFormula": "458c3cd8cdc8056f",
 "WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted.exists_nat_kappa_eq": "1bfdfdbfbd0eeb9a",
+"WantedExt.Combinatorics.HolomorphicModulusSaddleWanted.IsHolomorphicModulusSaddle": "89d72969e8fe3a49",
 "WantedExt.Combinatorics.Words.WindowEditDistanceWanted.window_editDistance_shift": "dac0973f054f31c2",
 "WantedExt.ComputerScience.AnscombeQuartet.anscombeQuartet": "9caa683f22c9cabd",
 "WantedExt.ComputerScience.AnscombeQuartet.leverage": "c908827dfeba026f",
