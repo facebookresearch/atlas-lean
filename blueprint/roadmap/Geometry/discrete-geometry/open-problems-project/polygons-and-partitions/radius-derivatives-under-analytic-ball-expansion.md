@@ -6,7 +6,7 @@ For every fixed $s>0$, both derivatives in the radius parameter exist throughout
 
 ## Depends on
 
-- [Euclidean volume](../../../not-yet-classified/symmetric-mahler-volume-bound/euclidean-volume.md), the pairwise distances along an analytic motion, and the common squared-radius increment.
+- [Euclidean volume](../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), the pairwise distances along an analytic motion, and the common squared-radius increment.
 
 ## Expansion
 

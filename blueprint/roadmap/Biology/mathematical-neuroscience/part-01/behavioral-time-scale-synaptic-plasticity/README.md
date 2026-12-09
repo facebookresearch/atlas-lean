@@ -13,6 +13,6 @@
 - [Update Rate](update-rate.md)
 - [Independent Synapses](independent-synapses.md)
 - [Input Count](input-count.md)
-- [Memory Trace](memory-trace.md)
+- [Memory trace of an input pattern](memory-trace.md)
 - [Firing Estimate](firing-estimate.md)
 - [Independent Replay Law](independent-replay-law.md)

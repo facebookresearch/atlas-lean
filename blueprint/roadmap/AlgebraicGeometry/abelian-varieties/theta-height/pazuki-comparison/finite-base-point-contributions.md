@@ -56,7 +56,7 @@ with $n = r^2$.
   for items 1 and 2
 - [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md),
   for the index of $\mathcal{F}$ in $\pi_* \mathcal{L}^{\otimes r^2}$
-- [Isometric extension of the theta structure to a Moret-Bailly model](isometric-extension-of-the-theta-structure.md),
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
   for the isometry $\overline{\mathcal{F}} \to \pi_* \overline{\mathcal{L}}^{\otimes r^2}$
 - [Base points of Moret-Bailly models](../moret-bailly-models/base-points-of-moret-bailly-models.md),
   for item 3
