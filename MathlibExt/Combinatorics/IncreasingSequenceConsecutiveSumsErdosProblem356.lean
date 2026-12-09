@@ -331,8 +331,8 @@ private lemma card_le_image_mul_collisions (m t : ℕ) :
     _ = _ := by rw [he]
 
 /--
-**Erdős Problem 356 has a positive answer.** There is a real number $c > 0$ such that for all
-sufficiently large $n \in \mathbb{N}$ there exist $k \in \mathbb{N}$ and natural numbers
+**Erdős Problem 356, as a statement.** There is a real number $c > 0$ such that for all sufficiently
+large $n \in \mathbb{N}$ there exist $k \in \mathbb{N}$ and natural numbers
 $a_0 < a_1 < \dots < a_{k-1}$ with $1 \le a_i \le n$ for every $i$, whose set of consecutive sums
 $a_u + a_{u+1} + \dots + a_v$ (for $u \le v$) has at least $c n^2$ elements.
 

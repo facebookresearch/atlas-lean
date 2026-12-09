@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/UncountableLocallyFiniteOneEndKourovka5Problem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b30c54b8beafa4fc07ece28a9f61ced99d61b86293f0ad5c850d943e76852090", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "216b5acede486ff91c475ccae1167df0c0b1789863f66586ea74547a872dc89f"}
+  ]
+}

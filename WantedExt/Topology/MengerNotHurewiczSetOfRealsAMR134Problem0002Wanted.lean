@@ -27,7 +27,7 @@ namespace MathlibExt.Topology.MengerNotHurewiczSetOfRealsAMR134Problem0002Wanted
 /-!
 Source: B. Tsaban, Selection principles in mathematics: A milestone of open problems, Note di
 Matematica 22 (2003/2004), arXiv:math/0312182, Problem 5.1. UnsolvedMath record UM-00800630
-(`AMR-134-0002`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-134-0002`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sets of reals are subsets of `ℝ` with the subspace topology. An open cover of `X` is taken as a
 family of open subsets of `ℝ` whose union contains `X`; every relatively open cover of `X` is the

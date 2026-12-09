@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/HalfResidueSieveLargePrimesErdosProblem1202Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "87320b84ba954b321f21c1a8375e6f99129352691f7d34a1d05a3d3929303721", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "878d6274808e58546181a815f34460fb3f427fe36b4446391914d6f7c6e097b6"}
+  ]
+}

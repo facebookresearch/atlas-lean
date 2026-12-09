@@ -1,5 +1,10 @@
-# Maximum likelihood shared covariance
+# Pooled covariance estimate
 
-Consider a Gaussian discriminant model on $\mathbb{R}^\iota$, for a finite index set $\iota$, with a finite set of classes, a prior on classes, class means, and a shared precision matrix $S$. Let $(y_k, x_k)_{k < m}$ be labelled data. The covariance estimate is the pooled scatter matrix about the class sample means.
+Let $(y_k, x_k)_{k < m}$ be labelled data, with labels in a
+finite set of classes and features $x_k \in \mathbb{R}^\iota$ for a finite index set $\iota$. The
+pooled covariance estimate is $m^{-1}$ times the sum of the residual outer products
+$(x_k - \bar{x}_{y_k})(x_k - \bar{x}_{y_k})^{\mathsf{T}}$ about the [class sample
+means](mle-mean.md) $\bar{x}_c$, and the zero matrix when $m = 0$.
 
-When it is positive definite, its inverse is the maximum likelihood precision matrix ([Maximum likelihood estimation of Gaussian discriminant analysis](likelihood-le-mle-mle-cov.md)).
+For its optimality, see [Maximum likelihood estimation of Gaussian discriminant
+analysis](likelihood-le-mle-mle-cov.md).

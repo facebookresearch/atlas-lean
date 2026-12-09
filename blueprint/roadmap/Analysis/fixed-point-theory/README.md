@@ -2,6 +2,7 @@
 
 Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–Kirk theorem and Kirk's normal structure, Markov–Kakutani, Browder's demiclosedness principle, maps with contracting iterates.
 
+- [Banach contraction principle](banach-contraction-principle/README.md)
 - [Browder's demiclosedness principle](browder-s-demiclosedness-principle/README.md)
 - [Browder–Göhde–Kirk fixed-point theorem](browder-g-hde-kirk-fixed-point-theorem/README.md)
 - [Fixed points of local contractions](fixed-points-of-local-contractions/README.md)

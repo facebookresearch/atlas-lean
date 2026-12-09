@@ -1,4 +1,4 @@
-# Residual $p$-finiteness for all $p$ does not imply residual torsion-free nilpotence
+# Negation of Kuz'min's question on residually finite $p$-groups (Kourovka 14.52), as a statement
 
 It is not
 the case that every finitely generated group that is residually a finite $p$-group for every prime

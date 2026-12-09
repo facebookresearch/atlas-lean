@@ -137,20 +137,26 @@ private lemma sxx_eq {s : ℝ → ℝ → ℝ} {xs : ℝ}
   rw [hline, hpoint xs] at hdd
   exact hdd
 
+/-- Along a curve `c` with derivative `c'` at `t`, the `y`-slice derivative of a `C²` function
+`s`, taken at `c τ`, has derivative `D²F (c t) c' (0, 1)` at `t`, where `F (x, y) = s x y`. -/
+private lemma hasDerivAt_sliceDeriv_comp {s : ℝ → ℝ → ℝ} {c : ℝ → ℝ × ℝ} {c' : ℝ × ℝ} {t : ℝ}
+    (hS : ContDiff ℝ 2 (fun p : ℝ × ℝ => s p.1 p.2)) (hc : HasDerivAt c c' t) :
+    HasDerivAt (fun τ => deriv (fun y => s (c τ).1 y) (c τ).2)
+      (fderiv ℝ (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2)) (c t) c' (0, 1)) t := by
+  have heq : (fun τ => deriv (fun y => s (c τ).1 y) (c τ).2)
+      = fun τ => fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (c τ) (0, 1) := by
+    funext τ
+    exact (hasDerivAt_slice_snd (p := c τ) hS).deriv
+  rw [heq]
+  exact hasDerivAt_sndFDeriv_comp hS hc
+
 /-- The mixed partial `s_xy` is the second Fréchet derivative applied to `(1, 0)` then `(0, 1)`. -/
 private lemma sxy_eq {s : ℝ → ℝ → ℝ} {xs : ℝ}
     (hS : ContDiff ℝ 2 (fun p : ℝ × ℝ => s p.1 p.2)) :
     sxy s xs xs = fderiv ℝ (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2)) (xs, xs) (1, 0) (0, 1) := by
   have hline : HasDerivAt (fun x : ℝ => (x, xs)) (1, 0) xs :=
     (hasDerivAt_id _).prodMk (hasDerivAt_const _ _)
-  have hmain := (hasDerivAt_sndFDeriv_comp (v := (0, 1)) hS hline).deriv
-  have heq : (fun x => deriv (fun y => s x y) xs)
-      = fun x => fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, xs) (0, 1) := by
-    funext x
-    exact (hasDerivAt_slice_snd (p := (x, xs)) hS).deriv
-  change deriv (fun x => deriv (fun y => s x y) xs) xs = _
-  rw [heq]
-  exact hmain
+  exact (hasDerivAt_sliceDeriv_comp hS hline).deriv
 
 /-- The mutant second partial `s_yy` is the second Fréchet derivative applied twice to `(0, 1)`. -/
 private lemma syy_eq {s : ℝ → ℝ → ℝ} {xs : ℝ}
@@ -158,32 +164,21 @@ private lemma syy_eq {s : ℝ → ℝ → ℝ} {xs : ℝ}
     syy s xs xs = fderiv ℝ (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2)) (xs, xs) (0, 1) (0, 1) := by
   have hline : HasDerivAt (fun y : ℝ => (xs, y)) (0, 1) xs :=
     (hasDerivAt_const _ _).prodMk (hasDerivAt_id _)
-  have hmain := (hasDerivAt_sndFDeriv_comp (v := (0, 1)) hS hline).deriv
-  have heq : (fun y => deriv (fun y' => s xs y') y)
-      = fun y => fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (xs, y) (0, 1) := by
-    funext y
-    exact (hasDerivAt_slice_snd (p := (xs, y)) hS).deriv
-  change deriv (fun y => deriv (fun y' => s xs y') y) xs = _
-  rw [heq]
-  exact hmain
+  exact (hasDerivAt_sliceDeriv_comp hS hline).deriv
 
 /-- The fitness gradient has derivative `s_xy + s_yy` at the singular strategy. -/
 private lemma hasDerivAt_fitnessGradient {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingular s xs) :
     HasDerivAt (fitnessGradient s) (sxy s xs xs + syy s xs xs) xs := by
-  have hD : fitnessGradient s
-      = fun x => fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x) (0, 1) := by
-    funext x
-    exact (hasDerivAt_slice_snd (p := (x, x)) h.contDiff).deriv
   have hdiag : HasDerivAt (fun x : ℝ => (x, x)) (1, 1) xs :=
     (hasDerivAt_id _).prodMk (hasDerivAt_id _)
-  have hmain := hasDerivAt_sndFDeriv_comp (v := (0, 1)) h.contDiff hdiag
+  have hmain := hasDerivAt_sliceDeriv_comp h.contDiff hdiag
   have hval : fderiv ℝ (fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2)) (xs, xs) (1, 1) (0, 1)
       = sxy s xs xs + syy s xs xs := by
     have e3 : ((1, 1) : ℝ × ℝ) = (1, 0) + (0, 1) := by ext <;> simp
     rw [e3, map_add]
     simp only [add_apply]
     rw [sxy_eq h.contDiff, syy_eq h.contDiff]
-  rw [hD, ← hval]
+  rw [← hval]
   exact hmain
 
 /-- The diagonal second derivative is zero, expanded in the two coordinate directions. -/

@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem436Question1Wanted
 
-/-! Source record `UM-00002119-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-436`),
+CC BY 4.0. -/
 /-- `r` is a `k`th power residue modulo `p`: `r ≡ x^k (mod p)` for some non-zero class `x`. For
 prime `p` this is the classical sense: `r` is then a non-zero class, so a run of residues consists
 of units mod `p`. -/

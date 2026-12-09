@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/GrahamGcdProblemErdosProblem402Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d0dba4cb4c9490bfbf12b3170d07b13d5330153e0b7705620693a68823e588e0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6a9eb23c27cb3b0a81aab1d62604e16b8d120d0aa3caca26d8b51c23cb1f2916"}
+  ]
+}

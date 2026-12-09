@@ -11,22 +11,13 @@ be the count of unstable non-constant Neumann modes.
 **Theorem (Murray 1D critical domain size and mode count).**
 
 1. **Minimum domain length:** For every $L \in (0, \pi / k_+]$, $N(L) = 0$ (no non-constant Neumann mode fits inside the instability band).
-2. **Exact mode-count bounds:** Since $k_- < n\pi/L < k_+ \iff \frac{k_- L}{\pi} < n < \frac{k_+ L}{\pi}$, the number of unstable modes satisfies
+2. **Exact mode-count bounds:** The number of unstable modes satisfies
 
 $$\frac{k_+ - k_-}{\pi}\, L - 1 \le N(L) \le \frac{k_+ - k_-}{\pi}\, L + 1$$
 
 for every $L > 0$.
 
-3. **Guaranteed patterning and asymptotic growth:** Whenever $L > \frac{\pi}{k_+ - k_-}$, the open interval $(k_- L / \pi, k_+ L / \pi)$ has length strictly exceeding $1$, so $N(L) \ge 1$ unconditionally; moreover $\lim_{L \to \infty} N(L) / L = (k_+ - k_-) / \pi$.
-
-## Depends on
-
-- [Turing instability](../../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
-- [Existence of an unstable Neumann wavenumber](../../turing-patterns-and-diffusion-driven-instability/exists-is-unstable-mode-neumann-wavenumb.md)
-
-## Proof depends on
-
-- [Existence of an unstable Neumann wavenumber](../../turing-patterns-and-diffusion-driven-instability/exists-is-unstable-mode-neumann-wavenumb.md)
+3. **Guaranteed patterning and asymptotic growth:** Whenever $L > \frac{\pi}{k_+ - k_-}$, $N(L) \ge 1$; moreover $\lim_{L \to \infty} N(L) / L = (k_+ - k_-) / \pi$.
 
 ## Sources
 

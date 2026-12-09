@@ -10,6 +10,6 @@
 - [Kourovka Problem 4.55 (unique decomposition of projective modules over localized group rings)](finitely-generated-projectives-uniquely.md)
 - [Non-unique decompositions of projective modules over localized group rings](finitely-generated-projectives-uniquely-2.md)
 - [Artamonov's freeness question (Kourovka 11.5)](projective-with-two-independent-free.md)
-- [Artamonov's freeness question has a negative answer](projective-with-two-independent-free-ref.md)
+- [Negation of Artamonov's freeness question, as a statement](projective-with-two-independent-free-ref.md)
 - [Kourovka Problem 3.50 (projective cover of the trivial module and Hall subgroups)](projective-cover-dimension-implies-hall.md)
 - [Projective covers of dimension p^α without Hall p′-subgroups](projective-cover-dimension-implies-hall-2.md)

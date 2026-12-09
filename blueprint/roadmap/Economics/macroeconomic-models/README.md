@@ -5,6 +5,7 @@ Models of the aggregate economy: Solow growth, the golden rule and growth accoun
 - [Aggregate fluctuations](aggregate-fluctuations/README.md)
 - [Borrowing constraints and consumption](borrowing-constraints-and-consumption/README.md)
 - [Crowding out in the loanable-funds model](crowding-out-in-the-loanable-funds-model/README.md)
+- [Dynamic and stochastic macroeconomics](dynamic-and-stochastic-macroeconomics/README.md)
 - [Expectations-augmented Phillips curve](expectations-augmented-phillips-curve/README.md)
 - [Fiscal and monetary policy interactions](fiscal-and-monetary-policy-interactions/README.md)
 - [Golden rule of capital accumulation](golden-rule-of-capital-accumulation/README.md)
