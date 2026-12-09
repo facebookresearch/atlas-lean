@@ -663,6 +663,192 @@ private theorem grow_step {q : PreNetwork X} {o : I} {y : X}
     exact hzA (hq z hzS hz' (mem_inter.1 hzD).1)
   exact ⟨z, (mem_inter.1 hzD).1, hzS, hzA, insert_subset hyc (singleton_subset_iff.2 hz)⟩
 
+-- Growing a blocking chain downstream from an arrow from a buyer, as long as the iterates up to
+-- `k` increase and their networks lie within `A`.
+private theorem grow {k : ℕ}
+    (hsub : ∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
+      ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2)
+    (hnet : ∀ j ≤ k, network (N.iter A j) ⊆ A) :
+    ∀ j ≤ k + 1, ∀ y, y ∈ ofDual (N.iter A j).2 → y ∉ A →
+      ∃ t, ∃ d : ℕ → X, d 0 = y ∧ (∀ i < t, N.buyer (d i) = N.seller (d (i + 1))) ∧
+        (∀ i ≤ t, d i ∉ A) ∧
+        (∀ i < t, {d i, d (i + 1)} ⊆
+          N.choice (N.buyer (d i)) (A ∩ N.contracts (N.buyer (d i)) ∪ {d i, d (i + 1)})) ∧
+        d t ∈ N.choice (N.buyer (d t)) (A ∩ N.contracts (N.buyer (d t)) ∪ {d t}) := by
+  have hmono : ∀ i j, i ≤ j → j ≤ k → (N.iter A i).1 ⊆ (N.iter A j).1 ∧
+      ofDual (N.iter A i).2 ⊆ ofDual (N.iter A j).2 := by
+    intro i j hij hjk
+    induction j with
+    | zero =>
+      obtain rfl : i = 0 := by omega
+      exact ⟨subset_rfl, subset_rfl⟩
+    | succ j ih =>
+      rcases Nat.lt_or_ge i (j + 1) with h | h
+      · obtain ⟨h1, h2⟩ := ih (by omega) (by omega)
+        obtain ⟨h3, h4⟩ := hsub j (by omega)
+        exact ⟨h1.trans h3, h2.trans h4⟩
+      · obtain rfl : i = j + 1 := by omega
+        exact ⟨subset_rfl, subset_rfl⟩
+  intro j
+  induction j with
+  | zero =>
+    intro _ y hy hyA
+    rw [iter_zero] at hy
+    exact absurd hy hyA
+  | succ j ih =>
+    intro hj y hy hyA
+    rw [iter_succ, mem_step_snd] at hy
+    by_cases hstop : y ∈ N.choice (N.buyer y) (A ∩ N.contracts (N.buyer y) ∪ {y})
+    · exact ⟨0, fun _ ↦ y, rfl, fun i hi ↦ absurd hi (Nat.not_lt_zero _), fun _ _ ↦ hyA,
+        fun i hi ↦ absurd hi (Nat.not_lt_zero _), hstop⟩
+    have h0j := hmono 0 j (Nat.zero_le _) (by omega)
+    rw [iter_zero] at h0j
+    have hq : ∀ z, N.seller z = N.buyer y →
+        z ∈ N.choice (N.buyer y) (A ∩ N.contracts (N.buyer y) ∪ {z}) →
+        z ∈ ofDual (N.iter A j).2 → z ∈ A := by
+      intro z hzs hz hzq
+      rcases Nat.eq_zero_or_pos j with rfl | hpos
+      · rw [iter_zero] at hzq
+        exact hzq
+      · have hz1 : z ∈ (N.iter A 1).1 := by
+          rw [iter_succ, mem_step_fst, hzs, offersTo_iter_zero]
+          exact hz
+        exact hnet j (by omega) (mem_network.2 ⟨(hmono 1 j hpos (by omega)).1 hz1, hzq⟩)
+    obtain ⟨z, hzq, hzs, hzA, hyz⟩ := grow_step h0j.1 h0j.2 hq rfl hy hstop
+    obtain ⟨t, d, hd0, hlink, hdA, hpair, hlast⟩ := ih (by omega) z hzq hzA
+    refine ⟨t + 1, fun | 0 => y | i + 1 => d i, rfl, ?_, ?_, ?_, hlast⟩
+    · rintro (_ | i) hi
+      · change N.buyer y = N.seller (d 0)
+        rw [hd0, hzs]
+      · exact hlink i (by omega)
+    · rintro (_ | i) hi
+      · exact hyA
+      · exact hdA i (by omega)
+    · rintro (_ | i) hi
+      · change {y, d 0} ⊆ N.choice (N.buyer y) (A ∩ N.contracts (N.buyer y) ∪ {y, d 0})
+        rw [hd0]
+        exact hyz
+      · exact hpair i (by omega)
+
+-- A chain whose agents each choose their contracts of the chain blocks `A`.
+private theorem isBlockingChain_of_local {m : ℕ} {c : ℕ → X} (hm : 1 ≤ m)
+    (hc : ∀ k, k + 1 < m → N.buyer (c k) = N.seller (c (k + 1))) (hcA : ∀ k < m, c k ∉ A)
+    (hfirst : c 0 ∈ N.choice (N.seller (c 0)) (A ∩ N.contracts (N.seller (c 0)) ∪ {c 0}))
+    (hpair : ∀ k, k + 1 < m → {c k, c (k + 1)} ⊆
+      N.choice (N.buyer (c k)) (A ∩ N.contracts (N.buyer (c k)) ∪ {c k, c (k + 1)}))
+    (hlast : c (m - 1) ∈
+      N.choice (N.buyer (c (m - 1))) (A ∩ N.contracts (N.buyer (c (m - 1))) ∪ {c (m - 1)})) :
+    N.IsBlockingChain A m c := by
+  refine ⟨hm, hc, hcA, fun a ↦ ?_⟩
+  rcases ((range m).image c ∩ N.contracts a).eq_empty_or_nonempty with he | ⟨w, hw⟩
+  · rw [he]
+    exact empty_subset _
+  obtain ⟨hwi, hwa⟩ := mem_inter.1 hw
+  obtain ⟨i, hi, rfl⟩ := mem_image.1 hwi
+  rw [mem_range] at hi
+  rcases mem_contracts.1 hwa with hs | hb
+  · rcases Nat.eq_zero_or_pos i with rfl | hpos
+    · subst hs
+      rw [image_inter_contracts_seller_zero hc hm]
+      exact singleton_subset_iff.2 hfirst
+    · have hb' : N.buyer (c (i - 1)) = a := by
+        rw [hc (i - 1) (by omega), show i - 1 + 1 = i by omega, hs]
+      subst hb'
+      rw [image_inter_contracts_buyer hc (show i - 1 + 1 < m by omega)]
+      exact hpair _ (by omega)
+  · rcases Nat.lt_or_ge (i + 1) m with hlt | hge
+    · subst hb
+      rw [image_inter_contracts_buyer hc hlt]
+      exact hpair i hlt
+    · obtain rfl : i = m - 1 := by omega
+      subst hb
+      rw [image_inter_contracts_buyer_last hc hm]
+      exact singleton_subset_iff.2 hlast
+
+-- A contract with an arrow from its seller and an arrow from its buyer in iterates up to `k + 1`
+-- is in `A`: otherwise the two grown chains together would block `A`.
+private theorem mem_of_arrows (hA : N.IsChainStable A) {k : ℕ}
+    (hsub : ∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
+      ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2)
+    (hnet : ∀ j ≤ k, network (N.iter A j) ⊆ A) {j j' : ℕ} (hj : j ≤ k + 1) (hj' : j' ≤ k + 1)
+    {y : X} (hy1 : y ∈ (N.iter A j').1) (hy2 : y ∈ ofDual (N.iter A j).2) : y ∈ A := by
+  by_contra hyA
+  obtain ⟨t, d, hd0, hlink, hdA, hpair, hlast⟩ := grow hsub hnet j hj y hy2 hyA
+  have hsub' : ∀ j < k, (N.reverse.iter A j).1 ⊆ (N.reverse.iter A (j + 1)).1 ∧
+      ofDual (N.reverse.iter A j).2 ⊆ ofDual (N.reverse.iter A (j + 1)).2 := by
+    intro j hj
+    rw [reverse_iter, reverse_iter]
+    exact ⟨(hsub j hj).2, (hsub j hj).1⟩
+  have hnet' : ∀ j ≤ k, network (N.reverse.iter A j) ⊆ A := by
+    intro j hj
+    rw [reverse_iter, network_swap]
+    exact hnet j hj
+  have hy1' : y ∈ ofDual (N.reverse.iter A j').2 := by
+    rw [reverse_iter]
+    exact hy1
+  obtain ⟨u, e, he0, helink, heA, hepair, helast⟩ :=
+    grow (N := N.reverse) hsub' hnet' j' hj' y hy1' hyA
+  simp only [reverse_seller, reverse_buyer, reverse_choice, reverse_contracts] at helink hepair
+  simp only [reverse_buyer, reverse_choice, reverse_contracts] at helast
+  refine hA.2 (u + t + 1) (fun i ↦ if i < u then e (u - i) else d (i - u))
+    (isBlockingChain_of_local (by omega) (fun i hi ↦ ?_) (fun i hi ↦ ?_) ?_ (fun i hi ↦ ?_) ?_)
+  · -- links
+    rcases Nat.lt_or_ge (i + 1) u with h1 | h1
+    · simp only [h1, (show i < u by omega), ↓reduceIte]
+      have := helink (u - i - 1) (by omega)
+      rw [show u - i - 1 + 1 = u - i by omega] at this
+      rw [show u - (i + 1) = u - i - 1 by omega]
+      exact this.symm
+    · rcases Nat.lt_or_ge i u with h2 | h2
+      · obtain rfl : u = i + 1 := by omega
+        simp only [h2, lt_self_iff_false, ↓reduceIte, Nat.sub_self, hd0]
+        have := helink 0 (by omega)
+        rw [he0] at this
+        rw [show i + 1 - i = 1 by omega]
+        exact this.symm
+      · simp only [(show ¬ i < u by omega), (show ¬ i + 1 < u by omega), ↓reduceIte]
+        have := hlink (i - u) (by omega)
+        rw [show i - u + 1 = i + 1 - u by omega] at this
+        exact this
+  · -- outside `A`
+    by_cases h : i < u
+    · simp only [h, ↓reduceIte]
+      exact heA _ (by omega)
+    · simp only [h, ↓reduceIte]
+      exact hdA _ (by omega)
+  · -- the first agent
+    rcases Nat.eq_zero_or_pos u with hu | hu
+    · subst hu
+      simp only [lt_self_iff_false, ↓reduceIte, Nat.sub_zero, hd0]
+      rw [← he0]
+      exact helast
+    · simp only [hu, ↓reduceIte, Nat.sub_zero]
+      exact helast
+  · -- the pairs
+    rcases Nat.lt_or_ge (i + 1) u with h1 | h1
+    · simp only [h1, (show i < u by omega), ↓reduceIte]
+      have hp := hepair (u - i - 1) (by omega)
+      have hl := helink (u - i - 1) (by omega)
+      rw [show u - i - 1 + 1 = u - i by omega] at hp hl
+      rw [show u - (i + 1) = u - i - 1 by omega, pair_comm, ← hl]
+      exact hp
+    · rcases Nat.lt_or_ge i u with h2 | h2
+      · obtain rfl : u = i + 1 := by omega
+        simp only [h2, lt_self_iff_false, ↓reduceIte, Nat.sub_self, hd0]
+        have hp := hepair 0 (by omega)
+        have hl := helink 0 (by omega)
+        rw [he0] at hp hl
+        rw [show i + 1 - i = 1 by omega, pair_comm, ← hl]
+        exact hp
+      · simp only [(show ¬ i < u by omega), (show ¬ i + 1 < u by omega), ↓reduceIte]
+        have := hpair (i - u) (by omega)
+        rw [show i - u + 1 = i + 1 - u by omega] at this
+        exact this
+  · -- the last agent
+    simp only [(show ¬ u + t + 1 - 1 < u by omega), ↓reduceIte,
+      show u + t + 1 - 1 - u = t by omega]
+    exact hlast
+
 end Converse
 
 end AcyclicTradingNetwork
