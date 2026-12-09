@@ -326,3 +326,5 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [First clause of Fontaine–Ouyang (2022 version), Corollary 1.87, for a filtration](pow-mul-upper-break-ker-le.md)
 - [Second clause of Fontaine–Ouyang (2022 version), Corollary 1.87, for a filtration](upper-break-bot-eq-upper-break-ker-add.md)
 - [The largest upper break of a finite abelian `p`-extension](upper-break-upper-ramification-group.md)
+- [An element of trace one with bounded denominator](exists-trace-eq-one-mem-zpow-of-le-map-t.md)
+- [An element of trace one with denominator bounded by the different](exists-trace-eq-one-mem-zpow.md)

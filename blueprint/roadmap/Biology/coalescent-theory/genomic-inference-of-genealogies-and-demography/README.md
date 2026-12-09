@@ -48,3 +48,4 @@ Methods that read genealogies, population-size history, divergence times and ide
 - [Observed](observed.md)
 - [Observed PMF](observed-pmf.md)
 - [Observed contrast limit](observed-contrast-limit.md)
+- [First-order pairwise coalescence intensity under planar diffusion](planar-coalescence-intensity.md)
