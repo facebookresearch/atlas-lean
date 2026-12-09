@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.WithinHostReproductionNumber
+import Domains.Biology.Epidemiology.WithinHostReproductionNumber
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -18,7 +18,7 @@ These tests check the equilibrium and derivative, supercritical and subcritical 
 the threshold, partial and complete antiviral blockade, and an infection-free target pool.
 -/
 
-namespace DomainsTest.Biology.WithinHostReproductionNumber
+namespace DomainsTest.Biology.Epidemiology.WithinHostReproductionNumber
 
 open WantedExt.Biology.WithinHostReproductionNumberWanted
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
@@ -80,4 +80,4 @@ example : R0 (newInfections 1 0) (transfers 1 2 1 4 1 0) = 0 := by
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   simpa using h.2.2.1
 
-end DomainsTest.Biology.WithinHostReproductionNumber
+end DomainsTest.Biology.Epidemiology.WithinHostReproductionNumber
