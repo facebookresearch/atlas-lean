@@ -11,6 +11,7 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Positive definiteness of Schur complements](positive-definiteness-of-schur-complements/README.md)
 - [Fischer's determinant inequality](fischer-s-determinant-inequality/README.md)
 - [Sylvester's criterion](sylvester-s-criterion/README.md)
+- [Tree-regularized log-determinant objectives](tree-regularized-log-determinant-objectives/README.md)
 - [Von Neumann's trace inequality](von-neumann-s-trace-inequality/README.md)
 - [Comparison of a reduced form with its diagonal](inv-mul-sum-diag-mul-sq-le.md)
 - [Monotone bounded sequences of symmetric matrices converge](tendsto-of-monotone-loewner.md)
