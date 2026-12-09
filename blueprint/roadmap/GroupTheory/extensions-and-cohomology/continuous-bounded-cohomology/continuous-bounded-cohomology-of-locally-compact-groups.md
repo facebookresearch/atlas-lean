@@ -30,7 +30,9 @@ $$
 
 ## Depends on
 
-- [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
+- [Banach G-module](banach-g-module.md)
+- [Coefficient G-module](coefficient-g-module.md)
+- [Semi-separable coefficient G-module](semi-separable-coefficient-g-module.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on

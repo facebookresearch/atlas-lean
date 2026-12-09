@@ -21,7 +21,9 @@ Then:
 
 ## Depends on
 
-- [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
+- [Banach G-module](banach-g-module.md)
+- [Coefficient G-module](coefficient-g-module.md)
+- [Semi-separable coefficient G-module](semi-separable-coefficient-g-module.md)
 - [Relatively injective Banach G-module and strong resolution](relatively-injective-banach-g-module-and-strong-resolution.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
 
