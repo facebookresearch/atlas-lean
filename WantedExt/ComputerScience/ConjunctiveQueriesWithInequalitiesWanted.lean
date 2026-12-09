@@ -19,22 +19,24 @@ public import WantedExt.ComputerScience.ConjunctiveQueryAnswersWanted
 
 namespace Cslib.Databases.ConjunctiveQueries.WithConstants
 
-/-- A relational query and a finite list of inequalities `(v, t)`, meaning that the
-variable `v` differs from the term `t`. The inequality list may be empty. -/
+/-- **Conjunctive query with an inequality list.** A relational query and a finite list of
+inequalities `(v, t)`, meaning that the variable `v` differs from the term `t`. The inequality
+list may be empty. -/
 abbrev InequalityQuery := Query × List (ℕ × Term)
 
-/-- An admissible relational query over `S`, with each inequality's left variable and
-every variable of its right term occurring in a relational atom. Constants are allowed
-on the right. Relational admissibility requires a nonempty, schema-typed body and a
-variable-only head whose terms occur in the body. -/
+/-- **Admissible conjunctive query with inequalities.** An admissible relational query over `S`,
+with each inequality's left variable and every variable of its right term occurring in a
+relational atom. Constants are allowed on the right. Relational admissibility requires a
+nonempty, schema-typed body and a variable-only head whose terms occur in the body. -/
 def InequalityQuery.Admissible (S : Schema) (q : InequalityQuery) : Prop :=
   q.1.Admissible S ∧
     ∀ i ∈ q.2, i.1 ∈ q.1.bodyVars ∧ ∀ v ∈ i.2.vars, v ∈ q.1.bodyVars
 
-/-- The evaluated head tuples of assignments sending the query variables into the
-whole database's active domain, satisfying every relational atom and inequality.
-`Term.eval` fixes constants; variables outside the query are unrestricted. For an
-admissible query, the relational variables include all inequality variables. -/
+/-- **Answers of a conjunctive query with inequalities.** The evaluated head tuples of
+assignments sending the query variables into the whole database's active domain, satisfying
+every relational atom and inequality. `Term.eval` fixes constants; variables outside the query
+are unrestricted. For an admissible query, the relational variables include all inequality
+variables. -/
 def InequalityQuery.answers (D : DB) (q : InequalityQuery) : Set (List ℕ) :=
   {t | ∃ σ : Assign,
     (∀ v ∈ q.1.varOrder, σ v ∈ databaseActiveDomain D) ∧
@@ -42,32 +44,37 @@ def InequalityQuery.answers (D : DB) (q : InequalityQuery) : Set (List ℕ) :=
     (∀ i ∈ q.2, σ i.1 ≠ i.2.eval σ) ∧
     q.1.head.map (Term.eval σ) = t}
 
-/-- A nonempty list of admissible queries over `S`, each with exactly the head tuple
-`head`, including its order and repetitions, as in `UCQAdmissible`. -/
+/-- **Union of conjunctive queries with inequalities.** A nonempty list of admissible queries
+over `S`, each with exactly the head tuple `head`, including its order and repetitions, as in
+`UCQAdmissible`. -/
 abbrev InequalityUnion (S : Schema) (head : List Term) :=
   {qs : List {q : InequalityQuery // q.Admissible S} //
     qs ≠ [] ∧ ∀ q ∈ qs, q.val.1.head = head}
 
-/-- The union of the answer sets of all disjuncts of a nonempty common-head union. -/
+/-- **Answers of a union of conjunctive queries with inequalities.** The union of the answer
+sets of all disjuncts of a nonempty common-head union. -/
 def InequalityUnion.answers (S : Schema) (head : List Term) (D : DB)
     (qs : InequalityUnion S head) : Set (List ℕ) :=
   {t | ∃ q ∈ qs.val, t ∈ q.val.answers D}
 
-/-- Containment of admissible queries over `S`: answer-set inclusion on every database. -/
+/-- **Containment of conjunctive queries with inequalities.** Containment of admissible queries
+over `S`: answer-set inclusion on every database. -/
 def InequalityQuery.Contained (S : Schema)
     (q q' : {q : InequalityQuery // q.Admissible S}) : Prop :=
   ∀ D : DB, q.val.answers D ⊆ q'.val.answers D
 
-/-- Containment of nonempty admissible unions: answer-set inclusion on every database. -/
+/-- **Containment of unions of conjunctive queries with inequalities.** Containment of nonempty
+admissible unions: answer-set inclusion on every database. -/
 def InequalityUnion.Contained (S : Schema) (head head' : List Term)
     (qs : InequalityUnion S head) (qs' : InequalityUnion S head') : Prop :=
   ∀ D : DB, InequalityUnion.answers S head D qs ⊆
     InequalityUnion.answers S head' D qs'
 
-/-- The class of admissible queries over `S` together with its query and union answer
-semantics and containment relations, each fixed to the corresponding definition.
-The class may be empty; the package does not select a query. The domains of the union
-operations are `InequalityUnion S head`, enforcing nonemptiness and exact common heads. -/
+/-- **Semantics of conjunctive queries with inequalities.** The class of admissible queries over
+`S` together with its query and union answer semantics and containment relations, each fixed to
+the corresponding definition. The class may be empty; the package does not select a query. The
+domains of the union operations are `InequalityUnion S head`, enforcing nonemptiness and exact
+common heads. -/
 structure InequalityQuerySemantics (S : Schema) where
   /-- The class of queries over the schema. -/
   queries : Set InequalityQuery
