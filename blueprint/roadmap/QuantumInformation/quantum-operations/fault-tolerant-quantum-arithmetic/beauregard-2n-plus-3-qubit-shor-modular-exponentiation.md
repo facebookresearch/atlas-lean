@@ -18,7 +18,7 @@ $$
 |c_1, c_2\rangle |b\rangle |0\rangle \longmapsto |c_1, c_2\rangle \bigl|(b + c_1 c_2\, c) \bmod N\bigr\rangle |0\rangle
 $$
 
-by adding $c$ conditioned on $c_1 c_2 = 1$, subtracting $N$, copying the overflow sign bit to the clean ancilla, conditionally adding back $N$, and restoring the ancilla via inverse addition and comparison against $c$, using $O(n^2)$ exact (or $O(n k_{\max})$ with the approximate QFT, in depth $O(n)$) elementary gates.
+by adding $c$ conditioned on $c_1 c_2 = 1$, subtracting $N$, copying the overflow sign bit to the clean ancilla, conditionally adding back $N$, and restoring the ancilla via inverse addition and comparison against $c$, using $O(n^2)$ exact (or $O(n k_{\max})$ with the approximate QFT, which drops the phase rotations beyond a cutoff $k_{\max}$, in depth $O(n)$) elementary gates.
 
 **(2) Controlled in-place modular multiplication and total Shor cost.** Applying $n$ doubly controlled modular additions of $2^i c \bmod N$ computes $|c_1\rangle |x\rangle |0\rangle \mapsto |c_1\rangle |x\rangle |(c_1 c x) \bmod N\rangle$ (for $0 \le x < N$); swapping the two $n$-qubit registers conditioned on $c_1 = 1$ and uncomputing with $c^{-1} \bmod N$ yields in-place controlled multiplication
 
