@@ -21,13 +21,9 @@ $$
 
 where $\Phi$ and $\varphi$ are the standard normal distribution function and density. The server parameter in this limit is real; no rounding is needed.
 
-## Proof
-
-For a nonnegative integer $m$, set $J_m=\int_0^\infty a(1+t)^m e^{-at}\,dt$. Integration by parts gives $J_0=1$ and $J_m=1+(m/a)J_{m-1}$ for $m\ge1$, hence $J_m=(m!/a^m)\sum_{k=0}^m a^k/k!$. Since $t=(1+t)-1$, the reciprocal of $C(n,a)$ is $J_n-J_{n-1}$, which gives the displayed delay probability. At fixed $a$, the defining integral is finite and positive and its integrand increases strictly with $s$ at every $t>0$, so its reciprocal decreases strictly. At $s=a+\beta\sqrt a$ the Laplace limit gives the limit of that same integral. Its limit is positive, so taking reciprocals gives $\theta(\beta)$.
-
 ## Remarks
 
-Monotonicity in the offered load $a$ **at fixed $\beta$** is a different question. Janssen, van Leeuwaarden and Zwart pose it as Conjecture 2 in their *Queueing Systems* note. D’Auria’s preprint (Theorem 1) states: “The function $C(a+\beta\sqrt a,a)$ is strictly decreasing in $a$ for any fixed $\beta>0$. In particular, for any $a>0$, $C(a+\beta\sqrt a,a)>C_*(\beta)$.” Here $C_*(\beta)=\theta(\beta)$. D’Auria compares the tails of $(1+X_a)^{\sqrt a}$, where $X_a$ has density $at(1+t)^{a-1}e^{-at}$ for $t>0$. The integral-limit proof above does not require this comparison.
+Monotonicity in the offered load $a$ **at fixed $\beta$** is a different question. Janssen, van Leeuwaarden and Zwart pose it as Conjecture 2 in their *Queueing Systems* note. D’Auria’s preprint (Theorem 1) states: “The function $C(a+\beta\sqrt a,a)$ is strictly decreasing in $a$ for any fixed $\beta>0$. In particular, for any $a>0$, $C(a+\beta\sqrt a,a)>C_*(\beta)$.” Here $C_*(\beta)=\theta(\beta)$. D’Auria compares the tails of $(1+X_a)^{\sqrt a}$, where $X_a$ has density $at(1+t)^{a-1}e^{-at}$ for $t>0$. The source is a preprint; no published version is listed.
 
 ## Depends on
 
