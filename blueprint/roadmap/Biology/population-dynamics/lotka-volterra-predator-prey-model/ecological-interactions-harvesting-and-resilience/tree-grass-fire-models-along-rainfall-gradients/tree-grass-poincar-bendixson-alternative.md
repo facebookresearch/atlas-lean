@@ -23,6 +23,8 @@ An *equilibrium* is a point $(G,T)$ with $G,T\ge0$ at which both right-hand side
 
 Fire couples the two isoclines nonmonotonically, and this coupling allows trace sign changes and oscillations. The source notes that it did not observe cycles for the parameter ranges it calibrated along rainfall gradients.
 
+The statement above sharpens the source's: Theorem 4 says that if every equilibrium is unstable, then either all solutions converge to a periodic orbit or there is a homoclinic or heteroclinic cycle. Solutions on the stable manifold of a saddle converge to that saddle, so the alternative can hold only off those manifolds, and the Poincaré–Bendixson argument it rests on needs hyperbolic equilibria; hence the added hyperbolicity hypothesis and the restriction to solutions off the saddles' stable manifolds.
+
 ## Depends on
 
 None.
