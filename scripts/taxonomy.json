@@ -30018,6 +30018,7 @@
   "WantedExt/Probability/GeneralizedExtremeValueWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
   "WantedExt/Probability/GeneralizedParetoWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
   "WantedExt/Probability/HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted": {"to": "Probability/markov-chains", "title": "Mixing times and hitting times of large sets"},
+  "WantedExt/Probability/HistoryMatchingNullspaceWanted": {"to": "Probability/statistical-estimation", "title": "Identifiability and gauge freedom"},
   "WantedExt/Probability/HypercubeInterchangeMixingAIMProbabilityProblem47Wanted": {"to": "Probability/markov-chains", "title": "Interchange process on the hypercube"},
   "WantedExt/Probability/InhomogeneousPoissonProcessWanted": {"to": "Probability/point-processes", "title": "Poisson processes"},
   "WantedExt/Probability/IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted": {"to": "Probability/percolation/phase-transition", "title": "Phase transition for percolation on Cayley graphs"},
