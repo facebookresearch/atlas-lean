@@ -1,0 +1,83 @@
+{
+  "Native": "UNPERFORMED",
+  "actual_Main_anchor": "fa4d5f056bd2b77bc77c17525b987f51a42d1cdb",
+  "canonical_imports": [
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "38ca90ee641bbc04a1b752552ace988606c30dd1"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Injective/Horseshoe.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.Horseshoe",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "38ca90ee641bbc04a1b752552ace988606c30dd1"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "2fee1464caebea9ff729967a3a5c9d20dd310854"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Injective/Horseshoe.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Injective.OpDuality",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "2fee1464caebea9ff729967a3a5c9d20dd310854"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeData.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Injective.Horseshoe",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "87e0c1eaf0f1ab5785888e83a5ac95982aad5b4c"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Injective/HorseshoeComparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.HorseshoeComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "c4825e71ed534f03552489efa7f1a8c8a930f2de"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "6b58fb7986e9e1cee8b62fbe38808bdb4d8a6b5e"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Injective/HorseshoeComparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Injective.ResolutionComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "6b58fb7986e9e1cee8b62fbe38808bdb4d8a6b5e"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Injective/HorseshoeComparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeData",
+      "parent_entry": null
+    }
+  ],
+  "original_public_mother": "4184a69dc20234841bd64c2680a17cc0cbe050cf",
+  "receiving_parent_source_snapshot": "8562f1a37f11087d1aa4c5ba3433d48556254009",
+  "transitive_CE_source_snapshot": "63932edc54602248367eff777e409d2d4f387bb8"
+}
