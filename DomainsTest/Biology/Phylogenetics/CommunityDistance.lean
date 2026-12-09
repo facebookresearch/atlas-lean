@@ -106,13 +106,14 @@ private theorem testCost21 : cost testTree testIsTree testWeight 2 1 = 3 := by
   norm_num
 
 /-- The samples `{1}` and `{2}` have community distance `cost(1, 2) / (1 · 1) = 3`. -/
-example (hA : ({1} : Finset (Fin 3)) ⊆ tips testTree 0)
-    (hB : ({2} : Finset (Fin 3)) ⊆ tips testTree 0) (hAn : ({1} : Finset (Fin 3)).Nonempty)
-    (hBn : ({2} : Finset (Fin 3)).Nonempty) :
+example :
     (communityDistance testTree testIsTree 0 testWeight testWeight_pos (tips testTree 0) {1} {2}
-      rfl hA hB hAn hBn 1 1 rfl rfl).val = 3 := by
-  rw [(communityDistance testTree testIsTree 0 testWeight testWeight_pos (tips testTree 0) {1} {2}
-    rfl hA hB hAn hBn 1 1 rfl rfl).2, Finset.sum_singleton, Finset.sum_singleton, testCost12]
+      rfl (by rw [testTips]; decide) (by rw [testTips]; decide) (Finset.singleton_nonempty 1)
+      (Finset.singleton_nonempty 2) 1 1 rfl rfl).val = 3 := by
+  rw [Subtype.prop (communityDistance testTree testIsTree 0 testWeight testWeight_pos
+    (tips testTree 0) {1} {2} rfl (by rw [testTips]; decide) (by rw [testTips]; decide)
+    (Finset.singleton_nonempty 1) (Finset.singleton_nonempty 2) 1 1 rfl rfl),
+    Finset.sum_singleton, Finset.sum_singleton, testCost12]
   norm_num
 
 /-- `expected_communityDistance` for two samples of one tip: the tips `1` and `2` form the only
