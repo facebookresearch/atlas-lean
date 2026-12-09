@@ -2,6 +2,15 @@
 
 Let $L = n/d$ be a proper rational function with real coefficients and coprime $n$, $d$, with $d + n$ not identically zero (equivalently, $1 + L \not\equiv 0$), and let $L(\infty) = \lim_{|s| \to \infty} L(s)$, which exists because $L$ is proper.
 
+**The Nyquist D contour.** For $R > 0$ and $r > 0$, the contour runs up the imaginary axis from $-iR$ to $iR$, passing each imaginary-axis pole of $L$ along a small semicircle of radius $r$ to its right, and is closed by the half-circle $\{Re^{i\theta} : |\theta| \le \pi/2\}$.
+
+1. **Large arc.** If $L(s) \to 0$ as $|s| \to \infty$, the arc at infinity maps to the origin.
+2. **Counting.** For $R$ large enough and $r$ small enough, the contour encloses all open-loop right half-plane poles, that is, all poles of $L$ in the open right half-plane.
+
+## Expansion
+
+**Derived (not in the cited sources).** The following refinement and its proof are derived here; the cited sources do not state them.
+
 1. **Large arc.** $L(Re^{i\theta}) \to L(\infty)$ as $R \to \infty$, uniformly in $\theta$. In particular, if $1 + L(\infty) \ne 0$, then for all large $R$ the image of the half-circle $\{Re^{i\theta} : |\theta| \le \pi/2\}$ under $1 + L$ lies in a disc about $1 + L(\infty)$ that does not contain $0$, so it changes the argument of $1 + L$ by less than $\pi$ and contributes no net turn about $0$ in the limit; and every zero and pole of $1 + L$ lies in $\{|s| < R\}$.
 2. **Small indentations.** Let $i\omega_0$ be a pole of $L$ of order $k \ge 1$ on the imaginary axis, and let $\gamma_\varepsilon(\varphi) = i\omega_0 + \varepsilon e^{i\varphi}$ for $\varphi$ from $-\pi/2$ to $\pi/2$. There is $\varepsilon_0 > 0$ such that for $0 < \varepsilon < \varepsilon_0$ the closed half-disc $\{i\omega_0 + \rho e^{i\varphi} : 0 < \rho \le \varepsilon,\ |\varphi| \le \pi/2\}$ contains no zero or pole of $L$ or of $1 + L$, and $L(\gamma_\varepsilon(\varphi)) = c\,\varepsilon^{-k}e^{-ik\varphi}(1 + r_\varepsilon(\varphi))$ with $c \ne 0$ and $\sup_\varphi |r_\varepsilon(\varphi)| \to 0$ as $\varepsilon \to 0$. So $|L| \to \infty$ uniformly on the indentation, and the net change of a continuous argument of $L$ along it tends to $-k\pi$ as $\varepsilon \to 0$; for a fixed small $\varepsilon$ it need not equal $-k\pi$ exactly (for $L(s) = 1 + 1/s$ at $\omega_0 = 0$ it is $-2\arctan(1/\varepsilon)$).
 3. **Counting.** Consequently, for every large $R$ and every small enough indentation radius, the poles of $L$ and the zeros of $1 + L$ inside the indented contour are exactly those in the open right half-plane.
@@ -14,4 +23,4 @@ Let $L = n/d$ be a proper rational function with real coefficients and coprime $
 
 ## Sources
 
-- K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021 (electronic edition v3.0i, <http://fbsbook.org>), Section 10.2: the Nyquist "D contour" and Figure 10.4, an interval of the imaginary axis closed by an arc whose radius tends to infinity, with small semicircles to the right of imaginary-axis poles of $L$; the remark that the arc at infinity maps to the origin when $L(s) \to 0$ (p. 10-5). The uniform estimates and the indentation asymptotics are derived on the page.
+- K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021; electronic edition v3.0i (3 October 2018), <http://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_03Oct18.pdf>, Section 10.2: the Nyquist "D contour" and Figure 10.4, and the remark that the portion of the contour "at infinity" maps to the origin when $L(s)$ goes to zero as $s$ gets large (p. 10-5); the choice of $R$ large enough and $r$ small enough that all open-loop right half-plane poles are enclosed (p. 10-14). fbsbook.org now serves v3.1.5 (24 July 2020), with the same locators.
