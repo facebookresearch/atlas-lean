@@ -1,8 +1,8 @@
 # Building and maintaining the dependency explorer
 
 The explorer is a view of the maintained v2 libraries: `MathlibExt`,
-`CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`. The archived `v1/` package and the
-standalone `Atlas/` developments are outside its scope.
+`CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`. The archived `v1/` package is outside
+its scope.
 
 What a PR may change in the graph, and how to expand a node, is in
 [Graph rules](#graph-rules).
@@ -449,7 +449,7 @@ python -m unittest \
   scripts.test_check_pages
 ```
 
-Render from a dedicated checkout that excludes `v1/` and `Atlas/`, as the
+Render from a dedicated checkout that excludes `v1/`, as the
 workflow does. Do not change an existing checkout's sparse settings while it
 has uncommitted work. For a fresh clone:
 
@@ -457,7 +457,7 @@ has uncommitted work. For a fresh clone:
 git clone --filter=blob:none --sparse \
   https://github.com/facebookresearch/atlas-lean.git atlas-blueprint
 cd atlas-blueprint
-git sparse-checkout set --no-cone '/*' '!/v1/' '!/Atlas/'
+git sparse-checkout set --no-cone '/*' '!/v1/'
 ```
 
 Install the Python environment above in that checkout, then:
@@ -486,7 +486,7 @@ python scripts/cards.py rollup build/cards.json \
   --registry build/mathlib-registry.json
 autoform render blueprint --output site-src --lean-root . \
   --require-declarations --ileans .lake/build/lib/lean
-mkdocs build --strict
+mkdocs build --strict --config-file website/mkdocs.yml
 python scripts/check_blueprint_site.py site-src site
 )
 ```
@@ -598,7 +598,7 @@ It does not replace the site's build: what needs the compiled Lean (dependencies
 `lean-facts`, the strict card check against the extraction, `autoform check`) and
 the rendered site as a whole stay that build's and `check the graph`'s. It reads
 rows with the checkout's annotation reader and renders with the checkout's
-`mkdocs.yml`, so run it from `main`.
+`website/mkdocs.yml`, so run it from `main`.
 
 The advisory `graph sync` job runs it on every pull request and merge group, in
 a step after its sync check, against the commit that check compares with: a
@@ -776,11 +776,11 @@ on a page that is not simple is left as it is and reported too. Every edit is
 checked before it is written: Autoform's check of what the site may publish
 must pass on the page, as `autoform render` would otherwise show it as typed,
 with no link, and the text it publishes is rendered with the site's Markdown
-extensions, read from `mkdocs.yml`, and read as a browser builds the page. An
-edit that would lose a link, move a heading or its id, or not show the new link
-where it belongs is left out and reported the same way, and a line of a part
-list that the refresh replaces or removes is reported when it differs from the
-part's own entries.
+extensions, read from `website/mkdocs.yml`, and read as a browser builds the
+page. An edit that would lose a link, move a heading or its id, or not show the
+new link where it belongs is left out and reported the same way, and a line of a
+part list that the refresh replaces or removes is reported when it differs from
+the part's own entries.
 
 An annotation can hold its declaration back: its page states the mathematics
 while the declaration is false, vacuous or otherwise does not say it, or the
@@ -931,14 +931,14 @@ from here would stop the same way. Nor is anything committed when a page the
 batch writes holds a math delimiter that does not pair, which would fail the
 site's build, and which the page did not have on `main`: `make` renders each
 page it adds or changes, as Autoform publishes it, with the site's Markdown
-(`mkdocs.yml`'s extensions), runs the site's own check for such a delimiter
-(`scripts/check_blueprint_site.py`) on it, and names each page, with the
-declaration whose docstring the page's text is, its file and its line. Fix that
-docstring on `main` first, in a Lean pull request, with no space just inside the
-`$` signs of a math span and a `$` that is no delimiter in code, and make the
-batch after it. `make` also warns of a math span there that opens or closes on a
-space, such as `$G = $`, which the site shows as typed though its check lets it
-pass; the fix is the same. If the check after the commit fails,
+(`website/mkdocs.yml`'s extensions), runs the site's own check for such a
+delimiter (`scripts/check_blueprint_site.py`) on it, and names each page, with
+the declaration whose docstring the page's text is, its file and its line. Fix
+that docstring on `main` first, in a Lean pull request, with no space just
+inside the `$` signs of a math span and a `$` that is no delimiter in code, and
+make the batch after it. `make` also warns of a math span there that opens or
+closes on a space, such as `$G = $`, which the site shows as typed though its
+check lets it pass; the fix is the same. If the check after the commit fails,
 `git reset --hard HEAD^` takes the commit away.
 
 A `Place:` line, one per module in a pull request's description, reads
@@ -1495,19 +1495,20 @@ mathgraph revision changed.
 GitHub Pages publishes a site of at most 1 GB, so the theme's share of each
 page is kept small. Readers with JavaScript browse with the explorer, which
 hides Material's header, sidebars and footer; the theme's layout serves readers
-without JavaScript and the explorer's fallback. `theme/partials/nav.html` lists
-Home, the sections above the page, the page's siblings and its own entries;
-each folder page lists its children too. In a folder of more than 50 entries, a
-page's sidebar lists only the 50 entries around it, then a link to the folder
-page, which lists them all, so that a page's sidebar stops growing with its
-folder. `hooks/trim_pages.py` publishes the
-renderer's notices for moved explorer URLs as bare redirects and collapses the
-theme's indentation, `hooks/title_only_search.py` keeps one title record per
-page in the search index, and `hooks/card_pages.py` shows each card on its
-folder page, from card data of the commit being built, and keeps every address
-the card move ledger retired leading to its page, with the ledger check's
-receipt of that commit and with or without card data
-([cards.md](cards.md#reading)), with `theme/stylesheets/atlas-cards.css`.
+without JavaScript and the explorer's fallback.
+`website/theme/partials/nav.html` lists Home, the sections above the page, the
+page's siblings and its own entries; each folder page lists its children too. In
+a folder of more than 50 entries, a page's sidebar lists only the 50 entries
+around it, then a link to the folder page, which lists them all, so that a
+page's sidebar stops growing with its folder. `website/hooks/trim_pages.py`
+publishes the renderer's notices for moved explorer URLs as bare redirects and
+collapses the theme's indentation, `website/hooks/title_only_search.py` keeps
+one title record per page in the search index, and `website/hooks/card_pages.py`
+shows each card on its folder page, from card data of the commit being built,
+and keeps every address the card move ledger retired leading to its page, with
+the ledger check's receipt of that commit and with or without card data
+([cards.md](cards.md#reading)), with
+`website/theme/stylesheets/atlas-cards.css`.
 
 ## GitHub Actions and publication
 
@@ -1517,7 +1518,7 @@ starts on every PR too, but its first job, `decide whether to build`, lets the
 build run only when the PR's merge commit changes, compared with its first
 parent, what builds and checks the site: the scripts its jobs run and their
 tests, `scripts/check_public_references.py`, which the importer imports, the
-site configuration (`mkdocs.yml`, `theme/`, `hooks/`), the documents the build
+site configuration (`website/`), the documents the build
 reads (`docs/mathgraph-import.md`, whose JSON schemas a test of the importer
 compares with the importer's, and `docs/mathlib-layer.md`, which the Mathlib
 layer job copies into its artifact), the workflows, which its tests read,
@@ -1656,42 +1657,55 @@ folder, `packed-N.bin`: the folder's pages one gzip member after another, in
 the order of their paths, a new bundle starting where the next page would take
 one past 1 MiB. The Pages archive gives each file a 512-byte header and pads it
 to a whole block, so one bundle a folder saves both on every page. At the
-page's address, a small page with the same title names the page's bundle,
-where its member starts, its length and its last 8 bytes, the gzip trailer
-that holds the page's CRC-32 and length, and loads
-`javascripts/pages-packing.js` (`scripts/pages_packing.js`), which fetches the
+page's address, a small page with the same title names the page's bundle, where
+its member starts, its length and its last 8 bytes, the gzip trailer that holds
+the page's CRC-32 and length, and loads `javascripts/pages-packing.js`
+(`scripts/pages_packing.js`) as `pages-packing.js?v=3`, a version bumped
+whenever the small page's format or the files the script answers with change,
+so that a new copy never runs an older cached script. The script fetches the
 member, asking for its bytes alone by range and cutting it from the whole
 bundle when the server sends that, checks that it is a gzip member with that
 trailer, inflates it with `DecompressionStream` and opens it in place of the
 small page, at the same address and anchor. GitHub Pages lets browsers keep a
 page for 10 minutes, so after a deploy a cached small page may name a place
-that the new bundle gives another page: when the member does not check, or
-cannot be fetched or inflated, the script fetches the small page once more,
-past the cache, and opens the page from its place then, or says why; it never
+that the new bundle gives another page, or a cached bundle may hold another
+page where a new small page points: when the member does not check, or cannot
+be fetched or inflated, the script fetches the small page once more, past the
+cache, and the member it names then, past the cache too, or says why; it never
 opens another page. It also opens a small page of a copy made before bundles,
 which names its page's own `PAGE.gz` in its folder. The explorer and the
 project map fetch the pages they show: the script answers their fetch of a
 stored page with the inflated page, which it finds from the small page at the
 page's address in the same way, so the other pages that run either, the home
 page, `coverage/index.html`, the standalone map `dependencies/map/index.html`
-and the pages under `sources/`, load it first in their head. The project map's
-data under `dependencies/map/data/`, its parts, `search.json` and
-`relations.json`, and the explorer's scope and chapter data under
-`dependencies/scopes/` and `dependencies/chapters/` are stored gzipped too, as
-`FILE.gz` with nothing at their address: only the map and the explorer fetch
-them, and the script answers those fetches with the inflated file. In the
-copy's `dependencies/index.json`, each `data_url` that names such a file names
-its stored copy, `FILE.gz`, which the script answers the same way, and
-`dependencies/wiki-links.json` gives that index's SHA-256 as `index_sha256`,
-as the explorer requires; the `blueprint-site` artifact keeps both as built.
-Autoform's manifest of the render, `publication.json`, which nothing in the
-site reads, is stored the same way, as `publication.json.gz` with nothing at
-its address: on GitHub Pages it is published at `publication.json.gz`, not at
-`publication.json`, while the `blueprint-site` and `blueprint-site-full`
-artifacts keep it plain. The map's `index.json` and every other file are
-published as built: the pages that run the explorer preload the map's
-`index.json`; pages link to `dependencies/index.json` for download; and tools
-outside the site read `tasks.json`.
+and the pages under `sources/`, load it first in their head, by the same
+versioned address. The project map's data under `dependencies/map/data/`, its
+parts, `search.json` and `relations.json`, and the explorer's scope and chapter
+data under `dependencies/scopes/` and `dependencies/chapters/` are stored
+gzipped too, as `FILE.gz` with nothing at their address: only the map and the
+explorer fetch them, and the script answers those fetches with the inflated
+file. In the copy's catalog, `dependencies/index.json`, each `data_url` that
+names such a file names its stored copy, `FILE.gz`, which the script answers
+the same way, and `dependencies/wiki-links.json` gives that catalog's SHA-256
+as `index_sha256`, as the explorer requires. The catalog is stored gzipped too,
+as `dependencies/index.json.gz`: the script answers the explorer's fetch of
+`dependencies/index.json` with it, inflated, so the explorer hashes those
+bytes, and the pages' links that download the catalog name
+`dependencies/index.json.gz`, which the browser saves gzipped. Its own address
+holds only a short note that names `index.json.gz`, so that a reader or a tool
+that asks there learns where the catalog is, and an explorer run by an older
+copy of the script, which fetches that address itself, finds no catalog and
+says so. Where the copy has no `dependencies/index.json.gz`, as a copy made
+before it was stored so, the script reads the catalog at its own address
+instead. The `blueprint-site` and `blueprint-site-full` artifacts keep the
+catalog, the wiki layer and the pages as built. Autoform's manifest of the
+render, `publication.json`, which nothing in the site reads, is stored the same
+way, as `publication.json.gz` with nothing at its address: on GitHub Pages it
+is published at `publication.json.gz`, not at `publication.json`, while the
+`blueprint-site` and `blueprint-site-full` artifacts keep it plain. The map's
+`index.json` and every other file are published as built: the pages that run
+the explorer preload the map's `index.json`, and tools outside the site read
+`tasks.json`.
 
 ```sh
 python scripts/pack_pages_site.py pack site-full site-pages
@@ -1699,15 +1713,16 @@ python scripts/pack_pages_site.py check site-full site-pages
 ```
 
 `pack` writes the GitHub Pages copy. `check` requires every file of the site to
-come back from it byte for byte, as its copy, by inflating its stored
-copy or its member of its folder's bundle, by removing the script tag `pack`
-added or by undoing the changes to `data_url` and `index_sha256` above, each
-small page to be the one `pack` writes and to name its page's member, with
-its trailer, where `pack` puts it, each member to be exactly the one `pack`
-writes, each bundle to hold its members and nothing else, each stored data
-file and `publication.json` to have no plain copy and no page to link to,
-preload or load it, each `data_url` that names a stored data file to name its
-stored copy, and the copy to have no other file.
+come back from it byte for byte, as its copy, by inflating its stored copy or
+its member of its folder's bundle, by removing the script tag `pack` added or
+by undoing the changes to `data_url`, to `index_sha256` and to the links to the
+catalog above, each small page to be the one `pack` writes and to name its
+page's member, with its trailer, where `pack` puts it, each member to be
+exactly the one `pack` writes and to inflate to the page, each bundle to hold
+its members and nothing else, each stored data file, the catalog and
+`publication.json` to have no plain copy and no page to link to, preload or
+load it, the catalog's address to hold the note, each `data_url` that names a
+stored data file to name its stored copy, and the copy to have no other file.
 The wiki job packs and checks its site before uploading it; the Mathlib pages
 job does the same with the full site, on pull requests too. On the full site of
 27 November 2026 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under

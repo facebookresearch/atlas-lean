@@ -1,10 +1,11 @@
 # Distributional reinforcement learning
 
-Distributional reinforcement learning studies the whole law of the discounted return in a finite discounted MDP, not just its mean: distributional Bellman operators for evaluation and control, and categorical approximations on a fixed grid.
+Distributional reinforcement learning studies the whole law of the discounted return in a finite discounted MDP, not just its mean: distributional Bellman operators for evaluation and control, categorical approximations on a fixed grid, and quantile approximations by uniform distributions on finitely many Diracs.
 
 - [Return distributions and policy evaluation](return-distributions-and-policy-evaluation/README.md)
 - [Distributional control](distributional-control/README.md)
 - [Categorical distributional reinforcement learning](categorical-distributional-reinforcement-learning/README.md)
+- [Quantile distributional reinforcement learning](quantile-distributional-reinforcement-learning/README.md)
 - [Has Finite Moment iff integrable abs rpow](has-finite-moment-iff-integrable-abs-rpo.md)
 - [Has Finite Moment one iff](has-finite-moment-one-iff.md)
 - [Mono](mono.md)
