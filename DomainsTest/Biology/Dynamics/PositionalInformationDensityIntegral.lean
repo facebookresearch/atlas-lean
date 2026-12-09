@@ -7,26 +7,26 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PositionalInformation
+import Domains.Biology.Dynamics.PositionalInformationDensityIntegral
 
 /-!
 # Positional information for linear Gaussian channels
 
-`DomainsTest.Biology.PositionalInformation.linear_channels` specializes the density theorem
-to a uniform prior on `[0, 2]`, unit noise and mean slope `2` or `-2`. It computes the
-Gaussian approximation and characterizes zero density information by independence.
+`DomainsTest.Biology.Dynamics.PositionalInformationDensityIntegral.linear_channels`
+specializes the density theorem to a uniform prior on `[0, 2]`, unit noise and mean slope `2`
+or `-2`. It computes the Gaussian approximation and characterizes zero density information by
+independence.
 
 Source: J. O. Dubuis, G. Tkačik, E. F. Wieschaus, T. Gregor and W. Bialek,
 "Positional information, in bits", PNAS 110(41) (2013), 16301–16308, Eqs. (1)–(4),
 https://doi.org/10.1073/pnas.1315642110.
 -/
 
-namespace DomainsTest.Biology.PositionalInformation
+namespace DomainsTest.Biology.Dynamics.PositionalInformationDensityIntegral
 
 open MeasureTheory ProbabilityTheory
 open scoped ContDiff
 open Domains.Biology.Dynamics.PositionalInformation
-open Domains.Biology.PositionalInformation
 
 private theorem linear_channels (increasing : Bool)
     (pCond : ℝ → (Fin 1 → ℝ) → ℝ) (μ : ProbabilityMeasure (ℝ × (Fin 1 → ℝ)))
@@ -124,4 +124,4 @@ private theorem linear_channels (increasing : Bool)
   norm_num [integral_const, Measure.real, Real.volume_Icc, Real.logb, mul_one_div]
   ring
 
-end DomainsTest.Biology.PositionalInformation
+end DomainsTest.Biology.Dynamics.PositionalInformationDensityIntegral
