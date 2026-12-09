@@ -34,7 +34,7 @@ PMCID PMC7029158.
 
 @[expose] public section
 
-namespace Domains.Biology.EffectiveReproductionRatio
+namespace WantedExt.Biology.EffectiveReproductionRatioWanted
 
 open scoped Matrix
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
@@ -209,4 +209,4 @@ public theorem effectiveDailyReproductionRatio
   rw [← hR]
   exact (isHurwitz_sub_iff_R0_lt_one hF hV).symm
 
-end Domains.Biology.EffectiveReproductionRatio
+end WantedExt.Biology.EffectiveReproductionRatioWanted
