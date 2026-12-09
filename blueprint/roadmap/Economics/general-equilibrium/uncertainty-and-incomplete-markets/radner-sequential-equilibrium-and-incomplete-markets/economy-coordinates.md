@@ -1,9 +1,10 @@
 # Endowment and utility-chart coordinates of an economy
 
-For chart centres `w h`, one
-per household, the real vector indexed by `.inl (h, s, l)` and `.inr (h, j)`. The endowment
-entries are copied unchanged: the entry at `.inl (h, s, l)` is `z.1.val h s l`. For each
-household, evaluate the chart selected at its centre on that household's utility parameter:
-the entry at `.inr (h, j)` is `chartAt (EuclideanSpace ℝ (Fin d)) (w h) (z.2 h) j`. The
-resulting real entries are chart coordinates when the parameter lies in that chart's source;
-outside the source they have no coordinate interpretation.
+Let $I$ be a set of endowment
+vectors. Write a point as $(e,u)$, where $e\in I$ and $u_h$ is the utility parameter of household
+$h$. For each household choose a centre $w_h$; write $D_h$ for the source of its chart and $f_h$ for
+the chart's underlying total function into $d$-dimensional real Euclidean space. The output is a
+real vector with two distinct blocks. Its endowment entry indexed by household $h$, state $s$ and
+good $\ell$ is $e_{hs\ell}$. Its utility entry indexed by household $h$ and coordinate $j$ is
+$(f_h(u_h))_j$. The latter entries are chart coordinates when $u_h\in D_h$; outside $D_h$ they have
+no coordinate interpretation.
