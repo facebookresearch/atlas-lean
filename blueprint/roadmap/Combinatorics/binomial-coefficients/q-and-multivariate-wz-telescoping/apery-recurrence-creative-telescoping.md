@@ -35,7 +35,7 @@ $$
 (n + 2)^3 A_{n + 2} - (2n + 3)(17 n^2 + 51 n + 39) A_{n + 1} + (n + 1)^3 A_n = 0
 $$
 
-for all $n \ge 0$, with initial values $A_0 = 1$ and $A_1 = 5$ (giving $A_2 = 73$, $A_3 = 1445$).
+for all $n \ge 0$, with initial values $A_0 = 1$ and $A_1 = 5$.
 
 ## Depends on
 

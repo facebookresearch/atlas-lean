@@ -13,7 +13,7 @@ $$
 a(k)\, y(k + 1) - b(k - 1)\, y(k) = c(k).
 $$
 
-When such a polynomial $y$ exists, the rational certificate $R(k) = b(k - 1)\, y(k) / c(k) \in K(k)$ yields the antidifference $s(k) = R(k)\, t(k)$ wherever $c(k) \neq 0$ and $t(k)$ is defined, and for any integers $k_1 \le k_2$ such that $R$ has no poles on $\{k_1, \dots, k_2 + 1\}$ and $t$ is defined there, $\sum_{k=k_1}^{k_2} t(k) = s(k_2 + 1) - s(k_1)$. When no polynomial $y$ of degree at most $D(a, b, c)$ exists, $t(k)$ admits no hypergeometric antidifference.
+When such a polynomial $y$ exists, the rational certificate $R(k) = b(k - 1)\, y(k) / c(k) \in K(k)$ yields $s(k+1) - s(k) = t(k)$ for $s(k) = R(k)\, t(k)$ at every $k \ge N_0$ with $c(k)\,c(k+1) \neq 0$, where $N_0$ is such that $t(k) \neq 0$ and $t(k + 1) = r(k)\, t(k)$ for all $k \ge N_0$, and for any integers $N_0 \le k_1 \le k_2$ such that $R$ has no poles on $\{k_1, \dots, k_2 + 1\}$ and $t$ is defined there, $\sum_{k=k_1}^{k_2} t(k) = s(k_2 + 1) - s(k_1)$. When no polynomial $y$ of degree at most $D(a, b, c)$ exists, $t(k)$ admits no hypergeometric antidifference.
 
 ## Depends on
 
