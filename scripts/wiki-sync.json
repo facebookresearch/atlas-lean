@@ -122433,6 +122433,7 @@
 "MathlibExt.NumberTheory.BernoulliSecondKindWanted.sum_stirlingSecond_div_add": "ae80c1909dd7392c",
 "MathlibExt.NumberTheory.BernoulliSecondKindWanted.sum_stirlingSecond_signed_div": "1da33ecf690df60c",
 "MathlibExt.NumberTheory.BernoulliSecondKindWanted.sum_stirlingSecond_signed_div_delta": "bc7567fee251b884",
+"MathlibExt.NumberTheory.BeukersLogDoubleIntegralWanted.beukersLogDoubleIntegral_eq_and_denominator": "bc265fba7924f594",
 "MathlibExt.NumberTheory.BinomialFrobeniusNumberErdosProblem435Wanted.IsBinomialCombination": "d435547126cd865b",
 "MathlibExt.NumberTheory.BinomialFrobeniusNumberErdosProblem435Wanted.binomialFrobeniusFormula": "8e57262e47a0b0a0",
 "MathlibExt.NumberTheory.BinomialFrobeniusNumberErdosProblem435Wanted.largestNonBinomialCombination": "21e3a14520407293",

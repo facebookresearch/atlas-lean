@@ -29209,6 +29209,7 @@
   "WantedExt/NumberTheory/BernoulliDerivativeDenominatorWanted": {"to": "NumberTheory/special-numbers/bernoulli-numbers", "title": "Denominators of Bernoulli polynomials"},
   "WantedExt/NumberTheory/BernoulliSecondKindWanted": {"to": "NumberTheory/special-numbers/euler-genocchi-poly-bernoulli", "title": "Bernoulli numbers of the second kind"},
   "WantedExt/NumberTheory/BernoulliStirlingHarmonicWanted": {"to": "NumberTheory/special-numbers/bernoulli-numbers", "title": "Bernoulli identities via Stirling and harmonic numbers"},
+  "WantedExt/NumberTheory/BeukersLogDoubleIntegralWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality criteria and denominator control", "folder": "irrationality-criteria-and-denominators"},
   "WantedExt/NumberTheory/BinomialFrobeniusNumberErdosProblem435Wanted": {"to": "NumberTheory/numerical-semigroups", "title": "Frobenius numbers of binomial coefficients"},
   "WantedExt/NumberTheory/BinomialGcdGrowthErdosProblem698Wanted": {"to": "NumberTheory/special-numbers/binomial-coefficients", "title": "Common divisors of binomial coefficients"},
   "WantedExt/NumberTheory/BinomialMidrangeDivisorWanted": {"to": "NumberTheory/special-numbers/binomial-coefficients", "title": "Mid-sized divisors of binomial coefficients"},
