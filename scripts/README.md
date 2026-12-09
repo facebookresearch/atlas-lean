@@ -89,10 +89,10 @@ and is not bound by that guard. Every script it runs on the merge (the checker's
 folder of its own and run on the worktree as data, in a scrubbed environment (no token, credential helper, askpass,
 SSH agent or proxy setting, a PATH with no folder of the worktree, an empty home, and a Git that reaches no
 network). No Git command on the worktree, its own or a child's, runs a hook, filter, LFS or submodule. It refuses a
-head that changes any file it runs, `mkdocs.yml` included, or any `.gitattributes`, `.lfsconfig` or `.gitmodules`.
-Its checks are `main`'s ledger check against `main`, move-ledger check and taxonomy tests, and `autoform check`; it
-runs neither `scripts/check.sh` nor the build, which CI runs on the pushed head, and it never pushes. Give it the
-commit that was approved:
+head that changes any file it runs, `website/mkdocs.yml` included, or any `.gitattributes`, `.lfsconfig` or
+`.gitmodules`. Its checks are `main`'s ledger check against `main`, move-ledger check and taxonomy tests, and
+`autoform check`; it runs neither `scripts/check.sh` nor the build, which CI runs on the pushed head, and it never
+pushes. Give it the commit that was approved:
 
 ```sh
 git fetch origin main +pull/<number>/head:pr-<number>   # again after any push to the pull request
