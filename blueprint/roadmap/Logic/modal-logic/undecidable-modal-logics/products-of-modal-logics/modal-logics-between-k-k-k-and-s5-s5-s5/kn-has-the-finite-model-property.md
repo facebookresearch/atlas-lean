@@ -10,7 +10,7 @@ Here $n$-modal formulas, $n$-frames, $\mathrm{Log}$, $\mathrm{Fr}$ and $\mathbf{
 
 ## Remarks
 
-Kurucz states: "THEOREM 40. Any product of Alt and K logics has the fmp. In particular, $\mathbf{K}^n$ and $\mathbf{Alt}^n$ have the fmp, for any natural number $n \ge 2$." (Kurucz, p. 41), as "the following theorem of Gabbay and Shehtman [24]" (Kurucz, p. 41), and defines: "$L$ has the finite model property, that is $L = \mathrm{Log}\,\{\mathfrak{F} \in \mathrm{Fr}\,L \mid \mathfrak{F} \text{ is finite}\}$." (Kurucz, p. 3).
+Kurucz states, as Theorem 40 and crediting Gabbay and Shehtman, that every product of Alt and K logics has the finite model property, in particular $\mathbf{K}^n$ for every $n \ge 2$ (Kurucz, Section 3.4, Handbook pp. 889–910, Theorem 40, p. 41 of the author's copy); the chapter defines the finite model property of a logic $L$ as $L = \mathrm{Log}\,\{\mathfrak{F} \in \mathrm{Fr}\,L : \mathfrak{F} \text{ is finite}\}$ (Kurucz, Section 1, Handbook pp. 869–872, p. 3 of the author's copy).
 
 Hirsch, Hodkinson and Kurucz state: "the fact that $\mathbf{K}^n$ has the finite model property, for every $n$, (Gabbay–Shehtman [4])" (p. 2).
 
