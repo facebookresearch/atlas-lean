@@ -13,7 +13,7 @@ public import CSLibExt.Computability.UninterpretedPrograms
 public import CSLibExt.ComputerScience.UninterpretedPrograms
 
 /-!
-# Uninterpreted programs, verification, and coherence
+# Uninterpreted programs and coherence
 
 Coherence of executions and programs over the model of
 `CSLibExt.Computability.UninterpretedPrograms`. Feasibility and correctness are defined, and the
