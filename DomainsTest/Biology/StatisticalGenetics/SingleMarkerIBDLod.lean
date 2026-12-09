@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SingleMarkerIBDLod
+import Domains.Biology.StatisticalGenetics.SingleMarkerIBDLod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
