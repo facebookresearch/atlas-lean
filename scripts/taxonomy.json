@@ -26185,6 +26185,7 @@
   "WantedExt/Biology/PerfectPhylogenyMixtureWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Nested perfect phylogeny mixtures"},
   "WantedExt/Biology/PerfusionDiffusionLimitationWanted": {"to": "Biology/physiology/respiration", "title": "Ventilation–perfusion and diffusing capacity"},
   "WantedExt/Biology/PerfusionLimitedPBPKWanted": {"to": "Biology/pharmacokinetics", "title": "Tracer kinetics and the central volume principle"},
+  "WantedExt/Biology/PeriodicLogisticWanted": {"to": "Biology/population-dynamics", "title": "Nonlocal selection–mutation equations"},
   "WantedExt/Biology/PeristimulusTimeHistogramWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/PerturbedLaplacianInverseWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Monotone systems and sign consistency"},
   "WantedExt/Biology/PhageTherapyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},

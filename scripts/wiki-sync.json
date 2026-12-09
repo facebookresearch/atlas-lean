@@ -194502,6 +194502,8 @@
 "WantedExt.Biology.PerfusionLimitedPBPKWanted.bloodRate": "4d005d9949c0ad2e",
 "WantedExt.Biology.PerfusionLimitedPBPKWanted.organRate": "5168e63b3f069bc1",
 "WantedExt.Biology.PerfusionLimitedPBPKWanted.perfusion_limited_pbpk": "2f5429f784d93c18",
+"WantedExt.Biology.PeriodicLogisticWanted.IsForwardSolution": "db665ba205afbd26",
+"WantedExt.Biology.PeriodicLogisticWanted.periodic_logistic": "6ac81bacefab43c8",
 "WantedExt.Biology.PeristimulusTimeHistogramWanted.peristimulusTimeHistogram": "7372fa717f5fb715",
 "WantedExt.Biology.PeristimulusTimeHistogramWanted.spikeCount": "1e38f793893793d6",
 "WantedExt.Biology.PermutationSymmetryWanted.IsObservable": "3c623e736cf4080f",
