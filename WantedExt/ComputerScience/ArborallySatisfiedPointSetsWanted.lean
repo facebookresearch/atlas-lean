@@ -19,27 +19,6 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 
-/-- The two predicates and their exact characterizations in the real plane. -/
-structure ArborallySatisfiedPointSetDefinitions where
-  /-- Arboral satisfaction of a finite set of real points. -/
-  arborallySatisfied : Finset (ℝ × ℝ) → Prop
-  /-- Every pair differing in both coordinates has a third point in its closed rectangle. -/
-  arborallySatisfied_iff (Y : Finset (ℝ × ℝ)) :
-    arborallySatisfied Y ↔
-      ∀ p ∈ Y, ∀ q ∈ Y, p.1 ≠ q.1 → p.2 ≠ q.2 →
-        ∃ r ∈ Y, r ≠ p ∧ r ≠ q ∧
-          r.1 ∈ Set.uIcc p.1 q.1 ∧ r.2 ∈ Set.uIcc p.2 q.2
-  /-- Arborally satisfied supersets of an access sequence. -/
-  arborallySatisfiedSuperset : {n : ℕ} → List (Fin n) → Finset (ℝ × ℝ) → Prop
-  /-- Supersets contain the access points and use only the discrete key and time ranges. -/
-  arborallySatisfiedSuperset_iff {n : ℕ} (requests : List (Fin n))
-      (Y : Finset (ℝ × ℝ)) :
-    arborallySatisfiedSuperset requests Y ↔
-      arborallySatisfied Y ∧
-        (∀ p ∈ pointSet requests, ((p.1 : ℝ), (p.2 : ℝ)) ∈ Y) ∧
-        (∀ p ∈ Y, ∃ key : Fin n, p.1 = (key.val : ℝ) + 1) ∧
-        (∀ p ∈ Y, ∃ time : Fin requests.length, p.2 = (time.val : ℝ) + 1)
-
 /-- **Arborally satisfied point sets.** A finite set `Y ⊆ ℝ²` is arborally satisfied
 exactly when every pair of its points differing in both coordinates has a point of
 `Y` distinct from both endpoints in their closed axis-parallel rectangle.
@@ -53,6 +32,14 @@ represented by `Finset` in both predicates.
 Source: Erik D. Demaine, Dion Harmon, John Iacono, Daniel Kane and Mihai Pătraşcu,
 "The Geometry of Binary Search Trees", SODA (2009).
 -/
-def_wanted arborallySatisfiedPointSets : ArborallySatisfiedPointSetDefinitions
+def_wanted arborallySatisfiedPointSets :
+    { P : (Finset (ℝ × ℝ) → Prop) × ((n : ℕ) → List (Fin n) → Finset (ℝ × ℝ) → Prop) //
+      (∀ Y : Finset (ℝ × ℝ), P.1 Y ↔
+        ∀ p ∈ Y, ∀ q ∈ Y, p.1 ≠ q.1 → p.2 ≠ q.2 →
+          ∃ r ∈ Y, r ≠ p ∧ r ≠ q ∧ r.1 ∈ Set.uIcc p.1 q.1 ∧ r.2 ∈ Set.uIcc p.2 q.2) ∧
+      (∀ (n : ℕ) (requests : List (Fin n)) (Y : Finset (ℝ × ℝ)), P.2 n requests Y ↔
+        P.1 Y ∧ (∀ p ∈ pointSet requests, ((p.1 : ℝ), (p.2 : ℝ)) ∈ Y) ∧
+        (∀ p ∈ Y, ∃ key : Fin n, p.1 = (key.val : ℝ) + 1) ∧
+        (∀ p ∈ Y, ∃ time : Fin requests.length, p.2 = (time.val : ℝ) + 1)) }
 
 end Cslib.Algorithms.Lean.BinarySearchTree.AccessModel

@@ -1100,12 +1100,12 @@ private theorem exists_forall_apply_eq_and_pow_eq_pow {n : ℕ} (hn : 0 < n)
 
 end KummerDescent
 
-/-- Kummer descent along the inertia subgroup: if every inertia element
-fixing a primitive `p ^ N`-th root of unity `ζ` also fixes `w`, and every
-inertia element fixes `w ^ (p ^ N)`, then some `w'` fixed by the whole
-inertia subgroup satisfies `w' ^ (p ^ N) = w ^ (p ^ N)`. The odd prime
-hypothesis supplies an inertia element acting by squaring on the `p ^ N`-th
-roots of unity, which forces the Kummer cocycle to be a coboundary. -/
+/-- **Kummer descent along inertia.** Let `p` be an odd prime, `N` a natural number, and `P` a
+valuation subring of the algebraic closure `ℚ̄` of `ℚ` lying over `p` (that is, `p` is a nonunit of
+`P`), with inertia subgroup `I_P` in `Gal(ℚ̄/ℚ)`. Let `ζ ∈ ℚ̄` be a primitive `p ^ N`-th root of
+unity and `w ∈ ℚ̄`. If every element of `I_P` fixing `ζ` also fixes `w`, and every element of `I_P`
+fixes `w ^ (p ^ N)`, then there is `w' ∈ ℚ̄` fixed by all of `I_P` with
+`w' ^ (p ^ N) = w ^ (p ^ N)`. -/
 public theorem exists_inertia_fixed_and_pow_eq_pow_of_isPrimitiveRoot
     (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ)
     (P : ValuationSubring (AlgebraicClosure ℚ)) (hP : P.LiesOverPrime p)
@@ -1115,6 +1115,8 @@ public theorem exists_inertia_fixed_and_pow_eq_pow_of_isPrimitiveRoot
     (hx : ∀ σ ∈ P.inertiaSubgroupIn ℚ, σ (w ^ p ^ N) = w ^ p ^ N) :
     ∃ w' : AlgebraicClosure ℚ, (∀ σ ∈ P.inertiaSubgroupIn ℚ, σ w' = w') ∧
       w' ^ p ^ N = w ^ p ^ N := by
+  -- The odd prime hypothesis supplies an inertia element acting by squaring on the `p ^ N`-th
+  -- roots of unity, which forces the Kummer cocycle to be a coboundary.
   have hn : 0 < p ^ N := pow_pos hp.pos N
   have h2 : Nat.Coprime 2 (p ^ N) :=
     ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)).pow_right N

@@ -442,6 +442,15 @@ lemma fullComponentMap_inr_mk (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n)
     fullComponentMap d n ω ψ (Sum.inr ⟨(outsideGraph d n ψ).connectedComponentMk v, hv⟩)
       = (fullGraph d n ω ψ).connectedComponentMk v := rfl
 
+/-- A vertex `v` of `Λ_(n+1)` whose outer component avoids `Λ_n` is not connected in the glued
+graph to any vertex of `Λ_n`. -/
+private lemma not_fullGraph_reachable_outsideOnly (d n : ℕ)
+    (ω : ConfigSpace (Sym2 (boxVerts d n))) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1))))
+    {x : boxVerts d n} {v : boxVerts d (n + 1)} (hv : OutsideOnly d n ψ v) :
+    ¬ (fullGraph d n ω ψ).Reachable (boxVertIncl d n x) v := fun hreach =>
+  hv _ (outsideGraph_reachable_of_fullGraph_outsideOnly d n ω ψ hv hreach.symm)
+    (isInnerVert_boxVertIncl d n x)
+
 lemma fullComponentMap_injective (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n)))
     (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1)))) :
     Function.Injective (fullComponentMap d n ω ψ) := by
@@ -453,21 +462,13 @@ lemma fullComponentMap_injective (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d
   · induction c₁ using ConnectedComponent.ind with | _ x₁ =>
     induction c₂ using ConnectedComponent.ind with | _ v₂ =>
     rw [fullComponentMap_inl_mk, fullComponentMap_inr_mk] at h
-    have hreach : (fullGraph d n ω ψ).Reachable (boxVertIncl d n x₁) v₂ :=
-      ConnectedComponent.eq.mp h
-    have hv₂ : OutsideOnly d n ψ v₂ := (isOutsideOnly_mk d n ψ v₂).mp hc₂
-    have : (outsideGraph d n ψ).Reachable v₂ (boxVertIncl d n x₁) :=
-      outsideGraph_reachable_of_fullGraph_outsideOnly d n ω ψ hv₂ hreach.symm
-    exact absurd (isInnerVert_boxVertIncl d n x₁) (hv₂ _ this)
+    exact absurd (ConnectedComponent.eq.mp h)
+      (not_fullGraph_reachable_outsideOnly d n ω ψ ((isOutsideOnly_mk d n ψ v₂).mp hc₂))
   · induction c₁ using ConnectedComponent.ind with | _ v₁ =>
     induction c₂ using ConnectedComponent.ind with | _ x₂ =>
     rw [fullComponentMap_inl_mk, fullComponentMap_inr_mk] at h
-    have hreach : (fullGraph d n ω ψ).Reachable (boxVertIncl d n x₂) v₁ :=
-      ConnectedComponent.eq.mp h.symm
-    have hv₁ : OutsideOnly d n ψ v₁ := (isOutsideOnly_mk d n ψ v₁).mp hc₁
-    have : (outsideGraph d n ψ).Reachable v₁ (boxVertIncl d n x₂) :=
-      outsideGraph_reachable_of_fullGraph_outsideOnly d n ω ψ hv₁ hreach.symm
-    exact absurd (isInnerVert_boxVertIncl d n x₂) (hv₁ _ this)
+    exact absurd (ConnectedComponent.eq.mp h.symm)
+      (not_fullGraph_reachable_outsideOnly d n ω ψ ((isOutsideOnly_mk d n ψ v₁).mp hc₁))
   · induction c₁ using ConnectedComponent.ind with | _ v₁ =>
     induction c₂ using ConnectedComponent.ind with | _ v₂ =>
     rw [fullComponentMap_inr_mk, fullComponentMap_inr_mk] at h
@@ -589,9 +590,7 @@ lemma inducedBcZ_innerEdgeFinset_psi (d n : ℕ) {p q : ℝ}
         (innerEdgeFinset d n) ψ
       = bcZ (boxGraph d n) (inducedWiring d n ψ) p q * psiShift d n ψ p q := by
   rw [inducedBcZ, condFibre_eq_image_psiExt,
-    Finset.sum_image (fun a _ b _ h => by
-      have := congrArg (innerRestrict d n) h
-      rwa [innerRestrict_psiExt, innerRestrict_psiExt] at this),
+    Finset.sum_image (Function.LeftInverse.injective (innerRestrict_psiExt d n ψ)).injOn,
     bcZ, Finset.sum_mul]
   exact Finset.sum_congr rfl (fun ω _ => bcWeight_psiExt d n ψ ω)
 
@@ -653,6 +652,17 @@ lemma boxBoundary_of_outsideGraph_adj (d n : ℕ) (hn : 1 ≤ n)
     exact ⟨x.2, notMem_box_pred_of_adj_outer hn x.2 hnn hznot⟩
   · exact absurd hb1 hnotbdry
 
+/-- For `1 ≤ n`, if two distinct vertices `x ≠ y` of `Λ_n` are connected in the outer graph, then
+`x` lies on `∂Λ_n`. -/
+private lemma boxBoundary_of_outsideGraph_reachable (d n : ℕ) (hn : 1 ≤ n)
+    (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1)))) {x y : boxVerts d n} (hne : x ≠ y)
+    (h : (outsideGraph d n ψ).Reachable (boxVertIncl d n x) (boxVertIncl d n y)) :
+    boxBoundary d n x := by
+  have hne' : boxVertIncl d n x ≠ boxVertIncl d n y :=
+    fun he => hne (boxVertIncl_injective d n he)
+  obtain ⟨z, hz⟩ := h.nonempty_neighborSet_left hne'
+  exact boxBoundary_of_outsideGraph_adj d n hn ψ ((SimpleGraph.mem_neighborSet _ _ _).mp hz)
+
 lemma inducedWiring_only_bdry (d n : ℕ) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1))))
     {x y : boxVerts d n} (h : (inducedWiring d n ψ).Adj x y) :
     boxBoundary d n x ∧ boxBoundary d n y := by
@@ -671,23 +681,8 @@ lemma inducedWiring_only_bdry (d n : ℕ) (ψ : ConfigSpace (Sym2 (boxVerts d (n
     have hyi : (y : Site d) i = 0 := by
       have := hy0 i; omega
     rw [hxi, hyi]
-  have hbx : boxBoundary d n x := by
-    have hne' : boxVertIncl d n x ≠ boxVertIncl d n y :=
-      fun he => hne (boxVertIncl_injective d n he)
-    rw [SimpleGraph.reachable_iff_reflTransGen] at hreach
-    rcases hreach.cases_head with heq | ⟨c, hadj, _⟩
-    · exact absurd heq hne'
-    · exact boxBoundary_of_outsideGraph_adj d n hn ψ hadj
-  have hby : boxBoundary d n y := by
-    have hreach' : (outsideGraph d n ψ).Reachable (boxVertIncl d n y) (boxVertIncl d n x) :=
-      hreach.symm
-    have hne' : boxVertIncl d n y ≠ boxVertIncl d n x :=
-      fun he => hne (boxVertIncl_injective d n he).symm
-    rw [SimpleGraph.reachable_iff_reflTransGen] at hreach'
-    rcases hreach'.cases_head with heq | ⟨c, hadj, _⟩
-    · exact absurd heq hne'
-    · exact boxBoundary_of_outsideGraph_adj d n hn ψ hadj
-  exact ⟨hbx, hby⟩
+  exact ⟨boxBoundary_of_outsideGraph_reachable d n hn ψ hne hreach,
+    boxBoundary_of_outsideGraph_reachable d n hn ψ hne.symm hreach.symm⟩
 
 /-- The induced wiring lies below the clique on `∂Λ_n`. -/
 lemma inducedWiring_le_wired (d n : ℕ) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1)))) :
@@ -725,9 +720,7 @@ lemma condBcProb_psiExt_sum_eq_inducedBox (d n : ℕ) {p q : ℝ}
   rw [← Finset.sum_subset (Finset.subset_univ (condFibre (innerEdgeFinset d n) ψ))
     (fun ρ _ hρ => hsupp ρ hρ)]
   rw [condFibre_eq_image_psiExt]
-  rw [Finset.sum_image (fun a _ b _ h => by
-    have := congrArg (innerRestrict d n) h
-    rwa [innerRestrict_psiExt, innerRestrict_psiExt] at this)]
+  rw [Finset.sum_image (Function.LeftInverse.injective (innerRestrict_psiExt d n ψ)).injOn]
   apply Finset.sum_congr rfl
   intro ω _
   rw [condBcProb_psiExt_eq_bcProb d n hp hp1 hq ψ ω]

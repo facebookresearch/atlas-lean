@@ -4,7 +4,6 @@
 - [Touched Set](touched-set.md)
 - [Touch Trace](touch-trace.md)
 - [Point set of an access sequence and touched set of a BST execution](access-point-set.md)
-- [Arborally Satisfied Point Set Definitions](arborally-satisfied-point-set-definition.md)
 - [Arborally satisfied point sets](arborally-satisfied-set.md)
 - [Independent rectangle bound](independent-rectangle-bound.md)
 - [Online arborally satisfying algorithms](online-geometric-algorithm.md)
