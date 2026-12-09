@@ -9,17 +9,23 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.Matching.HedonicEquilibrium
+import Mathlib.MeasureTheory.MeasurableSpace.Instances
+import Mathlib.Topology.Instances.Nat
+import Mathlib.Topology.Semicontinuity.Hemicontinuity
 
 /-! # Tests for hedonic price equilibria
 
 * The extended distributions of buyer and seller types are probability measures, and so is the
   assignment of a hedonic equilibrium.
 * The subtraction of `EReal` has the source's conventions `(-∞) - (-∞) = -∞` and `∞ - ∞ = -∞`.
+* A model on `ℕ` with one buyer type, valuing contract `1` at `1`, and one seller type, producing it
+  at cost `2`, satisfies the standing hypotheses and has a hedonic equilibrium in which nobody
+  trades, at the price `1` for contract `1`.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.HedonicEquilibrium
 
-open MeasureTheory Set
+open MeasureTheory Set UniformSpace
 open MathlibExt.GameTheory.HedonicEquilibrium
 
 variable {X Y Z : Type*} [MetricSpace X] [MetricSpace Y] [MetricSpace Z]
@@ -52,5 +58,159 @@ example (M : HedonicModel X Y Z) (α : Measure (X × Y × Z)) (P : Z → EReal)
 -- The conventions of the source for differences of infinite values.
 example : (⊥ : EReal) - ⊥ = ⊥ := EReal.bot_sub _
 example : (⊤ : EReal) - ⊤ = ⊥ := EReal.sub_top _
+
+-- A model on `ℕ`: buyer type `1` values contract `1` at `1`, seller type `1` produces it at cost
+-- `2`, and other types and contracts take no part.
+
+-- Buyer type `1` values contract `1` at `1`; seller type `1` produces it at cost `2`; types and
+-- contracts beyond `1` take no part.
+private noncomputable def u (x z : ℕ) : EReal :=
+  if z = 0 then 0 else if x = 0 then ⊥ else if z = 1 then ((1 : ℝ) : EReal) else ⊥
+private noncomputable def v (y z : ℕ) : EReal :=
+  if z = 0 then 0 else if y = 0 then ⊤ else if z = 1 then ((2 : ℝ) : EReal) else ⊤
+
+-- Every contract other than `0` gives a negative or no surplus.
+private theorem one_sub_two : (1 : EReal) - ((2 : ℝ) : EReal) < 0 := by
+  rw [← EReal.coe_one, ← EReal.coe_sub, ← EReal.coe_zero, EReal.coe_lt_coe_iff]
+  norm_num
+
+private theorem one_sub_one' : (1 : EReal) - 1 ≤ 0 := by
+  rw [← EReal.coe_one, ← EReal.coe_sub]
+  simp
+
+private theorem one_lt_top' : (1 : EReal) < ⊤ := by
+  simpa using EReal.coe_lt_top 1
+
+private theorem one_le_two' : (1 : EReal) ≤ ((2 : ℝ) : EReal) := by
+  rw [← EReal.coe_one, EReal.coe_le_coe_iff]
+  norm_num
+
+private theorem surplus_neg (x y z : ℕ) (hz : z ≠ 0) : u x z - v y z < 0 := by
+  unfold u v
+  simp only [hz, ↓reduceIte]
+  by_cases hx : x = 0 <;> by_cases hy : y = 0 <;> by_cases h1 : z = 1 <;>
+    simp [hx, hy, h1, one_sub_two]
+
+private theorem surplus_le (x y z : ℕ) : u x z - v y z ≤ u x 0 - v y 0 := by
+  by_cases hz : z = 0
+  · rw [hz]
+  · exact (surplus_neg x y z hz).le.trans (by simp [u, v])
+
+private noncomputable def ext : Completion ℕ → ℕ := Completion.extension id
+
+private theorem ext_coe (n : ℕ) : ext n = n := Completion.extension_coe uniformContinuous_id n
+
+private theorem continuous_ext : Continuous ext := Completion.continuous_extension
+
+private noncomputable def model : HedonicModel ℕ ℕ ℕ where
+  nullX := 0
+  nullY := 0
+  nullZ := 0
+  isOpen_singleton_nullX := isOpen_discrete _
+  isOpen_singleton_nullY := isOpen_discrete _
+  isOpen_singleton_nullZ := isOpen_discrete _
+  u := u
+  v := v
+  u_lt_top x z := by unfold u; split_ifs <;> simp [one_lt_top']
+  bot_lt_v y z := by unfold v; split_ifs <;> simp
+  u_nullX_nullZ := by simp [u]
+  u_nullX z hz := by simp [u, hz]
+  v_nullY_nullZ := by simp [v]
+  v_nullY z hz := by simp [v, hz]
+  u_nullZ x := by simp [u]
+  v_nullZ y := by simp [v]
+  μ₀ := Measure.dirac 1
+  ν₀ := Measure.dirac 1
+  isFiniteMeasure_μ₀ := inferInstance
+  isFiniteMeasure_ν₀ := inferInstance
+  μ₀_nullX := by rw [Measure.dirac_apply]; simp
+  ν₀_nullY := by rw [Measure.dirac_apply]; simp
+  μ := _
+  ν := _
+  μ_eq := rfl
+  ν_eq := rfl
+  surplus_attained x y := ⟨0, fun z' => surplus_le x y z'⟩
+  isCompact_argmax x y := by
+    refine (Set.finite_singleton (0 : ℕ)).isCompact.of_isClosed_subset (isClosed_discrete _) ?_
+    intro z hz
+    by_contra h
+    have := hz 0
+    exact absurd (this.trans_lt (surplus_neg x y z h)) (by simp [u, v])
+  upperHemicontinuous_argmax := by
+    rw [upperHemicontinuous_iff_forall_isOpen]
+    intro p t _ hp
+    rw [nhds_discrete, Filter.eventually_pure]
+    exact hp
+  exists_extensions_integrable_bounds := by
+    refine ⟨fun p => u (ext p.1) (ext p.2), fun p => v (ext p.1) (ext p.2), fun _ => 0,
+      fun _ => 0, ?_, fun x z => by simp [ext_coe], ?_, fun y z => by simp [ext_coe],
+      lowerSemicontinuous_const, lowerSemicontinuous_const, integrable_zero _ _ _,
+      integrable_zero _ _ _, fun z => ?_⟩
+    · exact ((continuous_of_discreteTopology (f := fun q : ℕ × ℕ => u q.1 q.2)).comp
+        (continuous_ext.prodMap continuous_ext)).upperSemicontinuous
+    · exact ((continuous_of_discreteTopology (f := fun q : ℕ × ℕ => v q.1 q.2)).comp
+        (continuous_ext.prodMap continuous_ext)).lowerSemicontinuous
+    · simp only [EReal.coe_zero, sub_zero, add_zero, ext_coe]
+      refine iSup_le fun x => le_iInf fun y => ?_
+      unfold u v
+      by_cases hz : z = 0
+      · simp [hz]
+      · by_cases h1 : z = 1 <;> by_cases hx : ext x = 0 <;> by_cases hy : ext y = 0 <;>
+          simp [hz, h1, hx, hy, one_le_two']
+
+-- The price of contract `1` is `1`, between the buyer's value and the seller's cost.
+private noncomputable def P (z : ℕ) : EReal := if z = 1 then ((1 : ℝ) : EReal) else 0
+
+-- Nobody trades: buyer `1` and seller `1` stay unmatched, with the remaining mass on the dummies.
+private noncomputable def α : Measure (ℕ × ℕ × ℕ) :=
+  (3 : ENNReal)⁻¹ • (Measure.dirac (1, 0, 0) + Measure.dirac (0, 1, 0) + Measure.dirac (0, 0, 0))
+
+private theorem U_eq (x : ℕ) : (⨆ z, u x z - P z) = 0 := by
+  refine le_antisymm (iSup_le fun z => ?_) (le_iSup_of_le 0 (by simp [u, P]))
+  unfold u P
+  by_cases hz : z = 0
+  · simp [hz]
+  · by_cases hx : x = 0 <;> by_cases h1 : z = 1 <;> simp [hz, hx, h1, one_sub_one']
+
+private theorem V_eq (y : ℕ) : (⨆ z, P z - v y z) = 0 := by
+  refine le_antisymm (iSup_le fun z => ?_) (le_iSup_of_le 0 (by simp [v, P]))
+  unfold v P
+  by_cases hz : z = 0
+  · simp [hz]
+  · by_cases hy : y = 0 <;> by_cases h1 : z = 1 <;> simp [hz, hy, h1, one_sub_two.le]
+
+private theorem isHedonicEquilibrium : IsHedonicEquilibrium model α P := by
+  refine ⟨by simp [P, model], ?_, ?_, ?_⟩
+  · have hf : Measurable (Prod.fst : ℕ × ℕ × ℕ → ℕ) := measurable_fst
+    simp only [α, model, measure_univ]
+    rw [Measure.map_smul _ hf.aemeasurable, Measure.map_add _ _ hf,
+      Measure.map_add _ _ hf, Measure.map_dirac' hf,
+      Measure.map_dirac' hf, Measure.map_dirac' hf,
+      show (1 : ENNReal) + 1 + 1 = 3 by norm_num, show (1 : ENNReal) + 1 = 2 by norm_num,
+      two_smul, add_assoc]
+  · have hf : Measurable (fun p : ℕ × ℕ × ℕ => p.2.1) := measurable_snd.fst
+    simp only [α, model, measure_univ]
+    rw [Measure.map_smul _ hf.aemeasurable, Measure.map_add _ _ hf,
+      Measure.map_add _ _ hf, Measure.map_dirac' hf,
+      Measure.map_dirac' hf, Measure.map_dirac' hf,
+      show (1 : ENNReal) + 1 + 1 = 3 by norm_num, show (1 : ENNReal) + 1 = 2 by norm_num,
+      two_smul]
+    congr 1
+    abel
+  · have hmeas : MeasurableSet {p : ℕ × ℕ × ℕ | p.2.2 = 0} :=
+      (measurable_snd.snd) (measurableSet_singleton 0)
+    have h0 : ∀ᵐ p ∂α, p.2.2 = 0 := by
+      refine Measure.ae_smul_measure ?_ _
+      rw [ae_add_measure_iff, ae_add_measure_iff, ae_dirac_iff hmeas,
+        ae_dirac_iff hmeas, ae_dirac_iff hmeas]
+      exact ⟨⟨rfl, rfl⟩, rfl⟩
+    filter_upwards [h0] with p hp _
+    refine ⟨?_, ?_⟩
+    · change (⨆ z, u p.1 z - P z) = u p.1 p.2.2 - P p.2.2
+      rw [U_eq, hp]
+      simp [u, P]
+    · change (⨆ z, P z - v p.2.1 z) = P p.2.2 - v p.2.1 p.2.2
+      rw [V_eq, hp]
+      simp [v, P]
 
 end MathlibExtTest.GameTheory.Matching.HedonicEquilibrium
