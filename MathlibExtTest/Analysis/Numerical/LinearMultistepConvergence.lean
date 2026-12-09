@@ -21,7 +21,7 @@ open scoped Topology NNReal
 
 -- The strict bound works for a negative, nonmonic leading coefficient.
 example : ∃! z : ℝ, (-2) * z = (1 : ℝ) * (1 + (-1) * z) - 3 :=
-  existsUnique_implicit_step (by norm_num) (by norm_num) (g := id) (L := 1)
+  existsUnique_implicit_step (by norm_num) (g := id) (L := 1)
     LipschitzWith.id (by norm_num) 3 1
 
 -- At equality (a=b=h=L=1), the identity field can make every state a valid next value.
@@ -44,10 +44,11 @@ private theorem affine_trace {h : ℝ} (hh : 0 < h) :
 
 -- At x=1 each refined mesh gives the value 1, whereas the exact trajectory is zero.
 -- This exercises the definition itself, including refinement with n*h fixed and inexact starts.
-example : ¬ IsConvergent (k := 2) (by decide) ![1, -2, 1] 0 last_ne (Or.inl first_ne) := by
+example : ¬ (linearMultistepMethod 2 (by decide) ![1, -2, 1] 0 last_ne
+    (Or.inl first_ne)).IsConvergent := by
   intro hc
-  have he := hc 0 1 0 (by norm_num) (fun _ _ ↦ 0) 0 continuousOn_const
-    (fun _ _ ↦ LipschitzWith.const 0) (fun _ ↦ 0) rfl
+  have he := hc 0 1 0 (by norm_num) (fun _ _ ↦ 0) continuousOn_const
+    ⟨0, fun _ _ ↦ LipschitzWith.const 0⟩ (fun _ ↦ 0) rfl
     (fun t _ ↦ (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt)
     (fun h s ↦ (s.val : ℝ) * h) (fun s ↦ by
       have hid : Tendsto (fun h : ℝ ↦ h) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
@@ -62,7 +63,7 @@ example : ¬ IsConvergent (k := 2) (by decide) ![1, -2, 1] 0 last_ne (Or.inl fir
   have hgrid : ((n + 1 : ℕ) : ℝ) * h = 1 := by
     rw [Nat.cast_add, Nat.cast_one]
     exact mul_one_div_cancel (by positivity : (n : ℝ) + 1 ≠ 0)
-  have hbad := hball hb (by norm_num [Fin.last]) _ (affine_trace hh) (n + 1) (by simpa using hgrid)
+  have hbad := hball hb _ (affine_trace hh) (n + 1) (by simpa using hgrid)
   change |((n + 1 : ℕ) : ℝ) * h - 0| < 1 at hbad
   rw [hgrid] at hbad
   norm_num at hbad
