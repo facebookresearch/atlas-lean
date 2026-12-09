@@ -23,11 +23,11 @@ import Mathlib.Data.Set.Finite.Basic
 /-!
 # Effective decision procedures for multi-register URA over `(ℕ × ℕ, =₁, =)`
 
-Combining multi-register Corollary 1 (`card_le_of_nonemptyReachable_nestedEq`), a two-sorted
-finite-pool saturation search (`NestedNominalSystem`), and the generic language containment
-reduction (`InclusionReduction.reduce`), this module extends all three decidability results of
-**Theorem 4** of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) from pure equality atoms `(ℕ, =)` to
-nested equality atoms `(ℕ × ℕ, =₁, =)` for **arbitrary register counts**:
+Combining the multi-register configuration bound (`card_le_of_nonemptyReachable_nestedEq`), a
+two-sorted finite-pool saturation search (`NestedNominalSystem`), and the generic language
+containment reduction (`InclusionReduction.reduce`), this module proves, building on Klin, Lasota
+and Toruńczyk (FoSSaCS 2021), three decidability results over nested equality atoms
+`(ℕ × ℕ, =₁, =)` for **arbitrary register counts**:
 
 * `NestedEqualityDecision.nonemptyB`: computable configuration-language nonemptiness test on
   `ListDesc NestedEqSig S Q r` over `nestedEqStructure ℕ ℕ`.
@@ -44,8 +44,7 @@ nested equality atoms `(ℕ × ℕ, =₁, =)` for **arbitrary register counts**:
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 2, 7, and 9, Corollary 1 and
-  Theorem 4.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
 -/
 
 @[expose] public section
@@ -96,14 +95,14 @@ theorem card_nestedFib_le (F : Finset (ℕ × ℕ)) (a : ℕ) : (nestedFib F a).
 
 /-- Finite pool of input pairs constructed from `F : Finset (ℕ × ℕ)`: every pair in `F`, one fresh
 element `(a, freshNat (nestedFib F a))` in each existing `=₁`-class `a ∈ F.image Prod.fst`, and one
-pair `(freshNat (F.image Prod.fst), 0)` in a fresh `=₁`-class (`exists_fixing_smul_mem_nestedPool`
-proves this pool meets every `Fix(F)`-orbit in `ℕ × ℕ`). -/
+pair `(freshNat (F.image Prod.fst), 0)` in a fresh `=₁`-class. -/
 def nestedPool (F : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   insert (freshNat (F.image Prod.fst), 0)
     (F ∪ (F.image Prod.fst).image fun a => (a, freshNat (nestedFib F a)))
 
 /-- An equivariant transition system over `(ℕ × ℕ, =₁, =)` with finite atom support `atoms x` and
-finite successor sets `next`. -/
+finite successor sets `next`. The atom assignment is equivariant, and successors introduce no
+supporting pair other than the input pair. -/
 structure NestedNominalSystem (S X : Type*)
     [MulAction (RelAut (nestedEqStructure ℕ ℕ)) X] where
   /-- Finite set of atom pairs supporting a state. -/
@@ -245,8 +244,9 @@ theorem exists_smul_mem_rreach {x₀ y : X} (h : T.Reaches x₀ y) :
         · have h := T.smul_mem_next σ y (s, p) z hz
           rwa [hσy, hσp] at h
 
-/-- When `(T.atoms x₀).card ≤ K` and every `next` step preserves `(T.atoms y).card ≤ K`, every state
-`y ∈ Reach T.rsucc x₀` satisfies `T.atoms y ⊆ B₀ ×ˢ B₀` and `(T.atoms y).card ≤ K` for
+/-- When `(T.atoms x₀).card ≤ K` and every successor of every state has at most $K$ supporting
+pairs, every state `y ∈ Reach T.rsucc x₀` satisfies `T.atoms y ⊆ B₀ ×ˢ B₀` and
+`(T.atoms y).card ≤ K` for
 `B₀ := (T.atoms x₀).image Prod.fst ∪ (T.atoms x₀).image Prod.snd ∪ Finset.range (K + 1)`. -/
 theorem atoms_subset_of_mem_rreach {K : ℕ} {x₀ : X} (h₀ : (T.atoms x₀).card ≤ K)
     (hK : ∀ x l y, y ∈ T.next x l → (T.atoms y).card ≤ K) {y : X}
@@ -438,7 +438,8 @@ theorem configNestedSystem_rreach_finite [Fintype S] [Finite Q]
 
 variable [Fintype S] [Fintype Q]
 
-/-- Computable configuration-language nonemptiness test over `(ℕ × ℕ, =₁, =)`. -/
+/-- For finite enumerated label and state types with decidable equality, test whether some word is
+accepted from the given configuration over nested natural-number pairs. -/
 def nonemptyB (D : ListDesc NestedEqSig S Q r) (c : Config Q (ℕ × ℕ) r) : Bool :=
   decide (∃ y ∈ finClosure (configNestedSystem D).rsucc c (configNestedSystem_rreach_finite D c),
     y.state ∈ D.accept)
@@ -464,7 +465,7 @@ theorem nonemptyB_smul (D : ListDesc NestedEqSig S Q r)
   rw [nonemptyB_iff, nonemptyB_iff, (D.toRA (nestedEqStructure ℕ ℕ)).configLang_smul]
   exact Set.image_nonempty
 
-/-! ### Truncated powerset automaton and Theorem 4 over `(ℕ × ℕ, =₁, =)` -/
+/-! ### Truncated powerset automaton and decision procedures over `(ℕ × ℕ, =₁, =)` -/
 
 /-- State of the truncated powerset automaton over `(ℕ × ℕ, =₁, =)`: `some X` for a set of
 nonempty reachable configurations within bound, or `none` on overflow. -/
@@ -820,7 +821,7 @@ theorem decideUniversalWith_of_language_eq_univ (D : ListDesc NestedEqSig S Q r)
   obtain ⟨c, hc, hacc⟩ := hw
   exact ⟨c, (mem_of_truncEval_eq_some D M hX c).mpr ⟨hc, [], c, .nil c, hacc⟩, hacc⟩
 
-/-- **Multi-register Theorem 4 (universality) over `(ℕ × ℕ, =₁, =)`:** for finite label and state
+/-- **Multi-register universality test over `(ℕ × ℕ, =₁, =)`:** for finite label and state
 types `S` and `Q` with decidable equality and an unambiguous `r`-register automaton description `D`,
 `decideUniversal D = true` if and only if `D` accepts every word. -/
 theorem decideUniversal_iff (D : ListDesc NestedEqSig S Q r)
@@ -847,21 +848,23 @@ variable {S QA QB : Type} [Fintype S] [DecidableEq S] [Fintype QA] [DecidableEq 
   [Fintype QB] [DecidableEq QB] {rA rB : ℕ}
 
 omit [Fintype S] [Fintype QA] in
-/-- Containment decision procedure for `L(A) ≤ L(B)` over `(ℕ × ℕ, =₁, =)` (`S QA QB : Type` with
-decidable equality and `[Fintype QB]`) via `decideUniversal (InclusionReduction.reduce A B)`. -/
+/-- Boolean test for language containment over nested natural-number pairs. For list descriptions
+with decidable equality on labels and both state types, and an enumerated finite right state type,
+it decides containment when the right automaton is unambiguous. -/
 def decideContainment (A : ListDesc NestedEqSig S QA rA)
     (B : ListDesc NestedEqSig S QB rB) : Bool :=
   decideUniversal (InclusionReduction.reduce A B)
 
 omit [Fintype S] in
-/-- Equivalence decision procedure for `L(A) = L(B)` over `(ℕ × ℕ, =₁, =)` (`S QA QB : Type` with
-decidable equality and `[Fintype QA] [Fintype QB]`). -/
+/-- Boolean test for language equality over nested natural-number pairs. For list descriptions with
+decidable equality on labels and both state types, and two enumerated finite state types, it
+decides equality when both automata are unambiguous. -/
 def decideEquivalence (A : ListDesc NestedEqSig S QA rA)
     (B : ListDesc NestedEqSig S QB rB) : Bool :=
   decideContainment A B && decideContainment B A
 
 omit [Fintype S] [Fintype QA] in
-/-- **Multi-register Theorem 4 (containment) over `(ℕ × ℕ, =₁, =)`:** for `S QA QB : Type` with
+/-- **Multi-register containment test over `(ℕ × ℕ, =₁, =)`:** for `S QA QB : Type` with
 decidable equality, finite `QB`, an `rA`-register automaton `A`, and an unambiguous `rB`-register
 automaton `B` over `(ℕ × ℕ, =₁, =)`: `decideContainment A B = true ↔ L(A) ≤ L(B)`. -/
 theorem decideContainment_iff (A : ListDesc NestedEqSig S QA rA)
@@ -874,7 +877,7 @@ theorem decideContainment_iff (A : ListDesc NestedEqSig S QA rA)
     InclusionReduction.reduce_universal_iff
 
 omit [Fintype S] in
-/-- **Multi-register Theorem 4 (equivalence) over `(ℕ × ℕ, =₁, =)`:** for `S QA QB : Type` with
+/-- **Multi-register equivalence test over `(ℕ × ℕ, =₁, =)`:** for `S QA QB : Type` with
 decidable equality, finite `QA` and `QB`, and unambiguous multi-register automata `A` and `B` over
 `(ℕ × ℕ, =₁, =)`: `decideEquivalence A B = true ↔ L(A) = L(B)`. -/
 theorem decideEquivalence_iff (A : ListDesc NestedEqSig S QA rA)

@@ -19,8 +19,9 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Finite-depth hierarchical equality atoms: homogeneity and exact subsupports
 
-Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) conjectures that Theorem 1 (`NRA ∩ co-NRA =
-DRA` for multi-register automata without guessing) holds for oligomorphic `ω`-stable atoms. Beyond
+This module prepares a restricted case (finite-depth hierarchical equality atoms) of the
+deterministic-collapse question `NRA ∩ co-NRA = DRA` for multi-register automata without guessing,
+related to Klin, Lasota and Toruńczyk (FoSSaCS 2021). Beyond
 depth-2 nested equality atoms `(ℕ², =₁, =)` (`NestedEqualityDeterminization`), finite-depth
 equivalence hierarchies `(Atom^(d+1), =₁, …, =_d, =)` (`hierEqStructure Atom d`) provide an
 infinite-depth family of oligomorphic `ω`-stable structures whose automorphism groups are iterated
@@ -49,8 +50,8 @@ exact `HasSubsupports` (`|S'| ≤ |U|`).
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 2, 5, and 9.
-* M. Bojańczyk, *Slightly Infinite Sets*, Section 6.3.3.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
+* M. Bojańczyk, *Slightly Infinite Sets*.
 -/
 
 @[expose] public section
