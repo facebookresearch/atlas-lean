@@ -13,7 +13,7 @@ So under the condition, the truncated pair sum computed with the minimum image c
 - Prove the lemma (derived; not stated in the cited sources).
 - Show that GROMACS's first cut-off condition (half the shortest box vector) does not imply the lemma's hypothesis for its triclinic boxes, that its condition for simple neighbour search, $r_c < \tfrac12 \min(a_x, b_y, c_z)$, does, and that its condition for grid search, $r_c < \min(a_x, b_y, c_z)$, does not (derived).
 
-## Depends on
+Statement prerequisites:
 
 - [First Minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
 
