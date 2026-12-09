@@ -115,4 +115,69 @@ private theorem algLoss_eq_expertLoss_of_unique {η : ℝ} {i : Fin n} (hi : ∀
 
 end Rescale
 
+/-! ### Hedge dynamics as experts Hedge -/
+
+section Dynamics
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ι → ℕ} {M : ℝ}
+  (hn : ∀ i, 0 < n i) (c : ι → (∀ i, Fin (n i)) → Set.Icc (-M) M) (η : ι → Set.Ioi (0 : ℝ))
+
+-- The mixed strategies of round `t`.
+private noncomputable def mix (t : ℕ) : ∀ i, Fin (n i) → ℝ :=
+  fun i => (gameDynamics hn c η t i).2.weights
+
+-- Player `i`'s loss vector in round `t`: the expected costs of its actions against the others.
+private noncomputable def lossVec (i : ι) (t : ℕ) : Fin (n i) → ℝ :=
+  pureCost (fun j s => (c j s).val) (mix hn c η t) i
+
+-- The loss vectors of the first `T` rounds.
+private noncomputable def lossList (i : ι) (T : ℕ) : List (Fin (n i) → ℝ) :=
+  List.ofFn fun k : Fin T => lossVec hn c η i k
+
+private theorem lossList_succ (i : ι) (T : ℕ) :
+    lossList hn c η i (T + 1) = lossList hn c η i T ++ [lossVec hn c η i T] := by
+  simp only [lossList, List.ofFn_succ', List.concat_eq_append, Fin.val_castSucc, Fin.val_last]
+
+-- The weights of round `t` are the experts Hedge weights after the first `t` loss vectors.
+private theorem gameDynamics_weights_eq (i : ι) :
+    ∀ t, (gameDynamics hn c η t i).1.val = weights (η i) (lossList hn c η i t) fun _ => 1
+  | 0 => by
+    funext a
+    rw [gameDynamics_weight_zero]
+    rfl
+  | t + 1 => by
+    funext a
+    rw [gameDynamics_weight_succ, lossList_succ, weights_append, gameDynamics_weights_eq i t]
+    rfl
+
+-- The expected loss of player `i` over `T` rounds is the experts Hedge algorithm's loss.
+private theorem sum_mix_mul_lossVec (i : ι) :
+    ∀ T, ∑ t : Fin T, ∑ a, mix hn c η t i a * lossVec hn c η i t a =
+      algLoss (η i) (lossList hn c η i T) fun _ => 1
+  | 0 => by simp [lossList, algLoss]
+  | T + 1 => by
+    rw [Fin.sum_univ_castSucc, lossList_succ, algLoss_append, ← sum_mix_mul_lossVec i T]
+    simp only [Fin.val_castSucc, Fin.val_last, algLoss, add_zero]
+    congr 1
+    rw [roundLoss, total, ← gameDynamics_weights_eq, sum_div]
+    refine sum_congr rfl fun a _ => ?_
+    rw [mix, gameDynamics_probability]
+    ring
+
+private theorem sum_lossVec (i : ι) (T : ℕ) (a : Fin (n i)) :
+    ∑ t : Fin T, lossVec hn c η i t a = expertLoss a (lossList hn c η i T) := by
+  simp only [expertLoss, lossList, List.map_ofFn, List.sum_ofFn, Function.comp_apply]
+
+private theorem mix_nonneg (t : ℕ) (i : ι) (a : Fin (n i)) : 0 ≤ mix hn c η t i a := by
+  rw [mix, gameDynamics_probability]
+  have hw := (gameDynamics hn c η t i).1.property
+  exact div_nonneg (hw a).le (sum_nonneg fun b _ => (hw b).le)
+
+private theorem sum_mix (t : ℕ) (i : ι) : ∑ a, mix hn c η t i a = 1 := by
+  simp only [mix, gameDynamics_probability, ← sum_div]
+  have hw := (gameDynamics hn c η t i).1.property
+  exact div_self (sum_pos (fun b _ => hw b) ⟨⟨0, hn i⟩, mem_univ _⟩).ne'
+
+end Dynamics
+
 end Cslib.MachineLearning.Hedge
