@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/GroupLawsShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44352824f8b4e40f1ffc99f87cf0488c99601c576fbdb27327ace769e6c8c631", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Import the group laws from their proved module. Also: Import the quasi-identity definitions from their proved module. Also: Move the definitions `LawConsequence`, `HasIndependentLawBasis`, `QuasiIdentityConsequence`, `HasIndependentQuasiIdentityBasis` to MathlibExt/GroupTheory/GroupLawsSharedDefs.lean and import them here.", "upstream_sha256": "46368923b45a2b29c099063d15dea9260f40c38ba183709df837a56d2ba61b30"}
+  ]
+}
