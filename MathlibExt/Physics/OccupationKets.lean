@@ -18,14 +18,14 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 
 For a nonempty finite label type, occupations are unrestricted natural-valued functions.
 Finite complex superpositions carry the conjugate-first coordinate inner product. The private
-`WantedExt.Physics.coordinateMap`, `WantedExt.Physics.coordinateMap_inner`,
-`WantedExt.Physics.occupationCore`, and `WantedExt.Physics.coordinateMap_dense` construct its
+`MathlibExt.Physics.coordinateMap`, `MathlibExt.Physics.coordinateMap_inner`,
+`MathlibExt.Physics.occupationCore`, and `MathlibExt.Physics.coordinateMap_dense` construct its
 isometric dense inclusion into ℓ².
-These declarations belong to the namespace `WantedExt.Physics`.
+These declarations belong to the namespace `MathlibExt.Physics`.
 
 ## Main results
 
-* `WantedExt.Physics.occupationKets_ladderMaps` proves orthonormality, unit vacuum norm, and
+* `MathlibExt.Physics.occupationKets_ladderMaps` proves orthonormality, unit vacuum norm, and
   existence and uniqueness of creation, annihilation, and number maps on this domain.
 
 Sources: David Tong, *Quantum Field Theory*, §2.1.1, Eqs. (2.84)–(2.92),

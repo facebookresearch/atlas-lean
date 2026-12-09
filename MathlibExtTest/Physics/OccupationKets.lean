@@ -35,7 +35,7 @@ namespace MathlibExtTest.Physics.OccupationKets
 
 /-- `MathlibExtTest.Physics.OccupationKets.coordinateInnerProduct` realizes the conjugate-first
 coordinate inner product on finite superpositions with two oscillator labels. -/
-public theorem coordinateInnerProduct :
+private theorem coordinateInnerProduct :
     ∃ core : InnerProductSpace.Core ℂ ((Fin 2 → ℕ) →₀ ℂ),
       ∀ v w : (Fin 2 → ℕ) →₀ ℂ,
         core.inner v w = v.sum (fun n c => conj c * w n) := by
