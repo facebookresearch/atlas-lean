@@ -8,7 +8,7 @@ In a square divided into $k$ by $k$ congruent square cells, let $S$ and $T$ be t
 
 ## Proof depends on
 
-- Rescale to unit cells. The hull is the sum of $S$ and the segment of translation vectors from $0$ to the translation from $S$ to $T$. If the translation’s horizontal component is at least as large in absolute value as its vertical component, then in any one unit column the horizontal components of the admissible translation vectors span at most $2$. Their vertical components also span at most $2$. Adding the vertical span $1$ of $S$ gives a vertical interval of length at most $3$, which meets at most four open unit row intervals. Sum over the $k$ columns. If the translation is more vertical, interchange rows and columns; a zero translation stays in one cell.
+- No other page of the graph; the source's per-strip estimate in the verification of Claim 12 (p. 9:6) bounds the cells met in each column, or in each row when the translation is steeper than 45 degrees, by four.
 
 ## Sources
 
