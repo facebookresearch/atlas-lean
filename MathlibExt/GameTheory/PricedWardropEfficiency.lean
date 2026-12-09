@@ -33,13 +33,14 @@ equilibrium flow at a monopolist's profit-maximizing prices maximizes the social
 
 `IsPricedWardrop` is a Wardrop equilibrium of an augmented routing instance with an outside
 option of constant cost `R`. Its Beckmann potential is `pricedPotential + R d` on the feasible
-flows, so main's characterization of Wardrop equilibria as the minimizers of the Beckmann
-potential gives the first claim, and main's existence theorem the equilibrium. The Pigovian claim
-applies main's Karush–Kuhn–Tucker theorem to the social problem, whose active constraints have
+flows, so the characterization of Wardrop equilibria as the minimizers of the Beckmann potential
+gives the first claim, and the existence of Wardrop equilibria the equilibrium. The Pigovian claim
+applies the Karush–Kuhn–Tucker theorem to the social problem, whose active constraints have
 linearly independent derivatives when `d > 0` (the case `d = 0` is direct); the multipliers turn
 into the link inequalities of `isPricedWardrop_iff`. For the monopoly claim, an equilibrium earns
 the provider at most its social surplus, and pricing the used links of any feasible flow at `R`
-minus their latencies earns at least that flow's social surplus.
+minus their latencies earns at least that flow's social surplus; so a monopoly equilibrium earns
+exactly its social surplus, leaving no consumer surplus.
 
 ## References
 
@@ -65,12 +66,6 @@ noncomputable def pricedPotential (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R
   ∑ i, (∫ t in (0 : ℝ)..x i, (ℓ i t + p i)) - R * ∑ i, x i
 
 /-! ### Existence, through the Beckmann potential of the augmented instance -/
-
-open scoped Classical in
--- The augmented instance's edge flow is the path flow.
-private theorem edgeFlow_withOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ) (f : Option ι → ℝ)
-    (j : Option ι) : (routingWithOutside ℓ p R).edgeFlow f j = f j := by
-  simp [RoutingInstance.edgeFlow, routingWithOutside, Finset.sum_filter]
 
 open scoped Classical in
 -- Every feasible augmented flow is the augmented flow of its link flows.
@@ -266,26 +261,20 @@ private theorem hasFDerivAt_neg_pricedSocialSurplus {ℓ : ι → ℝ → ℝ} {
 -- The derivative of a function nondecreasing on `[0, ∞)` is nonnegative there.
 private theorem deriv_nonneg_of_monotoneOn {f : ℝ → ℝ} (hm : MonotoneOn f (Set.Ici 0)) {t : ℝ}
     (ht : 0 ≤ t) (hd : DifferentiableAt ℝ f t) : 0 ≤ deriv f t := by
-  have hsub : Set.Ioi t ⊆ {t}ᶜ := fun s hs => ne_of_gt hs
-  have hslope := (hasDerivAt_iff_tendsto_slope.1 hd.hasDerivAt).mono_left
-    (nhdsWithin_mono t hsub)
-  refine ge_of_tendsto hslope ?_
-  filter_upwards [self_mem_nhdsWithin] with s (hs : t < s)
-  rw [slope_def_field]
-  exact div_nonneg (sub_nonneg.2 (hm ht (ht.trans hs.le) hs.le)) (sub_nonneg.2 hs.le)
+  refine hd.hasDerivAt.hasDerivWithinAt.nonneg_of_monotoneOn ?_ hm
+  rw [accPt_principal_iff_nhdsWithin]
+  exact (nhdsGT_neBot t).mono (nhdsWithin_mono t fun s (hs : t < s) =>
+    ⟨ht.trans hs.le, ne_of_gt hs⟩)
 
 omit [Fintype ι] in
 open scoped Classical in
 -- A family of functionals with a dual family of vectors is linearly independent.
 private theorem linearIndependent_of_dual {A : Type*} [Finite A] {v : A → (ι → ℝ) →L[ℝ] ℝ}
     (w : A → ι → ℝ) (h : ∀ a b, v a (w b) = if a = b then 1 else 0) :
-    LinearIndependent ℝ v := by
-  classical
-  have := Fintype.ofFinite A
-  rw [Fintype.linearIndependent_iff]
-  intro c hc b
-  have := congrArg (fun T : (ι → ℝ) →L[ℝ] ℝ => T (w b)) hc
-  simpa [h] using this
+    LinearIndependent ℝ v :=
+  LinearIndependent.of_pairwise_dual_eq_zero_one v
+    (fun b => ⟨⟨fun T => T (w b), fun _ _ => rfl⟩, fun _ _ => rfl⟩)
+    (fun a b hab => by simp [h, Ne.symm hab]) (fun a => by simp [h])
 
 -- The constraints of the social problem as `g k y ≤ 0`: the demand (`k = 0`) and the
 -- nonnegativity of each link flow (`k = succ (e i)`).
@@ -484,20 +473,23 @@ nonnegative and its total is at most `d`.
 * If a single monopolist owning all the links sets prices `p` with an equilibrium response `x`, and
   no prices with any equilibrium response give a higher profit `∑ i p i x i`, then `x` is a
   feasible flow maximizing the social surplus, and the monopolist's profit plus the consumer
-  surplus equals that maximal social surplus.
+  surplus equals that maximal social surplus; moreover the consumer surplus is zero, the
+  monopolist charging `R - ℓ i (x i)` on every link `i` with `x i > 0`.
 
 Source's version: the source assumes latencies that are moreover convex, zero at zero flow and
 possibly infinite beyond a capacity. It states the monopoly result as the equality of the flows of
-monopoly equilibria and the social optima, the monopolist charging `R - ℓ i (x i)` on every used
-link, so that consumers keep no surplus. The Pigovian claim needs neither convexity nor more than
-differentiability on `[0, ∞)`.
+monopoly equilibria and the social optima, with the prices `R - ℓ i (x i)` on used links. The
+Pigovian claim needs neither convexity nor more than differentiability on `[0, ∞)`, and the
+monopoly claim neither.
 
 Source: D. Acemoglu and A. Ozdaglar, "Competition and efficiency in congested markets",
 Mathematics of Operations Research 32(1) (2007), 1–31 (read in the copy of the published article
 posted on Acemoglu's MIT website), Section 2, Lemma 2.1, Proposition 2.1 with problem (4),
 Definition 2.2 with equations (7) and (8), and Section 3, Definition 3.1 and Proposition 3.2;
 derived here: the Pigovian claim, by comparing the optimality conditions (7) of the social problem
-with the equilibrium conditions (2), and the proof of Proposition 3.2, which the source omits. -/
+with the equilibrium conditions (2), and the proof of the part of Proposition 3.2 stated here, that
+the flow of a monopoly equilibrium is a social optimum with the prices `R - ℓ i (x i)` on used
+links, which the source omits. -/
 theorem exists_isPricedWardrop_and_efficiency (ℓ : ι → ℝ → ℝ) (d R : ℝ) (hd : 0 ≤ d)
     (hc : ∀ i, ContinuousOn (ℓ i) (Set.Ici 0)) (hm : ∀ i, MonotoneOn (ℓ i) (Set.Ici 0)) :
     (∀ p : ι → ℝ, (∀ i, 0 ≤ p i) →
@@ -511,13 +503,33 @@ theorem exists_isPricedWardrop_and_efficiency (ℓ : ι → ℝ → ℝ) (d R : 
       (∀ p x, IsPricedWardrop ℓ p d R x → pricedProviderProfit p x ≤ pricedProviderProfit pM xM) →
         xM ∈ pricedFeasible d ∧ IsMaxOn (pricedSocialSurplus ℓ R) (pricedFeasible d) xM ∧
           pricedProviderProfit pM xM + pricedConsumerSurplus ℓ pM R xM =
-            pricedSocialSurplus ℓ R xM) := by
+            pricedSocialSurplus ℓ R xM ∧
+          pricedConsumerSurplus ℓ pM R xM = 0 ∧ ∀ i, 0 < xM i → pM i = R - ℓ i (xM i)) := by
   refine ⟨fun p hp => ⟨isPricedWardrop_iff_isMinOn hc hm hp, exists_isPricedWardrop hc hm hp hd⟩,
     fun hdiff x hx hmax => isPricedWardrop_marginalCost hc hm hdiff hx hmax,
     fun pM xM hM hbest => ?_⟩
-  obtain ⟨-, -, -, hxM, hsM, -, -⟩ := isPricedWardrop_iff.1 hM
-  refine ⟨⟨hxM, hsM⟩, isMaxOn_iff.2 fun y hy => ?_, by rw [pricedConsumerSurplus]; ring⟩
-  obtain ⟨p, x, hW, hle⟩ := exists_isPricedWardrop_surplus_le (R := R) hc hm hy
-  exact hle.trans ((hbest p x hW).trans (pricedProviderProfit_le hM))
+  obtain ⟨-, -, -, hxM, hsM, hused, -⟩ := isPricedWardrop_iff.1 hM
+  have hmax : IsMaxOn (pricedSocialSurplus ℓ R) (pricedFeasible d) xM := by
+    refine isMaxOn_iff.2 fun y hy => ?_
+    obtain ⟨p, x, hW, hle⟩ := exists_isPricedWardrop_surplus_le (R := R) hc hm hy
+    exact hle.trans ((hbest p x hW).trans (pricedProviderProfit_le hM))
+  -- The monopolist earns exactly the social surplus of its equilibrium flow.
+  have hcs : pricedConsumerSurplus ℓ pM R xM = 0 := by
+    obtain ⟨p, x, hW, hle⟩ := exists_isPricedWardrop_surplus_le (R := R) hc hm ⟨hxM, hsM⟩
+    have := pricedProviderProfit_le hM
+    have := hbest p x hW
+    rw [pricedConsumerSurplus]
+    linarith
+  have hterm : ∀ i ∈ (univ : Finset ι), 0 ≤ xM i * (R - (ℓ i (xM i) + pM i)) := by
+    intro i _
+    rcases (hxM i).eq_or_lt with h0 | hpos
+    · rw [← h0, zero_mul]
+    · exact mul_nonneg (hxM i) (sub_nonneg.2 (hused i hpos).2)
+  refine ⟨⟨hxM, hsM⟩, hmax, by rw [pricedConsumerSurplus]; ring, hcs, fun i hi => ?_⟩
+  rw [pricedConsumerSurplus_eq_sum] at hcs
+  have h0 := (sum_eq_zero_iff_of_nonneg hterm).1 hcs i (mem_univ i)
+  rcases mul_eq_zero.1 h0 with h | h
+  · exact absurd h hi.ne'
+  · linarith
 
 end MathlibExt.GameTheory.SelfishRouting

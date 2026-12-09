@@ -17,8 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 One link with latency `ℓ(t) = t`, reservation utility `R = 1` and demand `d = 1`:
 
 * the potential at zero price is `x² / 2 - x`;
-* the social surplus `x (1 - x)` is largest at `x = 1/2`, so the Pigovian price `1/2 · ℓ'(1/2) = 1/2`
-  makes `x = 1/2` a priced Wardrop equilibrium;
+* the social surplus `x (1 - x)` is largest at `x = 1/2`, so the Pigovian price
+  `1/2 · ℓ'(1/2) = 1/2` makes `x = 1/2` a priced Wardrop equilibrium;
 * the flow at any monopoly equilibrium is that social optimum, `x = 1/2`.
 -/
 
