@@ -192533,6 +192533,7 @@
 "WantedExt.Biology.GeneralPhylogeneticNetworkCountWanted.vertexScale": "dd40daacaeb1ee35",
 "WantedExt.Biology.GeneralizedEstimatingEquationsWanted.generalizedEstimatingEquations": "005de4d95fd920aa",
 "WantedExt.Biology.GeneralizedEstimatingEquationsWanted.pearsonResiduals": "5e3bee61faa326fc",
+"WantedExt.Biology.GeneralizedGrowthModelWanted.generalizedGrowth_explicitSolution": "8752af269d20c6bf",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.DistinctPositiveSingularValues": "a062299ba674698d",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.EquivalentComponents": "be46ce3c9ff38135",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.LeadingTriplets": "a5b83532df500f02",
