@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.BinaryBTSP
+import Domains.Biology.Neuroscience.BinaryBTSPProbabilities
 import Mathlib.MeasureTheory.Measure.Real
 
 /-!
@@ -22,7 +22,7 @@ Communications 16 (2025), 342, Results Eq. (1), Methods Lemma 1 and Eqs. (2–3)
 https://doi.org/10.1038/s41467-024-55563-6.
 -/
 
-namespace DomainsTest.Biology.BinaryBTSP
+namespace DomainsTest.Biology.Neuroscience.BinaryBTSPProbabilities
 
 open MeasureTheory ProbabilityTheory
 open Domains.Biology.Neuroscience.BinaryBTSP
@@ -207,4 +207,4 @@ example : (theta true (0 * updateRate half) 2 : ℝ) = 1 ∧
   have h := (binary_btsp_probabilities 3 (by norm_num) 0 half connectivity).2.2.2.2.1
   exact ⟨by simpa using h.1, by simpa using h.2.1⟩
 
-end DomainsTest.Biology.BinaryBTSP
+end DomainsTest.Biology.Neuroscience.BinaryBTSPProbabilities
