@@ -34,3 +34,5 @@ example : ∫ t in Set.Ioi 0, (t : ℂ) ^ (-(2 : ℂ)) ∂OesterleResidueBoundEi
 /-- `ν` has an atom of mass `1` at `1`, which Lebesgue measure does not see. -/
 example : OesterleResidueBoundEight.nu {1} = 1 := by
   simp [OesterleResidueBoundEight.nu]
+
+#check @MetaMathlibExt.mellinInv_div_sub_one_mul_inv_sub_half_pow_three_le

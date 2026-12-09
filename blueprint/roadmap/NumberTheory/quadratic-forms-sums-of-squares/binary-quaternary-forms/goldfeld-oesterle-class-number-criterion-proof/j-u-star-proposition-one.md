@@ -11,20 +11,6 @@ c) $J_3 \le c_6 \frac{h^2}{\sqrt d}$ with $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4
 
 Oesterlé, §3.4, Proposition 1 (p. 317), gives the value $c_4 = M/96$ in a).
 
-The argument: a), b) and c) are [the bound for $J_1$](proposition-one-bound-for-j-one.md), [the bound for $J_2$](proposition-one-bound-for-j-two.md) and
-[the bound for $J_3$](proposition-one-bound-for-j-three.md), which use the residue bounds [(3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md), [(3.4.8)](residue-bound-three-four-eight.md) and
-[(3.4.9)](residue-bound-three-four-nine.md).
-
-## Proof depends on
-
-- [Oesterlé's Proposition 1 a): the bound for $J_1$](proposition-one-bound-for-j-one.md)
-- [Oesterlé's Proposition 1 b): the bound for $J_2$](proposition-one-bound-for-j-two.md)
-- [Oesterlé's Proposition 1 c): the bound for $J_3$](proposition-one-bound-for-j-three.md)
-
-## Depends on
-
-- [Oesterlé's (3.4.3): $|J(U^*)| \le J_1 + J_2 + J_3$](j-u-star-three-integrals.md), for $J_1$, $J_2$, $J_3$
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1, (3.4.7)–(3.4.9) and the proof of Proposition 1 (pp. 317–318), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
