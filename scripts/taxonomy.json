@@ -20600,6 +20600,7 @@
   "MathlibExt/GroupTheory/FreeGroupLogIndexSeparationKourovka15Problem35": {"to": "GroupTheory/free-groups/subgroups-of-free-groups", "title": "Residual finiteness growth of free groups"},
   "MathlibExt/GroupTheory/FreeGroupNotLeftInvariantMean": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "MathlibExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Free groups in the infinite symmetric group"},
+  "MathlibExt/GroupTheory/FreeSolubleGroup": {"to": "GroupTheory/free-groups", "title": "Free soluble groups"},
   "MathlibExt/GroupTheory/Frobenius": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Frobenius groups"},
   "MathlibExt/GroupTheory/FrobeniusDeterminant": {"to": "GroupTheory/characters-of-finite-groups", "title": "Frobenius group determinant"},
   "MathlibExt/GroupTheory/FrobeniusGroupShared": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Periodic Frobenius groups"},

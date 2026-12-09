@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/FreeSolubleAutomorphismsKourovka5Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c8b75970c35e78d2e4eaab2a35af122593a35f1e679e271aac8518099b44e9e4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3fcaeeb28e68f292f7cd035cb83d2ef5c16af99091ea7acfe6116af3b5665799"}
+    {"path": "WantedExt/GroupTheory/FreeSolubleAutomorphismsKourovka5Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7959ab1137f89419137b1aebf3da10817d1438a836a36843a0204f6ee4bd7a04", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: Import FreeSolubleGroup from MathlibExt/GroupTheory/FreeSolubleGroup.lean, where it moved unchanged, instead of from the Kourovka 1.89 wanted module; the statements are unchanged.", "upstream_sha256": "3fcaeeb28e68f292f7cd035cb83d2ef5c16af99091ea7acfe6116af3b5665799"}
   ]
 }
