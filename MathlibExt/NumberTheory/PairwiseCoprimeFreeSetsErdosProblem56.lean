@@ -34,8 +34,8 @@ of the first 208 primes, together with the 36 products of two distinct primes am
 has no 213 pairwise coprime elements. It has strictly more elements than the multiples in
 `{1, …, N}` of the first 212 primes.
 
-Source: T. F. Bloom, Erdős Problems, Problem #56, https://www.erdosproblems.com/56 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006702 (`EP-56`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+Source: T. F. Bloom, Erdős Problems, Problem #56, https://www.erdosproblems.com/56 (read 9 December
+2026). UnsolvedMath record UM-30006702 (`EP-56`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Relatively prime' means pairwise coprime: the example (multiples of the first `k` primes) contains
 `k + 1` integers with no common prime factor, such as `2, 3, 4` for `k = 2`, but no `k + 1` pairwise
@@ -446,16 +446,19 @@ private lemma counterexample_larger :
   omega
 
 /--
-Resolved false: Ahlswede and Khachatrian showed, for `k = 212`, that the maximum size `f(N, k)` of a
-subset of `{1, …, N}` without `k + 1` pairwise coprime elements can exceed the number of multiples
-of the first `k` primes (in a 1995 paper they proved equality for each fixed `k` and all large `N`);
-erdosproblems.com/56 lists the problem as disproved, with a Lean proof of the formal-conjectures
-statement. Source: T. F. Bloom, Erdős Problems, Problem #56, https://www.erdosproblems.com/56
-(status DISPROVED (LEAN)); resolution: R. Ahlswede and L. H. Khachatrian, On extremal sets without
-coprimes, Acta Arith. (1994), 89-99, erdosproblems.com/56: disproved for k = 212; R. Ahlswede and L.
-H. Khachatrian, Acta Arith. (1995), 77-100, introduction: in [1] they disproved Erdős' conjecture by
-showing that the equality f(n, k) = |E(n, k)| does not always hold, and they prove it for all n
-large relative to k, https://www.erdosproblems.com/56.
+It is not the case that for every $k \ge 1$ and every $N \ge p_k$, where $p_k$ is the $k$-th prime
+($p_k$ = `Nat.nth Nat.Prime (k - 1)`), every set $A \subseteq \{1, \dots, N\}$ with no $k + 1$
+pairwise coprime elements has at most as many elements as the set of integers in
+$\{1, \dots, N\}$ divisible by one of the first $k$ primes.
+
+Recorded as disproved in Erdős Problems (erdosproblems.com/56, read 9 December 2026), which
+credits the disproof, for $k = 212$, to R. Ahlswede and L. H. Khachatrian, On extremal sets
+without coprimes, Acta Arith. (1994), 89–99. The authors state this disproof in R. Ahlswede and
+L. H. Khachatrian, Maximal sets of numbers not containing $k + 1$ pairwise coprime integers, Acta
+Arith. (1995), 77–100, §1, and prove there (abstract) that for every $k$ and all $N$ sufficiently
+large relative to $k$, no subset of $\{1, \dots, N\}$ without $k + 1$ pairwise coprime elements
+is larger than the set of multiples of the first $k$ primes. Source: T. F. Bloom, Erdős Problems,
+Problem #56, https://www.erdosproblems.com/56 (read 9 December 2026).
 -/
 public theorem firstPrimesMultiplesLargest_refuted : ¬ firstPrimesMultiplesLargest := by
   intro h
