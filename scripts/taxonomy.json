@@ -28623,6 +28623,7 @@
   "WantedExt/ComputerScience/TangentsFromExternalPointWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/TerminationSensitiveNoninterferenceWanted": {"to": "ComputerScience/computer-security", "title": "Information flow"},
+  "WantedExt/ComputerScience/TgdEgdChaseWanted": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
   "WantedExt/ComputerScience/TimedBigStepSemanticsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic"},
   "WantedExt/ComputerScience/TorusLWESamplesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "WantedExt/ComputerScience/TotallyAsynchronousIterationModelWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
