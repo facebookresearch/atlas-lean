@@ -48018,6 +48018,7 @@
 "Cslib.Logic.FOLHerbrandWanted.IsQuantifierFree": "461e8c91147538c8",
 "Cslib.Logic.FOLHerbrandWanted.fol_herbrand": "eac5c96b7869b179",
 "Cslib.Logic.FOPlusMonotoneWanted.foPlus_definable_monotone": "34213942d23a1e34",
+"Cslib.Logic.FischerRabinRealAdditionWanted.fischer_rabin_real_addition": "be4773d9758492ea",
 "Cslib.Logic.FischerRabinWanted.fischer_rabin_presburger": "47662f1a8399faa9",
 "Cslib.Logic.GameTheoreticWitnessingWanted.BoundedAlternation": "7f55a11bd8df9486",
 "Cslib.Logic.GameTheoreticWitnessingWanted.BoundedAlternation.toFormula": "dc3bb4cea443ffea",

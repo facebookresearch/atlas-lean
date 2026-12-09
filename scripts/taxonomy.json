@@ -2610,6 +2610,7 @@
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
   "WantedExt/TheoryOfComputation/FOPlusMonotoneWanted": {"to": "TheoryOfComputation/regular-languages", "title": "Positive first-order definability"},
+  "WantedExt/TheoryOfComputation/FischerRabinRealAdditionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
   "WantedExt/TheoryOfComputation/FischerRabinWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
   "WantedExt/TheoryOfComputation/FullShiftEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
