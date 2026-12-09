@@ -20,14 +20,6 @@ of period $T_r>0$ and decay $k_r>0$, times a non-negative circadian signal $H_c$
 
 Unlike earlier HPA models with a glucocorticoid-receptor equation, ACTH can oscillate here without cortisol feedback ($F_a\equiv F_0$) and without hypothalamic input, and oscillations do not need the delay; the source reports these, and the ultradian and circadian patterns it reproduces, from analysis in its supplementary material and from simulation, which are not restated here. Cortisol feedback onto the hypothalamus is neglected.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition of the model's equations and firing rule, not of an initial-value problem. The source writes the reset as $V(t_n^+)=0$ "after the firing", without an index range; $t_0=0$ is the start of the recursion, not necessarily a firing, so this page applies the reset only at firing times $t_n$, $n\ge1$, and takes $V(0)\in[0,\Delta)$ as data; the source does not say whether the reset also applies at $t_0$. The source's main text also gives no ACTH history on $[-\tau,0]$ and no initial cortisol value, so no solution of a fully specified evolution problem is asserted here. The state domains match the source's description of the variables as concentrations and as a charging potential reset to $0$ at the threshold $\Delta$.
