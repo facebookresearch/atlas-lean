@@ -25505,6 +25505,7 @@
   "WantedExt/Analysis/EntireIntegerPermutationTypeAMR22Problem2043Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Entire functions permuting the integers"},
   "WantedExt/Analysis/EnvelopeInequalitiesOptimalChoiceWanted": {"to": "Analysis/real-functions/differential-calculus", "title": "Envelope theorems for arbitrary choice sets"},
   "WantedExt/Analysis/EulerLagrangeWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Euler–Lagrange equation"},
+  "WantedExt/Analysis/ExactSamplingWanted": {"to": "Analysis/control-theory", "title": "Sampled-data systems"},
   "WantedExt/Analysis/ExponentialFrameOpenDenseOWR720Problem012Wanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Exponential frames"},
   "WantedExt/Analysis/ExponentialPolynomialIntegrabilityWanted": {"to": "Analysis/control-theory", "title": "Realization theory"},
   "WantedExt/Analysis/ExponentialStabilityLinearDifferenceEquationsWanted": {"to": "Analysis/ordinary-differential-equations", "title": "Stability of linear systems"},

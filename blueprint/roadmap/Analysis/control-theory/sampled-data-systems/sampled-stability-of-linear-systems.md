@@ -8,7 +8,9 @@ For complex coefficients, the decay conclusions follow by the same Jordan-form a
 
 Hence the exact sampled system $x_{k+1} = e^{TA} x_k$ of $\dot x = A x$ at period $T$, which is the zero-order-hold discretization with zero input, is exponentially stable exactly when the continuous-time system is.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): Hurwitz matrices are those whose flow decays
 - [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): convergent matrices are those whose powers decay
