@@ -11,11 +11,13 @@ Write $M(S)$ for the set of points that can occur after finitely many such opera
 
 The companion [straightedge-and-compass closure](straightedge-and-compass-closure.md) also permits drawing lines and intersecting them with lines or circles.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The ambient plane, circles and permitted finite operations are specified above.
 
-## Proof depends on
+Proof prerequisites:
 
 None; this page defines the compass-only construction model.
 

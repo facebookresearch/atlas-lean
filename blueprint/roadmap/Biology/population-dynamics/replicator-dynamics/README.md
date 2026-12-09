@@ -29,3 +29,25 @@
 - [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
 - [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)
+
+## Uniqueness of solutions of the replicator equation
+
+- [Uniqueness of replicator solutions](eq-of-initial.md)
+
+## The replicator field: local defect, uniqueness and restarts
+
+- [The replicator field](field.md)
+- [`IsSolution` through the field](is-solution-iff-has-deriv-at-field.md)
+- [Velocity of a solution](has-deriv-at-field-of-is-solution.md)
+- [Local Euler defect of a solution](norm-sub-sub-smul-field-le-of-is-solutio.md)
+- [Uniqueness on the simplex](eq-of-is-solution-of-lipschitz-on-with.md)
+- [Restart](is-solution-comp-add-const.md)
+
+## Rank invariance of strategy abundance under the Fermi imitation rule
+
+- [Up-step weight of the pairwise comparison process](up-step.md)
+- [Down-step weight of the pairwise comparison process](down-step.md)
+- [Fixation formula of the pairwise comparison process](fixation.md)
+- [Embedded chain on the monomorphic states](embedded-chain.md)
+- [Payoff difference of a two-strategy group game](group-advantage.md)
+- [Payoff difference of two strategies of a matrix game](matrix-advantage.md)

@@ -261,6 +261,16 @@ def regionEquiv {X : Type u} (c : X → ℕ) (v w : ClockInterp X) : Prop :=
   ∀ x, (v.1 x ≤ (c x : ℝ) ∨ w.1 x ≤ (c x : ℝ)) →
     (Int.fract (v.1 x) = 0 ↔ Int.fract (w.1 x) = 0)
 
+/-- A nonnegative real `s` with `intvClass m s = .openIvl d` has nonzero fractional part. -/
+private theorem fract_ne_zero_of_intvClass_openIvl {m d : ℕ} {s : ℝ} (hs : 0 ≤ s)
+    (hC : intvClass m s = .openIvl d) : Int.fract s ≠ 0 := by
+  have o := (intvClass_openIvl _ _ _ hs).mp hC
+  intro hz
+  obtain ⟨z, hzs⟩ := Int.fract_eq_zero_iff.mp hz
+  have hlt : (d : ℤ) < z := by exact_mod_cast hzs ▸ o.1
+  have hgt : z < (d : ℤ) + 1 := by exact_mod_cast hzs ▸ o.2.1
+  omega
+
 open Classical in
 /-- Agreement with the region description after Example 4.4:
 `regionEquiv` coincides with `sigEquiv`. -/
@@ -330,17 +340,6 @@ theorem regionEquiv_iff_sigEquiv {X : Type u} (c : X → ℕ)
     have e := (intvClass_atNat _ _ _).mp hC
     rw [e.1]
     exact Int.fract_natCast _
-  have open_ne_zero : ∀ {m d : ℕ} {s : ℝ}, 0 ≤ s →
-      intvClass m s = .openIvl d → Int.fract s ≠ 0 := by
-    intro m d s hs hC
-    have o := (intvClass_openIvl _ _ _ hs).mp hC
-    intro hz
-    have heq : s = (Nat.floor s : ℝ) := (fract_zero_iff hs).mp hz
-    have hflr : Nat.floor s = d := by
-      rw [Nat.floor_eq_iff hs]
-      exact ⟨le_of_lt o.1, o.2.1⟩
-    rw [hflr] at heq
-    exact absurd heq (ne_of_gt o.1)
   have notAbove_of_guard : ∀ {m : ℕ} {s t : ℝ} {C : IntvClass}, 0 ≤ s → 0 ≤ t →
       intvClass m s = C → intvClass m t = C →
       (s ≤ (m : ℝ) ∨ t ≤ (m : ℝ)) → C ≠ .above := by
@@ -431,8 +430,8 @@ theorem regionEquiv_iff_sigEquiv {X : Type u} (c : X → ℕ)
         | above => exact absurd rfl nyA
         | atNat d2 =>
           rw [fract_of_atNat (v.2 y) hCy, fract_of_atNat (w.2 y) hCyw]
-          have n1 := open_ne_zero (v.2 x) hCx
-          have n3 := open_ne_zero (w.2 x) hCxw
+          have n1 := fract_ne_zero_of_intvClass_openIvl (v.2 x) hCx
+          have n3 := fract_ne_zero_of_intvClass_openIvl (w.2 x) hCxw
           exact iff_of_false (not_le.mpr (lt_of_le_of_ne (Int.fract_nonneg _) (Ne.symm n1)))
             (not_le.mpr (lt_of_le_of_ne (Int.fract_nonneg _) (Ne.symm n3)))
         | openIvl d2 => exact hfr x y d1 d2 hCx hCy
@@ -449,7 +448,8 @@ theorem regionEquiv_iff_sigEquiv {X : Type u} (c : X → ℕ)
       | atNat d =>
         exact iff_of_true (fract_of_atNat (v.2 x) hC) (fract_of_atNat (w.2 x) hCw)
       | openIvl d =>
-        exact iff_of_false (open_ne_zero (v.2 x) hC) (open_ne_zero (w.2 x) hCw)
+        exact iff_of_false (fract_ne_zero_of_intvClass_openIvl (v.2 x) hC)
+          (fract_ne_zero_of_intvClass_openIvl (w.2 x) hCw)
 
 /-- Region equivalence is an equivalence relation. -/
 theorem regionEquiv_equivalence {X : Type u} (c : X → ℕ) :
@@ -658,22 +658,8 @@ private theorem synFract_above {X : Type u} (c : X → ℕ) (v : ClockInterp X) 
 
 private theorem fract_ne_zero_of_openIvl {X : Type u} (c : X → ℕ) (v : ClockInterp X)
     (x : X) (d : ℕ) (hx : intvClass (c x) (v.1 x) = .openIvl d) :
-    Int.fract (v.1 x) ≠ 0 := by
-  have o := (intvClass_openIvl (c x) d (v.1 x) (v.2 x)).mp hx
-  obtain ⟨hlt, hgt, -⟩ := o
-  intro hz
-  have hdecomp := Int.floor_add_fract (v.1 x)
-  rw [hz, add_zero] at hdecomp
-  have hnn : 0 ≤ Int.floor (v.1 x) := Int.floor_nonneg.mpr (v.2 x)
-  have hnat : Int.floor (v.1 x) = ((Int.floor (v.1 x)).toNat : ℕ) :=
-    (Int.toNat_of_nonneg hnn).symm
-  rw [hnat, Int.floor_toNat, Int.cast_natCast] at hdecomp
-  have heq : v.1 x = (Nat.floor (v.1 x) : ℝ) := hdecomp.symm
-  have hflr : Nat.floor (v.1 x) = d := by
-    rw [Nat.floor_eq_iff (v.2 x)]
-    exact ⟨le_of_lt hlt, hgt⟩
-  rw [hflr] at heq
-  exact absurd heq (ne_of_gt hlt)
+    Int.fract (v.1 x) ≠ 0 :=
+  fract_ne_zero_of_intvClass_openIvl (v.2 x) hx
 
 private theorem sigEquiv_synFract_le {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
     (h : sigEquiv c v w) (x y : X) :
@@ -732,58 +718,8 @@ private theorem sigEquiv_synFract_le {X : Type u} {c : X → ℕ} {v w : ClockIn
 private theorem sigEquiv_synFract_eq {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
     (h : sigEquiv c v w) (x y : X) :
     synFract c v x = synFract c v y ↔ synFract c w x = synFract c w y := by
-  obtain ⟨hcls, hfr⟩ := h
-  obtain ⟨Cx, hCx⟩ : ∃ C, intvClass (c x) (v.1 x) = C := ⟨_, rfl⟩
-  obtain ⟨Cy, hCy⟩ : ∃ C, intvClass (c y) (v.1 y) = C := ⟨_, rfl⟩
-  have hCxw : intvClass (c x) (w.1 x) = Cx := (hcls x).symm.trans hCx
-  have hCyw : intvClass (c y) (w.1 y) = Cy := (hcls y).symm.trans hCy
-  cases Cx with
-  | atNat d1 =>
-    cases Cy with
-    | atNat d2 =>
-      rw [synFract_atNat c v x d1 hCx, synFract_atNat c v y d2 hCy,
-        synFract_atNat c w x d1 hCxw, synFract_atNat c w y d2 hCyw]
-    | openIvl d2 =>
-      rw [synFract_atNat c v x d1 hCx, synFract_openIvl c v y d2 hCy,
-        synFract_atNat c w x d1 hCxw, synFract_openIvl c w y d2 hCyw]
-      have n1 := fract_ne_zero_of_openIvl c v y d2 hCy
-      have n2 := fract_ne_zero_of_openIvl c w y d2 hCyw
-      exact iff_of_false (Ne.symm n1) (Ne.symm n2)
-    | above =>
-      rw [synFract_atNat c v x d1 hCx, synFract_above c v y hCy,
-        synFract_atNat c w x d1 hCxw, synFract_above c w y hCyw]
-  | openIvl d1 =>
-    cases Cy with
-    | atNat d2 =>
-      rw [synFract_openIvl c v x d1 hCx, synFract_atNat c v y d2 hCy,
-        synFract_openIvl c w x d1 hCxw, synFract_atNat c w y d2 hCyw]
-      have n1 := fract_ne_zero_of_openIvl c v x d1 hCx
-      have n2 := fract_ne_zero_of_openIvl c w x d1 hCxw
-      exact iff_of_false n1 n2
-    | openIvl d2 =>
-      rw [synFract_openIvl c v x d1 hCx, synFract_openIvl c v y d2 hCy,
-        synFract_openIvl c w x d1 hCxw, synFract_openIvl c w y d2 hCyw]
-      have h1 := hfr x y d1 d2 hCx hCy
-      have h2 := hfr y x d2 d1 hCy hCx
-      simp only [le_antisymm_iff, h1, h2]
-    | above =>
-      rw [synFract_openIvl c v x d1 hCx, synFract_above c v y hCy,
-        synFract_openIvl c w x d1 hCxw, synFract_above c w y hCyw]
-      exact iff_of_false (ne_of_lt (Int.fract_lt_one _))
-        (ne_of_lt (Int.fract_lt_one _))
-  | above =>
-    cases Cy with
-    | atNat d2 =>
-      rw [synFract_above c v x hCx, synFract_atNat c v y d2 hCy,
-        synFract_above c w x hCxw, synFract_atNat c w y d2 hCyw]
-    | openIvl d2 =>
-      rw [synFract_above c v x hCx, synFract_openIvl c v y d2 hCy,
-        synFract_above c w x hCxw, synFract_openIvl c w y d2 hCyw]
-      exact iff_of_false (ne_of_gt (Int.fract_lt_one _))
-        (ne_of_gt (Int.fract_lt_one _))
-    | above =>
-      rw [synFract_above c v x hCx, synFract_above c v y hCy,
-        synFract_above c w x hCxw, synFract_above c w y hCyw]
+  rw [le_antisymm_iff, le_antisymm_iff]
+  exact and_congr (sigEquiv_synFract_le h x y) (sigEquiv_synFract_le h y x)
 
 private theorem sigEquiv_synFract_lt {X : Type u} {c : X → ℕ} {v w : ClockInterp X}
     (h : sigEquiv c v w) (x y : X) :

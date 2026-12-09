@@ -6,9 +6,11 @@ $$
 \langle u_i, u_j \rangle \le -\frac{1}{k - 1} \qquad \text{for every edge } ij \in E ;
 $$
 
-it is *strict* if equality holds on every edge. The *vector chromatic number* $\chi_v(G)$ and the *strict vector chromatic number* $\chi_{sv}(G)$ are the smallest real $k$ for which a vector, respectively strict vector, $k$-coloring exists (the minima are attained by compactness). Computing $\chi_v(G)$ is the semidefinite program minimizing $\alpha$ over positive semidefinite matrices $(m_{ij})$ with $m_{ii} = 1$ and $m_{ij} \le \alpha$ on edges, with $\alpha = -1/(k - 1)$ at the optimum.
+it is *strict* if equality holds on every edge. The *vector chromatic number* $\chi_v(G)$ and the *strict vector chromatic number* $\chi_{sv}(G)$ are the smallest real $k$ for which a vector, respectively strict vector, $k$-coloring exists (the minima are attained by compactness). Computing $\chi_v(G)$ is the semidefinite program minimizing $\alpha$ over positive semidefinite matrices $(m_{ij})$ with $m_{ii} = 1$ and $m_{ij} \le \alpha$ on edges, with $\alpha = -1/(\chi_v(G) - 1)$ at the optimum.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
 

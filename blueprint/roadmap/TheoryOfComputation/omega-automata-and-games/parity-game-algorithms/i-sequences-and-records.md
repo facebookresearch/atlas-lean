@@ -5,25 +5,10 @@ $v_1 v_2 \cdots$. An *$i$-sequence for Eve* in it is a sequence of $2^i$ positio
 necessarily consecutive) such that for every $k < 2^i$ the largest priority of the positions visited from the visit of $a_k$ to the visit of $a_{k+1}$, both
 included, is even.
 
-Let $\ell$ be the least integer with $2^\ell > 2n$. The *record* (winning statistics) of Eve is a tuple $(b_\ell, \dots, b_1, b_0)$ in which each $b_i$ is $0$ or a priority;
-it starts with every entry $0$. The entry $0$ means that no sequence is tracked and has neither parity: below, "even" and "odd" apply only to positive entries. When the play moves to a position of priority $b$, the record changes only if $b$ is even or $b > b_i > 0$ for some $i$. In
-that case let $i$ be the largest index such that
+Let $\ell$ be the least natural number such that $2^\ell>2n$. Eve's record has slots $b_0,\ldots,b_\ell$, each either a positive priority or the empty marker $0$, which has neither parity. All slots are empty before the first visit. Process each visit, including the first. If $b_\ell\ne0$, leave the record unchanged. Otherwise, for the visited priority $b$, choose the largest $i$ satisfying either (a) $b_i$ is empty or odd, $b$ is even, and every lower slot holds a positive even priority; or (b) $0<b_i<b$. If there is no such $i$, leave the record unchanged. Otherwise set $b_i=b$, clear every lower slot and keep every higher slot unchanged.
 
-- (a) $b_i$ is $0$ or odd, while $b$ is even and every $b_j$ with $j < i$ is a positive even priority, or
-- (b) $0 < b_i < b$,
-
-and set $b_i := b$ and $b_j := 0$ for every $j < i$. Eve is *declared the winner* once $b_\ell \ne 0$. The record of Adam is the same construction with even
-and odd exchanged.
-
-These are the play summaries of Calude, Jain, Khoussainov, Li and Stephan. Rule (a) lets an incoming even priority replace an odd entry
-when all lower entries are positive and even, even if it is smaller; on the losing play $1, 2, 1, 1, \dots$ through three positions, a single $2$ sets only $b_0$. The variant in the cited chapter, as run in its worked example, cannot: on the play $3, 2, 2, \dots$ through two positions of
-priorities $3$ and $2$, which Eve wins, that variant keeps the odd $b_0 = 3$ forever, while the record above ignores the $3$ and then counts in binary: the first $2$ sets $b_0$, the second $b_1$, and the eighth $b_3 = b_\ell$.
-
-## Depends on
-
-- [Parity game](../parity-games/parity-game.md)
+After any number of visits read, Eve is declared the winner exactly when $b_\ell\ne0$. For Adam, exchange even and odd in both the $i$-sequence condition and the record rules.
 
 ## Sources
 
 - C. S. Calude, S. Jain, B. Khoussainov, W. Li and F. Stephan, "Deciding parity games in quasipolynomial time", *Proceedings of the 49th ACM STOC*, 2017 (numbering of the authors' preprint, <http://www.cmap.polytechnique.fr/~gaubert/COURSM2/PARITYGAMES/paritygame.pdf>): Section 2, the definition of $i$-sequences, the winning statistics, the update rules (a) and (b), the termination condition ($b_i \ne 0$ with $2^i > 2n$) and the worked example.
-- N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge University Press, 2026, doi:10.1017/9781009500678 (numbering of the version arXiv:2305.10546v2, 2025), Chapter 2 (J. Fearnley and N. Fijalkow, "Parity games"): Section 2.4, "i-sequences" and "The update rule", the variant contrasted above.

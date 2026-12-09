@@ -144,44 +144,23 @@ theorem sampleMean_sumElim_eq_average_iff {ι κ : Type*} [Fintype ι] [Fintype 
       exact_mod_cast hcast
     · right
       exact sub_eq_zero.mp hab
-  · rintro (hmn | hab)
-    · have hcast : (Fintype.card ι : ℝ) = Fintype.card κ := by exact_mod_cast hmn
-      have hpool := card_mul_sampleMean_sumElim x y
-      by_cases hm : Fintype.card ι = 0
-      · have hn : Fintype.card κ = 0 := by rw [← hmn, hm]
-        have hp0 : sampleMean (Sum.elim x y) = 0 :=
-          sampleMean_eq_zero_of_card_eq_zero _ (by rw [Fintype.card_sum, hm, hn])
-        have ha0 : sampleMean x = 0 := sampleMean_eq_zero_of_card_eq_zero _ hm
-        have hb0 : sampleMean y = 0 := sampleMean_eq_zero_of_card_eq_zero _ hn
-        rw [hp0, ha0, hb0]
-        norm_num
-      · have hm' : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast hm
-        have hκ : (Fintype.card κ : ℝ) ≠ 0 := by rw [← hcast]; exact hm'
-        rw [hcast] at hpool
-        have hfactor : (Fintype.card κ : ℝ) * (2 * sampleMean (Sum.elim x y))
-            = (Fintype.card κ : ℝ) * (sampleMean x + sampleMean y) := by
-          linear_combination hpool
-        have h2p := mul_left_cancel₀ hκ hfactor
-        linarith
-    · have hpool := card_mul_sampleMean_sumElim x y
-      rw [hab] at hpool
-      by_cases hsum : (Fintype.card ι : ℝ) + Fintype.card κ = 0
-      · have hm' : (0:ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
-        have hn' : (0:ℝ) ≤ Fintype.card κ := Nat.cast_nonneg _
-        have ⟨hm0, hn0⟩ := (add_eq_zero_iff_of_nonneg hm' hn').mp hsum
-        have hm : Fintype.card ι = 0 := by exact_mod_cast hm0
-        have hn : Fintype.card κ = 0 := by exact_mod_cast hn0
-        have hp0 : sampleMean (Sum.elim x y) = 0 :=
-          sampleMean_eq_zero_of_card_eq_zero _ (by rw [Fintype.card_sum, hm, hn])
-        have ha0 : sampleMean x = 0 := sampleMean_eq_zero_of_card_eq_zero _ hm
-        have hb0 : sampleMean y = 0 := by rw [← hab]; exact ha0
-        rw [hp0, ha0, hb0]
-        norm_num
-      · have hfactor : ((Fintype.card ι : ℝ) + Fintype.card κ) * sampleMean (Sum.elim x y)
-            = ((Fintype.card ι : ℝ) + Fintype.card κ) * sampleMean y := by
-          linear_combination hpool
-        have hp := mul_left_cancel₀ hsum hfactor
-        rw [hp, hab]
-        ring
+  · intro h
+    by_cases hsum : Fintype.card ι + Fintype.card κ = 0
+    · obtain ⟨hm, hn⟩ := Nat.add_eq_zero_iff.mp hsum
+      have hp0 : sampleMean (Sum.elim x y) = 0 :=
+        sampleMean_eq_zero_of_card_eq_zero _ (by rw [Fintype.card_sum, hsum])
+      have ha0 : sampleMean x = 0 := sampleMean_eq_zero_of_card_eq_zero _ hm
+      have hb0 : sampleMean y = 0 := sampleMean_eq_zero_of_card_eq_zero _ hn
+      rw [hp0, ha0, hb0]
+      norm_num
+    · have hsum' : (Fintype.card ι : ℝ) + Fintype.card κ ≠ 0 := by exact_mod_cast hsum
+      have hmul : ((Fintype.card ι : ℝ) - Fintype.card κ) * (sampleMean x - sampleMean y) = 0 := by
+        rcases h with hmn | hab
+        · rw [hmn, sub_self, zero_mul]
+        · rw [hab, sub_self, mul_zero]
+      have hdev : ((Fintype.card ι : ℝ) + Fintype.card κ) *
+          (sampleMean (Sum.elim x y) - (sampleMean x + sampleMean y) / 2) = 0 := by
+        linear_combination card_mul_sampleMean_sumElim x y + hmul / 2
+      exact sub_eq_zero.mp ((mul_eq_zero.mp hdev).resolve_left hsum')
 
 end MathlibExt.Probability.FiniteProbability

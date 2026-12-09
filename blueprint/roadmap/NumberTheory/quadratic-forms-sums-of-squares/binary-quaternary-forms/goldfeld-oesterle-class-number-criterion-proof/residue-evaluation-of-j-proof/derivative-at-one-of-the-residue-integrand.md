@@ -13,23 +13,6 @@ $$\psi_U'(1) = c_1 G(U, 1)(\log d + c_2) + c_1 G'(U, 1),$$
 
 where $G'(U, s)$ is the derivative in $s$.
 
-## Proof
-
-The derivative of $d^{s - 1}$ is $\log d \cdot d^{s - 1}$, which is $\log d$ at $s = 1$, and $\varphi(1) = c_1$,
-$\varphi'(1) = c_1 c_2$; the product rule gives the formula. $G(U, \cdot)$ is holomorphic at $1$ by
-[Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), and $\varphi = \gamma \Psi_1$ is holomorphic at $1$, $\Gamma$ being
-analytic there.
-
-## Depends on
-
-- [Fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), for $d$
-- [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $\gamma$, $\Psi$ and $G(U, s)$
-
-## Proof depends on
-
-- [Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md)
-- [Analyticity of the Gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/analytic-at-gamma.md)
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,

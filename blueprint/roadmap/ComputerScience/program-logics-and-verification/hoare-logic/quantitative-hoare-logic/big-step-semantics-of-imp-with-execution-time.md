@@ -16,11 +16,13 @@ The timed big-step relation $(c, s) \Rightarrow_p t$ says that running $c$ from 
 
 This language is not the [IMP of the operational-semantics pages](../../../programming-language-semantics/operational-semantics-of-imp/state.md). That IMP has natural-number variables and values, subtraction but no division, and the comparisons $=$ and $\le$. No correspondence between the two languages is stated here. The cost model also differs from the [counted semantics of bounded symbolic execution](../../../programming-language-semantics/bounded-symbolic-execution-for-imp/big-step-cost.md), which counts only entries into loop bodies.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No separate prerequisite pages: the language, its states and the evaluation of its expressions are defined above.
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only; no proof prerequisites.
 

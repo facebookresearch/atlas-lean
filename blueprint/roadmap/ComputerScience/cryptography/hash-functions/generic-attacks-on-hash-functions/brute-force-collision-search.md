@@ -6,7 +6,9 @@ Let $f : M \to T$ take values in a finite set $D$, and let $m_1, \dots, m_s$ be 
 
 Pigeonhole principle on the $s$ digests in a set of size less than $s$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Is Collision](../../security-games/collision-resistant-and-target-collision-resista/is-collision.md)
 

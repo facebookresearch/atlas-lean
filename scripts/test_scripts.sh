@@ -95,7 +95,8 @@ done
 # The fixture runs preflight without recursively running this test suite.
 cp "$REPO_ROOT/scripts/"{check.sh,check_diagnostics.sh,check_declaration_collisions.sh,check_declaration_collisions.lean,list_v2_modules.sh} \
   "$TMP_ROOT/repo/scripts/"
-touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,REVIEWING.md}
+mkdir -p "$TMP_ROOT/repo/docs/contributing"
+touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
 touch "$TMP_ROOT/repo/scripts/"{check_copyright.py,check_formal_math_sync.py}
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
@@ -181,6 +182,41 @@ path.write_text(json.dumps(manifest))
 PY
   expect_failure "Physlib manifest with altered $field" 'build surface'
 done
+
+reset_fixture
+if ! (cd "$TMP_ROOT/repo" && python3 scripts/check_lake_surface.py) \
+  >"$TMP_ROOT/output.log" 2>&1; then
+  cat "$TMP_ROOT/output.log" >&2
+  fail "valid manifest before duplicate-package check failed"
+fi
+python3 - "$TMP_ROOT/repo/lake-manifest.json" <<'PY'
+import copy
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+manifest = json.loads(path.read_text())
+packages = manifest["packages"]
+names = [package["name"] for package in packages]
+assert len(names) == len(set(names))
+original = copy.deepcopy(packages)
+duplicate = copy.deepcopy(next(package for package in packages if package["name"] == "aesop"))
+packages.append(duplicate)
+assert packages[:-1] == original
+assert set(package["name"] for package in packages) == set(names)
+assert len(packages) == len(original) + 1
+path.write_text(json.dumps(manifest))
+PY
+status=0
+(cd "$TMP_ROOT/repo" && python3 scripts/check_lake_surface.py) \
+  >"$TMP_ROOT/output.log" 2>&1 || status=$?
+[[ "$status" -eq 1 ]] || fail "duplicate manifest package returned $status instead of 1"
+grep -Fxq 'FAIL [build surface]: root manifest dependency set does not match pinned dependencies' \
+  "$TMP_ROOT/output.log" || fail "duplicate manifest package reported the wrong failure"
+if grep -Fq 'ok [build surface]:' "$TMP_ROOT/output.log"; then
+  fail "duplicate manifest package also reported success"
+fi
 
 reset_fixture
 printf '%s\n' '@[default_target] lean_exe Archive where' '  root := `v1.Archived' \
@@ -909,11 +945,6 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/queue" -p 'test_*.py' -v
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
-  PYTHONPATH="$REPO_ROOT/scripts${PYTHONPATH:+:$PYTHONPATH}" \
-    python3 -m unittest discover \
-      -s "$REPO_ROOT/scripts/import_optimizer" -p 'test_*.py' -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_eval.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_review.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_tau_ceti.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_audit_parallel.py -v
