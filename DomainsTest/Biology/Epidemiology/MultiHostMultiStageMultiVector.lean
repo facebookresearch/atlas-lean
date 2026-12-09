@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.MultiHostMultiStageMultiVector
+public import Domains.Biology.Epidemiology.MultiHostMultiStageMultiVector
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -16,11 +16,11 @@ import Mathlib.Tactic.NormNum
 /-!
 # Concrete multi-host, multi-stage, multi-vector reproduction numbers
 
-`DomainsTest.Biology.MultiHostMultiStageMultiVector.oneStage_R0_sq` checks positive
+`DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.oneStage_R0_sq` checks positive
 transmission and incubation with one host, one vector, and one infectious stage.
-`DomainsTest.Biology.MultiHostMultiStageMultiVector.twoStage_R0_sq` also checks nonzero
+`DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.twoStage_R0_sq` also checks nonzero
 progression into a second infectious stage.
-`DomainsTest.Biology.MultiHostMultiStageMultiVector.multiSpecies_R0_sq` checks distinct
+`DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.multiSpecies_R0_sq` checks distinct
 transmission rates with two hosts and two vectors and a nonsymmetric rank-one cycle matrix.
 All three derive concrete values from
 `WantedExt.Biology.MultiHostMultiStageMultiVectorWanted.R0_sq_eq_spectralRadius`.
@@ -28,7 +28,7 @@ All three derive concrete values from
 
 @[expose] public section
 
-namespace DomainsTest.Biology.MultiHostMultiStageMultiVector
+namespace DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector
 
 open Matrix WantedExt.Biology.MultiHostMultiStageMultiVectorWanted
 open scoped BigOperators
@@ -140,7 +140,7 @@ private theorem multiSpecies_radius :
   simp only [spectralRadius_eq_of_unital, hs, iSup_or, iSup_sup_eq]
   norm_num
 
-/-- `DomainsTest.Biology.MultiHostMultiStageMultiVector.oneStage_R0_sq` gives the
+/-- `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.oneStage_R0_sq` gives the
 squared reproduction number with positive transmission, incubation, and recovery. -/
 theorem oneStage_R0_sq :
     ∃ p : Params (Fin 1) (Fin 1) 1, p.IsAdmissible ∧
@@ -151,7 +151,7 @@ theorem oneStage_R0_sq :
   simp [spectralRadius_eq_of_unital, ← Algebra.algebraMap_eq_smul_one,
     spectrum.scalar_eq]
 
-/-- `DomainsTest.Biology.MultiHostMultiStageMultiVector.twoStage_R0_sq` gives the
+/-- `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.twoStage_R0_sq` gives the
 squared reproduction number with positive transmission, incubation, and progression. -/
 theorem twoStage_R0_sq :
     ∃ p : Params (Fin 1) (Fin 1) 2, p.IsAdmissible ∧
@@ -162,7 +162,7 @@ theorem twoStage_R0_sq :
   simp [spectralRadius_eq_of_unital, ← Algebra.algebraMap_eq_smul_one,
     spectrum.scalar_eq]
 
-/-- `DomainsTest.Biology.MultiHostMultiStageMultiVector.multiSpecies_R0_sq` gives the
+/-- `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.multiSpecies_R0_sq` gives the
 squared reproduction number for distinct transmission rates with two hosts and two vectors. -/
 theorem multiSpecies_R0_sq :
     ∃ p : Params (Fin 2) (Fin 2) 1, p.IsAdmissible ∧
@@ -173,4 +173,4 @@ theorem multiSpecies_R0_sq :
     multiSpecies_cycle, multiSpecies_radius]
   norm_num
 
-end DomainsTest.Biology.MultiHostMultiStageMultiVector
+end DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector
