@@ -2,7 +2,7 @@
 
 A Kružkov entropy solution is a bounded measurable function satisfying a one-parameter family of distributional entropy inequalities against all constant states $k \in \mathbb{R}$ and attaining its initial data in $L^1_{\mathrm{loc}}$.
 
-Let $n \ge 1$, let $T > 0$, let $F : \mathbb{R} \to \mathbb{R}^n$ be $C^1$ (or locally Lipschitz), and let $u_0 \in L^\infty(\mathbb{R}^n)$. A function $u \in L^\infty(\mathbb{R}^n \times (0, T))$ is a Kružkov entropy solution of $\partial_t u + \operatorname{div}_x F(u) = 0$ with initial data $u_0$ if:
+Let $n \ge 1$, let $T > 0$, let $F : \mathbb{R} \to \mathbb{R}^n$ be locally Lipschitz, and let $u_0 \in L^\infty(\mathbb{R}^n)$. A function $u \in L^\infty(\mathbb{R}^n \times (0, T))$ is a Kružkov entropy solution of $\partial_t u + \operatorname{div}_x F(u) = 0$ with initial data $u_0$ if:
 
 1. (**Kružkov entropy inequalities**) for every constant $k \in \mathbb{R}$ and every nonnegative test function $\varphi \in C_c^\infty(\mathbb{R}^n \times (0, T))$,
 
@@ -16,20 +16,11 @@ $$
 \lim_{\substack{t \to 0^+ \\ t \notin \mathcal{E}}} \int_{|x| \le R} |u(x, t) - u_0(x)|\,dx = 0.
 $$
 
-Taking $k = \pm \|u\|_{L^\infty}$ in (1) recovers both signs of the interior distributional conservation law on $\mathbb{R}^n \times (0, T)$.
+## Remarks
 
-## Expansion
-
-Statement prerequisites:
-
-- [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
-- [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
-
-Proof prerequisites:
-
-- [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
+The source's claims beyond the statement above. Kružkov assumes the fluxes are “continuously differentiable” (§2, p. 220) and says that the generalized solution “satisfies integral identity (1.6)” (immediately after Definition 1, (2.2), p. 220).
 
 ## Sources
 
-- [S. N. Kružkov, First order quasilinear equations in several independent variables, *Math. USSR-Sb.* 10 (1970), 217–243](https://doi.org/10.1070/SM1970v010n02ABEH002156), Section 2, Definition 1, pp. 222–223.
+- [S. N. Kružkov, First order quasilinear equations in several independent variables, *Math. USSR-Sb.* 10 (1970), 217–243](https://doi.org/10.1070/SM1970v010n02ABEH002156), Section 2, Definition 1, (2.1)–(2.2), p. 220.
 - [C. M. Dafermos, *Hyperbolic Conservation Laws in Continuum Physics*, 4th ed., Springer, 2016](https://doi.org/10.1007/978-3-662-49451-6), Section 6.2, pp. 151–153.
