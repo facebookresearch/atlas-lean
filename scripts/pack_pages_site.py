@@ -441,8 +441,9 @@ def bundle_errors(site: Path, out: Path, folder: str, pages: list[str], expected
     """What is wrong with the stored pages of *folder*, *pages* in the order of their paths: each small page must be the
     one `pack` writes for the place it names, with the length and the trailer of the page's member, that place must be
     where `pack` puts the page, after the folder's page before it, and the member there must be exactly the one `pack`
-    writes, of the page with its links to the catalog naming its stored copy (pages_links); each bundle must end with
-    its last member. Adds the small pages and the bundles to *expected*."""
+    writes, of the page with its links to the catalog naming its stored copy (pages_links), and inflate to that page as
+    rewritten, not to the site's page; each bundle must end with its last member. Adds the small pages and the bundles
+    to *expected*."""
     errors: list[str] = []
     number, at, data = 0, 0, None
     sizes: dict[str, int] = {}
@@ -477,6 +478,8 @@ def bundle_errors(site: Path, out: Path, folder: str, pages: list[str], expected
         if member != stored:
             errors.append(f"{path}: does not come back from {posixpath.join(folder, name)} at {start}, {size} bytes, "
                           "as the member pack writes")
+        # The member must inflate to the page as the copy publishes it, its links to the catalog naming the catalog's
+        # stored copy (content, from pages_links), not to the site's page as built.
         try:
             inflated, why = gzip.decompress(member), ""
         except (OSError, EOFError, zlib.error) as error:
