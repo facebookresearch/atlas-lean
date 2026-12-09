@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.FisherDecomposition
-public import WantedExt.Biology.ExpectedAdditiveFractionWanted
+public import Domains.Biology.StatisticalGenetics.ExpectedAdditiveFraction
 
 /-! # Additive-by-additive epistasis and allele frequency -/
 

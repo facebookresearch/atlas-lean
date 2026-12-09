@@ -36,7 +36,6 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLuc
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceProperties
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUPseudoprimeCandidatesJacobiSym
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUTwoMulDivIsLucasPseudoprimeOfQEqOneOrNegOne
-public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsEulerLucasPseudoprimeOfIsStrongLucasPseudoprime
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
