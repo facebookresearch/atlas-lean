@@ -1,0 +1,108 @@
+{
+  "source_scope": "General coefficient linearity and algebra pullback of framed square-zero extensions",
+  "source_origin": "General MathlibExt APIs for coefficients and algebra pullback",
+  "source_credit": "Derived here using native Mathlib algebra, module and ideal APIs",
+  "client_origin": "Integral coefficient semantic regressions in MathlibExtTest",
+  "actual_public_parent": {
+    "PR": 29213,
+    "head": "2a5f2ebad9ce1bb52ec16a52e6020a7cf4b225a4",
+    "branch": "codex/framed-square-zero-coefficient-pushout-20261209"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackRing.lean",
+      "sha256": "66325281ec7c4f5876d9abfaa61ebb6cae49fb85788d875503d535f6d89c2659",
+      "bytes": 11882,
+      "lines": 259,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackKernel.lean",
+      "sha256": "5332ec8a89d86515cf99416c702a5d2e864b6477b5a2e06a71b3931c382adf33",
+      "bytes": 7173,
+      "lines": 144,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHom.lean",
+      "sha256": "6788c13cf94e35e00789f8260f59a2fc8b74264251f1d3690a093c101f21aa70",
+      "bytes": 10581,
+      "lines": 249,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHomComposition.lean",
+      "sha256": "f1cd08445e3d5318a22be3edd396f81d1e50f453e9a71250f8495382ff4d0786",
+      "bytes": 5254,
+      "lines": 142,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Pullback.lean",
+      "sha256": "ca9d133d7dda1d3ccd02b5aa5bc3d06ddab56969a311e63835c47fe2dbdeb566",
+      "bytes": 4219,
+      "lines": 96,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackUniversal.lean",
+      "sha256": "aa34dec3600d1f1477d39d070d644b4b4873d83902f2720f09ff66b850c5064d",
+      "bytes": 17067,
+      "lines": 346,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackNaturality.lean",
+      "sha256": "3a741459cee5e0d52bdba8528c40866b9057fb94c6d4b6dcc93a269337cc3d6e",
+      "bytes": 13780,
+      "lines": 320,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/CoefficientDiagonal.lean",
+      "sha256": "ac90220ce4379d832ba0a5177bd5d69c46a59447ee10fa1f1a53c3c8b9c17e8b",
+      "bytes": 7295,
+      "lines": 158,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/CoefficientAdditivity.lean",
+      "sha256": "e28489dc7d0bc5095bad5eda65ad906a4ddc2ae0552bc126a8ba41e04482e30b",
+      "bytes": 9680,
+      "lines": 201,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Scalar.lean",
+      "sha256": "e8d982588fafec7af33f8f828d342633dd732e2df4d6e69fff53f6da153ca127",
+      "bytes": 5300,
+      "lines": 134,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/LinearCoefficients.lean",
+      "sha256": "7ab24c0fc38d17f8aea0eb389e694ffa5849efa15cceba84bad48770ae704e59",
+      "bytes": 5421,
+      "lines": 135,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/ScalarValues.lean",
+      "sha256": "e6ab3bdfb97cf2088fc906601d2bea738e9f9a2809d0b8803bfb08b793968d97",
+      "bytes": 3761,
+      "lines": 85,
+      "role": "client"
+    }
+  ],
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "UNPERFORMED: compilation of the eleven new producers and one new client is pending",
+  "compiled_acceptance": false,
+  "native_validation": {
+    "new_producers": 11,
+    "new_clients": 1,
+    "Lean_lines": 2269,
+    "status": "pending",
+    "GitHub_CI": "pending"
+  }
+}
