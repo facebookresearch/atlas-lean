@@ -456,7 +456,6 @@ class BlueprintWorkflowTests(unittest.TestCase):
         checkout = self.step("Check out project")
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
         self.assertIn("!/v1/", checkout["with"]["sparse-checkout"])
-        self.assertIn("!/Atlas/", checkout["with"]["sparse-checkout"])
         self.assertNotIn("secrets.", self.text)
 
     def test_current_build_and_dump_fail_closed(self):
@@ -808,7 +807,6 @@ elif "/compare/" in path:
         checkout = next(step for step in mathlib["steps"] if step.get("name") == "Check out project")
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
         self.assertIn("!/v1/", checkout["with"]["sparse-checkout"])
-        self.assertIn("!/Atlas/", checkout["with"]["sparse-checkout"])
         # The layer's job sets up Lean, restores CI's builds, builds what they lack and makes the v2 extraction with
         # the wiki job's own steps, so that `bridge` checks the layer against the extraction the site uses. It
         # downloads nothing from the wiki job, which no longer runs the layer's dump.
@@ -1332,7 +1330,6 @@ elif "/compare/" in path:
         # The base commit too, which the pages script would otherwise fetch on a PR to judge the move record against.
         self.assertEqual(checkout["fetch-depth"], "2")
         self.assertIn("!/v1/", checkout["sparse-checkout"])
-        self.assertIn("!/Atlas/", checkout["sparse-checkout"])
         fetched = {(s["with"]["name"], s["with"]["path"]) for s in pages["steps"] if "download-artifact@" in s.get("uses", "")}
         self.assertEqual(fetched, {("blueprint-site", "site"), ("mathlib-graph", "mathlib-graph")})
         self.assertIn("python -m unittest scripts.test_build_mathlib_pages", steps["Test the Mathlib pages script"]["run"])
@@ -1759,7 +1756,7 @@ class MoveLedgerGateTests(unittest.TestCase):
                          names.index("Check the declarations and dependencies") + 1)
         checkout = self.job["steps"][0]
         self.assertEqual(checkout["with"]["fetch-depth"], "2")
-        self.assertEqual(checkout["with"]["sparse-checkout"].split(), ["/*", "!/v1/", "!/Atlas/"])
+        self.assertEqual(checkout["with"]["sparse-checkout"].split(), ["/*", "!/v1/"])
         # Required: no condition and no tolerated failure.
         self.assertNotIn("if", self.gate)
         self.assertNotIn("continue-on-error", self.gate)
