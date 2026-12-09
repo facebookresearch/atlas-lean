@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.SignCompatibleInternalCycle
+import Domains.Biology.Dynamics.SignCompatibleInternalCycle
 
 /-!
 # Tests for loops scaling and sign-vector invariance
@@ -20,7 +20,7 @@ disjuncts (matching signs at `0` and `1`, a zero sign at `2`). Both cases of
 `w = ![3, 5, 7]` in both directions.
 -/
 
-namespace DomainsTest.Biology.SignCompatibleInternalCycle
+namespace DomainsTest.Biology.Dynamics.SignCompatibleInternalCycle
 
 open Matrix
 open WantedExt.Biology.LooplessFluxWanted (ContainsLoop)
@@ -107,4 +107,4 @@ example : ContainsLoop A w :=
 example : ContainsLoop A v :=
   ((containsLoop_smul_and_sign_invariance A v).2 w hsigns).mpr ⟨x, hx0, hAx, hsign_w⟩
 
-end DomainsTest.Biology.SignCompatibleInternalCycle
+end DomainsTest.Biology.Dynamics.SignCompatibleInternalCycle
