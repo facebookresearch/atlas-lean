@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.LDResidualGRM
+import Domains.Biology.StatisticalGenetics.LDResidualGRM
 
 /-!
 # Tests for `WantedExt.Biology.LDResidualGRMWanted.ldResidual_orthogonal`
@@ -197,5 +197,10 @@ private theorem testvec_ne_zero : predecessorMatrix Xtest Ptest 1 *ᵥ (fun _ =>
   have h0 := congrFun hcon 0
   simp only [Pi.zero_apply] at h0
   norm_num [a] at h0
+
+/-- When the total residual variance is zero, the LD-residual GRM is the zero matrix. -/
+example {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ) (P : Fin M → Finset (Fin M))
+    (h : totalResidualVariance X P = 0) : ldResidualGRM X P = 0 := by
+  simp [ldResidualGRM, h]
 
 end DomainsTest.Biology.LDResidualGRM
