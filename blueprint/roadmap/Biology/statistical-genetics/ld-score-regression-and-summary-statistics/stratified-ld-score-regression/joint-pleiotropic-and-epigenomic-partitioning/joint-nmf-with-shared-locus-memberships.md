@@ -14,7 +14,7 @@ with alignment penalty $\lambda(u, v) = \big(-\log_{10} p_{\mathrm{corr}}(u, v)\
 ## Depends on
 
 - [Objective of nonnegative matrix factorization](../../../../../ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/objective.md): the two squared-Frobenius data-fit terms
-- [Reconstruction matrix in nonnegative matrix factorization](../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md): the products $W H_{\mathrm{trait}}$ and $W H_{\mathrm{tissue}}$
+- [Reconstruction matrix in nonnegative matrix factorization](../../../../cancer-genomics/somatic-mutation-detection-and-signatures/mutational-signatures-and-bayesian-nmf/recon.md): the products $W H_{\mathrm{trait}}$ and $W H_{\mathrm{tissue}}$
 - [Posterior inclusion probability](../../../bayesian-fine-mapping-and-colocalization/pip.md): the fine-mapping PIPs that fill $V_{\mathrm{trait}}$
 
 ## Expansion
