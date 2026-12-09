@@ -4597,6 +4597,7 @@
   "CSLibExt/Computability/Complexity/DensestKSubgraph/Defs": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination", "title": "Densest k-subgraph"},
   "CSLibExt/Computability/Complexity/EncodingConverters": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Conversions between bit-string encodings"},
   "CSLibExt/Computability/Complexity/FramedCNF": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Conversions between bit-string encodings"},
+  "CSLibExt/Computability/Complexity/FiniteAlphabetTM2": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Time-bounded computation by multi-stack machines"},
   "CSLibExt/Computability/Complexity/Host": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Simulating component machines in a host machine"},
   "CSLibExt/Computability/Complexity/Karp/BinPacking": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Bin packing"},
   "CSLibExt/Computability/Complexity/Karp/BinaryCspEmit": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Binary constraint satisfaction"},

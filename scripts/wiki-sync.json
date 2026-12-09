@@ -36000,6 +36000,7 @@
 "Cslib.Complexity.DenseSAT.isPolyTime_check": "47e4da14c28416dd",
 "Cslib.Complexity.DenseSAT.length_le_of_mem_decodeAux": "4cb8c281b17f1d29",
 "Cslib.Complexity.DenseSAT.sat_iff_check": "1cc7cd4b3a6b016d",
+"Cslib.Complexity.FiniteAlphabetTM2ComputableInPolyTime": "9a5cc935e8d03594",
 "Cslib.Complexity.FoolingSet.IsFooling": "c1e21e5b4325be2a",
 "Cslib.Complexity.FoolingSet.IsFooling.eq_of_mem_rect": "53e7b3a42e698679",
 "Cslib.Complexity.FoolingSet.RectMono": "17eb4394fd781099",
