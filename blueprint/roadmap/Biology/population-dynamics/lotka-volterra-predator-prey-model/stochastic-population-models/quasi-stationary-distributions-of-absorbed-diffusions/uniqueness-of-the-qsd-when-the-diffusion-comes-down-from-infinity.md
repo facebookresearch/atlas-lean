@@ -14,13 +14,13 @@ $$\lim_{t\to\infty}e^{(r_1-\varepsilon)t}\Big|\mathbb{E}^\mu\big[f(Z_t)\mid t<T_
 
 This applies to stochastic Lotka–Volterra competition $dZ^i=Z^i(r_i-\sum_jc_{ij}Z^j)\,dt+\sqrt{\gamma_iZ^i}\,dW^i$ with $c_{ij}>0$, and to weakly cooperative systems where the off-diagonal $-c_{ij}$ are positive but small relative to $c_{ii}$.
 
-## Depends on
-
-- [Existence and sharp exponential convergence to a QSD of multidimensional absorbed diffusions](existence-and-sharp-exponential-convergence-to-a-qsd-of-multidimensional-absorbed-diffusions.md)
-
 ## Expansion
 
 Strong dissipativity at infinity gives, for every $\lambda>0$, a box $B^+_{R(\lambda)}$ such that, uniformly over starting points outside it, the time to enter that box or reach $\Gamma$ has a finite exponential moment of order $\lambda$; the box may grow with $\lambda$. Hence the mass of any initial law, however heavy-tailed, is transported into a compact region before conditioning matters, and the compact-support convergence of the existence theorem extends to all initial laws. Any QSD is then a fixed point attracted to $\mu_1$, so it equals $\mu_1$.
+
+Statement prerequisites:
+
+- [Existence and sharp exponential convergence to a QSD of multidimensional absorbed diffusions](existence-and-sharp-exponential-convergence-to-a-qsd-of-multidimensional-absorbed-diffusions.md)
 
 ## Sources
 
