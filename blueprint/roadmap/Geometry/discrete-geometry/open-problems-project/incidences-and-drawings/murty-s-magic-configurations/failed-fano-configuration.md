@@ -4,8 +4,8 @@ In the real affine plane, a **failed Fano configuration** is the image of the ex
 
 ## Depends on
 
-- [Projectivity and projective linear group](../../../affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
-- [Projective completion of an affine plane](../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
+- [Projectivity and projective linear group](../../../../affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
+- [Projective completion of an affine plane](../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
 - [Weights for the seven-point magic configuration](weights-for-the-seven-point-magic-configuration.md), for its representative point set.
 
 ## Sources

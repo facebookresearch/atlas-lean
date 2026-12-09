@@ -11,13 +11,13 @@ The alternatives classify the underlying point sets, not their weight assignment
 ## Depends on
 
 - [Magic configurations of weighted planar points](magic-configurations-of-weighted-planar-points.md)
-- [Sets with no three collinear points](../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md)
+- [Sets with no three collinear points](../../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md)
 - [Failed Fano configuration](failed-fano-configuration.md)
 
 ## Proof depends on
 
-- [Ordinary-point partition of a magic configuration](ordinary-point-partition-of-magic-configurations.md): outside the case of $n-1$ collinear points, partition the points into those on ordinary lines and the rest. If there are no remaining points, every line determined by the set is ordinary.
-- [Failed Fano classification from the ordinary-line partition](classification-from-ordinary-line-partition.md): when both parts are nonempty, Theorem 2 applies to the partition.
+- [Ordinary-point partition of a magic configuration](ordinary-line-reduction/ordinary-point-partition-of-magic-configurations.md): outside the case of $n-1$ collinear points, partition the points into those on ordinary lines and the rest. If there are no remaining points, every line determined by the set is ordinary.
+- [Failed Fano classification from the ordinary-line partition](ordinary-line-reduction/classification-from-ordinary-line-partition.md): when both parts are nonempty, Theorem 2 applies to the partition.
 
 ## Sources
 
