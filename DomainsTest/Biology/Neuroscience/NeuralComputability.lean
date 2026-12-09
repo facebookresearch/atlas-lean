@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.NeuralComputability
+import Domains.Biology.Neuroscience.NeuralComputability
 
 /-!
 # Tests for neural computability and Boltzmann membrane potentials
