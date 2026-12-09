@@ -10,10 +10,7 @@ $$
 P(f) = \bigl\{m \in \mathbb{Z}_{\ge 1} : \exists x \in I,\; f^m(x) = x \text{ and } f^k(x) \ne x \text{ for } 1 \le k < m\bigr\}.
 $$
 
-If $m \in P(f)$ and $m \succ_S n$, then $n \in P(f)$. In particular:
-
-1. Taking $m = 3$ recovers the period-forcing part of the Li–Yorke theorem ($3 \in P(f) \implies P(f) = \mathbb{Z}_{\ge 1}$).
-2. If $P(f)$ is finite and nonempty (nonemptiness is automatic when $I$ is compact), then $P(f) = \{1, 2, 4, \dots, 2^k\}$ for some integer $k \ge 0$.
+If $m \in P(f)$ and $m \succ_S n$, then $n \in P(f)$.
 
 No differentiability, monotonicity, or invertibility of $f$ is required.
 
