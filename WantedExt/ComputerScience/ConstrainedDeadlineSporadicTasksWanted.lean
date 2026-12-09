@@ -98,37 +98,12 @@ def DeadlineMonotonic {n : ℕ} (tasks : Fin n → Task)
   IsFixedPriority (Fin n) ℕ rule ∧ Function.Injective (fun i => rule i 0) ∧
     ∀ i j, (tasks i).D < (tasks j).D → rule i 0 < rule j 0
 
-/-- **Constrained-deadline sporadic tasks.** The class consists exactly of triples
-`τ = (C, T, D)` with `C ≥ 0`, `T > 0`, `D > 0` and `D ≤ T`.
-For a finite family, jobs are indexed by `k : ℕ`, with nonnegative real releases;
-`Admissible` means consecutive releases differ by at least `T`, work lies in `[0, C]`,
-and the absolute deadline is release plus `D`. Deadlines are requirements, not
-assumptions that a schedule meets them. Jobs are independent and ready at release.
+/-- **Task parameter triples with constrained deadlines.** Let $C$ be a nonnegative execution-time
+bound, $T$ a positive minimum inter-arrival time, and $D$ a positive relative deadline, all real.
+A task with these parameters belongs to the set exactly when $D \le T$.
 
-`ImplicitDeadline` means `D = T`; `Periodic` means release gaps equal `T`.
-`ofPeriodicTask` and `periodicJobs` use the integer parameters, releases and deadlines
-of the Liu–Layland model underlying `Cslib.Scheduling.RealTime.Feasible`.
-
-Executions are measurable, preemptible assignments of one unit-speed processor.
-`FixedPriority` reuses `IsFixedPriority`, requires distinct task priorities, and runs
-an active job of least numerical priority at each time, idling only if none is active.
-Jobs remain active after missed deadlines; jobs of one task may tie.
-Service is Lebesgue measure of execution before the queried time.
-`jobResponseTime` is the first completion time minus release, or infinity if the
-required service is never attained; zero-work jobs have response time zero.
-`worstCaseResponseTime` is the extended nonnegative supremum over all admissible
-release sequences, work requirements and fixed-priority executions.
-`Schedulable` means every such supremum is at most its relative deadline.
-`DeadlineMonotonic` gives strictly higher priority to strictly shorter deadlines,
-with equal deadlines ordered arbitrarily into distinct priorities.
-
-Sources: N. Audsley, A. Burns, M. Richardson, K. Tindell and A. J. Wellings,
-"Applying new scheduling theory to static priority pre-emptive scheduling",
-Software Engineering Journal 8(5), 1993, Section 2 and Section 3 glossary,
-https://www.math.unipd.it/~tullio/RTS/2009/ABRTW-1993.pdf;
-R. I. Davis and A. Burns, "A survey of hard real-time scheduling for multiprocessor
-systems", ACM Computing Surveys 43(4), article 35, 2011, Section 2.2,
-https://www-users.york.ac.uk/~rd17/papers/MPSurveyv4.9.pdf. -/
+Source: R. I. Davis and A. Burns, “A survey of hard real-time scheduling for multiprocessor
+systems”, §2.2, https://www-users.york.ac.uk/~rd17/papers/MPSurveyv4.9.pdf. -/
 public def_wanted constrainedDeadlineSporadicTasks :
   { S : Set Task // ∀ τ, τ ∈ S ↔ τ.D ≤ τ.T }
 
