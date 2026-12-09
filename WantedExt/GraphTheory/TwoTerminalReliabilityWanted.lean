@@ -18,7 +18,10 @@ public import MathlibExt.Probability.Percolation.LabelledBondPercolation
 `BondGraph.twoPoint` gives the connection probability for the finite bond graphs here. Series
 and parallel composition use disjoint sums of labels, even when two labels have the same ends.
 For simple graphs, each edge carries one label. The remaining statements characterize bridges
-and compare connection probabilities at vertices of degree two.
+and compare connection probabilities at vertices of degree two. The upper bound excludes the
+source itself: its length-zero path survives every configuration, so `R(s,s) = 1`. The strict
+maximum comparison assumes that `t` is reachable from `s`; otherwise the two neighbors of `s`
+are also disconnected from `t`, and all three connection probabilities are zero.
 
 Source: E. D. Kim, A. Sabharwal, A. R. Vetta and M. Blanchette (2010), Theorems 1–2 and
 Appendix, Facts 1–2, doi:10.1186/1748-7188-5-34.
@@ -74,11 +77,11 @@ theorem_wanted cutEdge_iff_reliability {V : Type*} [Fintype V] [DecidableEq V]
       ∀ s t : V, B.twoPoint p s v ≤ B.twoPoint p s u → B.twoPoint p t u < B.twoPoint p t v →
         B.twoPoint p s t = B.twoPoint p s u * (p : ℝ) * B.twoPoint p v t
 
-/-- **Degree-two upper bound.** In a finite simple graph, assume `s` has exactly the two
-distinct neighbors `u,v` and `0 < p < 1`. For any `t ≠ s`, the two-point probability from
-`s` to `t` is strictly less than `2*p - p^2`.
-Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(i), doi:10.1186/1748-7188-5-34;
-the statement excludes `t = s`, whose connection probability is one. -/
+/-- **Degree-two upper bound.**
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(i), doi:10.1186/1748-7188-5-34.
+
+In a finite simple graph, assume `s` has exactly the two distinct neighbors `u,v` and `0 < p < 1`.
+For any `t ≠ s`, the two-point probability from `s` to `t` is strictly less than `2*p - p^2`. -/
 theorem_wanted reliability_lt_two_mul_sub_sq {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) (t : V) (ht : t ≠ s) :
@@ -106,10 +109,10 @@ theorem_wanted reliability_lt_neighbor {V : Type*} [Finite V] (G : SimpleGraph V
     B.twoPoint p s t < B.twoPoint p s u
 
 /-- **Strict maximum for a reachable target.** In a finite simple graph, suppose `0 < p < 1`,
-`s` has exactly the two distinct neighbors `u,v`, and `t` is distinct from `s,u,v` and reachable
-from `s`. Then `R(s,t) < max (R(u,t)) (R(v,t))` for the graph's two-point probability `R`.
-Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(iii), doi:10.1186/1748-7188-5-34;
-the strict inequality requires the same-component hypothesis. -/
+`s` has exactly the two distinct neighbors `u,v`, and `t` is distinct from `s,u,v`. Here `t` is
+assumed reachable from `s`. Then `R(s,t) < max (R(u,t)) (R(v,t))` for the graph's two-point
+probability `R`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(iii), doi:10.1186/1748-7188-5-34. -/
 theorem_wanted reliability_lt_max_neighbors {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) (t : V) (hts : t ≠ s)
