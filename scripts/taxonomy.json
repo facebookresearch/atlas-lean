@@ -3206,6 +3206,7 @@
   "CSLibExt/Algorithms/Lean/Geometry/MinkowskiConvexPolygons": {"to": "ComputerScience/computational-geometry", "title": "Minkowski sums"},
   "CSLibExt/Algorithms/Lean/Geometry/MonotonePolygons": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "CSLibExt/Algorithms/Lean/Geometry/OrientationDegree": {"to": "ComputerScience/computational-geometry", "title": "Line segment intersection reporting"},
+  "CSLibExt/Algorithms/Lean/Geometry/PlanarConvexHullShared": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "CSLibExt/Algorithms/Lean/Geometry/PointLineDuality": {"to": "ComputerScience/computational-geometry", "title": "Arrangements and duality"},
   "CSLibExt/Algorithms/Lean/Geometry/PolygonTriangulation": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
   "CSLibExt/Algorithms/Lean/Geometry/PrefixMinimumExpectation": {"to": "ComputerScience/computational-geometry", "title": "Randomized incremental construction"},
