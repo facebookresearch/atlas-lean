@@ -8,6 +8,8 @@
 - [Morse function](is-morse-function.md)
 - [Morse lemma](morse-lemma.md)
 - [Existence of Morse functions](morse-function-exists.md)
+- [Deforming sublevels across a regular band](regular-sublevel-bands.md)
+- [Relative homology at a single Morse critical point](one-critical-point-and-relative-homology.md)
 - [Alternating partial sum](alternating-partial-sum.md)
 - [Morse inequalities](morse-inequality.md)
 - [Weak Morse inequalities](weak-morse-inequality.md)
