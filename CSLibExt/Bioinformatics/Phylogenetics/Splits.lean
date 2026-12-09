@@ -870,10 +870,23 @@ theorem rfDist_congr {a : X} {T₁ T₂ T' : UnrootedBinaryTree X} (h : T₁.Iso
     rfDist a T₁ T' = rfDist a T₂ T' := by
   rw [rfDist, rfDist, clusterSet_eq_of_iso h a]
 
-/-- **Maximum of the Robinson–Foulds distance**: on `n ≥ 3` taxa it is at most `2 (n - 3)`, the
-number of nontrivial splits of two binary trees (Robinson & Foulds 1981). -/
-theorem rfDist_le (a : X) (hn : 3 ≤ Fintype.card X) (T T' : UnrootedBinaryTree X) :
-    rfDist a T T' ≤ 2 * (Fintype.card X - 3) := by
+-- The set of all taxa but `a` and the singletons are clusters, seen from `a`, of every unrooted
+-- binary tree.
+theorem insert_image_singleton_subset_clusterSet (U : UnrootedBinaryTree X) (a : X) :
+    insert (Finset.univ.erase a) ((Finset.univ.erase a).image ({·})) ⊆ clusterSet U a := by
+  intro C hC
+  have hH := isBinaryHierarchy_clusterSet U a
+  rw [Finset.mem_insert, Finset.mem_image] at hC
+  rcases hC with rfl | ⟨x, hx, rfl⟩
+  · exact hH.1
+  · exact hH.2.2.1 x hx
+
+-- On `n ≥ 3` taxa, an unrooted binary tree has `n - 3` clusters seen from `a` other than the set of
+-- all taxa but `a` and the singletons: the clusters of its internal edges.
+theorem card_clusterSet_sdiff_add_three (a : X) (hn : 3 ≤ Fintype.card X)
+    (U : UnrootedBinaryTree X) :
+    (clusterSet U a \ insert (Finset.univ.erase a) ((Finset.univ.erase a).image ({·}))).card + 3 =
+      Fintype.card X := by
   set S : Finset X := Finset.univ.erase a with hSdef
   have hS : S.card = Fintype.card X - 1 := by
     rw [hSdef, Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ]
@@ -887,21 +900,24 @@ theorem rfDist_le (a : X) (hn : 3 ≤ Fintype.card X) (T T' : UnrootedBinaryTree
       have := congrArg Finset.card hx
       rw [Finset.card_singleton, hS] at this
       omega
-  have hsub : ∀ U : UnrootedBinaryTree X, G ⊆ clusterSet U a := by
-    intro U C hC
-    have hH := isBinaryHierarchy_clusterSet U a
-    rw [hG, Finset.mem_insert, Finset.mem_image] at hC
-    rcases hC with rfl | ⟨x, hx, rfl⟩
-    · exact hH.1
-    · exact hH.2.2.1 x hx
-  have hcard : ∀ U : UnrootedBinaryTree X, (clusterSet U a \ G).card + 3 = Fintype.card X := by
-    intro U
-    have h1 := IsBinaryHierarchy.card_add_one (isBinaryHierarchy_clusterSet U a)
-    rw [Finset.card_sdiff_of_subset (hsub U), hGcard]
-    have h2 := Finset.card_le_card (hsub U)
-    rw [hGcard] at h2
-    rw [hS] at h1
-    omega
+  have hsub : G ⊆ clusterSet U a := insert_image_singleton_subset_clusterSet U a
+  have h1 := IsBinaryHierarchy.card_add_one (isBinaryHierarchy_clusterSet U a)
+  rw [Finset.card_sdiff_of_subset hsub, hGcard]
+  have h2 := Finset.card_le_card hsub
+  rw [hGcard] at h2
+  rw [hS] at h1
+  omega
+
+/-- **Maximum of the Robinson–Foulds distance**: on `n ≥ 3` taxa it is at most `2 (n - 3)`, the
+number of nontrivial splits of two binary trees (Robinson & Foulds 1981). -/
+theorem rfDist_le (a : X) (hn : 3 ≤ Fintype.card X) (T T' : UnrootedBinaryTree X) :
+    rfDist a T T' ≤ 2 * (Fintype.card X - 3) := by
+  set G : Finset (Finset X) := insert (Finset.univ.erase a) ((Finset.univ.erase a).image ({·}))
+    with hG
+  have hsub : ∀ U : UnrootedBinaryTree X, G ⊆ clusterSet U a := fun U =>
+    insert_image_singleton_subset_clusterSet U a
+  have hcard : ∀ U : UnrootedBinaryTree X, (clusterSet U a \ G).card + 3 = Fintype.card X :=
+    card_clusterSet_sdiff_add_three a hn
   have hss : clusterSet T a ∆ clusterSet T' a ⊆ (clusterSet T a \ G) ∪ (clusterSet T' a \ G) := by
     intro C hC
     rw [Finset.mem_symmDiff] at hC
