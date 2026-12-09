@@ -1,25 +1,23 @@
 # Exact cycle–clique Ramsey formula outside (3,3)
 
-Let $R(C_m,K_n)$ be the infimum of the natural numbers $N$ such that every simple graph on $N$ labelled vertices either contains a non-induced $C_m$ or has a non-induced $K_n$ in its complement. For all integers $m\ge n\ge3$ with $(m,n)\ne(3,3)$,
+Let $R(C_m,K_n)$ be the infimum of the natural numbers $N$ such that every simple graph on $N$ labelled vertices either contains a non-induced $C_m$ or has a non-induced $K_n$ in its complement. This is the statement that for all integers $m\ge n\ge3$ with $(m,n)\ne(3,3)$,
 
 $$
 R(C_m,K_n)=(m-1)(n-1)+1.
 $$
 
-The comparator also gives the separate classical diagonal value $R(C_3,K_3)=6$.
+The statement also includes the classical value $R(C_3,K_3)=6$.
+
+Erdős, Faudree, Rousseau and Schelp conjectured, as stated in Conjecture 1 of D. West's REGS problem page "Cycle-complete Ramsey numbers" (REGS 2011), that "$R(C_m,K_n)=(m-1)(n-1)+1$ when $m\ge n\ge3$, where $C_m$ is the $m$-vertex cycle, except for the case $(m,n)=(3,3)$." A proof has been claimed in an OpenAI preprint, "Cycle–clique Ramsey numbers" (25 September 2026, Theorem 1.1).
 
 ## Depends on
 
 - [Two-graph Ramsey number](graph-pair-ramsey.md)
 - Cycle and clique containment by injective adjacency-preserving maps.
 
-## Proof outline
-
-Give lower and upper estimates separately (with the source's order $m\ge n$), bridge the natural infimum to the finite Ramsey value and its integer coercion, and connect the exceptional triangle–triangle statement to the existing graph API.
-
-- General cycle–clique upper bound and sharp lower witnesses, with the exceptional classical triangle case recorded separately.
-
 ## Sources
 
 - [Comparator statement: `OAI.CycleClique.thm_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CycleCliqueRamsey.lean#L23-L28)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/189.md)
+- D. West, *Cycle-complete Ramsey numbers*, REGS problem page (presented by D. Cranston, REGS 2011), Conjecture 1, attributed there to P. Erdős, R. J. Faudree, C. C. Rousseau and R. H. Schelp, "On cycle-complete graph Ramsey numbers", *J. Graph Theory* 2 (1978), no. 1, 53–64, [page](https://dwest.web.illinois.edu/regs/cyccliq.html).
+- OpenAI, *Cycle–clique Ramsey numbers* (25 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/main/preprints/Cycle-clique-Ramsey-numbers-September-25-2026/Cycle-clique-Ramsey-numbers-September-25-2026.pdf). The source is a preprint; no published version is listed.
