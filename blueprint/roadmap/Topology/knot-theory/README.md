@@ -1,4 +1,4 @@
-# Knots
+# Knot Theory
 
 ## Mathematical overview
 
