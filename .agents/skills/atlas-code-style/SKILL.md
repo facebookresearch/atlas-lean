@@ -1,6 +1,6 @@
 ---
 name: atlas-code-style
-description: Read before writing or reviewing Lean, scripts or Markdown in ATLAS. It points to the one code style guide, docs/contributing/code-style.md, which also says how to keep the repository clean.
+description: Read before writing or reviewing Lean, scripts or Markdown in ATLAS.
 ---
 
 # Code style
