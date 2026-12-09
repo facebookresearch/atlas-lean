@@ -4311,6 +4311,7 @@
 "CSLibExt.MachineLearning.GeneralizationBounds.compressionValidationRisk": "8d3ee4f5ceef9d3e",
 "CSLibExt.MachineLearning.GeneralizationBounds.empiricalRisk": "02de457d9c5fc913",
 "CSLibExt.MachineLearning.GeneralizationBounds.empiricalRisk_eq_inv_mul_sum": "c230754ccf271cbf",
+"CSLibExt.MachineLearning.GeneralizationBounds.empiricalRisk_squaredLoss_sub_eq_quadraticProcess_add_multiplierProcess": "c54a26fac5b1a545",
 "CSLibExt.MachineLearning.GeneralizationBounds.estimationError": "73ae661150804da2",
 "CSLibExt.MachineLearning.GeneralizationBounds.feldmanVondrak_highProbability_generalization": "9d03983aa4c60905",
 "CSLibExt.MachineLearning.GeneralizationBounds.indexMeasure": "9ee3724d5a99f376",
