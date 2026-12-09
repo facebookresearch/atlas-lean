@@ -2,6 +2,6 @@
 
 - [Stresses in an elastic half-space](stresses-in-an-elastic-half-space.md)
 
-- [Global uniqueness of smooth isotropic Lamé moduli](uniqueness-of-smooth-isotropic-lame-moduli.md)
+- [Global uniqueness of smooth isotropic Lamé moduli, as a statement](uniqueness-of-smooth-isotropic-lame-moduli.md)
 - [The weak bar problem and virtual work on a box](the-weak-bar-problem-and-virtual-work-on-a-box/README.md)
 - [Compliance sensitivity of an end-loaded bar](compliance-sensitivity-of-an-end-loaded-bar/README.md)

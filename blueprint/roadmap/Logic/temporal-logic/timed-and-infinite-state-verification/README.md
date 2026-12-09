@@ -43,3 +43,4 @@
 - [Targets Original](targets-original.md)
 - [Restrict Edges](restrict-edges.md)
 - [Restrict Automaton](restrict-automaton.md)
+- [Timed and infinite-state verification](region-bisim.md)

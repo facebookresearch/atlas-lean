@@ -13,12 +13,10 @@ $$
 
 For nonnegative $\beta$-smooth losses, $\|\nabla \ell(w,z)\|^2 \le 2\beta\,\ell(w,z)$ (self-bounding). Combined with the growth inequality of the strongly convex regularized objective this yields $\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \le \frac{24\beta}{rm}(\ell(A(S), z_i) + \ell(A(S^{(i)}), z'))$ when $\beta \le rm/2$, and taking expectations, both terms average to the expected empirical risk (Section 13.3.2). The expected generalization gap equals the replace-one gap, and the expected empirical risk is at most $L_D(w) + r\|w\|^2$ (Section 13.4).
 
-Derived (not stated in the cited source): if $\mathcal{R}$ is $\sigma$-strongly convex on $K$ with $\sigma > 0$ and $4\beta \le \sigma m$, the two-sided growth inequality gives $\sigma m(\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)) \le 5\beta(\ell(A(S), z_i) + \ell(A(S^{(i)}), z'))$, so the expected replace-one gap is at most $\frac{10\beta}{\sigma m}\mathbb{E}_S[L_S(A(S))]$; for $r\|w\|^2$ with $2\beta \le rm$ the factor becomes $5\beta/(rm)$ in place of $48\beta/(rm)$ in both inequalities above.
-
 ## Depends on
 
 - [Stability of regularized loss minimization](../../generalization-bounds-and-concentration/stability-of-regularized-loss-minimization.md)
-- [Expected generalization gap equals replace-one stability term](../../generalization-bounds-and-concentration/algorithmic-stability/expected-generalization-gap-equals-replace-one-stability-ter.md)
+- [Expected generalization gap as a replace-one difference](../../algorithmic-stability/integral-risk-sub-empirical-risk-eq.md)
 - [Convex-Lipschitz-bounded and convex-smooth-bounded learning problems](../../pac-learning/learnability-of-convex-problems/convex-lipschitz-bounded-and-convex-smooth-bounded-learning.md)
 
 ## Proof depends on

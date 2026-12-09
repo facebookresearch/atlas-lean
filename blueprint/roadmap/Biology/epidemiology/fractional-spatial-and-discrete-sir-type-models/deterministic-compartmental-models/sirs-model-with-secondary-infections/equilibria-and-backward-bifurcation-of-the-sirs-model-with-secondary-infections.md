@@ -26,16 +26,22 @@ $$
 
 then for all sufficiently small $\delta > 0$ there are two endemic equilibria. If either inequality holds strictly in the reverse direction, then for all sufficiently small $\delta > 0$ there is no endemic equilibrium. The first condition reads $\alpha\nu > \gamma_2/\gamma_1$.
 
+The two conditions follow the source's Appendix A, (45) and (47).
+
 In that regime endemic states coexist with the locally stable DFE below threshold, the signature of a backward bifurcation at $\mathcal{R}_0 = 1$.
+
+## Remarks
+
+**The source's version.** Theorem 5 prints the second condition, display (9), as "$\mathcal{R}_{0}>\;2\dfrac{\gamma_{2}}{\gamma_{1}\alpha\nu}\left(\dfrac{1}{2}-\dfrac{\gamma_{2}}{\gamma_{1}\alpha\nu}+\sqrt{\nu-\dfrac{\gamma_{2}}{\gamma_{1}\alpha}\left(1-\dfrac{\gamma_{2}}{\gamma_{1}\alpha}\right)}\right)$" (display set inline). As printed, it fails: see the Expansion.
+
+## Expansion
+
+- Check (derived, not stated in the source) that display (9) as printed differs from the condition of Appendix A, (45) and (47), which the statement follows: its first term should read $\tfrac12 - \gamma_2/(\gamma_1\alpha)$, as in (47).
 
 ## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-## Proof sketch
-
-The next-generation computation at the DFE sees only $S$ and $I$, because at the DFE every individual is totally susceptible and $P = Y = 0$, which is why $\mathcal{R}_0$ ignores $\alpha$ and $\nu$. Below threshold, an epidemic that has already built up a large partially susceptible pool can keep itself going through secondary infections when $\alpha\nu$ (infectiousness times susceptibility of the reinfected class, scaled by duration $\gamma_1/\gamma_2$) exceeds $1$; the endemic equilibria then come from the roots in $(0, Q/\mathcal{R}_0)$ of a quadratic in $P$. At $\delta = 0$ the source shows that two such roots exist iff $Q < 1$, $\mathcal{R}_0 > Q(1-2\nu Q)$ and $(\mathcal{R}_0 - Q)^2 > 4\nu Q^2(1 - \mathcal{R}_0)$, which together are the two displayed conditions. The coefficients depend continuously on $\delta$, and under strict inequalities the roots are simple and interior, so the count persists for all small $\delta > 0$. The global-stability condition $\alpha\nu\mathcal{R}_0 < 1$ bounds the reinfection reproduction number, and between the two conditions there is a gap where neither global stability nor bistability is proved.
-
 ## Sources
 
-- Panagiotis Kaklamanos, Andrea Pugliese, Mattia Sensi and Sara Sottile, "A Geometric Analysis of the SIRS Model with Secondary Infections", *SIAM Journal on Applied Mathematics* 84 (2024), 661–686, <https://doi.org/10.1137/23m1565632>. Preprint version: arXiv:2304.03793 (2023), Section 2 (model), Propositions 1–2, Lemma 3, Theorems 4–5, Appendix (proof of Theorem 5), <https://doi.org/10.48550/arXiv.2304.03793>.
+- Panagiotis Kaklamanos, Andrea Pugliese, Mattia Sensi and Sara Sottile, "A Geometric Analysis of the SIRS Model with Secondary Infections", *SIAM Journal on Applied Mathematics* 84 (2024), 661–686, <https://doi.org/10.1137/23m1565632>. Preprint version: arXiv:2304.03793 (2023), Section 2 (model), Propositions 1–2, Lemma 3, Theorems 4–5 (display (9)), Appendix A ((44)–(47), proof of Theorem 5), as read in the arXiv HTML rendering (ar5iv), <https://doi.org/10.48550/arXiv.2304.03793>.
