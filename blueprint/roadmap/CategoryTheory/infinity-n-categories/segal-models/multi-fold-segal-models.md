@@ -4,9 +4,9 @@ For each finite n ≥ 1, use the category Fun((Δᵒᵖ)^n,SSet) and the complet
 
 ## Depends on
 
-- [Segal and complete Segal-space presentations](complete-segal-presentations.md)
-- [Diagram model structures and realization](../../homotopical-algebra/model-category-development/diagram-models-realization.md)
-- [Enriched and monoidal left Bousfield localization](../../homotopical-algebra/model-category-development/left-bousfield-localization.md)
+- [Segal and complete Segal-space presentations](../../infinity-categories/models/complete-segal-presentations.md)
+- [Diagram model structures and realization](../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
+- [Enriched and monoidal left Bousfield localization](../../../Topology/homotopical-algebra/model-category-development/left-bousfield-localization.md)
 
 ## Expansion
 
@@ -37,7 +37,7 @@ For n coordinates, take these maps externally tensored with representables in th
 
 The localization and its fibrancy dictionary follow from Lemma A.6 for left proper cellular simplicial coefficients; Remark A.7 supplies both projective and injective versions for combinatorial coefficients. These hypotheses apply to SSet. Where both versions exist, their identity comparison is a left Quillen equivalence (Lemma A.8). Proposition A.9 identifies iterated presentation objects with objects for the product presentation, including the coordinate-exchange comparison.
 
-Derived mapping spaces use cofibrant and fibrant replacements in this localization. The simplicial enrichment is inherited from the diagram model (Lemma A.6). For the one-fold Rezk CSS model, Cartesian compatibility and exponent fibrancy are Theorem 7.2 and Corollary 7.3 of Rezk. The [Segal and complete Segal-space presentations](complete-segal-presentations.md#levelwise-and-localized-weak-equivalences) states a strict inclusion only between its explicitly defined ambient levelwise and CSS weak classes.
+Derived mapping spaces use cofibrant and fibrant replacements in this localization. The simplicial enrichment is inherited from the diagram model (Lemma A.6). For the one-fold Rezk CSS model, Cartesian compatibility and exponent fibrancy are Theorem 7.2 and Corollary 7.3 of Rezk. The [Segal and complete Segal-space presentations](../../infinity-categories/models/complete-segal-presentations.md#levelwise-and-localized-weak-equivalences) states a strict inclusion only between its explicitly defined ambient levelwise and CSS weak classes.
 
 ### Symmetric monoidal Γ objects
 

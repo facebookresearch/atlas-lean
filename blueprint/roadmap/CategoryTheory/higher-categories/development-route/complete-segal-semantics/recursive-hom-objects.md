@@ -4,8 +4,8 @@ For a fibrant complete (n + 1)-fold Segal space C and vertices x and y, construc
 
 ## Depends on
 
-- [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
+- [Complete multi-fold Segal model structures](../../../infinity-n-categories/segal-models/multi-fold-segal-models.md)
+- [Segal and complete Segal-space presentations](../../../infinity-categories/models/complete-segal-presentations.md)
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
 
 ## Expansion

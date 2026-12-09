@@ -1,11 +1,7 @@
 # Simplicial and Segal presentations of higher categories
 
-This chapter develops simplicial categories, quasicategories, Segal spaces and complete multi-fold Segal spaces, together with the comparison theorems between these presentations.
+This guide points to the higher-category presentations described in Category Theory. If you are coming from [Simplicial Methods](../../homotopical-algebra/simplicial-methods/README.md), start with [Quasicategories](../../../CategoryTheory/infinity-categories/quasicategories/README.md): ask what an inner horn supplies for two composable arrows and why the Kan condition for spaces asks for more.
 
-- [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
-- [Quasicategory cores, equivalences and lifting](quasicategory-core-equivalences.md)
-- [Segal and complete Segal-space presentations](complete-segal-presentations.md)
+Then compare two ways of organizing the same $(\infty,1)$-categorical information. In [simplicial categories and the coherent nerve](../../../CategoryTheory/infinity-categories/models/simplicial-category-presentations.md), each pair of objects has a simplicial mapping object. Here coherent realization goes from simplicial sets to simplicial categories, not to topological spaces as geometric realization does. In [Segal and complete Segal spaces](../../../CategoryTheory/infinity-categories/models/complete-segal-presentations.md), the Segal condition recovers strings of composable arrows from the space of arrows, while completeness relates equivalences to paths in the space of objects. The [models guide](../../../CategoryTheory/infinity-categories/models/README.md) brings these comparisons together. For the language of weak equivalences and Quillen comparisons, read [Starting points for model-category theory](../../homotopical-algebra/model-category-development/foundations.md).
 
-- [Development of model categories](../../homotopical-algebra/model-category-development/README.md)
-
-- [Complete multi-fold Segal model structures](multi-fold-segal-models.md)
+For higher categorical dimensions, continue to [Complete n-fold Segal spaces](../../../CategoryTheory/infinity-n-categories/segal-models/README.md). Using several simplicial directions lets the model encode noninvertible morphisms in more than one dimension; the extra globularity condition is what makes these presentations models of $(\infty,n)$-categories, rather than just structures with composition in several independent directions.

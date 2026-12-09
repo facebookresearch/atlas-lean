@@ -5,8 +5,8 @@ For each finite n ≥ 1, a map between complete fibrant n-fold Segal spaces sati
 ## Depends on
 
 - [Recursive hom objects and parallel cells](recursive-hom-objects.md)
-- [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
+- [Complete multi-fold Segal model structures](../../../infinity-n-categories/segal-models/multi-fold-segal-models.md)
+- [Segal and complete Segal-space presentations](../../../infinity-categories/models/complete-segal-presentations.md)
 
 ## Expansion
 

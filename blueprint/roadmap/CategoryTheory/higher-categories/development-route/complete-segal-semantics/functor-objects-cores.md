@@ -28,7 +28,7 @@ Let X,Y be complete Segal spaces. Theorem 7.2 and Corollary 7.3 of Rezk make Y^X
 
 ### Higher strong and (op)lax functor objects
 
-Fix the complete n-fold Segal presentation on the [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md). For complete n-fold Segal spaces B,C, the strong internal functor object [B,C] has the derived universal property
+Fix the complete n-fold Segal presentation on the [Complete multi-fold Segal model structures](../../../infinity-n-categories/segal-models/multi-fold-segal-models.md). For complete n-fold Segal spaces B,C, the strong internal functor object [B,C] has the derived universal property
 
 RMap(Z,[B,C]) ≃ RMap(Z ×^h B,C).
 
@@ -42,7 +42,7 @@ A symmetric monoidal complete n-fold Segal space is a functor Fin_* → CSS_n sa
 
 Rezk's one-fold CSS model is Cartesian, so its exponential closure is available directly. The higher strong functor object above is characterized by its derived universal property in the named complete n-fold presentation. The Γ case uses the stated Γ-localized diagram model and the corresponding symmetric monoidal mapping spaces.
 
-The [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md#levelwise-and-localized-weak-equivalences) distinguishes ambient levelwise weak equivalences from Rezk CSS weak equivalences. Proposition 7.6 of Rezk identifies the tests on complete Segal spaces. For projective/injective versions of the same higher presentation, use the identity Quillen equivalence of Johnson-Freyd–Scheimbauer, Lemma A.8; product-presentation comparisons are Proposition A.9.
+The [Segal and complete Segal-space presentations](../../../infinity-categories/models/complete-segal-presentations.md#levelwise-and-localized-weak-equivalences) distinguishes ambient levelwise weak equivalences from Rezk CSS weak equivalences. Proposition 7.6 of Rezk identifies the tests on complete Segal spaces. For projective/injective versions of the same higher presentation, use the identity Quillen equivalence of Johnson-Freyd–Scheimbauer, Lemma A.8; product-presentation comparisons are Proposition A.9.
 
 ## References
 
