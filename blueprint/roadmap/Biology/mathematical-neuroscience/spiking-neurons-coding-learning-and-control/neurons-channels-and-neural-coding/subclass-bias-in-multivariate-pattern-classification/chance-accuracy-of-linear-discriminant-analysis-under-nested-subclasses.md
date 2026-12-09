@@ -6,7 +6,7 @@ In multivariate pattern analysis of neural data, trials of each class often fall
 
 $$\mathrm{CCR} = 1 - \frac{1}{\pi} \arctan\sqrt{2\left(\frac{K}{\rho} - 1\right)}.$$
 
-In the model, the CCR equals $1/2$ only when $\rho = 0$, increases with $\rho$ (subclass variance), and decreases toward $1/2$ as the number $K$ of subclasses grows.
+In the model, the CCR equals $1/2$ exactly when $\rho = 0$ (the formula above is for $\rho > 0$) and increases strictly with $\rho$ on $[0, 1]$ (subclass variance); for each $\rho > 0$ it decreases strictly toward $1/2$ as the number $K$ of subclasses grows.
 
 ## Sources
 
