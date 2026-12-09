@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.KolmogorovSmirnovBetti
+import Domains.Biology.Neuroscience.KolmogorovSmirnovBetti
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -20,7 +20,7 @@ Two triangles have edge weights `1, 2, 3` and `2, 3, 4`. The examples apply
 allowed degrees and check adjacency before, at, between, and beyond the edge weights.
 -/
 
-namespace DomainsTest.Biology.KolmogorovSmirnovBetti
+namespace DomainsTest.Biology.Neuroscience.KolmogorovSmirnovBetti
 
 open WantedExt.Biology.GraphFiltrationWanted
 open WantedExt.Biology.KolmogorovSmirnovBettiWanted
@@ -87,4 +87,4 @@ example : binaryNetwork firstWeights 5 = ⊥ ∧ binaryNetwork secondWeights 5 =
   constructor <;> ext a b <;> fin_cases a <;> fin_cases b <;>
     norm_num [binaryNetwork, SimpleGraph.fromEdgeSet_adj, firstWeights, secondWeights]
 
-end DomainsTest.Biology.KolmogorovSmirnovBetti
+end DomainsTest.Biology.Neuroscience.KolmogorovSmirnovBetti
