@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.EarthScience.WaterEquivalentDepth
+public import Domains.EarthScience.WaterEquivalentDepth
 
 import Mathlib.Tactic.NormNum
 
@@ -32,7 +32,7 @@ https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=
 
 public section
 
-namespace MathlibExtTest.EarthScience.WaterEquivalentDepth
+namespace DomainsTest.EarthScience.WaterEquivalentDepth
 
 open WantedExt.EarthScience
 
@@ -52,4 +52,4 @@ example : waterEquivalentDepth (some (2, 500)) ≠ 2 := by
   have hm := (water_equivalent_depth.2 2 500 (by norm_num) (by norm_num) 2).mpr hd.symm
   norm_num [waterDensity] at hm
 
-end MathlibExtTest.EarthScience.WaterEquivalentDepth
+end DomainsTest.EarthScience.WaterEquivalentDepth
