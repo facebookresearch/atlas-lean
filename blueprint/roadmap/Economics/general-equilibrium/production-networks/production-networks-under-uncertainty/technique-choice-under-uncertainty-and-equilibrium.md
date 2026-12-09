@@ -28,14 +28,6 @@ An *equilibrium* is a technique choice $\alpha^* = (\alpha^*_1, \dots, \alpha^*_
 
 Conditions 2–5 are the competitive equilibrium conditions of an economy with the network $\alpha^*$ fixed; Section 2 of the source derives closed forms for unit costs and GDP, which this page does not state.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Kopytov, B. Mishra, K. Nimark and M. Taschereau-Dumouchel, "Endogenous production networks under supply chain uncertainty", *Econometrica* 92(5):1621–1659, 2024, <https://doi.org/10.3982/ECTA20629>: Section 2 (techniques and the production function (1), Assumption 1, normal shocks, household preferences (3)–(6), unit costs (7)–(8), technique choice (9), unit-cost pricing (10) and Definition 1).
