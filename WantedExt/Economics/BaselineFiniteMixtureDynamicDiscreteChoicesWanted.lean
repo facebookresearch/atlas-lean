@@ -30,7 +30,10 @@ structure ModelData (X : Type*) (M T : ℕ) where
 def IsBaseline (X : Type*) (M T : ℕ) (q : ModelData X M T) : Prop :=
   0 < M ∧ 0 < T ∧
     (∀ m, 0 < (q.weights m).toReal) ∧
-    ∀ t : Fin T, 0 < t.val → ∀ past x, 0 < (q.transition t past x).toReal
+    (∀ t : Fin T, 0 < t.val → ∀ past x, 0 < (q.transition t past x).toReal) ∧
+    ∃ K : (Bool × X) → PMF X,
+      ∀ (t : Fin T) (ht : 0 < t.val) (past : Fin t.val → Bool × X),
+        q.transition t past = K (past ⟨t.val - 1, Nat.sub_lt ht (by decide)⟩)
 
 def transitionFactor (X : Type*) (M T : ℕ) (q : ModelData X M T)
     (h : Fin T → Bool × X) (t : Fin T) : ℝ :=
@@ -164,12 +167,12 @@ the baseline model class and its history law, adjusted law, parameter notation,
 observable functions and matrices, and nonparametric identification predicate by the
 equations in `BaselineFiniteMixtureModel`.
 
-For every positive number `M` of types and positive period count `T`, the primitives
-are normalized PMFs: positive mixing weights, initial joint laws on `Bool × X`,
-state-only type-specific choices, and strictly positive type-common transitions
-depending on time and the entire preceding history. The discrete space `X` need not
-be finite. Periods are zero-based, `true` means action `1`, and the period-zero
-factors are `1`, including the empty-product convention for `T = 1`.
+For every positive number `M` of types and positive period count `T`, the primitives are normalized
+PMFs: positive mixing weights, initial joint laws on `Bool × X`, state-only type-specific choices,
+and one strictly positive transition kernel shared by all types and all periods after the first,
+depending only on the immediately preceding action-state pair. The discrete space `X` need not be
+finite. Periods are zero-based, `true` means action `1`, and the period-zero factors are `1`,
+including the empty-product convention for `T = 1`.
 
 The history law is `Σₘ πₘ p*ᵐ(a₁,x₁) Πₜ₌₂ᵀ fₜ(xₜ | h<t) Pᵐ(aₜ | xₜ)`.
 The adjusted law divides by the transition product; on baseline models it is
@@ -180,8 +183,9 @@ conditional state probabilities on positive-probability preceding histories.
 Here `λ*ᵐₓ = p*ᵐ(1,x)`, `λᵐₓ = Pᵐ(1 | x)`, `V = diag(π)`, `Dₖ = diag(λ*ₖ)`, and
 row `m` of `L` is `(1, λᵐξ₁, …, λᵐξ₍M₋₁₎)`. For three-period models,
 `F*ₖₓᵧ = Σₘ πₘ λ*ᵐₖ λᵐₓ λᵐᵧ` is the adjusted all-ones history probability;
-`Fₓᵧ = Σₘ πₘ λᵐₓ λᵐᵧ` sums it over the first-period observation, allowing both
-initial actions. `F*ₖₓ = Σₘ πₘ λ*ᵐₖ λᵐₓ` and `F*ₖ = Σₘ πₘ λ*ᵐₖ` are adjusted
+`Fₓᵧ = Σₘ πₘ λᵐₓ λᵐᵧ` sums the adjusted history law
+over both initial actions and all initial states, with the two later actions fixed at one.
+`F*ₖₓ = Σₘ πₘ λ*ᵐₖ λᵐₓ` and `F*ₖ = Σₘ πₘ λ*ᵐₖ` are adjusted
 two- and one-period prefix probabilities. They are also action marginals of the
 adjusted three-period law with omitted-period states fixed. `Fₓ = Σₘ πₘ λᵐₓ`
 sums the adjusted two-period prefix over the initial observation; equivalently it
