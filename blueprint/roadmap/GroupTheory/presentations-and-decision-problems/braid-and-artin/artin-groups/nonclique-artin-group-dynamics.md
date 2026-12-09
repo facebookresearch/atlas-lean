@@ -6,7 +6,7 @@ Assume every nontrivial partition of $S$ has a cross-label different from $2$ an
 
 ## Depends on
 
-- [Artin group presentation](artin-group.md)
+- [Artin group](artin-group.md)
 - Artin irreducibility, geodesic Gromov hyperbolicity, acylindrical actions and weak malnormality.
 
 ## Proof depends on

@@ -8,7 +8,7 @@ Antolín and Foniqi (2022) write that "it is conjectured that the same result ho
 
 ## Depends on
 
-- [Artin group presentation](artin-group.md)
+- [Artin group](artin-group.md)
 
 ## Proof depends on
 
@@ -17,5 +17,5 @@ Antolín and Foniqi (2022) write that "it is conjectured that the same result ho
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.HarmonicArtin.ParabolicIntersections.unconditional_parabolic_closure` in the challenge file [lean/ComparatorChallenges/ArtinParabolicIntersections.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.lean#L114-L117), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.json), which permits only the axioms propext, Quot.sound and Classical.choice.
-- Y. Antolín and I. Foniqi, *Intersection of parabolic subgroups in even Artin groups of FC-type*, Proc. Edinb. Math. Soc. (2) 65 (2022), 938–957, <https://doi.org/10.1017/S0013091522000414>: Section 1.
+- Y. Antolín and I. Foniqi, *Intersection of parabolic subgroups in even Artin groups of FC-type*, Proc. Edinb. Math. Soc. (2) 65 (2022), 938–957, <https://doi.org/10.1017/S0013091522000414>: Section 1; read in the open-access version at that address.
 - OpenAI, *Parabolic Intersections in Artin Groups* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Parabolic-intersections-in-Artin-groups-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
