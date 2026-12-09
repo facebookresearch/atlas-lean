@@ -9,6 +9,7 @@ Advanced query, communication, and discrete Fourier results: fractional block se
 - [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md)
 - [Braverman–Rao theorem: internal information cost equals amortized communication](braverman-rao-information-equals-amortized-communication.md)
 - [Tight multiparty unique set-disjointness bound](multiparty-unique-disjointness-lower-bound.md)
+- [Discrete derivative on the Boolean cube](discrete-deriv.md)
 - [Talagrand's variance inequality on the Boolean cube](talagrand-variance-inequality-boolean-cube.md)
 - [Bourgain's Fourier tail bound for low-influence Boolean functions](bourgain-fourier-tail-bound.md)
 - [Kindler–Safra junta approximation theorem](kindler-safra-low-degree-junta-approximation.md)

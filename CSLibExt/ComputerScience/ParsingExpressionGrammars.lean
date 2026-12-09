@@ -147,7 +147,8 @@ exactly the seven expression forms, with disjoint terminal and nonterminal tags;
 Matching, failure, handling, completeness, and the recognized language have the
 characterizations below; acceptance does not require consuming the whole input.
 The and-predicate, optional expression, and positive repetition expand into core
-syntax, and any listing of all terminals gives the any-terminal expression.
+syntax, and any duplicate-free listing of all terminals gives an expression that matches
+exactly one leading terminal of any nonempty input and fails on the empty input.
 For an empty terminal alphabet, `terminalChoice [] = !ε` is the existing library's
 nullary-choice convention, which Ford does not specify.
 Source: Bryan Ford, *Parsing Expression Grammars: A Recognition-Based Syntactic

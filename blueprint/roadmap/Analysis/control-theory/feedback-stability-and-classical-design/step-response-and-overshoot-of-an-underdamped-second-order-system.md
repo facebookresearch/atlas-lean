@@ -1,26 +1,16 @@
 # Step response and overshoot of an underdamped second-order system
 
-Let $\omega > 0$ and $0 < \zeta < 1$, and put $\omega_d = \omega\sqrt{1 - \zeta^2}$ and $\varphi = \arccos \zeta$. The unique solution on $[0, \infty)$ of
+Let $\omega > 0$ and $0 < \zeta < 1$, and put $r = \sqrt{1 - \zeta^2}$ and $\omega_d = \omega r$. The unit-step equation
 
 $$\ddot x + 2\zeta\omega\, \dot x + \omega^2 x = \omega^2, \qquad x(0) = \dot x(0) = 0,$$
 
-is
+has a unique displacement and velocity on $[0, \infty)$, with derivatives taken within $[0, \infty)$, so right derivatives at $0$. For $t \ge 0$ the displacement is
 
-$$x(t) = 1 - e^{-\zeta\omega t}\Big(\cos \omega_d t + \frac{\zeta}{\sqrt{1 - \zeta^2}} \sin \omega_d t\Big) = 1 - \frac{e^{-\zeta\omega t}}{\sqrt{1 - \zeta^2}}\, \sin(\omega_d t + \varphi).$$
+$$x(t) = 1 - e^{-\zeta\omega t}\Big(\cos \omega_d t + \frac{\zeta}{r} \sin \omega_d t\Big) = 1 - \frac{e^{-\zeta\omega t}}{r}\, \sin(\omega_d t + \arccos \zeta),$$
 
-Its derivative is $\dot x(t) = \dfrac{\omega}{\sqrt{1 - \zeta^2}}\, e^{-\zeta\omega t} \sin \omega_d t$, and $x(t) \to 1$ as $t \to \infty$. The maximum of $x$ on $[0, \infty)$ is attained at the first positive critical point $t^* = \pi/\omega_d$, and the overshoot is
+and its velocity is $\dot x(t) = \dfrac{\omega}{r}\, e^{-\zeta\omega t} \sin \omega_d t$. The displacement tends to $1$ as $t \to \infty$. It attains its maximum on $[0, \infty)$ at its first positive stationary point $t^* = \pi/\omega_d$, and the overshoot is
 
-$$\max_{t \ge 0} x(t) - 1 = x(t^*) - 1 = e^{-\pi\zeta/\sqrt{1 - \zeta^2}} .$$
-
-**Proof.**
-
-- **Solution.** With $a = \zeta\omega$ and $b = \omega_d$, so $a^2 + b^2 = \omega^2$, differentiating gives the stated $\dot x$. A second differentiation shows that $x$ satisfies the equation, and $x(0) = \dot x(0) = 0$. The difference of two solutions solves the homogeneous first-order system for $(x, \dot x)$ with zero initial value; extended by $0$ to $t < 0$ it is still a solution on $\mathbb{R}$, so it vanishes, which gives uniqueness.
-- **Critical points.** $\dot x(t) = 0$ for $t > 0$ exactly at $t_k = k\pi/\omega_d$, $k \ge 1$, where $x(t_k) = 1 - (-1)^k e^{-k\pi\zeta/\sqrt{1 - \zeta^2}}$.
-- **Maximum.** The values at odd $k$ exceed $1$ and decrease in $k$. The values at even $k$, at $t = 0$ and as $t \to \infty$ are at most $1$. Hence the maximum on $[0, \infty)$ is at $k = 1$.
-
-## Proof depends on
-
-- [Global existence and uniqueness for homogeneous linear ODEs](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): uniqueness for the equivalent first-order system $\frac{d}{dt}(x, \dot x) = (\dot x, -\omega^2 x - 2\zeta\omega \dot x) + (0, \omega^2)$, applied to the difference of two solutions
+$$x(t^*) - 1 = e^{-\pi\zeta/r} .$$
 
 ## Sources
 
