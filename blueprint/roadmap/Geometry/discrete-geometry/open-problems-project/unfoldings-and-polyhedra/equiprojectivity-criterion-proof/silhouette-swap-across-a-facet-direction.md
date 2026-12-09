@@ -10,9 +10,11 @@ Let $P$ be a full-dimensional convex polytope in $\mathbb R^3$. Suppose $d$ is p
 ## Proof depends on
 
 - [Silhouette edges in an admissible view of a convex polyhedron](../silhouette-edges-of-convex-polyhedra.md), which selects exactly the edges between facets of opposite visibility.
-- At an edge of $f$, the outward normal of the other incident facet, projected into the plane of $f$, points outward perpendicular to that edge. Indeed, its supporting halfspace bounds $f$ there.
+- At an edge of $f$, the outward normal of the other incident facet, projected into the plane of $f$, points outward perpendicular to that edge.
 
-The other incident facet at any edge of $f$ is not parallel to $f$ and therefore has the same visibility on both sides of the sufficiently small crossing. Its visibility agrees with visibility of the edge from $d$ within the plane of $f$: the projection of the other facet's normal has the same dot product with the in-plane direction $d$. Thus, when $f$ is invisible, the edges between it and visible neighbors are the upper chain; when $f$ is visible, invisible neighbors give the lower chain. The same argument for the opposite parallel facet uses its own upper and lower chains, but its outward normal points the other way, so the roles switch in reverse. This result is about the sets on either side of the crossing, not a count of sides in the excluded direction $d$ itself.
+## Expansion
+
+A good expansion states the upper and lower chains of each changing facet and records their order on both sides of the crossing, following Hasan and Lubiw, Lemma 3.2, Corollary 3.1 and Figure 3.
 
 ## Sources
 
