@@ -5,6 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/590.lean` (google-deepmind/formal-conjectures, commit
+691a43d8bdeb9e653ed9f2b9e0f6afd480799d54):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
 module
 
 public import MathlibExt.SetTheory.Cardinal.SimpleGraph
@@ -250,7 +259,12 @@ private theorem no_ramsey (n : ℕ) :
     have hxz : b.Adj x z := hs (q.symm 0).property (q.symm 2).property (hne 0 2 (by decide))
     exact tuple_triangle_free n (e.symm x) (e.symm y) (e.symm z) hxy hyz hxz
 
-/-- **No Ramsey Omega N holds.** -/
+/-- **Specker's negative partition relation for finite powers of omega.**
+For every natural number $n\ge 3$, the unordered pairs of $\omega^n$ admit a red/blue colouring
+with neither a red subset of order type $\omega^n$ nor a blue triangle.
+
+Source: Specker (1957), as stated in E. C. Milner, *Partition Relations for Ordinal Numbers*,
+§1, (1.9), p. 319, https://doi.org/10.4153/CJM-1969-034-2. -/
 public theorem noRamseyOmegaN_holds : noRamseyOmegaN := by
   intro n hn
   have hn' : n = (n - 3) + 3 := by omega
