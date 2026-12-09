@@ -19,6 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 Source: H. S. W. Han and C. M. Reidys, *The 5′–3′ distance of RNA secondary structures*,
 J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3, equation (4.1), Theorems 1, 4, 5
 and Corollary 1. The canonical-stack identity uses the corrected factor in Theorem 5.
+Han and Reidys state the closed form of S₁ in equation (4.1) without proof.
 -/
 
 @[expose] public section
@@ -54,9 +55,10 @@ At stack bound one there is `q : ℕ → ℝ` with `q(0)=0`, `q(d) ≥ 0` and `�
 `q(d) ∼ (c/δ)(d+1)δ^(−(d+1))`, where `δ = tailScale`. For every `ε > 0` some `D : ℕ`
 satisfies `1 − ∑_{d=0}^D frequency n d < ε` for all sufficiently large `n`.
 
-Source: Han–Reidys, J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3,
-Theorems 1, 4, 5 and Corollary 1. The closed form of `S₁` is the source's equation (4.1),
-stated there without proof. Han and Reidys do not state the last (tightness) clause. -/
+Source: Han–Reidys, J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3. The closed form of
+S₁ (first clause) is their (4.1), stated without proof in the proof of Lemma 1; the identity for
+Wᵣ is Theorems 1 and 5; the limit law and its generating function are Theorem 4; the tail is
+Corollary 1. Han and Reidys do not state the last (tightness) clause. -/
 public theorem_wanted endpointDistanceLaw :
     (let z : PowerSeries ℝ := X
      ∃ root : PowerSeries ℝ, constantCoeff root = 1 ∧
