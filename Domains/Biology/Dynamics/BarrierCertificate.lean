@@ -33,7 +33,7 @@ interval.
 
 ## Main results
 
-* `Domains.Biology.BarrierCertificate.model_invalidated_of_barrier`: a barrier
+* `WantedExt.Biology.BarrierCertificateWanted.model_invalidated_of_barrier`: a barrier
   certificate satisfying the separation and nonpositivity hypotheses invalidates the model.
 
 ## References
@@ -45,7 +45,7 @@ interval.
 
 @[expose] public section
 
-namespace Domains.Biology.BarrierCertificate
+namespace WantedExt.Biology.BarrierCertificateWanted
 
 private theorem joint_fderiv_apply (n m : ℕ)
     (B : (Fin n → ℝ) → (Fin m → ℝ) → ℝ → ℝ)
@@ -147,4 +147,4 @@ public theorem model_invalidated_of_barrier (n m : ℕ)
   have hsep' := hsep (γ t₁) h1 (γ tₗ) hl p hp
   linarith
 
-end Domains.Biology.BarrierCertificate
+end WantedExt.Biology.BarrierCertificateWanted
