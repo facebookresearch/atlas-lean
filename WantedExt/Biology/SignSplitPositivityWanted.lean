@@ -40,9 +40,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace WantedExt.Biology.SignSplitPositivityWanted
 
-/-- **Mickens denominator function.** `φ(Δt) = (1 - e^{-qΔt}) / q`, the step-size
-replacement of a nonstandard finite difference scheme: `φ(Δt) = Δt + O(Δt²)` with
-`0 < φ(Δt) < 1 / q` for `q > 0` and `Δt > 0`.
+/-- **Mickens denominator function.** $\varphi(\Delta t) = (1 - e^{-q\Delta t}) / q$ for real `q`
+and $\Delta t$ ($0$ when $q = 0$), the step-size replacement of a nonstandard finite difference
+scheme. Gabbriellini uses it for $\Delta t > 0$, with `q` chosen by the eigenvalue condition (7).
 
 Source: Gabbriellini (2019), Section 3. -/
 noncomputable def mickensDenom (q dt : ℝ) : ℝ :=
@@ -62,14 +62,16 @@ noncomputable def signSplitF (p m : ℕ) {P : Type*} (g : ℝ → P → ℝ)
 `f(ξ, K) = (-1)^p ξ^m g(ξ, K)` with `m ∈ ℕ⁺`, `p ∈ {0, 1}`, and `g > 0` for all
 `ξ` and all parameters `K` satisfying the positivity predicate `Pos`, where `K`
 ranges over an arbitrary parameter domain `P` (for example a tuple of positive
-reals, with `P = Fin n → ℝ` and `Pos K = ∀ i, 0 < K i`). Then the sign-split
-discretization `signSplitF` preserves positivity: for `q > 0` (the
-eigenvalue-based choice of `q` concerns elementary stability and is not stated
-here) and every step size `Δt > 0`, the scheme
-`(ξ_{n+1} - ξ_n) / φ(Δt) = F(ξ_n, ξ_{n+1}, K)` gives
-`ξ_{n+1} = ξ_n + φ(Δt) g(ξ_n, K) ξ_n^m` for `p = 0` and
-`ξ_{n+1} = ξ_n / (1 + φ(Δt) g(ξ_n, K) ξ_n^{m-1})` for `p = 1`, so `ξ_n ≥ 0`
-implies `0 ≤ ξ_{n+1}(p=1) ≤ ξ_n ≤ ξ_{n+1}(p=0)`.
+reals, with `P = Fin n → ℝ` and `Pos K = ∀ i, 0 < K i`). Let `K` satisfy `Pos K`,
+let `q > 0` (the eigenvalue-based choice of `q` concerns elementary stability and
+is not stated here), `Δt > 0` and `ξ_n ≥ 0`, and let `ξ_{n+1}` satisfy the scheme
+`(ξ_{n+1} - ξ_n) / φ(Δt) = F(ξ_n, ξ_{n+1}, K)` with the sign-split discretization
+`F = signSplitF`. Then `0 < φ(Δt) < 1 / q`,
+`ξ_{n+1} = ξ_n + φ(Δt) g(ξ_n, K) ξ_n^m` for `p = 0`,
+`ξ_{n+1} = ξ_n / (1 + φ(Δt) g(ξ_n, K) ξ_n^{m-1})` for `p = 1`, and
+`0 ≤ ξ_{n+1}(p=1) ≤ ξ_n ≤ ξ_{n+1}(p=0)`. Gabbriellini states the rule for `g`
+depending non-polynomially on `ξ` and always positive, with parameters
+`K_1, K_2, …`. The source does not prove `φ(Δt) < 1 / q`.
 
 Source: Gabbriellini (2019), Section 3, Theorem 3.1. -/
 public theorem_wanted sign_split_positivity {P : Type*} (Pos : P → Prop)
