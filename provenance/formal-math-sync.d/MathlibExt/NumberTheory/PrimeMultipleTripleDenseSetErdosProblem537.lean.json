@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b57828bb43a4fde79ac736b32808c3f1e476142a38e9c1d1e8243c078f87aad", "rationale": "Moved `denseSetHasPrimeMultipleTriple` from WantedExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537Wanted.lean when `denseSetHasPrimeMultipleTriple_refuted` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "281ddb7548fe0aa133c2fa7c909fe13212e820ee741574c3ece6fa80fceab64d", "rationale": "Moved `denseSetHasPrimeMultipleTriple` from WantedExt/NumberTheory/PrimeMultipleTripleDenseSetErdosProblem537Wanted.lean when `denseSetHasPrimeMultipleTriple_refuted` was proved, preserving their names, definitions and statements."}
   ]
 }
