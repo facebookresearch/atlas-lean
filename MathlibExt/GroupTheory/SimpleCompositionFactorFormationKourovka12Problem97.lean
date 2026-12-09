@@ -30,7 +30,8 @@ proper subformations.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.97 (L. A.
-Shemetkov). UnsolvedMath record UM-00700914 (`KOU-12.97`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700914 (`KOU-12.97`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Classes of finite groups are isomorphism-closed predicates on groups in `Type` (`GroupClass`, as in
 the `OpenConjectures` entries `Kourovka11Problem117` and `Kourovka12Problem35`); only their finite

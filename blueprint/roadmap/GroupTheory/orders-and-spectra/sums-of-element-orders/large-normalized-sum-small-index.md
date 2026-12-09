@@ -6,14 +6,14 @@ $$
 [G:\langle x\rangle]=2.
 $$
 
-For a nontrivial group, the identity's order is strictly smaller than some element order, so some element has order strictly larger than the average $\psi(G)/|G|$. Its cyclic subgroup therefore has index less than $3$. The trivial group belongs to the cyclic case.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Normalization by the square of the group order](square-normalized-sum.md)
 - [Cyclic subgroups](../../group-basics/cyclic-subgroup.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
 

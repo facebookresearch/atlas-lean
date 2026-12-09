@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.PQDiophantineTuples
 public import MathlibExt.NumberTheory.PadicValuationMinTwice
 public import MathlibExt.NumberTheory.SDiophantineSystemFour
 public import MathlibExt.NumberTheory.SDiophantineTuples
+public import MathlibExt.NumberTheory.PQDiophantineTuplesNotExistsSDiophantineQuintuple
 
 /-!
 # `{p, q}`-Diophantine quadruples and quintuples
@@ -28,7 +29,7 @@ distinct positive integers whose pairwise products plus one are `S`-units
 (`MetaMathlibExt.IsSDiophantineTuple`). For a quadruple `(a, b, c, d)` the paper writes
 `s₁ = ab + 1`, `s₂ = ac + 1`, `s₃ = ad + 1`, `s₄ = bc + 1`, `s₅ = bd + 1`, `s₆ = cd + 1`,
 `sᵢ = p ^ αᵢ * q ^ βᵢ`; here `αᵢ` and `βᵢ` are `padicValNat p sᵢ` and `padicValNat q sᵢ`.
-Lemma 5, Proposition 1 and Theorems 1 and 2 are stated as wanted theorems;
+Lemma 5, Proposition 1 and Theorem 1 are stated as wanted theorems;
 Lemmas 1-5 quote earlier results.
 
 Proved in `MathlibExt.NumberTheory.PQDiophantineTuples`: Lemmas 1 and 3
@@ -41,6 +42,8 @@ Proved in `MathlibExt.NumberTheory.SDiophantineTuples`: Lemmas 6 and 7
 (`MetaMathlibExt.sDiophantine_quadruple_caseIII_bounds` and
 `MetaMathlibExt.sDiophantine_quadruple_caseIV_bound`), alongside the definition of
 `MetaMathlibExt.IsSDiophantineTuple`.
+Proved in `MathlibExt.NumberTheory.PQDiophantineTuplesNotExistsSDiophantineQuintuple`:
+`MetaMathlibExt.not_exists_sDiophantine_quintuple`.
 -/
 
 namespace MetaMathlibExt
@@ -138,16 +141,6 @@ INTEGERS 25 (2025), Article A92, Theorem 1 (`integers-2025-A92-thm-1`). -/
 public theorem_wanted not_exists_sDiophantine_quadruple_of_mod_four_eq_three {p q : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h3 : p % 4 = 3 ∨ q % 4 = 3) :
     ¬∃ s : Finset ℕ, s.card = 4 ∧ IsSDiophantineTuple {p, q} s
-
-/-- **There is no $\{p, q\}$-Diophantine quintuple.** Let $p < q$ be primes. Then no five-element
-set of natural numbers is a $\{p, q\}$-Diophantine tuple; that is, there is no
-$\{p, q\}$-Diophantine quintuple.
-
-Source: Volker Ziegler, *On the Existence of `{p, q}`-Diophantine Quadruples and Quintuples*,
-INTEGERS 25 (2025), Article A92, Theorem 2 (`integers-2025-A92-thm-2`). -/
-public theorem_wanted not_exists_sDiophantine_quintuple {p q : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p < q) :
-    ¬∃ s : Finset ℕ, s.card = 5 ∧ IsSDiophantineTuple {p, q} s
 
 
 /-- **The fourteen exponent cases for $\{p, q\}$-Diophantine quadruples.** Let $p \ne q$ be

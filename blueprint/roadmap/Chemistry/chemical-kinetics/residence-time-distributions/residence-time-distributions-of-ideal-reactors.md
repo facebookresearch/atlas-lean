@@ -22,9 +22,9 @@ The stirred-tank distribution is the [tracer step response](step-response-of-a-s
 distribution follows from the tracer front, which moves at the flow speed and reaches the outlet at
 time $V_R/Q_f$.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [The step response of a stirred tank is the exponential distribution](step-response-of-a-stirred-tank-is-the-exponential-distribution.md), for the stirred-tank law
 - [Mean of the exponential distribution](../../../Probability/distributions/continuous/exponential-distribution/integral-id-exp-measure.md), at rate $1/\tau$
