@@ -78,75 +78,33 @@ private theorem stormU_gt_self (a : ℤ) (ha : 2 ≤ a) (k : ℕ) (hk : 2 ≤ k)
     push_cast at ih ⊢; linarith
 private theorem stormU_odd_congr_a (a : ℤ) (m : ℕ) :
     (a ^ 2 - 1) ∣ stormU a (2 * m + 1) - ((2 * m + 1 : ℕ) : ℤ) := by
-  have P : ∀ m : ℕ, (a ^ 2 - 1) ∣ stormU a (2 * m + 1) - ((2 * m + 1 : ℕ) : ℤ) ∧
-      (a ^ 2 - 1) ∣ stormU a (2 * (m + 1) + 1) - ((2 * (m + 1) + 1 : ℕ) : ℤ) := by
-    intro m
-    induction m with
-    | zero =>
-      constructor
-      · simp [stormU]
-      · have h3 := stormU_three a
-        have e : (2 * (0 + 1) + 1 : ℕ) = 3 := by omega
-        rw [e, h3]
-        exact ⟨4, by push_cast; ring⟩
-    | succ m ih =>
-      refine ⟨ih.2, ?_⟩
-      have hrec := stormU_twostep a (2 * m + 1)
-      have e1 : 2 * m + 1 + 4 = 2 * (m + 1 + 1) + 1 := by omega
-      have e2 : 2 * m + 1 + 2 = 2 * (m + 1) + 1 := by omega
-      rw [e1, e2] at hrec
-      obtain ⟨s, hs⟩ := ih.1
-      obtain ⟨s', hs'⟩ := ih.2
-      have i1 : ((2 * m + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 1 := by push_cast; ring
-      have i2 : ((2 * (m + 1) + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 3 := by push_cast; ring
-      have i3 : ((2 * (m + 1 + 1) + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 5 := by push_cast; ring
-      rw [i1] at hs; rw [i2] at hs'; rw [i3]
-      refine ⟨2 * s' - s + 4 * stormU a (2 * (m + 1) + 1), ?_⟩
-      linear_combination hrec - hs + 2 * hs'
-  exact (P m).1
+  induction m using Nat.twoStepInduction with
+  | zero => simp [stormU]
+  | one => exact ⟨4, by rw [stormU_three]; push_cast; ring⟩
+  | more m ih0 ih1 =>
+    obtain ⟨s, hs⟩ := ih0
+    obtain ⟨s', hs'⟩ := ih1
+    push_cast at hs hs' ⊢
+    refine ⟨2 * s' - s + 4 * stormU a (2 * (m + 1) + 1), ?_⟩
+    -- `ring_nf` also identifies the indices `2 * m + 1 + 4` and `2 * (m + 2) + 1`
+    linear_combination (norm := ring_nf) stormU_twostep a (2 * m + 1) - hs + 2 * hs'
 private theorem stormU_odd_congr_b (a : ℤ) (m : ℕ) :
     ∃ r : ℤ, 3 * stormU a (2 * m + 1)
       = 3 * ((2 * m + 1 : ℕ) : ℤ)
         + 2 * (m : ℤ) * ((m : ℤ) + 1) * (((2 * m + 1 : ℕ) : ℤ)) * (a ^ 2 - 1)
         + r * (a ^ 2 - 1) ^ 2 := by
-  have P : ∀ m : ℕ,
-      (∃ r : ℤ, 3 * stormU a (2 * m + 1)
-        = 3 * ((2 * m + 1 : ℕ) : ℤ)
-          + 2 * (m : ℤ) * ((m : ℤ) + 1) * (((2 * m + 1 : ℕ) : ℤ)) * (a ^ 2 - 1)
-          + r * (a ^ 2 - 1) ^ 2) ∧
-      (∃ r : ℤ, 3 * stormU a (2 * (m + 1) + 1)
-        = 3 * ((2 * (m + 1) + 1 : ℕ) : ℤ)
-          + 2 * ((m : ℤ) + 1) * ((m : ℤ) + 2) * (((2 * (m + 1) + 1 : ℕ) : ℤ)) * (a ^ 2 - 1)
-          + r * (a ^ 2 - 1) ^ 2) := by
-    intro m
-    induction m with
-    | zero =>
-      constructor
-      · refine ⟨0, by simp [stormU]⟩
-      · refine ⟨0, ?_⟩
-        have h3 := stormU_three a
-        have e : (2 * (0 + 1) + 1 : ℕ) = 3 := by omega
-        rw [e, h3]
-        push_cast; ring
-    | succ m ih =>
-      refine ⟨ih.2, ?_⟩
-      obtain ⟨r, hr⟩ := ih.1
-      obtain ⟨r', hr'⟩ := ih.2
-      have hrec := stormU_twostep a (2 * m + 1)
-      have e1 : 2 * m + 1 + 4 = 2 * (m + 1 + 1) + 1 := by omega
-      have e2 : 2 * m + 1 + 2 = 2 * (m + 1) + 1 := by omega
-      rw [e1, e2] at hrec
-      have c1 : ((2 * m + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 1 := by push_cast; ring
-      have c2 : ((2 * (m + 1) + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 3 := by push_cast; ring
-      have c3 : ((2 * (m + 1 + 1) + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 5 := by push_cast; ring
-      have c5 : ((m + 1 : ℕ) : ℤ) = (m : ℤ) + 1 := by push_cast; ring
-      rw [c1] at hr
-      rw [c2] at hr'
-      rw [c3, c5]
-      refine ⟨4 * (2 * ((m : ℤ) + 1) * ((m : ℤ) + 2) * (2 * (m : ℤ) + 3))
-        + 2 * r' + 4 * (a ^ 2 - 1) * r' - r, ?_⟩
-      linear_combination (2 + 4 * (a ^ 2 - 1)) * hr' - hr + 3 * hrec
-  exact (P m).1
+  induction m using Nat.twoStepInduction with
+  | zero => exact ⟨0, by simp [stormU]⟩
+  | one => exact ⟨0, by rw [stormU_three]; push_cast; ring⟩
+  | more m ih0 ih1 =>
+    obtain ⟨r, hr⟩ := ih0
+    obtain ⟨r', hr'⟩ := ih1
+    push_cast at hr hr' ⊢
+    refine ⟨4 * (2 * ((m : ℤ) + 1) * ((m : ℤ) + 2) * (2 * (m : ℤ) + 3))
+      + 2 * r' + 4 * (a ^ 2 - 1) * r' - r, ?_⟩
+    -- `ring_nf` also identifies the indices `2 * m + 1 + 4` and `2 * (m + 2) + 1`
+    linear_combination (norm := ring_nf)
+      (2 + 4 * (a ^ 2 - 1)) * hr' - hr + 3 * stormU_twostep a (2 * m + 1)
 private theorem natPrime_not_dvd_int_one {q : ℕ} (hq : q.Prime) (h : (q : ℤ) ∣ 1) : False := by
   have h2 : q ∣ 1 := by exact_mod_cast h
   exact hq.not_dvd_one h2
@@ -156,17 +114,16 @@ private theorem natPrime_eq_of_dvd_int_three {q : ℕ} (hq : q.Prime) (h : (q : 
   have h3 : Nat.Prime 3 := by norm_num
   exact (Nat.prime_dvd_prime_iff_eq hq h3).mp h2
 
+/-- Every integer `x > 1` is divisible by (the cast of) some natural prime `q`. -/
+private theorem exists_natPrime_dvd_of_one_lt {x : ℤ} (hx : 1 < x) :
+    ∃ q : ℕ, q.Prime ∧ (q : ℤ) ∣ x := by
+  have hne : x.natAbs ≠ 1 := by omega
+  obtain ⟨q, hq, hqdvd⟩ := Nat.exists_prime_and_dvd hne
+  exact ⟨q, hq, Int.natCast_dvd.mpr hqdvd⟩
+
 private theorem stormU_two_newprime (a : ℤ) (ha : 2 ≤ a) :
     ∃ q : ℕ, q.Prime ∧ (q : ℤ) ∣ stormU a 2 ∧ ¬ (q : ℤ) ∣ a ^ 2 - 1 := by
-  have hne : a.natAbs ≠ 1 := by
-    have : 2 ≤ a.natAbs := by
-      have h := Int.le_natAbs (a := a); omega
-    omega
-  obtain ⟨q, hq, hqdvd⟩ := Nat.exists_prime_and_dvd hne
-  have hqa : (q : ℤ) ∣ a := by
-    have h1 : (q : ℤ) ∣ ((a.natAbs : ℕ) : ℤ) := by exact_mod_cast hqdvd
-    rw [Int.natCast_natAbs, abs_of_nonneg (by linarith)] at h1
-    exact h1
+  obtain ⟨q, hq, hqa⟩ := exists_natPrime_dvd_of_one_lt (by linarith : 1 < a)
   refine ⟨q, hq, by rw [stormU_two]; exact dvd_mul_of_dvd_right hqa 2, ?_⟩
   intro hcon
   have h1 : (q : ℤ) ∣ (1 : ℤ) := by
@@ -195,15 +152,7 @@ private theorem stormU_three_newprime (a : ℤ) (ha : 2 ≤ a) :
     rcases hchoice with h | h
     · exact ⟨2 * a - 1, h, by linarith, Or.inl rfl⟩
     · exact ⟨2 * a + 1, h, by linarith, Or.inr rfl⟩
-  have hne : f.natAbs ≠ 1 := by
-    have hle : 3 ≤ f.natAbs := by
-      have h := Int.le_natAbs (a := f); omega
-    omega
-  obtain ⟨q, hq, hqdvd⟩ := Nat.exists_prime_and_dvd hne
-  have hqf : (q : ℤ) ∣ f := by
-    have h1 : (q : ℤ) ∣ ((f.natAbs : ℕ) : ℤ) := by exact_mod_cast hqdvd
-    rw [Int.natCast_natAbs, abs_of_nonneg (by linarith)] at h1
-    exact h1
+  obtain ⟨q, hq, hqf⟩ := exists_natPrime_dvd_of_one_lt (by linarith : 1 < f)
   have hqU : (q : ℤ) ∣ stormU a 3 := by
     rw [stormU_three]
     have hdiv : f ∣ 4 * a ^ 2 - 1 := by
@@ -282,7 +231,6 @@ private theorem stormU_five_newprime (a : ℤ) (ha : 2 ≤ a) (p : ℕ) (hp : p.
   obtain ⟨m, rfl⟩ := hp.odd_of_ne_two hp2
   have hm5 : 5 ≤ 2 * m + 1 := hp5
   have ht1 : (1 : ℤ) ≤ ((2 * m + 1 : ℕ) : ℤ) := by exact_mod_cast (by omega : 1 ≤ 2 * m + 1)
-  have hu_nonneg : 0 ≤ stormU a (2 * m + 1) := stormU_nonneg a ha _
   have hu_gt : ((2 * m + 1 : ℕ) : ℤ) < stormU a (2 * m + 1) :=
     stormU_gt_self a ha _ (by omega)
   by_contra hnone
@@ -304,15 +252,7 @@ private theorem stormU_five_newprime (a : ℤ) (ha : 2 ≤ a) (p : ℕ) (hp : p.
     exact (Nat.prime_dvd_prime_iff_eq hqp hp).mp hN
   have claim2 : ((2 * m + 1 : ℕ) : ℤ) ∣ a ^ 2 - 1 := by
     have h1u : (1 : ℤ) < stormU a (2 * m + 1) := lt_of_le_of_lt ht1 hu_gt
-    have hune : (stormU a (2 * m + 1)).natAbs ≠ 1 := by
-      have hle : 1 < (stormU a (2 * m + 1)).natAbs := by
-        have hle2 := Int.le_natAbs (a := stormU a (2 * m + 1)); omega
-      omega
-    obtain ⟨q0, hq0, hq0dvd⟩ := Nat.exists_prime_and_dvd hune
-    have hq0u : (q0 : ℤ) ∣ stormU a (2 * m + 1) := by
-      have h1 : (q0 : ℤ) ∣ (((stormU a (2 * m + 1)).natAbs : ℕ) : ℤ) := by exact_mod_cast hq0dvd
-      rw [Int.natCast_natAbs, abs_of_nonneg hu_nonneg] at h1
-      exact h1
+    obtain ⟨q0, hq0, hq0u⟩ := exists_natPrime_dvd_of_one_lt h1u
     have e1 : q0 = 2 * m + 1 := claim1 q0 hq0 hq0u
     have hq0e := h q0 hq0 hq0u
     rwa [e1] at hq0e
@@ -369,15 +309,7 @@ private theorem stormU_five_newprime (a : ℤ) (ha : 2 ≤ a) (p : ℕ) (hp : p.
     have hsq : (((2 * m + 1 : ℕ) : ℤ)) ^ 2 ∣ stormU a (2 * m + 1) := by
       refine ⟨v, by rw [hw, hv]; ring⟩
     exact claim3 hsq
-  have hwne : w.natAbs ≠ 1 := by
-    have hle : 1 < w.natAbs := by
-      have hle2 := Int.le_natAbs (a := w); omega
-    omega
-  obtain ⟨q1, hq1, hq1dvd⟩ := Nat.exists_prime_and_dvd hwne
-  have hqw : (q1 : ℤ) ∣ w := by
-    have h1 : (q1 : ℤ) ∣ ((w.natAbs : ℕ) : ℤ) := by exact_mod_cast hq1dvd
-    rw [Int.natCast_natAbs, abs_of_nonneg (by linarith)] at h1
-    exact h1
+  obtain ⟨q1, hq1, hqw⟩ := exists_natPrime_dvd_of_one_lt hw1
   have hq1u : (q1 : ℤ) ∣ stormU a (2 * m + 1) := by
     rw [hw]; exact dvd_mul_of_dvd_right hqw ((2 * m + 1 : ℕ) : ℤ)
   have e1 : q1 = 2 * m + 1 := claim1 q1 hq1 hq1u
@@ -390,6 +322,14 @@ private theorem stormU_prime_newprime (a : ℤ) (ha : 2 ≤ a) (p : ℕ) (hp : p
   · by_cases h3 : p = 3
     · subst h3; exact stormU_three_newprime a ha
     · exact stormU_five_newprime a ha p hp (hp.five_le_of_ne_two_of_ne_three h2 h3)
+
+/-- If `d > 0`, then every solution of `x ^ 2 - d * y ^ 2 = 1` with `x > 0` and `y > 0`
+has `x > 1`. -/
+private theorem pell_one_lt_x {d : ℤ} (hd : 0 < d) (s : Pell.Solution₁ d)
+    (hsx : 0 < s.x) (hsy : 0 < s.y) : 1 < s.x := by
+  have hpos : (0 : ℤ) < s.y ^ 2 := by positivity
+  have h1d : (1 : ℤ) ≤ d := hd
+  nlinarith [s.prop_x, hpos, hsx, h1d]
 
 private theorem pell_pow_y_newprime (d : ℤ) (hd : 0 < d) (c : Pell.Solution₁ d)
     (hcx : 0 < c.x) (hcy : 0 < c.y) (k : ℕ) (hk : 2 ≤ k) :
@@ -407,12 +347,7 @@ private theorem pell_pow_y_newprime (d : ℤ) (hd : 0 < d) (c : Pell.Solution₁
   have hetay : (0 : ℤ) < (c ^ j).y := by
     have h := Pell.Solution₁.y_pow_succ_pos hcx hcy (j - 1)
     rwa [show (j - 1).succ = j from by omega] at h
-  have heta2 : 2 ≤ (c ^ j).x := by
-    have hsq : (0 : ℤ) < ((c ^ j).y) ^ 2 := by
-      rw [pow_two]; exact mul_self_pos.mpr (ne_of_gt hetay)
-    have hxx := (c ^ j).prop_x
-    have h1d : (1 : ℤ) ≤ d := hd
-    nlinarith [hxx, hsq, hetax, h1d]
+  have heta2 : 2 ≤ (c ^ j).x := pell_one_lt_x hd (c ^ j) hetax hetay
   obtain ⟨q, hq, hqU, hqe⟩ := stormU_prime_newprime (c ^ j).x heta2 k.minFac hpp
   have hkk : k = j * k.minFac := hj.trans (mul_comm _ _)
   have hpow : c ^ k = (c ^ j) ^ k.minFac := by conv_lhs => rw [hkk]; rw [pow_mul]
@@ -429,15 +364,8 @@ private theorem pell_rad_unique (d : ℤ) (hd : 0 < d) (a b : Pell.Solution₁ d
     (hax : 0 < a.x) (hay : 0 < a.y) (hbx : 0 < b.x) (hby : 0 < b.y)
     (ha : ∀ q : ℕ, q.Prime → (q : ℤ) ∣ a.y → (q : ℤ) ∣ d)
     (hb : ∀ q : ℕ, q.Prime → (q : ℤ) ∣ b.y → (q : ℤ) ∣ d) : a = b := by
-  have one_lt : ∀ s : Pell.Solution₁ d, 0 < s.x → 0 < s.y → 1 < s.x := by
-    intro s hsx hsy
-    have hne : s.y ≠ 0 := ne_of_gt hsy
-    have hpos : (0 : ℤ) < s.y ^ 2 := by
-      rw [pow_two]; exact mul_self_pos.mpr hne
-    have h1d : (1 : ℤ) ≤ d := hd
-    nlinarith [s.prop_x, hpos, hsx, h1d]
   have hnsq : ¬ IsSquare d :=
-    Pell.Solution₁.d_nonsquare_of_one_lt_x (one_lt a hax hay)
+    Pell.Solution₁.d_nonsquare_of_one_lt_x (pell_one_lt_x hd a hax hay)
   obtain ⟨ε, hε⟩ := Pell.IsFundamental.exists_of_not_isSquare hd hnsq
   have key : ∀ s : Pell.Solution₁ d, 0 < s.x → 0 < s.y →
       (∀ q : ℕ, q.Prime → (q : ℤ) ∣ s.y → (q : ℤ) ∣ d) → s = ε := by

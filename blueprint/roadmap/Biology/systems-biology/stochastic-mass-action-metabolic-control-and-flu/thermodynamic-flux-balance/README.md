@@ -7,5 +7,7 @@ Thermodynamic constraints on flux balance analysis: feasibility for given chemic
 - [Thermodynamically feasible flux for given chemical potentials](thermodynamically-feasible-flux.md)
 - [Sign-compatible internal cycle of a flux](sign-compatible-internal-cycle.md)
 - [Loop law for thermodynamically feasible fluxes](loopless-iff-exists-chemical-potential.md)
+- [Tightened Lower](tightened-lower.md)
+- [Tightened Upper](tightened-upper.md)
 - [Flux balance with fixed chemical potentials is a bounded linear program](fixed-potential-flux-balance-bounds.md)
 - [Element-balance obstruction to flux-balance feasibility](element-balance-of-exchange-fluxes.md)

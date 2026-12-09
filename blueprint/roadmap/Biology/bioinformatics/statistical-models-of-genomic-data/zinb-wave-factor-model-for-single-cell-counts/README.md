@@ -9,6 +9,8 @@ The ZINB-WaVE model treats each entry of a cells-by-genes count matrix as a zero
 - [SVDResplit](svdresplit.md)
 - [Local Estimates](local-estimates.md)
 - [ZINB-WaVE regression model and penalized likelihood](zinb-wave-regression-model-and-penalized-likelihood.md)
+- [Factor Penalty](factor-penalty.md)
+- [Balanced Factor Penalty](balanced-factor-penalty.md)
 - [Nuclear-norm form of the ZINB-WaVE factor penalty](nuclear-norm-form-of-the-zinb-wave-factor-penalty.md)
 - [Single-cell genomics](single-cell-genomics/README.md)
 - [Single-cell and bulk expression analysis](single-cell-and-bulk-expression-analysis/README.md)
