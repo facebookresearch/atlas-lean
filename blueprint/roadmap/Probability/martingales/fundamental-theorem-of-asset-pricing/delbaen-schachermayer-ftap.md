@@ -22,8 +22,20 @@ For the one-period, finite-state counterpart, see the [fundamental theorem of as
 - [Stochastic integral against a semimartingale](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/stochastic-integral-against-a-semimartingale.md)
 - [Local martingales and localization](../quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 
+## Proof sketch
+
+Suppose NFLVR holds. The cone $C$ contains $-L^\infty_+$ and meets $L^\infty_+$ only at zero. The closedness theorem gives the stronger fact that $C$ is weak-star closed. Kreps–Yan separation now gives $Q\sim\mathbb P$ with $E_Q[X]\le 0$ for every $X\in C$. Stop $S$ at a localizing time $\tau$ for which $S^\tau$ is bounded. For $s<t$, $A\in\mathcal F_s$, and any asset $i$, taking either sign of a unit position on $A$ over $(s,t]$ until $\tau$ gives bounded admissible gains. Thus $E_Q[\mathbf 1_A(S^i_{t\wedge\tau}-S^i_{s\wedge\tau})]=0$. Each stopped price is a $Q$-martingale, and the localizing sequence gives the conclusion for $S$.
+
+Conversely, let $Q$ be an equivalent local martingale measure. By the Ansel–Stricker lemma each admissible gain is a $Q$-supermartingale starting at zero. Every $X\in C$ is dominated by such a terminal gain, so $E_Q[X]\le 0$. This inequality passes to the norm closure of $C$; a nonnegative element of that closure must vanish $Q$-almost surely and hence $\mathbb P$-almost surely.
+
+## Proof depends on
+
+- [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-of-bounded-claims.md)
+- [Kreps–Yan separation in $L^\infty$](kreps-yan-separation.md)
+- [Lower-bounded gains from a local martingale (Ansel–Stricker)](ansel-stricker-lower-bounded-gains.md)
+
 ## Sources
 
 - F. Delbaen and W. Schachermayer, [“A general version of the fundamental theorem of asset pricing”](https://doi.org/10.1007/BF01450498), *Mathematische Annalen* 300 (1994), 463–520.
-- J. Teichmann, [*Mathematical Finance*](https://metaphor.ethz.ch/x/2019/hs/401-4889-00L/src/lecturenotesMF20180108.pdf), ETH Zürich lecture notes, Chapter 1, §1 (finite-horizon localization, the Émery topology, and Definition 1.27 for truncation), §§4–5 (admissibility and the finite-horizon theorem).
+- J. Teichmann, [*Mathematical Finance*](https://metaphor.ethz.ch/x/2019/hs/401-4889-00L/src/lecturenotesMF20180108.pdf), ETH Zürich lecture notes, Chapter 1, §1 (finite-horizon localization, the Émery topology, and Definition 1.27 for truncation), §§4–5 (Theorem 4.10 on separation, Theorem 5.7 on closedness, and Theorem 5.5 with Remark 5.6 for locally bounded prices).
 - R. L. Karandikar, [“Remarks on the stochastic integral”](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol48_2017_4_ART02.pdf), *Indian Journal of Pure and Applied Mathematics* 48 (2017), 469–493, §§2 and 5 (predictability and the vector integral).
