@@ -12,7 +12,7 @@ the size-weighted collision rate under the product law. Without independence of 
 
 ## Proof depends on
 
-- [Structured coalescent for n lineages with a general migration matrix](../../structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md)
+- [Structured coalescent for n lineages with a general migration matrix](../../structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md)
 - [Under Möhle–Sagitov, transition matrices converge to Kingman's](tendsto-ancestral-matrix-pow.md)
 
 ## Expansion

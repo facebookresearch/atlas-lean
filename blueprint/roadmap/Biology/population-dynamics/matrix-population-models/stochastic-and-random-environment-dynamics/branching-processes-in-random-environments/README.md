@@ -9,4 +9,4 @@ Multitype Galton–Watson processes whose offspring law is driven by a stationar
 
 ## Related topics
 
-- [Seed-bank coalescent](../../../../coalescent-theory/structured-coalescent/seed-bank-coalescent/README.md)
+- [Seed-bank coalescent](../../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/seed-bank-coalescent/README.md)

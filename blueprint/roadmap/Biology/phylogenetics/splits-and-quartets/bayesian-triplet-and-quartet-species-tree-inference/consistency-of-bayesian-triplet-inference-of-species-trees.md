@@ -26,7 +26,7 @@ As $J \to \infty$ the empirical pattern frequencies converge to the true probabi
 
 ## Depends on
 
-- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
+- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/species-tree.md)
 - [Jukes–Cantor transition probability](../../substitution-models/jukes-cantor-model/jc-prob.md)
 
 ## Proof depends on

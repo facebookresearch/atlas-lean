@@ -2,7 +2,7 @@
 
 Let `μ` be a probability measure on a measurable space `Ω`, under which expectations and
 covariances are taken; let `n` be a natural number and `θ` a real number. Let `T_k` (`k ∈ ℕ`) be
-[Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a sample of size `n` under `μ` (for `2 ≤ k ≤ n`, `T_k` has the
+[Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a sample of size `n` under `μ` (for `2 ≤ k ≤ n`, `T_k` has the
 exponential law with rate `C(k, 2)`, and `T_2, …, T_n` are independent), each `T_k` measurable.
 Let `τ` be a random block-size history (a random list of lists of block sizes) such that every
 preimage `τ⁻¹(A)` is measurable, with the [random-joining law](../expected-site-frequency-spectrum/random-joining.md) from `n` singletons,

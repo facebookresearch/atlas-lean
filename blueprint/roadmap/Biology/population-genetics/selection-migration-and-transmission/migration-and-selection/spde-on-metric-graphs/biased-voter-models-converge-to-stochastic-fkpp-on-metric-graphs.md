@@ -40,7 +40,7 @@ where $\partial_e u(v)$ is the derivative of $u$ along $e$ at $v$ in the directi
 
 ## Depends on
 
-- [Coalescing random walks dual to the voter model on a finite graph](../../../../coalescent-theory/structured-coalescent/coalescing-random-walks-dual-to-the-voter-moran.md)
+- [Coalescing random walks dual to the voter model on a finite graph](../../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/coalescing-random-walks-dual-to-the-voter-moran.md)
 
 ## Expansion
 

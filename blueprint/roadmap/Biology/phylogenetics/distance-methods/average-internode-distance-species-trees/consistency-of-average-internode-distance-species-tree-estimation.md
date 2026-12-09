@@ -12,7 +12,7 @@ The ASTRID method returns the tree found by a balanced minimum evolution (BME) l
 
 ## Depends on
 
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Expansion
 

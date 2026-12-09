@@ -1,10 +1,10 @@
 # The mean of Tajima's D under the neutral model
 
 Let `μ` be a probability measure, `n ≥ 4`, `θ` real, and let `T_k` be
-[Kingman holding times](../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+[Kingman holding times](../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 of a sample of `n` genes under `μ` (mutually independent, with `T_k` exponential of rate
 `k (k - 1) / 2` for `2 ≤ k ≤ n`), with
-[total branch length](../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/total-length.md)
+[total branch length](../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/total-length.md)
 `L`, and let `𝒢` be a sub-σ-algebra. Suppose that
 
 - the number of segregating sites `S` is square integrable, with `S = 0` or `S ≥ 1` almost

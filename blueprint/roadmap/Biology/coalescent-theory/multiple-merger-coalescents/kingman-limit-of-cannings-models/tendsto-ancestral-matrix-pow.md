@@ -10,7 +10,7 @@ Let the sequence of [Cannings models](../cannings-models/cannings-model.md) `W_N
 
 where `Π_N` is the [ancestral matrix](ancestral-matrix.md) of a sample of `n` genes under `W_N`,
 `⌊y⌋` is the largest natural number at most `y`, `exp` is the matrix exponential and `Q_n` is the
-[rate matrix](../../partition-valued-kingman-coalescent/partition-rate.md) of Kingman's
+[rate matrix](../../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate.md) of Kingman's
 partition-valued coalescent. The left side is the transition matrix of the ancestral partition from
 generation `⌊s / c_N⌋` to generation `⌊t / c_N⌋`, the right side that of Kingman's `n`-coalescent
 over a time `t - s` (Möhle 2000; Möhle–Sagitov 2001). At an `N` with `c_N = 0` (for instance

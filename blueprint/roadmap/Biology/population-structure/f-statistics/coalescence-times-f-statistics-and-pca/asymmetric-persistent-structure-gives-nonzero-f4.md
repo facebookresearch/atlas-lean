@@ -25,7 +25,7 @@ conclusions while preserving that model's hypotheses.
 
 ## Depends on
 
-- [General killed-pair model and first-step equations](../../../coalescent-theory/structured-coalescent/strobeck-nagylaki-invariance-size-weighted-mean.md)
+- [General killed-pair model and first-step equations](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/strobeck-nagylaki-invariance-size-weighted-mean.md)
 - [Coalescent model and its heterozygosity-time assumption](coalescent-model.md)
 - [Definition of f4](../patterson-s-f-statistics/f4.md)
 

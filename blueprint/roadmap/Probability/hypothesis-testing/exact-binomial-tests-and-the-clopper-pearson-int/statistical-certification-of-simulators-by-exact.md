@@ -1,6 +1,6 @@
 # Statistical certification of simulators by exact finite-sample tests
 
-Let a simulator produce independent replicates, and let $A$ be an event whose probability $p_0$ under the exact model is known in closed form; for example, for a sample of $n=2$ lineages under [Kingman's coalescent](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md) in coalescent time units, $P(T_{\mathrm{MRCA}}>t)=e^{-t}$. Run $B$ independent replicates, let $X$ be the number in which $A$ occurs, so $X\sim\mathrm{Bin}(B,p)$ where $p$ is the simulator's true probability of $A$, and reject at level $\alpha\in(0,1)$ when the [exact two-sided binomial test](README.md) rejects $p=p_0$, for instance when $p_0$ lies outside the [Clopper–Pearson interval](clopper-pearson-coverage.md) at level $\alpha$. Then:
+Let a simulator produce independent replicates, and let $A$ be an event whose probability $p_0$ under the exact model is known in closed form; for example, for a sample of $n=2$ lineages under [Kingman's coalescent](../../../Biology/coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md) in coalescent time units, $P(T_{\mathrm{MRCA}}>t)=e^{-t}$. Run $B$ independent replicates, let $X$ be the number in which $A$ occurs, so $X\sim\mathrm{Bin}(B,p)$ where $p$ is the simulator's true probability of $A$, and reject at level $\alpha\in(0,1)$ when the [exact two-sided binomial test](README.md) rejects $p=p_0$, for instance when $p_0$ lies outside the [Clopper–Pearson interval](clopper-pearson-coverage.md) at level $\alpha$. Then:
 
 - if the simulator is exact ($p=p_0$), the probability of rejection is at most $\alpha$, for every $B$;
 - if $p\ne p_0$, the probability of rejection tends to $1$ as $B\to\infty$;
@@ -18,7 +18,7 @@ For example, a simulator that returns a biased coin with probability $p\ne p_0$ 
 
 ## Proof depends on
 
-- [Hudson's algorithm without recombination samples Kingman's coalescent](../../../Biology/coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md)
+- [Hudson's algorithm without recombination samples Kingman's coalescent](../../../Biology/coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md)
 
 ## Expansion
 

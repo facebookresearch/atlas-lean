@@ -10,8 +10,8 @@ Applied this way, $\mathrm{NC}$ is a test for the Maruyama effect: under a const
 
 ## Depends on
 
-- [Four-gamete condition for two sites](../../coalescent-theory/hudson-kaplan-bound-on-recombination-events/four-gametes.md)
-- [Haplotypes carrying an allele at a site](../../coalescent-theory/hudson-kaplan-bound-on-recombination-events/carriers.md)
+- [Four-gamete condition for two sites](../../coalescent-theory/recombination-and-ancestral-recombination-graphs/hudson-kaplan-bound-on-recombination-events/four-gametes.md)
+- [Haplotypes carrying an allele at a site](../../coalescent-theory/recombination-and-ancestral-recombination-graphs/hudson-kaplan-bound-on-recombination-events/carriers.md)
 - [Symmetry of the mean age in the selection coefficient](../../population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/mean-age-neg.md)
 - [The Maruyama effect](../../population-genetics/diffusion-theory/allele-age-and-the-maruyama-effect/mean-age-lt.md)
 

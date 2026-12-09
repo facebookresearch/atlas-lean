@@ -1,6 +1,6 @@
 # Gene tree topology probabilities on a phylogenetic network via MUL-trees and allele mappings
 
-Let $\Psi$ be a rooted binary species network on species set $\mathcal{X}$ with branch lengths in coalescent units and an inheritance probability on each reticulation edge, with gene lineages evolving under [the network multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md). For a locus, let $A_x$ be the set of alleles sampled from species $x$ and $G$ a rooted gene tree topology on $\bigcup_x A_x$.
+Let $\Psi$ be a rooted binary species network on species set $\mathcal{X}$ with branch lengths in coalescent units and an inheritance probability on each reticulation edge, with gene lineages evolving under [the network multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md). For a locus, let $A_x$ be the set of alleles sampled from species $x$ and $G$ a rooted gene tree topology on $\bigcup_x A_x$.
 
 **Construction.**
 
@@ -16,8 +16,8 @@ Given independent loci with gene trees $G_1, \dots, G_m$, the likelihood of $\Ps
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Expansion
 

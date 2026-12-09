@@ -16,7 +16,7 @@ and the posterior of each $N_b$ given the gene trees is inverse-gamma$(\alpha + 
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
 
 ## Proof depends on
 

@@ -10,7 +10,7 @@ $$\{a_1,a_2\}\,|\,\{b_1,b_2\}\ \text{ is a CE-split of } N|_{\{a_1,a_2,b_1,b_2\}
 
 ## Depends on
 
-- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../../../coalescent-theory/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
+- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Expansion
 

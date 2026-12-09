@@ -122,7 +122,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [A Hidden Markov Model Approach for Simultaneously Estimating Local Ancestry and Admixture Time Using Next Generation Sequence Data in Samples of Arbitrary Ploidy](<https://doi.org/10.1371/journal.pgen.1006529>). *PLoS Genetics*.
 - [Fast admixture analysis and population tree estimation for SNP and NGS data](<https://doi.org/10.1093/bioinformatics/btx098>). *Bioinformatics*.
 - [Modeling Continuous Admixture Using Admixture-Induced Linkage Disequilibrium](<https://doi.org/10.1038/srep43054>). *Scientific Reports*.
-- [Inferring Recent Demography from Isolation by Distance of Long Shared Sequence Blocks](<https://doi.org/10.1534/genetics.116.196220>). *Genetics*. Cited on the roadmap: [Expected IBD block sharing under two-dimensional diffusion of ancestry](../../coalescent-theory/structured-coalescent/ibd-block-sharing-under-spatial-diffusion/expected-ibd-block-sharing-under-spatial-diffusion.md).
+- [Inferring Recent Demography from Isolation by Distance of Long Shared Sequence Blocks](<https://doi.org/10.1534/genetics.116.196220>). *Genetics*. Cited on the roadmap: [Expected IBD block sharing under two-dimensional diffusion of ancestry](../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/ibd-block-sharing-under-spatial-diffusion/expected-ibd-block-sharing-under-spatial-diffusion.md).
 - [A Unified Characterization of Population Structure and Relatedness](<https://doi.org/10.1534/genetics.116.198424>). *Genetics*.
 
 ### 2018

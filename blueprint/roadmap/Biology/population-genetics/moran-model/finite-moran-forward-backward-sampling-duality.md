@@ -38,12 +38,12 @@ both generators.
 ## Depends on
 
 - [One-step Moran probabilities](moran-prob.md)
-- [Kingman block-counting generator](../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
+- [Kingman block-counting generator](../../coalescent-theory/kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 
 ## Proof depends on
 
 - [Exact neutral Moran ancestral partition kernel](moran-model-genealogy-per-step-c-2-n-2-and-time.md)
-- [Truncation consistency of block-counting semigroups](../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/exp-smul-block-counting-generator-cast-l.md)
+- [Truncation consistency of block-counting semigroups](../../coalescent-theory/kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/exp-smul-block-counting-generator-cast-l.md)
 - [Kernel form of neutral Wright–Fisher moment duality](../diffusion-theory/wright-fisher-semigroup-and-moment-duality/integral-wf-transition-kernel-x-pow.md)
 
 ## Expansion

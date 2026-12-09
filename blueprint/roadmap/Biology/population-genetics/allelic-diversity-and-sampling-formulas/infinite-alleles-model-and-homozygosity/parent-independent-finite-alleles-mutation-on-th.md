@@ -1,6 +1,6 @@
 # Parent-independent finite-alleles mutation on the coalescent genealogy
 
-Let $E=\{1,\ldots,K\}$ be a finite set of types, $K\ge1$, let $\pi=(\pi_1,\ldots,\pi_K)$ be a probability vector with $\pi_i>0$ for every $i$, and let $\theta>0$. Take a sample of $n\ge1$ genes whose genealogy is the [Kingman $n$-coalescent](../../../coalescent-theory/partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md) (each pair of lineages merges at rate $1$). Given the genealogy, mutations fall on every branch as a [Poisson point process](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md) of rate $\theta/2$ per unit length, independently on distinct branches. At each mutation the gene takes a new type drawn from $\pi$, independently of everything else; the new type may equal the old one. The type of the most recent common ancestor is drawn from $\pi$, independently of the genealogy and of the mutations (stationary root). Types are inherited along branches between mutations. Then:
+Let $E=\{1,\ldots,K\}$ be a finite set of types, $K\ge1$, let $\pi=(\pi_1,\ldots,\pi_K)$ be a probability vector with $\pi_i>0$ for every $i$, and let $\theta>0$. Take a sample of $n\ge1$ genes whose genealogy is the [Kingman $n$-coalescent](../../../coalescent-theory/kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md) (each pair of lineages merges at rate $1$). Given the genealogy, mutations fall on every branch as a [Poisson point process](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md) of rate $\theta/2$ per unit length, independently on distinct branches. At each mutation the gene takes a new type drawn from $\pi$, independently of everything else; the new type may equal the old one. The type of the most recent common ancestor is drawn from $\pi$, independently of the genealogy and of the mutations (stationary root). Types are inherited along branches between mutations. Then:
 
 1. Two sampled genes are identical in state with probability
 
@@ -16,7 +16,7 @@ Special cases. For the uniform law $\pi_i=1/K$, the identity probability is $\fr
 
 ## Depends on
 
-- [Kingman's coalescent on the natural numbers](../../../coalescent-theory/partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md)
+- [Kingman's coalescent on the natural numbers](../../../coalescent-theory/kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md)
 - [Poisson point process with finite intensity](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
 
 ## Proof depends on

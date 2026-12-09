@@ -28,8 +28,8 @@ $$\mathrm{Var}[X_1\mid \text{block coalesces}] = \tfrac13 e^{-f}\big(1-\tfrac13 
 
 Statement prerequisites:
 
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
-- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
+- [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/species-tree.md)
 
 ## Sources
 

@@ -52,7 +52,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Properties of Consensus Methods for Inferring Species Trees from Gene Trees](<https://doi.org/10.1093/sysbio/syp008>). *Systematic Biology*.
 - [Phylogenetic Analysis in the Anomaly Zone](<https://doi.org/10.1093/sysbio/syp034>). *Systematic Biology*.
 - [Fast and Consistent Estimation of Species Trees Using Supermatrix Rooted Triples](<https://doi.org/10.1093/molbev/msp250>). *Molecular Biology and Evolution*.
-- [Bayesian Inference of Species Trees from Multilocus Data](<https://doi.org/10.1093/molbev/msp274>). *Molecular Biology and Evolution*. Cited on the roadmap: [Hierarchical Bayesian posterior for species trees from multilocus data](../../coalescent-theory/multispecies-coalescent/hierarchical-bayesian-posterior-for-species-trees-from-multilocus-data.md).
+- [Bayesian Inference of Species Trees from Multilocus Data](<https://doi.org/10.1093/molbev/msp274>). *Molecular Biology and Evolution*. Cited on the roadmap: [Hierarchical Bayesian posterior for species trees from multilocus data](../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/hierarchical-bayesian-posterior-for-species-trees-from-multilocus-data.md).
 
 ### 2010
 
@@ -151,7 +151,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2021
 
 - [A Structure Theorem for Rooted Binary Phylogenetic Networks and Its Implications for Tree-Based Networks](<https://doi.org/10.1137/19m1297403>). *SIAM Journal on Discrete Mathematics*.
-- [Complexity of the simplest species tree problem](<https://doi.org/10.1093/molbev/msab009>). *Molecular Biology and Evolution*. Cited on the roadmap: [Probit-linear error rate of species-tree estimation](../../coalescent-theory/multispecies-coalescent/three-species-species-tree-estimation/probit-linear-error-rate-of-species-tree-estimation.md).
+- [Complexity of the simplest species tree problem](<https://doi.org/10.1093/molbev/msab009>). *Molecular Biology and Evolution*. Cited on the roadmap: [Probit-linear error rate of species-tree estimation](../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/three-species-species-tree-estimation/probit-linear-error-rate-of-species-tree-estimation.md).
 - [Phylogenetic Permulations: A Statistically Rigorous Approach to Measure Confidence in Associations in a Phylogenetic Context](<https://doi.org/10.1093/molbev/msab068>). *Molecular Biology and Evolution*.
 - [Polynomial-Time Statistical Estimation of Species Trees Under Gene Duplication and Loss](<https://doi.org/10.1089/cmb.2020.0424>). *Journal of Computational Biology*.
 - [Unifying Phylogenetic Birth–Death Models in Epidemiology and Macroevolution](<https://doi.org/10.1093/sysbio/syab049>). *Systematic Biology*.

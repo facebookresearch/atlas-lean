@@ -30,7 +30,7 @@ In a matching gene tree the internal branch includes the part of branch $1$ duri
 
 Statement prerequisites:
 
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Sources
 

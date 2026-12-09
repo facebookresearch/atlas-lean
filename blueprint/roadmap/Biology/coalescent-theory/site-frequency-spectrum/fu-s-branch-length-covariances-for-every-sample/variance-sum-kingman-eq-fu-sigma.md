@@ -1,7 +1,7 @@
 # Variance of a linear SFS statistic
 
 Let `μ` be a probability measure on a measurable space `Ω` and `n` a natural number. Let `(T_k)`
-be [Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a sample of size `n` under `μ`: for
+be [Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a sample of size `n` under `μ`: for
 `2 ≤ k ≤ n`, `T_k` is exponential with rate `C(k, 2)`, and `T_2, …, T_n` are mutually independent.
 Let `τ` be a random list of block-size lists such that every preimage `τ⁻¹(S)` is measurable, with
 the [random-joining law](../expected-site-frequency-spectrum/random-joining.md) from `n` singletons,

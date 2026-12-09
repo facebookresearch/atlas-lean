@@ -39,13 +39,13 @@ surely. No probability distribution on the finite states at $t=0$ is
 claimed for the entrance law.
 
 For the boundary comparison $\theta=0$, the positive-state finite formula
-reduces to [the neutral Tavaré formula](../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+reduces to [the neutral Tavaré formula](../../../coalescent-theory/kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 for $1\le j\le i$. In that case a nonempty chain stops at one rather than
 zero; the positive-$\theta$ assertion about absorption at zero does not apply.
 
 ## Depends on
 
-- [Neutral Tavaré formula, for the boundary comparison](../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+- [Neutral Tavaré formula, for the boundary comparison](../../../coalescent-theory/kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 
 ## Expansion
 

@@ -32,12 +32,12 @@ as the formulation with a $4 \times 3$ square root of $\Sigma$, while avoiding a
 
 ## Depends on
 
-- [Generator of the two-locus Wright–Fisher diffusion](../../coalescent-theory/two-locus-coalescent/two-locus-generator.md)
+- [Generator of the two-locus Wright–Fisher diffusion](../../coalescent-theory/recombination-and-ancestral-recombination-graphs/two-locus-coalescent/two-locus-generator.md)
 - [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 
-- [Generator of the two-locus Wright–Fisher diffusion](../../coalescent-theory/two-locus-coalescent/two-locus-generator.md)
+- [Generator of the two-locus Wright–Fisher diffusion](../../coalescent-theory/recombination-and-ancestral-recombination-graphs/two-locus-coalescent/two-locus-generator.md)
 
 ## Expansion
 

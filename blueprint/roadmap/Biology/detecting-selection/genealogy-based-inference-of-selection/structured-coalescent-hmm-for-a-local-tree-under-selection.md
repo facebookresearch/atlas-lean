@@ -30,7 +30,7 @@ Exchangeability within each allelic class means only the lineage counts, not the
 
 ## Depends on
 
-- [Tavaré's formula for the number of ancestral lineages](../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+- [Tavaré's formula for the number of ancestral lineages](../../coalescent-theory/kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 
 ## Sources
 

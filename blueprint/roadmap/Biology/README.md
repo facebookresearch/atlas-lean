@@ -11,9 +11,9 @@ $x$ with scaled selection coefficient $\sigma = 2Ns \ne 0$ (and $x$ when $\sigma
 [Ewens sampling formula](population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/README.md) gives the law
 of the allelic partition of a sample under the neutral infinite-alleles model.
 [Coalescent theory](coalescent-theory/README.md) traces genealogies backward in time: under
-[Kingman's coalescent](coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/README.md) Watterson's
+[Kingman's coalescent](coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/README.md) Watterson's
 estimator of $\theta$ is unbiased for every sample of $n \ge 2$ genes, and the
-[multispecies coalescent](coalescent-theory/multispecies-coalescent/README.md) has an anomaly zone, where a gene tree
+[multispecies coalescent](coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/README.md) has an anomaly zone, where a gene tree
 that disagrees with the species tree is more probable than the one that agrees.
 
 [Bioinformatics](bioinformatics/README.md) is the largest field, with about a sixth of the articles, and over half of
@@ -62,7 +62,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 
 - [Bioinformatics](bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md): Count splitting for inference on latent variables.
 - [Statistical cancer genomics](cancer-genomics/cancer-genomics-reading-guide.md): Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies.
-- [Coalescent theory](coalescent-theory/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md): A pairwise coalescence hazard is not necessarily a population size.
+- [Coalescent theory](coalescent-theory/demographic-and-genealogical-inference/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md): A pairwise coalescence hazard is not necessarily a population size.
 - [Conservation genetics](conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
 - [Detecting selection](detecting-selection/selection-from-allele-frequency-time-series/detecting-selection-reading-guide.md): Selection estimates depend on what the frequency record observes.
 - [Epidemiologic inference](epidemiology/sensitivity-specificity-and-predictive-values/causal-inference-and-biostatistics/epidemiology-reading-guide.md): Causal estimands with competing events: total effects, elimination effects and doubly robust estimation.

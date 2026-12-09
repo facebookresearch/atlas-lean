@@ -21,7 +21,7 @@ where $\mathcal{M}_\infty$ is the CPP with intensity $\nu(dy)\mathbf{1}_{\{y < 1
 
 ## Depends on
 
-- [Holding times of Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Holding times of Kingman's coalescent](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Expansion
 

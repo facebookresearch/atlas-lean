@@ -20,7 +20,7 @@ $$D^*_{uv}[a,b] = -\ln p(ab.uv)$$
 
 ## Depends on
 
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 - [Split decomposition of a tree metric](../../distance-methods/neighbor-joining/dist-eq-sum-darts.md)
 
 ## Expansion

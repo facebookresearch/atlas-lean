@@ -25,7 +25,7 @@ For $O = 3$ with arbitrary irreducible $\mathbf P$, and for $O = 4$ with reversi
 
 ## Depends on
 
-- [Time to the most recent common ancestor under Kingman's coalescent](../../../kingman-s-coalescent-and-watterson-s-estimator/tmrca.md)
+- [Time to the most recent common ancestor under Kingman's coalescent](../../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/tmrca.md)
 
 ## Expansion
 

@@ -12,7 +12,7 @@ the total expected number of substitutions divided by the total length of the br
 
 ## Depends on
 
-- [Gene-tree density under the multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [Gene-tree density under the multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Expansion
 

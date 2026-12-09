@@ -1,6 +1,6 @@
 # Epoch-length vector of a Kingman genealogy
 
-For [Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+For [Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 `T_k` of a sample of size `n` under a measure `μ`, the epoch-length vector at `ω` is
 
 `E(ω) = (T_k(ω))_{2 ≤ k ≤ n}`,

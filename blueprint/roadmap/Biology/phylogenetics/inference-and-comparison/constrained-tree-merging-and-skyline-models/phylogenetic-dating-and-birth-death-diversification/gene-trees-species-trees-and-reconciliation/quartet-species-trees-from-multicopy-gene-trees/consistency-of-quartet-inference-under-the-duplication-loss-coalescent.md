@@ -10,7 +10,7 @@ In the duplication–loss–coalescent (DLCoal) model a *locus tree* first evolv
 
 ## Depends on
 
-- [The multispecies coalescent](../../../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [The multispecies coalescent](../../../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Expansion
 

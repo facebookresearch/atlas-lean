@@ -1,6 +1,6 @@
 # One generation of the ancestral process
 
-Let `ξ` be a [partition](../../partition-valued-kingman-coalescent/sample-partition.md) of the
+Let `ξ` be a [partition](../../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/sample-partition.md) of the
 sample `{0, …, n - 1}` with `b ≤ N` blocks, and let `k(i) ∈ {0, …, b - 1}` be the
 [label](block-index.md) of the block of `ξ` that contains gene `i`. The ancestral lineage of the
 block with label `k` sits at child `k` of the current generation. For a parent map

@@ -22,13 +22,13 @@ $$
     \mathbb{E}\bigl[(R^1_t)^{n_1} (R^2_t)^{n_2}\bigr] = \mathbb{E}\bigl[r_1^{N^1_t}\, r_2^{N^2_t}\bigr],
     $$
 
-    where $(N^1, N^2)$ counts lineages on each island in a [structured coalescent](../../../coalescent-theory/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md) with migration and coalescence, extended by killing (absorption in the cemetery $\Delta$, read as value $0$) or branching driven by immigration and selection.
+    where $(N^1, N^2)$ counts lineages on each island in a [structured coalescent](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md) with migration and coalescence, extended by killing (absorption in the cemetery $\Delta$, read as value $0$) or branching driven by immigration and selection.
 
 4. *(Large islands.)* As $z_1 = z_2 = z \to \infty$, $\mathbb{E}\sup_{t \le T} \|\mathbf{R}^{(z)}_t - \mathbf{R}^{(\infty)}_t\|^p \to 0$ for every $p > 1$, where $\mathbf{R}^{(\infty)}$ solves the deterministic ODE with the $1/z$ terms removed, and $\sqrt{z}(\mathbf{R}^{(z)} - \mathbf{R}^{(\infty)})$ converges weakly in $\mathbb{C}([0,T], \mathbb{R}^2)$ to the unique strong solution of a linear Gaussian SDE (a time-inhomogeneous Ornstein–Uhlenbeck process).
 
 ## Depends on
 
-- [Structured coalescent for n lineages with a general migration matrix](../../../coalescent-theory/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md)
+- [Structured coalescent for n lineages with a general migration matrix](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md)
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Quartet concordance factors of a four-taxon level-1 network
 
-For taxa $\{a, b, c, d\}$ the three unrooted quartets are $q_1 = ab|cd$, $q_2 = ac|bd$ and $q_3 = ad|bc$. The **concordance factor** $\mathrm{CF}_{q}$ of a quartet is the probability that a gene tree drawn under [the network multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md) displays $q$. Branch lengths are in coalescent units and $\gamma$ is the inheritance probability of a hybrid edge.
+For taxa $\{a, b, c, d\}$ the three unrooted quartets are $q_1 = ab|cd$, $q_2 = ac|bd$ and $q_3 = ad|bc$. The **concordance factor** $\mathrm{CF}_{q}$ of a quartet is the probability that a gene tree drawn under [the network multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md) displays $q$. Branch lengths are in coalescent units and $\gamma$ is the inheritance probability of a hybrid edge.
 
 **Species tree (no reticulation).** If the unrooted species quartet is $ab|cd$ with internal branch length $t$, then
 
@@ -28,8 +28,8 @@ a mixture over the four routings of the two lineages. The labels $t_2, t_3, t_4$
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Expansion
 

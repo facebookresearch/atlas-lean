@@ -22,7 +22,7 @@ So the asymptotic genetic distance depends on the whole migration graph through 
 
 ## Depends on
 
-- [Coalescing random walks dual to the voter model on a finite graph](../../../coalescent-theory/structured-coalescent/coalescing-random-walks-dual-to-the-voter-moran.md)
+- [Coalescing random walks dual to the voter model on a finite graph](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/coalescing-random-walks-dual-to-the-voter-moran.md)
 
 ## Expansion
 
