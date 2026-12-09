@@ -27,7 +27,9 @@ The quadratic for $p$ comes from $2\vartheta p^2-(1+3\vartheta)p+(1+\vartheta-\m
 
 ## Depends on
 
-- [Weak- and strong-migration limits with intermediate dominance](weak-and-strong-migration-limits-with-intermediate-dominance.md)
+- [Unique stable equilibrium under weak migration](unique-stable-equilibrium-under-weak-migration.md)
+- [Nine internal equilibria for recessive alleles](nine-internal-equilibria-for-recessive-alleles.md)
+- [Strong migration and average overdominance](strong-migration-and-average-overdominance.md)
 - [Gametic linkage disequilibrium](../../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
 
 ## Sources

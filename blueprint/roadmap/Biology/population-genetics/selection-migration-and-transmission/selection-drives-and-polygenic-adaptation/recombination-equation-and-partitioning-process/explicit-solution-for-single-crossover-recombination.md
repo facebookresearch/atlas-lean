@@ -22,7 +22,9 @@ where $\mathcal{S}(G)$ is the interval partition with cut set $G$.
 
 ## Depends on
 
-- [Solution of the recombination equation via the partitioning process](solution-of-the-recombination-equation-via-the-partitioning-process.md)
+- [Solution of the recombination equation](solution-of-the-recombination-equation.md)
+- [Recombination converges to linkage equilibrium](recombination-converges-to-linkage-equilibrium.md)
+- [Discrete-time recombination equation solution](discrete-time-recombination-equation-solution.md)
 
 ## Expansion
 
