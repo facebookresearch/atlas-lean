@@ -91,7 +91,7 @@ private theorem model (d : ℝ) :
         Fin.reduceEq, ite_true]
       rw [hdt]
       norm_num [fderiv_fun_neg, (hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 3) x).fderiv]
-  exact PhyslibExt.EarthScience.multispecies_transport_conserved_combinations
+  exact WantedExt.EarthScience.multispecies_transport_conserved_combinations
     2 1 0 1 (by intro i; norm_num) (Set.Ioo 0 1) isOpen_Ioo (convex_Ioo 0 1)
     (concentration d) (speciesFlux d) (fun i _ => if i = 0 then -1 else 1)
     (fun _ _ => 1) (fun _ => 1) Set.univ isOpen_univ (Set.subset_univ _)

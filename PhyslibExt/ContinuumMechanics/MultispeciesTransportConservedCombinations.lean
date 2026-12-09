@@ -17,17 +17,26 @@ import Mathlib.Tactic.Linarith
 /-!
 # Conserved combinations in multispecies transport on a box
 
-`PhyslibExt.EarthScience.multispecies_transport_conserved_combinations` proves the weighted
+A left-null combination of species concentrations obeys an integral balance on a
+three-dimensional box.
+
+## i. Overview
+
+`WantedExt.EarthScience.multispecies_transport_conserved_combinations` proves the weighted
 integral balance and conservation under zero total weighted outward flux on a nondegenerate
 rectangular box. Joint smoothness is required only on an open neighbourhood of the space-time
 box. The proof differentiates under the integral, cancels the weighted reactions, and applies
 the divergence theorem for boxes.
 
-## Main results
+## ii. Key results
 
-- `PhyslibExt.EarthScience.multispecies_transport_conserved_combinations`.
+- `WantedExt.EarthScience.multispecies_transport_conserved_combinations`.
 
-## References
+## iii. Table of contents
+
+- A. Weighted transport on a box
+
+## iv. References
 
 - OpenStax, _Calculus Volume 3_, Section 6.8, the divergence theorem (Theorem 6.20),
   `https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem`.
@@ -39,9 +48,11 @@ the divergence theorem for boxes.
 
 public section
 
-namespace PhyslibExt.EarthScience
+namespace WantedExt.EarthScience
 
 open MeasureTheory
+
+/-! ## A. Weighted transport on a box -/
 
 /-- Conserved combinations in multispecies transport on a nondegenerate closed box
 `Ω = Set.Icc a b = ∏ i, [a i, b i]` in `Fin 3 → ℝ` with `a i < b i`, over an open time
@@ -170,4 +181,4 @@ public theorem multispecies_transport_conserved_combinations
     (fun t ht => (hz t ht).differentiableAt.differentiableWithinAt)
     (fun t ht => (hz t ht).deriv) ht₁ ht₂
 
-end PhyslibExt.EarthScience
+end WantedExt.EarthScience
