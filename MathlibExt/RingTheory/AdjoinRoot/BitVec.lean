@@ -22,15 +22,18 @@ The construction is adapted from `bitsW`, `decW_surj`, and `decW_inj` in
 `eth/proof/variables/VariableBound/Field/Quot.lean` at
 https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5.
 
-Attribution notice: eth, a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section
 
 namespace BitVec
 
-private theorem degree_toPolynomial_lt {s : Nat} (w : BitVec s) :
+/-- A width-`s` word encodes a polynomial of degree below `s`. -/
+theorem degree_toPolynomial_lt {s : Nat} (w : BitVec s) :
     w.toPolynomial.degree < (s : WithBot Nat) := by
   simpa [toPolynomial] using Polynomial.degree_ofCoeffList_lt
     (w.toBoolListLE.map fun b => if b then (1 : ZMod 2) else 0)

@@ -31,7 +31,7 @@ Source: R. Benedetto, P. Ingram, R. Jones, M. Manes, J. H. Silverman, T. J. Tuck
 and open problems in arithmetic dynamics, Bull. Amer. Math. Soc. 56 (2019), 611-685,
 arXiv:1806.04980, section 'Dynamical Degrees of Rational Maps', Conjecture (Integrality Conjecture),
 Conjecture 13.17 of the published version. UnsolvedMath record UM-00800403 (`AMR-126-0026`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Rational self-maps of `ℙᴺ` are given by tuples of `N + 1` forms over `ℚ` of a common degree;
 dominance is algebraic independence of the forms (dominance of the cone map `𝔸ᴺ⁺¹ → 𝔸ᴺ⁺¹`). `fⁿ` is
@@ -55,8 +55,10 @@ noncomputable def iterTuple {N : ℕ} (F : Fin (N + 1) → MvPolynomial (Fin (N 
   (compTuple F)^[n] MvPolynomial.X
 
 /-- The degree of the rational map of `ℙᴺ` represented by the tuple `G`: the least `e` such that a
-nonzero tuple of degree-`e` forms is proportional to `G` (`Hᵢ Gⱼ = Hⱼ Gᵢ`), i.e. the common degree
-of the components of `G` after removing their common factor. -/
+nonzero tuple of degree-`e` forms is proportional to `G` (`Hᵢ Gⱼ = Hⱼ Gᵢ`). For a nonzero tuple of
+forms of a common degree this is the common degree of the components of `G` after removing their
+common factor. When no such `e` exists, as for `G = (X₀ + 1, 1)` with `N = 1`, the value is `0`,
+the infimum of the empty set in `ℕ`. -/
 noncomputable def ratDeg {N : ℕ} (G : Fin (N + 1) → MvPolynomial (Fin (N + 1)) ℚ) : ℕ :=
   sInf {e | ∃ H : Fin (N + 1) → MvPolynomial (Fin (N + 1)) ℚ, H ≠ 0 ∧
     (∀ i, (H i).IsHomogeneous e) ∧ ∀ i j, H i * G j = H j * G i}

@@ -19,6 +19,7 @@
 ## Cells with wells
 
 - [Cell rate of a finite-volume chain with wells](well-cell-rate.md)
+- [Well Cell Rate apply](well-cell-rate-apply.md)
 - [Enthalpy flux through a face](face-enthalpy-flux.md)
 - [Well energy rate of a cell](well-energy-rate.md)
 - [Finite-volume ledger with wells](stock-add-mul-well-cell-rate.md)

@@ -23,3 +23,8 @@ Probability in high dimension and on geometric objects: log-concave and uniform 
 - [Free probability](free-probability/README.md)
 - [Gaussian measures restricted to convex sets](gaussian-measures-restricted-to-convex-sets/README.md)
 - [Gaussian surface area of ellipsoids](gaussian-surface-area-of-ellipsoids/README.md)
+
+
+- [Gaussian partitions](gaussian-partitions/README.md)
+- [Log-concave sampling](log-concave-sampling/README.md)
+- [Noiseless Gaussian regression](noiseless-gaussian-regression/README.md)

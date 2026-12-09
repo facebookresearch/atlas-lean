@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/EAutomorphismNilAutomorphismKourovka11Problem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "edee31396fc766b40db3eb57720e175dc8e38c27f88873890ac3c4ecb6d5fae6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a803580c7bc343f084ee65a101dbd1083f7e8d71b09d65863ce049679e3d5497"}
+  ]
+}

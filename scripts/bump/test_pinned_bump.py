@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for pinned_bump.py and the bump guard workflow's API reads.
+"""Unit tests for pinned_bump.py and the bump guard workflow's API reads and CLA step.
 No network, no git, no Lake. Run:
 python3 scripts/bump/test_pinned_bump.py
 """
@@ -93,10 +93,18 @@ class FakeGitHub(GitHub):
         }
 
     def tags(self, slug):
+        self.tag_calls.append(slug)
         return [{"name": t, "commit": {"sha": SHAS[(slug, t)]}} for t in self._tags.get(slug, [])]
 
     def tag_sha(self, slug, tag):
+        self.tag_calls.append(slug)
         return SHAS.get((slug, tag))
+
+    @property
+    def tag_calls(self):
+        # Every tag lookup, by repository: each stands for an API read of
+        # the repository's tags in the real client.
+        return self.__dict__.setdefault("_tag_calls", [])
 
     def successful_master_build_run(self, slug, sha):
         return self._run_id
@@ -121,6 +129,22 @@ class FakeGitHub(GitHub):
         raise AssertionError("close_pr should not be called in these tests")
 
 
+class CountingGitHub(FakeGitHub):
+    """FakeGitHub with the real tag lookups, over an `api` that serves the
+    fixture tags and records every path it is asked for."""
+
+    tags = GitHub.tags
+    tag_sha = GitHub.tag_sha
+
+    def api(self, path):
+        self.__dict__.setdefault("api_paths", []).append(path)
+        match = re.fullmatch(r"repos/(.+)/tags\?per_page=100", path)
+        if not match:
+            raise AssertionError(f"unexpected API read: {path}")
+        return [{"name": tag, "commit": {"sha": sha}}
+                for (slug, tag), sha in SHAS.items() if slug == match.group(1)]
+
+
 MODULE_SOURCES = {
     ("leanprover-community/mathlib4", "Mathlib/Foo.lean"):
         b"theorem N1 : True := trivial\n",
@@ -137,7 +161,6 @@ def write_tree(root: Path, tag: str, *, tamper_toolchain=False, tamper_transitiv
     (root / "lakefile.toml").write_text('name = "fixture"\n\n' + requires + "\n")
     (root / "README.md").write_text(
         'badge Lean-v4.35.0 <img alt="Lean v4.35.0" /> end\n')
-    (root / "BACKPORTS.md").write_text("The repository now pins Mathlib and Lean `v4.35.0`.\n")
     direct = []
     for dep in config["deps"]:
         direct.append({
@@ -406,7 +429,8 @@ class GuardTests(unittest.TestCase):
                    config_malformed_doc=None, config_malformed_pin=False,
                    config_add_nonmatching_doc=False, config_bad_doc_regex=False,
                    config_unresolved_sha=False, config_bad_group_ref=False,
-                   config_missing_doc_file=False, config_bad_pin_regex=False):
+                   config_missing_doc_file=False, config_bad_pin_regex=False,
+                   unrelated=None, counting=False):
         repo_root = Path(__file__).resolve().parent.parent.parent
         real_config = load_config(repo_root)
         # Physlib is already pinned here; REPL must really be new in these fixtures.
@@ -431,8 +455,9 @@ class GuardTests(unittest.TestCase):
         for dep in real_config["deps"]:
             upstream[(dep["repo"], SHAS[(dep["repo"], "v4.35.0")])] = \
                 upstream_manifest(["batteries", "Qq"])
-        client = FakeGitHub(
+        client = (CountingGitHub if counting else FakeGitHub)(
             tags={}, upstream=upstream, module_sources=MODULE_SOURCES)
+        self.guard_client = client
         if missing_toolchain_tag:
             orig_tag_sha = client.tag_sha
             client.tag_sha = lambda slug, tag: (
@@ -580,7 +605,7 @@ class GuardTests(unittest.TestCase):
             (pr / "scripts" / "bump" / "pinned_deps.json").write_text(
                 json.dumps(pr_config, indent=2, sort_keys=True))
             write_tree(base, "v4.35.0", config=real_config)
-            write_tree(pr, "v4.35.0" if same_pin else "v4.36.0",
+            write_tree(pr, "v4.35.0" if same_pin or unrelated else "v4.36.0",
                        tamper_toolchain=tamper_toolchain,
                        tamper_transitive=tamper_transitive, config=real_config)
             if scope_repoint:
@@ -674,6 +699,10 @@ class GuardTests(unittest.TestCase):
             for tree in (base, pr):
                 with open(tree / "README.md", "a", encoding="utf-8") as f:
                     f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
+            if unrelated in ("readme_missing_unlisted", "readme_missing_everywhere"):
+                (pr / "README.md").unlink()
+                if unrelated == "readme_missing_everywhere":
+                    (base / "README.md").unlink()
             if migration != "absent":
                 write_migration_ledgers(
                     base, mathlib_sha=SHAS[("leanprover-community/mathlib4", "v4.35.0")],
@@ -706,7 +735,15 @@ class GuardTests(unittest.TestCase):
             (base / "scripts").mkdir(exist_ok=True)
             (base / pin_policy["path"]).write_text(real_policy)
             shas = {d["name"]: SHAS[(d["repo"], "v4.36.0")] for d in real_config["deps"]}
-            if same_pin:
+            if unrelated:
+                (pr / "scripts").mkdir(exist_ok=True)
+                policy = real_policy
+                if unrelated == "policy_break":
+                    # A pin-policy edit that leaves the mathlib rev rule nothing to match.
+                    policy = "\n".join(line for line in policy.splitlines()
+                                       if 'mathlib.get("rev")' not in line) + "\n"
+                (pr / pin_policy["path"]).write_text(policy)
+            elif same_pin:
                 # Same-pin: the pin-policy file may be restructured
                 # (e.g. a new dep's constants); the guard skips the
                 # bump-only exact check, so an added comment must pass.
@@ -760,7 +797,13 @@ class GuardTests(unittest.TestCase):
             # stale README (left at the old pin) or a tampered one
             # (expected text plus an unrelated edit) must fail. At the
             # same pin, doc edits are unrestricted: an added line passes.
-            if same_pin:
+            if unrelated in ("readme_break", "readme_break_unlisted"):
+                # A doc edit that leaves a doc replacement rule nothing to match.
+                readme = pr / "README.md"
+                readme.write_text(readme.read_text().replace("Lean-v4.35.0", "Lean"))
+            elif unrelated:
+                pass
+            elif same_pin:
                 with open(pr / "README.md", "a", encoding="utf-8") as f:
                     f.write("\nPhyslibExt documentation.\n")
             elif missing_doc:
@@ -773,7 +816,17 @@ class GuardTests(unittest.TestCase):
                     readme += "\nUnrelated doc edit.\n"
                 (pr / "README.md").write_text(readme)
             changed = Path(tmp) / "changed.txt"
-            if changed_guard_only:
+            if unrelated:
+                changed_lines = {
+                    "clean": ["blueprint/roadmap/Example/page.md"],
+                    "readme_break": ["README.md"],
+                    "readme_break_unlisted": ["blueprint/roadmap/Example/page.md"],
+                    "readme_missing_unlisted": ["blueprint/roadmap/Example/page.md"],
+                    "readme_missing_everywhere": ["blueprint/roadmap/Example/page.md"],
+                    "policy_break": [real_config["pin_policy"]["path"]],
+                    "config": ["scripts/bump/pinned_deps.json"],
+                }[unrelated]
+            elif changed_guard_only:
                 changed_lines = ["scripts/bump/pinned_bump.py"]
                 if changed_guard_test:
                     changed_lines.append("scripts/bump/test_pinned_bump.py")
@@ -907,6 +960,53 @@ class GuardTests(unittest.TestCase):
         # Guard-code-only PRs get normal review; they must not fail
         # their own guard run.
         self.assertEqual(self._run_guard(changed_guard_only=True), 0)
+
+    # A pull request that changes no pin file, no config and no file a
+    # replacement rule rewrites makes no tag lookup: each costs an API read
+    # of the installation's budget, on every merge group and pull request.
+    def test_guard_unrelated_change_makes_no_tag_lookup(self):
+        self.assertEqual(self._run_guard(unrelated="clean"), 0)
+        self.assertEqual(self.guard_client.tag_calls, [])
+        self.assertEqual(self._run_guard(unrelated="clean", counting=True), 0)
+        self.assertEqual(self.guard_client.__dict__.get("api_paths", []), [])
+
+    def test_guard_fails_readme_only_rule_break(self):
+        self.assertEqual(self._run_guard(unrelated="readme_break"), 1)
+        self.assertTrue(self.guard_client.tag_calls)
+
+    def test_guard_fails_unlisted_readme_rule_break(self):
+        # The changed-file list does not name README.md, but its bytes
+        # differ from the merge base: the rules still run.
+        self.assertEqual(self._run_guard(unrelated="readme_break_unlisted"), 1)
+
+    def test_guard_fails_missing_rule_target(self):
+        # A doc target the pull request deletes without listing it, or one
+        # neither tree has, still fails the rule check.
+        for unrelated in ("readme_missing_unlisted", "readme_missing_everywhere"):
+            with self.subTest(unrelated=unrelated):
+                self.assertEqual(self._run_guard(unrelated=unrelated), 1)
+
+    def test_guard_fails_policy_only_rule_break(self):
+        self.assertEqual(self._run_guard(unrelated="policy_break"), 1)
+        self.assertTrue(self.guard_client.tag_calls)
+
+    def test_guard_config_only_change_looks_up_tags(self):
+        # Only pinned_deps.json changes, no file a rule rewrites: the rules
+        # still run, and a rule that matches nothing fails.
+        self.assertEqual(self._run_guard(unrelated="config", config_add_doc=True), 0)
+        self.assertTrue(self.guard_client.tag_calls)
+        self.assertEqual(
+            self._run_guard(unrelated="config", config_add_nonmatching_doc=True), 1)
+
+    def test_guard_reads_each_repository_tags_once(self):
+        for kwargs in ({}, {"same_pin": True}, {"changed_only_config": True,
+                                                "config_add_doc": True}):
+            with self.subTest(**kwargs):
+                self.assertEqual(self._run_guard(counting=True, **kwargs), 0)
+                paths = self.guard_client.__dict__.get("api_paths", [])
+                self.assertTrue(paths)
+                self.assertEqual(len(paths), len(set(paths)), paths)
+
 
     def test_config_paths_union_and_defensive(self):
         # Union of base + PR paths; malformed entries skipped, never raised.
@@ -2492,6 +2592,17 @@ class GitHubApiRetryTests(unittest.TestCase):
         self.assertEqual(err.count("\n"), 1)
         self.assertIn("50%25%0D%0Afine", err)
 
+    def test_tags_reads_once_and_returns_a_copy(self):
+        # The per-run tag cache must not be changed through what it returns.
+        client = CountingGitHub(tags={})
+        slug = "leanprover-community/mathlib4"
+        first = client.tags(slug)
+        for entry in first:
+            entry["commit"]["sha"] = "0" * 40
+        first.clear()
+        self.assertEqual(client.tag_sha(slug, "v4.35.0"), SHAS[(slug, "v4.35.0")])
+        self.assertEqual(client.api_paths, [f"repos/{slug}/tags?per_page=100"])
+
 
 class UpstreamConfigFilesTests(unittest.TestCase):
     def probe(self, lean_error):
@@ -2733,6 +2844,175 @@ class GuardWorkflowApiReadTests(unittest.TestCase):
             with self.subTest(fault):
                 status, _, _, _, _, _, tree = self.download("true", self.OK, **{fault: True})
                 self.assertEqual((status, tree), (1, {}))
+
+
+
+class GuardWorkflowClaTests(unittest.TestCase):
+    """bump-guard.yml's CLA step: the pull requests a run checks, the Meta CLA
+    app's verdict on each, and a failure that names the pull request."""
+
+    WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "bump-guard.yml"
+    STEP = "Check that each pull request's author signed the CLA"
+    BASE, A, B, C = "b" * 40, "1" * 40, "2" * 40, "3" * 40
+    REF = "refs/heads/gh-readonly-queue/main/pr-12-" + "b" * 40
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = cls.WORKFLOW.read_text(encoding="utf-8")
+        step = re.search(r"^( +)- name: " + re.escape(cls.STEP) + r"\n(.*?)(?=^\1- |\Z)", cls.text, re.S | re.M)
+        assert step, "the CLA step is not in bump-guard.yml"
+        cls.step = step.group(2)
+        run = re.search(r"^( +)run: \|\n(.*)", cls.step, re.S | re.M)
+        cls.script = textwrap.dedent(run.group(2))
+
+    def setUp(self):
+        self.ns = {"__name__": "bump_guard_cla"}
+        exec(compile(self.script, "bump-guard.yml (CLA step)", "exec"), self.ns)
+        self.Failure = self.ns["Failure"]
+
+    def commits(self, table):
+        """A commit reader over {sha: (parents, subject)}."""
+        def read(sha):
+            if sha not in table:
+                raise self.Failure(f"commit {sha} of the merge group cannot be fetched")
+            return table[sha]
+        return read
+
+    def group(self):
+        # Three queue entries on BASE: #10, then #11, then #12 at the head.
+        return {
+            self.A: ([self.BASE, "a" * 40], "Merge pull request #10 from someone/branch-a"),
+            self.B: ([self.A, "c" * 40], "Merge pull request #11 from facebookresearch/b"),
+            self.C: ([self.B, "d" * 40], "Merge pull request #12 from fork/c"),
+        }
+
+    def test_the_job_runs_it_on_label_events_with_read_only_checks(self):
+        events = re.search(r"^on:\n(.*?)^\S", self.text, re.S | re.M).group(1)
+        self.assertIn("types: [opened, synchronize, reopened, edited, labeled, unlabeled]", events)
+        permissions = re.search(r"^permissions:\n((?:  .*\n)+)", self.text, re.M).group(1).split()
+        self.assertEqual(permissions, ["contents:", "read", "pull-requests:", "read", "checks:", "read"])
+        self.assertIn("if: ${{ !cancelled() }}", self.step)
+        self.assertIn("shell: python3 {0}", self.step)
+
+    def test_parse_commit_reads_parents_and_subject_past_a_signature(self):
+        raw = ("tree " + "e" * 40 + "\nparent " + self.A + "\nparent " + self.B
+               + "\nauthor A <a@x> 1 +0000\ncommitter GitHub <noreply@github.com> 1 +0000\n"
+               "gpgsig -----BEGIN PGP SIGNATURE-----\n \n wsBcBAABCAAQ\n -----END PGP SIGNATURE-----\n"
+               "\nMerge pull request #7 from o/b\n\nTitle\n")
+        self.assertEqual(self.ns["parse_commit"](raw), ([self.A, self.B], "Merge pull request #7 from o/b"))
+
+    def test_queue_entries_walks_first_parents_from_head_to_base(self):
+        entries = self.ns["queue_entries"](self.BASE, self.C, self.REF, self.commits(self.group()))
+        self.assertEqual(entries, [(12, "d" * 40), (11, "c" * 40), (10, "a" * 40)])
+
+    def test_queue_entries_fails_closed(self):
+        group = self.group()
+        cases = {
+            "not a merge": {**group, self.B: ([self.A], "Merge pull request #11 from o/b")},
+            "another subject": {**group, self.B: ([self.A, "c" * 40], "Merge branch 'main' into b")},
+            "merged twice": {**group, self.B: ([self.A, "c" * 40], "Merge pull request #10 from o/a")},
+            "base unreachable": {**group, self.A: (["f" * 40, "a" * 40], "Merge pull request #10 from o/a")},
+        }
+        for name, table in cases.items():
+            with self.subTest(name), self.assertRaises(self.Failure):
+                self.ns["queue_entries"](self.BASE, self.C, self.REF, self.commits(table))
+        for name, ref in {"another head": self.REF.replace("pr-12", "pr-11"),
+                          "no queue ref": "refs/heads/main", "none": None}.items():
+            with self.subTest(name), self.assertRaises(self.Failure):
+                self.ns["queue_entries"](self.BASE, self.C, ref, self.commits(group))
+        with self.subTest("empty group"), self.assertRaises(self.Failure):
+            self.ns["queue_entries"](self.C, self.C, self.REF, self.commits(group))
+        self.ns["MAX_ENTRIES"] = 2
+        with self.subTest("too long"), self.assertRaises(self.Failure):
+            self.ns["queue_entries"](self.BASE, self.C, self.REF, self.commits(group))
+
+    def test_read_pull_requests_asks_once_for_labels_and_the_apps_check_runs(self):
+        queries = []
+        def query(text):
+            queries.append(text)
+            return {"repository": {
+                "p0": {"author": {"login": "alice"}, "labels": {"nodes": [{"name": "CLA Signed"}]}},
+                "c0": None,
+                "p1": {"author": None, "labels": {"nodes": []}},
+                "c1": {"checkSuites": {"nodes": [{"checkRuns": {"nodes": [{"conclusion": "SUCCESS"}]}}]}},
+            }}
+        pulls = self.ns["read_pull_requests"]([(12, "d" * 40), (11, "c" * 40)], query)
+        self.assertEqual(len(queries), 1)
+        self.assertIn("pullRequest(number: 12)", queries[0])
+        self.assertIn('object(oid: "' + "c" * 40 + '")', queries[0])
+        self.assertIn("filterBy: {appId: 1425812}", queries[0])
+        self.assertIn('checkName: "Meta CLA Check", checkType: LATEST', queries[0])
+        self.assertEqual([(p["number"], p["author"], p["labels"], p["cla_checks"]) for p in pulls],
+                         [(12, "alice", ["CLA Signed"], []), (11, "a deleted account", [], ["SUCCESS"])])
+        with self.assertRaises(self.Failure):
+            self.ns["read_pull_requests"]([(12, "d" * 40)], lambda text: {"repository": {"p0": None}})
+
+    def test_the_label_or_a_successful_check_run_counts_as_signed(self):
+        signed = self.ns["cla_signed"]
+        self.assertTrue(signed({"labels": ["CLA Signed"], "cla_checks": []}))
+        self.assertTrue(signed({"labels": [], "cla_checks": ["FAILURE", "SUCCESS"]}))
+        self.assertFalse(signed({"labels": ["cla signed", "hold"], "cla_checks": ["FAILURE", None]}))
+
+    def run_main(self, env, pulls):
+        self.ns["read_pull_requests"] = lambda entries, query: [
+            {"number": n, "head": h, "author": "bob", **pulls[n]} for n, h in entries]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = self.ns["main"]({"GITHUB_REPOSITORY": "o/r", "GH_TOKEN": "t",
+                                      "GITHUB_GRAPHQL_URL": "https://api.invalid/graphql", **env})
+        return status, out.getvalue()
+
+    def test_a_pull_request_run_checks_its_pull_request(self):
+        env = {"EVENT_NAME": "pull_request", "PR_NUMBER": "41", "PR_HEAD_SHA": "e" * 40}
+        status, out = self.run_main(env, {41: {"labels": ["CLA Signed"], "cla_checks": []}})
+        self.assertEqual(status, 0)
+        self.assertIn("PR #41 (bob): CLA signed.", out)
+        status, out = self.run_main(env, {41: {"labels": [], "cla_checks": ["ACTION_REQUIRED"]}})
+        self.assertEqual(status, 1)
+        errors = [line for line in out.splitlines() if line.startswith("::error")]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("PR #41 (bob)", errors[0])
+        self.assertIn("eeeeeeeeeeee", errors[0])
+        with self.assertRaises(self.Failure):
+            self.run_main({**env, "PR_HEAD_SHA": "main"}, {})
+
+    def test_a_merge_group_run_checks_every_pull_request_in_the_group(self):
+        group = self.group()
+        self.ns["Commits"] = lambda directory, url: self.commits(group)
+        env = {"EVENT_NAME": "merge_group", "RUNNER_TEMP": "/nonexistent", "GITHUB_SERVER_URL": "https://x",
+               "MERGE_GROUP_BASE_SHA": self.BASE, "MERGE_GROUP_HEAD_SHA": self.C, "MERGE_GROUP_HEAD_REF": self.REF}
+        signed = {"labels": ["CLA Signed"], "cla_checks": []}
+        status, out = self.run_main(env, {10: signed, 11: {"labels": [], "cla_checks": []}, 12: signed})
+        self.assertEqual(status, 1)
+        errors = [line for line in out.splitlines() if line.startswith("::error")]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("PR #11 (bob)", errors[0])
+        status, _ = self.run_main(env, {10: signed, 11: signed, 12: signed})
+        self.assertEqual(status, 0)
+
+    def test_graphql_retries_transient_failures_only(self):
+        import urllib.error
+        answers = []
+        def urlopen(request, timeout):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return io.BytesIO(answer)
+        sleeps = []
+        self.ns["time"] = mock.Mock(sleep=sleeps.append)
+        with mock.patch("urllib.request.urlopen", urlopen), contextlib.redirect_stdout(io.StringIO()):
+            answers[:] = [urllib.error.URLError("reset"), b"{\"data\": ", urllib.error.HTTPError("u", 502, "", {}, None),
+                          b'{"errors": [{"type": "RATE_LIMITED", "message": "slow down"}]}', b'{"data": {"x": 1}}']
+            self.assertEqual(self.ns["graphql"]("q", {}, "t", "https://api.invalid/graphql"), {"x": 1})
+            self.assertEqual(sleeps, [2, 4, 8, 16])
+            for answer in (urllib.error.HTTPError("u", 401, "", {}, None),
+                           b'{"errors": [{"type": "NOT_FOUND", "message": "no such pull request"}]}'):
+                answers[:] = [answer]
+                with self.subTest(answer=answer), self.assertRaises(self.Failure):
+                    self.ns["graphql"]("q", {}, "t", "https://api.invalid/graphql")
+            answers[:] = [urllib.error.URLError("down")] * 5
+            with self.assertRaises(self.Failure):
+                self.ns["graphql"]("q", {}, "t", "https://api.invalid/graphql")
 
 
 if __name__ == "__main__":

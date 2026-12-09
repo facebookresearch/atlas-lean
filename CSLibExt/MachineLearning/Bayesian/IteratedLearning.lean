@@ -88,12 +88,21 @@ noncomputable def posterior (H : Type*) [Fintype H] (D : Type*) [Fintype D]
       ← predictive_apply H D π L d]
     exact ENNReal.inv_mul_cancel h (PMF.apply_ne_top _ _))
 
-/-- The posterior probability of `h` is prior times likelihood over evidence. -/
+/-- If the predictive probability of `d` is nonzero, `predictive H D π L d ≠ 0`, the posterior
+probability of `h` is prior times likelihood over evidence. -/
 theorem posterior_apply (H : Type*) [Fintype H] (D : Type*) [Fintype D]
     (π : PMF H) (L : H → PMF D) (d : D)
     (hd : predictive H D π L d ≠ 0) (h : H) :
     posterior H D π L d h = π h * L h d / predictive H D π L d := by
   rw [posterior, dite_eq_right hd, PMF.ofFintype_apply]
+
+/-- For finite types `H` and `D`, a prior `π`, a likelihood `L` and a datum `d`,
+the predictive probability of `d` is zero exactly when every term `π h * L h d`
+of its sum is zero. -/
+private theorem predictive_eq_zero_iff (H : Type*) [Fintype H] (D : Type*) [Fintype D]
+    (π : PMF H) (L : H → PMF D) (d : D) :
+    predictive H D π L d = 0 ↔ ∀ h, π h * L h d = 0 := by
+  simp [predictive_apply, Finset.sum_eq_zero_iff]
 
 /-- A datum with positive likelihood under some hypothesis has positive
 predictive probability, since the prior is everywhere positive. -/
@@ -101,15 +110,8 @@ theorem predictive_pos (H : Type*) [Fintype H] (D : Type*) [Fintype D]
     (π : PMF H) (L : H → PMF D) (hpos : ∀ h, 0 < π h) (h : H) (d : D)
     (hd : L h d ≠ 0) : predictive H D π L d ≠ 0 := by
   intro h0
-  apply hd
-  have hle := Finset.single_le_sum (s := Finset.univ)
-    (fun i _ => zero_le (a := π i * L i d)) (Finset.mem_univ h)
-  rw [predictive_apply] at h0
-  rw [h0] at hle
-  have hzero := le_zero_iff.mp hle
-  rcases mul_eq_zero.mp hzero with hπ | hL
-  · exact absurd hπ (ne_of_gt (hpos h))
-  · exact hL
+  have hterm : π h * L h d = 0 := (predictive_eq_zero_iff H D π L d).mp h0 h
+  exact hd ((mul_eq_zero.mp hterm).resolve_left (hpos h).ne')
 
 /-- Clearing the denominator: predictive times posterior is prior times
 likelihood, for every prior. With zero predictive probability both sides vanish:
@@ -118,13 +120,15 @@ theorem posterior_mul_predictive (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (d : D) (h : H) :
     predictive H D π L d * posterior H D π L d h = π h * L h d := by
   by_cases hd : predictive H D π L d = 0
-  · have h0 : π h * L h d = 0 := by
-      rw [predictive_apply] at hd
-      exact (Finset.sum_eq_zero_iff_of_nonneg
-        (fun i _ => zero_le (a := π i * L i d))).mp hd h (Finset.mem_univ h)
+  · have h0 : π h * L h d = 0 := (predictive_eq_zero_iff H D π L d).mp hd h
     rw [hd, h0, zero_mul]
   · rw [posterior_apply H D π L d hd h]
     exact ENNReal.mul_div_cancel hd (PMF.apply_ne_top _ _)
+
+/-- The probabilities of a PMF on a finite type sum to one. -/
+private theorem sum_pmf_eq_one {α : Type*} [Fintype α] (p : PMF α) :
+    ∑ a, p a = 1 := by
+  simpa [tsum_fintype] using p.tsum_coe
 
 /-- The predictive–posterior round trip: averaging the posterior over the
 predictive law recovers the prior. This is the finite form of Mathlib's
@@ -133,18 +137,19 @@ theorem predictive_posterior_roundtrip (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (h : H) :
     ∑ d, predictive H D π L d * posterior H D π L d h = π h := by
   simp_rw [posterior_mul_predictive H D π L]
-  rw [← Finset.mul_sum]
-  have hsum : ∑ d : D, L h d = 1 := by
-    simpa [tsum_fintype] using (L h).tsum_coe
-  rw [hsum, mul_one]
+  rw [← Finset.mul_sum, sum_pmf_eq_one (L h), mul_one]
 
-/-- The **transmission kernel** of equation (1): from `h`, draw a datum from
-`L h` and then a hypothesis from the posterior. -/
+/-- **Transmission kernel of iterated learning.** Let $H$ be a finite set of hypotheses with prior
+$\pi$, $D$ a finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis
+$h$. The transmission kernel of iterated learning moves from a hypothesis $h$ by drawing a datum
+from $L(h)$ and then a new hypothesis from the posterior given that datum. -/
 noncomputable def transmissionKernel (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (h : H) : PMF H :=
   (L h).bind (posterior H D π L)
 
-/-- Equation (1): `K(h, h') = ∑ d, L(d|h) * P(h'|d)`. -/
+/-- **Value of the transmission kernel.** Let $H$ be a finite set of hypotheses with prior $\pi$,
+$D$ a finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis $h$. The
+transmission kernel of iterated learning is $K(h, h') = \sum_d L(h)(d) P(h' \mid d)$. -/
 theorem transmissionKernel_apply (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (h h' : H) :
     transmissionKernel H D π L h h' = ∑ d, L h d * posterior H D π L d h' := by
@@ -171,8 +176,10 @@ theorem transmission_detailedBalance (H : Type*) [Fintype H] (D : Type*)
   refine Finset.sum_congr rfl fun d _ => ?_
   rw [mul_comm (posterior H D π L d h) (posterior H D π L d h')]
 
-/-- **Stationarity** (equation (2) with `p = π`): one transmission step from the
-prior stays at the prior. -/
+/-- **Stationarity of iterated Bayesian learning.** For a prior $\pi$ on a finite hypothesis set and
+likelihoods $L(\cdot \mid h)$ on a finite data set, one transmission step (draw a datum
+$d \sim L(\cdot \mid h)$, then a hypothesis from the posterior given $d$) started from $\pi$ returns
+$\pi$: $\sum_h \pi(h) K(h, h') = \pi(h')$ with $K(h, h') = \sum_d L(d \mid h) P(h' \mid d)$. -/
 theorem transmission_stationary (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) :
     π.bind (transmissionKernel H D π L) = π :=
@@ -197,9 +204,10 @@ theorem invariant_transmissionKernel (H : Type*) [Fintype H]
   Kernel.IsReversible.invariant
     (isReversible_transmissionKernel H D π L)
 
-/-- Abstract stationarity through Mathlib's `posterior_comp_self`: drawing data
-from the predictive law and then a hypothesis from the posterior returns the
-prior, so posterior-then-likelihood composition leaves the prior invariant. -/
+/-- **The prior is invariant under posterior sampling.** Let $\Omega$ be a nonempty standard Borel
+space with a finite measure $\mu$, and $\kappa$ a Markov kernel from $\Omega$ to a measurable space
+$\mathcal{X}$. Then $\mu$ is invariant under the kernel `posterior κ μ ∘ₖ κ` (likelihood first, then
+posterior): drawing data through $\kappa$ and then a parameter from the posterior returns $\mu$. -/
 theorem invariant_posterior_kernel_comp (Ω : Type*) [MeasurableSpace Ω]
     [StandardBorelSpace Ω] [Nonempty Ω] (𝓧 : Type*) [MeasurableSpace 𝓧]
     (κ : Kernel Ω 𝓧) [IsMarkovKernel κ] (μ : Measure Ω) [IsFiniteMeasure μ] :
@@ -224,13 +232,8 @@ theorem transmissionKernel_pos (H : Type*) [Fintype H] (D : Type*) [Fintype D]
         ⟨mul_ne_zero (ne_of_gt (hposπ h')) (ne_of_gt (hposL h' d₀)),
           PMF.apply_ne_top _ _⟩
     exact mul_ne_zero hLd hpost
-  have hsum : ∑ d, L h d * posterior H D π L d h' ≠ ⊥ := by
-    change ∑ d, L h d * posterior H D π L d h' ≠ 0
-    rw [ne_eq, Finset.sum_eq_zero_iff_of_nonneg (fun (d : D)
-      (_ : d ∈ Finset.univ) => zero_le (a := L h d * posterior H D π L d h'))]
-    intro hall
-    exact hterm (hall d₀ (Finset.mem_univ d₀))
-  exact bot_lt_iff_ne_bot.mpr hsum
+  exact Finset.sum_pos_iff.mpr
+    ⟨d₀, Finset.mem_univ d₀, pos_iff_ne_zero.mpr hterm⟩
 
 /-- **Uninformative data**: when the likelihood does not depend on the
 hypothesis, the chain forgets in one step, for every prior: `K(h, ·) = π`. -/
@@ -240,12 +243,7 @@ theorem transmissionKernel_eq_prior (H : Type*) [Fintype H] (D : Type*)
     transmissionKernel H D π L h = π := by
   have hP : ∀ d : D, predictive H D π L d = q d := by
     intro d
-    rw [predictive_apply]
-    simp_rw [hL]
-    rw [← Finset.sum_mul]
-    have hsum : ∑ h'' : H, π h'' = 1 := by
-      simpa [tsum_fintype] using π.tsum_coe
-    rw [hsum, one_mul]
+    rw [predictive, show L = (fun _ : H => q) from funext hL, PMF.bind_const]
   refine PMF.ext fun h' => ?_
   rw [transmissionKernel_apply]
   have hterm : ∀ d : D, L h d * posterior H D π L d h' = π h' * q d := by
@@ -257,16 +255,13 @@ theorem transmissionKernel_eq_prior (H : Type*) [Fintype H] (D : Type*)
     exact key
   calc ∑ d, L h d * posterior H D π L d h'
       = ∑ d, π h' * q d := Finset.sum_congr rfl fun d _ => hterm d
-    _ = π h' := by
-      rw [← Finset.mul_sum]
-      have hsum : ∑ d : D, q d = 1 := by
-        simpa [tsum_fintype] using q.tsum_coe
-      rw [hsum, mul_one]
+    _ = π h' := by rw [← Finset.mul_sum, sum_pmf_eq_one q, mul_one]
 
-/-- **Disjoint likelihood supports**: under a positive prior, when no datum has
-positive likelihood under two distinct hypotheses, the posterior concentrates
-on the hypothesis that produced the datum, and the chain is the identity
-`K(h, ·) = pure h`. -/
+/-- **Disjoint likelihood supports.** Let $H$ be a finite set of hypotheses with prior $\pi$, $D$ a
+finite set of data, and $L(h)$ a probability distribution on $D$ for each hypothesis $h$. Suppose
+the prior gives positive mass to every hypothesis and no datum has nonzero likelihood under two
+distinct hypotheses. Then the transmission kernel is the identity: $K(h, \cdot)$ is the point mass
+at $h$. -/
 theorem transmissionKernel_eq_pure (H : Type*) [Fintype H] (D : Type*)
     [Fintype D] (π : PMF H) (L : H → PMF D) (hpos : ∀ h, 0 < π h)
     (hdisj : ∀ h₁ h₂ : H, ∀ d : D, h₁ ≠ h₂ → L h₁ d ≠ 0 → L h₂ d = 0)
@@ -304,7 +299,7 @@ theorem transmissionKernel_eq_pure (H : Type*) [Fintype H] (D : Type*)
       · rw [hpost d h hd, ite_eq_left rfl, mul_one]
     calc ∑ d, L h d * posterior H D π L d h
         = ∑ d, L h d := Finset.sum_congr rfl fun d _ => hone d
-      _ = 1 := by simpa [tsum_fintype] using (L h).tsum_coe
+      _ = 1 := sum_pmf_eq_one (L h)
   · rw [ite_eq_right heq]
     have hzero : ∀ d : D, L h d * posterior H D π L d h' = 0 := by
       intro d

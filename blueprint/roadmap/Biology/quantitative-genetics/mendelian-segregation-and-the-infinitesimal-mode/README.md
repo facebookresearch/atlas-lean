@@ -1,10 +1,13 @@
 # Mendelian segregation and the infinitesimal model
 
 - [Offspring segregation deviation](segregation-deviation.md)
+- [Mendel's F2 counts for seven pea characters](mendels-f2-counts-for-seven-pea-characters.md)
 - [Mendelian offspring law at one locus](mendel-law.md)
 - [Variance of the segregation deviation at independent loci](variance-segregation-deviation.md)
+- [Dihybrid F2 ratio 9:3:3:1 from independent assortment](dihybrid-f2-ratio-from-independent-assortment.md)
 - [Berry–Esseen bound for the segregation deviation](abs-segregation-cdf-sub-le.md)
 - [The Mendelian offspring law puts no mass outside 0 ≤ x ≤ 2](mendel-law-compl-icc.md)
+- [Counts and proportions in a multihybrid cross](counts-and-proportions-in-multihybrid-crosses.md)
 - [Diploid parental counts give a probability measure](is-probability-measure-mendel-law.md)
 - [Integrals against the Mendelian offspring law](integral-mendel-law.md)
 - [Per-locus segregation variance](variance-mendel-law.md)
@@ -17,3 +20,4 @@
 - [The Bulmer effect: selection reduces additive variance](bulmer-effect.md)
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
+- [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)

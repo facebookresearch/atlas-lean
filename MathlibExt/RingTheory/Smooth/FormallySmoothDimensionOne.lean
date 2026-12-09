@@ -17,7 +17,7 @@ localizationAtPrime_of_krullDimLE_one.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -75,7 +75,6 @@ namespace L1BE1
 private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [CommRing k] (n : ℕ) :
     Algebra.IsStandardSmoothOfRelativeDimension n k (MvPolynomial (Fin n) k) := by
   classical
-
   let v : PEmpty.{1} → MvPolynomial (Fin n) k := fun e => nomatch e
   let a : PEmpty.{1} → Fin n := fun e => nomatch e
   have ha : Function.Injective a := fun e => nomatch e
@@ -91,7 +90,6 @@ private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [Co
   let P₁ : Algebra.SubmersivePresentation k (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v))
     (Fin n) PEmpty.{1} :=
     { toPreSubmersivePresentation := P₀, jacobian_isUnit := hjac }
-
   have hbot : Ideal.span (Set.range v) = (⊥ : Ideal (MvPolynomial (Fin n) k)) := by
     rw [Ideal.span_eq_bot]; rintro _ ⟨e, _⟩; exact nomatch e
   let e : (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v)) ≃ₐ[k] MvPolynomial (Fin n) k :=
@@ -99,7 +97,6 @@ private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [Co
   let P : Algebra.SubmersivePresentation k (MvPolynomial (Fin n) k) (Fin n) PEmpty.{1} :=
     P₁.ofAlgEquiv e
   refine ⟨⟨Fin n, PEmpty.{1}, inferInstance, inferInstance, P, ?_⟩⟩
-
   simp [Algebra.Presentation.dimension]
 
 end L1BE1
@@ -129,7 +126,7 @@ private theorem exists_ltSeries_of_forall_X_sub_C_mem {k : Type*} [Field k] (n :
       intro i
       rw [AlgHom.comp_apply, hφX j]
       split_ifs with h
-      · rw [hφC, hφX, if_pos (Nat.lt_succ_of_lt h)]
+      · rw [hφC, hφX, ite_eq_left (Nat.lt_succ_of_lt h)]
       · rfl
     exact congrArg (fun g => g p) (congrArg DFunLike.coe this)
   have hmono : ∀ j, P j ≤ P (j + 1) := by
@@ -145,7 +142,7 @@ private theorem exists_ltSeries_of_forall_X_sub_C_mem {k : Type*} [Field k] (n :
       MvPolynomial.X (⟨j, hj⟩ : Fin n) - MvPolynomial.C (a ⟨j, hj⟩) ∉ P j := by
     intro j hj h
     rw [hmemP, map_sub, hφX, hφC] at h
-    simp only [lt_self_iff_false, if_false] at h
+    simp only [lt_self_iff_false, ite_false] at h
     have := congrArg (MvPolynomial.eval (Function.update (fun _ : Fin n => (0 : k)) ⟨j, hj⟩ (a ⟨j,
       hj⟩ + 1))) h
     simp [MvPolynomial.eval_X, MvPolynomial.eval_C, Function.update_self] at this
@@ -168,21 +165,21 @@ private theorem exists_ltSeries_of_forall_X_sub_C_mem {k : Type*} [Field k] (n :
   have hstep : ∀ i : Fin n, f (Fin.castSucc i) < f i.succ := by
     intro i
     have hi : (i : ℕ) < n := i.2
-    simp only [f, Fin.val_castSucc, Fin.val_succ, dif_pos hi]
+    simp only [f, Fin.val_castSucc, Fin.val_succ, dite_eq_left hi]
     by_cases h : (i : ℕ) + 1 < n
-    · rw [dif_pos h]
+    · rw [dite_eq_left h]
       refine lt_of_le_of_ne (hmono i) fun heq => ?_
       have h1 := hmem_succ i hi
       have : P ((i : ℕ) + 1) = P i := (congrArg PrimeSpectrum.asIdeal heq).symm
       rw [this] at h1
       exact hnot_mem i hi h1
-    · rw [dif_neg h]
+    · rw [dite_eq_right h]
       refine lt_of_le_of_ne (hPle i) fun heq => ?_
       have : 𝔮 = P i := (congrArg PrimeSpectrum.asIdeal heq).symm
       exact hnot_mem i hi (this ▸ h𝔮 ⟨i, hi⟩)
   refine ⟨LTSeries.mk n f (Fin.strictMono_iff_lt_succ.mpr hstep), rfl, ?_⟩
   show f (Fin.last n) = _
-  simp only [f, Fin.val_last, lt_self_iff_false, dif_neg, not_false_eq_true]
+  simp only [f, Fin.val_last, lt_self_iff_false, dite_eq_right, not_false_eq_true]
 
 set_option maxHeartbeats 6400000 in
 set_option synthInstance.maxHeartbeats 800000 in
@@ -311,9 +308,10 @@ private theorem relDim_eq_one {k R : Type*} [Field k] [CommRing R] [IsDomain R] 
 
 end L1BE1
 
-/-- Localizing a finitely presented formally smooth domain of Krull
-dimension at most one at a nonzero rational maximal ideal gives a discrete
-valuation ring. -/
+/-- **DVRs at nonzero rational maximal ideals of smooth domains of dimension ≤ 1 over a field.** Let
+$k$ be a field and $R$ a domain that is a finitely presented, formally smooth $k$-algebra of Krull
+dimension at most one. If $\mathfrak{n}$ is a nonzero maximal ideal of $R$ such that
+$k \to R/\mathfrak{n}$ is surjective, then $R_{\mathfrak{n}}$ is a discrete valuation ring. -/
 theorem Algebra.FormallySmooth.isDiscreteValuationRing_localizationAtPrime_of_krullDimLE_one
     {k : Type*} [Field k] {R : Type*} [CommRing R] [IsDomain R] [Algebra k R]
     [Algebra.FormallySmooth k R] [Algebra.FinitePresentation k R] (hdim : Ring.KrullDimLE 1 R)

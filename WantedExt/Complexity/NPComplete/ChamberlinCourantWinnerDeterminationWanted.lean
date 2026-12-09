@@ -22,10 +22,9 @@ doi:10.1613/jair.3896, Theorem 2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Fin
+public import CSLibExt.Complexity.NPComplete.ChamberlinCourantWinnerDeterminationDefs
 
 @[expose] public section
 
@@ -52,45 +51,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `m` of candidates, the votes, the committee size `k`, and the bound
-`B`. -/
-abbrev ChamberlinCourantWinnerDeterminationInstance := ℕ × List (List ℕ) × ℕ × ℕ
+/-- **CHAMBERLIN-COURANT WINNER DETERMINATION belongs to NP (Borda misrepresentation).** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chamberlinCourantWinnerDetermination_mem_NP :
+    chamberlinCourantWinnerDeterminationDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every vote is a strict ranking of all `m` candidates, and
-the committee size satisfies `0 < k ≤ m`. -/
-def WellFormed (i : ChamberlinCourantWinnerDeterminationInstance) : Prop :=
-  (∀ v ∈ i.2.1, v.Perm (List.range i.1)) ∧ 0 < i.2.2.1 ∧ i.2.2.1 ≤ i.1
+/-- **SAT reduces to CHAMBERLIN-COURANT WINNER DETERMINATION (Borda misrepresentation).** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- A committee `W` of `k` candidates and an assignment `r` of a representative in `W` to each
-voter whose total Borda misrepresentation is at most `B`. -/
-def ChamberlinCourantWinnerDeterminationFeasible
-    (i : ChamberlinCourantWinnerDeterminationInstance) : Prop :=
-  ∃ W : Finset (Fin i.1), W.card = i.2.2.1 ∧
-    ∃ r : Fin i.2.1.length → Fin i.1, (∀ j, r j ∈ W) ∧
-      ∑ j : Fin i.2.1.length, i.2.1[j].idxOf (r j : ℕ) ≤ i.2.2.2
-
-open Classical in
-/-- CHAMBERLIN-COURANT WINNER DETERMINATION as a decision problem over bitstrings. -/
-noncomputable def chamberlinCourantWinnerDeterminationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChamberlinCourantWinnerDeterminationInstance) x with
-  | some i => decide (WellFormed i ∧ ChamberlinCourantWinnerDeterminationFeasible i)
-  | none => false
-
-/-- **CHAMBERLIN-COURANT WINNER DETERMINATION is NP-complete** (Borda misrepresentation).
-Source: Lu and Boutilier (2011), Theorem 8; Betzler, Slinko, and Uhlmann (2013), Theorem 2. -/
-public theorem_wanted chamberlinCourantWinnerDetermination_npComplete :
-    chamberlinCourantWinnerDeterminationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chamberlinCourantWinnerDeterminationDec
+For the underlying NP-hardness result: Lu and Boutilier (2011), Theorem 8; Betzler, Slinko, and
+Uhlmann (2013), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_chamberlinCourantWinnerDetermination :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chamberlinCourantWinnerDeterminationDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChamberlinCourantWinnerDetermination

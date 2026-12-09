@@ -15,14 +15,14 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 /-!
 # Continuous-time product-integral differentiability and the functional delta theorem
 
-T44 (`MathlibExt.Probability.Statistics.FunctionalDelta`) proves the functional delta theorem and
-the differentiability of the product integral on a **fixed grid** only. T78
-(`MathlibExt.Probability.Statistics.ContinuousProductIntegral`) and
+`MathlibExt.Probability.Statistics.FunctionalDelta` proves the functional delta theorem and the
+differentiability of the product integral on a **fixed grid** only.
+`MathlibExt.Probability.Statistics.ContinuousProductIntegral` and
 `MathlibExt.Probability.Statistics.GillJohansenOuter` treat continuous time, but with the product
 integral and its Duhamel operator as a **hypothesis bundle** (`IsStieltjesProductIntegral`): the
-Lebesgue–Stieltjes construction of T77 (`MathlibExt.Analysis.StieltjesProductIntegral`) was never
+Lebesgue–Stieltjes construction of `MathlibExt.Analysis.StieltjesProductIntegral` was never
 connected to them. This file makes that connection for the end-point value. With no assumed
-product integral, it proves that the **concrete** T77 map
+product integral, it proves that the **concrete** Lebesgue–Stieltjes map
 
 `x ↦ ∏_{(0, τ]} (1 + dx)`, `ℓ^∞([0, τ]) → ℝ`
 
@@ -33,7 +33,8 @@ is Hadamard differentiable, and derives the continuous-time functional delta the
 * `toFun x`: the path `t ↦ x t` of `x ∈ ℓ^∞([0, τ])`, extended by `0` outside `[0, τ]`.
 * `tvBall τ M`: the paths with a monotone control of total increase `≤ M` on `[0, τ]`
   (total variation `≤ M`); `bvPaths τ`: the paths of bounded variation.
-* `prodIntegralEnd x = productIntegral (toFun x) 0 τ`: T77's product integral of the path.
+* `prodIntegralEnd x = productIntegral (toFun x) 0 τ`: the Lebesgue–Stieltjes product integral of
+  the path.
 * `duhamelDerivFun A a b h`: the limit along refinement of the two-tag sums
   `∑ P(A)(a, u] (h x - h u) P(A)(x, b]` (left tag `u`, right tag `x` on each cell `(u, x]`),
   i.e. the Duhamel integral `∫_{(a, b]} P(A)(a, s) dh(s) P(A)(s, b]` of Gill–Johansen (1990);
@@ -61,7 +62,7 @@ is Hadamard differentiable, and derives the continuous-time functional delta the
   `P*(Xₙ ∉ D) → 0`, then `rₙ (P(Xₙ) - P(θ)) ⇝ L ∘ (duhamelDeriv θ)⁻¹`. The outer framework is
   needed because `ℓ^∞([0, τ])` is not separable: Borel measurability of the estimator processes
   fails on the canonical space of the observations for every failure-time law with a non-atomic
-  part (see the module docstrings of `GillJohansenOuter` and of T44's `FunctionalDelta`), so
+  part (see the module docstrings of `GillJohansenOuter` and of `FunctionalDelta`), so
   Mathlib's Borel `TendstoInDistribution` would make the theorem vacuous there.
 
 ## Scope
@@ -71,18 +72,19 @@ is Hadamard differentiable, and derives the continuous-time functional delta the
   process-level CLT transfers). Hadamard differentiability as a map into `ℓ^∞([0, τ])`, uniformly
   in the end point, is not proved.
 * The Duhamel derivative is not a continuous linear map on all of `ℓ^∞([0, τ])` (the two-tag sums
-  need not converge for a non-regulated direction), which is why T78's `IsStieltjesProductIntegral`
+  need not converge for a non-regulated direction), which is why `IsStieltjesProductIntegral`
   is **not** instantiated here. On the tangent set it is Lipschitz (`abs_duhamelDeriv_sub_le`).
-* The identification of the Kaplan–Meier estimator with T77's product integral of the negated
-  Nelson–Aalen path (pure-jump integrators with several jumps) is not proved, so the Kaplan–Meier
-  corollary of `GillJohansenOuter` is not re-derived for the concrete map; the Nelson–Aalen
-  functional CLT remains a hypothesis (`hXL`).
-* The derivative is T44's one-sided directional `HasHadamardDerivWithinAt` (implied by the usual
-  two-sided notion).
+* The identification of the Kaplan–Meier estimator with the Lebesgue–Stieltjes product integral of
+  the negated Nelson–Aalen path (pure-jump integrators with several jumps) is not proved, so the
+  Kaplan–Meier corollary of `GillJohansenOuter` is not re-derived for the concrete map; the
+  Nelson–Aalen functional CLT remains a hypothesis (`hXL`).
+* The derivative is the one-sided directional `HasHadamardDerivWithinAt` of `FunctionalDelta`
+  (implied by the usual two-sided notion).
 
 ## Proof outline
 
-T77's `tendsto_duhamelSum` gives `P(θ + t k) - P(θ) = t · lim T(F_θ, G_{θ + t k}; k)`, where
+`tendsto_duhamelSum` of `StieltjesProductIntegral` gives
+`P(θ + t k) - P(θ) = t · lim T(F_θ, G_{θ + t k}; k)`, where
 `T(F, G; h)` is the two-tag sum, `F_θ = P(θ)(0, ·]` and `G_B = P(B)(·, τ]`. Then
 `T(F_θ, G_B; k) - T(F_θ, G_θ; h) = T(F_θ, G_B; k - h) + T(F_θ, G_B - G_θ; h - g) +
 T(F_θ, G_B - G_θ; g)` for any `g` of bounded variation. The first two terms are bounded through
@@ -92,11 +94,12 @@ same decomposition with `B = θ + t g` shows that the two-tag sums for `h` are a
 
 ## Source receipt (reuse search, 2026-11-14)
 
-Mathlib v4.35.0 has no product integral and no Hadamard derivative. Reused: T77's
-`productIntegral`, `IsControl`, `productIntegral_mul`, `abs_productIntegral_sub_one_add_le`,
-`abs_productIntegral_le_exp`, `tendsto_duhamelSum`; `StieltjesRSIntegralLeftContinuous`'s
-`twoTagSum`, `duhamelSum_eq_twoTagSum`, `abs_twoTagSum_le_of_abs_le`, `abs_sum_cells_mul_le`,
-`abs_le_of_isControl`, `boundedVariationOn_polynomial_eval`; T44's `HasHadamardDerivWithinAt`;
+Mathlib v4.35.0 has no product integral and no Hadamard derivative. Reused:
+`StieltjesProductIntegral`'s `productIntegral`, `IsControl`, `productIntegral_mul`,
+`abs_productIntegral_sub_one_add_le`, `abs_productIntegral_le_exp`, `tendsto_duhamelSum`;
+`StieltjesRSIntegralLeftContinuous`'s `twoTagSum`, `duhamelSum_eq_twoTagSum`,
+`abs_twoTagSum_le_of_abs_le`, `abs_sum_cells_mul_le`, `abs_le_of_isControl`,
+`boundedVariationOn_polynomial_eval`; `FunctionalDelta`'s `HasHadamardDerivWithinAt`;
 `GillJohansenOuter.TendstoInDistributionOuter.functional_delta`; Mathlib's
 `exists_polynomial_near_of_continuousOn` (Weierstrass) and `ContinuousOn.measurable_piecewise`.
 Proved here: the factor controls, the Lipschitz bound, existence of the Duhamel integral for
@@ -360,10 +363,52 @@ noncomputable def duhamelDerivFun (A : ℝ → ℝ) (a b : ℝ) (h : ℝ → ℝ
   limUnder atTop fun s : Finset ℝ =>
     twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h (partitionPts a b s)
 
-/-- `ε / (4 (c + 1)) · c ≤ ε / 4` for `c ≥ 0`. -/
+/-- `ε / (4 (c + 1)) · c ≤ ε / 4` for `ε > 0` and `c ≥ 0`. -/
 theorem div_four_mul_le {ε c : ℝ} (hε : 0 < ε) (hc : 0 ≤ c) : ε / (4 * (c + 1)) * c ≤ ε / 4 := by
   rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
+
+/-- **Kernel perturbation estimate.** Assume `a ≤ b` and `t ≥ 0`. Let `A` and `A + t k` have
+controls `V`, `W` on `[a, b]` with `V b - V a ≤ M`, `V b - V a ≤ M'` and `W b - W a ≤ M'`, let `g`
+have control `U` on `[a, b]`, and on `[a, b]` let `|k - g| ≤ δ₁`, `|h - g| ≤ δ₂` and `|k| ≤ δ₃`.
+Then for every finite set `s`, consider the two-tag sum against `k` with backward factor
+`P(A + t k)(·, b]` and the one against `h` with backward factor `P(A)(·, b]`, both with forward
+factor `P(A)(a, ·]` and partition `partitionPts a b s`. The absolute value of their difference is
+at most `δ₁ · 6 e^{2M'} + δ₂ · 6 e^{2M} + e^{M'} · t δ₃ · 6 e^{2M'} · (U b - U a)`. -/
+private theorem abs_twoTagSum_kernel_perturb_le (hab : a ≤ b) (hA : IsControl A V a b)
+    {h g k U W : ℝ → ℝ} {t M M' δ₁ δ₂ δ₃ : ℝ} (ht : 0 ≤ t)
+    (hB : IsControl (fun x => A x + t * k x) W a b) (hV : V b - V a ≤ M)
+    (hVM' : V b - V a ≤ M') (hW : W b - W a ≤ M') (hg : IsControl g U a b)
+    (hkg : ∀ x ∈ Set.Icc a b, |k x - g x| ≤ δ₁) (hhg : ∀ x ∈ Set.Icc a b, |h x - g x| ≤ δ₂)
+    (hk : ∀ x ∈ Set.Icc a b, |k x| ≤ δ₃) (s : Finset ℝ) :
+    |twoTagSum (productIntegral A a) (fun x => productIntegral (fun y => A y + t * k y) x b) k
+          (partitionPts a b s) -
+        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
+          (partitionPts a b s)| ≤
+      δ₁ * (6 * Real.exp M' ^ 2) + δ₂ * (6 * Real.exp M ^ 2) +
+        Real.exp M' * (t * δ₃ * (6 * Real.exp M' ^ 2)) * (U b - U a) := by
+  have hBk : ∀ x ∈ Set.Icc a b, |(A x + t * k x) - A x| ≤ t * δ₃ := fun x hx => by
+    rw [show A x + t * k x - A x = t * k x by ring, abs_mul, abs_of_nonneg ht]
+    exact mul_le_mul_of_nonneg_left (hk x hx) ht
+  have hdec : twoTagSum (productIntegral A a)
+        (fun x => productIntegral (fun y => A y + t * k y) x b) k (partitionPts a b s) -
+      twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h (partitionPts a b s) =
+      twoTagSum (productIntegral A a) (fun x => productIntegral (fun y => A y + t * k y) x b)
+          (fun x => k x - g x) (partitionPts a b s) -
+        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) (fun x => h x - g x)
+          (partitionPts a b s) +
+        twoTagSum (productIntegral A a)
+          (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b) g
+          (partitionPts a b s) := by
+    simp only [twoTagSum, ← sum_add_distrib, ← sum_sub_distrib]
+    exact sum_congr rfl fun x _ => by ring
+  have X1 := abs_twoTagSum_productIntegral_le hab hA hB hVM' hW (h := fun x => k x - g x) hkg s
+  have X2 := abs_twoTagSum_productIntegral_le hab hA hA hV hV (h := fun x => h x - g x) hhg s
+  have X3 := abs_twoTagSum_le_of_isControl hab hg (M₁ := Real.exp M')
+    (fun x hx => (abs_productIntegral_left_le hA hx).trans (Real.exp_le_exp.2 hVM'))
+    (fun x hx => abs_productIntegral_right_sub_le hA hB hVM' hW hBk hx) s
+  rw [hdec]
+  exact (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add X1 X2)) X3)
 
 /-- **Existence of the Duhamel integral** for every integrator `h` that is a uniform limit on
 `[a, b]` of functions of bounded variation (for instance every continuous `h`; classically every
@@ -399,31 +444,9 @@ theorem tendsto_duhamelDerivFun (hab : a ≤ b) (hA : IsControl A V a b) {h : �
   refine ⟨fun s => twoTagSum (productIntegral A a)
     (fun x => productIntegral (fun y => A y + t * g y) x b) g (partitionPts a b s),
     (tendsto_twoTagSum_smul hab hA ht0.ne' hBt).cauchySeq, fun s => ?_⟩
-  -- decomposition
-  have hdec : twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
-        (partitionPts a b s) -
-      twoTagSum (productIntegral A a) (fun x => productIntegral (fun y => A y + t * g y) x b) g
-        (partitionPts a b s) =
-      twoTagSum (productIntegral A a) (fun x => productIntegral A x b) (fun x => h x - g x)
-        (partitionPts a b s) +
-      twoTagSum (productIntegral A a)
-        (fun x => productIntegral A x b - productIntegral (fun y => A y + t * g y) x b) g
-        (partitionPts a b s) := by
-    simp only [twoTagSum, ← sum_add_distrib, ← sum_sub_distrib]
-    exact sum_congr rfl fun x _ => by ring
-  have X1 := abs_twoTagSum_productIntegral_le hab hA hA le_rfl le_rfl
-    (h := fun x => h x - g x) hhg s
-  have hGd : ∀ x ∈ Set.Icc a b, |productIntegral A x b -
-      productIntegral (fun y => A y + t * g y) x b| ≤ (t * Bg) * (6 * Real.exp M' ^ 2) := by
-    intro x hx
-    rw [abs_sub_comm]
-    refine abs_productIntegral_right_sub_le hA hBt hVM' hWM' (fun y hy => ?_) hx
-    rw [show A y + t * g y - A y = t * g y by ring, abs_mul, abs_of_pos ht0]
-    exact mul_le_mul_of_nonneg_left (hBg y hy) ht0.le
-  have X2 := abs_twoTagSum_le_of_isControl hab hg (M₁ := Real.exp M')
-    (fun x hx => (abs_productIntegral_left_le hA hx).trans (Real.exp_le_exp.2 hVM')) hGd s
-  rw [hdec]
-  refine (abs_add_le _ _).trans ?_
+  have X := abs_twoTagSum_kernel_perturb_le hab hA ht0.le hBt le_rfl hVM' hWM' hg (δ₁ := 0)
+    (fun x _ => by rw [sub_self, abs_zero]) hhg hBg s
+  rw [abs_sub_comm]
   have hX1 : ε / (4 * (K + 1)) * K ≤ ε / 4 := div_four_mul_le hε hK
   have e2 : Real.exp M' * (t * Bg * (6 * Real.exp M' ^ 2)) * CU = t * C₂ := by
     rw [hC₂def]; ring
@@ -447,64 +470,10 @@ theorem abs_div_sub_duhamelDerivFun_le (hab : a ≤ b) (hA : IsControl A V a b) 
         duhamelDerivFun A a b h| ≤
       (δ₁ + 2 * δ₂ + Real.exp M * (t * δ₃) * (U b - U a)) * (6 * Real.exp M ^ 2) := by
   have hq := tendsto_twoTagSum_smul hab hA ht.ne' hB
-  have hδ₂ : 0 ≤ δ₂ := (abs_nonneg _).trans (hhg a ⟨le_rfl, hab⟩)
-  have hA1 : 1 ≤ Real.exp (V b - V a) := Real.one_le_exp (hA.sub_nonneg le_rfl hab le_rfl)
-  have hB1 : 1 ≤ Real.exp (W b - W a) := Real.one_le_exp (hB.sub_nonneg le_rfl hab le_rfl)
-  have hAM : Real.exp (V b - V a) ≤ Real.exp M := Real.exp_le_exp.2 hV
-  have hBM : Real.exp (W b - W a) ≤ Real.exp M := Real.exp_le_exp.2 hW
-  have hE1 : 1 ≤ Real.exp M := hA1.trans hAM
-  have hBk : ∀ x ∈ Set.Icc a b, |(A x + t * k x) - A x| ≤ t * δ₃ := fun x hx => by
-    rw [show A x + t * k x - A x = t * k x by ring, abs_mul, abs_of_pos ht]
-    exact mul_le_mul_of_nonneg_left (hk x hx) ht.le
-  have hbound : ∀ s : Finset ℝ,
-      |twoTagSum (productIntegral A a)
-          (fun x => productIntegral (fun y => A y + t * k y) x b) k (partitionPts a b s) -
-        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
-          (partitionPts a b s)| ≤
-      δ₁ * (6 * Real.exp M ^ 2) + δ₂ * (12 * Real.exp M ^ 2) +
-        Real.exp M * (t * δ₃ * (6 * Real.exp M ^ 2)) * (U b - U a) := by
-    intro s
-    have hdec : twoTagSum (productIntegral A a)
-          (fun x => productIntegral (fun y => A y + t * k y) x b) k (partitionPts a b s) -
-        twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h
-          (partitionPts a b s) =
-        twoTagSum (productIntegral A a)
-            (fun x => productIntegral (fun y => A y + t * k y) x b) (fun x => k x - h x)
-            (partitionPts a b s) +
-          twoTagSum (productIntegral A a)
-            (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b)
-            (fun x => h x - g x) (partitionPts a b s) +
-          twoTagSum (productIntegral A a)
-            (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b) g
-            (partitionPts a b s) := by
-      simp only [twoTagSum, ← sum_add_distrib, ← sum_sub_distrib]
-      exact sum_congr rfl fun x _ => by ring
-    have X1 := abs_twoTagSum_productIntegral_le hab hA hB hV hW (h := fun x => k x - h x) hkh s
-    have hGc := isControl_sub (isControl_productIntegral_right hB)
-      (isControl_productIntegral_right hA)
-    have hGb : ∀ x ∈ Set.Icc a b, |productIntegral (fun y => A y + t * k y) x b -
-        productIntegral A x b| ≤ 2 * Real.exp M := fun x hx => by
-      have := abs_sub (productIntegral (fun y => A y + t * k y) x b) (productIntegral A x b)
-      have h1 := (abs_productIntegral_right_le hB hx).trans hBM
-      have h2 := (abs_productIntegral_right_le hA hx).trans hAM
-      linarith
-    have X2 : |twoTagSum (productIntegral A a)
-        (fun x => productIntegral (fun y => A y + t * k y) x b - productIntegral A x b)
-        (fun x => h x - g x) (partitionPts a b s)| ≤ δ₂ * (12 * Real.exp M ^ 2) := by
-      refine (abs_twoTagSum_le_of_abs_le hab hhg (fun x hx => abs_productIntegral_left_le hA hx)
-        hGb (isControl_productIntegral_left hA) hGc s).trans (mul_le_mul_of_nonneg_left ?_ hδ₂)
-      simp only [sub_self, Real.exp_zero]
-      nlinarith [mul_le_mul hAM hBM (by linarith) (Real.exp_pos M).le,
-        mul_le_mul hAM hAM (by linarith) (Real.exp_pos M).le,
-        mul_le_mul hAM le_rfl (Real.exp_pos M).le (Real.exp_pos M).le]
-    have hGd : ∀ x ∈ Set.Icc a b, |productIntegral (fun y => A y + t * k y) x b -
-        productIntegral A x b| ≤ t * δ₃ * (6 * Real.exp M ^ 2) := fun x hx =>
-      abs_productIntegral_right_sub_le hA hB hV hW hBk hx
-    have X3 := abs_twoTagSum_le_of_isControl hab hg (M₁ := Real.exp M)
-      (fun x hx => (abs_productIntegral_left_le hA hx).trans hAM) hGd s
-    rw [hdec]
-    exact (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add X1 X2)) X3)
-  refine (le_of_tendsto (hq.sub hlim).abs (Eventually.of_forall hbound)).trans (le_of_eq ?_)
+  have hkg : ∀ x ∈ Set.Icc a b, |k x - g x| ≤ δ₁ + δ₂ := fun x hx =>
+    (abs_sub_le (k x) (h x) (g x)).trans (add_le_add (hkh x hx) (hhg x hx))
+  refine (le_of_tendsto (hq.sub hlim).abs (Eventually.of_forall fun s =>
+    abs_twoTagSum_kernel_perturb_le hab hA ht.le hB hV hV hW hg hkg hhg hk s)).trans (le_of_eq ?_)
   ring
 
 end Duhamel
@@ -557,7 +526,7 @@ def tvBall (τ M : ℝ) : Set 𝔻[τ] :=
 def bvPaths (τ : ℝ) : Set 𝔻[τ] :=
   {x | ∃ V : ℝ → ℝ, IsControl (toFun x) V 0 τ}
 
-/-- The continuous-time product integral `∏_{(0, τ]} (1 + dx)` of a path (T77). -/
+/-- The continuous-time product integral `∏_{(0, τ]} (1 + dx)` of a path (`productIntegral`). -/
 noncomputable def prodIntegralEnd (x : 𝔻[τ]) : ℝ :=
   productIntegral (toFun x) 0 τ
 
@@ -588,7 +557,7 @@ theorem tendsto_duhamelDeriv (hτ : 0 ≤ τ) {θ h : 𝔻[τ]} {V : ℝ → ℝ
 
 /-- **Hadamard differentiability of the continuous-time product integral** (Gill–Johansen 1990;
 van der Vaart 1998, §20.3). At every path `θ` of total variation `≤ M` on `[0, τ]`, the map
-`x ↦ ∏_{(0, τ]} (1 + dx)` (T77's Lebesgue–Stieltjes product integral, no hypothesis bundle) is
+`x ↦ ∏_{(0, τ]} (1 + dx)` (the Lebesgue–Stieltjes `productIntegral`, no hypothesis bundle) is
 Hadamard differentiable on the total-variation ball `tvBall τ M`, tangentially to the uniform
 closure of the bounded-variation paths, with the Duhamel derivative `duhamelDeriv θ`. The tangent
 set contains every bounded-variation path, jump paths included, and `C[0, τ]`

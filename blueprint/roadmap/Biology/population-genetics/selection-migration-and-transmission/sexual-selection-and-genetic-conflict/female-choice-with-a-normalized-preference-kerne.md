@@ -15,7 +15,7 @@ $$q_i^{\rm pat}=\sum_kr_kP_k(i),\qquad\sum_iq_i^{\rm pat}=1.$$
 
 If $\psi_k$ is constant in $i$ for each $k$, then $J_{ki}=r_kq_i$ and
 $q^{\rm pat}=q$. If all females share a kernel $\psi$, the paternal
-marginal is the [haploid selection map](../../natural-selection-fisher-s-theorem-and-the-price/select.md)
+marginal is the [haploid selection map](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 $q_i\psi(i)/\sum_jq_j\psi(j)$.
 These are parental contributions, not automatically the next generation's
 trait or preference frequencies; that requires an inheritance model.
@@ -32,7 +32,7 @@ frequency has the same conditional mean fertility $\bar F$.
 
 ## Depends on
 
-- [Selection map](../../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Selection map](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 
 ## Expansion
 

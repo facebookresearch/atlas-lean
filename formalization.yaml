@@ -191,17 +191,17 @@ related_formalizations:
       reasons for divergences; provenance/README.md describes the scheme. Code
       provenance and the available author credits are recorded across that
       manifest and the files' headers and module documentation.
-  - id: "https://github.com/facebookresearch/atlas-lean/tree/main/Atlas/StatisticalMechanics"
+  - id: "https://github.com/facebookresearch/atlas-lean/tree/b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d/Atlas/StatisticalMechanics"
     relationship: "adapts"
     note: >-
       The Kingman, percolation-sharpness and Ising-sharpness results, with the
       modules they depend on, were ported from this archived development to the
-      root libraries; its MIGRATED.md maps the ported source files to their
-      root modules.
+      root libraries; docs/provenance/statistical-mechanics-migration.md maps
+      the ported source files to their root modules.
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      Lake dependency. MathlibExt extends Mathlib; BACKPORTS.md records the
+      Lake dependency. MathlibExt extends Mathlib; MathlibExt/BACKPORTS.md lists the
       Mathlib-derived code it maintains.
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
@@ -335,11 +335,12 @@ review:
     - "The code owners in .github/CODEOWNERS, for changes to the wiki"
   notes: >-
     Pull requests from the repository's members and trusted contributors get an
-    automated Codex review against REVIEWING.md, and in practice most are merged
-    once it approves and the required CI checks pass: the Lean build with its
-    axiom audit and library policy, repository integrity, source diagnostics and
-    the pin guard. Wiki changes normally need a code owner's approval;
-    CONTRIBUTING.md describes the exception for sync-generated changes.
+    automated Codex review against docs/contributing/reviewing.md and the
+    atlas-review-pr skill, and in practice most are merged once it approves and
+    the required CI checks pass: the Lean build with its axiom audit and library
+    policy, repository integrity, source diagnostics and the pin guard. Wiki
+    changes normally need a code owner's approval; CONTRIBUTING.md describes the
+    exception for sync-generated changes.
     Maintainers review some pull requests themselves, but there is no
     systematic human review of the mathematics.
 

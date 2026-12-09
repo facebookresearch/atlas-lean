@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/GeneralizedAssignmentDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "43403dba666242ec6e538710fc30884f133d28dd63a565c40e23e806a0f84af5", "rationale": "Moved `GeneralizedAssignmentInstance`, `WellFormed`, `GeneralizedAssignmentFeasible`, `generalizedAssignmentDec` from WantedExt/Complexity/NPComplete/GeneralizedAssignmentWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

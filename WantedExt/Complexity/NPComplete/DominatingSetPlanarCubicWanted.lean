@@ -22,10 +22,9 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarCubicDefs
 
 @[expose] public section
 
@@ -42,11 +41,11 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e., a subset 
 `|V'| ≤ K` such that for all `u ∈ V - V'` there is a `v ∈ V'` for which `{u, v} ∈ E`?
 
 The instance, its graph, the simple-edge-list well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.DominatingSetWanted` ([GT2]). The instance class is that of
-`WantedExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeWanted` (`0 < K ≤ |V|`,
-planarity as the repository's `SimpleGraph.IsPlanar`, every degree at most `3`), reused
-unchanged, plus Mathlib's `SimpleGraph.IsRegularOfDegree 3`: every vertex has degree exactly
-`3`. The degree bound of the reused class is then implied.
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]). The instance class is that of
+`CSLibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeDefs` (`0 < K ≤ |V|`, planarity as
+the repository's `SimpleGraph.IsPlanar`, every degree at most `3`), reused unchanged, plus Mathlib's
+`SimpleGraph.IsRegularOfDegree 3`: every vertex has degree exactly `3`. The degree bound of the
+reused class is then implied.
 
 Membership in NP: the certificate is `V'`; degrees are checked directly and planarity in linear
 time (Hopcroft and Tarjan, J. ACM 21 (1974), 549-568). Hardness: Johnson records the result,
@@ -57,35 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance: a well-formed instance of DOMINATING SET on planar graphs of
-maximum degree `3` (so `0 < K ≤ |V|` and the graph is planar) whose graph is regular of
-degree `3`. -/
-def WellFormed (i : DominatingSetInstance) : Prop :=
-  DominatingSetPlanarMaxDegreeThree.WellFormed i ∧ (Graph i).IsRegularOfDegree 3
+/-- **DOMINATING SET on planar cubic graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetPlanarCubic_mem_NP :
+    dominatingSetPlanarCubicDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- DOMINATING SET on planar cubic graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetPlanarCubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
-  | none => false
+/-- **SAT reduces to DOMINATING SET on planar cubic graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **DOMINATING SET on planar cubic graphs is NP-complete.** Source: Johnson (1984),
-DOMINATING SET [GT2] (Garey and Johnson, unpublished; Kikuno and Kakuda, manuscript). -/
-public theorem_wanted dominatingSetPlanarCubic_npComplete :
-    dominatingSetPlanarCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetPlanarCubicDec
+For the underlying NP-hardness result: Johnson (1984), DOMINATING SET [GT2] (Garey and Johnson,
+unpublished; Kikuno and Kakuda, manuscript). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetPlanarCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetPlanarCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarCubic

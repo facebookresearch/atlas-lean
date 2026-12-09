@@ -20,11 +20,9 @@ Discrete Applied Mathematics 3 (1981), 257-262, doi:10.1016/0166-218X(81)90003-2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBoundedWanted
+public import CSLibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeFiveDefs
 
 @[expose] public section
 
@@ -63,37 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed GRAPH GRUNDY NUMBERING instance whose
-underlying graph is planar and in which every vertex has in-degree and out-degree at most `5`. -/
-def WellFormed (i : GraphGrundyNumberingInstance) : Prop :=
-  GraphGrundyNumbering.WellFormed i ∧
-    (SimpleGraph.fromRel (GraphGrundyNumbering.Graph i).Adj).IsPlanar ∧
-    ∀ v, inDegree i v ≤ 5 ∧ outDegree i v ≤ 5
+/-- **GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted planarGrundyNumberingDegreeFive_mem_NP :
+    planarGrundyNumberingDegreeFiveDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` as a
-decision problem over bitstrings. -/
-noncomputable def planarGrundyNumberingDegreeFiveDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphGrundyNumberingInstance) x with
-  | some i => decide (WellFormed i ∧ GraphGrundyNumberingFeasible i)
-  | none => false
+/-- **SAT reduces to GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most
+`5`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` is
-NP-complete.** Source: Garey and Johnson (1979), [GT56]; Fraenkel and Yesha (1977); Fraenkel
-(1981). -/
-public theorem_wanted planarGrundyNumberingDegreeFive_npComplete :
-    planarGrundyNumberingDegreeFiveDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarGrundyNumberingDegreeFiveDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT56]; Fraenkel and Yesha
+(1977); Fraenkel (1981). -/
+public theorem_wanted satDec_polyManyOneRed_planarGrundyNumberingDegreeFive :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarGrundyNumberingDegreeFiveDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeFive

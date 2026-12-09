@@ -57,6 +57,16 @@ private theorem probabilityMeasure_pi_ext_of_finset_eval
     exact congrArg ProbabilityMeasure.toMeasure (h I).symm
   exact ProbabilityMeasure.toMeasure_injective (hμ.unique hν)
 
+/-- Pushing a probability measure forward along a measurable `f` and then along a
+measurable `g` is the same as pushing it forward along `g ∘ f`. -/
+private theorem probabilityMeasure_map_map {Ω Ω' Ω'' : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace Ω'] [MeasurableSpace Ω''] (μ : ProbabilityMeasure Ω)
+    {f : Ω → Ω'} {g : Ω' → Ω''} (hf : Measurable f) (hg : Measurable g) :
+    (μ.map f).map g = μ.map (g ∘ f) := by
+  apply ProbabilityMeasure.toMeasure_injective
+  simp only [ProbabilityMeasure.toMeasure_map]
+  exact Measure.map_map hg hf
+
 /-- Probability measures on continuous real paths over `[0, T]` are
 determined by all of their finite evaluation pushforwards. The empty `Finset`
 is included, and repeated coordinates are identified by `Finset`. -/
@@ -104,30 +114,14 @@ theorem continuousPath_measure_ext_of_finset_eval (T : ℝ)
     have hrestrict : J.restrict ∘ e = eJ := by
       funext f j
       rfl
-    have hμdense : (μ.map e).map J.restrict = μ.map eJ := by
-      apply ProbabilityMeasure.toMeasure_injective
-      simp only [ProbabilityMeasure.toMeasure_map]
-      rw [Measure.map_map (Finset.measurable_restrict J) he.measurable,
-        hrestrict]
-    have hνdense : (ν.map e).map J.restrict = ν.map eJ := by
-      apply ProbabilityMeasure.toMeasure_injective
-      simp only [ProbabilityMeasure.toMeasure_map]
-      rw [Measure.map_map (Finset.measurable_restrict J) he.measurable,
-        hrestrict]
-    have hμcomp : (μ.map eI).map r = μ.map eJ := by
-      apply ProbabilityMeasure.toMeasure_injective
-      simp only [ProbabilityMeasure.toMeasure_map]
-      rw [Measure.map_map hr heI, hcomp]
-    have hνcomp : (ν.map eI).map r = ν.map eJ := by
-      apply ProbabilityMeasure.toMeasure_injective
-      simp only [ProbabilityMeasure.toMeasure_map]
-      rw [Measure.map_map hr heI, hcomp]
     calc
-      (μ.map e).map J.restrict = μ.map eJ := hμdense
-      _ = (μ.map eI).map r := hμcomp.symm
+      (μ.map e).map J.restrict = μ.map eJ := by
+        rw [probabilityMeasure_map_map μ he.measurable J.measurable_restrict, hrestrict]
+      _ = (μ.map eI).map r := by rw [probabilityMeasure_map_map μ heI hr, hcomp]
       _ = (ν.map eI).map r := congrArg (fun ρ => ρ.map r) (h I)
-      _ = ν.map eJ := hνcomp
-      _ = (ν.map e).map J.restrict := hνdense.symm
+      _ = ν.map eJ := by rw [probabilityMeasure_map_map ν heI hr, hcomp]
+      _ = (ν.map e).map J.restrict := by
+        rw [probabilityMeasure_map_map ν he.measurable J.measurable_restrict, hrestrict]
   apply ProbabilityMeasure.toMeasure_injective
   apply he_embedding.map_injective
   simpa only [ProbabilityMeasure.toMeasure_map] using

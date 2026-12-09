@@ -79,16 +79,14 @@ noncomputable def cutOut {α : Type*} {n : ℕ} (b : BayesNet α n) (Z : Finset 
     if h : Fin.castLE j.2.le i.1 ∈ Z then z (Fin.castLE j.2.le i.1)
     else u ⟨i.1, Finset.mem_filter.2 ⟨i.2, h⟩⟩
 
-/-- Absorption of the intervened set (a copy of the private lemma
-`marginal_mutilateSet_union` of `CausalAdjustment.lean`): under `do(X_W = w)`,
-the marginal over `S ∪ W` at an assignment agreeing with `w` on `W` equals the marginal over
-`S`. -/
-private lemma marginal_mutilateSet_union_absorb {α : Type*} {n : ℕ} [Fintype α] [Nonempty α]
-    (b : BayesNet α n)
-    (W : Finset (Fin n)) (w : Fin n → α) (S : Finset (Fin n)) {x' : Fin n → α}
-    (hx' : ∀ j ∈ W, x' j = w j) :
-    marginal (b.mutilateSet W w).joint ((S ∪ W : Finset (Fin n)) : Set (Fin n)) x' =
-      marginal (b.mutilateSet W w).joint (S : Set (Fin n)) x' := by
+/-- Absorption of a set on which a weight function is pinned: for a finite value type `α`,
+if `P v = 0` whenever `v` differs from `w` at some node of `W`, then at an assignment `x'`
+agreeing with `w` on `W`, the marginal of `P` over `S ∪ W` equals the marginal over `S`. -/
+private lemma marginal_union_absorb_of_vanish {α : Type*} {n : ℕ} [Fintype α]
+    (P : (Fin n → α) → ℝ) (W S : Finset (Fin n)) (w : Fin n → α) {x' : Fin n → α}
+    (hx' : ∀ j ∈ W, x' j = w j) (hP : ∀ v, ∀ j ∈ W, v j ≠ w j → P v = 0) :
+    marginal P ((S ∪ W : Finset (Fin n)) : Set (Fin n)) x' =
+      marginal P (S : Set (Fin n)) x' := by
   classical
   simp only [marginal_coe]
   symm
@@ -103,9 +101,22 @@ private lemma marginal_mutilateSet_union_absorb {α : Type*} {n : ℕ} [Fintype 
       exact ⟨fun i hi => h i (Or.inl hi), fun j hj => (h j (Or.inr hj)).trans (hx' j hj)⟩
   · intro x _ hx j hj
     by_contra hne
-    apply hx
-    rw [joint_mutilateSet]
-    exact prod_eq_zero (mem_univ j) (by simp [hj, hne])
+    exact hx (hP x j hj hne)
+
+/-- Absorption of the intervened set (a copy of the private lemma
+`marginal_mutilateSet_union` of `CausalAdjustment.lean`): under `do(X_W = w)`,
+the marginal over `S ∪ W` at an assignment agreeing with `w` on `W` equals the marginal over
+`S`. -/
+private lemma marginal_mutilateSet_union_absorb {α : Type*} {n : ℕ} [Fintype α] [Nonempty α]
+    (b : BayesNet α n)
+    (W : Finset (Fin n)) (w : Fin n → α) (S : Finset (Fin n)) {x' : Fin n → α}
+    (hx' : ∀ j ∈ W, x' j = w j) :
+    marginal (b.mutilateSet W w).joint ((S ∪ W : Finset (Fin n)) : Set (Fin n)) x' =
+      marginal (b.mutilateSet W w).joint (S : Set (Fin n)) x' := by
+  classical
+  refine marginal_union_absorb_of_vanish _ W S w hx' fun v j hj hne => ?_
+  rw [joint_mutilateSet]
+  exact prod_eq_zero (mem_univ j) (by simp [hj, hne])
 
 /-- Ratio form of conditional independence with the intervened set absorbed: from
 `Y ⫫ Z | T ∪ W'` and absorption of `T`, `P(y | z, w') = P(y | w')`. -/
@@ -158,9 +169,9 @@ private theorem joint_cutOut_eq_of_agree {α : Type*} {n : ℕ} [Fintype α] [No
       (fun i : M.pa j => v (Fin.castLE j.2.le i)) := by
     funext i
     by_cases h : Fin.castLE j.2.le i.1 ∈ Z
-    · simp only [dif_pos h]
+    · simp only [dite_eq_left h]
       exact (hv _ h).symm
-    · simp only [dif_neg h]
+    · simp only [dite_eq_right h]
   simp only [cutOut, hfun]
 
 /-- The `cutOut` marginal over a set containing `Z` equals the original marginal. -/
@@ -182,7 +193,7 @@ private theorem cpt_cutOut_mutilate {α : Type*} {n : ℕ} [Fintype α] [Nonempt
     ((b.mutilateSet X x).cutOut Z x).cpt j (fun j' => w (Fin.castLE j.2.le j')) =
       b.cpt j (fun i : b.pa j => if _ : Fin.castLE j.2.le i.1 ∈ Z then x (Fin.castLE j.2.le i.1)
         else w (Fin.castLE j.2.le i.1)) := by
-  simp only [cutOut, mutilateSet, dif_neg hjX]
+  simp only [cutOut, mutilateSet, dite_eq_right hjX]
 
 /-- The `cutOut` table at `j ∈ X` in a mutilated network is the point mass. -/
 private theorem cpt_cutOut_mutilate_mem {α : Type*} {n : ℕ} [Fintype α] [Nonempty α]
@@ -190,7 +201,7 @@ private theorem cpt_cutOut_mutilate_mem {α : Type*} {n : ℕ} [Fintype α] [Non
     (X Z : Finset (Fin n)) (x : Fin n → α) (j : Fin n) (hjX : j ∈ X)
     (u : ((b.mutilateSet X x).cutOut Z x).pa j → α) :
     ((b.mutilateSet X x).cutOut Z x).cpt j u = Convexity.StdSimplex.single (x j) := by
-  simp only [cutOut, mutilateSet, dif_pos hjX]
+  simp only [cutOut, mutilateSet, dite_eq_left hjX]
 
 /-- Summing the `Z`-coordinates against fixed tables gives `1`. -/
 private theorem fiber_sum_eq_one {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
@@ -216,28 +227,14 @@ private theorem marginal_cutOut_mutilate_absorb {α : Type*} {n : ℕ} [Fintype 
     (S : Finset (Fin n)) :
     marginal ((b.mutilateSet X x).cutOut Z x).joint ((S ∪ X : Finset (Fin n)) : Set (Fin n)) x =
       marginal ((b.mutilateSet X x).cutOut Z x).joint (S : Set (Fin n)) x := by
-  classical
-  simp only [marginal_coe]
-  symm
-  rw [← sum_filter_of_ne (p := fun x' => ∀ j ∈ X, x' j = x j), filter_filter]
-  · refine sum_congr (filter_congr fun x' _ => ?_) fun _ _ => rfl
-    simp only [mem_union]
-    constructor
-    · rintro ⟨h1, h2⟩ i (hi | hi)
-      · exact h1 i hi
-      · exact h2 i hi
-    · intro h
-      exact ⟨fun i hi => h i (Or.inl hi), fun j hj => h j (Or.inr hj)⟩
-  · intro x' _ hx j hj
-    by_contra hne
-    apply hx
-    rw [joint_eq_prod]
-    refine prod_eq_zero (mem_univ j) ?_
-    have hcpt : ((b.mutilateSet X x).cutOut Z x).cpt j (fun i => x' (Fin.castLE j.2.le i)) =
-        Convexity.StdSimplex.single (x j) :=
-      cpt_cutOut_mutilate_mem b X Z x j hj _
-    rw [hcpt]
-    simp [Convexity.StdSimplex.single, hne]
+  refine marginal_union_absorb_of_vanish _ X S x (fun _ _ => rfl) fun x' j hj hne => ?_
+  rw [joint_eq_prod]
+  refine prod_eq_zero (mem_univ j) ?_
+  have hcpt : ((b.mutilateSet X x).cutOut Z x).cpt j (fun i => x' (Fin.castLE j.2.le i)) =
+      Convexity.StdSimplex.single (x j) :=
+    cpt_cutOut_mutilate_mem b X Z x j hj _
+  rw [hcpt]
+  simp [Convexity.StdSimplex.single, hne]
 
 /-- The fiber sum over `(Z → α)`: summing a product of per-node weights over all `Z`-values
 gives `1`, since each table sums to `1`. `F` agrees with the fiber coordinate on `Z`. -/
@@ -261,10 +258,10 @@ private theorem fiber_sum_univ {α : Type*} {n : ℕ} [Fintype α] [DecidableEq 
     intro D F hF
     set e' : α × (Z' → α) → (↥(insert z Z') → α) :=
       fun p w => if h : w.1 = z then p.1 else p.2 ⟨w.1, (mem_insert.1 w.2).resolve_left h⟩ with he'
-    have he'_pos : ∀ p w (h : w.1 = z), e' p w = p.1 := fun p w h => dif_pos h
+    have he'_pos : ∀ p w (h : w.1 = z), e' p w = p.1 := fun p w h => dite_eq_left h
     have he'_neg : ∀ p w (h : w.1 ≠ z),
         e' p w = p.2 ⟨w.1, (mem_insert.1 w.2).resolve_left h⟩ :=
-      fun p w h => dif_neg h
+      fun p w h => dite_eq_right h
     have himg' : (univ : Finset (↥(insert z Z') → α)) =
         (univ : Finset (α × (Z' → α))).image e' := by
       ext δ
@@ -334,8 +331,8 @@ private theorem marginal_cutOut_eq_mutilate {α : Type*} {n : ℕ} [Fintype α] 
   set N : BayesNet α n := M.cutOut Z x with hN
   set P : BayesNet α n := b.mutilateSet (X ∪ Z) x with hP
   set g : (Fin n → α) → (Fin n → α) := fun v j => if j ∈ Z then x j else v j with hg
-  have hg_pos : ∀ v j (hj : j ∈ Z), g v j = x j := fun v j hj => dif_pos hj
-  have hg_neg : ∀ v j (hj : j ∉ Z), g v j = v j := fun v j hj => dif_neg hj
+  have hg_pos : ∀ v j (hj : j ∈ Z), g v j = x j := fun v j hj => dite_eq_left hj
+  have hg_neg : ∀ v j (hj : j ∉ Z), g v j = v j := fun v j hj => dite_eq_right hj
   have hSXZ : ∀ j ∈ S ∪ X, j ∉ Z := fun j hj hJZ => (mem_union.1 hj).elim
     (fun hjS => disjoint_left.1 hSZ hjS hJZ) (fun hjX => disjoint_left.1 hXZ hjX hJZ)
   have hmemSX : ∀ j ∈ S ∪ X, j ∈ S ∪ (X ∪ Z) := fun j hj => (mem_union.1 hj).elim
@@ -374,8 +371,8 @@ private theorem marginal_cutOut_eq_mutilate {α : Type*} {n : ℕ} [Fintype α] 
   have hv₀Z : ∀ j ∈ Z, v₀ j = x j :=
     fun j hjZ => hv₀agree j (mem_union_right _ (mem_union_right _ hjZ))
   set e : (Z → α) → (Fin n → α) := fun δ j => if h : j ∈ Z then δ ⟨j, h⟩ else v₀ j with he
-  have he_pos : ∀ δ j (hj : j ∈ Z), e δ j = δ ⟨j, hj⟩ := fun δ j hj => dif_pos hj
-  have he_neg : ∀ δ j (hj : j ∉ Z), e δ j = v₀ j := fun δ j hj => dif_neg hj
+  have he_pos : ∀ δ j (hj : j ∈ Z), e δ j = δ ⟨j, hj⟩ := fun δ j hj => dite_eq_left hj
+  have he_neg : ∀ δ j (hj : j ∉ Z), e δ j = v₀ j := fun δ j hj => dite_eq_right hj
   simp only [filter_filter]
   have hfibeq : univ.filter (fun v : Fin n → α => (∀ i ∈ S ∪ X, v i = x i) ∧ g v = v₀) =
       univ.image e := by
@@ -462,8 +459,8 @@ private theorem marginal_cutOut_eq_mutilate {α : Type*} {n : ℕ} [Fintype α] 
           else v₀ (Fin.castLE k.2.le i.1)) = b.paVal k v₀ := by
       funext i
       by_cases h : Fin.castLE k.2.le i.1 ∈ Z
-      · simp only [dif_pos h]; exact (hv₀Z _ h).symm
-      · simp only [dif_neg h]; exact rfl
+      · simp only [dite_eq_left h]; exact (hv₀Z _ h).symm
+      · simp only [dite_eq_right h]; exact rfl
     rw [hpa, hN', hfun]
   have hFG : ∀ k (hk : k ∉ X ∪ Z),
       (N.cpt k (N.paVal k v₀)).weights (v₀ k) =
@@ -501,10 +498,10 @@ private theorem marginal_cutOut_eq_mutilate {α : Type*} {n : ℕ} [Fintype α] 
         by_contra hC
         exact hnf (mem_filter.2 ⟨mem_univ j, hC⟩)
       have hag : v₀ j = x j := hv₀agree j (mem_union_right _ hjXZ)
-      simp only [if_pos hjXZ, if_pos hag]
+      simp only [ite_eq_left hjXZ, ite_eq_left hag]
     rw [(Finset.prod_subset hsubP hfP).symm]
     refine prod_congr rfl fun j hj => ?_
-    rw [if_neg (mem_filter.1 hj).2]
+    rw [ite_eq_right (mem_filter.1 hj).2]
   have hNZ : (∏ k ∈ univ \ Z, (N.cpt k (N.paVal k v₀)).weights (v₀ k)) = P.joint v₀ := by
     rw [hNC]
     exact (prod_congr rfl fun k hk => hFG k (mem_filter.1 hk).2).trans hPside.symm
@@ -1147,42 +1144,8 @@ private lemma switchNet_r3_marginal_cons {α : Type*} [DecidableEq α] [Nonempty
           else marginal B.joint ↑S v) := by
   classical
   simp only [marginal_coe]
-  by_cases hf : f = a
-  · rw [ite_eq_left hf]
-    rw [Finset.mul_sum]
-    refine (Finset.sum_nbij' (Fin.cons f) Fin.tail ?_ ?_ ?_ ?_ ?_).symm
-    · intro w' hw'
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw' ⊢
-      intro i hi
-      rcases Finset.mem_insert.1 hi with rfl | hiMap
-      · simp [Fin.cons_zero]
-      · rw [Finset.mem_map] at hiMap
-        obtain ⟨j, hjS, hjEq⟩ := hiMap
-        subst hjEq
-        rw [Fin.coe_succEmb, Fin.cons_succ, Fin.cons_succ]
-        exact hw' j hjS
-    · intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-      intro i hiS
-      have hmem : (Fin.succEmb n) i ∈ insert 0 (S.map (Fin.succEmb n)) :=
-        Finset.mem_insert_of_mem (Finset.mem_map_of_mem _ hiS)
-      have hwS := hw _ hmem
-      rw [Fin.coe_succEmb] at hwS
-      rw [Fin.cons_succ] at hwS
-      exact hwS
-    · intro w' _
-      simp [Fin.tail_cons]
-    · intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-      have hw0 := hw 0 (Finset.mem_insert_self 0 _)
-      rw [Fin.cons_zero] at hw0
-      have htail := Fin.cons_self_tail w
-      rw [hw0] at htail
-      exact htail
-    · intro w' _
-      rw [switchNet_r3_joint_cons]
-      simp [hf]
-  · rw [ite_eq_right hf]
+  split_ifs with hf
+  all_goals
     rw [Finset.mul_sum]
     refine (Finset.sum_nbij' (Fin.cons f) Fin.tail ?_ ?_ ?_ ?_ ?_).symm
     · intro w' hw'
