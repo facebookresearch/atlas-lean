@@ -78,17 +78,18 @@ voters, let `M` be the skew-symmetric majority margin matrix,
 Source: F. Brandt, "Rolling the dice: recent results in probabilistic social choice", in
 U. Endriss (ed.), Trends in Computational Social Choice, AI Access (2017), 3–26 (read in the copy
 posted by the author's group at the Technical University of Munich), Section 1.2, p. 7, after
-P. C. Fishburn, "Probabilistic social choice based on simple voting comparisons", Review of
-Economic Studies 51(4) (1984), 683–692 (not read here); also M. Charikar, P. Ramakrishnan, K. Wang
-and H. Wu, "Breaking the metric voting distortion barrier", SODA 2024 (read in arXiv:2306.17838),
-Section 4. -/
+G. Kreweras, "Aggregation of preference orderings", in Mathematics and Social Sciences I (1965),
+73–79, and P. C. Fishburn, "Probabilistic social choice based on simple voting comparisons",
+Review of Economic Studies 51(4) (1984), 683–692 (neither read here); also M. Charikar,
+P. Ramakrishnan, K. Wang and H. Wu, "Breaking the metric voting distortion barrier", SODA 2024
+(read in arXiv:2306.17838), Section 4. -/
 def IsMaximalLottery (P : Profile C V) (p : StdSimplex ℝ C) : Prop :=
   ∀ b, 0 ≤ ∑ a, p.weights a * (netPreference P a b : ℝ)
 
 /-! ### Skew-symmetry -/
 
 -- A skew-symmetric quadratic form vanishes.
-theorem sum_sum_mul_eq_zero_of_antisymm {ι : Type*} [Fintype ι] (r : ι → ℝ) (A : ι → ι → ℝ)
+private theorem sum_sum_mul_eq_zero_of_antisymm {ι : Type*} [Fintype ι] (r : ι → ℝ) (A : ι → ι → ℝ)
     (h : ∀ i j, A i j = -A j i) : ∑ i, ∑ j, r i * r j * A i j = 0 := by
   have key : ∑ i, ∑ j, r i * r j * A i j = ∑ i, ∑ j, -(r i * r j * A i j) := by
     rw [Finset.sum_comm]
@@ -219,21 +220,22 @@ theorem eq_zero_of_expectedMargin_eq_zero (P : Profile C V) (hodd : Odd (Fintype
 
 /-! ### The theorem -/
 
-/-- **Maximal lotteries exist, are unique for an odd number of voters, and pick the Condorcet
-winner.** Given a profile of strict rankings of a finite nonempty set `C` of candidates by
+/-- **Maximal lotteries exist, pick the Condorcet winner, and are unique for odd electorates.**
+Given a profile of strict rankings of a finite nonempty set `C` of candidates by
 finitely many voters, with skew-symmetric majority margin matrix `M`,
 `M_ab = |{v : a ≻_v b}| - |{v : b ≻_v a}|`, a maximal lottery, a probability distribution
 `p ∈ Δ(C)` with `∑_a p_a M_ab ≥ 0` for every candidate `b`, exists; when there is a Condorcet
 winner, a candidate `a` with `M_ab > 0` for every other candidate `b`, every maximal lottery puts
 probability one on it; and when the number of voters is odd, the maximal lottery is unique.
 
-Source's version: the sources state these facts for profiles of linear orders. Brandt obtains the
-existence from von Neumann's minimax theorem, maximal lotteries being the maximin strategies of the
-symmetric zero-sum game with payoff matrix `M`. Le Breton proves the uniqueness for every
-symmetric two-player zero-sum game whose off-diagonal payoffs are odd integers, as are the margins
-when the number of voters is odd, by showing that a principal submatrix of the payoff matrix
-bordered by a row of ones has nonzero determinant; the proof here shows instead that every
-principal submatrix of even size has odd determinant.
+Source's version: Brandt allows preferences with ties, and states the uniqueness for an odd
+number of agents with strict preferences; Brandl, Brandt and Seedig and Le Breton take linear
+orders. Brandt obtains the existence from von Neumann's minimax theorem, maximal lotteries being
+the maximin strategies of the symmetric zero-sum game with payoff matrix `M`. Le Breton proves the
+uniqueness for every symmetric two-player zero-sum game whose off-diagonal payoffs are odd
+integers, as are the margins when the number of voters is odd, by showing that the support's
+payoff submatrix with one row replaced by a row of ones has nonzero determinant; the proof here
+shows instead that every principal submatrix of even size has odd determinant.
 
 Source: F. Brandt, "Rolling the dice: recent results in probabilistic social choice", in
 U. Endriss (ed.), Trends in Computational Social Choice, AI Access (2017), 3–26 (read in the copy
@@ -244,8 +246,7 @@ in arXiv:1503.00694), Section 1, for the Condorcet winner; and, for the uniquene
 "On the uniqueness of equilibrium in symmetric two-player zero-sum games with integer payoffs",
 Économie publique 17 (2005/2), 187–195 (read in the journal's posting on OpenEdition), Sections 2
 and 3, after G. Laffond, J.-F. Laslier and M. Le Breton, "A theorem on symmetric two-player
-zero-sum games", Journal of Economic Theory 72 (1997), 426–431 (not read here: the publisher
-refused the default client). -/
+zero-sum games", Journal of Economic Theory 72 (1997), 426–431 (not read here). -/
 theorem exists_isMaximalLottery_and_unique [Nonempty C] (P : Profile C V) :
     (∃ p : StdSimplex ℝ C, IsMaximalLottery P p) ∧
     (∀ a, IsCondorcetWinner P a → ∀ p, IsMaximalLottery P p → p.weights a = 1) ∧
