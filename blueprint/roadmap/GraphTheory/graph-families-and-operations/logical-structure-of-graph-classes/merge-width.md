@@ -8,9 +8,9 @@ A **merge sequence** of $G$ consists of states $(\mathcal P_1,R_1),\ldots,(\math
 2. The sets of resolved pairs increase: $R_1\subseteq\cdots\subseteq R_m\subseteq\binom{V}{2}$.
 3. For every $t$ and every $A,B\in\mathcal P_t$, including $A=B$, the unresolved pairs $AB\setminus R_t$ are either all edges or all non-edges of $G$.
 
-Fix $r\in\mathbb N\cup\{\infty\}$. A part $A\in\mathcal P$ is **$r$-reachable** from $v$ if a path of length at most $r$ in $(V,R)$ goes from $v$ to a vertex of $A$. Paths use resolved pairs, whether edges or non-edges of $G$; the length-zero path counts the part containing $v$. At $r=\infty$ one counts the parts meeting the connected component of $v$ in $(V,R)$.
+For $r\in\mathbb N\cup\{\infty\}$, use the state width $w_r(\mathcal P,R)$ of a [construction sequence](merge-width-construction/construction-sequences.md): take the maximum, over vertices $v$, of the number of parts $r$-reachable from $v$. These are the parts containing an endpoint of a path of length at most $r$ from $v$ in $(V,R)$, the graph of resolved pairs, not the graph $G$. At $r=\infty$ they are the parts meeting the connected component of $v$ in $(V,R)$.
 
-Write $w_r(\mathcal P,R)$ for the maximum, over vertices $v$, of the number of parts $r$-reachable from $v$. For $m\ge 2$, the radius-$r$ width of a merge sequence is
+For $m\ge 2$, the radius-$r$ width of a merge sequence is
 
 $$
 \max_{2\le t\le m} w_r(\mathcal P_{t-1},R_t).
@@ -20,9 +20,11 @@ If $m=1$, the singleton partition is already the one-part partition, so $G$ has 
 
 The indices matter: count the **old** parts using the **new** resolved pairs, before any of those parts are merged. The **radius-$r$ merge-width** $\mathrm{mw}_r(G)$ is the minimum of this width over all merge sequences of $G$. A class $\mathcal C$ has **bounded merge-width** if, for every finite $r\in\mathbb N$, there is a bound $k_r$ such that $\mathrm{mw}_r(G)\le k_r$ for every $G\in\mathcal C$. The bound may depend on $r$.
 
-A [construction sequence](merge-width-construction/construction-sequences.md) performs one merge or resolution at a time. The [width equivalence lemma](merge-width-construction/merge-and-construction-width-equivalence.md) shows that, for each $r$, minimizing the radius-$r$ width over construction sequences also gives $\mathrm{mw}_r(G)$.
+The [width equivalence lemma](merge-width-construction/merge-and-construction-width-equivalence.md) shows that minimizing the radius-$r$ width over construction sequences gives the same $\mathrm{mw}_r(G)$.
 
 ## Depends on
+
+- [Construction sequences](merge-width-construction/construction-sequences.md)
 
 ## Proof depends on
 
