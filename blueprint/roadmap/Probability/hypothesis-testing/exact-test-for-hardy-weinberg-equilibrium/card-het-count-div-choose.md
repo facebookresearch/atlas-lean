@@ -1,4 +1,4 @@
-# Levene's formula is the conditional law under random union of gametes
+# Levene's formula is the fraction of gamete placements with a given number of heterozygotes
 
 Let $N, n_A, h \in \mathbb{N}$. Among the $\binom{2N}{n_A}$ placements of the $n_A$ copies of $A$ in the $2N$ gamete slots, the proportion with exactly $h$ [heterozygous individuals](het-count.md) is [Levene's probability](levene-prob.md) $L(N, n_A, h)$:
 
