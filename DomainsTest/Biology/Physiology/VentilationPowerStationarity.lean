@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.VentilationPowerStationarity
+import Domains.Biology.Physiology.VentilationPowerStationarity
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Tactic.NormNum
 

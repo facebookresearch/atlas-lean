@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LinearGrowthRate
+import Domains.Biology.Physiology.LinearGrowthRate
 import Mathlib.Tactic.NormNum
 
 /-! Tests for the linear growth rate on concrete parameters: the viscoelastic case `We = 1`,

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.LtiTransferIdentifiabilityTransferDegreeBounds
+import Domains.Biology.Biophysics.LtiTransferIdentifiabilityTransferDegreeBounds
 
 /-!
 Tests for the LTI transfer degree bounds on two non-degenerate two-state structures: a

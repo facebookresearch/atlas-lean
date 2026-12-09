@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.TightlyCoupledPeriodicMotor
+import Domains.Biology.Biophysics.TightlyCoupledPeriodicMotor
 
 /-!
 # Tests for tightly coupled periodic stepping motors

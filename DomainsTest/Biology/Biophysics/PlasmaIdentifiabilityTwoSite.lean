@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.PlasmaIdentifiabilityTwoSite
+import Domains.Biology.Biophysics.PlasmaIdentifiabilityTwoSite
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! Tests: the unit step plasma profile `1` for `t ≥ 0` (`0` before), which jumps at `t = 0`.
