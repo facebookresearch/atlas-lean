@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/InvariantRandomPerfectMatchingAMR11Problem0027Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc95eac3fceb6327f75a54261328c4c7fe23ecf91090e7b58640eaa2df63f03c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8e21a700a1cbf45a7db3a3c6cf859e534f149a7448f2a8bee7600df4be5ff07b"}
+  ]
+}

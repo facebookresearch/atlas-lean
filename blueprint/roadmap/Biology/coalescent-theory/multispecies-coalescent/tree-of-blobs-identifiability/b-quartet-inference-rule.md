@@ -13,10 +13,6 @@ $\{a, c, d, e\}$ is either:
 then all three of $\{a, b, c, e\}$, $\{a, b, d, e\}$, and $\{a, c, d, e\}$ are B-quartets
 on $\mathcal{N}^+$.
 
-## Depends on
-
-- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
-
 ## Expansion
 
 The triple $\{b, c, d\}$ determines a unique blob $B$ corresponding to a node $v$ in
@@ -25,6 +21,10 @@ B-quartets, $a$ and $e$ attach to $B$ via cut edges distinct from those leading 
 The hypothesis rules out $a$ and $e$ attaching through the same cut edge of $B$, forcing all five
 taxa to lie in five distinct components upon deleting the cut edges incident to $B$; hence every
 4-subset containing $\{a, e\}$ and two of $\{b, c, d\}$ is a B-quartet.
+
+Statement prerequisites:
+
+- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Sources
 

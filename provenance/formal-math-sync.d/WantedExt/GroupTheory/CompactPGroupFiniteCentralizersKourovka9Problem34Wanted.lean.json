@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CompactPGroupFiniteCentralizersKourovka9Problem34Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44e422f0b3196edd5389db6b90e28f63aef10616d4af6a40b2d9680ec30ddbd3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6ffdbb189559933929dfc7fea4336f48ec179e5dd9b0bc03a61530cc731be16b"}
+  ]
+}

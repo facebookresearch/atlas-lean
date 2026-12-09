@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.LatticeIsomorphismTorsionFreeKourovka5Problem69
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.69 (B. V.
-Yakovlev). UnsolvedMath record UM-00700347 (`KOU-5.69`), dataset ulamai/UnsolvedMath v1.8.0.
+Yakovlev). UnsolvedMath record UM-00700347 (`KOU-5.69`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A lattice isomorphism is an order isomorphism `Subgroup G ≃o Subgroup H` of subgroup lattices; it is
 induced by `f : G ≃* H` when it maps every `K` to `f(K)`. Torsion-free is written `∀ g, g ≠ 1 → ¬

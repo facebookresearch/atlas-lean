@@ -22,7 +22,7 @@
 - [Fixation probability of the finite Wright–Fisher chain](measure-real-markov-chain-measure-exists.md)
 - [Loss probability of an allele in the finite Wright–Fisher chain](measure-real-markov-chain-measure-exists-2.md)
 
-- [Fixation probability with selection in the finite Wright–Fisher model](fixation-probability-with-selection-in-the-finite-chain.md)
+- [Fixation probabilities of the Wright–Fisher chain with diploid viability selection](fixation-probabilities-of-the-wright-fisher-chain-with-viability-selection.md)
 
 ## Gaussian approximation of multi-locus time series
 
@@ -34,3 +34,10 @@
 ## Allele-frequency moments of independent neutral Wright–Fisher chains
 
 - [Neutral Wright–Fisher frequency moments](independent-drift-moments.md)
+
+## Neutral Wright–Fisher drift in two populations with mutation and migration
+
+- [Two-population Wright–Fisher law with mutation and migration](law.md)
+- [Total mass of the two-population Wright–Fisher law](sum-law.md)
+- [Expected frequencies under two-population neutral Wright–Fisher drift](sum-law-succ-mul-freq.md)
+- [Neutral drift preserves equal expected frequencies](sum-law-mul-freq-eq.md)

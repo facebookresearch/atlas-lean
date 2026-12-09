@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92NonAlgebraic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b181e277708c0678b060e532b2a7c47eb3b8329ed3a56d5c23dc505384c43694", "rationale": "Moved from WantedExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of nonAlgebraicCompleteLatticeOfFormations_holds a neutral bold title naming the statement."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/ModelTheory/PowersOfTwoPolynomialZerosDecidableAIMLogicProblem121Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "58d9f54344eb82d10cd164f7b9f5b50094ee7936a8683c43f7245bfea7e8afa0", "rationale": "Preserve the original import path after moving the exposed polynomial definitions and proving their exact decidability theorem.", "upstream_sha256": "c134383e0d4dbba16755fa4f1fec5cb83af535d4427e412b1653c8c19f021d1b"}
+  ]
+}

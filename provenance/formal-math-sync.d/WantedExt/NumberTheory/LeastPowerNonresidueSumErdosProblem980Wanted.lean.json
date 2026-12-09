@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LeastPowerNonresidueSumErdosProblem980Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33e414301732c8e951081bd0f16222acc4a69aca4af9020a51a5b018e107e8c0", "rationale": "ATLAS-side docstring edit not in formal-math: the leastPowerNonresidue docstring no longer says that the value 0 does not occur for p = 1 mod k with k >= 2, which fails for p = 1 and for k = 3, p = 10. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "19f20fed636eba380f253361784b453d135adc6026e7d33c427fba63a92b00e3"}
+  ]
+}

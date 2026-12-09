@@ -24,7 +24,7 @@ namespace MathlibExt.Analysis.UnimodularPolynomialSupNormErdosProblem230Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #230, https://www.erdosproblems.com/230.
-UnsolvedMath record UM-30006782 (`EP-230`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006782 (`EP-230`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Coefficients are `a : ℕ → ℂ` with `|a_k| = 1` for `1 ≤ k ≤ n`; the maximum over the unit circle is a
 real supremum. Compared with the formal-conjectures statement `ErdosProblems/230.lean` (equivalent;

@@ -225,26 +225,6 @@ private theorem selberg_exists_lift_hom {K : Type*} [Field K] {n : ℕ}
     simp [hE, Subgroup.coe_mul]
   have hEone : E 1 = (1 : Matrix (Fin n) (Fin n) K) := by
     simp [hE]
-  have hEinv : ∀ g : ↥G, E g * E (g⁻¹) = 1 := by
-    intro g
-    have h1 : ((g : Matrix.GeneralLinearGroup (Fin n) K)) *
-        (((g⁻¹ : ↥G) : Matrix.GeneralLinearGroup (Fin n) K)) = 1 := by
-      rw [Subgroup.coe_inv]
-      exact mul_inv_cancel _
-    have h2 := congrArg
-      (fun u : Matrix.GeneralLinearGroup (Fin n) K => (u : Matrix (Fin n) (Fin n) K)) h1
-    simp only [hE] at h2 ⊢
-    rwa [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_one] at h2
-  have hEinv' : ∀ g : ↥G, E (g⁻¹) * E g = 1 := by
-    intro g
-    have h1 : (((g⁻¹ : ↥G) : Matrix.GeneralLinearGroup (Fin n) K)) *
-        ((g : Matrix.GeneralLinearGroup (Fin n) K)) = 1 := by
-      rw [Subgroup.coe_inv]
-      exact inv_mul_cancel _
-    have h2 := congrArg
-      (fun u : Matrix.GeneralLinearGroup (Fin n) K => (u : Matrix (Fin n) (Fin n) K)) h1
-    simp only [hE] at h2 ⊢
-    rwa [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_one] at h2
   have hvinj : Function.Injective ⇑(Subalgebra.val B) := by
     intro a b hab
     rw [Subalgebra.val_apply, Subalgebra.val_apply] at hab
@@ -261,16 +241,6 @@ private theorem selberg_exists_lift_hom {K : Type*} [Field K] {n : ℕ}
   have hmap_one : Matrix.map (1 : Matrix (Fin n) (Fin n) ↥B) ⇑(Subalgebra.val B) =
       (1 : Matrix (Fin n) (Fin n) K) :=
     Matrix.map_one _ (map_zero _) (map_one _)
-  have hval_inv : ∀ g : ↥G, M g * M (g⁻¹) = 1 := by
-    intro g
-    apply hmapinj
-    change Matrix.map (M g * M (g⁻¹)) ⇑(Subalgebra.val B) = Matrix.map 1 ⇑(Subalgebra.val B)
-    rw [Matrix.map_mul, hmap, hmap, hEinv, hmap_one]
-  have hinv_val : ∀ g : ↥G, M (g⁻¹) * M g = 1 := by
-    intro g
-    apply hmapinj
-    change Matrix.map (M (g⁻¹) * M g) ⇑(Subalgebra.val B) = Matrix.map 1 ⇑(Subalgebra.val B)
-    rw [Matrix.map_mul, hmap, hmap, hEinv', hmap_one]
   have hMeq_one : M 1 = 1 := by
     apply hmapinj
     change Matrix.map (M 1) ⇑(Subalgebra.val B) = Matrix.map 1 ⇑(Subalgebra.val B)
@@ -280,19 +250,13 @@ private theorem selberg_exists_lift_hom {K : Type*} [Field K] {n : ℕ}
     apply hmapinj
     change Matrix.map (M (a * b)) ⇑(Subalgebra.val B) = Matrix.map (M a * M b) ⇑(Subalgebra.val B)
     rw [hmap, hEmul, Matrix.map_mul, hmap, hmap]
-  set F : ↥G → Matrix.GeneralLinearGroup (Fin n) ↥B :=
-    fun g => Units.mk (M g) (M (g⁻¹)) (hval_inv g) (hinv_val g)
-  refine ⟨{ toFun := F, map_one' := ?_, map_mul' := ?_ }, ?inj, ?spec⟩
-  · apply Units.ext
-    change M 1 = 1
-    exact hMeq_one
-  · intro a b
-    apply Units.ext
-    change M (a * b) = M a * M b
-    exact hMmul a b
+  let Mhom : ↥G →* Matrix (Fin n) (Fin n) ↥B :=
+    { toFun := M, map_one' := hMeq_one, map_mul' := hMmul }
+  refine ⟨Mhom.toHomUnits, ?inj, ?spec⟩
   · intro a b hab
-    have hval : M a = M b := congrArg
-      (fun u : Matrix.GeneralLinearGroup (Fin n) ↥B => (u : Matrix (Fin n) (Fin n) ↥B)) hab
+    have hval : M a = M b := by
+      have h := congrArg Units.val hab
+      rwa [MonoidHom.coe_toHomUnits, MonoidHom.coe_toHomUnits] at h
     have hEeq : E a = E b := by
       have h1 : Matrix.map (M a) ⇑(Subalgebra.val B) =
           Matrix.map (M b) ⇑(Subalgebra.val B) := by rw [hval]
@@ -305,7 +269,7 @@ private theorem selberg_exists_lift_hom {K : Type*} [Field K] {n : ℕ}
       simpa [hE] using h
     exact Subtype.ext hGL
   · intro g i j
-    change ((((M g i j : ↥B))) : K) = _
+    rw [MonoidHom.coe_toHomUnits]
     exact hMspec g i j
 
 private theorem matrix_mul_entries_mem_mul {R : Type*} [CommRing R] {n : Type*} [Fintype n]
@@ -353,42 +317,23 @@ private theorem matrix_congr_step {R : Type*} [CommRing R] {m : Ideal R} (hm : m
       exact (Ideal.Quotient.eq_zero_iff_mem).mp h0
   have hkk : m ^ k * m = I := by rw [hI, pow_succ]
   have hmkk : m * m ^ k = I := by rw [hI, pow_succ']
+  -- A product of matrices with entries in ideals `J` and `J'` with `J * J' ≤ I` vanishes mod `I`.
+  have hprod_zero : ∀ {J J' : Ideal R} {A C : Matrix n n R}, J * J' ≤ I →
+      (∀ i j, A i j ∈ J) → (∀ i j, C i j ∈ J') → F A * F C = 0 := by
+    intro J J' A C hJ hA hC
+    rw [← map_mul]
+    exact (mem_iff _).mp fun i j => hJ (matrix_mul_entries_mem_mul hA hC i j)
+  have hX1 : X = F (x - 1) + 1 := by rw [map_sub, map_one, sub_add_cancel]
   have heX : e * X = e := by
-    have h1 : ∀ i j, ((y - x) * (x - 1)) i j ∈ I := by
-      have h := matrix_mul_entries_mem_mul (I := m ^ k) (J := m) hcongr hx
-      rwa [hkk] at h
-    have h2 : F ((y - x) * (x - 1)) = 0 := (mem_iff _).mp h1
-    have h5 : (y - x) * x = (y - x) * (x - 1) + (y - x) := by
-      have hthis : ((x - 1 : Matrix n n R) + 1) = x := by abel
-      conv_lhs => rw [show (y - x) * x = (y - x) * ((x - 1) + 1) by rw [hthis]]
-      rw [mul_add, mul_one]
-    have h6 : F ((y - x) * x) = e := by
-      rw [h5, map_add, h2, zero_add]
-    rw [map_mul] at h6
-    rw [h6]
+    rw [hX1, mul_add, hprod_zero hkk.le hcongr hx, zero_add, mul_one]
   have hXe : X * e = e := by
-    have h1 : ∀ i j, ((x - 1) * (y - x)) i j ∈ I := by
-      have h := matrix_mul_entries_mem_mul (I := m) (J := m ^ k) hx hcongr
-      rwa [hmkk] at h
-    have h2 : F ((x - 1) * (y - x)) = 0 := (mem_iff _).mp h1
-    have h5 : x * (y - x) = (x - 1) * (y - x) + (y - x) := by
-      have hthis : ((x - 1 : Matrix n n R) + 1) = x := by abel
-      conv_lhs => rw [show x * (y - x) = ((x - 1) + 1) * (y - x) by rw [hthis]]
-      rw [add_mul, one_mul]
-    have h6 : F (x * (y - x)) = e := by
-      rw [h5, map_add, h2, zero_add]
-    rw [map_mul] at h6
-    rw [h6]
+    rw [hX1, add_mul, hprod_zero hmkk.le hx hcongr, zero_add, one_mul]
   have hee : e * e = 0 := by
     have hle : m ^ k * m ^ k ≤ I := by
       rw [hI, ← pow_add]
       apply Ideal.pow_le_pow_right
       omega
-    have h1 : ∀ i j, ((y - x) * (y - x)) i j ∈ I := by
-      intro i j
-      exact hle (matrix_mul_entries_mem_mul (I := m ^ k) (J := m ^ k) hcongr hcongr i j)
-    have h2 : F ((y - x) * (y - x)) = 0 := (mem_iff _).mp h1
-    rwa [map_mul] at h2
+    exact hprod_zero hle hcongr hcongr
   have hXj : ∀ j : ℕ, X ^ j * e = e := by
     intro j
     induction j with

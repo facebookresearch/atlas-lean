@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.GuyProblemA7bWanted
 
-/-! Source record `GUY-A7b`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GUY-A7b`), CC BY 4.0. -/
 
 namespace GPA7b
 
