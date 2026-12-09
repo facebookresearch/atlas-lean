@@ -31,6 +31,7 @@ For general $f\ge0$, apply this argument with initial data $f+\varepsilon\mathbf
 ## Proof depends on
 
 - [The diffusion generator on exponentials](generator-laplace-test.md)
+- [Grönwall's inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 
