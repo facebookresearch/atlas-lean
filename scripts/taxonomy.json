@@ -28510,6 +28510,7 @@
   "WantedExt/ComputerScience/LinearFeedbackShiftRegisterWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Generator Attacks and Transformations", "folder": "pseudorandom-generator-attacks-and-transformations"},
   "WantedExt/ComputerScience/LinearLoopEigenvectorWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/LinkCutTreeAmortizedWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Link-cut tree"},
+  "WantedExt/ComputerScience/LocalRandomizersShuffleModelWanted": {"to": "ComputerScience/cryptography", "title": "Privacy Accounting, Lower Bounds and Private Learning", "folder": "privacy-accounting-lower-bounds-and-private-learning"},
   "WantedExt/ComputerScience/LowestCommonAncestorWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Advanced data structures"},
   "WantedExt/ComputerScience/LweSamplingFromFairCoinsWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/MACVerificationSecurityWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
