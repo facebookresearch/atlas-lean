@@ -1,5 +1,39 @@
 {
   "schema": "open-conjectures-provenance/v1",
   "library": "OpenConjectures",
-  "entries": []
+  "entries": [
+    {
+      "path": "OpenConjectures/NumberTheory/AndricaPrimeGapConjecture/Statement.lean",
+      "imported_sha256": "a87207900506b3be71542d3466c72c52bd2d7f0afb4c0255077f93ae864be1fc",
+      "statements": [
+        "OpenConjectures.NumberTheory.AndricaPrimeGapConjecture.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/Andrica.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Andrica.lean",
+          "sha256": "b6ea3cff22aa3107e3930b0d26c63c55b494beff91ce61230237f94d731977d6",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.AndricaPrimeGapConjecture.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Andrica's conjecture, revision1370992473: defining inequality; MathWorld, Andrica's Conjecture.",
+            "url": "https://en.wikipedia.org/w/index.php?title=Andrica%27s_conjecture&oldid=1370992473"
+          }
+        ],
+        "comparison": "Every one-based prime index n>=1 corresponds to k=n-1 in Nat.nth Nat.Prime, whose first values are2 and3. Both primes are cast to the reals before Real.sqrt; the difference is strictly less than1. source_indexing checks both directions and first_pair checks the first pair. No pair is omitted and no extra hypothesis is added. The encyclopedic references present this as a conjecture; the1986 primary article was not inspected, and no exhaustive current-status claim is made."
+      }
+    }
+  ]
 }
