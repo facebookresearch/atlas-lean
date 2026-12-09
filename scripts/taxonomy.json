@@ -2700,6 +2700,7 @@
   "WantedExt/TheoryOfComputation/RemotePointWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Range Avoidance and Near-Maximum Circuit Lower Bounds", "folder": "range-avoidance-and-near-maximum-lower-bounds"},
   "WantedExt/TheoryOfComputation/RepeatingValuesDecidabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Infinite-state games"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
+  "WantedExt/TheoryOfComputation/RichnessLemmaWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Asymmetric Communication and Static Data-Structure Lower Bounds", "folder": "asymmetric-communication-and-static-data-structures"},
   "WantedExt/TheoryOfComputation/RozenmanVadhanWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Expander Derandomization and Trevisan Extractors"},
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
