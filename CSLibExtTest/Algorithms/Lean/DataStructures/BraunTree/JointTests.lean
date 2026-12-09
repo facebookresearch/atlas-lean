@@ -33,7 +33,7 @@ open BinaryTree
 open BraunTree.Sorting
 
 /-- A queue-built tree is a `braun` heap. -/
-example (xs : List ℕ) : braun (heapOfA xs) ∧ Heap (heapOfA xs) :=
+example (xs : List ℕ) : braun (heapOfA xs) ∧ CartesianTree.HeapOrdered (heapOfA xs) :=
   ⟨braun_heapOfA xs, heap_heapOfA xs⟩
 
 /-- Reading a queue-built tree through the array API sees every

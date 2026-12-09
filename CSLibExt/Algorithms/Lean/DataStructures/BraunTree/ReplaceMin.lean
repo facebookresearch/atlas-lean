@@ -301,12 +301,15 @@ theorem mset_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
       rw [hdl'] at hdl
       contradiction
 
-/-- Merging the children of a `braun` node yields a heap: if `braun (Node l a r)`, `Heap l` and
-    `Heap r`, then `Heap (heapMerge l r)`. The `braun` parent hypothesis is essential (see the
-    module summary). -/
+/-- Merging the children of a `braun` node yields a heap: if
+    `braun (Node l a r)`, `CartesianTree.HeapOrdered l` and
+    `CartesianTree.HeapOrdered r`, then
+    `CartesianTree.HeapOrdered (heapMerge l r)`. The `braun` parent
+    hypothesis is essential (see the module summary). -/
 theorem heap_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
-    (hbraun : braun (Node l a r)) (hl : Heap l) (hr : Heap r) :
-    Heap (heapMerge l r) := by
+    (hbraun : braun (Node l a r)) (hl : CartesianTree.HeapOrdered l)
+    (hr : CartesianTree.HeapOrdered r) :
+    CartesianTree.HeapOrdered (heapMerge l r) := by
   induction l, r using heapMerge.induct with
   | case1 r =>
       rw [braun_node] at hbraun
@@ -326,10 +329,10 @@ theorem heap_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
       have hbraun1 : braun (Node l₁ a r₁) := by
         obtain ⟨_, hbl, _⟩ := hbraun
         exact braun_node_root_irrel.mp hbl
-      have hhl : Heap (Node l₁ a₁ r₁) := hl
+      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
       rw [heap_node] at hhl
       obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hih : Heap (heapMerge l₁ r₁) := ih hbraun1 hhl1 hhr1
+      have hih : CartesianTree.HeapOrdered (heapMerge l₁ r₁) := ih hbraun1 hhl1 hhr1
       have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
           = Node (Node l₂ a₂ r₂) a₁ (heapMerge l₁ r₁) := by
         simp [heapMerge, hle]
@@ -363,16 +366,16 @@ theorem heap_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
           = Node (replaceMin x (Node l₂ a₂ r₂)) a₂ l' := by
         simp [heapMerge, hle, hdl]
       rw [hmerge]
-      have hhl : Heap (Node l₁ a₁ r₁) := hl
+      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
       rw [heap_node] at hhl
       obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hhr : Heap (Node l₂ a₂ r₂) := hr
+      have hhr : CartesianTree.HeapOrdered (Node l₂ a₂ r₂) := hr
       rw [heap_node] at hhr
       obtain ⟨_, _, hhr1, hhr2⟩ := hhr
-      have hrep_heap : Heap (replaceMin x (Node l₂ a₂ r₂)) := by
+      have hrep_heap : CartesianTree.HeapOrdered (replaceMin x (Node l₂ a₂ r₂)) := by
         rw [hrep]
         exact heap_siftDown hbraun2' hhr1 hhr2
-      have hl'_heap : Heap l' := delLeft_heap hdl hl
+      have hl'_heap : CartesianTree.HeapOrdered l' := delLeft_heap hdl hl
       have hx : a₂ ≤ x := by
         have hmem : x ∈ msetTree (Node l₁ a₁ r₁) := by
           rw [delLeft_mset hdl]
@@ -496,9 +499,10 @@ theorem braun_delMin2 {t : BinaryTree α} (ht : braun t) : braun (delMin2 t) := 
   | nil => exact trivial
   | node c l r => exact (braun_size_merge ht).1
 
-/-- Second deletion: `delMin2` preserves the heap invariant when `Heap t` and `braun t`. -/
-theorem heap_delMin2 {t : BinaryTree α} (hheap : Heap t) (hbraun : braun t) :
-    Heap (delMin2 t) := by
+/-- Second deletion: `delMin2` preserves the heap invariant when
+    `CartesianTree.HeapOrdered t` and `braun t`. -/
+theorem heap_delMin2 {t : BinaryTree α} (hheap : CartesianTree.HeapOrdered t) (hbraun : braun t) :
+    CartesianTree.HeapOrdered (delMin2 t) := by
   cases t with
   | nil => exact trivial
   | node c l r =>
@@ -521,24 +525,24 @@ theorem mset_delMin2 {l : BinaryTree α} {a : α} {r : BinaryTree α}
 
 /-- The second priority-queue ADT laws, with `delMin` replaced by
     `delMin2`: the empty tree has empty multiset and satisfies `braun`
-    and `Heap`; insertion adds one occurrence and preserves `braun` /
-    `Heap`; deletion on a `braun` heap node removes the root occurrence
-    and preserves `braun` / `Heap`; on a non-empty `braun` heap,
+    and `CartesianTree.HeapOrdered`; insertion adds one occurrence and preserves `braun` /
+    `CartesianTree.HeapOrdered`; deletion on a `braun` heap node removes the root occurrence
+    and preserves `braun` / `CartesianTree.HeapOrdered`; on a non-empty `braun` heap,
     `SplayTree.root?` is the minimum of the multiset; the root of a heap node
     is `≤` every element; and `isEmpty t = true ↔ msetTree t = 0`. -/
 theorem pq_spec2 :
     msetTree (Leaf : BinaryTree α) = 0 ∧
-    (braun (Leaf : BinaryTree α) ∧ Heap (Leaf : BinaryTree α)) ∧
-    (∀ (a : α) (t : BinaryTree α), braun t ∧ Heap t →
+    (braun (Leaf : BinaryTree α) ∧ CartesianTree.HeapOrdered (Leaf : BinaryTree α)) ∧
+    (∀ (a : α) (t : BinaryTree α), braun t ∧ CartesianTree.HeapOrdered t →
       msetTree (insert a t) = {a} + msetTree t ∧
-      braun (insert a t) ∧ Heap (insert a t)) ∧
+      braun (insert a t) ∧ CartesianTree.HeapOrdered (insert a t)) ∧
     (∀ (l : BinaryTree α) (a : α) (r : BinaryTree α),
-      braun (Node l a r) ∧ Heap (Node l a r) →
+      braun (Node l a r) ∧ CartesianTree.HeapOrdered (Node l a r) →
       msetTree (delMin2 (Node l a r)) = msetTree (Node l a r) - {a} ∧
-      braun (delMin2 (Node l a r)) ∧ Heap (delMin2 (Node l a r))) ∧
-    (∀ (t : BinaryTree α), braun t ∧ Heap t → msetTree t ≠ 0 →
+      braun (delMin2 (Node l a r)) ∧ CartesianTree.HeapOrdered (delMin2 (Node l a r))) ∧
+    (∀ (t : BinaryTree α), braun t ∧ CartesianTree.HeapOrdered t → msetTree t ≠ 0 →
       SplayTree.root? t = Min_mset (msetTree t)) ∧
-    (∀ (l : BinaryTree α) (a : α) (r : BinaryTree α), Heap (Node l a r) →
+    (∀ (l : BinaryTree α) (a : α) (r : BinaryTree α), CartesianTree.HeapOrdered (Node l a r) →
       ∀ y ∈ msetTree (Node l a r), a ≤ y) ∧
     (∀ (t : BinaryTree α), isEmpty t = true ↔ msetTree t = 0) := by
   refine ⟨rfl, ⟨trivial, trivial⟩, ?_, ?_, ?_, ?_, ?_⟩
