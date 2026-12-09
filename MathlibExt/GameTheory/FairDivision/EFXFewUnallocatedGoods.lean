@@ -297,7 +297,8 @@ private theorem exists_improve_of_envy (hn : 2 ≤ Fintype.card ι) {X : ι → 
   set n := Fintype.card ι
   obtain ⟨ch, CP, hch⟩ := exists_champs hw X
   obtain ⟨u, hu, huinj⟩ := exists_enum X (card_pos.1 (by omega))
-  let a : ℕ → ι := fun t => Nat.rec i (fun t at' => if t = 0 then j else ch at' (u (t - 1))) t
+  let a : ℕ → ι := fun t =>
+    Nat.rec (motive := fun _ => ι) i (fun t at' => if t = 0 then j else ch at' (u (t - 1))) t
   have ha0 : a 0 = i := rfl
   have ha1 : a 1 = j := rfl
   have haS : ∀ t, a (t + 2) = ch (a (t + 1)) (u t) := fun t => rfl
@@ -345,6 +346,202 @@ private theorem exists_improve_of_envy (hn : 2 ≤ Fintype.card ι) {X : ι → 
     intro e
     have := hinj s hst 0 (by omega) e
     omega
+
+omit hw [DecidableEq ι] in
+-- A reallocation in which every bundle comes from one old bundle and some unallocated goods, with
+-- distinct old bundles and disjoint unallocated goods, is a partial allocation.
+private theorem disj_of_src {X Y : ι → Finset γ} (hX : Disj X) (src : ι → ι) (lab : ι → Finset γ)
+    (hsub : ∀ c, Y c ⊆ X (src c) ∪ lab c) (hlab : ∀ c, lab c ⊆ pool X)
+    (hsrc : Function.Injective src) (hlabd : ∀ c c', c ≠ c' → Disjoint (lab c) (lab c')) :
+    Disj Y := by
+  intro c c' hcc
+  have hp : ∀ c d, Disjoint (lab c) (X d) := fun c d =>
+    Finset.disjoint_left.2 fun g hg hgd => (mem_pool.1 (hlab c hg)) d hgd
+  refine Finset.disjoint_of_subset_left (hsub c) (Finset.disjoint_of_subset_right (hsub c') ?_)
+  rw [Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_union_right]
+  exact ⟨⟨hX _ _ (hsrc.ne hcc), (hp c' _).symm⟩, hp c _, hlabd c c' hcc⟩
+
+-- The source's Theorem 2: with at least `n - 1` unallocated goods, the lexicographic potential
+-- can be increased.
+private theorem exists_lex_gt (hn : 2 ≤ Fintype.card ι) (ord : ι ≃ Fin (Fintype.card ι))
+    {X : ι → Finset γ} (hX : Disj X) (hefx : IsEFX w X)
+    (hcard : Fintype.card ι - 1 ≤ (pool X).card) :
+    ∃ Y, Disj Y ∧ IsEFX w Y ∧ toLex (phi w ord X) < toLex (phi w ord Y) := by
+  classical
+  let n := Fintype.card ι
+  have hn_def : n = Fintype.card ι := rfl
+  have hpareto : ∀ Y, (∀ c, w c (X c) ≤ w c (Y c)) → (∃ l, w l (X l) < w l (Y l)) →
+      toLex (phi w ord X) < toLex (phi w ord Y) := fun Y hle ⟨l, hl⟩ =>
+    phi_lt ord hl fun c _ => hle c
+  -- The last agent in the order.
+  set z : ι := ord.symm ⟨n - 1, by omega⟩ with hz
+  have hlast : ∀ Y, (∀ c, c ≠ z → w c (X c) ≤ w c (Y c)) →
+      (∃ l, l ≠ z ∧ w l (X l) < w l (Y l)) → toLex (phi w ord X) < toLex (phi w ord Y) := by
+    rintro Y hle ⟨l, hlz, hl⟩
+    refine phi_lt ord hl fun c hc => hle c fun hcz => ?_
+    have h1 : ord z = ⟨n - 1, by omega⟩ := by simp [hz]
+    have h3 : (ord l : ℕ) ≠ n - 1 := fun e => hlz (ord.injective (by rw [h1]; exact Fin.ext e))
+    have h4 := (ord l).2
+    rw [hcz, h1] at hc
+    have : n - 1 ≤ (ord l : ℕ) := hc
+    omega
+  obtain ⟨ch, CP, hch⟩ := exists_champs hw X
+  obtain ⟨u, hu, huinj⟩ := exists_enum X (card_pos.1 (by omega))
+  let a : ℕ → ι := fun t => Nat.rec (motive := fun _ => ι) z (fun t at' => ch at' (u t)) t
+  have ha0 : a 0 = z := rfl
+  have haS : ∀ t, a (t + 1) = ch (a t) (u t) := fun t => rfl
+  let P : ℕ → Finset γ := fun t => CP (a t) (u t)
+  have hedge : ∀ t < n - 1, Champ w X (a (t + 1)) (X (a t) ∪ {u t}) (P t) := fun t _ => by
+    rw [haS]
+    exact hch _ _ (hu t)
+  by_cases hrep : ∃ t, t ≤ n - 1 ∧ ∃ s < t, a s = a t
+  · -- A cycle gives a Pareto improvement.
+    obtain ⟨Y, hY, hefxY, hle, s, t, hst, -, -, -, hstrict⟩ :=
+      exists_chain_cycle hw hX hefx (L := fun t => {u t}) hedge
+        (fun t _ => singleton_subset_iff.2 (hu t))
+        (fun t ht t' ht' htt => disjoint_singleton.2 fun e =>
+          htt (huinj _ (by omega) _ (by omega) e)) hrep
+    exact ⟨Y, hY, hefxY, hpareto Y hle ⟨_, hstrict s le_rfl hst⟩⟩
+  push Not at hrep
+  -- Otherwise `a 0, …, a (n - 1)` are all the agents.
+  have hinj : ∀ t₁ < n, ∀ t₂ < n, a t₁ = a t₂ → t₁ = t₂ := by
+    intro t₁ h₁ t₂ h₂ h
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · exact hrep t₂ (by omega) t₁ hlt h
+    · exact hrep t₁ (by omega) t₂ hlt h.symm
+  have hsurj : ∀ c, ∃ t < n, a t = c := by
+    have hbij : Function.Bijective (fun k : Fin n => a k) := by
+      rw [Fintype.bijective_iff_injective_and_card]
+      exact ⟨fun x y h => Fin.ext (hinj x x.2 y y.2 h), by simp [n]⟩
+    intro c
+    obtain ⟨k, hk⟩ := hbij.2 c
+    exact ⟨k, k.2, hk⟩
+  choose idx hidx hidxa using hsurj
+  have hidx_a : ∀ t < n, idx (a t) = t := fun t ht => hinj _ (hidx _) _ ht (hidxa _)
+  have ha1z : a 1 ≠ z := fun e => by
+    have := hinj 1 (by omega) 0 (by omega) (e.trans ha0.symm)
+    omega
+  -- The bundle `Z` that the last agent likes most among the candidates.
+  set cand : Finset (Finset γ) := (range (n - 1)).image P ∪ (Ico 1 n).image (fun t => X (a t))
+    with hcand
+  have hPc : ∀ t < n - 1, P t ∈ cand := fun t ht =>
+    mem_union_left _ (mem_image.2 ⟨t, mem_range.2 ht, rfl⟩)
+  have hXc : ∀ t, 1 ≤ t → t < n → X (a t) ∈ cand := fun t h1 h2 =>
+    mem_union_right _ (mem_image.2 ⟨t, mem_Ico.2 ⟨h1, h2⟩, rfl⟩)
+  obtain ⟨Z, hZc, hZmax⟩ := exists_max_image cand (w z) ⟨P 0, hPc 0 (by omega)⟩
+  -- The source's Case 1: `Z` comes from the bundle of `a i` with `i ≥ 1`.
+  have hcase1 : ∀ i E, 1 ≤ i → i < n → Z ⊆ X (a i) ∪ E → E ⊆ pool X → (∀ t < i, u t ∉ E) →
+      Safe w X Z → ∃ Y, Disj Y ∧ IsEFX w Y ∧ toLex (phi w ord X) < toLex (phi w ord Y) := by
+    intro i E hi1 hi2 hZsub hE hEu hZsafe
+    let Y : ι → Finset γ := fun c =>
+      if idx c = 0 then Z else if idx c ≤ i then P (idx c - 1) else X c
+    let src : ι → ι := fun c =>
+      if idx c = 0 then a i else if idx c ≤ i then a (idx c - 1) else c
+    let lab : ι → Finset γ := fun c =>
+      if idx c = 0 then E else if idx c ≤ i then {u (idx c - 1)} else ∅
+    have hY : Disj Y := by
+      refine disj_of_src hX src lab (fun c => ?_) (fun c => ?_) (fun c c' h => ?_)
+        (fun c c' hcc => ?_)
+      · simp only [Y, src, lab]
+        split_ifs with h0 h1
+        · exact hZsub
+        · exact (hedge _ (by omega)).1
+        · exact subset_union_left
+      · simp only [lab]
+        split_ifs
+        · exact hE
+        · exact singleton_subset_iff.2 (hu _)
+        · exact empty_subset _
+      · have hc := hidxa c
+        have hc' := hidxa c'
+        have hk := hidx c
+        have hk' := hidx c'
+        simp only [src] at h
+        rw [← hc, ← hc']
+        congr 1
+        split_ifs at h with h0 h1 h0' h1' h0' h1'
+        all_goals first
+          | omega
+          | (have := hinj _ (by omega) _ (by omega) h; omega)
+          | (have := hinj _ (by omega) _ (by omega) (hc ▸ h); omega)
+          | (have := hinj _ (by omega) _ (by omega) (h.trans hc'.symm); omega)
+          | (have := hinj _ (by omega) _ (by omega) ((hc.trans h).trans hc'.symm); omega)
+      · simp only [lab]
+        have hk : idx c ≠ idx c' := fun e => hcc (by rw [← hidxa c, ← hidxa c', e])
+        split_ifs with h0 h1 h0' h1' h0' h1'
+        all_goals first
+          | exact disjoint_empty_left _
+          | exact disjoint_empty_right _
+          | (exfalso; omega)
+          | exact Finset.disjoint_singleton_right.2 (hEu _ (by omega))
+          | exact Finset.disjoint_singleton_left.2 (hEu _ (by omega))
+          | exact Finset.disjoint_singleton.2 fun e => hk (by
+              have := huinj (idx c - 1) (by omega) (idx c' - 1) (by omega) e
+              omega)
+    have hYz : Y z = Z := by simp [Y, ← ha0, hidx_a 0 (by omega)]
+    have hYk : ∀ k, 1 ≤ k → k ≤ i → Y (a k) = P (k - 1) := fun k h1 h2 => by
+      have : idx (a k) = k := hidx_a k (by omega)
+      have h0 : k ≠ 0 := by omega
+      simp only [Y, this, h0, h2, ↓reduceIte]
+    have hYo : ∀ c, i < idx c → Y c = X c := fun c h => by
+      have h0 : idx c ≠ 0 := by omega
+      have h1 : ¬ idx c ≤ i := by omega
+      simp only [Y, h0, h1, ↓reduceIte]
+    have hefxY : IsEFX w Y := by
+      refine isEFX_of hw (X := X) (fun d => ?_) (fun c => ?_)
+      · rw [← hidxa d]
+        rcases Nat.eq_zero_or_pos (idx d) with h0 | hpos
+        · rw [h0, ha0, hYz]
+          exact hZsafe
+        · by_cases hle : idx d ≤ i
+          · rw [hYk _ hpos hle]
+            exact (hedge _ (by omega)).2.2
+          · rw [hYo _ (by rw [hidx_a _ (hidx d)]; omega)]
+            exact hefx _
+      · rcases Nat.eq_zero_or_pos (idx c) with h0 | hpos
+        · -- The last agent envies no bundle.
+          refine Or.inr fun d => ?_
+          have hcz : c = z := by rw [← hidxa c, h0, ha0]
+          rw [hcz, hYz, ← hidxa d]
+          rcases Nat.eq_zero_or_pos (idx d) with h0' | hpos'
+          · rw [h0', ha0, hYz]
+          · by_cases hle : idx d ≤ i
+            · rw [hYk _ hpos' hle]
+              exact hZmax _ (hPc _ (by omega))
+            · rw [hYo _ (by rw [hidx_a _ (hidx d)]; omega)]
+              exact hZmax _ (hXc _ hpos' (hidx d))
+        · refine Or.inl ?_
+          rw [← hidxa c]
+          by_cases hle : idx c ≤ i
+          · rw [hYk _ hpos hle]
+            have := (hedge (idx c - 1) (by omega)).2.1
+            rw [show idx c - 1 + 1 = idx c by omega] at this
+            exact this.le
+          · rw [hYo _ (by rw [hidx_a _ (hidx c)]; omega)]
+    refine ⟨Y, hY, hefxY, hlast Y (fun c hcz => ?_) ⟨a 1, ha1z, ?_⟩⟩
+    · have hpos : 0 < idx c := Nat.pos_of_ne_zero fun h0 => hcz (by rw [← hidxa c, h0, ha0])
+      rw [← hidxa c]
+      by_cases hle : idx c ≤ i
+      · rw [hYk _ hpos hle]
+        have := (hedge (idx c - 1) (by omega)).2.1
+        rw [show idx c - 1 + 1 = idx c by omega] at this
+        exact this.le
+      · rw [hYo _ (by rw [hidx_a _ (hidx c)]; omega)]
+    · rw [hYk 1 le_rfl hi1]
+      exact (hedge 0 (by omega)).2.1
+  -- The cases of `Z`.
+  simp only [cand, mem_union, mem_image, mem_range, mem_Ico] at hZc
+  rcases hZc with ⟨i, hi, rfl⟩ | ⟨i, ⟨hi1, hi2⟩, rfl⟩
+  · rcases Nat.eq_zero_or_pos i with rfl | hpos
+    · sorry
+    · exact hcase1 i {u i} hpos (by omega) (hedge i hi).1 (singleton_subset_iff.2 (hu i))
+        (fun t ht e => by
+          have := huinj _ (by omega) _ (by omega) (mem_singleton.1 e)
+          omega) (hedge i hi).2.2
+  · exact hcase1 i ∅ hi1 hi2 (by rw [union_empty]) (empty_subset _) (fun _ _ h => by simp at h)
+      (hefx _)
+
 
 end Improve
 
