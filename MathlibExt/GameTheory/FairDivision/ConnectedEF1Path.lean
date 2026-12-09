@@ -495,4 +495,66 @@ private theorem round_last {w : ℕ → ℕ → ℝ} (hw : IMono w) (m p sa : �
 
 end Rounding
 
+/-! ### Intervals of the path -/
+
+section Intervals
+
+-- The goods `a, a + 1, …, b - 1` of the path `0, 1, …, m - 1`.
+private def itv (m a b : ℕ) : Finset (Fin m) :=
+  univ.filter fun g : Fin m => a ≤ (g : ℕ) ∧ (g : ℕ) < b
+
+private theorem mem_itv {m a b : ℕ} {g : Fin m} : g ∈ itv m a b ↔ a ≤ (g : ℕ) ∧ (g : ℕ) < b := by
+  simp [itv]
+
+private theorem itv_subset {m a b a' b' : ℕ} (h1 : a' ≤ a) (h2 : b ≤ b') :
+    itv m a b ⊆ itv m a' b' := fun g hg => by
+  rw [mem_itv] at hg ⊢
+  omega
+
+private theorem itv_eq_empty {m a b : ℕ} (h : b ≤ a) : itv m a b = ∅ := by
+  ext g
+  simp only [mem_itv, notMem_empty, iff_false]
+  omega
+
+private theorem iMono_of_monotone {m : ℕ} {v : Finset (Fin m) → ℝ} (hv : Monotone v) :
+    IMono fun a b => v (itv m a b) :=
+  ⟨fun _ _ _ _ h1 h2 => hv (itv_subset h1 h2), fun _ _ _ _ h => by
+    simp only
+    rw [itv_eq_empty h]
+    exact hv (empty_subset _)⟩
+
+-- Removing an end good of a nonempty interval leaves an interval, worth `vm` at most.
+private theorem exists_erase_of_vm_le {m a b : ℕ} (hb : b ≤ m) {v : Finset (Fin m) → ℝ}
+    {x : ℝ} (h : vm (fun a b => v (itv m a b)) a b ≤ x) :
+    itv m a b = ∅ ∨ ∃ g ∈ itv m a b,
+      (∃ a' b' : ℕ, ∀ h : Fin m, h ∈ (itv m a b).erase g ↔ a' ≤ (h : ℕ) ∧ (h : ℕ) < b') ∧
+        v ((itv m a b).erase g) ≤ x := by
+  by_cases hab : a < b
+  · right
+    unfold vm at h
+    simp only [hab, ↓reduceIte] at h
+    rcases min_le_iff.1 h with h | h
+    · refine ⟨⟨a, by omega⟩, mem_itv.2 ⟨le_rfl, hab⟩, ⟨a + 1, b, fun g => ?_⟩, ?_⟩
+      · simp only [mem_erase, mem_itv, ne_eq, Fin.ext_iff]
+        omega
+      · have : (itv m a b).erase ⟨a, by omega⟩ = itv m (a + 1) b := by
+          ext g
+          simp only [mem_erase, mem_itv, ne_eq, Fin.ext_iff]
+          omega
+        rw [this]
+        exact h
+    · refine ⟨⟨b - 1, by omega⟩, mem_itv.2 ⟨by simp; omega, by simp; omega⟩,
+        ⟨a, b - 1, fun g => ?_⟩, ?_⟩
+      · simp only [mem_erase, mem_itv, ne_eq, Fin.ext_iff]
+        omega
+      · have : (itv m a b).erase ⟨b - 1, by omega⟩ = itv m a (b - 1) := by
+          ext g
+          simp only [mem_erase, mem_itv, ne_eq, Fin.ext_iff]
+          omega
+        rw [this]
+        exact h
+  · exact Or.inl (itv_eq_empty (by omega))
+
+end Intervals
+
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
