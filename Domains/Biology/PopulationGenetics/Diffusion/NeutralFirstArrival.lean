@@ -32,7 +32,8 @@ units of `2N` generations) under a probability measure `P`, with `X 0 = p` almos
 (`⊤` if there is none). The allele reaches `x` before it is lost with probability `p / x`; the time
 `T_x` is integrable on that event; and its conditional mean given the event is
 `2 ((1 - x) / x · log (1 - x) - (1 - p) / p · log (1 - p))`, which tends to
-`2 (1 + (1 - x) / x · log (1 - x))` as `p ↓ 0`.
+`2 (1 + (1 - x) / x · log (1 - x))` as `p ↓ 0`; these two formulas are attributed to Kimura and
+Ohta (1973).
 
 ## Main result
 
@@ -943,7 +944,8 @@ frequency never equals $y$). Then:
 
 Source's version: Durrett gives $P_x(T_z < T_y) = (x - y)/(z - y)$, for $y < x < z$, for a
 diffusion without drift, which is a martingale; item 1 is its case $y = 0$ and $z = x$, started at
-$p$. Items 2–4 are derived here.
+$p$. Items 3 and 4 are attributed to Kimura and Ohta (1973), which was not read for this
+formalization. Item 2 is derived here.
 
 Source: R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008),
 https://doi.org/10.1007/978-0-387-78168-6, read in the author's copy of the second edition: the
