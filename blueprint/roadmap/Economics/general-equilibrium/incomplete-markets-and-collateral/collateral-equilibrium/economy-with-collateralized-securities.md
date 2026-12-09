@@ -22,14 +22,6 @@ A *collateral equilibrium* consists of prices $p \in \mathbb{R}^{L(1+S)}_{++}$ a
 
 Unlike the standard model of incomplete markets, a seller must hold the collateral at date $0$ and deliveries are capped by the collateral's value, so default is part of the model and the collateral requirements limit borrowing.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Geanakoplos and W. R. Zame, "Collateral equilibrium, I: a basic framework", *Economic Theory* 56:443–492, 2014, <https://doi.org/10.1007/s00199-013-0797-4>: Section 2 (dates, commodities and durability, consumers, collateralized securities and deliveries, Assumptions 1–3, budget sets and Section 2.7, collateral equilibrium) and Section 3 (Theorem 1, existence).

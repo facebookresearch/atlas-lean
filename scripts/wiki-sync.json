@@ -196145,6 +196145,7 @@
 "WantedExt.Economics.PositiveHomogeneousUnbiasedEstimator.homogeneousEstimand_eq_normalShiftMoment": "aea39e5ebd28db2f",
 "WantedExt.Economics.ShallowLakeWanted.ShallowLakeModel": "721abe46f0bd475a",
 "WantedExt.Economics.ShallowLakeWanted.shallowLakeModel": "5bdeca4ddd811f39",
+"WantedExt.Economics.economy_with_collateralized_securities": "1fa597ff1acdd37b",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.EnviesPool": "5c5249441ecd9a05",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.IsApproxEFX": "b26437e9df9414ea",
 "WantedExt.GameTheory.PartialEFXAllocationWanted.IsComplete": "112500a6ed9762af",
