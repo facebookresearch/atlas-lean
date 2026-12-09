@@ -52,16 +52,20 @@ edge, and any allocation is EFX. Otherwise:
 * Each remaining edge goes to an unenvied endpoint, or else to an agent safe for both endpoints
   (the source's Lemma 13).
 
-For orientations, the instance is the source's Example 1 with heavy weight `3`; the argument needs
-only that the heavy weight exceed `2`. In an EFX orientation, the holder of a heavy edge holds
-nothing else, since the other endpoint holds at most its two light edges; but the light edge
-between the two holders of the heavy edges must go to one of them.
+For orientations, the instance is the source's Example 1, the complete graph on four agents with
+two disjoint heavy edges and four light edges of weight `1`. The source takes the heavy weight
+`v ≫ 1`; here it is `3`, and the argument needs only that it exceed `2`. In an EFX orientation,
+the holder of a heavy edge holds nothing else, since the other endpoint holds at most its two light
+edges; but the light edge between the two holders of the heavy edges must go to one of them.
 
 ## References
 
-* G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
-  EC 2023; numbering of the authors' version *EFX Allocations on Graphs* of 15 March 2025 (the
-  version read): §3, Example 1; §4, Theorem 3.
+* G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
+  allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;
+  *Fair allocation in graphs*, EC 2023; numbering of the authors' version *EFX Allocations on
+  Graphs* of 15 March 2025 (the version read): §3, Example 1; §4, Theorem 3. The source also shows
+  that such an allocation can be computed in polynomial time, and that deciding whether an EFX
+  orientation exists is NP-complete; neither is stated here.
 -/
 
 set_option autoImplicit false
@@ -2217,12 +2221,14 @@ $v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X
 Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
 `IsComplete` and EFX is `partialEFXPredicate`.
 
-Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa show that such an allocation can
-be computed in polynomial time.
+Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa state this for the same graphs
+and valuations.
 
-Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
-Proceedings of the 24th ACM Conference on Economics and Computation (EC 2023); numbering of the
-authors' version *EFX Allocations on Graphs* of 15 March 2025 (the version read),
+Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
+allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;
+*Fair allocation in graphs*, Proceedings of the 24th ACM Conference on Economics and Computation
+(EC 2023); numbering of the authors' version *EFX Allocations on Graphs* of 15 March 2025 (the
+version read),
 <http://www.cs.ox.ac.uk/people/elias.koutsoupias/Personal/Papers/fair-allocations-on-graphs.pdf>:
 §4, Theorem 3, Algorithms 1 and 2, Lemmas 4, 5, 9, 11, 12 and 13 and Claims 6–8 and 10
 (pp. 6–13). -/
@@ -2360,13 +2366,11 @@ to one of its endpoints.
 Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
 `IsComplete` and EFX is `partialEFXPredicate`.
 
-Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa give such an instance on the
-complete graph on four agents, with two disjoint edges of weight $v \gg 1$ and four edges of
-weight $1$.
-
-Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
-Proceedings of the 24th ACM Conference on Economics and Computation (EC 2023); numbering of the
-authors' version *EFX Allocations on Graphs* of 15 March 2025 (the version read),
+Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
+allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;
+*Fair allocation in graphs*, Proceedings of the 24th ACM Conference on Economics and Computation
+(EC 2023); numbering of the authors' version *EFX Allocations on Graphs* of 15 March 2025 (the
+version read),
 <http://www.cs.ox.ac.uk/people/elias.koutsoupias/Personal/Papers/fair-allocations-on-graphs.pdf>:
 §3, Example 1 (p. 4). -/
 public theorem exists_graphical_not_efx_orientation :
