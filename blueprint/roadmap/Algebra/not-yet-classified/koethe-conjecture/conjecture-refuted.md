@@ -1,9 +1,9 @@
-# Negation of Köthe's conjecture, as a statement
+# Negation of Köthe's conjecture
 
-There exist a ring $R$ (associative, with
-identity) in which every two-sided ideal consisting of nilpotent elements is zero, and a nonzero
-additive subgroup $L$ of $R$ consisting of nilpotent elements such that $rx \in L$ for all $r \in R$
-and $x \in L$, or $xr \in L$ for all $r \in R$ and $x \in L$.
+The negation of `conjecture`, as a statement: there are a ring
+`R` in which every two-sided ideal consisting of nilpotent elements is `⊥`, and an additive subgroup
+`L ≠ ⊥` of `R` consisting of nilpotent elements such that `r * x ∈ L` for all `r : R` and `x ∈ L`,
+or `x * r ∈ L` for all `r : R` and `x ∈ L`.
 
 Smoktunowicz (2006, §2) writes that "Köthe conjectured that a ring R with no nonzero nil (two-sided)
 ideals would also have no nonzero nil one-sided ideals" and that "This conjecture is still open
