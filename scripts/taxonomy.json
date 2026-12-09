@@ -25482,6 +25482,7 @@
   "WantedExt/Analysis/DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Nevanlinna theory"},
   "WantedExt/Analysis/DeterminantalTrilinearFormBoundAIMAnalysisProblem65Wanted": {"to": "Analysis/harmonic-analysis/real-variable-methods", "title": "Multilinear singular integral forms"},
   "WantedExt/Analysis/DilatedMultiplesPositiveMeasureErdosProblem1197Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Uniform distribution and dilates of sets"},
+  "WantedExt/Analysis/DiscreteLyapunovEquationWanted": {"to": "Analysis/ordinary-differential-equations", "title": "Stability of linear systems"},
   "WantedExt/Analysis/DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted": {"to": "Analysis/harmonic-analysis/discrete-fourier-analysis", "title": "Discrete Carleson operators"},
   "WantedExt/Analysis/Ell2DecouplingConstantWanted": {"to": "Analysis/harmonic-analysis", "title": "Fourier decoupling"},
   "WantedExt/Analysis/EntireAsymptoticPathLengthErdosProblem1115Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Asymptotic paths of entire functions"},
