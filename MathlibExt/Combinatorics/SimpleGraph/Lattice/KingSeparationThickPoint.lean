@@ -68,6 +68,30 @@ theorem kns_fjord_not_fourThin_has_separation :
     ¬ mci_FourThin sdc_fjord ∧ ¬ ksc_NoKingSeparation sdc_fjord (![5, 1] : Site 2) :=
   ⟨mci_fjord_not_fourThin, ksc_fjord_noKingSeparation_false⟩
 
+/-- Let `Vc` be a closed walk in the square lattice and `T` a king-saturated set for `Vc`.
+Suppose `q` is an off-walk interior site outside `T` with least `rlc_lexMeasure M` among all
+off-walk interior sites outside `T`. If `q` and its king neighbor `w` both lie in `(-M, M]²` and
+`w` precedes `q` in row-major order, then `w` is not an off-walk interior site. -/
+private theorem kns_not_mem_interior_of_lexBelow_kingAdj {a : Site 2}
+    (Vc : (hypercubicLattice 2).Walk a a) {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T)
+    {q : Site 2} (hqI : q ∈ jil_offSupportInterior Vc) (hqnT : q ∉ T)
+    (M : ℤ) (hmin : ∀ z ∈ jil_offSupportInterior Vc, z ∉ T →
+        rlc_lexMeasure M q ≤ rlc_lexMeasure M z)
+    (hqbox : (-M < q 0 ∧ q 0 ≤ M) ∧ (-M < q 1 ∧ q 1 ≤ M))
+    {w : Site 2} (hwadj : mci_kingGraph.Adj w q)
+    (hwbox : (-M < w 0 ∧ w 0 ≤ M) ∧ (-M < w 1 ∧ w 1 ≤ M))
+    (hlex : w 1 < q 1 ∨ (w 1 = q 1 ∧ w 0 < q 0)) :
+    w ∉ jil_offSupportInterior Vc := by
+  intro hwI
+  have hwT : w ∈ T := by
+    by_contra hwnT
+    have hle := hmin w hwI hwnT
+    have hlt : rlc_lexMeasure M w < rlc_lexMeasure M q :=
+      rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
+        hwbox.1.1 hwbox.1.2 hwbox.2.1 hwbox.2.2 hlex
+    omega
+  exact hqnT (hsat w q hwT hqI hwadj)
+
 /-- Let `T` be king-saturated and let `q` be an interior site outside `T` with least
 `rlc_lexMeasure M` among such sites, inside the box `(-M, M]²`. Then every lattice neighbor of `q`
 in the box that comes earlier in row-major order lies on the walk. -/
@@ -84,14 +108,8 @@ theorem kns_lexBelow_axial_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Wa
   by_contra hwoff
   have hwI : w ∈ jil_offSupportInterior Vc :=
     mci_offSupport_neighbor_interior Vc hqI hwadj hwoff
-  have hwT : w ∈ T := by
-    by_contra hwnT
-    have hle := hmin w hwI hwnT
-    have hlt : rlc_lexMeasure M w < rlc_lexMeasure M q :=
-      rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
-        hwbox.1.1 hwbox.1.2 hwbox.2.1 hwbox.2.2 hlex
-    omega
-  exact hqnT (ksc_saturated_axial Vc hsat hwT hqI hwadj.symm)
+  exact kns_not_mem_interior_of_lexBelow_kingAdj Vc hsat hqI hqnT M hmin hqbox
+    (mci_hyper_le_king hwadj.symm) hwbox hlex hwI
 
 /-- At a least escape site `q`, the west neighbor `(q 0 - 1, q 1)` and the south neighbor
 `(q 0, q 1 - 1)` lie on the walk. -/
@@ -130,25 +148,10 @@ theorem kns_lexBelow_diag_corner {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
     (hCbox : (-M < q 0 - 1 ∧ q 0 - 1 ≤ M) ∧ (-M < q 1 - 1 ∧ q 1 - 1 ≤ M)) :
     (![q 0 - 1, q 1 - 1] : Site 2) ∈ Vc.support ∨
       (![q 0 - 1, q 1 - 1] : Site 2) ∉ jil_offSupportInterior Vc := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hCoff, hCI⟩ := hcon
-  have hCnT : (![q 0 - 1, q 1 - 1] : Site 2) ∉ T → False := by
-    intro hCnT
-    have hle := hmin _ hCI hCnT
-    have hlt : rlc_lexMeasure M (![q 0 - 1, q 1 - 1] : Site 2) < rlc_lexMeasure M q :=
-      rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
-        (by simpa using hCbox.1.1) (by simpa using hCbox.1.2)
-        (by simpa using hCbox.2.1) (by simpa using hCbox.2.2)
-        (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; left; omega)
-    omega
-  have hCT : (![q 0 - 1, q 1 - 1] : Site 2) ∈ T := by
-    by_contra h; exact hCnT h
-  have hq01 : q = ![q 0, q 1] := by ext i; fin_cases i <;> simp
   have hdiag : mci_kingGraph.Adj (![q 0 - 1, q 1 - 1] : Site 2) q := by
-    rw [hq01]
-    simp
-  exact hqnT (hsat _ _ hCT hqI hdiag)
+    simp [funext_iff, Fin.forall_fin_two]
+  exact Or.inr (kns_not_mem_interior_of_lexBelow_kingAdj Vc hsat hqI hqnT M hmin hqbox hdiag
+    (by simpa using hCbox) (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; left; omega))
 
 /-- At a least escape site `q`, the south-east corner `(q 0 + 1, q 1 - 1)` lies on the walk or
 outside the interior. -/
@@ -161,23 +164,10 @@ theorem kns_lexBelow_diag_corner_SE {a : Site 2} (Vc : (hypercubicLattice 2).Wal
     (hCbox : (-M < q 0 + 1 ∧ q 0 + 1 ≤ M) ∧ (-M < q 1 - 1 ∧ q 1 - 1 ≤ M)) :
     (![q 0 + 1, q 1 - 1] : Site 2) ∈ Vc.support ∨
       (![q 0 + 1, q 1 - 1] : Site 2) ∉ jil_offSupportInterior Vc := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hCoff, hCI⟩ := hcon
-  have hCT : (![q 0 + 1, q 1 - 1] : Site 2) ∈ T := by
-    by_contra hCnT
-    have hle := hmin _ hCI hCnT
-    have hlt : rlc_lexMeasure M (![q 0 + 1, q 1 - 1] : Site 2) < rlc_lexMeasure M q :=
-      rlc_lexMeasure_lt hqbox.1.1 hqbox.1.2 hqbox.2.1 hqbox.2.2
-        (by simpa using hCbox.1.1) (by simpa using hCbox.1.2)
-        (by simpa using hCbox.2.1) (by simpa using hCbox.2.2)
-        (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; left; omega)
-    omega
-  have hq01 : q = ![q 0, q 1] := by ext i; fin_cases i <;> simp
   have hdiag : mci_kingGraph.Adj (![q 0 + 1, q 1 - 1] : Site 2) q := by
-    rw [hq01]
-    simp
-  exact hqnT (hsat _ _ hCT hqI hdiag)
+    simp [funext_iff, Fin.forall_fin_two]
+  exact Or.inr (kns_not_mem_interior_of_lexBelow_kingAdj Vc hsat hqI hqnT M hmin hqbox hdiag
+    (by simpa using hCbox) (by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; left; omega))
 
 /-- The east neighbor of an interior site is interior when it is off the walk. -/
 theorem kns_right_mem_interior {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) {x y : ℤ}

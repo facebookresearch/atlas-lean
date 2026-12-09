@@ -2,7 +2,7 @@
 
 For given fluxes, the metabolite polytope is the set of log-concentration profiles within physiological bounds at which every active reaction runs down its Gibbs-energy gradient, and the enzyme cost function assigns to each such profile the weighted total enzyme amount needed to carry the fluxes under separable rate laws.
 
-**Setting.** A metabolic network has metabolites $i=1,\dots,m$ and reactions $l=1,\dots,r$ with stoichiometric coefficients $n_{il}$. Fix a flux profile $v$ in which every reaction considered is active and oriented so that $v_l>0$, standard transformed reaction Gibbs energies $\Delta_rG'^{\circ}_l$, the product $RT>0$, and bounds $x^{\min}_i\le x^{\max}_i$. Write $x_i=\ln(c_i/c^\sigma)$ for metabolite concentrations $c_i>0$ relative to a standard concentration $c^\sigma$, the same standard concentration with respect to which the $\Delta_rG'^{\circ}_l$ are defined, and define the driving force
+**Setting.** A metabolic network has metabolites $i=1,\dots,m$ and reactions $l=1,\dots,r$ with stoichiometric coefficients $n_{il}$. Fix a flux profile $v$ in which every reaction considered is active and oriented so that $v_l>0$, standard transformed reaction Gibbs energies $\Delta_rG'^{\circ}_l$, the product $RT>0$, and bounds $x^{\min}_i\le x^{\max}_i$. Write $x_i=\ln(c_i/c^\sigma)$ for metabolite concentrations $c_i>0$ relative to a standard concentration $c^\sigma>0$, the same standard concentration with respect to which the $\Delta_rG'^{\circ}_l$ are defined, and define the driving force
 
 $$
 \Theta_l(x)=-\Bigl(\frac{\Delta_rG'^{\circ}_l}{RT}+\sum_i n_{il}\,x_i\Bigr).
@@ -17,15 +17,7 @@ $$
 q(x,v)=\sum_l h_{E_l}\,\frac{v_l}{k^+_{\mathrm{cat},l}\,\eta^{\mathrm{rev}}_l(x)\,\eta^{\mathrm{kin}}_l(x)},
 $$
 
-the burden-weighted sum of the enzyme demands $E_l(x,v_l)$ obtained by solving the rate laws for the enzyme levels.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+the burden-weighted sum of the unique positive enzyme demands $E_l(x,v_l)$ obtained by solving the rate laws for the enzyme levels.
 
 ## Expansion
 

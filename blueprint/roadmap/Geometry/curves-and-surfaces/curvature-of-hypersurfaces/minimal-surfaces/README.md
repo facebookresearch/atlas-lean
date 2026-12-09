@@ -7,3 +7,4 @@ A minimal surface has zero first-order change of area when its boundary is held 
 - [Harmonic position in conformal parameters](harmonic-position.md)
 - [Immersions from holomorphic null data](null-data.md)
 - [Polynomial and exponential minimal immersions](explicit-immersions.md)
+- [Global minimal surfaces and the Bernstein problem](global-minimal-surfaces-and-bernstein/README.md)

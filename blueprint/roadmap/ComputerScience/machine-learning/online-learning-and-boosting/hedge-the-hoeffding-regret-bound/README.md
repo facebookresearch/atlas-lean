@@ -3,7 +3,6 @@
 - [A round costs weight in proportion to the algorithm's loss, up to $\eta^2 / 8$](total-update-le-hoeffding.md)
 - [Total weight bound for the Hedge algorithm](total-weights-le-hoeffding.md)
 - [The Hoeffding regret bound for Hedge](alg-loss-le-hoeffding.md)
-- [The Hoeffding regret bound](regret-le-hoeffding.md)
 - [Hoeffding Bound](hoeffding-bound.md)
 - [A lower bound for the Hoeffding bound](sqrt-le-hoeffding-bound.md)
 - [The tuned rate attains the lower bound](hoeffding-bound-tuned.md)
