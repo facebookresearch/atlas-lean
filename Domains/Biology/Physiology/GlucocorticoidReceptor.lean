@@ -24,13 +24,14 @@ dimensional and dimensionless constants, positive apart from nonnegative stress.
 `WantedExt.Biology.GlucocorticoidReceptorWanted.IsScaledSolution` specify the
 four equations and nonnegative concentrations on forward time, including zero.
 
-`WantedExt.Biology.GlucocorticoidReceptorWanted.scaled_deriv` transfers derivatives
-under a nonzero time dilation and a constant concentration scaling.
+A private helper, `scaled_deriv`, transfers derivatives under a nonzero time dilation
+and a constant concentration scaling.
 
 ## Main results
 
-`WantedExt.Biology.GlucocorticoidReceptorWanted.exists_scaledParameters` constructs
-one parameter set for all scaled solutions, using the chain rule and algebra.
+`WantedExt.Biology.GlucocorticoidReceptorWanted.exists_scaledParameters` gives, for each
+dimensional parameter set, one dimensionless parameter set, with the three stated
+degradation ratios, that the scaled trajectories of every dimensional solution satisfy.
 
 ## References
 

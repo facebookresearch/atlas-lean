@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.GlucocorticoidReceptor
+import Domains.Biology.Physiology.GlucocorticoidReceptor
 import Mathlib.Tactic.Linarith
 
 /-!
