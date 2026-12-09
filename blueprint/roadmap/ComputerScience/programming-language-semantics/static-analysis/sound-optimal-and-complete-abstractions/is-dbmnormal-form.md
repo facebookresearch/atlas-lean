@@ -1,9 +1,11 @@
 # Is DBMNormal Form
 
-Normal-form conditions for a DBM `m` and its proposed closure `c`:
-* `c i i = 0` for every `i`;
-* `m = c ↔ (∀ i j k, m i j ≤ m i k + m k j) ∧ ∀ i, m i i = 0`, with both
-  the triangle inequalities and the zero diagonal imposed on `m`;
-* whenever `c i j = ↑a` is finite, some `s ∈ dbmDomain m` satisfies `s j - s i = a`;
-* `dbmDomain c = dbmDomain m`;
-* for every matrix `b` with `dbmDomain b = dbmDomain m`, `c i j ≤ b i j` for all `i, j`.
+Normal-form conditions for an $n \times n$ difference-bound matrix $m$ and a candidate closure
+$c$, with entries in $R \cup \{+\infty\}$ for an additive commutative group $R$ with a linear order,
+where $D(\cdot)$ is `dbmDomain`:
+* $c_{ii} = 0$ for every $i$;
+* $m = c$ if and only if $m_{ij} \le m_{ik} + m_{kj}$ for all $i, j, k$ and $m_{ii} = 0$ for all
+  $i$;
+* whenever $c_{ij} = a$ is finite, some $s \in D(m)$ satisfies $s_j - s_i = a$;
+* $D(c) = D(m)$;
+* for every matrix $b$ with $D(b) = D(m)$, $c_{ij} \le b_{ij}$ for all $i, j$.
