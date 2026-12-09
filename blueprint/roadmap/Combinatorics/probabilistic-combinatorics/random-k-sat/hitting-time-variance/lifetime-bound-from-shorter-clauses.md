@@ -23,5 +23,5 @@ The sequential replacement inequality for independent blocks (Lemma 2.2 in the s
 
 ## Sources
 
-- OpenAI, [the lifetime exponent and constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SATVariance/MarkovReplacement.lean#L338-L342) and [the proof of `lifetime_product`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SATVariance/MarkovReplacement.lean#L381-L425).
+- OpenAI, [the lifetime exponent and constant](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SATVariance/MarkovReplacement.lean#L338-L342) and [the claimed proof of `lifetime_product`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SATVariance/MarkovReplacement.lean#L381-L425).
 - OpenAI, [*Variance of the Random k-SAT Hitting Time*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Variance-of-the-Random-k-SAT-Hitting-Time-September-27-2026/article.pdf), Proposition 2.3, equation (2.8). The source is a preprint; no published version is listed.
