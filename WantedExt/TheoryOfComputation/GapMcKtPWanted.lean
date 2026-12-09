@@ -97,7 +97,10 @@ no logarithm is rounded before multiplying by `γ`.
 
 Source: Yanyi Liu and Rafael Pass, "Characterizing Derandomization Through Hardness of
 Levin-Kolmogorov Complexity", *CCC 2022*, ECCC TR22-084,
-<https://eccc.weizmann.ac.il/report/2022/084/>. -/
+<https://eccc.weizmann.ac.il/report/2022/084/>. Definitions 2.1–2.2 use a fixed universal machine
+with polynomial simulation overhead. The paired-input multi-stack model, clean halt and near-linear
+simulation bound are assumptions here, not guarantees of the paper. The admissible length set
+restricts the paper’s promise. -/
 def_wanted Kt (U : TimedUniversalMachine) :
     { d : KtData //
       (∀ x z : List Bool,
