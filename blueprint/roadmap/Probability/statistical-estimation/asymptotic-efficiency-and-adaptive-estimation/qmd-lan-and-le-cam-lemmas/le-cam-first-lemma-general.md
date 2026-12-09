@@ -11,27 +11,19 @@ Let $(\Omega_n, \mathcal{F}_n)$ be measurable spaces and let $P_n, Q_n$ be proba
 
 In particular, when $dQ_n/dP_n \xrightarrow{d} V$ under $P_n$ along the full sequence, $Q_n \lhd P_n$ holds if and only if $\mathbb{E}[V] = 1$ (which holds for $V = e^{\Lambda}$ with $\Lambda \sim N(-\sigma^2/2, \sigma^2)$).
 
-## Proof sketch
-
-Since $\mathbb{E}_{P_n}[dQ_n/dP_n] \le 1$ and $\mathbb{E}_{Q_n}[dP_n/dQ_n] \le 1$, Markov's inequality implies that both sequences of likelihood ratios are tight on $[0, \infty)$, so every subsequence has a further weakly convergent subsequence by Prokhorov's theorem.
-
-For $(1) \implies (2)$: If $dP_{n_k}/dQ_{n_k} \xrightarrow{d} U$ under $Q_{n_k}$, then for any continuity point $\varepsilon > 0$ of $U$, the events $A_k = \{dP_{n_k}/dQ_{n_k} \le \varepsilon\}$ satisfy $P_{n_k}(A_k) \le \varepsilon Q_{n_k}(A_k) \le \varepsilon$; choosing $\varepsilon_m \downarrow 0$ and a diagonal subsequence with $P_{n_k}(A_k) \to 0$, contiguity forces $\mathbb{P}(U = 0) \le \limsup Q_{n_k}(A_k) = 0$.
-
-For $(2) \implies (3)$: On $\{dQ_n/dP_n > 0\} \cap \{dP_n/dQ_n > 0\}$, the two densities are reciprocals $(dP_n/dQ_n)(dQ_n/dP_n) = 1$. For bounded continuous $h : [0, \infty) \to [0, \infty)$ supported on $(0, M]$, change of measure gives $\int h(dQ_n/dP_n)\,(dQ_n/dP_n)\,dP_n = \int h((dP_n/dQ_n)^{-1})\,dQ_n$; passing to a joint weak limit along a subsequence and letting $M \to \infty$ gives $\mathbb{E}[V] = \mathbb{P}(U > 0) = 1$.
-
-For $(3) \implies (1)$: If $P_n(A_n) \to 0$ while $Q_{n_k}(A_{n_k}) \ge \eta > 0$, pass to a further subsequence with $dQ_{n_k}/dP_{n_k} \xrightarrow{d} V$ under $P_{n_k}$. By $\mathbb{E}[V] = 1$, Scheffé's lemma / uniform integrability gives $\lim_{M \to \infty} \limsup_k \int_{\{dQ_{n_k}/dP_{n_k} > M\}} (dQ_{n_k}/dP_{n_k})\,dP_{n_k} = 0$ and vanishing singular parts, so $Q_{n_k}(A_{n_k}) \le M P_{n_k}(A_{n_k}) + \int_{\{dQ_{n_k}/dP_{n_k} > M\}} dQ_{n_k} \to 0$, contradicting $\eta > 0$. Finally $(1) \iff (4)$ follows from taking $T_n = \mathbf{1}_{A_n}$ and $A_n = \{|T_n| \ge \varepsilon\}$.
-
 ## Background
 
 - [Le Cam's first lemma](../../contiguity-and-le-cam-s-lemmas/is-contiguous-with-density-exp.md): the locally asymptotically normal specialization with log-likelihood ratio converging to $N(-\sigma^2/2, \sigma^2)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Contiguity of sequences of measures](../../contiguity-and-le-cam-s-lemmas/is-contiguous.md)
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
 - [Radon–Nikodym derivative as a ratio of densities](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/rn-deriv-eq-div-rn-deriv-add.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Contiguity of sequences of measures](../../contiguity-and-le-cam-s-lemmas/is-contiguous.md)
 - [Contiguity transfers convergence in probability](../../contiguity-and-le-cam-s-lemmas/tendsto-measure-abs-sub-ge.md)
