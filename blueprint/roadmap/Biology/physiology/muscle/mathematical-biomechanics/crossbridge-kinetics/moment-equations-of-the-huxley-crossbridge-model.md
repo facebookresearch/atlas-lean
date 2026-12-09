@@ -22,16 +22,6 @@ $$M_\lambda'(t) + v(t) \, \lambda \, M_{\lambda - 1}(t) = b_\lambda - \int_{-\in
 
 where for $\lambda = 0$ the term $\lambda M_{\lambda - 1}$ is read as $0$.
 
-No approximation is made in deriving these equations. To evaluate the integral on the right-hand side, a
-distribution-moment approximation makes an assumption about the form of $n(x, t)$. The force is proportional to $M_1$
-and the stiffness to $M_0$.
-
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
-- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>, p. 2: Section 2.1, equation (1) and the remark that force and stiffness are proportional to the first and zeroth moments; Section 2.2, equations (2)–(4), with the remarks that no approximation has been made at that point and that evaluating the integral requires an assumption about the form of $n$.
-
-    The source obtains (4) by integrating by parts; the finiteness, interchange and decay hypotheses above are this page's.
+- G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>, p. 2: Section 2.1, equation (1); Section 2.2, equations (2)–(4).
