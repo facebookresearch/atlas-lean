@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ContinuousWagner
+import Domains.Biology.Dynamics.ContinuousWagner
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -31,7 +31,7 @@ Background and Methods, Equations (1)–(3), and Results and Discussion,
 https://doi.org/10.1186/1471-2148-11-363.
 -/
 
-namespace DomainsTest.Biology.ContinuousWagner
+namespace DomainsTest.Biology.Dynamics.ContinuousWagner
 
 open WantedExt.Biology.ContinuousWagnerWanted
 open Filter
@@ -548,4 +548,4 @@ private theorem viable_default_W3 :
   obtain ⟨T, _, _, hLmax⟩ := hvia
   exact ⟨T, hLmax T le_rfl⟩
 
-end DomainsTest.Biology.ContinuousWagner
+end DomainsTest.Biology.Dynamics.ContinuousWagner

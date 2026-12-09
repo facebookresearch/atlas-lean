@@ -520,18 +520,25 @@ private theorem eventually_viable {N : ℕ} (hN : 0 < N) (a : ℝ) (ha : 0 < a)
   exact ⟨max τ (T' + τ), le_max_left _ _, hvar_all, fun Lmax hLmax =>
     ⟨max τ (T' + τ), le_max_left _ _, hLmax, hvar_all _ le_rfl⟩⟩
 
-/-- For positive gain, the continuous Wagner response is a bounded, odd, strictly increasing
-sigmoid with derivative bounded by `a / 2`. Development preserves the expression cube.
-If `(a / 2) ‖W‖₂ < 1`, development contracts in the Euclidean norm, zero is its unique fixed
-point, and every trajectory from the cube converges to zero and eventually passes every
-positive-tolerance viability test with a positive, fixed window. Any nonzero fixed point,
-and hence any nonzero stable fixed expression pattern, requires `(a / 2) ‖W‖₂ ≥ 1`.
+/-- Let `N > 0` be the number of genes, `W` an `N × N` real matrix with entries in `[-1, 1]`, and
+`a > 0` the gain. At input `x` the response equals `tanh(a x / 2)`. It is odd, strictly increasing
+and differentiable, has range `(-1, 1)`, and its derivative has absolute value at most `a / 2`.
+Development preserves the expression cube, and the normalized squared distance between any two
+points of the cube lies in `[0, 1]`. If `(a / 2) ‖W‖₂ < 1`, development contracts in the Euclidean
+norm, zero is its unique fixed point, and every trajectory from the cube converges to zero and
+eventually passes every positive-tolerance viability test with a positive, fixed window. Any nonzero
+fixed point in the expression cube requires `(a / 2) ‖W‖₂ ≥ 1`.
 
-The norm is the operator norm of `Matrix.toEuclideanCLM W`. The displayed variation formula
-has `τ + 1` summands divided by `τ`, while its mean uses the last `τ` vectors; these literal
-conventions are retained and complete windows are required. Positive `N`, window and tolerance
-exclude zero denominators and an impossible strict zero-tolerance test. Zero denotes the
-asymptotic final state; a trajectory need not reach zero at a finite time.
+The norm is the operator norm of `Matrix.toEuclideanCLM W`. The displayed variation formula has
+`τ + 1` summands divided by `τ`, while its mean uses the last `τ` vectors; these literal conventions
+are retained and complete windows are required. Positive `N`, window and tolerance exclude zero
+denominators and an impossible strict zero-tolerance test. Under the contraction hypothesis, zero is
+the limit; the convergence statement makes no assertion of finite-time equality with zero.
+
+Carneiro, Taubes and Hartl supply the model and the temporal-variation test. The mean here follows
+the ‘last τ’ convention immediately before Eq. (2), with τ the window length. The derivative bound,
+the operator-norm contraction criterion, its fixed-point and convergence consequences, and eventual
+passage of the variation test are derived here.
 
 Source: M. O. Carneiro, C. H. Taubes and D. L. Hartl, "Model transcriptional networks with
 continuously varying expression levels", BMC Evolutionary Biology 11 (2011), 363,

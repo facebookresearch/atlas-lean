@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Data.Nat.Find
 public import Mathlib.Topology.MetricSpace.Contracting
-public import Domains.Biology.ContinuousWagner
+public import Domains.Biology.Dynamics.ContinuousWagner
 
 /-! # Continuous Wagner network development and viability -/
 
