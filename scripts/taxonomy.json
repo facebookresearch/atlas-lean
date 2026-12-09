@@ -26097,6 +26097,7 @@
   "WantedExt/Biology/HeartPeriodVagalToneWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/HenleCentralCoreWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Renal clearance and countercurrent multiplication", "folder": "renal-clearance-and-countercurrent-multiplication"},
   "WantedExt/Biology/HepaticClearanceOrderingWanted": {"to": "Biology/pharmacokinetics", "title": "Tracer kinetics and the central volume principle"},
+  "WantedExt/Biology/HeritabilityBiasWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/HeterogeneousSISMediaEndemicWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HeterogeneousSISMediaWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
