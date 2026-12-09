@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.SpanningTreeThresholdOWR12861Problem009Wanted
 /-!
 Source: E. Lubetzky (with J. Kahn and N. Wormald), in Combinatorics, Oberwolfach Reports 11 (2014),
 no. 1, pp. 42-43, DOI 10.4171/OWR/2014/01. UnsolvedMath record UM-30002461 (`OWR-12861-009`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G(n, p)` is Mathlib's binomial random graph `SimpleGraph.binomialRandom (Fin n) p`; the edge
 probability `c log n / n` is clamped to `[0, 1]`. `Comb_n` is the source's comb of order `k = √n` on

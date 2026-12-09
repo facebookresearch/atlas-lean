@@ -24,7 +24,7 @@ namespace MathlibExt.GraphTheory.TrianglesAboveTuranThresholdErdosProblem1010Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1010, https://www.erdosproblems.com/1010 (status
-PROVED). UnsolvedMath record UM-30007124 (`EP-1010`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007124 (`EP-1010`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Triangles are the `3`-cliques (`cliqueSet 3`), counted with `Set.ncard`; the edge count is exactly
 `⌊n² / 4⌋ + t` as in the source (a graph with more edges contains such a subgraph). Compared with

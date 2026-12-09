@@ -112,9 +112,8 @@ jobs:
             scripts/test_pack_pages_site.py
             scripts/test_cards.py
             scripts/test_card_pages.py
-            mkdocs.yml
-            theme/**
-            hooks/**
+            scripts/test_check_pages.py
+            website/**
             docs/mathgraph-import.md
             docs/mathlib-layer.md
             .github/workflows/**
@@ -360,6 +359,7 @@ jobs:
           scripts.test_blueprint_workflow
           scripts.test_blueprint_taxonomy
           scripts.test_card_pages
+          scripts.test_check_pages
 
       - name: Test the Mathlib pages script
         run: >-
@@ -459,6 +459,7 @@ jobs:
           scripts.test_blueprint_workflow
           scripts.test_blueprint_taxonomy
           scripts.test_card_pages
+          scripts.test_check_pages
 
       # Check scripts/mathgraph-map.jsonl (docs/mathgraph-import.md#the-map): each line valid and, on a PR, the map at
       # the base commit the start of the checked-out one, unchanged, and each line appended since recording a page the
@@ -703,10 +704,10 @@ jobs:
           retention-days: 14
 
       # The nodes still to expand (docs/BLUEPRINT.md, Nodes still to expand), from the index the render wrote, with
-      # tasks.json's commit and date, so that `next_task.py --graph` can check that both come from one build
-      # (CONTRIBUTING.md, Picking a task). A failure leaves no graph-tasks.json, which only `--graph` needs.
+      # tasks.json's commit and date, so that the task picker's default/all and graph modes can check that both
+      # come from one build (CONTRIBUTING.md, Picking a task). This required input blocks publication on failure,
+      # leaving the last consistent tasks.json/graph-tasks.json pair live.
       - name: List the nodes still to expand
-        continue-on-error: true
         run: |
           set -euo pipefail
           jq --compact-output --slurpfile tasks build/tasks.json \
@@ -717,9 +718,14 @@ jobs:
                 nodes: [.nodes[] | select(.kind == "node" and .status == "not_ready")
                         | {node_id: .id, title: .title,
                            page: (if (.route | type) == "string" then .route | ltrimstr("../") else null end)}]}
-             | if any(.nodes[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not))
+             | if any(.nodes[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not)
+                                or (.node_id | test("[\\n\\r]")))
                   or (.nodes | map(.node_id) | unique | length) != (.nodes | length)
-               then error("the index marks a node to expand without an id, or one id twice") else . end' \
+               then error("the index marks a node to expand without an id, with a line break in its id (a `Nodes:` "
+                          + "claim line cannot spell it), or one id twice") else . end
+             | ($tasks[0].items | map({key: .node_id, value: true}) | from_entries) as $ready
+             | if any(.nodes[]; $ready[.node_id])
+               then error("a node is both a task and a node to expand") else . end' \
             site-src/dependencies/index.json > build/graph-tasks.json.part
           mv build/graph-tasks.json.part site-src/graph-tasks.json
 
@@ -730,7 +736,7 @@ jobs:
           --with mkdocs-literate-nav==0.6.2
           --with pymdown-extensions==11.0.1
           --with markdown==3.10.3
-          mkdocs build --strict
+          mkdocs build --strict --config-file website/mkdocs.yml
 
       - name: Check routes, anchors, and article cards
         run: python scripts/check_blueprint_site.py site-src site
@@ -753,7 +759,7 @@ jobs:
           shopt -s nullglob
           table=javascripts/atlas-card-moves.js
           # The table's first line, as the hook writes it (moves_script).
-          header='/* Written by hooks/card_pages.py from scripts/card-moves.jsonl. An explorer link #node=<old address> is'
+          header='/* Written by website/hooks/card_pages.py from scripts/card-moves.jsonl. An explorer link'
           # The ledger's rows, for the notice: its non-blank lines, counted file by file. It cannot fail the step.
           rows() {
             grep -h -c -- '[^[:space:]]' scripts/card-moves.jsonl scripts/card-moves.d/*.jsonl 2> /dev/null |
@@ -984,10 +990,10 @@ jobs:
           --registry build/mathlib-registry.json --names build/mathlib-names.txt
 
       # One Lean process over the modules of the dump above, so it needs no
-      # more memory than that dump; the timeout, well above its few minutes,
-      # keeps a hang from holding this job until its own timeout.
+      # more memory than that dump; the timeout, about twice the half hour it
+      # now takes, keeps a hang from holding this job until its own timeout.
       - name: Dump the v2 declarations with their Mathlib uses
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: >-
           python scripts/extract_mathlib_graph.py dump --jobs 1 --shards 1
           --modules v2-modules.txt

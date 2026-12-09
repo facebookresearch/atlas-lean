@@ -14,15 +14,7 @@ Put $z_0=a\sqrt{2mV_0}/\hbar$, and for $-V_0<E<0$ put $z=a\sqrt{2m(E+V_0)}/\hbar
 2. $E$ is the energy of an even bound state if and only if $\cos z\ne0$ and $z\tan z=\sqrt{z_0^2-z^2}$, and of an odd bound state if and only if $\sin z\ne0$ and $-z\cot z=\sqrt{z_0^2-z^2}$.
 3. The number of bound-state energies is $N=\lceil2z_0/\pi\rceil\ge1$. Listed as $E_1<\cdots<E_N$, the $j$-th has $z_j\in\big((j-1)\tfrac\pi2,\,j\tfrac\pi2\big)$ and an even bound state for odd $j$, an odd one for even $j$.
 
-In particular a well of any depth and width has a bound ground state, which is even, and a second bound state exists exactly when $z_0>\pi/2$. As $z_0$ grows, $z_j\to j\pi/2$ and the levels $E_j+V_0=\hbar^2z_j^2/(2ma^2)$ approach those of the infinite well of width $2a$. Feynman discusses qualitatively why only discrete energies give solutions that stay bounded far from a potential well. The matching conditions of item 2, the interval containing each level, the existence of an even ground state and the threshold $z_0>\pi/2$ for the first odd state follow Tong's treatment; the count in item 3 combines those intervals.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+In particular a well of any depth and width has a bound ground state, which is even, and a second bound state exists exactly when $z_0>\pi/2$. As $z_0$ grows, $z_j\to j\pi/2$ and the levels $E_j+V_0=\hbar^2z_j^2/(2ma^2)$ approach those of the infinite well of width $2a$. The matching conditions of item 2, the interval containing each level, the existence of an even ground state and the threshold $z_0>\pi/2$ for the first odd state follow Tong's treatment; the count in item 3 combines those intervals.
 
 ## Expansion
 
@@ -30,5 +22,5 @@ Outside the well, with $\kappa=\sqrt{-2mE}/\hbar$, the square-integrable solutio
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. III, New Millennium Edition, online edition, California Institute of Technology, Sections 16-5 and 16-6 ([official online edition](https://www.feynmanlectures.caltech.edu/III_16.html#Ch16-S6)); the source introduces the Schrödinger equation on the line and explains how the condition that the wave function stay finite selects discrete energies in a potential well.
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. III, New Millennium Edition, online edition, California Institute of Technology, Sections 16-5 and 16-6 ([official online edition](https://www.feynmanlectures.caltech.edu/III_16.html#Ch16-S6)).
 - D. Tong, *Lectures on Quantum Mechanics*, University of Cambridge lecture notes, Section 2.3.1, Eqs. (2.32)–(2.38) in the version read in November 2026 ([author's page](https://davidtong.org/teaching/quantum-mechanics/)); the notes derive the even and odd matching conditions, locate the levels in successive intervals of $ka$, show that an even ground state always exists and give the condition for the first odd state.
