@@ -11,8 +11,6 @@ $$\mathrm{HL}(\mathbb{V}, K) = \bigl\{s \in S : \exists\, \lambda \in \mathbb{V}
 1. For every $K > 0$, $\mathrm{HL}(\mathbb{V}, K)$ is a closed algebraic subvariety of $S$ (with finitely many irreducible components).
 2. In particular, every local analytic branch $S_\lambda$ of the Hodge locus $\mathrm{HL}(\mathbb{V})$ extends to a closed algebraic subvariety of $S$; the total Hodge locus $\mathrm{HL}(\mathbb{V})$ is a countable union of closed algebraic subvarieties of $S$.
 
-This theorem provides major unconditional evidence for the Hodge conjecture: if every rational Hodge class on the fibers of a smooth projective family $f : \mathcal{X} \to S$ were algebraic, then the Hilbert / Chow scheme of relative cycles would immediately force each bounded Hodge locus to be algebraic; Cattani–Deligne–Kaplan proves this algebraicity purely from Hodge theory without assuming the Hodge conjecture.
-
 ## Expansion
 
 A full expansion should decompose the Cattani–Deligne–Kaplan proof (or the o-minimal proof of Bakker–Klingler–Tsimerman 2020) into:
