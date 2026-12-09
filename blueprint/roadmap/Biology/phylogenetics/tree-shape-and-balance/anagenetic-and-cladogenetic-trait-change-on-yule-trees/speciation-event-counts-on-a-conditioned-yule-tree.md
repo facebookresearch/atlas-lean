@@ -7,7 +7,7 @@
 
 Both are topological and do not depend on $\lambda$. Write $H_n=\sum_{i=1}^n 1/i$, $H_{n,2}=\sum_{i=1}^n 1/i^2$ and
 
-$$b_{n,y}=\frac{1}{y+1}\cdot\frac{2}{y+2}\cdots\frac{n}{y+n}=\frac{\Gamma(n+1)\Gamma(y+1)}{\Gamma(n+y+1)}.$$
+$$b_{n,y}=\frac{1}{y+1}\cdot\frac{2}{y+2}\cdots\frac{n}{y+n}=\frac{\Gamma(n+1)\Gamma(y+1)}{\Gamma(n+y+1)}\qquad(y>-1).$$
 
 **Lemma 2.1.** The two sampled tips coalesce at the $k$-th speciation event (counting forward) with probability
 
@@ -21,7 +21,7 @@ and, for $n\ge 2$,
 
 $$\mathbb{E}\bigl[s^{\upsilon}\bigr]=\frac{1}{(n-1)(3-2s)}\Bigl((n+1)-\frac{2}{n\,b_{n-1,2s-1}}\Bigr)\quad(s\neq 3/2), \qquad \mathbb{E}\bigl[(3/2)^{\upsilon}\bigr]=\frac{n+1}{n-1}\Bigl(H_{n+1}-\frac{3}{2}\Bigr).$$
 
-The value at $s=3/2$ is the limit $s\to3/2$ of the general formula (for $n=3$ it is $7/6$, which exact enumeration confirms); the source's eq. (11) prints $\frac{2(n+1)}{n-1}\bigl(H_{n+1}-\frac53\bigr)$, a slip.
+The value at $s=3/2$ is the limit $s\to3/2$ of the general formula; for $n=3$ it is $7/6$.
 
 **Moments.**
 
@@ -33,9 +33,9 @@ $$\operatorname{Var}[\upsilon]=6-\frac{8(n+1)}{(n-1)^2}(H_n-1)^2-\frac{4(H_n-1)}
 
 If each speciation event is independently marked with probability $p$, the marked counts have means $p\,\mathbb{E}[\Upsilon]$ and $p\,\mathbb{E}[\upsilon]$. The expected total area $\sum_{i<j}d(i,j)$ of the tree, with $d$ the edge-count distance, is $2n(n+1)H_n-4n^2\sim 2n^2\ln n$.
 
-## Expansion
+## Remarks
 
-$\Upsilon=\sum_{i=1}^{n-1}\mathbf 1_i$, where $\mathbf 1_i$ indicates that the $i$-th speciation event lies on the chosen lineage; just before that event $i+1$ lineages remain, the merging pair is uniform among $\binom{i+1}{2}$, and exactly $i$ pairs involve the tracked lineage, so $\mathbb{P}(\mathbf 1_i=1)=2/(i+1)$, and the indicators are independent. Hence $\mathbb{E}[s^{\Upsilon}]=\prod_{i=1}^{n-1}\bigl(1+\tfrac{2(s-1)}{i+1}\bigr)$, which equals $1/(n\,b_{n-1,2s-1})$. For $\upsilon$, condition on the index $k$ of the coalescence event via Lemma 2.1; the speciation events above it lie on a single lineage of the tree as it was when it had $k$ lineages, and averaging the resulting depth generating function against $\pi_{k,n}$ gives the stated closed form (Appendix A). Variances come from second derivatives at $s=1$.
+The source's claims beyond the statement above. For $s=3/2$ and $n\ge 2$, Theorem 2.1, eq. (11) of the source (arXiv:1305.2378, Section 2.2) prints $\mathbb{E}[s^{\upsilon}]=\frac{2(n+1)}{n-1}\left(H_{n+1}-\frac{5}{3}\right)$. The statement above corrects this printed case.
 
 ## Sources
 

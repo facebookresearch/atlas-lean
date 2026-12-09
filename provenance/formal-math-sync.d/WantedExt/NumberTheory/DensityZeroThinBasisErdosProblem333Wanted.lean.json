@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DensityZeroThinBasisErdosProblem333Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c5d18b462ff93d41250272b0c2f05517158bffe91fb7f10a24429a20d09195b6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a76b52cd9d9f4467ee3cb1e5d4cb5bfc7a5f382fdfae801728d0b9fd5c027fbe"}
+  ]
+}

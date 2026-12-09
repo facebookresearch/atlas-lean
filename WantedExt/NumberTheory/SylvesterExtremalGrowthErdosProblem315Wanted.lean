@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.SylvesterExtremalGrowthErdosProblem315Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #315, https://www.erdosproblems.com/315 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 41. UnsolvedMath record UM-30006823 (`EP-315`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 41. UnsolvedMath record UM-30006823 (`EP-315`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Sequences are indexed from `0` (`a i = a_{i+1}`, exponent `1/2^{i+1}`); "any other sequence" means a
 strictly increasing sequence of positive integers different from `u_k + 1` (Sylvester's sequence).

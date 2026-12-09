@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/DynamicalDegreeIntegralityAMR126Problem0026Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53089141b03635991610f178dd8f790086e57cd13c2912600d942775ea0b1dc3", "rationale": "Restate docstrings to match their wiki pages, stating the values on degenerate inputs (follow-up to #7669). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "88e43763ebd6ee4c7f614cf00a4f0771f6ead1a7cb81b7763345c560605cc229"}
+  ]
+}

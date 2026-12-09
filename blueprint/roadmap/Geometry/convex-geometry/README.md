@@ -7,7 +7,6 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Colorful Carathéodory theorem](colorful-carath-odory-theorem/README.md)
 - [Equichordal point problem](equichordal-point-problem/README.md)
 - [Exposed and extreme faces](exposed-and-extreme-faces/README.md)
-- [Extremal volume and area bounds](extremal-volume-and-area-bounds-2/README.md)
 - [Finite-scenario linear recourse](finite-scenario-linear-recourse/README.md)
 - [Hadwiger's theorem on valuations](hadwiger-s-theorem-on-valuations/README.md)
 - [Hanner polytopes](hanner-polytopes/README.md)

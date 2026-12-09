@@ -18,7 +18,7 @@ and `Mumford.mem_K0_iff` (lines 73 and 83), restated by consumers below;
 `kerBaseChangeHom_apply_coe` (lines 67–69), restated by a consumer below;
 `Definitions/Def_AlgebraicGeometry_CoherentBaseChangeFamily.lean`: the gluing
 condition `hglue` (lines 20–21), restated by a consumer below.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 No individual authors are identified for these files in the upstream ATTRIBUTION.md.
 -/

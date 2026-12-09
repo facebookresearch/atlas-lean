@@ -6,7 +6,7 @@ Whether a subshift of finite type is stable under Bernoulli noise in the Besicov
 
 **Noise.** On the alphabet $\mathcal A\times\{0,1\}$, where a cell marked $1$ is *obscured*, forbid only the patterns of $\mathcal F$ whose cells are all unobscured. Let $\mathcal M^{\mathcal B}_{\mathcal F}(\epsilon)$ be the set of projections to $\mathcal A^{\mathbb Z^d}$ of the shift-invariant measures supported on this noisy SFT whose marginal on $\{0,1\}^{\mathbb Z^d}$ is a Bernoulli product measure with probability of $1$ at most $\epsilon$.
 
-**Besicovitch distance.** For configurations $x,y$ let $d_H(x,y)=\limsup_n(2n+1)^{-d}\,\#\{k\in[-n,n]^d : x_k\ne y_k\}$, and for shift-invariant measures $\mu,\nu$ let $d_B(\mu,\nu)=\inf_\lambda\int d_H\,d\lambda$ over all couplings $\lambda$ of $\mu$ and $\nu$. The SFT $\Omega_{\mathcal F}$ is *stable* if there is a nondecreasing $f:[0,1]\to\mathbb R_{\ge0}$, continuous at $0$ with $f(0)=0$, such that
+**Besicovitch distance.** For configurations $x,y$ let $d_H(x,y)=\limsup_n(2n+1)^{-d}\,\#\{k\in[-n,n]^d : x_k\ne y_k\}$, and for shift-invariant measures $\mu,\nu$ let $d_B(\mu,\nu)=\inf_\lambda\int d_H\,d\lambda$ over all couplings $\lambda$ of $\mu$ and $\nu$. The SFT $\Omega_{\mathcal F}$ is *stable* if it is nonempty and there is a nondecreasing $f:[0,1]\to\mathbb R_{\ge0}$, continuous at $0$ with $f(0)=0$, such that
 
 $$
 \sup_{\mu\in\mathcal M^{\mathcal B}_{\mathcal F}(\epsilon)}d_B(\mu,\mathcal M_{\mathcal F})\le f(\epsilon)\quad\text{for every }\epsilon\in[0,1].
@@ -31,7 +31,7 @@ The SFTs produced by the reductions are two-dimensional. A further reduction giv
 
 ## Expansion
 
-The building block is a red-black variant of the Robinson aperiodic tiling, which the source shows to be unstable: under arbitrarily small noise some invariant measure stays far from every measure of the SFT. Aperiodic SFTs whose almost periodic structure can be reconstructed locally are, in contrast, stable. Embedding Turing machine computations in the Robinson hierarchy, the SFT $P_1(M)$ is made unstable exactly when $M$ halts, and $P_2(M)$ exactly when $M$ fails to halt on some input; since halting is $\Sigma_1$-complete and totality is $\Pi_2$-complete, stability is $\Pi_1$-hard and then $\Pi_2$-hard. The $\Pi_4$ upper bound comes from covering lemmas that replace the quantifiers over uncountably many measures by quantifiers over finite patterns.
+A good expansion links pages for the ingredients of the source's reductions: the Red-Black Robinson tiling, which Proposition 3.1 shows unstable ("Thus, the SFT is unstable."); the stability of almost periodic SFTs with reconstruction (Proposition 4.1 and Corollary 4.2); the SFTs $P_1(M)$ and $P_2(M)$ of Theorems 5.1 and 5.11; and the halting problem and the totality problem, which the source cites as $\Sigma_1$-complete and $\Pi_2$-complete ("[27, Part A, Chapter IV, Theorem 3.2]").
 
 ## Sources
 

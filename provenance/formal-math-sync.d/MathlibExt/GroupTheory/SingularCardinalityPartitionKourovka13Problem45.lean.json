@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SingularCardinalityPartitionKourovka13Problem45.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b489af6df0711ddf87db1ef295668ce2b28efa4e474fd230702434085a7791db", "rationale": "Moved from WantedExt/GroupTheory/SingularCardinalityPartitionKourovka13Problem45Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SingularCardinalityPartitionKourovka13Problem45Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
+  ]
+}
