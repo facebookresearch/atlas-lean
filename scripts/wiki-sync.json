@@ -197647,7 +197647,7 @@
 "WantedExt.QuantumInformation.GraphStateWanted.graphTableau": "5563eac6e0a8be5d",
 "WantedExt.QuantumInformation.GraphStateWanted.graphZFlipVec": "8b58c1d3994cf312",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.projectorClass_isPartialBooleanAlgebra": "ef4b1ad53b93922b",
-"WantedExt.QuantumInformation.RFilterIdealDecoderWanted.rFilterIdealDecoder": "ce69fc850cb3bb3d",
+"WantedExt.QuantumInformation.RFilterIdealDecoderWanted.rFilterIdealDecoder": "16e8e394c24a6c49",
 "WantedExt.QuantumInformation.StabilizerCodeStandardFormWanted.stabilizerCode_standardForm": "52b58806c316aa40",
 "WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount": "9f1d9121d08e2ac7",
 "WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount_eq": "f81aace2fb9b65e8",
