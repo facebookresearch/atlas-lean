@@ -142,3 +142,24 @@
 - [Working Heritability Variance](working-heritability-variance.md)
 
 - [Working Slope Variance](working-slope-variance.md)
+
+- [Centering Adjustment](centering-adjustment.md)
+
+
+- [Estimate](estimate.md)
+
+- [Marginal Score](marginal-score.md)
+
+- [Moment Matrix](moment-matrix.md)
+
+- [Partition Cov](partition-cov.md)
+
+- [Quadratic](quadratic.md)
+
+- [Sample Variance](sample-variance.md)
+
+- [Weighted Form](weighted-form.md)
+- [GREML phenotype law](is-gremllaw.md)
+
+- [Per-SNP effect variance for centered, unscaled genotypes](effect-variance.md)
+

@@ -124,7 +124,8 @@ public theorem_wanted allOrNothing_mem_NP :
 on every bit string.
 
 For the underlying NP-hardness result: Eua-anant, Apinyanon, Jirachaisri, Ruangsuksriwong and
-Ruangwises (2025), Section 2.1. -/
+Ruangwises (2025), arXiv:2510.21938v1, Section 2.1 (rules) and Sections 2-3 (NP-completeness). The
+source is a preprint; no published version is listed. -/
 public theorem_wanted satDec_polyManyOneRed_allOrNothing :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec allOrNothingDec

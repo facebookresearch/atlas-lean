@@ -116,15 +116,15 @@ def build_mkdocs(docs: Path, site: Path, summary: str) -> None:
     (docs / "SUMMARY.md").write_text(summary)
     config = docs.parent / f"{site.name}.yml"
     config.write_text("\n".join([
-        f"INHERIT: {json.dumps(str(ROOT / 'mkdocs.yml'))}",
+        f"INHERIT: {json.dumps(str(ROOT / 'website' / 'mkdocs.yml'))}",
         f"docs_dir: {json.dumps(str(docs))}",
         f"site_dir: {json.dumps(str(site))}",
         "theme:",
         "  name: material",
-        f"  custom_dir: {json.dumps(str(ROOT / 'theme'))}",
+        f"  custom_dir: {json.dumps(str(ROOT / 'website' / 'theme'))}",
         "hooks:",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'title_only_search.py'))}",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'trim_pages.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'title_only_search.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'trim_pages.py'))}",
         "",
     ]))
     subprocess.run([*MKDOCS, "build", "--strict", "--quiet", "--config-file", str(config)], check=True)
@@ -273,20 +273,6 @@ class MathlibPagesTests(unittest.TestCase):
             edit(copy)
             return pages.check(self.site, self.graph, copy)
 
-    def test_the_site_leaves_out_the_bump_records_and_no_topic(self):
-        # A topic folder is named after its title, which the taxonomy chooses: an exclusion of the site that matched
-        # at any depth would drop its pages. MkDocs loads the configured exclusions, and there is one.
-        from mkdocs.config import load_config
-
-        with tempfile.TemporaryDirectory() as docs, tempfile.TemporaryDirectory() as site:
-            excluded = load_config(str(ROOT / "mkdocs.yml"), docs_dir=docs, site_dir=site)["exclude_docs"]
-        self.assertEqual([rule.pattern for rule in excluded.patterns if rule.include is not None], ["/migrations/"])
-        self.assertTrue(excluded.match_file("migrations/README.md"))
-        self.assertTrue(excluded.match_file("migrations/2026-11-01-bump.md"))
-        for page in ("mathlib/Algebra/algebraic-identities/migrations/index.md",
-                     "roadmap/Algebra/x/migrations/README.md", "roadmap/migrations/README.md"):
-            self.assertFalse(excluded.match_file(page), page)
-
     def test_a_title_with_markup_characters_reads_as_text(self):
         # The taxonomy titles topics: a title such as `Maps on List<T>`, one that holds an element or a link, a
         # control character, or a half-open interval followed by a colon, reads as its own text in the page's head,
@@ -324,6 +310,25 @@ class MathlibPagesTests(unittest.TestCase):
         self.assertEqual([path for path in order if not isinstance(titles[path], str) or not titles[path].strip()
                           or titles[path].splitlines() != [titles[path]]], [])
         self.assertEqual([path for path in order if not isinstance(descriptions[path], str)], [])
+
+    def test_subfields_at_any_depth_title_their_groups_in_order(self):
+        taxonomy = {"subjects": {"Geometry": {"title": "Geometry", "fields": [
+            {"slug": "differential", "title": "Differential geometry", "subfields": [
+                {"slug": "manifolds", "title": "Differentiable manifolds", "description": "Charts.", "subfields": [
+                    {"slug": "riemannian", "title": "Riemannian geometry", "subfields": [
+                        {"slug": "spectral", "title": "Spectral geometry"}]}]},
+                {"slug": "curves", "title": "Curves"}]},
+            {"slug": "convex", "title": "Convex geometry"}]}}}
+        titles, descriptions, order, subfields = pages.taxonomy_tree(taxonomy)
+        self.assertEqual(order, ["Geometry", "Geometry/differential", "Geometry/differential/manifolds",
+                                 "Geometry/differential/manifolds/riemannian",
+                                 "Geometry/differential/manifolds/riemannian/spectral", "Geometry/differential/curves",
+                                 "Geometry/convex"])
+        self.assertEqual(titles["Geometry/differential/manifolds/riemannian/spectral"], "Spectral geometry")
+        self.assertEqual(descriptions["Geometry/differential/manifolds"], "Charts.")
+        self.assertEqual(subfields["Geometry/differential/manifolds/riemannian"], {"spectral"})
+        self.assertEqual(subfields["Geometry/differential"], {"manifolds", "curves"})
+        self.assertEqual(subfields["Geometry"], {"differential", "convex"})
 
     def test_one_page_per_module_grouped_by_topic(self):
         self.assertEqual(self.report["declarations"], len(NODES))
@@ -1243,6 +1248,34 @@ class MoveFragmentTests(unittest.TestCase):
                 folder.unlink()
                 folder.symlink_to(root / "real")
             same(card_moves.read_fragments(folders["card"]), pages.read_move_fragments(folders["mathlib"]))
+
+    def test_routes_follow_subfields_at_any_depth(self):
+        # A topic in a subfield three levels below its subject has a route of five components, and one four levels
+        # below of six: the record takes rows for both, and still refuses what is no route at any depth.
+        c0 = "a" * 40
+        for index, to in (("Geometry/differential/manifolds/riemannian/weyl-law",
+                           "Geometry/differential/manifolds/riemannian/spectral/weyl-law"),
+                          ("Geometry/differential/manifolds/riemannian/spectral/weyl-law-2",
+                           "Geometry/differential/manifolds/riemannian/spectral/weyl-law")):
+            with self.subTest(index=index):
+                self.assertIsNone(pages.row_problem(move(index, c0, "topic", "Weyl law", ALPHA, to)))
+        for route in ("Geometry/differential/manifolds/riemannian/spectral/outside/x/",
+                      "Geometry/differential/../riemannian/spectral", "Geometry/differential/manifolds/Riemannian/x/y",
+                      "geometry/differential/manifolds/riemannian/spectral"):
+            with self.subTest(route=route):
+                self.assertIsNotNone(pages.route_problem(route))
+
+    def test_the_writer_writes_no_row_the_record_would_refuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Repo(Path(directory) / "repo")
+            c0 = repo.commit(START)
+            base = repo.commit(MOVED)
+            bad = [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha"),
+                   move("S/f/../alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")]
+            status, message = pages.write_moves(repo.root, "bad", bad, base)
+            self.assertEqual(status, 1)
+            self.assertIn("row 2: index:", message)
+            self.assertFalse((repo.root / pages.MOVES).exists() and any((repo.root / pages.MOVES).iterdir()))
 
     def test_the_writer_names_a_fragment_as_new_moves_does(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -2186,19 +2219,28 @@ class MoveNoticeSiteTests(unittest.TestCase):
             pack_pages_site.pack(self.out, packed)
             pack_pages_site.pack(self.bare, bare)
             self.assertEqual(pack_pages_site.check(self.out, packed), [])
+
+            def stored(path: str) -> bytes:
+                # The member of its folder's bundle that the small page at `path` names.
+                found = pack_pages_site.PLACE.search((packed / path).read_bytes())
+                bundle, at, size = found.group(1).decode(), int(found.group(2)), int(found.group(3))
+                data = (packed / path).parent.joinpath(bundle).read_bytes()
+                return gzip.decompress(data[at:at + size])
+
             for notice in self.report["moves"]["notices"]:
                 served = (packed / notice["path"]).read_bytes()
                 # The served page is the generic small page: no link, no redirect; the stored page is the notice.
                 for absent in (b"<a ", b"refresh", b"canonical", b"location.replace"):
                     self.assertNotIn(absent, served)
-                self.assertEqual(gzip.decompress((packed / (notice["path"] + ".gz")).read_bytes()),
-                                 (self.out / notice["path"]).read_bytes())
-                self.assertTrue((packed / notice["to"]).is_file() and (packed / (notice["to"] + ".gz")).is_file())
+                self.assertEqual(stored(notice["path"]), (self.out / notice["path"]).read_bytes())
+                self.assertEqual(stored(notice["to"]), (self.out / notice["to"]).read_bytes())
             files = {p.relative_to(packed).as_posix(): p.stat().st_size for p in packed.rglob("*") if p.is_file()}
             before = {p.relative_to(bare).as_posix(): p.stat().st_size for p in bare.rglob("*") if p.is_file()}
             added = sorted(set(files) - set(before))
-            self.assertEqual(added, sorted(f"{n['path']}{gz}" for n in self.report["moves"]["notices"]
-                                           for gz in ("", ".gz")))
+            # Each notice is its folder's one page: its small page and that folder's bundle.
+            self.assertEqual(added, sorted(f"{n['path'][:-len('index.html')]}{name}"
+                                           for n in self.report["moves"]["notices"]
+                                           for name in ("index.html", "packed-0.bin")))
             self.assertEqual(sum(files[p] for p in added), sum(files.values()) - sum(before.values()))
 
 

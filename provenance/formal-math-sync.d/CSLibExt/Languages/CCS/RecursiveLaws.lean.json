@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Languages/CCS/RecursiveLaws.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2f06859d93df578dab6ed85b385e8e6b56ee5f02694a85f514d4d5f7539329bd", "rationale": "Adapted port: ATLAS added the Meta header and an attribution notice (original formalization by Zeina Migeed, ported with permission in #4127), renamed namespace Cslib.CCS.Local.Recursive.Process to Cslib.CCS.Recursive.Process and opens from Cslib.CCS.Local/Cslib.Semantics LTS to Cslib.CCS/Cslib.LTS; the code is otherwise identical to formal-math at the pin. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e6f8377e5bcb6b7bd418312471f51ea2deb1e77b27fde0dab5703b17f05db1e7"}
+  ]
+}
