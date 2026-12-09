@@ -29,7 +29,7 @@ Let $(M, \omega)$ be a closed symplectic manifold of dimension $2n$ ($n \ge 1$).
 Separate this umbrella theorem into two layers:
 
 - **Part 1 (elementary isotopy deformation):** Given $\widetilde{\operatorname{Flux}}(\{\psi_t\}) = 0$, deform $\{\psi_t\}$ rel endpoints by composing with an explicit loop of symplectic isotopies using Hodge decomposition / exact $1$-forms and Moser-type isotopy cancellation (McDuff–Salamon, §10.2).
-- **Part 2 (discreteness of $\Gamma_\omega$, Ono 2006):** Establish the $C^1$-smallness equivalence with discreteness of $\Gamma_\omega$, then construct Floer–Novikov cohomology for symplectic isotopies and prove that a sufficiently $C^1$-small symplectic loop with nonzero flux produces a contradiction with the nonvanishing of Floer–Novikov homology (using virtual perturbation / Kuranishi structures in the non-semipositive case).
+- **Part 2 (discreteness of $\Gamma_\omega$, Ono 2006):** Show that there is a neighbourhood $U$ of $0$ in $H^1(M;\mathbb R)$ with $U \cap \Gamma_\omega = \{0\}$; the general proof is Ono's (Geom. Funct. Anal. 16 (2006)).
 
 ## Sources
 

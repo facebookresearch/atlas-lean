@@ -86,7 +86,7 @@ noncomputable def expectedProfit (μ : MeasureTheory.Measure ℝ) (T : ℝ → C
   MeasureTheory.integral μ (fun θ => principalProfit (T θ) c (Av θ))
 
 /-- **Exploitation cutoff in the optimal menu.** A principal offers actions
-`a ∈ [0, 1]` at cost `c`, increasing. A contract is a transfer schedule
+`a ∈ [0, 1]` at cost `c`, nondecreasing on `[0, 1]`. A contract is a transfer schedule
 with `t a = ⊤` for excluded actions; preferences are quasilinear. The agent's
 period-1 tastes are `u`, continuous on `[0, 1]` with `u 0 = 0`, so the outside
 option (no contract, default `a = 0`) is worth `0`; the principal expects
@@ -104,8 +104,9 @@ the regularity making expected profit well-defined.
 
 Source: K. Eliaz and R. Spiegler, "Contracting with diversely naive agents",
 Review of Economic Studies 73(3) (2006), 689–714, doi:10.1111/j.1467-937x.2006.00392.x:
-Section 2 (model), Section 3 (constraints, Observation 1, Definition 1) and
-Proposition 1 with its proof. -/
+Section 3 (model, pp. 692–694), Section 4.1 (Observation 1 with IR/IC/UR/VR
+and `t = ⊤` off `{a^u_θ, a^v_θ}`, pp. 694–695; Definition 1 and Proposition 1,
+p. 695), proof of Proposition 1 in the Appendix (pp. 708–709). -/
 theorem_wanted diverselyNaive_exploitation_cutoff
     (u v c F : ℝ → ℝ) (T : ℝ → Contract) (Au Av : ℝ → ℝ)
     (μ : MeasureTheory.Measure ℝ)
