@@ -86,7 +86,9 @@ Source: O. J. Boxma, *Stochastic Performance Modelling*, lecture notes, Eindhove
 Technology, January 5, 2017, read in the PDF on the university's web site: §7.2 (p. 52) for Markov
 routing in a closed network, §7.6, equation (7.12) (p. 59) for the closed traffic equations, and
 Remark 7.9 (p. 59), which notes that they have the form $\pi = \pi P$ and determine their solutions
-up to a multiplicative constant. D. A. Levin and Y. Peres, with contributions by E. L. Wilmer,
+up to a multiplicative constant.
+
+Source: D. A. Levin and Y. Peres, with contributions by E. L. Wilmer,
 *Markov Chains and Mixing Times*, 2nd ed., American Mathematical Society (2017), read in the
 authors' PDF: Corollary 1.17 (§1.5.4, p. 13), a unique stationary distribution for an irreducible
 chain, whose proof shows that the solutions of $\nu = \nu P$ form a one-dimensional space, and
