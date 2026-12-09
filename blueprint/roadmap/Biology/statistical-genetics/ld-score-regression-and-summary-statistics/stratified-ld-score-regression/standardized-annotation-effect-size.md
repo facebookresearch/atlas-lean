@@ -1,23 +1,14 @@
 # Standardized annotation effect size $\tau^*$ in stratified LD-score regression
 
-Consider [stratified LD-score regression](integral-chi-sq-of-annot.md) with real-valued (possibly continuous) annotations $a_c(j)$ and coefficients $\tau_c$, so that the per-SNP heritability of SNP $j$ is $\mathrm{Var}(\beta_j) = \sum_c a_c(j)\tau_c$ and
-
-$$E[\chi^2_j] = N \sum_c \tau_c\, \ell(j, c) + N b + 1, \qquad \ell(j, c) = \sum_k a_c(k)\, r_{jk}^2,$$
-
-with $b$ a confounding term. Let $M_{h^2}$ be the number of SNPs over which heritability is summed, $h_g^2 = \sum_{j=1}^{M_{h^2}} \sum_c a_c(j)\tau_c$ the SNP-heritability and $\mathrm{sd}_c$ the standard deviation of $a_c$ over those SNPs. The **per-standardized-annotation effect size** is
+Let $S$ be a set of $M_{h^2} = |S|$ SNPs, $a_c(j)$ real-valued annotations and $\tau_c$ coefficients, so that the linear per-SNP heritability of an annotation vector $x$ is $\sum_c \tau_c x_c$ and the model-implied heritability is $h_g^2 = \sum_{j \in S} \sum_c a_c(j)\tau_c$. Let $\mathrm{sd}_c$ be the population standard deviation of $a_c$ over $S$ (the square root of the mean over $S$ of the squared deviation from the mean of $a_c$ over $S$). The **per-standardized-annotation effect size** of annotation $c$ is the change in linear per-SNP heritability when $a_c$ increases from $0$ to $\mathrm{sd}_c$ with the other annotations at $0$, divided by the mean model-implied per-SNP heritability $h_g^2/M_{h^2}$:
 
 $$\tau_c^* = \frac{M_{h^2}\, \mathrm{sd}_c}{h_g^2}\, \tau_c,$$
 
-the additive change in per-SNP heritability for a one-standard-deviation increase of $a_c$, holding the other annotations fixed, divided by the mean per-SNP heritability $h_g^2/M_{h^2}$. It is invariant under rescaling $a_c \mapsto \alpha a_c$ ($\alpha > 0$) of the annotation together with the compensating change of $\tau_c$, under shifts $a_c \mapsto a_c + \beta'$ when the model contains the all-ones base annotation, and under rescaling the trait, so it can be compared across annotations and traits. For a set $C$ of SNPs (e.g. a quintile of $a_c$) the model-implied heritability is $h_g^2(C) = \sum_{j \in C} \sum_{c'} a_{c'}(j)\tau_{c'}$.
+with $\tau_c^* = 0$ when $h_g^2 = 0$.
 
-## Expansion
+## Remarks
 
-The per-SNP heritability is linear in the annotations, so a change of $\mathrm{sd}_c$ in $a_c$ changes it by $\tau_c\,\mathrm{sd}_c$; dividing by $h_g^2/M_{h^2}$ gives $\tau_c^*$. Rescaling $a_c$ by $\alpha$ multiplies $\mathrm{sd}_c$ by $\alpha$ and divides the fitted $\tau_c$ by $\alpha$ (a shift changes only the coefficient of the all-ones base annotation), and scaling the trait multiplies all $\tau$ and $h_g^2$ by the same factor. Gazal et al. use $\tau^*$ to show that SNPs with low MAF-adjusted level of LD have larger per-SNP heritability (negative $\tau^*$ for the LLD annotation), a signature of negative selection.
-
-## Depends on
-
-- [Stratified LD-score regression](integral-chi-sq-of-annot.md)
-- [Annotation LD score of a marker](annot-ldscore.md)
+The source's claims beyond the statement above. Gazal et al. (2017), Online Methods: $\tau_c^*$ is "defined as the additive change in per-SNP heritability associated to a 1 standard deviation increase in the value of the annotation, divided by the average per-SNP heritability over all SNPs for the trait", where "$\mathrm{sd}_c$ is the standard deviation of the annotation $a_c$"; Results: "we note that $\tau^*$ can be compared across annotations and across traits".
 
 ## Sources
 
