@@ -757,13 +757,12 @@ private theorem sum_range_eq_sum_rankProb (n : ℕ) (p : ℝ) (c : ℕ → ℝ) 
   rw [rankProb, add_comm 1 r, Nat.add_sub_cancel, show n - (r + 1) = n - 1 - r by omega]
 
 
--- The binomial probabilities of `n - 1` trials sum to one.
+-- The binomial probabilities of `n - 1` trials sum to one (main's `binomTail_zero`).
 private theorem sum_binom_eq_one {n : ℕ} (hn : 1 ≤ n) (p : ℝ) :
     ∑ r ∈ range n, ((n - 1).choose r : ℝ) * p ^ r * (1 - p) ^ (n - 1 - r) = 1 := by
-  have h := (add_pow p (1 - p) (n - 1)).symm
-  rw [add_sub_cancel, one_pow, Nat.sub_add_cancel hn] at h
-  refine Eq.trans ?_ h
-  exact sum_congr rfl fun r _ => by ring
+  have h := binomTail_zero (n - 1) p
+  rwa [binomTail, show Icc 0 (n - 1) = range n by ext i; simp only [mem_Icc, mem_range]; omega]
+    at h
 
 /-! ### The interim payoffs -/
 
