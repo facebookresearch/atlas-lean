@@ -14,25 +14,6 @@ whenever $\alpha_6 \ge 0$ (after Oesterlé's (3.5.6)).
 
 Oesterlé prints the product in (3.5.6) and the sum and the product in $\alpha_6$ over $P(d)$ (p. 319); this page takes the primes of $P(d)$ below $U$, as [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md) does.
 
-## Proof
-
-By (3.2.1), $|J(U)| \ge |c_1||G(U, 1)|\bigl(\log d + \operatorname{Re}(G'(U, 1)/G(U, 1)) + \operatorname{Re} c_2\bigr) - |J_1(U)|$, using
-$|z| \ge \operatorname{Re} z$; bound $|J_1(U)|$ by (3.2.2) and then use (3.5.2)–(3.5.4). This gives the lemma with $\kappa_1 = -\operatorname{Re} c_2$ and
-$\kappa_2 = c_3/|c_1|$.
-
-## Depends on
-
-- [Evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for $c_1$, $c_2$, $c_3$ and $J(U)$
-- [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for $U$
-- [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), for $\alpha_2$, with $P = P_U(d)$
-
-## Proof depends on
-
-- [Evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for (3.2.1)–(3.2.2)
-- [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), applied with $P = P_U(d)$
-- [The logarithmic derivative at $1$ of the partial Euler product](logarithmic-derivative-at-one.md)
-- [The partial Euler product on the path $\Delta$](partial-euler-product-on-the-path.md)
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
