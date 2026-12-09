@@ -1,3 +1,4 @@
 # Finite DB
 
-Chase instances are globally finite: only finitely many relations hold facts.
+A chase database is globally finite when the set of relation names with at least one row is
+finite.

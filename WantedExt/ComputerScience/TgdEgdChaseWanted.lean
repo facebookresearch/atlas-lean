@@ -43,7 +43,8 @@ abbrev ChaseDB := ℕ → Finset (List Term)
 
 abbrev Match := ℕ → Term
 
-/-- Chase instances are globally finite: only finitely many relations hold facts. -/
+/-- A chase database is globally finite when the set of relation names with at least one row is
+finite. -/
 def FiniteDB (I : ChaseDB) : Prop :=
   { r | I r ≠ ∅ }.Finite
 
@@ -90,34 +91,36 @@ structure ChaseBundle (tgds : Set TGD) (egds : Set EGD) where
 and `egds`, the restricted chase: its triggers, active triggers, steps, satisfaction, finite and
 infinite sequences, successful terminating sequences, and fairness.
 
-A tuple-generating dependency is a pair of atom conjunctions `body` and `head`, read as the
-sentence `∀ x̄ (φ (x̄) → ∃ ȳ ψ (x̄, ȳ))` with `x̄` the body variables and `ȳ` the head-only
-variables; an equality-generating dependency is an atom conjunction `body` with equated body
-variables `lhs` and `rhs`, read as `∀ x̄ (φ (x̄) → xᵢ = xⱼ)`. Instances are databases over
-`Term` values, constants `Term.const` and labelled nulls `Term.var`. Chase instances are
-globally finite: only finitely many relations hold facts (`FiniteDB`), so a fresh labelled null
-always exists for an existential step. A trigger is a variable assignment matching a dependency's
-body. A tuple-generating trigger is active when no extension of the match satisfies the head; a
-restricted step applies one active trigger, adding the head atoms with distinct fresh labelled
-nulls for `ȳ`. An equality-generating trigger is active when the two terms it equates differ; an
-equality step replaces a null by the other term and fails when both terms are distinct constants.
-A chase sequence is successful and terminating when it is finite, never fails, and ends in an
-instance satisfying every dependency of `tgds` and `egds`. Infinite sequences apply successful
-steps only; fairness, required separately, is the standard restricted-chase condition that every
-trigger active at some stage is eventually no longer active, whether applied, satisfied by
-another step, or destroyed by an equality renaming (a renamed match that stays active is itself
-covered at its later stage). Triggers range over the chase's own dependencies.
+A tuple-generating dependency is a pair of atom conjunctions `body` and `head`, read as the sentence
+`∀ x̄ (φ (x̄) → ∃ ȳ ψ (x̄, ȳ))` with `x̄` the body variables and `ȳ` the head-only variables; an
+equality-generating dependency is an atom conjunction `body` with equated body variables `lhs` and
+`rhs`, read as `∀ x̄ (φ (x̄) → xᵢ = xⱼ)`. A database assigns each natural-number relation name a
+finite set of rows of constants and labelled nulls. Atoms match whole rows; the encoding imposes no
+fixed arity on a name. Every database state in a step or sequence must also be globally finite. A
+trigger is a match of the body of a dependency in the selected set of tuple-generating or
+equality-generating dependencies, respectively. A tuple-generating trigger is active when no
+extension of the match satisfies the head; a restricted step applies one active trigger, adding the
+head atoms with distinct fresh labelled nulls for `ȳ`. An equality-generating trigger is active when
+the two terms it equates differ; an equality step replaces a null by the other term and fails when
+both terms are distinct constants. A chase sequence is successful and terminating when it is finite,
+never fails, and ends in an instance satisfying every dependency of `tgds` and `egds`. An infinite
+sequence takes one nonfailing step at each stage. The separate condition on such a sequence is that
+every rule and assignment active at a stage is inactive at some later stage. With tuple-generating
+dependencies alone, this means that the head is eventually satisfied. When equality steps are
+allowed, losing the original body match also counts; the condition does not require the head to
+become true on that original tuple. Triggers range over the chase's own dependencies.
 
 The body occurrence of the equated variables, the distinctness of a step's fresh nulls, and the
-satisfaction readings follow the cited sources. Fairness follows the standard formulation; the
-cited Fagin et al. definitions do not treat infinite fair sequences.
+satisfaction readings follow the cited sources. The cited Fagin et al. definitions do not treat
+infinite fair sequences.
 
-Sources: R. Fagin, Ph. G. Kolaitis, R. J. Miller and L. Popa, _Data exchange: semantics and
-query answering_, Theoret. Comput. Sci. 336 (2005) 89–124, Definitions 3.1 and 3.2,
-https://www.cis.upenn.edu/~val/CIS650/DataX-tcs.pdf; Database Theory, Lecture 19: The Chase,
-TU Dresden, slide 2 (Definition 18.7),
-https://iccl.inf.tu-dresden.de/w/images/5/54/Lecture-19-chase-4.pdf; A. Deutsch, A. Nash and
-J. Remmel, _The chase revisited_, PODS 2008 (fairness). -/
+Sources: R. Fagin, Ph. G. Kolaitis, R. J. Miller and L. Popa, _Data exchange: semantics and query
+answering_, Theoret. Comput. Sci. 336 (2005) 89–124, Definitions 3.1 and 3.2,
+https://www.cis.upenn.edu/~val/CIS650/DataX-tcs.pdf; Database Theory, Lecture 19: The Chase, TU
+Dresden, slide 2 (Definition 18.7),
+https://iccl.inf.tu-dresden.de/w/images/5/54/Lecture-19-chase-4.pdf; A. Deutsch, A. Nash and J.
+Remmel, _The chase revisited_, PODS 2008, Appendix A, Definition 8(4); comparison for
+tuple-generating dependencies alone, https://dbucsd.github.io/paperpdfs/2008_14.pdf. -/
 public def_wanted chase (tgds : Set TGD) (egds : Set EGD) :
   { C : ChaseBundle tgds egds //
     (∀ (T : TGD) (σ : Match) (I : ChaseDB), C.tgdTrigger T σ I ↔
