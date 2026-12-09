@@ -1,6 +1,6 @@
 # Extremal lower bound at the Hamming sampling orders
 
-Let $W,\beta,\gamma$ be the certified entropy width, midpoint and exponent, and put $N_j=\lceil 3\cdot 2^{(1-\beta)j}\rceil$. There exist integers $m\ge4$ and $d>0$ with $dW/2>1$ such that, for the pair-layer graph $H$ of initial order $m$ and depth $d$,
+Let $W,\beta,\gamma$ be the width, midpoint and exponent of the entropy window, and put $N_j=\lceil 3\cdot 2^{(1-\beta)j}\rceil$. There exist integers $m\ge4$ and $d>0$ with $dW/2>1$ such that, for the pair-layer graph $H$ of initial order $m$ and depth $d$,
 
 $$
 \operatorname{ex}(N_j;H)\ \ge\ N_j^{\gamma}
