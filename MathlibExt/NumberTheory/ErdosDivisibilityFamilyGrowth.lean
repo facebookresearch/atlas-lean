@@ -63,7 +63,8 @@ open scoped Topology
 
 namespace MathlibExt.NumberTheory.ErdosDivisibilityFamilyGrowthWanted
 
-/-! Source record `EP-793`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-793`), CC BY 4.0. -/
 
 /-- **Sets in which no element divides the product of two others.** A finite set $A$ of natural
 numbers is good when every element of $A$ is positive and no $a \in A$ divides $bc$ for any
@@ -1487,10 +1488,10 @@ private theorem tendsto_main :
     nlinarith
 
 /--
-**Erdős Problem 793 has a positive answer.** Let $F(n)$ be the largest size of a set
+**Erdős Problem 793, as a statement.** Let $F(n)$ be the largest size of a set
 $A \subseteq \{1, \dots, n\}$ such that $a \nmid bc$ whenever $a, b, c \in A$ with $a \ne b$ and
-$a \ne c$ ($b = c$ is allowed), and let $\pi(n)$ be the number of primes at most $n$. Then there
-is a real constant $C > 0$ such that $(F(n) - \pi(n)) / (n^{2/3} / (\log n)^2) \to C$ as
+$a \ne c$ ($b = c$ is allowed), and let $\pi(n)$ be the number of primes at most $n$. Then there is
+a real constant $C > 0$ such that $(F(n) - \pi(n)) / (n^{2/3} / (\log n)^2) \to C$ as
 $n \to \infty$.
 
 Chojecki (2026, Theorem 1.1) proves this with $C = 27/2$.

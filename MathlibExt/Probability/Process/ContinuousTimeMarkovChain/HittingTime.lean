@@ -449,6 +449,21 @@ private lemma ofReal_jump (hQ : IsRateMatrix Q) {i : ι} (hq : Q i i ≠ 0) {c :
     ENNReal.ofReal_sum_of_nonneg fun j _ => mul_nonneg (hQ.ctmcJumpMatrix_nonneg i j) (hx j)]
   simp_rw [ENNReal.ofReal_mul (hQ.ctmcJumpMatrix_nonneg i _)]
 
+/-- Let `ι` be a finite type with decidable equality, `Q` a rate matrix on `ι`, and `m : ι → ℝ`
+nonnegative. If `(Q m) i = -1` for every `i ∉ S`, then every `i ∉ S` has `Q i i ≠ 0`, and `m`
+satisfies the first-step supersolution inequality `1 / q i + ∑ⱼ Π i j m j ≤ m i` for every
+`i ∉ S`, with all terms cast to `ℝ≥0∞`. -/
+private lemma supersolution_of_mulVec_eq_neg_one (hQ : IsRateMatrix Q) {S : Set ι} {m : ι → ℝ}
+    (hm0 : ∀ i, 0 ≤ m i) (hm : ∀ i ∉ S, (Q *ᵥ m) i = -1) :
+    (∀ i ∉ S, Q i i ≠ 0) ∧ ∀ i ∉ S, ENNReal.ofReal (1 / -Q i i) +
+      ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * ENNReal.ofReal (m j) ≤ ENNReal.ofReal (m i) := by
+  have hq : ∀ i ∉ S, Q i i ≠ 0 := fun i hi h0 => by
+    have := hm i hi
+    rw [mulVec_eq_zero_of_diag hQ h0] at this
+    norm_num at this
+  refine ⟨hq, fun i hi => ?_⟩
+  rw [← ofReal_jump hQ (hq i hi) zero_le_one hm0, ← (eq_jump_iff (hq i hi) m 1).2 (hm i hi)]
+
 private lemma toReal_jump (hQ : IsRateMatrix Q) (i : ι) {c : ℝ≥0∞}
     (hc : c ≠ ∞) {x : ι → ℝ≥0∞} (hx : ∀ j, x j ≠ ∞) :
     (c + ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * x j).toReal =
@@ -489,12 +504,12 @@ private lemma iSup_hitTrunc_ae (hQ : IsRateMatrix Q) (A : Set ι) (i : ι) :
 private lemma tendsto_lintegral_hitTrunc (hQ : IsRateMatrix Q) (A : Set ι) (i : ι) :
     Tendsto (fun n => ∫⁻ ω, hitTrunc Q A n i ω ∂ctmcInputMeasure hQ) atTop
       (𝓝 (∫⁻ ω, ctmcHittingTime Q i A ω ∂ctmcInputMeasure hQ)) := by
-  have hmono : Monotone fun n => ∫⁻ ω, hitTrunc Q A n i ω ∂ctmcInputMeasure hQ :=
-    fun m n h => lintegral_mono fun ω => monotone_hitTrunc A i ω h
-  convert tendsto_atTop_iSup hmono using 2
-  rw [← lintegral_iSup (fun n => measurable_hitTrunc A n i)
-    (fun m n h ω => monotone_hitTrunc A i ω h)]
-  exact (lintegral_congr_ae (iSup_hitTrunc_ae hQ A i)).symm
+  refine lintegral_tendsto_of_tendsto_of_monotone
+    (fun n => (measurable_hitTrunc A n i).aemeasurable)
+    (ae_of_all _ fun ω => monotone_hitTrunc A i ω) ?_
+  filter_upwards [iSup_hitTrunc_ae hQ A i] with ω hA
+  rw [← hA]
+  exact tendsto_atTop_iSup (monotone_hitTrunc A i ω)
 
 private lemma iSup_mul_iSup_of_monotone {f g : ℕ → ℝ≥0∞} (hf : Monotone f) (hg : Monotone g) :
     (⨆ n, f n) * (⨆ n, g n) = ⨆ n, f n * g n := by
@@ -510,17 +525,13 @@ private lemma tendsto_lintegral_hitTrunc_mul (hQ : IsRateMatrix Q) (A B : Set ι
         ∂ctmcInputMeasure hQ)) := by
   have hm : ∀ ω, Monotone fun n => hitTrunc Q A n i ω * hitTrunc Q B n i ω :=
     fun ω m n h => mul_le_mul' (monotone_hitTrunc A i ω h) (monotone_hitTrunc B i ω h)
-  have hmono : Monotone fun n =>
-      ∫⁻ ω, hitTrunc Q A n i ω * hitTrunc Q B n i ω ∂ctmcInputMeasure hQ :=
-    fun m n h => lintegral_mono fun ω => hm ω h
-  convert tendsto_atTop_iSup hmono using 2
-  have hmeas : ∀ n, Measurable fun ω => hitTrunc Q A n i ω * hitTrunc Q B n i ω :=
-    fun n => (measurable_hitTrunc A n i).mul (measurable_hitTrunc B n i)
-  rw [← lintegral_iSup hmeas (fun m n h ω => hm ω h)]
-  refine (lintegral_congr_ae ?_).symm
+  refine lintegral_tendsto_of_tendsto_of_monotone
+    (fun n => ((measurable_hitTrunc A n i).mul (measurable_hitTrunc B n i)).aemeasurable)
+    (ae_of_all _ hm) ?_
   filter_upwards [iSup_hitTrunc_ae hQ A i, iSup_hitTrunc_ae hQ B i] with ω hA hB
   rw [← hA, ← hB, iSup_mul_iSup_of_monotone (monotone_hitTrunc A i ω)
     (monotone_hitTrunc B i ω)]
+  exact tendsto_atTop_iSup (hm ω)
 
 private lemma lintegral_hitTrunc_succ (hQ : IsRateMatrix Q) {A : Set ι} {i : ι} (hi : i ∉ A)
     (hq : Q i i ≠ 0) (n : ℕ) :
@@ -636,6 +647,18 @@ theorem lintegral_ctmcHittingTime_le (hQ : IsRateMatrix Q) {A : Set ι}
     ∫⁻ ω, ctmcHittingTime Q i A ω ∂ctmcInputMeasure hQ ≤ m i :=
   le_of_tendsto' (tendsto_lintegral_hitTrunc hQ A i) fun n => lintegral_hitTrunc_le hQ hq hm n i
 
+/-- For `0 < a`, `2 / a ^ 2 = (1 / a) * (1 / a) + (1 / a) * (1 / a)`, with every term cast
+to `ℝ≥0∞` by `ENNReal.ofReal`. -/
+private lemma ofReal_two_div_sq {a : ℝ} (ha : 0 < a) :
+    ENNReal.ofReal (2 / a ^ 2) =
+      ENNReal.ofReal (1 / a) * ENNReal.ofReal (1 / a) +
+        ENNReal.ofReal (1 / a) * ENNReal.ofReal (1 / a) := by
+  rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+    (by positivity)]
+  congr 1
+  field_simp
+  ring
+
 /-- **Product moment of two hitting times, first-step equation**: from `i ∉ A ∪ B` with
 `q i ≠ 0`, `E_i (H_A H_B) = (E_i H_A + E_i H_B) / q i + ∑ⱼ Π i j E_j (H_A H_B)` in `ℝ≥0∞`. -/
 theorem lintegral_ctmcHittingTime_mul (hQ : IsRateMatrix Q) {A B : Set ι} {i : ι}
@@ -671,16 +694,7 @@ theorem lintegral_ctmcHittingTime_mul (hQ : IsRateMatrix Q) {A B : Set ι} {i : 
   rw [tendsto_nhds_unique ((tendsto_lintegral_hitTrunc_mul hQ A B i).comp
     (tendsto_add_atTop_nat 1)) hc, lintegral_ctmcHittingTime hQ hiA hq,
     lintegral_ctmcHittingTime hQ hiB hq]
-  have hq' := neg_diag_pos hQ hq
-  have h2 : ENNReal.ofReal (2 / (-Q i i) ^ 2) =
-      ENNReal.ofReal (1 / -Q i i) * ENNReal.ofReal (1 / -Q i i) +
-        ENNReal.ofReal (1 / -Q i i) * ENNReal.ofReal (1 / -Q i i) := by
-    rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-      (by positivity)]
-    congr 1
-    field_simp
-    ring
-  rw [h2]
+  rw [ofReal_two_div_sq (neg_diag_pos hQ hq)]
   ring
 
 /-- From a state of `A ∪ B`, the product moment of the hitting times of `A` and `B` is `0`. -/
@@ -713,17 +727,8 @@ theorem lintegral_ctmcHittingTime_mul_le (hQ : IsRateMatrix Q) {A B : Set ι}
     · have hiA : i ∉ A := fun h => hi (Or.inl h)
       have hiB : i ∉ B := fun h => hi (Or.inr h)
       have hq := hqA i hiA
-      have hq' := neg_diag_pos hQ hq
       rw [lintegral_hitTrunc_mul_succ hQ hi hq]
       refine le_trans ?_ (hF i hi)
-      have h2 : ENNReal.ofReal (2 / (-Q i i) ^ 2) =
-          ENNReal.ofReal (1 / -Q i i) * ENNReal.ofReal (1 / -Q i i) +
-            ENNReal.ofReal (1 / -Q i i) * ENNReal.ofReal (1 / -Q i i) := by
-        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
-          (by positivity)]
-        congr 1
-        field_simp
-        ring
       calc _ ≤ ENNReal.ofReal (2 / (-Q i i) ^ 2) +
             ENNReal.ofReal (1 / -Q i i) * ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * mA j +
             ENNReal.ofReal (1 / -Q i i) * ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * mB j +
@@ -746,7 +751,7 @@ theorem lintegral_ctmcHittingTime_mul_le (hQ : IsRateMatrix Q) {A B : Set ι}
             ENNReal.ofReal (1 / -Q i i) * (ENNReal.ofReal (1 / -Q i i) +
               ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * mB j) +
             ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * F j := by
-            rw [h2]; ring
+            rw [ofReal_two_div_sq (neg_diag_pos hQ hq)]; ring
         _ ≤ _ := by
             rw [mul_add (ENNReal.ofReal (1 / -Q i i)) (mA i) (mB i)]
             gcongr
@@ -763,14 +768,7 @@ theorem ctmcHittingTime_backward (hQ : IsRateMatrix Q) {A : Set ι} {m : ι → 
       (∀ i ∈ A, (∫⁻ ω, ctmcHittingTime Q i A ω ∂ctmcInputMeasure hQ).toReal = 0) ∧
       ∀ i ∉ A, (Q *ᵥ fun j => (∫⁻ ω, ctmcHittingTime Q j A ω ∂ctmcInputMeasure hQ).toReal) i =
         -1 := by
-  have hq : ∀ i ∉ A, Q i i ≠ 0 := fun i hi h0 => by
-    have := hm i hi
-    rw [mulVec_eq_zero_of_diag hQ h0] at this
-    norm_num at this
-  have hsup : ∀ i ∉ A, ENNReal.ofReal (1 / -Q i i) +
-      ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) * ENNReal.ofReal (m j) ≤ ENNReal.ofReal (m i) := by
-    intro i hi
-    rw [← ofReal_jump hQ (hq i hi) zero_le_one hm0, ← (eq_jump_iff (hq i hi) m 1).2 (hm i hi)]
+  obtain ⟨hq, hsup⟩ := supersolution_of_mulVec_eq_neg_one hQ hm0 hm
   have hle := fun i => lintegral_ctmcHittingTime_le hQ hq hsup i
   have hfin : ∀ j, ∫⁻ ω, ctmcHittingTime Q j A ω ∂ctmcInputMeasure hQ ≠ ∞ :=
     fun j => ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hle j)
@@ -795,22 +793,8 @@ theorem ctmcHittingTime_mul_backward (hQ : IsRateMatrix Q) {A B : Set ι} {mA mB
         ∂ctmcInputMeasure hQ).toReal) i =
         -((∫⁻ ω, ctmcHittingTime Q i A ω ∂ctmcInputMeasure hQ).toReal +
           (∫⁻ ω, ctmcHittingTime Q i B ω ∂ctmcInputMeasure hQ).toReal) := by
-  have hqA : ∀ i ∉ A, Q i i ≠ 0 := fun i hi h0 => by
-    have := hmA i hi
-    rw [mulVec_eq_zero_of_diag hQ h0] at this
-    norm_num at this
-  have hqB : ∀ i ∉ B, Q i i ≠ 0 := fun i hi h0 => by
-    have := hmB i hi
-    rw [mulVec_eq_zero_of_diag hQ h0] at this
-    norm_num at this
-  have hsupA : ∀ i ∉ A, ENNReal.ofReal (1 / -Q i i) + ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) *
-      ENNReal.ofReal (mA j) ≤ ENNReal.ofReal (mA i) := by
-    intro i hi
-    rw [← ofReal_jump hQ (hqA i hi) zero_le_one hmA0, ← (eq_jump_iff (hqA i hi) mA 1).2 (hmA i hi)]
-  have hsupB : ∀ i ∉ B, ENNReal.ofReal (1 / -Q i i) + ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) *
-      ENNReal.ofReal (mB j) ≤ ENNReal.ofReal (mB i) := by
-    intro i hi
-    rw [← ofReal_jump hQ (hqB i hi) zero_le_one hmB0, ← (eq_jump_iff (hqB i hi) mB 1).2 (hmB i hi)]
+  obtain ⟨hqA, hsupA⟩ := supersolution_of_mulVec_eq_neg_one hQ hmA0 hmA
+  obtain ⟨hqB, hsupB⟩ := supersolution_of_mulVec_eq_neg_one hQ hmB0 hmB
   have hsupF : ∀ i ∉ A ∪ B, ENNReal.ofReal (1 / -Q i i) *
       (ENNReal.ofReal (mA i) + ENNReal.ofReal (mB i)) + ∑ j, ENNReal.ofReal (ctmcJumpMatrix Q i j) *
       ENNReal.ofReal (f j) ≤ ENNReal.ofReal (f i) := by

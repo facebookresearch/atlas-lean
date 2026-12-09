@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.AnalyticCapacitySemiadditivityAMR22Problem7039Want
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 7.39 (J. Korevaar). UnsolvedMath record UM-02307039
-(`AMR-022-7039`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-7039`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Analytic capacity is `γ(K) = sup |f'(∞)|` over the functions `f` holomorphic on `ℂ \ K` with `|f| ≤
 1` and `f(z) → 0` as `z → ∞`, where `f'(∞) = lim_{z → ∞} z f(z)`, valued in `ℝ≥0∞` (the definition

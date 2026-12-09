@@ -22,6 +22,9 @@ The logarithm to base two of the number of antichains in the Boolean lattice is 
 to the size of its middle layer. The upper bound counts antichains by branching on a set
 with many strict subsets. A weighted maximal-chain count bounds the remaining family when
 every set has few strict subsets.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-497`), CC BY 4.0.
 -/
 
 @[expose] public section
