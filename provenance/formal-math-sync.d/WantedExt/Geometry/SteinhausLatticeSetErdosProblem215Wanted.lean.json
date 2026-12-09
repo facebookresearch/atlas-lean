@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/SteinhausLatticeSetErdosProblem215Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25fbf9120e14e5ed4d88055e11cdcbeea17138f87af3725080857f03b1b2c6e0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4803e5961f260f6f23fbcce3f88be7f6dd393b3a52744f7340a048275d11dc39"}
+  ]
+}
