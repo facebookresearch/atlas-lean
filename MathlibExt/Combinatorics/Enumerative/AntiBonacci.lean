@@ -518,6 +518,29 @@ end antiBonacci_mem_Icc_and_modEq
 
 open antiBonacci_mem_Icc_and_modEq
 
+/-- **Omitted positions and greedy entries for the two-summand anti-Bonacci construction.**
+There is a sequence `omitted` of zero-based positions in the intervals `[5 * q + 1, 5 * q + 5]`
+of positive integers, with `omitted q ∈ {2, 3}`. Its recurrence is
+`omitted q + q % 2 = 2 + min 2 ((q % 2 + 1) * 2 - omitted (q / 2))`, with subtraction
+truncated in `ℕ`. The two entries of the `[1, 1]` greedy block at step `t + 1` have zero-based
+entry ranks `2 * t` and `2 * t + 1`. For rank `i = 4 * q + r` with `r < 4`, the entry is
+`5 * q + r + 1` if `r < omitted q`, and `5 * q + r + 2` otherwise: skip the omitted position.
+
+This interface is derived here by specialising the existing anti-Bonacci block proof of the
+interval-and-residue result of Robbert Fokkink and Gandhar Joshi (*Anti-Recurrence Sequences*,
+Lemma 3); the specification itself is not quoted from their source. -/
+public theorem antiBonacci_two_omitted_positions :
+    ∃ omitted : ℕ → ℕ,
+      (∀ q, 2 ≤ omitted q ∧ omitted q < 4) ∧
+      (∀ q, omitted q + q % 2 = 2 + min 2 ((q % 2 + 1) * 2 - omitted (q / 2))) ∧
+      ∀ t, (antiRecurrenceState [1, 1] (t + 1)).1 =
+        (List.range' (2 * t) 2).map (fun i =>
+          5 * (i / 4) + (i % 4 + (if omitted (i / 4) ≤ i % 4 then 1 else 0)) + 1) := by
+  let hk : 1 < (2 : ℕ) := by decide
+  refine ⟨hole 2 hk, hole_bounds hk, hole_step hk, fun t => ?_⟩
+  change antiRecurrenceBlock 2 (antiRecurrenceState (List.replicate 2 1) t).2 = _
+  exact next_block hk (state_spec hk t)
+
 /-- **Intervals and residues of the anti-$k$-bonacci numbers.** Let $k > 1$, let $A_n$ be the
 anti-recurrence numbers of the linear form $(1, \dots, 1)$ of length $k$, and put
 $i = \lfloor k/2 \rfloor$ and $\kappa = k^2 + 1$. Then for every $n \ge 1$, $A_n$ lies in the
