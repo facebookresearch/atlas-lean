@@ -21,4 +21,8 @@
 - [Has Compactly Supported Law](has-compactly-supported-law.md)
 - [Unit Interval Density](unit-interval-density.md)
 - [Existence and sharp exponential convergence to a QSD of multidimensional absorbed diffusions](existence-and-sharp-exponential-convergence-to-a-qsd-of-multidimensional-absorbed-diffusions.md)
+- [Positive Box](positive-box.md)
+- [Coming Down From Infinity Hypotheses](coming-down-from-infinity-hypotheses.md)
+- [Box Exit Time](box-exit-time.md)
+- [Exponential Exit Moment](exponential-exit-moment.md)
 - [Uniqueness of the QSD when an absorbed diffusion comes down from infinity](uniqueness-of-the-qsd-when-the-diffusion-comes-down-from-infinity.md)

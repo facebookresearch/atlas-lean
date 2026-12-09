@@ -4,6 +4,9 @@ Exact counts for two kinds of recognition on nucleic acids: how often a short re
 
 - [Expected number of restriction sites in a random sequence](expected-number-of-restriction-sites-in-a-random-sequence.md)
 - [Wobble pairing at the third codon position](wobble-pairing-at-the-third-codon-position.md)
+- [Site Frequency](site-frequency.md)
+- [Wobble Third Bases](wobble-third-bases.md)
+- [Reads Codon](reads-codon.md)
 
 ## Existing foundations to reuse
 

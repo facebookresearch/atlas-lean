@@ -12,23 +12,15 @@ Under Crick's wobble rules, an anticodon whose first base is C or A reads one co
 | G | U, C |
 | I | U, C, A |
 
-**Statement.** $|R(\mathrm C)|=|R(\mathrm A)|=1$, $|R(\mathrm G)|=|R(\mathrm U)|=2$ and $|R(\mathrm I)|=3$.
-
-## Context
-
-Molecular biology of translation. The source proposes that the first two codon bases pair strictly while the third has some play, and prints Table 1 above; it states as a prediction that it is not possible to code for either C alone or A alone. It also writes that inosine seems likely to be formed enzymically from an adenine in the nascent RNA, so that A in this position may be rare or absent. The page records the rules as the source printed them. It does not claim that they describe every organism or every modified base, does not use the genetic code table, and does not name an amino acid or a tRNA.
-
-## Depends on
-
-- [Codon as a triple of nucleotides](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
-
-## Proof depends on
-
-None.
+**Statement.** $|R(\mathrm C)|=|R(\mathrm A)|=1$, $|R(\mathrm G)|=|R(\mathrm U)|=2$ and $|R(\mathrm I)|=3$; moreover, for every $a\in\Sigma\cup\{\mathrm I\}$, $R(a)\neq\{\mathrm C\}$ and $R(a)\neq\{\mathrm A\}$.
 
 ## Expansion
 
 *Source status.* Table 1 and the prediction about C alone and A alone are printed by the source; the antiparallel pairing of the first anticodon base with the third codon base is stated in the second source.
+
+Statement prerequisites:
+
+- [Codon as a triple of nucleotides](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/codon.md)
 
 ## Sources
 
