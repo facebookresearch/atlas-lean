@@ -25,3 +25,4 @@ A regular level gives curvature in terms of a defining function. The following t
 - [Counting the sheets of a surface normal map](signed-normal-fibres.md)
 - [Zeros of a constant vector projected onto a surface](projected-vector-indices.md)
 - [How many times does curvature count the normal sphere?](total-curvature-and-multiplicity.md)
+- [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
