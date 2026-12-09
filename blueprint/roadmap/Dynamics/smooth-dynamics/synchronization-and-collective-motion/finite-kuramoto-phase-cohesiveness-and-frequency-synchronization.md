@@ -1,6 +1,6 @@
 # Finite-N Kuramoto phase cohesiveness and frequency synchronization
 
-In the all-to-all finite-$N$ Kuramoto model with frequency spread $D(\omega) = \max_{i,j}|\omega_i - \omega_j|$, if $K > D(\omega)/\sin\gamma$ for some $\gamma \in (0, \pi/2)$, the phase-cohesive arc $\Delta(\gamma)$ is positively invariant and every trajectory inside converges exponentially to a phase-locked state.
+In the all-to-all finite-$N$ Kuramoto model with $N \ge 2$ and frequency spread $D(\omega) = \max_{i,j}|\omega_i - \omega_j|$, if $K > D(\omega)/\sin\gamma$ for some $\gamma \in (0, \pi/2)$, the phase-cohesive arc $\Delta(\gamma)$, the set of phases with $|\theta_i - \theta_j| \le \gamma$ for all $i, j$, is positively invariant — every solution starting in $\Delta(\gamma)$ stays in $\Delta(\gamma)$ for $t \ge 0$ — and every trajectory inside converges exponentially to a phase-locked state: there exist a common frequency $\Omega$ and offsets $\varphi$ with zero velocity mismatch for all $i$, and constants $C \ge 0$, $\lambda > 0$ such that $|\theta_i(t) - \Omega t - \varphi_i| \le C e^{-\lambda t}$ for all $t \ge 0$ and $i$, in real distance in the co-rotating frame.
 
 ## Statement
 
@@ -39,11 +39,13 @@ $$
 
 which is strictly convex transverse to $\mathbf{1}$, yielding unique phase locking and exponential convergence at rate at least $K\cos\gamma$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-N Kuramoto oscillator model](finite-kuramoto-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite-N Kuramoto oscillator model](finite-kuramoto-model.md)
 - [LaSalle's invariance principle](../lasalle-s-invariance-principle/lasalle.md)
