@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LeaderFollowerSwarm
+import Domains.Biology.PatternFormation.LeaderFollowerSwarm
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -15,7 +15,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests of the leader–follower swarm model
 
-The examples in `DomainsTest.Biology.LeaderFollowerSwarm` use
+The examples in `DomainsTest.Biology.PatternFormation.LeaderFollowerSwarm` use
 `WantedExt.Biology.LeaderFollowerSwarmWanted.leaderFollower_model_conservation`
 to propagate positive, distinct masses from an interior time to both endpoints and
 another interior time, prove strict growth of a turning response with positive
@@ -27,7 +27,7 @@ allow leaders to steer a swarm?", Bulletin of Mathematical Biology (2021), Sect.
 Eqs. (1)–(6), (9)–(10) and Table 1. https://doi.org/10.1007/s11538-021-00901-8
 -/
 
-namespace DomainsTest.Biology.LeaderFollowerSwarm
+namespace DomainsTest.Biology.PatternFormation.LeaderFollowerSwarm
 
 open WantedExt.Biology.LeaderFollowerSwarmWanted
 
@@ -79,4 +79,4 @@ example (p : Parameters) (d : Densities) (hp : Admissible p)
     simp only [Direction.opposite, Direction.sign, neg_one_mul, ← sub_eq_add_neg, sub_neg_eq_add,
       mul_div_cancel_left₀ _ hstrength.ne']
 
-end DomainsTest.Biology.LeaderFollowerSwarm
+end DomainsTest.Biology.PatternFormation.LeaderFollowerSwarm
