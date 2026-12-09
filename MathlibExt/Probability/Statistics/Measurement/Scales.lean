@@ -226,130 +226,62 @@ def groupMeanA : Finset (Fin 4) := {0, 1}
 /-- Second group `{2, 3}` for the reversal witness. -/
 def groupMeanB : Finset (Fin 4) := {2, 3}
 
+/-- On a type with decidable equality, the mean of a real-valued function `g` over
+`{a, b}` with `a ≠ b` is `(g a + g b) / 2`. -/
+private theorem expect_pair_real {ι : Type*} [DecidableEq ι] (g : ι → ℝ) {a b : ι}
+    (hab : a ≠ b) : 𝔼 i ∈ ({a, b} : Finset ι), g i = (g a + g b) / 2 := by
+  rw [Finset.expect_eq_sum_div_card, Finset.sum_pair hab, Finset.card_pair hab]
+  norm_num
+
 /-- Mean of the witness sample on group `A`. -/
 theorem groupMean_meanA : 𝔼 i ∈ groupMeanA, groupMeanX i = 3 / 2 := by
-  rw [Finset.expect_eq_sum_div_card]
-  have hsum : ∑ i ∈ groupMeanA, groupMeanX i = 3 := by
-    have h0 : groupMeanX 0 = (0 : ℝ) := by simp [groupMeanX]
-    have h1 : groupMeanX 1 = (3 : ℝ) := by simp [groupMeanX]
-    unfold groupMeanA
-    rw [Finset.sum_pair (by decide : (0 : Fin 4) ≠ 1), h0, h1]
-    norm_num
-  have hcard : (groupMeanA.card : ℝ) = 2 := by
-    unfold groupMeanA
-    rw [Finset.card_pair (by decide : (0 : Fin 4) ≠ 1)]
-    norm_num
-  rw [hsum, hcard]
+  unfold groupMeanA
+  rw [expect_pair_real groupMeanX (by decide : (0 : Fin 4) ≠ 1)]
+  simp [groupMeanX]
 
 /-- Mean of the witness sample on group `B`. -/
 theorem groupMean_meanB : 𝔼 i ∈ groupMeanB, groupMeanX i = 1 := by
-  rw [Finset.expect_eq_sum_div_card]
-  have hsum : ∑ i ∈ groupMeanB, groupMeanX i = 2 := by
-    have h2 : groupMeanX 2 = (1 : ℝ) := by simp [groupMeanX]
-    have h3 : groupMeanX 3 = (1 : ℝ) := by simp [groupMeanX]
-    unfold groupMeanB
-    rw [Finset.sum_pair (by decide : (2 : Fin 4) ≠ 3), h2, h3]
-    norm_num
-  have hcard : (groupMeanB.card : ℝ) = 2 := by
-    unfold groupMeanB
-    rw [Finset.card_pair (by decide : (2 : Fin 4) ≠ 3)]
-    norm_num
-  rw [hsum, hcard]
-  norm_num
+  unfold groupMeanB
+  rw [expect_pair_real groupMeanX (by decide : (2 : Fin 4) ≠ 3)]
+  simp [groupMeanX]
 
 /-- Mean of the recoded witness sample on group `A`. -/
 theorem groupMean_recodeMeanA :
     𝔼 i ∈ groupMeanA, groupMeanRecode (groupMeanX i) = 3 / 2 := by
-  rw [Finset.expect_eq_sum_div_card]
-  have hsum : ∑ i ∈ groupMeanA, groupMeanRecode (groupMeanX i) = 3 := by
-    have h0 : groupMeanX 0 = (0 : ℝ) := by simp [groupMeanX]
-    have h1 : groupMeanX 1 = (3 : ℝ) := by simp [groupMeanX]
-    unfold groupMeanA
-    rw [Finset.sum_pair (by decide : (0 : Fin 4) ≠ 1), h0, h1,
-      groupMeanRecode_zero, groupMeanRecode_three]
-    norm_num
-  have hcard : (groupMeanA.card : ℝ) = 2 := by
-    unfold groupMeanA
-    rw [Finset.card_pair (by decide : (0 : Fin 4) ≠ 1)]
-    norm_num
-  rw [hsum, hcard]
+  unfold groupMeanA
+  rw [expect_pair_real (fun i => groupMeanRecode (groupMeanX i))
+    (by decide : (0 : Fin 4) ≠ 1)]
+  simp [groupMeanX, groupMeanRecode_zero, groupMeanRecode_three]
 
 /-- Mean of the recoded witness sample on group `B`. -/
 theorem groupMean_recodeMeanB :
     𝔼 i ∈ groupMeanB, groupMeanRecode (groupMeanX i) = 2 := by
-  rw [Finset.expect_eq_sum_div_card]
-  have hsum : ∑ i ∈ groupMeanB, groupMeanRecode (groupMeanX i) = 4 := by
-    have h2 : groupMeanX 2 = (1 : ℝ) := by simp [groupMeanX]
-    have h3 : groupMeanX 3 = (1 : ℝ) := by simp [groupMeanX]
-    unfold groupMeanB
-    rw [Finset.sum_pair (by decide : (2 : Fin 4) ≠ 3), h2, h3,
-      groupMeanRecode_one]
-    norm_num
-  have hcard : (groupMeanB.card : ℝ) = 2 := by
-    unfold groupMeanB
-    rw [Finset.card_pair (by decide : (2 : Fin 4) ≠ 3)]
-    norm_num
-  rw [hsum, hcard]
-  norm_num
+  unfold groupMeanB
+  rw [expect_pair_real (fun i => groupMeanRecode (groupMeanX i))
+    (by decide : (2 : Fin 4) ≠ 3)]
+  simp [groupMeanX, groupMeanRecode_one]
+
+/-- Exactly subject `0` lies strictly below a subject of the witness sample
+whose value is `1`. -/
+private theorem groupMeanX_filter_lt_of_eq_one {i : Fin 4} (hi : groupMeanX i = 1) :
+    Finset.univ.filter (fun k => groupMeanX k < groupMeanX i) = {0} := by
+  rw [hi]
+  ext k
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  fin_cases k <;> simp [groupMeanX]
 
 /-- Competition ranks of the witness sample. -/
 theorem groupMean_ranks :
     sampleRank groupMeanX 0 = 1 ∧ sampleRank groupMeanX 1 = 4 ∧
     sampleRank groupMeanX 2 = 2 ∧ sampleRank groupMeanX 3 = 2 := by
-  have h0 : groupMeanX 0 = (0 : ℝ) := by simp [groupMeanX]
-  have h1 : groupMeanX 1 = (3 : ℝ) := by simp [groupMeanX]
-  have hcases : ∀ k : Fin 4, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
-    intro k
-    fin_cases k <;> decide
   have hempty : Finset.univ.filter (fun k => groupMeanX k < groupMeanX 0) = ∅ := by
-    rw [Finset.filter_eq_empty_iff]
-    intro k _ hk
-    rw [h0] at hk
-    have hnn : (0 : ℝ) ≤ groupMeanX k := by
-      rcases hcases k with rfl | rfl | rfl | rfl <;> norm_num [groupMeanX]
-    linarith
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    fin_cases k <;> simp [groupMeanX]
   have hset1 : Finset.univ.filter (fun k => groupMeanX k < groupMeanX 1) = {0, 2, 3} := by
-    rw [h1]
     ext k
-    rcases hcases k with rfl | rfl | rfl | rfl
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton]
-      exact ⟨fun _ => Or.inl trivial, fun _ => by norm_num [groupMeanX]⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton]
-      exact ⟨fun _ => Or.inr (Or.inl trivial), fun _ => by norm_num [groupMeanX]⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton]
-      exact ⟨fun _ => Or.inr (Or.inr trivial), fun _ => by norm_num [groupMeanX]⟩
-  have hset2 : Finset.univ.filter (fun k => groupMeanX k < groupMeanX 2) = {0} := by
-    have h2 : groupMeanX 2 = (1 : ℝ) := by simp [groupMeanX]
-    rw [h2]
-    ext k
-    rcases hcases k with rfl | rfl | rfl | rfl
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun _ => trivial, fun _ => by norm_num [groupMeanX]⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
-  have hset3 : Finset.univ.filter (fun k => groupMeanX k < groupMeanX 3) = {0} := by
-    have h3 : groupMeanX 3 = (1 : ℝ) := by simp [groupMeanX]
-    rw [h3]
-    ext k
-    rcases hcases k with rfl | rfl | rfl | rfl
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun _ => trivial, fun _ => by norm_num [groupMeanX]⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      exact ⟨fun h => by simp [groupMeanX] at h, fun h => absurd h (by decide)⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    fin_cases k <;> simp [groupMeanX]
   have r0 : sampleRank groupMeanX 0 = 1 := by
     unfold sampleRank
     rw [hempty, Finset.card_empty, add_zero]
@@ -359,11 +291,11 @@ theorem groupMean_ranks :
     decide
   have r2 : sampleRank groupMeanX 2 = 2 := by
     unfold sampleRank
-    rw [hset2]
+    rw [groupMeanX_filter_lt_of_eq_one (by simp [groupMeanX])]
     decide
   have r3 : sampleRank groupMeanX 3 = 2 := by
     unfold sampleRank
-    rw [hset3]
+    rw [groupMeanX_filter_lt_of_eq_one (by simp [groupMeanX])]
     decide
   exact ⟨r0, r1, r2, r3⟩
 
