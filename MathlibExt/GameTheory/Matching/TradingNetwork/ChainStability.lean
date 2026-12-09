@@ -446,6 +446,225 @@ private theorem exists_isGreatest_lowerBounds (S : Set (PreNetwork X))
 
 end Lattice
 
+/-! ### The reversed network -/
+
+section Reverse
+
+variable (N) in
+/- The network with the seller and the buyer of every contract exchanged. -/
+def reverse : AcyclicTradingNetwork I X where
+  seller := N.buyer
+  buyer := N.seller
+  seller_ne_buyer x := (N.seller_ne_buyer x).symm
+  acyclic i h := by
+    have key : ∀ a b, Relation.TransGen (fun a b ↦ ∃ x, N.buyer x = a ∧ N.seller x = b) a b →
+        Relation.TransGen (fun a b ↦ ∃ x, N.seller x = a ∧ N.buyer x = b) b a := by
+      intro a b hab
+      induction hab with
+      | single h =>
+        obtain ⟨x, h1, h2⟩ := h
+        exact .single ⟨x, h2, h1⟩
+      | tail _ h ih =>
+        obtain ⟨x, h1, h2⟩ := h
+        exact .head ⟨x, h2, h1⟩ ih
+    exact N.acyclic i (key i i h)
+  pref := N.pref
+  pref_nodup := N.pref_nodup
+  mem_pref i Y := by
+    rw [N.mem_pref]
+    simp only [or_comm]
+  fullSubstitutability i Yb Ybt Ys Yst h1 h2 h3 h4 := by
+    obtain ⟨c1, c2, c3, c4⟩ := N.fullSubstitutability i Ys Yst Yb Ybt h3 h4 h1 h2
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simpa only [union_comm] using c2
+    · simpa only [union_comm] using c1
+    · simpa only [union_comm] using c4
+    · simpa only [union_comm] using c3
+
+@[simp] theorem reverse_seller : N.reverse.seller = N.buyer := rfl
+
+@[simp] theorem reverse_buyer : N.reverse.buyer = N.seller := rfl
+
+@[simp] theorem reverse_choice : N.reverse.choice = N.choice := rfl
+
+theorem reverse_reverse : N.reverse.reverse = N := rfl
+
+@[simp] theorem reverse_contracts (i : I) : N.reverse.contracts i = N.contracts i := by
+  ext x
+  simp only [mem_contracts, reverse_seller, reverse_buyer, or_comm]
+
+/- Exchanging the two kinds of arrows of a pre-network. -/
+def swap (p : PreNetwork X) : PreNetwork X := (ofDual p.2, toDual p.1)
+
+theorem reverse_offersTo (p : PreNetwork X) (i : I) :
+    N.reverse.offersTo (swap p) i = N.offersTo p i := by
+  ext x
+  simp only [mem_offersTo, swap, reverse_seller, reverse_buyer, ofDual_toDual]
+  tauto
+
+theorem reverse_step (p : PreNetwork X) : N.reverse.step (swap p) = swap (N.step p) := by
+  refine Prod.ext ?_ ?_
+  · ext x
+    change x ∈ (N.reverse.step (swap p)).1 ↔ x ∈ ofDual (N.step p).2
+    rw [mem_step_fst, mem_step_snd, reverse_offersTo, reverse_seller, reverse_choice]
+  · ext x
+    change x ∈ ofDual (N.reverse.step (swap p)).2 ↔ x ∈ (N.step p).1
+    rw [mem_step_snd, mem_step_fst, reverse_offersTo, reverse_buyer, reverse_choice]
+
+omit [Fintype X] in
+theorem network_swap (p : PreNetwork X) : network (swap p) = network p := by
+  simp [network, swap, inter_comm]
+
+theorem isChainStable_reverse_of {A : Finset X} (hA : N.IsChainStable A) :
+    N.reverse.IsChainStable A := by
+  refine ⟨fun i ↦ ?_, fun m c hblock ↦ ?_⟩
+  · rw [reverse_contracts, reverse_choice]
+    exact hA.1 i
+  obtain ⟨hm, hc, hcA, hK⟩ := hblock
+  have himage : (range m).image (fun k ↦ c (m - 1 - k)) = (range m).image c := by
+    ext x
+    simp only [mem_image, mem_range]
+    constructor
+    · rintro ⟨k, hk, rfl⟩
+      exact ⟨m - 1 - k, by omega, rfl⟩
+    · rintro ⟨k, hk, rfl⟩
+      exact ⟨m - 1 - k, by omega, by rw [show m - 1 - (m - 1 - k) = k by omega]⟩
+  refine hA.2 m (fun k ↦ c (m - 1 - k)) ⟨hm, fun k hk ↦ ?_, fun k hk ↦ hcA _ (by omega),
+    fun i ↦ ?_⟩
+  · have := hc (m - 1 - (k + 1)) (by omega)
+    rw [show m - 1 - (k + 1) + 1 = m - 1 - k by omega] at this
+    exact this.symm
+  · rw [himage]
+    simpa only [reverse_contracts, reverse_choice] using hK i
+
+theorem isChainStable_reverse {A : Finset X} : N.reverse.IsChainStable A ↔ N.IsChainStable A :=
+  ⟨fun h ↦ by simpa only [reverse_reverse] using isChainStable_reverse_of h,
+    isChainStable_reverse_of⟩
+
+end Reverse
+
+/-! ### Ostrovsky's Lemma 1: every chain-stable network comes from a fixed point -/
+
+section Converse
+
+variable {A : Finset X}
+
+variable (N) in
+/- Ostrovsky's iterates `T^k (G(A))`, starting from both arrows of every contract in `A`. -/
+def iter (A : Finset X) (k : ℕ) : PreNetwork X := N.step^[k] (A, toDual A)
+
+theorem iter_zero : N.iter A 0 = (A, toDual A) := rfl
+
+theorem iter_succ (k : ℕ) : N.iter A (k + 1) = N.step (N.iter A k) :=
+  Function.iterate_succ_apply' _ _ _
+
+theorem reverse_iter (k : ℕ) : N.reverse.iter A k = swap (N.iter A k) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [iter_succ, iter_succ, ih, reverse_step]
+
+theorem offersTo_iter_zero (o : I) : N.offersTo (N.iter A 0) o = A ∩ N.contracts o := by
+  rw [iter_zero, offersTo_eq, contracts_eq_buys_union_sells, inter_union_distrib_left]
+  rfl
+
+-- One step of growing a blocking chain downstream (Ostrovsky's proof of Lemma 1): an agent `o`
+-- that buys `y` and keeps the arrow from itself, but does not choose `y` from its contracts in
+-- `A` together with `y`, sells a contract `z ∉ A` with an arrow to `o`, and chooses both.
+private theorem grow_step {q : PreNetwork X} {o : I} {y : X}
+    (hAq1 : A ⊆ q.1) (hAq2 : A ⊆ ofDual q.2)
+    (hq : ∀ z, N.seller z = o → z ∈ N.choice o (A ∩ N.contracts o ∪ {z}) → z ∈ ofDual q.2 →
+      z ∈ A)
+    (hyb : N.buyer y = o) (hy : y ∈ N.choice o (N.offersTo q o ∪ {y}))
+    (hstop : y ∉ N.choice o (A ∩ N.contracts o ∪ {y})) :
+    ∃ z, z ∈ ofDual q.2 ∧ N.seller z = o ∧ z ∉ A ∧
+      {y, z} ⊆ N.choice o (A ∩ N.contracts o ∪ {y, z}) := by
+  set U := q.1 ∩ N.buys o
+  set D := ofDual q.2 ∩ N.sells o
+  set Ab := A ∩ N.buys o
+  set As := A ∩ N.sells o
+  have hyB : y ∈ N.buys o := mem_buys.2 hyb
+  have hAo : A ∩ N.contracts o = Ab ∪ As := by
+    rw [contracts_eq_buys_union_sells, inter_union_distrib_left]
+  have hAsD : As ⊆ D := inter_subset_inter_right hAq2
+  have hAbU : Ab ⊆ U := inter_subset_inter_right hAq1
+  -- Same-side substitutes: `y` is still chosen when the other purchases shrink to those in `A`.
+  have h2 : y ∈ N.choice o (Ab ∪ {y} ∪ D) := by
+    have hfs := N.fullSubstitutability' o (Yb := Ab ∪ {y}) (Ybt := U ∪ {y}) (Ys := D) (Yst := D)
+      (union_subset_union hAbU subset_rfl)
+      (union_subset inter_subset_right (singleton_subset_iff.2 hyB)) subset_rfl
+      inter_subset_right
+    have hmenu : N.offersTo q o ∪ {y} = U ∪ {y} ∪ D := by
+      rw [offersTo_eq]
+      ext w
+      simp only [mem_union, mem_singleton, U, D]
+      tauto
+    rw [hmenu] at hy
+    exact (mem_inter.1 (hfs.1 (mem_inter.2 ⟨mem_inter.2 ⟨hy, hyB⟩, by simp⟩))).1
+  -- Some sale `z` with an arrow to `o` but not in `A` is chosen alongside `y`.
+  obtain ⟨z, hzD, hzA, hz⟩ :
+      ∃ z ∈ D, z ∉ A ∧ z ∈ N.choice o (A ∩ N.contracts o ∪ {y, z}) := by
+    by_contra hnone
+    push Not at hnone
+    have hrej : ∀ z ∈ D, z ∉ A → z ∉ N.choice o (Ab ∪ {y} ∪ D) := by
+      intro z hzD hzA hzc
+      have hzS : z ∈ N.sells o := (mem_inter.1 hzD).2
+      have hfs := N.fullSubstitutability' o (Yb := Ab ∪ {y}) (Ybt := Ab ∪ {y})
+        (Ys := As ∪ {z}) (Yst := D) subset_rfl
+        (union_subset inter_subset_right (singleton_subset_iff.2 hyB))
+        (union_subset hAsD (singleton_subset_iff.2 hzD)) inter_subset_right
+      have := (mem_inter.1 (hfs.2.1 (mem_inter.2 ⟨mem_inter.2 ⟨hzc, hzS⟩, by simp⟩))).1
+      have hmenu : Ab ∪ {y} ∪ (As ∪ {z}) = A ∩ N.contracts o ∪ {y, z} := by
+        rw [hAo]
+        ext w
+        simp only [mem_union, mem_singleton, mem_insert]
+        tauto
+      rw [hmenu] at this
+      exact hnone z hzD hzA this
+    have hsub : N.choice o (Ab ∪ {y} ∪ D) ⊆ A ∩ N.contracts o ∪ {y} := by
+      intro w hw
+      have hw' := N.choice_subset o _ hw
+      rw [hAo]
+      simp only [mem_union, mem_singleton] at hw' ⊢
+      rcases hw' with (hwAb | rfl) | hwD
+      · exact Or.inl (Or.inl hwAb)
+      · exact Or.inr rfl
+      · by_cases hwA : w ∈ A
+        · exact Or.inl (Or.inr (mem_inter.2 ⟨hwA, (mem_inter.1 hwD).2⟩))
+        · exact absurd hw (hrej w hwD hwA)
+    have hle : A ∩ N.contracts o ∪ {y} ⊆ Ab ∪ {y} ∪ D := by
+      rw [hAo]
+      intro w
+      simp only [mem_union, mem_singleton]
+      rintro ((h | h) | h)
+      · exact Or.inl (Or.inl h)
+      · exact Or.inr (hAsD h)
+      · exact Or.inl (Or.inr h)
+    rw [← N.choice_irc o hsub hle] at h2
+    exact hstop h2
+  -- And `y` is chosen alongside `z`, or `z` would have both arrows.
+  have hzS : N.seller z = o := mem_sells.1 (mem_inter.1 hzD).2
+  have hyc : y ∈ N.choice o (A ∩ N.contracts o ∪ {y, z}) := by
+    by_contra hyc
+    have hsub : N.choice o (A ∩ N.contracts o ∪ {y, z}) ⊆ A ∩ N.contracts o ∪ {z} := by
+      intro w hw
+      have hw' := N.choice_subset o _ hw
+      simp only [mem_union, mem_insert, mem_singleton] at hw' ⊢
+      rcases hw' with h | rfl | rfl
+      · exact Or.inl h
+      · exact absurd hw hyc
+      · exact Or.inr rfl
+    have hle : A ∩ N.contracts o ∪ {z} ⊆ A ∩ N.contracts o ∪ {y, z} := by
+      intro w
+      simp only [mem_union, mem_insert, mem_singleton]
+      tauto
+    have hz' : z ∈ N.choice o (A ∩ N.contracts o ∪ {z}) := by
+      rw [N.choice_irc o hsub hle]
+      exact hz
+    exact hzA (hq z hzS hz' (mem_inter.1 hzD).1)
+  exact ⟨z, (mem_inter.1 hzD).1, hzS, hzA, insert_subset hyc (singleton_subset_iff.2 hz)⟩
+
+end Converse
+
 end AcyclicTradingNetwork
 
 end MathlibExt.GameTheory.Matching.TradingNetwork
