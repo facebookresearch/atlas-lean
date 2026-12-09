@@ -21,17 +21,18 @@ open scoped Affine
 
 namespace Affine.Triangle
 
-/-- **The Gergonne point.** For a nondegenerate triangle in a two-dimensional real Euclidean
-affine space, the three lines joining each vertex to the opposite incircle touchpoint have a
-common point in the strict interior of the triangle. The vertices are `t.points i`, and the
-empty sign set in `t.touchpoint ∅ i` selects the incircle touchpoint on the side opposite
-vertex `i`. The interior is the simplex interior `t.interior`.
+/-- **The incircle contact cevians meet at the Gergonne point inside the triangle.**
+For a nondegenerate triangle in a two-dimensional real Euclidean affine space, the three lines
+from its vertices to the points where the incircle touches the opposite sides have a common
+point in the strict interior of the triangle.
 
-Sources: Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 7.4.1, p. 60,
-<https://kskedlaya.org/geometryunbound/gu-060118.pdf>;
-Roger A. Johnson, *Modern Geometry* (1929), §291 a, p. 184,
-<https://archive.org/details/bwb_P9-AFM-481>;
-Paul Yiu, *Introduction to the Geometry of the Triangle*, version 13.0411, April 2013,
+Source: Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 7.4.1, p. 60,
+<https://kskedlaya.org/geometryunbound/gu-060118.pdf>.
+
+Source: Roger A. Johnson, *Modern Geometry* (1929), §291 a, p. 184,
+<https://archive.org/details/bwb_P9-AFM-481>.
+
+Source: Paul Yiu, *Introduction to the Geometry of the Triangle*, version 13.0411, April 2013,
 §3.2.2, pp. 29–30,
 <https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf>.
 -/
