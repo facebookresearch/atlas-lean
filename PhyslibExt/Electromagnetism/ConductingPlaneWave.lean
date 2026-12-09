@@ -186,6 +186,28 @@ lemma propagationConstant_eq (epsilon mu omega sigma : ℝ) :
         Complex.I * (phaseConstant epsilon mu omega sigma : ℂ) := by
   rfl
 
+/-- For `epsilon, mu > 0`, the squared attenuation constant is
+`omega ^ 2 * (mu * epsilon / 2) * (√(1 + (sigma / (omega * epsilon)) ^ 2) - 1)`. -/
+private lemma attenuationConstant_sq (epsilon mu omega sigma : ℝ)
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) :
+    attenuationConstant epsilon mu omega sigma ^ 2 =
+      omega ^ 2 * (mu * epsilon / 2) * (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) := by
+  have hr_ge_one : 1 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) := by
+    rw [Real.one_le_sqrt]
+    have h := sq_nonneg (sigma / (omega * epsilon))
+    linarith
+  unfold attenuationConstant
+  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by linarith)]
+
+/-- For `epsilon, mu > 0`, the squared phase constant is
+`omega ^ 2 * (mu * epsilon / 2) * (√(1 + (sigma / (omega * epsilon)) ^ 2) + 1)`. -/
+private lemma phaseConstant_sq (epsilon mu omega sigma : ℝ)
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) :
+    phaseConstant epsilon mu omega sigma ^ 2 =
+      omega ^ 2 * (mu * epsilon / 2) * (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) := by
+  unfold phaseConstant
+  rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+
 /-- Headline verification: for `epsilon, mu, omega > 0` and `sigma ≥ 0`, the forward root satisfies
 the squared propagation equation for the stated sign convention. -/
 theorem propagationConstant_sq (epsilon mu omega sigma : ℝ)
@@ -197,110 +219,24 @@ theorem propagationConstant_sq (epsilon mu omega sigma : ℝ)
   have h_diff : (attenuationConstant epsilon mu omega sigma) ^ 2 -
       (phaseConstant epsilon mu omega sigma) ^ 2 =
       -(omega ^ 2 * mu * epsilon) := by
-    unfold attenuationConstant phaseConstant
-    have hm_nonneg : 0 ≤ mu * epsilon / 2 := by positivity
-    have hr_ge_one : 1 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) := by
-      rw [Real.one_le_sqrt]
-      have h := sq_nonneg (sigma / (omega * epsilon))
-      linarith
-    have hr_sub_nonneg : 0 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1 := by
-      linarith
-    have hsq_m : (Real.sqrt (mu * epsilon / 2)) ^ 2 = mu * epsilon / 2 :=
-      Real.sq_sqrt hm_nonneg
-    have hsq_sub : (Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) ^ 2 =
-        Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1 :=
-      Real.sq_sqrt hr_sub_nonneg
-    have hr_add_nonneg : 0 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1 := by
-      have h := Real.sqrt_nonneg (1 + (sigma / (omega * epsilon)) ^ 2)
-      linarith
-    have hsq_add : (Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) ^ 2 =
-        Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1 :=
-      Real.sq_sqrt hr_add_nonneg
-    have hα : (omega * Real.sqrt (mu * epsilon / 2) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) ^ 2 =
-        omega ^ 2 * (mu * epsilon / 2) *
-          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) := by
-      rw [mul_pow, mul_pow, hsq_m, hsq_sub]
-    have hβ : (omega * Real.sqrt (mu * epsilon / 2) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) ^ 2 =
-        omega ^ 2 * (mu * epsilon / 2) *
-          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) := by
-      rw [mul_pow, mul_pow, hsq_m, hsq_add]
-    rw [hα, hβ]
+    rw [attenuationConstant_sq epsilon mu omega sigma hepsilon hmu,
+      phaseConstant_sq epsilon mu omega sigma hepsilon hmu]
     ring
   have h_prod : 2 * (attenuationConstant epsilon mu omega sigma) *
       (phaseConstant epsilon mu omega sigma) =
       omega * mu * sigma := by
-    unfold attenuationConstant phaseConstant
-    have hm_nonneg : 0 ≤ mu * epsilon / 2 := by positivity
-    have h_inner_nonneg : 0 ≤ (1 : ℝ) + (sigma / (omega * epsilon)) ^ 2 := by
-      have h := sq_nonneg (sigma / (omega * epsilon))
-      linarith
+    have hα := attenuationConstant_nonneg epsilon mu omega sigma hepsilon hmu homega hsigma
+    have hβ := (phaseConstant_pos epsilon mu omega sigma hepsilon hmu homega hsigma).le
     have hr_sq : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2)) ^ 2 =
         1 + (sigma / (omega * epsilon)) ^ 2 :=
-      Real.sq_sqrt h_inner_nonneg
-    have hr_ge_one : 1 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) := by
-      rw [Real.one_le_sqrt]
-      have h := sq_nonneg (sigma / (omega * epsilon))
-      linarith
-    have hr_sub_nonneg : 0 ≤ Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1 := by
-      linarith
-    have hs_nonneg : 0 ≤ sigma / (omega * epsilon) := by positivity
-    have hsq_m : (Real.sqrt (mu * epsilon / 2)) ^ 2 = mu * epsilon / 2 :=
-      Real.sq_sqrt hm_nonneg
-    have h_sqrt_mul : Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) =
-        Real.sqrt ((Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) := by
-      rw [Real.sqrt_mul hr_sub_nonneg]
-    have h_mul_eq : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-        (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) =
-        (sigma / (omega * epsilon)) ^ 2 := by
-      have h : (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1) =
-          (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2)) ^ 2 - 1 := by ring
-      rw [h, hr_sq]
-      ring
-    have h_sqrt_eq : Real.sqrt ((Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-        (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) =
-        sigma / (omega * epsilon) := by
-      rw [h_mul_eq, Real.sqrt_sq_eq_abs, abs_of_nonneg hs_nonneg]
-    have hωε_ne : omega * epsilon ≠ 0 := ne_of_gt (mul_pos homega hepsilon)
-    have hB : (omega * Real.sqrt (mu * epsilon / 2)) ^ 2 =
-        omega ^ 2 * (mu * epsilon / 2) := by
-      rw [mul_pow, hsq_m]
-    have hprod : (omega * Real.sqrt (mu * epsilon / 2) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
-        (omega * Real.sqrt (mu * epsilon / 2) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) =
-        (omega ^ 2 * (mu * epsilon / 2)) * (sigma / (omega * epsilon)) := by
-      calc (omega * Real.sqrt (mu * epsilon / 2) *
-          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
-          (omega * Real.sqrt (mu * epsilon / 2) *
-          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1))
-          = ((omega * Real.sqrt (mu * epsilon / 2)) *
-            (omega * Real.sqrt (mu * epsilon / 2))) *
-            (Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-            Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)) := by ring
-        _ = ((omega * Real.sqrt (mu * epsilon / 2)) ^ 2) *
-            (Real.sqrt ((Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1) *
-            (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1))) := by
-            rw [h_sqrt_mul]
-            ring
-        _ = (omega ^ 2 * (mu * epsilon / 2)) * (sigma / (omega * epsilon)) := by
-            rw [hB, h_sqrt_eq]
-    calc 2 * (omega * Real.sqrt (mu * epsilon / 2) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
-        (omega * Real.sqrt (mu * epsilon / 2) *
-        Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1))
-        = 2 * (((omega * Real.sqrt (mu * epsilon / 2) *
-          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) - 1)) *
-          (omega * Real.sqrt (mu * epsilon / 2) *
-          Real.sqrt (Real.sqrt (1 + (sigma / (omega * epsilon)) ^ 2) + 1)))) := by ring
-      _ = 2 * ((omega ^ 2 * (mu * epsilon / 2)) * (sigma / (omega * epsilon))) := by
-          rw [hprod]
-      _ = omega * mu * sigma := by
-          field_simp
+      Real.sq_sqrt (by positivity)
+    -- both sides are nonnegative, so it suffices to compare their squares
+    rw [← pow_left_inj₀ (by positivity) (by positivity) two_ne_zero, mul_pow, mul_pow,
+      attenuationConstant_sq epsilon mu omega sigma hepsilon hmu,
+      phaseConstant_sq epsilon mu omega sigma hepsilon hmu]
+    linear_combination (norm := skip) (omega ^ 2 * mu * epsilon) ^ 2 * hr_sq
+    field_simp
+    ring
   have hz_re : (propagationConstant epsilon mu omega sigma).re =
       attenuationConstant epsilon mu omega sigma := by
     unfold propagationConstant

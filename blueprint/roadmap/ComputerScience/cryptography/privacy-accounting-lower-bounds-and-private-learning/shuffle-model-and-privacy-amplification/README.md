@@ -1,5 +1,9 @@
 # Shuffle Model and Privacy Amplification
 
+- [Locally Differentially Private](locally-differentially-private.md)
+- [Local Model](local-model.md)
+- [Shuffle Messages](shuffle-messages.md)
+- [Local randomizers and the shuffle model](shuffle-model-2.md)
 - [Local randomizers and the shuffle model](shuffle-model.md)
 - [Every local randomizer is a mixture of a common component and two clones](local-randomizer-mixture-decomposition.md)
 - [Shuffled protocols attain central accuracy for sums but not, with one message per user, for selection](shuffle-model-summation-and-selection.md)

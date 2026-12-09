@@ -197,6 +197,16 @@ lemma measurable_lastHist (a : ℕ) : Measurable (lastHist (S := S) a) := by
   apply Measurable.of_eval; intro i
   exact measurable_pi_apply (⟨a, Finset.mem_Iic.mpr le_rfl⟩ : ↥(Finset.Iic a))
 
+/-- Let `f : β → δ` and `g : α → γ` be measurable, let `η` be a kernel from `α` to `β` and `ξ`
+a kernel from `γ` to `δ`. Then the kernel identity `η.map f = ξ ∘ₖ deterministic g` holds if and
+only if `(η z).map f = ξ (g z)` for every `z : α`. -/
+private lemma map_eq_comp_deterministic_iff {α β γ δ : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSpace δ] {f : β → δ} {g : α → γ}
+    (hf : Measurable f) (hg : Measurable g) {η : Kernel α β} {ξ : Kernel γ δ} :
+    η.map f = ξ ∘ₖ Kernel.deterministic g hg ↔ ∀ z, (η z).map f = ξ (g z) := by
+  simp only [Kernel.ext_iff, Kernel.map_apply _ hf, Kernel.comp_deterministic_eq_comap,
+    Kernel.comap_apply]
+
 /-- **One-step shift of the partial trajectory kernel.** Let $\kappa$ be a Markov kernel on $S$
 and $a, b \in \mathbb{N}$. For a history $z = (z_0, \dots, z_{a+b})$ of states in $S$, extend
 $z$ by one step, drawing $z_{a+b+1}$ from $\kappa(z_{a+b}, \cdot)$, and then keep the entries
@@ -207,18 +217,9 @@ identity of kernels in $z$. -/
 theorem partialTraj_succ_map_drop_kernel {a b : ℕ} :
     (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) (a + b) (a + b + 1)).map (dropHist a (b + 1))
       = partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) b (b + 1) ∘ₖ
-          Kernel.deterministic (dropHist (S := S) a b) (measurable_dropHist a b) := by
-  apply Kernel.ext
-  intro z
-  have hL : ((partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) (a + b) (a + b + 1)).map (dropHist a (b + 1))) z
-      = (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) (a + b) (a + b + 1) z).map (dropHist a (b + 1)) :=
-    Kernel.map_apply _ (measurable_dropHist a (b + 1)) z
-  have hR : (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) b (b + 1) ∘ₖ
-      Kernel.deterministic (dropHist (S := S) a b) (measurable_dropHist a b)) z
-      = partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) b (b + 1) (dropHist a b z) := by
-    rw [Kernel.comp_deterministic_eq_comap, Kernel.comap_apply]
-  rw [hL, hR]
-  exact partialTraj_succ_map_drop κ z
+          Kernel.deterministic (dropHist (S := S) a b) (measurable_dropHist a b) :=
+  (map_eq_comp_deterministic_iff (measurable_dropHist a (b + 1)) (measurable_dropHist a b)).2
+    fun z => partialTraj_succ_map_drop κ z
 
 /-- **Shifted finite-dimensional distributions.** Let $\kappa$ be a Markov kernel on $S$ and
 $a, b \in \mathbb{N}$. For a history $x = (x_0, \dots, x_a)$ of states in $S$, let $Q_x$ be the
@@ -235,16 +236,8 @@ theorem partialTraj_map_drop {a b : ℕ} :
           Kernel.deterministic (lastHist (S := S) a) (measurable_lastHist a) := by
   induction b with
   | zero =>
-    apply Kernel.ext
-    intro z
-    have hL : ((partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) a (a + 0)).map (dropHist a 0)) z
-        = (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) a (a + 0) z).map (dropHist a 0) :=
-      Kernel.map_apply _ (measurable_dropHist a 0) z
-    have hR : (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 0 ∘ₖ
-        Kernel.deterministic (lastHist (S := S) a) (measurable_lastHist a)) z
-        = partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 0 (lastHist a z) := by
-      rw [Kernel.comp_deterministic_eq_comap, Kernel.comap_apply]
-    rw [hL, hR]
+    refine (map_eq_comp_deterministic_iff (measurable_dropHist a 0) (measurable_lastHist a)).2
+      fun z => ?_
     simp only [Nat.add_zero, partialTraj_self, Kernel.id_apply]
     rw [Measure.map_dirac' (measurable_dropHist a 0)]
     congr 1
@@ -308,16 +301,9 @@ theorem traj_map_shiftPath_eq {n : ℕ} (x₀ : Π _i : ↥(Finset.Iic n), S) :
     rw [isProjectiveLimit_nat_iff hfam]
     intro b
     have hFDDx : (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) n (n + b) x₀).map (dropHist n b)
-        = partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 b (lastHist n x₀) := by
-      have h := partialTraj_map_drop (κ) (a := n) (b := b)
-      have h1 : ((partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) n (n + b)).map (dropHist n b)) x₀
-          = (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) n (n + b) x₀).map (dropHist n b) :=
-        Kernel.map_apply _ (measurable_dropHist n b) x₀
-      have h2 : (partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 b ∘ₖ
-          Kernel.deterministic (lastHist (S := S) n) (measurable_lastHist n)) x₀
-          = partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 b (lastHist n x₀) := by
-        rw [Kernel.comp_deterministic_eq_comap, Kernel.comap_apply]
-      rw [← h1, h, h2]
+        = partialTraj (X := fun _ : ℕ => S) (markovLiftKernel κ) 0 b (lastHist n x₀) :=
+      (map_eq_comp_deterministic_iff (measurable_dropHist n b) (measurable_lastHist n)).1
+        (partialTraj_map_drop κ) x₀
     calc ((Kernel.traj (X := fun _ : ℕ => S) (markovLiftKernel κ) n x₀).map (shiftPath n)).map
             (Preorder.frestrictLe (π := fun _ : ℕ => S) b)
         = (Kernel.traj (X := fun _ : ℕ => S) (markovLiftKernel κ) n x₀).map
