@@ -52,6 +52,13 @@ open Set Filter Topology
 
 variable {w ψ P E σ τ : ℝ → ℝ} {κ b : ℝ}
 
+/-- If `f (0) = 0` and `f` has right derivative `L` at `0`, then `f (s) / s → L` as `s → 0⁺`. -/
+private lemma tendsto_div_nhdsGT_zero_of_hasDerivWithinAt {f : ℝ → ℝ} {L : ℝ}
+    (hf : HasDerivWithinAt f L (Ici 0) 0) (hf0 : f 0 = 0) :
+    Tendsto (fun s ↦ f s / s) (𝓝[>] 0) (𝓝 L) :=
+  ((hasDerivWithinAt_iff_tendsto_slope' (lt_irrefl 0)).mp hf.Ioi_of_Ici).congr fun s ↦ by
+    simp [slope_def_field, hf0]
+
 /-- **Second-order behaviour at `0`.** Let `0 < b`, let `w' = 2 ψ` on `(0, b)` with `w` continuous
 from the right at `0`, let `ψ` have right derivative `P (0)` at `0` and `σ` right derivative `1` at
 `0`, with `w (0) = ψ (0) = σ (0) = 0`. Then `w (s) / σ (s) ^ 2 → P (0)` as `s → 0⁺`. -/
@@ -61,12 +68,7 @@ theorem tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt (hb : 0 < b)
     (hw0 : w 0 = 0) (hψ0 : ψ 0 = 0) (hσ0 : σ 0 = 0) :
     Tendsto (fun s ↦ w s / σ s ^ 2) (𝓝[>] 0) (𝓝 (P 0)) := by
   -- `w (s) / s ^ 2 → P 0` by l'Hôpital's rule
-  have hψs : Tendsto (fun s ↦ ψ s / s) (𝓝[>] 0) (𝓝 (P 0)) := by
-    have h := hasDerivWithinAt_iff_tendsto_slope.mp hψ₀
-    rw [Ici_sdiff_left] at h
-    refine h.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
-    simp [slope_def_field, hψ0]
+  have hψs := tendsto_div_nhdsGT_zero_of_hasDerivWithinAt hψ₀ hψ0
   have hw0' : Tendsto w (𝓝[>] 0) (𝓝 0) := by
     have := (hw₀.mono Ioi_subset_Ici_self).tendsto
     rwa [hw0] at this
@@ -80,12 +82,7 @@ theorem tendsto_div_sq_nhdsGT_zero_of_hasDerivWithinAt (hb : 0 < b)
     filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
     field_simp
   -- `σ (s) / s → 1`
-  have hσs : Tendsto (fun s ↦ σ s / s) (𝓝[>] 0) (𝓝 1) := by
-    have h := hasDerivWithinAt_iff_tendsto_slope.mp hσ₀
-    rw [Ici_sdiff_left] at h
-    refine h.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
-    simp [slope_def_field, hσ0]
+  have hσs := tendsto_div_nhdsGT_zero_of_hasDerivWithinAt hσ₀ hσ0
   have h := hws.div (hσs.pow 2) (by norm_num)
   rw [one_pow, div_one] at h
   refine h.congr' ?_
@@ -102,6 +99,14 @@ private lemma hasDerivAt_div_sq {s : ℝ} (hw : HasDerivAt w (2 * ψ s) s)
   simp only [Pi.pow_apply]
   field_simp
   ring
+
+/-- A function with derivative `f' (s) ≥ 0` at every point `s ∈ (a, b)` is monotone on `(a, b)`. -/
+private lemma monotoneOn_Ioo_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} {a b : ℝ}
+    (hf : ∀ s ∈ Ioo a b, HasDerivAt f (f' s) s) (hf' : ∀ s ∈ Ioo a b, 0 ≤ f' s) :
+    MonotoneOn f (Ioo a b) :=
+  monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioo a b) (f' := f')
+    (fun s hs ↦ (hf s hs).continuousAt.continuousWithinAt)
+    (by simpa using fun s hs ↦ (hf s hs).hasDerivWithinAt) (by simpa using hf')
 
 /-- **Monotone ratio under an energy inequality.** Let `w' = 2 ψ`, `ψ' = P`, `σ' = τ` and
 `τ' = -κ σ` on `(0, b)`, with `w` and `τ` continuous from the right at `0`, `w (0) = 0`, `σ > 0`
@@ -128,31 +133,25 @@ theorem monotoneOn_div_sq_of_energy_inequality
       simp only [Pi.sub_apply, Pi.mul_apply, A]
       have hr : √(w s) ≠ 0 := (Real.sqrt_pos.mpr (hwpos s hs)).ne'
       field_simp
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioo 0 b)
-      (f' := fun s ↦ ((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) / √(w s) -
-          A s * (2 * ψ s / (2 * √(w s))) / √(w s) ^ 2)
-      (fun s hs ↦ (hd s hs).continuousAt.continuousWithinAt) (fun s hs ↦ ?_) fun s hs ↦ ?_
-    · rw [interior_Ioo] at hs ⊢
-      exact (hd s hs).hasDerivWithinAt
-    · rw [interior_Ioo] at hs
-      have hw := hwpos s hs
-      have hσ := hσpos s hs
-      have hr := Real.sqrt_pos.mpr hw
-      have hrr : √(w s) ^ 2 = w s := Real.sq_sqrt hw.le
-      have hkey : A s * ψ s ≤
-          ((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) * w s := by
-        have h1 := hcs s hs
-        have h2 := hP s hs
-        simp only [A]
-        nlinarith [mul_le_mul_of_nonneg_left h2 (mul_nonneg hσ.le hw.le)]
-      have : ((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) / √(w s) -
-          A s * (2 * ψ s / (2 * √(w s))) / √(w s) ^ 2 =
-          (((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) * w s - A s * ψ s) /
-            (√(w s) * w s) := by
-        rw [hrr]
-        field_simp
-      rw [this]
-      exact div_nonneg (by linarith) (by positivity)
+    refine monotoneOn_Ioo_of_hasDerivAt_nonneg hd fun s hs ↦ ?_
+    have hw := hwpos s hs
+    have hσ := hσpos s hs
+    have hr := Real.sqrt_pos.mpr hw
+    have hrr : √(w s) ^ 2 = w s := Real.sq_sqrt hw.le
+    have hkey : A s * ψ s ≤
+        ((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) * w s := by
+      have h1 := hcs s hs
+      have h2 := hP s hs
+      simp only [A]
+      nlinarith [mul_le_mul_of_nonneg_left h2 (mul_nonneg hσ.le hw.le)]
+    have : ((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) / √(w s) -
+        A s * (2 * ψ s / (2 * √(w s))) / √(w s) ^ 2 =
+        (((τ s * ψ s + σ s * P s) - (-κ * σ s * w s + τ s * (2 * ψ s))) * w s - A s * ψ s) /
+          (√(w s) * w s) := by
+      rw [hrr]
+      field_simp
+    rw [this]
+    exact div_nonneg (by linarith) (by positivity)
   -- hence `A ≥ 0` on `(0, b)`: otherwise `ψ < 0` near `0`, and `w` would decrease from `w 0 = 0`
   have hA : ∀ s ∈ Ioo 0 b, 0 ≤ A s := by
     intro s₁ hs₁
@@ -205,15 +204,10 @@ theorem monotoneOn_div_sq_of_energy_inequality
     rw [hw0] at h
     linarith [hwpos (s₂ / 2) ⟨by linarith, by linarith⟩]
   -- `w / σ ^ 2` has derivative `2 A / σ ^ 3 ≥ 0`
-  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioo 0 b)
-    (f' := fun s ↦ 2 * (σ s * ψ s - τ s * w s) / σ s ^ 3)
-    (fun s hs ↦ (hasDerivAt_div_sq (hw s hs) (hσ s hs)
-      (hσpos s hs).ne').continuousAt.continuousWithinAt) (fun s hs ↦ ?_) fun s hs ↦ ?_
-  · rw [interior_Ioo] at hs ⊢
-    exact (hasDerivAt_div_sq (hw s hs) (hσ s hs) (hσpos s hs).ne').hasDerivWithinAt
-  · rw [interior_Ioo] at hs
-    have := hσpos s hs
-    exact div_nonneg (mul_nonneg zero_le_two (hA s hs)) (by positivity)
+  refine monotoneOn_Ioo_of_hasDerivAt_nonneg
+    (fun s hs ↦ hasDerivAt_div_sq (hw s hs) (hσ s hs) (hσpos s hs).ne') fun s hs ↦ ?_
+  have := hσpos s hs
+  exact div_nonneg (mul_nonneg zero_le_two (hA s hs)) (by positivity)
 
 /-- **Lower bound under an energy inequality.** Let `w' = 2 ψ`, `ψ' = P`, `σ' = τ` and
 `τ' = -κ σ` on `(0, b)`, with `w` and `τ` continuous from the right at `0`, `ψ` and `σ` having
@@ -247,15 +241,12 @@ theorem antitoneOn_div_sq_of_mul_sub_mul_nonpos (hw : ∀ s ∈ Ioo 0 b, HasDeri
     (hσ : ∀ s ∈ Ioo 0 b, HasDerivAt σ (τ s) s) (hσpos : ∀ s ∈ Ioo 0 b, 0 < σ s)
     (hA : ∀ s ∈ Ioo 0 b, σ s * ψ s - τ s * w s ≤ 0) :
     AntitoneOn (fun s ↦ w s / σ s ^ 2) (Ioo 0 b) := by
-  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ioo 0 b)
-    (f' := fun s ↦ 2 * (σ s * ψ s - τ s * w s) / σ s ^ 3)
-    (fun s hs ↦ (hasDerivAt_div_sq (hw s hs) (hσ s hs)
-      (hσpos s hs).ne').continuousAt.continuousWithinAt) (fun s hs ↦ ?_) fun s hs ↦ ?_
-  · rw [interior_Ioo] at hs ⊢
-    exact (hasDerivAt_div_sq (hw s hs) (hσ s hs) (hσpos s hs).ne').hasDerivWithinAt
-  · rw [interior_Ioo] at hs
-    have := hσpos s hs
-    exact div_nonpos_of_nonpos_of_nonneg (by linarith [hA s hs]) (by positivity)
+  -- `-(w / σ ^ 2)` has derivative `-(2 (σ ψ - τ w) / σ ^ 3) ≥ 0`, so it is monotone
+  have h := monotoneOn_Ioo_of_hasDerivAt_nonneg
+    (fun s hs ↦ (hasDerivAt_div_sq (hw s hs) (hσ s hs) (hσpos s hs).ne').neg) fun s hs ↦ by
+      have := hσpos s hs
+      exact neg_nonneg.mpr (div_nonpos_of_nonpos_of_nonneg (by linarith [hA s hs]) (by positivity))
+  simpa using h.neg
 
 /-- **Upper bound under a Riccati-type bound.** Let `w' = 2 ψ` and `σ' = τ` on `(0, b)`, with `w`
 continuous from the right at `0`, `ψ` and `σ` having right derivatives `P (0)` and `τ (0)` at `0`,

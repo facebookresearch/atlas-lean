@@ -40,7 +40,7 @@ Their proof (pp. 522–523), whose steps are the pages of
   [congruent forms modulo λ have the same eigenvalues](congruent-forms-modulo-lambda-have-the-same-eigenvalues.md).
 - (6.9) Multiplying by an [Eisenstein series congruent to 1 modulo ℓ](../eisenstein-series-congruent-to-one-modulo-l.md)
   reduces to $k \ge 2$.
-- (6.10) [Lifting the eigenvalues](../lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
+- (6.10) [Lifting the eigenvalues](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$ on
   the [free module of λ-integral forms of type $(k, \varepsilon)$](lambda-integral-modular-forms-of-type-k-epsilon.md),
   gives [a true eigenvector with the same eigenvalues modulo λ](eigenvalues-modulo-lambda-lift-to-a-true-eigenform.md),
   which may also be taken to be an eigenvector of $T_\ell$ if $\ell \nmid N$.

@@ -1,18 +1,10 @@
 # Blind-guess baseline for key recovery
 
-Let $K$ and $X$ be finite nonempty sets and $F:K\to\mathrm{Perm}(X)$. Take the coin space to be $K$. Define $A(r)$ to output $r$ without querying the oracle. In the key-recovery experiment,
+Let $K$ and $X$ be finite nonempty sets and $F:K\to\mathrm{Perm}(X)$. Take the coin space to be $K$, sampled uniformly and independently of the uniform secret key. Define $A(r)$ to output $r$ without querying the oracle. In the key-recovery experiment,
 
 $$
 P_{\mathrm{rec}}(A,F)=1/\lvert K\rvert.
 $$
-
-## Depends on
-
-- [Key-recovery experiment](key-recovery-game.md)
-
-## Proof depends on
-
-- [Testing a uniform sample](../win-prob-map-uniform.md)
 
 ## Sources
 

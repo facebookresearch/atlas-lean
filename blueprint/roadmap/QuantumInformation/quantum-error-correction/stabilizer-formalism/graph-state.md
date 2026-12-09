@@ -1,25 +1,12 @@
 # Graph state
 
-Let $G = (V, E)$ be a finite simple graph with vertex set $V$, $|V| = n$, and neighbourhoods $N_a$. For each vertex $a$
-the operator
+Let $G = (V, E)$ be a finite simple graph on $n$ qubits, $V = \{1, \dots, n\}$. The *graph state* of $G$ is the vector
 
-$$K_a = X_a \prod_{b \in N_a} Z_b$$
+$$|G\rangle = \prod_{\{a, b\} \in E} CZ_{ab}\, |+\rangle^{\otimes n},$$
 
-is an element of the $n$-qubit [Pauli group](pauli-group-on-n-qubits.md).
-The $K_a$ commute pairwise and are independent, so they generate a stabilizer group of order $2^n$; the *graph state*
-$|G\rangle$ is its [stabilizer state](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md),
-the joint $+1$ eigenvector of all $K_a$. Equivalently
-$|G\rangle = \prod_{\{a, b\} \in E} CZ_{ab}\, |+\rangle^{\otimes n}$, where $CZ_{ab}$ is the controlled-$Z$ gate on qubits
-$a, b$. The other joint eigenvectors of the $K_a$ are $Z$-flips of $|G\rangle$ and together form a basis. The stabilizer
-tableau of $|G\rangle$ is $(I \mid \Gamma)$, with $\Gamma$ the adjacency matrix, written by rows; Van den Nest, Dehaene and
-De Moor write the generators as columns, $\Gamma$ stacked above $I$.
-
-## Depends on
-
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
-- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
+where $CZ_{ab}$ is the controlled-$Z$ gate on qubits $a, b$, so that $\prod_{\{a, b\} \in E} CZ_{ab}$ is diagonal with entry $(-1)^{\sum_{\{a, b\} \in E} v_a v_b}$ at the basis state $|v\rangle$, and $|+\rangle^{\otimes n}$ is the uniform superposition with every amplitude $1/\sqrt{2}^{\,n}$. Its characterisation as a stabilizer state of the correlation operators $K_a = X_a \prod_{b \in N_a} Z_b$ is stated on [Graph states are stabilizer states](graph-state-stabilizer.md).
 
 ## Sources
 
-- M. Hein, J. Eisert and H. J. Briegel, *Multiparty entanglement in graph states*, Phys. Rev. A 69 (2004), 062311, arXiv:quant-ph/0307130, Section II, equations (6)–(7) (the correlation operators $K_G^{(a)}$ and the graph state $|G\rangle$) and the equivalent description by Ising interactions (controlled-$Z$ gates) on $|+\rangle^{\otimes n}$.
-- M. Van den Nest, J. Dehaene and B. De Moor, *Graphical description of the action of local Clifford transformations on graph states*, Phys. Rev. A 69 (2004), 022316, arXiv:quant-ph/0308151, Section II (generator matrix of a graph state with $\Gamma$ stacked above $I$, one generator per column).
+- M. Hein, J. Eisert and H. J. Briegel, *Multiparty entanglement in graph states*, Phys. Rev. A 69 (2004), 062311, [arXiv:quant-ph/0307130](https://arxiv.org/abs/quant-ph/0307130), Section II, equations (6)–(7) (the correlation operators $K_G^{(a)}$ and the graph state $|G\rangle$) and the equivalent description by Ising interactions (controlled-$Z$ gates) on $|+\rangle^{\otimes n}$.
+- M. Van den Nest, J. Dehaene and B. De Moor, *Graphical description of the action of local Clifford transformations on graph states*, Phys. Rev. A 69 (2004), 022316, [arXiv:quant-ph/0308151](https://arxiv.org/abs/quant-ph/0308151), Section II.

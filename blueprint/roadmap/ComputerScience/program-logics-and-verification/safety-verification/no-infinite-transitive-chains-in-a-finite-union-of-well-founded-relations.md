@@ -4,7 +4,9 @@ Call a binary relation $T$ on a set $S$ *well-founded* if there is no infinite s
 
 The proof colours each pair $\{i, j\}$, $i < j$, by the least $l$ with $(s_i, s_j) \in T_l$ and applies the infinite Ramsey theorem for pairs: an infinite monochromatic set $i_0 < i_1 < \cdots$ of colour $l$ gives an infinite $T_l$-chain $s_{i_0}, s_{i_1}, \dots$. This is the step that turns a disjunctively well-founded transition invariant into a termination proof.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Infinite Ramsey theorem](../../../Combinatorics/ramsey-theory/structural-ramsey/infinite-ramsey-theorem.md)
 

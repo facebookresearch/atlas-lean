@@ -10,7 +10,9 @@ $$
 
 A fairness assumption $A$ is a finite conjunction of such constraints. A path is fair if $A$ holds on it, read from its first state. The system satisfies $\varphi$ under $A$, written $T\models_A\varphi$, if every fair initial path satisfies $\varphi$. This is a restriction on the **system's paths**, not the acceptance condition on a tableau for $\varphi$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Infinite run](../../../../ComputerScience/process-calculi/labelled-transition-systems/omega-run.md)
 - [Satisfaction of LTL formulas on runs](../../linear-temporal-logic/satisfies-2.md)
@@ -18,7 +20,7 @@ A fairness assumption $A$ is a finite conjunction of such constraints. A path is
 - [The eventually operator](../../linear-temporal-logic/eventually.md)
 - [The always operator](../../linear-temporal-logic/always.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only.
 
