@@ -1,20 +1,15 @@
-# Failure of the separable quotient assertion under the continuum hypothesis
+# Failure of the separable quotient assertion under the continuum hypothesis, as a statement
 
-Assume $|\mathbb R|=\aleph_1$. For each of the scalar fields $\mathbb R$ and $\mathbb C$, the assertion that every infinite-dimensional Banach space has a bounded linear surjection onto an infinite-dimensional separable Banach space is false. In each instance the ambient and quotient space range over the same arbitrary universe. The conclusion does not establish the positive consistency direction or remove the continuum hypothesis.
+Assume $|\mathbb R|=\aleph_1$. This is the statement that, for each of the scalar fields $\mathbb R$ and $\mathbb C$, the assertion that every infinite-dimensional Banach space has a bounded linear surjection onto an infinite-dimensional separable Banach space is false. In each instance the ambient and quotient space range over the same arbitrary universe. The conclusion does not establish the positive consistency direction or remove the continuum hypothesis.
 
-## Depends on
-
-- Cardinal equality, Banach spaces over the two indicated fields and bounded linear surjections.
-
-## Proof depends on
-
-- The continuum-hypothesis construction excluding every bounded surjection onto a separable infinite-dimensional Banach space.
+Ferrando, Kąkol, López-Pellicer and Śliwa (2018) write that "the classic separable quotient problem remains open". Its independence of ZFC, relative to the consistency of ZFC with a measurable cardinal, and in particular the negative statement here under the continuum hypothesis, has been claimed in an OpenAI preprint, "Relative independence of the separable quotient problem" (23 September 2026).
 
 ## Expansion
 
-Extract the precise conditional Banach space construction and its obstruction to each scalar-field quotient. Verify universe bounds and separate any real-to-complex transfer from the conditional existence step.
+- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
 
 ## Sources
 
-- OpenAI, [SeparableQuotientNegative comparator, negative_main](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SeparableQuotientNegative.lean#L26-L28).
-- OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/323.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.SeparableQuotient.negative_main` in the challenge file [lean/ComparatorChallenges/SeparableQuotientNegative.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SeparableQuotientNegative.lean#L26-L27), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SeparableQuotientNegative.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- J. C. Ferrando, J. Kąkol, M. López-Pellicer and W. Śliwa, *On the separable quotient problem for Banach spaces*, Funct. Approx. Comment. Math. 59 (2018), 153–173, <https://doi.org/10.7169/facm/1704>: abstract; read in [arXiv:1709.09646](https://arxiv.org/abs/1709.09646).
+- OpenAI, *Relative independence of the separable quotient problem* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Relative-independence-of-the-separable-quotient-problem-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
