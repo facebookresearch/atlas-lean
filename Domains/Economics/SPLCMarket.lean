@@ -41,7 +41,14 @@ values for `x ≥ 0` are used. A market records its agents' means as a sum: `Sum
 budgets `e` of a Fisher market and `Sum.inr w` for the endowments `w` of an Arrow–Debreu market.
 Affordable bundles and utility-maximizing bundles are those of
 `Economics.Consumer.IsMarshallianDemand`, with the consumption set of nonnegative bundles, as for
-`LinearFisherMarket.IsEquilibrium`. A rational `q` is written with `1 + ⌈log₂(|num q| + 1)⌉`
+`LinearFisherMarket.IsEquilibrium`. Equilibrium prices are any `p ≥ 0`, as on the wiki page,
+where the source takes the price equilibria of an Arrow–Debreu market in the unit simplex and
+their positive multiples. So for an Arrow–Debreu market `p = 0` is equilibrium prices exactly
+when every agent can be given a utility-maximizing bundle at zero prices with every good
+allocated in full, which happens when all utilities are bounded and satiated within the
+supplies. `ExchangeEconomy.IsWalrasianEquilibrium` is not used: it allows excess supply of goods
+priced at zero and asks for `p ≠ 0`, where these equilibrium prices allocate every good in
+full. A rational `q` is written with `1 + ⌈log₂(|num q| + 1)⌉`
 bits for its sign and numerator and `⌈log₂(den q + 1)⌉` bits for its denominator, the size of an
 integer being the one of `LinearProgram.encodingSizes`.
 
@@ -150,9 +157,11 @@ prices `p : G → ℝ` are equilibrium prices if `p ≥ 0` and there is an alloc
 Arrow–Debreu market), `x i` itself being such a bundle, and every good is allocated in full:
 `∑ᵢ x i j = 1` for every good `j`.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
-the published version), Section 2 (market-clearing prices of a Fisher market) and Section 6
-(price equilibria of an Arrow–Debreu market). -/
+Source: introduced here, for the market-clearing prices of a Fisher market of Vazirani and
+Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of the published
+version), Section 2, and their price equilibria of an Arrow–Debreu market, Section 6, which are
+taken there in the unit simplex `{p ≥ 0 | ∑ⱼ p j = 1}`, Section 5 adding their positive
+multiples. -/
 def IsEquilibriumPrices (p : G → ℝ) : Prop :=
   (∀ j, 0 ≤ p j) ∧ ∃ x : B → G → ℝ,
     (∀ i, _root_.Economics.Consumer.IsMarshallianDemand (M.utilityOf i) {z | 0 ≤ z} p
@@ -165,9 +174,10 @@ its utility functions, and its budgets or endowments. A rational `q` takes
 `1 + ⌈log₂(|num q| + 1)⌉ + ⌈log₂(den q + 1)⌉` bits, for its sign, its numerator and its
 denominator in lowest terms.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
-the published version), Section 6, which counts the bits of the numerators and denominators of
-the input rationals: the endowments and the slopes and lengths of all segments. -/
+Source: introduced here, for the input of Vazirani and Yannakakis (Journal of the ACM 58, 2011;
+read in the authors' posted copy of the published version), Section 6, whose input numbers are
+rationals with at most `b` bits in numerator and denominator: the endowments and the slopes and
+lengths of all segments. -/
 def size : ℕ :=
   (∑ i, ∑ j, (M.utility i j).size) +
     match M.means with
