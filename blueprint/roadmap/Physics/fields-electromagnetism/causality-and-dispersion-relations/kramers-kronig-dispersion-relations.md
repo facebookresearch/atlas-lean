@@ -32,6 +32,6 @@ $$
 
 ## Sources
 
-- University of Rochester, PHY 415 (Fall 2023), "Unit 5-6: The Kramers-Kronig Relation", Eq. (5.6.6) (principal value) and Eqs. (5.6.8)–(5.6.9) (the two full-line relations), [pdf](https://www.pas.rochester.edu/~stte/phy415F23/units/unit_5-6.pdf).
+- University of Rochester, PHY 415 (Fall 2023), "Unit 5-6: The Kramers-Kronig Relation", Eq. (5.6.6) (principal value, symmetric ε-excision) and Eqs. (5.6.8)–(5.6.9) (the two full-line relations), [pdf](https://www.pas.rochester.edu/~stte/phy415F23/units/unit_5-6.pdf).
 - MIT OpenCourseWare, 8.512 Theory of Solids II (Spring 2009), Lecture 3, §3.2, Eqs. (3.10)–(3.11) (the two full-line relations), [pdf](https://old.ocw.mit.edu/courses/physics/8-512-theory-of-solids-ii-spring-2009/lecture-notes/MIT8_512s09_lec03_rev.pdf).
 - University of Washington, Chemistry 553 (Spring 2011), Lecture 20, "Kramer-Kronig Relations", Eq. (20.7) (the two half-line forms), [pdf](http://faculty.washington.edu/gdrobny/Lecture553_20_11.pdf).
