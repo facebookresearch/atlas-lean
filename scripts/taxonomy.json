@@ -2464,6 +2464,7 @@
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
   "WantedExt/Logic/DadushTiwariSerializationWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
+  "WantedExt/Logic/DegreeGuardedTransGridWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/DiagonalEnumerationWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/FairInitialPathsWanted": {"to": "Logic/temporal-logic", "title": "Model-checking algorithms"},
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},

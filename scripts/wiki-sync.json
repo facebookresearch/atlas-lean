@@ -121658,6 +121658,7 @@
 "MathlibExt.Logic.DadushTiwariSerializationWanted.cgCut": "fe778a511513b1f6",
 "MathlibExt.Logic.DadushTiwariSerializationWanted.cgSequence": "980ddc33ab8d99d6",
 "MathlibExt.Logic.DadushTiwariSerializationWanted.directionValue": "7c5e19bf51c3c9fc",
+"MathlibExt.Logic.DegreeGuardedTransGridWanted.degreeGuardedClauses": "a590d06b1b1f83e1",
 "MathlibExt.Logic.DiagonalEnumerationWanted.pair": "a52dfc39db8b5b9c",
 "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.degreeMonomials": "72f859b9fb698772",
 "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.monomialVector": "229b681dad7d3333",
