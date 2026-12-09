@@ -18,12 +18,12 @@ Consequently, $\mathcal{A} \mapsto \mathcal{L}(\mathcal{A})$ induces a bijection
 
 ## Expansion
 
-A complete expansion breaks this umbrella theorem into the modular combinatorial-topology components of Björner–Las Vergnas–Sturmfels–White–Ziegler Chapters 4–5 and Bokowski–King–Mock-Tributsch–Streinu (2005):
+A complete expansion breaks this umbrella theorem into modular sub-results from Björner–Las Vergnas–Sturmfels–White–Ziegler Chapters 4–5 and Bokowski–King–Mock-Tributsch–Streinu (2005):
 
-- **Big face lattice and rank grading of $\mathcal{L}(M)$** (BLSWZ §4.1): prove that the covector poset $(\mathcal{L}, \le)$ augmented with a top element $\hat{1}$ is a graded lattice of length $r + 1$ whose coatoms are the topes, whose lower intervals $[0, X]$ are face lattices of regular closed cells, whose upper intervals $[X, \hat{1})$ are isomorphic to $\mathcal{L}(M \setminus \underline{X})$, and whose zero-restricted subposets $\{Y \in \mathcal{L} : Y|_A = 0\}$ equal $\mathcal{L}(M / A)$.
-- **Shellability of the covector poset** (BLSWZ §4.3, Edmonds–Mandel Theorem 4.3.3): construct a recursive coatom ordering (shelling) of $\mathcal{L}(M)$ and its order complex $\Delta(\mathcal{L} \setminus \{0\})$ via single-element extensions and deletion/contraction induction.
-- **PL sphere theorem for shellable pseudomanifolds** (BLSWZ §4.7, Proposition 4.7.26): prove that a pure shellable simplicial complex in which every codimension-1 face lies in exactly two facets is a PL sphere, concluding that $\Delta(\mathcal{L} \setminus \{0\}) \cong_{\mathrm{PL}} S^{r-1}$ and that each equator subcomplex $\Delta(\mathcal{L}_e)$ (where $\mathcal{L}_e = \{X \in \mathcal{L} \setminus \{0\} : X(e) = 0\}$) is PL homeomorphic to $S^{r-2}$.
-- **Regular CW-complex uniqueness and converse** (BLSWZ §5.2, Theorem 5.2.1): prove that the sign vectors of a PL pseudosphere arrangement satisfy (L0)–(L3) via cell-boundary separation, and prove that PL equivalence of arrangements follows from isomorphism of their regular CW face posets.
+- **Big face lattice and rank grading of $\mathcal{L}(M)$** (BLSWZ §4.1): establish the graded lattice structure of $(\mathcal{L}(M) \cup \{\hat{1}\}, \le)$ of length $r + 1$, its lower and upper intervals $[0, X]$ and $[X, \hat{1}) \cong \mathcal{L}(M \setminus \underline{X})$, and zero-restricted subposets $\mathcal{L}(M / A)$.
+- **Shellability of the covector poset** (BLSWZ §4.3, Edmonds–Mandel Theorem 4.3.3): establish shellability of $\mathcal{L}(M)$ and its order complex $\Delta(\mathcal{L}(M) \setminus \{0\})$.
+- **PL sphere realization of the order complex** (BLSWZ §4.7, Proposition 4.7.26): prove that $\Delta(\mathcal{L}(M) \setminus \{0\}) \cong_{\mathrm{PL}} S^{r-1}$ and that each equator subcomplex $\Delta(\{X \in \mathcal{L}(M) \setminus \{0\} : X(e) = 0\})$ is PL homeomorphic to $S^{r-2}$.
+- **Arrangements-to-covectors converse and PL uniqueness** (BLSWZ §5.2, Theorem 5.2.1): prove that the sign vectors of any essential signed PL pseudosphere arrangement satisfy (L0)–(L3) and that identical covector sets imply PL equivalence of arrangements.
 
 ## Depends on
 
