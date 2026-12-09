@@ -2272,6 +2272,7 @@
   "WantedExt/ComputerScience/IaconoUnifiedBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
   "WantedExt/ComputerScience/ImpredicativeInvariantsParadoxWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/IncorrectnessLogicSoundnessWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Incorrectness logic"},
+  "WantedExt/ComputerScience/IndependentRectangleBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "The Geometric View of Binary Search Tree Access", "folder": "geometric-view-of-bst-access"},
   "WantedExt/ComputerScience/IndexPairsWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
