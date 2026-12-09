@@ -26222,7 +26222,7 @@
   "WantedExt/Biology/MichaelisMentenWindowUniquenessWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
   "WantedExt/Biology/MicrotubuleLengthWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
-  "WantedExt/Biology/MinimumDegreeSelectionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Compression-based metabolic network alignment"},
+  "Domains/Biology/ComputationalBiology/MinimumDegreeSelection": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Compression-based metabolic network alignment"},
   "WantedExt/Biology/MinimumHammingDistanceWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/MisclassifiedExposureWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions"},
   "WantedExt/Biology/MixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
