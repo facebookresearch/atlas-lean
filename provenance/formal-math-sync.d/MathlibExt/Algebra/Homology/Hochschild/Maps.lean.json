@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/Hochschild/Maps.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "7cca482a63ff0ddb31a940edd9028cf82df33a5b93fcc4b43278a7a63c812b12", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ffb311ccc6afc66e601d4cb149fe91a214995ab909597844ca536935e754bc33"}
+  ]
+}

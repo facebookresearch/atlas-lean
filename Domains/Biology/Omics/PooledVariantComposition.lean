@@ -274,19 +274,9 @@ theorem log_likelihood {P : Matrix (Fin s) (Fin v) ℝ} {ca cr : Fin s → ℕ} 
   rw [likelihood_eq_prod P ca cr hw.1.2, Real.log_prod fun i _ => (factor_pos hw i).ne',
     logLikelihood, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have h := factor_pos hw i
-  have hc : (0 : ℝ) < (ca i + cr i).choose (ca i) :=
-    Nat.cast_pos.2 (Nat.choose_pos (Nat.le_add_right _ _))
-  have hca : (P *ᵥ w) i ^ ca i ≠ 0 := by
-    rcases Nat.eq_zero_or_pos (ca i) with h0 | h0
-    · simp [h0]
-    · exact pow_ne_zero _ ((hw.2 i).1 h0).ne'
-  have hcr : (1 - (P *ᵥ w) i) ^ cr i ≠ 0 := by
-    rcases Nat.eq_zero_or_pos (cr i) with h0 | h0
-    · simp [h0]
-    · exact pow_ne_zero _ (sub_pos.2 ((hw.2 i).2 h0)).ne'
-  rw [Real.log_mul (mul_ne_zero hc.ne' hca) hcr, Real.log_mul hc.ne' hca, Real.log_pow,
-    Real.log_pow]
+  obtain ⟨hcca, hcr⟩ := mul_ne_zero_iff.1 (factor_pos hw i).ne'
+  obtain ⟨hc, hca⟩ := mul_ne_zero_iff.1 hcca
+  rw [Real.log_mul hcca hcr, Real.log_mul hc hca, Real.log_pow, Real.log_pow]
   ring
 
 /-! ### Concavity -/
@@ -329,6 +319,32 @@ theorem convex_effectiveDomain (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s �
     simpa only [smul_eq_mul, Set.mem_Iio] using
       (convex_Iio (1 : ℝ)) ((hx.2 i).2 h) ((hy.2 i).2 h) ha hb hab
 
+/-- For `a + b = 1`, the reference-allele frequency `1 - (P *ᵥ ·) i` at site `i` is affine: at
+the affine combination `a • x + b • y` it is `a * (1 - (P *ᵥ x) i) + b * (1 - (P *ᵥ y) i)`. -/
+private lemma one_sub_mulVec_combo (P : Matrix (Fin s) (Fin v) ℝ) (x y : Fin v → ℝ) {a b : ℝ}
+    (hab : a + b = 1) (i : Fin s) :
+    1 - (P *ᵥ (a • x + b • y)) i = a * (1 - (P *ᵥ x) i) + b * (1 - (P *ᵥ y) i) := by
+  rw [mulVec_combo]
+  simpa using Convex.combo_affine_apply (x := (P *ᵥ x) i) (y := (P *ᵥ y) i)
+    (f := AffineMap.const ℝ ℝ (1 : ℝ) - AffineMap.id ℝ ℝ) hab
+
+/-- For `x, y` in the effective domain, `0 ≤ a`, `0 ≤ b` and `a + b = 1`, at site `i` the
+`a, b`-average of `ca i * log ((P *ᵥ ·) i)` at `x` and `y` is at most `ca i * log` of the averaged
+frequency `a * (P *ᵥ x) i + b * (P *ᵥ y) i`, and likewise for `cr i * log (1 - (P *ᵥ ·) i)` and
+`a * (1 - (P *ᵥ x) i) + b * (1 - (P *ᵥ y) i)`. -/
+private lemma site_log_terms_le {P : Matrix (Fin s) (Fin v) ℝ} {ca cr : Fin s → ℕ} {x y : Fin v → ℝ}
+    (hx : x ∈ effectiveDomain P ca cr) (hy : y ∈ effectiveDomain P ca cr) {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) (i : Fin s) :
+    a * ((ca i : ℝ) * log ((P *ᵥ x) i)) + b * ((ca i : ℝ) * log ((P *ᵥ y) i)) ≤
+        (ca i : ℝ) * log (a * (P *ᵥ x) i + b * (P *ᵥ y) i) ∧
+      a * ((cr i : ℝ) * log (1 - (P *ᵥ x) i)) + b * ((cr i : ℝ) * log (1 - (P *ᵥ y) i)) ≤
+        (cr i : ℝ) * log (a * (1 - (P *ᵥ x) i) + b * (1 - (P *ᵥ y) i)) :=
+  ⟨mul_log_combo_le (Nat.cast_nonneg (ca i))
+    (fun h => ⟨(hx.2 i).1 (Nat.cast_pos.1 h), (hy.2 i).1 (Nat.cast_pos.1 h)⟩) ha hb hab,
+   mul_log_combo_le (Nat.cast_nonneg (cr i))
+    (fun h => ⟨sub_pos.2 ((hx.2 i).2 (Nat.cast_pos.1 h)),
+      sub_pos.2 ((hy.2 i).2 (Nat.cast_pos.1 h))⟩) ha hb hab⟩
+
 -- The terms of `ℓ` at one site, along a segment of the effective domain.
 private lemma site_le {P : Matrix (Fin s) (Fin v) ℝ} {ca cr : Fin s → ℕ} {x y : Fin v → ℝ}
     (hx : x ∈ effectiveDomain P ca cr) (hy : y ∈ effectiveDomain P ca cr) {a b : ℝ}
@@ -337,19 +353,9 @@ private lemma site_le {P : Matrix (Fin s) (Fin v) ℝ} {ca cr : Fin s → ℕ} {
         b * ((ca i : ℝ) * log ((P *ᵥ y) i) + (cr i : ℝ) * log (1 - (P *ᵥ y) i)) ≤
       (ca i : ℝ) * log ((P *ᵥ (a • x + b • y)) i) +
         (cr i : ℝ) * log (1 - (P *ᵥ (a • x + b • y)) i) := by
-  have hq : 1 - (P *ᵥ (a • x + b • y)) i = a * (1 - (P *ᵥ x) i) + b * (1 - (P *ᵥ y) i) := by
-    rw [mulVec_combo]
-    linear_combination -hab
-  rw [hq, mulVec_combo]
-  have h1 := mul_log_combo_le (Nat.cast_nonneg (ca i))
-    (fun h => ⟨(hx.2 i).1 (Nat.cast_pos.1 h), (hy.2 i).1 (Nat.cast_pos.1 h)⟩) ha hb hab
-  have h2 := mul_log_combo_le (Nat.cast_nonneg (cr i))
-    (fun h => ⟨sub_pos.2 ((hx.2 i).2 (Nat.cast_pos.1 h)),
-      sub_pos.2 ((hy.2 i).2 (Nat.cast_pos.1 h))⟩) ha hb hab
-  calc _ = (a * ((ca i : ℝ) * log ((P *ᵥ x) i)) + b * ((ca i : ℝ) * log ((P *ᵥ y) i))) +
-        (a * ((cr i : ℝ) * log (1 - (P *ᵥ x) i)) +
-          b * ((cr i : ℝ) * log (1 - (P *ᵥ y) i))) := by ring
-    _ ≤ _ := add_le_add h1 h2
+  rw [one_sub_mulVec_combo P x y hab i, mulVec_combo]
+  obtain ⟨h1, h2⟩ := site_log_terms_le hx hy ha hb hab i
+  linarith
 
 -- Lemma 2: `ℓ` is concave on the effective domain.
 theorem concaveOn_logLikelihood (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : Fin s → ℕ) :
@@ -372,31 +378,16 @@ theorem strictConcaveOn_logLikelihood (P : Matrix (Fin s) (Fin v) ℝ) (ca cr : 
   simp only [logLikelihood, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_lt_sum (fun i _ => site_le hx hy ha.le hb.le hab i)
     ⟨i₀, Finset.mem_univ _, ?_⟩
-  have hq : 1 - (P *ᵥ (a • x + b • y)) i₀ =
-      a * (1 - (P *ᵥ x) i₀) + b * (1 - (P *ᵥ y) i₀) := by
-    rw [mulVec_combo]
-    linear_combination -hab
-  rw [hq, mulVec_combo]
-  have h1 := mul_log_combo_le (Nat.cast_nonneg (ca i₀))
-    (fun h => ⟨(hx.2 i₀).1 (Nat.cast_pos.1 h), (hy.2 i₀).1 (Nat.cast_pos.1 h)⟩) ha.le hb.le hab
-  have h2 := mul_log_combo_le (Nat.cast_nonneg (cr i₀))
-    (fun h => ⟨sub_pos.2 ((hx.2 i₀).2 (Nat.cast_pos.1 h)),
-      sub_pos.2 ((hy.2 i₀).2 (Nat.cast_pos.1 h))⟩) ha.le hb.le hab
-  have hsplit :
-      a * ((ca i₀ : ℝ) * log ((P *ᵥ x) i₀) + (cr i₀ : ℝ) * log (1 - (P *ᵥ x) i₀)) +
-          b * ((ca i₀ : ℝ) * log ((P *ᵥ y) i₀) + (cr i₀ : ℝ) * log (1 - (P *ᵥ y) i₀)) =
-        (a * ((ca i₀ : ℝ) * log ((P *ᵥ x) i₀)) + b * ((ca i₀ : ℝ) * log ((P *ᵥ y) i₀))) +
-          (a * ((cr i₀ : ℝ) * log (1 - (P *ᵥ x) i₀)) +
-            b * ((cr i₀ : ℝ) * log (1 - (P *ᵥ y) i₀))) := by ring
-  rw [hsplit]
+  rw [one_sub_mulVec_combo P x y hab i₀, mulVec_combo]
+  obtain ⟨h1, h2⟩ := site_log_terms_le hx hy ha.le hb.le hab i₀
   rcases Nat.eq_zero_or_pos (ca i₀) with h0 | h0
   · have hcr : 0 < cr i₀ := by omega
     have h2' := mul_log_combo_lt (Nat.cast_pos.2 hcr) (sub_pos.2 ((hx.2 i₀).2 hcr))
       (sub_pos.2 ((hy.2 i₀).2 hcr)) (fun h => hne (by linarith)) ha hb hab
-    exact add_lt_add_of_le_of_lt h1 h2'
+    linarith
   · have h1' := mul_log_combo_lt (Nat.cast_pos.2 h0) ((hx.2 i₀).1 h0) ((hy.2 i₀).1 h0) hne ha hb
       hab
-    exact add_lt_add_of_lt_of_le h1' h2
+    linarith
 
 -- With every entry of `P` in `(0, 1)`, the effective domain is the whole simplex.
 theorem effectiveDomain_eq_simplex {P : Matrix (Fin s) (Fin v) ℝ}
