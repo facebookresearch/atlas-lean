@@ -1,6 +1,6 @@
 # Value-matrix spectral regimes of attention dynamics
 
-Replacing the identity value matrix $V = I_d$ by a general matrix $V \in \mathbb{R}^{d \times d}$ leads to energy descent toward the uniform measure when $V = -I_d$, while clustering and limit shapes for general $(Q, K, V)$ remain open problems.
+For a general value matrix $V \in \mathbb{R}^{d \times d}$ in place of $V = I_d$, the case $V = -I_d$ makes the interaction energy $\mathcal{E}_\beta$ decrease along trajectories, with the uniform measure as its unique global minimiser, while clustering and limit shapes for general $(Q, K, V)$ remain open problems.
 
 Let $d \ge 2$, $n \ge 2$, $\beta > 0$, and consider the continuous-time spherical self-attention ODE with query, key, and value matrices $Q, K, V \in \mathbb{R}^{d \times d}$:
 
@@ -8,7 +8,7 @@ $$
 \dot{x}_i(t) = \mathbf{P}_{x_i(t)^\perp}\!\left(\sum_{j=1}^{n} A_{ij}(x(t))\, V x_j(t)\right), \qquad i \in \{1, \dots, n\}.
 $$
 
-1. **Open problem for general $(Q, K, V)$ (Section 9, Problem 5, and causal Conjectures 1–2).** Geshkovski, Letrouit, Polyanskiy, and Rigollet (2025, Section 9, Problem 5) pose the open question: "Is it possible to extend the clustering results of Table 1 to other cases of $(Q, K, V)$? What are the resulting limit shapes?" In the causal-attention setting, Karagodin, Polyanskiy, and Rigollet (NeurIPS 2024, Section 4, Conjectures 1 and 2) conjecture that for arbitrary $Q, K$ and $V$ with positive real largest eigenvalue $\lambda_{\max} > 0$, trajectories from almost every initialization concentrate onto the top eigenspace of $V$ (with a single dominant eigenvector in Conjecture 1 and a higher-dimensional eigenspace $L$ in Conjecture 2).
+1. **Open problem for general $(Q, K, V)$ (Section 9, Problem 5, and causal Conjectures 1–2).** Geshkovski, Letrouit, Polyanskiy, and Rigollet (2025, Section 9, Problem 5) pose the open question: "Is it possible to extend the clustering results of Table 1 to other cases of $(Q, K, V)$? What are the resulting limit shapes?" In the causal-attention setting, Karagodin, Polyanskiy, and Rigollet (NeurIPS 2024, Section 4) state two conjectures for the causal dynamics with arbitrary $Q, K$. Conjecture 1: if $V$ is diagonalizable with $d$ different positive real eigenvalues and $\xi$ is a unit vector with $V\xi = \lambda_{\max}\xi$, then for almost every initialization every token converges to $\xi$ or $-\xi$. Conjecture 2: if the largest eigenvalue $\lambda_{\max} > 0$ of $V$ is real with eigenspace $L$ of dimension at least $2$, and every $z \in L^\perp$ has $Vz \in L^\perp$ and $\langle Vz, z \rangle < \lambda_{\max}\|z\|^2$, then for almost every initialization every token converges to $\xi$, the normalized $L$-component of $x_1(0)$.
 
 2. **Repulsive regime ($V = -I_d$).** For $V = -I_d$ the interaction energy $\mathcal{E}_\beta$ decreases along trajectories (Section 3.2), and its unique global minimiser over $\mathcal{P}(\mathbb{S}^{d-1})$ is the uniform measure (Proposition 3.4); a complete characterization of long-time particle dynamics in the repulsive case remains open (Section 9.1).
 

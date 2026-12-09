@@ -6,10 +6,10 @@ Continuous-time interacting-particle dynamics of self-attention on the unit sphe
 - [Masked and directed-graph self-attention ODE](masked-graph-self-attention-ode.md)
 - [Spherical self-attention interaction energy](spherical-attention-interaction-energy.md)
 - [Mean-field continuity equation for self-attention](self-attention-continuity-equation.md)
-- [Zero-temperature hardmax attention and spherical Voronoi cells](hardmax-attention-voronoi-operator.md)
+- [Zero-temperature hardmax attention](hardmax-attention-voronoi-operator.md)
 - [Global well-posedness and spherical invariance of self-attention ODEs](spherical-self-attention-well-posedness.md)
 - [Exact inner-product ODE for two-token spherical self-attention](two-token-inner-product-ode.md)
-- [Exponential collapse and antipodal instability for two-token self-attention](two-token-exponential-collapse-and-antipodal-instability.md)
+- [Exponential collapse of two non-antipodal tokens under self-attention](two-token-exponential-collapse-and-antipodal-instability.md)
 - [Zero-temperature hardmax limit freezes distinct two-token configurations](hardmax-limit-freezes-distinct-two-tokens.md)
 - [Unnormalized self-attention as a spherical Wasserstein-2 gradient flow](usa-wasserstein-gradient-flow.md)
 - [Weighted-metric structure and Dobrushin Wasserstein stability of normalized self-attention](sa-non-gradient-and-wasserstein-stability.md)
@@ -18,7 +18,7 @@ Continuous-time interacting-particle dynamics of self-attention on the unit sphe
 - [Small-beta synchronization and the spherical Kuramoto limit](small-beta-kuramoto-phase-synchronization.md)
 - [Do large-beta self-attention dynamics have metastable multi-cluster phases?](metastable-multi-cluster-phase-large-beta.md)
 - [Zero-temperature hardmax freezes every spherical configuration](hardmax-voronoi-fixed-points-and-polytopes.md)
-- [Consensus and multi-cluster equilibria in causal and graph-masked self-attention](causal-and-graph-attention-consensus-criterion.md)
+- [Consensus in causal self-attention](causal-and-graph-attention-consensus-criterion.md)
 - [Value-matrix spectral regimes of attention dynamics](value-matrix-spectral-regimes-noncollapse.md)
 
 ## Related topics
