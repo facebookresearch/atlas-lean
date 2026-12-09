@@ -8,11 +8,9 @@ natural-valued finrank is $0$ if the quotient is infinite-dimensional over $K$.
 
 ## Remarks
 
-The source's claims beyond the statement above. For the classical genus formula when $K$ is the
-full constant field, see Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Corollary
-1.5.5. See also [the genus when the divisor maximum is attained](../../algebraic-curves/divisors-on-curves/genus-ff-eq-of-genus-reached.md)
-and [the index-of-specialty formula for adelic quotients](../../algebraic-curves/divisors-on-curves/index-of-specialty-eq-of-genus-reached.md)
-for the corresponding statements under their respective hypotheses.
+The source's claims beyond the statement above.
+[The genus when the divisor maximum is attained](../../algebraic-curves/divisors-on-curves/genus-ff-eq-of-genus-reached.md)
+and [the index-of-specialty formula for adelic quotients](../../algebraic-curves/divisors-on-curves/index-of-specialty-eq-of-genus-reached.md).
 
 ## Sources
 
