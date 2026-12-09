@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.SingleSweepBaumWelch
+public import CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -25,11 +25,11 @@ for the final-state counts and the two normalized rows.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.SingleSweepBaumWelch
+namespace CSLibExtTest.MachineLearning.Sequence.SingleSweepBaumWelch
 
 open Cslib.MachineLearning.Sequence.HiddenMarkov
 open Cslib.MachineLearning.Sequence.HiddenMarkovLaw (Normalized)
-open Domains.Biology.Bioinformatics.SingleSweepBaumWelch
+open CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch
 
 private noncomputable def model : HMM (Fin 2) (Fin 2) ℝ where
   init s := if s = 0 then 1 else 0
@@ -103,4 +103,4 @@ example : (∑ j, endRow model obs 0 0 (.inl j)) = 0 ∧
 example : endRow model obs 2 1 (.inl 0) = 0 ∧ endRow model obs 2 1 (.inl 1) = 1 / 16 := by
   norm_num [endRow, sweep, model, obs, Finset.sum_filter, Fin.sum_univ_two]
 
-end DomainsTest.Biology.Bioinformatics.SingleSweepBaumWelch
+end CSLibExtTest.MachineLearning.Sequence.SingleSweepBaumWelch

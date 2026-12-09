@@ -19,8 +19,9 @@ Churbanov and Winters-Hilt, *Implementing EM and Viterbi algorithms for Hidden M
 in linear memory*, BMC Bioinformatics 9 (2008), 224, Methods, Eqs. (3)–(6), Theorem 1 and
 Appendix A. Time `t` here is time `t + 1` in the paper: `x 0` is the first observation.
 
-`sweep` tracks any mixture of transition and emission parameters in one table. Its `none`
-column is the forward vector. The other columns are indexed by the requested parameters,
+`sweep` tracks any mixture of transition and emission parameters in one table. If each
+predecessor set contains every state with a nonzero transition into its destination, the `none`
+column equals the forward vector. The other columns are indexed by the requested parameters,
 not by observation times. We reuse the finite-path specifications `pathProb`, `pTrans`,
 `pEmit`, `transPathSum`, and `emitPathSum`, and the separate time-counted sweeps and scaled
 backward recurrences from `BaumWelchSingleSweep`.
@@ -35,7 +36,7 @@ observation likelihood and positivity of its own row denominator, not of the oth
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.SingleSweepBaumWelch
+namespace CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch
 
 open Cslib.MachineLearning.Sequence.HiddenMarkov
 open Cslib.MachineLearning.Sequence.HiddenMarkovLaw (Normalized toNonneg)
@@ -306,4 +307,4 @@ theorem emStep_eq_endRow [Fintype O] (model : ValidHMM S O) (hx : Rich T fun _ :
   exact ⟨emStep_trans_eq T x hx model i, emStep_emit_eq T x hx model i,
     emStep_init_eq T x hx model i⟩
 
-end Domains.Biology.Bioinformatics.SingleSweepBaumWelch
+end CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch
