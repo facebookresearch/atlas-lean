@@ -202383,6 +202383,7 @@
 "WantedExt.Biology.SmallTumourEquilibriumWanted.Stationary": "586174a1b78e26f2",
 "WantedExt.Biology.SmallTumourEquilibriumWanted.fluxDivergence": "a2b3115a53fd6375",
 "WantedExt.Biology.SmallTumourEquilibriumWanted.smallTumour_equilibrium_exists": "e1dc3225e8df3651",
+"WantedExt.Biology.SompolinskyCrisantiSommersWanted.sompolinskyCrisantiSommersRateNetwork": "9fc9141c31b8968f",
 "WantedExt.Biology.SparseCanonicalCorrelationWanted.AlternatingRun": "688231d7bb6c780c",
 "WantedExt.Biology.SparseCanonicalCorrelationWanted.AlternatingRun.coordinate_optimal": "345511938d3e089c",
 "WantedExt.Biology.SparseCanonicalCorrelationWanted.Feasible": "dfc315eb882d3977",

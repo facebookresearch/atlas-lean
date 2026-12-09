@@ -27359,6 +27359,7 @@
   "WantedExt/Biology/SlowestFirstPassageWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Slowest first passage times"},
   "WantedExt/Biology/SmallNoiseStochasticGrowthWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SmallTumourEquilibriumWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Growth-fragmentation tumour-immune equilibrium"},
+  "WantedExt/Biology/SompolinskyCrisantiSommersWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/SparseCanonicalCorrelationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions"},
   "WantedExt/Biology/SparseCortisolDeconvolutionWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/SparseGroupLassoExpressionImputationWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Imputation of association summary statistics"},
