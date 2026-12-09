@@ -31984,6 +31984,7 @@
   "WantedExt/Logic/FischerLadnerClosureWanted": {"to": "Logic/modal-logic", "title": "Propositional dynamic logic"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
   "WantedExt/Logic/SupercriticalTradeoffsWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs", "folder": "resolution-separations-and-supercritical-tradeoffs"},
+  "WantedExt/Logic/SupportingAndAttainingCommonKnowledgeWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "WantedExt/NumberTheory/ArithmeticCancellationFactorWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Irrationality of zeta values"},
   "WantedExt/Physics/AngularSamplingWanted": {"to": "Physics/waves-and-acoustics", "title": "Geometrical optics"},
   "WantedExt/Physics/ComplexVelocityPotentialWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
