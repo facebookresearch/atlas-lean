@@ -12,9 +12,12 @@ It is the cumulative incidence of disease in the presence of the competing risk 
 
 When relative risks are estimated from cohort or case–control studies and the overall population incidence $\bar I(a)$ is known from registries, the baseline hazard is recovered from the fact that $\bar I(a)$ is the average of the covariate-specific incidence over the distribution $F_a$ of risk factors in the at-risk population at age $a$, that is, among members of the underlying population who are disease-free and alive at age $a$ (not the whole population): $\bar I(a) = I_0(a)\int\exp\big(\sum_k\beta_k z_k\big)\,dF_a(z)$. For a relatively rare disease with fixed risk factors (such as SNPs) that have modest effects on disease and competing mortality, $F_a$ can be taken to be constant in $a$.
 
-## Remarks
+## Related topics
 
-Treat disease onset and death from other causes as competing events with cause-specific hazards $I(\cdot \mid Z)$ and $m(\cdot \mid Z)$. The probability of being event-free from $a$ to $u$ is $\exp(-\int_a^u (I + m)\,dv)$, and the density of a disease event at $u$ among those event-free is $I(u \mid Z)$; integrating their product gives $R_{a,a+s}$. Ignoring $m$ (setting it to $0$) gives $1 - \exp(-\int_a^{a+s} I\,dv)$, which overstates risk at older ages where competing mortality is high. Because the hazard enters both the integrand and the survival factor, absolute risk is increasing but not linear in the relative risk, so two people with the same relative risk can face very different absolute risks depending on age and baseline incidence; this is what decides whether risk stratification changes a screening or prevention decision.
+- [Absolute-risk integral under proportional hazards with competing mortality](../absolute-risk.md), the definition stated in Lean
+- [Competing-risk absolute risk from cause-specific hazards, with baseline calibration](absolute-risk-eq-integral-and-baseline-c.md)
+- [Relative Risk](relative-risk.md)
+- [At Risk Covariate Law](at-risk-covariate-law.md)
 
 ## Sources
 

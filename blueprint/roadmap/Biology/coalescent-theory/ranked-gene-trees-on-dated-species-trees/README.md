@@ -38,7 +38,7 @@
 - [Slot](slot.md)
 - [Outputs](outputs.md)
 - [Boundary Mass pos iff](boundary-mass-pos-iff.md)
-- [Ranked Probability root](ranked-probability-root.md)
+- [Ranked gene tree probability summed from the minimum lineage count](ranked-probability-root.md)
 - [Boundary Mass condition](boundary-mass-condition.md)
 - [Total Rate strict Anti](total-rate-strict-anti.md)
 - [Interval Mass eq spectral](interval-mass-eq-spectral.md)

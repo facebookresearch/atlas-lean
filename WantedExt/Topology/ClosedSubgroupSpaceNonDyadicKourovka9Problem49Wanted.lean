@@ -40,7 +40,7 @@ covers the groups for which a source states the theorem: profinite (for compact 
 disconnected) or abelian groups (Protasov's survey, Theorem 1.5; Tsybenko's main theorem, for
 compact abelian groups, is that the space is dyadic iff the weight is less than `ℵ₂`, zbMATH Zbl
 0617.22006). The Archive's "Yes" for every compact group rests on the same paper, whose zbMATH
-reviewer notes that the main result extends to all compact groups; that general form is not stated
+review notes that the main result extends to all compact groups; that general form is not stated
 here.
 -/
 
