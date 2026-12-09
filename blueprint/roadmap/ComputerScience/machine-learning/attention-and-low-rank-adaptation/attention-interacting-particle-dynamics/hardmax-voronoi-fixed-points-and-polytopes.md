@@ -6,11 +6,11 @@ Let $d \ge 2$ and $n \ge 2$, and consider the zero-temperature hardmax operator 
 
 ## Depends on
 
-- [Zero-temperature hardmax attention and spherical Voronoi cells](hardmax-attention-voronoi-operator.md)
+- [Zero-temperature hardmax attention](hardmax-attention-voronoi-operator.md)
 
 ## Proof depends on
 
-- [Zero-temperature hardmax attention and spherical Voronoi cells](hardmax-attention-voronoi-operator.md)
+- [Zero-temperature hardmax attention](hardmax-attention-voronoi-operator.md)
 
 ## Sources
 
