@@ -1,28 +1,14 @@
 # Almost multilinear matroids
 
-A matroid is almost multilinear when, for every $\varepsilon > 0$, a scaled rank function of a subspace arrangement approximates its rank function within $\varepsilon$.
+A finite matroid is almost multilinear over a field when, to any positive accuracy, all its ranks are approximated by the dimensions of sums of subspaces divided by a common positive integer.
 
-A *polymatroid* $(E, \tilde r)$ is a finite set $E$ with a function $\tilde r \colon \mathcal{P}(E) \to \mathbb{R}_{\ge 0}$ that is monotone and submodular; it is *linear* over a [field](../../../Algebra/rings-and-fields/field.md) $F$ if $\tilde r(S) = \dim \sum_{e \in S} W_e$ for subspaces $W_e$ of a vector space over $F$. A finite [matroid](matroids-given-by-rank-functions.md) $M$ with ground set $E$ and rank function $r$ (in Mathlib, a `Matroid` with `Matroid.Finite`, and $r$ given by `Matroid.eRk`) is *almost multilinear* if for every $\varepsilon > 0$ there are a linear polymatroid $(E, \tilde r)$ and an integer $c \ge 1$ with
+Let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) and let $M$ be a finite [matroid](matroids-given-by-rank-functions.md) with ground set $E$ and rank function $r$ (in Mathlib, a `Matroid` with `Matroid.Finite`, and $r$ given by `Matroid.eRk`). Then $M$ is *almost multilinear over $K$* if for every $\varepsilon > 0$ there are a finite-dimensional vector space $V$ over $K$, an integer $c \ge 1$ and subspaces $W_e \subseteq V$ for $e \in E$ such that
 
 $$
-\max_{S \subseteq E} \big| r(S) - \tilde r(S)/c \big| < \varepsilon .
+\Big| r(S) - \frac{1}{c} \dim \sum_{e \in S} W_e \Big| < \varepsilon \qquad \text{for every } S \subseteq E .
 $$
 
-In the source's problem formulation the field $F$ is fixed together with the matroid, giving almost multilinearity over $F$.
-
-## Depends on
-
-- [Matroids](matroids-given-by-rank-functions.md)
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Module over a semiring](../../../Algebra/modules/module.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Every multilinear matroid is almost multilinear, taking the representing subspaces themselves for every $\varepsilon$.
+Since $E$ is finite, these strict inequalities for every $S$ are the same as a strict bound $\max_{S \subseteq E} \big| r(S) - \dim \sum_{e \in S} W_e / c \big| < \varepsilon$ on the largest error.
 
 ## Sources
 

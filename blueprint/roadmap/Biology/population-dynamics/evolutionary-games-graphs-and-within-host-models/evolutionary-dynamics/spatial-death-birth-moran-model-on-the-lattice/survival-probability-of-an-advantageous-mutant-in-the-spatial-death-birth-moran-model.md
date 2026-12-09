@@ -20,10 +20,6 @@ $$\mathbb P(\tau_\varnothing = \infty) \ge \Bigl(\frac{1}{p_1} + \frac{q_1}{p_1}
 
 so an advantageous mutant survives with positive probability for every $\beta > 0$; this lower bound is of order $\beta^{d/(d-1)}$ as $\beta \to 0$.
 
-## Proof sketch
-
-The key difference from the biased voter model is that an edge between a mutant $v$ with $k$ resident neighbours and a resident $w$ with $m$ mutant neighbours is biased toward $v$ by $\lambda/((2d-m) + m\lambda) - 1/(k + (2d-k)\lambda) \ge 0$, which vanishes when $k = m = 2d$ (an isolated resident surrounded by mutants next to an isolated mutant) and is maximal for $k = m = 1$. Replacing every edge by the maximal bias gives a dominating Markov random walk for the size of the mutant set, whose gambler's-ruin survival probability is $\overline\pi_1$. For the lower bound only edges to the unbounded resident component are counted: each has bias at least $C_1$, and the isoperimetric inequality $|\partial^\infty A| \ge 2|A|^{1-1/d}$ on $\mathbb Z^d$ yields a dominated walk with drift of order $k^{-1/d}$ at size $k$, whose survival probability is computed by the generalized gambler's ruin formula and bounded by the integral $I(d)$. In one dimension no zero-bias edges arise, which makes the computation exact.
-
 ## Sources
 
-- Jasmine Foo, Einar Bjarki Gunnarsson, Kevin Leder and David Sivakoff, "Dynamics of Advantageous Mutant Spread in Spatial Death-Birth and Birth-Death Moran Models", *Communications on Applied Mathematics and Computation* 6 (2024), 576–604, <https://doi.org/10.1007/s42967-023-00278-6>. Preprint version: arXiv:2209.11852 (2022), Sections 2.4, 3 and 4.3, Proposition 6.1, Lemma 6.2, Proposition 6.3 and Corollary 6.4, <https://doi.org/10.48550/arXiv.2209.11852>.
+- Jasmine Foo, Einar Bjarki Gunnarsson, Kevin Leder and David Sivakoff, "Dynamics of Advantageous Mutant Spread in Spatial Death-Birth and Birth-Death Moran Models", *Communications on Applied Mathematics and Computation* 6 (2024), 576–604, <https://doi.org/10.1007/s42967-023-00278-6>. Preprint version: arXiv:2209.11852v1 (2022), Sections 2.4, 3, 4.3 and 4.4 (eq. (4.3)), Proposition 6.1, Lemma 6.2, Proposition 6.3 and Corollary 6.4, <https://doi.org/10.48550/arXiv.2209.11852>.

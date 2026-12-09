@@ -26,23 +26,7 @@ $$
 \lim_{|\mathbf{x}| \to \infty} |\mathbf{x}|\left(\frac{\partial G_k}{\partial |\mathbf{x}|} - ik G_k\right) = 0.
 $$
 
-Furthermore, $G_k(\cdot, \mathbf{y})$ is the **unique** fundamental solution of $(\Delta + k^2)G = -\delta_{\mathbf{y}}$ satisfying the Sommerfeld radiation condition (distinguishing it from the incoming solution $\frac{e^{-ikr}}{4\pi r}$ and standing-wave combinations $\frac{\cos(kr)}{4\pi r}$).
-
-## Context
-
-With the $e^{-i\omega t}$ time convention, $e^{ikr}/r$ propagates outward ($kr - \omega t$ constant); the Sommerfeld condition selects physical radiation escaping to infinity and eliminates unphysical incoming waves.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-In spherical coordinates centered at $\mathbf{y}$, $\Delta(f(r)/r) = f''(r)/r$ for $r > 0$, so $f(r) = e^{ikr}/(4\pi)$ solves $(\Delta + k^2)G_k = 0$ on $r > 0$. Applying Green's second identity on $\mathbb{R}^3 \setminus B_\varepsilon(\mathbf{y})$ against $\varphi \in C_c^\infty(\mathbb{R}^3)$ and letting $\varepsilon \to 0^+$ evaluates the shrinking-sphere flux integral to $-\varphi(\mathbf{y})$. Uniqueness follows from Rellich's lemma: the difference $w$ of two radiating fundamental solutions solves $(\Delta + k^2)w = 0$ everywhere on $\mathbb{R}^3$ and satisfies the Sommerfeld condition, forcing $w \equiv 0$.
+Furthermore, any $H$ smooth on $\mathbb{R}^3\setminus\{\mathbf{y}\}$ that satisfies the same distributional identity and Sommerfeld radiation condition agrees with $G_k(\cdot,\mathbf{y})$ on $\mathbb{R}^3\setminus\{\mathbf{y}\}$.
 
 ## Sources
 

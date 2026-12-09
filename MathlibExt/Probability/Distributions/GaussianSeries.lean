@@ -113,6 +113,16 @@ lemma sum_Ico_le_tsum_tail (v : ℕ → ℝ≥0) (hsum : Summable v) (n m : ℕ)
   have : ∀ i ∉ Finset.range (m - n), (0 : ℝ) ≤ (v (i + n) : ℝ) := fun i _ => NNReal.coe_nonneg _
   exact sum_le_hasSum _ this (NNReal.summable_coe.mpr hsv).hasSum
 
+/-- On a probability space `P`, if each real-valued `X k` has law `𝓝(0, v k)` with
+`v k : ℝ≥0` for every `k : ℕ`, then for every `s : Finset ℕ` the sum `∑ k ∈ s, X k` has
+mean `0`. -/
+private lemma integral_finsetSum_eq_zero_of_hasLaw {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
+    (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P) (s : Finset ℕ) :
+    ∫ ω, ∑ k ∈ s, X k ω ∂P = 0 := by
+  rw [integral_finsetSum s (fun k _ => (hgauss k).hasGaussianLaw.integrable)]
+  exact Finset.sum_eq_zero (fun k _ => integral_eq_zero_of_hasLaw (hgauss k))
+
 /-- For `n ≤ m`, the `L²` distance between the partial sums up to `n` and `m` is at most
 `√(∑' k, v (k + n))`, the square root of the tail of the variance series. -/
 lemma dist_partialSumLp_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -133,12 +143,8 @@ lemma dist_partialSumLp_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     ext k; simp only [Finset.mem_sdiff, mem_range, mem_Ico, not_lt]; omega
   rw [eLpNorm_congr_ae hae]
   have hf_lp : MemLp f 2 P :=
-    memLp_finsetSum _ (fun k _ => (hgauss k).hasGaussianLaw.memLp_two)
-  have hf_mean : ∫ ω, f ω ∂P = 0 := by
-    change ∫ ω, ∑ k ∈ Ico n m, X k ω ∂P = 0
-    rw [integral_finsetSum _ (fun k _ =>
-      ((hgauss k).hasGaussianLaw.memLp_two).integrable (by norm_num))]
-    exact Finset.sum_eq_zero (fun k _ => integral_eq_zero_of_hasLaw (hgauss k))
+    ((Lp.memLp (partialSumLp hgauss m)).sub (Lp.memLp (partialSumLp hgauss n))).ae_eq hae
+  have hf_mean : ∫ ω, f ω ∂P = 0 := integral_finsetSum_eq_zero_of_hasLaw hgauss (Ico n m)
   have h_sq_le : (eLpNorm f 2 P).toReal ^ 2 ≤ ∑' k, (v (k + n) : ℝ) := by
     rw [eLpNorm_sq_eq_variance hf_lp hf_mean, variance_icoSum_eq hindep hgauss n m]
     exact sum_Ico_le_tsum_tail v hsum n m
@@ -216,10 +222,6 @@ lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     HasLaw (fun ω => ∑ k ∈ range n, X k ω) (gaussianReal 0 (∑ k ∈ range n, v k)) P := by
   have hG := hasGaussianLaw_partialSum X v hindep hgauss n
   have hIsG : IsGaussian (P.map (fun ω => ∑ k ∈ range n, X k ω)) := hG.isGaussian_map
-  have hmean : ∫ ω, (∑ k ∈ range n, X k ω) ∂P = 0 := by
-    rw [integral_finsetSum _ fun k _ =>
-      ((hgauss k).hasGaussianLaw.memLp_two).integrable one_le_two]
-    simp only [integral_eq_zero_of_hasLaw (hgauss _), Finset.sum_const_zero]
   constructor
   · exact hG.aemeasurable
   · have h1 := hIsG.eq_gaussianReal (P.map (fun ω => ∑ k ∈ range n, X k ω))
@@ -227,14 +229,9 @@ lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     congr 1
     · rw [integral_map hG.aemeasurable aestronglyMeasurable_id]
       simp only [id]
-      exact hmean
-    · rw [variance_map aemeasurable_id hG.aemeasurable, Function.id_comp]
-      rw [show (fun ω => ∑ k ∈ range n, X k ω) = (∑ k ∈ range n, X k) from
-        funext (fun ω => (Finset.sum_apply ω (range n) X).symm)]
-      rw [IndepFun.variance_sum
-        (fun k _ => (hgauss k).hasGaussianLaw.memLp_two)
-        (fun i hi j hj hij => hindep.indepFun hij)]
-      simp only [variance_of_hasLaw (hgauss _)]
+      exact integral_finsetSum_eq_zero_of_hasLaw hgauss (range n)
+    · rw [variance_map aemeasurable_id hG.aemeasurable, Function.id_comp,
+        range_eq_Ico, variance_icoSum_eq hindep hgauss 0 n]
       simp only [← NNReal.coe_sum]
       exact Real.toNNReal_coe
 
