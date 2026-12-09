@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Analysis/ErdosProblem1048Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2bf130d94186ef3abfa8b5eccd842aaced89d16c9c10c9d148d8004d59ffba9", "rationale": "Adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1048.lean` (commit 1743add1b050bbae87257794a29f68ad2d7d6df8) after the Meta header. Also: the statement docstrings no longer end with \"(established)\"; each names its statement neutrally.", "upstream_sha256": "421f13cd068b325aae80c05c584b36e7358c0bf2e05ea2fb259206615f0f0d8f"}
+    {"path": "WantedExt/Analysis/ErdosProblem1048Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25ef177560ea506af3001fee216468f11cf917acf2e4dc94e8eff8d1a8a394eb", "rationale": "Adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/1048.lean` (commit 1743add1b050bbae87257794a29f68ad2d7d6df8) after the Meta header. Also: the statement docstrings no longer end with \"(established)\"; each names its statement neutrally. Also: the module overview quotes what Erdős Problems records instead of calling its targets established.", "upstream_sha256": "421f13cd068b325aae80c05c584b36e7358c0bf2e05ea2fb259206615f0f0d8f"}
   ]
 }

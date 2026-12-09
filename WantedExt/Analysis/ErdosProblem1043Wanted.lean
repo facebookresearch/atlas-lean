@@ -42,10 +42,12 @@ namespace MathlibExt.Analysis.ErdosProblem1043Wanted
 
 /-! Source record `FC-ErdosProblem1043`, ported from FormalConjectures
 `ErdosProblems/1043.lean` (`theorem erdos_1043` and its weak variant)
-and checked against erdosproblems.com/1043. Status: resolved false (Pommerenke
-[Po61]). The historical positive length-2 claim is preserved as
-`conjecture` (disproved); its negation is the unregistered companion
-`disprovedConjecture`. The 3.3 bound is the established companion target
+and checked against erdosproblems.com/1043. Erdős Problems, Problem #1043,
+records that "Pommerenke [Po61] (using his previous work [Po59]) proved that
+the answer is no" and that "Pommerenke also proved there always exists a line
+such that the projection has measure at most $3.3$". The historical positive
+length-2 claim is preserved as `conjecture`; its negation is the unregistered
+companion `disprovedConjecture`. The 3.3 bound is the companion target
 `weakVariant`. -/
 
 /-- The sublevel set `{z : |f(z)| ≤ 1}`. -/
