@@ -60,8 +60,8 @@ checks this); the source's Remark 2.7 relaxes it to the cherry types that can ap
 ## References
 
 * L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*, Journal
-  of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6; not
-  read for this pull request.
+  of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6
+  (not read).
 * L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
   arXiv:1409.2957 (2014), the version read, whose numbering the locators of this module follow,
   Section 2: the model (p. 4, with Figure 1 for cherries and pendants), Lemma 2.1 (p. 5),
