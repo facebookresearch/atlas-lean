@@ -7,11 +7,36 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Omics.PoissonLogConcave
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Order.Filter.Extr
+
+import Mathlib.Probability.Independence.Integration
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Topology.MetricSpace.HausdorffDistance
+
+/-!
+# Poisson log-concave read counts and quadrature estimation
+
+`WantedExt.Biology.PoissonLogConcaveWanted.concaveSequences`,
+`WantedExt.Biology.PoissonLogConcaveWanted.IsMaximumLikelihoodEstimate`,
+`WantedExt.Biology.PoissonLogConcaveWanted.IsConcaveProjection`, and
+`WantedExt.Biology.PoissonLogConcaveWanted.IsAcceleratedProximalAscent`
+express the grid constraint, likelihood maximization, Euclidean projection, and updates.
+
+## Main results
+
+`WantedExt.Biology.PoissonLogConcaveWanted.poisson_log_concave_model` assembles the
+compound law, normalization, grid concavity, likelihood and derivative identities,
+and the existence of a projection with feasible accelerated updates.
+
+Source: T. B. Hashimoto, M. D. Edwards and D. K. Gifford,
+"Universal count correction for high-throughput sequencing", PLoS Computational Biology
+10 (2014), e1003494, Results "Read counts in sequencing data are highly overdispersed"
+and Methods "Poisson log-concave distributions",
+https://doi.org/10.1371/journal.pcbi.1003494, PMCID PMC3945112.
+-/
 
 @[expose] public section
 
@@ -54,6 +79,92 @@ def IsAcceleratedProximalAscent {Q : ℕ} (η : Fin (Q + 1) → ℝ) (n : ℕ �
       deriv (fun t => gridLogLikelihood η n (Function.update (y k) q t)) (y k q)) ∧
     y (k + 1) = fun q => u (k + 1) q + momentum k * (u (k + 1) q - u k q)
 
+private theorem compound_singleton (φ : ℝ → ℝ)
+    (hφ : Integrable fun r => Real.exp (φ r)) (G : ℕ) (x : Fin G → ℕ) :
+    ((Measure.pi fun _ : Fin G => volume.tilted φ).bind
+      (fun r => Measure.pi fun i : Fin G => poissonMeasure (Real.exp (r i)).toNNReal))
+        {x} = ∏ i, ENNReal.ofReal (marginal φ (x i)) := by
+  have := isProbabilityMeasure_tilted hφ
+  have hm : Measurable fun r : ℝ => poissonMeasure (Real.exp r).toNNReal :=
+    measurable_poissonMeasure.comp Real.measurable_exp.real_toNNReal
+  have hf (i : Fin G) : Measurable fun r : ℝ =>
+      poissonMeasure (Real.exp r).toNNReal {x i} :=
+    (Measure.measurable_coe (measurableSet_singleton _)).comp hm
+  have hpi : Measurable fun r : Fin G → ℝ =>
+      Measure.pi fun i : Fin G => poissonMeasure (Real.exp (r i)).toNNReal :=
+    measurable_pi_poissonMeasure.comp (Measurable.of_eval fun i =>
+      (Real.measurable_exp.comp (measurable_pi_apply i)).real_toNNReal)
+  rw [Measure.bind_apply (measurableSet_singleton _) hpi.aemeasurable]
+  simp_rw [Measure.pi_singleton]
+  have hind : iIndepFun
+      (fun i : Fin G => fun r : Fin G → ℝ => poissonMeasure (Real.exp (r i)).toNNReal {x i})
+      (Measure.pi fun _ : Fin G => volume.tilted φ) :=
+    iIndepFun_pi (μ := fun _ : Fin G => volume.tilted φ)
+      (X := fun i r => poissonMeasure (Real.exp r).toNNReal {x i})
+      (fun i => (hf i).aemeasurable)
+  have hprod := lintegral_prod_eq_prod_lintegral_of_indepFun Finset.univ
+    (fun i : Fin G => fun r : Fin G → ℝ => poissonMeasure (Real.exp (r i)).toNNReal {x i})
+    hind (fun i => (hf i).comp (measurable_pi_apply i))
+  rw [hprod]
+  apply Finset.prod_congr rfl
+  intro i hi
+  rw [(measurePreserving_eval (fun _ : Fin G => volume.tilted φ) i).lintegral_comp (hf i)]
+  rw [← Measure.bind_apply (measurableSet_singleton _) hm.aemeasurable]
+  exact bind_poissonMeasure_singleton φ (x i)
+
+private theorem exists_projection (Q : ℕ) :
+    ∃ project : (Fin (Q + 1) → ℝ) → (Fin (Q + 1) → ℝ),
+      IsConcaveProjection Q project := by
+  classical
+  let K : Set (EuclideanSpace ℝ (Fin (Q + 1))) :=
+    {u | u.ofLp ∈ concaveSequences Q}
+  have hc : IsClosed K := by
+    change IsClosed {u : EuclideanSpace ℝ (Fin (Q + 1)) |
+      ∀ p q : Fin Q, p ≤ q →
+        u.ofLp q.succ - u.ofLp q.castSucc ≤ u.ofLp p.succ - u.ofLp p.castSucc}
+    simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun p => isClosed_iInter fun q =>
+      isClosed_iInter fun _ => isClosed_le
+        ((PiLp.continuous_apply 2 _ q.succ).sub (PiLp.continuous_apply 2 _ q.castSucc))
+        ((PiLp.continuous_apply 2 _ p.succ).sub (PiLp.continuous_apply 2 _ p.castSucc))
+  have hn : K.Nonempty := ⟨0, by
+    intro p q hpq
+    simp⟩
+  have hex (v : Fin (Q + 1) → ℝ) : ∃ w ∈ concaveSequences Q,
+      IsMinOn (fun u => ∑ q, (u q - v q) ^ 2) (concaveSequences Q) w := by
+    obtain ⟨w, hw, he⟩ := hc.exists_infDist_eq_dist hn (WithLp.toLp 2 v)
+    refine ⟨w.ofLp, hw, ?_⟩
+    intro u hu
+    have hd : dist (WithLp.toLp 2 v) w ≤
+        dist (WithLp.toLp 2 v) (WithLp.toLp 2 u) := by
+      rw [← he]
+      exact Metric.infDist_le_dist_of_mem hu
+    have hs := (sq_le_sq₀ dist_nonneg dist_nonneg).2 hd
+    rw [dist_eq_norm, dist_eq_norm, EuclideanSpace.real_norm_sq_eq,
+      EuclideanSpace.real_norm_sq_eq] at hs
+    change ∑ q, (w.ofLp q - v q) ^ 2 ≤ ∑ q, (u q - v q) ^ 2
+    simpa only [WithLp.ofLp_sub, WithLp.ofLp_toLp, Pi.sub_apply, sub_sq_comm] using hs
+  choose project hp using hex
+  exact ⟨project, hp⟩
+
+private theorem exists_updates {Q : ℕ} (η : Fin (Q + 1) → ℝ) (n : ℕ →₀ ℕ)
+    (project : (Fin (Q + 1) → ℝ) → (Fin (Q + 1) → ℝ))
+    (hp : IsConcaveProjection Q project) (step momentum : ℕ → ℝ)
+    (ψ₀ : Fin (Q + 1) → ℝ) (hψ₀ : ψ₀ ∈ concaveSequences Q) :
+    ∃ u y : ℕ → Fin (Q + 1) → ℝ,
+      IsAcceleratedProximalAscent η n project step momentum ψ₀ u y ∧
+      ∀ k, u k ∈ concaveSequences Q := by
+  let state : ℕ → (Fin (Q + 1) → ℝ) × (Fin (Q + 1) → ℝ) :=
+    Nat.rec (ψ₀, ψ₀) fun k s =>
+      let next := project (fun q => s.2 q + step k *
+        deriv (fun t => gridLogLikelihood η n (Function.update s.2 q t)) (s.2 q))
+      (next, fun q => next q + momentum k * (next q - s.1 q))
+  refine ⟨fun k => (state k).1, fun k => (state k).2, ⟨rfl, rfl, fun k => ⟨rfl, rfl⟩⟩, ?_⟩
+  intro k
+  cases k with
+  | zero => exact hψ₀
+  | succ k => exact (hp _).1
+
 /-- **Poisson log-concave read-count model and quadrature estimation.**
 The independent latent log-rates have law `Measure.pi (fun _ => volume.tilted φ)`,
 whose one-base density is `exp (φ λ) / ∫ t, exp (φ t)`. Given the log-rates, counts
@@ -80,7 +191,7 @@ Source: T. B. Hashimoto, M. D. Edwards and D. K. Gifford,
 10 (2014), e1003494, Results "Read counts in sequencing data are highly overdispersed"
 and Methods "Poisson log-concave distributions",
 https://doi.org/10.1371/journal.pcbi.1003494, PMCID PMC3945112. -/
-theorem_wanted poisson_log_concave_model (φ : ℝ → ℝ)
+public theorem poisson_log_concave_model (φ : ℝ → ℝ)
     (hconcave : ConcaveOn ℝ Set.univ φ)
     (hintegrable : Integrable fun r => Real.exp (φ r))
     (Q : ℕ) (η : Fin (Q + 1) → ℝ) (a h : ℝ) (hpositive : 0 < h)
@@ -115,5 +226,23 @@ theorem_wanted poisson_log_concave_model (φ : ℝ → ℝ)
         ∀ ψ₀ ∈ concaveSequences Q, ∃ u y : ℕ → Fin (Q + 1) → ℝ,
           IsAcceleratedProximalAscent η n project step momentum ψ₀ u y ∧
           ∀ k, u k ∈ concaveSequences Q)
+    := by
+  have _ := hpositive
+  have := isProbabilityMeasure_tilted hintegrable
+  refine ⟨inferInstance, ?_, compound_singleton φ hintegrable,
+    hasSum_marginal hintegrable, ?_, ?_, ?_, ?_, ?_⟩
+  · intro G
+    exact iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
+  · exact antitone_grid_sub_of_concaveOn hconcave hgrid
+  · intro ψ
+    exact ⟨hasSum_gridMarginal η ψ, gridLogLikelihood_eq_sum_log η n ψ⟩
+  · intro ψ
+    simp only [IsMaximumLikelihoodEstimate, isMaxOn_iff,
+      gridLogLikelihood_eq_sum_log η n]
+  · exact hasDerivAt_gridLogLikelihood_update η n
+  · obtain ⟨project, hp⟩ := exists_projection Q
+    refine ⟨project, hp, ?_⟩
+    intro step momentum hstep hmomentum ψ₀ hψ₀
+    exact exists_updates η n project hp step momentum ψ₀ hψ₀
 
 end WantedExt.Biology.PoissonLogConcaveWanted
