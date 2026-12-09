@@ -19,7 +19,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 namespace MathlibExt.StatisticalMechanics.SphericalRiemannianDerivativesWanted
 
-/-- **Spherical Riemannian derivatives.** Let $N \ge 2$, $r > 0$, and let
+/-- **Projecting the gradient and correcting the Hessian on a sphere.**
+Let $N \ge 2$, $r > 0$, and let
 $F : \mathbb{R}^N \to \mathbb{R}$ be $C^2$ on an open neighbourhood $U$ of
 $S^{N-1}(r)$. At $\|\sigma\|=r$, put
 $T=(\mathbb{R}\sigma)^\perp=\{\tau:\langle\tau,\sigma\rangle=0\}$,
@@ -45,11 +46,17 @@ If $r^2=N$ (equivalently $r=\sqrt N$), this is
 $H_{\mathbb S}=A-(pF(\sigma)/N)I_T$; if also $F(\sigma)=Nu$, it is
 $H_{\mathbb S}=A-puI_T$. This includes homogeneous polynomials of integer degree.
 
-Sources: A. Auffinger, G. Ben Arous, and J. Černý, *Random Matrices and Complexity of
-Spin Glasses*, CPAM 66 (2013), 165–201, §3.1,
-https://doi.org/10.1002/cpa.21422; G. Ben Arous, S. Mei, A. Montanari, and M. Nica,
-*The Landscape of the Spiked Tensor Model*, CPAM 72 (2019), 2282–2330, §5.1,
-https://doi.org/10.1002/cpa.21861. -/
+Source: A. Auffinger, G. Ben Arous, and J. Černý, *Random Matrices and Complexity of Spin Glasses*,
+CPAM 66 (2013), 165–201. In arXiv:1003.1129v2, (3.8)–(3.9) give the conditional Hessian shift
+for the pure spherical spin model. https://doi.org/10.1002/cpa.21422
+
+Source: G. Ben Arous, S. Mei, A. Montanari, and M. Nica, *The Landscape of the Spiked Tensor
+Model*, CPAM 72 (2019), 2282–2330. In arXiv:1711.05424v2, §4.3, (66)–(67) give the projected
+gradient and Hessian of the spiked tensor objective on the unit sphere.
+https://doi.org/10.1002/cpa.21861
+
+These passages do not prove the full statement here for arbitrary radius and real homogeneity
+degree. -/
 public theorem_wanted spherical_riemannian_derivatives
     (N : ℕ) (_hN : 2 ≤ N) (r : ℝ) (_hr : 0 < r)
     (F : EuclideanSpace ℝ (Fin N) → ℝ)
