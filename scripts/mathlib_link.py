@@ -11,7 +11,7 @@ that graph, this prints
 the line of the declaration's name in Mathlib's source at the graph's revision, with the name as the link's title.
 The address works on every site; scripts/build_mathlib_pages.py points such a link at the declaration's Mathlib
 page when the site has one. A name that is not a node is reported and makes the command fail; nothing is guessed.
-docs/mathlib-pages.md describes the link scheme.
+docs/graph/mathlib-pages.md describes the link scheme.
 """
 
 from __future__ import annotations

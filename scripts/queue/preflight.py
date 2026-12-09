@@ -3940,7 +3940,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     if count > max_files:
         risky.append(f"it changes {count} files, more than {max_files}, so it is likelier to conflict")
     if any(f in PIN_FILES for f in files):
-        risky.append("it changes the Lean or dependency pins: follow docs/version-bumps.md")
+        risky.append("it changes the Lean or dependency pins: follow docs/infra/version-bumps.md")
     for item in risky:
         warnings.append(f"{item}; queue it at a quiet hour or when the queue is short (it has {queue_length} "
                         "entries now), so that few builds restart behind it if it fails")

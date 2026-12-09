@@ -7,7 +7,7 @@
     python scripts/import_mathgraph.py --check-map [--base REV]
 
 The manifest is an allowlist: each JSON line authorises one page, planned or credited to one Mathlib declaration
-(docs/BLUEPRINT.md, "Mathlib-credited pages"), its annotation and its row of scripts/mathgraph-map.jsonl. Nothing else
+(docs/graph/maintaining.md, "Mathlib-credited pages"), its annotation and its row of scripts/mathgraph-map.jsonl. Nothing else
 of mathgraph is read. The file must have the SHA-256 given, which the review approved, every row must match
 MANIFEST_SCHEMA and pass the checks docs/mathgraph-import.md lists, and the whole change is laid out and checked before
 anything is written: a check that fails stops the run, writes nothing, names the problems found and exits 1. --check
@@ -143,7 +143,7 @@ MANIFEST_SCHEMA = {
         },
     },
     # A Mathlib-credited row states what its declaration states, with no sketch and no prerequisite of its own: the
-    # build derives its edges (docs/BLUEPRINT.md, "Mathlib-credited pages"). Only such a row names a declaration.
+    # build derives its edges (docs/graph/maintaining.md, "Mathlib-credited pages"). Only such a row names a declaration.
     "if": {"required": ["kind"], "properties": {"kind": {"const": "mathlib"}}},
     "then": {
         "required": ["mathlib"],
@@ -277,7 +277,7 @@ class Page(wiki.Target):
 @dataclass
 class Wiki:
     """What the checks read of the wiki: each page's annotation and the pages that have more than one, the annotation
-    ids, the card folders (docs/cards.md), the addresses the card move ledger records and the keys the map holds, each
+    ids, the card folders (docs/graph/cards.md), the addresses the card move ledger records and the keys the map holds, each
     with its line of the map and the page it was imported at."""
 
     owners: dict[Path, dict]
@@ -619,7 +619,7 @@ def read_wiki(problems: list[str]) -> Wiki:
 
 def annotation_owners() -> tuple[dict[Path, dict], set[Path], set[str], set[Path]]:
     """Each page's annotation, as the sync reads the rows (sync_wiki.read_annotations), by the page's resolved path; the
-    pages with more than one; the annotation ids; and the card folders (docs/cards.md)."""
+    pages with more than one; the annotation ids; and the card folders (docs/graph/cards.md)."""
     owners: dict[Path, dict] = {}
     doubled: set[Path] = set()
     ids: set[str] = set()
@@ -760,7 +760,7 @@ def claim_problems(name: str, claims: list[tuple[Path, str]], own: Path | None =
 
 def mathlib_problems(rows: list[Row]) -> list[str]:
     """What keeps the manifest's Mathlib-credited rows from crediting their declarations as sync_wiki reads credit
-    (docs/BLUEPRINT.md, "Mathlib-credited pages"): the links folder's credits are ambiguous, which `sync_wiki.py
+    (docs/graph/maintaining.md, "Mathlib-credited pages"): the links folder's credits are ambiguous, which `sync_wiki.py
     mathlib-names` refuses too (credited_mathlib); a declaration two rows name, or that a page already credits, to
     Mathlib or as a declaration of this project (claimants), while a declaration has one page; or lake-manifest.json
     pins no Mathlib revision, which the map records (pinned_mathlib). A row an earlier sync wrote with a module and a
@@ -843,7 +843,7 @@ def page_identity(target: str, known: Wiki) -> tuple[dict | None, list[str]]:
         problems.append(f"{target} has more than one annotation row, so no one identity to bind")
     own = annotation.get("extensions", {}).get(sync.OWN)
     if isinstance(own, dict) and "held" in own:
-        problems.append(f"{target} is held back, and unlinked until its declaration is fixed (docs/BLUEPRINT.md, "
+        problems.append(f"{target} is held back, and unlinked until its declaration is fixed (docs/graph/rules.md, "
                         "Maintaining articles); a held page is no dependency of an imported page")
     identity = {"path": target, "statement_sha256": statement_sha256(page),
                 "annotation_sha256": annotation_sha256(annotation)}
@@ -1031,7 +1031,7 @@ def generator_order(folder: str, title: str, kids: list, fields: dict) -> list:
 
 
 def card_holding(folder: Path, cards: set[Path]) -> Path | None:
-    """The card a folder is or lies in (docs/cards.md), found as sync_wiki.apply_declarations finds it; None if none."""
+    """The card a folder is or lies in (docs/graph/cards.md), found as sync_wiki.apply_declarations finds it; None if none."""
     roadmap = wiki.ROADMAP.resolve()
     for up in (folder.resolve(), *folder.resolve().parents):
         if up in cards:
@@ -1116,7 +1116,7 @@ def lay_out(directory: Path, kids: list, taken: dict[str, str], retired: set[str
     the names their pages and subfolders have, existing and new (see existing_names). A new part (`part-NN`) is
     numbered after the parts its folder has, by generate_wiki.chunk or grouped, and is refused if its path is taken;
     any other new folder takes the name the taxonomy gives it, which may not have a part's form, and is refused if its
-    folder's list has that name. A folder whose address the card move ledger records (docs/cards.md) is refused
+    folder's list has that name. A folder whose address the card move ledger records (docs/graph/cards.md) is refused
     too."""
     here = directory.relative_to(wiki.ROADMAP).as_posix()
     for kid in kids:
@@ -1307,7 +1307,7 @@ def read_as_written(page: Page, text: str, sections: list[tuple[str, str]]) -> b
 def page_annotation(row: Row, path: Path) -> dict:
     """The annotation of a row's page at *path*: its fresh id and seed; the pending prerequisites and `not_ready` flag
     of a page that has any; and for a Mathlib-credited row, its Lean link to Mathlib's repository with the declaration
-    and its module, and Autoform's `mathlib` flag (docs/BLUEPRINT.md, "Mathlib-credited pages"). Never a `kind` or a
+    and its module, and Autoform's `mathlib` flag (docs/graph/maintaining.md, "Mathlib-credited pages"). Never a `kind` or a
     `status`, which lean-facts derives."""
     data = row.data
     annotation: dict = {"subject": [{"type": "generic", "uri": "../" + path.relative_to(wiki.VAULT).as_posix()}],
@@ -1530,7 +1530,7 @@ def make_plan(manifest: Path, digest: str) -> Plan:
         holder = card_holding(wiki.ROADMAP / found[0], known.cards) if found else None
         if holder is not None:
             problems.append(f"{row.where()}: its folder {PREFIX}{found[0]} is in the card {repo_path(holder)}/, which "
-                            "holds only the statements its editors place in it (docs/cards.md)")
+                            "holds only the statements its editors place in it (docs/graph/cards.md)")
         elif found and make(found[0]):
             pages[row.key] = Page.of(row, found[1])
             children[found[0]].append(pages[row.key])

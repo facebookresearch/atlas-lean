@@ -1099,7 +1099,7 @@ class RemergeTests(unittest.TestCase):
         self.assertIn("- [Q](part-2/q.md) (not in the copy of part-2/README.md after its refresh)", report["reason"])
         self.assertEqual(repo.git("status", "--porcelain"), "")
 
-    @unittest.skipUnless(importlib.util.find_spec("autoform_cli"), "needs Autoform, as docs/BLUEPRINT.md installs it")
+    @unittest.skipUnless(importlib.util.find_spec("autoform_cli"), "needs Autoform, as docs/infra/website.md installs it")
     def test_a_part_item_with_the_repositorys_own_sync(self) -> None:
         status, report, repo = self.folder_page_case("real-parts", pages=self.split_pages(), real=True)
         self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
@@ -1146,7 +1146,7 @@ class RemergeTests(unittest.TestCase):
                 self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
                 self.assert_sections(name, report, repo)
 
-    @unittest.skipUnless(importlib.util.find_spec("autoform_cli"), "needs Autoform, as docs/BLUEPRINT.md installs it")
+    @unittest.skipUnless(importlib.util.find_spec("autoform_cli"), "needs Autoform, as docs/infra/website.md installs it")
     def test_a_sectioned_folder_page_with_the_repositorys_own_sync(self) -> None:
         for name, (base, head, main) in self.sectioned_cases().items():
             with self.subTest(case=name):

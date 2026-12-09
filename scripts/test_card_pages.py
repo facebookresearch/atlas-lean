@@ -1,4 +1,4 @@
-"""The site's cards (docs/cards.md#reading): website/hooks/card_pages.py shows card data only from a rollup of the
+"""The site's cards (docs/graph/cards.md#reading): website/hooks/card_pages.py shows card data only from a rollup of the
 commit being built, shows each card's derived edges with their witnesses, and keeps every address the move ledger
 retired, with the ledger check's receipt and with or without card data."""
 
@@ -135,7 +135,7 @@ def rename(old: str, new: str, number: int, pages: dict[str, int] | None = None,
            folders: dict[str, int] | None = None) -> list[dict]:
     """The rows of renaming the folder ``old`` to ``new``: the folder's own row and one for each page and each
     folder inside it, by name with its article number, since a folder row moves the folder alone
-    (docs/cards.md#move-ledger). A folder inside it moves alone too: what it holds needs rows of its own."""
+    (docs/graph/cards.md#move-ledger). A folder inside it moves alone too: what it holds needs rows of its own."""
     rows = [{"folder": old, "to": new, "article_id": af(number)}]
     rows += [{"page": f"{old}/{name}", "to": f"{new}/{name}", "article_id": af(page)}
              for name, page in (pages or {}).items()]
@@ -145,7 +145,7 @@ def rename(old: str, new: str, number: int, pages: dict[str, int] | None = None,
 
 
 def links_digest(files: dict[str, bytes | None]) -> str:
-    """The digest of a links folder's files, by name, as docs/cards.md#move-ledger gives it: sha256 over each file,
+    """The digest of a links folder's files, by name, as docs/graph/cards.md#move-ledger gives it: sha256 over each file,
     in sorted order of name, as its name, a NUL, its length in bytes (`-` for a defaults file that is no regular
     file), a NUL and its bytes."""
     digest = hashlib.sha256()
@@ -157,7 +157,7 @@ def links_digest(files: dict[str, bytes | None]) -> str:
 
 
 def ledger_digest(files: list[tuple[str, bytes]]) -> str:
-    """The digest of the move ledger's files, by path in logical order, as docs/cards.md#reading gives it: sha256 over
+    """The digest of the move ledger's files, by path in logical order, as docs/graph/cards.md#reading gives it: sha256 over
     each file, as its path in the repository, a NUL, its length in bytes in decimal, a NUL and its bytes."""
     digest = hashlib.sha256()
     for path, data in files:
@@ -410,7 +410,7 @@ class CardDataTests(unittest.TestCase):
 
 
 class RedirectTests(unittest.TestCase):
-    """Every old address of the move ledger keeps leading to its page (docs/cards.md#reading), for the route
+    """Every old address of the move ledger keeps leading to its page (docs/graph/cards.md#reading), for the route
     shapes render publishes: a statement with a declaration kind boxed on its folder's page, any other statement
     on its own page, a folder on its page, and explorer links `#node=<address>`."""
 
@@ -1385,7 +1385,7 @@ class OracleTests(unittest.TestCase):
 
 
 class LedgerDigestTests(unittest.TestCase):
-    """The receipt's ledger digest (docs/cards.md#reading): per file, in logical order, its path, a NUL, its length
+    """The receipt's ledger digest (docs/graph/cards.md#reading): per file, in logical order, its path, a NUL, its length
     in decimal, a NUL and its bytes; never a join of the rows."""
 
     FILES = [("scripts/card-moves.jsonl", b'{"a": "1"}\n'), ("scripts/card-moves.d/20260101T000000Z-x.jsonl",
