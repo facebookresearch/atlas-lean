@@ -30,6 +30,8 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md)
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)
 
+- [Chromatic descent, Lubin–Tate realization, and telescopes](chromatic-descent-and-telescopes/README.md)
+
 ## Sources
 
 - Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Annals of Mathematics Studies 128, Princeton University Press, 1992.

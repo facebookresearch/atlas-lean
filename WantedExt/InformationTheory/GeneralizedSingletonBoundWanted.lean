@@ -23,8 +23,7 @@ open MathlibExt.Combinatorics.Coding.ListDecoding
 /-- **Generalized Singleton bound for list decoding.** A finite code over a nonempty alphabet
 of size `q`, list decodable from `e` errors with list size `L ≥ 1`, satisfies
 `|C| ≤ L * q^(n - a)` for `a = ⌊(L + 1)e/L⌋ ≤ n`. For a linear code over a field of size
-`q > L`, its dimension is at most `n - a`. The condition `q > L` is essential: the full binary
-length-one code with `L = 2` and `e = a = 1` has dimension one.
+`q > L`, its dimension is at most `n - a`, where `n` is the code length.
 
 For `e = ⌊ρn⌋`, `ρ ≥ 0`, positive length, nonempty code and `q ≥ 2`, the rate
 `R = log_q |C| / n` satisfies the explicit finite-length bound
@@ -33,7 +32,8 @@ For fixed `q` and `L`, the final term tends to zero, giving the asymptotic bound
 The case `L = 1` recovers the Singleton bound.
 
 Source: Chong Shangguan and Itzhak Tamo, "Combinatorial list-decoding of Reed-Solomon codes
-beyond the Johnson radius", STOC 2020, arXiv:1911.01502, Theorem 1.2. -/
+beyond the Johnson radius", STOC 2020, arXiv:1911.01502, Theorem 1.2, equations (1) and (2),
+for the size and dimension bounds. The source does not prove the finite-length rate bound. -/
 theorem_wanted generalizedSingletonBound
     {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     {n q e L a : ℕ} (C : Finset (Fin n → α))

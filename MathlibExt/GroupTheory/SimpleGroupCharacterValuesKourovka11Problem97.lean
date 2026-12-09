@@ -30,7 +30,8 @@ This module refutes Kourovka Problem 11.97 using involutions in
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.97 (S. P.
-Strunkov). UnsolvedMath record UM-00700789 (`KOU-11.97`), dataset ulamai/UnsolvedMath v1.8.0.
+Strunkov). UnsolvedMath record UM-00700789 (`KOU-11.97`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The groups are finite non-abelian simple groups: the cyclic groups of prime order all have the
 single value 1 at the identity, which would refute the statement for a trivial reason, and the
@@ -603,9 +604,9 @@ private lemma char_mem_possibleValues [Finite F] (V : FDRep ℂ SL(2, F)) [Simpl
     (projection_idempotent V χ).isProj_range.trace]
 
 /--
-**Kourovka Problem 11.97 has a negative answer.** There is a finite set $S$ of complex numbers
-such that for every natural number $N$ there is a finite non-abelian simple group $G$ with more
-than $N$ elements and an element $g \in G$ at which the set of values of the irreducible complex
+**Negation of Kourovka Problem 11.97, as a statement.** There is a finite set $S$ of complex numbers
+such that for every natural number $N$ there is a finite non-abelian simple group $G$ with more than
+$N$ elements and an element $g \in G$ at which the set of values of the irreducible complex
 characters of $G$ is exactly $S$.
 
 The Kourovka Archive records (V. D. Mazurov) that every complex irreducible character of
