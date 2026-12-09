@@ -15,14 +15,16 @@ commutes with every generator exactly when $(a, b) \in V^{\perp}$; nondegeneracy
 $\dim V^{\perp} = 2n - (n - k)$, and $V \subseteq V^{\perp}$ because the generators commute. The group $S$ has
 $2^{n-k}$ elements since no nonempty product of generators is a scalar.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The normalizer of a stabilizer group is its centralizer](normalizer-of-a-stabilizer-group-equals-its-centralizer.md)
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pauli operators commute exactly when their symplectic product vanishes](pauli-operators-commute-iff-symplectic-product-vanishes.md)
 - [The normalizer of a stabilizer group is its centralizer](normalizer-of-a-stabilizer-group-equals-its-centralizer.md): the normalizer is the centralizer
