@@ -1,6 +1,6 @@
 # Without learning, the low type's experimentation is excluded or undistorted
 
-Modify the model of [contracting for experimentation with hidden ability and hidden effort](first-best-when-effort-or-ability-is-observable.md) so that the project is known to be good, $\beta_0 = 1$, and the interaction ends after an exogenous final period $\bar T \ge 1$, so that contracts have termination dates $T \le \bar T$; keep $\lambda_L > c$. Both types' first-best stopping times are then $\bar T$. For $T \in \{0, 1, \dots, \bar T\}$ let
+Modify the model of [contracting for experimentation with hidden ability and hidden effort](second-best-stopping-times-in-experimentation.md) so that the project is known to be good, $\beta_0 = 1$, and the interaction ends after an exogenous final period $\bar T \ge 1$, so that contracts have termination dates $T \le \bar T$; keep $\lambda_L > c$. Both types' first-best stopping times are then $\bar T$. For $T \in \{0, 1, \dots, \bar T\}$ let
 
 $$
 \hat V(T) = (1 - \mu_0) \sum_{t=1}^T \delta^t (1 - \lambda_L)^{t-1} (\lambda_L - c) - \mu_0 \sum_{t=1}^T \delta^t \Big[ l_t(T) \big((1 - \lambda_H)^t - (1 - \lambda_L)^t\big) - c \big((1 - \lambda_H)^{t-1} - (1 - \lambda_L)^{t-1}\big) \Big],

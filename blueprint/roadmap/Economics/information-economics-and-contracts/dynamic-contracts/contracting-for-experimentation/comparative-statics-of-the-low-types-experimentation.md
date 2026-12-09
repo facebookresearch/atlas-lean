@@ -1,6 +1,6 @@
 # Comparative statics of the low type's second-best experimentation
 
-In the model of [contracting for experimentation with hidden ability and hidden effort](first-best-when-effort-or-ability-is-observable.md), suppose $\bar t_H > \bar t_L$. For $T \in \{0, 1, \dots, \bar t_L\}$ let $l_t(T)$, $t = 1, \dots, T$, be the low type's penalties in [the optimal penalty contracts for that case](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md) with termination date $T$ in place of $t_L$, and let
+In the model of [contracting for experimentation with hidden ability and hidden effort](second-best-stopping-times-in-experimentation.md), suppose $\bar t_H > \bar t_L$. For $T \in \{0, 1, \dots, \bar t_L\}$ let $l_t(T)$, $t = 1, \dots, T$, be the low type's penalties in [the optimal penalty contracts for that case](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md) with termination date $T$ in place of $t_L$, and let
 
 $$
 V(T) = (1 - \mu_0) \Big[ \beta_0 \sum_{t=1}^T \delta^t (1 - \lambda_L)^{t-1} (\lambda_L - c) - (1 - \beta_0) \sum_{t=1}^T \delta^t c \Big] - \mu_0 \beta_0 \sum_{t=1}^T \delta^t \Big[ l_t(T) \big((1 - \lambda_H)^t - (1 - \lambda_L)^t\big) - c \big((1 - \lambda_H)^{t-1} - (1 - \lambda_L)^{t-1}\big) \Big],
