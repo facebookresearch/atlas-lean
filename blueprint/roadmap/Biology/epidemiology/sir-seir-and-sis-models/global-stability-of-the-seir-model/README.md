@@ -83,5 +83,8 @@
 
 - [Forward-global solutions for nonnegative rates and data](exists-is-solution-of-nonneg.md)
 - [Existence of nonnegative solutions for positive σ, μ and N](exists-is-solution.md)
-- [Global stability of the SEIR model with saturated incidence and education](global-stability-of-the-seir-model-with-saturated-incidence-and-education.md)
+- [SEIR disease-free equilibrium is globally stable](seir-disease-free-equilibrium-is-globally-stable.md)
+- [Uniform persistence of the education SEIR model](uniform-persistence-of-the-education-seir-model.md)
+- [Existence of an endemic SEIR equilibrium](existence-of-an-endemic-seir-equilibrium.md)
+- [Global stability of the endemic SEIR equilibrium](global-stability-of-the-endemic-seir-equilibrium.md)
 - [SEIR models with Coxian-distributed incubation](seir-models-with-coxian-distributed-incubation/README.md)
