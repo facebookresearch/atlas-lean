@@ -8,11 +8,13 @@ The theorem concludes derivability only. If $\mathcal{T}$ is moreover sound rela
 
 The converse fails. For a sound assertion proof system that proves propositional tautologies, the conditions of $\{\mathrm{true}\}\ \mathtt{while}\ \mathrm{false}\ \mathtt{do}\ \{\mathrm{false}\}\, X := 0\ \{\mathrm{true}\}$ are not provable, although the unannotated triple is derivable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Syntactic verification conditions](syntactic-verification-conditions.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Syntactic verification conditions](syntactic-verification-conditions.md)
 
