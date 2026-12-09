@@ -12,7 +12,7 @@ Both inequalities hold beyond a common cutoff that may depend on $\varepsilon$; 
 
 ## Proof depends on
 
-- [Explicit lower bound for the multicolor triangle Ramsey number](multicolor-triangle-ramsey-number-explic.md)
+- [Explicit lower bound for the multicolor triangle Ramsey number, as a statement](multicolor-triangle-ramsey-number-explic.md)
 - [Finite Ramsey theorem for pairs](../../../Combinatorics/ramsey-theory/structural-ramsey/ramsey-two-uniform.md)
 
 ## Proof outline
