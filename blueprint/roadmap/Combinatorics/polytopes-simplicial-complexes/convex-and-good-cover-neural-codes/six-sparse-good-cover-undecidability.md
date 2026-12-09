@@ -8,7 +8,7 @@ Start with a finite four-dimensional simplicial complex $\Delta$. List each face
 
 ## Remarks
 
-Theorem 4.3 of [arXiv:1803.11516v2](https://arxiv.org/abs/1803.11516v2) prints “5-sparse.” Under Definition 4.1, a four-dimensional face has five vertices and its cone word has six. That word is not the deleted singleton: the proof gives the six-sparse bound stated here, not a five-sparse bound.
+Theorem 4.3 of [arXiv:1803.11516v2](https://arxiv.org/abs/1803.11516v2) is stated for “5-sparse” codes; this page states the result for 6-sparse codes.
 
 For [3-sparse codes](three-sparse-good-cover-decidability.md), Proposition 4.4 gives a decision algorithm. In the same version, §4.1 leaves the four-sparse good-cover problem open. Question 4.5 asks a different question: whether convexity of an unrestricted code is decidable.
 
