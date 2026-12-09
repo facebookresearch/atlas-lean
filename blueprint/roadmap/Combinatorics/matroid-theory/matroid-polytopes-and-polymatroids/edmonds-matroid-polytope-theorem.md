@@ -31,13 +31,13 @@ Weak duality implies that $\chi^{I^*}$ maximizes $w^\top x$ over $\{x \ge 0 : x(
 ## Depends on
 
 - [Matroid independence and base polytopes](matroid-independence-and-base-polytopes.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
 - [Optimality of the matroid greedy algorithm](../../../ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/matroid-greedy-optimal.md)
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
-- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
+- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources
 

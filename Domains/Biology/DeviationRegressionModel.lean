@@ -80,8 +80,6 @@ The variance-QTL criterion can nominate a locus without specifying the partner; 
 the rationale for screening before targeted interaction tests rather than an exhaustive
 partner search. This statement does not assert a multiple-testing or power guarantee.
 
-DRM is defined by `IsDRMFit` and `drmNull`; Brown–Forsythe applies genotype ANOVA to the
-same median-centered deviations, while Levene centers at `groupPhenotypeMean`.
 The reported simulation robustness and BMI/FTO findings are empirical context.
 
 Source: A. R. Marderstein, E. R. Davenport, S. Kulm et al., "Leveraging phenotypic

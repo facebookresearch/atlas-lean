@@ -28,8 +28,8 @@ it, so a stale root artifact that an earlier batch pinned blocks the run when a
 later batch's Lake rebuilds it.
 
 Run from the repository root. The inventory includes tracked root-package Lean
-sources and read-only helpers under `scripts/`. It excludes `Atlas/`, `v1/`, and
-Lean examples under `docs/`: those are not part of the root Lake build.
+sources and read-only helpers under `scripts/`. It excludes `v1/` and Lean
+examples under `docs/`: those are not part of the root Lake build.
 
 ## Inventory
 
