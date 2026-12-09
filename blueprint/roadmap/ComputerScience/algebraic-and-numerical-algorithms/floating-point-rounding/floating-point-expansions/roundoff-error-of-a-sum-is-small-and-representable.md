@@ -6,6 +6,10 @@ $$|\mathrm{err}| \le \min(|a|, |b|),$$
 
 and $\mathrm{err}$ is itself a floating-point number with a $p$-bit significand. The same holds for subtraction.
 
+## Related topics
+
+- [Round to nearest, ties to even](../fl.md)
+
 ## Sources
 
 - J. R. Shewchuk, "Adaptive precision floating-point arithmetic and fast robust geometric predicates", *Discrete & Computational Geometry* 18(3):305–363, 1997; technical report version CMU-CS-96-140R, Section 2.2, Lemma 1 and Corollary 2 with their proofs. <https://people.eecs.berkeley.edu/~jrs/papers/robustr.pdf>
