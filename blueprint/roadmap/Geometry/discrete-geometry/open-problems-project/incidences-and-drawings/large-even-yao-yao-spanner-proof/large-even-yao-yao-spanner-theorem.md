@@ -19,9 +19,8 @@ The leading constant is approximately $6.03$. The asymptotic bound does not say 
 
 ## Proof depends on
 
-- [Stretch bound for the trapezoidal Yao graph away from grid rays](trapezoidal-yao-spanners.md), with $2k$ in place of its sector parameter. For sites avoiding the grid rays, first take a trapezoidal Yao path of length at most $\tau_{2k}\|u-v\|$.
+- [Stretch bound for the trapezoidal Yao graph away from grid rays](trapezoidal-yao-spanners.md), with $2k$ in place of its sector parameter.
 - [The large-even Yao–Yao graph spans trapezoidal Yao edges away from grid rays](yao-yao-spans-trapezoidal-edges.md). Replace each edge by a path in the pruned graph of length at most $\rho_k$ times its Euclidean length. Concatenation gives $t_k=\rho_k\tau_{2k}$; neither step requires the pruned graph to contain the intermediate graph.
-- A sufficiently small positive rotation of the whole finite point set removes grid-ray incidences without changing either Yao pass. Keep the polar axis fixed and carry the tie orders along with the sites. For each of the finitely many ordered pairs, its angle has a positive counterclockwise distance to the next grid ray, even if it is on its starting ray. Use a positive rotation smaller than every one of those distances. All directed pairs remain in their original half-open sectors, all distances stay the same, and both edge selections are preserved. Transport the path back by the inverse rotation.
 - The two asymptotic bounds for $\rho_k$ and $\tau_{2k}$ in the source give the displayed leading constant.
 
 ## Sources
