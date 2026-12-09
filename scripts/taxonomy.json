@@ -2531,7 +2531,7 @@
   "WantedExt/Probability/TailRatioWanted": {"to": "Probability/infinite-divisibility-regular-variation", "title": "Normal tail comparisons"},
   "WantedExt/QuantumInformation/PauliTwirlWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
   "WantedExt/QuantumInformation/ProjectorSatisfiabilityWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
-  "WantedExt/QuantumInformation/RFilterIdealDecoderWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Fault tolerance and the threshold theorem", "folder": "fault-tolerance-and-threshold"},
+  "WantedExt/QuantumInformation/RFilterIdealDecoderWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Fault tolerance and threshold"},
   "WantedExt/QuantumInformation/ResolventKernelWanted": {"to": "QuantumInformation/quantum-states-distances-and-entropy", "title": "Quantum Relative Entropy"},
   "WantedExt/QuantumInformation/StabilizerCodeStandardFormWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/StabilizerNormalizerWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
