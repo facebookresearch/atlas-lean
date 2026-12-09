@@ -8,11 +8,47 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.GeneticPseudoLikelihood
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import Mathlib.Probability.Distributions.Geometric
 public import Mathlib.MeasureTheory.Measure.WithDensity
+
+/-!
+# Factorization of the epidemiological pseudo-likelihood and its posterior
+
+In a finite sampled outbreak, each non-index case has a closest sampled ancestor and a
+positive generation count to it; every case has an integer collection date and an
+augmented integer infection date. The epidemiological factor of a non-index case is the
+product of its collection-delay probability, the generation-time convolution density over
+its infection-date gap and the geometric sampling probability of its unsampled
+intermediate cases. The full pseudo-likelihood is the product over all cases of their
+genetic and epidemiological factors; for a measurable pseudo-likelihood with nonzero
+finite evidence, weighting the joint prior by it and normalizing by its evidence gives
+the joint posterior, a probability measure whose density is proportional to the
+pseudo-likelihood with a constant independent of the parameter.
+
+## Main results
+
+* `WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted.generationDensity`: the
+  `(n + 1)`-fold discrete convolution of a generation-time mass function.
+* `WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted.epidemiologicalFactor`: the
+  epidemiological factor of one case.
+* `WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted.caseFactor`: the combined
+  genetic and epidemiological factor of one case.
+* `WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted.fullPseudoLikelihood`: the
+  product of the case factors over all cases.
+* `WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted.jointPosterior`: the posterior
+  obtained by weighting a joint prior by a likelihood.
+* `WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted.epidemiological_pseudoLikelihood`:
+  the non-index factor, its geometric sampling term, the index case, the full product
+  and the posterior.
+
+Source: T. Jombart, A. Cori, X. Didelot, S. Cauchemez, C. Fraser and N. Ferguson,
+*Bayesian reconstruction of disease outbreaks by combining epidemiologic and genomic data*,
+PLoS Computational Biology 10 (2014), e1003457, Methods, "Posterior distribution and full
+likelihood", "Genetic pseudo-likelihood" and "Epidemiological pseudo-likelihood", equations
+(3)–(7), https://doi.org/10.1371/journal.pcbi.1003457.
+-/
 
 @[expose] public section
 
@@ -77,6 +113,41 @@ noncomputable def jointPosterior {Θ : Type*} [MeasurableSpace Θ] (prior : Meas
     (L : Θ → ℝ) : Measure Θ :=
   prior.withDensity fun θ => (∫⁻ η, ENNReal.ofReal (L η) ∂prior)⁻¹ * ENNReal.ofReal (L θ)
 
+private theorem sequencedAncestor_eq_none_of_ancestor_none {ι σ β : Type*}
+    (α : ι → Option ι) (κ : ι → ℕ+) (seq : ι → Option (σ → Option β))
+    (n : ℕ) (i : ι) (h : α i = none) :
+    sequencedAncestor α κ seq n i = none := by
+  cases n with
+  | zero => rfl
+  | succ n => simp [sequencedAncestor, h]
+
+private theorem geneticPseudoLikelihood_eq_none_of_ancestor_none {ι σ β : Type*}
+    [Fintype ι] [Fintype σ] [DecidableEq β]
+    (α : ι → Option ι) (κ : ι → ℕ+) (seq : ι → Option (σ → Option β))
+    (μ : ℝ) (i : ι) (h : α i = none) :
+    geneticPseudoLikelihood α κ seq μ i = none := by
+  have hseq := sequencedAncestor_eq_none_of_ancestor_none α κ seq (Fintype.card ι) i h
+  cases hsi : seq i with
+  | none => simp [geneticPseudoLikelihood, hsi]
+  | some s => simp [geneticPseudoLikelihood, hsi, hseq]
+
+private theorem isProbabilityMeasure_jointPosterior_of {Θ : Type*} [MeasurableSpace Θ]
+    (prior : Measure Θ) (L : Θ → ℝ) (hL : Measurable L)
+    (hne : (∫⁻ θ, ENNReal.ofReal (L θ) ∂prior) ≠ 0)
+    (hfin : (∫⁻ θ, ENNReal.ofReal (L θ) ∂prior) ≠ ∞) :
+    IsProbabilityMeasure (jointPosterior prior L) ∧
+      ∃ C : ℝ≥0∞, 0 < C ∧ C < ∞ ∧
+        jointPosterior prior L = prior.withDensity (fun θ => C * ENNReal.ofReal (L θ)) := by
+  have hmeas : Measurable fun θ => ENNReal.ofReal (L θ) := hL.ennreal_ofReal
+  have hCpos : 0 < (∫⁻ θ, ENNReal.ofReal (L θ) ∂prior)⁻¹ := ENNReal.inv_pos.mpr hfin
+  have hCfin : (∫⁻ θ, ENNReal.ofReal (L θ) ∂prior)⁻¹ < ∞ :=
+    ENNReal.inv_lt_top.mpr (pos_iff_ne_zero.mpr hne)
+  refine ⟨?_, (∫⁻ θ, ENNReal.ofReal (L θ) ∂prior)⁻¹, hCpos, hCfin, rfl⟩
+  unfold jointPosterior
+  rw [isProbabilityMeasure_iff, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
+    lintegral_const_mul _ hmeas]
+  exact ENNReal.inv_mul_cancel hne hfin
+
 /-- **Factorization of the epidemiological pseudo-likelihood and its posterior.** In a finite
 sampled outbreak, `α θ i` is the closest sampled ancestor, `κ θ i ≥ 1` the number of infection
 generations separating them, `t i` the integer collection date, and `infection θ i` the augmented
@@ -107,7 +178,7 @@ Source: T. Jombart, A. Cori, X. Didelot, S. Cauchemez, C. Fraser and N. Ferguson
 PLoS Computational Biology 10 (2014), e1003457, Methods, "Posterior distribution and full
 likelihood", "Genetic pseudo-likelihood" and "Epidemiological pseudo-likelihood", equations
 (3)–(7), https://doi.org/10.1371/journal.pcbi.1003457. -/
-public theorem_wanted epidemiological_pseudoLikelihood {Θ ι σ β : Type*}
+public theorem epidemiological_pseudoLikelihood {Θ ι σ β : Type*}
     [MeasurableSpace Θ] [Fintype ι] [Fintype σ] [DecidableEq β]
     (α : Θ → ι → Option ι) (κ : Θ → ι → ℕ+) (seq : ι → Option (σ → Option β))
     (t : ι → ℤ) (infection : Θ → ι → ℤ) (μ π : Θ → unitInterval)
@@ -137,6 +208,32 @@ public theorem_wanted epidemiological_pseudoLikelihood {Θ ι σ β : Type*}
       (∫⁻ θ, ENNReal.ofReal (L θ) ∂prior) ≠ ∞ →
       IsProbabilityMeasure (jointPosterior prior L) ∧
         ∃ C : ℝ≥0∞, 0 < C ∧ C < ∞ ∧
-          jointPosterior prior L = prior.withDensity (fun θ => C * ENNReal.ofReal (L θ)))
+          jointPosterior prior L = prior.withDensity (fun θ => C * ENNReal.ofReal (L θ))) := by
+  -- The tree shape and the delay laws are part of the interface; the argument below is
+  -- uniform in them.
+  have _htree := htree
+  have _hf := hf
+  have _hw := hw
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro θ i j hij
+    simp only [epidemiologicalFactor, hij]
+  · intro θ i
+    rw [geometricMeasure_real_singleton (hπ θ)]
+    exact mul_comm _ _
+  · intro θ
+    have hr : α θ (root θ) = none := (hroot θ (root θ)).mpr rfl
+    exact ⟨by simp only [epidemiologicalFactor, hr], by simp only [caseFactor, hr]⟩
+  · intro θ
+    simp only [fullPseudoLikelihood]
+    apply Finset.prod_congr rfl
+    intro i _
+    cases hα : α θ i with
+    | none =>
+      have hgen := geneticPseudoLikelihood_eq_none_of_ancestor_none (α θ) (κ θ) seq (↑(μ θ))
+        i hα
+      simp [caseFactor, epidemiologicalFactor, hα, hgen]
+    | some j => simp only [caseFactor, hα]
+  · intro hL hne hfin
+    exact isProbabilityMeasure_jointPosterior_of prior _ hL hne hfin
 
 end WantedExt.Biology.EpidemiologicalPseudoLikelihoodWanted
