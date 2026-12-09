@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.TCellExpansion
+import Domains.Biology.Physiology.TCellExpansion
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.ODE.ExponentialGrowth
 
@@ -28,7 +28,7 @@ open Set Filter Topology
 
 namespace DomainsTest.Biology.TCellExpansion
 
-open Domains.Biology.TCellExpansion
+open Domains.Biology.Physiology.TCellExpansion
 
 open MathlibExt.Analysis.ODE.ExponentialGrowth
 
