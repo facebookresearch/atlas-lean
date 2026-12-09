@@ -29,12 +29,15 @@ import Mathlib.Tactic.FieldSimp
 # The Lie group structure of the two-state general Markov model
 
 In the two-state general Markov model of sequence evolution, a transition matrix acts on column
-vectors of state probabilities, so it has the form `markov a b = !![1 - a, b; a, 1 - b]`, with
-determinant `1 - a - b`, and it is stochastic exactly when `a` and `b` lie in `[0, 1]`. The
-binary-symmetric model is the case `a = b`. The invertible such matrices form a matrix group
-(`markovGroup`), and those of positive determinant form the subgroup `posMarkovGroup`, written
-`𝒢⁰` below. The rate matrices are `generator α β = !![-α, β; α, -β]`, and `perturb s` is the
-matrix `h_s` of determinant `1`.
+vectors of state probabilities: `markov a b` has first column `(1 - a, a)` and second column
+`(b, 1 - b)`, so each of its columns sums to `1` (`hasUnitColumns_markov`), its determinant is
+`1 - a - b` (`det_markov`), and it is stochastic exactly when `a` and `b` lie in `[0, 1]`. The
+binary-symmetric model is the case `a = b`. The invertible matrices whose columns sum to `1` form a
+matrix group (`markovGroup`), whose elements are the matrices `markov a b` with `a + b ≠ 1`
+(`mem_markovGroup_iff` and `det_markov`); those of positive determinant form the subgroup
+`posMarkovGroup`, written `𝒢⁰` below. The rate matrices are `generator α β`, whose columns sum to
+`0` (`generator_columns_zero`), and `perturb s` is the matrix `h_s`, of determinant `1`
+(`det_perturb`).
 
 Following Sumner (2012):
 
@@ -43,11 +46,11 @@ Following Sumner (2012):
   matrix, a homeomorphism;
 * `markovMatricesPos_eq_range_exp`: the elements of `𝒢⁰` are exactly the exponentials of rate
   matrices;
-* `lieAlgebra_two_state`: the tangent space at the identity is the space of matrices with zero
-  column sums, spanned by the two elementary rate matrices, with `[L₁, L₂] = L₁ - L₂`, and the
-  line spanned by `L₁ - L₂` is its only ideal besides `0` and itself;
-* `perturb_oneParameter_subgroup`: the `h_s` form a normal one-parameter subgroup `ℋ` of `𝒢⁰`,
-  the kernel of the determinant, with `𝒢⁰ / ℋ` isomorphic to the positive reals;
+* `lieAlgebra_two_state`: the span of the two elementary rate matrices is the space of matrices
+  with zero column sums, with `[L₁, L₂] = L₁ - L₂`, and the line spanned by `L₁ - L₂` is an ideal
+  of it, neither `0` nor the whole span, and its only such ideal;
+* `perturb_oneParameter_subgroup`: the `h_s` form a one-parameter subgroup `ℋ` of `𝒢⁰`, normal
+  in it and the kernel of the determinant, with `𝒢⁰ / ℋ` isomorphic to the positive reals;
 * `factorization_two_state`: every element of `𝒢⁰` factors uniquely as a binary-symmetric
   evolution `e^{Qt}` followed by a perturbation `h_s`, and is stochastic exactly when
   `|s| ≤ (e^t - 1) / 2`.
@@ -64,9 +67,15 @@ The exponential is Mathlib's `NormedSpace.exp`, whose series converges here beca
 matrix norms it needs are local to that proof, so no normed structure on matrices is assumed in
 any statement; for the same reason the derivative of `s ↦ h_s` at `0` is stated entrywise.
 
-The tangent space and the ideals of the Lie algebra are stated with the bracket written out as
-`X * Y - Y * X`, rather than through Mathlib's `LieRing.ofAssociativeRing` instance, which would
-need that instance in every statement.
+Sumner obtains the Lie algebra as the tangent space at the identity of the matrix group, from
+smooth paths through the identity; here it is stated directly as the span of `L₁` and `L₂`, and no
+tangent space is formed. Its ideals are stated with the bracket written out as `X * Y - Y * X`,
+rather than through Mathlib's `LieRing.ofAssociativeRing` instance, which would need that instance
+in every statement.
+
+`𝒢⁰` is connected, being a connected component, and so is its image under left multiplication by
+the swap matrix, a homeomorphism; `connectedComponentIn_markovMatrices` states the component and the
+homeomorphism, not these two consequences.
 
 ## References
 
@@ -79,37 +88,36 @@ namespace Domains.Biology.Phylogenetics.TwoStateMarkovLieGroup
 
 open Finset Matrix
 
-/-- **Two-state general Markov model: a transition matrix.** The matrix `!![1 - a, b; a, 1 - b]`,
-acting on column vectors of state probabilities: `a` is the probability of the change from state `0`
-to state `1` and `b` that of the change from `1` to `0`, so that each column sums to `1`. The matrix
-is stochastic exactly when `a` and `b` lie in `[0, 1]`; here they are arbitrary real numbers.
+/-- **Two-state general Markov model: a transition matrix.** For real numbers `a` and `b`, the 2×2
+real matrix with first column `(1 - a, a)` and second column `(b, 1 - b)`. In the model, its entry
+in row `i` and column `j` is the probability of a change from state `j` to state `i`, so `a` is that
+of a change from state `0` to state `1` and `b` that of a change from `1` to `0`.
 
 Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-where it is the general form of a real 2×2 Markov matrix (stochastic for `0 ≤ a, b ≤ 1`). -/
+the real 2×2 Markov matrices. -/
 def markov (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1 - a, b; a, 1 - b]
 
-/-- **Two-state general Markov model: a rate matrix.** The matrix `!![-α, β; α, -β]`, whose columns
-sum to `0`: `α` is the rate of the change from state `0` to state `1` and `β` that of the change
-from `1` to `0`. It is a rate matrix in the usual row convention after transposing, for nonnegative
-`α` and `β`.
+/-- **Two-state general Markov model: a rate matrix.** For real numbers `α` and `β`, the 2×2 real
+matrix with first column `(-α, α)` and second column `(β, -β)`. In the model, its entry in row `i`
+and column `j`, for `i ≠ j`, is the rate of a change from state `j` to state `i`, so `α` is that of
+a change from state `0` to state `1` and `β` that of a change from `1` to `0`.
 
 Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-where it is the rate matrix `Q` of the continuous-time formulation (proof of Result 1). -/
+the matrix `Q` in the proof of Result 1 and in Corollary 1, with `α` and `β` real. -/
 def generator (α β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![-α, β; α, -β]
 
-/-- **Two-state general Markov model: the perturbations of the binary-symmetric model.** The matrix
-`h_s = !![1 - s, -s; s, 1 + s]`, that is `markov s (-s)`: the two-state Markov matrix of determinant
-`1` with parameter `s`.
+/-- **Two-state general Markov model: the perturbations of the binary-symmetric model.** For a real
+number `s`, the matrix `h_s`: the two-state Markov matrix with parameters `s` and `-s`, whose first
+column is `(1 - s, s)` and second column `(-s, 1 + s)`.
 
 Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-where `h_s` is defined as the exponential `e^{Ys}` of `s` times the generator `L₁ - L₂` (after
-Result 4). -/
+the matrix `h_s` after Result 4. -/
 def perturb (s : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := markov s (-s)
 
 -- `M` has unit columns when the all-ones row vector is fixed: every column sums to `1`.
 def HasUnitColumns (M : Matrix (Fin 2) (Fin 2) ℝ) : Prop := (1 : Fin 2 → ℝ) ᵥ* M = 1
 
-theorem hasUnitColumns_iff {M : Matrix (Fin 2) (Fin 2) ℝ} :
+private theorem hasUnitColumns_iff {M : Matrix (Fin 2) (Fin 2) ℝ} :
     HasUnitColumns M ↔ ∀ j, ∑ i, M i j = 1 := by
   constructor
   · intro h j
@@ -124,7 +132,7 @@ theorem hasUnitColumns_markov (a b : ℝ) : HasUnitColumns (markov a b) := by
   intro j
   fin_cases j <;> simp [markov]
 
-theorem markov_eq_of_hasUnitColumns {M : Matrix (Fin 2) (Fin 2) ℝ} (h : HasUnitColumns M) :
+private theorem markov_eq_of_hasUnitColumns {M : Matrix (Fin 2) (Fin 2) ℝ} (h : HasUnitColumns M) :
     M = markov (M 1 0) (M 0 1) := by
   rw [hasUnitColumns_iff] at h
   have h0 := h 0
@@ -139,11 +147,12 @@ theorem det_markov (a b : ℝ) : (markov a b).det = 1 - a - b := by
   ring
 
 /-- **Two-state general Markov model: the group of its invertible transition matrices.** The
-invertible real 2×2 matrices whose columns sum to `1`, a subgroup of the general linear group: the
-matrices `markov a b` with `a + b ≠ 1`.
+subgroup of the general linear group of real 2×2 matrices formed by those whose columns each sum to
+`1`.
 
-Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
-where it is the matrix group `𝒢` of the invertible two-state Markov matrices. -/
+Source: introduced here, for the matrix group `𝒢` of J. G. Sumner, "Lie geometry of 2x2 Markov
+matrices", arXiv:1212.5311v1 (2012), Section 1, which is defined there as the set of the two-state
+Markov matrices with parameters `a` and `b` such that `a + b ≠ 1`. -/
 def markovGroup : Subgroup (GL (Fin 2) ℝ) where
   carrier := {M | HasUnitColumns (M : Matrix (Fin 2) (Fin 2) ℝ)}
   one_mem' := by
@@ -175,7 +184,7 @@ theorem mem_markovGroup_iff {M : GL (Fin 2) ℝ} :
     rw [h]
     exact hasUnitColumns_markov a b
 
-theorem HasUnitColumns.mul {M N : Matrix (Fin 2) (Fin 2) ℝ} (hM : HasUnitColumns M)
+private theorem HasUnitColumns.mul {M N : Matrix (Fin 2) (Fin 2) ℝ} (hM : HasUnitColumns M)
     (hN : HasUnitColumns N) : HasUnitColumns (M * N) := by
   change (1 : Fin 2 → ℝ) ᵥ* (M * N) = 1
   rw [← Matrix.vecMul_vecMul, hM, hN]
@@ -187,11 +196,11 @@ theorem swapMatrix_mul_self : swapMatrix * swapMatrix = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [swapMatrix, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem det_swapMatrix : swapMatrix.det = -1 := by
+private theorem det_swapMatrix : swapMatrix.det = -1 := by
   rw [Matrix.det_fin_two]
   simp [swapMatrix]
 
-theorem hasUnitColumns_swapMatrix : HasUnitColumns swapMatrix := by
+private theorem hasUnitColumns_swapMatrix : HasUnitColumns swapMatrix := by
   rw [hasUnitColumns_iff]
   intro j
   fin_cases j <;> simp [swapMatrix]
@@ -213,7 +222,7 @@ def swapMul : Matrix (Fin 2) (Fin 2) ℝ ≃ₜ Matrix (Fin 2) (Fin 2) ℝ where
   continuous_toFun := continuous_const.matrix_mul continuous_id
   continuous_invFun := continuous_const.matrix_mul continuous_id
 
-theorem markovMatricesPos_eq_image :
+private theorem markovMatricesPos_eq_image :
     markovMatricesPos = (fun p : ℝ × ℝ => markov p.1 p.2) '' {p : ℝ × ℝ | p.1 + p.2 < 1} := by
   ext M
   constructor
@@ -229,7 +238,7 @@ theorem markovMatricesPos_eq_image :
     simp only [Set.mem_ofPred_eq] at hp
     linarith
 
-theorem isPreconnected_markovMatricesPos : IsPreconnected markovMatricesPos := by
+private theorem isPreconnected_markovMatricesPos : IsPreconnected markovMatricesPos := by
   rw [markovMatricesPos_eq_image]
   refine IsPreconnected.image ?_ _ ?_
   · refine (convex_halfSpace_lt (f := fun p : ℝ × ℝ => p.1 + p.2) ⟨?_, ?_⟩ 1).isPreconnected
@@ -237,10 +246,10 @@ theorem isPreconnected_markovMatricesPos : IsPreconnected markovMatricesPos := b
     · intro c x; simp; ring
   · exact (Continuous.matrixOf (by fun_prop)).continuousOn
 
-theorem markovMatricesPos_subset : markovMatricesPos ⊆ markovMatrices :=
+private theorem markovMatricesPos_subset : markovMatricesPos ⊆ markovMatrices :=
   fun _ h => ⟨h.1, ne_of_gt h.2⟩
 
-theorem one_mem_markovMatricesPos : (1 : Matrix (Fin 2) (Fin 2) ℝ) ∈ markovMatricesPos := by
+private theorem one_mem_markovMatricesPos : (1 : Matrix (Fin 2) (Fin 2) ℝ) ∈ markovMatricesPos := by
   refine ⟨?_, ?_⟩
   · rw [hasUnitColumns_iff]
     intro j
@@ -325,7 +334,7 @@ theorem connectedComponentIn_markovMatrices :
 -- its exponential.
 noncomputable def expCoeff (σ : ℝ) : ℝ := if σ = 0 then 1 else (1 - Real.exp (-σ)) / σ
 
-theorem expCoeff_pos (σ : ℝ) : 0 < expCoeff σ := by
+private theorem expCoeff_pos (σ : ℝ) : 0 < expCoeff σ := by
   rw [expCoeff]
   split_ifs with h
   · norm_num
@@ -339,7 +348,7 @@ theorem expCoeff_pos (σ : ℝ) : 0 < expCoeff σ := by
         linarith
       exact div_pos (by linarith) hpos
 
-theorem generator_pow_succ (α β : ℝ) (n : ℕ) :
+private theorem generator_pow_succ (α β : ℝ) (n : ℕ) :
     generator α β ^ (n + 1) = (-(α + β)) ^ n • generator α β := by
   induction n with
   | zero => simp
@@ -355,7 +364,7 @@ theorem generator_pow_succ (α β : ℝ) (n : ℕ) :
       _ = (-(α + β)) ^ (n + 1) • generator α β := by
           rw [hsq, smul_smul, ← pow_succ]
 
-theorem hasSum_expCoeff (σ : ℝ) :
+private theorem hasSum_expCoeff (σ : ℝ) :
     HasSum (fun n : ℕ => ((n + 1).factorial : ℝ)⁻¹ * (-σ) ^ n) (expCoeff σ) := by
   have hx : HasSum (fun n : ℕ => ((n).factorial : ℝ)⁻¹ * (-σ) ^ n) (Real.exp (-σ)) := by
     have := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) (-σ)
@@ -485,20 +494,20 @@ theorem markovMatricesPos_eq_range_exp :
 
 /-! ### The factorization -/
 
-theorem markov_injective {a b c d : ℝ} (h : markov a b = markov c d) : a = c ∧ b = d := by
+private theorem markov_injective {a b c d : ℝ} (h : markov a b = markov c d) : a = c ∧ b = d := by
   constructor
   · have := congrFun (congrFun h 1) 0
     simpa [markov] using this
   · have := congrFun (congrFun h 0) 1
     simpa [markov] using this
 
-theorem markov_mul_perturb (c s : ℝ) :
+private theorem markov_mul_perturb (c s : ℝ) :
     markov c c * perturb s = markov (c + s * (1 - 2 * c)) (c - s * (1 - 2 * c)) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [markov, perturb, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
-theorem exp_symmetric_generator (t : ℝ) :
+private theorem exp_symmetric_generator (t : ℝ) :
     NormedSpace.exp (generator (t / 2) (t / 2)) =
       markov ((1 - Real.exp (-t)) / 2) ((1 - Real.exp (-t)) / 2) := by
   rw [exp_generator]
@@ -511,13 +520,13 @@ theorem exp_symmetric_generator (t : ℝ) :
     congr 1 <;> field_simp
 
 -- The symmetric factor of the decomposition, as an exponential of the binary-symmetric generator.
-theorem exp_symmetric_generator_log {lam : ℝ} (h : 0 < lam) :
+private theorem exp_symmetric_generator_log {lam : ℝ} (h : 0 < lam) :
     NormedSpace.exp (generator (-Real.log lam / 2) (-Real.log lam / 2)) =
       markov ((1 - lam) / 2) ((1 - lam) / 2) := by
   rw [exp_symmetric_generator, neg_neg, Real.exp_log h]
 
 -- The parameter `s` of the decomposition of `markov a b`.
-theorem markov_eq_mul_perturb_iff {a b s : ℝ} (h : 1 - a - b ≠ 0) :
+private theorem markov_eq_mul_perturb_iff {a b s : ℝ} (h : 1 - a - b ≠ 0) :
     markov a b = markov ((1 - (1 - a - b)) / 2) ((1 - (1 - a - b)) / 2) * perturb s ↔
       s = (a - b) / (2 * (1 - a - b)) := by
   rw [markov_mul_perturb]
@@ -532,7 +541,7 @@ theorem markov_eq_mul_perturb_iff {a b s : ℝ} (h : 1 - a - b ≠ 0) :
     congr 1 <;> field_simp <;> ring
 
 -- The parameter `s` of the decomposition of a matrix of positive determinant.
-theorem factorization_core {a b s : ℝ} (h : (0 : ℝ) < 1 - a - b) :
+private theorem factorization_core {a b s : ℝ} (h : (0 : ℝ) < 1 - a - b) :
     markov a b = NormedSpace.exp (generator (-Real.log (1 - a - b) / 2)
         (-Real.log (1 - a - b) / 2)) * perturb s ↔ s = (a - b) / (2 * (1 - a - b)) := by
   rw [exp_symmetric_generator_log h, markov_eq_mul_perturb_iff (ne_of_gt h)]
@@ -543,7 +552,7 @@ theorem markov_apply_zero_one (a b : ℝ) : markov a b 0 1 = b := by simp [marko
 
 /-- **Two-state general Markov model: a transition matrix as a binary-symmetric evolution with a
 perturbation.** Let `M` be a two-state Markov matrix of positive determinant `λ`, and let
-`t = -log λ`. Then `M = e^{{Qt}} h_s` for exactly one real `s`, where `Q` is the generator of the
+`t = -log λ`. Then `M = e^{Qt} h_s` for exactly one real `s`, where `Q` is the generator of the
 binary-symmetric model, and that `s` is `(a - b) / (2λ)` for the off-diagonal entries `a = M₁₀` and
 `b = M₀₁`. The matrix `M` is stochastic, that is `a` and `b` are nonnegative, exactly when
 `|s| ≤ (e^t - 1) / 2`.
@@ -617,7 +626,7 @@ theorem generator_bracket (x y u v : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [generator] <;> ring
 
-theorem span_generators :
+private theorem span_generators :
     (Submodule.span ℝ {generator 1 0, generator 0 1} : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)) =
       Submodule.span ℝ (Set.range fun p : ℝ × ℝ => generator p.1 p.2) := by
   apply le_antisymm
@@ -660,14 +669,16 @@ theorem generator_columns_zero (x y : ℝ) (j : Fin 2) : ∑ i, generator x y i 
 
 /-- **Two-state general Markov model: the Lie algebra of its matrix group.** Write `L₁` and `L₂` for
 the rate matrices of the single changes `0 → 1` and `1 → 0`. Their real span is the space of 2×2
-real matrices whose columns sum to `0`, the tangent space at the identity; the Lie bracket satisfies
-`[L₁, L₂] = L₁ - L₂`; and the only ideal of that span other than `0` and the span itself is the line
-spanned by `L₁ - L₂`.
+real matrices whose columns sum to `0`, and the Lie bracket satisfies `[L₁, L₂] = L₁ - L₂`. The line
+spanned by `L₁ - L₂` is an ideal of that span, neither `0` nor the whole span, and it is the only
+such ideal.
 
-Source's version: Result 4 there calls the line spanned by `L₁ - L₂` the only proper ideal; the zero
-ideal is proper as well, so it is stated here as the only ideal other than the zero ideal and the
-whole algebra. The Lie bracket is written here as `X * Y - Y * X`, and an ideal as a subspace closed
-under brackets with the algebra.
+Source's version: the source obtains this Lie algebra as the tangent space `T₁(𝒢)` at the identity,
+made of the derivatives at `0` of smooth paths in `𝒢` through the identity, with basis `L₁`, `L₂`;
+here the span of `L₁` and `L₂` is stated directly, and no tangent space is formed. Result 4 there
+calls the line spanned by `L₁ - L₂` the only proper ideal; the zero ideal is proper as well, so it
+is stated here as the only ideal other than the zero ideal and the whole algebra. The Lie bracket is
+written here as `X * Y - Y * X`, and an ideal as a subspace closed under brackets with the algebra.
 
 Source: J. G. Sumner, "Lie geometry of 2x2 Markov matrices", arXiv:1212.5311v1 (2012), Section 1,
 the tangent space `T₁(𝒢)` with its basis `L₁`, `L₂` and bracket, and Result 4. -/
@@ -677,6 +688,16 @@ theorem lieAlgebra_two_state :
           ∀ j, ∑ i, M i j = 0) ∧
       generator 1 0 * generator 0 1 - generator 0 1 * generator 1 0 =
         generator 1 0 - generator 0 1 ∧
+      (Submodule.span ℝ {generator 1 0 - generator 0 1} ≤
+          Submodule.span ℝ {generator 1 0, generator 0 1} ∧
+        (∀ X ∈ (Submodule.span ℝ {generator 1 0 - generator 0 1} :
+            Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+          ∀ Y ∈ (Submodule.span ℝ {generator 1 0, generator 0 1} :
+            Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)),
+          X * Y - Y * X ∈ Submodule.span ℝ {generator 1 0 - generator 0 1}) ∧
+        Submodule.span ℝ {generator 1 0 - generator 0 1} ≠ ⊥ ∧
+        Submodule.span ℝ {generator 1 0 - generator 0 1} ≠
+          Submodule.span ℝ {generator 1 0, generator 0 1}) ∧
       ∀ I : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ),
         I ≤ Submodule.span ℝ {generator 1 0, generator 0 1} →
         (∀ X ∈ I, ∀ Y ∈ (Submodule.span ℝ {generator 1 0, generator 0 1} :
@@ -689,7 +710,12 @@ theorem lieAlgebra_two_state :
   have hdiff : generator 1 0 - generator 0 1 = generator 1 (-1) := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [generator]
-  refine ⟨fun M => ?_, ?_, ?_⟩
+  have hdiff_ne : generator 1 0 - generator 0 1 ≠ 0 := by
+    rw [hdiff]
+    intro h
+    have := (generator_eq_zero_iff.1 h).1
+    norm_num at this
+  refine ⟨fun M => ?_, ?_, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · rw [mem_span_generators]
     constructor
     · rintro ⟨x, y, rfl⟩
@@ -703,6 +729,31 @@ theorem lieAlgebra_two_state :
       fin_cases i <;> fin_cases j <;> simp [generator] <;> linarith
   · rw [generator_bracket]
     simp
+  · -- the line lies in the span
+    rw [Submodule.span_le, Set.singleton_subset_iff, hdiff]
+    exact hgen 1 (-1)
+  · -- it is closed under brackets with the span
+    simp only [hdiff]
+    intro X hX Y hY
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hX
+    obtain ⟨u, v, rfl⟩ := mem_span_generators.1 hY
+    rw [generator_smul, generator_bracket, hdiff]
+    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+  · -- it is not the zero ideal
+    rw [Ne, Submodule.span_singleton_eq_bot]
+    exact hdiff_ne
+  · -- it is not the whole span: `L₁` is not a multiple of `L₁ - L₂`
+    intro h
+    have hL1 : generator 1 0 ∈ (Submodule.span ℝ {generator 1 0 - generator 0 1} :
+        Submodule ℝ (Matrix (Fin 2) (Fin 2) ℝ)) := by
+      rw [h]
+      exact hgen 1 0
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hL1
+    rw [hdiff, generator_smul] at hc
+    have h10 := congrFun (congrFun hc 1) 0
+    have h01 := congrFun (congrFun hc 0) 1
+    simp [generator] at h10 h01
+    linarith
   · intro I hIle hideal hbot htop
     -- `L₁ - L₂` lies in `I`
     obtain ⟨Y, hYI, hY0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
@@ -838,7 +889,7 @@ noncomputable def detPosHom : posMarkovGroup →* (Units.posSubgroup ℝ) where
     ext
     simp
 
-theorem mem_perturbHom_range_iff {g : GL (Fin 2) ℝ} (hg : g ∈ posMarkovGroup) :
+private theorem mem_perturbHom_range_iff {g : GL (Fin 2) ℝ} (hg : g ∈ posMarkovGroup) :
     g ∈ perturbHom.range ↔ (g : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := by
   constructor
   · rintro ⟨s, rfl⟩
@@ -857,7 +908,7 @@ theorem mem_perturbHom_range_iff {g : GL (Fin 2) ℝ} (hg : g ∈ posMarkovGroup
     conv_rhs => rw [hM, hb]
     rfl
 
-theorem perturbHom_range_le : perturbHom.range ≤ posMarkovGroup := by
+private theorem perturbHom_range_le : perturbHom.range ≤ posMarkovGroup := by
   rintro g ⟨s, rfl⟩
   rw [mem_posMarkovGroup_iff]
   refine ⟨hasUnitColumns_perturb _, ?_⟩
@@ -865,7 +916,7 @@ theorem perturbHom_range_le : perturbHom.range ≤ posMarkovGroup := by
   rw [det_perturb]
   norm_num
 
-theorem surjective_detPosHom : Function.Surjective detPosHom := by
+private theorem surjective_detPosHom : Function.Surjective detPosHom := by
   rintro ⟨u, hu⟩
   have hupos : (0 : ℝ) < (u : ℝ) := (Units.mem_posSubgroup _).1 hu
   set lam := (u : ℝ) with hlam
@@ -882,7 +933,7 @@ theorem surjective_detPosHom : Function.Surjective detPosHom := by
   · ext
     simpa [detPosHom, Matrix.GeneralLinearGroup.mkOfDetNeZero] using hdet
 
-theorem ker_detPosHom : detPosHom.ker = perturbHom.range.subgroupOf posMarkovGroup := by
+private theorem ker_detPosHom : detPosHom.ker = perturbHom.range.subgroupOf posMarkovGroup := by
   ext g
   constructor
   · intro hg
@@ -901,11 +952,11 @@ instance : (perturbHom.range.subgroupOf posMarkovGroup).Normal := by
   infer_instance
 
 /-- **Two-state general Markov model: the normal one-parameter subgroup of its matrix group.** The
-matrices `h_s` form a one-parameter subgroup, `h_{{s + t}} = h_s h_t`, whose entrywise derivative at
-`s = 0` is `L₁ - L₂`. Their group `ℋ` is normal in the group `𝒢⁰` of two-state Markov matrices of
-positive determinant, an element of `𝒢⁰` lies in `ℋ` exactly when its determinant is `1`, so `ℋ` is
-the kernel of the determinant, and the quotient `𝒢⁰ / ℋ` is isomorphic to the multiplicative group
-of the positive reals.
+matrices `h_s` form a one-parameter subgroup, `h_{s + t} = h_s h_t`, whose entrywise derivative at
+`s = 0` is `L₁ - L₂`. Their group `ℋ` is a normal subgroup of the group `𝒢⁰` of two-state Markov
+matrices of positive determinant, an element of `𝒢⁰` lies in `ℋ` exactly when its determinant is
+`1`, so `ℋ` is the kernel of the determinant, and the quotient `𝒢⁰ / ℋ` is isomorphic to the
+multiplicative group of the positive reals.
 
 Source's version: `ℋ` is described there through its tangent space at the identity; here the
 one-parameter subgroup and its entrywise derivative at `0` stand in for that description.
@@ -916,12 +967,14 @@ theorem perturb_oneParameter_subgroup :
     (∀ s t : ℝ, perturb (s + t) = perturb s * perturb t) ∧
       (∀ i j : Fin 2, HasDerivAt (fun s : ℝ => perturb s i j)
         ((generator 1 0 - generator 0 1) i j) 0) ∧
+      perturbHom.range ≤ posMarkovGroup ∧
       (∀ g ∈ posMarkovGroup, ∀ h ∈ perturbHom.range, g * h * g⁻¹ ∈ perturbHom.range) ∧
       (∀ g ∈ posMarkovGroup,
         g ∈ perturbHom.range ↔ (g : Matrix (Fin 2) (Fin 2) ℝ).det = 1) ∧
       Nonempty ((posMarkovGroup ⧸ perturbHom.range.subgroupOf posMarkovGroup) ≃*
         (Units.posSubgroup ℝ)) := by
-  refine ⟨perturb_add, hasDerivAt_perturb_entry, ?_, fun g hg => mem_perturbHom_range_iff hg, ?_⟩
+  refine ⟨perturb_add, hasDerivAt_perturb_entry, perturbHom_range_le, ?_,
+    fun g hg => mem_perturbHom_range_iff hg, ?_⟩
   · intro g hg h hh
     have hhg : h ∈ posMarkovGroup := perturbHom_range_le hh
     have hmem : g * h * g⁻¹ ∈ posMarkovGroup :=
