@@ -149909,6 +149909,8 @@
 "MetaMathlibExt.OesterleFundamentalIdentity.integrable_of_decay": "d810fd332ece9666",
 "MetaMathlibExt.OesterleFundamentalIdentity.integral_line_one_eq_zero": "dcbe120894050fdc",
 "MetaMathlibExt.OesterleFundamentalIdentity.integral_vertical_eq": "b34da72fb0ea7fff",
+"MetaMathlibExt.OesterleFundamentalIdentity.j1BoundStatement": "4adad5c52d696813",
+"MetaMathlibExt.OesterleFundamentalIdentity.j1_bound": "4926219710d1d9bd",
 "MetaMathlibExt.OesterleFundamentalIdentity.lSeries_eq_partialEuler_mul_tail": "88a5967e4145bcab",
 "MetaMathlibExt.OesterleFundamentalIdentity.lSeries_sub_partialEuler": "372b5e8b28de19f6",
 "MetaMathlibExt.OesterleFundamentalIdentity.multipliable_tail": "2d5466889fc4768b",

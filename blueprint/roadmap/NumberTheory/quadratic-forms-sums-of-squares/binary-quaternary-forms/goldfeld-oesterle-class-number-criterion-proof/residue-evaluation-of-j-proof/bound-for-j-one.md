@@ -13,18 +13,14 @@ $c_3 = \int_\Delta |\gamma(s) \Psi(s) (s - 1)^{-3}| \, \frac{|ds|}{2\pi}$.
 
 $$|J_1(U)| \le c_3 \sup_{s \in \Delta} |G(U, s)|.$$
 
-## Proof
+## Expansion
 
-On the half-lines of $\Delta$, $\gamma \Psi$ is of rapid decay and $|(s - 1)^{-3}| \le \eta'^{-3}$; on the three segments the
-integrand is continuous. So $c_3 < \infty$. On $\Delta$, $\operatorname{Re} s \le 1$ and $d > 4$, so
-$|d^{s - 1}| = d^{\operatorname{Re} s - 1} \le 1$, and the bound follows by estimating the integrand of $J_1(U)$.
-
-## Depends on
+Statement prerequisites:
 
 - [Fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), for $d$
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $\gamma$, $\Psi$ and $G(U, s)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), for the continuity of $G(U, \cdot)$ on $\Delta$, where $\operatorname{Re} s \ge 1 - \eta \ge 3/4$
 - [Modulus of a complex power of a positive real](../../../../zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md), for $|d^{s - 1}| \le 1$

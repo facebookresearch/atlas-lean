@@ -29688,6 +29688,7 @@
   "WantedExt/NumberTheory/OdoniArborealConjectureAMR126Problem0008Wanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Arboreal Galois representations"},
   "WantedExt/NumberTheory/OeisA265233Wanted": {"to": "NumberTheory/special-numbers/binomial-coefficients", "title": "Franel numbers"},
   "WantedExt/NumberTheory/OeisConjecturesWanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "OEIS conjectures"},
+  "WantedExt/NumberTheory/OesterleJ1BoundWanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms", "title": "Goldfeld Oesterle class number criterion proof"},
   "WantedExt/NumberTheory/OlympicGamesNumerationWanted": {"to": "NumberTheory/digits-numeration/numeration-automatic", "title": "Numeration by Fibonacci and Pell numbers"},
   "WantedExt/NumberTheory/OmegaPowerSeriesIrrationalErdosProblem69Wanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality of arithmetic series"},
   "WantedExt/NumberTheory/OnApproximationOfRealsWanted": {"to": "NumberTheory/diophantine-approximation/roth-linear-forms", "title": "Approximation by algebraic numbers of bounded degree"},
