@@ -26082,7 +26082,7 @@
   "WantedExt/Biology/LinearMixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "WantedExt/Biology/LinearZROCWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/LineweaverBurkWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
-  "WantedExt/Biology/LinkageGroupThresholdWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "Domains/Biology/StatisticalGenetics/LinkageGroupThreshold": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LocalFalseDiscoveryRateWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Adaptive shrinkage and the local false sign rate"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},

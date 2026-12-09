@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LinkageGroupThreshold
+import Domains.Biology.StatisticalGenetics.LinkageGroupThreshold
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
