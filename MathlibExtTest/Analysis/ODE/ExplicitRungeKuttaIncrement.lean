@@ -41,6 +41,9 @@ example : pair.increment (fun t x : ℝ ↦ t + x) 0 1 1 = -2 := by
 example (f : ℝ → ℝ → ℝ) (t y : ℝ) : pair.increment f t y 0 = f t y :=
   increment_zero pair_explicit pair_consistent f t y
 
+example (f : ℝ → ℝ → ℝ) (y : ℝ → ℝ) (t : ℝ) : pair.truncation f y t 0 = -f t (y t) := by
+  simp [truncation, increment_zero pair_explicit pair_consistent]
+
 example : pair.incrementBound 1 1 = 9 := by
   have hu : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
   norm_num [incrementBound, weightMass, maxRowMass, Fin.sum_univ_two, hu, pair,
@@ -91,8 +94,8 @@ example : Tendsto (fun m : ℕ ↦ pair.trajectory (fun _ _ : ℝ ↦ 0) 0
     (1 / (m + 1 : ℝ)) (1 / (m + 1 : ℝ)) (m + 1)) atTop (𝓝 0) := by
   let h (m : ℕ) : ℝ := 1 / (m + 1 : ℝ)
   have hh : Tendsto h atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  apply trajectory_tendsto (y := fun _ ↦ (0 : ℝ)) (a := 0) (D := 1) (H := 1) (x := 1)
-    (L := 0) (step := h) (n := fun m ↦ m + 1) pair_explicit pair_consistent (by norm_num)
+  apply trajectory_tendsto (y := fun _ ↦ (0 : ℝ)) (a := 0) (D := 1) (x := 1)
+    (L := 0) (step := h) (n := fun m ↦ m + 1) pair_explicit pair_consistent
     (by constructor <;> norm_num) continuousOn_const (fun _ _ ↦ LipschitzWith.const 0)
     (fun t _ ↦ (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt) hh hh
   · convert! (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (1 : ℝ)) atTop (𝓝 1)) using 1
@@ -100,9 +103,8 @@ example : Tendsto (fun m : ℕ ↦ pair.trajectory (fun _ _ : ℝ ↦ 0) 0
     simp [h, Nat.cast_add_one, mul_inv_cancel₀ (by positivity : (m : ℝ) + 1 ≠ 0)]
   · apply Eventually.of_forall
     intro m
-    have hm : 0 < (m : ℝ) + 1 := by positivity
     have hu : ((m + 1 : ℕ) : ℝ) * h m = 1 := by simp [h]; field_simp
-    refine ⟨⟨by dsimp [h]; positivity, (div_le_one hm).mpr (by simp)⟩, hu.le, ?_⟩
+    refine ⟨by dsimp [h]; positivity, hu.le, ?_⟩
     intro k hk i
     have hk' : (k : ℝ) ≤ m := by exact_mod_cast Nat.le_of_lt_succ hk
     fin_cases i <;> simp [pair, h, Set.mem_Icc] <;>
