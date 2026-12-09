@@ -12,7 +12,9 @@ and the series converges absolutely. With $M = N = A$ square and $W = -Q$ this i
 
 **Proof.** Because $M^\top$, which has the eigenvalues of $M$, and $N$ are convergent, there are $c \ge 1$ and $0 \le \rho < 1$ with $\|(M^\top)^k\|, \|N^k\| \le c \rho^k$ for all $k$, in a submultiplicative norm. Hence $\|(M^\top)^k W N^k\| \le c^2 \|W\| \rho^{2k}$, and the series converges absolutely. Its sum $X$ satisfies $M^\top X N = \sum_{k \ge 1} (M^\top)^k W N^k = X - W$. If $X_1$ and $X_2$ are two solutions, then $D = X_1 - X_2$ satisfies $D = M^\top D N$, hence $D = (M^\top)^k D N^k$ for every $k$, and $\|D\| \le c^2 \rho^{2k} \|D\| \to 0$. So $D = 0$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Exponential stability of linear difference equations](asymptotic-stability-linear-difference-equations.md): powers of a convergent matrix decay geometrically
 
