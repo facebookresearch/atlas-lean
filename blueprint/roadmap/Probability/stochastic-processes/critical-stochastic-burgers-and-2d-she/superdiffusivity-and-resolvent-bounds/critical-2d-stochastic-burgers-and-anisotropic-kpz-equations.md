@@ -1,23 +1,23 @@
 # Ultraviolet-regularized critical 2D stochastic Burgers and anisotropic KPZ equations
 
-On the 2D periodic torus $\mathbb{T}^2_N$ of side length $2\pi N$ with Fourier cutoff $\Pi_1$ at wave-number $|k| \le 1$, both the 2D conservative stochastic Burgers equation and the 2D anisotropic KPZ equation (with $\operatorname{tr} Q = 0$) are finite-dimensional SDEs with explicit Gaussian stationary laws.
+On the 2D periodic torus $\mathbb{T}^2_N$ of side length $2\pi N$ with Fourier cutoff $\Pi_1$ at wave-number $|k| \le 1$, both the 2D conservative stochastic Burgers equation and the 2D anisotropic KPZ equation (with $\operatorname{tr} Q = 0$) are systems of SDEs on the nonzero Fourier modes in which only the modes with $|k| \le 1$ enter the nonlinearity with explicit Gaussian stationary laws.
 
-Let $N \ge 1$, let $\mathbb{T}^2_N := (\mathbb{R}/(2\pi N \mathbb{Z}))^2$ with dual lattice $\mathbb{Z}^2_N := N^{-1}\mathbb{Z}^2$, let $\Pi_1$ denote Fourier projection onto modes $0 < |k| \le 1$, and let $\xi$ be space-time white noise on $\mathbb{R}_+ \times \mathbb{T}^2_N$.
+Let $N \ge 1$, let $\mathbb{T}^2_N := (\mathbb{R}/(2\pi N \mathbb{Z}))^2$ with dual lattice $\mathbb{Z}^2_N := N^{-1}\mathbb{Z}^2$, let $\Pi_1$ denote Fourier projection onto modes $|k| \le 1$, that is $\widehat{\Pi_1 w}(k) = \hat w(k)\mathbb{1}_{|k| \le 1}$, and let $\xi$ be space-time white noise on $\mathbb{R}_+ \times \mathbb{T}^2_N$.
 
-1. *(Regularized 2D conservative stochastic Burgers equation, SBE.)* Fix a nonzero drift vector $\mathfrak{w} \in \mathbb{R}^2 \setminus \{0\}$ and coupling $\lambda \neq 0$. The **regularized 2D conservative SBE** is the finite-dimensional SDE on zero-mean Fourier modes:
+1. *(Regularized 2D conservative stochastic Burgers equation, SBE.)* Fix a nonzero drift vector $\mathfrak{w} \in \mathbb{R}^2 \setminus \{0\}$ and coupling $\lambda \neq 0$. The **regularized 2D conservative SBE** is the system of SDEs on the nonzero Fourier modes:
 
 $$
 \partial_t \eta_N = \frac{1}{2} \Delta \eta_N + \lambda\, \Pi_1 (\mathfrak{w} \cdot \nabla)\bigl((\Pi_1 \eta_N)^2\bigr) + (-\Delta)^{1/2} \xi.
 $$
 
 Its nonlinear drift is divergence-free with respect to the zero-mean spatial white-noise Gaussian measure $\mu_N$ on $\mathbb{T}^2_N$ ($\mathbb{E}[\hat{\eta}(k)\hat{\eta}(-k)] = 1$), so $\mu_N$ is stationary (and non-reversible when $\lambda \neq 0$).
-2. *(Regularized 2D anisotropic KPZ equation, AKPZ.)* Fix a symmetric $2 \times 2$ matrix $Q$ with $\operatorname{tr} Q = 0$ and $Q \neq 0$ (canonically $Q = \operatorname{diag}(1, -1)$) and coupling $\lambda \neq 0$. The **regularized 2D AKPZ equation** is
+2. *(Regularized 2D anisotropic KPZ equation, AKPZ.)* Let $Q = \operatorname{diag}(1, -1)$ and $\lambda > 0$. The **regularized 2D AKPZ equation** is
 
 $$
 \partial_t h_N = \frac{1}{2} \Delta h_N + \lambda\, \Pi_1 \bigl(\langle \nabla \Pi_1 h_N, Q \nabla \Pi_1 h_N \rangle\bigr) + \xi.
 $$
 
-Because $\operatorname{tr} Q = 0$, integration by parts gives $\int_{\mathbb{T}^2_N} \Delta h\,\langle \nabla h, Q \nabla h \rangle\,dx = 0$ on every Fourier shell, making the zero-mean massless periodic Gaussian free field $\mu_{\mathrm{GFF}, N}$ on $\mathbb{T}^2_N$ ($\mathbb{E}[\hat{h}(k)\hat{h}(-k)] = |k|^{-2}$) an exact stationary measure.
+The zero-mean periodic Gaussian free field on $\mathbb{T}^2_N$ ($\mathbb{E}[\hat{h}(k)\hat{h}(-k)] = |k|^{-2}$) is a stationary measure, independently of $\lambda$ and of the cut-off (Cannizzaro–Erhard–Toninelli, Section 1.1 and Lemma 2.1).
 
 ## Depends on
 

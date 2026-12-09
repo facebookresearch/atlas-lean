@@ -11,4 +11,3 @@ Critical 2D conservative stochastic Burgers and anisotropic KPZ equations on the
 - [Weak-coupling Gaussian scaling limits for 2D AKPZ and 2D stochastic Burgers](weak-coupling-gaussian-scaling-limit-of-2d-burgers-and-akpz.md)
 - [Strong-coupling $(\log t)^{1/2}$ superdiffusivity of the stationary 2D AKPZ equation](sqrt-log-t-superdiffusivity-of-stationary-2d-akpz.md)
 - [Strong-coupling $(\log t)^{2/3}$ superdiffusivity of the 2D stochastic Burgers equation](log-t-two-thirds-superdiffusivity-of-2d-stochastic-burgers.md)
-- [Rigorous logarithmic-exponent dichotomy between critical 2D AKPZ and 2D stochastic Burgers](superdiffusive-exponent-dichotomy-burgers-vs-akpz.md)
