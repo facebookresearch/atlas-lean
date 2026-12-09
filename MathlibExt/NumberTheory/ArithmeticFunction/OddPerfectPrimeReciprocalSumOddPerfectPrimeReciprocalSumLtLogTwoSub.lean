@@ -24,10 +24,8 @@ import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPr
 /-!
 # Zelinsky's upper bound on the prime reciprocal sum of an odd perfect number
 
-An odd perfect number with least prime factor at least `11` is primitive
-non-deficient, and Euler's form gives it a single odd factorization exponent at the
-Euler prime, with twice the least prime factor at most the Euler prime plus one. The
-primitive non-deficient bound with one odd exponent then yields the stated estimate.
+If $n$ is an odd perfect number with least prime factor $p_1 \ge 11$, then the sum of the
+reciprocals of its distinct prime factors is less than $\log 2 - 11/(50p_1^2)$.
 
 ## References
 
