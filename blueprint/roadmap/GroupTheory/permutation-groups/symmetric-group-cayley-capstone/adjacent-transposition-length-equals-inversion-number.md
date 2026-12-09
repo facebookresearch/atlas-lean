@@ -6,16 +6,14 @@ Let $n \ge 2$ and let $S_{\mathrm{adj}} = \{s_1, \dots, s_{n-1}\} \subseteq S_n$
 
 $$\ell_{S_{\mathrm{adj}}}(\pi) = \mathrm{inv}(\pi).$$
 
-Right multiplication by $s_i = (i\ i+1)$ swaps positions $i$ and $i + 1$ in the one-line notation of $\pi$, changing $\mathrm{inv}(\pi)$ by $+1$ if $\pi(i) < \pi(i+1)$ and by $-1$ if $\pi(i) > \pi(i+1)$. This implies $\mathrm{inv}(\pi) \le \ell_{S_{\mathrm{adj}}}(\pi)$, while every non-identity permutation has a descent $\pi(i) > \pi(i+1)$, so induction on $\mathrm{inv}(\pi)$ holds with equality.
-
 ## Depends on
 
-- [Inversion number of a permutation](permutation-inversion-number.md)
+- [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
 - [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Proof depends on
 
-- [Inversion number of a permutation](permutation-inversion-number.md)
+- [Number of inversions of a permutation](../../../Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md)
 - [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
 
 ## Sources

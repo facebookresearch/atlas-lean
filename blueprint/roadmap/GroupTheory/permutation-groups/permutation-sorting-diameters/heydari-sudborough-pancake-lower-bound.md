@@ -6,8 +6,6 @@ For every integer $n \ge 14$ with $n \equiv 0 \pmod{14}$, there exists a permuta
 
 $$f(n) \ge \frac{15}{14} n.$$
 
-The construction concatenates copies of a $14$-element block with no initial adjacencies and shows by breakpoint accounting that eliminating all breakpoints requires wasted flips, improving the $16$-element block construction of Gates and Papadimitriou (1979, Theorem 2) that gave $f(n) \ge \frac{17}{16} n$ whenever $16 \mid n$.
-
 ## Depends on
 
 - [Pancake Cayley graph and pancake number](pancake-cayley-graph.md)

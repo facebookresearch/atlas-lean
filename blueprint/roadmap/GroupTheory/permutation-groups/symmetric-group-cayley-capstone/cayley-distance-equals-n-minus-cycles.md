@@ -6,8 +6,6 @@ Let $n \ge 1$ and let $S_{\mathrm{all}} = \{(i\,j) : 1 \le i < j \le n\} \subset
 
 $$\ell_{S_{\mathrm{all}}}(\pi) = n - c(\pi).$$
 
-Multiplying $\pi$ by a transposition $(i\,j)$ splits a cycle into two if $i$ and $j$ lie in the same cycle of $\pi$ (increasing $c$ by $1$) and merges two cycles into one if $i$ and $j$ lie in different cycles of $\pi$ (decreasing $c$ by $1$); thus every transposition changes $n - c(\pi)$ by $\pm 1$, and each $k$-cycle factors into $k - 1$ transpositions.
-
 ## Depends on
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
