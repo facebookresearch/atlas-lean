@@ -230,13 +230,17 @@ Shaw and Yu, §2.2.2; it also supplies the array of words in a minimizer window.
 def mers (s d : ℕ) (S : Fin (s + d) → α) (j : Fin (d + 1)) : Fin s → α :=
   subword S j (by have := j.isLt; omega)
 
-/-- For `k > 0`, take the leftmost lowest-ranked `k`-mer in every window of `d+1` words and
-collect their absolute starts. Shaw and Yu, Definition 5, with `w=d+1`. -/
+/-- For positive `k`, collect the absolute starts of the leftmost lowest-scoring `k`-mers in all
+windows of `d+1` consecutive `k`-mers. Injective scores induce a total order on `k`-mers; scores
+preserving a given strict total order recover its minimizer (Shaw and Yu, Definition 5). This
+definition also allows distinct `k`-mers to tie, choosing the leftmost occurrence. -/
 def minimizer [LinearOrder β] (hk : 0 < k) (d : ℕ) (rank : (Fin k → α) → β) : Method α k :=
   extend hk d fun S => {firstMin (Nat.succ_pos d) (rank ∘ mers k d S)}
 
-/-- The minimizer with positive `k` and width `d+1` is `(d+1)`-local and selects at least one
-position on every word of length `k+d`, for every ranking. Shaw and Yu, §2.2.1. -/
+/-- For positive `k` and width `d+1`, the minimizer is `(d+1)`-local and selects a position on
+every word of length `k+d`. Shaw and Yu, §2.2.1, give these properties for a total order on
+`k`-mers. They are proved here for any scoring function into a linearly ordered type, including
+ties between distinct `k`-mers, resolved at the leftmost position. -/
 theorem minimizer_local_guarantee [LinearOrder β] (hk : 0 < k) (d : ℕ)
     (rank : (Fin k → α) → β) : IsLocal (minimizer hk d rank) (d + 1) ∧
       WindowGuarantee (minimizer hk d rank) (d + 1) := by
@@ -244,15 +248,17 @@ theorem minimizer_local_guarantee [LinearOrder β] (hk : 0 < k) (d : ℕ)
   intro S
   exact ⟨_, mem_exact.mpr ⟨_, mem_singleton_self _, rfl⟩⟩
 
-/-- For positive `s` and `d=k-s`, select an `s+d`-mer when the leftmost minimum of its `d+1`
-ranked `s`-mers belongs to the specified set of offsets. A singleton gives the open rule and
-`{0,d}` the closed rule. Derived common form of Shaw and Yu, §2.2.2 and Definition 7. -/
+/-- For positive `s,d`, select an `s+d`-mer exactly when the leftmost minimum among its `d+1`
+ranked `s`-mers starts at an offset in the given set. Edgar (2021) introduced syncmers; Shaw and
+Yu, §2.2.2 and Definition 7, describe the open (singleton) and closed (`{0,d}`) rules. The
+arbitrary offset set and scores allowing ties between distinct `s`-mers are used here. -/
 def syncmer [LinearOrder β] (hs : 0 < s) (hd : 0 < d) (rank : (Fin s → α) → β)
     (offsets : Finset (Fin (d + 1))) : Method α (s + d) :=
   pointwise (by omega) fun S => firstMin (Nat.succ_pos d) (rank ∘ mers s d S) ∈ offsets
 
-/-- For positive `s,d`, every syncmer with word length `s+d` is one-local, for any ranking and
-any set of offsets (including both open and closed rules). Shaw and Yu, §2.2.2. -/
+/-- For positive `s,d`, syncmer selection on `s+d` letters is one-local for every ranking and
+every set of offsets. Shaw and Yu, §2.2.2, describe one-locality for the open and closed syncmers
+of Edgar (2021); the result for arbitrary offset sets and leftmost score ties is derived here. -/
 theorem syncmer_isLocal [LinearOrder β] (hs : 0 < s) (hd : 0 < d) (rank : (Fin s → α) → β)
     (offsets : Finset (Fin (d + 1))) : IsLocal (syncmer hs hd rank offsets) 1 :=
   isLocal_extend (k := s + d) (by omega) 0 (fun S =>
@@ -327,9 +333,9 @@ def HasDensity [Fintype α] [Nonempty α] {ι : Type*} [Fintype ι] [Nonempty ι
 
 /-! ### Uniform ranks and density of one-local rules -/
 
-/-- Label a finite alphabet of words by distinct ordinals, then permute the ordinals. A uniform
-permutation gives a uniform total order independently of the initial labeling. This is the
-permutation parameter of Shaw and Yu, §2.2, expressed using a fixed enumeration. -/
+/-- For a finite type `U` and a supplied permutation `π` of its enumeration indices, the rank of
+`x` is `π (Fintype.equivFin U x)`. This deterministic map represents one ordering in Shaw and Yu,
+§2.2, using a fixed enumeration of `U`. -/
 noncomputable def randomRank {U : Type*} [Fintype U] (π : Equiv.Perm (Fin (Fintype.card U)))
     (x : U) : Fin (Fintype.card U) := π (Fintype.equivFin U x)
 
@@ -549,11 +555,11 @@ theorem minimizer_count [LinearOrder β] (hk : 0 < k) (rank : (Fin k → α) →
   rw [scores_window]
   exact if_congr (pick_step a d i).2 rfl rfl
 
-/-- On any family of words with `m+1` full minimizer windows of width `d+1`, if every combined
-context in every word has distinct `k`-mers, the expected fraction of selected `k`-mers under
-one uniform random order tends to `2/(d+2)` as `m` grows. Here `k` is positive and the alphabet
-finite. Shaw and Yu, Theorem 2; conditioning is expressed on the input words rather than by
-assuming that independent uniform letters almost surely never repeat a word. -/
+/-- Fix positive `k` and width `w=d+1` over a finite alphabet. In a family of words with `m+1`
+full windows, suppose the `w+1` overlapping `k`-mers in every combined context of every word are
+distinct. The expected fraction selected under a uniform order tends to `2/(w+1)` as `m` grows.
+This is the winnowing density of Schleimer, Wilkerson, and Aiken (2003), as stated in Shaw and Yu,
+Theorem 2. Here distinctness is a hypothesis on the input words. -/
 theorem randomMinimizer_density [Fintype α] (hk : 0 < k) (d : ℕ)
     (S : (m : ℕ) → Fin (k + d + m) → α)
     (distinct : ∀ m (i : Fin m), Function.Injective
@@ -720,11 +726,11 @@ private theorem repeat_probability [Fintype α] [Nonempty α] (s d : ℕ) :
   calc _ ≤ ((d + 1 : ℝ) ^ 2 * (Fintype.card α : ℝ) ^ d) * (Fintype.card α : ℝ) ^ s := by gcongr
     _ = _ := by ring
 
-/-- For a finite nonempty alphabet, positive `s,d` and a set `T` of offsets, syncmers of length
-`s+d` with a uniform random order have a limiting expected selected fraction `D` satisfying
-`|D-|T|/(d+1)| ≤ (d+1)²/|α|ˢ`. Both the word and the order are sampled uniformly and independently.
-This finite error estimate gives the order of the repeat correction in Shaw and Yu, §2.2.2;
-the bound for an arbitrary set of offsets is derived here. -/
+/-- For a finite nonempty alphabet, positive `s,d` and offsets `T`, length-`s+d` syncmers have a
+limiting expected selected fraction `D` within `(d+1)²/|α|ˢ` of `|T|/(d+1)` when the word and
+order are independently uniform. For open and closed syncmers, Shaw and Yu, §2.2.2, credit Edgar
+(2021) and Zheng et al. (2020), §2.3.1, for the repeated-subword argument. The explicit finite
+bound for arbitrary `T` is derived here. -/
 theorem syncmer_density [Fintype α] [Nonempty α] (hs : 0 < s) (hd : 0 < d)
     (T : Finset (Fin (d + 1))) : ∃ D : ℝ,
       HasDensity (fun π : Equiv.Perm (Fin (Fintype.card (Fin s → α))) =>
@@ -771,8 +777,10 @@ theorem syncmer_density [Fintype α] [Nonempty α] (hs : 0 < s) (hd : 0 < d)
 
 /-- For positive `s,d` over a finite nonempty alphabet, the random open syncmer at any one offset
 has density within `(d+1)²/|α|ˢ` of `1/(d+1)`; the random closed syncmer has density within the
-same error of `2/(d+1)`. Here `k=s+d` and rankings are uniform and independent of the uniform
-word. Shaw and Yu, §2.2.2 and Table 2, with an explicit repeat bound derived here. -/
+same error of `2/(d+1)`. Here `k=s+d`, and the order and word are independently uniform. Shaw and
+Yu, §2.2.2 and Table 2, give the densities for the syncmers of Edgar (2021) and credit Edgar
+(2021) and Zheng et al. (2020), §2.3.1, for the repeat-error argument. The explicit bounds here
+specialize the arbitrary-offset estimate. -/
 theorem open_closed_densities [Fintype α] [Nonempty α] (hs : 0 < s) (hd : 0 < d)
     (t : Fin (d + 1)) :
     (∃ D : ℝ, HasDensity (fun π : Equiv.Perm (Fin (Fintype.card (Fin s → α))) =>
