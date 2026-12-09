@@ -85,12 +85,17 @@ theorem feasible_withOutside_iff (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (d 
       simp [routingWithOutside, flowWithOutside, univ_option]
 
 open scoped Classical in
+-- Each path of the augmented instance is its own edge, so an edge's flow is its path's flow.
+theorem edgeFlow_withOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ) (f : Option ι → ℝ)
+    (j : Option ι) : (routingWithOutside ℓ p R).edgeFlow f j = f j := by
+  simp [RoutingInstance.edgeFlow, routingWithOutside, Finset.sum_filter]
+
+open scoped Classical in
 private theorem pathLatency_withOutside (ℓ : ι → ℝ → ℝ) (p : ι → ℝ) (R : ℝ)
     (f : Option ι → ℝ) (j : Option ι) :
     (routingWithOutside ℓ p R).pathLatency f j = j.elim R (fun i => ℓ i (f (some i)) + p i) := by
   classical
-  have hedge : (routingWithOutside ℓ p R).edgeFlow f j = f j := by
-    simp [RoutingInstance.edgeFlow, routingWithOutside, Finset.sum_filter]
+  have hedge : (routingWithOutside ℓ p R).edgeFlow f j = f j := edgeFlow_withOutside ℓ p R f j
   unfold RoutingInstance.pathLatency
   change ∑ e ∈ ({j} : Finset (Option ι)),
     (routingWithOutside ℓ p R).latency e ((routingWithOutside ℓ p R).edgeFlow f e) = _
