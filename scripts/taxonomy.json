@@ -29290,6 +29290,7 @@
   "WantedExt/InformationTheory/GMMDSZeroPatternsWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/GeneralizedSingletonBoundWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/HigherOrderMDSWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
+  "WantedExt/InformationTheory/HilbertTransformGaborWanted": {"to": "InformationTheory/signal-processing", "title": "Neural time-frequency and multitaper spectral analysis", "folder": "neural-time-frequency-and-spectral-analysis"},
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/MacWilliamsIdentityWanted": {"to": "InformationTheory/error-correcting-codes", "title": "MacWilliams identity"},
   "WantedExt/InformationTheory/RandomBinaryGeneratorDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
