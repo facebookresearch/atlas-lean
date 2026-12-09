@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/InvolutionClassesCommutatorSubgroupKourovka5Problem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be018e6c7981e58fcf966e12f9ac59b13764a3b06a537bf10e84f9bd7468bb27", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ebc6882255f2c9236906ca081fb7db961ddb16718997b557b47994328a8db1c8"}
+  ]
+}

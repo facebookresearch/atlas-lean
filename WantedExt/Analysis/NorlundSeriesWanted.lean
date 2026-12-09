@@ -37,7 +37,9 @@ public import MathlibExt.Analysis.CentralBinomSeriesSpecialValues
 public import MathlibExt.Analysis.HalfIntegerHarmonic
 public import MathlibExt.Analysis.OddWeightedCatalanSeries
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.HalfIntegerShifts
+public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumOddHarmonicDivAndCatalanMulHarmonicSpecial
+public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicSpecial
 
 namespace MetaMathlibExt
 
@@ -101,32 +103,6 @@ public theorem_wanted tsum_odd_mul_catalan_mul_harmonic_div_four_pow_mul_binom {
           (Complex.digamma z - Complex.digamma (z - 1 / 2)) +
         2 * z * ∑' j : ℕ, (1 / ((j : ℂ) + z - 1 / 2) ^ 2 - 1 / ((j : ℂ) + z) ^ 2)
 
-/-- **Special values of the odd-weighted Catalan–harmonic series.** Let $C_n$ be the $n$-th
-Catalan number, $H_n = \sum_{k=1}^{n} \frac1k$ the $n$-th harmonic number and
-$O_n = \sum_{k=1}^{n} \frac{1}{2k-1}$ the $n$-th odd harmonic number. Then
-$$
-\sum_{n \ge 0} \frac{2n+1}{n+1} \cdot \frac{C_n H_{n+1}}{4^n} = \frac{2\pi^2}{3}, \qquad
-\sum_{n \ge 0} \frac{2n+1}{(n+2)(n+1)} \cdot \frac{C_n H_{n+2}}{4^n} =
-\frac{2\pi^2}{3} + 4 \ln 2 - 8,
-$$
-and
-$$
-\sum_{n \ge 0} \frac{O_{n+2}}{(n+1)(2n+3)} = 4 - 2 \ln 2 - \frac{\pi^2}{6}.
-$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 6, particular cases and identity (14)
-(`integers-2025-A18-thm-6`). -/
-public theorem_wanted tsum_odd_mul_catalan_mul_harmonic_special :
-    ∑' n : ℕ, (2 * (n : ℝ) + 1) / ((n : ℝ) + 1) * catalan n * (harmonic (n + 1) : ℝ) / 4 ^ n =
-        2 * Real.pi ^ 2 / 3 ∧
-      ∑' n : ℕ, (2 * (n : ℝ) + 1) / (((n : ℝ) + 2) * ((n : ℝ) + 1)) * catalan n *
-          (harmonic (n + 2) : ℝ) / 4 ^ n =
-        2 * Real.pi ^ 2 / 3 + 4 * Real.log 2 - 8 ∧
-      ∑' n : ℕ, (∑ j ∈ Finset.range (n + 2), 1 / (2 * (j : ℝ) + 1)) /
-          (((n : ℝ) + 1) * (2 * n + 3)) =
-        4 - 2 * Real.log 2 - Real.pi ^ 2 / 6
-
 /-- **Digamma evaluation of the $n$-weighted Catalan–harmonic series with binomial
 denominators.** Let $C_n$ be the $n$-th Catalan number, $\psi$ the digamma function and $\gamma$
 the Euler–Mascheroni constant; for complex $w$ write $H_w = \psi(w + 1) + \gamma$, and for complex
@@ -148,24 +124,6 @@ public theorem_wanted tsum_nat_mul_catalan_mul_harmonic_div_four_pow_mul_binom {
           (2 * Complex.digamma z - Complex.digamma (z + 1 / 2) - Complex.digamma (z - 1 / 2)) +
         z * ∑' j : ℕ, (1 / ((j : ℂ) + z + 1 / 2) ^ 2 + 1 / ((j : ℂ) + z - 1 / 2) ^ 2 -
           2 / ((j : ℂ) + z) ^ 2)
-
-/-- **Special values of the $n$-weighted Catalan–harmonic series.** Let $C_n$ be the $n$-th
-Catalan number, $H_k = \sum_{j=1}^{k} 1/j$ the $k$-th harmonic number and
-$O_k = \sum_{j=1}^{k} 1/(2j-1)$ the $k$-th odd harmonic number. Then
-$$\sum_{n=0}^{\infty} \frac{n\,C_n H_{n+1}}{4^n (n+1)} = \frac{2\pi^2}{3} - 4$$
-and
-$$\sum_{n=0}^{\infty} \frac{n\,O_{n+2}}{(n+1)(2n+1)(2n+3)} =
-\frac{13}{4} - 2\ln 2 - \frac{\pi^2}{6}.$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 7, particular cases and identity (16)
-(`integers-2025-A18-thm-7`). -/
-public theorem_wanted tsum_nat_mul_catalan_mul_harmonic_special :
-    ∑' n : ℕ, (n : ℝ) * catalan n / 4 ^ n * (harmonic (n + 1) : ℝ) / ((n : ℝ) + 1) =
-        2 * Real.pi ^ 2 / 3 - 4 ∧
-      ∑' n : ℕ, (n : ℝ) * (∑ j ∈ Finset.range (n + 2), 1 / (2 * (j : ℝ) + 1)) /
-          (((n : ℝ) + 1) * (2 * n + 1) * (2 * n + 3)) =
-        13 / 4 - 2 * Real.log 2 - Real.pi ^ 2 / 6
 
 /-- **A shifted central binomial series.** For every natural number $h$, with
 $H_h = \sum_{j=1}^{h} \frac{1}{j}$ the $h$th harmonic number,

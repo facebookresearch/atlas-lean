@@ -15,8 +15,12 @@ The induced law of the network (topology, node times, inheritance probabilities)
 Properties:
 
 - with $\nu = 0$ the process is the pure-birth (Yule) process and generates species trees;
-- the lineage count is a continuous-time Markov chain on $\{1, 2, \dots\}$ with up-rate $k\lambda$ and down-rate $\binom{k}{2}\nu$; because the down-rate grows quadratically, hybridizations dominate at large $k$, so an informative prior keeping $\nu$ below $\lambda$ (for example $r = \nu/\lambda \sim \mathrm{U}(0, 1)$ and an exponential prior on the net rate $d = \lambda - \nu$) prevents networks from growing beyond what gene trees can distinguish;
-- networks may contain parallel branches (two edges between the same pair of nodes), which arise naturally from incomplete sampling.
+- the lineage count is a continuous-time Markov chain on $\{1, 2, \dots\}$ with up-rate $k\lambda$ and down-rate $\binom{k}{2}\nu$; for $\nu > 0$ because the down-rate grows quadratically, hybridizations dominate at large $k$;
+- networks may contain parallel branches (two edges between the same pair of nodes) when $\nu > 0$.
+
+## Remarks
+
+The source's claims beyond the statement above. Zhang, Ogilvie, Drummond and Stadler (2018), Discussion: "Even if the true species history has no parallel branches, the observed species network can still contain such features due to incomplete sampling." and "To prevent the species network from growing arbitrarily big, such that it becomes indistinguishable by the gene trees (Pardi and Scornavacca 2015; Zhu and Degnan 2017), we typically assign an informative prior to ensure the hybridization rate is lower than the birth rate."
 
 ## Expansion
 

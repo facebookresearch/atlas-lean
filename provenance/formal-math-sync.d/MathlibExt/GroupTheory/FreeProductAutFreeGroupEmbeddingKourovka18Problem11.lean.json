@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeProductAutFreeGroupEmbeddingKourovka18Problem11.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "261eb103ababec758e0819cbd0c681797aca2dfb8a5d0f7106be0400bc252285", "rationale": "Moved from WantedExt/GroupTheory/FreeProductAutFreeGroupEmbeddingKourovka18Problem11Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FreeProductAutFreeGroupEmbeddingKourovka18Problem11Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
