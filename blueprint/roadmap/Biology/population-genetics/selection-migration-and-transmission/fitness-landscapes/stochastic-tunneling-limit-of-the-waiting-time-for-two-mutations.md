@@ -41,6 +41,7 @@ mutations form a Poisson process of rate $Nu_1$, and by thinning, $Q(\tau_2 \le 
 ## Depends on
 
 - [Moran model with successive neutral mutations](moran-model-with-successive-neutral-mutations.md)
+- [Waiting Time](waiting-time.md)
 
 ## Proof depends on
 

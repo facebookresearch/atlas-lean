@@ -26,15 +26,13 @@ $$
 
 and substituting $k = -z(F)$ and $k - d' = -z(H)$ gives $\ln \beta = \tfrac{1}{2}\bigl(z(F)^2 - z(H)^2\bigr)$.
 
-## Example
+## Expansion
 
-With $H = 0.90$ and $F = 0.30$, $z(H) \approx 1.2816$ and $z(F) \approx -0.5244$, so $d' \approx 1.806$, $c \approx -0.379$ and $\ln \beta \approx -0.684$. The negative $c$ is a liberal criterion: the observer says "yes" more often than an observer with the same $d'$ and $c = 0$, who would have $H = \Phi(d'/2) \approx 0.817$ and $F \approx 0.183$.
-
-## Depends on
+Statement prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
