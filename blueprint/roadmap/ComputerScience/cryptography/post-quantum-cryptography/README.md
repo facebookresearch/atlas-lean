@@ -4,6 +4,9 @@ Two parties exchange ordinary bit strings. Their adversary has a quantum compute
 
 **Entry requirements.** Modular arithmetic, linear algebra, conditional probability, polynomial time and the idea of a security game. No quantum communication or lattice cryptography is assumed. Use [Edinburgh’s first PQC lecture](https://opencourse.inf.ed.ac.uk/archives/23-24/sites/default/files/https/opencourse.inf.ed.ac.uk/qcs/2024/24qcslecture15.pdf) for the threat model, [its second](https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/qcs/2024/24qcslecture17.pdf) for noisy equations, and [CS294-168, lectures 1–4 and 10](https://people.csail.mit.edu/vinodv/CS294/) for the lattice sequence. Use the original papers, not the slides, for theorem hypotheses.
 
+- [Gröbner-Basis Complexity and Algebraic System Solving](groebner-basis-complexity/README.md)
+- [Multivariate Quadratic Cryptography and MinRank Cryptanalysis](multivariate-quadratic-and-minrank/README.md)
+
 ## 1. What changes when the adversary has a quantum computer?
 
 **Week 1: separate the channel from the computation.** In post-quantum cryptography, key generation, messages and legitimate protocol interactions can all be classical. In quantum key distribution honest parties also send and measure quantum states. Neither a quantum computer in the adversary’s lab nor a proof in a quantum oracle model gives an attacker a quantum connection to a remote signing service.

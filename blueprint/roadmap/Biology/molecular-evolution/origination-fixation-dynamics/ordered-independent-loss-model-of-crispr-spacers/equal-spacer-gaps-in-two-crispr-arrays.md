@@ -1,22 +1,22 @@
 # Distribution of shared-spacer positions in two CRISPR arrays under the ordered independent loss model
 
-**Model (ordered independent loss model).** A CRISPR array is a sequence $s=(s_1,s_2,\dots)\in[0,1]^{\mathbb N}$ of spacer labels, with $s_1$ at the leader end. Along a lineage the array evolves as a Markov jump process: at rate $\theta>0$ a new spacer with an independent uniform label $U\in[0,1]$ is inserted at the leader end, $s\mapsto(U,s_1,s_2,\dots)$; independently, each present spacer $s_i$ is deleted at rate $\rho>0$, $s\mapsto(s_1,\dots,s_{i-1},s_{i+1},\dots)$. The law $\pi$ of an i.i.d. uniform sequence is an equilibrium of this process. Along a rooted ultrametric tree, the process starts from $\pi$ at the root and evolves independently along the descending branches.
+**Model.** Fix rates $\theta>0$ and $\rho>0$ and a time $T\ge 0$, and let $p=e^{-\rho T}$. Under a probability law $P$ the following are independent: labels $U_{j,k}$ ($j\in\{0,1,2\}$, $k\in\mathbb N$), uniform on $[0,1]$; waiting times $\tau_{\ell,k}$ ($\ell\in\{1,2\}$, $k\in\mathbb N$), exponential with rate $\theta$; and lifetimes $L^{\mathrm{anc}}_{\ell,k}$ and $L^{\mathrm{ins}}_{\ell,k}$ ($\ell\in\{1,2\}$, $k\in\mathbb N$), exponential with rate $\rho$. Stream $0$ labels the ancestral array at the common ancestor; on branch $\ell$, insertion $n=0,1,\dots$ happens at time $t_{\ell,n}=\tau_{\ell,0}+\dots+\tau_{\ell,n}$ with label $U_{\ell,n}$. Let $N_\ell$ be the least $n$ with $t_{\ell,n}>T$ ($N_\ell=0$ if there is none). At time $T$, ancestral spacer $k$ is present on branch $\ell$ when $L^{\mathrm{anc}}_{\ell,k}>T$, and insertion $n<N_\ell$ is present when $L^{\mathrm{ins}}_{\ell,n}>T-t_{\ell,n}$. The array of leaf $\ell$ lists the labels of the present insertions of branch $\ell$ in decreasing order of $n$ (newest first, from the leader end), followed by the labels $U_{0,k}$ of the present ancestral spacers in increasing $k$ (should only finitely many be present, the later entries are $U_{0,0}$). The two leaves are at distance $2T$.
 
-**Statement.** Take two leaves $1,2$ at distance $d(1,2)=2T$ ($T\ge 0$ is the time to their most recent common ancestor). Let $V_i$ (resp. $W_i$) be the position, counted from $1$ at the leader end, in array $1$ (resp. $2$) of the $i$-th spacer of that array that is also present in the other array, with $V_0=W_0=0$. Let $(A,B),(A_1,B_1),(A_2,B_2),\dots$ be i.i.d. with
-
-$$
-\mathbb P(A=a,B=b)=\binom{a+b}{a}\,\frac{e^{-\rho T}}{2-e^{-\rho T}}\left(\frac{1-e^{-\rho T}}{2-e^{-\rho T}}\right)^{a+b},\qquad a,b\in\{0,1,2,\dots\},
-$$
-
-and let $C_1,C_2$ be i.i.d. Poisson with mean $\frac{\theta}{\rho}(1-e^{-\rho T})$, independent of the pairs. Then the increments
+**Statement.** Let $V_0=W_0=0$ and, for $i\ge 1$, let $V_i$ (resp. $W_i$) be the position, counted from $1$ at the leader end, in array $1$ (resp. $2$) of the $i$-th entry of that array whose label also occurs in the other array ($1$ if there are fewer than $i$ such entries). For $i\ge 1$, let $A_i$ (resp. $B_i$) be the number of ancestral spacers present on branch $1$ only (resp. on branch $2$ only) whose index lies strictly between the indices of the $(i-1)$-st and the $i$-th ancestral spacers present on both branches (below the first such index when $i=1$). Let $C_\ell$ be the number of present insertions of branch $\ell$, and let $Q$ be the measure on $\mathbb N^2$ with
 
 $$
-(V_1,W_1),\ (V_2-V_1,W_2-W_1),\ (V_3-V_2,W_3-W_2),\dots
+Q(a,b)=\binom{a+b}{a}\,\frac{p}{2-p}\left(\frac{1-p}{2-p}\right)^{a+b}.
 $$
 
-are independent, with $(V_1-1,W_1-1)\sim(C_1+A_1,\,C_2+B_1)$ and $(V_i-V_{i-1}-1,\,W_i-W_{i-1}-1)\sim(A_i,B_i)$ for $i\ge 2$.
+Differences below are differences of natural numbers (truncated at $0$). Then:
 
-In particular, with $p=e^{-\rho T}$, each of $A$ and $B$ is geometric on $\{0,1,\dots\}$ with success probability $p$, $\mathbb P(A=a)=p(1-p)^a$; so each marginal gap $V_i-V_{i-1}$ ($i\ge 2$) is geometric on $\{1,2,\dots\}$ with success probability $p$, and the gaps between consecutive shared spacers do not depend on the insertion rate $\theta$.
+1. $P$ and $Q$ are probability measures.
+2. Almost surely, every waiting time and every lifetime is positive, $t_{\ell,n}\to\infty$ as $n\to\infty$ for each $\ell$, all labels $U_{j,k}$ are distinct, infinitely many ancestral spacers are present on both branches, and $i\mapsto V_i$ and $i\mapsto W_i$ are strictly increasing.
+3. For each $\ell$ and $k$, ancestral spacer $k$ is present on branch $\ell$ with probability $p$, and $N_\ell$ is Poisson with mean $\theta T$.
+4. The pairs $(A_i,B_i)$, $i\ge 1$, are independent, each with law $Q$; $C_1$ and $C_2$ are independent, each Poisson with mean $\frac{\theta}{\rho}(1-p)$; and $(C_1,C_2)$ is independent of the family $((A_i,B_i))_{i\ge 1}$.
+5. The increments $(V_1,W_1),\ (V_2-V_1,W_2-W_1),\ (V_3-V_2,W_3-W_2),\dots$ are independent; $(V_1-1,W_1-1)$ has the law of $(C_1+A_1,\,C_2+B_1)$; and for $i\ge 2$, $(V_i-V_{i-1}-1,\,W_i-W_{i-1}-1)$ has law $Q$.
+6. For every $i\ge 1$, $A_i$ and $B_i$ are geometric on $\{0,1,\dots\}$ with success probability $p$: $P(A_i=a)=P(B_i=a)=p(1-p)^a$. For $i\ge 2$, $V_i-V_{i-1}$ and $W_i-W_{i-1}$ are geometric on $\{1,2,\dots\}$: $P(V_i-V_{i-1}=a+1)=P(W_i-W_{i-1}=a+1)=p(1-p)^a$.
+7. The sequence $\bigl((V_{i+1}-V_i,\,W_{i+1}-W_i)\bigr)_{i\ge 1}$ has the law of a sequence of independent copies of $(A+1,B+1)$ with $(A,B)\sim Q$, a law that involves $p$ only and not $\theta$.
 
 ## Expansion
 
@@ -24,4 +24,4 @@ Spacers already present at the common ancestor are the only ones that can be sha
 
 ## Sources
 
-- Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, *The independent loss model with ordered insertions for the evolution of CRISPR spacers*, Theor. Popul. Biol. 119 (2018), 72–82. <https://doi.org/10.1016/j.tpb.2017.11.001> Definition 2.1 and Definition 2.5 (the model), Lemma 2.2 (equilibrium), Definition 2.7 (equal spacers), Theorem 1 (two-leaf distribution), Remarks 3.1 and 3.3 (geometric gaps). Locators use the numbering of the preprint arXiv:1703.00220. Theorem 1 there states the increments without the shift by one that positions starting at $1$ require; its proof counts the spacers before each shared one, which is the shifted form stated here.
+- Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, *The independent loss model with ordered insertions for the evolution of CRISPR spacers*, Theor. Popul. Biol. 119 (2018), 72–82. <https://doi.org/10.1016/j.tpb.2017.11.001> Definition 2.1 and Definition 2.5 (the model), Lemma 2.2 (equilibrium), Definition 2.7 (equal spacers), Theorem 1 (two-leaf distribution), Remarks 3.1 and 3.3 (geometric gaps). Locators use the numbering of the preprint arXiv:1703.00220. Theorem 1 there states the increments without the shift by one that positions starting at $1$ require; its proof counts the spacers before each shared one, which is the shifted form stated here. The source does not state the probability-measure clauses of item 1, the almost-sure clauses of item 2 other than the distinctness of labels, or the Poisson law of $N_\ell$ in item 3.

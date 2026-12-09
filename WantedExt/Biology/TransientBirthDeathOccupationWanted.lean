@@ -68,7 +68,7 @@ noncomputable def mixturePMF (α β y₀ : ℝ) (μ : Measure ℝ) (x : ℕ) : �
 noncomputable def mixturePGF (α β y₀ : ℝ) (μ : Measure ℝ) (z : ℝ) : ℝ :=
   ∫ t, transientPGF α β y₀ z t ∂μ
 
-/-- **Occupation measure of the transient birth–death process.**
+/-- **Transient laws and occupation generating functions of a birth–death process, as a statement.**
 For constitutive transcription `∅ →α X →β ∅` with `α > 0`, `β > 0`,
 initial mean `y₀ ≥ 0` and horizon `T > 0`, let `y(t) = c * exp(-β*t) + α/β`
 with `c = y₀ - α/β`, and `u = z - 1`. Then: the mean solves `y' = α - β*y`

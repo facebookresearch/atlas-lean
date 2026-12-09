@@ -1,4 +1,4 @@
 # Derived and Frattini subgroups of p-groups
 
 - [Derived subgroups of p-groups as Frattini subgroups (Kourovka 16.11)](derived-subgroup-is-frattini.md)
-- [Derived subgroups of p-groups need not be Frattini subgroups of p-groups](derived-subgroup-is-frattini-refuted.md)
+- [Negation of Berkovich's Frattini-subgroup conjecture (Kourovka 16.11), as a statement](derived-subgroup-is-frattini-refuted.md)

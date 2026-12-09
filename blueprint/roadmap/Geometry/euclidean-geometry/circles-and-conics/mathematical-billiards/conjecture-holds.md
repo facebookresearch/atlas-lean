@@ -1,7 +1,6 @@
-# Bialy–Tabachnikov: $k_{602}$ is invariant
+# The elliptic billiard invariant k₆₀₂, as a statement
 
-The elliptic billiard invariant $k_{602}$
-conjecture holds. Write $|XY|$ for the distance between points $X$ and $Y$. For every natural
+Write $|XY|$ for the distance between points $X$ and $Y$. For every natural
 number $N$, all points $O, f_1, f_2$ of the Euclidean plane and all reals $a, a_c$ with
 $O = \frac{1}{2}(f_1 + f_2)$, $|f_1 f_2| < a$, $|f_1 f_2| < a_c$ and $a_c < a$, there is a real
 number $C$ with the following property. Let $P_0, P_1, P_2, \dots$ be points of the plane such

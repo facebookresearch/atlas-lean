@@ -51,8 +51,9 @@ namespace MathlibExt.GroupTheory.PermutingConjugatesSimpleGroupKourovka10Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.66 (A. N.
-Fomin, V. P. Shunkov). UnsolvedMath record UM-00700681 (`KOU-10.66`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Fomin, V. P. Shunkov). UnsolvedMath record UM-00700681 (`KOU-10.66`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `B^g` ranges over all conjugates `g B g⁻¹`, and products of subgroups are set products.
 -/
@@ -606,7 +607,7 @@ private theorem fixNeg_comparable (g : boundedAut) :
     rw [hf _ hx', perm_apply_inv]
 
 /--
-**A simple group with permuting conjugate subgroups (Kourovka 10.66 refuted).** There exist a
+**Negation of Kourovka 10.66 on permuting conjugates and simplicity, as a statement.** There exist a
 simple group $G$ and nontrivial subgroups $A$ and $B$ of $G$ such that the product set $AB$ is not
 all of $G$ and $A \cdot gBg^{-1} = gBg^{-1} \cdot A$ for every $g \in G$, where products of
 subgroups are products of subsets of $G$. So the conjecture of Kourovka Problem 10.66 is false.

@@ -31,7 +31,8 @@ namespace MathlibExt.NumberTheory.CentralBinomialProductsErdosProblem397Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #397, https://www.erdosproblems.com/397 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006852 (`EP-397`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006852 (`EP-397`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A solution is a pair of disjoint finite sets `M, N` (all indices distinct). Both sets are nonempty
 and consist of positive integers, which only removes degenerate solutions (`C(0, 0) = 1`, empty

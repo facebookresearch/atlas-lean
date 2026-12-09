@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.BurnsideHigmanEmbeddingKourovka12Problem32Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.32 (S. V.
-Ivanov). UnsolvedMath record UM-00700851 (`KOU-12.32`), dataset ulamai/UnsolvedMath v1.8.0.
+Ivanov). UnsolvedMath record UM-00700851 (`KOU-12.32`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Exponent `n` is the identity `xⁿ = 1`, as in the definition of `𝔅ₙ`. A recursively presented group
 is given by countably many generators `x₀, x₁, …` and a recursively enumerable set of relators

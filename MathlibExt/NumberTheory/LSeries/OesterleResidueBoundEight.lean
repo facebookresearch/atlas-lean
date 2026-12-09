@@ -258,4 +258,20 @@ theorem mellinInv_div_sub_one_mul_inv_sub_half_pow_three {σ : ℝ} (hσ : 1 < �
   · nlinarith [sq_nonneg (Real.log x + 4), Real.sqrt_nonneg x]
   · linarith
 
+/-- **Oesterlé's residue bound (3.4.8).** Let `σ > 1`. Then for every `x > 0` the integral below is
+real, and
+$$\int_{\sigma-i\infty}^{\sigma+i\infty} x^s\,\frac{s}{s - 1}\,(s - \tfrac12)^{-3}\,
+  \frac{ds}{2\pi i} \le 8x.$$
+
+Here the integral is Mathlib's `mellinInv σ (fun s => s / (s - 1) * ((s - 1/2) ^ 3)⁻¹) x⁻¹`, and
+`≤` is the order of `ComplexOrder`, under which a number at most a real number is real. This is the
+bound of `mellinInv_div_sub_one_mul_inv_sub_half_pow_three` without its value.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.8) (p. 317). -/
+theorem mellinInv_div_sub_one_mul_inv_sub_half_pow_three_le {σ : ℝ} (hσ : 1 < σ) {x : ℝ}
+    (hx : 0 < x) :
+    mellinInv σ (fun s => s / (s - 1) * ((s - 1 / 2) ^ 3)⁻¹) x⁻¹ ≤ ((8 * x : ℝ) : ℂ) :=
+  (mellinInv_div_sub_one_mul_inv_sub_half_pow_three hσ hx).2
+
 end MetaMathlibExt

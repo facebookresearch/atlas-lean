@@ -1,6 +1,6 @@
 # Linear Hebbian correlation plasticity and unbounded norm growth
 
-Under the unnormalized linear Hebbian rate rule driven by a positive semidefinite input correlation matrix, the synaptic weight norm diverges exponentially along positive eigenspaces while the normalized direction aligns with the leading eigenvector.
+Under the unnormalized linear Hebbian rate rule driven by a positive semidefinite input correlation matrix, the synaptic weight norm diverges exponentially whenever the initial weight has a nonzero component in a positive eigenspace, and, when the leading eigenvalue is simple and the initial weight has a nonzero leading component, the normalized weight converges to the signed leading eigenvector.
 
 **Theorem.** Let $Q \in \mathbb{R}^{n \times n}$ ($n \ge 1$) be a real symmetric positive semidefinite input correlation matrix $Q = \mathbb{E}[u u^\top] \succeq 0$ with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n \ge 0$ and orthonormal eigenvectors $e_1, \dots, e_n$. Let $\tau_w > 0$, and consider the averaged linear Hebbian ODE for the postsynaptic response $v = w^\top u$:
 
@@ -22,15 +22,9 @@ $$
     \lim_{t \to \infty} \frac{w(t)}{\|w(t)\|_2} = \operatorname{sgn}(e_1^\top w_0)\, e_1.
     $$
 
-**Derivation.** Diagonalizing $Q$ in the orthonormal eigenbasis decouples the linear ODE into scalar equations $\tau_w \dot{c}_k = \lambda_k c_k$ with $c_k(t) = c_k(0)e^{\lambda_k t / \tau_w}$. Factoring out $|c_1(0)|e^{\lambda_1 t / \tau_w}$ shows that every subleading component decays relative to $c_1(t)$ as $e^{-(\lambda_1 - \lambda_k)t/\tau_w} \to 0$. Unbounded growth motivates multiplicative stabilization such as Oja's rule or sliding-threshold rules.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Gerstner, Kistler, Naud and Paninski, *Neuronal Dynamics*, §19.3.2: "while the direction of the weight vector moves in the direction of the principal component, the norm of the weight vector grows without bounds. However, variants of Hebbian learning such as the Oja learning rule (19.7) allow us to normalize the length of the weight vector without changing its direction".
 
 ## Sources
 
