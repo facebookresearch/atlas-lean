@@ -18,14 +18,12 @@ $$
 
 defines **weak-constraint 4D-Var** over the full trajectory $(x_0, \dots, x_K)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [3D-Var cost function](../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/cost.md)
 - [Three-dimensional variational analysis](../../../Probability/statistical-estimation/data-assimilation/three-dimensional-variational-analysis.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
