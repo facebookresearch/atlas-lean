@@ -13,6 +13,13 @@ import Mathlib.Tactic.NormNum
 
 open MathlibExt.Geometry.SphericalCodeHierarchy
 
+-- The diagonal identity also simplifies at the singular cutoff s = 1.
+example (s : ℝ) : sliceCost s s = 0 := by simp
+example : sliceCost 1 1 = 0 := by simp
+
+example (r : ℕ) : localizedRate .hierarchy 0 ≤ localizedRate (.level r) 0 :=
+  localizedRate_hierarchy_le_level r le_rfl zero_lt_one
+
 -- The left endpoint can improve strictly on the original objective: the cost from 0 to 1/2
 -- is exactly half a bit, whereas the unlocalized objective at 1/2 is two bits.
 example : localize (fun t ↦ 4 * t) (1 / 2) < 2 := by
