@@ -7,4 +7,3 @@ The procedure takes an ordered list of clauses, each an ordered list of signed v
 ## Sources
 
 - M. Fredrikson, [*Satisfiability & DPLL*](https://www.cs.cmu.edu/~15414/s21/s20/lectures/13-dpll.pdf), Lecture 13, §3, termination argument following `sat`, and §5, recursive `dpll` algorithm.
-- [`decideWithFuel` and `dpll`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Algorithms/SAT/DPLL/Solver.lean#L89-L109), recursive clauses and initial fuel; [`CNF.card_vars_restrict_lt`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Propositional/CNF/Restriction.lean#L197-L201).
