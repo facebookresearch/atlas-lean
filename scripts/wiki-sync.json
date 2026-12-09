@@ -189197,6 +189197,7 @@
 "WantedExt.AlgebraicGeometry.ToricMinkowskiWeightsWanted.normalData": "3f2ca53525752c90",
 "WantedExt.AlgebraicGeometry.ToricOperationalChowWanted.orbitClosures": "ca27e04f9a8a97ec",
 "WantedExt.AlgebraicGeometry.TypeA2NilHeckeWanted.geometricNilHecke": "b2c3fef901473033",
+"WantedExt.AlgebraicGeometry.UchidaGlobalFunctionFieldWanted.uchida_global_function_field": "f5f97749789b36ca",
 "WantedExt.AlgebraicGeometry.UniversalBundleObstruction.noGlobalUniversalStableFamily": "fc790138475357d8",
 "WantedExt.AlgebraicGeometry.UniversalCurveStability.stability_determined": "e99b1fb4c389a155",
 "WantedExt.AlgebraicGeometry.UntiltingDivisors.affineUntiltingDivisor": "0a68365c2e2db14a",

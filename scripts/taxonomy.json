@@ -25397,6 +25397,7 @@
   "WantedExt/AlgebraicGeometry/SeshadriConstantWanted": {"to": "AlgebraicGeometry/birational-geometry", "title": "Seshadri constants of points in the plane"},
   "WantedExt/AlgebraicGeometry/TopologicalReconstructionWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Topological reconstruction of varieties"},
   "WantedExt/AlgebraicGeometry/TropicalVarietyWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Tropical varieties"},
+  "WantedExt/AlgebraicGeometry/UchidaGlobalFunctionFieldWanted": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Anabelian and birational Galois geometry", "folder": "anabelian-galois-theory"},
   "WantedExt/AlgebraicGeometry/VeryAmpleStructureSheafWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Isogenies over a field"},
   "WantedExt/AlgebraicGeometry/WeilConjecturesWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Weil conjectures"},
   "WantedExt/Algorithms/Lean/Geometry/IntegerElementDistinctnessWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
