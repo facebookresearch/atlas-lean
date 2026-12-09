@@ -203,12 +203,16 @@ open Classical in
 with positive real edge weights $w_e$ and tip (leaf) set $S$ of $s$ tips. For an arc $e$ let $s(e)$
 be the number of tips below $e$, those reachable from its child endpoint, that endpoint included,
 and for $1 \le r \le s$ put
+
 $$p_e(r) = 1 - \frac{\binom{s(e)}{r} + \binom{s - s(e)}{r}}{\binom{s}{r}},$$
+
 with $\binom{m}{r} = 0$ for $r > m$. Then for $1 \le a, b \le s$ the average of the common branch
 length $\mathrm{CBL}(T, A, B)$ over all pairs of an $a$-element set $A$ and a $b$-element set $B$
 of tips, that is, its expectation when $A$ and $B$ are independent and uniformly distributed on the
 $a$-element and on the $b$-element sets of tips, is
+
 $$\mathbb{E}\,\mathrm{CBL}(T, A, B) = \sum_e w_e\, p_e(a)\, p_e(b),$$
+
 the sum over the arcs $e$ of $T$.
 
 Source: C. Tsirogiannis and B. Sandel, "Fast computations for measures of phylogenetic beta
