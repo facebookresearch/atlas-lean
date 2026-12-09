@@ -26,7 +26,7 @@ public section
 
 ## Main results
 
-`MathlibExt.Physics.two_inertia_flexible_shaft_state_space` derives the four-coordinate
+`WantedExt.Physics.two_inertia_flexible_shaft_state_space` derives the four-coordinate
 state-space equation from the Kelvin–Voigt shaft law and rotor balances. It retains the
 positive inertias and stiffness, nonnegative damping, piecewise-continuous inputs with locally
 finite breakpoints and one-sided limits, C¹ angles, continuous speeds, and speed differentiability
@@ -45,7 +45,7 @@ regularity and breakpoint assumptions used here.
 
 open Set Matrix Filter Topology
 
-namespace MathlibExt.Physics
+namespace WantedExt.Physics
 
 /-- **State-space form of the two-inertia flexible-shaft model.** Assume the following model of the
 benchtop stage: the motor and the load are
@@ -142,4 +142,4 @@ public theorem two_inertia_flexible_shaft_state_space
     field_simp [ne_of_gt hJl]
     nlinarith [hl]
 
-end MathlibExt.Physics
+end WantedExt.Physics
