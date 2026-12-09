@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.AdmissibleFinsetSmallPrimes
 public import MathlibExt.NumberTheory.GPYMaynardSieveReduction
-public import WantedExt.NumberTheory.PrimeGapBoundsHypotheses
+public import MathlibExt.NumberTheory.PrimeGapBoundsHypothesesDefs
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!

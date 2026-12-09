@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/InversionSequencePatternSets.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11859dc078eda760b3818d9ef523725920e6961719d6acd001994b568d52b427", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/InversionSequencePatternSetsWanted.lean when the five-pattern equivalence was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/InversionSequencePatternSetsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose the existing triple-order predicate and containment characterization as documented public declarations, with a lemma for the six comparisons. Also: Makes invSeq_wilf_000_010_100_120_101_110.IsInversion public and exposed, so the five-class I-Wilf proof for 010, 102 and 120 reuses it instead of a copy."}
+  ]
+}

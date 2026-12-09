@@ -75,44 +75,37 @@ theorem matrixGame_exists_isSaddlePointOn {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         p'.weights ⬝ᵥ (A *ᵥ q.weights) ≤ p.weights ⬝ᵥ (A *ᵥ q.weights)) ∧
       ∀ q' : StdSimplex ℝ (Fin n),
         p.weights ⬝ᵥ (A *ᵥ q.weights) ≤ p.weights ⬝ᵥ (A *ᵥ q'.weights) := by
-  obtain ⟨q, hq, p, hp, h⟩ := Sion.exists_isSaddlePointOn (X := stdSimplex ℝ (Fin n))
-    (Y := stdSimplex ℝ (Fin m)) (f := fun q p => p ⬝ᵥ (A *ᵥ q))
+  obtain ⟨q, hq, p, hp, h⟩ := Sion.exists_isSaddlePointOn (f := fun q p => p ⬝ᵥ (A *ᵥ q))
     (stdSimplex_nonempty_of_pos hn) (convex_stdSimplex ℝ _) (isCompact_stdSimplex _ _)
     (fun p _ => (matrixGame_continuous_right A p).continuousOn.lowerSemicontinuousOn)
     (fun p _ => ((matrixGameRight A p).convexOn (convex_stdSimplex ℝ _)).quasiconvexOn)
     (convex_stdSimplex ℝ _) (stdSimplex_nonempty_of_pos hm) (isCompact_stdSimplex _ _)
     (fun q _ => (matrixGame_continuous_left A q).continuousOn.upperSemicontinuousOn)
     (fun q _ => ((matrixGameLeft A q).concaveOn (convex_stdSimplex ℝ _)).quasiconcaveOn)
-  have hp_range : p ∈ Set.range (fun t : StdSimplex ℝ (Fin m) =>
-      (t.weights : Fin m → ℝ)) := by
-    rw [StdSimplex.range_toFun_comp_weights]
-    exact ⟨Set.mem_iInter.mpr hp.1, hp.2⟩
-  have hq_range : q ∈ Set.range (fun t : StdSimplex ℝ (Fin n) =>
-      (t.weights : Fin n → ℝ)) := by
-    rw [StdSimplex.range_toFun_comp_weights]
-    exact ⟨Set.mem_iInter.mpr hq.1, hq.2⟩
-  obtain ⟨p, rfl⟩ := hp_range
-  obtain ⟨q, rfl⟩ := hq_range
+  simp only [stdSimplex, Set.ofPred_and, Set.ofPred_forall,
+    ← StdSimplex.range_toFun_comp_weights] at hp hq h
+  obtain ⟨p, rfl⟩ := hp
+  obtain ⟨q, rfl⟩ := hq
   exact ⟨p, q,
-    fun p' => h q.weights hq p'.weights
-      ⟨p'.weights_nonneg, p'.total_of_fintype⟩,
-    fun q' => h q'.weights ⟨q'.weights_nonneg, q'.total_of_fintype⟩ p.weights hp⟩
+    fun p' => h q.weights (Set.mem_range_self q) p'.weights (Set.mem_range_self p'),
+    fun q' => h q'.weights (Set.mem_range_self q') p.weights (Set.mem_range_self p)⟩
+
+/-- For finite `ι` and continuous `f`, `t ↦ f t.weights` has compact range on `StdSimplex ℝ ι`. -/
+private theorem isCompact_range_comp_weights {ι : Type*} [Finite ι] {f : (ι → ℝ) → ℝ}
+    (hf : Continuous f) : IsCompact (Set.range fun t : StdSimplex ℝ ι => f t.weights) :=
+  isCompact_range (hf.comp (StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous)
 
 private theorem matrixGame_bddBelow {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (p : Fin m → ℝ) :
     BddBelow (Set.range fun q : StdSimplex ℝ (Fin n) =>
-      p ⬝ᵥ (A *ᵥ q.weights)) := by
-  apply (isCompact_range ?_).bddBelow
-  exact (matrixGame_continuous_right A p).comp
-    (continuous_pi fun i => StdSimplex.continuous_weights_apply ℝ i)
+      p ⬝ᵥ (A *ᵥ q.weights)) :=
+  (isCompact_range_comp_weights (matrixGame_continuous_right A p)).bddBelow
 
 private theorem matrixGame_bddAbove {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (q : Fin n → ℝ) :
     BddAbove (Set.range fun p : StdSimplex ℝ (Fin m) =>
-      p.weights ⬝ᵥ (A *ᵥ q)) := by
-  apply (isCompact_range ?_).bddAbove
-  exact (matrixGame_continuous_left A q).comp
-    (continuous_pi fun i => StdSimplex.continuous_weights_apply ℝ i)
+      p.weights ⬝ᵥ (A *ᵥ q)) :=
+  (isCompact_range_comp_weights (matrixGame_continuous_left A q)).bddAbove
 
 /-- **Von Neumann's minimax theorem.** For a finite matrix game with at
 least one row and one column, the row player's maximin value equals the

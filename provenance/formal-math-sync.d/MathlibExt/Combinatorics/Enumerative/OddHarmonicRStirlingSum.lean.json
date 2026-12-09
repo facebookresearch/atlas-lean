@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/OddHarmonicRStirlingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "634bef5659d8ea5cb5a198a1396d98bc1adef6ca82612a7a3fbd0ee0a0edc87a", "rationale": "Promote Proposition 3 and its degree-zero specialization, using the positive half-integer r-Stirling transform."}
+  ]
+}

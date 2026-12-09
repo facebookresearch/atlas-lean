@@ -1,6 +1,6 @@
 # Ou-Yang–Helfrich shape equation and the second variation of a spherical vesicle
 
-For a closed lipid vesicle with bending modulus $k_c > 0$, spontaneous curvature $c_0$, surface tension $\lambda$ and pressure difference $p = p_{\text{out}} - p_{\text{in}}$, take the free energy $F = \frac{k_c}{2}\oint (2H + c_0)^2\, dA + \lambda A + p V$, with mean curvature $H$ and Gaussian curvature $K$ in the convention where a sphere of radius $R$ has $H = -1/R$, $K = 1/R^2$. In the shape equation, $\nabla^2$ is the [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md) of the surface with its induced metric, in the sign convention $\nabla^2 = \operatorname{div} \circ \operatorname{grad}$, the trace of the covariant Hessian (the source's $(\nabla^2 u)\, dA = d \ast du$), so that $-\nabla^2$ is nonnegative and $\nabla^2 Y_{lm} = -l(l+1)R^{-2}\,Y_{lm}$ on a sphere of radius $R$. Equilibrium shapes satisfy the Ou-Yang–Helfrich shape equation, whose left-hand side is the [shape-equation expression](helfrich-sphere-stability/shape-lhs.md),
+For a closed lipid vesicle with bending modulus $k_c > 0$, spontaneous curvature $c_0$, surface tension $\lambda$ and pressure difference $p = p_{\text{out}} - p_{\text{in}}$, take the free energy $F = \frac{k_c}{2}\oint (2H + c_0)^2\, dA + \lambda A + p V$, with mean curvature $H$ and Gaussian curvature $K$ in the convention where a sphere of radius $R$ has $H = -1/R$, $K = 1/R^2$. In the shape equation, $\nabla^2$ is the [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md) of the surface with its induced metric, in the sign convention $\nabla^2 = \operatorname{div} \circ \operatorname{grad}$, the trace of the covariant Hessian (the source's $(\nabla^2 u)\, dA = d \ast du$), so that $-\nabla^2$ is nonnegative and $\nabla^2 Y_{lm} = -l(l+1)R^{-2}\,Y_{lm}$ on a sphere of radius $R$. Equilibrium shapes satisfy the Ou-Yang–Helfrich shape equation, whose left-hand side is the [shape-equation expression](helfrich-sphere-stability/shape-lhs.md),
 
 $$p - 2\lambda H + k_c (2H + c_0)(2H^2 - c_0 H - 2K) + 2 k_c \nabla^2 H = 0$$
 
@@ -12,7 +12,7 @@ $$q_l(p) = \frac{R}{2}\bigl[l(l+1) - 2\bigr]\Bigl\{\frac{2k_c\bigl[l(l+1) - c_0 
 
 ## Depends on
 
-- [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [The sphere condition](helfrich-sphere-stability/shape-lhs-sphere-eq-zero-iff.md)
 - [Second Variation](helfrich-sphere-stability/second-variation.md)
 - [Mode Coeff](helfrich-sphere-stability/mode-coeff.md)
