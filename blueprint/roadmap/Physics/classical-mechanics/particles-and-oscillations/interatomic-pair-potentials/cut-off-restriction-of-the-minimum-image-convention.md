@@ -2,16 +2,7 @@
 
 A molecular simulation with periodic boundary conditions replaces a finite sample by a space-filling box surrounded by translated copies of itself. Let the copies be indexed by the lattice $\Lambda \subset \mathbb R^d$ of integer combinations of $d \ge 1$ linearly independent box vectors, so that the images of a particle at $y$ are the points $y + v$ with $v \in \Lambda$, and let $\lambda(\Lambda)$ be its [first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md), the length of a shortest nonzero vector of $\Lambda$; it is attained and positive because $\Lambda$ is a lattice in a space of positive dimension. Short-range pair interactions are truncated at a cut-off radius $r_c > 0$, and the **minimum image convention** lets each particle interact only with the nearest image of every other particle.
 
-**Lemma.** If $r_c < \lambda(\Lambda)/2$, then for all $x, y \in \mathbb R^d$ at most one image $y + v$, $v \in \Lambda$, lies in the closed ball of radius $r_c$ about $x$. When one does, it is the unique nearest image of $y$ to $x$. In particular, for a rectangular box with edge lengths $L_1, \dots, L_d$, where $\lambda(\Lambda) = \min_i L_i$, the condition is $r_c < \tfrac12 \min_i L_i$.
-
-## Expansion
-
-- Prove the lemma (derived; not stated in the cited sources).
-- Show that GROMACS's first cut-off condition (half the shortest box vector) does not imply the lemma's hypothesis for its triclinic boxes, that its condition for simple neighbour search, $r_c < \tfrac12 \min(a_x, b_y, c_z)$, does, and that its condition for grid search, $r_c < \min(a_x, b_y, c_z)$, does not (derived).
-
-Statement prerequisites:
-
-- [First Minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
+**Lemma.** If $r_c < \lambda(\Lambda)/2$, that is, if the relative radius $r_c/\lambda(\Lambda)$ is less than $1/2$, then for all $x, y \in \mathbb R^d$ at most one image $y + v$, $v \in \Lambda$, lies in the closed ball of radius $r_c$ about $x$. When one does, it is the unique nearest image of $y$ to $x$. In particular, for a rectangular box with edge lengths $L_1, \dots, L_d$, where $\lambda(\Lambda) = \min_i L_i$, the condition is $r_c < \tfrac12 \min_i L_i$.
 
 ## Sources
 
