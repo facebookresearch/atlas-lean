@@ -21,30 +21,11 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProduct
 import Mathlib
 public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoModTwentyFour
+public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoPrimePowerModEightAndTwentyFour
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/--
-**Congruences modulo 8 and 24 for triples of 2-regular partitions.** Let $T_2(n)$ be the
-number of triples of $2$-regular partitions (partitions with no even part) whose sizes add up to
-$n$. Let $p$ be a prime with $p \equiv 3$, $5$ or $7 \pmod 8$, and let $n$ and $\alpha$ be
-natural numbers with $p \nmid n$. Then
-$$T_2\left(p^{2\alpha+1} n + \frac{p^{2\alpha+2}-1}{8}\right) \equiv 0 \pmod 8,$$
-and if moreover $3 \nmid n$, this value is also $\equiv 0 \pmod{24}$.
-
-The division by $8$ is exact because $p$ is odd.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Theorem 2, equations
-thm.p357mod8 and mod24.
--/
-public theorem_wanted tripleTwo_primePower_mod_eight_and_twentyFour (p n α : ℕ)
-    (hp : Nat.Prime p) (hres : p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7) (hpn : ¬ p ∣ n) :
-    let index := p ^ (2 * α + 1) * n + (p ^ (2 * α + 2) - 1) / 8
-    Nat.ModEq 8 (tripleRegularPartitionCount 2 index) 0 ∧
-      (¬ 3 ∣ n → Nat.ModEq 24 (tripleRegularPartitionCount 2 index) 0)
 
 /--
 **Prime-power congruences modulo 24 for triples of 2-regular partitions.** Let $T_2(n)$ be
