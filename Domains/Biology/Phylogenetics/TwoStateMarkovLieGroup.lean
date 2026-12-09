@@ -80,7 +80,7 @@ homeomorphism, not these two consequences.
 ## References
 
 * J. G. Sumner, *Lie geometry of 2×2 Markov matrices*, Journal of Theoretical Biology 327 (2013),
-  88–90, doi:10.1016/j.jtbi.2013.01.026; not read for this pull request.
+  88–90, doi:10.1016/j.jtbi.2013.01.026 (not read).
 * J. G. Sumner, *Lie geometry of 2x2 Markov matrices*, arXiv:1212.5311v1 (2012), Section 1; the
   version read, whose numbering the docstrings cite.
 -/
