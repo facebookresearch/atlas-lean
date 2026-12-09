@@ -23,7 +23,7 @@ public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import WantedExt.GroupTheory.FreeSolubleNormalClosureConjugacyKourovka1Problem89Wanted
 public import MathlibExt.GroupTheory.GroupClassesShared
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -41,8 +41,8 @@ is `IsPolycyclic` of `GroupClassesShared`: a finite subnormal series with cyclic
 stated for free soluble groups `F_r / F_r^{(l)}` of finite rank `r` and every derived length `l`.
 (c) is `GLₙ(ℤ)` for every `n`; (d) finitely generated subgroups of `GLₙ(K)` over a field `K : Type`;
 (e) finitely generated groups with `Subgroup.derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the
-shared definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that
-of the Kourovka 1.89 entry, reused here.
+shared definition in `MathlibExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is
+that of the Kourovka 1.89 entry, reused here.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
