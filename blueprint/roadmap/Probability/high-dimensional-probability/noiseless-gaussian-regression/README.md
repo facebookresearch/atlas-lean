@@ -12,8 +12,6 @@
 - [Finite-entropy dyadic regularization with expected depth and attempts](finite-entropy-dyadic-regularization.md)
 - [A stopped output is witnessed by a fixed-budget prefix](stopped-output-prefix-witness.md)
 - [Local spherical mass of a terminal accuracy cap](terminal-accuracy-cap-mass.md)
-- [Mutual information required for spherical angular accuracy](information-required-for-angular-accuracy.md)
-- [Accumulating fresh conditional information across finite-state blocks](accumulated-fresh-block-information.md)
 - [Backward propagation of local mass through a finite-state stream](backward-block-mass-budget.md)
 - [Uniform angular success at a finite sample budget](finite-budget-angular-success.md)
 - [Reflection bounds angular success below a linear sample budget](reflection-at-constant-accuracy.md)
