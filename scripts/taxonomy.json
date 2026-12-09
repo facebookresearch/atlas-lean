@@ -2364,7 +2364,7 @@
   "WantedExt/Geometry/PlaneSpanningTreePartitionOpenGardenProblem37086Wanted": {"to": "Geometry/discrete-geometry", "title": "Partitioning complete geometric graphs into plane trees"},
   "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
   "WantedExt/Geometry/PolygonRaySeparationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
-  "WantedExt/Geometry/PowerLawUnboundedSizesWanted": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
+  "MathlibExt/Geometry/PowerLawUnboundedSizes": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
   "WantedExt/Geometry/ProjectiveCompletionAffinePlaneWanted": {"to": "Geometry/affine-and-projective-geometry", "title": "Projective spaces and incidence"},
   "WantedExt/Geometry/ProjectivelyUniquePolytopesOWR11136Problem019Wanted": {"to": "Geometry/convex-geometry/convex-bodies", "title": "Hanner polytopes"},
   "WantedExt/Geometry/ProperCrossingConflictGraphWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
