@@ -43,4 +43,4 @@ the test cases in the full-language proof.
 - [ALC with visibly pushdown paths and Self or nominals is undecidable](alc-with-visibly-pushdown-paths-and-self-or.md)
 - [PDL with parallel composition (PRSPDL)](pdl-with-parallel-composition-prspdl.md)
 - [Variable-free PRSPDL is undecidable](variable-free-prspdl-is-undecidable.md)
-- [Variants of PDL that express well-structured program equivalence have Π¹₁-hard validity](pdl-with-well-structured-program-equivalence.md)
+- [Well-structured program equivalence](well-structured-program-equivalence/README.md)
