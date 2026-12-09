@@ -26,18 +26,15 @@ triangle has the least perimeter: with `A`, `B`, `C` the vertices `t.points 0 1 
 arbitrary points of the closed segments `BC`, `CA`, `AB`,
 `|DE| + |EF| + |FD| ≤ |XY| + |YZ| + |ZX|`.
 
-If instead the angle at `A` is right or obtuse, the degenerate pedal triangle of `A`
-with vertices `D`, `A`, `A` has strictly smaller perimeter than every triangle inscribed
-with vertices in the open sides `BC`, `CA`, `AB` (the closed sides minus their
-endpoints): `2 * |DA| < |XY| + |YZ| + |ZX|`. For a right angle at `A` this degenerate
-triangle is the orthic triangle, since then `E = F = A`.
+If instead the angle at `A` is right or obtuse, the degenerate pedal triangle of `A` with vertices
+`D`, `A`, `A` has strictly smaller perimeter than every triangle inscribed with vertices in the open
+sides `BC`, `CA`, `AB` (the closed sides minus their endpoints): `2 * |DA| < |XY| + |YZ| + |ZX|`.
 
-Sources: Roger A. Johnson, *Modern Geometry* (1929), §264, pp. 168–169,
-https://archive.org/details/bwb_P9-AFM-481; Kiran S. Kedlaya, *Geometry Unbound*
-(version of 17 January 2006), §9.1, p. 71,
-https://kskedlaya.org/geometryunbound/gu-060118.pdf; Wikipedia, *Fagnano's problem*,
-revision 1369812966,
-https://en.wikipedia.org/w/index.php?title=Fagnano%27s_problem&oldid=1369812966. -/
+Sources: For the right or obtuse case, see Roger A. Johnson, *Modern Geometry* (1929), §264, pp.
+168–169, https://archive.org/details/bwb_P9-AFM-481; for the acute minimum, see Kiran S. Kedlaya,
+*Geometry Unbound* (version of 17 January 2006), §9.1, p. 71,
+https://kskedlaya.org/geometryunbound/gu-060118.pdf; Wikipedia, *Fagnano's problem*, revision
+1369812966, https://en.wikipedia.org/w/index.php?title=Fagnano%27s_problem&oldid=1369812966. -/
 theorem_wanted fagnano_problem {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P] (_hdim : Module.finrank ℝ V = 2)
     (t : Affine.Triangle ℝ P) :
