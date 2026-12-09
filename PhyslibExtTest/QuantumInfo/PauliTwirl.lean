@@ -25,7 +25,7 @@ public import PhyslibExt.QuantumInfo.PauliTwirl
 @[expose] public section
 
 open MathlibExt.Quantum.PauliExpansion
-open PhyslibExt.QuantumInformation
+open WantedExt.QuantumInformation
 
 namespace PhyslibExtTest.QuantumInfo.PauliTwirl
 
