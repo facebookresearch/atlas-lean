@@ -49221,6 +49221,7 @@
 "Cslib.MachineLearning.Backpropagation.Net.differentiableAt_forward": "6e9b13a876013c08",
 "Cslib.MachineLearning.Backpropagation.Net.forward": "73cc856f0046a206",
 "Cslib.MachineLearning.Backpropagation.Net.forward_add": "6afc636e46a4f9d4",
+"Cslib.MachineLearning.Backpropagation.Net.norm_forward_sub_le_prod_spectral_norm": "97dfa0eb760538ca",
 "Cslib.MachineLearning.Backpropagation.Net.shift": "a87dfe5b454d12c3",
 "Cslib.MachineLearning.Backpropagation.PNet": "429621aeb5f46a8e",
 "Cslib.MachineLearning.Backpropagation.PNet.net": "8cac5fcbdc2d955e",
