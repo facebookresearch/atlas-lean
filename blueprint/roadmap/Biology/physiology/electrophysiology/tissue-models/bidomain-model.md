@@ -37,10 +37,6 @@ Only $v$ is differentiated in time, and no initial data are imposed on $u_i$ or 
 the system a degenerate reaction–diffusion system. The source notes that Neumann conditions $(M_j(t, x)\nabla u_j) \cdot \eta = 0$ on $(0, T) \times \partial\Omega$, $j = i, e$, with $\eta$
 the outer unit normal, could be treated as well; this page uses the Dirichlet conditions.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - M. Bendahmane and K. H. Karlsen, "Analysis of a class of degenerate reaction-diffusion systems and the bidomain
