@@ -54,10 +54,10 @@ lemma ct_design_apply {ι α : Type*} [MeasurableSpace α] {s : Finset ι}
   rw [hsum]
   exact sum_congr rfl (fun i _ => integral_const_mul _ _)
 
-/-- The finite CT design entry for basis element `phi i` at
-Radon parameters `xi, p` (an arbitrary hyperplane level; the
-signed-distance reading additionally needs `‖xi‖ = 1`): the
-Euclidean Radon transform of the basis element. -/
+/-- **Entry of a finite CT design matrix.** For a family of real functions φᵢ on ℝ², a normal ξ ∈ ℝ²
+and a level p ∈ ℝ, the design entry for i is the integral of φᵢ over the set of y satisfying ⟨y,ξ⟩ =
+p with respect to one-dimensional Hausdorff measure. This integral is taken as zero if φᵢ is not
+integrable for that restricted measure. -/
 noncomputable def ctDesignEntry {ι : Type*} (phi : ι → EuclideanSpace ℝ (Fin 2) → ℝ)
     (xi : EuclideanSpace ℝ (Fin 2)) (p : ℝ) (i : ι) : ℝ :=
   MetaMathlibExt.euclideanRadonTransform (phi i) xi p

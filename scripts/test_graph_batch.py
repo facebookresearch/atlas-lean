@@ -508,6 +508,13 @@ class Fields(unittest.TestCase):
                                                         {"slug": "rings", "subfields": []}]}}}
         self.assertEqual(batch.fields_of(taxonomy), {"Algebra/groups", "Algebra/groups/finite", "Algebra/rings"})
 
+    def test_subfields_at_any_depth(self) -> None:
+        taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [
+            {"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [{"slug": "p-groups"}]}]}]}]}}}
+        self.assertEqual(batch.fields_of(taxonomy), {
+            "Algebra/groups", "Algebra/groups/finite", "Algebra/groups/finite/sylow",
+            "Algebra/groups/finite/sylow/p-groups"})
+
 
 class Describe(unittest.TestCase):
     def describe(self, plan=None, links=None, report=None, full=False, folders=()) -> str:

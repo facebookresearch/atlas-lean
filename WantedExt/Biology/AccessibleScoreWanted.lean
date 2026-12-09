@@ -32,8 +32,8 @@ namespace WantedExt.Biology.AccessibleScoreWanted
 
 open Cslib.Complexity Cslib.Bioinformatics.Motifs.PWM
 
-/-- A normalized two-letter background with rational probability `a / d` for `true`.
-The conditions `0 < a < d` give positive probability to every word. -/
+/-- For `0 < a < d`, the two-letter background giving `true` probability `a / d` and `false`
+probability `(d − a) / d`; every word then has positive probability. -/
 noncomputable def binaryBackground (a d : ℕ) (b : Bool) : ℝ :=
   if b then (a : ℝ) / d else ((d - a : ℕ) : ℝ) / d
 
@@ -55,17 +55,21 @@ def accessibleViaPValue (f : List Bool → ℕ × ℕ) (x : List Bool) : Bool :=
     let s := f (encodeIntTable cs ((t : ℤ) + 1))
     decide (s.1 * r.2 < r.1 * s.2)
 
-/-- The two-call reduction preserves answers for every exact oracle, and a polynomial-time
-oracle gives a polynomial-time accessibility decider, including on malformed inputs. -/
+/-- The statement that the two-call reduction works for the two-letter background with
+probability `a / d` for `true`: for every oracle computing exact P-values under that background,
+comparing the tails at `t + 1` and `t` decides accessibility of nonnegative two-letter tables,
+malformed inputs rejected; and a polynomial-time oracle gives a polynomial-time decider. This
+definition only states the proposition; the source's reduction assumes that every word has
+positive probability (here `0 < a < d`). -/
 def PValueReduction (a d : ℕ) : Prop :=
   (∀ f : List Bool → ℕ × ℕ,
     IsPolyTime f → IsPolyTime (accessibleViaPValue f)) ∧
   (∀ f : List Bool → ℕ × ℕ, ExactPValue a d f →
     ∀ x : List Bool, natAccessibleDec x = accessibleViaPValue f x)
 
-/-- The source's inverse convention: the highest accessible score whose inclusive tail
-is at least the requested probability. Under the uniform background, this selects the
-`k`th largest word score, with multiplicity, when the request is `k / 2 ^ m`. -/
+/-- The source's inverse convention for a two-letter integer matrix under the uniform background
+(each letter has probability 1/2): the highest accessible score whose inclusive tail is at least
+the requested probability. -/
 def HighestAccessibleThreshold (cols : List (ℤ × ℤ)) (p : ℚ) (s : ℤ) : Prop :=
   IsGreatest {t : ℤ | Accessible (twoLetterMatrix cols) t ∧
     (p : ℝ) ≤ pValue (fun _ : Bool => (1 : ℝ) / 2) (twoLetterMatrix cols) t} s
@@ -104,32 +108,33 @@ def accessibleViaThreshold (f : List Bool × (ℕ × ℕ) → Bool × ℕ)
     searchRanks (fun k => signedOutput (f (encodeIntTable cs 0, (k, n))))
       (t : ℤ) (cols.length + 1) 1 n
 
-/-- The rank-search reduction preserves answers for every exact inverse oracle, and a
-polynomial-time oracle gives a polynomial-time decider in binary input length. -/
+/-- The statement that the rank-search reduction works: for every oracle computing exact thresholds
+under the uniform two-letter background, binary search over the requests `k / 2 ^ m` decides
+accessibility of nonnegative two-letter tables; and a polynomial-time oracle gives a
+polynomial-time decider in binary input length. This definition only states the proposition. -/
 def UniformThresholdReduction : Prop :=
   (∀ f : List Bool × (ℕ × ℕ) → Bool × ℕ,
     IsPolyTime f → IsPolyTime (accessibleViaThreshold f)) ∧
   (∀ f : List Bool × (ℕ × ℕ) → Bool × ℕ, ExactUniformThreshold f →
     ∀ x : List Bool, natAccessibleDec x = accessibleViaThreshold f x)
 
-/-- **ACCESSIBLE SCORE is NP-hard**, already for nonnegative two-letter tables and targets,
-and hence for signed integer tables and targets. Two-letter instances are special cases of
-the arbitrary finite-alphabet problem.
-
-For every fixed rational two-letter background `0 < a < d`, the background is normalized
-and every word has positive probability. Exact score-to-P-value computation admits the
-two-call polynomial-time reduction above, so it has no polynomial-time algorithm unless
-`P = NP`. Under a uniform background, exact P-value-to-threshold computation, with the
-highest-accessible-score convention, admits the polynomial-time rank-search reduction
-above and likewise has no polynomial-time algorithm unless `P = NP`. These restricted
-instances also rule out algorithms for the corresponding general problems.
+/-- **Exact P-values and score thresholds of position weight matrices have no polynomial-time
+algorithm unless P = NP**, already for two-letter integer matrices. For every fixed rational
+two-letter background `0 < a < d`, the background is normalized and every word has positive
+probability; exact score-to-P-value computation admits the two-call polynomial-time reduction
+above, so it has no polynomial-time algorithm unless `P = NP`. Under a uniform background, exact
+P-value-to-threshold computation, with the highest-accessible-score convention, admits the
+polynomial-time rank-search reduction above and likewise has no polynomial-time algorithm unless
+`P = NP`.
 
 Source: H. Touzet and J.-S. Varré, "Efficient and accurate P-value computation for Position
-Weight Matrices", Algorithms for Molecular Biology 2 (2007), 15, Theorem 1 and Lemma 1.
-https://doi.org/10.1186/1748-7188-2-15. -/
-public theorem_wanted accessibleScore_npHard :
-    NPHard natAccessibleDec ∧
-    NPHard intAccessibleDec ∧
+Weight Matrices", Algorithms for Molecular Biology 2 (2007), 15, section "Complexity of the
+P-value problem": Theorem 1, the two-letter instances in the proof of Lemma 1, and the
+subsections "Reduction to the From score to P-value problem" (any background giving every word
+positive probability) and "Reduction to the From P-value to score problem" (uniform
+background). The fixed two-letter backgrounds here combine those reductions with Lemma 1's
+instances. https://doi.org/10.1186/1748-7188-2-15. -/
+public theorem_wanted pValue_threshold_not_polyTime :
     (∀ a d : ℕ, 0 < a → a < d →
       MathlibExt.Probability.FiniteDist.IsDist (binaryBackground a d) ∧
       (∀ m : ℕ, ∀ w : Fin m → Bool, 0 < bgLik (binaryBackground a d) w) ∧
