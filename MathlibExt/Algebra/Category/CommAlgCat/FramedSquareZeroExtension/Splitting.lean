@@ -111,16 +111,17 @@ def splittingHom (e : FramedSquareZeroExtension S M)
       RingHom.mem_ker.mp (e.ker_eq ▸ (e.kerIso.symm x.snd).property)
     rw [map_add, e.proj_section_apply σ hσ, hker, add_zero]
   · intro x hx
+    let y : TrivSqZeroExt ↥S M.carrier := x.val
+    have hy : y ∈ TrivSqZeroExt.kerIdeal ↥S M.carrier := x.property
+    have hx0 : y.fst = 0 := RingHom.mem_ker.mp hy
     change e.kerIso
-      ⟨σ.hom x.val.fst + (e.kerIso.symm x.val.snd).val, hx⟩ = x.val.snd
-    have hx0 : x.val.fst = 0 :=
-      RingHom.mem_ker.mp ((split S M).ker_eq ▸ x.property)
-    have hval : σ.hom x.val.fst + (e.kerIso.symm x.val.snd).val =
-        (e.kerIso.symm x.val.snd).val := by
+      ⟨σ.hom y.fst + (e.kerIso.symm y.snd).val, hx⟩ = y.snd
+    have hval : σ.hom y.fst + (e.kerIso.symm y.snd).val =
+        (e.kerIso.symm y.snd).val := by
       rw [hx0, map_zero, zero_add]
     have hkernel :
-        (⟨σ.hom x.val.fst + (e.kerIso.symm x.val.snd).val, hx⟩ : e.ker) =
-          e.kerIso.symm x.val.snd := Subtype.ext hval
+        (⟨σ.hom y.fst + (e.kerIso.symm y.snd).val, hx⟩ : e.ker) =
+          e.kerIso.symm y.snd := Subtype.ext hval
     rw [hkernel, e.kerIso.apply_symm_apply]
 
 /-- The algebra map associated to a section has the specified pair formula. -/
@@ -134,10 +135,13 @@ theorem splittingHom_hom_apply (e : FramedSquareZeroExtension S M)
 theorem splitSection_splittingHom (e : FramedSquareZeroExtension S M)
     (σ : S ⟶ e.E) (hσ : σ ≫ e.proj = 𝟙 S) :
     splitSection S M ≫ (e.splittingHom σ hσ).hom = σ := by
-  ext s
-  change (e.splittingHom σ hσ).hom (TrivSqZeroExt.inl s) = σ.hom s
-  rw [splittingHom_hom_apply]
-  simp
+  apply CommAlgCat.hom_ext
+  apply AlgHom.ext
+  intro s
+  change σ.hom s + (e.kerIso.symm (0 : M.carrier)).val = σ.hom s
+  have hzero : (e.kerIso.symm (0 : M.carrier)).val = 0 :=
+    congrArg Subtype.val e.kerIso.symm.map_zero
+  rw [hzero, add_zero]
 
 /-- The algebra isomorphism from the split extension determined by a section. -/
 def splittingIso (e : FramedSquareZeroExtension S M)
