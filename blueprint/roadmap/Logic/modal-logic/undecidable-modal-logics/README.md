@@ -115,3 +115,4 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Formula](formula-4.md)
 - [Holds](holds-2-2.md)
 - [Metric Satisfiable](metric-satisfiable.md)
+- [Realize modal empty](realize-modal-empty.md)

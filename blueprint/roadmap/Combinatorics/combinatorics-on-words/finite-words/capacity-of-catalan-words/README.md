@@ -43,6 +43,8 @@
 - [Dilating and inverting a power series](dilate-invert-series.md)
 - [Dilating and inverting a power series preserves constant term one](constant-coeff-dilate-invert-series.md)
 - [Generating function for the capacity of Catalan words ending in their largest letter](catalan-max-end-capacity-dist-gen-fun.md)
+- [Sup filter append](sup-filter-append.md)
+- [Cast Add lt nat Add](cast-add-lt-nat-add.md)
 - [Recurrence for the capacity distribution on Catalan words](catalan-capacity-dist-recurrence.md)
 - [Recurrence for the capacity of Catalan words ending in their largest letter](catalan-max-end-capacity-dist-recurrence.md)
 - [Boundary values of the capacity distributions on Catalan words](catalan-capacity-dist-boundary.md)

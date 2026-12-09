@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Physiology.HuxleyMoments
-public import WantedExt.Biology.HuxleyMomentEquationsWanted
+public import Domains.Biology.Physiology.HuxleyMomentEquations
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Order.Interval.Set.OrdConnected
