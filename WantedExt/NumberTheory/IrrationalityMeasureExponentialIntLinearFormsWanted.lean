@@ -38,7 +38,10 @@ the limits. The upper limit is taken in the extended reals, with value $-\infty$
 where $q_n = 0$.
 
 Source: M. Hata, *Rational approximations to $\pi$ and some other numbers*, Acta Arithmetica
-63 (1993), no. 4, pp. 335–349, Lemma 2.1, https://doi.org/10.4064/aa-63-4-335-349.
+63 (1993), no. 4, pp. 335–349, Remark 2.1, a related form for irrational $\alpha$ with
+$\lim_{n \to \infty} \frac{\log |q_n|}{n} = \sigma$ and
+$\limsup_{n \to \infty} \frac{\log |q_n \alpha - p_n|}{n} \le -\tau$,
+https://doi.org/10.4064/aa-63-4-335-349.
 Source: G. Rhin and C. Viola, *On a permutation group related to $\zeta(2)$*, Acta
 Arithmetica 77 (1996), no. 1, pp. 23–56, Lemma 2.1,
 https://doi.org/10.4064/aa-77-1-23-56.
