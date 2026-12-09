@@ -75,7 +75,8 @@ private theorem map_true_eq_toOuterMeasure {Ω : Type*} (μ : PMF Ω) (g : Ω �
     (PMF.toOuterMeasure_apply_singleton _ _).symm, PMF.toOuterMeasure_map_apply]
   congr 1
 
-/-- An outer measure on a finite type is the sum over the points satisfying the predicate. -/
+/-- For a probability mass function on a finite type, the mass of an event is the sum of the
+point masses in that event. -/
 private theorem toOuterMeasure_eq_sum_ite {Ω : Type*} (μ : PMF Ω) [Fintype Ω]
     (p : Ω → Prop) [DecidablePred p] :
     μ.toOuterMeasure {a | p a} = ∑ a, (if p a then μ a else 0) := by
