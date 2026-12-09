@@ -32831,6 +32831,7 @@
   "WantedExt/Biology/BidomainModelWanted": {"to": "Biology/physiology/electrophysiology", "title": "Cardiac tissue models", "folder": "tissue-models"},
   "WantedExt/Biology/BloodFlowWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/Epidemiology/LogisticSIRDoubleZeroBifurcationWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIR model with logistic susceptibles and constant vaccination", "folder": "sir-model-with-logistic-susceptibles-and-constant-vaccination"},
+  "WantedExt/Biology/FreemanTukeyTransformWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/GalledTreeSackinAiryWanted": {"to": "Biology/phylogenetics/tree-shape-and-random-phylogenies", "title": "Sackin index of galled trees"},
   "WantedExt/Biology/GeneralizedGrowthModelWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/LDAKWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
