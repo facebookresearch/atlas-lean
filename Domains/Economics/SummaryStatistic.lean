@@ -34,8 +34,8 @@ with `Classical.choose`; `0` otherwise. -/
 noncomputable def summaryAction (f : ℝ → ℝ → ℝ) (A : Set ℝ) (θ y : ℝ) : ℝ :=
   if h : ∃ a ∈ A, f θ a = y then Classical.choose h else 0
 
-/-- The flow utility in terms of the summary statistic:
-`w (θ, y, x) = u (θ, a (θ, y), x)`. -/
+/-- **Flow utility in terms of the summary statistic.** `w (θ, y, x) = u (θ, a, x)` with
+`a = summaryAction f A θ y`, the action that `summaryAction` chooses. -/
 noncomputable def flowUtility (u : ℝ → ℝ → ℝ → ℝ) (f : ℝ → ℝ → ℝ)
     (A : Set ℝ) (θ y x : ℝ) : ℝ :=
   u θ (summaryAction f A θ y) x
