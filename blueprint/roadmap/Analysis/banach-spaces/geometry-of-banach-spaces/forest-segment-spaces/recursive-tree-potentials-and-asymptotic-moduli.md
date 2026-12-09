@@ -32,7 +32,7 @@ $$\frac{c_6\|y\|^6}{(\|x+y\|^2+\|x-y\|^2)^2}\le\|x+y\|^2+\|x-y\|^2-2\|x\|^2.$$
 
 For weakly null sequences there is also the following consequence. If $0<\epsilon\le1$ and $(y_j)_{j\in\mathbb N}$ is weakly null in $X_V$ with $\epsilon\le\|y_j\|$ and $\|x\pm y_j\|\le1$ for all $j$, then $\|x\|\le\sqrt{1-c_3\epsilon^3/(2\sqrt2)}<1$.
 
-Dilworth, Kutzarova, Randrianarivony, Revalski and Zhivkov (2016, §5) asked "Are the properties AMUC and AUC isomorphically equivalent?" and gave "a partial positive answer to this question" for spaces with an unconditional basis. The averaged modulus here is at most the AMUC modulus of their Definition 2.2, so its positivity makes the space asymptotically midpoint uniformly convex in their sense, while the statement also excludes every AUC renorming (the comparison of moduli is derived here). A negative answer is claimed in preprints: Baudier (September 2026), and the OpenAI preprint "Midpoint convexity from two recursive potentials" (27 September 2026), which claims the statement here.
+Dilworth, Kutzarova, Randrianarivony, Revalski and Zhivkov (2016, §5) asked "Are the properties AMUC and AUC isomorphically equivalent?" and gave "a partial positive answer to this question" for spaces with an unconditional basis. Baudier states in a preprint (September 2026) that the Kadets–Werner modification of the Bourgain–Rosenthal space is asymptotically midpoint uniformly convex, and that this and a new geometric observation "answer, in the negative, the question of Dilworth, Kutzarova, Randrianarivony, Revalski and Zhivkov". The statement here has been claimed in an OpenAI preprint, "Midpoint convexity from two recursive potentials" (27 September 2026).
 
 ## Depends on
 

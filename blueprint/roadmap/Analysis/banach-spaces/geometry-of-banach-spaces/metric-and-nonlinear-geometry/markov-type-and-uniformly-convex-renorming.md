@@ -6,7 +6,7 @@ $$\mathbb E\|f(s_n)-f(s_0)\|^p\le K^p n\,\mathbb E\|f(s_1)-f(s_0)\|^p.$$
 
 This is the statement that this holds if and only if $X$ admits a real seminorm $N$ with $a\|x\|\le N(x)\le b\|x\|$ for $a,b>0$, which is uniformly convex: for every $0<\epsilon\le2$ some $\delta>0$ satisfies $N((x+y)/2)\le1-\delta$ whenever $N(x),N(y)\le1$ and $N(x-y)\ge\epsilon$.
 
-Naor (2012) writes that "the following question remains open. Question 4. Does there exist a Banach space $(X, \|\cdot\|_X)$ with Markov type $p > 1$ yet $(X, \|\cdot\|_X)$ does not admit a uniformly smooth norm?" As the OpenAI preprint cited below records, equivalent uniformly smooth and uniformly convex renormings exist for exactly the superreflexive spaces, so the statement here answers that question. A proof has been claimed in an OpenAI preprint, "Nontrivial Markov Type Forces Superreflexivity" (23 September 2026).
+Naor (2012) writes that "the following question remains open. Question 4. Does there exist a Banach space $(X, \|\cdot\|_X)$ with Markov type $p > 1$ yet $(X, \|\cdot\|_X)$ does not admit a uniformly smooth norm?" A proof has been claimed in an OpenAI preprint, "Nontrivial Markov Type Forces Superreflexivity" (23 September 2026), whose abstract states: "This answers Naor’s question: every real Banach space with nontrivial Markov type admits an equivalent uniformly smooth norm."
 
 ## Expansion
 

@@ -4,7 +4,7 @@ Let $A$ be a possibly nonunital complex C*-algebra with the star order. Exactnes
 
 Suppose there is a single integer $n\ge1$ such that for every nonzero positive $a$ in $A$, the $n$-copy diagonal of $a$ is properly infinite. This is the statement that, under this assumption, the one-copy corner of every positive element, including zero, is properly infinite.
 
-Kirchberg and Sierakowski write that "In general, it is an open question whether the notions of strong pure infiniteness, pure infiniteness and weak pure infiniteness coincide or not", and that "When A is simple, the three properties are equivalent". The statement here, for exact algebras, has been claimed in an OpenAI preprint, "Weak pure infiniteness and O∞ absorption" (25 September 2026).
+Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remark 3.2(iii)), write that "In general, it is an open question whether the notions of strong pure infiniteness, pure infiniteness and weak pure infiniteness coincide or not", and that "When A is simple, the three properties are equivalent". The statement here, for exact algebras, has been claimed in an OpenAI preprint, "Weak pure infiniteness and O∞ absorption" (25 September 2026).
 
 ## Expansion
 
