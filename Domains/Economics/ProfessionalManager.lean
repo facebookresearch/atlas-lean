@@ -39,17 +39,23 @@ bound.
 
 namespace MathlibExt.Economics.FamilyFirmsWanted
 
-/-- The professional manager's wage and private benefits, net of monitoring. -/
+/-- The professional manager's wage plus his diversion net of monitoring, `w * vM + (φ - m) * vM`,
+for diversion `φ` and monitoring `m` as fractions of revenue `vM`. The private-benefit term is not
+floored at zero, unlike the source, where the manager has "discretion over max{0, (φ̄ − m)vM} in
+resources" (Burkart, Panunzi and Shleifer 2003, §II.B); the two agree when `(φ - m) * vM ≥ 0`, as in
+the model, where monitoring never exceeds the legal cap and the manager diverts at the cap. -/
 def managerPayoff (vM w φ m : ℝ) : ℝ :=
   w * vM + (φ - m) * vM
 
-/-- Date-1 acceptance at the legal diversion cap, for outside utility `c`. -/
+/-- Date-1 acceptance at the legal diversion cap, for outside utility `c`. As in the source, written
+for monitoring at most the cap. -/
 def managerParticipates (vM c w φbar m : ℝ) : Prop :=
   c ≤ managerPayoff vM w φbar m
 
 /-- The founder's welfare under professional management at diversion cap `φbar`: shareholders'
-revenue `(1 - w - φbar + m) * vM` (retained dividends plus fair sale proceeds) less the
-monitoring cost `k * m ^ 2 / 2`. -/
+revenue `(1 - w - φbar + m) * vM` (retained dividends plus fair sale proceeds) less the monitoring
+cost `k * m ^ 2 / 2`. The formula is the source's for `m ≤ φbar`; monitoring beyond the cap has no
+effect in the source (compare `cappedMonitoringPayoff`). -/
 noncomputable def professionalWelfare (vM k w φbar m : ℝ) : ℝ :=
   (1 - w - φbar + m) * vM - k * m ^ 2 / 2
 
