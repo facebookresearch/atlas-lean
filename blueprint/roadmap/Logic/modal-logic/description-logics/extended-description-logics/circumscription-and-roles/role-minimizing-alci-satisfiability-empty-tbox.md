@@ -4,7 +4,7 @@ Given an ALCI concept and a role-minimizing ALCI cKB with empty TBox, there is n
 
 ## Depends on
 
-- [Circumscribed description logic knowledge bases](../circumscribed-description-logic-knowledge-bases.md)
+- [Circumscribed knowledge bases over ALCI](circumscribed-knowledge-bases-over-alci.md)
 - [ALCI concepts](alci-concepts.md)
 - [TBox](../../../alc-description-logic/tbox.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

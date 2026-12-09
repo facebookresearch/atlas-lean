@@ -1,7 +1,6 @@
 # Operations on expander graphs
 
 - [Balanced replacement product of rotation maps](balanced-replacement-product.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
 - [The balanced replacement product of two expanders is an expander](balanced-replacement-product-spectral-bound.md)
 - [Bipartite expander mixing lemma for regular bipartite multigraphs](bipartite-expander-mixing-lemma.md)
 - [The lazy graph: spectral expansion from the second eigenvalue and from edge expansion](lazy-graph-spectral-bounds.md)

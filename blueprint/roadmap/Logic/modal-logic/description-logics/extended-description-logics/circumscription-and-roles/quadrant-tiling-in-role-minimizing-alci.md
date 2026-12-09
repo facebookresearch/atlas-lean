@@ -18,7 +18,7 @@ Use parallel circumscription, with no fixed names, varying $D,B,B'$ and minimizi
 - [The quadrant tiling problem](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
 - [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-in-role-minimizing-alc.md)
 - [ALCI concepts](alci-concepts.md)
-- [Circumscribed description logic knowledge bases](../circumscribed-description-logic-knowledge-bases.md)
+- [Circumscribed knowledge bases over ALCI](circumscribed-knowledge-bases-over-alci.md)
 - [ABox](../../../alc-description-logic/abox.md)
 
 ## Proof depends on
