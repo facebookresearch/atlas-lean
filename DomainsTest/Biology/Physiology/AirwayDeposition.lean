@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.AirwayDeposition
+import Domains.Biology.Physiology.AirwayDeposition
 
 /-! # Tests for the airway deposition Markov chain
 
