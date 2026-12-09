@@ -212,7 +212,8 @@ $h∈ℝ$ and initial state $u$ in a real normed space, the trajectory is the se
 $u_{n+1}=u_n+hΦ(t₀+nh,u_n;h)$ for every $n∈ℕ$.
 
 Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.3, equation (22),
-p. 9. -/
+p. 9, gives the update on a finite forward grid with initial value $y(x₀)$. The extension to an
+arbitrary initial state, any real step, and every natural index is derived here. -/
 noncomputable def trajectory (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (u : E) : ℕ → E
   | 0 => u
   | n + 1 => let v := T.trajectory f t₀ h u n
