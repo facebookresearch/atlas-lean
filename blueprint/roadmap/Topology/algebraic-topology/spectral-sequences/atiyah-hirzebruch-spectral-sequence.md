@@ -21,7 +21,7 @@ Serre and Atiyah–Hirzebruch both use a skeletal filtration. In the Atiyah–Hi
 - [Spectra](../stable-homotopy-theory/spectra.md): a representing spectrum supplies the coefficient groups in all degrees.
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md): the filtration and complementary degree index the two page complexes.
 - [Cohomology represented by a spectrum](../stable-homotopy-theory/spectrum-cohomology.md): the represented theory supplies the cohomological abutment and the coefficient groups of the second page.
-- [CW complexes](../homotopy-theory/cw-complex.md): the skeleta give a finite filtration by cellular stages.
+- [CW complexes](../cellular-methods/cw-complex.md): the skeleta give a finite filtration by cellular stages.
 - [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): ordinary homology gives the homological second page.
 - [Singular cohomology](../homology-cohomology/singular-cohomology-coefficients.md): ordinary cohomology gives the cohomological second page.
 - [Cellular chain complex](../homology-cohomology/cellular-chain-complex.md)

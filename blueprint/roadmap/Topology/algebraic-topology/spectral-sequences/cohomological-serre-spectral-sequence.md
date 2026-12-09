@@ -16,8 +16,8 @@ The cohomological sequence is built from cohomology of the filtered space, with 
 
 - [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
 - [Cohomology with local coefficients](../homology-cohomology/cohomology-with-local-coefficients.md)
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Serre fibrations](../homotopy-theory/serre-fibration.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
+- [Serre fibrations](../serre-fibrations/serre-fibration.md)
 - [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-coefficients.md): the abutment and the fibre cohomology use coefficients in $R$, and restriction defines the fibre edge.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the inverse path action on cohomology defines the coefficient systems on the base.
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md): the cohomological differential increases total degree and moves towards larger base degree.

@@ -17,7 +17,7 @@ $$
 
 - [Sequential spectra of based spaces](../sequential-spectra.md)
 - [The category of spectra](../spectra.md)
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
 - [The reduced cohomology theory of a spectrum](../spectrum-cohomology.md)
 - [Generalized homology represented by a spectrum](../generalized-homology.md)
 

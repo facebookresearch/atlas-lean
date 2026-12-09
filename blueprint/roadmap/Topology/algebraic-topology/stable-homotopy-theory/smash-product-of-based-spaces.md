@@ -21,7 +21,7 @@ topology.
 Statement prerequisites:
 
 - [Pointed topological spaces](../../not-yet-classified/pointed-top-cat/pointed-top-cat.md)
-- [CW complex](../homotopy-theory/cw-complex.md)
+- [CW complex](../cellular-methods/cw-complex.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ Cohomology is contravariant. The covariant cohomology local system therefore ass
 
 ## Depends on
 
-- [Serre fibrations](../homotopy-theory/serre-fibration.md)
+- [Serre fibrations](../serre-fibrations/serre-fibration.md)
 - [Local coefficients](../homology-cohomology/local-coefficients.md): a local system specifies how the group at one vertex is compared with the group at another.
 - [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): maps on ordinary fibre homology supply the covariant transports.
 - [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-coefficients.md): pullbacks on fibre cohomology instead use the reversed path.
@@ -16,7 +16,7 @@ Cohomology is contravariant. The covariant cohomology local system therefore ass
 ## Proof depends on
 
 - [Weak homotopy equivalences induce singular homology isomorphisms](../homology-cohomology/singular-homology/weak-equivalence-homology-isomorphism.md): apply this to the two endpoint fibres of the fibration pulled back along a path.
-- [The long exact homotopy sequence of a pair](../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md): disk lifting identifies the relative homotopy groups of the total space and fibre over an interval with the homotopy groups of the interval.
+- [The long exact homotopy sequence of a pair](../higher-homotopy/homotopy-les-pair.md): disk lifting identifies the relative homotopy groups of the total space and fibre over an interval with the homotopy groups of the interval.
 
 ## Expansion
 

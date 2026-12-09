@@ -7,8 +7,8 @@ In a strict 2-category, an adjunction specified by its adjoints, unit, counit an
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
 - [Adjunction in a bicategory](../bicategorical-prerequisites/adjunctions.md)
 - [Strict bicategory](../bicategorical-prerequisites/strict-bicategories.md)
-- [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
-- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+- [Simplicial set](../../../../Topology/homotopical-algebra/simplicial-methods/simplicial-set.md)
+- [Kan complex](../../../../Topology/homotopical-algebra/simplicial-methods/kan-complex.md)
 - [Quasicategory](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
 
 ## Expansion

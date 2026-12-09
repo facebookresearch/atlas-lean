@@ -12,7 +12,7 @@ A good expansion of this node links each prerequisite of its statement and proof
 
 ## Proof depends on
 
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
 
 ## Sources
 

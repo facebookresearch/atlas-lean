@@ -17,7 +17,7 @@ two pulled-back classes.
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 
 ## Sources
