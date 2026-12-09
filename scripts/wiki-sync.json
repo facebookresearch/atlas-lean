@@ -42234,6 +42234,7 @@
 "Cslib.FreeM.NondetF": "add8e2fe2718087c",
 "Cslib.FreeProfiniteMonoidWanted.profinite_metric_free_profinite_monoid": "00595e3a07d97a5d",
 "Cslib.FriedbergMuchnikWanted.friedberg_muchnik": "e2b1484bb81ef981",
+"Cslib.FullShiftEntropyWanted.folner_full_shift_entropy_eq_log_card": "672aa02ca2835970",
 "Cslib.GGMTreeEvaluationWanted.EvalState": "45cf1430eb953540",
 "Cslib.GGMTreeEvaluationWanted.evalStep": "f664ae723f3787af",
 "Cslib.GGMTreeEvaluationWanted.generator": "c18b73ec7db5a5b3",
