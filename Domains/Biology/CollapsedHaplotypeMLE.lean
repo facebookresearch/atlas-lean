@@ -593,7 +593,7 @@ private theorem alternating_interval_sum {L : ℕ} (Λ T : Finset (Fin L)) :
       apply Finset.sum_bij (fun Z _ => T \ Z)
       · intro Z hZ
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hZ
-        obtain ⟨hΛZ, hZT⟩ := hZ
+        obtain ⟨hΛZ, -⟩ := hZ
         rw [Finset.mem_powerset]
         intro x hx
         have hxT := (Finset.mem_sdiff.mp hx).1
@@ -602,8 +602,8 @@ private theorem alternating_interval_sum {L : ℕ} (Λ T : Finset (Fin L)) :
         exact Finset.mem_sdiff.mpr ⟨hxT, hxnΛ⟩
       · intro Z1 h1 Z2 h2 heq
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
-        obtain ⟨hΛ1, h1T⟩ := h1
-        obtain ⟨hΛ2, h2T⟩ := h2
+        obtain ⟨-, h1T⟩ := h1
+        obtain ⟨-, h2T⟩ := h2
         have e1 : T \ (T \ Z1) = Z1 := Finset.sdiff_sdiff_eq_self h1T
         have e2 : T \ (T \ Z2) = Z2 := Finset.sdiff_sdiff_eq_self h2T
         rw [heq] at e1
@@ -629,7 +629,7 @@ private theorem alternating_interval_sum {L : ℕ} (Λ T : Finset (Fin L)) :
           exact Finset.sdiff_sdiff_eq_self hDT
       · intro Z hZ
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hZ
-        obtain ⟨hΛZ, hZT⟩ := hZ
+        obtain ⟨-, hZT⟩ := hZ
         have hinter : Z ∩ T = Z := by
           ext x
           simp only [Finset.mem_inter]
@@ -709,11 +709,10 @@ private theorem mobius_inner {L : ℕ} (Z : Finset (Fin L))
     exact e1.symm.trans e2
   · intro T hT
     simp only [Finset.mem_filter, Finset.mem_powerset] at hT
-    obtain ⟨hTuniv, hZT⟩ := hT
+    obtain ⟨-, hZT⟩ := hT
     refine ⟨T \ Z, ?_, ?_⟩
     · rw [Finset.mem_powerset]
       intro x hx
-      have hxT := (Finset.mem_sdiff.mp hx).1
       have hxnZ := (Finset.mem_sdiff.mp hx).2
       exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, hxnZ⟩
     · rw [Finset.union_comm]
