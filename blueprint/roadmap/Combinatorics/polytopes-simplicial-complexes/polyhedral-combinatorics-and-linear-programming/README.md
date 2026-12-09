@@ -10,7 +10,7 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Simplex dictionary, reduced costs, and pivot step](simplex-dictionary-and-reduced-costs.md)
 - [Simplex optimality, unboundedness, and improvement criteria](simplex-optimality-and-unboundedness-criteria.md)
 - [Bland's anti-cycling theorem for the simplex method](bland-anti-cycling-theorem.md)
-- [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
+- [Ghouila–Houri equicoloring criterion](ghouila-houri-total-unimodularity-criterion.md)
 - [Hoffman–Kruskal characterization of total unimodularity](hoffman-kruskal-characterization.md)
 - [Total unimodularity of directed and bipartite incidence matrices](bipartite-and-directed-incidence-total-unimodularity.md)
 - [Hilbert bases and the Giles–Pulleyblank TDI theorem](hilbert-basis-and-giles-pulleyblank-tdi-theorem.md)
@@ -22,6 +22,9 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Equivalence of separation and optimization for well-described polyhedra](equivalence-of-separation-and-optimization.md)
 - [Fractional matching polytope and Balinski's half-integrality theorem](fractional-matching-polytope-and-half-integrality.md)
 - [Matching polytope integrality gap on K_3 and bipartite integrality on C_4](triangle-matching-integrality-gap-and-bipartite-check.md)
+- [Is Feasible Basis](is-feasible-basis.md)
+- [Is Nondegenerate Basis](is-nondegenerate-basis.md)
+- [Is Leaving Index](is-leaving-index.md)
 
 ## Related topics
 

@@ -153,17 +153,19 @@ private lemma sigmaPos_isnot (n : ℕ) (T : Finset (Fin n)) (j : Fin n)
   unfold sigmaPos
   simp only [h, ite_false]
 
+/-- If `bstart n j ∈ T`, then `sigmaPos n T` swaps `j` and `partner n j`. -/
+private lemma sigmaPos_swap_of_mem (n : ℕ) (T : Finset (Fin n)) (j : Fin n)
+    (hmem : bstart n j ∈ T) :
+    sigmaPos n T j = partner n j ∧ sigmaPos n T (partner n j) = j := by
+  have hmem2 : bstart n (partner n j) ∈ T := by rw [bstart_partner]; exact hmem
+  refine ⟨sigmaPos_is n T j hmem, ?_⟩
+  rw [sigmaPos_is n T _ hmem2, partner_invol]
+
 private lemma sigma_invol (n : ℕ) (T : Finset (Fin n)) (j : Fin n) :
     sigmaPos n T (sigmaPos n T j) = j := by
   by_cases h : bstart n j ∈ T
-  · have e1 : sigmaPos n T j = partner n j := sigmaPos_is n T j h
-    have hc : bstart n (sigmaPos n T j) ∈ T := by
-      rw [e1, bstart_partner]; exact h
-    have hc' : bstart n (partner n j) ∈ T := by
-      rw [← e1]; exact hc
-    have e2 : sigmaPos n T (sigmaPos n T j) = partner n (partner n j) := by
-      rw [e1]; exact sigmaPos_is n T _ hc'
-    rw [e2, partner_invol]
+  · obtain ⟨e1, e2⟩ := sigmaPos_swap_of_mem n T j h
+    rw [e1, e2]
   · have e1 : sigmaPos n T j = j := sigmaPos_isnot n T j h
     rw [e1]; exact e1
 
@@ -343,15 +345,7 @@ private lemma extra_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
   obtain ⟨j, hjT, hjq⟩ := hq
   have hA := (mem_asc n w j).mp (hT hjT)
   obtain ⟨he, h2, hlt⟩ := hA
-  have hBj : bstart n j = j := bstart_of_even n j he
-  have hmem : bstart n j ∈ T := by rw [hBj]; exact hjT
-  have hSj : sigmaPos n T j = partner n j := sigmaPos_is n T j hmem
-  have hSp : sigmaPos n T (partner n j) = j := by
-    have hmem2 : bstart n (partner n j) ∈ T := by
-      rw [bstart_partner, hBj]; exact hjT
-    calc sigmaPos n T (partner n j) = partner n (partner n j) :=
-            sigmaPos_is n T _ hmem2
-      _ = j := partner_invol n j
+  obtain ⟨hSj, hSp⟩ := sigmaPos_swap_of_mem n T j (by rw [bstart_of_even n j he]; exact hjT)
   have hq1 : q.1 = partner n j := (congrArg Prod.fst hjq).symm
   have hq2 : q.2 = j := (congrArg Prod.snd hjq).symm
   simp only [newSet, mem_filter, mem_univ, true_and]
@@ -359,6 +353,14 @@ private lemma extra_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
   constructor
   · rw [Fin.lt_def, partner_succ n j he h2]; omega
   · exact hlt
+
+/-- If `a` and `b` lie in the same block and `bstart n a ∉ T`, then `sigmaPos n T`
+fixes both `a` and `b`. -/
+private lemma sigmaPos_fix_of_block (n : ℕ) (T : Finset (Fin n)) (a b : Fin n)
+    (hblk : b.val / 2 = a.val / 2) (h : bstart n a ∉ T) :
+    sigmaPos n T a = a ∧ sigmaPos n T b = b :=
+  ⟨sigmaPos_isnot n T a h,
+    sigmaPos_isnot n T b (by rw [bstart_eq_of_block_eq n b a hblk]; exact h)⟩
 
 private lemma old_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     (hps : psb n w = true) (hT : T ⊆ ascSet n w) :
@@ -390,11 +392,7 @@ private lemma old_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
         omega
       rw [hbP] at hgt
       exact absurd hgt (not_lt_of_ge (le_of_lt hasc))
-    · have hbb : bstart n p.2 = bstart n p.1 :=
-        bstart_eq_of_block_eq n p.2 p.1 hblk.symm
-      have e1 : sigmaPos n T p.1 = p.1 := sigmaPos_isnot n T p.1 hmem
-      have e2 : sigmaPos n T p.2 = p.2 :=
-        sigmaPos_isnot n T p.2 (by rw [hbb]; exact hmem)
+    · obtain ⟨e1, e2⟩ := sigmaPos_fix_of_block n T p.1 p.2 hblk.symm hmem
       rw [e1, e2]; exact hlt
 
 private lemma new_sub_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
@@ -443,11 +441,7 @@ private lemma new_sub_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
         exact ⟨bstart n p.1, hmem, Prod.ext haP.symm hbE.symm⟩
       · exact absurd (by omega : p.1.val = p.2.val) hneV
     · left
-      have hbb : bstart n p.2 = bstart n p.1 :=
-        bstart_eq_of_block_eq n p.2 p.1 hblk.symm
-      have e1 : sigmaPos n T p.1 = p.1 := sigmaPos_isnot n T p.1 hmem
-      have e2 : sigmaPos n T p.2 = p.2 :=
-        sigmaPos_isnot n T p.2 (by rw [hbb]; exact hmem)
+      obtain ⟨e1, e2⟩ := sigmaPos_fix_of_block n T p.1 p.2 hblk.symm hmem
       have hlt : p.1 < p.2 := by rw [← e1, ← e2]; exact hsig
       exact ⟨hlt, hgt⟩
 
@@ -495,24 +489,13 @@ private lemma flip_ps (n : ℕ) (v : Fin n → Fin 2) :
   have hBj : bstart n j = j := bstart_of_even n j he
   change v (sigmaPos n (descSet n v) j) ≤ v (sigmaPos n (descSet n v) j')
   by_cases hmem : bstart n j ∈ descSet n v
-  · have e1 : sigmaPos n (descSet n v) j = partner n j :=
-      sigmaPos_is n _ j hmem
-    have hmem2 : bstart n (partner n j) ∈ descSet n v := by
-      rw [bstart_partner]; exact hmem
-    have e2 : sigmaPos n (descSet n v) (partner n j) = j := by
-      calc sigmaPos n (descSet n v) (partner n j)
-          = partner n (partner n j) := sigmaPos_is n _ _ hmem2
-        _ = j := partner_invol n j
-    have hD' : v (partner n j) < v j := by
-      have hjD : j ∈ descSet n v := by rw [← hBj]; exact hmem
-      exact ((mem_desc n v j).mp hjD).2.2
+  · have hjD : j ∈ descSet n v := by rw [← hBj]; exact hmem
+    obtain ⟨e1, e2⟩ := sigmaPos_swap_of_mem n (descSet n v) j hmem
+    have hD' : v (partner n j) < v j := ((mem_desc n v j).mp hjD).2.2
     rw [e1, hjP, e2]
     exact le_of_lt hD'
-  · have e1 : sigmaPos n (descSet n v) j = j :=
-      sigmaPos_isnot n _ j hmem
-    have e2 : sigmaPos n (descSet n v) j' = j' := by
-      apply sigmaPos_isnot
-      rw [hjP, bstart_partner]; exact hmem
+  · obtain ⟨e1, e2⟩ :=
+      sigmaPos_fix_of_block n (descSet n v) j j' (by rw [hjP]; exact partner_block n j) hmem
     rw [e1, e2]
     by_contra hcon
     have hlt : v j' < v j := lt_of_not_ge hcon
@@ -526,16 +509,8 @@ private lemma desc_sub_asc_flip (n : ℕ) (v : Fin n → Fin 2) :
   intro j hj
   have hA := (mem_desc n v j).mp hj
   obtain ⟨he, h2, hlt⟩ := hA
-  have hBj : bstart n j = j := bstart_of_even n j he
-  have hmem : bstart n j ∈ descSet n v := by rw [hBj]; exact hj
-  have e1 : sigmaPos n (descSet n v) j = partner n j :=
-    sigmaPos_is n _ j hmem
-  have e2 : sigmaPos n (descSet n v) (partner n j) = j := by
-    have hmem2 : bstart n (partner n j) ∈ descSet n v := by
-      rw [bstart_partner, hBj]; exact hj
-    calc sigmaPos n (descSet n v) (partner n j)
-        = partner n (partner n j) := sigmaPos_is n _ _ hmem2
-      _ = j := partner_invol n j
+  obtain ⟨e1, e2⟩ :=
+    sigmaPos_swap_of_mem n (descSet n v) j (by rw [bstart_of_even n j he]; exact hj)
   rw [mem_asc]
   refine ⟨he, h2, ?_⟩
   change v (sigmaPos n (descSet n v) j) < v (sigmaPos n (descSet n v) (partner n j))
@@ -551,10 +526,7 @@ private lemma fwd_desc_eq (n : ℕ) (w : Fin n → Fin 2) (T : Finset (Fin n))
     have hBj : bstart n j = j := bstart_of_even n j he
     by_cases hmem : bstart n j ∈ T
     · rw [hBj] at hmem; exact hmem
-    · have e1 : sigmaPos n T j = j := sigmaPos_isnot n T j hmem
-      have e2 : sigmaPos n T (partner n j) = partner n j := by
-        apply sigmaPos_isnot
-        rw [bstart_partner]; exact hmem
+    · obtain ⟨e1, e2⟩ := sigmaPos_fix_of_block n T j (partner n j) (partner_block n j) hmem
       have hlt2 : w (sigmaPos n T (partner n j)) < w (sigmaPos n T j) := hlt
       rw [e2, e1] at hlt2
       have hjD : j ∈ descSet n w :=
@@ -564,15 +536,7 @@ private lemma fwd_desc_eq (n : ℕ) (w : Fin n → Fin 2) (T : Finset (Fin n))
   · intro j hjT
     have hA := (mem_asc n w j).mp (hT hjT)
     obtain ⟨he, h2, hasc⟩ := hA
-    have hBj : bstart n j = j := bstart_of_even n j he
-    have hmem : bstart n j ∈ T := by rw [hBj]; exact hjT
-    have e1 : sigmaPos n T j = partner n j := sigmaPos_is n T j hmem
-    have e2 : sigmaPos n T (partner n j) = j := by
-      have hmem2 : bstart n (partner n j) ∈ T := by
-        rw [bstart_partner, hBj]; exact hjT
-      calc sigmaPos n T (partner n j) = partner n (partner n j) :=
-              sigmaPos_is n T _ hmem2
-        _ = j := partner_invol n j
+    obtain ⟨e1, e2⟩ := sigmaPos_swap_of_mem n T j (by rw [bstart_of_even n j he]; exact hjT)
     rw [mem_desc]
     refine ⟨he, h2, ?_⟩
     have goal2 : w (sigmaPos n T (partner n j)) < w (sigmaPos n T j) := by
