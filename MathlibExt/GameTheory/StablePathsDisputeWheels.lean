@@ -503,6 +503,265 @@ theorem existsUnique_isStable (hno : ∀ (k : ℕ) [NeZero k], IsEmpty (DisputeW
   subst hu
   rw [((I.isStable_iff π).1 hπ).1, hσd]
 
+/-! ### Best-response dynamics -/
+
+variable (I) in
+-- `o` is a best response at `u` to the assignment `π`: the destination keeps a route, and elsewhere
+-- `o` is a permitted one-edge extension of a neighbour's route under `π` of maximal rank, or no
+-- route when there is no such extension.
+def IsBestResponse (π : (u : V) → Option Route(I, u)) (u : V) (o : Option Route(I, u)) :
+    Prop :=
+  (u = d → o.isSome) ∧
+    (u ≠ d → (∀ p : Route(I, u), o = some p →
+        ∃ (v : V) (e : G.Adj u v) (q : Route(I, v)), π v = some q ∧ p.val = Walk.cons e q.val) ∧
+      ∀ (p : Route(I, u)) (v : V) (e : G.Adj u v) (q : Route(I, v)),
+        π v = some q → p.val = Walk.cons e q.val → I.rank p ≤ o.elim 0 (fun a => I.rank a))
+
+variable (I) in
+-- `run` is a run of the best-response dynamics with activation sets `σ`: at each step the activated
+-- vertices switch to best responses to the current assignment, and the others keep their routes.
+def IsRun (σ : ℕ → Set V) (run : ℕ → (u : V) → Option Route(I, u)) : Prop :=
+  ∀ t u, (u ∈ σ t → I.IsBestResponse (run t) u (run (t + 1) u)) ∧
+    (u ∉ σ t → run (t + 1) u = run t u)
+
+section Dynamics
+
+variable {σ : ℕ → Set V} {run : ℕ → (u : V) → Option Route(I, u)}
+
+-- A vertex that is not activated keeps its route.
+theorem run_eq_of_not_mem (hrun : I.IsRun σ run) {w : V} {s : ℕ} :
+    ∀ t, s ≤ t → (∀ τ, s ≤ τ → τ < t → w ∉ σ τ) → run t w = run s w := by
+  intro t
+  induction t with
+  | zero => intro hs _; rw [Nat.le_zero.1 hs]
+  | succ t ih =>
+    intro hst hnot
+    rcases Nat.lt_or_ge s (t + 1) with h | h
+    · rw [(hrun t w).2 (hnot t (Nat.le_of_lt_succ h) (Nat.lt_succ_self t)),
+        ih (Nat.le_of_lt_succ h) fun τ h1 h2 => hnot τ h1 (Nat.lt_succ_of_lt h2)]
+    · rw [Nat.le_antisymm hst h]
+
+-- After an activation, a vertex holds the route it took at its last activation.
+theorem exists_last_activation (hrun : I.IsRun σ run) {w : V} {T : ℕ} :
+    ∀ t, ∀ τ₀, T ≤ τ₀ → τ₀ < t → w ∈ σ τ₀ →
+      ∃ τ, T ≤ τ ∧ τ < t ∧ w ∈ σ τ ∧ run t w = run (τ + 1) w := by
+  intro t
+  induction t with
+  | zero => intro τ₀ _ h; exact absurd h (Nat.not_lt_zero _)
+  | succ t ih =>
+    intro τ₀ hT hlt hmem
+    by_cases ht : w ∈ σ t
+    · exact ⟨t, le_trans hT (Nat.le_of_lt_succ hlt), Nat.lt_succ_self t, ht, rfl⟩
+    · have hlt' : τ₀ < t := by
+        rcases Nat.lt_succ_iff_lt_or_eq.1 hlt with h | h
+        · exact h
+        · exact absurd (h ▸ hmem) ht
+      obtain ⟨τ, h1, h2, h3, h4⟩ := ih τ₀ hT hlt' hmem
+      exact ⟨τ, h1, Nat.lt_succ_of_lt h2, h3, by rw [(hrun t w).2 ht, h4]⟩
+
+-- Under fair activation, after any time every vertex is activated again.
+theorem exists_all_activated (hfair : ∀ u T, ∃ t, T ≤ t ∧ u ∈ σ t) (T : ℕ) :
+    ∃ T', T ≤ T' ∧ ∀ w, ∃ τ, T ≤ τ ∧ τ < T' ∧ w ∈ σ τ := by
+  classical
+  have := Fintype.ofFinite V
+  choose τ hτ hmem using fun w => hfair w T
+  refine ⟨T + Finset.univ.sup (fun w => τ w + 1), Nat.le_add_right _ _, fun w =>
+    ⟨τ w, hτ w, ?_, hmem w⟩⟩
+  have := Finset.le_sup (f := fun w => τ w + 1) (Finset.mem_univ w)
+  omega
+
+variable {F : Set V} {π : (u : V) → Option Route(I, u)}
+
+-- Eventually every route held anywhere is good and follows `σ`.
+theorem eventually_follows (hfix : I.IsFixed F π) (hrun : I.IsRun σ run)
+    (hfair : ∀ u T, ∃ t, T ≤ t ∧ u ∈ σ t) {T₀ : ℕ} (hT₀ : ∀ t, T₀ ≤ t → ∀ u ∈ F, run t u = π u) :
+    ∃ T₁, T₀ ≤ T₁ ∧ ∀ t, T₁ ≤ t → ∀ w (q : Route(I, w)), run t w = some q →
+      I.IsGood q.val ∧ I.Follows π F q.val := by
+  have hin : ∀ t, T₀ ≤ t → ∀ w ∈ F, ∀ (q : Route(I, w)), run t w = some q →
+      I.IsGood q.val ∧ I.Follows π F q.val := by
+    intro t ht w hw q hq
+    rw [hT₀ t ht w hw] at hq
+    exact ⟨hfix.good w hw q hq, follows_of_map_eq hw q.val (by simp [hq])⟩
+  -- Induction on the length of the routes.
+  have hlen : ∀ ℓ, ∃ T, T₀ ≤ T ∧ ∀ t, T ≤ t → ∀ w, w ∉ F → ∀ (q : Route(I, w)),
+      run t w = some q → q.val.length ≤ ℓ → I.IsGood q.val ∧ I.Follows π F q.val := by
+    intro ℓ
+    induction ℓ with
+    | zero =>
+      refine ⟨T₀, le_rfl, fun t _ w hw q _ hlen => absurd ?_ hw⟩
+      have := Walk.eq_of_length_eq_zero (Nat.le_zero.1 hlen)
+      exact this ▸ hfix.dest_mem
+    | succ ℓ ih =>
+      obtain ⟨T, hT, hTℓ⟩ := ih
+      obtain ⟨T', hTT', hall⟩ := exists_all_activated hfair T
+      refine ⟨T', le_trans hT hTT', fun t ht w hw q hq hlen => ?_⟩
+      obtain ⟨τ₀, hτ₀, hτ₀', hmem₀⟩ := hall w
+      obtain ⟨τ, hTτ, hτt, hmem, heq⟩ :=
+        exists_last_activation hrun t τ₀ hτ₀ (lt_of_lt_of_le hτ₀' ht) hmem₀
+      have hwd : w ≠ d := fun h => hw (h ▸ hfix.dest_mem)
+      rw [heq] at hq
+      obtain ⟨v, e, q', hq', hqq'⟩ := (((hrun τ w).1 hmem).2 hwd).1 q hq
+      have hlen' : q'.val.length ≤ ℓ := by
+        rw [hqq', Walk.length_cons] at hlen
+        omega
+      have hq'good : I.IsGood q'.val ∧ I.Follows π F q'.val := by
+        by_cases hv : v ∈ F
+        · exact hin τ (le_trans hT hTτ) v hv q' hq'
+        · exact hTℓ τ hTτ v hv q' hq' hlen'
+      rw [hqq']
+      exact ⟨⟨hqq' ▸ q.prop, hq'good.1⟩, ⟨fun h => absurd h hw, fun _ => hq'good.2⟩⟩
+  obtain ⟨T₁, hT₁, hT₁'⟩ := hlen (Nat.card V)
+  refine ⟨T₁, hT₁, fun t ht w q hq => ?_⟩
+  by_cases hw : w ∈ F
+  · exact hin t (le_trans hT₁ ht) w hw q hq
+  · exact hT₁' t ht w hw q hq (I.isPath_of_mem q.prop).length_lt_natCard.le
+
+-- Once routes are clean, a best response at a vertex whose best route is direct is that route.
+theorem eq_some_of_isBestResponse (hfix : I.IsFixed F π) {x : V} (hx : x ∉ F)
+    {B : Route(I, x)} (hB : I.IsBest F π x B) {v : V} (h : G.Adj x v) (r : Route(I, v))
+    (hv : v ∈ F) (hr : π v = some r) (hBr : B.val = Walk.cons h r.val)
+    {ρ : (u : V) → Option Route(I, u)} (hρF : ∀ u ∈ F, ρ u = π u)
+    (hρ : ∀ w (q : Route(I, w)), ρ w = some q → I.IsGood q.val ∧ I.Follows π F q.val)
+    {o : Option Route(I, x)} (ho : I.IsBestResponse ρ x o) : o = some B := by
+  have hxd : x ≠ d := fun hxd => hx (hxd ▸ hfix.dest_mem)
+  have hle := (ho.2 hxd).2 B v h r (by rw [hρF v hv]; exact hr) hBr
+  cases o with
+  | none => exact absurd hle (Nat.not_le.2 (I.rank_pos B hxd))
+  | some r' =>
+    obtain ⟨w, e, q', hq', hrq'⟩ := (ho.2 hxd).1 r' rfl
+    have hq'good := hρ w q' hq'
+    have hge : I.rank r' ≤ I.rank B := hB.2 r' (by rw [hrq']; exact ⟨hrq' ▸ r'.prop, hq'good.1⟩)
+      (by rw [hrq']; exact ⟨fun h => absurd h hx, fun _ => hq'good.2⟩)
+    have hsnd : r'.val.snd = B.val.snd := by
+      by_contra hsnd
+      exact I.rank_ne_of_snd_ne r' B hxd hsnd (le_antisymm hge hle)
+    rw [hrq', hBr, Walk.snd_cons, Walk.snd_cons] at hsnd
+    subst hsnd
+    rw [hρF w hv, hr] at hq'
+    cases hq'
+    exact congrArg some (Subtype.ext (hrq'.trans hBr.symm))
+
+-- Once routes are clean and no vertex outside `F` has a direct route, a best response outside `F`
+-- is no route.
+theorem eq_none_of_isBestResponse (hfix : I.IsFixed F π)
+    (hD : ∀ u, u ∉ F → ¬ I.HasDirect F π u) {u : V} (hu : u ∉ F)
+    {ρ : (u : V) → Option Route(I, u)} (hρF : ∀ u ∈ F, ρ u = π u)
+    (hρ : ∀ w (q : Route(I, w)), ρ w = some q → I.IsGood q.val ∧ I.Follows π F q.val)
+    {o : Option Route(I, u)} (ho : I.IsBestResponse ρ u o) : o = none := by
+  have hud : u ≠ d := fun hud => hu (hud ▸ hfix.dest_mem)
+  cases o with
+  | none => rfl
+  | some p =>
+    exfalso
+    obtain ⟨w, e, q, hq, hpq⟩ := (ho.2 hud).1 p rfl
+    have hqgood := hρ w q hq
+    by_cases hw : w ∈ F
+    · rw [hρF w hw] at hq
+      exact hD u hu ⟨w, e, q, hw, hq, hpq ▸ p.prop⟩
+    · obtain ⟨y, z, R, h, q', hy, hz, hq', hsplit⟩ :=
+        exists_split hfix.dest_mem hfix.dest q.val hw hqgood.2
+      have hgood : I.IsGood (Walk.cons h q'.val) := isGood_of_append R _ (hsplit ▸ hqgood.1)
+      exact hD y hy ⟨z, h, q', hz, hq', hgood.1⟩
+
+-- A vertex whose best responses are eventually determined keeps that response after its next
+-- activation.
+theorem eventually_eq_of_isBestResponse (hrun : I.IsRun σ run)
+    (hfair : ∀ u T, ∃ t, T ≤ t ∧ u ∈ σ t) {x : V} {T : ℕ} {o₀ : Option Route(I, x)}
+    (hresp : ∀ τ, T ≤ τ → ∀ o, I.IsBestResponse (run τ) x o → o = o₀) :
+    ∃ T', ∀ t, T' ≤ t → run t x = o₀ := by
+  obtain ⟨τ₀, hτ₀, hmem₀⟩ := hfair x T
+  refine ⟨τ₀ + 1, fun t ht => ?_⟩
+  induction t with
+  | zero => omega
+  | succ t ih =>
+    by_cases hmem : x ∈ σ t
+    · exact hresp t (by omega) _ ((hrun t x).1 hmem)
+    · rw [(hrun t x).2 hmem]
+      rcases Nat.lt_or_ge (τ₀ + 1) (t + 1) with h | h
+      · exact ih (by omega)
+      · have : t = τ₀ := by omega
+        subst this
+        exact absurd hmem₀ hmem
+
+-- Without a dispute wheel, if a run eventually holds a fixed assignment on `F`, it eventually holds
+-- a stable assignment.
+theorem eventually_isStable_of_isFixed (hno : ∀ (k : ℕ) [NeZero k], IsEmpty (DisputeWheel I k))
+    (hrun : I.IsRun σ run) (hfair : ∀ u T, ∃ t, T ≤ t ∧ u ∈ σ t) (n : ℕ) :
+    ∀ (F : Set V) (π : (u : V) → Option Route(I, u)), I.IsFixed F π → Fᶜ.ncard = n →
+      (∃ T₀, ∀ t, T₀ ≤ t → ∀ u ∈ F, run t u = π u) →
+      ∃ π', I.IsStable π' ∧ ∃ T, ∀ t, T ≤ t → run t = π' := by
+  classical
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  rintro F π hfix hcard ⟨T₀, hT₀⟩
+  obtain ⟨T₁, hT₁, hclean⟩ := eventually_follows hfix hrun hfair hT₀
+  have hρF : ∀ τ, T₁ ≤ τ → ∀ u ∈ F, run τ u = π u := fun τ hτ => hT₀ τ (le_trans hT₁ hτ)
+  by_cases hD : ∃ u, u ∉ F ∧ I.HasDirect F π u
+  swap
+  · have hD' : ∀ u, u ∉ F → ¬ I.HasDirect F π u := fun u hu h => hD ⟨u, hu, h⟩
+    have hall : ∀ u, ∃ T, ∀ t, T ≤ t → run t u = π u := by
+      intro u
+      by_cases hu : u ∈ F
+      · exact ⟨T₀, fun t ht => hT₀ t ht u hu⟩
+      · rw [hfix.outside u hu]
+        exact eventually_eq_of_isBestResponse hrun hfair (T := T₁) fun τ hτ o ho =>
+          eq_none_of_isBestResponse hfix hD' hu (hρF τ hτ) (hclean τ hτ) ho
+    choose T' hT' using hall
+    have := Fintype.ofFinite V
+    refine ⟨π, isStable_of_not_hasDirect hfix hD', Finset.univ.sup T', fun t ht => funext fun u =>
+      hT' u t (le_trans (Finset.le_sup (Finset.mem_univ u)) ht)⟩
+  obtain ⟨u₀, hu₀, hD₀⟩ := hD
+  by_cases hH : ∃ x, x ∉ F ∧ ∃ B, I.IsBest F π x B ∧ ∃ (v : V) (h : G.Adj x v) (r : Route(I, v)),
+      v ∈ F ∧ π v = some r ∧ B.val = Walk.cons h r.val
+  · obtain ⟨x, hx, B, hB, v, h, r, hv, hr, hBr⟩ := hH
+    obtain ⟨T₂, hT₂⟩ := eventually_eq_of_isBestResponse hrun hfair (T := T₁) fun τ hτ o ho =>
+      eq_some_of_isBestResponse hfix hx hB h r hv hr hBr (hρF τ hτ) (hclean τ hτ) ho
+    have hxc : x ∈ Fᶜ := hx
+    have hpos : 0 < n := hcard ▸ (Set.ncard_pos (Set.toFinite _)).2 ⟨x, hxc⟩
+    refine ih _ (Nat.sub_lt hpos Nat.one_pos) _ _ (isFixed_update hfix hx hB h r hv hr hBr) ?_
+      ⟨max T₀ T₂, fun t ht u hu => ?_⟩
+    · have h1 := Set.ncard_add_ncard_compl F
+      have h2 := Set.ncard_add_ncard_compl (insert x F)
+      rw [Set.ncard_insert_of_notMem hx] at h2
+      omega
+    · by_cases hux : u = x
+      · subst hux
+        rw [Function.update_self]
+        exact hT₂ t (le_trans (le_max_right _ _) ht)
+      · rw [Function.update_of_ne hux]
+        exact hT₀ t (le_trans (le_max_left _ _) ht) u ((Set.mem_insert_iff.1 hu).resolve_left hux)
+  · obtain ⟨k, hk, ⟨W⟩⟩ := exists_disputeWheel_of_stuck hfix hu₀ hD₀
+      (fun u hu B hB hdir => hH ⟨u, hu, B, hB, hdir⟩)
+    exact ((@hno k hk).false W).elim
+
+-- Without a dispute wheel, every run of the best-response dynamics with fair activation eventually
+-- holds a stable assignment.
+theorem eventually_eq_isStable (hno : ∀ (k : ℕ) [NeZero k], IsEmpty (DisputeWheel I k))
+    (hrun : I.IsRun σ run) (hfair : ∀ u T, ∃ t, T ≤ t ∧ u ∈ σ t) :
+    ∃ π, I.IsStable π ∧ ∃ T, ∀ t, T ≤ t → run t = π := by
+  obtain ⟨σ₀, hσd, hσo⟩ : ∃ σ₀ : (u : V) → Option Route(I, u),
+      σ₀ d = some ⟨Walk.nil, I.nil_mem⟩ ∧ ∀ u, u ≠ d → σ₀ u = none := by
+    classical
+    exact ⟨Function.update (fun _ => none) d (some ⟨Walk.nil, I.nil_mem⟩),
+      Function.update_self _ _ _, fun u hu => Function.update_of_ne hu _ _⟩
+  have hfix : I.IsFixed {d} σ₀ := by
+    refine ⟨rfl, hσd, fun u hu => hσo u hu, fun u hu hud => absurd hu hud,
+      fun u hu r hr => ?_, fun u hu hud => absurd hu hud⟩
+    rw [Set.mem_singleton_iff] at hu
+    subst hu
+    rw [hσd] at hr
+    cases hr
+    trivial
+  obtain ⟨T, hT⟩ := eventually_eq_of_isBestResponse hrun hfair (T := 0) (o₀ := σ₀ d)
+    fun τ _ o ho => by
+      obtain ⟨p, rfl⟩ := Option.isSome_iff_exists.1 (ho.1 rfl)
+      rw [hσd]
+      exact congrArg some (Subtype.ext ((I.mem_permitted_destination_iff p.val).1 p.prop))
+  exact eventually_isStable_of_isFixed hno hrun hfair _ {d} σ₀ hfix rfl
+    ⟨T, fun t ht u hu => by rw [Set.mem_singleton_iff] at hu; subst hu; exact hT t ht⟩
+
+end Dynamics
+
 end Instance
 
 end MathlibExt.GameTheory.StablePaths
