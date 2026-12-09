@@ -13,3 +13,4 @@ Finite subsets and finite types: cardinality, lattice operations, products, powe
 - [Exact symmetric-power cardinality with an required submultiset](exact-symmetric-power-cardinality-with-an-requir/README.md)
 - [Successive stable sorting](successive-stable-sorting/README.md)
 - [Symmetric powers as monotone tuples](symmetric-powers-as-monotone-tuples/README.md)
+- [Number of fixed-cardinality subsets](card-powerset-card.md)
