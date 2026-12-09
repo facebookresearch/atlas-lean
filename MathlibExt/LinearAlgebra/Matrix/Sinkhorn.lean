@@ -40,6 +40,14 @@ private theorem sink_pos_min {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     apply Finset.min'_le
     exact Finset.mem_image.mpr ⟨(i, j), Finset.mem_univ _, rfl⟩
 
+/-- If all entries of `A` are positive and `Fin n` is nonempty, then for every `u` and every
+row `i` the weighted row sum `∑ j, A i j * exp (u j)` is positive. -/
+private theorem sink_row_pos {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (hA : ∀ i j, 0 < A i j) (ne : Nonempty (Fin n)) (u : Fin n → ℝ) (i : Fin n) :
+    0 < ∑ j, A i j * Real.exp (u j) :=
+  Finset.sum_pos (fun j _ => mul_pos (hA i j) (Real.exp_pos (u j)))
+    (Finset.univ_nonempty_iff.mpr ne)
+
 private theorem sinkJ_cont {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ i j, 0 < A i j) (ne : Nonempty (Fin n)) :
     Continuous (sinkJ A) := by
@@ -50,10 +58,7 @@ private theorem sinkJ_cont {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     · apply continuous_finsetSum Finset.univ (fun j _ => ?_)
       exact continuous_const.mul
         (Real.continuous_exp.comp (continuous_apply j))
-    · intro u
-      apply ne_of_gt
-      apply Finset.sum_pos (fun j _ => mul_pos (hA _ _) (Real.exp_pos _))
-      exact Finset.univ_nonempty_iff.mpr ne
+    · exact fun u => ne_of_gt (sink_row_pos A hA ne u i)
   · exact continuous_finsetSum Finset.univ (fun j _ => continuous_apply j)
 
 private theorem sinkJ_row_lb {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -255,6 +260,16 @@ private theorem sinkJ_exists_min {n : ℕ}
     hcompact.exists_isMinOn hne (sinkJ_cont A hA ne).continuousOn
   exact ⟨u_star, hmem.1, hmem.2, fun v hv1 hv2 => hmin ⟨hv1, hv2⟩⟩
 
+/-- Pulling the factor `exp (c k)` into the column sum: with row sums
+`S i = ∑ j, A i j * exp (c j)`, we have
+`exp (c k) * ∑ i, A i k / S i = ∑ i, A i k * exp (c k) / S i`. -/
+private theorem sink_col_mul {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (c : Fin n → ℝ) (k : Fin n) :
+    Real.exp (c k) * (∑ i, A i k / (∑ j, A i j * Real.exp (c j)))
+      = ∑ i, (A i k * Real.exp (c k)) / (∑ j, A i j * Real.exp (c j)) := by
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
 private theorem sinkJ_crit {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ i j, 0 < A i j)
     (c : Fin n → ℝ) (k l : Fin n)
@@ -265,8 +280,7 @@ private theorem sinkJ_crit {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) �
       = Real.exp (c l) * (∑ i, A i l / (∑ j, A i j * Real.exp (c j))) := by
   classical
   have hpos : ∀ i, (0 : ℝ) < ∑ j, A i j * Real.exp (c j) :=
-    fun i => Finset.sum_pos (fun j _ => mul_pos (hA i j) (Real.exp_pos _))
-      (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩)
+    sink_row_pos A hA ⟨⟨0, hn⟩⟩ c
   have hbase : ∀ j, HasDerivAt
       (fun t : ℝ => c j
         + t * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0)))
@@ -343,14 +357,7 @@ private theorem sinkJ_crit {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) �
       HasDerivAt.fun_sum (fun j _ => hbase j)
     have h2 : (∑ j, ((if j = k then (1 : ℝ) else 0)
         - (if j = l then (1 : ℝ) else 0))) = 0 := by
-      rw [Finset.sum_sub_distrib]
-      have e1 : (∑ j, (if j = k then (1 : ℝ) else 0)) = 1 := by
-        rw [Finset.sum_ite_eq']
-        simp
-      have e2 : (∑ j, (if j = l then (1 : ℝ) else 0)) = 1 := by
-        rw [Finset.sum_ite_eq']
-        simp
-      rw [e1, e2, sub_self]
+      simp
     rw [h2] at h1
     exact h1
   have hD : (∑ i, (∑ j, A i j * (Real.exp (c j)
@@ -362,26 +369,7 @@ private theorem sinkJ_crit {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) �
         * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0))))
         = A i k * Real.exp (c k) - A i l * Real.exp (c l) := by
       intro i
-      have e0 : ∀ j, A i j * (Real.exp (c j)
-          * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0)))
-          = (A i j * Real.exp (c j) * (if j = k then (1 : ℝ) else 0))
-            - (A i j * Real.exp (c j) * (if j = l then (1 : ℝ) else 0)) := by
-        intro j
-        ring
-      rw [Finset.sum_congr rfl (fun j _ => e0 j), Finset.sum_sub_distrib]
-      congr 1
-      · have e1 : ∀ j, A i j * Real.exp (c j) * (if j = k then (1 : ℝ) else 0)
-            = (if j = k then A i j * Real.exp (c j) else 0) := by
-          intro j
-          by_cases h : j = k <;> simp [h]
-        rw [Finset.sum_congr rfl (fun j _ => e1 j), Finset.sum_ite_eq']
-        simp
-      · have e2 : ∀ j, A i j * Real.exp (c j) * (if j = l then (1 : ℝ) else 0)
-            = (if j = l then A i j * Real.exp (c j) else 0) := by
-          intro j
-          by_cases h : j = l <;> simp [h]
-        rw [Finset.sum_congr rfl (fun j _ => e2 j), Finset.sum_ite_eq']
-        simp
+      simp [mul_sub, Finset.sum_sub_distrib]
     calc (∑ i, (∑ j, A i j * (Real.exp (c j)
           * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0))))
           / (∑ j, A i j * Real.exp (c j)))
@@ -397,18 +385,7 @@ private theorem sinkJ_crit {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) �
           intro i _
           rw [sub_div]
       _ = _ := by
-          rw [show (∑ i, (A i k * Real.exp (c k)) / (∑ j, A i j * Real.exp (c j)))
-              = Real.exp (c k) * (∑ i, A i k / (∑ j, A i j * Real.exp (c j))) from by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro i _
-            ring]
-          rw [show (∑ i, (A i l * Real.exp (c l)) / (∑ j, A i j * Real.exp (c j)))
-              = Real.exp (c l) * (∑ i, A i l / (∑ j, A i j * Real.exp (c j))) from by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro i _
-            ring]
+          rw [sink_col_mul A c k, sink_col_mul A c l]
   have hderiv : HasDerivAt
       (fun t : ℝ => (∑ i, Real.log (∑ j, A i j * Real.exp (c j
         + t * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0)))))
@@ -459,37 +436,14 @@ theorem sinkhorn_scaling {n : ℕ} (hn : 0 < n)
   obtain ⟨m, hm, hmA⟩ := sink_pos_min A hA ne
   obtain ⟨u, hsum, hball, hmin⟩ := sinkJ_exists_min A hA ne m
   have hS : ∀ i, (0 : ℝ) < ∑ j, A i j * Real.exp (u j) :=
-    fun i => Finset.sum_pos (fun j _ => mul_pos (hA i j) (Real.exp_pos _))
-      (Finset.univ_nonempty_iff.mpr ne)
-  have e1 : ∀ a : Fin n, (∑ j, (if j = a then (1 : ℝ) else 0)) = 1 := by
-    intro a
-    rw [Finset.sum_ite_eq']
-    simp
+    sink_row_pos A hA ne u
   have hsec : ∀ (k l : Fin n) (t : ℝ),
       ∑ j, (u j
         + t * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0)))
         = 0 := by
     intro k l t
-    have e : (∑ j, (u j
-        + t * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0))))
-        = (∑ j, u j)
-          + t * ((∑ j, (if j = k then (1 : ℝ) else 0))
-            - (∑ j, (if j = l then (1 : ℝ) else 0))) := by
-      rw [Finset.sum_add_distrib]
-      congr 1
-      calc (∑ j, t * ((if j = k then (1 : ℝ) else 0)
-          - (if j = l then (1 : ℝ) else 0)))
-          = (∑ j, t * (if j = k then (1 : ℝ) else 0))
-            - (∑ j, t * (if j = l then (1 : ℝ) else 0)) := by
-            rw [← Finset.sum_sub_distrib]
-            apply Finset.sum_congr rfl
-            intro j _
-            ring
-        _ = t * ((∑ j, (if j = k then (1 : ℝ) else 0))
-            - (∑ j, (if j = l then (1 : ℝ) else 0))) := by
-            rw [← Finset.mul_sum, ← Finset.mul_sum, mul_sub]
-    rw [e, hsum, e1 k, e1 l]
-    ring
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, hsum]
+    simp
   have hgline : ∀ (k l : Fin n) (t : ℝ), sinkJ A u
       ≤ sinkJ A (fun j => u j
         + t * ((if j = k then (1 : ℝ) else 0) - (if j = l then (1 : ℝ) else 0))) := by
@@ -520,16 +474,9 @@ theorem sinkhorn_scaling {n : ℕ} (hn : 0 < n)
     fun k l => sinkJ_crit hn A hA u k l (hgline k l)
   have hQsum : (∑ k, Real.exp (u k) * (∑ i, A i k / (∑ j, A i j * Real.exp (u j))))
       = (n : ℝ) := by
-    have step1 : ∀ k : Fin n, Real.exp (u k) * (∑ i, A i k / (∑ j, A i j * Real.exp (u j)))
-        = ∑ i, (A i k * Real.exp (u k)) / (∑ j, A i j * Real.exp (u j)) := by
-      intro k
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
     calc (∑ k, Real.exp (u k) * (∑ i, A i k / (∑ j, A i j * Real.exp (u j))))
         = ∑ k, ∑ i, (A i k * Real.exp (u k)) / (∑ j, A i j * Real.exp (u j)) :=
-          Finset.sum_congr rfl (fun k _ => step1 k)
+          Finset.sum_congr rfl (fun k _ => sink_col_mul A u k)
       _ = ∑ i, ∑ k, (A i k * Real.exp (u k)) / (∑ j, A i j * Real.exp (u j)) :=
           Finset.sum_comm
       _ = ∑ i, (∑ k, A i k * Real.exp (u k)) / (∑ j, A i j * Real.exp (u j)) := by
@@ -602,7 +549,7 @@ theorem sinkhorn_scaling {n : ℕ} (hn : 0 < n)
       have hcol : (∑ i, (∑ j', A i j' * Real.exp (u j'))⁻¹ * A i k
           * Real.exp (u k))
           = Real.exp (u k) * (∑ i, A i k / (∑ j', A i j' * Real.exp (u j'))) := by
-        rw [Finset.mul_sum]
+        rw [sink_col_mul A u k]
         apply Finset.sum_congr rfl
         intro i _
         ring
