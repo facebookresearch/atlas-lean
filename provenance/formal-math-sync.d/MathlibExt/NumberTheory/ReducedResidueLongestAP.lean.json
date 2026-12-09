@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ReducedResidueLongestAP.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b6d048d4a6a89e95859d6183a6b8c03a2de974ab3c37b2ac4ba1acfbf1177f99", "rationale": "Moved from WantedExt/NumberTheory/ReducedResidueLongestAPWanted.lean when the squarefree fixed-difference bound was proved. The public names, statements, definitions and declaration docstrings are preserved. Also: move the formula for twice an odd prime into the proved module with its original name, statement and docstring. Also: move the minimum for primes congruent to three modulo four into the proved module with its original name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ReducedResidueLongestAPWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `absLeastAPLength_prime_of_mod_four_eq_three` from WantedExt/NumberTheory/ReducedResidueLongestAPWanted.lean when proved, with the same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
