@@ -19,7 +19,11 @@ import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 Let `B` be a pre-Brownian motion (Mathlib's `IsPreBrownianReal`; every Brownian motion is one),
 `T ≥ 0` a horizon and `n ≥ 1`. Along the uniform mesh `t_k = T k / n` of `[0, T]`, the increments
-`B t_{k+1} - B t_k` are independent with law `N(0, T / n)`, and the quadratic sum
+`B t_{k+1} - B t_k` are independent with law `N(0, T / n)`
+(`IsPreBrownianReal.iIndepFun_increment_uniformMesh`,
+`IsPreBrownianReal.hasLaw_increment_uniformMesh`), so their squares have mean `T / n` and
+variance `2 (T / n)²` (`IsPreBrownianReal.integral_sq_increment_uniformMesh`,
+`IsPreBrownianReal.variance_sq_increment_uniformMesh`), and the quadratic sum
 `Q_n = ∑_{k < n} (B t_{k+1} - B t_k)²` has
 
 * mean `E Q_n = T` (`IsPreBrownianReal.integral_sum_sq_increment_uniformMesh`);
@@ -157,21 +161,47 @@ theorem IsPreBrownianReal.iIndepFun_increment_uniformMesh (hB : IsPreBrownianRea
   have h := hB.hasIndepIncrements.nat hmono
   simpa only [Nat.cast_add, Nat.cast_one] using h
 
--- The squared increments are square integrable, with mean `T / n`.
+-- The squared increments are square integrable.
 private lemma memLp_sq_increment_uniformMesh (hB : IsPreBrownianReal B P) (T : ℝ≥0) (n k : ℕ) :
     MemLp (fun ω ↦ (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2) 2 P :=
   (hB.hasLaw_increment_uniformMesh T n k).memLp_comp (memLp_sq_gaussianReal _)
 
-private lemma integral_sq_increment_uniformMesh (hB : IsPreBrownianReal B P) (T : ℝ≥0)
-    (n k : ℕ) :
+/-- **Second moment of an increment along a uniform mesh.** Let $B$ be a pre-Brownian motion on a
+probability space (a real process indexed by the times $t \ge 0$ whose finite-dimensional laws are
+those of Brownian motion, as for every Brownian motion), $T \ge 0$ a real number and $n$, $k$
+natural numbers. Then
+
+$$\mathbb E\big[\big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\big] = \frac{T}{n},$$
+
+where $T/0 = 0$.
+
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
+revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Y_j] = 1$ for
+$Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the case $T = 1$; derived here: the statement for
+every $T \ge 0$. -/
+theorem IsPreBrownianReal.integral_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
+    (T : ℝ≥0) (n k : ℕ) :
     ∫ ω, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 ∂P = (T : ℝ) / n := by
   have h := (hB.hasLaw_increment_uniformMesh T n k).integral_comp
     (f := fun x : ℝ ↦ x ^ 2) (by fun_prop)
   rw [integral_sq_gaussianReal] at h
   simpa [Function.comp_def] using h
 
-private lemma variance_sq_increment_uniformMesh (hB : IsPreBrownianReal B P) (T : ℝ≥0)
-    (n k : ℕ) :
+/-- **Variance of a squared increment along a uniform mesh.** Let $B$ be a pre-Brownian motion on a
+probability space (a real process indexed by the times $t \ge 0$ whose finite-dimensional laws are
+those of Brownian motion, as for every Brownian motion), $T \ge 0$ a real number and $n$, $k$
+natural numbers. Then
+
+$$\operatorname{Var}\big[\big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\big] = 2\Big(\frac{T}{n}\Big)^2,$$
+
+where $T/0 = 0$.
+
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
+revised 15 February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Y_j] = 2$ for
+$Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the case $T = 1$; derived here: the statement for
+every $T \ge 0$. -/
+theorem IsPreBrownianReal.variance_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
+    (T : ℝ≥0) (n k : ℕ) :
     Var[fun ω ↦ (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] = 2 * ((T : ℝ) / n) ^ 2 := by
   have hl := hB.hasLaw_increment_uniformMesh T n k
   have h := variance_map (X := fun x : ℝ ↦ x ^ 2) (by fun_prop) hl.aemeasurable
@@ -198,7 +228,7 @@ theorem IsPreBrownianReal.integral_sum_sq_increment_uniformMesh (hB : IsPreBrown
   have : IsProbabilityMeasure P := hB.isGaussianProcess.isProbabilityMeasure
   rw [integral_finsetSum _ fun k _ ↦
     (memLp_sq_increment_uniformMesh hB T n k).integrable one_le_two]
-  simp_rw [integral_sq_increment_uniformMesh hB T n]
+  simp_rw [hB.integral_sq_increment_uniformMesh T n]
   rw [sum_const, card_range, nsmul_eq_mul]
   field_simp
 
@@ -227,7 +257,7 @@ theorem IsPreBrownianReal.variance_sum_sq_increment_uniformMesh (hB : IsPreBrown
     (fun _ ↦ by fun_prop)
   rw [hfun, IndepFun.variance_sum (fun k _ ↦ memLp_sq_increment_uniformMesh hB T n k)
     (fun i _ j _ hij ↦ hind.indepFun hij)]
-  simp_rw [variance_sq_increment_uniformMesh hB T n]
+  simp_rw [hB.variance_sq_increment_uniformMesh T n]
   rw [sum_const, card_range, nsmul_eq_mul]
   rcases eq_or_ne n 0 with rfl | hn
   · simp
@@ -238,8 +268,8 @@ pre-Brownian motion on a probability space (a real process indexed by the times 
 finite-dimensional laws are those of Brownian motion, as for every Brownian motion), $T \ge 0$ a
 real number and $n \ge 1$ a natural number. Then
 
-$$\mathbb E\Big[\Big(\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2 - T\Big)^2\Big] =
-\frac{2T^2}{n}.$$
+$$\mathbb E\Big[\Big(\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2 - T\Big)^2\Big]
+= \frac{2T^2}{n}.$$
 
 Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
 revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Q_n] = 1$ and
@@ -289,7 +319,9 @@ Let $B$ be a pre-Brownian motion on a probability space (a real process indexed 
 $t \ge 0$ whose finite-dimensional laws are those of Brownian motion, as for every Brownian motion),
 $T \ge 0$ a real number and $n \ge 1$ a natural number, and write $h = T/n$ and
 $Q_n = \sum_{k < n} (B_{(k + 1)h} - B_{kh})^2$. Then the increments $B_{(k + 1)h} - B_{kh}$, for
-$k \in \mathbb N$, are independent, each with law $N(0, h)$, and
+$k \in \mathbb N$, are independent, each with law $N(0, h)$, so that
+$\mathbb E[(B_{(k + 1)h} - B_{kh})^2] = h$ and
+$\operatorname{Var}[(B_{(k + 1)h} - B_{kh})^2] = 2h^2$, and
 
 $$\mathbb E[Q_n] = T, \qquad \operatorname{Var}[Q_n] = \mathbb E\big[(Q_n - T)^2\big] =
 \frac{2T^2}{n}, \qquad \|Q_n - T\|_{L^2} = \sqrt{2/n}\, T.$$
@@ -304,6 +336,9 @@ theorem IsPreBrownianReal.moments_sum_sq_increment_uniformMesh (hB : IsPreBrowni
     iIndepFun (fun (k : ℕ) ω ↦ B (T * (k + 1) / n) ω - B (T * k / n) ω) P ∧
       (∀ k : ℕ, HasLaw (fun ω ↦ B (T * (k + 1) / n) ω - B (T * k / n) ω)
         (gaussianReal 0 (T / n)) P) ∧
+      (∀ k : ℕ, ∫ ω, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 ∂P = (T : ℝ) / n) ∧
+      (∀ k : ℕ, Var[fun ω ↦ (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] =
+        2 * ((T : ℝ) / n) ^ 2) ∧
       ∫ ω, ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 ∂P = T ∧
       Var[fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] =
         2 * (T : ℝ) ^ 2 / n ∧
@@ -312,6 +347,7 @@ theorem IsPreBrownianReal.moments_sum_sq_increment_uniformMesh (hB : IsPreBrowni
       eLpNorm (fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 - T) 2 P =
         ENNReal.ofReal (√(2 / n) * T) :=
   ⟨hB.iIndepFun_increment_uniformMesh T n, hB.hasLaw_increment_uniformMesh T n,
+    hB.integral_sq_increment_uniformMesh T n, hB.variance_sq_increment_uniformMesh T n,
     hB.integral_sum_sq_increment_uniformMesh T hn, hB.variance_sum_sq_increment_uniformMesh T n,
     hB.integral_sum_sq_increment_uniformMesh_sub_sq T hn,
     hB.eLpNorm_sum_sq_increment_uniformMesh_sub T hn⟩

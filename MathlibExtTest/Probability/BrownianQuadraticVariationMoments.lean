@@ -84,7 +84,7 @@ example (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) : ∃ μ : Measure (ℝ≥0 → �
       eLpNorm (fun f : ℝ≥0 → ℝ ↦ ∑ k ∈ range n, (f (T * (k + 1) / n) - f (T * k / n)) ^ 2 - T)
         2 μ = ENNReal.ofReal (√(2 / n) * T) := by
   obtain ⟨μ, hμ⟩ := exists_isPreBrownianReal_eval
-  obtain ⟨-, -, h1, h2, -, h3⟩ := hμ.moments_sum_sq_increment_uniformMesh T hn
+  obtain ⟨-, -, -, -, h1, h2, -, h3⟩ := hμ.moments_sum_sq_increment_uniformMesh T hn
   exact ⟨μ, h1, h2, h3⟩
 
 end MathlibExtTest.Probability.BrownianQuadraticVariationMoments
