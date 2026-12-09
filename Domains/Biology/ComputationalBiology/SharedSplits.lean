@@ -577,11 +577,13 @@ private theorem classesSharing_card (n : ℕ) (a : Fin n)
     (fun H => k ≤ (F ∩ H).card)))
 /-- **Shared splits** (de Jong, McLeod and Steel 2015, Section 3, "Shared Splits"): for a fixed
 split system `S₀` on `n ≥ 3` leaves — a pairwise compatible family of non-trivial sides away
-from `a`, the non-trivial splits of an arbitrary (possibly non-binary) phylogenetic tree `T₀`
-with `i₀ = S₀.card` internal edges — the proportion `πₖ(S₀)` of trees in `UB(n)` sharing at
-least `k` non-trivial splits with `S₀` is at most `1 / (2 ^ k * k !)` for `1 ≤ k ≤ i₀`, and
-`0` for `k > i₀`. The case `k = 1` gives the `1 / 2` bound. The binary case is the instance
-`S₀ = (clusterSet T₀ a).filter (IsNontrivialSplit n)` with `i₀ = n - 3`.
+from `a`, with `i₀ = S₀.card` — the proportion `πₖ(S₀)` of trees in `UB(n)` sharing at least
+`k` non-trivial splits with `S₀` is at most `1 / (2 ^ k * k !)` for `1 ≤ k ≤ i₀`, and `0` for
+`k > i₀`. The case `k = 1` gives the `1 / 2` bound.
+
+Context, not part of the statement: such an `S₀` arises as the non-trivial splits of an
+arbitrary (possibly non-binary) phylogenetic tree `T₀` with `i₀` internal edges; the binary case
+is the instance `S₀ = (clusterSet T₀ a).filter (IsNontrivialSplit n)` with `i₀ = n - 3`.
 
 Sources: arXiv:1508.03774, Section 3, "Shared Splits",
 https://doi.org/10.48550/arXiv.1508.03774; SIAM Journal on Discrete Mathematics 30 (2016)

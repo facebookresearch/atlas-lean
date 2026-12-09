@@ -18,9 +18,11 @@ $$
 \rho_A = \Theta\big(N^{-1/2} e^{-N L(x^*)}\big), \qquad \rho_B = \Theta\big(N^{-1/2} e^{-N(L(x^*) - L(1))}\big).
 $$
 
-   The source (Theorem 4, (43)–(46), with $q$ from Proposition 5, (37)) prints explicit constants: $\Pi_N(x)\sim\Theta_N(x)$ with a factor $e^{-w(q(x)-q(x^*))}$, $\rho_A\sim(R'(x^*)/(2\pi R(0)N))^{1/2}e^{-wq(x^*)}e^{-NL(x^*)}$ and $\rho_B\sim(R'(x^*)R(1)/(2\pi N))^{1/2}e^{-w(q(x^*)-q(1))}e^{-N(L(x^*)-L(1))}$. This page states only the exponential order because those constants are not right as printed: the source's own (31), Theorems 2–3 and $Q(x^*)=\tfrac12\log R(0)-wq(x^*)$ give $e^{+wq(x^*)}$ and $e^{+w(q(x^*)-q(1))}$ (an exact computation from the source's (11) with $a=4$, $b=1$, $c=2$, $d=3$, $w=1$ agrees with the "+" sign), and for $0<w<1$ the $q$ of (37) is not the limit of $N(\ell_{[Nx]}-L(x))$.
-
    Consequently, for large $N$ the coordination scenarios $B \overset{\leftarrow\rightarrow}{\Rightarrow\Rightarrow} A$ and $B \overset{\leftarrow\rightarrow}{\Leftarrow\Leftarrow} A$ are ruled out: both mutants are exponentially disfavoured relative to $1/N$, leaving only $B \overset{\leftarrow\rightarrow}{\Leftarrow\Rightarrow} A$.
+
+## Remarks
+
+In the source, Theorem 4 prints "$\rho_A \sim \left( \frac{R'(x^*)}{2\pi R(0)N} \right)^{\frac{1}{2}} e^{-wq(x^*)} e^{-NL(x^*)}$" as (45) and "$\rho_B \sim \left( \frac{R'(x^*) R(1)}{2\pi N} \right)^{\frac{1}{2}} e^{-w(q(x^*)-q(1))} e^{-N(L(x^*)-L(1))}$" as (46), with $q$ from Proposition 5, (37). As printed, the constants fail: see the Expansion.
 
 ## Depends on
 
@@ -28,7 +30,7 @@ $$
 
 ## Expansion
 
-From the recursion $d_{i+1} = r_i^{-1} d_i$, $\pi_i = \big(\sum_{j<i} \prod_{k \le j} r_k^{-1}\big)/s_N$ with $s_N = 1 + \sum_{j=1}^{N-1} \prod_{k=1}^j r_k^{-1}$, and $\log \prod_{k \le j} r_k^{-1} = N\ell_j$ with $\ell_j \approx L(j/N)$. A refinement of the Riemann-sum approximation shows that $N(\ell_{[Nx]} - L(x))$ is bounded uniformly in $x\in[0,1]$ and $N$ (each $r_k$ differs from $R(k/N)$ by $O(1/N)$, and the Riemann-sum error of the smooth $\log R$ is $O(1/N)$), so $\prod_{k\le[Nx]}r_k^{-1}=\Theta(e^{NL(x)})$. In the coordination case $L$ has an interior maximum at $x^*$ with $L''(x^*) = -R'(x^*)/R(x^*) = -R'(x^*) < 0$, so Laplace's method gives $s_N = \Theta(N^{1/2} e^{N L(x^*)})$, from which $\rho_A = 1/s_N$ and the limits of $\Pi_N$ follow (the partial sums up to $[Nx]$ are $O(N e^{NL(x)})$ when $x<x^*$, exponentially smaller than $s_N$, and the tail beyond $[Nx]$ is exponentially smaller when $x>x^*$); $\rho_B$ follows by the duality $A \leftrightarrow B$, $(a,b,c,d) \mapsto (d,c,b,a)$, $x \mapsto 1 - x$. In the coexistence case $L$ has an interior minimum and the sums are dominated by an endpoint, decided by the sign of $L(1)$.
+- Check (derived, not stated in the source) that the source's (31), Theorems 2–3 and $Q(x^*)=\tfrac12\log R(0)-wq(x^*)$ give the factors $e^{+wq(x^*)}$ and $e^{+w(q(x^*)-q(1))}$ in place of those of (45) and (46), as an exact computation from (11) with $a=4$, $b=1$, $c=2$, $d=3$, $w=1$ confirms, and that for $0\lt w\lt 1$ the $q$ of (37) is not the limit of $N(\ell_{[Nx]}-L(x))$.
 
 ## Sources
 
