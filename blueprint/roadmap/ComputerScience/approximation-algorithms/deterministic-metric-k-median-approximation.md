@@ -4,16 +4,12 @@ For each real $\varepsilon>0$, there is one [finite-alphabet TM2](../../TheoryOf
 
 The algorithm may depend on $\varepsilon$. No algorithm attaining exactly $1+2/\mathrm e$ is asserted.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Exact finite-work-alphabet TM2 and binary output](../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 - Finite rational metrics, feasible sets and their cost, with finite-work-alphabet binary output semantics.
-
-## Proof outline
-
-Separate the approximation construction and derandomization from finite-alphabet machine bounds. Keep fixed epsilon outside the machine quantifier; no uniform dependence on epsilon or attainment of the factor at epsilon zero is asserted.
-
-- Deterministic near-threshold approximation and its implementability in the supplied encodings.
 
 ## Sources
 
