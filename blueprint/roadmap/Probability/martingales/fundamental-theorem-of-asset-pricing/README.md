@@ -13,6 +13,9 @@ The theorem turns an economic condition, no riskless profit, into a probabilisti
   This version needs no decidability assumptions on the index sets; the main statement is derived from it.
 - [Conditional one-period fundamental theorem of asset pricing](conditional-one-period-ftap.md)
 - [Dalang–Morton–Willinger theorem](dalang-morton-willinger-theorem.md)
+- [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-of-bounded-claims.md)
+- [Kreps–Yan separation in $L^\infty$](kreps-yan-separation.md)
+- [Lower-bounded gains from a local martingale (Ansel–Stricker)](ansel-stricker-lower-bounded-gains.md)
 - [The Delbaen–Schachermayer fundamental theorem of asset pricing](delbaen-schachermayer-ftap.md)
 
 ## Sources
