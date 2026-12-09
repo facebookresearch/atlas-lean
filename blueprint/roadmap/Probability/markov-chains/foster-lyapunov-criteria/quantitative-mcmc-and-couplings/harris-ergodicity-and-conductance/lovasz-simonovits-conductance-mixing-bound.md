@@ -21,7 +21,7 @@ $$
 
 ## Expansion
 
-Derived here, not stated in the source: the passage from the source's bound in terms of $H_s = \sup\{|\mu_0 P^t(A) - \pi(A)| : \pi(A) \le s\}$ to the term $M s$, namely $H_s \le M s$ for an $M$-warm start, because $\mu_0 P^t \le M \pi$ for every $t$ by the stationarity of $\pi$, and $\pi(A) \le s \le M s$.
+Derive the bound above from Corollary 1.6 of the source, in its atom-free form, which is stated in terms of $H_s = \sup\{|\mu_0(A) - \pi(A)| : \pi(A) \le s\}$, by bounding $H_s$ and $H_s / s$ for an $M$-warm $\mu_0$.
 
 ## Sources
 
