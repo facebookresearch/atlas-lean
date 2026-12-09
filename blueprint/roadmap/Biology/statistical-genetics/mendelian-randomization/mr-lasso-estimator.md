@@ -6,13 +6,13 @@ $$\sum_{j=1}^{J} \sigma_{Yj}^{-2} \bigl(\hat\beta_{Yj} - \theta_{0j} - \theta \h
 
 over $(\theta, \theta_{01}, \dots, \theta_{0J})$ for a tuning parameter $\lambda > 0$. The causal estimate is the IVW estimate computed on the variants with $\hat\theta_{0j} = 0$. The paper increases $\lambda$ step by step and stops one step before the retained variants show more heterogeneity of their ratio estimates than expected by chance.
 
-## Depends on
-
-- [Inverse-variance-weighted estimator](ivw.md)
-
 ## Expansion
 
 Without the penalty the model has $J + 1$ parameters for $J$ observations and is not identified; the $\ell_1$ penalty sets most intercepts exactly to zero, so valid instruments (zero direct effect) are kept and outlying, likely pleiotropic variants receive nonzero intercepts and are dropped. The method is consistent under the IVW assumptions for the retained set.
+
+Statement prerequisites:
+
+- [Inverse-variance-weighted estimator](ivw.md)
 
 ## Sources
 
