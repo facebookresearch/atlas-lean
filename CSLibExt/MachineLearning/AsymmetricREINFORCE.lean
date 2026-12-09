@@ -71,14 +71,15 @@ variable {Y : Type*} [Fintype Y]
 noncomputable def expectedReward (r : Y → ℝ) (π : StdSimplex ℝ Y) : ℝ :=
   ∑ y, π.weights y * r y
 
-/-- **Expected objective of asymmetric REINFORCE.** Let `Y` be a finite set, let `r : Y → ℝ` be a
-reward, let the behavior policy `μ` be a probability distribution on `Y` and let `V ∈ ℝ` be a
-baseline. For a policy `π` with `π(y) > 0` for every `y ∈ Y`, the expected objective of
-asymmetric REINFORCE is `J(π) = 𝔼_{y ∼ μ}[log π(y) (r(y) - V)]`.
+/-- **Expected objective of asymmetric REINFORCE.** Let `Y` be a finite set, let
+$r : Y \to \mathbb{R}$ be a reward, let the behavior policy `μ` be a probability distribution on `Y`
+and let $V \in \mathbb{R}$ be a baseline. For a policy `π` with $\pi(y) > 0$ for every $y \in Y$,
+the expected objective of asymmetric REINFORCE is
+$J(\pi) = \mathbb{E}_{y \sim \mu}[\log \pi(y) (r(y) - V)]$.
 
-The expectation is the finite sum `∑ y, μ(y) (log π(y) (r(y) - V))`. A policy positive on `Y` is
-an element of the subtype `{π : StdSimplex ℝ Y // ∀ y, 0 < π.weights y}`, where the logarithm is
-defined. The source's Definition 4.1 takes no finite set; its tabular analysis (Theorem 4.2)
+The expectation is the finite sum $\sum_{y} \mu(y) (\log \pi(y) (r(y) - V))$. A policy positive on
+`Y` is an element of the subtype `{π : StdSimplex ℝ Y // ∀ y, 0 < π.weights y}`, where the logarithm
+is defined. The source's Definition 4.1 takes no finite set; its tabular analysis (Theorem 4.2)
 takes a finite set `Y`.
 
 Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
@@ -88,14 +89,16 @@ noncomputable def objective (μ : StdSimplex ℝ Y) (r : Y → ℝ) (V : ℝ)
     (π : {π : StdSimplex ℝ Y // ∀ y, 0 < π.weights y}) : ℝ :=
   ∑ y, μ.weights y * (Real.log (π.1.weights y) * (r y - V))
 
-/-- **Positive differentiable family of policies.** A family of policies `π_θ` on `Y` with
-parameters `θ` in an open subset `domain` of `ℝ^d`, with `π_θ(y) > 0` and `θ ↦ log π_θ(y)`
-differentiable at every `θ ∈ domain`, for every `y ∈ Y`.
+/-- **Positive differentiable family of policies.** Let `Y` be a response set and `d` a natural
+number. The family consists of an open set $U \subseteq \mathbb{R}^d$ and a finitely supported
+probability distribution $\pi_\theta$ on `Y` for every $\theta \in \mathbb{R}^d$. For every
+$\theta \in U$ and $y \in Y$, $\pi_\theta(y) > 0$ and $\theta' \mapsto \log \pi_{\theta'}(y)$ is
+differentiable at `θ`.
 
-Source: C. Arnal et al., *Asymmetric REINFORCE*, NeurIPS 2025, Definition 4.1 (p. 4), which takes
-a trainable policy `π` and the gradient `∇ log π(y)`. The open set of parameters in `ℝ^d`, the
-positivity of `π_θ` and the differentiability of `θ ↦ log π_θ(y)` are added, so that the gradient
-is defined. -/
+Source: C. Arnal et al., *Asymmetric REINFORCE*, NeurIPS 2025, Definition 4.1 (p. 4), which takes a
+trainable policy `π` and the gradient $\nabla \log \pi(y)$. The open set of parameters in
+$\mathbb{R}^d$, the positivity of $\pi_\theta$ and the differentiability of
+$\theta \mapsto \log \pi_\theta(y)$ are added, so that the gradient is defined. -/
 structure PositivePolicyFamily (Y : Type*) (d : ℕ) where
   /-- The open set of parameters. -/
   domain : Set (EuclideanSpace ℝ (Fin d))
@@ -108,18 +111,18 @@ structure PositivePolicyFamily (Y : Type*) (d : ℕ) where
 
 variable {d : ℕ}
 
-/-- **Expected asymmetric REINFORCE.** Let `Y` be a finite set, let `r : Y → ℝ` be a reward, let
-the behavior policy `μ` be a probability distribution on `Y` and let `V ∈ ℝ` be a baseline. For a
-policy `π_θ` with parameters `θ` in an open subset of `ℝ^d`, with `π_θ(y) > 0` and
-`θ ↦ log π_θ(y)` differentiable for every `y ∈ Y`, the expected asymmetric REINFORCE (expected
-AsymRE) is a gradient ascent in the direction
-`𝔼_{y ∼ μ}[∇_θ log π_θ(y) (r(y) - V)] = ∑_{y ∈ Y} μ(y) (r(y) - V) ∇_θ log π_θ(y)`.
+/-- **Expected asymmetric REINFORCE.** Let `Y` be a finite set, let $r : Y \to \mathbb{R}$ be a
+reward, let the behavior policy `μ` be a probability distribution on `Y` and let $V \in \mathbb{R}$
+be a baseline. For a policy $\pi_\theta$ with parameters `θ` in an open subset of $\mathbb{R}^d$,
+with $\pi_\theta(y) > 0$ and $\theta \mapsto \log \pi_\theta(y)$ differentiable for every $y \in Y$,
+the expected asymmetric REINFORCE direction at `θ` is
+$\mathbb{E}_{y \sim \mu}[\nabla_\theta \log \pi_\theta(y) (r(y) - V)]
+= \sum_{y \in Y} \mu(y) (r(y) - V) \nabla_\theta \log \pi_\theta(y)$.
 
-The family `π_θ` is a `PositivePolicyFamily Y d` and the parameter `θ` a point of its open
-domain, where the gradient is defined. The expected objective of expected AsymRE,
-`J(π) = 𝔼_{y ∼ μ}[log π(y) (r(y) - V)]` for a policy `π` positive on `Y`, is `objective`, and
-the direction is the gradient of `θ ↦ J(π_θ)` at `θ` (`hasGradientAt_objective`). The source's
-Definition 4.1 takes no finite set; its tabular analysis (Theorem 4.2) takes a finite set `Y`.
+The family $\pi_\theta$ is a `PositivePolicyFamily Y d` and the parameter `θ` a point of its open
+domain, where the gradient is defined. See `objective` for the expected objective and
+`hasGradientAt_objective` for its gradient on this domain. The source's Definition 4.1 takes no
+finite set; its tabular analysis (Theorem 4.2) takes a finite set `Y`.
 
 Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
 REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
@@ -135,13 +138,13 @@ theorem objective_policy (μ : StdSimplex ℝ Y) (r : Y → ℝ) (V : ℝ)
       ∑ y, μ.weights y * (Real.log ((p.policy θ).weights y) * (r y - V)) :=
   rfl
 
-/-- **The expected AsymRE direction is the gradient of the expected objective.** Let `Y` be a
-finite set, let `r : Y → ℝ` be a reward, let the behavior policy `μ` be a probability distribution
-on `Y`, let `V ∈ ℝ` be a baseline, and let `π_θ` be a family of policies with parameters `θ` in an
-open subset of `ℝ^d`, with `π_θ(y) > 0` and `θ ↦ log π_θ(y)` differentiable for every `y ∈ Y`.
-At every parameter `θ`, the expected AsymRE direction
-`∑_{y ∈ Y} μ(y) (r(y) - V) ∇_θ log π_θ(y)` is the gradient at `θ` of
-`θ' ↦ ∑_{y ∈ Y} μ(y) log π_θ'(y) (r(y) - V)`.
+/-- **The expected AsymRE direction is the gradient of the expected objective.** Let `Y` be a finite
+set, let $r : Y \to \mathbb{R}$ be a reward, let the behavior policy `μ` be a probability
+distribution on `Y`, let $V \in \mathbb{R}$ be a baseline, and let $\pi_\theta$ be a family of
+policies with parameters `θ` in an open subset of $\mathbb{R}^d$, with $\pi_\theta(y) > 0$ and
+$\theta \mapsto \log \pi_\theta(y)$ differentiable for every $y \in Y$. At every parameter `θ`, the
+expected AsymRE direction $\sum_{y \in Y} \mu(y) (r(y) - V) \nabla_\theta \log \pi_\theta(y)$ is the
+gradient at `θ` of $\theta' \mapsto \sum_{y \in Y} \mu(y) \log \pi_{\theta'}(y) (r(y) - V)$.
 
 The family is a `PositivePolicyFamily Y d`, and `objective_policy` identifies the sum with
 `objective` on the open set.
@@ -177,15 +180,16 @@ theorem sum_weight_mul_sub (μ : StdSimplex ℝ Y) (r : Y → ℝ) (V : ℝ) :
   simp only [mul_sub, sum_sub_distrib, ← sum_mul, StdSimplex.total_of_fintype, one_mul,
     expectedReward]
 
-/-- **The threshold of the limit-policy operator.** Let `Y` be a finite set, let `r : Y → ℝ` be a
-reward, let `μ` be a probability distribution on `Y` and let `V` be a real number with
-`V < V^μ = 𝔼_{y ∼ μ}[r(y)]`. Then there is exactly one real number `τ` with
-`∑_{y ∈ Y} (μ(y)(r(y) - V) - τ)⁺ = V^μ - V`, where `x⁺ = max(x, 0)`.
+/-- **The threshold of the limit-policy operator.** Let `Y` be a finite set, let
+$r : Y \to \mathbb{R}$ be a reward, let `μ` be a probability distribution on `Y` and let `V` be a
+real number with $V < V^\mu = \mathbb{E}_{y \sim \mu}[r(y)]$. Then there is exactly one real number
+`τ` with $\sum_{y \in Y} (\mu(y)(r(y) - V) - \tau)^+ = V^\mu - V$, where $x^+ = \max(x, 0)$.
 
-The hypothesis `hV` is the source's case `V < V^μ`.
+Theorem 4.2 assumes that `μ` has full support on `Y`. The threshold characterization proved here
+also allows zero weights.
 
 Source: C. Arnal et al., *Asymmetric REINFORCE*, NeurIPS 2025, Theorem 4.2 (p. 5), where
-`τ_{μ,V}` "is uniquely characterized by the constraint"; their proof shows it (Appendix A.1,
+$\tau_{\mu,V}$ "is uniquely characterized by the constraint"; their proof shows it (Appendix A.1,
 p. 19). -/
 theorem existsUnique_threshold (μ : StdSimplex ℝ Y) (r : Y → ℝ) {V : ℝ}
     (hV : V < expectedReward r μ) :
@@ -254,17 +258,20 @@ theorem eq_threshold (μ : StdSimplex ℝ Y) (r : Y → ℝ) {V : ℝ} (hV : V <
     τ = threshold μ r V hV :=
   (existsUnique_threshold μ r hV).unique hτ (sum_max_sub_threshold μ r hV)
 
-/-- **Limit-policy operator of asymmetric REINFORCE.** Let `Y` be a finite set, let `r : Y → ℝ`
-be a reward and let `V ∈ ℝ` be a baseline. For a policy `μ`, a probability distribution on `Y`,
-with expected reward `V^μ = 𝔼_{y ∼ μ}[r(y)] > V`, let `τ_{μ,V}` be the real number uniquely
-characterized by `∑_{y ∈ Y} (μ(y)(r(y) - V) - τ_{μ,V})⁺ = V^μ - V`, where `x⁺ = max(x, 0)`. The
-operator `T_V` maps `μ` to the policy
-`(T_V μ)(y) = (μ(y)(r(y) - V) - τ_{μ,V})⁺ / (V^μ - V)` for `y ∈ Y`.
+/-- **Limit-policy operator of asymmetric REINFORCE.** Let `Y` be a finite set, let
+$r : Y \to \mathbb{R}$ be a reward and let $V \in \mathbb{R}$ be a baseline. For a policy `μ`, a
+probability distribution on `Y`, with expected reward $V^\mu = \mathbb{E}_{y \sim \mu}[r(y)] > V$,
+let $\tau_{\mu,V}$ be the real number uniquely characterized by
+$\sum_{y \in Y} (\mu(y)(r(y) - V) - \tau_{\mu,V})^+ = V^\mu - V$, where $x^+ = \max(x, 0)$. The
+operator $T_V$ maps `μ` to the policy
+$(T_V \mu)(y) = (\mu(y)(r(y) - V) - \tau_{\mu,V})^+ / (V^\mu - V)$ for $y \in Y$.
 
-The expected reward is `expectedReward`, the number `τ_{μ,V}` is `threshold`, whose existence
-and uniqueness is `existsUnique_threshold`, and the weights of `T_V μ` sum to `1` by its defining
-equation. The hypothesis `hV` is the source's case `V < V^μ`; it makes `V^μ - V` positive, so
-that the weights are defined, nonnegative and sum to `1`.
+The expected reward is `expectedReward`, the number $\tau_{\mu,V}$ is `threshold`, whose existence
+and uniqueness is `existsUnique_threshold`, and the weights of $T_V \mu$ sum to $1$ by its defining
+equation. The hypothesis `hV` is the source's case $V < V^\mu$; it makes $V^\mu - V$ positive, so
+that the weights are defined, nonnegative and sum to $1$. Theorem 4.2 gives this formula for a
+full-support behavior policy. This definition also allows zero weights; it does not assert
+convergence of any iterates.
 
 Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
 REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
