@@ -19,8 +19,14 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 `positionalInformation_eq_densityIntegral`
 identifies finite mutual information with the nested density integral and proves its
-nonnegativity under the stated measure identities and integrability hypotheses. Its scalar
-Gaussian consequence gives positive positional error and the local entropy integral formula.
+nonnegativity under the stated measure identities and integrability hypotheses. Separately,
+for `k = 1`, a uniform prior and a scalar Gaussian channel with a smooth strictly monotone
+mean profile, measurable positive noise, a nonzero derivative and log-integrability, the
+positional error is positive on `[0, L]`, the local Gaussian error entropy is integrable there,
+and `gaussianApproximation L mean noise` equals
+$\log_2 L - \frac{1}{L} \int_0^L \log_2\bigl(\sqrt{2 \pi e}\, \sigma_x(x)\bigr)\, dx$,
+where `$\sigma_x(x)$` is `noise x / |deriv mean x|`. This approximation is not identified
+with the exact mutual information.
 
 ## Main results
 
