@@ -160,11 +160,9 @@ probability), 1 as usual, and 0.5 for one it leaves for later, as Tau Ceti's
 roadmaps already cover it. A weight belongs to a subject (`Combinatorics`), a
 field (`NumberTheory/zeta-l-functions`) or a subfield at any depth
 (`Geometry/differential-geometry/differentiable-manifolds`) of
-`scripts/taxonomy.json`, or to another folder under `blueprint/roadmap/`, such
-as a topic (`Geometry/metric-geometry/hyperbolic-geometry/mostow-rigidity-theorem`),
-named as its folder under `blueprint/roadmap/`, which starts the node ids of the
-tasks under it; the weight of the deepest folder that has one overrides those
-above it, and `default` gives the others theirs.
+`scripts/taxonomy.json`, named as its folder under `blueprint/roadmap/`, which
+starts the node ids of the tasks under it; the weight of the deepest folder
+that has one overrides those above it, and `default` gives the others theirs.
 The allocation chooses the work category first. Within formalization,
 `next_task.py` lists the statements to write first, then the proofs; within
 each phase, free tasks of higher weight come first, with ties in
