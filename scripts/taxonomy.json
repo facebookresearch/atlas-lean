@@ -26221,6 +26221,7 @@
   "WantedExt/Biology/PoissonCusumWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PoissonMutationSelectionWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
+  "WantedExt/Biology/PoissonNetworkSIRWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Poisson network SIR model"},
   "WantedExt/Biology/PoissonSnapshotWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/PoissonSpikeCountEncodingWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/PoissonTypeDegreeDistributionsWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},

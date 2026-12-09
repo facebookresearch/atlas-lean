@@ -194832,6 +194832,7 @@
 "WantedExt.Biology.PoissonMutationSelectionWanted.generation": "af5105f801ad93c9",
 "WantedExt.Biology.PoissonMutationSelectionWanted.poisson_mutation_selection_equilibrium": "45fae89a32798581",
 "WantedExt.Biology.PoissonMutationSelectionWanted.select": "396df7ce6861539c",
+"WantedExt.Biology.PoissonNetworkSIRWanted.poisson_network_reparametrization": "f6123f9379c48820",
 "WantedExt.Biology.PoissonSnapshotWanted.HasRegularBoundary": "3205e6d697b3bd35",
 "WantedExt.Biology.PoissonSnapshotWanted.IsDiffusion": "4b8813198087d0b8",
 "WantedExt.Biology.PoissonSnapshotWanted.IsDirichletIntensity": "af12e4dcf01e0da3",

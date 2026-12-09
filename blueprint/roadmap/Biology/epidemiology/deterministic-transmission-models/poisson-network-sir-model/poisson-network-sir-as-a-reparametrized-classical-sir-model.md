@@ -16,13 +16,13 @@ $$\dot I = -\dot S - c\Big(1 - \frac{\mathcal R_0}{\mu}\Big)I,$$
 
 so the two models differ only through the recovery term, by the factor $1 - \mathcal R_0/\mu$, which tends to $1$ as the mean degree grows: the classical SIR model is the dense-network limit, and the mean degree $\mu$ is one extra parameter capturing contact heterogeneity.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 In the classical model $\dot I = -\dot S - cI$ and $\dot S = -bSI$; integrating $\dot S/S = -b I$ and eliminating $I$ with the conservation law yields the closed $S$ equation with the $\log S$ term. For the Poisson network the exact pairwise closure leads to the same closed form with $(\tilde\beta, \tilde\gamma, \rho)$, where the effective "recovery" $\tilde\gamma = \beta + \gamma$ in the $S$ equation includes edges lost when a partner transmits. The infected compartment however still recovers at rate $\gamma = \tilde\gamma - \tilde\beta/\mu = c(1 - \mathcal R_0/\mu)$, which gives the corrected infection curve. Matching coefficients of the two closed $S$ equations proves the "iff".
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
