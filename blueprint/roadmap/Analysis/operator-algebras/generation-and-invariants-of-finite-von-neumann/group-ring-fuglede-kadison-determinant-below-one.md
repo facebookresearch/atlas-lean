@@ -14,7 +14,7 @@ Elek and Szabó (2005) proved that "the Determinant Conjecture holds for sofic g
 
 ## Expansion
 
-Prove the companion transfer separately: scalar extension must be a rational group-ring unit, not only an invertible Hilbert operator. Then verify the precise unnormalized trace inequality.
+- Add pages, each with its source (the OpenAI preprint cited below), for: an $n\times n$ matrix over $\mathbb Z[G]$ whose scalar extension to $\mathbb Q[G]$ is a unit; the bound $0<\exp(\tfrac12\operatorname{Re}\sum_i\langle e_i,\log(T^*T)e_i\rangle)<1$ for its left-regular operator.
 
 ## Sources
 

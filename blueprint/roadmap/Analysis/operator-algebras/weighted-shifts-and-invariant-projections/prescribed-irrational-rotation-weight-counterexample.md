@@ -14,7 +14,7 @@ Haagerup and Schultz (2009) proved that "if T has a Brown measure which is not c
 
 ## Expansion
 
-Verify the sign of the orbit action against the direction of the shift, then separate the infinite logarithmic integral, determinant and operator norm-power estimates from the projection argument. Do not infer the latter merely from the point spectrum or the determinant.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the continuous weight $f$ vanishing only at $0$ with $\int-\log f=+\infty$; the vanishing spectral radius and zero regularized determinant of $T=U\pi(f)$; the triviality of every projection $p\in M$ with $(1-p)Tp=0$.
 
 ## Sources
 
