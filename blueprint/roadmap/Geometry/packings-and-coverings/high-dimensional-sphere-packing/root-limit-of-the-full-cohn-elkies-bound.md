@@ -1,6 +1,8 @@
-# Root limit of the full Cohn–Elkies bound
+# Root limit of the full Cohn–Elkies bound, as a statement
 
-As the integer dimension $d$ tends to infinity, the positive-dimensional real roots satisfy $B_d^{1/d}\to\sqrt{e/(2\pi)}$. Equivalently, for some real sequence $e_d\to0$, eventually $B_d=(\sqrt{e/(2\pi)}+e_d)^d$.
+This is the statement that, as the integer dimension $d$ tends to infinity, the positive-dimensional real roots satisfy $B_d^{1/d}\to\sqrt{e/(2\pi)}$; equivalently, for some real sequence $e_d\to0$, eventually $B_d=(\sqrt{e/(2\pi)}+e_d)^d$. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1, as Theorem 1.1 (p. 2; version of 6 August 2026). The source is a preprint; no published version is listed.
+
+Afkhami-Jeddi, Cohn, Hartman, de Laat and Tajdini write that their numerical study of this linear program "indicates an exponential improvement for sphere packing density bounds in high dimensions" (*Journal of High Energy Physics*, 2020, abstract). Cohn and Zhao state that "the current best upper bound in all sufficiently high dimensions is due to Kabatiansky and Levenshtein in 1978" (*Duke Mathematical Journal*, 2014, abstract).
 
 ## Depends on
 
@@ -8,14 +10,11 @@ As the integer dimension $d$ tends to infinity, the positive-dimensional real ro
 
 ## Proof depends on
 
-- [Asymptotic infimum of rooted Cohn–Elkies quotients](asymptotic-quotient-root.md)
-
-## Expansion
-
-Combine the rooted quotient limit with the unit-ball volume asymptotic (Stirling) and justify commuting positive roots with the infimum. Raise the eventual positive roots back to the dimension power to obtain the error form.
+- [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](asymptotic-quotient-root.md)
 
 ## Sources
 
-- [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 1](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)
-- [Pinned source: `exact_limit`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L145-L150)
-- [Pinned source: `sharpFullCohnElkiesManuscriptConclusions`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L179-L180)
+- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 1, "Exponential Growth Rate of the Cohn–Elkies Sphere Packing Linear Program" (version of 6 August 2026; a preprint): Theorem 1.1, p. 2.
+- N. Afkhami-Jeddi, H. Cohn, T. Hartman, D. de Laat and A. Tajdini, ["High-dimensional sphere packing and the modular bootstrap"](https://arxiv.org/abs/2006.02560), *Journal of High Energy Physics* 2020, no. 12, 66: abstract, read 9 December 2026.
+- H. Cohn and Y. Zhao, ["Sphere packing bounds via spherical codes"](https://arxiv.org/abs/1212.5966), *Duke Mathematical Journal* 163 (2014), 1965–2002: abstract, read 9 December 2026.
+- [Claimed statement: `PackingBounds.FullMain.exact_limit`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L145-L151)
