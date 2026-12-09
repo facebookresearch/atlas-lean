@@ -28523,6 +28523,7 @@
   "WantedExt/ComputerScience/MarkovLogicNetworkWanted": {"to": "ComputerScience/machine-learning/markov-properties-and-structure-learning", "title": "Statistical relational learning and lifted inference", "folder": "statistical-relational-learning-and-lifted-inference"},
   "WantedExt/ComputerScience/MatroidIntersectionPSystemWanted": {"to": "ComputerScience/greedy-algorithms-and-matroids", "title": "Matroid Union and p-Systems"},
   "WantedExt/ComputerScience/MaxTwoSatSemidefiniteRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
+  "WantedExt/ComputerScience/MaximalMunchLexingWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Lexing and parsing"},
   "WantedExt/ComputerScience/MaximumAdjacencyOrderingWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Deterministic Global Minimum Cuts"},
   "WantedExt/ComputerScience/MeanFieldRepresentationWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Two-layer neural networks and Barron space"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},

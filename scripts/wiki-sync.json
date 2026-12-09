@@ -44800,6 +44800,7 @@
 "Cslib.Language.LeftDerivation.mem_language": "6c5fe5eb7cb2367c",
 "Cslib.Language.Lexing.IsMaximalMunchToken": "a1f91112fb5c01e5",
 "Cslib.Language.Lexing.IsMaximalMunchTokenization": "8f2eeefa03368c25",
+"Cslib.Language.Lexing.MaximalMunch.tokenization_unique": "2ac4d55052e96de6",
 "Cslib.Language.Lexing.isMaximalMunchToken_iff": "e7884b86d8568e3c",
 "Cslib.Language.Lexing.isMaximalMunchTokenization_cons_iff": "df66367c4c13effb",
 "Cslib.Language.Lexing.isMaximalMunchTokenization_nil_iff": "b9941fbc9d02f36e",
