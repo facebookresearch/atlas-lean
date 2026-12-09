@@ -153,6 +153,14 @@
 - [Predictor](predictor.md)
 - [PRS-CSx: coupled continuous shrinkage prior for cross-population polygenic prediction](prs-csx-coupled-continuous-shrinkage-prior.md)
 - [Sampling law of marginal effect estimates in a linkage-disequilibrium region](sampling-law-of-regional-marginal-effect-estimates.md)
+- [Squared Loss](squared-loss.md)
+- [Update](update.md)
+- [Iterate](iterate.md)
+- [Block Gram](block-gram.md)
+- [Reference Gram](reference-gram.md)
+- [Select Parameters](select-parameters.md)
+- [Selected Fit](selected-fit.md)
+- [Transfer Learning Update](transfer-learning-update.md)
 - [Transfer-learning update of a polygenic score](transfer-learning-polygenic-score-update.md)
 - [Haplotype phasing and imputation](haplotype-phasing-and-imputation/README.md)
 - [Heritability-model-informed effect-size priors for polygenic prediction](heritability-model-informed-effect-size-priors-for-polygenic-prediction.md)
@@ -173,7 +181,7 @@
 
 ## Absolute risk under proportional hazards with competing mortality
 
-- [Absolute risk under proportional hazards with competing mortality](absolute-risk.md)
+- [Absolute-risk integral under proportional hazards with competing mortality](absolute-risk.md)
 - [Forward-horizon absolute risk as a set integral](absolute-risk-eq-integral-ioc.md)
 - [Conservation of disease, death and event-free mass](absolute-risk-add-death-add-survival.md)
 - [Range of absolute risk](absolute-risk-mem-ico.md)

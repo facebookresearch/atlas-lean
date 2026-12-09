@@ -202,29 +202,27 @@ theorem epsilon_ne_one : epsilon p ≠ 1 := by
 
 /-! ### Divisibility in the tilt and `‖ζ_{p²} - 1‖ ^ (p (p - 1)) ≥ ‖p‖` -/
 
+/-- For a prime `p`, an element `x` of the tilt of `𝓞_ℂ_[p]` and `n : ℕ`, the norms in `ℂ_[p]`
+satisfy `‖x.untiltRoot n‖ ^ p ^ n = ‖x♯‖`. -/
+private theorem norm_untiltRoot_pow (x : PreTilt 𝓞_ℂ_[p] p) (n : ℕ) :
+    ‖((x.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p ^ n = ‖((x.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ := by
+  have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖) (PreTilt.untiltRoot_pow x n)
+  simpa [norm_pow] using h
+
 /-- If `‖c♯‖ ≤ ‖a♯‖` and `a♯ ≠ 0`, then `a` divides `c` in the tilt of `𝓞_ℂ_[p]`. -/
 private theorem dvd_of_norm_le (a c : PreTilt 𝓞_ℂ_[p] p)
     (ha : ((a.untilt : 𝓞_ℂ_[p]) : ℂ_[p]) ≠ 0)
     (hle : ‖((c.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ ≤ ‖((a.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖) : a ∣ c := by
-  have han : ∀ n, ‖((a.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p ^ n =
-      ‖((a.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ := fun n => by
-    have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖) (PreTilt.untiltRoot_pow a n)
-    simpa [norm_pow] using h
-  have hcn : ∀ n, ‖((c.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p ^ n =
-      ‖((c.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ := fun n => by
-    have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖) (PreTilt.untiltRoot_pow c n)
-    simpa [norm_pow] using h
   have hne : ∀ n, ((a.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p]) ≠ 0 := fun n h0 => by
-    have := han n
-    rw [h0, norm_zero, zero_pow (pow_ne_zero _ hp.out.ne_zero)] at this
-    exact ha (norm_eq_zero.mp this.symm)
+    have hpow := norm_untiltRoot_pow p a n
+    rw [h0, norm_zero, zero_pow (pow_ne_zero _ hp.out.ne_zero)] at hpow
+    exact ha (norm_eq_zero.mp hpow.symm)
   have hle' : ∀ n, ‖((c.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ≤
       ‖((a.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ :=
     fun n => by
-      refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _)
-        (pow_ne_zero n hp.out.ne_zero)).mp ?_
-      rw [hcn, han]
-      exact hle
+      apply (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _)
+        (pow_ne_zero n hp.out.ne_zero)).mp
+      simpa only [norm_untiltRoot_pow] using hle
   let e : ℕ → 𝓞_ℂ_[p] := fun n => ⟨((c.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p]) /
       ((a.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p]),
     (mem_iff_norm_le_one p _).mpr (by
@@ -353,7 +351,7 @@ private theorem norm_untilt_pow_ge :
     · exact h
     · linarith
   have hy : ‖((y.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ = ‖((y.untiltRoot 1 : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p := by
-    rw [← PreTilt.untiltRoot_pow y 1, pow_one]; push_cast; rw [norm_pow]
+    rw [← norm_untiltRoot_pow p y 1, pow_one]
   rw [map_pow]
   push_cast
   rw [norm_pow, hy, ← pow_mul]

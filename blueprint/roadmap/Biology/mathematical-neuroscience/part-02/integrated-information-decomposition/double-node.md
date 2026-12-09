@@ -1,3 +1,3 @@
 # Double Node
 
-Source and target antichains, with the existing componentwise product lattice order.
+Source and target antichains, with the componentwise product lattice order.

@@ -36,7 +36,15 @@ Both are group homomorphisms, do not depend on the uniformizer, and contain `G_{
 kernel, with no further hypothesis. Their kernel is exactly `G_{n+1}` when `ϖ` generates `B` as an
 algebra over a ring `A` fixed by `G_0` (Fontaine–Ouyang, Proposition 1.62 and its proof: after
 replacing `G` by `G_0` the extension is totally ramified and `ϖ` generates `𝒪_L` over `𝒪_{L_0}`).
-That generator is a hypothesis here; deducing it from total ramification is not covered. For
+That generator is a hypothesis here.
+`Ideal.adjoin_uniformizer_eq_top_of_isInvariant_ramificationGroup_zero`
+(`MathlibExt.RingTheory.DiscreteValuationRing.InertiaAdjoinUniformizer`) derives it for finite
+`G` and a finite injective local homomorphism `A₀ → B` from a discrete valuation ring `A₀` such
+that `G_0` acts by `A₀`-algebra automorphisms with invariant ring `A₀`, when the residue field of
+`B` is separable over that of `A₀`: then every uniformizer `ϖ` satisfies
+`Algebra.adjoin A₀ {ϖ} = ⊤`. It is the case `G₀ = G_0` of
+`IsDiscreteValuationRing.adjoin_uniformizer_eq_top_of_inertia_eq_top`, which proves the same for
+any finite group `G₀` acting in this way whose inertia group is all of `G₀`. For
 `n = 0` and a finite residue field the kernel is `G_1` with no generator hypothesis, through the
 tame character of `Ideal.exists_monoidHom_inertia_residueFieldUnits_ker_iff_of_uniformizer`.
 
@@ -70,10 +78,21 @@ tame character of `Ideal.exists_monoidHom_inertia_residueFieldUnits_ker_iff_of_u
   `G_1` of a finite group acting faithfully is a `p`-group (Fontaine–Ouyang, Proposition 1.64 (3),
   first assertion).
 
-Not covered: that `G_n / G_{n+1}` is abelian and a product of cyclic groups of order `p`, that
-`θ_0` lands in the roots of unity, the complement of `G_1` in `G_0` and the solvability of `G_0`,
-and the identification `𝔪_B ^ n / 𝔪_B ^ (n + 1) ≅ k_B` through a uniformizer (Mathlib's
-`Ideal.quotEquivPowQuotPowSucc`).
+Proved in other modules, with the generator hypothesis:
+`MathlibExt.RingTheory.RamificationInertia.RamificationQuotientStructure` proves that
+`G_n / G_{n+1}` is commutative for `n ≥ 1` (`Ideal.ramificationQuotient_mul_comm`), that for
+finite `G` the image of `θ_0` is the group of `N`-th roots of unity of `k_B`, `N` the order of
+`G_0 / G_1` (`Ideal.range_ramificationQuotientZeroHom_eq_rootsOfUnity`), and, for finite `G`,
+residue characteristic `p` and `n ≥ 1`, that `G_n / G_{n+1}` is isomorphic to a product of
+finitely many cyclic groups of order `p` (`Ideal.ramificationQuotient_structure`);
+`MathlibExt.RingTheory.RamificationInertia.WildInertiaComplement` proves, for a finite group
+acting faithfully and residue characteristic `p`, that `G_1` has a cyclic complement in `G_0`
+of order prime to `p` (`Ideal.exists_isComplement'_ramificationGroup_one`) and that `G_0` is
+solvable (`Ideal.isSolvable_ramificationGroup_zero`). For the unit filtration `U^0 = Bˣ` and
+`U^i = 1 + 𝔪_B ^ i` for `i ≥ 1`, `IsDiscreteValuationRing.unitFiltration_quotients`
+(`MathlibExt.RingTheory.DiscreteValuationRing.PrincipalUnitsQuotient`, Proposition 1.63) gives
+`Bˣ / U^1 ≅ k_Bˣ` and, for `n ≥ 1`, `U^n / U^{n+1} ≅ 𝔪_B ^ n / 𝔪_B ^ (n + 1)` and, for every
+uniformizer, a `k_B`-linear isomorphism `k_B ≅ 𝔪_B ^ n / 𝔪_B ^ (n + 1)`.
 -/
 
 @[expose] public section
