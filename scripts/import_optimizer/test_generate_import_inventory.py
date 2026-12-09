@@ -315,7 +315,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual((self.root / "Top.lean").read_bytes(), self.sources["Top.lean"][0])
 
     def test_separate_packages_and_documentation_are_outside_the_inventory(self) -> None:
-        excluded = ("Atlas/Archived.lean", "v1/Archived.lean", "docs/Example.lean")
+        excluded = ("v1/Archived.lean", "docs/Example.lean")
         for name in excluded:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)

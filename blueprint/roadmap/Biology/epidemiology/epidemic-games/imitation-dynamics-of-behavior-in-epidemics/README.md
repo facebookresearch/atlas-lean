@@ -57,4 +57,3 @@
 - [The singular orbit as a set](singular-orbit-set.md)
 - [A singular orbit with no switch](exists-is-singular-orbit-zero.md)
 - [A singular orbit with one switch](exists-is-singular-orbit-one.md)
-- [Theorem 1: orbits converge to the singular orbit](tendsto-singular-orbit-set.md)

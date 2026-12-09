@@ -5,3 +5,4 @@
 - [A membership-query learner for a keyed family distinguishes it from random functions](learners-distinguish-pseudorandom-functions.md)
 - [Subexponentially secure generators rule out learners with small circuits for polynomial-size circuits](learning-hardness-from-secure-generators.md)
 - [Oliveira-Santhanam: learners for SIZE(s) yield P/poly-natural properties useful against SIZE(s)](learners-yield-natural-properties.md)
+- [Inversion Event Probability](inversion-event-probability.md)

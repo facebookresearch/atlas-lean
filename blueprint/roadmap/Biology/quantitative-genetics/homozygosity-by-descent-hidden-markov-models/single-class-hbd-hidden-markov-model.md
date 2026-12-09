@@ -14,7 +14,7 @@ $$P[A_{mi}A_{mj} \mid S_m = 1] = \begin{cases} p_{mi} & i = j,\\ 0 & i \ne j,\en
 
 (Hardy–Weinberg proportions in non-HBD segments).
 
-**Properties.** The stationary distribution of the chain is $(\rho, 1-\rho)$, so $\rho$ is the expected proportion of the genome HBD (the genomic inbreeding coefficient). HBD segments without a coancestry change have exponential length with mean $1/R$; the number of consecutive HBD segments in a run is geometric with parameter $1-\rho$, so IBD tracts have mean length $1/\{R(1-\rho)\}$. The likelihood is computed by the forward algorithm and maximized numerically in $(R,\rho)$.
+**Properties.** The stationary distribution of the chain is $(\rho, 1-\rho)$, so $\rho$ is the expected proportion of the genome HBD (the genomic inbreeding coefficient). HBD segments without a coancestry change have exponential length with mean $1/R$; the number of consecutive HBD segments in a run is geometric with parameter $1-\rho$, so IBD tracts have mean length $1/\{R(1-\rho)\}$. The likelihood is computed by the forward algorithm, which equals the sum over hidden paths.
 
 ## Expansion
 

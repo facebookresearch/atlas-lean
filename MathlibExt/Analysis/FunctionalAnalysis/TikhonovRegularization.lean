@@ -291,32 +291,14 @@ theorem existsUnique_tikhonov_minimizer (A : H →L[𝕜] K) (b : K) (Λ : ℝ)
 theorem norm_le_of_tikhonov_normal_equations (A : H →L[𝕜] K) (b : K) (Λ : ℝ)
     (hΛ : 0 < Λ) {x : H} (h : tikhonovOperator A Λ x = (A†) b) :
     ‖x‖ ≤ ‖A‖ * ‖b‖ / Λ := by
-  by_cases hx : x = 0
-  · subst hx
-    simp only [norm_zero]
-    exact div_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)) hΛ.le
-  · have hnorm : 0 < ‖x‖ := norm_pos_iff.mpr hx
-    have key : Λ * ‖x‖ ^ 2 ≤ ‖A‖ * ‖b‖ * ‖x‖ := by
-      have h1 : Λ * ‖x‖ ^ 2 ≤ RCLike.re ⟪tikhonovOperator A Λ x, x⟫_𝕜 := by
-        rw [re_inner_tikhonovOperator_self]
-        nlinarith [sq_nonneg ‖A x‖]
-      have h2 : RCLike.re ⟪tikhonovOperator A Λ x, x⟫_𝕜 = RCLike.re ⟪b, A x⟫_𝕜 := by
-        rw [h, ContinuousLinearMap.adjoint_inner_left]
-      have h3 : RCLike.re ⟪b, A x⟫_𝕜 ≤ ‖b‖ * ‖A x‖ :=
-        (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-      have h4 : ‖A x‖ ≤ ‖A‖ * ‖x‖ := ContinuousLinearMap.le_opNorm A x
-      calc Λ * ‖x‖ ^ 2 ≤ RCLike.re ⟪tikhonovOperator A Λ x, x⟫_𝕜 := h1
-        _ = RCLike.re ⟪b, A x⟫_𝕜 := h2
-        _ ≤ ‖b‖ * ‖A x‖ := h3
-        _ ≤ ‖b‖ * (‖A‖ * ‖x‖) := by gcongr
-        _ = ‖A‖ * ‖b‖ * ‖x‖ := by ring
-    have key2 : Λ * ‖x‖ ≤ ‖A‖ * ‖b‖ := by
-      have key' : (Λ * ‖x‖) * ‖x‖ ≤ (‖A‖ * ‖b‖) * ‖x‖ := by
-        rw [mul_assoc, ← pow_two]
-        exact key
-      exact le_of_mul_le_mul_right key' hnorm
-    rw [le_div_iff₀ hΛ, mul_comm]
-    exact key2
+  have h1 : Λ * ‖x‖ ≤ ‖(A†) b‖ := by
+    rw [← h]
+    exact tikhonovOperator_le_norm A Λ x
+  have h2 : ‖(A†) b‖ ≤ ‖A‖ * ‖b‖ := by
+    rw [← LinearIsometryEquiv.norm_map ContinuousLinearMap.adjoint A]
+    exact ContinuousLinearMap.le_opNorm (A†) b
+  rw [le_div_iff₀ hΛ, mul_comm ‖x‖ Λ]
+  exact h1.trans h2
 
 /-- Solutions of the Tikhonov normal equations tend to `0` as `Λ → ∞`. -/
 theorem tendsto_tikhonov_solution_zero (A : H →L[𝕜] K) (b : K) (Λ : ℕ → ℝ)

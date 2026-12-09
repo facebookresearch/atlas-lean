@@ -518,21 +518,30 @@ private theorem extend_r_insert {n : ℕ} {ι : Type} [Fintype ι]
     simp [pathExtend, coconutSubdivide, value, h, hi, show i.val - 1 < n + 1 by omega,
       show i.val ≤ n + 1 by omega, Nat.pos_of_ne_zero h]
 
-private theorem extend_value_left {n : ℕ} {ι : Type} [Fintype ι]
-    (i : Fin (n + 1)) (x : Labels n ι) {k : ℕ} (h : k ≤ i.val) :
-    value (pathExtend i x).2 k = value x.2 k := by
+/-- Let `ι` be a finite leaf-index type, `i : Fin (n + 1)` an insertion index, and
+`r : Vertex n ι → ℕ`, `r' : Vertex (n + 1) ι → ℕ` labelings with
+`r' (.inl (skip i j)) = r (.inl j)` for every `j : Fin (n + 1)`. Then
+`value r' k = value r k` for every `k : ℕ` with `k ≤ i.val`. -/
+private theorem value_skip_left {n : ℕ} {ι : Type} [Fintype ι] (i : Fin (n + 1))
+    (r : Vertex n ι → ℕ) (r' : Vertex (n + 1) ι → ℕ)
+    (h : ∀ j, r' (.inl (skip i j)) = r (.inl j)) {k : ℕ} (hk : k ≤ i.val) :
+    value r' k = value r k := by
   by_cases hz : k = 0
   · simp [hz, value_zero]
   let j : Fin (n + 1) := ⟨k - 1, by omega⟩
   have hj : j.val + 1 = k := by dsimp [j]; omega
   have hj' : j < i := by change k - 1 < i.val; omega
-  have he := extend_r_skip i j x
+  have he := h j
   rw [skip_left hj'] at he
   calc
-    value (pathExtend i x).2 k = (pathExtend i x).2 (.inl j.castSucc) :=
-      hj ▸ value_path _ j.castSucc
-    _ = x.2 (.inl j) := he
-    _ = value x.2 k := hj ▸ (value_path _ j).symm
+    value r' k = r' (.inl j.castSucc) := hj ▸ value_path _ j.castSucc
+    _ = r (.inl j) := he
+    _ = value r k := hj ▸ (value_path _ j).symm
+
+private theorem extend_value_left {n : ℕ} {ι : Type} [Fintype ι]
+    (i : Fin (n + 1)) (x : Labels n ι) {k : ℕ} (h : k ≤ i.val) :
+    value (pathExtend i x).2 k = value x.2 k :=
+  value_skip_left i x.2 (pathExtend i x).2 (fun j => extend_r_skip i j x) h
 
 private theorem extend_value_right {n : ℕ} {ι : Type} [Fintype ι]
     (i : Fin (n + 1)) (x : Labels n ι) {k : ℕ} (h : i.val + 1 < k) (hk : k ≤ n + 3) :
@@ -706,19 +715,7 @@ private noncomputable def pathFiberEquiv {n : ℕ} {ι : Type} [Fintype ι] (i :
           rw [hy, one_mul, Fin.val_castSucc] at he
           rw [extend_r_insert, he]
           congr 1
-          · by_cases hz : i.val = 0
-            · simp [hz, value_zero]
-            let a : Fin (n + 1) := ⟨i.val - 1, by omega⟩
-            have ha : a.val + 1 = i.val := by dsimp [a]; omega
-            have hai : a < i := by change i.val - 1 < i.val; omega
-            calc
-              value x.2 i.val = x.2 (.inl a) := ha ▸ value_path _ _
-              _ = y.val.2 (.inl a.castSucc) := by
-                change y.val.2 (.inl (skip i a)) = _
-                rw [skip_left hai]
-              _ = value y.val.2 i.val := by
-                have hc : a.castSucc.val + 1 = i.val := ha
-                exact ((congrArg (value y.val.2) hc).symm.trans (value_path _ _)).symm
+          · exact (value_skip_left i x.2 y.val.2 (fun _ => rfl) le_rfl).symm
           · rw [value_path]
             calc
               x.2 (.inl i) = y.val.2 (.inl i.succ) := by
@@ -900,15 +897,15 @@ private theorem finite_structures (n s : ℕ) : Finite (Structures n (Fin s)) :=
 
 private theorem finite_reduced (n s : ℕ) : Finite (Reduced n (Fin s)) :=
   let _ : Finite (Structures n (Fin s)) := finite_structures n s
-  Finite.of_injective (β := Structures n (Fin s))
-    (fun x : Reduced n (Fin s) => ⟨x.val, x.property.1⟩)
-    (fun _ _ h => Subtype.ext (congrArg (fun z : Structures n (Fin s) => z.val) h))
+  let e : Reduced n (Fin s) ↪ Structures n (Fin s) :=
+    Subtype.impEmbedding _ Valid (fun _ h => h.1)
+  Finite.of_injective e e.injective
 
 private theorem finite_stage (n s k : ℕ) : Finite (Stage n (Fin s) k) :=
   let _ : Finite (Structures n (Fin s)) := finite_structures n s
-  Finite.of_injective (β := Structures n (Fin s))
-    (fun x : Stage n (Fin s) k => ⟨x.val, x.property.1⟩)
-    (fun _ _ h => Subtype.ext (congrArg (fun z : Structures n (Fin s) => z.val) h))
+  let e : Stage n (Fin s) k ↪ Structures n (Fin s) :=
+    Subtype.impEmbedding _ Valid (fun _ h => h.1)
+  Finite.of_injective e e.injective
 
 /-! ## Solve the counting recurrence -/
 
