@@ -253,9 +253,16 @@ for the Petersson pairing `⟨f, g⟩ = ∫_{Γ₀(N) \ ℍ} conj(f) g y² dμ`,
 hyperbolic measure (`CuspForm.petersson`), and the Hecke operator
 `T_p f = Σ_{j < p} f ∣₂ !![1, j; 0, p] + f ∣₂ diag(p, 1)` (`CuspForm.heckeTLin`).
 
+Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online
+edition, §2.4, p. 19, for the statement: on `S₂(N) = S₂(Γ₀(N))`, with the slash
+`(f ∣ M)(z) = (ad - bc)(cz + d)⁻² f(Mz)` (p. 18) and, for primes `p ∤ N`,
+`f ∣ T_p = f ∣ (!![p, 0; 0, 1] + ∑_{r=0}^{p-1} !![1, r; 0, p])`, the `T_p`, `p ∤ N`, and the
+`W_q`, `q ∣ N`, "together generate a commutative ℚ-algebra", and "each operator is
+self-adjoint with respect to the so-called Petersson inner product on `S₂(N)`".
+
 Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), Lemma 5.22
-(p. 76), Theorem 5.23 and Lemma 5.24 (p. 77), at level one; the `Γ₀(N)` case is derived here.
-No source cited here states this step. -/
+(p. 76), Theorem 5.23 and Lemma 5.24 (p. 77), for the level-one argument adapted here; the
+`Γ₀(N)` case of the proof is derived here. -/
 theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ N)
     (f g : CuspForm (Gamma0 N) 2) :
     petersson (heckeTLin 2 hp hpN f) g = petersson f (heckeTLin 2 hp hpN g) := by
