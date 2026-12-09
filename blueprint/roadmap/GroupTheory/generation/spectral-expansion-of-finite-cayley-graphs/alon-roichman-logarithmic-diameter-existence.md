@@ -6,8 +6,6 @@ There exist absolute constants $C_1, C_2 > 0$ such that for every finite group $
 
 $$\mathrm{diam}\bigl(\mathrm{Cay}(G, S)\bigr) \le C_2 \log_2 n.$$
 
-This follows by taking a deterministic realization of the Alon–Roichman random Cayley multigraph with nontrivial normalized spectral parameter at most $1/2$ (discarding identity draws and duplicates cannot increase graph distances) and applying the logarithmic-diameter bound for spectral expanders.
-
 ## Depends on
 
 - [Diameter and uniform eccentricity of a finite Cayley graph](../finite-cayley-and-schreier-graphs/cayley-graph-distance-and-word-length.md)
