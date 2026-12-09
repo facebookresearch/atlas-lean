@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Domains.Biology.Epidemiology.SIR
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -474,5 +475,16 @@ public theorem single_peak_dynamics (f : ℝ × ℝ → ℝ) (γ : ℝ) (x y z :
     by_cases htp : t ≤ p
     · exact hm ⟨ht, htp⟩ ⟨hp.le, le_rfl⟩ htp
     · exact ha self_mem_Ici (le_of_not_ge htp) (le_of_not_ge htp)
+
+/-- A normalized constant-contact SIR solution also solves the feedback equations. -/
+theorem isFeedbackSolution_of_isSolution (β γ : ℝ) (x y z : ℝ → ℝ)
+    (h : MathlibExt.Biology.Epidemiology.SIR.IsSolution β γ 1 x y z) :
+    IsFeedbackSolution (fun _ => β) γ x y z := by
+  intro t ht
+  refine ⟨?_, ?_, (h.hasDerivAt_removed t ht).hasDerivWithinAt⟩
+  · simpa only [div_one, mul_comm, mul_left_comm, mul_assoc] using
+      (h.hasDerivAt_susceptible t ht).hasDerivWithinAt (s := Ici 0)
+  · simpa only [div_one, mul_comm, mul_left_comm, mul_assoc] using
+      (h.hasDerivAt_infected t ht).hasDerivWithinAt (s := Ici 0)
 
 end WantedExt.Biology.SinglePeakSIRWanted
