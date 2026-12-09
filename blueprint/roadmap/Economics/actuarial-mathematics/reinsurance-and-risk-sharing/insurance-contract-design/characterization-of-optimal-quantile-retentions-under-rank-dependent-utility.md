@@ -20,12 +20,14 @@ where $N_\lambda(z) = 0$ the derivative is only required to lie in $[0, (F_X^{-1
 
 This is the source's problem (13), the Lagrangian form, with multiplier $\lambda$ for the constraint $\int_0^1 G \ge \Delta$, of its quantile formulation (11) of optimal insurance under rank-dependent utility with indemnity and retention both nondecreasing in the loss; the passage from the insurance problem to $\mathcal G$ is the source's Lemma 2.2, which this page does not use.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): $F_X^{-1}$ on $(0, 1)$.
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): the members of $\mathcal G$ and the quantile function $F_X^{-1}$.
 
-## Proof depends on
+Proof prerequisites:
 
 - [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md): applied to $-u$, it gives $u(w) - u(v) \ge u'(w)(w - v)$ for the concave $u$, the inequality behind both directions of the proof.
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): exchanging the order of integration over the triangle $0 \le t \le z \le 1$ turns $\int_0^1 [u'(W_\Delta - \tilde G)T' - \lambda](\tilde G - G)$ into $\int_0^1 N_\lambda (G' - \tilde G')$.
