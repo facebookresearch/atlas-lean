@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.Decision.StochasticDecisionValues
+import Domains.Economics.StochasticDecisionValues
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.NormNum
 

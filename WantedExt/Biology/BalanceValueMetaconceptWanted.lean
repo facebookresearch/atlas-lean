@@ -14,7 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Multiset.Sort
 public import Mathlib.Basic.NNReal.Defs
-public import MathlibExt.Combinatorics.Enumerative.CollessIndex
+public import Domains.Biology.Phylogenetics.CollessIndex
 
 @[expose] public section
 

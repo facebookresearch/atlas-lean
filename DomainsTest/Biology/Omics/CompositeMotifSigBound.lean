@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Probability.Independence.CompositeMotifSig
+import Domains.Biology.Omics.CompositeMotifSigBound
 
 /-!
 # Tests for composite motif Sig scores

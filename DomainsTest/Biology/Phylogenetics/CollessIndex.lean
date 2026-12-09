@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Enumerative.CollessIndex
+import Domains.Biology.Phylogenetics.CollessIndex
 
 /-!
 # Examples for the Colless index

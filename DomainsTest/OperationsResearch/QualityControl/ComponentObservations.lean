@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Probability.Statistics.Survival.ComponentObservations
+import Domains.OperationsResearch.QualityControl.ComponentObservations
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 

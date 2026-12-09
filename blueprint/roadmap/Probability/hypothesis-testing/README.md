@@ -36,7 +36,6 @@ These procedures observe data one at a time and decide when to stop: Wald's sequ
 These procedures base inference on counts, ranks or random reassignments of the data, from exact conditional tests and rank statistics to permutation p-values and split and full conformal prediction sets.
 
 - [Fisher's exact test](fisher-s-exact-test/README.md)
-- [Exact test for Hardy–Weinberg equilibrium](exact-test-for-hardy-weinberg-equilibrium/README.md)
 - [Mann–Whitney statistic and ROC area](mann-whitney-statistic-and-roc-area/README.md)
 - [Permutation tests](permutation-tests/README.md)
 - [Recursive independence testing](recursive-independence-testing/README.md)

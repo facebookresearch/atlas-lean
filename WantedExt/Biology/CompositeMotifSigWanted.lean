@@ -11,4 +11,4 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Distributions.PoissonGamma
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import MathlibExt.Probability.Independence.CompositeMotifSig
+public import Domains.Biology.Omics.CompositeMotifSigBound
