@@ -2705,6 +2705,42 @@ def normalized_lakefile(doc: dict, config: dict, tag: str) -> dict:
     return doc
 
 
+def _unlisted_copy_problems(rel: str, merge_base: Path, pr: Path) -> list[str]:
+    """Problems with a file the changed-file list does not name.
+
+    The list is the workflow's --no-renames diff from the merge base, so an
+    unlisted file must be in the PR tree exactly as in the merge base. Its
+    bytes are compared, never parsed: the copy can predate a change main made
+    since, in a form this code would reject. A difference, a merge-base copy
+    that is missing, or an unlisted deletion means an inconsistent list, and
+    the guard fails closed.
+    """
+    pr_path, mb_path = pr / rel, merge_base / rel
+    try:
+        pr_bytes = pr_path.read_bytes() if pr_path.is_file() else None
+        mb_bytes = mb_path.read_bytes() if mb_path.is_file() else None
+    except OSError as exc:
+        return [f"cannot read {rel}: {exc}"]
+    if pr_bytes is None and mb_bytes is None:
+        return [f"{rel} is absent from both the PR and its merge base"]
+    if mb_bytes is None:
+        return [
+            f"{rel} is absent from the merge base but present in the PR and not in the "
+            "changed-file list; failing closed (enumeration inconsistency)"
+        ]
+    if pr_bytes is None:
+        return [
+            f"{rel} is absent from the PR but present in the merge base and not in the "
+            "changed-file list; failing closed (enumeration inconsistency)"
+        ]
+    if pr_bytes != mb_bytes:
+        return [
+            f"{rel} differs from the merge base but is not in the changed-file list; "
+            "failing closed (enumeration inconsistency)"
+        ]
+    return []
+
+
 def cmd_guard(args: argparse.Namespace) -> int:
     base = Path(args.base)
     merge_base = Path(args.merge_base)
@@ -2810,16 +2846,25 @@ def cmd_guard(args: argparse.Namespace) -> int:
         # Neither the PR tree nor its merge base has the config: both
         # predate it, so the PR runs against main's config.
         pr_config = base_config
+    # The lakefile likewise: a PR that does not touch it (the same changed
+    # list) carries its merge base's copy, which can predate a change main
+    # made since (a new dependency, a repointed require). That copy must be
+    # the merge base's byte for byte, never parsed; a PR that touches it
+    # keeps every check below unchanged.
+    if "lakefile.toml" not in changed:
+        problems.extend(_unlisted_copy_problems("lakefile.toml", merge_base, pr))
     if not (changed & set(PIN_FILES)):
         # Config-only (or unrelated) PR: still check the require-names
         # invariant, so a config-only dependency addition without the
         # lakefile half fails instead of silently drifting the config.
+        # No pin file changed, so the PR does not touch the lakefile: the
+        # merge keeps main's, which is therefore the PR side's lakefile.
         try:
             base_req_names = {e.get("name") for e in lakefile_requires(base)}
-            pr_req_names = {e.get("name") for e in lakefile_requires(pr)}
         except ValueError as exc:
             print(f"guard: FAIL - {exc}")
             return 1
+        pr_req_names = base_req_names
         if base_req_names != {d["name"] for d in base_config["deps"]}:
             problems.append("base lakefile requires do not match base pinned_deps.json")
         if pr_req_names != {d["name"] for d in pr_config["deps"]}:
@@ -2827,17 +2872,14 @@ def cmd_guard(args: argparse.Namespace) -> int:
                 "PR lakefile requires do not match PR pinned_deps.json; "
                 "extend the config in the same PR when adding a dependency"
             )
-        # Defense in depth: the lakefile is not in the changed list here,
-        # so base and PR lakefiles should agree; a source repoint hiding
-        # behind a wrong changed list must still fail.
+        # A source repoint hiding behind a wrong changed list fails above, as
+        # a lakefile that differs from the merge base's; main's lakefile is
+        # not compared with the PR's copy, which may predate it.
         try:
             base_tag_only = current_tag(base, base_config)
         except ValueError as exc:
             problems.append(str(exc))
         else:
-            problems.extend(
-                check_lakefile_sources(base, pr, base_config, pr_config, base_tag_only)
-            )
             # Added replacement rules must already work against the PR
             # tree; a broken rule bricks the next bump and the monotonic
             # policy then blocks repairing it. Simulating them resolves a
