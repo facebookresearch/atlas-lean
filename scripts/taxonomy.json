@@ -29938,6 +29938,7 @@
   "WantedExt/Probability/LangevinMonteCarloWanted": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Langevin Monte Carlo"},
   "WantedExt/Probability/LinearCoverTimeExponentiallyUnlikelyAMR99Problem0083Wanted": {"to": "Probability/random-walks", "title": "Cover times of random walks on graphs"},
   "WantedExt/Probability/LittlesLawWanted": {"to": "Probability/queueing-theory", "title": "Little's law"},
+  "WantedExt/Probability/LogarithmicPotentialRecoveryWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Probability/LogarithmicPotentialWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Probability/LongClusterGiantComponentAMR99Problem0044Wanted": {"to": "Probability/percolation/phase-transition", "title": "Giant components in percolation on expanders"},
   "WantedExt/Probability/NoThreeWayMLECollapsingAIMComputationProblem22Wanted": {"to": "Probability/statistical-estimation", "title": "Existence of maximum likelihood estimates in log-linear models"},
