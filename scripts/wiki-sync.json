@@ -34371,6 +34371,7 @@
 "Cslib.CodingTheory.ReedMuller.henselApprox": "abaceecc0dc494bb",
 "Cslib.CodingTheory.ReedMuller.linePoints": "f293cebe09b53a20",
 "Cslib.CodingTheory.ReedMuller.localDecode": "7b38d1b1632e0a8c",
+"Cslib.CodingTheory.ReedMuller.localDecodingFromPuncturedLines": "9f1496218e33cbe2",
 "Cslib.CodingTheory.ReedMuller.localListDecodingAlongLines": "2fe57fbaaf87d9c8",
 "Cslib.CodingTheory.ReedMuller.mem_code_iff": "4963d126128228d6",
 "Cslib.CodingTheory.ReedMuller.sudanCandidates": "cb69483dbf0ad57e",
