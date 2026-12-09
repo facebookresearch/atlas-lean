@@ -2310,6 +2310,7 @@
   "WantedExt/Geometry/FaceMoveDistanceWanted": {"to": "Geometry/discrete-geometry", "title": "Diameters of simple rational polytopes"},
   "WantedExt/Geometry/FeketePointsCapDiscrepancyErdosProblem991Wanted": {"to": "Geometry/discrete-geometry", "title": "Cap discrepancy of Fekete points"},
   "WantedExt/Geometry/FermatTorricelliPointWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Extremal points and inequalities"},
+  "WantedExt/Geometry/FiniteClassicalCoulombJelliumEnergyWanted": {"to": "Geometry/discrete-geometry", "title": "Classical Coulomb jellium and the Wigner crystal"},
   "WantedExt/Geometry/FinslerProjectiveRigidityHyperbolicSurfaceAIMGeometryProblem268Wanted": {"to": "Geometry/riemannian-geometry", "title": "Finsler metrics"},
   "WantedExt/Geometry/FinslerSphereTwoOrInfinityAMR149Problem0001Wanted": {"to": "Geometry/riemannian-geometry", "title": "Finsler metrics"},
   "WantedExt/Geometry/FourPointFiveDistancesErdosProblem135Wanted": {"to": "Geometry/discrete-geometry", "title": "Four points determining at least five distances"},
