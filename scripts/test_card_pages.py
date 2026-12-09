@@ -762,8 +762,8 @@ class RedirectTests(unittest.TestCase):
             ("a statement retired twice", {af(21): ("page", f"{T}/node-a")}, [retire, retire]),
             ("a statement retired as a card too", {af(21): ("page", f"{T}/node-a")},
              [retire, {"card": af(20), "folder": f"{T}/z", "replaced_by": af(1)}]),
-            ("an address that moved too", {af(21): ("page", f"{T}/node-a")},
-             [retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)}]),
+            ("an address another article moved from", {af(21): ("page", f"{T}/node-a")},
+             [retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(22)}]),
             ("an address a retired card had", {af(21): ("page", f"{T}/node-a"), af(1): ("folder", f"{T}/c")},
              [retire, {"card": af(7), "folder": f"{T}/node", "replaced_by": af(1)}]),
         ):
@@ -774,6 +774,34 @@ class RedirectTests(unittest.TestCase):
             with self.subTest(rows=rows), self.assertRaises(card_pages.CardDataError) as refused:
                 self.retired(entries + [leaf(f"{T}/node")], {af(21): ("page", f"{T}/node-a")}, *rows)
             self.assertIn(f"the last address {T}/node of", str(refused.exception))
+        # The retired statement's own final replacement may move out of the address later; old address leads to new.
+        site = self.retired(entries, {af(21): ("page", f"{T}/node-a")},
+                            retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)})
+        self.assertIn(f"roadmap/{T}/node.md", site.files)
+        self.assertIn('href="index.html#node-a"', site.files[f"roadmap/{T}/node.md"])
+        self.assertIn(f'"{T}/node":"{T}/node-a"', site.files[card_pages.SCRIPT])
+
+    def test_a_final_replacement_moves_out_of_the_retired_address(self) -> None:
+        # The node T/node, which moved there from T/earlier, is retired in place for 21, which then moves out to
+        # T/node-a: both old addresses lead to node-a.
+        retire = {"statement": af(20), "page": f"{T}/node", "replaced_by": af(21)}
+        site = self.retired([leaf(f"{T}/node-a"), leaf(f"{T}/other")], {af(21): ("page", f"{T}/node-a")},
+                            {"page": f"{T}/earlier", "to": f"{T}/node", "article_id": af(20)}, retire,
+                            {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)})
+        self.assertEqual(self.moves(site), {f"{T}/earlier": f"{T}/node-a", f"{T}/node": f"{T}/node-a"})
+        # Through a later retirement: 21 is retired at T/node-a for 24, the node's final replacement, which lives at
+        # T/node and moves out to T/moved; both retired addresses lead there.
+        site = self.retired([leaf(f"{T}/moved"), leaf(f"{T}/other")], {af(24): ("page", f"{T}/moved")}, retire,
+                            {"statement": af(21), "page": f"{T}/node-a", "replaced_by": af(24)},
+                            {"page": f"{T}/node", "to": f"{T}/moved", "article_id": af(24)})
+        self.assertEqual(self.moves(site), {f"{T}/node": f"{T}/moved", f"{T}/node-a": f"{T}/moved"})
+        # Replacements that go round leave the node no final replacement: a move out of its address is refused.
+        with self.assertRaises(card_pages.CardDataError) as refused:
+            self.retired([leaf(f"{T}/node-b"), leaf(f"{T}/other")], {af(22): ("page", f"{T}/node-b")}, retire,
+                         {"statement": af(21), "page": f"{T}/node-a", "replaced_by": af(20)},
+                         {"page": f"{T}/node", "to": f"{T}/node-b", "article_id": af(22)})
+        self.assertIn(f"{T}/node is the last address of the retired statement {af(20)}, and moved",
+                      str(refused.exception))
 
     def test_an_old_anchor_that_names_an_element_of_the_page_is_left_to_it(self) -> None:
         site = self.site([leaf(f"{T}/other"), leaf(f"{T}/c/idea"), leaf(f"{T}/c/x")],

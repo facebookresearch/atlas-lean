@@ -11,6 +11,7 @@ Quantitative theory of developmental positional specification: linearized positi
 - [Linearized positional error of a noisy readout](linearized-positional-error.md)
 - [Differential entropy, in bits, of a centered Gaussian error](local-gaussian-error-entropy.md)
 - [Information-theoretic positional information of a morphogen readout](mutual-information-of-positional-information.md)
+- [Small-noise Gaussian approximation to positional information](small-noise-gaussian-approximation-to-positional-information.md)
 - [Power Exponent](power-exponent.md)
 - [Power Amplitude](power-amplitude.md)
 - [Power Shift](power-shift.md)
