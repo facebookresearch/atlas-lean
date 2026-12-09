@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Analysis.Numerical.LinearMultistep
 import MathlibExt.Analysis.Numerical.LinearMultistepRootCondition
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic.NormNum
 
@@ -32,6 +34,15 @@ example : (oneStep ![1, 0]).SatisfiesRootCondition := oneStep_rootCondition _
 example : (oneStep ![0, 1]).SatisfiesRootCondition := oneStep_rootCondition _
 example : (oneStep ![1 / 2, 1 / 2]).SatisfiesRootCondition := oneStep_rootCondition _
 
+-- Four-step Adams–Bashforth, with coefficients ordered from the oldest to the newest sample.
+example : (linearMultistepMethod 4 (by decide) ![0, 0, 0, -1, 1]
+    ![-9 / 24, 37 / 24, -59 / 24, 55 / 24, 0]
+    (by norm_num [Fin.last]) (Or.inr (by norm_num))).SatisfiesRootCondition := by
+  apply satisfiesRootCondition_of_rho_eq_X_pow_mul _ 3
+  change ofFn 5 ![0, 0, 0, -1, 1] = _
+  simp [ofFn_eq_sum_monomial, Fin.sum_univ_succ, ← C_mul_X_pow_eq_monomial]
+  ring
+
 -- The monic quadratic family includes a repeated boundary root and a nonreal exterior pair.
 private noncomputable def quadraticStep (a b : ℝ) : LinearMultistepData 2 :=
   linearMultistepMethod 2 (by decide) ![a, b, 1] ![1, 0, 0]
@@ -46,8 +57,7 @@ private theorem quadraticStep_rho (a b : ℝ) :
 example : ¬ (quadraticStep 1 (-2)).SatisfiesRootCondition := by
   rw [satisfiesRootCondition_iff_derivative, quadraticStep_rho]
   intro h
-  have hn : ‖(1 : ℂ)‖ = 1 := Complex.norm_of_nonneg zero_le_one
-  have h' := (h 1 (by norm_num [IsRoot])).2 hn
+  have h' := (h 1 (by norm_num [IsRoot])).2 (by simp)
   apply h'
   norm_num [derivative_add, derivative_mul, derivative_X_pow]
 

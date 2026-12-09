@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Numerical.LinearMultistep
+public import MathlibExt.Analysis.Numerical.LinearMultistepData
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Algebra.Polynomial.FieldDivision
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # The root condition for linear multistep methods
@@ -34,15 +35,22 @@ open Polynomial
 
 variable {k : ℕ}
 
-/-- A linear multistep method satisfies the **root condition** if every complex root of its
-first characteristic polynomial lies in the closed unit disk and each root on the unit circle
-has multiplicity one. A root strictly inside the disk may have any multiplicity. -/
+/-- **Root condition for a linear multistep method.** Write `ρ` for the first characteristic
+polynomial of the method, with its real coefficients mapped to `ℂ`. The condition is that for
+every `z : ℂ` with `ρ(z) = 0`, `|z| ≤ 1` and `|z| = 1 → mult_z(ρ) = 1`, where `mult_z(ρ)`
+is the root multiplicity. There is no simplicity requirement inside the unit disk.
+
+Source: Süli, §3.2, paragraph after Theorem 6. -/
 def SatisfiesRootCondition (m : LinearMultistepData k) : Prop :=
   let p := m.rho.map Complex.ofRealHom
   ∀ z : ℂ, p.IsRoot z → ‖z‖ ≤ 1 ∧ (‖z‖ = 1 → p.rootMultiplicity z = 1)
 
-/-- The root condition can equivalently be checked by evaluating the formal derivative of the
-complexified first characteristic polynomial at its roots on the unit circle. -/
+/-- **Derivative criterion for the root condition.** A linear multistep method satisfies the
+root condition if and only if every complex root `z` of its complexified first characteristic
+polynomial `ρ` satisfies `|z| ≤ 1`, with `ρ′(z) ≠ 0` whenever `|z| = 1`.
+
+Source: derived here from the root condition in Süli, §3.2, after Theorem 6, by the formal
+derivative criterion for simple roots. -/
 theorem satisfiesRootCondition_iff_derivative (m : LinearMultistepData k) :
     m.SatisfiesRootCondition ↔
       let p := m.rho.map Complex.ofRealHom
@@ -60,9 +68,13 @@ theorem satisfiesRootCondition_iff_derivative (m : LinearMultistepData k) :
   rw [ne_eq, ← hmult, not_lt]
   exact ⟨fun h ↦ h.le, fun h ↦ le_antisymm h hpos⟩
 
-/-- A first characteristic polynomial of the form $z^s(z-1)$ satisfies the root condition.
-The case $s=0$ covers both Euler methods and the trapezium rule; $s=3$ covers the two four-step
-Adams methods in Süli, Example 4(b). Only the root at zero can be repeated. -/
+/-- **Root condition for a power times a linear factor.** For any `s : ℕ`, a linear multistep
+method whose first characteristic polynomial is `ρ(X) = X^s * (X - 1)` satisfies the root
+condition.
+
+Source: Süli, §3.2, Example 4(a–b): `s = 0` covers explicit Euler, implicit Euler and the
+trapezium rule; `s = 3` covers the four-step Adams–Bashforth method of Examples 3(c) and 4(b).
+The statement for arbitrary `s` is derived here. -/
 theorem satisfiesRootCondition_of_rho_eq_X_pow_mul (m : LinearMultistepData k) (s : ℕ)
     (hρ : m.rho = X ^ s * (X - 1)) : m.SatisfiesRootCondition := by
   rw [satisfiesRootCondition_iff_derivative, hρ]
@@ -75,7 +87,6 @@ theorem satisfiesRootCondition_of_rho_eq_X_pow_mul (m : LinearMultistepData k) (
     simp [hz0]
   · have hz1 : z = 1 := sub_eq_zero.mp hone
     subst z
-    have hnorm : ‖(1 : ℂ)‖ = 1 := Complex.norm_of_nonneg zero_le_one
-    simp [hnorm, derivative_mul]
+    simp [derivative_mul]
 
 end MathlibExt.Analysis.Numerical.LinearMultistepData
