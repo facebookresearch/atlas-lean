@@ -8,7 +8,9 @@ $$
 
 Take $H^b=\exp(b\operatorname{Log}H)$ with the principal logarithm; this gives value $1$ at $0$. Division by $w$ gives a holomorphic model at the origin even for nonintegral $b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 
