@@ -26492,7 +26492,7 @@
   "WantedExt/Biology/TreeChildNetworkGrowthWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/SynapticKernelWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
-  "WantedExt/Biology/SynapticNormalizationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
+  "Domains/Biology/Neuroscience/SynapticNormalization": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/SyntenyIndexWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
   "WantedExt/Biology/TBRKernelWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Kernelization of maximum agreement forests"},
   "WantedExt/Biology/TKF91IdentifiabilityWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
