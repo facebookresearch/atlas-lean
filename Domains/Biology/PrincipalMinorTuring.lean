@@ -29,7 +29,7 @@ locate an imaginary-axis crossing between a stable matrix and a growing mode.
 
 ## Main results
 
-* `WantedExt.Biology.PrincipalMinorTuringWanted.neg_one_pow_mul_det_sub_smul_diagonal_pos`
+* `Domains.Biology.PrincipalMinorTuring.neg_one_pow_mul_det_sub_smul_diagonal_pos`
   proves determinant positivity, exclusion of zero from the spectrum, and an earlier
   nonzero imaginary conjugate pair for any growing mode.
 
