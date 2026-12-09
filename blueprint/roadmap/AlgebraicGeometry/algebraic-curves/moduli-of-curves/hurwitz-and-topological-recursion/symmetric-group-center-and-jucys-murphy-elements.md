@@ -15,20 +15,6 @@ $$f_2(\lambda) = \frac{\frac{d(d-1)}{2}\, \chi^\lambda(g)}{\dim V_\lambda} = \su
 
 for every transposition $g$, where $\chi^\lambda$ is the character of $V_\lambda$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Number of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
-- [Hook length formula](../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count-mul-prod-hook-length.md)
-
-Proof prerequisites:
-
-- [Number of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
-- [Irreducible characters are linearly independent](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)
-- [Irreducible characters span the class functions](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/mem-span-irr-characters-of-is-class-func.md)
-- [Hook length formula](../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count-mul-prod-hook-length.md)
-
 ## Sources
 
 - A. Okounkov and A. Vershik, *A new approach to representation theory of symmetric groups*, Selecta Math. (N.S.) 2 (1996), §2–§4, pp. 581–605, [https://doi.org/10.1007/BF02433451](https://doi.org/10.1007/BF02433451).
