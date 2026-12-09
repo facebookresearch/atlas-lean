@@ -188,29 +188,11 @@ private theorem sum_sq_map_eq_chiSquare_two :
   refine eq_gammaMeasure_of_mgf_eq (by norm_num) (by norm_num) ?_
   funext t
   by_cases ht : t < 1 / 2
-  · have hint1 : Integrable (fun z : ℝ => Real.exp (t * z ^ 2)) (gaussianReal 0 1) :=
-      integrable_exp_mul_sq_stdGaussian ht
-    have h2 : Integrable (fun p : ℝ × ℝ => Real.exp (t * p.1 ^ 2) * Real.exp (t * p.2 ^ 2))
-        ((gaussianReal 0 1).prod (gaussianReal 0 1)) := hint1.mul_prod hint1
-    have hexp : (fun p : ℝ × ℝ => Real.exp (t * (p.1 ^ 2 + p.2 ^ 2)))
-        = fun p => Real.exp (t * p.1 ^ 2) * Real.exp (t * p.2 ^ 2) := by
-      funext p
-      rw [mul_add, Real.exp_add]
-    have hS : Integrable (fun p : ℝ × ℝ => Real.exp (t * (p.1 ^ 2 + p.2 ^ 2)))
-        ((gaussianReal 0 1).prod (gaussianReal 0 1)) := by
-      rw [hexp]
-      exact h2
-    have hSmeas : AEMeasurable (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2)
+  · have hSmeas : AEMeasurable (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2)
         ((gaussianReal 0 1).prod (gaussianReal 0 1)) := by fun_prop
     have hexpS : AEStronglyMeasurable (fun s : ℝ => Real.exp (t * s))
         (((gaussianReal 0 1).prod (gaussianReal 0 1)).map fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) :=
       ((measurable_const_mul t).exp).aestronglyMeasurable
-    have hSint : Integrable
-        ((fun s : ℝ => Real.exp (t * s)) ∘ (fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2))
-        ((gaussianReal 0 1).prod (gaussianReal 0 1)) := hS
-    have hint : Integrable (fun s : ℝ => Real.exp (t * s))
-        (((gaussianReal 0 1).prod (gaussianReal 0 1)).map fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) :=
-      (integrable_map_measure hexpS hSmeas).mpr hSint
     have hfactor : (∫ z : ℝ, Real.exp (t * z ^ 2) ∂(gaussianReal 0 1))
         = (Real.sqrt (1 - 2 * t))⁻¹ := by
       have hmgf : (∫ z : ℝ, Real.exp (t * z ^ 2) ∂(gaussianReal 0 1))
@@ -386,8 +368,8 @@ private theorem gaussian_sq_tail_atTop (K : ℝ) (hK : 0 ≤ K) :
   set s := Real.sqrt K with hs
   have hsqK : s ^ 2 = K := Real.sq_sqrt hK
   have hsnn : 0 ≤ s := Real.sqrt_nonneg K
-  have hsub : ∀ nc : ℝ, Ioi s ⊆ {z : ℝ | K < z ^ 2} := by
-    intro nc z hz
+  have hsub : Ioi s ⊆ {z : ℝ | K < z ^ 2} := by
+    intro z hz
     have hz' : s < z := hz
     change K < z ^ 2
     have h1 : (0 : ℝ) < z - s := sub_pos.mpr hz'
@@ -399,7 +381,7 @@ private theorem gaussian_sq_tail_atTop (K : ℝ) (hK : 0 ≤ K) :
   have hmono : ∀ nc : ℝ, (gaussianReal (Real.sqrt nc) 1).real (Ioi s)
       ≤ (gaussianReal (Real.sqrt nc) 1).real {z : ℝ | K < z ^ 2} := by
     intro nc
-    exact measureReal_mono (hsub nc)
+    exact measureReal_mono hsub
   have htrans : ∀ nc : ℝ, (gaussianReal (Real.sqrt nc) 1).real (Ioi s)
       = (gaussianReal 0 1).real (Ioi (s - Real.sqrt nc)) := by
     intro nc
@@ -501,8 +483,6 @@ private theorem jointPower_tendsto_atTop (d : ℕ) (hd : 0 < d) (c : ℝ) (hc : 
     Tendsto (fun nc : ℝ => jointPower d hd nc c) atTop (𝓝 1) := by
   have _inst := isProbabilityMeasure_chiSquareMeasure hd
   have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr hd
-  have hF : Measurable
-      (fun x : (ℝ × ℝ) × ℝ => ((x.1.1 ^ 2 + x.1.2 ^ 2) / 2) / (x.2 / d)) := by fun_prop
   have core : ∀ ε : ℝ, 0 < ε → ε < 1 →
       ∀ᶠ nc : ℝ in atTop, 1 - ε < jointPower d hd nc c := by
     intro ε hε0 hε1
