@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.Shuf
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Finset.Card
+public import MathlibExt.Combinatorics.Enumerative.PermutationStatistics
 
 /-!
 # Adjacent descents and the shuffle cut
@@ -25,7 +26,7 @@ between the blocks, meaning `j+1=p`. Thus a two-block shuffle has at most one de
 descents characterize the identity permutation, and a positive length `n` gives fewer than `n`
 descents.
 
-Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1.
+Reference: Stanley, *Enumerative Combinatorics*, Volume 1, second edition, §1.4.
 -/
 
 @[expose] public section
@@ -42,6 +43,15 @@ def descentPositions {n : ℕ} (σ : Perm (Fin n)) : Finset (Fin n) := by
 /-- Let `n : ℕ` and `σ : Equiv.Perm (Fin n)`. `descentNumber σ = (descentPositions σ).card`,
 counting positions `j` with `j+1<n` and `σ j > σ(j+1)`. -/
 def descentNumber {n : ℕ} (σ : Perm (Fin n)) : ℕ := (descentPositions σ).card
+
+/-- For every n : ℕ and σ : Equiv.Perm (Fin n), the adjacent-descent count agrees with the
+existing permutation statistic: descentNumber σ = MetaMathlibExt.permDescents σ. Both count
+j with j.val+1<n and σ(j+1)<σ(j), omitting the final position and allowing n=0. -/
+theorem descentNumber_eq_permDescents {n : ℕ} (σ : Perm (Fin n)) :
+    descentNumber σ = MetaMathlibExt.permDescents σ := by
+  classical
+  unfold descentNumber descentPositions MetaMathlibExt.permDescents
+  congr 1
 
 /-- For `p,q : ℕ` and `σ ∈ S_(p+q)`, `IsShuffle σ` holds if and only if every adjacent descent `σ
 j > σ(j+1)` with `j+1<p+q` satisfies `j+1=p`. This is equivalent to increasing order inside
@@ -76,12 +86,8 @@ theorem isShuffle_iff_descents_at_cut {p q : ℕ} (σ : Perm (Fin (p + q))) :
     have hstep (j : Fin (p + q)) (h : j.val + 1 < p + q) (hc : j.val + 1 ≠ p) :
         σ j < σ ⟨j.val + 1, h⟩ := by
       have hnot : ¬σ j > σ ⟨j.val + 1, h⟩ := fun hd => hc (hs j h hd)
-      have hne : σ j ≠ σ ⟨j.val + 1, h⟩ := by
-        intro he
-        have hindex := congrArg Fin.val (σ.injective he)
-        change j.val = j.val + 1 at hindex
-        omega
-      exact lt_of_le_of_ne (le_of_not_gt hnot) hne
+      have hj : j < (⟨j.val + 1, h⟩ : Fin (p + q)) := Fin.lt_def.mpr (Nat.lt_succ_self j.val)
+      exact lt_of_le_of_ne (le_of_not_gt hnot) (σ.injective.ne hj.ne)
     constructor
     · cases p with
       | zero =>
@@ -124,8 +130,7 @@ theorem descentPositions_eq_empty_iff {n : ℕ} (σ : Perm (Fin n)) :
     | zero => exact Subsingleton.elim _ _
     | succ n =>
       apply (Equiv.Perm.monotone_iff σ).1
-      apply StrictMono.monotone
-      apply Fin.strictMono_iff_lt_succ.mpr
+      apply Fin.monotone_iff_le_succ.mpr
       intro i
       have hnot : ¬σ i.castSucc > σ i.succ := by
         intro hd
@@ -136,12 +141,7 @@ theorem descentPositions_eq_empty_iff {n : ℕ} (σ : Perm (Fin n)) :
             exact i.succ.isLt, hd⟩⟩
         rw [hzero] at hmem
         simp at hmem
-      have hne : σ i.castSucc ≠ σ i.succ := by
-        intro he
-        have h := congrArg Fin.val (σ.injective he)
-        simp only [Fin.val_castSucc, Fin.val_succ] at h
-        omega
-      exact lt_of_le_of_ne (le_of_not_gt hnot) hne
+      exact le_of_not_gt hnot
   · rintro rfl
     apply Finset.ext
     intro j

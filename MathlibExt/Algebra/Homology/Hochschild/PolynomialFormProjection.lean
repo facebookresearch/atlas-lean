@@ -111,7 +111,7 @@ theorem freeExteriorFormProjection_factorial (n : ℕ) :
   let L : TensorPower k n V →ₗ[k] M ⊗[A] (⋀[A]^n Ω) := PiTensorProduct.lift a.toMultilinearMap
   let I : (⋀[k]^n V) →ₗ[k] M ⊗[A] (⋀[A]^n Ω) := exteriorPower.alternatingMapLinearEquiv a
   have h : L.comp b = n.factorial • I :=
-    TensorPower.lift_alternating_comp_exteriorAntisymmetrization k V n a
+    exteriorPower.lift_alternating_comp_toTensorPower k V n a
   apply exteriorPower.linearMap_ext
   apply AlternatingMap.ext
   intro v

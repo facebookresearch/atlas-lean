@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SquareProductDisjointIntervalsErdosProblem363FinitelyManySquareIntervalProductsOfSizesRefuted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4fa40430a1d638043d55128bb3a9ff0b20bf8522bc76721b301547523533e435", "rationale": "Moved `IsSquareIntervalCollection`, `finitelyManySquareIntervalProducts`, `finitelyManySquareIntervalProductsOfSizes` from WantedExt/NumberTheory/SquareProductDisjointIntervalsErdosProblem363Wanted.lean when `finitelyManySquareIntervalProductsOfSizes_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}

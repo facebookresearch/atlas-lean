@@ -119,7 +119,7 @@ In degree n, exterior antisymmetrization followed by f on each factor
 defines the k-linear map ∧_k^n V → A^{⊗n}. It uses the full
 signed-permutation tensor sum. -/
 def exteriorAntisymmetrizationAlong (n : ℕ) : (⋀[k]^n V) →ₗ[k] TensorPower k n A :=
-  (PiTensorProduct.map (fun _ : Fin n => f)).comp (TensorPower.exteriorAntisymmetrization k V n)
+  (PiTensorProduct.map (fun _ : Fin n => f)).comp (exteriorPower.toTensorPower k V n)
 
 /-- Let k be a commutative ring and A a commutative unital k-algebra.
 Write E = A ⊗[k] Aᵐᵒᵖ and P_n = A ⊗[k] A^{⊗(n+1)}
@@ -132,7 +132,7 @@ theorem exteriorAntisymmetrizationAlong_ιMulti (n : ℕ) (a : Fin n → V) :
     exteriorAntisymmetrizationAlong k A V f n (exteriorPower.ιMulti k n a) =
       ∑ π : Equiv.Perm (Fin n), (π.sign : ℤ) • PiTensorProduct.tprod k ((f ∘ a) ∘ π) := by
   rw [exteriorAntisymmetrizationAlong, LinearMap.comp_apply,
-    TensorPower.exteriorAntisymmetrization_ιMulti, map_sum]
+    exteriorPower.toTensorPower_apply_ιMulti, map_sum]
   apply Finset.sum_congr rfl
   intro π _
   change PiTensorProduct.map (fun _ : Fin n => f)

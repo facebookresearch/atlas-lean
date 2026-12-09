@@ -125,6 +125,18 @@ private theorem sqrt_two_pow (n : ℕ) : Real.sqrt ((2 : ℝ) ^ n) = (Real.sqrt 
     have hpos : (0 : ℝ) ≤ (2 : ℝ) ^ n := by positivity
     rw [pow_succ, pow_succ, Real.sqrt_mul hpos, ih]
 
+/-- For a nonzero natural number `q` and indices `j` and `k` in `Fin q`, the
+row-`j`, column-`k` entry of the quantum Fourier transform matrix is `(√q)⁻¹`
+times the standard additive character of `ZMod q` evaluated at the product of
+`j` and `k` viewed in `ZMod q`. -/
+private theorem qftMatrix_apply_eq_stdAddChar (q : ℕ) [NeZero q] (j k : Fin q) :
+    qftMatrix q j k
+      = ((Real.sqrt q : ℝ) : ℂ)⁻¹ * ZMod.stdAddChar (ZMod.finEquiv q j * ZMod.finEquiv q k) := by
+  rw [qftMatrix_apply, stdAddChar_finEquiv_mul]
+  congr 2
+  push_cast
+  ring
+
 /-- The quantum Fourier transform matrix acts as `√q` times the inverse
 discrete Fourier transform. -/
 theorem qftMatrix_mulVec_eq_invDFT (q : ℕ) [NeZero q] (Φ : ZMod q → ℂ)
@@ -133,20 +145,12 @@ theorem qftMatrix_mulVec_eq_invDFT (q : ℕ) [NeZero q] (Φ : ZMod q → ℂ)
       ((Real.sqrt q : ℝ) : ℂ) * ZMod.dft.symm Φ (ZMod.finEquiv q k) := by
   rw [Matrix.mulVec_apply_eq_sum, ZMod.invDFT_apply]
   simp only [Function.comp_apply, smul_eq_mul]
-  have hre : (∑ x : ZMod q, ZMod.stdAddChar (x * ZMod.finEquiv q k) * Φ x)
-      = ∑ j : Fin q, ZMod.stdAddChar (ZMod.finEquiv q j * ZMod.finEquiv q k)
-        * Φ (ZMod.finEquiv q j) :=
-    (((ZMod.finEquiv q).toEquiv.sum_comp
-      (fun x => ZMod.stdAddChar (x * ZMod.finEquiv q k) * Φ x)).symm)
-  rw [hre, ← mul_assoc, sqrt_mul_inv_sqrt q k, Finset.mul_sum]
+  rw [← (ZMod.finEquiv q).toEquiv.sum_comp, ← mul_assoc, sqrt_mul_inv_sqrt q k,
+    Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
-  rw [qftMatrix_apply, stdAddChar_finEquiv_mul, mul_assoc]
-  congr 1
-  congr 1
-  congr 1
-  push_cast
-  ring
+  rw [qftMatrix_apply_eq_stdAddChar, mul_comm (ZMod.finEquiv q k) (ZMod.finEquiv q j), mul_assoc]
+  rfl
 
 /-- The conjugate transpose of the quantum Fourier transform matrix acts as
 `(√q)⁻¹` times the discrete Fourier transform. -/
@@ -156,22 +160,12 @@ theorem conjTranspose_qftMatrix_mulVec_eq_dft (q : ℕ) [NeZero q]
       ((Real.sqrt q : ℝ) : ℂ)⁻¹ * ZMod.dft Φ (ZMod.finEquiv q k) := by
   rw [Matrix.mulVec_apply_eq_sum, ZMod.dft_apply]
   simp only [Function.comp_apply, smul_eq_mul]
-  have hre : (∑ x : ZMod q, ZMod.stdAddChar (-(x * ZMod.finEquiv q k)) * Φ x)
-      = ∑ j : Fin q, ZMod.stdAddChar (-(ZMod.finEquiv q j * ZMod.finEquiv q k))
-        * Φ (ZMod.finEquiv q j) :=
-    (((ZMod.finEquiv q).toEquiv.sum_comp
-      (fun x => ZMod.stdAddChar (-(x * ZMod.finEquiv q k)) * Φ x)).symm)
-  rw [hre, Finset.mul_sum]
+  rw [← (ZMod.finEquiv q).toEquiv.sum_comp, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
-  rw [Matrix.conjTranspose_apply, qftMatrix_apply, star_mul', star_sqrt_inv,
-    AddChar.map_neg_eq_conj, starRingEnd_apply, stdAddChar_finEquiv_mul, mul_assoc]
-  congr 1
-  congr 1
-  congr 1
-  congr 1
-  push_cast
-  ring
+  rw [Matrix.conjTranspose_apply, qftMatrix_apply_eq_stdAddChar, star_mul', star_sqrt_inv,
+    AddChar.map_neg_eq_conj, starRingEnd_apply, mul_assoc]
+  rfl
 
 /-- The four-point quantum Fourier transform has entries `i ^ (j * k) / 2`. -/
 theorem qftMatrix_four :

@@ -53,11 +53,8 @@ theorem rotationPower_apply (n r : ℕ) (i : Fin (n + 1)) :
 `N`. For `r,i : Fin N`, `(ρ^r.val) i = i+r`. -/
 theorem rotationPower_atFin_apply (n : ℕ) (r i : Fin (n + 1)) :
     (finRotate (n + 1) ^ r.val) i = i + r := by
-  rw [rotationPower_apply]
-  congr 1
-  apply Fin.ext
-  change r.val % (n + 1) = r.val
-  exact Nat.mod_eq_of_lt r.isLt
+  change ((finRotate (n + 1))^[r.val]) i = i + r
+  exact (congrFun (finCycle_eq_finRotate_iterate (k := r)) i).symm
 
 /-- Let `n : ℕ`, `N=n+1`, and `ρ=finRotate N`. Addition and negation on `Fin N` are taken modulo
 `N`. For `r : Fin N`, `(ρ^r.val)⁻¹ = ρ^(-r).val`, where `-r` is modular negation in `Fin N`. -/

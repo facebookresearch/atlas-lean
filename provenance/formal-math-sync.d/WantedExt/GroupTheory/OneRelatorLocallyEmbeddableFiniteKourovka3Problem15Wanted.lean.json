@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OneRelatorLocallyEmbeddableFiniteKourovka3Problem15Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4dd1332498b577455c49f24badf8f79abf47b76f148a85b2e07cd49a7a94dc98", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: Move the predicate, proposition for part (a), and refutation to MathlibExt/GroupTheory/OneRelatorLocallyEmbeddableFiniteKourovka3Problem15.lean and re-export them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "71a40dd421cf56066518a8f31ca013d8d4dfba02012a843c7542d06ab651ca3b"}
+  ]
+}

@@ -74,14 +74,19 @@ theorem map_mem_filtration (m q : ℕ) (z : ⋀[R]^m (M × N))
     exteriorPower.map m f.map z ∈ filtration R M' N' m q := by
   have h : ∀ y : exteriorPower.productPieces R M N m,
       exteriorPower.map m f.map
-        ((exteriorPower.productEquiv R M N m).symm (clip R M N m q y)) ∈
+        ((exteriorPower.productEquiv R M N m).symm
+          (DFinsupp.filterLinearMap R (Piece R M N m)
+            (fun p : Index m => q ≤ p.val.1) y)) ∈
           filtration R M' N' m q := by
     intro y
     induction y using DirectSum.induction_on with
     | zero => simp only [map_zero]; exact Submodule.zero_mem _
     | add y y' hy hy' => simpa only [map_add] using Submodule.add_mem _ hy hy'
     | of p t =>
-      rw [← DirectSum.lof_eq_of R, clip_of]
+      change exteriorPower.map m f.map
+          ((exteriorPower.productEquiv R M N m).symm
+            ((DFinsupp.single p t).filter (fun p : Index m => q ≤ p.val.1))) ∈ _
+      rw [DFinsupp.filter_single]
       split_ifs with hp
       · change exteriorPower.map m f.map (injection R M N m p t) ∈ _
         rcases p with ⟨⟨i, j⟩, hij⟩

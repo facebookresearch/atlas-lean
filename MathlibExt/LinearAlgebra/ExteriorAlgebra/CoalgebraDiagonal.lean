@@ -144,11 +144,6 @@ theorem coproduct_eq_diagonalLinear : coproduct R M = diagonalLinear R M := by
   | add a b ha hb => simp only [map_add, ha, hb]
   | ι_mul a x ha => rw [coproduct_ι_mul, diagonalLinear_ι_mul, ha]
 
-private theorem one_mem_exteriorPower_zero : (1 : E) ∈ ⋀[R]^0 M := by
-  change (1 : E) ∈ (LinearMap.range (ι R : M →ₗ[R] E)) ^ 0
-  rw [pow_zero]
-  exact Submodule.mem_one.mpr ⟨(1 : R), by simp only [map_one]⟩
-
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. Let `G` be the graded tensor algebra of the exterior degree families and
@@ -164,7 +159,7 @@ theorem diagonalGraded_comm :
     diagonalGraded R M (ι R x)
   rw [diagonalGraded_ι, map_add]
   let sx : ⋀[R]^1 M := ⟨ι R x, by simpa only [pow_one] using LinearMap.mem_range_self (ι R) x⟩
-  let s0 : ⋀[R]^0 M := ⟨1, one_mem_exteriorPower_zero R M⟩
+  let s0 : ⋀[R]^0 M := ⟨1, ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M)⟩
   change GradedTensorProduct.comm ℰ ℰ ((sx : E) ᵍ⊗ₜ[R] (s0 : E)) +
       GradedTensorProduct.comm ℰ ℰ ((s0 : E) ᵍ⊗ₜ[R] (sx : E)) =
     (sx : E) ᵍ⊗ₜ[R] (s0 : E) + (s0 : E) ᵍ⊗ₜ[R] (sx : E)

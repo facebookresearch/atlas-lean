@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupEqualOrderGeneratorsKourovka11Problem6.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "301a4a4688779666086c8446c9a4eea32bee2c337965fcfce0891e4208c7ee75", "rationale": "Moved from WantedExt/GroupTheory/PGroupEqualOrderGeneratorsKourovka11Problem6Wanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

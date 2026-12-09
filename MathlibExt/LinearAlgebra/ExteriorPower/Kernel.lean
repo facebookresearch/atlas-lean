@@ -62,22 +62,6 @@ theorem quotientKernelWord_apply (f : M →ₗ[R] N) (n : ℕ) (v : Fin n → M)
   unfold quotientKernelWord
   rfl
 
-private theorem quotientKernelWord_update_add (f : M →ₗ[R] N) (n : ℕ)
-    [DecidableEq (Fin n)]
-    (v : Fin n → M) (i : Fin n) (x y : M) :
-    quotientKernelWord f n (update v i (x + y)) =
-      quotientKernelWord f n (update v i x) + quotientKernelWord f n (update v i y) := by
-  rw [quotientKernelWord_apply, (exteriorPower.ιMulti R n).map_update_add, map_add,
-    quotientKernelWord_apply, quotientKernelWord_apply]
-
-private theorem quotientKernelWord_update_smul (f : M →ₗ[R] N) (n : ℕ)
-    [DecidableEq (Fin n)]
-    (v : Fin n → M) (i : Fin n) (r : R) (x : M) :
-    quotientKernelWord f n (update v i (r • x)) =
-      r • quotientKernelWord f n (update v i x) := by
-  rw [quotientKernelWord_apply, (exteriorPower.ιMulti R n).map_update_smul, map_smul,
-    quotientKernelWord_apply]
-
 private theorem quotientKernelWord_slot_zero (f : M →ₗ[R] N) (n : ℕ)
     (v : Fin n → M) (i : Fin n) (hi : f (v i) = 0) : quotientKernelWord f n v = 0 := by
   rw [quotientKernelWord_apply]
@@ -145,7 +129,8 @@ def descendedKernelWord (f : M →ₗ[R] N) (hf : Surjective f) (n : ℕ) :
           quotientKernelWord f n (update (surjInv hf ∘ v) i (surjInv hf x + surjInv hf y)) :=
         quotientKernelWord_update_eq f n _ i _ _ (by
           rw [surjInv_eq hf, map_add, surjInv_eq hf, surjInv_eq hf])
-      _ = _ := quotientKernelWord_update_add f n (surjInv hf ∘ v) i (surjInv hf x) (surjInv hf y)
+      _ = _ := (quotientKernelWord f n).map_update_add
+        (surjInv hf ∘ v) i (surjInv hf x) (surjInv hf y)
   map_update_smul' v i r x := by
     change quotientKernelWord f n (surjInv hf ∘ update v i (r • x)) =
       r • quotientKernelWord f n (surjInv hf ∘ update v i x)
@@ -154,7 +139,7 @@ def descendedKernelWord (f : M →ₗ[R] N) (hf : Surjective f) (n : ℕ) :
       quotientKernelWord f n (update (surjInv hf ∘ v) i (surjInv hf (r • x))) =
           quotientKernelWord f n (update (surjInv hf ∘ v) i (r • surjInv hf x)) :=
         quotientKernelWord_update_eq f n _ i _ _ (by rw [surjInv_eq hf, map_smul, surjInv_eq hf])
-      _ = _ := quotientKernelWord_update_smul f n (surjInv hf ∘ v) i r (surjInv hf x)
+      _ = _ := (quotientKernelWord f n).map_update_smul (surjInv hf ∘ v) i r (surjInv hf x)
   map_eq_zero_of_eq' v i j h hij := by
     exact (quotientKernelWord f n).map_eq_zero_of_eq _ (congrArg (surjInv hf) h) hij
 

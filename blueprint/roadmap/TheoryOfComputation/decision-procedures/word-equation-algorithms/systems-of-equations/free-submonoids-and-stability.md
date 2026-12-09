@@ -5,14 +5,6 @@ A submonoid of a free monoid is free exactly when it is stable: whenever $U$, $V
 Let $M$ be a submonoid of a free monoid $\Sigma^*$. Call $M$ free if there is a set $B \subseteq M \setminus \{\varepsilon\}$, a basis, such that every element of $M$ is a product $b_1 \cdots b_s$ ($s \ge 0$) of elements of $B$ and this sequence $(b_1, \dots, b_s)$ is unique. Then $M$ is free if and only if there are no words $U, V, W \in \Sigma^*$ with $U, VW, UV, W \in M$ but $V \notin M$.
 
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Suppose $M$ is free with basis $B$ and $U, VW, UV, W \in M$. Factorise $U = u_1 \cdots u_a$, $VW = x_1 \cdots x_b$, $UV = y_1 \cdots y_c$ and $W = w_1 \cdots w_d$ over $B$. The word $UVW$ equals both $u_1 \cdots u_a x_1 \cdots x_b$ and $y_1 \cdots y_c w_1 \cdots w_d$, so by uniqueness these sequences coincide. All factors are nonempty, so the partial products of the common sequence have strictly increasing lengths; the prefix of length $|U|$ is $u_1 \cdots u_a$ and the prefix of length $|UV| \ge |U|$ is $y_1 \cdots y_c$, so $a \le c$, $y_i = u_i$ for $i \le a$, and $V = y_{a+1} \cdots y_c \in M$.

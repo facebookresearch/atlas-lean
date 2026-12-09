@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/ConnectedLemniscateDerivativeErdosProblem115Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3949fada322ef43ae4bd7cf6dd1e13fefebe542c984c26e29ee0f85781b23cd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7132fa2451768bf2c144617f5d2811a85e6e8ed52309711cbfa604318f7a5a1a"}
+  ]
+}

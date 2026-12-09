@@ -1,8 +1,9 @@
 # Price of anarchy 5/2 for no-regret play in affine congestion games
 
-In a congestion game with affine delays $d_e(n) = a_e n + b_e$, $a_e, b_e \ge 0$, and players $I$,
-if after $T \ge 1$ rounds every player's regret against every fixed strategy is at most
-$T\varepsilon$, then the time-averaged social cost satisfies
+In a congestion game with a finite set $I$ of players, finitely many resources, finitely many
+strategies for each player and affine delays $d_e(n) = a_e n + b_e$, $a_e, b_e \ge 0$, if after
+$T \ge 1$ rounds every player's regret against every fixed strategy is at most $T\varepsilon$, then
+the time-averaged social cost satisfies
 
 $$\frac1T \sum_{k=1}^T C(s^k) \le \tfrac52\, C(t) + \tfrac32\, |I|\, \varepsilon$$
 

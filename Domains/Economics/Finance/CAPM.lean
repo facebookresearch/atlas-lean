@@ -55,6 +55,21 @@ covariance of asset `i`'s return with the portfolio return divided by the portfo
 noncomputable def beta {ι : Type*} [Fintype ι] (S : Matrix ι ι ℝ) (wM : ι → ℝ) (i : ι) : ℝ :=
   (S *ᵥ wM) i / (wM ⬝ᵥ (S *ᵥ wM))
 
+/-- If `0 < c` and `|t| ≤ c / (|a| + 1)`, then `|t * a| < c`. -/
+private theorem abs_mul_lt_of_abs_le_div (a c t : ℝ) (hc : 0 < c) (ht : |t| ≤ c / (|a| + 1)) :
+    |t * a| < c := by
+  have hb : (0 : ℝ) < |a| + 1 := by
+    have := abs_nonneg a
+    linarith
+  have hfrac : |a| / (|a| + 1) < 1 := by
+    rw [div_lt_one hb]
+    linarith
+  calc |t * a| = |t| * |a| := abs_mul t a
+    _ ≤ c / (|a| + 1) * |a| := mul_le_mul_of_nonneg_right ht (abs_nonneg a)
+    _ = c * (|a| / (|a| + 1)) := by ring
+    _ < c * 1 := mul_lt_mul_of_pos_left hfrac hc
+    _ = c := mul_one c
+
 /-- First-order vanishing: if `2 * t * L ≤ t ^ 2 * R` for all `t` near `0`, then `L = 0`. -/
 private theorem quadFirstOrder (L R δ₀ : ℝ) (hδ : 0 < δ₀)
     (h : ∀ t : ℝ, |t| < δ₀ → 2 * t * L ≤ t ^ 2 * R) : L = 0 := by
@@ -69,16 +84,9 @@ private theorem quadFirstOrder (L R δ₀ : ℝ) (hδ : 0 < δ₀)
   have hu_pos : 0 < u := lt_min (div_pos hδ hL1) (div_pos zero_lt_one hR1)
   have hu_le_L : u ≤ δ₀ / (|L| + 1) := min_le_left _ _
   have hu_le_R : u ≤ 1 / (|R| + 1) := min_le_right _ _
-  have hut : |L * u| < δ₀ := by
-    have h1 : |L| * u ≤ |L| * (δ₀ / (|L| + 1)) :=
-      mul_le_mul_of_nonneg_left hu_le_L (abs_nonneg _)
-    have h2 : |L| * (δ₀ / (|L| + 1)) < δ₀ := by
-      have heq : |L| * (δ₀ / (|L| + 1)) = (|L| * δ₀) / (|L| + 1) := by ring
-      rw [heq, div_lt_iff₀ hL1]
-      nlinarith [hδ, abs_nonneg L]
-    rw [abs_mul, abs_of_pos hu_pos]
-    linarith
-  have h2 := h (L * u) hut
+  have hut : |u * L| < δ₀ :=
+    abs_mul_lt_of_abs_le_div L δ₀ u hδ (by rwa [abs_of_pos hu_pos])
+  have h2 := h (u * L) hut
   have hL2 : (0 : ℝ) < L ^ 2 := sq_pos_of_ne_zero hL
   have hcan : (2 : ℝ) * u ≤ u ^ 2 * R := by
     have h' : L ^ 2 * (2 * u) ≤ L ^ 2 * (u ^ 2 * R) := by linear_combination h2
@@ -87,16 +95,19 @@ private theorem quadFirstOrder (L R δ₀ : ℝ) (hδ : 0 < δ₀)
     have h'' : u * 2 ≤ u * (u * R) := by linear_combination hcan
     exact le_of_mul_le_mul_left h'' hu_pos
   have hfin2 : (2 : ℝ) ≤ |u * R| := le_trans hfin (le_abs_self _)
-  have habs : |u * R| = u * |R| := by rw [abs_mul, abs_of_pos hu_pos]
-  have h4 : u * |R| ≤ (1 / (|R| + 1)) * |R| :=
-    mul_le_mul_of_nonneg_right hu_le_R (abs_nonneg _)
-  have h5 : (1 / (|R| + 1)) * |R| < 1 := by
-    have heq : (1 / (|R| + 1)) * |R| = |R| / (|R| + 1) := by ring
-    rw [heq, div_lt_one hR1]
-    have := abs_nonneg R
-    linarith
-  rw [habs] at hfin2
+  have huR : |u * R| < 1 :=
+    abs_mul_lt_of_abs_le_div R 1 u one_pos (by rwa [abs_of_pos hu_pos])
   linarith
+
+/-- A fully invested portfolio `w` (`∑ i, w i = 1`) has positive variance `wᵀ S w` when `S` is
+positive definite. -/
+private theorem dotProduct_mulVec_pos_of_sum_eq_one {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ}
+    (hS : S.PosDef) {w : ι → ℝ} (hw : ∑ i, w i = 1) : 0 < w ⬝ᵥ (S *ᵥ w) := by
+  have hne : w ≠ 0 := by
+    rintro rfl
+    simp at hw
+  have h := hS.dotProduct_mulVec_pos hne
+  rwa [star_trivial] at h
 
 /-- **Security market line (CAPM).** Let `S` be a positive definite covariance matrix of asset
 returns, `μ` the expected returns and `r` the risk-free return. Suppose the market portfolio `wM`
@@ -109,16 +120,7 @@ theorem securityMarketLine {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ} (hS 
     (i : ι) :
     μ i - r = beta S wM i * (μ ⬝ᵥ wM - r) := by
   let _ : DecidableEq ι := fun a b => Classical.propDecidable (a = b)
-  have hwMne : wM ≠ 0 := by
-    intro hcon
-    have h0 : ∑ k, wM k = 0 := by
-      rw [hcon]
-      simp
-    rw [hwM] at h0
-    exact one_ne_zero h0
-  have hσ2 : (0 : ℝ) < wM ⬝ᵥ (S *ᵥ wM) := by
-    have h := hS.dotProduct_mulVec_pos hwMne
-    rwa [star_trivial] at h
+  have hσ2 : (0 : ℝ) < wM ⬝ᵥ (S *ᵥ wM) := dotProduct_mulVec_pos_of_sum_eq_one hS hwM
   have hST : Sᵀ = S :=
     (conjTranspose_eq_transpose_of_trivial S).symm.trans hS.isHermitian
   have hswap : ∀ d : ι → ℝ, d ⬝ᵥ (S *ᵥ wM) = wM ⬝ᵥ (S *ᵥ d) := by
@@ -164,37 +166,12 @@ theorem securityMarketLine {ι : Type*} [Fintype ι] {S : Matrix ι ι ℝ} (hS 
       unfold sharpeRatio at hsharp
       rw [hexpand_lin t] at hsharp
       have hpos1 : (0 : ℝ) < μ ⬝ᵥ wM + t * (μ ⬝ᵥ d) - r := by
-        have hb1 : (0 : ℝ) < |μ ⬝ᵥ d| + 1 := by
-          have := abs_nonneg (μ ⬝ᵥ d)
-          linarith
-        have hle : |t| * |μ ⬝ᵥ d|
-            ≤ ((μ ⬝ᵥ wM - r) / (|μ ⬝ᵥ d| + 1)) * |μ ⬝ᵥ d| :=
-          mul_le_mul_of_nonneg_right ht.le (abs_nonneg _)
-        have hlt : ((μ ⬝ᵥ wM - r) / (|μ ⬝ᵥ d| + 1)) * |μ ⬝ᵥ d| < μ ⬝ᵥ wM - r := by
-          have heq : ((μ ⬝ᵥ wM - r) / (|μ ⬝ᵥ d| + 1)) * |μ ⬝ᵥ d|
-              = (μ ⬝ᵥ wM - r) * (|μ ⬝ᵥ d| / (|μ ⬝ᵥ d| + 1)) := by ring
-          rw [heq]
-          have hfrac : |μ ⬝ᵥ d| / (|μ ⬝ᵥ d| + 1) < 1 := by
-            rw [div_lt_one hb1]
-            have := abs_nonneg (μ ⬝ᵥ d)
-            linarith
-          have hmul := mul_lt_mul_of_pos_left hfrac hprem
-          rwa [mul_one] at hmul
-        have habs : |t * (μ ⬝ᵥ d)| < μ ⬝ᵥ wM - r := by
-          rw [abs_mul]
-          linarith
+        have habs : |t * (μ ⬝ᵥ d)| < μ ⬝ᵥ wM - r :=
+          abs_mul_lt_of_abs_le_div (μ ⬝ᵥ d) (μ ⬝ᵥ wM - r) t hprem ht.le
         have hneg := neg_lt_of_abs_lt habs
         linarith
-      have hwne : wM + t • d ≠ 0 := by
-        intro hcon
-        have h0 : ∑ k, (wM + t • d) k = 0 := by
-          rw [hcon]
-          simp
-        rw [hsumw] at h0
-        exact one_ne_zero h0
-      have hQ : (0 : ℝ) < (wM + t • d) ⬝ᵥ (S *ᵥ (wM + t • d)) := by
-        have h := hS.dotProduct_mulVec_pos hwne
-        rwa [star_trivial] at h
+      have hQ : (0 : ℝ) < (wM + t • d) ⬝ᵥ (S *ᵥ (wM + t • d)) :=
+        dotProduct_mulVec_pos_of_sum_eq_one hS hsumw
       have hsqrtQ : (0 : ℝ) < Real.sqrt ((wM + t • d) ⬝ᵥ (S *ᵥ (wM + t • d))) :=
         Real.sqrt_pos.mpr hQ
       have hsqrtS : (0 : ℝ) < Real.sqrt (wM ⬝ᵥ (S *ᵥ wM)) := Real.sqrt_pos.mpr hσ2

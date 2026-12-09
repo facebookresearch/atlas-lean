@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c821bbabe97ad65fbeecd41e68ba5fef6e3e55418ecafa8b129fd47172c7bd2", "rationale": "Section note says that the super pseudoprime definition and the other pseudoprime notions are imported from MathlibExt; no statement changes.", "upstream_sha256": "45adc879140224598f7dec0e485d4dc9328332c502094079a6b0a117ec3d854e"}
+  ]
+}

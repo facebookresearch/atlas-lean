@@ -18,9 +18,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MastermindSatisfiabilityWanted
+public import CSLibExt.Complexity.NPComplete.MastermindSatisfiabilityBlackPegDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -46,44 +45,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance `(K, N, Q)`: the number of colors `K`, the vector length `N`, and the sequence
-`Q` of guesses `Vᵢ` with their black-peg responses `b(Vᵢ)`. -/
-abbrev MastermindSatisfiabilityBlackPegInstance := ℕ × ℕ × List (List ℕ × ℕ)
+/-- **MASTERMIND SATISFIABILITY with black-peg results belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted mastermindSatisfiabilityBlackPeg_mem_NP :
+    mastermindSatisfiabilityBlackPegDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance `(K, N, Q)`: every guess is a vector of `N` colors below
-`K`. -/
-def WellFormed (i : MastermindSatisfiabilityBlackPegInstance) : Prop :=
-  ∀ q ∈ i.2.2, q.1.length = i.2.1 ∧ ∀ c ∈ q.1, c < i.1
+/-- **SAT reduces to MASTERMIND SATISFIABILITY with black-peg results.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Some vector `V : Fin N → Fin K` has black count `b(Vᵢ)` against every guess `Vᵢ`. -/
-def MastermindSatisfiabilityBlackPegFeasible
-    (i : MastermindSatisfiabilityBlackPegInstance) : Prop :=
-  ∃ V : Fin i.2.1 → Fin i.1, ∀ q ∈ i.2.2, blackPegs q.1 V = q.2
-
-open Classical in
-/-- MASTERMIND SATISFIABILITY with black-peg results as a decision problem over
-bitstrings. -/
-noncomputable def mastermindSatisfiabilityBlackPegDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MastermindSatisfiabilityBlackPegInstance) x with
-  | some i => decide (WellFormed i ∧ MastermindSatisfiabilityBlackPegFeasible i)
-  | none => false
-
-/-- **MASTERMIND SATISFIABILITY with black-peg results is NP-complete.** Source: Goodrich
-(2009), Theorem 1 (membership: guess `V` and check every response; hardness: a reduction from
-3-DIMENSIONAL MATCHING). -/
-public theorem_wanted mastermindSatisfiabilityBlackPeg_npComplete :
-    mastermindSatisfiabilityBlackPegDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mastermindSatisfiabilityBlackPegDec
+For the underlying NP-hardness result: Goodrich (2009), Theorem 1 (membership: guess `V` and check
+every response; hardness: a reduction from 3-DIMENSIONAL MATCHING). -/
+public theorem_wanted satDec_polyManyOneRed_mastermindSatisfiabilityBlackPeg :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mastermindSatisfiabilityBlackPegDec
 
 end MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiabilityBlackPeg

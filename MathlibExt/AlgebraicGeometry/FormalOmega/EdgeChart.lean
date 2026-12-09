@@ -23,7 +23,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `CF_DeligneDatum_inEdgeChart_act_scalarGL_iff`
 `CF_DeligneDatum_exists_finite_cover_inEdgeChart_hasDetIndex_of_isNilpotent`
 `CF_DeligneDatum_vertexNondegAt_act_scalarGL_iff`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4

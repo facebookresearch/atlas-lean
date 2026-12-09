@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/GreenProblem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53c1c61096bdbe57afc4495269de3ef237cf1a1e8fd800f6a0128c86523e6bcf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "f4d286c496bb8a45b536eb30a37b515f2990cfebb3421278f76294c81489fca3"}
+  ]
+}

@@ -63,7 +63,7 @@ theorem polynomialSignedRepresentative_eulerian (n i : ℕ) (x : M ⊗[k] (⋀[k
       (coefficientFreeExteriorEquiv k σ M n).symm.toLinearMap = F.comp L := by
     rw [polynomialAntisymmetricCoefficientMap_free_coordinates,
       AdjacentBar.exteriorAntisymmetrizationAlong,
-      TensorPower.exteriorAntisymmetrization_naturality]
+      exteriorPower.toTensorPower_naturality]
     change TensorProduct.map (LinearMap.id : M →ₗ[k] M)
         ((exteriorPower.toTensorPower k A n).comp
           (exteriorPower.map n (polynomialGeneratorLinear k σ))) =

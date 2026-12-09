@@ -10,4 +10,6 @@
 - [Well-formed IWD-STRATEGY-ELIMINATION (eliminability by iterated weak dominance) instances](well-formed.md)
 - [Feasible IWD-STRATEGY-ELIMINATION (eliminability by iterated weak dominance) instances](iterated-weak-dominance-feasible.md)
 - [The decision problem IWD-STRATEGY-ELIMINATION (eliminability by iterated weak dominance)](iterated-weak-dominance-dec.md)
+- [IWD-STRATEGY-ELIMINATION belongs to NP (two players, dominance by pure strategies)](iterated-weak-dominance-mem-np.md)
+- [SAT reduces to IWD-STRATEGY-ELIMINATION (two players, dominance by pure strategies)](sat-dec-poly-many-one-red-iterated-weak.md)
 - [IWD-STRATEGY-ELIMINATION (eliminability by iterated weak dominance) is NP-complete](iterated-weak-dominance-np-complete.md)

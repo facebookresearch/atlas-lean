@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/AverageFixedPointDimensionKourovka8Problem5Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a27b1f6bae35bd7d7cdd41049909045d44fe300a273efbbf812895288d15eb4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5455a3939817673bb3de4d861b0d63f758dfce6dfbdbcb27d08f5f70abc4382b"}
+  ]
+}
