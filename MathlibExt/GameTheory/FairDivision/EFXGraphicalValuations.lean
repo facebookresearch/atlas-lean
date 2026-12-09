@@ -1989,6 +1989,94 @@ private theorem lemma11_case2 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
       · exact absurd h hzy
 
 
+omit hmem hE hf in
+-- The source's Claim 10 for a single-edge orientation with property (3): an unenvied agent is safe
+-- for every envied agent off its edge.
+private theorem safe_of (h3 : P3 w (ownOf E)) {k x : ι} (hk : ¬ Env w (ownOf E) k)
+    (hx : Env w (ownOf E) x) (hxk : x ∉ (E k).1) (hEinj : Function.Injective E) :
+    Safe w (ownOf E) x k := by
+  refine ⟨hk, ?_⟩
+  calc w x (B (ownOf E) k ∪ U (ownOf E) x) = w x (U (ownOf E) x) := by
+        refine w_congr hirr x fun e hex => ?_
+        rw [B_ownOf hEinj, mem_union, mem_singleton]
+        constructor
+        · rintro (rfl | h)
+          · exact absurd hex hxk
+          · exact h
+        · exact Or.inr
+    _ ≤ w x (B (ownOf E) x) := h3 x hx
+
+-- The source's Lemma 11: from the initial orientation with property (3) but not (4), reach a
+-- state with the invariants and a special agent.
+private theorem lemma11 (h2 : P2 w (ownOf E))
+    (hchain : ∀ b, ∃ t, ¬ Env w (ownOf E) (f^[t] b)) (h3 : P3 w (ownOf E))
+    (h4 : ¬ P4 w (ownOf E)) :
+    ∃ own', IsOrient own' ∧ IsEFX w own' ∧ K2 w own' ∧ Special w own' := by
+  classical
+  simp only [P4, not_forall, not_exists] at h4
+  obtain ⟨e, he, hall, hno⟩ := h4
+  obtain ⟨⟨i, j⟩, hij_eq⟩ := Quot.exists_rep e.1
+  have hij : i ≠ j := by
+    have := e.2
+    rw [← hij_eq] at this
+    simpa using this
+  have hie : i ∈ e.1 := by rw [← hij_eq]; exact Sym2.mem_mk_left i j
+  have hje : j ∈ e.1 := by rw [← hij_eq]; exact Sym2.mem_mk_right i j
+  have hee : e = edgeOf i j hij := eq_edgeOf hij hie hje
+  have hi := hall i hie
+  have hj := hall j hje
+  have hU : edgeOf i j hij ∈ U (ownOf E) i := by
+    rw [← hee]
+    exact mem_U.2 ⟨he, hie⟩
+  have hno' : ∀ k, ¬ (Safe w (ownOf E) i k ∧ Safe w (ownOf E) j k) := fun k ⟨h1, h2⟩ => by
+    obtain ⟨x, hx, hnot⟩ := hno k
+    rcases (by rw [← hij_eq] at hx; simpa using hx : x = i ∨ x = j) with rfl | rfl
+    · exact hnot h1
+    · exact hnot h2
+  -- The chains of `i` and `j`.
+  set q := Nat.find (hchain i)
+  have hqi : ¬ Env w (ownOf E) (f^[q] i) := Nat.find_spec (hchain i)
+  have henvi : ∀ t < q, Env w (ownOf E) (f^[t] i) := fun t ht => by
+    have := Nat.find_min (hchain i) ht
+    push Not at this
+    exact this
+  set p := Nat.find (hchain j)
+  have hpj : ¬ Env w (ownOf E) (f^[p] j) := Nat.find_spec (hchain j)
+  have henvj : ∀ t < p, Env w (ownOf E) (f^[t] j) := fun t ht => by
+    have := Nat.find_min (hchain j) ht
+    push Not at this
+    exact this
+  set r := f^[q] i
+  set s := f^[p] j
+  have hri : r ≠ i := fun h => hqi (h ▸ hi)
+  have hrj : r ≠ j := fun h => hqi (h ▸ hj)
+  have hsi : s ≠ i := fun h => hpj (h ▸ hi)
+  have hsj : s ≠ j := fun h => hpj (h ▸ hj)
+  have hsafe : ∀ {k x}, ¬ Env w (ownOf E) k → Env w (ownOf E) x → x ≠ k → x ≠ f k →
+      Safe w (ownOf E) x k := fun hk hx hxk hxf =>
+    safe_of hw hirr h3 hk hx (fun h => (mem_E hmem hf h).elim hxk hxf) hE
+  -- The end of each chain holds the edge to `i` or to `j`.
+  have hfr : f r = i ∨ f r = j := by
+    by_contra h
+    push Not at h
+    exact hno' r ⟨hsafe hqi hi (Ne.symm hri) (Ne.symm h.1),
+      hsafe hqi hj (Ne.symm hrj) (Ne.symm h.2)⟩
+  have hfs : f s = i ∨ f s = j := by
+    by_contra h
+    push Not at h
+    exact hno' s ⟨hsafe hpj hi (Ne.symm hsi) (Ne.symm h.1),
+      hsafe hpj hj (Ne.symm hsj) (Ne.symm h.2)⟩
+  rcases hfr with hfr | hfr
+  · refine lemma11_cycle hw hirr hmem hE hf h2 hi henvi hqi hfr fun hs' => ?_
+    exact hno' r ⟨hs', hsafe hqi hj (Ne.symm hrj) (by rw [hfr]; exact Ne.symm hij)⟩
+  rcases hfs with hfs | hfs
+  · rcases lt_or_ge (w i {edgeOf i j hij}) (w i {E s}) with hc | hc
+    · exact lemma11_case2 hw hirr hmem hE hf h2 hij hi hj hU henvi hqi henvj hpj hfr hfs
+        (fun hs' => hno' r ⟨hsafe hqi hi (Ne.symm hri) (by rw [hfr]; exact hij), hs'⟩) hc
+    · exact lemma11_case1 hw hirr hmem hE hf h2 hij hi hU henvi hqi henvj hpj hfr hfs hc
+  · refine lemma11_cycle hw hirr hmem hE hf h2 hj henvj hpj hfs fun hs' => ?_
+    exact hno' s ⟨hsafe hpj hi (Ne.symm hsi) (by rw [hfs]; exact hij), hs'⟩
+
 end Lemma11
 
 end Core
