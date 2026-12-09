@@ -108784,6 +108784,7 @@
 "MathlibExt.Economics.InputOutput.inv_one_sub_nonneg_of_rowSum_lt_one": "bd62428709971045",
 "MathlibExt.Economics.InputOutput.isGrossOutput_iff": "5a22c54eea0ecb1d",
 "MathlibExt.Economics.InputOutput.isUnit_one_sub_of_rowSum_lt_one": "95f964f6e2156016",
+"MathlibExt.Economics.InstrumentalQuantileTreatmentEffectsModelWanted.instrumentalQuantileTreatmentEffectsModel": "3db65119dfe3678f",
 "MathlibExt.Economics.IntegralIdentityWanted.integral_identity_products_of_integrals": "73975ae584db4222",
 "MathlibExt.Economics.IntertemporalChoice.borrowingFeasible": "8959366639157452",
 "MathlibExt.Economics.IntertemporalChoice.consumption_eq_of_discount_mul_gross_eq_one": "2b9f2622b586d0d8",
