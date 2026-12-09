@@ -4,14 +4,14 @@ Let $A$ and $B$ be disjoint, finite, nonempty subsets of the real affine plane w
 
 ## Depends on
 
-- [Ordinary lines of a finite planar point set](../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
-- [Magic configurations of weighted planar points](magic-configurations-of-weighted-planar-points.md)
-- [Failed Fano configuration](failed-fano-configuration.md)
+- [Ordinary lines of a finite planar point set](../../../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
+- [Magic configurations of weighted planar points](../magic-configurations-of-weighted-planar-points.md)
+- [Failed Fano configuration](../failed-fano-configuration.md)
 
 ## Proof depends on
 
-- [Planar incidence and its sphere-dual](planar-incidence-and-its-sphere-dual.md)
-- [Classification of weighted red and blue great circles](classification-of-weighted-great-circle-arrangements.md)
+- [Planar incidence and its sphere-dual](../weighted-great-circle-arrangements/planar-incidence-and-its-sphere-dual.md)
+- [Classification of weighted red and blue great circles](../weighted-great-circle-arrangements/classification-of-weighted-great-circle-arrangements.md)
 
 ## Expansion
 

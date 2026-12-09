@@ -10,8 +10,8 @@ The arrangement is **trivial** if all lines of $\mathcal L$ pass through a commo
 
 ## Depends on
 
-- [Line arrangement in the projective plane](../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/line-arrangement.md)
-- [Singular points of a line arrangement](../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/singular-points.md)
+- [Line arrangement in the projective plane](../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/line-arrangement.md)
+- [Singular points of a line arrangement](../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/singular-points.md)
 
 ## Sources
 
