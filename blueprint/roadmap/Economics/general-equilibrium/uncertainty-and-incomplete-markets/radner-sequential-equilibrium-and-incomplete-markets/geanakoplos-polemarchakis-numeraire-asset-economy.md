@@ -18,15 +18,7 @@ and, for a fixed portfolio $y^h$, $B^h(p; y^h) = \{x \in \mathbb{R}_+^{(S+1)(L+1
 
 **Constrained suboptimality.** An allocation $(y, x)$ is **constrained suboptimal** if there are a commodity allocation $x'$ with $W^h(x'^h) \ge W^h(x^h)$ for all $h \in H$, with some strict inequality, and a price vector $p'$ and a portfolio allocation $y'$ such that $(p', x')$ is a spot market competitive equilibrium for $y'$.
 
-**Space of economies and generic sets.** An economy is a pair $(e, W)$ of endowments and utilities in $E = I \times \mathcal{W}^{H+1}$, where $I \subset \mathbb{R}^{(S+1)(L+1)(H+1)}$ is an open bounded set of endowment allocations whose closure lies in the interior of the positive orthant, and $\mathcal{W}$ is a finite-dimensional manifold of utility functions, closed under small quadratic perturbations that are separable between states. A **generic set** is an open dense set whose complement has measure zero.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+**Space of economies and generic sets.** An economy is a pair $(e, W)$ of endowments and utilities in $E = I \times \mathcal{W}^{H+1}$, where $I \subset \mathbb{R}^{(S+1)(L+1)(H+1)}$ is an open bounded set of endowment allocations whose closure lies in the interior of the positive orthant. In this formulation the household utilities are parametrised injectively by a Hausdorff, second-countable smooth manifold modelled on a finite-dimensional real Euclidean space. At each parameter there is a positive radius such that adding any state-separable polynomial with constant, linear and quadratic coefficient arrays each of supremum norm below that radius gives another utility in the family, with equality on every consumption plan. A set of economies is **generic** if it is open and dense and, for every choice of one chart centre per household, the part of its complement in the product of the endowment domain and those charts' sources has Lebesgue-null image under the endowment and utility coordinates.
 
 ## Sources
 
