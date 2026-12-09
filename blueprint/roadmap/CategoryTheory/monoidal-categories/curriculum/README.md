@@ -59,9 +59,9 @@ it states no result of its own and counts toward no total.
 7. **Traces and the Int construction.** These are the field's existing developments, in this
    order:
    [symmetric traces and dual comparisons](../symmetric-traces-and-dual-comparisons/README.md),
-   [the Int construction](../the-int-construction/README.md),
-   [tensor structure and functoriality of Int](../tensor-structure-and-functoriality-of-int/README.md),
-   [extending traced functors along Int](../extending-traced-functors-along-int/README.md), then the
+   [the Int construction](../int-construction/the-int-construction/README.md),
+   [tensor structure and functoriality of Int](../int-construction/tensor-structure-and-functoriality-of-int/README.md),
+   [extending traced functors along Int](../int-construction/extending-traced-functors-along-int/README.md), then the
    concrete models:
    [the relational model of symmetric trace](../the-relational-model-of-symmetric-trace/README.md),
    [relations with disjoint-union tensor](../relations-with-disjoint-union-tensor/README.md),
